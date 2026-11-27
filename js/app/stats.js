@@ -32,7 +32,7 @@ Object.assign(window.MathsApp, {
 
     let html = `
       <div class="passport-author-banner">
-        <span>📐 <strong>L'Établi des Maths • Cycle 4 (${levelName})</strong> • Application et contenus conçus par <strong>Loïc Delaporte</strong>, Professeur de Mathématiques</span>
+        <span>📐 <strong>L'Établi des Maths • ${levelName}</strong> • Application et contenus conçus par <strong>Loïc Delaporte</strong>, Professeur de Mathématiques</span>
       </div>
 
       ${isEmpty ? `<div class="stats-section stats-empty">

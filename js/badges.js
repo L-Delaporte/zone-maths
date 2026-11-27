@@ -254,11 +254,11 @@
       add({ id: 'defis', family: 'modes', icon: '🏆', title: 'Défi de la semaine', thresholds: [1, 5, 10, 20, 36], value: defis,
         desc: n => `Relever ${plural(n, 'défi')} de la semaine` });
       add({ id: 'papier', family: 'modes', icon: '📝', title: 'Sur papier', thresholds: [1, 5, 15, 30, 60], value: st.paper,
-        desc: n => `Préparer ${plural(n, 'fiche')} ou devoirs blancs (génération ou impression)` });
+        desc: n => `Préparer ${plural(n, 'fiche ou devoir blanc', 'fiches ou devoirs blancs')} (génération ou impression)` });
 
       // --- Habitudes ---
       add({ id: 'leve_tot', family: 'habitudes', icon: '🌅', title: 'Lève-tôt', thresholds: [1, 5, 15, 40, 80], value: st.earlyDays.length,
-        desc: n => `S'entraîner avant 8 h, ${plural(n, 'jour')} différents` });
+        desc: n => `S'entraîner avant 8 h, ${plural(n, 'jour différent', 'jours différents')}` });
       add({ id: 'week_end', family: 'habitudes', icon: '🛋️', title: 'Week-end studieux', thresholds: [1, 5, 15, 40, 80], value: weekend,
         desc: n => `S'entraîner ${plural(n, 'jour')} de week-end` });
       add({ id: 'semaine_complete', family: 'habitudes', icon: '🗓️', title: 'Semaine complète', thresholds: [1, 4, 12, 26, 40], value: fullWeeks,
@@ -266,7 +266,7 @@
 
       // --- Jalons ---
       add({ id: 'bonnes_reponses', family: 'jalons', icon: '✅', title: 'Premier pas… et bien d\'autres', thresholds: [1, 50, 250, 1000, 3000], value: totalCorrect,
-        desc: n => `${plural(n, 'bonne réponse')} au total` });
+        desc: n => `${plural(n, 'bonne réponse', 'bonnes réponses')} au total` });
       add({ id: 'experience', family: 'jalons', icon: '⚡', title: 'Expérience', thresholds: [3, 5, 10, 20, 35], value: (data.user && data.user.level) || 1,
         desc: n => `Atteindre le niveau ${n} d'expérience` });
       add({ id: 'chevalier', family: 'jalons', icon: '🚀', title: 'Cap vers les défis', thresholds: [1, 5, 15, 30, 60], value: conquered,

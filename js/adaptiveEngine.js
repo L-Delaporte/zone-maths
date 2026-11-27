@@ -2287,20 +2287,11 @@ window.MathsAdaptiveEngine = {
       '5A1': 'Codeur Scratch'
     };
 
-    let notion = specialNotions[chapter.id];
-    if (!notion) {
-      if (chapter.shortTitle) {
-        if (/^[aeiouyéèê]/i.test(chapter.shortTitle)) {
-          notion = `de l'${chapter.shortTitle}`;
-        } else {
-          notion = `des ${chapter.shortTitle}`;
-        }
-      } else {
-        notion = chapter.badge || 'des Mathématiques';
-      }
-    }
-
-    return `${rank} ${notion}`;
+    const notion = specialNotions[chapter.id];
+    if (notion) return `${rank} ${notion}`;
+    // Sans libellé prévu, un tiret évite les accords et élisions fautifs (« Novice des Notion de fonction »)
+    const name = chapter.shortTitle || chapter.title;
+    return name ? `${rank} — ${name}` : `${rank} des Mathématiques`;
   },
 
   /**

@@ -387,7 +387,7 @@ Object.assign(window.MathsApp, {
     const levelTag = document.getElementById('app-level-tag');
     if (levelTag) {
       levelTag.className = 'brand-level-tag';
-      levelTag.textContent = 'Collège & Lycée';
+      levelTag.textContent = 'De la 6e au supérieur';
     }
     const footerTitle = document.getElementById('app-footer-title');
     if (footerTitle) footerTitle.textContent = this._homeFooterTitle;
@@ -453,6 +453,8 @@ Object.assign(window.MathsApp, {
     const streakDays = streakStatus ? streakStatus.streak : ((window.MathsStorage.load().user || {}).streak || 0);
     const streakDaysEl = document.getElementById('home-streak-days');
     if (streakDaysEl) streakDaysEl.textContent = streakDays;
+    const streakLbl = document.getElementById('home-streak-lbl');
+    if (streakLbl) streakLbl.textContent = streakDays > 0 ? 'Série quotidienne active' : 'Fais un exercice pour lancer ta série';
 
     // 2. Carte de reprise s'il y a une vraie progression, sinon choix de la classe et portes enseignant / parent
     const target = this.getResumeTarget();
