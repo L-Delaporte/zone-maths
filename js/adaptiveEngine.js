@@ -134,10 +134,18 @@ window.MathsAdaptiveEngine = {
    * Règle d'or : pour débloquer un palier, il faut d'abord avoir validé/terminé le précédent.
    * Palier 1 toujours débloqué d'office.
    */
+  /**
+   * Chapitres dont les 4 paliers sont ouverts d'emblée : la progression palier par palier n'y a pas de sens
+   * (épreuve d'entretien du CAPES : on choisit directement le type de question à travailler).
+   * La validation des paliers, la maîtrise et les trophées fonctionnent comme ailleurs.
+   */
+  OPEN_TIER_CHAPTERS: ['capes-oral2', 'capes-oral2-cas'],
+
   isTierUnlocked(chapterId, tier) {
     const t = parseInt(tier, 10) || 1;
     if (t <= 1) return true; // Palier 1 toujours accessible
     if (!chapterId) return false;
+    if (this.OPEN_TIER_CHAPTERS.includes(chapterId)) return t <= 4;
 
     const progress = window.MathsStorage.getChapterProgress(chapterId);
     const valTiers = progress.validatedTiers || [];
