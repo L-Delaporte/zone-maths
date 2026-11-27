@@ -52,6 +52,7 @@
       { id: 'modes', title: '🧰 Tous les modes', intro: 'Rituels, flashcards, défis, fiches et devoirs.' },
       { id: 'habitudes', title: '📅 Habitudes', intro: 'Un peu chaque jour, c\'est ainsi qu\'on progresse.' },
       { id: 'jalons', title: '🏁 Jalons', intro: 'Les grandes étapes de ton parcours.' },
+      { id: 'evenements', title: '🎉 Événements', intro: 'Des badges propres à chaque édition (Noël 2026…), à gagner seulement pendant la fête : ils restent ensuite dans ta collection.' },
       { id: 'secrets', title: '🔮 Badges secrets', intro: 'Ils se dévoilent quand tu les débloques…' }
     ],
 
@@ -282,6 +283,9 @@
       secret('marathon', '🏃', 'Marathonien', '50 bonnes réponses dans la même journée', 'Certains jours, on ne s\'arrête plus !', !!st.secrets.marathon);
       secret('grand_maitre', '🌟', 'Légende vivante', 'Décrocher un trophée Grand Maître', 'Vise la perfection, du premier au dernier exercice.', hasGrandMaitre);
 
+      // --- Événements saisonniers (js/events.js) : un jeu de badges par édition ---
+      if (window.MathsEvents) window.MathsEvents.badgeDefs(data).forEach(add);
+
       return defs.map(d => {
         let lvl = 0;
         while (lvl < d.thresholds.length && d.value >= d.thresholds[lvl]) lvl++;
@@ -329,16 +333,23 @@
       return (opts.silent || firstRun) ? [] : ups;
     },
 
-    /** Niveaux enregistrés (jamais en baisse) fusionnés avec le catalogue. */
+    /**
+     * Niveaux enregistrés (jamais en baisse) fusionnés avec le catalogue.
+     * Badges d'événement : visibles pendant leur édition, puis seulement s'ils ont été gagnés.
+     */
     getShowcase(data) {
       const stored = (data.badgeLevels && typeof data.badgeLevels === 'object') ? data.badgeLevels : {};
-      return this.getDefinitions(data).map(d => Object.assign(d, { level: Math.max(stored[d.id] || 0, d.computedLevel) }));
+      const E = window.MathsEvents;
+      return this.getDefinitions(data)
+        .map(d => Object.assign(d, { level: Math.max(stored[d.id] || 0, d.computedLevel) }))
+        .filter(d => !d.eventId || d.level > 0 || (E && E.isActive(d.eventId)));
     },
 
     describeUpgrade(u) {
       const d = u.def;
       return {
         icon: d.icon,
+        art: d.art,
         title: d.title,
         tier: this.tierLabel(d, u.level),
         tierClass: this.tierClass(d, u.level),

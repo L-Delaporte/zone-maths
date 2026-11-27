@@ -10343,3 +10343,475 @@ a.level-pill-mini {
     top: 0.35rem;
   }
 }
+
+/* ==========================================================================
+   Événements saisonniers : décor posé par js/themeInit.js (attribut data-season
+   sur <html>) pendant la période de l'événement, désactivable par l'élève.
+   Se combine avec les thèmes clair et sombre ; jamais à l'impression.
+   ========================================================================== */
+/* Palette réservée à l'écran : fiches, DS et QR imprimés gardent leurs couleurs habituelles */
+@media screen {
+  [data-season="noel"] {
+    --primary: #c62828;
+    --primary-hover: #a31d1d;
+    --primary-subtle: #fdf1f1;
+    --primary-border: #f3c4c4;
+    --primary-text: #a31d1d;
+    --primary-fill: #b71c1c;
+    --primary-fill-hover: #961616;
+    --border-focus: #c62828;
+    --season-green: #1b7a43;
+    --season-gold: #c9971c;
+  }
+  [data-theme="dark"][data-season="noel"] {
+    --primary: #f05252;
+    --primary-hover: #f87171;
+    --primary-subtle: rgba(240, 82, 82, 0.16);
+    --primary-border: rgba(248, 113, 113, 0.38);
+    --primary-text: #fca5a5;
+    --primary-fill: #b91c1c;
+    --primary-fill-hover: #991b1b;
+    --border-focus: #f87171;
+    --season-green: #4ade80;
+    --season-gold: #facc15;
+  }
+}
+/* Guirlande lumineuse accrochée sous l'en-tête : fil, ampoules qui scintillent (une sur deux) */
+[data-season="noel"] .app-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 18px;
+  margin-top: -3px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='18' viewBox='0 0 120 18'%3E%3Cpath d='M0 2Q15 9 30 2T60 2T90 2T120 2' fill='none' stroke='%2364748b' stroke-width='1.2'/%3E%3Cg%3E%3Canimate attributeName='opacity' values='1;.35;1' dur='2.4s' begin='0s' repeatCount='indefinite'/%3E%3Ccircle cx='15' cy='11.5' r='6.5' fill='%23ef4444' opacity='.3'/%3E%3Crect x='13' y='4.6' width='4' height='3' rx='1' fill='%23475569'/%3E%3Cellipse cx='15' cy='11.5' rx='3.2' ry='4.4' fill='%23ef4444'/%3E%3Cellipse cx='14' cy='10' rx='.9' ry='1.4' fill='%23fff' opacity='.75'/%3E%3C/g%3E%3Cg%3E%3Canimate attributeName='opacity' values='1;.35;1' dur='2.4s' begin='1.2s' repeatCount='indefinite'/%3E%3Ccircle cx='45' cy='11.5' r='6.5' fill='%2322c55e' opacity='.3'/%3E%3Crect x='43' y='4.6' width='4' height='3' rx='1' fill='%23475569'/%3E%3Cellipse cx='45' cy='11.5' rx='3.2' ry='4.4' fill='%2322c55e'/%3E%3Cellipse cx='44' cy='10' rx='.9' ry='1.4' fill='%23fff' opacity='.75'/%3E%3C/g%3E%3Cg%3E%3Canimate attributeName='opacity' values='1;.35;1' dur='2.4s' begin='0s' repeatCount='indefinite'/%3E%3Ccircle cx='75' cy='11.5' r='6.5' fill='%23facc15' opacity='.3'/%3E%3Crect x='73' y='4.6' width='4' height='3' rx='1' fill='%23475569'/%3E%3Cellipse cx='75' cy='11.5' rx='3.2' ry='4.4' fill='%23facc15'/%3E%3Cellipse cx='74' cy='10' rx='.9' ry='1.4' fill='%23fff' opacity='.75'/%3E%3C/g%3E%3Cg%3E%3Canimate attributeName='opacity' values='1;.35;1' dur='2.4s' begin='1.2s' repeatCount='indefinite'/%3E%3Ccircle cx='105' cy='11.5' r='6.5' fill='%2360a5fa' opacity='.3'/%3E%3Crect x='103' y='4.6' width='4' height='3' rx='1' fill='%23475569'/%3E%3Cellipse cx='105' cy='11.5' rx='3.2' ry='4.4' fill='%2360a5fa'/%3E%3Cellipse cx='104' cy='10' rx='.9' ry='1.4' fill='%23fff' opacity='.75'/%3E%3C/g%3E%3C/svg%3E") repeat-x 0 0 / 120px 18px;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-season="noel"] .app-header::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='18' viewBox='0 0 120 18'%3E%3Cpath d='M0 2Q15 9 30 2T60 2T90 2T120 2' fill='none' stroke='%2364748b' stroke-width='1.2'/%3E%3Cg%3E%3Ccircle cx='15' cy='11.5' r='6.5' fill='%23ef4444' opacity='.3'/%3E%3Crect x='13' y='4.6' width='4' height='3' rx='1' fill='%23475569'/%3E%3Cellipse cx='15' cy='11.5' rx='3.2' ry='4.4' fill='%23ef4444'/%3E%3Cellipse cx='14' cy='10' rx='.9' ry='1.4' fill='%23fff' opacity='.75'/%3E%3C/g%3E%3Cg%3E%3Ccircle cx='45' cy='11.5' r='6.5' fill='%2322c55e' opacity='.3'/%3E%3Crect x='43' y='4.6' width='4' height='3' rx='1' fill='%23475569'/%3E%3Cellipse cx='45' cy='11.5' rx='3.2' ry='4.4' fill='%2322c55e'/%3E%3Cellipse cx='44' cy='10' rx='.9' ry='1.4' fill='%23fff' opacity='.75'/%3E%3C/g%3E%3Cg%3E%3Ccircle cx='75' cy='11.5' r='6.5' fill='%23facc15' opacity='.3'/%3E%3Crect x='73' y='4.6' width='4' height='3' rx='1' fill='%23475569'/%3E%3Cellipse cx='75' cy='11.5' rx='3.2' ry='4.4' fill='%23facc15'/%3E%3Cellipse cx='74' cy='10' rx='.9' ry='1.4' fill='%23fff' opacity='.75'/%3E%3C/g%3E%3Cg%3E%3Ccircle cx='105' cy='11.5' r='6.5' fill='%2360a5fa' opacity='.3'/%3E%3Crect x='103' y='4.6' width='4' height='3' rx='1' fill='%23475569'/%3E%3Cellipse cx='105' cy='11.5' rx='3.2' ry='4.4' fill='%2360a5fa'/%3E%3Cellipse cx='104' cy='10' rx='.9' ry='1.4' fill='%23fff' opacity='.75'/%3E%3C/g%3E%3C/svg%3E"); }
+}
+[data-season="noel"][data-simple] .app-header::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='18' viewBox='0 0 120 18'%3E%3Cpath d='M0 2Q15 9 30 2T60 2T90 2T120 2' fill='none' stroke='%2364748b' stroke-width='1.2'/%3E%3Cg%3E%3Ccircle cx='15' cy='11.5' r='6.5' fill='%23ef4444' opacity='.3'/%3E%3Crect x='13' y='4.6' width='4' height='3' rx='1' fill='%23475569'/%3E%3Cellipse cx='15' cy='11.5' rx='3.2' ry='4.4' fill='%23ef4444'/%3E%3Cellipse cx='14' cy='10' rx='.9' ry='1.4' fill='%23fff' opacity='.75'/%3E%3C/g%3E%3Cg%3E%3Ccircle cx='45' cy='11.5' r='6.5' fill='%2322c55e' opacity='.3'/%3E%3Crect x='43' y='4.6' width='4' height='3' rx='1' fill='%23475569'/%3E%3Cellipse cx='45' cy='11.5' rx='3.2' ry='4.4' fill='%2322c55e'/%3E%3Cellipse cx='44' cy='10' rx='.9' ry='1.4' fill='%23fff' opacity='.75'/%3E%3C/g%3E%3Cg%3E%3Ccircle cx='75' cy='11.5' r='6.5' fill='%23facc15' opacity='.3'/%3E%3Crect x='73' y='4.6' width='4' height='3' rx='1' fill='%23475569'/%3E%3Cellipse cx='75' cy='11.5' rx='3.2' ry='4.4' fill='%23facc15'/%3E%3Cellipse cx='74' cy='10' rx='.9' ry='1.4' fill='%23fff' opacity='.75'/%3E%3C/g%3E%3Cg%3E%3Ccircle cx='105' cy='11.5' r='6.5' fill='%2360a5fa' opacity='.3'/%3E%3Crect x='103' y='4.6' width='4' height='3' rx='1' fill='%23475569'/%3E%3Cellipse cx='105' cy='11.5' rx='3.2' ry='4.4' fill='%2360a5fa'/%3E%3Cellipse cx='104' cy='10' rx='.9' ry='1.4' fill='%23fff' opacity='.75'/%3E%3C/g%3E%3C/svg%3E"); }
+@media print {
+  [data-season] .app-header::after { display: none !important; }
+}
+/* Fond d'hiver (fixe) : flocons pâles le jour, ciel étoilé de la nuit de Noël en thème sombre */
+[data-season="noel"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 20px 30px, rgba(148, 163, 184, 0.22) 1.5px, transparent 2px),
+    radial-gradient(circle at 75px 90px, rgba(148, 163, 184, 0.16) 2px, transparent 2.5px),
+    radial-gradient(circle at 130px 50px, rgba(148, 163, 184, 0.14) 1px, transparent 1.5px),
+    linear-gradient(180deg, rgba(219, 234, 254, 0.55), rgba(219, 234, 254, 0) 340px);
+  background-size: 160px 140px, 160px 140px, 160px 140px, 100% 100%;
+}
+[data-theme="dark"][data-season="noel"] body::before {
+  background-image:
+    radial-gradient(circle at 30px 40px, rgba(255, 255, 255, 0.75) 1px, transparent 1.6px),
+    radial-gradient(circle at 140px 110px, rgba(254, 240, 138, 0.7) 1.2px, transparent 1.8px),
+    radial-gradient(circle at 210px 25px, rgba(255, 255, 255, 0.5) 0.8px, transparent 1.3px),
+    radial-gradient(circle at 85% 8%, rgba(254, 249, 195, 0.18) 0, rgba(254, 249, 195, 0) 140px),
+    linear-gradient(180deg, #0a1430 0%, #0f1d3f 45%, #15224a 100%);
+  background-size: 260px 190px, 260px 190px, 260px 190px, 100% 100%, 100% 100%;
+}
+/* Chute de neige : trois couches de flocons qui descendent (déplacement seul, peu coûteux) */
+[data-season="noel"] body::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: -300px;
+  height: calc(100vh + 300px);
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 40px 60px, rgba(127, 156, 196, 0.75) 0 2.4px, transparent 3px),
+    radial-gradient(circle at 110px 20px, rgba(127, 156, 196, 0.6) 0 1.7px, transparent 2.3px),
+    radial-gradient(circle at 20px 70px, rgba(127, 156, 196, 0.5) 0 1.1px, transparent 1.7px);
+  background-size: 300px 300px, 150px 150px, 100px 100px;
+  opacity: 0.9;
+  will-change: transform;
+  animation: season-snow 26s linear infinite;
+}
+[data-theme="dark"][data-season="noel"] body::after {
+  opacity: 0.6;
+  background-image:
+    radial-gradient(circle at 40px 60px, #fff 0 2.2px, transparent 2.9px),
+    radial-gradient(circle at 110px 20px, #fff 0 1.6px, transparent 2.2px),
+    radial-gradient(circle at 20px 70px, rgba(255, 255, 255, 0.95) 0 1.1px, transparent 1.7px);
+}
+/* Neige animée par js/seasonSnow.js (réagit à la souris) : remplace la neige CSS quand elle tourne */
+.season-snow-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
+.snow-live[data-season] body::after { display: none; }
+@media print { .season-snow-canvas { display: none !important; } }
+@keyframes season-snow {
+  from { transform: translateY(0); }
+  to { transform: translateY(300px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-season="noel"] body::after { animation: none; }
+}
+/* Neige posée sur le haut des cartes */
+[data-season="noel"] :is(.home-event-card, .home-defi-card, .home-warmup-card, .home-cycle-card, .home-resume-card, .exercise-workspace-box, .chapter-hero-banner, #home-doors, .home-tool-card, .home-portals-footer, .adaptive-control-panel, .sidebar-chapters) { position: relative; }
+/* Barre latérale à défilement : la neige se pose à l'intérieur du bord pour ne pas être coupée */
+[data-season="noel"] .sidebar-chapters::after { top: 0 !important; }
+[data-season="noel"] :is(.home-event-card, .home-defi-card, .home-warmup-card, .home-cycle-card, .home-resume-card, .exercise-workspace-box, .chapter-hero-banner, #home-doors, .home-tool-card, .home-portals-footer, .adaptive-control-panel, .sidebar-chapters)::after {
+  content: "";
+  position: absolute;
+  top: -14px;
+  left: 6px;
+  right: 6px;
+  height: 24px;
+  pointer-events: none;
+  border-radius: 12px 12px 0 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='18' viewBox='0 0 150 18'%3E%3Cpath d='M0 6C25 2 50 4 75 4S125 2 150 6V12C144 13 136 12 128 13C124 16 120 16.5 118 13C108 12 96 14 84 13C74 12 64 14 56 13C52 15.5 49 16 47 13C38 12 26 14 16 13C10 12.5 4 13 0 12Z' fill='%238fa6c6' opacity='.55' transform='translate(0 1.4)'/%3E%3Cpath d='M0 6C25 2 50 4 75 4S125 2 150 6V12C144 13 136 12 128 13C124 16 120 16.5 118 13C108 12 96 14 84 13C74 12 64 14 56 13C52 15.5 49 16 47 13C38 12 26 14 16 13C10 12.5 4 13 0 12Z' fill='%23fff'/%3E%3Cpath d='M0 6C25 2 50 4 75 4S125 2 150 6' fill='none' stroke='%23a7b9d3' stroke-width='.9'/%3E%3Cpath d='M10 7C40 4 60 5.6 75 5.6' stroke='%23e4edf9' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x 0 0 / 200px 24px;
+}
+/* Neige en paquets sur tout le contour des cartes (cadre dessiné, border-image) et léger halo */
+[data-season="noel"] :is(.home-event-card, .home-defi-card, .home-warmup-card, .home-cycle-card, .home-resume-card, .exercise-workspace-box, .chapter-hero-banner, #home-doors, .home-tool-card, .home-portals-footer, .adaptive-control-panel, .sidebar-chapters) {
+  box-shadow: 0 0 14px 2px rgba(255, 255, 255, 0.65), 0 4px 14px rgba(15, 23, 42, 0.08);
+}
+[data-theme="dark"][data-season="noel"] :is(.home-event-card, .home-defi-card, .home-warmup-card, .home-cycle-card, .home-resume-card, .exercise-workspace-box, .chapter-hero-banner, #home-doors, .home-tool-card, .home-portals-footer, .adaptive-control-panel, .sidebar-chapters) {
+  box-shadow: 0 0 16px 3px rgba(226, 232, 255, 0.22);
+}
+[data-season="noel"] :is(.home-event-card, .home-defi-card, .home-warmup-card, .home-cycle-card, .home-resume-card, .exercise-workspace-box:not(.is-season-exo), .chapter-hero-banner, #home-doors, .home-tool-card, .home-portals-footer, .adaptive-control-panel)::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  pointer-events: none;
+  border: 15px solid transparent;
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg transform='translate(0 1.2)' opacity='.8'%3E%3Cpath fill-rule='evenodd' d='M17 5H43A12 12 0 0 1 55 17V43A12 12 0 0 1 43 55H17A12 12 0 0 1 5 43V17A12 12 0 0 1 17 5ZM18 11H42A7 7 0 0 1 49 18V42A7 7 0 0 1 42 49H18A7 7 0 0 1 11 42V18A7 7 0 0 1 18 11Z' fill='%239fb2cd'/%3E%3Ccircle cx='25' cy='5' r='4.5' fill='%239fb2cd'/%3E%3Ccircle cx='34' cy='4.5' r='5' fill='%239fb2cd'/%3E%3Ccircle cx='27' cy='55' r='4.5' fill='%239fb2cd'/%3E%3Ccircle cx='36' cy='55.5' r='4' fill='%239fb2cd'/%3E%3Ccircle cx='5' cy='26' r='4.5' fill='%239fb2cd'/%3E%3Ccircle cx='4.5' cy='35' r='4' fill='%239fb2cd'/%3E%3Ccircle cx='55' cy='24' r='4' fill='%239fb2cd'/%3E%3Ccircle cx='55.5' cy='33' r='5' fill='%239fb2cd'/%3E%3Ccircle cx='9' cy='8' r='4' fill='%239fb2cd'/%3E%3Ccircle cx='51' cy='9' r='3.5' fill='%239fb2cd'/%3E%3Ccircle cx='8' cy='51' r='3.5' fill='%239fb2cd'/%3E%3Ccircle cx='52' cy='52' r='4' fill='%239fb2cd'/%3E%3C/g%3E%3Cpath fill-rule='evenodd' d='M17 5H43A12 12 0 0 1 55 17V43A12 12 0 0 1 43 55H17A12 12 0 0 1 5 43V17A12 12 0 0 1 17 5ZM18 11H42A7 7 0 0 1 49 18V42A7 7 0 0 1 42 49H18A7 7 0 0 1 11 42V18A7 7 0 0 1 18 11Z' fill='%23fff'/%3E%3Ccircle cx='25' cy='5' r='4.5' fill='%23fff'/%3E%3Ccircle cx='34' cy='4.5' r='5' fill='%23fff'/%3E%3Ccircle cx='27' cy='55' r='4.5' fill='%23fff'/%3E%3Ccircle cx='36' cy='55.5' r='4' fill='%23fff'/%3E%3Ccircle cx='5' cy='26' r='4.5' fill='%23fff'/%3E%3Ccircle cx='4.5' cy='35' r='4' fill='%23fff'/%3E%3Ccircle cx='55' cy='24' r='4' fill='%23fff'/%3E%3Ccircle cx='55.5' cy='33' r='5' fill='%23fff'/%3E%3Ccircle cx='9' cy='8' r='4' fill='%23fff'/%3E%3Ccircle cx='51' cy='9' r='3.5' fill='%23fff'/%3E%3Ccircle cx='8' cy='51' r='3.5' fill='%23fff'/%3E%3Ccircle cx='52' cy='52' r='4' fill='%23fff'/%3E%3Cpath d='M17 7.5H43' stroke='%23e4edf9' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") 20 round;
+}
+[data-theme="dark"][data-season="noel"] :is(.home-event-card, .home-defi-card, .home-warmup-card, .home-cycle-card, .home-resume-card, .exercise-workspace-box:not(.is-season-exo), .chapter-hero-banner, #home-doors, .home-tool-card, .home-portals-footer, .adaptive-control-panel)::before {
+  filter: brightness(0.95);
+}
+@media print {
+  [data-season] :is(.home-event-card, .home-defi-card, .home-warmup-card, .home-cycle-card, .home-resume-card, .exercise-workspace-box, .chapter-hero-banner, #home-doors, .home-tool-card, .home-portals-footer, .adaptive-control-panel, .sidebar-chapters)::before,
+  [data-season] :is(.home-event-card, .home-defi-card, .home-warmup-card, .home-cycle-card, .home-resume-card, .exercise-workspace-box, .chapter-hero-banner, #home-doors, .home-tool-card, .home-portals-footer, .adaptive-control-panel, .sidebar-chapters)::after { display: none !important; }
+}
+/* Bonnet de Noël posé sur le logo (en-tête de toutes les pages) */
+[data-season="noel"] .brand-container { position: relative; }
+[data-season="noel"] .brand-container::before {
+  content: "";
+  position: absolute;
+  left: -9px;
+  top: -13px;
+  width: 34px;
+  height: 34px;
+  z-index: 1;
+  pointer-events: none;
+  transform: rotate(-24deg);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 24C6 13 11 6 18 5c6-1 10 4 10 10h-3.5c-.5-3-2.5-4-4-3 1 4 2 8 2.5 12z' fill='%23d32f2f'/%3E%3Crect x='3' y='22' width='22' height='7' rx='3.5' fill='%23fff' stroke='%23cbd5e1'/%3E%3Ccircle cx='26.5' cy='16' r='3.5' fill='%23fff' stroke='%23cbd5e1'/%3E%3C/svg%3E") no-repeat center / contain;
+  filter: drop-shadow(0 1px 1px rgba(15, 23, 42, 0.3));
+  transition: transform 0.25s ease;
+}
+[data-season="noel"] .brand-container:hover::before { transform: rotate(-30deg) translateY(-2px); }
+@media (max-width: 768px) {
+  [data-season="noel"] .brand-container::before { width: 26px; height: 26px; left: -7px; top: -10px; }
+}
+@media print {
+  [data-season] .brand-container::before { display: none !important; }
+}
+/* Nuit de Noël : cartes bleu nuit en thème sombre */
+@media screen {
+  [data-theme="dark"][data-season="noel"] {
+    --bg-surface: #13203f;
+    --bg-surface-elevated: #1a2a4f;
+    --bg-subtle: #182649;
+    --border-color: #2a3c66;
+  }
+}
+[data-season="noel"][data-simple] body::before { display: none; }
+[data-season="noel"][data-simple] body::after { display: none; }
+[data-season="noel"] .tier-pill-btn.tier-season {
+  border-color: var(--season-green);
+  color: var(--season-green);
+}
+[data-season="noel"] .tier-pill-btn.tier-season.active {
+  background: var(--season-green);
+  border-color: var(--season-green);
+  color: #fff;
+}
+[data-theme="dark"][data-season="noel"] .tier-pill-btn.tier-season.active { color: #0f172a; }
+@media print {
+  [data-season] body::before { display: none !important; }
+  [data-season] body::after { display: none !important; }
+  [data-season] .app-header { border-image: none !important; border-bottom: 1px solid #ccc !important; }
+}
+
+/* Bouton du palier d'un événement (affiché même sans décor) */
+.tier-pill-btn.tier-season { border-style: dashed; }
+
+/* Calendrier de l'Avent (accueil) */
+.home-event-card {
+  margin: 1.25rem 0;
+  padding: 1.1rem 1.2rem 1.25rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--primary-border);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  z-index: 1;
+}
+.home-event-card[hidden] { display: none; }
+.event-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4rem 1rem; }
+.event-head h2 { margin: 0; font-size: 1.25rem; }
+.event-sub { margin: 0.25rem 0 0.8rem; color: var(--text-muted); font-size: 0.93rem; }
+.event-tabs { display: inline-flex; gap: 0.3rem; flex-wrap: wrap; }
+.event-tab {
+  font: inherit; font-size: 0.9rem; padding: 0.3rem 0.8rem; border-radius: var(--radius-full);
+  border: 1px solid var(--border-color); background: var(--bg-subtle); color: var(--text-main); cursor: pointer;
+}
+.event-tab[aria-pressed="true"] { background: var(--primary-fill); border-color: var(--primary-fill); color: #fff; }
+.advent-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 0.5rem;
+}
+/* Cases en papier cadeau : le papier et le ruban sont dessinés sous le numéro (::before),
+   le numéro garde une étiquette unie pour rester lisible */
+.advent-cell {
+  --wrap: #c62828; --wrap-dot: rgba(255, 255, 255, 0.22); --ribbon: #f2c14e;
+  font: inherit; position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 1 / 1; border-radius: var(--radius-md);
+  border: 1px solid rgba(15, 23, 42, 0.12); background: var(--bg-subtle); color: var(--text-main);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem;
+  font-weight: 700; font-size: 1.05rem; cursor: pointer; padding: 0;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.12);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.advent-cell.wrap-1 { --wrap: #1b7a43; }
+.advent-cell.wrap-2 { --wrap: #1d4f91; }
+.advent-cell.wrap-3 { --wrap: #8e1b3a; --ribbon: #e5e7eb; }
+.advent-cell::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent 43%, var(--ribbon) 43% 57%, transparent 57%),
+    linear-gradient(0deg, transparent 43%, var(--ribbon) 43% 57%, transparent 57%),
+    radial-gradient(circle at 25% 25%, var(--wrap-dot) 0 2px, transparent 2.5px) 0 0 / 12px 12px,
+    var(--wrap);
+}
+.advent-num {
+  min-width: 1.9em; padding: 0.08em 0.35em; border-radius: var(--radius-full);
+  background: #fff; color: #0f172a; line-height: 1.35; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+}
+.advent-cell small { font-weight: 500; font-size: 0.75rem; line-height: 1; }
+.advent-cell:not(.is-future):not(.is-closed):hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(15, 23, 42, 0.2); }
+.advent-cell.is-future { cursor: not-allowed; }
+.advent-cell.is-future::before { filter: saturate(0.6); opacity: 0.62; }
+.advent-cell.is-closed { cursor: pointer; }
+.advent-cell.is-closed:not(.is-solved)::before { filter: grayscale(0.85); opacity: 0.45; }
+.advent-cell.is-open { border: 2px solid #f2c14e; }
+.advent-cell.is-today { box-shadow: 0 0 0 3px #f2c14e, 0 0 16px 2px rgba(242, 193, 78, 0.75); animation: advent-glow 2.4s ease-in-out infinite; }
+@keyframes advent-glow {
+  0%, 100% { box-shadow: 0 0 0 3px #f2c14e, 0 0 10px 0 rgba(242, 193, 78, 0.5); }
+  50% { box-shadow: 0 0 0 3px #f2c14e, 0 0 20px 4px rgba(242, 193, 78, 0.9); }
+}
+/* Case résolue : porte ouverte sur un dessin */
+.advent-cell.is-solved { background: #fdf8ec; border: 2px solid #e8d7a8; }
+.advent-cell.is-solved::before {
+  background: radial-gradient(circle at 50% 40%, #fffdf6 0, #f6ecd2 100%);
+  filter: none; opacity: 1;
+}
+.advent-cell.is-solved .advent-num { font-size: 0.75rem; min-width: 1.7em; background: #fff; color: #7a1d1d; }
+.advent-art { width: 58%; height: 58%; flex: none; filter: drop-shadow(0 1px 1px rgba(15, 23, 42, 0.25)); }
+.advent-cell.is-opening .advent-art { animation: advent-pop 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.advent-cell.is-opening::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; transform-origin: left center;
+  background:
+    linear-gradient(90deg, transparent 43%, #f2c14e 43% 57%, transparent 57%),
+    linear-gradient(0deg, transparent 43%, #f2c14e 43% 57%, transparent 57%),
+    #c62828;
+  animation: advent-door 0.8s ease-in forwards;
+}
+@keyframes advent-door {
+  0% { transform: perspective(300px) rotateY(0); opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: perspective(300px) rotateY(-105deg); opacity: 0; }
+}
+@keyframes advent-pop {
+  0% { transform: scale(0.2) rotate(-20deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+.advent-cell.is-selected { outline: 3px solid var(--border-focus); outline-offset: 2px; }
+.advent-cell:focus-visible { outline: 3px solid var(--border-focus); outline-offset: 3px; }
+[data-theme="dark"] .advent-cell { border-color: rgba(255, 255, 255, 0.14); }
+[data-theme="dark"] .advent-cell.is-solved { background: #2a2414; border-color: #8a7240; }
+[data-theme="dark"] .advent-cell.is-solved::before { background: radial-gradient(circle at 50% 40%, #3a3220 0, #241f12 100%); }
+@media (prefers-reduced-motion: reduce) {
+  .advent-cell, .advent-cell.is-today, .advent-cell.is-opening .advent-art { animation: none; transition: none; }
+  .advent-cell.is-opening::after { display: none; }
+}
+[data-simple] .advent-cell.is-today, [data-simple] .advent-cell.is-opening .advent-art { animation: none; }
+[data-simple] .advent-cell.is-opening::after { display: none; }
+.advent-panel {
+  margin-top: 1rem; padding: 0.9rem 1rem; border-radius: var(--radius-md);
+  border: 1px solid var(--border-color); background: var(--bg-surface-elevated);
+}
+.advent-panel h3 { margin: 0 0 0.3rem; font-size: 1.05rem; }
+.advent-meta { color: var(--text-muted); font-size: 0.85rem; margin: 0 0 0.6rem; }
+.advent-form { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.7rem; }
+.advent-form input { font: inherit; padding: 0.45rem 0.6rem; border-radius: var(--radius-sm); border: 1px solid var(--input-border); background: var(--bg-surface); color: var(--text-main); min-width: 9rem; }
+.advent-feedback { margin: 0.6rem 0 0; font-weight: 600; }
+.advent-feedback.ok { color: var(--success-text); }
+.advent-feedback.ko { color: var(--danger-text); }
+.event-rewards { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+.event-reward {
+  display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.65rem; font: inherit; font-size: 0.88rem;
+  border-radius: var(--radius-full); border: 1px solid var(--border-color); background: var(--bg-subtle); color: var(--text-main);
+}
+button.event-reward { cursor: pointer; }
+.event-reward.is-locked { border-style: dashed; color: var(--text-muted); }
+.event-reward[aria-pressed="true"] { border-color: var(--primary); background: var(--primary-subtle); }
+.event-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; margin-top: 0.9rem; font-size: 0.85rem; color: var(--text-muted); }
+.event-link { font: inherit; font-size: 0.85rem; background: none; border: 0; padding: 0; color: var(--primary-text); text-decoration: underline; cursor: pointer; }
+.exo-tier-tag.tier-season { background-color: #1b7a43; color: #fff; }
+
+/* Dessins des fêtes (js/events.js, MathsEvents.ART) */
+.event-art { width: 1.25em; height: 1.25em; flex: none; vertical-align: -0.25em; }
+.event-art.is-dim { filter: grayscale(1); opacity: 0.45; }
+.badge-emoji .event-art { width: 1.15em; height: 1.15em; vertical-align: middle; }
+.header-art { display: inline-flex; margin-right: 0.25em; vertical-align: -0.2em; }
+.header-art .event-art { width: 1.15em; height: 1.15em; }
+.reward-badge-icon .event-art-xl, .reward-badge-icon .gift-prize { width: 1em; height: 1em; }
+
+/* Cadeau qui s'ouvre sur un nouvel ornement (fenêtre de récompense) */
+.gift-reveal { position: relative; display: inline-block; width: 1em; height: 1em; }
+.gift-reveal > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gift-reveal .gift-box { animation: gift-shake 0.5s ease-in-out 2, gift-away 0.35s ease-in 1s forwards; }
+.gift-reveal .gift-lid { transform-box: fill-box; transform-origin: 50% 100%; animation: gift-lid 0.45s ease-out 0.95s forwards; }
+.gift-reveal .gift-prize { opacity: 0; transform: scale(0.3); animation: gift-prize 0.6s cubic-bezier(0.2, 1.5, 0.4, 1) 1.15s forwards; }
+@keyframes gift-shake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+@keyframes gift-lid { to { transform: translateY(-14px) rotate(-25deg); opacity: 0; } }
+@keyframes gift-away { to { opacity: 0; transform: scale(0.6); } }
+@keyframes gift-prize { to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .gift-reveal .gift-box { display: none; }
+  .gift-reveal .gift-prize { opacity: 1; transform: none; animation: none; }
+}
+[data-simple] .gift-reveal .gift-box { display: none; }
+[data-simple] .gift-reveal .gift-prize { opacity: 1; transform: none; animation: none; }
+
+/* Bannière de fête (accueil) : texte sur fond bleu nuit uni, paysage dessiné en bas */
+.season-banner {
+  position: relative; overflow: hidden; isolation: isolate;
+  margin: 0 0 1rem; padding: 1.1rem 1.25rem 3.6rem; border-radius: var(--radius-lg);
+  background-color: #10224a; color: #f8fafc; box-shadow: var(--shadow-sm);
+}
+.season-banner[hidden] { display: none; }
+.season-banner::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(circle at 88% 22%, #fef9c3 0 16px, rgba(254, 249, 195, 0.25) 17px, rgba(254, 249, 195, 0) 46px),
+    radial-gradient(circle at 12% 18%, #fff 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 34% 34%, #fff 0 1px, transparent 1.6px),
+    radial-gradient(circle at 58% 14%, #fde68a 0 1.4px, transparent 2px),
+    radial-gradient(circle at 72% 42%, #fff 0 0.9px, transparent 1.5px),
+    radial-gradient(circle at 46% 52%, #fff 0 0.8px, transparent 1.4px),
+    linear-gradient(180deg, #0b1a3d 0%, #14306a 100%);
+}
+.season-banner-text { position: relative; z-index: 1; max-width: 40rem; }
+.season-banner-kicker { margin: 0; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #fde68a; }
+.season-banner-title { margin: 0.2rem 0 0.25rem; font-size: 1.55rem; font-weight: 800; line-height: 1.2; color: #fff; }
+.season-banner-sub { margin: 0 0 0.7rem; font-size: 0.95rem; color: #e2e8f0; }
+.season-banner-btn {
+  font: inherit; font-weight: 700; font-size: 0.95rem; cursor: pointer;
+  padding: 0.5rem 1rem; border-radius: var(--radius-full); border: 2px solid #fde68a;
+  background-color: #b71c1c; color: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+.season-banner-btn:hover { background-color: #961616; }
+.season-banner-btn:focus-visible { outline: 3px solid #fde68a; outline-offset: 3px; }
+.season-banner-scene { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 56px; z-index: 0; pointer-events: none; }
+.season-banner-trees { position: absolute; bottom: 4px; width: 130px; height: 72px; z-index: 0; pointer-events: none; }
+.season-banner-trees.is-left { left: 6px; }
+.season-banner-trees.is-right { right: 6px; }
+@media (max-width: 480px) {
+  .season-banner { padding: 0.95rem 1rem 3.4rem; }
+  .season-banner-title { font-size: 1.3rem; padding-right: 3rem; }
+  .season-banner-scene { height: 46px; }
+  .season-banner-trees { width: 96px; height: 53px; }
+}
+
+/* Boutons principaux aux couleurs de la fête en thème sombre (le bleu du thème sombre l'emporterait sinon) */
+@media screen {
+  [data-theme="dark"][data-season="noel"] .btn-primary { background-color: #b91c1c; }
+  [data-theme="dark"][data-season="noel"] .btn-primary:hover { background-color: #991b1b; }
+}
+
+/* Fenêtre de présentation de la fête (avant puis pendant) : couleurs fixes, visible même sans décor */
+.season-announce-backdrop {
+  position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center;
+  padding: 16px; background-color: rgba(8, 15, 35, 0.62);
+  animation: season-announce-fade 0.25s ease-out;
+}
+.season-announce {
+  width: min(520px, 100%); max-height: calc(100vh - 32px); overflow: auto;
+  border-radius: var(--radius-lg); background-color: var(--bg-surface); color: var(--text-main);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4); border: 2px solid #f2c14e;
+  animation: season-announce-pop 0.35s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+.season-announce-head {
+  position: relative; padding: 1.1rem 1.25rem 1rem; text-align: center; color: #fff;
+  background-color: #10224a;
+}
+.season-announce-arts { display: flex; justify-content: center; gap: 0.6rem; margin-bottom: 0.4rem; }
+.season-announce-arts .event-art { width: 34px; height: 34px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)); }
+.season-announce-arts .event-art:nth-child(2n) { transform: translateY(-5px); }
+.season-announce-kicker { margin: 0; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #fde68a; }
+.season-announce-title { margin: 0.2rem 0 0; font-size: 1.4rem; line-height: 1.25; color: #fff; }
+.season-announce-close {
+  position: absolute; top: 0.5rem; right: 0.5rem; width: 2.2rem; height: 2.2rem; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.4); background-color: #10224a; color: #fff; font: inherit; font-size: 1rem; cursor: pointer;
+}
+.season-announce-close:focus-visible { outline: 3px solid #fde68a; outline-offset: 2px; }
+.season-announce-body { padding: 1rem 1.25rem 1.2rem; }
+.season-announce-body > p { margin: 0 0 0.7rem; font-weight: 600; }
+.season-announce-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.season-announce-list li { display: flex; gap: 0.7rem; align-items: flex-start; line-height: 1.45; }
+.season-announce-list .event-art { width: 30px; height: 30px; margin-top: 0.1rem; }
+.season-announce-tip {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.7rem; margin-top: 0.9rem; padding: 0.65rem 0.8rem;
+  border-radius: var(--radius-md); background-color: var(--bg-subtle); border: 1px dashed var(--border-color);
+}
+.season-announce-tip > p { margin: 0; flex: 1 1 14rem; font-size: 0.92rem; }
+.season-announce-tip-btn { font-size: 0.9rem; }
+.season-announce-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.6rem; margin-top: 1.1rem; }
+@keyframes season-announce-fade { from { opacity: 0; } }
+@keyframes season-announce-pop { from { opacity: 0; transform: translateY(16px) scale(0.96); } }
+@media (prefers-reduced-motion: reduce) {
+  .season-announce-backdrop, .season-announce { animation: none; }
+}
+@media (max-width: 480px) {
+  .season-announce-title { font-size: 1.2rem; }
+  .season-announce-actions { justify-content: stretch; }
+  .season-announce-actions > * { flex: 1 1 auto; }
+}
+
+/* Palier de fête : bouton façon ruban de cadeau */
+[data-season="noel"] .tier-pill-btn.tier-season {
+  position: relative; border: 2px solid var(--season-green); border-style: solid;
+  background-color: var(--bg-surface); padding-left: 16px; padding-right: 20px;
+}
+[data-season="noel"] .tier-pill-btn.tier-season::before {
+  content: ""; position: absolute; left: 6px; top: -2px; bottom: -2px; width: 5px; background: #c9971c; pointer-events: none;
+}
+[data-season="noel"] .tier-pill-btn.tier-season::after {
+  content: "🎀"; position: absolute; right: -6px; top: -9px; font-size: 0.95rem; line-height: 1; pointer-events: none;
+}
+[data-season="noel"] .tier-pill-btn.tier-season.active { background-color: var(--season-green); }
+
+/* Questions du palier de fête : cadre vert et brins de houx dans les coins */
+.exercise-workspace-box.is-season-exo { border: 2px solid #1b7a43; box-shadow: 0 0 0 4px rgba(27, 122, 67, 0.12), var(--shadow-sm); }
+[data-theme="dark"] .exercise-workspace-box.is-season-exo { border-color: #4ade80; box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.14), var(--shadow-sm); }
+.exercise-workspace-box.is-season-exo { position: relative; }
+.exercise-workspace-box.is-season-exo::before {
+  content: ""; position: absolute; top: -14px; left: -10px; width: 58px; height: 46px; pointer-events: none; z-index: 1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 46'%3E%3Cpath d='M28 22C20 8 8 10 2 6c2 6 0 10 4 14-3 2-4 4-3 7 6-3 14 0 25-5z' fill='%231b7a43'/%3E%3Cpath d='M30 22c4-14 16-18 24-18-3 5-1 10-5 13 3 3 3 5 1 8-6-4-13-1-20-3z' fill='%23238b4e'/%3E%3Cpath d='M6 20l20 2M52 6 32 21' stroke='%23145c32' stroke-width='1.2' fill='none'/%3E%3Ccircle cx='27' cy='27' r='4.2' fill='%23d32f2f'/%3E%3Ccircle cx='34' cy='26' r='3.8' fill='%23c62828'/%3E%3Ccircle cx='30' cy='32' r='3.8' fill='%23e53935'/%3E%3Ccircle cx='26' cy='26' r='1.2' fill='%23fff' opacity='.7'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+[data-season="noel"] .exercise-workspace-box.is-season-exo::after { left: 56px; }
+@media print {
+  .exercise-workspace-box.is-season-exo::before { display: none; }
+  .season-banner { display: none !important; }
+}

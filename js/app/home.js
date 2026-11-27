@@ -505,6 +505,8 @@ Object.assign(window.MathsApp, {
     // 3. Défi de la semaine (js/app/defi.js)
     if (typeof this.renderDefiCard === 'function') this.renderDefiCard();
 
+    // 4. Événement saisonnier en cours (calendrier de l'Avent…) : js/app/events.js
+    if (typeof this.renderEventCard === 'function') this.renderEventCard();
   },
 
   handleResumeOrStart() {

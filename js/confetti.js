@@ -31,11 +31,20 @@
       let width = (canvas.width = window.innerWidth);
       let height = (canvas.height = window.innerHeight);
 
-      const colors = [
-        '#6366f1', '#4f46e5', '#10b981', '#059669',
-        '#f59e0b', '#d97706', '#ec4899', '#06b6d4',
-        '#8b5cf6', '#e11d48', '#fbbf24'
-      ];
+      // Décor de Noël actif (js/themeInit.js) : étoiles et flocons rouge, vert, or et blanc
+      const festive = document.documentElement.getAttribute('data-season') === 'noel';
+      const colors = festive
+        ? ['#c62828', '#e53935', '#1b7a43', '#22c55e', '#fbc02d', '#f2c14e', '#ffffff', '#bfdbfe']
+        : [
+          '#6366f1', '#4f46e5', '#10b981', '#059669',
+          '#f59e0b', '#d97706', '#ec4899', '#06b6d4',
+          '#8b5cf6', '#e11d48', '#fbbf24'
+        ];
+      const pickShape = () => {
+        const r = Math.random();
+        if (!festive) return r > 0.3 ? 'rect' : 'circle';
+        return r < 0.45 ? 'star' : r < 0.8 ? 'flake' : 'rect';
+      };
 
       const particles = [];
       const particleCount = Math.min(80, Math.floor(width / 15));
@@ -53,7 +62,7 @@
           rotationSpeed: (Math.random() - 0.5) * 12,
           opacity: 1,
           decay: 0.008 + Math.random() * 0.006,
-          shape: Math.random() > 0.3 ? 'rect' : 'circle'
+          shape: pickShape()
         });
       }
 
@@ -88,6 +97,27 @@
 
             if (p.shape === 'rect') {
               ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+            } else if (p.shape === 'star') {
+              const R = p.size / 1.6, r = R * 0.45;
+              ctx.beginPath();
+              for (let k = 0; k < 10; k++) {
+                const a = -Math.PI / 2 + k * Math.PI / 5, rad = k % 2 ? r : R;
+                ctx[k ? 'lineTo' : 'moveTo'](Math.cos(a) * rad, Math.sin(a) * rad);
+              }
+              ctx.closePath();
+              ctx.fill();
+            } else if (p.shape === 'flake') {
+              const R = p.size / 1.8;
+              ctx.strokeStyle = p.color;
+              ctx.lineWidth = 1.6;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              for (let k = 0; k < 3; k++) {
+                const a = k * Math.PI / 3;
+                ctx.moveTo(-Math.cos(a) * R, -Math.sin(a) * R);
+                ctx.lineTo(Math.cos(a) * R, Math.sin(a) * R);
+              }
+              ctx.stroke();
             } else {
               ctx.beginPath();
               ctx.arc(0, 0, p.size / 3, 0, Math.PI * 2);

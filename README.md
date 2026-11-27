@@ -69,6 +69,22 @@ Ce contrôle est **informatif** : la publication « depuis une branche » de Git
 
 L'URL d'une page de cours est dérivée du **titre** du chapitre : changer un `title` change l'URL. Une page relais est alors générée d'après `scripts/cours_urls.json`, à committer avec `cours/`.
 
+## Événements saisonniers (Noël, Pâques…)
+
+Pendant une fête : décor, calendrier de l'Avent sur l'accueil, palier spécial dans chaque chapitre du collège et du lycée, badges et ornements propres à l'édition. Le site redevient normal **de lui-même** à la fin de la période (date de l'appareil, hors ligne compris) ; les badges et ornements gagnés restent acquis.
+
+| Emplacement | Rôle |
+| --- | --- |
+| `js/themeInit.js` (`MATHS_SEASONS`) | dates de chaque édition (source unique, incluses, heure locale) et décor `data-season` |
+| `js/events.js` (`MathsEvents`) | calendrier, compteurs (`data.events`), badges (famille `evenements`), ornements, dessins SVG (`ART` : champ `art` des badges et ornements, `doors` des cases ouvertes), bannière (`banner` : compte à rebours) |
+| `js/app/events.js` | bannière et carte de l'accueil, cadeau d'un nouvel ornement, ornement porté, étagère du Bilan |
+| `js/data/events_<id>.js`, `js/seasonalGenerators.js` (+ extensions `seasonalGeneratorsCollege.js`, `…LyceeA.js`, `…LyceeB.js`, familles ajoutées par `register`) | énigmes et générateurs, chargés seulement pendant la fête, dans l'ordre du bloc `event-bundles` d'`index.html` ; vérificateurs indépendants dans `scripts/tests/seasonal_verify_*.js` |
+| `css/style.css` (`[data-season="…"]`) | décor, jamais à l'impression ni en affichage simplifié |
+
+Le palier spécial est un mode à part : il ne modifie ni la maîtrise, ni les paliers validés, ni le Grand Maître. Aperçu d'une date en local seulement : `http://127.0.0.1:8765/?date=2026-12-05` (`?date=` pour revenir à aujourd'hui).
+
+**Nouvelle édition** (ex. `paques-2027`) : une ligne dans `MATHS_SEASONS`, une entrée dans `EVENTS` (`js/events.js`), son contenu déclaré dans `event-bundles`, le décor CSS, puis la séquence d'avant mise en ligne. Les identifiants d'édition sont définitifs : ne jamais supprimer une édition passée de `MATHS_SEASONS` ni d'`EVENTS`, ses badges en dépendent.
+
 ## Identifiants
 
 Les identifiants de chapitre figurent dans les liens, les QR codes imprimés et la progression des élèves : **ne jamais les renommer**. Il en va de même pour la clé `localStorage` `maths_3e_progress_v1`, qui contient la progression de tout le site malgré son nom. `test_data_content.js` refuse un nouvel identifiant hors convention.

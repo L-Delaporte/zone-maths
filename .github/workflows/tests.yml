@@ -33,3 +33,7 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/tests/e2e_brave.js
+      # Même parcours pendant un événement saisonnier (date simulée, voir js/themeInit.js)
+      - run: node scripts/tests/e2e_brave.js
+        env:
+          E2E_DATE: '2026-12-10'

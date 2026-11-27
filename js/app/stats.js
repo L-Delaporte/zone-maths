@@ -195,7 +195,9 @@ Object.assign(window.MathsApp, {
       const lv = d.level;
       const tc = B.tierClass(d, lv);
       const hidden = d.secret && !lv;
-      const max = lv >= d.thresholds.length;
+      // Badge d'une fête passée : il ne progresse plus, on affiche le niveau atteint
+      const over = !!d.eventId && !!window.MathsEvents && !window.MathsEvents.isActive(d.eventId);
+      const max = lv >= d.thresholds.length || over;
       const next = max ? null : d.thresholds[lv];
       const isRank = d.unit === 'rank';
       const cur = Math.min(d.value, next || d.value);
@@ -203,7 +205,7 @@ Object.assign(window.MathsApp, {
       const nextLabel = max ? '' : (d.secret ? '' : B.tierLabel(Object.assign({}, d), lv + 1));
       const goal = hidden
         ? `Indice : <em>${esc(d.riddle || '…')}</em>`
-        : max ? `✓ ${esc(d.desc(d.thresholds[lv - 1]))}` : `${nextLabel ? `<b>${nextLabel}</b> : ` : ''}${esc(d.desc(next))}`;
+        : max ? `✓ ${esc(d.desc(d.thresholds[Math.max(0, lv - 1)]))}${over ? ` · édition ${esc(d.eventLabel || '')} terminée` : ''}` : `${nextLabel ? `<b>${nextLabel}</b> : ` : ''}${esc(d.desc(next))}`;
       const progress = (max || d.secret) ? '' : `
             <div class="badge-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${next}" aria-valuenow="${cur}" aria-label="Progression vers le niveau suivant">
               <div class="badge-progress-fill" style="width:${pct}%"></div>
@@ -212,7 +214,7 @@ Object.assign(window.MathsApp, {
       const star = lv > 0 ? `<button type="button" class="badge-fav-btn${fav === d.id ? ' is-fav' : ''}" data-click="MathsApp.setFavoriteBadge" data-args='["${d.id}"]' aria-pressed="${fav === d.id}" title="${fav === d.id ? 'Retirer de l’en-tête' : 'Afficher ce badge à côté de mon niveau'}">${fav === d.id ? '★' : '☆'}</button>` : '';
       return `
           <div class="badge-item level-badge ${lv > 0 ? 'unlocked fx-t' + tc : 'locked'}${d.secret ? ' is-secret' : ''}">
-            <span class="badge-emoji fx-medal" aria-hidden="true">${hidden ? '❔' : d.icon}</span>
+            <span class="badge-emoji fx-medal" aria-hidden="true">${hidden ? '❔' : d.art && window.MathsEvents ? window.MathsEvents.artHtml(d.art, d.icon) : d.icon}</span>
             <div class="badge-info">
               <div class="badge-head">
                 <strong>${hidden ? '???' : esc(d.title)}</strong>
@@ -223,16 +225,17 @@ Object.assign(window.MathsApp, {
             </div>
           </div>`;
     };
+    const shelf = typeof this.ornamentShelfHtml === 'function' ? this.ornamentShelfHtml(data) : '';
     return B.FAMILIES.map(f => {
       const list = all.filter(d => d.family === f.id);
-      if (!list.length) return '';
+      if (!list.length) return f.id === 'evenements' ? shelf : '';
       const got = list.filter(d => d.level > 0).length;
       return `
         <div class="badge-family">
           <h4 class="badge-family-title">${f.title} <span class="badge-family-count">${got} / ${list.length}</span></h4>
           <p class="badge-family-intro">${f.intro}</p>
           <div class="badges-grid">${list.map(card).join('')}</div>
-        </div>`;
+        </div>${f.id === 'evenements' ? shelf : ''}`;
     }).join('');
   },
 

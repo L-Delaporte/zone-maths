@@ -1,5 +1,54 @@
-// Applique le thème (clair/sombre) choisi dans l'application, avant l'affichage.
 // Chargé de façon synchrone dans le <head> de chaque page (pas de script inline : CSP stricte).
+// Événements saisonniers (Noël, Pâques…) : SOURCE UNIQUE des dates, relue par js/events.js.
+// Le site redevient normal de lui-même à la fin d'une période : tout dépend de la date de l'appareil.
+// Dates incluses, en heure locale. Les identifiants (« noel-2026 ») sont définitifs : badges et progression en dépendent.
+// darkDefault : pendant l'événement (décor activé), thème sombre par défaut pour qui n'a jamais choisi de thème.
+window.MATHS_SEASONS = [
+  { id: 'noel-2026', kind: 'noel', label: 'Noël 2026', start: [2026, 12, 1], end: [2027, 1, 7], darkDefault: true }
+];
+window.MathsSeason = {
+  /** Numéro de jour (calendrier local) d'un triplet [année, mois, jour] ou d'une Date : comparaisons sans fuseau. */
+  dayNumber: function (d) {
+    var y = Array.isArray(d) ? d[0] : d.getFullYear();
+    var m = Array.isArray(d) ? d[1] - 1 : d.getMonth();
+    var j = Array.isArray(d) ? d[2] : d.getDate();
+    return Math.round(Date.UTC(y, m, j) / 86400000);
+  },
+  /** Aperçu d'une date simulée (?date=AAAA-MM-JJ), réservé au serveur local : sans effet sur le site en ligne. */
+  previewDate: function () {
+    try {
+      var h = location.hostname;
+      if (!(h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || /\.localhost$/.test(h))) return null;
+      var q = new URLSearchParams(location.search).get('date');
+      if (q !== null) {
+        if (q) sessionStorage.setItem('etabli_date_apercu', q); else sessionStorage.removeItem('etabli_date_apercu');
+      }
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(sessionStorage.getItem('etabli_date_apercu') || '');
+      return m ? new Date(+m[1], +m[2] - 1, +m[3], 12) : null;
+    } catch (e) { return null; }
+  },
+  /** Date du jour (ou date d'aperçu en local). */
+  now: function () { return this.previewDate() || new Date(); },
+  /** Événement en cours à la date donnée (par défaut aujourd'hui), ou null. */
+  active: function (date) {
+    var n = this.dayNumber(date || this.now());
+    for (var i = 0; i < window.MATHS_SEASONS.length; i++) {
+      var s = window.MATHS_SEASONS[i];
+      if (n >= this.dayNumber(s.start) && n <= this.dayNumber(s.end)) return s;
+    }
+    return null;
+  },
+  /** L'élève a désactivé le décor de cet événement (réglage d'affichage, comme l'affichage simplifié). */
+  isDecorOff: function (id) {
+    try { return localStorage.getItem('etabli_decor_saison_off') === id; } catch (e) { return false; }
+  },
+  /** Le thème par défaut est-il le sombre (événement en cours, décor activé, darkDefault) ? */
+  darkDefault: function () {
+    var s = this.active();
+    return !!(s && s.darkDefault && !this.isDecorOff(s.id));
+  }
+};
+// Applique le thème (clair/sombre) choisi dans l'application, avant l'affichage.
 (function () {
   var root = document.documentElement;
   function saved() {
@@ -7,12 +56,17 @@
   }
   var t = saved();
   if (t) { root.setAttribute('data-theme', t); return; }
+  // Aucun choix enregistré : sombre pendant une fête qui le prévoit, sinon le réglage du système.
+  if (window.MathsSeason.darkDefault()) { root.setAttribute('data-theme', 'dark'); return; }
   if (!window.matchMedia) { root.setAttribute('data-theme', 'light'); return; }
-  // Aucun choix enregistré : on suit le réglage du système.
   var mq = window.matchMedia('(prefers-color-scheme: dark)');
   var apply = function () { root.setAttribute('data-theme', mq.matches ? 'dark' : 'light'); };
   apply();
   if (mq.addEventListener) mq.addEventListener('change', function () { if (!saved()) apply(); });
+})();
+(function () {
+  var s = window.MathsSeason.active();
+  if (s && !window.MathsSeason.isDecorOff(s.id)) document.documentElement.setAttribute('data-season', s.kind);
 })();
 // Lien direct vers un chapitre ou un outil (mêmes paramètres que resolveUrlRoute, js/app.js) : l'accueil n'apparaît pas
 // le temps du chargement. Le marqueur est retiré dès que l'application choisit sa vue ; sans JavaScript, il n'est jamais posé.

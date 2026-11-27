@@ -44,9 +44,14 @@ Object.assign(window.MathsApp, {
 
     // Énoncé
     if (container) {
+      // Cadre de fête autour des questions du palier saisonnier (houx, voir css/style.css)
+      const workspace = container.closest('.exercise-workspace-box');
+      if (workspace) workspace.classList.toggle('is-season-exo', !!exercise.seasonEvent);
       container.innerHTML = `
         <div class="exo-header-bar">
-          <span class="exo-tier-tag tier-${exercise.tier}">${exercise.isReview ? '🔁 Rappel · ' : ''}<span class="tier-tag-long">Palier ${exercise.tier} : ${this.getTierName(exercise.tier, activeChapLevel)}</span><span class="tier-tag-short">${this.getTierButtonLabel(exercise.tier, activeChapLevel)}</span></span>
+          ${exercise.seasonEvent && window.MathsEvents && window.MathsEvents.get(exercise.seasonEvent)
+            ? `<span class="exo-tier-tag tier-season">${(p => `${p.icon} ${this.escapeHtml(p.label)}`)(window.MathsEvents.get(exercise.seasonEvent).palier)}</span>`
+            : `<span class="exo-tier-tag tier-${exercise.tier}">${exercise.isReview ? '🔁 Rappel · ' : ''}<span class="tier-tag-long">Palier ${exercise.tier} : ${this.getTierName(exercise.tier, activeChapLevel)}</span><span class="tier-tag-short">${this.getTierButtonLabel(exercise.tier, activeChapLevel)}</span></span>`}
           ${exercise.sharedRank ? `<span class="exo-skill-tag">👥 Série commune · question ${exercise.sharedRank}</span>` : ''}
           <span class="exo-skill-tag">${exercise.skill || 'Mathématiques'}</span>
         </div>
@@ -295,8 +300,14 @@ Object.assign(window.MathsApp, {
       panel.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:0.4rem 0.9rem;padding:0.55rem 0.8rem;margin:0 0 0.8rem;border-radius:10px;border:1px solid rgba(37,99,235,0.25);background:rgba(37,99,235,0.06);font-size:0.92rem;line-height:1.35;';
       statementBox.parentNode.insertBefore(panel, statementBox);
     }
-    const st = engine.getTierProgressStatus(this.currentChapterId);
     const exercise = engine.state.currentExercise;
+    if (engine.state.seasonEvent && window.MathsEvents) {
+      const ev = window.MathsEvents.get(engine.state.seasonEvent);
+      const c = window.MathsEvents.counts(window.MathsStorage.load(), ev.id);
+      panel.innerHTML = `<span aria-hidden="true">${ev.palier.icon}</span><span><strong>${this.escapeHtml(ev.palier.label)}</strong> : ouvert à tous jusqu'au ${window.MathsEvents.endLabel(ev)}. ${c.palierCorrect} bonne${c.palierCorrect > 1 ? 's' : ''} réponse${c.palierCorrect > 1 ? 's' : ''} pendant les fêtes. Ta maîtrise et tes paliers ne sont pas modifiés.</span>`;
+      return;
+    }
+    const st = engine.getTierProgressStatus(this.currentChapterId);
     if (st.complete) {
       panel.innerHTML = `<span aria-hidden="true">👑</span><span>${st.message}</span>`;
       return;
@@ -592,11 +603,13 @@ Object.assign(window.MathsApp, {
     const progress = window.MathsStorage.getChapterProgress(this.currentChapterId);
     const valTiers = progress.validatedTiers || [];
 
-    document.querySelectorAll('.tier-pill-btn').forEach(btn => {
+    const inSeason = !!(engine && engine.state && engine.state.seasonEvent);
+    this.renderSeasonTierButton();
+    document.querySelectorAll('.tier-pill-btn:not(.tier-season)').forEach(btn => {
       const tier = parseInt(btn.dataset.tier, 10);
       const isUnlocked = engine ? engine.isTierUnlocked(this.currentChapterId, tier) : (tier === 1);
       const isValidated = valTiers.includes(tier);
-      const isActive = (tier === (engine && engine.state ? engine.state.currentTier : 1));
+      const isActive = !inSeason && (tier === (engine && engine.state ? engine.state.currentTier : 1));
       const baseLabel = this.getTierButtonLabel(tier, activeChapLevel);
 
       if (!isUnlocked) {
@@ -637,6 +650,47 @@ Object.assign(window.MathsApp, {
 
   updateTierButtonsUI() {
     this.renderTierButtons();
+  },
+
+  /**
+   * Bouton du palier d'un événement saisonnier (Palier Noël…) : ouvert à tous pendant la fête,
+   * dans chaque chapitre du collège et du lycée, quel que soit l'avancement. Absent hors période.
+   */
+  renderSeasonTierButton() {
+    const engine = window.MathsAdaptiveEngine;
+    const group = document.querySelector('.tier-pills-group');
+    if (!group || !engine || typeof engine.seasonPalierFor !== 'function') return;
+    const ev = engine.seasonPalierFor(this.currentChapterId);
+    let btn = group.querySelector('.tier-season');
+    if (!ev) {
+      if (btn) btn.remove();
+      if (engine.state.seasonEvent) engine.state.seasonEvent = null;
+      return;
+    }
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tier-pill-btn tier-season';
+      group.appendChild(btn);
+    }
+    const active = engine.state.seasonEvent === ev.id;
+    btn.innerHTML = `<span aria-hidden="true">${ev.palier.icon}</span> ${this.escapeHtml(ev.palier.label)}`;
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    btn.classList.toggle('active', active);
+    btn.title = `${ev.palier.label} : des problèmes de fête pour tous, jusqu'au ${window.MathsEvents.endLabel(ev)}. Ta maîtrise et tes paliers ne sont pas modifiés.`;
+    btn.onclick = () => {
+      if (engine.state.seasonEvent === ev.id) return;
+      btn.setAttribute('aria-busy', 'true');
+      window.MathsEvents.ensureContent(ev.id)
+        .then(() => {
+          btn.removeAttribute('aria-busy');
+          if (engine.setSeasonMode()) this.renderTrainingView();
+        })
+        .catch(() => {
+          btn.removeAttribute('aria-busy');
+          this.showToast(`${ev.palier.icon} Le ${this.escapeHtml(ev.palier.label)} n'a pas pu être chargé : vérifie ta connexion.`, 4000);
+        });
+    };
   },
 
   /**
@@ -1742,12 +1796,18 @@ Object.assign(window.MathsApp, {
   celebrateBadgeUpgrades(ups) {
     if (!ups || !ups.length || !window.MathsBadges) return;
     const B = window.MathsBadges;
+    // Un cadeau (nouvel ornement) vient de s'ouvrir : les badges sont signalés sans le recouvrir
+    if (this._giftPopupAt && Date.now() - this._giftPopupAt < 2500) {
+      ups.forEach(u => { const d = B.describeUpgrade(u); this.showToast(`${d.icon} <strong>Badge ${d.title}</strong> : ${d.tier} !`, 5000); });
+      return;
+    }
     const sorted = ups.slice().sort((a, b) => B.tierClass(b.def, b.level) - B.tierClass(a.def, a.level));
     const top = B.describeUpgrade(sorted[0]);
     const others = sorted.slice(1).map(u => { const d = B.describeUpgrade(u); return `${d.icon} ${d.title} : ${d.tier}`; });
     const isSecret = !!sorted[0].def.secret;
     this.showUnlockPopup({
       icon: top.icon,
+      iconHtml: top.art && window.MathsEvents ? window.MathsEvents.artHtml(top.art, '', 'event-art-xl') : '',
       category: isSecret ? '🔮 BADGE SECRET DÉVOILÉ !' : `🏅 NOUVEAU BADGE : NIVEAU ${top.tier.toUpperCase()} !`,
       title: top.title,
       chapterTitle: isSecret ? '' : `Niveau ${top.tier}`,
@@ -1955,7 +2015,11 @@ Object.assign(window.MathsApp, {
     const secondsEl = document.getElementById('unlock-timer-seconds');
     const actionBtn = modal.querySelector('.reward-action-btn');
 
-    if (iconEl) iconEl.textContent = data.icon || '🏆';
+    if (iconEl) {
+      // iconHtml : dessin fourni par le code (MathsEvents.artHtml), jamais un texte saisi
+      if (data.iconHtml) iconEl.innerHTML = data.iconHtml; else iconEl.textContent = data.icon || '🏆';
+      iconEl.classList.toggle('is-gift', !!data.gift);
+    }
     if (catEl) catEl.textContent = data.category || 'FÉLICITATIONS !';
     if (titleEl) titleEl.textContent = data.title || 'Nouveau Titre !';
     if (chapEl) chapEl.textContent = data.chapterTitle || '';

@@ -75,11 +75,11 @@
   <link rel="stylesheet" href="vendor/katex/katex.min.css?v=1be2fd298c" />
   
   <!-- Feuilles de style de l'application -->
-  <link rel="stylesheet" href="css/style.css?v=141db07fda" />
+  <link rel="stylesheet" href="css/style.css?v=4ebca3b109" />
   <!-- media="print" : ne bloque pas le premier affichage ; js/app.js passe cette feuille en media="all" au démarrage -->
   <link rel="stylesheet" href="css/sheets.css?v=1f1346a799" id="sheets-css" media="print" />
   <!-- Synchrone (pas de clignotement du thème), mais après les feuilles de style pour ne pas retarder leur découverte -->
-  <script src="js/themeInit.js?v=58d3835cf3"></script>
+  <script src="js/themeInit.js?v=817966c937"></script>
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48x48.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png" />
@@ -274,6 +274,8 @@
       <noscript>
         <p class="hero-desc">Les exercices interactifs ont besoin de JavaScript. Sans lui, tous les cours restent consultables&nbsp;: <a href="cours/">voir les cours de la 6e au bac</a>.</p>
       </noscript>
+      <!-- Bannière de fête (js/app/events.js) : affichée seulement pendant un événement, décor activé -->
+      <section class="season-banner" id="home-event-banner" aria-label="Fêtes de fin d'année" hidden></section>
       <!-- Hero Bannière d'Accueil -->
       <div class="chapter-hero-banner home-hero-banner">
         <div class="hero-text-zone">
@@ -339,6 +341,9 @@
           </button>
         </div>
       </div>
+
+      <!-- Événement saisonnier : calendrier de l'Avent… (js/app/events.js), affiché seulement pendant la fête -->
+      <section class="home-event-card" id="home-event" aria-labelledby="home-event-title" hidden></section>
 
       <!-- Défi de la semaine (rendu par js/app/defi.js, banque js/data/defis.js) -->
       <section class="home-defi-card" id="home-defi" aria-labelledby="home-defi-title">
@@ -1449,32 +1454,44 @@
     "5eme": ["js/data/data_5eme.js?v=22f5810bab", "js/data/ds_bank_5eme.js?v=641426bc38", "js/randomGenerators.js?v=8f71118a1f"],
     "4eme": ["js/data/data_4eme.js?v=62a0206ab4", "js/data/ds_bank_4eme.js?v=e52c2503d9", "js/randomGenerators.js?v=8f71118a1f"],
     "3eme": ["js/data/courses.js?v=9ab2a115f5", "js/data/exercises.js?v=e319185246", "js/data/worksheets.js?v=faad6b5b4d", "js/data/brevet_problems.js?v=b6e0906091", "js/data/ds_bank_3eme.js?v=4a9630678a", "js/randomGenerators.js?v=8f71118a1f"],
-    "2nde": ["js/data/data_2nde.js?v=4351ad1b8d", "js/data/flashcards_2nde.js?v=29f82e3599", "js/data/ds_bank_2nde.js?v=1c17dd9205", "js/advancedGenerators.js?v=8683095643", "js/lyceeGenerators.js?v=2b12541faa"],
-    "1ere": ["js/data/data_1ere.js?v=6d39b1ca65", "js/data/flashcards_1ere.js?v=d8b3d07ccd", "js/data/ds_bank_1ere.js?v=4eb6e6127a", "js/advancedGenerators.js?v=8683095643", "js/lyceeGenerators.js?v=2b12541faa", "js/eaGenerators.js?v=bf71cd61b4"],
-    "1tc": ["js/data/data_1tc.js?v=ce1dab0fe0", "js/data/ds_bank_1tc.js?v=c0294e76a0", "js/advancedGenerators.js?v=8683095643", "js/lyceeGenerators.js?v=2b12541faa", "js/premiereVoiesGenerators.js?v=daa40f2eb5", "js/eaGenerators.js?v=bf71cd61b4"],
-    "1techno": ["js/data/data_1techno.js?v=92ead9093b", "js/data/ds_bank_1techno.js?v=69d994e37f", "js/advancedGenerators.js?v=8683095643", "js/lyceeGenerators.js?v=2b12541faa", "js/premiereVoiesGenerators.js?v=daa40f2eb5", "js/eaGenerators.js?v=bf71cd61b4"],
-    "tale": ["js/data/data_terminale.js?v=eafd917ce2", "js/data/flashcards_tale.js?v=cf84ca9a06", "js/data/ds_bank_tale.js?v=758b77982a", "js/advancedGenerators.js?v=8683095643", "js/lyceeGenerators.js?v=2b12541faa"],
+    "2nde": ["js/data/data_2nde.js?v=4351ad1b8d", "js/data/flashcards_2nde.js?v=29f82e3599", "js/data/ds_bank_2nde.js?v=1c17dd9205", "js/advancedGenerators.js?v=8683095643", "js/lyceeGenerators.js?v=28971aeb51"],
+    "1ere": ["js/data/data_1ere.js?v=6d39b1ca65", "js/data/flashcards_1ere.js?v=d8b3d07ccd", "js/data/ds_bank_1ere.js?v=4eb6e6127a", "js/advancedGenerators.js?v=8683095643", "js/lyceeGenerators.js?v=28971aeb51", "js/eaGenerators.js?v=bf71cd61b4"],
+    "1tc": ["js/data/data_1tc.js?v=ce1dab0fe0", "js/data/ds_bank_1tc.js?v=c0294e76a0", "js/advancedGenerators.js?v=8683095643", "js/lyceeGenerators.js?v=28971aeb51", "js/premiereVoiesGenerators.js?v=bf1500fd58", "js/eaGenerators.js?v=bf71cd61b4"],
+    "1techno": ["js/data/data_1techno.js?v=92ead9093b", "js/data/ds_bank_1techno.js?v=69d994e37f", "js/advancedGenerators.js?v=8683095643", "js/lyceeGenerators.js?v=28971aeb51", "js/premiereVoiesGenerators.js?v=bf1500fd58", "js/eaGenerators.js?v=bf71cd61b4"],
+    "tale": ["js/data/data_terminale.js?v=eafd917ce2", "js/data/flashcards_tale.js?v=cf84ca9a06", "js/data/ds_bank_tale.js?v=758b77982a", "js/advancedGenerators.js?v=8683095643", "js/lyceeGenerators.js?v=28971aeb51"],
     "L1": ["js/data/data_l1.js?v=e3f3a30598", "js/data/ds_bank_l1.js?v=08c296aec3", "js/data/data_proofs.js?v=e9b4373c86", "js/advancedGenerators.js?v=8683095643"],
     "L2": ["js/data/data_l2.js?v=53390a11c8", "js/data/ds_bank_l2.js?v=0352e79f78", "js/data/data_proofs.js?v=e9b4373c86", "js/advancedGenerators.js?v=8683095643"],
     "L3": ["js/data/data_l3.js?v=748150daf9", "js/data/ds_bank_l3.js?v=621b23020b", "js/data/data_proofs.js?v=e9b4373c86", "js/advancedGenerators.js?v=8683095643"],
     "capes": ["js/data/data_capes.js?v=d01f711539", "js/data/ds_bank_capes.js?v=b8d4ac25de", "js/data/data_proofs.js?v=e9b4373c86", "js/advancedGenerators.js?v=8683095643"],
     "crpe": ["js/data/data_crpe.js?v=67de94bd9a", "js/data/exercises_crpe.js?v=a9a7b060c7", "js/randomGenerators.js?v=8f71118a1f", "js/generators6e.js?v=d7c148a050", "js/crpeGenerators.js?v=7f34a2fe3a"],
-    "sante": ["js/data/data_sante.js?v=e89f78d442", "js/data/exercises_sante.js?v=e71f7f2540", "js/advancedGenerators.js?v=8683095643", "js/lyceeGenerators.js?v=2b12541faa", "js/santeGenerators.js?v=52716c01b5"],
-    "pass": ["js/data/data_pass.js?v=7d3d88f3f4", "js/data/exercises_pass.js?v=b0ee958726", "js/advancedGenerators.js?v=8683095643", "js/lyceeGenerators.js?v=2b12541faa", "js/santeGenerators.js?v=52716c01b5"],
-    "veto": ["js/data/data_veto.js?v=2d661248b0", "js/data/exercises_veto.js?v=95beabe329", "js/data/exercises_veto_b.js?v=0fda70c3aa", "js/advancedGenerators.js?v=8683095643", "js/lyceeGenerators.js?v=2b12541faa", "js/santeGenerators.js?v=52716c01b5", "js/vetoGenerators.js?v=e1ae97470d"]
+    "sante": ["js/data/data_sante.js?v=e89f78d442", "js/data/exercises_sante.js?v=e71f7f2540", "js/advancedGenerators.js?v=8683095643", "js/lyceeGenerators.js?v=28971aeb51", "js/santeGenerators.js?v=52716c01b5"],
+    "pass": ["js/data/data_pass.js?v=7d3d88f3f4", "js/data/exercises_pass.js?v=b0ee958726", "js/advancedGenerators.js?v=8683095643", "js/lyceeGenerators.js?v=28971aeb51", "js/santeGenerators.js?v=52716c01b5"],
+    "veto": ["js/data/data_veto.js?v=2d661248b0", "js/data/exercises_veto.js?v=95beabe329", "js/data/exercises_veto_b.js?v=0fda70c3aa", "js/advancedGenerators.js?v=8683095643", "js/lyceeGenerators.js?v=28971aeb51", "js/santeGenerators.js?v=52716c01b5", "js/vetoGenerators.js?v=e1ae97470d"]
+  }
+  </script>
+
+  <!--
+    Contenus des événements saisonniers (énigmes du calendrier, générateurs du palier spécial) :
+    chargés seulement pendant l'événement (js/events.js, MathsEvents.ensureContent).
+  -->
+  <script id="event-bundles" type="application/json">
+  {
+    "noel-2026": ["js/data/events_noel_2026.js?v=fea109d0f7", "js/seasonalGenerators.js?v=df4f39cf4d", "js/seasonalGeneratorsCollege.js?v=cc6a9930aa", "js/seasonalGeneratorsLyceeA.js?v=456f81feea", "js/seasonalGeneratorsLyceeB.js?v=64b5ee2845"]
   }
   </script>
 
   <!-- Modules applicatifs -->
   <script defer src="js/data/defis.js?v=3bb2c75031"></script>
-  <script defer src="js/badges.js?v=d6d3ff1cb4"></script>
-  <script defer src="js/storage.js?v=1a7f19f24a"></script>
+  <script defer src="js/events.js?v=c315067af3"></script>
+  <script defer src="js/badges.js?v=c78f4ef52f"></script>
+  <script defer src="js/storage.js?v=e7414896d8"></script>
   <script defer src="js/audioEffects.js?v=6a42222dc7"></script>
-  <script defer src="js/confetti.js?v=2f09c3d81b"></script>
+  <script defer src="js/confetti.js?v=6e227f818d"></script>
+  <script defer src="js/seasonSnow.js?v=a142c5f9f1"></script>
   <script defer src="js/mathRenderer.js?v=55127cad9f"></script>
   <script defer src="js/geometryFigures.js?v=d069af3233"></script>
   <script defer src="js/scratchRenderer.js?v=22c1b769a7"></script>
-  <script defer src="js/adaptiveEngine.js?v=7676ebf958"></script>
+  <script defer src="js/adaptiveEngine.js?v=a2260b976e"></script>
   <script defer src="js/generatorsCore.js?v=6d0f090ee9"></script>
   <script defer src="js/proofEngine.js?v=4b12396949"></script>
   <script defer src="js/mathVisualizer.js?v=6127e4f45b"></script>
@@ -1482,14 +1499,15 @@
   <script defer src="js/flashQuizGenerator.js?v=0339c7263f"></script>
   <script defer src="js/flashcardsEngine.js?v=2acfa040dd"></script>
   <script defer src="js/dataLoader.js?v=ec353d5898"></script>
-  <script defer src="js/app.js?v=dc78a65b3c"></script>
-  <script defer src="js/app/home.js?v=dde61e7ef0"></script>
+  <script defer src="js/app.js?v=1c5cac5df1"></script>
+  <script defer src="js/app/home.js?v=1c658fc20c"></script>
   <script defer src="js/app/tools.js?v=2edaf2a99b"></script>
-  <script defer src="js/app/training.js?v=80b6280ffe"></script>
+  <script defer src="js/app/training.js?v=b2fb37e10a"></script>
   <script defer src="js/app/course.js?v=95bca56211"></script>
   <script defer src="js/app/sheets.js?v=a5812a4b3d"></script>
   <script defer src="js/app/defi.js?v=ff8db1d630"></script>
-  <script defer src="js/app/stats.js?v=db8ad89897"></script>
+  <script defer src="js/app/stats.js?v=b8ac072f2e"></script>
+  <script defer src="js/app/events.js?v=b06fee7b19"></script>
   <script defer src="js/pwaManager.js?v=563fe7be63"></script>
 
   <!-- Statistiques d'audience anonymes et conformes RGPD (GoatCounter, sans cookie) : voir js/analytics.js

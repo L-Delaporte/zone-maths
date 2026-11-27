@@ -308,7 +308,10 @@ window.MathsPremiereVoiesGenerators = {
     ]);
   },
   /** équation réduite y = ax + b (a ≠ 0, ±1 exclus par les données) */
-  _1TC2_eq(a, b) { return `y = ${this.dec(a, 2)}x ${b < 0 ? '-' : '+'} ${this.dec(Math.abs(b), 2)}`; },
+  _1TC2_eq(a, b) {
+    const ax = a === 1 ? 'x' : a === -1 ? '-x' : `${this.dec(a, 2)}x`; // jamais « 1x »
+    return `y = ${ax} ${b < 0 ? '-' : '+'} ${this.dec(Math.abs(b), 2)}`;
+  },
   /** Série de 5 points (x = 0…4) et sa droite des moindres carrés (pente exacte au centième) */
   _1TC2_serie(C) {
     const a0 = this.randChoice(C.a); const b0 = this.randChoice(C.b);

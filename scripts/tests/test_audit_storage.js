@@ -281,10 +281,36 @@ clearAll();
 check('Domaines accentués conservés', S.load().stats.today.domains.length, 3);
 check('Badge polyvalent atteint avec 3 domaines accentués', !!S.load().stats.secrets.polyvalent, true);
 
+// Événements saisonniers : compteurs et ornement conservés après la fête, champs fabriqués écartés
+clearAll();
+{
+  const d = S.load();
+  d.user.ornament = 'noel-2026_bonnet';
+  d.events = {
+    'noel-2026': {
+      advent: { 'college-05': { tries: 2, solved: true, revealed: false, solvedAt: '2026-12-05' }, 'lycee-99x': { solved: true }, '<b>': {} },
+      palier: { answered: 12, correct: 9, chapters: { '6N1': 4, 'bad id!': 3 }, extra: 'x' },
+      flags: { reveillon: 1, hack: '<script>' },
+      intrus: true
+    },
+    'Mauvais Id': { advent: {} }
+  };
+  S.save(d);
+  const back = S.normalize(JSON.parse(JSON.stringify(S.load())));
+  check('Événement : ornement porté conservé', back.user.ornament, 'noel-2026_bonnet');
+  check('Événement : seules les éditions valides', Object.keys(back.events), ['noel-2026']);
+  check('Événement : cases du calendrier valides', back.events['noel-2026'].advent, { 'college-05': { tries: 2, solved: true, revealed: false, solvedAt: '2026-12-05' } });
+  check('Événement : compteurs du palier', back.events['noel-2026'].palier, { answered: 12, correct: 9, chapters: { '6N1': 4 } });
+  check('Événement : drapeaux valides', back.events['noel-2026'].flags, { reveillon: 1 });
+  check('Événement : champ inconnu retiré', 'intrus' in back.events['noel-2026'], false);
+}
+
 // Garde-fou : un nouveau champ écrit dans la progression doit être ajouté à normalize()
-const knownUser = new Set(['xp', 'level', 'streak', 'bestStreak', 'currentCycle', 'currentLevel', 'lastActive', 'lastActiveChapter', 'lastActiveTier', 'favoriteBadge', 'lastPracticeDate', 'lastExportAt', 'lastExportXp', 'persistAskedAt']);
-const knownRoot = new Set(['user', 'chapters', 'defis', 'badges', 'badgeLevels', 'stats', 'theme', 'soundEnabled', 'version']);
-const sources = ['js/storage.js', 'js/badges.js', 'js/app.js', 'js/app/stats.js', 'js/app/home.js', 'js/app/training.js', 'js/adaptiveEngine.js'];
+const knownUser = new Set(['xp', 'level', 'streak', 'bestStreak', 'currentCycle', 'currentLevel', 'lastActive', 'lastActiveChapter', 'lastActiveTier', 'favoriteBadge', 'lastPracticeDate', 'lastExportAt', 'lastExportXp', 'persistAskedAt', 'ornament']);
+const knownRoot = new Set(['user', 'chapters', 'defis', 'badges', 'badgeLevels', 'stats', 'theme', 'soundEnabled', 'version', 'events']);
+const sources = ['js/storage.js', 'js/badges.js', 'js/app.js', 'js/app/stats.js', 'js/app/home.js', 'js/app/training.js', 'js/adaptiveEngine.js', 'js/events.js']
+  .concat(fs.readdirSync(path.join(ROOT, 'js/app')).map(f => 'js/app/' + f))
+  .filter((f, i, a) => a.indexOf(f) === i);
 sources.forEach(rel => {
   const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
   for (const m of src.matchAll(/\bdata\.user\.(\w+)\s*=(?!=)/g)) check(`Champ user.${m[1]} (${rel}) repris par normalize()`, knownUser.has(m[1]), true);

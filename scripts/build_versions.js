@@ -37,9 +37,9 @@ let indexHtml = '';
 for (const file of htmlFiles) {
   const full = path.join(ROOT, file);
   const src = fs.readFileSync(full, 'utf8');
-  // Fichiers chargés à la demande (bloc JSON <script id="level-bundles">) : mêmes empreintes,
-  // mais pas de pré-cache (ils sont mis en cache à leur première utilisation)
-  const withBundles = src.replace(/(<script id="level-bundles"[^>]*>)([\s\S]*?)(<\/script>)/, (m, open, body, close) =>
+  // Fichiers chargés à la demande (blocs JSON <script id="level-bundles"> et <script id="event-bundles">) :
+  // mêmes empreintes, mais pas de pré-cache (ils sont mis en cache à leur première utilisation)
+  const withBundles = src.replace(/(<script id="(?:level|event)-bundles"[^>]*>)([\s\S]*?)(<\/script>)/g, (m, open, body, close) =>
     open + body.replace(/"((?:js|css)\/[^"?#]+\.js)(?:\?v=[^"]*)?"/g, (mm, rel) => {
       if (!fs.existsSync(path.join(ROOT, rel))) {
         console.error(`✖ ${file} : fichier introuvable ${rel}`);

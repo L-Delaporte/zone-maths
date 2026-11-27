@@ -8,7 +8,7 @@ const STORAGE_KEY = 'maths_3e_progress_v1';
 window.MathsStorage = {
   FLASHCARDS_KEY: 'maths_flashcards_leitner_v1',
   /** Réglages de l'appareil, conservés par resetAll : ils ne font pas partie de la progression de l'élève. */
-  DEVICE_SETTINGS: ['maths_sound_muted', 'etabli_affichage_simple', 'etabli_police_dys', 'etabli_pwa_dismissed', 'etabli_pwa_installed', 'etabli_visits', 'etabli_sheet_options', 'etabli_raccourcis'],
+  DEVICE_SETTINGS: ['maths_sound_muted', 'etabli_affichage_simple', 'etabli_police_dys', 'etabli_pwa_dismissed', 'etabli_pwa_installed', 'etabli_visits', 'etabli_sheet_options', 'etabli_raccourcis', 'etabli_decor_saison_off', 'etabli_annonce_saison'],
   MAX_IMPORT_LENGTH: 5000000,
   // getLevelFromXp avance niveau par niveau et load() l'appelle : un XP démesuré figerait la page à chaque ouverture.
   MAX_XP: 1e9,
@@ -164,7 +164,7 @@ window.MathsStorage = {
     const u = isObj(data.user) ? data.user : {};
     ['xp', 'streak', 'bestStreak'].forEach(k => { out.user[k] = isCount(u[k]) ? u[k] : 0; });
     if (out.user.xp > this.MAX_XP) out.user.xp = 0;
-    ['currentCycle', 'currentLevel', 'lastActive', 'lastActiveChapter', 'favoriteBadge', 'lastExportAt'].forEach(k => { if (isId(u[k])) out.user[k] = u[k]; });
+    ['currentCycle', 'currentLevel', 'lastActive', 'lastActiveChapter', 'favoriteBadge', 'lastExportAt', 'ornament'].forEach(k => { if (isId(u[k])) out.user[k] = u[k]; });
     ['lastExportXp', 'persistAskedAt'].forEach(k => { if (isCount(u[k])) out.user[k] = u[k]; });
     const lastTier = parseInt(u.lastActiveTier, 10);
     if (lastTier >= 1 && lastTier <= 4) out.user.lastActiveTier = lastTier;
@@ -216,6 +216,36 @@ window.MathsStorage = {
         if (!/^\d{4}-S\d{1,2}-[a-z]+$/.test(k) || !isObj(d)) return;
         out.defis[k] = { tries: Math.max(0, parseInt(d.tries, 10) || 0), solved: !!d.solved, revealed: !!d.revealed };
         if (isId(d.solvedAt)) out.defis[k].solvedAt = d.solvedAt;
+      });
+    }
+
+    // Événements saisonniers (js/events.js) : une entrée par édition (« noel-2026 »), gardée après la fête
+    if (isObj(data.events)) {
+      Object.keys(data.events).forEach(id => {
+        const ev = data.events[id];
+        if (!/^[a-z]+-\d{4}$/.test(id) || !isObj(ev)) return;
+        const e = { advent: {}, palier: { answered: 0, correct: 0, chapters: {} }, flags: {} };
+        if (isObj(ev.advent)) {
+          Object.keys(ev.advent).forEach(k => {
+            const a = ev.advent[k];
+            if (!/^(college|lycee)-\d{2}$/.test(k) || !isObj(a)) return;
+            e.advent[k] = { tries: Math.max(0, parseInt(a.tries, 10) || 0), solved: !!a.solved, revealed: !!a.revealed };
+            if (isDay(a.solvedAt)) e.advent[k].solvedAt = a.solvedAt;
+          });
+        }
+        if (isObj(ev.palier)) {
+          ['answered', 'correct'].forEach(k => { if (isCount(ev.palier[k])) e.palier[k] = Math.floor(ev.palier[k]); });
+          if (isObj(ev.palier.chapters)) {
+            Object.keys(ev.palier.chapters).forEach(c => {
+              if (isId(c) && isCount(ev.palier.chapters[c])) e.palier.chapters[c] = Math.floor(ev.palier.chapters[c]);
+            });
+          }
+        }
+        if (isObj(ev.flags)) {
+          Object.keys(ev.flags).forEach(f => { if (/^[a-z]{1,30}$/.test(f) && ev.flags[f] === 1) e.flags[f] = 1; });
+        }
+        out.events = out.events || {};
+        out.events[id] = e;
       });
     }
     return this.migrate(out, Number(data.version) || 1);

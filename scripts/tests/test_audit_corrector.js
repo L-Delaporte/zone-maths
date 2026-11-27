@@ -42,6 +42,7 @@ const E = window.MathsAdaptiveEngine;
 const failures = new Map();
 let draws = 0;
 let submits = 0;
+let binaries = 0;
 function fail(kind, ch, tier, detail) {
   const key = `${kind}|${ch}/T${tier}`;
   if (!failures.has(key)) failures.set(key, detail);
@@ -128,6 +129,15 @@ function checkMcq(q, ch, tier) {
 const check = (q, ch, tier) => {
   if (!q) return;
   draws++;
+  // Réponse binaire (vrai/faux, oui/non) : affichée en QCM à deux boutons par le moteur (binaryToMcq)
+  const bin = JSON.parse(JSON.stringify(q));
+  if (E.binaryToMcq(bin)) {
+    binaries++;
+    if (!E.validateAnswer(bin.correctIndex, bin) || E.validateAnswer(1 - bin.correctIndex, bin)) fail('QCM binaire mal corrigé', ch, tier, q.title);
+    if (/(?:par|:)\s*(?:«\s*)?(?:vrai|oui)(?:\s*»)?\s+ou\s+(?:«\s*)?(?:faux|non)/i.test(bin.statement)) fail('consigne vrai/faux restée dans l\'énoncé', ch, tier, bin.statement.slice(-120));
+    if (((bin.statement.match(/\*\*/g) || []).length % 2) || !bin.statement.trim()) fail('énoncé abîmé par la transformation en QCM', ch, tier, q.title);
+    return;
+  }
   if (q.type === 'mcq') checkMcq(q, ch, tier);
   else if (q.type === 'exact') checkExact(q, ch, tier);
 };
@@ -144,7 +154,7 @@ for (const ch of chapters) {
   for (const bank of banks) (bank[ch] || []).forEach(q => check(q, ch, q.tier || 1));
 }
 
-console.log(`Chapitres : ${chapters.length} · exercices : ${draws} · réponses soumises : ${submits}`);
+console.log(`Chapitres : ${chapters.length} · exercices : ${draws} · réponses soumises : ${submits} · QCM vrai/faux ou oui/non : ${binaries}`);
 if (failures.size) {
   [...failures.entries()].slice(0, 60).forEach(([k, d]) => logError(`✖ ${k} : ${d}`));
   logError(`✖ test_audit_corrector : ${failures.size} anomalie(s)`);

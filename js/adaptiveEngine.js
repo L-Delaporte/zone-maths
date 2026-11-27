@@ -358,6 +358,7 @@ window.MathsAdaptiveEngine = {
   startChapterSession(chapterId, forceTier = null) {
     const progress = window.MathsStorage.getChapterProgress(chapterId);
     this.state.chapterId = chapterId;
+    this.state.seasonEvent = null;
 
     let targetTier = forceTier || progress.currentTier || 1;
     if (!this.isTierUnlocked(chapterId, targetTier)) {
@@ -376,11 +377,58 @@ window.MathsAdaptiveEngine = {
   },
 
   /**
+   * Question à saisie dont la réponse est « vrai », « faux », « oui » ou « non » : transformée en QCM à deux
+   * boutons (Vrai / Faux ou Oui / Non, dans cet ordre). La consigne « Répondre par vrai ou faux » est retirée
+   * de l'énoncé ; indices, corrigé et progression sont inchangés. Retourne true si l'exercice a été transformé.
+   */
+  binaryToMcq(ex) {
+    if (!ex || ex.options || ex.choices || ['mcq', 'case3', 'order'].includes(ex.type)) return false;
+    if (typeof ex.answer !== 'string' && typeof ex.answer !== 'boolean') return false;
+    const raw = String(ex.answer).trim();
+    const canon = this._canonWords(raw);
+    if (canon !== 'oui' && canon !== 'non') return false;
+    // Libellés : ceux de la réponse attendue (« faux » → Vrai / Faux), sinon ceux de la consigne
+    const st = String(ex.statement || '');
+    const trueFalse = /^(vrai|faux|vraie|fausse)$/i.test(raw) ? true
+      : /^(oui|non)$/i.test(raw) ? false
+        : /vraie? ou fau(x|sse)/i.test(st) && !/oui ou non/i.test(st);
+    ex.type = 'mcq';
+    ex.binaryChoice = true;
+    ex.options = trueFalse ? ['Vrai', 'Faux'] : ['Oui', 'Non'];
+    ex.choices = ex.options;
+    ex.correctIndex = canon === 'oui' ? 0 : 1;
+    ex.answer = ex.options[ex.correctIndex];
+    delete ex.answerType;
+    if (typeof ex.statement === 'string') {
+      // Consigne seule, en italique (*…*) ou en texte simple ; jamais à l'intérieur d'un passage en gras
+      const ask = '(?:Répondre|Réponds|Répondez|Saisir|Saisis|Écrire|Écris|Indiquer|Indique)\\s+(?:par\\s+)?(?:«\\s*)?(?:vrai|oui)(?:\\s*»)?\\s+ou\\s+(?:par\\s+)?(?:«\\s*)?(?:faux|non)(?:\\s*»)?\\s*\\.?';
+      const core = '(?:Répondre|Réponds|Répondez)\\s+par\\s+(?:«\\s*)?(?:vrai|oui)(?:\\s*»)?\\s+ou\\s+(?:«\\s*)?(?:faux|non)(?:\\s*»)?';
+      ex.statement = ex.statement
+        // Consigne qui demande aussi une justification : seule la justification reste
+        .replace(new RegExp(`${core}\\s*\\(\\s*en justifiant\\s+([^)]*)\\)`, 'gi'), 'Justifier $1')
+        .replace(new RegExp(`${core}\\s*(?:et|;|,)\\s*j(ustifier)`, 'gi'), 'J$1')
+        .replace(new RegExp(`[ \\t]*(?:^|\\s)\\*${ask}\\*(?!\\*)`, 'gim'), '')
+        .replace(new RegExp(`[ \\t]+${ask}(?=\\s*$|\\s*\\n)`, 'gim'), '')
+        .replace(new RegExp(`^${ask}[ \\t]*$`, 'gim'), '')
+        .replace(/\s*\((?:vrai|oui)\s+ou\s+(?:faux|non)\)/gi, '')
+        .replace(/[ \t]+$/gm, '')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    }
+    return true;
+  },
+
+  /**
    * Mélange aléatoirement les options d'un QCM pour garantir
    * que la bonne réponse ne soit JAMAIS prévisible ou toujours en 1ère position
    */
   shuffleMcq(exercise) {
     if (!exercise || exercise.type !== 'mcq') {
+      return exercise;
+    }
+    // Vrai / Faux, Oui / Non : ordre fixe, plus lisible (le hasard n'apporte rien à deux choix)
+    if (exercise.binaryChoice) {
+      exercise._mcqShuffled = true;
       return exercise;
     }
     if (!exercise.options && exercise.choices) {
@@ -486,10 +534,130 @@ window.MathsAdaptiveEngine = {
    * Sélectionne le prochain exercice optimal selon le pourcentage de maîtrise et l'historique
    * Mode procédural infini : génère de nouvelles valeurs aléatoires à chaque tirage
    */
+  // -------------------------------------------------------------------------
+  // Palier d'un événement saisonnier (Noël…) : mode à part, ouvert à tous quel que soit l'avancement.
+  // Il ne touche ni la maîtrise, ni les paliers validés, ni le sans-faute (Grand Maître), ni la révision
+  // espacée : seuls les compteurs de l'édition (data.events, js/events.js) et l'XP progressent.
+  // -------------------------------------------------------------------------
+  /** Niveau et domaine des questions de fête pour un chapitre (complexes et congruences : maths expertes). */
+  seasonTarget(chapterId) {
+    const chap = (window.MATHS_CHAPTERS || []).find(c => c.id === chapterId);
+    if (!chap) return null;
+    const app = window.MathsApp;
+    const levels = window.MathsChapterLevels ? window.MathsChapterLevels.of(chap) : [chap.level];
+    const level = app && levels.includes(app.currentLevel) ? app.currentLevel : chap.level;
+    const domain = /^TX/.test(chap.id) && chap.domain === 'nombres' ? 'expertes' : chap.domain;
+    return { level, domain };
+  },
+
+  /** Palier de fête disponible pour le chapitre en cours (événement actif, collège ou lycée), ou null. */
+  seasonPalierFor(chapterId) {
+    const E = window.MathsEvents;
+    const t = this.seasonTarget(chapterId || this.state.chapterId);
+    return E && t ? E.palierFor(t.level) : null;
+  },
+
+  /** Entre dans le palier de fête (les générateurs doivent être chargés : MathsEvents.ensureContent). */
+  setSeasonMode() {
+    const ev = this.seasonPalierFor();
+    if (!ev || !window.MathsSeasonalGenerators) return null;
+    this.state.seasonEvent = ev.id;
+    this.state.consecutiveSuccesses = 0;
+    return this.nextExercise();
+  },
+
+  _nextSeasonalExercise() {
+    const chapterId = this.state.chapterId;
+    const ev = this.seasonPalierFor(chapterId);
+    const t = this.seasonTarget(chapterId);
+    const G = window.MathsSeasonalGenerators;
+    if (!ev || !t || !G || ev.id !== this.state.seasonEvent) {
+      // Fin de l'événement pendant la séance : retour au parcours habituel
+      this.state.seasonEvent = null;
+      return this.nextExercise();
+    }
+    const recent = this.getRecentStatements(chapterId);
+    let q = null;
+    for (let attempt = 0; attempt < 8; attempt++) {
+      q = G.generate(t.level, t.domain, ev.id);
+      if (!q || !recent.includes(q.statement)) break;
+    }
+    if (!q) { this.state.seasonEvent = null; return this.nextExercise(); }
+    q = JSON.parse(JSON.stringify(q));
+    q.id = `${chapterId}-gen-${ev.id}-${Date.now()}-${Math.floor(Math.random() * 100000)}`;
+    q.chapterId = chapterId;
+    q.tier = this.state.currentTier || 1;
+    q.seasonEvent = ev.id;
+    q.isReview = false;
+    if (q.type === 'mcq') {
+      if (!q.choices) q.choices = q.options;
+      this.shuffleMcq(q);
+      if (q.correctIndex !== undefined && q.options && q.options[q.correctIndex]) q.answer = q.options[q.correctIndex];
+    }
+    if (q.solution && q.statement) q.solution = this.formatSolutionWithInitialExpr(q.statement, q.solution);
+    this.rememberStatement(chapterId, q.statement);
+    this.state.currentExercise = q;
+    this.state.mistakesOnCurrent = 0;
+    this.state.usedHintsCount = 0;
+    this.state.answerEntry = null;
+    return q;
+  },
+
+  /** Correction d'une question de fête : mêmes étapes (indices, corrigé), sans toucher à la progression du chapitre. */
+  _submitSeasonalAnswer(exercise, isCorrect) {
+    const E = window.MathsEvents;
+    const firstSubmission = !this.state.answerEntry;
+    const alreadyCorrect = !!(this.state.answerEntry && this.state.answerEntry.correct);
+    this.state.answerEntry = { seasonal: true, correct: alreadyCorrect || isCorrect };
+    const mistakesBefore = this.state.mistakesOnCurrent;
+    const hintsUsed = this.state.usedHintsCount;
+    const ornamentsBefore = E ? E.ornaments(window.MathsStorage.load()).filter(o => o.unlocked).map(o => o.id) : [];
+    const ev = E ? E.get(exercise.seasonEvent) : null;
+    if (E && ev) E.recordPalier(ev.id, this.state.chapterId, { firstSubmission, firstCorrect: isCorrect && !alreadyCorrect });
+    const counts = E && ev ? E.counts(window.MathsStorage.load(), ev.id) : { palierCorrect: 0 };
+    const label = ev && ev.palier ? ev.palier.label : 'Palier de fête';
+    const progressMessage = `${ev && ev.palier ? ev.palier.icon + ' ' : ''}${label} : ${counts.palierCorrect} bonne${counts.palierCorrect > 1 ? 's' : ''} réponse${counts.palierCorrect > 1 ? 's' : ''} pendant les fêtes. Ta maîtrise du chapitre et tes paliers ne sont pas modifiés.`;
+
+    if (isCorrect) {
+      this.state.consecutiveSuccesses++;
+      const base = (ev && ev.palier && ev.palier.xp) || 20;
+      const xpEarned = alreadyCorrect ? 0 : Math.max(5, base - (hintsUsed + mistakesBefore) * 3);
+      const xpResult = xpEarned ? window.MathsStorage.addXp(xpEarned) : window.MathsStorage.load().user;
+      const mastery = (window.MathsStorage.getChapterProgress(this.state.chapterId) || {}).mastery || 0;
+      const newlyUnlockedBadges = this.checkBadges(xpResult, mastery);
+      const app = window.MathsApp;
+      if (app && typeof app.announceNewOrnaments === 'function') app.announceNewOrnaments(ornamentsBefore);
+      return {
+        isCorrect: true, seasonal: true, leveledUp: false, levelUpMessage: '', newTier: this.state.currentTier,
+        unlockedTier: null, newlyValidatedTiers: [], newlyUnlockedBadges, tierCapReached: false, tierCapMessage: '',
+        nextTierToAdvance: null, xpEarned, totalXp: xpResult.xp, userLevel: xpResult.level,
+        leveledUpProfile: !!xpResult.leveledUp, mastery, isReview: false, progressMessage,
+        solution: this.formatSolutionWithInitialExpr(exercise.statement, exercise.solution),
+        feedback: `${mistakesBefore || hintsUsed ? 'Réponse correcte !' : 'Bravo ! Réponse correcte du premier coup.'}${ev && ev.palier ? ' ' + ev.palier.icon : ''}`
+      };
+    }
+    this.state.mistakesOnCurrent++;
+    this.state.consecutiveSuccesses = 0;
+    const common = { isCorrect: false, seasonal: true, isReview: false, progressMessage, supportMessage: '' };
+    if (this.state.mistakesOnCurrent === 1) {
+      return Object.assign(common, { stage: 'hint1', hint: exercise.hint1, message: 'Pas tout à fait ! Voici un coup de pouce pour réessayer :' });
+    }
+    if (this.state.mistakesOnCurrent === 2) {
+      return Object.assign(common, { stage: 'hint2', hint: this._secondHint(exercise), message: 'Toujours pas ! Voici un rappel pour débloquer la situation :' });
+    }
+    return Object.assign(common, {
+      stage: 'solution',
+      solution: this.formatSolutionWithInitialExpr(exercise.statement, exercise.solution),
+      message: 'Voici la correction détaillée étape par étape.',
+      canStepDown: false
+    });
+  },
+
   nextExercise() {
     if (!this.state.chapterId && window.MathsApp && window.MathsApp.currentChapterId) {
       this.state.chapterId = window.MathsApp.currentChapterId;
     }
+    if (this.state.seasonEvent) return this._nextSeasonalExercise();
     const progress = window.MathsStorage.getChapterProgress(this.state.chapterId);
     const mastery = (progress && progress.mastery !== undefined) ? progress.mastery : 0;
     // Détermination du palier actif pour cet exercice :
@@ -569,6 +737,8 @@ window.MathsAdaptiveEngine = {
     if (candidate) {
       // Cloner l'exercice pour isoler les options du catalogue
       candidate = JSON.parse(JSON.stringify(candidate));
+      // Réponse binaire (vrai/faux, oui/non) : deux boutons plutôt qu'une saisie
+      this.binaryToMcq(candidate);
       // Normaliser choices -> options si nécessaire et mélanger
       if (candidate.type === 'mcq' || (!candidate.type && (candidate.options || candidate.choices))) {
         if (!candidate.type) candidate.type = 'mcq';
@@ -618,6 +788,7 @@ window.MathsAdaptiveEngine = {
       if (!this.isTierUnlocked(this.state.chapterId, t)) {
         return false; // Palier verrouillé !
       }
+      this.state.seasonEvent = null; // retour du palier de fête au parcours habituel
       this.state.currentTier = t;
       this.state.manualTierSelected = true;
       this.state.consecutiveSuccesses = 0;
@@ -1734,6 +1905,9 @@ window.MathsAdaptiveEngine = {
     }
 
     const isCorrect = this.validateAnswer(userAnswer, exercise);
+
+    // Question du palier de fête : correction à part (aucune trace dans la progression du chapitre)
+    if (exercise.seasonEvent) return this._submitSeasonalAnswer(exercise, isCorrect);
 
     this.state.sessionHistory.push({
       exerciseId: exercise.id,

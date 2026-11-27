@@ -9959,9 +9959,12 @@ window.MathsLyceeGenerators = {
         n[0] = 1; P[0] = 0; P[0] = -(this._TGSX_dot(n, P) + d);
       }
       const cands = [];
-      for (let k = 0; k < 80 && cands.length < 4; k++) {
-        const Q = P.map((x) => x + this.randInt(-2, 2));
-        if (val(Q) !== 0) cands.push(`$${V(Q).replace(/^/, 'M')}$`);
+      // Distracteurs distincts et hors du plan (le complément automatique de makeMcq ne décale que la cote z,
+      // qui peut ne pas compter dans l'équation : il ne doit pas servir)
+      for (let k = 0; k < 400 && cands.length < 4; k++) {
+        const Q = P.map((x) => x + this.randInt(-3, 3));
+        const opt = `$${V(Q).replace(/^/, 'M')}$`;
+        if (val(Q) !== 0 && !cands.includes(opt)) cands.push(opt);
       }
       return this.makeMcq('TG2', 1, 'Point appartenant à un plan',
         "Vérifier qu'un point appartient à un plan par substitution",

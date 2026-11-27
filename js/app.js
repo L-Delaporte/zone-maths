@@ -465,6 +465,8 @@ window.MathsApp = {
     if (!window.matchMedia) return;
     const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
     if (systemDark.addEventListener) systemDark.addEventListener('change', e => {
+      // Pendant une fête « sombre par défaut », le thème ne suit pas le système (js/themeInit.js)
+      if (window.MathsSeason && window.MathsSeason.darkDefault()) return;
       if (!window.MathsStorage.load().theme) this.updateThemeButton(e.matches ? 'dark' : 'light');
     });
   },
@@ -1220,13 +1222,29 @@ window.MathsApp = {
 
     if (levelEl) {
       // Badge favori (choisi dans la vitrine du Bilan) affiché devant le niveau
-      let fav = '';
+      let favBadge = null;
       if (data.user.favoriteBadge && window.MathsBadges) {
-        const d = window.MathsBadges.getShowcase(data).find(b => b.id === data.user.favoriteBadge && b.level > 0);
-        if (d) fav = `${d.icon} `;
-        levelEl.title = d ? `Badge favori : ${d.title} (${window.MathsBadges.tierLabel(d, d.level)})` : '';
+        favBadge = window.MathsBadges.getShowcase(data).find(b => b.id === data.user.favoriteBadge && b.level > 0) || null;
+        levelEl.title = favBadge ? `Badge favori : ${favBadge.title} (${window.MathsBadges.tierLabel(favBadge, favBadge.level)})` : '';
       }
-      levelEl.textContent = `${fav}Niveau ${data.user.level}`;
+      // Ornement gagné pendant une fête (js/events.js), porté devant le badge favori
+      const E = window.MathsEvents;
+      const orn = E ? E.equippedOrnament(data) : null;
+      if (orn) levelEl.title = `${orn.title}${levelEl.title ? ' · ' + levelEl.title : ''}`;
+      // Dessins des fêtes (SVG du code, jamais une saisie) ; émojis pour les autres badges
+      const piece = item => {
+        if (item.art && E) {
+          const span = document.createElement('span');
+          span.className = 'header-art';
+          span.innerHTML = E.artHtml(item.art, item.icon);
+          return span;
+        }
+        return document.createTextNode(`${item.icon} `);
+      };
+      levelEl.textContent = '';
+      if (orn) levelEl.appendChild(piece(orn));
+      if (favBadge) levelEl.appendChild(piece(favBadge));
+      levelEl.appendChild(document.createTextNode(`Niveau ${data.user.level}`));
     }
     if (xpEl) xpEl.textContent = `${data.user.xp} XP`;
     if (streakEl) {

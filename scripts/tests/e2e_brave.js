@@ -141,6 +141,57 @@ async function step(label, fn) {
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `document.addEventListener('securitypolicyviolation', function (e) {
     try { window.__e2eCspReport(location.pathname + ' : ' + (e.effectiveDirective || e.violatedDirective) + ' bloque ' + (e.blockedURI || '(inline)') + ' (' + (e.sourceFile || '') + ':' + e.lineNumber + ')'); } catch (_) {}
   }, true);` });
+  // Présentation d'une fête (js/app/events.js) : marquée « déjà vue dans la session » pour ne pas couvrir le parcours,
+  // sauf pendant l'étape qui la teste (drapeau e2e_annonce).
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `try { if (!sessionStorage.getItem('e2e_annonce')) sessionStorage.setItem('etabli_annonce_session', '1'); } catch (_) {}` });
+  // E2E_DATE=AAAA-MM-JJ : tout le parcours à une date simulée (aperçu local des événements saisonniers, js/themeInit.js)
+  const E2E_DATE = /^\d{4}-\d{2}-\d{2}$/.test(process.env.E2E_DATE || '') ? process.env.E2E_DATE : null;
+  if (E2E_DATE) {
+    await send('Page.addScriptToEvaluateOnNewDocument', { source: `try { sessionStorage.setItem('etabli_date_apercu', '${E2E_DATE}'); } catch (_) {}` });
+    console.log(`(date simulée : ${E2E_DATE})`);
+    await step('Événement saisonnier : décor, calendrier, palier de fête', async () => {
+      await goto(BASE + 'index.html');
+      await waitFor('window.MathsApp && window.MathsEvents');
+      const active = await evaluate('!!MathsEvents.active()');
+      if (!active) return 'hors période : rien à afficher';
+      await waitFor('document.querySelector("#home-event .advent-cell")', 8000);
+      const home = await evaluate(`({ season: document.documentElement.getAttribute('data-season'), cells: document.querySelectorAll('#home-event .advent-cell').length })`);
+      if (!home.season || home.cells !== 24) throw new Error('calendrier ou décor absent : ' + JSON.stringify(home));
+      await goto(BASE + 'index.html?chapitre=4G1');
+      await waitFor('document.querySelector(".tier-season")', 8000);
+      await evaluate('document.querySelector(".tier-season").click()');
+      await waitFor('MathsAdaptiveEngine.state.seasonEvent && MathsAdaptiveEngine.state.currentExercise && MathsAdaptiveEngine.state.currentExercise.seasonEvent', 8000);
+      const before = await evaluate('JSON.stringify(MathsStorage.getChapterProgress("4G1"))');
+      const res = await evaluate(`(() => { const A = MathsAdaptiveEngine, q = A.state.currentExercise;
+        const r = A.submitAnswer(q.type === 'mcq' ? q.correctIndex : q.answer); MathsApp.applyAnswerResult(r, q);
+        return { ok: r.isCorrect, tag: document.querySelector('.exo-tier-tag').textContent }; })()`);
+      const after = await evaluate('JSON.stringify(MathsStorage.getChapterProgress("4G1"))');
+      if (!res.ok || before !== after) throw new Error('palier de fête : ' + JSON.stringify(res) + (before !== after ? ' (progression modifiée)' : ''));
+      return `${home.cells} cases, ${res.tag.trim()}`;
+    });
+  }
+
+  await step('Présentation de fête : ouverture une seule fois, fermeture au clavier', async () => {
+    await goto(BASE + 'index.html');
+    await waitFor('window.MathsApp && window.MathsEvents');
+    const a = await evaluate('(() => { const x = MathsEvents.announcement(); return x ? x.phase : null; })()');
+    if (!a) return 'aucune fête annoncée à cette date';
+    await evaluate(`sessionStorage.setItem('e2e_annonce', '1'); sessionStorage.removeItem('etabli_annonce_session'); localStorage.removeItem('etabli_annonce_saison'); true`);
+    await goto(BASE + 'index.html');
+    await waitFor('document.querySelector(".season-announce")', 8000);
+    const info = await evaluate(`({ title: document.getElementById('season-announce-title').textContent, focus: document.activeElement && document.activeElement.getAttribute('data-announce') })`);
+    if (info.focus !== 'ok') throw new Error('le bouton principal n’a pas le focus');
+    await evaluate(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); true`);
+    if (await evaluate('!!document.querySelector(".season-announce")')) throw new Error('Échap ne ferme pas la présentation');
+    await evaluate(`sessionStorage.removeItem('etabli_annonce_session'); true`);
+    await goto(BASE + 'index.html');
+    await waitFor('window.MathsApp && window.MathsEvents');
+    await new Promise(r => setTimeout(r, 1300));
+    const again = await evaluate('!!document.querySelector(".season-announce")');
+    await evaluate(`sessionStorage.removeItem('e2e_annonce'); sessionStorage.setItem('etabli_annonce_session', '1'); true`);
+    if (again) throw new Error('présentation réaffichée alors qu’elle a déjà été vue');
+    return `${a === 'before' ? 'avant' : 'pendant'} : « ${info.title.trim()} »`;
+  });
 
   await step('Accueil : chargement sans données de niveau superflues', async () => {
     await goto(BASE + 'index.html');
