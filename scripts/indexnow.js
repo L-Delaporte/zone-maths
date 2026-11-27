@@ -59,7 +59,7 @@ const req = https.request('https://api.indexnow.org/indexnow', {
   res.on('data', c => { text += c; });
   res.on('end', () => {
     // 200 : reçu · 202 : reçu, clé en cours de vérification · 403 : clé introuvable en ligne · 422 : URL hors du domaine
-    const meaning = { 200: 'reçu', 202: 'reçu, clé en cours de vérification', 400: 'requête invalide', 403: 'clé introuvable en ligne (le fichier est-il publié ?)', 422: 'URL refusées (domaine ou clé)', 429: 'trop de requêtes, réessayer plus tard' }[res.statusCode] || '';
+    const meaning = { 200: 'reçu', 202: 'reçu, clé en cours de vérification', 400: 'requête invalide', 403: 'clé pas encore vérifiée ou introuvable en ligne (juste après la publication : réessayer dans quelques minutes)', 422: 'URL refusées (domaine ou clé)', 429: 'trop de requêtes, réessayer plus tard' }[res.statusCode] || '';
     const ok = res.statusCode === 200 || res.statusCode === 202;
     console[ok ? 'log' : 'error'](`${ok ? '✔' : '✖'} IndexNow : HTTP ${res.statusCode} ${meaning}${text ? ' — ' + text.slice(0, 200) : ''}`);
     process.exit(ok ? 0 : 1);
