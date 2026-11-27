@@ -626,7 +626,9 @@ window.MathsLyceeGenerators = {
       'Déterminer intersection et réunion d\'intervalles',
       `On donne $I = ${I}$ et $J = ${J}$. Déterminer $I ${askInter ? '\\cap' : '\\cup'} J$.`,
       `$${ans}$`, dist.map((s) => `$${s}$`),
-      'Représente les deux intervalles sur une même droite graduée.',
+      askInter
+        ? 'Représente $I$ et $J$ sur une même droite graduée, puis repère la zone colorée deux fois.'
+        : 'Représente $I$ et $J$ sur une même droite graduée, puis repère toute la zone colorée au moins une fois.',
       askInter ? 'L\'intersection contient les réels appartenant aux DEUX intervalles à la fois.' : 'La réunion contient les réels appartenant à AU MOINS un des deux intervalles.',
       `Sur la droite graduée, $I = ${I}$ et $J = ${J}$ se chevauchent entre $${c}$ et $${b}$. Donc $I ${askInter ? '\\cap' : '\\cup'} J = ${ans}$.`
     );
@@ -897,7 +899,7 @@ window.MathsLyceeGenerators = {
           `Quel est l'ensemble de définition de la fonction $f(x) = \\dfrac{${n}}{${this.poly([[a, 'x'], [b, '']])}}$ ?`,
           `$\\mathbb{R} \\setminus \\left\\{${v}\\right\\}$`,
           [`$\\mathbb{R} \\setminus \\left\\{${this.frac(b, a)}\\right\\}$`, '$\\mathbb{R}$', `$${iv(false, v, '+\\infty', false)}$`, `$\\mathbb{R} \\setminus \\left\\{${this.frac(-a, b)}\\right\\}$`],
-          'On ne peut pas diviser par 0.',
+          'On ne peut pas diviser par 0 : on retire de $\\mathbb{R}$ les valeurs qui annulent le dénominateur.',
           `Résous $${this.poly([[a, 'x'], [b, '']])} = 0$.`,
           `$${this.poly([[a, 'x'], [b, '']])} = 0 \\iff x = ${v}$. Donc $\\mathcal{D}_f = \\mathbb{R} \\setminus \\left\\{${v}\\right\\}$.`
         );
@@ -1334,7 +1336,7 @@ window.MathsLyceeGenerators = {
         `Dans un repère orthonormé, on donne $${pt('A', x1, y1)}$ et $${pt('B', x2, y2)}$. Calculer la distance $AB$ (forme simplifiée).`,
         `$AB = ${ansTex}$`,
         [`$AB = ${this._2nd_sqrtTex(Math.abs(dx * dx - dy * dy) || 3)}$`, `$AB = ${s2}$`, `$AB = ${d2}$`, `$AB = ${this._2nd_sqrtTex((x1 + x2) ** 2 + (y1 + y2) ** 2 || 5)}$`].map((s) => (s === `$AB = ${ansTex}$` ? `$AB = ${d2 + 1}$` : s)),
-        'Formule : $AB = \\sqrt{(x_B - x_A)^2 + (y_B - y_A)^2}$.',
+        'Applique $AB = \\sqrt{(x_B - x_A)^2 + (y_B - y_A)^2}$, puis simplifie la racine en cherchant un facteur carré.',
         `$x_B - x_A = ${dx}$ et $y_B - y_A = ${dy}$.`,
         `$AB = \\sqrt{${this.paren(dx)}^2 + ${this.paren(dy)}^2} = \\sqrt{${dx * dx} + ${dy * dy}} = ${ansTex}$.`
       );
@@ -1896,7 +1898,9 @@ window.MathsLyceeGenerators = {
         `On lance un dé équilibré à ${n} faces numérotées de 1 à ${n}. On note $A$ : « obtenir un multiple de ${m} » et $B$ : « obtenir un nombre supérieur ou égal à ${k} ». Calculer $P(${lab})$.`,
         `$P(${lab}) = ${this.frac(num, n)}$`,
         [`$P(${lab}) = ${this.frac(ask ? A.length + B.length : inter + 1, n)}$`, `$P(${lab}) = ${this.frac(ask ? inter : union, n)}$`, `$P(${lab}) = ${this.frac(A.length * B.length, n * n)}$`, `$P(${lab}) = ${this.frac(num + 1, n)}$`, `$P(${lab}) = ${this.frac(A.length, n)}$`, `$P(${lab}) = ${this.frac(B.length, n)}$`, `$P(${lab}) = ${this.frac(Math.max(num - 1, 1), n)}$`],
-        'Écris la liste des issues de $A$, de $B$, puis de l\'événement demandé.',
+        ask
+          ? 'Écris la liste des issues de $A$ et de $B$, puis regroupe-les sans compter deux fois les issues communes.'
+          : 'Écris la liste des issues de $A$ et de $B$, puis garde seulement celles qui sont dans les deux listes.',
         `$A = \\{${A.join(' ; ')}\\}$ et $B = \\{${B.join(' ; ')}\\}$.`,
         `$${lab} = \\{${(ask ? [...new Set([...A, ...B])].sort((x, y) => x - y) : A.filter((x) => B.includes(x))).join(' ; ')}\\}$ contient ${num} issue${num > 1 ? 's' : ''} sur ${n} équiprobables, donc $P(${lab}) = ${this.frac(num, n)}$.`.replace('\\{\\}', '\\emptyset')
       );
@@ -2273,9 +2277,9 @@ window.MathsLyceeGenerators = {
           `${what} ${this._2N5_verb(s)} en un an. Par quel nombre cette grandeur est-elle multipliée ?`,
           `$${this.dec(cm)}$`,
           [`$${this.dec(t / 100)}$`, `$${this.dec(1 - s / 100)}$`, `$${this.dec(1 + s / 1000)}$`, `$${this.dec(t)}$`],
-          up ? 'Augmenter de $t\\,\\%$ revient à multiplier par $1 + \\frac{t}{100}$.' : 'Diminuer de $t\\,\\%$ revient à multiplier par $1 - \\frac{t}{100}$.',
-          `Le taux d'évolution est $t = ${this.dec(s / 100)}$.`,
-          `Le taux d'évolution vaut $t = ${this.dec(s / 100)}$, donc le coefficient multiplicateur est $CM = 1 + t = 1 ${up ? '+' : '-'} ${this.dec(t / 100)} = ${this.dec(cm)}$.`
+          up ? 'Une hausse de $p\\,\\%$ revient à multiplier par $1 + \\frac{p}{100}$.' : 'Une baisse de $p\\,\\%$ revient à multiplier par $1 - \\frac{p}{100}$.',
+          `Écris $${P(t)}$ en écriture décimale, puis ${up ? 'ajoute ce nombre à' : 'retranche ce nombre de'} $1$.`,
+          `$${t} \\div 100 = ${this.dec(t / 100)}$ : le taux d'évolution vaut $t = ${this.dec(s / 100)}$, donc le coefficient multiplicateur est $CM = 1 + t = 1 ${up ? '+' : '-'} ${this.dec(t / 100)} = ${this.dec(cm)}$.`
         );
       }
       if (kind === 1) {
@@ -2306,7 +2310,7 @@ window.MathsLyceeGenerators = {
           [`$${P(100 - k)}$`, `$${P(N / nA, 2)}$`, `$${P(nA / 10)}$`, `$${P(k / 10)}$`],
           'La proportion est $p = \\frac{n_A}{n_E}$.',
           `Divise $${I(nA)}$ par $${I(N)}$, puis multiplie par $100$.`,
-          `$p = ${I(nA)} \\div ${I(N)} = ${this.dec(k / 100)}$, soit $${P(k)}$.`
+          `$p = ${I(nA)} \\div ${I(N)} = ${this.dec(k / 100)}$ et $${this.dec(k / 100)} \\times 100 = ${k}$, soit $${P(k)}$.`
         );
       }
       return this.makeMcq(T, 1, 'Effectif à partir d\'une proportion',
@@ -5479,7 +5483,7 @@ window.MathsLyceeGenerators = {
       'Déterminer l\'ensemble de définition d\'une fonction rationnelle',
       `Soit $f(x) = \\dfrac{${this.poly([[p, 'x'], [q, '']]) || '0'}}{${lin}}$. Quel est le seul réel qui n'a pas d'image par $f$ ?`,
       this._xf(-b, a),
-      'On ne peut pas diviser par 0.',
+      'Le seul réel sans image est celui pour lequel le dénominateur vaut 0.',
       `Résous l'équation $${lin} = 0$.`,
       `$${lin} = 0 \\iff x = ${this.frac(-b, a)}$. Ce réel n'a pas d'image : $\\mathcal{D}_f = \\mathbb{R} \\setminus \\left\\{${this.frac(-b, a)}\\right\\}$.`);
   },
@@ -6137,7 +6141,7 @@ window.MathsLyceeGenerators = {
       'Calculer une distance dans un repère orthonormé',
       `Dans un repère orthonormé, on donne $A(${A[0]} ; ${A[1]})$ et $B(${B[0]} ; ${B[1]})$. Calculer la distance $AB$.`,
       String(h),
-      'Formule : $AB = \\sqrt{(x_B - x_A)^2 + (y_B - y_A)^2}$.',
+      'Applique $AB = \\sqrt{(x_B - x_A)^2 + (y_B - y_A)^2}$ : ici, la somme des carrés est un carré parfait.',
       'Calcule d\'abord les différences des abscisses et des ordonnées.',
       `$x_B - x_A = ${dx}$ et $y_B - y_A = ${dy}$, donc $AB = \\sqrt{${this.paren(dx)}^2 + ${this.paren(dy)}^2} = \\sqrt{${dx * dx} + ${dy * dy}} = \\sqrt{${h * h}} = ${h}$.`,
       { instruction: 'Saisir la distance (nombre entier).' });
@@ -6826,7 +6830,9 @@ window.MathsLyceeGenerators = {
       'Calculer un indicateur de dispersion : variance et écart type',
       `On considère la série : ${vals.join(' ; ')}. Calculer ${askSd ? 'son écart type $\\sigma$ (arrondir au centième)' : 'sa variance $V$'}.`,
       this._xd(res, 2),
-      'Calcule d\'abord la moyenne $\\bar{x}$ de la série.',
+      askSd
+        ? 'Calcule d\'abord la moyenne $\\bar{x}$, puis la variance $V$ : l\'écart type est sa racine carrée.'
+        : 'Calcule d\'abord la moyenne $\\bar{x}$, puis le carré de l\'écart de chaque valeur à $\\bar{x}$.',
       '$V$ est la moyenne des carrés des écarts à la moyenne, et $\\sigma = \\sqrt{V}$.',
       `$\\bar{x} = \\dfrac{${S}}{${n}} = ${this.dec(m, 4)}$. $V = \\dfrac{${vals.map((x) => `(${x} - ${this.dec(m, 4)})^2`).join(' + ')}}{${n}} ${vEx ? '=' : '\\approx'} ${this.dec(V, 4)}$.${askSd ? ` Donc $\\sigma = \\sqrt{V} \\approx ${this.dec(sd, 2)}$.` : ''}`,
       { instruction: askSd ? 'Saisir la valeur arrondie au centième, par exemple 3,47.' : 'Saisir la valeur exacte (entier ou décimal).' });
@@ -7389,7 +7395,9 @@ window.MathsLyceeGenerators = {
       'Distinguer $P_A(B)$ et $P_B(A)$ dans une situation de dépistage',
       `Une maladie touche $${prev}\\,\\%$ d'une population. Un test est positif chez $${se}\\,\\%$ des malades (sensibilité) et négatif chez $${sp}\\,\\%$ des non-malades (spécificité). On note $M$ l'événement « la personne est malade » et $T$ l'événement « le test est positif ». Sur un échantillon de $10\\,000$ personnes représentatif, on choisit au hasard une personne dont le test est ${negatif ? 'négatif' : 'positif'}. Quelle est la probabilité qu'elle ${ask === 0 ? 'soit malade' : ask === 1 ? 'ne soit pas malade (faux positif)' : 'soit malade (faux négatif)'} ?`,
       this._xf(num, den),
-      'Construis le tableau croisé des effectifs : malades / non malades, test positif / négatif.',
+      negatif
+        ? 'Construis le tableau croisé des effectifs (malades / non malades, test positif / négatif), puis lis la colonne des tests négatifs.'
+        : 'Construis le tableau croisé des effectifs (malades / non malades, test positif / négatif), puis lis la colonne des tests positifs.',
       negatif ? 'On cherche une probabilité sachant « test négatif » : on se restreint aux personnes testées négatives.' : 'On cherche une probabilité sachant « test positif » : on se restreint aux personnes testées positives.',
       sol,
       { instruction: 'Saisir une fraction irréductible, par exemple 19/68.' });

@@ -2586,7 +2586,9 @@ window.MathsAdvancedGenerators = {
       `${stmtBase} Que vaut $${isSup ? '\\limsup' : '\\liminf'}\\limits_{n \\to +\\infty} u_n$ ?`,
       `$${isSup ? a : -a}$`,
       [`$${isSup ? -a : a}$`, '$0$', `$${isSup ? '+' : '-'}\\infty$`, `$${this.frac(b, c)}$`],
-      "La limite supérieure (resp. inférieure) est la plus grande (resp. plus petite) valeur d'adhérence.",
+      isSup
+        ? "La limite supérieure d'une suite bornée est sa plus grande valeur d'adhérence."
+        : "La limite inférieure d'une suite bornée est sa plus petite valeur d'adhérence.",
       "Les valeurs d'adhérence sont les limites de $(u_{2n})$ et $(u_{2n+1})$.",
       `$u_{2n} \\to ${a}$ et $u_{2n+1} \\to -${a}$ : l'ensemble des valeurs d'adhérence est $\\{-${a}, ${a}\\}$, donc $${isSup ? '\\limsup' : '\\liminf'} u_n = ${isSup ? a : -a}$.`
     );
@@ -10688,7 +10690,9 @@ window.MathsAdvancedGenerators = {
       'Utiliser la propriété d\'Archimède pour décrire une intersection ou une réunion infinie',
       `Déterminer l'ensemble $${stmt}$.`,
       I(ans), d.map(I),
-      'Teste séparément les points intérieurs, les bornes et les points extérieurs.',
+      fam === 'union'
+        ? 'Un réel est dans la réunion s\'il appartient à au moins un segment : teste les points intérieurs, puis les bornes.'
+        : 'Un réel est dans l\'intersection s\'il appartient à tous les intervalles : teste les bornes, puis les points extérieurs.',
       'La propriété d\'Archimède assure que $\\frac{1}{n}$ devient plus petit que tout réel strictement positif.',
       sol + ` Résultat : $${ans}$.`
     );
@@ -11164,7 +11168,7 @@ window.MathsAdvancedGenerators = {
           'Calculer un coefficient de Fourier d\'une fonction impaire en escalier',
           `Soit $f$ la fonction $2\\pi$-périodique et impaire définie par $f(x) = ${a2}$ sur $]0 ; \\pi[$, $f(x) = ${-a2}$ sur $]-\\pi ; 0[$ et $f(0) = f(\\pi) = 0$. On écrit $b_{${n2}} = \\frac{r}{\\pi}$ avec $r$ rationnel. Que vaut $r$ ?`,
           this._cp_q(num, n2),
-          '$f$ est impaire : $b_n = \\frac{2}{\\pi}\\int_0^{\\pi} f(x)\\sin(nx)\\,dx$.',
+          '$f$ est impaire : $b_n = \\frac{2}{\\pi}\\int_0^{\\pi} f(x)\\sin(nx)\\,dx$, et $f$ est constante sur $]0 ; \\pi[$.',
           'Une primitive de $\\sin(nx)$ est $-\\frac{\\cos(nx)}{n}$, et $\\cos(n\\pi) = (-1)^n$.',
           `$b_n = ${fr(2 * a2, '', '\\pi')}\\int_0^{\\pi}\\sin(nx)\\,dx = ${fr(2 * a2, '(1 - (-1)^n)', '\\pi n')}$. Pour $n = ${n2}$, on a $1 - (-1)^n = ${1 - s}$, d'où $\\pi\\,b_{${n2}} = ${tex}$, soit $r = ${tex}$.`);
       }
@@ -11189,7 +11193,7 @@ window.MathsAdvancedGenerators = {
         'Calculer des coefficients de Fourier par intégration par parties',
         `Soit $f$ la fonction $2\\pi$-périodique définie sur $]-\\pi ; \\pi[$ par $f(x) = ${al === 1 ? '' : al === -1 ? '-' : al}x$. Ses coefficients sont $b_n = \\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f(x)\\sin(nx)\\,dx$. Calculer $b_{${n}}$.`,
         this._cp_q(v, n),
-        '$f$ est impaire : $b_n = \\frac{2}{\\pi}\\int_0^{\\pi} f(x)\\sin(nx)\\,dx$.',
+        '$f$ est impaire : $b_n = \\frac{2}{\\pi}\\int_0^{\\pi} f(x)\\sin(nx)\\,dx$, avec $f$ affine sur $]0 ; \\pi[$.',
         'Intègre par parties : $\\int_0^{\\pi} x\\sin(nx)\\,dx = \\frac{\\pi(-1)^{n+1}}{n}$.',
         `$b_n = \\frac{${2 * al}}{\\pi}\\int_0^{\\pi} x\\sin(nx)\\,dx$ et, par parties, $\\int_0^{\\pi} x\\sin(nx)\\,dx = \\left[-\\frac{x\\cos(nx)}{n}\\right]_0^{\\pi} + \\frac{1}{n}\\int_0^{\\pi}\\cos(nx)\\,dx = \\frac{\\pi(-1)^{n+1}}{n}$. D'où $b_n = \\frac{${2 * al}(-1)^{n+1}}{n}$ et $b_{${n}} = ${this.frac(v, n)}$.`);
     }
@@ -11249,7 +11253,7 @@ window.MathsAdvancedGenerators = {
         'Établir une égalité à l\'aide de la formule de Parseval',
         `Soit $f$ la fonction $2\\pi$-périodique et paire définie sur $[-\\pi ; \\pi]$ par $f(x) = ${fx2}$. On note $(a_n)_{n \\ge 0}$ ses coefficients de Fourier, le terme constant de la série étant $\\frac{a_0}{2}$. En appliquant la formule de Parseval, établir que $\\sum_{n \\ge 1} a_n^2 = K\\,\\pi^4$ avec $K$ rationnel, puis donner $K$.`,
         this._cp_q(8 * a2, 45),
-        parsevalHint,
+        parsevalHint + ' Il suffit d\'isoler $\\sum a_n^2$ : le calcul des $a_n$ n\'est pas nécessaire.',
         'Ici $b_n = 0$ par parité et $\\frac{a_0}{2}$ est la valeur moyenne de $f$ : développe $f^2$ et compare avec $\\left(\\frac{a_0}{2}\\right)^2$.',
         `$f$ est paire donc $b_n = 0$, et $\\frac{a_0}{2} = \\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} f = ${piT(this.frac(al, 3), '\\pi^2')} ${sg(String(ga))}$. De plus, $\\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} f^2 = \\frac{1}{\\pi}\\int_0^{\\pi}(${fx2})^2\\,dx = ${this.frac(a2, 5)}\\,\\pi^4 ${sg(cross)}\\,\\pi^2 + ${ga2}$. Or $\\left(\\frac{a_0}{2}\\right)^2 = ${piT(this.frac(a2, 9), '\\pi^4')} ${sg(cross)}\\,\\pi^2 + ${ga2}$ : les termes en $\\pi^2$ et les constantes se simplifient. Parseval donne $\\frac{1}{2}\\sum_{n \\ge 1} a_n^2 = \\left(${this.frac(a2, 5)} - ${this.frac(a2, 9)}\\right)\\pi^4 = ${this.frac(4 * a2, 45)}\\,\\pi^4$, d'où $K = ${this.frac(8 * a2, 45)}$.`,
         { instruction: 'Saisir $K$ sous forme de fraction irréductible, par exemple 7/45.' });
@@ -11299,7 +11303,7 @@ window.MathsAdvancedGenerators = {
         'Établir la valeur d\'une somme à l\'aide de la formule de Parseval',
         `Soit $f$ la fonction $2\\pi$-périodique ${F.desc}. On admet que ${F.co}. En appliquant la formule de Parseval à $f$, établir que $S = \\sum_{${F.from}} ${sumTex(F)} = r\\,${powTex(F.p)}$ avec $r$ rationnel, puis donner $r$.`,
         this._cp_q(k * F.r[0], F.r[1]),
-        parsevalHint,
+        parsevalHint + ' Remplace ensuite les coefficients donnés par leur expression pour faire apparaître la somme cherchée.',
         `Ici $\\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} f(x)^2\\,dx = ${F.L}$ ; il reste à exprimer le second membre à l'aide de la somme cherchée.`,
         `La formule de Parseval s'applique car $f$ est continue par morceaux. Elle donne ${F.der}${concl(F)}`);
     }
@@ -15020,7 +15024,7 @@ window.MathsAdvancedGenerators = {
       `Calculer la somme de Riemann à gauche $R_{${n}} = \\frac{1}{${n}} \\sum_{k=0}^{${n - 1}} f\\left(\\frac{k}{${n}}\\right)$ de $f(x) = ${fx}$ sur $[0 ; 1]$.`,
       `$R_{${n}} = ${this.frac(S, den)}$`,
       [this.frac(S + n ** p, den), this.frac(1, p + 1), this.frac(S, n ** p), this.frac(S, den * n)].map((x) => `$R_{${n}} = ${x}$`),
-      `La somme porte sur les points $0, \\frac{1}{${n}}, \\dots, \\frac{${n - 1}}{${n}}$ (le point $1$ est exclu).`,
+      `La somme porte sur les points $\\frac{k}{${n}}$ pour $k = 0, \\dots, ${n - 1}$ : le point $1$ (obtenu pour $k = ${n}$) est exclu.`,
       p === 1 ? '$\\sum_{k=0}^{n-1} k = \\frac{n(n - 1)}{2}$.' : '$\\sum_{k=0}^{n-1} k^2 = \\frac{(n - 1)n(2n - 1)}{6}$.',
       `$R_{${n}} = \\frac{1}{${n ** (p + 1)}} \\sum_{k=0}^{${n - 1}} k${p === 1 ? '' : '^2'} = \\frac{${S}}{${den}} = ${this.frac(S, den)}$ (à comparer avec $\\int_0^1 ${fx} \\, dx = ${this.frac(1, p + 1)}$).`.replace(`\\frac{${S}}{${den}} = ${this.frac(S, den)}`, this.frac(S, den) === `\\frac{${S}}{${den}}` ? this.frac(S, den) : `\\frac{${S}}{${den}} = ${this.frac(S, den)}`)
     );
@@ -15761,7 +15765,7 @@ window.MathsAdvancedGenerators = {
       T(xg, yg),
       [T(this.frac(a, 2), yg), T(xg, this.frac(ygN, 2 * ygD)), T(yg, xg), T(this.frac(a * (n + 1), n + 2), this.frac(k * a ** n, 2))].filter((x) => x !== T(xg, yg)),
       '$x_G = \\frac{1}{\\mathcal{A}(D)} \\iint_D x \\, dx \\, dy$ et $y_G = \\frac{1}{\\mathcal{A}(D)} \\iint_D y \\, dx \\, dy$.',
-      `$\\mathcal{A}(D) = \\int_0^{${a}} ${fx} \\, dx$ ; pour $y_G$, l'intégrale intérieure $\\int_0^{${fx}} y \\, dy$ vaut $\\frac{1}{2}(${fx})^2$.`,
+      `$\\mathcal{A}(D) = \\int_0^{${a}} ${fx} \\, dx$ ; pour $y_G$, l'intégrale intérieure $\\int_0^{${fx}} y \\, dy$ vaut $\\frac{(${fx})^2}{2}$.`,
       `$\\mathcal{A}(D) = ${this.frac(k * a ** (n + 1), n + 1)}$, $\\iint_D x = ${this.frac(k * a ** (n + 2), n + 2)}$, $\\iint_D y = ${this.frac(k * k * a ** (2 * n + 1), 2 * (2 * n + 1))}$. Donc $x_G = ${xg}$ et $y_G = ${yg}$.`,
       `(${this._L23_fin((n + 1) * a, n + 2)};${this._L23_fin(ygN, ygD)})`, 'Saisir (xG;yG), fractions acceptées.'
     );
@@ -15799,7 +15803,7 @@ window.MathsAdvancedGenerators = {
       good,
       [...new Set(distr)].filter((x) => x !== good),
       '$x_G = \\frac{1}{\\mathcal{A}(D)} \\iint_D x \\, dx \\, dy$ et $y_G = \\frac{1}{\\mathcal{A}(D)} \\iint_D y \\, dx \\, dy$.',
-      `L'intégrale intérieure $\\int_0^{${gx}} y \\, dy$ vaut $\\frac{1}{2}(${gx})^2$ : développe ce carré avant d'intégrer en $x$.`,
+      `L'intégrale intérieure $\\int_0^{${gx}} y \\, dy$ vaut $\\frac{(${gx})^2}{2}$ : développe ce carré avant d'intégrer en $x$.`,
       `$\\mathcal{A}(D) = \\int_0^{${a}} (${gx}) \\, dx = ${this.frac(An, n + 1)}$, $\\iint_D x = ${this.frac(2 * k * a ** (n + 2) + d * a * a * (n + 2), 2 * (n + 2))}$, $\\iint_D y = ${this.frac(yN, 2 * (2 * n + 1) * (n + 1))}$. Donc $x_G = ${xg}$ et $y_G = ${yg}$.`,
       `(${this._L23_fin(xN, xD)};${this._L23_fin(yN, yD)})`, 'Saisir (xG;yG), fractions acceptées.'
     );
