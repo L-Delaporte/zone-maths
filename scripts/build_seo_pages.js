@@ -1890,7 +1890,7 @@ ${h.ctas.slice(0, 2).map((c, i) => `        <a class="${i === 0 ? 'btn-primary c
     writeHub({
       key: 'preparer', dir: HUBS.preparer.dir, crumb: 'Préparer le CAPES de maths', tag: 'CAPES',
       title: frTypo('Préparer le CAPES de maths : voies, épreuves et méthode'),
-      desc: frTypo('CAPES externe de mathématiques, session 2027 : les épreuves des voies bac + 3 et bac + 5 et du troisième concours, le rôle de chaque fiche, la méthode de l’exercice puis notion et de l’analyse de documents.'),
+      desc: frTypo('CAPES externe de maths 2027 : les épreuves des trois voies, le rôle de chaque fiche, la méthode de l’exercice puis notion et de l’analyse de documents.'),
       kicker: '🎓 Concours enseignants · mathématiques',
       h1: 'Préparer le CAPES de maths',
       concours: true,
