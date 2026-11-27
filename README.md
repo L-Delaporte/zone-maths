@@ -41,9 +41,10 @@ node scripts/build_seo_pages.js               # cours/, sitemap.xml et pages pil
 node scripts/tests/run.js                     # tous les tests ; --quick : moins de tirages par générateur
 node scripts/tests/e2e_brave.js [URL]         # parcours dans un navigateur
 node scripts/build_qr_codes.js                # QR codes, après un ajout de chapitres (nécessite qrencode)
+node scripts/indexnow.js --changed            # après la mise en ligne : signale les pages modifiées à Bing (IndexNow)
 ```
 
-Avant une mise en ligne : `build_versions.js`, `build_seo_pages.js`, puis `run.js`, qui doit être entièrement vert.
+Avant une mise en ligne : `build_versions.js`, `build_seo_pages.js`, puis `run.js`, qui doit être entièrement vert. Une fois GitHub Pages à jour, `indexnow.js --changed` signale les pages modifiées par le dernier commit (`--since=<commit>` pour plusieurs, sans option pour tout le sitemap, `--dry-run` pour voir la liste). La clé est le fichier `<clé>.txt` à la racine : ne pas le supprimer.
 
 Sans URL, `e2e_brave.js` sert lui-même le dépôt sur un port libre (ou `E2E_PORT`). Il utilise `CHROME_BIN` s'il est défini, sinon le premier trouvé parmi `brave`, `chromium` et `google-chrome`.
 
