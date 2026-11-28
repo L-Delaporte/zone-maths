@@ -9889,7 +9889,54 @@ addPre(( (V) => {
     const r = Math.sqrt(D);
     return [(-c1 - r) / (2 * c2), (-c1 + r) / (2 * c2)].sort((u, v) => u - v);
   };
+  // Lectures sur une parabole tracée : le libellé de la figure donne trois points de la courbe, d'où le trinôme recalculé
+  const parab = (s) => {
+    const m = mat(s, /Parabole passant par les points \((-?\d+) ; (-?\d+)\), \((-?\d+) ; (-?\d+)\) et \((-?\d+) ; (-?\d+)\)/).slice(1).map(Number);
+    const [x0, y0, x1, y1, x2, y2] = m;
+    // Interpolation de Lagrange -> c2 x² + c1 x + c0
+    const L = [[x0, y0, x1, x2], [x1, y1, x0, x2], [x2, y2, x0, x1]];
+    let c0 = 0; let c1 = 0; let c2 = 0;
+    for (const [xi, yi, xj, xk] of L) { const d = (xi - xj) * (xi - xk); c2 += yi / d; c1 -= yi * (xj + xk) / d; c0 += yi * xj * xk / d; }
+    if (Math.abs(c2) < 1e-9) throw new Error('points alignés');
+    return { c0, c1, c2, f: (x) => c2 * x * x + c1 * x + c0 };
+  };
+  const inSet = (tex, x) => String(tex).replace(/^\$S = |\$$/g, '').split('\\cup').some((iv) => {
+    const m = iv.trim().match(/^([\][])(-\\infty|-?\d+) ; (\+\\infty|-?\d+)([\][])$/);
+    if (!m) throw new Error('intervalle illisible ' + iv);
+    const lo = m[2] === '-\\infty' ? -Infinity : +m[2]; const hi = m[3] === '+\\infty' ? Infinity : +m[3];
+    return (m[1] === '[' ? x >= lo : x > lo) && (m[4] === ']' ? x <= hi : x < hi);
+  });
+  const nParab = {
+    'Lire le sommet d\'une parabole': (q, s) => { const { c1, c2, f } = parab(s); const al = -c1 / (2 * c2); return cmp(q, [al, f(al)]); },
+    'Lire les racines sur une parabole': (q, s) => { const rs = roots2(parab(s).f); if (!rs) return /^aucune$/i.test(String(inp(q))) || `attendu aucune, saisie ${inp(q)}`; return cmp(q, rs.length === 1 ? rs[0] : rs); },
+    'Forme canonique lue sur une parabole': (q, s) => { const { c0, c1, c2 } = parab(s); return formCheck(q, 'canonique', canonOf(c2, c1, c0)); },
+    'Forme factorisée lue sur une parabole': (q, s) => { const { c0, c1, c2 } = parab(s); return fullForm('factorisation', roundAll([c0, c1, c2]))(q); },
+    'Associer une parabole à son équation': (q, s) => {
+      const { f } = parab(s);
+      const same = (o) => { const g = fx(String(o).replace(/^\$f\(x\) = |\$$/g, '')); return [-3, -1, 0, 0.5, 2, 4].every((x) => near(g(x), f(x))); };
+      if (!same(q.answer)) return `réponse ${q.answer} ≠ parabole tracée`;
+      const bad = (q.options || []).filter((o) => o !== q.answer && same(o));
+      return !bad.length || `distracteur équivalent ${bad[0]}`;
+    },
+    'Signe du discriminant lu sur une parabole': (q, s) => {
+      const { c0, c1, c2 } = parab(s); const D = c1 * c1 - 4 * c2 * c0;
+      const exp = Math.abs(D) < 1e-9 ? /\\Delta = 0/ : D > 0 ? /\\Delta > 0/ : /\\Delta < 0/;
+      return exp.test(q.answer) || `Δ = ${D}, réponse ${q.answer}`;
+    },
+    'Inéquation résolue sur une parabole': (q, s) => {
+      const { f } = parab(s); const op = mat(s, /l'inéquation \$f\(x\) (>|<|\\ge|\\le) 0\$/)[1];
+      for (let x = -12; x <= 12; x += 0.25) if (inSet(q.answer, x) !== rel[op](f(x), 0)) return `x = ${x} mal classé par ${q.answer}`;
+      return true;
+    },
+    'Intersections d\'une parabole et d\'une droite': (q, s) => {
+      const { f } = parab(s); const m = mat(s, /Droite en pointillés passant par les points \(0 ; (-?\d+)\) et \(1 ; (-?\d+)\)/);
+      const p = +m[1]; const k = +m[2] - p;
+      const rs = roots2((x) => f(x) - (k * x + p));
+      return rs ? cmp(q, rs) : 'aucune intersection';
+    }
+  };
   const n1A1 = {
+    ...nParab,
     'Racines lues sur la forme factorisée': (q, s) => { const rs = roots2(fx(mat(s, /f\(x\) = (.*?)\$\. Déterminer/)[1])); if (!rs) return 'aucune racine'; return cmp(q, rs.length === 1 ? rs[0] : rs); },
     'Équation du second degré incomplète': (q, s) => {
       const m = mat(s, /l'équation \$(.*) = (-?\d+)\$\./); const L = fx(m[1]); const rs = roots2((x) => L(x) - +m[2]);

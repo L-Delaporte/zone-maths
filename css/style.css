@@ -8008,6 +8008,18 @@ html[data-deep-link] .app-footer { display: none; }
   color: #1f2937;
 }
 
+.scratch-events {
+  background-color: #ffbf00;
+  border: 1px solid #d99b00;
+  color: #4d3800;
+}
+
+/* Bloc rond du mouvement (abscisse x, ordonnée y, direction) dans un emplacement de valeur */
+.scratch-slot-op.scratch-reporter-motion {
+  background: #4c97ff;
+  border-color: #3373cc;
+}
+
 .scratch-variables {
   background-color: #ff8c1a;
   border: 1px solid #db6e00;

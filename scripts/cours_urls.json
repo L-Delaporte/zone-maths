@@ -122,6 +122,9 @@
  "2S4": [
   "seconde/algorithmique-et-programmation.html"
  ],
+ "3T1": [
+  "3e/tableur-formules-recopie-et-problemes-type-brevet.html"
+ ],
  "4A1": [
   "4e/algorithmique-instructions-conditionnelles-et-variables.html"
  ],
@@ -276,7 +279,8 @@
   "6e/proportionnalite-linearite-retour-a-l-unite-et-echelles.html"
  ],
  "Algo": [
-  "3e/algorithmique-scratch-et-tableur.html"
+  "3e/algorithmique-scratch-et-tableur.html",
+  "3e/algorithmique-et-programmation-avec-scratch.html"
  ],
  "G0": [
   "3e/theoreme-de-pythagore-et-proprietes.html"

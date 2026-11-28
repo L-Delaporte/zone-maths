@@ -1367,16 +1367,37 @@ window.MATHS_CHAPTERS = [
     "domainName": "Algorithmique et Outils",
     "folder": "Algo_Tableur_et_Scratch",
     "num": "Algo",
-    "title": "Algorithmique, Scratch et Tableur",
-    "shortTitle": "Scratch & Tableur",
+    "title": "Algorithmique et programmation avec Scratch",
+    "shortTitle": "Algorithmique 3e",
     "icon": "terminal",
     "badge": "Hacker Algorithmique",
     "color": "#7c3aed",
-    "description": "Formules du tableur (=SOMME, =MOYENNE, étirement de cellules), algorithmique Scratch (variables, boucles, conditions).",
+    "description": "Variables, boucles « répéter » et « répéter jusqu'à ce que », instructions conditionnelles, programmes de calcul et tracés en Scratch, problèmes type brevet.",
     "skills": [
-      "Saisir et étirer des formules de tableur",
       "Comprendre un script Scratch avec variables",
-      "Résoudre un problème type Brevet croisé"
+      "Exécuter une boucle et une instruction conditionnelle",
+      "Retrouver le nombre de départ d'un programme de calcul",
+      "Résoudre un problème Scratch type brevet"
+    ],
+    "level": "3eme"
+  },
+  {
+    "id": "3T1",
+    "domain": "algo",
+    "domainName": "Algorithmique et Outils",
+    "folder": "3T1_Tableur",
+    "num": "3T1",
+    "title": "Tableur : formules, recopie et problèmes type brevet",
+    "shortTitle": "Tableur",
+    "icon": "grid",
+    "badge": "As du Tableur",
+    "color": "#15803d",
+    "description": "Formules et références de cellules, recopie vers le bas ou vers la droite, références absolues avec $, fonctions SOMME, MOYENNE et SI, tableur au service des fonctions et des statistiques, comparaison d'offres type brevet.",
+    "skills": [
+      "Calculer la valeur affichée par une formule",
+      "Prévoir l'effet d'une recopie et utiliser une référence absolue",
+      "Écrire une formule avec SOMME, MOYENNE ou SI",
+      "Exploiter une feuille de calcul pour résoudre un problème"
     ],
     "level": "3eme"
   }

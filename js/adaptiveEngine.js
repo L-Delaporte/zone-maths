@@ -2259,6 +2259,7 @@ window.MathsAdaptiveEngine = {
       'Org3': 'des Fonctions Affines',
       'Org4': 'des Probabilités',
       'Algo': 'Codeur Scratch',
+      '3T1': 'du Tableur',
 
       // 4ème
       '4N1': 'des Relatifs',

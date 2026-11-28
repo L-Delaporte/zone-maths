@@ -1,0 +1,8 @@
+{
+  "name": "etabli-des-maths-scripts",
+  "private": true,
+  "description": "Outils de construction du site (jamais publiés) : QR codes imprimés.",
+  "devDependencies": {
+    "qrcode": "1.5.4"
+  }
+}

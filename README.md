@@ -40,7 +40,7 @@ node scripts/build_versions.js                # empreintes ?v= et pré-cache du 
 node scripts/build_seo_pages.js               # cours/, sitemap.xml et pages piliers
 node scripts/tests/run.js                     # tous les tests ; --quick : moins de tirages par générateur
 node scripts/tests/e2e_brave.js [URL]         # parcours dans un navigateur
-node scripts/build_qr_codes.js                # QR codes, après un ajout de chapitres (nécessite qrencode)
+node scripts/build_qr_codes.js                # QR codes, après un ajout de chapitres (paquet npm qrcode, voir le script)
 node scripts/indexnow.js --changed            # après la mise en ligne : signale les pages modifiées à Bing (IndexNow)
 ```
 

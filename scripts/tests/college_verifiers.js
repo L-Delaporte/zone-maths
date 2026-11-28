@@ -1018,19 +1018,59 @@ V['3Org4.atleast'] = v => { const [a, b] = v.p; return F(b ** v.n - a ** v.n, b 
 V['3Org4.add'] = v => { for (let x = 0; x < 1000; x++) if ((v.r + x) * v.q === v.p * (v.r + v.v + x)) return `${x}`; return 'x'; };
 V['3Org4.game'] = v => { let c = 0; for (let i = 1; i <= 6; i++) for (let j = 1; j <= 6; j++) if ((v.op === 'sum' ? i + j : i * j) >= v.kk) c++; return F(c, 36); };
 
-// ---------- Algo ----------
-V['3Algo.tab1'] = v => `${v.op === '+' ? v.a * v.x + v.b : v.a * v.x - v.b}`;
+// ---------- Algo (Scratch) ----------
 V['3Algo.var1'] = v => { let a = v.a0; const b = a + v.k2; a = b * v.m; return `${v.out === 'a' ? a : b}`; };
 V['3Algo.move'] = v => `${v.n * v.L}`;
-V['3Algo.stretch'] = v => `${v.a * v.x * v.x + v.c}`;
 V['3Algo.poly'] = v => `${360 / v.n}`;
 V['3Algo.syr'] = v => { let n = v.n0; for (let i = 0; i < v.k2; i++) n = n % 2 ? 3 * n + 1 : n / 2; return `${n}`; };
-V['3Algo.somme'] = v => { const s = v.vals.reduce((a, b) => a + b, 0); return `${v.fn === 'SOMME' ? s : r10(s / v.vals.length)}`; };
-V['3Algo.suite'] = v => { let u = v.u0; for (let i = 1; i < v.r; i++) u = v.m * u + v.c; return `${u}`; };
 V['3Algo.loop'] = v => { let s = 0, n = v.n0; for (let i = 0; i < v.k2; i++) { s += n; n += v.d; } return `${s}`; };
 V['3Algo.while'] = v => { let n = 0; while (n * (n + 1) / 2 < v.N) n++; return `${n}`; };
-V['3Algo.tabb'] = v => { let x = 0; while (v.pB * x <= v.ab + v.pA * x) x++; return `${x}`; };
 V['3Algo.prog4'] = v => { for (let x = -100; x <= 100; x++) if ((x + v.a) ** 2 - x * x === v.R) return `${x}`; return 'x'; };
+V['3Algo.cond1'] = v => { const vrai = v.cmp === '<' ? v.k2 - v.x > 0 : v.x - v.k2 > 0; return `${vrai ? v.a * v.x : v.x - v.b}`; };
+V['3Algo.cnt3'] = v => { let c = 0; for (let n = 1; n <= v.K; n++) if (n % v.d === 0) c += v.mode === 'sum' ? n : 1; return `${c}`; };
+V['3Algo.fib3'] = v => { const u = [v.a0, v.b0]; for (let i = 0; i < v.k2; i++) u.push(v.op === '+' ? u[i] + u[i + 1] : u[i] - u[i + 1]); return `${u[u.length - 1]}`; };
+V['3Algo.cmp4'] = v => { for (let n = 0; n < 60; n++) if (v.B0 * 2 ** n > v.A0 + v.d * n) return `${n}`; return 'x'; };
+
+// ---------- 3T1 (tableur) ----------
+V['3T1.tab1'] = v => `${v.op === '+' ? v.a * v.x + v.b : v.a * v.x - v.b}`;
+V['3T1.stretch2'] = v => `${v.a * v.x * v.x + v.c}`;
+V['3T1.somme3'] = v => { const s = v.vals.reduce((a, b) => a + b, 0); return `${v.fn === 'SOMME' ? s : r10(s / v.vals.length)}`; };
+V['3T1.suite3'] = v => { let u = v.u0; for (let i = 1; i < v.r; i++) u = v.m * u + v.c; return `${u}`; };
+V['3T1.tabb4'] = v => { let x = 0; while (v.pB * x <= v.ab + v.pA * x) x++; return `${x}`; };
+V['3T1.prio1'] = v => `${[v.a + v.b * v.c, v.c * (v.a + v.b), v.a - v.c * v.b, v.a ** 2 - v.b * v.c][v.form]}`;
+V['3T1.form1'] = v => '`' + ({ prix: `=${v.p}*A2+${v.f}`, perim: '=2*(A2+B2)', moy: '=(A2+B2+C2)/3' })[v.ctx] + '`';
+V['3T1.right2'] = v => (v.mode === 'val' ? `${v.a * v.x + v.b}` : '`=' + v.a + '*' + v.L + '1' + (v.b < 0 ? '-' : '+') + Math.abs(v.b) + '`');
+V['3T1.si2'] = v => {
+  if (v.kind === 'remise') return `${v.X >= v.S ? v.X - v.R : v.X}`;
+  if (v.kind === 'port') return `${v.X < v.S ? v.X + v.R : v.X}`;
+  return `${v.X > v.S ? r10(v.X * 0.9) : v.X}`;
+};
+V['3T1.fct2'] = v => `${v.mode === 'ant' ? (v.v - v.b) / v.a : v.a * v.X + v.b}`;
+V['3T1.abs3'] = v => (v.mode === 'remise' ? `${v.X * (100 - v.tau) / 100}` : v.mode === 'abs' ? `${r10(v.X * v.p)}` : '0');
+V['3T1.freq3'] = v => {
+  const N = v.eff.reduce((a, b) => a + b, 0);
+  if (v.mode === 'freq') return `${r10(v.eff[v.r - 2] / N)}`;
+  return `${r10(v.eff.reduce((s, e, i) => s + (v.v0 + i) * e, 0) / N)}`;
+};
+V['3T1.tarif4'] = v => {
+  if (v.mode === 'qcm') {
+    const c = [['Le tarif A', v.pA * v.n], ['Le tarif B', v.ab + v.pB * v.n], ['Le tarif C', v.F]].sort((x, y) => x[1] - y[1]);
+    return c[0][1] === c[1][1] ? 'AMBIGU' : c[0][0];
+  }
+  for (let n = 1; n < 500; n++) if (v.F < v.pA * n && v.F < v.ab + v.pB * n) return `${n}`;
+  return 'x';
+};
+V['3T1.si4'] = v => {
+  const prix = h => (h > v.N ? v.p1 * v.N + v.p2 * (h - v.N) : v.p1 * h);
+  if (v.mode === 'val') return `${prix(v.h)}`;
+  const sols = []; for (let h = 1; h <= 100; h++) if (prix(h) === v.M) sols.push(h);
+  return sols.length === 1 ? `${sols[0]}` : 'AMBIGU';
+};
+V['3T1.moyp4'] = v => {
+  const C = v.c1 + v.c2 + v.c3 + v.c4;
+  const sols = []; for (let x = 0; x <= 20; x++) if (Math.abs((v.n1 * v.c1 + v.n2 * v.c2 + v.n3 * v.c3 + x * v.c4) / C - v.M) < 1e-9) sols.push(x);
+  return sols.length === 1 ? `${sols[0]}` : 'AMBIGU';
+};
 
   return module.exports;
 })());

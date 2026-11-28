@@ -18,7 +18,7 @@
  * NE PAS éditer à la main la liste ci-dessous ni CACHE_NAME : lancer `node scripts/build_versions.js`.
  */
 
-const CACHE_NAME = 'etabli-des-maths-e0c2bb0378';
+const CACHE_NAME = 'etabli-des-maths-c3254b5100';
 const RESOURCES_CACHE = 'etabli-des-maths-ressources';
 const PAGES_CACHE = 'etabli-des-maths-pages';
 const MAX_PAGES = 200;
@@ -33,12 +33,12 @@ const PRECACHE_URLS = [
   './assets/favicon-144x144.png',
   './js/eventDelegation.js?v=324576ed13',
   './vendor/katex/katex.min.css?v=1be2fd298c',
-  './css/style.css?v=4ebca3b109',
+  './css/style.css?v=8fef48d39a',
   './css/sheets.css?v=1f1346a799',
   './js/themeInit.js?v=817966c937',
   './vendor/katex/katex.min.js?v=6d481709e3',
   './vendor/katex/auto-render.min.js?v=82dca94048',
-  './js/data/chapters.js?v=fdfe18abe8',
+  './js/data/chapters.js?v=ef612509ac',
   './js/data/chapters_lycee.js?v=912f2746ac',
   './js/data/chapters_licence.js?v=d178882706',
   './js/data/chapters_crpe.js?v=14446a775d',
@@ -53,9 +53,9 @@ const PRECACHE_URLS = [
   './js/seasonSnow.js?v=a142c5f9f1',
   './js/mathRenderer.js?v=55127cad9f',
   './js/geometryFigures.js?v=d069af3233',
-  './js/scratchRenderer.js?v=22c1b769a7',
-  './js/adaptiveEngine.js?v=12afa00aae',
-  './js/generatorsCore.js?v=6d0f090ee9',
+  './js/scratchRenderer.js?v=4ec0e67ffa',
+  './js/adaptiveEngine.js?v=4f8fc877e0',
+  './js/generatorsCore.js?v=6a2cc028c7',
   './js/proofEngine.js?v=4b12396949',
   './js/mathVisualizer.js?v=6127e4f45b',
   './js/diaporamaEngine.js?v=df509cc987',

@@ -1,4 +1,4 @@
-// Fiches de cours de référence, définitions, formules, méthodes et flashcards pour les 19 chapitres de 3ème
+// Fiches de cours de référence, définitions, formules, méthodes et flashcards pour les 20 chapitres de 3ème
 // Conforme aux programmes officiels de l'Éducation nationale
 window.MATHS_COURSES = Object.assign(window.MATHS_COURSES || {}, {
   "N1": {
@@ -2016,49 +2016,46 @@ window.MATHS_COURSES = Object.assign(window.MATHS_COURSES || {}, {
     ]
   },
   "Algo": {
-    "title": "Algo : Algorithmique, Scratch et Tableur",
+    "title": "Algo : Algorithmique et programmation avec Scratch",
     "domain": "Algorithmique et Outils",
     "objectives": [
-      "Comprendre et exploiter un tableur : saisie de formules commençant par `=`, étirement de cellules et fonctions usuelles (=SOMME, =MOYENNE).",
-      "Comprendre et prévoir l'exécution d'un script Scratch comportant des variables et des blocs conditionnels.",
+      "Comprendre et prévoir l'exécution d'un script Scratch comportant des variables et des instructions conditionnelles.",
       "Analyser des boucles inconditionnelles (« répéter n fois ») et conditionnelles (« répéter jusqu'à ce que »).",
+      "Programmer des tracés : déplacements et orientation du lutin, coordonnées sur la scène, polygones réguliers.",
       "Résoudre des problèmes algorithmiques type Brevet croisant calcul littéral et programmation.",
       "Découper un problème en sous-problèmes avec un bloc personnalisé, déclencher des scripts par des événements et des messages, prévoir l'exécution de scripts en parallèle."
     ],
     "keyPoints": [
       {
-        "title": "1. Le Tableur : Règles d'or et Formules clés",
-        "content": "• **Règle n°1** : Toute formule de tableur commence **OBLIGATOIREMENT par le signe égal `=`** (sans le signe `=`, le tableur affiche du simple texte) !\n• **Fonctions majeures du Brevet** :\n  - `=SOMME(B2:B8)` : calcule la somme des cellules de B2 à B8.\n  - `=MOYENNE(B2:B8)` : calcule la moyenne des valeurs.\n• **Étirement / Recopie vers le bas** : les indices de ligne augmentent automatiquement : par exemple, `=B2*3` recopiée en ligne 3\ndevient `=B3*3`.\n• **Étirement vers la droite** : les lettres de colonnes avancent (`=A1+B1` devient `=B1+C1`)."
+        "title": "1. Scratch : Les Variables",
+        "content": "• Une variable informatique stocke une donnée en mémoire.\n• **« mettre [x] à 5 »** : affectation directe (initialisation de la variable à 5) ; l'ancienne valeur est perdue.\n• **« ajouter 3 à [x] »** : incrémentation de la variable ($x \\leftarrow x + 3$). Si $x$ valait 5, il vaut maintenant 8.\n• Au début d'un script, on **initialise** chaque variable avec « mettre … à … » : sinon elle garde la valeur laissée par l'exécution précédente.\n• Le bloc **« dire »** affiche une valeur ; « regrouper [n = ] et n » colle un texte et la valeur d'une variable.\n• Dans Scratch, un nombre décimal s'écrit avec un **point** : « 1.5 » pour $1{,}5$."
       },
       {
-        "title": "2. Scratch : Les Variables",
-        "content": "• Une variable informatique stocke une donnée en mémoire.\n• **« mettre [x] à 5 »** : affectation directe (initialisation de la variable à 5).\n• **« ajouter 3 à [x] »** : incrémentation de la variable ($x \\leftarrow x + 3$). Si $x$ valait 5, il vaut maintenant 8."
-      },
-      {
-        "title": "3. Scratch : Structures conditionnelles et Capteurs",
+        "title": "2. Scratch : Structures conditionnelles et Capteurs",
         "content": "• **« si <condition> alors ... sinon ... »** : oriente l'exécution selon que le test est vrai ou faux.\n• **« demander ... et attendre »** : invite l'utilisateur à saisir une valeur, stockée dans le bloc bleu **« réponse »**.\n• Les conditions utilisent des opérateurs de comparaison : `=`, `<`, `>` et des opérateurs logiques `et`, `ou`, `non`.\n• Le bloc **« ( ) modulo ( ) »** donne le **reste de la division euclidienne** du premier nombre par le second : « 17 modulo 5 » vaut $2$ car $17 = 3 \\times 5 + 2$. Il sert par exemple à tester la parité : la condition « (n modulo 2) = 0 » est vraie lorsque $n$ est pair."
       },
       {
-        "title": "4. Scratch : Boucles et Tracé de polygones réguliers",
-        "content": "• **Boucle « répéter [N] fois »** : exécute le corps de boucle un nombre déterminé de fois.\n• **Tracé d'un polygone régulier à $N$ côtés** : tourner de $\\frac{360^\\circ}{N}$ à chaque sommet :\n  - Triangle équilatéral : tourner de $120^\\circ$ ($360/3$)\n  - Carré : tourner de $90^\\circ$ ($360/4$)\n  - Pentagone : tourner de $72^\\circ$ ($360/5$)\n  - Hexagone : tourner de $60^\\circ$ ($360/6$)."
+        "title": "3. Scratch : Boucles, déplacements et polygones réguliers",
+        "content": "• **Boucle « répéter [N] fois »** : exécute le corps de boucle un nombre déterminé de fois.\n• **Boucle « répéter jusqu'à ce que <condition> »** : la condition est testée **avant chaque passage** ; la boucle s'arrête dès qu'elle devient vraie (et n'est jamais exécutée si elle est vraie au départ).\n• **La scène** est un repère : les abscisses vont de $-240$ à $240$, les ordonnées de $-180$ à $180$. « aller à x: 0 y: 0 » place le lutin au centre ; « s'orienter à 90 » le tourne vers la droite ($0$ : vers le haut, $180$ : vers le bas, $-90$ : vers la gauche).\n• **Tracé d'un polygone régulier à $N$ côtés** : tourner de $\\frac{360^\\circ}{N}$ à chaque sommet :\n  - Triangle équilatéral : tourner de $120^\\circ$ ($360/3$)\n  - Carré : tourner de $90^\\circ$ ($360/4$)\n  - Pentagone : tourner de $72^\\circ$ ($360/5$)\n  - Hexagone : tourner de $60^\\circ$ ($360/6$)."
       },
       {
-        "title": "5. Scratch : Blocs personnalisés, événements et scripts en parallèle",
+        "title": "4. Scratch : Blocs personnalisés, événements et scripts en parallèle",
         "content": "• **Sous-problèmes et bloc personnalisé** : on découpe un problème en tâches plus simples, et chaque tâche devient un bloc que l'on crée soi-même (catégorie « Mes blocs »). On le **définit une seule fois**, puis on l'utilise autant de fois qu'on veut. Il peut recevoir une valeur, appelée **paramètre**.\n\n*Exemple* : le bloc « carré (c) » trace un carré de côté $c$, et le script principal l'utilise deux fois.\n\n```scratch\ndéfinir carré (c)\nrépéter 4 fois\n    avancer de (c) pas\n    tourner à droite de 90 degrés\n\nquand drapeau cliqué\neffacer tout\nstylo en position d'écriture\ncarré (30)\ncarré (60)\n```\n\nÀ l'instruction « carré (30) », $c$ prend la valeur $30$ : le lutin trace un carré de côté $30$ pas. À l'instruction « carré (60) », il trace un carré de côté $60$ pas.\n\n• **Événements** : un script commence par un bloc « chapeau » qui indique ce qui le déclenche, par exemple « quand drapeau cliqué », « quand la touche espace est pressée » ou « quand ce lutin est cliqué ».\n\n• **Messages** : un script peut en déclencher d'autres, y compris ceux d'un autre lutin. Le bloc « envoyer à tous [départ] » fait démarrer tous les scripts qui commencent par « quand je reçois [départ] ».\n\n*Exemple* :\n\n```scratch\nquand drapeau cliqué\ndire [Attention...] pendant 2 secondes\nenvoyer à tous [départ]\n\nquand je reçois [départ]\nrépéter 5 fois\n    avancer de 20 pas\n```\n\nLe lutin dit « Attention... » pendant $2$ secondes. Le second script ne démarre qu'à la réception du message : le lutin avance alors de $5 \\times 20 = 100$ pas.\n\n• **Scripts en parallèle** : plusieurs scripts déclenchés par le même événement démarrent **en même temps** et s'exécutent simultanément, et non l'un après l'autre.\n\n*Exemple* (on considère que seule l'instruction « attendre » prend du temps) :\n\n```scratch\nquand drapeau cliqué\nrépéter 4 fois\n    avancer de 20 pas\n    attendre 2 secondes\n\nquand drapeau cliqué\nattendre 3 secondes\ndire [Attention !]\n```\n\nLe premier script dure $4 \\times 2 = 8$ secondes et le second $3$ secondes. Comme ils s'exécutent en parallèle, le programme dure $8$ secondes, et non $8 + 3 = 11$ secondes. Le lutin dit « Attention ! » au bout de $3$ secondes : à cet instant, il a déjà avancé $2$ fois (aux instants $0$ et $2$ secondes), soit $40$ pas."
       },
       {
         "title": "À retenir pour le brevet",
-        "content": "• Tableur : une formule commence par `=` ; la multiplication s'écrit `*` et la division `/` ; en recopiant vers le bas, les numéros de ligne avancent.\n• Scratch : « mettre … à » remplace la valeur, « ajouter … à » la modifie.\n• « répéter n fois » : nombre de passages connu ; « répéter jusqu'à » : la boucle s'arrête dès que la condition devient vraie.\n• Pour comprendre un script, on fait un tableau de suivi des variables.\n• Polygone régulier à $n$ côtés : le lutin tourne de $\\frac{360^\\circ}{n}$ à chaque sommet.\n• Un bloc personnalisé se définit une fois et s'utilise autant de fois qu'on veut ; « envoyer à tous » déclenche les scripts « quand je reçois » ; plusieurs scripts lancés par le même événement s'exécutent en parallèle.\n\n**Automatismes (questions flash)** :\n• Formule à saisir en B2 pour calculer $3 \\times$ A2 $+ 1$ → `=3*A2+1`.\n• $x$ vaut 3 ; « mettre x à x * 2 » puis « ajouter 1 à x » → $x = 7$.\n• Angle de rotation pour un octogone régulier → $360^\\circ \\div 8 = 45^\\circ$."
+        "content": "• « mettre … à » remplace la valeur, « ajouter … à » la modifie ; on initialise les variables au début du script.\n• « répéter n fois » : nombre de passages connu ; « répéter jusqu'à » : la boucle s'arrête dès que la condition devient vraie.\n• Pour comprendre un script, on fait un tableau de suivi des variables.\n• Polygone régulier à $n$ côtés : le lutin tourne de $\\frac{360^\\circ}{n}$ à chaque sommet.\n• Un programme de calcul en Scratch se traduit par une expression littérale : on la développe pour démontrer une conjecture.\n• Un bloc personnalisé se définit une fois et s'utilise autant de fois qu'on veut ; « envoyer à tous » déclenche les scripts « quand je reçois » ; plusieurs scripts lancés par le même événement s'exécutent en parallèle.\n\n**Automatismes (questions flash)** :\n• $x$ vaut 3 ; « mettre x à x * 2 » puis « ajouter 1 à x » → $x = 7$.\n• Angle de rotation pour un octogone régulier → $360^\\circ \\div 8 = 45^\\circ$.\n• Le lutin, en $(0\\,;\\,0)$ et orienté vers la droite, avance de $50$, tourne à gauche de $90^\\circ$ puis avance de $30$ → il arrive en $(50\\,;\\,30)$.\n• « 23 modulo 4 » → $3$, car $23 = 5 \\times 4 + 3$."
       }
     ],
     "methods": [
       {
-        "title": "Méthode : Écrire la formule de tableur pour calculer un prix TTC",
-        "example": "En cellule A2 on a le prix HT (120 €) et en B2 le taux de TVA (20%). Écrire la formule à saisir en C2 pour obtenir le prix TTC.",
+        "title": "Méthode : Écrire la boucle qui trace un polygone régulier",
+        "example": "On veut que le lutin trace un pentagone régulier de côté 60 pas. Écrire la boucle, puis calculer la longueur totale du tracé.",
         "steps": [
-          "**Étape 1 (Début)** : La formule commence impérativement par `=`. ",
-          "**Étape 2 (Expression)** : Le prix TTC est égal au prix HT plus le montant de la TVA :\n`=A2 + A2*B2`\nou, plus court : `=A2*(1 + B2)`.",
-          "**Étape 3 (Étirement)** : En étirant cette formule vers le bas en C3, elle s'adaptera automatiquement en `=A3*(1 + B3)`."
+          "**Étape 1 (Nombre de côtés)** : un pentagone a $5$ côtés, donc on utilise « répéter 5 fois ».",
+          "**Étape 2 (Angle de rotation)** : en traçant le polygone, le lutin fait un tour complet ; il tourne donc de $\\dfrac{360^\\circ}{5} = 72^\\circ$ à chaque sommet (et non de $108^\\circ$, qui est l'angle intérieur du pentagone).",
+          "**Étape 3 (Script)** :\n\n```scratch\nstylo en position d'écriture\nrépéter 5 fois\n    avancer de 60 pas\n    tourner à droite de 72 degrés\n```",
+          "**Étape 4 (Longueur du tracé)** : $5 \\times 60 = 300$ pas. *Contrôle* : $5 \\times 72^\\circ = 360^\\circ$, le lutin revient bien à son point de départ avec son orientation initiale."
         ]
       },
       {
@@ -2082,10 +2079,140 @@ window.MATHS_COURSES = Object.assign(window.MATHS_COURSES || {}, {
       }
     ],
     "traps": [
-      "⚠️ Dans un tableur, oublier le signe `=` au début d'une formule : taper `SOMME(A1:A5)` au lieu de `=SOMME(A1:A5)` n'effectue aucun calcul !",
       "⚠️ Confondre l'angle intérieur d'un polygone avec l'angle de rotation extérieur de Scratch : pour un triangle équilatéral, l'angle intérieur est $60^\\circ$, mais Scratch doit tourner de $120^\\circ$ ($360/3$) !",
       "⚠️ Dans « répéter jusqu'à », la condition est testée avant chaque passage : la boucle s'arrête dès qu'elle devient vraie (et ne s'exécute pas du tout si elle est vraie au départ).",
-      "⚠️ Dans un tableur, le signe de multiplication est obligatoire : on tape `=3*A2`, et non `=3A2` ou `=3xA2`."
+      "⚠️ Oublier d'initialiser une variable au début du script (« mettre [score] à 0 ») : elle garde la valeur laissée par l'exécution précédente, et le résultat est faux dès le deuxième lancement !",
+      "⚠️ Confondre « mettre [x] à 3 » ($x$ prend la valeur $3$) et « ajouter 3 à [x] » ($x$ augmente de $3$).",
+      "⚠️ Écrire un nombre décimal avec une virgule dans Scratch : on tape « 0.9 » et non « 0,9 »."
+    ],
+    "flashcards": [
+      {
+        "q": "Si x vaut 4, que vaut x après l'instruction Scratch « ajouter 5 à x » ?",
+        "a": "$x = 9$ (car $4 + 5 = 9$)."
+      },
+      {
+        "q": "Quelle est la différence entre « mettre [x] à 3 » et « ajouter 3 à [x] » ?",
+        "a": "« mettre » **remplace** la valeur de $x$ par $3$ ; « ajouter » **augmente** la valeur de $x$ de $3$."
+      },
+      {
+        "q": "De quel angle le lutin Scratch doit-il tourner pour tracer un pentagone régulier (5 côtés) ?",
+        "a": "$$360^\\circ \\div 5 = 72^\\circ$$"
+      },
+      {
+        "q": "Quand s'arrête la boucle « répéter jusqu'à S > 20 » ?",
+        "a": "Dès que la condition $S > 20$ devient vraie (elle est testée avant chaque passage)."
+      },
+      {
+        "q": "Que vaut « 17 modulo 5 » ? À quoi sert la condition « (n modulo 2) = 0 » ?",
+        "a": "$17 = 3 \\times 5 + 2$ : « 17 modulo 5 » vaut $2$. La condition « (n modulo 2) = 0 » est vraie lorsque $n$ est **pair**."
+      },
+      {
+        "q": "Vers où pointe le lutin après « s'orienter à 90 » ? Et après « s'orienter à 0 » ?",
+        "a": "Vers la **droite** pour $90$, vers le **haut** pour $0$."
+      },
+      {
+        "q": "Que fait le bloc « envoyer à tous [départ] » ?",
+        "a": "Il fait démarrer tous les scripts qui commencent par « quand je reçois [départ] », y compris ceux des autres lutins."
+      },
+      {
+        "q": "Deux scripts « quand drapeau cliqué » durent $8$ s et $3$ s. Combien de temps dure le programme ?",
+        "a": "$8$ secondes : les deux scripts démarrent en même temps et s'exécutent **en parallèle** (et non $8 + 3 = 11$ s)."
+      }
+    ]
+  },
+  "3T1": {
+    "title": "3T1 : Tableur : formules, recopie et problèmes type brevet",
+    "domain": "Algorithmique et Outils",
+    "objectives": [
+      "Connaître le vocabulaire du tableur (cellule, référence, plage) et saisir une formule commençant par le signe égal.",
+      "Calculer la valeur affichée par une formule en respectant les priorités opératoires.",
+      "Prévoir l'effet d'une recopie vers le bas ou vers la droite, et utiliser une référence absolue (avec le symbole dollar) pour fixer une cellule.",
+      "Utiliser les fonctions SOMME, MOYENNE, MAX, MIN et SI sur une plage de cellules.",
+      "Exploiter une feuille de calcul pour une fonction (tableau de valeurs, équation) et pour des statistiques (effectif total, moyenne pondérée, fréquences).",
+      "Résoudre un problème type brevet à l'aide d'un tableur : comparaison d'offres, pourcentages, calculs répétés."
+    ],
+    "keyPoints": [
+      {
+        "title": "1. Cellules, références et plages",
+        "content": "• Une feuille de calcul est un tableau : les **colonnes** sont repérées par des **lettres** ($A, B, C, \\dots$) et les **lignes** par des **numéros** ($1, 2, 3, \\dots$).\n• Une **cellule** est l'intersection d'une colonne et d'une ligne. Sa **référence** (ou adresse) s'écrit **lettre de la colonne puis numéro de la ligne** : la cellule de la colonne B et de la ligne 4 est **B4**.\n• Une **plage** est un rectangle de cellules : on écrit la cellule en haut à gauche et la cellule en bas à droite, séparées par deux-points (qui se lit « jusqu'à »). La plage `B2:D5` contient $3$ colonnes ($B$, $C$, $D$) et $4$ lignes (de $2$ à $5$), soit $3 \\times 4 = 12$ cellules.\n• Une cellule contient du **texte**, un **nombre** ou une **formule**. Pour une formule, la cellule **affiche le résultat** ; la formule elle-même se lit dans la barre de formule."
+      },
+      {
+        "title": "2. Formules : le signe = et les priorités",
+        "content": "• **Règle d'or** : une formule commence **toujours par le signe égal `=`**. Sans lui, le tableur affiche la saisie comme du texte et ne calcule rien : `A1+B1` reste écrit tel quel, `=A1+B1` affiche la somme.\n\n| Opération | Symbole | Exemple | Écriture mathématique |\n|:---|:---:|:---|:---|\n| Addition | `+` | `=A1+B1` | $A_1 + B_1$ |\n| Soustraction | `-` | `=A1-B1` | $A_1 - B_1$ |\n| Multiplication | `*` | `=3*A1` | $3 \\times A_1$ |\n| Division | `/` | `=A1/B1` | $\\dfrac{A_1}{B_1}$ |\n| Puissance | `^` | `=A1^2` | $A_1^2$ |\n\n• Le tableur respecte les **priorités** : puissances, puis multiplications et divisions, puis additions et soustractions. Les **parenthèses** imposent un autre ordre. Avec $4$ en A1 et $6$ en B1 :\n  - `=A1+B1/2` affiche $4 + \\dfrac{6}{2} = 7$ ;\n  - `=(A1+B1)/2` affiche $\\dfrac{4 + 6}{2} = 5$ (la moyenne des deux nombres).\n• Le signe de multiplication est **obligatoire** : `=3*A1` et non `=3A1`.\n• Dans un tableur français, un nombre décimal s'écrit avec une virgule (`=B2*1,2`) ; on peut aussi écrire un pourcentage (`=B2*20%` calcule $20\\,\\%$ de B2).\n• On écrit les **références** des cellules plutôt que leurs valeurs : si une donnée change, tous les résultats se mettent à jour."
+      },
+      {
+        "title": "3. Recopie vers le bas ou vers la droite : références relatives",
+        "content": "On recopie une formule en tirant la **poignée de recopie** (le petit carré en bas à droite de la cellule). Les références s'adaptent : elles sont **relatives**, le tableur retient leur position par rapport à la cellule de la formule.\n• **Vers le bas** : les **numéros de ligne** augmentent, les lettres ne changent pas. `=3*A2+1` saisie en B2 devient `=3*A3+1` en B3, puis `=3*A4+1` en B4.\n• **Vers la droite** : les **lettres de colonne** avancent, les numéros ne changent pas. `=B1+10` saisie en B2 devient `=C1+10` en C2, puis `=D1+10` en D2.\n• Si l'on recopie de $k$ lignes vers le bas, chaque numéro de ligne augmente de $k$ : `=2*A1+5` saisie en B1 devient `=2*A3+5` en B3.\n• Une formule qui utilise la cellule du dessus (`=B2*1,03` en B3) donne, une fois recopiée, une **suite de calculs répétés** : chaque ligne est calculée à partir de la précédente."
+      },
+      {
+        "title": "4. Référence absolue : fixer une cellule avec le symbole dollar",
+        "content": "• Quand toutes les lignes doivent utiliser **la même cellule** (un taux, un prix unitaire, un total), on la **fige** en plaçant le symbole dollar devant la lettre et devant le numéro : `$E$1`. Une telle référence est dite **absolue** : elle ne change pas lors d'une recopie.\n• *Exemple* : le taux de TVA est en E1. On saisit en C2 `=B2*(1+$E$1)`. Recopiée en C3, la formule devient `=B3*(1+$E$1)` : B2 est devenu B3, mais `$E$1` est resté fixe.\n• *Sans le symbole dollar*, `=B2*(1+E1)` deviendrait `=B3*(1+E2)` en C3 : la cellule E2 est vide, comptée comme $0$, et le résultat est faux.\n• *Fréquences* : avec les effectifs en B2:B6 et l'effectif total en B7, on saisit en C2 `=B2/$B$7` et on recopie vers le bas."
+      },
+      {
+        "title": "5. Fonctions SOMME, MOYENNE, MAX, MIN et SI",
+        "content": "• `=SOMME(B2:B6)` additionne les $5$ cellules de B2 à B6 ; c'est la même chose que `=B2+B3+B4+B5+B6`.\n• `=MOYENNE(B2:B6)` calcule la moyenne de ces cellules. Une cellule **vide** n'est pas prise en compte, alors qu'une cellule contenant $0$ l'est.\n• `=MAX(B2:B6)` et `=MIN(B2:B6)` donnent la plus grande et la plus petite valeur ; l'étendue est `=MAX(B2:B6)-MIN(B2:B6)`.\n• **Deux-points ou point-virgule** : `B2:B6` désigne **toute la plage** de B2 à B6 ($5$ cellules), alors que `B2;B6` désigne **seulement les deux cellules** B2 et B6. Ainsi `=SOMME(B2;B6)` calcule B2 + B6.\n• **La fonction SI** choisit entre deux résultats selon une condition : `=SI(condition;valeur si vrai;valeur si faux)`. Le texte s'écrit entre guillemets.\n  - `=SI(B2>=10;\"Admis\";\"Refusé\")` affiche « Admis » si B2 vaut au moins $10$, « Refusé » sinon.\n  - `=SI(B2>=50;B2*0,9;B2)` applique une remise de $10\\,\\%$ à partir de $50$ €."
+      },
+      {
+        "title": "6. Le tableur pour une fonction : tableau de valeurs",
+        "content": "• On place les valeurs de $x$ sur la ligne 1 (en B1, C1, D1…) et on saisit en B2 la formule de $f(x)$ **avec la référence B1 à la place de $x$**, puis on recopie vers la droite.\n• *Exemple* : pour $f(x) = 3x^2 - 4x + 1$, on saisit en B2 `=3*B1^2-4*B1+1`. Pour $x = -2$ (en B1), la cellule B2 affiche $3 \\times 4 + 8 + 1 = 21$.\n• Pour résoudre $f(x) = g(x)$, on calcule $f(x)$ sur la ligne 2 et $g(x)$ sur la ligne 3 : une colonne où les deux lignes affichent le même nombre donne une solution. Si le signe de $f(x) - g(x)$ change entre deux colonnes, une solution se trouve entre les deux valeurs de $x$ : on peut affiner avec un pas plus petit.\n• **Attention au carré d'un nombre négatif** : dans un tableur, `=-B1^2` calcule le carré de $-B1$ (le signe moins est appliqué en premier) et donne un nombre positif. Pour calculer $-x^2$, on écrit `=-(B1^2)` ou `=0-B1^2`."
+      },
+      {
+        "title": "7. Le tableur pour des statistiques",
+        "content": "Avec les valeurs en A2:A6 et les effectifs en B2:B6 :\n• effectif total en B7 : `=SOMME(B2:B6)` ;\n• produits valeur × effectif en C2 : `=A2*B2`, recopiée jusqu'en C6, puis leur somme en C7 : `=SOMME(C2:C6)` ;\n• **moyenne pondérée** : `=C7/B7` (somme des produits divisée par l'effectif total) ;\n• **fréquences** en D2 : `=B2/$B$7`, recopiée vers le bas (au format pourcentage, ou `=B2/$B$7*100` pour un pourcentage) ; la somme des fréquences vaut $1$ ;\n• médiane d'une liste de valeurs : `=MEDIANE(A2:A30)`.\n• **Moyenne avec coefficients** : DS coefficient 2 en B2, DM coefficient 1 en C2, DS coefficient 3 en D2 : `=(2*B2+C2+3*D2)/6`, car $2 + 1 + 3 = 6$. Les parenthèses autour de la somme sont indispensables."
+      },
+      {
+        "title": "À retenir pour le brevet",
+        "content": "• Une formule commence par `=` ; la multiplication s'écrit `*`, la division `/` et la puissance `^`.\n• En recopiant vers le bas, les numéros de ligne avancent ; vers la droite, les lettres de colonne avancent.\n• Une cellule qui doit rester fixe s'écrit avec le symbole dollar : `$B$1`.\n• `B2:B6` (deux-points) est une plage de $5$ cellules ; `B2;B6` (point-virgule) ne désigne que deux cellules.\n• `=SI(condition;si vrai;si faux)` choisit entre deux résultats.\n• Au brevet, on demande souvent : la formule saisie dans une cellule avant recopie, la valeur affichée dans une cellule, ou l'exploitation du tableau pour conclure.\n\n**Automatismes (questions flash)** :\n• Formule à saisir en B2 pour calculer $3 \\times$ A2 $+ 1$ → `=3*A2+1`.\n• `=2*A1+5` en B1, recopiée jusqu'en B3 → `=2*A3+5`.\n• A1 contient $4$ et B1 contient $6$ : `=A1+B1/2` affiche → $7$.\n• Nombre de cellules de la plage `A1:C4` → $3 \\times 4 = 12$."
+      }
+    ],
+    "methods": [
+      {
+        "title": "Méthode : Écrire la formule de tableur pour calculer un prix TTC",
+        "example": "En cellule A2 on a le prix HT (120 €) et en B2 le taux de TVA (20 %). Écrire la formule à saisir en C2 pour obtenir le prix TTC, puis l'adapter si le taux est saisi une seule fois en E1.",
+        "steps": [
+          "**Étape 1 (Début)** : la formule commence impérativement par `=`.",
+          "**Étape 2 (Expression)** : le prix TTC est égal au prix HT plus le montant de la TVA :\n`=A2+A2*B2`\nou, plus court : `=A2*(1+B2)`. La cellule C2 affiche $120 \\times 1{,}2 = 144$.",
+          "**Étape 3 (Recopie)** : en recopiant cette formule vers le bas, elle devient `=A3*(1+B3)` en C3 : chaque ligne utilise son propre taux.",
+          "**Étape 4 (Taux unique)** : si le taux n'est saisi qu'en E1, on fige cette cellule : `=A2*(1+$E$1)`. Recopiée en C3, elle devient `=A3*(1+$E$1)`."
+        ]
+      },
+      {
+        "title": "Méthode : Prévoir le résultat d'une recopie et corriger une formule",
+        "example": "Le prix d'un litre de carburant, $1{,}80$ €, est saisi en B1. Les volumes $10$, $20$, $30$ et $40$ litres sont en A3:A6. Un élève saisit en B3 la formule `=A3*B1` et la recopie jusqu'en B6. Quels nombres s'affichent ? Corriger la formule.",
+        "steps": [
+          "**Étape 1 (Écrire les formules recopiées)** : en descendant, **tous** les numéros de ligne augmentent : B4 contient `=A4*B2`, B5 contient `=A5*B3` et B6 contient `=A6*B4`.",
+          "**Étape 2 (Calculer)** : B3 affiche $10 \\times 1{,}80 = 18$. B2 est vide (compté $0$), donc B4 affiche $20 \\times 0 = 0$. Puis B5 affiche $30 \\times 18 = 540$ et B6 affiche $40 \\times 0 = 0$ : les résultats sont absurdes.",
+          "**Étape 3 (Corriger)** : le prix du litre doit rester en B1 sur toutes les lignes : on saisit en B3 `=A3*$B$1`. Après recopie, B6 contient `=A6*$B$1` et affiche $40 \\times 1{,}80 = 72$."
+        ]
+      },
+      {
+        "title": "Modèle de rédaction (brevet) : Comparer deux offres avec un tableur",
+        "example": "Un cinéma propose deux formules. Formule A : $8$ € la séance. Formule B : une carte à $30$ € puis $4{,}50$ € la séance. Dans une feuille de calcul, la colonne A contient le nombre de séances (de $1$ à $12$ dans A2:A13), la colonne B le prix avec la formule A et la colonne C le prix avec la formule B. Quelles formules saisir en B2 et C2 ? À partir de combien de séances la formule B est-elle plus avantageuse ?",
+        "steps": [
+          "**1. Formules** : en B2, `=8*A2` ; en C2, `=30+4,5*A2`. On les recopie vers le bas jusqu'à la ligne 13.",
+          "**2. Lecture du tableau** :\n\n| Séances | 7 | 8 | 9 | 10 |\n|:---:|:---:|:---:|:---:|:---:|\n| Formule A (€) | $56$ | $64$ | $72$ | $80$ |\n| Formule B (€) | $61{,}50$ | $66$ | $70{,}50$ | $75$ |",
+          "**3. Justification par le calcul** : pour $n$ séances, la formule B est moins chère lorsque $30 + 4{,}5n < 8n$, soit $30 < 3{,}5n$, soit $n > \\dfrac{30}{3{,}5} \\approx 8{,}57$.",
+          "**4. Conclusion** : la formule B est plus avantageuse **à partir de 9 séances**. On peut l'afficher dans la colonne D avec `=SI(C2<B2;\"B\";\"A\")`, recopiée vers le bas."
+        ]
+      },
+      {
+        "title": "Méthode : Calculer une moyenne et des fréquences avec un tableur",
+        "example": "Les notes d'une classe sont regroupées dans la feuille suivante (notes en A2:A6, effectifs en B2:B6).\n\n|   | A | B | C | D |\n|:---:|:---:|:---:|:---:|:---:|\n| **1** | Note | Effectif | Note × effectif | Fréquence |\n| **2** | $8$ | $3$ | | |\n| **3** | $10$ | $5$ | | |\n| **4** | $12$ | $7$ | | |\n| **5** | $14$ | $4$ | | |\n| **6** | $16$ | $1$ | | |\n| **7** | Total | | | |\n\nQuelles formules saisir pour obtenir la moyenne de la classe et la fréquence de chaque note ?",
+        "steps": [
+          "**Étape 1 (Effectif total)** : en B7, `=SOMME(B2:B6)` affiche $3 + 5 + 7 + 4 + 1 = 20$.",
+          "**Étape 2 (Produits)** : en C2, `=A2*B2`, recopiée jusqu'en C6 ($24$, $50$, $84$, $56$, $16$) ; en C7, `=SOMME(C2:C6)` affiche $230$.",
+          "**Étape 3 (Moyenne)** : dans une autre cellule, `=C7/B7` affiche $\\dfrac{230}{20} = 11{,}5$. La moyenne de la classe est $11{,}5$.",
+          "**Étape 4 (Fréquences)** : en D2, `=B2/$B$7`, recopiée jusqu'en D6. La fréquence de la note $12$ est $\\dfrac{7}{20} = 0{,}35$, soit $35\\,\\%$. *Contrôle* : la somme des fréquences vaut $1$."
+        ]
+      }
+    ],
+    "traps": [
+      "⚠️ Oublier le signe `=` au début d'une formule : taper `SOMME(A1:A5)` au lieu de `=SOMME(A1:A5)` n'effectue aucun calcul !",
+      "⚠️ Oublier le signe de multiplication : on tape `=3*A2`, et non `=3A2` ou `=3xA2`.",
+      "⚠️ Recopier une formule qui utilise une cellule qui devait rester fixe : `=A3*B1` devient `=A4*B2` ! Il fallait écrire `=A3*$B$1`.",
+      "⚠️ Confondre `=SOMME(B2:B6)` (les $5$ cellules de B2 à B6) et `=SOMME(B2;B6)` (seulement B2 et B6).",
+      "⚠️ Oublier les parenthèses : `=A2+B2/2` ne calcule pas la moyenne de A2 et B2, il faut `=(A2+B2)/2`.",
+      "⚠️ Écrire les valeurs au lieu des références (`=12*5` au lieu de `=A2*B2`) : si une donnée change, le résultat ne se met plus à jour."
     ],
     "flashcards": [
       {
@@ -2093,24 +2220,36 @@ window.MATHS_COURSES = Object.assign(window.MATHS_COURSES || {}, {
         "a": "Par le signe égal **`=`**."
       },
       {
+        "q": "Combien de cellules la plage `B2:D5` contient-elle ?",
+        "a": "$3$ colonnes (B, C, D) et $4$ lignes (de 2 à 5) : $3 \\times 4 = 12$ cellules."
+      },
+      {
         "q": "Que fait la formule `=MOYENNE(B2:B10)` dans un tableur ?",
-        "a": "Elle calcule la moyenne arithmétique de toutes les valeurs situées entre les cellules B2 et B10 incluses."
+        "a": "Elle calcule la moyenne de toutes les valeurs situées entre les cellules B2 et B10 incluses."
       },
       {
-        "q": "Si x vaut 4, que vaut x après l'instruction Scratch « ajouter 5 à x » ?",
-        "a": "$x = 9$ (car $4 + 5 = 9$)."
+        "q": "Si on recopie la formule `=A1*2` (saisie en B1) vers le bas en B2, que devient-elle ?",
+        "a": "`=A2*2` (le numéro de ligne augmente de 1)."
       },
       {
-        "q": "De quel angle le lutin Scratch doit-il tourner pour tracer un pentagone régulier (5 côtés) ?",
-        "a": "$$360^\\circ \\div 5 = 72^\\circ$$"
+        "q": "Si on recopie la formule `=B1+10` (saisie en B2) vers la droite en C2, que devient-elle ?",
+        "a": "`=C1+10` (la lettre de colonne avance, le numéro de ligne ne change pas)."
       },
       {
-        "q": "Si on étire la formule `=A1*2` vers le bas en cellule ligne 2, que devient-elle ?",
-        "a": "`=A2*2` (la référence de ligne s'incrémente automatiquement)."
+        "q": "À quoi sert le symbole dollar dans `=B2*$E$1` ?",
+        "a": "Il **fige** la cellule E1 : lors d'une recopie, B2 devient B3, B4… mais `$E$1` ne change pas (référence absolue)."
       },
       {
-        "q": "Quand s'arrête la boucle « répéter jusqu'à S > 20 » ?",
-        "a": "Dès que la condition $S > 20$ devient vraie (elle est testée avant chaque passage)."
+        "q": "Quelle différence entre `=SOMME(B2:B6)` et `=SOMME(B2;B6)` ?",
+        "a": "La première additionne les $5$ cellules de B2 à B6 ; la seconde n'additionne que B2 et B6."
+      },
+      {
+        "q": "A2 contient $8$. Qu'affiche `=SI(A2>=10;\"Admis\";\"Refusé\")` ?",
+        "a": "« Refusé », car la condition $8 \\geqslant 10$ est fausse."
+      },
+      {
+        "q": "A1 contient $4$ et B1 contient $6$. Qu'affichent `=A1+B1/2` et `=(A1+B1)/2` ?",
+        "a": "$4 + 3 = 7$ pour la première (la division est prioritaire) et $\\dfrac{10}{2} = 5$ pour la seconde."
       },
       {
         "q": "Quelle formule saisir en B2 pour calculer le double de A2 diminué de 5 ?",

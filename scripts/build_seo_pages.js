@@ -1581,7 +1581,7 @@ ${h.ctas.slice(0, 2).map((c, i) => `        <a class="${i === 0 ? 'btn-primary c
       ['Nombres et calculs', ['N1', 'N2', 'N2bis', 'N3', 'N4', 'N5']],
       ['Géométrie', ['G0', 'G1', 'G2', 'G2bis', 'G7', 'G3', 'G6', 'G5', 'G4']],
       ['Fonctions, statistiques et probabilités', ['Org1', 'Org3', 'Org2', 'Org4']],
-      ['Algorithmique', ['Algo']]
+      ['Algorithmique et tableur', ['Algo', '3T1']]
     ];
     writeHub({
       key: 'brevet', dir: HUBS.brevet.dir, crumb: 'Réviser le brevet de maths', tag: 'Brevet',

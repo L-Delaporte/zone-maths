@@ -43,7 +43,7 @@
               header = `
               <div class="scratch-block scratch-control">
                 <span>répéter</span>
-                <span class="scratch-slot-num">${t.match(reRepeat)[1]}</span>
+                ${this.formatValueSlot(t.match(reRepeat)[1])}
                 <span>fois</span>
               </div>`;
             } else if (reIf.test(t)) {
@@ -94,6 +94,54 @@
             </div>
           `;
       }
+      // Chapeaux d'événements : quand ce lutin est cliqué, quand je reçois [message]
+      if (/^quand ce (lutin|sprite) est cliqu[ée]/i.test(line)) {
+        return `
+            <div class="scratch-block scratch-hat">
+              <span>quand ce lutin est cliqué</span>
+            </div>
+          `;
+      }
+      if (/^quand je re[çc]ois\s+/i.test(line)) {
+        const msg = line.replace(/^quand je re[çc]ois\s+/i, '').replace(/^\[|\]$/g, '');
+        return `
+            <div class="scratch-block scratch-hat">
+              <span>quand je reçois</span>
+              <span class="scratch-slot-str">${msg}</span>
+            </div>
+          `;
+      }
+      // Envoyer à tous [message] (et attendre)
+      const reSend = /^envoyer à tous\s+(.*?)(\s+et attendre)?$/i;
+      if (reSend.test(line)) {
+        const m = line.match(reSend);
+        return `
+            <div class="scratch-block scratch-events">
+              <span>envoyer à tous</span>
+              <span class="scratch-slot-str">${m[1].replace(/^\[|\]$/g, '')}</span>${m[2] ? '<span>et attendre</span>' : ''}
+            </div>
+          `;
+      }
+      // Attendre N secondes
+      const reWait = /^attendre\s+(.*?)\s+secondes?$/i;
+      if (reWait.test(line)) {
+        return `
+            <div class="scratch-block scratch-control">
+              <span>attendre</span>
+              ${this.formatValueSlot(line.match(reWait)[1])}
+              <span>secondes</span>
+            </div>
+          `;
+      }
+      // Stop tout / stop ce script
+      if (/^stop\s+(tout|ce script)$/i.test(line)) {
+        return `
+            <div class="scratch-block scratch-control">
+              <span>stop</span>
+              <span class="scratch-slot-str">${line.replace(/^stop\s+/i, '')}</span>
+            </div>
+          `;
+      }
       // Demander [texte] et attendre
       if (/^demander\s+\[(.*?)\]\s+et attendre/i.test(line)) {
         const m = line.match(/^demander\s+\[(.*?)\]\s+et attendre/i);
@@ -103,6 +151,63 @@
               <span>demander</span>
               <span class="scratch-slot-str">${promptText}</span>
               <span>et attendre</span>
+            </div>
+          `;
+      }
+      // Mouvement : coordonnées du lutin (sans crochets : x et y sont les coordonnées, pas des variables)
+      const reGoto = /^aller à x\s*:\s*(.*?)\s+y\s*:\s*(.*)$/i;
+      if (reGoto.test(line)) {
+        const m = line.match(reGoto);
+        return `
+            <div class="scratch-block scratch-motion">
+              <span>aller à x :</span>
+              ${this.formatValueSlot(m[1])}
+              <span>y :</span>
+              ${this.formatValueSlot(m[2])}
+            </div>
+          `;
+      }
+      const reGlide = /^glisser en\s+(.*?)\s+secondes?\s+à x\s*:\s*(.*?)\s+y\s*:\s*(.*)$/i;
+      if (reGlide.test(line)) {
+        const m = line.match(reGlide);
+        return `
+            <div class="scratch-block scratch-motion">
+              <span>glisser en</span>
+              ${this.formatValueSlot(m[1])}
+              <span>secondes à x :</span>
+              ${this.formatValueSlot(m[2])}
+              <span>y :</span>
+              ${this.formatValueSlot(m[3])}
+            </div>
+          `;
+      }
+      const reSetXY = /^mettre\s+(x|y)\s+à\s+(.*)$/i;
+      if (reSetXY.test(line)) {
+        const m = line.match(reSetXY);
+        return `
+            <div class="scratch-block scratch-motion">
+              <span>mettre ${m[1].toLowerCase()} à</span>
+              ${this.formatValueSlot(m[2])}
+            </div>
+          `;
+      }
+      const reAddXY = /^ajouter\s+(.*?)\s+à\s+(x|y)$/i;
+      if (reAddXY.test(line)) {
+        const m = line.match(reAddXY);
+        return `
+            <div class="scratch-block scratch-motion">
+              <span>ajouter</span>
+              ${this.formatValueSlot(m[1])}
+              <span>à ${m[2].toLowerCase()}</span>
+            </div>
+          `;
+      }
+      const reOrient = /^s['’]orienter à\s+(.*?)(\s+degr[ée]s)?$/i;
+      if (reOrient.test(line)) {
+        return `
+            <div class="scratch-block scratch-motion">
+              <span>s'orienter à</span>
+              ${this.formatValueSlot(line.match(reOrient)[1])}
             </div>
           `;
       }
@@ -159,6 +264,28 @@
         return `
             <div class="scratch-block scratch-pen">
               <span>${line}</span>
+            </div>
+          `;
+      }
+      // Dire / penser … pendant N secondes, puis dire / penser …
+      const reSayFor = /^(dire|penser à)\s+(.*?)\s+pendant\s+(.*?)\s+secondes?$/i;
+      if (reSayFor.test(line)) {
+        const m = line.match(reSayFor);
+        return `
+            <div class="scratch-block scratch-looks">
+              <span>${m[1].toLowerCase()}</span>
+              ${this.formatValueSlot(m[2])}
+              <span>pendant</span>
+              ${this.formatValueSlot(m[3])}
+              <span>secondes</span>
+            </div>
+          `;
+      }
+      if (/^penser à\s+(.*)/i.test(line)) {
+        return `
+            <div class="scratch-block scratch-looks">
+              <span>penser à</span>
+              ${this.formatValueSlot(line.match(/^penser à\s+(.*)/i)[1])}
             </div>
           `;
       }
@@ -222,6 +349,23 @@
       // Réponse
       if (/^r[ée]ponse$/i.test(expr)) {
         return `<span class="scratch-slot-str" style="background:#4cbfe6; color:#fff; border:1px solid #3a8cae;">réponse</span>`;
+      }
+      // Coordonnées et direction du lutin (blocs ronds du mouvement)
+      if (/^(abscisse x|ordonnée y|direction)$/i.test(expr)) {
+        return `<span class="scratch-slot-op scratch-reporter-motion">${expr.toLowerCase()}</span>`;
+      }
+      // Nombre aléatoire entre a et b (bloc vert des opérateurs)
+      const reRand = /^nombre aléatoire entre\s+(.*?)\s+et\s+(.*)$/i;
+      if (reRand.test(expr)) {
+        const m = expr.match(reRand);
+        return `
+          <span class="scratch-slot-op">
+            <span>nombre aléatoire entre</span>
+            ${this.formatValueSlot(m[1])}
+            <span>et</span>
+            ${this.formatValueSlot(m[2])}
+          </span>
+        `;
       }
       // Comparaison (bloc booléen) puis opérations (+ −, puis × ÷ modulo)
       const levels = [[' < ', ' > ', ' = ', '<', '>', '='], ['+', '-'], ['*', '/', '×', '÷', ' modulo ']];

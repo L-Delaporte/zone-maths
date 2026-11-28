@@ -3595,7 +3595,7 @@ window.MathsLyceeGenerators = {
     '2G3': { 1: ['_x2G3m', '_x2G3eqc'], 2: ['_x2G3ord', '_x2G3ax'], 3: ['_x2G3pente', '_x2G3red'], 4: ['_x2G3int', '_x2G3par'] },
     '2S1': { 1: ['_x2S1typ', '_x2S1hist'], 2: ['_x2S1cls', '_x2S1add', '_x2S1hist', '_x2S1poly'], 3: ['_x2S1var', '_x2S1cm', '_x2S1fc', '_x2S1poly', '_x2S1cmp', '_x2S1csv'], 4: ['_x2S1need', '_x2S1var', '_x2S1fc', '_x2S1poly', '_x2S1cmp', '_x2S1csv'] },
     '2S2': { 1: ['_x2S2loi'], 2: ['_x2S2tc'], 3: ['_x2S2arb', '_x2S2tc'], 4: ['_x2S2tp'] },
-    '1A1': { 1: ['_x1A1rac'], 2: ['_x1A1fac', '_x1A1inc'], 3: ['_x1A1det', '_x1A1sgn', '_x1A1cp'], 4: ['_x1A1evid', '_x1A1sp', '_x1A1cp'] },
+    '1A1': { 1: ['_x1A1rac', '_x1A1gsom', '_x1A1grac'], 2: ['_x1A1fac', '_x1A1inc', '_x1A1gcan', '_x1A1gfac'], 3: ['_x1A1det', '_x1A1sgn', '_x1A1cp', '_x1A1geq', '_x1A1gdel'], 4: ['_x1A1evid', '_x1A1sp', '_x1A1cp', '_x1A1gine', '_x1A1gdro'] },
     '1A2': { 2: ['_x1A2app', '_x1A2vit'], 3: ['_x1A2lim', '_x1A2cm'] },
     '1A3': { 1: ['_x1A3nd', '_x1A3som'], 2: ['_x1A3xn'], 3: ['_x1A3pt', '_x1A3par'], 4: ['_x1A3ineg'] },
     '1A4': { 2: ['_x1A4dec'], 3: ['_x1A4mod'], 4: ['_x1A4ext'] },
@@ -13110,6 +13110,211 @@ window.MathsLyceeGenerators = {
       `Calcule d'abord $\\left(E(X)\\right)^2 = ${this.paren(this.dec(E))}^2$.`,
       `$V(X) = ${this.dec(m2)} - ${this.paren(this.dec(E))}^2 = ${this.dec(m2)} - ${this.dec(E * E)} = ${this.dec(m2 - E * E)}$.`,
       { instruction: 'Saisir un nombre décimal.' });
+  },
+
+  // ---- 1A1 : lectures graphiques sur une parabole ----
+  // La parabole y = a(x - al)² + be est tracée exactement (courbe de Bézier quadratique) ; tous les points
+  // à lire tombent sur des nœuds du quadrillage. Le libellé de la figure donne trois points de la courbe
+  // (sommet et deux points symétriques) : il sert aux lecteurs d'écran et au recalcul indépendant des tests.
+
+  /** Parabole y = a(x - al)² + be dans un repère quadrillé ; marks : [x, y, nom] ; line : [m, p] pour y = mx + p (pointillés) */
+  _figParab(a, al, be, marks = [], line = null) {
+    const f = (x) => a * (x - al) * (x - al) + be;
+    const xmin = Math.min(-1, al - 4);
+    const xmax = Math.max(1, al + 4);
+    const ys = [0, be, ...marks.map((p) => p[1])];
+    let ymin = Math.min(-1, ...ys.map((y) => y - 1));
+    let ymax = Math.max(1, ...ys.map((y) => y + 1));
+    // Hauteur suffisante pour voir les deux branches s'éloigner du sommet
+    if (a > 0) ymax = Math.max(ymax, be + Math.min(6, 4 * a));
+    else ymin = Math.min(ymin, be - Math.min(6, -4 * a));
+    const r = (v) => Math.round(v * 100) / 100;
+    const label = `Parabole passant par les points (${al} ; ${be}), (${al - 1} ; ${f(al - 1)}) et (${al + 1} ; ${f(al + 1)})`
+      + `${marks.length ? `. Points marqués : ${marks.map(([x, y, n]) => `${n ? n + ' ' : ''}(${x} ; ${y})`).join(', ')}` : ''}`
+      + `${line ? `. Droite en pointillés passant par les points (0 ; ${line[1]}) et (1 ; ${line[0] + line[1]})` : ''}.`;
+    return this._figPlane({ xmin, xmax, ymin, ymax, label }, (X, Y) => {
+      // Portion visible : la parabole reste entre ymin et ymax
+      const lim = a > 0 ? ymax : ymin;
+      const h = Math.sqrt((lim - be) / a);
+      const x1 = Math.max(xmin, al - h);
+      const x2 = Math.min(xmax, al + h);
+      const cx = (x1 + x2) / 2;
+      const cy = f(x1) + 2 * a * (x1 - al) * (cx - x1);
+      let s = `<path d="M ${r(X(x1))} ${r(Y(f(x1)))} Q ${r(X(cx))} ${r(Y(cy))} ${r(X(x2))} ${r(Y(f(x2)))}" fill="none" stroke="#2563eb" stroke-width="2.2"/>`;
+      if (line) {
+        const [m, p] = line;
+        let u1 = xmin;
+        let u2 = xmax;
+        if (m !== 0) {
+          const ua = (ymin - p) / m;
+          const ub = (ymax - p) / m;
+          u1 = Math.max(xmin, Math.min(ua, ub));
+          u2 = Math.min(xmax, Math.max(ua, ub));
+        }
+        s += `<line x1="${r(X(u1))}" y1="${r(Y(m * u1 + p))}" x2="${r(X(u2))}" y2="${r(Y(m * u2 + p))}" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>`;
+      }
+      marks.forEach(([x, y, n]) => {
+        s += `<circle cx="${X(x)}" cy="${Y(y)}" r="3.4" fill="${this._FIG_INK}"/>`;
+        if (n) s += this._figT(X(x) + (x >= al ? 9 : -9), Y(y) + (a > 0 ? 16 : -8), n, { size: 13, weight: 700, anchor: x >= al ? 'start' : 'end' });
+      });
+      return s;
+    });
+  },
+
+  /** Sommet entier et coefficient a tels que la parabole tienne dans le repère */
+  _parabPick(aList = [1, -1, 2, -2]) {
+    const a = this.randChoice(aList);
+    const al = this.randInt(-3, 3);
+    const be = a > 0 ? this.randInt(-4, 2) : this.randInt(-2, 4);
+    return { a, al, be };
+  },
+
+  /** Parabole à deux racines entières r1 < r2 (sommet entier), ou sans racine (sinon) */
+  _parabRoots(withRoots = true) {
+    if (!withRoots) {
+      const a = this.randChoice([1, -1, 2, -2]);
+      return { a, al: this.randInt(-3, 3), be: a > 0 ? this.randInt(1, 3) : -this.randInt(1, 3), roots: [] };
+    }
+    const [a, d] = this.randChoice([[1, 1], [-1, 1], [1, 2], [-1, 2], [2, 1], [-2, 1]]);
+    const al = this.randInt(-2, 2);
+    return { a, al, be: -a * d * d, roots: [al - d, al + d] };
+  },
+
+  _x1A1gsom() {
+    const { a, al, be } = this._parabPick();
+    const ext = a > 0 ? 'minimum' : 'maximum';
+    return this.makeExact('1A1', 1, 'Lire le sommet d\'une parabole',
+      'Lire graphiquement le sommet d\'une parabole',
+      `On a tracé ci-dessous la parabole représentant une fonction polynôme du second degré $f$.\n${this._figParab(a, al, be)}Lire graphiquement les coordonnées du sommet $S$ de la parabole.`,
+      `(${al};${be})`,
+      'Le sommet est le point où la parabole change de sens : c\'est le point le plus bas si elle est tournée vers le haut, le plus haut sinon.',
+      `La parabole est tournée vers ${a > 0 ? 'le haut' : 'le bas'} : cherche son point le plus ${a > 0 ? 'bas' : 'haut'}, puis lis son abscisse et son ordonnée.`,
+      `La parabole est tournée vers ${a > 0 ? 'le haut' : 'le bas'} ; son point le plus ${a > 0 ? 'bas' : 'haut'} est $S(${al} ; ${be})$. La fonction $f$ admet donc un ${ext} égal à $${be}$, atteint en $x = ${al}$.`,
+      { instruction: 'Saisir les coordonnées du sommet sous la forme (x ; y).' });
+  },
+
+  _x1A1grac() {
+    const none = Math.random() < 0.2;
+    const { a, al, be, roots } = this._parabRoots(!none);
+    return this.makeExact('1A1', 1, 'Lire les racines sur une parabole',
+      'Lire graphiquement les racines d\'un trinôme',
+      `On a tracé ci-dessous la parabole représentant une fonction polynôme du second degré $f$.\n${this._figParab(a, al, be)}Lire graphiquement les racines de $f$.`,
+      none ? 'aucune' : `(${roots[0]};${roots[1]})`,
+      'Les racines de $f$ sont les solutions de $f(x) = 0$ : ce sont les abscisses des points où la parabole coupe l\'axe des abscisses.',
+      'Repère les points d\'intersection de la parabole avec l\'axe des abscisses, s\'il y en a.',
+      none
+        ? `La parabole ne coupe pas l'axe des abscisses : elle est entièrement ${a > 0 ? 'au-dessus' : 'en dessous'} de cet axe. Le trinôme n'a donc aucune racine réelle (son discriminant est négatif).`
+        : `La parabole coupe l'axe des abscisses en deux points, d'abscisses $${roots[0]}$ et $${roots[1]}$ : les racines de $f$ sont $${roots[0]}$ et $${roots[1]}$. On remarque qu'elles sont symétriques par rapport à l'abscisse du sommet, $${al}$.`,
+      { instruction: 'Saisir les racines dans l\'ordre croissant, sous la forme (x1 ; x2). S\'il n\'y en a aucune, saisir « aucune ».' });
+  },
+
+  _x1A1gcan() {
+    const { a, al, be } = this._parabPick([1, -1, 2, -2, 3, -3]);
+    const k = this.randChoice([-2, -1, 1, 2].filter((d) => Math.abs(a * d * d) <= 6));
+    const xA = al + k;
+    const yA = a * k * k + be;
+    const q = this.makeExact('1A1', 2, 'Forme canonique lue sur une parabole',
+      'Retrouver la forme canonique à partir de la courbe',
+      `La parabole ci-dessous représente une fonction polynôme du second degré $f$. Elle a pour sommet $S$ et passe par le point $A$.\n${this._figParab(a, al, be, [[al, be, 'S'], [xA, yA, 'A']])}Déterminer la forme canonique de $f(x)$.\n**${this._XCANON}**`,
+      this._xcanon(a, al, be),
+      'La forme canonique s\'écrit $f(x) = a(x - \\alpha)^2 + \\beta$, où $S(\\alpha ; \\beta)$ est le sommet de la parabole.',
+      `Le sommet donne $\\alpha$ et $\\beta$. Pour trouver $a$, écris que $A(${xA} ; ${yA})$ est sur la courbe : $f(${xA}) = ${yA}$.`,
+      `On lit $S(${al} ; ${be})$, donc $f(x) = a${al === 0 ? 'x^2' : `(x ${this.formatSign(-al)})^2`} ${this.formatSign(be)}$. Le point $A(${xA} ; ${yA})$ est sur la parabole : $a \\times ${this.paren(k)}^2 ${this.formatSign(be)} = ${yA}$, soit $${this.coefStr(k * k, 'a')} = ${yA - be}$ et $a = ${a}$. Donc $f(x) = ${this._1re_canon(a, al, be)}$.`.replace(/ \+ 0\$/g, '$').replace(/ \+ 0 /g, ' '),
+      { instruction: false });
+    q.answerType = 'canonique';
+    return q;
+  },
+
+  _x1A1gfac() {
+    const { a, al, be, roots } = this._parabRoots(true);
+    const [r1, r2] = roots;
+    // Troisième point lu : l'intersection avec l'axe des ordonnées si elle tient dans le repère, sinon le sommet
+    const y0 = a * r1 * r2;
+    const useY = Math.abs(y0) <= 5 && r1 !== 0 && r2 !== 0;
+    const P = useY ? [0, y0, 'B'] : [al, be, 'S'];
+    const q = this.makeExact('1A1', 2, 'Forme factorisée lue sur une parabole',
+      'Retrouver la forme factorisée à partir de la courbe',
+      `La parabole ci-dessous représente une fonction polynôme du second degré $f$. Elle coupe l'axe des abscisses en deux points et passe par le point $${P[2]}$.\n${this._figParab(a, al, be, [[r1, 0, ''], [r2, 0, ''], P])}Déterminer la forme factorisée de $f(x)$.\n**${this._XFAC}**`,
+      this._xprod(a, [[1, -r1], [1, -r2]]).plain,
+      'Si $f$ a deux racines $x_1$ et $x_2$, alors $f(x) = a(x - x_1)(x - x_2)$.',
+      `Lis les racines sur l'axe des abscisses, puis utilise le point $${P[2]}(${P[0]} ; ${P[1]})$ pour trouver $a$.`,
+      `Les racines sont $${r1}$ et $${r2}$, donc $f(x) = a(x ${this.formatSign(-r1)})(x ${this.formatSign(-r2)})$. Le point $${P[2]}(${P[0]} ; ${P[1]})$ est sur la parabole : $a \\times ${this.paren(P[0] - r1)} \\times ${this.paren(P[0] - r2)} = ${P[1]}$, soit $${this.coefStr((P[0] - r1) * (P[0] - r2), 'a')} = ${P[1]}$ et $a = ${a}$. Donc $f(x) = ${this._xprod(a, [[1, -r1], [1, -r2]]).tex}$.`.replace(/\(x \+ 0\)|\(x - 0\)/g, 'x'),
+      { instruction: false });
+    q.answerType = 'factorisation';
+    return q;
+  },
+
+  _x1A1geq() {
+    const { a, al, be } = this._parabPick([1, -1, 2, -2]);
+    const good = this._1re_canon(a, al, be);
+    const pool = [this._1re_canon(-a, al, be), this._1re_canon(a, -al, be), this._1re_canon(a, al, -be), this._1re_canon(a, -al, -be), this._1re_canon(2 * a, al, be), this._1re_canon(-a, -al, be)]
+      .filter((e, i, t) => e !== good && t.indexOf(e) === i);
+    return this._xa('keep', '1A1', 3, 'Associer une parabole à son équation',
+      'Relier les coefficients de la forme canonique à l\'allure de la parabole',
+      `La parabole ci-dessous représente une fonction polynôme du second degré $f$.\n${this._figParab(a, al, be)}Quelle est l'expression de $f(x)$ ?`,
+      `$f(x) = ${good}$`,
+      pool.slice(0, 3).map((e) => `$f(x) = ${e}$`),
+      'Dans $f(x) = a(x - \\alpha)^2 + \\beta$ : le signe de $a$ donne le sens de la parabole et $S(\\alpha ; \\beta)$ est son sommet.',
+      `Lis le sommet, puis regarde si la parabole est tournée vers le haut ($a > 0$) ou vers le bas ($a < 0$). Pour départager, calcule l'image de $${al + 1}$.`,
+      `Le sommet est $S(${al} ; ${be})$ et la parabole est tournée vers ${a > 0 ? 'le haut, donc $a > 0$' : 'le bas, donc $a < 0$'}. De plus, en $x = ${al + 1}$, la courbe passe par $(${al + 1} ; ${a + be})$ : $a \\times 1^2 ${this.formatSign(be)} = ${a + be}$ donne $a = ${a}$. Donc $f(x) = ${good}$.`.replace(/ \+ 0 =/, ' ='));
+  },
+
+  _x1A1gdel() {
+    const kind = this.randChoice([0, 0, 1, 2]); // 0 : deux racines, 1 : une racine double, 2 : aucune
+    let a; let al; let be;
+    if (kind === 0) ({ a, al, be } = this._parabRoots(true));
+    else if (kind === 2) ({ a, al, be } = this._parabRoots(false));
+    else { a = this.randChoice([1, -1, 2, -2]); al = this.randInt(-3, 3); be = 0; }
+    const opts = ['$\\Delta > 0$ : $f$ a deux racines distinctes', '$\\Delta = 0$ : $f$ a une racine double', '$\\Delta < 0$ : $f$ n\'a aucune racine réelle'];
+    const n = ['deux points', 'un seul point (le sommet)', 'aucun point'][kind];
+    return this._xa('keep', '1A1', 3, 'Signe du discriminant lu sur une parabole',
+      'Relier le nombre de racines, le signe de $\\Delta$ et la position de la parabole',
+      `La parabole ci-dessous représente une fonction polynôme du second degré $f(x) = ax^2 + bx + c$, de discriminant $\\Delta$.\n${this._figParab(a, al, be)}Que peut-on dire de $\\Delta$ ?`,
+      opts[kind], opts.filter((_, i) => i !== kind),
+      'Le nombre de racines de $f$ est le nombre de points d\'intersection de la parabole avec l\'axe des abscisses.',
+      'Deux racines : $\\Delta > 0$ ; une racine double : $\\Delta = 0$ ; aucune racine : $\\Delta < 0$.',
+      `La parabole rencontre l'axe des abscisses en ${n}, donc ${opts[kind].replace(' :', ', et')}.`);
+  },
+
+  _x1A1gine() {
+    const { a, al, be, roots } = this._parabRoots(true);
+    const [r1, r2] = roots;
+    const [op, closed, wantPos] = this.randChoice([['>', false, true], ['<', false, false], ['\\ge', true, true], ['\\le', true, false]]);
+    const outside = (a > 0) === wantPos;
+    const ext = `$S = ${this._1re_iv(null, r1, false, closed)} \\cup ${this._1re_iv(r2, null, closed, false)}$`;
+    const inn = `$S = ${this._1re_iv(r1, r2, closed, closed)}$`;
+    const ans = outside ? ext : inn;
+    const where = wantPos ? 'au-dessus de' : 'en dessous de';
+    return this.makeMcq('1A1', 4, 'Inéquation résolue sur une parabole',
+      'Résoudre graphiquement une inéquation du second degré',
+      `La parabole ci-dessous représente une fonction polynôme du second degré $f$.\n${this._figParab(a, al, be)}Résoudre graphiquement l'inéquation $f(x) ${op} 0$.`,
+      ans,
+      [outside ? inn : ext, `$S = ${this._1re_iv(null, r1, false, !closed)} \\cup ${this._1re_iv(r2, null, !closed, false)}$`, `$S = ${this._1re_iv(r1, r2, !closed, !closed)}$`, `$S = ${this._1re_iv(al, null, closed, false)}$`].filter((o) => o !== ans),
+      `Résoudre $f(x) ${op} 0$ revient à chercher les abscisses des points de la parabole situés ${where} l'axe des abscisses${closed ? ' ou sur cet axe' : ''}.`,
+      `Lis les racines $${r1}$ et $${r2}$, puis regarde où la courbe est ${where} l'axe.`,
+      `La parabole coupe l'axe des abscisses en $${r1}$ et $${r2}$. Elle est ${where} l'axe ${outside ? 'à l\'extérieur des racines' : 'entre les racines'}${closed ? ', et sur l\'axe aux racines, qui sont donc incluses' : ', les racines étant exclues (inégalité stricte)'}. Donc ${ans}.`);
+  },
+
+  _x1A1gdro() {
+    // Parabole et droite sécantes en deux points de coordonnées entières
+    for (;;) {
+      const { a, al, be } = this._parabPick([1, -1]);
+      const u = this.randInt(al - 3, al + 1);
+      const v = u + this.randInt(1, 3);
+      const f = (x) => a * (x - al) * (x - al) + be;
+      const m = (f(v) - f(u)) / (v - u);
+      const p = f(u) - m * u;
+      if (!Number.isInteger(m) || Math.abs(m) > 3 || Math.abs(p) > 6 || Math.abs(f(u)) > 6 || Math.abs(f(v)) > 6) continue;
+      const q = this.makeExact('1A1', 4, 'Intersections d\'une parabole et d\'une droite',
+        'Résoudre graphiquement $f(x) = g(x)$ avec une parabole et une droite',
+        `On a tracé la parabole représentant une fonction polynôme du second degré $f$ (trait plein) et la droite représentant une fonction affine $g$ (pointillés).\n${this._figParab(a, al, be, [[u, f(u), ''], [v, f(v), '']], [m, p])}Résoudre graphiquement l'équation $f(x) = g(x)$.`,
+        `(${u};${v})`,
+        'Les solutions de $f(x) = g(x)$ sont les abscisses des points d\'intersection des deux courbes.',
+        'Repère les points où la parabole et la droite se croisent, puis lis leurs abscisses.',
+        `La parabole et la droite se coupent en $(${u} ; ${f(u)})$ et $(${v} ; ${f(v)})$. Les solutions de $f(x) = g(x)$ sont donc $${u}$ et $${v}$.`,
+        { instruction: 'Saisir les solutions dans l\'ordre croissant, sous la forme (x1 ; x2).' });
+      return q;
+    }
   },
 
   // =========================================================================

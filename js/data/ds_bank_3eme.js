@@ -7464,34 +7464,6 @@ Avec $-1$ : $y = -3$, puis $-7$, puis $-14$. Le lutin dit $-14$.
 **3.** On résout $6x - 8 = 0$ : $x = \\dfrac{8}{6} = \\dfrac{4}{3}$. Il faut saisir $\\dfrac{4}{3}$ ; une valeur décimale approchée comme $1{,}33$ ne donnerait pas exactement $0$ (elle donnerait $-0{,}02$).`
     },
     {
-      id: "Algo-ds-02",
-      title: "Le ticket de caisse au tableur",
-      difficulty: 1,
-      points: 4,
-      statement: `Pour préparer la rentrée, Emma a réalisé la feuille de calcul suivante :
-
-|   | A | B | C | D |
-|:---:|:---|:---:|:---:|:---:|
-| **1** | Article | Prix unitaire (€) | Quantité | Total (€) |
-| **2** | Cahier | $2{,}50$ | $4$ | |
-| **3** | Stylo | $1{,}20$ | $10$ | |
-| **4** | Classeur | $4{,}80$ | $2$ | |
-| **5** | Calculatrice | $17{,}90$ | $1$ | |
-| **6** | | | Total | |
-
-1. Quelle formule Emma doit-elle saisir dans la cellule D2, puis étirer jusqu'à D5 ?
-2. Quels nombres s'afficheront dans les cellules D2 à D5 ?
-3. Proposer deux formules différentes à saisir dans la cellule D6, puis donner le résultat affiché.
-4. Le magasin accorde une réduction de $10\\,\\%$ sur le total. Quelle formule permet d'afficher le prix à payer dans la cellule D7 ? Quel est ce prix ?`,
-      solution: `**1.** \`=B2*C2\` (en étirant vers le bas, la formule devient \`=B3*C3\`, etc.).
-
-**2.** D2 : $2{,}50 \\times 4 = 10$ ; D3 : $1{,}20 \\times 10 = 12$ ; D4 : $4{,}80 \\times 2 = 9{,}60$ ; D5 : $17{,}90$.
-
-**3.** \`=SOMME(D2:D5)\` ou \`=D2+D3+D4+D5\`. Résultat : $10 + 12 + 9{,}60 + 17{,}90 = 49{,}50$ €.
-
-**4.** \`=D6*0,9\` (baisser de $10\\,\\%$, c'est multiplier par $0{,}9$). Prix à payer : $49{,}50 \\times 0{,}9 = 44{,}55$ €.`
-    },
-    {
       id: "Algo-ds-03",
       title: "L'escalier du lutin",
       difficulty: 2,
@@ -7562,33 +7534,6 @@ $16$ : toutes les conditions sont fausses ($16 < 16$ est faux) : « Très bien �
 **2.** « Assez bien » s'affiche lorsque « note $< 10$ » et « note $< 12$ » sont fausses, mais « note $< 14$ » est vraie : pour les moyennes $m$ telles que $12 \\leqslant m < 14$.
 
 **3.** Pour $9$, la première condition testée « note $< 16$ » est vraie : le script affiche « Bien » et les autres tests (dans le « sinon ») ne sont jamais effectués. Avec des tests « $<$ », il faut tester les seuils du plus petit au plus grand ; dans une suite de « si… sinon », l'ordre des tests est essentiel.`
-    },
-    {
-      id: "Algo-ds-05",
-      title: "Moyennes pondérées au tableur",
-      difficulty: 3,
-      points: 5,
-      statement: `Un professeur utilise un tableur pour calculer les moyennes de ses élèves.
-
-|   | A | B | C | D | E |
-|:---:|:---|:---:|:---:|:---:|:---:|
-| **1** | Élève | DS 1 (coef. 2) | DM (coef. 1) | DS 2 (coef. 3) | Moyenne |
-| **2** | Inès | $14$ | $18$ | $12$ | |
-| **3** | Hugo | $9$ | $15$ | $11$ | |
-| **4** | Sacha | $16$ | $12$ | $15$ | |
-| **5** | Moyenne | | | | |
-
-1. Quelle formule saisir en E2 pour calculer la moyenne pondérée d'Inès, de façon à pouvoir l'étirer jusqu'à E4 ?
-2. Calculer les moyennes affichées en E2, E3 et E4 (arrondies au centième).
-3. Le professeur avait d'abord saisi \`=2*B2+C2+3*D2/6\`. Quel résultat s'affichait pour Inès ? Expliquer l'erreur.
-4. Quelle formule saisir en B5 pour calculer la moyenne de la classe au DS 1 ? Quel résultat s'affiche ?`,
-      solution: `**1.** \`=(2*B2+C2+3*D2)/6\` (la somme des coefficients est $2 + 1 + 3 = 6$).
-
-**2.** Inès : $\\dfrac{28 + 18 + 36}{6} = \\dfrac{82}{6} \\approx 13{,}67$ ; Hugo : $\\dfrac{18 + 15 + 33}{6} = 11$ ; Sacha : $\\dfrac{32 + 12 + 45}{6} = \\dfrac{89}{6} \\approx 14{,}83$.
-
-**3.** Sans parenthèses, la division est prioritaire et ne porte que sur 3\\*D2 : le tableur calcule $2 \\times 14 + 18 + \\dfrac{3 \\times 12}{6} = 28 + 18 + 6 = 52$. Il faut des parenthèses autour de la somme.
-
-**4.** \`=MOYENNE(B2:B4)\`, qui affiche $\\dfrac{14 + 9 + 16}{3} = 13$.`
     },
     {
       id: "Algo-ds-06",
@@ -7705,43 +7650,6 @@ dire année
 
 **4.** On cherche le plus petit entier $n$ tel que $500 \\times 1{,}03^n > 600$, soit $1{,}03^n > 1{,}2$.
 $1{,}03^6 \\approx 1{,}194 < 1{,}2$ (capital $\\approx 597{,}03$ €) et $1{,}03^7 \\approx 1{,}230 > 1{,}2$ (capital $\\approx 614{,}94$ €). Le lutin dit $7$ : le capital dépasse $600$ € au bout de $7$ ans.`
-    },
-    {
-      id: "Algo-ds-09",
-      title: "Deux expressions au tableur",
-      difficulty: 1,
-      points: 4,
-      statement: `Pour comparer deux expressions, Sacha a réalisé la feuille de calcul suivante. Les formules saisies en B2 et C2 ont été étirées jusqu'à la ligne 8.
-
-|   | A | B | C |
-|:---:|:---:|:---:|:---:|
-| **1** | $x$ | $2x^2 - 3$ | $5x + 4$ |
-| **2** | $-3$ | | |
-| **3** | $-2$ | | |
-| **4** | $-1$ | | |
-| **5** | $0$ | | |
-| **6** | $1$ | | |
-| **7** | $2$ | | |
-| **8** | $3$ | | |
-
-1. Quelle formule Sacha a-t-elle saisie dans la cellule B2 ? Et dans la cellule C2 ?
-2. Quels nombres s'affichent dans les colonnes B et C ?
-3. D'après le tableau, pour quelle valeur de $x$ les deux expressions sont-elles égales ?
-4. Vérifier par le calcul que les deux expressions sont aussi égales pour $x = 3{,}5$.`,
-      solution: `**1.** En B2 : \`=2*A2^2-3\` ; en C2 : \`=5*A2+4\`.
-
-**2.**
-
-| $x$ | $-3$ | $-2$ | $-1$ | $0$ | $1$ | $2$ | $3$ |
-|---|---|---|---|---|---|---|---|
-| $2x^2 - 3$ | $15$ | $5$ | $-1$ | $-3$ | $-1$ | $5$ | $15$ |
-| $5x + 4$ | $-11$ | $-6$ | $-1$ | $4$ | $9$ | $14$ | $19$ |
-
-Par exemple, pour $x = -3$ : $2 \\times (-3)^2 - 3 = 2 \\times 9 - 3 = 15$ et $5 \\times (-3) + 4 = -11$.
-
-**3.** Les deux colonnes affichent le même nombre ($-1$) sur la ligne 4 : les expressions sont égales pour $x = -1$.
-
-**4.** Pour $x = 3{,}5$ : $2 \\times 3{,}5^2 - 3 = 2 \\times 12{,}25 - 3 = 21{,}5$ et $5 \\times 3{,}5 + 4 = 17{,}5 + 4 = 21{,}5$. Les deux expressions sont bien égales.`
     },
     {
       id: "Algo-ds-10",
@@ -7906,52 +7814,6 @@ répéter 3 fois
 **5.** Il faudrait un nombre entier $n$ de côtés tel que $n \\times 50 = 360$, soit $n = \\dfrac{360}{50} = 7{,}2$, qui n'est pas entier. On ne peut donc pas tracer de polygone régulier fermé en tournant de $50^\\circ$.`
     },
     {
-      id: "Algo-ds-14",
-      title: "Les carrés au tableur",
-      difficulty: 2,
-      points: 5,
-      statement: `On a commencé la feuille de calcul suivante :
-
-|   | A | B | C |
-|:---:|:---:|:---:|:---:|
-| **1** | $n$ | Carré de $n$ | Différence |
-| **2** | $1$ | $1$ | |
-| **3** | $2$ | $4$ | $3$ |
-| **4** | $3$ | | |
-| **5** | $4$ | | |
-| **6** | $5$ | | |
-| **7** | $6$ | | |
-
-La colonne C contient la différence entre le carré de la ligne et le carré de la ligne précédente.
-
-1. Quelle formule a-t-on saisie dans la cellule B2, puis étirée vers le bas ?
-2. Quelle formule a-t-on saisie dans la cellule C3, puis étirée vers le bas ?
-3. Compléter les colonnes B et C jusqu'à la ligne 7.
-4. Que remarque-t-on pour les nombres de la colonne C ? Exprimer, en fonction de $n$, le nombre affiché dans la colonne C sur la ligne où se trouve $n$ (conjecture).
-5. Démontrer cette conjecture en développant $n^2 - (n - 1)^2$.
-6. Sachant que $100^2 = 10\\,000$, utiliser ce résultat pour calculer $101^2$ sans poser de multiplication.`,
-      solution: `**1.** Dans B2 : \`=A2*A2\` (ou \`=A2^2\`).
-
-**2.** Dans C3 : \`=B3-B2\`.
-
-**3.**
-
-|   | A | B | C |
-|:---:|:---:|:---:|:---:|
-| **2** | $1$ | $1$ | |
-| **3** | $2$ | $4$ | $3$ |
-| **4** | $3$ | $9$ | $5$ |
-| **5** | $4$ | $16$ | $7$ |
-| **6** | $5$ | $25$ | $9$ |
-| **7** | $6$ | $36$ | $11$ |
-
-**4.** Les différences sont les nombres impairs successifs : $3$, $5$, $7$, $9$, $11$. Sur la ligne de $n$, on lit $2n - 1$ (par exemple, pour $n = 4$ : $2 \\times 4 - 1 = 7$).
-
-**5.** $n^2 - (n - 1)^2 = n^2 - (n^2 - 2n + 1) = n^2 - n^2 + 2n - 1 = 2n - 1$. La conjecture est démontrée pour tout nombre $n$.
-
-**6.** Avec $n = 101$ : $101^2 - 100^2 = 2 \\times 101 - 1 = 201$, donc $101^2 = 10\\,000 + 201 = 10\\,201$.`
-    },
-    {
       id: "Algo-ds-15",
       title: "Lancer le dé jusqu'au six",
       difficulty: 3,
@@ -8043,6 +7905,661 @@ Diviseurs de $36$ : $1$, $2$, $3$, $4$, $6$, $9$, $12$, $18$, $36$.
 Le seul diviseur commun à $28$ et $45$ est $1$ : la fraction $\\dfrac{28}{45}$ est déjà irréductible.
 
 **5.** Avec $a = 0$ et $b = 5$ : $a > b$ est faux, donc $b$ devient $5 - 0 = 5$. Les valeurs ne changent jamais, $a = b$ n'est jamais vrai : la boucle tourne indéfiniment et le lutin ne dit rien. C'est pourquoi on exige deux nombres strictement positifs.`
+    },
+    {
+      id: "Algo-ds-17",
+      title: "Le compte à rebours",
+      difficulty: 1,
+      points: 4,
+      statement: `On considère le script suivant :
+
+\`\`\`scratch
+quand drapeau cliqué
+mettre [n] à 10
+répéter jusqu'à ce que (n < 0)
+    dire (n) pendant 1 secondes
+    ajouter -3 à [n]
+dire [Partez !]
+\`\`\`
+
+1. Quels nombres le lutin dit-il successivement ?
+2. Combien de passages dans la boucle sont effectués ? Que vaut la variable $n$ à la fin du script ?
+3. Combien de temps dure l'exécution du script, si l'on considère que seule l'instruction « dire … pendant 1 secondes » prend du temps ?
+4. Modifier une seule instruction pour que le lutin dise $10$, $9$, $8$, …, $1$, $0$ avant « Partez ! ».`,
+      solution: `**1.** $n$ vaut $10$ au départ, puis diminue de $3$ à chaque passage. Le lutin dit $10$, puis $7$, puis $4$, puis $1$. Ensuite $n = 1 - 3 = -2 < 0$ : la boucle s'arrête et le lutin dit « Partez ! ».
+
+**2.** La boucle est parcourue $4$ fois (pour $n = 10$, $7$, $4$ et $1$). À la fin, $n = -2$.
+
+**3.** Chaque passage dure $1$ seconde : le script dure environ $4$ secondes (le dernier message « Partez ! » reste affiché).
+
+**4.** On remplace « ajouter -3 à [n] » par « ajouter -1 à [n] ». Le lutin dit alors $10$, $9$, …, $1$, $0$ ; après $0$, $n$ vaut $-1 < 0$ et la boucle s'arrête.`
+    },
+    {
+      id: "Algo-ds-18",
+      title: "Le prix d'une course en taxi",
+      difficulty: 1,
+      points: 4,
+      statement: `Une compagnie de taxis calcule le prix d'une course avec le script suivant (la distance est en kilomètres et le prix en euros ; dans Scratch, $1{,}5$ s'écrit « 1.5 ») :
+
+\`\`\`scratch
+quand drapeau cliqué
+demander [Distance en km ?] et attendre
+mettre [distance] à réponse
+mettre [prix] à (4 + (1.5 * distance))
+si (prix < 7) alors
+    mettre [prix] à 7
+dire (prix)
+\`\`\`
+
+1. Quel prix le lutin annonce-t-il pour une course de $10$ km ? Et pour une course de $1$ km ?
+2. Expliquer le rôle de l'instruction conditionnelle.
+3. On note $d$ la distance, en km, d'une course pour laquelle la condition est fausse. Exprimer le prix en fonction de $d$.
+4. Une course a coûté $34$ €. Quelle était sa distance ?
+5. Pour quelles distances le client paie-t-il $7$ € ? Justifier.`,
+      solution: `**1.** Pour $10$ km : $4 + 1{,}5 \\times 10 = 19$ ; la condition $19 < 7$ est fausse, le lutin dit $19$ €.
+Pour $1$ km : $4 + 1{,}5 \\times 1 = 5{,}5$ ; la condition $5{,}5 < 7$ est vraie, le prix est remplacé par $7$ : le lutin dit $7$ €.
+
+**2.** Elle impose un **prix minimum** de $7$ € : si le calcul donne moins de $7$ €, le client paie $7$ €.
+
+**3.** Le prix est $4 + 1{,}5d$ (prise en charge de $4$ € et $1{,}5$ € par kilomètre).
+
+**4.** $34 > 7$, donc $4 + 1{,}5d = 34$, soit $1{,}5d = 30$ et $d = \\dfrac{30}{1{,}5} = 20$. La course mesurait $20$ km.
+
+**5.** Le client paie $7$ € lorsque $4 + 1{,}5d \\leqslant 7$, soit $1{,}5d \\leqslant 3$, soit $d \\leqslant 2$ : pour toutes les courses d'au plus $2$ km (pour $2$ km exactement, le calcul donne directement $7$ €).`
+    },
+    {
+      id: "Algo-ds-19",
+      title: "Une rosace de carrés",
+      difficulty: 2,
+      points: 5,
+      statement: `On considère le programme suivant :
+
+\`\`\`scratch
+définir carré (c)
+répéter 4 fois
+    avancer de (c) pas
+    tourner à droite de 90 degrés
+
+quand drapeau cliqué
+effacer tout
+aller à x: 0 y: 0
+s'orienter à 90
+stylo en position d'écriture
+répéter 12 fois
+    carré (50)
+    tourner à droite de 30 degrés
+\`\`\`
+
+1. Combien de carrés le programme trace-t-il ? Quelle est la longueur de leur côté ?
+2. Après l'instruction « carré (50) », où se trouve le lutin et dans quelle direction regarde-t-il ? Justifier.
+3. Calculer la longueur totale du tracé, en pas.
+4. De quel angle le lutin a-t-il tourné en tout pendant la boucle « répéter 12 fois », sans compter les rotations faites dans le bloc « carré » ? Que peut-on en déduire sur la figure obtenue ?
+5. On veut tracer une rosace de $8$ carrés qui fait elle aussi exactement un tour. Quelles modifications faut-il apporter au script principal ?`,
+      solution: `**1.** La boucle principale appelle le bloc $12$ fois : $12$ carrés de côté $50$ pas.
+
+**2.** Dans le bloc « carré », le lutin avance et tourne de $90^\\circ$ quatre fois, soit $4 \\times 90^\\circ = 360^\\circ$ : il fait un tour complet et revient à son point de départ, l'origine $(0\\,;\\,0)$, avec la même orientation qu'avant le carré.
+
+**3.** Chaque carré mesure $4 \\times 50 = 200$ pas de tracé : $12 \\times 200 = 2\\,400$ pas.
+
+**4.** Le lutin tourne de $30^\\circ$ après chaque carré : $12 \\times 30^\\circ = 360^\\circ$. Tous les carrés ont un sommet commun, l'origine, et chacun est obtenu à partir du précédent par une rotation de $30^\\circ$ autour de ce point : on obtient une rosace de $12$ carrés qui fait exactement un tour (le dernier carré est suivi d'un retour à l'orientation de départ).
+
+**5.** Pour $8$ carrés répartis sur un tour, il faut tourner de $\\dfrac{360^\\circ}{8} = 45^\\circ$ : on remplace « répéter 12 fois » par « répéter 8 fois » et « tourner à droite de 30 degrés » par « tourner à droite de 45 degrés ».`
+    },
+    {
+      id: "Algo-ds-20",
+      title: "Le nombre mystère",
+      difficulty: 3,
+      points: 5,
+      statement: `Le script suivant permet de jouer à deviner un nombre entier choisi au hasard par l'ordinateur :
+
+\`\`\`scratch
+quand drapeau cliqué
+mettre [mystère] à (nombre aléatoire entre 1 et 100)
+mettre [essais] à 0
+mettre [proposition] à 0
+répéter jusqu'à ce que (proposition = mystère)
+    demander [Ta proposition ?] et attendre
+    mettre [proposition] à réponse
+    ajouter 1 à [essais]
+    si (proposition > mystère) alors
+        dire [Trop grand] pendant 1 secondes
+    si (proposition < mystère) alors
+        dire [Trop petit] pendant 1 secondes
+dire (regrouper [Gagné en ] et essais)
+\`\`\`
+
+1. Le nombre mystère est $37$. Le joueur propose successivement $50$, $25$, $40$ puis $37$. Qu'affiche le lutin après chaque proposition ? Quel est le message final ?
+2. Quel est le rôle de la variable « essais » ? Pourquoi la met-on à $0$ au début du script ?
+3. Pourquoi la variable « proposition » est-elle mise à $0$ avant la boucle, plutôt qu'à un nombre entre $1$ et $100$ ?
+4. Une joueuse a une stratégie : elle propose toujours le milieu de l'intervalle des nombres encore possibles. Le nombre mystère est $70$ ; elle propose d'abord $50$. Donner ses propositions suivantes (en arrondissant le milieu à l'entier inférieur si besoin) jusqu'à trouver le nombre.
+5. Avec cette stratégie, le nombre de possibilités est au moins divisé par $2$ à chaque essai. Expliquer pourquoi $7$ essais suffisent toujours pour trouver un nombre entre $1$ et $100$.`,
+      solution: `**1.** $50 > 37$ : « Trop grand » ; $25 < 37$ : « Trop petit » ; $40 > 37$ : « Trop grand » ; avec $37$, aucune des deux conditions n'est vraie, la boucle s'arrête. Message final : « Gagné en 4 ».
+
+**2.** « essais » compte les propositions du joueur : elle augmente de $1$ à chaque passage. On l'initialise à $0$ pour que le compte reparte de zéro à chaque partie.
+
+**3.** La condition « proposition = mystère » est testée avant le premier passage. Si « proposition » valait par hasard le nombre mystère, la boucle ne serait jamais exécutée et le joueur gagnerait sans jouer. Avec $0$, qui n'est jamais tiré, la condition est fausse au départ.
+
+**4.** Après $50$ (« Trop petit »), il reste les nombres de $51$ à $100$ : elle propose $75$ (milieu $75{,}5$ arrondi), « Trop grand ». Il reste $51$ à $74$ : elle propose $62$, « Trop petit ». Il reste $63$ à $74$ : elle propose $68$, « Trop petit ». Il reste $69$ à $74$ : elle propose $71$, « Trop grand ». Il reste $69$ et $70$ : elle propose $69$, « Trop petit », puis $70$ : gagné en $7$ essais ($50$, $75$, $62$, $68$, $71$, $69$, $70$).
+
+**5.** Au départ, il y a $100$ possibilités. Après chaque essai raté, il en reste au plus la moitié : au plus $50$, puis $25$, puis $12$, puis $6$, puis $3$, puis $1$ après $6$ essais. Le $7^\\text{e}$ essai donne donc le nombre à coup sûr. (On peut aussi remarquer que $2^7 = 128 > 100$.)`
+    }
+  ],
+  "3T1": [
+    {
+      id: "3T1-ds-01",
+      title: "Le ticket de caisse au tableur",
+      difficulty: 1,
+      points: 4,
+      statement: `Pour préparer la rentrée, Emma a réalisé la feuille de calcul suivante :
+
+|   | A | B | C | D |
+|:---:|:---|:---:|:---:|:---:|
+| **1** | Article | Prix unitaire (€) | Quantité | Total (€) |
+| **2** | Cahier | $2{,}50$ | $4$ | |
+| **3** | Stylo | $1{,}20$ | $10$ | |
+| **4** | Classeur | $4{,}80$ | $2$ | |
+| **5** | Calculatrice | $17{,}90$ | $1$ | |
+| **6** | | | Total | |
+
+1. Quelle formule Emma doit-elle saisir dans la cellule D2, puis étirer jusqu'à D5 ?
+2. Quels nombres s'afficheront dans les cellules D2 à D5 ?
+3. Proposer deux formules différentes à saisir dans la cellule D6, puis donner le résultat affiché.
+4. Le magasin accorde une réduction de $10\\,\\%$ sur le total. Quelle formule permet d'afficher le prix à payer dans la cellule D7 ? Quel est ce prix ?`,
+      solution: `**1.** \`=B2*C2\` (en étirant vers le bas, la formule devient \`=B3*C3\`, etc.).
+
+**2.** D2 : $2{,}50 \\times 4 = 10$ ; D3 : $1{,}20 \\times 10 = 12$ ; D4 : $4{,}80 \\times 2 = 9{,}60$ ; D5 : $17{,}90$.
+
+**3.** \`=SOMME(D2:D5)\` ou \`=D2+D3+D4+D5\`. Résultat : $10 + 12 + 9{,}60 + 17{,}90 = 49{,}50$ €.
+
+**4.** \`=D6*0,9\` (baisser de $10\\,\\%$, c'est multiplier par $0{,}9$). Prix à payer : $49{,}50 \\times 0{,}9 = 44{,}55$ €.`
+    },
+    {
+      id: "3T1-ds-02",
+      title: "Deux expressions au tableur",
+      difficulty: 1,
+      points: 4,
+      statement: `Pour comparer deux expressions, Sacha a réalisé la feuille de calcul suivante. Les formules saisies en B2 et C2 ont été étirées jusqu'à la ligne 8.
+
+|   | A | B | C |
+|:---:|:---:|:---:|:---:|
+| **1** | $x$ | $2x^2 - 3$ | $5x + 4$ |
+| **2** | $-3$ | | |
+| **3** | $-2$ | | |
+| **4** | $-1$ | | |
+| **5** | $0$ | | |
+| **6** | $1$ | | |
+| **7** | $2$ | | |
+| **8** | $3$ | | |
+
+1. Quelle formule Sacha a-t-elle saisie dans la cellule B2 ? Et dans la cellule C2 ?
+2. Quels nombres s'affichent dans les colonnes B et C ?
+3. D'après le tableau, pour quelle valeur de $x$ les deux expressions sont-elles égales ?
+4. Vérifier par le calcul que les deux expressions sont aussi égales pour $x = 3{,}5$.`,
+      solution: `**1.** En B2 : \`=2*A2^2-3\` ; en C2 : \`=5*A2+4\`.
+
+**2.**
+
+| $x$ | $-3$ | $-2$ | $-1$ | $0$ | $1$ | $2$ | $3$ |
+|---|---|---|---|---|---|---|---|
+| $2x^2 - 3$ | $15$ | $5$ | $-1$ | $-3$ | $-1$ | $5$ | $15$ |
+| $5x + 4$ | $-11$ | $-6$ | $-1$ | $4$ | $9$ | $14$ | $19$ |
+
+Par exemple, pour $x = -3$ : $2 \\times (-3)^2 - 3 = 2 \\times 9 - 3 = 15$ et $5 \\times (-3) + 4 = -11$.
+
+**3.** Les deux colonnes affichent le même nombre ($-1$) sur la ligne 4 : les expressions sont égales pour $x = -1$.
+
+**4.** Pour $x = 3{,}5$ : $2 \\times 3{,}5^2 - 3 = 2 \\times 12{,}25 - 3 = 21{,}5$ et $5 \\times 3{,}5 + 4 = 17{,}5 + 4 = 21{,}5$. Les deux expressions sont bien égales.`
+    },
+    {
+      id: "3T1-ds-03",
+      title: "Les carrés au tableur",
+      difficulty: 2,
+      points: 5,
+      statement: `On a commencé la feuille de calcul suivante :
+
+|   | A | B | C |
+|:---:|:---:|:---:|:---:|
+| **1** | $n$ | Carré de $n$ | Différence |
+| **2** | $1$ | $1$ | |
+| **3** | $2$ | $4$ | $3$ |
+| **4** | $3$ | | |
+| **5** | $4$ | | |
+| **6** | $5$ | | |
+| **7** | $6$ | | |
+
+La colonne C contient la différence entre le carré de la ligne et le carré de la ligne précédente.
+
+1. Quelle formule a-t-on saisie dans la cellule B2, puis étirée vers le bas ?
+2. Quelle formule a-t-on saisie dans la cellule C3, puis étirée vers le bas ?
+3. Compléter les colonnes B et C jusqu'à la ligne 7.
+4. Que remarque-t-on pour les nombres de la colonne C ? Exprimer, en fonction de $n$, le nombre affiché dans la colonne C sur la ligne où se trouve $n$ (conjecture).
+5. Démontrer cette conjecture en développant $n^2 - (n - 1)^2$.
+6. Sachant que $100^2 = 10\\,000$, utiliser ce résultat pour calculer $101^2$ sans poser de multiplication.`,
+      solution: `**1.** Dans B2 : \`=A2*A2\` (ou \`=A2^2\`).
+
+**2.** Dans C3 : \`=B3-B2\`.
+
+**3.**
+
+|   | A | B | C |
+|:---:|:---:|:---:|:---:|
+| **2** | $1$ | $1$ | |
+| **3** | $2$ | $4$ | $3$ |
+| **4** | $3$ | $9$ | $5$ |
+| **5** | $4$ | $16$ | $7$ |
+| **6** | $5$ | $25$ | $9$ |
+| **7** | $6$ | $36$ | $11$ |
+
+**4.** Les différences sont les nombres impairs successifs : $3$, $5$, $7$, $9$, $11$. Sur la ligne de $n$, on lit $2n - 1$ (par exemple, pour $n = 4$ : $2 \\times 4 - 1 = 7$).
+
+**5.** $n^2 - (n - 1)^2 = n^2 - (n^2 - 2n + 1) = n^2 - n^2 + 2n - 1 = 2n - 1$. La conjecture est démontrée pour tout nombre $n$.
+
+**6.** Avec $n = 101$ : $101^2 - 100^2 = 2 \\times 101 - 1 = 201$, donc $101^2 = 10\\,000 + 201 = 10\\,201$.`
+    },
+    {
+      id: "3T1-ds-04",
+      title: "Moyennes pondérées au tableur",
+      difficulty: 3,
+      points: 5,
+      statement: `Un professeur utilise un tableur pour calculer les moyennes de ses élèves.
+
+|   | A | B | C | D | E |
+|:---:|:---|:---:|:---:|:---:|:---:|
+| **1** | Élève | DS 1 (coef. 2) | DM (coef. 1) | DS 2 (coef. 3) | Moyenne |
+| **2** | Inès | $14$ | $18$ | $12$ | |
+| **3** | Hugo | $9$ | $15$ | $11$ | |
+| **4** | Sacha | $16$ | $12$ | $15$ | |
+| **5** | Moyenne | | | | |
+
+1. Quelle formule saisir en E2 pour calculer la moyenne pondérée d'Inès, de façon à pouvoir l'étirer jusqu'à E4 ?
+2. Calculer les moyennes affichées en E2, E3 et E4 (arrondies au centième).
+3. Le professeur avait d'abord saisi \`=2*B2+C2+3*D2/6\`. Quel résultat s'affichait pour Inès ? Expliquer l'erreur.
+4. Quelle formule saisir en B5 pour calculer la moyenne de la classe au DS 1 ? Quel résultat s'affiche ?`,
+      solution: `**1.** \`=(2*B2+C2+3*D2)/6\` (la somme des coefficients est $2 + 1 + 3 = 6$).
+
+**2.** Inès : $\\dfrac{28 + 18 + 36}{6} = \\dfrac{82}{6} \\approx 13{,}67$ ; Hugo : $\\dfrac{18 + 15 + 33}{6} = 11$ ; Sacha : $\\dfrac{32 + 12 + 45}{6} = \\dfrac{89}{6} \\approx 14{,}83$.
+
+**3.** Sans parenthèses, la division est prioritaire et ne porte que sur 3\\*D2 : le tableur calcule $2 \\times 14 + 18 + \\dfrac{3 \\times 12}{6} = 28 + 18 + 6 = 52$. Il faut des parenthèses autour de la somme.
+
+**4.** \`=MOYENNE(B2:B4)\`, qui affiche $\\dfrac{14 + 9 + 16}{3} = 13$.`
+    },
+    {
+      id: "3T1-ds-05",
+      title: "Le relevé des températures",
+      difficulty: 1,
+      points: 4,
+      statement: `Chaque matin d'une semaine d'hiver, Noé relève la température extérieure (en °C) et la saisit dans une feuille de calcul :
+
+|   | A | B | C | D | E | F | G | H | I |
+|:---:|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| **1** | Jour | Lun | Mar | Mer | Jeu | Ven | Sam | Dim | Moyenne |
+| **2** | Température | $4$ | $7$ | $-2$ | $0$ | $5$ | $9$ | $3$ | |
+
+1. Quelle est la référence de la cellule qui contient la température du jeudi ?
+2. Quelle formule faut-il saisir en I2 pour calculer la température moyenne de la semaine ? Quel nombre s'affiche (arrondi au centième) ?
+3. Écrire une formule qui calcule l'étendue des températures de la semaine, puis donner le nombre affiché.
+4. Noé a d'abord saisi en I2 la formule \`=MOYENNE(B2;H2)\`. Quel nombre s'affichait ? Expliquer son erreur.`,
+      solution: `**1.** Le jeudi est dans la colonne E, sur la ligne 2 : la cellule **E2** (elle contient $0$).
+
+**2.** \`=MOYENNE(B2:H2)\`. La somme des températures est $4 + 7 - 2 + 0 + 5 + 9 + 3 = 26$, donc la cellule affiche $\\dfrac{26}{7} \\approx 3{,}71$ °C.
+
+**3.** \`=MAX(B2:H2)-MIN(B2:H2)\` affiche $9 - (-2) = 11$ °C.
+
+**4.** Avec le point-virgule, la formule ne prend que les deux cellules B2 et H2 : elle affiche $\\dfrac{4 + 3}{2} = 3{,}5$. Il fallait écrire deux-points (\`B2:H2\`) pour prendre toute la plage de B2 à H2.`
+    },
+    {
+      id: "3T1-ds-06",
+      title: "Convertir des vitesses",
+      difficulty: 1,
+      points: 4,
+      statement: `Pour convertir une vitesse de km/h en m/s, on la divise par $3{,}6$. Léo prépare la feuille de calcul suivante :
+
+|   | A | B |
+|:---:|:---:|:---:|
+| **1** | Vitesse (km/h) | Vitesse (m/s) |
+| **2** | $36$ | |
+| **3** | $54$ | |
+| **4** | $90$ | |
+| **5** | $108$ | |
+| **6** | $130$ | |
+
+1. Quelle formule Léo doit-il saisir en B2 pour pouvoir la recopier jusqu'en B6 ?
+2. Quelle formule se trouve alors dans la cellule B5 ?
+3. Quels nombres s'affichent dans les cellules B2 à B6 (arrondis au centième si nécessaire) ?
+4. La vitesse en m/s est-elle proportionnelle à la vitesse en km/h ? Justifier.
+5. Un guépard court à $30$ m/s. Quelle est sa vitesse en km/h ?`,
+      solution: `**1.** \`=A2/3,6\`.
+
+**2.** En recopiant de B2 à B5, on descend de $3$ lignes : B5 contient \`=A5/3,6\`.
+
+**3.** B2 : $\\dfrac{36}{3{,}6} = 10$ ; B3 : $15$ ; B4 : $25$ ; B5 : $30$ ; B6 : $\\dfrac{130}{3{,}6} \\approx 36{,}11$.
+
+**4.** Oui : on obtient chaque vitesse en m/s en divisant la vitesse en km/h par le même nombre $3{,}6$ (c'est-à-dire en la multipliant par $\\dfrac{1}{3{,}6}$). C'est une situation de proportionnalité.
+
+**5.** On fait l'opération inverse : $30 \\times 3{,}6 = 108$ km/h (on le lit d'ailleurs sur la ligne 5).`
+    },
+    {
+      id: "3T1-ds-07",
+      title: "La facture d'électricité",
+      difficulty: 2,
+      points: 5,
+      statement: `Un fournisseur d'électricité facture chaque mois un abonnement fixe et un prix par kilowattheure (kWh) consommé. Ces deux tarifs sont saisis une seule fois dans la feuille de calcul :
+
+|   | A | B |
+|:---:|:---|:---:|
+| **1** | Abonnement mensuel (€) | $12{,}50$ |
+| **2** | Prix du kWh (€) | $0{,}25$ |
+| **3** | | |
+| **4** | Consommation (kWh) | Montant (€) |
+| **5** | $100$ | |
+| **6** | $200$ | |
+| **7** | $350$ | |
+| **8** | $500$ | |
+
+1. Un élève saisit en B5 la formule \`=B1+A5*B2\`. Quel nombre s'affiche en B5 ?
+2. Il recopie cette formule jusqu'en B8. Quelle formule obtient-il en B6 ? Pourquoi le résultat est-il faux ?
+3. Corriger la formule de B5 pour qu'elle puisse être recopiée vers le bas. Quels nombres s'affichent alors de B5 à B8 ?
+4. On note $x$ la consommation en kWh et $M(x)$ le montant en euros. Exprimer $M(x)$ en fonction de $x$. De quel type de fonction s'agit-il ?
+5. Le prix du kWh passe à $0{,}28$ €. Quelle seule modification faut-il faire dans la feuille ? Quel est alors le montant pour $350$ kWh ?`,
+      solution: `**1.** $12{,}50 + 100 \\times 0{,}25 = 12{,}50 + 25 = 37{,}50$ €.
+
+**2.** En descendant d'une ligne, tous les numéros de ligne augmentent : B6 contient \`=B2+A6*B3\`. Or B2 contient le prix du kWh (et non l'abonnement) et B3 est vide : la cellule affiche $0{,}25 + 200 \\times 0 = 0{,}25$, ce qui est faux.
+
+**3.** Il faut figer les deux tarifs avec le symbole dollar : \`=$B$1+A5*$B$2\`.
+B5 : $37{,}50$ € ; B6 : $12{,}50 + 50 = 62{,}50$ € ; B7 : $12{,}50 + 87{,}50 = 100$ € ; B8 : $12{,}50 + 125 = 137{,}50$ €.
+
+**4.** $M(x) = 0{,}25x + 12{,}5$ : c'est une **fonction affine** (de coefficient $0{,}25$ et d'ordonnée à l'origine $12{,}5$) ; elle n'est pas linéaire, à cause de l'abonnement.
+
+**5.** Il suffit de remplacer le contenu de B2 par $0{,}28$ : toutes les formules utilisent \`$B$2\` et se mettent à jour. Pour $350$ kWh : $12{,}50 + 350 \\times 0{,}28 = 12{,}50 + 98 = 110{,}50$ €.`
+    },
+    {
+      id: "3T1-ds-08",
+      title: "Fréquences et diagramme circulaire",
+      difficulty: 2,
+      points: 5,
+      statement: `On a demandé aux $40$ élèves de deux classes leur moyen de transport pour venir au collège.
+
+|   | A | B | C | D |
+|:---:|:---|:---:|:---:|:---:|
+| **1** | Transport | Effectif | Fréquence | Angle (°) |
+| **2** | Bus | $12$ | | |
+| **3** | Vélo | $5$ | | |
+| **4** | Voiture | $8$ | | |
+| **5** | À pied | $15$ | | |
+| **6** | Total | | | |
+
+1. Quelle formule saisir en B6 pour calculer l'effectif total ?
+2. On veut saisir en C2 une formule que l'on recopiera jusqu'en C5 pour obtenir les fréquences. Expliquer pourquoi la formule \`=B2/B6\` ne convient pas, puis écrire une formule correcte.
+3. Quels nombres s'affichent dans les cellules C2 à C5 ? Que vaut leur somme ?
+4. Pour construire un diagramme circulaire, on calcule dans la colonne D l'angle de chaque secteur. Quelle formule saisir en D2 ? Quels angles obtient-on ?
+5. Quel pourcentage des élèves ne vient ni en bus ni en voiture ?`,
+      solution: `**1.** \`=SOMME(B2:B5)\`, qui affiche $12 + 5 + 8 + 15 = 40$.
+
+**2.** En recopiant \`=B2/B6\` vers le bas, on obtiendrait \`=B3/B7\` en C3 : la cellule B7 est vide, ce qui provoque une erreur de division par zéro. Il faut figer l'effectif total : \`=B2/$B$6\`.
+
+**3.** C2 : $\\dfrac{12}{40} = 0{,}3$ ; C3 : $\\dfrac{5}{40} = 0{,}125$ ; C4 : $\\dfrac{8}{40} = 0{,}2$ ; C5 : $\\dfrac{15}{40} = 0{,}375$.
+Leur somme vaut $0{,}3 + 0{,}125 + 0{,}2 + 0{,}375 = 1$, comme toujours pour des fréquences.
+
+**4.** L'angle d'un secteur est proportionnel à la fréquence (le disque entier fait $360^\\circ$) : \`=C2*360\` en D2, recopiée vers le bas. On obtient $108^\\circ$, $45^\\circ$, $72^\\circ$ et $135^\\circ$ (de somme $360^\\circ$).
+
+**5.** Ni bus ni voiture : vélo ou à pied, soit $5 + 15 = 20$ élèves sur $40$, c'est-à-dire $0{,}125 + 0{,}375 = 0{,}5$ : **$50\\,\\%$** des élèves.`
+    },
+    {
+      id: "3T1-ds-09",
+      title: "Images et antécédents au tableur",
+      difficulty: 2,
+      points: 5,
+      statement: `On considère la fonction $f$ définie par $f(x) = x^2 - 3x - 4$. On a commencé la feuille de calcul suivante :
+
+|   | A | B | C | D | E | F | G | H |
+|:---:|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| **1** | $x$ | $-2$ | $-1$ | $0$ | $1$ | $2$ | $3$ | $4$ |
+| **2** | $f(x)$ | | | | | | | |
+
+1. Un élève a saisi en B2 la formule \`=B1^2-3B1-4\`. Le tableur affiche une erreur. Pourquoi ? Écrire la formule correcte.
+2. La formule de B2 est recopiée vers la droite jusqu'en H2. Quelle formule contient la cellule E2 ?
+3. Compléter la ligne 2 du tableau.
+4. Donner deux antécédents de $0$ par la fonction $f$.
+5. Résoudre l'équation $f(x) = -6$ à l'aide du tableau, puis vérifier par le calcul que les solutions trouvées conviennent.`,
+      solution: `**1.** Le signe de multiplication est obligatoire dans un tableur : \`3B1\` n'a pas de sens. La formule correcte est \`=B1^2-3*B1-4\`.
+
+**2.** En allant de B2 à E2, on avance de $3$ colonnes : E2 contient \`=E1^2-3*E1-4\`.
+
+**3.**
+
+| $x$ | $-2$ | $-1$ | $0$ | $1$ | $2$ | $3$ | $4$ |
+|---|---|---|---|---|---|---|---|
+| $f(x)$ | $6$ | $0$ | $-4$ | $-6$ | $-6$ | $-4$ | $0$ |
+
+Par exemple : $f(-2) = (-2)^2 - 3 \\times (-2) - 4 = 4 + 6 - 4 = 6$.
+
+**4.** On lit $f(-1) = 0$ et $f(4) = 0$ : $-1$ et $4$ sont deux antécédents de $0$.
+
+**5.** Le tableau donne $f(1) = -6$ et $f(2) = -6$ : les nombres $1$ et $2$ sont solutions de $f(x) = -6$.
+Vérification : $1^2 - 3 \\times 1 - 4 = 1 - 3 - 4 = -6$ et $2^2 - 3 \\times 2 - 4 = 4 - 6 - 4 = -6$.`
+    },
+    {
+      id: "3T1-ds-10",
+      title: "Remise ou frais de port ?",
+      difficulty: 3,
+      points: 5,
+      statement: `Un site de vente en ligne applique la règle suivante : pour une commande d'au moins $100$ €, une remise de $15\\,\\%$ est accordée ; sinon, $6$ € de frais de port sont ajoutés. Le montant des articles est saisi dans la colonne A, et on saisit en B2 :
+
+\`=SI(A2>=100;A2*0,85;A2+6)\`
+
+|   | A | B |
+|:---:|:---:|:---:|
+| **1** | Montant des articles (€) | Prix payé (€) |
+| **2** | $40$ | |
+| **3** | $95$ | |
+| **4** | $100$ | |
+| **5** | $150$ | |
+
+1. Expliquer le rôle de chacune des trois parties de la formule.
+2. La formule est recopiée jusqu'en B5. Quels nombres s'affichent dans les cellules B2 à B5 ?
+3. Que remarque-t-on en comparant les lignes 3 et 4 ?
+4. Inès a choisi des articles pour $82$ €. A-t-elle intérêt à ajouter un article à $18$ € ? Justifier.
+5. Pour quels montants $x$ inférieurs à $100$ € vaut-il mieux compléter sa commande jusqu'à $100$ € exactement ? Justifier par une inéquation.`,
+      solution: `**1.** \`A2>=100\` est la condition (le montant vaut au moins $100$ €) ; \`A2*0,85\` est le prix payé si la condition est vraie (baisser de $15\\,\\%$, c'est multiplier par $0{,}85$) ; \`A2+6\` est le prix payé sinon (frais de port ajoutés).
+
+**2.** B2 : $40 < 100$, donc $40 + 6 = 46$ ; B3 : $95 + 6 = 101$ ; B4 : $100 \\times 0{,}85 = 85$ ; B5 : $150 \\times 0{,}85 = 127{,}50$.
+
+**3.** Une commande de $95$ € coûte $101$ €, alors qu'une commande de $100$ € ne coûte que $85$ € : en achetant plus, on paie moins !
+
+**4.** Sans l'article : $82 + 6 = 88$ €. Avec l'article : $82 + 18 = 100$ €, donc elle paie $100 \\times 0{,}85 = 85$ €. Elle a intérêt à l'ajouter : elle paiera $3$ € de moins et aura un article de plus.
+
+**5.** Pour un montant $x < 100$, on paie $x + 6$ ; en complétant jusqu'à $100$ €, on paie $85$ €. Compléter est avantageux lorsque $x + 6 > 85$, soit $x > 79$. Pour les montants compris strictement entre $79$ € et $100$ €, il vaut mieux compléter sa commande jusqu'à $100$ € (pour $79$ €, les deux prix sont égaux).`
+    },
+    {
+      id: "3T1-ds-11",
+      title: "Moyennes avec des coefficients",
+      difficulty: 3,
+      points: 5,
+      statement: `Un professeur saisit les coefficients de ses évaluations sur la ligne 1, une seule fois, et les notes de ses élèves en dessous.
+
+|   | A | B | C | D | E |
+|:---:|:---|:---:|:---:|:---:|:---:|
+| **1** | Coefficient | $2$ | $3$ | $1$ | |
+| **2** | Élève | DS 1 | DS 2 | DM | Moyenne |
+| **3** | Léa | $12$ | $9$ | $15$ | |
+| **4** | Tom | $8$ | $11$ | $6$ | |
+| **5** | Zoé | $15$ | $14$ | $18$ | |
+
+1. Expliquer pourquoi la formule \`=(B3*B1+C3*C1+D3*D1)/6\`, saisie en E3, donne bien la moyenne de Léa, mais pas celle de Tom une fois recopiée en E4.
+2. Écrire une formule à saisir en E3 qui puisse être recopiée jusqu'en E5.
+3. Calculer les moyennes affichées en E3, E4 et E5 (arrondies au centième).
+4. On saisit en F3 la formule \`=SI(E3>=10;"Objectif atteint";"À renforcer")\`, recopiée jusqu'en F5. Qu'affichent les cellules F3 à F5 ?
+5. Tom peut refaire son DM. Quelle note doit-il obtenir, au minimum, pour que la cellule F4 affiche « Objectif atteint » ?`,
+      solution: `**1.** En E3, la formule calcule $\\dfrac{12 \\times 2 + 9 \\times 3 + 15 \\times 1}{6} = \\dfrac{66}{6} = 11$ : c'est bien la moyenne de Léa. Recopiée en E4, elle devient \`=(B4*B2+C4*C2+D4*D2)/6\` : les coefficients de la ligne 1 sont remplacés par le contenu de la ligne 2 (du texte), et le calcul est faux.
+
+**2.** On fige la ligne des coefficients : \`=(B3*$B$1+C3*$C$1+D3*$D$1)/6\` (on peut aussi diviser par \`SOMME($B$1:$D$1)\`).
+
+**3.** Léa : $\\dfrac{24 + 27 + 15}{6} = 11$ ; Tom : $\\dfrac{16 + 33 + 6}{6} = \\dfrac{55}{6} \\approx 9{,}17$ ; Zoé : $\\dfrac{30 + 42 + 18}{6} = 15$.
+
+**4.** F3 : « Objectif atteint » ($11 \\geqslant 10$) ; F4 : « À renforcer » ($9{,}17 < 10$) ; F5 : « Objectif atteint ».
+
+**5.** Avec une note $d$ au DM, la moyenne de Tom est $\\dfrac{16 + 33 + d}{6} = \\dfrac{49 + d}{6}$. On veut $\\dfrac{49 + d}{6} \\geqslant 10$, soit $49 + d \\geqslant 60$, soit $d \\geqslant 11$. Tom doit obtenir au moins **11** à son DM.`
+    },
+    {
+      id: "3T1-ds-12",
+      title: "Le forfait téléphonique",
+      difficulty: 3,
+      points: 5,
+      statement: `Un forfait téléphonique coûte $20$ € par mois et comprend $10$ Go de données. Chaque Go supplémentaire est facturé $2{,}50$ €. Dans une feuille de calcul, la colonne A contient la consommation du mois (en Go) et on saisit en B2 :
+
+\`=SI(A2<=10;20;20+2,5*(A2-10))\`
+
+1. Que représente le calcul \`A2-10\` dans cette formule ?
+2. La formule est recopiée vers le bas. Quels nombres s'affichent en face des consommations $6$, $10$, $14$ et $18$ Go ?
+3. Le mois dernier, Malo a payé $37{,}50$ €. Quelle a été sa consommation ? Justifier par une équation.
+4. Un forfait « illimité » coûte $35$ € par mois. À partir de quelle consommation est-il plus avantageux que le premier forfait ? Justifier.
+5. Écrire une formule à saisir en C2 qui affiche le texte « illimité » lorsque le forfait illimité est strictement moins cher, et « classique » sinon.`,
+      solution: `**1.** \`A2-10\` est le nombre de Go consommés **au-delà** des $10$ Go compris dans le forfait : ce sont les Go facturés $2{,}50$ € chacun.
+
+**2.** $6 \\leqslant 10$ et $10 \\leqslant 10$ : $20$ € dans les deux cas. Pour $14$ Go : $20 + 2{,}5 \\times 4 = 30$ €. Pour $18$ Go : $20 + 2{,}5 \\times 8 = 40$ €.
+
+**3.** Malo a payé plus de $20$ €, donc il a dépassé $10$ Go. On résout $20 + 2{,}5(x - 10) = 37{,}5$ : $2{,}5(x - 10) = 17{,}5$, donc $x - 10 = 7$ et $x = 17$. Il a consommé **17 Go**.
+
+**4.** Jusqu'à $10$ Go, le forfait classique ($20$ €) est le moins cher. Au-delà, le forfait illimité est plus avantageux lorsque $20 + 2{,}5(x - 10) > 35$, soit $2{,}5(x - 10) > 15$, soit $x - 10 > 6$, soit $x > 16$. Le forfait illimité est plus avantageux **au-delà de 16 Go** (pour $16$ Go, les deux coûtent $35$ €).
+
+**5.** \`=SI(B2>35;"illimité";"classique")\` (le prix du forfait classique est en B2).`
+    },
+    {
+      id: "3T1-ds-13",
+      title: "Doubler son capital",
+      difficulty: 4,
+      points: 6,
+      statement: `On place $2\\,000$ € à intérêts composés : chaque année, le capital augmente d'un même pourcentage, appelé taux, saisi dans la cellule E1 (au départ, E1 contient $5\\,\\%$, c'est-à-dire $0{,}05$).
+
+|   | A | B | C | D | E |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| **1** | Année | Capital (€) | | Taux | $5\\,\\%$ |
+| **2** | $0$ | $2\\,000$ | | | |
+| **3** | $1$ | | | | |
+| **4** | $2$ | | | | |
+
+1. Quelle formule saisir en B3 pour qu'en la recopiant vers le bas, on obtienne le capital de chaque année ? Justifier la présence du symbole dollar.
+2. Calculer les nombres affichés en B3 et B4.
+3. Exprimer le capital au bout de $n$ années en fonction de $n$.
+4. On donne $1{,}05^{14} \\approx 1{,}980$ et $1{,}05^{15} \\approx 2{,}079$. Au bout de combien d'années le capital aura-t-il doublé pour la première fois ?
+5. On remplace le contenu de E1 par $3\\,\\%$. Pourquoi n'est-il pas nécessaire de modifier les formules ? Sachant que $1{,}03^{23} \\approx 1{,}974$ et $1{,}03^{24} \\approx 2{,}033$, au bout de combien d'années le capital aura-t-il doublé ?
+6. Les banquiers utilisent la « règle de 72 » : le nombre d'années nécessaires pour doubler un capital est environ $\\dfrac{72}{t}$, où $t$ est le taux en pourcentage. Cette règle donne-t-elle de bons résultats pour $t = 5$ et $t = 3$ ?`,
+      solution: `**1.** \`=B2*(1+$E$1)\` : augmenter de $5\\,\\%$, c'est multiplier par $1 + 0{,}05$. Le taux est toujours dans la cellule E1 : il faut la figer, sinon, en recopiant, E1 deviendrait E2, E3… (cellules vides, comptées comme $0$).
+
+**2.** B3 : $2\\,000 \\times 1{,}05 = 2\\,100$ € ; B4 : $2\\,100 \\times 1{,}05 = 2\\,205$ €.
+
+**3.** Chaque année, le capital est multiplié par $1{,}05$ : au bout de $n$ années, il vaut $2\\,000 \\times 1{,}05^n$.
+
+**4.** Le capital a doublé lorsque $2\\,000 \\times 1{,}05^n \\geqslant 4\\,000$, c'est-à-dire $1{,}05^n \\geqslant 2$. Comme $1{,}05^{14} \\approx 1{,}980 < 2$ et $1{,}05^{15} \\approx 2{,}079 > 2$, le capital double pour la première fois au bout de **15 ans** (il vaut alors environ $4\\,158$ €).
+
+**5.** Toutes les formules utilisent la référence absolue \`$E$1\` : elles se recalculent automatiquement avec le nouveau taux. Comme $1{,}03^{23} \\approx 1{,}974 < 2$ et $1{,}03^{24} \\approx 2{,}033 > 2$, le capital double au bout de **24 ans**.
+
+**6.** Pour $t = 5$ : $\\dfrac{72}{5} = 14{,}4$, proche des $15$ ans trouvés (le capital double entre la 14e et la 15e année). Pour $t = 3$ : $\\dfrac{72}{3} = 24$, exactement le résultat trouvé. La règle donne de bonnes approximations.`
+    },
+    {
+      id: "3T1-ds-14",
+      title: "Trois offres de location",
+      difficulty: 4,
+      points: 6,
+      statement: `Une agence loue des vélos électriques avec trois formules :
+* formule A : $15$ € par jour ;
+* formule B : $40$ € de frais de dossier, puis $5$ € par jour ;
+* formule C : un forfait de $90$ €, quelle que soit la durée (jusqu'à $30$ jours).
+
+Dans une feuille de calcul, la colonne A contient le nombre de jours $n$ (de $1$ à $30$, à partir de A2) et les colonnes B, C et D le prix de chaque formule.
+
+1. Écrire les formules à saisir en B2, C2 et D2 avant de les recopier vers le bas.
+2. Calculer le prix de chaque formule pour $4$ jours, puis pour $10$ jours.
+3. Déterminer, par le calcul, pour quelles durées la formule A est strictement moins chère que la formule B, puis pour quelles durées la formule B est strictement moins chère que la formule C.
+4. En déduire la formule la plus avantageuse selon le nombre de jours de location.
+5. Quelle formule saisir en E2 pour afficher le prix le plus bas des trois formules ?`,
+      solution: `**1.** B2 : \`=15*A2\` ; C2 : \`=40+5*A2\` ; D2 : $90$ (on peut saisir le nombre 90, ou la formule \`=90\`).
+
+**2.** Pour $4$ jours : A : $60$ € ; B : $40 + 20 = 60$ € ; C : $90$ €.
+Pour $10$ jours : A : $150$ € ; B : $40 + 50 = 90$ € ; C : $90$ €.
+
+**3.** A est moins chère que B lorsque $15n < 40 + 5n$, soit $10n < 40$, soit $n < 4$ : pour $1$, $2$ ou $3$ jours.
+B est moins chère que C lorsque $40 + 5n < 90$, soit $5n < 50$, soit $n < 10$ : de $1$ à $9$ jours.
+
+**4.** On compare aussi A et C : $15n < 90$ lorsque $n < 6$.
+* De $1$ à $3$ jours : la formule **A** est la moins chère.
+* Pour $4$ jours : A et B coûtent $60$ €.
+* De $5$ à $9$ jours : la formule **B** est la moins chère.
+* Pour $10$ jours : B et C coûtent $90$ €.
+* À partir de $11$ jours : la formule **C** est la moins chère.
+
+**5.** \`=MIN(B2:D2)\`, recopiée vers le bas.`
+    },
+    {
+      id: "3T1-ds-15",
+      title: "Frères et sœurs : une moyenne au tableur",
+      difficulty: 4,
+      points: 6,
+      statement: `On a demandé à $25$ élèves combien ils ont de frères et sœurs. Les résultats sont saisis dans une feuille de calcul :
+
+|   | A | B | C |
+|:---:|:---:|:---:|:---:|
+| **1** | Nombre de frères et sœurs | Effectif | Produit |
+| **2** | $0$ | $4$ | |
+| **3** | $1$ | $9$ | |
+| **4** | $2$ | $7$ | |
+| **5** | $3$ | $3$ | |
+| **6** | $4$ | $2$ | |
+| **7** | Total | | |
+
+1. Quelles formules saisir en B7, en C2 (à recopier jusqu'en C6) et en C7 ? Quels nombres s'affichent en B7 et C7 ?
+2. Écrire une formule qui calcule le nombre moyen de frères et sœurs, puis donner le résultat.
+3. Un élève propose la formule \`=MOYENNE(A2:A6)\`. Quel nombre affiche-t-elle ? Expliquer pourquoi ce n'est pas la moyenne de la série.
+4. Déterminer la médiane de la série. Justifier.
+5. Quel pourcentage des élèves ont au moins deux frères et sœurs ?
+6. Combien d'élèves ayant $4$ frères et sœurs faudrait-il ajouter au groupe pour que le nombre moyen de frères et sœurs soit égal à $2$ ?`,
+      solution: `**1.** B7 : \`=SOMME(B2:B6)\`, qui affiche $25$. C2 : \`=A2*B2\`, recopiée jusqu'en C6 ($0$ ; $9$ ; $14$ ; $9$ ; $8$). C7 : \`=SOMME(C2:C6)\`, qui affiche $0 + 9 + 14 + 9 + 8 = 40$.
+
+**2.** \`=C7/B7\` affiche $\\dfrac{40}{25} = 1{,}6$ : en moyenne, un élève a $1{,}6$ frère ou sœur.
+
+**3.** Elle affiche $\\dfrac{0 + 1 + 2 + 3 + 4}{5} = 2$. C'est la moyenne des cinq **valeurs possibles**, chacune comptée une seule fois : elle ne tient pas compte des effectifs (par exemple, $9$ élèves ont $1$ frère ou sœur). La moyenne de la série est une moyenne pondérée par les effectifs.
+
+**4.** Il y a $25$ valeurs : la médiane est la $13^\\text{e}$ valeur de la série rangée dans l'ordre croissant. Les $4$ premières valeurs valent $0$ et les valeurs de rang $5$ à $13$ valent $1$ : la médiane est **1**.
+
+**5.** $7 + 3 + 2 = 12$ élèves ont au moins deux frères et sœurs, soit $\\dfrac{12}{25} = 0{,}48 = 48\\,\\%$.
+
+**6.** Si l'on ajoute $k$ élèves ayant $4$ frères et sœurs, la moyenne devient $\\dfrac{40 + 4k}{25 + k}$. On résout $\\dfrac{40 + 4k}{25 + k} = 2$ : $40 + 4k = 50 + 2k$, donc $2k = 10$ et $k = 5$. Il faudrait ajouter **5 élèves** (vérification : $\\dfrac{60}{30} = 2$).`
+    },
+    {
+      id: "3T1-ds-16",
+      title: "Les nombres triangulaires",
+      difficulty: 4,
+      points: 6,
+      statement: `On a préparé la feuille de calcul suivante. La cellule B1 contient $0$, la colonne A contient les entiers $1, 2, 3, \\ldots$ à partir de A2, et on a saisi en B2 la formule \`=B1+A2\`, recopiée vers le bas.
+
+|   | A | B | C |
+|:---:|:---:|:---:|:---:|
+| **1** | $n$ | $0$ | |
+| **2** | $1$ | | |
+| **3** | $2$ | | |
+| **4** | $3$ | | |
+| **5** | $4$ | | |
+| **6** | $5$ | | |
+| **7** | $6$ | | |
+
+1. Quelle formule contient la cellule B5 ? Quels nombres s'affichent dans les cellules B2 à B7 ?
+2. Expliquer pourquoi le nombre affiché dans la colonne B, sur la ligne de $n$, est égal à $1 + 2 + \\cdots + n$.
+3. On saisit en C2 la formule \`=A2*(A2+1)/2\`, recopiée vers le bas. Vérifier que les colonnes B et C affichent les mêmes nombres jusqu'à la ligne 7.
+4. Démontrer que, pour tout entier $n \\geqslant 1$, $1 + 2 + \\cdots + n = \\dfrac{n(n+1)}{2}$. On pourra écrire la somme $S$ deux fois, l'une dans l'ordre croissant et l'autre dans l'ordre décroissant, puis les additionner terme à terme.
+5. Quel est le plus petit entier $n$ tel que $1 + 2 + \\cdots + n$ dépasse $1\\,000$ ? Justifier.`,
+      solution: `**1.** En recopiant de B2 à B5, on descend de $3$ lignes : B5 contient \`=B4+A5\`. On obtient :
+
+| $n$ | $1$ | $2$ | $3$ | $4$ | $5$ | $6$ |
+|---|---|---|---|---|---|---|
+| Colonne B | $1$ | $3$ | $6$ | $10$ | $15$ | $21$ |
+
+**2.** Chaque cellule de la colonne B ajoute au nombre de la ligne précédente l'entier $n$ de sa ligne. Partant de $0$, on ajoute successivement $1$, $2$, $3$… : sur la ligne de $n$, on a calculé $1 + 2 + \\cdots + n$.
+
+**3.** Par exemple, pour $n = 6$ : $\\dfrac{6 \\times 7}{2} = 21$ ; pour $n = 4$ : $\\dfrac{4 \\times 5}{2} = 10$. On obtient de même $1$, $3$, $6$ et $15$ : les deux colonnes coïncident.
+
+**4.** On écrit $S = 1 + 2 + \\cdots + (n-1) + n$ et $S = n + (n-1) + \\cdots + 2 + 1$. En additionnant terme à terme, chaque paire vaut $1 + n = 2 + (n - 1) = \\cdots = n + 1$, et il y a $n$ paires : $2S = n(n+1)$, donc $S = \\dfrac{n(n+1)}{2}$.
+
+**5.** Pour $n = 44$ : $\\dfrac{44 \\times 45}{2} = 990 \\leqslant 1\\,000$. Pour $n = 45$ : $\\dfrac{45 \\times 46}{2} = 1\\,035 > 1\\,000$. Comme la somme augmente avec $n$, le plus petit entier cherché est $n = 45$.`
     }
   ]
 });

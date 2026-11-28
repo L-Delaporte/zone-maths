@@ -15,3 +15,6 @@ scripts/tests/e2e_shots/
 
 # Worktrees des agents Claude Code
 .claude/
+
+# Dépendances des scripts de construction (npm install dans scripts/)
+scripts/node_modules/
