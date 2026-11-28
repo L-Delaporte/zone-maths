@@ -325,6 +325,8 @@ window.MathsPremiereVoiesGenerators = {
   },
 
   gen_1TC2(tier) {
+    const g4 = this._g4X('1TC2', tier, [4, 4, 3, 3][tier - 1]); // lectures graphiques (figures)
+    if (g4) return g4;
     const T = '1TC2';
     const I = (x) => this._int(x);
     const D = (x, k = 4) => this.dec(x, k);
@@ -1021,6 +1023,8 @@ window.MathsPremiereVoiesGenerators = {
   ],
 
   gen_1TC4(tier) {
+    const g4 = this._g4X('1TC4', tier, [4, 3, 3, 3][tier - 1]); // lectures graphiques (figures)
+    if (g4) return g4;
     const T = '1TC4';
     const I = (x) => this._int(x);
     const D = (x) => this.dec(x, 4);
@@ -1336,6 +1340,8 @@ window.MathsPremiereVoiesGenerators = {
   },
 
   gen_1TC5(tier) {
+    const g4 = this._g4X('1TC5', tier, 4); // lectures graphiques (figures)
+    if (g4) return g4;
     const T = '1TC5';
     const D = (x) => this.dec(x, 4);
     const I = (x) => this._int(x);
@@ -1643,6 +1649,8 @@ window.MathsPremiereVoiesGenerators = {
   ],
 
   gen_1TC6(tier) {
+    const g4 = this._g4X('1TC6', tier, 4); // lectures graphiques (figures)
+    if (g4) return g4;
     const T = '1TC6';
     const D = (x) => { const [i, d] = this.dec(x, 6).split('{,}'); return i.replace(/\B(?=(\d{3})+(?!\d))/g, '\\,') + (d ? `{,}${d}` : ''); };
     const I = D;
@@ -3160,6 +3168,8 @@ window.MathsPremiereVoiesGenerators = {
   _1T4_xprod(k, facs) { return window.MathsLyceeGenerators._xprod(k, facs); },
 
   gen_1T4(tier) {
+    const g4 = this._g4X('1T4', tier, 3); // lectures graphiques (figures)
+    if (g4) return g4;
     const T = '1T4';
     const N = (x) => this.dec(x, 4);
     const I = (x) => this._int(x);
@@ -3282,7 +3292,7 @@ window.MathsPremiereVoiesGenerators = {
       if (fam === 1) {
         const a = this.randChoice([1, 1, 2, -1, -2, 3]);
         const x1 = this.randChoice([1, -1, 2, -2]);
-        let x2 = this.randNonZero(-6, 6); if (x2 === x1) x2 = -3 * x1;
+        let x2 = this.randNonZero(-6, 6); if (x2 === x1 || x2 === -x1) x2 = -3 * x1; // x2 = -x1 : le distracteur (x + x1)(x + x2) serait égal à la réponse
         const b = -a * (x1 + x2); const c = a * x1 * x2;
         const full = this._1T4_xprod(a, [[1, -x1], [1, -x2]]);
         return this._xa([full.plain, 'Écrire la forme factorisée.', null, 'factorisation'], T, 3, 'Factoriser connaissant une racine',
@@ -3418,6 +3428,8 @@ window.MathsPremiereVoiesGenerators = {
   ],
 
   gen_1T5(tier) {
+    const g4 = this._g4X('1T5', tier, 3); // lectures graphiques (figures)
+    if (g4) return g4;
     const T = '1T5';
     const px = (cs) => this._1T5_px(cs);
     const D = (x) => this.dec(x, 4);
@@ -3697,6 +3709,8 @@ window.MathsPremiereVoiesGenerators = {
   _1T6_eq(a, b) { return `y = ${this._1T5_px([a, b])}`; },
 
   gen_1T6(tier) {
+    const g4 = this._g4X('1T6', tier, 3); // lectures graphiques (figures)
+    if (g4) return g4;
     const T = '1T6';
     const D = (x) => this.dec(x, 4);
     const fam = this.randInt(0, 2);
@@ -4194,6 +4208,479 @@ window.MathsPremiereVoiesGenerators = {
       'On écrit la formule des probabilités totales $P(B) = P(A) \\times P_A(B) + P(\\overline{A}) \\times P_{\\overline{A}}(B)$, où la seule inconnue est $P_{\\overline{A}}(B)$.',
       `Commence par $P(A \\cap B) = ${D(a / 100)} \\times ${D(b / 100)}$, puis déduis-en $P(\\overline{A} \\cap B)$.`,
       `$P(A \\cap B) = ${D(pAB)}$, donc $P(\\overline{A} \\cap B) = ${D(pB)} - ${D(pAB)} = ${D(this._r(pB - pAB))}$. Comme $P(\\overline{A}) = ${D(this._r(1 - a / 100))}$, on obtient $P_{\\overline{A}}(B) = \\frac{${D(this._r(pB - pAB))}}{${D(this._r(1 - a / 100))}} = ${D(c / 100)}$.`
+    );
+  },
+
+  // =========================================================================
+  // Lectures graphiques (figures) : paraboles (1T4, 1TC5), tangente et signe de f' (1T5),
+  // nuages de points et droites d'ajustement (1T6, 1TC2), suites représentées par des points (1TC4, 1TC6).
+  // Tout ce qui est lu tombe sur un nœud du quadrillage. Le libellé (aria-label) de chaque figure décrit
+  // exactement ce qui est tracé : il sert aux lecteurs d'écran et au recalcul indépendant des tests
+  // (scripts/tests/lycee_verify_figuresVoies.js). Figures de lyceeGenerators.js (_figParab, _figOne…)
+  // appelées sur window.MathsLyceeGenerators ; repère à graduations libres : _g4Plot.
+  // _g4X(ch, tier, nOld) tire une famille de _G4X avec la probabilité names / (names + nOld),
+  // nOld = nombre de familles historiques du palier (même principe que _lyX).
+  // =========================================================================
+  _G4X: {
+    '1T4': { 1: ['_g4ParTaux'], 2: ['_g4ParIneq'], 3: ['_g4ParFac'] },
+    '1T5': { 1: ['_g4TanNb'], 2: ['_g4TanEq'], 3: ['_g4DerSig'] },
+    '1T6': { 1: ['_g4NuaG'], 2: ['_g4AjEst'], 3: ['_g4AjEq'] },
+    '1TC2': { 1: ['_g4NuaG'], 2: ['_g4AjEst'], 3: ['_g4AjEq'] },
+    '1TC4': { 1: ['_g4LinR'], 2: ['_g4LinTerme'] },
+    '1TC5': { 1: ['_g4ParSom'], 2: ['_g4ParIneq'], 3: ['_g4ParFac'] },
+    '1TC6': { 1: ['_g4Nature'], 2: ['_g4GeoNext'] }
+  },
+  _g4X(ch, tier, nOld) {
+    const names = ((this._G4X || {})[ch] || {})[tier];
+    if (!names || !names.length || !window.MathsLyceeGenerators || !window.MathsLyceeGenerators._figParab) return null;
+    if (nOld > 0 && Math.random() >= names.length / (names.length + nOld)) return null;
+    return this[this.randChoice(names)](ch, tier);
+  },
+  _g4L() { return window.MathsLyceeGenerators; },
+  /** nombre entre parenthèses s'il est négatif (mode math) */
+  _g4p(v) { return v < 0 ? `(${this.dec(v, 4)})` : this.dec(v, 4); },
+  /** 3 distracteurs distincts entre eux et de la réponse (chaînes LaTeX) */
+  _g4d(ans, list) { return list.filter((o, i) => o !== ans && list.indexOf(o) === i).slice(0, 3); },
+  _g4r2(v) { return Math.abs(v * 100 - Math.round(v * 100)) < 1e-9; },
+  /** « \frac{y_2 - y_1}{x_2 - x_1} = \frac{Δy}{Δx} », points rangés par abscisses croissantes (dénominateur positif) */
+  _g4slope(xa, ya, xb, yb) {
+    if (xb < xa) [xa, ya, xb, yb] = [xb, yb, xa, ya];
+    const s = `\\frac{${ya < 0 ? `${yb} - (${ya})` : `${yb} - ${ya}`}}{${xa < 0 ? `${xb} - (${xa})` : `${xb} - ${xa}`}}`;
+    return xb - xa === 1 ? s : `${s} = \\frac{${yb - ya}}{${xb - xa}}`;
+  },
+
+  /**
+   * Repère du premier quadrant à graduations libres : x de x0 à x1 (pas dx), y de y0 à y1 (pas dy) ;
+   * une ligne du quadrillage par pas, un nombre tous les lx (ly) pas ; nx, ny : noms des axes ; draw(X, Y) ajoute les tracés.
+   */
+  _g4Plot({ x0, x1, dx, y0, y1, dy, lx = 1, ly = 1, nx, ny, label }, draw) {
+    const L = this._g4L();
+    const r = (v) => Math.round(v * 100) / 100;
+    const cols = Math.round((x1 - x0) / dx);
+    const rows = Math.round((y1 - y0) / dy);
+    const ux = Math.min(32, Math.floor(260 / cols));
+    const uy = Math.min(26, Math.floor(210 / rows));
+    const ml = 40; const mt = 28; const mb = 34; const mr = 22;
+    const X = (x) => r(ml + ((x - x0) / dx) * ux);
+    const Y = (y) => r(mt + ((y1 - y) / dy) * uy);
+    const num = (v) => L._figNum(this._r(v)).replace('.', ',');
+    let s = '';
+    for (let i = 0; i <= cols; i++) s += L._figL(X(x0 + i * dx), Y(y0), X(x0 + i * dx), Y(y1), L._FIG_GRID);
+    for (let j = 0; j <= rows; j++) s += L._figL(X(x0), Y(y0 + j * dy), X(x1), Y(y0 + j * dy), L._FIG_GRID);
+    s += L._figL(X(x0), Y(y0), X(x1) + 12, Y(y0), L._FIG_INK, 1.5) + L._figTip(X(x1) + 14, Y(y0), 0);
+    s += L._figL(X(x0), Y(y0), X(x0), Y(y1) - 12, L._FIG_INK, 1.5) + L._figTip(X(x0), Y(y1) - 14, -90);
+    for (let i = 0; i <= cols; i += lx) s += L._figT(X(x0 + i * dx), Y(y0) + 13, num(x0 + i * dx), { size: 10 });
+    for (let j = ly; j <= rows; j += ly) s += L._figT(X(x0) - 5, Y(y0 + j * dy) + 3.5, num(y0 + j * dy), { size: 10, anchor: 'end' });
+    if (y0 !== 0 || x0 !== 0) s += L._figT(X(x0) - 5, Y(y0) + 3.5, num(y0), { size: 10, anchor: 'end' });
+    s += L._figT(X(x1) + 14, Y(y0) + 27, nx, { size: 10, anchor: 'end', weight: 700 });
+    s += L._figT(X(x0) + 6, Y(y1) - 16, ny, { size: 10, anchor: 'start', weight: 700 });
+    s += draw(X, Y);
+    return L._figWrap(ml + cols * ux + mr, mt + rows * uy + mb, s, label, 340);
+  },
+  _g4Cross(X, Y, x, y, c = '#2563eb') {
+    const L = this._g4L();
+    return L._figL(X(x) - 4, Y(y) - 4, X(x) + 4, Y(y) + 4, c, 2) + L._figL(X(x) - 4, Y(y) + 4, X(x) + 4, Y(y) - 4, c, 2);
+  },
+  _g4Dot(X, Y, x, y, c = '#2563eb', rad = 3.6) { return `<circle cx="${X(x)}" cy="${Y(y)}" r="${rad}" fill="${c}"/>`; },
+  _g4Pts(pts) { return pts.map(([x, y]) => `(${x} ; ${y})`).join(', '); },
+
+  // ---- Paraboles (1T4, 1TC5) ----
+  _g4ParTaux(ch, tier) {
+    const L = this._g4L();
+    for (;;) {
+      const { a, al, be } = L._parabPick([1, -1, 2, -2]);
+      const f = (x) => a * (x - al) * (x - al) + be;
+      const xA = al + this.randInt(-2, 1);
+      const xB = xA + this.randInt(1, 3);
+      if (xB > al + 2 || Math.abs(f(xA)) > 6 || Math.abs(f(xB)) > 6) continue;
+      const fA = f(xA); const fB = f(xB); const h = xB - xA;
+      const m = (fB - fA) / h;
+      const P = (v) => this._g4p(v);
+      return this._xa([String(m), this._VAL], ch, tier, 'Taux de variation lu sur une parabole',
+        'Lire des images sur une courbe et calculer un taux de variation',
+        `La parabole ci-dessous représente une fonction polynôme du second degré $f$. Les points $A$ et $B$ sont sur la courbe.\n${L._figParab(a, al, be, [[xA, fA, 'A'], [xB, fB, 'B']])}Calculer le taux de variation de $f$ entre $${xA}$ et $${xB}$.`,
+        `$${m}$`,
+        this._g4d(`$${m}$`, [fB - fA, -m, h === 1 ? m + 2 : fB - fA, fA + fB, m + 1, m - 1].map((v) => `$${v}$`)),
+        'Le taux de variation de $f$ entre $a$ et $b$ est $\\frac{f(b) - f(a)}{b - a}$ : c\'est le coefficient directeur de la droite $(AB)$.',
+        `Lis sur le quadrillage les ordonnées des points $A$ et $B$ : ce sont $f(${xA})$ et $f(${xB})$.`,
+        `On lit $A(${xA} ; ${fA})$ et $B(${xB} ; ${fB})$, donc $f(${xA}) = ${fA}$ et $f(${xB}) = ${fB}$. Le taux de variation vaut $\\frac{f(${xB}) - f(${xA})}{${xB} - ${P(xA)}} = \\frac{${fB} - ${P(fA)}}{${h}} = \\frac{${fB - fA}}{${h}} = ${m}$.`.replace(/ = \\frac\{-?\d+\}\{1\}(?= = )/, '')
+          + (m > 0 ? ' Il est positif : entre ces deux valeurs, $f$ augmente « en moyenne ».' : m < 0 ? ' Il est négatif : entre ces deux valeurs, $f$ diminue « en moyenne ».' : ' Il est nul : $A$ et $B$ ont la même ordonnée.')
+      );
+    }
+  },
+
+  _g4ParIneq(ch, tier) {
+    const L = this._g4L();
+    const { a, al, be, roots } = L._parabRoots(true);
+    const [r1, r2] = roots;
+    const [op, strict, wantPos] = this.randChoice([['>', true, true], ['<', true, false], ['\\geqslant', false, true], ['\\leqslant', false, false]]);
+    const iv = this._1T4_iv.bind(this);
+    const inside = (a > 0) !== wantPos;
+    const ins = iv(!strict, r1, r2, !strict);
+    const outs = `${iv(false, -Infinity, r1, !strict)} \\cup ${iv(!strict, r2, Infinity, false)}`;
+    const ans = `$S = ${inside ? ins : outs}$`;
+    const where = wantPos ? 'au-dessus de' : 'en dessous de';
+    return this._xa('keep', ch, tier, 'Inéquation lue sur une parabole',
+      'Résoudre graphiquement une inéquation du second degré',
+      `La parabole ci-dessous représente une fonction polynôme du second degré $f$.\n${L._figParab(a, al, be)}Résoudre graphiquement dans $\\mathbb{R}$ l'inéquation $f(x) ${op} 0$.`,
+      ans,
+      this._g4d(ans, [`$S = ${inside ? outs : ins}$`, inside ? `$S = ${iv(strict, r1, r2, strict)}$` : `$S = ${iv(false, -Infinity, r1, strict)} \\cup ${iv(strict, r2, Infinity, false)}$`, `$S = ${iv(!strict, al, Infinity, false)}$`]),
+      `Résoudre $f(x) ${op} 0$ revient à chercher les abscisses des points de la parabole situés ${where} l'axe des abscisses${strict ? '' : ' ou sur cet axe'}.`,
+      'Lis les abscisses des deux points où la parabole coupe l\'axe des abscisses, puis repère de quel côté de l\'axe se trouve la courbe.',
+      `La parabole coupe l'axe des abscisses en $${r1}$ et $${r2}$ (les racines de $f$). Elle est tournée vers ${a > 0 ? 'le haut : elle est en dessous de l\'axe entre les racines et au-dessus à l\'extérieur' : 'le bas : elle est au-dessus de l\'axe entre les racines et en dessous à l\'extérieur'}. On cherche les points ${where} l'axe : ${inside ? 'entre les racines' : 'à l\'extérieur des racines'}${strict ? ', racines exclues (inégalité stricte)' : ', racines incluses (inégalité large)'}. Donc ${ans}.`
+    );
+  },
+
+  _g4ParFac(ch, tier) {
+    const L = this._g4L();
+    const { a, al, be, roots } = L._parabRoots(true);
+    const [r1, r2] = roots;
+    const y0 = a * r1 * r2;
+    const useY = Math.abs(y0) <= 5 && r1 !== 0 && r2 !== 0;
+    const P = useY ? [0, y0, 'B'] : [al, be, 'S'];
+    const fac = L._xprod(a, [[1, -r1], [1, -r2]]);
+    const k = (P[0] - r1) * (P[0] - r2);
+    const q = this.makeExact(ch, tier, 'Forme factorisée lue sur une parabole',
+      'Retrouver la forme factorisée d\'une fonction du second degré à partir de sa courbe',
+      `La parabole ci-dessous représente une fonction polynôme du second degré $f$. Elle coupe l'axe des abscisses en deux points et passe par le point $${P[2]}$.\n${L._figParab(a, al, be, [[r1, 0, ''], [r2, 0, ''], P])}Déterminer la forme factorisée de $f(x)$.`,
+      fac.plain,
+      'Si $f$ s\'annule en $x_1$ et en $x_2$, alors $f(x) = a(x - x_1)(x - x_2)$, avec $a$ à déterminer.',
+      `Lis les racines sur l'axe des abscisses, puis écris que le point $${P[2]}(${P[0]} ; ${P[1]})$ est sur la courbe pour trouver $a$.`,
+      `Les racines sont $${r1}$ et $${r2}$, donc $f(x) = a(x ${this.formatSign(-r1)})(x ${this.formatSign(-r2)})$. Le point $${P[2]}(${P[0]} ; ${P[1]})$ est sur la parabole : $a \\times ${this.paren(P[0] - r1)} \\times ${this.paren(P[0] - r2)} = ${P[1]}$, soit $${this.coefStr(k, 'a')} = ${P[1]}$ et $a = ${a}$ (${a > 0 ? 'positif : la parabole est bien tournée vers le haut' : 'négatif : la parabole est bien tournée vers le bas'}). Donc $f(x) = ${fac.tex}$.`.replace(/\(x \+ 0\)|\(x - 0\)/g, 'x'),
+      { instruction: ch === '1TC5' ? 'Écrire f(x) sous forme factorisée, par exemple -3(x+1)(x-4).' : 'Écrire la forme factorisée, par exemple 2(x+1)(x-3).' });
+    q.answerType = 'factorisation';
+    return q;
+  },
+
+  _g4ParSom(ch, tier) {
+    const L = this._g4L();
+    const { a, al, be } = L._parabPick([1, -1, 2, -2]);
+    const ext = a > 0 ? 'minimum' : 'maximum';
+    return this.makeExact(ch, tier, 'Sommet lu sur une parabole',
+      'Lire graphiquement le sommet d\'une parabole et l\'extremum associé',
+      `La parabole ci-dessous représente une fonction polynôme du second degré $f$.\n${L._figParab(a, al, be)}Lire graphiquement les coordonnées du sommet $S$ de la parabole.`,
+      `(${al};${be})`,
+      'Le sommet est le point où la parabole change de sens : son point le plus bas si elle est tournée vers le haut, son point le plus haut sinon.',
+      `La parabole est tournée vers ${a > 0 ? 'le haut' : 'le bas'} : cherche son point le plus ${a > 0 ? 'bas' : 'haut'}, puis lis son abscisse et son ordonnée.`,
+      `La parabole est tournée vers ${a > 0 ? 'le haut' : 'le bas'} ; son point le plus ${a > 0 ? 'bas' : 'haut'} est $S(${al} ; ${be})$. La fonction $f$ admet donc un ${ext} égal à $${be}$, atteint en $x = ${al}$ ; la droite d'équation $x = ${al}$ est l'axe de symétrie de la parabole.`,
+      { instruction: 'Saisir les coordonnées du sommet sous la forme (x ; y), par exemple (2;-3).' });
+  },
+
+  // ---- Tangente et signe de la dérivée (1T5) ----
+  /** Parabole, point A(x0 ; f(x0)) et tangente en A (pointillés), passant aussi par le nœud B = A + e(1 ; m) */
+  _g4TanData(noFlat) {
+    const L = this._g4L();
+    for (;;) {
+      const a = this.randChoice([1, -1, 2, -2]);
+      const al = this.randInt(-2, 2);
+      const be = a > 0 ? this.randInt(-3, 1) : this.randInt(-1, 3);
+      const d = this.randChoice(noFlat ? [-2, -1, 1, 2] : [-2, -1, -1, 0, 1, 1, 2]);
+      const x0 = al + d; const f0 = a * d * d + be; const m = 2 * a * d;
+      if (Math.abs(m) > 4 || Math.abs(f0) > 6 || (m === 0 && f0 === 0)) continue; // tangente confondue avec l'axe des abscisses : exclue
+      const e = this.randChoice([-1, 1]);
+      const xB = x0 + e; const yB = f0 + m * e;
+      if (Math.abs(yB) > 7) continue;
+      const p = f0 - m * x0;
+      return { a, al, be, x0, f0, m, p, e, xB, yB, fig: L._figParab(a, al, be, [[x0, f0, 'A'], [xB, yB, 'B']], [m, p]) };
+    }
+  },
+
+  _g4TanNb(ch, tier) {
+    const { x0, f0, m, e, xB, yB, fig } = this._g4TanData(false);
+    const P = (v) => this._g4p(v);
+    const A = (v) => `$f'(${x0}) = ${v}$`;
+    return this._xa([String(m), this._VAL], ch, tier, 'Nombre dérivé lu sur une tangente',
+      'Lire un nombre dérivé comme coefficient directeur d\'une tangente',
+      `On a tracé la courbe d'une fonction $f$ et sa tangente $T$ (en pointillés) au point $A$ d'abscisse $${x0}$. La tangente $T$ passe aussi par le point $B$.\n${fig}Déterminer graphiquement $f'(${x0})$.`,
+      A(m),
+      this._g4d(A(m), [A(f0), A(-m), A(yB), A(m + 1), A(m - 1)]),
+      'Le nombre dérivé $f\'(a)$ est le coefficient directeur de la tangente à la courbe au point d\'abscisse $a$.',
+      'Lis les coordonnées des points $A$ et $B$ de la tangente, puis calcule $\\frac{y_B - y_A}{x_B - x_A}$.',
+      `On lit $A(${x0} ; ${f0})$ et $B(${xB} ; ${yB})$. Le coefficient directeur de $T$ est $${this._g4slope(x0, f0, xB, yB)} = ${m}$, donc $f'(${x0}) = ${m}$.${m === 0 ? ' La tangente est horizontale : $A$ est le sommet de la courbe.' : ''}`
+    );
+  },
+
+  _g4TanEq(ch, tier) {
+    const { x0, f0, m, p, e, xB, yB, fig } = this._g4TanData(true);
+    const P = (v) => this._g4p(v);
+    const eq = (u, w) => `$y = ${this.poly([[u, 'x'], [w, '']])}$`;
+    return this._xa([this._xeq(m, p), this._XDROITE, null, 'equationDroite'], ch, tier, 'Équation d\'une tangente lue sur une figure',
+      'Déterminer l\'équation réduite d\'une tangente à partir d\'une lecture graphique',
+      `On a tracé la courbe d'une fonction $f$ et sa tangente $T$ (en pointillés) au point $A$ d'abscisse $${x0}$. La tangente $T$ passe aussi par le point $B$.\n${fig}Déterminer l'équation réduite de la tangente $T$.`,
+      eq(m, p),
+      this._g4d(eq(m, p), [eq(m, f0), eq(-m, p), eq(m, p + m), eq(f0, m), eq(m, -p)]),
+      'L\'équation réduite de $T$ s\'écrit $y = mx + p$ : $m = f\'(' + x0 + ')$ est son coefficient directeur, et $p$ se trouve en écrivant que $A$ est sur $T$.',
+      'Lis les coordonnées des points $A$ et $B$ pour calculer le coefficient directeur $m$.',
+      `On lit $A(${x0} ; ${f0})$ et $B(${xB} ; ${yB})$, donc $m = ${this._g4slope(x0, f0, xB, yB)} = ${m}$ ; c'est aussi $f'(${x0})$. Comme $A$ est sur $T$ : $${f0} = ${m} \\times ${P(x0)} + p$, d'où $p = ${x0 === 0 ? `${f0}` : `${f0} - ${P(m * x0)} = ${p}`}$. Donc $T$ : ${eq(m, p)}.`
+    );
+  },
+
+  _g4DerSig(ch, tier) {
+    const L = this._g4L();
+    const [xa, xb] = L._figDom();
+    const nodes = L._figCurve(xa, xb, 1);
+    const k = L._figTurns(nodes)[1];
+    const xc = nodes[k].x; const yc = nodes[k].y;
+    const firstUp = nodes[1].y > nodes[0].y;
+    const wantNeg = Math.random() < 0.5;
+    const op = wantNeg ? '\\leqslant' : '\\geqslant';
+    const left = `$[${xa} ; ${xc}]$`; const right = `$[${xc} ; ${xb}]$`;
+    const good = wantNeg === !firstUp ? left : right;
+    const piece = good === left ? nodes.slice(0, k + 1) : nodes.slice(k);
+    const ys = piece.map((n) => n.y);
+    const wr = this._g4d(good, [good === left ? right : left, `$[${Math.min(...ys)} ; ${Math.max(...ys)}]$`, `$[${xa} ; ${xb}]$`, good === left ? `$[${xa} ; ${xc}[$` : `$]${xc} ; ${xb}]$`]);
+    return this._xa('keep', ch, tier, 'Signe de la dérivée lu sur une courbe',
+      'Relier le signe de la dérivée au sens de variation lu sur une courbe',
+      `La courbe ci-dessous représente une fonction $f$ dérivable sur $[${xa} ; ${xb}]$.\n${L._figOne(nodes)}Quel est l'ensemble des réels $x$ de $[${xa} ; ${xb}]$ tels que $f'(x) ${op} 0$ ?`,
+      good, wr,
+      'Le signe de la dérivée donne le sens de variation : $f\'(x) \\geqslant 0$ là où $f$ est croissante, $f\'(x) \\leqslant 0$ là où $f$ est décroissante.',
+      'Repère l\'abscisse du point où la courbe change de sens de variation.',
+      `La courbe est ${firstUp ? 'croissante' : 'décroissante'} sur $[${xa} ; ${xc}]$, puis ${firstUp ? 'décroissante' : 'croissante'} sur $[${xc} ; ${xb}]$ ; au point $(${xc} ; ${yc})$, elle change de sens, la tangente y est horizontale et $f'(${xc}) = 0$. On a $f'(x) ${op} 0$ là où $f$ est ${wantNeg ? 'décroissante' : 'croissante'}, c'est-à-dire sur ${good}.`
+    );
+  },
+
+  // ---- Nuages de points et droites d'ajustement (1T6, 1TC2) ----
+  // x : [début, fin, pas] ; y : [début, fin, pas] ; s : sens de la tendance ; ly : un nombre tous les ly pas sur l'axe des ordonnées
+  _G4_NUA: [
+    { gx: 'la durée de révision (en heures)', gy: 'la note obtenue (sur 20)', nx: 'Durée (h)', ny: 'Note', x: [0, 8, 1], y: [0, 20, 2], s: 1 },
+    { gx: 'la température (en °C)', gy: 'le nombre de glaces vendues (en centaines)', nx: 'Température (°C)', ny: 'Glaces (centaines)', x: [14, 30, 2], y: [0, 40, 5], s: 1 },
+    { gx: 'le rang de l\'année', gy: 'le nombre d\'abonnés (en milliers)', nx: 'Rang de l\'année', ny: 'Abonnés (milliers)', x: [0, 8, 1], y: [0, 60, 5], s: 1, ly: 2 },
+    { gx: 'la surface du logement (en m²)', gy: 'le loyer (en centaines d\'euros)', nx: 'Surface (m²)', ny: 'Loyer (centaines d\'euros)', x: [20, 100, 10], y: [0, 12, 1], s: 1 },
+    { gx: 'l\'âge de la voiture (en années)', gy: 'le prix de revente de la voiture (en milliers d\'euros)', nx: 'Âge (années)', ny: 'Prix (milliers d\'euros)', x: [0, 10, 1], y: [0, 20, 2], s: -1 },
+    { gx: 'la température extérieure (en °C)', gy: 'la consommation de chauffage (en kWh par jour)', nx: 'Température (°C)', ny: 'Consommation (kWh)', x: [0, 16, 2], y: [0, 60, 5], s: -1, ly: 2 }
+  ],
+  /** Droite passant par deux nœuds P et Q éloignés, coefficients au centième ; nuage de n points sur des nœuds, autour de la droite */
+  _g4Cloud(C, n) {
+    const [x0, x1, dx] = C.x; const [y0, y1, dy] = C.y;
+    const cols = Math.round((x1 - x0) / dx); const rows = Math.round((y1 - y0) / dy);
+    for (let t = 0; t < 500; t++) {
+      const i1 = this.randInt(1, 2); const i2 = cols - this.randInt(1, 2);
+      let j1 = this.randInt(1, Math.floor(rows / 3)); let j2 = rows - this.randInt(1, Math.floor(rows / 3));
+      if (C.s < 0) [j1, j2] = [j2, j1];
+      const xa = x0 + i1 * dx; const ya = y0 + j1 * dy; const xb = x0 + i2 * dx; const yb = y0 + j2 * dy;
+      const m = this._r((yb - ya) / (xb - xa)); const p = this._r(ya - m * xa);
+      if (!this._g4r2(m) || !this._g4r2(p)) continue;
+      const free = []; for (let i = 1; i <= cols - 1; i++) if (i !== i1 && i !== i2) free.push(i);
+      const is = this.pickDistinct(free, Math.min(n, free.length)).sort((u, v) => u - v);
+      let off = 0;
+      const pts = is.map((i) => {
+        const x = x0 + i * dx;
+        const e = this.randChoice([-1, 0, 0, 1]);
+        if (e) off++;
+        const j = Math.max(1, Math.min(rows, Math.round((m * x + p - y0) / dy) + e)); // jamais sur l'axe des abscisses
+        return [x, y0 + j * dy];
+      });
+      if (off < 2) continue;
+      return { pts, P: [xa, ya], Q: [xb, yb], m, p, cols, rows };
+    }
+    return null;
+  },
+  _g4CloudFig(C, cl, withLine) {
+    const [x0, x1, dx] = C.x; const [y0, y1, dy] = C.y;
+    const r = (v) => Math.round(v * 100) / 100;
+    const label = `Nuage de points. Axe des abscisses (${C.nx}) gradué de ${dx} en ${dx} à partir de ${x0} ; axe des ordonnées (${C.ny}) gradué de ${dy} en ${dy} à partir de ${y0}. Points du nuage : ${this._g4Pts(cl.pts)}`
+      + (withLine ? `. Droite d'ajustement en pointillés passant par les points P (${cl.P[0]} ; ${cl.P[1]}) et Q (${cl.Q[0]} ; ${cl.Q[1]})` : '') + '.';
+    return this._g4Plot({ x0, x1, dx, y0, y1, dy, ly: C.ly || 1, nx: C.nx, ny: C.ny, label }, (X, Y) => {
+      let s = '';
+      if (withLine) {
+        const { m, p } = cl;
+        const ua = (y0 - p) / m; const ub = (y1 - p) / m;
+        const u1 = Math.max(x0, Math.min(ua, ub)); const u2 = Math.min(x1, Math.max(ua, ub));
+        s += `<line x1="${r(X(u1))}" y1="${r(Y(m * u1 + p))}" x2="${r(X(u2))}" y2="${r(Y(m * u2 + p))}" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>`;
+      }
+      s += cl.pts.map(([x, y]) => this._g4Cross(X, Y, x, y)).join('');
+      if (withLine) {
+        const L = this._g4L();
+        [[cl.P, 'P'], [cl.Q, 'Q']].forEach(([[x, y], nm]) => {
+          s += this._g4Dot(X, Y, x, y, L._FIG_INK, 3.4) + L._figT(X(x) + 7, Y(y) - 7, nm, { size: 13, weight: 700, anchor: 'start' });
+        });
+      }
+      return s;
+    });
+  },
+  _g4Intro(C) { return `Le nuage de points ci-dessous représente une série statistique à deux variables : en abscisse ${C.gx}, en ordonnée ${C.gy}.`; },
+
+  _g4NuaG(ch, tier) {
+    const C = this.randChoice(this._G4_NUA);
+    const n = this.randChoice([4, 5]);
+    const cl = this._g4Cloud(C, n);
+    if (!cl) return null;
+    const xs = cl.pts.map((q) => q[0]); const ys = cl.pts.map((q) => q[1]);
+    const sx = xs.reduce((s, v) => s + v, 0); const sy = ys.reduce((s, v) => s + v, 0);
+    const xm = this._r(sx / n); const ym = this._r(sy / n);
+    const D = (v) => this.dec(v, 4);
+    const G = (u, w) => `$G(${D(u)} ; ${D(w)})$`;
+    const med = (v) => { const w = v.slice().sort((p, q) => p - q); return n === 5 ? w[2] : this._r((w[1] + w[2]) / 2); };
+    const ans = G(xm, ym);
+    return this._xa([`(${this.decText(xm)};${this.decText(ym)})`, 'Saisir les coordonnées sous la forme (x ; y), par exemple (4;12,5).'], ch, tier, 'Point moyen lu sur un nuage',
+      'Lire les coordonnées des points d\'un nuage et calculer le point moyen',
+      `${this._g4Intro(C)}\n${this._g4CloudFig(C, cl, false)}Lire les coordonnées des $${n}$ points du nuage, puis calculer les coordonnées du point moyen $G$.`,
+      ans,
+      this._g4d(ans, [G(ym, xm), G(med(xs), med(ys)), G(this._r(xm + C.x[2]), ym), G(xm, this._r(ym + C.y[2])), G(this._r(sx / (n - 1)), this._r(sy / (n - 1)))]),
+      'Le point moyen $G(\\bar{x} ; \\bar{y})$ a pour abscisse la moyenne des abscisses des points du nuage et pour ordonnée la moyenne de leurs ordonnées.',
+      `Lis les points un par un, en t'aidant des graduations (de $${C.x[2]}$ en $${C.x[2]}$ sur l'axe des abscisses, de $${C.y[2]}$ en $${C.y[2]}$ sur l'axe des ordonnées).`,
+      `On lit les points ${cl.pts.map(([x, y]) => `$(${x} ; ${y})$`).join(', ')}. Donc $\\bar{x} = \\frac{${xs.join(' + ')}}{${n}} = \\frac{${sx}}{${n}} = ${D(xm)}$ et $\\bar{y} = \\frac{${ys.join(' + ')}}{${n}} = \\frac{${sy}}{${n}} = ${D(ym)}$. Le point moyen est ${ans}.`
+    );
+  },
+
+  _g4AjEst(ch, tier) {
+    const C = this.randChoice(this._G4_NUA);
+    const cl = this._g4Cloud(C, this.randInt(6, 7));
+    if (!cl) return null;
+    const [x0, , dx] = C.x; const [y0, , dy] = C.y;
+    const { m, p, P, Q } = cl;
+    const cand = [];
+    for (let i = 0; i <= cl.cols; i++) {
+      const x = x0 + i * dx; const y = this._r(m * x + p); const j = (y - y0) / dy;
+      if (x !== P[0] && x !== Q[0] && Math.abs(j - Math.round(j)) < 1e-9 && j >= 0 && j <= cl.rows) cand.push([x, y]);
+    }
+    if (!cand.length) return this._g4AjEst(ch, tier);
+    const [xs, ys] = this.randChoice(cand);
+    const askY = Math.random() < 0.6;
+    const D = (v) => this.dec(v, 4);
+    const v = askY ? ys : xs;
+    const step = askY ? dy : dx;
+    const near = cl.pts.reduce((b, q) => (Math.abs((askY ? q[0] - xs : q[1] - ys)) < Math.abs((askY ? b[0] - xs : b[1] - ys)) ? q : b), cl.pts[0]);
+    const ans = `$${D(v)}$`;
+    const what = askY ? `la valeur de $y$ associée à $x = ${xs}$` : `la valeur de $x$ pour laquelle on peut prévoir $y = ${ys}$`;
+    return this._xa([this.decText(v), this._VAL], ch, tier, 'Estimation lue sur une droite d\'ajustement',
+      'Utiliser une droite d\'ajustement pour estimer une valeur par lecture graphique',
+      `${this._g4Intro(C)} On a tracé une droite d'ajustement $D$ (en pointillés), qui passe par les points $P$ et $Q$.\n${this._g4CloudFig(C, cl, true)}À l'aide de la droite $D$, estimer graphiquement ${what}.`,
+      ans,
+      this._g4d(ans, [askY ? near[1] : near[0], this._r(v + step), this._r(v - step), askY ? xs : ys, this._r(v + 2 * step)].map((w) => `$${D(w)}$`)),
+      'On utilise la droite d\'ajustement et non les points du nuage : on lit sur la droite le point d\'abscisse (ou d\'ordonnée) donnée.',
+      askY ? `Place-toi en $x = ${xs}$ sur l'axe des abscisses, monte jusqu'à la droite $D$, puis lis l'ordonnée.` : `Place-toi en $y = ${ys}$ sur l'axe des ordonnées, va horizontalement jusqu'à la droite $D$, puis lis l'abscisse.`,
+      `La droite $D$ passe par le point de coordonnées $(${xs} ; ${ys})$, qui est un nœud du quadrillage. ${askY ? `Pour $x = ${xs}$, on estime donc $y = ${ys}$.` : `Pour $y = ${ys}$, on estime donc $x = ${xs}$.`} On peut le vérifier avec l'équation de $D$ : $y = ${this._1T5_px([m, p])}$ donne $${D(m)} \\times ${D(xs)}${p ? ` ${p < 0 ? '-' : '+'} ${D(Math.abs(p))}` : ''} = ${D(ys)}$.`
+    );
+  },
+
+  _g4AjEq(ch, tier) {
+    const C = this.randChoice(this._G4_NUA);
+    const cl = this._g4Cloud(C, this.randInt(6, 7));
+    if (!cl) return null;
+    const { m, p, P, Q } = cl;
+    const D = (v) => this.dec(v, 4);
+    const px = (u, w) => this._1T5_px([u, w]);
+    const eq = (u, w) => `$y = ${px(u, w)}$`;
+    const alt = [];
+    const inv = this._r((Q[0] - P[0]) / (Q[1] - P[1]));
+    if (this._g4r2(inv)) alt.push(eq(inv, this._r(P[1] - inv * P[0])));
+    return this._xa([`y=${px(m, p).replace(/\{,\}/g, ',').replace(/\s+/g, '')}`, this._XDROITE, null, 'equationDroite'], ch, tier, 'Équation d\'une droite d\'ajustement tracée',
+      'Déterminer l\'équation réduite d\'une droite d\'ajustement à partir de deux de ses points',
+      `${this._g4Intro(C)} On a tracé une droite d'ajustement $D$ (en pointillés), qui passe par les points $P$ et $Q$.\n${this._g4CloudFig(C, cl, true)}Lire les coordonnées de $P$ et de $Q$, puis déterminer l'équation réduite de la droite $D$.`,
+      eq(m, p),
+      this._g4d(eq(m, p), [...alt, eq(m, P[1]), eq(-m, p), eq(m, this._r(p + C.y[2])), eq(this._r(m * 2), p)]),
+      'Le coefficient directeur d\'une droite passant par $P$ et $Q$ est $m = \\frac{y_Q - y_P}{x_Q - x_P}$ ; on trouve ensuite $p$ en écrivant que $P$ est sur la droite.',
+      'Lis les coordonnées de $P$ et de $Q$ en t\'aidant des graduations des deux axes.',
+      `On lit $P(${P[0]} ; ${P[1]})$ et $Q(${Q[0]} ; ${Q[1]})$. Donc $m = \\frac{${Q[1]} - ${P[1]}}{${Q[0]} - ${P[0]}} = \\frac{${Q[1] - P[1]}}{${Q[0] - P[0]}} = ${D(m)}$. Comme $P$ est sur $D$ : $${P[1]} = ${D(m)} \\times ${P[0]} + p$, d'où $p = ${P[1]} - ${this._g4p(this._r(m * P[0]))} = ${D(p)}$. Donc $D$ : ${eq(m, p)}.`
+    );
+  },
+
+  // ---- Suites représentées par des points (1TC4, 1TC6) ----
+  _g4SeqFig(pts, dy) {
+    const N = pts.length - 1;
+    const ymax = Math.max(...pts.map((q) => q[1]));
+    const rows = Math.max(4, Math.ceil(ymax / dy) + 1);
+    const label = `Points (n ; u(n)) représentant les premiers termes d'une suite u. Axe des abscisses (n) gradué de 1 en 1 ; axe des ordonnées (u(n)) gradué de ${dy} en ${dy} à partir de 0. Points : ${this._g4Pts(pts)}.`;
+    return this._g4Plot({ x0: 0, x1: N + 1, dx: 1, y0: 0, y1: rows * dy, dy, ly: rows > 9 ? 2 : 1, nx: 'n', ny: 'u(n)', label },
+      (X, Y) => pts.map(([x, y]) => this._g4Dot(X, Y, x, y)).join(''));
+  },
+  /** suite arithmétique lisible : n = 0…5, u(0) > 0, termes positifs ou nuls multiples du pas dy, au plus 17 lignes */
+  _g4LinData(upOnly) {
+    const dy = this.randChoice([1, 2, 5, 10]);
+    const rk = this.randChoice(upOnly ? [1, 2, 3] : [-3, -2, -1, 1, 2, 3]);
+    const u0k = rk > 0 ? this.randInt(1, 16 - 5 * rk) : this.randInt(-5 * rk, 16);
+    const pts = [0, 1, 2, 3, 4, 5].map((n) => [n, (u0k + n * rk) * dy]);
+    return { dy, r: rk * dy, u0: u0k * dy, pts };
+  },
+  /** suite géométrique lisible : raison 2 ou 0,5, termes entiers multiples du pas */
+  _g4GeoData(N) {
+    const k = this.randInt(1, 5);
+    const q = Math.random() < 0.6 ? 2 : 0.5;
+    const pts = [];
+    for (let n = 0; n <= N; n++) pts.push([n, q === 2 ? k * 2 ** n : k * 2 ** (N - n)]);
+    return { dy: k, q, u0: pts[0][1], pts };
+  },
+  _g4SeqIntro(kind) { return `Les points ci-dessous représentent les premiers termes d'une suite ${kind}$u$ : le point d'abscisse $n$ a pour ordonnée $u(n)$.`; },
+
+  _g4LinR(ch, tier) {
+    const { dy, r, u0, pts } = this._g4LinData(false);
+    const u1 = pts[1][1];
+    const ans = `$${r}$`;
+    return this._xa([String(r), this._VAL], ch, tier, 'Raison lue sur un graphique',
+      'Lire les termes d\'une suite arithmétique sur un graphique et en déduire la raison',
+      `${this._g4SeqIntro('arithmétique ')}\n${this._g4SeqFig(pts, dy)}Quelle est la raison de la suite $u$ ?`,
+      ans,
+      this._g4d(ans, [-r, u0, u1, 2 * r, r + dy, r - dy].map((v) => `$${this.dec(v, 4)}$`)),
+      'La raison d\'une suite arithmétique est la différence constante entre deux termes consécutifs : $r = u(n+1) - u(n)$.',
+      `Lis $u(0)$ et $u(1)$ (graduations de $${dy}$ en $${dy}$), puis calcule $u(1) - u(0)$.`,
+      `On lit $u(0) = ${u0}$, $u(1) = ${u1}$, $u(2) = ${pts[2][1]}$… Les points sont alignés et l'on passe d'un terme au suivant en ${r > 0 ? 'ajoutant' : 'retirant'} toujours $${Math.abs(r)}$ : $r = u(1) - u(0) = ${u1} - ${u0} = ${r}$.`
+    );
+  },
+
+  _g4LinTerme(ch, tier) {
+    const { dy, r, u0, pts } = this._g4LinData(false);
+    const K = this.randInt(10, 30);
+    const v = u0 + K * r;
+    const P = (w) => this._g4p(w);
+    const ans = `$${v}$`;
+    return this._xa([String(v), this._VAL], ch, tier, 'Terme lointain d\'une suite lue sur un graphique',
+      'Lire le premier terme et la raison d\'une suite arithmétique sur un graphique, puis calculer un terme',
+      `${this._g4SeqIntro('arithmétique ')}\n${this._g4SeqFig(pts, dy)}Calculer $u(${K})$.`,
+      ans,
+      this._g4d(ans, [u0 + (K - 1) * r, K * r, u0 + (K + 1) * r, pts[5][1] + K * r, u0 - K * r].map((w) => `$${w}$`)),
+      'Pour une suite arithmétique de premier terme $u(0)$ et de raison $r$ : $u(n) = u(0) + n \\times r$.',
+      `Lis $u(0)$ sur le graphique, puis la raison $r = u(1) - u(0)$.`,
+      `On lit $u(0) = ${u0}$ et $u(1) = ${pts[1][1]}$, donc $r = ${pts[1][1]} - ${u0} = ${r}$ (on vérifie sur les autres points). Alors $u(${K}) = u(0) + ${K} \\times r = ${u0} + ${K} \\times ${P(r)} = ${v}$.`
+    );
+  },
+
+  _g4Nature(ch, tier) {
+    const D = (v) => this.dec(v, 4);
+    const lin = Math.random() < 0.5;
+    const S = lin ? this._g4LinData(true) : this._g4GeoData(4);
+    const { pts, dy } = S;
+    const add = (v) => `Linéaire : on ${v >= 0 ? 'ajoute' : 'retire'} $${D(Math.abs(v))}$ d'un terme au suivant.`;
+    const mul = (v) => `Exponentielle : on multiplie par $${D(v)}$ d'un terme au suivant.`;
+    const d1 = pts[1][1] - pts[0][1];
+    let ans; let wr;
+    if (lin) {
+      const ratio = pts[0][1] && this._g4r2(pts[1][1] / pts[0][1]) ? this._r(pts[1][1] / pts[0][1]) : 2;
+      ans = add(S.r);
+      wr = [mul(ratio === 1 ? 2 : ratio), mul(S.r), add(2 * S.r), add(pts[0][1]), mul(2)];
+    } else {
+      ans = mul(S.q);
+      wr = [add(d1), mul(S.q === 2 ? 3 : 2), add(pts[0][1]), mul(S.q === 2 ? 0.5 : 4), add(-d1)];
+    }
+    const u = pts.map((q) => q[1]);
+    return this._xa('keep', ch, tier, 'Nature d\'une croissance lue sur un graphique',
+      'Distinguer graphiquement une croissance linéaire d\'une croissance exponentielle',
+      `${this._g4SeqIntro('')}\n${this._g4SeqFig(pts, dy)}Quelle est la nature de l'évolution représentée ?`,
+      ans,
+      this._g4d(ans, wr),
+      'Une évolution est linéaire si l\'on ajoute toujours la même quantité d\'un terme au suivant (points alignés), exponentielle si l\'on multiplie toujours par le même nombre.',
+      'Lis les premiers termes $u(0)$, $u(1)$, $u(2)$, puis compare les différences $u(n+1) - u(n)$ et les quotients $\\frac{u(n+1)}{u(n)}$.',
+      lin
+        ? `On lit $u(0) = ${u[0]}$, $u(1) = ${u[1]}$, $u(2) = ${u[2]}$, $u(3) = ${u[3]}$… Les différences valent toujours $${S.r}$ : les points sont alignés, l'évolution est linéaire (suite arithmétique de raison $${S.r}$).`
+        : `On lit $u(0) = ${u[0]}$, $u(1) = ${u[1]}$, $u(2) = ${u[2]}$, $u(3) = ${u[3]}$… Les différences ne sont pas constantes ($${u[1] - u[0]}$, puis $${u[2] - u[1]}$), mais les quotients valent toujours $${D(S.q)}$ : l'évolution est exponentielle (suite géométrique de raison $${D(S.q)}$).`
+    );
+  },
+
+  _g4GeoNext(ch, tier) {
+    const D = (v) => this.dec(v, 4);
+    const N = this.randChoice([3, 4]);
+    const { pts, dy, q } = this._g4GeoData(N);
+    const u = pts.map((w) => w[1]);
+    const v = this._r(u[N] * q);
+    const ans = `$${D(v)}$`;
+    return this._xa([this.decText(v), this._VAL], ch, tier, 'Prolonger une croissance exponentielle',
+      'Lire les termes d\'une suite géométrique sur un graphique et prévoir le terme suivant',
+      `${this._g4SeqIntro('géométrique ')}\n${this._g4SeqFig(pts, dy)}Calculer $u(${N + 1})$.`,
+      ans,
+      this._g4d(ans, [u[N] + (u[N] - u[N - 1]), this._r(u[N] * q * q), u[N], this._r(u[N] / q), this._r(u[N] + q)].map((w) => `$${D(w)}$`)),
+      'Dans une suite géométrique, on passe d\'un terme au suivant en multipliant toujours par la raison $q = \\frac{u(n+1)}{u(n)}$.',
+      `Lis $u(0)$ et $u(1)$ (graduations de $${dy}$ en $${dy}$), puis calcule le quotient $\\frac{u(1)}{u(0)}$.`,
+      `On lit $u(0) = ${u[0]}$ et $u(1) = ${u[1]}$, donc $q = \\frac{${u[1]}}{${u[0]}} = ${D(q)}$ (on vérifie : $u(2) = ${u[2]}$…). Le dernier point représenté est $u(${N}) = ${u[N]}$, donc $u(${N + 1}) = ${u[N]} \\times ${D(q)} = ${D(v)}$.`
     );
   },
 };

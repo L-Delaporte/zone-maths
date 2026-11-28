@@ -3582,10 +3582,10 @@
   // --- Org3 : Fonctions linéaires et affines (3ème) ---
   generateOrg3(tier = 1, mastery = 0) {
     return this._h3a_run('Org3', tier, mastery, {
-      1: ['L', 'readb1', 'lin1', 'point1'],
-      2: ['L', 'reada2', 'pct2', 'tab2', 'taux2', 'ratio2'],
-      3: ['L', 'expr3', 'graphexpr3', 'ctx3'],
-      4: ['L', 'inter4', 'tarif4', 'para4']
+      1: ['L', 'readb1', 'lin1', 'point1', 'nature1'],
+      2: ['L', 'reada2', 'pct2', 'tab2', 'taux2', 'ratio2', 'const2'],
+      3: ['L', 'expr3', 'graphexpr3', 'ctx3', 'assoc3'],
+      4: ['L', 'inter4', 'tarif4', 'para4', 'ginter4']
     });
   },
 
@@ -14376,7 +14376,7 @@
       inner + `</svg></div>\n\n`;
   },
 
-  _h3a_graphSvg({ xmin = -5, xmax = 5, ymin = -4, ymax = 6, curves = [], lines = [], pts = [], step = 1 }) {
+  _h3a_graphSvg({ xmin = -5, xmax = 5, ymin = -4, ymax = 6, curves = [], lines = [], pts = [], step = 1, labels = [] }) {
     // Repère quadrillé ; curves : listes de points [x, y] reliés ; lines : [a, b] pour y = ax + b ; pts : [x, y, nom]
     const u = 26, pad = 24;
     const W = (xmax - xmin) * u + 2 * pad, H = (ymax - ymin) * u + 2 * pad;
@@ -14403,6 +14403,9 @@
         x1 = Math.max(xmin, Math.min(xa, xb)); x2 = Math.min(xmax, Math.max(xa, xb));
       }
       g += `<line x1="${X(x1)}" y1="${Y(a * x1 + b)}" x2="${X(x2)}" y2="${Y(a * x2 + b)}" stroke="${col[(i + curves.length) % 3]}" stroke-width="2.2"/>`;
+    });
+    labels.forEach(([x, y, n, i]) => { // nom d'une droite, de la couleur de la droite
+      g += `<text x="${X(x)}" y="${Y(y)}" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="${col[(i + curves.length) % 3]}">${n}</text>`;
     });
     pts.forEach(([x, y, n]) => {
       g += `<circle cx="${X(x)}" cy="${Y(y)}" r="3.2" fill="${ax}"/>`;
@@ -17169,6 +17172,157 @@
       hint2: "Rappel : deux fonctions affines ont des droites parallèles si et seulement si elles ont le même coefficient directeur ; le point $(x_P ; y_P)$ est sur la droite de $g$ si $g(x_P) = y_P$.",
       solution: `$(d')$ est parallèle à $(d)$, donc $m = ${a}$.\n$g(${p}) = ${q}$ : $${this._h3a_m(a, this._h3a_p(p))} + p' = ${q}$, donc $p' = ${this._h3a_sd(q, a * p, b2)}$.\n**Conclusion** : $p' = ${b2}$, et $g(x) = ${this.formatPoly([a, b2])}$.`,
       _v: { k: '3Org3.para', a, p, q }
+    };
+  },
+
+  // ----- Org3 : lectures graphiques (nature de la fonction, constante, association droite / expression, intersection) -----
+  _h3a_Org3_fx(a, b) {
+    // Expression LaTeX de ax + b avec virgule décimale (a = 0 : fonction constante)
+    if (a === 0) return this.formatDecimal(b);
+    const c = a === 1 ? '' : a === -1 ? '-' : this.formatDecimal(a);
+    return `${c}x${b === 0 ? '' : ` ${b > 0 ? '+' : '-'} ${this.formatDecimal(Math.abs(b))}`}`;
+  },
+
+  _h3a_Org3_dname(n) {
+    // Nom de droite pour la figure : (d₁), (d'), ...
+    return typeof n === 'number' ? `(d<tspan font-size="9" dy="3">${n}</tspan><tspan dy="-3">)</tspan>` : `(${n})`;
+  },
+
+  _h3a_Org3_labels(lines, names) {
+    // Nom de chaque droite (en unités du repère : coin bas-gauche du texte) : à côté de la droite, du côté
+    // opposé à sa pente, loin de l'origine, des autres droites et des autres noms
+    const out = [];
+    for (let i = 0; i < lines.length; i++) {
+      const [a, b] = lines[i];
+      const xs = [...this.shuffle([-4, -3, 3, 4]), ...this.shuffle([-2, 2])];
+      let ok = null;
+      for (const x of xs) {
+        const y = a * x + b;
+        const tx = x + 0.3, ty = a > 0 ? y - 0.75 : a < 0 ? y + 0.35 : y + 0.3;
+        if (tx + 1.2 > 5 || ty < -4.8 || ty + 0.5 > 4.8 || Math.abs(y) > 4.2) continue;
+        if (ty < 0.25 && ty + 0.5 > -0.75) continue; // graduations de l'axe des abscisses
+        // boîte du texte [tx ; tx + 1,1] x [ty ; ty + 0,5] : aucune droite ne doit la traverser (marge 0,2)
+        const hit = lines.some(([c, d]) => [tx - 0.1, tx + 0.55, tx + 1.2].some((u) => { const v = c * u + d; return v > ty - 0.2 && v < ty + 0.7; }));
+        if (hit) continue;
+        if (out.some(([u, v]) => Math.abs(u - tx) < 1.6 && Math.abs(v - ty) < 1)) continue;
+        ok = [tx, ty]; break;
+      }
+      if (!ok) return null;
+      out.push([ok[0], ok[1], this._h3a_Org3_dname(names[i]), i]);
+    }
+    return out;
+  },
+
+  _h3a_Org3_node2(a, b) {
+    // Deuxième point de la droite à coordonnées entières, visible dans la fenêtre [-5 ; 5]
+    for (const x of Number.isInteger(a) ? [1, -1, 2, -2] : [2, -2, 4, -4]) {
+      const y = a * x + b;
+      if (Math.abs(y) <= 4) return [x, y];
+    }
+    return null;
+  },
+
+  _h3a_Org3_nature1(t) {
+    const kind = this.randInt(0, 2); // 0 : linéaire, 1 : constante, 2 : affine (ni linéaire ni constante)
+    let a, b;
+    if (kind === 0) { a = this.randChoice([1, 2, 3, -1, -2, -3, 0.5, -0.5]); b = 0; }
+    else if (kind === 1) { a = 0; b = this.randInt(-4, 4, [0]); }
+    else { ({ a, b } = this._h3a_Org3_line()); if (b === 0) b = this.randChoice([-2, -1, 1, 2, 3]); }
+    const L = ['Une fonction linéaire', 'Une fonction constante', "Une fonction affine qui n'est ni linéaire ni constante"];
+    const sol = [
+      `La droite passe par l'origine $O(0 ; 0)$ et n'est pas parallèle à l'axe des abscisses : $f(x) = ${this._h3a_Org3_fx(a, 0)}$ est de la forme $ax$.\n**Conclusion** : $f$ est une fonction linéaire.`,
+      `La droite est parallèle à l'axe des abscisses : tous ses points ont la même ordonnée $${b}$, donc $f(x) = ${b}$ pour tout nombre $x$.\n**Conclusion** : $f$ est une fonction constante.`,
+      `La droite n'est pas parallèle à l'axe des abscisses et ne passe pas par l'origine (elle coupe l'axe des ordonnées au point $(0 ; ${b})$) : $f(x) = ${this._h3a_Org3_fx(a, b)}$ avec $a \\neq 0$ et $b \\neq 0$.\n**Conclusion** : $f$ est une fonction affine qui n'est ni linéaire ni constante.`
+    ][kind];
+    const q = {
+      title: 'Fonction linéaire, affine ou constante ?',
+      statement: `La droite ci-dessous représente une fonction affine $f$.${this._h3a_graphSvg({ xmin: -5, xmax: 5, ymin: -5, ymax: 5, lines: [[a, b]] })}**Quelle est la nature de la fonction $f$ ?**`,
+      hint1: "Regarde d'abord si la droite passe par l'origine du repère, puis si elle est parallèle à l'axe des abscisses (horizontale).",
+      hint2: "Rappel : une fonction linéaire $f(x) = ax$ est représentée par une droite qui passe par l'origine ; une fonction constante $f(x) = b$ par une droite parallèle à l'axe des abscisses.",
+      solution: sol,
+      _v: { k: '3Org3.nature', a, b }
+    };
+    return this._h3a_mcq(q, L[kind], [L[(kind + 1) % 3], L[(kind + 2) % 3]], 3);
+  },
+
+  _h3a_Org3_const2(t) {
+    const k = this.randInt(-4, 4, [0]);
+    const X = this.randChoice([-50, -7, 12, 25, 100, 1000]);
+    const [x1, x2] = this.shuffle([-4, -3, -2, 2, 3, 4]).slice(0, 2).sort((u, v) => u - v);
+    return {
+      title: 'Fonction constante lue sur un graphique',
+      statement: `La droite ci-dessous, parallèle à l'axe des abscisses, représente une fonction $f$. Les points $A$ et $B$ sont deux points de cette droite.${this._h3a_graphSvg({ xmin: -5, xmax: 5, ymin: -5, ymax: 5, lines: [[0, k]], pts: [[x1, k, 'A'], [x2, k, 'B']] })}**Lire $f(${x1})$ et $f(${x2})$, puis donner l'image de $${X}$ par $f$.**`,
+      answer: `${k}`,
+      hint1: "Lis l'ordonnée des points $A$ et $B$ : ce sont leurs images. Que remarques-tu ?",
+      hint2: "Rappel : une fonction constante associe le même nombre à tous les nombres $x$ ; sa droite est parallèle à l'axe des abscisses.",
+      solution: `$A(${x1} ; ${k})$ et $B(${x2} ; ${k})$ donnent $f(${x1}) = ${k}$ et $f(${x2}) = ${k}$. La droite est horizontale : tous ses points ont pour ordonnée $${k}$, donc $f(x) = ${k}$ pour tout $x$ ($f$ est constante).\n**Conclusion** : $f(${X}) = ${k}$.`,
+      _v: { k: '3Org3.const', c: k }
+    };
+  },
+
+  _h3a_Org3_assoc3(t) {
+    let lines, labs, tg;
+    do {
+      const { a, b } = this._h3a_Org3_line();
+      const others = this.shuffle([
+        [-a, b],
+        [a, b === 0 ? this.randChoice([-2, 2]) : -b],
+        [0, b === 0 ? this.randChoice([-3, 3]) : b],
+        [a === 1 || a === -1 ? 2 * a : a / Math.abs(a), b]
+      ]).slice(0, 2);
+      lines = this.shuffle([[a, b], ...others]);
+      tg = lines.findIndex(([u, v]) => u === a && v === b);
+      labs = this._h3a_Org3_labels(lines, [1, 2, 3]);
+    } while (!labs || !this._h3a_Org3_node2(...lines[tg]));
+    const [a, b] = lines[tg];
+    const svg = this._h3a_graphSvg({ xmin: -5, xmax: 5, ymin: -5, ymax: 5, lines, labels: labs });
+    const [xn, yn] = this._h3a_Org3_node2(a, b);
+    const fx = (u, v) => `$f(x) = ${this._h3a_Org3_fx(u, v)}$`;
+    const sameB = lines.filter(([, v]) => v === b).length > 1;
+    if (Math.random() < 0.5) {
+      const q = {
+        title: 'Associer une fonction affine à sa droite',
+        statement: `Trois droites $(d_1)$, $(d_2)$ et $(d_3)$ sont tracées ci-dessous.${svg}**Laquelle représente la fonction $f$ définie par ${fx(a, b)} ?**`,
+        hint1: `Commence par l'ordonnée à l'origine : la droite cherchée passe par le point $(0 ; ${b})$.${sameB ? ` Plusieurs droites passent par ce point : calcule une autre image, par exemple $f(${xn})$.` : ''}`,
+        hint2: "Rappel : la droite de $f(x) = ax + b$ coupe l'axe des ordonnées au point $(0 ; b)$ ; elle monte si $a > 0$, descend si $a < 0$ et est horizontale si $a = 0$.",
+        solution: `$f(0) = ${b}$ et $f(${xn}) = ${this.formatDecimal(yn)}$ : la droite cherchée passe par les points $(0 ; ${b})$ et $(${xn} ; ${this.formatDecimal(yn)})$.\nSeule la droite $(d_${tg + 1})$ passe par ces deux points.\n**Conclusion** : $f$ est représentée par $(d_${tg + 1})$.`,
+        _v: { k: '3Org3.assoc', mode: 'd', L: lines, a, b }
+      };
+      return this._h3a_mcq(q, `$(d_${tg + 1})$`, [1, 2, 3].filter(i => i !== tg + 1).map(i => `$(d_${i})$`), 3);
+    }
+    const extra = this.shuffle([[b, a], [-a, -b], [a, b + this.randChoice([1, -1])], [2 * a, b]])
+      .filter(([u, v]) => Number.isInteger(2 * u) && !lines.some(([p, r]) => p === u && r === v) && !(u === 0 && v === 0));
+    const q = {
+      title: 'Associer une droite à son expression',
+      statement: `Trois droites $(d_1)$, $(d_2)$ et $(d_3)$ sont tracées ci-dessous.${svg}**Quelle est l'expression de la fonction $f$ représentée par la droite $(d_${tg + 1})$ ?**`,
+      hint1: `Lis le point où $(d_${tg + 1})$ coupe l'axe des ordonnées, puis un deuxième point de la droite à coordonnées entières pour trouver le coefficient directeur.`,
+      hint2: "Rappel : pour $f(x) = ax + b$, la droite passe par $(0 ; b)$, et quand $x$ augmente de 1, $f(x)$ augmente de $a$.",
+      solution: `$(d_${tg + 1})$ passe par $(0 ; ${b})$, donc $b = ${b}$, et par $(${xn} ; ${this.formatDecimal(yn)})$, donc $a = \\dfrac{${this.formatDecimal(yn)} - ${this._h3a_p(b)}}{${xn}} = ${this.formatDecimal(a)}$.\n**Conclusion** : ${fx(a, b)}.`,
+      _v: { k: '3Org3.assoc', mode: 'e', L: lines, a, b }
+    };
+    return this._h3a_mcq(q, fx(a, b), [...lines.filter((_, i) => i !== tg).map(([u, v]) => fx(u, v)), ...extra.map(([u, v]) => fx(u, v))], 4);
+  },
+
+  _h3a_Org3_ginter4(t) {
+    let a, b, c, d, x0, y0, labs;
+    do {
+      a = this.randChoice([1, 2, 3, -1, -2, -3, 0.5, -0.5]);
+      c = this.randChoice([1, 2, -1, -2, 0.5, -0.5, 0]);
+      x0 = this.randInt(-3, 3); y0 = this.randInt(-3, 3);
+      b = y0 - a * x0; d = y0 - c * x0;
+      labs = (Math.abs(a - c) >= 1 && Number.isInteger(b) && Number.isInteger(d) && Math.abs(b) <= 6 && Math.abs(d) <= 6)
+        ? this._h3a_Org3_labels([[a, b], [c, d]], ['d', "d'"]) : null;
+    } while (!labs);
+    const ask = this.randChoice(['x', 'y']);
+    const r = ask === 'x' ? x0 : y0;
+    return {
+      title: "Lire puis calculer les coordonnées d'un point d'intersection",
+      statement: `La droite $(d)$ représente la fonction $f(x) = ${this._h3a_Org3_fx(a, b)}$ et la droite $(d')$ représente la fonction $g(x) = ${this._h3a_Org3_fx(c, d)}$. Elles se coupent au point $K$.${this._h3a_graphSvg({ xmin: -5, xmax: 5, ymin: -5, ymax: 5, lines: [[a, b], [c, d]], labels: labs })}**Lire graphiquement les coordonnées de $K$, puis les confirmer par le calcul. Quelle est ${ask === 'x' ? "l'abscisse" : "l'ordonnée"} de $K$ ?**`,
+      answer: `${r}`,
+      hint1: 'Repère le nœud du quadrillage où les deux droites se croisent, puis vérifie que ses coordonnées conviennent pour $f$ et pour $g$.',
+      hint2: "Rappel : les coordonnées $(x ; y)$ du point d'intersection vérifient $f(x) = g(x)$ et $y = f(x)$.",
+      solution: `Sur le graphique, les droites se coupent au point de coordonnées $(${x0} ; ${y0})$.\n**Vérification** : $f(${x0}) = ${this.formatDecimal(a * x0 + b)}$ et $g(${x0}) = ${this.formatDecimal(c * x0 + d)}$ : les deux images sont égales à $${y0}$, donc $K(${x0} ; ${y0})$.\n**Conclusion** : ${ask === 'x' ? "l'abscisse" : "l'ordonnée"} de $K$ est $${r}$.`,
+      _v: { k: '3Org3.ginter', a, b, c, d, ask }
     };
   },
 

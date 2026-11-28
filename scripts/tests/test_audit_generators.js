@@ -36,7 +36,7 @@ if (typeof navigator === 'undefined') global.navigator = { userAgent: 'node' };
   'js/data/data_2nde.js', 'js/data/data_1ere.js', 'js/data/data_1tc.js', 'js/data/data_1techno.js', 'js/data/data_terminale.js', 'js/data/data_l1.js',
   'js/data/data_l2.js', 'js/data/data_l3.js', 'js/data/data_capes.js', 'js/data/data_proofs.js',
   'js/geometryFigures.js', 'js/scratchRenderer.js', 'js/generatorsCore.js', 'js/randomGenerators.js',
-  'js/generators6e.js', 'js/advancedGenerators.js', 'js/lyceeGenerators.js', 'js/premiereVoiesGenerators.js', 'js/adaptiveEngine.js',
+  'js/generators6e.js', 'js/advancedGenerators.js', 'js/lyceeGenerators.js', ...fs.readdirSync(path.join(ROOT, 'js')).filter((n) => /^lyceeFigures.*\.js$/.test(n)).sort().map((n) => 'js/' + n), 'js/premiereVoiesGenerators.js', 'js/adaptiveEngine.js',
   'js/flashQuizGenerator.js'
 ].forEach(f => {
   const p = path.join(ROOT, f);

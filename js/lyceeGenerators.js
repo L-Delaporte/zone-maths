@@ -8977,6 +8977,7 @@ window.MathsLyceeGenerators = {
   _TA8_fr(c, num, den) { return `${c < 0 ? '-' : ''}\\frac{${num}}{${den}}`; },
 
   gen_TA8(tier) {
+    const xq = this._lyX('TA8', tier, 3); if (xq) return xq;
     const T = 'TA8';
     const L = (a, b) => this.poly([[a, 'x'], [b, '']]);
     const Q = (a, p, q) => this.poly([[a, 'x^2'], [p, 'x'], [q, '']]);
@@ -9305,6 +9306,7 @@ window.MathsLyceeGenerators = {
   },
 
   gen_TA9(tier) {
+    const xq = this._lyX('TA9', tier, 3); if (xq) return xq;
     const T = 'TA9';
     const L = (a, b) => this.poly([[a, 'x'], [b, '']]);
     const K = (c, e) => (c === 1 ? e : c === -1 ? `-${e}` : `${c}${e}`);

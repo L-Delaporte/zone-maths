@@ -998,6 +998,17 @@ V['3Org3.ctx'] = v => `${r10(v.ttc / 1.2)}`;
 V['3Org3.inter'] = v => { const x = (v.d - v.b) / (v.a - v.c); return `${v.a * x + v.b}`; };
 V['3Org3.tarif'] = v => { let n = 0; while (v.pA * n + v.ab >= v.pB * n) n++; return `${n}`; };
 V['3Org3.para'] = v => `${v.q - v.a * v.p}`;
+// Lectures graphiques : recalcul à partir des droites tracées
+V['3Org3.nature'] = v => (v.a === 0 ? 'Une fonction constante' : v.b === 0 ? 'Une fonction linéaire' : "Une fonction affine qui n'est ni linéaire ni constante");
+V['3Org3.const'] = v => `${v.c}`;
+const org3Dec = n => String(n).replace('.', '{,}');
+const org3Fx = (a, b) => `$f(x) = ${a === 0 ? org3Dec(b) : `${a === 1 ? '' : a === -1 ? '-' : org3Dec(a)}x${b === 0 ? '' : (b > 0 ? ' + ' : ' - ') + org3Dec(Math.abs(b))}`}$`;
+V['3Org3.assoc'] = v => {
+  const hits = v.L.map(([a, b], i) => (a === v.a && b === v.b ? i : -1)).filter(i => i >= 0);
+  if (hits.length !== 1) return `droite cible présente ${hits.length} fois`;
+  return v.mode === 'd' ? `$(d_${hits[0] + 1})$` : org3Fx(v.a, v.b);
+};
+V['3Org3.ginter'] = v => { const x = (v.d - v.b) / (v.a - v.c); return `${v.ask === 'x' ? x : v.a * x + v.b}`; };
 
 // ---------- Org4 ----------
 V['3Org4.contr'] = v => `${r10(1 - v.p)}`;

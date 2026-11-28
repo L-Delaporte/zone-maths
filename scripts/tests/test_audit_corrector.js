@@ -30,7 +30,7 @@ console.error = () => {};
 
 const dataFiles = fs.readdirSync(path.join(ROOT, 'js/data')).filter(f => /^(chapters|data_|exercises)/.test(f)).map(f => `js/data/${f}`);
 const code = ['js/geometryFigures.js', 'js/scratchRenderer.js', 'js/generatorsCore.js', 'js/randomGenerators.js', 'js/generators6e.js', 'js/advancedGenerators.js',
-  'js/lyceeGenerators.js', 'js/crpeGenerators.js', 'js/santeGenerators.js', 'js/vetoGenerators.js', 'js/storage.js', 'js/adaptiveEngine.js'];
+  'js/lyceeGenerators.js', ...fs.readdirSync(path.join(ROOT, 'js')).filter((n) => /^lyceeFigures.*\.js$/.test(n)).sort().map((n) => 'js/' + n), 'js/crpeGenerators.js', 'js/santeGenerators.js', 'js/vetoGenerators.js', 'js/storage.js', 'js/adaptiveEngine.js'];
 for (const f of dataFiles.concat(code)) {
   const file = path.join(ROOT, f);
   if (fs.existsSync(file)) vm.runInThisContext(fs.readFileSync(file, 'utf8'), { filename: file });

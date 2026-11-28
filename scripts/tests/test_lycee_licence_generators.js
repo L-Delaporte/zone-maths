@@ -64,6 +64,8 @@ const FILES = [
   'js/generatorsCore.js', 'js/advancedGenerators.js', 'js/lyceeGenerators.js', 'js/premiereVoiesGenerators.js', 'js/adaptiveEngine.js'
 ];
 for (const f of FILES) require(path.join(ROOT, f));
+// Familles de lecture graphique en fichiers séparés (js/lyceeFigures*.js), après lyceeGenerators.js
+for (const f of fs.readdirSync(path.join(ROOT, 'js')).filter((n) => /^lyceeFigures.*\.js$/.test(n)).sort()) require(path.join(ROOT, 'js', f));
 for (const f of LOADS) require(path.resolve(f));
 const ADV = window.MathsAdvancedGenerators;
 const ENGINE = window.MathsAdaptiveEngine;
@@ -11794,6 +11796,7 @@ addPre(((V) => {
 })(V));
 }
 // ==== PRE_VERIFIERS: fin ====
+for (const f of fs.readdirSync(__dirname).filter((n) => /^lycee_verify_.*\.js$/.test(n)).sort()) addPre(require(path.join(__dirname, f))(V));
 for (const f of VERIFY_FILES) addPre(require(path.resolve(f))(V));
 
 // ---------------------------------------------------------------------------
