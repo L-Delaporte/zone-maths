@@ -10746,6 +10746,34 @@ button.event-reward { cursor: pointer; }
   .season-banner-trees { width: 96px; height: 53px; }
 }
 
+/* Moments de la fête (data-season-phase, js/themeInit.js) : Nouvel An doré, Épiphanie et sa fève */
+.season-fireworks { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+[data-season-phase="nouvel-an"] .season-banner { box-shadow: inset 0 0 0 2px #fbbf24, var(--shadow-sm); }
+[data-season-phase="nouvel-an"] .season-banner::before {
+  background:
+    radial-gradient(circle at 12% 18%, #fde68a 0 1.3px, transparent 1.9px),
+    radial-gradient(circle at 34% 34%, #fff 0 1px, transparent 1.6px),
+    radial-gradient(circle at 58% 14%, #fbbf24 0 1.4px, transparent 2px),
+    radial-gradient(circle at 72% 42%, #fff 0 0.9px, transparent 1.5px),
+    radial-gradient(circle at 46% 52%, #fde68a 0 0.8px, transparent 1.4px),
+    linear-gradient(180deg, #0b1026 0%, #1e1b4b 100%);
+}
+[data-season-phase="nouvel-an"] .season-banner-kicker,
+[data-season-phase="epiphanie"] .season-banner-kicker { color: #fbbf24; }
+[data-season-phase="epiphanie"] .season-banner { box-shadow: inset 0 0 0 2px #d4a017, var(--shadow-sm); }
+.chapter-hero-banner:has(.season-feve) { position: relative; }
+.season-feve {
+  position: absolute; right: 10px; bottom: 8px; z-index: 2;
+  width: 34px; height: 34px; padding: 3px; border: 0; border-radius: 50%;
+  background: transparent; cursor: pointer; opacity: 0.6;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.season-feve .event-art { width: 100%; height: 100%; display: block; }
+.season-feve:hover, .season-feve:focus-visible { opacity: 1; transform: scale(1.2) rotate(-8deg); }
+.season-feve:focus-visible { outline: 3px solid #d4a017; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .season-feve { transition: none; } .season-feve:hover { transform: none; } }
+@media print { .season-feve, .season-fireworks { display: none !important; } }
+
 /* Boutons principaux aux couleurs de la fête en thème sombre (le bleu du thème sombre l'emporterait sinon) */
 @media screen {
   [data-theme="dark"][data-season="noel"] .btn-primary { background-color: #b91c1c; }

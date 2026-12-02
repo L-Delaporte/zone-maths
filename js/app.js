@@ -1468,6 +1468,7 @@ window.MathsApp = {
     }
     if (descEl) descEl.textContent = chapter.description || '';
     if (descEl && window.MathsRenderer) window.MathsRenderer.renderElement(descEl);
+    if (typeof this.placeFeve === 'function') this.placeFeve(chapter);
   },
 
   updateChapterMasteryUI(chapterId) {

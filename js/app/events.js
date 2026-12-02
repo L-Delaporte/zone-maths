@@ -130,7 +130,10 @@ Object.assign(window.MathsApp, {
     } else if (today) {
       sub = 'Case du jour résolue : bravo ! Rendez-vous demain pour la suivante.';
     } else {
-      sub = `Le ${ev.palier.label} t'attend dans chaque chapitre du collège et du lycée, jusqu'au ${E.endLabel(ev)}.`;
+      const ph = ev.banner.phases && ev.banner.phases[E.phase()];
+      sub = ph && ph.sub
+        ? ph.sub(E.feveFound(), E.now())
+        : `Le ${ev.palier.label} t'attend dans chaque chapitre du collège et du lycée, jusqu'au ${E.endLabel(ev)}.`;
     }
     el.hidden = false;
     el.innerHTML = `
@@ -141,12 +144,95 @@ Object.assign(window.MathsApp, {
         ${action}
       </div>
       ${this.seasonSceneSvg()}`;
+    if (E.phase() === 'nouvel-an') this.startBannerFireworks(el);
     const btn = el.querySelector('[data-event-action="today"]');
     if (btn) btn.addEventListener('click', () => {
       const card = document.getElementById('home-event');
       if (card && card.scrollIntoView) card.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
       this.openAdventDay(today);
     });
+  },
+
+  /**
+   * Nouvel An : petits feux d'artifice dans la bannière de l'accueil, une douzaine de gerbes puis arrêt.
+   * Rien si l'élève demande moins d'animations ou l'affichage simplifié. Le dessin est décoratif (aria-hidden).
+   */
+  startBannerFireworks(banner) {
+    if (this._fireworksRaf) cancelAnimationFrame(this._fireworksRaf);
+    this._fireworksRaf = 0;
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || document.documentElement.hasAttribute('data-simple')) return;
+    const canvas = document.createElement('canvas');
+    canvas.className = 'season-fireworks';
+    canvas.setAttribute('aria-hidden', 'true');
+    banner.appendChild(canvas);
+    const w = canvas.width = banner.clientWidth || 600;
+    const h = canvas.height = banner.clientHeight || 160;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const colors = ['#fde047', '#fbbf24', '#f472b6', '#60a5fa', '#ffffff'];
+    let sparks = [];
+    let frame = 0;
+    let bursts = 0;
+    const tick = () => {
+      if (!canvas.isConnected) { this._fireworksRaf = 0; return; }
+      frame++;
+      if (bursts < 12 && frame % 50 === 1) {
+        bursts++;
+        const x = w * (0.45 + Math.random() * 0.5);
+        const y = h * (0.15 + Math.random() * 0.35);
+        const c = colors[bursts % colors.length];
+        for (let i = 0; i < 28; i++) {
+          const a = (i / 28) * Math.PI * 2;
+          const v = 1.1 + Math.random() * 0.6;
+          sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 55, c });
+        }
+      }
+      ctx.clearRect(0, 0, w, h);
+      sparks = sparks.filter(s => s.life-- > 0);
+      sparks.forEach(s => {
+        s.x += s.vx; s.y += s.vy; s.vy += 0.025;
+        ctx.globalAlpha = s.life / 55;
+        ctx.fillStyle = s.c;
+        ctx.fillRect(s.x, s.y, 2, 2);
+      });
+      ctx.globalAlpha = 1;
+      if (bursts >= 12 && !sparks.length) { canvas.remove(); this._fireworksRaf = 0; return; }
+      this._fireworksRaf = requestAnimationFrame(tick);
+    };
+    this._fireworksRaf = requestAnimationFrame(tick);
+  },
+
+  /**
+   * Épiphanie : une fève cachée dans l'en-tête d'un chapitre du niveau affiché (le même à chaque visite).
+   * Appelée à chaque changement de chapitre ; un clic sur la fève donne le badge « Fève de l'Épiphanie ».
+   */
+  placeFeve(chapter) {
+    const E = window.MathsEvents;
+    const old = document.getElementById('season-feve');
+    if (old) old.remove();
+    if (!E || !chapter || typeof E.feveActive !== 'function' || !E.feveActive() || E.feveFound()) return;
+    // Tous les chapitres du niveau (sans les filtres de domaine ni la recherche) : la fève ne change pas de place
+    const level = this.currentLevel;
+    const ids = (window.MATHS_CHAPTERS || []).filter(c => this.chapterInLevel(c, level)).map(c => c.id);
+    if (E.feveChapter(ids, level) !== chapter.id) return;
+    const hero = document.querySelector('#app-view .chapter-hero-banner:not(.home-hero-banner)') || document.querySelector('.chapter-hero-banner:not(.home-hero-banner)');
+    if (!hero) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'season-feve';
+    btn.className = 'season-feve';
+    btn.setAttribute('aria-label', 'Une fève est cachée ici : clique pour la ramasser');
+    btn.innerHTML = E.artHtml('feve', '🫘');
+    btn.addEventListener('click', () => {
+      if (!E.findFeve()) return;
+      btn.remove();
+      if (window.MathsConfetti) window.MathsConfetti.launch(1600);
+      this.showToast('👑 <strong>Bravo, tu as trouvé la fève !</strong> Badge « Fève de l\'Épiphanie 2027 » gagné.', 5000);
+      if (window.MathsBadges) window.MathsBadges.check();
+      if (typeof this.renderEventCard === 'function') this.renderEventCard();
+    });
+    hero.appendChild(btn);
   },
 
   /**

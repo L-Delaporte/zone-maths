@@ -65,6 +65,16 @@ for (const [date, active] of [[day(2026, 11, 30), false], [day(2026, 12, 1), tru
   eq(ctx.attrs['data-season'], undefined, 'Décor désactivé par l\'élève');
   ctx = makeContext(); ctx.Date = at(2026, 12, 3); ctx.localStorage.setItem('etabli_decor_saison_off', 'paques-2020'); run(ctx, 'js/themeInit.js');
   eq(ctx.attrs['data-season'], 'noel', 'Désactivation d\'une autre édition sans effet');
+  // Moments de la fête : attribut data-season-phase
+  for (const [y, m, d, phase] of [[2026, 12, 1, 'avent'], [2026, 12, 23, 'avent'], [2026, 12, 25, 'noel'], [2026, 12, 31, 'nouvel-an'],
+    [2027, 1, 2, 'nouvel-an'], [2027, 1, 4, 'noel'], [2027, 1, 6, 'epiphanie'], [2027, 1, 7, 'epiphanie']]) {
+    ctx = makeContext(); ctx.Date = at(y, m, d); run(ctx, 'js/themeInit.js');
+    eq(ctx.attrs['data-season-phase'], phase, `Moment de la fête le ${d}/${m}`);
+  }
+  ctx = makeContext(); ctx.Date = at(2027, 1, 8); run(ctx, 'js/themeInit.js');
+  eq(ctx.attrs['data-season-phase'], undefined, 'Aucun moment de fête le 8 janvier');
+  ctx = makeContext(); ctx.Date = at(2026, 12, 31); ctx.localStorage.setItem('etabli_decor_saison_off', 'noel-2026'); run(ctx, 'js/themeInit.js');
+  eq(ctx.attrs['data-season-phase'], undefined, 'Pas de moment de fête si le décor est désactivé');
 }
 
 // ---------------------------------------------------------------- 2. Aperçu de date : local seulement
@@ -180,6 +190,27 @@ function makeApp() {
   const q2 = A.setSeasonMode();
   A.submitAnswer(q2.type === 'mcq' ? q2.correctIndex : q2.answer);
   eq(E.counts(S.load(), 'noel-2026').reveillon, 1, 'Réveillon studieux le 24 décembre');
+
+  // ------------------------------------------------------------ 4 bis. Nouvel An et fève de l'Épiphanie
+  const ev = E.active(day(2026, 12, 31));
+  eq(E.bannerTitle(ev, day(2026, 12, 31)), 'Bonne fin d\'année 2026 !', 'Bannière du 31 décembre');
+  eq(E.bannerTitle(ev, day(2027, 1, 1)), 'Bonne année 2027 !', 'Bannière du 1er janvier');
+  eq(E.bannerTitle(ev, day(2027, 1, 4)), 'Bonne année 2027 !', 'Bannière du 4 janvier');
+  eq(E.bannerTitle(ev, day(2027, 1, 6)), 'Bonne Épiphanie !', 'Bannière de l\'Épiphanie');
+  ctx.document.documentElement.setAttribute('data-season', 'noel');
+  setNow(day(2027, 1, 5));
+  ok(!E.feveActive() && !E.findFeve(), 'Pas de fève avant le 6 janvier');
+  setNow(day(2027, 1, 6));
+  ok(E.feveActive(), 'Fève à chercher le 6 janvier');
+  const ids = ['5N1', '5N2', '5G1', '5G2'];
+  const f1 = E.feveChapter(ids, '5eme');
+  ok(ids.includes(f1) && E.feveChapter(ids, '5eme') === f1, 'Fève dans un chapitre du niveau, toujours le même');
+  ok(!E.feveFound(), 'Fève pas encore trouvée');
+  ok(E.findFeve() && E.feveFound(), 'Fève ramassée');
+  eq(E.counts(S.load(), 'noel-2026').feve, 1, 'Fève comptée dans l\'édition');
+  ok(E.badgeDefs(S.load()).some(b => b.id === 'evt_noel-2026_feve' && b.value === 1), 'Badge « Fève de l\'Épiphanie 2027 »');
+  ctx.document.documentElement.removeAttribute('data-season');
+  ok(!E.feveActive(), 'Pas de fève quand le décor est désactivé');
 
   // ------------------------------------------------------------ 5. Après la fête
   setNow(day(2027, 1, 8));

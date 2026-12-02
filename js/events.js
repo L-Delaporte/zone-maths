@@ -41,7 +41,9 @@
     avent: '<rect x="4" y="6" width="24" height="23" rx="3" fill="#fff" stroke="#c62828" stroke-width="1.6"/><path d="M4 9a3 3 0 0 1 3-3h18a3 3 0 0 1 3 3v3H4z" fill="#c62828"/><rect x="9" y="3" width="2.4" height="6" rx="1.2" fill="#64748b"/><rect x="20.6" y="3" width="2.4" height="6" rx="1.2" fill="#64748b"/><g fill="#cbd5e1"><rect x="6.5" y="15" width="3" height="3" rx=".8"/><rect x="6.5" y="21" width="3" height="3" rx=".8"/><rect x="22.5" y="15" width="3" height="3" rx=".8"/><rect x="22.5" y="21" width="3" height="3" rx=".8"/></g><rect x="11.5" y="14.5" width="9" height="11" rx="1.2" fill="#1b7a43"/><rect x="15" y="14.5" width="2" height="11" fill="#fbc02d"/><rect x="11.5" y="19" width="9" height="2" fill="#fbc02d"/>',
     lutin: '<path d="M6 25c3-9 9-17 20-21-4 7-5 14-4 21z" fill="#2e7d32"/><path d="M13 13l3 4M18 9l2 4" stroke="#43a047" stroke-width="1.4" stroke-linecap="round"/><rect x="4" y="23" width="20" height="6" rx="3" fill="#c62828"/><circle cx="26.5" cy="4.5" r="2.8" fill="#fbc02d"/>',
     traineau: '<path d="M3 25.5h21a5 5 0 0 0 5-5" stroke="#8d5a2b" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M10 22v3.5M21 22v3.5" stroke="#8d5a2b" stroke-width="2"/><path d="M6 11h12c1 6 4 7 9 7l-2 4H9c-2 0-3-2-3-4z" fill="#c62828"/><path d="M6 15h13" stroke="#fbc02d" stroke-width="1.4"/><rect x="8" y="5" width="7" height="6" fill="#1b7a43"/><rect x="11" y="5" width="1.4" height="6" fill="#fbc02d"/><rect x="15" y="7" width="5" height="4" fill="#fbc02d"/>',
-    reveillon: '<circle cx="16" cy="16" r="14" fill="#1e3a8a"/><circle cx="18" cy="14" r="7" fill="#fde68a"/><circle cx="21.5" cy="11.5" r="6" fill="#1e3a8a"/><g fill="#fff"><circle cx="9" cy="10" r="1.1"/><circle cx="10.5" cy="22" r="1.3"/><circle cx="22" cy="23" r="1"/><circle cx="25.5" cy="18" r=".8"/><circle cx="14" cy="6" r=".8"/></g>'
+    reveillon: '<circle cx="16" cy="16" r="14" fill="#1e3a8a"/><circle cx="18" cy="14" r="7" fill="#fde68a"/><circle cx="21.5" cy="11.5" r="6" fill="#1e3a8a"/><g fill="#fff"><circle cx="9" cy="10" r="1.1"/><circle cx="10.5" cy="22" r="1.3"/><circle cx="22" cy="23" r="1"/><circle cx="25.5" cy="18" r=".8"/><circle cx="14" cy="6" r=".8"/></g>',
+    couronne: '<path d="M4 12l6 5 6-10 6 10 6-5-2.5 14h-19z" fill="#fbc02d" stroke="#b7791f" stroke-width="1.2" stroke-linejoin="round"/><rect x="6" y="24" width="20" height="4" rx="1" fill="#d49b00"/><circle cx="16" cy="18" r="2" fill="#c62828"/><circle cx="10.5" cy="20" r="1.4" fill="#1e88e5"/><circle cx="21.5" cy="20" r="1.4" fill="#43a047"/>',
+    feve: '<ellipse cx="16" cy="17" rx="11" ry="8.5" fill="#f5e6c8" stroke="#b08a4a" stroke-width="1.4"/><path d="M10 15q6-5 12 0" stroke="#b08a4a" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M12.5 20l3.5-3 3.5 3" fill="#fbc02d" stroke="#b7791f" stroke-width=".9" stroke-linejoin="round"/>'
   };
 
   const EVENTS = {
@@ -57,8 +59,25 @@
         until: [2026, 12, 25],
         before: n => n === 1 ? 'Demain, c\'est Noël !' : `Plus que ${n} jours avant Noël`,
         on: 'Joyeux Noël !',
-        after: d => d.getFullYear() >= 2027 ? 'Bonne année 2027 !' : 'Joyeuses fêtes !'
+        after: d => d.getFullYear() >= 2027 ? 'Bonne année 2027 !' : 'Joyeuses fêtes !',
+        // Moments de la fête (MATHS_SEASONS.phases) : titre et sous-titre propres, après Noël
+        phases: {
+          'nouvel-an': {
+            title: d => d.getMonth() === 11 ? 'Bonne fin d\'année 2026 !' : 'Bonne année 2027 !',
+            sub: (found, d) => d.getMonth() === 11
+              ? 'Termine l\'année en beauté : le Palier Noël reste ouvert jusqu\'au 7 janvier.'
+              : 'Le Palier Noël reste ouvert jusqu\'au 7 janvier : une belle façon de commencer l\'année.'
+          },
+          epiphanie: {
+            title: () => 'Bonne Épiphanie !',
+            sub: found => found
+              ? 'Tu as trouvé la fève : bravo ! Le badge « Fève de l\'Épiphanie 2027 » est dans ton Bilan.'
+              : 'Une fève est cachée dans l\'en-tête d\'un des chapitres de ton niveau, jusqu\'au 7 janvier. Sauras-tu la trouver ?'
+          }
+        }
       },
+      // Fève de l'Épiphanie : cachée dans un chapitre du niveau de l'élève, phase « epiphanie » seulement
+      feve: { phase: 'epiphanie', salt: 'epiphanie-2027' },
       // Fenêtres de présentation (une fois par appareil et par phase) : « avant » dès from, « pendant » dès le début
       announce: {
         from: [2026, 11, 16],
@@ -100,7 +119,9 @@
         { key: 'tournee', icon: '🛷', art: 'traineau', title: 'Tournée du traîneau 2026', thresholds: [1, 3, 6, 10, 15],
           value: c => c.palierChapters, desc: n => `Réussir 3 questions du Palier Noël dans ${n} chapitre${n > 1 ? 's' : ''}` },
         { key: 'reveillon', icon: '🌟', art: 'reveillon', title: 'Réveillon studieux 2026', thresholds: [1],
-          value: c => c.reveillon, desc: () => 'Réussir une question de Noël un 24, 25 ou 31 décembre, ou un 1er janvier' }
+          value: c => c.reveillon, desc: () => 'Réussir une question de Noël un 24, 25 ou 31 décembre, ou un 1er janvier' },
+        { key: 'feve', icon: '👑', art: 'couronne', title: 'Fève de l\'Épiphanie 2027', thresholds: [1],
+          value: c => c.feve, desc: () => 'Trouver la fève cachée dans un chapitre, le 6 ou le 7 janvier 2027' }
       ],
       // Ornements (décor affiché devant le niveau, dans l'en-tête) : gardés après les fêtes
       ornaments: [
@@ -130,7 +151,35 @@
       const d = date || this.now();
       const n = this.dayNumber(b.until) - this.dayNumber(d);
       if (n > 0) return b.before(n);
-      return n === 0 ? b.on : b.after(d);
+      if (n === 0) return b.on;
+      const ph = b.phases && b.phases[this.phase(d)];
+      return ph ? ph.title(d) : b.after(d);
+    },
+    /** Moment de la fête (« avent », « noel », « nouvel-an », « epiphanie »), ou null. */
+    phase(date) { return window.MathsSeason && window.MathsSeason.phase ? window.MathsSeason.phase(date || this.now()) : null; },
+
+    // ------------------------------------------------------------ fève de l'Épiphanie
+    /** La fève est-elle à chercher aujourd'hui (édition en cours, bonne phase, décor activé) ? */
+    feveActive() {
+      const e = this.active();
+      return !!(e && e.feve && this.phase() === e.feve.phase && this.isDecorOn());
+    },
+    /** Chapitre qui cache la fève, parmi les chapitres du niveau affiché (même choix à chaque visite). */
+    feveChapter(chapterIds, levelKey) {
+      const e = this.active();
+      if (!e || !e.feve || !chapterIds || !chapterIds.length) return null;
+      const key = `${e.feve.salt}|${levelKey || ''}`;
+      let h = 0;
+      for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+      return chapterIds[h % chapterIds.length];
+    },
+    feveFound(data) { const e = this.active(); return !!(e && this.counts(data || window.MathsStorage.load(), e.id).feve); },
+    /** Fève trouvée : drapeau gardé dans l'édition (badge « Fève de l'Épiphanie »). */
+    findFeve() {
+      const e = this.active();
+      if (!e || !this.feveActive()) return false;
+      this.update(e.id, ev => { ev.flags.feve = 1; });
+      return true;
     },
 
     season(id) { return (window.MATHS_SEASONS || []).find(s => s.id === id) || null; },
@@ -286,7 +335,8 @@
         palierCorrect: ev.palier.correct || 0,
         palierAnswered: ev.palier.answered || 0,
         palierChapters: Object.values(ev.palier.chapters).filter(n => n >= this.MIN_CHAPTER_CORRECT).length,
-        reveillon: ev.flags.reveillon ? 1 : 0
+        reveillon: ev.flags.reveillon ? 1 : 0,
+        feve: ev.flags.feve ? 1 : 0
       };
     },
 
@@ -390,8 +440,10 @@
         if (on) localStorage.removeItem('etabli_decor_saison_off');
         else localStorage.setItem('etabli_decor_saison_off', e.id);
       } catch (err) { /* stockage indisponible : réglage limité à la page */ }
-      if (on) document.documentElement.setAttribute('data-season', e.kind);
-      else document.documentElement.removeAttribute('data-season');
+      const root = document.documentElement;
+      const phase = this.phase();
+      if (on) { root.setAttribute('data-season', e.kind); if (phase) root.setAttribute('data-season-phase', phase); }
+      else { root.removeAttribute('data-season'); root.removeAttribute('data-season-phase'); }
     }
   };
 

@@ -82,6 +82,14 @@ Pendant une fête : décor, calendrier de l'Avent sur l'accueil, palier spécial
 | `js/data/events_<id>.js`, `js/seasonalGenerators.js` (+ extensions `seasonalGeneratorsCollege.js`, `…LyceeA.js`, `…LyceeB.js`, familles ajoutées par `register`) | énigmes et générateurs, chargés seulement pendant la fête, dans l'ordre du bloc `event-bundles` d'`index.html` ; vérificateurs indépendants dans `scripts/tests/seasonal_verify_*.js` |
 | `css/style.css` (`[data-season="…"]`) | décor, jamais à l'impression ni en affichage simplifié |
 
+**Moments de la fête** (`phases` d'une édition dans `MATHS_SEASONS`, attribut `data-season-phase`) : le décor et la bannière changent d'ambiance au fil des jours. Pour Noël 2026 :
+- `avent` du 1er au 23 décembre ;
+- `noel` du 24 au 30 décembre, puis du 3 au 5 janvier ;
+- `nouvel-an` du 31 décembre au 2 janvier : bannière dorée et petits feux d'artifice, sans animation si l'élève en demande moins ;
+- `epiphanie` les 6 et 7 janvier : une fève cachée dans l'en-tête d'un chapitre du niveau de l'élève (toujours le même), qui donne le badge « Fève de l'Épiphanie 2027 ».
+
+Les titres et sous-titres de la bannière par moment sont dans `banner.phases` (`js/events.js`).
+
 Le palier spécial est un mode à part : il ne modifie ni la maîtrise, ni les paliers validés, ni le Grand Maître. Aperçu d'une date en local seulement : `http://127.0.0.1:8765/?date=2026-12-05` (`?date=` pour revenir à aujourd'hui).
 
 **Nouvelle édition** (ex. `paques-2027`) : une ligne dans `MATHS_SEASONS`, une entrée dans `EVENTS` (`js/events.js`), son contenu déclaré dans `event-bundles`, le décor CSS, puis la séquence d'avant mise en ligne. Les identifiants d'édition sont définitifs : ne jamais supprimer une édition passée de `MATHS_SEASONS` ni d'`EVENTS`, ses badges en dépendent.

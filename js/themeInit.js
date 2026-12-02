@@ -4,7 +4,15 @@
 // Dates incluses, en heure locale. Les identifiants (« noel-2026 ») sont définitifs : badges et progression en dépendent.
 // darkDefault : pendant l'événement (décor activé), thème sombre par défaut pour qui n'a jamais choisi de thème.
 window.MATHS_SEASONS = [
-  { id: 'noel-2026', kind: 'noel', label: 'Noël 2026', start: [2026, 12, 1], end: [2027, 1, 7], darkDefault: true }
+  { id: 'noel-2026', kind: 'noel', label: 'Noël 2026', start: [2026, 12, 1], end: [2027, 1, 7], darkDefault: true,
+    // Moments de la fête (attribut data-season-phase) : le décor et la bannière changent d'ambiance
+    phases: [
+      { id: 'avent', from: [2026, 12, 1], to: [2026, 12, 23] },
+      { id: 'noel', from: [2026, 12, 24], to: [2026, 12, 30] },
+      { id: 'nouvel-an', from: [2026, 12, 31], to: [2027, 1, 2] },
+      { id: 'noel', from: [2027, 1, 3], to: [2027, 1, 5] },
+      { id: 'epiphanie', from: [2027, 1, 6], to: [2027, 1, 7] }
+    ] }
 ];
 window.MathsSeason = {
   /** Numéro de jour (calendrier local) d'un triplet [année, mois, jour] ou d'une Date : comparaisons sans fuseau. */
@@ -38,6 +46,18 @@ window.MathsSeason = {
     }
     return null;
   },
+  /** Moment de la fête en cours (« avent », « noel », « nouvel-an », « epiphanie »…), ou null. */
+  phase: function (date) {
+    var d = date || this.now();
+    var s = this.active(d);
+    if (!s || !s.phases) return null;
+    var n = this.dayNumber(d);
+    for (var i = 0; i < s.phases.length; i++) {
+      var p = s.phases[i];
+      if (n >= this.dayNumber(p.from) && n <= this.dayNumber(p.to)) return p.id;
+    }
+    return null;
+  },
   /** L'élève a désactivé le décor de cet événement (réglage d'affichage, comme l'affichage simplifié). */
   isDecorOff: function (id) {
     try { return localStorage.getItem('etabli_decor_saison_off') === id; } catch (e) { return false; }
@@ -66,7 +86,11 @@ window.MathsSeason = {
 })();
 (function () {
   var s = window.MathsSeason.active();
-  if (s && !window.MathsSeason.isDecorOff(s.id)) document.documentElement.setAttribute('data-season', s.kind);
+  if (s && !window.MathsSeason.isDecorOff(s.id)) {
+    document.documentElement.setAttribute('data-season', s.kind);
+    var p = window.MathsSeason.phase();
+    if (p) document.documentElement.setAttribute('data-season-phase', p);
+  }
 })();
 // Lien direct vers un chapitre ou un outil (mêmes paramètres que resolveUrlRoute, js/app.js) : l'accueil n'apparaît pas
 // le temps du chargement. Le marqueur est retiré dès que l'application choisit sa vue ; sans JavaScript, il n'est jamais posé.
