@@ -1134,9 +1134,9 @@ window.MATHS_COURSES_5E = {
       { "q": "Aire d'un parallélogramme de base $6\\text{ cm}$ et de hauteur $3{,}5\\text{ cm}$ ?", "a": "$6 \\times 3{,}5 = 21\\text{ cm}^2$." }
     ]
   },
-  "5M1": {
-    "title": "5M1 : Aires et conversions d'unités d'aire",
-    "domain": "Grandeurs et Mesures",
+  "5G7": {
+    "title": "5G7 : Aires et conversions d'unités d'aire",
+    "domain": "Espace et Géométrie",
     "objectives": [
       "Distinguer l'aire d'une surface de son périmètre, et choisir une unité d'aire adaptée.",
       "Convertir des aires du $\\text{mm}^2$ au $\\text{km}^2$, ainsi qu'en ares et en hectares.",
@@ -2268,10 +2268,10 @@ window.MATHS_EXERCISES_5E = {
       "skill": "Résoudre"
     }
   ],
-  "5M1": [
+  "5G7": [
   {
-    "id": "5M1-1",
-    "chapterId": "5M1",
+    "id": "5G7-1",
+    "chapterId": "5G7",
     "tier": 1,
     "title": "Convertir des m² en cm²",
     "statement": "Compléter : $2{,}5\\text{ m}^2 = \\ldots\\text{ cm}^2$ (donner le nombre seul).",
@@ -2283,8 +2283,8 @@ window.MATHS_EXERCISES_5E = {
     "skill": "Calculer"
   },
   {
-    "id": "5M1-2",
-    "chapterId": "5M1",
+    "id": "5G7-2",
+    "chapterId": "5G7",
     "tier": 2,
     "title": "Aire d'un triangle",
     "statement": "Un triangle a une base de $9\\text{ cm}$ et une hauteur relative à cette base de $6\\text{ cm}$. Quelle est son aire, en $\\text{cm}^2$ ?",
@@ -2296,8 +2296,8 @@ window.MATHS_EXERCISES_5E = {
     "skill": "Calculer"
   },
   {
-    "id": "5M1-3",
-    "chapterId": "5M1",
+    "id": "5G7-3",
+    "chapterId": "5G7",
     "tier": 3,
     "title": "L'hectare",
     "statement": "Un terrain rectangulaire mesure $250\\text{ m}$ sur $80\\text{ m}$. Quelle est son aire ?",
@@ -2321,8 +2321,8 @@ window.MATHS_EXERCISES_5E = {
     "skill": "Calculer"
   },
   {
-    "id": "5M1-4",
-    "chapterId": "5M1",
+    "id": "5G7-4",
+    "chapterId": "5G7",
     "tier": 4,
     "title": "Défi : une table ronde",
     "statement": "Le plateau d'une table ronde a un diamètre de $1{,}2\\text{ m}$. On veut le recouvrir d'une nappe qui dépasse de $10\\text{ cm}$ tout autour. Quelle est l'aire de la nappe, en $\\text{m}^2$, arrondie au centième ?",

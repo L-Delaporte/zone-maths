@@ -3708,9 +3708,9 @@
     return this._h5_run('5G4', tier, mastery);
   },
 
-  // --- 5M1 : Aires et conversions d'unités d'aire (5ème) ---
-  generate5M1(tier = 1, mastery = 0) {
-    return this._h5_run('5M1', tier, mastery);
+  // --- 5G7 : Aires et conversions d'unités d'aire (5ème) ---
+  generate5G7(tier = 1, mastery = 0) {
+    return this._h5_run('5G7', tier, mastery);
   },
 
   // --- 5G6 : Aires et périmètres (5ème) ---
@@ -28962,7 +28962,7 @@
     });
   },
 
-  _h5_cfg5M1() {
+  _h5_cfg5G7() {
     const CONV = "**Unités d'aire** : chaque unité vaut $100$ fois l'unité immédiatement inférieure ($1\\text{ m}^2 = 100\\text{ dm}^2$). L'are vaut $1\\text{ dam}^2$ et l'hectare $1\\text{ hm}^2$.";
     const AIRES = "**Aires** : rectangle $L \\times \\ell$ ; triangle $\\dfrac{b \\times h}{2}$ ; parallélogramme $b \\times h$ ; disque $\\pi \\times R^2$.";
     return {
@@ -28980,20 +28980,20 @@
   },
 
   /** Unité d'aire n° i (0 mm², 1 cm², 2 dm², 3 m², 4 dam², 5 hm², 6 km²) ; ha : are et hectare pour 4 et 5. */
-  _h5_u5M1(i, ha) {
+  _h5_u5G7(i, ha) {
     if (ha && i === 4) return '\\text{ a}';
     if (ha && i === 5) return '\\text{ ha}';
     return `\\text{ ${['mm', 'cm', 'dm', 'm', 'dam', 'hm', 'km'][i]}}^2`;
   },
 
   /** Nom de l'unité en clair pour les indices et corrections. */
-  _h5_un5M1(i, ha) {
+  _h5_un5G7(i, ha) {
     if (ha && i === 4) return 'l\'are';
     if (ha && i === 5) return 'l\'hectare';
     return `le $\\text{${['mm', 'cm', 'dm', 'm', 'dam', 'hm', 'km'][i]}}^2$`;
   },
 
-  _h5_gen5M1(t, fam) {
+  _h5_gen5G7(t, fam) {
     const R = (a, b, ex) => this.randInt(a, b, ex), N = x => this._h5_n(x), A = x => this._h5_a(x);
     const r6 = x => +(+x).toFixed(6);
     const CONV = "**Unités d'aire** : chaque unité vaut $100$ fois l'unité immédiatement inférieure. Pour passer à une unité plus petite, on multiplie par $100$ à chaque rang ; vers une unité plus grande, on divise.";
@@ -29002,7 +29002,7 @@
     // Conversion d'une valeur x de l'unité i vers l'unité j (facteur 100 par rang)
     const conv = (title, i, j, x, ha, defi) => {
       const d = i - j, res = r6(x * Math.pow(100, d)), ranks = Math.abs(d);
-      const de = `${N(x)}${this._h5_u5M1(i, ha)}`, vers = this._h5_u5M1(j, ha);
+      const de = `${N(x)}${this._h5_u5G7(i, ha)}`, vers = this._h5_u5G7(j, ha);
       const op = d > 0 ? 'multiplie' : 'divise';
       const fact = ranks === 1 ? '$100$' : ranks === 2 ? '$100 \\times 100$' : '$100 \\times 100 \\times 100$';
       return this._h5_q({
@@ -29010,9 +29010,9 @@
         statement: `${defi || 'Compléter l\'égalité (donner le nombre seul) :'}\n$$${de} = \\ldots${vers}$$`,
         answer: A(res),
         hint1: d > 0 ? "On passe à une unité plus petite : le nombre obtenu sera plus grand. Compte les rangs qui séparent les deux unités dans le tableau de conversion." : "On passe à une unité plus grande : le nombre obtenu sera plus petit. Compte les rangs qui séparent les deux unités dans le tableau de conversion.",
-        hint2: `De ${this._h5_un5M1(i, ha)} à ${this._h5_un5M1(j, ha)}, il y a ${ranks === 1 ? 'un rang' : ranks === 2 ? 'deux rangs' : 'trois rangs'} : on ${op} par ${fact}.`,
-        solution: `**Étape 1** : de ${this._h5_un5M1(i, ha)} à ${this._h5_un5M1(j, ha)}, il y a ${ranks === 1 ? 'un rang' : ranks === 2 ? 'deux rangs' : 'trois rangs'} ; chaque rang compte pour $100$ : on ${op} par $${N(Math.pow(100, ranks))}$.\n**Étape 2** : $${de} = ${N(res)}${vers}$.\n**Conclusion** : le nombre manquant est $${N(res)}$.`,
-        _v: { k: '5M1.conv', x, i, j }
+        hint2: `De ${this._h5_un5G7(i, ha)} à ${this._h5_un5G7(j, ha)}, il y a ${ranks === 1 ? 'un rang' : ranks === 2 ? 'deux rangs' : 'trois rangs'} : on ${op} par ${fact}.`,
+        solution: `**Étape 1** : de ${this._h5_un5G7(i, ha)} à ${this._h5_un5G7(j, ha)}, il y a ${ranks === 1 ? 'un rang' : ranks === 2 ? 'deux rangs' : 'trois rangs'} ; chaque rang compte pour $100$ : on ${op} par $${N(Math.pow(100, ranks))}$.\n**Étape 2** : $${de} = ${N(res)}${vers}$.\n**Conclusion** : le nombre manquant est $${N(res)}$.`,
+        _v: { k: '5G7.conv', x, i, j }
       });
     };
 
@@ -29051,7 +29051,7 @@
         hint1: 'Imagine un carré de 1 de côté dans chaque unité : lequel a une taille du même ordre que la surface proposée ?',
         hint2: 'Ordres de grandeur : $1\\text{ mm}^2$ est un tout petit point, $1\\text{ cm}^2$ la taille d\'un ongle, $1\\text{ m}^2$ un grand carreau, $1$ hectare un carré de $100$ m de côté (un terrain de football et demi), $1\\text{ km}^2$ un carré de $1\\,000$ m de côté.',
         solution: `On choisit l'unité qui donne un nombre ni trop grand ni trop petit.\n**Conclusion** : pour ${obj}, on utilise ${NM[u]}.`,
-        _v: { k: '5M1.unite', k2: k }
+        _v: { k: '5G7.unite', k2: k }
       }, NM[u], this.shuffle(Object.keys(NM).filter(x => +x !== u).map(x => NM[x])));
     }
 
@@ -29066,7 +29066,7 @@
         hint1: carre ? 'L\'aire d\'un carré est le produit du côté par lui-même.' : 'L\'aire d\'un rectangle est le produit de sa longueur par sa largeur.',
         hint2: carre ? `Calcule $${N(L)} \\times ${N(L)}$.` : `Calcule $${N(L)} \\times ${N(l)}$.`,
         solution: `$\\mathcal{A} = ${N(L)} \\times ${N(l)} = ${N(res)}$.\n**Conclusion** : l'aire est $${N(res)}$ ${u}².`,
-        _v: { k: '5M1.prod', a: L, b: l }
+        _v: { k: '5G7.prod', a: L, b: l }
       });
     }
 
@@ -29080,7 +29080,7 @@
         hint1: 'Repère la base et la hauteur qui lui est perpendiculaire ; le côté oblique ne sert pas.',
         hint2: `La base est $[BC]$ et la hauteur relative à cette base est $[AH]$ : calcule $${b} \\times ${N(h)}$, puis divise par $2$.`,
         solution: `**Étape 1** : la hauteur $[AH]$ est relative à la base $[BC]$.\n**Étape 2** : $\\mathcal{A} = \\dfrac{BC \\times AH}{2} = \\dfrac{${b} \\times ${N(h)}}{2} = \\dfrac{${N(b * h)}}{2} = ${N(res)}$.\n**Conclusion** : l'aire du triangle est $${N(res)}$ cm² (la longueur $AC$ ne sert pas).`,
-        _v: { k: '5M1.tri', b, h }
+        _v: { k: '5G7.tri', b, h }
       });
     }
 
@@ -29094,7 +29094,7 @@
         hint1: 'L\'aire d\'un parallélogramme est le produit d\'une base par la hauteur qui lui est relative (perpendiculaire).',
         hint2: `$[DH]$ est la hauteur relative à la base $[AB]$ : calcule $${N(b)} \\times ${h}$.`,
         solution: `$\\mathcal{A} = AB \\times DH = ${N(b)} \\times ${h} = ${N(res)}$.\n**Conclusion** : l'aire est $${N(res)}$ m² (et non $${N(b)} \\times ${side}$ : $BC$ n'est pas une hauteur).`,
-        _v: { k: '5M1.prod', a: b, b: h }
+        _v: { k: '5G7.prod', a: b, b: h }
       });
     }
 
@@ -29112,7 +29112,7 @@
         hint1: 'Les deux longueurs ne sont pas dans la même unité : convertis-les d\'abord dans la même unité de longueur.',
         hint2: `$${N(bM)}$ m $= ${N(bCm)}$ cm : calcule l'aire en cm²${enM ? ', puis convertis en m² (deux rangs dans le tableau)' : ''}.`,
         solution: `**Étape 1** : $${N(bM)}\\text{ m} = ${N(bCm)}\\text{ cm}$.\n**Étape 2** : $\\mathcal{A} = ${calc} = ${N(aCm)}\\text{ cm}^2$.${enM ? `\n**Étape 3** : $1\\text{ m}^2 = 10\\,000\\text{ cm}^2$, donc $${N(aCm)}\\text{ cm}^2 = ${N(res)}\\text{ m}^2$.` : ''}\n**Conclusion** : l'aire est $${N(res)}$ ${enM ? 'm²' : 'cm²'}.`,
-        _v: { k: '5M1.mixte', shape, bM, hCm, enM }
+        _v: { k: '5G7.mixte', shape, bM, hCm, enM }
       });
     }
 
@@ -29132,7 +29132,7 @@
           hint1: 'Découpe la façade en deux figures simples dont tu connais l\'aire, puis additionne.',
           hint2: `Le rectangle a pour aire $${L} \\times ${l}$ ; le triangle a pour base $${L}$ m et pour hauteur $${h}$ m.`,
           solution: `**Étape 1** : rectangle : $${L} \\times ${l} = ${L * l}\\text{ m}^2$.\n**Étape 2** : triangle : $\\dfrac{${L} \\times ${h}}{2} = ${N(L * h / 2)}\\text{ m}^2$.\n**Étape 3** : $${L * l} + ${N(L * h / 2)} = ${N(res)}$.\n**Conclusion** : la façade a une aire de $${N(res)}$ m².`,
-          _v: { k: '5M1.comp', ty, L, l, h }
+          _v: { k: '5G7.comp', ty, L, l, h }
         });
       }
       const c = R(1, l - 2 > 1 ? l - 2 : 1) , res = L * l - c * c;
@@ -29147,7 +29147,7 @@
         hint1: 'Calcule l\'aire du grand rectangle, puis enlève celle du bassin.',
         hint2: `Le grand rectangle a pour aire $${L} \\times ${l}$ et le bassin $${c} \\times ${c}$.`,
         solution: `**Étape 1** : grand rectangle : $${L} \\times ${l} = ${L * l}\\text{ m}^2$.\n**Étape 2** : bassin : $${c} \\times ${c} = ${c * c}\\text{ m}^2$.\n**Étape 3** : $${L * l} - ${c * c} = ${res}$.\n**Conclusion** : la pelouse a une aire de $${res}$ m².`,
-        _v: { k: '5M1.comp', ty, L, l, c }
+        _v: { k: '5G7.comp', ty, L, l, c }
       });
     }
 
@@ -29160,7 +29160,7 @@
         hint1: rayon ? 'L\'aire d\'un disque se calcule avec le carré du rayon et le nombre $\\pi$ (touche de la calculatrice).' : 'Attention : la formule de l\'aire utilise le rayon, pas le diamètre.',
         hint2: rayon ? `Calcule $\\pi \\times ${r} \\times ${r}$ à la calculatrice, puis arrondis au dixième.` : `Le rayon est la moitié du diamètre : $R = ${d} \\div 2$. Calcule ensuite $\\pi \\times R \\times R$.`,
         solution: `${rayon ? '' : `**Étape 1** : $R = ${d} \\div 2 = ${r}$ cm.\n`}**Étape ${rayon ? 1 : 2}** : $\\mathcal{A} = \\pi \\times ${r}^2 = ${r * r}\\pi \\approx ${N(r6(Math.PI * r * r).toFixed(3))}$.\n**Conclusion** : l'aire est d'environ $${N(res)}$ cm².`,
-        _v: { k: '5M1.disque', r }
+        _v: { k: '5G7.disque', r }
       });
     }
 
@@ -29170,7 +29170,7 @@
       const forms = this.shuffle([[3, false], [4, true], [5, true], [2, false]]);
       const parts = base.map((m2, i) => {
         const [u, ha] = forms[i], x = r6(m2 / Math.pow(100, u - 3));
-        return { x, u, ha, txt: `$${N(x)}${this._h5_u5M1(u, ha)}$` };
+        return { x, u, ha, txt: `$${N(x)}${this._h5_u5G7(u, ha)}$` };
       });
       const L = ['A', 'B', 'C', 'D'], best = base.indexOf(Math.max(...base));
       return this._h5_mcq({
@@ -29179,7 +29179,7 @@
         hint1: 'On ne peut comparer des aires que dans la même unité : convertis-les toutes, par exemple en m².',
         hint2: 'Rappels : $1\\text{ dm}^2 = 0{,}01\\text{ m}^2$, $1$ are $= 100\\text{ m}^2$ et $1$ hectare $= 100$ ares.',
         solution: `On convertit tout en m² :\n${parts.map((p, i) => `• terrain ${L[i]} : ${p.txt} $= ${N(base[i])}\\text{ m}^2$`).join('\n')}\n**Conclusion** : le terrain ${L[best]} a la plus grande aire.`,
-        _v: { k: '5M1.cmp', parts: parts.map(p => [p.x, p.u]) }
+        _v: { k: '5G7.cmp', parts: parts.map(p => [p.x, p.u]) }
       }, `Le terrain ${L[best]}`, L.filter((x, i) => i !== best).map(x => `Le terrain ${x}`));
     }
 
@@ -29192,14 +29192,14 @@
         hint1: 'Calcule d\'abord l\'aire en m², puis convertis : un hectare est un carré de $100$ m de côté.',
         hint2: `L'aire en m² est $${L} \\times ${l}$ ; un hectare vaut $100 \\times 100$ m².`,
         solution: `**Étape 1** : $\\mathcal{A} = ${L} \\times ${l} = ${N(m2)}\\text{ m}^2$.\n**Étape 2** : $1\\text{ ha} = 10\\,000\\text{ m}^2$, donc $${N(m2)}\\text{ m}^2 = ${N(ha)}\\text{ ha}$.\n**Conclusion** : le champ mesure $${N(ha)}$ hectare${ha >= 2 ? 's' : ''}.`,
-        _v: { k: '5M1.ha', L, l }
+        _v: { k: '5G7.ha', L, l }
       });
     }
 
     if (fam === 'peinture') {
       const L = R(4, 9), H = this.randChoice([2.5, 3]), fa = this.randChoice([1, 1.2, 1.5]), fb = this.randChoice([1, 1.2]), pot = this.randChoice([5, 6, 8, 10]);
       const mur = r6(L * H), fen = r6(fa * fb), surf = r6(mur - fen);
-      if (surf <= pot || Number.isInteger(r6(surf / pot))) return this._h5_gen5M1(t, fam);
+      if (surf <= pot || Number.isInteger(r6(surf / pot))) return this._h5_gen5G7(t, fam);
       const nb = Math.ceil(surf / pot);
       return this._h5_q({
         title: 'Défi : peindre un mur',
@@ -29208,7 +29208,7 @@
         hint1: 'Calcule l\'aire à peindre (le mur moins la fenêtre), puis cherche combien de pots couvrent au moins cette aire.',
         hint2: `Aire du mur : $${L} \\times ${N(H)}$ ; aire de la fenêtre : $${N(fa)} \\times ${N(fb)}$. On ne peut acheter qu'un nombre entier de pots.`,
         solution: `**Étape 1** : mur : $${L} \\times ${N(H)} = ${N(mur)}\\text{ m}^2$ ; fenêtre : $${N(fa)} \\times ${N(fb)} = ${N(fen)}\\text{ m}^2$.\n**Étape 2** : aire à peindre : $${N(mur)} - ${N(fen)} = ${N(surf)}\\text{ m}^2$.\n**Étape 3** : $${N(surf)} \\div ${pot} \\approx ${N(r6((surf / pot).toFixed(2)))}$ ; ${nb - 1} pot${nb - 1 > 1 ? 's' : ''} ne suffi${nb - 1 > 1 ? 'sent' : 't'} pas, il faut arrondir à l'entier supérieur.\n**Conclusion** : il faut acheter $${nb}$ pots.`,
-        _v: { k: '5M1.peint', L, H, fa, fb, pot }
+        _v: { k: '5G7.peint', L, H, fa, fb, pot }
       });
     }
 
@@ -29225,7 +29225,7 @@
         hint1: 'Additionne l\'aire du rectangle et celle du demi-disque, qui est la moitié de l\'aire d\'un disque. N\'arrondis qu\'à la fin.',
         hint2: `Le rayon du demi-disque est $${l} \\div 2$ m ; son aire vaut $\\dfrac{\\pi \\times R^2}{2}$.`,
         solution: `**Étape 1** : rectangle : $${L} \\times ${l} = ${L * l}\\text{ m}^2$.\n**Étape 2** : rayon $R = ${l} \\div 2 = ${r}$ m ; demi-disque : $\\dfrac{\\pi \\times ${r}^2}{2} = ${N(r * r / 2)}\\pi \\approx ${N(r6((Math.PI * r * r / 2).toFixed(3)))}\\text{ m}^2$.\n**Étape 3** : $${L * l} + ${N(r6((Math.PI * r * r / 2).toFixed(3)))} \\approx ${N(res)}$.\n**Conclusion** : le bassin a une aire d'environ $${N(res)}$ m².`,
-        _v: { k: '5M1.demi', L, l }
+        _v: { k: '5G7.demi', L, l }
       });
     }
 
@@ -29238,7 +29238,7 @@
       hint1: 'Calcule l\'aire de la pelouse en m², convertis-la en ares, puis utilise la dose par are.',
       hint2: `L'aire est $${L} \\times ${l}$ m², et un are vaut $100$ m².`,
       solution: `**Étape 1** : $\\mathcal{A} = ${L} \\times ${l} = ${N(L * l)}\\text{ m}^2$.\n**Étape 2** : $1\\text{ a} = 100\\text{ m}^2$, donc $${N(L * l)}\\text{ m}^2 = ${N(ares)}\\text{ a}$.\n**Étape 3** : $${N(ares)} \\times ${dose} = ${N(kg)}$.\n**Conclusion** : il faut $${N(kg)}$ kg d'engrais.`,
-      _v: { k: '5M1.engrais', L, l, dose }
+      _v: { k: '5G7.engrais', L, l, dose }
     });
   },
 

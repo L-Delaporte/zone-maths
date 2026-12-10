@@ -4382,9 +4382,9 @@ $\\mathcal{A} = 2{,}4 \\times 1{,}25 = 3\\text{ m}^2$, soit $3 \\times 100 = 300
 **4.** Le triangle découpé est simplement déplacé : l'aire ne change pas. La figure obtenue est un rectangle qui a la même base et la même hauteur que le parallélogramme. Son aire est base $\\times$ hauteur, donc l'aire du parallélogramme aussi.`
     }
   ],
-  "5M1": [
+  "5G7": [
     {
-      id: "5M1-ds-01",
+      id: "5G7-ds-01",
       title: "Choisir une unité d'aire et convertir",
       difficulty: 1,
       points: 4,
@@ -4415,7 +4415,7 @@ c) $2\\,700\\text{ dm}^2 = 2\\,700 \\div 100\\text{ m}^2 = 27\\text{ m}^2$.
 d) $0{,}45\\text{ km}^2 = 0{,}45 \\times 100\\text{ hm}^2 = 45\\text{ hm}^2$.`
     },
     {
-      id: "5M1-ds-02",
+      id: "5G7-ds-02",
       title: "Aires des figures usuelles",
       difficulty: 1,
       points: 4,
@@ -4436,7 +4436,7 @@ d) $0{,}45\\text{ km}^2 = 0{,}45 \\times 100\\text{ hm}^2 = 45\\text{ hm}^2$.`
 Les longueurs étant données dans la même unité, l'aire s'exprime dans l'unité d'aire correspondante.`
     },
     {
-      id: "5M1-ds-03",
+      id: "5G7-ds-03",
       title: "Conversions et rangement d'aires",
       difficulty: 2,
       points: 5,
@@ -4461,7 +4461,7 @@ Comme $40 < 42 < 45 < 50$ :
 $$400\\,000\\text{ mm}^2 < 42\\text{ dm}^2 < 4\\,500\\text{ cm}^2 < 0{,}5\\text{ m}^2$$`
     },
     {
-      id: "5M1-ds-04",
+      id: "5G7-ds-04",
       title: "Ares et hectares à la ferme",
       difficulty: 2,
       points: 5,
@@ -4483,7 +4483,7 @@ Comme $1\\text{ a} = 100\\text{ m}^2$ : $40\\,000 \\div 100 = 400$, donc le cham
 Total : $4 + 0{,}75 + 3{,}2 + 0{,}06 = 8{,}01$. La ferme s'étend sur $8{,}01$ ha.`
     },
     {
-      id: "5M1-ds-05",
+      id: "5G7-ds-05",
       title: "Le parterre fleuri du parc",
       difficulty: 3,
       points: 6,
@@ -4507,7 +4507,7 @@ $\\mathcal{A} = 40 + 12 = 52\\text{ m}^2$. Comme $1\\text{ m}^2 = 100\\text{ dm}
 **5.** $52 \\div 4 = 13$. Il lui faut exactement $13$ sacs de terreau.`
     },
     {
-      id: "5M1-ds-06",
+      id: "5G7-ds-06",
       title: "Repeindre un mur de la salle de classe",
       difficulty: 3,
       points: 6,
@@ -4532,7 +4532,7 @@ $43{,}02 \\div 12 = 3{,}585$ : trois pots ne suffisent pas ($3 \\times 12 = 36 <
 **5.** $4 \\times 18{,}90 = 75{,}60$. La dépense est de $75{,}60$ €.`
     },
     {
-      id: "5M1-ds-07",
+      id: "5G7-ds-07",
       title: "Semer le gazon du stade",
       difficulty: 4,
       points: 8,
@@ -4557,7 +4557,7 @@ Comme $1\\text{ ha} = 10\\,000\\text{ m}^2$ : $8\\,827{,}43 \\div 10\\,000 \\app
 Prix : $45 \\times 32 = 1\\,440$. Les graines coûtent $1\\,440$ €.`
     },
     {
-      id: "5M1-ds-08",
+      id: "5G7-ds-08",
       title: "Le vitrail de la chapelle",
       difficulty: 4,
       points: 7,
@@ -4585,7 +4585,7 @@ Verre bleu : $\\mathcal{A} = 1\\,800 - 100\\pi\\text{ cm}^2$ (valeur exacte) $\\
 Prix : $0{,}148\\,584 \\times 40 \\approx 5{,}94$. Le verre bleu coûte environ $5{,}94$ €.`
     },
     {
-      id: "5M1-ds-09",
+      id: "5G7-ds-09",
       title: "Aire d'un disque",
       difficulty: 1,
       points: 3,
@@ -4602,7 +4602,7 @@ $\\mathcal{A} = \\pi \\times 6^2 = 36\\pi\\text{ dm}^2$ (valeur exacte) $\\appro
 **3.** Tom a utilisé le diamètre au lieu du rayon. La formule $\\pi \\times R^2$ utilise le **rayon** : il fallait d'abord diviser $12$ par $2$. Son résultat ($144\\pi$) est quatre fois trop grand.`
     },
     {
-      id: "5M1-ds-10",
+      id: "5G7-ds-10",
       title: "Le drapeau de la classe",
       difficulty: 2,
       points: 5,
@@ -4624,7 +4624,7 @@ $\\mathcal{A}_{\\text{bleu}} = \\dfrac{80 \\times 60}{2} = 2\\,400\\text{ cm}^2$
 $\\mathcal{A}_{\\text{vert}} = 7\\,200 \\div 2 = 3\\,600\\text{ cm}^2 = 36\\text{ dm}^2$ (car $1\\text{ dm}^2 = 100\\text{ cm}^2$).`
     },
     {
-      id: "5M1-ds-11",
+      id: "5G7-ds-11",
       title: "Carreler le sol d'une cuisine",
       difficulty: 3,
       points: 6,
@@ -4646,7 +4646,7 @@ $185 \\div 12 \\approx 15{,}4$ : $15$ cartons ne contiennent que $180$ carreaux,
 Prix : $16 \\times 22{,}50 = 360$. On paie $360$ €.`
     },
     {
-      id: "5M1-ds-12",
+      id: "5G7-ds-12",
       title: "Des jardins partagés",
       difficulty: 4,
       points: 7,
@@ -4675,7 +4675,7 @@ $1\\text{ a} = 100\\text{ m}^2$, donc $5\\,000\\text{ m}^2 = 50\\text{ a}$ ; $1\
 Un hectare vaut $10\\,000\\text{ m}^2$ : $10\\,000 \\times 12 = 120\\,000$ €. (On peut aussi remarquer que le terrain mesure un demi-hectare : $2 \\times 60\\,000 = 120\\,000$ €.)`
     },
     {
-      id: "5M1-ds-13",
+      id: "5G7-ds-13",
       title: "Ares, hectares et kilomètres carrés",
       difficulty: 1,
       points: 3,
@@ -4697,7 +4697,7 @@ Convertir, en expliquant chaque fois le calcul :
 Ainsi $0{,}6\\text{ km}^2 = 0{,}6 \\times 100 = 60\\text{ ha}$.`
     },
     {
-      id: "5M1-ds-14",
+      id: "5G7-ds-14",
       title: "Le triangle de randonnée",
       difficulty: 2,
       points: 5,
@@ -4716,7 +4716,7 @@ $1\\text{ km}^2 = 1\\,000\\,000\\text{ m}^2$, donc $7{,}5\\text{ km}^2 = 7\\,500
 Comme $100\\text{ ha} = 1\\text{ km}^2$, cela fait $3\\text{ km}^2$.`
     },
     {
-      id: "5M1-ds-15",
+      id: "5G7-ds-15",
       title: "L'allée autour du bassin",
       difficulty: 3,
       points: 6,
@@ -4740,7 +4740,7 @@ $\\mathcal{A}_{\\text{allée}} = 25\\pi - 16\\pi = 9\\pi\\text{ m}^2 \\approx 28
 **4.** $9\\pi \\times 35 \\approx 989{,}60$. L'allée coûte environ $990$ €.`
     },
     {
-      id: "5M1-ds-16",
+      id: "5G7-ds-16",
       title: "Trois terrains pour un potager collectif",
       difficulty: 4,
       points: 8,

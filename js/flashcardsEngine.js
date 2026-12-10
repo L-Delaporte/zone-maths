@@ -191,7 +191,7 @@
           a: "Il possède **4 angles droits** et ses diagonales sont de **même longueur** et se coupent en leur milieu."
         }
       ],
-      "5M1": [
+      "5G7": [
         {
           q: "Comment passe-t-on d'une unité d'aire à l'unité voisine ?",
           a: "On **multiplie ou divise par 100** (et non par 10) : $1\\text{ m}^2 = 100\\text{ dm}^2$. Dans le tableau, chaque unité occupe **deux colonnes**."
