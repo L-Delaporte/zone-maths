@@ -28971,10 +28971,11 @@
       h2: [],
       h2def: [CONV, CONV, AIRES, AIRES],
       f: {
-        1: ['conv1', 'conv1', 'unite_adaptee', 'aire_rect'],
-        2: ['conv2', 'conv_ha', 'aire_tri', 'aire_para'],
-        3: ['aire_mixte', 'composee', 'disque_arr', 'comparer'],
-        4: ['terrain', 'peinture', 'demi_disque', 'engrais']
+        // Paliers 1 et 2 : carré, rectangle, triangle et disque seulement (figures simples, puis composées)
+        1: ['aire_rect', 'aire_rect', 'aire_tri', 'disque_arr'],
+        2: ['comp_maison', 'comp_trou', 'demi_disque', 'carre_disque', 'tri_retire'],
+        3: ['conv1', 'conv2', 'unite_adaptee', 'aire_para', 'aire_mixte', 'comp_maison'],
+        4: ['conv_ha', 'comparer', 'terrain', 'peinture', 'engrais', 'carre_disque']
       }
     };
   },
@@ -29116,8 +29117,8 @@
       });
     }
 
-    if (fam === 'composee') {
-      const ty = this.randChoice(['maison', 'trou']), L = R(6, 14), l = R(4, L - 1);
+    if (fam === 'composee' || fam === 'comp_maison' || fam === 'comp_trou') {
+      const ty = fam === 'comp_maison' ? 'maison' : fam === 'comp_trou' ? 'trou' : this.randChoice(['maison', 'trou']), L = R(6, 14), l = R(4, L - 1);
       if (ty === 'maison') {
         const h = R(2, 6), res = r6(L * l + L * h / 2);
         const W = 200, H = 120 * l / L, T = 120 * h / L, x0 = 70, y0 = 30 + T;
@@ -29212,6 +29213,44 @@
       });
     }
 
+    if (fam === 'carre_disque') {
+      // Carré percé d'un trou rond centré ; aire arrondie au dixième
+      const c = R(6, 16), d = 2 * R(1, Math.floor((c - 2) / 2)), r = d / 2, res = Math.round((c * c - Math.PI * r * r) * 10) / 10;
+      const W = 150, x0 = 95, y0 = 15, rr = W * r / c;
+      let s = `<rect x="${x0}" y="${y0}" width="${W}" height="${W}" fill="rgba(14,116,144,0.1)" stroke="#0e7490" stroke-width="1.8"/>`;
+      s += `<circle cx="${x0 + W / 2}" cy="${y0 + W / 2}" r="${rr.toFixed(1)}" fill="var(--bg-main, #ffffff)" stroke="#c2410c" stroke-width="1.6"/>`;
+      s += this._h5_ln(x0 + W / 2 - rr, y0 + W / 2, x0 + W / 2 + rr, y0 + W / 2, { stroke: '#c2410c', w: 1.2 });
+      s += this._h5_tx(x0 + W / 2, y0 + W / 2 - 6, `${d} cm`, { fill: '#c2410c', size: 11 }) + this._h5_tx(x0 + W / 2, y0 + W + 16, `${c} cm`, { fill: '#0e7490' });
+      return this._h5_q({
+        title: 'Aire d\'une figure composée (carré percé)',
+        statement: `Une plaque carrée de $${c}$ cm de côté est percée en son centre d'un trou rond de $${d}$ cm de diamètre (figure qui n'est pas en vraie grandeur).\n**Quelle est l'aire de la plaque, en cm², arrondie au dixième ?**\n${this._h5_svg(340, y0 + W + 26, s)}`,
+        answer: A(res),
+        hint1: 'Calcule l\'aire du carré, puis enlève celle du disque. N\'arrondis qu\'à la fin.',
+        hint2: `Le carré a pour aire $${c} \\times ${c}$ ; le trou a pour rayon $${d} \\div 2$ cm.`,
+        solution: `**Étape 1** : carré : $${c} \\times ${c} = ${c * c}\\text{ cm}^2$.\n**Étape 2** : rayon du trou : $${d} \\div 2 = ${r}$ cm ; disque : $\\pi \\times ${r}^2 = ${r * r}\\pi \\approx ${N(r6((Math.PI * r * r).toFixed(3)))}\\text{ cm}^2$.\n**Étape 3** : $${c * c} - ${N(r6((Math.PI * r * r).toFixed(3)))} \\approx ${N(res)}$.\n**Conclusion** : la plaque a une aire d'environ $${N(res)}$ cm².`,
+        _v: { k: '5G7.cd', c, d }
+      });
+    }
+
+    if (fam === 'tri_retire') {
+      // Rectangle dont on retire un coin triangulaire (triangle rectangle)
+      const L = R(6, 14), l = R(4, L - 1), a = R(2, L - 2), b = R(2, l - 1), res = r6(L * l - a * b / 2);
+      const W = 200, H = 200 * l / L, x0 = 70, y0 = 15, ax = W * a / L, by = H * b / l;
+      let s = `<polygon points="${x0},${y0} ${(x0 + W - ax).toFixed(1)},${y0} ${x0 + W},${(y0 + by).toFixed(1)} ${x0 + W},${(y0 + H).toFixed(1)} ${x0},${(y0 + H).toFixed(1)}" fill="rgba(14,116,144,0.1)" stroke="#0e7490" stroke-width="1.8"/>`;
+      s += `<polygon points="${(x0 + W - ax).toFixed(1)},${y0} ${x0 + W},${y0} ${x0 + W},${(y0 + by).toFixed(1)}" fill="none" stroke="#c2410c" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+      s += this._h5_tx(x0 + W / 2, y0 + H + 16, `${L} m`, { fill: '#0e7490' }) + this._h5_tx(x0 - 6, y0 + H / 2 + 4, `${l} m`, { anchor: 'end', fill: '#0e7490' });
+      s += this._h5_tx(x0 + W - ax / 2, y0 - 4, `${a} m`, { fill: '#c2410c', size: 11 }) + this._h5_tx(x0 + W + 6, y0 + by / 2 + 4, `${b} m`, { anchor: 'start', fill: '#c2410c', size: 11 });
+      return this._h5_q({
+        title: 'Aire d\'une figure composée (coin retiré)',
+        statement: `Un jardin a la forme d'un rectangle de $${L}$ m sur $${l}$ m dont on a retiré un coin : un triangle rectangle dont les côtés de l'angle droit mesurent $${a}$ m et $${b}$ m (en pointillés sur la figure, qui n'est pas en vraie grandeur).\n**Quelle est l'aire du jardin, en m² ?**\n${this._h5_svg(340, Math.round(y0 + H + 26), s)}`,
+        answer: A(res),
+        hint1: 'Calcule l\'aire du rectangle entier, puis enlève celle du triangle retiré.',
+        hint2: `Le rectangle a pour aire $${L} \\times ${l}$ ; dans le triangle rectangle, les côtés de l'angle droit servent de base et de hauteur.`,
+        solution: `**Étape 1** : rectangle : $${L} \\times ${l} = ${L * l}\\text{ m}^2$.\n**Étape 2** : triangle : $\\dfrac{${a} \\times ${b}}{2} = ${N(a * b / 2)}\\text{ m}^2$.\n**Étape 3** : $${L * l} - ${N(a * b / 2)} = ${N(res)}$.\n**Conclusion** : le jardin a une aire de $${N(res)}$ m².`,
+        _v: { k: '5G7.tr', L, l, a, b }
+      });
+    }
+
     if (fam === 'demi_disque') {
       const l = 2 * R(2, 6), L = R(l + 2, 20), r = l / 2, res = Math.round((L * l + Math.PI * r * r / 2) * 10) / 10;
       const W = 180, H = 180 * l / L, x0 = 40, y0 = 20, rr = H / 2;
@@ -29219,7 +29258,7 @@
       s += `<rect x="${x0}" y="${y0}" width="${W}" height="${H.toFixed(1)}" fill="rgba(14,116,144,0.1)" stroke="#0e7490" stroke-width="1.8"/>`;
       s += this._h5_tx(x0 + W / 2, y0 + H + 16, `${L} m`, { fill: '#0e7490' }) + this._h5_tx(x0 - 6, y0 + H / 2 + 4, `${l} m`, { anchor: 'end', fill: '#0e7490' });
       return this._h5_q({
-        title: 'Défi : un bassin arrondi',
+        title: 'Aire d\'une figure composée (bassin arrondi)',
         statement: `Un bassin est formé d'un rectangle de $${L}$ m sur $${l}$ m, prolongé par un demi-disque de diamètre $${l}$ m (figure qui n'est pas en vraie grandeur).\n**Quelle est l'aire du bassin, en m², arrondie au dixième ?**\n${this._h5_svg(300, Math.round(y0 + H + 26), s)}`,
         answer: A(res),
         hint1: 'Additionne l\'aire du rectangle et celle du demi-disque, qui est la moitié de l\'aire d\'un disque. N\'arrondis qu\'à la fin.',

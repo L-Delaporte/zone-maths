@@ -1152,7 +1152,7 @@ window.MATHS_COURSES_5E = {
       },
       {
         "title": "2. Le tableau de conversion des aires",
-        "content": "Chaque unité d'aire vaut **100 fois** l'unité immédiatement inférieure : on utilise **deux colonnes par unité**.\n\n| $\\text{km}^2$ | $\\text{hm}^2$ (ha) | $\\text{dam}^2$ (a) | $\\text{m}^2$ | $\\text{dm}^2$ | $\\text{cm}^2$ | $\\text{mm}^2$ |\n|:---:|:---:|:---:|:---:|:---:|:---:|:---:|\n|  |  |  | 0 1 | 0 0 | 0 0 |  |\n\nExemple : on écrit $1$ dans la colonne de droite des $\\text{m}^2$, puis deux zéros par unité jusqu'aux $\\text{cm}^2$ : $1\\text{ m}^2 = 10\\,000\\text{ cm}^2$.\n• Vers une unité **plus petite** : on **multiplie par 100** à chaque rang ($1\\text{ m}^2 = 100\\text{ dm}^2 = 10\\,000\\text{ cm}^2$).\n• Vers une unité **plus grande** : on **divise par 100** à chaque rang ($350\\text{ cm}^2 = 3{,}5\\text{ dm}^2$).\n• Pourquoi 100 ? Un carré de $1\\text{ m}$ de côté mesure $10\\text{ dm}$ de côté : il contient $10 \\times 10 = 100$ carrés de $1\\text{ dm}^2$."
+        "content": "Chaque unité d'aire vaut **100 fois** l'unité immédiatement inférieure : on utilise **deux colonnes par unité**.\n\n<div class=\"math-table-container\"><table class=\"math-table\"><thead><tr><th colspan=\"2\" scope=\"colgroup\" style=\"border-left:2px solid rgba(100,116,139,.85);text-align:center\">$\\text{km}^2$</th><th colspan=\"2\" scope=\"colgroup\" style=\"border-left:2px solid rgba(100,116,139,.85);text-align:center\">$\\text{hm}^2$<br/>(ha)</th><th colspan=\"2\" scope=\"colgroup\" style=\"border-left:2px solid rgba(100,116,139,.85);text-align:center\">$\\text{dam}^2$<br/>(a)</th><th colspan=\"2\" scope=\"colgroup\" style=\"border-left:2px solid rgba(100,116,139,.85);text-align:center\">$\\text{m}^2$</th><th colspan=\"2\" scope=\"colgroup\" style=\"border-left:2px solid rgba(100,116,139,.85);text-align:center\">$\\text{dm}^2$</th><th colspan=\"2\" scope=\"colgroup\" style=\"border-left:2px solid rgba(100,116,139,.85);text-align:center\">$\\text{cm}^2$</th><th colspan=\"2\" scope=\"colgroup\" style=\"border-left:2px solid rgba(100,116,139,.85);text-align:center\">$\\text{mm}^2$</th></tr></thead><tbody><tr><td style=\"border-left:2px solid rgba(100,116,139,.85);text-align:center;padding:.35rem .45rem;min-width:1.6rem\"></td><td style=\"border-left:1px dashed rgba(100,116,139,.6);text-align:center;padding:.35rem .45rem;min-width:1.6rem\"></td><td style=\"border-left:2px solid rgba(100,116,139,.85);text-align:center;padding:.35rem .45rem;min-width:1.6rem\"></td><td style=\"border-left:1px dashed rgba(100,116,139,.6);text-align:center;padding:.35rem .45rem;min-width:1.6rem\"></td><td style=\"border-left:2px solid rgba(100,116,139,.85);text-align:center;padding:.35rem .45rem;min-width:1.6rem\"></td><td style=\"border-left:1px dashed rgba(100,116,139,.6);text-align:center;padding:.35rem .45rem;min-width:1.6rem\"></td><td style=\"border-left:2px solid rgba(100,116,139,.85);text-align:center;padding:.35rem .45rem;min-width:1.6rem\"></td><td style=\"border-left:1px dashed rgba(100,116,139,.6);text-align:center;padding:.35rem .45rem;min-width:1.6rem\">1</td><td style=\"border-left:2px solid rgba(100,116,139,.85);text-align:center;padding:.35rem .45rem;min-width:1.6rem\">0</td><td style=\"border-left:1px dashed rgba(100,116,139,.6);text-align:center;padding:.35rem .45rem;min-width:1.6rem\">0</td><td style=\"border-left:2px solid rgba(100,116,139,.85);text-align:center;padding:.35rem .45rem;min-width:1.6rem\">0</td><td style=\"border-left:1px dashed rgba(100,116,139,.6);text-align:center;padding:.35rem .45rem;min-width:1.6rem\">0</td><td style=\"border-left:2px solid rgba(100,116,139,.85);text-align:center;padding:.35rem .45rem;min-width:1.6rem\"></td><td style=\"border-left:1px dashed rgba(100,116,139,.6);text-align:center;padding:.35rem .45rem;min-width:1.6rem\"></td></tr><tr><td style=\"border-left:2px solid rgba(100,116,139,.85);text-align:center;padding:.35rem .45rem;min-width:1.6rem\"></td><td style=\"border-left:1px dashed rgba(100,116,139,.6);text-align:center;padding:.35rem .45rem;min-width:1.6rem\"></td><td style=\"border-left:2px solid rgba(100,116,139,.85);text-align:center;padding:.35rem .45rem;min-width:1.6rem\"></td><td style=\"border-left:1px dashed rgba(100,116,139,.6);text-align:center;padding:.35rem .45rem;min-width:1.6rem\">4</td><td style=\"border-left:2px solid rgba(100,116,139,.85);text-align:center;padding:.35rem .45rem;min-width:1.6rem\">5</td><td style=\"border-left:1px dashed rgba(100,116,139,.6);text-align:center;padding:.35rem .45rem;min-width:1.6rem\">0</td><td style=\"border-left:2px solid rgba(100,116,139,.85);text-align:center;padding:.35rem .45rem;min-width:1.6rem\">0</td><td style=\"border-left:1px dashed rgba(100,116,139,.6);text-align:center;padding:.35rem .45rem;min-width:1.6rem\">0</td><td style=\"border-left:2px solid rgba(100,116,139,.85);text-align:center;padding:.35rem .45rem;min-width:1.6rem\"></td><td style=\"border-left:1px dashed rgba(100,116,139,.6);text-align:center;padding:.35rem .45rem;min-width:1.6rem\"></td><td style=\"border-left:2px solid rgba(100,116,139,.85);text-align:center;padding:.35rem .45rem;min-width:1.6rem\"></td><td style=\"border-left:1px dashed rgba(100,116,139,.6);text-align:center;padding:.35rem .45rem;min-width:1.6rem\"></td><td style=\"border-left:2px solid rgba(100,116,139,.85);text-align:center;padding:.35rem .45rem;min-width:1.6rem\"></td><td style=\"border-left:1px dashed rgba(100,116,139,.6);text-align:center;padding:.35rem .45rem;min-width:1.6rem\"></td></tr></tbody></table></div>\n\n• 1re ligne : $1\\text{ m}^2 = 10\\,000\\text{ cm}^2$.\n• 2e ligne : $4{,}5\\text{ ha} = 450\\text{ a} = 45\\,000\\text{ m}^2$.\nOn écrit le chiffre des unités dans la colonne **de droite** de l'unité de départ, puis on complète par des zéros, **deux par unité**.\n• Vers une unité **plus petite** : on **multiplie par 100** à chaque rang ($1\\text{ m}^2 = 100\\text{ dm}^2 = 10\\,000\\text{ cm}^2$).\n• Vers une unité **plus grande** : on **divise par 100** à chaque rang ($350\\text{ cm}^2 = 3{,}5\\text{ dm}^2$).\n• Pourquoi 100 ? Un carré de $1\\text{ m}$ de côté mesure $10\\text{ dm}$ de côté : il contient $10 \\times 10 = 100$ carrés de $1\\text{ dm}^2$."
       },
       {
         "title": "3. L'are et l'hectare",
@@ -1160,7 +1160,7 @@ window.MATHS_COURSES_5E = {
       },
       {
         "title": "4. Les formules d'aires",
-        "content": "| Figure | Aire |\n|:---|:---:|\n| Carré de côté $c$ | $c \\times c$ |\n| Rectangle de longueur $L$ et largeur $\\ell$ | $L \\times \\ell$ |\n| Triangle de base $b$ et hauteur $h$ | $\\dfrac{b \\times h}{2}$ |\n| Parallélogramme de base $b$ et hauteur $h$ | $b \\times h$ |\n| Disque de rayon $R$ | $\\pi \\times R^2$ |\n\nLa **hauteur** est toujours **perpendiculaire** à la base choisie ; un côté oblique n'est pas une hauteur.\nToutes les longueurs doivent être **dans la même unité** avant de calculer."
+        "content": "<div style=\"display:flex; flex-wrap:wrap; gap:.7rem; justify-content:center; margin:.6rem 0\"><div style=\"flex:1 1 150px; max-width:190px; text-align:center; border:1px solid rgba(100,116,139,.35); border-radius:10px; padding:.5rem .4rem .6rem\"><div style=\"font-weight:700; margin-bottom:.2rem\">Carré</div><div class=\"geo-figure-wrapper\" style=\"text-align:center; margin:0 auto;\"><svg viewBox=\"0 0 170 130\" width=\"170\" height=\"130\" style=\"max-width:170px; width:100%; height:auto;\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"40\" y=\"15\" width=\"90\" height=\"90\" fill=\"rgba(14,116,144,0.12)\" stroke=\"#0e7490\" stroke-width=\"2\"/><path d=\"M 48 105 L 48 97 L 40 97\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\"/><text x=\"85\" y=\"122\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"600\" fill=\"currentColor\" font-style=\"italic\">c</text><text x=\"140\" y=\"64\" text-anchor=\"start\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"600\" fill=\"currentColor\" font-style=\"italic\">c</text></svg></div><div style=\"margin-top:.3rem\">$\\mathcal{A} = c \\times c$</div></div><div style=\"flex:1 1 150px; max-width:190px; text-align:center; border:1px solid rgba(100,116,139,.35); border-radius:10px; padding:.5rem .4rem .6rem\"><div style=\"font-weight:700; margin-bottom:.2rem\">Rectangle</div><div class=\"geo-figure-wrapper\" style=\"text-align:center; margin:0 auto;\"><svg viewBox=\"0 0 170 130\" width=\"170\" height=\"130\" style=\"max-width:170px; width:100%; height:auto;\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"15\" y=\"25\" width=\"135\" height=\"75\" fill=\"rgba(14,116,144,0.12)\" stroke=\"#0e7490\" stroke-width=\"2\"/><path d=\"M 23 100 L 23 92 L 15 92\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\"/><text x=\"82\" y=\"118\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"600\" fill=\"currentColor\" font-style=\"italic\">L</text><text x=\"158\" y=\"66\" text-anchor=\"start\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"600\" fill=\"currentColor\" font-style=\"italic\">ℓ</text></svg></div><div style=\"margin-top:.3rem\">$\\mathcal{A} = L \\times \\ell$</div></div><div style=\"flex:1 1 150px; max-width:190px; text-align:center; border:1px solid rgba(100,116,139,.35); border-radius:10px; padding:.5rem .4rem .6rem\"><div style=\"font-weight:700; margin-bottom:.2rem\">Triangle</div><div class=\"geo-figure-wrapper\" style=\"text-align:center; margin:0 auto;\"><svg viewBox=\"0 0 170 130\" width=\"170\" height=\"130\" style=\"max-width:170px; width:100%; height:auto;\" xmlns=\"http://www.w3.org/2000/svg\"><polygon points=\"15,100 155,100 100,15\" fill=\"rgba(14,116,144,0.12)\" stroke=\"#0e7490\" stroke-width=\"2\"/><line x1=\"100\" y1=\"15\" x2=\"100\" y2=\"100\" stroke=\"#dc2626\" stroke-width=\"1.6\" stroke-dasharray=\"5 3\"/><path d=\"M 92 100 L 92 92 L 100 92\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\"/><text x=\"60\" y=\"118\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"600\" fill=\"currentColor\" font-style=\"italic\">b (base)</text><text x=\"106\" y=\"62\" text-anchor=\"start\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"600\" fill=\"#dc2626\" font-style=\"italic\">h</text></svg></div><div style=\"margin-top:.3rem\">$\\mathcal{A} = \\dfrac{b \\times h}{2}$</div></div><div style=\"flex:1 1 150px; max-width:190px; text-align:center; border:1px solid rgba(100,116,139,.35); border-radius:10px; padding:.5rem .4rem .6rem\"><div style=\"font-weight:700; margin-bottom:.2rem\">Parallélogramme</div><div class=\"geo-figure-wrapper\" style=\"text-align:center; margin:0 auto;\"><svg viewBox=\"0 0 170 130\" width=\"170\" height=\"130\" style=\"max-width:170px; width:100%; height:auto;\" xmlns=\"http://www.w3.org/2000/svg\"><polygon points=\"10,100 120,100 160,25 50,25\" fill=\"rgba(14,116,144,0.12)\" stroke=\"#0e7490\" stroke-width=\"2\"/><line x1=\"50\" y1=\"25\" x2=\"50\" y2=\"100\" stroke=\"#dc2626\" stroke-width=\"1.6\" stroke-dasharray=\"5 3\"/><path d=\"M 58 100 L 58 92 L 50 92\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\"/><text x=\"65\" y=\"118\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"600\" fill=\"currentColor\" font-style=\"italic\">b (base)</text><text x=\"44\" y=\"66\" text-anchor=\"end\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"600\" fill=\"#dc2626\" font-style=\"italic\">h</text></svg></div><div style=\"margin-top:.3rem\">$\\mathcal{A} = b \\times h$</div></div><div style=\"flex:1 1 150px; max-width:190px; text-align:center; border:1px solid rgba(100,116,139,.35); border-radius:10px; padding:.5rem .4rem .6rem\"><div style=\"font-weight:700; margin-bottom:.2rem\">Disque</div><div class=\"geo-figure-wrapper\" style=\"text-align:center; margin:0 auto;\"><svg viewBox=\"0 0 170 130\" width=\"170\" height=\"130\" style=\"max-width:170px; width:100%; height:auto;\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"85\" cy=\"62\" r=\"50\" fill=\"rgba(14,116,144,0.12)\" stroke=\"#0e7490\" stroke-width=\"2\"/><circle cx=\"85\" cy=\"62\" r=\"2.5\" fill=\"currentColor\"/><line x1=\"85\" y1=\"62\" x2=\"135\" y2=\"62\" stroke=\"#dc2626\" stroke-width=\"1.6\"/><text x=\"110\" y=\"55\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"600\" fill=\"#dc2626\" font-style=\"italic\">R</text></svg></div><div style=\"margin-top:.3rem\">$\\mathcal{A} = \\pi \\times R^2$</div></div></div>\n\nLa **hauteur** est toujours **perpendiculaire** à la base choisie ; un côté oblique n'est pas une hauteur.\nToutes les longueurs doivent être **dans la même unité** avant de calculer."
       },
       {
         "title": "5. Aire d'un disque : valeur exacte et valeur approchée",
@@ -2273,19 +2273,6 @@ window.MATHS_EXERCISES_5E = {
     "id": "5G7-1",
     "chapterId": "5G7",
     "tier": 1,
-    "title": "Convertir des m² en cm²",
-    "statement": "Compléter : $2{,}5\\text{ m}^2 = \\ldots\\text{ cm}^2$ (donner le nombre seul).",
-    "type": "exact",
-    "answer": "25000",
-    "hint1": "Chaque unité d'aire vaut 100 fois l'unité immédiatement inférieure. Compte les rangs entre le $\\text{m}^2$ et le $\\text{cm}^2$.",
-    "hint2": "Du $\\text{m}^2$ au $\\text{cm}^2$, il y a deux rangs : on multiplie par $100 \\times 100$.",
-    "solution": "Du $\\text{m}^2$ au $\\text{cm}^2$ : deux rangs, on multiplie par $10\\,000$.\n$$2{,}5\\text{ m}^2 = 2{,}5 \\times 10\\,000 = 25\\,000\\text{ cm}^2$$",
-    "skill": "Calculer"
-  },
-  {
-    "id": "5G7-2",
-    "chapterId": "5G7",
-    "tier": 2,
     "title": "Aire d'un triangle",
     "statement": "Un triangle a une base de $9\\text{ cm}$ et une hauteur relative à cette base de $6\\text{ cm}$. Quelle est son aire, en $\\text{cm}^2$ ?",
     "type": "exact",
@@ -2296,9 +2283,48 @@ window.MATHS_EXERCISES_5E = {
     "skill": "Calculer"
   },
   {
+    "id": "5G7-2",
+    "chapterId": "5G7",
+    "tier": 2,
+    "title": "Aire d'une figure composée",
+    "statement": "Un panneau est formé d'un rectangle de $10\\text{ cm}$ sur $6\\text{ cm}$, surmonté d'un triangle de même base et de hauteur $4\\text{ cm}$. Quelle est l'aire du panneau, en $\\text{cm}^2$ ?",
+    "type": "exact",
+    "answer": "80",
+    "hint1": "Découpe le panneau en deux figures simples, calcule l'aire de chacune, puis additionne.",
+    "hint2": "Le rectangle a pour aire $10 \\times 6$ ; le triangle a pour base $10\\text{ cm}$ et pour hauteur $4\\text{ cm}$.",
+    "solution": "**Étape 1** : rectangle : $10 \\times 6 = 60\\text{ cm}^2$.\n**Étape 2** : triangle : $\\dfrac{10 \\times 4}{2} = 20\\text{ cm}^2$.\n**Conclusion** : $60 + 20 = 80$ ; le panneau a une aire de $80\\text{ cm}^2$.",
+    "skill": "Calculer"
+  },
+  {
     "id": "5G7-3",
     "chapterId": "5G7",
     "tier": 3,
+    "title": "Convertir des m² en cm²",
+    "statement": "Compléter : $2{,}5\\text{ m}^2 = \\ldots\\text{ cm}^2$ (donner le nombre seul).",
+    "type": "exact",
+    "answer": "25000",
+    "hint1": "Chaque unité d'aire vaut 100 fois l'unité immédiatement inférieure. Compte les rangs entre le $\\text{m}^2$ et le $\\text{cm}^2$.",
+    "hint2": "Du $\\text{m}^2$ au $\\text{cm}^2$, il y a deux rangs : on multiplie par $100 \\times 100$.",
+    "solution": "Du $\\text{m}^2$ au $\\text{cm}^2$ : deux rangs, on multiplie par $10\\,000$.\n$$2{,}5\\text{ m}^2 = 2{,}5 \\times 10\\,000 = 25\\,000\\text{ cm}^2$$",
+    "skill": "Calculer"
+  },
+  {
+    "id": "5G7-4",
+    "chapterId": "5G7",
+    "tier": 4,
+    "title": "Défi : une table ronde",
+    "statement": "Le plateau d'une table ronde a un diamètre de $1{,}2\\text{ m}$. On veut le recouvrir d'une nappe qui dépasse de $10\\text{ cm}$ tout autour. Quelle est l'aire de la nappe, en $\\text{m}^2$, arrondie au centième ?",
+    "type": "exact",
+    "answer": "1,54",
+    "hint1": "La nappe est un disque plus grand que le plateau : cherche d'abord son rayon, en mètres.",
+    "hint2": "Le rayon du plateau est $1{,}2 \\div 2$ m ; la nappe a un rayon plus grand de $0{,}1$ m.",
+    "solution": "**Étape 1** : rayon du plateau : $1{,}2 \\div 2 = 0{,}6\\text{ m}$ ; rayon de la nappe : $0{,}6 + 0{,}1 = 0{,}7\\text{ m}$.\n**Étape 2** : $\\mathcal{A} = \\pi \\times 0{,}7^2 = 0{,}49\\pi \\approx 1{,}539\\ldots$\n**Conclusion** : la nappe a une aire d'environ $1{,}54\\text{ m}^2$.",
+    "skill": "Modéliser"
+  },
+  {
+    "id": "5G7-5",
+    "chapterId": "5G7",
+    "tier": 4,
     "title": "L'hectare",
     "statement": "Un terrain rectangulaire mesure $250\\text{ m}$ sur $80\\text{ m}$. Quelle est son aire ?",
     "type": "mcq",
@@ -2319,19 +2345,6 @@ window.MATHS_EXERCISES_5E = {
     "hint2": "Un hectare est un carré de $100\\text{ m}$ de côté : il vaut $100 \\times 100$ mètres carrés.",
     "solution": "$\\mathcal{A} = 250 \\times 80 = 20\\,000\\text{ m}^2$. Or $1\\text{ ha} = 10\\,000\\text{ m}^2$, donc l'aire est $2\\text{ ha}$.",
     "skill": "Calculer"
-  },
-  {
-    "id": "5G7-4",
-    "chapterId": "5G7",
-    "tier": 4,
-    "title": "Défi : une table ronde",
-    "statement": "Le plateau d'une table ronde a un diamètre de $1{,}2\\text{ m}$. On veut le recouvrir d'une nappe qui dépasse de $10\\text{ cm}$ tout autour. Quelle est l'aire de la nappe, en $\\text{m}^2$, arrondie au centième ?",
-    "type": "exact",
-    "answer": "1,54",
-    "hint1": "La nappe est un disque plus grand que le plateau : cherche d'abord son rayon, en mètres.",
-    "hint2": "Le rayon du plateau est $1{,}2 \\div 2$ m ; la nappe a un rayon plus grand de $0{,}1$ m.",
-    "solution": "**Étape 1** : rayon du plateau : $1{,}2 \\div 2 = 0{,}6\\text{ m}$ ; rayon de la nappe : $0{,}6 + 0{,}1 = 0{,}7\\text{ m}$.\n**Étape 2** : $\\mathcal{A} = \\pi \\times 0{,}7^2 = 0{,}49\\pi \\approx 1{,}539\\ldots$\n**Conclusion** : la nappe a une aire d'environ $1{,}54\\text{ m}^2$.",
-    "skill": "Modéliser"
   }
   ],
   "5G6": [

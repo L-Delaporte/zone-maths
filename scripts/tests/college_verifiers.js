@@ -248,6 +248,8 @@ module.exports = {
   '5G7.ha': v => r6(v.L * v.l / 10000),
   '5G7.peint': v => Math.ceil(r6(v.L * v.H - v.fa * v.fb) / v.pot),
   '5G7.demi': v => Math.round((v.L * v.l + Math.PI * (v.l / 2) ** 2 / 2) * 10) / 10,
+  '5G7.cd': v => Math.round((v.c * v.c - Math.PI * (v.d / 2) ** 2) * 10) / 10,
+  '5G7.tr': v => r6(v.L * v.l - v.a * v.b / 2),
   '5G7.engrais': v => r6(v.L * v.l / 100 * v.dose),
   // ---- 5G6
   '5G6.elt': v => ({ faces: v.n + 2, 'arêtes': 3 * v.n, sommets: 2 * v.n })[v.what],
