@@ -18,7 +18,7 @@
  * NE PAS éditer à la main la liste ci-dessous ni CACHE_NAME : lancer `node scripts/build_versions.js`.
  */
 
-const CACHE_NAME = 'etabli-des-maths-a843fbb6b9';
+const CACHE_NAME = 'etabli-des-maths-b9cdd67ce2';
 const RESOURCES_CACHE = 'etabli-des-maths-ressources';
 const PAGES_CACHE = 'etabli-des-maths-pages';
 const MAX_PAGES = 200;
@@ -38,7 +38,7 @@ const PRECACHE_URLS = [
   './js/themeInit.js?v=2ec116dc54',
   './vendor/katex/katex.min.js?v=6d481709e3',
   './vendor/katex/auto-render.min.js?v=82dca94048',
-  './js/data/chapters.js?v=ef612509ac',
+  './js/data/chapters.js?v=5a440a88a6',
   './js/data/chapters_lycee.js?v=912f2746ac',
   './js/data/chapters_licence.js?v=d178882706',
   './js/data/chapters_crpe.js?v=14446a775d',
@@ -54,13 +54,13 @@ const PRECACHE_URLS = [
   './js/mathRenderer.js?v=55127cad9f',
   './js/geometryFigures.js?v=d069af3233',
   './js/scratchRenderer.js?v=4ec0e67ffa',
-  './js/adaptiveEngine.js?v=4f8fc877e0',
-  './js/generatorsCore.js?v=6a2cc028c7',
+  './js/adaptiveEngine.js?v=75e0ab7afe',
+  './js/generatorsCore.js?v=540dc8c821',
   './js/proofEngine.js?v=4b12396949',
   './js/mathVisualizer.js?v=6127e4f45b',
   './js/diaporamaEngine.js?v=df509cc987',
   './js/flashQuizGenerator.js?v=0339c7263f',
-  './js/flashcardsEngine.js?v=2acfa040dd',
+  './js/flashcardsEngine.js?v=fecc85bcea',
   './js/dataLoader.js?v=ec353d5898',
   './js/app.js?v=18821d3dfd',
   './js/app/home.js?v=22c2a1af9f',

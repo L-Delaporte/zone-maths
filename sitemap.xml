@@ -3,11 +3,11 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://etabli-des-maths.fr/</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/exercices-de-maths/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/reviser-le-brevet-de-maths/</loc>
@@ -27,7 +27,7 @@
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/entrainement-maths/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/preparer-le-capes-de-maths/</loc>
@@ -67,7 +67,7 @@
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/cours/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/cours/6e/nombres-entiers-et-decimaux.html</loc>
@@ -191,11 +191,15 @@
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/cours/5e/parallelogrammes-et-quadrilateres-particuliers.html</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://etabli-des-maths.fr/cours/5e/aires-et-conversions-d-unites-d-aire.html</loc>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/cours/5e/prismes-droits.html</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/cours/5e/statistiques-effectifs-frequences-et-diagrammes.html</loc>
@@ -259,7 +263,7 @@
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/cours/4e/probabilites-evenements-contraires-et-experiences.html</loc>
-    <lastmod>2026-11-15</lastmod>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/cours/4e/proportionnalite-ratios-et-pourcentages.html</loc>
@@ -1031,7 +1035,7 @@
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/cours/5e/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/cours/4e/</loc>

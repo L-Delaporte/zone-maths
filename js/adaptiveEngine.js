@@ -2288,6 +2288,7 @@ window.MathsAdaptiveEngine = {
       '5G3': 'des Angles',
       '5G4': 'des Triangles',
       '5G5': 'des Parallélogrammes',
+      '5M1': 'des Surfaces',
       '5G6': 'des Solides & Volumes',
       '5D1': 'Statisticien',
       '5D2': 'des Probabilités',

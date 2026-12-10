@@ -611,6 +611,25 @@ window.MATHS_CHAPTERS = [
     ]
   },
   {
+    "id": "5M1",
+    "level": "5eme",
+    "domain": "geometrie",
+    "domainName": "Grandeurs et Mesures",
+    "folder": "5M1_Aires_conversions",
+    "num": "5M1",
+    "title": "Aires et conversions d'unités d'aire",
+    "shortTitle": "Aires & conversions",
+    "icon": "square",
+    "badge": "Arpenteur des Surfaces",
+    "color": "#0e7490",
+    "description": "Choisir une unité d'aire adaptée, convertir du mm² au km² ainsi qu'en ares et en hectares, calculer l'aire d'un triangle, d'un parallélogramme, d'un disque et de figures composées, et résoudre des problèmes concrets.",
+    "skills": [
+      "Convertir des unités d'aire (mm² à km², are, hectare)",
+      "Calculer l'aire d'un triangle, d'un parallélogramme et d'un disque",
+      "Calculer l'aire d'une figure composée et résoudre un problème"
+    ]
+  },
+  {
     "id": "5G6",
     "level": "5eme",
     "domain": "geometrie",

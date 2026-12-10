@@ -1134,6 +1134,130 @@ window.MATHS_COURSES_5E = {
       { "q": "Aire d'un parallélogramme de base $6\\text{ cm}$ et de hauteur $3{,}5\\text{ cm}$ ?", "a": "$6 \\times 3{,}5 = 21\\text{ cm}^2$." }
     ]
   },
+  "5M1": {
+    "title": "5M1 : Aires et conversions d'unités d'aire",
+    "domain": "Grandeurs et Mesures",
+    "objectives": [
+      "Distinguer l'aire d'une surface de son périmètre, et choisir une unité d'aire adaptée.",
+      "Convertir des aires du $\\text{mm}^2$ au $\\text{km}^2$, ainsi qu'en ares et en hectares.",
+      "Calculer l'aire d'un carré, d'un rectangle, d'un triangle et d'un parallélogramme.",
+      "Calculer l'aire d'un disque : $\\mathcal{A} = \\pi \\times R^2$ (valeur exacte ou arrondie).",
+      "Calculer l'aire d'une figure composée par découpage, ajout ou retrait de figures simples.",
+      "Résoudre des problèmes concrets d'aires (terrain, peinture, carrelage, engrais)."
+    ],
+    "keyPoints": [
+      {
+        "title": "1. Aire et périmètre",
+        "content": "L'**aire** d'une figure mesure la **surface** qu'elle occupe ; le **périmètre** mesure la **longueur de son contour**.\n• Une aire s'exprime en unités d'aire : $\\text{cm}^2$, $\\text{m}^2$… ; un périmètre en unités de longueur : $\\text{cm}$, $\\text{m}$…\n• Deux figures peuvent avoir la même aire et des périmètres différents (et inversement).\n• $1\\text{ cm}^2$ est l'aire d'un carré de $1\\text{ cm}$ de côté ; $1\\text{ m}^2$ celle d'un carré de $1\\text{ m}$ de côté."
+      },
+      {
+        "title": "2. Le tableau de conversion des aires",
+        "content": "Chaque unité d'aire vaut **100 fois** l'unité immédiatement inférieure : on utilise **deux colonnes par unité**.\n\n| $\\text{km}^2$ | $\\text{hm}^2$ (ha) | $\\text{dam}^2$ (a) | $\\text{m}^2$ | $\\text{dm}^2$ | $\\text{cm}^2$ | $\\text{mm}^2$ |\n|:---:|:---:|:---:|:---:|:---:|:---:|:---:|\n|  |  |  | 0 1 | 0 0 | 0 0 |  |\n\nExemple : on écrit $1$ dans la colonne de droite des $\\text{m}^2$, puis deux zéros par unité jusqu'aux $\\text{cm}^2$ : $1\\text{ m}^2 = 10\\,000\\text{ cm}^2$.\n• Vers une unité **plus petite** : on **multiplie par 100** à chaque rang ($1\\text{ m}^2 = 100\\text{ dm}^2 = 10\\,000\\text{ cm}^2$).\n• Vers une unité **plus grande** : on **divise par 100** à chaque rang ($350\\text{ cm}^2 = 3{,}5\\text{ dm}^2$).\n• Pourquoi 100 ? Un carré de $1\\text{ m}$ de côté mesure $10\\text{ dm}$ de côté : il contient $10 \\times 10 = 100$ carrés de $1\\text{ dm}^2$."
+      },
+      {
+        "title": "3. L'are et l'hectare",
+        "content": "Pour les terrains et les champs, on utilise des **unités agraires** :\n• $1$ **are** ($1\\text{ a}$) $= 1\\text{ dam}^2 = 100\\text{ m}^2$ : un carré de $10\\text{ m}$ de côté ;\n• $1$ **hectare** ($1\\text{ ha}$) $= 1\\text{ hm}^2 = 100\\text{ a} = 10\\,000\\text{ m}^2$ : un carré de $100\\text{ m}$ de côté ;\n• $1\\text{ km}^2 = 100\\text{ ha}$.\nOrdres de grandeur : une salle de classe mesure environ $60\\text{ m}^2$, un terrain de football environ $0{,}7\\text{ ha}$."
+      },
+      {
+        "title": "4. Les formules d'aires",
+        "content": "| Figure | Aire |\n|:---|:---:|\n| Carré de côté $c$ | $c \\times c$ |\n| Rectangle de longueur $L$ et largeur $\\ell$ | $L \\times \\ell$ |\n| Triangle de base $b$ et hauteur $h$ | $\\dfrac{b \\times h}{2}$ |\n| Parallélogramme de base $b$ et hauteur $h$ | $b \\times h$ |\n| Disque de rayon $R$ | $\\pi \\times R^2$ |\n\nLa **hauteur** est toujours **perpendiculaire** à la base choisie ; un côté oblique n'est pas une hauteur.\nToutes les longueurs doivent être **dans la même unité** avant de calculer."
+      },
+      {
+        "title": "5. Aire d'un disque : valeur exacte et valeur approchée",
+        "content": "L'aire d'un disque de rayon $R$ est $\\mathcal{A} = \\pi \\times R^2$.\n• **Valeur exacte** : on garde $\\pi$. Pour $R = 3\\text{ cm}$ : $\\mathcal{A} = 9\\pi\\text{ cm}^2$.\n• **Valeur approchée** : on utilise la touche $\\pi$ de la calculatrice et on arrondit **à la fin** : $9\\pi \\approx 28{,}3\\text{ cm}^2$ (au dixième).\n• Si l'énoncé donne le **diamètre**, on commence par le diviser par $2$ pour obtenir le rayon."
+      },
+      {
+        "title": "6. Figures composées",
+        "content": "Pour une figure qui n'a pas de formule, on la **découpe** en figures simples :\n• on **additionne** les aires des morceaux (une maison = un rectangle + un triangle) ;\n• on **soustrait** l'aire d'une partie retirée (une pelouse autour d'un bassin) ;\n• on peut **déplacer un morceau** pour obtenir une figure connue (le parallélogramme devient un rectangle).\nOn fait un schéma, on note les dimensions de chaque morceau, et on vérifie que tout est dans la même unité."
+      },
+      {
+        "title": "À retenir",
+        "content": "• Unités d'aire : facteur $100$ entre deux unités voisines (deux colonnes par unité dans le tableau).\n• $1\\text{ a} = 100\\text{ m}^2$ ; $1\\text{ ha} = 10\\,000\\text{ m}^2$.\n• Triangle : $\\dfrac{b \\times h}{2}$ ; parallélogramme : $b \\times h$ ; disque : $\\pi \\times R^2$.\n• Même unité de longueur avant tout calcul ; on arrondit seulement à la fin."
+      }
+    ],
+    "methods": [
+      {
+        "title": "Méthode : Convertir une aire avec le tableau",
+        "example": "Convertir $3{,}2\\text{ m}^2$ en $\\text{cm}^2$, puis $45\\,000\\text{ m}^2$ en hectares.",
+        "steps": [
+          "**Étape 1** : du $\\text{m}^2$ au $\\text{cm}^2$, il y a deux rangs ($\\text{m}^2 \\to \\text{dm}^2 \\to \\text{cm}^2$) : on multiplie par $100 \\times 100 = 10\\,000$.",
+          "**Étape 2** : $3{,}2\\text{ m}^2 = 3{,}2 \\times 10\\,000 = 32\\,000\\text{ cm}^2$.",
+          "**Étape 3** : $1\\text{ ha} = 10\\,000\\text{ m}^2$, donc on divise par $10\\,000$ : $45\\,000\\text{ m}^2 = 4{,}5\\text{ ha}$.",
+          "**Contrôle** : vers une unité plus petite, le nombre grandit ; vers une unité plus grande, il diminue."
+        ]
+      },
+      {
+        "title": "Méthode : Calculer une aire quand les unités sont différentes",
+        "example": "Un triangle a une base de $1{,}5\\text{ m}$ et une hauteur relative de $60\\text{ cm}$. Calculer son aire en $\\text{cm}^2$, puis en $\\text{m}^2$.",
+        "steps": [
+          "**Étape 1 (même unité)** : $1{,}5\\text{ m} = 150\\text{ cm}$.",
+          "**Étape 2 (formule)** : $\\mathcal{A} = \\dfrac{150 \\times 60}{2} = \\dfrac{9\\,000}{2} = 4\\,500\\text{ cm}^2$.",
+          "**Étape 3 (conversion)** : $4\\,500\\text{ cm}^2 = 45\\text{ dm}^2 = 0{,}45\\text{ m}^2$."
+        ]
+      },
+      {
+        "title": "Méthode : Calculer l'aire d'un disque à partir du diamètre",
+        "example": "Calculer l'aire d'un disque de diamètre $10\\text{ cm}$ : valeur exacte, puis valeur arrondie au dixième.",
+        "steps": [
+          "**Étape 1** : le rayon est la moitié du diamètre : $R = 10 \\div 2 = 5\\text{ cm}$.",
+          "**Étape 2** : $\\mathcal{A} = \\pi \\times 5^2 = 25\\pi\\text{ cm}^2$ (valeur exacte).",
+          "**Étape 3** : à la calculatrice, $25\\pi \\approx 78{,}539\\ldots$, soit environ $78{,}5\\text{ cm}^2$ au dixième."
+        ]
+      },
+      {
+        "title": "Méthode : Calculer l'aire d'une figure composée",
+        "example": "Une façade est formée d'un rectangle de $8\\text{ m}$ sur $5\\text{ m}$, surmonté d'un triangle de même base et de hauteur $3\\text{ m}$. Calculer son aire.",
+        "steps": [
+          "**Étape 1 (découper)** : la façade = un rectangle + un triangle.",
+          "**Étape 2** : rectangle : $8 \\times 5 = 40\\text{ m}^2$ ; triangle : $\\dfrac{8 \\times 3}{2} = 12\\text{ m}^2$.",
+          "**Étape 3 (additionner)** : $40 + 12 = 52$. La façade a une aire de $52\\text{ m}^2$."
+        ]
+      },
+      {
+        "title": "Méthode : Résoudre un problème de peinture",
+        "example": "Un mur de $6\\text{ m}$ sur $2{,}5\\text{ m}$ a une porte de $2\\text{ m}$ sur $0{,}9\\text{ m}$. Un pot couvre $4\\text{ m}^2$. Combien de pots faut-il ?",
+        "steps": [
+          "**Étape 1** : mur : $6 \\times 2{,}5 = 15\\text{ m}^2$ ; porte : $2 \\times 0{,}9 = 1{,}8\\text{ m}^2$.",
+          "**Étape 2** : aire à peindre : $15 - 1{,}8 = 13{,}2\\text{ m}^2$.",
+          "**Étape 3** : $13{,}2 \\div 4 = 3{,}3$ : trois pots ne suffisent pas.",
+          "**Conclusion** : il faut acheter $4$ pots (on arrondit à l'entier **supérieur**)."
+        ]
+      }
+    ],
+    "traps": [
+      "⚠️ Entre deux unités d'aire voisines, le facteur est $100$ et non $10$ : $1\\text{ m}^2 = 100\\text{ dm}^2$ (et pas $10\\text{ dm}^2$).",
+      "⚠️ Ne pas confondre aire et périmètre : l'aire s'exprime en $\\text{cm}^2$, le périmètre en $\\text{cm}$.",
+      "⚠️ L'aire d'un triangle se divise par $2$, pas celle d'un parallélogramme.",
+      "⚠️ Disque : la formule utilise le rayon. Si on donne le diamètre, il faut d'abord le diviser par $2$.",
+      "⚠️ L'hectare n'est pas « un carré d'un kilomètre » : $1\\text{ ha}$ est un carré de $100\\text{ m}$ de côté, et $1\\text{ km}^2 = 100\\text{ ha}$."
+    ],
+    "flashcards": [
+      {
+        "q": "Combien de $\\text{cm}^2$ dans $1\\text{ m}^2$ ?",
+        "a": "$1\\text{ m}^2 = 100\\text{ dm}^2 = 10\\,000\\text{ cm}^2$."
+      },
+      {
+        "q": "Combien de $\\text{m}^2$ dans un hectare ?",
+        "a": "$1\\text{ ha} = 10\\,000\\text{ m}^2$ (un carré de $100\\text{ m}$ de côté)."
+      },
+      {
+        "q": "Combien de $\\text{m}^2$ dans un are ?",
+        "a": "$1\\text{ a} = 100\\text{ m}^2$ (un carré de $10\\text{ m}$ de côté)."
+      },
+      {
+        "q": "Quelle est la formule de l'aire d'un triangle ?",
+        "a": "$$\\mathcal{A} = \\dfrac{\\text{base} \\times \\text{hauteur}}{2}$$"
+      },
+      {
+        "q": "Quelle est la formule de l'aire d'un disque de rayon $R$ ?",
+        "a": "$$\\mathcal{A} = \\pi \\times R^2$$"
+      },
+      {
+        "q": "Aire d'un disque de rayon $4\\text{ cm}$, valeur exacte ?",
+        "a": "$\\pi \\times 4^2 = 16\\pi\\text{ cm}^2$, soit environ $50{,}3\\text{ cm}^2$."
+      }
+    ]
+  },
   "5G6": {
     "title": "5G6 : Prismes droits, cylindres de révolution et volumes",
     "domain": "Espace et Géométrie",
@@ -2143,6 +2267,72 @@ window.MATHS_EXERCISES_5E = {
       "solution": "1. Avec la base $[BC]$ : $\\mathcal{A} = \\dfrac{12 \\times 5}{2} = 30\\text{ cm}^2$.\n2. Avec la base $[AC]$ et la hauteur $h_B$ issue de $B$ : $\\dfrac{10 \\times h_B}{2} = 30$, donc $5 \\times h_B = 30$.\n3. $h_B = 30 \\div 5 = 6\\text{ cm}$.",
       "skill": "Résoudre"
     }
+  ],
+  "5M1": [
+  {
+    "id": "5M1-1",
+    "chapterId": "5M1",
+    "tier": 1,
+    "title": "Convertir des m² en cm²",
+    "statement": "Compléter : $2{,}5\\text{ m}^2 = \\ldots\\text{ cm}^2$ (donner le nombre seul).",
+    "type": "exact",
+    "answer": "25000",
+    "hint1": "Chaque unité d'aire vaut 100 fois l'unité immédiatement inférieure. Compte les rangs entre le $\\text{m}^2$ et le $\\text{cm}^2$.",
+    "hint2": "Du $\\text{m}^2$ au $\\text{cm}^2$, il y a deux rangs : on multiplie par $100 \\times 100$.",
+    "solution": "Du $\\text{m}^2$ au $\\text{cm}^2$ : deux rangs, on multiplie par $10\\,000$.\n$$2{,}5\\text{ m}^2 = 2{,}5 \\times 10\\,000 = 25\\,000\\text{ cm}^2$$",
+    "skill": "Calculer"
+  },
+  {
+    "id": "5M1-2",
+    "chapterId": "5M1",
+    "tier": 2,
+    "title": "Aire d'un triangle",
+    "statement": "Un triangle a une base de $9\\text{ cm}$ et une hauteur relative à cette base de $6\\text{ cm}$. Quelle est son aire, en $\\text{cm}^2$ ?",
+    "type": "exact",
+    "answer": "27",
+    "hint1": "L'aire d'un triangle est la moitié du produit de la base par la hauteur.",
+    "hint2": "Calcule $9 \\times 6$, puis divise par $2$.",
+    "solution": "$$\\mathcal{A} = \\dfrac{9 \\times 6}{2} = \\dfrac{54}{2} = 27\\text{ cm}^2$$",
+    "skill": "Calculer"
+  },
+  {
+    "id": "5M1-3",
+    "chapterId": "5M1",
+    "tier": 3,
+    "title": "L'hectare",
+    "statement": "Un terrain rectangulaire mesure $250\\text{ m}$ sur $80\\text{ m}$. Quelle est son aire ?",
+    "type": "mcq",
+    "options": [
+      "$2\\text{ ha}$",
+      "$20\\text{ ha}$",
+      "$0{,}2\\text{ ha}$",
+      "$200\\text{ ha}$"
+    ],
+    "correctIndex": 0,
+    "explanations": [
+      "Exact : $250 \\times 80 = 20\\,000\\text{ m}^2$ et $1\\text{ ha} = 10\\,000\\text{ m}^2$, donc $2\\text{ ha}$.",
+      "Ce serait $200\\,000\\text{ m}^2$ : tu as divisé par $1\\,000$ au lieu de $10\\,000$.",
+      "Ce serait $2\\,000\\text{ m}^2$ seulement.",
+      "Ce serait $2\\text{ km}^2$ : beaucoup trop grand pour ce terrain."
+    ],
+    "hint1": "Calcule l'aire en $\\text{m}^2$, puis convertis en hectares.",
+    "hint2": "Un hectare est un carré de $100\\text{ m}$ de côté : il vaut $100 \\times 100$ mètres carrés.",
+    "solution": "$\\mathcal{A} = 250 \\times 80 = 20\\,000\\text{ m}^2$. Or $1\\text{ ha} = 10\\,000\\text{ m}^2$, donc l'aire est $2\\text{ ha}$.",
+    "skill": "Calculer"
+  },
+  {
+    "id": "5M1-4",
+    "chapterId": "5M1",
+    "tier": 4,
+    "title": "Défi : une table ronde",
+    "statement": "Le plateau d'une table ronde a un diamètre de $1{,}2\\text{ m}$. On veut le recouvrir d'une nappe qui dépasse de $10\\text{ cm}$ tout autour. Quelle est l'aire de la nappe, en $\\text{m}^2$, arrondie au centième ?",
+    "type": "exact",
+    "answer": "1,54",
+    "hint1": "La nappe est un disque plus grand que le plateau : cherche d'abord son rayon, en mètres.",
+    "hint2": "Le rayon du plateau est $1{,}2 \\div 2$ m ; la nappe a un rayon plus grand de $0{,}1$ m.",
+    "solution": "**Étape 1** : rayon du plateau : $1{,}2 \\div 2 = 0{,}6\\text{ m}$ ; rayon de la nappe : $0{,}6 + 0{,}1 = 0{,}7\\text{ m}$.\n**Étape 2** : $\\mathcal{A} = \\pi \\times 0{,}7^2 = 0{,}49\\pi \\approx 1{,}539\\ldots$\n**Conclusion** : la nappe a une aire d'environ $1{,}54\\text{ m}^2$.",
+    "skill": "Modéliser"
+  }
   ],
   "5G6": [
     {

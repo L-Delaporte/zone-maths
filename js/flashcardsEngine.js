@@ -191,6 +191,16 @@
           a: "Il possède **4 angles droits** et ses diagonales sont de **même longueur** et se coupent en leur milieu."
         }
       ],
+      "5M1": [
+        {
+          q: "Comment passe-t-on d'une unité d'aire à l'unité voisine ?",
+          a: "On **multiplie ou divise par 100** (et non par 10) : $1\\text{ m}^2 = 100\\text{ dm}^2$. Dans le tableau, chaque unité occupe **deux colonnes**."
+        },
+        {
+          q: "Que valent un are et un hectare ?",
+          a: "$1\\text{ a} = 100\\text{ m}^2$ (carré de $10\\text{ m}$ de côté) et $1\\text{ ha} = 10\\,000\\text{ m}^2$ (carré de $100\\text{ m}$ de côté)."
+        }
+      ],
       "5G6": [
         {
           q: "Quelle est la formule générale du volume d'un prisme droit ou d'un cylindre ?",
