@@ -499,12 +499,17 @@ window.MathsQuizGenerator = {
     if (!md || md.indexOf('```scratch') === -1) return md;
     const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const flag = '<span style="display:inline-block; vertical-align:middle; width:15px; height:15px; background:#00b84c; border-radius:3px; clip-path: polygon(0 0, 100% 30%, 0 65%);"></span>';
+    // Emplacement d'un groupe (…) : calculs et conditions en blocs emboîtés, comme dans les scripts générés
+    const sr = (typeof window !== 'undefined' && window.ScratchRenderer) || null;
+    const slot = (inner) => (sr && typeof sr.formatValueSlot === 'function' && /[+\-*/×÷<>=]|modulo/.test(inner)
+      ? sr.formatValueSlot(esc(inner).replace(/&lt;/g, ' < ').replace(/&gt;/g, ' > ')).replace(/\s*\n\s*/g, ' ')
+      : `<span class="scratch-slot-str">${esc(inner)}</span>`);
     const fmt = (text) => {
-      // Les groupes (…) de premier niveau et les […] deviennent des emplacements blancs
+      // Les groupes (…) de premier niveau et les […] deviennent des emplacements
       let out = '', depth = 0, buf = '';
       for (const ch of text) {
         if (ch === '(') { if (depth === 0) { out += esc(buf); buf = ''; } else buf += ch; depth++; continue; }
-        if (ch === ')' && depth > 0) { depth--; if (depth === 0) { out += `<span class="scratch-slot-str">${esc(buf)}</span>`; buf = ''; } else buf += ch; continue; }
+        if (ch === ')' && depth > 0) { depth--; if (depth === 0) { out += slot(buf); buf = ''; } else buf += ch; continue; }
         buf += ch;
       }
       out += esc(buf);

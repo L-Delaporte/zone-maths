@@ -60,7 +60,7 @@
       "name": "Algorithmique et Outils"
     },
     "isAccessibleForFree": true,
-    "dateModified": "2026-11-28",
+    "dateModified": "2026-12-14",
     "author": {
       "@type": "Person",
       "@id": "https://etabli-des-maths.fr/a-propos.html#auteur",
@@ -156,7 +156,7 @@
     <header class="cours-hero">
       <p class="landing-tag">3e · Algorithmique et Outils · Algo</p>
       <h1 class="cours-title"><span class="cours-title-kicker">Cours et exercices corrigés de 3e :</span> Algorithmique et programmation avec Scratch</h1>
-      <p class="cours-byline">Par <a href="../../a-propos.html">Loïc Delaporte</a>, professeur de mathématiques · mis à jour le <time datetime="2026-11-28">28/11/2026</time></p>
+      <p class="cours-byline">Par <a href="../../a-propos.html">Loïc Delaporte</a>, professeur de mathématiques · mis à jour le <time datetime="2026-12-14">14/12/2026</time></p>
       <p class="cours-lead">Variables, boucles « répéter » et « répéter jusqu'à ce que », instructions conditionnelles, programmes de calcul et tracés en Scratch, problèmes type brevet.</p>
       <div class="cours-cta">
         <a class="btn-primary cours-cta-main" href="../../index.html?chapitre=Algo">🎯 S'entraîner sur ce chapitre</a>
@@ -347,12 +347,14 @@ carré (40)
 <article class="cours-card cours-exo">
 <h3><span class="cours-exo-num">Exercice 4</span> Défi Scratch : Valeur finale d'une variable</h3>
 <p class="cours-tier cours-tier-4">Palier 4 · défi</p>
-<p class="math-p">On considère le script suivant :</p>
-<ul class="math-list">
-<li class="math-bullet">Mettre <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> à <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn></mrow><annotation encoding="application/x-tex">5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span></span></span></span></li>
-<li class="math-bullet">Répéter 4 fois : Mettre <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> à <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mi>x</mi><mo>−</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">2 \times x - 3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span></li>
-</ul>
-<p class="math-p">Quelle est la valeur finale de la variable <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> ?</p>
+<p class="math-p">On exécute le script suivant :</p>
+<div class="math-code-container" data-lang="scratch"><pre class="math-code-block"><code>quand drapeau cliqué
+mettre [x] à 5
+répéter 4 fois
+    mettre [x] à ((2 * x) - 3)
+dire (x)
+</code></pre></div>
+<p class="math-p">Quel nombre le lutin dit-il à la fin ?</p>
 
 <details class="cours-hint"><summary>Un indice</summary><div><p class="math-p">Exécute le script pas à pas en suivant la valeur de <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> à chaque tour de boucle.</p></div></details>
 <details class="cours-solution"><summary>Voir la correction</summary><div class="cours-solution-body"><p class="cours-answer"><strong>Réponse attendue :</strong> 35</p><p class="math-p">Suivi des étapes :</p>

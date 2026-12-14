@@ -21029,7 +21029,7 @@
         return {
           chapterId: 'Algo',
           tier: 1,
-          title: "Programme de calcul Scratch (Cycle 4)",
+          title: "Programme de calcul Scratch",
           statement: `On considère le script Scratch suivant :\n${scratchHtml}\n**Si le nombre choisi au départ est $${x}$, quel résultat affiche le lutin ?**`,
           type: 'exact',
           answer: String(res),
@@ -21043,6 +21043,7 @@
       const step = this.randInt(10, 30);
       const total = n * step;
       const scratchHtml = this.renderScratch([
+        "quand drapeau vert pressé",
         "mettre [X] à 0",
         `répéter ${n} fois`,
         `    ajouter ${step} à [X]`
@@ -21077,7 +21078,7 @@
         return {
           chapterId: 'Algo',
           tier: 2,
-          title: "Programme de calcul Scratch avec relatifs (Brevet)",
+          title: "Programme de calcul Scratch avec des nombres relatifs",
           statement: `On considère le script Scratch suivant :\n${scratchHtml}\n**Si le nombre choisi est $${x}$, quel résultat affiche le lutin ?**`,
           type: 'exact',
           answer: String(res),
@@ -21095,8 +21096,8 @@
       return {
         chapterId: 'Algo',
         tier: 2,
-        title: "Instruction conditionnelle Si / Alors / Sinon",
-        statement: `Soit le programme suivant :\n\`\`\`text\nvariable A = ${vInitial}\nsi A > ${threshold} alors :\n    A = A * 2\nsinon :\n    A = A + 10\n\`\`\`\n**Quelle est la valeur de $A$ à la fin de l'exécution ?**`,
+        title: "Scratch : instruction « si … alors … sinon »",
+        statement: `On exécute le script suivant :\n${this.renderScratch(['quand drapeau vert pressé', `mettre [A] à ${vInitial}`, `si (A > ${threshold}) alors`, '    mettre [A] à (A * 2)', 'sinon', '    mettre [A] à (A + 10)', 'dire (A)'])}\n**Quel nombre le lutin dit-il à la fin ?**`,
         type: 'exact',
         answer: String(finalVal),
         hint1: `Teste la condition : est-ce que $${vInitial} > ${threshold}$ ? Si oui, calcule $${vInitial} \\times 2$, sinon calcule $${vInitial} + 10$.`,
@@ -21121,7 +21122,7 @@
         return {
           chapterId: 'Algo',
           tier: 3,
-          title: "Problème inverse Scratch : retrouver le nombre de départ (Brevet)",
+          title: "Scratch : retrouver le nombre de départ",
           statement: `On considère le script Scratch suivant :\n${scratchHtml}\nÀ la fin du programme, **le lutin annonce $${finalVal}$**.\n**Quel nombre de départ avait été choisi ?**`,
           type: 'exact',
           answer: String(start),
@@ -21164,12 +21165,12 @@
         return {
           chapterId: 'Algo',
           tier: 4,
-          title: "Défi Brevet / Seconde : Égalité de deux programmes Scratch",
-          statement: `On compare deux programmes Scratch :\n- **Programme A** : Multiplier par ${a1}, puis soustraire ${b1} (résultat : $${a1}x - ${b1}$)\n- **Programme B** : Multiplier par ${a2}, puis ajouter ${b2} (résultat : $${a2}x + ${b2}$)\n\n**Pour quel nombre de départ $x$ les deux programmes donnent-ils exactement le même résultat ?**`,
+          title: "Défi : deux scripts Scratch qui donnent le même résultat",
+          statement: `Voici deux scripts. Dans chacun, on répond à la question par le même nombre $x$.\n**Script A**\n${this.renderScratch(['quand drapeau vert pressé', 'demander [Choisis un nombre] et attendre', 'mettre [x] à réponse', `dire ((x * ${a1}) - ${b1})`])}\n**Script B**\n${this.renderScratch(['quand drapeau vert pressé', 'demander [Choisis un nombre] et attendre', 'mettre [x] à réponse', `dire ((x * ${a2}) + ${b2})`])}\n**Quel nombre $x$ faut-il choisir pour que les deux lutins disent le même nombre ?**`,
           type: 'exact',
           answer: String(xSol),
-          hint1: `Résous l'équation correspondante : $${a1}x - ${b1} = ${a2}x + ${b2}$.`,
-          h2: `Isole les termes en $x$ d'un côté et les nombres de l'autre : $${a1}x - ${a2}x = ${b2} + ${b1}$. Réduis chaque membre, puis termine la résolution.`,
+          hint1: `Écris, en fonction de $x$, le nombre dit par chaque script, puis cherche $x$ pour que les deux expressions soient égales.`,
+          h2: `Le script A dit $${a1}x - ${b1}$ et le script B dit $${a2}x + ${b2}$ : résous l'équation $${a1}x - ${b1} = ${a2}x + ${b2}$.`,
           solution: `On résout l'équation de comparaison :\n$$${a1}x - ${b1} = ${a2}x + ${b2} \\iff ${a1 - a2}x = ${b2 + b1}${a1 - a2 === 1 ? '' : ` \\iff x = \\frac{${b2 + b1}}{${a1 - a2}} = ${xSol}`}$$\nPour $x = ${xSol}$, les deux programmes affichent tous les deux le résultat $${a1 * xSol - b1}$.`
         };
       }
@@ -25937,7 +25938,7 @@
         return {
           chapterId: '5A1',
           tier: 1,
-          title: "Programme de calcul Scratch (5ème)",
+          title: "Programme de calcul Scratch",
           statement: `Un lutin exécute le script suivant :\n${scratchHtml}\n**Si le nombre entré au départ est $${x}$, quel nombre affiche le lutin ?**`,
           type: "exact",
           answer: String(x + a),
@@ -25957,8 +25958,8 @@
       return {
         chapterId: '5A1',
         tier: 1,
-        title: `Angle pour tracer ${p.name} dans Scratch (5ème)`,
-        statement: `Dans Scratch, pour tracer ${p.name} avec le bloc « répéter ${p.reps} fois : avancer de ${step}, tourner de ... degrés », quel est l'angle de rotation en degrés ?`,
+        title: `Angle pour tracer ${p.name} dans Scratch`,
+        statement: `Le stylo du lutin est en position d'écriture. On veut tracer ${p.name} avec le script suivant :\n${this.renderScratch(['quand drapeau cliqué', `répéter ${p.reps} fois`, `    avancer de ${step}`, '    tourner de ? degrés'])}\n**Par quel angle, en degrés, faut-il remplacer le point d'interrogation ?**`,
         type: "exact",
         answer: String(p.angle),
         hint1: `La somme des angles extérieurs pour un tour complet est de 360°. Divise 360 par le nombre de côtés (${p.reps}).`,
@@ -25982,8 +25983,8 @@
         return {
           chapterId: '5A1',
           tier: 2,
-          title: "Reconnaissance de figure Scratch (5ème)",
-          statement: `Quel polygone régulier le lutin trace-t-il avec ce script : « répéter ${p.reps} fois : avancer de ${step}, tourner de ${p.angle} degrés » ?`,
+          title: "Reconnaissance de figure Scratch",
+          statement: `Le stylo du lutin est en position d'écriture. On exécute le script suivant :\n${this.renderScratch(['quand drapeau cliqué', `répéter ${p.reps} fois`, `    avancer de ${step}`, `    tourner de ${p.angle} degrés`])}\n**Quel polygone régulier le lutin trace-t-il ?**`,
           type: "mcq",
           options: opts,
           answer: p.name,
@@ -26006,7 +26007,7 @@
         return {
           chapterId: '5A1',
           tier: 2,
-          title: "Programme de calcul à 2 étapes Scratch (5ème)",
+          title: "Programme de calcul à 2 étapes Scratch",
           statement: `Un lutin exécute le script suivant :\n${scratchHtml}\n**Si l'on choisit le nombre $${x}$ au départ, quel est le résultat final affiché ?**`,
           type: "exact",
           answer: String(x * a + b),
@@ -26021,8 +26022,8 @@
       return {
         chapterId: '5A1',
         tier: 2,
-        title: "Distance totale dans une boucle Scratch (5ème)",
-        statement: `Un lutin exécute le script : « répéter ${reps} fois : avancer de ${pas} pas ».\n**Quelle distance totale en pas a-t-il parcourue ?**`,
+        title: "Distance totale dans une boucle Scratch",
+        statement: `Un lutin exécute le script suivant :\n${this.renderScratch(['quand drapeau cliqué', `répéter ${reps} fois`, `    avancer de ${pas}`])}\n**Quelle distance totale, en pas, a-t-il parcourue ?**`,
         type: "exact",
         answer: String(total),
         hint1: `Multiplie le nombre de répétitions par le nombre de pas : $${reps} \\times ${pas}$.`,
@@ -26044,7 +26045,7 @@
         return {
           chapterId: '5A1',
           tier: 3,
-          title: "Retrouver le nombre de départ dans Scratch (5ème)",
+          title: "Retrouver le nombre de départ dans Scratch",
           statement: `Un lutin exécute le script suivant :\n${scratchHtml}\nÀ la fin, **le lutin annonce $${finalVal}$**.\n**Quel nombre de départ avait été choisi ?**`,
           type: "exact",
           answer: String(start),
@@ -26063,7 +26064,7 @@
       return {
         chapterId: '5A1',
         tier: 3,
-        title: `Angle de rotation pour un ${p.name} (5ème)`,
+        title: `Angle de rotation pour un ${p.name}`,
         statement: `Pour faire tracer un ${p.name} dans Scratch avec une boucle répéter ${p.n} fois, de quel angle extérieur en degrés doit-on tourner à chaque étape ?`,
         type: "exact",
         answer: String(p.angle),
@@ -26084,7 +26085,7 @@
       return {
         chapterId: '5A1',
         tier: 4,
-        title: "Défi Scratch : Programme avec le carré (5ème)",
+        title: "Défi Scratch : programme avec le carré",
         statement: `Soit le script Scratch :\n${scratchHtml}\n**Si le nombre de départ est $${x}$, quel résultat affiche le lutin ?**`,
         type: "exact",
         answer: String(res),
@@ -31010,9 +31011,10 @@
     const SEQ = "**Programme de calcul en blocs** : le bloc « réponse » contient le nombre saisi ; dans un calcul imbriqué, le bloc le plus à l'intérieur est calculé en premier.";
     const POLY = "**Polygone régulier dans Scratch** : pour tracer un polygone régulier à $n$ côtés, le lutin tourne $n$ fois d'un même angle et fait un tour complet ; l'angle de rotation vaut donc $360° \\div n$.";
     return {
-      old: [3, 2, 2, 1],
+      old: [3, 2, 1, 1],
       forceH2: true,
       force1: /./,
+      ban: /^Angle de rotation pour un/,
       h1: [
         [/Programme de calcul à 2 étapes/, "Commence par le bloc le plus à l'intérieur, puis effectue le calcul qui l'entoure."],
         [/Programme de calcul/, "Remplace la réponse par le nombre de départ, puis applique l'instruction de calcul."],
@@ -31032,7 +31034,7 @@
         1: ['ordre_instructions', 'boucle_simple'],
         2: ['perimetre_dessin', 'nb_repetitions', 'apres_boucle'],
         3: ['formule_blocs', 'erreur_script', 'perimetre_angle'],
-        4: ['variable_modifiee', 'deux_figures', 'escalier', 'formule_inverse']
+        4: ['deux_figures', 'escalier', 'formule_inverse']
       }
     };
   },
@@ -31235,7 +31237,7 @@
     const html = this.renderScratch(['quand drapeau vert pressé', `répéter ${n} fois`, `    avancer de ${h}`, '    tourner de 90 degrés', `    avancer de ${l}`, '    tourner à gauche de 90 degrés']);
     return this._h5_q({
       title: 'Défi : prévoir un dessin (escalier)',
-      statement: `Le lutin, stylo baissé, est orienté vers le haut. On exécute le script :\n${html}\n(« tourner ↻ » fait tourner dans le sens des aiguilles d'une montre, « tourner à gauche » dans l'autre sens.)\n**Quelle longueur totale (en pas) le lutin a-t-il tracée ?**`,
+      statement: `Le lutin, stylo baissé, est orienté vers le haut. On exécute le script :\n${html}\n(« tourner ↻ » fait tourner dans le sens des aiguilles d'une montre, « tourner ↺ » dans l'autre sens.)\n**Quelle longueur totale (en pas) le lutin a-t-il tracée ?**`,
       answer: String(n * (h + l)),
       hint1: 'Décris le dessin obtenu après un tour de boucle (une « marche »), puis compte les marches.',
       hint2: LOOP + ' Seuls les blocs « avancer » tracent un trait ; les rotations ne changent que la direction.',

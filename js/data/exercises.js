@@ -1076,7 +1076,7 @@ window.MATHS_EXERCISES = Object.assign(window.MATHS_EXERCISES || {}, {
       "chapterId": "Algo",
       "tier": 4,
       "title": "Défi Scratch : Valeur finale d'une variable",
-      "statement": "On considère le script suivant :\n- Mettre $x$ à $5$\n- Répéter 4 fois : Mettre $x$ à $2 \\times x - 3$\nQuelle est la valeur finale de la variable $x$ ?",
+      "statement": "On exécute le script suivant :\n\n```scratch\nquand drapeau cliqué\nmettre [x] à 5\nrépéter 4 fois\n    mettre [x] à ((2 * x) - 3)\ndire (x)\n```\n\nQuel nombre le lutin dit-il à la fin ?",
       "type": "exact",
       "answer": "35",
       "hint1": "Exécute le script pas à pas en suivant la valeur de $x$ à chaque tour de boucle.",

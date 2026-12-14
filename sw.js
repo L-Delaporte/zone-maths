@@ -18,7 +18,7 @@
  * NE PAS éditer à la main la liste ci-dessous ni CACHE_NAME : lancer `node scripts/build_versions.js`.
  */
 
-const CACHE_NAME = 'etabli-des-maths-e4bef9a73a';
+const CACHE_NAME = 'etabli-des-maths-2e4d7c172a';
 const RESOURCES_CACHE = 'etabli-des-maths-ressources';
 const PAGES_CACHE = 'etabli-des-maths-pages';
 const MAX_PAGES = 200;
@@ -59,7 +59,7 @@ const PRECACHE_URLS = [
   './js/proofEngine.js?v=4b12396949',
   './js/mathVisualizer.js?v=6127e4f45b',
   './js/diaporamaEngine.js?v=df509cc987',
-  './js/flashQuizGenerator.js?v=0339c7263f',
+  './js/flashQuizGenerator.js?v=d4aac64c45',
   './js/flashcardsEngine.js?v=b49170fad9',
   './js/dataLoader.js?v=ec353d5898',
   './js/app.js?v=18821d3dfd',
