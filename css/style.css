@@ -10855,3 +10855,104 @@ button.event-reward { cursor: pointer; }
   .exercise-workspace-box.is-season-exo::before { display: none; }
   .season-banner { display: none !important; }
 }
+
+/* =========================================================================
+   ACCUEIL COMPACT SUR TÉLÉPHONE
+   Le contenu reste dans la page (référencement, ordinateur) ; sur téléphone, l'événement, le défi et la liste
+   des pages sont repliés derrière une ligne (js/app/home.js : openHomePanel), et le choix de la classe
+   remplace les cartes de cycles. Sans JavaScript (pas de data-theme), rien n'est replié.
+   ========================================================================= */
+.home-row-text { display: flex; flex-direction: column; min-width: 0; text-align: left; }
+@media not all and (max-width: 768px) {
+  /* important : prime sur les règles d'affichage propres à chaque bloc */
+  .home-mobile-only { display: none !important; }
+}
+@media print { .home-mobile-only { display: none !important; } }
+@media screen and (max-width: 768px) {
+  html:not([data-theme]) .home-mobile-only { display: none !important; }
+  .home-mobile-only[hidden] { display: none !important; }
+  html[data-theme] .home-view .home-desktop-only { display: none; }
+  html[data-theme] .home-view { gap: 0.6rem; }
+
+  /* Présentation du site : titre seul, sans cadre ; masquée pour l'élève qui revient (carte « Reprendre ») */
+  html[data-theme] #home-view .home-hero-banner { padding: 0.5rem 0.4rem 0.2rem; background: none; border: 0; box-shadow: none; }
+  html[data-theme] #home-view .home-hero-banner::before,
+  html[data-theme] #home-view .home-hero-banner::after { display: none; }
+  html[data-theme] .home-hero-banner .hero-desc { display: none; }
+  html[data-theme] .home-hero-banner h2 { font-size: 1.2rem; line-height: 1.3; margin: 0.4rem 0 0; }
+  html[data-theme] #home-view.is-returning .home-hero-banner { display: none; }
+
+  /* Bannière de fête : une ligne de titre ; la ligne « Aujourd'hui » remplace son bouton */
+  html[data-theme] .season-banner { padding: 0.8rem 1rem 2.9rem; margin-bottom: 0; }
+  html[data-theme] .season-banner-kicker,
+  html[data-theme] .season-banner.has-action .season-banner-sub,
+  html[data-theme] .season-banner-btn { display: none; }
+  html[data-theme] .season-banner-title { margin: 0; }
+  html[data-theme] .season-banner-sub { margin: 0.25rem 0 0.4rem; font-size: 0.88rem; }
+
+  /* Choix de la classe : grandes touches, quatre par ligne */
+  html[data-theme] #home-doors { padding: 0.9rem 1rem 1rem; border-left-width: 1px; border-radius: var(--radius-lg); }
+  html[data-theme] #home-doors .home-portals-links { display: none; }
+  html[data-theme] #home-doors .home-cycle-levels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; margin: 0; }
+  html[data-theme] #home-doors .level-pill-mini {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 46px !important; padding: 0 0.2rem; font-family: inherit; font-size: 0.9rem; border-radius: 11px;
+  }
+  .home-after-list:not([hidden]) { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--border-color); }
+  .home-after-list > * { grid-column: span 3; }
+  .home-after-list > :nth-child(-n + 3) { grid-column: span 2; }
+  .home-after-list > :last-child { grid-column: 1 / -1; }
+  .home-change-class {
+    align-self: center; min-height: 40px; padding: 0.2rem 1rem; background: none; border: 0; font: inherit;
+    font-size: 0.88rem; color: var(--text-main); text-decoration: underline; cursor: pointer;
+  }
+
+  /* Lignes « Aujourd'hui » et « Toutes les pages » */
+  .home-today-title { font-size: 1rem; font-weight: 800; margin: 0.7rem 0 0 0.2rem; color: var(--text-main); }
+  .home-row {
+    display: flex; align-items: center; gap: 0.8rem; width: 100%; min-height: 60px; padding: 0.6rem 0.9rem;
+    background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg);
+    color: var(--text-main); font: inherit; cursor: pointer;
+  }
+  .home-row:focus-visible,
+  .home-change-class:focus-visible,
+  .home-people a:focus-visible { outline: 3px solid var(--border-focus); outline-offset: 2px; }
+  .home-row-icon { flex: 0 0 1.9rem; font-size: 1.4rem; text-align: center; }
+  .home-row-text strong { font-size: 0.95rem; line-height: 1.3; }
+  .home-row-sub { font-size: 0.82rem; line-height: 1.35; color: var(--text-muted); }
+  .home-row-arrow { margin-left: auto; font-size: 1.5rem; line-height: 1; color: var(--text-muted); transition: transform 0.15s; }
+  .home-row[aria-expanded="true"] .home-row-arrow { transform: rotate(90deg); }
+  html[data-theme] .home-view:not(.show-event) .home-event-card,
+  html[data-theme] .home-view:not(.show-defi) .home-defi-card,
+  html[data-theme] .home-view:not(.show-pages) .home-portals-footer { display: none; }
+  html[data-theme] .home-portals-lbl { display: none; }
+  html[data-theme] #home-backup-reminder { display: none; } /* affiché hors du défi : #home-backup-mobile */
+
+  /* Échauffement : remplacé par sa ligne */
+  html[data-theme] .home-warmup-card { display: none; }
+
+  /* Cartes de cycles : remplacées par le choix de la classe */
+  html[data-theme] .home-cycles-header,
+  html[data-theme] .home-cycles-grid { display: none; }
+
+  /* Outils : quatre petites tuiles */
+  html[data-theme] .home-view .home-section-header { margin: 0.7rem 0 0 0.2rem; }
+  html[data-theme] .home-view .home-section-subtitle { display: none; }
+  html[data-theme] .home-tools-grid,
+  .home-people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  html[data-theme] .home-tool-card,
+  .home-people a {
+    display: flex; flex-direction: row; align-items: center; gap: 0.55rem; min-height: 54px; padding: 0.5rem 0.75rem;
+    background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg);
+  }
+  /* Décor de Noël : pas de cadre de neige sur les petites tuiles */
+  html[data-theme][data-season] #home-view .home-tool-card { box-shadow: none; }
+  html[data-theme][data-season] #home-view .home-tool-card::before,
+  html[data-theme][data-season] #home-view .home-tool-card::after { display: none; }
+  .home-people { margin-top: 0.5rem; }
+  .home-people a { font-size: 0.92rem; font-weight: 700; color: var(--text-main); text-decoration: none; }
+  html[data-theme] .home-tool-icon { margin: 0; font-size: 1.25rem; width: auto; height: auto; background: none; }
+  html[data-theme] .home-tool-title { margin: 0; font-size: 0.92rem; line-height: 1.25; }
+  html[data-theme] .home-tool-desc,
+  html[data-theme] .home-tool-action-hint { display: none; }
+}

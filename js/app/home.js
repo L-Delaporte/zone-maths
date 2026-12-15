@@ -465,6 +465,10 @@ Object.assign(window.MathsApp, {
     const greeting = document.getElementById('home-greeting-title');
     if (resumeCard) resumeCard.style.display = chap ? '' : 'none';
     if (doors) doors.style.display = chap ? 'none' : 'flex';
+    const homeView = document.getElementById('home-view');
+    if (homeView) homeView.classList.toggle('is-returning', !!chap);
+    const changeBtn = document.getElementById('home-change-class');
+    if (changeBtn) { changeBtn.hidden = !chap; changeBtn.setAttribute('aria-expanded', 'false'); }
     if (greeting) {
       if (this._homeGreeting === undefined) this._homeGreeting = greeting.textContent;
       greeting.textContent = chap ? 'Bon retour ! Prêt pour ta séance de maths ?' : this._homeGreeting;
@@ -492,7 +496,7 @@ Object.assign(window.MathsApp, {
       }
       const progress = window.MathsStorage.getChapterProgress(chap.id);
       const mastery = progress ? (progress.mastery || 0) : 0;
-      if (subEl) subEl.innerHTML = `Maîtrise : <strong id="home-resume-percent">${mastery}%</strong>`;
+      if (subEl) subEl.innerHTML = `Maîtrise : <strong id="home-resume-percent">${mastery}%</strong>${streakDays > 0 ? `<span class="home-mobile-only"> · 🔥 ${streakDays} jour${streakDays > 1 ? 's' : ''}</span>` : ''}`;
       if (btnEl) btnEl.innerHTML = 'Continuer ➔';
     } else {
       this.homeResumeTarget = null;
@@ -509,6 +513,80 @@ Object.assign(window.MathsApp, {
 
     // 4. Événement saisonnier en cours (calendrier de l'Avent…) : js/app/events.js
     if (typeof this.renderEventCard === 'function') this.renderEventCard();
+    this.syncHomeRows();
+  },
+
+  // ---- Accueil sur téléphone : les gros blocs sont repliés derrière des lignes courtes (css/style.css, « Accueil compact »)
+
+  /** Sous-titres des lignes « Aujourd'hui » : état de l'événement en cours et du défi de la semaine. */
+  syncHomeRows() {
+    const setRow = (key, title, sub, icon) => {
+      const row = document.getElementById(`home-row-${key}`);
+      if (!row) return;
+      row.hidden = !title;
+      if (!title) return;
+      row.querySelector('strong').textContent = title;
+      row.querySelector('.home-row-sub').textContent = this.frPunctuation(sub || '');
+      if (icon) row.querySelector('.home-row-icon').textContent = icon;
+    };
+    const card = document.getElementById('home-event');
+    const E = window.MathsEvents;
+    const ev = E && card && !card.hidden ? E.active() : null;
+    if (!ev) setRow('event', '');
+    else {
+      const prog = E.getProgress(window.MathsStorage.load(), ev.id);
+      const cycle = this.getEventCycle();
+      if (ev.advent) {
+        const today = E.adventToday(ev.id);
+        const p = today ? (prog.advent[E.adventKey(cycle, today)] || {}) : {};
+        const n = E.counts(window.MathsStorage.load(), ev.id).adventSolved;
+        const found = `${n} énigme${n > 1 ? 's' : ''} résolue${n > 1 ? 's' : ''}`;
+        setRow('event', ev.advent.title, !today ? `${found} · corrigés et ornements`
+          : p.solved ? `Case du jour résolue · ${found}` : p.revealed ? `Case du jour consultée · ${found}` : 'La case du jour t\'attend', '🎁');
+      } else if (ev.epreuves && E.epreuveCurrent(ev.id)) {
+        const k = E.epreuveCurrent(ev.id);
+        const ep = ev.epreuves.list[k - 1];
+        setRow('event', 'Épreuve de la semaine', `${ep.discipline} · ${this.epreuveSolved(ev, prog, cycle, k)}/${ev.epreuves.riddles} énigmes`, ep.icon || ev.icon);
+      } else setRow('event', ev.label, 'Épreuves, badges et ornements', ev.icon);
+    }
+    const defi = document.getElementById('home-defi');
+    const title = document.getElementById('home-defi-title');
+    const solved = defi && defi.querySelector('.home-defi-feedback.is-ok');
+    setRow('defi', defi && !defi.hidden ? 'Défi de la semaine' : '', title ? `${title.textContent}${solved ? ' · relevé ✅' : ''}` : '');
+    const backup = document.getElementById('home-backup-mobile');
+    if (backup) backup.hidden = !window.MathsStorage.getBackupStatus().due;
+  },
+
+  /** Ouvre (ou ferme, si open vaut false) un bloc replié de l'accueil : « event », « defi » ou « pages ». Sans effet visible sur ordinateur. */
+  openHomePanel(key, open = true) {
+    const view = document.getElementById('home-view');
+    const row = document.getElementById(`home-row-${key}`);
+    if (view) view.classList.toggle(`show-${key}`, open);
+    if (row) row.setAttribute('aria-expanded', String(open));
+  },
+
+  toggleHomePanel(key) {
+    const view = document.getElementById('home-view');
+    this.openHomePanel(key, !(view && view.classList.contains(`show-${key}`)));
+  },
+
+  /** « Changer de classe » (élève qui revient) : affiche ou masque le choix de la classe. */
+  toggleHomeDoors() {
+    const doors = document.getElementById('home-doors');
+    const btn = document.getElementById('home-change-class');
+    if (!doors) return;
+    const open = doors.style.display === 'none';
+    doors.style.display = open ? 'flex' : 'none';
+    if (btn) btn.setAttribute('aria-expanded', String(open));
+  },
+
+  /** « Après… » : licence, concours et études de santé. */
+  toggleHomeAfterBac() {
+    const list = document.getElementById('home-after-list');
+    const btn = document.getElementById('home-after-btn');
+    if (!list) return;
+    list.hidden = !list.hidden;
+    if (btn) btn.setAttribute('aria-expanded', String(!list.hidden));
   },
 
   handleResumeOrStart() {

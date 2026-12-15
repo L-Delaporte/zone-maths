@@ -108,6 +108,7 @@ Object.assign(window.MathsApp, {
     if (form) form.addEventListener('submit', e => { e.preventDefault(); this.submitAdvent(); });
     const reveal = root.querySelector('[data-advent-action="reveal"]');
     if (reveal) reveal.addEventListener('click', () => this.revealAdvent());
+    this.syncHomeRows();
     if (window.MathsRenderer) window.MathsRenderer.renderElement(root);
   },
 
@@ -136,6 +137,7 @@ Object.assign(window.MathsApp, {
         : `Le ${ev.palier.label} t'attend dans chaque chapitre du collège et du lycée, jusqu'au ${E.endLabel(ev)}.`;
     }
     el.hidden = false;
+    el.classList.toggle('has-action', !!action); // sur téléphone, la ligne « Aujourd'hui » remplace le bouton
     el.innerHTML = `
       <div class="season-banner-text">
         <p class="season-banner-kicker">${esc(ev.banner.kicker)}</p>
@@ -148,6 +150,7 @@ Object.assign(window.MathsApp, {
     const btn = el.querySelector('[data-event-action="today"]');
     if (btn) btn.addEventListener('click', () => {
       const card = document.getElementById('home-event');
+      this.openHomePanel('event');
       if (card && card.scrollIntoView) card.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
       this.openAdventDay(today);
     });
@@ -292,6 +295,7 @@ Object.assign(window.MathsApp, {
       if (goCalendar && a.phase === 'during') {
         const card = document.getElementById('home-event');
         const today = E.adventToday(a.event.id);
+        this.openHomePanel('event');
         if (card && card.scrollIntoView) card.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
         if (today) this.openAdventDay(today);
         return;

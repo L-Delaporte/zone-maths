@@ -141,10 +141,12 @@ Object.assign(window.MathsApp, {
         if (title) { title.setAttribute('tabindex', '-1'); title.focus(); }
       }
     }));
+    if (typeof this.syncHomeRows === 'function') this.syncHomeRows(); // avant le rendu des formules : titre en texte simple
     if (window.MathsRenderer) window.MathsRenderer.renderElement(root);
 
     if (this._defiScrollPending) {
       this._defiScrollPending = false;
+      this.openHomePanel('defi');
       setTimeout(() => {
         root.scrollIntoView({ behavior: this.scrollBehavior(), block: 'start' });
         const title = document.getElementById('home-defi-title');

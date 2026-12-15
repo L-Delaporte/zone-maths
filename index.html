@@ -75,7 +75,7 @@
   <link rel="stylesheet" href="vendor/katex/katex.min.css?v=1be2fd298c" />
   
   <!-- Feuilles de style de l'application -->
-  <link rel="stylesheet" href="css/style.css?v=04a3d3f080" />
+  <link rel="stylesheet" href="css/style.css?v=b914413714" />
   <!-- media="print" : ne bloque pas le premier affichage ; js/app.js passe cette feuille en media="all" au démarrage -->
   <link rel="stylesheet" href="css/sheets.css?v=1f1346a799" id="sheets-css" media="print" />
   <!-- Synchrone (pas de clignotement du thème), mais après les feuilles de style pour ne pas retarder leur découverte -->
@@ -293,24 +293,6 @@
 
       <!-- Zone de Continuité & Échauffement (Effet Zeigarnik) -->
       <div class="home-resume-box">
-        <!-- Première visite : le choix de la classe et les portes enseignant / parent. Masqué dès qu'une progression existe (js/app/home.js). -->
-        <div id="home-doors">
-          <h3 class="home-section-title">En quelle classe es-tu&#8239;?</h3>
-          <div class="home-cycle-levels">
-            <a href="cours/6e/" class="level-pill-mini" data-click="MathsApp.switchLevel" data-args='["6eme"]' data-prevent>6e</a>
-            <a href="cours/5e/" class="level-pill-mini" data-click="MathsApp.switchLevel" data-args='["5eme"]' data-prevent>5e</a>
-            <a href="cours/4e/" class="level-pill-mini" data-click="MathsApp.switchLevel" data-args='["4eme"]' data-prevent>4e</a>
-            <a href="cours/3e/" class="level-pill-mini" data-click="MathsApp.switchLevel" data-args='["3eme"]' data-prevent>3e</a>
-            <a href="cours/seconde/" class="level-pill-mini" data-click="MathsApp.switchLevel" data-args='["2nde"]' data-prevent>2de</a>
-            <a href="cours/premiere/" class="level-pill-mini" data-click="MathsApp.openPremiere" data-prevent>1re</a>
-            <a href="cours/terminale/" class="level-pill-mini" data-click="MathsApp.switchLevel" data-args='["tale"]' data-prevent>Terminale</a>
-          </div>
-          <div class="home-portals-links">
-            <a href="enseignants.html" class="home-portal-link">👩‍🏫 Vous enseignez&#8239;?</a>
-            <a href="parents.html" class="home-portal-link">👪 Vous êtes parent&#8239;?</a>
-          </div>
-        </div>
-
         <div class="home-resume-card" id="home-resume-card" data-click="MathsApp.handleResumeOrStart" style="cursor: pointer; display: none;">
           <div class="home-resume-left">
             <div class="home-resume-badge" id="home-resume-badge">🚀</div>
@@ -330,6 +312,38 @@
           </button>
         </div>
 
+        <button type="button" class="home-change-class home-mobile-only" id="home-change-class" aria-expanded="false" aria-controls="home-doors" data-click="MathsApp.toggleHomeDoors" hidden>Changer de classe</button>
+
+        <!-- Première visite : le choix de la classe et les portes enseignant / parent. Masqué dès qu'une progression existe (js/app/home.js). -->
+        <div id="home-doors">
+          <h3 class="home-section-title">En quelle classe es-tu&#8239;?</h3>
+          <div class="home-cycle-levels">
+            <a href="cours/6e/" class="level-pill-mini" data-click="MathsApp.switchLevel" data-args='["6eme"]' data-prevent>6e</a>
+            <a href="cours/5e/" class="level-pill-mini" data-click="MathsApp.switchLevel" data-args='["5eme"]' data-prevent>5e</a>
+            <a href="cours/4e/" class="level-pill-mini" data-click="MathsApp.switchLevel" data-args='["4eme"]' data-prevent>4e</a>
+            <a href="cours/3e/" class="level-pill-mini" data-click="MathsApp.switchLevel" data-args='["3eme"]' data-prevent>3e</a>
+            <a href="cours/seconde/" class="level-pill-mini" data-click="MathsApp.switchLevel" data-args='["2nde"]' data-prevent>2de</a>
+            <a href="cours/premiere/" class="level-pill-mini" data-click="MathsApp.openPremiere" data-prevent>1re</a>
+            <a href="cours/terminale/" class="level-pill-mini" data-click="MathsApp.switchLevel" data-args='["tale"]' data-prevent>Terminale</a>
+            <button type="button" class="level-pill-mini home-mobile-only" id="home-after-btn" aria-expanded="false" aria-controls="home-after-list" aria-label="Après le bac" data-click="MathsApp.toggleHomeAfterBac">Après…</button>
+            <div class="home-after-list" id="home-after-list" role="group" aria-label="Après le bac" hidden>
+              <button type="button" class="level-pill-mini" data-click="MathsApp.switchLevel" data-args='["L1"]'>L1</button>
+              <button type="button" class="level-pill-mini" data-click="MathsApp.switchLevel" data-args='["L2"]'>L2</button>
+              <button type="button" class="level-pill-mini" data-click="MathsApp.switchLevel" data-args='["L3"]'>L3</button>
+              <button type="button" class="level-pill-mini" data-click="MathsApp.switchLevel" data-args='["capes"]'>CAPES</button>
+              <button type="button" class="level-pill-mini" data-click="MathsApp.switchLevel" data-args='["crpe"]'>Professeur des écoles</button>
+              <button type="button" class="level-pill-mini" data-click="MathsApp.switchLevel" data-args='["sante"]'>Prépa santé</button>
+              <button type="button" class="level-pill-mini" data-click="MathsApp.switchLevel" data-args='["pass"]'>PASS / L.AS</button>
+              <button type="button" class="level-pill-mini" data-click="MathsApp.switchLevel" data-args='["veto"]'>Véto (BCPST)</button>
+            </div>
+          </div>
+          <div class="home-portals-links">
+            <a href="enseignants.html" class="home-portal-link">👩‍🏫 Vous enseignez&#8239;?</a>
+            <a href="parents.html" class="home-portal-link">👪 Vous êtes parent&#8239;?</a>
+          </div>
+        </div>
+
+        <h3 class="home-today-title home-mobile-only">Aujourd'hui</h3>
         <div class="home-warmup-card" data-click="MathsApp.openDiaporamaModal" title="Lancer une session d'échauffement de calcul mental">
           <div class="home-warmup-info">
             <div class="home-warmup-tag">⚡ Échauffement du jour</div>
@@ -343,16 +357,35 @@
       </div>
 
       <!-- Événement saisonnier : calendrier de l'Avent… (js/app/events.js), affiché seulement pendant la fête -->
+      <button type="button" class="home-row home-mobile-only" id="home-row-event" aria-expanded="false" aria-controls="home-event" data-click="MathsApp.toggleHomePanel" data-args='["event"]' hidden>
+        <span class="home-row-icon" aria-hidden="true">🎁</span>
+        <span class="home-row-text"><strong>Calendrier de l'Avent</strong><span class="home-row-sub"></span></span>
+        <span class="home-row-arrow" aria-hidden="true">›</span>
+      </button>
       <section class="home-event-card" id="home-event" aria-labelledby="home-event-title" hidden></section>
 
+      <button type="button" class="home-row home-mobile-only" data-click="MathsApp.openDiaporamaModal">
+        <span class="home-row-icon" aria-hidden="true">⚡</span>
+        <span class="home-row-text"><strong>Échauffement</strong><span class="home-row-sub">3 minutes de calcul mental</span></span>
+        <span class="home-row-arrow" aria-hidden="true">›</span>
+      </button>
+
       <!-- Défi de la semaine (rendu par js/app/defi.js, banque js/data/defis.js) -->
+      <button type="button" class="home-row home-mobile-only" id="home-row-defi" aria-expanded="false" aria-controls="home-defi" data-click="MathsApp.toggleHomePanel" data-args='["defi"]'>
+        <span class="home-row-icon" aria-hidden="true">🏆</span>
+        <span class="home-row-text"><strong>Défi de la semaine</strong><span class="home-row-sub"></span></span>
+        <span class="home-row-arrow" aria-hidden="true">›</span>
+      </button>
       <section class="home-defi-card" id="home-defi" aria-labelledby="home-defi-title">
         <p class="home-defi-tag"><span aria-hidden="true">🏆</span> Défi de la semaine</p>
         <h3 class="home-defi-title" id="home-defi-title">Chargement du défi…</h3>
       </section>
 
-      <!-- Section Cycles d'études -->
-      <div class="home-section-header">
+      <!-- Sur téléphone : rappel de sauvegarde, sinon caché avec le défi replié (js/app/home.js) -->
+      <p class="home-defi-notice home-mobile-only" id="home-backup-mobile" hidden>💾 Ta progression n'existe que dans ce navigateur. <button type="button" class="home-defi-link-btn" data-click="MathsStorage.exportToJson">La sauvegarder dans un fichier</button></p>
+
+      <!-- Section Cycles d'études (sur téléphone : remplacée par le choix de la classe) -->
+      <div class="home-section-header home-cycles-header">
         <h3 class="home-section-title"><span aria-hidden="true">📚</span> Choisir un cycle d'études</h3>
         <span class="home-section-subtitle">Tous les niveaux en libre accès, de la 6e aux concours de l’enseignement</span>
       </div>
@@ -427,38 +460,47 @@
 
       <!-- Section Outils Pédagogiques -->
       <div class="home-section-header">
-        <h3 class="home-section-title"><span aria-hidden="true">⚡</span> Les 4 modes d'apprentissage</h3>
+        <h3 class="home-section-title"><span aria-hidden="true" class="home-desktop-only">⚡</span> <span class="home-desktop-only">Les 4 modes d'apprentissage</span><span class="home-mobile-only">S'entraîner autrement</span></h3>
         <span class="home-section-subtitle">Outils intégrés pour s'entraîner, mémoriser et s'évaluer</span>
       </div>
       <div class="home-tools-grid">
         <div class="home-tool-card" data-click="MathsApp.showModeExplainer" data-args='["adaptive"]' role="button" tabindex="0" title="Découvrir le mode Entraînement Adaptatif">
           <div class="home-tool-icon">🎯</div>
-          <div class="home-tool-title">Entraînement Adaptatif</div>
+          <div class="home-tool-title"><span class="home-desktop-only">Entraînement Adaptatif</span><span class="home-mobile-only">Entraînement</span></div>
           <div class="home-tool-desc">4 paliers de difficulté pour progresser sans blocage et monter de niveau.</div>
           <span class="home-tool-action-hint">💡 Voir le principe & un exemple</span>
         </div>
         <div class="home-tool-card" data-click="MathsApp.showModeExplainer" data-args='["rituel"]' role="button" tabindex="0" title="Découvrir le mode Rituels Flash">
           <div class="home-tool-icon">⏱️</div>
-          <div class="home-tool-title">Rituels Flash</div>
+          <div class="home-tool-title"><span class="home-desktop-only">Rituels Flash</span><span class="home-mobile-only">Rituels</span></div>
           <div class="home-tool-desc">Questions flash chronométrées pour ancrer les réflexes.</div>
           <span class="home-tool-action-hint">💡 Voir le principe & un exemple</span>
         </div>
         <div class="home-tool-card" data-click="MathsApp.showModeExplainer" data-args='["quiz"]' role="button" tabindex="0" title="Découvrir le mode Devoirs Blancs">
           <div class="home-tool-icon">📝</div>
-          <div class="home-tool-title">Devoirs Blancs</div>
+          <div class="home-tool-title"><span class="home-desktop-only">Devoirs Blancs</span><span class="home-mobile-only">Devoirs blancs</span></div>
           <div class="home-tool-desc">Générateur d'évaluations et d'annales types avec barème officiel et corrigé.</div>
           <span class="home-tool-action-hint">💡 Voir le principe & un exemple</span>
         </div>
         <div class="home-tool-card" data-click="MathsApp.showModeExplainer" data-args='["flashcards"]' role="button" tabindex="0" title="Découvrir la Boîte de Leitner">
           <div class="home-tool-icon">🗂️</div>
-          <div class="home-tool-title">Boîte de Leitner</div>
+          <div class="home-tool-title"><span class="home-desktop-only">Boîte de Leitner</span><span class="home-mobile-only">Flashcards</span></div>
           <div class="home-tool-desc">Flashcards et répétition espacée des théorèmes, formules et définitions.</div>
           <span class="home-tool-action-hint">💡 Voir le principe & un exemple</span>
         </div>
       </div>
 
       <!-- Portails Thématiques & Référencement -->
-      <div class="home-portals-footer">
+      <div class="home-people home-mobile-only">
+        <a href="enseignants.html"><span aria-hidden="true">👩‍🏫</span> Enseignants</a>
+        <a href="parents.html"><span aria-hidden="true">👪</span> Parents</a>
+      </div>
+      <button type="button" class="home-row home-mobile-only" id="home-row-pages" aria-expanded="false" aria-controls="home-pages" data-click="MathsApp.toggleHomePanel" data-args='["pages"]'>
+        <span class="home-row-icon" aria-hidden="true">📚</span>
+        <span class="home-row-text"><strong>Toutes les pages</strong><span class="home-row-sub">Cours, brevet, bac, concours…</span></span>
+        <span class="home-row-arrow" aria-hidden="true">›</span>
+      </button>
+      <div class="home-portals-footer" id="home-pages">
         <span class="home-portals-lbl">📚 Portails dédiés&nbsp;:</span>
         <div class="home-portals-links">
           <a href="cours/" class="home-portal-link">📚 Tous les cours</a>
@@ -1500,14 +1542,14 @@
   <script defer src="js/flashcardsEngine.js?v=b49170fad9"></script>
   <script defer src="js/dataLoader.js?v=ec353d5898"></script>
   <script defer src="js/app.js?v=18821d3dfd"></script>
-  <script defer src="js/app/home.js?v=22c2a1af9f"></script>
+  <script defer src="js/app/home.js?v=36ef42cc1a"></script>
   <script defer src="js/app/tools.js?v=2edaf2a99b"></script>
   <script defer src="js/app/training.js?v=b2fb37e10a"></script>
   <script defer src="js/app/course.js?v=95bca56211"></script>
   <script defer src="js/app/sheets.js?v=a5812a4b3d"></script>
-  <script defer src="js/app/defi.js?v=ff8db1d630"></script>
+  <script defer src="js/app/defi.js?v=d2a632015d"></script>
   <script defer src="js/app/stats.js?v=e428b71fe4"></script>
-  <script defer src="js/app/events.js?v=b5e893a1ac"></script>
+  <script defer src="js/app/events.js?v=c83e318590"></script>
   <script defer src="js/pwaManager.js?v=563fe7be63"></script>
 
   <!-- Statistiques d'audience anonymes et conformes RGPD (GoatCounter, sans cookie) : voir js/analytics.js
