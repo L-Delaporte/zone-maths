@@ -10956,3 +10956,33 @@ button.event-reward { cursor: pointer; }
   html[data-theme] .home-tool-desc,
   html[data-theme] .home-tool-action-hint { display: none; }
 }
+
+/* Noël : bannière illustrée (village de nuit ; feux d'artifice au Nouvel An). Le texte reste du vrai texte, posé sur
+   le ciel vide de gauche. En affichage simplifié, le dessin léger d'origine reste en place. */
+html[data-season="noel"]:not([data-simple]) .season-banner {
+  --banner-img: url("../assets/saisons/bandeau-noel-2000.webp");
+  min-height: 290px; padding: 1.6rem 1.75rem;
+  background-color: #0c1b38;
+}
+html[data-season="noel"][data-season-phase="nouvel-an"]:not([data-simple]) .season-banner { --banner-img: url("../assets/saisons/bandeau-nouvel-an-2000.webp"); }
+html[data-season="noel"]:not([data-simple]) .season-banner::before { background: var(--banner-img) right center / cover no-repeat; }
+html[data-season="noel"]:not([data-simple]) .season-banner-scene,
+html[data-season="noel"]:not([data-simple]) .season-banner-trees { display: none; }
+html[data-season="noel"]:not([data-simple]) .season-banner-text { max-width: min(27rem, 54%); text-shadow: 0 1px 4px rgba(6, 14, 34, 0.8); }
+html[data-season="noel"]:not([data-simple]) .season-banner-btn { text-shadow: none; }
+@media screen and (max-width: 768px) {
+  /* Téléphone : l'illustration en entier, le titre dans le ciel, la phrase éventuelle en dessous */
+  html[data-season="noel"]:not([data-simple]) .season-banner {
+    --banner-img: url("../assets/saisons/bandeau-noel-900.webp");
+    --banner-h: calc((100vw - 1rem) * 0.364);
+    min-height: var(--banner-h); padding: 0;
+  }
+  html[data-season="noel"][data-season-phase="nouvel-an"]:not([data-simple]) .season-banner { --banner-img: url("../assets/saisons/bandeau-nouvel-an-900.webp"); }
+  html[data-season="noel"]:not([data-simple]) .season-banner::before { background: var(--banner-img) center top / 100% auto no-repeat; }
+  html[data-season="noel"]:not([data-simple]) .season-banner-text { max-width: none; }
+  html[data-season="noel"]:not([data-simple]) .season-banner-title {
+    box-sizing: border-box; min-height: var(--banner-h); margin: 0; padding: 0.85rem 54% 0 1rem;
+    font-size: clamp(1.05rem, 5vw, 1.9rem);
+  }
+  html[data-season="noel"]:not([data-simple]) .season-banner-sub { margin: 0; padding: 0.6rem 1rem 0.75rem; }
+}
