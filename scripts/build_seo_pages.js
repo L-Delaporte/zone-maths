@@ -1534,10 +1534,10 @@ ${h.ctas.slice(0, 2).map((c, i) => `        <a class="${i === 0 ? 'btn-primary c
     });
     writeHub({
       key: 'exercices', dir: HUBS.exercices.dir, crumb: 'Exercices de maths', tag: 'Exercices',
-      title: frTypo('Exercices de maths corrigés gratuits, de la 6e au bac'),
-      desc: frTypo(`Exercices de maths corrigés gratuits pour ${nChap} chapitres, de la 6e à la terminale : énoncés avec correction détaillée et exercices générés à l'infini.`),
-      kicker: '✏️ De la 6e à la terminale · corrigés',
-      h1: 'Exercices de maths corrigés, de la 6e à la terminale',
+      title: frTypo('Exercices de maths corrigés gratuits, de la 6e au supérieur'),
+      desc: frTypo(`Exercices de maths corrigés gratuits pour ${nChap} chapitres, de la 6e à la terminale, puis licence et concours. Corrections détaillées.`),
+      kicker: '✏️ De la 6e au supérieur · corrigés',
+      h1: 'Exercices de maths corrigés, de la 6e au supérieur',
       lead: `Pour chaque chapitre du collège et du lycée${NB}: des exercices corrigés rédigés par un professeur, puis des exercices interactifs qui se renouvellent à chaque tirage, avec correction immédiate. ${nChap} chapitres, quatre niveaux de difficulté, aucun compte à créer.`,
       ctas: [['🎯 S’entraîner maintenant', '../'], ['📚 Voir les cours', '../cours/'], ['📝 Brevet blanc', '../brevet.html']],
       facts: [[String(nChap), 'chapitres du collège et du lycée'], ['4', 'paliers de difficulté'], ['∞', 'exercices générés'], ['0' + NB + '€', 'sans compte ni pub']],
@@ -1842,7 +1842,7 @@ ${h.ctas.slice(0, 2).map((c, i) => `        <a class="${i === 0 ? 'btn-primary c
     writeHub({
       key: 'entrainement', dir: HUBS.entrainement.dir, crumb: 'Entraînement maths', tag: 'Entraînement',
       title: frTypo('Entraînement maths en ligne gratuit : exercices par paliers'),
-      desc: frTypo('S’entraîner en maths en ligne gratuitement : exercices générés à l’infini et corrigés, quatre paliers, questions flash et flashcards, de la 6e au bac.'),
+      desc: frTypo('S’entraîner en maths gratuitement : exercices générés à l’infini et corrigés, quatre paliers, questions flash et flashcards, de la 6e au supérieur.'),
       kicker: '🎯 Gratuit · sans compte · de la 6e à la licence',
       h1: 'Entraînement maths en ligne, gratuit et par paliers',
       lead: `Des exercices de mathématiques qui se renouvellent à chaque tirage, corrigés immédiatement et rangés en quatre paliers de difficulté. On choisit sa classe et son chapitre, on progresse à son rythme${NB}: pas d'inscription, pas de publicité, la progression reste sur l'appareil.`,
