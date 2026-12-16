@@ -398,6 +398,81 @@
       }
       // Par défaut
       return `<span class="scratch-slot-str">${expr}</span>`;
+    },
+
+    /**
+     * Remplace les blocs ```scratch (une instruction par ligne, imbrication par 4 espaces)
+     * par des blocs Scratch colorés (classes CSS scratch-*), sur une seule ligne HTML.
+     */
+    renderScratchFences(md) {
+      if (!md || md.indexOf('```scratch') === -1) return md;
+      const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const flag = '<span style="display:inline-block; vertical-align:middle; width:15px; height:15px; background:#00b84c; border-radius:3px; clip-path: polygon(0 0, 100% 30%, 0 65%);"></span>';
+      // Emplacement d'un groupe (…) : calculs et conditions en blocs emboîtés, comme dans les scripts générés
+      const sr = (typeof window !== 'undefined' && window.ScratchRenderer) || null;
+      const slot = (inner) => (sr && typeof sr.formatValueSlot === 'function' && /[+\-*/×÷<>=]|modulo/.test(inner)
+        ? sr.formatValueSlot(esc(inner).replace(/&lt;/g, ' < ').replace(/&gt;/g, ' > ')).replace(/\s*\n\s*/g, ' ')
+        : `<span class="scratch-slot-str">${esc(inner)}</span>`);
+      const fmt = (text) => {
+        // Les groupes (…) de premier niveau et les […] deviennent des emplacements
+        let out = '', depth = 0, buf = '';
+        for (const ch of text) {
+          if (ch === '(') { if (depth === 0) { out += esc(buf); buf = ''; } else buf += ch; depth++; continue; }
+          if (ch === ')' && depth > 0) { depth--; if (depth === 0) { out += slot(buf); buf = ''; } else buf += ch; continue; }
+          buf += ch;
+        }
+        out += esc(buf);
+        out = out.replace(/\[([^\]]*)\]/g, '<span class="scratch-slot-str">$1</span>');
+        return out.replace(/drapeau( vert)?/i, flag);
+      };
+      const kind = (t) => {
+        if (/^quand\b/i.test(t)) return ['scratch-hat', ''];
+        if (/^définir\b/i.test(t)) return ['scratch-hat', 'background:#ff6680; border-color:#e64d6a; color:#fff;'];
+        if (/^(envoyer à tous|diffuser)\b/i.test(t)) return ['scratch-control', 'background:#ffbf00; border-color:#d99b00; color:#4d3800;'];
+        if (/^(stylo|relever le stylo|effacer tout|mettre la couleur du stylo|mettre la taille du stylo)/i.test(t)) return ['scratch-motion', 'background:#0fbd8c; border-color:#0b9a72; color:#fff;'];
+        if (/^(avancer|tourner|aller à|s'orienter|glisser|ajouter .* à x|ajouter .* à y|donner la valeur .* à (x|y))/i.test(t)) return ['scratch-motion', ''];
+        if (/^demander\b/i.test(t)) return ['scratch-sensing', ''];
+        if (/^(dire|penser)\b/i.test(t)) return ['scratch-looks', ''];
+        if (/^(mettre|ajouter|changer)\b/i.test(t)) return ['scratch-variables', ''];
+        if (/^(répéter|si\b|sinon|attendre|stop)/i.test(t)) return ['scratch-control', ''];
+        return ['scratch-control', 'background:#ff6680; border-color:#e64d6a; color:#fff;'];
+      };
+      const blockHtml = (t) => {
+        const [cls, style] = kind(t);
+        return `<div class="scratch-block ${cls}" style="white-space:normal; flex-wrap:wrap; max-width:100%;${style ? ' ' + style : ''}">${fmt(t)}</div>`;
+      };
+      const renderLines = (lines) => {
+        const walk = (i, ind) => {
+          let out = '';
+          while (i < lines.length && lines[i].ind >= ind) {
+            const t = lines[i].text;
+            if (lines[i].ind > ind || /^sinon$/i.test(t)) { out += blockHtml(t); i++; continue; }
+            if (/^(répéter|si\b)/i.test(t)) {
+              const [body, j] = walk(i + 1, ind + 1);
+              let html = `<div class="scratch-c-wrap">${blockHtml(t)}<div class="scratch-c-body">${body || '&nbsp;'}</div>`;
+              i = j;
+              if (i < lines.length && lines[i].ind === ind && /^sinon$/i.test(lines[i].text)) {
+                const [body2, k] = walk(i + 1, ind + 1);
+                html += `${blockHtml('sinon')}<div class="scratch-c-body">${body2 || '&nbsp;'}</div>`;
+                i = k;
+              }
+              out += html + '<div class="scratch-c-bottom"></div></div>';
+            } else {
+              out += blockHtml(t);
+              i++;
+            }
+          }
+          return [out, i];
+        };
+        return walk(0, 0)[0];
+      };
+      return md.replace(/```scratch\n([\s\S]*?)```/g, (m, code) => {
+        const lines = code.split('\n').filter(l => l.trim()).map(l => {
+          const sp = l.replace(/\t/g, '    ').match(/^ */)[0].length;
+          return { ind: Math.floor(sp / 4), text: l.trim() };
+        });
+        return `<div class="scratch-stage-wrapper" style="max-width:100%;"><div class="scratch-script" style="text-align:left; max-width:100%;">${renderLines(lines)}</div></div>`;
+      });
     }
   };
 

@@ -45,6 +45,7 @@ Ouvrir un chapitre ne télécharge que ce chapitre (20 à 55 Ko, 60 à 155 Ko au
 | `<id>-devoirs.js` | banque de DS, fiches | onglet Fiches, Devoir Flash |
 
 - Le reste de la classe est ensuite mis en cache en arrière-plan, sans être exécuté ; jamais en économie de données ni en 2G. Les devoirs n'en font partie que si le site est installé comme application.
+- Les outils (rituel, Devoir Flash, flashcards, labo, preuves) sont déclarés dans le bloc `<script id="tool-scripts">` et chargés à leur première ouverture, par `whenToolReady(nom, fn)`. Le service worker les garde en cache d'avance.
 - Un écran qui utilise les données d'un chapitre passe par `whenChaptersReady(ids, morceaux, fn)` (`js/app.js`).
 - Un chapitre reçoit tout le code que ses générateurs atteignent **par leur nom** ; ce qui sert à trois chapitres ou plus va dans `commun.js`. Un nom calculé doit commencer par un texte fixe suivi de l'identifiant (`this['gen_' + id]`), ou figurer en toutes lettres dans une liste de familles.
 - Dans un module, une table `{ '6N1': …, '6N2': … }` et un appel `reg('2G1', …)` sont répartis par chapitre. Le code de branchement d'un module doit donc accepter de s'exécuter plusieurs fois, avec une partie des chapitres seulement.

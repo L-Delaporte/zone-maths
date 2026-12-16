@@ -25,7 +25,7 @@ const ctx = {
 ctx.window = ctx;
 ctx.self = ctx;
 vm.createContext(ctx);
-['js/mathRenderer.js', 'js/flashQuizGenerator.js', 'js/data/chapters.js', 'js/data/chapters_lycee.js', 'js/generatorsCore.js',
+['js/scratchRenderer.js', 'js/mathRenderer.js', 'js/data/chapters.js', 'js/data/chapters_lycee.js', 'js/generatorsCore.js',
   'js/adaptiveEngine.js', 'js/seasonalGenerators.js', 'js/seasonalGeneratorsCollege.js', 'js/seasonalGeneratorsLyceeA.js', 'js/seasonalGeneratorsLyceeB.js', 'js/data/events_noel_2026.js']
   .forEach(f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f }));
 const md = t => ctx.MathsRenderer.markdownToHtml(t);

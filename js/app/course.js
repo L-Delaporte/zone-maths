@@ -216,7 +216,7 @@ Object.assign(window.MathsApp, {
               <h3><span aria-hidden="true">🗂️</span> Mémorisation Active & Flashcards de Révision</h3>
               <span class="flashcards-subtitle">Teste ta mémoire sur les définitions, formules et théorèmes clés avant de t'entraîner</span>
             </div>
-            <button class="btn-primary btn-sm-flashcards" data-click="MathsFlashcards.openModal" data-args='["${this.currentChapterId}"]' style="margin-left:auto;">
+            <button class="btn-primary btn-sm-flashcards" data-click="MathsApp.openFlashcardsModal" data-args='["${this.currentChapterId}"]' style="margin-left:auto;">
               🚀 Lancer l'entraînement interactif (Boîte Leitner)
             </button>
           </div>

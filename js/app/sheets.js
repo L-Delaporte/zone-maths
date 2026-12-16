@@ -632,7 +632,7 @@ Object.assign(window.MathsApp, {
 
   /** Devoir blanc multi-chapitres, pré-rempli avec le chapitre courant. */
   openSheetQuizModal() {
-    window.MathsQuizGenerator.openModal(this.currentChapterId);
+    this.whenToolReady('MathsQuizGenerator', () => window.MathsQuizGenerator.openModal(this.currentChapterId));
   },
 
   /** Impression : sujet seul, ou sujet + corrigé (le corrigé commence sur une nouvelle page). */

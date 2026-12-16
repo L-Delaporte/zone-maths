@@ -18,7 +18,7 @@
  * NE PAS éditer à la main la liste ci-dessous ni CACHE_NAME : lancer `node scripts/build_versions.js`.
  */
 
-const CACHE_NAME = 'etabli-des-maths-e13a5baf74';
+const CACHE_NAME = 'etabli-des-maths-7267a6a1f5';
 const RESOURCES_CACHE = 'etabli-des-maths-ressources';
 const PAGES_CACHE = 'etabli-des-maths-pages';
 const MAX_PAGES = 200;
@@ -31,6 +31,11 @@ const PRECACHE_URLS = [
   './assets/logo.svg',
   './assets/favicon-32x32.png',
   './assets/favicon-144x144.png',
+  './js/diaporamaEngine.js?v=44f28793a6',
+  './js/flashQuizGenerator.js?v=aea8db067f',
+  './js/flashcardsEngine.js?v=93fdef9569',
+  './js/mathVisualizer.js?v=6127e4f45b',
+  './js/proofEngine.js?v=4b12396949',
   './js/eventDelegation.js?v=324576ed13',
   './vendor/katex/katex.min.css?v=1be2fd298c',
   './css/style.css?v=fe273246cc',
@@ -51,23 +56,18 @@ const PRECACHE_URLS = [
   './js/audioEffects.js?v=6a42222dc7',
   './js/confetti.js?v=6e227f818d',
   './js/seasonSnow.js?v=a142c5f9f1',
-  './js/mathRenderer.js?v=55127cad9f',
+  './js/mathRenderer.js?v=d5ac96b9ad',
   './js/geometryFigures.js?v=d069af3233',
-  './js/scratchRenderer.js?v=4ec0e67ffa',
+  './js/scratchRenderer.js?v=8224bc1173',
   './js/adaptiveEngine.js?v=192b7bb578',
   './js/generatorsCore.js?v=99d318a2d9',
-  './js/proofEngine.js?v=4b12396949',
-  './js/mathVisualizer.js?v=6127e4f45b',
-  './js/diaporamaEngine.js?v=44f28793a6',
-  './js/flashQuizGenerator.js?v=da2899a8d2',
-  './js/flashcardsEngine.js?v=b49170fad9',
-  './js/dataLoader.js?v=d95a4732c9',
-  './js/app.js?v=1c422c9942',
+  './js/dataLoader.js?v=1e7c06fc64',
+  './js/app.js?v=e14456382f',
   './js/app/home.js?v=a340f76d82',
-  './js/app/tools.js?v=18462ebae1',
+  './js/app/tools.js?v=442e36b518',
   './js/app/training.js?v=e0324c249e',
-  './js/app/course.js?v=95bca56211',
-  './js/app/sheets.js?v=a5812a4b3d',
+  './js/app/course.js?v=90808334bd',
+  './js/app/sheets.js?v=943b4b3587',
   './js/app/defi.js?v=d2a632015d',
   './js/app/stats.js?v=e428b71fe4',
   './js/app/events.js?v=c83e318590',

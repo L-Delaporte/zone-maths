@@ -20,6 +20,7 @@ window.MathsDataLoader = {
   _levels: {},
   _bundles: null,
   _packs: null,
+  _tools: null,
   _levelOf: null,
   _active: 0,         // chargements demandés par l'élève en cours
   _prepareRun: 0,
@@ -149,7 +150,7 @@ window.MathsDataLoader = {
     return this._foreground(Promise.all([
       ...[...levels].map(level => this.ensureLevel(level)),
       ...[...urls].map(u => this._loadPack(u))
-    ]).then(() => this._enrich()));
+    ]).then(() => this.enrichCourses()));
   },
 
   // ----------------------------------------------------------------- niveaux
@@ -168,7 +169,7 @@ window.MathsDataLoader = {
   ensureLevel(level) {
     if (this.isLevelLoaded(level)) return Promise.resolve();
     if (this.isPacked(level)) {
-      return this._foreground(Promise.all(this._levelUrls(level).map(u => this._loadPack(u))).then(() => this._enrich()));
+      return this._foreground(Promise.all(this._levelUrls(level).map(u => this._loadPack(u))).then(() => this.enrichCourses()));
     }
     if (!this._levels[level]) {
       const urls = this.bundles()[level] || [];
@@ -183,7 +184,7 @@ window.MathsDataLoader = {
             throw results[failed].reason;
           }
           this._levels[level] = true;
-          this._enrich();
+          this.enrichCourses();
         })
         .catch(err => {
           delete this._levels[level];
@@ -193,11 +194,30 @@ window.MathsDataLoader = {
     return this._levels[level];
   },
 
-  /** Les flashcards complémentaires s'ajoutent aux cours fraîchement chargés. */
-  _enrich() {
-    if (window.MathsFlashcards && typeof window.MathsFlashcards.enrichCoursesWithExtras === 'function') {
-      window.MathsFlashcards.enrichCoursesWithExtras();
+  /** Les flashcards complémentaires (js/data/flashcards_<niveau>.js) s'ajoutent aux cours fraîchement chargés. */
+  enrichCourses() {
+    const courses = window.MATHS_COURSES;
+    if (!courses) return;
+    for (const [id, cards] of Object.entries(window.MATHS_EXTRA_FLASHCARDS || {})) {
+      const course = courses[id] || (courses[id] = {});
+      if (!course.flashcards) course.flashcards = [];
+      const known = new Set(course.flashcards.map(f => f.q));
+      cards.forEach(card => {
+        if (known.has(card.q)) return;
+        course.flashcards.push(card);
+        known.add(card.q);
+      });
     }
+  },
+
+  // ------------------------------------------------------------------ outils
+  /**
+   * Outil ouvert à la demande (rituel, Devoir Flash, flashcards…) : fichiers du bloc <script id="tool-scripts">,
+   * absents du démarrage mais mis en cache par le service worker.
+   */
+  ensureTool(name) {
+    if (!this._tools) this._tools = this._readJson('tool-scripts');
+    return window[name] || !this._tools[name] ? Promise.resolve() : this._foreground(this.loadScript(this._tools[name], false));
   },
 
   // ----------------------------------------------------- préparation de la suite

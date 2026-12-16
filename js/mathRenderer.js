@@ -53,9 +53,9 @@ window.MathsRenderer = {
       // Script Scratch (une instruction par ligne, imbrication par 4 espaces) : vrais blocs colorés si le moteur est chargé.
       // On passe par le classement de renderScratchFences (événements, blocs personnalisés, mouvement, contrôle…,
       // textes échappés), commun à tous les niveaux ; sans lui, le script reste en texte à chasse fixe.
-      const qg = (typeof window !== 'undefined' && window.MathsQuizGenerator) || null;
-      if (lang === 'scratch' && qg && typeof qg.renderScratchFences === 'function') {
-        codeBlocks.push(qg.renderScratchFences('```scratch\n' + code.replace(/\n?$/, '\n') + '```').replace(/\n\s*/g, ' '));
+      const sr = (typeof window !== 'undefined' && window.ScratchRenderer) || null;
+      if (lang === 'scratch' && sr && typeof sr.renderScratchFences === 'function') {
+        codeBlocks.push(sr.renderScratchFences('```scratch\n' + code.replace(/\n?$/, '\n') + '```').replace(/\n\s*/g, ' '));
         return `\n\n%%%MATH_CODE_BLOCK_${codeBlocks.length - 1}%%%\n\n`;
       }
       const escaped = code

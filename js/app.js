@@ -312,6 +312,12 @@ window.MathsApp = {
     return this.whileLoading(loader.ensureLevel(level), fn, onFail);
   },
 
+  /** Exécute fn une fois l'outil chargé (js/dataLoader.js, ensureTool) ; immédiat s'il l'est déjà. */
+  whenToolReady(name, fn) {
+    if (window[name] || !window.MathsDataLoader) return fn();
+    return this.whileLoading(window.MathsDataLoader.ensureTool(name), fn);
+  },
+
   /** Le niveau peut-il s'afficher ? Une classe découpée par chapitre, toujours : chaque chapitre se charge à l'ouverture. */
   isLevelReady(level) {
     const loader = window.MathsDataLoader;
@@ -841,17 +847,17 @@ window.MathsApp = {
     });
 
     // Outils de l'en-tête : les données du niveau peuvent ne pas être encore chargées (accueil)
-    const openTool = fn => () => this.whenLevelReady(this.currentLevel, fn);
+    const openTool = (name, fn) => () => this.whenToolReady(name, () => this.whenLevelReady(this.currentLevel, fn));
 
     // Boutons Diaporama
-    const openDiaporama = openTool(() => window.MathsDiaporama.openModal(this.currentChapterId));
+    const openDiaporama = openTool('MathsDiaporama', () => window.MathsDiaporama.openModal(this.currentChapterId));
     const openDiapoBtn = document.getElementById('btn-open-diaporama');
     if (openDiapoBtn) openDiapoBtn.addEventListener('click', openDiaporama);
     const quickDiapoBtn = document.getElementById('btn-launch-diapo-quick');
     if (quickDiapoBtn) quickDiapoBtn.addEventListener('click', openDiaporama);
 
     // Boutons Devoir Flash
-    const openQuiz = openTool(() => window.MathsQuizGenerator.openModal(this.currentChapterId));
+    const openQuiz = openTool('MathsQuizGenerator', () => window.MathsQuizGenerator.openModal(this.currentChapterId));
     const openQuizBtn = document.getElementById('btn-open-quiz');
     if (openQuizBtn) openQuizBtn.addEventListener('click', openQuiz);
     const quizFromSheetsBtn = document.getElementById('btn-quiz-from-sheets');
@@ -860,10 +866,8 @@ window.MathsApp = {
     // Bouton Flashcards (Mémorisation active Leitner / Fabien Olicard)
     const openFlashcardsBtn = document.getElementById('btn-open-flashcards');
     if (openFlashcardsBtn) {
-      openFlashcardsBtn.addEventListener('click', openTool(() => {
-        if (window.MathsFlashcards && typeof window.MathsFlashcards.openModal === 'function') {
-          this.whenLevelPartsReady(this.currentLevel, ['contenu'], () => window.MathsFlashcards.openModal(this.currentChapterId));
-        }
+      openFlashcardsBtn.addEventListener('click', openTool('MathsFlashcards', () => {
+        this.whenLevelPartsReady(this.currentLevel, ['contenu'], () => window.MathsFlashcards.openModal(this.currentChapterId));
       }));
     }
 

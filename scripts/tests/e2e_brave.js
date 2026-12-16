@@ -289,6 +289,7 @@ async function step(label, fn) {
     const from = await evaluate(`[...new Set(window.MathsDiaporama.state.questions.map(q => q.chapterId))].sort().join()`);
     if (from !== '4G2,4P1') throw new Error('rituel : ' + from);
     await evaluate(`window.MathsDiaporama.closeModal(); window.MathsApp.openQuizModal('4G3', false); true`);
+    await waitFor(`!!window.MathsQuizGenerator && document.getElementById('quiz-modal').style.display !== 'none'`);
     await evaluate(`window.MathsQuizGenerator.generate(); true`);
     await waitFor(`document.querySelectorAll('#quiz-preview-content .quiz-q-card').length > 0`);
     await evaluate(`window.MathsQuizGenerator.closeModal(); window.MathsApp.openFlashcardsModal('4N1'); true`);
@@ -299,6 +300,38 @@ async function step(label, fn) {
     await waitFor(`[...document.querySelectorAll('.quiz-questions-grid .quiz-q-badge')].filter(b => /^Exercice/.test(b.textContent)).length === 3`, 15000);
     await evaluate(`window.MathsQuizGenerator.closeModal(); true`);
     return 'OK';
+  });
+
+  await step('Outils absents du démarrage : première ouverture, échec réseau puis reprise, labo', async () => {
+    const tools = ['MathsDiaporama', 'MathsQuizGenerator', 'MathsFlashcards', 'MathVisualizer', 'ProofEngine'];
+    await goto(BASE + 'index.html?chapitre=L2-CAL');
+    await waitFor(`${statementOf}.length > 5`);
+    const early = await evaluate(`${JSON.stringify(tools)}.filter(t => window[t])`);
+    if (early.length) throw new Error('chargés au démarrage : ' + early);
+    const before = errors.length;
+    await send('Network.enable');
+    await send('Network.setBypassServiceWorker', { bypass: true });
+    await send('Network.setCacheDisabled', { cacheDisabled: true });
+    await send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
+    await evaluate(`document.getElementById('btn-open-diaporama').click(); true`);
+    await waitFor(`/Impossible de charger/.test(document.body.textContent)`);
+    await send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    await send('Network.setBypassServiceWorker', { bypass: false });
+    await send('Network.setCacheDisabled', { cacheDisabled: false });
+    errors.splice(before); // l'échec provoqué
+    for (const [button, modal, close] of [['btn-open-diaporama', 'diaporama-modal', 'MathsDiaporama.closeModal'], ['btn-open-quiz', 'quiz-modal', 'MathsQuizGenerator.closeModal'],
+      ['btn-open-flashcards', 'flashcards-modal', 'MathsFlashcards.closeModal'], ['btn-open-visualizer', 'visualizer-modal', 'MathsApp.closeVisualizerModal']]) {
+      await evaluate(`document.getElementById('${button}').click(); true`);
+      await waitFor(`getComputedStyle(document.getElementById('${modal}')).display !== 'none'`);
+      if (button === 'btn-open-visualizer') await waitFor(`!!window.MathVisualizer`);
+      await evaluate(`window.${close}(); true`);
+    }
+    await evaluate(`window.MathsApp.switchTab('course'); true`);
+    await waitFor(`!!document.querySelector('.btn-sm-flashcards')`);
+    await evaluate(`document.querySelector('.btn-sm-flashcards').click(); true`);
+    await waitFor(`getComputedStyle(document.getElementById('flashcards-modal')).display !== 'none'`);
+    await evaluate(`window.MathsFlashcards.closeModal(); true`);
+    return tools.length + ' outils';
   });
 
   await step('Hors connexion : un autre chapitre de la classe préparée s’ouvre', async () => {
@@ -312,10 +345,14 @@ async function step(label, fn) {
     try {
       await evaluate(`window.MathsApp.selectChapter('5P2'); true`);
       await waitFor(`window.MathsAdaptiveEngine.state.chapterId === '5P2' && ${statementOf}.length > 5`);
+      // Outil jamais ouvert : servi par le pré-cache du service worker
+      await evaluate(`window.MathsApp.openDiaporamaModal('5P2'); true`);
+      await waitFor(`!!window.MathsDiaporama && document.getElementById('diaporama-modal').style.display !== 'none'`);
+      await evaluate(`window.MathsDiaporama.closeModal(); true`);
     } finally {
       await send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
     }
-    return '5P2 ouvert sans réseau';
+    return '5P2 et le rituel ouverts sans réseau';
   });
 
   for (const level of ['6eme', '5eme', '4eme', '3eme', '2nde', '1ere', '1tc', '1techno', 'tale', 'L1', 'L2', 'L3', 'capes', 'crpe', 'sante', 'pass', 'veto']) {
@@ -366,7 +403,9 @@ async function step(label, fn) {
     for (const [level, id, other] of [['6eme', '6N1', '6G3'], ['2nde', '2N1', '2S2'], ['1techno', '1T1', '1T5'], ['1ere', '1A1', '1S1'], ['L1', 'L1-LOG', 'L1-GEO'], ['capes', 'capes-01', 'capes-07'], ['crpe', 'crpe-01', 'crpe-09'], ['pass', 'pass-01', 'pass-04']]) {
       await goto(`${BASE}index.html?chapitre=${id}`);
       await waitFor(`${statementOf}.length > 5`);
-      await evaluate(`window.MathsApp.openQuizModal('${other}', false); window.MathsQuizGenerator.generate(); true`);
+      await evaluate(`window.MathsApp.openQuizModal('${other}', false); true`);
+      await waitFor(`!!window.MathsQuizGenerator && document.getElementById('quiz-modal').style.display !== 'none'`);
+      await evaluate(`window.MathsQuizGenerator.generate(); true`);
       await waitFor(`document.querySelectorAll('#quiz-preview-content .quiz-q-card').length > 0`);
       await evaluate(`window.MathsQuizGenerator.closeModal(); window.MathsApp.openDiaporamaModal('${other}'); true`);
       await waitFor(`document.getElementById('diaporama-modal').style.display !== 'none'`);

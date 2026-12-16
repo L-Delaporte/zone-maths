@@ -43,10 +43,11 @@ Object.assign(window.MathsApp, {
     if (!modal) return;
     modal.style.display = 'flex';
     const targetMode = mode || this.getVisualizerModeForChapter(this.currentChapterId) || 'torus';
-    if (window.MathVisualizer) {
+    this.whenToolReady('MathVisualizer', () => {
+      if (modal.style.display === 'none') return; // fenêtre refermée pendant le chargement
       window.MathVisualizer.init('vis-canvas');
       window.MathVisualizer.switchMode(targetMode);
-    }
+    });
   },
 
   closeVisualizerModal() {
@@ -65,7 +66,11 @@ Object.assign(window.MathsApp, {
 
   renderProofEngineUI(selectedId = null) {
     const container = document.getElementById('proof-content-container');
-    if (!container || !window.ProofEngine) return;
+    if (!container) return;
+    if (!window.ProofEngine) {
+      this.whenToolReady('ProofEngine', () => { if (window.ProofEngine) this.renderProofEngineUI(selectedId); });
+      return;
+    }
     const thList = window.ProofEngine.getTheorems();
     const currentTh = selectedId ? window.ProofEngine.getTheoremById(selectedId) : thList[0];
     const ex = window.ProofEngine.generateProofExercise(currentTh.id);
@@ -108,6 +113,7 @@ Object.assign(window.MathsApp, {
   },
 
   openDiaporamaModal(chapterId = null, autoStart = false) {
+    if (!window.MathsDiaporama) return this.whenToolReady('MathsDiaporama', () => { if (window.MathsDiaporama) this.openDiaporamaModal(chapterId, autoStart); });
     if (!this.isLevelReady(this.currentLevel)) return this.whenLevelReady(this.currentLevel, () => this.openDiaporamaModal(chapterId, autoStart));
     this.hideHomeView();
     const targetId = chapterId || this.currentChapterId;
@@ -122,6 +128,7 @@ Object.assign(window.MathsApp, {
   },
 
   openQuizModal(chapterId = null, autoGenerate = false) {
+    if (!window.MathsQuizGenerator) return this.whenToolReady('MathsQuizGenerator', () => { if (window.MathsQuizGenerator) this.openQuizModal(chapterId, autoGenerate); });
     if (!this.isLevelReady(this.currentLevel)) return this.whenLevelReady(this.currentLevel, () => this.openQuizModal(chapterId, autoGenerate));
     this.hideHomeView();
     const targetId = chapterId || this.currentChapterId;
@@ -139,6 +146,7 @@ Object.assign(window.MathsApp, {
   },
 
   openFlashcardsModal(chapterId = null) {
+    if (!window.MathsFlashcards) return this.whenToolReady('MathsFlashcards', () => { if (window.MathsFlashcards) this.openFlashcardsModal(chapterId); });
     // Le compte des cartes porte sur toute la classe : cours de tous ses chapitres
     return this.whenLevelPartsReady(this.currentLevel, ['contenu'], () => {
       this.hideHomeView();

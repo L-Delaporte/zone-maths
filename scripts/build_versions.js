@@ -38,15 +38,18 @@ for (const file of htmlFiles) {
   const full = path.join(ROOT, file);
   const src = fs.readFileSync(full, 'utf8');
   // Fichiers chargés à la demande (blocs JSON <script id="level-bundles"> et <script id="event-bundles">) :
-  // mêmes empreintes, mais pas de pré-cache (ils sont mis en cache à leur première utilisation)
-  const withBundles = src.replace(/(<script id="(?:level|event)-bundles"[^>]*>)([\s\S]*?)(<\/script>)/g, (m, open, body, close) =>
+  // mêmes empreintes, mais pas de pré-cache (ils sont mis en cache à leur première utilisation), sauf les outils
+  // (<script id="tool-scripts">) : absents du démarrage, ils doivent s'ouvrir hors connexion
+  const withBundles = src.replace(/(<script id="(?:level-bundles|event-bundles|tool-scripts)"[^>]*>)([\s\S]*?)(<\/script>)/g, (m, open, body, close) =>
     open + body.replace(/"((?:js|css)\/[^"?#]+\.js)(?:\?v=[^"]*)?"/g, (mm, rel) => {
       if (!fs.existsSync(path.join(ROOT, rel))) {
         console.error(`✖ ${file} : fichier introuvable ${rel}`);
         process.exitCode = 1;
         return mm;
       }
-      return `"${rel}?v=${fileHash(rel)}"`;
+      const url = `${rel}?v=${fileHash(rel)}`;
+      if (file === 'index.html' && open.includes('tool-scripts')) appAssets.push(url);
+      return `"${url}"`;
     }) + close);
   const out = withBundles.replace(ASSET_RE, (m, pre, rel, post) => {
     if (!fs.existsSync(path.join(ROOT, rel))) {
