@@ -1493,9 +1493,9 @@
   <script id="level-bundles" type="application/json">
   {
     "6eme": ["js/data/data_6eme.js?v=d6379dad5f", "js/data/flashcards_6eme.js?v=39f0000cbb", "js/generators6e.js?v=d7c148a050", "js/data/ds_bank_6eme.js?v=53bd1a7289"],
-    "5eme": ["js/data/data_5eme.js?v=ce09b27dd7", "js/data/ds_bank_5eme.js?v=2cac2f4484", "js/randomGenerators.js?v=1e10a60abf"],
-    "4eme": ["js/data/data_4eme.js?v=62a0206ab4", "js/data/ds_bank_4eme.js?v=e52c2503d9", "js/randomGenerators.js?v=1e10a60abf"],
-    "3eme": ["js/data/courses.js?v=d2a598d727", "js/data/exercises.js?v=5d4df11615", "js/data/worksheets.js?v=0560ed2c6b", "js/data/brevet_problems.js?v=b6e0906091", "js/data/ds_bank_3eme.js?v=7df41a1bc6", "js/randomGenerators.js?v=1e10a60abf"],
+    "5eme": ["js/data/data_5eme.js?v=ce09b27dd7", "js/data/ds_bank_5eme.js?v=2cac2f4484", "js/randomGenerators.js?v=8d10b32f59"],
+    "4eme": ["js/data/data_4eme.js?v=62a0206ab4", "js/data/ds_bank_4eme.js?v=e52c2503d9", "js/randomGenerators.js?v=8d10b32f59"],
+    "3eme": ["js/data/courses.js?v=d2a598d727", "js/data/exercises.js?v=5d4df11615", "js/data/worksheets.js?v=0560ed2c6b", "js/data/brevet_problems.js?v=b6e0906091", "js/data/ds_bank_3eme.js?v=7df41a1bc6", "js/randomGenerators.js?v=8d10b32f59"],
     "2nde": ["js/data/data_2nde.js?v=4351ad1b8d", "js/data/flashcards_2nde.js?v=29f82e3599", "js/data/ds_bank_2nde.js?v=1c17dd9205", "js/advancedGenerators.js?v=8683095643", "js/lyceeGenerators.js?v=eb087febb8", "js/lyceeFigures2nde.js?v=39b1857cc0"],
     "1ere": ["js/data/data_1ere.js?v=6d39b1ca65", "js/data/flashcards_1ere.js?v=d8b3d07ccd", "js/data/ds_bank_1ere.js?v=4eb6e6127a", "js/advancedGenerators.js?v=8683095643", "js/lyceeGenerators.js?v=eb087febb8", "js/lyceeFigures1ere.js?v=564736dffb", "js/lyceeFigures2nde.js?v=39b1857cc0", "js/eaGenerators.js?v=bf71cd61b4"],
     "1tc": ["js/data/data_1tc.js?v=ce1dab0fe0", "js/data/ds_bank_1tc.js?v=c0294e76a0", "js/advancedGenerators.js?v=8683095643", "js/lyceeGenerators.js?v=eb087febb8", "js/premiereVoiesGenerators.js?v=8cb1eed5e5", "js/eaGenerators.js?v=bf71cd61b4"],
@@ -1505,10 +1505,23 @@
     "L2": ["js/data/data_l2.js?v=53390a11c8", "js/data/ds_bank_l2.js?v=0352e79f78", "js/data/data_proofs.js?v=e9b4373c86", "js/advancedGenerators.js?v=8683095643"],
     "L3": ["js/data/data_l3.js?v=748150daf9", "js/data/ds_bank_l3.js?v=621b23020b", "js/data/data_proofs.js?v=e9b4373c86", "js/advancedGenerators.js?v=8683095643"],
     "capes": ["js/data/data_capes.js?v=d01f711539", "js/data/ds_bank_capes.js?v=b8d4ac25de", "js/data/data_proofs.js?v=e9b4373c86", "js/advancedGenerators.js?v=8683095643"],
-    "crpe": ["js/data/data_crpe.js?v=67de94bd9a", "js/data/exercises_crpe.js?v=a9a7b060c7", "js/randomGenerators.js?v=1e10a60abf", "js/generators6e.js?v=d7c148a050", "js/crpeGenerators.js?v=7f34a2fe3a"],
+    "crpe": ["js/data/data_crpe.js?v=67de94bd9a", "js/data/exercises_crpe.js?v=a9a7b060c7", "js/randomGenerators.js?v=8d10b32f59", "js/generators6e.js?v=d7c148a050", "js/crpeGenerators.js?v=7f34a2fe3a"],
     "sante": ["js/data/data_sante.js?v=e89f78d442", "js/data/exercises_sante.js?v=e71f7f2540", "js/advancedGenerators.js?v=8683095643", "js/lyceeGenerators.js?v=eb087febb8", "js/santeGenerators.js?v=52716c01b5"],
     "pass": ["js/data/data_pass.js?v=7d3d88f3f4", "js/data/exercises_pass.js?v=b0ee958726", "js/advancedGenerators.js?v=8683095643", "js/lyceeGenerators.js?v=eb087febb8", "js/santeGenerators.js?v=52716c01b5"],
     "veto": ["js/data/data_veto.js?v=2d661248b0", "js/data/exercises_veto.js?v=95beabe329", "js/data/exercises_veto_b.js?v=0fda70c3aa", "js/advancedGenerators.js?v=8683095643", "js/lyceeGenerators.js?v=eb087febb8", "js/santeGenerators.js?v=52716c01b5", "js/vetoGenerators.js?v=e1ae97470d"]
+  }
+  </script>
+
+  <!--
+    Morceaux par chapitre (js/chapitres/) des classes découpées, chargés à l'ouverture d'un chapitre par
+    js/dataLoader.js : empreintes de [contenu, exercices, devoirs]. Bloc écrit par scripts/build_chapters.js.
+    Une classe absente de ce bloc est chargée en entier d'après level-bundles.
+  -->
+  <script id="chapter-packs" type="application/json">
+  {
+    "5eme": {"commun":"b3331f8dd1","chapitres":{"5N1":["68ca4c919a","94db755b08","66f11e8c68"],"5N2":["e30202cf0a","6a9cd85e98","5d02716876"],"5N3":["ab7c0cc587","cf8f65c021","8ce986222a"],"5N4":["e1f3042e82","1ab95e812f","5dd78da925"],"5N5":["6cb4f88a30","574172dcdf","345f5a82b6"],"5G1":["895219e792","205895133b","0926f02afc"],"5G2":["38873e10f5","c23cff041c","3877209758"],"5G3":["c578b63f0b","fd86446e03","476189393d"],"5G4":["1f5980d537","d3b36848d3","5253cfd44a"],"5G5":["947397be19","b0145b5aec","142130210a"],"5G7":["14d6596ad5","ca5dfbfe2b","752120f6cf"],"5G6":["0b03959a35","6a3aa7a912","0e710f9fa1"],"5D1":["927d144462","5509d99d1f","cfa7d968dd"],"5D2":["36c0589ede","3ee1782d76","8090673f59"],"5P1":["e032a0475b","23f4fe340d","595a149c64"],"5P2":["a6fbf880d7","721ebd1a20","eea10f2240"],"5A1":["877200dd52","78aed52b18","2e57c6db70"]},"extras":[]},
+    "4eme": {"commun":"a60a3c0a28","chapitres":{"4N1":["1b70689ab9","0828086030","448de959a3"],"4N2":["f24b014e2e","f452847dfa","c127e870c5"],"4N3":["3500c57353","5060765f8e","ac368050fa"],"4N4":["3707895080","1c6484b8c1","fab1d602b0"],"4N5":["043fea6c70","f8c33e53a3","57a27b4910"],"4G1":["fd2e47bf54","530abed877","c32cf55ebf"],"4G2":["8a9a21e5f8","99ea8a5d98","3b675dfd6a"],"4G3":["b4115b2d59","05c3213e9c","409bbadc26"],"4G4":["0ab495ad3d","32d5375b64","8116088efd"],"4D1":["a1a067399e","16ccbd25f0","77336a46dd"],"4D2":["cdcc88dbb8","cfae47e201","717e79c613"],"4P1":["6ea90cb410","fe46398c38","6aacddb2cf"],"4P2":["a0a761f592","2bf22a22a7","0ae0c04d14"],"4A1":["7a432f764a","c859da5445","d117043b89"]},"extras":[]},
+    "3eme": {"commun":"9946e27402","chapitres":{"N1":["a1edbaac43","44e2604f38","b40456dfa1"],"N2":["b1f68e3d6d","ea49eb825e","8fb8a30ae4"],"N2bis":["39750b5c29","549fce0c4c","0e0d4e892c"],"N3":["c4119cd549","11615a4904","f8f2a86210"],"N4":["2b0879a725","98e20317ef","12c5b0937c"],"N5":["c1358e2656","bd82bb4358","a042885d86"],"G0":["8342c61400","325aa8a0d2","617099178d"],"G1":["3eea3b7a24","95c7daf927","91b5202b85"],"G2":["3860fb368d","f9dfaf8f81","ed1d915447"],"G2bis":["824fd6db33","e289d302fd","b7643a9da1"],"G3":["6b6e445318","30f36de8b7","f3555bab7d"],"G4":["5bdc3439f1","2606f840df","0a724f4647"],"G5":["1cc0ccfd2d","3038b5db5f","5518ddcf85"],"G6":["e26b3c26f8","110a47f44e","acc202d9be"],"G7":["01b4b08a2d","c068549de0","030d0c1fc6"],"Org1":["0825966361","893b725c98","abf6af7073"],"Org2":["a00c6646bb","995e414e49","602fcccad3"],"Org3":["22774c65cb","da24efb33d","0c5f68b6df"],"Org4":["2919dcca0e","216e5d3002","5bdba94e49"],"Algo":["d2db562621","f92f554c56","0fb9903d1a"],"3T1":["b0cbfc0e8a","fcf8e735a0","baf7b12698"]},"extras":["js/data/brevet_problems.js?v=b6e0906091"]}
   }
   </script>
 
@@ -1534,17 +1547,17 @@
   <script defer src="js/geometryFigures.js?v=d069af3233"></script>
   <script defer src="js/scratchRenderer.js?v=4ec0e67ffa"></script>
   <script defer src="js/adaptiveEngine.js?v=192b7bb578"></script>
-  <script defer src="js/generatorsCore.js?v=3106a39460"></script>
+  <script defer src="js/generatorsCore.js?v=f0062b8818"></script>
   <script defer src="js/proofEngine.js?v=4b12396949"></script>
   <script defer src="js/mathVisualizer.js?v=6127e4f45b"></script>
-  <script defer src="js/diaporamaEngine.js?v=df509cc987"></script>
-  <script defer src="js/flashQuizGenerator.js?v=d4aac64c45"></script>
+  <script defer src="js/diaporamaEngine.js?v=44f28793a6"></script>
+  <script defer src="js/flashQuizGenerator.js?v=c3b210c238"></script>
   <script defer src="js/flashcardsEngine.js?v=b49170fad9"></script>
-  <script defer src="js/dataLoader.js?v=ec353d5898"></script>
-  <script defer src="js/app.js?v=18821d3dfd"></script>
-  <script defer src="js/app/home.js?v=36ef42cc1a"></script>
-  <script defer src="js/app/tools.js?v=2edaf2a99b"></script>
-  <script defer src="js/app/training.js?v=b2fb37e10a"></script>
+  <script defer src="js/dataLoader.js?v=8fabc65b19"></script>
+  <script defer src="js/app.js?v=1c422c9942"></script>
+  <script defer src="js/app/home.js?v=a340f76d82"></script>
+  <script defer src="js/app/tools.js?v=18462ebae1"></script>
+  <script defer src="js/app/training.js?v=e0324c249e"></script>
   <script defer src="js/app/course.js?v=95bca56211"></script>
   <script defer src="js/app/sheets.js?v=a5812a4b3d"></script>
   <script defer src="js/app/defi.js?v=d2a632015d"></script>

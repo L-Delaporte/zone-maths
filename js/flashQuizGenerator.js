@@ -421,6 +421,8 @@ window.MathsQuizGenerator = {
 
   /** Les exercices rédigés viennent des banques de DS ; sans banque pour le niveau, le devoir compte 5, 10 ou 15 questions. */
   levelHasBank(level) {
+    // Classe découpée par chapitre : chaque chapitre a sa banque, chargée au moment de composer le sujet
+    if (window.MathsDataLoader && window.MathsDataLoader.isPacked(level)) return true;
     const bank = window.MATHS_DS_BANK || {};
     return (window.MATHS_CHAPTERS || []).some(c => window.MathsChapterLevels.has(c, level) && (bank[c.id] || []).length > 0);
   },
@@ -662,9 +664,37 @@ window.MathsQuizGenerator = {
   },
 
   /**
+   * Vrai si les exercices et la banque nécessaires au sujet sont chargés ; sinon les charge puis relance generate().
+   * Brevet blanc : toute la classe de 3e. Devoir libre : les chapitres cochés.
+   */
+  contentReady() {
+    const app = window.MathsApp, loader = window.MathsDataLoader;
+    const level = (app && app.currentLevel) || '3eme';
+    if (!loader || !app || !loader.isPacked(level)) return true;
+    // Rien si la fenêtre a été fermée pendant le chargement
+    const resume = () => {
+      const modal = document.getElementById('quiz-modal');
+      if (modal && modal.style.display !== 'none') this.generate();
+    };
+    const select = document.getElementById('quiz-count-select');
+    if (select && /^dnb-/.test(select.value)) {
+      if (loader.isLevelLoaded(level)) return true;
+      app.whileLoading(loader.ensureLevel(level), resume);
+      return false;
+    }
+    const ofLevel = ids => ids.filter(id => loader.chapterUrls(id).length && loader.chapterLevel(id) === level);
+    const checked = ofLevel(Array.from(document.querySelectorAll('input[name="quiz-chap"]:checked')).map(cb => cb.value));
+    const ids = checked.length ? checked : ofLevel((this.lastChapters || []).concat(app.currentChapterId || []));
+    if (app.areChaptersReady(ids, ['exercices', 'devoirs'])) return true;
+    app.whenChaptersReady(ids, ['exercices', 'devoirs'], resume);
+    return false;
+  },
+
+  /**
    * Génère un nouveau sujet blanc complet avec corrigé détaillé
    */
   generate() {
+    if (!this.contentReady()) return;
     if (window.MathsBadges) { window.MathsBadges.recordEvent('paper'); setTimeout(() => window.MathsBadges.check(), 400); }
     const previewScreen = document.getElementById('quiz-preview-screen');
     const isRegenerating = previewScreen && previewScreen.style.display === 'block';

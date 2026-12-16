@@ -168,6 +168,7 @@ window.MathsApp = {
     this.bindScrollHints();
     this.bindHistoryNavigation();
     this.bindPremiereVoieSwitch();
+    this.bindEarlyLoading();
     this.renderDomainNav();
     // Badges à niveaux : premier passage silencieux (une progression existante ne déclenche pas de rafale)
     if (window.MathsBadges) window.MathsBadges.evaluate({ silent: true });
@@ -178,12 +179,13 @@ window.MathsApp = {
     // du chapitre par défaut écraserait ?chapitre=… avant sa lecture) : _urlSyncReady ensuite.
     const route = this.resolveUrlRoute();
     if (route) {
-      // Lien direct : seul le niveau visé est téléchargé
+      // Lien direct : seul le chapitre visé (ou le niveau, s'il n'est pas découpé) est téléchargé
       this.currentLevel = route.level;
       const levelChapters = (window.MATHS_CHAPTERS || []).filter(c => this.chapterInLevel(c, route.level));
       this.currentChapterId = route.chapter ? route.chapter.id : (levelChapters[0] ? levelChapters[0].id : this.currentChapterId);
+      if (route.chapter) this.setTab(this.tabFromSlug(new URLSearchParams(location.search).get('onglet')));
       this.showLoadingWorkspace();
-      this.whenLevelReady(route.level, () => {
+      this.whenChapterReady(route.level, this.currentChapterId, () => {
         this.setWorkspaceLoading(false);
         this.switchLevel(route.level, false);
         if (!this.checkUrlShareParams()) this.showHomeView();
@@ -222,7 +224,10 @@ window.MathsApp = {
   /** Cadre du chapitre visé par un lien direct, affiché pendant le téléchargement de son niveau. */
   showLoadingWorkspace() {
     document.documentElement.removeAttribute('data-deep-link');
+    // Le chapitre du lien s'ouvrira une seule fois, quand il sera chargé (voir hideHomeView)
+    this._workspaceLevel = this.currentLevel;
     this.hideHomeView();
+    this._workspaceLevel = null;
     this.renderLevelFrame(this.currentLevel, false);
     const chapter = (window.MATHS_CHAPTERS || []).find(c => c.id === this.currentChapterId);
     if (chapter) this.updateChapterHero(chapter);
@@ -247,15 +252,14 @@ window.MathsApp = {
   },
 
   /**
-   * Retour d'un élève qui a déjà travaillé : son niveau est préparé en tâche de fond.
-   * Rien pour un nouveau visiteur : les scripts à la demande s'exécutent dans une file unique,
-   * précharger la 3e retarderait le niveau qu'il va choisir.
+   * Retour d'un élève qui a déjà travaillé : son chapitre en cours est préparé en tâche de fond
+   * (tout son niveau si celui-ci n'est pas découpé par chapitre). Rien pour un nouveau visiteur.
    */
   preloadResumeLevel() {
     if (!this.homeResumeTarget || !window.MathsDataLoader) return;
     const chapter = (window.MATHS_CHAPTERS || []).find(c => c.id === this.homeResumeTarget.chapterId);
     if (!chapter) return;
-    const preload = () => window.MathsDataLoader.ensureLevel(chapter.level || '3eme').catch(console.warn);
+    const preload = () => window.MathsDataLoader.ensureChapters([chapter.id], this.partsForTab('train')).catch(console.warn);
     if (window.requestIdleCallback) window.requestIdleCallback(preload, { timeout: 4000 });
     else setTimeout(preload, 1500);
   },
@@ -304,26 +308,138 @@ window.MathsApp = {
    */
   whenLevelReady(level, fn, onFail) {
     const loader = window.MathsDataLoader;
-    if (!loader || !level || loader.isLevelLoaded(level)) return fn();
+    if (this.isLevelReady(level)) return fn();
+    return this.whileLoading(loader.ensureLevel(level), fn, onFail);
+  },
+
+  /** Le niveau peut-il s'afficher ? Une classe découpée par chapitre, toujours : chaque chapitre se charge à l'ouverture. */
+  isLevelReady(level) {
+    const loader = window.MathsDataLoader;
+    return !loader || !level || loader.isPacked(level) || loader.isLevelLoaded(level);
+  },
+
+  /** Exécute fn à la fin d'un chargement, avec le témoin d'attente et le message d'échec communs. */
+  whileLoading(promise, fn, onFail) {
+    this._loadingCount = (this._loadingCount || 0) + 1;
     document.body.classList.add('level-loading');
-    const slowTimer = setTimeout(() => this.showToast('⏳ Chargement des contenus…', 2500), 400);
-    return loader.ensureLevel(level)
-      .then(() => fn())
+    const slowTimer = setTimeout(() => this.showToast('⏳ Chargement des contenus…', 2500), 600);
+    return promise
+      .then(() => { clearTimeout(slowTimer); return fn(); })
       .catch(err => {
         console.error(err);
-        this.showToast('⚠️ Impossible de charger les contenus de ce niveau. Vérifie ta connexion puis réessaie.', 5000);
+        this.showToast('⚠️ Impossible de charger les contenus. Vérifie ta connexion puis réessaie.', 5000);
         this.syncLevelSelect();
         if (onFail) onFail();
       })
       .finally(() => {
         clearTimeout(slowTimer);
-        document.body.classList.remove('level-loading');
+        this._loadingCount--;
+        if (!this._loadingCount) document.body.classList.remove('level-loading');
       });
   },
 
-  isLevelReady(level) {
+  /** Morceaux d'un chapitre nécessaires à un onglet (js/dataLoader.js). Ouvrir un chapitre tire toujours un exercice. */
+  partsForTab(tab = this.currentTab) {
+    return tab === 'sheets' ? ['contenu', 'exercices', 'devoirs'] : ['contenu', 'exercices'];
+  },
+
+  areChaptersReady(chapterIds, parts) {
     const loader = window.MathsDataLoader;
-    return !loader || !level || loader.isLevelLoaded(level);
+    return !loader || loader.areChaptersLoaded(chapterIds, parts);
+  },
+
+  /** Exécute fn une fois les morceaux demandés chargés (immédiat s'ils le sont déjà). */
+  whenChaptersReady(chapterIds, parts, fn, onFail) {
+    if (this.areChaptersReady(chapterIds, parts)) return fn();
+    return this.whileLoading(window.MathsDataLoader.ensureChapters(chapterIds, parts), fn, onFail);
+  },
+
+  /** Chapitre d'un niveau prêt pour l'onglet courant ; tout le niveau s'il n'est pas découpé. */
+  whenChapterReady(level, chapterId, fn, onFail) {
+    const loader = window.MathsDataLoader;
+    if (loader && !loader.isPacked(level)) return this.whenLevelReady(level, fn, onFail);
+    return this.whenChaptersReady([chapterId], this.partsForTab(), fn, onFail);
+  },
+
+  /** Mêmes morceaux pour tous les chapitres d'un niveau (flashcards) ; tout le niveau s'il n'est pas découpé. */
+  whenLevelPartsReady(level, parts, fn) {
+    const loader = window.MathsDataLoader;
+    if (!loader || !loader.isPacked(level)) return this.whenLevelReady(level, fn);
+    return this.whenChaptersReady((window.MATHS_CHAPTERS || []).filter(c => this.chapterInLevel(c, level)).map(c => c.id), parts, fn);
+  },
+
+  /** Place réservée de chaque onglet, remplacée par un message pendant le chargement du chapitre. */
+  TAB_CONTAINERS: { train: 'exercise-statement-box', course: 'course-content-container', sheets: 'sheets-content-container' },
+
+  /** Chapitre choisi mais pas encore chargé : son cadre est déjà à l'écran, le message n'apparaît que si l'attente se voit. */
+  showChapterLoading() {
+    clearTimeout(this._chapterLoadingTimer);
+    this._chapterLoadingTimer = setTimeout(() => {
+      Object.values(this.TAB_CONTAINERS).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = 'Chargement du chapitre…';
+      });
+      this.setWorkspaceLoading(true);
+    }, 120);
+  },
+
+  endChapterLoading() {
+    clearTimeout(this._chapterLoadingTimer);
+    this.setWorkspaceLoading(false);
+  },
+
+  /** Échec du chargement : un bouton pour réessayer à la place du contenu. */
+  showChapterFailure(chapterId) {
+    if (this.currentChapterId !== chapterId) return;
+    clearTimeout(this._chapterLoadingTimer);
+    this.setWorkspaceLoading(true);
+    Object.values(this.TAB_CONTAINERS).forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.innerHTML = `<p class="math-p">Ce chapitre n'a pas pu être chargé.</p>
+        <button type="button" class="btn-primary btn-sm" data-click="MathsApp.selectChapter" data-args='["${chapterId}"]'>Réessayer</button>`;
+    });
+  },
+
+  /**
+   * Le téléchargement part dès que le doigt touche (ou que la souris s'arrête sur) une classe ou un chapitre,
+   * sans attendre la fin du clic. Les morceaux étant légers, un geste sans suite coûte peu.
+   */
+  bindEarlyLoading() {
+    const loader = window.MathsDataLoader;
+    if (!loader) return;
+    const chapterFor = (target) => {
+      if (!target || !target.closest) return null;
+      const card = target.closest('.chapter-card');
+      if (card) return card.dataset.chapterId;
+      const el = target.closest('[data-click]');
+      if (!el) return null;
+      let args = [];
+      try { args = JSON.parse(el.getAttribute('data-args') || '[]'); } catch (e) { return null; }
+      switch (el.getAttribute('data-click')) {
+        case 'MathsApp.selectChapter':
+        case 'MathsApp.startChapterTier': return args[0];
+        case 'MathsApp.resumeLastActivity': return this.homeResumeTarget && this.homeResumeTarget.chapterId;
+        case 'MathsApp.switchLevel': {
+          const list = (window.MATHS_CHAPTERS || []).filter(c => this.chapterInLevel(c, args[0]));
+          const current = !args[1] && list.find(c => c.id === this.currentChapterId);
+          return (current || list[0] || {}).id;
+        }
+        default: return null;
+      }
+    };
+    const start = (target) => {
+      const id = chapterFor(target);
+      if (!id || !loader.chapterUrls(id).length) return;
+      loader.ensureChapters([id], this.partsForTab()).catch(() => { /* le clic fera une nouvelle tentative */ });
+    };
+    document.addEventListener('pointerdown', e => start(e.target), { passive: true });
+    let hover = null;
+    document.addEventListener('pointerover', e => {
+      if (e.pointerType !== 'mouse') return;
+      clearTimeout(hover);
+      if (!loader.isThrifty()) hover = setTimeout(() => start(e.target), 65);
+    }, { passive: true });
   },
 
   switchCycle(cycleId, targetLevel = null) {
@@ -746,7 +862,7 @@ window.MathsApp = {
     if (openFlashcardsBtn) {
       openFlashcardsBtn.addEventListener('click', openTool(() => {
         if (window.MathsFlashcards && typeof window.MathsFlashcards.openModal === 'function') {
-          window.MathsFlashcards.openModal(this.currentChapterId);
+          this.whenLevelPartsReady(this.currentLevel, ['contenu'], () => window.MathsFlashcards.openModal(this.currentChapterId));
         }
       }));
     }
@@ -1091,8 +1207,8 @@ window.MathsApp = {
         this._restoringFromHistory = true;
         try {
           if (chapter) {
+            this.setTab(this.tabFromSlug(new URLSearchParams(location.search).get('onglet')));
             this.selectChapter(chapter.id);
-            this.switchTab(this.tabFromSlug(new URLSearchParams(location.search).get('onglet')));
             this.hideHomeView();
           } else {
             this.showHomeView();
@@ -1101,7 +1217,13 @@ window.MathsApp = {
           this._restoringFromHistory = false;
         }
       };
-      if (chapter) this.whenLevelReady(chapter.level || '3eme', restore);
+      if (chapter) {
+        const tab = this.tabFromSlug(params.get('onglet'));
+        this.whenChaptersReady([chapter.id], this.partsForTab(tab), () => {
+          // Retour et Avancer enchaînés pendant le chargement : seule la dernière page demandée s'affiche
+          if (new URLSearchParams(location.search).get('chapitre') === params.get('chapitre')) restore();
+        });
+      }
       else restore();
     });
   },
@@ -1415,10 +1537,6 @@ window.MathsApp = {
     // Autre niveau, ou espace de travail pas encore construit : switchLevel revient ici
     if (level !== this.currentLevel || this._workspaceLevel !== level) return this.switchLevel(level, false);
     this.hideHomeView();
-    if (window.MathsStorage && window.MathsStorage.setLastActiveChapter) {
-      window.MathsStorage.setLastActiveChapter(chapter.id, window.MathsAdaptiveEngine ? window.MathsAdaptiveEngine.state.currentTier : 1);
-    }
-    this.updateTierButtonsUI();
 
     // Mise à jour de la sélection dans la barre latérale / grille
     document.querySelectorAll('.chapter-card').forEach(c => {
@@ -1437,6 +1555,25 @@ window.MathsApp = {
       if (bar && bar.scrollIntoView) bar.scrollIntoView({ block: 'start', behavior: this.scrollBehavior() });
     }
 
+    // Le cadre du chapitre est en place : son contenu suit dès qu'il est chargé
+    const parts = this.partsForTab();
+    if (this.areChaptersReady([chapterId], parts)) return this.openLoadedChapter(chapter);
+    this.showChapterLoading();
+    return this.whenChaptersReady([chapterId], parts, () => {
+      // Un autre chapitre a été choisi entre-temps : seul le dernier s'ouvre
+      if (this.currentChapterId === chapterId) this.openLoadedChapter(chapter);
+    }, () => this.showChapterFailure(chapterId));
+  },
+
+  /** Contenu du chapitre sélectionné, une fois ses données chargées (fin de selectChapter). */
+  openLoadedChapter(chapter) {
+    const chapterId = chapter.id;
+    this.endChapterLoading();
+    if (window.MathsStorage && window.MathsStorage.setLastActiveChapter) {
+      window.MathsStorage.setLastActiveChapter(chapterId, window.MathsAdaptiveEngine ? window.MathsAdaptiveEngine.state.currentTier : 1);
+    }
+    this.updateTierButtonsUI();
+
     // Démarrage de la session adaptative ZPD
     window.MathsAdaptiveEngine.startChapterSession(chapterId);
 
@@ -1449,6 +1586,14 @@ window.MathsApp = {
     // Rafraîchir l'onglet actif
     this.refreshCurrentTab();
     this.updateDocumentTitle();
+
+    // L'exercice est à l'écran : la suite de la classe se prépare en arrière-plan
+    const loader = window.MathsDataLoader;
+    if (loader) {
+      const prepare = () => loader.prepareLevel(chapter.level || '3eme', chapterId);
+      if (window.requestIdleCallback) window.requestIdleCallback(prepare, { timeout: 3000 });
+      else setTimeout(prepare, 1000);
+    }
   },
 
   /** En-tête du chapitre et barre mobile de sélection (n'utilise que MATHS_CHAPTERS). */
@@ -1509,6 +1654,14 @@ window.MathsApp = {
 
   switchTab(tabName) {
     if (!this.isLevelReady(this.currentLevel)) return this.whenLevelReady(this.currentLevel, () => this.switchTab(tabName));
+    this.setTab(tabName);
+    this.refreshCurrentTab();
+    this.updateDocumentTitle();
+    this.syncTabInUrl();
+  },
+
+  /** Onglet affiché, sans toucher à son contenu. */
+  setTab(tabName) {
     this.currentTab = tabName;
     document.querySelectorAll('.tab-btn').forEach(btn => {
       const on = btn.dataset.tab === tabName;
@@ -1519,9 +1672,6 @@ window.MathsApp = {
     document.querySelectorAll('.tab-pane').forEach(pane => {
       pane.classList.toggle('active', pane.id === `tab-pane-${tabName}`);
     });
-    this.refreshCurrentTab();
-    this.updateDocumentTitle();
-    this.syncTabInUrl();
   },
 
   /** L'onglet suit le chapitre dans l'URL, sans entrée d'historique propre. */
@@ -1535,6 +1685,16 @@ window.MathsApp = {
   },
 
   refreshCurrentTab() {
+    const tab = this.currentTab, chapterId = this.currentChapterId;
+    if (tab !== 'stats' && !this.areChaptersReady([chapterId], this.partsForTab(tab))) {
+      // Morceau manquant (les devoirs, à la première ouverture des fiches) : l'onglet se remplit à son arrivée
+      const box = document.getElementById(this.TAB_CONTAINERS[tab]);
+      if (box) box.textContent = 'Chargement du chapitre…';
+      return this.whenChaptersReady([chapterId], this.partsForTab(tab), () => {
+        if (this.currentTab === tab && this.currentChapterId === chapterId) this.refreshCurrentTab();
+      }, () => this.showChapterFailure(chapterId));
+    }
+    if (tab !== 'stats') this.endChapterLoading(); // après un échec sur un autre onglet
     if (this.currentTab === 'train') {
       this.renderTrainingView();
     } else if (this.currentTab === 'course') {

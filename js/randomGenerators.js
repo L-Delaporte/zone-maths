@@ -8,30 +8,16 @@
  *  - Palier 3 : Brevet / Approfondissement (Standard d'examen)
  *  - Palier 4 : Défi Seconde / Difficulté Maximale (Calculs complexes, crochets, fractions à étages, identités composées)
  *
- * Chargé à la demande avec les niveaux 5e, 4e et 3e (<script id="level-bundles"> dans index.html),
+ * Source des morceaux par chapitre de js/chapitres/ (scripts/build_chapters.js), chargés à l'ouverture
+ * d'un chapitre de 5e, 4e ou 3e ; le niveau crpe le charge en entier (<script id="level-bundles"> dans index.html),
  * APRÈS js/generatorsCore.js qui définit window.MathsGenerators (aiguillage generateForChapter,
  * shuffleMcq, utilitaires communs) : les générateurs ci-dessous s'y ajoutent.
  */
 
-(function registerCollegeGenerators(college) {
-  const G = window.MathsGenerators;
-  if (!G) {
-    console.error('[Générateurs] js/generatorsCore.js doit être chargé avant js/randomGenerators.js');
-    return;
-  }
-  // Filet de sécurité typographique : chaque générateur collège passe par _polishQuestion
-  // (signes « + - », coefficient 1, exposant 1, virgule décimale française).
-  Object.keys(college).forEach((key) => {
-    const original = college[key];
-    if (/^generate\w+$/.test(key) && typeof original === 'function') {
-      G[key] = function (...args) {
-        return G._polishQuestion(original.apply(this, args));
-      };
-    } else {
-      G[key] = original;
-    }
-  });
-})({
+// registerCollege (js/generatorsCore.js) fait passer chaque generate<id> par _polishQuestion.
+// scripts/build_chapters.js en tire les morceaux par chapitre : une fonction propre à un chapitre porte
+// son identifiant dans son nom, une fonction partagée n'en porte aucun.
+window.MathsGenerators.registerCollege({
 
   getPythagoreanTriple(allowDecimals = true) {
     // Triplets « raisonnables » pour le collège : hypoténuse ≤ 60 (≤ 30 avec un facteur décimal),

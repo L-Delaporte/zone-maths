@@ -15,6 +15,7 @@ Publier (`git push` sur `main`) met le site en ligne pour les élèves : c'est t
 | `js/data/*.js` | contenus : c'est la source de vérité |
 | `js/generatorsCore.js`, `js/*Generators*.js`, `js/generators6e.js` | exercices générés ; aiguillage dans `generateForChapter` |
 | `js/adaptiveEngine.js` | correction des réponses (`validateAnswer`, analyseur sans `eval`) |
+| `js/chapitres/` | morceaux par chapitre des classes de 5e, 4e et 3e, **générés** par `scripts/build_chapters.js` : ne pas les modifier à la main |
 | `cours/`, `sitemap.xml`, pages piliers | pages statiques **générées** : ne pas les modifier à la main |
 | `sw.js` | service worker ; sa liste de pré-cache est générée |
 | `scripts/` | génération et tests |
@@ -32,10 +33,26 @@ Les scripts partagent des variables `window.*` : l'ordre des balises d'`index.ht
 
 Les fichiers de chaque niveau sont chargés à la demande par `js/dataLoader.js`, d'après le bloc `<script id="level-bundles">` d'`index.html`. Un nouveau fichier de niveau doit y être déclaré : les pages générées et les tests lisent cette même liste (`scripts/tests/load_site.js`).
 
+### Chargement par chapitre
+
+En 5e, 4e et 3e, ouvrir un chapitre ne télécharge que ce chapitre (30 à 50 Ko au lieu de 750 à 950 Ko). `scripts/build_chapters.js` découpe `js/randomGenerators.js` et les données de la classe, sans toucher aux sources, et écrit le bloc `<script id="chapter-packs">` d'`index.html`. Une classe absente de ce bloc est chargée en entier d'après `level-bundles`.
+
+| Morceau | Contenu | Chargé |
+| --- | --- | --- |
+| `commun.js` (un par classe) | fonctions partagées des générateurs | au premier chapitre ouvert |
+| `<id>-contenu.js` | cours, flashcards, exercices rédigés | à l'ouverture du chapitre |
+| `<id>-exercices.js` | générateurs, les quatre paliers | à l'ouverture du chapitre |
+| `<id>-devoirs.js` | banque de DS, fiches | onglet Fiches, Devoir Flash |
+
+- Le reste de la classe est ensuite mis en cache en arrière-plan, sans être exécuté ; jamais en économie de données ni en 2G. Les devoirs n'en font partie que si le site est installé comme application.
+- Un écran qui utilise les données d'un chapitre passe par `whenChaptersReady(ids, morceaux, fn)` (`js/app.js`).
+- Dans `js/randomGenerators.js`, une fonction propre à un chapitre porte son identifiant dans son nom, une fonction partagée n'en porte aucun : `build_chapters.js` s'arrête si un chapitre appelle le code d'un autre.
+
 ## Commandes
 
 ```sh
 python3 -m http.server 8765 --bind 127.0.0.1  # aperçu local (pas de file://)
+node scripts/build_chapters.js                # morceaux par chapitre (js/chapitres/), avant build_versions.js
 node scripts/build_versions.js                # empreintes ?v= et pré-cache du service worker
 node scripts/build_seo_pages.js               # cours/, sitemap.xml et pages piliers
 node scripts/tests/run.js                     # tous les tests ; --quick : moins de tirages par générateur
@@ -44,7 +61,7 @@ node scripts/build_qr_codes.js                # QR codes, après un ajout de cha
 node scripts/indexnow.js --changed            # après la mise en ligne : signale les pages modifiées à Bing (IndexNow)
 ```
 
-Avant une mise en ligne : `build_versions.js`, `build_seo_pages.js`, puis `run.js`, qui doit être entièrement vert. Une fois GitHub Pages à jour, `indexnow.js --changed` signale les pages modifiées par le dernier commit (`--since=<commit>` pour plusieurs, sans option pour tout le sitemap, `--dry-run` pour voir la liste). La clé est le fichier `<clé>.txt` à la racine : ne pas le supprimer.
+Avant une mise en ligne : `build_chapters.js`, `build_versions.js`, `build_seo_pages.js`, puis `run.js`, qui doit être entièrement vert. Une fois GitHub Pages à jour, `indexnow.js --changed` signale les pages modifiées par le dernier commit (`--since=<commit>` pour plusieurs, sans option pour tout le sitemap, `--dry-run` pour voir la liste). La clé est le fichier `<clé>.txt` à la racine : ne pas le supprimer.
 
 Sans URL, `e2e_brave.js` sert lui-même le dépôt sur un port libre (ou `E2E_PORT`). Il utilise `CHROME_BIN` s'il est défini, sinon le premier trouvé parmi `brave`, `chromium` et `google-chrome`.
 

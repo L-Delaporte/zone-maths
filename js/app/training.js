@@ -1602,14 +1602,19 @@ Object.assign(window.MathsApp, {
 
   startChapterTier(chapterId, tier = 1) {
     if (!chapterId) return;
+    // L'onglet d'abord : le chapitre ne charge alors que ce que l'entraînement demande
+    this.setTab('train');
     this.selectChapter(chapterId);
-    this.switchTab('train');
-    if (tier && tier >= 1 && tier <= 4) {
-      if (window.MathsAdaptiveEngine) {
-        window.MathsAdaptiveEngine.setTier(tier);
+    this.whenChaptersReady([chapterId], this.partsForTab('train'), () => {
+      if (this.currentChapterId !== chapterId || this.currentTab !== 'train') return;
+      if (tier && tier >= 1 && tier <= 4) {
+        if (window.MathsAdaptiveEngine) {
+          window.MathsAdaptiveEngine.setTier(tier);
+        }
+        this.renderTrainingView();
       }
-      this.renderTrainingView();
-    }
+      this.syncTabInUrl();
+    }, () => {});
   },
 
   /** Graine de la série commune (?seed=…), valable seulement sur le chapitre du lien. */

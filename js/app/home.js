@@ -609,11 +609,7 @@ Object.assign(window.MathsApp, {
     const chap = (window.MATHS_CHAPTERS || []).find(c => c.id === target.chapterId);
     const level = chap ? (chap.level || '3eme') : this.currentLevel;
     if (!this.isLevelReady(level)) return this.whenLevelReady(level, () => this.resumeLastActivity());
-    this.selectChapter(target.chapterId);
-    if (window.MathsAdaptiveEngine && target.tier) {
-      window.MathsAdaptiveEngine.setTier(target.tier);
-    }
-    this.switchTab('train');
+    this.startChapterTier(target.chapterId, target.tier);
   },
 
   showModeExplainer(modeKey) {

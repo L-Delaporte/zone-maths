@@ -139,11 +139,13 @@ Object.assign(window.MathsApp, {
   },
 
   openFlashcardsModal(chapterId = null) {
-    if (!this.isLevelReady(this.currentLevel)) return this.whenLevelReady(this.currentLevel, () => this.openFlashcardsModal(chapterId));
-    this.hideHomeView();
-    const targetId = chapterId || this.currentChapterId;
-    if (window.MathsFlashcards && typeof window.MathsFlashcards.openModal === 'function') {
-      window.MathsFlashcards.openModal(targetId);
-    }
+    // Le compte des cartes porte sur toute la classe : cours de tous ses chapitres
+    return this.whenLevelPartsReady(this.currentLevel, ['contenu'], () => {
+      this.hideHomeView();
+      const targetId = chapterId || this.currentChapterId;
+      if (window.MathsFlashcards && typeof window.MathsFlashcards.openModal === 'function') {
+        window.MathsFlashcards.openModal(targetId);
+      }
+    });
   },
 });

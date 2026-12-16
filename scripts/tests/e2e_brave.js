@@ -95,6 +95,13 @@ async function waitFor(expr, timeout = 8000) {
   }
   throw new Error('Délai dépassé : ' + expr);
 }
+/** Niveau affichable et chapitre courant chargé (chapitre par chapitre, ou niveau entier s'il n'est pas découpé). */
+const ready = level => `(window.MathsApp.isLevelReady('${level}') && window.MathsApp.areChaptersReady([window.MathsApp.currentChapterId], window.MathsApp.partsForTab()))`;
+/** Ouvre un chapitre et attend son contenu. */
+async function openChapter(id, tab = 'train') {
+  await evaluate(`window.MathsApp.selectChapter('${id}'); window.MathsApp.switchTab('${tab}'); true`);
+  await waitFor(`window.MathsApp.currentChapterId === '${id}' && window.MathsApp.areChaptersReady(['${id}'], window.MathsApp.partsForTab())`);
+}
 async function goto(url) {
   await send('Page.navigate', { url });
   await sleep(300);
@@ -201,13 +208,123 @@ async function step(label, fn) {
     return `${Math.round(n / 1024)} Ko de JS transférés`;
   });
 
+  // --- Chargement chapitre par chapitre (5e, 4e, 3e) ---
+  const jsLoaded = `performance.getEntriesByType('resource').map(e => e.name).filter(n => /\\/js\\//.test(n)).map(n => n.replace(/.*\\/js\\//, '').replace(/\\?.*/, ''))`;
+  const domScripts = `[...document.scripts].map(s => s.src).filter(s => /chapitres/.test(s)).map(s => s.replace(/.*\\//, '').replace(/\\?.*/, ''))`;
+  const statementOf = `((document.querySelector('#exercise-statement-box .exo-body') || {}).textContent || '').trim()`;
+
+  await step('Chapitre seul : premier exercice de 5e sans le reste de la classe', async () => {
+    await goto(BASE + 'index.html');
+    await waitFor('window.MathsApp && window.MathsApp.isHomeView');
+    if (await evaluate(`${domScripts}.length`)) throw new Error('morceaux chargés dès l’accueil sur un profil neuf');
+    await evaluate(`window.MathsApp.switchLevel('5eme', true); true`);
+    await waitFor(`${statementOf}.length > 5`);
+    const scripts = (await evaluate(domScripts)).sort().join(' ');
+    if (scripts !== '5N1-contenu.js 5N1-exercices.js commun.js') throw new Error('scripts exécutés : ' + scripts);
+    if ((await evaluate(jsLoaded)).some(n => /randomGenerators|data_5eme|ds_bank/.test(n))) throw new Error('fichiers de classe entière téléchargés');
+    return scripts;
+  });
+
+  await step('Chapitre seul : la suite se prépare sans être exécutée', async () => {
+    await waitFor(`${jsLoaded}.filter(n => /5eme\\/.*-exercices/.test(n)).length === 17`, 25000);
+    const run = await evaluate(`${domScripts}.length`);
+    if (run !== 3) throw new Error(`${run} morceaux exécutés au lieu de 3`);
+    if ((await evaluate(jsLoaded)).some(n => /-devoirs/.test(n))) throw new Error('devoirs préparés sans application installée');
+    return '17 chapitres en cache';
+  });
+
+  await step('Chapitres enchaînés très vite : seul le dernier s’affiche', async () => {
+    await evaluate(`['4N1', '4G1', 'N1', '4G2'].forEach(id => window.MathsApp.selectChapter(id)); true`);
+    await waitFor(`window.MathsAdaptiveEngine.state.chapterId === '4G2' && ${statementOf}.length > 5`);
+    await sleep(800);
+    const st = await evaluate(`({ app: window.MathsApp.currentChapterId, engine: window.MathsAdaptiveEngine.state.chapterId, level: window.MathsApp.currentLevel, url: location.search })`);
+    if (st.app !== '4G2' || st.engine !== '4G2' || st.level !== '4eme' || !st.url.includes('4G2')) throw new Error(JSON.stringify(st));
+    return st.url;
+  });
+
+  await step('Échec réseau : message, bouton « Réessayer », puis reprise', async () => {
+    await goto(BASE + 'index.html');
+    await waitFor('window.MathsApp && window.MathsApp.isHomeView');
+    const known = errors.length;
+    await send('Network.enable');
+    await send('Network.setBypassServiceWorker', { bypass: true });
+    await send('Network.setCacheDisabled', { cacheDisabled: true });
+    await send('Network.setBlockedURLs', { urls: ['*G3-exercices.js*'] });
+    await evaluate(`window.MathsApp.selectChapter('G3'); true`);
+    const retry = `document.querySelector('#exercise-statement-box [data-click="MathsApp.selectChapter"]')`;
+    await waitFor(`!!${retry}`);
+    await send('Network.setBlockedURLs', { urls: [] });
+    await evaluate(`${retry}.click(); true`);
+    await waitFor(`window.MathsAdaptiveEngine.state.chapterId === 'G3' && ${statementOf}.length > 5`);
+    const visible = await evaluate(`getComputedStyle(document.querySelector('.adaptive-control-panel')).visibility`);
+    await send('Network.setCacheDisabled', { cacheDisabled: false });
+    await send('Network.setBypassServiceWorker', { bypass: false });
+    errors.splice(known); // l'échec provoqué est normal
+    if (visible !== 'visible') throw new Error('paliers restés masqués');
+    return 'G3 ouvert à la deuxième tentative';
+  });
+
+  await step('Série partagée (&seed=) : mêmes questions, chapitre déjà en mémoire ou non', async () => {
+    const url = BASE + 'index.html?chapitre=5G2&palier=1&seed=classe42';
+    const series = `(() => { const out = []; const E = window.MathsAdaptiveEngine; for (let i = 0; i < 5; i++) { out.push(E.state.currentExercise.statement); E.nextExercise(); } return JSON.stringify(out); })()`;
+    const runs = [];
+    for (let i = 0; i < 2; i++) {
+      if (i === 0) await evaluate(`(async () => { for (const k of await caches.keys()) await caches.delete(k); return true; })()`);
+      await goto(url);
+      await waitFor(`window.MathsAdaptiveEngine.state.chapterId === '5G2' && ${statementOf}.length > 5`);
+      await sleep(600);
+      runs.push(await evaluate(series));
+    }
+    if (runs[0] !== runs[1] || runs[0].length < 100) throw new Error('séries différentes');
+    return 'identiques';
+  });
+
+  await step('Outils sur des chapitres non chargés : rituel, devoir, flashcards, brevet blanc', async () => {
+    await goto(BASE + 'index.html?chapitre=4N1');
+    await waitFor(`${statementOf}.length > 5`);
+    await evaluate(`window.MathsApp.openDiaporamaModal('4G2'); true`);
+    await waitFor(`document.getElementById('diaporama-modal').style.display !== 'none'`);
+    await evaluate(`document.querySelectorAll('input[name="diapo-chap"]').forEach(c => { c.checked = ['4G2', '4P1'].includes(c.value); }); window.MathsDiaporama.start(); true`);
+    await waitFor(`(window.MathsDiaporama.state.questions || []).length > 0`);
+    const from = await evaluate(`[...new Set(window.MathsDiaporama.state.questions.map(q => q.chapterId))].sort().join()`);
+    if (from !== '4G2,4P1') throw new Error('rituel : ' + from);
+    await evaluate(`window.MathsDiaporama.closeModal(); window.MathsApp.openQuizModal('4G3', false); true`);
+    await evaluate(`window.MathsQuizGenerator.generate(); true`);
+    await waitFor(`document.querySelectorAll('#quiz-preview-content .quiz-q-card').length > 0`);
+    await evaluate(`window.MathsQuizGenerator.closeModal(); window.MathsApp.openFlashcardsModal('4N1'); true`);
+    await waitFor(`document.getElementById('flashcards-modal').style.display === 'flex'`);
+    await evaluate(`window.MathsFlashcards.closeModal(); window.MathsApp.switchLevel('3eme', true); true`);
+    await waitFor(ready('3eme'));
+    await evaluate(`window.MathsApp.openQuizModal('N1', false); document.getElementById('quiz-count-select').value = 'dnb-20'; window.MathsQuizGenerator.generate(); true`);
+    await waitFor(`[...document.querySelectorAll('.quiz-questions-grid .quiz-q-badge')].filter(b => /^Exercice/.test(b.textContent)).length === 3`, 15000);
+    await evaluate(`window.MathsQuizGenerator.closeModal(); true`);
+    return 'OK';
+  });
+
+  await step('Hors connexion : un autre chapitre de la classe préparée s’ouvre', async () => {
+    await goto(BASE + 'index.html?chapitre=5N1');
+    await waitFor(`${statementOf}.length > 5`);
+    await waitFor(`navigator.serviceWorker.ready.then(() => true)`);
+    await goto(BASE + 'index.html?chapitre=5N1'); // page désormais servie par le service worker
+    await waitFor(`caches.keys().then(async ks => { let n = 0; for (const k of ks) n += (await (await caches.open(k)).keys()).filter(r => /5eme\\/.*-exercices/.test(r.url)).length; return n >= 17; })`, 25000);
+    await send('Network.enable');
+    await send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
+    try {
+      await evaluate(`window.MathsApp.selectChapter('5P2'); true`);
+      await waitFor(`window.MathsAdaptiveEngine.state.chapterId === '5P2' && ${statementOf}.length > 5`);
+    } finally {
+      await send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    }
+    return '5P2 ouvert sans réseau';
+  });
+
   for (const level of ['6eme', '5eme', '4eme', '3eme', '2nde', '1ere', '1tc', '1techno', 'tale', 'L1', 'L2', 'L3', 'capes', 'crpe', 'sante', 'pass', 'veto']) {
     await step(`Niveau ${level} : chargement + chapitre + exercice`, async () => {
       await evaluate(`window.MathsApp.switchLevel('${level}', true)`);
-      await waitFor(`window.MathsDataLoader.isLevelLoaded('${level}') && window.MathsApp.currentLevel === '${level}'`);
+      await waitFor(`${ready(level)} && window.MathsApp.currentLevel === '${level}'`);
       await sleep(400);
       const chap = await evaluate(`(window.MATHS_CHAPTERS.find(c => c.level === '${level}') || {}).id`);
-      await evaluate(`window.MathsApp.selectChapter('${chap}'); window.MathsApp.switchTab('train'); true`);
+      await openChapter(chap, 'train');
       await sleep(500);
       const statement = await evaluate(`(document.querySelector('#exercise-statement-box .exo-body') || {}).textContent || ''`);
       if (statement.trim().length < 5) throw new Error(`pas d'énoncé pour ${chap}`);
@@ -224,7 +341,8 @@ async function step(label, fn) {
 
   await step('Réponse fausse puis bonne réponse (saisie exacte)', async () => {
     await evaluate(`window.MathsApp.switchLevel('3eme', false)`);
-    await waitFor(`window.MathsDataLoader.isLevelLoaded('3eme')`);
+    await waitFor(`${ready('3eme')}`);
+    await openChapter('N1');
     for (let i = 0; i < 30; i++) {
       await evaluate(`window.MathsApp.selectChapter('N1'); window.MathsApp.switchTab('train'); window.MathsAdaptiveEngine.nextExercise(); window.MathsApp.renderTrainingView(); true`);
       if (await evaluate(`window.MathsAdaptiveEngine.state.currentExercise.type === 'exact'`)) break;
@@ -245,8 +363,8 @@ async function step(label, fn) {
     const out = [];
     for (const [lvl, chap] of [['3eme', 'N1'], ['6eme', '6N4'], ['tale', 'TA1']]) {
       await evaluate(`window.MathsApp.switchLevel('${lvl}', false)`);
-      await waitFor(`window.MathsDataLoader.isLevelLoaded('${lvl}')`);
-      await evaluate(`window.MathsApp.selectChapter('${chap}'); window.MathsApp.switchTab('sheets'); true`);
+      await waitFor(`${ready(lvl)}`);
+      await openChapter(chap, 'sheets');
       await sleep(500);
       const sheets = await evaluate(`(document.getElementById('sheets-content-container') || document.querySelector('[id*="sheet"]') || {textContent: ''}).textContent.length`);
       await evaluate(`window.MathsApp.switchTab('stats'); true`);
@@ -265,8 +383,8 @@ async function step(label, fn) {
     const out = [];
     for (const [lvl, chap] of [['6eme', '6N4'], ['4eme', '4G2'], ['3eme', 'G1'], ['1ere', '1A1'], ['L2', 'L2-RED1'], ['capes', 'capes-03']]) {
       await evaluate(`window.MathsApp.switchLevel('${lvl}', false)`);
-      await waitFor(`window.MathsDataLoader.isLevelLoaded('${lvl}')`);
-      await evaluate(`window.MathsApp.selectChapter('${chap}'); window.MathsApp.switchTab('sheets'); true`);
+      await waitFor(`${ready(lvl)}`);
+      await openChapter(chap, 'sheets');
       await sleep(400);
       const n = await evaluate(`document.querySelectorAll('#sheets-content-container .ws-chip').length`);
       const kinds = [];
@@ -301,8 +419,8 @@ async function step(label, fn) {
     const out = [];
     for (const [lvl, chap] of [['2nde', '2S4'], ['tale', 'TA4'], ['L2', 'L2-DET'], ['capes', 'capes-05'], ['4eme', '4G1']]) {
       await evaluate(`window.MathsApp.switchLevel('${lvl}', false)`);
-      await waitFor(`window.MathsDataLoader.isLevelLoaded('${lvl}')`);
-      await evaluate(`window.MathsApp.selectChapter('${chap}'); window.MathsApp.switchTab('sheets'); true`);
+      await waitFor(`${ready(lvl)}`);
+      await openChapter(chap, 'sheets');
       await sleep(600);
       await evaluate(`(()=>{const b=[...document.querySelectorAll('#sheets-content-container button, #sheets-content-container [role=tab]')].find(x=>/DS/.test(x.textContent)); if(b) b.click(); return true})()`);
       await sleep(700);
@@ -312,7 +430,7 @@ async function step(label, fn) {
       out.push(`${chap}: ${st.exercises} ex.${st.bank ? ' (banque)' : ''}`);
     }
     await evaluate(`window.MathsApp.switchLevel('3eme', false)`);
-    await waitFor(`window.MathsDataLoader.isLevelLoaded('3eme')`);
+    await waitFor(`${ready('3eme')}`);
     await evaluate("window.MathsApp.openQuizModal('N1', false); true");
     await sleep(600);
     await evaluate("document.getElementById('quiz-count-select').value='dnb-20'; window.MathsQuizGenerator.generate(); true");
@@ -330,7 +448,7 @@ async function step(label, fn) {
     await evaluate("window.MathsQuizGenerator.closeModal(); true");
     if (bac.cards !== 4 || bac.err) throw new Error('bac ' + JSON.stringify(bac));
     await evaluate(`window.MathsApp.switchLevel('1ere', false)`);
-    await waitFor(`window.MathsDataLoader.isLevelLoaded('1ere')`);
+    await waitFor(`${ready('1ere')}`);
     for (const format of ['ea-20', 'ea-20-sans-spe', 'ea-20-techno']) {
       await evaluate("window.MathsApp.openQuizModal('1A1', false); true");
       await sleep(600);
@@ -381,7 +499,7 @@ async function step(label, fn) {
 
   await step('Lien partagé ?chapitre=6G3&mode=rituel (niveau non chargé)', async () => {
     await goto(BASE + 'index.html?chapitre=6G3&mode=rituel');
-    await waitFor(`window.MathsDataLoader && window.MathsDataLoader.isLevelLoaded('6eme') && document.getElementById('diaporama-modal').style.display !== 'none'`, 10000);
+    await waitFor(`window.MathsDataLoader && ${ready('6eme')} && document.getElementById('diaporama-modal').style.display !== 'none'`, 10000);
     await shot('05_lien_rituel_6e');
     return 'rituel 6e ouvert';
   });
@@ -461,7 +579,8 @@ async function step(label, fn) {
       const home = await evaluate(CONTRAST('body'));
       if (home.length) throw new Error(`accueil (${theme}) : ${home.length} texte(s) sous le seuil : ${home.slice(0, 4).join(' ; ')}`);
       await evaluate(`window.MathsApp.switchLevel('3eme', false)`);
-      await waitFor(`window.MathsDataLoader.isLevelLoaded('3eme')`);
+      await waitFor(`${ready('3eme')}`);
+      await openChapter('N1');
       for (let i = 0; i < 30; i++) {
         await evaluate(`window.MathsApp.selectChapter('N1'); window.MathsApp.switchTab('train'); window.MathsAdaptiveEngine.nextExercise(); window.MathsApp.renderTrainingView(); true`);
         if (await evaluate(`window.MathsAdaptiveEngine.state.currentExercise.type === 'exact'`)) break;
@@ -546,7 +665,7 @@ async function step(label, fn) {
       await goto(BASE + 'index.html');
       await waitFor('window.MathsApp && window.MathsApp.isHomeView');
       await evaluate(`window.MathsApp.switchLevel('4eme', true); true`);
-      await waitFor(`window.MathsDataLoader.isLevelLoaded('4eme') && !window.MathsApp.isHomeView`);
+      await waitFor(`${ready('4eme')} && !window.MathsApp.isHomeView`);
       await sleep(500);
       const shown = () => evaluate(`getComputedStyle(document.getElementById('sidebar-chapters')).display !== 'none'`);
       if (await shown()) throw new Error('liste des chapitres déjà dépliée à l’arrivée');
@@ -597,7 +716,7 @@ async function step(label, fn) {
 
     await step(`Mobile ${w} px : séance de flashcards complète au doigt + récapitulatif énoncés/corrections`, async () => {
       await evaluate(`window.MathsApp.switchLevel('3eme', false)`);
-      await waitFor(`window.MathsDataLoader.isLevelLoaded('3eme')`);
+      await waitFor(`${ready('3eme')}`);
       await evaluate(`window.MathsApp.selectChapter('N1'); window.scrollTo(0, 0); true`);
       await sleep(1200); // sur mobile, le choix d'un chapitre fait défiler jusqu'à l'exercice (défilement doux)
       await tapInHeaderMenu('#btn-open-flashcards');
@@ -670,9 +789,9 @@ async function step(label, fn) {
       const done = [];
       for (const level of ['6eme', '4eme', '3eme', '2nde', 'tale', 'L2', 'capes']) {
         await evaluate(`window.MathsApp.switchLevel('${level}', true)`);
-        await waitFor(`window.MathsDataLoader.isLevelLoaded('${level}') && window.MathsApp.currentLevel === '${level}'`);
+        await waitFor(`${ready(level)} && window.MathsApp.currentLevel === '${level}'`);
         const chap = await evaluate(`(window.MATHS_CHAPTERS.find(c => c.level === '${level}') || {}).id`);
-        await evaluate(`window.MathsApp.selectChapter('${chap}'); window.MathsApp.switchTab('train'); true`);
+        await openChapter(chap, 'train');
         await sleep(600);
         await evaluate(`window.MathsApp.switchTab('course'); true`);
         await sleep(500);
@@ -683,7 +802,7 @@ async function step(label, fn) {
 
     await cspStep('flashcards, rituel, fiches & DS (génération + impression)', async () => {
       await evaluate(`window.MathsApp.switchLevel('3eme', false)`);
-      await waitFor(`window.MathsDataLoader.isLevelLoaded('3eme')`);
+      await waitFor(`${ready('3eme')}`);
       await evaluate(`window.MathsApp.selectChapter('G1'); window.MathsApp.openFlashcardsModal('G1'); true`);
       await sleep(600);
       await evaluate(`window.MathsFlashcards.closeModal(); window.MathsApp.openDiaporamaModal('G1'); true`);
@@ -720,7 +839,7 @@ async function step(label, fn) {
       });
       await evaluate("window.MathsQuizGenerator.closeModal(); true");
       await evaluate(`window.MathsApp.switchLevel('tale', false)`);
-      await waitFor(`window.MathsDataLoader.isLevelLoaded('tale')`);
+      await waitFor(`${ready('tale')}`);
       await evaluate("window.MathsApp.openQuizModal('TA4', false); true");
       await sleep(600);
       await evaluate("document.getElementById('quiz-count-select').value='bac-20'; window.MathsQuizGenerator.generate(); true");

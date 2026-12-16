@@ -1,0 +1,708 @@
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+window.MathsGenerators.registerCollege({
+generate4G3(tier = 1, mastery = 0) {
+    return this._h4_run('4G3', tier, mastery);
+  },
+_h4_base4G3(tier = 1, mastery = 0) {
+    const t = this.resolveTier(tier);
+    if (t === 1) {
+      const vtype = this.randChoice(['length_conserv', 'angle_conserv', 'area_conserv']);
+      // Figure nommée : il faut repérer le côté ou l'angle qui correspond, et non recopier une donnée unique.
+      const [X, Y, Z, W] = this.shuffle('ABCDEFGHIJKLMNPRSTUV'.split('')).slice(0, 4);
+      if (vtype === 'length_conserv') {
+        let a, b, c;
+        do { a = this.randInt(3, 12); b = this.randInt(3, 12, [a]); c = this.randInt(3, 12, [a, b]); } while (a + b <= c || a + c <= b || b + c <= a);
+        const [nom, L] = this.randChoice([[`${X}${Y}`, a], [`${Y}${Z}`, b], [`${X}${Z}`, c]]);
+        const nomI = `${nom[0]}'${nom[1]}'`;
+        return {
+          chapterId: '4G3',
+          tier: 1,
+          title: "Conservation de la distance par translation (4ème)",
+          statement: `Le triangle $${X}'${Y}'${Z}'$ est l'image du triangle $${X}${Y}${Z}$ par une translation. On sait que $${X}${Y} = ${a}\\text{ cm}$, $${Y}${Z} = ${b}\\text{ cm}$ et $${X}${Z} = ${c}\\text{ cm}$.\n**Quelle est la longueur $${nomI}$ en cm ?**`,
+          type: "exact",
+          answer: String(L),
+          solution: `La translation transforme le côté $[${nom}]$ en le côté $[${nomI}]$ et elle conserve les longueurs, donc $${nomI} = ${nom} = ${L}\\text{ cm}$.`
+        };
+      } else if (vtype === 'angle_conserv') {
+        let a, b;
+        do { a = this.randInt(25, 110); b = this.randInt(25, 110, [a]); } while (a + b >= 165);
+        const [nom, nomI, val] = this.randChoice([[`${X}${Y}${Z}`, `${X}'${Y}'${Z}'`, a], [`${Y}${Z}${X}`, `${Y}'${Z}'${X}'`, b]]);
+        return {
+          chapterId: '4G3',
+          tier: 1,
+          title: "Conservation des angles par translation (4ème)",
+          statement: `Le triangle $${X}'${Y}'${Z}'$ est l'image du triangle $${X}${Y}${Z}$ par une translation. On sait que $\\widehat{${X}${Y}${Z}} = ${a}^\\circ$ et $\\widehat{${Y}${Z}${X}} = ${b}^\\circ$.\n**Quelle est la mesure de l'angle $\\widehat{${nomI}}$ en degrés ?**`,
+          type: "exact",
+          answer: String(val),
+          solution: `La translation transforme l'angle $\\widehat{${nom}}$ en l'angle $\\widehat{${nomI}}$ et elle conserve les mesures d'angles, donc $\\widehat{${nomI}} = ${val}^\\circ$.`
+        };
+      } else {
+        const L = this.randInt(4, 12), l = this.randInt(2, L - 1);
+        return {
+          chapterId: '4G3',
+          tier: 1,
+          title: "Conservation de l'aire par translation (4ème)",
+          statement: `Le rectangle $${X}'${Y}'${Z}'${W}'$ est l'image du rectangle $${X}${Y}${Z}${W}$ par une translation. On sait que $${X}${Y} = ${L}\\text{ cm}$ et $${Y}${Z} = ${l}\\text{ cm}$.\n**Quelle est l'aire du rectangle $${X}'${Y}'${Z}'${W}'$ en $\\text{cm}^2$ ?**`,
+          type: "exact",
+          answer: String(L * l),
+          solution: `L'aire du rectangle $${X}${Y}${Z}${W}$ est $${L} \\times ${l} = ${L * l}\\text{ cm}^2$. La translation conserve les aires, donc l'aire du rectangle image est aussi $${L * l}\\text{ cm}^2$.`
+        };
+      }
+    } else if (t === 2) {
+      const vtype = this.randChoice(['coords', 'quad_parall', 'parallel_lines', 'vector_chars']);
+      if (vtype === 'coords') {
+        // Image d'un point par la translation qui transforme A en B (coordonnées entières)
+        const [P1, P2, P3, P4] = this.randChoice([['A', 'B', 'C', 'D'], ['E', 'F', 'G', 'H'], ['M', 'N', 'P', 'Q'], ['R', 'S', 'T', 'U']]);
+        const xa = this.randInt(-6, 6), ya = this.randInt(-6, 6);
+        let dx, dy;
+        do { dx = this.randInt(-7, 7); dy = this.randInt(-7, 7); } while (dx === 0 && dy === 0);
+        const xc = this.randInt(-6, 6), yc = this.randInt(-6, 6);
+        const xd = xc + dx, yd = yc + dy;
+        const pt = (x, y) => `(${x}~;~${y})`;
+        const rel = (v) => (v < 0 ? `(${v})` : `${v}`);
+        return {
+          chapterId: '4G3',
+          tier: 2,
+          title: "Image d'un point par une translation (repère)",
+          statement: `Dans un repère, on donne $${P1}${pt(xa, ya)}$, $${P2}${pt(xa + dx, ya + dy)}$ et $${P3}${pt(xc, yc)}$.\nLe point $${P4}$ est l'image de $${P3}$ par la translation qui transforme $${P1}$ en $${P2}$.\n**Quelles sont les coordonnées de $${P4}$ ?** (format : x;y)`,
+          type: "exact",
+          answer: `(${xd};${yd})`,
+          hint1: `Pour aller de $${P1}$ à $${P2}$, on se déplace de $${dx}$ en abscisse et de $${dy}$ en ordonnée. Applique le même déplacement à $${P3}$.`,
+          solution: `Déplacement de $${P1}$ vers $${P2}$ : $${xa + dx} - ${rel(xa)} = ${dx}$ en abscisse et $${ya + dy} - ${rel(ya)} = ${dy}$ en ordonnée.\nOn applique ce déplacement à $${P3}$ :\n$$x_{${P4}} = ${xc} + ${rel(dx)} = ${xd} \\quad \\text{et} \\quad y_{${P4}} = ${yc} + ${rel(dy)} = ${yd}$$\nDonc $${P4}${pt(xd, yd)}$.`
+        };
+      } else if (vtype === 'quad_parall') {
+        // Lettres tirées au hasard ; variante « quel nom convient ? » (piège : l'ordre des sommets).
+        const [qa, qb, qc, qd] = this.shuffle('ABCDEFGHIJKLMNPRSTUV'.split('')).slice(0, 4);
+        const quad = { a: qa, b: qb, c: qc, d: qd, name: `${qa}${qb}${qd}${qc}` };
+        const askName = this.randInt(0, 1) === 1;
+        const ansQ = askName ? quad.name : "Un parallélogramme";
+        const opts = this.shuffle(askName
+          ? [quad.name, `${qa}${qb}${qc}${qd}`, `${qa}${qc}${qb}${qd}`, `${qa}${qd}${qb}${qc}`]
+          : ["Un parallélogramme", "Un trapèze non parallélogramme", "Un losange obligatoire", "Un rectangle obligatoire"]);
+        return {
+          chapterId: '4G3',
+          tier: 2,
+          title: "Nature du quadrilatère formé par translation (4ème)",
+          statement: askName
+            ? `Le point $${quad.d}$ est l'image du point $${quad.c}$ par la translation qui transforme $${quad.a}$ en $${quad.b}$ (les quatre points ne sont pas alignés).\n**Quel quadrilatère est un parallélogramme ?**`
+            : `Les points $${quad.a}$, $${quad.b}$ et $${quad.c}$ ne sont pas alignés. Si le point $${quad.d}$ est l'image du point $${quad.c}$ par la translation qui transforme $${quad.a}$ en $${quad.b}$, quelle est la nature du quadrilatère $${quad.name}$ ?`,
+          type: "mcq",
+          options: opts,
+          answer: ansQ,
+          correctIndex: opts.indexOf(ansQ),
+          hint1: `Les segments [${quad.a}${quad.b}] et [${quad.c}${quad.d}] sont parallèles, de même sens et de même longueur.`,
+          solution: `La translation qui transforme $${quad.a}$ en $${quad.b}$ transforme $${quad.c}$ en $${quad.d}$ : les segments $[${quad.a}${quad.b}]$ et $[${quad.c}${quad.d}]$ sont parallèles, de même longueur, et « vont dans le même sens ». Le quadrilatère $${quad.name}$ est donc un **parallélogramme**.${askName ? `\nAttention à l'ordre des sommets : dans $${quad.name}$, $[${quad.a}${quad.b}]$ et $[${quad.d}${quad.c}]$ sont des côtés opposés ; $${qa}${qb}${qc}${qd}$ serait un quadrilatère croisé.` : ''}`
+        };
+      } else if (vtype === 'parallel_lines') {
+        // Variante paramétrée : position de (d) par rapport à (AB) ; si (d) est parallèle à (AB)
+        // (ou la contient), son image est (d) elle-même.
+        const [pa, pb, pe] = this.shuffle('ABCDEFGHIJKLMNPRSTUV'.split('')).slice(0, 3);
+        const md = this.randChoice(['gen', 'contient', 'para', 'perp', 'sec']);
+        if (md !== 'gen') {
+          const conf = md === 'contient' || md === 'para';
+          const pos = { contient: `passe par les points $${pa}$ et $${pb}$`, para: `est parallèle à la droite $(${pa}${pb})$ et ne passe pas par $${pa}$`, perp: `est perpendiculaire à la droite $(${pa}${pb})$`, sec: `coupe la droite $(${pa}${pb})$ en un point $${pe}$ sans lui être perpendiculaire` }[md];
+          const ansD = conf ? "Confondues" : "Parallèles et distinctes";
+          const opts = this.shuffle(["Confondues", "Parallèles et distinctes", "Perpendiculaires", "Sécantes en un point"]);
+          return {
+            chapterId: '4G3',
+            tier: 2,
+            title: "Image d'une droite par translation (4ème)",
+            statement: `La droite $(d)$ ${pos}. On construit son image $(d')$ par la translation qui transforme $${pa}$ en $${pb}$.\n**Quelle est la position des droites $(d)$ et $(d')$ ?**`,
+            type: "mcq",
+            options: opts,
+            answer: ansD,
+            correctIndex: opts.indexOf(ansD),
+            hint1: `La translation fait glisser chaque point dans la direction de $(${pa}${pb})$. Un point de $(d)$ reste-t-il sur $(d)$ ?`,
+            solution: conf
+              ? `La translation fait glisser les points parallèlement à $(${pa}${pb})$. Comme $(d)$ a la même direction que $(${pa}${pb})$, chaque point de $(d)$ glisse **le long de** $(d)$ : l'image $(d')$ est la droite $(d)$ elle-même.\n**Conclusion** : les droites sont **confondues**.`
+              : `L'image d'une droite par une translation est une droite parallèle. Ici, $(d)$ n'a pas la direction de $(${pa}${pb})$ : chaque point de $(d)$ quitte la droite $(d)$, donc $(d')$ est distincte de $(d)$.\n**Conclusion** : les droites sont **parallèles et distinctes**.`
+          };
+        }
+        const opts = this.shuffle([
+          "Parallèle à la droite de départ",
+          "Perpendiculaire à la droite de départ",
+          "Sécante avec un angle de 45°",
+          "Identique obligatoirement"
+        ]);
+        return {
+          chapterId: '4G3',
+          tier: 2,
+          title: "Image d'une droite par translation (4ème)",
+          statement: `Par une translation, quelle est la position relative d'une droite et de son image ?`,
+          type: "mcq",
+          options: opts,
+          answer: "Parallèle à la droite de départ",
+          correctIndex: opts.indexOf("Parallèle à la droite de départ"),
+          hint1: "La translation conserve la direction.",
+          solution: "L'image d'une droite par une translation est une droite qui lui est parallèle (éventuellement confondue avec elle, si la translation se fait dans la direction de la droite)."
+        };
+      } else {
+        // Variantes paramétrées : sens et longueur du glissement pour la translation qui transforme A en B.
+        const [ta, tb, tm] = this.shuffle('ABCDEFGHIJKLMNPRSTUV'.split('')).slice(0, 3);
+        const md = this.randInt(0, 2);
+        if (md > 0) {
+          const L = this.randInt(2, 15) + (this.randInt(0, 1) ? 0.5 : 0), Ls = this._h5_n(L);
+          const ansC = md === 1 ? `De $${ta}$ vers $${tb}$` : `$${Ls}$ cm`;
+          const dis = md === 1
+            ? [`De $${tb}$ vers $${ta}$`, `De $${tm}$ vers $${ta}$`, `Cela dépend de la position de $${tm}$`]
+            : [`$${this._h5_n(2 * L)}$ cm`, `$${this._h5_n(L / 2)}$ cm`, `Cela dépend de la position de $${tm}$`];
+          const opts = this.shuffle([ansC, ...dis]);
+          return {
+            chapterId: '4G3',
+            tier: 2,
+            title: "Glissement d'une translation (4ème)",
+            statement: md === 1
+              ? `On considère la translation qui transforme $${ta}$ en $${tb}$. Le point $${tm}$ est déplacé parallèlement à $(${ta}${tb})$.\n**Dans quel sens ?**`
+              : `On considère la translation qui transforme $${ta}$ en $${tb}$, avec $${ta}${tb} = ${Ls}$ cm.\n**De quelle longueur le point $${tm}$ est-il déplacé ?**`,
+            type: "mcq",
+            options: opts,
+            answer: ansC,
+            correctIndex: opts.indexOf(ansC),
+            hint1: "Tous les points glissent de la même façon : même direction, même sens et même longueur que de $" + ta + "$ à $" + tb + "$.",
+            solution: md === 1
+              ? `La translation qui transforme $${ta}$ en $${tb}$ fait glisser **tous** les points dans la direction de $(${ta}${tb})$, **dans le sens de $${ta}$ vers $${tb}$**.`
+              : `La translation fait glisser **tous** les points de la même longueur, égale à $${ta}${tb} = ${Ls}$ cm : le point $${tm}$ est donc déplacé de **$${Ls}$ cm**, quelle que soit sa position.`
+          };
+        }
+        const good = "Dans la même direction, dans le même sens et de la même longueur";
+        const opts = this.shuffle([
+          good,
+          "En tournant tous autour d'un même point",
+          "En passant de l'autre côté d'une même droite",
+          "En s'éloignant d'un même point selon un même rapport"
+        ]);
+        return {
+          chapterId: '4G3',
+          tier: 2,
+          title: "Glissement d'une translation (4ème)",
+          statement: `Lors d'une translation, comment se déplacent tous les points d'une figure ?`,
+          type: "mcq",
+          options: opts,
+          answer: good,
+          correctIndex: opts.indexOf(good),
+          solution: "Une translation fait glisser une figure sans la tourner ni la déformer : tous ses points se déplacent **dans la même direction, dans le même sens et de la même longueur**."
+        };
+      }
+    } else if (t === 3) {
+      const vtype = this.randChoice(['circle_trans', 'midpoint_trans', 'perim_trans']);
+      if (vtype === 'circle_trans') {
+        // Raisonnement sur le parallélogramme formé par le centre, un point du cercle et leurs images.
+        const r = this.randInt(3, 12), d = this.randInt(5, 15, [r]);
+        const [U, V] = this.shuffle('ABCDEFGHIJKLNPRSTUV'.split('')).slice(0, 2);
+        const p = 2 * (r + d);
+        return {
+          chapterId: '4G3',
+          tier: 3,
+          title: "Image d'un cercle et parallélogramme (4ème)",
+          statement: `Un cercle de centre $O$ et de rayon $${r}\\text{ cm}$ a pour image, par la translation qui transforme $${U}$ en $${V}$, un cercle de centre $O'$. On sait que $${U}${V} = ${d}\\text{ cm}$. Soit $M$ un point du cercle qui n'est pas sur la droite $(OO')$, et $M'$ son image.\n**Quel est le périmètre du quadrilatère $OO'M'M$ en cm ?**`,
+          type: "exact",
+          answer: String(p),
+          solution: `$O'$ et $M'$ sont les images de $O$ et de $M$ par la même translation, donc $OO'M'M$ est un parallélogramme (non aplati, car $M$ n'est pas sur $(OO')$).\nLe côté $[OO']$ a la longueur du glissement : $OO' = ${U}${V} = ${d}\\text{ cm}$. Le côté $[OM]$ est un rayon : $OM = ${r}\\text{ cm}$.\n$$\\text{Périmètre} = 2 \\times (${d} + ${r}) = ${p}\\text{ cm}$$`
+        };
+      } else if (vtype === 'midpoint_trans') {
+        const l = this.randInt(4, 12) * 2, d = this.randInt(3, 15, [l / 2]);
+        const p = l + 2 * d;
+        return {
+          chapterId: '4G3',
+          tier: 3,
+          title: "Image du milieu d'un segment (4ème)",
+          statement: `Soit un segment $[AB]$ de longueur $${l}\\text{ cm}$ et $I$ son milieu. Une translation transforme $A$ en $A'$, $B$ en $B'$ et $I$ en $I'$. On sait que $AA' = ${d}\\text{ cm}$ et que $A'$ n'est pas sur la droite $(AB)$.\n**Quel est le périmètre du quadrilatère $AII'A'$ en cm ?**`,
+          type: "exact",
+          answer: String(p),
+          solution: `$A'$ et $I'$ sont les images de $A$ et de $I$ par la même translation, donc $AII'A'$ est un parallélogramme (non aplati, car $A'$ n'est pas sur $(AB)$).\nComme $I$ est le milieu de $[AB]$ : $AI = \\frac{${l}}{2} = ${l / 2}\\text{ cm}$. Le côté $[AA']$ mesure $${d}\\text{ cm}$.\n$$\\text{Périmètre} = 2 \\times (${l / 2} + ${d}) = ${p}\\text{ cm}$$`
+        };
+      } else {
+        let a, b, c;
+        do { a = this.randInt(4, 12); b = this.randInt(4, 12, [a]); c = this.randInt(4, 12, [a, b]); } while (a + b <= c || a + c <= b || b + c <= a);
+        const d = this.randInt(3, 15, [a, b, c]);
+        const [P, R, L] = this.randChoice([['A', 'B', a], ['B', 'C', b], ['A', 'C', c]]);
+        const per = 2 * (L + d);
+        return {
+          chapterId: '4G3',
+          tier: 3,
+          title: "Périmètre d'un parallélogramme formé par une translation (4ème)",
+          statement: `Le triangle $A'B'C'$ est l'image du triangle $ABC$ par une translation. On sait que $AB = ${a}\\text{ cm}$, $BC = ${b}\\text{ cm}$, $AC = ${c}\\text{ cm}$ et $AA' = ${d}\\text{ cm}$. La droite $(AA')$ n'est parallèle à aucun côté du triangle.\n**Quel est le périmètre du quadrilatère $${P}${R}${R}'${P}'$ en cm ?**`,
+          type: "exact",
+          answer: String(per),
+          solution: `$${P}'$ et $${R}'$ sont les images de $${P}$ et de $${R}$ par la même translation, donc $${P}${R}${R}'${P}'$ est un parallélogramme (non aplati, car $(AA')$ n'est pas parallèle à $(${P}${R})$).\nLe côté $[${P}${P}']$ a la longueur du glissement : $${P}${P}' = ${d}\\text{ cm}$. De plus, $${P}${R} = ${L}\\text{ cm}$.\n$$\\text{Périmètre} = 2 \\times (${L} + ${d}) = ${per}\\text{ cm}$$`
+        };
+      }
+    } else {
+      const vtype = this.randChoice(['coord_pos', 'coord_neg', 'coord_relatifs', 'coord_preimage']);
+      if (vtype === 'coord_pos') {
+        const dx = this.randInt(2, 6);
+        const dy = this.randInt(2, 6);
+        const x = this.randInt(1, 6);
+        const y = this.randInt(1, 6);
+        const xImg = x + dx;
+        const yImg = y + dy;
+        return {
+          chapterId: '4G3',
+          tier: 4,
+          title: "Défi : Coordonnées et translation (4ème)",
+          statement: `Dans un repère, une translation décale les points de $+${dx}$ en abscisse et $+${dy}$ en ordonnée.\n\n**Quelles sont les coordonnées du point image $M'$ de $M(${x} ; ${y})$ ?** *(Format attendu : $(x ; y)$)*`,
+          type: "exact",
+          answer: `(${xImg};${yImg})`,
+          hint1: "On applique chaque décalage à l'abscisse et à l'ordonnée : $x' = x + dx$ et $y' = y + dy$.",
+          hint2: `Pour l'abscisse : $${x} + ${dx} = ${xImg}$. Pour l'ordonnée : $${y} + ${dy} = ${yImg}$. Note ta réponse sous la forme $(${xImg} ; ${yImg})$.`,
+          solution: `On applique les décalages de la translation aux coordonnées de $M(${x} ; ${y})$ :\n- Abscisse : $$x' = ${x} + ${dx} = ${xImg}$$\n- Ordonnée : $$y' = ${y} + ${dy} = ${yImg}$$\nLes coordonnées du point image sont donc **$M'(${xImg} ; ${yImg})$**.`
+        };
+      } else if (vtype === 'coord_neg') {
+        const dx = this.randInt(2, 5);
+        const dy = this.randInt(2, 5);
+        const x = this.randInt(4, 9);
+        const y = this.randInt(3, 8);
+        const xImg = x - dx;
+        const yImg = y + dy;
+        return {
+          chapterId: '4G3',
+          tier: 4,
+          title: "Défi : Translation avec coordonnées négatives (4ème)",
+          statement: `Dans un repère, une translation décale les points de $-${dx}$ en abscisse et $+${dy}$ en ordonnée.\n\n**Quelles sont les coordonnées du point image $A'$ de $A(${x} ; ${y})$ ?** *(Format attendu : $(x ; y)$)*`,
+          type: "exact",
+          answer: `(${xImg};${yImg})`,
+          hint1: "On retranche le décalage à l'abscisse et on ajoute le décalage à l'ordonnée.",
+          hint2: `Pour l'abscisse : $${x} - ${dx} = ${xImg}$. Pour l'ordonnée : $${y} + ${dy} = ${yImg}$. Écris ta réponse sous la forme $(${xImg} ; ${yImg})$.`,
+          solution: `On applique les décalages de la translation aux coordonnées de $A(${x} ; ${y})$ :\n- Abscisse : $$x' = ${x} - ${dx} = ${xImg}$$\n- Ordonnée : $$y' = ${y} + ${dy} = ${yImg}$$\nLes coordonnées du point image sont donc **$A'(${xImg} ; ${yImg})$**.`
+        };
+      } else if (vtype === 'coord_relatifs') {
+        const dx = this.randChoice([-5, -4, -3, -2, 2, 3, 4, 5]);
+        const dy = this.randChoice([-5, -4, -3, -2, 2, 3, 4, 5]);
+        const x = this.randInt(-5, 6);
+        const y = this.randInt(-4, 7);
+        const xImg = x + dx;
+        const yImg = y + dy;
+        const dxStr = dx >= 0 ? `+${dx}` : `${dx}`;
+        const dyStr = dy >= 0 ? `+${dy}` : `${dy}`;
+        return {
+          chapterId: '4G3',
+          tier: 4,
+          title: "Défi : Translation de points relatifs (4ème)",
+          statement: `Dans un repère, une translation décale les points de $${dxStr}$ en abscisse et $${dyStr}$ en ordonnée.\n\n**Quelles sont les coordonnées du point image $B'$ de $B(${x} ; ${y})$ ?** *(Format attendu : $(x ; y)$)*`,
+          type: "exact",
+          answer: `(${xImg};${yImg})`,
+          hint1: "Ajoute algébriquement chaque décalage (attention aux signes des relatifs).",
+          hint2: `Pour l'abscisse : $${x} + (${dx}) = ${xImg}$. Pour l'ordonnée : $${y} + (${dy}) = ${yImg}$. Réponds sous la forme $(${xImg} ; ${yImg})$.`,
+          solution: `On applique les règles d'addition des nombres relatifs aux coordonnées de $B(${x} ; ${y})$ :\n- Abscisse : $$x' = ${x} + (${dx}) = ${xImg}$$\n- Ordonnée : $$y' = ${y} + (${dy}) = ${yImg}$$\nLe point image est donc **$B'(${xImg} ; ${yImg})$**.`
+        };
+      } else {
+        const dx = this.randInt(2, 6);
+        const dy = this.randInt(2, 6);
+        const xFinal = this.randInt(5, 12);
+        const yFinal = this.randInt(4, 11);
+        const xStart = xFinal - dx;
+        const yStart = yFinal - dy;
+        return {
+          chapterId: '4G3',
+          tier: 4,
+          title: "Défi : Retrouver les coordonnées de départ (4ème)",
+          statement: `Une translation décale les points de $+${dx}$ en abscisse et $+${dy}$ en ordonnée. L'image d'un point $P$ par cette translation est le point $P'(${xFinal} ; ${yFinal})$.\n\n**Quelles étaient les coordonnées initiales du point $P$ ?** *(Format attendu : $(x ; y)$)*`,
+          type: "exact",
+          answer: `(${xStart};${yStart})`,
+          hint1: "Pour retrouver le point de départ, effectue la transformation inverse en soustrayant chaque décalage.",
+          hint2: `Abscisse de départ : $${xFinal} - ${dx} = ${xStart}$. Ordonnée de départ : $${yFinal} - ${dy} = ${yStart}$.`,
+          solution: `Pour retrouver le point initial $P$, on applique la transformation inverse (en retranchant les décalages de la translation) :\n- Abscisse : $$x = ${xFinal} - ${dx} = ${xStart}$$\n- Ordonnée : $$y = ${yFinal} - ${dy} = ${yStart}$$\nLes coordonnées initiales du point étaient donc **$P(${xStart} ; ${yStart})$**.`
+        };
+      }
+    }
+  },
+_h4_fams4G3(t) {
+    const Q = o => this._h4_Q('4G3', t, o);
+    const co = (x, y) => `(${x};${y})`;
+    const cl = (x, y) => `(${x}~;~${y})`;
+    const DEFn = (A, B) => `La translation qui transforme $${A}$ en $${B}$ fait glisser chaque point dans la même direction que $(${A}${B})$, dans le même sens (de $${A}$ vers $${B}$) et de la même longueur $${A}${B}$. Dans un repère, elle ajoute à chaque point le même décalage en abscisse et en ordonnée que pour passer de $${A}$ à $${B}$.`;
+    const DEF = DEFn('A', 'B');
+    const DEF0 = 'Une translation fait glisser tous les points de la même façon : dans un repère, elle ajoute à chaque point le même décalage en abscisse et le même décalage en ordonnée.';
+    const PARAn = (A, B, C, D) => `**Propriété** : si la translation qui transforme $${A}$ en $${B}$ transforme $${C}$ en $${D}$, alors le quadrilatère $${A}${B}${D}${C}$ est un parallélogramme (éventuellement aplati).`;
+    const PARA = PARAn('A', 'B', 'C', 'D');
+    const CONS = '**Propriété** : une translation conserve les longueurs, les angles, les aires, le parallélisme et les milieux.';
+    const pt = (lo, hi) => [this.randInt(lo, hi), this.randInt(lo, hi)];
+    const LET = 'ABCDEFGHIJKLMNPRSTUV'.split('');
+    // QCM dont les options se lisent dans l'ordre (Figure 1, Figure 2…).
+    const mcqOrd = (o, good, bad) => {
+      const q = this._h4_mcq('4G3', t, o, good, bad);
+      q.options.sort((a, b) => a.localeCompare(b, 'fr'));
+      q.correctIndex = q.options.indexOf(good);
+      return q;
+    };
+    // Motifs de cinq carreaux sans aucune symétrie : une rotation ou un retournement les modifie toujours.
+    const MOTIFS = [[[0, 1], [1, 0], [1, 1], [1, 2], [2, 2]], [[0, 0], [0, 1], [0, 2], [0, 3], [1, 0]], [[0, 0], [0, 1], [1, 1], [1, 2], [1, 3]], [[0, 0], [0, 1], [1, 1], [0, 2], [1, 2]], [[0, 0], [0, 1], [0, 2], [0, 3], [1, 2]]];
+    const norm = c => { const mx = Math.min(...c.map(p => p[0])), my = Math.min(...c.map(p => p[1])); return c.map(([x, y]) => [x - mx, y - my]).sort((a, b) => a[0] - b[0] || a[1] - b[1]); };
+    const rot = c => norm(c.map(([x, y]) => [y, -x]));
+    const turn = (c, k) => { let r = c; for (let i = 0; i < k; i++) r = rot(r); return r; };
+    const mirX = c => norm(c.map(([x, y]) => [-x, y]));
+    const mirY = c => norm(c.map(([x, y]) => [x, -y]));
+    const motif = () => { const c = turn(norm(this.randChoice(MOTIFS)), this.randInt(0, 3)); return this.randInt(0, 1) ? mirX(c) : c; };
+    const dim = c => [Math.max(...c.map(p => p[0])) + 1, Math.max(...c.map(p => p[1])) + 1];
+    const fausses = c => this.shuffle([{ f: rot(c), q: 'tourné' }, { f: turn(c, 2), q: 'tourné' }, { f: turn(c, 3), q: 'tourné' }, { f: mirX(c), q: 'retourné' }, { f: mirY(c), q: 'retourné' }]);
+    const svgM = (cols, rows, figs, txt = []) => {
+      const u = Math.min(14, Math.floor(340 / cols)), W = cols * u, H = rows * u;
+      let s = `<svg viewBox="-2 -2 ${W + 4} ${H + 4}" width="${W + 4}" style="max-width:100%;display:block;margin:0.5rem auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Motifs tracés sur un quadrillage">`;
+      for (let i = 0; i <= cols; i++) s += `<line x1="${i * u}" y1="0" x2="${i * u}" y2="${H}" stroke="#cbd5e1" stroke-width="0.6"/>`;
+      for (let j = 0; j <= rows; j++) s += `<line x1="0" y1="${j * u}" x2="${W}" y2="${j * u}" stroke="#cbd5e1" stroke-width="0.6"/>`;
+      for (const f of figs) for (const [x, y] of f.c) s += `<rect x="${(f.x + x) * u}" y="${(f.y + y) * u}" width="${u}" height="${u}" fill="#2563eb" fill-opacity="0.75" stroke="#2563eb" stroke-width="0.5"/>`;
+      for (const e of txt) s += `<text x="${e.x * u}" y="${e.y * u}" text-anchor="middle" font-size="${e.s || 11}" font-weight="700" fill="var(--text-main, #0f172a)">${e.t}</text>`;
+      return s + '</svg>';
+    };
+    // Coins du carreau 1 d'un pavage de parallélogrammes : bas gauche, bas droite, haut droite, haut gauche.
+    const COIN = [[0, 0], [1, 0], [1, 1], [0, 1]];
+    const SIMPLES = [[0, 1], [3, 2], [1, 0], [2, 3], [0, 3], [1, 2], [3, 0], [2, 1]];
+    const DIAGOS = [[0, 2], [2, 0], [1, 3], [3, 1]];
+    const svgPav = (cols, rows, names) => {
+      const B = cols > 4 ? 48 : 54, S = 22, H = 38, ox = 6, oy = rows * H + 6;
+      const W = ox * 2 + cols * B + rows * S, Ht = rows * H + 12;
+      let s = `<svg viewBox="0 0 ${W} ${Ht}" width="${W}" style="max-width:100%;display:block;margin:0.5rem auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pavage de parallélogrammes numérotés">`;
+      for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) {
+        const x = ox + k * B + r * S, y = oy - r * H, n = r * cols + k + 1;
+        s += `<polygon points="${x},${y} ${x + B},${y} ${x + B + S},${y - H} ${x + S},${y - H}" fill="${n === 1 ? 'rgba(37,99,235,0.25)' : 'none'}" stroke="var(--primary, #2563eb)" stroke-width="1.2" stroke-linejoin="round"/>`;
+        s += `<text x="${x + (B + S) / 2}" y="${y - H / 2 + 4}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-main, #0f172a)">${n}</text>`;
+      }
+      const cx = ox + (B + S) / 2, cy = oy - H / 2;
+      [[ox, oy], [ox + B, oy], [ox + B + S, oy - H], [ox + S, oy - H]].forEach(([x, y], i) => {
+        s += `<text x="${x + 0.32 * (cx - x)}" y="${y + 0.32 * (cy - y) + 4}" text-anchor="middle" font-size="11" font-style="italic" font-weight="700" fill="var(--text-main, #0f172a)">${names[i]}</text>`;
+      });
+      return s + '</svg>';
+    };
+    const depl = (dc, dr) => {
+      const h = dc === 0 ? '' : `${Math.abs(dc) === 1 ? 'un carreau' : `${Math.abs(dc)} carreaux`} vers la ${dc > 0 ? 'droite' : 'gauche'}`;
+      const v = dr === 0 ? '' : `${Math.abs(dr) === 1 ? 'une rangée' : `${Math.abs(dr)} rangées`} vers le ${dr > 0 ? 'haut' : 'bas'}`;
+      return h && v ? `${h} et ${v}` : h || v;
+    };
+    const de = s => (/^u/.test(s) ? `d'${s}` : `de ${s}`);
+    const pavage = (cols, rows, paires, times) => {
+      const names = this.shuffle(LET).slice(0, 4);
+      const [i, j] = this.randChoice(paires);
+      const dc = (COIN[j][0] - COIN[i][0]) * times, dr = (COIN[j][1] - COIN[i][1]) * times;
+      const cand = [];
+      for (let n = 1; n <= cols * rows; n++) {
+        const col = (n - 1) % cols + dc, row = Math.floor((n - 1) / cols) + dr;
+        if (col >= 0 && col < cols && row >= 0 && row < rows) cand.push(n);
+      }
+      const n = this.randChoice(cand);
+      return { names, from: names[i], to: names[j], n, m: n + dr * cols + dc, dc, dr, svg: svgPav(cols, rows, names), _v: { k: '4G3.pavageImage', cols, rows, n, from: names[i], to: names[j], names, times } };
+    };
+    const T = {
+      1: [
+        () => {
+          const [P, R, S, U] = this.shuffle(LET).slice(0, 4);
+          const good = `${P}${R}${U}${S}`;
+          return this._h4_mcq('4G3', t, {
+            title: 'Translation et parallélogramme : nommer le quadrilatère',
+            statement: `La translation qui transforme $${P}$ en $${R}$ transforme $${S}$ en $${U}$ (les quatre points ne sont pas alignés).\n**Quel quadrilatère est alors un parallélogramme ?**`,
+            hint1: `Dessine la situation : le segment $[${P}${R}]$ et le segment $[${S}${U}]$ sont parallèles, de même longueur et de même sens. Ils sont donc deux côtés opposés du parallélogramme ; nomme les sommets dans l'ordre du tour.`,
+            hint2: '**Propriété** : si une translation transforme un premier point en un deuxième et un troisième point en un quatrième, ces quatre points, pris dans le bon ordre, forment un parallélogramme : les deux segments « point → image » en sont deux côtés opposés.',
+            solution: `Les segments $[${P}${R}]$ et $[${S}${U}]$ sont parallèles, de même longueur et de même sens : ce sont deux côtés opposés.\nEn faisant le tour de la figure : $${P} \\to ${R} \\to ${U} \\to ${S}$.\n**Conclusion :** $${good}$ est un parallélogramme (attention, $${P}${R}${S}${U}$ est un quadrilatère croisé).`,
+            _v: { k: '4G3.nom', s: good }
+          }, good, [`${P}${R}${S}${U}`, `${P}${S}${R}${U}`, `${P}${U}${R}${S}`]);
+        },
+        () => {
+          // Reconnaître l'image d'un motif : les autres figures sont tournées ou retournées.
+          const c = motif();
+          const liste = fausses(c).slice(0, 3);
+          const idx = this.randInt(0, 3);
+          liste.splice(idx, 0, { f: c, q: null });
+          const figs = [{ c, x: Math.floor((5 - dim(c)[0]) / 2), y: this.randInt(0, 4 - dim(c)[1]) }];
+          const txt = [{ x: 2.5, y: 5.65, t: 'Motif' }];
+          liste.forEach((e, i) => {
+            const [w, h] = dim(e.f);
+            figs.push({ c: e.f, x: 5 * (i + 1) + Math.floor((5 - w) / 2), y: this.randInt(0, 4 - h) });
+            txt.push({ x: 5 * (i + 1) + 2.5, y: 5.65, t: `Figure ${i + 1}` });
+          });
+          const autre = this.randChoice([0, 1, 2, 3].filter(i => i !== idx));
+          const noms = [1, 2, 3, 4].map(i => `Figure ${i}`);
+          return mcqOrd({
+            title: 'Reconnaître l\'image d\'un motif par translation',
+            statement: `${svgM(25, 6, figs, txt)}Une seule des quatre figures est l'image du motif par une translation.\n**Laquelle ?**`,
+            hint1: 'Une translation fait seulement glisser une figure : elle ne la tourne pas et ne la retourne pas. Compare l\'orientation de chaque figure à celle du motif.',
+            hint2: `La figure $${autre + 1}$ ne convient pas : elle est ${liste[autre].q}e par rapport au motif. Fais la même vérification pour les autres figures.`,
+            solution: `Par une translation, la figure garde sa forme et son orientation.\n${liste.map((e, i) => (e.q ? `La figure $${i + 1}$ est ${e.q}e par rapport au motif.` : '')).filter(Boolean).join(' ')}\n**Conclusion :** seule la figure $${idx + 1}$ est l'image du motif par une translation.`,
+            _v: { k: '4G3.motifImage', ref: c, figs: liste.map(e => e.f) }
+          }, noms[idx], noms.filter((_, i) => i !== idx));
+        },
+        () => {
+          // Frise : on compte les glissements entre deux motifs, et non les motifs.
+          const c = motif(), [w, h] = dim(c), n = this.randInt(4, 5), p = this.randInt(w + 1, 7), k = this.randInt(3, n);
+          const figs = [], txt = [];
+          for (let i = 0; i < n; i++) { figs.push({ c, x: 1 + i * p, y: 1 }); txt.push({ x: 1 + i * p + w / 2, y: h + 2.3, t: i + 1 }); }
+          return Q({
+            title: 'Frise : compter les glissements',
+            statement: `${svgM(2 + (n - 1) * p + w, h + 3, figs, txt)}Cette frise est obtenue en répétant le motif $1$ par une même translation.\n**De combien de carreaux le motif $${k}$ est-il décalé vers la droite par rapport au motif $1$ ?**`,
+            answer: String((k - 1) * p),
+            hint1: 'Entre deux motifs qui se suivent, il y a un seul glissement : mesure-le sur le quadrillage en comptant les carreaux entre un point d\'un motif et le même point du motif suivant.',
+            hint2: `Entre le motif $1$ et le motif $${k}$, il y a $${k - 1}$ glissements : on compte les intervalles et non les motifs.`,
+            solution: `**Étape 1 (lecture).** Deux motifs qui se suivent sont décalés de $${p}$ carreaux.\n**Étape 2.** Du motif $1$ au motif $${k}$, il y a $${k} - 1 = ${k - 1}$ glissements :\n$$${k - 1} \\times ${p} = ${(k - 1) * p}$$\n**Conclusion :** le motif $${k}$ est décalé de $${(k - 1) * p}$ carreaux vers la droite.`,
+            _v: { k: '4G3.friseDecal', rang: k, p }
+          });
+        },
+        () => {
+          // Image d'un point nommé : les distracteurs correspondent à un sens inversé.
+          const dans = ([x, y]) => x >= 1 && x <= 11 && y >= 1 && y <= 8;
+          let A, B, Cc, dx, dy, cand;
+          do {
+            A = [this.randInt(1, 11), this.randInt(1, 8)];
+            dx = this.randInt(-4, 4, [0]); dy = this.randInt(-3, 3, [0]);
+            B = [A[0] + dx, A[1] + dy];
+            Cc = [this.randInt(1, 11), this.randInt(1, 8)];
+            cand = [[Cc[0] + dx, Cc[1] + dy], [Cc[0] - dx, Cc[1] - dy], [Cc[0] + dx, Cc[1] - dy], [Cc[0] - dx, Cc[1] + dy]];
+          } while (![A, B, Cc, ...cand].every(dans) || new Set([A, B, Cc, ...cand].map(String)).size !== 7);
+          const [la, lb, lc, l1, l2, l3, l4] = this.shuffle(LET).slice(0, 7);
+          const noire = 'var(--text-main, #0f172a)';
+          const pts = [{ n: la, x: A[0], y: A[1], c: '#2563eb' }, { n: lb, x: B[0], y: B[1], c: '#2563eb' }, { n: lc, x: Cc[0], y: Cc[1], c: '#dc2626' }, ...cand.map(([x, y], i) => ({ n: [l1, l2, l3, l4][i], x, y, c: noire }))];
+          const carr = (a, s) => `${Math.abs(a)} carreau${Math.abs(a) > 1 ? 'x' : ''} vers ${s}`;
+          const dep = `${carr(dx, dx > 0 ? 'la droite' : 'la gauche')} et de ${carr(dy, dy > 0 ? 'le haut' : 'le bas')}`;
+          return this._h4_mcq('4G3', t, {
+            title: 'Image d\'un point lue sur un quadrillage',
+            statement: `${this._h4_svgGrid(pts, [{ p: [A, B], c: '#2563eb', dash: true }], 1, 11, 1, 8)}On considère la translation qui transforme $${la}$ en $${lb}$.\n**Quel point est l'image de $${lc}$ par cette translation ?**`,
+            hint1: `Compte sur le quadrillage le déplacement pour aller de $${la}$ à $${lb}$ : combien de carreaux horizontalement, combien verticalement, et dans quel sens ? Applique ensuite ce déplacement à $${lc}$.`,
+            hint2: `Pour aller de $${la}$ à $${lb}$, on se déplace de ${dep}.`,
+            solution: `**Étape 1 (lecture).** Pour aller de $${la}$ à $${lb}$, on se déplace de ${dep}.\n**Étape 2.** On applique le même déplacement à $${lc}$ : on arrive sur le point $${l1}$.\n**Conclusion :** l'image de $${lc}$ est le point $${l1}$.`,
+            _v: { k: '4G3.pointNomme', A, B, C: Cc, pts: pts.map(({ n, x, y }) => ({ n, x, y })) }
+          }, `$${l1}$`, [`$${l2}$`, `$${l3}$`, `$${l4}$`]);
+        }
+      ],
+      2: [
+        () => {
+          let A, B, Cc, D; do { A = pt(-5, 5); B = pt(-5, 5); Cc = pt(-5, 5); D = [Cc[0] + B[0] - A[0], Cc[1] + B[1] - A[1]]; } while ((A[0] === B[0] && A[1] === B[1]) || Math.abs(D[0]) > 5 || Math.abs(D[1]) > 4 || Math.abs(Cc[1]) > 4 || Math.abs(A[1]) > 4 || Math.abs(B[1]) > 4 || (B[0] - A[0]) * (Cc[1] - A[1]) === (B[1] - A[1]) * (Cc[0] - A[0]));
+          const svg = this._h4_svgGrid([{ n: 'A', x: A[0], y: A[1] }, { n: 'B', x: B[0], y: B[1] }, { n: 'C', x: Cc[0], y: Cc[1], c: '#dc2626' }], [{ p: [A, B], c: '#2563eb' }]);
+          const dx = B[0] - A[0], dy = B[1] - A[1];
+          return Q({
+            title: 'Image d\'un point par translation sur un quadrillage',
+            statement: `${svg}On considère la translation qui transforme $A$ en $B$.\n**Lire sur la figure puis donner les coordonnées du point $D$, image de $C$ par cette translation** (réponse sous la forme $(x;y)$).`,
+            answer: co(D[0], D[1]),
+            hint1: 'Compte sur le quadrillage le déplacement pour aller de $A$ à $B$ : combien de carreaux horizontalement, combien verticalement (et dans quel sens) ? Applique ensuite ce déplacement à $C$.',
+            hint2: DEF,
+            solution: `**Étape 1 (lecture).** $A${cl(A[0], A[1])}$, $B${cl(B[0], B[1])}$ et $C${cl(Cc[0], Cc[1])}$. Pour aller de $A$ à $B$, on se déplace de $${dx}$ en abscisse et de $${dy}$ en ordonnée.\n**Étape 2 (image).** $x_D = ${Cc[0]} ${dx < 0 ? '-' : '+'} ${Math.abs(dx)} = ${D[0]}$ et $y_D = ${Cc[1]} ${dy < 0 ? '-' : '+'} ${Math.abs(dy)} = ${D[1]}$.\n**Conclusion :** $D${cl(D[0], D[1])}$ ; le quadrilatère $ABDC$ est un parallélogramme.`,
+            _v: { k: '4G3.image', A, B, C: Cc }
+          });
+        },
+        () => {
+          const ab = this.randInt(3, 15), ac = this.randInt(3, 15, [ab]);
+          const ask = this.randChoice(['CD', 'BD']);
+          return Q({
+            title: 'Longueurs dans le parallélogramme d\'une translation',
+            statement: `La translation qui transforme $A$ en $B$ transforme $C$ en $D$ (points non alignés). On sait que $AB = ${ab}$ cm et $AC = ${ac}$ cm.\n**Quelle est la longueur $${ask}$ (en cm) ?**`,
+            answer: String(ask === 'CD' ? ab : ac),
+            hint1: `Trace le quadrilatère $ABDC$ : de quelle nature est-il ? Repère ensuite le côté opposé à $[${ask}]$.`,
+            hint2: `${PARA} Dans un parallélogramme, les côtés opposés ont la même longueur.`,
+            solution: `**Étape 1.** D'après la propriété de la translation, $ABDC$ est un parallélogramme.\n**Étape 2.** Ses côtés opposés ont la même longueur : $CD = AB$ et $BD = AC$.\n**Conclusion :** $${ask} = ${ask === 'CD' ? ab : ac}$ cm.`,
+            _v: { k: '4G3.para', ab, ac, ask }
+          });
+        },
+        () => {
+          // Frise : un motif tourné ou retourné n'est pas l'image du premier par une translation.
+          const c = motif(), p = this.randInt(5, 7), k = this.randInt(2, 5);
+          const ff = this.randChoice(fausses(c));
+          const liste = [], figs = [], txt = [];
+          for (let i = 1; i <= 5; i++) {
+            const f = i === k ? ff.f : c;
+            liste.push(f);
+            figs.push({ c: f, x: 1 + (i - 1) * p, y: 0 });
+            txt.push({ x: 1 + (i - 1) * p + dim(f)[0] / 2, y: 5.65, t: i });
+          }
+          const ok = this.randChoice([2, 3, 4, 5].filter(i => i !== k));
+          const noms = [2, 3, 4, 5].map(i => `Le motif ${i}`);
+          return mcqOrd({
+            title: 'Frise : repérer le motif qui ne convient pas',
+            statement: `${svgM(2 + 4 * p + dim(liste[4])[0], 6, figs, txt)}On a voulu construire une frise en répétant le motif $1$ par une même translation. Un des motifs ne convient pas.\n**Lequel ?**`,
+            hint1: 'Une translation fait seulement glisser une figure : elle ne la tourne pas et ne la retourne pas. Compare chaque motif au motif $1$.',
+            hint2: `Repère un détail du motif $1$, par exemple un carreau qui dépasse, et vérifie qu'il est au même endroit sur chaque motif. Le motif $${ok}$ convient.`,
+            solution: `Par une translation, tous les motifs gardent la même orientation. Le motif $${k}$ est ${ff.q} par rapport au motif $1$ : il ne peut pas être son image par une translation.\n**Conclusion :** c'est le motif $${k}$ qui ne convient pas.`,
+            _v: { k: '4G3.friseIntrus', figs: liste }
+          }, `Le motif ${k}`, noms.filter(x => x !== `Le motif ${k}`));
+        },
+        () => {
+          // Pavage de parallélogrammes : image d'un carreau par une translation donnée par deux points.
+          const P = pavage(4, 3, SIMPLES, 1), sens = de(depl(P.dc, P.dr));
+          return Q({
+            title: 'Pavage : image d\'un carreau',
+            statement: `${P.svg}Ce pavage est obtenu en répétant le carreau $1$ par des translations.\n**Quel est le numéro de l'image du carreau $${P.n}$ par la translation qui transforme $${P.from}$ en $${P.to}$ ?**`,
+            answer: String(P.m),
+            hint1: `Regarde sur le carreau $1$ comment on passe de $${P.from}$ à $${P.to}$ : le carreau $${P.n}$ subit exactement le même glissement.`,
+            hint2: `Cette translation déplace chaque carreau ${sens}${P.dr ? ` : son image touche son côté du ${P.dr > 0 ? 'haut' : 'bas'}` : ''}.`,
+            solution: `**Étape 1.** Sur le carreau $1$, on passe de $${P.from}$ à $${P.to}$ par un glissement ${sens}.\n**Étape 2.** La translation déplace tous les carreaux de la même façon : le carreau $${P.n}$ se déplace ${sens}.\n**Conclusion :** son image est le carreau $${P.m}$.`,
+            _v: P._v
+          });
+        }
+      ],
+      3: [
+        () => {
+          const a = this.randInt(30, 100), b = this.randInt(20, 150 - a);
+          return Q({
+            title: 'Angle de l\'image d\'un triangle',
+            statement: `Le triangle $A'B'C'$ est l'image du triangle $ABC$ par une translation. On sait que $\\widehat{BAC} = ${a}^\\circ$ et $\\widehat{ABC} = ${b}^\\circ$.\n**Quelle est la mesure (en degrés) de l'angle $\\widehat{A'C'B'}$ ?**`,
+            answer: String(180 - a - b),
+            hint1: 'L\'angle $\\widehat{A\'C\'B\'}$ est l\'image d\'un angle du triangle $ABC$ : lequel ? Calcule ce dernier avec les deux angles connus.',
+            hint2: `${CONS} La somme des mesures des angles d'un triangle est égale à $180^\\circ$.`,
+            solution: `**Étape 1 (somme des angles).** Dans le triangle $ABC$ : $\\widehat{ACB} = 180^\\circ - ${a}^\\circ - ${b}^\\circ = ${180 - a - b}^\\circ$.\n**Étape 2 (conservation).** La translation conserve les angles, donc $\\widehat{A'C'B'} = \\widehat{ACB}$.\n**Conclusion :** $\\widehat{A'C'B'} = ${180 - a - b}^\\circ$.`,
+            _v: { k: '4G3.angle', a, b }
+          });
+        },
+        () => {
+          let A, B, Cc; do { A = pt(-4, 4); B = pt(-4, 4); Cc = pt(-4, 4); } while ((A[0] === B[0] && A[1] === B[1]) || (A[0] - Cc[0]) * (B[1] - Cc[1]) === (A[1] - Cc[1]) * (B[0] - Cc[0]));
+          const D = [Cc[0] + B[0] - A[0], Cc[1] + B[1] - A[1]];
+          return Q({
+            title: 'Quatrième sommet d\'un parallélogramme',
+            statement: `Dans un repère, on donne $A${cl(A[0], A[1])}$, $B${cl(B[0], B[1])}$ et $C${cl(Cc[0], Cc[1])}$.\n**Donner les coordonnées du point $D$ tel que $ABDC$ soit un parallélogramme** (réponse sous la forme $(x;y)$).`,
+            answer: co(D[0], D[1]),
+            hint1: 'Interprète $ABDC$ parallélogramme avec une translation : $D$ est l\'image de $C$ par la translation qui transforme $A$ en $B$. Calcule le déplacement de $A$ à $B$.',
+            hint2: `${PARA} ${DEF}`,
+            solution: `**Étape 1.** $ABDC$ est un parallélogramme lorsque $D$ est l'image de $C$ par la translation qui transforme $A$ en $B$.\n**Étape 2 (déplacement).** De $A$ à $B$ : $${B[0]} - ${A[0] < 0 ? `(${A[0]})` : A[0]} = ${B[0] - A[0]}$ en abscisse et $${B[1]} - ${A[1] < 0 ? `(${A[1]})` : A[1]} = ${B[1] - A[1]}$ en ordonnée.\n**Étape 3 (image).** $x_D = ${Cc[0]} + ${B[0] - A[0] < 0 ? `(${B[0] - A[0]})` : B[0] - A[0]} = ${D[0]}$ et $y_D = ${Cc[1]} + ${B[1] - A[1] < 0 ? `(${B[1] - A[1]})` : B[1] - A[1]} = ${D[1]}$.\n**Conclusion :** $D${cl(D[0], D[1])}$.`,
+            _v: { k: '4G3.image', A, B, C: Cc }
+          });
+        },
+        () => {
+          // Parallélogramme : image d'un sommet par la translation portée par un côté.
+          const som = this.shuffle(LET).slice(0, 4);
+          const at = k => som[((k % 4) + 4) % 4];
+          const i = this.randInt(0, 3), dir = this.randChoice([1, -1]);
+          const X = at(i), Y = at(i + dir), Wx = at(i - dir), Wy = at(i + 2 * dir);
+          const dansFig = this.randInt(0, 2) > 0;
+          const src = dansFig ? Wx : Wy;
+          const good = dansFig ? `$${Wy}$` : 'Aucun sommet';
+          const bad = dansFig ? [`$${X}$`, `$${Y}$`, 'Aucun sommet'] : [`$${X}$`, `$${Y}$`, `$${Wx}$`];
+          return this._h4_mcq('4G3', t, {
+            title: 'Image d\'un sommet dans un parallélogramme',
+            statement: `$${som.join('')}$ est un parallélogramme (sommets cités dans l'ordre du tour). On considère la translation qui transforme $${X}$ en $${Y}$.\n**Quel sommet du parallélogramme est l'image du point $${src}$ par cette translation ?**`,
+            hint1: `Cherche un côté du parallélogramme qui part de $${src}$, qui est parallèle au côté joignant $${X}$ et $${Y}$, et qu'on parcourt dans le même sens que de $${X}$ vers $${Y}$.`,
+            hint2: `Le côté opposé à celui qui joint $${X}$ et $${Y}$ a pour extrémité $${src}$ : regarde dans quel sens il faut le parcourir.`,
+            solution: dansFig
+              ? `La translation fait glisser tous les points comme de $${X}$ à $${Y}$. Dans le parallélogramme, le côté $[${Wx}${Wy}]$ est opposé au côté $[${X}${Y}]$ : il lui est parallèle, de même longueur, et on va de $${Wx}$ à $${Wy}$ dans le même sens que de $${X}$ à $${Y}$.\n**Conclusion :** l'image de $${src}$ est le sommet $${Wy}$.`
+              : `La translation fait glisser tous les points comme de $${X}$ à $${Y}$. Le côté $[${Wx}${Wy}]$ est opposé au côté $[${X}${Y}]$ et on va de $${Wx}$ à $${Wy}$ dans le même sens que de $${X}$ à $${Y}$. En partant de $${Wy}$, le même glissement mène donc plus loin que $${Wy}$, en dehors du parallélogramme.\n**Conclusion :** l'image de $${src}$ n'est aucun sommet du parallélogramme.`,
+            _v: { k: '4G3.sommet', sommets: som, from: X, to: Y, src }
+          }, good, bad);
+        },
+        () => {
+          // Pavage : translation en diagonale ou appliquée deux fois de suite.
+          const times = this.randChoice([1, 2]);
+          const P = pavage(5, 3, times === 1 ? DIAGOS : SIMPLES, times), sens = depl(P.dc, P.dr);
+          return Q({
+            title: times === 1 ? 'Pavage : translation en diagonale' : 'Pavage : deux fois la même translation',
+            statement: times === 1
+              ? `${P.svg}Ce pavage est obtenu en répétant le carreau $1$ par des translations.\n**Quel est le numéro de l'image du carreau $${P.n}$ par la translation qui transforme $${P.from}$ en $${P.to}$ ?**`
+              : `${P.svg}Ce pavage est obtenu en répétant le carreau $1$ par des translations. On applique deux fois de suite au carreau $${P.n}$ la translation qui transforme $${P.from}$ en $${P.to}$.\n**Quel est le numéro du carreau obtenu ?**`,
+            answer: String(P.m),
+            hint1: `Regarde sur le carreau $1$ comment on passe de $${P.from}$ à $${P.to}$ : combien de carreaux vers la droite ou la gauche, combien de rangées vers le haut ou le bas ?`,
+            hint2: times === 1
+              ? `Cette translation déplace chaque carreau ${de(sens)} : déplace d'abord le carreau $${P.n}$ sur sa rangée, puis change de rangée.`
+              : `Une seule translation déplace chaque carreau ${de(depl(P.dc / 2, P.dr / 2))}. Il faut appliquer ce déplacement deux fois.`,
+            solution: times === 1
+              ? `**Étape 1.** Sur le carreau $1$, on passe de $${P.from}$ à $${P.to}$ par un glissement ${de(sens)}.\n**Étape 2.** Le carreau $${P.n}$ se déplace de la même façon.\n**Conclusion :** son image est le carreau $${P.m}$.`
+              : `**Étape 1.** Sur le carreau $1$, on passe de $${P.from}$ à $${P.to}$ par un glissement ${de(depl(P.dc / 2, P.dr / 2))}.\n**Étape 2.** Appliquée deux fois, cette translation déplace le carreau $${P.n}$ ${de(sens)}.\n**Conclusion :** on arrive au carreau $${P.m}$.`,
+            _v: P._v
+          });
+        },
+        () => {
+          // Longueur d'une frise : (n - 1) glissements, plus la largeur du dernier motif.
+          const n = this.randInt(4, 12), l = this.randInt(2, 6), p = this.randInt(l + 1, l + 5);
+          const tot = (n - 1) * p + l;
+          return Q({
+            title: 'Longueur d\'une frise',
+            statement: `Une frise est formée de $${n}$ motifs identiques de $${l}$ cm de large. Chaque motif est l'image du précédent par la translation de $${p}$ cm vers la droite.\n**Quelle est la longueur de la frise (en cm), du bord gauche du premier motif au bord droit du dernier ?**`,
+            answer: String(tot),
+            hint1: 'Compte les glissements : il y en a un de moins que de motifs. N\'oublie pas d\'ajouter ensuite la largeur du dernier motif.',
+            hint2: `Du bord gauche du premier motif au bord gauche du dernier, il y a $${n - 1}$ glissements de $${p}$ cm.`,
+            solution: `**Étape 1.** Du bord gauche du premier motif au bord gauche du dernier, il y a $${n} - 1 = ${n - 1}$ glissements de $${p}$ cm, soit $${n - 1} \\times ${p} = ${(n - 1) * p}$ cm.\n**Étape 2.** Il reste la largeur du dernier motif :\n$$${(n - 1) * p} + ${l} = ${tot}$$\n**Conclusion :** la frise mesure $${tot}$ cm.`,
+            _v: { k: '4G3.friseLong', n, p, l }
+          });
+        }
+      ],
+      4: [
+        () => {
+          const u = [this.randInt(-5, 5, [0]), this.randInt(-5, 5)], v = [this.randInt(-5, 5), this.randInt(-5, 5, [0])];
+          const M = pt(-6, 6);
+          const M1 = [M[0] + u[0], M[1] + u[1]], M2 = [M1[0] + v[0], M1[1] + v[1]];
+          const dir = (d, h, vt) => `${d[0] === 0 ? '' : `${Math.abs(d[0])} unité${Math.abs(d[0]) > 1 ? 's' : ''} vers la ${d[0] > 0 ? 'droite' : 'gauche'}`}${d[0] !== 0 && d[1] !== 0 ? ' et ' : ''}${d[1] === 0 ? '' : `${Math.abs(d[1])} unité${Math.abs(d[1]) > 1 ? 's' : ''} vers le ${d[1] > 0 ? 'haut' : 'bas'}`}`;
+          return Q({
+            title: 'Défi : enchaîner deux translations',
+            statement: `Dans un repère, on part du point $M${cl(M[0], M[1])}$.\n- La translation $t_1$ déplace les points de ${dir(u)} ;\n- la translation $t_2$ déplace les points de ${dir(v)}.\nOn applique $t_1$ à $M$, puis $t_2$ au point obtenu.\n**Quelles sont les coordonnées du point final ?** (réponse sous la forme $(x;y)$)`,
+            answer: co(M2[0], M2[1]),
+            hint1: 'Traduis chaque déplacement par un décalage d\'abscisse et un décalage d\'ordonnée (positif vers la droite ou le haut, négatif vers la gauche ou le bas), puis applique-les l\'un après l\'autre.',
+            hint2: `${DEF0} Enchaîner deux translations revient à faire une seule translation : les décalages s'additionnent.`,
+            solution: `**Étape 1 ($t_1$).** Décalages $${u[0]}$ et $${u[1]}$ : $M_1${cl(M1[0], M1[1])}$.\n**Étape 2 ($t_2$).** Décalages $${v[0]}$ et $${v[1]}$ : $M_2${cl(M2[0], M2[1])}$.\n**Remarque :** c'est l'image de $M$ par une seule translation de décalages $${u[0] + v[0]}$ et $${u[1] + v[1]}$.\n**Conclusion :** le point final a pour coordonnées $${cl(M2[0], M2[1])}$.`,
+            _v: { k: '4G3.compo', M, u, v }
+          });
+        },
+        () => {
+          const b = this.randInt(2, 7), h = this.randInt(2, 6), x0 = this.randInt(-5, 0), y0 = this.randInt(-4, 0);
+          const A = [x0, y0], B = [x0 + b, y0], Cc = [x0, y0 + h];
+          const dx = this.randInt(-3, 3, [0]), dy = this.randInt(-3, 3);
+          const svg = this._h4_svgGrid([{ n: 'A', x: A[0], y: A[1] }, { n: 'B', x: B[0], y: B[1] }, { n: 'C', x: Cc[0], y: Cc[1] }], [{ p: [A, B, Cc], closed: true, fill: 'rgba(37,99,235,0.12)' }], -6, 8, -5, 7);
+          const area = b * h / 2;
+          return Q({
+            title: 'Défi : aire de l\'image d\'un triangle',
+            statement: `${svg}Le triangle $ABC$ est tracé dans un repère (unité : 1 cm). On le déplace par la translation de ${Math.abs(dx)} unité${Math.abs(dx) > 1 ? 's' : ''} vers la ${dx > 0 ? 'droite' : 'gauche'}${dy ? ` et ${Math.abs(dy)} unité${Math.abs(dy) > 1 ? 's' : ''} vers le ${dy > 0 ? 'haut' : 'bas'}` : ''} ; on obtient le triangle $A'B'C'$.\n**Quelle est l'aire (en cm²) du triangle $A'B'C'$ ?**`,
+            answer: String(area),
+            hint1: 'Inutile de construire l\'image : calcule l\'aire de $ABC$ (triangle rectangle en $A$, lis les longueurs des côtés de l\'angle droit sur le quadrillage).',
+            hint2: `${CONS} Aire d'un triangle rectangle : $\\frac{\\text{produit des côtés de l'angle droit}}{2}$.`,
+            solution: `**Étape 1 (lecture).** $ABC$ est rectangle en $A$ avec $AB = ${b}$ cm et $AC = ${h}$ cm.\n**Étape 2 (aire).** $\\mathcal{A}_{ABC} = \\frac{${b} \\times ${h}}{2} = ${this.formatDecimal(area)}$ cm².\n**Étape 3 (conservation).** La translation conserve les aires.\n**Conclusion :** l'aire de $A'B'C'$ est $${this.formatDecimal(area)}$ cm².`,
+            _v: { k: '4G3.aire', b, h }
+          });
+        },
+        () => {
+          // Deux translations dans un parallélogramme : alignement et milieu.
+          const [P, R, U, S, E] = this.shuffle(LET).slice(0, 5);
+          const a = this.randInt(3, 14), b = this.randInt(3, 14, [a]);
+          const which = this.randChoice(['R', 'S']);
+          const ask = this.randChoice(['longueur', 'longueur', 'milieu']);
+          const [vers, dep, lg] = which === 'R' ? [R, S, a] : [S, R, b];
+          const base = `$${P}${R}${U}${S}$ est un parallélogramme (sommets cités dans l'ordre du tour), avec $${P}${R} = ${a}$ cm et $${P}${S} = ${b}$ cm. Le point $${E}$ est l'image de $${U}$ par la translation qui transforme $${P}$ en $${vers}$.`;
+          const h1 = `Compare le déplacement de $${dep}$ à $${U}$ et celui de $${U}$ à $${E}$.`;
+          const h2 = `Dans un parallélogramme, deux côtés opposés se parcourent dans le même sens : la translation qui transforme $${P}$ en $${vers}$ transforme aussi $${dep}$ en $${U}$.`;
+          const sol = `**Étape 1.** $${P}${R}${U}${S}$ est un parallélogramme, donc la translation qui transforme $${P}$ en $${vers}$ transforme aussi $${dep}$ en $${U}$.\n**Étape 2.** Cette translation transforme aussi $${U}$ en $${E}$ : les déplacements de $${dep}$ à $${U}$ et de $${U}$ à $${E}$ sont les mêmes. Les points $${dep}$, $${U}$ et $${E}$ sont donc alignés dans cet ordre, avec $${dep}${U} = ${U}${E} = ${P}${vers} = ${lg}$ cm.`;
+          const v = { k: '4G3.deuxTrans', ask, a, b, which, noms: { P, R, U, S, E } };
+          if (ask === 'longueur') {
+            return Q({
+              title: 'Défi : deux translations dans un parallélogramme',
+              statement: `${base}\n**Quelle est la longueur $${dep}${E}$ (en cm) ?**`,
+              answer: String(2 * lg),
+              hint1: h1,
+              hint2: h2,
+              solution: `${sol}\n**Conclusion :** $${dep}${E} = 2 \\times ${lg} = ${2 * lg}$ cm.`,
+              _v: v
+            });
+          }
+          const good = `$${U}$ est le milieu de $[${dep}${E}]$`;
+          return this._h4_mcq('4G3', t, {
+            title: 'Défi : deux translations dans un parallélogramme',
+            statement: `${base}\n**Quelle affirmation est vraie ?**`,
+            hint1: h1,
+            hint2: h2,
+            solution: `${sol}\n**Conclusion :** ${good}.`,
+            _v: v
+          }, good, [`$${dep}$ est le milieu de $[${U}${E}]$`, `$${E}$ est le milieu de $[${dep}${U}]$`, `$${U}$ est le milieu de $[${P}${E}]$`]);
+        },
+        () => {
+          // Problème de frise : nombre maximal de motifs sur un bandeau.
+          const l = this.randInt(3, 8), p = this.randInt(l + 1, l + 5), n = this.randInt(6, 14), r = this.randInt(0, p - 1);
+          const L = l + (n - 1) * p + r, X = L - l, g = n - 1;
+          return Q({
+            title: 'Défi : frise sur un bandeau',
+            statement: `Un bandeau mesure $${L}$ cm de long. On le décore avec une frise : un motif de $${l}$ cm de large est répété par la translation de $${p}$ cm vers la droite. Le premier motif touche le bord gauche du bandeau et aucun motif ne doit dépasser.\n**Combien de motifs peut-on placer au maximum ?**`,
+            answer: String(n),
+            hint1: 'Place d\'abord le premier motif : il reste une certaine longueur pour les glissements. Cherche combien de glissements complets y tiennent, sans oublier le premier motif à la fin.',
+            hint2: `Après la largeur du premier motif, il reste $${X}$ cm. Chaque glissement occupe $${p}$ cm.`,
+            solution: `**Étape 1.** Le premier motif occupe $${l}$ cm : il reste $${L} - ${l} = ${X}$ cm pour les glissements.\n**Étape 2.** Chaque glissement occupe $${p}$ cm. Or $${g} \\times ${p} = ${g * p}$ et $${g + 1} \\times ${p} = ${(g + 1) * p}$, avec $${g * p} \\leqslant ${X} < ${(g + 1) * p}$ : on peut faire au plus $${g}$ glissements.\n**Conclusion :** avec le premier motif, on place au maximum $${g} + 1 = ${n}$ motifs.`,
+            _v: { k: '4G3.friseNb', L, l, p }
+          });
+        },
+        () => {
+          // Problème de pavage : carreler un mur (conversion puis dénombrement).
+          const TAI = [10, 15, 20, 25, 30, 40, 50];
+          let a, b, m, k;
+          do { a = this.randChoice(TAI); b = this.randChoice(TAI); m = this.randInt(6, 20); k = this.randInt(4, 15); } while (a === b || a * m > 600 || b * k > 300 || b * k < 120);
+          const L = a * m, H = b * k;
+          return Q({
+            title: 'Défi : carreler un mur',
+            statement: `On veut recouvrir un mur rectangulaire de $${this._h5_n(L / 100)}$ m de long et de $${this._h5_n(H / 100)}$ m de haut, sans trou ni chevauchement, avec des carreaux rectangulaires de $${a}$ cm de large et de $${b}$ cm de haut. Tous les carreaux sont obtenus à partir d'un premier carreau par des translations.\n**Combien faut-il de carreaux ?**`,
+            answer: String(m * k),
+            hint1: 'Une translation ne tourne pas les carreaux. Convertis les dimensions du mur en cm, puis cherche combien de carreaux tiennent sur une rangée et combien de rangées il y a.',
+            hint2: `En cm, le mur mesure $${L}$ de long et $${H}$ de haut. Sur une rangée, il tient $${L} \\div ${a}$ carreaux.`,
+            solution: `**Étape 1 (conversion).** Le mur mesure $${L}$ cm de long et $${H}$ cm de haut.\n**Étape 2.** Sur une rangée, il tient $${L} \\div ${a} = ${m}$ carreaux, et il y a $${H} \\div ${b} = ${k}$ rangées.\n**Conclusion :** il faut $${m} \\times ${k} = ${m * k}$ carreaux.`,
+            _v: { k: '4G3.pavageNb', L, H, a, b }
+          });
+        }
+      ]
+    };
+    return T[t];
+  }
+});

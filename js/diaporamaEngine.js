@@ -254,6 +254,16 @@ window.MathsDiaporama = {
       }
     }
 
+    // Exercices des chapitres cochés, chargés à la demande
+    const app = window.MathsApp;
+    if (app && typeof app.areChaptersReady === 'function' && !app.areChaptersReady(chapters, ['exercices'])) {
+      return app.whenChaptersReady(chapters, ['exercices'], () => {
+        // Fenêtre fermée pendant le chargement : pas de minuteur lancé dans le vide
+        const modal = document.getElementById('diaporama-modal');
+        if (modal && modal.style.display !== 'none') this.start(false);
+      });
+    }
+
     const countSelect = document.getElementById('diapo-count-select');
     const count = countSelect ? parseInt(countSelect.value, 10) : 5;
 

@@ -379,6 +379,21 @@ window.MathsGenerators = {
   },
 
   /**
+   * Ajoute des générateurs du collège (js/randomGenerators.js, ou ses morceaux de js/chapitres/).
+   * Filet de sécurité typographique : chaque generate<id> passe par _polishQuestion
+   * (signes « + - », coefficient 1, exposant 1, virgule décimale française).
+   */
+  registerCollege(methods) {
+    const G = this;
+    Object.keys(methods).forEach((key) => {
+      const original = methods[key];
+      G[key] = /^generate\w+$/.test(key)
+        ? function (...args) { return G._polishQuestion(original.apply(this, args)); }
+        : original;
+    });
+  },
+
+  /**
    * Chapitres du collège servis par js/randomGenerators.js (generate<id>), dans l'ordre de l'ancien aiguillage.
    */
   COLLEGE_CHAPTERS: [
@@ -423,6 +438,11 @@ window.MathsGenerators = {
     // Chapitres du collège (5e, 4e, 3e) : générateurs de js/randomGenerators.js, chargé à la demande
     // avec ces niveaux et déjà passés par le filet _polishQuestion lors de leur enregistrement.
     const collegeGen = this.COLLEGE_CHAPTERS.includes(chapterId) ? this['generate' + chapterId] : null;
+    if (collegeGen === undefined) {
+      // Morceau du chapitre pas encore chargé (js/dataLoader.js) : jamais un exercice d'un autre chapitre à la place
+      console.error(`[Générateurs] Chapitre ${chapterId} non chargé`);
+      return null;
+    }
     switch (typeof collegeGen === 'function' ? 'college' : 'other') {
       case 'college': q = collegeGen.call(this, resolvedTier, mastery); break;
 
