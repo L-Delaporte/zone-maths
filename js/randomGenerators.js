@@ -17,7 +17,17 @@
 // registerCollege (js/generatorsCore.js) fait passer chaque generate<id> par _polishQuestion.
 // scripts/build_chapters.js en tire les morceaux par chapitre : une fonction propre à un chapitre porte
 // son identifiant dans son nom, une fonction partagée n'en porte aucun.
-window.MathsGenerators.registerCollege({
+// Repli : juste après une mise en ligne, un visiteur peut avoir encore en cache un generatorsCore.js plus ancien,
+// sans registerCollege ; l'enregistrement se fait alors ici, à l'identique.
+(window.MathsGenerators.registerCollege || function (methods) {
+  const G = this;
+  Object.keys(methods).forEach((key) => {
+    const original = methods[key];
+    G[key] = /^generate\w+$/.test(key)
+      ? function (...args) { return G._polishQuestion(original.apply(this, args)); }
+      : original;
+  });
+}).call(window.MathsGenerators, {
 
   getPythagoreanTriple(allowDecimals = true) {
     // Triplets « raisonnables » pour le collège : hypoténuse ≤ 60 (≤ 30 avec un facteur décimal),

@@ -47,6 +47,7 @@ En 5e, 4e et 3e, ouvrir un chapitre ne télécharge que ce chapitre (30 à 50 Ko
 - Le reste de la classe est ensuite mis en cache en arrière-plan, sans être exécuté ; jamais en économie de données ni en 2G. Les devoirs n'en font partie que si le site est installé comme application.
 - Un écran qui utilise les données d'un chapitre passe par `whenChaptersReady(ids, morceaux, fn)` (`js/app.js`).
 - Dans `js/randomGenerators.js`, une fonction propre à un chapitre porte son identifiant dans son nom, une fonction partagée n'en porte aucun : `build_chapters.js` s'arrête si un chapitre appelle le code d'un autre.
+- GitHub Pages ignore `?v=` : juste après une mise en ligne, un élève peut recevoir un morceau récent avec un `commun.js` plus ancien. Ne pas renommer ni changer le sens d'une fonction partagée sans garder l'ancienne pendant une version.
 
 ## Commandes
 

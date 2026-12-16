@@ -101,6 +101,29 @@ for (const [level, pack] of Object.entries(packs)) {
   expect(only.testErrors.length === 1, `${level} : le chapitre non chargé doit être signalé en console`);
 }
 
+// --- Le reste du site (moteurs, outils, événements) ne peut compter que sur ce que contient chaque commun.js ---
+{
+  const bare = newSite([]);
+  const full = newSite(['js/randomGenerators.js']);
+  const college = Object.keys(full.MathsGenerators).filter(k => !(k in bare.MathsGenerators));
+  const commonOf = Object.keys(packs).map(level => new Set(Object.keys(newSite([`${OUT_DIR}/${level}/commun.js`]).MathsGenerators)));
+  const levelFiles = new Set(Object.values(bundles).flat().map(u => u.split('?')[0]));
+  const outside = ['js', 'js/app', 'js/data'].flatMap(d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js')).map(f => `${d}/${f}`)).filter(f => !levelFiles.has(f));
+  expect(college.length > 400 && outside.some(f => /seasonalGenerators\.js$/.test(f)), 'liste des appels extérieurs incomplète');
+  for (const f of outside) {
+    const words = new Set(read(f).match(/\w+/g) || []);
+    const missing = college.filter(k => words.has(k) && !commonOf.every(c => c.has(k)))
+      .filter(k => !(f === 'js/generatorsCore.js' && k === 'generateN1')); // dernier repli, appelé seulement s'il est chargé
+    expect(!missing.length, `${f} utilise des fonctions absentes d'une classe découpée : ${missing.join(', ')}`);
+  }
+
+  // Ancien generatorsCore.js encore en cache (sans registerCollege) : le fichier complet s'enregistre seul
+  const old = newSite([]);
+  delete old.MathsGenerators.registerCollege;
+  script('js/randomGenerators.js').runInContext(old);
+  expect(JSON.stringify(draws(old, '5N1')) === JSON.stringify(draws(full, '5N1')), 'randomGenerators.js avec un ancien generatorsCore.js');
+}
+
 // --- Chargeur, avec un navigateur minimal ---
 function newLoader({ connection, installed = false } = {}) {
   const win = createSandbox();
