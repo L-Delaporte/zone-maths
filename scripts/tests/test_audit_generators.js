@@ -201,6 +201,10 @@ resetHistory();
   }
   check(ritCalc === 0, `rituel 3e : ${ritCalc} question(s) demandant une calculatrice`);
   check(lastTiers > firstTiers, 'rituel 3e : la série ne monte plus en palier');
+  // G2 au palier 1 : près d'une question sur deux demande un arrondi, le rituel n'en garde aucune
+  let g2Low = 0;
+  for (let k = 0; k < 800; k++) if (T.needsCalculator(G.pickRitualQuestion('G2', 1))) g2Low++;
+  check(g2Low === 0, `rituel G2 (palier 1) : ${g2Low} question(s) sur 800 demandant une calculatrice`);
   // G2 au palier 3 : toujours un arrondi ; le rituel doit redescendre (au plus un échec sur 30, tirage aléatoire)
   let g2Calc = 0;
   for (let k = 0; k < 30; k++) {

@@ -679,9 +679,10 @@ window.MathsGenerators = {
     const calc = q => (this._ritualNeedsCalculator(q) ? 1 : 0);
     candidates.sort((a, b) => (calc(a) - calc(b)) || (this._ritualLength(a) - this._ritualLength(b)));
     if (calc(candidates[0])) {
-      // Sans calculatrice avant tout : paliers plus bas, en acceptant un énoncé plus long
-      for (let t = start - 2; t >= 1; t--) {
-        for (let k = 0; k < 6; k++) {
+      // Sans calculatrice avant tout : paliers plus bas (ou encore le palier 1), en acceptant un énoncé plus long.
+      // En G2, presque une question de palier 1 sur deux demande un arrondi : il faut beaucoup d'essais.
+      for (let t = Math.max(1, start - 1); t >= 1; t--) {
+        for (let k = 0; k < 24; k++) {
           let q = null;
           try { q = this.generateForChapter(chapterId, t); } catch (e) { q = null; }
           if (q && q.statement && !(used && used.has(q.statement)) && !this._ritualNeedsCalculator(q)) return q;

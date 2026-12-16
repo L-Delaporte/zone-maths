@@ -252,7 +252,9 @@ _L3GDF_green() {
     const h2 = `Ici $\\partial_x Q - \\partial_y P = ${w}$ est constant : il reste à faire intervenir l'aire du domaine et le sens de parcours.`;
     const fin = direct ? 'Le sens est direct, la formule s\'applique telle quelle.' : 'Le sens est indirect, ce qui change le signe.';
     if (Math.random() < 0.5) {
-      const m = this.randInt(1, 6), n = this.randInt(1, 6), ans = s * w * m * n;
+      let m, n;
+      do { m = this.randInt(1, 6); n = this.randInt(1, 6); } while (m * n === 1);
+      const ans = s * w * m * n;
       return this._L23_mcq('L3-GDF', 4, 'Formule de Green-Riemann',
         'Calculer une circulation par la formule de Green-Riemann',
         `Soient ${om} et $\\gamma$ le bord du rectangle $[0 ; ${m}] \\times [0 ; ${n}]$, parcouru dans le sens ${sens}. Calculer $\\oint_\\gamma \\omega$.`,
