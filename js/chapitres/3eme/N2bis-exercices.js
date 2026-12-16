@@ -9,7 +9,6 @@ generateN2bis(tier = 1, mastery = 0) {
     });
   },
 _h3a_N2bis_fill1(t) {
-    // Factorisation par un facteur imposé (parfois négatif) ; saisie de la forme factorisée.
     let k, a, b;
     do { k = this.randInt(2, 9) * (this.randInt(1, 3) === 1 ? -1 : 1); a = this.randInt(1, 9); b = this.randInt(-9, 9, [0]); } while (this.gcd(a, Math.abs(b)) !== 1);
     const E = this.formatPoly([k * a, k * b]), R = this.formatPoly([a, b]);
@@ -45,7 +44,7 @@ _h3a_N2bis_check1(t) {
     do { k = this.randInt(2, 9); a = this.randInt(1, 6); b = this.randInt(2, 9); } while (this.gcd(a, b) !== 1);
     const s = this.randChoice([1, -1]);
     const left = this.formatPoly([k * a, s * k * b]);
-    const err = this.randChoice([0, 0, 0, 1, 2, 3]); // vrai une fois sur deux
+    const err = this.randChoice([0, 0, 0, 1, 2, 3]);
     let right, ok, why;
     if (err === 0) { right = `${k}(${this.formatPoly([a, s * b])})`; ok = true; why = `En développant : $${k} \\times ${this.formatCoef(a)}x = ${this.formatCoef(k * a)}x$ et $${k} \\times ${this._h3a_p(s * b)} = ${s * k * b}$ : on retrouve bien l'expression.`; }
     else if (err === 1) { right = `${k}(${this.formatPoly([a, s * k * b])})`; ok = false; why = `En développant $${right}$, on obtient $${this.formatPoly([k * a, s * k * k * b])}$ et non $${left}$ : le terme constant n'a pas été divisé par $${k}$.`; }
@@ -64,7 +63,7 @@ _h3a_N2bis_check1(t) {
   },
 _h3a_N2bis_sq2(t) {
     let m, p;
-    do { m = this.randInt(1, 9); p = this.randInt(1, 12); } while (this.gcd(m, p) !== 1); // factorisation complète
+    do { m = this.randInt(1, 9); p = this.randInt(1, 12); } while (this.gcd(m, p) !== 1);
     const fc = this.formatCoef(m);
     const lhs = `${m * m === 1 ? '' : m * m}x^2 - ${p * p}`;
     return {
@@ -110,9 +109,8 @@ _h3a_N2bis_mono2(t) {
     };
   },
 _h3a_N2bis_inv2(t) {
-    // Différence de carrés « inversée » : p² − m²x² (le terme en x² est soustrait).
     let m, p;
-    do { m = this.randInt(1, 9); p = this.randInt(2, 12); } while (this.gcd(m, p) !== 1); // factorisation complète
+    do { m = this.randInt(1, 9); p = this.randInt(2, 12); } while (this.gcd(m, p) !== 1);
     const fc = this.formatCoef(m);
     const lhs = `${p * p} - ${m * m === 1 ? '' : m * m}x^2`;
     return {
@@ -134,7 +132,6 @@ _h3a_N2bis_fac3(t) {
       m = c + s * e; p = d + s * f;
     } while (this.gcd(a, Math.abs(b)) !== 1 || m <= 0 || p === 0 || this.gcd(m, Math.abs(p)) !== 1 || (c === e && d === f));
     const F = `(${this.formatPoly([a, b])})`, G = `(${this.formatPoly([c, d])})`, H = `(${this.formatPoly([e, f])})`;
-    // Le facteur commun n'est pas toujours écrit en premier : on varie sa position dans chaque terme.
     const pos = this.randInt(0, 3);
     const T1 = pos & 1 ? `${G}${F}` : `${F}${G}`, T2 = pos & 2 ? `${H}${F}` : `${F}${H}`;
     return {
@@ -171,7 +168,6 @@ _h3a_N2bis_hid3(t) {
     } while (this.gcd(a, Math.abs(b)) !== 1 || this.gcd(c, Math.abs(d + s)) !== 1);
     const F = `(${this.formatPoly([a, b])})`, G = `(${this.formatPoly([c, d])})`;
     const p = d + s;
-    // Trois dispositions : F·G ± F, G·F ± F, et (pour une somme) F + F·G.
     const lay = s > 0 ? this.randInt(0, 2) : this.randInt(0, 1);
     const expr = lay === 2 ? `${F} + ${F}${G}` : `${lay === 1 ? G + F : F + G} ${s > 0 ? '+' : '-'} ${F}`;
     const step = lay === 2 ? `${F} \\times 1 + ${F}${G} = ${F}\\left[1 + ${this.formatPoly([c, d])}\\right]` : `${lay === 1 ? G + F : F + G} ${s > 0 ? '+' : '-'} ${F} \\times 1 = ${F}\\left[${this.formatPoly([c, d])} ${s > 0 ? '+' : '-'} 1\\right]`;
@@ -187,8 +183,6 @@ _h3a_N2bis_hid3(t) {
     };
   },
 _h3a_N2bis_whole3(t) {
-    // Factorisation complète sans forme imposée : saisie de l'expression factorisée entière.
-    // E = T1 ± T2 où chaque terme contient le facteur commun F = (ax + b), écrit en premier ou en second.
     const kind = this.randChoice(['sum', 'diff', 'one', 'sq']);
     let a, b, c, d, e, f, s, sqFirst, U, W, m, p;
     do {
@@ -196,7 +190,6 @@ _h3a_N2bis_whole3(t) {
       c = this.randInt(1, 6); d = this.randInt(-9, 9, [0]); e = this.randInt(1, 6); f = this.randInt(-9, 9, [0]);
       s = kind === 'sum' ? 1 : kind === 'diff' ? -1 : this.randChoice([1, -1]);
       sqFirst = this.randChoice([true, false]);
-      // Reste dans le crochet : U + s × W
       if (kind === 'sum' || kind === 'diff') { U = [c, d]; W = [e, f]; }
       else if (kind === 'one') { U = [c, d]; W = [0, 1]; }
       else { U = sqFirst ? [a, b] : [c, d]; W = sqFirst ? [c, d] : [a, b]; }
@@ -229,8 +222,6 @@ _h3a_N2bis_whole3(t) {
 _h3a_N2bis_solve4(t) {
     let a, b, c, d;
     do { a = this.randInt(2, 6); c = this.randInt(1, 5); b = this.randInt(-9, 9, [0]); d = this.randInt(-9, 9, [0]); } while (a === c || (b - d) === 0 || (b + d) === 0 || b * c === a * d);
-    // b·c = a·d donnerait deux racines confondues (une seule solution) : exclu.
-    // (ax+b)^2 - (cx+d)^2 = [(a-c)x + (b-d)][(a+c)x + (b+d)]
     const s1 = [-(b - d), a - c], s2 = [-(b + d), a + c];
     const v1 = s1[0] / s1[1], v2 = s2[0] / s2[1];
     const big = v1 >= v2 ? s1 : s2, small = v1 >= v2 ? s2 : s1;
@@ -246,12 +237,10 @@ _h3a_N2bis_solve4(t) {
     };
   },
 _h3a_N2bis_brevet4(t) {
-    // Enchaînement : développer, factoriser, résoudre E = 0. On demande les deux solutions.
     let a, b, c, d, s, sqFirst, m, p;
     do {
       a = this.randInt(1, 5); b = this.randInt(-9, 9, [0]); c = this.randInt(1, 5); d = this.randInt(-9, 9, [0]);
       s = this.randChoice([1, -1]); sqFirst = this.randChoice([true, false]);
-      // E = F² + s·F·G (sqFirst) ou E = F·G + s·F², F = ax + b, G = cx + d
       m = sqFirst ? a + s * c : c + s * a; p = sqFirst ? b + s * d : d + s * b;
     } while (this.gcd(a, Math.abs(b)) !== 1 || m === 0 || m * b === a * p || (a === c && b === d) || this.gcd(Math.abs(m), Math.abs(p)) !== 1);
     const fp = x => this.formatPoly(x);
@@ -259,8 +248,7 @@ _h3a_N2bis_brevet4(t) {
     const op = s > 0 ? '+' : '-';
     const GF = this.randChoice([true, false]) ? `${F}${G}` : `${G}${F}`;
     const expr = sqFirst ? `${F}^2 ${op} ${GF}` : `${GF} ${op} ${F}^2`;
-    // Forme développée (pour la solution)
-    const k = sqFirst ? 1 : s, l = sqFirst ? s : 1; // E = k·F² + l·F·G
+    const k = sqFirst ? 1 : s, l = sqFirst ? s : 1;
     const dev = [k * a * a + l * a * c, k * 2 * a * b + l * (a * d + b * c), k * b * b + l * b * d];
     const r1 = [-b, a], r2 = [-p, m];
     const lo = r1[0] / r1[1] <= r2[0] / r2[1] ? r1 : r2, hi = lo === r1 ? r2 : r1;
@@ -278,10 +266,9 @@ _h3a_N2bis_brevet4(t) {
   },
 _h3a_N2bis_hidden4(t) {
     let a, c, d, s;
-    do { a = this.randInt(1, 9); c = this.randInt(1, 5); d = this.randInt(-9, 9, [0]); s = this.randChoice([1, -1]); } // facteur (x + s a)
+    do { a = this.randInt(1, 9); c = this.randInt(1, 5); d = this.randInt(-9, 9, [0]); s = this.randChoice([1, -1]); }
     while (d === s * a);
     const m = 1 + c, p = -s * a + d;
-    // Le second facteur peut encore contenir un nombre en facteur (ex. 5x − 5 = 5(x − 1)) : il faut aller jusqu'au bout.
     const g = this.gcd(m, Math.abs(p));
     const X = `(${this.formatPoly([1, s * a])})`, R = this.formatPoly([m, p]), Rg = this.formatPoly([m / g, p / g]);
     const fin = g > 1 ? `${g}${X}(${Rg})` : `${X}(${R})`;
@@ -298,11 +285,8 @@ _h3a_N2bis_hidden4(t) {
   },
 _h3a_origN2bis(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
-      // Palier 1 : Socle (Facteur commun évident : k, x, kx, et piège du 1)
       const subType = this.randChoice(['facteur_k', 'facteur_x', 'facteur_kx', 'piege_un']);
-
       if (subType === 'facteur_k') {
         const k = this.randInt(2, 12);
         const a = this.randInt(2, 9);
@@ -427,9 +411,7 @@ _h3a_origN2bis(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 2) {
-      // Palier 2 : Guidé (Différence de deux carrés a² - b² = (a-b)(a+b))
       const subType = this.randChoice(['carre_x', 'carre_ax', 'carre_inv']);
-
       if (subType === 'carre_x') {
         const b = this.randInt(2, 16);
         const b2 = b * b;
@@ -516,34 +498,27 @@ _h3a_origN2bis(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 3) {
-      // Palier 3 : Facteur commun parenthèse (ax+b)
       let a, b;
       do { a = this.randInt(1, 6); b = this.randInt(1, 9); } while (this.gcd(a, b) !== 1);
       const signB = this.randChoice(['+', '-']);
       const bVal = signB === '+' ? b : -b;
       const commonStr = `${a === 1 ? '' : a}x ${signB} ${b}`;
-      // Factorisation complète : la parenthèse restante doit être primitive (pgcd des coefficients = 1), sans constante nulle.
       const bad = (m, p) => p === 0 || this.gcd(Math.abs(m), Math.abs(p)) !== 1;
-
       const op = this.randChoice(['plus', 'moins', 'carre']);
-
       if (op === 'plus') {
         const c = this.randInt(1, 6);
         const d = this.randInt(1, 9);
         const signD = this.randChoice(['+', '-']);
         const dVal = signD === '+' ? d : -d;
-
         const e = this.randInt(1, 6);
         const f = this.randInt(1, 9);
         const signF = this.randChoice(['+', '-']);
         const fVal = signF === '+' ? f : -f;
-
         const sumCoeffX = c + e;
         const sumConst = dVal + fVal;
         if (bad(sumCoeffX, sumConst) || (c === e && dVal === fVal)) return this._h3a_origN2bis(tier, mastery);
         const reducedP2 = `${this.formatPoly([sumCoeffX, sumConst])}`;
         const correctStr = `$(${commonStr})(${reducedP2})$`;
-
         return {
           chapterId: 'N2bis',
           tier: 3,
@@ -572,21 +547,17 @@ _h3a_origN2bis(tier = 1, mastery = 0) {
         const d = this.randInt(1, 9);
         const signD = this.randChoice(['+', '-']);
         const dVal = signD === '+' ? d : -d;
-
         const e = this.randInt(1, c - 1);
         const f = this.randInt(1, 9);
         const signF = this.randChoice(['+', '-']);
         const fVal = signF === '+' ? f : -f;
-
         const diffCoeffX = c - e;
         const diffConst = dVal - fVal;
         if (bad(diffCoeffX, diffConst) || dVal + fVal === diffConst) return this._h3a_origN2bis(tier, mastery);
         const reducedP2 = `${this.formatPoly([diffCoeffX, diffConst])}`;
         const correctStr = `$(${commonStr})(${reducedP2})$`;
-        // Piège classique : oublier de changer le signe de fVal
         const wrongConst = dVal + fVal;
         const wrongP2 = `${this.formatPoly([diffCoeffX, wrongConst])}`;
-
         return {
           chapterId: 'N2bis',
           tier: 3,
@@ -615,13 +586,11 @@ _h3a_origN2bis(tier = 1, mastery = 0) {
         const d = this.randInt(1, 9);
         const signD = this.randChoice(['+', '-']);
         const dVal = signD === '+' ? d : -d;
-
         const sumCoeffX = a + c;
         const sumConst = bVal + dVal;
         if (bad(sumCoeffX, sumConst) || (c === a && dVal === bVal) || bVal - dVal === sumConst) return this._h3a_origN2bis(tier, mastery);
         const reducedP2 = `${this.formatPoly([sumCoeffX, sumConst])}`;
         const correctStr = `$(${commonStr})(${reducedP2})$`;
-
         return {
           chapterId: 'N2bis',
           tier: 3,
@@ -646,9 +615,7 @@ _h3a_origN2bis(tier = 1, mastery = 0) {
         };
       }
     } else {
-      // Palier 4 : DÉFI SECONDE (Différence de deux carrés complexe : (ax+b)² - c² ou (ax+b)² - (cx+d)²)
       const subType = this.randChoice(['carre_moins_const', 'carre_moins_carre']);
-
       if (subType === 'carre_moins_const') {
         const a = this.randInt(2, 7);
         const b = this.randInt(1, 9);
@@ -656,15 +623,12 @@ _h3a_origN2bis(tier = 1, mastery = 0) {
         const bVal = signB === '+' ? b : -b;
         const c = this.randInt(2, 12);
         const c2 = c * c;
-
         const part1Const = bVal - c;
         const part2Const = bVal + c;
-        // Factorisation complète : aucun des deux facteurs ne doit contenir de facteur numérique commun.
         if (this.gcd(a, Math.abs(part1Const)) !== 1 || this.gcd(a, Math.abs(part2Const)) !== 1) return this._h3a_origN2bis(tier, mastery);
         const part1Str = `${this.formatPoly([a, part1Const])}`;
         const part2Str = `${this.formatPoly([a, part2Const])}`;
         const correctStr = `$(${part1Str})(${part2Str})$`;
-
         return {
           chapterId: 'N2bis',
           tier: 4,
@@ -693,29 +657,20 @@ _h3a_origN2bis(tier = 1, mastery = 0) {
         const b = this.randInt(1, 9);
         const signB = this.randChoice(['+', '-']);
         const bVal = signB === '+' ? b : -b;
-
         const c = this.randInt(1, a - 1);
         const d = this.randInt(1, 9);
         const signD = this.randChoice(['+', '-']);
         const dVal = signD === '+' ? d : -d;
-
-        // u = ax + b, v = cx + d
-        // u - v = (a-c)x + (b - d)
-        // u + v = (a+c)x + (b + d)
         const part1X = a - c;
         const part1Const = bVal - dVal;
         const part2X = a + c;
         const part2Const = bVal + dVal;
         if (part1Const === 0 || part2Const === 0 || this.gcd(part1X, Math.abs(part1Const)) !== 1 || this.gcd(part2X, Math.abs(part2Const)) !== 1) return this._h3a_origN2bis(tier, mastery);
-
         const part1Str = `${this.formatPoly([part1X, part1Const])}`;
         const part2Str = `${this.formatPoly([part2X, part2Const])}`;
         const correctStr = `$(${part1Str})(${part2Str})$`;
-
-        // Distracteur classique : erreur de signe dans u - v
         const wrongPart1Const = bVal + dVal;
         const wrongPart1Str = `${this.formatPoly([part1X, wrongPart1Const])}`;
-
         return {
           chapterId: 'N2bis',
           tier: 4,
@@ -743,3 +698,4 @@ _h3a_origN2bis(tier = 1, mastery = 0) {
     }
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["N2bis"] = true;

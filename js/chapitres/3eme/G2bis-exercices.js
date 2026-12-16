@@ -1,5 +1,259 @@
 // Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
+buildRightTriangleSvg({
+    name = "ABC",
+    right = "A",
+    hyp = "BC",
+    s1 = "AB",
+    s2 = "AC",
+    lenHyp = null,
+    lenS1 = null,
+    lenS2 = null,
+    unknown = null,
+    showRightAngle = true,
+    unit = "cm",
+    orientation = 0
+  }) {
+    let o1 = hyp.replace(right, '')[0] || 'B';
+    let o2 = hyp.replace(right, '').replace(o1, '')[0] || 'C';
+    if (s1 && s1.includes(o2)) {
+      const tmp = o1;
+      o1 = o2;
+      o2 = tmp;
+    }
+    const w = 270;
+    const h = 175;
+    const ori = (orientation !== undefined && orientation !== null) ? orientation : this.randInt(0, 3);
+    let rPt, o1Pt, o2Pt;
+    let rLabel, o1Label, o2Label;
+    let s1LabelPt, s2LabelPt, hypLabelPt;
+    let raSquare;
+    if (ori === 0) {
+      rPt = { x: 50, y: 135 };
+      o1Pt = { x: 220, y: 135 };
+      o2Pt = { x: 50, y: 35 };
+      rLabel = { x: 34, y: 152 };
+      o1Label = { x: 236, y: 140 };
+      o2Label = { x: 50, y: 22 };
+      s1LabelPt = { x: 135, y: 154 };
+      s2LabelPt = { x: 28, y: 85 };
+      hypLabelPt = { x: 148, y: 75 };
+      raSquare = "M 50,123 L 62,123 L 62,135";
+    } else if (ori === 1) {
+      rPt = { x: 220, y: 135 };
+      o1Pt = { x: 50, y: 135 };
+      o2Pt = { x: 220, y: 35 };
+      rLabel = { x: 236, y: 152 };
+      o1Label = { x: 34, y: 140 };
+      o2Label = { x: 220, y: 22 };
+      s1LabelPt = { x: 135, y: 154 };
+      s2LabelPt = { x: 242, y: 85 };
+      hypLabelPt = { x: 122, y: 75 };
+      raSquare = "M 220,123 L 208,123 L 208,135";
+    } else if (ori === 2) {
+      rPt = { x: 50, y: 40 };
+      o1Pt = { x: 220, y: 40 };
+      o2Pt = { x: 50, y: 140 };
+      rLabel = { x: 34, y: 28 };
+      o1Label = { x: 236, y: 44 };
+      o2Label = { x: 48, y: 158 };
+      s1LabelPt = { x: 135, y: 24 };
+      s2LabelPt = { x: 28, y: 90 };
+      hypLabelPt = { x: 148, y: 104 };
+      raSquare = "M 50,52 L 62,52 L 62,40";
+    } else {
+      rPt = { x: 220, y: 40 };
+      o1Pt = { x: 50, y: 40 };
+      o2Pt = { x: 220, y: 140 };
+      rLabel = { x: 236, y: 28 };
+      o1Label = { x: 34, y: 44 };
+      o2Label = { x: 220, y: 158 };
+      s1LabelPt = { x: 135, y: 24 };
+      s2LabelPt = { x: 242, y: 90 };
+      hypLabelPt = { x: 122, y: 104 };
+      raSquare = "M 220,52 L 208,52 L 208,40";
+    }
+    const uSuffix = unit ? ` ${unit}` : '';
+    const textHyp = (unknown === 'hyp' || lenHyp === '?') ? `?${uSuffix}` : (lenHyp !== null ? `${lenHyp}${uSuffix}` : '');
+    const textS1 = (unknown === 's1' || lenS1 === '?') ? `?${uSuffix}` : (lenS1 !== null ? `${lenS1}${uSuffix}` : '');
+    const textS2 = (unknown === 's2' || lenS2 === '?') ? `?${uSuffix}` : (lenS2 !== null ? `${lenS2}${uSuffix}` : '');
+    let highlightPath = '';
+    if (unknown === 'hyp' || lenHyp === '?') {
+      highlightPath = `<line x1="${o1Pt.x}" y1="${o1Pt.y}" x2="${o2Pt.x}" y2="${o2Pt.y}" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round" />`;
+    } else if (unknown === 's1' || lenS1 === '?') {
+      highlightPath = `<line x1="${rPt.x}" y1="${rPt.y}" x2="${o1Pt.x}" y2="${o1Pt.y}" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round" />`;
+    } else if (unknown === 's2' || lenS2 === '?') {
+      highlightPath = `<line x1="${rPt.x}" y1="${rPt.y}" x2="${o2Pt.x}" y2="${o2Pt.y}" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round" />`;
+    }
+    return `<div class="geo-figure-wrapper" style="text-align:center; margin:12px 0;">\n` +
+      `<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="max-width:270px; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg">\n` +
+      `  <polygon points="${rPt.x},${rPt.y} ${o1Pt.x},${o1Pt.y} ${o2Pt.x},${o2Pt.y}" fill="rgba(59, 130, 246, 0.05)" stroke="var(--text-main, #334155)" stroke-width="2" stroke-linejoin="round" />\n` +
+      (highlightPath ? `  ${highlightPath}\n` : '') +
+      (showRightAngle ? `  <path d="${raSquare}" fill="rgba(37, 99, 235, 0.15)" stroke="var(--primary, #2563eb)" stroke-width="1.8" />\n` : '') +
+      `  <text x="${rLabel.x}" y="${rLabel.y}" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--text-main, #0f172a)">${right}</text>\n` +
+      `  <text x="${o1Label.x}" y="${o1Label.y}" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--text-main, #0f172a)">${o1}</text>\n` +
+      `  <text x="${o2Label.x}" y="${o2Label.y}" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--text-main, #0f172a)">${o2}</text>\n` +
+      (textS1 ? `  ${this.buildSvgPill(s1LabelPt.x, s1LabelPt.y, textS1, unknown === 's1' || lenS1 === '?')}\n` : '') +
+      (textS2 ? `  ${this.buildSvgPill(s2LabelPt.x, s2LabelPt.y, textS2, unknown === 's2' || lenS2 === '?')}\n` : '') +
+      (textHyp ? `  ${this.buildSvgPill(hypLabelPt.x, hypLabelPt.y, textHyp, unknown === 'hyp' || lenHyp === '?')}\n` : '') +
+      `</svg>\n</div>\n\n`;
+  },
+buildThalesEmboiteSvg({
+    A = "A", B = "B", C = "C", M = "M", N = "N",
+    lengths = {},
+    unit = "cm"
+  }) {
+    const w = 290;
+    const h = 195;
+    const uSuffix = unit ? ` ${unit}` : '';
+    const pA = { x: 140, y: 26 };
+    const pB = { x: 38, y: 165 };
+    const pC = { x: 252, y: 165 };
+    const t = 0.44;
+    const pM = { x: Math.round(pA.x + t * (pB.x - pA.x)), y: Math.round(pA.y + t * (pB.y - pA.y)) };
+    const pN = { x: Math.round(pA.x + t * (pC.x - pA.x)), y: Math.round(pA.y + t * (pC.y - pA.y)) };
+    const fmt = (v) => {
+      if (v === null || v === undefined) return null;
+      if (v === '?' || v === '? cm' || v === 'x') return String(v);
+      return `${v}${uSuffix}`;
+    };
+    const isUnk = (v) => v === '?' || v === '? cm' || v === 'x';
+    const pills = [];
+    if (lengths.AM !== undefined && lengths.AM !== null) {
+      pills.push(this.buildSvgPill(102, 52, fmt(lengths.AM), isUnk(lengths.AM)));
+    }
+    if (lengths.MB !== undefined && lengths.MB !== null) {
+      pills.push(this.buildSvgPill(54, 126, fmt(lengths.MB), isUnk(lengths.MB)));
+    }
+    if (lengths.AB !== undefined && lengths.AB !== null) {
+      pills.push(`
+        <g>
+          <line x1="22" y1="${pA.y + 4}" x2="22" y2="${pB.y}" stroke="var(--primary, #2563eb)" stroke-width="1.2" stroke-dasharray="2,2" />
+          <line x1="17" y1="${pA.y + 4}" x2="27" y2="${pA.y + 4}" stroke="var(--primary, #2563eb)" stroke-width="1.2" />
+          <line x1="17" y1="${pB.y}" x2="27" y2="${pB.y}" stroke="var(--primary, #2563eb)" stroke-width="1.2" />
+          ${this.buildSvgPill(22, 95, fmt(lengths.AB), isUnk(lengths.AB))}
+        </g>
+      `);
+    }
+    if (lengths.AN !== undefined && lengths.AN !== null) {
+      pills.push(this.buildSvgPill(176, 52, fmt(lengths.AN), isUnk(lengths.AN)));
+    }
+    if (lengths.NC !== undefined && lengths.NC !== null) {
+      pills.push(this.buildSvgPill(228, 126, fmt(lengths.NC), isUnk(lengths.NC)));
+    }
+    if (lengths.AC !== undefined && lengths.AC !== null) {
+      pills.push(`
+        <g>
+          <line x1="268" y1="${pA.y + 4}" x2="268" y2="${pC.y}" stroke="var(--primary, #2563eb)" stroke-width="1.2" stroke-dasharray="2,2" />
+          <line x1="263" y1="${pA.y + 4}" x2="273" y2="${pA.y + 4}" stroke="var(--primary, #2563eb)" stroke-width="1.2" />
+          <line x1="263" y1="${pC.y}" x2="273" y2="${pC.y}" stroke="var(--primary, #2563eb)" stroke-width="1.2" />
+          ${this.buildSvgPill(268, 95, fmt(lengths.AC), isUnk(lengths.AC))}
+        </g>
+      `);
+    }
+    if (lengths.MN !== undefined && lengths.MN !== null) {
+      pills.push(this.buildSvgPill(140, pM.y - 14, fmt(lengths.MN), isUnk(lengths.MN)));
+    }
+    if (lengths.BC !== undefined && lengths.BC !== null) {
+      pills.push(this.buildSvgPill(145, pB.y + 17, fmt(lengths.BC), isUnk(lengths.BC)));
+    }
+    return `<div class="geo-figure-wrapper" style="text-align:center; margin:12px 0;">\n` +
+      `<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="max-width:280px; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg">\n` +
+      `  <polygon points="${pA.x},${pA.y} ${pB.x},${pB.y} ${pC.x},${pC.y}" fill="rgba(59, 130, 246, 0.04)" stroke="var(--text-main, #334155)" stroke-width="2" stroke-linejoin="round" />\n` +
+      `  <line x1="${pM.x}" y1="${pM.y}" x2="${pN.x}" y2="${pN.y}" stroke="var(--primary, #2563eb)" stroke-width="2.2" stroke-linecap="round" />\n` +
+      `  <circle cx="${pA.x}" cy="${pA.y}" r="3" fill="var(--primary, #2563eb)" />\n` +
+      `  <circle cx="${pB.x}" cy="${pB.y}" r="3" fill="var(--primary, #2563eb)" />\n` +
+      `  <circle cx="${pC.x}" cy="${pC.y}" r="3" fill="var(--primary, #2563eb)" />\n` +
+      `  <circle cx="${pM.x}" cy="${pM.y}" r="3" fill="var(--primary, #2563eb)" />\n` +
+      `  <circle cx="${pN.x}" cy="${pN.y}" r="3" fill="var(--primary, #2563eb)" />\n` +
+      `  <text x="${pA.x}" y="${pA.y - 10}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--text-main, #0f172a)">${A}</text>\n` +
+      `  <text x="${pB.x - 12}" y="${pB.y + 4}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--text-main, #0f172a)">${B}</text>\n` +
+      `  <text x="${pC.x + 12}" y="${pC.y + 4}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--text-main, #0f172a)">${C}</text>\n` +
+      `  <text x="${pM.x - 14}" y="${pM.y + 4}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--text-main, #0f172a)">${M}</text>\n` +
+      `  <text x="${pN.x + 14}" y="${pN.y + 4}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--text-main, #0f172a)">${N}</text>\n` +
+      `  ${pills.join('\n  ')}\n` +
+      `</svg>\n</div>\n\n`;
+  },
+buildThalesPapillonSvg({
+    O = "O", A = "A", B = "B", C = "C", D = "D",
+    sec1 = "AB",
+    sec2 = "CD",
+    par1 = "AC",
+    par2 = "BD",
+    lengths = {},
+    unit = "cm"
+  }) {
+    const w = 290;
+    const h = 185;
+    const uSuffix = unit ? ` ${unit}` : '';
+    const pO = { x: 145, y: 95 };
+    let pTopLeft, pTopRight, pBottomLeft, pBottomRight;
+    let labelTopLeft, labelTopRight, labelBottomLeft, labelBottomRight;
+    if (par1 === 'AC' && par2 === 'BD') {
+      pTopLeft = { x: 65, y: 32 };
+      pTopRight = { x: 225, y: 32 };
+      pBottomLeft = { x: 65, y: 158 };
+      pBottomRight = { x: 225, y: 158 };
+      labelTopLeft = A;
+      labelTopRight = C;
+      labelBottomLeft = D;
+      labelBottomRight = B;
+    } else {
+      pTopLeft = { x: 65, y: 32 };
+      pTopRight = { x: 225, y: 32 };
+      pBottomLeft = { x: 65, y: 158 };
+      pBottomRight = { x: 225, y: 158 };
+      labelTopLeft = A;
+      labelTopRight = D;
+      labelBottomLeft = C;
+      labelBottomRight = B;
+    }
+    const fmt = (v) => {
+      if (v === null || v === undefined) return null;
+      if (v === '?' || v === '? cm' || v === 'x') return String(v);
+      return `${v}${uSuffix}`;
+    };
+    const isUnk = (v) => v === '?' || v === '? cm' || v === 'x';
+    const pills = [];
+    if (lengths.OA !== undefined && lengths.OA !== null) {
+      pills.push(this.buildSvgPill(90, 56, fmt(lengths.OA), isUnk(lengths.OA)));
+    }
+    if (lengths.OB !== undefined && lengths.OB !== null) {
+      pills.push(this.buildSvgPill(195, 134, fmt(lengths.OB), isUnk(lengths.OB)));
+    }
+    if (lengths.OC !== undefined && lengths.OC !== null) {
+      const isTopC = (labelTopRight === C);
+      pills.push(this.buildSvgPill(isTopC ? 195 : 90, isTopC ? 56 : 134, fmt(lengths.OC), isUnk(lengths.OC)));
+    }
+    if (lengths.OD !== undefined && lengths.OD !== null) {
+      const isBottomD = (labelBottomLeft === D);
+      pills.push(this.buildSvgPill(isBottomD ? 90 : 195, isBottomD ? 134 : 56, fmt(lengths.OD), isUnk(lengths.OD)));
+    }
+    if (lengths[par1] !== undefined && lengths[par1] !== null) {
+      pills.push(this.buildSvgPill(145, 18, fmt(lengths[par1]), isUnk(lengths[par1])));
+    }
+    if (lengths[par2] !== undefined && lengths[par2] !== null) {
+      pills.push(this.buildSvgPill(145, 172, fmt(lengths[par2]), isUnk(lengths[par2])));
+    }
+    return `<div class="geo-figure-wrapper" style="text-align:center; margin:12px 0;">\n` +
+      `<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="max-width:280px; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg">\n` +
+      `  <line x1="${pTopLeft.x}" y1="${pTopLeft.y}" x2="${pBottomRight.x}" y2="${pBottomRight.y}" stroke="var(--text-main, #334155)" stroke-width="1.8" />\n` +
+      `  <line x1="${pTopRight.x}" y1="${pTopRight.y}" x2="${pBottomLeft.x}" y2="${pBottomLeft.y}" stroke="var(--text-main, #334155)" stroke-width="1.8" />\n` +
+      `  <line x1="${pTopLeft.x}" y1="${pTopLeft.y}" x2="${pTopRight.x}" y2="${pTopRight.y}" stroke="var(--primary, #2563eb)" stroke-width="2.2" stroke-linecap="round" />\n` +
+      `  <line x1="${pBottomLeft.x}" y1="${pBottomLeft.y}" x2="${pBottomRight.x}" y2="${pBottomRight.y}" stroke="var(--primary, #2563eb)" stroke-width="2.2" stroke-linecap="round" />\n` +
+      `  <circle cx="${pO.x}" cy="${pO.y}" r="3" fill="var(--primary, #2563eb)" />\n` +
+      `  <circle cx="${pTopLeft.x}" cy="${pTopLeft.y}" r="3" fill="var(--primary, #2563eb)" />\n` +
+      `  <circle cx="${pTopRight.x}" cy="${pTopRight.y}" r="3" fill="var(--primary, #2563eb)" />\n` +
+      `  <circle cx="${pBottomLeft.x}" cy="${pBottomLeft.y}" r="3" fill="var(--primary, #2563eb)" />\n` +
+      `  <circle cx="${pBottomRight.x}" cy="${pBottomRight.y}" r="3" fill="var(--primary, #2563eb)" />\n` +
+      `  <text x="${pO.x}" y="${pO.y + 18}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--text-main, #0f172a)">${O}</text>\n` +
+      `  <text x="${pTopLeft.x - 12}" y="${pTopLeft.y - 4}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--text-main, #0f172a)">${labelTopLeft}</text>\n` +
+      `  <text x="${pTopRight.x + 12}" y="${pTopRight.y - 4}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--text-main, #0f172a)">${labelTopRight}</text>\n` +
+      `  <text x="${pBottomLeft.x - 12}" y="${pBottomLeft.y + 12}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--text-main, #0f172a)">${labelBottomLeft}</text>\n` +
+      `  <text x="${pBottomRight.x + 12}" y="${pBottomRight.y + 12}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--text-main, #0f172a)">${labelBottomRight}</text>\n` +
+      `  ${pills.join('\n  ')}\n` +
+      `</svg>\n</div>\n\n`;
+  },
 generateG2bis(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
     const f = (x, d = 2) => this._h3b_f(x, d), ft = (x) => this._h3b_ft(x);
@@ -7,7 +261,6 @@ generateG2bis(tier = 1, mastery = 0) {
     const sq = x => +(x * x).toFixed(4);
     const sinD = a => Math.sin(a * Math.PI / 180), cosD = a => Math.cos(a * Math.PI / 180), tanD = a => Math.tan(a * Math.PI / 180);
     const COTE = { adj: 'le côté adjacent', opp: 'le côté opposé', hyp: "l'hypoténuse" };
-    // Indice 2 des questions « quel outil ? » : il pointe l'information décisive de l'énoncé, sans nommer l'outil.
     const outilH2 = (key, v) => ({
       P: "L'énoncé dit que le triangle est rectangle et on connaît deux de ses côtés ; aucun angle aigu n'intervient. Quel théorème relie les trois côtés d'un triangle rectangle ?",
       TR: v.want === 'angle'
@@ -43,15 +296,12 @@ generateG2bis(tier = 1, mastery = 0) {
       solution: `Indice décisif : ${POURQUOI[key]}\nL'outil adapté est donc : **${OUT[key].charAt(0).toLowerCase() + OUT[key].slice(1)}**.`,
       _v: Object.assign({ k: 'G2bis.outil' }, v)
     });
-    // Figure : triangle quelconque connu par ses trois côtés (sans codage d'angle droit) ; V[0] opposé au côté big
     const triSides = (V, big, s1, s2) => {
       const x = (s1 * s1 - s2 * s2 + big * big) / (2 * big), y = Math.sqrt(Math.max(s1 * s1 - x * x, 0.01));
       const pts = [{ x, y }, { x: 0, y: 0 }, { x: big, y: 0 }];
       const fit = this._h3b_fit(pts, 280, 175, 34); const P = pts.map(p => fit(p.x, p.y));
       return this._h3b_svg(280, 175, this._h3b_triFig(P, V, { sides: { '12': ft(big) + ' cm', '01': ft(s1) + ' cm', '02': ft(s2) + ' cm' } }), 280);
     };
-
-    // ===================== Paliers 1-2 : quel outil ? =====================
     const o1Pyth = () => {
       const V = this._h3b_names3(); const [R, X, Y] = V;
       const unk = this.randChoice(['hyp', 's1', 's2']);
@@ -102,8 +352,6 @@ generateG2bis(tier = 1, mastery = 0) {
         { rt: false, par: false, data: 'longueurs', want: 'para' },
         "Le parallélisme est-il donné, ou est-ce ce qu'il faut démontrer ?");
     };
-
-    // Palier 2 : situations sans figure (contexte) et pièges
     const CTX = [
       ['P', "Une échelle de $5\\text{ m}$ est appuyée contre un mur vertical ; son pied est posé sur le sol horizontal à $1{,}4\\text{ m}$ du mur. On veut savoir à quelle hauteur elle touche le mur.", { rt: true, par: false, data: 'cotes2', want: 'longueur' }],
       ['TR', "Une échelle de $5\\text{ m}$ est appuyée contre un mur vertical et fait un angle de $70^\\circ$ avec le sol horizontal. On veut savoir à quelle hauteur elle touche le mur.", { rt: true, par: false, data: 'coteAngle', want: 'longueur' }],
@@ -123,7 +371,6 @@ generateG2bis(tier = 1, mastery = 0) {
       return outilQ(key, 'Quel outil pour ce problème ?', txt, v,
         "Fais un schéma à main levée : y a-t-il un triangle rectangle (mur et sol, directions est et nord…) ? des droites parallèles ? un angle donné ou cherché ?");
     };
-    // Pythagore ou rapport trigonométrique précis ?
     const o2Ratio = () => {
       const V = this._h3b_names3(); const [R, A, T] = V;
       const nm = { adj: R + A, opp: R + T, hyp: A + T };
@@ -167,7 +414,6 @@ generateG2bis(tier = 1, mastery = 0) {
         _v: { k: 'G2bis.ratio', R, A, T, known, want }
       });
     };
-    // Dans quel ordre ? (problèmes à deux étapes)
     const ORD = {
       pyTh: ['Pythagore, puis Thalès', "Le triangle $ABC$ est rectangle en $A$ ; $M \\in [AB]$, $N \\in [AC]$ et $(MN) \\parallel (BC)$. On connaît $AB$, $AC$ et $AM$, et on veut calculer $MN$.", "Pour utiliser Thalès avec $MN$, il faut connaître $BC$ : on le calcule d'abord avec Pythagore dans le triangle $ABC$ rectangle en $A$ ($AB$ et $AC$ connus), puis Thalès donne $MN = \\frac{AM \\times BC}{AB}$."],
       thPy: ['Thalès, puis Pythagore', "Le triangle $ABC$ est rectangle en $A$ ; $M \\in [AB]$, $N \\in [AC]$ et $(MN) \\parallel (BC)$. On connaît $AM$, $MN$ et $AB$, et on veut calculer $AC$.", "Thalès donne d'abord $BC = \\frac{AB \\times MN}{AM}$ ; ensuite, dans le triangle $ABC$ rectangle en $A$, on connaît l'hypoténuse $BC$ et le côté $AB$ : Pythagore donne $AC$."],
@@ -195,8 +441,6 @@ generateG2bis(tier = 1, mastery = 0) {
         _v: { k: 'G2bis.ordre', s }
       });
     };
-
-    // ===================== Paliers 3-4 : l'outil n'est plus nommé =====================
     const e3Pyth = () => {
       const V = this._h3b_names3(); const [R, X, Y] = V;
       if (Math.random() < 0.5) {
@@ -321,8 +565,6 @@ generateG2bis(tier = 1, mastery = 0) {
         _v: { k: 'G2bis.recipT', AM, AB, AN, AC }
       });
     };
-
-    // --- Palier 4 : problèmes en plusieurs étapes, outils à enchaîner
     const p4PyTh = () => {
       const tr = this.randChoice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20]]);
       const sw = Math.random() < 0.5; const AB = sw ? tr[1] : tr[0], AC = sw ? tr[0] : tr[1], BC = tr[2];
@@ -381,7 +623,6 @@ generateG2bis(tier = 1, mastery = 0) {
         _v: { k: 'G2bis.rpTr', adj: FG, hyp: EG }
       });
     };
-
     const fam = {
       1: [o1Pyth, [o1TrigLong, 0.6], [o1TrigAngle, 0.6], o1Thales, [o1RecipP, 0.8], [o1RecipT, 0.8]],
       2: [[o2Ctx, 1.6], [o2Ratio, 1.2], [o2Ordre, 0.8], [o1TrigAngle, 0.4], [o1RecipP, 0.3], [o1RecipT, 0.3]],
@@ -391,5 +632,43 @@ generateG2bis(tier = 1, mastery = 0) {
     const q = this._h3b_pick(fam[t]);
     q.chapterId = 'G2bis'; q.tier = t;
     return q;
+  },
+_h3b_trigFig(V, angleV, lengths, unk, angleVal, ori) {
+    const base = [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 0, y: 2.4 }];
+    const flipX = ori & 1, flipY = ori & 2;
+    const pts = base.map(p => ({ x: flipX ? -p.x : p.x, y: flipY ? -p.y : p.y }));
+    const f = this._h3b_fit(pts, 280, 175, 34);
+    const P = pts.map(p => f(p.x, p.y));
+    const idx = l => V.indexOf(l);
+    const sides = {};
+    let unkKey;
+    for (const k of Object.keys(lengths)) {
+      const i = idx(k[0]), j = idx(k[1]); const key = `${Math.min(i, j)}${Math.max(i, j)}`;
+      sides[key] = lengths[k]; if (k === unk || k === unk.split('').reverse().join('')) unkKey = key;
+    }
+    const ai = idx(angleV);
+    const arcs = [{ i: ai, n: 1, c: '#e11d48', label: angleVal || '' }];
+    return this._h3b_svg(280, 175, this._h3b_triFig(P, V, { sides, unk: unkKey, right: 0, arcs }), 280);
+  },
+_h3b_rtFig(R, X, Y, lRX, lRY, lXY, unk) {
+    const st = v => (v === null || v === undefined ? null : String(v).replace(/ cm$/, ''));
+    lRX = st(lRX); lRY = st(lRY); lXY = st(lXY);
+    return this.buildRightTriangleSvg({
+      name: R + X + Y, right: R, hyp: X + Y, s1: R + X, s2: R + Y,
+      lenS1: lRX, lenS2: lRY, lenHyp: lXY, unknown: unk, orientation: this.randInt(0, 3)
+    });
+  },
+_h3b_triples(maxC = 60, half = true) {
+    const prim = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [9, 40, 41], [12, 35, 37]];
+    const out = [];
+    for (const p of prim) for (const k of (half ? [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10] : [1, 2, 3, 4, 5, 6, 8, 10])) {
+      if (p[2] * k <= maxC) out.push(p.map(v => +(v * k).toFixed(2)));
+    }
+    return out;
+  },
+_h3b_thRatio() {
+    const [p, q] = this.randChoice([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5], [4, 5], [3, 8], [5, 8], [3, 10], [7, 10]]);
+    return { p, q };
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["G2bis"] = true;

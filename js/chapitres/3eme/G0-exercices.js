@@ -1,5 +1,193 @@
 // Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
+getPythagoreanTriple(allowDecimals = true) {
+    const primitiveTriples = [
+      [3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [9, 40, 41], [12, 35, 37]
+    ];
+    const scales = allowDecimals
+      ? [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]
+      : [1, 2, 3, 4, 5, 6, 8, 10];
+    const pool = [];
+    for (const base of primitiveTriples) {
+      for (const k of scales) {
+        const c = base[2] * k;
+        if (c > 60) continue;
+        if (!Number.isInteger(k) && c > 30) continue;
+        pool.push([base, k]);
+      }
+    }
+    const [base, k] = this.randChoice(pool);
+    const a = +(base[0] * k).toFixed(2);
+    const b = +(base[1] * k).toFixed(2);
+    const c = +(base[2] * k).toFixed(2);
+    return { a, b, c };
+  },
+buildRightTriangleSvg({
+    name = "ABC",
+    right = "A",
+    hyp = "BC",
+    s1 = "AB",
+    s2 = "AC",
+    lenHyp = null,
+    lenS1 = null,
+    lenS2 = null,
+    unknown = null,
+    showRightAngle = true,
+    unit = "cm",
+    orientation = 0
+  }) {
+    let o1 = hyp.replace(right, '')[0] || 'B';
+    let o2 = hyp.replace(right, '').replace(o1, '')[0] || 'C';
+    if (s1 && s1.includes(o2)) {
+      const tmp = o1;
+      o1 = o2;
+      o2 = tmp;
+    }
+    const w = 270;
+    const h = 175;
+    const ori = (orientation !== undefined && orientation !== null) ? orientation : this.randInt(0, 3);
+    let rPt, o1Pt, o2Pt;
+    let rLabel, o1Label, o2Label;
+    let s1LabelPt, s2LabelPt, hypLabelPt;
+    let raSquare;
+    if (ori === 0) {
+      rPt = { x: 50, y: 135 };
+      o1Pt = { x: 220, y: 135 };
+      o2Pt = { x: 50, y: 35 };
+      rLabel = { x: 34, y: 152 };
+      o1Label = { x: 236, y: 140 };
+      o2Label = { x: 50, y: 22 };
+      s1LabelPt = { x: 135, y: 154 };
+      s2LabelPt = { x: 28, y: 85 };
+      hypLabelPt = { x: 148, y: 75 };
+      raSquare = "M 50,123 L 62,123 L 62,135";
+    } else if (ori === 1) {
+      rPt = { x: 220, y: 135 };
+      o1Pt = { x: 50, y: 135 };
+      o2Pt = { x: 220, y: 35 };
+      rLabel = { x: 236, y: 152 };
+      o1Label = { x: 34, y: 140 };
+      o2Label = { x: 220, y: 22 };
+      s1LabelPt = { x: 135, y: 154 };
+      s2LabelPt = { x: 242, y: 85 };
+      hypLabelPt = { x: 122, y: 75 };
+      raSquare = "M 220,123 L 208,123 L 208,135";
+    } else if (ori === 2) {
+      rPt = { x: 50, y: 40 };
+      o1Pt = { x: 220, y: 40 };
+      o2Pt = { x: 50, y: 140 };
+      rLabel = { x: 34, y: 28 };
+      o1Label = { x: 236, y: 44 };
+      o2Label = { x: 48, y: 158 };
+      s1LabelPt = { x: 135, y: 24 };
+      s2LabelPt = { x: 28, y: 90 };
+      hypLabelPt = { x: 148, y: 104 };
+      raSquare = "M 50,52 L 62,52 L 62,40";
+    } else {
+      rPt = { x: 220, y: 40 };
+      o1Pt = { x: 50, y: 40 };
+      o2Pt = { x: 220, y: 140 };
+      rLabel = { x: 236, y: 28 };
+      o1Label = { x: 34, y: 44 };
+      o2Label = { x: 220, y: 158 };
+      s1LabelPt = { x: 135, y: 24 };
+      s2LabelPt = { x: 242, y: 90 };
+      hypLabelPt = { x: 122, y: 104 };
+      raSquare = "M 220,52 L 208,52 L 208,40";
+    }
+    const uSuffix = unit ? ` ${unit}` : '';
+    const textHyp = (unknown === 'hyp' || lenHyp === '?') ? `?${uSuffix}` : (lenHyp !== null ? `${lenHyp}${uSuffix}` : '');
+    const textS1 = (unknown === 's1' || lenS1 === '?') ? `?${uSuffix}` : (lenS1 !== null ? `${lenS1}${uSuffix}` : '');
+    const textS2 = (unknown === 's2' || lenS2 === '?') ? `?${uSuffix}` : (lenS2 !== null ? `${lenS2}${uSuffix}` : '');
+    let highlightPath = '';
+    if (unknown === 'hyp' || lenHyp === '?') {
+      highlightPath = `<line x1="${o1Pt.x}" y1="${o1Pt.y}" x2="${o2Pt.x}" y2="${o2Pt.y}" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round" />`;
+    } else if (unknown === 's1' || lenS1 === '?') {
+      highlightPath = `<line x1="${rPt.x}" y1="${rPt.y}" x2="${o1Pt.x}" y2="${o1Pt.y}" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round" />`;
+    } else if (unknown === 's2' || lenS2 === '?') {
+      highlightPath = `<line x1="${rPt.x}" y1="${rPt.y}" x2="${o2Pt.x}" y2="${o2Pt.y}" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round" />`;
+    }
+    return `<div class="geo-figure-wrapper" style="text-align:center; margin:12px 0;">\n` +
+      `<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="max-width:270px; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg">\n` +
+      `  <polygon points="${rPt.x},${rPt.y} ${o1Pt.x},${o1Pt.y} ${o2Pt.x},${o2Pt.y}" fill="rgba(59, 130, 246, 0.05)" stroke="var(--text-main, #334155)" stroke-width="2" stroke-linejoin="round" />\n` +
+      (highlightPath ? `  ${highlightPath}\n` : '') +
+      (showRightAngle ? `  <path d="${raSquare}" fill="rgba(37, 99, 235, 0.15)" stroke="var(--primary, #2563eb)" stroke-width="1.8" />\n` : '') +
+      `  <text x="${rLabel.x}" y="${rLabel.y}" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--text-main, #0f172a)">${right}</text>\n` +
+      `  <text x="${o1Label.x}" y="${o1Label.y}" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--text-main, #0f172a)">${o1}</text>\n` +
+      `  <text x="${o2Label.x}" y="${o2Label.y}" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--text-main, #0f172a)">${o2}</text>\n` +
+      (textS1 ? `  ${this.buildSvgPill(s1LabelPt.x, s1LabelPt.y, textS1, unknown === 's1' || lenS1 === '?')}\n` : '') +
+      (textS2 ? `  ${this.buildSvgPill(s2LabelPt.x, s2LabelPt.y, textS2, unknown === 's2' || lenS2 === '?')}\n` : '') +
+      (textHyp ? `  ${this.buildSvgPill(hypLabelPt.x, hypLabelPt.y, textHyp, unknown === 'hyp' || lenHyp === '?')}\n` : '') +
+      `</svg>\n</div>\n\n`;
+  },
+buildLadderSvg({ L = 10, d = 6, h = '?', unknown = null }) {
+    const w = 280;
+    const height = 180;
+    const pFoot = { x: 75, y: 145 };
+    const pTop = { x: 210, y: 35 };
+    const isUnkL = (unknown === 'L' || L === '?' || L === '? m');
+    const isUnkH = (unknown === 'h' || h === '?' || h === '? m');
+    const isUnkD = (unknown === 'd' || d === '?' || d === '? m');
+    const strL = isUnkL ? 'L = ? m' : `L = ${L} m`;
+    const strD = isUnkD ? 'd = ? m' : `d = ${d} m`;
+    const strH = isUnkH ? 'h = ? m' : `h = ${h} m`;
+    const ladderColor = isUnkL ? '#ef4444' : '#b45309';
+    const rungColor = isUnkL ? '#dc2626' : '#d97706';
+    const rungs = [];
+    for (let i = 1; i <= 6; i++) {
+      const t = i / 7;
+      const rx = pFoot.x + t * (pTop.x - pFoot.x);
+      const ry = pFoot.y + t * (pTop.y - pFoot.y);
+      const dx = pTop.x - pFoot.x;
+      const dy = pTop.y - pFoot.y;
+      const len = Math.hypot(dx, dy);
+      const nx = -dy / len * 6;
+      const ny = dx / len * 6;
+      rungs.push(`<line x1="${Math.round(rx - nx)}" y1="${Math.round(ry - ny)}" x2="${Math.round(rx + nx)}" y2="${Math.round(ry + ny)}" stroke="${rungColor}" stroke-width="1.8" />`);
+    }
+    return `<div class="geo-figure-wrapper" style="text-align:center; margin:12px 0;">\n` +
+      `<svg class="geo-svg-figure" viewBox="0 0 ${w} ${height}" width="${w}" height="${height}" style="max-width:270px; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg">\n` +
+      `  <line x1="20" y1="145" x2="265" y2="145" stroke="var(--text-main, #334155)" stroke-width="2.5" />\n` +
+      `  <path d="M 30,145 L 20,155 M 70,145 L 60,155 M 110,145 L 100,155 M 150,145 L 140,155 M 190,145 L 180,155 M 230,145 L 220,155" stroke="#94a3b8" stroke-width="1.2" />\n` +
+      `  <line x1="210" y1="20" x2="210" y2="145" stroke="#64748b" stroke-width="4" stroke-linecap="round" />\n` +
+      `  <path d="M 210,133 L 198,133 L 198,145" fill="rgba(37, 99, 235, 0.15)" stroke="var(--primary, #2563eb)" stroke-width="1.6" />\n` +
+      `  <line x1="${pFoot.x}" y1="${pFoot.y}" x2="${pTop.x}" y2="${pTop.y}" stroke="${ladderColor}" stroke-width="2.6" stroke-linecap="round" />\n` +
+      `  ${rungs.join('\n  ')}\n` +
+      `  ${this.buildSvgPill(130, 80, strL, isUnkL)}\n` +
+      `  ${this.buildSvgPill(142, 163, strD, isUnkD)}\n` +
+      `  ${this.buildSvgPill(238, 90, strH, isUnkH)}\n` +
+      `</svg>\n</div>\n\n`;
+  },
+buildBoxSvg({ L = 12, l = 4, h = 3, D = '?' }) {
+    const w = 280;
+    const height = 180;
+    const A = { x: 50, y: 140 };
+    const B = { x: 170, y: 140 };
+    const F = { x: 170, y: 70 };
+    const E = { x: 50, y: 70 };
+    const D_pt = { x: 100, y: 110 };
+    const C = { x: 220, y: 110 };
+    const G = { x: 220, y: 40 };
+    const H = { x: 100, y: 40 };
+    return `<div class="geo-figure-wrapper" style="text-align:center; margin:12px 0;">\n` +
+      `<svg class="geo-svg-figure" viewBox="0 0 ${w} ${height}" width="${w}" height="${height}" style="max-width:270px; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg">\n` +
+      `  <line x1="${A.x}" y1="${A.y}" x2="${D_pt.x}" y2="${D_pt.y}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,3" />\n` +
+      `  <line x1="${D_pt.x}" y1="${D_pt.y}" x2="${C.x}" y2="${C.y}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,3" />\n` +
+      `  <line x1="${D_pt.x}" y1="${D_pt.y}" x2="${H.x}" y2="${H.y}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,3" />\n` +
+      `  <line x1="${A.x}" y1="${A.y}" x2="${G.x}" y2="${G.y}" stroke="#ef4444" stroke-width="2" stroke-dasharray="4,3" />\n` +
+      `  <polygon points="${A.x},${A.y} ${B.x},${B.y} ${F.x},${F.y} ${E.x},${E.y}" fill="rgba(59, 130, 246, 0.05)" stroke="var(--text-main, #334155)" stroke-width="1.8" />\n` +
+      `  <polygon points="${E.x},${E.y} ${F.x},${F.y} ${G.x},${G.y} ${H.x},${H.y}" fill="rgba(59, 130, 246, 0.08)" stroke="var(--text-main, #334155)" stroke-width="1.8" />\n` +
+      `  <polygon points="${B.x},${B.y} ${C.x},${C.y} ${G.x},${G.y} ${F.x},${F.y}" fill="rgba(59, 130, 246, 0.03)" stroke="var(--text-main, #334155)" stroke-width="1.8" />\n` +
+      `  <text x="${A.x - 12}" y="${A.y + 6}" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="var(--text-main, #0f172a)">A</text>\n` +
+      `  <text x="${B.x + 8}" y="${B.y + 6}" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="var(--text-main, #0f172a)">B</text>\n` +
+      `  <text x="${C.x + 8}" y="${C.y + 4}" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="var(--text-main, #0f172a)">C</text>\n` +
+      `  <text x="${G.x + 8}" y="${G.y}" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="var(--text-main, #0f172a)">G</text>\n` +
+      `  ${this.buildSvgPill(110, 155, `L = ${L} cm`, false)}\n` +
+      `  ${this.buildSvgPill(206, 135, `l = ${l} cm`, false)}\n` +
+      `  ${this.buildSvgPill(202, 75, `h = ${h} cm`, false)}\n` +
+      `  ${this.buildSvgPill(130, 95, `AG = ?`, true)}\n` +
+      `</svg>\n</div>\n\n`;
+  },
 generateG0(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
     const H2P = "Rappel (théorème de Pythagore) : dans un triangle rectangle, le carré de la longueur de l'hypoténuse est égal à la somme des carrés des longueurs des deux autres côtés.";
@@ -12,8 +200,6 @@ generateG0(tier = 1, mastery = 0) {
       [/côté de l'angle droit/, "L'hypoténuse est $[FG]$ : écris l'égalité de Pythagore puis isole $EG^2$ (c'est une différence de deux carrés)."],
       [/pavé/, "Procède en deux temps : calcule d'abord la diagonale $[AC]$ de la face du bas (triangle $ABC$ rectangle en $B$), puis utilise le triangle $ACG$, rectangle en $C$."]
     ]);
-
-    // --- Identifier l'hypoténuse (QCM)
     const idHyp = () => {
       const [R, X, Y] = this._h3b_names3();
       return this._h3b_mk({
@@ -26,8 +212,6 @@ generateG0(tier = 1, mastery = 0) {
         _v: { k: 'G0.idHyp', R, X, Y }
       });
     };
-
-    // --- Écrire l'égalité de Pythagore (QCM)
     const egal = () => {
       const [R, X, Y] = this._h3b_names3();
       const fig = this._h3b_rtFig(R, X, Y, null, null, null, null);
@@ -41,8 +225,6 @@ generateG0(tier = 1, mastery = 0) {
         _v: { k: 'G0.egal', R, X, Y }
       });
     };
-
-    // --- Hypoténuse ou côté de l'angle droit, arrondi au dixième
     const arrondi = (mode) => () => {
       const [R, X, Y] = this._h3b_names3();
       let a, b; do { a = this.randInt(3, 15); b = this.randInt(3, 15); } while (Number.isInteger(Math.sqrt(a * a + b * b)) || a === b);
@@ -71,14 +253,11 @@ generateG0(tier = 1, mastery = 0) {
         _v: { k: 'G0.cote', c, l, d: 1 }
       });
     };
-
-    // --- Réciproque / conséquence : rectangle en quel sommet ? (QCM à 4 choix)
     const recip = (dec) => () => {
       const V = this._h3b_names3();
       const tr = this.randChoice(this._h3b_triples(dec ? 30 : 60, dec)).slice();
       const isR = Math.random() < 0.55;
       if (!isR) tr[2] = +(tr[2] + this.randChoice(dec ? [-0.5, 0.5, 1] : [-1, 1, 2])).toFixed(2);
-      // côtés : le plus grand est opposé au sommet V[0]
       const sides = {}; sides[V[1] + V[2]] = tr[2]; sides[V[0] + V[1]] = tr[0]; sides[V[0] + V[2]] = tr[1];
       const order = this.shuffle(Object.keys(sides));
       const big = V[1] + V[2], s1 = V[0] + V[1], s2 = V[0] + V[2];
@@ -99,8 +278,6 @@ generateG0(tier = 1, mastery = 0) {
         _v: { k: 'G0.recip', V, s: sides }
       });
     };
-
-    // --- Contexte : échelle contre un mur
     const ladder = () => {
       const tr = this.randChoice(this._h3b_triples(13, true).filter(x => x[2] >= 2.5));
       const L = tr[2], d = tr[0], h = tr[1];
@@ -114,8 +291,6 @@ generateG0(tier = 1, mastery = 0) {
         _v: { k: 'G0.cote', c: L, l: d, d: 2 }
       });
     };
-
-    // --- Diagonale d'un rectangle (contexte)
     const diagRect = () => {
       const ctx = this.randChoice([['un écran rectangulaire', 'cm'], ['un portail rectangulaire', 'cm'], ['un terrain de sport rectangulaire', 'm'], ['une plaque de verre rectangulaire', 'cm']]);
       const L = this.randInt(8, 40), l = this.randInt(5, L - 1);
@@ -131,8 +306,6 @@ generateG0(tier = 1, mastery = 0) {
         _v: { k: 'G0.hyp', a: L, b: l, d: 1 }
       });
     };
-
-    // --- Hauteur d'un triangle : BC = BH + HC
     const hauteur = () => {
       const [A, B, C] = this._h3b_names3(); const H = 'H';
       const tr = this.randChoice(this._h3b_triples(40, false)); const sw = Math.random() < 0.5;
@@ -155,8 +328,6 @@ generateG0(tier = 1, mastery = 0) {
         _v: { k: 'G0.hauteur', AB, AH, HC }
       });
     };
-
-    // --- Périmètre d'un triangle rectangle
     const perim = () => {
       const [R, X, Y] = this._h3b_names3();
       const tr = this.randChoice(this._h3b_triples(40, true)); const sw = Math.random() < 0.5;
@@ -172,8 +343,6 @@ generateG0(tier = 1, mastery = 0) {
         _v: { k: 'G0.perim', hyp, leg }
       });
     };
-
-    // --- Raccourci par la diagonale
     const raccourci = () => {
       const tr = this.randChoice(this._h3b_triples(60, false).filter(x => x[2] >= 10)); const sw = Math.random() < 0.5;
       const L = sw ? tr[1] : tr[0], l = sw ? tr[0] : tr[1], d = tr[2];
@@ -189,8 +358,6 @@ generateG0(tier = 1, mastery = 0) {
         _v: { k: 'G0.raccourci', L, l }
       });
     };
-
-    // --- Aire d'un rectangle connaissant la diagonale et la longueur
     const aireRect = () => {
       const tr = this.randChoice(this._h3b_triples(40, true));
       const L = tr[1], l = tr[0], d = tr[2], A = +(L * l).toFixed(4);
@@ -204,8 +371,6 @@ generateG0(tier = 1, mastery = 0) {
         _v: { k: 'G0.aireRect', d, L }
       });
     };
-
-    // --- P4 : l'échelle qui glisse
     const slide = () => {
       const L = this.randChoice([3, 4, 5, 6]); const d1 = this.randChoice([0.8, 1, 1.2, 1.4]); const d2 = +(d1 + this.randChoice([0.3, 0.4, 0.5, 0.6])).toFixed(1);
       const h1 = Math.sqrt(L * L - d1 * d1), h2 = Math.sqrt(L * L - d2 * d2);
@@ -222,8 +387,6 @@ generateG0(tier = 1, mastery = 0) {
         _v: { k: 'G0.slide', L, d1, d2 }
       });
     };
-
-    // --- P4 : démontrer rectangle puis aire
     const recipAire = () => {
       const V = this._h3b_names3();
       const tr = this.randChoice(this._h3b_triples(40, true));
@@ -240,8 +403,6 @@ generateG0(tier = 1, mastery = 0) {
         _v: { k: 'G0.recipAire', a: tr[0], b: tr[1] }
       });
     };
-
-    // --- P4 : Pythagore puis réciproque (quadrilatère)
     const chaine = () => {
       const T = this._h3b_triples(60, false);
       const pairs = [];
@@ -250,7 +411,7 @@ generateG0(tier = 1, mastery = 0) {
       const AB = t1[0], BC = t1[1], AC = t1[2]; const CD = t2[0] === AC ? t2[1] : t2[0];
       const isR = Math.random() < 0.6; let AD = isR ? t2[2] : t2[2] + this.randChoice([-1, 1]); if (AD <= Math.max(AC, CD)) AD = t2[2] + 1;
       const pts = [{ x: 0, y: AB }, { x: 0, y: 0 }, { x: BC, y: 0 }];
-      const ux = (BC - 0) / AC, uy = (0 - AB) / AC; // vecteur A->C unitaire
+      const ux = (BC - 0) / AC, uy = (0 - AB) / AC;
       const D = { x: BC + CD * (-uy) * 1, y: 0 + CD * ux };
       pts.push(D);
       const fit = this._h3b_fit(pts, 300, 200, 30); const P = pts.map(p => fit(p.x, p.y));
@@ -272,8 +433,6 @@ generateG0(tier = 1, mastery = 0) {
         _v: { k: 'G0.chaine', AB, BC, CD, AD }
       });
     };
-
-    // --- P4 : hauteur puis volume d'un cône
     const coneH = () => {
       const tr = this.randChoice(this._h3b_triples(30, false)); const sw = Math.random() < 0.5;
       const r = sw ? tr[0] : tr[1], h = sw ? tr[1] : tr[0], g = tr[2];
@@ -288,7 +447,6 @@ generateG0(tier = 1, mastery = 0) {
         _v: { k: 'G0.coneH', r, g }
       });
     };
-
     const fam = {
       1: [[legacy, 1.2], idHyp, egal, arrondi('hyp')],
       2: [legacy, arrondi('cote'), ladder, diagRect, recip(false)],
@@ -301,19 +459,15 @@ generateG0(tier = 1, mastery = 0) {
   },
 _h3b_legacyG0(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
-      // Palier 1 : Socle (Calcul direct de l'hypoténuse - triplets parfaits variés)
       const trip = this.getPythagoreanTriple(true);
       const swap = Math.random() < 0.5;
       const a = swap ? trip.b : trip.a;
       const b = swap ? trip.a : trip.b;
       const c = trip.c;
-
       const aSq = +(a * a).toFixed(2);
       const bSq = +(b * b).toFixed(2);
       const cSq = +(c * c).toFixed(2);
-
       const figSvg = this.buildRightTriangleSvg({
         name: "ABC",
         right: "A",
@@ -337,16 +491,13 @@ _h3b_legacyG0(tier = 1, mastery = 0) {
         solution: `Dans le triangle $ABC$ rectangle en $A$, d'après le théorème de Pythagore :\n$$BC^2 = AB^2 + AC^2$$\n$$BC^2 = ${a}^2 + ${b}^2 = ${aSq} + ${bSq} = ${cSq}$$\nComme $BC > 0$ :\n$$BC = \\sqrt{${cSq}} = ${c}\\text{ cm}$$`
       };
     } else if (t === 2) {
-      // Palier 2 : Guidé (Calcul d'un côté de l'angle droit)
       const trip = this.getPythagoreanTriple(true);
       const a = trip.a;
       const b = trip.b;
       const c = trip.c;
-
       const aSq = +(a * a).toFixed(2);
       const bSq = +(b * b).toFixed(2);
       const cSq = +(c * c).toFixed(2);
-
       const figSvg = this.buildRightTriangleSvg({
         name: "EFG",
         right: "E",
@@ -370,9 +521,7 @@ _h3b_legacyG0(tier = 1, mastery = 0) {
         solution: `Dans le triangle $EFG$ rectangle en $E$, d'après le théorème de Pythagore :\n$$FG^2 = EF^2 + EG^2 \\implies EG^2 = FG^2 - EF^2$$\n$$EG^2 = ${c}^2 - ${a}^2 = ${cSq} - ${aSq} = ${bSq}$$\nComme $EG > 0$ :\n$$EG = \\sqrt{${bSq}} = ${b}\\text{ cm}$$`
       };
     } else if (t === 3) {
-      // Palier 3 : Brevet (Réciproque ou Contraposée de Pythagore)
       const isRect = Math.random() < 0.5;
-
       let a, b, c;
       if (isRect) {
         const trip = this.getPythagoreanTriple(true);
@@ -388,17 +537,14 @@ _h3b_legacyG0(tier = 1, mastery = 0) {
         ];
         [a, b, c] = this.randChoice(nonTriplets);
       }
-
       const aSq = +(a * a).toFixed(2);
       const bSq = +(b * b).toFixed(2);
       const sumSq = +(aSq + bSq).toFixed(2);
       const cSq = +(c * c).toFixed(2);
       const actualIsRect = (sumSq === cSq);
-
       const correctOpt = actualIsRect ? "Oui, le triangle ABC est rectangle" : "Non, le triangle ABC n'est pas rectangle";
       const wrongOpt = actualIsRect ? "Non, le triangle ABC n'est pas rectangle" : "Oui, le triangle ABC est rectangle";
       const opts = this.shuffle([correctOpt, wrongOpt]);
-
       const figSvg = this.buildRightTriangleSvg({
         name: "ABC",
         right: "A",
@@ -412,7 +558,6 @@ _h3b_legacyG0(tier = 1, mastery = 0) {
         showRightAngle: false,
         orientation: this.randInt(0, 3)
       });
-
       return {
         chapterId: 'G0',
         tier: 3,
@@ -426,7 +571,6 @@ _h3b_legacyG0(tier = 1, mastery = 0) {
         solution: `D'une part, le plus long côté est $[BC]$ :\n$$BC^2 = ${c}^2 = ${cSq}$$\nD'autre part :\n$$AB^2 + AC^2 = ${a}^2 + ${b}^2 = ${aSq} + ${bSq} = ${sumSq}$$\n${actualIsRect ? `Comme $BC^2 = AB^2 + AC^2$ ($${cSq} = ${sumSq}$), d'après la **réciproque du théorème de Pythagore**, le triangle $ABC$ **est rectangle en $A$**.` : `Comme $BC^2 \\neq AB^2 + AC^2$ ($${cSq} \\neq ${sumSq}$), d'après la **contraposée du théorème de Pythagore**, le triangle $ABC$ **n'est pas rectangle**.`}`
       };
     } else {
-      // Palier 4 : Défi Seconde (Diagonale d'un pavé droit dans l'espace en 2 étapes)
       const boxes = [
         { L: 12, l: 4, h: 3, D: 13 },
         { L: 8, l: 4, h: 1, D: 9 },
@@ -455,7 +599,6 @@ _h3b_legacyG0(tier = 1, mastery = 0) {
         h: box.h,
         D: '?'
       });
-
       return {
         chapterId: 'G0',
         tier: 4,
@@ -467,5 +610,22 @@ _h3b_legacyG0(tier = 1, mastery = 0) {
         solution: `1. Dans le triangle $ABC$ rectangle en $B$ (base) :\n$$AC^2 = AB^2 + BC^2 = ${box.L}^2 + ${box.l}^2 = ${box.L*box.L} + ${box.l*box.l} = ${dBaseSq}$$\n2. L'arête $[CG]$ est perpendiculaire à la base, donc le triangle $ACG$ est rectangle en $C$ :\n$$AG^2 = AC^2 + CG^2 = ${dBaseSq} + ${box.h}^2 = ${dBaseSq} + ${box.h*box.h} = ${box.D*box.D}$$\n$$AG = \\sqrt{${box.D*box.D}} = ${box.D}\\text{ cm}$$\n*(Formule directe de Seconde : $AG = \\sqrt{L^2 + l^2 + h^2} = \\sqrt{${box.D*box.D}} = ${box.D}\\text{ cm}$)*`
       };
     }
+  },
+_h3b_rtFig(R, X, Y, lRX, lRY, lXY, unk) {
+    const st = v => (v === null || v === undefined ? null : String(v).replace(/ cm$/, ''));
+    lRX = st(lRX); lRY = st(lRY); lXY = st(lXY);
+    return this.buildRightTriangleSvg({
+      name: R + X + Y, right: R, hyp: X + Y, s1: R + X, s2: R + Y,
+      lenS1: lRX, lenS2: lRY, lenHyp: lXY, unknown: unk, orientation: this.randInt(0, 3)
+    });
+  },
+_h3b_triples(maxC = 60, half = true) {
+    const prim = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [9, 40, 41], [12, 35, 37]];
+    const out = [];
+    for (const p of prim) for (const k of (half ? [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10] : [1, 2, 3, 4, 5, 6, 8, 10])) {
+      if (p[2] * k <= maxC) out.push(p.map(v => +(v * k).toFixed(2)));
+    }
+    return out;
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["G0"] = true;

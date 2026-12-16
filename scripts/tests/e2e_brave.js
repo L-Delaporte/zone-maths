@@ -339,6 +339,45 @@ async function step(label, fn) {
     });
   }
 
+  // Profil sans rien en mémoire à chaque niveau : un morceau oublié se verrait ici
+  await step('Tous les chapitres, niveau par niveau : exercice, cours et fiches', async () => {
+    const levels = await evaluate(`[...new Set(window.MATHS_CHAPTERS.map(c => c.level || '3eme'))]`);
+    const before = errors.length;
+    let count = 0;
+    for (const level of levels) {
+      const ids = await evaluate(`window.MATHS_CHAPTERS.filter(c => (c.level || '3eme') === '${level}').map(c => c.id)`);
+      await goto(`${BASE}index.html?chapitre=${ids[0]}`);
+      for (const id of ids) {
+        await openChapter(id, 'train');
+        await waitFor(`window.MathsAdaptiveEngine.state.chapterId === '${id}' && ${statementOf}.length > 5`);
+        await evaluate(`window.MathsApp.switchTab('course'); true`);
+        await waitFor(`document.getElementById('course-content-container').textContent.length > 400`);
+        await evaluate(`window.MathsApp.switchTab('sheets'); true`);
+        await waitFor(`window.MathsApp.areChaptersReady(['${id}'], ['devoirs']) && document.getElementById('sheets-content-container').textContent.length > 200`);
+        count++;
+      }
+    }
+    if (errors.length > before) throw new Error(errors.slice(before, before + 3).join(' | '));
+    return `${count} chapitres, ${levels.length} niveaux`;
+  });
+
+  await step('Devoir et rituel sur des chapitres non chargés (6e, 2nde, 1re, L1, CAPES, CRPE, PASS)', async () => {
+    const out = [];
+    for (const [level, id, other] of [['6eme', '6N1', '6G3'], ['2nde', '2N1', '2S2'], ['1techno', '1T1', '1T5'], ['1ere', '1A1', '1S1'], ['L1', 'L1-LOG', 'L1-GEO'], ['capes', 'capes-01', 'capes-07'], ['crpe', 'crpe-01', 'crpe-09'], ['pass', 'pass-01', 'pass-04']]) {
+      await goto(`${BASE}index.html?chapitre=${id}`);
+      await waitFor(`${statementOf}.length > 5`);
+      await evaluate(`window.MathsApp.openQuizModal('${other}', false); window.MathsQuizGenerator.generate(); true`);
+      await waitFor(`document.querySelectorAll('#quiz-preview-content .quiz-q-card').length > 0`);
+      await evaluate(`window.MathsQuizGenerator.closeModal(); window.MathsApp.openDiaporamaModal('${other}'); true`);
+      await waitFor(`document.getElementById('diaporama-modal').style.display !== 'none'`);
+      await evaluate(`document.querySelectorAll('input[name="diapo-chap"]').forEach(c => { c.checked = c.value === '${other}'; }); window.MathsDiaporama.start(); true`);
+      await waitFor(`(window.MathsDiaporama.state.questions || []).length > 0 && window.MathsDiaporama.state.questions.every(q => q.chapterId === '${other}')`);
+      await evaluate(`window.MathsDiaporama.closeModal(); true`);
+      out.push(other);
+    }
+    return out.join(', ');
+  });
+
   await step('Réponse fausse puis bonne réponse (saisie exacte)', async () => {
     await evaluate(`window.MathsApp.switchLevel('3eme', false)`);
     await waitFor(`${ready('3eme')}`);

@@ -5,11 +5,8 @@ generate5G5(tier = 1, mastery = 0) {
   },
 _h5_old5G5(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
-      // Palier 1 : Socle (Côtés opposés, périmètre, angles opposés ou consécutifs)
       const subType = this.randChoice(['opp_side', 'perimeter', 'opp_angle', 'consec_angle']);
-
       if (subType === 'opp_side') {
         const L = this.randInt(4, 28);
         const quadSet = this.randChoice([
@@ -73,12 +70,10 @@ _h5_old5G5(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 2) {
-      // Palier 2 : Guidé (Aire, retrouver hauteur, retrouver base)
       const subType = this.randChoice(['area_direct', 'height_from_area', 'base_from_area']);
       const b = this.randInt(4, 25);
       const h = this.randInt(3, 16);
       const aire = b * h;
-
       if (subType === 'area_direct') {
         return {
           chapterId: '5G5',
@@ -114,7 +109,6 @@ _h5_old5G5(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 3) {
-      // Quadrilatère et données tirés au hasard ; « On ne peut pas conclure » quand la donnée est vraie pour tout parallélogramme
       const L = this.shuffle('ABCDEFGHIJKLMNPRSTUVZ'.split('')).slice(0, 4), [P1, P2, P3, P4] = L, Q = L.join('');
       const dec = () => (this.randInt(30, 120) / 10).toString().replace('.', '{,}');
       const x = dec(), y = dec();
@@ -130,7 +124,6 @@ _h5_old5G5(tier = 1, mastery = 0) {
         { st: `$${Q}$ est un losange tel que $${ang} = 90°$.`, a: "Un carré", s: `Un losange est un parallélogramme : avec un angle droit, il a ses quatre angles droits. C'est donc aussi un rectangle : $${Q}$ est un **carré**.` },
         { st: `$${Q}$ est un losange dont les diagonales $[${P1}${P3}]$ et $[${P2}${P4}]$ mesurent toutes les deux $${x}$ cm.`, a: "Un carré", s: `Un losange est un parallélogramme ; ses diagonales ont la même longueur, c'est donc aussi un rectangle : $${Q}$ est un **carré**.` },
         { st: `$${Q}$ est un rectangle dont les diagonales $(${P1}${P3})$ et $(${P2}${P4})$ sont perpendiculaires.`, a: "Un carré", s: `Un rectangle est un parallélogramme ; ses diagonales sont perpendiculaires, c'est donc aussi un losange : $${Q}$ est un **carré**.` },
-        // Pièges : la donnée est vraie dans tout parallélogramme
         { st: `$${Q}$ est un parallélogramme tel que $${P1}${P2} = ${P3}${P4} = ${x}$ cm et $${P2}${P3} = ${P4}${P1} = ${y}$ cm.`, a: NC, s: `$[${P1}${P2}]$ et $[${P3}${P4}]$ sont des côtés **opposés**, de même que $[${P2}${P3}]$ et $[${P4}${P1}]$ : dans tout parallélogramme, les côtés opposés ont la même longueur. Ces données n'apportent rien : **on ne peut pas conclure** que $${Q}$ est un rectangle, un losange ou un carré.` },
         { st: `$${Q}$ est un parallélogramme de centre $O$ tel que $O${P1} = O${P3} = ${x}$ cm.`, a: NC, s: `Dans tout parallélogramme, les diagonales se coupent en leur milieu, donc $O${P1} = O${P3}$ est toujours vrai. Rien n'est dit sur l'autre diagonale : **on ne peut pas conclure**.` },
         { st: `$${Q}$ est un parallélogramme tel que $(${P1}${P2})$ est parallèle à $(${P3}${P4})$.`, a: NC, s: `Dans tout parallélogramme, les côtés opposés sont parallèles : cette donnée n'apporte rien, **on ne peut pas conclure**.` }
@@ -151,7 +144,6 @@ _h5_old5G5(tier = 1, mastery = 0) {
       };
     } else {
       const challengeType = this.randChoice(['rect_half_diag', 'rect_full_diag', 'rhombus_diag_angle', 'rhombus_same_perim']);
-
       if (challengeType === 'rect_half_diag') {
         const d = this.randInt(5, 25) * 2;
         return {
@@ -190,7 +182,6 @@ _h5_old5G5(tier = 1, mastery = 0) {
           solution: "Les diagonales d'un losange se coupent perpendiculairement, donc $\\widehat{AOB} = 90^\\circ$."
         };
       } else {
-        // Deux étapes : périmètre du parallélogramme, puis côté du losange (côté entier : a + b = 2c, a ≠ b)
         const c = this.randInt(6, 20);
         const e = this.randInt(1, c - 3);
         const a = c + e, b = c - e, perim = 4 * c;
@@ -242,13 +233,20 @@ _h5_cfg5G5() {
       }
     };
   },
+_h5_paraFig(dx, lab) {
+    const A = [40, 160], B = [220, 160], C = [220 + dx, 50], D = [40 + dx, 50], H = [D[0], 160];
+    let s = `<polygon points="${A.join(',')} ${B.join(',')} ${C.join(',')} ${D.join(',')}" fill="rgba(16,185,129,0.1)" stroke="#047857" stroke-width="1.8"/>`;
+    s += this._h5_ln(D[0], D[1], H[0], H[1], { dash: '5 3', stroke: '#dc2626', w: 1.6 }) + `<path d="M ${H[0] + 9} 160 L ${H[0] + 9} 151 L ${H[0]} 151" fill="none" stroke="#334155" stroke-width="1"/>`;
+    s += this._h5_tx(A[0] - 10, A[1] + 6, 'A') + this._h5_tx(B[0] + 10, B[1] + 6, 'B') + this._h5_tx(C[0] + 10, C[1] - 2, 'C') + this._h5_tx(D[0] - 10, D[1] - 2, 'D') + this._h5_tx(H[0], 176, 'H', { size: 11 });
+    s += this._h5_tx(130, 178, lab.base, { fill: '#047857' }) + this._h5_tx(H[0] + 26, 110, lab.h, { fill: '#dc2626' }) + this._h5_tx((B[0] + C[0]) / 2 + 30, 108, lab.side);
+    return this._h5_svg(340, 190, s);
+  },
 _h5_gen5G5(t, fam) {
     const R = (a, b, ex) => this.randInt(a, b, ex), N = x => this._h5_n(x);
     const PARA = "**Parallélogramme** : ses diagonales se coupent en leur **milieu** ; ses côtés opposés sont de même longueur ; ses angles opposés sont égaux et deux angles consécutifs sont supplémentaires.";
     const AIRE = "**Aire du parallélogramme** : $\\mathcal{A} = \\text{base} \\times \\text{hauteur relative à cette base}$ (la hauteur est perpendiculaire à la base).";
     const QP = "**Quadrilatères particuliers** : un parallélogramme qui a un angle droit ou des diagonales de même longueur est un **rectangle** ; deux côtés consécutifs de même longueur ou des diagonales perpendiculaires, c'est un **losange** ; à la fois rectangle et losange, c'est un **carré**.";
     if (fam === 'conv_aire') {
-      // Palier 1 : unités voisines ; palier 2 : aussi deux rangs d'écart. n / 10 est la valeur dans la grande unité.
       const two = t >= 2 && Math.random() < 0.5, f = two ? 10000 : 100;
       const [gr, pe] = this.randChoice(two ? [['m', 'cm'], ['dm', 'mm']] : [['m', 'dm'], ['dm', 'cm'], ['cm', 'mm']]);
       const n = R(2, 95), desc = Math.random() < 0.5;
@@ -267,7 +265,6 @@ _h5_gen5G5(t, fam) {
     }
     if (fam === 'aire_unite') {
       const [u1, u2, f] = this.randChoice([['m', 'dm', 10], ['cm', 'mm', 10], ['m', 'cm', 100]]);
-      // En m et cm, hauteur de 20 à 150 cm : pas de parallélogramme aplati
       const b = R(2, 12), h = f === 100 ? 5 * R(4, 30) : R(3, 15);
       const conv = b * f, res = conv * h;
       return this._h5_q({
@@ -359,7 +356,6 @@ _h5_gen5G5(t, fam) {
       });
     }
     if (fam === 'perimetre_aire') {
-      // hauteur relative à [BC] = distance entre (BC) et (AD) : strictement inférieure au côté oblique AB
       const a = R(4, 12), b = R(4, 12), h = R(2, a - 1), P = 2 * (a + b);
       return this._h5_q({
         title: 'Défi : du périmètre à l\'aire',
@@ -371,7 +367,6 @@ _h5_gen5G5(t, fam) {
         _v: { k: '5G5.pa', P, a, h }
       });
     }
-    // angle_diag_losange
     const a = 2 * R(20, 70, [45]);
     return this._h5_q({
       title: 'Défi : angle et diagonale d\'un losange',
@@ -384,3 +379,4 @@ _h5_gen5G5(t, fam) {
     });
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["5G5"] = true;

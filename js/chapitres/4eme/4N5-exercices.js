@@ -5,11 +5,8 @@ generate4N5(tier = 1, mastery = 0) {
   },
 _h4_base4N5(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
-      // Palier 1 : Socle (Simple distributivité sous diverses formes et factorisation)
       const subType = this.randChoice(['expand_coeff_x', 'expand_const', 'expand_neg_factor', 'expand_and_reduce', 'factor_common']);
-
       if (subType === 'expand_coeff_x') {
         const k = this.randInt(2, 6);
         const a = this.randInt(2, 5);
@@ -18,7 +15,6 @@ _h4_base4N5(tier = 1, mastery = 0) {
         const bVal = sign === '+' ? b : -b;
         const ka = k * a;
         const kb = k * bVal;
-
         return {
           chapterId: '4N5',
           tier: 1,
@@ -101,15 +97,12 @@ _h4_base4N5(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 2) {
-      // Palier 2 : Guidé (Équations variées : ax+b=c, ax-b=c, b-ax=c, x/a=b, test de solution)
       const subType = this.randChoice(['ax_plus_b', 'ax_minus_b', 'b_minus_ax', 'x_div_a', 'test_sol']);
-
       if (subType === 'ax_plus_b') {
         const a = this.randInt(2, 7);
         const x = this.randInt(-5, 8);
         const b = this.randInt(1, 9);
         const c = a * x + b;
-
         return {
           chapterId: '4N5',
           tier: 2,
@@ -125,7 +118,6 @@ _h4_base4N5(tier = 1, mastery = 0) {
         const x = this.randInt(-4, 7);
         const b = this.randInt(2, 10);
         const c = a * x - b;
-
         return {
           chapterId: '4N5',
           tier: 2,
@@ -141,7 +133,6 @@ _h4_base4N5(tier = 1, mastery = 0) {
         const x = this.randInt(1, 6);
         const b = this.randInt(12, 25);
         const c = b - a * x;
-
         return {
           chapterId: '4N5',
           tier: 2,
@@ -157,7 +148,6 @@ _h4_base4N5(tier = 1, mastery = 0) {
         const x = this.randInt(2, 9) * a;
         const b = this.randInt(1, 6);
         const c = (x / a) + b;
-
         return {
           chapterId: '4N5',
           tier: 2,
@@ -177,7 +167,6 @@ _h4_base4N5(tier = 1, mastery = 0) {
         const correct = isGood ? "Oui" : "Non";
         const wrong = isGood ? "Non" : "Oui";
         const opts = [correct, wrong];
-
         return {
           chapterId: '4N5',
           tier: 2,
@@ -192,9 +181,7 @@ _h4_base4N5(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 3) {
-      // Palier 3 : Brevet (ax + b = cx + d ou avec parenthèses)
       const subType = this.randChoice(['two_sides_std', 'two_sides_inv', 'par_equation', 'x_sub_par', 'distrib_one_side', 'fraction_simple', 'sum_two_paren']);
-
       if (subType === 'two_sides_std') {
         const a = this.randInt(4, 8);
         const c = this.randInt(1, a - 1);
@@ -204,7 +191,6 @@ _h4_base4N5(tier = 1, mastery = 0) {
           b = this.randInt(-9, 9, [0]);
           d = (a - c) * x + b;
         } while (d === 0);
-
         return {
           chapterId: '4N5',
           tier: 3,
@@ -224,7 +210,6 @@ _h4_base4N5(tier = 1, mastery = 0) {
           d = this.randInt(1, 8);
           b = (c - a) * x + d;
         } while (b === 0);
-
         return {
           chapterId: '4N5',
           tier: 3,
@@ -240,7 +225,6 @@ _h4_base4N5(tier = 1, mastery = 0) {
         const x = this.randInt(-4, 6);
         const a = this.randInt(1, 5);
         const rhs = k * (x + a);
-
         return {
           chapterId: '4N5',
           tier: 3,
@@ -257,7 +241,6 @@ _h4_base4N5(tier = 1, mastery = 0) {
         const c = this.randInt(1, 6);
         const x = this.randInt(1, 5);
         const rhs = (a - b) * x - c;
-
         return {
           chapterId: '4N5',
           tier: 3,
@@ -284,7 +267,6 @@ _h4_base4N5(tier = 1, mastery = 0) {
         } while (d === 0);
         const bFormatted = b >= 0 ? `+ ${b}` : `- ${Math.abs(b)}`;
         const dFormatted = d >= 0 ? `+ ${d}` : `- ${Math.abs(d)}`;
-
         return {
           chapterId: '4N5',
           tier: 3,
@@ -305,7 +287,6 @@ _h4_base4N5(tier = 1, mastery = 0) {
           d += 1;
           b = c * d - a * x;
         }
-
         return {
           chapterId: '4N5',
           tier: 3,
@@ -325,7 +306,6 @@ _h4_base4N5(tier = 1, mastery = 0) {
         const e = (a + c) * x + a * b + c * d;
         const bStr = b >= 0 ? `+ ${b}` : `- ${Math.abs(b)}`;
         const dStr = d >= 0 ? `+ ${d}` : `- ${Math.abs(d)}`;
-
         return {
           chapterId: '4N5',
           tier: 3,
@@ -338,8 +318,6 @@ _h4_base4N5(tier = 1, mastery = 0) {
         };
       }
     } else {
-      // Palier 4 : équations avancées réalisables en 4e et, en approfondissement signalé, double distributivité (notion de 3e).
-      // poly_deg3 et poly_deg4 sont écartés par C['4N5'].skip.
       const subType = this.randChoice([
         'poly_deg2',
         'poly_deg3',
@@ -349,7 +327,6 @@ _h4_base4N5(tier = 1, mastery = 0) {
         'eq_cross_product',
         'eq_complex_bracket'
       ]);
-
       if (subType === 'poly_deg2') {
         const variant = this.randChoice(['product', 'product', 'square']);
         if (variant === 'square') {
@@ -358,7 +335,6 @@ _h4_base4N5(tier = 1, mastery = 0) {
           const coeffX2 = a * a;
           const coeffX = 2 * a * b;
           const coeffConst = b * b;
-
           return {
             chapterId: '4N5',
             tier: 4,
@@ -378,7 +354,6 @@ _h4_base4N5(tier = 1, mastery = 0) {
           const coeffX2 = a * c;
           const coeffX = a * d + b * c;
           const constTerm = b * d;
-
           return {
             chapterId: '4N5',
             tier: 4,
@@ -403,7 +378,6 @@ _h4_base4N5(tier = 1, mastery = 0) {
           const coeffX2 = k * (a * d + b * c);
           const coeffX = k * b * d;
           const kStr = k === 1 ? 'x' : `${k}x`;
-
           return {
             chapterId: '4N5',
             tier: 4,
@@ -425,7 +399,6 @@ _h4_base4N5(tier = 1, mastery = 0) {
           const coeffX2 = a * d + b * c;
           const coeffX = a * e + b * d;
           const coeffConst = b * e;
-
           return {
             chapterId: '4N5',
             tier: 4,
@@ -448,7 +421,6 @@ _h4_base4N5(tier = 1, mastery = 0) {
           const coeffX4 = a * c;
           const coeffX2 = a * d + b * c;
           const constTerm = b * d;
-
           return {
             chapterId: '4N5',
             tier: 4,
@@ -470,7 +442,6 @@ _h4_base4N5(tier = 1, mastery = 0) {
           const coeffX3 = k * (a * d + b * c);
           const coeffX2 = k * b * d;
           const kStr = k === 1 ? 'x^2' : `${k}x^2`;
-
           return {
             chapterId: '4N5',
             tier: 4,
@@ -492,10 +463,8 @@ _h4_base4N5(tier = 1, mastery = 0) {
           b = this.randInt(-6, 6, [0]);
         } while (((a - c) * xSol + a * b) % c !== 0 || ((a - c) * xSol + a * b) / c === 0);
         d = ((a - c) * xSol + a * b) / c;
-
         const bStr = b >= 0 ? `+ ${b}` : `- ${Math.abs(b)}`;
         const dStr = d >= 0 ? `+ ${d}` : `- ${Math.abs(d)}`;
-
         return {
           chapterId: '4N5',
           tier: 4,
@@ -513,11 +482,9 @@ _h4_base4N5(tier = 1, mastery = 0) {
           b = this.randInt(-5, 5, [0, -a]);
           xSol = this.randInt(-6, 6, [0]);
         } while ((a === b && Math.random() > 0.5) || (a + b) * xSol + a * b === 0);
-
         const sumAB = a + b;
         const prodAB = a * b;
         const c = sumAB * xSol + prodAB;
-
         return {
           chapterId: '4N5',
           tier: 4,
@@ -537,7 +504,6 @@ _h4_base4N5(tier = 1, mastery = 0) {
           a = this.randInt(-5, 5, [0]);
         } while (((d - b) * xSol + d * a) % b !== 0 || ((d - b) * xSol + d * a) / b === 0);
         c = ((d - b) * xSol + d * a) / b;
-
         return {
           chapterId: '4N5',
           tier: 4,
@@ -555,7 +521,6 @@ _h4_base4N5(tier = 1, mastery = 0) {
         const b = this.randInt(-5, 5, [0]);
         const d = this.randInt(-5, 5, [0]);
         const e = (a - c) * xSol + a * b - d;
-
         return {
           chapterId: '4N5',
           tier: 4,
@@ -817,3 +782,4 @@ _h4_fams4N5(t) {
     return T[t];
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["4N5"] = true;

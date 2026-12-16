@@ -1,0 +1,291 @@
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js : ne pas modifier.
+window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
+generateL3_FOU(tier) {
+    const more = this._L23_more('L3FOU', tier);
+    if (more) return more;
+    const C = 'L3-FOU';
+    const conv = 'On utilise la convention $f(x) = \\frac{a_0}{2} + \\sum_{n \\geq 1} \\left(a_n \\cos(nx) + b_n \\sin(nx)\\right)$.';
+    const trig = () => {
+      const al = this.randInt(-5, 5);
+      const be = this.randNonZero(-6, 6);
+      const ga = this.randNonZero(-6, 6);
+      const k = this.randInt(1, 5);
+      let m;
+      do { m = this.randInt(1, 5); } while (m === k);
+      const cx = (n) => (n === 1 ? 'x' : `${n}x`);
+      const f = this.poly([[al, ''], [be, `\\cos(${cx(k)})`], [ga, `\\sin(${cx(m)})`]]);
+      return { al, be, ga, k, m, f, ck: `\\cos(${cx(k)})`, sm: `\\sin(${cx(m)})` };
+    };
+    if (tier === 1) {
+      const T = trig();
+      const which = this.randInt(0, 2);
+      const name = [`a_{${T.k}}`, `b_{${T.m}}`, 'a_0'][which];
+      const ans = [T.be, T.ga, 2 * T.al][which];
+      return this.makeMcq(C, 1, 'Coefficients de Fourier d\'un polynôme trigonométrique',
+        'Lire les coefficients par unicité du développement',
+        `Soit $f(x) = ${T.f}$. ${conv} Que vaut $${name}$ ?`,
+        `$${name} = ${ans}$`,
+        [T.be, T.ga, T.al, 2 * T.al, -ans, 2 * ans, 0, ans + 1, ans - 1].map((v) => `$${name} = ${v}$`),
+        'Un polynôme trigonométrique est égal à sa série de Fourier.',
+        'Attention au facteur $\\frac{1}{2}$ devant $a_0$.',
+        `Par unicité, on identifie : $a_0 = 2 \\times ${this.paren(T.al)} = ${2 * T.al}$, $a_{${T.k}} = ${T.be}$, $b_{${T.m}} = ${T.ga}$, les autres coefficients sont nuls. Donc $${name} = ${ans}$.`);
+    }
+    if (tier === 2) {
+      const T = trig();
+      const ans = this.frac(2 * T.al * T.al + T.be * T.be + T.ga * T.ga, 2);
+      return this.makeMcq(C, 2, 'Égalité de Parseval pour un polynôme trigonométrique',
+        'Calculer une moyenne quadratique par Parseval',
+        `Soit $f(x) = ${T.f}$. Calculer $M = \\frac{1}{2\\pi} \\int_{-\\pi}^{\\pi} f(x)^2 \\, dx$.`,
+        `$M = ${ans}$`,
+        [this.frac(T.al * T.al + T.be * T.be + T.ga * T.ga, 1), this.frac(T.al * T.al + T.be * T.be + T.ga * T.ga, 2), this.frac(2 * T.al * T.al + T.be * T.be + T.ga * T.ga, 1), this.frac((T.al + T.be + T.ga) ** 2, 1), this.frac(4 * T.al * T.al + T.be * T.be + T.ga * T.ga, 2), this.frac(T.be * T.be + T.ga * T.ga, 2), this.frac(2 * T.al * T.al + T.be * T.be + T.ga * T.ga, 4)].map((v) => `$M = ${v}$`),
+        'Parseval : $\\frac{1}{2\\pi} \\int_{-\\pi}^{\\pi} f^2 = \\frac{a_0^2}{4} + \\frac{1}{2} \\sum_{n \\geq 1} (a_n^2 + b_n^2)$.',
+        'Ici $a_0 = 2c$ où $c$ est la constante de $f$.',
+        `Les fonctions $1$, $${T.ck}$, $${T.sm}$ sont orthogonales, de carrés moyens $1$, $\\frac{1}{2}$, $\\frac{1}{2}$. Donc $M = ${T.al * T.al ? `${T.al * T.al} + ` : ''}\\frac{${T.be * T.be} + ${T.ga * T.ga}}{2} = ${ans}$.`);
+    }
+    if (tier === 3) {
+      const fam = this.randInt(0, 2);
+      const a = this.randInt(1, 3);
+      const n = this.randInt(1, 7);
+      let fx;
+      let name;
+      let ans;
+      let wrong;
+      let sol;
+      if (fam === 0) {
+        fx = this.coefStr(a, 'x'); name = `b_{${n}}`;
+        ans = this.frac(2 * a * (n % 2 ? 1 : -1), n);
+        wrong = [this.frac(-2 * a * (n % 2 ? 1 : -1), n), this.frac(a * (n % 2 ? 1 : -1), n), this.frac(2 * a, n * n), '0'];
+        sol = `$f$ est impaire donc $a_n = 0$, et une intégration par parties donne $b_n = \\frac{2}{\\pi}\\int_0^{\\pi} ${fx}\\sin(nx)\\,dx = \\frac{${2 * a}(-1)^{n+1}}{n}$. Pour $n = ${n}$ : $b_{${n}} = ${ans}$.`;
+      } else if (fam === 1) {
+        fx = a === 1 ? '|x|' : `${a}|x|`; name = `a_{${n}}`;
+        ans = n % 2 ? this._L3fs(-4 * a, n * n, '', '\\pi') : '0';
+        wrong = [this._L3fs(4 * a, n * n, '', '\\pi'), this._L3fs(-2 * a, n * n, '', '\\pi'), this._L3fs(-4 * a, n, '', '\\pi'), n % 2 ? '0' : this._L3fs(-4 * a, n * n, '', '\\pi'), this._L3fs(-4 * a, n * n)];
+        sol = `$f$ est paire donc $b_n = 0$ et $a_n = \\frac{2}{\\pi}\\int_0^{\\pi} ${a === 1 ? '' : a}x\\cos(nx)\\,dx = \\frac{${2 * a}((-1)^n - 1)}{\\pi n^2}$, qui vaut $0$ pour $n$ pair et $-\\frac{${4 * a}}{\\pi n^2}$ pour $n$ impair. Pour $n = ${n}$ : $a_{${n}} = ${ans}$.`;
+      } else {
+        fx = this.coefStr(a, 'x^2'); name = `a_{${n}}`;
+        ans = this.frac(4 * a * (n % 2 ? -1 : 1), n * n);
+        wrong = [this.frac(-4 * a * (n % 2 ? -1 : 1), n * n), this.frac(2 * a * (n % 2 ? -1 : 1), n * n), this.frac(4 * a * (n % 2 ? -1 : 1), n), '0'];
+        sol = `$f$ est paire donc $b_n = 0$, et deux intégrations par parties donnent $a_n = \\frac{2}{\\pi}\\int_0^{\\pi} ${fx}\\cos(nx)\\,dx = \\frac{${4 * a}(-1)^n}{n^2}$. Pour $n = ${n}$ : $a_{${n}} = ${ans}$.`;
+      }
+      return this.makeMcq(C, 3, 'Coefficients de Fourier d\'une fonction usuelle',
+        'Calculer des coefficients de Fourier par parité et intégration par parties',
+        `Soit $f$ la fonction $2\\pi$-périodique définie par $f(x) = ${fx}$ sur $]-\\pi ; \\pi]$. ${conv} Que vaut $${name}$ ?`,
+        `$${name} = ${ans}$`,
+        wrong.map((w) => `$${name} = ${w}$`),
+        'Exploite la parité de $f$ pour savoir quels coefficients sont nuls.',
+        'Intègre par parties sur $[0 ; \\pi]$.',
+        sol);
+    }
+    if (Math.random() < 0.3) {
+      const S = this.randChoice([
+        ['\\sum_{n \\geq 1} \\frac{1}{n^2}', '\\frac{\\pi^2}{6}', 'de $f(x) = x$ ($b_n = \\frac{2(-1)^{n+1}}{n}$)', ['\\frac{\\pi^2}{8}', '\\frac{\\pi^2}{12}', '\\frac{\\pi^4}{90}', '\\frac{\\pi}{4}']],
+        ['\\sum_{n \\geq 1} \\frac{1}{n^4}', '\\frac{\\pi^4}{90}', 'de $f(x) = x^2$ ($a_0 = \\frac{2\\pi^2}{3}$, $a_n = \\frac{4(-1)^n}{n^2}$)', ['\\frac{\\pi^4}{96}', '\\frac{\\pi^2}{6}', '\\frac{\\pi^4}{48}', '\\frac{\\pi^4}{45}']],
+        ['\\sum_{k \\geq 0} \\frac{1}{(2k + 1)^4}', '\\frac{\\pi^4}{96}', 'de $f(x) = |x|$ ($a_0 = \\pi$, $a_{2k+1} = -\\frac{4}{\\pi(2k + 1)^2}$)', ['\\frac{\\pi^4}{90}', '\\frac{\\pi^2}{8}', '\\frac{\\pi^4}{48}', '\\frac{\\pi^4}{32}']]
+      ]);
+      return this._L23_mcq(C, 4, 'Calcul d\'une somme de série par Parseval',
+        'Appliquer l\'égalité de Parseval à une fonction usuelle',
+        `En appliquant l'égalité de Parseval à une fonction $2\\pi$-périodique bien choisie, calculer $${S[0]}$.`,
+        `$${S[1]}$`,
+        S[3].map((w) => `$${w}$`),
+        'Parseval : $\\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f^2 = \\frac{a_0^2}{2} + \\sum_{n \\geq 1} (a_n^2 + b_n^2)$.',
+        'Choisis une fonction dont les coefficients font apparaître les termes de la série.',
+        `On applique Parseval à la série de Fourier ${S[2]} et on isole la somme cherchée : $${S[0]} = ${S[1]}$.`,
+        S[1].replace(/^\\frac\{\\pi\^(\d)\}\{(\d+)\}$/, 'π^$1/$2'), this._L3FOU_instr);
+    }
+    const fam = this.randInt(0, 2);
+    const a = this.randInt(1, 6);
+    let fx;
+    let name;
+    let ans;
+    let wrong;
+    let sol;
+    const exact = [this._L3FOU_pi(2 * a * a, 3, 2), this._L3FOU_pi(a * a, 6, 2), this._L3FOU_pi(8 * a * a, 45, 4)][fam];
+    if (fam === 0) {
+      fx = this.coefStr(a, 'x'); name = '\\sum_{n \\geq 1} b_n^2';
+      ans = this._L3fs(2 * a * a, 3, '\\pi^2');
+      wrong = [this._L3fs(a * a, 3, '\\pi^2'), this._L3fs(2 * a * a, 3, '\\pi^3'), this._L3fs(a * a, 6, '\\pi^2'), this._L3fs(4 * a * a, 3, '\\pi^2')];
+      sol = `$\\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} ${a * a === 1 ? '' : a * a}x^2\\,dx = ${ans}$ et $a_n = 0$ pour tout $n$ ($f$ impaire). Par Parseval, $\\sum_{n \\geq 1} b_n^2 = ${ans}$.`;
+    } else if (fam === 1) {
+      fx = a === 1 ? '|x|' : `${a}|x|`; name = '\\sum_{n \\geq 1} a_n^2';
+      ans = this._L3fs(a * a, 6, '\\pi^2');
+      wrong = [this._L3fs(2 * a * a, 3, '\\pi^2'), this._L3fs(a * a, 2, '\\pi^2'), this._L3fs(a * a, 8, '\\pi^2'), this._L3fs(a * a, 3, '\\pi^2')];
+      sol = `$\\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} ${a * a === 1 ? '' : a * a}x^2\\,dx = ${this._L3fs(2 * a * a, 3, '\\pi^2')}$ et $a_0 = ${a === 1 ? '' : a}\\pi$, d'où $\\frac{a_0^2}{2} = ${this._L3fs(a * a, 2, '\\pi^2')}$. Par Parseval, $\\sum_{n \\geq 1} a_n^2 = ${this._L3fs(2 * a * a, 3, '\\pi^2')} - ${this._L3fs(a * a, 2, '\\pi^2')} = ${ans}$.`;
+    } else {
+      fx = this.coefStr(a, 'x^2'); name = '\\sum_{n \\geq 1} a_n^2';
+      ans = this._L3fs(8 * a * a, 45, '\\pi^4');
+      wrong = [this._L3fs(2 * a * a, 5, '\\pi^4'), this._L3fs(2 * a * a, 9, '\\pi^4'), this._L3fs(16 * a * a, 90, '\\pi^4') === ans ? this._L3fs(16 * a * a, 45, '\\pi^4') : this._L3fs(16 * a * a, 90, '\\pi^4'), this._L3fs(a * a, 90, '\\pi^4')];
+      sol = `$\\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} ${a * a === 1 ? '' : a * a}x^4\\,dx = ${this._L3fs(2 * a * a, 5, '\\pi^4')}$ et $a_0 = ${this._L3fs(2 * a, 3, '\\pi^2')}$, d'où $\\frac{a_0^2}{2} = ${this._L3fs(2 * a * a, 9, '\\pi^4')}$. Par Parseval, $\\sum_{n \\geq 1} a_n^2 = ${this._L3fs(2 * a * a, 5, '\\pi^4')} - ${this._L3fs(2 * a * a, 9, '\\pi^4')} = ${ans}$.`;
+    }
+    return this._L23_mcq(C, 4, 'Égalité de Parseval : somme des carrés des coefficients',
+      'Calculer $\\sum (a_n^2 + b_n^2)$ sans calculer les coefficients',
+      `Soit $f$ la fonction $2\\pi$-périodique définie par $f(x) = ${fx}$ sur $]-\\pi ; \\pi]$. ${conv} Que vaut $${name}$ ?`,
+      `$${ans}$`,
+      wrong.map((w) => `$${w}$`),
+      'Égalité de Parseval, avec la normalisation du cours : $\\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f^2 = \\frac{a_0^2}{2} + \\sum_{n \\geq 1} (a_n^2 + b_n^2)$.',
+      'Utilise la parité de $f$ pour savoir quels coefficients sont nuls.',
+      sol, exact, this._L3FOU_instr);
+  },
+_L3FOU_pi(n, d, p) {
+    const g = this.gcd(n, d);
+    n /= g; d /= g;
+    return `${n === 1 ? '' : n}π${p === 1 ? '' : '^' + p}${d === 1 ? '' : '/' + d}`;
+  },
+_L3FOU_instr: 'Saisir la valeur exacte, par exemple 3π^2/4 (on peut écrire pi à la place de π).',
+_L3FOU_dirichletSum() {
+    const cases = [
+      { f: 'x^2', at: '0', term: (c) => `\\frac{${c === 1 ? '' : c}(-1)^{n+1}}{n^2}`, d: 12, p: 2,
+        ser: 'x^2 = \\frac{\\pi^2}{3} + 4\\sum_{n \\geq 1} \\frac{(-1)^n}{n^2}\\cos(nx)',
+        sol: 'En $x = 0$ ($f$ est continue) : $0 = \\frac{\\pi^2}{3} + 4\\sum_{n \\geq 1} \\frac{(-1)^n}{n^2}$, donc $\\sum_{n \\geq 1} \\frac{(-1)^{n+1}}{n^2} = \\frac{\\pi^2}{12}$.' },
+      { f: 'x^2', at: '\\pi', term: (c) => `\\frac{${c}}{n^2}`, d: 6, p: 2,
+        ser: 'x^2 = \\frac{\\pi^2}{3} + 4\\sum_{n \\geq 1} \\frac{(-1)^n}{n^2}\\cos(nx)',
+        sol: 'En $x = \\pi$ ($f$ est continue, car $f(-\\pi) = f(\\pi)$) : comme $\\cos(n\\pi) = (-1)^n$, $\\pi^2 = \\frac{\\pi^2}{3} + 4\\sum_{n \\geq 1} \\frac{1}{n^2}$, donc $\\sum_{n \\geq 1} \\frac{1}{n^2} = \\frac{\\pi^2}{6}$.' },
+      { f: '|x|', at: '0', term: (c) => `\\frac{${c}}{(2n+1)^2}`, d: 8, p: 2, from0: true,
+        ser: '|x| = \\frac{\\pi}{2} - \\frac{4}{\\pi}\\sum_{n \\geq 0} \\frac{\\cos((2n+1)x)}{(2n+1)^2}',
+        sol: 'En $x = 0$ ($f$ est continue) : $0 = \\frac{\\pi}{2} - \\frac{4}{\\pi}\\sum_{n \\geq 0} \\frac{1}{(2n+1)^2}$, donc $\\sum_{n \\geq 0} \\frac{1}{(2n+1)^2} = \\frac{\\pi^2}{8}$.' },
+      { f: 'x', at: '\\frac{\\pi}{2}', term: (c) => `\\frac{${c === 1 ? '' : c}(-1)^n}{2n+1}`, d: 4, p: 1, from0: true,
+        ser: 'x = 2\\sum_{n \\geq 1} \\frac{(-1)^{n+1}}{n}\\sin(nx) \\text{ sur } ]-\\pi ; \\pi[',
+        sol: 'En $x = \\frac{\\pi}{2}$ ($f$ est continue en ce point) : $\\sin\\left(\\frac{n\\pi}{2}\\right)$ est nul pour $n$ pair et vaut $(-1)^k$ pour $n = 2k + 1$, donc $\\frac{\\pi}{2} = 2\\sum_{k \\geq 0} \\frac{(-1)^k}{2k+1}$, soit $\\sum_{n \\geq 0} \\frac{(-1)^n}{2n+1} = \\frac{\\pi}{4}$.' }
+    ];
+    const K = this.randChoice(cases);
+    const c = this.randChoice([1, 2, 3, 4, 6, 8, 12]);
+    const piTex = K.p === 1 ? '\\pi' : `\\pi^${K.p}`;
+    const val = (d) => this._L3fs(c, d, piTex);
+    const ans = val(K.d);
+    const sum = `\\sum_{n \\geq ${K.from0 ? 0 : 1}} ${K.term(c)}`;
+    const wrong = [6, 8, 12, 24, 4, 2].filter((d) => d !== K.d).map((d) => `$S = ${val(d)}$`);
+    wrong.push(K.p === 2 ? `$S = ${this._L3fs(c, 4, '\\pi')}$` : `$S = ${this._L3fs(c, 8, '\\pi^2')}$`);
+    return this._L23_mcq('L3-FOU', 4, 'Somme d\'une série par le théorème de Dirichlet',
+      'Évaluer une série de Fourier en un point de continuité pour sommer une série numérique',
+      `Soit $f$ la fonction $2\\pi$-périodique définie par $f(x) = ${K.f}$ sur $]-\\pi ; \\pi]$. Sa série de Fourier s'écrit $${K.ser}$. En utilisant le théorème de Dirichlet en $x = ${K.at}$, calculer $S = ${sum}$.`,
+      `$S = ${ans}$`,
+      wrong,
+      '$f$ est $\\mathcal{C}^1$ par morceaux : en un point où elle est continue, sa série de Fourier converge vers $f(x)$.',
+      `Remplace $x$ par $${K.at}$ dans le développement, puis isole la somme${c === 1 ? '' : ` ; le facteur $${c}$ se met en facteur à la fin`}.`,
+      `${K.sol}${c === 1 ? '' : ` En multipliant par $${c}$ : $S = ${ans}$.`}`,
+      this._L3FOU_pi(c, K.d, K.p), this._L3FOU_instr);
+  },
+_L3FOU_fams(tier) {
+    return { 1: [this._L3FOU_mean, this._L3FOU_transf], 2: [this._L3FOU_lin, this._L3FOU_inner], 3: [this._L3FOU_dirichlet, this._L3FOU_deriv], 4: [this._L3FOU_parsShift, this._L3FOU_parsShift, this._L3FOU_dirichletSum] }[tier];
+  },
+_L3FOU_parsShift() {
+    const a = this.randInt(1, 5), b = this.randNonZero(-6, 6), quad = Math.random() < 0.5;
+    const a2 = a * a, bb = 2 * b * b;
+    const fx = quad ? `${this.coefStr(a, 'x^2')} ${b < 0 ? '-' : '+'} ${Math.abs(b)}` : `${a === 1 ? '' : a}|x| ${b < 0 ? '-' : '+'} ${Math.abs(b)}`;
+    let ans, wrong, sol;
+    if (quad) {
+      ans = this._L3fs(8 * a2, 45, '\\pi^4');
+      wrong = [this._L3fs(2 * a2, 5, '\\pi^4'), `${ans} + ${bb}`, this._L3fs(2 * a2, 9, '\\pi^4'), this._L3fs(a2, 90, '\\pi^4')];
+      sol = `$f$ est paire, donc $b_n = 0$. $a_0 = \\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f = ${this._L3fs(2 * a, 3, '\\pi^2')} ${b < 0 ? '-' : '+'} ${2 * Math.abs(b)}$ et, pour $n \\geq 1$, $a_n = \\frac{${4 * a}(-1)^n}{n^2}$ : la constante $${b}$ ne modifie que $a_0$. Par Parseval, $\\sum_{n \\geq 1} a_n^2 = \\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f^2 - \\frac{a_0^2}{2}$ ; les termes en $${b}$ se compensent et il reste $${this._L3fs(2 * a2, 5, '\\pi^4')} - ${this._L3fs(2 * a2, 9, '\\pi^4')} = ${ans}$ (c'est aussi $${16 * a2}\\sum_{n \\geq 1} \\frac{1}{n^4}$).`;
+    } else {
+      ans = this._L3fs(a2, 6, '\\pi^2');
+      wrong = [this._L3fs(2 * a2, 3, '\\pi^2'), this._L3fs(a2, 2, '\\pi^2'), `${ans} + ${bb}`, this._L3fs(a2, 8, '\\pi^2')];
+      sol = `$f$ est paire, donc $b_n = 0$. $a_0 = ${a === 1 ? '' : a}\\pi ${b < 0 ? '-' : '+'} ${2 * Math.abs(b)}$ et, pour $n \\geq 1$, les $a_n$ sont ceux de $${a === 1 ? '' : a}|x|$ (la constante n'intervient que dans $a_0$). $\\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f^2 = ${this._L3fs(2 * a2, 3, '\\pi^2')} ${b < 0 ? '-' : '+'} ${Math.abs(2 * a * b)}\\pi + ${bb}$ et $\\frac{a_0^2}{2} = ${this._L3fs(a2, 2, '\\pi^2')} ${b < 0 ? '-' : '+'} ${Math.abs(2 * a * b)}\\pi + ${bb}$. Par Parseval, $\\sum_{n \\geq 1} a_n^2 = ${this._L3fs(2 * a2, 3, '\\pi^2')} - ${this._L3fs(a2, 2, '\\pi^2')} = ${ans}$.`;
+    }
+    return this._L23_mcq('L3-FOU', 4, 'Égalité de Parseval : somme des carrés des coefficients',
+      'Calculer $\\sum a_n^2$ sans calculer les coefficients',
+      `Soit $f$ la fonction $2\\pi$-périodique définie par $f(x) = ${fx}$ sur $]-\\pi ; \\pi]$. On note $a_n = \\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f(t)\\cos(nt)\\,dt$ ($n \\geq 0$) ses coefficients de Fourier, avec la convention $f(x) = \\frac{a_0}{2} + \\sum_{n \\geq 1} \\left(a_n \\cos(nx) + b_n \\sin(nx)\\right)$ (dans le cours, $a_0$ désigne la moyenne de $f$, soit la moitié du $a_0$ d'ici ; les $a_n$ pour $n \\geq 1$ sont les mêmes). Que vaut $\\sum_{n \\geq 1} a_n^2$ ?`,
+      `$${ans}$`,
+      wrong.filter((w) => w !== ans).map((w) => `$${w}$`),
+      'Écris l\'égalité de Parseval en isolant $a_0$ : $\\sum_{n \\geq 1} a_n^2 = \\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f^2 - \\frac{a_0^2}{2}$ (ici $b_n = 0$).',
+      'Ajouter une constante à $f$ ne change que $a_0$ : les autres coefficients sont ceux de la fonction sans constante.',
+      sol, quad ? this._L3FOU_pi(8 * a2, 45, 4) : this._L3FOU_pi(a2, 6, 2), this._L3FOU_instr);
+  },
+_L3FOU_mean() {
+    const a = this.randInt(-4, 4), b = this.randNonZero(-4, 4), k = this.randInt(1, 3);
+    const ans = this.frac(2 * a * a + b * b, 2);
+    return this.makeMcq('L3-FOU', 1, 'Valeur moyenne d\'un polynôme trigonométrique',
+      'Calculer le coefficient $\\frac{a_0}{2} = \\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} f$',
+      `Calculer la valeur moyenne $\\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} f(x) \\, dx$ de $f(x) = \\left(${this.poly([[a, ''], [b, `\\cos(${k === 1 ? '' : k}x)`]])}\\right)^2$.`,
+      `$\\frac{a_0}{2} = ${ans}$`,
+      [this.frac(a * a + b * b, 1), String(a * a), this.frac(a * a + b * b, 2), this.frac((a + b) ** 2, 1)].filter((x) => x !== ans).map((x) => `$\\frac{a_0}{2} = ${x}$`),
+      'Développe le carré et linéarise $\\cos^2$.',
+      '$\\cos^2 u = \\frac{1 + \\cos(2u)}{2}$, et la moyenne de $\\cos(mx)$ ($m \\neq 0$) sur une période est nulle.',
+      `$f(x) = ${this.poly([[a * a, ''], [2 * a * b, `\\cos(${k === 1 ? '' : k}x)`], [this.frac(b * b, 2), ''], [this.frac(b * b, 2), `\\cos(${2 * k}x)`]])}$ : la valeur moyenne est $${a * a} + ${this.frac(b * b, 2)} = ${ans}$.`
+    );
+  },
+_L3FOU_lin() {
+    const c = this.randChoice([1, 2, 4, -4, -2, 8]), fn = this.randChoice(['cos', 'sin']);
+    const c1 = this.frac(3 * c, 4), c3 = this.frac((fn === 'cos' ? 1 : -1) * c, 4);
+    const coef = fn === 'cos' ? 'a' : 'b';
+    const T = (u, v) => `$(${coef}_1 ; ${coef}_3) = ${this._L23_tup([u, v])}$`;
+    return this._L23_mcq('L3-FOU', 2, 'Coefficients de Fourier par linéarisation',
+      'Linéariser une puissance de $\\cos$ ou $\\sin$',
+      `Soit $f(x) = ${this.coefStr(c, `\\${fn}^3 x`)}$. Ses seuls coefficients de Fourier non nuls sont $${coef}_1$ et $${coef}_3$. Donner $(${coef}_1 ; ${coef}_3)$.`,
+      T(c1, c3), [T(c3, c1), T(this.frac(c, 2), this.frac(c, 2)), T(c1, this.frac(-(fn === 'cos' ? 1 : -1) * c, 4)), T(c, 0)].filter((x) => x !== T(c1, c3)),
+      fn === 'cos' ? 'Utilise $\\cos(3x) = 4\\cos^3 x - 3\\cos x$.' : 'Utilise $\\sin(3x) = 3\\sin x - 4\\sin^3 x$.',
+      'Par unicité des coefficients d\'un polynôme trigonométrique, il suffit d\'identifier.',
+      `${fn === 'cos' ? '$\\cos^3 x = \\frac{3}{4}\\cos x + \\frac{1}{4}\\cos(3x)$' : '$\\sin^3 x = \\frac{3}{4}\\sin x - \\frac{1}{4}\\sin(3x)$'}, donc $(${coef}_1 ; ${coef}_3) = ${this._L23_tup([c1, c3])}$.`,
+      `(${this._L23_fin(3 * c, 4)};${this._L23_fin((fn === 'cos' ? 1 : -1) * c, 4)})`, `Saisir (${coef}1;${coef}3), fractions acceptées.`
+    );
+  },
+_L3FOU_dirichlet() {
+    let a, b;
+    do { a = this.randInt(-5, 5); b = this.randInt(-5, 5); } while (a === b);
+    const at = this.randChoice([0, 'pi']);
+    const ans = this.frac(a + b, 2);
+    const [lg, ld] = at === 0 ? [a, b] : [b, a];
+    return this.makeMcq('L3-FOU', 3, 'Théorème de Dirichlet en un point de discontinuité',
+      'Calculer la somme de la série de Fourier en un saut',
+      `Soit $f$ $2\\pi$-périodique définie par $f(x) = ${a}$ sur $]-\\pi ; 0[$ et $f(x) = ${b}$ sur $]0 ; \\pi[$. Que vaut la somme $S(${at === 0 ? '0' : '\\pi'})$ de sa série de Fourier en $x = ${at === 0 ? '0' : '\\pi'}$ ?`,
+      `$S(${at === 0 ? '0' : '\\pi'}) = ${ans}$`,
+      [String(a), String(b), this.frac(b - a, 2), '0'].filter((x) => x !== ans).map((x) => `$S(${at === 0 ? '0' : '\\pi'}) = ${x}$`),
+      '$f$ est $\\mathcal{C}^1$ par morceaux : le théorème de Dirichlet s\'applique.',
+      'En un point de discontinuité, la série converge vers la demi-somme des limites à gauche et à droite.',
+      `En $x = ${at === 0 ? '0' : '\\pi'}$, les limites ${at === 0 ? 'à gauche et à droite' : 'à gauche (valeur sur $]0 ; \\pi[$) et à droite (valeur sur $]-\\pi ; 0[$ par périodicité)'} sont $${lg}$ et $${ld}$, donc $S = \\frac{${lg} + ${this.paren(ld)}}{2} = ${ans}$.`
+    );
+  },
+_L3FOU_transf() {
+    const n = this.randInt(1, 5), A = this.randNonZero(-6, 6), B = this.randNonZero(-6, 6), kind = this.randInt(0, 2);
+    const c = this.randChoice([-3, -2, 2, 3]), d = this.randNonZero(-5, 5);
+    const s = n % 2 ? -1 : 1;
+    const ans = kind === 0 ? [s * A, s * B] : kind === 1 ? [A, -B] : [c * A, c * B];
+    const g = kind === 0 ? 'f(t + \\pi)' : kind === 1 ? 'f(-t)' : this.poly([[c, 'f(t)'], [d, '']]);
+    return this.makeExact('L3-FOU', 1, 'Coefficients de Fourier d\'une fonction transformée',
+      'Relier les coefficients de Fourier de $f$ et d\'une fonction qui s\'en déduit',
+      `Soit $f$ une fonction $2\\pi$-périodique continue par morceaux telle que $a_{${n}}(f) = ${A}$ et $b_{${n}}(f) = ${B}$, avec $a_n(f) = \\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f(t)\\cos(nt)\\,dt$ et $b_n(f) = \\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f(t)\\sin(nt)\\,dt$. On pose $g(t) = ${g}$. Donner $(a_{${n}}(g) ; b_{${n}}(g))$.`,
+      `(${ans[0]};${ans[1]})`,
+      kind === 2 ? 'Les coefficients $a_n$ et $b_n$ (pour $n \\geq 1$) sont linéaires en $f$, et une constante n\'a que le coefficient $a_0$.'
+        : `Écris $a_{${n}}(g)$ comme une intégrale et fais le changement de variable ${kind === 0 ? '$u = t + \\pi$' : '$u = -t$'} (l'intégrale sur une période ne dépend pas de la période choisie).`,
+      kind === 0 ? (n === 1 ? 'Avec $u = t + \\pi$ : $\\cos t = \\cos(u - \\pi) = -\\cos u$, et de même pour le sinus.' : `Avec $u = t + \\pi$ : $\\cos(${n}t) = \\cos(${n}u - ${n}\\pi) = (-1)^{${n}}\\cos(${n}u)$, et de même pour le sinus.`)
+        : kind === 1 ? '$\\cos$ est paire et $\\sin$ est impaire : $\\cos(-nu) = \\cos(nu)$ et $\\sin(-nu) = -\\sin(nu)$.'
+          : `Pour $n = ${n} \\geq 1$ : $a_{${n}}(${this.paren(d)}) = b_{${n}}(${this.paren(d)}) = 0$.`,
+      kind === 0 ? `$a_{${n}}(g) = ${s < 0 ? '-' : ''}a_{${n}}(f) = ${ans[0]}$ et $b_{${n}}(g) = ${s < 0 ? '-' : ''}b_{${n}}(f) = ${ans[1]}$ ($${n}$ est ${s < 0 ? 'impair' : 'pair'}), donc $(${ans[0]} ; ${ans[1]})$.`
+        : kind === 1 ? `$a_{${n}}(g) = a_{${n}}(f) = ${A}$ et $b_{${n}}(g) = -b_{${n}}(f) = ${-B}$, donc $(${A} ; ${-B})$.`
+          : `Par linéarité, $a_{${n}}(g) = ${c} \\times ${this.paren(A)} = ${c * A}$ et $b_{${n}}(g) = ${c} \\times ${this.paren(B)} = ${c * B}$ (la constante $${d}$ n'intervient que dans $a_0$), donc $(${c * A} ; ${c * B})$.`,
+      { instruction: 'Saisir le couple sous la forme (a;b), par exemple (2;-3).' }
+    );
+  },
+_L3FOU_inner() {
+    const modes = ['', '\\cos t', '\\sin t', '\\cos(2t)', '\\sin(2t)'];
+    let f, g, common;
+    do {
+      f = this.pickDistinct([0, 1, 2, 3, 4], 3).sort().map((m) => [this.randNonZero(-4, 4), m]);
+      g = this.pickDistinct([0, 1, 2, 3, 4], 3).sort().map((m) => [this.randNonZero(-4, 4), m]);
+      common = f.filter(([, m]) => g.some(([, m2]) => m2 === m));
+    } while (common.length < 2);
+    let N = 0;
+    const parts = common.map(([c1, m]) => { const c2 = g.find(([, m2]) => m2 === m)[0]; N += m === 0 ? 2 * c1 * c2 : c1 * c2; return m === 0 ? `${this.paren(c1)} \\times ${this.paren(c2)}` : `\\frac{${this.paren(c1)} \\times ${this.paren(c2)}}{2}`; });
+    const T = (h) => this.poly(h.map(([c, m]) => [c, modes[m]]));
+    return this.makeExact('L3-FOU', 2, 'Produit scalaire de deux polynômes trigonométriques',
+      'Utiliser l\'orthogonalité de la famille trigonométrique',
+      `On munit l'espace des fonctions continues $2\\pi$-périodiques du produit scalaire $\\langle f, g \\rangle = \\frac{1}{2\\pi}\\int_0^{2\\pi} f(t)g(t)\\,dt$. Calculer $\\langle f, g \\rangle$ pour $f(t) = ${T(f)}$ et $g(t) = ${T(g)}$.`,
+      this._cp_q(N, 2),
+      'La famille $(1, \\cos t, \\sin t, \\cos(2t), \\sin(2t), \\dots)$ est orthogonale pour ce produit scalaire, avec $\\langle 1, 1 \\rangle = 1$ et $\\langle \\cos(nt), \\cos(nt) \\rangle = \\langle \\sin(nt), \\sin(nt) \\rangle = \\frac{1}{2}$ pour $n \\geq 1$.',
+      'Développe par bilinéarité : seuls les termes présents à la fois dans $f$ et dans $g$ donnent une contribution non nulle.',
+      `Par bilinéarité et orthogonalité, $\\langle f, g \\rangle = ${parts.join(' + ')} = ${this.frac(N, 2)}$.`
+    );
+  },
+_L3FOU_deriv() {
+    const n = this.randInt(2, 5), A = this.randNonZero(-6, 6), B = this.randNonZero(-6, 6);
+    return this.makeExact('L3-FOU', 3, 'Coefficients de Fourier de la dérivée',
+      'Relier les coefficients de Fourier de $f$ et de $f\'$ par intégration par parties',
+      `Soit $f$ une fonction $2\\pi$-périodique de classe $\\mathcal{C}^1$ telle que $a_{${n}}(f) = ${A}$ et $b_{${n}}(f) = ${B}$, avec $a_n(f) = \\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f(t)\\cos(nt)\\,dt$ et $b_n(f) = \\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f(t)\\sin(nt)\\,dt$. Donner $(a_{${n}}(f') ; b_{${n}}(f'))$.`,
+      `(${n * B};${-n * A})`,
+      'Intègre par parties sur $[-\\pi ; \\pi]$ : le terme entre crochets est nul car $f$ est $2\\pi$-périodique.',
+      `Tu dois obtenir $a_n(f') = n\\,b_n(f)$ ; procède de même pour $b_n(f')$, en faisant attention au signe.`,
+      `$a_{${n}}(f') = \\frac{1}{\\pi}\\left[f(t)\\cos(${n}t)\\right]_{-\\pi}^{\\pi} + \\frac{${n}}{\\pi}\\int_{-\\pi}^{\\pi} f(t)\\sin(${n}t)\\,dt = ${n} \\times ${this.paren(B)} = ${n * B}$ et $b_{${n}}(f') = -\\frac{${n}}{\\pi}\\int_{-\\pi}^{\\pi} f(t)\\cos(${n}t)\\,dt = -${n} \\times ${this.paren(A)} = ${-n * A}$, donc $(${n * B} ; ${-n * A})$.`,
+      { instruction: 'Saisir le couple sous la forme (a;b), par exemple (2;-3).' }
+    );
+  }
+});
+(window.MathsChapitres = window.MathsChapitres || {})["L3-FOU"] = true;

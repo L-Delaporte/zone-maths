@@ -3,6 +3,13 @@ window.MathsGenerators.registerCollege({
 generate5D2(tier = 1, mastery = 0) {
     return this._h5_run('5D2', tier, mastery);
   },
+_h5_pval(s) {
+    const [a, b] = String(s).split('/').map(Number);
+    return a / (b || 1);
+  },
+_h5_fr(n, d) {
+    return `\\frac{${n}}{${d}}`;
+  },
 _h5_old5D2(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
     if (t === 1) {
@@ -161,7 +168,7 @@ _h5_old5D2(tier = 1, mastery = 0) {
       } else {
         const facesCount = 12;
         const div = this.randChoice([3, 4]);
-        const count = facesCount / div; // 4 ou 3
+        const count = facesCount / div;
         const [sN, sD] = this.simplifyFraction(count, facesCount);
         const ansStr = `${sN}/${sD}`;
         return {
@@ -181,8 +188,6 @@ _h5_old5D2(tier = 1, mastery = 0) {
 _h5_cfg5D2() {
     const EQ = "**Équiprobabilité** : lorsque toutes les issues ont la même chance de se produire, $P(\\text{événement}) = \\dfrac{\\text{nombre d'issues favorables}}{\\text{nombre d'issues possibles}}$.";
     return {
-      // Palier 1 : l'ancien générateur (dé à 6 faces et jeu de 32 cartes figés) est remplacé par de_n et cartes.
-      // Palier 3 : uniquement des comptages d'issues en contexte (l'événement contraire n'est pas au programme de 5e).
       old: [0, 2, 0, 1],
       h1: [
         [/dé à/, "Compte le nombre de faces du dé, puis le nombre de faces qui conviennent."],
@@ -211,7 +216,6 @@ _h5_gen5D2(t, fam) {
     const FT = (n, d) => { const [a, b] = this.simplifyFraction(n, d); return b === 1 ? String(a) : F(a, b); };
     const EQ = "**Équiprobabilité** : lorsque toutes les issues ont la même chance de se produire, $P(\\text{événement}) = \\dfrac{\\text{nombre d'issues favorables}}{\\text{nombre d'issues possibles}}$.";
     if (fam === 'echelle') {
-      // Situation (sac ou dé) et effectifs tirés au hasard ; catégories nettes : 0, au plus 1/8, 1/2, au moins 7/8, 1
       const CAT = ['Impossible', 'Peu probable', 'Une chance sur deux', 'Très probable', 'Certain'];
       const k = R(0, 4), sac = Math.random() < 0.5;
       let ev, fav, tot, ctx;
@@ -234,7 +238,6 @@ _h5_gen5D2(t, fam) {
           this.randChoice([[`obtenir un nombre inférieur ou égal à $${tot}$`, tot], ['obtenir un nombre entier', tot]])
         ][k];
       }
-      // Distracteurs : les catégories voisines d'abord (erreurs les plus fréquentes)
       const dist = CAT.map((c, i) => [c, Math.abs(i - k) + Math.random() / 2]).filter(x => x[0] !== CAT[k]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
       return this._h5_mcq({
         title: 'Placer un événement sur l\'échelle des probabilités',
@@ -246,7 +249,6 @@ _h5_gen5D2(t, fam) {
       }, CAT[k], dist.slice(0, 3));
     }
     if (fam === 'certain_impossible') {
-      // Restitution directe (tâche de palier 1) ou reconnaissance sur un dé : probabilité 0 ou 1
       const certain = Math.random() < 0.5, mot = certain ? 'certain' : 'impossible', n = this.randChoice([6, 8, 10, 12, 20]);
       const ev = Math.random() < 0.3 ? null : this.randChoice(certain
         ? [`obtenir un nombre inférieur ou égal à $${n}$`, 'obtenir un nombre entier', 'obtenir un nombre strictement positif']
@@ -264,7 +266,6 @@ _h5_gen5D2(t, fam) {
       });
     }
     if (fam === 'de_n') {
-      // Dé à n faces et événement tirés au hasard ; distracteurs = erreurs typiques
       const n = this.randChoice([4, 6, 8, 10, 12, 20]), ty = this.randChoice(['face', 'pair', 'multiple', 'sup_eg', 'sup', 'inf_eg']);
       const FR = (a, b) => { const [p, q] = this.simplifyFraction(a, b); return q === 1 ? String(p) : `${p}/${q}`; };
       let txt, test, near = null, m = 0, s = 0;
@@ -276,7 +277,6 @@ _h5_gen5D2(t, fam) {
       else { s = R(2, n - 1); txt = `obtenir un nombre inférieur ou égal à $${s}$`; test = x => x <= s; near = FR(s - 1, n); }
       const L = []; for (let x = 1; x <= n; x++) if (test(x)) L.push(x);
       const fav = L.length, good = FR(fav, n);
-      // favorables / défavorables, borne mal comptée, issues non favorables, une seule issue
       const dist = [fav < n ? FR(fav, n - fav) : null, near, FR(n - fav, n), fav > 1 ? FR(1, n) : FR(1, n - 1), FR(fav + 1, n)].filter(d => d && d !== good && this._h5_pval(d) > 0 && this._h5_pval(d) < 1);
       return this._h5_mcq({
         title: `Lancer d'un dé à ${n} faces`,
@@ -288,7 +288,6 @@ _h5_gen5D2(t, fam) {
       }, good, dist);
     }
     if (fam === 'cartes') {
-      // Jeu de 32 ou 52 cartes, événement (éventuellement « ne pas obtenir ») tiré au hasard
       const n = this.randChoice([32, 52]), FR = (a, b) => { const [p, q] = this.simplifyFraction(a, b); return `${p}/${q}`; };
       const coul = this.randChoice([['cœur', 'rouge'], ['carreau', 'rouge'], ['pique', 'noire'], ['trèfle', 'noire']]);
       const val = this.randChoice([['as', 'un as'], ['roi', 'un roi'], ['dame', 'une dame'], ['valet', 'un valet']]);
@@ -300,7 +299,6 @@ _h5_gen5D2(t, fam) {
         [`${val[1].replace(/^une? /, val[1].startsWith('une') ? 'la ' : 'le ')} de ${coul[0]}`.replace('le as', 'l\'as'), 1, 'il n\'y a qu\'une seule carte de ce type']];
       const [ev0, fav0, why] = this.randChoice(E), neg = Math.random() < 0.3;
       const ev = neg ? `ne pas obtenir ${ev0}` : `obtenir ${ev0}`, fav = neg ? n - fav0 : fav0, good = FR(fav, n);
-      // favorables/défavorables, une seule carte, oubli du « ne pas », mauvaise taille de jeu, confusion couleur/valeur
       const dist = [FR(fav, n - fav), FR(1, n), FR(fav0, n), FR(fav, 32 + 52 - n), FR(1, 4), FR(1, 2), FR(1, 13)].filter(d => d !== good && this._h5_pval(d) < 1);
       return this._h5_mcq({
         title: `Tirage d'une carte dans un jeu de ${n} cartes`,
@@ -363,7 +361,6 @@ _h5_gen5D2(t, fam) {
       });
     }
     if (fam === 'roue_restant') {
-      // Comptage : les secteurs verts se déduisent du total
       const n = this.randChoice([8, 10, 12, 16, 20, 24]), r = R(1, Math.floor(n / 2)), b = R(1, n - r - 1), v = n - r - b;
       return this._h5_q({
         title: 'Roue de loterie : compter les secteurs',
@@ -376,7 +373,6 @@ _h5_gen5D2(t, fam) {
       });
     }
     if (fam === 'tombola_perdants') {
-      // Comptage : on dénombre les billets perdants à partir du total, sans formule sur les probabilités
       const tot = this.randChoice([50, 100, 200, 300, 400, 500, 1000]), pct = this.randChoice([2, 4, 5, 10, 12, 15, 20, 25, 30].filter(p => tot * p % 100 === 0));
       const G = tot * pct / 100, L = tot - G, pctForm = Math.random() < 0.4;
       return this._h5_q({
@@ -390,7 +386,6 @@ _h5_gen5D2(t, fam) {
       });
     }
     if (fam === 'pari_compare') {
-      // Comparaison de deux comptages sur un même tirage ; égalité possible
       const [p1, p2] = this.randChoice([['Lina', 'Hugo'], ['Inès', 'Malik'], ['Sarah', 'Tom'], ['Emma', 'Yanis']]);
       const n = this.randChoice([12, 15, 16, 18, 20, 24]), k = this.randChoice([2, 3, 4, 5]);
       const M = []; for (let i = k; i <= n; i += k) M.push(i);
@@ -407,7 +402,6 @@ _h5_gen5D2(t, fam) {
       }, res, [p1, p2, DEUX].filter(x => x !== res), 3);
     }
     if (fam === 'intervalle_entiers') {
-      // Piège de comptage : il y a b - a + 1 entiers de a à b inclus
       const a = R(3, 15), n = R(10, 24), b = a + n - 1, m = this.randChoice([2, 3, 4, 5]);
       const L = []; for (let x = a; x <= b; x++) if (x % m === 0) L.push(x);
       return this._h5_q({
@@ -458,7 +452,6 @@ _h5_gen5D2(t, fam) {
         _v: { k: '5D2.inv', fav, na, nd }
       });
     }
-    // deux_conditions
     const n = this.randChoice([20, 24, 30]), k1 = this.randChoice([2, 3]), k2 = this.randChoice([5, 4]), ou = Math.random() < 0.5;
     const fav = []; for (let i = 1; i <= n; i++) if (ou ? (i % k1 === 0 || i % k2 === 0) : (i % k1 === 0 && i % k2 === 0)) fav.push(i);
     return this._h5_q({
@@ -474,3 +467,4 @@ _h5_gen5D2(t, fam) {
     });
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["5D2"] = true;

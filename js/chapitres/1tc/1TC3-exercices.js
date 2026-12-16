@@ -1,0 +1,372 @@
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js : ne pas modifier.
+window.MathsPremiereVoiesGenerators = Object.assign(window.MathsPremiereVoiesGenerators || {}, {
+_1TC2_TAB: [
+    { pop: 'salariés d\'une entreprise', u: 'salariés', one: 'un salarié', rows: ['Cadres', 'Non-cadres'], cols: ['Télétravail', 'Pas de télétravail'], r: ['cadres', 'non-cadres'], c: ['salariés en télétravail', 'salariés sans télétravail'] },
+    { pop: 'clients d\'une agence de voyages', u: 'clients', one: 'un client', rows: ['Moins de 40 ans', '40 ans ou plus'], cols: ['Réservation en ligne', 'Réservation en agence'], r: ['clients de moins de 40 ans', 'clients de 40 ans ou plus'], c: ['clients ayant réservé en ligne', 'clients ayant réservé en agence'] },
+    { pop: 'élèves de Première d\'un lycée', u: 'élèves', one: 'un élève', rows: ['Demi-pensionnaires', 'Externes'], cols: ['Transport scolaire', 'Autre moyen'], r: ['demi-pensionnaires', 'externes'], c: ['élèves venant en transport scolaire', 'élèves venant par un autre moyen'] },
+    { pop: 'habitants d\'une commune interrogés lors d\'une enquête', u: 'habitants interrogés', one: 'un habitant', rows: ['Moins de 30 ans', '30 ans ou plus'], cols: ['Pratique un sport', 'Ne pratique pas de sport'], r: ['habitants de moins de 30 ans', 'habitants de 30 ans ou plus'], c: ['sportifs', 'non-sportifs'] },
+    { pop: 'adhérents d\'une médiathèque', u: 'adhérents', one: 'un adhérent', rows: ['Moins de 18 ans', '18 ans ou plus'], cols: ['Emprunte des BD', 'N\'emprunte pas de BD'], r: ['adhérents de moins de 18 ans', 'adhérents de 18 ans ou plus'], c: ['emprunteurs de BD', 'adhérents qui n\'empruntent pas de BD'] }
+  ],
+_1TC2_mk() {
+    for (let k = 0; k < 500; k++) {
+      const N = this.randChoice([200, 250, 400, 500, 800, 1000]);
+      const n1 = N * this.randChoice([30, 40, 45, 55, 60, 70]) / 100;
+      const n2 = N - n1;
+      const f1 = this.randInt(2, 18) * 5; const f2 = this.randInt(2, 18) * 5;
+      const a = n1 * f1 / 100; const c = n2 * f2 / 100;
+      if (!Number.isInteger(n1) || !Number.isInteger(a) || !Number.isInteger(c) || f1 === f2) continue;
+      return { N, n1, n2, a, b: n1 - a, c, d: n2 - c, k1: a + c, k2: N - a - c, f1, f2 };
+    }
+    return { N: 200, n1: 80, n2: 120, a: 20, b: 60, c: 60, d: 60, k1: 80, k2: 120, f1: 25, f2: 50 };
+  },
+_1TC2_tab(C, t) {
+    const I = (x) => `$${this._int(x)}$`;
+    return this._xtab(['', C.cols[0], C.cols[1], 'Total'], [
+      [C.rows[0], I(t.a), I(t.b), I(t.n1)],
+      [C.rows[1], I(t.c), I(t.d), I(t.n2)],
+      ['Total', I(t.k1), I(t.k2), I(t.N)]
+    ]);
+  },
+_1TC3_ARB: [
+    { pop: 'des clients d\'un magasin', A: 'possèdent une carte de fidélité', nA: 'n\'en possèdent pas', B: 'achètent un produit en promotion', one: 'un client', Ad: 'le client possède une carte de fidélité', Bd: 'le client achète un produit en promotion', qAB: 'qu\'un client possède une carte de fidélité et achète un produit en promotion', qBA: 'qu\'un client possédant une carte de fidélité achète un produit en promotion', qAsB: 'qu\'un client ayant acheté un produit en promotion possède une carte de fidélité' },
+    { fem: true, pop: 'des pièces produites par une usine', A: 'proviennent de l\'atelier 1', nA: 'proviennent de l\'atelier 2', B: 'sont soumises à un contrôle renforcé', one: 'une pièce', Ad: 'la pièce provient de l\'atelier 1', Bd: 'la pièce est soumise à un contrôle renforcé', qAB: 'qu\'une pièce provienne de l\'atelier 1 et soit soumise à un contrôle renforcé', qBA: 'qu\'une pièce de l\'atelier 1 soit soumise à un contrôle renforcé', qAsB: 'qu\'une pièce soumise à un contrôle renforcé provienne de l\'atelier 1' },
+    { pop: 'des abonnés d\'une plateforme de vidéo', A: 'ont un forfait premium', nA: 'ont un forfait standard', B: 'regardent au moins un documentaire par semaine', one: 'un abonné', Ad: 'l\'abonné a un forfait premium', Bd: 'l\'abonné regarde au moins un documentaire par semaine', qAB: 'qu\'un abonné ait un forfait premium et regarde au moins un documentaire par semaine', qBA: 'qu\'un abonné premium regarde au moins un documentaire par semaine', qAsB: 'qu\'un abonné qui regarde au moins un documentaire par semaine ait un forfait premium' },
+    { pop: 'des visiteurs d\'un salon', A: 'viennent en train', nA: 'viennent par un autre moyen', B: 'assistent à une conférence', one: 'un visiteur', Ad: 'le visiteur vient en train', Bd: 'le visiteur assiste à une conférence', qAB: 'qu\'un visiteur vienne en train et assiste à une conférence', qBA: 'qu\'un visiteur venu en train assiste à une conférence', qAsB: 'qu\'un visiteur ayant assisté à une conférence soit venu en train' },
+    { pop: 'des jours de l\'année dans une ville', A: 'sont pluvieux', nA: 'sont secs', B: 'connaissent un retard du bus de 8 h', one: 'un jour', Ad: 'le jour est pluvieux', Bd: 'le bus de 8 h est en retard', qAB: 'qu\'un jour soit pluvieux et que le bus de 8 h soit en retard', qBA: 'que le bus de 8 h soit en retard un jour de pluie', qAsB: 'qu\'un jour où le bus de 8 h est en retard soit pluvieux' }
+  ],
+_1TC3_BER: [
+    { s: 'À chaque tir, un archer atteint la cible avec une probabilité de $P$, indépendamment des autres tirs.', S: 'la flèche atteint la cible', tr: 'tirs', d: [0.6, 0.7, 0.8, 0.9] },
+    { s: 'Une graine de tomate germe avec une probabilité de $P$ ; les graines germent indépendamment les unes des autres.', S: 'la graine germe', tr: 'graines semées', d: [0.7, 0.8, 0.9] },
+    { s: 'Une machine produit une pièce défectueuse avec une probabilité de $P$ ; les pièces sont défectueuses ou non indépendamment les unes des autres.', S: 'la pièce est défectueuse', tr: 'pièces contrôlées', d: [0.1, 0.2, 0.3] },
+    { s: 'On lance un dé équilibré à six faces ; les lancers sont indépendants.', S: 'on obtient $6$', tr: 'lancers', f: [1, 6] },
+    { s: 'On lance une pièce de monnaie équilibrée ; les lancers sont indépendants.', S: 'on obtient pile', tr: 'lancers', f: [1, 2] },
+    { s: 'Une roue de loterie équilibrée comporte $K$ secteurs identiques dont un seul est gagnant ; les parties sont indépendantes.', S: 'le secteur gagnant sort', tr: 'parties', f: [1, 0] }
+  ],
+_XPROB: 'Saisir la valeur exacte : écriture décimale, ou fraction si le résultat ne tombe pas juste (par exemple 0,35 ou 7/30).',
+_1TC3_v(n, d) {
+    const g = this.gcd(Math.abs(n), d); n /= g; d /= g;
+    const v = n / d;
+    if (Math.abs(v * 1e4 - Math.round(v * 1e4)) < 1e-9) return { tex: this.dec(v, 4), txt: this.decText(v, 4), v, n, d };
+    return { tex: this.frac(n, d), txt: `${n}/${d}`, v, n, d };
+  },
+_1TC3_ds(r, list) {
+    const out = []; const vals = [r.v];
+    const push = (tex) => {
+      const v = this.numValue(tex);
+      if (v === null || !(v > 0 && v < 1) || vals.some((w) => Math.abs(w - v) < 1e-9)) return;
+      vals.push(v); out.push(tex);
+    };
+    list.forEach(push);
+    [this._1TC3_v(r.d - r.n, r.d), this._1TC3_v(r.n, 2 * r.d), this._1TC3_v(r.n * r.n, r.d * r.d), this._1TC3_v(r.n, r.d + 1), this._1TC3_v(r.d - r.n, 2 * r.d), this._1TC3_v(r.n + 1, r.d + 2), this._1TC3_v(1, r.d + 1), this._1TC3_v(3 * r.n, 4 * r.d), this._1TC3_v(2 * r.n, 2 * r.d + 1)]
+      .forEach((x) => { if (out.length < 3) push(`$${x.tex}$`); });
+    return out.slice(0, 3);
+  },
+_1TC3_p(C) {
+    if (C.d) {
+      const x = this.randChoice(C.d);
+      const n = Math.round(x * 10);
+      return { n, d: 10, tex: this.dec(x), s: C.s.replace('$P$', `$${this.dec(x)}$`) };
+    }
+    if (C.f[1] === 0) {
+      const K = this.randChoice([3, 4, 5]);
+      return { n: 1, d: K, tex: `\\frac{1}{${K}}`, s: C.s.replace('$K$', `$${K}$`) };
+    }
+    return { n: C.f[0], d: C.f[1], tex: `\\frac{${C.f[0]}}{${C.f[1]}}`, s: C.s };
+  },
+gen_1TC3(tier) {
+    const T = '1TC3';
+    const D = (x) => this.dec(x, 4);
+    const P = (x) => this._pct(x, 2);
+    const arb = () => {
+      const C = this.randChoice(this._1TC3_ARB);
+      const a = this.randInt(2, 8) * 10 + this.randChoice([0, 0, 5]);
+      const b = this.randInt(1, 18) * 5;
+      let c; do { c = this.randInt(1, 18) * 5; } while (c === b);
+      const st = `On s'intéresse aux ${C.pop.replace(/^des /, '')} : $${P(a)}$ d'entre ${C.fem ? 'elles' : 'eux'} ${C.A} et les autres ${C.nA}. Parmi ${C.fem ? 'celles' : 'ceux'} qui ${C.A}, $${P(b)}$ ${C.B} ; parmi ${C.fem ? 'celles' : 'ceux'} qui ${C.nA}, $${P(c)}$ ${C.B}. On choisit ${C.one} au hasard et l'on note $A$ l'événement « ${C.Ad} » et $B$ l'événement « ${C.Bd} ».`;
+      return { C, a, b, c, st };
+    };
+    const c2 = (x) => D(x / 100);
+    if (tier === 1) {
+      const fam = this.randInt(0, 3);
+      if (fam === 0) {
+        const { a, b, st } = arb();
+        const r = a * b;
+        return this._xa([this.decText(r / 10000, 4), this._XPROB], T, 1, 'Probabilité d\'une intersection',
+          'Calculer la probabilité d\'un chemin de l\'arbre',
+          `${st} Calculer $P(A \\cap B)$.`,
+          `$${D(r / 10000)}$`,
+          this._1TC3_ds(this._1TC3_v(r, 10000), [`$${c2(b)}$`, `$${D((a + b) / 100) === D(r / 10000) ? D(a * (100 - b) / 10000) : D((a + b) / 100)}$`, `$${D(a * (100 - b) / 10000)}$`, `$${D(this._r(b / a))}$`]),
+          'La probabilité d\'un chemin d\'un arbre pondéré est le produit des probabilités portées par ses branches : $P(A \\cap B) = P(A) \\times P_A(B)$.',
+          `Sur l'arbre, $P(A) = ${c2(a)}$ et $P_A(B) = ${c2(b)}$.`,
+          `$P(A \\cap B) = P(A) \\times P_A(B) = ${c2(a)} \\times ${c2(b)} = ${D(r / 10000)}$.`
+        );
+      }
+      if (fam === 1) {
+        const { a, b, c, st } = arb();
+        const k = this.randInt(0, 2);
+        const lab = ['P(\\overline{A})', 'P_A(\\overline{B})', 'P_{\\overline{A}}(\\overline{B})'][k];
+        const base = [a, b, c][k];
+        const r = 100 - base;
+        return this._xa([this.decText(r / 100), this._XPROB], T, 1, 'Branches complémentaires',
+          'Compléter un arbre pondéré',
+          `${st} Déterminer $${lab}$.`,
+          `$${c2(r)}$`,
+          this._1TC3_ds(this._1TC3_v(r, 100), [`$${c2(base)}$`, `$${c2(100 - [b, c, a][k])}$`, `$${D(this._r(base * r / 10000))}$`]),
+          'Les probabilités portées par les branches issues d\'un même nœud ont une somme égale à $1$.',
+          `La branche voisine, issue du même nœud, porte la probabilité $${c2(base)}$.`,
+          `$${lab} = 1 - ${c2(base)} = ${c2(r)}$.`
+        );
+      }
+      if (fam === 2) {
+        const C = this.randChoice(this._1TC3_BER);
+        const p = this._1TC3_p(C);
+        const fail = Math.random() < 0.4;
+        const n = fail ? p.d - p.n : p.n;
+        const r = this._1TC3_v(n * n, p.d * p.d);
+        const q = this._1TC3_v(p.d - p.n, p.d);
+        const pk = fail ? q.tex : p.tex;
+        return this._xa([r.txt, this._XPROB], T, 1, 'Deux épreuves indépendantes',
+          'Calculer la probabilité d\'une issue de deux épreuves indépendantes',
+          `${p.s} On répète $2$ fois l'expérience et l'on note $S$ l'événement « ${C.S} ». Quelle est la probabilité que $S$ ${fail ? 'ne soit réalisé à aucune des deux épreuves' : 'soit réalisé aux deux épreuves'} ?`,
+          `$${r.tex}$`,
+          this._1TC3_ds(r, [`$${this._1TC3_v(2 * n, p.d).tex}$`, `$${fail ? p.tex : q.tex}$`, `$${this._1TC3_v(n, p.d).tex}$`]),
+          'Pour des épreuves indépendantes, la probabilité d\'une suite de résultats est le produit des probabilités de chaque résultat.',
+          fail ? `À chaque épreuve, $S$ n'est pas réalisé avec la probabilité $1 - ${p.tex} = ${q.tex}$.` : `À chaque épreuve, $S$ est réalisé avec la probabilité $${p.tex}$ ; il faut multiplier deux facteurs.`,
+          `${fail ? `$P(\\overline{S}) = 1 - ${p.tex} = ${q.tex}$, d'où` : 'Par indépendance,'} la probabilité cherchée vaut $${pk} \\times ${pk} = ${r.tex}$.`
+        );
+      }
+      const C = this.randChoice(this._1TC3_ARB);
+      const k = this.randInt(0, 2);
+      const opts = ['$P(A \\cap B)$', '$P_A(B)$', '$P_B(A)$'];
+      const why = [
+        'on demande que les deux événements soient réalisés simultanément, sur l\'ensemble de la population : c\'est l\'intersection',
+        'on se restreint à la sous-population où $A$ est réalisé et l\'on cherche la probabilité de $B$ : c\'est la probabilité de $B$ sachant $A$',
+        'on se restreint à la sous-population où $B$ est réalisé et l\'on cherche la probabilité de $A$ : c\'est la probabilité de $A$ sachant $B$'
+      ];
+      return this._xa('keep', T, 1, 'Choisir la bonne notation',
+        'Distinguer $P(A \\cap B)$, $P_A(B)$ et $P_B(A)$',
+        `On choisit ${C.one} au hasard parmi l'ensemble ${C.pop} et l'on note $A$ l'événement « ${C.Ad} » et $B$ l'événement « ${C.Bd} ». Quelle notation désigne la probabilité ${[C.qAB, C.qBA, C.qAsB][k]} ?`,
+        opts[k],
+        [...opts.filter((o, i) => i !== k), '$P(A) + P(B)$'],
+        'Repère si l\'énoncé impose une condition (« parmi », « sachant que », un sujet déjà restreint) ou demande que deux événements se produisent à la fois.',
+        `Demande-toi : la phrase restreint-elle la population de départ ?`,
+        `Ici, ${why[k]} : ${opts[k]}.`
+      );
+    }
+    if (tier === 2) {
+      const fam = this.randInt(0, 3);
+      if (fam === 0) {
+        let o; let r;
+        do { o = arb(); r = o.a * o.b + (100 - o.a) * o.c; } while ([o.a, 100 - o.a, o.b, o.c].some((x) => x * 100 === r));
+        const { a, b, c, st } = o;
+        return this._xa([this.decText(r / 10000, 4), this._XPROB], T, 2, 'Formule des probabilités totales',
+          'Calculer une probabilité totale à l\'aide d\'un arbre',
+          `${st} Calculer $P(B)$.`,
+          `$${D(r / 10000)}$`,
+          this._1TC3_ds(this._1TC3_v(r, 10000), [`$${D(a * b / 10000)}$`, `$${D((b + c) / 100)}$`, `$${D((b + c) / 200)}$`]),
+          'L\'événement $B$ est réalisé en passant par $A$ ou par $\\overline{A}$ : on additionne les probabilités des deux chemins qui mènent à $B$.',
+          `$P(A \\cap B) = ${c2(a)} \\times ${c2(b)}$ et $P(\\overline{A} \\cap B) = ${c2(100 - a)} \\times ${c2(c)}$.`,
+          `$P(B) = P(A \\cap B) + P(\\overline{A} \\cap B) = ${c2(a)} \\times ${c2(b)} + ${c2(100 - a)} \\times ${c2(c)} = ${D(a * b / 10000)} + ${D((100 - a) * c / 10000)} = ${D(r / 10000)}$.`
+        );
+      }
+      if (fam === 1) {
+        const C = this.randChoice(this._1TC2_TAB);
+        const t = this._1TC2_mk();
+        const k = this.randInt(0, 2);
+        const lab = ['P_A(B)', 'P_B(A)', 'P(A \\cap B)'][k];
+        const den = [t.n1, t.k1, t.N][k];
+        const r = this._1TC3_v(t.a, den);
+        const wrong = [t.k1, t.n1, t.n1][k];
+        return this._xa([r.txt, this._XPROB], T, 2, 'Probabilité conditionnelle et tableau',
+          'Calculer une probabilité conditionnelle à partir d\'un tableau croisé',
+          `Le tableau croisé ci-dessous répartit les ${C.pop}.${this._1TC2_tab(C, t)}On choisit ${C.one} au hasard. On note $A$ l'événement « faire partie des ${C.r[0]} » et $B$ l'événement « faire partie des ${C.c[0]} ». Calculer $${lab}$.`,
+          `$${r.tex}$`,
+          this._1TC3_ds(r, [`$${this._1TC3_v(t.a, wrong).tex}$`, `$${this._1TC3_v(t.a, k === 2 ? t.k1 : t.N).tex}$`, `$${this._1TC3_v([t.k1, t.n1, t.k1][k], t.N).tex}$`]),
+          'En situation d\'équiprobabilité, une probabilité conditionnelle se calcule comme une fréquence : effectif de l\'intersection divisé par l\'effectif de l\'événement qui sert de condition.',
+          k === 2 ? `L'intersection compte $${t.a}$ personnes sur un total de $${t.N}$.` : `L'événement qui sert de condition compte $${den}$ personnes.`,
+          `$${lab} = \\frac{${t.a}}{${den}}${r.tex === this.frac(t.a, den) && this.gcd(t.a, den) === 1 ? '' : ` = ${r.tex}`}$.`
+        );
+      }
+      if (fam === 2) {
+        const C = this.randChoice(this._1TC3_BER);
+        const p = this._1TC3_p(C);
+        const none = Math.random() < 0.5;
+        const n = none ? p.d - p.n : p.n;
+        const r = this._1TC3_v(n ** 3, p.d ** 3);
+        const q = this._1TC3_v(p.d - p.n, p.d);
+        const pk = none ? q.tex : p.tex;
+        return this._xa([r.txt, this._XPROB], T, 2, 'Trois épreuves indépendantes',
+          'Utiliser un arbre de trois épreuves de Bernoulli',
+          `${p.s} On répète $3$ fois l'expérience et l'on note $S$ l'événement « ${C.S} ». Quelle est la probabilité que $S$ ${none ? 'ne soit réalisé à aucune des trois épreuves' : 'soit réalisé aux trois épreuves'} ?`,
+          `$${r.tex}$`,
+          this._1TC3_ds(r, [`$${this._1TC3_v(3 * n, p.d).tex}$`, `$${this._1TC3_v(n * n, p.d * p.d).tex}$`, `$${this._1TC3_v(p.d ** 3 - n ** 3, p.d ** 3).tex}$`]),
+          'Un seul chemin de l\'arbre convient : sa probabilité est le produit des probabilités de ses trois branches.',
+          `Le chemin cherché est ${none ? '$\\overline{S}\\,\\overline{S}\\,\\overline{S}$' : '$SSS$'} ; chaque branche porte la probabilité $${pk}$.`,
+          `${none ? `$P(\\overline{S}) = 1 - ${p.tex} = ${q.tex}$. ` : ''}Par indépendance, la probabilité vaut $\\left(${pk}\\right)^3 = ${r.tex}$.`
+        );
+      }
+      const { C } = arb();
+      const a = this.randChoice([20, 25, 40, 50, 60, 75, 80]);
+      let b; do { b = this.randInt(1, 19) * 5; } while (b === a || b === 100 - a);
+      const inter = a * b;
+      return this._xa([this.decText(b / 100), this._XPROB], T, 2, 'Calcul de $P_A(B)$',
+        'Calculer une probabilité conditionnelle',
+        `On choisit ${C.one} au hasard parmi l'ensemble ${C.pop} et l'on note $A$ l'événement « ${C.Ad} » et $B$ l'événement « ${C.Bd} ». On sait que $P(A) = ${c2(a)}$ et $P(A \\cap B) = ${D(inter / 10000)}$. Calculer $P_A(B)$.`,
+        `$${c2(b)}$`,
+        this._1TC3_ds(this._1TC3_v(b, 100), [`$${D(inter / 10000)}$`, `$${D(this._r(a / 100 - inter / 10000))}$`, `$${c2(100 - b)}$`, `$${D(this._r(inter / 10000 + a / 100))}$`]),
+        'Par définition, $P_A(B) = \\frac{P(A \\cap B)}{P(A)}$ lorsque $P(A) \\neq 0$.',
+        `Il faut diviser $${D(inter / 10000)}$ par $${c2(a)}$.`,
+        `$P_A(B) = \\frac{P(A \\cap B)}{P(A)} = \\frac{${D(inter / 10000)}}{${c2(a)}} = ${c2(b)}$.`
+      );
+    }
+    if (tier === 3) {
+      const fam = this.randInt(0, 3);
+      if (fam === 0) {
+        const { C } = arb();
+        const a = this.randChoice([20, 30, 40, 50, 60, 80]);
+        const b = this.randChoice([10, 20, 25, 30, 40, 50, 70]);
+        const ind = Math.random() < 0.5;
+        const prod = a * b;
+        const inter = ind ? prod : prod + this.randChoice([-1, 1]) * this.randChoice([100, 200, 300, 500]);
+        if (inter <= 0 || inter >= Math.min(a, b) * 100) return this.gen_1TC3(3);
+        const yes = `Oui, car $P(A) \\times P(B) = P(A \\cap B)$.`;
+        const no = `Non, car $P(A) \\times P(B) \\neq P(A \\cap B)$.`;
+        return this._xa('keep', T, 3, 'Événements indépendants ?',
+          'Justifier l\'indépendance de deux événements',
+          `On choisit ${C.one} au hasard parmi l'ensemble ${C.pop} et l'on note $A$ l'événement « ${C.Ad} » et $B$ l'événement « ${C.Bd} ». On sait que $P(A) = ${c2(a)}$, $P(B) = ${c2(b)}$ et $P(A \\cap B) = ${D(inter / 10000)}$. Les événements $A$ et $B$ sont-ils indépendants ?`,
+          ind ? yes : no,
+          [ind ? no : yes, 'Non, car $A$ et $B$ peuvent être réalisés en même temps.', `${ind ? 'Non' : 'Oui'}, car $P(A) + P(B) \\neq 1$.`],
+          'Deux événements $A$ et $B$ sont indépendants lorsque $P(A \\cap B) = P(A) \\times P(B)$.',
+          `Calcule le produit $${c2(a)} \\times ${c2(b)}$ et compare-le à $P(A \\cap B)$.`,
+          `$P(A) \\times P(B) = ${c2(a)} \\times ${c2(b)} = ${D(prod / 10000)}$ ${ind ? '$=$' : '$\\neq$'} $${D(inter / 10000)}$ : $A$ et $B$ ${ind ? 'sont' : 'ne sont pas'} indépendants.${ind ? ' Autrement dit, $P_A(B) = P(B)$ : savoir que $A$ est réalisé ne change pas la probabilité de $B$.' : ` On le voit aussi avec $P_A(B) = \\frac{${D(inter / 10000)}}{${c2(a)}} = ${D(this._r(inter / a / 100))}$, différent de $P(B) = ${c2(b)}$.`}`
+        );
+      }
+      if (fam === 1) {
+        const C = this.randChoice(this._1TC3_BER);
+        const p = this._1TC3_p(C);
+        const k = this.randChoice([1, 2]);
+        const qn = p.d - p.n;
+        const num = 3 * p.n ** k * qn ** (3 - k);
+        const r = this._1TC3_v(num, p.d ** 3);
+        const one = this._1TC3_v(p.n ** k * qn ** (3 - k), p.d ** 3);
+        const q = this._1TC3_v(qn, p.d);
+        const chem = k === 1 ? '$S\\overline{S}\\,\\overline{S}$, $\\overline{S}S\\overline{S}$ et $\\overline{S}\\,\\overline{S}S$' : '$SS\\overline{S}$, $S\\overline{S}S$ et $\\overline{S}SS$';
+        const prodTex = k === 1 ? `${p.tex} \\times ${q.tex} \\times ${q.tex}` : `${p.tex} \\times ${p.tex} \\times ${q.tex}`;
+        return this._xa([r.txt, this._XPROB], T, 3, 'Exactement $k$ succès sur trois épreuves',
+          'Dénombrer les chemins d\'un arbre de trois épreuves',
+          `${p.s} On répète $3$ fois l'expérience et l'on note $S$ l'événement « ${C.S} ». Quelle est la probabilité que $S$ soit réalisé exactement ${k === 1 ? 'une fois' : 'deux fois'} ?`,
+          `$${r.tex}$`,
+          this._1TC3_ds(r, [`$${one.tex}$`, `$${this._1TC3_v(3 * p.n ** k, p.d ** k).tex === r.tex ? this._1TC3_v(num * 2, p.d ** 3).tex : this._1TC3_v(p.n ** k, p.d ** k).tex}$`, `$${this._1TC3_v(p.d ** 3 - num, p.d ** 3).tex}$`]),
+          'Repère dans l\'arbre tous les chemins qui comportent le nombre de succès voulu : ils ont tous la même probabilité, qu\'on multiplie par leur nombre.',
+          `Les chemins qui conviennent sont ${chem}.`,
+          `Il y a $3$ chemins favorables (${chem}), chacun de probabilité $${prodTex} = ${one.tex}$. La probabilité cherchée vaut $3 \\times ${one.tex} = ${r.tex}$.`
+        );
+      }
+      if (fam === 2) {
+        const { a, b, c, st } = arb();
+        const num = a * b; const den = a * b + (100 - a) * c;
+        const r = this._1TC3_v(num, den);
+        return this._xa([r.txt, this._XPROB], T, 3, 'Retourner un arbre',
+          'Calculer $P_B(A)$ à partir d\'un arbre pondéré',
+          `${st} Calculer $P_B(A)$.`,
+          `$${r.tex}$`,
+          this._1TC3_ds(r, [`$${c2(b)}$`, `$${D(num / 10000)}$`, `$${this._1TC3_v(den - num, den).tex}$`]),
+          'On calcule $P(B)$ par la formule des probabilités totales, puis on applique la définition $P_B(A) = \\frac{P(A \\cap B)}{P(B)}$.',
+          `$P(A \\cap B) = ${c2(a)} \\times ${c2(b)} = ${D(num / 10000)}$ ; calcule ensuite $P(B)$.`,
+          `$P(A \\cap B) = ${D(num / 10000)}$ et $P(B) = ${D(num / 10000)} + ${c2(100 - a)} \\times ${c2(c)} = ${D(den / 10000)}$. Donc $P_B(A) = \\frac{${D(num / 10000)}}{${D(den / 10000)}} = ${r.tex}$${r.tex.includes('frac') ? ` (environ $${this.dec(r.v, 3)}$)` : ''}.`
+        );
+      }
+      const C = this.randChoice(this._1TC3_BER);
+      const p = this._1TC3_p(C);
+      const n = this.randInt(2, 4);
+      const qn = p.d - p.n;
+      const r = this._1TC3_v(p.d ** n - qn ** n, p.d ** n);
+      const q = this._1TC3_v(qn, p.d);
+      return this._xa([r.txt, this._XPROB], T, 3, 'Au moins un succès',
+        'Utiliser l\'événement contraire',
+        `${p.s} On répète $${n}$ fois l'expérience et l'on note $S$ l'événement « ${C.S} ». Quelle est la probabilité que $S$ soit réalisé au moins une fois ?`,
+        `$${r.tex}$`,
+        this._1TC3_ds(r, [`$${this._1TC3_v(qn ** n, p.d ** n).tex}$`, `$${this._1TC3_v(p.n ** n, p.d ** n).tex}$`, `$${this._1TC3_v(n * p.n, p.d).tex === r.tex ? this._1TC3_v(1, 1).tex : this._1TC3_v(n * p.n, p.d).tex}$`]),
+        'L\'événement contraire de « au moins un succès » est « aucun succès », qui correspond à un seul chemin de l\'arbre.',
+        `La probabilité de n'obtenir aucun succès est $\\left(${q.tex}\\right)^${n}$.`,
+        `Aucun succès : $\\left(${q.tex}\\right)^${n} = ${this._1TC3_v(qn ** n, p.d ** n).tex}$. Donc la probabilité d'au moins un succès vaut $1 - ${this._1TC3_v(qn ** n, p.d ** n).tex} = ${r.tex}$.`
+      );
+    }
+    const fam = this.randInt(0, 3);
+    if (fam === 0) {
+      const pr = this.randChoice([1, 2, 4, 5, 10]);
+      const se = this.randChoice([90, 95, 98, 99]);
+      const sp = this.randChoice([90, 95, 96, 98, 99]);
+      const M = 100 * pr; const VP = pr * se; const FP = (100 - pr) * (100 - sp);
+      const faux = Math.random() < 0.4;
+      const r = this._1TC3_v(faux ? FP : VP, VP + FP);
+      const I = (x) => this._int(x);
+      return this._xa([r.txt, this._XPROB], T, 4, 'Test de dépistage',
+        'Interpréter un test de dépistage (faux positifs)',
+        `Une maladie touche $${P(pr)}$ d'une population. Un test de dépistage est positif chez $${P(se)}$ des personnes malades et négatif chez $${P(sp)}$ des personnes non malades. On choisit au hasard une personne dont le test est positif. Quelle est la probabilité qu'elle ${faux ? 'ne soit pas malade (faux positif)' : 'soit malade'} ?`,
+        `$${r.tex}$`,
+        this._1TC3_ds(r, [`$${c2(faux ? 100 - sp : se)}$`, `$${this._1TC3_v(VP, 10000).tex}$`, `$${this._1TC3_v(faux ? VP : FP, VP + FP).tex}$`]),
+        'Raisonne sur une population fictive (par exemple $10\\,000$ personnes) : compte les malades positifs et les non-malades positifs, puis rapporte au nombre total de positifs.',
+        `Sur $10\\,000$ personnes, il y a $${I(M)}$ malades, dont $${I(VP)}$ ont un test positif.`,
+        `Sur $10\\,000$ personnes : $${I(M)}$ malades, dont $${D(se / 100)} \\times ${I(M)} = ${I(VP)}$ positifs ; $${I(10000 - M)}$ non-malades, dont $${D((100 - sp) / 100)} \\times ${I(10000 - M)} = ${I(FP)}$ positifs. Il y a donc $${I(VP + FP)}$ tests positifs, et la probabilité cherchée vaut $\\frac{${faux ? FP : VP}}{${VP + FP}}${this.gcd(faux ? FP : VP, VP + FP) > 1 || !r.tex.includes('frac') ? ` = ${r.tex}` : ''}$${r.tex.includes('frac') ? ` (environ $${this.dec(r.v, 3)}$)` : ''}. ${faux ? `Environ $${P(Math.round(100 * r.v))}$ des tests positifs sont donc de faux positifs${pr <= 5 ? ' : la maladie étant peu répandue, les non-malades sont très nombreux et leurs erreurs de test pèsent lourd' : ''}.` : 'Un test positif ne signifie pas qu\'on est certainement malade.'}`
+      );
+    }
+    if (fam === 1) {
+      const C = this.randChoice(this._1TC3_BER);
+      const p = this._1TC3_p(C);
+      const k = this.randChoice([2, 3]);
+      const nb = k === 2 ? 6 : 4;
+      const qn = p.d - p.n;
+      const one = this._1TC3_v(p.n ** k * qn ** (4 - k), p.d ** 4);
+      const r = this._1TC3_v(nb * p.n ** k * qn ** (4 - k), p.d ** 4);
+      const q = this._1TC3_v(qn, p.d);
+      return this._xa([r.txt, this._XPROB], T, 4, 'Exactement $k$ succès sur quatre épreuves',
+        'Dénombrer les chemins d\'un arbre de quatre épreuves',
+        `${p.s} On répète $4$ fois l'expérience et l'on note $S$ l'événement « ${C.S} ». Quelle est la probabilité que $S$ soit réalisé exactement ${k === 2 ? 'deux' : 'trois'} fois ?`,
+        `$${r.tex}$`,
+        this._1TC3_ds(r, [`$${one.tex}$`, `$${this._1TC3_v((k === 2 ? 4 : 6) * p.n ** k * qn ** (4 - k), p.d ** 4).tex}$`, `$${this._1TC3_v(p.n ** k, p.d ** k).tex}$`]),
+        'Compte les chemins de l\'arbre qui comportent exactement le nombre de succès voulu (en listant les positions possibles des succès), puis multiplie ce nombre par la probabilité commune de ces chemins.',
+        k === 2 ? 'Les deux succès peuvent occuper les positions 1-2, 1-3, 1-4, 2-3, 2-4 ou 3-4.' : 'L\'unique échec peut se produire à la 1re, 2e, 3e ou 4e épreuve.',
+        `Il y a $${nb}$ chemins favorables (${k === 2 ? 'positions des deux succès : 1-2, 1-3, 1-4, 2-3, 2-4, 3-4' : 'position de l\'échec : 1, 2, 3 ou 4'}), chacun de probabilité ${k === 2 ? `$\\left(${p.tex}\\right)^2 \\times \\left(${q.tex}\\right)^2$` : `$\\left(${p.tex}\\right)^3 \\times ${q.tex}$`} $= ${one.tex}$. Probabilité cherchée : $${nb} \\times ${one.tex} = ${r.tex}$.`
+      );
+    }
+    if (fam === 2) {
+      const { C } = arb();
+      const a = this.randChoice([20, 25, 40, 50, 60, 75, 80]);
+      const b = this.randInt(1, 18) * 5;
+      let c; do { c = this.randInt(1, 18) * 5; } while (c === b || c === a || c === 100 - a || c * 100 === a * b);
+      const PB = a * b + (100 - a) * c;
+      return this._xa([this.decText(c / 100), this._XPROB], T, 4, 'Retrouver une probabilité conditionnelle',
+        'Utiliser la formule des probabilités totales pour retrouver une branche',
+        `On choisit ${C.one} au hasard parmi l'ensemble ${C.pop} et l'on note $A$ l'événement « ${C.Ad} » et $B$ l'événement « ${C.Bd} ». On sait que $P(A) = ${c2(a)}$, $P_A(B) = ${c2(b)}$ et $P(B) = ${D(PB / 10000)}$. Calculer $P_{\\overline{A}}(B)$.`,
+        `$${c2(c)}$`,
+        this._1TC3_ds(this._1TC3_v(c, 100), [`$${D(this._r((PB - a * b) / 10000))}$`, `$${D(this._r(PB / 10000 - b / 100)) === c2(c) ? c2(100 - c) : D(this._r(Math.abs(PB / 10000 - b / 100)))}$`, `$${c2(100 - c)}$`]),
+        'Écris la formule des probabilités totales, $P(B) = P(A)P_A(B) + P(\\overline{A})P_{\\overline{A}}(B)$, puis isole l\'inconnue.',
+        `$P(A \\cap B) = ${c2(a)} \\times ${c2(b)} = ${D(a * b / 10000)}$ et $P(\\overline{A}) = ${c2(100 - a)}$.`,
+        `$${D(PB / 10000)} = ${D(a * b / 10000)} + ${c2(100 - a)} \\times P_{\\overline{A}}(B)$, donc $P_{\\overline{A}}(B) = \\frac{${D(PB / 10000)} - ${D(a * b / 10000)}}{${c2(100 - a)}} = \\frac{${D((PB - a * b) / 10000)}}{${c2(100 - a)}} = ${c2(c)}$.`
+      );
+    }
+    let C; let p; let th; let n; let k = 0;
+    do {
+      C = this.randChoice(this._1TC3_BER.filter((x) => x.d && x.d[0] >= 0.3 || x.f));
+      p = this._1TC3_p(C);
+      th = this.randChoice([75, 80, 85, 90, 95]);
+      const qv = (p.d - p.n) / p.d;
+      n = 1; while (1 - qv ** n < th / 100 - 1e-12 && n < 10) n++;
+      k++;
+    } while (k < 200 && (n < 2 || n > 4 || Math.abs(1 - ((p.d - p.n) / p.d) ** n - th / 100) < 1e-9));
+    const qn = p.d - p.n;
+    const lines = [];
+    for (let m = 1; m <= n; m++) lines.push(`pour $${m}$ répétition${m > 1 ? 's' : ''}, $1 - ${m === 1 ? this._1TC3_v(qn, p.d).tex : `\\left(${this._1TC3_v(qn, p.d).tex}\\right)^${m}`} = ${this._1TC3_v(p.d ** m - qn ** m, p.d ** m).tex}$`);
+    return this._xa([String(n), 'Saisir un nombre entier.'], T, 4, 'Nombre minimal de répétitions',
+      'Déterminer un seuil avec des épreuves répétées',
+      `${p.s} On note $S$ l'événement « ${C.S} ». Combien de fois au minimum faut-il répéter l'expérience pour que la probabilité que $S$ soit réalisé au moins une fois soit supérieure ou égale à $${c2(th)}$ ?`,
+      `$${n}$`,
+      [`$${n - 1}$`, `$${n + 1}$`, `$${n + 2}$`],
+      'Avec $n$ répétitions indépendantes, la probabilité d\'au moins un succès vaut $1$ moins la probabilité de n\'avoir que des échecs ; on la calcule pour $n = 1, 2, 3\\ldots$ jusqu\'à atteindre le seuil.',
+      `La probabilité d'un échec vaut $${this._1TC3_v(qn, p.d).tex}$.`,
+      `La probabilité d'au moins un succès vaut $1$ moins la probabilité de n'obtenir que des échecs : ${lines.join(' ; ')}. Avec $${n - 1}$ répétition${n - 1 > 1 ? 's' : ''}, on reste sous $${c2(th)}$ ; le seuil est atteint pour $${n}$ répétitions.`
+    );
+  }
+});
+(window.MathsChapitres = window.MathsChapitres || {})["1TC3"] = true;

@@ -19,7 +19,6 @@ _h5_run(ch, tier, mastery) {
         q = this['_h5_gen' + ch](t, fam);
         if (!this._h5_hintBad(q.hint1, q) && !this._h5_hintBad(q.hint2, q) && q.hint1 !== q.hint2) break;
       }
-      // Indice 2 réduit à un rappel de cours général : on le remplace par la première étape du problème posé, le rappel passe dans la correction
       const h2Txt = String(q.hint2 || '');
       const ownH2 = /^\*\*[^*]+\*\*\s*:/.test(h2Txt) && !/\bici\b/i.test(h2Txt) ? this._h5_h2spec(q) : null;
       const ownOk = ownH2 && !this._h5_hintBad(ownH2, q) ? ownH2 : null;
@@ -33,9 +32,7 @@ _h5_run(ch, tier, mastery) {
     }
     q.chapterId = ch;
     q.tier = t;
-    // Réponse égale à une constante de cours (90, 180, 360, 100…) citée dans un rappel : coïncidence assumée
     if (q.type !== 'mcq' && [10, 12, 24, 60, 90, 100, 180, 360, 1000].includes(+String(q.answer).replace(',', '.'))) q._hintLeakOk = true;
-    // 5e : la forme irréductible relève de la 3e ; toute fraction égale à la réponse est acceptée, sauf si l'exercice demande justement de simplifier au maximum
     if (!/irréductible/i.test(String(q.statement || ''))) q.acceptUnreduced = true;
     return q;
   },
@@ -45,7 +42,6 @@ _h5_fixOld(q, cfg, t) {
     const h1 = look(cfg.h1), h2 = look(cfg.h2) || (cfg.h2def ? cfg.h2def[t - 1] : null);
     if (h1 && ((cfg.force1 && cfg.force1.test(title)) || this._h5_hintBad(q.hint1, q))) q.hint1 = h1;
     if (h2 && (cfg.forceH2 || !q.hint2 || q.hint2 === q.hint1 || this._h5_hintBad(q.hint2, q))) {
-      // L'indice 2 est une aide propre à l'énoncé ; le rappel de cours général reste dans la correction
       const spec = this._h5_h2spec(q) || this._h5_stepHint(q);
       q.hint2 = spec && spec !== q.hint1 && !this._h5_hintBad(spec, q) ? spec : h2;
     }
@@ -60,7 +56,6 @@ _h5_h2Bare(q) {
   },
 _h5_firstStep(q) {
     const sol = String(q.solution || '').replace(/\n\n\*\*Rappel de cours[\s\S]*$/, '');
-    // Une phrase d'hypothèse (« On suppose que… ») n'est pas une étape du calcul : on ne la propose pas comme début de résolution
     const lines = sol.split('\n').map(l => l.trim()).filter(l => l && !/Conclusion|^\(|^On suppose\b/.test(l));
     if (lines.length < 2) return null;
     const s = lines[0].replace(/^\*\*Étape 1\*\*\s*:\s*/, '').replace(/^1\.\s*/, '');
@@ -68,7 +63,6 @@ _h5_firstStep(q) {
     const h = `Commence ainsi : ${s}`;
     if (this._h5_hintBad(h, q)) return null;
     if (q.type === 'mcq' && q.options) {
-      // Réponse livrée : la bonne proposition figure (presque) mot pour mot dans l'indice
       const words = x => String(x).toLowerCase().replace(/[$*]/g, ' ').split(/[^a-zà-ÿ0-9]+/).filter(w => w.length >= 4);
       const good = words(q.options[q.correctIndex]), inH = new Set(words(h));
       if (good.length && good.filter(w => inH.has(w)).length >= 0.6 * good.length) return null;
@@ -297,11 +291,10 @@ _h5_hintLeaks(h, q) {
     const tq = Object.assign({}, q, { acceptUnreduced: q.acceptUnreduced || !/irréductible/i.test(String(q.statement || '')) });
     const conv = s => String(s).replace(/\\left|\\right/g, '').replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)').replace(/\{,\}/g, ',').replace(/\\times/g, '×').replace(/\\div/g, '÷').replace(/\\,/g, '').replace(/\\text\{[^}]*\}/g, '').trim();
     for (const m of String(h).matchAll(/\$\$?([^$]+)\$\$?/g)) {
-      // découpe sur « = » sauf dans <=, >= et \= (sans lookbehind : Safari < 16.4)
       for (const p of m[1].replace(/([<>\\])=/g, '$1\u0000').split('=').map(s => s.replace(/\u0000/g, '=')).slice(1)) {
         const u = conv(p);
         if (!u || /[a-zA-Z]/.test(u)) continue;
-        try { if (E.validateAnswer(u, tq)) return true; } catch (e) { /* saisie non analysable : pas de fuite */ }
+        try { if (E.validateAnswer(u, tq)) return true; } catch (e) { }
       }
     }
     return false;
@@ -341,10 +334,6 @@ _h5_mcq(o, correct, distractors, max = 4) {
     const sh = this.shuffle(opts);
     return Object.assign({}, o, { type: 'mcq', options: sh, correctIndex: sh.indexOf(correct), answer: correct });
   },
-_h5_pval(s) {
-    const [a, b] = String(s).split('/').map(Number);
-    return a / (b || 1);
-  },
 _h5_n(x) {
     const v = +(+x).toFixed(6);
     const neg = v < 0;
@@ -357,9 +346,6 @@ _h5_a(x) {
   },
 _h5_p(x) {
     return x < 0 ? `(${this._h5_n(x)})` : this._h5_n(x);
-  },
-_h5_fr(n, d) {
-    return `\\frac{${n}}{${d}}`;
   },
 _h5_svg(w, h, inner, maxW = 340) {
     return `<div class="geo-figure-wrapper" style="text-align:center; margin:0.85rem auto;"><svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="max-width:${maxW}px; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg">${inner}</svg></div>\n`;
@@ -397,190 +383,5 @@ _h5_grid(m, pts) {
       s += `<circle cx="${X}" cy="${Y}" r="3.5" fill="#dc2626"/>` + this._h5_tx(X + 9, Y - 7, p.name, { fill: '#dc2626', size: 13 });
     }
     return this._h5_svg(W, W, s, 300);
-  },
-_h5_bars(cats, vals, g, yLabel = 'Effectif', y0 = 0) {
-    const maxV = Math.ceil(Math.max(...vals) / g) * g, H = 150, top = 20, left = 40, bw = 36, gap = 22;
-    const W = left + cats.length * (bw + gap) + 10, Y = v => top + H - ((v - y0) / (maxV - y0)) * H;
-    let s = '';
-    for (let v = y0; v <= maxV; v += g) s += this._h5_ln(left, Y(v), W - 5, Y(v), { stroke: 'var(--border-color, #cbd5e1)', w: 0.7 }) + this._h5_tx(left - 6, Y(v) + 4, String(v), { anchor: 'end', size: 10, weight: 500 });
-    s += this._h5_ln(left, top - 5, left, top + H, { w: 1.5 }) + this._h5_ln(left, top + H, W - 5, top + H, { w: 1.5 });
-    cats.forEach((c, i) => {
-      const x = left + gap / 2 + i * (bw + gap);
-      s += `<rect x="${x}" y="${Y(vals[i]).toFixed(1)}" width="${bw}" height="${(top + H - Y(vals[i])).toFixed(1)}" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1"/>`;
-      s += this._h5_tx(x + bw / 2, top + H + 16, c, { size: 10, weight: 500 });
-    });
-    s += this._h5_tx(6, 12, yLabel, { anchor: 'start', size: 10 });
-    return this._h5_svg(W, top + H + 26, s, Math.min(360, W * 1.4));
-  },
-_h5_serie(xs, ys, g, y0, yMax, xLab, yLab) {
-    const L = 46, T = 22, Wp = 276, Hp = 160, X = i => L + (i + 0.5) * Wp / xs.length, Y = y => T + Hp - ((y - y0) / (yMax - y0)) * Hp;
-    const grid = { stroke: 'var(--border-color, #cbd5e1)', w: 0.7 };
-    let s = '';
-    for (let y = y0; y <= yMax + 1e-9; y += g) s += this._h5_ln(L, Y(y), L + Wp, Y(y), grid) + this._h5_tx(L - 5, Y(y) + 4, this._h5_a(y), { anchor: 'end', size: 10, weight: 500 });
-    xs.forEach((c, i) => { s += this._h5_ln(X(i), T, X(i), T + Hp, grid) + this._h5_tx(X(i), T + Hp + 14, c, { size: 10, weight: 500 }); });
-    s += this._h5_ln(L, T + Hp, L + Wp + 8, T + Hp, { w: 1.6 }) + this._h5_ln(L, T + Hp, L, T - 6, { w: 1.6 });
-    s += `<polyline points="${ys.map((y, i) => `${X(i).toFixed(1)},${Y(y).toFixed(1)}`).join(' ')}" fill="none" stroke="#2563eb" stroke-width="2"/>`;
-    ys.forEach((y, i) => { s += `<circle cx="${X(i).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="3.5" fill="#2563eb"/>`; });
-    s += this._h5_tx(L + Wp + 8, T + Hp + 28, xLab, { anchor: 'end', size: 10 }) + this._h5_tx(4, 12, yLab, { anchor: 'start', size: 10 });
-    return this._h5_svg(L + Wp + 14, T + Hp + 34, s, 360);
-  },
-_h5_curve(pts, gx, gy, xLab, yLab, xMax, yMax, nuage = false) {
-    const L = 46, T = 16, Wp = 270, Hp = 170, X = x => L + (x / xMax) * Wp, Y = y => T + Hp - (y / yMax) * Hp;
-    let s = '';
-    for (let x = 0; x <= xMax + 1e-9; x += gx) s += this._h5_ln(X(x), T, X(x), T + Hp, { stroke: 'var(--border-color, #cbd5e1)', w: 0.7 }) + this._h5_tx(X(x), T + Hp + 14, this._h5_a(x), { size: 10, weight: 500 });
-    for (let y = 0; y <= yMax + 1e-9; y += gy) s += this._h5_ln(L, Y(y), L + Wp, Y(y), { stroke: 'var(--border-color, #cbd5e1)', w: 0.7 }) + this._h5_tx(L - 5, Y(y) + 4, this._h5_a(y), { anchor: 'end', size: 10, weight: 500 });
-    s += this._h5_ln(L, T + Hp, L + Wp + 8, T + Hp, { w: 1.6 }) + this._h5_ln(L, T + Hp, L, T - 6, { w: 1.6 });
-    if (nuage) s += pts.map(p => `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="3.5" fill="#2563eb"/>`).join('');
-    else s += `<polyline points="${pts.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ')}" fill="none" stroke="#2563eb" stroke-width="2.2"/>`;
-    s += this._h5_tx(L + Wp + 4, T + Hp + 28, xLab, { anchor: 'end', size: 10 }) + this._h5_tx(4, 10, yLab, { anchor: 'start', size: 10 });
-    return this._h5_svg(L + Wp + 14, T + Hp + 34, s, 360);
-  },
-_h5_secant(theta, marks, tilt = 0) {
-    const r = Math.PI / 180, A = [150, 60], dy = 100, B = [A[0] - dy / Math.tan(theta * r), A[1] + dy];
-    const tl = Math.tan(tilt * r);
-    let s = this._h5_ln(20, A[1], 320, A[1], { w: 2 }) + this._h5_ln(20, B[1] - (20 - B[0]) * tl, 320, B[1] - (320 - B[0]) * tl, { w: 2 });
-    s += this._h5_tx(326, A[1] + 4, '(d)', { anchor: 'start', size: 11 }) + this._h5_tx(326, B[1] - (320 - B[0]) * tl + 4, "(d')", { anchor: 'start', size: 11 });
-    const ext = 45;
-    s += this._h5_ln(A[0] + ext * Math.cos(theta * r), A[1] - ext * Math.sin(theta * r), B[0] - ext * Math.cos(theta * r), B[1] + ext * Math.sin(theta * r), { w: 1.8, stroke: '#7c3aed' });
-    s += this._h5_tx(A[0] - 12, A[1] - 6, 'A', { size: 12 }) + this._h5_tx(B[0] + 14, B[1] + 16, 'B', { size: 12 });
-    for (const m of marks) {
-      const P = m.at === 'A' ? A : B, base = m.at === 'A' ? 0 : tilt;
-      const dirs = [base, theta, 180 + base, 180 + theta, 360 + base];
-      const a0 = dirs[m.q - 1], a1 = dirs[m.q], mid = (a0 + a1) / 2, rr = 16;
-      const p0 = [P[0] + rr * Math.cos(a0 * r), P[1] - rr * Math.sin(a0 * r)], p1 = [P[0] + rr * Math.cos(a1 * r), P[1] - rr * Math.sin(a1 * r)];
-      s += `<path d="M ${p0[0].toFixed(1)} ${p0[1].toFixed(1)} A ${rr} ${rr} 0 0 0 ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}" fill="none" stroke="#dc2626" stroke-width="1.6"/>`;
-      s += this._h5_tx(P[0] + 30 * Math.cos(mid * r), P[1] - 30 * Math.sin(mid * r) + 4, m.lab, { fill: '#dc2626', size: 12 });
-    }
-    return this._h5_svg(350, 210, s);
-  },
-_h5_arc(cx, cy, a0, a1, lab, o = {}) {
-    const r = Math.PI / 180, rr = o.r || 18, col = o.col || '#dc2626', mid = (a0 + a1) / 2, lr = o.lr || rr + 14;
-    const p0 = [cx + rr * Math.cos(a0 * r), cy - rr * Math.sin(a0 * r)], p1 = [cx + rr * Math.cos(a1 * r), cy - rr * Math.sin(a1 * r)];
-    return `<path d="M ${p0[0].toFixed(1)} ${p0[1].toFixed(1)} A ${rr} ${rr} 0 0 0 ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}" fill="none" stroke="${col}" stroke-width="1.6"/>` +
-      (lab ? this._h5_tx(cx + lr * Math.cos(mid * r), cy - lr * Math.sin(mid * r) + 4, lab, { fill: col, size: 12 }) : '');
-  },
-_h5_triH(xA, o = {}) {
-    const B = [60, 170], C = [260, 170], A = [xA, 40], H = [xA, 170];
-    let s = '';
-    // Côté prolongé en pointillés du seul côté du pied ; la lettre du sommet voisin passe sous la droite pour ne pas être barrée
-    const gauche = xA < B[0], droite = xA > C[0];
-    if (gauche) s += this._h5_ln(xA - 10, 170, B[0], 170, { dash: '4 3', w: 1.2 });
-    if (droite) s += this._h5_ln(C[0], 170, xA + 10, 170, { dash: '4 3', w: 1.2 });
-    s += `<polygon points="${A.join(',')} ${B.join(',')} ${C.join(',')}" fill="rgba(37,99,235,0.08)" stroke="#1d4ed8" stroke-width="1.8"/>`;
-    s += this._h5_tx(A[0], A[1] - 8, 'A') + (gauche ? this._h5_tx(B[0] + 2, B[1] + 16, 'B') : this._h5_tx(B[0] - 10, B[1] + 6, 'B')) + (droite ? this._h5_tx(C[0] - 2, C[1] + 16, 'C') : this._h5_tx(C[0] + 10, C[1] + 6, 'C'));
-    const sq = (x, y, dir) => `<path d="M ${x + 9 * dir} ${y} L ${x + 9 * dir} ${y - 9} L ${x} ${y - 9}" fill="none" stroke="#334155" stroke-width="1"/>`;
-    if (o.line === 'hauteur' || o.lab) { s += this._h5_ln(A[0], A[1], H[0], H[1], { dash: '5 3', stroke: '#dc2626', w: 1.6 }) + sq(H[0], H[1], xA > 160 ? -1 : 1) + this._h5_tx(H[0], H[1] + 16, 'H', { size: 11 }); }
-    if (o.line === 'mediane') { const I = [(B[0] + C[0]) / 2, 170]; s += this._h5_ln(A[0], A[1], I[0], I[1], { stroke: '#dc2626', w: 1.6 }) + this._h5_tx(I[0], I[1] + 16, 'I', { size: 11 }); s += this._h5_ln((B[0] + I[0]) / 2, 165, (B[0] + I[0]) / 2, 175) + this._h5_ln((C[0] + I[0]) / 2, 165, (C[0] + I[0]) / 2, 175); }
-    if (o.line === 'mediatrice') { const I = [(B[0] + C[0]) / 2, 170]; s += this._h5_ln(I[0], 190, I[0], 20, { stroke: '#dc2626', w: 1.6 }) + sq(I[0], 170, 1) + this._h5_tx(I[0] - 9, I[1] + 16, 'I', { size: 11 }); s += this._h5_ln((B[0] + I[0]) / 2, 165, (B[0] + I[0]) / 2, 175) + this._h5_ln((C[0] + I[0]) / 2, 165, (C[0] + I[0]) / 2, 175); }
-    if (o.lab) {
-      const hx = droite ? xA + 6 : gauche ? xA - 6 : xA + (xA > 160 ? -24 : 24);
-      const bx = Math.abs(xA - 160) < 26 ? (xA < 160 ? xA + 60 : xA - 60) : 160; // la longueur de la base ne doit pas recouvrir la lettre du pied
-      s += this._h5_tx(bx, 194, o.lab.base, { size: 12, fill: '#1d4ed8' }) + this._h5_tx(hx, 120, o.lab.h, { size: 12, fill: '#dc2626', anchor: droite ? 'start' : gauche ? 'end' : 'middle' });
-      if (o.lab.side) {
-        const G = [(A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3], M = [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2];
-        const dx = M[0] - G[0], dy = M[1] - G[1], n = Math.hypot(dx, dy) || 1;
-        const off = droite ? -30 : 24; // quand A est au-delà de C, à l'intérieur : à l'extérieur, le texte tomberait sur la hauteur
-        s += this._h5_tx(M[0] + off * dx / n, M[1] + off * dy / n + 4, o.lab.side, { size: 12 });
-      }
-    }
-    return this._h5_svg(340, 205, s);
-  },
-_h5_triC(xA, n, o = {}) {
-    const B = [60, 170], C = [260, 170], A = [xA, 40], H = [xA, 170], I = [160, 170];
-    const sq = (x, y, dir) => `<path d="M ${x + 9 * dir} ${y} L ${x + 9 * dir} ${y - 9} L ${x} ${y - 9}" fill="none" stroke="#334155" stroke-width="1"/>`;
-    const ticks = () => this._h5_ln((B[0] + I[0]) / 2, 165, (B[0] + I[0]) / 2, 175) + this._h5_ln((C[0] + I[0]) / 2, 165, (C[0] + I[0]) / 2, 175);
-    let s = '';
-    const gauche = o.h && xA < B[0], droite = o.h && xA > C[0];
-    if (gauche) s += this._h5_ln(xA - 10, 170, B[0], 170, { dash: '4 3', w: 1.2 });
-    if (droite) s += this._h5_ln(C[0], 170, xA + 10, 170, { dash: '4 3', w: 1.2 });
-    s += `<polygon points="${A.join(',')} ${B.join(',')} ${C.join(',')}" fill="rgba(37,99,235,0.08)" stroke="#1d4ed8" stroke-width="1.8"/>`;
-    s += this._h5_tx(A[0], A[1] - 8, n.A) + (gauche ? this._h5_tx(B[0] + 2, B[1] + 16, n.B) : this._h5_tx(B[0] - 10, B[1] + 6, n.B)) + (droite ? this._h5_tx(C[0] - 2, C[1] + 16, n.C) : this._h5_tx(C[0] + 10, C[1] + 6, n.C));
-    if (o.h) s += this._h5_ln(A[0], A[1], H[0], H[1], { dash: '5 3', stroke: '#dc2626', w: 1.6 }) + sq(H[0], H[1], xA > 160 ? -1 : 1) + this._h5_tx(H[0], H[1] + 16, n.H, { size: 11 });
-    if (o.m) s += this._h5_ln(A[0], A[1], I[0], I[1], { stroke: '#0891b2', w: 1.6 });
-    if (o.d) s += this._h5_ln(I[0], 192, I[0], 22, { stroke: '#d97706', w: 1.6 }) + sq(I[0], 170, -1) + this._h5_tx(I[0] + 12, 32, 'd', { size: 13, fill: '#d97706' });
-    if (o.n) {
-      // Lettre du point de d : première position dont la boîte ne touche aucun trait (côtés du triangle, pointillés, droite d)
-      const y0 = o.n.y, P = [I[0], y0];
-      const segs = [[A, B], [A, C], [P, B], [P, C], [[I[0], 22], [I[0], 192]]];
-      const free = (cx, by) => !segs.some(([U, V]) => { for (let k = 0; k <= 200; k++) { const x = U[0] + (V[0] - U[0]) * k / 200, y = U[1] + (V[1] - U[1]) * k / 200; if (x > cx - 8 && x < cx + 8 && y > by - 12 && y < by + 3) return true; } return false; });
-      const cand = [[I[0] + 13, y0 + 4], [I[0] - 13, y0 + 4], [I[0] + 13, y0 - 7], [I[0] - 13, y0 - 7], [I[0] + 13, y0 + 15], [I[0] - 13, y0 + 15], [I[0] + 22, y0 + 4], [I[0] - 22, y0 + 4]];
-      const pos = cand.find(([cx, by]) => free(cx, by)) || cand[0];
-      s += this._h5_ln(I[0], y0, B[0], B[1], { dash: '4 3', w: 1.1 }) + this._h5_ln(I[0], y0, C[0], C[1], { dash: '4 3', w: 1.1 }) + `<circle cx="${I[0]}" cy="${y0}" r="3" fill="#d97706"/>` + this._h5_tx(pos[0], pos[1], o.n.name, { size: 12 });
-    }
-    // La lettre du milieu est décalée à gauche quand la droite d passe par ce point (elle serait barrée)
-    if (o.m || o.d) s += ticks() + (n.I ? this._h5_tx(o.d ? I[0] - 10 : I[0], I[1] + 16, n.I, { size: 11 }) : '');
-    return this._h5_svg(340, 205, s);
-  },
-_h5_paraFig(dx, lab) {
-    const A = [40, 160], B = [220, 160], C = [220 + dx, 50], D = [40 + dx, 50], H = [D[0], 160];
-    let s = `<polygon points="${A.join(',')} ${B.join(',')} ${C.join(',')} ${D.join(',')}" fill="rgba(16,185,129,0.1)" stroke="#047857" stroke-width="1.8"/>`;
-    s += this._h5_ln(D[0], D[1], H[0], H[1], { dash: '5 3', stroke: '#dc2626', w: 1.6 }) + `<path d="M ${H[0] + 9} 160 L ${H[0] + 9} 151 L ${H[0]} 151" fill="none" stroke="#334155" stroke-width="1"/>`;
-    s += this._h5_tx(A[0] - 10, A[1] + 6, 'A') + this._h5_tx(B[0] + 10, B[1] + 6, 'B') + this._h5_tx(C[0] + 10, C[1] - 2, 'C') + this._h5_tx(D[0] - 10, D[1] - 2, 'D') + this._h5_tx(H[0], 176, 'H', { size: 11 });
-    s += this._h5_tx(130, 178, lab.base, { fill: '#047857' }) + this._h5_tx(H[0] + 26, 110, lab.h, { fill: '#dc2626' }) + this._h5_tx((B[0] + C[0]) / 2 + 30, 108, lab.side);
-    return this._h5_svg(340, 190, s);
-  },
-_h5_perspPave(L, H, dx, dy, s) {
-    const v = p => [p[0] + s * dx, p[1] + dy], F = [[0, 0], [L, 0], [L, H], [0, H]];
-    return {
-      pts: F.concat(F.map(v)), av: [0, 1, 2, 3], cache: s > 0 ? 4 : 5,
-      ar: [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]]
-    };
-  },
-_h5_perspPaveProp(L, H, d, s) {
-    const e = Math.min(150 / L, 110 / H);
-    return this._h5_perspPave(Math.round(L * e), Math.round(H * e), d, d, s);
-  },
-_h5_perspPrisme(b, c, h, dx, dy, s) {
-    const v = p => [p[0] + s * dx, p[1] + dy], F = [[0, 0], [b, 0], [c, h]];
-    return {
-      pts: F.concat(F.map(v)), av: [0, 1, 2], cache: s > 0 ? 3 : 4,
-      ar: [[0, 1], [1, 2], [2, 0], [3, 4], [4, 5], [5, 3], [0, 3], [1, 4], [2, 5]]
-    };
-  },
-_h5_perspFig(S, o = {}) {
-    const m = o.noms ? 22 : 10, xs = S.pts.map(p => p[0]), ys = S.pts.map(p => p[1]);
-    const x0 = Math.min(...xs), y1 = Math.max(...ys);
-    const W = Math.ceil(Math.max(...xs) - x0 + 2 * m), H = Math.ceil(y1 - Math.min(...ys) + 2 * m);
-    const P = S.pts.map(p => [p[0] - x0 + m, y1 - p[1] + m]);
-    let inner = `<polygon points="${S.av.map(i => P[i][0].toFixed(1) + ',' + P[i][1].toFixed(1)).join(' ')}" fill="rgba(37, 99, 235, 0.13)"/>`;
-    for (const [i, j] of S.ar) {
-      const hid = i === S.cache || j === S.cache;
-      if (hid && o.cachees === false) continue;
-      inner += this._h5_ln(P[i][0], P[i][1], P[j][0], P[j][1], hid ? { stroke: 'var(--text-muted, #64748b)', w: 1.3, dash: '4 3' } : { w: 1.7 });
-    }
-    if (o.noms) {
-      P.forEach((p, i) => {
-        // Le nom du sommet se place dans le plus grand angle laissé libre par ses arêtes ; pour le sommet caché, dans l'angle situé sous le point, à l'écart des arêtes de la face avant.
-        const A = S.ar.filter(e => e.includes(i)).map(e => { const q = P[e[0] === i ? e[1] : e[0]]; return Math.atan2(q[1] - p[1], q[0] - p[0]); }).sort((u, v) => u - v);
-        let dir = 0, ouv = -1;
-        A.forEach((x, n) => { const y = n + 1 < A.length ? A[n + 1] : A[0] + 2 * Math.PI; if (i === S.cache ? (x < Math.PI / 2 && Math.PI / 2 < y) : y - x > ouv + 1e-6) { ouv = y - x; dir = (x + y) / 2; } });
-        if (i === S.cache) inner += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.2" fill="var(--text-main, #334155)"/>`;
-        inner += this._h5_tx(p[0] + Math.cos(dir) * 12, p[1] + Math.sin(dir) * 12 + 4, o.noms[i], { size: 12 });
-      });
-    }
-    return this._h5_svg(W, H, inner, Math.min(300, W * 2));
-  },
-_h5_perspCylD(r, ry, h) {
-    const m = 8, W = 2 * r + 2 * m, H = h + 2 * ry + 2 * m, cx = W / 2, t = m + ry, b = t + h, I = 'var(--text-main, #334155)';
-    return this._h5_svg(W, H, `<ellipse cx="${cx}" cy="${t}" rx="${r}" ry="${ry}" fill="rgba(37, 99, 235, 0.13)" stroke="${I}" stroke-width="1.7"/>`
-      + this._h5_ln(cx - r, t, cx - r, b, { w: 1.7 }) + this._h5_ln(cx + r, t, cx + r, b, { w: 1.7 })
-      + `<path d="M ${cx - r} ${b} A ${r} ${ry} 0 0 0 ${cx + r} ${b}" fill="none" stroke="${I}" stroke-width="1.7"/>`
-      + `<path d="M ${cx - r} ${b} A ${r} ${ry} 0 0 1 ${cx + r} ${b}" fill="none" stroke="var(--text-muted, #64748b)" stroke-width="1.3" stroke-dasharray="4 3"/>`, 200);
-  },
-_h5_perspCylC(r, dx, dy, s) {
-    const m = 8, vx = s * dx, minX = Math.min(0, vx) - r, maxX = Math.max(0, vx) + r;
-    const W = Math.ceil(maxX - minX + 2 * m), H = Math.ceil(2 * r + dy + 2 * m), f = z => z.toFixed(1);
-    const c = [m - minX, m + dy + r], c2 = [c[0] + vx, c[1] - dy], L = Math.hypot(dx, dy), ux = vx / L, uy = -dy / L, nx = -uy, ny = ux;
-    const T1 = [c[0] + r * nx, c[1] + r * ny], T2 = [c[0] - r * nx, c[1] - r * ny];
-    const U1 = [c2[0] + r * nx, c2[1] + r * ny], U2 = [c2[0] - r * nx, c2[1] - r * ny], far = [c2[0] + r * ux, c2[1] + r * uy];
-    // L'arc visible va de U2 à U1 en passant par le point du disque arrière le plus éloigné du disque avant.
-    const sw = (far[0] - U2[0]) * (U1[1] - far[1]) - (far[1] - U2[1]) * (U1[0] - far[0]) > 0 ? 1 : 0, I = 'var(--text-main, #334155)';
-    return this._h5_svg(W, H, `<path d="M ${f(U1[0])} ${f(U1[1])} A ${r} ${r} 0 0 ${sw} ${f(U2[0])} ${f(U2[1])}" fill="none" stroke="var(--text-muted, #64748b)" stroke-width="1.3" stroke-dasharray="4 3"/>`
-      + `<path d="M ${f(U2[0])} ${f(U2[1])} A ${r} ${r} 0 0 ${sw} ${f(U1[0])} ${f(U1[1])}" fill="none" stroke="${I}" stroke-width="1.7"/>`
-      + this._h5_ln(T1[0], T1[1], U1[0], U1[1], { w: 1.7 }) + this._h5_ln(T2[0], T2[1], U2[0], U2[1], { w: 1.7 })
-      + `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${r}" fill="rgba(37, 99, 235, 0.13)" stroke="${I}" stroke-width="1.7"/>`, 240);
-  },
-_scratchPolyFig() {
-    return '<div class="geo-figure-wrapper" style="text-align:center; margin:12px 0;"><svg class="geo-svg-figure" viewBox="0 0 300 250" width="300" height="250" style="max-width:300px; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Le lutin trace un polygone régulier : à chaque sommet, il tourne du même angle."><polygon points="118.0,186.7 88.9,97.3 165.0,42.0 241.1,97.3 212.0,186.7" fill="rgba(59,130,246,0.06)" stroke="var(--text-main, #334155)" stroke-width="2.2" stroke-linejoin="round"/><polygon points="99.2,129.0 107.7,135.7 96.3,139.4" fill="var(--primary, #2563eb)"/><line x1="88.9" y1="97.3" x2="75.3" y2="55.4" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M80.9,72.6 A26 26 0 0 1 109.9,82.0" fill="none" stroke="#ef4444" stroke-width="3"/><polygon points="114.7,88.5 112.6,78.8 106.1,83.5" fill="#ef4444"/><polygon points="138.0,61.6 134.3,71.7 127.2,62.0" fill="var(--primary, #2563eb)"/><line x1="165.0" y1="42.0" x2="200.6" y2="16.1" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M186.0,26.7 A26 26 0 0 1 186.0,57.3" fill="none" stroke="#ef4444" stroke-width="3"/><polygon points="181.3,63.8 189.9,58.8 183.4,54.1" fill="#ef4444"/><polygon points="214.1,77.7 203.3,77.3 210.4,67.5" fill="var(--primary, #2563eb)"/><line x1="241.1" y1="97.3" x2="276.7" y2="123.1" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M262.1,112.6 A26 26 0 0 1 233.1,122.0" fill="none" stroke="#ef4444" stroke-width="3"/><polygon points="225.4,119.5 232.8,126.1 235.2,118.5" fill="#ef4444"/><polygon points="222.3,155.0 219.4,144.6 230.8,148.3" fill="var(--primary, #2563eb)"/><line x1="212.0" y1="186.7" x2="198.4" y2="228.6" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M204.0,211.4 A26 26 0 0 1 186.0,186.7" fill="none" stroke="#ef4444" stroke-width="3"/><polygon points="186.0,178.7 182.0,187.7 190.0,187.7" fill="#ef4444"/><polygon points="151.3,186.7 160.3,180.7 160.3,192.7" fill="var(--primary, #2563eb)"/><line x1="118.0" y1="186.7" x2="74.0" y2="186.7" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M92.0,186.7 A26 26 0 0 1 109.9,162.0" fill="none" stroke="#ef4444" stroke-width="3"/><polygon points="117.6,159.5 107.8,158.5 110.2,166.1" fill="#ef4444"/><circle cx="118.0" cy="186.7" r="4.5" fill="#16a34a"/><text x="110.0" y="204.7" text-anchor="end" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#16a34a">départ</text><text x="71.3" y="60.4" text-anchor="end" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#ef4444">rotation</text></svg></div>';
   }
 });

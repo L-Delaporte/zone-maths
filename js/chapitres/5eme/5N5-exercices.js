@@ -5,11 +5,8 @@ generate5N5(tier = 1, mastery = 0) {
   },
 _h5_old5N5(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
-      // Palier 1 : Socle (Réduction simple ax+bx, ax-bx, x+ax, 3 termes, multiplication a*(bx))
       const subType = this.randChoice(['add_terms', 'sub_terms', 'single_x', 'three_terms', 'mult_terms']);
-
       if (subType === 'add_terms') {
         const a = this.randInt(2, 8);
         const b = this.randInt(2, 8);
@@ -102,9 +99,7 @@ _h5_old5N5(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 2) {
-      // Palier 2 : Guidé (Substitution numérique : ax+b, ax-b, b-ax, a(x+b), x^2+a)
       const subType = this.randChoice(['ax_plus_b', 'ax_minus_b', 'b_minus_ax', 'factor_par', 'square_plus']);
-
       if (subType === 'ax_plus_b') {
         const a = this.randInt(2, 6);
         const b = this.randInt(1, 9);
@@ -181,23 +176,17 @@ _h5_old5N5(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 3) {
-      // Palier 3 : Approfondissement (Tester si un nombre est solution d'une égalité)
-      // Alternance équilibrée (50% Oui / 50% Non) avec différents types d'égalités
       const isSolution = Math.random() < 0.5;
       const subType = this.randChoice(['add', 'sub', 'parentheses', 'both_sides']);
-
       if (subType === 'add') {
-        // Forme ax + b = c
         const a = this.randInt(2, 6);
         const x = this.randInt(2, 7);
         const b = this.randInt(1, 9);
         const leftVal = a * x + b;
         const c = isSolution ? leftVal : leftVal + this.randChoice([-4, -3, -2, 2, 3, 4]);
-
         let correctOption = '';
         let options = [];
         let solution = '';
-
         if (isSolution) {
           correctOption = `Oui, car $${a} \\times ${x} + ${b} = ${c}$`;
           options = [
@@ -217,7 +206,6 @@ _h5_old5N5(tier = 1, mastery = 0) {
           ];
           solution = `• Pour $x = ${x}$, calculons le membre de gauche :\n$$${a} \\times ${x} + ${b} = ${a * x} + ${b} = ${leftVal}$$\n• Le membre de droite vaut $${c}$.\n• Comme $${leftVal} \\neq ${c}$, l'égalité n'est pas vérifiée : le nombre **${x} n'est pas solution** de l'égalité.`;
         }
-
         return {
           chapterId: '5N5',
           tier: 3,
@@ -230,20 +218,15 @@ _h5_old5N5(tier = 1, mastery = 0) {
           hint1: `Remplace $x$ par ${x} dans le membre de gauche ($${a} \\times ${x} + ${b}$) et compare le résultat avec ${c}.`,
           solution
         };
-
       } else if (subType === 'sub') {
-        // Forme ax - b = c
         const a = this.randInt(3, 7);
         const x = this.randInt(3, 8);
         const b = this.randInt(1, 8);
         const leftVal = a * x - b;
-        // L'écart reste non nul et c reste positif : si leftVal est petit, on n'enlève rien (sinon « 1 ≠ 1 » pour 3x - 8 avec x = 3).
         const c = isSolution ? leftVal : leftVal + this.randChoice(leftVal > 4 ? [-4, -2, 2, 4] : [2, 4]);
-
         let correctOption = '';
         let options = [];
         let solution = '';
-
         if (isSolution) {
           correctOption = `Oui, car $${a} \\times ${x} - ${b} = ${c}$`;
           options = [
@@ -263,7 +246,6 @@ _h5_old5N5(tier = 1, mastery = 0) {
           ];
           solution = `• Pour $x = ${x}$, calculons le membre de gauche :\n$$${a} \\times ${x} - ${b} = ${a * x} - ${b} = ${leftVal}$$\n• Le membre de droite vaut $${c}$.\n• Comme $${leftVal} \\neq ${c}$, l'égalité n'est pas vérifiée : le nombre **${x} n'est pas solution** de l'égalité.`;
         }
-
         return {
           chapterId: '5N5',
           tier: 3,
@@ -276,19 +258,15 @@ _h5_old5N5(tier = 1, mastery = 0) {
           hint1: `Remplace $x$ par ${x} dans le membre de gauche : calcule $${a} \\times ${x} - ${b}$ et compare avec ${c}.`,
           solution
         };
-
       } else if (subType === 'parentheses') {
-        // Forme a(x + b) = c
         const a = this.randInt(2, 5);
         const x = this.randInt(2, 6);
         const b = this.randInt(1, 5);
         const leftVal = a * (x + b);
         const c = isSolution ? leftVal : leftVal + this.randChoice([-3, -2, 2, 3]);
-
         let correctOption = '';
         let options = [];
         let solution = '';
-
         if (isSolution) {
           correctOption = `Oui, car $${a} \\times (${x} + ${b}) = ${a} \\times ${x + b} = ${c}$`;
           options = [
@@ -303,13 +281,11 @@ _h5_old5N5(tier = 1, mastery = 0) {
           options = [
             correctOption,
             `Oui, car $${a} \\times (${x} + ${b}) = ${c}$`,
-            // Erreur de priorité (parenthèse oubliée). Si ce calcul faux tombe sur c, l'élève conclurait « oui ».
             a * x + b === c ? `Oui, car $${a} \\times ${x} + ${b} = ${c}$` : `Non, car $${a} \\times ${x} + ${b} = ${a * x + b} \\neq ${c}$`,
             `On ne peut pas savoir sans développer`
           ];
           solution = `• Pour $x = ${x}$, calculons le membre de gauche :\n$$${a}(${x} + ${b}) = ${a} \\times ${x + b} = ${leftVal}$$\n• Le membre de droite vaut $${c}$.\n• Comme $${leftVal} \\neq ${c}$, l'égalité n'est pas vérifiée : le nombre **${x} n'est pas solution**.`;
         }
-
         return {
           chapterId: '5N5',
           tier: 3,
@@ -322,9 +298,7 @@ _h5_old5N5(tier = 1, mastery = 0) {
           hint1: `Remplace $x$ par ${x} dans le membre de gauche : calcule $${a} \\times (${x} + ${b})$ et compare le résultat avec ${c}.`,
           solution
         };
-
       } else {
-        // Forme avec x des deux côtés : ax + b = cx + d
         const a = this.randInt(3, 6);
         const cCoeff = this.randInt(1, a - 1);
         const x = this.randInt(2, 6);
@@ -332,11 +306,9 @@ _h5_old5N5(tier = 1, mastery = 0) {
         const leftVal = a * x + b;
         const d = isSolution ? (leftVal - cCoeff * x) : Math.max(1, leftVal - cCoeff * x + this.randChoice([-3, -2, 2, 3]));
         const rightVal = cCoeff * x + d;
-
         let correctOption = '';
         let options = [];
         let solution = '';
-
         if (isSolution) {
           correctOption = `Oui, car les deux membres valent $${leftVal}$`;
           options = [
@@ -356,7 +328,6 @@ _h5_old5N5(tier = 1, mastery = 0) {
           ];
           solution = `• Membre de gauche pour $x = ${x}$ :\n$$${a} \\times ${x} + ${b} = ${a * x} + ${b} = ${leftVal}$$\n• Membre de droite pour $x = ${x}$ :\n$$${cCoeff} \\times ${x} + ${d} = ${cCoeff * x} + ${d} = ${rightVal}$$\n• Comme $${leftVal} \\neq ${rightVal}$, l'égalité n'est pas vérifiée : **${x} n'est pas solution**.`;
         }
-
         return {
           chapterId: '5N5',
           tier: 3,
@@ -371,9 +342,7 @@ _h5_old5N5(tier = 1, mastery = 0) {
         };
       }
     } else {
-      // Palier 4 : Défi (égalités ax = b et x / a = b ; ax + b = c signalé « Pour aller plus loin »)
       const subType = this.randChoice(['ax_eq_b', 'ax_plus_b_eq_c', 'x_div_a_eq_b']);
-
       if (subType === 'ax_eq_b') {
         const a = this.randInt(3, 8);
         const x = this.randInt(2, 9);
@@ -471,7 +440,6 @@ _h5_gen5N5(t, fam) {
     const FAC = "**Factoriser** : on utilise $ka + kb = k(a + b)$ et $ka - kb = k(a - b)$ de droite à gauche, en repérant un facteur commun à tous les termes.";
     if (fam === 'plus_loin') fam = this.randChoice(['pense_nombre', 'ax_b_cx_d', 'plus_loin_axb']);
     if (fam === 'somme_ou_produit') {
-      // Nature d'une expression : nom de la dernière opération effectuée (prolonge la méthode vue sur les expressions numériques).
       const a = R(2, 9), b = R(2, 9), c = R(2, 9);
       const S = 'Une somme', D = 'Une différence', P = 'Un produit';
       const simple = [
@@ -503,7 +471,6 @@ _h5_gen5N5(t, fam) {
       }, nat, [S, D, P, 'Un quotient'].filter(o => o !== nat));
     }
     if (fam === 'factoriser_simple') {
-      // b = 1 volontairement fréquent : 5x + 5 = 5(x + 1), cas signalé par le programme.
       const k = R(2, 9), b = this.randChoice([1, 1, R(2, 9), R(2, 9), R(2, 9)]), s = this.randChoice(['+', '-']);
       const E = `${k}x ${s} ${k * b}`, F = `${k}(x ${s} ${b})`;
       return this._h5_q({
@@ -547,7 +514,6 @@ _h5_gen5N5(t, fam) {
       do { k = R(2, 9); a = R(2, 7); b = R(1, 9); } while (this.gcd(a, b) !== 1);
       const s = this.randChoice(['+', '+', '-']);
       const E = `${k * a}x ${s} ${k * b}`, F = `${k}(${a}x ${s} ${b})`;
-      // a et b n'ayant que 1 comme diviseur commun, les diviseurs communs de ka et kb sont exactement ceux de k.
       const dv = [];
       for (let d = 1; d <= k; d++) if (k % d === 0) dv.push(d);
       const divs = `${dv.slice(0, -1).map(d => `$${d}$`).join(', ')} et $${k}$`;
@@ -567,7 +533,6 @@ _h5_gen5N5(t, fam) {
       const NON = 'On ne peut pas le prouver sans essayer tous les nombres';
       const H2 = "**Contre-exemple** : pour prouver qu'une affirmation générale est fausse, il suffit d'un seul cas où elle n'est pas vérifiée.";
       if (R(0, 2) > 0) {
-        // x² + ab = (a + b)x n'est vraie que pour x = a et x = b : toute autre valeur est un contre-exemple, et lui seul.
         const a = R(1, 6);
         let b = R(1, 6), c = R(0, 7);
         while (b === a) b = R(1, 6);
@@ -583,7 +548,6 @@ _h5_gen5N5(t, fam) {
           _v: { k: '5N5.contre', p, s, vals: [a, b, c] }
         }, opt(c), [opt(a), opt(b), NON]);
       }
-      // Somme de deux carrés parfaits : vraie pour certains couples, fausse en général.
       const py = this.shuffle([[3, 4], [6, 8], [5, 12], [9, 12]]);
       const bon = this.randChoice([[1, 2], [2, 3], [1, 3], [2, 4], [3, 5], [4, 5], [5, 6], [1, 4]]);
       const som = ([u, v]) => u * u + v * v;
@@ -608,7 +572,6 @@ _h5_gen5N5(t, fam) {
       const xs = this.shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]).slice(0, 4).sort((u, v) => u - v);
       const fin = (o, cand) => this._h5_mcq(Object.assign(o, { hint2: H2, _v: Object.assign(o._v, { cand }) }), cand[0][2], cand.slice(1).map(c => c[2]));
       if (mode === 'prog') {
-        // En 5e, la variable ne sert qu'à lire la valeur saisie : les blocs imbriqués remplacent les parenthèses
         const html = this.renderScratch(['quand drapeau vert pressé', 'demander [Choisir un nombre] et attendre', `dire (((réponse + ${a}) * ${m}) - ${m * a})`]);
         return fin({
           title: 'Conjecture avec un programme Scratch',
@@ -768,8 +731,6 @@ _h5_gen5N5(t, fam) {
       });
     }
     if (fam === 'convention') {
-      // Variantes : nombre × lettre, lettre × lettre, carré, écriture simplifiée (sens inverse).
-      // Distracteurs : erreurs typiques (× lu comme +, confusion avec une puissance, 2x confondu avec x²).
       const a = R(2, 9), L = this.randChoice(['x', 'y', 'a', 'n', 't', 'z']);
       const L2 = this.randChoice(['b', 'c', 'k', 'm', 'p', 'u'].filter(l => l !== L));
       const mode = this.randChoice(['nb', 'nb', 'deux', 'carre', 'inv', 'inv2']);
@@ -893,7 +854,6 @@ _h5_gen5N5(t, fam) {
       });
     }
     if (fam === 'resoudre_ax') {
-      // Programme de 5e : ax = c ou x + b = c, résultat entier ou décimal, cas 2x = 0 et x/2 = 0 ; ax + b = c relève de 4e.
       const v = this.randChoice(['ent', 'ent', 'dec', 'xb', 'zero', 'div']);
       const fin = o => this._h5_q(Object.assign({ hint2: EQ }, o));
       if (v === 'ent' || v === 'dec') {
@@ -985,7 +945,6 @@ _h5_gen5N5(t, fam) {
         _v: { k: '5N5.two', a, b, c, d }
       });
     }
-    // formule_inverse
     const l = R(2, 12), L = l + R(1, 15), P = 2 * (L + l);
     return this._h5_q({
       title: 'Défi : utiliser une formule « à l\'envers »',
@@ -998,3 +957,4 @@ _h5_gen5N5(t, fam) {
     });
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["5N5"] = true;

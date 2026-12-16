@@ -1,7 +1,121 @@
 // Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
+buildSvgPill(x, y, text, isUnknown = false) {
+    if (text === null || text === undefined || text === '') return '';
+    const str = String(text);
+    const charWidth = 7.5;
+    const width = Math.max(30, str.length * charWidth + 14);
+    const height = 22;
+    const rx = Math.round(x - width / 2);
+    const ry = Math.round(y - height / 2);
+    const bg = isUnknown ? '#fee2e2' : 'var(--bg-surface, #ffffff)';
+    const border = isUnknown ? '#ef4444' : 'var(--border-color, #94a3b8)';
+    const textColor = isUnknown ? '#dc2626' : 'var(--text-main, #0f172a)';
+    const fontWeight = isUnknown ? '700' : '600';
+    const strokeW = isUnknown ? '1.8' : '1';
+    return `<g class="geo-pill">
+      <rect x="${rx}" y="${ry}" width="${width}" height="${height}" rx="5" fill="${bg}" stroke="${border}" stroke-width="${strokeW}" />
+      <text x="${x}" y="${y + 4.5}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="${fontWeight}" fill="${textColor}">${str}</text>
+    </g>`;
+  },
+renderTrigFigure(opts = {}) {
+    const gf = (typeof window !== 'undefined' && window.GeometryFigures) || (typeof GeometryFigures !== 'undefined' ? GeometryFigures : null);
+    if (gf && typeof gf.drawTrigTriangle === 'function') {
+      return gf.drawTrigTriangle(opts);
+    }
+    return '';
+  },
+buildThalesEmboiteSvg({
+    A = "A", B = "B", C = "C", M = "M", N = "N",
+    lengths = {},
+    unit = "cm"
+  }) {
+    const w = 290;
+    const h = 195;
+    const uSuffix = unit ? ` ${unit}` : '';
+    const pA = { x: 140, y: 26 };
+    const pB = { x: 38, y: 165 };
+    const pC = { x: 252, y: 165 };
+    const t = 0.44;
+    const pM = { x: Math.round(pA.x + t * (pB.x - pA.x)), y: Math.round(pA.y + t * (pB.y - pA.y)) };
+    const pN = { x: Math.round(pA.x + t * (pC.x - pA.x)), y: Math.round(pA.y + t * (pC.y - pA.y)) };
+    const fmt = (v) => {
+      if (v === null || v === undefined) return null;
+      if (v === '?' || v === '? cm' || v === 'x') return String(v);
+      return `${v}${uSuffix}`;
+    };
+    const isUnk = (v) => v === '?' || v === '? cm' || v === 'x';
+    const pills = [];
+    if (lengths.AM !== undefined && lengths.AM !== null) {
+      pills.push(this.buildSvgPill(102, 52, fmt(lengths.AM), isUnk(lengths.AM)));
+    }
+    if (lengths.MB !== undefined && lengths.MB !== null) {
+      pills.push(this.buildSvgPill(54, 126, fmt(lengths.MB), isUnk(lengths.MB)));
+    }
+    if (lengths.AB !== undefined && lengths.AB !== null) {
+      pills.push(`
+        <g>
+          <line x1="22" y1="${pA.y + 4}" x2="22" y2="${pB.y}" stroke="var(--primary, #2563eb)" stroke-width="1.2" stroke-dasharray="2,2" />
+          <line x1="17" y1="${pA.y + 4}" x2="27" y2="${pA.y + 4}" stroke="var(--primary, #2563eb)" stroke-width="1.2" />
+          <line x1="17" y1="${pB.y}" x2="27" y2="${pB.y}" stroke="var(--primary, #2563eb)" stroke-width="1.2" />
+          ${this.buildSvgPill(22, 95, fmt(lengths.AB), isUnk(lengths.AB))}
+        </g>
+      `);
+    }
+    if (lengths.AN !== undefined && lengths.AN !== null) {
+      pills.push(this.buildSvgPill(176, 52, fmt(lengths.AN), isUnk(lengths.AN)));
+    }
+    if (lengths.NC !== undefined && lengths.NC !== null) {
+      pills.push(this.buildSvgPill(228, 126, fmt(lengths.NC), isUnk(lengths.NC)));
+    }
+    if (lengths.AC !== undefined && lengths.AC !== null) {
+      pills.push(`
+        <g>
+          <line x1="268" y1="${pA.y + 4}" x2="268" y2="${pC.y}" stroke="var(--primary, #2563eb)" stroke-width="1.2" stroke-dasharray="2,2" />
+          <line x1="263" y1="${pA.y + 4}" x2="273" y2="${pA.y + 4}" stroke="var(--primary, #2563eb)" stroke-width="1.2" />
+          <line x1="263" y1="${pC.y}" x2="273" y2="${pC.y}" stroke="var(--primary, #2563eb)" stroke-width="1.2" />
+          ${this.buildSvgPill(268, 95, fmt(lengths.AC), isUnk(lengths.AC))}
+        </g>
+      `);
+    }
+    if (lengths.MN !== undefined && lengths.MN !== null) {
+      pills.push(this.buildSvgPill(140, pM.y - 14, fmt(lengths.MN), isUnk(lengths.MN)));
+    }
+    if (lengths.BC !== undefined && lengths.BC !== null) {
+      pills.push(this.buildSvgPill(145, pB.y + 17, fmt(lengths.BC), isUnk(lengths.BC)));
+    }
+    return `<div class="geo-figure-wrapper" style="text-align:center; margin:12px 0;">\n` +
+      `<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="max-width:280px; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg">\n` +
+      `  <polygon points="${pA.x},${pA.y} ${pB.x},${pB.y} ${pC.x},${pC.y}" fill="rgba(59, 130, 246, 0.04)" stroke="var(--text-main, #334155)" stroke-width="2" stroke-linejoin="round" />\n` +
+      `  <line x1="${pM.x}" y1="${pM.y}" x2="${pN.x}" y2="${pN.y}" stroke="var(--primary, #2563eb)" stroke-width="2.2" stroke-linecap="round" />\n` +
+      `  <circle cx="${pA.x}" cy="${pA.y}" r="3" fill="var(--primary, #2563eb)" />\n` +
+      `  <circle cx="${pB.x}" cy="${pB.y}" r="3" fill="var(--primary, #2563eb)" />\n` +
+      `  <circle cx="${pC.x}" cy="${pC.y}" r="3" fill="var(--primary, #2563eb)" />\n` +
+      `  <circle cx="${pM.x}" cy="${pM.y}" r="3" fill="var(--primary, #2563eb)" />\n` +
+      `  <circle cx="${pN.x}" cy="${pN.y}" r="3" fill="var(--primary, #2563eb)" />\n` +
+      `  <text x="${pA.x}" y="${pA.y - 10}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--text-main, #0f172a)">${A}</text>\n` +
+      `  <text x="${pB.x - 12}" y="${pB.y + 4}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--text-main, #0f172a)">${B}</text>\n` +
+      `  <text x="${pC.x + 12}" y="${pC.y + 4}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--text-main, #0f172a)">${C}</text>\n` +
+      `  <text x="${pM.x - 14}" y="${pM.y + 4}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--text-main, #0f172a)">${M}</text>\n` +
+      `  <text x="${pN.x + 14}" y="${pN.y + 4}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--text-main, #0f172a)">${N}</text>\n` +
+      `  ${pills.join('\n  ')}\n` +
+      `</svg>\n</div>\n\n`;
+  },
 generate4G2(tier = 1, mastery = 0) {
     return this._h4_run('4G2', tier, mastery);
+  },
+_h4_svgTri(V, extra = [], segs = [], marks = []) {
+    const u = 26, X = x => 14 + x * u, Y = y => 14 + (7 - y) * u;
+    let s = `<svg viewBox="0 0 ${28 + 10 * u} ${28 + 7 * u}" width="300" style="max-width:100%;display:block;margin:0.5rem auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure">`;
+    s += `<polygon points="${V.map(p => `${X(p.x)},${Y(p.y)}`).join(' ')}" fill="rgba(37,99,235,0.06)" stroke="#2563eb" stroke-width="2"/>`;
+    for (const [a, b, dash] of segs) s += `<line x1="${X(a.x)}" y1="${Y(a.y)}" x2="${X(b.x)}" y2="${Y(b.y)}" stroke="#dc2626" stroke-width="2"${dash ? ' stroke-dasharray="5 4"' : ''}/>`;
+    for (const m of marks) s += `<text x="${X(m.x)}" y="${Y(m.y)}" font-size="13" fill="#475569" text-anchor="middle">${m.t}</text>`;
+    const cx = V.reduce((a, p) => a + p.x, 0) / V.length, cy = V.reduce((a, p) => a + p.y, 0) / V.length;
+    for (const p of [...V, ...extra]) {
+      const dx = p.x - cx, dy = p.y - cy, L = Math.hypot(dx, dy) || 1;
+      s += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="3" fill="#0f172a"/><text x="${X(p.x) + 13 * dx / L}" y="${Y(p.y) - 13 * dy / L + 5}" font-size="14" font-weight="bold" text-anchor="middle" fill="#0f172a">${p.n}</text>`;
+    }
+    return s + '</svg>';
   },
 _h4_base4G2(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
@@ -33,7 +147,6 @@ _h4_base4G2(tier = 1, mastery = 0) {
           solution: `$$\\text{Hypoténuse} = 2 \\times R = 2 \\times ${r} = ${hyp}\\text{ cm}$$`
         };
       } else {
-        // Lettres tirées au hasard ; distracteur clé : le milieu d'un côté de l'angle droit.
         const [X, Y, Z] = this.shuffle('ABCDEFGHIJKLMNPRSTUV'.split('')).slice(0, 3);
         const generic = this.randInt(0, 2) === 0;
         const ansT = generic ? "Au milieu de l'hypoténuse" : `Le milieu du segment $[${Y}${Z}]$`;
@@ -202,7 +315,6 @@ _h4_fams4G2(t) {
     const A = { n: 'A', x: 3.2, y: 6.4 }, B = { n: 'B', x: 0.4, y: 0.6 }, C = { n: 'C', x: 9.4, y: 0.6 };
     const mid = (p, q, n) => ({ n, x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 });
     const figIJ = () => { const I = mid(A, B, 'I'), J = mid(A, C, 'J'); return this._h4_svgTri([A, B, C], [I, J], [[I, J]]); };
-    // Thalès en triangles emboîtés : S est le sommet commun, M est sur [SB] et N sur [SC]. Les lettres changent d'un tirage à l'autre.
     const ft = v => this.formatDecimal(v, { text: true });
     const r4 = v => Math.round(v * 1e4) / 1e4;
     const thL = () => {
@@ -226,7 +338,6 @@ _h4_fams4G2(t) {
     const THAL_R = [[1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5]];
     const THAL_U = [1.5, 2, 2.5, 3, 4, 5, 6];
     const NSP_MN = L => `On ne peut pas conclure sans connaître $${L.MN}$ et $${L.BC}$`;
-    // Cas d'égalité : a[i] et b[i] sont homologues ; le second triangle est nommé dans l'ordre des sommets homologues.
     const egL = () => {
       const [p, q] = this.randChoice([['ABC', 'DEF'], ['MNP', 'RST'], ['EFG', 'IJK'], ['KLM', 'UVW']]);
       return { a: p.split(''), b: this.shuffle(q.split('')) };
@@ -240,7 +351,6 @@ _h4_fams4G2(t) {
     const EGCAS = '**Cas d\'égalité** : deux triangles sont égaux s\'ils ont trois côtés respectivement égaux, ou un angle égal compris entre deux côtés respectivement égaux, ou un côté égal compris entre deux angles respectivement égaux.';
     const EGT = { ccc: 'Le cas des trois côtés', cac: 'Le cas de l\'angle compris entre deux côtés', aca: 'Le cas du côté compris entre deux angles' };
     const EGO = { ccc: 'Oui, d\'après le cas des trois côtés', cac: 'Oui, d\'après le cas de l\'angle compris entre deux côtés', aca: 'Oui, d\'après le cas du côté compris entre deux angles', non: 'Non, ces données ne permettent pas de l\'affirmer' };
-    // Données d'une comparaison : égalités (dans le désordre), sommet choisi i, autres sommets j et k.
     const egData = (L, kind) => {
       const i = this.randInt(0, 2), j = (i + 1) % 3, k = (i + 2) % 3;
       const list = kind === 'ccc' ? [egSeg(L, i, j), egSeg(L, j, k), egSeg(L, i, k)]
@@ -315,7 +425,6 @@ _h4_fams4G2(t) {
           const sm = p * k, sb = q * k, sc = q * j;
           let sn = p * j;
           if (!yes) {
-            // Erreur classique : croire qu'il suffit d'avoir MB = NC ; sinon, on décale simplement une longueur
             const ecart = sc - (sb - sm);
             sn = (this.randInt(0, 1) === 1 && ecart > 0) ? ecart : sn + this.randChoice([-1, 1]);
           }
@@ -798,7 +907,6 @@ _h4_fams4G2b(t) {
           const [a, , c] = this.randChoice(TR.slice(0, 6));
           const [k1, k2] = this.randChoice([[2, 1], [3, 1], [3, 2], [4, 1], [4, 3], [5, 2], [5, 3], [5, 4]]);
           const AB = a * k1, AC = c * k1, AD = a * k2, AE = c * k2;
-          // Figure dédiée : angle droit codé en B et en D, (DE) parallèle à (BC) ; elle n'est pas à l'échelle.
           const cosEmbSvg = (lAB, lAC, lAD) => {
             const T = (x, y, t, o = '') => `<text x="${x}" y="${y}" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="var(--text-main, #0f172a)"${o}>${t}</text>`;
             const L = (x, y, t, o = '') => `<text x="${x}" y="${y}" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="var(--text-muted, #475569)"${o}>${t}</text>`;
@@ -806,7 +914,6 @@ _h4_fams4G2b(t) {
               + '<polygon points="70,20 70,170 270,170" fill="rgba(59, 130, 246, 0.04)" stroke="var(--text-main, #334155)" stroke-width="2" stroke-linejoin="round"/>'
               + '<line x1="70" y1="110" x2="190" y2="110" stroke="var(--primary, #2563eb)" stroke-width="2.2"/>'
               + '<path d="M 70 158 L 82 158 L 82 170" fill="none" stroke="var(--primary, #2563eb)" stroke-width="1.6"/>'
-
               + '<line x1="40" y1="20" x2="40" y2="170" stroke="var(--primary, #2563eb)" stroke-width="1.2" stroke-dasharray="2,2"/><line x1="35" y1="20" x2="45" y2="20" stroke="var(--primary, #2563eb)" stroke-width="1.2"/><line x1="35" y1="170" x2="45" y2="170" stroke="var(--primary, #2563eb)" stroke-width="1.2"/>'
               + T(70, 13, 'A', ' text-anchor="middle"') + T(62, 186, 'B', ' text-anchor="middle"') + T(280, 186, 'C', ' text-anchor="middle"') + T(62, 115, 'D', ' text-anchor="end"') + T(196, 104, 'E')
               + L(30, 95, `${lAB} cm`, ' text-anchor="middle" transform="rotate(-90 30 95)"') + L(78, 72, `${lAD} cm`) + L(236, 126, `${lAC} cm`)
@@ -859,3 +966,4 @@ _h4_fams4G2b(t) {
     return T[t];
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["4G2"] = true;

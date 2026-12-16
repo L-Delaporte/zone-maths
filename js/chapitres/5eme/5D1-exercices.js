@@ -3,13 +3,36 @@ window.MathsGenerators.registerCollege({
 generate5D1(tier = 1, mastery = 0) {
     return this._h5_run('5D1', tier, mastery);
   },
+_h5_bars(cats, vals, g, yLabel = 'Effectif', y0 = 0) {
+    const maxV = Math.ceil(Math.max(...vals) / g) * g, H = 150, top = 20, left = 40, bw = 36, gap = 22;
+    const W = left + cats.length * (bw + gap) + 10, Y = v => top + H - ((v - y0) / (maxV - y0)) * H;
+    let s = '';
+    for (let v = y0; v <= maxV; v += g) s += this._h5_ln(left, Y(v), W - 5, Y(v), { stroke: 'var(--border-color, #cbd5e1)', w: 0.7 }) + this._h5_tx(left - 6, Y(v) + 4, String(v), { anchor: 'end', size: 10, weight: 500 });
+    s += this._h5_ln(left, top - 5, left, top + H, { w: 1.5 }) + this._h5_ln(left, top + H, W - 5, top + H, { w: 1.5 });
+    cats.forEach((c, i) => {
+      const x = left + gap / 2 + i * (bw + gap);
+      s += `<rect x="${x}" y="${Y(vals[i]).toFixed(1)}" width="${bw}" height="${(top + H - Y(vals[i])).toFixed(1)}" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1"/>`;
+      s += this._h5_tx(x + bw / 2, top + H + 16, c, { size: 10, weight: 500 });
+    });
+    s += this._h5_tx(6, 12, yLabel, { anchor: 'start', size: 10 });
+    return this._h5_svg(W, top + H + 26, s, Math.min(360, W * 1.4));
+  },
+_h5_serie(xs, ys, g, y0, yMax, xLab, yLab) {
+    const L = 46, T = 22, Wp = 276, Hp = 160, X = i => L + (i + 0.5) * Wp / xs.length, Y = y => T + Hp - ((y - y0) / (yMax - y0)) * Hp;
+    const grid = { stroke: 'var(--border-color, #cbd5e1)', w: 0.7 };
+    let s = '';
+    for (let y = y0; y <= yMax + 1e-9; y += g) s += this._h5_ln(L, Y(y), L + Wp, Y(y), grid) + this._h5_tx(L - 5, Y(y) + 4, this._h5_a(y), { anchor: 'end', size: 10, weight: 500 });
+    xs.forEach((c, i) => { s += this._h5_ln(X(i), T, X(i), T + Hp, grid) + this._h5_tx(X(i), T + Hp + 14, c, { size: 10, weight: 500 }); });
+    s += this._h5_ln(L, T + Hp, L + Wp + 8, T + Hp, { w: 1.6 }) + this._h5_ln(L, T + Hp, L, T - 6, { w: 1.6 });
+    s += `<polyline points="${ys.map((y, i) => `${X(i).toFixed(1)},${Y(y).toFixed(1)}`).join(' ')}" fill="none" stroke="#2563eb" stroke-width="2"/>`;
+    ys.forEach((y, i) => { s += `<circle cx="${X(i).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="3.5" fill="#2563eb"/>`; });
+    s += this._h5_tx(L + Wp + 8, T + Hp + 28, xLab, { anchor: 'end', size: 10 }) + this._h5_tx(4, 12, yLab, { anchor: 'start', size: 10 });
+    return this._h5_svg(L + Wp + 14, T + Hp + 34, s, 360);
+  },
 _h5_old5D1(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
-      // Palier 1 : Socle (Effectif total, effectif manquant, modalité la plus fréquente)
       const subType = this.randChoice(['total_sum', 'missing_count', 'mode_max']);
-
       if (subType === 'total_sum') {
         const e1 = this.randInt(4, 9);
         const e2 = this.randInt(5, 11);
@@ -57,9 +80,7 @@ _h5_old5D1(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 2) {
-      // Palier 2 : Guidé (Fréquence en fraction, fréquence décimale, rétro-calcul)
       const subType = this.randChoice(['freq_fraction', 'freq_decimal', 'find_count']);
-
       if (subType === 'freq_fraction') {
         const eff = this.randInt(3, 8);
         const total = this.randChoice([10, 20, 25]);
@@ -111,9 +132,7 @@ _h5_old5D1(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 3) {
-      // Palier 3 : Brevet / 5e (Fréquence en pourcentage, pourcentage complémentaire)
       const subType = this.randChoice(['pct_table', 'missing_pct']);
-
       if (subType === 'pct_table') {
         const eff = this.randChoice([3, 5, 6, 8, 12]);
         const total = this.randChoice([20, 25, 50]);
@@ -144,8 +163,6 @@ _h5_old5D1(tier = 1, mastery = 0) {
         };
       }
     } else {
-      // Palier 4 : Défi (Angle dans un diagramme circulaire)
-      // Angle d'un secteur = effectif / total × 360°, entier
       let tot, eff;
       do {
         tot = this.randChoice([12, 15, 18, 20, 24, 30, 36, 40, 45, 60, 72, 90, 120]);
@@ -168,7 +185,6 @@ _h5_old5D1(tier = 1, mastery = 0) {
           solution: `Par proportionnalité avec les $360^\\circ$ du disque complet :\n$$\\text{Effectif} = \\frac{${deg}}{360} \\times ${tot} = ${eff}$$`
         };
       }
-
       return {
         chapterId: '5D1',
         tier: 4,
@@ -278,7 +294,6 @@ _h5_gen5D1(t, fam) {
         { d: n => `le prix, en euros, d'un même livre dans $${n}$ librairies`, lo: 120, hi: 240, tenth: true, u: 'euros' },
         { d: n => `la masse, en kg, de $${n}$ colis`, lo: 12, hi: 95, tenth: true, u: 'kg' }
       ]);
-      // Calculs en nombres entiers (dixièmes si tenth) : pas d'erreur d'arrondi flottant
       const sc = c.tenth ? 10 : 1, n = c.tenth ? R(4, 5) : R(6, 8);
       let I, Si;
       do { I = Array.from({ length: n }, () => R(c.lo, c.hi)); Si = I.reduce((a, b) => a + b, 0); } while (Math.abs((Si * 10 / sc / n) % 1 - 0.5) < 1e-9 && c.tenth);
@@ -353,7 +368,6 @@ _h5_gen5D1(t, fam) {
           _v: { k: '5D1.car', ys, i, j, m: 'ecart' }
         });
       }
-      // cartesien_evolution
       const uniq = rises.filter(x => x === best).length === 1;
       const mode = this.randChoice(uniq ? ['hausse', 'periode', 'moyenne'] : ['hausse', 'moyenne']);
       const De = s => (/^[aeiouéè]/i.test(s) ? `d'${s}` : `de ${s}`);
@@ -437,7 +451,7 @@ _h5_gen5D1(t, fam) {
       const col = i => String.fromCharCode(66 + i), T = col(n), r2 = `${col(0)}2:${col(n - 1)}2`, j = R(0, n - 1), cj = col(j);
       const cats = c.cats.slice(0, n);
       let vals = Array.from({ length: n }, () => R(c.lo, c.hi));
-      if (fam === 'tableur_valeur' && m === 'freq') { // total « rond » : fréquence décimale exacte
+      if (fam === 'tableur_valeur' && m === 'freq') {
         const Tot = this.randChoice([20, 25, 50]);
         do { vals = Array.from({ length: n - 1 }, () => R(1, Math.floor(2 * Tot / n))); vals.push(Tot - vals.reduce((a, b) => a + b, 0)); } while (vals[n - 1] < 1);
       }
@@ -468,7 +482,6 @@ _h5_gen5D1(t, fam) {
           _v: { k: '5D1.tf', m, alt, n, j }
         }, good, bad);
       }
-      // tableur_valeur
       const f = m === 'somme' ? `=SOMME(${r2})` : m === 'moyenne' ? `=MOYENNE(${r2})` : `=${cj}2/${T}2`;
       const cell = m === 'freq' ? `${cj}3` : `${T}2`;
       const rows = m === 'freq' ? [head, [c.l, ...vals, tot], ['Fréquence', ...cats.map((_, i) => i === j ? '?' : ''), '']] : [head, [c.l, ...vals, '?']];
@@ -506,7 +519,7 @@ _h5_gen5D1(t, fam) {
       });
     }
     if (fam === 'trompeur') {
-      if (Math.random() < 0.7) { // axe vertical qui ne commence pas à 0
+      if (Math.random() < 0.7) {
         const c = this.randChoice([
           { a: 'Marque A', b: 'Marque B', v: 'vend', dp: "d'articles", u: 'articles', yl: 'Articles vendus' },
           { a: 'Ville A', b: 'Ville B', v: 'compte', dp: "d'habitants", u: 'habitants', yl: 'Habitants' },
@@ -529,7 +542,6 @@ _h5_gen5D1(t, fam) {
           `C'est faux : ${c.a} a plus ${c.dp} que ${c.b}.`
         ]);
       }
-      // pourcentages d'un diagramme circulaire
       const c = this.randChoice([
         { t: 'le sport préféré des élèves', cats: ['Football', 'Natation', 'Danse'] },
         { t: 'le moyen de transport des élèves', cats: ['Bus', 'Vélo', 'Marche'] },
@@ -549,7 +561,6 @@ _h5_gen5D1(t, fam) {
         _v: { k: '5D1.tp', p: [p1, p2, p3] }
       }, good, bad);
     }
-    // moyenne_ponderee : approfondissement (notion de 4e), tableau d'effectifs ou deux groupes (ce dernier cas en fin de fonction)
     if (fam === 'moyenne_ponderee' && Math.random() < 0.5) {
       const vals = this.shuffle([8, 10, 12, 14, 15, 16, 18]).slice(0, 4).sort((a, b) => a - b), eff = vals.map(() => R(1, 9));
       const n = eff.reduce((a, b) => a + b, 0), s = vals.reduce((a, v, i) => a + v * eff[i], 0), m = s / n, ok = Math.abs(m * 10 - Math.round(m * 10)) < 1e-9;
@@ -590,8 +601,6 @@ _h5_gen5D1(t, fam) {
         _v: { k: '5D1.nm', L, m }
       });
     }
-    // moyenne_ponderee, cas de deux groupes
-    // Deux effectifs et deux moyennes distincts : sinon la moyenne de la classe est évidente et l'indice sans objet
     let n1, n2, m1, m2;
     do { n1 = R(10, 16); n2 = R(10, 16); m1 = R(18, 30) / 2; m2 = R(18, 30) / 2; } while (n1 === n2 || m1 === m2);
     const M = (n1 * m1 + n2 * m2) / (n1 + n2);
@@ -606,3 +615,4 @@ _h5_gen5D1(t, fam) {
     });
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["5D1"] = true;

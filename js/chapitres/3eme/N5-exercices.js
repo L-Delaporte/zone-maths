@@ -8,6 +8,15 @@ generateN5(tier = 1, mastery = 0) {
       4: ['L', 'share4', 'ndiv4', 'vf4']
     });
   },
+_h3a_factTex(n) {
+    const f = this._h3a_factors(n);
+    const c = {};
+    for (const p of f) c[p] = (c[p] || 0) + 1;
+    return Object.keys(c).map(Number).sort((a, b) => a - b).map(p => (c[p] > 1 ? `${p}^{${c[p]}}` : `${p}`)).join(' \\times ');
+  },
+_h3a_lcm(a, b) {
+    return Math.abs(a * b) / this.gcd(a, b);
+  },
 _h3a_N5_rest1(t) {
     const b = this.randInt(3, 15), q = this.randInt(4, 40), r = this.randInt(0, b - 1);
     const a = b * q + r;
@@ -216,7 +225,6 @@ _h3a_N5_vf4(t) {
   },
 _h3a_origN5(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
       const vtype = this.randChoice(['is_prime', 'not_prime', 'divisibility_rule']);
       if (vtype === 'is_prime') {
@@ -271,7 +279,6 @@ _h3a_origN5(tier = 1, mastery = 0) {
           solution: `Le nombre **$${c.n}$** n'est pas premier car il est divisible par ${c.div}.`
         };
       } else {
-        // Un seul des quatre diviseurs proposés (parmi 2, 3, 4, 5, 9, 10) divise n : les autres sont des confusions de critères
         const digits = n => String(n).split('').map(Number);
         const why = (n, d) => {
           const s = digits(n), u = n % 10, sum = s.reduce((a, b) => a + b, 0);
@@ -331,8 +338,6 @@ _h3a_origN5(tier = 1, mastery = 0) {
         { n: 180, decomp: "2^2 \\times 3^2 \\times 5", wrong: ["4 \\times 45", "9 \\times 20", "6 \\times 30"] },
         { n: 200, decomp: "2^3 \\times 5^2", wrong: ["8 \\times 25", "4 \\times 50", "2 \\times 100"] }
       ];
-      // Une fois sur deux : nombre construit à partir d'exposants aléatoires, distracteurs = facteur non premier,
-      // exposant erroné (décomposition d'un autre nombre), produit de deux facteurs non premiers
       const build = () => {
         const P = [2, 3, 5, 7, 11];
         let e, n;
@@ -341,7 +346,7 @@ _h3a_origN5(tier = 1, mastery = 0) {
         const tex = ex => P.map((p, i) => (ex[i] ? (ex[i] > 1 ? `${p}^${ex[i]}` : `${p}`) : null)).filter(Boolean).join(' \\times ');
         const used = P.map((p, i) => i).filter(i => e[i] > 0);
         const i0 = used.find(i => e[i] >= 2) ?? used[0], i1 = used.find(i => i !== i0);
-        const merged = [...e]; merged[i0]--; merged[i1]--; // p0 × p1 regroupés en un facteur non premier
+        const merged = [...e]; merged[i0]--; merged[i1]--;
         const w1 = `${P[i0] * P[i1]}${merged.some(x => x > 0) ? ' \\times ' + tex(merged) : ''}`;
         const bump = [...e]; const j = this.randChoice(used); bump[j] += e[j] > 1 && this.randInt(0, 1) ? -1 : 1;
         const w2 = tex(bump);
@@ -366,7 +371,6 @@ _h3a_origN5(tier = 1, mastery = 0) {
         solution: `On divise successivement par les plus petits nombres premiers possibles : ${(() => { const s = []; let m = item.n; for (const p of [2, 3, 5, 7, 11]) while (m % p === 0) { s.push(`$${m} \\div ${p} = ${m / p}$`); m /= p; } return s.join(' ; '); })()}.\n$$${item.n} = ${item.decomp}$$\nLes autres propositions contiennent un facteur qui n'est pas premier, ou ne sont pas égales à $${item.n}$.`
       };
     } else if (t === 3) {
-      // Génération procédurale d'une fraction simplifiable via PGCD
       const coprimePairs = [
         [2, 3], [3, 4], [2, 5], [3, 5], [4, 5],
         [3, 7], [4, 7], [5, 7], [3, 8], [5, 8],
@@ -376,7 +380,6 @@ _h3a_origN5(tier = 1, mastery = 0) {
       const pgcd = this.randChoice([12, 14, 15, 18, 20, 24, 28, 30, 36, 42, 45, 50, 60]);
       const num = sN * pgcd;
       const den = sD * pgcd;
-
       return {
         chapterId: 'N5',
         tier: 3,
@@ -393,12 +396,10 @@ _h3a_origN5(tier = 1, mastery = 0) {
       if (vtype === 'pavage') {
         const mults = [12, 14, 15, 18, 20, 24, 25, 30, 36];
         const g = this.randChoice(mults);
-        // a et b premiers entre eux : le côté maximal de la dalle vaut exactement g.
         const [a, b] = this.randChoice([[3, 4], [3, 5], [4, 5], [3, 7], [4, 7], [5, 7], [5, 6], [5, 8], [7, 8], [3, 8], [4, 9], [5, 9], [7, 9], [8, 9], [6, 7], [3, 10], [7, 10], [3, 11], [4, 11], [5, 11]]);
         const L = a * g;
         const l = b * g;
         const tilesCount = a * b;
-
         return {
           chapterId: 'N5',
           tier: 4,
@@ -411,12 +412,10 @@ _h3a_origN5(tier = 1, mastery = 0) {
         };
       } else {
         const g = this.randChoice([12, 14, 15, 18, 20, 24, 28, 30]);
-        // a et b premiers entre eux : le nombre maximal de bouquets vaut exactement g.
         const [p1, p2] = this.randChoice([[3, 4], [3, 5], [4, 5], [3, 7], [4, 7], [5, 7], [5, 6], [5, 8], [7, 8], [3, 8], [4, 9], [5, 9], [7, 9], [8, 9]]);
         const [a, b] = this.randChoice([true, false]) ? [p1, p2] : [p2, p1];
         const nRoses = a * g;
         const nTulipes = b * g;
-
         return {
           chapterId: 'N5',
           tier: 4,
@@ -431,3 +430,4 @@ _h3a_origN5(tier = 1, mastery = 0) {
     }
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["N5"] = true;

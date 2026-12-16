@@ -8,6 +8,30 @@ generateOrg4(tier = 1, mastery = 0) {
       4: ['L', 'atleast4', 'add4', 'game4', 'tree3']
     });
   },
+_h3a_treeSvg(l1, l2) {
+    const W = 330, H = 40 + l1.length * l2[0].length * 36;
+    const ax = 'var(--text-main, #334155)';
+    const leaves = l1.length * l2[0].length;
+    const yLeaf = k => 26 + k * ((H - 40) / (leaves - 1 || 1));
+    let g = '', k = 0;
+    const lab = (x, y, s, c = ax, fw = 700) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="${fw}" fill="${c}">${s}</text>`;
+    const pr = (x, y, s) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#b45309">${s}</text>`;
+    const root = { x: 18, y: H / 2 };
+    l1.forEach(([n1, p1], i) => {
+      const ys = [];
+      for (let j = 0; j < l2[i].length; j++) ys.push(yLeaf(k + j));
+      const node = { x: 140, y: (ys[0] + ys[ys.length - 1]) / 2 };
+      g += `<line x1="${root.x}" y1="${root.y}" x2="${node.x - 12}" y2="${node.y}" stroke="${ax}" stroke-width="1.2"/>`;
+      g += pr((root.x + node.x) / 2 - 4, (root.y + node.y) / 2 - 6, p1) + lab(node.x, node.y + 4, n1);
+      l2[i].forEach(([n2, p2], j) => {
+        const leaf = { x: 290, y: ys[j] };
+        g += `<line x1="${node.x + 12}" y1="${node.y}" x2="${leaf.x - 12}" y2="${leaf.y}" stroke="${ax}" stroke-width="1.2"/>`;
+        g += pr((node.x + leaf.x) / 2, (node.y + leaf.y) / 2 - 6, p2) + lab(leaf.x, leaf.y + 4, n2);
+      });
+      k += l2[i].length;
+    });
+    return this._h3a_svgWrap(W, H, g, 340);
+  },
 _h3a_Org4_contr1(t) {
     const p = this.randInt(5, 95) / 100;
     const ctx = this.randChoice([['il pleuve demain', 'il ne pleuve pas demain'], ['le bus soit en retard', 'le bus ne soit pas en retard'], ['un joueur marque un panier', 'le joueur ne marque pas le panier'], ['une graine germe', 'la graine ne germe pas']]);
@@ -106,7 +130,6 @@ _h3a_Org4_simul2(t) {
     const N = this.randChoice([200, 400, 500, 1000, 2000, 5000]);
     const nIss = de ? 6 : 2;
     const k = de ? this.randInt(1, 6) : 1;
-    // Écart à la valeur attendue d'au plus deux écarts-types environ : un résultat qu'une vraie simulation donne couramment.
     const pr = 1 / nIss;
     const spread = Math.max(1, Math.round(2 * Math.sqrt(N * pr * (1 - pr))));
     const m = Math.round(N / nIss) + this.randInt(-spread, spread);
@@ -190,7 +213,6 @@ _h3a_Org4_tree3(t) {
     };
   },
 _h3a_Org4_table3(t) {
-    // Deux épreuves : les cases du tableau à double entrée sont les issues équiprobables
     const pick = (lo, hi, n) => { const s = new Set(); while (s.size < n) s.add(this.randInt(lo, hi)); return [...s].sort((x, y) => x - y); };
     const lst = L => `${L.slice(0, -1).join(', ')} et ${L[L.length - 1]}`;
     let A, B, op, ev, s, cells, ok, fav, tot;
@@ -297,7 +319,6 @@ _h3a_Org4_add4(t) {
     let r, v, x;
     for (;;) {
       v = this.randInt(4, 20); r = this.randInt(1, 12);
-      // (r + x) / (r + v + x) = p/q  =>  q(r + x) = p(r + v + x)  =>  x(q - p) = p(r + v) - q r
       const num = p * (r + v) - q * r;
       if (num > 0 && num % (q - p) === 0) { x = num / (q - p); break; }
     }
@@ -330,11 +351,8 @@ _h3a_Org4_game4(t) {
   },
 _h3a_origOrg4(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
-      // Palier 1 : Socle (Événement élémentaire simple : dé ou urne multicolore)
       const subType = this.randChoice(['die_faces', 'die_condition', 'urn_simple']);
-
       if (subType === 'die_faces') {
         const mode = this.randChoice(['leq', 'geq', 'gt']);
         if (mode === 'leq') {
@@ -426,7 +444,6 @@ _h3a_origOrg4(tier = 1, mastery = 0) {
         const targetColor = this.randChoice(colors);
         const [sN, sD] = this.simplifyFraction(targetColor.count, total);
         const descList = colors.map(c => `$${c.count}$ boules ${c.name}`).join(', ');
-
         return {
           chapterId: 'Org4',
           tier: 1,
@@ -440,12 +457,10 @@ _h3a_origOrg4(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 2) {
-      // Palier 2 : Guidé (Événement contraire P(non A) = 1 - P(A))
       const nTotal = this.randChoice([10, 12, 15, 16, 20, 24, 25, 30, 40, 50, 60, 100]);
       const nFav = this.randInt(2, nTotal - 2);
       const nContraire = nTotal - nFav;
       const [sN, sD] = this.simplifyFraction(nContraire, nTotal);
-
       return {
         chapterId: 'Org4',
         tier: 2,
@@ -458,12 +473,10 @@ _h3a_origOrg4(tier = 1, mastery = 0) {
         solution: `Le nombre de boules perdantes est $${nTotal} - ${nFav} = ${nContraire}$.\n$$P(\\bar{A}) = 1 - \\frac{${nFav}}{${nTotal}} = \\frac{${nContraire}}{${nTotal}} = ${this.formatFraction(nContraire, nTotal)}$$`
       };
     } else if (t === 3) {
-      // Palier 3 : Brevet (Deux tirages avec remise, par tableau à double entrée)
       const r = this.randInt(2, 6);
       const v = this.randInt(2, 6);
       const tot = r + v;
       const subType = this.randChoice(['two_red', 'two_green', 'one_each']);
-
       if (subType === 'two_red') {
         const pNum = r * r;
         const pDen = tot * tot;
@@ -511,13 +524,11 @@ _h3a_origOrg4(tier = 1, mastery = 0) {
         };
       }
     } else {
-      // Palier 4 : Défi Seconde (Tirage SANS remise de deux boules)
       const r = this.randInt(2, 7);
       const v = this.randInt(2, 7);
       const tot = r + v;
       const den = tot * (tot - 1);
       const targetType = this.randChoice(['same_color', 'two_red', 'diff_color']);
-
       if (targetType === 'same_color') {
         const num = r * (r - 1) + v * (v - 1);
         const [sN, sD] = this.simplifyFraction(num, den);
@@ -564,3 +575,4 @@ _h3a_origOrg4(tier = 1, mastery = 0) {
     }
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["Org4"] = true;

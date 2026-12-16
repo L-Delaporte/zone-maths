@@ -7,8 +7,6 @@ generateG6(tier = 1, mastery = 0) {
     const H2Cons = "Rappel : une rotation (comme une symétrie ou une translation) conserve les longueurs, les mesures d'angles, les aires, l'alignement et le parallélisme : la figure image est superposable à la figure de départ.";
     const L = 'ABCDEFGH'.split('');
     const sens = (a) => (a ? "dans le sens anti-horaire (sens inverse des aiguilles d'une montre)" : "dans le sens horaire (sens des aiguilles d'une montre)");
-
-    // --- Image d'un sommet d'un polygone régulier (QCM)
     const polyRot = (hard) => () => {
       const n = hard ? this.randChoice([5, 6, 8]) : 6; const step = 360 / n;
       const m = hard ? this.randInt(2, n - 2) : this.randChoice([1, 2]); const anti = Math.random() < 0.6;
@@ -28,8 +26,6 @@ generateG6(tier = 1, mastery = 0) {
         _v: { k: 'G6.polyRot', n, i, m, anti }
       });
     };
-
-    // --- Conservations
     const conserv = () => {
       const what = this.randChoice(['aire', 'angle', 'long', 'perim']);
       const tr = this.randChoice(['la rotation de centre $O$ et d\'angle $70^\\circ$', 'la rotation de centre $O$ et d\'angle $120^\\circ$ dans le sens horaire', 'une rotation d\'angle $45^\\circ$', 'la rotation de centre $A$ et d\'angle $90^\\circ$']);
@@ -44,8 +40,6 @@ generateG6(tier = 1, mastery = 0) {
         _v: { k: 'G6.conserv', v }
       });
     };
-
-    // --- Rotation de 180° / 90° dans un repère (centre O)
     const rotCoord = (ang) => () => {
       let a, b; do { a = this.randInt(-4, 4); b = this.randInt(-4, 4); } while (a === 0 || b === 0 || Math.abs(a) === Math.abs(b));
       const anti = Math.random() < 0.5;
@@ -63,10 +57,7 @@ generateG6(tier = 1, mastery = 0) {
         _v: { k: 'G6.rotCoord', a, b, ang, anti, cx: 0, cy: 0 }
       });
     };
-
-    // --- Identifier une transformation sur quadrillage (QCM)
     const ident = (hard) => () => {
-      // Figure de départ sans symétrie (tirée au hasard puis décalée), vecteur de translation aléatoire
       const shapes = [[[1, 1], [2, 1], [2, 2], [3, 2], [3, 4], [1, 4]], [[1, 1], [4, 1], [4, 2], [2, 2], [2, 3], [1, 3]], [[1, 1], [3, 1], [1, 4]], [[1, 1], [3, 1], [4, 3], [1, 2]], [[1, 1], [2, 1], [2, 2], [4, 2], [4, 3], [1, 3]], [[1, 2], [3, 1], [4, 1], [4, 2], [2, 4]]];
       const s0 = this.randChoice(shapes); const mx = Math.max(...s0.map(p => p[0])), my = Math.max(...s0.map(p => p[1]));
       const ox = this.randInt(0, 5 - mx), oy = this.randInt(0, 5 - my); const F = s0.map(p => [p[0] + ox, p[1] + oy]);
@@ -77,7 +68,6 @@ generateG6(tier = 1, mastery = 0) {
       const tf = TF[k];
       const img = F.map(tf);
       if (img.some(p => Math.abs(p[0]) > 5 || Math.abs(p[1]) > 5) || -vx - vy < 4) return ident(hard)();
-      // La figure ne doit avoir aucune symétrie (sinon deux réponses seraient justes)
       const norm = P => { const a = Math.min(...P.map(p => p[0])), b = Math.min(...P.map(p => p[1])); return P.map(p => `${p[0] - a},${p[1] - b}`).sort().join(' '); };
       const G = [p => [-p[1], p[0]], p => [-p[0], -p[1]], p => [p[1], -p[0]], p => [-p[0], p[1]], p => [p[0], -p[1]], p => [p[1], p[0]], p => [-p[1], -p[0]]];
       if (G.some(g => norm(F.map(g)) === norm(F))) return ident(hard)();
@@ -96,8 +86,6 @@ generateG6(tier = 1, mastery = 0) {
         _v: { k: 'G6.ident', kind: k, hard: !!hard }
       });
     };
-
-    // --- Angle de rotation dans un polygone régulier
     const angleRot = () => {
       const n = this.randChoice([5, 6, 8, 9, 10, 12]); const m = this.randInt(1, Math.floor(n / 2));
       const names = n <= 8 ? L.slice(0, n) : null;
@@ -116,8 +104,6 @@ generateG6(tier = 1, mastery = 0) {
         _v: { k: 'G6.angleRot', n, m }
       });
     };
-
-    // --- Distance AA' (rotation d'angle 60°, 90° ou 180°)
     const AAp = () => {
       const ang = this.randChoice([60, 90, 180, 60]); const OA = this.randChoice([3, 4, 5, 6, 7, 8, 2.5]);
       const d = ang === 60 ? OA : ang === 90 ? OA * Math.SQRT2 : 2 * OA;
@@ -134,8 +120,6 @@ generateG6(tier = 1, mastery = 0) {
         _v: { k: 'G6.AAp', ang, OA }
       });
     };
-
-    // --- Invariance : image d'un triangle rectangle
     const invTri = () => {
       const tr = this.randChoice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17]]); const what = this.randChoice(['hyp', 'aire']);
       const ang = this.randChoice([50, 75, 110, 130]);
@@ -152,8 +136,6 @@ generateG6(tier = 1, mastery = 0) {
         _v: { k: 'G6.invTri', a: tr[0], b: tr[1], what }
       });
     };
-
-    // --- Rotation de 90° de centre quelconque (repère)
     const rotCentre = () => {
       const cx = this.randInt(-2, 2), cy = this.randInt(-2, 2); const anti = Math.random() < 0.5;
       let a, b, X, Y;
@@ -170,11 +152,9 @@ generateG6(tier = 1, mastery = 0) {
         _v: { k: 'G6.rotCoord', a, b, ang: 90, anti, cx, cy }
       });
     };
-
-    // --- Composition de deux rotations de même centre
     const compose = () => {
       const a1 = this.randChoice([30, 40, 50, 60, 70, 80, 100, 120]), a2 = this.randChoice([20, 45, 90, 110, 130, 150]);
-      const s1 = Math.random() < 0.5, s2 = Math.random() < 0.5; // true = anti-horaire
+      const s1 = Math.random() < 0.5, s2 = Math.random() < 0.5;
       let tot = (s1 ? a1 : -a1) + (s2 ? a2 : -a2); tot = ((tot % 360) + 360) % 360;
       if (tot === 0) return compose();
       return this._h3b_mk({
@@ -187,8 +167,6 @@ generateG6(tier = 1, mastery = 0) {
         _v: { k: 'G6.compose', a1, a2, s1, s2 }
       });
     };
-
-    // --- P4 : rosace
     const rosace = () => {
       const n = this.randChoice([5, 6, 8, 9, 10, 12, 15, 18, 20, 24]); const back = Math.random() < 0.5;
       const a = 360 / n;
@@ -204,8 +182,6 @@ generateG6(tier = 1, mastery = 0) {
         _v: { k: 'G6.rosace', n, back }
       });
     };
-
-    // --- P4 : longueur AA' (angle quelconque, trigonométrie)
     const corde = () => {
       const OA = this.randChoice([3, 4, 5, 6, 8, 10]); const ang = this.randChoice([40, 50, 70, 80, 100, 110, 140]);
       const d = 2 * OA * Math.sin(ang / 2 * Math.PI / 180); if (this._h3b_edge(d, 1)) return corde();
@@ -219,8 +195,6 @@ generateG6(tier = 1, mastery = 0) {
         _v: { k: 'G6.corde', OA, ang }
       });
     };
-
-    // --- P4 : grande roue
     const roue = () => {
       const n = this.randChoice([8, 10, 12, 16, 18, 20, 24]); const st = 360 / n; const s = this.randInt(2, n - 2); const a = st * s;
       const k = this.randInt(1, n); const j = ((k - 1 - s) % n + n) % n + 1;
@@ -234,8 +208,6 @@ generateG6(tier = 1, mastery = 0) {
         _v: { k: 'G6.roue', n, s, kk: k }
       });
     };
-
-    // --- Frises, pavages, rosaces : motifs sans symétrie, décrits dans le carré unité
     const MOTIFS = [
       [[0.2, 0.1], [0.4, 0.1], [0.4, 0.5], [0.8, 0.5], [0.8, 0.9], [0.2, 0.9]],
       [[0.2, 0.1], [0.35, 0.1], [0.35, 0.55], [0.85, 0.7], [0.2, 0.9]],
@@ -245,7 +217,6 @@ generateG6(tier = 1, mastery = 0) {
     const coulA = { c: 'var(--primary, #2563eb)', fill: 'rgba(37, 99, 235, 0.5)', w: 1.6 };
     const coulB = { c: '#059669', fill: 'rgba(16, 185, 129, 0.55)', w: 1.6 };
     const coulN = { c: 'var(--text-main, #334155)', fill: 'rgba(100, 116, 139, 0.25)', w: 1.2 };
-
     const figFrise = (M, kind, n, hl) => {
       const c = 44, x0 = 8, y0 = 26; let s = '';
       for (let i = 0; i < n; i++) {
@@ -256,7 +227,6 @@ generateG6(tier = 1, mastery = 0) {
       for (const y of [y0 - 3, y0 + c + 3]) s += this._h3b_ln({ x: x0, y }, { x: x0 + n * c, y }, { w: 1, c: '#94a3b8' });
       return this._h3b_svg(2 * x0 + n * c, y0 + c + 10, s);
     };
-
     const figPavage = (M, b0, hl) => {
       const c = 48, x0 = 10, y0 = 10; let s = '';
       const BL = [[1, 3], [3, 3], [1, 1], [3, 1]];
@@ -272,7 +242,6 @@ generateG6(tier = 1, mastery = 0) {
       s += `<circle cx="${O.x}" cy="${O.y}" r="9" fill="#ffffff" stroke="#b91c1c" stroke-width="1.4" />` + this._h3b_tx(O.x, O.y + 4.3, 'O', { fs: 12, c: '#b91c1c' });
       return this._h3b_svg(2 * x0 + 4 * c, 2 * y0 + 4 * c, s, 280);
     };
-
     const ROSM = [[0.25, 0.1], [1, 0.2], [0.75, 0.85], [0.45, 0.7]];
     const figRosace = (n, hl) => {
       const R = 76, cx = 112, cy = 112, step = 360 / n, dep = 90 - step * 0.4; let s = '';
@@ -286,8 +255,6 @@ generateG6(tier = 1, mastery = 0) {
       s += `<circle cx="${cx}" cy="${cy}" r="9" fill="#ffffff" stroke="#b91c1c" stroke-width="1.4" />` + this._h3b_tx(cx, cy + 4.3, 'O', { fs: 12, c: '#b91c1c' });
       return this._h3b_svg(224, 224, s, 260);
     };
-
-    // --- Identifier la transformation entre deux motifs d'une frise (QCM)
     const friseIdent = (hard) => () => {
       const M = this.randChoice(MOTIFS); const kind = this.randChoice(hard ? ['S', 'R', 'S', 'R', 'T'] : ['T', 'S', 'R']);
       const n = this.randInt(5, 7);
@@ -311,8 +278,6 @@ generateG6(tier = 1, mastery = 0) {
         _v: { k: 'G6.friseId', kind, a, b }
       });
     };
-
-    // --- Image d'un motif dans une frise
     const friseImage = () => {
       const M = this.randChoice(MOTIFS); const kind = this.randChoice(['T', 'S']); const n = this.randInt(7, 8);
       if (kind === 'T') {
@@ -342,8 +307,6 @@ generateG6(tier = 1, mastery = 0) {
         _v: { k: 'G6.friseImg', kind, a, p, q }
       });
     };
-
-    // --- Rosace : lire l'angle, ou l'image d'un motif, sur la figure
     const rosaceFig = (hard) => () => {
       const n = this.randChoice([3, 4, 5, 6, 8, 9, 10, 12]); const step = 360 / n;
       if (!hard) {
@@ -371,8 +334,6 @@ generateG6(tier = 1, mastery = 0) {
         _v: { k: 'G6.rosFig', hard: true, n, a, cr, anti }
       });
     };
-
-    // --- Pavage : image d'un carreau par une rotation de centre O
     const pavImage = () => {
       const M = this.randChoice(MOTIFS); const b = this.randInt(0, 3); const q = this.randInt(0, 3);
       const rot = this.randChoice([
@@ -392,8 +353,6 @@ generateG6(tier = 1, mastery = 0) {
         _v: { k: 'G6.pavImg', b, q, d: rot.d }
       });
     };
-
-    // --- Pavage : identifier la transformation entre deux carreaux (QCM)
     const pavIdent = () => {
       const M = this.randChoice(MOTIFS); const b = this.randInt(0, 3); const q = this.randInt(0, 3);
       const trans = Math.random() < 0.3;
@@ -422,7 +381,6 @@ generateG6(tier = 1, mastery = 0) {
         _v: { k: 'G6.pavId', bA: b, qA: q, bB, qB }
       });
     };
-
     const fam = {
       1: [polyRot(false), conserv, rotCoord(180), ident(false), friseIdent(false)],
       2: [rotCoord(90), polyRot(true), angleRot, ident(true), friseIdent(true), rosaceFig(false), pavImage],
@@ -432,5 +390,36 @@ generateG6(tier = 1, mastery = 0) {
     const q = this._h3b_pick(fam[t]);
     q.chapterId = 'G6'; q.tier = t;
     return q;
+  },
+_h3b_grid(o) {
+    const u = o.u || 22, pad = 18;
+    const W = (o.xmax - o.xmin) * u + 2 * pad, H = (o.ymax - o.ymin) * u + 2 * pad;
+    const P = (x, y) => ({ x: pad + (x - o.xmin) * u, y: H - pad - (y - o.ymin) * u });
+    let s = '';
+    for (let x = o.xmin; x <= o.xmax; x++) s += this._h3b_ln(P(x, o.ymin), P(x, o.ymax), { c: '#cbd5e1', w: x === 0 ? 1.6 : 0.8 });
+    for (let y = o.ymin; y <= o.ymax; y++) s += this._h3b_ln(P(o.xmin, y), P(o.xmax, y), { c: '#cbd5e1', w: y === 0 ? 1.6 : 0.8 });
+    if (o.axes !== false && o.xmin <= 0 && o.xmax >= 0 && o.ymin <= 0 && o.ymax >= 0) {
+      s += this._h3b_ln(P(o.xmin, 0), P(o.xmax, 0), { c: '#64748b', w: 1.4 }) + this._h3b_ln(P(0, o.ymin), P(0, o.ymax), { c: '#64748b', w: 1.4 });
+      s += this._h3b_tx(P(1, 0).x, P(1, 0).y + 14, '1', { fs: 11, fw: 600, c: '#64748b' }) + this._h3b_tx(P(0, 1).x - 9, P(0, 1).y + 4, '1', { fs: 11, fw: 600, c: '#64748b' });
+    }
+    for (const pl of (o.polys || [])) s += this._h3b_pg(pl.pts.map(p => P(p[0], p[1])), { c: pl.c || 'var(--primary, #2563eb)', fill: pl.fill || 'rgba(37, 99, 235, 0.15)', w: 2, dash: pl.dash });
+    for (const sg of (o.segs || [])) s += this._h3b_ln(P(sg[0][0], sg[0][1]), P(sg[1][0], sg[1][1]), { c: sg[2] || '#94a3b8', w: 1.4, dash: '4,3' });
+    for (const p of (o.pts || [])) {
+      const q = P(p.x, p.y);
+      s += this._h3b_dot(q, { c: p.c || '#e11d48', r: 3.5 }) + this._h3b_tx(q.x + (p.dx || 9), q.y - (p.dy || 7), p.l, { a: 'start', c: p.c || '#e11d48', fs: 13 });
+    }
+    return this._h3b_svg(Math.round(W), Math.round(H), s, Math.min(320, Math.round(W)));
+  },
+_h3b_figPolyReg(n, names) {
+    const c = { x: 150, y: 105 }, R = 78; const P = [];
+    for (let i = 0; i < n; i++) { const a = Math.PI / 2 + 2 * Math.PI * i / n; P.push({ x: c.x + R * Math.cos(a), y: c.y - R * Math.sin(a) }); }
+    let s = this._h3b_pg(P);
+    for (const p of P) s += this._h3b_ln(c, p, { c: '#cbd5e1', w: 1, dash: '3,3' });
+    P.forEach((p, i) => { s += this._h3b_dot(p, { r: 2.5 }) + this._h3b_lbl(p, c, names[i], { d: 13 }); });
+    s += this._h3b_dot(c, { c: '#0f172a' }) + this._h3b_tx(c.x + 10, c.y + 16, 'O');
+    s += `<path d="M ${c.x + 26} ${c.y} A 26 26 0 0 0 ${(c.x + 26 * Math.cos(1)).toFixed(1)} ${(c.y - 26 * Math.sin(1)).toFixed(1)}" fill="none" stroke="#e11d48" stroke-width="1.4" marker-end="url(#h3bArr)" />`;
+    const defs = `<defs><marker id="h3bArr" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#e11d48" /></marker></defs>`;
+    return this._h3b_svg(300, 210, defs + s, 280);
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["G6"] = true;

@@ -5885,7 +5885,8 @@
   const G = window.MathsGenerators;
   const IDS6 = ['6N1', '6N2', '6N3', '6N4', '6N5', '6N6', '6N7', '6N8', '6P1', '6M1', '6M2', '6M3', '6M4',
     '6G1', '6G2', '6G3', '6G4', '6G5', '6D1', '6D2', '6A1'];
-  const REG = {}; // id -> palier -> { fams: [fn], w: poids d'origine, drop: Set }
+  // Registre commun à tous les morceaux de la classe ; chaque chapitre y repart de zéro avant ses ajouts
+  const REG = G._6X_reg = G._6X_reg || {}; // id -> palier -> { fams: [fn], w: poids d'origine, drop: Set }
   const slot = (id, t) => {
     REG[id] = REG[id] || {};
     REG[id][t] = REG[id][t] || { fams: [], w: 3, drop: new Set() };
@@ -5897,6 +5898,7 @@
     _6X_drop(id, t, keys) { keys.forEach(k => slot(id, t).drop.add(k)); }
   });
   for (const id of IDS6) {
+    delete REG[id];
     const orig = G['generate' + id];
     if (typeof orig !== 'function') continue;
     G['generate' + id] = function (tier = 1, mastery = 0) {

@@ -5,13 +5,9 @@ generate5N2(tier = 1, mastery = 0) {
   },
 _h5_old5N2(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
-      // Palier 1 : Socle (6 variantes : comparaison, opposés, comparaison par la distance à zéro, additions simples de même signe ou contraires)
       const subType = this.randChoice(['two_neg', 'pos_neg_easy', 'opposites', 'opp_def', 'zero_dist', 'compare_rel']);
-
       if (subType === 'two_neg') {
-        // Addition de 2 relatifs négatifs : (-a) + (-b)
         const a = this.randInt(2, 25);
         const b = this.randInt(2, 25);
         const ans = -(a + b);
@@ -26,7 +22,6 @@ _h5_old5N2(tier = 1, mastery = 0) {
           solution: `$$S = -(${a} + ${b}) = ${ans}$$`
         };
       } else if (subType === 'pos_neg_easy') {
-        // Somme d'un positif et d'un négatif simple
         const isPosFirst = Math.random() < 0.5;
         const pos = this.randInt(5, 30);
         const neg = this.randInt(2, 25);
@@ -35,7 +30,7 @@ _h5_old5N2(tier = 1, mastery = 0) {
           chapterId: '5N2',
           tier: 1,
           title: "Addition d'un nombre positif et d'un nombre négatif",
-          statement: isPosFirst 
+          statement: isPosFirst
             ? `Calculer la somme suivante :\n$$S = ${pos} + (-${neg})$$`
             : `Calculer la somme suivante :\n$$S = (-${neg}) + ${pos}$$`,
           type: "exact",
@@ -46,7 +41,6 @@ _h5_old5N2(tier = 1, mastery = 0) {
             : `$$S = (-${neg}) + ${pos} = ${pos} - ${neg} = ${ans}$$`
         };
       } else if (subType === 'opposites') {
-        // Somme de deux nombres opposés (-a) + (+a) = 0
         const a = this.randInt(3, 40);
         return {
           chapterId: '5N2',
@@ -60,7 +54,6 @@ _h5_old5N2(tier = 1, mastery = 0) {
           solution: `$$(-${a}) + (+${a}) = 0$$\nLa somme de deux nombres opposés est toujours égale à $0$.`
         };
       } else if (subType === 'opp_def') {
-        // Notion d'opposé
         const isNeg = Math.random() < 0.5;
         const n = this.randInt(3, 50);
         const numStr = isNeg ? `-${n}` : `+${n}`;
@@ -76,7 +69,6 @@ _h5_old5N2(tier = 1, mastery = 0) {
           solution: `L'opposé de $${numStr}$ est **$${ans}$** car $(${numStr}) + (${ans}) = 0$.`
         };
       } else if (subType === 'zero_dist') {
-        // Distance à zéro au service de la comparaison : en 5e, la valeur absolue ne donne pas lieu à exercice.
         const x = this.randInt(2, 40);
         const y = x + this.randInt(1, 25);
         const [p, q] = Math.random() < 0.5 ? [x, y] : [y, x];
@@ -100,7 +92,6 @@ _h5_old5N2(tier = 1, mastery = 0) {
           solution: `Les distances à zéro sont $${x}$ et $${y}$, et $${x} < ${y}$ : $-${x}$ est le plus proche de zéro, donc le plus à droite sur la droite graduée. Ainsi, $-${x} > -${y}$.`
         };
       } else {
-        // Comparaison de deux relatifs
         const isTwoNeg = Math.random() < 0.6;
         let n1, n2;
         if (isTwoNeg) {
@@ -135,9 +126,7 @@ _h5_old5N2(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 2) {
-      // Palier 2 : Guidé (Addition de signes contraires, soustraction négative, égalités à trou)
       const subType = this.randChoice(['neg_dominant', 'pos_dominant', 'sub_easy', 'trou']);
-
       if (subType === 'neg_dominant') {
         const a = this.randInt(7, 35);
         const b = this.randInt(2, a - 1);
@@ -197,9 +186,7 @@ _h5_old5N2(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 3) {
-      // Palier 3 : Brevet / 5e (Soustraction de relatifs, sommes de 3 termes)
       const subType = this.randChoice(['sub_neg', 'sub_pos_from_neg', 'sub_two_neg', 'sum_three']);
-
       if (subType === 'sub_neg') {
         const a = this.randInt(2, 30);
         const b = this.randInt(3, 30);
@@ -259,7 +246,6 @@ _h5_old5N2(tier = 1, mastery = 0) {
         };
       }
     } else {
-      // Palier 4 : Défi / Difficulté Maximale (Chaîne procédurale avec crochets et multiples relatifs)
       const a = this.randChoice([-30, -25, -20, -15, 15, 20, 25, 30, 35, 40]);
       const x1 = this.randInt(5, 22);
       const x2 = this.randInt(4, 20);
@@ -271,7 +257,6 @@ _h5_old5N2(tier = 1, mastery = 0) {
       const expr = `${a < 0 ? `(${a})` : a} - [(-${x1}) + ${x2} - (-${x3})] ${cStr}`;
       const stepCrochet = `(-${x1}) + ${x2} + ${x3} = ${valCrochet}`;
       const stepFinal = `${a < 0 ? `(${a})` : a} - (${valCrochet}) ${cStr} = ${ans}`;
-
       return {
         chapterId: '5N2',
         tier: 4,
@@ -466,7 +451,6 @@ _h5_gen5N2(t, fam) {
         _v: { k: '5N2.trou', a, b }
       });
     }
-    // carre_magique
     const base = this.randChoice([[2, 7, 6, 9, 5, 1, 4, 3, 8], [6, 1, 8, 7, 5, 3, 2, 9, 4], [4, 9, 2, 3, 5, 7, 8, 1, 6]]);
     const off = this.randChoice([9, 11, 13, 15]), g = base.map(v => 2 * v - off), S = 30 - 3 * off;
     const h1 = this.randChoice([0, 2, 6, 8]), h2 = this.randChoice([1, 3, 5, 7].filter(i => Math.floor(i / 3) !== Math.floor(h1 / 3) && i % 3 !== h1 % 3));
@@ -485,3 +469,4 @@ _h5_gen5N2(t, fam) {
     });
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["5N2"] = true;

@@ -8,6 +8,60 @@ generateOrg2(tier = 1, mastery = 0) {
       4: ['L', 'merge4', 'missing4', 'vf4', 'hist4']
     });
   },
+_h3a_barSvg(labels, values, unitLabel = 'Effectif') {
+    const vmax = Math.max(...values);
+    const step = vmax <= 10 ? 1 : vmax <= 20 ? 2 : vmax <= 50 ? 5 : 10;
+    const top = Math.ceil(vmax / step) * step;
+    const bw = 34, gap = 16, left = 40, H = 190, bottom = 160, hTop = 20;
+    const W = left + labels.length * (bw + gap) + 10;
+    const Y = v => +(bottom - (v / top) * (bottom - hTop)).toFixed(1);
+    const ax = 'var(--text-main, #334155)';
+    let g = '';
+    for (let v = 0; v <= top; v += step) {
+      g += `<line x1="${left}" y1="${Y(v)}" x2="${W - 5}" y2="${Y(v)}" stroke="#cbd5e1" stroke-width="0.7"/>`;
+      g += `<text x="${left - 5}" y="${Y(v) + 3.5}" text-anchor="end" font-family="system-ui, sans-serif" font-size="10" fill="${ax}">${v}</text>`;
+    }
+    labels.forEach((lab, i) => {
+      const x = left + gap / 2 + i * (bw + gap);
+      g += `<rect x="${x}" y="${Y(values[i])}" width="${bw}" height="${(bottom - Y(values[i])).toFixed(1)}" fill="rgba(37, 99, 235, 0.55)" stroke="var(--primary, #2563eb)" stroke-width="1"/>`;
+      g += `<text x="${x + bw / 2}" y="${bottom + 14}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="${ax}">${lab}</text>`;
+    });
+    g += `<line x1="${left}" y1="${bottom}" x2="${W - 5}" y2="${bottom}" stroke="${ax}" stroke-width="1.3"/><line x1="${left}" y1="${bottom}" x2="${left}" y2="${hTop - 8}" stroke="${ax}" stroke-width="1.3"/>`;
+    g += `<text x="${left + 4}" y="${hTop - 10}" font-family="system-ui, sans-serif" font-size="10" fill="${ax}">${unitLabel}</text>`;
+    return this._h3a_svgWrap(W, H, g, 380);
+  },
+_h3a_histSvg(b, effs, xLabel, hide = -1) {
+    const shown = effs.filter((_, i) => i !== hide);
+    const vmax = Math.max(...shown);
+    const step = vmax > 20 && shown.every(e => e % 5 === 0) ? 5 : vmax > 14 && shown.every(e => e % 2 === 0) ? 2 : 1;
+    const top = Math.ceil(vmax / step) * step;
+    const every = top / step > 14 ? 2 : 1;
+    const k = effs.length, bw = 48, left = 40, H = 205, bottom = 160, hTop = 20;
+    const W = left + 12 + k * bw + 24;
+    const Y = v => +(bottom - (v / top) * (bottom - hTop)).toFixed(1);
+    const X = i => left + 12 + i * bw;
+    const ax = 'var(--text-main, #334155)', font = 'font-family="system-ui, sans-serif"';
+    let g = '';
+    for (let n = 0, v = 0; v <= top; n++, v += step) {
+      g += `<line x1="${left}" y1="${Y(v)}" x2="${W - 8}" y2="${Y(v)}" stroke="#cbd5e1" stroke-width="0.7"/>`;
+      if (n % every === 0) g += `<text x="${left - 5}" y="${Y(v) + 3.5}" text-anchor="end" ${font} font-size="10" fill="${ax}">${v}</text>`;
+    }
+    effs.forEach((e, i) => {
+      if (i === hide) {
+        g += `<text x="${X(i) + bw / 2}" y="${bottom - 8}" text-anchor="middle" ${font} font-size="16" font-weight="700" fill="#d97706">?</text>`;
+      } else {
+        g += `<rect x="${X(i)}" y="${Y(e)}" width="${bw}" height="${(bottom - Y(e)).toFixed(1)}" fill="rgba(37, 99, 235, 0.55)" stroke="var(--primary, #2563eb)" stroke-width="1"/>`;
+      }
+    });
+    b.forEach((v, i) => {
+      g += `<line x1="${X(i)}" y1="${bottom}" x2="${X(i)}" y2="${bottom + 4}" stroke="${ax}" stroke-width="1.1"/>`;
+      g += `<text x="${X(i)}" y="${bottom + 16}" text-anchor="middle" ${font} font-size="11" fill="${ax}">${v}</text> `;
+    });
+    g += `<line x1="${left}" y1="${bottom}" x2="${W - 8}" y2="${bottom}" stroke="${ax}" stroke-width="1.3"/><line x1="${left}" y1="${bottom}" x2="${left}" y2="${hTop - 8}" stroke="${ax}" stroke-width="1.3"/>`;
+    g += `<text x="${left + 4}" y="${hTop - 10}" ${font} font-size="10" fill="${ax}">Effectif</text>`;
+    g += `<text x="${X(k / 2)}" y="${bottom + 36}" text-anchor="middle" ${font} font-size="11" fill="${ax}">${xLabel}</text>`;
+    return this._h3a_svgWrap(W, H, g, 400);
+  },
 _h3a_Org2_table(head, vals, effs, effLabel = 'Effectif') {
     return `$$\\begin{array}{|l|${vals.map(() => 'c').join('|')}|}\\hline \\text{${head}} & ${vals.map(v => this.formatDecimal(v)).join(' & ')} \\\\ \\hline \\text{${effLabel}} & ${effs.join(' & ')} \\\\ \\hline \\end{array}$$`;
   },
@@ -432,7 +486,6 @@ _h3a_Org2_vf4(t) {
   },
 _h3a_origOrg2(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
       const vtype = this.randChoice(['moyenne', 'etendue']);
       if (vtype === 'moyenne') {
@@ -446,7 +499,6 @@ _h3a_origOrg2(tier = 1, mastery = 0) {
         const v3 = target + d3;
         const v4 = target + d4;
         const vals = [v1, v2, v3, v4];
-
         return {
           chapterId: 'Org2',
           tier: 1,
@@ -479,7 +531,6 @@ _h3a_origOrg2(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 2) {
-      // Médiane d'une série de N valeurs (N de 5 à 12), données rangées ou non, dans un contexte varié
       const vtype = this.randChoice(['mediane_odd', 'mediane_even']);
       const N = vtype === 'mediane_odd' ? this.randChoice([5, 7, 9, 11]) : this.randChoice([6, 8, 10, 12]);
       const [ctx, lo, hi, e] = this.randChoice([
@@ -505,7 +556,6 @@ _h3a_origOrg2(tier = 1, mastery = 0) {
         solution: `${ord}${rang ? '' : 'Étape 2 : '}L'effectif est $N = ${N}$ (${odd ? 'impair' : 'pair'}). ${odd ? `La médiane est la valeur de rang $\\frac{${N} + 1}{2} = ${m + 1}$ :\n$$\\text{Médiane} = ${sorted[m]}$$` : `La médiane est la moyenne des valeurs de rangs $${m}$ et $${m + 1}$ :\n$$\\text{Médiane} = \\frac{${sorted[m - 1]} + ${p(sorted[m])}}{2} = \\frac{${sorted[m - 1] + sorted[m]}}{2} = ${this.formatDecimal(med)}$$`}\nAu moins la moitié des valeurs sont inférieures ou égales à $${this.formatDecimal(med)}$, et au moins la moitié lui sont supérieures ou égales.`
       };
     } else if (t === 3) {
-      // Palier 3 : Brevet (Moyenne pondérée avec coefficients) — moyenne exacte (au plus 1 décimale), notes dans [0 ; 20]
       let c1, c2, c3, n1, n2, n3, totalCoeff, actualSum;
       do {
         [c1, c2, c3] = this.shuffle([1, 2, 3, 4, 5]).slice(0, 3);
@@ -514,10 +564,9 @@ _h3a_origOrg2(tier = 1, mastery = 0) {
         n3 = this.randInt(6, 20);
         totalCoeff = c1 + c2 + c3;
         actualSum = n1 * c1 + n2 * c2 + n3 * c3;
-      } while ((actualSum * 10) % totalCoeff !== 0 || actualSum === totalCoeff * totalCoeff || actualSum === n1 * c1 * totalCoeff); // moyenne ≠ somme des coefficients et ≠ premier produit (cités dans l'indice 2)
+      } while ((actualSum * 10) % totalCoeff !== 0 || actualSum === totalCoeff * totalCoeff || actualSum === n1 * c1 * totalCoeff);
       const moy = this.roundNum(actualSum / totalCoeff);
       const moyTex = this.formatDecimal(moy);
-
       return {
         chapterId: 'Org2',
         tier: 3,
@@ -530,8 +579,6 @@ _h3a_origOrg2(tier = 1, mastery = 0) {
         solution: `$$\\bar{x} = \\frac{${n1} \\times ${c1} + ${n2} \\times ${c2} + ${n3} \\times ${c3}}{${c1} + ${c2} + ${c3}} = \\frac{${actualSum}}{${totalCoeff}} = ${moyTex}$$`
       };
     } else {
-      // Palier 4 : Défi Seconde (Rétro-calcul de note pour atteindre une moyenne cible)
-      // Notes déjà obtenues : n1 (coeff c1), n2 (coeff c2), n3 (coeff c3). Note x inconnue (coeff cx), x entier de [0 ; 20].
       let c1, c2, c3, cx, n1, n2, n3, xVal, totalCoeff, currentPoints, targetPoints;
       do {
         [c1, c2, c3] = [this.randInt(1, 3), this.randInt(1, 3), this.randInt(1, 3)];
@@ -546,7 +593,6 @@ _h3a_origOrg2(tier = 1, mastery = 0) {
       } while ((targetPoints * 10) % totalCoeff !== 0);
       const target = this.roundNum(targetPoints / totalCoeff);
       const targetTex = this.formatDecimal(target);
-
       return {
         chapterId: 'Org2',
         tier: 4,
@@ -561,3 +607,4 @@ _h3a_origOrg2(tier = 1, mastery = 0) {
     }
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["Org2"] = true;

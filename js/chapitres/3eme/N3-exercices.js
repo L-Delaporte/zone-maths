@@ -8,8 +8,34 @@ generateN3(tier = 1, mastery = 0) {
       4: ['L', 'comp4', 'eq4', 'data4']
     });
   },
+_h3a_cnt(B, num, den) {
+    const pw = e => `${B}^{${e}}`;
+    const prod = l => (l.length ? l.map(pw).join(' \\times ') : '1');
+    const frac = (n, d) => (d.length ? `\\dfrac{${prod(n)}}{${prod(d)}}` : prod(n));
+    const N = num.filter(e => e > 0).concat(den.filter(e => e < 0).map(e => -e));
+    const D = den.filter(e => e > 0).concat(num.filter(e => e < 0).map(e => -e));
+    const moved = num.some(e => e < 0) || den.some(e => e < 0);
+    const sN = N.reduce((s, e) => s + e, 0), sD = D.reduce((s, e) => s + e, 0);
+    const k = sN - sD;
+    const pl = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
+    const steps = [frac(num, den)];
+    if (moved) steps.push(frac(N, D));
+    if (N.length > 1 || D.length > 1) steps.push(frac(sN ? [sN] : [], sD ? [sD] : []));
+    if (k > 0) steps.push(pw(k));
+    else if (k < 0) steps.push(`\\dfrac{1}{${pw(-k)}}`, pw(k));
+    else steps.push('1', pw(0));
+    const tex = steps.filter((s, i) => i === 0 || s !== steps[i - 1]).join(' = ');
+    let expl = moved ? `Un exposant négatif place les facteurs $${B}$ de l'autre côté de la fraction : $${pw(-2)} = \\dfrac{1}{${pw(2)}}$ et $\\dfrac{1}{${pw(-2)}} = ${pw(2)}$. ` : '';
+    if (sD === 0) expl += `On compte ${pl(sN, 'facteur')} $${B}$ : le résultat est $${pw(k)}$.`;
+    else if (sN === 0) expl += `On compte ${pl(sD, 'facteur')} $${B}$ au dénominateur et aucun au numérateur : le résultat est $\\dfrac{1}{${pw(sD)}} = ${pw(k)}$.`;
+    else {
+      const s = Math.min(sN, sD);
+      expl += `On compte ${pl(sN, 'facteur')} $${B}$ au numérateur et ${sD} au dénominateur ; on en simplifie ${s}, `
+        + (k > 0 ? `il en reste ${k} au numérateur : $${pw(k)}$.` : k < 0 ? `il en reste ${-k} au dénominateur : $\\dfrac{1}{${pw(-k)}} = ${pw(k)}$.` : `il n'en reste aucun : le quotient vaut $1 = ${pw(0)}$.`);
+    }
+    return { k, tex, expl };
+  },
 _h3a_N3_sci(m, e) {
-    // { tex, ans } pour m × 10^e (m déjà normalisé)
     return { tex: `${this.formatDecimal(m)} \\times 10^{${e}}`, ans: `${this.roundNum(m)}*10^${e}` };
   },
 _h3a_N3_sci1(t) {
@@ -132,7 +158,7 @@ _h3a_N3_ctx3(t) {
     const kind = this.randInt(0, 2);
     if (kind === 0) {
       const tt = this.randInt(4, 30) * 50;
-      const d = 3 * tt; // en 10^5 km
+      const d = 3 * tt;
       const e = 5 + Math.floor(Math.log10(d));
       const m = this.roundNum(d / Math.pow(10, Math.floor(Math.log10(d))));
       return {
@@ -204,7 +230,6 @@ _h3a_N3_mixb3(t) {
     };
   },
 _h3a_N3_comp4(t) {
-    // Valeurs usuelles arrondies : [grandeur 1, a, n, grandeur 2, b, m, unité]
     const [A, a, n, B, b, m, u] = this.randChoice([
       ['la masse de la Terre', 6, 24, 'la masse de la Lune', 7.3, 22, 'kg'],
       ['le diamètre du Soleil', 1.4, 6, 'le diamètre de la Terre', 1.3, 4, 'km'],
@@ -220,7 +245,6 @@ _h3a_N3_comp4(t) {
     ]);
     const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
     const q = a / b * Math.pow(10, n - m), r = Math.round(q);
-    // Ordre de grandeur du quotient q = c × 10^p : 10^p si c < 5, 10^(p+1) sinon (convention du cours)
     const p = Math.floor(Math.log10(q) + 1e-9), c = q / Math.pow(10, p);
     const ogExp = c < 5 ? p : p + 1, og = Math.pow(10, ogExp);
     const juste = this.randChoice([true, false]);
@@ -284,11 +308,8 @@ _h3a_N3_data4(t) {
   },
 _h3a_origN3(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
-      // Palier 1 : Socle (Produit, quotient, puissance de puissance de 10, petits nombres ou préfixes)
       const subType = this.randChoice(['prod_10', 'quot_10', 'pow_pow_10', 'small_base', 'prefix']);
-
       if (subType === 'prod_10') {
         const n = this.randInt(2, 7);
         const m = this.randInt(2, 6);
@@ -367,7 +388,6 @@ _h3a_origN3(tier = 1, mastery = 0) {
         ];
         const p = this.randChoice(prefixes);
         if (this.randInt(0, 1)) {
-          // Variante : conversion d'une mesure vers l'unité de base (distracteurs : erreur de signe, préfixe voisin)
           const [u, nom] = this.randChoice([['m', 'mètres'], ['g', 'grammes'], ['W', 'watts'], ['s', 'secondes'], ['Hz', 'hertz'], ['o', 'octets']]);
           const a = this.randInt(2, 9); const sym = p.name.match(/\((.+)\)/)[1];
           const tx = e => `$${a} \\times 10^{${e}}$ ${u}`;
@@ -405,9 +425,7 @@ _h3a_origN3(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 2) {
-      // Palier 2 : Guidé (Quotient exposants négatifs, calcul combiné, même base)
       const subType = this.randChoice(['quot_neg', 'prod_quot_comb', 'pow_pow_quot', 'same_base']);
-
       if (subType === 'quot_neg') {
         const n = this.randInt(-4, 7);
         const m = this.randInt(-5, 6, [n, 0]);
@@ -472,7 +490,6 @@ _h3a_origN3(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 3) {
-      // Palier 3 : Brevet (Calcul scientifique type DNB) — mantisse finale exacte dans [1 ; 10[
       let a, b, c, m;
       do {
         a = this.randInt(2, 9);
@@ -484,7 +501,6 @@ _h3a_origN3(tier = 1, mastery = 0) {
       const q = this.randInt(-5, 2, [0]);
       const r = this.randInt(-3, 4, [0, 1]);
       const exp10 = (p + q) - r;
-      // Normalisation : m = M × 10^k avec 1 ≤ M < 10
       let k = 0;
       let M = m;
       while (M >= 10) { M = this.roundNum(M / 10); k++; }
@@ -507,19 +523,16 @@ _h3a_origN3(tier = 1, mastery = 0) {
         solution: `$$C = \\left(\\frac{${a} \\times ${b}}{${c}}\\right) \\times \\left(\\frac{${pow(p)} \\times ${pow(q)}}{${pow(r)}}\\right)$$\nNombres : $\\dfrac{${a} \\times ${b}}{${c}} = ${fd(m)}$.\nPuissances de 10 : $${this._h3a_cnt(10, [p, q], [r]).tex}$. ${this._h3a_cnt(10, [p, q], [r]).expl}\n$$C = ${fd(m)} \\times ${pow(exp10)}${normStep} = ${fd(M)} \\times ${pow(finalExp)}$$`
       };
     } else {
-      // Palier 4 : DÉFI SECONDE / DIFFICULTÉ MAXIMALE (Puissances de puissances imbriquées et exposants négatifs)
       const p = this.randInt(2, 4);
       const q = this.randInt(2, 3);
       const r = this.randInt(-6, -2);
       const s = this.randInt(-4, 3, [0]);
-      // (10^p)^q * 10^r / 10^s = 10^(p*q + r - s)
       const finalExp = p * q + r - s;
       const a = this.randChoice([2, 5, 8]);
       const b = this.randChoice([4, 6, 9]);
       const c = this.randChoice([3, 12, 15]);
       const [sN, sD] = this.simplifyFraction(a * b, c);
       const coeff = sD === 1 ? `${sN}` : `${sN}/${sD}`;
-
       return {
         chapterId: 'N3',
         tier: 4,
@@ -535,3 +548,4 @@ _h3a_origN3(tier = 1, mastery = 0) {
     }
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["N3"] = true;

@@ -5,9 +5,7 @@ generate5N4(tier = 1, mastery = 0) {
   },
 _h5_old5N4(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
-      // Palier 1 : Socle (Base/Exposant, Calculs simples, Carrés et cubes de 0, 1 et 10, Vocabulaire carré/cube)
       const subType = this.randChoice([
         'ecriture_seule_puissance',
         'tableau_base_exposant',
@@ -15,9 +13,7 @@ _h5_old5N4(tier = 1, mastery = 0) {
         'calcul_puissance_base',
         'carre_cube_vocabulaire'
       ]);
-
       if (subType === 'ecriture_seule_puissance') {
-        // Ex 1.2 de la fiche de cours : 6x6x6x6, 9x9x9x9x9, 1.5x1.5x1.5, 2x2x2x2x2x2x2
         const cases = [
           { base: '6', count: 4, ans: '6^4', str: '6 \\times 6 \\times 6 \\times 6' },
           { base: '9', count: 5, ans: '9^5', str: '9 \\times 9 \\times 9 \\times 9 \\times 9' },
@@ -40,7 +36,6 @@ _h5_old5N4(tier = 1, mastery = 0) {
           solution: `Le facteur $${item.base.replace(',', '{,}')}$ apparaît $${item.count}$ fois dans la multiplication, donc :\n$$${item.str} = ${item.ans}$$`
         };
       } else if (subType === 'tableau_base_exposant') {
-        // Identifier la base ou l'exposant dans 5^3, 2^3, 10^3, 7^2, etc. (exposants 2 ou 3 uniquement)
         const items = [
           { base: 5, exp: 3 },
           { base: 2, exp: 3 },
@@ -69,7 +64,6 @@ _h5_old5N4(tier = 1, mastery = 0) {
           solution: `Dans $${choice.base}^{${choice.exp}}$, la base est **${choice.base}** et l'exposant est **${choice.exp}**.`
         };
       } else if (subType === 'cas_particuliers_0_1') {
-        // Carrés et cubes à connaître : 0, 1 et 10 (les exposants 0 et 1 ne sont pas au programme de 5e)
         const items = [
           { expr: '0^2', prod: '0 \\times 0', ans: 0 },
           { expr: '0^3', prod: '0 \\times 0 \\times 0', ans: 0 },
@@ -90,7 +84,6 @@ _h5_old5N4(tier = 1, mastery = 0) {
           solution: `$$${choice.expr} = ${choice.prod} = ${this._h5_n(choice.ans)}$$`
         };
       } else if (subType === 'calcul_puissance_base') {
-        // Ex 3.1 de la fiche : 3^2, 2^3, 4^2, 4^3, 10^2, 10^3, 1^2, 1^3
         const items = [
           { b: 3, e: 2, ans: 9, prod: '3 \\times 3' },
           { b: 2, e: 3, ans: 8, prod: '2 \\times 2 \\times 2' },
@@ -113,7 +106,6 @@ _h5_old5N4(tier = 1, mastery = 0) {
           solution: `$$${choice.b}^{${choice.e}} = ${choice.prod} = ${this._h5_n(choice.ans)}$$`
         };
       } else {
-        // Ex 3.2 de la fiche : « Le carré de 6 », « Le cube de 5 », « Le carré de 9 »
         const items = [
           { phrase: "le carré de 6", expr: "6^2", prod: "6 \\times 6", ans: 36 },
           { phrase: "le cube de 5", expr: "5^3", prod: "5 \\times 5 \\times 5", ans: 125 },
@@ -137,16 +129,13 @@ _h5_old5N4(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 2) {
-      // Palier 2 : Guidé (Table des carrés de 0 à 12, retrouver le nombre positif dont le carré est donné, priorités opératoires)
       const subType = this.randChoice([
         'carre_1_a_12',
         'retrouver_nombre_carre',
         'priorite_carre_somme',
         'priorite_puiss2_3'
       ]);
-
       if (subType === 'carre_1_a_12') {
-        // Compléter la table des carrés de 0 à 12
         const n = this.randInt(0, 12);
         const ans = n * n;
         return {
@@ -160,7 +149,6 @@ _h5_old5N4(tier = 1, mastery = 0) {
           solution: `D'après la table des carrés de 0 à 12 :\n$$${n}^2 = ${n} \\times ${n} = ${ans}$$`
         };
       } else if (subType === 'retrouver_nombre_carre') {
-        // Ex 4.2 de la fiche : Retrouver le nombre positif dont le carré est 36, 64, 81, 121, 144
         const cases = [
           { sq: 36, ans: 6 },
           { sq: 64, ans: 8 },
@@ -217,15 +205,12 @@ _h5_old5N4(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 3) {
-      // Palier 3 : Approfondissement (Fiche Ex 5 : Comparaisons avec <, >, =, Vrai ou Faux justifié par le calcul, calculs combinés)
       const subType = this.randChoice([
         'comparaison_puissances',
         'vrai_faux_puissances',
         'calcul_combine_puissances'
       ]);
-
       if (subType === 'comparaison_puissances') {
-        // Comparaisons avec des exposants 2 ou 3 uniquement.
         const cases = [
           { leftExpr: '2^3', leftVal: 8, rightExpr: '3^2', rightVal: 9, comp: '<' },
           { leftExpr: '4^2', leftVal: 16, rightExpr: '2 \\times 8', rightVal: 16, comp: '=' },
@@ -236,8 +221,6 @@ _h5_old5N4(tier = 1, mastery = 0) {
           { leftExpr: '4^3', leftVal: 64, rightExpr: '8^2', rightVal: 64, comp: '=' },
           { leftExpr: '1^3', leftVal: 1, rightExpr: '1^2', rightVal: 1, comp: '=' }
         ];
-        // Cas paramétrés : pièges « carré = double », « cube = triple », carré d'un décimal comparé à ce décimal,
-        // 10² et 10³ (nombre de zéros), carré et cube d'un même nombre.
         const rn = (a, b) => this.randInt(a, b), F = x => this._h5_n(x);
         const cmp = (l, r) => (l < r ? '<' : l > r ? '>' : '=');
         const mk = (le, lv, re, rv) => (this.randInt(0, 1)
@@ -268,10 +251,6 @@ _h5_old5N4(tier = 1, mastery = 0) {
           solution: `1. Membre de gauche : $${item.leftExpr} = ${item.leftVal}$.\n2. Membre de droite : $${item.rightExpr} = ${item.rightVal}$.\nComme $${item.leftVal} ${item.comp} ${item.rightVal}$, on a : **$${item.leftExpr} ${item.comp} ${item.rightExpr}$**.`
         };
       } else if (subType === 'vrai_faux_puissances') {
-        // Ex 5.2 de la fiche : Vrai ou Faux ? Justifier par un calcul :
-        // 1: 2^3 = 6 (Faux, 2^3 = 8)
-        // 2: 0^2 = 0 (Vrai, 0 x 0 = 0)
-        // 3: Le carré de 8 est égal au double de 8 (Faux, 8^2 = 64 != 16)
         const cases = [
           {
             aff: "« $2^3 = 6$ »",
@@ -304,8 +283,6 @@ _h5_old5N4(tier = 1, mastery = 0) {
             just: "$4^3 = 4 \\times 4 \\times 4 = 64$."
           }
         ];
-        // Affirmations paramétrées (vraies ou fausses selon les valeurs tirées) ; les fausses
-        // reprennent les erreurs typiques : base × exposant, carré pris pour le double, zéros mal comptés.
         const rn = (a, b) => this.randInt(a, b), F = x => this._h5_n(x);
         const vf = (aff, ok, just) => ({ aff, ans: ok ? 'vrai' : 'faux', just });
         const gen = [
@@ -337,7 +314,6 @@ _h5_old5N4(tier = 1, mastery = 0) {
           solution: `L'affirmation est **${item.ans === 'vrai' ? 'VRAIE' : 'FAUSSE'}**.\n*Justification* : ${item.just}`
         };
       } else {
-        // Calculs combinés de carrés et de cubes
         const cases = [
           { expr: '2^3 + 3^2', step: '8 + 9', ans: 17 },
           { expr: '5^2 - 4^2', step: '25 - 16', ans: 9 },
@@ -359,14 +335,12 @@ _h5_old5N4(tier = 1, mastery = 0) {
         };
       }
     } else {
-      // Palier 4 : Défi / Enchaînements complexes avec puissances et priorités opératoires
       const subType = this.randChoice([
         'priorite_parentheses_carre',
         'priorite_double_produit',
         'priorite_quotient_fraction',
         'priorite_imbriquee'
       ]);
-
       if (subType === 'priorite_parentheses_carre') {
         const cases = [
           {
@@ -604,7 +578,7 @@ _h5_gen5N4(t, fam) {
     const rep = (a, n) => Array(n).fill(a).join(' \\times ');
     const virgule2 = k => `Calcule $${k} \\times ${k}$ sans la virgule, puis place la virgule : le résultat a deux chiffres après la virgule.`;
     const virgule3 = k => `Calcule $${k} \\times ${k} \\times ${k}$ sans la virgule, puis place la virgule : le résultat a trois chiffres après la virgule.`;
-    if (fam === 'papl') fam = this.randChoice(['doublement', 'triplement', 'seuil_puissance']); // exposant général : approfondissement, palier 4 seulement
+    if (fam === 'papl') fam = this.randChoice(['doublement', 'triplement', 'seuil_puissance']);
     if (fam === 'carre_cube_calc') {
       const cube = R(0, 2) === 0, a = cube ? this.randChoice([0, 1, 2, 3, 4, 5, 10]) : R(0, 12), n = cube ? 3 : 2, v = a ** n;
       return this._h5_q({
@@ -832,7 +806,6 @@ _h5_gen5N4(t, fam) {
         _v: { k: '5N4.seuil', S }
       });
     }
-    // cubes : grand cube construit avec de petits cubes
     const b = this.randChoice([1, 2, 5]), k = R(2, 6), a = b * k;
     return this._h5_q({
       title: 'Défi : construire un grand cube',
@@ -845,3 +818,4 @@ _h5_gen5N4(t, fam) {
     });
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["5N4"] = true;

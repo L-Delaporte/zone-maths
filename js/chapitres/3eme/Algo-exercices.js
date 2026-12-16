@@ -87,7 +87,7 @@ _h3a_Algo_while4(t) {
     const N = this.randInt(20, 120);
     let s = 0, n = 0;
     while (s < N) { n++; s += n; }
-    const M = N - 1; // « jusqu'à ce que s > M » ⇔ sortir dès que s ≥ N
+    const M = N - 1;
     const lines = ['quand drapeau vert pressé', 'mettre [s] à 0', 'mettre [n] à 0', `répéter jusqu'à ce que (s > ${M})`, '    ajouter 1 à [n]', '    ajouter n à [s]', 'dire (n)'];
     return {
       title: 'Défi : boucle « répéter jusqu\'à ce que »',
@@ -185,10 +185,8 @@ _h3a_Algo_cmp4(t) {
   },
 _h3a_origAlgo(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
       if (Math.random() < 0.5) {
-        // Palier 1 : Programme de calcul Scratch (Brevet)
         const x = this.randInt(2, 8);
         const m = this.randInt(2, 5);
         const a = this.randInt(3, 9);
@@ -213,7 +211,6 @@ _h3a_origAlgo(tier = 1, mastery = 0) {
           solution: `$$(${x} \\times ${m}) + ${a} = ${x * m} + ${a} = ${res}$$`
         };
       }
-      // Palier 1 : Socle (Boucle simple répétée)
       const n = this.randInt(3, 6);
       const step = this.randInt(10, 30);
       const total = n * step;
@@ -223,7 +220,6 @@ _h3a_origAlgo(tier = 1, mastery = 0) {
         `répéter ${n} fois`,
         `    ajouter ${step} à [X]`
       ]);
-
       return {
         chapterId: 'Algo',
         tier: 1,
@@ -237,7 +233,6 @@ _h3a_origAlgo(tier = 1, mastery = 0) {
       };
     } else if (t === 2) {
       if (Math.random() < 0.5) {
-        // Palier 2 : Programme de calcul Scratch avec nombres relatifs et parenthèses
         const x = this.randChoice([-5, -4, -3, -2, 3, 4, 5]);
         const a = this.randInt(2, 6);
         const b = this.randInt(2, 5);
@@ -262,12 +257,10 @@ _h3a_origAlgo(tier = 1, mastery = 0) {
           solution: `$$(${x} - ${a}) \\times ${b} = (${x - a}) \\times ${b} = ${res}$$`
         };
       }
-      // Palier 2 : Guidé (Instruction conditionnelle Si / Alors / Sinon)
       const vInitial = this.randInt(5, 25);
       const threshold = 15;
       const isGreater = vInitial > threshold;
       const finalVal = isGreater ? vInitial * 2 : vInitial + 10;
-
       return {
         chapterId: 'Algo',
         tier: 2,
@@ -281,7 +274,6 @@ _h3a_origAlgo(tier = 1, mastery = 0) {
       };
     } else if (t === 3) {
       if (Math.random() < 0.5) {
-        // Palier 3 : Problème inverse Scratch (retrouver le nombre de départ)
         const start = this.randInt(2, 9);
         const m = this.randInt(2, 4);
         const a = this.randInt(3, 10);
@@ -306,14 +298,12 @@ _h3a_origAlgo(tier = 1, mastery = 0) {
           solution: `On remonte les étapes à l'envers ou on résout l'équation :\n$$${m}x + ${a} = ${finalVal} \\iff ${m}x = ${finalVal} - ${a} = ${finalVal - a} \\iff x = \\frac{${finalVal - a}}{${m}} = ${start}$$\nLe nombre de départ choisi était donc **$${start}$**.`
         };
       }
-      // Palier 3 : Brevet (Accumulateur multiplicatif ou additif)
       const mult = this.randChoice([2, 3]);
       const iters = this.randChoice([3, 4]);
       let val = 1;
       for (let i = 0; i < iters; i++) {
         val = val * mult;
       }
-
       return {
         chapterId: 'Algo',
         tier: 3,
@@ -327,8 +317,6 @@ _h3a_origAlgo(tier = 1, mastery = 0) {
       };
     } else {
       if (Math.random() < 0.5) {
-        // Palier 4 : Comparaison de deux programmes Scratch (Équation)
-        // A : a1·x − b1 ; B : a2·x + b2 ; égalité ⇔ (a1 − a2)x = b1 + b2 ⇒ b2 = (a1 − a2)·xSol − b1
         let xSol, a1, a2, b1, b2;
         do {
           xSol = this.randInt(2, 9);
@@ -349,7 +337,6 @@ _h3a_origAlgo(tier = 1, mastery = 0) {
           solution: `On résout l'équation de comparaison :\n$$${a1}x - ${b1} = ${a2}x + ${b2} \\iff ${a1 - a2}x = ${b2 + b1}${a1 - a2 === 1 ? '' : ` \\iff x = \\frac{${b2 + b1}}{${a1 - a2}} = ${xSol}`}$$\nPour $x = ${xSol}$, les deux programmes affichent tous les deux le résultat $${a1 * xSol - b1}$.`
         };
       }
-      // Palier 4 : Défi Seconde (Boucle conditionnelle Tant que avec 2 variables)
       const startA = this.randInt(2, 5);
       const multA = 2;
       const target = this.randChoice([50, 100, 120]);
@@ -359,7 +346,6 @@ _h3a_origAlgo(tier = 1, mastery = 0) {
         aCur *= multA;
         bCur += 1;
       }
-
       return {
         chapterId: 'Algo',
         tier: 4,
@@ -382,5 +368,9 @@ _h3a_origAlgo(tier = 1, mastery = 0) {
         })()}\nLa boucle s'arrête dès que la condition $A > ${target}$ est vraie. Le lutin dit donc :\n$$B = ${bCur}$$`
       };
     }
+  },
+_scratchPolyFig() {
+    return '<div class="geo-figure-wrapper" style="text-align:center; margin:12px 0;"><svg class="geo-svg-figure" viewBox="0 0 300 250" width="300" height="250" style="max-width:300px; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Le lutin trace un polygone régulier : à chaque sommet, il tourne du même angle."><polygon points="118.0,186.7 88.9,97.3 165.0,42.0 241.1,97.3 212.0,186.7" fill="rgba(59,130,246,0.06)" stroke="var(--text-main, #334155)" stroke-width="2.2" stroke-linejoin="round"/><polygon points="99.2,129.0 107.7,135.7 96.3,139.4" fill="var(--primary, #2563eb)"/><line x1="88.9" y1="97.3" x2="75.3" y2="55.4" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M80.9,72.6 A26 26 0 0 1 109.9,82.0" fill="none" stroke="#ef4444" stroke-width="3"/><polygon points="114.7,88.5 112.6,78.8 106.1,83.5" fill="#ef4444"/><polygon points="138.0,61.6 134.3,71.7 127.2,62.0" fill="var(--primary, #2563eb)"/><line x1="165.0" y1="42.0" x2="200.6" y2="16.1" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M186.0,26.7 A26 26 0 0 1 186.0,57.3" fill="none" stroke="#ef4444" stroke-width="3"/><polygon points="181.3,63.8 189.9,58.8 183.4,54.1" fill="#ef4444"/><polygon points="214.1,77.7 203.3,77.3 210.4,67.5" fill="var(--primary, #2563eb)"/><line x1="241.1" y1="97.3" x2="276.7" y2="123.1" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M262.1,112.6 A26 26 0 0 1 233.1,122.0" fill="none" stroke="#ef4444" stroke-width="3"/><polygon points="225.4,119.5 232.8,126.1 235.2,118.5" fill="#ef4444"/><polygon points="222.3,155.0 219.4,144.6 230.8,148.3" fill="var(--primary, #2563eb)"/><line x1="212.0" y1="186.7" x2="198.4" y2="228.6" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M204.0,211.4 A26 26 0 0 1 186.0,186.7" fill="none" stroke="#ef4444" stroke-width="3"/><polygon points="186.0,178.7 182.0,187.7 190.0,187.7" fill="#ef4444"/><polygon points="151.3,186.7 160.3,180.7 160.3,192.7" fill="var(--primary, #2563eb)"/><line x1="118.0" y1="186.7" x2="74.0" y2="186.7" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M92.0,186.7 A26 26 0 0 1 109.9,162.0" fill="none" stroke="#ef4444" stroke-width="3"/><polygon points="117.6,159.5 107.8,158.5 110.2,166.1" fill="#ef4444"/><circle cx="118.0" cy="186.7" r="4.5" fill="#16a34a"/><text x="110.0" y="204.7" text-anchor="end" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#16a34a">départ</text><text x="71.3" y="60.4" text-anchor="end" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#ef4444">rotation</text></svg></div>';
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["Algo"] = true;

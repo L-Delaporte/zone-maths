@@ -5,18 +5,14 @@ generate4N3(tier = 1, mastery = 0) {
   },
 _h4_base4N3(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
-      // Palier 1 : Socle (Écriture décimale d'une puissance de 10 ou d'un entier)
       const subType = this.randChoice(['power_of_10', 'power_small_int', 'power_neg_base', 'power_one_zero', 'count_zeros']);
-
       if (subType === 'power_of_10') {
         const exp = this.randInt(2, 5);
         const isPos = Math.random() > 0.4;
         const actualExp = isPos ? exp : -exp;
         const ans = Math.pow(10, actualExp);
         const ansStr = isPos ? String(ans) : ans.toFixed(exp);
-
         return {
           chapterId: '4N3',
           tier: 1,
@@ -99,9 +95,7 @@ _h4_base4N3(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 2) {
-      // Palier 2 : Guidé (Règles sur les puissances de 10, regroupement de facteurs 2 et 5)
       const subType = this.randChoice(['prod_10', 'quot_10', 'pow_pow_10', 'prod_quot_mixed', 'same_exp_prod']);
-
       if (subType === 'prod_10') {
         const a = this.randInt(-5, 6);
         const b = this.randInt(-5, 6, [0]);
@@ -162,7 +156,6 @@ _h4_base4N3(tier = 1, mastery = 0) {
           solution: `$$\\frac{10^{${a}} \\times 10^{${b}}}{10^{${c}}} = \\frac{10^{${a + b}}}{10^{${c}}} = 10^{${a + b} - ${c}} = 10^{${ansExp}} \\implies n = ${ansExp}$$`
         };
       } else {
-        // Sans formule générale : écriture développée, puis paires 2 × 5
         const n = this.randInt(2, 5);
         const [b1, b2] = Math.random() < 0.5 ? [2, 5] : [5, 2];
         const dev = (b) => `(${Array(n).fill(b).join(' \\times ')})`;
@@ -178,9 +171,7 @@ _h4_base4N3(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 3) {
-      // Palier 3 : Brevet (Notation scientifique)
       const subType = this.randChoice(['large_sci', 'small_sci', 'dec_from_sci']);
-
       if (subType === 'large_sci') {
         const a = this.randInt(2, 9);
         const exp = this.randChoice([3, 4, 5, 6]);
@@ -225,10 +216,6 @@ _h4_base4N3(tier = 1, mastery = 0) {
         };
       }
     } else {
-      // Palier 4 : Défi (Calcul lourd de quotient type Brevet / Seconde)
-      // A = (4 * 10^7 * 15 * 10^-3) / (6 * (10^2)^3)
-      // = (60 * 10^4) / (6 * 10^6) = 10 * 10^-2 = 10^-1 = 0.1
-      // C = (a × 10^p × b × 10^q) / (c × (10^r)^s) ; on demande l'exposant de l'écriture scientifique
       let a, b, c, m;
       do {
         a = this.randInt(2, 9);
@@ -266,7 +253,6 @@ _h4_fams4N3(t) {
     const Q = o => this._h4_Q('4N3', t, o);
     const fd = v => this.formatDecimal(v);
     const sg = n => (n < 0 ? `(${n})` : `${n}`);
-    // Formules générales : réservées à la famille « Pour aller plus loin » du palier 4 (repères de 4e : non attendues)
     const H2_PROD_PAL = 'Pour tout nombre $a$ et tous entiers positifs $n$ et $m$ : $a^n \\times a^m = a^{n+m}$ (on ajoute les exposants, la base reste la même).';
     const H2_PP = 'Puissance d\'une puissance : $(a^n)^m = a^{n \\times m}$ (on multiplie les exposants).';
     const H2_R10 = 'Avec les puissances de 10 : $10^n \\times 10^m = 10^{n+m}$ et $(10^n)^m = 10^{n \\times m}$.';
@@ -425,7 +411,6 @@ _h4_fams4N3(t) {
           const big = p >= 10;
           const mant = big ? this.roundNum(p / 10) : p;
           const k = n + m + (big ? 1 : 0);
-          // Écriture complète (un coefficient 1 ou un exposant 0 donneraient une saisie ambiguë : on demande alors l'exposant)
           const complet = k !== 0 && mant !== 1 && Math.random() < 0.5;
           return Q({
             title: 'Défi : produit en écriture scientifique',
@@ -491,7 +476,6 @@ _h4_fams4N3(t) {
           });
         },
         () => {
-          // Approfondissement signalé : formules générales en base quelconque, non attendues au collège
           const note = '**Pour aller plus loin** (formule générale, non exigible au collège).\n';
           const kind = this.randChoice(['pp', 'combi', 'eqPP']);
           if (kind === 'pp') {
@@ -540,3 +524,4 @@ _h4_fams4N3(t) {
     return T[t];
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["4N3"] = true;

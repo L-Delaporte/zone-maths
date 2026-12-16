@@ -1,15 +1,201 @@
 // Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
+getPythagoreanTriple(allowDecimals = true) {
+    const primitiveTriples = [
+      [3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [9, 40, 41], [12, 35, 37]
+    ];
+    const scales = allowDecimals
+      ? [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]
+      : [1, 2, 3, 4, 5, 6, 8, 10];
+    const pool = [];
+    for (const base of primitiveTriples) {
+      for (const k of scales) {
+        const c = base[2] * k;
+        if (c > 60) continue;
+        if (!Number.isInteger(k) && c > 30) continue;
+        pool.push([base, k]);
+      }
+    }
+    const [base, k] = this.randChoice(pool);
+    const a = +(base[0] * k).toFixed(2);
+    const b = +(base[1] * k).toFixed(2);
+    const c = +(base[2] * k).toFixed(2);
+    return { a, b, c };
+  },
+buildSvgPill(x, y, text, isUnknown = false) {
+    if (text === null || text === undefined || text === '') return '';
+    const str = String(text);
+    const charWidth = 7.5;
+    const width = Math.max(30, str.length * charWidth + 14);
+    const height = 22;
+    const rx = Math.round(x - width / 2);
+    const ry = Math.round(y - height / 2);
+    const bg = isUnknown ? '#fee2e2' : 'var(--bg-surface, #ffffff)';
+    const border = isUnknown ? '#ef4444' : 'var(--border-color, #94a3b8)';
+    const textColor = isUnknown ? '#dc2626' : 'var(--text-main, #0f172a)';
+    const fontWeight = isUnknown ? '700' : '600';
+    const strokeW = isUnknown ? '1.8' : '1';
+    return `<g class="geo-pill">
+      <rect x="${rx}" y="${ry}" width="${width}" height="${height}" rx="5" fill="${bg}" stroke="${border}" stroke-width="${strokeW}" />
+      <text x="${x}" y="${y + 4.5}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="${fontWeight}" fill="${textColor}">${str}</text>
+    </g>`;
+  },
+buildRightTriangleSvg({
+    name = "ABC",
+    right = "A",
+    hyp = "BC",
+    s1 = "AB",
+    s2 = "AC",
+    lenHyp = null,
+    lenS1 = null,
+    lenS2 = null,
+    unknown = null,
+    showRightAngle = true,
+    unit = "cm",
+    orientation = 0
+  }) {
+    let o1 = hyp.replace(right, '')[0] || 'B';
+    let o2 = hyp.replace(right, '').replace(o1, '')[0] || 'C';
+    if (s1 && s1.includes(o2)) {
+      const tmp = o1;
+      o1 = o2;
+      o2 = tmp;
+    }
+    const w = 270;
+    const h = 175;
+    const ori = (orientation !== undefined && orientation !== null) ? orientation : this.randInt(0, 3);
+    let rPt, o1Pt, o2Pt;
+    let rLabel, o1Label, o2Label;
+    let s1LabelPt, s2LabelPt, hypLabelPt;
+    let raSquare;
+    if (ori === 0) {
+      rPt = { x: 50, y: 135 };
+      o1Pt = { x: 220, y: 135 };
+      o2Pt = { x: 50, y: 35 };
+      rLabel = { x: 34, y: 152 };
+      o1Label = { x: 236, y: 140 };
+      o2Label = { x: 50, y: 22 };
+      s1LabelPt = { x: 135, y: 154 };
+      s2LabelPt = { x: 28, y: 85 };
+      hypLabelPt = { x: 148, y: 75 };
+      raSquare = "M 50,123 L 62,123 L 62,135";
+    } else if (ori === 1) {
+      rPt = { x: 220, y: 135 };
+      o1Pt = { x: 50, y: 135 };
+      o2Pt = { x: 220, y: 35 };
+      rLabel = { x: 236, y: 152 };
+      o1Label = { x: 34, y: 140 };
+      o2Label = { x: 220, y: 22 };
+      s1LabelPt = { x: 135, y: 154 };
+      s2LabelPt = { x: 242, y: 85 };
+      hypLabelPt = { x: 122, y: 75 };
+      raSquare = "M 220,123 L 208,123 L 208,135";
+    } else if (ori === 2) {
+      rPt = { x: 50, y: 40 };
+      o1Pt = { x: 220, y: 40 };
+      o2Pt = { x: 50, y: 140 };
+      rLabel = { x: 34, y: 28 };
+      o1Label = { x: 236, y: 44 };
+      o2Label = { x: 48, y: 158 };
+      s1LabelPt = { x: 135, y: 24 };
+      s2LabelPt = { x: 28, y: 90 };
+      hypLabelPt = { x: 148, y: 104 };
+      raSquare = "M 50,52 L 62,52 L 62,40";
+    } else {
+      rPt = { x: 220, y: 40 };
+      o1Pt = { x: 50, y: 40 };
+      o2Pt = { x: 220, y: 140 };
+      rLabel = { x: 236, y: 28 };
+      o1Label = { x: 34, y: 44 };
+      o2Label = { x: 220, y: 158 };
+      s1LabelPt = { x: 135, y: 24 };
+      s2LabelPt = { x: 242, y: 90 };
+      hypLabelPt = { x: 122, y: 104 };
+      raSquare = "M 220,52 L 208,52 L 208,40";
+    }
+    const uSuffix = unit ? ` ${unit}` : '';
+    const textHyp = (unknown === 'hyp' || lenHyp === '?') ? `?${uSuffix}` : (lenHyp !== null ? `${lenHyp}${uSuffix}` : '');
+    const textS1 = (unknown === 's1' || lenS1 === '?') ? `?${uSuffix}` : (lenS1 !== null ? `${lenS1}${uSuffix}` : '');
+    const textS2 = (unknown === 's2' || lenS2 === '?') ? `?${uSuffix}` : (lenS2 !== null ? `${lenS2}${uSuffix}` : '');
+    let highlightPath = '';
+    if (unknown === 'hyp' || lenHyp === '?') {
+      highlightPath = `<line x1="${o1Pt.x}" y1="${o1Pt.y}" x2="${o2Pt.x}" y2="${o2Pt.y}" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round" />`;
+    } else if (unknown === 's1' || lenS1 === '?') {
+      highlightPath = `<line x1="${rPt.x}" y1="${rPt.y}" x2="${o1Pt.x}" y2="${o1Pt.y}" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round" />`;
+    } else if (unknown === 's2' || lenS2 === '?') {
+      highlightPath = `<line x1="${rPt.x}" y1="${rPt.y}" x2="${o2Pt.x}" y2="${o2Pt.y}" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round" />`;
+    }
+    return `<div class="geo-figure-wrapper" style="text-align:center; margin:12px 0;">\n` +
+      `<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="max-width:270px; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg">\n` +
+      `  <polygon points="${rPt.x},${rPt.y} ${o1Pt.x},${o1Pt.y} ${o2Pt.x},${o2Pt.y}" fill="rgba(59, 130, 246, 0.05)" stroke="var(--text-main, #334155)" stroke-width="2" stroke-linejoin="round" />\n` +
+      (highlightPath ? `  ${highlightPath}\n` : '') +
+      (showRightAngle ? `  <path d="${raSquare}" fill="rgba(37, 99, 235, 0.15)" stroke="var(--primary, #2563eb)" stroke-width="1.8" />\n` : '') +
+      `  <text x="${rLabel.x}" y="${rLabel.y}" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--text-main, #0f172a)">${right}</text>\n` +
+      `  <text x="${o1Label.x}" y="${o1Label.y}" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--text-main, #0f172a)">${o1}</text>\n` +
+      `  <text x="${o2Label.x}" y="${o2Label.y}" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--text-main, #0f172a)">${o2}</text>\n` +
+      (textS1 ? `  ${this.buildSvgPill(s1LabelPt.x, s1LabelPt.y, textS1, unknown === 's1' || lenS1 === '?')}\n` : '') +
+      (textS2 ? `  ${this.buildSvgPill(s2LabelPt.x, s2LabelPt.y, textS2, unknown === 's2' || lenS2 === '?')}\n` : '') +
+      (textHyp ? `  ${this.buildSvgPill(hypLabelPt.x, hypLabelPt.y, textHyp, unknown === 'hyp' || lenHyp === '?')}\n` : '') +
+      `</svg>\n</div>\n\n`;
+  },
+buildLadderSvg({ L = 10, d = 6, h = '?', unknown = null }) {
+    const w = 280;
+    const height = 180;
+    const pFoot = { x: 75, y: 145 };
+    const pTop = { x: 210, y: 35 };
+    const isUnkL = (unknown === 'L' || L === '?' || L === '? m');
+    const isUnkH = (unknown === 'h' || h === '?' || h === '? m');
+    const isUnkD = (unknown === 'd' || d === '?' || d === '? m');
+    const strL = isUnkL ? 'L = ? m' : `L = ${L} m`;
+    const strD = isUnkD ? 'd = ? m' : `d = ${d} m`;
+    const strH = isUnkH ? 'h = ? m' : `h = ${h} m`;
+    const ladderColor = isUnkL ? '#ef4444' : '#b45309';
+    const rungColor = isUnkL ? '#dc2626' : '#d97706';
+    const rungs = [];
+    for (let i = 1; i <= 6; i++) {
+      const t = i / 7;
+      const rx = pFoot.x + t * (pTop.x - pFoot.x);
+      const ry = pFoot.y + t * (pTop.y - pFoot.y);
+      const dx = pTop.x - pFoot.x;
+      const dy = pTop.y - pFoot.y;
+      const len = Math.hypot(dx, dy);
+      const nx = -dy / len * 6;
+      const ny = dx / len * 6;
+      rungs.push(`<line x1="${Math.round(rx - nx)}" y1="${Math.round(ry - ny)}" x2="${Math.round(rx + nx)}" y2="${Math.round(ry + ny)}" stroke="${rungColor}" stroke-width="1.8" />`);
+    }
+    return `<div class="geo-figure-wrapper" style="text-align:center; margin:12px 0;">\n` +
+      `<svg class="geo-svg-figure" viewBox="0 0 ${w} ${height}" width="${w}" height="${height}" style="max-width:270px; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg">\n` +
+      `  <line x1="20" y1="145" x2="265" y2="145" stroke="var(--text-main, #334155)" stroke-width="2.5" />\n` +
+      `  <path d="M 30,145 L 20,155 M 70,145 L 60,155 M 110,145 L 100,155 M 150,145 L 140,155 M 190,145 L 180,155 M 230,145 L 220,155" stroke="#94a3b8" stroke-width="1.2" />\n` +
+      `  <line x1="210" y1="20" x2="210" y2="145" stroke="#64748b" stroke-width="4" stroke-linecap="round" />\n` +
+      `  <path d="M 210,133 L 198,133 L 198,145" fill="rgba(37, 99, 235, 0.15)" stroke="var(--primary, #2563eb)" stroke-width="1.6" />\n` +
+      `  <line x1="${pFoot.x}" y1="${pFoot.y}" x2="${pTop.x}" y2="${pTop.y}" stroke="${ladderColor}" stroke-width="2.6" stroke-linecap="round" />\n` +
+      `  ${rungs.join('\n  ')}\n` +
+      `  ${this.buildSvgPill(130, 80, strL, isUnkL)}\n` +
+      `  ${this.buildSvgPill(142, 163, strD, isUnkD)}\n` +
+      `  ${this.buildSvgPill(238, 90, strH, isUnkH)}\n` +
+      `</svg>\n</div>\n\n`;
+  },
 generate4G1(tier = 1, mastery = 0) {
     return this._h4_run('4G1', tier, mastery);
   },
+_h4_svgTri(V, extra = [], segs = [], marks = []) {
+    const u = 26, X = x => 14 + x * u, Y = y => 14 + (7 - y) * u;
+    let s = `<svg viewBox="0 0 ${28 + 10 * u} ${28 + 7 * u}" width="300" style="max-width:100%;display:block;margin:0.5rem auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure">`;
+    s += `<polygon points="${V.map(p => `${X(p.x)},${Y(p.y)}`).join(' ')}" fill="rgba(37,99,235,0.06)" stroke="#2563eb" stroke-width="2"/>`;
+    for (const [a, b, dash] of segs) s += `<line x1="${X(a.x)}" y1="${Y(a.y)}" x2="${X(b.x)}" y2="${Y(b.y)}" stroke="#dc2626" stroke-width="2"${dash ? ' stroke-dasharray="5 4"' : ''}/>`;
+    for (const m of marks) s += `<text x="${X(m.x)}" y="${Y(m.y)}" font-size="13" fill="#475569" text-anchor="middle">${m.t}</text>`;
+    const cx = V.reduce((a, p) => a + p.x, 0) / V.length, cy = V.reduce((a, p) => a + p.y, 0) / V.length;
+    for (const p of [...V, ...extra]) {
+      const dx = p.x - cx, dy = p.y - cy, L = Math.hypot(dx, dy) || 1;
+      s += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="3" fill="#0f172a"/><text x="${X(p.x) + 13 * dx / L}" y="${Y(p.y) - 13 * dy / L + 5}" font-size="14" font-weight="bold" text-anchor="middle" fill="#0f172a">${p.n}</text>`;
+    }
+    return s + '</svg>';
+  },
 _h4_base4G1(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
-      // Palier 1 : Socle (Égalité de Pythagore, hypoténuse, sommet droit)
       const subType = this.randChoice(['relation_pyth', 'identify_hyp', 'identify_vertex']);
-
       if (subType === 'relation_pyth') {
         const triangles = [
           { name: "MNP", right: "M", hyp: "NP", c1: "MN", c2: "MP" },
@@ -24,7 +210,6 @@ _h4_base4G1(tier = 1, mastery = 0) {
         const wrong2 = `${tri.c2}² = ${tri.c1}² + ${tri.hyp}²`;
         const wrong3 = `${tri.hyp} = ${tri.c1} + ${tri.c2}`;
         const opts = this.shuffle([correct, wrong1, wrong2, wrong3]);
-
         const figSvg = this.buildRightTriangleSvg({
           name: tri.name,
           right: tri.right,
@@ -34,7 +219,6 @@ _h4_base4G1(tier = 1, mastery = 0) {
           showRightAngle: true,
           orientation: this.randInt(0, 3)
         });
-
         return {
           chapterId: '4G1',
           tier: 1,
@@ -57,7 +241,6 @@ _h4_base4G1(tier = 1, mastery = 0) {
         const tri = this.randChoice(triangles);
         const fakeOpt = 'On ne peut pas le savoir sans les longueurs';
         const opts = this.shuffle([tri.hyp, tri.other1, tri.other2, fakeOpt]);
-
         const figSvg = this.buildRightTriangleSvg({
           name: tri.name,
           right: tri.right,
@@ -67,7 +250,6 @@ _h4_base4G1(tier = 1, mastery = 0) {
           showRightAngle: true,
           orientation: this.randInt(0, 3)
         });
-
         return {
           chapterId: '4G1',
           tier: 1,
@@ -104,7 +286,6 @@ _h4_base4G1(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 2) {
-      // Palier 2 : Guidé (Calcul hypoténuse triplets variés)
       const trip = this.getPythagoreanTriple(true);
       const swap = Math.random() < 0.5;
       const leg1 = swap ? trip.b : trip.a;
@@ -116,7 +297,6 @@ _h4_base4G1(tier = 1, mastery = 0) {
         { tri: "IJK", r: "I", s1: "IJ", s2: "IK", hyp: "JK" }
       ];
       const n = this.randChoice(names);
-
       const figSvg = this.buildRightTriangleSvg({
         name: n.tri,
         right: n.r,
@@ -129,11 +309,9 @@ _h4_base4G1(tier = 1, mastery = 0) {
         unknown: 'hyp',
         orientation: this.randInt(0, 3)
       });
-
       const leg1Sq = +(leg1 * leg1).toFixed(2);
       const leg2Sq = +(leg2 * leg2).toFixed(2);
       const hypSq = +(trip.c * trip.c).toFixed(2);
-
       return {
         chapterId: '4G1',
         tier: 2,
@@ -145,9 +323,7 @@ _h4_base4G1(tier = 1, mastery = 0) {
         solution: `Dans le triangle $${n.tri}$ rectangle en $${n.r}$, d'après le théorème de Pythagore :\n$$${n.hyp}^2 = ${n.s1}^2 + ${n.s2}^2 = ${leg1}^2 + ${leg2}^2 = ${leg1Sq} + ${leg2Sq} = ${hypSq}$$\nComme $${n.hyp} > 0$ : $$${n.hyp} = \\sqrt{${hypSq}} = ${trip.c}\\text{ cm}$$`
       };
     } else if (t === 3) {
-      // Palier 3 : Brevet / 4e (Calcul côté de l'angle droit, Réciproque et Contraposée de Pythagore)
       const subType = this.randChoice(['calc_leg', 'reciproque', 'contraposee']);
-
       if (subType === 'calc_leg') {
         const trip = this.getPythagoreanTriple(true);
         const names = [
@@ -157,7 +333,6 @@ _h4_base4G1(tier = 1, mastery = 0) {
           { tri: "MNP", r: "M", hyp: "NP", s1: "MN", s2: "MP" }
         ];
         const n = this.randChoice(names);
-
         const figSvg = this.buildRightTriangleSvg({
           name: n.tri,
           right: n.r,
@@ -170,11 +345,9 @@ _h4_base4G1(tier = 1, mastery = 0) {
           unknown: 's2',
           orientation: this.randInt(0, 3)
         });
-
         const hypSq = +(trip.c * trip.c).toFixed(2);
         const s1Sq = +(trip.a * trip.a).toFixed(2);
         const s2Sq = +(trip.b * trip.b).toFixed(2);
-
         return {
           chapterId: '4G1',
           tier: 3,
@@ -194,7 +367,6 @@ _h4_base4G1(tier = 1, mastery = 0) {
           { tri: "RST", r: "S", hyp: "RT", s1: "RS", s2: "ST" }
         ];
         const n = this.randChoice(names);
-
         const figSvg = this.buildRightTriangleSvg({
           name: n.tri,
           right: n.r,
@@ -208,15 +380,12 @@ _h4_base4G1(tier = 1, mastery = 0) {
           showRightAngle: false,
           orientation: this.randInt(0, 3)
         });
-
         const hypSq = +(trip.c * trip.c).toFixed(2);
         const s1Sq = +(trip.a * trip.a).toFixed(2);
         const s2Sq = +(trip.b * trip.b).toFixed(2);
-
         const egalite = `$${n.hyp}^2 = ${n.s1}^2 + ${n.s2}^2$`;
         const correctOpt = `Oui, il est rectangle en $${n.r}$, car ${egalite}`;
         const opts = this.shuffle([correctOpt, `Oui, il est rectangle en $${n.hyp[0]}$, car ${egalite}`, `Non, car $${n.hyp} \\neq ${n.s1} + ${n.s2}$`, 'On ne peut pas conclure sans mesurer les angles']);
-
         return {
           chapterId: '4G1',
           tier: 3,
@@ -248,7 +417,6 @@ _h4_base4G1(tier = 1, mastery = 0) {
           { tri: "RST", r: "S", hyp: "RT", s1: "RS", s2: "ST" }
         ];
         const n = this.randChoice(names);
-
         const figSvg = this.buildRightTriangleSvg({
           name: n.tri,
           right: n.r,
@@ -262,15 +430,12 @@ _h4_base4G1(tier = 1, mastery = 0) {
           showRightAngle: false,
           orientation: this.randInt(0, 3)
         });
-
         const hypSq = +(trip.c * trip.c).toFixed(2);
         const s1Sq = +(trip.a * trip.a).toFixed(2);
         const s2Sq = +(trip.b * trip.b).toFixed(2);
         const sumSq = +(s1Sq + s2Sq).toFixed(2);
-
         const correctOpt = `Non, il n'est pas rectangle, car $${n.hyp}^2 \\neq ${n.s1}^2 + ${n.s2}^2$`;
         const opts = this.shuffle([correctOpt, `Oui, il est rectangle en $${n.r}$, car $[${n.hyp}]$ est le plus grand côté`, `Oui, il est rectangle en $${n.r}$, car $${n.hyp}^2$ est proche de $${n.s1}^2 + ${n.s2}^2$`, 'On ne peut pas conclure sans mesurer les angles']);
-
         return {
           chapterId: '4G1',
           tier: 3,
@@ -285,7 +450,6 @@ _h4_base4G1(tier = 1, mastery = 0) {
         };
       }
     } else {
-      // Palier 4 : Défi (Problème concret de modélisation avec triplets pythagoriciens)
       const ladders = [
         { d: 6, h: 8, l: 10 },
         { d: 9, h: 12, l: 15 },
@@ -301,18 +465,14 @@ _h4_base4G1(tier = 1, mastery = 0) {
       const dSol = lad.d;
       const hMur = lad.h;
       const lEchelle = lad.l;
-
       const isFindingHypotenuse = Math.random() < 0.5;
-
       if (!isFindingHypotenuse) {
-        // Variante 1 : Hauteur atteinte sur le mur (Calcul d'un côté de l'angle droit)
         const figSvg = this.buildLadderSvg({
           L: lEchelle,
           d: dSol,
           h: '?',
           unknown: 'h'
         });
-
         return {
           chapterId: '4G1',
           tier: 4,
@@ -325,14 +485,12 @@ _h4_base4G1(tier = 1, mastery = 0) {
           solution: `Dans le triangle rectangle formé par le mur vertical, le sol horizontal et l'échelle (hypoténuse) :\n$$L^2 = d^2 + h^2 \\implies h^2 = L^2 - d^2$$\n$$h^2 = ${lEchelle}^2 - ${dSol}^2 = ${lEchelle*lEchelle} - ${dSol*dSol} = ${hMur*hMur}$$\nComme une hauteur est positive ($h > 0$) :\n$$h = \\sqrt{${hMur*hMur}} = ${hMur}\\text{ m}$$`
         };
       } else {
-        // Variante 2 : Longueur de l'échelle nécessaire (Calcul de l'hypoténuse)
         const figSvg = this.buildLadderSvg({
           L: '?',
           d: dSol,
           h: hMur,
           unknown: 'L'
         });
-
         return {
           chapterId: '4G1',
           tier: 4,
@@ -525,3 +683,4 @@ _h4_fams4G1(t) {
     return T[t];
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["4G1"] = true;

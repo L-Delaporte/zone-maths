@@ -3,6 +3,17 @@ window.MathsGenerators.registerCollege({
 generate5P2(tier = 1, mastery = 0) {
     return this._h5_run('5P2', tier, mastery);
   },
+_h5_curve(pts, gx, gy, xLab, yLab, xMax, yMax, nuage = false) {
+    const L = 46, T = 16, Wp = 270, Hp = 170, X = x => L + (x / xMax) * Wp, Y = y => T + Hp - (y / yMax) * Hp;
+    let s = '';
+    for (let x = 0; x <= xMax + 1e-9; x += gx) s += this._h5_ln(X(x), T, X(x), T + Hp, { stroke: 'var(--border-color, #cbd5e1)', w: 0.7 }) + this._h5_tx(X(x), T + Hp + 14, this._h5_a(x), { size: 10, weight: 500 });
+    for (let y = 0; y <= yMax + 1e-9; y += gy) s += this._h5_ln(L, Y(y), L + Wp, Y(y), { stroke: 'var(--border-color, #cbd5e1)', w: 0.7 }) + this._h5_tx(L - 5, Y(y) + 4, this._h5_a(y), { anchor: 'end', size: 10, weight: 500 });
+    s += this._h5_ln(L, T + Hp, L + Wp + 8, T + Hp, { w: 1.6 }) + this._h5_ln(L, T + Hp, L, T - 6, { w: 1.6 });
+    if (nuage) s += pts.map(p => `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="3.5" fill="#2563eb"/>`).join('');
+    else s += `<polyline points="${pts.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ')}" fill="none" stroke="#2563eb" stroke-width="2.2"/>`;
+    s += this._h5_tx(L + Wp + 4, T + Hp + 28, xLab, { anchor: 'end', size: 10 }) + this._h5_tx(4, 10, yLab, { anchor: 'start', size: 10 });
+    return this._h5_svg(L + Wp + 14, T + Hp + 34, s, 360);
+  },
 _h5_old5P2(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
     if (t === 1) {
@@ -222,7 +233,7 @@ _h5_old5P2(tier = 1, mastery = 0) {
         };
       } else if (vtype === 'min_45') {
         const k = this.randChoice([10, 15, 20]);
-        const dist = 3 * k; // multiple de 3 pour division par 0.75
+        const dist = 3 * k;
         const v = 4 * k;
         return {
           chapterId: '5P2',
@@ -313,13 +324,11 @@ _h5_gen5P2(t, fam) {
         _v: { k: '5P2.tab', h, T, kk: k, inv }
       });
     }
-    // Courbe de température (valeurs entières, graduation 2)
     const mkCurve = () => { const pts = []; let y = R(2, 6) * 2; for (let x = 0; x <= 12; x++) { pts.push([x, y]); y = Math.max(0, Math.min(24, y + this.randChoice([-2, 0, 2, 2, 4]) * (x < 7 ? 1 : -1))); } return pts; };
     if (fam === 'lire_courbe' || fam === 'lire_courbe_antecedent' || fam === 'courbe_max') {
       let pts = mkCurve();
       if (fam === 'courbe_max') {
         const top = c => Math.max(...c.map(q => q[1]));
-        // Un seul maximum, et pas à l'instant initial : « au bout de 0 h » n'aurait pas de sens
         while (pts.filter(p => p[1] === top(pts)).length !== 1 || pts[0][1] === top(pts)) pts = mkCurve();
       }
       const fig = this._h5_curve(pts, 1, 2, 'Durée (h)', 'Température (°C)', 12, 24);
@@ -431,7 +440,6 @@ _h5_gen5P2(t, fam) {
         _v: { k: '5P2.seuil', pA, pB, fB }
       });
     }
-    // formule_trouver
     const a = R(2, 9), b = R(3, 30), x1 = R(1, 4), x2 = x1 + R(1, 4);
     return this._h5_q({
       title: 'Défi : retrouver la part fixe',
@@ -444,3 +452,4 @@ _h5_gen5P2(t, fam) {
     });
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["5P2"] = true;

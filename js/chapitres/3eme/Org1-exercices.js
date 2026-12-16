@@ -8,8 +8,43 @@ generateOrg1(tier = 1, mastery = 0) {
       4: ['L', 'ant4', 'comp4', 'sym4']
     });
   },
+_h3a_graphSvg({ xmin = -5, xmax = 5, ymin = -4, ymax = 6, curves = [], lines = [], pts = [], step = 1, labels = [] }) {
+    const u = 26, pad = 24;
+    const W = (xmax - xmin) * u + 2 * pad, H = (ymax - ymin) * u + 2 * pad;
+    const X = x => +(pad + (x - xmin) * u).toFixed(1), Y = y => +(pad + (ymax - y) * u).toFixed(1);
+    let g = '';
+    for (let x = xmin; x <= xmax; x++) g += `<line x1="${X(x)}" y1="${Y(ymin)}" x2="${X(x)}" y2="${Y(ymax)}" stroke="#cbd5e1" stroke-width="0.7"/>`;
+    for (let y = ymin; y <= ymax; y++) g += `<line x1="${X(xmin)}" y1="${Y(y)}" x2="${X(xmax)}" y2="${Y(y)}" stroke="#cbd5e1" stroke-width="0.7"/>`;
+    const ax = 'var(--text-main, #334155)';
+    if (ymin <= 0 && ymax >= 0) g += `<line x1="${X(xmin)}" y1="${Y(0)}" x2="${X(xmax)}" y2="${Y(0)}" stroke="${ax}" stroke-width="1.4"/>`;
+    if (xmin <= 0 && xmax >= 0) g += `<line x1="${X(0)}" y1="${Y(ymin)}" x2="${X(0)}" y2="${Y(ymax)}" stroke="${ax}" stroke-width="1.4"/>`;
+    const tx = (x, y, s, a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}" font-family="system-ui, sans-serif" font-size="10" fill="${ax}">${s}</text>`;
+    const y0 = Math.min(Math.max(0, ymin), ymax), x0 = Math.min(Math.max(0, xmin), xmax);
+    for (let x = xmin; x <= xmax; x += step) if (x !== 0) g += tx(X(x), Y(y0) + 12, x);
+    for (let y = ymin; y <= ymax; y += step) if (y !== 0) g += tx(X(x0) - 4, Y(y) + 3.5, y, 'end');
+    g += tx(X(x0) - 4, Y(y0) + 12, '0', 'end');
+    const col = ['var(--primary, #2563eb)', '#dc2626', '#059669'];
+    curves.forEach((c, i) => {
+      g += `<polyline points="${c.map(([x, y]) => `${X(x)},${Y(y)}`).join(' ')}" fill="none" stroke="${col[i % 3]}" stroke-width="2.2" stroke-linejoin="round"/>`;
+    });
+    lines.forEach(([a, b], i) => {
+      let x1 = xmin, x2 = xmax;
+      if (a !== 0) {
+        const xa = (ymin - b) / a, xb = (ymax - b) / a;
+        x1 = Math.max(xmin, Math.min(xa, xb)); x2 = Math.min(xmax, Math.max(xa, xb));
+      }
+      g += `<line x1="${X(x1)}" y1="${Y(a * x1 + b)}" x2="${X(x2)}" y2="${Y(a * x2 + b)}" stroke="${col[(i + curves.length) % 3]}" stroke-width="2.2"/>`;
+    });
+    labels.forEach(([x, y, n, i]) => {
+      g += `<text x="${X(x)}" y="${Y(y)}" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="${col[(i + curves.length) % 3]}">${n}</text>`;
+    });
+    pts.forEach(([x, y, n]) => {
+      g += `<circle cx="${X(x)}" cy="${Y(y)}" r="3.2" fill="${ax}"/>`;
+      if (n) g += `<text x="${X(x) + 6}" y="${Y(y) - 6}" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="${ax}">${n}</text>`;
+    });
+    return this._h3a_svgWrap(W, H, g, 360);
+  },
 _h3a_Org1_walk(mono) {
-    // Fonction affine par morceaux : nœuds (x entier de -4 à 4, y entier entre -3 et 5)
     for (;;) {
       const pts = []; let y = this.randInt(-3, 2);
       const dir = this.randChoice([1, -1]);
@@ -20,7 +55,6 @@ _h3a_Org1_walk(mono) {
         y = Math.max(-3, Math.min(5, y + st));
       }
       if (mono) {
-        // strictement monotone sur chaque nœud : on ré-essaie si deux nœuds ont la même ordonnée
         const ys = pts.map(p => p[1]);
         if (new Set(ys).size === ys.length) return pts;
         continue;
@@ -83,7 +117,6 @@ _h3a_Org1_tabant2(t) {
     const ys = xs.map(() => this.randInt(-9, 12));
     const i = this.randInt(0, 6);
     for (let j = 0; j < 7; j++) if (j !== i && ys[j] === ys[i]) ys[j] = ys[i] + this.randChoice([1, -1]) * this.randInt(1, 4);
-    // garantir l'unicité de la valeur cherchée
     if (ys.filter(v => v === ys[i]).length !== 1) return this._h3a_Org1_tabant2(t);
     return {
       title: 'Lire un antécédent dans un tableau de valeurs',
@@ -223,7 +256,6 @@ _h3a_Org1_sym4(t) {
   },
 _h3a_origOrg1(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
       const vtype = this.randChoice(['affine_pos', 'linear_pos', 'affine_neg']);
       if (vtype === 'affine_pos') {
@@ -233,7 +265,6 @@ _h3a_origOrg1(tier = 1, mastery = 0) {
         const bVal = sign === '+' ? b : -b;
         const x = this.randInt(1, 6);
         const img = a * x + bVal;
-
         return {
           chapterId: 'Org1',
           tier: 1,
@@ -283,7 +314,6 @@ _h3a_origOrg1(tier = 1, mastery = 0) {
         const bVal = sign === '+' ? b : -b;
         const x = this.randInt(-4, 5);
         const y = a * x + bVal;
-
         return {
           chapterId: 'Org1',
           tier: 2,
@@ -350,7 +380,6 @@ _h3a_origOrg1(tier = 1, mastery = 0) {
       const b1 = this.randInt(-5, 5);
       const yInt = a1 * xInt + b1;
       const b2 = yInt - a2 * xInt;
-
       return {
         chapterId: 'Org1',
         tier: 4,
@@ -364,3 +393,4 @@ _h3a_origOrg1(tier = 1, mastery = 0) {
     }
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["Org1"] = true;

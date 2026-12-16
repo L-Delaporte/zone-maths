@@ -15,7 +15,7 @@ Publier (`git push` sur `main`) met le site en ligne pour les élèves : c'est t
 | `js/data/*.js` | contenus : c'est la source de vérité |
 | `js/generatorsCore.js`, `js/*Generators*.js`, `js/generators6e.js` | exercices générés ; aiguillage dans `generateForChapter` |
 | `js/adaptiveEngine.js` | correction des réponses (`validateAnswer`, analyseur sans `eval`) |
-| `js/chapitres/` | morceaux par chapitre des classes de 5e, 4e et 3e, **générés** par `scripts/build_chapters.js` : ne pas les modifier à la main |
+| `js/chapitres/` | morceaux par chapitre de tous les niveaux, **générés** par `scripts/build_chapters.js` : ne pas les modifier à la main |
 | `cours/`, `sitemap.xml`, pages piliers | pages statiques **générées** : ne pas les modifier à la main |
 | `sw.js` | service worker ; sa liste de pré-cache est générée |
 | `scripts/` | génération et tests |
@@ -35,7 +35,7 @@ Les fichiers de chaque niveau sont chargés à la demande par `js/dataLoader.js`
 
 ### Chargement par chapitre
 
-En 5e, 4e et 3e, ouvrir un chapitre ne télécharge que ce chapitre (30 à 50 Ko au lieu de 750 à 950 Ko). `scripts/build_chapters.js` découpe `js/randomGenerators.js` et les données de la classe, sans toucher aux sources, et écrit le bloc `<script id="chapter-packs">` d'`index.html`. Une classe absente de ce bloc est chargée en entier d'après `level-bundles`.
+Ouvrir un chapitre ne télécharge que ce chapitre (20 à 55 Ko, 60 à 155 Ko au CRPE). `scripts/build_chapters.js` découpe les fichiers de `level-bundles` (générateurs et données), sans toucher aux sources, et écrit le bloc `<script id="chapter-packs">` d'`index.html`. Retour arrière : un niveau retiré de ce bloc est chargé en entier d'après `level-bundles`.
 
 | Morceau | Contenu | Chargé |
 | --- | --- | --- |
@@ -46,7 +46,10 @@ En 5e, 4e et 3e, ouvrir un chapitre ne télécharge que ce chapitre (30 à 50 Ko
 
 - Le reste de la classe est ensuite mis en cache en arrière-plan, sans être exécuté ; jamais en économie de données ni en 2G. Les devoirs n'en font partie que si le site est installé comme application.
 - Un écran qui utilise les données d'un chapitre passe par `whenChaptersReady(ids, morceaux, fn)` (`js/app.js`).
-- Dans `js/randomGenerators.js`, une fonction propre à un chapitre porte son identifiant dans son nom, une fonction partagée n'en porte aucun : `build_chapters.js` s'arrête si un chapitre appelle le code d'un autre.
+- Un chapitre reçoit tout le code que ses générateurs atteignent **par leur nom** ; ce qui sert à trois chapitres ou plus va dans `commun.js`. Un nom calculé doit commencer par un texte fixe suivi de l'identifiant (`this['gen_' + id]`), ou figurer en toutes lettres dans une liste de familles.
+- Dans un module, une table `{ '6N1': …, '6N2': … }` et un appel `reg('2G1', …)` sont répartis par chapitre. Le code de branchement d'un module doit donc accepter de s'exécuter plusieurs fois, avec une partie des chapitres seulement.
+- Les chapitres du CRPE déclarent les chapitres du collège où ils puisent (`SOURCES`) : ils chargent leurs exercices. Santé, PASS et véto embarquent ce qu'ils utilisent du lycée et de la licence.
+- `test_chapter_packs.js` compare chaque chapitre chargé seul à la source complète, à graine égale.
 - GitHub Pages ignore `?v=` : juste après une mise en ligne, un élève peut recevoir un morceau récent avec un `commun.js` plus ancien. Ne pas renommer ni changer le sens d'une fonction partagée sans garder l'ancienne pendant une version.
 
 ## Commandes

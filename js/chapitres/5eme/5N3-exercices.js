@@ -3,16 +3,16 @@ window.MathsGenerators.registerCollege({
 generate5N3(tier = 1, mastery = 0) {
     return this._h5_run('5N3', tier, mastery);
   },
+_h5_fr(n, d) {
+    return `\\frac{${n}}{${d}}`;
+  },
 _h5_old5N3(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
-      // Palier 1 : Socle (Égalité de fractions, simplification, écriture décimale, comparaison)
       const subType = this.randChoice(['missing_num', 'missing_den', 'simplify', 'decimal_val', 'factor', 'compare_same_den', 'compare_to_one']);
-
       if (subType === 'missing_num') {
         let num, den;
-        do { num = this.randInt(2, 6); den = this.randInt(3, 8); } while (num % den === 0); // pas de fraction égale à un entier (4/4 = x/8)
+        do { num = this.randInt(2, 6); den = this.randInt(3, 8); } while (num % den === 0);
         const k = this.randInt(2, 5);
         const bigNum = num * k;
         const bigDen = den * k;
@@ -102,7 +102,7 @@ _h5_old5N3(tier = 1, mastery = 0) {
       } else if (subType === 'compare_same_den') {
         const d = this.randInt(4, 12);
         let a;
-        do { a = this.randInt(1, d + 3); } while (a === d); // pas de fraction égale à 1
+        do { a = this.randInt(1, d + 3); } while (a === d);
         let b;
         do { b = this.randInt(1, d + 3); } while (a === b || b === d);
         const askMax = Math.random() < 0.5;
@@ -155,12 +155,10 @@ _h5_old5N3(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 2) {
-      // Palier 2 : Guidé (Addition / Soustraction même dénominateur, terme manquant, entier + fraction)
       const subType = this.randChoice(['add_same', 'sub_same', 'missing_term', 'add_three', 'int_add_frac']);
-
       if (subType === 'add_same') {
         const d = this.randInt(5, 12);
-        const a = this.randInt(1, Math.min(6, d - 1)); // pas de fraction égale à 1
+        const a = this.randInt(1, Math.min(6, d - 1));
         const b = this.randInt(1, Math.min(6, d - 1));
         const sum = a + b;
         const [sN, sD] = this.simplifyFraction(sum, d);
@@ -177,7 +175,7 @@ _h5_old5N3(tier = 1, mastery = 0) {
         };
       } else if (subType === 'sub_same') {
         const d = this.randInt(5, 12);
-        const b = this.randInt(1, Math.min(5, d - 1)); // pas de fraction égale à 1
+        const b = this.randInt(1, Math.min(5, d - 1));
         let a;
         do { a = b + this.randInt(1, 6); } while (a === d);
         const diff = a - b;
@@ -195,7 +193,7 @@ _h5_old5N3(tier = 1, mastery = 0) {
         };
       } else if (subType === 'missing_term') {
         const d = this.randInt(5, 12);
-        const a = this.randInt(1, Math.min(6, d - 1)); // pas de fraction égale à 1
+        const a = this.randInt(1, Math.min(6, d - 1));
         let missing;
         do { missing = this.randInt(1, 6); } while (a + missing === d);
         const total = a + missing;
@@ -244,14 +242,12 @@ _h5_old5N3(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 3) {
-      // Palier 3 : Brevet / 5e (Dénominateur multiple : addition, soustraction, entier - fraction)
       const subType = this.randChoice(['add_mult', 'sub_mult', 'sub_from_mult', 'int_sub_frac']);
-
       if (subType === 'add_mult') {
         const d = this.randChoice([3, 4, 5, 6, 7]);
         const k = this.randChoice([2, 3, 4]);
         const bigD = d * k;
-        const a = this.randInt(1, Math.min(4, d - 1)); // pas de fraction égale à 1
+        const a = this.randInt(1, Math.min(4, d - 1));
         const b = this.randInt(1, 5);
         const numTotal = a * k + b;
         const [sN, sD] = this.simplifyFraction(numTotal, bigD);
@@ -271,7 +267,7 @@ _h5_old5N3(tier = 1, mastery = 0) {
         const k = this.randChoice([2, 3]);
         const bigD = d * k;
         let a;
-        do { a = this.randInt(2, 4); } while (a === d); // pas de fraction égale à 1
+        do { a = this.randInt(2, 4); } while (a === d);
         let b;
         do { b = this.randInt(1, a * k - 1); } while (b === bigD);
         const numTotal = a * k - b;
@@ -291,7 +287,7 @@ _h5_old5N3(tier = 1, mastery = 0) {
         const d = this.randChoice([3, 4, 5, 6]);
         const k = this.randChoice([2, 3]);
         const bigD = d * k;
-        const a = this.randInt(1, Math.min(3, d - 1)); // pas de fraction égale à 1
+        const a = this.randInt(1, Math.min(3, d - 1));
         let b;
         do { b = a * k + this.randInt(1, 4); } while (b === bigD);
         const numTotal = b - a * k;
@@ -311,7 +307,7 @@ _h5_old5N3(tier = 1, mastery = 0) {
         const d = this.randChoice([3, 4, 5, 6]);
         const n = this.randInt(1, 3);
         let a;
-        do { a = this.randInt(1, d * n - 1); } while (a === d); // pas de fraction égale à 1
+        do { a = this.randInt(1, d * n - 1); } while (a === d);
         const numTotal = n * d - a;
         const [sN, sD] = this.simplifyFraction(numTotal, d);
         return {
@@ -326,11 +322,8 @@ _h5_old5N3(tier = 1, mastery = 0) {
         };
       }
     } else {
-      // Palier 4 : Défi (Chaîne de 3 fractions avec parenthèses et dénominateurs multiples)
-      // Trois fractions, dénominateurs multiples les uns des autres, une parenthèse prioritaire
       const lcm = (x, y) => (x * y) / this.gcd(x, y);
       const fr = (n, d) => `\\frac{${n}}{${d}}`;
-      // Somme/différence de deux fractions avec étapes ; renvoie { tex, n, d } (résultat irréductible)
       const combine = (n1, d1, op, n2, d2) => {
         const L = lcm(d1, d2);
         const m1 = L / d1;
@@ -368,7 +361,6 @@ _h5_old5N3(tier = 1, mastery = 0) {
         '(a-b)+c': `\\left(${F1} - ${F2}\\right) + ${F3}`,
         'a+(b-c)': `${F1} + \\left(${F2} - ${F3}\\right)`
       }[form];
-
       return {
         chapterId: '5N3',
         tier: 4,
@@ -525,7 +517,7 @@ _h5_gen5N3(t, fam) {
       });
     }
     if (fam === 'trou_frac') {
-      const b = R(2, 6), k = R(2, 4), D = b * k, a = R(1, b - 1); // pas de fraction égale à 1
+      const b = R(2, 6), k = R(2, 4), D = b * k, a = R(1, b - 1);
       let x; do { x = R(1, 2 * D); } while (a * k + x === D);
       const s = a * k + x;
       return this._h5_q({
@@ -690,9 +682,8 @@ _h5_gen5N3(t, fam) {
         _v: { k: '5N3.reste', a, b, c, D: d }
       });
     }
-    // somme3 : a/b + c/(bk) - e/(bm) avec dénominateur commun b*lcm
     const b = R(2, 4), k = this.randChoice([2, 3]), D = b * k * this.randChoice([1, 2]);
-    const d2 = b * k; let a, c, e; // aucun terme égal à un entier
+    const d2 = b * k; let a, c, e;
     do { a = R(1, 2 * b); } while (a % b === 0);
     do { c = R(1, 2 * d2); } while (c % d2 === 0);
     do { e = R(1, D - 1); } while (a * (D / b) + c * (D / d2) - e <= 0);
@@ -708,3 +699,4 @@ _h5_gen5N3(t, fam) {
     });
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["5N3"] = true;

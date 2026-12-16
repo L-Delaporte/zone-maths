@@ -5,11 +5,8 @@ generate5N1(tier = 1, mastery = 0) {
   },
 _h5_old5N1(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
-      // Palier 1 : Socle (Multiplication/division prioritaires, vocabulaire et nature d'un calcul)
       const subType = this.randChoice(['add_mult', 'mult_add', 'sub_mult', 'mult_sub', 'add_div', 'sub_div', 'nom_calcul', 'vocabulaire_operation']);
-      
       if (subType === 'add_mult') {
         const a = this.randInt(2, 25);
         const b = this.randInt(2, 12);
@@ -140,8 +137,6 @@ _h5_old5N1(tier = 1, mastery = 0) {
         ];
         const v = this.randChoice(vocab);
         const opts = ["Une somme", "Une différence", "Un produit", "Un quotient"];
-        // Variantes : vocabulaire appliqué à deux nombres (somme, différence, produit, quotient),
-        // sens inverse (quelle opération ?) et noms des termes (facteurs, dividende, diviseur).
         const md = this.randInt(0, 3);
         if (md > 0) {
           const ops = [['La somme', '+', (a, b) => a + b], ['La différence', '-', (a, b) => a - b], ['Le produit', '\\times', (a, b) => a * b], ['Le quotient', '\\div', (a, b) => a / b]];
@@ -197,9 +192,7 @@ _h5_old5N1(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 2) {
-      // Palier 2 : Guidé (Parenthèses prioritaires, divisions avec parenthèses et distributivité)
       const subType = this.randChoice(['par_mult', 'mult_par', 'par_sub', 'par_div', 'distrib']);
-
       if (subType === 'par_mult') {
         const a = this.randInt(2, 15);
         const b = this.randInt(2, 15);
@@ -262,7 +255,6 @@ _h5_old5N1(tier = 1, mastery = 0) {
           solution: `$$B = (${total}) \\div ${c} = ${q}$$`
         };
       } else {
-        // Distributivité simple
         const k = this.randInt(2, 15);
         const a = this.randInt(11, 99);
         const b = this.randInt(11, 99);
@@ -279,9 +271,7 @@ _h5_old5N1(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 3) {
-      // Palier 3 : Brevet / 5e (Enchaînements avec 4 termes, doubles parenthèses ou crochets)
       const subType = this.randChoice(['prod_prod', 'prod_par_par', 'chain_4', 'bracket_simple']);
-
       if (subType === 'prod_prod') {
         const a = this.randInt(2, 12);
         const b = this.randInt(2, 12);
@@ -349,7 +339,6 @@ _h5_old5N1(tier = 1, mastery = 0) {
         };
       }
     } else {
-      // Palier 4 : Défi / Difficulté Maximale (Crochets et parenthèses imbriquées)
       const d = this.randInt(2, 8);
       const q = this.randInt(5, 18);
       const innerMul = this.randInt(3, 9);
@@ -375,7 +364,6 @@ _h5_old5N1(tier = 1, mastery = 0) {
         step5: `${left} + ${m} \\times ${right} + ${add} = ${ans}`,
         ans
       };
-
       return {
         chapterId: '5N1',
         tier: 4,
@@ -437,7 +425,6 @@ _h5_gen5N1(t, fam) {
       });
     }
     if (fam === 'div_dec') {
-      // Diviser par un décimal : dividende et diviseur sont multipliés par m (10 ou 100) pour rendre le diviseur entier ; calculs en entiers pour éviter les erreurs d'arrondi
       const H1 = "Multiplie le dividende et le diviseur par un même nombre (10 ou 100) pour que le diviseur devienne entier : le quotient ne change pas.";
       const H2 = (b, m, d) => `Ici, le diviseur $${N(b)}$ a ${m === 10 ? 'un chiffre' : 'deux chiffres'} après la virgule : on multiplie les deux nombres par $${m}$, et le diviseur devient $${d}$.`;
       const STEP = (b, m) => `**Étape 1** : le diviseur $${N(b)}$ a ${m === 10 ? 'un chiffre' : 'deux chiffres'} après la virgule : on multiplie le dividende et le diviseur par $${m}$, ce qui ne change pas le quotient.`;
@@ -525,7 +512,6 @@ _h5_gen5N1(t, fam) {
         _v: { k: '5N1.subpar', a, b, c }
       });
     }
-    // Phrases de traduction : f = forme
     const phrases = [
       { id: 'prod_somme', ph: (a, b, c) => `le produit de ${a} par la somme de ${b} et ${c}`, tex: (a, b, c) => `${a} \\times (${b} + ${c})`, v: (a, b, c) => a * (b + c), bad: (a, b, c) => [`${a} \\times ${b} + ${c}`, `${a} + ${b} \\times ${c}`, `(${a} + ${b}) \\times ${c}`] },
       { id: 'somme_prod', ph: (a, b, c) => `la somme de ${a} et du produit de ${b} par ${c}`, tex: (a, b, c) => `${a} + ${b} \\times ${c}`, v: (a, b, c) => a + b * c, bad: (a, b, c) => [`(${a} + ${b}) \\times ${c}`, `${a} \\times ${b} + ${c}`, `${a} + ${b} + ${c}`] },
@@ -666,7 +652,6 @@ _h5_gen5N1(t, fam) {
         _v: { k: '5N1.miss', a, b, c, res, form: 2 }
       });
     }
-    // parenth_place
     let a, b, c, d, vals;
     const forms = [
       (a, b, c, d) => [`${a} + ${b} \\times ${c} - ${d}`, a + b * c - d],
@@ -686,3 +671,4 @@ _h5_gen5N1(t, fam) {
     }, `$${texK}$`, forms.filter((f, i) => i !== k).map(f => `$${f(a, b, c, d)[0]}$`));
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["5N1"] = true;

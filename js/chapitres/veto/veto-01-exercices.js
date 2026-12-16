@@ -1,0 +1,1992 @@
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/vetoGenerators.js : ne pas modifier.
+window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
+generateL1_LOG(tier) {
+    return this._L1tag(this._PSA_more('L1LOG', tier) || this._L1LOG_gen(tier));
+  },
+_L1LOG_gen(tier) {
+    if (Math.random() < 0.3) {
+      if (tier === 1) return this._L1LOG_ensembles();
+      if (tier === 2) return this._L1LOG_denombre(2);
+      if (tier === 3) return this._L1LOG_ordres(3);
+      if (tier === 4) return Math.random() < 0.5 ? this._L1LOG_denombre(4) : this._L1LOG_ordres(4);
+    }
+    if (tier === 2 && Math.random() < 0.3) return this._L1LOG_homog();
+    if (tier === 1 && Math.random() < 0.75) return this._L1LOG_neg();
+    if (tier === 3 && Math.random() < 0.8) return this._L1LOG_equiv();
+    if (tier === 4 && Math.random() < 0.8) return this._L1LOG_images();
+    return this._L1LOG_legacy(tier);
+  },
+_L1LOG_legacy(tier) {
+    if (tier === 1) {
+      const variants = [
+        {
+          stmt: "$\\forall x \\in \\mathbb{R}, \\exists y \\in \\mathbb{R}, x + y > 0$",
+          ans: "$\\exists x \\in \\mathbb{R}, \\forall y \\in \\mathbb{R}, x + y \\le 0$",
+          dists: [
+            "$\\forall x \\in \\mathbb{R}, \\forall y \\in \\mathbb{R}, x + y \\le 0$",
+            "$\\exists x \\in \\mathbb{R}, \\exists y \\in \\mathbb{R}, x + y \\le 0$",
+            "$\\exists y \\in \\mathbb{R}, \\forall x \\in \\mathbb{R}, x + y \\le 0$"
+          ],
+          exp: "La négation échange $\\forall$ et $\\exists$ et inverse l'inégalité stricte en inégalité large."
+        },
+        {
+          stmt: "$\\exists x \\in \\mathbb{R}, \\forall y \\in \\mathbb{R}, x \\le y^2$",
+          ans: "$\\forall x \\in \\mathbb{R}, \\exists y \\in \\mathbb{R}, x > y^2$",
+          dists: [
+            "$\\exists x \\in \\mathbb{R}, \\exists y \\in \\mathbb{R}, x > y^2$",
+            "$\\forall x \\in \\mathbb{R}, \\forall y \\in \\mathbb{R}, x > y^2$",
+            "$\\forall y \\in \\mathbb{R}, \\exists x \\in \\mathbb{R}, x \\ge y^2$"
+          ],
+          exp: "$\\neg(\\exists x, \\forall y, P(x, y)) \\iff \\forall x, \\exists y, \\neg P(x, y)$ avec $\\neg(x \\le y^2) \\iff x > y^2$."
+        },
+        {
+          stmt: "$\\forall \\varepsilon > 0, \\exists \\eta > 0, |x - x_0| < \\eta \\implies |f(x) - f(x_0)| < \\varepsilon$",
+          ans: "$\\exists \\varepsilon > 0, \\forall \\eta > 0, |x - x_0| < \\eta \\text{ et } |f(x) - f(x_0)| \\ge \\varepsilon$",
+          dists: [
+            "$\\exists \\varepsilon > 0, \\exists \\eta > 0, |x - x_0| \\ge \\eta \\implies |f(x) - f(x_0)| \\ge \\varepsilon$",
+            "$\\forall \\varepsilon > 0, \\forall \\eta > 0, |x - x_0| < \\eta \\text{ et } |f(x) - f(x_0)| \\ge \\varepsilon$",
+            "$\\exists \\varepsilon > 0, \\forall \\eta > 0, |x - x_0| \\ge \\eta \\text{ ou } |f(x) - f(x_0)| < \\varepsilon$"
+          ],
+          exp: "La négation de $P \\implies Q$ est $P \\text{ et } \\neg Q$."
+        },
+        {
+          stmt: "$\\forall n \\in \\mathbb{N}, \\exists p \\ge n, p \\text{ est premier}$",
+          ans: "$\\exists n \\in \\mathbb{N}, \\forall p \\ge n, p \\text{ n'est pas premier}$",
+          dists: [
+            "$\\exists n \\in \\mathbb{N}, \\exists p \\ge n, p \\text{ n'est pas premier}$",
+            "$\\forall n \\in \\mathbb{N}, \\forall p \\ge n, p \\text{ n'est pas premier}$",
+            "$\\exists p \\in \\mathbb{N}, \\forall n \\ge p, p \\text{ est premier}$"
+          ],
+          exp: "Échange des quantificateurs et négation de la proposition finale."
+        },
+        {
+          stmt: "$\\exists M > 0, \\forall x \\in E, \\|f(x)\\| \\le M \\|x\\|$",
+          ans: "$\\forall M > 0, \\exists x \\in E, \\|f(x)\\| > M \\|x\\|$",
+          dists: [
+            "$\\forall M > 0, \\forall x \\in E, \\|f(x)\\| > M \\|x\\|$",
+            "$\\exists M > 0, \\exists x \\in E, \\|f(x)\\| > M \\|x\\|$",
+            "$\\forall M \\le 0, \\exists x \\in E, \\|f(x)\\| > M \\|x\\|$"
+          ],
+          exp: "Négation standard d'une assertion bornée $\\exists M, \\forall x$."
+        }
+      ];
+      const pick = this.randChoice(variants);
+      return this.makeMcq(
+        'L1-LOG', 1, "Négation d'une assertion quantifiée",
+        "Manipuler les quantificateurs universel et existentiel",
+        `Quelle est la négation logique exacte de l'assertion : « ${pick.stmt} » ?`,
+        pick.ans, pick.dists,
+        "La négation inverse les quantificateurs et la condition terminale.",
+        "$\\neg(\\forall x, P(x)) \\iff \\exists x, \\neg P(x)$.",
+        `La négation est : ${pick.ans}. ${pick.exp}`
+      );
+    } else if (tier === 2) {
+      const problemKind = this.randChoice([
+        'inj_false_quad',
+        'inj_false_poly',
+        'inj_false_abs',
+        'inj_true_affine',
+        'inj_true_quad_pos',
+        'inj_true_exp',
+        'inj_true_homo',
+        'surj_false_quad',
+        'surj_false_exp',
+        'surj_false_homo',
+        'surj_false_trig',
+        'surj_true_affine',
+        'surj_true_exp_pos',
+        'surj_true_cube',
+        'bij_affine',
+        'bij_false_quad'
+      ]);
+      if (problemKind === 'inj_false_quad') {
+        const a = this.randChoice([2, 3, 4, 5]);
+        const a2 = a * a;
+        return this.makeMcq(
+          'L1-LOG', 2, "Injectivité d'un polynôme du second degré",
+          "Démontrer la non-injectivité à l'aide d'un contre-exemple",
+          `Soit l'application $f : \\mathbb{R} \\to \\mathbb{R}$ définie par $f(x) = x^2 - ${a2}$. L'application $f$ est-elle injective ?`,
+          `Non, car $f(-${a}) = f(${a}) = 0$ avec $-${a} \\neq ${a}$`,
+          [
+            `Oui, car $\\forall x \\in \\mathbb{R}, f(x) \\ge -${a2}$`,
+            `Non, car la fonction ne s'annule pas sur $\\mathbb{R}$`,
+            `Oui, car tout réel admet au moins un antécédent`
+          ],
+          "Rappel : $f$ est injective si $\\forall x, x' \\in \\mathbb{R}, f(x) = f(x') \\implies x = x'$.",
+          `Calcule les images de $${a}$ et de $-${a}$ par $f$.`,
+          `Pour prouver qu'une application n'est pas injective, il suffit d'exhiber deux antécédents distincts ayant la même image (contre-exemple). Ici, $f(-${a}) = (-${a})^2 - ${a2} = 0$ et $f(${a}) = ${a}^2 - ${a2} = 0$. Comme $-${a} \\neq ${a}$ et $f(-${a}) = f(${a})$, l'application $f$ n'est pas injective.`
+        );
+      } else if (problemKind === 'inj_false_poly') {
+        const k = this.randChoice([1, 2, 3]);
+        const twoK = 2 * k;
+        return this.makeMcq(
+          'L1-LOG', 2, "Injectivité d'une fonction polynomiale",
+          "Rechercher deux antécédents distincts pour une même image",
+          `Soit l'application $f : \\mathbb{R} \\to \\mathbb{R}$ définie par $f(x) = x^2 - ${twoK}x$. L'application $f$ est-elle injective ?`,
+          `Non, car $f(0) = f(${twoK}) = 0$ avec $0 \\neq ${twoK}$`,
+          [
+            `Oui, car pour tout $x \\neq x'$, $f(x) \\neq f(x')$`,
+            `Oui, car le discriminant $\\Delta > 0$`,
+            `Non, car la dérivée ne s'annule jamais`
+          ],
+          "Résous l'équation $f(x) = 0$ pour chercher plusieurs antécédents de $0$.",
+          `Factorise par $x$ : $x(x - ${twoK}) = 0$.`,
+          `On a $f(x) = x(x - ${twoK})$. Les réels $0$ et $${twoK}$ sont deux antécédents distincts de $0$ ($f(0) = f(${twoK}) = 0$). Comme $0 \\neq ${twoK}$, l'application n'est pas injective.`
+        );
+      } else if (problemKind === 'inj_false_abs') {
+        const c = this.randChoice([1, 2, 3, 4]);
+        const x1 = c - 1;
+        const x2 = c + 1;
+        return this.makeMcq(
+          'L1-LOG', 2, "Injectivité et valeur absolue",
+          "Tester l'injectivité d'une fonction avec valeur absolue",
+          `Soit l'application $f : \\mathbb{R} \\to \\mathbb{R}$ définie par $f(x) = |x - ${c}|$. L'application $f$ est-elle injective ?`,
+          `Non, car $f(${x1}) = f(${x2}) = 1$ avec $${x1} \\neq ${x2}$`,
+          [
+            `Oui, car une valeur absolue est toujours positive ou nulle`,
+            `Oui, car $f(x) = 0 \\implies x = ${c}$`,
+            `Non, car $f$ n'est pas dérivable en $x = ${c}$`
+          ],
+          `Évalue la fonction $f$ pour deux réels situés symétriquement par rapport à ${c}.`,
+          `Compare les valeurs de $f(${x1})$ et $f(${x2})$.`,
+          `On a $f(${x1}) = |${x1} - ${c}| = |-1| = 1$ et $f(${x2}) = |${x2} - ${c}| = |1| = 1$. Deux éléments distincts (${x1} et ${x2}) ont la même image $1$ : l'application n'est donc pas injective.`
+        );
+      } else if (problemKind === 'inj_true_affine') {
+        const a = this.randChoice([2, 3, 4, 5]);
+        const b = this.randChoice([-5, -3, 1, 3, 7]);
+        const sign = b >= 0 ? `+ ${b}` : `- ${Math.abs(b)}`;
+        return this.makeMcq(
+          'L1-LOG', 2, "Injectivité d'une fonction affine",
+          "Appliquer la définition formelle de l'injectivité",
+          `Soit l'application $f : \\mathbb{R} \\to \\mathbb{R}$ définie par $f(x) = ${a}x ${sign}$. L'application $f$ est-elle injective ?`,
+          `Oui, car $\\forall x, x' \\in \\mathbb{R}, f(x) = f(x') \\implies ${a}x = ${a}x' \\implies x = x'$`,
+          [
+            `Non, car $f(0) = ${b}$`,
+            `Non, car sa droite représentative coupe les axes de coordonnées`,
+            `Oui, car elle ne prend que des valeurs positives`
+          ],
+          "Pars de l'égalité $f(x) = f(x')$ et résous en isolant $x$ et $x'$.",
+          `Simplifie la constante des deux côtés, puis divise par le coefficient directeur $${a} \\neq 0$.`,
+          `Soient $x, x' \\in \\mathbb{R}$ tels que $f(x) = f(x')$. Alors $${a}x ${sign} = ${a}x' ${sign} \\iff ${a}x = ${a}x'$. Comme $${a} \\neq 0$, on obtient directement $x = x'$. L'application est donc injective.`
+        );
+      } else if (problemKind === 'inj_true_quad_pos') {
+        const c = this.randChoice([1, 2, 4]);
+        return this.makeMcq(
+          'L1-LOG', 2, "Injectivité sur un domaine restreint",
+          "Vérifier l'injectivité en tenant compte de l'ensemble de départ",
+          `Soit l'application $f : [0 ; +\\infty[ \\to \\mathbb{R}$ définie par $f(x) = x^2 + ${c}$. L'application $f$ est-elle injective ?`,
+          `Oui, car sur $[0 ; +\\infty[$, $x^2 + ${c} = x'^2 + ${c} \\implies x^2 = x'^2 \\implies x = x'$`,
+          [
+            `Non, car $f(-1) = f(1)$`,
+            `Non, car $f(x) \\ge ${c}$ pour tout $x$`,
+            `Non, car la dérivée s'annule en $x = 0$`
+          ],
+          "Attention à l'ensemble de départ : les antécédents doivent appartenir à $[0 ; +\\infty[$ !",
+          "Sur $\\mathbb{R}_+$, deux réels qui ont le même carré sont nécessairement égaux.",
+          `Soient $x, x' \\in [0 ; +\\infty[$ tels que $f(x) = f(x')$. Alors $x^2 + ${c} = x'^2 + ${c} \\iff x^2 = x'^2$. Comme $x \\ge 0$ et $x' \\ge 0$, la seule solution est $x = x'$ (la solution négative $-x'$ n'appartient pas au domaine $[0 ; +\\infty[$). L'application est donc injective sur son domaine de définition.`
+        );
+      } else if (problemKind === 'inj_true_exp') {
+        const k = this.randChoice([2, 3]);
+        return this.makeMcq(
+          'L1-LOG', 2, "Injectivité de la fonction exponentielle",
+          "Exploiter la stricte monotonie pour établir l'injectivité",
+          `Soit l'application $f : \\mathbb{R} \\to \\mathbb{R}$ définie par $f(x) = e^{${k}x + 1}$. L'application $f$ est-elle injective ?`,
+          `Oui, car $e^{${k}x+1} = e^{${k}x'+1} \\implies ${k}x+1 = ${k}x'+1 \\implies x = x'$`,
+          [
+            `Non, car $e^x > 0$ pour tout réel $x$`,
+            `Non, car $f(0) = e \\neq 0$`,
+            `Oui, car l'image réciproque de $\\mathbb{R}$ est vide`
+          ],
+          "Applique la fonction logarithme népérien $\\ln$ de part et d'autre de l'égalité $f(x) = f(x')$.",
+          "La fonction exponentielle est strictement croissante sur $\\mathbb{R}$.",
+          `Soient $x, x' \\in \\mathbb{R}$ tels que $f(x) = f(x')$. Alors $e^{${k}x+1} = e^{${k}x'+1}$. En appliquant $\\ln$ (strictement croissante sur $\\mathbb{R}_+^*$) : $${k}x+1 = ${k}x'+1 \\iff ${k}x = ${k}x' \\iff x = x'$. L'application est donc injective.`
+        );
+      } else if (problemKind === 'inj_true_homo') {
+        const a = this.randChoice([2, 3, 5]);
+        const b = this.randChoice([1, 2, 4]);
+        const d = this.randChoice([1, 2, 3]);
+        const expr = `f(x) = \\frac{${a}x + ${b}}{x - ${d}}`;
+        return this.makeMcq(
+          'L1-LOG', 2, "Injectivité d'une fonction rationnelle",
+          "Démontrer l'injectivité par produit en croix",
+          `Soit l'application $f : \\mathbb{R} \\setminus \\{${d}\\} \\to \\mathbb{R}$ définie par $${expr}$. L'application $f$ est-elle injective ?`,
+          `Oui, car $f(x) = f(x') \\implies (${a}x + ${b})(x' - ${d}) = (${a}x' + ${b})(x - ${d}) \\implies x = x'$`,
+          [
+            `Non, car le dénominateur s'annule en $x = ${d}$`,
+            `Non, car $f(0) = ${this.frac(-b, d)}$`,
+            `Oui, car la fonction est bornée sur son domaine`
+          ],
+          "Pars de l'égalité $f(x) = f(x')$ et effectue le produit en croix.",
+          "Développe et simplifie les termes de plus haut degré $xx'$.",
+          `En posant $f(x) = f(x')$, le produit en croix donne $(${a}x + ${b})(x' - ${d}) = (${a}x' + ${b})(x - ${d})$. En développant : $${a}xx' - ${a*d}x + ${b === 1 ? '' : b}x' - ${b*d} = ${a}xx' - ${a*d}x' + ${b === 1 ? '' : b}x - ${b*d}$. Les termes $${a}xx'$ et $-${b*d}$ s'annulent : $(${a*d + b})x' = (${a*d + b})x$. Comme $${a*d + b} \\neq 0$, on obtient $x = x'$. L'application est donc injective.`
+        );
+      } else if (problemKind === 'surj_false_quad') {
+        const c = this.randChoice([0, 1, 2]);
+        const y0 = c - 1;
+        const expr = c === 0 ? 'x^2' : `x^2 + ${c}`;
+        return this.makeMcq(
+          'L1-LOG', 2, "Surjectivité d'un polynôme du second degré",
+          "Identifier un élément de l'ensemble d'arrivée sans antécédent",
+          `Soit l'application $f : \\mathbb{R} \\to \\mathbb{R}$ définie par $f(x) = ${expr}$. L'application $f$ est-elle surjective ?`,
+          `Non, car le réel $${y0}$ n'admet aucun antécédent par $f$ dans $\\mathbb{R}$`,
+          [
+            `Oui, car $f(0) = ${c}$`,
+            `Oui, car l'ensemble de départ est $\\mathbb{R}$ tout entier`,
+            `Non, car la fonction n'est pas continue`
+          ],
+          "Rappel : $f : E \\to F$ est surjective si $\\forall y \\in F, \\exists x \\in E, y = f(x)$.",
+          `Regarde les valeurs possibles de $x^2$ : un carré dans $\\mathbb{R}$ est toujours positif ou nul.`,
+          `Pour tout $x \\in \\mathbb{R}$, $x^2 \\ge 0$, donc $f(x) \\ge ${c}$. L'équation $f(x) = ${y0}$ équivaut à $x^2 = ${y0 - c} < 0$, ce qui n'admet aucune solution réelle. Le réel $${y0} \\in \\mathbb{R}$ n'a donc aucun antécédent par $f$. L'application n'est pas surjective.`
+        );
+      } else if (problemKind === 'surj_false_exp') {
+        return this.makeMcq(
+          'L1-LOG', 2, "Surjectivité de la fonction exponentielle",
+          "Comparer l'image de la fonction à l'ensemble d'arrivée",
+          "Soit l'application $f : \\mathbb{R} \\to \\mathbb{R}$ définie par $f(x) = e^x$. L'application $f$ est-elle surjective ?",
+          "Non, car aucun réel négatif ou nul (par exemple $-1$) n'a d'antécédent dans $\\mathbb{R}$",
+          [
+            "Oui, car pour tout réel $y > 0$, $\\ln(y)$ est un antécédent",
+            "Oui, car la fonction exponentielle est strictement croissante",
+            "Non, car $f(0) = 1 \\neq 0$"
+          ],
+          "Vérifie si tous les éléments de l'ensemble d'arrivée $\\mathbb{R}$ peuvent être atteints par $e^x$.",
+          "Quel est le signe de $e^x$ pour n'importe quel réel $x$ ?",
+          "L'ensemble d'arrivée spécifié est $\\mathbb{R}$. Or pour tout $x \\in \\mathbb{R}$, $e^x > 0$. Les réels $y \\le 0$ (comme $y = -1$) ne possèdent aucun antécédent dans $\\mathbb{R}$ car l'équation $e^x = -1$ n'a pas de solution. L'ensemble image est $f(\\mathbb{R}) = ]0 ; +\\infty[ \\neq \\mathbb{R}$, donc $f$ n'est pas surjective."
+        );
+      } else if (problemKind === 'surj_false_homo') {
+        const a = this.randChoice([2, 3, 4]);
+        const b = this.randChoice([1, 3, 5]);
+        return this.makeMcq(
+          'L1-LOG', 2, "Surjectivité d'une fonction homographique",
+          "Trouver la valeur interdite de l'ensemble image",
+          `Soit l'application $f : \\mathbb{R} \\setminus \\{1\\} \\to \\mathbb{R}$ définie par $f(x) = \\frac{${a}x + ${b}}{x - 1}$. L'application $f$ est-elle surjective ?`,
+          `Non, car le réel $${a}$ n'admet aucun antécédent par $f$ dans $\\mathbb{R} \\setminus \\{1\\}$`,
+          [
+            "Oui, car la fonction est injective",
+            "Oui, car le numérateur ne s'annule pas en $1$",
+            "Non, car $1$ n'appartient pas à l'ensemble de départ"
+          ],
+          `Tente de résoudre l'équation $f(x) = ${a}$ pour trouver un antécédent éventuel.`,
+          `Que devient l'égalité en multipliant par $(x - 1)$ ?`,
+          `Pour tout $x \\neq 1$, $f(x) = ${a} \\iff \\frac{${a}x + ${b}}{x - 1} = ${a} \\iff ${a}x + ${b} = ${a}x - ${a} \\iff ${b} = -${a}$. Comme $${b} \\neq -${a}$, cette équation n'a aucune solution. Ainsi le réel $${a} \\in \\mathbb{R}$ n'admet aucun antécédent par $f$. L'image de $f$ est $\\mathbb{R} \\setminus \\{${a}\\}$, donc $f$ n'est pas surjective de $\\mathbb{R} \\setminus \\{1\\}$ dans $\\mathbb{R}$.`
+        );
+      } else if (problemKind === 'surj_false_trig') {
+        return this.makeMcq(
+          'L1-LOG', 2, "Surjectivité d'une fonction trigonométrique",
+          "Déterminer si l'ensemble image recouvre le codomaine",
+          "Soit l'application $f : \\mathbb{R} \\to \\mathbb{R}$ définie par $f(x) = \\cos(x)$. L'application $f$ est-elle surjective ?",
+          "Non, car tout réel strictement supérieur à $1$ (par exemple $2$) n'a aucun antécédent",
+          [
+            "Oui, car la fonction cosinus est périodique de période $2\\pi$",
+            "Oui, car $\\cos(0) = 1$",
+            "Non, car la fonction cosinus est paire"
+          ],
+          "Quelles sont les bornes de la fonction cosinus sur $\\mathbb{R}$ ?",
+          "L'image de $\\mathbb{R}$ par la fonction cosinus est le segment $[-1 ; 1]$.",
+          "Pour tout $x \\in \\mathbb{R}$, on a $-1 \\le \\cos(x) \\le 1$. L'ensemble d'arrivée est $\\mathbb{R}$. Un élément tel que $y = 2$ n'a aucun antécédent réel car l'équation $\\cos(x) = 2$ n'admet aucune solution dans $\\mathbb{R}$. L'application n'est donc pas surjective."
+        );
+      } else if (problemKind === 'surj_true_affine') {
+        const a = this.randChoice([2, 3, 4, 5]);
+        const b = this.randChoice([-4, -2, 3, 5]);
+        const sign = b >= 0 ? `+ ${b}` : `- ${Math.abs(b)}`;
+        const invSign = b >= 0 ? `- ${b}` : `+ ${Math.abs(b)}`;
+        return this.makeMcq(
+          'L1-LOG', 2, "Surjectivité d'une application affine",
+          "Résoudre formellement l'équation $y = f(x)$",
+          `Soit l'application $f : \\mathbb{R} \\to \\mathbb{R}$ définie par $f(x) = ${a}x ${sign}$. L'application $f$ est-elle surjective ?`,
+          `Oui, car pour tout $y \\in \\mathbb{R}$, $x = \\frac{y ${invSign}}{${a}} \\in \\mathbb{R}$ est un antécédent de $y$`,
+          [
+            "Non, car la fonction n'est pas bornée",
+            "Oui, mais uniquement pour les réels $y > 0$",
+            `Non, car $f(0) = ${b} \\neq 0$`
+          ],
+          "Soit $y \\in \\mathbb{R}$. Résous l'équation $y = f(x)$ d'inconnue $x$.",
+          `Isole $x$ : $${a}x = y ${invSign}$.`,
+          `Soit $y \\in \\mathbb{R}$ quelconque. On résout $y = ${a}x ${sign} \\iff ${a}x = y ${invSign} \\iff x = \\frac{y ${invSign}}{${a}}$. Comme $${a} \\neq 0$, ce réel $x$ existe toujours et appartient bien à l'ensemble de départ $\\mathbb{R}$. Tout réel de l'ensemble d'arrivée admet donc au moins un antécédent : $f$ est surjective.`
+        );
+      } else if (problemKind === 'surj_true_exp_pos') {
+        return this.makeMcq(
+          'L1-LOG', 2, "Surjectivité sur un codomaine restreint",
+          "Calculer un antécédent explicite selon le codomaine",
+          "Soit l'application $f : \\mathbb{R} \\to ]0 ; +\\infty[$ définie par $f(x) = e^x$. L'application $f$ est-elle surjective ?",
+          "Oui, car tout réel $y \\in ]0 ; +\\infty[$ admet pour antécédent $x = \\ln(y) \\in \\mathbb{R}$",
+          [
+            "Non, car $-1$ n'a pas d'antécédent",
+            "Non, car la fonction exponentielle ne s'annule jamais",
+            "Oui, uniquement pour $y \\ge 1$"
+          ],
+          "Prends garde à l'ensemble d'arrivée : il s'agit ici de $]0 ; +\\infty[$, et non de $\\mathbb{R}$ !",
+          "Pour tout $y > 0$, quelle fonction permet de résoudre $e^x = y$ ?",
+          "L'ensemble d'arrivée est $]0 ; +\\infty[$. Pour tout $y \\in ]0 ; +\\infty[$, l'équation $e^x = y$ admet pour unique solution $x = \\ln(y)$. Comme la fonction $\\ln$ est définie sur tout $]0 ; +\\infty[$, tout élément de l'ensemble d'arrivée possède un antécédent bien défini dans $\\mathbb{R}$. L'application est donc surjective."
+        );
+      } else if (problemKind === 'surj_true_cube') {
+        const c = this.randChoice([1, 2, 7]);
+        return this.makeMcq(
+          'L1-LOG', 2, "Surjectivité de la fonction cube",
+          "Justifier l'existence d'antécédents sur $\\mathbb{R}$ tout entier",
+          `Soit l'application $f : \\mathbb{R} \\to \\mathbb{R}$ définie par $f(x) = x^3 - ${c}$. L'application $f$ est-elle surjective ?`,
+          `Oui, car tout réel $y \\in \\mathbb{R}$ admet pour antécédent $x = \\sqrt[3]{y + ${c}} \\in \\mathbb{R}$`,
+          [
+            "Non, car un cube ne peut pas être strictement négatif",
+            "Non, car la dérivée de $f$ s'annule en $0$",
+            `Oui, uniquement pour les réels $y \\ge ${c}$`
+          ],
+          `Soit $y \\in \\mathbb{R}$. Résous l'équation $y = x^3 - ${c}$ d'inconnue $x$.`,
+          "La fonction racine cubique est définie sur $\\mathbb{R}$ tout entier (y compris pour les réels négatifs).",
+          `Soit $y \\in \\mathbb{R}$. L'équation $x^3 - ${c} = y$ équivaut à $x^3 = y + ${c}$. Tout réel admet une unique racine cubique dans $\\mathbb{R}$ : $x = \\sqrt[3]{y + ${c}}$. Ce réel $x$ existe toujours dans $\\mathbb{R}$. Tout élément de l'ensemble d'arrivée admet donc au moins un antécédent : $f$ est surjective.`
+        );
+      } else if (problemKind === 'bij_affine') {
+        const a = this.randChoice([2, 3, 5]);
+        const b = this.randChoice([-3, 1, 4]);
+        const sign = b >= 0 ? `+ ${b}` : `- ${Math.abs(b)}`;
+        const invSign = b >= 0 ? `- ${b}` : `+ ${Math.abs(b)}`;
+        return this.makeMcq(
+          'L1-LOG', 2, "Bijectivité d'une application",
+          "Vérifier conjointement l'injectivité et la surjectivité",
+          `Soit l'application $f : \\mathbb{R} \\to \\mathbb{R}$ définie par $f(x) = ${a}x ${sign}$. L'application $f$ est-elle bijective ?`,
+          "Oui, car elle est à la fois injective et surjective (chaque réel admet un unique antécédent)",
+          [
+            "Non, car elle est injective mais non surjective",
+            "Non, car elle est surjective mais non injective",
+            `Non, car $f(0) = ${b} \\neq 0$`
+          ],
+          "Une application est bijective si et seulement si tout élément du codomaine admet exactement un antécédent.",
+          "Vérifie si l'équation $f(x) = y$ possède une unique solution pour tout $y \\in \\mathbb{R}$.",
+          `Pour tout $y \\in \\mathbb{R}$, l'équation $${a}x ${sign} = y$ admet pour unique solution $x = \\frac{y ${invSign}}{${a}} \\in \\mathbb{R}$. Comme tout élément de l'ensemble d'arrivée admet un unique antécédent dans l'ensemble de départ, l'application $f$ est bijective.`
+        );
+      } else {
+        return this.makeMcq(
+          'L1-LOG', 2, "Bijectivité et contre-exemples",
+          "Tester les conditions d'injectivité et de surjectivité",
+          "Soit l'application $f : \\mathbb{R} \\to \\mathbb{R}$ définie par $f(x) = x^2$. L'application $f$ est-elle bijective ?",
+          "Non, car elle n'est ni injective (ex: $f(-1) = f(1)$) ni surjective ($-1$ n'a pas d'antécédent)",
+          [
+            "Oui, car $\\forall x \\in \\mathbb{R}, f(x) \\ge 0$",
+            "Elle est injective mais non surjective",
+            "Elle est surjective mais non injective"
+          ],
+          "Vérifie l'injectivité avec $1$ et $-1$, et vérifie la surjectivité avec $-1$.",
+          "Pour être bijective, l'application doit satisfaire les deux propriétés simultanément.",
+          "D'une part, $f(-1) = 1$ et $f(1) = 1$ avec $-1 \\neq 1$, donc $f$ n'est pas injective. D'autre part, pour $y = -1$, l'équation $x^2 = -1$ n'a aucune solution réelle, donc $f$ n'est pas surjective. Comme elle n'est ni injective ni surjective, elle n'est pas bijective."
+        );
+      }
+    } else if (tier === 3) {
+      const n = this.randChoice([3, 4, 5, 6, 7, 8, 9, 11]);
+      return this.makeMcq(
+        'L1-LOG', 3, "Relation d'équivalence et ensemble quotient",
+        "Calculer le cardinal d'un ensemble quotient fini",
+        `Sur $\\mathbb{Z}$, la relation $x \\mathcal{R} y \\iff x \\equiv y \\pmod{${n}}$ est une relation d'équivalence. Combien y a-t-il d'éléments dans le quotient $\\mathbb{Z}/${n}\\mathbb{Z}$ ?`,
+        `$${n}$`,
+        [`$${n - 1}$`, "Une infinité", "$1$"],
+        `Le reste de la division euclidienne par ${n} ne prend qu'un nombre fini de valeurs.`,
+        `Les classes sont $\\bar{0}, \\bar{1}, \\dots, \\overline{${n-1}}$.`,
+        `Tout entier admet un unique reste $r \\in \\{0, 1, \\dots, ${n-1}\\}$ modulo ${n}. Il y a donc exactement ${n} classes d'équivalence disjointes, d'où $|\\mathbb{Z}/${n}\\mathbb{Z}| = ${n}$.`
+      );
+    } else {
+      const variant = this.randChoice([
+        {
+          q: "Que vaut l'image réciproque de l'intersection : $f^{-1}(A \\cap B)$ ?",
+          ans: "$f^{-1}(A) \\cap f^{-1}(B)$",
+          dists: ["$f^{-1}(A) \\cup f^{-1}(B)$", "$f^{-1}(A) \\setminus f^{-1}(B)$", "$\\emptyset$"],
+          exp: "$x \\in f^{-1}(A \\cap B) \\iff f(x) \\in A \\text{ et } f(x) \\in B \\iff x \\in f^{-1}(A) \\cap f^{-1}(B)$."
+        },
+        {
+          q: "Que vaut l'image réciproque de la réunion : $f^{-1}(A \\cup B)$ ?",
+          ans: "$f^{-1}(A) \\cup f^{-1}(B)$",
+          dists: ["$f^{-1}(A) \\cap f^{-1}(B)$", "$f(A) \\cup f(B)$", "$A \\cup B$"],
+          exp: "$x \\in f^{-1}(A \\cup B) \\iff f(x) \\in A \\text{ ou } f(x) \\in B \\iff x \\in f^{-1}(A) \\cup f^{-1}(B)$."
+        },
+        {
+          q: "Que vaut l'image réciproque du complémentaire : $f^{-1}(F \\setminus B)$ pour $B \\subset F$ ?",
+          ans: "$E \\setminus f^{-1}(B)$",
+          dists: ["$f^{-1}(F) \\setminus B$", "$E \\cap f(B)$", "$\\emptyset$"],
+          exp: "$x \\in f^{-1}(F \\setminus B) \\iff f(x) \\notin B \\iff x \\notin f^{-1}(B) \\iff x \\in E \\setminus f^{-1}(B)$."
+        }
+      ]);
+      return this.makeMcq(
+        'L1-LOG', 4, "Image réciproque et opérations ensemblistes",
+        "Démontrer des identités ensemblistes formelles",
+        `Soit $f : E \\to F$ une application, et $A, B \\subset F$. ${variant.q}`,
+        variant.ans, variant.dists,
+        "Reviens à la définition formelle de l'image réciproque $x \\in f^{-1}(S) \\iff f(x) \\in S$.",
+        "Applique les connecteurs logiques « et » / « ou » sur les appartenances.",
+        variant.exp
+      );
+    }
+  },
+_L1LOG_ensembles() {
+    const fam = this.randChoice(['ops', 'ops', 'morgan', 'card']);
+    if (fam === 'card') {
+      const i = this.randInt(2, 12);
+      const a = i + this.randInt(3, 20);
+      const b = i + this.randInt(3, 20);
+      const u = a + b - i;
+      const C = (v) => `$${v}$`;
+      if (this.randInt(0, 1) === 0) {
+        return this._L1x(this.makeMcq(
+          'L1-LOG', 1, "Cardinal d'une réunion",
+          'Utiliser $|A \\cup B| = |A| + |B| - |A \\cap B|$',
+          `Soient $A$ et $B$ deux ensembles finis tels que $|A| = ${a}$, $|B| = ${b}$ et $|A \\cap B| = ${i}$. Combien $A \\cup B$ contient-il d'éléments ?`,
+          C(u),
+          [C(a + b), C(a + b + i), C(a + b - 2 * i), C(Math.max(a, b))],
+          'Les éléments de $A \\cap B$ sont comptés deux fois dans $|A| + |B|$.',
+          `Calcule $|A| + |B| = ${a + b}$, puis corrige le double comptage.`,
+          `$|A \\cup B| = |A| + |B| - |A \\cap B| = ${a} + ${b} - ${i} = ${u}$.`
+        ), String(u), 'Saisir le nombre demandé (nombre entier).');
+      }
+      const N = u + this.randInt(2, 15);
+      const r = N - u;
+      return this._L1x(this.makeMcq(
+        'L1-LOG', 1, "Cardinal du complémentaire d'une réunion",
+        'Combiner cardinal d\'une réunion et complémentaire',
+        `Soit $E$ un ensemble fini à $${N}$ éléments, et $A$, $B$ deux parties de $E$ telles que $|A| = ${a}$, $|B| = ${b}$ et $|A \\cap B| = ${i}$. Combien le complémentaire de $A \\cup B$ dans $E$ contient-il d'éléments ?`,
+        C(r),
+        [C(u), C(N - i), C(N - a), C(N - b), C(r + 2 * i)].filter((s) => +s.slice(1, -1) >= 0),
+        'Calcule d\'abord $|A \\cup B|$, puis retranche ce cardinal de celui de $E$.',
+        `$|A \\cup B| = ${a} + ${b} - ${i}$ ; il reste à le soustraire à $${N}$.`,
+        `$|A \\cup B| = ${a} + ${b} - ${i} = ${u}$, donc le complémentaire contient $${N} - ${u} = ${r}$ éléments.`
+      ), String(r), 'Saisir le nombre demandé (nombre entier).');
+    }
+    const n = this.randInt(6, 9);
+    const E = Array.from({ length: n }, (_, k) => k + 1);
+    const part = () => this.pickDistinct(E, this.randInt(3, n - 2)).sort((x, y) => x - y);
+    const A = part();
+    let B = part();
+    for (let guard = 0; guard < 30 && A.join() === B.join(); guard++) B = part();
+    const inter = (X, Y) => X.filter((x) => Y.includes(x));
+    const minus = (X, Y) => X.filter((x) => !Y.includes(x));
+    const union = (X, Y) => E.filter((x) => X.includes(x) || Y.includes(x));
+    const compl = (X) => minus(E, X);
+    const tex = (X) => (X.length ? `\\{${X.join(', ')}\\}` : '\\varnothing');
+    const S = (X) => `$${tex(X)}$`;
+    const setup = `Dans $E = \\{1, 2, \\dots, ${n}\\}$, on considère $A = ${tex(A)}$ et $B = ${tex(B)}$.`;
+    const UAB = union(A, B);
+    const IAB = inter(A, B);
+    const CA = compl(A);
+    const CB = compl(B);
+    if (fam === 'morgan') {
+      const isUnion = this.randInt(0, 1) === 0;
+      const target = isUnion ? '\\overline{A \\cup B}' : '\\overline{A \\cap B}';
+      const ans = compl(isUnion ? UAB : IAB);
+      const wrong = isUnion ? union(CA, CB) : inter(CA, CB);
+      return this.makeMcq(
+        'L1-LOG', 1, 'Lois de De Morgan sur un exemple',
+        'Appliquer les lois de De Morgan',
+        `${setup} On note $\\overline{X}$ le complémentaire de $X$ dans $E$. Déterminer $${target}$.`,
+        S(ans),
+        [wrong, UAB, IAB, CA, CB, E, []].map(S),
+        isUnion ? 'Applique la loi de De Morgan : $\\overline{A \\cup B} = \\overline{A} \\cap \\overline{B}$.' : 'Applique la loi de De Morgan : $\\overline{A \\cap B} = \\overline{A} \\cup \\overline{B}$.',
+        `On a $\\overline{A} = ${tex(CA)}$ ; détermine $\\overline{B}$ de la même façon.`,
+        `$\\overline{A} = ${tex(CA)}$ et $\\overline{B} = ${tex(CB)}$. Par la loi de De Morgan, $${target} = ${isUnion ? '\\overline{A} \\cap \\overline{B}' : '\\overline{A} \\cup \\overline{B}'} = ${tex(ans)}$.`
+      );
+    }
+    const op = this.randChoice([
+      { t: 'A \\cup B', v: UAB, d: 'les éléments appartenant à $A$ ou à $B$' },
+      { t: 'A \\cap B', v: IAB, d: 'les éléments appartenant à la fois à $A$ et à $B$' },
+      { t: 'A \\setminus B', v: minus(A, B), d: 'les éléments de $A$ qui ne sont pas dans $B$' },
+      { t: 'B \\setminus A', v: minus(B, A), d: 'les éléments de $B$ qui ne sont pas dans $A$' }
+    ]);
+    return this.makeMcq(
+      'L1-LOG', 1, 'Opérations ensemblistes sur un ensemble fini',
+      'Calculer réunion, intersection et différence',
+      `${setup} Déterminer $${op.t}$.`,
+      S(op.v),
+      [UAB, IAB, minus(A, B), minus(B, A), CA, CB, E].map(S),
+      `Reviens à la définition de $${op.t}$ avec les connecteurs « et », « ou », « non ».`,
+      `Passe en revue les éléments de $E$ : on cherche ${op.d}.`,
+      `Par définition, $${op.t}$ est formé par ${op.d}, donc $${op.t} = ${tex(op.v)}$.`
+    );
+  },
+_L1LOG_denombre(tier) {
+    const V = (v) => `$${v}$`;
+    const fact = (k) => (k <= 1 ? 1 : k * fact(k - 1));
+    const arr = (n, p) => { let r = 1; for (let j = 0; j < p; j++) r *= n - j; return r; };
+    const comb = (n, p) => (p < 0 || p > n ? 0 : Math.round(arr(n, p) / fact(p)));
+    const prod = (n, p) => Array.from({ length: p }, (_, j) => n - j).join(' \\times ');
+    const done = (q, v) => this._L1x(q, String(v), 'Saisir le nombre demandé (nombre entier).');
+    if (tier === 2) {
+      const fam = this.randChoice(['apps', 'codes', 'inj', 'mots', 'parties_p', 'comite', 'parties']);
+      if (fam === 'apps' || fam === 'codes') {
+        const n = this.randInt(2, 6);
+        const p = this.randInt(2, 4);
+        const isApps = fam === 'apps';
+        const v = n ** p;
+        return done(this.makeMcq(
+          'L1-LOG', 2, isApps ? "Nombre d'applications entre ensembles finis" : 'Nombre de listes avec répétitions',
+          isApps ? 'Utiliser $|F^E| = |F|^{|E|}$' : 'Reconnaître une liste avec répétitions',
+          isApps
+            ? `Soient $E$ et $F$ deux ensembles finis avec $|E| = ${p}$ et $|F| = ${n}$. Combien existe-t-il d'applications de $E$ dans $F$ ?`
+            : `On forme des codes de $${p}$ symboles, chacun choisi parmi $${n}$ symboles, les répétitions étant autorisées. Combien de codes peut-on former ?`,
+          V(v),
+          [V(p ** n), V(n * p), V(n + p), V(fact(n)), V(comb(n + p, p))],
+          isApps ? 'Pour définir une application, on choisit indépendamment l\'image de chaque élément de $E$.' : 'Chaque position du code est remplie indépendamment des autres.',
+          isApps ? `Chacun des $${p}$ éléments de $E$ a $${n}$ images possibles.` : `Chacune des $${p}$ positions admet $${n}$ choix.`,
+          `Par le principe multiplicatif, il y a $${n}^{${p}} = ${v}$ ${isApps ? 'applications' : 'codes'}.`
+        ), v);
+      }
+      if (fam === 'inj' || fam === 'mots') {
+        const n = this.randInt(4, 8);
+        const p = this.randInt(2, Math.min(4, n));
+        const v = arr(n, p);
+        const isInj = fam === 'inj';
+        return done(this.makeMcq(
+          'L1-LOG', 2, isInj ? 'Nombre d\'injections entre ensembles finis' : 'Listes sans répétition (arrangements)',
+          isInj ? 'Dénombrer les injections de $E$ dans $F$' : 'Reconnaître un arrangement',
+          isInj
+            ? `Soient $E$ et $F$ deux ensembles finis avec $|E| = ${p}$ et $|F| = ${n}$. Combien existe-t-il d'applications injectives de $E$ dans $F$ ?`
+            : `On forme des mots de $${p}$ lettres distinctes à partir d'un alphabet de $${n}$ lettres. Combien de mots peut-on former ?`,
+          V(v),
+          [V(n ** p), V(comb(n, p)), V(fact(n)), V(fact(p)), V(n * p)],
+          isInj ? 'Choisis successivement l\'image de chaque élément de $E$ : les images doivent être distinctes.' : 'L\'ordre des lettres compte et chaque lettre sert au plus une fois.',
+          `Le premier choix offre $${n}$ possibilités, le suivant $${n - 1}$, et ainsi de suite.`,
+          `Il y a $${prod(n, p)} = ${v}$ ${isInj ? 'injections' : 'mots'}.`
+        ), v);
+      }
+      if (fam === 'parties') {
+        const n = this.randInt(3, 10);
+        const v = 2 ** n;
+        return done(this.makeMcq(
+          'L1-LOG', 2, "Nombre de parties d'un ensemble fini",
+          'Utiliser $|\\mathcal{P}(E)| = 2^{|E|}$',
+          `Combien un ensemble à $${n}$ éléments possède-t-il de parties (y compris l'ensemble vide et l'ensemble entier) ?`,
+          V(v),
+          [V(n * n), V(2 * n), V(fact(n)), V(2 ** (n - 1)), V(v - 1)],
+          'Pour former une partie, on décide pour chaque élément s\'il y appartient ou non.',
+          `Chacun des $${n}$ éléments offre $2$ possibilités.`,
+          `Il y a $2^{${n}} = ${v}$ parties.`
+        ), v);
+      }
+      const n = this.randInt(5, 12);
+      const p = this.randInt(2, Math.min(4, n - 2));
+      const v = comb(n, p);
+      const isSet = fam === 'parties_p';
+      return done(this.makeMcq(
+        'L1-LOG', 2, isSet ? 'Nombre de parties à p éléments' : 'Choix d\'un comité (combinaisons)',
+        isSet ? 'Calculer un coefficient binomial' : 'Reconnaître une combinaison',
+        isSet
+          ? `Combien un ensemble à $${n}$ éléments possède-t-il de parties à $${p}$ éléments ?`
+          : `Dans un groupe de $${n}$ personnes, on forme un comité de $${p}$ membres, sans fonction particulière. Combien de comités différents peut-on former ?`,
+        V(v),
+        [V(arr(n, p)), V(n ** p), V(comb(n, p - 1)), V(fact(p))],
+        isSet ? 'Les éléments d\'une partie ne sont pas ordonnés : on compte des combinaisons $\\binom{n}{p}$.' : 'Dans un comité sans fonction, l\'ordre des membres ne compte pas : on compte des combinaisons $\\binom{n}{p}$.',
+        `Il s'agit de $\\binom{${n}}{${p}} = \\dfrac{${prod(n, p)}}{${p}!}$.`,
+        `$\\binom{${n}}{${p}} = \\dfrac{${prod(n, p)}}{${p}!} = \\dfrac{${arr(n, p)}}{${fact(p)}} = ${v}$.`
+      ), v);
+    }
+    const fam = this.randChoice(['contient', 'evite', 'deux', 'surj2', 'pair', 'binome']);
+    if (fam === 'contient' || fam === 'evite') {
+      const n = this.randInt(6, 12);
+      const p = this.randInt(3, 5);
+      const x = this.randInt(1, n);
+      const con = fam === 'contient';
+      const v = con ? comb(n - 1, p - 1) : comb(n - 1, p);
+      return done(this.makeMcq(
+        'L1-LOG', 4, con ? 'Parties contenant un élément donné' : 'Parties évitant un élément donné',
+        'Se ramener à un dénombrement de parties par bijection',
+        `Combien l'ensemble $\\{1, 2, \\dots, ${n}\\}$ possède-t-il de parties à $${p}$ éléments ${con ? 'contenant' : 'ne contenant pas'} l'élément $${x}$ ?`,
+        V(v),
+        [V(comb(n, p)), V(con ? comb(n - 1, p) : comb(n - 1, p - 1)), V(comb(n, p - 1)), V(p * v)],
+        con ? `Une telle partie est déterminée par ses éléments autres que $${x}$.` : `Une telle partie est une partie de l'ensemble privé de $${x}$.`,
+        con ? `Il reste $${p - 1}$ éléments à choisir parmi les $${n - 1}$ autres.` : `Il faut choisir $${p}$ éléments parmi les $${n - 1}$ éléments restants.`,
+        con
+          ? `La partie est déterminée par ses $${p - 1}$ autres éléments, choisis parmi $${n - 1}$ : il y en a $\\binom{${n - 1}}{${p - 1}} = ${v}$.`
+          : `On choisit $${p}$ éléments parmi les $${n - 1}$ éléments autres que $${x}$ : il y en a $\\binom{${n - 1}}{${p}} = ${v}$.`
+      ), v);
+    }
+    if (fam === 'deux') {
+      const n = this.randInt(7, 12);
+      const p = this.randInt(4, 5);
+      const v = comb(n - 2, p - 2);
+      return done(this.makeMcq(
+        'L1-LOG', 4, 'Parties contenant deux éléments donnés',
+        'Se ramener à un dénombrement de parties par bijection',
+        `Combien l'ensemble $\\{1, 2, \\dots, ${n}\\}$ possède-t-il de parties à $${p}$ éléments contenant à la fois $1$ et $2$ ?`,
+        V(v),
+        [V(comb(n, p)), V(comb(n - 2, p)), V(comb(n - 1, p - 1)), V(comb(n - 2, p - 1))],
+        'Une telle partie est déterminée par ses éléments autres que $1$ et $2$.',
+        `Il reste $${p - 2}$ éléments à choisir parmi les $${n - 2}$ autres.`,
+        `La partie est déterminée par ses $${p - 2}$ autres éléments, choisis parmi $${n - 2}$ : il y en a $\\binom{${n - 2}}{${p - 2}} = ${v}$.`
+      ), v);
+    }
+    if (fam === 'surj2') {
+      const n = this.randInt(3, 10);
+      const v = 2 ** n - 2;
+      return done(this.makeMcq(
+        'L1-LOG', 4, 'Surjections sur un ensemble à deux éléments',
+        'Compter les applications non surjectives et les retirer',
+        `Soit $E$ un ensemble à $${n}$ éléments. Combien existe-t-il d'applications surjectives de $E$ dans $\\{0, 1\\}$ ?`,
+        V(v),
+        [V(2 ** n), V(2 ** n - 1), V(n * n), V(2 ** (n - 1)), V(2 * n)],
+        'Compte toutes les applications de $E$ dans $\\{0, 1\\}$, puis retire celles qui ne sont pas surjectives.',
+        'Une application non surjective vers $\\{0, 1\\}$ est constante.',
+        `Il y a $2^{${n}} = ${2 ** n}$ applications, dont $2$ constantes (les seules non surjectives). Il reste $${2 ** n} - 2 = ${v}$ surjections.`
+      ), v);
+    }
+    if (fam === 'pair') {
+      const n = this.randInt(3, 10);
+      const v = 2 ** (n - 1);
+      return done(this.makeMcq(
+        'L1-LOG', 4, 'Parties de cardinal pair',
+        'Exploiter une bijection ou la formule du binôme',
+        `Combien un ensemble $E$ à $${n}$ éléments possède-t-il de parties de cardinal pair ?`,
+        V(v),
+        [V(2 ** n), V(2 ** n - 1), V(comb(n, Math.floor(n / 2))), V(2 * n), V(2 ** (n - 2))],
+        'Utilise la formule du binôme pour $(1 + 1)^n$ et $(1 - 1)^n$.',
+        'Les nombres de parties de cardinal pair et de cardinal impair ont une somme et une différence faciles à déterminer.',
+        `$\\sum_k \\binom{${n}}{k} = 2^{${n}}$ et $\\sum_k (-1)^k \\binom{${n}}{k} = (1 - 1)^{${n}} = 0$ : les parties de cardinal pair et impair sont aussi nombreuses, soit $2^{${n - 1}} = ${v}$ de chaque.`
+      ), v);
+    }
+    const a = this.randInt(2, 3);
+    const n = this.randInt(3, 6);
+    const v = (1 + a) ** n;
+    return done(this.makeMcq(
+      'L1-LOG', 4, 'Somme binomiale',
+      'Reconnaître une formule du binôme de Newton',
+      `Calculer $\\displaystyle \\sum_{k=0}^{${n}} \\binom{${n}}{k} ${a}^k$.`,
+      V(v),
+      [V(a ** n), V((1 + a) ** (n - 1)), V(a ** (n + 1)), V(2 ** n * a)],
+      'Reconnais le développement de $(x + y)^n$ pour des valeurs bien choisies de $x$ et $y$.',
+      `La somme s'écrit $\\sum_k \\binom{${n}}{k} ${a}^k \\, 1^{${n}-k}$.`,
+      `Par la formule du binôme, la somme vaut $(${a} + 1)^{${n}} = ${1 + a}^{${n}} = ${v}$.`
+    ), v);
+  },
+_L1LOG_ordres(tier) {
+    const V = (v) => `$${v}$`;
+    const lcm = (a, b) => (a * b) / this.gcd(a, b);
+    const tex = (X) => `\\{${X.join(', ')}\\}`;
+    if (tier === 3) {
+      const fam = this.randChoice(['maj', 'pge', 'pge', 'isorder']);
+      if (fam === 'maj') {
+        let A; let L;
+        do {
+          A = this.pickDistinct([2, 3, 4, 5, 6, 8, 9, 10, 12], 3).sort((x, y) => x - y);
+          L = A.reduce(lcm, 1);
+        } while (L > 120);
+        const k = this.randInt(1, 2);
+        const ans = L * k;
+        const sum = A[0] + A[1] + A[2];
+        const bad = [sum, A[2], A[2] * 2, L + 1, L + 2, 2 * L + 1, 3 * L + 1, A[0] * A[1], A[1] * A[2]].filter((d) => d % L !== 0);
+        const q = this.makeMcq(
+          'L1-LOG', 3, 'Majorant pour la divisibilité',
+          'Traduire la notion de majorant dans un ordre partiel',
+          `On munit $\\mathbb{N}^{\\ast}$ de la relation d'ordre « divise ». Lequel des entiers suivants est un majorant de la partie $${tex(A)}$ ?`,
+          V(ans),
+          bad.map(V),
+          'Pour cet ordre, $M$ est un majorant de $A$ si tout élément de $A$ divise $M$.',
+          `Cherche un multiple commun de $${A[0]}$, $${A[1]}$ et $${A[2]}$.`,
+          `Un majorant est un multiple commun de $${A[0]}$, $${A[1]}$ et $${A[2]}$, c'est-à-dire un multiple de leur ppcm $${L}$. Parmi les propositions, seul $${ans}$ convient.`
+        );
+        q.keepMcq = true;
+        return q;
+      }
+      if (fam === 'pge') {
+        const N = this.randChoice([12, 18, 20, 24, 30, 36, 40, 48, 60]);
+        const divs = [];
+        for (let d = 2; d < N; d++) if (N % d === 0) divs.push(d);
+        const withN = this.randInt(0, 1) === 1;
+        const A = this.pickDistinct(divs, withN ? 3 : 4);
+        if (withN) A.push(N);
+        A.sort((x, y) => x - y);
+        const M = A[A.length - 1];
+        const isG = A.every((a) => M % a === 0);
+        const NONE = '$A$ n\'a pas de plus grand élément';
+        const PG = (a) => `Le plus grand élément est $${a}$`;
+        const q = this.makeMcq(
+          'L1-LOG', 3, 'Plus grand élément pour la divisibilité',
+          'Distinguer plus grand élément et plus grand entier',
+          `On munit $\\mathbb{N}^{\\ast}$ de la relation d'ordre « divise ». Quel est le plus grand élément de la partie $A = ${tex(A)}$ ?`,
+          isG ? PG(M) : NONE,
+          isG ? [...A.filter((a) => a !== M).map(PG), NONE] : A.map(PG),
+          'Pour cet ordre, le plus grand élément de $A$ est un élément de $A$ multiple de tous les autres.',
+          'Repère le plus grand entier de $A$ au sens usuel : c\'est le seul candidat possible. Tout élément de $A$ le divise-t-il ?',
+          isG
+            ? `Tout élément de $A$ divise $${M}$ : le plus grand élément de $A$ pour la divisibilité est $${M}$.`
+            : `Un plus grand élément serait un multiple de tous les éléments de $A$, donc forcément $${M}$. Or $${A.find((a) => M % a !== 0)}$ ne divise pas $${M}$ : $A$ n'a pas de plus grand élément pour la divisibilité.`
+        );
+        q.keepMcq = true;
+        return q;
+      }
+      const mod = this.randInt(2, 7);
+      const good = this.randChoice([
+        { t: '$x \\le y$ sur $\\mathbb{R}$', w: 'l\'ordre usuel sur $\\mathbb{R}$ est réflexif, antisymétrique et transitif' },
+        { t: '$x \\mid y$ sur $\\mathbb{N}^{\\ast}$', w: 'la divisibilité sur $\\mathbb{N}^{\\ast}$ est réflexive, antisymétrique et transitive' },
+        { t: '$A \\subset B$ sur $\\mathcal{P}(E)$', w: 'l\'inclusion est réflexive, antisymétrique et transitive' }
+      ]);
+      const bads = this.pickDistinct([
+        { t: '$x < y$ sur $\\mathbb{R}$', w: '$x < y$ n\'est pas réflexive' },
+        { t: '$x \\mid y$ sur $\\mathbb{Z}$', w: 'la divisibilité sur $\\mathbb{Z}$ n\'est pas antisymétrique ($1 \\mid -1$ et $-1 \\mid 1$)' },
+        { t: `$x \\equiv y \\pmod{${mod}}$ sur $\\mathbb{Z}$`, w: `la congruence modulo $${mod}$ n\'est pas antisymétrique (c\'est une relation d\'équivalence)` },
+        { t: '$|x| \\le |y|$ sur $\\mathbb{R}$', w: '$|x| \\le |y|$ n\'est pas antisymétrique ($|1| \\le |-1|$ et $|-1| \\le |1|$)' },
+        { t: '$x + y$ pair sur $\\mathbb{Z}$', w: 'la relation « $x + y$ pair » n\'est pas antisymétrique ($1$ et $3$ sont en relation dans les deux sens)' }
+      ], 3);
+      const q = this.makeMcq(
+        'L1-LOG', 3, "Reconnaître une relation d'ordre",
+        'Vérifier réflexivité, antisymétrie et transitivité',
+        "Laquelle de ces relations est une relation d'ordre ?",
+        good.t,
+        bads.map((d) => d.t),
+        "Une relation d'ordre est réflexive, antisymétrique et transitive.",
+        'Pour éliminer une proposition, cherche un cas où $x \\mathcal{R} y$ et $y \\mathcal{R} x$ avec $x \\neq y$, ou un cas où $x \\mathcal{R} x$ est faux.',
+        `${good.w.charAt(0).toUpperCase()}${good.w.slice(1)} : c'est une relation d'ordre. En revanche, ${bads.map((d) => d.w).join(' ; ')}.`
+      );
+      q.keepMcq = true;
+      return q;
+    }
+    const fam = this.randChoice(['sup_div', 'sup_div', 'sup_incl']);
+    if (fam === 'sup_div') {
+      const isSup = this.randInt(0, 1) === 0;
+      const a = isSup ? this.randInt(2, 20) : this.randChoice([6, 8, 9, 10, 12, 14, 15, 16, 18, 20]);
+      const invalid = (u, w) => u === w || u % w === 0 || w % u === 0 || (!isSup && this.gcd(u, w) === 1);
+      let b = this.randInt(2, 20);
+      for (let guard = 0; guard < 200 && invalid(a, b); guard++) b = this.randInt(2, 20);
+      if (invalid(a, b)) b = a % 2 === 0 ? a + 2 : a + 6;
+      const g = this.gcd(a, b);
+      const L = lcm(a, b);
+      const v = isSup ? L : g;
+      return this._L1x(this.makeMcq(
+        'L1-LOG', 4, isSup ? 'Borne supérieure pour la divisibilité' : 'Borne inférieure pour la divisibilité',
+        'Déterminer une borne dans un ensemble ordonné',
+        `On munit $\\mathbb{N}^{\\ast}$ de la relation d'ordre « divise ». Déterminer la borne ${isSup ? 'supérieure' : 'inférieure'} de la partie $\\{${a}, ${b}\\}$.`,
+        V(v),
+        [V(isSup ? g : L), V(a * b), V(Math.max(a, b)), V(Math.min(a, b)), V(a + b)],
+        isSup ? 'Un majorant de cette partie est un multiple commun des deux entiers.' : 'Un minorant de cette partie est un diviseur commun des deux entiers.',
+        isSup ? 'La borne supérieure est le majorant qui divise tous les autres majorants.' : 'La borne inférieure est le minorant que tous les autres minorants divisent.',
+        isSup
+          ? `Les majorants sont les multiples communs de $${a}$ et $${b}$, c'est-à-dire les multiples de leur ppcm, et le plus petit pour la divisibilité est $\\operatorname{ppcm}(${a}, ${b}) = ${L}$.`
+          : `Les minorants sont les diviseurs communs de $${a}$ et $${b}$, c'est-à-dire les diviseurs de leur pgcd, et le plus grand pour la divisibilité est $\\operatorname{pgcd}(${a}, ${b}) = ${g}$.`
+      ), String(v), 'Saisir la valeur (nombre entier).');
+    }
+    const n = this.randInt(5, 8);
+    const E = Array.from({ length: n }, (_, k) => k + 1);
+    const part = () => this.pickDistinct(E, this.randInt(2, n - 2)).sort((x, y) => x - y);
+    let X = part();
+    let Y = part();
+    for (let guard = 0; guard < 50 && (X.every((x) => Y.includes(x)) || Y.every((y) => X.includes(y))); guard++) {
+      X = part();
+      Y = part();
+    }
+    if (X.every((x) => Y.includes(x)) || Y.every((y) => X.includes(y))) {
+      X = [1, 2];
+      Y = [2, 3];
+    }
+    const U = E.filter((x) => X.includes(x) || Y.includes(x));
+    const I = X.filter((x) => Y.includes(x));
+    const S = (Z) => `$${Z.length ? tex(Z) : '\\varnothing'}$`;
+    const isSup = this.randInt(0, 1) === 0;
+    const ans = isSup ? U : I;
+    return this.makeMcq(
+      'L1-LOG', 4, isSup ? "Borne supérieure pour l'inclusion" : "Borne inférieure pour l'inclusion",
+      "Identifier réunion et intersection comme bornes dans $(\\mathcal{P}(E), \\subset)$",
+      `Dans $E = \\{1, \\dots, ${n}\\}$, on munit $\\mathcal{P}(E)$ de l'inclusion. Soient $X = ${S(X).slice(1, -1)}$ et $Y = ${S(Y).slice(1, -1)}$. Déterminer la borne ${isSup ? 'supérieure' : 'inférieure'} de $\\{X, Y\\}$.`,
+      S(ans),
+      [isSup ? I : U, X, Y, E, []].map(S),
+      isSup ? 'Un majorant de $\\{X, Y\\}$ est une partie contenant $X$ et $Y$.' : 'Un minorant de $\\{X, Y\\}$ est une partie contenue dans $X$ et dans $Y$.',
+      isSup ? 'Quelle est la plus petite partie contenant à la fois $X$ et $Y$ ?' : 'Quelle est la plus grande partie contenue à la fois dans $X$ et dans $Y$ ?',
+      isSup
+        ? `Une partie majore $\\{X, Y\\}$ si et seulement si elle contient $X \\cup Y$ : la borne supérieure est $X \\cup Y = ${S(U).slice(1, -1)}$.`
+        : `Une partie minore $\\{X, Y\\}$ si et seulement si elle est contenue dans $X \\cap Y$ : la borne inférieure est $X \\cap Y = ${S(I).slice(1, -1)}$.`
+    );
+  },
+_L1LOG_homog() {
+    let a; let b; let d;
+    do { a = this.randNonZero(-5, 5); b = this.randInt(-6, 6); d = this.randInt(-5, 5); } while (a * d - b === 0);
+    const f = `\\dfrac{${this.poly([[a, 'x'], [b, '']])}}{${this.poly([[1, 'x'], [d, '']])}}`;
+    const inv = (al, be, de) => `$f^{-1}(y) = \\dfrac{${this.poly([[al, 'y'], [be, '']])}}{${this.poly([[1, 'y'], [de, '']])}}$`;
+    const dom = (v) => `\\mathbb{R} \\setminus \\{${v}\\}`;
+    return this._L1x(this.makeMcq(
+      'L1-LOG', 2, "Bijection réciproque d'une homographie",
+      'Démontrer la bijectivité en résolvant $y = f(x)$ et expliciter la réciproque',
+      `On admet que $f : ${dom(-d)} \\to ${dom(a)}$, $f(x) = ${f}$, est bijective. Déterminer sa bijection réciproque $f^{-1}$.`,
+      inv(-d, b, -a),
+      [inv(d, -b, -a), inv(-d, b, a), inv(a, b, d), inv(-d, -b, -a), inv(1, -b, -a)],
+      `Pour $y \\neq ${a}$, résous l'équation $y = f(x)$ d'inconnue $x \\neq ${-d}$.`,
+      `Multiplie par $${this.poly([[1, 'x'], [d, '']])}$ puis regroupe les termes en $x$ : $x(y ${a < 0 ? '+' : '-'} ${Math.abs(a)}) = \\dots$`,
+      `Pour $y \\neq ${a}$ : $${d === 0 ? 'yx' : `y(${this.poly([[1, 'x'], [d, '']])})`} = ${this.poly([[a, 'x'], [b, '']])} \\iff x(${this.poly([[1, 'y'], [-a, '']])}) = ${this.poly([[-d, 'y'], [b, '']])} \\iff x = \\dfrac{${this.poly([[-d, 'y'], [b, '']])}}{${this.poly([[1, 'y'], [-a, '']])}}$. Cette solution est unique et différente de $${-d}$ (sinon on aurait $${a * d - b} = 0$) : tout $y$ de $${dom(a)}$ a exactement un antécédent, donc ${inv(-d, b, -a)}.`
+    ), `(${-d};${b};${-a})`, 'Écrire $f^{-1}(y) = \\dfrac{\\alpha y + \\beta}{y + \\delta}$ et saisir (α ; β ; δ), par exemple (2;-1;3).');
+  },
+_L1LOG_neg() {
+    const Q = { A: '\\forall', E: '\\exists' };
+    const neg = { '<': '\\ge', '\\le': '>', '>': '\\le', '\\ge': '<' };
+    const bad = { '<': '>', '\\le': '\\ge', '>': '<', '\\ge': '\\le' };
+    const dom = this.randChoice(['\\mathbb{R}', '\\mathbb{N}', '\\mathbb{Z}']);
+    const q1 = this.randChoice(['A', 'E']);
+    const q2 = this.randChoice(['A', 'E']);
+    const op = this.randChoice(['<', '\\le', '>', '\\ge']);
+    const a = this.randNonZero(-4, 4);
+    const b = this.randInt(-6, 6);
+    const lhs = this.randChoice([
+      this.poly([[1, 'x'], [a, 'y']]),
+      this.poly([[1, 'x^2'], [a, 'y']]),
+      `|${this.poly([[1, 'x'], [-1, 'y']])}|`,
+      this.poly([[a, 'xy']])
+    ]);
+    const sw = (q) => (q === 'A' ? 'E' : 'A');
+    const S = (x1, x2, o, inv) => {
+      const vars = inv ? [['y', x2], ['x', x1]] : [['x', x1], ['y', x2]];
+      return `$${Q[vars[0][1]]} ${vars[0][0]} \\in ${dom}, ${Q[vars[1][1]]} ${vars[1][0]} \\in ${dom}, ${lhs} ${o} ${b}$`;
+    };
+    const stmt = S(q1, q2, op, false);
+    const ans = S(sw(q1), sw(q2), neg[op], false);
+    return this.makeMcq(
+      'L1-LOG', 1, "Négation d'une assertion quantifiée",
+      'Manipuler les quantificateurs universel et existentiel',
+      `Quelle est la négation logique exacte de l'assertion : « ${stmt} » ?`,
+      ans,
+      [S(sw(q1), sw(q2), op, false), S(q1, q2, neg[op], false), S(sw(q1), sw(q2), bad[op], false), ...(q1 !== q2 ? [S(sw(q2), sw(q1), neg[op], true)] : [S(q1, sw(q2), neg[op], false)])],
+      'La négation échange $\\forall$ et $\\exists$, sans changer l\'ordre des variables, puis nie la propriété finale.',
+      `La négation de « $A ${op} B$ » est « $A ${neg[op]} B$ ».`,
+      `On échange chaque quantificateur (dans le même ordre) et on nie l'inégalité : la négation est ${ans}. Attention : la négation d'une inégalité ${op === '<' || op === '>' ? 'stricte est une inégalité large' : 'large est une inégalité stricte'}.`
+    );
+  },
+_L1LOG_equiv() {
+    const fam = this.randChoice(['mod_set', 'squares', 'sum', 'rep']);
+    if (fam === 'mod_set') {
+      const n = this.randInt(2, 6);
+      const N = this.randInt(n + 3, 25);
+      const k = this.randInt(1, n);
+      const size = Math.floor((N - k) / n) + 1;
+      const C = (v) => `$${v}$ élément${v > 1 ? 's' : ''}`;
+      return this.makeMcq(
+        'L1-LOG', 3, "Classe d'équivalence modulo n sur un ensemble fini",
+        'Décrire une classe d\'équivalence et la dénombrer',
+        `Sur $E = \\{1, 2, \\dots, ${N}\\}$, on définit la relation d'équivalence $x \\mathcal{R} y \\iff x \\equiv y \\pmod{${n}}$. Combien d'éléments contient la classe de $${k}$ ?`,
+        C(size),
+        [size + 1, size - 1, n, Math.ceil(N / n), size + 2, size + 3, size + 4]
+          .filter((v, i, a) => v >= 1 && v !== size && a.indexOf(v) === i).slice(0, 4).map(C),
+        `La classe de $${k}$ est $\\{${k}, ${k + n}, ${k + 2 * n}, \\dots\\} \\cap E$.`,
+        `Compte les entiers de la forme $${k} + ${n}j \\le ${N}$ avec $j \\ge 0$.`,
+        `Les éléments de la classe de $${k}$ sont les $${k} + ${n}j$ avec $0 \\le j \\le ${Math.floor((N - k) / n)}$ (car $${k} + ${n} \\times ${Math.floor((N - k) / n)} = ${k + n * Math.floor((N - k) / n)} \\le ${N}$). Il y en a donc $${size}$.`
+      );
+    }
+    if (fam === 'squares') {
+      const m = this.randInt(2, 9);
+      const C = (v) => `$${v}$ classes`;
+      return this.makeMcq(
+        'L1-LOG', 3, "Nombre de classes d'une relation d'équivalence",
+        'Identifier les classes de la relation $f(x) = f(y)$',
+        `Sur $E = \\{-${m}, \\dots, ${m}\\}$ (entiers), on définit $x \\mathcal{R} y \\iff x^2 = y^2$. Combien y a-t-il de classes d'équivalence ?`,
+        C(m + 1),
+        [C(2 * m + 1), C(m), C(2 * m), C(m + 2)],
+        'La classe de $x$ est $\\{x, -x\\}$.',
+        'Le cas $x = 0$ est particulier : sa classe est un singleton.',
+        `Les classes sont $\\{0\\}$ et les $${m}$ paires $\\{-k, k\\}$ pour $1 \\le k \\le ${m}$, soit $${m + 1}$ classes (autant que de valeurs prises par $x \\mapsto x^2$).`
+      );
+    }
+    if (fam === 'sum') {
+      const a = this.randInt(-5, 5);
+      const b = this.randInt(-5, 5);
+      const s = a + b;
+      let t;
+      do { t = this.randNonZero(-4, 4); } while (b - t === 0 || a + t === 0);
+      const P = (x, y) => `$(${x}, ${y})$`;
+      return this.makeMcq(
+        'L1-LOG', 3, "Classe d'équivalence dans le plan",
+        'Utiliser la caractérisation $f(x) = f(y)$ d\'une relation d\'équivalence',
+        `Sur $\\mathbb{R}^2$, on pose $(x, y) \\mathcal{R} (x', y') \\iff x + y = x' + y'$. Lequel de ces points appartient à la classe de $(${a}, ${b})$ ?`,
+        P(a + t, b - t),
+        [P(a + t, b + t), P(b + 1, a + 1), P(a - t, b - t), P(-a, -b === b ? b + 1 : -b)].filter((x) => { const m = x.match(/-?\d+/g).map(Number); return m[0] + m[1] !== s; }),
+        `La classe de $(${a}, ${b})$ est la droite d'équation $x + y = ${s}$.`,
+        'Calcule $x + y$ pour chaque proposition.',
+        `$${a + t} ${b - t < 0 ? '-' : '+'} ${Math.abs(b - t)} = ${s}$, la même somme que pour $(${a}, ${b})$ : ce point est dans la classe, qui est la droite $x + y = ${s}$.`
+      );
+    }
+    const n = this.randInt(3, 9);
+    const a = this.randInt(-20, 20);
+    const k = this.randNonZero(-4, 4);
+    const good = a + k * n;
+    const I = (v) => `$${v}$`;
+    return this.makeMcq(
+      'L1-LOG', 3, 'Représentants d\'une classe de congruence',
+      'Reconnaître les éléments d\'une même classe modulo $n$',
+      `Dans $\\mathbb{Z}$, on considère $x \\mathcal{R} y \\iff ${n} \\mid (x - y)$. Lequel de ces entiers est dans la classe de $${a}$ ?`,
+      I(good),
+      [I(good + 1), I(good - 1), I(a + k * (n + 1)), I(-a === a ? a + 2 : -a)].filter((x) => ((+x.slice(1, -1) - a) % n + n) % n !== 0),
+      'Deux entiers sont équivalents si leur différence est un multiple de ' + n + '.',
+      `Calcule $x - (${a})$ pour chaque proposition.`,
+      `$${a === 0 ? '' : `${good} - ${this.paren(a)} = `}${k * n} = ${k} \\times ${n}$ est divisible par $${n}$ : $${good}$ est dans la classe de $${a}$.`
+    );
+  },
+_L1LOG_images() {
+    const fam = this.randChoice(['direct', 'direct', 'recip', 'recip2']);
+    const I = (s) => `$${s}$`;
+    if (fam === 'direct') {
+      let a = this.randInt(-6, 5);
+      let b = a + this.randInt(1, 6);
+      let ans;
+      if (a >= 0) ans = `[${a * a} ; ${b * b}]`;
+      else if (b <= 0) ans = `[${b * b} ; ${a * a}]`;
+      else ans = `[0 ; ${Math.max(a * a, b * b)}]`;
+      const d = [`[${a * a} ; ${b * b}]`, `[${Math.min(a * a, b * b)} ; ${Math.max(a * a, b * b)}]`, `[0 ; ${a * a + b * b}]`, `[${a} ; ${b * b}]`, `[-${Math.max(a * a, b * b)} ; ${Math.max(a * a, b * b)}]`];
+      return this.makeMcq(
+        'L1-LOG', 4, 'Image directe d\'un intervalle',
+        'Déterminer $f(A)$ à l\'aide des variations de $f$',
+        `Soit $f : \\mathbb{R} \\to \\mathbb{R}$, $f(x) = x^2$. Déterminer l'image directe $f([${a} ; ${b}])$.`,
+        I(ans), d.map(I),
+        '$f(A) = \\{f(x) \\mid x \\in A\\}$ : étudie les variations de $f$ sur $A$.',
+        a < 0 && b > 0 ? 'L\'intervalle contient $0$, où $f$ atteint son minimum.' : 'Sur cet intervalle, $f$ est strictement monotone.',
+        `$f$ est continue ; ${a < 0 && b > 0 ? `comme $0 \\in [${a} ; ${b}]$, le minimum de $f$ y vaut $0$ et le maximum vaut $\\max(${a * a}, ${b * b})$` : `$f$ est monotone sur $[${a} ; ${b}]$, donc l'image est l'intervalle d'extrémités $f(${a}) = ${a * a}$ et $f(${b}) = ${b * b}$`}. D'où $f([${a} ; ${b}]) = ${ans}$.`
+      );
+    }
+    if (fam === 'recip') {
+      const p = this.randInt(1, 4);
+      const q = p + this.randInt(1, 4);
+      const ans = `[-${q} ; -${p}] \\cup [${p} ; ${q}]`;
+      return this.makeMcq(
+        'L1-LOG', 4, 'Image réciproque d\'un intervalle',
+        'Résoudre $f(x) \\in B$ pour déterminer $f^{-1}(B)$',
+        `Soit $f : \\mathbb{R} \\to \\mathbb{R}$, $f(x) = x^2$. Déterminer $f^{-1}([${p * p} ; ${q * q}])$.`,
+        I(ans),
+        [I(`[${p} ; ${q}]`), I(`[-${q} ; ${q}]`), I(`[${p * p * p * p} ; ${q ** 4}]`), I(`[-${q} ; -${p}]`)],
+        '$f^{-1}(B) = \\{x \\in \\mathbb{R} \\mid f(x) \\in B\\}$.',
+        `Résous $${p * p} \\le x^2 \\le ${q * q}$.`,
+        `$${p * p} \\le x^2 \\le ${q * q} \\iff ${p} \\le |x| \\le ${q}$, donc $f^{-1}([${p * p} ; ${q * q}]) = ${ans}$.`
+      );
+    }
+    const c = this.randInt(1, 6);
+    const d = this.randInt(1, 9);
+    const ans = `[-${c} ; ${c}]`;
+    return this.makeMcq(
+      'L1-LOG', 4, 'Image réciproque et valeurs négatives',
+      'Déterminer une image réciproque contenant des valeurs non atteintes',
+      `Soit $f : \\mathbb{R} \\to \\mathbb{R}$, $f(x) = x^2$. Déterminer $f^{-1}([-${d} ; ${c * c}])$.`,
+      I(ans),
+      [I(`[-${d} ; ${c}]`), I(`[0 ; ${c}]`), I(`[-${c * c} ; ${c * c}]`), '$\\emptyset$'],
+      'Les valeurs négatives de $[-' + d + ' ; ' + c * c + ']$ n\'ont aucun antécédent.',
+      `Résous $-${d} \\le x^2 \\le ${c * c}$.`,
+      `$x^2 \\ge 0 > -${d}$ est toujours vrai, donc la condition se réduit à $x^2 \\le ${c * c} \\iff |x| \\le ${c}$ : $f^{-1}([-${d} ; ${c * c}]) = ${ans}$.`
+    );
+  },
+_cp_fact(n) {
+    let r = 1;
+    for (let k = 2; k <= n; k++) r *= k;
+    return r;
+  },
+gen_capes_15(t) {
+    if (this._cp_static()) return null;
+    const C = 'capes-15';
+    const binom = (n, k) => { if (k < 0 || k > n) return 0; let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); };
+    if (t === 1) {
+      const n = this.randInt(3, 12); const k = this.randInt(2, Math.min(5, n));
+      const br15 = this.randInt(0, 2);
+      if (br15 === 2) {
+        const m = this.randInt(4, 10), kind = this.randInt(0, 2);
+        const E = `\\{1, 2, \\dots, ${m}\\}`;
+        const q = kind === 0 ? `Combien l'ensemble $E = ${E}$ possède-t-il de parties (en comptant $\\varnothing$ et $E$) ?`
+          : kind === 1 ? `Combien de parties de $E = ${E}$ contiennent l'élément $1$ ?`
+            : `Combien de parties de $E = ${E}$ contiennent l'élément $1$ mais pas l'élément $2$ ?`;
+        const e = m - kind;
+        return this.makeExact(C, 1, 'Nombre de parties d\'un ensemble',
+          'Dénombrer des parties à l\'aide du principe multiplicatif',
+          q,
+          String(2 ** e),
+          'Pour construire une partie, tu décides pour chaque élément s\'il y appartient ou non : deux possibilités par élément.',
+          kind === 0 ? `Il y a $${m}$ éléments, chacun offrant $2$ choix.` : kind === 1 ? `L'élément $1$ est imposé : seuls les $${m - 1}$ autres éléments offrent $2$ choix.` : `Les éléments $1$ et $2$ sont fixés : seuls les $${m - 2}$ autres éléments offrent $2$ choix.`,
+          kind === 0 ? `Par le principe multiplicatif, $E$ possède $2^{${m}} = ${2 ** m}$ parties.`
+            : kind === 1 ? `Une telle partie s'écrit $\\{1\\} \\cup B$ avec $B$ partie quelconque de $\\{2, \\dots, ${m}\\}$ : il y en a $2^{${m - 1}} = ${2 ** (m - 1)}$.`
+              : `Une telle partie s'écrit $\\{1\\} \\cup B$ avec $B$ partie quelconque de $\\{3, \\dots, ${m}\\}$ : il y en a $2^{${m - 2}} = ${2 ** (m - 2)}$.`,
+          { instruction: 'Saisir un nombre entier.' });
+      }
+      if (br15 === 1) {
+        return this.makeExact(C, 1, 'Nombre de k-uplets',
+          'Appliquer le principe multiplicatif',
+          `Un code est formé de $${k}$ symboles choisis parmi $${n}$ symboles distincts, les répétitions étant autorisées et l'ordre comptant. Combien de codes peut-on former ?`,
+          String(n ** k),
+          'Pour chaque position, compter le nombre de choix possibles.',
+          `Chaque position offre $${n}$ choix.`,
+          `Il s'agit de $${k}$-uplets d'un ensemble à $${n}$ éléments : $${n}^{${k}} = ${n ** k}$ codes.`);
+      }
+      let A = 1; for (let i = 0; i < k; i++) A *= n - i;
+      return this.makeExact(C, 1, 'Classements et arrangements',
+        'Dénombrer des $k$-uplets d\'éléments distincts',
+        `$${n}$ concurrents participent à une course. Combien y a-t-il de classements possibles des $${k}$ premiers (sans ex aequo) ?`,
+        String(A),
+        'L\'ordre compte et un concurrent ne peut occuper qu\'une seule place.',
+        `Il y a $${n}$ choix pour la première place, puis $${n - 1}$ pour la deuxième.`,
+        `On compte les $${k}$-uplets d'éléments distincts : $${Array.from({ length: k }, (_, i) => n - i).join(' \\times ')} = ${A}$.`);
+    }
+    if (t === 2) {
+      if (this.randInt(0, 1)) {
+        const n = this.randInt(5, 20); const k = this.randInt(2, Math.min(5, n - 1));
+        return this.makeExact(C, 2, 'Nombre de combinaisons',
+          'Dénombrer des parties à $k$ éléments',
+          `De combien de façons peut-on choisir un groupe de $${k}$ personnes parmi $${n}$ (l'ordre ne compte pas) ?`,
+          String(binom(n, k)),
+          'L\'ordre ne compte pas et il n\'y a pas de répétition : on dénombre des parties.',
+          `$\\binom{n}{k} = \\frac{n!}{k!\\,(n - k)!}$.`,
+          `$\\binom{${n}}{${k}} = \\frac{${Array.from({ length: k }, (_, i) => n - i).join(' \\times ')}}{${k}!} = ${binom(n, k)}$.`);
+      }
+      const f = this.randInt(3, 10); const h = this.randInt(3, 10); const k = this.randInt(3, 5); const j = this.randInt(1, k - 1);
+      const res = binom(f, j) * binom(h, k - j);
+      return this.makeExact(C, 2, 'Comité avec contrainte',
+        'Combiner principe multiplicatif et combinaisons',
+        `Une association compte $${f}$ femmes et $${h}$ hommes. Combien de comités de $${k}$ personnes comportant exactement $${j}$ femme${j > 1 ? 's' : ''} peut-on former ?`,
+        String(res),
+        'Choisir séparément les femmes et les hommes, puis appliquer le principe multiplicatif.',
+        `Il faut choisir $${k - j}$ homme${k - j > 1 ? 's' : ''} parmi $${h}$.`,
+        `$\\binom{${f}}{${j}} \\times \\binom{${h}}{${k - j}} = ${binom(f, j)} \\times ${binom(h, k - j)} = ${res}$.`);
+    }
+    if (t === 3) {
+      if (Math.random() < 0.4) {
+        const w = this.randChoice(['ANANAS', 'BANANE', 'PAPAYE', 'TOMATE', 'CERCLE', 'ENTIER', 'MATHS', 'RADAR', 'NOMBRE', 'PARALLELE', 'COLLEGE', 'SOMME', 'CARRE', 'DIVISEUR', 'POLYGONE', 'ENSEMBLE', 'PARABOLE', 'ELLIPSE', 'RECTANGLE', 'TANGENTE', 'ADDITION', 'FRACTION', 'VECTEUR', 'DROITE', 'MEDIANE', 'MOYENNE', 'PYRAMIDE', 'CYLINDRE', 'SECANTE', 'SOMMET', 'ALGEBRE', 'PREMIER', 'RACINE', 'PUISSANCE', 'LOSANGE', 'TRAPEZE', 'HAUTEUR', 'PRISME', 'ARETE', 'CENTRE']);
+        const cnt = {}; for (const ch of w) cnt[ch] = (cnt[ch] || 0) + 1;
+        const rep = Object.values(cnt).filter((v) => v > 1);
+        let res = this._cp_fact(w.length); for (const v of rep) res /= this._cp_fact(v);
+        const repTxt = Object.entries(cnt).filter(([, v]) => v > 1).map(([c, v]) => `${v} lettres ${c}`).join(', ');
+        return this.makeExact(C, 3, 'Anagrammes',
+          'Dénombrer des permutations avec répétitions',
+          `Combien le mot ${w} possède-t-il d'anagrammes (ayant un sens ou non, le mot lui-même compris) ?`,
+          String(res),
+          'Compter les rangements des lettres comme si elles étaient distinctes, puis tenir compte des lettres identiques.',
+          `Le mot comporte $${w.length}$ lettres${rep.length ? ', dont certaines répétées' : ', toutes distinctes'}.`,
+          `${rep.length ? `Le mot comporte ${repTxt}. ` : ''}Le nombre d'anagrammes est $${rep.length ? `\\frac{${w.length}!}{${rep.map((v) => `${v}!`).join('\\,')}}` : `${w.length}!`} = ${res}$.`);
+      }
+      const p = this.randInt(2, 12); const q = this.randInt(2, 10);
+      return this.makeExact(C, 3, 'Chemins dans un quadrillage',
+        'Coder un chemin par un mot et dénombrer',
+        `Dans un quadrillage, on va du point $(0 ; 0)$ au point $(${p} ; ${q})$ par des pas unitaires vers la droite ou vers le haut. Combien y a-t-il de chemins ?`,
+        String(binom(p + q, q)),
+        'Un chemin est une suite de pas « droite » et « haut » ; il est déterminé par la position des pas « haut ».',
+        `Un chemin comporte $${p + q}$ pas, dont $${q}$ vers le haut.`,
+        `On choisit les positions des $${q}$ pas vers le haut parmi les $${p + q}$ pas : $\\binom{${p + q}}{${q}} = ${binom(p + q, q)}$ chemins.`);
+    }
+    if (this.randInt(0, 1)) {
+      const n = this.randInt(4, 8); const k = this.randInt(2, n - 2);
+      const a = this.randChoice([1, 2, 3, -1, -2]); const b = this.randChoice([1, 2, 3, -1, -2, -3]);
+      const coef = binom(n, k) * a ** k * b ** (n - k);
+      const ax = a === 1 ? 'x' : a === -1 ? '-x' : `${a}x`;
+      return this.makeExact(C, 4, 'Coefficient d\'un développement',
+        'Appliquer la formule du binôme',
+        `Quel est le coefficient de $x^{${k}}$ dans le développement de $(${ax} ${b > 0 ? '+' : '-'} ${Math.abs(b)})^{${n}}$ ?`,
+        String(coef),
+        'Formule du binôme : $(u + v)^n = \\sum_{k=0}^{n}\\binom{n}{k}u^kv^{n-k}$.',
+        `Le terme en $x^{${k}}$ est $\\binom{${n}}{${k}}${a === 1 ? 'x' : `(${ax})`}^{${k}} \\times ${this.paren(b)}^{${n - k}}$.`,
+        `$\\binom{${n}}{${k}} \\times ${this.paren(a)}^{${k}} \\times ${this.paren(b)}^{${n - k}} = ${binom(n, k)} \\times ${this.paren(a ** k)} \\times ${this.paren(b ** (n - k))} = ${coef}$.`);
+    }
+    const f = this.randInt(3, 9); const h = this.randInt(3, 9); const k = this.randInt(3, Math.min(5, h));
+    const res = binom(f + h, k) - binom(h, k);
+    return this.makeExact(C, 4, 'Au moins un élément d\'une catégorie',
+      'Passer au complémentaire dans un dénombrement',
+      `Une classe compte $${f}$ filles et $${h}$ garçons. Combien de groupes de $${k}$ élèves comportant au moins une fille peut-on former ?`,
+      String(res),
+      'Dénombrer plutôt le complémentaire : les groupes sans aucune fille.',
+      `Il y a $\\binom{${f + h}}{${k}}$ groupes au total.`,
+      `$\\binom{${f + h}}{${k}} - \\binom{${h}}{${k}} = ${binom(f + h, k)} - ${binom(h, k)} = ${res}$. Additionner des cas « choisir une fille puis le reste » compterait plusieurs fois les mêmes groupes.`);
+  },
+_L1LOG_psa(tier) {
+    return { 1: { p: 0.6, f: [this._PSA_logTable, this._PSA_logRang] }, 3: { p: 0.3, f: [this._PSA_logEquiv, this._PSA_logMajorants] } }[tier] || null;
+  },
+_PSA_logTable() {
+    const T = [
+      ['(p \\wedge q) \\vee r', (p, q, r) => (p && q) || r],
+      ['(p \\Rightarrow q) \\wedge r', (p, q, r) => (!p || q) && r],
+      ['p \\Rightarrow (q \\vee r)', (p, q, r) => !p || q || r],
+      ['(p \\vee q) \\Rightarrow r', (p, q, r) => !(p || q) || r],
+      ['\\neg p \\wedge (q \\vee r)', (p, q, r) => !p && (q || r)],
+      ['(p \\Leftrightarrow q) \\vee r', (p, q, r) => (p === q) || r],
+      ['(p \\wedge \\neg q) \\Rightarrow r', (p, q, r) => !(p && !q) || r],
+      ['\\neg (p \\vee q) \\vee r', (p, q, r) => !(p || q) || r],
+      ['(p \\Rightarrow q) \\Rightarrow r', (p, q, r) => !(!p || q) || r],
+      ['(p \\wedge q) \\Leftrightarrow r', (p, q, r) => (p && q) === r],
+      ['p \\vee (q \\Rightarrow \\neg r)', (p, q, r) => p || !q || !r],
+      ['(p \\vee q) \\wedge (\\neg p \\vee r)', (p, q, r) => (p || q) && (!p || r)],
+      ['(p \\Leftrightarrow q) \\wedge \\neg r', (p, q, r) => (p === q) && !r],
+      ['(p \\Rightarrow r) \\wedge (q \\Rightarrow r)', (p, q, r) => (!p || r) && (!q || r)]
+    ];
+    const [tex, f] = this.randChoice(T);
+    const vr = Math.random() < 0.5, mot = vr ? 'vraie' : 'fausse';
+    let n = 0, n0 = 0;
+    for (const p of [false, true]) for (const q of [false, true]) for (const r of [false, true]) if (Boolean(f(p, q, r)) === vr) { n++; if (!p) n0++; }
+    const pl = (k) => `$${k}$ valuation${k > 1 ? 's' : ''}`;
+    return this.makeExact('L1-LOG', 1, 'Table de vérité : nombre de valuations', 'Dresser une table de vérité',
+      `On considère la proposition $P = ${tex}$, où $p$, $q$ et $r$ sont trois propositions.\n**Pour combien des $8$ valuations possibles de $(p, q, r)$ la proposition $P$ est-elle ${mot} ?**`,
+      String(n),
+      'Dresse la table de vérité : il y a $2^3 = 8$ valuations de $(p, q, r)$ ; calcule les sous-formules colonne par colonne.',
+      `Traite d'abord les $4$ valuations où $p$ est faux : $P$ est ${mot} pour $${n0}$ d'entre elles. Il reste à examiner les $4$ valuations où $p$ est vrai.`,
+      `En parcourant les $8$ lignes de la table de vérité, $P$ est ${mot} pour ${pl(n0)} avec $p$ faux et ${pl(n - n0)} avec $p$ vrai, soit ${pl(n)} au total.`,
+      { instruction: 'Saisir un nombre entier entre 0 et 8.' });
+  },
+_PSA_logRang() {
+    const fmt = (v) => { const s = v.toString(); return s.length <= 4 ? s : s.replace(/\B(?=(\d{3})+(?!\d))/g, '\\,'); };
+    const fact = (n) => { let r = 1n; for (let i = 2n; i <= BigInt(n); i++) r *= i; return r; };
+    const P = (a, n) => BigInt(a) ** BigInt(n);
+    const V = [];
+    for (let c = 3; c <= 12; c++) V.push([`2^n > ${c}n`, (n) => P(2, n), (n) => BigInt(c * n), (m) => `2^{${m}}`, (m) => `${c} \\times ${m}`]);
+    for (const k of [2, 3]) V.push([`2^n > n^${k}`, (n) => P(2, n), (n) => P(n, k), (m) => `2^{${m}}`, (m) => `${m}^${k}`]);
+    for (const k of [3, 4, 5]) V.push([`3^n > n^${k}`, (n) => P(3, n), (n) => P(n, k), (m) => `3^{${m}}`, (m) => `${m}^${k}`]);
+    for (const a of [2, 3, 4, 5]) V.push([`n! > ${a}^n`, (n) => fact(n), (n) => P(a, n), (m) => `${m}!`, (m) => `${a}^{${m}}`]);
+    const [tex, L, Rr, lt, rt] = this.randChoice(V);
+    let last = 0;
+    for (let n = 1; n <= 200; n++) if (!(L(n) > Rr(n))) last = n;
+    const N = last + 1, m = Math.max(1, Math.floor(N / 2));
+    const cmp = (n) => (L(n) > Rr(n) ? '>' : (L(n) === Rr(n) ? '=' : '<'));
+    return this.makeExact('L1-LOG', 1, 'Rang à partir duquel une assertion est vraie', 'Quantifier une assertion dépendant d\'un entier',
+      `On considère, pour $n \\in \\mathbb{N}^*$, l'assertion $P(n)$ : « $${tex}$ ».\n**Déterminer le plus petit entier $N \\geq 1$ tel que $P(n)$ soit vraie pour tout entier $n \\geq N$.**`,
+      String(N),
+      'Calcule les deux membres pour les premières valeurs de $n$ : $N$ est le rang qui suit la dernière valeur où $P(n)$ est fausse. Une récurrence montre ensuite que $P(n)$ reste vraie.',
+      `Par exemple, pour $n = ${m}$ : $${lt(m)} = ${fmt(L(m))}$ et $${rt(m)} = ${fmt(Rr(m))}$. Continue le calcul pour les valeurs suivantes de $n$.`,
+      `Pour $n = ${N - 1}$ : $${lt(N - 1)} = ${fmt(L(N - 1))}$ et $${rt(N - 1)} = ${fmt(Rr(N - 1))}$, donc $P(${N - 1})$ est fausse. Pour $n = ${N}$ : $${lt(N)} = ${fmt(L(N))} ${cmp(N)} ${fmt(Rr(N))} = ${rt(N)}$, donc $P(${N})$ est vraie, et une récurrence montre que $P(n)$ est vraie pour tout $n \\geq ${N}$ (le membre de gauche est multiplié par davantage que celui de droite d'un rang au suivant). Donc $N = ${N}$.`,
+      { instruction: 'Saisir un nombre entier.' });
+  },
+_PSA_logEquiv() {
+    const k = this.randInt(2, 5), N = this.randInt(8, 30);
+    const q = Math.floor(N / k), r = N % k;
+    const n = r * (q + 1) * (q + 1) + (k - r) * q * q;
+    const cl = r === 0 ? `Les $${k}$ classes ont toutes $${q}$ éléments.` : `Il y a $${r}$ classe${r > 1 ? 's' : ''} à $${q + 1}$ éléments et $${k - r}$ classe${k - r > 1 ? 's' : ''} à $${q}$ éléments.`;
+    const sum = r === 0 ? `${k} \\times ${q}^2` : `${r} \\times ${q + 1}^2 + ${k - r} \\times ${q}^2`;
+    return this.makeExact('L1-LOG', 3, 'Nombre de couples d\'une relation d\'équivalence', 'Dénombrer une relation d\'équivalence par ses classes',
+      `Sur $E = \\{1, 2, \\dots, ${N}\\}$, on considère la relation d'équivalence $\\mathcal{R}$ définie par : $x \\,\\mathcal{R}\\, y$ si et seulement si $x \\equiv y \\pmod{${k}}$.\n**Combien de couples $(x, y) \\in E^2$ vérifient $x \\,\\mathcal{R}\\, y$ ?**`,
+      String(n),
+      'Le graphe d\'une relation d\'équivalence est la réunion des produits $C \\times C$ de ses classes : une classe à $c$ éléments fournit $c^2$ couples.',
+      `Les classes sont les ensembles de nombres de même reste modulo $${k}$. ${cl}`,
+      `${cl} Le nombre de couples est donc $${sum} = ${n}$.`,
+      { instruction: 'Saisir un nombre entier.' });
+  },
+_PSA_logMajorants() {
+    let a, b;
+    do { a = this.randInt(2, 15); b = this.randInt(2, 15); } while (a === b || a % b === 0 || b % a === 0);
+    const L = this.lcm(a, b);
+    const N = this.randInt(Math.max(50, 2 * L), Math.max(200, 4 * L));
+    const n = Math.floor(N / L);
+    return this.makeExact('L1-LOG', 3, 'Nombre de majorants pour la divisibilité', 'Majorants pour une relation d\'ordre',
+      `On ordonne $E = \\{1, 2, \\dots, ${N}\\}$ par la divisibilité : $x \\preceq y$ si et seulement si $x$ divise $y$.\n**Combien d'éléments de $E$ sont des majorants de la partie $\\{${a}, ${b}\\}$ ?**`,
+      String(n),
+      `Pour la divisibilité, un majorant de $\\{${a}, ${b}\\}$ est un multiple commun de $${a}$ et de $${b}$, c'est-à-dire un multiple de leur PPCM.`,
+      `Le PPCM de $${a}$ et $${b}$ vaut $${L}$ ; il reste à compter ses multiples dans $E$.`,
+      `Les majorants sont les multiples de $\\operatorname{ppcm}(${a}, ${b}) = ${L}$ compris entre $1$ et $${N}$. Comme $${N} = ${L} \\times ${n}${N === L * n ? '' : ` + ${N - L * n}`}$, il y en a $${n}$.`,
+      { instruction: 'Saisir un nombre entier.' });
+  }
+});
+window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
+gen_TA1(tier) {
+    const xq = this._lyX('TA1', tier, 2); if (xq) return xq;
+    const T = 'TA1';
+    const cf = (A, b, e, L) => {
+      const head = A === 1 ? `${b}^{${e}}` : A === -1 ? `-${b}^{${e}}` : `${A} \\times ${b}^{${e}}`;
+      return L === 0 ? head : `${head} ${this.formatSign(L)}`;
+    };
+    if (tier === 1) {
+      if (Math.random() < 0.5) {
+        const u0 = this.randInt(-3, 5);
+        const b = this.randInt(2, 4);
+        const c = this.randNonZero(-5, 5);
+        const k = this.randChoice([2, 3]);
+        const u = [u0];
+        for (let i = 0; i < 4; i++) u.push(b * u[i] + c);
+        const steps = [];
+        for (let i = 1; i <= k; i++) steps.push(`$u_${i} = ${b} \\times ${this.paren(u[i - 1])} ${this.formatSign(c)} = ${u[i]}$`);
+        return this.makeMcq(T, 1, "Premiers termes d'une suite définie par récurrence",
+          'Calculer des termes successifs avant de conjecturer une propriété',
+          `Soit la suite $(u_n)$ définie par $u_0 = ${u0}$ et, pour tout $n \\in \\mathbb{N}$, $u_{n+1} = ${this.poly([[b, 'u_n'], [c, '']])}$. Avant de démontrer une propriété par récurrence, on calcule les premiers termes. Que vaut $u_${k}$ ?`,
+          `$u_${k} = ${u[k]}$`,
+          [`$u_${k} = ${u[k - 1]}$`, `$u_${k} = ${u[k + 1]}$`, `$u_${k} = ${u[k] + c}$`, `$u_${k} = ${b ** k * u0}$`, `$u_${k} = ${u[k] - b}$`],
+          'Applique la relation de récurrence en partant de $u_0$, un rang après l\'autre.',
+          `Commence par $u_1 = ${b} \\times ${this.paren(u0)} ${this.formatSign(c)}$.`,
+          `On calcule de proche en proche : ${steps.join(', ')}.`
+        );
+      }
+      const p = this.randInt(2, 5);
+      const q = this.randInt(-3, 3);
+      const m = this.randInt(4, 9);
+      const S = p * m * (m + 1) / 2 + q * m;
+      const term = this.poly([[p, 'k'], [q, '']]);
+      return this.makeMcq(T, 1, "Contrôle numérique d'une formule de somme",
+        'Calculer une somme pour initialiser ou contrôler une formule démontrée par récurrence',
+        `Pour tout entier $n \\ge 1$, on pose $S_n = \\sum_{k=1}^{n} (${term})$. Que vaut $S_{${m}}$ ?`,
+        `$S_{${m}} = ${S}$`,
+        [`$S_{${m}} = ${S - (p * m + q)}$`, `$S_{${m}} = ${S + p * (m + 1) + q}$`, `$S_{${m}} = ${p * m * m + q * m}$`, `$S_{${m}} = ${p * m * (m + 1) + q * m}$`],
+        `Utilise $\\sum_{k=1}^{n} k = \\frac{n(n+1)}{2}$ et la linéarité de la somme.`,
+        `$S_n = ${p} \\times \\frac{n(n+1)}{2}${q ? ` ${Math.abs(q) === 1 ? (q > 0 ? '+' : '-') : `${this.formatSign(q)} \\times`} n` : ''}$.`,
+        (q ? `$S_{${m}} = ${p} \\times \\frac{${m} \\times ${m + 1}}{2} ${Math.abs(q) === 1 ? (q > 0 ? '+' : '-') : `${this.formatSign(q)} \\times`} ${m} = ${p * m * (m + 1) / 2} ${this.formatSign(q * m)} = ${S}$.`
+          : `$S_{${m}} = ${p} \\times \\frac{${m} \\times ${m + 1}}{2} = ${S}$.`)
+      );
+    }
+    if (tier === 2) {
+      if (Math.random() < 0.55) {
+        const b = this.randInt(2, 5);
+        const L = this.randInt(-4, 4);
+        const A = this.randNonZero(-3, 4);
+        const c = L * (1 - b);
+        const u0 = A + L;
+        const rec = this.poly([[b, 'u_n'], [c, '']]);
+        const ans = cf(A, b, 'n', L);
+        const ds = [cf(A, b, 'n+1', L), cf(A, b + 1, 'n', L), cf(A + 1, b, 'n', L)];
+        if (L !== 0) ds.push(cf(A, b, 'n', -L));
+        if (c !== L) ds.push(cf(A, b, 'n', c));
+        if (u0 !== A && u0 !== 0) ds.push(cf(u0, b, 'n', L));
+        const hk = L === 0
+          ? `u_{k+1} = ${b} \\times (${cf(A, b, 'k', 0)}) = ${cf(A, b, 'k+1', 0)}`
+          : `u_{k+1} = ${b}(${cf(A, b, 'k', L)}) ${this.formatSign(c)} = ${cf(A, b, 'k+1', b * L)} ${this.formatSign(c)} = ${cf(A, b, 'k+1', L)}`;
+        return this._Tx(this.makeMcq(T, 2, "Conjecturer puis démontrer une formule explicite",
+          'Vérifier une formule explicite au rang initial et sa transmission (hérédité)',
+          `Soit $(u_n)$ définie par $u_0 = ${u0}$ et, pour tout $n \\in \\mathbb{N}$, $u_{n+1} = ${rec}$. Quelle formule explicite peut-on démontrer par récurrence ?`,
+          `$u_n = ${ans}$`,
+          ds.map((d) => `$u_n = ${d}$`),
+          'Une formule correcte doit déjà donner la bonne valeur de $u_0$ (initialisation).',
+          'Pour l\'hérédité, suppose la formule vraie au rang $k$ et calcule $u_{k+1}$ avec la relation de récurrence.',
+          `Initialisation : $${cf(A, b, '0', L)} = ${u0} = u_0$. Hérédité : si $u_k = ${cf(A, b, 'k', L)}$, alors $${hk}$. Par récurrence, $u_n = ${ans}$ pour tout $n$.`
+        ), [A, b, L], 'La formule s\'écrit $u_n = \\alpha \\times \\beta^{n} + \\gamma$ : saisir (α ; β ; γ).');
+      }
+      const a = this.randInt(2, 9);
+      const B = a + 1;
+      const ans = this.poly([[a * B, 'k'], [B, '']]);
+      return this._Tx(this.makeMcq(T, 2, "Hérédité de l'inégalité de Bernoulli",
+        "Rédiger l'étape d'hérédité d'une inégalité",
+        `On démontre par récurrence que, pour tout $n \\in \\mathbb{N}$, $${B}^{n} \\ge 1 + ${a}n$. Pour l'hérédité, on suppose $${B}^{k} \\ge 1 + ${a}k$ pour un entier $k$ fixé, puis on multiplie les deux membres par $${B} > 0$. Quelle minoration de $${B}^{k+1}$ obtient-on ?`,
+        `$${B}^{k+1} \\ge ${ans}$`,
+        [this.poly([[a, 'k'], [B, '']]), this.poly([[a * B, 'k'], [1, '']]), this.poly([[B, 'k'], [a, '']]), this.poly([[a * B, 'k'], [a, '']])].map((d) => `$${B}^{k+1} \\ge ${d}$`),
+        'Multiplier une inégalité par un réel strictement positif conserve son sens.',
+        `Développe $${B}(1 + ${a}k)$.`,
+        `$${B}^{k+1} = ${B} \\times ${B}^{k} \\ge ${B}(1 + ${a}k) = ${ans}$. Comme $${ans} \\ge 1 + ${a}(k+1)$ (car $${a * B}k + ${B} - (1 + ${a}k + ${a}) = ${a * a}k \\ge 0$), la propriété est vraie au rang $k+1$.`
+      ), [a * B, B], 'Le minorant obtenu s\'écrit $\\alpha k + \\beta$ : saisir (α ; β).');
+    }
+    if (tier === 3) {
+      const r3 = Math.random();
+      if (r3 < 0.3) {
+        let b; let p; let q; let n0;
+        do {
+          b = this.randChoice([2, 2, 3]); p = this.randInt(2, b === 2 ? 12 : 20); q = this.randInt(0, 12);
+          n0 = 60; while (n0 > 0 && b ** (n0 - 1) > p * (n0 - 1) + q) n0--;
+        } while (n0 < 2 || n0 > 7);
+        const v = (n) => `$${b}^{${n}} = ${b ** n}$ et $${p} \\times ${n}${q ? ' + ' + q : ''} = ${p * n + q}$`;
+        return this._Tx(this.makeMcq(T, 3, 'Initialisation : rang de départ d\'une récurrence',
+          'Déterminer le rang à partir duquel une propriété est vraie, puis la démontrer par récurrence',
+          `On note $P(n)$ la propriété « $${b}^{n} > ${this.poly([[p, 'n'], [q, '']])}$ ». On admet l'hérédité : pour tout entier $k \\ge 1$, si $P(k)$ est vraie alors $P(k+1)$ l'est aussi. Déterminer le plus petit entier naturel $n_0$ tel que $P(n)$ soit vraie pour tout entier $n \\ge n_0$.`,
+          `$n_0 = ${n0}$`,
+          [`$n_0 = ${n0 - 1}$`, `$n_0 = ${n0 + 1}$`, `$n_0 = ${n0 + 2}$`, `$n_0 = ${Math.max(0, n0 - 2) === n0 - 1 ? n0 + 3 : Math.max(0, n0 - 2)}$`],
+          `Compare $${b}^{n}$ et $${this.poly([[p, 'n'], [q, '']])}$ pour $n = 1, 2, 3, \\dots$ jusqu'à ce que l'inégalité devienne vraie.`,
+          `Hérédité : $${b}^{k+1} = ${b} \\times ${b}^{k} > ${b}(${this.poly([[p, 'k'], [q, '']])})$, et ce nombre dépasse $${this.poly([[p, 'k'], [p + q, '']])}$ dès que $k \\ge 1$.`,
+          `Pour $n = ${n0 - 1}$ : ${v(n0 - 1)}, l'inégalité est fausse. Pour $n = ${n0}$ : ${v(n0)}, elle est vraie (initialisation au rang $${n0}$). Par l'hérédité admise, $P(n)$ est vraie pour tout $n \\ge ${n0}$, et $${n0}$ est le plus petit rang possible puisque $P(${n0 - 1})$ est fausse : $n_0 = ${n0}$.`
+        ), n0, 'Saisir un nombre entier.');
+      }
+      if (r3 < 0.65) {
+        const a = this.randInt(3, 12);
+        const d = a - 1;
+        return this._Tx(this.makeMcq(T, 3, 'Récurrence et divisibilité',
+          "Rédiger l'hérédité d'une propriété de divisibilité",
+          `On veut démontrer par récurrence que, pour tout $n \\in \\mathbb{N}$, $${a}^{n} - 1$ est divisible par $${d}$. Hérédité : on suppose $${a}^{k} - 1 = ${d}m$ avec $m$ entier. Quelle écriture de $${a}^{k+1} - 1$ permet de conclure ?`,
+          `$${a}^{k+1} - 1 = ${d}(${a}m + 1)$`,
+          [`$${a}^{k+1} - 1 = ${d}(m + 1)$`, `$${a}^{k+1} - 1 = ${d}(${a}m + ${a})$`, `$${a}^{k+1} - 1 = ${a}(${d}m + 1)$`, `$${a}^{k+1} - 1 = ${d}(${a}m - 1)$`],
+          `Écris $${a}^{k+1} - 1 = ${a} \\times ${a}^{k} - 1$ et remplace $${a}^{k}$ par $${d}m + 1$.`,
+          `Remplace $${a}^{k}$ par $${d}m + 1$, développe, puis factorise par $${d}$.`,
+          `$${a}^{k+1} - 1 = ${a}(${d}m + 1) - 1 = ${a * d}m + ${d} = ${d}(${a}m + 1)$ avec $${a}m + 1$ entier : $${a}^{k+1} - 1$ est divisible par $${d}$. Initialisation : $${a}^{0} - 1 = 0$ est divisible par $${d}$.`
+        ), [a, 1], `L'écriture cherchée est de la forme $${a}^{k+1} - 1 = ${d}(\\alpha m + \\beta)$ : saisir (α ; β).`);
+      }
+      const d = this.randInt(2, 6);
+      const t = this.randInt(1, 3);
+      const a = 1 + d * t;
+      const s = this.randInt(1, 3);
+      const c = d * s - 1;
+      const ct = c * t;
+      return this._Tx(this.makeMcq(T, 3, 'Récurrence et divisibilité',
+        "Rédiger l'hérédité d'une propriété de divisibilité",
+        `On veut démontrer par récurrence que, pour tout $n \\in \\mathbb{N}$, $${a}^{n} + ${c}$ est divisible par $${d}$. Hérédité : on suppose $${a}^{k} + ${c} = ${d}m$ avec $m$ entier. Quelle écriture de $${a}^{k+1} + ${c}$ permet de conclure ?`,
+        `$${a}^{k+1} + ${c} = ${d}(${a}m - ${ct})$`,
+        [`$${a}^{k+1} + ${c} = ${d}(${a}m + ${ct})$`, `$${a}^{k+1} + ${c} = ${d}(${a}m - ${c})$`, `$${a}^{k+1} + ${c} = ${a}(${d}m - ${ct})$`, `$${a}^{k+1} + ${c} = ${d}(m - ${ct})$`],
+        `Écris $${a}^{k+1} = ${a} \\times ${a}^{k}$ et remplace $${a}^{k}$ par $${d}m - ${c}$.`,
+        `Remplace $${a}^{k}$ par $${d}m - ${c}$, développe, puis factorise par $${d}$.`,
+        `Initialisation : $${a}^{0} + ${c} = ${c + 1} = ${d} \\times ${s}$. Hérédité : $${a}^{k+1} + ${c} = ${a}(${d}m - ${c}) + ${c} = ${a * d}m - ${c * (a - 1)} = ${d}(${a}m - ${ct})$, multiple de $${d}$.`
+      ), [a, -ct], `L'écriture cherchée est de la forme $${a}^{k+1} + ${c} = ${d}(\\alpha m + \\beta)$ : saisir (α ; β).`);
+    }
+    if (Math.random() < 0.5) {
+      const a0 = this.randInt(-3, 5);
+      const p = this.randChoice([2, 4, 6]);
+      const q = this.randInt(-4, 4);
+      const h = p / 2;
+      const ans = this.poly([[h, 'n^2'], [q - h, 'n'], [a0, '']]);
+      const ds = [this.poly([[h, 'n^2'], [q, 'n'], [a0, '']]), this.poly([[p, 'n^2'], [q - p, 'n'], [a0, '']]),
+        this.poly([[h, 'n^2'], [q + h, 'n'], [a0, '']]), this.poly([[h, 'n^2'], [q - h, 'n'], [a0 + 1, '']])];
+      const inc = this.poly([[p, 'k'], [q, '']]);
+      const nxt = this.poly([[h, 'k^2'], [q + h, 'k'], [a0 + q, '']]);
+      return this._Tx(this.makeMcq(T, 4, 'Formule explicite d\'une suite à accroissements affines',
+        'Conjecturer une formule et la démontrer par récurrence',
+        `Soit $(u_n)$ définie par $u_0 = ${a0}$ et, pour tout $n \\in \\mathbb{N}$, $u_{n+1} = ${this.poly([[1, 'u_n'], [p, 'n'], [q, '']])}$. Quelle formule explicite, démontrable par récurrence, est vérifiée par $u_n$ ?`,
+        `$u_n = ${ans}$`,
+        ds.map((d) => `$u_n = ${d}$`),
+        `Calcule $u_1$, $u_2$, $u_3$ : les écarts successifs $${this.poly([[p, 'n'], [q, '']])}$ sont affines, donc on cherche $u_n$ sous la forme $\\alpha n^2 + \\beta n + \\gamma$.`,
+        `Hérédité : si $u_k$ vérifie la formule, calcule $u_k + ${inc}$ et compare à la formule au rang $k+1$.`,
+        `Initialisation : la formule donne $${a0}$ pour $n = 0$. Hérédité : si $u_k = ${this.poly([[h, 'k^2'], [q - h, 'k'], [a0, '']])}$, alors $u_{k+1} = u_k ${inc.startsWith('-') ? '- ' + inc.slice(1) : '+ ' + inc} = ${nxt}$, qui est bien le développement de $${this.poly([[h, '(k+1)^2'], [q - h, '(k+1)'], [a0, '']])}$. Donc $u_n = ${ans}$ pour tout $n$.`
+      ), this.polyPlain([h, q - h, a0], 'n'), 'Écrire $u_n$ en fonction de $n$ sous forme développée et réduite.', null, 'developpement');
+    }
+    const a = this.randInt(1, 5);
+    const b = this.randInt(1, 4);
+    const u0 = a === 1 ? '1' : `\\frac{1}{${a}}`;
+    const den = (bb, aa) => this.poly([[bb, 'n'], [aa, '']]);
+    const ds = [`\\frac{1}{${den(b + 1, a)}}`, `\\frac{1}{${this.poly([[b, 'n^2'], [a, '']])}}`, `\\frac{n}{${den(b, a)}}`];
+    if (a !== b) ds.push(`\\frac{1}{${den(a, b)}}`);
+    return this._Tx(this.makeMcq(T, 4, 'Formule explicite d\'une suite homographique',
+      'Conjecturer une formule et la démontrer par récurrence',
+      `Soit $(u_n)$ définie par $u_0 = ${u0}$ et, pour tout $n \\in \\mathbb{N}$, $u_{n+1} = \\frac{u_n}{1 + ${this.coefStr(b, 'u_n')}}$. Quelle formule, démontrable par récurrence, donne $u_n$ ?`,
+      `$u_n = \\frac{1}{${den(b, a)}}$`,
+      ds.map((d) => `$u_n = ${d}$`),
+      'Calcule $u_1$ et $u_2$ sous forme de fractions et observe les dénominateurs.',
+      `Conjecture $u_k = \\frac{1}{\\alpha k + \\beta}$ ; pour l'hérédité, simplifie $\\frac{u_k}{1 + ${this.coefStr(b, 'u_k')}}$ en multipliant numérateur et dénominateur par $\\alpha k + \\beta$.`,
+      `Initialisation : $${a === 1 ? '1' : `\\frac{1}{${a}}`} = u_0$. Hérédité : $u_{k+1} = \\frac{1}{${den(b, a).replace('n', 'k')} + ${b}} = \\frac{1}{${den(b, a).replace('n', '(k+1)')}}$. Donc $u_n = \\frac{1}{${den(b, a)}}$ pour tout $n$.`
+    ), [b, a], 'La formule s\'écrit $u_n = \\frac{1}{\\alpha n + \\beta}$ : saisir (α ; β).');
+  },
+_TS3_fact(n) { let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; },
+_TS3_A(n, k) { let r = 1; for (let i = 0; i < k; i++) r *= n - i; return r; },
+_TS3_C(n, k) {
+    if (k < 0 || k > n) return 0;
+    let r = 1;
+    for (let i = 1; i <= k; i++) r = r * (n - k + i) / i;
+    return Math.round(r);
+  },
+_TS3_n(v) { return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '\\,'); },
+_TS3_mcq(tier, title, skill, statement, val, wrongs, h1, h2, sol) {
+    const F = (x) => `$N = ${this._TS3_n(x)}$`;
+    const ws = [...new Set(wrongs.filter((w) => Number.isInteger(w) && w > 0 && w !== val))].map(F);
+    const q = this.makeMcq('TS3', tier, title, skill, statement, F(val), ws, h1, h2, sol);
+    if (q) q.exactInstruction = 'Saisir un nombre entier.';
+    return q;
+  },
+gen_TS3(tier) {
+    const fa = (n) => this._TS3_fact(n);
+    const A = (n, k) => this._TS3_A(n, k);
+    const C = (n, k) => this._TS3_C(n, k);
+    const N = (v) => this._TS3_n(v);
+    const pw = (n, k) => n ** k;
+    const sg = (i, t) => (i > 1 ? t : { as: 'as', rois: 'roi', 'cœurs': 'cœur', piques: 'pique', 'boules rouges': 'boule rouge' }[t]);
+    if (tier === 1) {
+      const fam = this.randInt(0, 3);
+      if (fam === 0) {
+        const n = this.randInt(2, 10);
+        const k = this.randInt(2, 5);
+        const ctx = this.randChoice([
+          `Avec un alphabet de ${n} lettres, on forme des mots de ${k} lettres (ayant un sens ou non), une même lettre pouvant être répétée.`,
+          `Un cadenas possède des molettes portant chacune ${n} symboles ; il comporte ${k} molettes, et un code est la liste des symboles affichés (répétitions possibles).`,
+          `Chaque question d'un QCM propose ${n} réponses dont on coche exactement une ; le QCM comporte ${k} questions et l'on s'intéresse aux grilles de réponses possibles.`
+        ]);
+        return this._TS3_mcq(1, 'Listes avec répétition (k-uplets)', 'Dénombrer des $k$-uplets : $n^k$',
+          `${ctx} Déterminer le nombre $N$ de possibilités.`,
+          pw(n, k), [pw(k, n), A(n, k), C(n, k), n * k, pw(n, k - 1)],
+          'Chaque position se choisit indépendamment des autres, parmi les mêmes possibilités.',
+          `Il y a ${n} choix pour chacune des ${k} positions : principe multiplicatif.`,
+          `On dénombre des ${k}-uplets d'un ensemble à ${n} éléments : $N = ${n}^{${k}} = ${N(pw(n, k))}$.`);
+      }
+      if (fam === 1) {
+        const n = this.randInt(4, 9);
+        const ctx = this.randChoice([
+          `De combien de façons peut-on ranger ${n} livres distincts côte à côte sur une étagère ?`,
+          `${n} élèves passent un oral l'un après l'autre. Combien d'ordres de passage sont possibles ?`,
+          `${n} personnes s'assoient sur ${n} chaises alignées. Combien de placements sont possibles ?`
+        ]);
+        return this._TS3_mcq(1, 'Permutations', 'Dénombrer les permutations : $n!$',
+          `${ctx} On note $N$ ce nombre.`,
+          fa(n), [pw(n, n), fa(n - 1), n * (n - 1), fa(n + 1), pw(n, 2)],
+          'On ordonne tous les éléments : c\'est une permutation.',
+          `$N = ${n}! = ${Array.from({ length: n }, (_, i) => n - i).join(' \\times ')}$.`,
+          `Il y a ${n} choix pour la première place, ${n - 1} pour la deuxième, etc. : $N = ${n}! = ${N(fa(n))}$.`);
+      }
+      if (fam === 2) {
+        const n = this.randInt(6, 20);
+        const k = this.randInt(2, 4);
+        const ctx = this.randChoice([
+          `Une association de ${n} membres élit un bureau de ${k} personnes occupant des postes tous différents.`,
+          `Une course oppose ${n} concurrents ; on s'intéresse au classement des ${k} premiers (sans ex æquo).`,
+          `Parmi ${n} candidats, un jury attribue ${k} prix différents (premier prix, deuxième prix, etc.), chaque candidat recevant au plus un prix.`
+        ]);
+        return this._TS3_mcq(1, 'Arrangements', 'Dénombrer des arrangements : $\\frac{n!}{(n-k)!}$',
+          `${ctx} Déterminer le nombre $N$ de résultats possibles.`,
+          A(n, k), [C(n, k), pw(n, k), n * k, A(n, k - 1), A(n, k + 1)],
+          'L\'ordre compte et il n\'y a pas de répétition : c\'est un arrangement.',
+          `$N = ${Array.from({ length: k }, (_, i) => n - i).join(' \\times ')}$.`,
+          `On choisit successivement ${k} personnes distinctes parmi ${n}, l'ordre comptant : $N = \\frac{${n}!}{${n - k}!} = ${Array.from({ length: k }, (_, i) => n - i).join(' \\times ')} = ${N(A(n, k))}$.`);
+      }
+      const n = this.randInt(8, 35);
+      const k = this.randInt(2, 4);
+      const ctx = this.randChoice([
+        `Une classe de ${n} élèves désigne ${k} représentants, sans distinction de rôle.`,
+        `Un restaurant propose ${n} desserts ; un menu dégustation en comporte ${k} différents (l'ordre de service n'importe pas).`,
+        `Dans un sac de ${n} jetons tous différents, on prend une poignée de ${k} jetons.`
+      ]);
+      return this._TS3_mcq(1, 'Combinaisons', 'Dénombrer des combinaisons : $\\binom{n}{k}$',
+        `${ctx} Déterminer le nombre $N$ de choix possibles.`,
+        C(n, k), [A(n, k), pw(n, k), n * k, C(n, k - 1), C(n, k + 1)],
+        'L\'ordre ne compte pas et il n\'y a pas de répétition : c\'est une combinaison.',
+        `$N = \\binom{${n}}{${k}} = \\frac{${Array.from({ length: k }, (_, i) => n - i).join(' \\times ')}}{${k}!}$.`,
+        `On choisit une partie à ${k} éléments d'un ensemble à ${n} éléments : $N = \\binom{${n}}{${k}} = \\frac{${Array.from({ length: k }, (_, i) => n - i).join(' \\times ')}}{${Array.from({ length: k }, (_, i) => k - i).join(' \\times ')}} = ${N(C(n, k))}$.`);
+    }
+    if (tier === 2) {
+      const fam = this.randInt(0, 3);
+      if (fam === 0) {
+        const word = this.randChoice(['MATHS', 'CHIEN', 'PIANO', 'FLEUR', 'NOMBRE', 'POMME', 'LYCEE', 'BANANE', 'ANANAS', 'CALCUL', 'PAPILLON', 'ELEVE', 'RADAR', 'COLLEGE', 'ALGEBRE', 'TOMATE', 'CERISE', 'VECTEUR']);
+        const cnt = {};
+        for (const ch of word) cnt[ch] = (cnt[ch] || 0) + 1;
+        const reps = Object.entries(cnt).filter(([, m]) => m > 1);
+        const den = reps.reduce((p, [, m]) => p * fa(m), 1);
+        const val = fa(word.length) / den;
+        const denTex = reps.map(([, m]) => `${m}!`).join(' \\times ');
+        const sol = reps.length
+          ? `Le mot a ${word.length} lettres ; ${reps.map(([c, m]) => `la lettre ${c} apparaît ${m} fois`).join(', ')}. Permuter des lettres identiques ne change pas le mot, d'où $N = \\frac{${word.length}!}{${denTex}} = \\frac{${N(fa(word.length))}}{${den}} = ${N(val)}$.`
+          : `Les ${word.length} lettres sont distinctes : $N = ${word.length}! = ${N(val)}$.`;
+        return this._TS3_mcq(2, 'Anagrammes', 'Dénombrer les permutations d\'un mot',
+          `Déterminer le nombre $N$ d'anagrammes (ayant un sens ou non, le mot lui-même compris) du mot « ${word} ».`,
+          val, [fa(word.length), pw(word.length, word.length), fa(word.length - 1), val * 2, fa(Object.keys(cnt).length)],
+          'Commence par compter les permutations des lettres comme si elles étaient toutes distinctes.',
+          'Divise ensuite par le nombre de façons de permuter entre elles les lettres répétées.',
+          sol);
+      }
+      if (fam === 1) {
+        const n = this.randInt(5, 12);
+        const k = this.randInt(2, 4);
+        const mode = this.randInt(0, 2);
+        const val = mode === 0 ? pw(n, k) : mode === 1 ? A(n, k) : C(n, k);
+        const how = ['successivement et avec remise', 'successivement et sans remise', 'simultanément'][mode];
+        const what = mode === 2 ? 'tirages (ensembles de boules) possibles' : 'tirages (listes ordonnées de numéros) possibles';
+        const sol = mode === 0 ? `Avec remise, chaque tirage offre ${n} possibilités : $N = ${n}^{${k}} = ${N(val)}$ ($${k}$-uplets).`
+          : mode === 1 ? `Sans remise et dans l'ordre : arrangements, $N = ${Array.from({ length: k }, (_, i) => n - i).join(' \\times ')} = ${N(val)}$.`
+            : `Simultanément, l'ordre ne compte pas : $N = \\binom{${n}}{${k}} = ${N(val)}$.`;
+        return this._TS3_mcq(2, 'Tirages dans une urne', 'Choisir le bon modèle de dénombrement',
+          `Une urne contient ${n} boules numérotées de 1 à ${n}. On tire ${how} ${k} boules. Déterminer le nombre $N$ de ${what}.`,
+          val, [pw(n, k), A(n, k), C(n, k), pw(k, n), n * k],
+          'Demande-toi si l\'ordre compte et si les répétitions sont possibles.',
+          'Avec remise : $n^k$ ; sans remise et ordonné : $\\frac{n!}{(n-k)!}$ ; simultané : $\\binom{n}{k}$.',
+          sol);
+      }
+      if (fam === 2) {
+        const n = this.randInt(5, 14);
+        const k = this.randInt(1, n - 2);
+        const a = C(n, k); const b = C(n, k + 1);
+        return this._TS3_mcq(2, 'Relation de Pascal', 'Utiliser $\\binom{n}{k} + \\binom{n}{k+1} = \\binom{n+1}{k+1}$',
+          `On donne $\\binom{${n}}{${k}} = ${N(a)}$ et $\\binom{${n}}{${k + 1}} = ${N(b)}$. Déterminer $N = \\binom{${n + 1}}{${k + 1}}$.`,
+          a + b, [a * b, Math.abs(b - a), C(n + 1, k), 2 * b, a + b + 1],
+          'Pense au triangle de Pascal : chaque coefficient est la somme des deux coefficients situés au-dessus.',
+          `$\\binom{${n + 1}}{${k + 1}} = \\binom{${n}}{${k}} + \\binom{${n}}{${k + 1}}$.`,
+          `Par la relation de Pascal, $N = ${N(a)} + ${N(b)} = ${N(a + b)}$.`);
+      }
+      const n = this.randInt(3, 12);
+      const mode = this.randInt(0, 2);
+      const k = this.randInt(2, n - 1);
+      const val = mode === 0 ? pw(2, n) : mode === 1 ? pw(2, n) - 1 : C(n, k);
+      const what = mode === 0 ? 'parties de $E$ (y compris l\'ensemble vide et $E$ lui-même)' : mode === 1 ? 'parties non vides de $E$' : `parties de $E$ à ${k} éléments`;
+      return this._TS3_mcq(2, 'Parties d\'un ensemble', 'Dénombrer les parties d\'un ensemble fini',
+        `Un ensemble $E$ possède ${n} éléments. Déterminer le nombre $N$ de ${what}.`,
+        val, [pw(2, n), pw(2, n) - 1, pw(n, 2), C(n, k), 2 * n, fa(n)],
+        'Pour former une partie, chaque élément est soit pris, soit laissé.',
+        mode === 2 ? 'Une partie à $k$ éléments est une combinaison.' : `Il y a $2^{${n}}$ parties au total.`,
+        mode === 0 ? `Chaque élément est pris ou non : $N = 2^{${n}} = ${N(val)}$.` : mode === 1 ? `Il y a $2^{${n}} = ${N(val + 1)}$ parties, dont une seule est vide : $N = ${N(val)}$.` : `$N = \\binom{${n}}{${k}} = ${N(val)}$.`);
+    }
+    if (tier === 3) {
+      const fam = this.randInt(0, 3);
+      if (fam === 0) {
+        const k = this.randInt(3, 5);
+        const f = this.randInt(k, 12); const g = this.randInt(k + 1, 12);
+        const mode = this.randInt(0, 2);
+        let val; let what; let sol;
+        if (mode === 0) {
+          const i = this.randInt(1, Math.min(k - 1, f));
+          val = C(f, i) * C(g, k - i);
+          what = `exactement ${i} fille${i > 1 ? 's' : ''}`;
+          sol = `On choisit les ${i} fille${i > 1 ? 's' : ''} parmi ${f} puis les ${k - i} garçon${k - i > 1 ? 's' : ''} parmi ${g} : $N = \\binom{${f}}{${i}} \\times \\binom{${g}}{${k - i}} = ${C(f, i)} \\times ${C(g, k - i)} = ${N(val)}$.`;
+        } else if (mode === 1) {
+          val = C(f + g, k) - C(g, k);
+          what = 'au moins une fille';
+          sol = `On passe par le contraire « aucune fille » : $N = \\binom{${f + g}}{${k}} - \\binom{${g}}{${k}} = ${N(C(f + g, k))} - ${N(C(g, k))} = ${N(val)}$.`;
+        } else {
+          val = C(g, k) + f * C(g, k - 1);
+          what = 'au plus une fille';
+          sol = `Aucune fille : $\\binom{${g}}{${k}} = ${N(C(g, k))}$ ; exactement une fille : $${f} \\times \\binom{${g}}{${k - 1}} = ${N(f * C(g, k - 1))}$. Cas disjoints : $N = ${N(val)}$.`;
+        }
+        return this._TS3_mcq(3, 'Délégation avec contrainte', 'Combiner principe multiplicatif, additif et complémentaire',
+          `Un groupe est formé de ${f} filles et ${g} garçons. On choisit une délégation de ${k} personnes (sans rôle particulier). Déterminer le nombre $N$ de délégations comprenant ${what}.`,
+          val, [C(f + g, k), C(f + g, k) - C(g, k), C(g, k) + f * C(g, k - 1), C(f, 1) * C(g, k - 1), A(f + g, k), C(f, 2) * C(g, k - 2) || 0],
+          'Découpe le problème : choix des filles, puis choix des garçons.',
+          mode === 1 ? 'Le contraire de « au moins une fille » est « aucune fille ».' : 'Utilise le principe multiplicatif pour chaque cas, puis additionne les cas disjoints.',
+          sol);
+      }
+      if (fam === 1) {
+        const deck = this.randChoice([[32, 4, 'as'], [52, 4, 'rois'], [32, 8, 'cœurs'], [52, 13, 'piques']]);
+        const [D, a, type] = deck;
+        const k = this.randInt(3, 5);
+        const i = this.randInt(1, Math.min(3, k - 1));
+        const val = C(a, i) * C(D - a, k - i);
+        return this._TS3_mcq(3, 'Mains de cartes', 'Dénombrer des mains avec une condition',
+          `Un jeu de ${D} cartes contient ${a} ${type}. On tire simultanément ${k} cartes. Déterminer le nombre $N$ de mains contenant exactement ${i} ${sg(i, type)}.`,
+          val, [C(D, k), C(a, i), C(a, i) + C(D - a, k - i), C(a, i) * C(D, k - i), A(a, i) * A(D - a, k - i), C(a, i) * C(D - a, k)],
+          'Une main est une partie de l\'ensemble des cartes : l\'ordre ne compte pas.',
+          `Choisis ${i} ${sg(i, type)} parmi ${a}, puis ${k - i > 1 ? `les ${k - i} autres cartes` : 'la dernière carte'} parmi les ${D - a} restantes.`,
+          `$N = \\binom{${a}}{${i}} \\times \\binom{${D - a}}{${k - i}} = ${N(C(a, i))} \\times ${N(C(D - a, k - i))} = ${N(val)}$.`);
+      }
+      if (fam === 2) {
+        const l = this.randInt(1, 3); const c = this.randInt(1, 4);
+        const distinct = Math.random() < 0.5;
+        const val = (distinct ? A(26, l) : pw(26, l)) * pw(10, c);
+        return this._TS3_mcq(3, 'Codes mixtes', 'Appliquer le principe multiplicatif à des codes',
+          `Un identifiant est formé de ${l} lettre${l > 1 ? 's' : ''} (choisie${l > 1 ? 's' : ''} dans l'alphabet de 26 lettres) suivie${l > 1 ? 's' : ''} de ${c} chiffre${c > 1 ? 's' : ''} (de 0 à 9). ${distinct && l > 1 ? 'Les lettres sont deux à deux distinctes, les chiffres peuvent se répéter.' : 'Les répétitions sont autorisées.'} Déterminer le nombre $N$ d'identifiants possibles.`,
+          val, [pw(26, l) * pw(10, c), A(26, l) * pw(10, c), A(26, l) * A(10, c), pw(26, l) + pw(10, c), pw(36, l + c), C(26, l) * pw(10, c)],
+          'Les choix des lettres et des chiffres sont successifs : on multiplie.',
+          distinct && l > 1 ? 'Pour les lettres distinctes : $26 \\times 25 \\times \\dots$' : 'Chaque position offre 26 (lettre) ou 10 (chiffre) possibilités.',
+          `$N = ${distinct && l > 1 ? Array.from({ length: l }, (_, i) => 26 - i).join(' \\times ') : (l > 1 ? `26^{${l}}` : '26')} \\times ${c > 1 ? `10^{${c}}` : '10'} = ${N(val)}$.`);
+      }
+      const k = this.randInt(2, 6);
+      const ev = Math.random() < 0.5;
+      const val = ev ? 9 * A(9, k - 1) : 9 * pw(10, k - 1);
+      return this._TS3_mcq(3, 'Nombres entiers et chiffres', 'Dénombrer avec une contrainte sur la première position',
+        `On considère les entiers naturels qui s'écrivent avec exactement ${k} chiffres (le premier chiffre n'est donc pas 0). Déterminer le nombre $N$ de ces entiers ${ev ? 'dont les chiffres sont deux à deux distincts' : '(sans autre contrainte)'}.`,
+        val, [9 * A(9, k - 1), 9 * pw(10, k - 1), A(10, k), pw(10, k), 9 * pw(9, k - 1)],
+        'Traite d\'abord le premier chiffre, qui ne peut pas être 0.',
+        ev ? 'Le premier chiffre : 9 choix ; ensuite il reste 9, puis 8, … chiffres disponibles.' : 'Le premier chiffre : 9 choix ; chacun des autres : 10 choix.',
+        ev ? `$N = 9 \\times ${Array.from({ length: k - 1 }, (_, i) => 9 - i).join(' \\times ')} = ${N(val)}$.` : `$N = 9 \\times ${k - 1 > 1 ? `10^{${k - 1}}` : '10'} = ${N(val)}$.`);
+    }
+    const fam = this.randInt(0, 4);
+    if (fam === 0) {
+      const deck = this.randChoice([[32, 4, 'as'], [52, 4, 'rois'], [32, 8, 'cœurs'], [52, 13, 'piques'], [10, 4, 'boules rouges'], [12, 5, 'boules rouges']]);
+      const [D, a, type] = deck;
+      const k = this.randInt(2, 4);
+      const i = this.randInt(1, Math.min(2, k));
+      const fav = C(a, i) * C(D - a, k - i); const tot = C(D, k);
+      const Fr = (x, y) => `$${this.frac(x, y)}$`;
+      return this.makeMcq('TS3', 4, 'Probabilité par dénombrement', 'Calculer une probabilité dans une situation d\'équiprobabilité',
+        `Un ${D <= 12 ? 'sac' : 'jeu'} de ${D} ${D <= 12 ? 'boules' : 'cartes'} contient ${a} ${type}. On tire simultanément et au hasard ${k} ${D <= 12 ? 'boules' : 'cartes'}. Quelle est la probabilité d'obtenir exactement ${i} ${sg(i, type)} ?`,
+        Fr(fav, tot),
+        [[C(a, i), tot], [a, D], [fav, A(D, k)], [C(D - a, k), tot], [tot - fav, tot], [i, k]].filter(([x, y]) => x > 0 && x < y).map(([x, y]) => Fr(x, y)),
+        'Équiprobabilité : $P = \\frac{\\text{nombre de cas favorables}}{\\text{nombre de cas possibles}}$.',
+        `Cas possibles : $\\binom{${D}}{${k}} = ${N(tot)}$.`,
+        `Cas possibles : $\\binom{${D}}{${k}} = ${N(tot)}$. Cas favorables : $\\binom{${a}}{${i}} \\times \\binom{${D - a}}{${k - i}} = ${N(fav)}$. Donc $P = \\frac{${N(fav)}}{${N(tot)}}${this.gcd(fav, tot) > 1 ? ' = ' + this.frac(fav, tot) : ''}$.`);
+    }
+    if (fam === 1) {
+      const a = this.randInt(2, 7); const b = this.randInt(2, 7);
+      return this._TS3_mcq(4, 'Chemins dans un quadrillage', 'Modéliser un chemin par une combinaison',
+        `Dans un repère, on va du point $O(0 ; 0)$ au point $B(${a} ; ${b})$ en se déplaçant uniquement d'une unité vers la droite ou d'une unité vers le haut. Déterminer le nombre $N$ de chemins possibles.`,
+        C(a + b, a), [pw(2, a + b), a * b, A(a + b, a), fa(a + b), C(a + b, a) * 2],
+        `Un chemin compte ${a + b} pas au total, dont ${a} vers la droite.`,
+        `Un chemin est déterminé par le choix des positions des ${a} pas vers la droite parmi les ${a + b} pas.`,
+        `$N = \\binom{${a + b}}{${a}} = ${N(C(a + b, a))}$.`);
+    }
+    if (fam === 2) {
+      const n = this.randInt(5, 30);
+      const diag = Math.random() < 0.5;
+      const val = diag ? n * (n - 3) / 2 : C(n, 2);
+      return this._TS3_mcq(4, diag ? 'Diagonales d\'un polygone' : 'Poignées de main', 'Modéliser par des paires (combinaisons de 2 éléments)',
+        diag ? `Un polygone convexe possède ${n} sommets. Déterminer le nombre $N$ de ses diagonales.`
+          : `Lors d'une réunion de ${n} personnes, chacune serre une fois la main de chacune des autres. Déterminer le nombre $N$ de poignées de main échangées.`,
+        val, [C(n, 2), n * (n - 3) / 2, n * (n - 1), n * n, C(n, 2) + n],
+        diag ? 'Un segment joignant deux sommets correspond à une paire de sommets, sans ordre.' : 'Une poignée de main correspond à une paire de personnes, sans ordre.',
+        diag ? `Parmi les $\\binom{${n}}{2}$ segments joignant deux sommets, ${n} sont des côtés.` : `Il s'agit de $\\binom{${n}}{2}$.`,
+        diag ? `$N = \\binom{${n}}{2} - ${n} = ${C(n, 2)} - ${n} = ${val}$.` : `$N = \\binom{${n}}{2} = \\frac{${n} \\times ${n - 1}}{2} = ${val}$.`);
+    }
+    if (fam === 3) {
+      const n = this.randChoice([6, 8, 10]);
+      const k = this.randInt(2, 4);
+      const fav = A(n, k); const tot = pw(n, k);
+      const Fr = (x, y) => `$${this.frac(x, y)}$`;
+      return this.makeMcq('TS3', 4, 'Probabilité et listes', 'Comparer arrangements et $k$-uplets',
+        `On lance ${k} fois un dé équilibré à ${n} faces numérotées de 1 à ${n} et on note la liste des résultats. Quelle est la probabilité que les ${k} résultats soient deux à deux distincts ?`,
+        Fr(fav, tot),
+        [Fr(C(n, k), tot), Fr(fav, tot * 2), Fr(tot - fav, tot), Fr(1, fa(k)), Fr(n - k, n)],
+        `Il y a $${n}^{${k}}$ listes équiprobables.`,
+        `Les listes sans répétition sont des arrangements : $${Array.from({ length: k }, (_, i) => n - i).join(' \\times ')}$.`,
+        `$P = \\frac{${Array.from({ length: k }, (_, i) => n - i).join(' \\times ')}}{${n}^{${k}}} = \\frac{${fav}}{${tot}}${this.gcd(fav, tot) > 1 ? ` = ${this.frac(fav, tot)}` : ''}$.`);
+    }
+    const n = this.randInt(4, 14);
+    const val = pw(2, n) - 1 - n;
+    return this._TS3_mcq(4, 'Parties d\'au moins deux éléments', 'Utiliser $\\sum \\binom{n}{k} = 2^n$',
+      `Un ensemble $E$ possède ${n} éléments. Déterminer le nombre $N$ de parties de $E$ comportant au moins deux éléments.`,
+      val, [pw(2, n), pw(2, n) - 1, pw(2, n) - n, C(n, 2), pw(2, n) - 2],
+      'Compte toutes les parties, puis retire celles qui ont 0 ou 1 élément.',
+      `Il y a $2^{${n}}$ parties, dont $\\binom{${n}}{0} = 1$ à 0 élément et $\\binom{${n}}{1} = ${n}$ à 1 élément.`,
+      `$N = 2^{${n}} - 1 - ${n} = ${N(pw(2, n))} - ${n + 1} = ${N(val)}$.`);
+  },
+_xTA1init(tier) {
+    let p; do { p = this.randNonZero(-4, 4); } while (p === -1);
+    const v = this.randInt(-5, 9);
+    const c = v - 1 - p;
+    const fn = this.poly([[1, 'n^2'], [p, 'n'], [1, 'c']]);
+    return this.makeExact('TA1', tier, 'Initialisation d\'une formule conjecturée',
+      'Vérifier l\'initialisation d\'un raisonnement par récurrence',
+      `On considère la suite $(u_n)$ définie par $u_1 = ${v}$ et, pour tout entier $n \\ge 1$, $u_{n+1} = ${this.poly([[1, 'u_n'], [2, 'n'], [1 + p, '']])}$. On veut démontrer par récurrence que, pour tout entier $n \\ge 1$, $u_n = ${fn}$, où $c$ est un réel. L'hérédité est vraie quelle que soit la valeur de $c$. Pour quelle valeur de $c$ l'initialisation est-elle vraie ?`,
+      String(c),
+      'L\'initialisation consiste à vérifier la formule au premier rang de la récurrence, ici $n = 1$.',
+      `Pour $n = 1$, la formule donne $1^2 + ${this.paren(p)} \\times 1 + c = ${1 + p} + c$ : compare avec $u_1$.`,
+      `Pour $n = 1$ : $1^2 + ${this.paren(p)} \\times 1 + c = ${1 + p} + c$ doit être égal à $u_1 = ${v}$, donc $c = ${v} - ${this.paren(1 + p)} = ${c}$. (Hérédité : si $u_n = ${fn}$, alors $u_{n+1} = ${fn} + ${this.poly([[2, 'n'], [1 + p, '']])} = ${this.poly([[1, '(n+1)^2'], [p, '(n+1)'], [1, 'c']])}$.)`,
+      { instruction: 'Saisir un nombre entier.' });
+  },
+_xTA1somh(tier) {
+    const A = this.randInt(1, 4); const B = this.randNonZero(-3, 5);
+    const term = (v) => this.poly([[2 * A, v], [B - A, '']]);
+    const S = this.poly([[A, 'n^2'], [B, 'n']]);
+    return this.makeExact('TA1', tier, 'Hérédité d\'une formule de somme',
+      'Rédiger l\'hérédité d\'une récurrence portant sur une somme',
+      `Pour tout entier $n \\ge 1$, on pose $S_n = \\sum_{k=1}^{n} (${term('k')})$. On démontre par récurrence que $S_n = ${S}$. Dans l'hérédité, on suppose cette égalité vraie au rang $n$ ; on a alors $S_{n+1} = S_n + ${this.poly([[2 * A, '(n+1)'], [B - A, '']])}$. Écrire $S_{n+1}$ sous la forme $${this.coefStr(A, 'n^2')} + Cn + D$ et donner $C$ et $D$.`,
+      `(${2 * A + B};${A + B})`,
+      'Remplace $S_n$ par l\'expression supposée vraie au rang $n$, puis développe et regroupe les termes de même degré.',
+      'Commence par développer le terme ajouté, celui d\'indice $k = n + 1$.',
+      `$S_{n+1} = ${S} + ${this.poly([[2 * A, 'n'], [A + B, '']])} = ${this.poly([[A, 'n^2'], [2 * A + B, 'n'], [A + B, '']])}$, donc $C = ${2 * A + B}$ et $D = ${A + B}$. C'est bien $${this.poly([[A, '(n+1)^2'], [B, '(n+1)']])}$ développé : la formule est vraie au rang $n + 1$.`,
+      { instruction: 'Saisir la réponse sous la forme (C;D), par exemple (5;-2).' });
+  },
+_xTA1maj(tier) {
+    const [p, d] = this.randChoice([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5]]);
+    const b = this.randInt(1, 9);
+    const Ln = b * d; const Ld = d - p;
+    const u0 = Math.floor(Ln / Ld) - this.randInt(0, 5);
+    const a = this.frac(p, d); const L = this.frac(Ln, Ld);
+    return this.makeExact('TA1', tier, 'Majoration par récurrence : choix du majorant',
+      'Choisir un majorant pour lequel une récurrence aboutit',
+      `Soit $(u_n)$ la suite définie par $u_0 = ${u0}$ et, pour tout entier naturel $n$, $u_{n+1} = ${a}u_n + ${b}$. On veut démontrer par récurrence que $u_n \\le M$ pour tout $n$. L'hérédité fonctionne lorsque $${a}M + ${b} \\le M$. Quel est le plus petit réel $M$ pour lequel la récurrence aboutit (initialisation comprise) ?`,
+      this._Tq(Ln, Ld),
+      'Résous l\'inéquation d\'inconnue $M$ donnée par l\'hérédité, puis vérifie que l\'initialisation est vraie.',
+      `L'inéquation s'écrit $${b} \\le ${this.frac(d - p, d)}M$.`,
+      `$${a}M + ${b} \\le M \\iff ${b} \\le ${this.frac(d - p, d)}M \\iff M \\ge ${L}$. Comme $u_0 = ${u0} \\le ${L}$, l'initialisation est vraie pour $M = ${L}$ : le plus petit réel qui convient est $${L}$.`,
+      { instruction: this._XQ });
+  },
+_xTA1quo(tier) {
+    const k = this.randChoice([2, 3]); const c = this.randInt(1, 6);
+    const coefs = k === 2 ? [this.frac(c, 2), this.frac(c, 2)] : [this.frac(c, 6), this.frac(c, 2), this.frac(c, 3)];
+    const ans = k === 2 ? `(${this._Tq(c, 2)};${this._Tq(c, 2)})` : `(${this._Tq(c, 6)};${this._Tq(c, 2)};${this._Tq(c, 3)})`;
+    const form = k === 2 ? 'an^2 + bn' : 'an^3 + bn^2 + cn';
+    const pol = k === 2 ? this.poly([[coefs[0], 'n^2'], [coefs[1], 'n']]) : this.poly([[coefs[0], 'n^3'], [coefs[1], 'n^2'], [coefs[2], 'n']]);
+    const prodF = k === 2 ? '\\frac{n(n+1)}{2}' : '\\frac{n(n+1)(n+2)}{6}';
+    return this.makeExact('TA1', tier, 'Formule explicite d\'une suite définie par un quotient',
+      'Conjecturer puis démontrer par récurrence une formule explicite',
+      `Soit $(u_n)$ la suite définie par $u_1 = ${c}$ et, pour tout entier $n \\ge 1$, $u_{n+1} = \\frac{n + ${k}}{n}\\,u_n$. On peut démontrer par récurrence que $u_n = ${form}$ pour tout $n \\ge 1$. Déterminer ${k === 2 ? '$a$ et $b$' : '$a$, $b$ et $c$'}.`,
+      ans,
+      'Calcule les premiers termes en les laissant sous forme de produits pour deviner la formule, puis vérifie qu\'elle passe du rang $n$ au rang $n + 1$.',
+      `$u_2 = ${1 + k} \\times ${c} = ${(1 + k) * c}$.`,
+      `Les quotients se simplifient en chaîne : $u_n = ${c} \\times ${k === 2 ? '\\frac{3 \\times 4 \\times \\cdots \\times (n+1)}{1 \\times 2 \\times \\cdots \\times (n-1)}' : '\\frac{4 \\times 5 \\times \\cdots \\times (n+2)}{1 \\times 2 \\times \\cdots \\times (n-1)}'} = ${c} \\times ${prodF}$. Hérédité : $\\frac{n + ${k}}{n} \\times ${c} \\times ${prodF} = ${c} \\times ${k === 2 ? '\\frac{(n+1)(n+2)}{2}' : '\\frac{(n+1)(n+2)(n+3)}{6}'}$, et l'initialisation $u_1 = ${c}$ est vraie. En développant, $u_n = ${pol}$.`,
+      { instruction: k === 2 ? 'Saisir la réponse sous la forme (a;b), par exemple (3/2;3/2).' : 'Saisir la réponse sous la forme (a;b;c), par exemple (1/6;1/2;1/3).' });
+  }
+});
+window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
+window.MathsLyceeGenerators._LYX = Object.assign({
+TA1: { 1: ['_xTA1init'], 2: ['_xTA1somh'], 3: ['_xTA1maj'], 4: ['_xTA1quo'] }
+}, window.MathsLyceeGenerators._LYX);
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
+const U = window.MathsGenUtils;
+const R = (a, b) => U.randInt(a, b);
+const pick = (arr) => U.randChoice(arr);
+const rd = (x, d = 6) => U.round(x, d);
+const D = (x, d = 4) => U.dec(x, d);
+function Q(chapterId, tier, title, skill, statement, answer, distractors, h1, h2, sol, exact, instruction) {
+    const q = U.makeMcq(chapterId, tier, title, skill, statement, answer, distractors, h1, h2, sol);
+    if (exact === null) q.keepMcq = true;
+    else if (exact !== undefined) {
+      q.exactAnswer = exact;
+      if (instruction) q.exactInstruction = instruction;
+    }
+    return U.applyExactPolicy(q, tier);
+  }
+const DEDICATED = {
+'veto-01'(t, id) { return veto01Dedie(t, id); }
+};
+function gcd(a, b) { return b ? gcd(b, a % b) : Math.abs(a); }
+function fracTex(p, q) { const g = gcd(p, q); return q / g === 1 ? String(p / g) : `\\dfrac{${p / g}}{${q / g}}`; }
+const RETOUCHES = {};
+function sansChi(q) {
+    const DET = '\\det(A - \\lambda I_2)';
+    const enLambda = (c) => c.replace(/(\\[A-Za-z]+)|X(?![A-Za-z])/g, (m, cmd) => (cmd ? m : '\\lambda '));
+    const math = (s) => s.replace(/\$([^$]*)\$/g, (m, c) => {
+      if (/^X\^2[^$]*= 0$/.test(c)) return `$${enLambda(c)}$`;
+      if (!/\\chi_A/.test(c) || c === '\\chi_A') return m;
+      const r = enLambda(c.replace(/\\chi_A\(X\) = \\det\(XI_2 - A\)/g, DET).replace(/\\chi_A\(X\)/g, DET));
+      return `$${r}$`;
+    });
+    const texte = (s) => (typeof s !== 'string' ? s : math(s)
+      .replace(/\$\\chi_A\$/g, `le polynôme $${DET}$`)
+      .replace(/Polynôme caractéristique/g, `Polynôme $${DET}$`)
+      .replace(/le polynôme caractéristique/g, `le polynôme $${DET}$`)
+      .replace(/polynôme caractéristique/g, `polynôme $${DET}$`));
+    ['title', 'skill', 'statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { q[k] = texte(q[k]); });
+    ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map(texte); });
+    if (!/\\det\(A - \\lambda I_2\)/.test(q.statement)) q.statement = `On rappelle que $\\lambda$ est valeur propre de $A$ si et seulement si $${DET} = 0$.\n` + q.statement;
+    return q;
+  }
+if (RETOUCHES['veto-09']) ['Polynôme caractéristique d\'une matrice 2x2', 'Polynôme caractéristique d\'une matrice 2×2', 'Valeurs propres d\'une matrice 2×2',
+    'Valeurs propres d\'une matrice 2x2', 'Valeurs propres et polynôme caractéristique 2x2', 'Spectre d\'un polynôme en A',
+    'Critère de diagonalisabilité', 'Trace d\'une puissance par diagonalisation'].forEach((t) => { RETOUCHES['veto-09'][t] = sansChi; });
+function fracS(p, q) { return p < 0 ? `-${fracTex(-p, q)}` : fracTex(p, q); }
+const virg = (x) => D(x, 6);
+function veto01Dedie(t, id) {
+    const FAM = {
+      1: ['partieEntiere', 'injSurj'],
+      2: ['partieEntiere', 'equationPE', 'multiples', 'bornes', 'injSurj'],
+      3: ['equationPE', 'multiples', 'bornes', 'injSurj'],
+      4: ['bornes', 'multiples']
+    };
+    const fam = pick(FAM[t] || FAM[2]);
+    const H1PE = 'Par définition, $\\lfloor x \\rfloor$ est l\'unique entier $n$ tel que $n \\leq x < n + 1$.';
+    if (fam === 'partieEntiere') {
+      const v = t === 1 ? pick(['frac', 'dec']) : pick(['frac', 'dec', 'rac']);
+      let x, xTex, h2, just;
+      if (v === 'frac') {
+        let p, q;
+        do { q = R(3, 9); p = R(-60, 60); } while (p % q === 0 || Math.abs(p) < q);
+        const g = gcd(p, q); p /= g; q /= g;
+        x = p / q; xTex = fracS(p, q);
+        const f = Math.floor(x);
+        h2 = `Encadre $${p}$ entre deux multiples consécutifs de $${q}$.`;
+        const par = (z) => (z < 0 ? `(${z})` : String(z));
+        just = `$${par(f)} \\times ${q} = ${f * q} \\leq ${p} < ${(f + 1) * q} = ${par(f + 1)} \\times ${q}$, donc en divisant par $${q} > 0$ : $${f} \\leq ${xTex} < ${f + 1}$.`;
+      } else if (v === 'dec') {
+        const s = pick([1, -1]);
+        x = rd(s * (R(1, 12) + R(1, 9) / 10)); xTex = virg(x);
+        const f = Math.floor(x);
+        h2 = s < 0 ? 'Pour un réel négatif non entier, la partie entière ne s\'obtient pas en effaçant les décimales : par exemple $\\lfloor -0{,}5 \\rfloor = -1$, car $-1 \\leq -0{,}5 < 0$.' : 'Repère les deux entiers consécutifs entre lesquels se trouve ce nombre.';
+        just = `$${f} \\leq ${xTex} < ${f + 1}$.`;
+      } else {
+        let n;
+        do { n = R(5, 150); } while (Number.isInteger(Math.sqrt(n)));
+        const k = Math.floor(Math.sqrt(n)), s = pick([1, -1]);
+        x = s * Math.sqrt(n); xTex = `${s < 0 ? '-' : ''}\\sqrt{${n}}`;
+        h2 = `Encadre $${n}$ entre deux carrés d'entiers consécutifs.`;
+        const enc = `$${k}^{2} = ${k * k} < ${n} < ${(k + 1) ** 2} = ${k + 1}^{2}$, donc $${k} < \\sqrt{${n}} < ${k + 1}$`;
+        just = s > 0 ? `${enc}.` : `${enc}, puis $${-k - 1} < -\\sqrt{${n}} < ${-k}$.`;
+      }
+      const f = Math.floor(x);
+      return Q(id, t, 'Partie entière d\'un réel', 'Calculer la partie entière d\'un réel',
+        `Calculer la partie entière $\\left\\lfloor ${xTex} \\right\\rfloor$.`,
+        `$${f}$`, [`$${f + 1}$`, `$${f - 1}$`, `$${Math.trunc(x) === f ? f + 2 : Math.trunc(x)}$`, `$${-f}$`],
+        H1PE, h2,
+        `${just}\nL'entier $${f}$ vérifie $${f} \\leq ${xTex} < ${f} + 1$ : par définition, $\\left\\lfloor ${xTex} \\right\\rfloor = ${f}$.`,
+        String(f));
+    }
+    if (fam === 'equationPE') {
+      const a = R(2, 5) * (t >= 3 && Math.random() < 0.5 ? -1 : 1), b = R(-5, 5), m = R(-4, 8);
+      const axb = U.poly([[a, 'x'], [b, '']]);
+      const itv = (lo, hi, g, d) => `$x \\in \\left${g}${lo} ; ${hi}\\right${d}$`;
+      let ans, dis, etape;
+      if (a > 0) {
+        const lo = fracS(m - b, a), hi = fracS(m + 1 - b, a);
+        ans = itv(lo, hi, '[', '[');
+        dis = [itv(lo, hi, '[', ']'), itv(lo, hi, ']', ']'), itv(fracS(m + b, a), fracS(m + 1 + b, a), '[', '['), itv(lo, fracS(m - b + a, a), '[', '[')];
+        etape = `${b === 0 ? '' : `$${m - b} \\leq ${a}x < ${m + 1 - b}$, puis, `}en divisant par $${a} > 0$ : $${lo} \\leq x < ${hi}$.`;
+      } else {
+        const lo = fracS(b - m - 1, -a), hi = fracS(b - m, -a);
+        ans = itv(lo, hi, ']', ']');
+        dis = [itv(lo, hi, '[', '['), itv(fracS(m - b, -a), fracS(m + 1 - b, -a), '[', '['), itv(lo, hi, '[', ']'), itv(fracS(-m - 1 - b, -a), fracS(-m - b, -a), ']', ']')];
+        etape = `$${m - b} \\leq ${a}x < ${m + 1 - b}$, puis, en divisant par $${a} < 0$, ce qui change le sens des inégalités : $${lo} < x \\leq ${hi}$.`;
+      }
+      return Q(id, t, 'Équation avec une partie entière', 'Résoudre une équation faisant intervenir la partie entière',
+        `Résoudre dans $\\mathbb{R}$ l'équation $\\lfloor ${axb} \\rfloor = ${m}$.`,
+        ans, dis,
+        `${H1PE} Traduis l'équation par un encadrement de $${axb}$.`,
+        `L'équation équivaut à $${m} \\leq ${axb} < ${m + 1}$.`,
+        `Comme $${m}$ est un entier, $\\lfloor ${axb} \\rfloor = ${m} \\iff ${m} \\leq ${axb} < ${m + 1}$, c'est-à-dire ${etape}\nL'ensemble des solutions est donc ${ans.replace('x \\in ', '')}.`,
+        null);
+    }
+    if (fam === 'multiples') {
+      const v = t === 2 ? 'simple' : t === 3 ? pick(['simple', 'entre']) : pick(['entre', 'union']);
+      const H1 = 'Les multiples de $d$ compris entre $1$ et $N$ sont $d, 2d, \\ldots, kd$, où $k$ est le plus grand entier tel que $kd \\leq N$ : exprime $k$ avec une partie entière.';
+      if (v === 'simple') {
+        const d = R(3, 13); let N;
+        do { N = R(100, 999); } while (N % d === 0);
+        const k = Math.floor(N / d);
+        return Q(id, t, 'Compter des multiples', 'Dénombrer des multiples à l\'aide de la partie entière',
+          `Les $${N}$ souris d'un élevage sont numérotées de $1$ à $${N}$. On contrôle celles dont le numéro est un multiple de $${d}$. Combien de souris sont contrôlées ?`,
+          `$${k}$`, [`$${k + 1}$`, `$${k - 1}$`, `$${Math.round(N / d)}$`, `$${N - k}$`],
+          H1, `Il s'agit du plus grand entier $k$ tel que $k \\leq \\dfrac{${N}}{${d}}$.`,
+          `Les multiples de $${d}$ compris entre $1$ et $${N}$ sont les nombres $${d}k$, où $k$ est un entier tel que $k \\geq 1$ et $${d}k \\leq ${N}$, c'est-à-dire $k \\leq \\dfrac{${N}}{${d}}$. Le nombre de multiples est donc $\\left\\lfloor \\dfrac{${N}}{${d}} \\right\\rfloor = ${k}$, car $${d} \\times ${k} = ${d * k} \\leq ${N} < ${d * (k + 1)} = ${d} \\times ${k + 1}$.\n**${k} souris** sont contrôlées.`,
+          String(k));
+      }
+      if (v === 'entre') {
+        const d = R(3, 12), A = R(50, 300), B = A + R(100, 600);
+        const kB = Math.floor(B / d), kA = Math.floor((A - 1) / d), n = kB - kA;
+        return Q(id, t, 'Multiples dans un intervalle d\'entiers', 'Dénombrer des multiples à l\'aide de la partie entière',
+          `Combien y a-t-il de multiples de $${d}$ parmi les entiers compris entre $${A}$ et $${B}$ (inclus) ?`,
+          `$${n}$`, [`$${n + 1}$`, `$${n - 1}$`, `$${Math.floor((B - A) / d)}$`, `$${kB}$`],
+          `${H1} Compte ensuite les multiples de $${d}$ entre $1$ et $${B}$, puis retire ceux compris entre $1$ et $${A - 1}$.`,
+          `Entre $1$ et $${B}$, il y a $\\left\\lfloor \\dfrac{${B}}{${d}} \\right\\rfloor$ multiples de $${d}$ ; entre $1$ et $${A - 1}$, il y en a $\\left\\lfloor \\dfrac{${A - 1}}{${d}} \\right\\rfloor$.`,
+          `Entre $1$ et $${B}$ : $\\left\\lfloor \\dfrac{${B}}{${d}} \\right\\rfloor = ${kB}$ multiples de $${d}$. Entre $1$ et $${A - 1}$ : $\\left\\lfloor \\dfrac{${A - 1}}{${d}} \\right\\rfloor = ${kA}$. Les multiples compris entre $${A}$ et $${B}$ sont donc au nombre de $${kB} - ${kA} = ${n}$.`,
+          String(n));
+      }
+      const [d1, d2] = pick([[2, 3], [2, 5], [3, 4], [3, 5], [4, 5], [2, 7], [3, 7], [5, 7]]);
+      const N = R(200, 2000), p = d1 * d2;
+      const n1 = Math.floor(N / d1), n2 = Math.floor(N / d2), n12 = Math.floor(N / p), n = n1 + n2 - n12;
+      return Q(id, t, 'Multiples de l\'un ou de l\'autre', 'Dénombrer une réunion avec la partie entière',
+        `Combien d'entiers compris entre $1$ et $${N}$ sont multiples de $${d1}$ ou de $${d2}$ ?`,
+        `$${n}$`, [`$${n1 + n2}$`, `$${n1 + n2 - 2 * n12}$`, `$${n1 * n2 === n ? n + 1 : n - 1}$`, `$${n + n12}$`],
+        'Utilise le cardinal d\'une réunion, $\\text{Card}(A \\cup B) = \\text{Card}(A) + \\text{Card}(B) - \\text{Card}(A \\cap B)$, et compte chaque ensemble de multiples avec une partie entière.',
+        `Un entier est multiple de $${d1}$ et de $${d2}$ si et seulement s'il est multiple de $${p}$.`,
+        `Soit $A$ (resp. $B$) l'ensemble des multiples de $${d1}$ (resp. $${d2}$) entre $1$ et $${N}$. $\\text{Card}(A) = \\left\\lfloor \\dfrac{${N}}{${d1}} \\right\\rfloor = ${n1}$, $\\text{Card}(B) = \\left\\lfloor \\dfrac{${N}}{${d2}} \\right\\rfloor = ${n2}$ et $A \\cap B$ est l'ensemble des multiples de $${p}$ : $\\text{Card}(A \\cap B) = \\left\\lfloor \\dfrac{${N}}{${p}} \\right\\rfloor = ${n12}$.\nDonc $\\text{Card}(A \\cup B) = ${n1} + ${n2} - ${n12} = ${n}$.`,
+        String(n));
+    }
+    if (fam === 'bornes') {
+      const v = t === 2 ? pick(['moins', 'plus', 'itv']) : t === 3 ? pick(['moins', 'plus', 'homo']) : pick(['homo', 'alterne']);
+      let ens, quoi, val, atteinte, autre, h2, sol;
+      if (v === 'moins' || v === 'plus') {
+        const a = R(-5, 6), b = R(1, 6), s = v === 'moins' ? -1 : 1;
+        ens = `A = \\left\\{${a === 0 ? (s < 0 ? '-' : '') : `${a} ${s < 0 ? '-' : '+'} `}\\dfrac{${b}}{n} : n \\in \\mathbb{N}^{*}\\right\\}`;
+        const un = `u_n = ${a === 0 ? (s < 0 ? '-' : '') : `${a} ${s < 0 ? '-' : '+'} `}\\dfrac{${b}}{n}`;
+        const ext = a + s * b;
+        quoi = pick(['sup', 'inf']);
+        const croiss = s < 0 ? 'croissante' : 'décroissante';
+        h2 = `La suite $(u_n)$ définie par $${un}$ est ${croiss} et tend vers $${a}$.`;
+        if ((quoi === 'sup') === (s < 0)) { val = a; atteinte = false; autre = ext; } else { val = ext; atteinte = true; autre = a; }
+        sol = `Posons $${un}$ pour $n \\geq 1$ : $n \\mapsto \\dfrac{${b}}{n}$ est décroissante, donc $(u_n)$ est ${croiss}, de premier terme $u_1 = ${ext}$ et de limite $${a}$. `
+          + (s < 0
+            ? `Ainsi $${ext} \\leq u_n < ${a}$ pour tout $n$. `
+            : `Ainsi $${a} < u_n \\leq ${ext}$ pour tout $n$. `)
+          + (atteinte
+            ? `$${ext} = u_1$ appartient à $A$ et ${quoi === 'sup' ? 'majore' : 'minore'} $A$ : c'est le ${quoi === 'sup' ? 'plus grand' : 'plus petit'} élément, donc $\\${quoi} A = ${ext}$, atteinte.`
+            : `$${a}$ ${quoi === 'sup' ? 'majore' : 'minore'} $A$ ; pour tout $\\varepsilon > 0$, il existe $n$ tel que $u_n ${quoi === 'sup' ? '>' : '<'} ${a} ${quoi === 'sup' ? '-' : '+'} \\varepsilon$ (car $u_n \\to ${a}$), donc aucun ${quoi === 'sup' ? 'majorant' : 'minorant'} n'est ${quoi === 'sup' ? 'plus petit' : 'plus grand'} que $${a}$ : $\\${quoi} A = ${a}$. Elle n'est pas atteinte, car $u_n \\neq ${a}$ pour tout $n$.`);
+      } else if (v === 'itv') {
+        const a = R(-6, 2), b = a + R(2, 7);
+        ens = `A = [${a} ; ${b}[`;
+        quoi = pick(['sup', 'inf']);
+        if (quoi === 'sup') { val = b; atteinte = false; autre = a; } else { val = a; atteinte = true; autre = b; }
+        h2 = quoi === 'sup' ? `$${b}$ majore $A$ ; un réel $M < ${b}$ peut-il majorer $A$ ?` : `$${a}$ appartient-il à $A$ ?`;
+        sol = quoi === 'sup'
+          ? `$${b}$ majore $A$. Si $M < ${b}$, le réel $\\max\\left(${a}, \\dfrac{M + ${b}}{2}\\right)$ appartient à $A$ et dépasse $M$, donc $M$ ne majore pas $A$ : $\\sup A = ${b}$. Elle n'est pas atteinte, car $${b} \\notin A$ ; $A$ n'a pas de plus grand élément.`
+          : `$${a}$ minore $A$ et appartient à $A$ : c'est le plus petit élément de $A$, donc $\\inf A = ${a}$, atteinte.`;
+      } else if (v === 'homo') {
+        let p, q;
+        do { p = R(-4, 6); q = R(-6, 8); } while (p === q);
+        const croiss = q < p;
+        ens = `A = \\left\\{\\dfrac{${U.poly([[p, 'n'], [q, '']]) || '0'}}{n + 1} : n \\in \\mathbb{N}\\right\\}`;
+        const c = q - p;
+        const un = `u_n = ${p === 0 ? '' : `${p} ${c < 0 ? '-' : '+'} `}${p === 0 && c < 0 ? '-' : ''}\\dfrac{${Math.abs(c)}}{n + 1}`;
+        quoi = pick(['sup', 'inf']);
+        h2 = `Écris $\\dfrac{${U.poly([[p, 'n'], [q, '']]) || '0'}}{n + 1}$ sous la forme $${p} + \\dfrac{c}{n + 1}$ et étudie le sens de variation.`;
+        if ((quoi === 'inf') === croiss) { val = q; atteinte = true; autre = p; } else { val = p; atteinte = false; autre = q; }
+        sol = `Pour $n \\in \\mathbb{N}$, $${un}$. La suite $(u_n)$ est ${croiss ? 'croissante' : 'décroissante'}, de premier terme $u_0 = ${q}$ et de limite $${p}$ : `
+          + (croiss ? `$${q} \\leq u_n < ${p}$` : `$${p} < u_n \\leq ${q}$`) + ' pour tout $n$. '
+          + (atteinte
+            ? `$${q} = u_0$ appartient à $A$ et ${quoi === 'sup' ? 'majore' : 'minore'} $A$ : c'est le ${quoi === 'sup' ? 'plus grand' : 'plus petit'} élément, donc $\\${quoi} A = ${q}$, atteinte.`
+            : `$${p}$ ${quoi === 'sup' ? 'majore' : 'minore'} $A$, et comme $u_n \\to ${p}$, aucun réel ${quoi === 'sup' ? 'strictement inférieur' : 'strictement supérieur'} à $${p}$ ne ${quoi === 'sup' ? 'majore' : 'minore'} $A$ : $\\${quoi} A = ${p}$. Elle n'est pas atteinte, car $u_n \\neq ${p}$ pour tout $n$.`);
+      } else {
+        const a = R(1, 4), b = R(1, Math.min(5, 4 * a - 1));
+        ens = `A = \\left\\{${a === 1 ? '' : a}(-1)^{n} + \\dfrac{${b}}{n} : n \\in \\mathbb{N}^{*}\\right\\}`;
+        quoi = pick(['sup', 'inf']);
+        const maxi = fracS(2 * a + b, 2);
+        if (quoi === 'sup') { val = maxi; atteinte = true; autre = a; } else { val = -a; atteinte = false; autre = b - a; }
+        h2 = 'Sépare les rangs pairs et les rangs impairs, puis étudie chacune des deux sous-suites.';
+        sol = `Pour $n = 2p$ pair, $u_{2p} = ${a} + \\dfrac{${b}}{2p}$ décroît de $u_2 = ${maxi}$ vers $${a}$. Pour $n = 2p + 1$ impair, $u_{2p+1} = ${-a} + \\dfrac{${b}}{2p + 1}$ décroît de $u_1 = ${b - a}$ vers $${-a}$, en restant strictement supérieur à $${-a}$. `
+          + `Comme $${b - a} < ${maxi}$, on a $${-a} < u_n \\leq ${maxi}$ pour tout $n \\geq 1$. `
+          + (quoi === 'sup'
+            ? `$${maxi} = u_2$ appartient à $A$ et le majore : $\\sup A = ${maxi}$, atteinte (plus grand élément).`
+            : `$${-a}$ minore $A$, et comme $u_{2p+1} \\to ${-a}$, aucun réel strictement supérieur à $${-a}$ ne minore $A$ : $\\inf A = ${-a}$. Elle n'est pas atteinte.`);
+      }
+      const B = quoi === 'sup' ? '\\sup' : '\\inf';
+      const opt = (x, att) => `$${B} A = ${x}$, ${att ? 'atteinte' : 'non atteinte'}`;
+      const pas = quoi === 'sup' ? '$A$ n\'est pas majorée' : '$A$ n\'est pas minorée';
+      return Q(id, t, quoi === 'sup' ? 'Borne supérieure d\'une partie de R' : 'Borne inférieure d\'une partie de R', 'Déterminer une borne et dire si elle est atteinte',
+        `On considère $${ens}$. Déterminer $${B} A$ et préciser si elle est atteinte (c'est-à-dire si elle appartient à $A$).`,
+        opt(val, atteinte), [opt(val, !atteinte), opt(autre, !atteinte), opt(autre, atteinte), pas],
+        `${quoi === 'sup' ? 'La borne supérieure est le plus petit des majorants' : 'La borne inférieure est le plus grand des minorants'} ; elle est atteinte si elle appartient à $A$. Pour un ensemble de valeurs d'une suite, étudie son sens de variation et sa limite.`,
+        h2, sol, null);
+    }
+    const a = pick([-5, -4, -3, -2, 2, 3, 4, 5]), b = R(-6, 6), c = R(1, 6);
+    const P = '[0 ; +\\infty[', Rr = '\\mathbb{R}';
+    const affine = U.poly([[a, 'x'], [b, '']]);
+    const CAS = [
+      ['x^{2}', Rr, Rr, 'ni', 'Compare $f(-1)$ et $f(1)$, puis cherche un antécédent de $-1$.', '$f(-1) = f(1) = 1$ : $f$ n\'est pas injective. Un carré est positif, donc $-1$ n\'a pas d\'antécédent : $f$ n\'est pas surjective.'],
+      ['x^{2}', Rr, P, 'surj', 'Compare $f(-1)$ et $f(1)$ ; pour $y \\geq 0$, pense à $\\sqrt{y}$.', '$f(-1) = f(1)$ : $f$ n\'est pas injective. Tout $y \\geq 0$ s\'écrit $y = (\\sqrt{y})^{2}$ : $f$ est surjective.'],
+      ['x^{2}', P, Rr, 'inj', 'Étudie la monotonie de $f$ sur $[0 ; +\\infty[$, puis cherche un antécédent de $-1$.', '$f$ est strictement croissante sur $[0 ; +\\infty[$, donc injective. $-1$ n\'a pas d\'antécédent (un carré est positif) : $f$ n\'est pas surjective.'],
+      ['x^{2}', P, P, 'bij', 'Pour $y \\geq 0$, combien de réels $x \\geq 0$ vérifient $x^{2} = y$ ?', 'Pour tout $y \\geq 0$, l\'équation $x^{2} = y$ a une unique solution $x \\geq 0$, à savoir $\\sqrt{y}$ : $f$ est bijective, de réciproque $y \\mapsto \\sqrt{y}$.'],
+      ['e^{x}', Rr, Rr, 'inj', 'Étudie la monotonie de $\\exp$, puis cherche un antécédent de $-1$.', '$\\exp$ est strictement croissante, donc injective. Comme $e^{x} > 0$, $-1$ n\'a pas d\'antécédent : $f$ n\'est pas surjective.'],
+      ['e^{x}', Rr, ']0 ; +\\infty[', 'bij', 'Pour $y > 0$, résous $e^{x} = y$.', 'Pour tout $y > 0$, l\'équation $e^{x} = y$ a pour unique solution $x = \\ln y$ : $f$ est bijective, de réciproque $\\ln$.'],
+      ['\\ln x', ']0 ; +\\infty[', Rr, 'bij', 'Pour $y \\in \\mathbb{R}$, résous $\\ln x = y$.', 'Pour tout réel $y$, l\'équation $\\ln x = y$ a pour unique solution $x = e^{y}$ : $f$ est bijective, de réciproque $\\exp$.'],
+      ['x^{3}', Rr, Rr, 'bij', 'Étudie la monotonie, la continuité et les limites de $f$ en $-\\infty$ et en $+\\infty$.', '$f$ est continue et strictement croissante sur $\\mathbb{R}$, de limites $-\\infty$ et $+\\infty$ : d\'après le théorème de la bijection, $f$ est une bijection de $\\mathbb{R}$ sur $\\mathbb{R}$.'],
+      [affine, Rr, Rr, 'bij', `Pour $y \\in \\mathbb{R}$, résous $${affine} = y$.`, `Pour tout réel $y$, l'équation $${affine} = y$ a pour unique solution $x = \\dfrac{${b === 0 ? 'y' : `y ${b < 0 ? '+' : '-'} ${Math.abs(b)}`}}{${a}}$ : $f$ est bijective.`],
+      ['\\dfrac{1}{x}', ']0 ; +\\infty[', Rr, 'inj', 'Étudie la monotonie de $f$ sur $]0 ; +\\infty[$, puis le signe de ses valeurs.', '$f$ est strictement décroissante sur $]0 ; +\\infty[$, donc injective. Ses valeurs sont strictement positives, donc $-1$ n\'a pas d\'antécédent : $f$ n\'est pas surjective.'],
+      ['\\dfrac{1}{x}', '\\mathbb{R}^{*}', '\\mathbb{R}^{*}', 'bij', 'Pour $y \\neq 0$, résous $\\dfrac{1}{x} = y$.', 'Pour tout $y \\neq 0$, l\'équation $\\dfrac{1}{x} = y$ a pour unique solution $x = \\dfrac{1}{y}$ : $f$ est bijective et elle est sa propre réciproque.'],
+      ['|x|', Rr, Rr, 'ni', 'Compare $f(-1)$ et $f(1)$, puis cherche un antécédent de $-1$.', '$f(-1) = f(1) = 1$ : $f$ n\'est pas injective. Une valeur absolue est positive, donc $-1$ n\'a pas d\'antécédent : $f$ n\'est pas surjective.'],
+      ['|x|', Rr, P, 'surj', 'Compare $f(-1)$ et $f(1)$ ; pour $y \\geq 0$, cherche un antécédent.', '$f(-1) = f(1)$ : $f$ n\'est pas injective. Tout $y \\geq 0$ vérifie $|y| = y$ : $f$ est surjective.'],
+      ['\\cos x', Rr, '[-1 ; 1]', 'surj', 'Compare $f(0)$ et $f(2\\pi)$ ; quelles valeurs prend $\\cos$ sur $[0 ; \\pi]$ ?', '$\\cos 0 = \\cos 2\\pi$ : $f$ n\'est pas injective. $\\cos$ est continue sur $[0 ; \\pi]$, avec $\\cos 0 = 1$ et $\\cos \\pi = -1$ : par le théorème des valeurs intermédiaires, tout $y \\in [-1 ; 1]$ a un antécédent, donc $f$ est surjective.'],
+      ['\\cos x', '[0 ; \\pi]', '[-1 ; 1]', 'bij', 'Étudie la monotonie et la continuité de $\\cos$ sur $[0 ; \\pi]$.', '$\\cos$ est continue et strictement décroissante sur $[0 ; \\pi]$, avec $\\cos 0 = 1$ et $\\cos \\pi = -1$ : d\'après le théorème de la bijection, $f$ est bijective, de réciproque $\\arccos$.'],
+      ['\\sin x', '\\left[-\\dfrac{\\pi}{2} ; \\dfrac{\\pi}{2}\\right]', '[-1 ; 1]', 'bij', 'Étudie la monotonie et la continuité de $\\sin$ sur $\\left[-\\dfrac{\\pi}{2} ; \\dfrac{\\pi}{2}\\right]$.', '$\\sin$ est continue et strictement croissante sur $\\left[-\\dfrac{\\pi}{2} ; \\dfrac{\\pi}{2}\\right]$, de $-1$ à $1$ : d\'après le théorème de la bijection, $f$ est bijective, de réciproque $\\arcsin$.'],
+      ['\\sin x', Rr, Rr, 'ni', 'Compare $f(0)$ et $f(\\pi)$, puis cherche un antécédent de $2$.', '$\\sin 0 = \\sin \\pi = 0$ : $f$ n\'est pas injective. $|\\sin x| \\leq 1$, donc $2$ n\'a pas d\'antécédent : $f$ n\'est pas surjective.'],
+      [`x^{2} + ${c}`, Rr, `[${c} ; +\\infty[`, 'surj', `Compare $f(-1)$ et $f(1)$ ; pour $y \\geq ${c}$, pense à $\\sqrt{y - ${c}}$.`, `$f(-1) = f(1)$ : $f$ n'est pas injective. Pour $y \\geq ${c}$, $f\\left(\\sqrt{y - ${c}}\\right) = y$ : $f$ est surjective.`],
+      [`x^{2} + ${c}`, P, `[${c} ; +\\infty[`, 'bij', `Pour $y \\geq ${c}$, combien de réels $x \\geq 0$ vérifient $x^{2} + ${c} = y$ ?`, `Pour tout $y \\geq ${c}$, l'équation $x^{2} + ${c} = y$ a une unique solution $x \\geq 0$, à savoir $\\sqrt{y - ${c}}$ : $f$ est bijective.`],
+      [`e^{x} + ${c}`, Rr, Rr, 'inj', `Étudie la monotonie de $f$, puis cherche un antécédent de $${c}$.`, `$f$ est strictement croissante, donc injective. Comme $e^{x} > 0$, $f(x) > ${c}$ : $${c}$ n'a pas d'antécédent, et $f$ n'est pas surjective.`]
+    ];
+    const [expr, E, F, nat, h2, sol] = pick(CAS);
+    const NAT = { inj: 'Injective mais non surjective', surj: 'Surjective mais non injective', bij: 'Bijective', ni: 'Ni injective ni surjective' };
+    return Q(id, t, 'Injection, surjection, bijection', 'Reconnaître une application injective, surjective ou bijective',
+      `On considère l'application $f : ${E} \\to ${F}$, $x \\mapsto ${expr}$. Cette application est :`,
+      NAT[nat], Object.keys(NAT).filter((k) => k !== nat).map((k) => NAT[k]),
+      'Injective : deux éléments distincts de l\'ensemble de départ ont des images distinctes. Surjective : tout élément de l\'ensemble d\'arrivée a au moins un antécédent. La réponse dépend des ensembles de départ et d\'arrivée.',
+      h2, `${sol}\nConclusion : ${NAT[nat].toLowerCase()}.`, null);
+  }
+const REMPLACES = {};
+const SOURCES = {
+'veto-01': { sup: ['L1-LOG', 'capes-15'], lyc: ['TA1', 'TS3'] }
+};
+const EXCLUDED = {};
+const AUTORISES = {
+'veto-01': [
+      'Anagrammes', 'Au moins un élément d\'une catégorie', 'Bijection réciproque d\'une homographie', 'Bijectivité d\'une application',
+      'Bijectivité et contre-exemples', 'Cardinal du complémentaire d\'une réunion', 'Cardinal d\'une réunion', 'Chemins dans un quadrillage',
+      'Choix d\'un comité (combinaisons)', 'Classements et arrangements', 'Codes mixtes', 'Coefficient d\'un développement',
+      'Comité avec contrainte', 'Conjecturer puis démontrer une formule explicite', 'Délégation avec contrainte',
+      'Hérédité de l\'inégalité de Bernoulli', 'Image directe d\'un intervalle', 'Initialisation : rang de départ d\'une récurrence',
+      'Injectivité de la fonction exponentielle', 'Injectivité d\'une fonction affine', 'Injectivité d\'une fonction polynomiale',
+      'Injectivité d\'une fonction rationnelle', 'Injectivité d\'un polynôme du second degré', 'Injectivité et valeur absolue',
+      'Injectivité sur un domaine restreint', 'Listes sans répétition (arrangements)', 'Lois de De Morgan sur un exemple', 'Mains de cartes',
+      'Négation d\'une assertion quantifiée', 'Nombre d\'applications entre ensembles finis', 'Nombre de combinaisons', 'Nombre de k-uplets',
+      'Nombre de listes avec répétitions', 'Nombre de parties à p éléments', 'Nombre de parties d\'un ensemble fini',
+      'Nombre d\'injections entre ensembles finis', 'Nombres entiers et chiffres', 'Opérations ensemblistes sur un ensemble fini',
+      'Parties contenant deux éléments donnés', 'Parties contenant un élément donné', 'Parties de cardinal pair', 'Parties d\'un ensemble',
+      'Parties évitant un élément donné', 'Récurrence et divisibilité', 'Relation de Pascal', 'Somme binomiale',
+      'Surjections sur un ensemble à deux éléments', 'Surjectivité de la fonction cube', 'Surjectivité de la fonction exponentielle',
+      'Surjectivité d\'une application affine', 'Surjectivité d\'une fonction homographique', 'Surjectivité d\'une fonction trigonométrique',
+      'Surjectivité d\'un polynôme du second degré', 'Surjectivité sur un codomaine restreint', 'Tirages dans une urne'
+    ]
+};
+const AUTORISES_SET = {};
+Object.keys(AUTORISES).forEach((c) => { AUTORISES_SET[c] = new Set(AUTORISES[c]); });
+const DEDICATED_TIERS = {};
+const DED_WEIGHT = {
+'veto-01': 1
+};
+const STATIC_SHARE = { 1: 0.15, 2: 0.2, 3: 0.35, 4: 0.5 };
+const api = {
+    VETO_SOURCES: Object.assign({}, window.MathsGenerators.VETO_SOURCES, SOURCES),
+    _vetoGenerate(chapterId, tier) {
+      const t = Math.min(4, Math.max(1, parseInt(tier, 10) || 1));
+      if (Math.random() < (STATIC_SHARE[t] || 0)) return null;
+      const src = SOURCES[chapterId] || {};
+      const AG = window.MathsAdvancedGenerators;
+      const SD = window.MathsGenerators.SANTE_DEDICATED || {};
+      const pool = [];
+      if (DEDICATED[chapterId] && (!DEDICATED_TIERS[chapterId] || DEDICATED_TIERS[chapterId].includes(t))) {
+        const poids = DED_WEIGHT[chapterId] || 2;
+        for (let i = 0; i < poids; i++) pool.push(['ded', () => DEDICATED[chapterId](t, chapterId)]);
+      }
+      if (AG) {
+        (src.sup || []).forEach((s) => pool.push(['sup', () => AG.generate(s, t)]));
+        if (t <= 2) (src.lyc || []).forEach((s) => pool.push(['lyc', () => AG.generate(s, t + 1)]));
+      }
+      (src.sante || []).filter((s) => SD[s]).forEach((s) => pool.push(['ded', () => SD[s](Math.min(4, t + 1), chapterId)]));
+      if (!pool.length) return null;
+      const exclu = EXCLUDED[chapterId];
+      let kind, q = null;
+      for (let essai = 0; essai < 40; essai++) {
+        const [k, fn] = pick(pool);
+        kind = k;
+        try {
+          q = fn();
+        } catch (e) {
+          q = null;
+        }
+        if (!q || !q.statement) return null;
+        const remplace = REMPLACES[chapterId] && REMPLACES[chapterId][q.title];
+        if (remplace) {
+          q = remplace(t, chapterId);
+          kind = 'ded';
+          break;
+        }
+        if ((k === 'sup' || k === 'lyc') && AUTORISES_SET[chapterId] && !AUTORISES_SET[chapterId].has(q.title)) {
+          q = null;
+          continue;
+        }
+        if (!exclu || !exclu.test([q.title, q.skill, q.statement, q.hint1, q.hint2, q.solution].concat(q.options || []).join(' '))) break;
+        q = null;
+      }
+      if (!q) return null;
+      const retouche = kind !== 'ded' && RETOUCHES[chapterId] && RETOUCHES[chapterId][q.title];
+      if (retouche) q = retouche(q);
+      q.chapterId = chapterId;
+      q.tier = t;
+      q.id = `${chapterId}-${kind}-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+      return q;
+    }
+  };
+Object.keys(SOURCES).forEach((id) => {
+    api['generate' + id] = function (tier) {
+      return api._vetoGenerate(id, tier);
+    };
+  });
+Object.assign(window.MathsGenerators, api);
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["veto-01"] = true;

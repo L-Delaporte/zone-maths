@@ -21,10 +21,12 @@ const vm = require('vm');
 const zlib = require('zlib');
 const { spawnSync } = require('child_process');
 const { ROOT, createSandbox } = require('./load_site');
-const { LEVELS, DATA, PARTS, OUT_DIR } = require('../build_chapters');
+const { DATA, PARTS, OUT_DIR } = require('../build_chapters');
 
 const DRAWS = parseInt(process.argv[2], 10) || 25;
 const BUDGET_KB = 60;
+/** Un chapitre du CRPE puise dans plusieurs chapitres du collège. */
+const BUDGETS_KB = { crpe: 170 };
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const failures = [];
 const expect = (cond, label) => { if (!cond) failures.push(label); };
@@ -36,7 +38,7 @@ const page = read('index.html');
 const json = id => JSON.parse(page.match(new RegExp(`<script[^>]*id="${id}"[^>]*>([\\s\\S]*?)</script>`))[1]);
 const packs = json('chapter-packs');
 const bundles = json('level-bundles');
-expect(Object.keys(packs).join() === Object.keys(LEVELS).join(), `classes découpées : ${Object.keys(packs)}`);
+expect(Object.keys(packs).join() === Object.keys(bundles).join(), `niveaux découpées : ${Object.keys(packs)}`);
 
 const cache = {};
 const script = f => cache[f] || (cache[f] = new vm.Script(read(f), { filename: f }));
@@ -70,64 +72,99 @@ function draws(win, id) {
   return out;
 }
 
-let heaviest = ['', 0];
+/** Fichiers demandés par le site pour un chapitre, dans l'ordre d'exécution le moins favorable permis par le chargeur. */
+const { L: urlsOf } = newLoader();
+function filesFor(id, parts) {
+  const files = urlsOf.chapterUrls(id, parts).map(u => u.split('?')[0]);
+  const isCommon = f => /\/commun\.js$/.test(f);
+  return [...files.filter(f => !isCommon(f) && !/-exercices\.js$/.test(f)), ...files.filter(isCommon).reverse(), ...files.filter(f => /-exercices\.js$/.test(f)).reverse()];
+}
+
+const heaviest = {};
 for (const [level, pack] of Object.entries(packs)) {
-  const source = newSite([LEVELS[level].generators]);
-  const data = newSite(bundles[level].map(u => u.split('?')[0]).filter(f => f.startsWith('js/data/')));
+  const files = bundles[level].map(u => u.split('?')[0]);
+  const source = newSite(files);
+  const data = newSite(files.filter(f => f.startsWith('js/data/')));
   const ids = Object.keys(pack.chapitres);
-  expect(ids.join() === source.MATHS_CHAPTERS.filter(c => c.level === level).map(c => c.id).join(), `${level} : chapitres du bloc chapter-packs`);
+  expect(ids.join() === source.MATHS_CHAPTERS.filter(c => (c.level || '3eme') === level).map(c => c.id).join(), `${level} : chapitres du bloc chapter-packs`);
+  expect(!pack.sansBanque === !!data.MATHS_DS_BANK, `${level} : sansBanque`);
 
   for (const id of ids) {
-    // Morceaux dans un ordre défavorable : le fichier commun arrive en dernier
-    const alone = newSite([...PARTS.map(p => packFile(level, id, p)), `${OUT_DIR}/${level}/commun.js`]);
+    // Ce que charge l'onglet Entraînement, et rien d'autre
+    const alone = newSite(filesFor(id, ['contenu', 'exercices']));
     const a = draws(alone, id), b = draws(source, id);
     const diff = a.findIndex((q, i) => q !== b[i]);
     expect(diff < 0, `${id} : exercice différent de la source (palier ${1 + Math.floor(diff / DRAWS)}) : ${String(a[diff]).slice(0, 150)}`);
     expect(!a.includes('null'), `${id} : tirage vide`);
+    expect(!alone.testErrors.length, `${id} : erreur en console : ${alone.testErrors[0]}`);
 
+    const full = newSite(filesFor(id, PARTS));
     for (const name of Object.values(DATA).flat()) {
-      expect(JSON.stringify((alone[name] || {})[id]) === JSON.stringify((data[name] || {})[id]), `${id} : ${name} différent de la source`);
+      expect(JSON.stringify((full[name] || {})[id]) === JSON.stringify((data[name] || {})[id]), `${id} : ${name} différent de la source`);
     }
-    expect(((alone.MATHS_DS_BANK || {})[id] || []).length >= 3, `${id} : banque de DS absente (levelHasBank la suppose présente)`);
+    const lesson = w => JSON.stringify((w.CAPES_LESSONS || []).filter(l => l.id === id));
+    expect(lesson(full) === lesson(data), `${id} : leçon de CAPES différente de la source`);
+    expect(JSON.stringify(full.MATHS_CHAPTERS.find(c => c.id === id)) === JSON.stringify(data.MATHS_CHAPTERS.find(c => c.id === id)), `${id} : fiche du chapitre différente de la source`);
 
-    const kb = (gz(`${OUT_DIR}/${level}/commun.js`) + gz(packFile(level, id, 'contenu')) + gz(packFile(level, id, 'exercices'))) / 1024;
-    if (kb > heaviest[1]) heaviest = [id, kb];
-    expect(kb <= BUDGET_KB, `${id} : ${kb.toFixed(1)} Ko pour le premier exercice (budget ${BUDGET_KB} Ko)`);
+    const kb = filesFor(id, ['contenu', 'exercices']).reduce((sum, f) => sum + gz(f), 0) / 1024;
+    const budget = BUDGETS_KB[level] || BUDGET_KB;
+    if (!heaviest[level] || kb > heaviest[level][1]) heaviest[level] = [id, kb];
+    expect(kb <= budget, `${id} : ${kb.toFixed(1)} Ko pour le premier exercice (budget ${budget} Ko)`);
   }
 
-  // Chapitre voisin non chargé : rien, plutôt qu'un exercice d'un autre chapitre
-  const only = newSite([`${OUT_DIR}/${level}/commun.js`, packFile(level, ids[0], 'exercices')]);
+  // Chapitre voisin non chargé : rien, plutôt qu'un exercice d'un autre chapitre ou de la banque
+  const only = newSite(filesFor(ids[0], ['contenu', 'exercices']).concat(`${OUT_DIR}/${level}/${ids[1]}-contenu.js`));
+  only.MathsDataLoader = { isMissing: id => !!urlsOf._levelOf[id] && !only.MathsChapitres[id] };
   expect(only.MathsGenerators.generateForChapter(ids[1], 1) === null, `${level} : ${ids[1]} non chargé doit renvoyer null`);
   expect(only.testErrors.length === 1, `${level} : le chapitre non chargé doit être signalé en console`);
+  expect(only.MathsGenerators.generateForChapter(ids[0], 1) !== null, `${level} : ${ids[0]} chargé doit donner un exercice`);
+}
+
+// --- Élève qui passe d'un niveau à l'autre : les morceaux se cumulent sans se gêner ---
+{
+  const tour = ['6D1', '2S2', 'sante-06', 'pass-11', '1A3', 'veto-13', 'veto-04', 'TA8', '1TC2', '1T5', 'L1-LOG', 'capes-12', 'crpe-07', '6D1', '2S1'];
+  const visited = newSite([...new Set(tour.flatMap(id => filesFor(id, PARTS)))]);
+  for (const id of new Set(tour)) {
+    const level = urlsOf.chapterLevel(id);
+    const alone = newSite(filesFor(id, ['contenu', 'exercices']));
+    const a = draws(visited, id), b = draws(alone, id);
+    // Concours : les familles « figures » du lycée s'ajoutent si le chapitre de lycée a été ouvert, comme avec les niveaux
+    // entiers ; au CRPE, la banque rédigée passe par mutateExercise dès qu'un niveau du lycée est chargé
+    if (['crpe', 'sante', 'pass', 'veto'].includes(level)) expect(!a.includes('null'), `${id} : tirage vide après un parcours de plusieurs niveaux`);
+    else expect(a.join() === b.join(), `${id} : exercices modifiés par les autres niveaux chargés`);
+    expect(!visited.testErrors.length, `parcours de plusieurs niveaux : ${visited.testErrors[0]}`);
+  }
 }
 
 // --- Le reste du site (moteurs, outils, événements) ne peut compter que sur ce que contient chaque commun.js ---
 {
-  const bare = newSite([]);
-  const full = newSite(['js/randomGenerators.js']);
-  const college = Object.keys(full.MathsGenerators).filter(k => !(k in bare.MathsGenerators));
-  const commonOf = Object.keys(packs).map(level => new Set(Object.keys(newSite([`${OUT_DIR}/${level}/commun.js`]).MathsGenerators)));
   const levelFiles = new Set(Object.values(bundles).flat().map(u => u.split('?')[0]));
   const outside = ['js', 'js/app', 'js/data'].flatMap(d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js')).map(f => `${d}/${f}`)).filter(f => !levelFiles.has(f));
-  expect(college.length > 400 && outside.some(f => /seasonalGenerators\.js$/.test(f)), 'liste des appels extérieurs incomplète');
-  for (const f of outside) {
-    const words = new Set(read(f).match(/\w+/g) || []);
-    const missing = college.filter(k => words.has(k) && !commonOf.every(c => c.has(k)))
-      .filter(k => !(f === 'js/generatorsCore.js' && k === 'generateN1')); // dernier repli, appelé seulement s'il est chargé
-    expect(!missing.length, `${f} utilise des fonctions absentes d'une classe découpée : ${missing.join(', ')}`);
+  expect(outside.some(f => /seasonalGenerators\.js$/.test(f)), 'liste des appels extérieurs incomplète');
+  const used = new Set(outside.flatMap(f => [...read(f).matchAll(/\.(\w+)/g)].map(m => m[1])));
+  const spaces = ['MathsGenerators', 'MathsAdvancedGenerators', 'MathsLyceeGenerators', 'MathsPremiereVoiesGenerators'];
+  const bare = newSite([]);
+  const chapterEntry = new RegExp(`^(generate|gen_)(${Object.values(packs).flatMap(p => Object.keys(p.chapitres)).join('|')})$`); // appelées si le chapitre est chargé
+  for (const level of Object.keys(packs).filter(l => l !== 'crpe')) {
+    const full = newSite(bundles[level].map(u => u.split('?')[0]).filter(f => !/eaGenerators/.test(f)));
+    const commun = newSite([`${OUT_DIR}/${level}/commun.js`]);
+    for (const ns of spaces) {
+      const missing = Object.keys(full[ns] || {}).filter(k => used.has(k) && !(k in (bare[ns] || {})) && !(k in (commun[ns] || {})) && !chapterEntry.test(k));
+      expect(!missing.length, `${level} : le site utilise des fonctions de ${ns} absentes de commun.js : ${missing.join(', ')}`);
+    }
   }
 
   // Ancien generatorsCore.js encore en cache (sans registerCollege) : le fichier complet s'enregistre seul
   const old = newSite([]);
   delete old.MathsGenerators.registerCollege;
   script('js/randomGenerators.js').runInContext(old);
-  expect(JSON.stringify(draws(old, '5N1')) === JSON.stringify(draws(full, '5N1')), 'randomGenerators.js avec un ancien generatorsCore.js');
+  expect(JSON.stringify(draws(old, '5N1')) === JSON.stringify(draws(newSite(['js/randomGenerators.js']), '5N1')), 'randomGenerators.js avec un ancien generatorsCore.js');
 }
 
 // --- Chargeur, avec un navigateur minimal ---
 function newLoader({ connection, installed = false } = {}) {
   const win = createSandbox();
-  const requested = [], fetched = [];
+  const requested = [], fetched = [], preloaded = [];
   const state = { failNext: null };
   Object.assign(win, {
     setTimeout, clearTimeout,
@@ -139,6 +176,7 @@ function newLoader({ connection, installed = false } = {}) {
   win.document.createElement = () => ({ remove() {} });
   win.document.head = {
     appendChild(s) {
+      if (s.rel === 'preload') { preloaded.push(s.href); return; }
       requested.push(s);
       setImmediate(() => {
         if (state.failNext && s.src.includes(state.failNext)) { state.failNext = null; s.onerror(); } else s.onload();
@@ -148,16 +186,19 @@ function newLoader({ connection, installed = false } = {}) {
   win.console = { log() {}, warn() {}, error() {} };
   CORE.slice(0, 1).forEach(f => script(f).runInContext(win));
   script('js/dataLoader.js').runInContext(win);
-  return { L: win.MathsDataLoader, requested, fetched, state };
+  return { L: win.MathsDataLoader, requested, fetched, preloaded, state };
 }
 
 (async () => {
   {
-    const { L, requested, state } = newLoader();
+    const { L, requested, preloaded, state } = newLoader();
     await L.ensureChapters(['5N1'], ['contenu', 'exercices']);
     expect(requested.map(s => s.src.replace(/\?.*/, '')).sort().join() === ['5N1-contenu', '5N1-exercices', 'commun'].map(n => `js/chapitres/5eme/${n}.js`).join(),
       `5N1 ne doit charger que ses morceaux : ${requested.map(s => s.src)}`);
-    expect(requested.every(s => s.async === true && /\?v=[0-9a-f]{10}$/.test(s.src)), 'morceaux : async et versionnés');
+    const order = requested.map(s => s.src.replace(/\?.*/, ''));
+    expect(order.indexOf('js/chapitres/5eme/commun.js') < order.indexOf('js/chapitres/5eme/5N1-exercices.js') && preloaded.length === 1 && /5N1-exercices/.test(preloaded[0]),
+      'exercices : téléchargés tout de suite, exécutés après commun.js');
+    expect(requested.every(s => s.async === true && /\?v=[0-9a-f]{6}$/.test(s.src)), 'morceaux : async et versionnés');
     expect(L.areChaptersLoaded(['5N1'], ['exercices']) && !L.areChaptersLoaded(['5N1'], ['devoirs']) && !L.areChaptersLoaded(['5N2'], ['exercices']), 'état de chargement des morceaux');
     expect(!L.isLevelLoaded('5eme'), 'un seul chapitre chargé : la classe ne l\'est pas');
     const before = requested.length;
@@ -177,6 +218,9 @@ function newLoader({ connection, installed = false } = {}) {
   }
   {
     const { L, requested } = newLoader();
+    expect(L.chapterUrls('crpe-01', ['exercices']).map(u => u.replace(/\?.*|js\/chapitres\//g, '')).join() === 'crpe/commun.js,crpe/crpe-01-exercices.js,6eme/commun.js,6eme/6N5-exercices.js,3eme/commun.js,3eme/N5-exercices.js,6eme/6N1-exercices.js', 'CRPE : exercices du collège compris');
+    expect(L.hasTests('2nde') && !L.hasTests('crpe') && !L.hasTests('sante'), 'niveaux sans banque de DS');
+    L._packs = {}; L._levelOf = {}; // retour arrière : bloc chapter-packs retiré
     await L.ensureChapters(['6N1'], ['exercices']);
     expect(L.isLevelLoaded('6eme') && requested.length === bundles['6eme'].length && requested.every(s => s.async === false), 'niveau non découpé : chargé en entier, dans l\'ordre');
   }
@@ -206,5 +250,5 @@ function newLoader({ connection, installed = false } = {}) {
     failures.slice(0, 30).forEach(f => console.error(' - ' + f));
     process.exit(1);
   }
-  console.log(`test_chapter_packs : OK (${Object.values(packs).reduce((s, p) => s + Object.keys(p.chapitres).length, 0)} chapitres, ${DRAWS} tirages par palier ; plus lourd : ${heaviest[0]}, ${heaviest[1].toFixed(1)} Ko)`);
+  console.log(`test_chapter_packs : OK (${Object.values(packs).reduce((s, p) => s + Object.keys(p.chapitres).length, 0)} chapitres, ${DRAWS} tirages par palier ; plus lourds en Ko : ${Object.values(heaviest).map(([id, kb]) => `${id} ${kb.toFixed(0)}`).join(', ')})`);
 })();

@@ -3,11 +3,28 @@ window.MathsGenerators.registerCollege({
 generate4G3(tier = 1, mastery = 0) {
     return this._h4_run('4G3', tier, mastery);
   },
+_h4_svgGrid(pts, polys = [], xmin = -6, xmax = 6, ymin = -5, ymax = 5) {
+    const u = 22, W = (xmax - xmin) * u, H = (ymax - ymin) * u;
+    const X = x => (x - xmin) * u, Y = y => (ymax - y) * u;
+    let s = `<svg viewBox="-20 -20 ${W + 40} ${H + 40}" width="${Math.min(360, W + 40)}" style="max-width:100%;display:block;margin:0.5rem auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Repère quadrillé">`;
+    for (let x = xmin; x <= xmax; x++) s += `<line x1="${X(x)}" y1="0" x2="${X(x)}" y2="${H}" stroke="#cbd5e1" stroke-width="${x === 0 ? 1.6 : 0.6}"/>`;
+    for (let y = ymin; y <= ymax; y++) s += `<line x1="0" y1="${Y(y)}" x2="${W}" y2="${Y(y)}" stroke="#cbd5e1" stroke-width="${y === 0 ? 1.6 : 0.6}"/>`;
+    if (xmin <= 0 && xmax >= 0 && ymin <= 0 && ymax >= 0) {
+      s += `<text x="${X(0) - 10}" y="${Y(0) + 13}" font-size="11" fill="#64748b">0</text><text x="${X(1) - 3}" y="${Y(0) + 13}" font-size="11" fill="#64748b">1</text><text x="${X(0) - 10}" y="${Y(1) + 4}" font-size="11" fill="#64748b">1</text>`;
+    }
+    for (const pl of polys) {
+      const d = pl.p.map(([x, y]) => `${X(x)},${Y(y)}`).join(' ');
+      s += `<${pl.closed ? 'polygon' : 'polyline'} points="${d}" fill="${pl.fill || 'none'}" stroke="${pl.c || '#2563eb'}" stroke-width="2"${pl.dash ? ' stroke-dasharray="5 4"' : ''}/>`;
+    }
+    for (const p of pts) {
+      s += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="3.5" fill="${p.c || '#0f172a'}"/><text x="${X(p.x) + 5}" y="${Y(p.y) - 6}" font-size="14" font-weight="bold" fill="${p.c || '#0f172a'}">${p.n}</text>`;
+    }
+    return s + '</svg>';
+  },
 _h4_base4G3(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
     if (t === 1) {
       const vtype = this.randChoice(['length_conserv', 'angle_conserv', 'area_conserv']);
-      // Figure nommée : il faut repérer le côté ou l'angle qui correspond, et non recopier une donnée unique.
       const [X, Y, Z, W] = this.shuffle('ABCDEFGHIJKLMNPRSTUV'.split('')).slice(0, 4);
       if (vtype === 'length_conserv') {
         let a, b, c;
@@ -51,7 +68,6 @@ _h4_base4G3(tier = 1, mastery = 0) {
     } else if (t === 2) {
       const vtype = this.randChoice(['coords', 'quad_parall', 'parallel_lines', 'vector_chars']);
       if (vtype === 'coords') {
-        // Image d'un point par la translation qui transforme A en B (coordonnées entières)
         const [P1, P2, P3, P4] = this.randChoice([['A', 'B', 'C', 'D'], ['E', 'F', 'G', 'H'], ['M', 'N', 'P', 'Q'], ['R', 'S', 'T', 'U']]);
         const xa = this.randInt(-6, 6), ya = this.randInt(-6, 6);
         let dx, dy;
@@ -71,7 +87,6 @@ _h4_base4G3(tier = 1, mastery = 0) {
           solution: `Déplacement de $${P1}$ vers $${P2}$ : $${xa + dx} - ${rel(xa)} = ${dx}$ en abscisse et $${ya + dy} - ${rel(ya)} = ${dy}$ en ordonnée.\nOn applique ce déplacement à $${P3}$ :\n$$x_{${P4}} = ${xc} + ${rel(dx)} = ${xd} \\quad \\text{et} \\quad y_{${P4}} = ${yc} + ${rel(dy)} = ${yd}$$\nDonc $${P4}${pt(xd, yd)}$.`
         };
       } else if (vtype === 'quad_parall') {
-        // Lettres tirées au hasard ; variante « quel nom convient ? » (piège : l'ordre des sommets).
         const [qa, qb, qc, qd] = this.shuffle('ABCDEFGHIJKLMNPRSTUV'.split('')).slice(0, 4);
         const quad = { a: qa, b: qb, c: qc, d: qd, name: `${qa}${qb}${qd}${qc}` };
         const askName = this.randInt(0, 1) === 1;
@@ -94,8 +109,6 @@ _h4_base4G3(tier = 1, mastery = 0) {
           solution: `La translation qui transforme $${quad.a}$ en $${quad.b}$ transforme $${quad.c}$ en $${quad.d}$ : les segments $[${quad.a}${quad.b}]$ et $[${quad.c}${quad.d}]$ sont parallèles, de même longueur, et « vont dans le même sens ». Le quadrilatère $${quad.name}$ est donc un **parallélogramme**.${askName ? `\nAttention à l'ordre des sommets : dans $${quad.name}$, $[${quad.a}${quad.b}]$ et $[${quad.d}${quad.c}]$ sont des côtés opposés ; $${qa}${qb}${qc}${qd}$ serait un quadrilatère croisé.` : ''}`
         };
       } else if (vtype === 'parallel_lines') {
-        // Variante paramétrée : position de (d) par rapport à (AB) ; si (d) est parallèle à (AB)
-        // (ou la contient), son image est (d) elle-même.
         const [pa, pb, pe] = this.shuffle('ABCDEFGHIJKLMNPRSTUV'.split('')).slice(0, 3);
         const md = this.randChoice(['gen', 'contient', 'para', 'perp', 'sec']);
         if (md !== 'gen') {
@@ -137,7 +150,6 @@ _h4_base4G3(tier = 1, mastery = 0) {
           solution: "L'image d'une droite par une translation est une droite qui lui est parallèle (éventuellement confondue avec elle, si la translation se fait dans la direction de la droite)."
         };
       } else {
-        // Variantes paramétrées : sens et longueur du glissement pour la translation qui transforme A en B.
         const [ta, tb, tm] = this.shuffle('ABCDEFGHIJKLMNPRSTUV'.split('')).slice(0, 3);
         const md = this.randInt(0, 2);
         if (md > 0) {
@@ -186,7 +198,6 @@ _h4_base4G3(tier = 1, mastery = 0) {
     } else if (t === 3) {
       const vtype = this.randChoice(['circle_trans', 'midpoint_trans', 'perim_trans']);
       if (vtype === 'circle_trans') {
-        // Raisonnement sur le parallélogramme formé par le centre, un point du cercle et leurs images.
         const r = this.randInt(3, 12), d = this.randInt(5, 15, [r]);
         const [U, V] = this.shuffle('ABCDEFGHIJKLNPRSTUV'.split('')).slice(0, 2);
         const p = 2 * (r + d);
@@ -318,14 +329,12 @@ _h4_fams4G3(t) {
     const CONS = '**Propriété** : une translation conserve les longueurs, les angles, les aires, le parallélisme et les milieux.';
     const pt = (lo, hi) => [this.randInt(lo, hi), this.randInt(lo, hi)];
     const LET = 'ABCDEFGHIJKLMNPRSTUV'.split('');
-    // QCM dont les options se lisent dans l'ordre (Figure 1, Figure 2…).
     const mcqOrd = (o, good, bad) => {
       const q = this._h4_mcq('4G3', t, o, good, bad);
       q.options.sort((a, b) => a.localeCompare(b, 'fr'));
       q.correctIndex = q.options.indexOf(good);
       return q;
     };
-    // Motifs de cinq carreaux sans aucune symétrie : une rotation ou un retournement les modifie toujours.
     const MOTIFS = [[[0, 1], [1, 0], [1, 1], [1, 2], [2, 2]], [[0, 0], [0, 1], [0, 2], [0, 3], [1, 0]], [[0, 0], [0, 1], [1, 1], [1, 2], [1, 3]], [[0, 0], [0, 1], [1, 1], [0, 2], [1, 2]], [[0, 0], [0, 1], [0, 2], [0, 3], [1, 2]]];
     const norm = c => { const mx = Math.min(...c.map(p => p[0])), my = Math.min(...c.map(p => p[1])); return c.map(([x, y]) => [x - mx, y - my]).sort((a, b) => a[0] - b[0] || a[1] - b[1]); };
     const rot = c => norm(c.map(([x, y]) => [y, -x]));
@@ -344,7 +353,6 @@ _h4_fams4G3(t) {
       for (const e of txt) s += `<text x="${e.x * u}" y="${e.y * u}" text-anchor="middle" font-size="${e.s || 11}" font-weight="700" fill="var(--text-main, #0f172a)">${e.t}</text>`;
       return s + '</svg>';
     };
-    // Coins du carreau 1 d'un pavage de parallélogrammes : bas gauche, bas droite, haut droite, haut gauche.
     const COIN = [[0, 0], [1, 0], [1, 1], [0, 1]];
     const SIMPLES = [[0, 1], [3, 2], [1, 0], [2, 3], [0, 3], [1, 2], [3, 0], [2, 1]];
     const DIAGOS = [[0, 2], [2, 0], [1, 3], [3, 1]];
@@ -396,7 +404,6 @@ _h4_fams4G3(t) {
           }, good, [`${P}${R}${S}${U}`, `${P}${S}${R}${U}`, `${P}${U}${R}${S}`]);
         },
         () => {
-          // Reconnaître l'image d'un motif : les autres figures sont tournées ou retournées.
           const c = motif();
           const liste = fausses(c).slice(0, 3);
           const idx = this.randInt(0, 3);
@@ -420,7 +427,6 @@ _h4_fams4G3(t) {
           }, noms[idx], noms.filter((_, i) => i !== idx));
         },
         () => {
-          // Frise : on compte les glissements entre deux motifs, et non les motifs.
           const c = motif(), [w, h] = dim(c), n = this.randInt(4, 5), p = this.randInt(w + 1, 7), k = this.randInt(3, n);
           const figs = [], txt = [];
           for (let i = 0; i < n; i++) { figs.push({ c, x: 1 + i * p, y: 1 }); txt.push({ x: 1 + i * p + w / 2, y: h + 2.3, t: i + 1 }); }
@@ -435,7 +441,6 @@ _h4_fams4G3(t) {
           });
         },
         () => {
-          // Image d'un point nommé : les distracteurs correspondent à un sens inversé.
           const dans = ([x, y]) => x >= 1 && x <= 11 && y >= 1 && y <= 8;
           let A, B, Cc, dx, dy, cand;
           do {
@@ -489,7 +494,6 @@ _h4_fams4G3(t) {
           });
         },
         () => {
-          // Frise : un motif tourné ou retourné n'est pas l'image du premier par une translation.
           const c = motif(), p = this.randInt(5, 7), k = this.randInt(2, 5);
           const ff = this.randChoice(fausses(c));
           const liste = [], figs = [], txt = [];
@@ -511,7 +515,6 @@ _h4_fams4G3(t) {
           }, `Le motif ${k}`, noms.filter(x => x !== `Le motif ${k}`));
         },
         () => {
-          // Pavage de parallélogrammes : image d'un carreau par une translation donnée par deux points.
           const P = pavage(4, 3, SIMPLES, 1), sens = de(depl(P.dc, P.dr));
           return Q({
             title: 'Pavage : image d\'un carreau',
@@ -551,7 +554,6 @@ _h4_fams4G3(t) {
           });
         },
         () => {
-          // Parallélogramme : image d'un sommet par la translation portée par un côté.
           const som = this.shuffle(LET).slice(0, 4);
           const at = k => som[((k % 4) + 4) % 4];
           const i = this.randInt(0, 3), dir = this.randChoice([1, -1]);
@@ -572,7 +574,6 @@ _h4_fams4G3(t) {
           }, good, bad);
         },
         () => {
-          // Pavage : translation en diagonale ou appliquée deux fois de suite.
           const times = this.randChoice([1, 2]);
           const P = pavage(5, 3, times === 1 ? DIAGOS : SIMPLES, times), sens = depl(P.dc, P.dr);
           return Q({
@@ -592,7 +593,6 @@ _h4_fams4G3(t) {
           });
         },
         () => {
-          // Longueur d'une frise : (n - 1) glissements, plus la largeur du dernier motif.
           const n = this.randInt(4, 12), l = this.randInt(2, 6), p = this.randInt(l + 1, l + 5);
           const tot = (n - 1) * p + l;
           return Q({
@@ -639,7 +639,6 @@ _h4_fams4G3(t) {
           });
         },
         () => {
-          // Deux translations dans un parallélogramme : alignement et milieu.
           const [P, R, U, S, E] = this.shuffle(LET).slice(0, 5);
           const a = this.randInt(3, 14), b = this.randInt(3, 14, [a]);
           const which = this.randChoice(['R', 'S']);
@@ -672,7 +671,6 @@ _h4_fams4G3(t) {
           }, good, [`$${dep}$ est le milieu de $[${U}${E}]$`, `$${E}$ est le milieu de $[${dep}${U}]$`, `$${U}$ est le milieu de $[${P}${E}]$`]);
         },
         () => {
-          // Problème de frise : nombre maximal de motifs sur un bandeau.
           const l = this.randInt(3, 8), p = this.randInt(l + 1, l + 5), n = this.randInt(6, 14), r = this.randInt(0, p - 1);
           const L = l + (n - 1) * p + r, X = L - l, g = n - 1;
           return Q({
@@ -686,7 +684,6 @@ _h4_fams4G3(t) {
           });
         },
         () => {
-          // Problème de pavage : carreler un mur (conversion puis dénombrement).
           const TAI = [10, 15, 20, 25, 30, 40, 50];
           let a, b, m, k;
           do { a = this.randChoice(TAI); b = this.randChoice(TAI); m = this.randInt(6, 20); k = this.randInt(4, 15); } while (a === b || a * m > 600 || b * k > 300 || b * k < 120);
@@ -704,5 +701,12 @@ _h4_fams4G3(t) {
       ]
     };
     return T[t];
+  },
+_h5_n(x) {
+    const v = +(+x).toFixed(6);
+    const neg = v < 0;
+    const [ip, dp] = String(Math.abs(v)).split('.');
+    return (neg ? '-' : '') + ip.replace(/\B(?=(\d{3})+(?!\d))/g, '\\,') + (dp ? `{,}${dp}` : '');
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["4G3"] = true;

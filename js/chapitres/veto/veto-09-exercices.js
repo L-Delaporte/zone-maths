@@ -1,0 +1,1852 @@
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/vetoGenerators.js : ne pas modifier.
+window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
+generateL1_EV1(tier) {
+    return this._L1tag(this._PSA_more('L1EV1', tier) || this._L1EV1_gen(tier));
+  },
+_L1EV1_gen(tier) {
+    if (tier === 1 && Math.random() < 0.55) return this._L1EV1_t1();
+    if (tier === 3 && Math.random() < 0.8) return this._L1EV1_dim();
+    if (tier === 4 && Math.random() < 0.8) return this._L1EV1_grass();
+    return this._L1EV1_legacy(tier);
+  },
+generateL1_APP(tier) {
+    return this._L1tag(this._PSA_more('L1APP', tier) || this._L1APP_gen(tier));
+  },
+_L1APP_gen(tier) {
+    if (tier === 2 && Math.random() < 0.45) return this._L1APP_dims();
+    if (tier === 2) return this._L1APP_ker();
+    if (tier === 4 && Math.random() < 0.8) return this._L1APP_struct();
+    return this._L1APP_legacy(tier);
+  },
+generateL2_RED1(tier) {
+    const more = this._L23_more('L2RED1', tier);
+    if (more) return more;
+    const vp = (l1, l2) => `$\\lambda_1 = ${Math.min(l1, l2)}$ et $\\lambda_2 = ${Math.max(l1, l2)}$`;
+    const distinctPair = () => {
+      let l1, l2;
+      do { l1 = this.randInt(-4, 6); l2 = this.randInt(-4, 6); } while (l1 === l2);
+      return [l1, l2];
+    };
+    if (tier === 1 || tier === 2) {
+      const [l1, l2] = distinctPair();
+      const tr = l1 + l2;
+      const det = l1 * l2;
+      const chi = this.polyX([1, -tr, det], 'X');
+      const fact = `${this._L2_fx(Math.min(l1, l2))}${this._L2_fx(Math.max(l1, l2))}`;
+      const distr = [vp(-l1, -l2), vp(l1 + 1, l2 - 1), 'Aucune valeur propre réelle', vp(tr, det)];
+      if (tier === 1) {
+        return this.makeMcq('L2-RED1', 1, 'Valeurs propres et polynôme caractéristique 2x2',
+          "Déterminer les valeurs propres d'une matrice à partir de sa trace et de son déterminant",
+          `Soit une matrice $A \\in \\mathcal{M}_2(\\mathbb{R})$ de trace $\\mathrm{Tr}(A) = ${tr}$ et de déterminant $\\det(A) = ${det}$. Quelles sont ses valeurs propres ?`,
+          vp(l1, l2), distr,
+          "En dimension 2 : $\\chi_A(X) = X^2 - \\mathrm{Tr}(A)X + \\det(A)$.",
+          `Résous l'équation $${chi} = 0$.`,
+          `$\\chi_A(X) = ${chi} = ${fact}$. Les valeurs propres sont donc $${Math.min(l1, l2)}$ et $${Math.max(l1, l2)}$ ; distinctes, elles rendent $A$ diagonalisable.`
+        );
+      }
+      let A;
+      do { A = this._L2_conj(this._L2_unimod(2), [[l1, 0], [0, l2]]); } while (A.flat().some((x) => Math.abs(x) > 30));
+      return this.makeMcq('L2-RED1', 2, "Valeurs propres d'une matrice 2x2",
+        'Calculer le polynôme caractéristique et ses racines',
+        `Déterminer les valeurs propres de la matrice $A = ${this._L2_pm(A)}$.`,
+        vp(l1, l2), [...distr, vp(A[0][0], A[1][1])],
+        '$\\chi_A(X) = \\det(XI_2 - A) = X^2 - \\mathrm{Tr}(A)X + \\det(A)$.',
+        `Ici $\\mathrm{Tr}(A) = ${tr}$ et $\\det(A) = ${det}$.`,
+        `$\\mathrm{Tr}(A) = ${A[0][0] !== 0 && A[1][1] !== 0 ? `${A[0][0]} ${this.formatSign(A[1][1])} = ` : ''}${tr}$ et $\\det(A) = ${det}$, donc $\\chi_A(X) = ${chi} = ${fact}$. Valeurs propres : $${Math.min(l1, l2)}$ et $${Math.max(l1, l2)}$.`
+      );
+    }
+    if (tier === 3) {
+      const [l1, l2] = distinctPair();
+      let P, A;
+      do { P = this._L2_unimod(2); A = this._L2_conj(P, [[l1, 0], [0, l2]]); } while (A.flat().some((x) => Math.abs(x) > 30));
+      const isEig = (v, l) => (v[0] !== 0 || v[1] !== 0) && A[0][0] * v[0] + A[0][1] * v[1] === l * v[0] && A[1][0] * v[0] + A[1][1] * v[1] === l * v[1];
+      let v = [P[0][0], P[1][0]];
+      if (v[0] < 0 || (v[0] === 0 && v[1] < 0)) v = [-v[0], -v[1]];
+      const w = [P[0][1], P[1][1]];
+      const cands = [w, [v[1], v[0]], [v[0] + 1, v[1]], [v[0], v[1] + 1], [-v[1], v[0]], [1, 1], [1, -1]].filter((c) => !isEig(c, l1) && (c[0] !== 0 || c[1] !== 0));
+      const f = (c) => `$${this._L2_tuple(c)}$`;
+      return this.makeMcq('L2-RED1', 3, 'Vecteur propre associé à une valeur propre',
+        'Vérifier $Av = \\lambda v$ pour identifier un vecteur propre',
+        `Soit $A = ${this._L2_pm(A)}$, qui admet $\\lambda = ${l1}$ pour valeur propre. Lequel de ces vecteurs est un vecteur propre de $A$ associé à $\\lambda = ${l1}$ ?`,
+        f(v), cands.map(f),
+        '$v$ est vecteur propre associé à $\\lambda$ si $v \\neq 0$ et $Av = \\lambda v$.',
+        `Calcule $Av$ pour chaque proposition et compare avec $${this.coefStr(l1, 'v')}$.`,
+        `Pour $v = ${this._L2_tuple(v)}$ : $Av = ${this._L2_tuple([A[0][0] * v[0] + A[0][1] * v[1], A[1][0] * v[0] + A[1][1] * v[1]])} = ${l1} \\cdot ${this._L2_tuple(v)}$. C'est donc un vecteur propre associé à $${l1}$ (il engendre $E_{${l1}}(A) = \\ker(${this.poly([[1, 'A'], [-l1, 'I_2']])})$).`
+      );
+    }
+    const kind = this.randChoice(['dist', 'double', 'cplx']);
+    let A;
+    if (kind === 'dist') {
+      const [l1, l2] = distinctPair();
+      do { A = this._L2_conj(this._L2_unimod(2), [[l1, 0], [0, l2]]); } while (A.flat().some((x) => Math.abs(x) > 25));
+    } else if (kind === 'double') {
+      const l = this.randInt(-3, 4);
+      do { A = this._L2_conj(this._L2_unimod(2), [[l, this.randChoice([1, -1, 2])], [0, l]]); } while (A.flat().some((x) => Math.abs(x) > 25));
+    } else {
+      let ok = false;
+      while (!ok) {
+        A = [[this.randInt(-4, 4), this.randInt(-5, 5)], [this.randInt(-5, 5), this.randInt(-4, 4)]];
+        const tr = A[0][0] + A[1][1];
+        ok = tr * tr - 4 * this._L2_det2(A) < 0;
+      }
+    }
+    const tr = A[0][0] + A[1][1];
+    const det = this._L2_det2(A);
+    const disc = tr * tr - 4 * det;
+    const chi = this.polyX([1, -tr, det], 'X');
+    const S = {
+      dist: 'Oui : $\\chi_A$ admet deux racines réelles distinctes',
+      double: 'Non : valeur propre double mais $A$ n\'est pas scalaire',
+      cplx: 'Non dans $\\mathbb{R}$ : $\\chi_A$ n\'a pas de racine réelle',
+      bad: 'Oui : toute matrice réelle $2 \\times 2$ est diagonalisable'
+    };
+    let sol;
+    if (kind === 'dist') sol = `$\\chi_A(X) = ${chi}$, de discriminant $${disc} > 0$ : deux valeurs propres réelles distinctes, donc $A$ est diagonalisable dans $\\mathbb{R}$.`;
+    else if (kind === 'double') sol = `$\\chi_A(X) = ${chi}${tr === 0 ? '' : ` = ${this._L2_fx(tr / 2)}^2`}$ : valeur propre double $${tr / 2}$. Si $A$ était diagonalisable, elle serait semblable à $${this.coefStr(tr / 2, 'I_2')}$, donc égale à $${this.coefStr(tr / 2, 'I_2')}$, ce qui n'est pas le cas.`;
+    else sol = `$\\chi_A(X) = ${chi}$ a pour discriminant $${disc} < 0$ : aucune valeur propre réelle, $A$ n'est pas diagonalisable dans $\\mathbb{R}$ (elle l'est dans $\\mathbb{C}$).`;
+    return this.makeMcq('L2-RED1', 4, 'Critère de diagonalisabilité',
+      'Décider si une matrice $2 \\times 2$ est diagonalisable dans $\\mathbb{R}$',
+      `La matrice $A = ${this._L2_pm(A)}$ est-elle diagonalisable dans $\\mathbb{R}$ ?`,
+      S[kind], Object.keys(S).filter((k) => k !== kind).map((k) => S[k]),
+      'Commence par calculer $\\chi_A(X) = X^2 - \\mathrm{Tr}(A)X + \\det(A)$.',
+      'Racines réelles distinctes : diagonalisable. Racine double : diagonalisable seulement si $A$ est scalaire.',
+      sol
+    );
+  },
+_L2_col(v) {
+    return '\\begin{pmatrix} ' + v.join(' \\\\ ') + ' \\end{pmatrix}';
+  },
+_L2_tuple(v) {
+    return '(' + v.join(', ') + ')';
+  },
+_L2_det2(M) {
+    return M[0][0] * M[1][1] - M[0][1] * M[1][0];
+  },
+_L2_mul(A, B) {
+    return A.map((r) => B[0].map((_, j) => r.reduce((s, x, k) => s + x * B[k][j], 0)));
+  },
+_L2_unimod(max = 2) {
+    let P;
+    do {
+      P = [[this.randInt(-max, max), this.randInt(-max, max)], [this.randInt(-max, max), this.randInt(-max, max)]];
+    } while (Math.abs(this._L2_det2(P)) !== 1 || P.flat().filter((x) => x === 0).length > 1);
+    return P;
+  },
+_L2_conj(P, D) {
+    const d = this._L2_det2(P);
+    const Pi = [[P[1][1] * d, -P[0][1] * d], [-P[1][0] * d, P[0][0] * d]];
+    return this._L2_mul(this._L2_mul(P, D), Pi);
+  },
+_L2_fx(r, X = 'X') {
+    return r === 0 ? X : `(${X} ${this.formatSign(-r)})`;
+  },
+_L1EV1_legacy(tier) {
+    if (tier === 1) {
+      const p1Variant = this.randChoice(['affine_non_sev', 'hyperplan_sev', 'cone_quadratique', 'quadrant_positif', 'systeme_homogene', 'espace_fonctions']);
+      if (p1Variant === 'affine_non_sev') {
+        const a = this.randInt(1, 6);
+        const b = this.randInt(1, 6);
+        const c = this.randInt(1, 6);
+        const d = this.randNonZero(-6, 6);
+        return this.makeMcq(
+          'L1-EV1', 1, "Caractérisation d'un SEV : Plan affine ne passant pas par l'origine",
+          "Tester l'appartenance du vecteur nul $0_E$",
+          `L'ensemble $F = \\{(x, y, z) \\in \\mathbb{R}^3 \\mid ${this.poly([[a, 'x'], [-b, 'y'], [c, 'z']])} = ${d}\\}$ est-il un sous-espace vectoriel de $\\mathbb{R}^3$ ?`,
+          "Non, car le vecteur nul $(0, 0, 0) \\notin F$",
+          [
+            "Oui, car l'équation est de degré 1",
+            "Oui, car c'est un plan de dimension 2",
+            "Non, car il contient une infinité de points"
+          ],
+          "La première condition nécessaire pour qu'une partie soit un sous-espace vectoriel est de contenir le vecteur nul $0_E$.",
+          `Teste avec $(0, 0, 0)$ : $${a} \\times 0 - ${b} \\times 0 + ${c} \\times 0 = 0 \\neq ${d}$.`,
+          `Pour $x=y=z=0$, le premier membre vaut $0$, alors que le second membre vaut $${d} \\neq 0$. Ainsi, $(0, 0, 0) \\notin F$. La condition nécessaire $0_E \\in F$ n'étant pas satisfaite, $F$ n'est PAS un sous-espace vectoriel.`
+        );
+      } else if (p1Variant === 'hyperplan_sev') {
+        const a = this.randInt(1, 6);
+        const b = this.randInt(1, 6);
+        const c = this.randInt(1, 6);
+        return this.makeMcq(
+          'L1-EV1', 1, "Caractérisation d'un SEV : Hyperplan vectoriel",
+          "Démontrer qu'une équation linéaire homogène définit un sous-espace vectoriel",
+          `L'ensemble $F = \\{(x, y, z) \\in \\mathbb{R}^3 \\mid ${this.poly([[a, 'x'], [-b, 'y'], [c, 'z']])} = 0\\}$ est-il un sous-espace vectoriel de $\\mathbb{R}^3$ ?`,
+          "Oui, car c'est le noyau d'une forme linéaire non nulle (hyperplan vectoriel)",
+          [
+            "Non, car il ne contient que des vecteurs à composantes entières",
+            "Non, car il est de dimension 2 et non 3",
+            "Oui, mais uniquement pour des scalaires positifs"
+          ],
+          "Vérifie les 3 conditions : $0_E \\in F$, stabilité par addition et par multiplication par un scalaire.",
+          `Remarque que $F = \\text{Ker}(\\phi)$ où $\\phi(x, y, z) = ${this.poly([[a, 'x'], [-b, 'y'], [c, 'z']])}$ est une forme linéaire.`,
+          `1. Pour $(0,0,0)$ : $${a} \\times 0 - ${b} \\times 0 + ${c} \\times 0 = 0$, donc $0_{\\mathbb{R}^3} \\in F$.\n2. Pour tous $u, v \\in F$ et $\\lambda, \\mu \\in \\mathbb{R}$, par linéarité de l'équation, $\\lambda u + \\mu v \\in F$.\n$F$ est le noyau de la forme linéaire non nulle $\\phi : (x,y,z) \\mapsto ${this.poly([[a, 'x'], [-b, 'y'], [c, 'z']])}$. C'est donc un sous-espace vectoriel (hyperplan de dimension 2) de $\\mathbb{R}^3$.`
+        );
+      } else if (p1Variant === 'cone_quadratique') {
+        return this.makeMcq(
+          'L1-EV1', 1, "Caractérisation d'un SEV : Condition quadratique",
+          "Tester la stabilité par addition sur un cône ou une réunion de droites",
+          "L'ensemble $F = \\{(x, y) \\in \\mathbb{R}^2 \\mid x^2 - y^2 = 0\\}$ est-il un sous-espace vectoriel de $\\mathbb{R}^2$ ?",
+          "Non, car $F$ n'est pas stable par addition (bien qu'il contienne $(0, 0)$)",
+          [
+            "Oui, car $(0, 0) \\in F$",
+            "Oui, car $x^2 - y^2 = (x - y)(x + y)$ est un produit de facteurs linéaires",
+            "Non, car $(0, 0) \\notin F$"
+          ],
+          "Vérifie si la somme de deux éléments de $F$ reste toujours dans $F$.",
+          "Prends $u = (1, 1) \\in F$ et $v = (1, -1) \\in F$. Calcule $u + v$.",
+          "$F$ est la réunion des deux droites $y = x$ et $y = -x$. On a $(0, 0) \\in F$. Cependant, pour $u = (1, 1) \\in F$ et $v = (1, -1) \\in F$, la somme $u + v = (2, 0)$ ne vérifie pas $2^2 - 0^2 = 0$ ($4 \\neq 0$). $F$ n'est pas stable par addition, ce n'est donc PAS un sous-espace vectoriel."
+        );
+      } else if (p1Variant === 'quadrant_positif') {
+        return this.makeMcq(
+          'L1-EV1', 1, "Caractérisation d'un SEV : Inégalités et scalaires négatifs",
+          "Tester la stabilité par multiplication par un scalaire réel quelconque",
+          "L'ensemble $F = \\{(x, y) \\in \\mathbb{R}^2 \\mid x \\ge 0 \\text{ et } y \\ge 0\\}$ est-il un sous-espace vectoriel de $\\mathbb{R}^2$ ?",
+          "Non, car $F$ n'est pas stable par multiplication par un scalaire négatif",
+          [
+            "Oui, car il contient l'origine $(0, 0)$ et est stable par addition",
+            "Non, car $(0, 0) \\notin F$",
+            "Oui, c'est un sous-espace vectoriel fermé"
+          ],
+          "Un sous-espace vectoriel sur $\\mathbb{R}$ doit être stable par produit par TOUT scalaire $\\lambda \\in \\mathbb{R}$, positif ou négatif.",
+          "Prends $u = (1, 1) \\in F$ et multiplie par $\\lambda = -1$.",
+          "Bien que $(0, 0) \\in F$ et que $F$ soit stable par addition, pour $u = (1, 1) \\in F$ et le scalaire $\\lambda = -1 \\in \\mathbb{R}$, le vecteur $(-1) \\cdot u = (-1, -1) \\notin F$. $F$ n'est pas stable par multiplication externe, ce n'est donc PAS un SEV."
+        );
+      } else if (p1Variant === 'systeme_homogene') {
+        return this.makeMcq(
+          'L1-EV1', 1, "Caractérisation d'un SEV : Intersection de deux hyperplans",
+          "Reconnaître l'ensemble des solutions d'un système linéaire homogène",
+          "L'ensemble $F = \\{(x, y, z) \\in \\mathbb{R}^3 \\mid x - 2y = 0 \\text{ et } y + 3z = 0\\}$ est-il un sous-espace vectoriel de $\\mathbb{R}^3$ ?",
+          "Oui, car c'est l'intersection de deux sous-espaces vectoriels (droite vectorielle)",
+          [
+            "Non, car il y a deux équations pour trois inconnues",
+            "Non, car une droite n'est jamais un sous-espace vectoriel",
+            "Oui, mais uniquement si on ajoute la condition $x + y + z = 0$"
+          ],
+          "L'intersection de deux sous-espaces vectoriels est TOUJOURS un sous-espace vectoriel.",
+          "Chaque équation linéaire sans second membre définit un SEV de dimension 2 (plan vectoriel).",
+          "Chaque équation $x - 2y = 0$ et $y + 3z = 0$ définit un plan vectoriel passant par l'origine. L'ensemble des solutions communes est l'intersection de ces deux sous-espaces vectoriels, c'est donc un sous-espace vectoriel (une droite vectorielle de dimension 1 dans $\\mathbb{R}^3$)."
+        );
+      } else {
+        return this.makeMcq(
+          'L1-EV1', 1, "Caractérisation d'un SEV : Espace de fonctions dérivables",
+          "Vérifier qu'une condition d'annulation de dérivée définit un SEV",
+          "Soit $E = \\mathcal{C}^1(\\mathbb{R}, \\mathbb{R})$ l'espace vectoriel des fonctions de classe $\\mathcal{C}^1$. L'ensemble $F = \\{f \\in E \\mid f'(0) = 0\\}$ est-il un sous-espace vectoriel de $E$ ?",
+          "Oui, car la fonction nulle vérifie $0'(0) = 0$ et la dérivation est linéaire",
+          [
+            "Non, car une fonction dérivable n'est pas un vecteur",
+            "Non, car il manque la condition $f(0) = 0$",
+            "Oui, mais seulement pour les fonctions polynomiales"
+          ],
+          "Vérifie si la fonction nulle est dans $F$, puis si $(\\lambda f + \\mu g)'(0) = 0$.",
+          "La linéarité de l'opération de dérivation garantit la stabilité par combinaison linéaire.",
+          "La fonction nulle vérifie bien $0'(0) = 0$. De plus, pour toutes fonctions $f, g \\in F$ et scalaires $\\lambda, \\mu \\in \\mathbb{R}$ : $(\\lambda f + \\mu g)'(0) = \\lambda f'(0) + \\mu g'(0) = \\lambda(0) + \\mu(0) = 0$. Donc $\\lambda f + \\mu g \\in F$. $F$ est le noyau de la forme linéaire $f \\mapsto f'(0)$, c'est donc un SEV de $E$."
+        );
+      }
+    } else if (tier === 2) {
+      const p2Variant = this.randChoice(['famille_r3_sans_zero_liee', 'famille_r3_sans_zero_libre', 'famille_4_vecteurs_r3', 'famille_r2_sans_zero', 'rang_matrice_sans_zero']);
+      if (p2Variant === 'famille_r3_sans_zero_liee') {
+        let uu; let vv; let ww;
+        do {
+          uu = [0, 1, 2].map(() => this.randNonZero(-3, 4));
+          vv = [0, 1, 2].map(() => this.randNonZero(-3, 4));
+          ww = uu.map((x, k) => x + vv[k]);
+        } while (ww.includes(0) || uu.every((x, k) => x * vv[0] === vv[k] * uu[0]));
+        const tripletsLies = [{ u: `(${uu.join(', ')})`, v: `(${vv.join(', ')})`, w: `(${ww.join(', ')})`, rel: 'w = u + v' }];
+        const choice = this.randChoice(tripletsLies);
+        return this.makeMcq(
+          'L1-EV1', 2, "Liberté d'une famille de vecteurs sans composante nulle dans $\\mathbb{R}^3$",
+          "Détecter une dépendance linéaire sans composante nulle",
+          `Dans $\\mathbb{R}^3$, la famille $\\mathcal{F} = \\{u = ${choice.u}, v = ${choice.v}, w = ${choice.w}\\}$ est-elle libre ou liée ?`,
+          `Liée, car $${choice.rel}$ (combinaison linéaire non triviale)`,
+          [
+            "Libre, car aucun des vecteurs ne contient de coordonnée nulle",
+            "Libre, car le déterminant de la famille vaut 1",
+            "Génératrice de $\\mathbb{R}^3$ car elle comporte 3 vecteurs"
+          ],
+          "Vérifie si l'un des vecteurs est somme ou combinaison linéaire des deux autres.",
+          `Additionne les composantes de $u$ et $v$ : $${choice.u} + ${choice.v}$.`,
+          `On constate directement que pour chaque coordonnée, $u + v = ${choice.w} = w$. Comme $u + v - w = 0_{\\mathbb{R}^3}$ avec des coefficients non tous nuls $(1, 1, -1)$, les vecteurs sont linéairement dépendants : la famille $\\mathcal{F}$ est donc liée (et son déterminant est nul).`
+        );
+      } else if (p2Variant === 'famille_r3_sans_zero_libre') {
+        let a3; let b3; let c3; let d3;
+        do {
+          a3 = [0, 1, 2].map(() => this.randNonZero(-3, 3));
+          b3 = [0, 1, 2].map(() => this.randNonZero(-3, 3));
+          c3 = [0, 1, 2].map(() => this.randNonZero(-3, 3));
+          d3 = a3[0] * (b3[1] * c3[2] - b3[2] * c3[1]) - a3[1] * (b3[0] * c3[2] - b3[2] * c3[0]) + a3[2] * (b3[0] * c3[1] - b3[1] * c3[0]);
+        } while (d3 === 0);
+        const tripletsLibres = [{ u: `(${a3.join(', ')})`, v: `(${b3.join(', ')})`, w: `(${c3.join(', ')})`, det: String(d3) }];
+        const choice = this.randChoice(tripletsLibres);
+        return this.makeMcq(
+          'L1-EV1', 2, "Base de $\\mathbb{R}^3$ et liberté sans composante nulle",
+          "Calculer le déterminant d'une famille de 3 vecteurs dans $\\mathbb{R}^3$",
+          `Dans $\\mathbb{R}^3$, la famille $\\mathcal{F} = \\{u = ${choice.u}, v = ${choice.v}, w = ${choice.w}\\}$ forme-t-elle une base de $\\mathbb{R}^3$ ?`,
+          `Oui, c'est une famille libre (car $\\det(u, v, w) = ${choice.det} \\neq 0$) de 3 vecteurs dans un espace de dimension 3`,
+          [
+            "Non, car 3 vecteurs ne peuvent jamais engendrer $\\mathbb{R}^3$",
+            `Non, elle est liée car $\\det(u, v, w) = 0$`,
+            "Génératrice mais non libre"
+          ],
+          "Forme la matrice des coordonnées colonnes et calcule son déterminant.",
+          "Dans un espace de dimension $n$, toute famille libre de $n$ vecteurs est une base.",
+          `On calcule le déterminant de la matrice formée par ces trois vecteurs colonnes : $\\det(u, v, w) = ${choice.det} \\neq 0$. Les vecteurs sont linéairement indépendants : la famille est libre. Comme $\\text{Card}(\\mathcal{F}) = 3 = \\dim(\\mathbb{R}^3)$, c'est une base de $\\mathbb{R}^3$.`
+        );
+      } else if (p2Variant === 'famille_4_vecteurs_r3') {
+        const rv = () => `(${[0, 1, 2].map(() => this.randNonZero(-4, 4)).join(', ')})`;
+        const u1 = rv();
+        const u2 = rv();
+        const u3 = rv();
+        const u4 = rv();
+        return this.makeMcq(
+          'L1-EV1', 2, "Théorème du cardinal : Famille de 4 vecteurs dans $\\mathbb{R}^3$",
+          "Appliquer le théorème stipulant que toute famille de plus de $n$ vecteurs dans $\\mathbb{R}^n$ est liée",
+          `Soit la famille de 4 vecteurs $\\mathcal{F} = \\{${u1}, ${u2}, ${u3}, ${u4}\\}$ dans $\\mathbb{R}^3$. Sans aucun calcul, que peut-on affirmer sur la liberté de $\\mathcal{F}$ ?`,
+          "Elle est obligatoirement liée, car $\\text{Card}(\\mathcal{F}) = 4 > \\dim(\\mathbb{R}^3) = 3$",
+          [
+            "Elle est libre car tous les vecteurs sont non nuls et distincts",
+            "Elle peut être libre ou liée selon les coefficients",
+            "C'est une base de $\\mathbb{R}^3$"
+          ],
+          "Compare le nombre de vecteurs dans la famille au cardinal maximal d'une famille libre dans $\\mathbb{R}^3$.",
+          "Dans un espace vectoriel de dimension finie $n$, toute famille contenant strictement plus de $n$ vecteurs est liée.",
+          "La dimension de $\\mathbb{R}^3$ est 3. Le nombre de vecteurs dans une famille libre ne peut jamais dépasser la dimension de l'espace. Comme $\\text{Card}(\\mathcal{F}) = 4 > 3$, la famille $\\mathcal{F}$ est nécessairement liée."
+        );
+      } else if (p2Variant === 'famille_r2_sans_zero') {
+        const isLibre = this.randChoice([true, false]);
+        let u, v, detVal, justif;
+        if (isLibre) {
+          const a = this.randChoice([2, 3]);
+          const b = this.randChoice([1, -2]);
+          const c = this.randChoice([1, 2]);
+          const d = this.randChoice([4, 5]);
+          u = `(${a}, ${b})`;
+          v = `(${c}, ${d})`;
+          const det = a * d - b * c;
+          detVal = det;
+          justif = `Libre et forme une base de $\\mathbb{R}^2$ car $\\det(u, v) = ${det} \\neq 0$`;
+        } else {
+          const a = this.randChoice([2, 3]);
+          const b = this.randChoice([1, -2]);
+          const k = this.randChoice([-2, 2, -3]);
+          u = `(${a}, ${b})`;
+          v = `(${a * k}, ${b * k})`;
+          detVal = 0;
+          justif = `Liée car les deux vecteurs sont colinéaires ($v = ${k}u$)`;
+        }
+        return this.makeMcq(
+          'L1-EV1', 2, "Liberté de deux vecteurs dans $\\mathbb{R}^2$ sans coordonnées nulles",
+          "Tester la colinéarité et le déterminant dans $\\mathbb{R}^2$",
+          `Dans $\\mathbb{R}^2$, la famille $\\mathcal{F} = \\{u = ${u}, v = ${v}\\}$ est-elle libre ou liée ?`,
+          justif,
+          isLibre ? [
+            "Liée, car $u$ et $v$ ne contiennent aucun zéro",
+            "Liée, car le produit scalaire est non nul",
+            "Génératrice sans être libre"
+          ] : [
+            "Libre, car aucun des vecteurs n'est nul",
+            "Libre, car ils appartiennent au plan $\\mathbb{R}^2$",
+            "Base orthonormée de $\\mathbb{R}^2$"
+          ],
+          "Dans $\\mathbb{R}^2$, deux vecteurs sont liés si et seulement s'ils sont colinéaires (l'un multiple de l'autre).",
+          "Calcule le déterminant $ad - bc$.",
+          isLibre
+            ? `Le déterminant est $\\det(u, v) = ${detVal} \\neq 0$. Les vecteurs ne sont pas colinéaires : la famille est libre. Comme $\\text{Card} = 2 = \\dim(\\mathbb{R}^2)$, c'est une base.`
+            : `On a directement ${justif.replace(/^Liée car les deux vecteurs sont colinéaires \(/, '').replace(/\)$/, '')}, donc les deux vecteurs sont colinéaires : $\\det(u, v) = 0$. La famille est donc liée.`
+        );
+      } else {
+        return this.makeMcq(
+          'L1-EV1', 2, "Rang d'une matrice $3 \\times 3$ sans coefficients nuls",
+          "Déterminer le rang par combinaison de lignes",
+          "Quel est le rang dans $\\mathbb{R}$ de la matrice sans aucun zéro $M = \\begin{pmatrix} 1 & 2 & 1 \\\\ 2 & 1 & 3 \\\\ 3 & 3 & 4 \\end{pmatrix}$ ?",
+          "$\\text{rg}(M) = 2$ car la ligne 3 est égale à $L_1 + L_2$",
+          [
+            "$\\text{rg}(M) = 3$ car tous les coefficients sont non nuls",
+            "$\\text{rg}(M) = 1$",
+            "$\\text{rg}(M) = 0$"
+          ],
+          "Observe les lignes : y a-t-il une relation linéaire directe entre elles ?",
+          "$L_1 + L_2 = (1+2, 2+1, 1+3) = (3, 3, 4) = L_3$.",
+          "On remarque immédiatement que $L_3 = L_1 + L_2$. La troisième ligne est donc superflue. Comme $L_1$ et $L_2$ ne sont pas proportionnelles, le sous-espace engendré par les lignes est de dimension 2. Ainsi, $\\text{rg}(M) = 2$."
+        );
+      }
+    } else if (tier === 3) {
+      const p3Variant = this.randChoice(['base_hyperplan', 'base_droite_inter', 'supplementaire_somme_directe', 'dimension_vect_poly', 'intersection_plans_distincts']);
+      if (p3Variant === 'base_hyperplan') {
+        const a = this.randChoice([2, 3]);
+        const b = this.randChoice([1, -1]);
+        return this.makeMcq(
+          'L1-EV1', 3, "Base et dimension d'un plan vectoriel de $\\mathbb{R}^3$",
+          "Déterminer une base et la dimension d'un sous-espace défini par une équation",
+          `Quelle est la dimension et une base du sous-espace $F = \\{(x, y, z) \\in \\mathbb{R}^3 \\mid x - ${a}y + z = 0\\}$ ?`,
+          `$\\dim(F) = 2$, de base $\\mathcal{B} = \\{(${a}, 1, 0), (-1, 0, 1)\\}$`,
+          [
+            `$\\dim(F) = 1$, de base $\\mathcal{B} = \\{(1, -${a}, 1)\\}$`,
+            `$\\dim(F) = 3$, de base canonique de $\\mathbb{R}^3$`,
+            `$\\dim(F) = 2$, de base $\\mathcal{B} = \\{(1, 1, 1), (0, 0, 0)\\}$`
+          ],
+          "Exprime l'une des variables en fonction des deux autres : $x = " + a + "y - z$.",
+          "Décompose le vecteur générique $(x, y, z) = y(" + a + ", 1, 0) + z(-1, 0, 1)$.",
+          `Tout vecteur de $F$ vérifie $x = ${a}y - z$. Ainsi $(x, y, z) = (${a}y - z, y, z) = y(${a}, 1, 0) + z(-1, 0, 1)$. Les deux vecteurs générateurs ne sont pas colinéaires, ils forment une famille libre. Donc $\\dim(F) = 2$ et $\\mathcal{B} = \\{(${a}, 1, 0), (-1, 0, 1)\\}$ est une base de $F$.`
+        );
+      } else if (p3Variant === 'base_droite_inter') {
+        return this.makeMcq(
+          'L1-EV1', 3, "Dimension d'une intersection de deux plans indépendants",
+          "Résoudre un système homogène de deux équations dans $\\mathbb{R}^3$",
+          "Quelle est la dimension et un vecteur directeur de la droite $D = \\{(x, y, z) \\in \\mathbb{R}^3 \\mid x + y - z = 0 \\text{ et } 2x - y + z = 0\\}$ ?",
+          "$\\dim(D) = 1$, dirigée par le vecteur $(0, 1, 1)$",
+          [
+            "$\\dim(D) = 2$, engendrée par deux plans",
+            "$\\dim(D) = 1$, dirigée par $(1, 1, 1)$",
+            "$\\dim(D) = 0$, réduite au singleton $\\{(0, 0, 0)\\}$"
+          ],
+          "Additionne les deux équations pour éliminer $y$ et $z$ : $(x+y-z) + (2x-y+z) = 3x = 0$.",
+          "En déduire $x = 0$, puis $y = z$.",
+          "En sommant les deux équations, on obtient $3x = 0 \\implies x = 0$. En injectant $x=0$ dans la première équation, il vient $y = z$. Ainsi tout vecteur s'écrit $(0, y, y) = y(0, 1, 1)$. L'espace $D$ est la droite vectorielle $\\text{Vect}((0, 1, 1))$, de dimension $3 - 2 = 1$."
+        );
+      } else if (p3Variant === 'supplementaire_somme_directe') {
+        return this.makeMcq(
+          'L1-EV1', 3, "Sous-espaces supplémentaires et somme directe dans $\\mathbb{R}^3$",
+          "Vérifier la condition $F \\oplus D = \\mathbb{R}^3$ via $\\dim F + \\dim D = 3$ et $F \\cap D = \\{0\\}$",
+          "Soit le plan vectoriel $F = \\{(x, y, z) \\in \\mathbb{R}^3 \\mid x + y + z = 0\\}$. Pour lequel des vecteurs suivants la droite $D = \\text{Vect}(u)$ vérifie-t-elle $F \\oplus D = \\mathbb{R}^3$ ?",
+          "$u = (1, 1, 1)$",
+          [
+            "$u = (1, -1, 0)$",
+            "$u = (2, -1, -1)$",
+            "Aucun de ces vecteurs"
+          ],
+          "Pour qu'une droite $D = \\text{Vect}(u)$ soit supplémentaire d'un plan $F$ dans $\\mathbb{R}^3$, il faut et suffit que $u \\notin F$.",
+          "Pour chaque vecteur proposé, teste si la somme de ses coordonnées est nulle.",
+          "Comme $\\dim(F) = 2$ et $\\dim(D) = 1$, $\\dim(F) + \\dim(D) = 3 = \\dim(\\mathbb{R}^3)$. Pour que la somme soit directe, il faut et suffit que $F \\cap D = \\{0\\}$, ce qui équivaut à ce que le vecteur directeur $u$ n'appartienne pas à $F$. Pour $u = (1, 1, 1)$, $1+1+1 = 3 \\neq 0$, donc $u \\notin F$. Ainsi $F \\oplus \\text{Vect}((1, 1, 1)) = \\mathbb{R}^3$."
+        );
+      } else if (p3Variant === 'dimension_vect_poly') {
+        return this.makeMcq(
+          'L1-EV1', 3, "Dimension d'un sous-espace de polynômes $\\mathbb{R}_n[X]$",
+          "Calculer la dimension d'un sous-espace engendré par des polynômes",
+          "Dans l'espace $\\mathbb{R}_2[X]$, quelle est la dimension du sous-espace $G = \\text{Vect}(X^2 - 1, \\, X + 1, \\, X^2 + X)$ ?",
+          "$\\dim(G) = 2$, car $X^2 + X = (X^2 - 1) + (X + 1)$",
+          [
+            "$\\dim(G) = 3$, car il y a 3 polynômes non nuls",
+            "$\\dim(G) = 1$",
+            "$\\dim(G) = 4$"
+          ],
+          "Examine si l'un des polynômes est combinaison linéaire des deux autres.",
+          "$(X^2 - 1) + (X + 1) = X^2 + X$.",
+          "On observe que le troisième polynôme est la somme exacte des deux premiers : $(X^2 - 1) + (X + 1) = X^2 + X$. La famille est liée. Les deux premiers polynômes $X^2 - 1$ et $X + 1$ ne sont pas proportionnels (degrés différents 2 et 1), ils forment donc une famille libre. D'où $\\dim(G) = 2$."
+        );
+      } else {
+        return this.makeMcq(
+          'L1-EV1', 3, "Intersection de deux plans vectoriels distincts",
+          "Relier la formule de Grassmann à l'intersection de sous-espaces",
+          "Soient $P_1$ et $P_2$ deux plans vectoriels distincts de $\\mathbb{R}^3$. Quelle est la dimension de leur intersection $P_1 \\cap P_2$ ?",
+          "$\\dim(P_1 \\cap P_2) = 1$ (droite vectorielle)",
+          [
+            "$\\dim(P_1 \\cap P_2) = 0$ (réduite au vecteur nul)",
+            "$\\dim(P_1 \\cap P_2) = 2$",
+            "$\\dim(P_1 \\cap P_2) = 3$"
+          ],
+          "Utilise la formule de Grassmann : $\\dim(P_1 \\cap P_2) = \\dim(P_1) + \\dim(P_2) - \\dim(P_1 + P_2)$.",
+          "Comme $P_1 \\neq P_2$ et $P_1 \\subset P_1 + P_2 \\subset \\mathbb{R}^3$, $\\dim(P_1 + P_2) = 3$.",
+          "Comme les plans sont distincts, la somme $P_1 + P_2$ contient strictement un plan, donc $\\dim(P_1 + P_2) = 3$. D'après la formule de Grassmann : $\\dim(P_1 \\cap P_2) = 2 + 2 - 3 = 1$. L'intersection de deux plans vectoriels distincts dans $\\mathbb{R}^3$ est toujours une droite vectorielle."
+        );
+      }
+    } else {
+      const p4Variant = this.randChoice(['grassmann_r4', 'hyperplans_inter_codim', 'matrices_sym_antisym', 'somme_directe_3_sev', 'degres_echelonnes']);
+      if (p4Variant === 'grassmann_r4') {
+        return this.makeMcq(
+          'L1-EV1', 4, "Formule de Grassmann dans $\\mathbb{R}^4$",
+          "Déterminer la dimension d'une intersection de deux hyperplans dans $\\mathbb{R}^4$",
+          "Soient $F$ et $G$ deux sous-espaces vectoriels distincts de dimension 3 dans $\\mathbb{R}^4$. Que vaut la dimension de $F \\cap G$ ?",
+          "$\\dim(F \\cap G) = 2$",
+          [
+            "$\\dim(F \\cap G) = 3$",
+            "$\\dim(F \\cap G) = 1$",
+            "$\\dim(F \\cap G) = 0$"
+          ],
+          "Applique Grassmann : $\\dim(F \\cap G) = \\dim(F) + \\dim(G) - \\dim(F + G)$.",
+          "Comme $F \\neq G$ et $\\dim(F) = 3$, la somme $F + G$ est de dimension strictement supérieure à 3, donc $\\dim(F + G) = 4$.",
+          "Puisque $F \\neq G$ et $\\dim(F) = 3$, l'espace somme $F + G$ contient strictement $F$, donc $\\dim(F + G) > 3$. Comme $F + G \\subset \\mathbb{R}^4$, on a nécessairement $\\dim(F + G) = 4$. D'après la formule de Grassmann : $\\dim(F \\cap G) = 3 + 3 - 4 = 2$."
+        );
+      } else if (p4Variant === 'hyperplans_inter_codim') {
+        return this.makeMcq(
+          'L1-EV1', 4, "Intersection de deux hyperplans distincts en dimension $n$",
+          "Généraliser la codimension d'un hyperplan vectoriel",
+          "Soit $E$ un espace vectoriel de dimension finie $n \\ge 3$. Si $H_1$ et $H_2$ sont deux hyperplans distincts de $E$, quelle est la dimension de $H_1 \\cap H_2$ ?",
+          "$\\dim(H_1 \\cap H_2) = n - 2$",
+          [
+            "$\\dim(H_1 \\cap H_2) = n - 1$",
+            "$\\dim(H_1 \\cap H_2) = 1$",
+            "$\\dim(H_1 \\cap H_2) = 0$"
+          ],
+          "Par définition, un hyperplan dans un espace de dimension $n$ a pour dimension $n - 1$.",
+          "Applique la formule de Grassmann avec $\\dim(H_1 + H_2) = n$.",
+          "Un hyperplan a pour dimension $n - 1$. Comme $H_1 \\neq H_2$, la somme $H_1 + H_2$ est un sous-espace contenant strictement $H_1$, donc $\\dim(H_1 + H_2) = n$. Par la formule de Grassmann : $\\dim(H_1 \\cap H_2) = (n - 1) + (n - 1) - n = n - 2$."
+        );
+      } else if (p4Variant === 'matrices_sym_antisym') {
+        return this.makeMcq(
+          'L1-EV1', 4, "Somme directe des matrices symétriques et antisymétriques",
+          "Démontrer que $\\mathcal{M}_n(\\mathbb{R}) = \\mathcal{S}_n(\\mathbb{R}) \\oplus \\mathcal{A}_n(\\mathbb{R})$",
+          "Dans $\\mathcal{M}_n(\\mathbb{R})$, quelles sont les dimensions respectives de l'espace des matrices symétriques $\\mathcal{S}_n(\\mathbb{R})$ et antisymétriques $\\mathcal{A}_n(\\mathbb{R})$ ?",
+          "$\\dim \\mathcal{S}_n = \\frac{n(n+1)}{2}$ et $\\dim \\mathcal{A}_n = \\frac{n(n-1)}{2}$, avec $\\mathcal{S}_n \\oplus \\mathcal{A}_n = \\mathcal{M}_n(\\mathbb{R})$",
+          [
+            "$\\dim \\mathcal{S}_n = n^2 - n$ et $\\dim \\mathcal{A}_n = n$",
+            "$\\dim \\mathcal{S}_n = \\frac{n^2}{2}$ et $\\dim \\mathcal{A}_n = \\frac{n^2}{2}$",
+            "$\\dim \\mathcal{S}_n = n$ et $\\dim \\mathcal{A}_n = n - 1$"
+          ],
+          "Une matrice symétrique est déterminée par ses éléments diagonaux ($n$) et ses éléments strictement au-dessus ($\\frac{n(n-1)}{2}$).",
+          "Pour une matrice antisymétrique, la diagonale est obligatoirement nulle.",
+          "Pour une matrice symétrique, on choisit librement la diagonale ($n$ valeurs) et la partie triangulaire supérieure stricte ($\\frac{n(n-1)}{2}$), soit $n + \\frac{n(n-1)}{2} = \\frac{n(n+1)}{2}$. Pour une matrice antisymétrique, la diagonale est nulle et il reste $\\frac{n(n-1)}{2}$ coefficients. La somme de leurs dimensions vaut bien $\\frac{n(n+1)}{2} + \\frac{n(n-1)}{2} = n^2 = \\dim \\mathcal{M}_n(\\mathbb{R})$ et $\\mathcal{S}_n \\cap \\mathcal{A}_n = \\{0\\}$."
+        );
+      } else if (p4Variant === 'somme_directe_3_sev') {
+        return this.makeMcq(
+          'L1-EV1', 4, "Somme directe de 3 sous-espaces vectoriels",
+          "Comprendre le piège classique des intersections deux à deux",
+          "Soient $F_1, F_2, F_3$ trois sous-espaces vectoriels d'un espace $E$. Laquelle des conditions suivantes garantit que la somme $F_1 + F_2 + F_3$ est directe ?",
+          "$\\forall (x_1, x_2, x_3) \\in F_1 \\times F_2 \\times F_3, \\quad x_1 + x_2 + x_3 = 0 \\implies x_1 = x_2 = x_3 = 0$",
+          [
+            "$F_1 \\cap F_2 = \\{0\\}$, $F_2 \\cap F_3 = \\{0\\}$ et $F_1 \\cap F_3 = \\{0\\}$ (intersection deux à deux nulle)",
+            "$F_1 \\cap F_2 \\cap F_3 = \\{0\\}$",
+            "$\\dim(F_1) + \\dim(F_2) + \\dim(F_3) = \\dim(E)$ sans condition sur l'intersection"
+          ],
+          "Attention : pour 3 sous-espaces ou plus, la nullité des intersections deux à deux $F_i \\cap F_j = \\{0\\}$ est INSUFFISANTE !",
+          "Pense à trois droites vectorielles distinctes de $\\mathbb{R}^2$ : elles se coupent deux à deux en $\\{0\\}$, mais leur somme n'est pas directe car leur somme est de dimension 2 et non $1+1+1=3$.",
+          "La condition $F_i \\cap F_j = \\{0\\}$ est un piège classique : 3 droites vectorielles distinctes de $\\mathbb{R}^2$ ont des intersections deux à deux réduites à $\\{0\\}$, mais leur somme n'est pas directe. La seule condition nécessaire et suffisante est l'unicité de la décomposition du vecteur nul : $x_1 + x_2 + x_3 = 0 \\implies x_1 = x_2 = x_3 = 0$."
+        );
+      } else {
+        return this.makeMcq(
+          'L1-EV1', 4, "Base de polynômes à degrés échelonnés",
+          "Justifier la liberté d'une famille de polynômes de degrés distincts",
+          "Soit $\\mathcal{P} = (P_0, P_1, \\dots, P_n)$ une famille de polynômes non nuls de $\\mathbb{R}_n[X]$ tels que $\\deg(P_k) = k$ pour tout $k \\in \\{0, 1, \\dots, n\\}$. Que peut-on affirmer ?",
+          "$\\mathcal{P}$ est toujours libre, et forme une base de $\\mathbb{R}_n[X]$",
+          [
+            "$\\mathcal{P}$ est toujours liée si $n \\ge 2$",
+            "$\\mathcal{P}$ est génératrice mais peut être liée selon les coefficients",
+            "$\\mathcal{P}$ est une base uniquement si tous les polynômes sont unitaires"
+          ],
+          "Considère une combinaison linéaire nulle $\\sum_{k=0}^n \\lambda_k P_k = 0$ et examine le terme de plus haut degré.",
+          "Si les $\\lambda_k$ n'étaient pas tous nuls, le terme de degré maximal ne pourrait pas s'annuler.",
+          "Soit $\\sum_{k=0}^n \\lambda_k P_k = 0$. Si les coefficients n'étaient pas tous nuls, soit $m = \\max\\{k \\mid \\lambda_k \\neq 0\\}$. Alors $\\deg\\left(\\sum_{k=0}^n \\lambda_k P_k\\right) = \\deg(\\lambda_m P_m) = m$, ce qui contredit que la somme est le polynôme nul. La famille est donc libre. Comme elle compte $n+1$ polynômes et que $\\dim \\mathbb{R}_n[X] = n+1$, c'est une base."
+        );
+      }
+    }
+  },
+_L1APP_legacy(tier) {
+    if (tier === 1) {
+      const p1Variant = this.randChoice(['image_vecteur_concret', 'image_polynome_concret', 'projection_concrete', 'test_non_linearite_concret', 'theoreme_rang_concret']);
+      if (p1Variant === 'image_vecteur_concret') {
+        const a = this.randChoice([2, 3]);
+        const b = this.randChoice([1, -2, -3]);
+        const c = this.randChoice([1, -1, 4]);
+        const d = this.randChoice([2, 5]);
+        const x = this.randChoice([1, 2, -1]);
+        const y = this.randChoice([2, -2, 3]);
+        const fx = a * x + b * y;
+        const fy = c * x + d * y;
+        return this.makeMcq(
+          'L1-APP', 1, "Calcul concret de l'image d'un vecteur par une application linéaire",
+          "Évaluer une application linéaire définie sur $\\mathbb{R}^2$",
+          `Soit $f : \\mathbb{R}^2 \\to \\mathbb{R}^2$ définie par $f(x, y) = (${this.poly([[a, 'x'], [b, 'y']])}, \\, ${this.poly([[c, 'x'], [d, 'y']])})$. Quelle est l'image du vecteur $u = (${x}, ${y})$ par $f$ ?`,
+          `$f(${x}, ${y}) = (${fx}, ${fy})$`,
+          [
+            `$f(${x}, ${y}) = (${fx + 1}, ${fy - 1})$`,
+            `$f(${x}, ${y}) = (${fy}, ${fx})$`,
+            `$f(${x}, ${y}) = (${a * x}, ${d * y})$`
+          ],
+          `Remplace $x$ par ${x} et $y$ par ${y} dans chaque composante de la formule.`,
+          `Première composante : $${a} \\times ${this.paren(x)} + ${this.paren(b)} \\times ${this.paren(y)} = ${fx}$. Seconde composante : $${c} \\times ${this.paren(x)} + ${d} \\times ${this.paren(y)} = ${fy}$.`,
+          `On applique directement la formule : $f(${x}, ${y}) = (${a} \\times ${this.paren(x)} + ${this.paren(b)} \\times ${this.paren(y)}, \\, ${c} \\times ${this.paren(x)} + ${d} \\times ${this.paren(y)}) = (${fx}, ${fy})$.`
+        );
+      } else if (p1Variant === 'image_polynome_concret') {
+        const a = this.randChoice([2, 3, 4]);
+        const b = this.randChoice([3, 5, -4]);
+        const c = this.randChoice([1, 2, -7]);
+        return this.makeMcq(
+          'L1-APP', 1, "Application de dérivation concrète sur $\\mathbb{R}_2[X]$",
+          "Calculer l'image d'un polynôme par l'opérateur de dérivation linéaire",
+          `Soit l'application de dérivation $D : \\mathbb{R}_2[X] \\to \\mathbb{R}_1[X]$ définie par $D(P) = P'$. Quelle est l'image du polynôme $P(X) = ${this.poly([[a, 'X^2'], [b, 'X'], [c, '']])}$ ?`,
+          `$D(P) = ${this.poly([[2 * a, 'X'], [b, '']])}$`,
+          [
+            `$D(P) = ${this.poly([[a, 'X'], [b, '']])}$`,
+            `$D(P) = ${this.poly([[2 * a, 'X^2'], [b, 'X']])}$`,
+            `$D(P) = ${this.poly([[2 * a, 'X'], [b + c, '']])}$`,
+            `$D(P) = ${this.poly([[2 * a, 'X'], [-b, '']])}$`
+          ],
+          "Dérive terme à terme : $(a X^2)' = 2a X$, $(b X)' = b$, et $(c)' = 0$.",
+          `$(X^2)' = 2X$, donc $(${a}X^2)' = ${2 * a}X$.`,
+          `Par linéarité de la dérivation : $D(P) = ${a} \\times 2X ${b < 0 ? '-' : '+'} ${Math.abs(b)} = ${this.poly([[2 * a, 'X'], [b, '']])}$.`
+        );
+      } else if (p1Variant === 'projection_concrete') {
+        const x = this.randChoice([3, 5, -4]);
+        const y = this.randChoice([2, -6, 7]);
+        return this.makeMcq(
+          'L1-APP', 1, "Projecteur géométrique concret sur l'axe des abscisses",
+          "Identifier l'action et les propriétés d'un projecteur dans le plan",
+          `Soit $p : \\mathbb{R}^2 \\to \\mathbb{R}^2$ définie par $p(x, y) = (x, 0)$ (projection sur l'axe $(Ox)$ parallèlement à $(Oy)$). Que vaut $p(${x}, ${y})$ et quelle relation caractérise cette projection ?`,
+          `$p(${x}, ${y}) = (${x}, 0)$ et $p \\circ p = p$`,
+          [
+            `$p(${x}, ${y}) = (0, ${y})$ et $p \\circ p = 0$`,
+            `$p(${x}, ${y}) = (${x}, 0)$ et $p \\circ p = \\text{Id}$`,
+            `$p(${x}, ${y}) = (${x}, ${y})$ et $p$ est bijective`
+          ],
+          "La projection sur l'axe des abscisses annule la coordonnée $y$ et conserve $x$.",
+          "Calculer $p(p(x, y)) = p(x, 0) = (x, 0) = p(x, y)$ prouve l'idempotence $p^2 = p$.",
+          `$p(${x}, ${y}) = (${x}, 0)$. De plus, en réappliquant $p$, $p(p(x, y)) = p(x, 0) = (x, 0) = p(x, y)$, d'où $p \\circ p = p$ : $p$ est bien un projecteur vectoriel.`
+        );
+      } else if (p1Variant === 'test_non_linearite_concret') {
+        return this.makeMcq(
+          'L1-APP', 1, "Détection concrète de non-linéarité",
+          "Repérer les pièges de non-linéarité (termes constants, produits de variables)",
+          "Parmi les applications suivantes de $\\mathbb{R}^2$ dans $\\mathbb{R}$, laquelle n'est PAS linéaire ?",
+          "$f(x, y) = 2x - 3y + 1$ (car $f(0, 0) = 1 \\neq 0$)",
+          [
+            "$g(x, y) = 3x - 5y$",
+            "$h(x, y) = -x + 4y$",
+            "$k(x, y) = 7x$"
+          ],
+          "Pour toute application linéaire, l'image du vecteur nul DOIT être le vecteur nul ($f(0_E) = 0_F$).",
+          "Calcule $f(0, 0)$ pour chaque fonction.",
+          "Pour que $f$ soit linéaire, il est indispensable que $f(0, 0) = 0$. Or ici, $f(0, 0) = 2(0) - 3(0) + 1 = 1 \\neq 0$. $f$ est une fonction affine mais PAS linéaire."
+        );
+      } else {
+        const dimE = this.randInt(3, 6);
+        const dimF = this.randInt(2, 5);
+        const dimKer = this.randInt(Math.max(1, dimE - dimF), dimE - 1);
+        const rg = dimE - dimKer;
+        const isSurj = rg === dimF;
+        const surjText = isSurj ? `est surjective (car rang = ${dimF})` : `n'est pas surjective (car rang < ${dimF})`;
+        const surjExpl = isSurj ? `Comme $\\text{rg}(f) = ${dimF}$, $f$ est bien surjective.` : `Comme $\\text{rg}(f) < ${dimF}$, $f$ n'est pas surjective.`;
+        return this.makeMcq(
+          'L1-APP', 1, "Théorème du rang appliqué à un exemple concret",
+          "Calculer le rang et déterminer la surjectivité",
+          `Soit une application linéaire $f : \\mathbb{R}^{${dimE}} \\to \\mathbb{R}^{${dimF}}$ telle que $\\dim(\\text{Ker} f) = ${dimKer}$. Que vaut $\\text{rg}(f)$ et $f$ est-elle surjective ?`,
+          `$\\text{rg}(f) = ${rg}$ et $f$ ${surjText}`,
+          [
+            `$\\text{rg}(f) = ${dimE}$ et $f$ est bijective`,
+            `$\\text{rg}(f) = ${dimKer}$ et $f$ est injective`,
+            `$\\text{rg}(f) = ${rg}$ et $f$ ${isSurj ? `n'est pas surjective (car rang < ${dimF + 1})` : 'est surjective'}`,
+            `$\\text{rg}(f) = ${dimE + dimKer}$ et $f$ ${surjText}`
+          ],
+          "Applique le théorème du rang : $\\dim(E) = \\dim(\\text{Ker} f) + \\text{rg}(f)$.",
+          `Ici $\\dim(E) = ${dimE}$, donc $\\text{rg}(f) = ${dimE} - ${dimKer} = ${rg}$. Compare au dimensionnement de l'espace d'arrivée $\\mathbb{R}^{${dimF}}$.`,
+          `D'après le Théorème du Rang : $\\text{rg}(f) = \\dim(\\mathbb{R}^{${dimE}}) - \\dim(\\text{Ker} f) = ${dimE} - ${dimKer} = ${rg}$. L'application est surjective si et seulement si $\\text{rg}(f) = \\dim(\\mathbb{R}^{${dimF}}) = ${dimF}$. ${surjExpl}`
+        );
+      }
+    } else if (tier === 2) {
+      const p2Variant = this.randChoice(['concret_r3_r2_noyau_surj', 'concret_r2_r3_noyau_inj', 'concret_r2_r2_endomorphisme_lie', 'concret_r2_r2_isomorphisme', 'concret_derivation_r2_poly']);
+      if (p2Variant === 'concret_r3_r2_noyau_surj') {
+        return this.makeMcq(
+          'L1-APP', 2, "Noyau, image et surjectivité concrète : $\\mathbb{R}^3 \\to \\mathbb{R}^2$",
+          "Déterminer explicitement le noyau et déduire le rang et la surjectivité",
+          "Soit l'application linéaire $f : \\mathbb{R}^3 \\to \\mathbb{R}^2$ définie par $f(x, y, z) = (x + y, \\, y - z)$. Quel est son noyau $\\text{Ker}(f)$, et $f$ est-elle injective ou surjective ?",
+          "$\\text{Ker}(f) = \\text{Vect}((-1, 1, 1))$ : $f$ n'est pas injective, mais elle est surjective (rang = 2)",
+          [
+            "$\\text{Ker}(f) = \\{(0, 0, 0)\\}$ : $f$ est injective et surjective (isomorphisme)",
+            "$\\text{Ker}(f) = \\text{Vect}((1, 1, 1))$ : $f$ est injective mais non surjective",
+            "$\\text{Ker}(f) = \\mathbb{R}^3$ : $f$ est l'application nulle"
+          ],
+          "Résous le système linéaire homogène définissant le noyau : $x + y = 0$ et $y - z = 0$.",
+          "En déduire $x = -y$ et $z = y$. Exprime le vecteur sous la forme $y(-1, 1, 1)$.",
+          "On cherche les $(x, y, z)$ tels que $f(x, y, z) = (0, 0)$ :\n$\\begin{cases} x + y = 0 \\\\ y - z = 0 \\end{cases} \\iff \\begin{cases} x = -y \\\\ z = y \\end{cases}$. Ainsi $(x, y, z) = (-y, y, y) = y(-1, 1, 1)$. Donc $\\text{Ker}(f) = \\text{Vect}((-1, 1, 1))$ (droite de dimension 1). Comme $\\text{Ker}(f) \\neq \\{0\\}$, $f$ n'est pas injective. Par le théorème du rang, $\\text{rg}(f) = 3 - 1 = 2 = \\dim(\\mathbb{R}^2)$, donc $f$ est surjective."
+        );
+      } else if (p2Variant === 'concret_r2_r3_noyau_inj') {
+        return this.makeMcq(
+          'L1-APP', 2, "Noyau, image et injectivité concrète : $\\mathbb{R}^2 \\to \\mathbb{R}^3$",
+          "Calculer le noyau, prouver l'injectivité et déterminer l'image",
+          "Soit l'application linéaire $g : \\mathbb{R}^2 \\to \\mathbb{R}^3$ définie par $g(x, y) = (x, \\, y, \\, x + y)$. Quel est son noyau $\\text{Ker}(g)$, et $g$ est-elle injective ou surjective ?",
+          "$\\text{Ker}(g) = \\{(0, 0)\\}$ : $g$ est injective mais n'est pas surjective (rang = 2 < 3)",
+          [
+            "$\\text{Ker}(g) = \\text{Vect}((1, -1))$ : $g$ n'est pas injective mais est surjective",
+            "$\\text{Ker}(g) = \\{(0, 0)\\}$ : $g$ est bijective (isomorphisme)",
+            "$\\text{Ker}(g) = \\mathbb{R}^2$ : le rang vaut 0"
+          ],
+          "Résous $g(x, y) = (0, 0, 0) \\implies x = 0$ et $y = 0$.",
+          "Le rang vaut $\\dim(\\mathbb{R}^2) - \\dim(\\text{Ker} g) = 2 - 0 = 2$. Compare à la dimension de $\\mathbb{R}^3$.",
+          "$g(x, y) = (0, 0, 0) \\iff x = 0, y = 0, x+y = 0 \\iff (x, y) = (0, 0)$. Le noyau est réduit au vecteur nul : $\\text{Ker}(g) = \\{(0, 0)\\}$, donc $g$ est injective. Par le théorème du rang, $\\text{rg}(g) = 2 - 0 = 2$. L'espace d'arrivée $\\mathbb{R}^3$ est de dimension 3, donc $\\text{rg}(g) < 3$ : $g$ n'est pas surjective."
+        );
+      } else if (p2Variant === 'concret_r2_r2_endomorphisme_lie') {
+        return this.makeMcq(
+          'L1-APP', 2, "Noyau et image d'un endomorphisme non injectif de $\\mathbb{R}^2$",
+          "Déterminer le noyau d'un endomorphisme de rang 1",
+          "Soit l'endomorphisme $h : \\mathbb{R}^2 \\to \\mathbb{R}^2$ défini par $h(x, y) = (x - 2y, \\, -2x + 4y)$. Quel est son noyau et sa dimension ?",
+          "$\\text{Ker}(h) = \\text{Vect}((2, 1))$, de dimension 1 (donc $h$ n'est ni injective ni surjective)",
+          [
+            "$\\text{Ker}(h) = \\{(0, 0)\\}$, de dimension 0 ($h$ est un automorphisme)",
+            "$\\text{Ker}(h) = \\text{Vect}((1, -2))$, de dimension 1",
+            "$\\text{Ker}(h) = \\mathbb{R}^2$, de dimension 2"
+          ],
+          "Résous $x - 2y = 0$ et $-2x + 4y = 0$.",
+          "Les deux équations sont proportionnelles ($L_2 = -2L_1$). On en déduit $x = 2y$.",
+          "$h(x, y) = (0, 0) \\iff x - 2y = 0 \\iff x = 2y$. Ainsi $(x, y) = (2y, y) = y(2, 1)$. Le noyau est la droite vectorielle $\\text{Vect}((2, 1))$, de dimension 1. Comme $\\dim(\\text{Ker} h) = 1 > 0$, $h$ n'est pas injective. Par le théorème du rang, $\\text{rg}(h) = 2 - 1 = 1 < 2$, donc $h$ n'est pas non plus surjective."
+        );
+      } else if (p2Variant === 'concret_r2_r2_isomorphisme') {
+        return this.makeMcq(
+          'L1-APP', 2, "Isomorphisme concret dans $\\mathbb{R}^2$",
+          "Vérifier qu'un déterminant non nul confère l'injectivité et la surjectivité",
+          "Soit l'application linéaire $f : \\mathbb{R}^2 \\to \\mathbb{R}^2$ définie par $f(x, y) = (2x + y, \\, x + 3y)$. Quelle est la nature de $f$ ?",
+          "$f$ est un isomorphisme (bijective) car $\\text{Ker}(f) = \\{(0, 0)\\}$ et $\\text{rg}(f) = 2$",
+          [
+            "$f$ n'est ni injective ni surjective",
+            "$f$ est seulement injective mais non surjective",
+            "$f$ est un projecteur car $f \\circ f = f$"
+          ],
+          "La matrice associée dans la base canonique est $A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 3 \\end{pmatrix}$. Calcule son déterminant.",
+          "$\\det(A) = 2 \\times 3 - 1 \\times 1 = 5 \\neq 0$.",
+          "Le système $f(x, y) = (0, 0)$ admet pour matrice $A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 3 \\end{pmatrix}$. Son déterminant est $\\det(A) = 6 - 1 = 5 \\neq 0$. La matrice est donc inversible : le système n'admet que la solution triviale $(x, y) = (0, 0)$. Ainsi $\\text{Ker}(f) = \\{(0, 0)\\}$ (injective) et $\\text{rg}(f) = 2$ (surjective). En dimension finie, c'est un automorphisme (isomorphisme de $\\mathbb{R}^2$ dans lui-même)."
+        );
+      } else {
+        return this.makeMcq(
+          'L1-APP', 2, "Noyau et image de la dérivation dans $\\mathbb{R}_2[X]$",
+          "Déterminer noyau et image pour un opérateur polynomial concret",
+          "Soit l'endomorphisme de dérivation $D : \\mathbb{R}_2[X] \\to \\mathbb{R}_2[X]$ défini par $D(P) = P'$. Quel est son noyau $\\text{Ker}(D)$ et son image $\\text{Im}(D)$ ?",
+          "$\\text{Ker}(D) = \\mathbb{R}_0[X] = \\text{Vect}(1)$ et $\\text{Im}(D) = \\mathbb{R}_1[X] = \\text{Vect}(1, X)$",
+          [
+            "$\\text{Ker}(D) = \\{0\\}$ et $\\text{Im}(D) = \\mathbb{R}_2[X]$ (automorphisme)",
+            "$\\text{Ker}(D) = \\text{Vect}(X)$ et $\\text{Im}(D) = \\text{Vect}(X^2)$",
+            "$\\text{Ker}(D) = \\mathbb{R}_1[X]$ et $\\text{Im}(D) = \\mathbb{R}_0[X]$"
+          ],
+          "Quels sont les polynômes dont la dérivée est le polynôme nul ?",
+          "Ce sont les polynômes constants : $\\text{Ker}(D) = \\mathbb{R}_0[X]$.",
+          "$P' = 0 \\iff P$ est constant, c'est-à-dire $P \\in \\mathbb{R}_0[X] = \\text{Vect}(1)$. Donc $\\dim(\\text{Ker} D) = 1$ : $D$ n'est pas injectif. De plus, la dérivée d'un polynôme de degré $\\le 2$ est un polynôme de degré $\\le 1$, donc $\\text{Im}(D) = \\mathbb{R}_1[X] = \\text{Vect}(1, X)$, de dimension $\\text{rg}(D) = 2 < 3$. $D$ n'est donc pas non plus surjectif."
+        );
+      }
+    } else if (tier === 3) {
+      const p3Variant = this.randChoice(['matrice_derivation_poly', 'matrice_canonique_r2', 'theoreme_du_rang_calcul', 'matrice_passage_changement_base', 'composition_matrices']);
+      if (p3Variant === 'matrice_derivation_poly') {
+        const deg = this.randChoice([2, 3, 4]);
+        const dimPoly = deg + 1;
+        const baseCan = deg === 4 ? '(1, X, X^2, X^3, X^4)' : (deg === 3 ? '(1, X, X^2, X^3)' : '(1, X, X^2)');
+        return this.makeMcq(
+          'L1-APP', 3, "Représentation matricielle de la dérivation dans $\\mathbb{R}_n[X]$",
+          "Construire la matrice d'un endomorphisme dans la base canonique",
+          `Dans l'espace $\\mathbb{R}_{${deg}}[X]$ muni de la base canonique $${baseCan}$, quelle est la taille et la nature de la matrice représentative de l'opérateur de dérivation $D : P \\mapsto P'$ ?`,
+          `Taille $${dimPoly} \\times ${dimPoly}$, triangulaire supérieure stricte (nilpotente)`,
+          [
+            `Taille $${deg} \\times ${deg}$, inversible`,
+            `Taille $${dimPoly} \\times ${dimPoly}$, diagonale`,
+            `Taille $${deg} \\times ${dimPoly}$, triangulaire inférieure`
+          ],
+          `La dimension de $\\mathbb{R}_n[X]$ est $n + 1$.`,
+          `Comme $\\deg(P') < \\deg(P)$, la dérivation abaisse le degré d'au moins 1, d'où la nilpotence.`,
+          `On a $\\dim(\\mathbb{R}_{${deg}}[X]) = ${dimPoly}$, donc la matrice est carrée d'ordre $${dimPoly} \\times ${dimPoly}$. Comme $D(1) = 0$ et $D(X^k) = k X^{k-1}$, les éléments diagonaux sont tous nuls : la matrice est nilpotente d'indice ${dimPoly} et triangulaire supérieure stricte.`
+        );
+      } else if (p3Variant === 'matrice_canonique_r2') {
+        const a = this.randChoice([2, 3, -1, 4]);
+        const b = this.randChoice([1, -2, 5]);
+        const c = this.randChoice([3, 1, -3]);
+        const d = this.randChoice([-1, 2, 4]);
+        return this.makeMcq(
+          'L1-APP', 3, "Matrice d'un endomorphisme dans la base canonique de $\\mathbb{R}^2$",
+          "Exprimer les images des vecteurs de base en colonnes de la matrice",
+          `Soit $f \\in \\mathcal{L}(\\mathbb{R}^2)$ défini par $f(x, y) = (${this.poly([[a, 'x'], [b, 'y']])}, \\, ${this.poly([[c, 'x'], [d, 'y']])})$. Quelle est la matrice $\\text{Mat}_{\\mathcal{B}_c}(f)$ dans la base canonique $\\mathcal{B}_c = (e_1, e_2)$ ?`,
+          `$\\begin{pmatrix} ${a} & ${b} \\\\ ${c} & ${d} \\end{pmatrix}$`,
+          [
+            `$\\begin{pmatrix} ${a} & ${c} \\\\ ${b} & ${d} \\end{pmatrix}$`,
+            `$\\begin{pmatrix} ${b} & ${a} \\\\ ${d} & ${c} \\end{pmatrix}$`,
+            `$\\begin{pmatrix} ${a} & 0 \\\\ 0 & ${d} \\end{pmatrix}$`
+          ],
+          "Calcule $f(e_1) = f(1, 0)$ et $f(e_2) = f(0, 1)$.",
+          "Les coordonnées de $f(e_1)$ forment la première colonne, celles de $f(e_2)$ la seconde colonne.",
+          `On évalue $f$ sur la base canonique : $f(1, 0) = (${a}, ${c})$ forme la première colonne, et $f(0, 1) = (${b}, ${d})$ forme la seconde colonne. D'où $\\text{Mat}_{\\mathcal{B}_c}(f) = \\begin{pmatrix} ${a} & ${b} \\\\ ${c} & ${d} \\end{pmatrix}$.`
+        );
+      } else if (p3Variant === 'theoreme_du_rang_calcul') {
+        const dimE = this.randInt(3, 7);
+        const dimF = this.randInt(2, 6);
+        const dimKer = this.randInt(Math.max(1, dimE - dimF), dimE - 1);
+        const rg = dimE - dimKer;
+        return this.makeMcq(
+          'L1-APP', 3, "Théorème du rang : Dimension du noyau et de l'image",
+          "Appliquer $\\dim E = \\dim \\text{Ker}(f) + \\text{rg}(f)$",
+          `Soit une application linéaire $f : E \\to F$ où $\\dim(E) = ${dimE}$ et $\\dim(F) = ${dimF}$. Si $\\dim(\\text{Ker} f) = ${dimKer}$, que vaut le rang $\\text{rg}(f)$ de $f$, et $f$ peut-elle être injective ?`,
+          `$\\text{rg}(f) = ${rg}$, et $f$ n'est pas injective (car $\\dim \\text{Ker} f = ${dimKer} \\neq 0$)`,
+          [
+            `$\\text{rg}(f) = ${dimE}$, et $f$ est injective`,
+            `$\\text{rg}(f) = ${dimF}$, et $f$ est injective`,
+            `$\\text{rg}(f) = ${rg}$, et $f$ est injective`,
+            `$\\text{rg}(f) = ${dimKer}$, et $f$ est surjective`
+          ],
+          "Applique la relation fondamentale : $\\dim(E) = \\dim(\\text{Ker} f) + \\text{rg}(f)$.",
+          "Une application linéaire est injective si et seulement si son noyau est réduit au vecteur nul ($\\dim \\text{Ker} f = 0$).",
+          `D'après le théorème du rang : $\\text{rg}(f) = \\dim(E) - \\dim(\\text{Ker} f) = ${dimE} - ${dimKer} = ${rg}$. Comme $\\dim(\\text{Ker} f) = ${dimKer} > 0$, $\\text{Ker}(f) \\neq \\{0_E\\}$ : l'application n'est pas injective.`
+        );
+      } else if (p3Variant === 'matrice_passage_changement_base') {
+        const u1 = this.randChoice([1, 2]);
+        const u2 = this.randChoice([1, 3]);
+        const v1 = this.randChoice([0, 1]);
+        const v2 = this.randChoice([1, 2]);
+        let finalV1 = v1, finalV2 = v2;
+        if (u1 * v2 - u2 * v1 === 0) {
+          finalV1 = 1;
+          finalV2 = 0;
+        }
+        return this.makeMcq(
+          'L1-APP', 3, "Matrice de passage entre deux bases",
+          "Construire la matrice de passage $P_{\\mathcal{B} \\to \\mathcal{B}'}$",
+          `Dans $\\mathbb{R}^2$, on considère la base canonique $\\mathcal{B} = (e_1, e_2)$ et la nouvelle base $\\mathcal{B}' = (u, v)$ où $u = (${u1}, ${u2})$ et $v = (${finalV1}, ${finalV2})$. Quelle est la matrice de passage $P$ de $\\mathcal{B}$ vers $\\mathcal{B}'$ ?`,
+          `$P = \\begin{pmatrix} ${u1} & ${finalV1} \\\\ ${u2} & ${finalV2} \\end{pmatrix}$`,
+          [
+            `$P = \\begin{pmatrix} ${u1} & ${u2} \\\\ ${finalV1} & ${finalV2} \\end{pmatrix}$`,
+            `$P = \\begin{pmatrix} ${finalV1} & ${u1} \\\\ ${finalV2} & ${u2} \\end{pmatrix}$`,
+            `$P = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix}$`
+          ],
+          "Par définition, les colonnes de la matrice de passage $P_{\\mathcal{B} \\to \\mathcal{B}'}$ sont les composantes des vecteurs de la NOUVELLE base $\\mathcal{B}'$ exprimés dans l'ancienne base $\\mathcal{B}$.",
+          "La première colonne est le vecteur $u$, la seconde colonne est le vecteur $v$.",
+          `La matrice de passage $P_{\\mathcal{B} \\to \\mathcal{B}'}$ est constituée en colonnes des coordonnées des vecteurs de la nouvelle base $\\mathcal{B}'$ dans l'ancienne base $\\mathcal{B}$ : colonne 1 = $u = \\begin{pmatrix} ${u1} \\\\ ${u2} \\end{pmatrix}$, colonne 2 = $v = \\begin{pmatrix} ${finalV1} \\\\ ${finalV2} \\end{pmatrix}$. Donc $P = \\begin{pmatrix} ${u1} & ${finalV1} \\\\ ${u2} & ${finalV2} \\end{pmatrix}$.`
+        );
+      } else {
+        return this.makeMcq(
+          'L1-APP', 3, "Matrice de la composée de deux applications linéaires",
+          "Relier la composition $g \\circ f$ au produit matriciel $M(g) \\times M(f)$",
+          "Soient $f, g \\in \\mathcal{L}(E)$ deux endomorphismes ayant pour matrices respectives $A$ et $B$ dans une base $\\mathcal{B}$. Quelle est la matrice de la composée $g \\circ f$ dans cette base ?",
+          "$\\text{Mat}_{\\mathcal{B}}(g \\circ f) = B \\times A$",
+          [
+            "$\\text{Mat}_{\\mathcal{B}}(g \\circ f) = A \\times B$",
+            "$\\text{Mat}_{\\mathcal{B}}(g \\circ f) = A + B$",
+            "$\\text{Mat}_{\\mathcal{B}}(g \\circ f) = {}^t A \\times B$"
+          ],
+          "Attention à l'ordre d'application : pour tout vecteur $x$, $(g \\circ f)(x) = g(f(x))$.",
+          "En écriture matricielle : $Y = B(AX) = (BA)X$.",
+          "Comme $(g \\circ f)(x) = g(f(x))$, en calcul vectoriel matriciel on applique d'abord $A$ à $X$, puis $B$ au résultat : $Y = B(AX) = (BA)X$. La matrice de $g \\circ f$ est donc le produit $B \\times A$ (ordre inversé par rapport à l'écriture de composition)."
+        );
+      }
+    } else {
+      const p4Variant = this.randChoice(['carac_projecteur', 'carac_symetrie', 'equivalence_dim_finie', 'nilpotent_indice']);
+      if (p4Variant === 'carac_projecteur') {
+        return this.makeMcq(
+          'L1-APP', 4, "Caractérisation algébrique des projecteurs",
+          "Identifier un projecteur par la relation $p^2 = p$ et la décomposition de l'espace",
+          "Soit $p \\in \\mathcal{L}(E)$. Quelle relation algébrique caractérise le fait que $p$ est un projecteur, et quelle est la décomposition associée de $E$ ?",
+          "$p^2 = p$ et $E = \\text{Ker}(p) \\oplus \\text{Im}(p)$",
+          [
+            "$p^2 = \\text{Id}_E$ et $E = \\text{Ker}(p) \\oplus \\text{Im}(p)$",
+            "$p^2 = 0$ et $E = \\text{Ker}(p) + \\text{Im}(p)$",
+            "$p^3 = p$ et $\\text{Ker}(p) = \\text{Im}(p)$"
+          ],
+          "Un projecteur vérifie $p \\circ p = p$ (idempotence).",
+          "Pour tout $x \\in E$, $x = (x - p(x)) + p(x)$ avec $x - p(x) \\in \\text{Ker}(p)$ et $p(x) \\in \\text{Im}(p)$.",
+          "Un endomorphisme est un projecteur ssi $p^2 = p$. On a alors $E = \\text{Ker}(p) \\oplus \\text{Im}(p)$ : tout $x$ s'écrit $x = (x - p(x)) + p(x)$, avec $p(x - p(x)) = p(x) - p^2(x) = 0$, et si $y = p(z)$ vérifie $p(y) = 0$, alors $y = p(z) = p^2(z) = p(y) = 0$. La projection se fait sur $\\text{Im}(p)$ parallèlement à $\\text{Ker}(p)$."
+        );
+      } else if (p4Variant === 'carac_symetrie') {
+        return this.makeMcq(
+          'L1-APP', 4, "Caractérisation algébrique des symétries vectorielles",
+          "Identifier une symétrie par la relation $s^2 = \\text{Id}$ et ses espaces propres",
+          "Soit $s \\in \\mathcal{L}(E)$. Quelle relation algébrique caractérise une symétrie vectorielle, et quelle est la décomposition associée de $E$ ?",
+          "$s^2 = \\text{Id}_E$ et $E = \\text{Ker}(s - \\text{Id}) \\oplus \\text{Ker}(s + \\text{Id})$",
+          [
+            "$s^2 = -\\text{Id}_E$ et $E = \\text{Ker}(s) \\oplus \\text{Im}(s)$",
+            "$s^2 = s$ et $E = \\text{Ker}(s) \\oplus \\text{Im}(s)$",
+            "$s = -s$ et $\\text{Ker}(s) = E$"
+          ],
+          "Une symétrie est une involution : $s \\circ s = \\text{Id}_E$.",
+          "Décompose $x = \\frac{x + s(x)}{2} + \\frac{x - s(x)}{2}$.",
+          "Une symétrie vérifie $s^2 = \\text{Id}_E$. Les valeurs propres possibles sont $+1$ et $-1$. Pour tout $x \\in E$, $x = \\frac{x + s(x)}{2} + \\frac{x - s(x)}{2}$ avec le premier terme invariant par $s$ (espace des points fixes $\\text{Ker}(s - \\text{Id})$) et le second inversé par $s$ ($\\text{Ker}(s + \\text{Id})$). La somme est directe."
+        );
+      } else if (p4Variant === 'equivalence_dim_finie') {
+        return this.makeMcq(
+          'L1-APP', 4, "Équivalences fondamentales en dimension finie",
+          "Maîtriser le théorème reliant injectivité, surjectivité et bijectivité",
+          "Soit $E$ un espace vectoriel de dimension FINIE $n$, et $f \\in \\mathcal{L}(E)$ un endomorphisme. Laquelle des équivalences est TOUJOURS vraie ?",
+          "$f \\text{ est injectif} \\iff f \\text{ est surjectif} \\iff f \\text{ est bijectif}$",
+          [
+            "$f \\text{ injectif} \\implies f = \\text{Id}_E$",
+            "L'équivalence entre injectivité et surjectivité reste vraie même en dimension infinie",
+            "$f \\text{ surjectif} \\implies \\text{Ker}(f) = E$"
+          ],
+          "Utilise le théorème du rang : $\\dim(E) = \\dim(\\text{Ker} f) + \\text{rg}(f)$.",
+          "Si $\\text{Ker}(f) = \\{0\\}$, alors $\\text{rg}(f) = \\dim(E)$, donc $f$ est surjectif.",
+          "D'après le Théorème du Rang : $\\dim(E) = \\dim(\\text{Ker} f) + \\text{rg}(f)$. Comme l'espace de départ et d'arrivée ont la même dimension finie : $\\text{Ker}(f) = \\{0\\} \\iff \\text{rg}(f) = \\dim(E)$. L'injectivité et la surjectivité sont donc strictement équivalentes en dimension finie. Attention : ceci est faux en dimension infinie (ex: la dérivation des polynômes est surjective mais non injective)."
+        );
+      } else {
+        return this.makeMcq(
+          'L1-APP', 4, "Endomorphisme nilpotent et indice de nilpotence",
+          "Démontrer la liberté de la famille générée par une puissance d'endomorphisme",
+          "Soit $u \\in \\mathcal{L}(E)$ avec $\\dim(E) = n$. S'il existe un vecteur $x_0 \\in E$ tel que $u^{n-1}(x_0) \\neq 0$ et $u^n = 0$, que peut-on affirmer ?",
+          "La famille $(x_0, u(x_0), u^2(x_0), \\dots, u^{n-1}(x_0))$ est libre et forme une base de $E$",
+          [
+            "La famille est liée car $u^n = 0$",
+            "$u$ est un isomorphisme de $E$",
+            "La dimension de $\\text{Ker}(u)$ est obligatoirement égale à $n$"
+          ],
+          "Applique $u^{n-1}$ à une combinaison linéaire nulle $\\sum_{k=0}^{n-1} \\lambda_k u^k(x_0) = 0$ pour isoler le premier coefficient.",
+          "En composant successivement par les puissances de $u$, on montre que tous les coefficients sont nuls.",
+          "Soit $\\sum_{k=0}^{n-1} \\lambda_k u^k(x_0) = 0$. En composant par $u^{n-1}$, tous les termes avec $k \\ge 1$ s'annulent ($u^n = 0$), et il reste $\\lambda_0 u^{n-1}(x_0) = 0$, donc $\\lambda_0 = 0$. Par récurrence, tous les coefficients sont nuls. La famille de $n$ vecteurs est libre dans un espace de dimension $n$, c'est donc une base de $E$."
+        );
+      }
+    }
+  },
+_L1APP_dims() {
+    const r = this.randChoice([1, 2, 2, 3]);
+    let M; let k = 0;
+    do {
+      const rows = [[this.randInt(-3, 3), this.randInt(-3, 3), this.randInt(-3, 3)], [this.randInt(-3, 3), this.randInt(-3, 3), this.randInt(-3, 3)]];
+      if (r === 1) rows[1] = rows[0].map((x) => x * this.randNonZero(-2, 2));
+      const l3 = r === 3 ? [this.randInt(-3, 3), this.randInt(-3, 3), this.randInt(-3, 3)] : rows[0].map((x, j) => this.randNonZero(-2, 2) * x + (r === 1 ? 0 : 1) * rows[1][j]);
+      M = this.shuffleArray([...rows, l3]);
+      k++;
+    } while ((this._L1rank(M) !== r || M.some((row) => row.every((x) => x === 0)) || M.some((row) => row.some((x) => Math.abs(x) > 9))) && k < 80);
+    const rk = this._L1rank(M);
+    const lin = (row) => this.poly(row.map((c, j) => [c, ['x', 'y', 'z'][j]]));
+    const opt = (a, b) => `$\\dim \\text{Ker}(f) = ${a}$ et $\\text{rg}(f) = ${b}$`;
+    return this._L1x(this.makeMcq(
+      'L1-APP', 2, 'Dimensions du noyau et de l\'image',
+      'Déterminer une base et la dimension du noyau et de l\'image d\'une application linéaire',
+      `Soit $f \\in \\mathcal{L}(\\mathbb{R}^3)$ définie par $f(x, y, z) = (${M.map(lin).join(', \\, ')})$. Déterminer $\\dim \\text{Ker}(f)$ et $\\text{rg}(f)$.`,
+      opt(3 - rk, rk),
+      [opt(rk, 3 - rk), opt(3 - rk, 3), opt(0, rk), opt(3 - rk + 1, rk), opt(3 - rk, rk + 1 > 3 ? rk - 1 : rk + 1)],
+      '$\\text{rg}(f)$ est le rang de la matrice de $f$ dans la base canonique : échelonne-la.',
+      'Le théorème du rang donne ensuite $\\dim \\text{Ker}(f) = 3 - \\text{rg}(f)$.',
+      `La matrice de $f$ dans la base canonique est $\\begin{pmatrix} ${M.map((row) => row.join(' & ')).join(' \\\\ ')} \\end{pmatrix}$ ; par échelonnement, elle a ${rk} pivot${rk > 1 ? 's' : ''}, donc $\\text{rg}(f) = ${rk}$. Par le théorème du rang, $\\dim \\text{Ker}(f) = 3 - ${rk} = ${3 - rk}$${rk === 3 ? ' : $f$ est un automorphisme' : ` : $f$ n'est ni injective ni surjective`}.`
+    ), `(${3 - rk};${rk})`, 'Saisir (dim Ker(f) ; rg(f)), par exemple (1;2).');
+  },
+_L1rank(M) {
+    const A = M.map((r) => r.slice());
+    let rank = 0;
+    const rows = A.length; const cols = A[0].length;
+    for (let c = 0; c < cols && rank < rows; c++) {
+      let p = rank;
+      while (p < rows && A[p][c] === 0) p++;
+      if (p === rows) continue;
+      [A[rank], A[p]] = [A[p], A[rank]];
+      for (let r = 0; r < rows; r++) {
+        if (r !== rank && A[r][c] !== 0) {
+          const f = A[r][c]; const g = A[rank][c];
+          A[r] = A[r].map((x, j) => x * g - A[rank][j] * f);
+        }
+      }
+      rank++;
+    }
+    return rank;
+  },
+_L1EV1_t1() {
+    if (Math.random() < 0.5) {
+      const p = this.randInt(-4, 4); const q = this.randInt(-4, 4);
+      const x = this.randNonZero(-5, 5); const y = this.randNonZero(-5, 5);
+      const lam = x * p + y * q;
+      const L = (v) => `$\\lambda = ${v}$`;
+      return this._L1x(this.makeMcq(
+        'L1-EV1', 1, 'Appartenance d\'un vecteur à un plan vectoriel',
+        'Écrire un vecteur comme combinaison linéaire',
+        `Dans $\\mathbb{R}^3$, on pose $u = (1, 0, ${p})$ et $v = (0, 1, ${q})$. Pour quelle valeur du réel $\\lambda$ le vecteur $w = (${x}, ${y}, \\lambda)$ appartient-il à $F = \\mathrm{Vect}(u, v)$ ?`,
+        L(lam),
+        [L(x * q + y * p), L(p + q), L(-lam), L(x * p - y * q), L(lam + 1)],
+        'Cherche des réels $\\alpha, \\beta$ tels que $w = \\alpha u + \\beta v$.',
+        'Les deux premières coordonnées imposent $\\alpha$ et $\\beta$ ; la troisième donne la condition.',
+        `$\\alpha u + \\beta v = (\\alpha, \\beta, ${this.poly([[p, '\\alpha'], [q, '\\beta']])})$. L'égalité avec $w$ impose $\\alpha = ${x}$ et $\\beta = ${y}$, puis $\\lambda = ${[[p, x], [q, y]].filter(([c]) => c).map(([c, v]) => `${this.paren(c)} \\times ${this.paren(v)}`).join(' + ') || '0'}${p || q ? ` = ${lam}` : ''}$.`
+      ), String(lam), 'Saisir la valeur de λ (nombre entier).');
+    }
+    const a = this.randNonZero(-5, 5); const b = this.randInt(-5, 5); const c = this.randNonZero(-5, 5);
+    const k = this.randInt(2, 5); let e = this.randNonZero(-9, 9);
+    if (e % k === 0) e += e > 0 ? 1 : -1;
+    const M = (v) => `$m = ${v}$`;
+    const ans = this.frac(-e, k);
+    const lin = this.poly([[a, 'x'], [b, 'y'], [c, 'z']]);
+    const rhs = this.poly([[k, 'm'], [e, '']]);
+    return this._L1x(this.makeMcq(
+      'L1-EV1', 1, 'Sous-espace défini par une équation à paramètre',
+      'Utiliser qu\'un sous-espace vectoriel contient le vecteur nul',
+      `Pour $m \\in \\mathbb{R}$, on pose $F_m = \\{(x, y, z) \\in \\mathbb{R}^3 \\mid ${lin} = ${rhs}\\}$. Pour quelle valeur de $m$ l'ensemble $F_m$ est-il un sous-espace vectoriel de $\\mathbb{R}^3$ ?`,
+      M(ans),
+      [M(this.frac(e, k)), M(this.frac(-k, e)), M(String(-e)), M('0')],
+      'Un sous-espace vectoriel contient toujours le vecteur nul.',
+      'Remplace $(x, y, z)$ par $(0, 0, 0)$ dans l\'équation.',
+      `Si $F_m$ est un sous-espace, $(0, 0, 0) \\in F_m$, d'où $${rhs} = 0$, soit $m = ${ans}$. Réciproquement, pour cette valeur, $F_m$ est le noyau de la forme linéaire non nulle $(x, y, z) \\mapsto ${lin}$ : c'est bien un sous-espace (un plan vectoriel).`
+    ), this._L1in([-e, k]), 'Saisir la valeur de m (fraction acceptée).');
+  },
+_L1EV1_dim() {
+    const fam = this.randChoice(['vect', 'vect', 'syst', 'poly']);
+    const D = (v) => `$\\dim = ${v}$`;
+    if (fam === 'vect') {
+      const target = this.randChoice([1, 2, 2, 3]);
+      const rv = () => [this.randInt(-3, 3), this.randInt(-3, 3), this.randInt(-3, 3)];
+      let u; let v; let w; let r; let al; let be;
+      do {
+        u = rv(); v = rv();
+        al = this.randNonZero(-2, 2); be = this.randNonZero(-2, 2);
+        if (target === 1) { v = u.map((x) => al * x); w = u.map((x) => be * x); }
+        else if (target === 2) w = u.map((x, i) => al * x + be * v[i]);
+        else w = rv();
+        r = this._L1rank([u, v, w]);
+      } while (r !== target || u.every((x) => x === 0));
+      const vec = (x) => `(${x.join(', ')})`;
+      return this.makeMcq(
+        'L1-EV1', 3, "Dimension d'un sous-espace engendré",
+        'Calculer le rang d\'une famille de vecteurs',
+        `Dans $\\mathbb{R}^3$, quelle est la dimension de $F = \\text{Vect}(u, v, w)$ avec $u = ${vec(u)}$, $v = ${vec(v)}$ et $w = ${vec(w)}$ ?`,
+        D(r), [1, 2, 3, 0].filter((x) => x !== r).map(D),
+        'La dimension de $\\text{Vect}(u, v, w)$ est le rang de la famille $(u, v, w)$.',
+        'Cherche des relations de colinéarité ou de dépendance linéaire (pivot de Gauss).',
+        r === 3
+          ? `Le déterminant de $(u, v, w)$ vaut $${u[0] * (v[1] * w[2] - v[2] * w[1]) - u[1] * (v[0] * w[2] - v[2] * w[0]) + u[2] * (v[0] * w[1] - v[1] * w[0])} \\neq 0$ : la famille est libre, donc $\\dim F = 3$ et $F = \\mathbb{R}^3$.`
+          : r === 2 ? `$u$ et $v$ ne sont pas colinéaires et $w = ${this.poly([[al, 'u'], [be, 'v']])}$ : la famille $(u, v)$ est une base de $F$, donc $\\dim F = 2$.` : `$v = ${this.poly([[al, 'u']])}$ et $w = ${this.poly([[be, 'u']])}$ avec $u \\neq 0$ : $F = \\text{Vect}(u)$ est une droite, $\\dim F = 1$.`
+      );
+    }
+    if (fam === 'syst') {
+      let r1; let r2; let rk;
+      do {
+        r1 = [this.randInt(-3, 3), this.randInt(-3, 3), this.randInt(-3, 3)];
+        const prop = this.randInt(0, 2) === 0;
+        const k = this.randNonZero(-2, 2);
+        r2 = prop ? r1.map((x) => k * x) : [this.randInt(-3, 3), this.randInt(-3, 3), this.randInt(-3, 3)];
+        rk = this._L1rank([r1, r2]);
+      } while (r1.every((x) => x === 0) || r2.every((x) => x === 0));
+      const eq = (r) => `${this.poly([[r[0], 'x'], [r[1], 'y'], [r[2], 'z']])} = 0`;
+      return this.makeMcq(
+        'L1-EV1', 3, "Dimension de l'ensemble des solutions d'un système homogène",
+        'Utiliser $\\dim \\text{Ker} = n - \\text{rg}$',
+        `Quelle est la dimension du sous-espace $F = \\{(x, y, z) \\in \\mathbb{R}^3 \\mid ${eq(r1)} \\text{ et } ${eq(r2)}\\}$ ?`,
+        D(3 - rk), [0, 1, 2, 3].filter((x) => x !== 3 - rk).map(D),
+        '$F$ est le noyau de l\'application linéaire $(x, y, z) \\mapsto (\\ell_1, \\ell_2)$ définie par les deux équations.',
+        'Les deux équations sont-elles proportionnelles ?',
+        `Le système est de rang $${rk}$ (${rk === 1 ? 'les deux équations sont proportionnelles' : 'les deux équations ne sont pas proportionnelles'}), donc $\\dim F = 3 - ${rk} = ${3 - rk}$ ${rk === 1 ? '(un plan)' : '(une droite)'}.`
+      );
+    }
+    const n = this.randInt(2, 6);
+    const a = this.randInt(-3, 3);
+    let b = this.randInt(-3, 3);
+    if (b === a) b = a + 1;
+    const kind = this.randChoice(['one', 'two', 'double']);
+    const cond = kind === 'one' ? `P(${a}) = 0` : kind === 'two' ? `P(${a}) = P(${b}) = 0` : `P(${a}) = P'(${a}) = 0`;
+    const dim = kind === 'one' ? n : n - 1;
+    const fac = kind === 'one' ? this._L1fac(a) : kind === 'two' ? `${this._L1fac(a)}${this._L1fac(b)}` : `${this._L1fac(a)}^2`;
+    const facD = kind === 'one' ? n - 1 : n - 2;
+    return this.makeMcq(
+      'L1-EV1', 3, 'Dimension d\'un sous-espace de polynômes',
+      'Factoriser par les racines imposées et compter les paramètres libres',
+      `Quelle est la dimension de $F = \\{P \\in \\mathbb{R}_{${n}}[X] \\mid ${cond}\\}$ ?`,
+      D(dim), [dim + 1, dim - 1, n + 1, dim + 2].filter((x) => x >= 0 && x !== dim).map(D),
+      `$\\dim \\mathbb{R}_{${n}}[X] = ${n + 1}$.`,
+      `$P \\in F \\iff P = ${fac}\\,Q$ avec $Q \\in \\mathbb{R}_{${facD}}[X]$.`,
+      `L'application $Q \\mapsto ${fac}\\,Q$ est un isomorphisme de $\\mathbb{R}_{${facD}}[X]$ sur $F$, donc $\\dim F = ${facD} + 1 = ${dim}$ (on peut aussi voir $F$ comme le noyau d'une application linéaire surjective vers $\\mathbb{R}^{${kind === 'one' ? 1 : 2}}$).`
+    );
+  },
+_L1EV1_grassConcret() {
+    const rv = () => [this.randInt(-1, 1), this.randInt(-1, 1), this.randInt(-1, 1), this.randInt(-1, 1)];
+    let e;
+    do { e = [rv(), rv(), rv(), rv()]; } while (this._L1rank(e) !== 4);
+    const cb = (x, y, k) => x.map((t, i) => t + k * y[i]);
+    const a = this.randChoice([-1, 1]);
+    const b = this.randChoice([-2, -1, 1, 2]);
+    const r = this.randChoice([0, 1, 1, 2]);
+    const s = 4 - r;
+    const f1 = cb(e[0], e[1], a);
+    const f2 = e[1];
+    let g1; let g2; let rel;
+    if (r === 0) {
+      g1 = cb(e[2], e[3], b); g2 = e[3];
+      rel = `L'échelonnement de $(f_1, f_2, g_1, g_2)$ fait apparaître $4$ pivots : le rang vaut $4$, donc $\\dim(F + G) = 4$ et $F + G = \\mathbb{R}^4$. La formule de Grassmann donne $\\dim(F \\cap G) = 2 + 2 - 4 = 0$.`;
+    } else if (r === 1) {
+      g1 = cb(e[0], e[2], b); g2 = e[2];
+      rel = `Le vecteur $(${e[0].join(', ')})$ est non nul et appartient à $F$ et à $G$, car il vaut $${this.poly([[1, 'f_1'], [-a, 'f_2']])} = ${this.poly([[1, 'g_1'], [-b, 'g_2']])}$. L'échelonnement de $(f_1, f_2, g_1, g_2)$ fait apparaître $3$ pivots : $\\dim(F + G) = 3$. La formule de Grassmann donne $\\dim(F \\cap G) = 2 + 2 - 3 = 1$.`;
+    } else {
+      const c = this.randChoice([-2, -1, 1, 2]);
+      let d;
+      do { d = this.randChoice([-2, -1, 1, 2]); } while (d === c);
+      g1 = cb(f1, f2, c); g2 = cb(f1, f2, d);
+      rel = `On a $g_1 = ${this.poly([[1, 'f_1'], [c, 'f_2']])}$ et $g_2 = ${this.poly([[1, 'f_1'], [d, 'f_2']])}$, donc $G \\subset F$ ; comme $\\dim G = \\dim F = 2$, on a $G = F$. Ainsi $\\dim(F + G) = 2$ et $\\dim(F \\cap G) = 2$, ce que confirme la formule de Grassmann : $2 + 2 - 2 = 2$.`;
+    }
+    const vec = (x) => `(${x.join(', ')})`;
+    const askInter = this.randChoice([true, false]);
+    const value = askInter ? r : s;
+    const pool = askInter ? [0, 1, 2, 3] : [1, 2, 3, 4];
+    const D = (x) => `$${x}$`;
+    return this._L1x(this.makeMcq(
+      'L1-EV1', 4, 'Formule de Grassmann : deux plans de $\\mathbb{R}^4$',
+      'Calculer $\\dim(F + G)$ par un rang et en déduire $\\dim(F \\cap G)$',
+      `Dans $\\mathbb{R}^4$, on pose $F = \\text{Vect}(f_1, f_2)$ et $G = \\text{Vect}(g_1, g_2)$ avec $f_1 = ${vec(f1)}$, $f_2 = ${vec(f2)}$, $g_1 = ${vec(g1)}$ et $g_2 = ${vec(g2)}$. Que vaut $${askInter ? '\\dim(F \\cap G)' : '\\dim(F + G)'}$ ?`,
+      D(value), pool.filter((x) => x !== value).map(D),
+      'Vérifie que $\\dim F = \\dim G = 2$, puis calcule $\\dim(F + G)$ : c\'est le rang de la famille $(f_1, f_2, g_1, g_2)$.',
+      askInter ? 'Échelonne la matrice de ces quatre vecteurs pour obtenir ce rang, puis applique la formule de Grassmann.' : 'Échelonne la matrice de ces quatre vecteurs : le nombre de pivots donne la dimension cherchée.',
+      `Les vecteurs $f_1$ et $f_2$ ne sont pas colinéaires, de même que $g_1$ et $g_2$ : $\\dim F = \\dim G = 2$. ${rel}`
+    ), String(value), 'Saisir un nombre entier.');
+  },
+_L1EV1_grass() {
+    const fam = this.randChoice(['concret', 'inter_min', 'sym', 'trace']);
+    const D = (v) => `$${v}$`;
+    if (fam === 'concret') return this._L1EV1_grassConcret();
+    if (fam === 'inter_min') {
+      const n = this.randInt(3, 9);
+      const p = this.randInt(2, n - 1);
+      const q = this.randInt(Math.max(2, n - p + 1), n - 1);
+      const m = p + q - n;
+      return this.makeMcq(
+        'L1-EV1', 4, 'Dimension minimale d\'une intersection',
+        'Combiner Grassmann et $\\dim(F + G) \\le \\dim E$',
+        `Dans $\\mathbb{R}^{${n}}$, $F$ et $G$ sont deux sous-espaces de dimensions respectives $${p}$ et $${q}$. Quelle est la plus petite valeur possible de $\\dim(F \\cap G)$ ?`,
+        D(m), [0, m + 1, Math.min(p, q), m - 1 >= 0 ? m - 1 : p + q].filter((x) => x !== m).map(D),
+        '$F + G \\subset \\mathbb{R}^{' + n + '}$ donc $\\dim(F + G) \\le ' + n + '$.',
+        'Utilise $\\dim(F \\cap G) = \\dim F + \\dim G - \\dim(F + G)$.',
+        `$\\dim(F \\cap G) = ${p} + ${q} - \\dim(F + G) \\ge ${p + q} - ${n} = ${m}$, et cette valeur est atteinte lorsque $F + G = \\mathbb{R}^{${n}}$. ${m > 0 ? 'En particulier $F \\cap G \\neq \\{0\\}$.' : ''}`
+      );
+    }
+    if (fam === 'sym') {
+      const n = this.randInt(2, 7);
+      const sym = this.randInt(0, 1) === 1;
+      const v = sym ? (n * (n + 1)) / 2 : (n * (n - 1)) / 2;
+      const w = sym ? (n * (n - 1)) / 2 : (n * (n + 1)) / 2;
+      return this.makeMcq(
+        'L1-EV1', 4, `Dimension de l'espace des matrices ${sym ? 'symétriques' : 'antisymétriques'}`,
+        'Compter les coefficients libres',
+        `Quelle est la dimension de $${sym ? '\\mathcal{S}' : '\\mathcal{A}'}_{${n}}(\\mathbb{R})$, l'espace des matrices ${sym ? 'symétriques' : 'antisymétriques'} d'ordre $${n}$ ?`,
+        D(v), [w, n * n, n, v + n].filter((x) => x !== v).map(D),
+        sym ? 'Une matrice symétrique est déterminée par ses coefficients diagonaux et sur-diagonaux.' : 'Une matrice antisymétrique a une diagonale nulle et est déterminée par ses coefficients strictement au-dessus de la diagonale.',
+        sym ? `Compte les $${n}$ coefficients diagonaux, puis les coefficients strictement au-dessus de la diagonale (il y en a $\\frac{n(n - 1)}{2}$).` : `Seuls comptent les coefficients strictement au-dessus de la diagonale : il y en a $\\frac{n(n - 1)}{2}$ pour $n = ${n}$.`,
+        `$\\dim ${sym ? '\\mathcal{S}' : '\\mathcal{A}'}_{${n}}(\\mathbb{R}) = ${sym ? `\\frac{${n}(${n} + 1)}{2}` : `\\frac{${n}(${n} - 1)}{2}`} = ${v}$, et l'on retrouve $\\mathcal{M}_{${n}}(\\mathbb{R}) = \\mathcal{S}_{${n}} \\oplus \\mathcal{A}_{${n}}$ car $${(n * (n + 1)) / 2} + ${(n * (n - 1)) / 2} = ${n * n}$.`
+      );
+    }
+    const n = this.randInt(2, 6);
+    const kind = this.randChoice(['trace', 'triang']);
+    const v = kind === 'trace' ? n * n - 1 : (n * (n + 1)) / 2;
+    return this.makeMcq(
+      'L1-EV1', 4, kind === 'trace' ? 'Dimension du noyau de la trace' : 'Dimension des matrices triangulaires',
+      kind === 'trace' ? 'Reconnaître un hyperplan comme noyau d\'une forme linéaire non nulle' : 'Compter les coefficients libres',
+      kind === 'trace'
+        ? `Quelle est la dimension de $H = \\{M \\in \\mathcal{M}_{${n}}(\\mathbb{R}) \\mid \\mathrm{tr}(M) = 0\\}$ ?`
+        : `Quelle est la dimension du sous-espace des matrices triangulaires supérieures de $\\mathcal{M}_{${n}}(\\mathbb{R})$ ?`,
+      D(v), [n * n, n * n - n, n, kind === 'trace' ? (n * (n + 1)) / 2 : n * n - 1].filter((x) => x !== v).map(D),
+      kind === 'trace' ? 'La trace est une forme linéaire non nulle.' : 'Compte les coefficients sur et au-dessus de la diagonale.',
+      kind === 'trace' ? 'Le noyau d\'une forme linéaire non nulle est un hyperplan.' : `La ligne $i$ compte $${n} - i + 1$ coefficients libres.`,
+      kind === 'trace' ? `$\\mathrm{tr}$ est une forme linéaire non nulle sur $\\mathcal{M}_{${n}}(\\mathbb{R})$ (de dimension $${n * n}$), donc son noyau est un hyperplan : $\\dim H = ${n * n} - 1 = ${v}$.` : `$${n} + ${n - 1} + \\dots + 1 = \\frac{${n}(${n} + 1)}{2} = ${v}$.`.replace(`$${n} + ${n - 1} + \\dots + 1`, n === 2 ? '$2 + 1' : `$${n} + ${n - 1} + \\dots + 1`)
+    );
+  },
+_L1APP_ker() {
+    const fam = this.randChoice(['r2r2', 'r3r2', 'r2r3']);
+    const norm = (v) => {
+      const g = v.reduce((acc, x) => (x === 0 ? acc : acc === 0 ? Math.abs(x) : this.gcd(acc, x)), 0) || 1;
+      let w = v.map((x) => x / g);
+      const f = w.find((x) => x !== 0);
+      if (f < 0) w = w.map((x) => -x);
+      return w.map((x) => x + 0);
+    };
+    const vec = (v) => `(${v.join(', ')})`;
+    const comp = (r, vars) => this.poly(r.map((c, i) => [c, vars[i]]));
+    if (fam === 'r2r2') {
+      let a; let b; let c; let d;
+      const sing = this.randInt(0, 1) === 1;
+      do {
+        a = this.randInt(-4, 4); b = this.randInt(-4, 4);
+        if (sing) { const k = this.randNonZero(-3, 3); c = k * a; d = k * b; }
+        else { c = this.randInt(-4, 4); d = this.randInt(-4, 4); }
+      } while ((a === 0 && b === 0) || (c === 0 && d === 0) || (sing ? false : a * d - b * c === 0));
+      const ker = norm([-b, a]);
+      const fstr = `f(x, y) = (${comp([a, b], ['x', 'y'])}, \\, ${comp([c, d], ['x', 'y'])})`;
+      const iso = '$\\text{Ker}(f) = \\{(0, 0)\\}$ : $f$ est un automorphisme (bijective)';
+      const K = (v) => `$\\text{Ker}(f) = \\text{Vect}(${vec(v)})$ : $f$ n'est ni injective ni surjective (rang 1)`;
+      const wrongKer = norm([b, a]).join() === ker.join() ? norm([b, -a]) : norm([b, a]);
+      const ans = sing ? K(ker) : iso;
+      return this.makeMcq(
+        'L1-APP', 2, "Noyau et nature d'un endomorphisme de $\\mathbb{R}^2$",
+        'Résoudre $f(u) = 0$ et appliquer le théorème du rang',
+        `Soit $f \\in \\mathcal{L}(\\mathbb{R}^2)$ définie par $${fstr}$. Que peut-on dire de $\\text{Ker}(f)$ et de $f$ ?`,
+        ans,
+        sing ? [iso, K(wrongKer), K(norm([a, b])), `$\\text{Ker}(f) = \\text{Vect}(${vec(ker)})$ : $f$ est surjective mais pas injective`]
+          : [K(ker), K(norm([a, b])), '$\\text{Ker}(f) = \\{(0, 0)\\}$ : $f$ est injective mais pas surjective'],
+        `Calcule le déterminant de la matrice $\\begin{pmatrix} ${a} & ${b} \\\\ ${c} & ${d} \\end{pmatrix}$ de $f$ dans la base canonique.`,
+        'En dimension finie, un endomorphisme injectif est bijectif (théorème du rang).',
+        sing
+          ? `$\\det = ${a * d - b * c}$ : les deux composantes sont proportionnelles et $f(x, y) = 0 \\iff ${comp([a, b], ['x', 'y'])} = 0$. Le vecteur $${vec(ker)}$ est solution, donc $\\text{Ker}(f) = \\text{Vect}(${vec(ker)})$ de dimension 1, et $\\text{rg}(f) = 2 - 1 = 1 < 2$.`
+          : `$\\det = ${a * d - b * c} \\neq 0$ : le système $f(x, y) = (0, 0)$ n'a que la solution nulle, $f$ est injective donc bijective (endomorphisme en dimension finie).`
+      );
+    }
+    if (fam === 'r3r2') {
+      let r1; let r2; let w;
+      do {
+        r1 = [this.randInt(-3, 3), this.randInt(-3, 3), this.randInt(-3, 3)];
+        r2 = [this.randInt(-3, 3), this.randInt(-3, 3), this.randInt(-3, 3)];
+        w = [r1[1] * r2[2] - r1[2] * r2[1], r1[2] * r2[0] - r1[0] * r2[2], r1[0] * r2[1] - r1[1] * r2[0]];
+      } while (w.every((x) => x === 0) || r1.filter((x) => x).length < 2 || r2.filter((x) => x).length < 2);
+      const ker = norm(w);
+      const V = ['x', 'y', 'z'];
+      const K = (v, nat) => `$\\text{Ker}(f) = \\text{Vect}(${vec(v)})$ : ${nat}`;
+      const good = "$f$ est surjective mais pas injective (rang 2)";
+      const alt = norm([ker[0], -ker[1], ker[2]]).join() === ker.join() ? norm([ker[1], ker[0], ker[2]]) : norm([ker[0], -ker[1], ker[2]]);
+      return this.makeMcq(
+        'L1-APP', 2, 'Noyau et surjectivité : $\\mathbb{R}^3 \\to \\mathbb{R}^2$',
+        'Résoudre le système homogène et en déduire le rang',
+        `Soit $f : \\mathbb{R}^3 \\to \\mathbb{R}^2$ définie par $f(x, y, z) = (${comp(r1, V)}, \\, ${comp(r2, V)})$. Déterminer $\\text{Ker}(f)$ et la nature de $f$.`,
+        K(ker, good),
+        [K(ker, "$f$ est injective mais pas surjective"), K(alt, good), '$\\text{Ker}(f) = \\{(0, 0, 0)\\}$ : $f$ est injective', K(alt, "$f$ n'est ni injective ni surjective (rang 1)")],
+        'Résous le système de deux équations à trois inconnues.',
+        'Par le théorème du rang, $\\text{rg}(f) = 3 - \\dim \\text{Ker}(f)$.',
+        `Les deux lignes ne sont pas proportionnelles : le système est de rang 2 et ses solutions forment une droite. On vérifie que $${vec(ker)}$ est solution : $${r1.map((c, i) => [c, ker[i]]).filter(([c, k]) => c && k).map(([c, k]) => `${this.paren(c)} \\times ${this.paren(k)}`).join(' + ') || '0'} = 0$ et $${r2.map((c, i) => [c, ker[i]]).filter(([c, k]) => c && k).map(([c, k]) => `${this.paren(c)} \\times ${this.paren(k)}`).join(' + ') || '0'} = 0$. Donc $\\text{Ker}(f) = \\text{Vect}(${vec(ker)})$, $f$ n'est pas injective, et $\\text{rg}(f) = 3 - 1 = 2 = \\dim \\mathbb{R}^2$ : $f$ est surjective.`
+      );
+    }
+    const inj = this.randInt(0, 2) > 0;
+    let rows;
+    do {
+      if (inj) rows = [0, 1, 2].map(() => [this.randInt(-3, 3), this.randInt(-3, 3)]);
+      else { const base = [this.randNonZero(-3, 3), this.randInt(-3, 3)]; rows = [0, 1, 2].map(() => { const k = this.randInt(-2, 2); return base.map((x) => k * x); }); }
+    } while (rows.filter((r) => r[0] || r[1]).length < 2 || this._L1rank(rows) !== (inj ? 2 : 1));
+    const V2 = ['x', 'y'];
+    const g = `g(x, y) = (${rows.map((r) => comp(r, V2)).join(', \\, ')})`;
+    const nz = rows.find((r) => r[0] || r[1]);
+    const ker = norm([-nz[1], nz[0]]);
+    const A1 = '$\\text{Ker}(g) = \\{(0, 0)\\}$ : $g$ est injective mais pas surjective (rang 2 < 3)';
+    const A2 = `$\\text{Ker}(g) = \\text{Vect}(${vec(ker)})$ : $g$ n'est ni injective ni surjective (rang 1)`;
+    return this.makeMcq(
+      'L1-APP', 2, 'Noyau et injectivité : $\\mathbb{R}^2 \\to \\mathbb{R}^3$',
+      'Calculer le noyau et comparer le rang à la dimension d\'arrivée',
+      `Soit $g : \\mathbb{R}^2 \\to \\mathbb{R}^3$ définie par $${g}$. Que peut-on dire de $\\text{Ker}(g)$ et de $g$ ?`,
+      inj ? A1 : A2,
+      [inj ? A2 : A1, '$\\text{Ker}(g) = \\{(0, 0)\\}$ : $g$ est bijective', `$\\text{Ker}(g) = \\text{Vect}(${vec(ker)})$ : $g$ est surjective`, `$\\text{Ker}(g) = \\text{Vect}(${vec(norm([nz[0], nz[1]]))})$ : $g$ n'est ni injective ni surjective (rang 1)`],
+      'Une application de $\\mathbb{R}^2$ dans $\\mathbb{R}^3$ a un rang au plus 2 : elle n\'est jamais surjective.',
+      'Cherche si deux composantes non proportionnelles existent.',
+      inj
+        ? `Deux composantes ne sont pas proportionnelles, donc $g(x, y) = 0$ impose $x = y = 0$ : $g$ est injective, de rang 2 < 3, donc non surjective.`
+        : `Toutes les composantes sont proportionnelles à $${comp(nz, V2)}$ : $g(x, y) = 0 \\iff ${comp(nz, V2)} = 0$, d'où $\\text{Ker}(g) = \\text{Vect}(${vec(ker)})$ et $\\text{rg}(g) = 1$.`
+    );
+  },
+_L1APP_struct() {
+    const fam = this.randChoice(['proj', 'sym', 'nil', 'rank']);
+    const D = (v) => `$${v}$`;
+    const n = this.randInt(3, 8);
+    if (fam === 'proj') {
+      const k = this.randInt(1, n - 1);
+      return this.makeMcq(
+        'L1-APP', 4, 'Projecteur : trace et rang',
+        'Utiliser $E = \\text{Ker}(p) \\oplus \\text{Im}(p)$ et $\\mathrm{tr}(p) = \\text{rg}(p)$',
+        `Soit $p$ un projecteur de $\\mathbb{R}^{${n}}$ ($p \\circ p = p$) de trace $${k}$. Que vaut $\\dim \\text{Ker}(p)$ ?`,
+        D(n - k), [k, n, n - k + 1, 0].filter((x) => x !== n - k).map(D),
+        'Dans une base adaptée à $\\text{Im}(p) \\oplus \\text{Ker}(p)$, la matrice de $p$ est diagonale avec des $1$ et des $0$.',
+        'La trace compte donc les $1$, c\'est-à-dire $\\text{rg}(p)$.',
+        `$\\text{rg}(p) = \\mathrm{tr}(p) = ${k}$, et par le théorème du rang $\\dim \\text{Ker}(p) = ${n} - ${k} = ${n - k}$.`
+      );
+    }
+    if (fam === 'sym') {
+      const k = this.randInt(1, n - 1);
+      const askDet = this.randInt(0, 1) === 1;
+      const v = askDet ? (k % 2 === 0 ? 1 : -1) : n - 2 * k;
+      return this.makeMcq(
+        'L1-APP', 4, 'Symétrie vectorielle : trace et déterminant',
+        'Diagonaliser une symétrie dans une base adaptée à $\\text{Ker}(s - \\text{Id}) \\oplus \\text{Ker}(s + \\text{Id})$',
+        `Soit $s$ une symétrie de $\\mathbb{R}^{${n}}$ ($s \\circ s = \\text{Id}$) telle que $\\dim \\text{Ker}(s + \\text{Id}) = ${k}$. Que vaut ${askDet ? '$\\det(s)$' : '$\\mathrm{tr}(s)$'} ?`,
+        D(v),
+        (askDet ? [-v, 0, n - 2 * k === v ? n : n - 2 * k, k] : [n - k, k - n, 2 * k - n === v ? n : 2 * k - n, n]).filter((x) => x !== v).map(D),
+        '$E = \\text{Ker}(s - \\text{Id}) \\oplus \\text{Ker}(s + \\text{Id})$.',
+        `Dans une base adaptée, la matrice de $s$ est diagonale avec $${n - k}$ coefficients $1$ et $${k}$ coefficients $-1$.`,
+        askDet ? `$\\det(s) = ${this.pow('1', n - k)} \\times ${this.pow('(-1)', k)} = ${v}$.` : `$\\mathrm{tr}(s) = ${n - k} \\times 1 + ${k} \\times (-1) = ${v}$.`
+      );
+    }
+    if (fam === 'nil') {
+      const v = Math.floor(n / 2);
+      return this.makeMcq(
+        'L1-APP', 4, 'Endomorphisme de carré nul',
+        'Exploiter $\\text{Im}(u) \\subset \\text{Ker}(u)$ et le théorème du rang',
+        `Soit $u \\in \\mathcal{L}(\\mathbb{R}^{${n}})$ tel que $u \\circ u = 0$. Quelle est la plus grande valeur possible de $\\text{rg}(u)$ ?`,
+        D(v), [n, n - 1, v + 1, n % 2 === 0 ? v - 1 : Math.ceil(n / 2)].filter((x) => x !== v && x >= 0).map(D),
+        '$u \\circ u = 0$ signifie $\\text{Im}(u) \\subset \\text{Ker}(u)$.',
+        'Combine $\\text{rg}(u) \\le \\dim \\text{Ker}(u)$ avec le théorème du rang.',
+        `$\\text{rg}(u) \\le \\dim \\text{Ker}(u) = ${n} - \\text{rg}(u)$, donc $2\\,\\text{rg}(u) \\le ${n}$ et $\\text{rg}(u) \\le ${v}$. Cette valeur est atteinte (par exemple $u(e_{2i}) = e_{2i-1}$, les autres vecteurs de base étant envoyés sur $0$).`
+      );
+    }
+    const m = this.randInt(2, 7);
+    const r = this.randInt(1, Math.min(n, m) - (n === m ? 1 : 0));
+    const askInj = this.randInt(0, 1) === 1;
+    const injective = r === n;
+    const surjective = r === m;
+    const A = `$\\dim \\text{Ker}(f) = ${n - r}$ ; $f$ ${injective ? 'est injective' : "n'est pas injective"} et ${surjective ? 'est surjective' : "n'est pas surjective"}`;
+    return this.makeMcq(
+      'L1-APP', 4, 'Théorème du rang : synthèse',
+      'Relier rang, noyau, injectivité et surjectivité',
+      `Soit $f \\in \\mathcal{L}(\\mathbb{R}^{${n}}, \\mathbb{R}^{${m}})$ de rang $${r}$. ${askInj ? 'Que vaut la dimension du noyau, et' : 'Quelle est la dimension du noyau, et'} $f$ est-elle injective ou surjective ?`,
+      A,
+      [
+        `$\\dim \\text{Ker}(f) = ${m - r === n - r ? n - r + 1 : m - r}$ ; $f$ ${injective ? 'est injective' : "n'est pas injective"} et ${surjective ? 'est surjective' : "n'est pas surjective"}`,
+        `$\\dim \\text{Ker}(f) = ${n - r}$ ; $f$ ${injective ? "n'est pas injective" : 'est injective'} et ${surjective ? 'est surjective' : "n'est pas surjective"}`,
+        `$\\dim \\text{Ker}(f) = ${n - r}$ ; $f$ ${injective ? 'est injective' : "n'est pas injective"} et ${surjective ? "n'est pas surjective" : 'est surjective'}`,
+        `$\\dim \\text{Ker}(f) = ${r}$ ; $f$ est bijective`
+      ],
+      '$\\dim \\mathbb{R}^{' + n + '} = \\dim \\text{Ker}(f) + \\text{rg}(f)$.',
+      `$f$ est injective ssi $\\text{rg}(f) = ${n}$ ; surjective ssi $\\text{rg}(f) = ${m}$.`,
+      `$\\dim \\text{Ker}(f) = ${n} - ${r} = ${n - r}$. ${injective ? 'Le noyau est nul : $f$ est injective.' : 'Le noyau est non nul : $f$ n\'est pas injective.'} ${surjective ? `$\\text{rg}(f) = ${m}$ : $f$ est surjective.` : `$\\text{rg}(f) = ${r} < ${m}$ : $f$ n'est pas surjective.`}`
+    );
+  },
+_cp_mat2(l1, l2) {
+    for (let k = 0; k < 200; k++) {
+      const a = this.randInt(-5, 6);
+      const d = l1 + l2 - a;
+      const bc = a * d - l1 * l2;
+      const divs = [];
+      for (let b = -6; b <= 6; b++) if (b !== 0 && bc % b === 0 && Math.abs(bc / b) <= 9) divs.push(b);
+      if (!divs.length) continue;
+      const b = this.randChoice(divs);
+      const c = bc / b;
+      if (c === 0 && Math.random() < 0.7) continue;
+      return [a, b, c, d];
+    }
+    return [l1, 1, 0, l2];
+  },
+_cp_pm(M) {
+    return `\\begin{pmatrix} ${M[0]} & ${M[1]} \\\\ ${M[2]} & ${M[3]} \\end{pmatrix}`;
+  },
+gen_capes_02(t) {
+    if (this._cp_static()) return null;
+    const C = 'capes-02';
+    let l1 = this.randInt(-5, 5);
+    let l2 = this.randInt(-5, 6);
+    if (l1 === l2) l2 = l1 + this.randInt(1, 3);
+    if (l1 > l2) [l1, l2] = [l2, l1];
+    const M = this._cp_mat2(l1, l2);
+    const [a, b, c, d] = M;
+    const tr = a + d; const det = a * d - b * c;
+    if (t === 1) {
+      const v1 = this.randInt(0, 2);
+      if (v1 === 1) {
+        return this.makeExact(C, 1, 'Polynôme caractéristique d\'une matrice 2×2',
+          'Exprimer le polynôme caractéristique à l\'aide de la trace et du déterminant',
+          `Soit $A = ${this._cp_pm(M)}$. On écrit $\\chi_A(X) = X^2 + pX + q$. Donner $(p ; q)$.`,
+          `(${-tr};${det})`,
+          '$\\chi_A(X) = \\det(XI_2 - A) = X^2 - \\operatorname{tr}(A)X + \\det(A)$.',
+          `Ici $\\operatorname{tr}(A) = ${tr}$ ; il reste à calculer $\\det(A)$.`,
+          `$\\operatorname{tr}(A) = ${d === 0 ? '' : `${a} ${d < 0 ? '-' : '+'} ${Math.abs(d)} = `}${tr}$ et $\\det(A) = ${this.paren(a)} \\times ${this.paren(d)} - ${this.paren(b)} \\times ${this.paren(c)} = ${det}$, donc $\\chi_A(X) = ${this.polyX([1, -tr, det], 'X')}$, c'est-à-dire $p = ${-tr}$ et $q = ${det}$.`,
+          { instruction: 'Saisir le couple (p ; q), par exemple (-1;-6).' });
+      }
+      if (v1 === 2) {
+        const l3 = this.randInt(-4, 5);
+        const sp = [l1, l2, l3].sort((x, y) => x - y);
+        const s = l1 + l2 + l3;
+        const pr = l1 * l2 * l3;
+        return this.makeExact(C, 1, 'Trace et déterminant d\'une matrice diagonalisable',
+          'Relier la trace et le déterminant aux valeurs propres',
+          `Soit $A \\in \\mathcal{M}_3(\\mathbb{R})$ une matrice diagonalisable dont les valeurs propres, comptées avec leur multiplicité, sont $${sp[0]}$, $${sp[1]}$ et $${sp[2]}$. Donner $(\\operatorname{tr}(A) ; \\det(A))$.`,
+          `(${s};${pr})`,
+          '$A$ est semblable à la matrice diagonale de ses valeurs propres ; la trace et le déterminant sont invariants par similitude.',
+          `La trace est la somme des valeurs propres : ici $\\operatorname{tr}(A) = ${s}$.`,
+          `$A = PDP^{-1}$ avec $D = \\operatorname{diag}(${sp.join(', ')})$, donc $\\operatorname{tr}(A) = \\operatorname{tr}(D) = ${s}$ et $\\det(A) = \\det(D) = ${this.paren(sp[0])} \\times ${this.paren(sp[1])} \\times ${this.paren(sp[2])} = ${pr}$.`,
+          { instruction: 'Saisir le couple (trace ; déterminant), par exemple (2;-6).' });
+      }
+      return this.makeExact(C, 1, 'Valeurs propres d\'une matrice 2×2',
+        'Calculer le polynôme caractéristique et les valeurs propres',
+        `Déterminer les valeurs propres $\\lambda_1 < \\lambda_2$ de $A = ${this._cp_pm(M)}$.`,
+        `(${l1};${l2})`,
+        '$\\chi_A(X) = X^2 - \\operatorname{tr}(A)X + \\det(A)$.',
+        `Ici $\\operatorname{tr}(A) = ${tr}$ et $\\det(A) = ${det}$.`,
+        `$\\chi_A(X) = ${this.polyX([1, -tr, det], 'X')}$, de racines $${l1}$ et $${l2}$ (somme $${tr}$, produit $${det}$). Deux valeurs propres distinctes en dimension $2$ : $A$ est diagonalisable.`,
+        { instruction: 'Saisir le couple (lambda1 ; lambda2) dans l\'ordre croissant, par exemple (-2;3).' });
+    }
+    if (t === 2) {
+      const v2 = this.randInt(0, 2);
+      if (v2 === 1) {
+        const lam = this.randChoice([l1, l2]);
+        const y0 = lam - a;
+        return this.makeExact(C, 2, 'Valeur propre associée à un vecteur',
+          'Reconnaître un vecteur propre et sa valeur propre',
+          `Soit $A = ${this._cp_pm(M)}$ et $X = \\begin{pmatrix} ${b} \\\\ ${y0} \\end{pmatrix}$. Vérifier que $X$ est un vecteur propre de $A$ et donner la valeur propre associée.`,
+          String(lam),
+          'Calcule $AX$ et compare le résultat à $X$.',
+          `La première composante de $AX$ est $${this.paren(a)} \\times ${this.paren(b)} + ${this.paren(b)} \\times ${this.paren(y0)}$.`,
+          `$AX = \\begin{pmatrix} ${b * lam} \\\\ ${y0 * lam} \\end{pmatrix} = ${this.paren(lam)} \\times \\begin{pmatrix} ${b} \\\\ ${y0} \\end{pmatrix}$ : le vecteur $X$, non nul, est donc un vecteur propre de $A$ associé à la valeur propre $${lam}$.`);
+      }
+      if (v2 === 2) {
+        const al = this.randNonZero(-3, 3);
+        const be = this.randInt(-4, 4);
+        const pv = (x) => x * x + al * x + be;
+        const m1 = pv(l1);
+        const m2 = pv(l2);
+        const mn = Math.min(m1, m2);
+        const mx = Math.max(m1, m2);
+        const rest = this.poly([[al, 'A'], [be, 'I_2']]).replace(/^(?=[^-])/, '+ ').replace(/^-/, '- ');
+        return this.makeExact(C, 2, 'Spectre d\'un polynôme de matrice',
+          'Utiliser que $P(\\lambda)$ est valeur propre de $P(A)$',
+          `Soit $A = ${this._cp_pm(M)}$, dont les valeurs propres sont $${l1}$ et $${l2}$. On pose $B = A^2 ${rest}$. Donner les valeurs propres $\\mu_1 \\le \\mu_2$ de $B$.`,
+          `(${mn};${mx})`,
+          'Si $AX = \\lambda X$, alors $P(A)X = P(\\lambda)X$ pour tout polynôme $P$.',
+          `Pour $\\lambda = ${l1}$, on trouve $\\mu = ${m1}$.`,
+          `$A$ a deux valeurs propres distinctes, elle est donc diagonalisable : dans une base de vecteurs propres, $B = P(A)$ est diagonale, de coefficients $P(\\lambda)$, avec $P(X) = ${this.polyX([1, al, be], 'X')}$. Ainsi $P(${l1}) = ${m1}$ et $P(${l2}) = ${m2}$, d'où $(\\mu_1 ; \\mu_2) = (${mn} ; ${mx})$.`,
+          { instruction: 'Saisir le couple (mu1 ; mu2) dans l\'ordre croissant, par exemple (-1;5).' });
+      }
+      return this.makeExact(C, 2, 'Vecteur propre d\'une matrice 2×2',
+        'Déterminer un sous-espace propre',
+        `La matrice $A = ${this._cp_pm(M)}$ admet la valeur propre $${l1}$. Déterminer le réel $y$ tel que $\\begin{pmatrix} 1 \\\\ y \\end{pmatrix}$ soit un vecteur propre associé.`,
+        this._cp_q(l1 - a, b),
+        'Résous $(A - \\lambda I_2)X = 0$.',
+        `La première ligne donne $${this.poly([[a, ''], [b, 'y']])} = ${l1}$.`,
+        `$AX = \\lambda X$ avec $\\lambda = ${l1}$ et $X = \\begin{pmatrix} 1 \\\\ y \\end{pmatrix}$ : la première ligne donne $${this.poly([[a, ''], [b, 'y']])} = ${l1}$, d'où $y = ${this.frac(l1 - a, b)}$ ; ${c === 0 && d === l1 ? `la seconde ligne de $A - \\lambda I_2$ est nulle : elle n'impose aucune condition sur $y$ (le système est de rang $1$).` : `la seconde, $${this.poly([[c, ''], [d, 'y']])} = ${this.poly([[l1, 'y']])}$, est alors automatiquement vérifiée (le système est de rang $1$).`}`);
+    }
+    if (t === 3) {
+      const n = this.randInt(3, 5);
+      if (this.randInt(0, 1)) {
+        const v = l1 ** n + l2 ** n;
+        return this.makeExact(C, 3, 'Trace d\'une puissance de matrice',
+          'Utiliser la diagonalisation pour calculer $A^n$',
+          `Soit $A = ${this._cp_pm(M)}$. Calculer $\\operatorname{tr}(A^{${n}})$.`,
+          String(v),
+          '$A$ est semblable à une matrice diagonale, et la trace est un invariant de similitude.',
+          `Commence par les valeurs propres de $A$ (trace $${tr}$, déterminant $${det}$).`,
+          `Les valeurs propres de $A$ sont $${l1}$ et $${l2}$ ; $A = PDP^{-1}$ donne $A^{${n}} = PD^{${n}}P^{-1}$, donc $\\operatorname{tr}(A^{${n}}) = ${this.paren(l1)}^{${n}} + ${this.paren(l2)}^{${n}} = ${v}$.`);
+      }
+      const al = tr * tr - det; const be = -tr * det;
+      return this.makeExact(C, 3, 'Polynôme annulateur et puissances',
+        'Utiliser le théorème de Cayley-Hamilton',
+        `Soit $A = ${this._cp_pm(M)}$. D'après le théorème de Cayley-Hamilton, on peut écrire $A^3 = \\alpha A + \\beta I_2$. Donner $(\\alpha ; \\beta)$.`,
+        `(${al};${be})`,
+        '$\\chi_A(A) = A^2 - \\operatorname{tr}(A)A + \\det(A)I_2 = 0$.',
+        `Ici $A^2 = ${this.poly([[tr, 'A'], [-det, 'I_2']])}$ ; multiplie par $A$ puis remplace de nouveau $A^2$.`,
+        `$A^2 = ${this.poly([[tr, 'A'], [-det, 'I_2']])}$, donc $A^3 = A \\cdot A^2 = ${this.poly([[tr, 'A^2'], [-det, 'A']])}$ ; en remplaçant $A^2$, on obtient $A^3 = ${this.poly([[al, 'A'], [be, 'I_2']])}$. D'où $\\alpha = ${al}$ et $\\beta = ${be}$.`,
+        { instruction: 'Saisir le couple (alpha ; beta), par exemple (7;-6).' });
+    }
+    const v4 = this.randInt(0, 2);
+    if (v4 === 1) {
+      const lam1 = this.randInt(-3, 4);
+      let mu1 = this.randInt(-3, 4);
+      if (mu1 === lam1) mu1 = lam1 + 2;
+      const x1 = this.randNonZero(-3, 3);
+      const y1 = this.randNonZero(-3, 3);
+      const delta = mu1 - lam1;
+      return this.makeExact(C, 4, 'Paramètre et diagonalisabilité',
+        'Déterminer un paramètre à l\'aide du critère de diagonalisabilité',
+        `Soit $t \\in \\mathbb{R}$ et $A = \\begin{pmatrix} ${lam1} & ${x1} & ${y1} \\\\ 0 & ${mu1} & t \\\\ 0 & 0 & ${lam1} \\end{pmatrix}$. Déterminer l'unique valeur de $t$ pour laquelle $A$ est diagonalisable.`,
+        this._cp_q(y1 * delta, x1),
+        `$A$ est triangulaire : $${lam1}$ est valeur propre double et $${mu1}$ valeur propre simple. $A$ est donc diagonalisable si et seulement si $\\dim E_{${lam1}}(A) = 2$.`,
+        `Écris $A - \\lambda I_3$ pour $\\lambda = ${lam1}$ et cherche $t$ pour que ses deux premières lignes soient proportionnelles.`,
+        `Pour $\\lambda = ${lam1}$ : $A - \\lambda I_3 = \\begin{pmatrix} 0 & ${x1} & ${y1} \\\\ 0 & ${delta} & t \\\\ 0 & 0 & 0 \\end{pmatrix}$. Comme $\\dim E_{\\lambda}(A) = 3 - \\operatorname{rg}(A - \\lambda I_3)$, $A$ est diagonalisable si et seulement si ce rang vaut $1$, c'est-à-dire si les lignes $(${x1} ; ${y1})$ et $(${delta} ; t)$ sont proportionnelles : $${x1 === 1 ? '' : x1 === -1 ? '-' : x1}t = ${this.paren(y1)} \\times ${this.paren(delta)}$. D'où $t = ${this.frac(y1 * delta, x1)}$.`);
+    }
+    if (v4 === 2) {
+      const lam2 = this.randInt(-3, 4);
+      const mu2 = this.randChoice([lam2, this.randInt(-3, 4), this.randInt(-3, 4)]);
+      const s2 = this.randChoice([0, this.randNonZero(-3, 3), this.randNonZero(-3, 3)]);
+      const sep = mu2 !== lam2;
+      const deg = (s2 !== 0 ? 2 : 1) + (sep ? 1 : 0);
+      const fx = (v) => (v === 0 ? 'X' : v > 0 ? `(X - ${v})` : `(X + ${-v})`);
+      const piB = s2 !== 0 ? `${fx(lam2)}^2` : fx(lam2);
+      const piA = piB + (sep ? ` ${fx(mu2)}` : '');
+      const Bt = `\\begin{pmatrix} ${lam2} & ${s2} \\\\ 0 & ${lam2} \\end{pmatrix}`;
+      return this.makeExact(C, 4, 'Degré du polynôme minimal',
+        'Déterminer un polynôme minimal à l\'aide d\'une décomposition par blocs',
+        `Soit $A = \\begin{pmatrix} ${lam2} & ${s2} & 0 \\\\ 0 & ${lam2} & 0 \\\\ 0 & 0 & ${mu2} \\end{pmatrix}$. Quel est le degré du polynôme minimal $\\pi_A$ de $A$ ?`,
+        String(deg),
+        'Les racines de $\\pi_A$ sont exactement les valeurs propres de $A$ ; $A$ étant diagonale par blocs, $\\pi_A$ est le ppcm des polynômes minimaux de ses blocs.',
+        `Étudie le bloc $B = ${Bt}$ : compare $B - \\lambda I_2$ à la matrice nulle pour $\\lambda = ${lam2}$.`,
+        `Le bloc $B = ${Bt}$ a pour polynôme minimal $${piB}$ ${s2 !== 0 ? `: $B - \\lambda I_2$ (avec $\\lambda = ${lam2}$) est non nulle et de carré nul` : `: $B$ est une matrice scalaire`}. Le bloc $(${mu2})$ a pour polynôme minimal $${fx(mu2)}$. Le polynôme $\\pi_A$ est le ppcm de ces deux polynômes : $\\pi_A = ${piA}$, de degré $${deg}$.`,
+        { instruction: 'Saisir un nombre entier.' });
+    }
+    const lam = this.randInt(-3, 4);
+    let mu = this.randInt(-3, 4);
+    if (mu === lam) mu = lam + 2;
+    const x = this.randChoice([0, 0, this.randNonZero(-3, 3)]);
+    const y = this.randInt(-3, 3);
+    const z = this.randInt(-3, 3);
+    const rank = 1 + (x !== 0 ? 1 : 0);
+    const dim = 3 - rank;
+    const ml = lam === 0 ? 'A' : `A ${lam > 0 ? '-' : '+'} ${Math.abs(lam) === 1 ? '' : Math.abs(lam)}I_3`;
+    const Mt = `\\begin{pmatrix} ${lam} & ${x} & ${y} \\\\ 0 & ${lam} & ${z} \\\\ 0 & 0 & ${mu} \\end{pmatrix}`;
+    return this.makeExact(C, 4, 'Dimension d\'un sous-espace propre',
+      'Utiliser le théorème du rang pour étudier la diagonalisabilité',
+      `Soit $A = ${Mt}$. Quelle est la dimension du sous-espace propre $E_{${lam}}(A) = \\operatorname{Ker}(${ml})$ ?`,
+      String(dim),
+      'Théorème du rang : $\\dim \\operatorname{Ker}(A - \\lambda I_3) = 3 - \\operatorname{rg}(A - \\lambda I_3)$.',
+      `$${lam}$ est valeur propre double ; calcule le rang de $${ml}$.`,
+      `$${ml} = \\begin{pmatrix} 0 & ${x} & ${y} \\\\ 0 & 0 & ${z} \\\\ 0 & 0 & ${mu - lam} \\end{pmatrix}$ est de rang $${rank}$ (la troisième colonne est non nulle${x !== 0 ? ' et la deuxième, de première composante non nulle, ne lui est pas proportionnelle' : ' et les deux premières colonnes sont nulles'}). Donc $\\dim E_{${lam}}(A) = 3 - ${rank} = ${dim}$. ${dim === 2 ? `Comme la multiplicité de $${lam}$ vaut $2$, $A$ est diagonalisable.` : `La multiplicité de $${lam}$ vaut $2 > 1$ : $A$ n'est pas diagonalisable.`}`,
+      { instruction: 'Saisir un nombre entier.' });
+  },
+_L1EV1_psa(tier) {
+    return tier === 2 ? { p: 0.3, f: [this._PSA_ev1Liee, this._PSA_ev1Coord] } : null;
+  },
+_L1APP_psa(tier) {
+    return tier === 2 ? { p: 0.3, f: [this._PSA_appNonInj, this._PSA_appCompo] } : null;
+  },
+_PSA_ev1Liee() {
+    const R = () => this.randInt(-3, 3);
+    let u, v, al, be, j, o, cof;
+    do {
+      u = [R(), R(), R()]; v = [R(), R(), R()];
+      al = this.randNonZero(-2, 2); be = this.randNonZero(-2, 2); j = this.randInt(0, 2);
+      o = [0, 1, 2].filter((i) => i !== j);
+      cof = u[o[0]] * v[o[1]] - u[o[1]] * v[o[0]];
+    } while (cof === 0);
+    const w = u.map((x, i) => al * x + be * v[i]);
+    const m = w[j];
+    const wTex = w.map((x, i) => (i === j ? 'm' : String(x)));
+    const lbl = ['première', 'deuxième', 'troisième'];
+    return this.makeExact('L1-EV1', 2, 'Paramètre rendant une famille liée', 'Caractériser une famille liée',
+      `Dans $\\mathbb{R}^3$, on considère $u = ${this._L23_tup(u)}$, $v = ${this._L23_tup(v)}$ et $w = ${this._L23_tup(wTex)}$, où $m$ est un réel.\n**Pour quelle valeur de $m$ la famille $(u, v, w)$ est-elle liée ?**`,
+      String(m),
+      'Comme $u$ et $v$ ne sont pas colinéaires, la famille est liée si et seulement si $w$ est combinaison linéaire de $u$ et $v$ (ou, de façon équivalente, si $\\det(u, v, w) = 0$).',
+      `Cherche $\\alpha$ et $\\beta$ tels que $w = \\alpha u + \\beta v$ en n'utilisant d'abord que la ${lbl[o[0]]} et la ${lbl[o[1]]} coordonnée, qui ne contiennent pas $m$.`,
+      `Les coordonnées sans $m$ donnent un système de déterminant $${cof} \\neq 0$, dont la solution est $\\alpha = ${al}$ et $\\beta = ${be}$. La ${lbl[j]} coordonnée impose alors $m = ${al} \\times ${this.paren(u[j])} ${this.formatSign(be)} \\times ${this.paren(v[j])} = ${m}$. Pour toute autre valeur, $\\det(u, v, w) \\neq 0$ et la famille est libre.`,
+      { instruction: 'Saisir la valeur de m (nombre entier).' });
+  },
+_PSA_ev1Coord() {
+    let u, v;
+    do { u = [this.randInt(-3, 3), this.randInt(-3, 3)]; v = [this.randInt(-3, 3), this.randInt(-3, 3)]; } while (u[0] * v[1] - u[1] * v[0] === 0);
+    const al = this.randNonZero(-4, 4), be = this.randNonZero(-4, 4);
+    const w = [al * u[0] + be * v[0], al * u[1] + be * v[1]];
+    const P = this.poly.bind(this);
+    return this.makeExact('L1-EV1', 2, 'Coordonnées d\'un vecteur dans une base', 'Décomposer un vecteur dans une base',
+      `Dans $\\mathbb{R}^2$, la famille $\\mathcal{B} = (u, v)$ avec $u = ${this._L23_tup(u)}$ et $v = ${this._L23_tup(v)}$ est une base.\n**Déterminer les coordonnées $(\\alpha ; \\beta)$ de $w = ${this._L23_tup(w)}$ dans la base $\\mathcal{B}$.**`,
+      `(${al};${be})`,
+      'Écris $w = \\alpha u + \\beta v$ et identifie les coordonnées : tu obtiens un système linéaire de deux équations à deux inconnues.',
+      `Le système s'écrit $\\begin{cases} ${P([[u[0], '\\alpha'], [v[0], '\\beta']])} = ${w[0]} \\\\ ${P([[u[1], '\\alpha'], [v[1], '\\beta']])} = ${w[1]} \\end{cases}$ ; son déterminant vaut $${u[0] * v[1] - u[1] * v[0]}$.`,
+      `La résolution du système donne $\\alpha = ${al}$ et $\\beta = ${be}$. Vérification : $${al} \\cdot ${this._L23_tup(u)} ${this.formatSign(be)} \\cdot ${this._L23_tup(v)} = ${this._L23_tup(w)}$.`,
+      { instruction: 'Saisir le couple (α;β), par exemple (2;-1).' });
+  },
+_PSA_appNonInj() {
+    const a = this.randNonZero(-4, 4), b = this.randNonZero(-4, 4), t = this.randNonZero(-3, 3);
+    const c = a * t, m = b * t;
+    return this.makeExact('L1-APP', 2, 'Paramètre rendant un endomorphisme non injectif', 'Caractériser l\'injectivité par le déterminant',
+      `Soit $m$ un réel et $f$ l'endomorphisme de $\\mathbb{R}^2$ défini par $f(x, y) = (${this.poly([[a, 'x'], [b, 'y']])}, \\ ${this.coefStr(c, 'x')} + my)$.\n**Pour quelle valeur de $m$ l'application $f$ n'est-elle pas injective ?**`,
+      String(m),
+      'En dimension finie, un endomorphisme est injectif si et seulement si le déterminant de sa matrice est non nul.',
+      `La matrice de $f$ dans la base canonique est $${this._L2_pm([[a, b], [c, 'm']])}$ ; son déterminant vaut $${this.coefStr(a, 'm')} ${this.formatSign(-b * c)}$.`,
+      `$\\det f = ${this.coefStr(a, 'm')} ${this.formatSign(-b * c)}$ s'annule pour $m = ${m}$. Pour cette valeur, $f$ n'est pas injective (son noyau contient $${this._L23_tup([b, -a])}$) ; pour toute autre valeur, elle l'est.`,
+      { instruction: 'Saisir la valeur de m (nombre entier).' });
+  },
+_PSA_appCompo() {
+    const R = () => this.randInt(-3, 3);
+    const row = () => { let r; do { r = [R(), R()]; } while (r[0] === 0 && r[1] === 0); return r; };
+    const F = [row(), row()], Gm = [row(), row()];
+    const v = [this.randNonZero(-3, 3), this.randInt(-3, 3)];
+    const ap = (M, x) => [M[0][0] * x[0] + M[0][1] * x[1], M[1][0] * x[0] + M[1][1] * x[1]];
+    const fv = ap(F, v), gfv = ap(Gm, fv);
+    const ex = (M) => `(${this.poly([[M[0][0], 'x'], [M[0][1], 'y']])}, \\ ${this.poly([[M[1][0], 'x'], [M[1][1], 'y']])})`;
+    return this.makeExact('L1-APP', 2, 'Image d\'un vecteur par une composée', 'Composer des applications linéaires',
+      `Soit $f$ et $g$ les endomorphismes de $\\mathbb{R}^2$ définis par $f(x, y) = ${ex(F)}$ et $g(x, y) = ${ex(Gm)}$.\n**Calculer $(g \\circ f)${this._L23_tup(v)}$.**`,
+      `(${gfv[0]};${gfv[1]})`,
+      'Calcule d\'abord l\'image du vecteur par $f$, puis applique $g$ au résultat.',
+      `Tu as $f${this._L23_tup(v)} = ${this._L23_tup(fv)}$ ; il reste à calculer $g${this._L23_tup(fv)}$.`,
+      `$f${this._L23_tup(v)} = ${this._L23_tup(fv)}$, puis $g${this._L23_tup(fv)} = ${this._L23_tup(gfv)}$. Donc $(g \\circ f)${this._L23_tup(v)} = ${this._L23_tup(gfv)}$.`,
+      { instruction: 'Saisir les coordonnées (x;y), par exemple (3;-1).' });
+  },
+_L23_sh(X, l, I) {
+    return `(${this.poly([[1, X], [-l, I]])})`;
+  },
+_L2RED1_fams(tier) {
+    return {
+      1: [this._L2RED1_tri, this._L2RED1_chi],
+      2: [this._L2RED1_vpOfVec, this._L2RED1_polyA],
+      3: [this._L2RED1_vecComp, this._L2RED1_dimE],
+      4: [this._L2RED1_trPow, this._L2RED1_pow]
+    }[tier];
+  },
+_L2RED1_diagMat(maxL = 4, maxC = 20) {
+    let l1, l2, P, A;
+    do {
+      l1 = this.randInt(-maxL, maxL); l2 = this.randInt(-maxL, maxL);
+      P = this._L2_unimod(2);
+      A = this._L2_conj(P, [[l1, 0], [0, l2]]);
+    } while (l1 === l2 || A.flat().some((x) => Math.abs(x) > maxC) || (A[0][1] === 0 && A[1][0] === 0));
+    return { l1, l2, P, A };
+  },
+_L2RED1_tri() {
+    let d;
+    do { d = [this.randInt(-4, 6), this.randInt(-4, 6), this.randInt(-4, 6)]; } while (new Set(d).size < 3);
+    const o = [this.randNonZero(-5, 5), this.randInt(-5, 5), this.randNonZero(-5, 5)];
+    const low = Math.random() < 0.5;
+    const M = low ? [[d[0], 0, 0], [o[0], d[1], 0], [o[1], o[2], d[2]]] : [[d[0], o[0], o[1]], [0, d[1], o[2]], [0, 0, d[2]]];
+    const s = [...d].sort((x, y) => x - y);
+    const T = (v) => `$(\\lambda_1 ; \\lambda_2 ; \\lambda_3) = ${this._L23_tup(v)}$`;
+    const offs = [...o].sort((x, y) => x - y);
+    const cand = [offs, s.map((x) => -x).sort((x, y) => x - y), [s[0], s[1], s[2] + 1], [s[0] - 1, s[1], s[2]]].filter((v) => new Set(v).size === 3 && v[0] < v[1] && v[1] < v[2]);
+    return this._L23_mcq('L2-RED1', 1, "Valeurs propres d'une matrice triangulaire",
+      'Lire le spectre d\'une matrice triangulaire',
+      `Déterminer les valeurs propres $\\lambda_1 < \\lambda_2 < \\lambda_3$ de la matrice $A = ${this._L2_pm(M)}$.`,
+      T(s), cand.map(T),
+      `$XI_3 - A$ est triangulaire ${low ? 'inférieure' : 'supérieure'}.`,
+      'Le déterminant d\'une matrice triangulaire est le produit de ses coefficients diagonaux.',
+      `$\\chi_A(X) = ${d.map((r) => this._L2_fx(r)).join('')}$ : les valeurs propres sont les coefficients diagonaux, soit $${s.join(' < ')}$. Les coefficients hors diagonale n'interviennent pas.`,
+      `(${s.join(';')})`, 'Saisir les valeurs propres dans l\'ordre croissant : (λ1;λ2;λ3).'
+    );
+  },
+_L2RED1_chi() {
+    let M;
+    do { M = [[this.randInt(-5, 6), this.randInt(-5, 5)], [this.randInt(-5, 5), this.randInt(-5, 6)]]; } while (M.flat().filter((x) => x === 0).length > 1 || M[0][0] + M[1][1] === 0);
+    const t = M[0][0] + M[1][1], d = this._L2_det2(M);
+    const T = (u, v) => `$(b ; c) = ${this._L23_tup([u, v])}$`;
+    return this._L23_mcq('L2-RED1', 1, "Polynôme caractéristique d'une matrice 2x2",
+      'Calculer $\\chi_A(X) = \\det(XI_2 - A)$',
+      `Soit $A = ${this._L2_pm(M)}$. On écrit $\\chi_A(X) = \\det(XI_2 - A) = X^2 + bX + c$. Donner $(b ; c)$.`,
+      T(-t, d),
+      [T(t, d), T(-t, -d), T(t, -d), T(-t, M[0][0] * M[1][1] + M[0][1] * M[1][0])],
+      'En dimension $2$, $\\chi_A(X) = X^2 - \\mathrm{Tr}(A) X + \\det(A)$.',
+      'Calcule la trace (somme des coefficients diagonaux) et le déterminant $ad - bc$ de $A$.',
+      `$\\mathrm{Tr}(A) = ${t}$ et $\\det(A) = ${d}$, donc $\\chi_A(X) = ${this.polyX([1, -t, d], 'X')}$ : $(b ; c) = ${this._L23_tup([-t, d])}$.`,
+      `(${-t};${d})`, 'Saisir (b;c).'
+    );
+  },
+_L2RED1_vpOfVec() {
+    const { l1, l2, P, A } = this._L2RED1_diagMat(5, 20);
+    const which = this.randChoice([0, 1]);
+    const l = which ? l2 : l1, other = which ? l1 : l2;
+    const k = this.randChoice([1, 1, -1, 2]);
+    const v = [P[0][which] * k, P[1][which] * k];
+    const Av = [A[0][0] * v[0] + A[0][1] * v[1], A[1][0] * v[0] + A[1][1] * v[1]];
+    return this.makeMcq('L2-RED1', 2, 'Valeur propre associée à un vecteur propre',
+      'Identifier la valeur propre $\\lambda$ telle que $Av = \\lambda v$',
+      `Soit $A = ${this._L2_pm(A)}$ et $v = ${this._L2_col(v)}$. Sachant que $v$ est un vecteur propre de $A$, déterminer la valeur propre $\\lambda$ associée.`,
+      `$\\lambda = ${l}$`,
+      [other, -l, Av[0] === l ? Av[1] : Av[0], A[0][0] + A[1][1]].map((x) => `$\\lambda = ${x}$`),
+      'Calcule le produit $Av$ et compare-le à $v$.',
+      'Si $Av = \\lambda v$, le rapport des composantes non nulles de $Av$ et de $v$ donne $\\lambda$.',
+      `$Av = ${this._L2_col(Av)} = ${l} \\cdot ${this._L2_col(v)}$, donc $\\lambda = ${l}$.`
+    );
+  },
+_L2RED1_polyA() {
+    let D, p, q, m1, m2;
+    do {
+      D = this._L2RED1_diagMat(3, 15);
+      p = this.randInt(-3, 3); q = this.randInt(-4, 4);
+      m1 = D.l1 ** 2 + p * D.l1 + q; m2 = D.l2 ** 2 + p * D.l2 + q;
+    } while (m1 === m2);
+    const lo = Math.min(m1, m2), hi = Math.max(m1, m2);
+    const B = this.poly([[1, 'A^2'], [p, 'A'], [q, 'I_2']]);
+    const T = (u, v) => `$(\\mu_1 ; \\mu_2) = ${this._L23_tup([u, v])}$`;
+    const alt = [[D.l1 + p + q, D.l2 + p + q], [D.l1 ** 2, D.l2 ** 2], [-hi, -lo], [D.l1 ** 2 - p * D.l1 + q, D.l2 ** 2 - p * D.l2 + q]]
+      .map(([u, v]) => [Math.min(u, v), Math.max(u, v)]).filter(([u, v]) => u !== v && !(u === lo && v === hi));
+    return this._L23_mcq('L2-RED1', 2, "Spectre d'un polynôme en A",
+      'Utiliser $Av = \\lambda v \\Rightarrow P(A)v = P(\\lambda)v$',
+      `Soit $A = ${this._L2_pm(D.A)}$ et $B = ${B}$. Déterminer les valeurs propres $\\mu_1 < \\mu_2$ de $B$.`,
+      T(lo, hi), alt.map(([u, v]) => T(u, v)),
+      'Commence par les valeurs propres de $A$ (trace et déterminant).',
+      'Si $Av = \\lambda v$, alors $P(A)v = P(\\lambda)v$ : un vecteur propre de $A$ est vecteur propre de $P(A)$.',
+      `$\\chi_A(X) = ${this.polyX([1, -(D.l1 + D.l2), D.l1 * D.l2], 'X')}$, donc $A$ a pour valeurs propres $${D.l1}$ et $${D.l2}$, et $A$ est diagonalisable. Avec $P(X) = ${this.polyX([1, p, q], 'X')}$ : $P(${D.l1}) = ${m1}$ et $P(${D.l2}) = ${m2}$, valeurs propres de $B = P(A)$. D'où $(\\mu_1 ; \\mu_2) = ${this._L23_tup([lo, hi])}$.`,
+      `(${lo};${hi})`, 'Saisir les valeurs propres de B dans l\'ordre croissant : (μ1;μ2).'
+    );
+  },
+_L2RED1_vecComp() {
+    let D, which, v;
+    do {
+      D = this._L2RED1_diagMat(4, 20);
+      which = this.randChoice([0, 1]);
+      v = [D.P[0][which], D.P[1][which]];
+    } while (v[0] === 0 || v[1] === 0);
+    const l = which ? D.l2 : D.l1;
+    const k = v[0] < 0 ? -1 : 1;
+    v = v.map((x) => x * k);
+    const y = v[1];
+    const A = D.A;
+    const wrong = A[0][1] !== 0 ? this.frac(l * v[0] - A[0][0] * v[0], -A[0][1]) : null;
+    return this._L23_mcq('L2-RED1', 3, "Composante d'un vecteur propre",
+      'Résoudre $(A - \\lambda I_2)v = 0$',
+      `Soit $A = ${this._L2_pm(A)}$, qui admet $\\lambda = ${l}$ pour valeur propre. Déterminer le réel $y$ tel que $v = ${this._L2_col([v[0], 'y'])}$ soit un vecteur propre de $A$ associé à $\\lambda = ${l}$.`,
+      `$y = ${y}$`,
+      [-y, wrong, y + 1, this.frac(v[0] * (A[0][0] - l), A[0][1] || 1)].filter((x) => x !== null).map((x) => `$y = ${x}$`),
+      `Écris le système $${this._L23_sh('A', l, 'I_2')} v = 0$.`,
+      'Utilise une ligne du système dont le coefficient de $y$ est non nul : elle relie la composante connue et $y$.',
+      `$${this._L23_sh('A', l, 'I_2').slice(1, -1)} = ${this._L2_pm([[A[0][0] - l, A[0][1]], [A[1][0], A[1][1] - l]])}$ est de rang $1$ ; l'équation $(${A[0][0] - l}) \\times ${this.paren(v[0])} + (${A[0][1]}) y = 0$ ${A[0][1] === 0 ? 'est vide, on utilise la seconde ligne ; elle' : ''} donne $y = ${y}$. Vérification : $A${this._L2_col(v)} = ${this._L2_col([A[0][0] * v[0] + A[0][1] * v[1], A[1][0] * v[0] + A[1][1] * v[1]])} = ${l} \\cdot ${this._L2_col(v)}$.`,
+      String(y), 'Saisir la valeur de y.'
+    );
+  },
+_L2RED1_dimE() {
+    let l, m;
+    do { l = this.randInt(-3, 4); m = this.randInt(-3, 4); } while (l === m);
+    const a = Math.random() < 0.5 ? 0 : this.randNonZero(-3, 3);
+    const b = this.randInt(-3, 3), c = this.randInt(-3, 3);
+    const T = [[l, a, b], [0, l, c], [0, 0, m]];
+    const dim = a === 0 ? 2 : 1;
+    return this.makeMcq('L2-RED1', 3, "Dimension d'un sous-espace propre",
+      'Calculer $\\dim E_\\lambda = 3 - \\mathrm{rg}(A - \\lambda I_3)$',
+      `Soit $A = ${this._L2_pm(T)}$. Quelle est la dimension du sous-espace propre $E_{${l}}(A) = \\ker${this._L23_sh('A', l, 'I_3')}$ ?`,
+      `$\\dim E_{${l}}(A) = ${dim}$`,
+      [0, 1, 2, 3].filter((x) => x !== dim).map((x) => `$\\dim E_{${l}}(A) = ${x}$`),
+      'Théorème du rang : $\\dim \\ker(A - \\lambda I_3) = 3 - \\mathrm{rg}(A - \\lambda I_3)$.',
+      `Écris la matrice $${this._L23_sh('A', l, 'I_3').slice(1, -1)}$ et compte ses lignes indépendantes.`,
+      `$${this._L23_sh('A', l, 'I_3').slice(1, -1)} = ${this._L2_pm([[0, a, b], [0, 0, c], [0, 0, m - l]])}$. ${a === 0 ? `Ses trois lignes sont proportionnelles à $(0, 0, 1)$ : rang $1$` : `La première et la dernière ligne sont indépendantes (le coefficient $${a}$ est non nul), et la deuxième est combinaison de la troisième : rang $2$`}, donc $\\dim E_{${l}}(A) = 3 - ${3 - dim} = ${dim}$${dim === 2 ? ' ; ici $A$ est diagonalisable.' : ', strictement inférieure à la multiplicité $2$ de la valeur propre : $A$ n\'est pas diagonalisable.'}`
+    );
+  },
+_L2RED1_trPow() {
+    const D = this._L2RED1_diagMat(3, 15);
+    const n = this.randInt(3, 5);
+    const ans = D.l1 ** n + D.l2 ** n;
+    const t = D.l1 + D.l2;
+    return this.makeMcq('L2-RED1', 4, "Trace d'une puissance par diagonalisation",
+      'Utiliser $A = PDP^{-1} \\Rightarrow A^n = PD^nP^{-1}$',
+      `Soit $A = ${this._L2_pm(D.A)}$. Calculer $\\mathrm{Tr}(A^{${n}})$.`,
+      `$\\mathrm{Tr}(A^{${n}}) = ${ans}$`,
+      [t ** n, n * t, (D.l1 * D.l2) ** n, (D.A[0][0] ** n + D.A[1][1] ** n), -ans].map((x) => `$\\mathrm{Tr}(A^{${n}}) = ${x}$`),
+      'Commence par diagonaliser $A$ : calcule ses valeurs propres.',
+      'Si $A = PDP^{-1}$, alors $A^n = PD^nP^{-1}$, et la trace est invariante par similitude.',
+      `$\\chi_A(X) = ${this.polyX([1, -t, D.l1 * D.l2], 'X')}$ a pour racines $${D.l1}$ et $${D.l2}$ (distinctes), donc $A = PDP^{-1}$ avec $D = \\mathrm{diag}(${D.l1}, ${D.l2})$. Alors $\\mathrm{Tr}(A^{${n}}) = \\mathrm{Tr}(D^{${n}}) = ${this.paren(D.l1)}^{${n}} + ${this.paren(D.l2)}^{${n}} = ${ans}$.`
+    );
+  },
+_L2RED1_pow() {
+    let D;
+    do { D = this._L2RED1_diagMat(2, 8); } while (Math.abs(D.l1) + Math.abs(D.l2) < 2);
+    const k = 3;
+    const A3 = this._L2_mul(this._L2_mul(D.A, D.A), D.A);
+    const f = A3.flat();
+    const T = (v) => `$(a ; b ; c ; d) = ${this._L23_tup(v)}$`;
+    const A = D.A.flat();
+    return this._L23_mcq('L2-RED1', 4, 'Puissance d\'une matrice diagonalisable',
+      'Calculer $A^k = PD^kP^{-1}$',
+      `Soit $A = ${this._L2_pm(D.A)}$. On note $A^{${k}} = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$. Donner $(a ; b ; c ; d)$.`,
+      T(f),
+      [T(A.map((x) => x ** 3)), T([f[0], f[2], f[1], f[3]]), T(A.map((x) => 3 * x)), T(f.map((x) => -x))],
+      'Diagonalise $A$ : $A = PDP^{-1}$ avec $D$ diagonale, puis $A^{3} = PD^{3}P^{-1}$ (ou calcule directement $A^2$ puis $A^3$).',
+      'Attention : on ne calcule pas une puissance de matrice coefficient par coefficient.',
+      `Valeurs propres : $${D.l1}$ et $${D.l2}$, $P = ${this._L2_pm(D.P)}$, $D^{3} = \\mathrm{diag}(${D.l1 ** 3}, ${D.l2 ** 3})$. Alors $A^{3} = PD^{3}P^{-1} = ${this._L2_pm(A3)}$ (on vérifie avec $A^2 = ${this._L2_pm(this._L2_mul(D.A, D.A))}$ puis $A^3 = A^2 A$).`,
+      `(${f.join(';')})`, 'Saisir les coefficients de A³ sous la forme (a;b;c;d).'
+    );
+  }
+});
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
+const U = window.MathsGenUtils;
+const R = (a, b) => U.randInt(a, b);
+const pick = (arr) => U.randChoice(arr);
+const D = (x, d = 4) => U.dec(x, d);
+function Q(chapterId, tier, title, skill, statement, answer, distractors, h1, h2, sol, exact, instruction) {
+    const q = U.makeMcq(chapterId, tier, title, skill, statement, answer, distractors, h1, h2, sol);
+    if (exact === null) q.keepMcq = true;
+    else if (exact !== undefined) {
+      q.exactAnswer = exact;
+      if (instruction) q.exactInstruction = instruction;
+    }
+    return U.applyExactPolicy(q, tier);
+  }
+const DEDICATED = {};
+const nz = (a, b) => U.randNonZero(a, b);
+const pm3 = (M) => `\\begin{pmatrix} ${M.map((r) => r.join(' & ')).join(' \\\\ ')} \\end{pmatrix}`;
+const opL = (i, k, j) => (k === 0 ? null : `$L_${i} \\leftarrow L_${i} ${k > 0 ? '-' : '+'} ${Math.abs(k) === 1 ? '' : Math.abs(k)}L_${j}$`);
+function traceDetDiag2(t, id) {
+    let a, b;
+    do { a = R(-5, 6); b = R(-5, 6); } while (a >= b);
+    const s = a + b, p = a * b;
+    const C = (x, y) => `$(${x} ; ${y})$`;
+    return Q(id, t, 'Trace et déterminant d\'une matrice diagonalisable', 'Relier la trace et le déterminant aux valeurs propres',
+      `Soit $A \\in \\mathcal{M}_2(\\mathbb{R})$ une matrice diagonalisable dont les valeurs propres sont $${a}$ et $${b}$. Donner $(\\operatorname{tr}(A) ; \\det(A))$.`,
+      C(s, p), [C(-s, p), C(s, -p), C(p, s), C(s, p + 1)],
+      '$A$ est semblable à la matrice diagonale de ses valeurs propres ; la trace et le déterminant sont invariants par similitude.',
+      `La trace est la somme des valeurs propres : ici $\\operatorname{tr}(A) = ${s}$.`,
+      a === 0 || b === 0
+        ? `$A = PDP^{-1}$ avec $D = \\begin{pmatrix} ${a} & 0 \\\\ 0 & ${b} \\end{pmatrix}$, donc $\\operatorname{tr}(A) = \\operatorname{tr}(D) = ${s}$ (somme des valeurs propres, dont l'une est nulle) et $\\det(A) = \\det(D) = 0$, puisque $0$ est valeur propre : $A$ n'est pas inversible.`
+        : `$A = PDP^{-1}$ avec $D = \\begin{pmatrix} ${a} & 0 \\\\ 0 & ${b} \\end{pmatrix}$, donc $\\operatorname{tr}(A) = \\operatorname{tr}(D) = ${a} + ${U.paren(b)} = ${s}$ et $\\det(A) = \\det(D) = ${U.paren(a)} \\times ${U.paren(b)} = ${p}$.`,
+      `(${s};${p})`, 'Saisir le couple (trace ; déterminant), par exemple (2;-6).');
+  }
+function basePivot3(t, id) {
+    const lie = Math.random() < 0.4;
+    let T, l21, l31, l32;
+    do {
+      T = [[1, R(-3, 3), R(-3, 3)], [0, nz(-3, 3), R(-3, 3)], [0, 0, lie ? 0 : nz(-3, 3)]];
+      l21 = R(-2, 2); l31 = R(-2, 2); l32 = R(-2, 2);
+    } while ((l21 === 0 && l31 === 0 && l32 === 0) || (T[0][2] === 0 && T[1][2] === 0 && T[2][2] === 0));
+    const M = [T[0], T[1].map((x, j) => x + l21 * T[0][j]), T[2].map((x, j) => x + l31 * T[0][j] + l32 * T[1][j])];
+    const inter = [T[0], T[1], T[2].map((x, j) => x + l32 * T[1][j])];
+    const col = (j) => `(${M.map((r) => r[j]).join(', ')})`;
+    const ops = [opL(2, l21, 1), opL(3, l31, 1)].filter(Boolean);
+    const ops1 = ops.join(' et ');
+    const op2 = opL(3, l32, 2);
+    const etapes = ops1
+      ? `${ops1} ${ops.length > 1 ? 'donnent' : 'donne'} $${pm3(inter)}$${op2 ? `, puis ${op2} donne $${pm3(T)}$` : ''}`
+      : `Les coefficients sous le premier pivot sont déjà nuls ; ${op2} donne $${pm3(T)}$`;
+    const oui = 'Oui : la matrice échelonnée a trois pivots non nuls, la famille est libre';
+    const non = 'Non : la matrice échelonnée a une ligne nulle, la famille est liée';
+    return Q(id, t, 'Base de $\\mathbb{R}^3$ par le pivot de Gauss', 'Échelonner pour décider si une famille de trois vecteurs est une base',
+      `Dans $\\mathbb{R}^3$, la famille $\\mathcal{F} = (u, v, w)$ avec $u = ${col(0)}$, $v = ${col(1)}$ et $w = ${col(2)}$ est-elle une base de $\\mathbb{R}^3$ ?`,
+      lie ? non : oui,
+      [lie ? oui : non, 'Non, car trois vecteurs ne peuvent jamais engendrer $\\mathbb{R}^3$', 'Elle est génératrice de $\\mathbb{R}^3$ mais non libre'],
+      'Trois vecteurs de $\\mathbb{R}^3$ forment une base si et seulement si la famille est libre, c\'est-à-dire si la matrice dont ils sont les colonnes est de rang $3$.',
+      `Échelonne la matrice dont les colonnes sont $u$, $v$, $w$ : commence par ${ops1 || op2}, puis compte les pivots non nuls.`,
+      `La matrice dont les colonnes sont $u$, $v$, $w$ est $${pm3(M)}$. ${etapes}.\n` + (lie
+        ? 'La dernière ligne est nulle : deux pivots seulement, la matrice est de rang $2$. La famille est liée : **ce n\'est pas une base** de $\\mathbb{R}^3$.'
+        : `Trois pivots non nuls ($1$, $${T[1][1]}$ et $${T[2][2]}$) : la matrice est de rang $3$ et la famille est libre. Comme elle compte $3 = \\dim \\mathbb{R}^3$ vecteurs, **c'est une base** de $\\mathbb{R}^3$.`),
+      null);
+  }
+function remplacer(q, de, vers) {
+    ['statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { if (typeof q[k] === 'string') q[k] = q[k].replace(de, vers); });
+    ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map((o) => (typeof o === 'string' ? o.replace(de, vers) : o)); });
+    return q;
+  }
+const RETOUCHES = {
+'veto-09': {
+      'Liberté d\'une famille de vecteurs sans composante nulle dans $\\mathbb{R}^3$': (q) => remplacer(remplacer(q, 'Libre, car le déterminant de la famille vaut 1', 'Libre, car les vecteurs sont deux à deux non colinéaires'), ' (et son déterminant est nul)', ''),
+      'Dimension d\'un sous-espace engendré': (q) => remplacer(q, /Le déterminant de \$\(u, v, w\)\$ vaut \$-?\d+ \\neq 0\$ : la famille est libre/, 'En échelonnant par le pivot de Gauss la matrice dont les colonnes sont $u$, $v$, $w$, on obtient trois pivots non nuls : la famille est de rang $3$ et libre'),
+      'Valeurs propres d\'une matrice triangulaire': (q) => {
+        remplacer(q, /\$XI_3 - A\$ est triangulaire (?:inférieure|supérieure)\./, '$\\lambda$ est valeur propre de $A$ si et seulement si $A - \\lambda I_3$ n\'est pas inversible.');
+        remplacer(q, 'Le déterminant d\'une matrice triangulaire est le produit de ses coefficients diagonaux.', '$A - \\lambda I_3$ est triangulaire : elle est inversible si et seulement si ses coefficients diagonaux sont tous non nuls.');
+        return remplacer(q, /\$\\chi_A\(X\) = [^$]*\$ : les valeurs propres/, '$A - \\lambda I_3$ n\'est pas inversible si et seulement si $\\lambda$ est égal à l\'un des coefficients diagonaux : les valeurs propres');
+      }
+    }
+};
+function sansChi(q) {
+    const DET = '\\det(A - \\lambda I_2)';
+    const enLambda = (c) => c.replace(/(\\[A-Za-z]+)|X(?![A-Za-z])/g, (m, cmd) => (cmd ? m : '\\lambda '));
+    const math = (s) => s.replace(/\$([^$]*)\$/g, (m, c) => {
+      if (/^X\^2[^$]*= 0$/.test(c)) return `$${enLambda(c)}$`;
+      if (!/\\chi_A/.test(c) || c === '\\chi_A') return m;
+      const r = enLambda(c.replace(/\\chi_A\(X\) = \\det\(XI_2 - A\)/g, DET).replace(/\\chi_A\(X\)/g, DET));
+      return `$${r}$`;
+    });
+    const texte = (s) => (typeof s !== 'string' ? s : math(s)
+      .replace(/\$\\chi_A\$/g, `le polynôme $${DET}$`)
+      .replace(/Polynôme caractéristique/g, `Polynôme $${DET}$`)
+      .replace(/le polynôme caractéristique/g, `le polynôme $${DET}$`)
+      .replace(/polynôme caractéristique/g, `polynôme $${DET}$`));
+    ['title', 'skill', 'statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { q[k] = texte(q[k]); });
+    ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map(texte); });
+    if (!/\\det\(A - \\lambda I_2\)/.test(q.statement)) q.statement = `On rappelle que $\\lambda$ est valeur propre de $A$ si et seulement si $${DET} = 0$.\n` + q.statement;
+    return q;
+  }
+if (RETOUCHES['veto-09']) ['Polynôme caractéristique d\'une matrice 2x2', 'Polynôme caractéristique d\'une matrice 2×2', 'Valeurs propres d\'une matrice 2×2',
+    'Valeurs propres d\'une matrice 2x2', 'Valeurs propres et polynôme caractéristique 2x2', 'Spectre d\'un polynôme en A',
+    'Critère de diagonalisabilité', 'Trace d\'une puissance par diagonalisation'].forEach((t) => { RETOUCHES['veto-09'][t] = sansChi; });
+const REMPLACES = {
+'veto-09': { 'Trace et déterminant d\'une matrice diagonalisable': traceDetDiag2, 'Base de $\\mathbb{R}^3$ et liberté sans composante nulle': basePivot3 }
+};
+const SOURCES = {
+'veto-09': { sup: ['L1-EV1', 'L1-APP', 'L2-RED1', 'capes-02'], lyc: [] }
+};
+const EXCLUDED = {
+'veto-09': /^(?:Symétrie vectorielle : trace et déterminant|Projecteur : trace et rang|Polynôme annulateur et puissances|Degré du polynôme minimal|Sous-espaces supplémentaires|Somme directe|Formule de Grassmann|Caractérisation algébrique des projecteurs|Caractérisation algébrique des symétries)|Cayley|polynôme annulateur|polynôme minimal|supplémentaire|somme directe|Grassmann/i
+};
+const AUTORISES = {};
+const AUTORISES_SET = {};
+Object.keys(AUTORISES).forEach((c) => { AUTORISES_SET[c] = new Set(AUTORISES[c]); });
+const DEDICATED_TIERS = {};
+const DED_WEIGHT = {};
+const STATIC_SHARE = { 1: 0.15, 2: 0.2, 3: 0.35, 4: 0.5 };
+const api = {
+    VETO_SOURCES: Object.assign({}, window.MathsGenerators.VETO_SOURCES, SOURCES),
+    _vetoGenerate(chapterId, tier) {
+      const t = Math.min(4, Math.max(1, parseInt(tier, 10) || 1));
+      if (Math.random() < (STATIC_SHARE[t] || 0)) return null;
+      const src = SOURCES[chapterId] || {};
+      const AG = window.MathsAdvancedGenerators;
+      const SD = window.MathsGenerators.SANTE_DEDICATED || {};
+      const pool = [];
+      if (DEDICATED[chapterId] && (!DEDICATED_TIERS[chapterId] || DEDICATED_TIERS[chapterId].includes(t))) {
+        const poids = DED_WEIGHT[chapterId] || 2;
+        for (let i = 0; i < poids; i++) pool.push(['ded', () => DEDICATED[chapterId](t, chapterId)]);
+      }
+      if (AG) {
+        (src.sup || []).forEach((s) => pool.push(['sup', () => AG.generate(s, t)]));
+        if (t <= 2) (src.lyc || []).forEach((s) => pool.push(['lyc', () => AG.generate(s, t + 1)]));
+      }
+      (src.sante || []).filter((s) => SD[s]).forEach((s) => pool.push(['ded', () => SD[s](Math.min(4, t + 1), chapterId)]));
+      if (!pool.length) return null;
+      const exclu = EXCLUDED[chapterId];
+      let kind, q = null;
+      for (let essai = 0; essai < 40; essai++) {
+        const [k, fn] = pick(pool);
+        kind = k;
+        try {
+          q = fn();
+        } catch (e) {
+          q = null;
+        }
+        if (!q || !q.statement) return null;
+        const remplace = REMPLACES[chapterId] && REMPLACES[chapterId][q.title];
+        if (remplace) {
+          q = remplace(t, chapterId);
+          kind = 'ded';
+          break;
+        }
+        if ((k === 'sup' || k === 'lyc') && AUTORISES_SET[chapterId] && !AUTORISES_SET[chapterId].has(q.title)) {
+          q = null;
+          continue;
+        }
+        if (!exclu || !exclu.test([q.title, q.skill, q.statement, q.hint1, q.hint2, q.solution].concat(q.options || []).join(' '))) break;
+        q = null;
+      }
+      if (!q) return null;
+      const retouche = kind !== 'ded' && RETOUCHES[chapterId] && RETOUCHES[chapterId][q.title];
+      if (retouche) q = retouche(q);
+      q.chapterId = chapterId;
+      q.tier = t;
+      q.id = `${chapterId}-${kind}-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+      return q;
+    }
+  };
+Object.keys(SOURCES).forEach((id) => {
+    api['generate' + id] = function (tier) {
+      return api._vetoGenerate(id, tier);
+    };
+  });
+Object.assign(window.MathsGenerators, api);
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["veto-09"] = true;

@@ -1,0 +1,375 @@
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/lyceeFigures2nde.js : ne pas modifier.
+window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
+_x1A5rang(tier) {
+    const a = this.randInt(2, 7) * this.randChoice([-1, 1]); const b = this.randInt(-20, 20); const n = this.randInt(5, 40);
+    const v = a * n + b;
+    const un = this.polyX([a, b], 'n');
+    return this.makeExact('1A5', tier, 'Rang d\'un terme d\'une suite explicite',
+      'Exploiter la définition explicite d\'une suite',
+      `La suite $(u_n)$ est définie pour tout entier naturel $n$ par $u_n = ${un}$. Pour quel entier $n$ a-t-on $u_n = ${v}$ ?`,
+      String(n),
+      'Résous l\'équation $u_n = ' + v + '$ d\'inconnue $n$, puis vérifie que la solution est un entier naturel.',
+      `$${un} = ${v}$ équivaut à $${a}n = ${v - b}$.`,
+      `$${un} = ${v} \\iff ${a}n = ${b === 0 ? v : `${v} ${b > 0 ? '-' : '+'} ${Math.abs(b)} = ${v - b}`} \\iff n = \\frac{${a < 0 ? b - v : v - b}}{${Math.abs(a)}} = ${n}$. C'est bien un entier naturel : $u_{${n}} = ${v}$.`,
+      { instruction: 'Saisir un nombre entier.' });
+  },
+_x1A5som(tier) {
+    const a = this.randNonZero(-2, 2); const b = this.randInt(-5, 5); const c = this.randInt(-6, 6);
+    const p = this.randInt(3, 4);
+    const u = (n) => a * n * n + b * n + c;
+    const vals = Array.from({ length: p + 1 }, (_, n) => u(n));
+    const S = vals.reduce((s, x) => s + x, 0);
+    const un = this.polyX([a, b, c], 'n') || '0';
+    return this.makeExact('1A5', tier, 'Somme des premiers termes d\'une suite',
+      'Calculer des termes d\'une suite définie explicitement',
+      `La suite $(u_n)$ est définie pour tout entier naturel $n$ par $u_n = ${un}$. Calculer $u_0 + u_1 + \\dots + u_{${p}}$.`,
+      String(S),
+      'Calcule chaque terme en remplaçant $n$ par $0$, $1$, $2$… puis additionne-les.',
+      `$u_0 = ${vals[0]}$ et $u_1 = ${vals[1]}$.`,
+      `${vals.map((x, n) => `$u_{${n}} = ${x}$`).join(', ')}. Donc $u_0 + \\dots + u_{${p}} = ${vals.filter((x) => x !== 0).map((x, i) => (i === 0 ? String(x) : this.paren(x))).join(' + ') || '0'} = ${S}$.`,
+      { instruction: 'Saisir un nombre entier.' });
+  },
+_x1A5prec(tier) {
+    const a = this.randChoice([2, 3, -2, 4, -3]); const b = this.randNonZero(-6, 6); const u0 = this.randInt(-5, 5);
+    const u1 = a * u0 + b; const u2 = a * u1 + b;
+    const rec = this.poly([[a, 'u_n'], [b, '']]);
+    return this.makeExact('1A5', tier, 'Retrouver un terme précédent',
+      'Exploiter une relation de récurrence',
+      `La suite $(u_n)$ vérifie $u_{n+1} = ${rec}$ pour tout entier naturel $n$, et $u_2 = ${u2}$. Calculer $u_0$.`,
+      String(u0),
+      'Utilise la relation avec $n = 1$ pour obtenir une équation d\'inconnue $u_1$, puis avec $n = 0$ pour trouver $u_0$.',
+      `$u_2 = ${this.poly([[a, 'u_1'], [b, '']])}$, donc $u_1 = ${a < 0 ? `\\frac{${b} - ${this.paren(u2)}}{${-a}}` : `\\frac{${u2} ${b > 0 ? '-' : '+'} ${Math.abs(b)}}{${a}}`} = ${u1}$.`,
+      `Avec $n = 1$ : $${u2} = ${this.poly([[a, 'u_1'], [b, '']])}$, donc $u_1 = \\frac{${a < 0 ? b - u2 : u2 - b}}{${Math.abs(a)}} = ${u1}$. Avec $n = 0$ : $${u1} = ${this.poly([[a, 'u_0'], [b, '']])}$, donc $u_0 = \\frac{${a < 0 ? b - u1 : u1 - b}}{${Math.abs(a)}} = ${u0}$.`,
+      { instruction: 'Saisir un nombre entier.' });
+  },
+_x1A5min(tier) {
+    const b = this.randInt(5, 16); const c = this.randInt(-10, 30);
+    const n0 = Math.floor(b / 2);
+    const m = n0 * n0 - b * n0 + c;
+    const un = this.polyX([1, -b, c], 'n');
+    const two = b % 2 === 1;
+    return this.makeExact('1A5', tier, 'Plus petit terme d\'une suite',
+      'Étudier le sens de variation d\'une suite à l\'aide de $u_{n+1} - u_n$',
+      `La suite $(u_n)$ est définie pour tout entier naturel $n$ par $u_n = ${un}$. Déterminer la plus petite valeur prise par les termes de la suite.`,
+      String(m),
+      'Étudie le signe de $u_{n+1} - u_n$ pour savoir quand la suite décroît, puis quand elle croît.',
+      `$u_{n+1} - u_n = (n + 1)^2 - ${b}(n + 1) - n^2 + ${b}n = 2n + 1 - ${b} = 2n - ${b - 1}$.`,
+      `$u_{n+1} - u_n = 2n - ${b - 1}$. ${two ? `Cette différence est strictement négative pour $n < ${n0}$, nulle pour $n = ${n0}$ et strictement positive pour $n > ${n0}$ : la suite décroît jusqu'au rang $${n0}$, puis $u_{${n0 + 1}} = u_{${n0}}$, puis elle croît.` : `Cette différence est strictement négative pour $n \\le ${n0 - 1}$ et strictement positive pour $n \\ge ${n0}$ : la suite décroît jusqu'au rang $${n0}$, puis elle croît.`} Le plus petit terme est $u_{${n0}} = ${n0}^2 - ${b} \\times ${n0}${c === 0 ? '' : ` ${c < 0 ? '-' : '+'} ${Math.abs(c)}`} = ${m}$.`,
+      { instruction: 'Saisir un nombre entier.' });
+  },
+_x1A5var() {
+    const k = this.randInt(4, 15);
+    const c = this.randInt(-5, 5);
+    const n0 = Math.ceil((k - 1) / 2);
+    return this.makeExact('1A5', 3, 'Rang à partir duquel une suite croît',
+      'Étudier le sens de variation d\'une suite par le signe de $u_{n+1} - u_n$',
+      `Soit $u_n = ${this.polyX([1, -k, c], 'n')}$ pour tout $n \\in \\mathbb{N}$. À partir de quel rang $n_0$ a-t-on $u_{n+1} \\ge u_n$ pour tout $n \\ge n_0$ ? Donner le plus petit $n_0$.`,
+      String(n0),
+      'Calcule $u_{n+1} - u_n$ en fonction de $n$.',
+      '$(n + 1)^2 - n^2 = 2n + 1$.',
+      `$u_{n+1} - u_n = 2n + 1 - ${k} = ${this.polyX([2, 1 - k], 'n')}$, positif ou nul si et seulement si $n \\ge ${this.frac(k - 1, 2)}$. Le plus petit entier qui convient est $n_0 = ${n0}$.`,
+      { instruction: 'Saisir un nombre entier.' });
+  },
+_x1A5lim(tier = 2) {
+    const k = this.randInt(-9, 9);
+    const c = this.randInt(1, 9);
+    const p = this.randInt(1, 3);
+    const sg = this.randChoice([1, -1]);
+    const den = p === 1 ? 'n + 1' : `n^${p} + 1`;
+    const fr = `\\dfrac{${c}}{${den}}`;
+    const uTex = k === 0 ? `${sg > 0 ? '' : '-'}${fr}` : `${k} ${sg > 0 ? '+' : '-'} ${fr}`;
+    if (tier !== 4) {
+      return this.makeExact('1A5', tier, 'Conjecturer une limite',
+        'Conjecturer la limite éventuelle d\'une suite',
+        `Soit $u_n = ${uTex}$ pour tout $n \\in \\mathbb{N}$. En calculant des termes de rang élevé, conjecturer la limite de $(u_n)$.`,
+        String(k),
+        'Repère la partie de $u_n$ qui dépend de $n$ et cherche ce qu\'elle devient quand $n$ devient très grand.',
+        `Ici, que devient $${fr}$ quand $n$ devient très grand ? Calcule par exemple $u_{100}$ et $u_{1000}$.`,
+        `Quand $n$ devient grand, le dénominateur devient très grand, donc $${fr}$ se rapproche de $0$ : par exemple $u_{1000} \\approx ${this.dec(k + sg * c / (1000 ** p + 1), 6)}$. On conjecture que $(u_n)$ tend vers $${k}$.`,
+        { instruction: 'Saisir la valeur de la limite.' });
+    }
+    const m = this.randChoice([2, 3]);
+    const N = c * 10 ** m;
+    let n0 = 0;
+    while (n0 ** p < N) n0++;
+    const T = (v) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '\\,');
+    const pw = (v) => (p === 1 ? `${v}` : `${v}^${p}`);
+    const enc = p === 1 ? '' : ` Or $${pw(n0 - 1)} = ${T((n0 - 1) ** p)} < ${T(N)}$ et $${pw(n0)} = ${T(n0 ** p)} \\ge ${T(N)}$.`;
+    return this.makeExact('1A5', 4, 'Défi : limite conjecturée et seuil',
+      'Conjecturer une limite puis déterminer un rang à partir duquel les termes en sont proches',
+      `Soit $u_n = ${uTex}$ pour tout $n \\in \\mathbb{N}$.\n1. Conjecturer la limite $\\ell$ de la suite $(u_n)$.\n2. Déterminer le plus petit entier $n_0$ tel que, pour tout $n \\ge n_0$, $|u_n - \\ell| < 10^{-${m}}$.`,
+      `(${k};${n0})`,
+      'Conjecture d\'abord la limite en regardant ce que devient la fraction quand $n$ devient très grand. Écris ensuite l\'écart $|u_n - \\ell|$ et résous l\'inégalité « écart $< 10^{-' + m + '}$ » dans les entiers.',
+      `Ici, $|u_n - \\ell| = ${fr}$ : l'inégalité à résoudre est $${fr} < 10^{-${m}}$, c'est-à-dire $${den} > ${T(N)}$.`,
+      `1. Quand $n$ devient grand, $${fr}$ se rapproche de $0$ : on conjecture $\\ell = ${k}$.\n2. Pour tout $n$, $|u_n - ${this.paren(k)}| = ${fr}$, et $${fr} < 10^{-${m}} \\iff ${den} > ${c} \\times 10^{${m}} = ${T(N)} \\iff ${pw('n')} \\ge ${T(N)}$ ($n$ entier).${enc} Comme la fraction diminue quand $n$ augmente, l'inégalité reste vraie pour tout $n \\ge ${T(n0)}$ : $n_0 = ${T(n0)}$.`,
+      { instruction: 'Saisir (ℓ ; n0), par exemple (2;150).' });
+  },
+gen_1A5(tier) {
+    const xq = this._lyX('1A5', tier, [3, 2, 3, 2][tier - 1]);
+    if (xq) return xq;
+    const pr = (c, f) => (c === 1 ? String(f) : c === -1 ? `-${f}` : `${c} \\times ${f}`);
+    const tr = (c, f) => (c === 0 ? '' : ` ${c > 0 ? '+' : '-'} ${Math.abs(c) === 1 ? f : `${Math.abs(c)} \\times ${f}`}`);
+    if (tier === 1) {
+      const fam = this.randInt(0, 2);
+      const k = this.randInt(2, 6);
+      if (fam === 0) {
+        const a = this.randNonZero(-3, 3);
+        const b = this.randInt(-6, 6);
+        const c = this.randInt(-9, 9);
+        const v = a * k * k + b * k + c;
+        return this.makeMcq('1A5', 1, 'Calcul d\'un terme d\'une suite explicite',
+          "Remplacer $n$ par sa valeur dans $u_n = f(n)$",
+          `Soit la suite définie pour tout $n \\in \\mathbb{N}$ par $u_n = ${this.polyX([a, b, c], 'n')}$. Calculer $u_{${k}}$.`,
+          `$u_{${k}} = ${v}$`,
+          [`$u_{${k}} = ${a * (k - 1) ** 2 + b * (k - 1) + c}$`, `$u_{${k}} = ${a * (k + 1) ** 2 + b * (k + 1) + c}$`, `$u_{${k}} = ${2 * a * k + b * k + c}$`, `$u_{${k}} = ${v + 1}$`],
+          "Remplace $n$ par l'indice demandé.",
+          `Calcule $${pr(a, `${k}^2`)}${tr(b, k)}${this._1re_sg(c)}$ en respectant les priorités.`,
+          `$u_{${k}} = ${pr(a, k * k)}${tr(b, k)}${this._1re_sg(c)} = ${v}$.`
+        );
+      }
+      if (fam === 1) {
+        const a = this.randNonZero(-4, 5);
+        const b = this.randInt(-6, 6);
+        const c = this.randInt(1, 4);
+        const vs = this.frac(a * k + b, k + c);
+        return this.makeMcq('1A5', 1, 'Calcul d\'un terme d\'une suite explicite',
+          "Remplacer $n$ par sa valeur dans $u_n = f(n)$",
+          `Soit la suite définie pour tout $n \\in \\mathbb{N}$ par $u_n = \\frac{${this.polyX([a, b], 'n')}}{n + ${c}}$. Calculer $u_{${k}}$.`,
+          `$u_{${k}} = ${vs}$`,
+          [`$u_{${k}} = ${this.frac(a * (k + 1) + b, k + 1 + c)}$`, `$u_{${k}} = ${this.frac(a * k + b, k)}$`, `$u_{${k}} = ${this.frac(a * k - b, k + c)}$`, `$u_{${k}} = ${this.frac(a * (k - 1) + b, k - 1 + c)}$`],
+          "Remplace $n$ par l'indice demandé et simplifie la fraction.",
+          `$u_{${k}} = \\frac{${pr(a, k)}${this._1re_sg(b)}}{${k} + ${c}}$.`,
+          (() => {
+            const num = a * k + b, den = k + c;
+            const raw = num === 0 ? '0' : `${num < 0 ? '-' : ''}\\frac{${Math.abs(num)}}{${den}}`;
+            return `$u_{${k}} = \\frac{${pr(a, k)}${this._1re_sg(b)}}{${k} + ${c}} = ${raw}${raw === vs ? '' : ` = ${vs}`}$.`;
+          })()
+        );
+      }
+      const c = this.randNonZero(-3, 5);
+      const q = this.randChoice([2, 3]);
+      const b = this.randInt(-5, 5);
+      const v = c * q ** k + b;
+      return this.makeMcq('1A5', 1, 'Calcul d\'un terme d\'une suite explicite',
+        "Remplacer $n$ par sa valeur dans $u_n = f(n)$",
+        `Soit la suite définie pour tout $n \\in \\mathbb{N}$ par $u_n = ${c === 1 ? '' : c === -1 ? '-' : c + ' \\times '}${q}^n${this._1re_sg(b)}$. Calculer $u_{${k}}$.`,
+        `$u_{${k}} = ${v}$`,
+        [`$u_{${k}} = ${c * q * k + b}$`, `$u_{${k}} = ${(c * q) ** k + b}$`, `$u_{${k}} = ${c * q ** (k - 1) + b}$`, `$u_{${k}} = ${c * q ** (k + 1) + b}$`],
+        "Remplace $n$ par l'indice demandé ; la puissance est prioritaire sur la multiplication.",
+        c === 1 && b === 0 ? `$${q}^${k}$ est le produit de $${k}$ facteurs égaux à $${q}$.` : `$${q}^${k} = ${q ** k}$.`,
+        `$u_{${k}} = ${[`${pr(c, `${q}^${k}`)}${this._1re_sg(b)}`, `${pr(c, q ** k)}${this._1re_sg(b)}`, String(v)].filter((s, i, arr) => i === 0 || s !== arr[i - 1]).join(' = ')}$.`
+      );
+    }
+    if (tier === 2) {
+      const fam = this.randInt(0, 1);
+      if (fam === 0) {
+        const a = this.randChoice([2, 3, -1, -2, 2]);
+        const b = this.randNonZero(-5, 5);
+        const u0 = this.randInt(-4, 5);
+        const N = this.randInt(2, 3);
+        const t = [u0];
+        for (let i = 0; i < N; i++) t.push(a * t[i] + b);
+        const rec = this.poly([[a, 'u_n'], [b, '']]);
+        return this.makeMcq('1A5', 2, 'Suite définie par récurrence',
+          "Calculer les termes de proche en proche",
+          `Soit la suite définie par $u_0 = ${u0}$ et, pour tout $n \\in \\mathbb{N}$, $u_{n+1} = ${rec}$. Calculer $u_${N}$.`,
+          `$u_${N} = ${t[N]}$`,
+          [`$u_${N} = ${t[N - 1]}$`, `$u_${N} = ${a * N * u0 + b}$`, `$u_${N} = ${a * t[N - 1] - b}$`, `$u_${N} = ${t[N] + a}$`, `$u_${N} = ${a ** N * u0 + b}$`],
+          "Calcule d'abord $u_1$, puis utilise-le pour obtenir le terme suivant.",
+          `Commence par $u_1 = ${a === -1 ? (u0 === 0 ? '0' : `-${this.paren(u0)}`) : `${a} \\times ${this.paren(u0)}`} ${this.formatSign(b)}$.`,
+          t.slice(1).map((v, i) => `$u_${i + 1} = ${a === -1 ? (t[i] === 0 ? '0' : `-${this.paren(t[i])}`) : `${a} \\times ${this.paren(t[i])}`} ${this.formatSign(b)} = ${v}$`).join(', ') + '.'
+        );
+      }
+      const u0 = this.randInt(-3, 5);
+      const c = this.randInt(-3, 3);
+      const N = this.randInt(3, 4);
+      const t = [u0];
+      for (let i = 0; i < N; i++) t.push(t[i] + 2 * i + c);
+      const rec = this.poly([[1, 'u_n'], [2, 'n'], [c, '']]);
+      return this.makeMcq('1A5', 2, 'Suite récurrente dépendant de $n$',
+        "Calculer les termes de proche en proche",
+        `Soit la suite définie par $u_0 = ${u0}$ et, pour tout $n \\in \\mathbb{N}$, $u_{n+1} = ${rec}$. Calculer $u_${N}$.`,
+        `$u_${N} = ${t[N]}$`,
+        [`$u_${N} = ${t[N - 1]}$`, `$u_${N} = ${t[N] + 2}$`, `$u_${N} = ${u0 + N * c}$`, `$u_${N} = ${t[N] - 2 * N}$`],
+        "Attention : à chaque étape, $n$ prend la valeur de l'indice du terme précédent.",
+        `$u_1 = u_0 + 2 \\times 0 ${this.formatSign(c)} = ${t[1]}$.`.replace(' + 0 =', ' ='),
+        t.slice(1).map((v, i) => `$u_${i + 1} = ${t[i]} + 2 \\times ${i} ${this.formatSign(c)} = ${v}$`.replace(' + 0 =', ' =')).join(', ') + '.'
+      );
+    }
+    if (tier === 3) {
+      const fam = this.randInt(0, 2);
+      if (fam === 0) {
+        const a = this.randNonZero(-3, 3);
+        const b = this.randInt(-6, 6);
+        const c = this.randInt(-5, 5);
+        const ans = this.polyX([2 * a, a + b], 'n');
+        return this._xa([this.polyPlain([2 * a, a + b], 'n'), 'Écrire $u_{n+1} - u_n$ sous forme développée et réduite.', null, 'developpement'], '1A5', 3, 'Différence de deux termes consécutifs',
+          "Calculer $u_{n+1} - u_n$",
+          `Soit $u_n = ${this.polyX([a, b, c], 'n')}$ pour tout $n \\in \\mathbb{N}$. Exprimer $u_{n+1} - u_n$ en fonction de $n$.`,
+          `$u_{n+1} - u_n = ${ans}$`,
+          [`$u_{n+1} - u_n = ${this.polyX([2 * a, b], 'n')}$`, `$u_{n+1} - u_n = ${this.polyX([a, a + b], 'n')}$`, `$u_{n+1} - u_n = ${this.polyX([2 * a, a + b + c], 'n')}$`, `$u_{n+1} - u_n = ${this.polyX([2 * a, b - a], 'n')}$`],
+          "Écris $u_{n+1}$ en remplaçant $n$ par $n + 1$, puis développe.",
+          "$(n + 1)^2 = n^2 + 2n + 1$.",
+          `$u_{n+1} = ${a === 1 ? '' : a === -1 ? '-' : a}(n + 1)^2${b === 0 ? '' : ` ${b > 0 ? '+' : '-'} ${Math.abs(b) === 1 ? '' : Math.abs(b)}(n + 1)`}${c === 0 ? '' : ` ${this.formatSign(c)}`}$ ; après développement et soustraction, $u_{n+1} - u_n = ${a === 1 ? '' : a === -1 ? '-' : a}(2n + 1)${b === 0 ? '' : ` ${this.formatSign(b)}`} = ${ans}$.`
+        );
+      }
+      if (fam === 1) {
+        const sgn = this.randChoice([1, -1]);
+        const k = this.randInt(1, 5);
+        const c = this.randInt(1, 6);
+        const add = sgn > 0 ? `${this.coefStr(k, 'n^2')} + ${c}` : `\\frac{${c}}{n + ${k}}`;
+        const rec = sgn > 0 ? `u_n + ${add}` : `u_n - ${add}`;
+        const ans = sgn > 0 ? 'Strictement croissante' : 'Strictement décroissante';
+        const u0 = this.randInt(-5, 5);
+        return this._Tx(this.makeMcq('1A5', 3, 'Sens de variation d\'une suite récurrente',
+          "Étudier le signe de $u_{n+1} - u_n$",
+          `Soit $(u_n)$ définie par $u_0 = ${u0}$ et $u_{n+1} = ${rec}$ pour tout $n \\in \\mathbb{N}$. Quel est le sens de variation de $(u_n)$ ?`,
+          ans,
+          [sgn > 0 ? 'Strictement décroissante' : 'Strictement croissante', 'Constante', 'Ni croissante ni décroissante', 'Cela dépend de la valeur de $u_0$'],
+          "Calcule $u_{n+1} - u_n$ et étudie son signe.",
+          `$u_{n+1} - u_n = ${sgn > 0 ? add : '-' + add}$.`,
+          `Pour tout $n \\in \\mathbb{N}$, $u_{n+1} - u_n = ${sgn > 0 ? add : '-' + add}$, qui est strictement ${sgn > 0 ? 'positif' : 'négatif'}. La suite est donc ${ans.toLowerCase()}, quelle que soit la valeur de $u_0$.`
+        ), ans.toLowerCase(), 'Saisir le sens de variation en toutes lettres, par exemple « strictement décroissante ».', [sgn > 0 ? 'croissante' : 'décroissante']);
+      }
+      const c = this.randInt(1, 9);
+      const q = this.randChoice([2, 3, 5, 0.5, 0.8, 0.9, 1.5, 0.25]);
+      const ans = q > 1 ? 'Strictement croissante' : 'Strictement décroissante';
+      return this._Tx(this.makeMcq('1A5', 3, 'Sens de variation par le quotient',
+        "Comparer $\\frac{u_{n+1}}{u_n}$ à 1 pour une suite à termes strictement positifs",
+        `Soit $u_n = ${c} \\times ${this.dec(q)}^n$ pour tout $n \\in \\mathbb{N}$. Quel est le sens de variation de $(u_n)$ ?`,
+        ans,
+        [q > 1 ? 'Strictement décroissante' : 'Strictement croissante', 'Constante', 'Ni croissante ni décroissante'],
+        "Les termes sont strictement positifs : compare $\\frac{u_{n+1}}{u_n}$ à 1.",
+        `$\\frac{u_{n+1}}{u_n} = ${this.dec(q)}$.`,
+        `Pour tout $n$, $u_n > 0$ et $\\frac{u_{n+1}}{u_n} = ${this.dec(q)} ${q > 1 ? '>' : '<'} 1$, donc $u_{n+1} ${q > 1 ? '>' : '<'} u_n$ : la suite est ${ans.toLowerCase()}.`
+      ), ans.toLowerCase(), 'Saisir le sens de variation en toutes lettres, par exemple « strictement décroissante ».', [q > 1 ? 'croissante' : 'décroissante']);
+    }
+    const fam = this.randInt(0, 1);
+    if (fam === 0) {
+      const u0 = this.randInt(1, 9);
+      const q = this.randChoice([2, 3]);
+      const S = this.randInt(50, 5000);
+      let n = 0;
+      while (u0 * q ** n <= S) n++;
+      return this.makeMcq('1A5', 4, 'Recherche d\'un seuil',
+        "Déterminer le plus petit rang $n$ tel que $u_n > S$",
+        `Soit $u_n = ${u0} \\times ${q}^n$ pour tout $n \\in \\mathbb{N}$. Quel est le plus petit entier $n$ tel que $u_n > ${S}$ ?`,
+        `$n = ${n}$`,
+        [`$n = ${n - 1}$`, `$n = ${n + 1}$`, `$n = ${n + 2}$`, `$n = ${Math.max(0, n - 2)}$`],
+        "Calcule les termes successifs (ou utilise un algorithme de seuil).",
+        `$u_{${n - 1}} = ${u0 * q ** (n - 1)}$.`,
+        `$u_{${n - 1}} = ${u0 * q ** (n - 1)} \\le ${S}$ et $u_{${n}} = ${u0 * q ** n} > ${S}$. La suite étant croissante, le plus petit rang est $n = ${n}$.`
+      );
+    }
+    if (fam === 1) {
+      const u0 = this.randInt(100, 300);
+      const r = this.randInt(3, 9);
+      const S = this.randInt(0, u0 - 10);
+      let n = 0;
+      while (u0 - r * n >= S) n++;
+      return this.makeMcq('1A5', 4, 'Recherche d\'un seuil',
+        "Déterminer le plus petit rang $n$ tel que $u_n < S$",
+        `Soit $u_n = ${u0} - ${r}n$ pour tout $n \\in \\mathbb{N}$. Quel est le plus petit entier $n$ tel que $u_n < ${S}$ ?`,
+        `$n = ${n}$`,
+        [`$n = ${n - 1}$`, `$n = ${n + 1}$`, `$n = ${n + 2}$`, `$n = ${Math.floor((u0 - S) / r) - 1 === n ? n - 2 : Math.floor((u0 - S) / r) - 1}$`],
+        "Résous l'inéquation $u_n < S$ dans $\\mathbb{N}$.",
+        `$${u0} - ${r}n < ${S} \\iff n > ${this.frac(u0 - S, r)}$.`,
+        `$${u0} - ${r}n < ${S} \\iff ${r}n > ${u0 - S} \\iff n > ${this.frac(u0 - S, r)}$. Le plus petit entier qui convient est $n = ${n}$ (vérification : $u_{${n}} = ${u0 - r * n}$ et $u_{${n - 1}} = ${u0 - r * (n - 1)}$).`
+      );
+    }
+    return null;
+  }
+});
+window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
+window.MathsLyceeGenerators._LYX = Object.assign({
+'1A5': { 1: ['_x1A5rang', '_x1A5som'], 2: ['_x1A5lim', '_x1A5prec'], 3: ['_x1A5var'], 4: ['_x1A5lim', '_x1A5min'] }
+}, window.MathsLyceeGenerators._LYX);
+(function () {
+'use strict';
+const L = window.MathsLyceeGenerators;
+if (!L) return;
+const reg = (ch, tier, name) => {
+    const t = (L._LYX[ch] = L._LYX[ch] || {});
+    (t[tier] = t[tier] || []).push(name);
+  };
+const pt = (x, y) => `(${x} ; ${y})`;
+const par = (v) => (v < 0 ? `(${v})` : String(v));
+window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
+_g1A5walk(N) {
+      for (;;) {
+        const ks = [this.randInt(-3, 6)];
+        for (let i = 1; i < N; i++) ks.push(ks[i - 1] + this.randChoice([-3, -2, -1, 1, 2, 3]));
+        if (ks.every((k) => k >= -4 && k <= 9)) return ks;
+      }
+    },
+_g1A5lec() {
+      const step = this.randChoice([1, 1, 2, 5]);
+      const ks = this._g1A5walk(7);
+      const vals = ks.map((k) => k * step);
+      const fig = this._g1Nuage(vals, step);
+      const once = vals.map((v, n) => n).filter((n) => vals.filter((v) => v === vals[n]).length === 1 && n > 0);
+      if (once.length && Math.random() < 0.4) {
+        const n = this.randChoice(once);
+        return this.makeExact('1A5', 1, 'Lire un terme sur un nuage de points',
+          'Lire graphiquement les termes d\'une suite',
+          `On a représenté ci-dessous les premiers termes d'une suite $(u_n)$ par un nuage de points (axe des ordonnées gradué de $${step}$ en $${step}$).\n${fig}Parmi les termes représentés, pour quel rang $n$ a-t-on $u_n = ${vals[n]}$ ?`,
+          String(n),
+          'Le point de rang $n$ a pour coordonnées $(n ; u_n)$ : son abscisse est le rang, son ordonnée la valeur du terme.',
+          `Cherche le point d'ordonnée $${vals[n]}$, puis lis son abscisse.`,
+          `Le seul point du nuage d'ordonnée $${vals[n]}$ est le point $${pt(n, vals[n])}$. Donc $u_{${n}} = ${vals[n]}$ : l'entier cherché est $n = ${n}$.`,
+          { instruction: 'Saisir un nombre entier.' });
+      }
+      const n = this.randInt(1, 6);
+      return this.makeExact('1A5', 1, 'Lire un terme sur un nuage de points',
+        'Lire graphiquement les termes d\'une suite',
+        `On a représenté ci-dessous les premiers termes d'une suite $(u_n)$ par un nuage de points (axe des ordonnées gradué de $${step}$ en $${step}$).\n${fig}Lire la valeur de $u_{${n}}$.`,
+        String(vals[n]),
+        'Le point de rang $n$ a pour coordonnées $(n ; u_n)$ : son abscisse est le rang, son ordonnée la valeur du terme.',
+        `Repère le point d'abscisse $${n}$ (attention, le premier point est celui de rang $0$), puis lis son ordonnée.`,
+        `Le point d'abscisse $${n}$ est $${pt(n, vals[n])}$, donc $u_{${n}} = ${vals[n]}$.`,
+        { instruction: 'Saisir un nombre entier.' });
+    },
+_g1A5sens() {
+      const kind = this.randChoice(['inc', 'dec', 'V', 'A']);
+      const N = 7;
+      const step = this.randChoice([1, 2, 5]);
+      let ks;
+      let r = this.randInt(2, 4);
+      for (;;) {
+        const d = () => this.randChoice([1, 1, 2, 3]);
+        ks = [this.randInt(-3, 6)];
+        for (let i = 1; i < N; i++) {
+          const upNow = kind === 'inc' || (kind === 'V' && i > r) || (kind === 'A' && i <= r);
+          ks.push(ks[i - 1] + (upNow ? d() : -d()));
+        }
+        if (ks.every((k) => k >= -4 && k <= 10) && Math.max(...ks) - Math.min(...ks) <= 12) break;
+      }
+      const vals = ks.map((k) => k * step);
+      const fig = this._g1Nuage(vals, step);
+      const S = {
+        inc: 'La suite $(u_n)$ semble croissante.',
+        dec: 'La suite $(u_n)$ semble décroissante.',
+        V: `La suite $(u_n)$ semble décroissante jusqu'au rang $${r}$, puis croissante.`,
+        A: `La suite $(u_n)$ semble croissante jusqu'au rang $${r}$, puis décroissante.`
+      };
+      const good = S[kind];
+      const sol = {
+        inc: `Chaque point est plus haut que le précédent : $u_0 < u_1 < \\dots < u_{${N - 1}}$. La suite semble donc croissante.`,
+        dec: `Chaque point est plus bas que le précédent : $u_0 > u_1 > \\dots > u_{${N - 1}}$. La suite semble donc décroissante.`,
+        V: `Les points descendent de $u_0 = ${vals[0]}$ jusqu'à $u_{${r}} = ${vals[r]}$, puis remontent : $u_{${r}} < u_{${r + 1}} < \\dots$. La suite semble donc décroissante jusqu'au rang $${r}$, puis croissante.`,
+        A: `Les points montent de $u_0 = ${vals[0]}$ jusqu'à $u_{${r}} = ${vals[r]}$, puis redescendent : $u_{${r}} > u_{${r + 1}} > \\dots$. La suite semble donc croissante jusqu'au rang $${r}$, puis décroissante.`
+      }[kind];
+      return this._xa('keep', '1A5', 3, 'Sens de variation lu sur un nuage de points',
+        'Conjecturer le sens de variation d\'une suite à partir de sa représentation graphique',
+        `On a représenté ci-dessous les termes $u_0$ à $u_{${N - 1}}$ d'une suite $(u_n)$ (axe des ordonnées gradué de $${step}$ en $${step}$).\n${fig}Au vu de ces termes, quelle affirmation est exacte ?`,
+        good, Object.keys(S).filter((key) => key !== kind).map((key) => S[key]),
+        'Une suite est croissante si chaque terme est supérieur ou égal au précédent : $u_{n+1} \\ge u_n$.',
+        'Compare la hauteur de chaque point à celle du point précédent, en parcourant le nuage de gauche à droite.',
+        sol);
+    }
+});
+function fig(self, vals, step) { return self._g1Nuage(vals, step); }
+reg('1A5', 1, '_g1A5lec');
+reg('1A5', 3, '_g1A5sens');
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["1A5"] = true;

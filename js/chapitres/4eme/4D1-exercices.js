@@ -3,17 +3,38 @@ window.MathsGenerators.registerCollege({
 generate4D1(tier = 1, mastery = 0) {
     return this._h4_run('4D1', tier, mastery);
   },
+_h4_figStat(W, H, label, inner, maxW = 360) {
+    return `<div class="geo-figure-wrapper" style="text-align:center; margin:0.85rem auto;"><svg class="geo-svg-figure" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="max-width:${maxW}px; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}">${inner}</svg></div>\n`;
+  },
+_h4_svgPie(parts) {
+    const W = 420, H = 236, cx = 210, cy = 118, r = 82, C = ['#2563eb', '#f59e0b', '#10b981', '#db2777', '#7c3aed'];
+    const P = (a, R) => [cx + R * Math.sin(a * Math.PI / 180), cy - R * Math.cos(a * Math.PI / 180)];
+    let inner = '', lab = '', a = 0;
+    parts.forEach((p, i) => {
+      const [x1, y1] = P(a, r), [x2, y2] = P(a + p.d, r), [lx, ly] = P(a + p.d / 2, r + 10), dx = lx - cx;
+      inner += `<path d="M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${p.d > 180 ? 1 : 0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z" fill="${C[i % C.length]}" fill-opacity="0.7" stroke="var(--text-main, #334155)" stroke-width="1.2"/>`;
+      lab += this._h5_tx(lx, ly + 4, p.t, { anchor: Math.abs(dx) < 4 ? 'middle' : dx > 0 ? 'start' : 'end', size: 12 });
+      a += p.d;
+    });
+    return this._h4_figStat(W, H, `Diagramme circulaire. ${parts.map(p => p.t).join(' ; ')}.`, inner + lab, 380);
+  },
+_h4_svgBatons(v, e, xLabel, yLabel = 'Effectif') {
+    const W = 360, H = 240, ml = 40, mr = 16, mt = 26, mb = 46, top = Math.max(...e), y0 = H - mb;
+    const Y = n => y0 - n * (H - mb - mt) / top, step = v.length > 1 ? (W - ml - mr - 52) / (v.length - 1) : 0, X = i => ml + 26 + i * step;
+    let inner = '';
+    for (let n = 0; n <= top; n++) inner += this._h5_ln(ml, Y(n), W - mr, Y(n), { stroke: 'var(--border-color, #cbd5e1)', w: 0.8 }) + this._h5_tx(ml - 6, Y(n) + 4, n, { anchor: 'end', size: 11, weight: 500 });
+    inner += this._h5_ln(ml, y0, W - mr, y0) + this._h5_ln(ml, y0, ml, mt - 8);
+    v.forEach((x, i) => { inner += this._h5_ln(X(i), y0, X(i), Y(e[i]), { stroke: '#2563eb', w: 6 }) + this._h5_ln(X(i), y0, X(i), y0 + 4, { w: 1.2 }) + this._h5_tx(X(i), y0 + 18, x, { size: 12 }); });
+    inner += this._h5_tx(ml - 4, 14, yLabel, { anchor: 'start', size: 12 }) + this._h5_tx((ml + W - mr) / 2, H - 8, xLabel, { size: 12 });
+    return this._h4_figStat(W, H, `Diagramme en bâtons. ${v.map((x, i) => `${x} : effectif ${e[i]}`).join(' ; ')}.`, inner);
+  },
 _h4_base4D1(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
-      // Palier 1 : Socle (Moyenne simple de 4 ou 5 valeurs, ou note cible manquante)
       const subType = this.randChoice(['moyenne_4', 'moyenne_5', 'note_cible']);
-
       if (subType === 'moyenne_4') {
         const avg = this.randInt(10, 15);
         const vals = [avg - 3, avg - 1, avg + 1, avg + 3];
-
         return {
           chapterId: '4D1',
           tier: 1,
@@ -44,7 +65,6 @@ _h4_base4D1(tier = 1, mastery = 0) {
           n1 = this.randInt(target - 4, target - 1);
           n2 = this.randInt(target, target + 3);
           n3 = this.randInt(target - 3, target + 2);
-          // (n1 + n2 + n3 + x) / 4 = target => x = 4*target - (n1+n2+n3), note comprise entre 0 et 20
           x = 4 * target - (n1 + n2 + n3);
         } while (x < 0 || x > 20 || Math.max(n1, n2, n3) > 20);
         return {
@@ -59,9 +79,7 @@ _h4_base4D1(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 2) {
-      // Palier 2 : Guidé (Moyenne pondérée notes/effectifs ou devoirs avec coefficients)
       const subType = this.randChoice(['ponderee_effectifs', 'coefficients']);
-
       if (subType === 'ponderee_effectifs') {
         const n1 = this.randInt(8, 11);
         const n2 = this.randInt(12, 14);
@@ -71,7 +89,6 @@ _h4_base4D1(tier = 1, mastery = 0) {
         const e3 = 10 - (e1 + e2);
         const totalPoints = n1 * e1 + n2 * e2 + n3 * e3;
         const avg = (totalPoints / 10).toFixed(1).replace('.0', '');
-
         return {
           chapterId: '4D1',
           tier: 2,
@@ -88,10 +105,9 @@ _h4_base4D1(tier = 1, mastery = 0) {
         const note3 = this.randInt(12, 18);
         const c1 = 1;
         const c2 = 2;
-        const c3 = 2; // total coeff = 5
+        const c3 = 2;
         const totalPoints = note1 * c1 + note2 * c2 + note3 * c3;
         const avg = (totalPoints / 5).toFixed(1).replace('.0', '');
-
         return {
           chapterId: '4D1',
           tier: 2,
@@ -104,16 +120,13 @@ _h4_base4D1(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 3) {
-      // Palier 3 : Brevet (Probabilité urne, dé ou jeu de cartes)
       const subType = this.randChoice(['urne', 'de_6', 'cartes']);
-
       if (subType === 'urne') {
         const r = this.randInt(3, 7);
         const b = this.randInt(4, 8);
         const v = this.randInt(2, 5);
         const tot = r + b + v;
         const [sN, sD] = this.simplifyFraction(r, tot);
-
         return {
           chapterId: '4D1',
           tier: 3,
@@ -169,8 +182,6 @@ _h4_base4D1(tier = 1, mastery = 0) {
         };
       }
     } else {
-      // Palier 4 : Défi (Fréquence en pourcentage et effectif total manquant)
-      // Un groupe a N personnes au total. Il y a E sportifs, ce qui représente P%.
       let N, P;
       do {
         P = this.randChoice([5, 10, 12, 15, 20, 25, 30, 35, 40, 45, 60, 75]);
@@ -178,7 +189,6 @@ _h4_base4D1(tier = 1, mastery = 0) {
       } while ((N * P) % 100 !== 0);
       const E = (N * P) / 100;
       const club = this.randChoice(['natation', 'football', 'basket', 'judo', 'tennis de table', 'athlétisme', 'escalade', 'handball']);
-
       return {
         chapterId: '4D1',
         tier: 4,
@@ -194,7 +204,7 @@ _h4_base4D1(tier = 1, mastery = 0) {
 _h4_fams4D1(t) {
     const Q = o => this._h4_Q('4D1', t, o);
     const fd = v => this.formatDecimal(v);
-    const rep = v => this.formatDecimal(v, { text: true }); // réponse attendue en écriture française (les fiches l'affichent telle quelle)
+    const rep = v => this.formatDecimal(v, { text: true });
     const L = a => a.map(x => fd(x)).join(' ~;~ ');
     const sorted = a => [...a].sort((x, y) => x - y);
     const med = a => { const s = sorted(a), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
@@ -202,7 +212,6 @@ _h4_fams4D1(t) {
     const ETE = 'L\'**étendue** d\'une série est la différence entre la plus grande et la plus petite valeur : elle mesure la dispersion des valeurs.';
     const POND = 'Moyenne pondérée : $\\bar{x} = \\frac{\\text{somme des (valeur} \\times \\text{coefficient)}}{\\text{somme des coefficients}}$.';
     const ctxs = [['temps (en min) mis par des élèves pour rentrer chez eux', 'min'], ['nombres de SMS envoyés dans la journée par des amis', ''], ['tailles (en cm) de plants de tomates', 'cm'], ['points marqués par une équipe de basket lors de ses derniers matchs', '']];
-    // Diagrammes circulaires : les effectifs totaux divisent 360, donc tous les angles sont entiers (secteurs d'au moins 36°)
     const SEC = [
       { h: 'Moyen de transport', t: 'leur moyen de transport pour venir au collège', c: ['Bus', 'Vélo', 'À pied', 'Voiture'] },
       { h: 'Sport préféré', t: 'leur sport préféré', c: ['Football', 'Natation', 'Danse', 'Judo'] },
@@ -217,7 +226,6 @@ _h4_fams4D1(t) {
       return { s, N, c, e, d: e.map(x => x * 360 / N) };
     };
     const disque = (c, d, masque = -1) => this._h4_svgPie(c.map((x, i) => ({ t: `${x} : ${i === masque ? '?' : `${d[i]}°`}`, d: d[i] })));
-    // Diagrammes en bâtons : valeurs consécutives, effectifs lus sur l'axe vertical
     const BAT = [
       { q: 'la pointure des', x: 'Pointure', v0: () => this.randInt(36, 38) },
       { q: 'la note sur 10 obtenue à une interrogation par les', x: 'Note sur 10', v0: () => this.randInt(3, 5) },
@@ -559,5 +567,12 @@ _h4_fams4D1(t) {
       ]
     };
     return T[t];
+  },
+_h5_tx(x, y, s, o = {}) {
+    return `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" text-anchor="${o.anchor || 'middle'}" font-family="system-ui, -apple-system, sans-serif" font-size="${o.size || 12}" font-weight="${o.weight || 600}" fill="${o.fill || 'var(--text-main, #0f172a)'}">${s}</text>`;
+  },
+_h5_ln(x1, y1, x2, y2, o = {}) {
+    return `<line x1="${(+x1).toFixed(1)}" y1="${(+y1).toFixed(1)}" x2="${(+x2).toFixed(1)}" y2="${(+y2).toFixed(1)}" stroke="${o.stroke || 'var(--text-main, #334155)'}" stroke-width="${o.w || 1.6}"${o.dash ? ` stroke-dasharray="${o.dash}"` : ''}/>`;
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["4D1"] = true;

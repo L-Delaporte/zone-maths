@@ -5,11 +5,8 @@ generate5G4(tier = 1, mastery = 0) {
   },
 _h5_old5G4(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
-      // Palier 1 : Socle (trois longueurs ne suffisent pas toujours, périmètre) ; l'inégalité triangulaire n'est pas nommée
       const subType = this.randChoice(['constructible', 'perimetre', 'points_alignes']);
-
       if (subType === 'constructible') {
         const a = this.randInt(4, 18);
         const b = this.randInt(4, 18);
@@ -18,7 +15,6 @@ _h5_old5G4(tier = 1, mastery = 0) {
         const maxSide = Math.max(a, b, c);
         const sumOthers = a + b + c - maxSide;
         const actualCan = maxSide < sumOthers;
-
         const [p1, p2] = [a, b, c].sort((x, y) => x - y);
         const correct = actualCan
           ? `Oui : les deux petites longueurs mises bout à bout ($${p1} + ${p2} = ${sumOthers}$ cm) dépassent la plus grande ($${maxSide}$ cm)`
@@ -32,7 +28,6 @@ _h5_old5G4(tier = 1, mastery = 0) {
           `Oui : le grand côté ($${maxSide}$ cm) est plus court que le périmètre`,
           `On ne peut pas savoir sans tracer la figure`
         ];
-
         return this._h5_mcq({
           chapterId: '5G4',
           tier: 1,
@@ -82,9 +77,7 @@ _h5_old5G4(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 2) {
-      // Palier 2 : Guidé (Droites remarquables : médiatrices, hauteurs, médianes et points de concours)
       const subType = this.randChoice(['mediatrice_def', 'cercle_circonscrit', 'hauteur_def', 'orthocentre_def', 'mediane_def', 'centre_gravite_def']);
-
       if (subType === 'mediatrice_def') {
         return {
           chapterId: '5G4',
@@ -195,9 +188,7 @@ _h5_old5G4(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 3) {
-      // Palier 3 : Approfondissement (Aire du triangle : A = base * hauteur / 2)
       const subType = this.randChoice(['aire_std', 'aire_rectangle', 'retro_calcul']);
-
       if (subType === 'aire_std') {
         const b = this.randChoice([6, 8, 10, 12, 14, 16, 18, 20, 22, 24]);
         const h = this.randInt(3, 15);
@@ -242,8 +233,6 @@ _h5_old5G4(tier = 1, mastery = 0) {
         };
       }
     } else {
-      // Palier 4 : Défi (Double calcul d'aire pour trouver une deuxième hauteur)
-      // Aire = (b1 * h1)/2 = (b2 * h2)/2  => h2 = (b1 * h1) / b2
       const configs = [
         { b1: 10, h1: 6, b2: 12, h2: 5 },
         { b1: 8, h1: 9, b2: 12, h2: 6 },
@@ -266,7 +255,6 @@ _h5_old5G4(tier = 1, mastery = 0) {
       ];
       const cfg = this.randChoice(configs);
       const aire = (cfg.b1 * cfg.h1) / 2;
-
       return {
         chapterId: '5G4',
         tier: 4,
@@ -285,7 +273,6 @@ _h5_cfg5G4() {
     const DR = "**Droites remarquables** : la **médiatrice** d'un segment est la droite perpendiculaire à ce segment en son milieu ; la **hauteur** issue d'un sommet passe par ce sommet et est perpendiculaire au côté opposé ; la **médiane** issue d'un sommet passe par ce sommet et par le milieu du côté opposé.";
     const AIR = "**Aire d'un triangle** : $\\mathcal{A} = \\dfrac{\\text{base} \\times \\text{hauteur relative à cette base}}{2}$.";
     return {
-      // Palier 2 : les six définitions figées de l'ancien générateur sont remplacées par la famille droites_vocab
       old: [2, 0, 2, 1],
       h1: [
         [/Triangle possible/, "Repère la plus grande longueur, puis additionne les deux autres."],
@@ -312,24 +299,69 @@ _h5_cfg5G4() {
         1: ['mediatrice_dist', 'aire_simple', 'droites_vocab', 'codage_lecture'],
         2: ['cercle_circ', 'droite_fig', 'mediatrice_dist', 'droites_vocab', 'codage_figure', 'hauteur_ext', 'justif_droite', 'codage_lecture', 'codage_lecture'],
         3: ['aire_tri_fig', 'aire_composee', 'constat_arcs', 'mediane_preuve'],
-        // ineg_pal (hors programme, signalé « Pour aller plus loin ») garde un poids faible : le reste du palier porte sur les notions au programme
         4: ['aire_composee2', 'ineg_pal', 'mediane_aire', 'mediane_double', 'mediane_aire', 'mediane_double']
       }
     };
+  },
+_h5_triH(xA, o = {}) {
+    const B = [60, 170], C = [260, 170], A = [xA, 40], H = [xA, 170];
+    let s = '';
+    const gauche = xA < B[0], droite = xA > C[0];
+    if (gauche) s += this._h5_ln(xA - 10, 170, B[0], 170, { dash: '4 3', w: 1.2 });
+    if (droite) s += this._h5_ln(C[0], 170, xA + 10, 170, { dash: '4 3', w: 1.2 });
+    s += `<polygon points="${A.join(',')} ${B.join(',')} ${C.join(',')}" fill="rgba(37,99,235,0.08)" stroke="#1d4ed8" stroke-width="1.8"/>`;
+    s += this._h5_tx(A[0], A[1] - 8, 'A') + (gauche ? this._h5_tx(B[0] + 2, B[1] + 16, 'B') : this._h5_tx(B[0] - 10, B[1] + 6, 'B')) + (droite ? this._h5_tx(C[0] - 2, C[1] + 16, 'C') : this._h5_tx(C[0] + 10, C[1] + 6, 'C'));
+    const sq = (x, y, dir) => `<path d="M ${x + 9 * dir} ${y} L ${x + 9 * dir} ${y - 9} L ${x} ${y - 9}" fill="none" stroke="#334155" stroke-width="1"/>`;
+    if (o.line === 'hauteur' || o.lab) { s += this._h5_ln(A[0], A[1], H[0], H[1], { dash: '5 3', stroke: '#dc2626', w: 1.6 }) + sq(H[0], H[1], xA > 160 ? -1 : 1) + this._h5_tx(H[0], H[1] + 16, 'H', { size: 11 }); }
+    if (o.line === 'mediane') { const I = [(B[0] + C[0]) / 2, 170]; s += this._h5_ln(A[0], A[1], I[0], I[1], { stroke: '#dc2626', w: 1.6 }) + this._h5_tx(I[0], I[1] + 16, 'I', { size: 11 }); s += this._h5_ln((B[0] + I[0]) / 2, 165, (B[0] + I[0]) / 2, 175) + this._h5_ln((C[0] + I[0]) / 2, 165, (C[0] + I[0]) / 2, 175); }
+    if (o.line === 'mediatrice') { const I = [(B[0] + C[0]) / 2, 170]; s += this._h5_ln(I[0], 190, I[0], 20, { stroke: '#dc2626', w: 1.6 }) + sq(I[0], 170, 1) + this._h5_tx(I[0] - 9, I[1] + 16, 'I', { size: 11 }); s += this._h5_ln((B[0] + I[0]) / 2, 165, (B[0] + I[0]) / 2, 175) + this._h5_ln((C[0] + I[0]) / 2, 165, (C[0] + I[0]) / 2, 175); }
+    if (o.lab) {
+      const hx = droite ? xA + 6 : gauche ? xA - 6 : xA + (xA > 160 ? -24 : 24);
+      const bx = Math.abs(xA - 160) < 26 ? (xA < 160 ? xA + 60 : xA - 60) : 160;
+      s += this._h5_tx(bx, 194, o.lab.base, { size: 12, fill: '#1d4ed8' }) + this._h5_tx(hx, 120, o.lab.h, { size: 12, fill: '#dc2626', anchor: droite ? 'start' : gauche ? 'end' : 'middle' });
+      if (o.lab.side) {
+        const G = [(A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3], M = [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2];
+        const dx = M[0] - G[0], dy = M[1] - G[1], n = Math.hypot(dx, dy) || 1;
+        const off = droite ? -30 : 24;
+        s += this._h5_tx(M[0] + off * dx / n, M[1] + off * dy / n + 4, o.lab.side, { size: 12 });
+      }
+    }
+    return this._h5_svg(340, 205, s);
+  },
+_h5_triC(xA, n, o = {}) {
+    const B = [60, 170], C = [260, 170], A = [xA, 40], H = [xA, 170], I = [160, 170];
+    const sq = (x, y, dir) => `<path d="M ${x + 9 * dir} ${y} L ${x + 9 * dir} ${y - 9} L ${x} ${y - 9}" fill="none" stroke="#334155" stroke-width="1"/>`;
+    const ticks = () => this._h5_ln((B[0] + I[0]) / 2, 165, (B[0] + I[0]) / 2, 175) + this._h5_ln((C[0] + I[0]) / 2, 165, (C[0] + I[0]) / 2, 175);
+    let s = '';
+    const gauche = o.h && xA < B[0], droite = o.h && xA > C[0];
+    if (gauche) s += this._h5_ln(xA - 10, 170, B[0], 170, { dash: '4 3', w: 1.2 });
+    if (droite) s += this._h5_ln(C[0], 170, xA + 10, 170, { dash: '4 3', w: 1.2 });
+    s += `<polygon points="${A.join(',')} ${B.join(',')} ${C.join(',')}" fill="rgba(37,99,235,0.08)" stroke="#1d4ed8" stroke-width="1.8"/>`;
+    s += this._h5_tx(A[0], A[1] - 8, n.A) + (gauche ? this._h5_tx(B[0] + 2, B[1] + 16, n.B) : this._h5_tx(B[0] - 10, B[1] + 6, n.B)) + (droite ? this._h5_tx(C[0] - 2, C[1] + 16, n.C) : this._h5_tx(C[0] + 10, C[1] + 6, n.C));
+    if (o.h) s += this._h5_ln(A[0], A[1], H[0], H[1], { dash: '5 3', stroke: '#dc2626', w: 1.6 }) + sq(H[0], H[1], xA > 160 ? -1 : 1) + this._h5_tx(H[0], H[1] + 16, n.H, { size: 11 });
+    if (o.m) s += this._h5_ln(A[0], A[1], I[0], I[1], { stroke: '#0891b2', w: 1.6 });
+    if (o.d) s += this._h5_ln(I[0], 192, I[0], 22, { stroke: '#d97706', w: 1.6 }) + sq(I[0], 170, -1) + this._h5_tx(I[0] + 12, 32, 'd', { size: 13, fill: '#d97706' });
+    if (o.n) {
+      const y0 = o.n.y, P = [I[0], y0];
+      const segs = [[A, B], [A, C], [P, B], [P, C], [[I[0], 22], [I[0], 192]]];
+      const free = (cx, by) => !segs.some(([U, V]) => { for (let k = 0; k <= 200; k++) { const x = U[0] + (V[0] - U[0]) * k / 200, y = U[1] + (V[1] - U[1]) * k / 200; if (x > cx - 8 && x < cx + 8 && y > by - 12 && y < by + 3) return true; } return false; });
+      const cand = [[I[0] + 13, y0 + 4], [I[0] - 13, y0 + 4], [I[0] + 13, y0 - 7], [I[0] - 13, y0 - 7], [I[0] + 13, y0 + 15], [I[0] - 13, y0 + 15], [I[0] + 22, y0 + 4], [I[0] - 22, y0 + 4]];
+      const pos = cand.find(([cx, by]) => free(cx, by)) || cand[0];
+      s += this._h5_ln(I[0], y0, B[0], B[1], { dash: '4 3', w: 1.1 }) + this._h5_ln(I[0], y0, C[0], C[1], { dash: '4 3', w: 1.1 }) + `<circle cx="${I[0]}" cy="${y0}" r="3" fill="#d97706"/>` + this._h5_tx(pos[0], pos[1], o.n.name, { size: 12 });
+    }
+    if (o.m || o.d) s += ticks() + (n.I ? this._h5_tx(o.d ? I[0] - 10 : I[0], I[1] + 16, n.I, { size: 11 }) : '');
+    return this._h5_svg(340, 205, s);
   },
 _h5_gen5G4(t, fam) {
     const R = (a, b, ex) => this.randInt(a, b, ex), N = x => this._h5_n(x);
     const AIR = "**Aire d'un triangle** : $\\mathcal{A} = \\dfrac{\\text{base} \\times \\text{hauteur relative à cette base}}{2}$.";
     const INEG = "**Inégalité triangulaire** : dans un triangle, la longueur de chaque côté est **strictement inférieure** à la somme des longueurs des deux autres côtés.";
     const DRT = "**Droites remarquables** : la **médiatrice** d'un segment est la droite perpendiculaire à ce segment en son milieu ; la **hauteur** issue d'un sommet passe par ce sommet et est perpendiculaire au côté opposé ; la **médiane** issue d'un sommet passe par ce sommet et par le milieu du côté opposé.";
-    // Noms de points tirés au hasard (lettres distinctes, sans O réservé aux centres)
     const pts = (n) => this.shuffle('ABCDEFGHIJKLMNPRSTUVXYZ'.split('')).slice(0, n);
-    // Pour aller plus loin (palier 4) : l'inégalité triangulaire, une seule famille tirée parmi deux
     if (fam === 'ineg_pal') return this._h5_gen5G4(t, this.randChoice(['ineg_max', 'ineg_intervalle']));
     if (fam === 'codage_figure') {
-      // Trois droites sur une même figure : seuls les codages distinguent hauteur, médiane et médiatrice
       const [K, L, M, H, I] = pts(5), ty = this.randChoice(['hauteur', 'mediane', 'mediatrice']);
-      const xA = this.randChoice([R(82, 98), R(122, 135), R(185, 198), R(222, 238)]); // pied de la hauteur loin du milieu et des codages
+      const xA = this.randChoice([R(82, 98), R(122, 135), R(185, 198), R(222, 238)]);
       const NOM = { hauteur: `la hauteur issue de $${K}$`, mediane: `la médiane issue de $${K}$`, mediatrice: `la médiatrice de $[${L}${M}]$` };
       const BON = { hauteur: `$(${K}${H})$`, mediane: `$(${K}${I})$`, mediatrice: 'la droite $d$' };
       return this._h5_mcq({
@@ -342,7 +374,6 @@ _h5_gen5G4(t, fam) {
       }, BON[ty], Object.keys(BON).filter(k => k !== ty).map(k => BON[k]).concat([`$(${K}${L})$`]));
     }
     if (fam === 'hauteur_ext') {
-      // Triangle qui a un angle obtus : pied de la hauteur en dehors du côté
       const [K, L, M, H] = pts(4), mode = this.randChoice(['saisie', 'saisie', 'ou', 'identifie']);
       const left = Math.random() < 0.5, xA = left ? R(22, 42) : R(278, 298), names = left ? { A: K, B: L, C: M, H } : { A: K, B: M, C: L, H };
       if (mode === 'ou') {
@@ -377,7 +408,6 @@ _h5_gen5G4(t, fam) {
       });
     }
     if (fam === 'justif_droite') {
-      // Justification à choisir : la bonne propriété pour les données de l'énoncé
       const [K, L, M, P] = pts(4), ty = this.randChoice(['mediane', 'hauteur', 'mediatrice', 'equidist']);
       const JUST = { mediane: 'Elle passe par un sommet et par le milieu du côté opposé', hauteur: 'Elle passe par un sommet et est perpendiculaire au côté opposé', mediatrice: 'Elle est perpendiculaire au segment en son milieu', equidist: 'Un point à égale distance des extrémités d\'un segment appartient à la médiatrice de ce segment' };
       const FAUX = {
@@ -413,7 +443,6 @@ _h5_gen5G4(t, fam) {
       }, JUST[ty], FAUX[ty]);
     }
     if (fam === 'codage_lecture') {
-      // Lecture d'un codage : le milieu n'est pas écrit dans l'énoncé, seule la figure l'indique
       const [K, L, M, I, Z] = pts(5), mode = this.randChoice(['double', 'demi', 'mediatrice']);
       const xA = this.randChoice([R(82, 98), R(122, 135), R(185, 198), R(222, 238)]), v = R(2, 12) + this.randChoice([0, 0, 0.5]);
       const names = { A: K, B: L, C: M, I };
@@ -452,7 +481,6 @@ _h5_gen5G4(t, fam) {
       });
     }
     if (fam === 'constat_arcs') {
-      // Constat de construction : le rayon cherché ou la position des arcs, sans nommer l'inégalité triangulaire
       const [E, F] = pts(2), mode = this.randChoice(['arcs', 'arcs', 'rayon']);
       if (mode === 'rayon') {
         const L = R(8, 16) + this.randChoice([0, 0.5]), r1 = R(3, Math.floor(L) - 3), r2 = L - r1;
@@ -480,7 +508,6 @@ _h5_gen5G4(t, fam) {
       }, TXT[kind], Object.keys(TXT).filter(k => k !== kind).map(k => TXT[k]).concat(['On ne peut pas savoir sans connaître un angle']));
     }
     if (fam === 'mediane_preuve') {
-      // Démonstration de la propriété de la médiane (bases de même longueur, même hauteur) : lettres tirées au hasard
       const [A, B, C, I] = pts(4), T1 = `$${A}${B}${I}$`, T2 = `$${A}${C}${I}$`, mode = this.randChoice(['justif', 'etape', 'affirme', 'reciproque']);
       if (mode === 'justif') {
         return this._h5_mcq({
@@ -524,7 +551,6 @@ _h5_gen5G4(t, fam) {
       });
     }
     if (fam === 'mediane_double') {
-      // Défi : la propriété de la médiane appliquée deux fois
       const [A, B, C, I, J] = pts(5), S = 4 * R(3, 25), S2 = S / 2, S4 = S / 4;
       return this._h5_q({
         title: 'Défi : deux médianes successives',
@@ -550,7 +576,6 @@ _h5_gen5G4(t, fam) {
       });
     }
     if (fam === 'droites_vocab') {
-      // Vocabulaire des droites remarquables, triangle et sommet tirés au hasard ; distracteurs = confusions typiques
       const [P, Q, S] = pts(3), tri = `$${P}${Q}${S}$`, side = `[${Q}${S}]`;
       const kind = this.randChoice(['hauteur', 'mediane', 'mediatrice']);
       const NOM = { hauteur: `la hauteur issue de $${P}$`, mediane: `la médiane issue de $${P}$`, mediatrice: `la médiatrice de $${side}$` };
@@ -562,7 +587,6 @@ _h5_gen5G4(t, fam) {
       const mode = this.randChoice(['def2nom', 'nom2def', 'equi', 'equi']);
       const H2 = DRT;
       if (mode === 'equi') {
-        // Point équidistant de deux sommets : piège classique « c'est le milieu »
         const M = pts(4).find(x => ![P, Q, S].includes(x));
         return this._h5_mcq({
           title: 'Droites remarquables : point équidistant',
@@ -575,7 +599,6 @@ _h5_gen5G4(t, fam) {
       }
       if (mode === 'def2nom') {
         const dist = Object.keys(NOM).filter(k => k !== kind).map(k => NOM[k]);
-        // Erreur typique : se tromper de sommet
         dist.push(kind === 'mediatrice' ? `la médiatrice de $[${P}${Q}]$` : kind === 'hauteur' ? `la hauteur issue de $${Q}$` : `la médiane issue de $${S}$`);
         return this._h5_mcq({
           title: 'Droites remarquables : nommer une droite',
@@ -587,7 +610,7 @@ _h5_gen5G4(t, fam) {
         }, NOM[kind], dist);
       }
       const dist = Object.keys(DEF).filter(k => k !== kind).map(k => DEF[k]);
-      dist.push(kind === 'hauteur' ? `la droite qui passe par $${P}$ et qui est parallèle à $(${Q}${S})$` : kind === 'mediane' ? `la droite qui passe par $${Q}$ et par le milieu de $[${P}${S}]$` : `la droite qui coupe $${side}$ en son milieu`); // définition incomplète (angle droit oublié)
+      dist.push(kind === 'hauteur' ? `la droite qui passe par $${P}$ et qui est parallèle à $(${Q}${S})$` : kind === 'mediane' ? `la droite qui passe par $${Q}$ et par le milieu de $[${P}${S}]$` : `la droite qui coupe $${side}$ en son milieu`);
       return this._h5_mcq({
         title: 'Droites remarquables : définition',
         statement: `Dans le triangle ${tri}, qu'appelle-t-on **${NOM[kind]}** ?`,
@@ -610,7 +633,6 @@ _h5_gen5G4(t, fam) {
       });
     }
     if (fam === 'cercle_circ') {
-      // Sens direct (rayon → diamètre) ou inverse (diamètre → distance au sommet), lettres et sommet tirés au hasard
       const half = Math.random() < 0.4, r = half ? R(5, 25) : R(3, 12) + this.randChoice([0, 0, 0.5]);
       const [A, B, C] = pts(3), [s1, s2] = this.shuffle([A, B, C]).slice(0, 2);
       const res = half ? r / 2 : 2 * r;
@@ -641,8 +663,6 @@ _h5_gen5G4(t, fam) {
       }, NAMES[ty], Object.keys(NAMES).filter(k => k !== ty).map(k => NAMES[k]).concat([ty === 'mediatrice' ? 'la médiatrice de [AB]' : 'la hauteur issue de B']));
     }
     if (fam === 'aire_tri_fig') {
-      // La longueur inutile AC doit rester compatible avec la position du pied H (AC² = AH² + HC²) :
-      // H dans [BC] impose HC < BC, H au-delà de B impose HC > BC, H au-delà de C laisse HC libre.
       const obt = Math.random() < 0.5, gauche = obt && Math.random() < 0.5, b = R(4, 12);
       const h = !obt && b === 4 ? R(3, 7) : R(3, 9), dmax = Math.hypot(b, h);
       const side = gauche ? Math.floor(dmax) + R(1, 3) : obt ? h + R(1, 4) : h + R(1, Math.min(4, Math.ceil(dmax) - 1 - h));
@@ -706,7 +726,6 @@ _h5_gen5G4(t, fam) {
         _v: { k: '5G4.max', a, b, dec }
       });
     }
-    // mediane_aire
     const b = 2 * R(3, 10), h = R(3, 12), A = b * h / 2;
     return this._h5_q({
       title: 'Défi : médiane et aires',
@@ -719,3 +738,4 @@ _h5_gen5G4(t, fam) {
     });
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["5G4"] = true;

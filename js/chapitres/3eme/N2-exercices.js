@@ -9,7 +9,6 @@ generateN2(tier = 1, mastery = 0) {
     });
   },
 _h3a_N2_lin(a, b) {
-    // « ax + b » entre parenthèses si besoin
     return this.formatPoly([a, b]);
   },
 _h3a_N2_askWord(deg) {
@@ -60,7 +59,6 @@ _h3a_N2_mono1(t) {
       };
     }
     const c = [this.randInt(-9, 9, [0]), this.randInt(-9, 9, [0]), this.randInt(-9, 9, [0]), this.randInt(-9, 9, [0])];
-    // termes : c0 x, c1, c2 x, c3
     const terms = [`${this.formatCoef(c[0])}x`, `${c[1] > 0 ? '+' : '-'} ${Math.abs(c[1])}`, `${c[2] > 0 ? '+' : '-'} ${Math.abs(c[2]) === 1 ? '' : Math.abs(c[2])}x`, `${c[3] > 0 ? '+' : '-'} ${Math.abs(c[3])}`];
     const m = c[0] + c[2], p = c[1] + c[3];
     return {
@@ -249,11 +247,8 @@ _h3a_N2_area4(t) {
   },
 _h3a_origN2(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
-      // Palier 1 : Socle (Simple distributivité, distributivité avec négatif, réduction de parenthèses, valeur numérique)
       const subType = this.randChoice(['distrib_pos', 'distrib_neg', 'reduc_sum', 'reduc_diff', 'eval_num']);
-
       if (subType === 'distrib_pos') {
         const k = this.randInt(2, 9);
         const a = this.randInt(2, 9);
@@ -396,12 +391,10 @@ _h3a_origN2(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 2) {
-      // Palier 2 : Guidé (Identités remarquables (x+a)^2, (x-a)^2, (x-a)(x+a), (ax+b)^2)
       const type = this.randChoice(['id1', 'id2', 'id3', 'id1_coeff', 'id3_coeff']);
       const b = this.randInt(2, 20);
       const b2 = b * b;
       const twoB = 2 * b;
-
       if (type === 'id1_coeff') {
         const a = this.randInt(2, 6);
         const cConst = this.randInt(1, 9);
@@ -518,22 +511,18 @@ _h3a_origN2(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 3) {
-      // Palier 3 : Brevet (Double distributivité ou (ax+b)^2 avec a >= 2)
       const a = this.randInt(2, 7);
       const b = this.randInt(1, 9);
       const c = this.randInt(2, 7);
       let d = this.randInt(1, 9);
-      // Éviter que coeffX = 0 pour ne pas confondre avec l'option sans terme en x
       while (b * c === a * d) {
         d = this.randInt(1, 9);
       }
-      // (ax + b)(cx - d) = (a*c)x^2 + (b*c - a*d)x - b*d
       const coeffX2 = a * c;
       const coeffX = b * c - a * d;
       const coeffConst = -(b * d);
       const correctStr = `$${this.formatPoly(coeffX2, coeffX, coeffConst)}$`;
       const wrongCoeffX2 = (a + c === coeffX2) ? (coeffX2 + 2) : (a + c);
-
       return {
         chapterId: 'N2',
         tier: 3,
@@ -557,22 +546,17 @@ _h3a_origN2(tier = 1, mastery = 0) {
         solution: `$$E = (${a}x \\times ${c}x) + (${a}x \\times (-${d})) + (${b} \\times ${c}x) + (${b} \\times (-${d})) = ${coeffX2}x^2 - ${a * d}x + ${b * c}x - ${b * d} = ${this.formatPoly(coeffX2, coeffX, coeffConst)}$$`
       };
     } else {
-      // Palier 4 : DÉFI SECONDE / DIFFICULTÉ MAXIMALE (Différence de deux carrés complète (ax+b)^2 - (cx+d)^2)
       let a, b, c, d;
       do {
         a = this.randInt(2, 6);
         b = this.randInt(1, 8);
-        c = this.randInt(1, a - 1); // garantit a > c pour x^2 > 0
+        c = this.randInt(1, a - 1);
         d = this.randInt(1, 8);
-      } while (a * b === c * d || b === d); // termes en x et constant non nuls (options distinctes)
-
-      // A = (ax + b)^2 - (cx + d)^2
-      // = (a^2 - c^2)x^2 + 2(a*b - c*d)x + (b^2 - d^2)
+      } while (a * b === c * d || b === d);
       const coeffX2 = a * a - c * c;
       const coeffX = 2 * (a * b - c * d);
       const coeffConst = b * b - d * d;
       const correctStr = `$${this.formatPoly(coeffX2, coeffX, coeffConst)}$`;
-
       return {
         chapterId: 'N2',
         tier: 4,
@@ -598,3 +582,4 @@ _h3a_origN2(tier = 1, mastery = 0) {
     }
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["N2"] = true;

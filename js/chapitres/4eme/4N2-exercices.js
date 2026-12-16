@@ -3,13 +3,47 @@ window.MathsGenerators.registerCollege({
 generate4N2(tier = 1, mastery = 0) {
     return this._h4_run('4N2', tier, mastery);
   },
+_h4_prodSol(lhs, nums, dens, opts = {}) {
+    const { lead = '', sign = '' } = opts;
+    const N = nums.slice(), D = dens.slice(), fac = [];
+    for (let i = 0; i < N.length; i++) {
+      for (let j = 0; j < D.length; j++) {
+        if (N[i] > 1 && N[i] === D[j]) { fac.push(N[i]); N[i] = 1; D[j] = 1; break; }
+      }
+    }
+    for (let i = 0; i < N.length; i++) {
+      for (let j = 0; j < D.length; j++) {
+        const g = this.gcd(N[i], D[j]);
+        if (g > 1) { fac.push(g); N[i] /= g; D[j] /= g; }
+      }
+    }
+    const prod = a => a.reduce((x, y) => x * y, 1);
+    const R = `${sign}${this.formatFraction(prod(N), prod(D))}`;
+    const head = `${lhs} = ${lead ? `${lead} = ` : ''}${sign}\\frac{${nums.join(' \\times ')}}{${dens.join(' \\times ')}}`;
+    if (!fac.length) return `$$${head} = ${R}$$`;
+    const n1 = N.filter(x => x > 1), d1 = D.filter(x => x > 1);
+    const pre = lhs ? `${lhs} = ` : '';
+    let end;
+    if (n1.length <= 1 && d1.length <= 1) end = `${pre}${R}`;
+    else if (!d1.length) end = `${pre}${sign}${n1.join(' \\times ')} = ${R}`;
+    else end = `${pre}${sign}\\frac{${n1.length ? n1.join(' \\times ') : '1'}}{${d1.join(' \\times ')}} = ${R}`;
+    const names = fac.map(g => `$${g}$`);
+    const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names[names.length - 1]}` : names[0];
+    return `$$${head}$$\nOn simplifie avant de multiplier (facteur${fac.length > 1 ? 's' : ''} commun${fac.length > 1 ? 's' : ''} : ${list}) :\n$$${end}$$`;
+  },
+_h4_sumSol(lhs, a, b, op, p, q) {
+    const L = b * q / this.gcd(b, q);
+    const A = a * L / b, P = p * L / q, T = op === '+' ? A + P : A - P;
+    const chain = [`${this._h4_fr(a, b)} ${op} ${this._h4_fr(p, q)}`];
+    if (b !== L || q !== L) chain.push(`\\frac{${A}}{${L}} ${op} \\frac{${P}}{${L}}`);
+    chain.push(this._h4_fr(T, L, false));
+    if (this.gcd(Math.abs(T), L) > 1) chain.push(this._h4_fr(T, L));
+    return `$$${lhs} = ${chain.join(' = ')}$$`;
+  },
 _h4_base4N2(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
-      // Palier 1 : Socle (Produit deux fractions, entier et fraction, simplification croisée, 3 fractions)
       const subType = this.randChoice(['prod_two', 'prod_int_frac', 'cross_simplify', 'prod_three']);
-
       if (subType === 'prod_two') {
         const a = this.randInt(2, 9);
         const b = this.randInt(3, 12, [a]);
@@ -81,9 +115,7 @@ _h4_base4N2(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 2) {
-      // Palier 2 : Guidé (Division fractions, inverse, entier / fraction, fraction / entier)
       const subType = this.randChoice(['div_two', 'inverse_def', 'div_int_frac', 'div_frac_int']);
-
       if (subType === 'div_two') {
         let a, b, c, d;
         do {
@@ -160,9 +192,7 @@ _h4_base4N2(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 3) {
-      // Palier 3 : Brevet (Addition/Soustraction et multiplication combinées, parenthèses)
       const subType = this.randChoice(['add_mult', 'sub_mult', 'par_mult', 'div_add']);
-
       if (subType === 'add_mult') {
         const b = this.randChoice([2, 3, 5]);
         let a; do { a = this.randInt(1, 4); } while (this.gcd(a, b) !== 1);
@@ -170,14 +200,12 @@ _h4_base4N2(tier = 1, mastery = 0) {
         let c; do { c = this.randInt(1, 3); } while (this.gcd(c, d) !== 1);
         const f = this.randChoice([3, 5]);
         let e; do { e = this.randInt(1, 3); } while (this.gcd(e, f) !== 1);
-
         const prodNum = c * e;
         const prodDen = d * f;
         const numTotal = a * prodDen + prodNum * b;
         const denTotal = b * prodDen;
         const [sN, sD] = this.simplifyFraction(numTotal, denTotal);
         const [pN, pD] = this.simplifyFraction(prodNum, prodDen);
-
         return {
           chapterId: '4N2',
           tier: 3,
@@ -196,13 +224,11 @@ _h4_base4N2(tier = 1, mastery = 0) {
         const d = this.randChoice([2, 3]);
         const e = 1;
         const f = this.randChoice([4, 5]);
-
         const prodNum = c * e;
         const prodDen = d * f;
         const numTotal = a * prodDen - prodNum * b;
         const denTotal = b * prodDen;
         const [sN, sD] = this.simplifyFraction(numTotal, denTotal);
-
         return {
           chapterId: '4N2',
           tier: 3,
@@ -226,7 +252,6 @@ _h4_base4N2(tier = 1, mastery = 0) {
         const [sN, sD] = this.simplifyFraction(numTotal, denTotal);
         const [rN, rD] = this.simplifyFraction(sumNum, b);
         const sumF = this.formatFraction(sumNum, b);
-
         return {
           chapterId: '4N2',
           tier: 3,
@@ -251,7 +276,6 @@ _h4_base4N2(tier = 1, mastery = 0) {
         const numTotal = sDivN * f + e * sDivD;
         const denTotal = sDivD * f;
         const [sN, sD] = this.simplifyFraction(numTotal, denTotal);
-
         return {
           chapterId: '4N2',
           tier: 3,
@@ -265,7 +289,6 @@ _h4_base4N2(tier = 1, mastery = 0) {
       };
     }
     } else {
-      // F = (a/b − c/d) / (e/f + g/h), fractions irréductibles, numérateur du haut positif
       let a, b, c, d, e, f, g, h;
       const frac = () => {
         let n, den;
@@ -302,19 +325,17 @@ _h4_fams4N2(t) {
     const H2_PROD = 'Pour multiplier deux fractions : $\\frac{a}{b} \\times \\frac{c}{d} = \\frac{a \\times c}{b \\times d}$. Le signe se trouve avec la règle des signes, et on simplifie avant de multiplier si possible.';
     const H2_DIV = 'Diviser par une fraction non nulle, c\'est multiplier par son inverse : $\\frac{a}{b} \\div \\frac{c}{d} = \\frac{a}{b} \\times \\frac{d}{c}$.';
     const H2_SUM = 'Pour additionner ou soustraire deux fractions, on les écrit d\'abord avec un même dénominateur, puis on additionne (ou soustrait) les numérateurs.';
-    const pf = () => { // fraction a/b avec 1 ≤ a, 2 ≤ b ≤ 9, a ≠ b
+    const pf = () => {
       const b = this.randInt(2, 9); let a; do { a = this.randInt(1, 11); } while (a === b);
       return [a, b];
     };
-    const pfi = () => { // fraction irréductible a/b avec 1 ≤ a ≤ 11 et 2 ≤ b ≤ 9 : le corrigé calcule avec la fraction affichée
+    const pfi = () => {
       const b = this.randInt(2, 9); let a; do { a = this.randInt(1, 11); } while (this.gcd(a, b) !== 1);
       return [a, b];
     };
     const lcm = (x, y) => x * y / this.gcd(x, y);
     const Qm = (o, good, bad) => this._h4_mcq('4N2', t, o, good, bad);
-    // Écriture de n/d avec le dénominateur L (null si c'est déjà son dénominateur)
     const conv = (n, d, L) => (d === L ? null : `${Fr(n, d)} = \\frac{${n * L / d}}{${L}}`);
-    // QCM de comparaison de deux rationnels à dénominateurs positifs : exactement une des trois relations est vraie
     const comparer = (n1, d1, n2, d2) => {
       const X = Fr(n1, d1), Y = Fr(n2, d2), L = lcm(d1, d2);
       const N1 = n1 * L / d1, N2 = n2 * L / d2;
@@ -361,7 +382,7 @@ _h4_fams4N2(t) {
         },
         () => {
           const d = this.randInt(2, 9), k = this.randInt(2, 12);
-          let n; do { n = this.randInt(1, d - 1); } while (this.gcd(n, d) !== 1); // fraction irréductible : le corrigé emploie la fraction affichée
+          let n; do { n = this.randInt(1, d - 1); } while (this.gcd(n, d) !== 1);
           const Qt = d * k, v = n * k;
           const ctx = this.randChoice([['élèves d\'une classe de', 'élèves', 'sont externes'], ['pages d\'un livre de', 'pages', 'ont déjà été lues'], ['km d\'une randonnée de', 'km', 'ont déjà été parcourus']]);
           return Q({
@@ -374,7 +395,7 @@ _h4_fams4N2(t) {
             _v: { k: '4N2.fracDe', n, d, Qt }
           });
         },
-        () => { // quotient de deux décimaux écrit comme quotient de deux entiers relatifs
+        () => {
           const [p1, p2] = this.randChoice([[0, 1], [1, 0], [1, 1], [1, 2], [2, 1], [2, 2]]);
           const p = Math.max(p1, p2);
           const tire = pi => (pi === p ? this.randInt(2, 49) : this.randInt(2, 9));
@@ -385,7 +406,6 @@ _h4_fams4N2(t) {
           } while ((p1 > 0 && i1 % 10 === 0) || (p2 > 0 && i2 % 10 === 0) || N === D);
           const s = this.randChoice([1, -1]), k = 10 ** p;
           const x = this.formatDecimal(s * i1 / 10 ** p1), y = this.formatDecimal(i2 / 10 ** p2);
-          // Trois distracteurs de valeurs distinctes ; [i1, i2] (effacer les virgules sans aligner) prend la place de celui qui a la même valeur
           const pool = [p1 > p2 ? [i1, i2] : [N * 10, D], p1 < p2 ? [i1, i2] : [N, D * 10], [D, N]];
           const bad = pool.map(([u, w]) => `$${Fr(s * u, w)}$`);
           return Qm({
@@ -397,7 +417,7 @@ _h4_fams4N2(t) {
             _v: { k: '4N2.quotEntiers', i1: s * i1, p1, i2, p2 }
           }, `$${Fr(s * N, D)}$`, bad);
         },
-        () => { // même dénominateur, ou un dénominateur multiple de l'autre
+        () => {
           const s = this.randInt(1, 3) === 1 ? -1 : 1;
           if (this.randChoice([true, false])) {
             const d = this.randInt(3, 13);
@@ -412,7 +432,7 @@ _h4_fams4N2(t) {
       ],
       2: [
         () => {
-          const [a, b] = pf(); let c, d; do { [c, d] = pf(); } while (c < 2); // c ≥ 2 : évite une fraction de dénominateur 1 dans le corrigé
+          const [a, b] = pf(); let c, d; do { [c, d] = pf(); } while (c < 2);
           const s1 = this.randChoice([1, -1]), s2 = this.randChoice([1, -1]);
           const n1 = s1 * a, n2 = s2 * c;
           const N = n1 * d, D = b * n2;
@@ -442,7 +462,7 @@ _h4_fams4N2(t) {
             _v: { k: '4N2.inverse', n, d }
           });
         },
-        () => { // un quotient de décimaux n'est pas toujours décimal
+        () => {
           const dec = this.randChoice([true, false]);
           const [q, m] = dec ? this.randChoice([[2, 5], [4, 25], [5, 2], [8, 125], [20, 5], [25, 4]]) : [this.randChoice([3, 6, 7, 9, 11, 12, 13, 15]), 0];
           const pMax = q === 8 ? 7 : Math.min(30, 3 * q);
@@ -478,8 +498,8 @@ _h4_fams4N2(t) {
             _v: { k: '4N2.decimal', n, d }
           }, good, [dec ? 'Non' : 'Oui']);
         },
-        () => { // deux fractions de dénominateurs quelconques, positives ou négatives
-          if (this.randInt(1, 6) === 1) { // deux écritures d'un même nombre
+        () => {
+          if (this.randInt(1, 6) === 1) {
             const [p, q] = this.randChoice([[1, 2], [1, 3], [2, 3], [3, 4], [2, 5], [3, 5], [5, 6], [3, 2], [5, 4], [7, 3]]);
             let k1, k2; do { k1 = this.randInt(2, 5); k2 = this.randInt(2, 5); } while (k1 === k2);
             const s = this.randChoice([1, -1]);
@@ -515,7 +535,7 @@ _h4_fams4N2(t) {
         },
         () => {
           const [a, b] = pfi(), [c, d] = pfi();
-          let e, f; do { [e, f] = pf(); } while (e < 2); // e ≥ 2 : évite une fraction de dénominateur 1 dans le corrigé
+          let e, f; do { [e, f] = pf(); } while (e < 2);
           const s = this.randChoice([1, -1]);
           const Nn = a * d - c * b, Dd = b * d;
           if (Nn === 0) return null;
@@ -532,7 +552,7 @@ _h4_fams4N2(t) {
             _v: { k: '4N2.chaineDiv', a, b, c, d, e: s * e, f }
           });
         },
-        () => { // ranger trois rationnels dans l'ordre croissant
+        () => {
           const L0 = this.randChoice([12, 18, 20, 24, 30, 36]);
           const divs = []; for (let b = 2; b <= 12; b++) if (L0 % b === 0) divs.push(b);
           let fs, tries = 0;
@@ -558,7 +578,7 @@ _h4_fams4N2(t) {
             _v: { k: '4N2.ranger', f: fs }
           }, chaine([0, 1, 2]), bad);
         },
-        () => { // encadrer une fraction entre deux entiers consécutifs
+        () => {
           const b = this.randInt(2, 12);
           let a; do { a = this.randInt(b + 1, 12 * b); } while (a % b === 0);
           const neg = this.randInt(1, 5) <= 2;
@@ -626,7 +646,7 @@ _h4_fams4N2(t) {
             _v: { k: '4N2.quatreOps', a, b, c, d, e, f, g, h }
           });
         },
-        () => { // fraction comprise strictement entre deux rationnels
+        () => {
           const denoms = [2, 3, 4, 5, 6, 8];
           let n1, d1, n2, d2, L0;
           do {
@@ -651,7 +671,7 @@ _h4_fams4N2(t) {
             _v: { k: '4N2.intercaler', lo, hi }
           }, fo(M), this.shuffle(pool).slice(0, 3).map(fo));
         },
-        () => { // encadrer une fraction au dixième par des nombres décimaux
+        () => {
           let a, b, m10;
           do {
             b = this.randChoice([3, 6, 7, 9, 11, 12, 13]);
@@ -863,3 +883,4 @@ _h4_fams4N2b(t) {
     return T[t];
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["4N2"] = true;

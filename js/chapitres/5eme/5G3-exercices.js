@@ -3,13 +3,34 @@ window.MathsGenerators.registerCollege({
 generate5G3(tier = 1, mastery = 0) {
     return this._h5_run('5G3', tier, mastery);
   },
+_h5_secant(theta, marks, tilt = 0) {
+    const r = Math.PI / 180, A = [150, 60], dy = 100, B = [A[0] - dy / Math.tan(theta * r), A[1] + dy];
+    const tl = Math.tan(tilt * r);
+    let s = this._h5_ln(20, A[1], 320, A[1], { w: 2 }) + this._h5_ln(20, B[1] - (20 - B[0]) * tl, 320, B[1] - (320 - B[0]) * tl, { w: 2 });
+    s += this._h5_tx(326, A[1] + 4, '(d)', { anchor: 'start', size: 11 }) + this._h5_tx(326, B[1] - (320 - B[0]) * tl + 4, "(d')", { anchor: 'start', size: 11 });
+    const ext = 45;
+    s += this._h5_ln(A[0] + ext * Math.cos(theta * r), A[1] - ext * Math.sin(theta * r), B[0] - ext * Math.cos(theta * r), B[1] + ext * Math.sin(theta * r), { w: 1.8, stroke: '#7c3aed' });
+    s += this._h5_tx(A[0] - 12, A[1] - 6, 'A', { size: 12 }) + this._h5_tx(B[0] + 14, B[1] + 16, 'B', { size: 12 });
+    for (const m of marks) {
+      const P = m.at === 'A' ? A : B, base = m.at === 'A' ? 0 : tilt;
+      const dirs = [base, theta, 180 + base, 180 + theta, 360 + base];
+      const a0 = dirs[m.q - 1], a1 = dirs[m.q], mid = (a0 + a1) / 2, rr = 16;
+      const p0 = [P[0] + rr * Math.cos(a0 * r), P[1] - rr * Math.sin(a0 * r)], p1 = [P[0] + rr * Math.cos(a1 * r), P[1] - rr * Math.sin(a1 * r)];
+      s += `<path d="M ${p0[0].toFixed(1)} ${p0[1].toFixed(1)} A ${rr} ${rr} 0 0 0 ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}" fill="none" stroke="#dc2626" stroke-width="1.6"/>`;
+      s += this._h5_tx(P[0] + 30 * Math.cos(mid * r), P[1] - 30 * Math.sin(mid * r) + 4, m.lab, { fill: '#dc2626', size: 12 });
+    }
+    return this._h5_svg(350, 210, s);
+  },
+_h5_arc(cx, cy, a0, a1, lab, o = {}) {
+    const r = Math.PI / 180, rr = o.r || 18, col = o.col || '#dc2626', mid = (a0 + a1) / 2, lr = o.lr || rr + 14;
+    const p0 = [cx + rr * Math.cos(a0 * r), cy - rr * Math.sin(a0 * r)], p1 = [cx + rr * Math.cos(a1 * r), cy - rr * Math.sin(a1 * r)];
+    return `<path d="M ${p0[0].toFixed(1)} ${p0[1].toFixed(1)} A ${rr} ${rr} 0 0 0 ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}" fill="none" stroke="${col}" stroke-width="1.6"/>` +
+      (lab ? this._h5_tx(cx + lr * Math.cos(mid * r), cy - lr * Math.sin(mid * r) + 4, lab, { fill: col, size: 12 }) : '');
+  },
 _h5_old5G3(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
-      // Palier 1 : Socle (Somme des angles = 180° : quelconque, rectangle, équilatéral, rectangle isocèle)
       const subType = this.randChoice(['triangle_any', 'triangle_right', 'triangle_equi', 'triangle_right_iso']);
-
       if (subType === 'triangle_any') {
         const a = this.randInt(35, 75);
         const b = this.randInt(35, 75);
@@ -63,9 +84,7 @@ _h5_old5G3(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 2) {
-      // Palier 2 : Guidé (Triangle isocèle : sommet donné ou base donnée)
       const subType = this.randChoice(['sommet_donne', 'base_donnee', 'adjacent_angle']);
-
       if (subType === 'sommet_donne') {
         const sommet = this.randChoice([30, 40, 50, 70, 80, 100, 110]);
         const base = (180 - sommet) / 2;
@@ -107,7 +126,6 @@ _h5_old5G3(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 3) {
-      // Palier 3 : Brevet / 5e (Inégalité triangulaire)
       const a = this.randInt(4, 9);
       const b = this.randInt(4, 9);
       const canBuild = Math.random() > 0.5;
@@ -115,7 +133,6 @@ _h5_old5G3(tier = 1, mastery = 0) {
       const maxSide = Math.max(a, b, c);
       const sumOthers = a + b + c - maxSide;
       const actualCanBuild = maxSide < sumOthers;
-
       const correctOpt = actualCanBuild ? "Oui, le triangle est constructible" : "Non, le triangle n'est pas constructible";
         const opts = ["Oui, le triangle est constructible", "Non, le triangle n'est pas constructible"];
         return {
@@ -131,8 +148,6 @@ _h5_old5G3(tier = 1, mastery = 0) {
           solution: `Le plus long côté mesure $${maxSide}\\text{ cm}$.\nLa somme des deux autres côtés est $${sumOthers}\\text{ cm}$.\nComme $${maxSide} ${actualCanBuild ? '<' : '\\ge'} ${sumOthers}$, le triangle **${actualCanBuild ? 'est' : "n'est pas"} constructible**.`
         };
     } else {
-      // Palier 4 : Défi (Figure à deux triangles accolés avec angle plat)
-      // Points B, C, E alignés dans cet ordre ; A et D du même côté de (BE), [CA) entre [CB) et [CD).
       let beta, gamma, delta, angleACB, angleDCE, angleFinal;
       do {
         beta = this.randInt(4, 14) * 5;
@@ -142,7 +157,6 @@ _h5_old5G3(tier = 1, mastery = 0) {
         angleDCE = 180 - angleACB - gamma;
         angleFinal = 180 - angleDCE - delta;
       } while (angleDCE < 20 || angleFinal < 15);
-
       return {
         chapterId: '5G3',
         tier: 4,
@@ -276,7 +290,6 @@ _h5_gen5G3(t, fam) {
         _v: { k: '5G3.par', m1, m2, ty }
       }, good, [par ? `Non : les angles ${txtPair} n'ont pas la même mesure` : `Oui : les angles ${txtPair} sont de même mesure`, 'Oui : la somme des deux angles marqués est égale à 180°', 'On ne peut pas savoir sans mesurer l\'écart entre les deux droites'].filter(o => !(o.startsWith('Oui : la somme') && m1 + m2 === 180)));
     }
-    // figures triangle entre deux parallèles
     const triFig = (al, ga, labA1, labC, labA2) => {
       const h = 130, r = Math.PI / 180, dB = h / Math.tan(al * r), dC = h / Math.tan(ga * r), xA = 30 + dB + (300 - dB - dC) / 2;
       const A = [xA, 40], B = [xA - dB, 170], C = [xA + dC, 170];
@@ -313,7 +326,6 @@ _h5_gen5G3(t, fam) {
         _v: { k: '5G3.iso', al }
       });
     }
-    // zigzag
     const a = R(25, 60), b = R(25, 60), r = Math.PI / 180, D = 130 / (Math.tan(a * r) + Math.tan(b * r)), xM = 250, ym = 40 + D * Math.tan(a * r);
     const A = [xM - D, 40], Bp = [xM - (170 - ym) / Math.tan(b * r), 170];
     let s = this._h5_ln(10, 40, 340, 40, { w: 2 }) + this._h5_ln(10, 170, 340, 170, { w: 2 }) + this._h5_tx(345, 34, '(d)', { anchor: 'end', size: 11 }) + this._h5_tx(345, 188, "(d')", { anchor: 'end', size: 11 });
@@ -332,3 +344,4 @@ _h5_gen5G3(t, fam) {
     });
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["5G3"] = true;

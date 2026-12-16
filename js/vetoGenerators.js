@@ -1228,7 +1228,7 @@
     if (!/\\det\(A - \\lambda I_2\)/.test(q.statement)) q.statement = `On rappelle que $\\lambda$ est valeur propre de $A$ si et seulement si $${DET} = 0$.\n` + q.statement;
     return q;
   }
-  ['Polynôme caractéristique d\'une matrice 2x2', 'Polynôme caractéristique d\'une matrice 2×2', 'Valeurs propres d\'une matrice 2×2',
+  if (RETOUCHES['veto-09']) ['Polynôme caractéristique d\'une matrice 2x2', 'Polynôme caractéristique d\'une matrice 2×2', 'Valeurs propres d\'une matrice 2×2',
     'Valeurs propres d\'une matrice 2x2', 'Valeurs propres et polynôme caractéristique 2x2', 'Spectre d\'un polynôme en A',
     'Critère de diagonalisabilité', 'Trace d\'une puissance par diagonalisation'].forEach((t) => { RETOUCHES['veto-09'][t] = sansChi; });
 
@@ -1732,7 +1732,7 @@
   const STATIC_SHARE = { 1: 0.15, 2: 0.2, 3: 0.35, 4: 0.5 };
 
   const api = {
-    VETO_SOURCES: SOURCES,
+    VETO_SOURCES: Object.assign({}, window.MathsGenerators.VETO_SOURCES, SOURCES),
 
     _vetoGenerate(chapterId, tier) {
       const t = Math.min(4, Math.max(1, parseInt(tier, 10) || 1));
@@ -1787,7 +1787,7 @@
 
   Object.keys(SOURCES).forEach((id) => {
     api['generate' + id] = function (tier) {
-      return this._vetoGenerate(id, tier);
+      return api._vetoGenerate(id, tier);
     };
   });
 

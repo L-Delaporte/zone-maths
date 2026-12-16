@@ -3,20 +3,31 @@ window.MathsGenerators.registerCollege({
 generate4P1(tier = 1, mastery = 0) {
     return this._h4_run('4P1', tier, mastery);
   },
+_h4_svgCurve(pts, xs, ys, xLabel = 'x', yLabel = 'y') {
+    const W = 300, H = 210, ml = 34, mb = 24, mt = 10, mr = 14;
+    const X = x => ml + (x - xs.min) / (xs.max - xs.min) * (W - ml - mr);
+    const Y = y => H - mb - (y - ys.min) / (ys.max - ys.min) * (H - mb - mt);
+    const fmt = v => String(v).replace('.', ',');
+    let s = `<svg viewBox="0 0 ${W} ${H}" width="320" style="max-width:100%;display:block;margin:0.5rem auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Représentation graphique">`;
+    for (let x = xs.min; x <= xs.max + 1e-9; x += xs.step) s += `<line x1="${X(x)}" y1="${Y(ys.min)}" x2="${X(x)}" y2="${Y(ys.max)}" stroke="#e2e8f0"/><text x="${X(x)}" y="${H - 8}" font-size="10" text-anchor="middle" fill="#475569">${fmt(+x.toFixed(4))}</text>`;
+    for (let y = ys.min; y <= ys.max + 1e-9; y += ys.step) s += `<line x1="${X(xs.min)}" y1="${Y(y)}" x2="${X(xs.max)}" y2="${Y(y)}" stroke="#e2e8f0"/><text x="${ml - 4}" y="${Y(y) + 3}" font-size="10" text-anchor="end" fill="#475569">${fmt(+y.toFixed(4))}</text>`;
+    s += `<line x1="${X(xs.min)}" y1="${Y(ys.min)}" x2="${X(xs.max)}" y2="${Y(ys.min)}" stroke="#334155" stroke-width="1.4"/><line x1="${X(xs.min)}" y1="${Y(ys.min)}" x2="${X(xs.min)}" y2="${Y(ys.max)}" stroke="#334155" stroke-width="1.4"/>`;
+    if (xs.min < 0 && xs.max > 0) s += `<line x1="${X(0)}" y1="${Y(ys.min)}" x2="${X(0)}" y2="${Y(ys.max)}" stroke="#334155" stroke-width="1.2"/>`;
+    if (ys.min < 0 && ys.max > 0) s += `<line x1="${X(xs.min)}" y1="${Y(0)}" x2="${X(xs.max)}" y2="${Y(0)}" stroke="#334155" stroke-width="1.2"/>`;
+    s += `<polyline points="${pts.map(([x, y]) => `${X(x)},${Y(y)}`).join(' ')}" fill="none" stroke="#2563eb" stroke-width="2.4"/>`;
+    s += `<text x="${W - 4}" y="${Y(ys.min) - 4}" font-size="11" text-anchor="end" fill="#0f172a">${xLabel}</text><text x="${ml + 4}" y="${mt + 8}" font-size="11" fill="#0f172a">${yLabel}</text>`;
+    return s + '</svg>';
+  },
 _h4_base4P1(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
-      // Palier 1 : Socle (Quatrième proportionnelle directe, recette ou prix unitaire)
       const subType = this.randChoice(['tableau', 'recette', 'prix_kg']);
-
       if (subType === 'tableau') {
         const a = this.randInt(2, 6);
         const mult = this.randInt(3, 7);
         const b = a * mult;
         const c = this.randInt(3, 8);
         const d = c * mult;
-
         return {
           chapterId: '4P1',
           tier: 1,
@@ -60,14 +71,11 @@ _h4_base4P1(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 2) {
-      // Palier 2 : Guidé (Remise en euros, prix final soldé, augmentation ou calcul d'un pourcentage)
       const subType = this.randChoice(['remise_euros', 'prix_apres_remise', 'augmentation', 'trouver_pct']);
-
       if (subType === 'remise_euros') {
         const p = this.randChoice([10, 15, 20, 25, 30, 40, 50]);
         const prix = this.randChoice([60, 80, 120, 140, 160, 200]);
         const remise = (prix * p) / 100;
-
         return {
           chapterId: '4P1',
           tier: 2,
@@ -108,7 +116,6 @@ _h4_base4P1(tier = 1, mastery = 0) {
           solution: `$$\\text{Augmentation} = ${loyer} \\times \\frac{${p}}{100} = ${hausse}\\text{ euros}$$`
         };
       } else {
-        // Effectif réaliste (une classe, ou un collège pour les grands effectifs) et nombre entier d'élèves
         const classe = Math.random() < 0.7;
         const total = classe ? this.randChoice([20, 25, 30]) : this.randChoice([300, 400, 500, 600, 800]);
         const pct = total === 25 ? this.randChoice([12, 16, 20, 24, 28, 32, 36, 40, 48, 60])
@@ -127,13 +134,10 @@ _h4_base4P1(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 3) {
-      // Palier 3 : Brevet (Vitesse moyenne, distance ou durée avec conversion)
       const subType = this.randChoice(['vitesse_1h30', 'vitesse_45min', 'distance_trajet', 'duree_minutes']);
-
       if (subType === 'vitesse_1h30') {
         const speed = this.randChoice([60, 80, 90, 100]);
-        const dist = speed * 1.5; // 1h30
-
+        const dist = speed * 1.5;
         return {
           chapterId: '4P1',
           tier: 3,
@@ -146,7 +150,7 @@ _h4_base4P1(tier = 1, mastery = 0) {
         };
       } else if (subType === 'vitesse_45min') {
         const speed = this.randChoice([40, 60, 80, 100, 120]);
-        const dist = (speed * 45) / 60; // 0.75h
+        const dist = (speed * 45) / 60;
         return {
           chapterId: '4P1',
           tier: 3,
@@ -159,7 +163,7 @@ _h4_base4P1(tier = 1, mastery = 0) {
         };
       } else if (subType === 'distance_trajet') {
         const speed = this.randChoice([70, 80, 90, 110]);
-        const dureeH = 2.5; // 2h30
+        const dureeH = 2.5;
         const dist = speed * dureeH;
         return {
           chapterId: '4P1',
@@ -187,8 +191,6 @@ _h4_base4P1(tier = 1, mastery = 0) {
         };
       }
     } else {
-      // Palier 4 : Défi (Vitesse moyenne sur deux étapes successives)
-      // Deux tronçons de même longueur d à des vitesses v1 ≠ v2 ; durées « rondes » en heures
       const who = this.randChoice([
         { name: 'Un cycliste', vmin: 10, vmax: 35, dmax: 60 },
         { name: 'Un automobiliste', vmin: 40, vmax: 130, dmax: 300 },
@@ -206,7 +208,6 @@ _h4_base4P1(tier = 1, mastery = 0) {
       } while (t1 === t2 || !Number.isInteger(d) || d > who.dmax || !Number.isInteger(v2) || v2 < who.vmin || v2 > who.vmax || Math.round(vMoy * 10) / 10 !== vMoy);
       const fd = (x) => this.formatDecimal(x);
       const tt = this.roundNum(t1 + t2);
-
       return {
         chapterId: '4P1',
         tier: 4,
@@ -263,9 +264,6 @@ _h4_fams4P1(t) {
           }, good, [TAB_OUI, TAB_AJOUT, TAB_NON].filter(s => s !== good));
         },
         () => {
-          // Graduations propres à chaque situation, pour rester réaliste (une randonnée dure au plus 8 h et fait au plus 40 km).
-          // La pente moyenne de la ligne (unité verticale par unité horizontale) reste dans un intervalle réaliste [kmin ; kmax],
-          // et, pour une ligne courbe ou brisée, chaque pente locale reste entre kmin / 2 et 2 × kmax (jamais nulle ni démesurée).
           const [xl, yl, dsc, sxs, sys, kmin, kmax] = this.randChoice([
             ['masse (kg)', 'prix (€)', 'le prix de pommes vendues en vrac en fonction de leur masse', [1, 2], [2, 5, 10], 1, 6],
             ['durée (h)', 'distance (km)', 'la distance parcourue par un randonneur en fonction de la durée de marche', [1], [2, 5], 3, 6],
@@ -293,8 +291,6 @@ _h4_fams4P1(t) {
               if (!okK(ny * sy)) continue;
               const forme = this.randChoice(['convexe', 'concave', 'brisee']);
               if (forme === 'brisee') {
-                // Le coude s'écarte d'au moins un carreau de la droite joignant les extrémités, pour rester visible,
-                // et les deux morceaux gardent une pente réaliste.
                 const coudes = [];
                 for (let m = 1; m < nx; m++) for (let a = 1; a < ny; a++) {
                   if (Math.abs(a * nx - ny * m) >= nx && okLoc((a * sy) / (m * sx)) && okLoc(((ny - a) * sy) / ((nx - m) * sx))) coudes.push([m, a]);
@@ -303,7 +299,6 @@ _h4_fams4P1(t) {
                 const [m, a] = this.randChoice(coudes);
                 pts = [[0, 0], [m * sx, a * sy], [nx * sx, ny * sy]];
               } else {
-                // Arc de parabole : la pente varie de (1 − al) à (1 + al) fois la pente moyenne, sans jamais s'annuler.
                 const al = this.randChoice([0.6, 0.7]);
                 const f = t => (forme === 'convexe' ? (1 - al) * t + al * t * t : (1 + al) * t - al * t * t);
                 pts = [];
@@ -708,3 +703,4 @@ _h4_fams4P1(t) {
     return T[t];
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["4P1"] = true;

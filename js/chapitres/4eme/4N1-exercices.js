@@ -5,11 +5,8 @@ generate4N1(tier = 1, mastery = 0) {
   },
 _h4_base4N1(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
-      // Palier 1 : Socle (Produit deux relatifs, quotient, carré d'un négatif, facteur manquant)
       const subType = this.randChoice(['prod_two_neg', 'prod_neg_pos', 'quotient_rel', 'square_rel', 'missing_factor']);
-
       if (subType === 'prod_two_neg') {
         const a = this.randInt(2, 9);
         const b = this.randInt(2, 9);
@@ -91,9 +88,7 @@ _h4_base4N1(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 2) {
-      // Palier 2 : Guidé (Produit de 3 relatifs, 4 relatifs, avec zéro, règle du signe)
       const subType = this.randChoice(['prod_three', 'prod_four', 'prod_zero', 'sign_rule']);
-
       if (subType === 'prod_three') {
         const a = this.randInt(-5, -2);
         const b = this.randInt(-4, -2);
@@ -117,7 +112,7 @@ _h4_base4N1(tier = 1, mastery = 0) {
           b = this.randChoice([-2, -3, 2, 3]);
           c = this.randChoice([-2, -3, 2, 3]);
           d = this.randChoice([-2, -3, 2, 3]);
-        } while (a > 0 && b > 0 && c > 0 && d > 0); // au moins un facteur négatif
+        } while (a > 0 && b > 0 && c > 0 && d > 0);
         const ans = a * b * c * d;
         const negCount = (a < 0 ? 1 : 0) + (b < 0 ? 1 : 0) + (c < 0 ? 1 : 0) + (d < 0 ? 1 : 0);
         return {
@@ -166,9 +161,7 @@ _h4_base4N1(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 3) {
-      // Palier 3 : Brevet / 4e (Opérations combinées : multiplication et soustraction, additions signées)
       const subType = this.randChoice(['prod_sub_prod', 'add_prod', 'par_mult', 'prod_add_prod']);
-
       if (subType === 'prod_sub_prod') {
         const a = this.randInt(-8, -2);
         const b = this.randInt(3, 7);
@@ -193,7 +186,7 @@ _h4_base4N1(tier = 1, mastery = 0) {
           a = this.randInt(-15, 15, [0]);
           b = this.randInt(-6, 6, [0, 1, -1]);
           c = this.randInt(-5, 5, [0, 1, -1]);
-        } while (a > 0 && b > 0 && c > 0); // au moins un nombre négatif
+        } while (a > 0 && b > 0 && c > 0);
         const ans = a + b * c;
         return {
           chapterId: '4N1',
@@ -239,8 +232,6 @@ _h4_base4N1(tier = 1, mastery = 0) {
         };
       }
     } else {
-      // Palier 4 : Défi / Difficulté Maximale (Quotient avec puissances et crochets)
-      // Quotient de produits de relatifs ± puissance de relatif (paramétré)
       const rel = (v) => (v < 0 ? `(${v})` : `${v}`);
       let q1, q2, p1, p2, p3, Q;
       do {
@@ -263,7 +254,6 @@ _h4_base4N1(tier = 1, mastery = 0) {
       const denStr = `${rel(q1)} \\times ${rel(q2)}`;
       const powerPart = `${rel(base)}^${n} \\times (-1)^${m}`;
       const textExpr = `\\frac{${numStr}}{${denStr}} ${op} ${powerPart}`;
-
       return {
         chapterId: '4N1',
         tier: 4,
@@ -300,7 +290,6 @@ _h4_fams4N1(t) {
           });
         },
         () => {
-          // Au moins un des deux nombres de l'énoncé (le dividende n ou le diviseur d) est négatif
           const sd = this.randChoice([1, -1]);
           const sq = sd > 0 ? -1 : this.randChoice([1, -1]);
           const d = this.randInt(2, 12) * sd;
@@ -468,3 +457,4 @@ _h4_fams4N1(t) {
     return T[t];
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["4N1"] = true;

@@ -5,17 +5,13 @@ generate4G4(tier = 1, mastery = 0) {
   },
 _h4_base4G4(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
-      // Palier 1 : Socle (Volume d'un pavé droit, d'un cube ou d'un prisme triangulaire)
       const subType = this.randChoice(['pave', 'cube', 'prisme_tri']);
-
       if (subType === 'pave') {
         const L = this.randInt(4, 8);
         const l = this.randInt(3, 5);
         const h = this.randInt(2, 6);
         const v = L * l * h;
-
         return {
           chapterId: '4G4',
           tier: 1,
@@ -57,14 +53,11 @@ _h4_base4G4(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 2) {
-      // Palier 2 : Guidé (Volume d'un cylindre : coefficient pi ou hauteur manquante)
       const subType = this.randChoice(['cylindre_vol', 'cylindre_h', 'cylindre_base']);
-
       if (subType === 'cylindre_vol') {
         const r = this.randInt(2, 6);
         const h = this.randInt(3, 10);
         const coeff = r * r * h;
-
         return {
           chapterId: '4G4',
           tier: 2,
@@ -104,14 +97,11 @@ _h4_base4G4(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 3) {
-      // Palier 3 : Brevet (Volume d'un cône ou d'une pyramide)
       const subType = this.randChoice(['cone', 'pyramide_carree']);
-
       if (subType === 'cone') {
         const r = this.randChoice([3, 6]);
         const h = this.randChoice([4, 5, 7, 8, 10, 11, 12]);
         const coeff = (r * r * h) / 3;
-
         return {
           chapterId: '4G4',
           tier: 3,
@@ -126,7 +116,6 @@ _h4_base4G4(tier = 1, mastery = 0) {
         const c = this.randInt(3, 8);
         const h = this.randChoice([3, 6, 9, 12]);
         const v = (c * c * h) / 3;
-
         return {
           chapterId: '4G4',
           tier: 3,
@@ -139,16 +128,13 @@ _h4_base4G4(tier = 1, mastery = 0) {
         };
       }
     } else {
-      // Palier 4 : Défi (Contenance d'un réservoir et conversion Litres)
-      // Prisme à base triangulaire rectangle : B = (a*b)/2 en dm, H en dm => Volume en dm³ = Litres
       const aDm = this.randInt(2, 6);
-      const bDm = this.randChoice([2, 4, 6]); // pair pour que (a*b)/2 soit entier
+      const bDm = this.randChoice([2, 4, 6]);
       const hDm = this.randInt(3, 8);
       const a = aDm * 10;
       const b = bDm * 10;
       const h = hDm * 10;
       const vLitre = ((aDm * bDm) / 2) * hDm;
-
       return {
         chapterId: '4G4',
         tier: 4,
@@ -183,7 +169,6 @@ _h4_fams4G4(t) {
           });
         },
         () => {
-          // Autres solides (pyramide, prisme droit, cylindre) : distracteurs = patrons des solides voisins.
           const s = this.randInt(0, 3);
           if (s > 0) {
             const n = this.randChoice([3, 4, 5, 6]), NB = { 3: 'trois', 4: 'quatre', 5: 'cinq', 6: 'six' }, PL = { 3: 'triangles', 4: 'carrés', 5: 'pentagones', 6: 'hexagones' };
@@ -614,3 +599,4 @@ _h4_fams4G4b(t) {
     return T[t];
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["4G4"] = true;

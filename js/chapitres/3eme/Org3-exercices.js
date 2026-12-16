@@ -8,8 +8,56 @@ generateOrg3(tier = 1, mastery = 0) {
       4: ['L', 'inter4', 'tarif4', 'para4', 'ginter4']
     });
   },
+_h3a_d(u, v) {
+    return v === 0 ? this.formatDecimal(u) : `${this.formatDecimal(u)} - ${this._h3a_p(v)}`;
+  },
+_h3a_m(k, xs, lead = true) {
+    if (k === 1) return lead ? xs.replace(/^\((.*)\)$/, '$1') : xs;
+    if (k === -1) return lead ? `-${xs}` : `(-${xs})`;
+    return `${this.formatDecimal(k)} \\times ${xs}`;
+  },
+_h3a_sd(u, v, r) {
+    const s = v === 0 ? this.formatDecimal(u) : u === 0 ? (v < 0 ? `-${this._h3a_p(v)}` : this.formatDecimal(-v)) : `${this.formatDecimal(u)} - ${this._h3a_p(v)}`;
+    const rs = this.formatDecimal(r);
+    return s === rs ? rs : `${s} = ${rs}`;
+  },
+_h3a_graphSvg({ xmin = -5, xmax = 5, ymin = -4, ymax = 6, curves = [], lines = [], pts = [], step = 1, labels = [] }) {
+    const u = 26, pad = 24;
+    const W = (xmax - xmin) * u + 2 * pad, H = (ymax - ymin) * u + 2 * pad;
+    const X = x => +(pad + (x - xmin) * u).toFixed(1), Y = y => +(pad + (ymax - y) * u).toFixed(1);
+    let g = '';
+    for (let x = xmin; x <= xmax; x++) g += `<line x1="${X(x)}" y1="${Y(ymin)}" x2="${X(x)}" y2="${Y(ymax)}" stroke="#cbd5e1" stroke-width="0.7"/>`;
+    for (let y = ymin; y <= ymax; y++) g += `<line x1="${X(xmin)}" y1="${Y(y)}" x2="${X(xmax)}" y2="${Y(y)}" stroke="#cbd5e1" stroke-width="0.7"/>`;
+    const ax = 'var(--text-main, #334155)';
+    if (ymin <= 0 && ymax >= 0) g += `<line x1="${X(xmin)}" y1="${Y(0)}" x2="${X(xmax)}" y2="${Y(0)}" stroke="${ax}" stroke-width="1.4"/>`;
+    if (xmin <= 0 && xmax >= 0) g += `<line x1="${X(0)}" y1="${Y(ymin)}" x2="${X(0)}" y2="${Y(ymax)}" stroke="${ax}" stroke-width="1.4"/>`;
+    const tx = (x, y, s, a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}" font-family="system-ui, sans-serif" font-size="10" fill="${ax}">${s}</text>`;
+    const y0 = Math.min(Math.max(0, ymin), ymax), x0 = Math.min(Math.max(0, xmin), xmax);
+    for (let x = xmin; x <= xmax; x += step) if (x !== 0) g += tx(X(x), Y(y0) + 12, x);
+    for (let y = ymin; y <= ymax; y += step) if (y !== 0) g += tx(X(x0) - 4, Y(y) + 3.5, y, 'end');
+    g += tx(X(x0) - 4, Y(y0) + 12, '0', 'end');
+    const col = ['var(--primary, #2563eb)', '#dc2626', '#059669'];
+    curves.forEach((c, i) => {
+      g += `<polyline points="${c.map(([x, y]) => `${X(x)},${Y(y)}`).join(' ')}" fill="none" stroke="${col[i % 3]}" stroke-width="2.2" stroke-linejoin="round"/>`;
+    });
+    lines.forEach(([a, b], i) => {
+      let x1 = xmin, x2 = xmax;
+      if (a !== 0) {
+        const xa = (ymin - b) / a, xb = (ymax - b) / a;
+        x1 = Math.max(xmin, Math.min(xa, xb)); x2 = Math.min(xmax, Math.max(xa, xb));
+      }
+      g += `<line x1="${X(x1)}" y1="${Y(a * x1 + b)}" x2="${X(x2)}" y2="${Y(a * x2 + b)}" stroke="${col[(i + curves.length) % 3]}" stroke-width="2.2"/>`;
+    });
+    labels.forEach(([x, y, n, i]) => {
+      g += `<text x="${X(x)}" y="${Y(y)}" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="${col[(i + curves.length) % 3]}">${n}</text>`;
+    });
+    pts.forEach(([x, y, n]) => {
+      g += `<circle cx="${X(x)}" cy="${Y(y)}" r="3.2" fill="${ax}"/>`;
+      if (n) g += `<text x="${X(x) + 6}" y="${Y(y) - 6}" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="${ax}">${n}</text>`;
+    });
+    return this._h3a_svgWrap(W, H, g, 360);
+  },
 _h3a_Org3_line() {
-    // droite y = ax + b « lisible » dans le repère [-5 ; 5] x [-5 ; 5] : a entier non nul (ou ±1/2), b entier
     const a = this.randChoice([1, 2, 3, -1, -2, -3, 0.5, -0.5]);
     const b = this.randInt(-3, 3);
     return { a, b };
@@ -66,7 +114,6 @@ _h3a_Org3_reada2(t) {
       answer: `${a}`,
       hint1: 'Pars d\'un point marqué de la droite, avance d\'une unité vers la droite et regarde de combien il faut monter (ou descendre) pour retrouver la droite.',
       hint2: `Entre les deux points marqués, $x$ passe de $${x1}$ à $${x2}$ et $y$ passe de $${a * x1 + b}$ à $${a * x2 + b}$. Divise la variation de $y$ par la variation de $x$.`,
-      // Une différence « u − 0 » s'écrit directement u
       solution: (() => {
         const diff = (u, v) => (v === 0 ? `${u}` : `${u} - ${this._h3a_p(v)}`);
         const pose = `\\dfrac{${diff(a * x2 + b, a * x1 + b)}}{${diff(x2, x1)}}`, simp = `\\dfrac{${a * (x2 - x1)}}{${x2 - x1}}`;
@@ -117,7 +164,6 @@ _h3a_Org3_taux2(t) {
   },
 _h3a_Org3_ratio2(t) {
     const c = this.randChoice([
-      // Ratios irréductibles et vraisemblables : moins de sirop que d'eau, de ciment que de sable, de vinaigre que d'huile
       { p: "d'une boisson", u: 'mL', A: 'de sirop', B: "d'eau", mA: 'du sirop', mB: "de l'eau", R: [[1, 4], [1, 5], [1, 6], [1, 7], [1, 8], [2, 7], [2, 9], [3, 8]] },
       { p: "d'une teinte de peinture verte", u: 'mL', A: 'de peinture bleue', B: 'de peinture jaune', mA: 'de la peinture bleue', mB: 'de la peinture jaune', R: [[1, 2], [2, 1], [1, 3], [3, 1], [2, 3], [3, 2], [3, 4], [4, 3], [2, 5], [5, 2]] },
       { p: 'de mortier', u: 'kg', A: 'de ciment', B: 'de sable', mA: 'du ciment', mB: 'du sable', R: [[1, 2], [1, 3], [1, 4], [2, 5], [2, 7], [3, 7]] },
@@ -239,18 +285,14 @@ _h3a_Org3_para4(t) {
     };
   },
 _h3a_Org3_fx(a, b) {
-    // Expression LaTeX de ax + b avec virgule décimale (a = 0 : fonction constante)
     if (a === 0) return this.formatDecimal(b);
     const c = a === 1 ? '' : a === -1 ? '-' : this.formatDecimal(a);
     return `${c}x${b === 0 ? '' : ` ${b > 0 ? '+' : '-'} ${this.formatDecimal(Math.abs(b))}`}`;
   },
 _h3a_Org3_dname(n) {
-    // Nom de droite pour la figure : (d₁), (d'), ...
     return typeof n === 'number' ? `(d<tspan font-size="9" dy="3">${n}</tspan><tspan dy="-3">)</tspan>` : `(${n})`;
   },
 _h3a_Org3_labels(lines, names) {
-    // Nom de chaque droite (en unités du repère : coin bas-gauche du texte) : à côté de la droite, du côté
-    // opposé à sa pente, loin de l'origine, des autres droites et des autres noms
     const out = [];
     for (let i = 0; i < lines.length; i++) {
       const [a, b] = lines[i];
@@ -260,8 +302,7 @@ _h3a_Org3_labels(lines, names) {
         const y = a * x + b;
         const tx = x + 0.3, ty = a > 0 ? y - 0.75 : a < 0 ? y + 0.35 : y + 0.3;
         if (tx + 1.2 > 5 || ty < -4.8 || ty + 0.5 > 4.8 || Math.abs(y) > 4.2) continue;
-        if (ty < 0.25 && ty + 0.5 > -0.75) continue; // graduations de l'axe des abscisses
-        // boîte du texte [tx ; tx + 1,1] x [ty ; ty + 0,5] : aucune droite ne doit la traverser (marge 0,2)
+        if (ty < 0.25 && ty + 0.5 > -0.75) continue;
         const hit = lines.some(([c, d]) => [tx - 0.1, tx + 0.55, tx + 1.2].some((u) => { const v = c * u + d; return v > ty - 0.2 && v < ty + 0.7; }));
         if (hit) continue;
         if (out.some(([u, v]) => Math.abs(u - tx) < 1.6 && Math.abs(v - ty) < 1)) continue;
@@ -273,7 +314,6 @@ _h3a_Org3_labels(lines, names) {
     return out;
   },
 _h3a_Org3_node2(a, b) {
-    // Deuxième point de la droite à coordonnées entières, visible dans la fenêtre [-5 ; 5]
     for (const x of Number.isInteger(a) ? [1, -1, 2, -2] : [2, -2, 4, -4]) {
       const y = a * x + b;
       if (Math.abs(y) <= 4) return [x, y];
@@ -281,7 +321,7 @@ _h3a_Org3_node2(a, b) {
     return null;
   },
 _h3a_Org3_nature1(t) {
-    const kind = this.randInt(0, 2); // 0 : linéaire, 1 : constante, 2 : affine (ni linéaire ni constante)
+    const kind = this.randInt(0, 2);
     let a, b;
     if (kind === 0) { a = this.randChoice([1, 2, 3, -1, -2, -3, 0.5, -0.5]); b = 0; }
     else if (kind === 1) { a = 0; b = this.randInt(-4, 4, [0]); }
@@ -382,11 +422,8 @@ _h3a_Org3_ginter4(t) {
   },
 _h3a_origOrg3(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
-      // Palier 1 : Socle (Calcul d'image f(x) = ax ou f(x) = ax + b, ordonnée à l'origine)
       const subType = this.randChoice(['image_lin', 'image_aff', 'ord_origine', 'nature_fonc']);
-
       if (subType === 'image_lin') {
         const a = this.randInt(2, 8);
         const x = this.randInt(-5, 6, [0]);
@@ -436,7 +473,6 @@ _h3a_origOrg3(tier = 1, mastery = 0) {
           solution: `L'ordonnée à l'origine est la valeur de $f(0)$ :\n$$b = ${b}$$`
         };
       } else {
-        // Quatre fonctions affichées dans l'énoncé ; on cherche la seule linéaire, ou la seule non linéaire
         const a = this.randInt(2, 9), b = this.randInt(1, 9), sa = this.randChoice([1, -1]);
         const lin = [`${sa * a}x`, `\\frac{x}{${a}}`, `${this.formatDecimal(sa * a / 10)}x`, `-x`, `${a}x \\times ${b}`];
         const nonLin = [`${sa * a}x + ${b}`, `${a}(x + ${b})`, `x^2`, `\\frac{${a}}{x}`, `${b} - ${a}x`, `${a}x^2`, `${b}`];
@@ -459,9 +495,7 @@ _h3a_origOrg3(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 2) {
-      // Palier 2 : Guidé (Antécédent par fonction linéaire ou affine, sens de variation)
       const subType = this.randChoice(['ant_lin', 'ant_aff', 'sens_var']);
-
       if (subType === 'ant_lin') {
         const a = this.randInt(2, 7);
         const ans = this.randInt(-6, 7, [0]);
@@ -497,12 +531,10 @@ _h3a_origOrg3(tier = 1, mastery = 0) {
         const a = this.randChoice([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5, -0.5, 0.5, -1.5, 1.5, -2.5, 2.5, -0.2, 0.2]);
         const b = this.randInt(-9, 9);
         const ax = `${a === 1 ? '' : a === -1 ? '-' : this.formatDecimal(a)}x`;
-        // écriture « ax + b » ou « b + ax » (le coefficient directeur n'est pas toujours en tête)
         const expr = b === 0 ? ax : this.randInt(0, 2) ? `${ax} ${b > 0 ? '+' : '-'} ${Math.abs(b)}` : `${b} ${a > 0 ? '+' : '-'} ${(a === 1 || a === -1) ? '' : this.formatDecimal(Math.abs(a))}x`;
         const isCroissante = a > 0;
         const correct = isCroissante ? "Strictement croissante (la droite monte)" : "Strictement décroissante (la droite descend)";
         const wrong = isCroissante ? "Strictement décroissante (la droite descend)" : "Strictement croissante (la droite monte)";
-
         return {
           chapterId: 'Org3',
           tier: 2,
@@ -523,15 +555,12 @@ _h3a_origOrg3(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 3) {
-      // Palier 3 : Brevet (Calcul du coefficient directeur à partir de 2 points : a = (yB - yA) / (xB - xA))
       const a = this.randChoice([-3, -2, -1, 2, 3, 4]);
-      // Coordonnées de A non nulles : la formule ne fait jamais apparaître de « − 0 »
       const xA = this.randInt(-3, 3, [0]);
       const yA = this.randInt(-4, 6, [0]);
-      const dx = this.randChoice([2, 3]); // dx ≠ 1 : sinon y_B − y_A serait déjà la réponse (indice 2)
+      const dx = this.randChoice([2, 3]);
       const xB = xA + dx;
       const yB = yA + a * dx;
-
       return {
         chapterId: 'Org3',
         tier: 3,
@@ -544,12 +573,10 @@ _h3a_origOrg3(tier = 1, mastery = 0) {
         solution: `$$a = \\frac{y_B - y_A}{x_B - x_A} = \\frac{${yB} - (${yA})}{${xB} - (${xA})} = \\frac{${yB - yA}}{${xB - xA}} = ${a}$$`
       };
     } else {
-      // Palier 4 : Défi Seconde (Déterminer l'ordonnée à l'origine b connaissant a et un point)
       const a = this.randChoice([-4, -3, -2, 2, 3, 5]);
       const b = this.randInt(-7, 8, [0]);
       const x0 = this.randInt(-3, 4, [0]);
       const y0 = a * x0 + b;
-
       return {
         chapterId: 'Org3',
         tier: 4,
@@ -564,3 +591,4 @@ _h3a_origOrg3(tier = 1, mastery = 0) {
     }
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["Org3"] = true;

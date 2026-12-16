@@ -6,8 +6,6 @@ generateG5(tier = 1, mastery = 0) {
     const H2V = "Rappels : volume d'un prisme droit ou d'un cylindre = aire de la base × hauteur ; volume d'une pyramide ou d'un cône = $\\frac{1}{3}$ × aire de la base × hauteur.";
     const H2S = "Rappel : la section d'une pyramide ou d'un cône par un plan parallèle à la base est une réduction de la base, de rapport $k = \\frac{\\text{distance du sommet au plan}}{\\text{hauteur}}$ ; les longueurs sont multipliées par $k$, les aires par $k^2$, les volumes par $k^3$.";
     const H2R = "Rappel : dans le repère $(A ; x, y, z)$ d'un pavé droit, chaque sommet est repéré par trois nombres $(x ; y ; z)$ : abscisse le long de $[AB]$, ordonnée le long de $[AD]$, altitude le long de $[AE]$.";
-
-    // --- Nature d'une section (QCM)
     const natSection = () => {
       const items = [
         ['un pavé droit', 'parallèle à une face', 'Un rectangle', ['Un triangle', 'Un disque', 'Un trapèze']],
@@ -23,7 +21,6 @@ generateG5(tier = 1, mastery = 0) {
         ['une boule', 'qui la coupe', 'Un disque', ['Un cercle', 'Une boule plus petite', 'Un carré']],
         ['un prisme droit à base triangulaire', 'parallèle à une arête latérale', 'Un rectangle', ['Un triangle', 'Un disque', 'Un trapèze']]
       ];
-      // variante chiffrée (une fois sur deux) : dimensions de la section
       if (this.randInt(0, 1)) {
         const kind = this.randChoice(['pave', 'cylB', 'cylA']);
         if (kind === 'pave') {
@@ -67,8 +64,6 @@ generateG5(tier = 1, mastery = 0) {
         _v: { k: 'G5.natSection', i }
       });
     };
-
-    // --- Volume d'un solide usuel
     const volSolide = () => {
       const kind = this.randChoice(['pave', 'prisme', 'cyl', 'pyr', 'cone']);
       let st, ans, sol, hint1, vp;
@@ -104,8 +99,6 @@ generateG5(tier = 1, mastery = 0) {
         _v: { k: 'G5.vol', kind, a: vp[0], b: vp[1], c: vp[2] }
       });
     };
-
-    // --- Coordonnées d'un sommet d'un pavé
     const repere = () => {
       const L = this.randInt(2, 8), l = this.randInt(2, 6), h = this.randInt(2, 6);
       const c = { B: [L, 0, 0], C: [L, l, 0], D: [0, l, 0], E: [0, 0, h], F: [L, 0, h], G: [L, l, h], H: [0, l, h] };
@@ -120,8 +113,6 @@ generateG5(tier = 1, mastery = 0) {
         _v: { k: 'G5.repere', n, L, l, h }
       });
     };
-
-    // --- Faces, arêtes, sommets
     const fas = () => {
       const n = this.randChoice([3, 4, 5, 6, 8]); const kind = this.randChoice(['prisme', 'pyr']); const what = this.randChoice(['faces', 'arêtes', 'sommets']);
       const nomBase = { 3: 'triangulaire', 4: 'quadrilatère', 5: 'pentagonale', 6: 'hexagonale', 8: 'octogonale' }[n];
@@ -139,8 +130,6 @@ generateG5(tier = 1, mastery = 0) {
         _v: { k: 'G5.fas', n, kind, what }
       });
     };
-
-    // --- Aire d'une section de pavé
     const secPave = () => {
       const L = this.randInt(3, 12), l = this.randInt(2, 9), h = this.randInt(2, 8);
       const face = this.randChoice(['ABFE', 'BCGF', 'ABCD']);
@@ -156,8 +145,6 @@ generateG5(tier = 1, mastery = 0) {
         _v: { k: 'G5.secPave', face, L, l, h }
       });
     };
-
-    // --- Sections d'un cylindre
     const secCyl = () => {
       const r = this.randInt(2, 9), h = this.randInt(4, 15); const axe = Math.random() < 0.5;
       return this._h3b_mk({
@@ -172,8 +159,6 @@ generateG5(tier = 1, mastery = 0) {
         _v: { k: 'G5.secCyl', r, h, axe }
       });
     };
-
-    // --- Quel sommet a ces coordonnées ? (QCM)
     const quelSommet = () => {
       const L = this.randInt(2, 8), l = this.randInt(2, 6, [L]), h = this.randInt(2, 7, [L, l]);
       const c = { B: [L, 0, 0], C: [L, l, 0], D: [0, l, 0], E: [0, 0, h], F: [L, 0, h], G: [L, l, h], H: [0, l, h] };
@@ -189,8 +174,6 @@ generateG5(tier = 1, mastery = 0) {
         _v: { k: 'G5.quelSommet', L, l, h, x: v[0], y: v[1], z: v[2] }
       });
     };
-
-    // --- Patron d'un cylindre
     const patronCyl = () => {
       const r = this.randChoice([2, 2.5, 3, 4, 5, 6, 7]); const h = this.randInt(5, 15);
       const Lr = 2 * Math.PI * r; if (this._h3b_edge(Lr, 1)) return patronCyl();
@@ -204,8 +187,6 @@ generateG5(tier = 1, mastery = 0) {
         _v: { k: 'G5.patronCyl', r }
       });
     };
-
-    // --- Solide composé : cube + pyramide
     const maison = () => {
       const c = this.randInt(2, 8) * (Math.random() < 0.3 ? 1 : 1), h = this.randInt(1, 4) * 3;
       const V = c ** 3 + c * c * h / 3;
@@ -219,8 +200,6 @@ generateG5(tier = 1, mastery = 0) {
         _v: { k: 'G5.maison', c, h }
       });
     };
-
-    // --- Section d'une pyramide / d'un cône parallèle à la base
     const secRed = (kind) => () => {
       const H = this.randChoice([8, 10, 12, 15, 20]); const kk = this.randChoice([0.25, 0.4, 0.5, 0.6, 0.75, 0.8]);
       const hp = +(H * kk).toFixed(4); const base = this.randChoice([4, 5, 6, 8, 10]);
@@ -236,8 +215,6 @@ generateG5(tier = 1, mastery = 0) {
         _v: { k: 'G5.secRed', H, hp, base }
       });
     };
-
-    // --- Section diagonale d'un pavé (Pythagore)
     const secDiag = () => {
       const tr = this.randChoice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17]]);
       const L = tr[0], l = tr[1], d = tr[2], h = this.randInt(3, 12); const A = d * h;
@@ -251,8 +228,6 @@ generateG5(tier = 1, mastery = 0) {
         _v: { k: 'G5.secDiag', L, l, h }
       });
     };
-
-    // --- Verre conique en litres / cl
     const coneCl = () => {
       const r = this.randChoice([2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6]); const h = this.randInt(5, 12);
       const u = this.randChoice(['cL', 'mL']); const dia = this.randInt(0, 1) === 1;
@@ -275,8 +250,6 @@ generateG5(tier = 1, mastery = 0) {
         _v: { k: 'G5.coneCl', r, h, u }
       });
     };
-
-    // --- P4 : verre conique rempli à une fraction de la hauteur
     const verre = () => {
       if (this.randInt(0, 1)) {
         const H = this.randChoice([8, 9, 10, 12, 15]); const hp = this.randInt(Math.ceil(0.3 * H), Math.floor(0.9 * H));
@@ -304,8 +277,6 @@ generateG5(tier = 1, mastery = 0) {
         _v: { k: 'G5.verre', kk }
       });
     };
-
-    // --- P4 : immersion d'une boule dans un aquarium
     const aquarium = () => {
       const L = this.randChoice([40, 50, 60, 80]), l = this.randChoice([25, 30, 40]); const r = this.randChoice([3, 4, 5, 6, 7.5]);
       const Vb = 4 / 3 * Math.PI * r ** 3; const dh = Vb / (L * l);
@@ -320,8 +291,6 @@ generateG5(tier = 1, mastery = 0) {
         _v: { k: 'G5.aquarium', L, l, r }
       });
     };
-
-    // --- P4 : petite pyramide coupée (volume)
     const petitePyr = () => {
       const c = this.randChoice([6, 8, 9, 10, 12]); const H = this.randChoice([9, 12, 15, 18]); const kk = this.randChoice([1 / 3, 0.5, 2 / 3]);
       const hp = H * kk; const V = c * c * H / 3; const v = V * kk ** 3;
@@ -335,8 +304,6 @@ generateG5(tier = 1, mastery = 0) {
         _v: { k: 'G5.petitePyr', c, H, kk }
       });
     };
-
-    // --- P4 : volume libre autour d'une pyramide dans un cube
     const vide = () => {
       if (this.randInt(0, 1)) {
         const L = this.randInt(4, 15), l = this.randInt(3, 12), h = this.randInt(3, 12); const unit = this.randChoice(['cm', 'dm']);
@@ -364,8 +331,6 @@ generateG5(tier = 1, mastery = 0) {
         _v: { k: 'G5.vide', c }
       });
     };
-
-    // --- Vues d'un solide : nature de la figure vue (QCM)
     const vueNature = () => {
       const solides = {
         cyl: 'un cylindre de révolution posé sur une de ses bases',
@@ -404,8 +369,6 @@ generateG5(tier = 1, mastery = 0) {
         _v: { k: 'G5.vueNat', s, vu }
       });
     };
-
-    // --- Vues d'un solide : aire de la vue de face
     const vueAire = (hard) => () => {
       if (hard) {
         const r = this.randChoice([2, 3, 4, 5, 6, 1.5, 2.5]); const H = this.randInt(4, 12); const h = this.randChoice([2, 3, 4, 6, 1.5, 2.5, 3.5]);
@@ -447,8 +410,6 @@ generateG5(tier = 1, mastery = 0) {
         _v: { k: 'G5.vueAire', kind, r, h }
       });
     };
-
-    // --- Patron d'un cône : longueur de l'arc du secteur
     const patronConeArc = () => {
       const r = this.randChoice([2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9]); const g = Math.ceil(r) + this.randInt(1, 8);
       const La = 2 * Math.PI * r; if (this._h3b_edge(La, 1)) return patronConeArc();
@@ -462,8 +423,6 @@ generateG5(tier = 1, mastery = 0) {
         _v: { k: 'G5.patronConeArc', r }
       });
     };
-
-    // --- Patron d'un cône : angle du secteur
     const patronConeAngle = () => {
       if (Math.random() < 0.5) {
         const pairs = []; for (let gg = 5; gg <= 20; gg++) for (let rr = 2; rr < gg; rr++) if ((360 * rr) % gg === 0) pairs.push([rr, gg]);
@@ -490,7 +449,6 @@ generateG5(tier = 1, mastery = 0) {
         _v: { k: 'G5.patronConeAng', r, h }
       });
     };
-
     const fam = {
       1: [natSection, volSolide, repere, fas, vueNature],
       2: [secPave, secCyl, quelSommet, patronCyl, maison, vueAire(false), patronConeArc],
@@ -500,5 +458,49 @@ generateG5(tier = 1, mastery = 0) {
     const q = this._h3b_pick(fam[t]);
     q.chapterId = 'G5'; q.tier = t;
     return q;
+  },
+_h3b_figPave(L, l, h, o = {}) {
+    const c = { A: [0, 0, 0], B: [L, 0, 0], C: [L, l, 0], D: [0, l, 0], E: [0, 0, h], F: [L, 0, h], G: [L, l, h], H: [0, l, h] };
+    const k = 0.55, ang = Math.PI / 6;
+    const pr = p => ({ x: p[0] + k * p[1] * Math.cos(ang), y: p[2] + k * p[1] * Math.sin(ang) });
+    const pts = Object.values(c).map(pr);
+    const fit = this._h3b_fit(pts, 300, 200, 34); const P = {}; for (const n in c) { const q = pr(c[n]); P[n] = fit(q.x, q.y); }
+    const vis = [['A', 'B'], ['B', 'C'], ['B', 'F'], ['C', 'G'], ['E', 'F'], ['F', 'G'], ['G', 'H'], ['H', 'E'], ['A', 'E']];
+    const hid = [['A', 'D'], ['D', 'C'], ['D', 'H']];
+    let s = '';
+    if (o.poly) s += this._h3b_pg(o.poly.map(n => P[n]), { c: '#e11d48', fill: 'rgba(225, 29, 72, 0.18)', w: 1.6 });
+    for (const [a, b] of hid) s += this._h3b_ln(P[a], P[b], { c: '#94a3b8', w: 1.3, dash: '4,3' });
+    for (const [a, b] of vis) s += this._h3b_ln(P[a], P[b], { w: 1.8 });
+    const G = { x: (P.A.x + P.G.x) / 2, y: (P.A.y + P.G.y) / 2 };
+    for (const n in P) s += this._h3b_lbl(P[n], G, n, { d: 11, fs: 12 });
+    if (o.dims) s += this._h3b_side(P.A, P.B, G, o.dims[0]) + this._h3b_side(P.B, P.C, G, o.dims[1]) + this._h3b_side(P.B, P.F, { x: G.x + 60, y: G.y }, o.dims[2]);
+    if (o.axes) s += this._h3b_tx((P.A.x + P.B.x) / 2, P.A.y + 30, 'x →', { fs: 11, c: '#64748b' }) + this._h3b_tx(P.A.x - 18, (P.A.y + P.E.y) / 2, 'z', { fs: 11, c: '#64748b' }) + this._h3b_tx((P.A.x + P.D.x) / 2 - 10, (P.A.y + P.D.y) / 2 - 2, 'y', { fs: 11, c: '#64748b' });
+    return this._h3b_svg(300, 200, s, 300);
+  },
+_h3b_figCone(kind, frac, lab = {}) {
+    const S = { x: 150, y: 22 }, by = 168; let s = '';
+    if (kind === 'cone') {
+      const R = 82; const yy = S.y + frac * (by - S.y), rr = R * frac;
+      s += `<ellipse cx="150" cy="${by}" rx="${R}" ry="18" fill="rgba(59, 130, 246, 0.06)" stroke="var(--text-main, #334155)" stroke-width="1.8" />`;
+      s += this._h3b_ln(S, { x: 150 - R, y: by }, { w: 1.8 }) + this._h3b_ln(S, { x: 150 + R, y: by }, { w: 1.8 });
+      s += `<ellipse cx="150" cy="${yy.toFixed(1)}" rx="${rr.toFixed(1)}" ry="${(18 * frac).toFixed(1)}" fill="rgba(225, 29, 72, 0.15)" stroke="#e11d48" stroke-width="1.8" />`;
+      s += this._h3b_ln(S, { x: 150, y: by }, { dash: '4,3', c: 'var(--primary, #2563eb)', w: 1.4 }) + this._h3b_ln({ x: 150, y: by }, { x: 150 + R, y: by }, { dash: '4,3', c: '#64748b', w: 1.2 });
+      s += this._h3b_ln({ x: 150, y: yy }, { x: 150 + rr, y: yy }, { dash: '3,3', c: '#e11d48', w: 1.2 });
+      s += this._h3b_tx(150, S.y - 6, 'S') + this._h3b_tx(140, by + 4, 'O', { fs: 12 }) + this._h3b_tx(141, yy + 4, "O'", { fs: 12, c: '#e11d48' });
+      if (lab.R) s += this.buildSvgPill(150 + R / 2, by + 26, lab.R);
+      if (lab.r) s += this.buildSvgPill(150 + rr / 2 + 26, yy - 12, lab.r, lab.r.startsWith('?'));
+    } else {
+      const B = [{ x: 62, y: 168 }, { x: 196, y: 168 }, { x: 246, y: 128 }, { x: 112, y: 128 }];
+      const top = { x: 154, y: 22 }; const sec = B.map(p => ({ x: top.x + frac * (p.x - top.x), y: top.y + frac * (p.y - top.y) }));
+      s += this._h3b_pg(sec, { c: '#e11d48', fill: 'rgba(225, 29, 72, 0.15)', w: 1.6 });
+      s += this._h3b_ln(B[0], B[1], { w: 1.8 }) + this._h3b_ln(B[1], B[2], { w: 1.8 }) + this._h3b_ln(B[2], B[3], { c: '#94a3b8', w: 1.2, dash: '4,3' }) + this._h3b_ln(B[3], B[0], { c: '#94a3b8', w: 1.2, dash: '4,3' });
+      s += this._h3b_ln(top, B[0], { w: 1.8 }) + this._h3b_ln(top, B[1], { w: 1.8 }) + this._h3b_ln(top, B[2], { w: 1.8 }) + this._h3b_ln(top, B[3], { c: '#94a3b8', w: 1.2, dash: '4,3' });
+      s += this._h3b_tx(top.x, top.y - 6, 'S');
+      ['A', 'B', 'C', 'D'].forEach((n, i) => { s += this._h3b_lbl(B[i], { x: 154, y: 148 }, n, { fs: 12 }); });
+      if (lab.R) s += this.buildSvgPill(129, 186, lab.R);
+      if (lab.r) s += this.buildSvgPill((sec[0].x + sec[1].x) / 2 - 40, (sec[0].y + sec[1].y) / 2 + 2, lab.r, lab.r.startsWith('?'));
+    }
+    return this._h3b_svg(300, 200, s, 280);
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["G5"] = true;

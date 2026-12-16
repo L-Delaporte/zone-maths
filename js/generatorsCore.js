@@ -434,6 +434,13 @@ window.MathsGenerators = {
       resolvedTier = 1;
     }
 
+    // Morceau du chapitre pas encore chargé (js/dataLoader.js) : jamais un exercice d'un autre chapitre à la place
+    const loader = typeof window !== 'undefined' && window.MathsDataLoader;
+    if (loader && typeof loader.isMissing === 'function' && loader.isMissing(chapterId)) {
+      console.error(`[Générateurs] Chapitre ${chapterId} non chargé`);
+      return null;
+    }
+
     let q;
     // Chapitres du collège (5e, 4e, 3e) : générateurs de js/randomGenerators.js, chargé à la demande
     // avec ces niveaux et déjà passés par le filet _polishQuestion lors de leur enregistrement.

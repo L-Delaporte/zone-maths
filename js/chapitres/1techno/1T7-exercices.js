@@ -1,0 +1,247 @@
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js : ne pas modifier.
+window.MathsPremiereVoiesGenerators = Object.assign(window.MathsPremiereVoiesGenerators || {}, {
+_1T7_CTX: [
+    { intro: 'Une usine fabrique des pièces sur deux machines. On prélève une pièce au hasard.', A: 'la pièce provient de la machine 1', nA: 'la pièce provient de la machine 2', B: 'la pièce est défectueuse', pA: [0.3, 0.4, 0.45, 0.55, 0.6, 0.7], q: [0.02, 0.03, 0.04, 0.05, 0.06] },
+    { intro: 'Dans un lycée, on choisit un élève de Première au hasard.', A: 'l\'élève est demi-pensionnaire', nA: 'l\'élève est externe', B: 'l\'élève vient en transport scolaire', pA: [0.6, 0.65, 0.7, 0.75, 0.8], q: [0.2, 0.25, 0.3, 0.4, 0.45, 0.5] },
+    { intro: 'Un magasin de sport interroge ses clients au hasard à la sortie.', A: 'le client possède la carte de fidélité', nA: 'le client ne possède pas la carte', B: 'le client a effectué un achat', pA: [0.25, 0.3, 0.35, 0.4], q: [0.5, 0.6, 0.7, 0.75, 0.8, 0.9] },
+    { intro: 'Une plateforme de location de vélos étudie ses trajets. On choisit un trajet au hasard.', A: 'le trajet est effectué avec un vélo électrique', nA: 'le trajet est effectué avec un vélo classique', B: 'le trajet dure plus de 20 minutes', pA: [0.35, 0.4, 0.5, 0.6], q: [0.1, 0.15, 0.2, 0.3, 0.35] }
+  ],
+_1T7_JEUX: [
+    { s: 'Une association propose un jeu de grattage à un stand de kermesse', g: [[10, 0.05], [5, 0.15], [2, 0.3]] },
+    { s: 'Une roue de loterie est partagée en secteurs', g: [[20, 0.05], [8, 0.1], [3, 0.25]] },
+    { s: 'Un jeu de fléchettes de fête foraine rapporte selon la zone atteinte', g: [[15, 0.1], [6, 0.2], [1, 0.4]] },
+    { s: 'Un jeu en ligne attribue des bons d\'achat', g: [[50, 0.02], [10, 0.1], [4, 0.2]] }
+  ],
+_1T7_BER: [
+    { s: 'Un joueur de basket réussit un lancer franc', p: [0.6, 0.7, 0.8, 0.9], it: 'lancers francs', cnt: 'lancers francs réussis' },
+    { s: 'Une graine de tomate germe', p: [0.7, 0.8, 0.9], it: 'graines semées', cnt: 'graines qui germent' },
+    { s: 'Un appel d\'un téléconseiller aboutit à une vente', p: [0.1, 0.2, 0.3, 0.4], it: 'appels', cnt: 'appels conclus par une vente' },
+    { s: 'Un composant électronique est défectueux', p: [0.1, 0.2], it: 'composants contrôlés', cnt: 'composants défectueux' },
+    { s: 'Un tir au but d\'une joueuse de handball est réussi', p: [0.5, 0.6, 0.7], it: 'tirs', cnt: 'tirs réussis' }
+  ],
+_1T7_loi(xs, ps) {
+    const D = (v) => `$${this.dec(v, 4)}$`;
+    return this._xtab(['$x_i$', ...xs.map(D)], [['$P(X = x_i)$', ...ps.map((p) => (p === null ? '$p$' : D(p)))]]);
+  },
+gen_1T7(tier) {
+    const T = '1T7';
+    const D = (x) => this.dec(x, 4);
+    const fam = this.randInt(0, 2);
+    const C = this.randChoice(this._1T7_CTX);
+    const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+    const ev = `On note $A$ l'évènement « ${C.A} » et $B$ l'évènement « ${C.B} ».`;
+    if (tier === 1) {
+      if (fam === 0) {
+        const pA = this.randChoice([0.2, 0.25, 0.4, 0.5, 0.8]);
+        const q = this.randChoice([0.1, 0.15, 0.2, 0.3, 0.35, 0.4, 0.45, 0.6, 0.7, 0.75, 0.9]);
+        const pAB = this._r(pA * q);
+        return this._xa([this.decText(q), this._VAL], T, 1, 'Probabilité conditionnelle',
+          'Calculer une probabilité conditionnelle',
+          `${C.intro} ${ev} On sait que $P(A) = ${D(pA)}$ et $P(A \\cap B) = ${D(pAB)}$. Calculer $P_A(B)$.`,
+          `$P_A(B) = ${D(q)}$`,
+          [`$P_A(B) = ${D(this._r(pA * pAB))}$`, `$P_A(B) = ${D(pAB)}$`, `$P_A(B) = ${D(this._r(pA - pAB))}$`, `$P_A(B) = ${D(this._r(1 - q))}$`],
+          'Par définition, $P_A(B) = \\frac{P(A \\cap B)}{P(A)}$ (lorsque $P(A) \\neq 0$).',
+          `Divise $${D(pAB)}$ par $${D(pA)}$.`,
+          `$P_A(B) = \\frac{P(A \\cap B)}{P(A)} = \\frac{${D(pAB)}}{${D(pA)}} = ${D(q)}$ : sachant que $A$ est réalisé, la probabilité de $B$ vaut $${D(q)}$.`
+        );
+      }
+      if (fam === 1) {
+        const pA = this.randChoice(C.pA); const q = this.randChoice(C.q);
+        const pAB = this._r(pA * q);
+        return this._xa([this.decText(pAB), this._VAL], T, 1, 'Probabilité d\'une intersection',
+          'Utiliser un arbre pondéré',
+          `${C.intro} ${ev} On sait que $P(A) = ${D(pA)}$ et que $P_A(B) = ${D(q)}$. Calculer la probabilité $P(A \\cap B)$ que les deux évènements soient réalisés.`,
+          `$P(A \\cap B) = ${D(pAB)}$`,
+          [`$P(A \\cap B) = ${D(this._r(pA + q))}$`, `$P(A \\cap B) = ${D(this._r(q / pA))}$`, `$P(A \\cap B) = ${D(this._r((1 - pA) * q))}$`, `$P(A \\cap B) = ${D(q)}$`].filter((o) => !/= 1$|= [1-9]\d*\{,\}/.test(o.slice(0, -1)) || true),
+          'Sur un arbre pondéré, la probabilité d\'un chemin est le produit des probabilités portées par ses branches : $P(A \\cap B) = P(A) \\times P_A(B)$.',
+          `Le chemin passe par la branche $A$ puis par la branche $B$.`,
+          `$P(A \\cap B) = P(A) \\times P_A(B) = ${D(pA)} \\times ${D(q)} = ${D(pAB)}$.`
+        );
+      }
+      const xs = this.randChoice([[0, 1, 2, 3], [-2, 0, 3, 5], [1, 2, 3, 4], [-5, -1, 2, 10], [0, 2, 5, 10]]);
+      let ps;
+      do { const u = [this.randInt(1, 7), this.randInt(1, 7), this.randInt(1, 7)]; const s = u.reduce((x, y) => x + y, 0); if (s >= 20) continue; ps = [...u, 20 - s].map((v) => v * 5 / 100); } while (!ps || ps[3] <= 0);
+      ps = ps.map((v) => this._r(v));
+      const k = this.randInt(1, 2); const le = Math.random() < 0.5;
+      const pr = this._r(le ? ps.slice(0, k + 1).reduce((s, v) => s + v, 0) : ps.slice(k).reduce((s, v) => s + v, 0));
+      const strictPr = this._r(le ? pr - ps[k] : pr - ps[k]);
+      const sym = le ? '\\leqslant' : '\\geqslant';
+      return this._xa([this.decText(pr), this._VAL], T, 1, 'Évènement associé à une variable aléatoire',
+        'Calculer la probabilité d\'un évènement {X ≤ a} ou {X ≥ a}',
+        `Une variable aléatoire $X$ a la loi suivante.${this._1T7_loi(xs, ps)}Calculer $P(X ${sym} ${xs[k]})$.`,
+        `$${D(pr)}$`,
+        [`$${D(strictPr)}$`, `$${D(ps[k])}$`, `$${D(this._r(1 - pr))}$`, `$${D(this._r(1 - strictPr))}$`].filter((o) => o !== `$${D(pr)}$`),
+        `L'évènement $\\{X ${sym} a\\}$ regroupe toutes les valeurs ${le ? 'inférieures' : 'supérieures'} ou égales à $a$ : on additionne leurs probabilités.`,
+        `Les valeurs concernées sont ${(le ? xs.slice(0, k + 1) : xs.slice(k)).map((x) => `$${x}$`).join(', ')}.`,
+        `$P(X ${sym} ${xs[k]}) = ${(le ? ps.slice(0, k + 1) : ps.slice(k)).map(D).join(' + ')} = ${D(pr)}$ (la valeur $${xs[k]}$ est comprise).`
+      );
+    }
+    if (tier === 2) {
+      if (fam === 0) {
+        const pA = this.randChoice(C.pA); const q1 = this.randChoice(C.q);
+        let q2; do { q2 = this.randChoice(C.q); } while (q2 === q1);
+        const pB = this._r(pA * q1 + (1 - pA) * q2);
+        return this._xa([this.decText(pB), this._VAL], T, 2, 'Formule des probabilités totales',
+          'Calculer une probabilité à l\'aide des probabilités totales',
+          `${C.intro} ${ev} On sait que $P(A) = ${D(pA)}$, $P_A(B) = ${D(q1)}$ et $P_{\\overline{A}}(B) = ${D(q2)}$. Calculer $P(B)$.`,
+          `$P(B) = ${D(pB)}$`,
+          [`$P(B) = ${D(this._r(q1 + q2))}$`, `$P(B) = ${D(this._r(pA * q1))}$`, `$P(B) = ${D(this._r((q1 + q2) / 2))}$`, `$P(B) = ${D(this._r(pA * q2 + (1 - pA) * q1))}$`],
+          'Les évènements $A$ et $\\overline{A}$ partagent l\'univers : $P(B) = P(A \\cap B) + P(\\overline{A} \\cap B)$, chaque terme se calculant le long d\'un chemin de l\'arbre.',
+          `Commence par $P(\\overline{A}) = 1 - ${D(pA)}$, puis calcule $P(A \\cap B)$ et $P(\\overline{A} \\cap B)$.`,
+          `$P(A \\cap B) = ${D(pA)} \\times ${D(q1)} = ${D(this._r(pA * q1))}$ et $P(\\overline{A} \\cap B) = ${D(this._r(1 - pA))} \\times ${D(q2)} = ${D(this._r((1 - pA) * q2))}$. Donc $P(B) = ${D(this._r(pA * q1))} + ${D(this._r((1 - pA) * q2))} = ${D(pB)}$.`
+        );
+      }
+      if (fam === 1) {
+        const J = this.randChoice(this._1T7_JEUX);
+        const mise = this.randChoice([2, 3, 4, 5]);
+        const gs = J.g.map(([g, p]) => [g - mise, p]);
+        const pl = this._r(1 - J.g.reduce((s, [, p]) => s + p, 0));
+        const xs = [...gs.map(([g]) => g), -mise]; const ps = [...gs.map(([, p]) => p), pl];
+        const E = this._r(xs.reduce((s, x, i) => s + x * ps[i], 0));
+        const terms = xs.map((x, i) => `${this.paren(x)} \\times ${D(ps[i])}`).join(' + ');
+        return this._xa([this.decText(E), 'Saisir l\'espérance en euros, précédée du signe « - » si elle est négative.'], T, 2, 'Espérance d\'un gain',
+          'Calculer et interpréter une espérance',
+          `${J.s}. La participation coûte $${mise}$ €. On note $X$ le gain algébrique du joueur (lot moins participation), en euros. Sa loi est donnée ci-dessous.${this._1T7_loi(xs, ps.map((p, i) => (i === 3 ? null : p)))}Calculer $p$, puis l'espérance $E(X)$.`,
+          `$E(X) = ${D(E)}$`,
+          [`$E(X) = ${D(this._r(E + mise))}$`, `$E(X) = ${D(this._r(xs.reduce((s, x) => s + x, 0) / 4))}$`, `$E(X) = ${D(this._r(E - mise))}$`, `$E(X) = ${D(this._r(xs.slice(0, 3).reduce((s, x, i) => s + x * ps[i], 0)))}$`],
+          'La somme des probabilités d\'une loi vaut $1$ ; l\'espérance est $E(X) = \\sum x_i \\, P(X = x_i)$.',
+          `$p = 1 - (${ps.slice(0, 3).map(D).join(' + ')})$.`,
+          `$p = 1 - (${ps.slice(0, 3).map(D).join(' + ')}) = ${D(pl)}$. $E(X) = ${terms} = ${D(E)}$. En moyenne, sur un grand nombre de parties, le joueur ${E < 0 ? `perd environ $${D(-E)}$ € par partie : le jeu est favorable à l'organisateur` : E > 0 ? `gagne environ $${D(E)}$ € par partie` : 'ne gagne ni ne perd : le jeu est équitable'}.`
+        );
+      }
+      const pA = this.randChoice([0.2, 0.25, 0.4, 0.5, 0.6, 0.8]);
+      const pB = this.randChoice([0.1, 0.2, 0.3, 0.4, 0.5, 0.6]);
+      const indep = Math.random() < 0.5;
+      let pAB = this._r(pA * pB);
+      if (!indep) pAB = this._r(pA * this.randChoice([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7].filter((v) => v !== pB)));
+      const q = this._r(pAB / pA);
+      const yes = 'Oui, car $P_A(B) = P(B)$';
+      const no = 'Non, car $P_A(B) \\neq P(B)$';
+      return this.makeMcq(T, 2, 'Évènements indépendants',
+        'Reconnaître deux évènements indépendants',
+        `${C.intro} ${ev} On sait que $P(A) = ${D(pA)}$, $P(B) = ${D(pB)}$ et $P(A \\cap B) = ${D(pAB)}$. Les évènements $A$ et $B$ sont-ils indépendants ?`,
+        indep ? yes : no,
+        [indep ? no : yes, 'Oui, car $P(A \\cap B) \\neq 0$', 'Non, car $P(A) \\neq P(B)$', 'On ne peut pas conclure sans arbre'],
+        'Deux évènements sont indépendants lorsque savoir que l\'un est réalisé ne modifie pas la probabilité de l\'autre : on compare la probabilité de $B$ sachant $A$ à la probabilité de $B$.',
+        `Calcule $P_A(B) = \\frac{${D(pAB)}}{${D(pA)}}$.`,
+        `$P_A(B) = \\frac{${D(pAB)}}{${D(pA)}} = ${D(q)} ${indep ? '=' : '\\neq'} P(B)$ car $P(B) = ${D(pB)}$. ${indep ? 'Les évènements sont indépendants.' : 'Les évènements ne sont pas indépendants.'}`
+      );
+    }
+    if (tier === 3) {
+      if (fam === 0) {
+        const B = this.randChoice(this._1T7_BER);
+        const p = this.randChoice(B.p); const k = this.randChoice([1, 2]);
+        const r = this._r(3 * p ** k * (1 - p) ** (3 - k));
+        const one = this._r(p ** k * (1 - p) ** (3 - k));
+        return this._xa([this.decText(r), this._VAL], T, 3, 'Répétition d\'épreuves de Bernoulli',
+          'Modéliser une répétition d\'épreuves de Bernoulli par un arbre',
+          `${B.s} avec la probabilité $${D(p)}$. On considère $3$ ${B.it}, les résultats étant indépendants. Quelle est la probabilité que le nombre ${/^[aeiouéh]/i.test(B.cnt) ? "d'" : "de "}${B.cnt} soit égal à $${k}$ ?`,
+          `$${D(r)}$`,
+          [`$${D(one)}$`, `$${D(this._r(p ** k))}$`, `$${D(this._r(3 * p ** (3 - k) * (1 - p) ** k))}$`, `$${D(this._r(p * (1 - p)))}$`].filter((o) => o !== `$${D(r)}$`),
+          'On construit l\'arbre des $3$ épreuves (succès S, échec E) ; on compte les chemins réalisant l\'évènement et chacun a pour probabilité le produit des probabilités de ses branches.',
+          `${k === 2 ? 'Les chemins SSE, SES et ESS' : 'Les chemins SEE, ESE et EES'} conviennent.`,
+          `Trois chemins conviennent (${k === 2 ? 'SSE, SES, ESS' : 'SEE, ESE, EES'}), chacun de probabilité $${k === 2 ? `${D(p)}^2 \\times ${D(this._r(1 - p))}` : `${D(p)} \\times ${D(this._r(1 - p))}^2`} = ${D(one)}$. La probabilité cherchée vaut $3 \\times ${D(one)} = ${D(r)}$.`
+        );
+      }
+      if (fam === 1) {
+        let a; let b; let c; let r;
+        for (let k = 0; k < 500; k++) {
+          a = Math.round(this.randChoice(C.pA) * 100); b = Math.round(this.randChoice(C.q) * 100); c = Math.round(this.randChoice(C.q) * 100);
+          if (b === c) continue;
+          r = (a * b) / (a * b + (100 - a) * c);
+          if (Math.abs(r * 1000 - Math.round(r * 1000)) < 1e-9) break;
+          r = null;
+        }
+        if (r === null) return this.gen_1T7(3);
+        const pAB = this._r(a * b / 1e4); const pB = this._r((a * b + (100 - a) * c) / 1e4);
+        return this._xa([this.decText(this._r(r)), this._VAL], T, 3, 'Probabilité conditionnelle « inversée »',
+          'Calculer une probabilité conditionnelle à l\'aide d\'un arbre',
+          `${C.intro} ${ev} On sait que $P(A) = ${D(a / 100)}$, $P_A(B) = ${D(b / 100)}$ et $P_{\\overline{A}}(B) = ${D(c / 100)}$. Calculer $P_B(A)$, probabilité de l'évènement $A$ sachant que $B$ est réalisé.`,
+          `$P_B(A) = ${D(this._r(r))}$`,
+          [`$P_B(A) = ${D(b / 100)}$`, `$P_B(A) = ${D(pAB)}$`, `$P_B(A) = ${D(pB)}$`, `$P_B(A) = ${D(this._r(1 - r))}$`],
+          'On utilise $P_B(A) = \\frac{P(A \\cap B)}{P(B)}$, où $P(B)$ s\'obtient par la formule des probabilités totales.',
+          `$P(A \\cap B) = ${D(a / 100)} \\times ${D(b / 100)} = ${D(pAB)}$.`,
+          `$P(A \\cap B) = ${D(a / 100)} \\times ${D(b / 100)} = ${D(pAB)}$ et $P(B) = ${D(pAB)} + ${D(this._r(1 - a / 100))} \\times ${D(c / 100)} = ${D(pB)}$. Donc $P_B(A) = \\frac{${D(pAB)}}{${D(pB)}} = ${D(this._r(r))}$.`
+        );
+      }
+      const J = this.randChoice(this._1T7_JEUX);
+      const m = this._r(J.g.reduce((s, [g, p]) => s + g * p, 0));
+      return this._xa([this.decText(m), 'Saisir la mise en euros (virgule décimale si besoin).'], T, 3, 'Jeu équitable',
+        'Utiliser l\'espérance pour rendre un jeu équitable',
+        `${J.s} : on gagne $${J.g[0][0]}$ € avec la probabilité $${D(J.g[0][1])}$, $${J.g[1][0]}$ € avec la probabilité $${D(J.g[1][1])}$, $${J.g[2][0]}$ € avec la probabilité $${D(J.g[2][1])}$, et rien sinon. Le joueur paie une mise de $m$ euros. Pour quelle valeur de $m$ le jeu est-il équitable, c'est-à-dire d'espérance de gain nulle ?`,
+        `$m = ${D(m)}$`,
+        [`$m = ${D(this._r(J.g[0][0] * J.g[0][1]))}$`, `$m = ${D(this._r((J.g[0][0] + J.g[1][0] + J.g[2][0]) / 4))}$`, `$m = ${D(this._r(m * 2))}$`, `$m = ${D(J.g[2][0])}$`],
+        'Le gain algébrique est « lot moins mise » : son espérance vaut l\'espérance du lot diminuée de $m$. Le jeu est équitable lorsque cette espérance est nulle.',
+        `Calcule l'espérance du lot : $${J.g.map(([g, p]) => `${g} \\times ${D(p)}`).join(' + ')}$.`,
+        `Espérance du lot : $${J.g.map(([g, p]) => `${g} \\times ${D(p)}`).join(' + ')} = ${D(m)}$ (les issues sans lot comptent pour $0$). L'espérance du gain vaut $${D(m)} - m$ ; elle est nulle pour $m = ${D(m)}$ €.`
+      );
+    }
+    if (fam === 0) {
+      const B = this.randChoice(this._1T7_BER);
+      const p = this.randChoice(B.p);
+      if (Math.random() < 0.5) {
+        const r = this._r(1 - (1 - p) ** 4);
+        return this._xa([this.decText(r), this._VAL], T, 4, 'Au moins un succès',
+          'Utiliser l\'évènement contraire dans une répétition d\'épreuves',
+          `${B.s} avec la probabilité $${D(p)}$. On considère $4$ ${B.it}, les résultats étant indépendants. Quelle est la probabilité que le nombre ${/^[aeiouéh]/i.test(B.cnt) ? "d'" : "de "}${B.cnt} soit supérieur ou égal à $1$ ?`,
+          `$${D(r)}$`,
+          [`$${D(this._r(p ** 4))}$`, `$${D(this._r((1 - p) ** 4))}$`, `$${D(this._r(Math.min(0.99, 4 * p * (1 - p) ** 3)))}$`, `$${D(this._r(1 - p ** 4))}$`].filter((o) => o !== `$${D(r)}$`),
+          'L\'évènement contraire de « au moins un succès » est « aucun succès » : on calcule sa probabilité (un seul chemin de l\'arbre) puis on la retranche à $1$.',
+          `Le chemin « aucun succès » a pour probabilité $${D(this._r(1 - p))}^4$.`,
+          `Aucun succès : $${D(this._r(1 - p))}^4 = ${D(this._r((1 - p) ** 4))}$. Au moins un succès : $1 - ${D(this._r((1 - p) ** 4))} = ${D(r)}$.`
+        );
+      }
+      const r = this._r(3 * p * p * (1 - p) + p ** 3);
+      return this._xa([this.decText(r), this._VAL], T, 4, 'Au moins deux succès sur trois',
+        'Calculer une probabilité dans une répétition d\'épreuves',
+        `${B.s} avec la probabilité $${D(p)}$. On considère $3$ ${B.it}, les résultats étant indépendants, et on note $X$ le nombre ${/^[aeiouéh]/i.test(B.cnt) ? "d'" : "de "}${B.cnt}. Calculer $P(X \\geqslant 2)$.`,
+        `$P(X \\geqslant 2) = ${D(r)}$`,
+        [`$P(X \\geqslant 2) = ${D(this._r(3 * p * p * (1 - p)))}$`, `$P(X \\geqslant 2) = ${D(this._r(p * p * (1 - p) + p ** 3))}$`, `$P(X \\geqslant 2) = ${D(this._r(p ** 3))}$`, `$P(X \\geqslant 2) = ${D(this._r(1 - r))}$`],
+        '$\\{X \\geqslant 2\\} = \\{X = 2\\} \\cup \\{X = 3\\}$ : on additionne les probabilités des chemins de l\'arbre comportant au moins deux succès.',
+        `Trois chemins comportent exactement deux succès et un seul en comporte trois.`,
+        `$P(X = 2) = 3 \\times ${D(p)}^2 \\times ${D(this._r(1 - p))} = ${D(this._r(3 * p * p * (1 - p)))}$ et $P(X = 3) = ${D(p)}^3 = ${D(this._r(p ** 3))}$. Donc $P(X \\geqslant 2) = ${D(this._r(3 * p * p * (1 - p)))} + ${D(this._r(p ** 3))} = ${D(r)}$.`
+      );
+    }
+    if (fam === 1) {
+      const n = this.randChoice([25, 50, 100, 200, 400]);
+      const k = this.randChoice([2, 3, 4, 5]);
+      if (Math.random() < 0.5) {
+        return this._xa([String(n * k * k), this._VAL], T, 4, 'Taille d\'échantillon et dispersion',
+          'Relier la taille des échantillons à la dispersion des fréquences',
+          `On simule un grand nombre d'échantillons de taille $${n}$ d'une épreuve de Bernoulli et on observe la dispersion des fréquences de succès autour de $p$. On admet que l'écart type de ces fréquences est de l'ordre de $\\frac{1}{\\sqrt{n}}$. Quelle taille d'échantillon faut-il choisir pour diviser cette dispersion par $${k}$ ?`,
+          `$${n * k * k}$`,
+          [`$${n * k}$`, `$${Math.round(n / k)}$` === `$${n * k * k}$` ? `$${n + k}$` : `$${n * 2 * k}$`, `$${n * k * k * k}$`, `$${n + k * k}$`],
+          'L\'écart type des fréquences est proportionnel à $\\frac{1}{\\sqrt{n}}$ : pour le diviser par $k$, il faut multiplier la taille $n$ par $k^2$.',
+          `Il faut multiplier $${n}$ par $${k}^2$.`,
+          `Diviser $\\frac{1}{\\sqrt{n}}$ par $${k}$ revient à multiplier $\\sqrt{n}$ par $${k}$, donc $n$ par $${k}^2 = ${k * k}$ : il faut des échantillons de taille $${n} \\times ${k * k} = ${n * k * k}$.`
+        );
+      }
+      const p = this.randChoice([0.2, 0.3, 0.4, 0.5, 0.6, 0.7]);
+      const s = this.randChoice([0.01, 0.02, 0.025, 0.03, 0.04, 0.05]);
+      const lo = this._r(p - 2 * s); const hi = this._r(p + 2 * s);
+      return this._xa([`(${this.decText(lo)};${this.decText(hi)})`, 'Saisir les deux bornes dans l\'ordre croissant, sous la forme (a ; b), par exemple (0,35;0,45).'], T, 4, 'Fluctuation d\'échantillonnage',
+        'Exploiter la dispersion des fréquences d\'échantillons',
+        `On simule $1\\,000$ échantillons d'une épreuve de Bernoulli de paramètre $p = ${D(p)}$. L'écart type des fréquences de succès observées vaut $s = ${D(s)}$. On sait qu'environ $95\\,\\%$ des fréquences se trouvent à une distance de $p$ inférieure à $2s$. Déterminer les bornes de l'intervalle $[p - 2s ; p + 2s]$.`,
+        `$(${D(lo)} ; ${D(hi)})$`,
+        [`$(${D(this._r(p - s))} ; ${D(this._r(p + s))})$`, `$(${D(this._r(p - 3 * s))} ; ${D(this._r(p + 3 * s))})$`, `$(${D(this._r(p - 2 * s * s))} ; ${D(this._r(p + 2 * s * s))})$`],
+        'Les bornes sont $p - 2s$ et $p + 2s$ ; environ $95\\,\\%$ des fréquences observées s\'y trouvent (environ $68\\,\\%$ à moins de $s$ et presque toutes à moins de $3s$).',
+        `$2s = 2 \\times ${D(s)} = ${D(this._r(2 * s))}$.`,
+        `$2s = ${D(this._r(2 * s))}$, donc $p - 2s = ${D(p)} - ${D(this._r(2 * s))} = ${D(lo)}$ et $p + 2s = ${D(p)} + ${D(this._r(2 * s))} = ${D(hi)}$. Environ $950$ des $1\\,000$ fréquences simulées devraient se trouver dans $[${D(lo)} ; ${D(hi)}]$.`
+      );
+    }
+    let a; let b; let c;
+    do { a = Math.round(this.randChoice(C.pA) * 100); b = Math.round(this.randChoice(C.q) * 100); c = Math.round(this.randChoice(C.q) * 100); } while (b === c);
+    const pB = this._r((a * b + (100 - a) * c) / 1e4);
+    const pAB = this._r(a * b / 1e4);
+    return this._xa([this.decText(c / 100), this._VAL], T, 4, 'Retrouver une probabilité conditionnelle',
+      'Exploiter la formule des probabilités totales',
+      `${C.intro} ${ev} On sait que $P(A) = ${D(a / 100)}$, $P_A(B) = ${D(b / 100)}$ et $P(B) = ${D(pB)}$. Calculer $P_{\\overline{A}}(B)$.`,
+      `$P_{\\overline{A}}(B) = ${D(c / 100)}$`,
+      [`$P_{\\overline{A}}(B) = ${D(this._r(pB - pAB))}$`, `$P_{\\overline{A}}(B) = ${D(this._r(1 - b / 100))}$`, `$P_{\\overline{A}}(B) = ${D(this._r(pB - b / 100 < 0 ? b / 100 - pB : pB - b / 100))}$`, `$P_{\\overline{A}}(B) = ${D(this._r(1 - pB))}$`],
+      'On écrit la formule des probabilités totales $P(B) = P(A) \\times P_A(B) + P(\\overline{A}) \\times P_{\\overline{A}}(B)$, où la seule inconnue est $P_{\\overline{A}}(B)$.',
+      `Commence par $P(A \\cap B) = ${D(a / 100)} \\times ${D(b / 100)}$, puis déduis-en $P(\\overline{A} \\cap B)$.`,
+      `$P(A \\cap B) = ${D(pAB)}$, donc $P(\\overline{A} \\cap B) = ${D(pB)} - ${D(pAB)} = ${D(this._r(pB - pAB))}$. Comme $P(\\overline{A}) = ${D(this._r(1 - a / 100))}$, on obtient $P_{\\overline{A}}(B) = \\frac{${D(this._r(pB - pAB))}}{${D(this._r(1 - a / 100))}} = ${D(c / 100)}$.`
+    );
+  }
+});
+(window.MathsChapitres = window.MathsChapitres || {})["1T7"] = true;

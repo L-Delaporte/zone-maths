@@ -1,0 +1,378 @@
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js : ne pas modifier.
+window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
+generateL3_CMP(tier) {
+    const more = this._L23_more('L3CMP', tier);
+    if (more) return more;
+    const C = 'L3-CMP';
+    if (tier === 1) {
+      const a = this.randInt(2, 5);
+      let b;
+      do { b = this.randInt(1, 5); } while (b === a);
+      const r = this.randInt(2, 9), rho = this.randInt(1, 4), rr = rho + this.randInt(1, 3);
+      const xa = this.randInt(-4, 2), xb = xa + this.randInt(1, 5), ya = this.randInt(-4, 2), yb = ya + this.randInt(1, 5);
+      const k = this.randNonZero(-6, 6);
+      const ell = this.poly([[a, 'x^2'], [b, 'y^2']]);
+      const hyp = this.poly([[a, 'x^2'], [-b, 'y^2']]);
+      const diam = this.poly([[1, '|x|'], [b, '|y|']]);
+      const S = (pred) => `\\{(x, y) \\in \\mathbb{R}^2 : ${pred}\\}`;
+      const compact = [
+        { tex: S(`${ell} \\le ${r}`), why: `est fermée (image réciproque du fermé $]-\\infty ; ${r}]$ par une fonction continue) et bornée ($x^2 \\le ${this.frac(r, a)}$ et $y^2 \\le ${this.frac(r, b)}$), donc compacte` },
+        { tex: S(`${diam} \\le ${r}`), why: `est fermée (inégalité large sur une fonction continue) et bornée ($|x| \\le ${r}$ et $|y| \\le ${this.frac(r, b)}$), donc compacte` },
+        { tex: S(`${rho * rho} \\le x^2 + y^2 \\le ${rr * rr}`), why: `est une couronne fermée : fermée (image réciproque d'un segment par une fonction continue) et bornée (par $${rr}$ pour la norme euclidienne), donc compacte` },
+        { tex: S(`x^2 + y^2 = ${r}`), why: `est un cercle : fermé (image réciproque d'un singleton par une fonction continue) et borné, donc compact` },
+        { tex: S(`x^2 + y^4 \\le ${r}`), why: `est fermée (inégalité large sur une fonction continue) et bornée ($x^2 \\le ${r}$ et $y^4 \\le ${r}$), donc compacte` },
+        { tex: `[${xa} ; ${xb}] \\times [${ya} ; ${yb}]`, why: 'est un produit de deux segments, donc un produit de deux compacts : elle est compacte' },
+        { tex: S(`x^2 + y^2 \\le ${r},\\ y \\ge 0`), why: 'est un demi-disque fermé : fermée (intersection de deux fermés) et bornée, donc compacte' },
+        { tex: `\\{(0, 0)\\} \\cup \\left\\{\\left(\\frac{1}{n}, \\frac{${Math.abs(k)}}{n}\\right) : n \\geq 1\\right\\}`, why: 'est formée d\'une suite convergente et de sa limite : fermée et bornée, donc compacte' }
+      ];
+      const non = [
+        { tex: S(`${ell} < ${r}`), why: `n'est pas fermée : un point de l'ellipse d'équation $${ell} = ${r}$ est adhérent à cette partie sans lui appartenir` },
+        { tex: S(`${hyp} \\le ${r}`), why: `n'est pas bornée : elle contient tous les points $(0, y)$, $y \\in \\mathbb{R}$` },
+        { tex: S(`xy = ${k}`), why: `n'est pas bornée : elle contient les points $\\left(t, \\frac{${k}}{t}\\right)$ pour tout $t > 0$` },
+        { tex: S(`x^2 \\le ${r}`), why: 'n\'est pas bornée : c\'est une bande verticale, où $y$ n\'est pas contraint' },
+        { tex: S(`0 < x^2 + y^2 \\le ${r}`), why: 'n\'est pas fermée : $(0, 0)$ y est adhérent sans lui appartenir' },
+        { tex: S(`y = ${this.poly([[a, 'x^2']])}`), why: `n'est pas bornée : elle contient les points $(t, ${this.poly([[a, 't^2']])})$ pour tout réel $t$` },
+        { tex: `\\left\\{\\left(x, \\sin\\frac{1}{x}\\right) : 0 < x \\le ${r}\\right\\}`, why: 'n\'est pas fermée : les points d\'abscisse $\\frac{1}{n\\pi}$ y tendent vers $(0, 0)$, qui n\'y appartient pas' },
+        { tex: `[${xa} ; ${xb}] \\times ]${ya} ; ${yb}]`, why: `n'est pas fermée : le point $(${xa}, ${ya})$ y est adhérent sans lui appartenir` }
+      ];
+      const askNon = Math.random() < 0.3;
+      const good = askNon ? this.randChoice(non) : this.randChoice(compact);
+      const bad = this.pickDistinct(askNon ? compact : non, 3);
+      const parts = this.pickDistinct([good, ...bad], 4);
+      const names = ['A', 'B', 'C', 'D'];
+      const goodName = names[parts.indexOf(good)];
+      return this.makeMcq(C, 1, 'Reconnaître une partie compacte de $\\mathbb{R}^2$',
+        'Appliquer le théorème de Heine-Borel (fermé borné)',
+        `On considère les parties suivantes de $\\mathbb{R}^2$ :\n${parts.map((p, i) => `- $${names[i]} = ${p.tex}$ ;`).join('\n')}\nLaquelle de ces parties ${askNon ? 'n\'est pas compacte' : 'est compacte'} ?`,
+        `$${goodName}$`,
+        names.filter((n) => n !== goodName).map((n) => `$${n}$`),
+        'Dans $\\mathbb{R}^2$, une partie est compacte si et seulement si elle est fermée et bornée (théorème de Heine-Borel).',
+        'Une partie définie par des égalités ou des inégalités larges sur des fonctions continues est fermée. Cherche ensuite si elle contient des points arbitrairement loin de l\'origine, ou s\'il lui manque un point adhérent.',
+        `En dimension finie, compact équivaut à fermé et borné (théorème de Heine-Borel). ${parts.map((p, i) => `$${names[i]} = ${p.tex}$ ${p.why}.`).join(' ')} La réponse est donc $${goodName}$.`);
+    }
+    if (tier === 2) {
+      const variant = this.randChoice(['point', 'point', 'disques', 'normes']);
+      if (variant === 'normes') {
+        const a = this.randInt(1, 9);
+        let b;
+        do { b = this.randInt(1, 9); } while (b === a);
+        const al = Math.min(a, b), be = a + b;
+        const N = this.poly([[a, '|x|'], [b, '|y|']]);
+        const T = (u, v) => `$(\\alpha ; \\beta) = ${this._L23_tup([u, v])}$`;
+        return this._L23_mcq(C, 2, 'Équivalence des normes : meilleures constantes',
+          'Utiliser la compacité de la sphère unité en dimension finie',
+          `Sur $\\mathbb{R}^2$, on pose $N(x, y) = ${N}$ et $\\|(x, y)\\|_\\infty = \\max(|x|, |y|)$. Déterminer le plus grand réel $\\alpha$ et le plus petit réel $\\beta$ tels que $\\alpha \\|v\\|_\\infty \\le N(v) \\le \\beta \\|v\\|_\\infty$ pour tout $v \\in \\mathbb{R}^2$.`,
+          T(al, be),
+          [T(Math.max(a, b), be), T(al, Math.max(a, b)), T(a, b), T(b, a), T(al, a * b)].filter((x) => x !== T(al, be)),
+          'La sphère unité de $\\|\\cdot\\|_\\infty$ est compacte et $N$ y est continue : $\\alpha$ et $\\beta$ sont le minimum et le maximum de $N$ sur cette sphère.',
+          'Sur cette sphère, $\\max(|x|, |y|) = 1$ : traite séparément le cas $|x| = 1$, $|y| \\le 1$ et le cas $|y| = 1$, $|x| \\le 1$.',
+          `Sur la sphère unité de $\\|\\cdot\\|_\\infty$, qui est compacte, $N$ continue atteint ses bornes. Si $|x| = 1$ et $|y| \\le 1$, $N = ${this.poly([[a, ''], [b, '|y|']])}$ décrit $[${a} ; ${a + b}]$ ; si $|y| = 1$ et $|x| \\le 1$, $N = ${this.poly([[b, ''], [a, '|x|']])}$ décrit $[${b} ; ${a + b}]$. Par homogénéité, les meilleures constantes sont $\\alpha = \\min(${a}, ${b}) = ${al}$ et $\\beta = ${be}$.`,
+          `(${al};${be})`, 'Saisir (alpha;beta).');
+      }
+      const [p, q, h] = this.randChoice([[3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10], [5, 12, 13], [12, 5, 13], [8, 15, 17], [15, 8, 17]]);
+      const sx = this.randChoice([1, -1]), sy = this.randChoice([1, -1]);
+      const cx = this.randInt(-5, 5), cy = this.randInt(-5, 5);
+      const ex = cx + sx * p, ey = cy + sy * q;
+      const dist = `\\sqrt{${p * p} + ${q * q}} = ${h}`;
+      if (variant === 'point') {
+        const r = this.randInt(1, h + 3);
+        const d = Math.max(0, h - r);
+        return this._L23_mcq(C, 2, 'Distance d\'un point à un compact',
+          'Utiliser qu\'une fonction continue sur un compact atteint ses bornes',
+          `Dans $\\mathbb{R}^2$ euclidien, soit $K$ le disque fermé de centre $C(${cx}, ${cy})$ et de rayon $${r}$, et $P(${ex}, ${ey})$. La distance $d(P, K) = \\min_{x \\in K} \\|P - x\\|_2$ est atteinte car $K$ est compact. Que vaut-elle ?`,
+          `$${d}$`,
+          [h, h + r, r, Math.abs(h - r), d + 1, d + 2].filter((v) => v !== d).map((v) => `$${v}$`),
+          'Pour $x \\in K$, l\'inégalité triangulaire donne $\\|P - x\\|_2 \\ge \\|P - C\\|_2 - \\|C - x\\|_2$.',
+          `Calcule $\\|P - C\\|_2$, puis compare ce nombre au rayon $${r}$ : le point $P$ est-il dans $K$ ?`,
+          h > r
+            ? `$\\|P - C\\|_2 = ${dist} > ${r}$ : $P$ est extérieur à $K$. Pour $x \\in K$, $\\|P - x\\|_2 \\ge ${h} - ${r} = ${d}$, avec égalité au point de $K$ situé sur le segment $[C ; P]$ à la distance $${r}$ de $C$. Donc $d(P, K) = ${d}$.`
+            : `$\\|P - C\\|_2 = ${dist} \\le ${r}$ : $P$ appartient à $K$, donc $d(P, K) = 0$.`,
+          String(d), 'Saisir un nombre entier.');
+      }
+      const r1 = this.randInt(1, h - 2), r2 = this.randInt(1, h - 2);
+      const d = Math.max(0, h - r1 - r2);
+      return this._L23_mcq(C, 2, 'Distance entre deux compacts',
+        'Utiliser qu\'une fonction continue sur un produit de compacts atteint ses bornes',
+        `Dans $\\mathbb{R}^2$ euclidien, soient $K_1$ le disque fermé de centre $(${cx}, ${cy})$ et de rayon $${r1}$, et $K_2$ le disque fermé de centre $(${ex}, ${ey})$ et de rayon $${r2}$. La distance $d(K_1, K_2) = \\min_{(x, y) \\in K_1 \\times K_2} \\|x - y\\|_2$ est atteinte par compacité. Que vaut-elle ?`,
+        `$${d}$`,
+        [h, h - r1, h - r2, h + r1 + r2, Math.abs(h - r1 - r2), d + 1].filter((v) => v !== d).map((v) => `$${v}$`),
+        '$K_1 \\times K_2$ est compact et $(x, y) \\mapsto \\|x - y\\|_2$ est continue : le minimum existe.',
+        `Calcule la distance des centres et compare-la à la somme des rayons $${r1} + ${r2}$.`,
+        h > r1 + r2
+          ? `La distance des centres vaut $${dist} > ${r1} + ${r2}$ : les disques sont disjoints. L'inégalité triangulaire donne $\\|x - y\\|_2 \\ge ${h} - ${r1} - ${r2} = ${d}$, avec égalité pour les points des disques situés sur le segment joignant les centres. Donc $d(K_1, K_2) = ${d}$.`
+          : `La distance des centres vaut $${dist} \\le ${r1} + ${r2}$ : le point du segment joignant les centres situé à la distance $${Math.min(r1, h)}$ du premier centre appartient aux deux disques. Ils se rencontrent, donc $d(K_1, K_2) = 0$.`,
+        String(d), 'Saisir un nombre entier.');
+    }
+    if (tier === 3) {
+      const fam = this.randInt(0, 2);
+      const m = this.randChoice([10, 100, 1000, 4, 5, 20, 50]);
+      const eps = this.frac(1, m);
+      let L;
+      let fx;
+      let I;
+      let Ltex;
+      if (fam === 0) { const M = this.randInt(2, 9); L = [2 * M, 1]; fx = 'x^2'; I = `[0 ; ${M}]`; Ltex = `|x^2 - y^2| = |x + y|\\,|x - y| \\le ${2 * M}|x - y|`; }
+      else if (fam === 1) { const M = this.randInt(2, 5); L = [3 * M * M, 1]; fx = 'x^3'; I = `[0 ; ${M}]`; Ltex = `|x^3 - y^3| \\le \\sup_{[0 ; ${M}]} 3t^2\\,|x - y| = ${3 * M * M}|x - y|`; }
+      else { const A = this.randChoice([1, 4, 9, 16, 25]); const r = Math.sqrt(A); L = [1, 2 * r]; fx = '\\sqrt{x}'; I = `[${A} ; +\\infty[`; Ltex = `|\\sqrt{x} - \\sqrt{y}| = \\frac{|x - y|}{\\sqrt{x} + \\sqrt{y}} \\le ${this.frac(1, 2 * r)}|x - y|`; }
+      const ans = this.frac(L[1], m * L[0]);
+      return this.makeMcq(C, 3, 'Continuité uniforme : choix explicite de $\\delta$',
+        'Expliciter le module de continuité uniforme (théorème de Heine)',
+        `Soit $f(x) = ${fx}$ sur $I = ${I}$ et $\\varepsilon = ${eps}$. En utilisant la meilleure constante $L$ telle que $|f(x) - f(y)| \\le L|x - y|$ sur $I$, quel $\\delta = \\frac{\\varepsilon}{L}$ obtient-on pour que $|x - y| \\le \\delta \\Rightarrow |f(x) - f(y)| \\le \\varepsilon$ ?`,
+        `$\\delta = ${ans}$`,
+        [`$\\delta = ${this.frac(L[0], m * L[1])}$`, `$\\delta = ${this.frac(L[1], m * L[0] * 2)}$`, `$\\delta = ${eps}$`, `$\\delta = ${this.frac(L[1] * L[1], m * L[0] * L[0])}$`],
+        'Une fonction lipschitzienne est uniformément continue.',
+        `Majore $|f(x) - f(y)|$ en fonction de $|x - y|$ sur $${I}$.`,
+        `On a $${Ltex}$, donc $L = ${this.frac(L[0], L[1])}$ et $\\delta = \\frac{\\varepsilon}{L} = ${ans}$ convient, uniformément en $x$ et $y$.`);
+    }
+    const a = this.randInt(1, 4), b = a + this.randInt(1, 4), r = this.randInt(1, 6), m = this.randInt(2, 7);
+    const kP = this.randInt(1, 9), kN = this.randNonZero(-9, 9), c0 = this.randInt(-5, 5);
+    const [u, v, w] = this.pickDistinct([-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5], 3).sort((x, y) => x - y);
+    const R2 = (p) => `\\{(x, y) \\in \\mathbb{R}^2 : ${p}\\}`;
+    const R3 = (p) => `\\{(x, y, z) \\in \\mathbb{R}^3 : ${p}\\}`;
+    const rho2 = 'x^2 + y^2';
+    const polar = (lo) => `image de $]${lo} ; +\\infty[ \\times \\mathbb{R}$ par l'application continue $(\\rho, \\theta) \\mapsto (\\rho\\cos\\theta, \\rho\\sin\\theta)$`;
+    const items = [
+      { set: R2(`xy > ${kP}`), n: 2,
+        h: 'La fonction $(x, y) \\mapsto x$ ne s\'annule pas sur $A$ : que dire de son signe sur une partie connexe de $A$ ?',
+        sol: `$x$ ne s'annule pas sur $A$, donc toute partie connexe de $A$ est contenue dans $\\{x > 0\\}$ ou dans $\\{x < 0\\}$. Chacun des deux morceaux ($y > \\frac{${kP}}{x}$ avec $x > 0$, ou $y < \\frac{${kP}}{x}$ avec $x < 0$) est situé d'un côté du graphe d'une fonction continue, donc connexe par arcs.` },
+      { set: R2(`xy \\neq ${kN}`), n: 3,
+        h: `Sépare $A$ selon le signe de la fonction continue $xy ${this.formatSign(-kN)}$, puis étudie séparément chacun des deux ensembles obtenus.`,
+        sol: `La fonction continue $xy ${this.formatSign(-kN)}$ ne s'annule pas sur $A$. L'ensemble $\\{xy ${kN > 0 ? '<' : '>'} ${kN}\\}$ est étoilé par rapport à $(0, 0)$, donc connexe. L'ensemble $\\{xy ${kN > 0 ? '>' : '<'} ${kN}\\}$ n'est pas connexe : $x$ n'y s'annule pas et il a deux morceaux, $x > 0$ et $x < 0$, chacun situé d'un côté du graphe d'une fonction continue. Cela fait $1 + 2 = 3$ composantes.` },
+      kN > 0
+        ? { set: R2(`x^2 - y^2 > ${kN}`), n: 2,
+          h: 'Montre que $x$ ne peut pas s\'annuler sur $A$.',
+          sol: `Sur $A$, $x^2 > ${kN} + y^2 > 0$, donc $x$ ne s'annule pas : $\\{x > 0\\}$ et $\\{x < 0\\}$ séparent $A$. Chaque morceau ($x > \\sqrt{${kN} + y^2}$ ou $x < -\\sqrt{${kN} + y^2}$) est situé d'un côté du graphe d'une fonction continue de $y$, donc connexe par arcs.` }
+        : { set: R2(`x^2 - y^2 > ${kN}`), n: 1,
+          h: 'Montre que $A$ est étoilée par rapport à l\'origine.',
+          sol: `$(0, 0) \\in A$ car $0 > ${kN}$. Si $(x, y) \\in A$ et $t \\in [0 ; 1]$, alors $t^2(x^2 - y^2) > ${kN}$ (distinguer le signe de $x^2 - y^2$). $A$ est étoilée par rapport à l'origine, donc connexe par arcs.` },
+      { set: R2(`(${rho2} - ${a * a})(${rho2} - ${b * b}) > 0`), n: 2,
+        h: 'Pose $\\rho^2 = x^2 + y^2$ et résous l\'inéquation en $\\rho^2$.',
+        sol: `La condition équivaut à $\\rho < ${a}$ ou $\\rho > ${b}$. Le disque ouvert est convexe. L'extérieur du disque fermé de rayon $${b}$ est connexe par arcs : c'est l'${polar(b)}. La fonction continue $\\rho$ sépare ces deux morceaux car elle évite $[${a} ; ${b}]$ sur $A$.` },
+      { set: R2(`(${rho2} - ${a * a})(${rho2} - ${b * b}) < 0`), n: 1,
+        h: 'Pose $\\rho^2 = x^2 + y^2$ et résous l\'inéquation en $\\rho^2$.',
+        sol: `La condition équivaut à $${a} < \\rho < ${b}$ : $A$ est une couronne ouverte, image de $]${a} ; ${b}[ \\times \\mathbb{R}$ par l'application continue $(\\rho, \\theta) \\mapsto (\\rho\\cos\\theta, \\rho\\sin\\theta)$, donc connexe par arcs.` },
+      { set: R2(`${rho2} \\neq ${r * r}`), n: 2,
+        h: `La fonction continue $${rho2} - ${r * r}$ ne s'annule pas sur $A$ : décris les parties où elle est positive et négative.`,
+        sol: `La fonction continue $${rho2} - ${r * r}$ ne s'annule pas sur $A$ : le disque ouvert (où elle est négative) et l'extérieur du disque fermé (où elle est positive) sont séparés. Le disque est convexe, l'extérieur est l'${polar(r)}.` },
+      { set: R2(`|x| > ${a},\\ |y| > ${b}`), n: 4,
+        h: 'Quel est le signe de $x$ et de $y$ sur une partie connexe de $A$ ?',
+        sol: `$x$ et $y$ ne s'annulent pas sur $A$, donc le couple de leurs signes est constant sur toute partie connexe. Les quatre morceaux obtenus sont des produits d'intervalles, donc convexes.` },
+      { set: R2(`${this._L2_fx(u, 'y')}${this._L2_fx(v, 'y')}${this._L2_fx(w, 'y')} \\neq 0`), n: 4,
+        h: 'Trois droites horizontales ont été retirées du plan.',
+        sol: `Le plan est privé des droites $y = ${u}$, $y = ${v}$ et $y = ${w}$. Il reste quatre bandes convexes, séparées par la fonction continue $(x, y) \\mapsto y$ qui évite $${u}$, $${v}$ et $${w}$ sur $A$.` },
+      { set: R2(`${this._L2_fx(u, 'x')}${this._L2_fx(v, 'y')} \\neq 0`), n: 4,
+        h: 'Une droite verticale et une droite horizontale ont été retirées du plan.',
+        sol: `Le plan est privé des droites $x = ${u}$ et $y = ${v}$. Il reste quatre quadrants ouverts, convexes, séparés par le couple des signes de $${this.poly([[1, 'x'], [-u, '']])}$ et de $${this.poly([[1, 'y'], [-v, '']])}$.` },
+      { set: R2(`y \\neq ${this.poly([[1, 'x^2'], [c0, '']])}`), n: 2,
+        h: 'Considère le signe de la fonction continue $y - x^2$ corrigée de la constante.',
+        sol: `La fonction continue $(x, y) \\mapsto y - (${this.poly([[1, 'x^2'], [c0, '']])})$ ne s'annule pas sur $A$. Les deux morceaux, au-dessus et au-dessous du graphe d'une fonction continue, sont connexes par arcs.` },
+      { set: `\\mathbb{R}^2 \\setminus \\{P_1, \\dots, P_{${m}}\\}`, extra: `, où $P_1, \\dots, P_{${m}}$ sont $${m}$ points distincts du plan,`, n: 1,
+        h: 'Relie deux points de $A$ par une ligne brisée à deux segments : combien de choix as-tu pour le sommet intermédiaire ?',
+        sol: 'Deux points de $A$ peuvent être joints par une ligne brisée à deux segments dont le sommet décrit la médiatrice du segment qui les joint : il y a une infinité de telles lignes, deux à deux disjointes hors des extrémités, et seul un nombre fini d\'entre elles rencontre un $P_i$. $A$ est connexe par arcs. (Dans $\\mathbb{R}$, retirer un point déconnecterait.)' },
+      { set: R2(`|x| + |y| > ${r}`), n: 1,
+        h: 'Écris $A$ en coordonnées polaires : la condition devient $\\rho > g(\\theta)$.',
+        sol: `En coordonnées polaires, la condition s'écrit $\\rho > g(\\theta) = \\frac{${r}}{|\\cos\\theta| + |\\sin\\theta|}$, avec $g$ continue. L'ensemble $\\{(\\rho, \\theta) : \\rho > g(\\theta)\\}$ est connexe par arcs et $A$ en est l'image continue.` },
+      { set: R3(`x^2 + y^2 + z^2 \\neq ${r * r}`), n: 2,
+        h: `La fonction continue $x^2 + y^2 + z^2 - ${r * r}$ ne s'annule pas sur $A$ : que dire de son signe sur une partie connexe ?`,
+        sol: 'La boule ouverte (convexe) et l\'extérieur de la boule fermée (connexe par arcs, en coordonnées sphériques) sont séparés par le signe d\'une fonction continue qui ne s\'annule pas.' },
+      { set: R3(`z \\neq xy`), n: 2,
+        h: 'Le signe de la fonction continue $z - xy$ est constant sur toute partie connexe de $A$.',
+        sol: 'La fonction continue $z - xy$ ne s\'annule pas sur $A$. Les ensembles $\\{z > xy\\}$ et $\\{z < xy\\}$ sont situés de part et d\'autre du graphe d\'une fonction continue, donc connexes par arcs.' },
+      { set: R3(`x^2 + y^2 - z^2 > ${kP}`), n: 1,
+        h: 'Passe en coordonnées cylindriques $(\\rho, \\theta, z)$ et écris la condition sur $\\rho$.',
+        sol: `La condition s'écrit $\\rho > \\sqrt{${kP} + z^2}$ en coordonnées cylindriques. L'ensemble des $(\\rho, \\theta, z)$ correspondant est connexe par arcs (situé d'un côté d'un graphe continu) et $A$ en est l'image continue.` },
+      { set: R3(`x^2 + y^2 - z^2 < -${kP}`), n: 2,
+        h: 'Montre que $z$ ne peut pas s\'annuler sur $A$.',
+        sol: `Sur $A$, $z^2 > ${kP} + x^2 + y^2 > 0$, donc $z$ ne s'annule pas. Les deux morceaux $z > \\sqrt{${kP} + x^2 + y^2}$ et $z < -\\sqrt{${kP} + x^2 + y^2}$ sont situés d'un côté d'un graphe continu, donc connexes par arcs.` }
+    ];
+    const it = this.randChoice(items);
+    return this._L23_mcq(C, 4, 'Composantes connexes d\'une partie de $\\mathbb{R}^2$ ou $\\mathbb{R}^3$',
+      'Séparer par le signe d\'une fonction continue et construire des chemins',
+      `Combien la partie $A = ${it.set}$${it.extra || ''} possède-t-elle de composantes connexes ?`,
+      `$${it.n}$`,
+      [1, 2, 3, 4, 5, 6].filter((x) => x !== it.n).map((x) => `$${x}$`),
+      'Une fonction continue qui ne s\'annule pas sur une partie connexe y garde un signe constant : cela sépare les morceaux. Pour montrer qu\'un morceau est connexe, construis des chemins (partie convexe ou étoilée, côté d\'un graphe, coordonnées polaires).',
+      it.h,
+      `${it.sol} Donc $A$ a $${it.n}$ composante${it.n > 1 ? 's' : ''} connexe${it.n > 1 ? 's' : ''}.`,
+      String(it.n), 'Saisir un nombre entier.');
+  },
+_L2_fx(r, X = 'X') {
+    return r === 0 ? X : `(${X} ${this.formatSign(-r)})`;
+  },
+_L3CMP_fams(tier) {
+    return { 1: [this._L3CMP_image, this._L3CMP_union], 3: [this._L3CMP_delta, this._L3CMP_lebesgue], 4: [this._L3CMP_comp, this._L3CMP_square] }[tier];
+  },
+_L3CMP_image() {
+    const T = (u, v) => `$(m ; M) = ${this._L23_tup([u, v])}$`;
+    const variant = this.randChoice(['lin', 'lin', 'quad', 'prod']);
+    let st, m, M, distr, h2, sol;
+    if (variant === 'lin') {
+      const [p, q, c] = this.randChoice([[3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10], [5, 12, 13], [12, 5, 13], [8, 15, 17], [15, 8, 17]]);
+      const a = this.randChoice([1, -1]) * p, b = this.randChoice([1, -1]) * q;
+      const r = this.randInt(1, 4);
+      const F = this.poly([[a, 'x'], [b, 'y']]);
+      M = r * c; m = -M;
+      st = `Soient $K = \\{(x, y) \\in \\mathbb{R}^2 : x^2 + y^2 \\le ${r * r}\\}$ et $f(x, y) = ${F}$. L'image $f(K)$ est un segment $[m ; M]$. Donner $(m ; M)$.`;
+      distr = [T(-r * (p + q), r * (p + q)), T(0, M), T(-c, c), T(-M, 0), T(-r * r * c, r * r * c)];
+      h2 = `Applique l'inégalité de Cauchy-Schwarz aux vecteurs $(${a}, ${b})$ et $(x, y)$, puis cherche un point de $K$ où il y a égalité.`;
+      sol = `$K$ est compact (fermé borné) et convexe, donc connexe, et $f$ est continue : $f(K)$ est un segment $[m ; M]$. Par Cauchy-Schwarz, $|f(x, y)| \\le \\sqrt{${a * a} + ${b * b}}\\,\\sqrt{x^2 + y^2} \\le ${c} \\times ${r} = ${M}$, avec égalité au point $\\left(${this.frac(r * a, c)}, ${this.frac(r * b, c)}\\right)$ de $K$ où $f = ${M}$, et au point opposé où $f = ${m}$.`;
+    } else if (variant === 'quad') {
+      const a = this.randNonZero(-5, 5);
+      let b;
+      do { b = this.randNonZero(-5, 5); } while (b === a);
+      const r = this.randInt(1, 4), R2 = r * r;
+      const F = this.poly([[a, 'x^2'], [b, 'y^2']]);
+      const lo = Math.min(a, b), hi = Math.max(a, b);
+      m = R2 * lo; M = R2 * hi;
+      st = `Soient $K = \\{(x, y) \\in \\mathbb{R}^2 : x^2 + y^2 = ${R2}\\}$ et $f(x, y) = ${F}$. L'image $f(K)$ est un segment $[m ; M]$. Donner $(m ; M)$.`;
+      distr = [T(0, M), T(m, R2 * (a + b)), T(r * lo, r * hi), T(lo, hi), T(R2 * (lo - 1), M)];
+      const ck = r === 1 ? '' : `${r}`;
+      h2 = `Paramètre le cercle : $x = ${ck}\\cos t$, $y = ${ck}\\sin t$, puis exprime $f$ à l'aide de $\\cos^2 t$ et de $\\sin^2 t$.`;
+      sol = `Le cercle est compact (fermé borné) et connexe (image de $[0 ; 2\\pi]$ par un paramétrage continu) : $f(K)$ est un segment. Avec $x = ${ck}\\cos t$ et $y = ${ck}\\sin t$, on a $f = ${R2 === 1 ? this.poly([[a, '\\cos^2 t'], [b, '\\sin^2 t']]) : `${R2}\\left(${this.poly([[a, '\\cos^2 t'], [b, '\\sin^2 t']])}\\right)`}$. Comme $\\cos^2 t + \\sin^2 t = 1$, ${R2 === 1 ? 'cette expression' : 'la parenthèse'} décrit exactement $[${lo} ; ${hi}]$. Donc $m = ${m}$ et $M = ${M}$.`;
+    } else {
+      const k = this.randNonZero(-6, 6), r = this.randChoice([2, 4, 6]), R2 = r * r;
+      const F = this.poly([[k, 'xy']]);
+      M = Math.abs(k) * R2 / 2; m = -M;
+      st = `Soient $K = \\{(x, y) \\in \\mathbb{R}^2 : x^2 + y^2 = ${R2}\\}$ et $f(x, y) = ${F}$. L'image $f(K)$ est un segment $[m ; M]$. Donner $(m ; M)$.`;
+      distr = [T(0, M), T(-Math.abs(k) * R2, Math.abs(k) * R2), T(-Math.abs(k) * R2 / 4, Math.abs(k) * R2 / 4), T(-Math.abs(k) * r / 2, Math.abs(k) * r / 2)];
+      h2 = `Paramètre le cercle par $x = ${r}\\cos t$, $y = ${r}\\sin t$, puis utilise $\\sin t \\cos t = \\frac{1}{2}\\sin(2t)$.`;
+      sol = `Le cercle est compact et connexe, donc $f(K)$ est un segment. Avec $x = ${r}\\cos t$ et $y = ${r}\\sin t$, on a $f = ${k * R2}\\cos t \\sin t = ${k * R2 / 2}\\sin(2t)$, qui décrit $[${m} ; ${M}]$ (les valeurs $\\pm 1$ de $\\sin(2t)$ sont atteintes).`;
+    }
+    return this._L23_mcq('L3-CMP', 1, 'Image continue d\'un compact connexe de $\\mathbb{R}^2$',
+      'Utiliser l\'image continue d\'un compact connexe',
+      st,
+      T(m, M), distr.filter((x) => x !== T(m, M)),
+      'L\'image d\'un compact connexe par une fonction continue à valeurs réelles est un segment : ses extrémités sont le minimum et le maximum de la fonction, atteints.',
+      h2, sol,
+      `(${m};${M})`, 'Saisir (m;M).'
+    );
+  },
+_L3CMP_union() {
+    const k = this.randInt(3, 5);
+    const ivs = [];
+    let s = this.randInt(-6, 0), allonge = false;
+    for (let i = 0; i < k; i++) {
+      const e = s + this.randInt(allonge ? 2 : 1, 3);
+      ivs.push({ s, e, lc: Math.random() < 0.5, rc: Math.random() < 0.5 });
+      allonge = e - s >= 2 && Math.random() < 0.25;
+      s = allonge ? e - 1 : e + this.randChoice([0, 0, 1, 2]);
+    }
+    const J = (I) => `${I.lc ? '[' : ']'}${I.s} ; ${I.e}${I.rc ? ']' : '['}`;
+    const comps = [];
+    for (const I of ivs) {
+      const last = comps[comps.length - 1];
+      if (last && (I.s < last.e || (I.s === last.e && (last.rc || I.lc)))) {
+        last.e = I.e; last.rc = I.rc;
+      } else comps.push({ ...I });
+    }
+    const cnt = comps.length;
+    return this._L23_mcq('L3-CMP', 1, 'Composantes connexes d\'une réunion d\'intervalles',
+      'Utiliser que les connexes de $\\mathbb{R}$ sont les intervalles',
+      `Combien la partie $A = ${ivs.map(J).join(' \\cup ')}$ de $\\mathbb{R}$ possède-t-elle de composantes connexes ?`,
+      `$${cnt}$`,
+      [k, cnt + 1, cnt > 1 ? cnt - 1 : cnt + 2, 1, k + 1].filter((x) => x !== cnt).map((x) => `$${x}$`),
+      'Les parties connexes de $\\mathbb{R}$ sont les intervalles : les composantes connexes de $A$ sont ses intervalles maximaux.',
+      'Deux intervalles qui se chevauchent, ou qui se touchent en un point appartenant à l\'un d\'eux, fusionnent ; $]u ; v[ \\cup ]v ; w[$ ne fusionne pas car $v$ n\'appartient pas à la réunion.',
+      `En fusionnant les intervalles qui se chevauchent ou se raccordent en un point de $A$, on obtient $A = ${comps.map(J).join(' \\cup ')}$, réunion disjointe de $${cnt}$ intervalle${cnt > 1 ? 's' : ''} maxima${cnt > 1 ? 'ux' : 'l'} : $A$ a $${cnt}$ composante${cnt > 1 ? 's' : ''} connexe${cnt > 1 ? 's' : ''}.`,
+      String(cnt), 'Saisir un nombre entier.'
+    );
+  },
+_L3CMP_delta() {
+    const k = this.randInt(2, 9), e = this.randChoice([10, 100, 1000]);
+    const ans = this.frac(1, k * e);
+    return this.makeMcq('L3-CMP', 3, 'Continuité uniforme d\'une fonction lipschitzienne',
+      'Expliciter $\\delta$ en fonction de $\\varepsilon$',
+      `La fonction $f$ est $${k}$-lipschitzienne sur $\\mathbb{R}$. Quel est le plus grand $\\delta$ garanti par cette seule information pour que $|x - y| \\leq \\delta \\Rightarrow |f(x) - f(y)| \\leq ${this.frac(1, e)}$ ?`,
+      `$\\delta = ${ans}$`,
+      [this.frac(k, e), this.frac(1, e), this.frac(1, k * k * e), this.frac(2, k * e)].map((x) => `$\\delta = ${x}$`),
+      '$|f(x) - f(y)| \\leq k|x - y|$.',
+      'Il suffit que $k\\delta \\leq \\varepsilon$.',
+      `Avec $\\delta = \\frac{\\varepsilon}{${k}}$ : $|f(x) - f(y)| \\leq ${k}\\delta = \\varepsilon$. Ici $\\varepsilon = ${this.frac(1, e)}$, donc $\\delta = ${ans}$ (pour $f(x) = ${k}x$, aucun $\\delta$ plus grand ne convient).`
+    );
+  },
+_L3CMP_comp() {
+    const pool = [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6];
+    let n, r, mult, sgn, kind, runs, signs, pieces;
+    do {
+      n = this.randInt(2, 5);
+      r = this.pickDistinct(pool, n).sort((x, y) => x - y);
+      mult = r.map(() => this.randChoice([1, 1, 2]));
+      sgn = this.randChoice([1, -1]);
+      kind = this.randChoice(['>', '<', 'ne', 'ge']);
+      signs = new Array(n + 1);
+      signs[n] = sgn;
+      for (let i = n - 1; i >= 0; i--) signs[i] = mult[i] % 2 ? -signs[i + 1] : signs[i + 1];
+      pieces = [];
+      for (let i = 0; i <= n; i++) {
+        const s = signs[i];
+        pieces.push({ type: 'I', i, in: kind === 'ne' || (kind === '<' ? s < 0 : s > 0) });
+        if (i < n) pieces.push({ type: 'R', i, in: kind === 'ge' });
+      }
+      runs = [];
+      let cur = null;
+      for (const p of pieces) {
+        if (p.in) {
+          if (cur) cur.end = p; else cur = { start: p, end: p };
+        } else if (cur) { runs.push(cur); cur = null; }
+      }
+      if (cur) runs.push(cur);
+    } while (runs.length === 0);
+    const P = (sgn === -1 ? '-' : '') + r.map((x, i) => (mult[i] === 2 ? `${this._L2_fx(x, 'x')}^2` : this._L2_fx(x, 'x'))).join('');
+    const sym = { '>': '>', '<': '<', ne: '\\neq', ge: '\\geq' }[kind];
+    const tex = (run) => {
+      const p = run.start, q = run.end;
+      if (p === q && p.type === 'R') return `\\{${r[p.i]}\\}`;
+      const left = p.type === 'R' ? `[${r[p.i]}` : p.i === 0 ? ']-\\infty' : `]${r[p.i - 1]}`;
+      const right = q.type === 'R' ? `${r[q.i]}]` : q.i === n ? '+\\infty[' : `${r[q.i]}[`;
+      if (p.i === 0 && p.type === 'I' && q.type === 'I' && q.i === n) return '\\mathbb{R}';
+      return `${left} ; ${right}`;
+    };
+    const cnt = runs.length;
+    const listeR = r.map((x, i) => (mult[i] === 2 ? `${x}$ (double)` : `${x}$`)).join(', $');
+    return this._L23_mcq('L3-CMP', 4, 'Composantes connexes d\'une partie de $\\mathbb{R}$ définie par un polynôme',
+      'Décrire une partie de $\\mathbb{R}$ comme réunion d\'intervalles maximaux disjoints',
+      `Soit $P(x) = ${P}$. Combien la partie $A = \\{x \\in \\mathbb{R} : P(x) ${sym} 0\\}$ possède-t-elle de composantes connexes ?`,
+      `$${cnt}$`,
+      [1, 2, 3, 4, 5, 6, 7].filter((x) => x !== cnt).map((x) => `$${x}$`),
+      'Les composantes connexes d\'une partie de $\\mathbb{R}$ sont ses intervalles maximaux : dresse le tableau de signes de $P$.',
+      `Les racines de $P$ sont $${listeR} ; le signe de $P$ ne change qu'aux racines de multiplicité impaire, et $P$ est ${sgn > 0 ? 'positif' : 'négatif'} au voisinage de $+\\infty$.`,
+      `Les racines sont $${listeR}. Le tableau de signes de $P$ donne $A = ${runs.map(tex).join(' \\cup ')}$, réunion disjointe de $${cnt}$ intervalle${cnt > 1 ? 's' : ''} maxima${cnt > 1 ? 'ux' : 'l'} : $A$ a $${cnt}$ composante${cnt > 1 ? 's' : ''} connexe${cnt > 1 ? 's' : ''}.`,
+      String(cnt), 'Saisir un nombre entier.'
+    );
+  },
+_L3CMP_lebesgue() {
+    let L, a2, b1, a3, b2;
+    do {
+      L = this.randInt(8, 12); a2 = this.randInt(1, 4); b1 = a2 + this.randInt(1, 3);
+      a3 = this.randInt(b1, L - 3); b2 = a3 + this.randInt(1, 3);
+    } while (a3 < b1 || b2 >= L || b1 - a2 === b2 - a3);
+    const o1 = b1 - a2, o2 = b2 - a3, ans = Math.min(o1, o2), j = o1 <= o2 ? [a2, b1] : [a3, b2];
+    return this.makeExact('L3-CMP', 3, 'Nombre de Lebesgue d\'un recouvrement',
+      'Déterminer un nombre de Lebesgue explicite',
+      `Le segment $K = [0 ; ${L}]$ est recouvert par les ouverts $U_1 = \\left]-1 ; ${b1}\\right[$, $U_2 = \\left]${a2} ; ${b2}\\right[$ et $U_3 = \\left]${a3} ; ${L + 1}\\right[$. Déterminer le plus grand réel $\\delta > 0$ tel que toute partie de $K$ de diamètre strictement inférieur à $\\delta$ soit incluse dans l'un des $U_i$.`,
+      String(ans),
+      'Les parties délicates sont celles qui commencent juste avant le début d\'un intervalle : elles doivent tenir dans l\'intervalle précédent, donc dans la zone de chevauchement.',
+      `Calcule la longueur de chaque zone de chevauchement : $U_1 \\cap U_2 = \\left]${a2} ; ${b1}\\right[$ est de longueur $${o1}$.`,
+      `Les chevauchements $U_1 \\cap U_2 = \\left]${a2} ; ${b1}\\right[$ et $U_2 \\cap U_3 = \\left]${a3} ; ${b2}\\right[$ ont pour longueurs $${o1}$ et $${o2}$ ($U_1 \\cap U_3 = \\emptyset$). Si $\\delta = ${ans}$, une partie de diamètre $< ${ans}$ commençant en $s$ tient dans l'intervalle qui contient $s$ et va le plus loin. Si $\\delta > ${ans}$, le segment $[${j[0]} - \\varepsilon ; ${j[1]}]$ (avec $\\varepsilon$ petit) est de diamètre $< \\delta$ mais n'est inclus dans aucun $U_i$. Le plus grand $\\delta$ vaut donc $${ans}$.`
+    );
+  },
+_L3CMP_square() {
+    let c, p, q;
+    do { c = this.randInt(1, 3); p = this.randInt(-5, 5); q = this.randInt(-5, 5); } while (Math.abs(p) <= c && Math.abs(q) <= c && Math.random() < 0.6);
+    const sq = (v, t) => (v === 0 ? `${t}^2` : `(${t} ${v > 0 ? '-' : '+'} ${Math.abs(v)})^2`);
+    const Mx = (c + Math.abs(p)) ** 2 + (c + Math.abs(q)) ** 2;
+    const cl = (v) => Math.max(-c, Math.min(c, v));
+    const m = (p - cl(p)) ** 2 + (q - cl(q)) ** 2;
+    const sx = p > 0 ? -c : c, sy = q > 0 ? -c : c;
+    return this.makeExact('L3-CMP', 4, 'Extremums sur un carré compact',
+      'Utiliser la compacité et l\'interprétation géométrique d\'une fonction',
+      `Soit $K = [-${c} ; ${c}]^2$ et $f(x, y) = ${sq(p, 'x')} + ${sq(q, 'y')}$. Justifier que $f$ admet sur $K$ un maximum $M$ et un minimum $m$, puis donner $(M ; m)$.`,
+      `(${Mx};${m})`,
+      `$K$ est compact et $f$ est continue, donc les bornes sont atteintes. $f(x, y)$ est le carré de la distance euclidienne de $(x, y)$ au point $\\Omega(${p} ; ${q})$.`,
+      `Le maximum est atteint au sommet de $K$ le plus éloigné de $\\Omega$, le minimum au point de $K$ le plus proche de $\\Omega$ (obtenu en ramenant chaque coordonnée de $\\Omega$ dans $[-${c} ; ${c}]$).`,
+      `Le point de $K$ le plus proche de $\\Omega$ est $(${cl(p)} ; ${cl(q)})$, d'où $m = f(${cl(p)}, ${cl(q)}) = ${m}$. Le sommet le plus éloigné est $(${sx} ; ${sy})$, d'où $M = (${c + Math.abs(p)})^2 + (${c + Math.abs(q)})^2 = ${Mx}$. Donc $(M ; m) = (${Mx} ; ${m})$.`,
+      { instruction: 'Saisir le couple sous la forme (M;m), par exemple (25;4).' }
+    );
+  }
+});
+(window.MathsChapitres = window.MathsChapitres || {})["L3-CMP"] = true;

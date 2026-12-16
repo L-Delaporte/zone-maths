@@ -3,6 +3,39 @@ window.MathsGenerators.registerCollege({
 generate5G7(tier = 1, mastery = 0) {
     return this._h5_run('5G7', tier, mastery);
   },
+_h5_triH(xA, o = {}) {
+    const B = [60, 170], C = [260, 170], A = [xA, 40], H = [xA, 170];
+    let s = '';
+    const gauche = xA < B[0], droite = xA > C[0];
+    if (gauche) s += this._h5_ln(xA - 10, 170, B[0], 170, { dash: '4 3', w: 1.2 });
+    if (droite) s += this._h5_ln(C[0], 170, xA + 10, 170, { dash: '4 3', w: 1.2 });
+    s += `<polygon points="${A.join(',')} ${B.join(',')} ${C.join(',')}" fill="rgba(37,99,235,0.08)" stroke="#1d4ed8" stroke-width="1.8"/>`;
+    s += this._h5_tx(A[0], A[1] - 8, 'A') + (gauche ? this._h5_tx(B[0] + 2, B[1] + 16, 'B') : this._h5_tx(B[0] - 10, B[1] + 6, 'B')) + (droite ? this._h5_tx(C[0] - 2, C[1] + 16, 'C') : this._h5_tx(C[0] + 10, C[1] + 6, 'C'));
+    const sq = (x, y, dir) => `<path d="M ${x + 9 * dir} ${y} L ${x + 9 * dir} ${y - 9} L ${x} ${y - 9}" fill="none" stroke="#334155" stroke-width="1"/>`;
+    if (o.line === 'hauteur' || o.lab) { s += this._h5_ln(A[0], A[1], H[0], H[1], { dash: '5 3', stroke: '#dc2626', w: 1.6 }) + sq(H[0], H[1], xA > 160 ? -1 : 1) + this._h5_tx(H[0], H[1] + 16, 'H', { size: 11 }); }
+    if (o.line === 'mediane') { const I = [(B[0] + C[0]) / 2, 170]; s += this._h5_ln(A[0], A[1], I[0], I[1], { stroke: '#dc2626', w: 1.6 }) + this._h5_tx(I[0], I[1] + 16, 'I', { size: 11 }); s += this._h5_ln((B[0] + I[0]) / 2, 165, (B[0] + I[0]) / 2, 175) + this._h5_ln((C[0] + I[0]) / 2, 165, (C[0] + I[0]) / 2, 175); }
+    if (o.line === 'mediatrice') { const I = [(B[0] + C[0]) / 2, 170]; s += this._h5_ln(I[0], 190, I[0], 20, { stroke: '#dc2626', w: 1.6 }) + sq(I[0], 170, 1) + this._h5_tx(I[0] - 9, I[1] + 16, 'I', { size: 11 }); s += this._h5_ln((B[0] + I[0]) / 2, 165, (B[0] + I[0]) / 2, 175) + this._h5_ln((C[0] + I[0]) / 2, 165, (C[0] + I[0]) / 2, 175); }
+    if (o.lab) {
+      const hx = droite ? xA + 6 : gauche ? xA - 6 : xA + (xA > 160 ? -24 : 24);
+      const bx = Math.abs(xA - 160) < 26 ? (xA < 160 ? xA + 60 : xA - 60) : 160;
+      s += this._h5_tx(bx, 194, o.lab.base, { size: 12, fill: '#1d4ed8' }) + this._h5_tx(hx, 120, o.lab.h, { size: 12, fill: '#dc2626', anchor: droite ? 'start' : gauche ? 'end' : 'middle' });
+      if (o.lab.side) {
+        const G = [(A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3], M = [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2];
+        const dx = M[0] - G[0], dy = M[1] - G[1], n = Math.hypot(dx, dy) || 1;
+        const off = droite ? -30 : 24;
+        s += this._h5_tx(M[0] + off * dx / n, M[1] + off * dy / n + 4, o.lab.side, { size: 12 });
+      }
+    }
+    return this._h5_svg(340, 205, s);
+  },
+_h5_paraFig(dx, lab) {
+    const A = [40, 160], B = [220, 160], C = [220 + dx, 50], D = [40 + dx, 50], H = [D[0], 160];
+    let s = `<polygon points="${A.join(',')} ${B.join(',')} ${C.join(',')} ${D.join(',')}" fill="rgba(16,185,129,0.1)" stroke="#047857" stroke-width="1.8"/>`;
+    s += this._h5_ln(D[0], D[1], H[0], H[1], { dash: '5 3', stroke: '#dc2626', w: 1.6 }) + `<path d="M ${H[0] + 9} 160 L ${H[0] + 9} 151 L ${H[0]} 151" fill="none" stroke="#334155" stroke-width="1"/>`;
+    s += this._h5_tx(A[0] - 10, A[1] + 6, 'A') + this._h5_tx(B[0] + 10, B[1] + 6, 'B') + this._h5_tx(C[0] + 10, C[1] - 2, 'C') + this._h5_tx(D[0] - 10, D[1] - 2, 'D') + this._h5_tx(H[0], 176, 'H', { size: 11 });
+    s += this._h5_tx(130, 178, lab.base, { fill: '#047857' }) + this._h5_tx(H[0] + 26, 110, lab.h, { fill: '#dc2626' }) + this._h5_tx((B[0] + C[0]) / 2 + 30, 108, lab.side);
+    return this._h5_svg(340, 190, s);
+  },
 _h5_cfg5G7() {
     const CONV = "**Unités d'aire** : chaque unité vaut $100$ fois l'unité immédiatement inférieure ($1\\text{ m}^2 = 100\\text{ dm}^2$). L'are vaut $1\\text{ dam}^2$ et l'hectare $1\\text{ hm}^2$.";
     const AIRES = "**Aires** : rectangle $L \\times \\ell$ ; triangle $\\dfrac{b \\times h}{2}$ ; parallélogramme $b \\times h$ ; disque $\\pi \\times R^2$.";
@@ -12,7 +45,6 @@ _h5_cfg5G7() {
       h2: [],
       h2def: [CONV, CONV, AIRES, AIRES],
       f: {
-        // Paliers 1 et 2 : carré, rectangle, triangle et disque seulement (figures simples, puis composées)
         1: ['aire_rect', 'aire_rect', 'aire_tri', 'disque_arr'],
         2: ['comp_maison', 'comp_trou', 'demi_disque', 'carre_disque', 'tri_retire'],
         3: ['conv1', 'conv2', 'unite_adaptee', 'aire_para', 'aire_mixte', 'comp_maison'],
@@ -35,8 +67,6 @@ _h5_gen5G7(t, fam) {
     const r6 = x => +(+x).toFixed(6);
     const CONV = "**Unités d'aire** : chaque unité vaut $100$ fois l'unité immédiatement inférieure. Pour passer à une unité plus petite, on multiplie par $100$ à chaque rang ; vers une unité plus grande, on divise.";
     const AIRES = "**Aires** : rectangle $L \\times \\ell$ ; triangle $\\dfrac{\\text{base} \\times \\text{hauteur}}{2}$ ; parallélogramme $\\text{base} \\times \\text{hauteur}$ ; disque $\\pi \\times R^2$.";
-
-    // Conversion d'une valeur x de l'unité i vers l'unité j (facteur 100 par rang)
     const conv = (title, i, j, x, ha, defi) => {
       const d = i - j, res = r6(x * Math.pow(100, d)), ranks = Math.abs(d);
       const de = `${N(x)}${this._h5_u5G7(i, ha)}`, vers = this._h5_u5G7(j, ha);
@@ -52,9 +82,7 @@ _h5_gen5G7(t, fam) {
         _v: { k: '5G7.conv', x, i, j }
       });
     };
-
     if (fam === 'conv1') {
-      // Unités voisines, du mm² au km²
       const i = R(0, 5), desc = Math.random() < 0.5;
       const [from, to] = desc ? [i + 1, i] : [i, i + 1];
       const x = desc ? this.randChoice([R(2, 60), R(11, 95) / 10, R(101, 999) / 100]) : this.randChoice([R(3, 99) * 100, R(15, 950), R(2, 9) * 10]);
@@ -67,12 +95,10 @@ _h5_gen5G7(t, fam) {
       return conv('Convertir une aire (plusieurs rangs)', from, to, x, false);
     }
     if (fam === 'conv_ha') {
-      // m² (3), are (4), hectare (5)
       const [from, to] = this.randChoice([[5, 3], [4, 3], [3, 5], [3, 4], [5, 4], [4, 5]]);
       const x = from === 3 ? this.randChoice([R(2, 95) * 100, R(15, 99) * 1000, R(120, 990) * 10]) : from > to ? this.randChoice([R(2, 25), R(12, 95) / 10, R(101, 399) / 100]) : this.randChoice([R(3, 95) * 10, R(15, 450), R(2, 9)]);
       return conv('Ares et hectares', from, to, x, true);
     }
-
     if (fam === 'unite_adaptee') {
       const ITEMS = [
         ['la surface d\'un timbre-poste', 1], ['la surface de l\'écran d\'un téléphone', 1], ['la surface d\'une tête d\'épingle', 0],
@@ -91,7 +117,6 @@ _h5_gen5G7(t, fam) {
         _v: { k: '5G7.unite', k2: k }
       }, NM[u], this.shuffle(Object.keys(NM).filter(x => +x !== u).map(x => NM[x])));
     }
-
     if (fam === 'aire_rect') {
       const carre = Math.random() < 0.35, u = this.randChoice(['cm', 'm']);
       const L = carre ? this.randChoice([R(3, 15), R(15, 95) / 10]) : R(4, 18), l = carre ? L : this.randChoice([R(2, L - 1), R(15, 10 * L - 5) / 10]);
@@ -106,7 +131,6 @@ _h5_gen5G7(t, fam) {
         _v: { k: '5G7.prod', a: L, b: l }
       });
     }
-
     if (fam === 'aire_tri') {
       const b = R(4, 14), h = this.randChoice([R(3, 12), R(25, 95) / 10]), side = Math.round(h) + R(1, 3);
       const res = r6(b * h / 2), xA = this.randChoice([R(90, 140), R(180, 230), R(275, 300)]);
@@ -120,7 +144,6 @@ _h5_gen5G7(t, fam) {
         _v: { k: '5G7.tri', b, h }
       });
     }
-
     if (fam === 'aire_para') {
       const b = this.randChoice([R(4, 12), R(45, 125) / 10]), h = R(3, 8), side = h + R(1, 3), dx = R(30, 70);
       const res = r6(b * h);
@@ -134,9 +157,7 @@ _h5_gen5G7(t, fam) {
         _v: { k: '5G7.prod', a: b, b: h }
       });
     }
-
     if (fam === 'aire_mixte') {
-      // Dimensions en m et en cm ; aire demandée en cm² ou en m²
       const shape = this.randChoice(['rect', 'tri', 'para']), bM = this.randChoice([R(12, 48) / 10, R(2, 5)]), hCm = 5 * R(8, 30);
       const enM = Math.random() < 0.5, bCm = r6(bM * 100), aCm = r6(bCm * hCm / (shape === 'tri' ? 2 : 1)), res = enM ? r6(aCm / 10000) : aCm;
       const nom = { rect: 'Un rectangle', tri: 'Un triangle', para: 'Un parallélogramme' }[shape];
@@ -152,7 +173,6 @@ _h5_gen5G7(t, fam) {
         _v: { k: '5G7.mixte', shape, bM, hCm, enM }
       });
     }
-
     if (fam === 'composee' || fam === 'comp_maison' || fam === 'comp_trou') {
       const ty = fam === 'comp_maison' ? 'maison' : fam === 'comp_trou' ? 'trou' : this.randChoice(['maison', 'trou']), L = R(6, 14), l = R(4, L - 1);
       if (ty === 'maison') {
@@ -187,7 +207,6 @@ _h5_gen5G7(t, fam) {
         _v: { k: '5G7.comp', ty, L, l, c }
       });
     }
-
     if (fam === 'disque_arr') {
       const rayon = Math.random() < 0.5, r = R(2, 15), d = 2 * r, res = Math.round(Math.PI * r * r * 10) / 10;
       return this._h5_q({
@@ -200,9 +219,7 @@ _h5_gen5G7(t, fam) {
         _v: { k: '5G7.disque', r }
       });
     }
-
     if (fam === 'comparer') {
-      // Quatre terrains ; aires en m² distinctes, chacune écrite dans une unité choisie
       const base = this.shuffle([R(20, 45) * 100, R(46, 70) * 100, R(71, 95) * 100, R(3, 19) * 100]);
       const forms = this.shuffle([[3, false], [4, true], [5, true], [2, false]]);
       const parts = base.map((m2, i) => {
@@ -219,7 +236,6 @@ _h5_gen5G7(t, fam) {
         _v: { k: '5G7.cmp', parts: parts.map(p => [p.x, p.u]) }
       }, `Le terrain ${L[best]}`, L.filter((x, i) => i !== best).map(x => `Le terrain ${x}`));
     }
-
     if (fam === 'terrain') {
       const L = 10 * R(12, 48), l = 10 * R(5, Math.min(25, L / 10 - 1)), m2 = L * l, ha = r6(m2 / 10000);
       return this._h5_q({
@@ -232,7 +248,6 @@ _h5_gen5G7(t, fam) {
         _v: { k: '5G7.ha', L, l }
       });
     }
-
     if (fam === 'peinture') {
       const L = R(4, 9), H = this.randChoice([2.5, 3]), fa = this.randChoice([1, 1.2, 1.5]), fb = this.randChoice([1, 1.2]), pot = this.randChoice([5, 6, 8, 10]);
       const mur = r6(L * H), fen = r6(fa * fb), surf = r6(mur - fen);
@@ -248,9 +263,7 @@ _h5_gen5G7(t, fam) {
         _v: { k: '5G7.peint', L, H, fa, fb, pot }
       });
     }
-
     if (fam === 'carre_disque') {
-      // Carré percé d'un trou rond centré ; aire arrondie au dixième
       const c = R(6, 16), d = 2 * R(1, Math.floor((c - 2) / 2)), r = d / 2, res = Math.round((c * c - Math.PI * r * r) * 10) / 10;
       const W = 150, x0 = 95, y0 = 15, rr = W * r / c;
       let s = `<rect x="${x0}" y="${y0}" width="${W}" height="${W}" fill="rgba(14,116,144,0.1)" stroke="#0e7490" stroke-width="1.8"/>`;
@@ -267,9 +280,7 @@ _h5_gen5G7(t, fam) {
         _v: { k: '5G7.cd', c, d }
       });
     }
-
     if (fam === 'tri_retire') {
-      // Rectangle dont on retire un coin triangulaire (triangle rectangle)
       const L = R(6, 14), l = R(4, L - 1), a = R(2, L - 2), b = R(2, l - 1), res = r6(L * l - a * b / 2);
       const W = 200, H = 200 * l / L, x0 = 70, y0 = 15, ax = W * a / L, by = H * b / l;
       let s = `<polygon points="${x0},${y0} ${(x0 + W - ax).toFixed(1)},${y0} ${x0 + W},${(y0 + by).toFixed(1)} ${x0 + W},${(y0 + H).toFixed(1)} ${x0},${(y0 + H).toFixed(1)}" fill="rgba(14,116,144,0.1)" stroke="#0e7490" stroke-width="1.8"/>`;
@@ -286,7 +297,6 @@ _h5_gen5G7(t, fam) {
         _v: { k: '5G7.tr', L, l, a, b }
       });
     }
-
     if (fam === 'demi_disque') {
       const l = 2 * R(2, 6), L = R(l + 2, 20), r = l / 2, res = Math.round((L * l + Math.PI * r * r / 2) * 10) / 10;
       const W = 180, H = 180 * l / L, x0 = 40, y0 = 20, rr = H / 2;
@@ -303,8 +313,6 @@ _h5_gen5G7(t, fam) {
         _v: { k: '5G7.demi', L, l }
       });
     }
-
-    // engrais : dose par are
     const L = 5 * R(4, 16), l = 5 * R(2, Math.min(10, L / 5 - 1)), dose = this.randChoice([2, 3, 4, 5]), ares = r6(L * l / 100), kg = r6(ares * dose);
     return this._h5_q({
       title: 'Défi : de l\'engrais à l\'are',
@@ -317,3 +325,4 @@ _h5_gen5G7(t, fam) {
     });
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["5G7"] = true;

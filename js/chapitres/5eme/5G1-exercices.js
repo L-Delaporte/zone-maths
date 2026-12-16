@@ -5,11 +5,8 @@ generate5G1(tier = 1, mastery = 0) {
   },
 _h5_old5G1(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
-      // Palier 1 : Socle (Distance à zéro, opposé, longueur d'un segment)
       const subType = this.randChoice(['dist_zero_neg', 'dist_zero_pos', 'opp_point', 'segment_length']);
-
       if (subType === 'dist_zero_neg') {
         const abs = this.randInt(-9, -2);
         return {
@@ -63,9 +60,7 @@ _h5_old5G1(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 2) {
-      // Palier 2 : Guidé (Lecture ordonnée, lecture abscisse, position sur les axes)
       const subType = this.randChoice(['read_ord', 'read_abs', 'axis_position']);
-
       if (subType === 'read_ord') {
         const x = this.randInt(-7, 7, [0]);
         const y = this.randInt(-7, 7, [0]);
@@ -99,7 +94,6 @@ _h5_old5G1(tier = 1, mastery = 0) {
         const correctAxis = isAbscisse ? "abscisses" : "ordonnées";
         const otherAxis = isAbscisse ? "ordonnées" : "abscisses";
         const opts = this.shuffle([`Axe des ${correctAxis}`, `Axe des ${otherAxis}`, "Sur aucun axe", "À l'origine"]);
-
         return {
           chapterId: '5G1',
           tier: 2,
@@ -114,14 +108,12 @@ _h5_old5G1(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 3) {
-      // Palier 3 : Brevet / 5e (Symétrie repère : axe Oy, axe Ox, origine)
       const subType = this.randChoice(['sym_oy', 'sym_ox', 'sym_orig']);
       const x = this.randInt(2, 7);
       let y;
       do {
         y = this.randInt(2, 7);
       } while (y === x);
-
       if (subType === 'sym_oy') {
         return {
           chapterId: '5G1',
@@ -328,7 +320,6 @@ _h5_gen5G1(t, fam) {
         _v: { k: '5G1.para', A, B, C }
       });
     }
-    // axe_graduation
     const a = R(-20, 0), k = R(4, 8), st = this.randChoice([0.5, 2, 3, 5]), b = a + k * st, j = R(1, k - 1);
     return this._h5_q({
       title: 'Défi : retrouver le pas d\'une graduation',
@@ -341,3 +332,4 @@ _h5_gen5G1(t, fam) {
     });
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["5G1"] = true;

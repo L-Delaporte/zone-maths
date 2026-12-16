@@ -1,15 +1,34 @@
 // Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
+getPythagoreanTriple(allowDecimals = true) {
+    const primitiveTriples = [
+      [3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [9, 40, 41], [12, 35, 37]
+    ];
+    const scales = allowDecimals
+      ? [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]
+      : [1, 2, 3, 4, 5, 6, 8, 10];
+    const pool = [];
+    for (const base of primitiveTriples) {
+      for (const k of scales) {
+        const c = base[2] * k;
+        if (c > 60) continue;
+        if (!Number.isInteger(k) && c > 30) continue;
+        pool.push([base, k]);
+      }
+    }
+    const [base, k] = this.randChoice(pool);
+    const a = +(base[0] * k).toFixed(2);
+    const b = +(base[1] * k).toFixed(2);
+    const c = +(base[2] * k).toFixed(2);
+    return { a, b, c };
+  },
 generate4N4(tier = 1, mastery = 0) {
     return this._h4_run('4N4', tier, mastery);
   },
 _h4_base4N4(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
-      // Palier 1 : Socle (Carré d'un entier, dizaine, négatif, décimal)
       const subType = this.randChoice(['square_int', 'square_tens', 'square_neg', 'square_decimal', 'square_root_prop']);
-
       if (subType === 'square_int') {
         const a = this.randInt(3, 15);
         return {
@@ -84,9 +103,7 @@ _h4_base4N4(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 2) {
-      // Palier 2 : Guidé (Racine carrée exacte, dizaines, somme pythagoricienne, encadrement)
       const subType = this.randChoice(['exact_sqrt', 'sqrt_tens', 'sqrt_pythagorean', 'sqrt_framing']);
-
       if (subType === 'exact_sqrt') {
         const roots = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
         const r = this.randChoice(roots);
@@ -162,15 +179,12 @@ _h4_base4N4(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 3) {
-      // Palier 3 : Brevet (Somme/différence de racines de carrés parfaits, différence de carrés sous le radical)
       const subType = this.randChoice(['sum_diff', 'diff_under_root']);
-
       if (subType === 'sum_diff') {
         const a = this.randInt(2, 12);
         const b = this.randInt(3, 15);
         const c = this.randInt(1, a + b - 1);
         const ans = a + b - c;
-
         return {
           chapterId: '4N4',
           tier: 3,
@@ -195,9 +209,6 @@ _h4_base4N4(tier = 1, mastery = 0) {
         };
       }
     } else {
-      // Palier 4 : Défi (Opérations imbriquées sous le radical)
-      // Ex: sqrt(10^2 - 8^2) + sqrt(144) - 2*sqrt(49) = sqrt(36) + 12 - 14 = 6 + 12 - 14 = 4
-      // E = √(A² − B²) ± k1·√(s1²) ± k2·√(s2²) avec A² − B² carré parfait
       const triples = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20], [15, 20, 25], [7, 24, 25], [10, 24, 26]];
       const [l1, l2, A] = this.randChoice(triples);
       const swap = Math.random() < 0.5;
@@ -232,7 +243,6 @@ _h4_fams4N4(t) {
     const DEF = 'Définition : pour un nombre $a \\ge 0$, $\\sqrt{a}$ est le nombre **positif** dont le carré est égal à $a$ : $(\\sqrt{a})^2 = a$.';
     const SQ = 'Les carrés parfaits sont les carrés des nombres entiers : il faut connaître par cœur ceux des entiers de zéro à douze.';
     const nonCarre = (min, max) => { let N; do { N = this.randInt(min, max); } while (Number.isInteger(Math.sqrt(N))); return N; };
-    // Affichage d'une calculatrice, tronqué à trois décimales
     const ecran = x => (Math.floor(x * 1000) / 1000).toFixed(3).replace('.', '{,}');
     const T = {
       1: [
@@ -374,7 +384,6 @@ _h4_fams4N4(t) {
       ],
       4: [
         () => {
-          // On écarte les N dont la racine tombe juste au-dessus d'un entier (26, 37, 50, 65, 82) : a serait entier, sans chiffre après la virgule
           let N, a;
           do { N = this.randInt(3, 99); a = Math.floor(Math.sqrt(N) * 10) / 10; } while (Number.isInteger(Math.sqrt(N)) || Number.isInteger(a));
           const lo = this.roundNum(a * a, 4), hi = this.roundNum((a + 0.1) * (a + 0.1), 4);
@@ -414,7 +423,6 @@ _h4_fams4N4(t) {
           });
         },
         () => {
-          // Approfondissement signalé : x² = a (3e) et propriétés algébriques des racines (non attendues au collège)
           const noteEq = '**Pour aller plus loin** (équation étudiée en 3e, non exigible en 4e).\n';
           const noteProp = '**Pour aller plus loin** (propriété non exigible au collège).\n';
           const kind = this.randChoice(['eqSimple', 'eqCarre', 'prod', 'quot']);
@@ -474,3 +482,4 @@ _h4_fams4N4(t) {
     return T[t];
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["4N4"] = true;

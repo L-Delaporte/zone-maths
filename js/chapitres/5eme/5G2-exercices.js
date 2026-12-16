@@ -6,11 +6,8 @@ generate5G2(tier = 1, mastery = 0) {
 _h5_old5G2(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
     if (t === 1) {
-      // Palier 1 : Socle (Définition du centre, image d'un point, demi-tour)
       const subType = this.randChoice(['milieu_def', 'demi_tour', 'segment_image']);
-
       if (subType === 'milieu_def') {
-        // Lettres tirées au hasard ; distracteur clé : la médiatrice (confusion avec la symétrie axiale)
         const [o, c] = this.shuffle('ABCDEFGHIJKLMNPRSTUVZ'.split('')).slice(0, 2);
         const tri = { orig: o, img: `${o}'`, ctr: c };
         const seg = `[${tri.orig}${tri.img}]`;
@@ -68,9 +65,7 @@ _h5_old5G2(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 2) {
-      // Palier 2 : Guidé (Conservation des longueurs, périmètre, distances)
       const subType = this.randChoice(['segment_len', 'triangle_perim', 'center_dist']);
-
       if (subType === 'segment_len') {
         const L = this.randInt(4, 12);
         return {
@@ -112,9 +107,7 @@ _h5_old5G2(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 3) {
-      // Palier 3 : Brevet / 5e (Conservation des angles, parallélisme)
       const subType = this.randChoice(['angle_conserv', 'parallel_property']);
-
       if (subType === 'angle_conserv') {
         const deg = this.randInt(25, 75);
         return {
@@ -128,7 +121,6 @@ _h5_old5G2(tier = 1, mastery = 0) {
           solution: `La symétrie centrale conserve les angles, donc l'angle image mesure également $${deg}^\\circ$.`
         };
       } else {
-        // Droite nommée par deux points et centre tirés au hasard ; cas où la droite passe par le centre (image confondue)
         const [p, q, c] = this.shuffle('ABCDEFGHIJKLMNPRSTUVZ'.split('')).slice(0, 3);
         const through = Math.random() < 0.3;
         const ans = through ? "Confondues" : "Parallèles et distinctes";
@@ -197,7 +189,6 @@ _h5_gen5G2(t, fam) {
     const CENTRE = "Une figure admet un **centre de symétrie** $O$ lorsqu'elle se superpose à elle-même par le demi-tour de centre $O$.";
     if (fam === 'centre_lettre') {
       const yes = ['H', 'I', 'N', 'O', 'S', 'X', 'Z'], no = ['A', 'B', 'C', 'D', 'E', 'K', 'M', 'T', 'U', 'V', 'W', 'Y'];
-      // Sens direct (une seule lettre a un centre) ou inverse (une seule n'en a pas) ; lettres citées dans l'énoncé
       const inv = this.randInt(0, 19) < 7;
       const g = this.randChoice(inv ? no : yes), bad = this.shuffle(inv ? yes : no).slice(0, 3), all = [g, ...bad].sort();
       return this._h5_mcq({
@@ -301,8 +292,6 @@ _h5_gen5G2(t, fam) {
         _v: { k: '5G2.chain', a, o, p }
       });
     }
-    // para_diag
-    // Triangle AOB réel : |AO − BO| < AB < AO + BO (inégalité triangulaire stricte)
     let AC, BD, AB;
     do { AC = R(6, 20); BD = R(4, 18); AB = R(4, 12); } while (AB >= (AC + BD) / 2 || AB <= Math.abs(AC - BD) / 2);
     const v = R(0, 1);
@@ -317,3 +306,4 @@ _h5_gen5G2(t, fam) {
     });
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["5G2"] = true;

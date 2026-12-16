@@ -3,13 +3,21 @@ window.MathsGenerators.registerCollege({
 generate5P1(tier = 1, mastery = 0) {
     return this._h5_run('5P1', tier, mastery);
   },
+_h5_curve(pts, gx, gy, xLab, yLab, xMax, yMax, nuage = false) {
+    const L = 46, T = 16, Wp = 270, Hp = 170, X = x => L + (x / xMax) * Wp, Y = y => T + Hp - (y / yMax) * Hp;
+    let s = '';
+    for (let x = 0; x <= xMax + 1e-9; x += gx) s += this._h5_ln(X(x), T, X(x), T + Hp, { stroke: 'var(--border-color, #cbd5e1)', w: 0.7 }) + this._h5_tx(X(x), T + Hp + 14, this._h5_a(x), { size: 10, weight: 500 });
+    for (let y = 0; y <= yMax + 1e-9; y += gy) s += this._h5_ln(L, Y(y), L + Wp, Y(y), { stroke: 'var(--border-color, #cbd5e1)', w: 0.7 }) + this._h5_tx(L - 5, Y(y) + 4, this._h5_a(y), { anchor: 'end', size: 10, weight: 500 });
+    s += this._h5_ln(L, T + Hp, L + Wp + 8, T + Hp, { w: 1.6 }) + this._h5_ln(L, T + Hp, L, T - 6, { w: 1.6 });
+    if (nuage) s += pts.map(p => `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="3.5" fill="#2563eb"/>`).join('');
+    else s += `<polyline points="${pts.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ')}" fill="none" stroke="#2563eb" stroke-width="2.2"/>`;
+    s += this._h5_tx(L + Wp + 4, T + Hp + 28, xLab, { anchor: 'end', size: 10 }) + this._h5_tx(4, 10, yLab, { anchor: 'start', size: 10 });
+    return this._h5_svg(L + Wp + 14, T + Hp + 34, s, 360);
+  },
 _h5_old5P1(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
-      // Palier 1 : Socle (tableaux à deux grandeurs : coefficient avec son unité, calculs directs, reconnaître la proportionnalité)
       const subType = this.randChoice(['coeff', 'line2', 'line1', 'is_prop']);
-      // Chaque ligne porte une grandeur et son unité : pas de tableau de nombres hors contexte en 5e.
       const ctx = this.randChoice([
         { l1: 'Masse de pommes (kg)', l2: 'Prix (€)', coef: '€ par kg', intro: 'Le prix payé est proportionnel à la masse de pommes achetée.' },
         { l1: 'Nombre de classeurs', l2: 'Prix (€)', coef: '€ par classeur', intro: 'Le prix payé est proportionnel au nombre de classeurs achetés.' },
@@ -20,7 +28,6 @@ _h5_old5P1(tier = 1, mastery = 0) {
         { l1: 'Volume de peinture (L)', l2: 'Surface peinte (m²)', coef: 'm² par litre', intro: 'La surface peinte est proportionnelle au volume de peinture utilisé.' }
       ]);
       const table = (c, xs, ys) => `| ${c.l1} | ${xs.map(v => `$${v}$`).join(' | ')} |\n|:-:|${xs.map(() => ':-:').join('|')}|\n| ${c.l2} | ${ys.map(v => `$${v}$`).join(' | ')} |`;
-
       if (subType === 'coeff') {
         const k = this.randInt(3, 9);
         const x = this.randInt(2, 7);
@@ -71,7 +78,6 @@ _h5_old5P1(tier = 1, mastery = 0) {
           solution: `On divise la valeur de la deuxième ligne par le coefficient :\n$$${y} \\div ${k} = ${x}$$\n**Conclusion** : il faut écrire $${x}$ à la place du point d'interrogation.`
         };
       } else {
-        // Situations où un tableau non proportionnel est vraisemblable (tarif dégressif, pause, débit variable)
         const rel = this.randChoice([
           { l1: 'Masse de pommes (kg)', l2: 'Prix (€)', intro: 'Sur un marché, un vendeur affiche les prix suivants pour des pommes.' },
           { l1: 'Nombre de classeurs', l2: 'Prix (€)', intro: 'Une papeterie affiche les prix suivants pour des classeurs.' },
@@ -85,10 +91,8 @@ _h5_old5P1(tier = 1, mastery = 0) {
         const isProp = Math.random() > 0.5;
         const m2 = isProp ? n2 * k : n2 * k + this.randChoice([-2, -1, 1, 2]);
         const m1 = n1 * k;
-        // Colonnes rangées dans l'ordre croissant de la première grandeur
         const [a, b, c, d] = n1 < n2 ? [n1, m1, n2, m2] : [n2, m2, n1, m1];
         const actualProp = a * d === b * c;
-
         const correctOpt = actualProp ? "Oui, c'est un tableau de proportionnalité" : "Non, ce n'est pas un tableau de proportionnalité";
         const opts = ["Oui, c'est un tableau de proportionnalité", "Non, ce n'est pas un tableau de proportionnalité"];
         return {
@@ -106,9 +110,7 @@ _h5_old5P1(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 2) {
-      // Palier 2 : Guidé (Produit en croix : prix, recette, carburant, échelle)
       const subType = this.randChoice(['apples', 'recipe', 'fuel', 'scale']);
-
       if (subType === 'apples') {
         const a = this.randInt(2, 5);
         const b = this.randInt(4, 9) * a;
@@ -157,7 +159,6 @@ _h5_old5P1(tier = 1, mastery = 0) {
           solution: `**Étape 1** : le trajet représente $${dist} \\div 100 = ${this.formatDecimal(dist / 100)}$ fois $100$ km.\n**Étape 2** : la consommation est proportionnelle à la distance : $${conso100} \\times ${this.formatDecimal(dist / 100)} = ${this.formatDecimal(totalFuel)}$ L.\n**Conclusion** : la voiture consommera $${this.formatDecimal(totalFuel)}$ L pour ce trajet.`
         };
       } else {
-        // L'échelle reste vraisemblable pour le lieu représenté
         const { lieu, ech } = this.randChoice([
           { lieu: "d'une maison", ech: 2 },
           { lieu: "d'un jardin", ech: 2 },
@@ -181,11 +182,8 @@ _h5_old5P1(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 3) {
-      // Palier 3 : Brevet / 5e (Pourcentages : quantité, prix soldé, taux, augmentation)
       const subType = this.randChoice(['pct_quantity', 'pct_discount', 'find_pct', 'pct_increase']);
-
       if (subType === 'pct_quantity') {
-        // Deux pourcentages successifs : une partie de l'effectif, puis une partie de cette partie
         let total, p, q2, ins, val;
         do {
           total = this.randChoice([200, 300, 400, 500, 600, 800]);
@@ -261,8 +259,6 @@ _h5_old5P1(tier = 1, mastery = 0) {
         };
       }
     } else {
-      // Palier 4 : Défi (Échelle de carte complexe 1:25 000 ou 1:50 000)
-      // Échelle 1/denom : distance réelle (km) ↔ distance sur la carte (cm), résultats décimaux exacts
       const denom = this.randChoice([10000, 20000, 25000, 50000, 100000, 200000]);
       let cm, km;
       do {
@@ -287,7 +283,6 @@ _h5_old5P1(tier = 1, mastery = 0) {
           solution: `1. Distance réelle en centimètres :\n$$${fd(km)} \\times 100\\,000 = ${T(realCm)}\\text{ cm}$$\n2. Distance sur la carte :\n$$d = \\frac{${T(realCm)}}{${T(denom)}} = ${fd(cm)}\\text{ cm}$$`
         };
       }
-
       return {
         chapterId: '5P1',
         tier: 4,
@@ -353,7 +348,6 @@ _h5_gen5P1(t, fam) {
       });
     }
     if (fam === 'tableau_lineaire') {
-      // Deux colonnes distinctes, et une quantité demandée absente du tableau
       const k = R(3, 9) / 2, a = 2 * R(1, 5), b = 2 * this.randInt(1, 6, [a / 2]), c = this.randChoice([a + b, 2 * a, a + 2 * b].filter(v => v !== b));
       const tab = `| Quantité (kg) | $${a}$ | $${b}$ | $${c}$ |\n|:-:|:-:|:-:|:-:|\n| Prix (€) | $${N(a * k)}$ | $${N(b * k)}$ | $?$ |`;
       return this._h5_q({
@@ -422,7 +416,6 @@ _h5_gen5P1(t, fam) {
         ]
       }[cas];
       const c = this.randChoice(CTX);
-      // Six abscisses réparties sur tout l'axe, pour que l'allure du nuage soit lisible
       let xs;
       do { xs = this.shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).slice(0, 6).sort((p, q) => p - q); } while (xs[0] > 3 || xs[5] < 8);
       const bruit = u => this.randChoice([-0.3, -0.15, 0, 0.15, 0.3]) * u;
@@ -501,3 +494,4 @@ _h5_gen5P1(t, fam) {
     return this._h5_gen5P1(t, 'prix_unitaire');
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["5P1"] = true;

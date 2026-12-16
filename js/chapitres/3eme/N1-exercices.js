@@ -8,6 +8,20 @@ generateN1(tier = 1, mastery = 0) {
       4: ['L', 'tank4', 'inv4', 'nest4', 'mid4']
     });
   },
+_h3a_coprime(min, max, d) {
+    let n, i = 0;
+    do { n = this.randInt(min, max); } while (this.gcd(n, d) !== 1 && ++i < 300);
+    return n;
+  },
+_h3a_factTex(n) {
+    const f = this._h3a_factors(n);
+    const c = {};
+    for (const p of f) c[p] = (c[p] || 0) + 1;
+    return Object.keys(c).map(Number).sort((a, b) => a - b).map(p => (c[p] > 1 ? `${p}^{${c[p]}}` : `${p}`)).join(' \\times ');
+  },
+_h3a_lcm(a, b) {
+    return Math.abs(a * b) / this.gcd(a, b);
+  },
 _h3a_N1_rel1(t) {
     if (Math.random() < 0.55) {
       const n = this.randInt(3, 4);
@@ -188,7 +202,6 @@ _h3a_N1_prio3(t) {
       e = this.randInt(1, 9) * this.randChoice([1, -1]); f = this.randChoice([2, 3, 4, 5, 7]);
       den = this._h3a_lcm(b, d); num1 = a * den / b - c * den / d;
     } while (b === d || num1 === 0 || this.gcd(a, b) !== 1 || this.gcd(c, d) !== 1 || this.gcd(Math.abs(e), f) !== 1);
-    // La différence est simplifiée avant de poursuivre le calcul.
     const [pN, pD] = this.simplifyFraction(num1, den);
     const diffTex = this._h3a_fr(num1, den);
     const rN = pN * f, rD = pD * e;
@@ -239,7 +252,6 @@ _h3a_N1_prob3(t) {
   },
 _h3a_N1_vf3(t) {
     const claim = this.randChoice(['entier', 'décimal']);
-    // Fractions irréductibles dans l'énoncé ; la somme de deux telles fractions n'est entière que si elles ont le même dénominateur : on provoque ce cas une fois sur deux.
     let a, b, c, d;
     if (claim === 'entier' && this.randChoice([true, false])) {
       b = this.randChoice([3, 4, 5, 6, 8]); d = b;
@@ -371,11 +383,8 @@ _h3a_N1_mid4(t) {
   },
 _h3a_origN1(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
-      // Palier 1 : Socle (Addition/soustraction même dénominateur, produit simple, entier × fraction)
       const subType = this.randChoice(['add_same', 'sub_same', 'prod_frac', 'int_mult_frac']);
-
       if (subType === 'add_same') {
         const d = this.randChoice([3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 20]);
         const a = this._h3a_coprime(1, 15, d);
@@ -449,9 +458,7 @@ _h3a_origN1(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 2) {
-      // Palier 2 : Guidé (Dénominateurs multiples, division, soustraction)
       const subType = this.randChoice(['div_frac', 'add_mult_den', 'sub_mult_den', 'div_by_int']);
-
       if (subType === 'div_frac') {
         const b = this.randChoice([3, 4, 5, 6, 7, 8, 9, 10, 11]);
         const a = this._h3a_coprime(2, 9, b);
@@ -529,9 +536,7 @@ _h3a_origN1(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 3) {
-      // Palier 3 : Brevet (Priorités opératoires type examen)
       const subType = this.randChoice(['mult_prioritaire_sub', 'mult_prioritaire_add', 'parentheses_mult']);
-
       if (subType === 'mult_prioritaire_sub') {
         let a, b, c, d, e, num, den;
         do {
@@ -543,20 +548,17 @@ _h3a_origN1(tier = 1, mastery = 0) {
           num = a * e - c * d;
           den = b * e;
         } while (num <= 0 || this.gcd(a, b) !== 1 || this.gcd(c, b) !== 1 || this.gcd(d, e) !== 1 || this.gcd(c, e) !== 1 || this.gcd(d, b) !== 1);
-
         const [sN, sD] = this.simplifyFraction(num, den);
         const formatOpt = (n, d) => {
           const [sn, sd] = this.simplifyFraction(n, d);
           if (sd === 1) return `$${sn}$`;
           return `$\\frac{${sn}}{${sd}}$`;
         };
-
         const correctAns = formatOpt(sN, sD);
         const [badSubN, badSubD] = this.simplifyFraction((a - c) * d, b * e);
         const d1 = formatOpt(badSubN, badSubD);
         const d2 = formatOpt(a - c * d, b * e);
         const d3 = formatOpt(sD, sN);
-
         const options = [correctAns];
         const explanations = [
           "Parfait ! Tu as bien respecté la priorité de la multiplication avant la soustraction."
@@ -578,7 +580,6 @@ _h3a_origN1(tier = 1, mastery = 0) {
         for (const [cand, exp] of backups) {
           if (options.length < 4) addOpt(cand, exp);
         }
-
         return {
           chapterId: 'N1',
           tier: 3,
@@ -604,20 +605,17 @@ _h3a_origN1(tier = 1, mastery = 0) {
           num = a * (d * f) + (c * e) * b;
           den = b * d * f;
         } while (this.gcd(a, b) !== 1 || this.gcd(c, d) !== 1 || this.gcd(e, f) !== 1 || this.gcd(c, f) !== 1 || this.gcd(e, d) !== 1 || b === (d * f));
-
         const [sN, sD] = this.simplifyFraction(num, den);
         const formatOpt = (n, d) => {
           const [sn, sd] = this.simplifyFraction(n, d);
           if (sd === 1) return `$${sn}$`;
           return `$\\frac{${sn}}{${sd}}$`;
         };
-
         const correctAns = formatOpt(sN, sD);
         const [badAddN, badAddD] = this.simplifyFraction((a * d + c * b) * e, b * d * f);
         const d1 = formatOpt(badAddN, badAddD);
         const d2 = formatOpt(a + c * e, b + d * f);
         const d3 = formatOpt(sD, sN);
-
         const options = [correctAns];
         const explanations = [
           "Bravo ! La multiplication a bien été effectuée en premier."
@@ -639,7 +637,6 @@ _h3a_origN1(tier = 1, mastery = 0) {
         for (const [cand, exp] of backups) {
           if (options.length < 4) addOpt(cand, exp);
         }
-
         return {
           chapterId: 'N1',
           tier: 3,
@@ -666,8 +663,6 @@ _h3a_origN1(tier = 1, mastery = 0) {
           num = sumNum * e;
           den = sumDen * f;
         } while (this.gcd(a, b) !== 1 || this.gcd(c, b) !== 1 || this.gcd(e, f) !== 1 || this.gcd(sumNum, sumDen) === sumNum || sumNum % sumDen === 0);
-
-        // La somme entre parenthèses est simplifiée avant de multiplier.
         const [pN, pD] = this.simplifyFraction(sumNum, sumDen);
         const sumTex = pN !== sumNum ? ` = \\frac{${pN}}{${pD}}` : '';
         const [sN, sD] = this.simplifyFraction(num, den);
@@ -676,14 +671,12 @@ _h3a_origN1(tier = 1, mastery = 0) {
           if (sd === 1) return `$${sn}$`;
           return `$\\frac{${sn}}{${sd}}$`;
         };
-
         const correctAns = formatOpt(sN, sD);
         const [badPriorN, badPriorD] = this.simplifyFraction(a * f + c * e, b * f);
         const d1 = formatOpt(badPriorN, badPriorD);
         const [badDenN, badDenD] = this.simplifyFraction(sumNum * e, 2 * b * f);
         const d2 = formatOpt(badDenN, badDenD);
         const d3 = formatOpt(sD, sN);
-
         const options = [correctAns];
         const explanations = [
           "Bravo ! Les parenthèses sont prioritaires sur la multiplication."
@@ -705,7 +698,6 @@ _h3a_origN1(tier = 1, mastery = 0) {
         for (const [cand, exp] of backups) {
           if (options.length < 4) addOpt(cand, exp);
         }
-
         return {
           chapterId: 'N1',
           tier: 3,
@@ -721,7 +713,6 @@ _h3a_origN1(tier = 1, mastery = 0) {
         };
       }
     } else {
-      // Palier 4 : DÉFI SECONDE / DIFFICULTÉ MAXIMALE (Fraction à étages complexes)
       let a, b, c, d, numN, numD;
       do {
         b = this.randChoice([2, 3, 4, 5, 6, 7]);
@@ -738,7 +729,6 @@ _h3a_origN1(tier = 1, mastery = 0) {
         c === d ||
         numN <= 0
       );
-
       let e, f, g, h, denN, denD;
       do {
         f = this.randChoice([2, 3, 4, 5, 6, 7]);
@@ -755,54 +745,44 @@ _h3a_origN1(tier = 1, mastery = 0) {
         g === h ||
         denN <= 0
       );
-
       const [sNumN, sNumD] = this.simplifyFraction(numN, numD);
       const [sDenN, sDenD] = this.simplifyFraction(denN, denD);
       const [sN, sD] = this.simplifyFraction(sNumN * sDenD, sNumD * sDenN);
-
       const formatOpt = (n, d) => {
         const [sn, sd] = this.simplifyFraction(n, d);
         if (sd === 1) return `$${sn}$`;
         return `$\\frac{${sn}}{${sd}}$`;
       };
-
       const correctAns = formatOpt(sN, sD);
       const d1 = formatOpt(sNumN * sDenN, sNumD * sDenD);
       const d2 = formatOpt(sD, sN);
       const d3 = formatOpt(numN, denN);
-
       const options = [correctAns];
       const explanations = [
         "Excellent ! Tu as calculé séparément le numérateur et le dénominateur avant de multiplier par l'inverse."
       ];
-
       const addOpt = (cand, exp) => {
         if (cand && !options.includes(cand)) {
           options.push(cand);
           explanations.push(exp);
         }
       };
-
       addOpt(d1, "Attention : diviser par une fraction revient à multiplier par son inverse. Ne multiplie pas directement sans inverser !");
       addOpt(d2, "Attention : tu as inversé le résultat final (confusion entre numérateur et dénominateur).");
       addOpt(d3, "Attention : n'oublie pas de mettre au même dénominateur le numérateur et le dénominateur.");
-
       const backups = [
         [formatOpt(sN + 1, sD), "Attention à une petite erreur de calcul dans les numérateurs."],
         [formatOpt(sN, sD + 1), "Attention au dénominateur commun."],
         [formatOpt(sNumN + sDenN, sNumD + sDenD), "Attention, on ne peut pas additionner le haut et le bas en ligne."],
         [formatOpt(sN + 2, sD), "Attention aux étapes de calcul."]
       ];
-
       for (const [cand, exp] of backups) {
         if (options.length < 4) {
           addOpt(cand, exp);
         }
       }
-
       const numStr = (numN !== sNumN || numD !== sNumD) ? ` = \\frac{${sNumN}}{${sNumD}}` : '';
       const denStr = (denN !== sDenN || denD !== sDenD) ? ` = \\frac{${sDenN}}{${sDenD}}` : '';
-
       return {
         chapterId: 'N1',
         tier: 4,
@@ -819,3 +799,4 @@ _h3a_origN1(tier = 1, mastery = 0) {
     }
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["N1"] = true;

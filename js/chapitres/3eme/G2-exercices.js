@@ -1,5 +1,12 @@
 // Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
+renderTrigFigure(opts = {}) {
+    const gf = (typeof window !== 'undefined' && window.GeometryFigures) || (typeof GeometryFigures !== 'undefined' ? GeometryFigures : null);
+    if (gf && typeof gf.drawTrigTriangle === 'function') {
+      return gf.drawTrigTriangle(opts);
+    }
+    return '';
+  },
 generateG2(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
     const f = (x, d = 2) => this._h3b_f(x, d), ft = (x) => this._h3b_ft(x);
@@ -14,8 +21,6 @@ generateG2(tier = 1, mastery = 0) {
     const tri = () => { const V = this._h3b_names3(); return { R: V[0], A: V[1], T: V[2], V }; };
     const rd = (x, d) => +x.toFixed(d);
     const sinD = a => Math.sin(a * Math.PI / 180), cosD = a => Math.cos(a * Math.PI / 180), tanD = a => Math.tan(a * Math.PI / 180);
-
-    // --- Identifier opposé / adjacent / hypoténuse (QCM avec figure)
     const idCote = () => {
       const { R, A, T, V } = tri();
       const role = this.randChoice(['opp', 'adj', 'hyp']);
@@ -32,8 +37,6 @@ generateG2(tier = 1, mastery = 0) {
         _v: { k: 'G2.idCote', R, A, T, role }
       });
     };
-
-    // --- Calculer la valeur d'un rapport trigonométrique
     const rapportVal = () => {
       const { R, A, T, V } = tri();
       const tr = this.randChoice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [12, 16, 20], [7, 24, 25]]);
@@ -52,8 +55,6 @@ generateG2(tier = 1, mastery = 0) {
         _v: { k: 'G2.rapportVal', fn, adj, opp, hyp }
       });
     };
-
-    // --- Angle à partir d'une valeur (calculatrice)
     const angleVal = () => {
       const fn = this.randChoice(['cos', 'sin', 'tan']);
       const v = fn === 'tan' ? this.randChoice([0.4, 0.5, 0.8, 1.2, 1.5, 2, 2.5, 3]) : this.randChoice([0.2, 0.25, 0.3, 0.4, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9]);
@@ -70,8 +71,6 @@ generateG2(tier = 1, mastery = 0) {
         _v: { k: 'G2.angleVal', fn, v }
       });
     };
-
-    // --- Calcul d'une longueur (angle quelconque)
     const longueur = (hard) => () => {
       const { R, A, T, V } = tri();
       const a = this.randInt(20, 70);
@@ -97,8 +96,6 @@ generateG2(tier = 1, mastery = 0) {
         _v: { k: 'G2.longueur', c, a, len: k }
       });
     };
-
-    // --- Choisir la bonne formule (QCM)
     const choix = () => {
       const { R, A, T, V } = tri();
       const pairs = [['hyp', 'adj', 'cos'], ['hyp', 'opp', 'sin'], ['adj', 'opp', 'tan'], ['adj', 'hyp', 'cos'], ['opp', 'hyp', 'sin'], ['opp', 'adj', 'tan']];
@@ -117,13 +114,10 @@ generateG2(tier = 1, mastery = 0) {
         _v: { k: 'G2.choix', fn, R, A, T }
       });
     };
-
-    // --- Angle à partir de deux côtés (cos, sin ou tan)
     const angle2 = () => {
       const { R, A, T, V } = tri();
       const fn = this.randChoice(['cos', 'sin', 'tan']);
       let x, y; do { x = this.randInt(3, 15); y = this.randInt(3, 15); } while (x === y || (fn !== 'tan' && x >= y));
-      // fn cos : adj = x, hyp = y ; sin : opp = x, hyp = y ; tan : opp = x, adj = y
       const nm = { adj: R + A, opp: R + T, hyp: A + T };
       const k1 = fn === 'cos' ? 'adj' : 'opp', k2 = fn === 'tan' ? 'adj' : 'hyp';
       const a = { cos: Math.acos, sin: Math.asin, tan: Math.atan }[fn](x / y) * 180 / Math.PI;
@@ -139,8 +133,6 @@ generateG2(tier = 1, mastery = 0) {
         _v: { k: 'G2.angle2', fn, x, y }
       });
     };
-
-    // --- Contexte : angle d'élévation
     const elevation = (eye) => () => {
       const e = eye ? this.randChoice([1.5, 1.6, 1.7]) : 0;
       const d = this.randChoice([15, 20, 25, 30, 40, 50, 60]); const a = this.randInt(25, 65);
@@ -157,8 +149,6 @@ generateG2(tier = 1, mastery = 0) {
         _v: { k: 'G2.elevation', d, a, e }
       });
     };
-
-    // --- Contexte : échelle et angle avec le sol
     const echelleAngle = () => {
       const L = this.randChoice([3, 3.5, 4, 5, 6, 7]); const a = this.randInt(60, 78);
       const h = L * sinD(a);
@@ -173,8 +163,6 @@ generateG2(tier = 1, mastery = 0) {
         _v: { k: 'G2.echelle', L, a }
       });
     };
-
-    // --- P4 : rampe d'accès
     const rampe = () => {
       const L = this.randChoice([4, 5, 6, 8, 10, 12]); const h = this.randChoice([0.3, 0.4, 0.5, 0.6, 0.75, 0.8]);
       const a = Math.asin(h / L) * 180 / Math.PI; const lim = this.randChoice([4, 5, 6]);
@@ -189,8 +177,6 @@ generateG2(tier = 1, mastery = 0) {
         _v: { k: 'G2.rampe', L, h }
       });
     };
-
-    // --- P4 : triangle quelconque découpé par une hauteur
     const hauteurTri = () => {
       const AB = this.randChoice([6, 8, 10, 12]); const b = this.randInt(35, 65); const c = this.randInt(30, 70);
       const AH = AB * sinD(b), BH = AB * cosD(b), HC = AH / tanD(c); const BC = BH + HC;
@@ -211,8 +197,6 @@ generateG2(tier = 1, mastery = 0) {
         _v: { k: 'G2.hauteurTri', AB, b, c }
       });
     };
-
-    // --- P4 : cerf-volant
     const cerf = () => {
       const L = this.randChoice([20, 25, 30, 40, 50, 60]); const a = this.randInt(30, 65); const h0 = this.randChoice([1, 1.2, 1.5]);
       const z = h0 + L * sinD(a);
@@ -227,7 +211,6 @@ generateG2(tier = 1, mastery = 0) {
         _v: { k: 'G2.cerf', L, a, h0 }
       });
     };
-
     const fam = {
       1: [[legacy, 1.5], idCote, rapportVal, angleVal],
       2: [legacy, longueur(false), [longueur(false), 0.5], choix, angle2],
@@ -238,9 +221,25 @@ generateG2(tier = 1, mastery = 0) {
     q.chapterId = 'G2'; q.tier = t;
     return q;
   },
+_h3b_trigFig(V, angleV, lengths, unk, angleVal, ori) {
+    const base = [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 0, y: 2.4 }];
+    const flipX = ori & 1, flipY = ori & 2;
+    const pts = base.map(p => ({ x: flipX ? -p.x : p.x, y: flipY ? -p.y : p.y }));
+    const f = this._h3b_fit(pts, 280, 175, 34);
+    const P = pts.map(p => f(p.x, p.y));
+    const idx = l => V.indexOf(l);
+    const sides = {};
+    let unkKey;
+    for (const k of Object.keys(lengths)) {
+      const i = idx(k[0]), j = idx(k[1]); const key = `${Math.min(i, j)}${Math.max(i, j)}`;
+      sides[key] = lengths[k]; if (k === unk || k === unk.split('').reverse().join('')) unkKey = key;
+    }
+    const ai = idx(angleV);
+    const arcs = [{ i: ai, n: 1, c: '#e11d48', label: angleVal || '' }];
+    return this._h3b_svg(280, 175, this._h3b_triFig(P, V, { sides, unk: unkKey, right: 0, arcs }), 280);
+  },
 _h3b_legacyG2(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
       const fns = [
         { fn: "cosinus", art: "le", cmd: "\\cos", memo: "CAH : Cosinus = Adjacent / Hypoténuse", num: 'adj', den: 'hyp' },
@@ -249,11 +248,9 @@ _h3b_legacyG2(tier = 1, mastery = 0) {
       ];
       const it = this.randChoice(fns);
       if (Math.random() < 0.25) {
-        // Formule générale (vocabulaire)
         const label = { adj: 'Côté adjacent', opp: 'Côté opposé', hyp: 'Hypoténuse' };
         let good = `${label[it.num]} / ${label[it.den]}`.replace('/ Côté', '/ côté');
         let allOpts = ["Côté adjacent / Hypoténuse", "Côté opposé / Hypoténuse", "Côté opposé / côté adjacent", "Hypoténuse / Côté opposé"];
-        // Angle désigné par une lettre grecque ou par trois lettres ; question directe ou inverse (quel rapport -> quelle fonction)
         const [X, Y, Z] = this.shuffle(this.randChoice([['A', 'B', 'C'], ['D', 'E', 'F'], ['M', 'N', 'P'], ['R', 'S', 'T'], ['I', 'J', 'K'], ['E', 'F', 'G'], ['L', 'M', 'N'], ['U', 'V', 'W']]));
         const named = this.randInt(0, 2) > 0;
         const angM = named ? `\\widehat{${X}${Z}${Y}}` : this.randChoice(['\\alpha', '\\beta', '\\theta', 'x']);
@@ -274,7 +271,6 @@ _h3b_legacyG2(tier = 1, mastery = 0) {
           solution: `${ctxT} :\n$$${it.cmd}(${angM}) = \\frac{\\text{${label[it.num].toLowerCase()}}}{\\text{${label[it.den].toLowerCase()}}}$$${named ? `\nIci, l'hypoténuse est $[${X}${Z}]$, le côté opposé à $${angM}$ est $[${X}${Y}]$ et le côté adjacent est $[${Z}${Y}]$ : $${it.cmd}(${angM}) = \\frac{${{ adj: Z + Y, opp: X + Y, hyp: X + Z }[it.num]}}{${{ adj: Z + Y, opp: X + Y, hyp: X + Z }[it.den]}}$.` : ''}${inverse ? `\nC'est donc ${good.toLowerCase()} (moyen mnémotechnique : ${it.memo}).` : ''}`
         };
       }
-      // Application à un triangle nommé : rectangle en R, angle étudié en P, troisième sommet Q
       const names = this.randChoice([['A', 'B', 'C'], ['D', 'E', 'F'], ['M', 'N', 'P'], ['R', 'S', 'T'], ['I', 'J', 'K'], ['E', 'F', 'G'], ['L', 'M', 'N'], ['U', 'V', 'W']]);
       const [R, P, Q] = this.shuffle(names);
       const tri = names.join('');
@@ -398,7 +394,6 @@ _h3b_legacyG2(tier = 1, mastery = 0) {
         lengths: { 'AB': `${a} cm`, 'AC': `${b} cm` },
         highlightUnknown: 'B'
       });
-
       return {
         chapterId: 'G2',
         tier: 3,
@@ -410,7 +405,6 @@ _h3b_legacyG2(tier = 1, mastery = 0) {
         solution: `Dans le triangle $ABC$ rectangle en $A$ :\n$$\\tan(\\widehat{ABC}) = \\frac{\\text{opposé}}{\\text{adjacent}} = \\frac{AC}{AB} = \\frac{${b}}{${a}} \\approx ${(b / a).toFixed(3)}$$\n$$\\widehat{ABC} = \\arctan\\left(\\frac{${b}}{${a}}\\right) \\approx ${angle}^\\circ$$`
       };
     } else {
-      // Triplets pythagoriciens primitifs : les deux rapports sont déjà irréductibles
       const prims = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [12, 35, 37], [9, 40, 41], [28, 45, 53],
         [11, 60, 61], [33, 56, 65], [16, 63, 65], [48, 55, 73], [13, 84, 85], [36, 77, 85], [39, 80, 89], [65, 72, 97]];
       const [p1, p2, den] = this.randChoice(prims);
@@ -420,7 +414,6 @@ _h3b_legacyG2(tier = 1, mastery = 0) {
       const givenIsCos = Math.random() < 0.5;
       const gFn = givenIsCos ? '\\cos' : '\\sin';
       const sFn = givenIsCos ? '\\sin' : '\\cos';
-
       return {
         chapterId: 'G2',
         tier: 4,
@@ -435,3 +428,4 @@ _h3b_legacyG2(tier = 1, mastery = 0) {
     }
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["G2"] = true;

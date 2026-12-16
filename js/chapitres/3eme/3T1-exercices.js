@@ -8,6 +8,12 @@ generate3T1(tier = 1, mastery = 0) {
       4: ['tabb4', 'tarif4', 'si4', 'moyp4']
     });
   },
+_h3a_sheet(cols, rows) {
+    const cell = c => (c === '' || c === null || c === undefined) ? '' : (String(c).startsWith('=') ? `\\texttt{${c}}` : (typeof c === 'number' ? this.formatDecimal(c) : `\\text{${c}}`));
+    let s = `$$\\begin{array}{|c|${cols.map(() => 'c').join('|')}|}\\hline & ${cols.map(c => `\\textbf{${c}}`).join(' & ')} \\\\ \\hline `;
+    for (const r of rows) s += `\\textbf{${r[0]}} & ${r.slice(1).map(cell).join(' & ')} \\\\ \\hline `;
+    return s + '\\end{array}$$';
+  },
 _h3a_3T1_tab1(t) {
     const a = this.randInt(2, 9), b = this.randInt(1, 20), x = this.randInt(-6, 12, [0]);
     const op = this.randChoice(['+', '-']);
@@ -26,7 +32,7 @@ _h3a_3T1_tab1(t) {
 _h3a_3T1_stretch2(t) {
     const a = this.randInt(1, 4), c = this.randInt(-9, 9, [0]);
     const xs = [this.randInt(-3, 2)]; for (let i = 1; i < 5; i++) xs.push(xs[0] + i);
-    const r = this.randInt(3, 6); // ligne demandée
+    const r = this.randInt(3, 6);
     const x = xs[r - 2];
     const formula = `=${a === 1 ? '' : `${a}*`}A2*A2${c > 0 ? '+' : '-'}${Math.abs(c)}`;
     const v = a * x * x + c;
@@ -447,3 +453,4 @@ _h3a_3T1_moyp4(t) {
     };
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["3T1"] = true;

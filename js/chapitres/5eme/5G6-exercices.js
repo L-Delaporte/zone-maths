@@ -5,11 +5,8 @@ generate5G6(tier = 1, mastery = 0) {
   },
 _h5_old5G6(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
-      // Palier 1 : Socle (Aire/périmètre rectangle/carré, volume pavé droit, faces prisme)
       const subType = this.randChoice(['rect_area', 'rect_perim', 'square_area', 'square_perim', 'volume_pave', 'prisme_faces']);
-
       if (subType === 'rect_area') {
         const L = this.randInt(5, 11);
         const l = this.randInt(2, 5);
@@ -94,9 +91,7 @@ _h5_old5G6(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 2) {
-      // Palier 2 : Guidé (Aire triangle, rétro-calcul, volume prisme droit V = B x h)
       const subType = this.randChoice(['triangle_right', 'triangle_any', 'square_from_perim', 'rect_width', 'volume_prisme']);
-
       if (subType === 'triangle_right') {
         const a = this.randInt(4, 10);
         const b = this.randInt(3, 8);
@@ -168,9 +163,7 @@ _h5_old5G6(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 3) {
-      // Palier 3 : Brevet / 5e (Disque/Cercle, Volume cylindre, Conversions dm³ et Litres)
       const subType = this.randChoice(['disk_area', 'circle_perim_r', 'circle_perim_d', 'volume_cylindre', 'conversion_volume']);
-
       if (subType === 'disk_area') {
         const r = this.randInt(3, 9);
         const coeff = r * r;
@@ -253,7 +246,6 @@ _h5_old5G6(tier = 1, mastery = 0) {
         };
       }
     } else {
-      // Palier 4 : Défi (Aire d'une surface complexe par soustraction)
       const L = this.randInt(12, 18);
       const l = this.randInt(8, 12);
       const aCoin = this.randInt(3, 6);
@@ -261,7 +253,6 @@ _h5_old5G6(tier = 1, mastery = 0) {
       const aireRect = L * l;
       const aireCoin = (aCoin * bCoin) / 2;
       const aireRestante = aireRect - aireCoin;
-
       return {
         chapterId: '5G6',
         tier: 4,
@@ -310,6 +301,65 @@ _h5_cfg5G6() {
       }
     };
   },
+_h5_perspPave(L, H, dx, dy, s) {
+    const v = p => [p[0] + s * dx, p[1] + dy], F = [[0, 0], [L, 0], [L, H], [0, H]];
+    return {
+      pts: F.concat(F.map(v)), av: [0, 1, 2, 3], cache: s > 0 ? 4 : 5,
+      ar: [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]]
+    };
+  },
+_h5_perspPaveProp(L, H, d, s) {
+    const e = Math.min(150 / L, 110 / H);
+    return this._h5_perspPave(Math.round(L * e), Math.round(H * e), d, d, s);
+  },
+_h5_perspPrisme(b, c, h, dx, dy, s) {
+    const v = p => [p[0] + s * dx, p[1] + dy], F = [[0, 0], [b, 0], [c, h]];
+    return {
+      pts: F.concat(F.map(v)), av: [0, 1, 2], cache: s > 0 ? 3 : 4,
+      ar: [[0, 1], [1, 2], [2, 0], [3, 4], [4, 5], [5, 3], [0, 3], [1, 4], [2, 5]]
+    };
+  },
+_h5_perspFig(S, o = {}) {
+    const m = o.noms ? 22 : 10, xs = S.pts.map(p => p[0]), ys = S.pts.map(p => p[1]);
+    const x0 = Math.min(...xs), y1 = Math.max(...ys);
+    const W = Math.ceil(Math.max(...xs) - x0 + 2 * m), H = Math.ceil(y1 - Math.min(...ys) + 2 * m);
+    const P = S.pts.map(p => [p[0] - x0 + m, y1 - p[1] + m]);
+    let inner = `<polygon points="${S.av.map(i => P[i][0].toFixed(1) + ',' + P[i][1].toFixed(1)).join(' ')}" fill="rgba(37, 99, 235, 0.13)"/>`;
+    for (const [i, j] of S.ar) {
+      const hid = i === S.cache || j === S.cache;
+      if (hid && o.cachees === false) continue;
+      inner += this._h5_ln(P[i][0], P[i][1], P[j][0], P[j][1], hid ? { stroke: 'var(--text-muted, #64748b)', w: 1.3, dash: '4 3' } : { w: 1.7 });
+    }
+    if (o.noms) {
+      P.forEach((p, i) => {
+        const A = S.ar.filter(e => e.includes(i)).map(e => { const q = P[e[0] === i ? e[1] : e[0]]; return Math.atan2(q[1] - p[1], q[0] - p[0]); }).sort((u, v) => u - v);
+        let dir = 0, ouv = -1;
+        A.forEach((x, n) => { const y = n + 1 < A.length ? A[n + 1] : A[0] + 2 * Math.PI; if (i === S.cache ? (x < Math.PI / 2 && Math.PI / 2 < y) : y - x > ouv + 1e-6) { ouv = y - x; dir = (x + y) / 2; } });
+        if (i === S.cache) inner += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.2" fill="var(--text-main, #334155)"/>`;
+        inner += this._h5_tx(p[0] + Math.cos(dir) * 12, p[1] + Math.sin(dir) * 12 + 4, o.noms[i], { size: 12 });
+      });
+    }
+    return this._h5_svg(W, H, inner, Math.min(300, W * 2));
+  },
+_h5_perspCylD(r, ry, h) {
+    const m = 8, W = 2 * r + 2 * m, H = h + 2 * ry + 2 * m, cx = W / 2, t = m + ry, b = t + h, I = 'var(--text-main, #334155)';
+    return this._h5_svg(W, H, `<ellipse cx="${cx}" cy="${t}" rx="${r}" ry="${ry}" fill="rgba(37, 99, 235, 0.13)" stroke="${I}" stroke-width="1.7"/>`
+      + this._h5_ln(cx - r, t, cx - r, b, { w: 1.7 }) + this._h5_ln(cx + r, t, cx + r, b, { w: 1.7 })
+      + `<path d="M ${cx - r} ${b} A ${r} ${ry} 0 0 0 ${cx + r} ${b}" fill="none" stroke="${I}" stroke-width="1.7"/>`
+      + `<path d="M ${cx - r} ${b} A ${r} ${ry} 0 0 1 ${cx + r} ${b}" fill="none" stroke="var(--text-muted, #64748b)" stroke-width="1.3" stroke-dasharray="4 3"/>`, 200);
+  },
+_h5_perspCylC(r, dx, dy, s) {
+    const m = 8, vx = s * dx, minX = Math.min(0, vx) - r, maxX = Math.max(0, vx) + r;
+    const W = Math.ceil(maxX - minX + 2 * m), H = Math.ceil(2 * r + dy + 2 * m), f = z => z.toFixed(1);
+    const c = [m - minX, m + dy + r], c2 = [c[0] + vx, c[1] - dy], L = Math.hypot(dx, dy), ux = vx / L, uy = -dy / L, nx = -uy, ny = ux;
+    const T1 = [c[0] + r * nx, c[1] + r * ny], T2 = [c[0] - r * nx, c[1] - r * ny];
+    const U1 = [c2[0] + r * nx, c2[1] + r * ny], U2 = [c2[0] - r * nx, c2[1] - r * ny], far = [c2[0] + r * ux, c2[1] + r * uy];
+    const sw = (far[0] - U2[0]) * (U1[1] - far[1]) - (far[1] - U2[1]) * (U1[0] - far[0]) > 0 ? 1 : 0, I = 'var(--text-main, #334155)';
+    return this._h5_svg(W, H, `<path d="M ${f(U1[0])} ${f(U1[1])} A ${r} ${r} 0 0 ${sw} ${f(U2[0])} ${f(U2[1])}" fill="none" stroke="var(--text-muted, #64748b)" stroke-width="1.3" stroke-dasharray="4 3"/>`
+      + `<path d="M ${f(U2[0])} ${f(U2[1])} A ${r} ${r} 0 0 ${sw} ${f(U1[0])} ${f(U1[1])}" fill="none" stroke="${I}" stroke-width="1.7"/>`
+      + this._h5_ln(T1[0], T1[1], U1[0], U1[1], { w: 1.7 }) + this._h5_ln(T2[0], T2[1], U2[0], U2[1], { w: 1.7 })
+      + `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${r}" fill="rgba(37, 99, 235, 0.13)" stroke="${I}" stroke-width="1.7"/>`, 240);
+  },
 _h5_gen5G6(t, fam) {
     const R = (a, b, ex) => this.randInt(a, b, ex), N = x => this._h5_n(x);
     const CONV = "**Conversions** : $1\\text{ m}^3 = 1\\,000\\text{ dm}^3$, $1\\text{ dm}^3 = 1\\,000\\text{ cm}^3$ ; $1\\text{ dm}^3 = 1\\text{ L}$ et $1\\text{ cm}^3 = 1\\text{ mL}$.";
@@ -329,7 +379,6 @@ _h5_gen5G6(t, fam) {
       });
     }
     if (fam === 'aire_disque_formule') {
-      // Rayon au moins égal à 3 : pour 2, l'aire et le périmètre ont la même valeur numérique (4π).
       const r = R(3, 12), ctx = this.randChoice([0, 1]), u = ctx ? 'm' : this.randChoice(['cm', 'm']), aire = this.randChoice([true, true, false]);
       const OA = `$\\pi \\times ${r}^2$`, OP = `$2 \\times \\pi \\times ${r}$`, OD = [`$\\pi \\times ${r}$`, `$(\\pi \\times ${r})^2$`];
       const Q = aire
@@ -413,7 +462,6 @@ _h5_gen5G6(t, fam) {
       } else if (sol === 'cube') {
         const c = R(62, 95), d = R(22, 34);
         fig = this._h5_perspFig(this._h5_perspPave(c, c, d, d, s));
-        // Pas d'option « pavé droit » : un cube est aussi un pavé droit.
         ans = 'Un cube'; dis = ['Un prisme droit à base triangulaire', 'Une pyramide à base carrée', 'Un cylindre de révolution', 'Un cône de révolution'];
         why = 'la face avant est un carré et le solide a six faces';
         h2 = 'Regarde la forme de la face avant : est-ce un carré, un triangle, un disque ?';
@@ -529,14 +577,12 @@ _h5_gen5G6(t, fam) {
         inner += this._h5_ln(px(D[0]), py(D[1]), px(Hp[0]), py(Hp[1]), { stroke: '#dc2626', w: 2 });
         const poses = [];
         for (const [n, p] of [['A', A], ['B', B], ['C', C], ['D', D], ['H', Hp]]) {
-          // Si la fuyante part vers la gauche, le nom D passe sous le point pour ne pas la chevaucher.
           const lx = px(p[0]) + (p === B || p === C ? 11 : -11), ly = py(p[1]) + (p === A || p === B || (p === D && s < 0) ? 15 : -5);
           poses.push([lx, ly]);
           inner += this._h5_tx(lx, ly, n, { size: 13 });
         }
         for (const n of Object.keys(pts)) {
           const p = pts[n], X = px(p[0]), Y = py(p[1]);
-          // Le nom prend la première des quatre positions à l'écart des noms déjà placés.
           const [lx, ly] = [[10, -6], [-10, -6], [10, 16], [-10, 16]].map(o => [X + o[0], Y + o[1]]).find(q => poses.every(z => Math.hypot(q[0] - z[0], q[1] - z[1]) > 17)) || [X + 10, Y - 6];
           poses.push([lx, ly]);
           inner += this._h5_ln(X - 4, Y - 4, X + 4, Y + 4, { stroke: '#059669', w: 2 }) + this._h5_ln(X - 4, Y + 4, X + 4, Y - 4, { stroke: '#059669', w: 2 }) + this._h5_tx(lx, ly, n, { fill: '#059669', size: 13 });
@@ -666,8 +712,6 @@ _h5_gen5G6(t, fam) {
         ['Une pyramide', 'une base polygonale et des faces latérales triangulaires qui ont un sommet commun'],
         ['Un cône de révolution', 'une base en forme de disque et une surface courbe qui se termine en un sommet']
       ];
-      // Descriptions supplémentaires (prismes à base quelconque, objets courants) ;
-      // les distracteurs sont choisis parmi les solides voisins (même nombre de bases ou même base).
       const PB = this.randChoice([['triangulaire', 3, 'triangles'], ['pentagonale', 5, 'pentagones'], ['hexagonale', 6, 'hexagones']]);
       S.push(
         [`Un prisme droit à base ${PB[0]}`, `deux bases qui sont des ${PB[2]} superposables et parallèles, et ${PB[1]} faces latérales rectangulaires`],
@@ -789,7 +833,6 @@ _h5_gen5G6(t, fam) {
         _v: { k: '5G6.h', a, b, V }
       });
     }
-    // comparaison_volumes
     const r = R(3, 8), h = R(5, 15), c = 2 * r, V1 = Math.PI * r * r * h, V2 = c * c * h;
     return this._h5_q({
       title: 'Défi : cylindre dans un pavé',
@@ -802,3 +845,4 @@ _h5_gen5G6(t, fam) {
     });
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["5G6"] = true;

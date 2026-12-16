@@ -421,8 +421,8 @@ window.MathsQuizGenerator = {
 
   /** Les exercices rédigés viennent des banques de DS ; sans banque pour le niveau, le devoir compte 5, 10 ou 15 questions. */
   levelHasBank(level) {
-    // Classe découpée par chapitre : chaque chapitre a sa banque, chargée au moment de composer le sujet
-    if (window.MathsDataLoader && window.MathsDataLoader.isPacked(level)) return true;
+    // Niveau découpé par chapitre : la banque se charge au moment de composer le sujet
+    if (window.MathsDataLoader && window.MathsDataLoader.isPacked(level)) return window.MathsDataLoader.hasTests(level);
     const bank = window.MATHS_DS_BANK || {};
     return (window.MATHS_CHAPTERS || []).some(c => window.MathsChapterLevels.has(c, level) && (bank[c.id] || []).length > 0);
   },
@@ -665,7 +665,7 @@ window.MathsQuizGenerator = {
 
   /**
    * Vrai si les exercices et la banque nécessaires au sujet sont chargés ; sinon les charge puis relance generate().
-   * Brevet blanc : toute la classe de 3e. Devoir libre : les chapitres cochés.
+   * Sujet blanc (brevet, épreuve anticipée, bac) : tout le niveau. Devoir libre : les chapitres cochés.
    */
   contentReady() {
     const app = window.MathsApp, loader = window.MathsDataLoader;
@@ -677,7 +677,7 @@ window.MathsQuizGenerator = {
       if (modal && modal.style.display !== 'none') this.generate();
     };
     const select = document.getElementById('quiz-count-select');
-    if (select && /^dnb-/.test(select.value)) {
+    if (select && /^(dnb|ea|bac)-/.test(select.value)) {
       if (loader.isLevelLoaded(level)) return true;
       app.whileLoading(loader.ensureLevel(level), resume);
       return false;

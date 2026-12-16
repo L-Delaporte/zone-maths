@@ -63,7 +63,7 @@
     .replace(/Formule directe de Seconde\s*:/g, 'Formule directe :');
 
   const api = {
-    CRPE_SOURCES: SOURCES,
+    CRPE_SOURCES: Object.assign({}, window.MathsGenerators.CRPE_SOURCES, SOURCES),
 
     /** Exercice d'un chapitre CRPE tiré d'un générateur du collège (null : repli sur la banque statique) */
     _crpeFromCollege(chapterId, tier, mastery) {
@@ -92,7 +92,7 @@
 
   Object.keys(SOURCES).forEach(id => {
     api['generate' + id] = function (tier, mastery) {
-      return this._crpeFromCollege(id, tier, mastery);
+      return api._crpeFromCollege.call(this, id, tier, mastery);
     };
   });
 

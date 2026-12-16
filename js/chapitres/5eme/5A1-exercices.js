@@ -7,7 +7,6 @@ _h5_old5A1(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
     if (t === 1) {
       if (Math.random() < 0.5) {
-        // Programme de calcul Scratch 5ème
         const x = this.randInt(2, 9);
         const a = this.randInt(3, 8);
         const scratchHtml = this.renderScratch([
@@ -75,7 +74,6 @@ _h5_old5A1(tier = 1, mastery = 0) {
         };
       }
       if (Math.random() < 0.5) {
-        // Programme de calcul à 2 opérations Scratch 5ème
         const x = this.randInt(2, 8);
         const a = this.randInt(2, 5);
         const b = this.randInt(2, 9);
@@ -112,7 +110,6 @@ _h5_old5A1(tier = 1, mastery = 0) {
       };
     } else if (t === 3) {
       if (Math.random() < 0.5) {
-        // Retrouver le nombre de départ Scratch 5ème
         const start = this.randInt(2, 9);
         const a = this.randInt(2, 4);
         const b = this.randInt(3, 10);
@@ -153,7 +150,6 @@ _h5_old5A1(tier = 1, mastery = 0) {
         solution: `$$\\text{Angle} = \\frac{360^\\circ}{${p.n}} = ${p.angle}^\\circ$$`
       };
     } else {
-      // Défi Scratch avec carré
       const x = this.randInt(2, 6);
       const add = this.randInt(1, 9);
       const res = x * x + add;
@@ -174,6 +170,9 @@ _h5_old5A1(tier = 1, mastery = 0) {
         solution: `$$${x} \\times ${x} + ${add} = ${x * x} + ${add} = ${res}$$`
       };
     }
+  },
+_scratchPolyFig() {
+    return '<div class="geo-figure-wrapper" style="text-align:center; margin:12px 0;"><svg class="geo-svg-figure" viewBox="0 0 300 250" width="300" height="250" style="max-width:300px; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Le lutin trace un polygone régulier : à chaque sommet, il tourne du même angle."><polygon points="118.0,186.7 88.9,97.3 165.0,42.0 241.1,97.3 212.0,186.7" fill="rgba(59,130,246,0.06)" stroke="var(--text-main, #334155)" stroke-width="2.2" stroke-linejoin="round"/><polygon points="99.2,129.0 107.7,135.7 96.3,139.4" fill="var(--primary, #2563eb)"/><line x1="88.9" y1="97.3" x2="75.3" y2="55.4" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M80.9,72.6 A26 26 0 0 1 109.9,82.0" fill="none" stroke="#ef4444" stroke-width="3"/><polygon points="114.7,88.5 112.6,78.8 106.1,83.5" fill="#ef4444"/><polygon points="138.0,61.6 134.3,71.7 127.2,62.0" fill="var(--primary, #2563eb)"/><line x1="165.0" y1="42.0" x2="200.6" y2="16.1" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M186.0,26.7 A26 26 0 0 1 186.0,57.3" fill="none" stroke="#ef4444" stroke-width="3"/><polygon points="181.3,63.8 189.9,58.8 183.4,54.1" fill="#ef4444"/><polygon points="214.1,77.7 203.3,77.3 210.4,67.5" fill="var(--primary, #2563eb)"/><line x1="241.1" y1="97.3" x2="276.7" y2="123.1" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M262.1,112.6 A26 26 0 0 1 233.1,122.0" fill="none" stroke="#ef4444" stroke-width="3"/><polygon points="225.4,119.5 232.8,126.1 235.2,118.5" fill="#ef4444"/><polygon points="222.3,155.0 219.4,144.6 230.8,148.3" fill="var(--primary, #2563eb)"/><line x1="212.0" y1="186.7" x2="198.4" y2="228.6" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M204.0,211.4 A26 26 0 0 1 186.0,186.7" fill="none" stroke="#ef4444" stroke-width="3"/><polygon points="186.0,178.7 182.0,187.7 190.0,187.7" fill="#ef4444"/><polygon points="151.3,186.7 160.3,180.7 160.3,192.7" fill="var(--primary, #2563eb)"/><line x1="118.0" y1="186.7" x2="74.0" y2="186.7" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M92.0,186.7 A26 26 0 0 1 109.9,162.0" fill="none" stroke="#ef4444" stroke-width="3"/><polygon points="117.6,159.5 107.8,158.5 110.2,166.1" fill="#ef4444"/><circle cx="118.0" cy="186.7" r="4.5" fill="#16a34a"/><text x="110.0" y="204.7" text-anchor="end" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#16a34a">départ</text><text x="71.3" y="60.4" text-anchor="end" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#ef4444">rotation</text></svg></div>';
   },
 _h5_cfg5A1() {
     const SEQ = "**Programme de calcul en blocs** : le bloc « réponse » contient le nombre saisi ; dans un calcul imbriqué, le bloc le plus à l'intérieur est calculé en premier.";
@@ -399,7 +398,6 @@ _h5_gen5A1(t, fam) {
         _v: { k: '5A1.sum', n }
       });
     }
-    // escalier
     const n = R(3, 8), h = R(2, 6) * 10, l = R(2, 6) * 10;
     const html = this.renderScratch(['quand drapeau vert pressé', `répéter ${n} fois`, `    avancer de ${h}`, '    tourner de 90 degrés', `    avancer de ${l}`, '    tourner à gauche de 90 degrés']);
     return this._h5_q({
@@ -413,3 +411,4 @@ _h5_gen5A1(t, fam) {
     });
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["5A1"] = true;

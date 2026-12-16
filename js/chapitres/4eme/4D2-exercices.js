@@ -51,7 +51,6 @@ _h4_baseCore4D2(tier = 1, mastery = 0) {
             : `$$P(\\bar{E}) = 1 - \\frac{${num}}{${den}} = \\frac{${den} - ${num}}{${den}} = \\frac{${ansNum}}{${den}}$$`
         };
       } else {
-        // Expérience tirée au hasard ; distracteurs = nombre d'issues, 100 (confusion avec 100 %), 0, probabilité d'une issue
         const n = this.randInt(3, 20), q = this.randChoice(['sum', 'sum', 'each']);
         const ctx = this.randChoice([
           `On lance un dé équilibré à $${n}$ faces numérotées de 1 à $${n}$.`,
@@ -110,7 +109,6 @@ _h4_baseCore4D2(tier = 1, mastery = 0) {
         const [sN, sD] = this.simplifyFraction(notCount, tot);
         const ans = `${sN}/${sD}`;
         const descList = colors.map(c => `$${c.count}$ boules ${c.name}`).join(', ');
-
         return {
           chapterId: '4D2',
           tier: 2,
@@ -143,7 +141,6 @@ _h4_baseCore4D2(tier = 1, mastery = 0) {
       const FR = (a, b) => { const [p, q] = this.simplifyFraction(a, b); return q === 1 ? String(p) : `${p}/${q}`; };
       const ARBRE = 'Dans un arbre de probabilités, la probabilité d\'une issue (un chemin) est le **produit** des probabilités rencontrées sur les branches de ce chemin ; la probabilité d\'un événement est la **somme** des probabilités des chemins qui le réalisent.';
       if (vtype === 'two_coins') {
-        // Objet à deux faces équiprobables lancé deux fois ; distracteur clé : l'erreur classique des trois issues « équiprobables »
         const obj = this.randChoice([
           { txt: 'On lance consécutivement deux pièces de monnaie équilibrées.', a: 'Pile', b: 'Face', sa: 'P', sb: 'F' },
           { txt: 'On lance deux fois de suite une pièce de monnaie équilibrée.', a: 'Pile', b: 'Face', sa: 'P', sb: 'F' },
@@ -161,7 +158,6 @@ _h4_baseCore4D2(tier = 1, mastery = 0) {
           { id: 'ne', txt: 'obtenir deux résultats différents', f: 2, bad: 3 }
         ];
         const ev = this.randChoice(E), ans = FR(ev.f, 4);
-        // bad = 3 : 1 issue « favorable » sur 3 issues prétendument équiprobables (1/3) ; bad = 1,5 : 2 sur 3 (2/3)
         const dal = ev.bad === 3 ? '1/3' : '2/3';
         const opts = this.shuffle([ans, dal, ...this.shuffle(['1/4', '1/2', '3/4'].filter(x => x !== ans)).slice(0, 2)]);
         const paths = [[A, A], [A, B], [B, A], [B, B]];
@@ -182,7 +178,6 @@ _h4_baseCore4D2(tier = 1, mastery = 0) {
           _v: { k: '4D2.pp', id: ev.id }
         };
       } else {
-        // Pièce puis dé à n faces, événement tiré au hasard ; distracteurs = probabilités additionnées, pièce oubliée, issues additionnées
         const n = this.randChoice([4, 6, 8, 10, 12]), side = this.randChoice(['Pile', 'Face']);
         const ty = this.randChoice(['pair', 'impair', 'multiple', 'face', 'sup_eg', 'inf_eg']);
         const m = this.randChoice([3, 4, 5].filter(d => d < n)), s = ty === 'face' ? this.randInt(1, n) : this.randInt(2, n - 1);
@@ -212,7 +207,6 @@ _h4_baseCore4D2(tier = 1, mastery = 0) {
       const c1 = this.randInt(2, 7);
       const c2 = this.randInt(2, 7);
       const tot = c1 + c2;
-
       if (vtype === 'same_color_replace') {
         const colorName = this.randChoice(['vertes', 'rouges', 'blanches', 'bleues']);
         const num = c1 * c1;
@@ -274,7 +268,6 @@ _h4_fams4D2(t) {
           });
         },
         () => {
-          // Roue à secteurs inégaux : partage de 12 parts de 30° en secteurs d'angles distincts
           const parts = this.shuffle(this.randChoice([[1, 2, 9], [1, 3, 8], [1, 4, 7], [1, 5, 6], [2, 3, 7], [2, 4, 6], [3, 4, 5], [1, 2, 3, 6], [1, 2, 4, 5]]));
           const coul = ['rouge', 'bleu', 'vert', 'jaune'].slice(0, parts.length);
           const i = this.randInt(0, parts.length - 1), ang = parts[i] * 30;
@@ -290,7 +283,6 @@ _h4_fams4D2(t) {
           });
         },
         () => {
-          // Osselet : probabilités estimées données en centièmes
           let a, b, c, d;
           do { a = this.randInt(25, 45); b = this.randInt(25, 45); c = this.randInt(5, 15); d = 100 - a - b - c; } while (d < 5);
           const mode = this.randChoice(['last', 'contraire', 'ou']);
@@ -344,7 +336,6 @@ _h4_fams4D2(t) {
           });
         },
         () => {
-          // Cible rectangulaire : probabilité = rapport d'aires
           const [W, H] = this.randChoice([[10, 10], [12, 12], [20, 20], [30, 30], [20, 10], [30, 20], [40, 30], [50, 40], [24, 18]]);
           const a = this.randInt(2, W - 2), b = this.randInt(2, H - 2), mode = this.randChoice(['dedans', 'dedans', 'dehors']);
           const z = a * b, S = W * H, rep = mode === 'dedans' ? z : S - z;
@@ -363,7 +354,6 @@ _h4_fams4D2(t) {
           });
         },
         () => {
-          // Roue à trois secteurs de probabilités données en fractions
           const N = this.randChoice([12, 20, 24, 30]);
           let p1, p2; do { p1 = this.randInt(2, N / 2 - 1); p2 = this.randInt(2, N / 2 - 1); } while (p1 === p2);
           const mode = this.randChoice(['dernier', 'nonA', 'ouAB']);
@@ -386,7 +376,6 @@ _h4_fams4D2(t) {
       ],
       3: [
         () => {
-          // Cible circulaire : le facteur π se simplifie
           const R = this.randChoice([5, 6, 8, 10, 12, 15, 20]), r = this.randInt(2, R - 1), mode = this.randChoice(['centre', 'couronne']);
           const S = R * R, c = r * r, D = S - c, rep = mode === 'centre' ? c : D;
           return Q({
@@ -402,7 +391,6 @@ _h4_fams4D2(t) {
           });
         },
         () => {
-          // Osselet : estimation par les fréquences (pourcentages pairs pour des effectifs entiers quel que soit N)
           let a, b, c, d;
           do { a = 2 * this.randInt(13, 22); b = 2 * this.randInt(13, 22); c = 2 * this.randInt(3, 7); d = 100 - a - b - c; } while (d < 6);
           const N = this.randChoice([100, 200, 250, 400, 500, 1000]);
@@ -422,7 +410,6 @@ _h4_fams4D2(t) {
           });
         },
         () => {
-          // Dé truqué : une face a k fois plus de chances de sortir que chacune des cinq autres
           const k = this.randChoice([2, 3, 4, 5, 7]), j = this.randInt(1, 6), D = 5 + k;
           const mode = this.randChoice(['ordinaire', 'speciale', 'nonSpeciale', 'pair', 'impair']);
           const o = this.randChoice([1, 2, 3, 4, 5, 6].filter(x => x !== j));
@@ -449,7 +436,6 @@ _h4_fams4D2(t) {
         },
         () => this._h4_apl4D2(this.randChoice([
         () => {
-          // Couleurs des dés et événement tirés au hasard (somme, écart, double)
           const [c1, c2] = this.randChoice([['rouge', 'bleu'], ['vert', 'jaune'], ['blanc', 'noir']]);
           const mode = this.randChoice(['eq', 'eq', 'ge', 'le', 'ecart', 'double']);
           const s = mode === 'eq' ? this.randInt(2, 12) : mode === 'ge' ? this.randInt(8, 12) : mode === 'le' ? this.randInt(2, 6) : mode === 'ecart' ? this.randInt(1, 5) : 0;
@@ -473,7 +459,6 @@ _h4_fams4D2(t) {
           });
         },
         () => {
-          // Condition sur un lancer tirée au hasard ; kk = nombre de faces gagnantes à chaque lancer
           const n = this.randChoice([4, 6, 8, 10, 12, 20]);
           const ty = this.randChoice(['le', 'ge', 'face', 'pair']);
           const k = ty === 'face' ? 1 : ty === 'pair' ? n / 2 : this.randInt(1, Math.min(4, n / 2));
@@ -509,7 +494,6 @@ _h4_fams4D2(t) {
       ],
       4: [
         () => {
-          // Cible à trois zones concentriques : aires en fonction de π
           const r1 = this.randInt(2, 6), r2 = this.randInt(r1 + 1, 10), r3 = this.randInt(r2 + 1, 15);
           const mode = this.randChoice(['milieu', 'ext', 'centreOuMilieu']);
           const S = r3 * r3, Z = mode === 'milieu' ? r2 * r2 - r1 * r1 : mode === 'ext' ? S - r2 * r2 : r2 * r2;
@@ -525,7 +509,6 @@ _h4_fams4D2(t) {
           });
         },
         () => {
-          // Roue à quatre secteurs : probabilités liées par des coefficients (en centièmes pour des calculs exacts)
           let P, c1, c2, J;
           do { P = this.randChoice([5, 10, 15]); c1 = this.randChoice([2, 3]); c2 = this.randChoice([2, 3, 4]); J = 100 - P * (1 + c1 + c2); } while (c1 === c2 || J <= 0);
           const R = c1 * P, V = c2 * P, mode = this.randChoice(['jaune', 'nonRouge', 'rougeOuJaune']);
@@ -548,7 +531,6 @@ _h4_fams4D2(t) {
           });
         },
         () => {
-          // Nombre de réussites attendu : dimensions choisies pour un rapport d'aires simple
           const [W, H, a, b] = this.randChoice([[20, 20, 4, 5], [25, 20, 10, 10], [30, 20, 12, 10], [40, 20, 16, 15], [40, 30, 20, 18], [50, 40, 25, 16], [25, 16, 10, 8], [40, 25, 10, 10], [20, 15, 10, 9], [30, 30, 12, 15], [50, 20, 25, 12], [40, 40, 10, 8]]);
           const z = a * b, S = W * H, g = this.gcd(z, S), den = S / g, num = z / g;
           const k = this.randChoice([10, 20, 25, 30, 40, 50]), N = den * k, res = num * k;
@@ -595,5 +577,10 @@ _h4_fams4D2(t) {
       ]
     };
     return T[t];
+  },
+_h5_pval(s) {
+    const [a, b] = String(s).split('/').map(Number);
+    return a / (b || 1);
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["4D2"] = true;

@@ -6,8 +6,6 @@ generateG3(tier = 1, mastery = 0) {
     const H2Dp = (P, O = 'O') => { const OP = O.startsWith('\\') ? O + ' ' + P : O + P; return `Rappel : pour placer l'image $${P}'$ de $${P}$ par l'homothétie de centre $${O}$ et de rapport $k$, on se place sur la droite $(${OP})$, à la distance $${OP}' = |k| \\times ${OP}$ de $${O}$ ; si $k > 0$, $${P}'$ est du même côté que $${P}$ par rapport à $${O}$, si $k < 0$, $${P}'$ est de l'autre côté.`; };
     const H2D = H2Dp('A');
     const H2E = "Rappel : dans une homothétie de rapport $k$ (ou un agrandissement / une réduction), les longueurs sont multipliées par $|k|$, les aires par $k^2$ et les volumes par $|k|^3$.";
-
-    // --- Longueur de l'image (k > 0)
     const longImg = () => {
       const k = this.randChoice([2, 3, 4, 5, 1.5, 2.5, 0.5, 0.25, 0.2, 0.75]); const AB = this.randChoice([2, 3, 4, 6, 8, 10, 12, 5]);
       const r = k * AB;
@@ -21,8 +19,6 @@ generateG3(tier = 1, mastery = 0) {
         _v: { k: 'G3.longImg', kk: k, AB }
       });
     };
-
-    // --- Nature de la transformation selon k (QCM)
     const natureK = () => {
       const k = this.randInt(0, 7) === 0 ? -1 : this.randChoice([1, -1]) * this.randChoice([0.1, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 0.75, 0.8, 0.9, 1.2, 1.25, 1.5, 2, 2.5, 3, 3.5, 4, 5, 10]);
       const good = k === -1 ? 'Une symétrie centrale de centre $O$' : Math.abs(k) > 1 ? 'Un agrandissement' : 'Une réduction';
@@ -38,8 +34,6 @@ generateG3(tier = 1, mastery = 0) {
         _v: { k: 'G3.natureK', kk: k }
       });
     };
-
-    // --- Lire le rapport sur une figure (points alignés)
     const lireK = (neg) => () => {
       const OA = this.randChoice([1, 2, 3, 4]); const m = this.randChoice(neg ? [-3, -2, -1.5, -0.5, 2, 3] : [2, 3, 1.5, 0.5, 2.5]);
       const OA2 = Math.abs(m) * OA;
@@ -55,8 +49,6 @@ generateG3(tier = 1, mastery = 0) {
         _v: { k: 'G3.lireK', OA, OA2, same: m > 0 }
       });
     };
-
-    // --- Distance au centre avec rapport négatif
     const distNeg = () => {
       const k = this.randChoice([-2, -3, -0.5, -1.5, -4, -2.5]); const OM = this.randChoice([2, 3, 4, 5, 6, 8]);
       return this._h3b_mk({
@@ -69,8 +61,6 @@ generateG3(tier = 1, mastery = 0) {
         _v: { k: 'G3.distNeg', kk: k, OM }
       });
     };
-
-    // --- Abscisse de l'image sur une droite graduée
     const abscisse = () => {
       const o = this.randInt(-3, 3), a = this.randInt(-4, 6, [o]); const k = this.randChoice([-2, -1, -0.5, 2, 3, -3, 0.5]);
       const r = o + k * (a - o);
@@ -84,8 +74,6 @@ generateG3(tier = 1, mastery = 0) {
         _v: { k: 'G3.abscisse', o, a, kk: k }
       });
     };
-
-    // --- Effet sur les aires
     const aireK = (hard) => () => {
       const k = hard ? this.randChoice([-2, -3, 1.5, -0.5, 2.5, 0.4, -1.5]) : this.randChoice([2, 3, 4, 0.5]);
       const back = hard && Math.random() < 0.4;
@@ -107,8 +95,6 @@ generateG3(tier = 1, mastery = 0) {
         _v: { k: 'G3.aire', kk: k, A, back }
       });
     };
-
-    // --- Effet sur les volumes
     const volK = () => {
       const k = this.randChoice([2, 3, 0.5, -2, 1.5, 0.2]); const V = this.randChoice([8, 10, 16, 24, 40, 54]);
       const solid = this.randChoice(['un cône', 'une pyramide', 'un pavé droit', 'un cylindre']);
@@ -123,8 +109,6 @@ generateG3(tier = 1, mastery = 0) {
         _v: { k: 'G3.vol', kk: k, V }
       });
     };
-
-    // --- Retrouver le rapport à partir des aires
     const kFromArea = () => {
       const m = this.randChoice([2, 3, 4, 5, 0.5]); const neg = Math.random() < 0.5; const A = this.randChoice([2, 3, 4, 5, 6]);
       const A2 = A * m * m; const k = neg ? -m : m;
@@ -138,8 +122,6 @@ generateG3(tier = 1, mastery = 0) {
         _v: { k: 'G3.kFromArea', A, A2, neg }
       });
     };
-
-    // --- Coordonnées de l'image (centre à l'origine ou quelconque)
     const coord = (centre) => () => {
       const xo = centre ? this.randInt(-2, 2) : 0, yo = centre ? this.randInt(-2, 2) : 0;
       const k = this.randChoice(centre ? [-2, -1, 2, -0.5, 3] : [2, -1, -2, 3, 0.5, -0.5]);
@@ -166,8 +148,6 @@ generateG3(tier = 1, mastery = 0) {
         _v: { k: 'G3.coord', xo, yo, xa, ya, kk: k }
       });
     };
-
-    // --- Position relative : retrouver k (O, A, A' alignés)
     const posK = () => {
       const OA = this.randChoice([2, 3, 4, 5]); const beyond = Math.random() < 0.5;
       const AA = beyond ? OA * this.randChoice([1, 2, 3, 0.5]) : OA * this.randChoice([2, 3, 4, 1.5]);
@@ -184,8 +164,6 @@ generateG3(tier = 1, mastery = 0) {
         _v: { k: 'G3.posK', OA, AA, beyond }
       });
     };
-
-    // --- P4 : tronc de pyramide / de cône
     const tronc = () => {
       const solid = this.randChoice([['pyramide', 'une pyramide'], ['cône', 'un cône']]);
       const k = this.randChoice([0.5, 0.25, 0.4, 0.6, 0.75]); const V = ({ 0.5: 8, 0.25: 64, 0.75: 64, 0.4: 125, 0.6: 125 })[k] * this.randChoice([1, 2, 3, 4, 5]);
@@ -200,13 +178,11 @@ generateG3(tier = 1, mastery = 0) {
         _v: { k: 'G3.tronc', kk: k, V }
       });
     };
-
-    // --- P4 : maquette à l'échelle
     const maquette = () => {
       const n = this.randChoice([20, 25, 50, 100]); const mode = this.randChoice(['vol', 'aire']);
       if (mode === 'vol') {
-        const v = n === 25 ? this.randChoice([64, 128, 256]) : this.randChoice([40, 64, 80, 120, 200, 250]); // cm³ de la maquette
-        const Vr = v * n ** 3 / 1e6; // m³
+        const v = n === 25 ? this.randChoice([64, 128, 256]) : this.randChoice([40, 64, 80, 120, 200, 250]);
+        const Vr = v * n ** 3 / 1e6;
         return this._h3b_mk({
           title: "Problème type brevet : maquette et volume réel",
           statement: `La maquette d'un bâtiment est réalisée à l'échelle $\\frac{1}{${n}}$. Le volume intérieur de la maquette est $${v}\\text{ cm}^3$.\n**Quel est le volume intérieur du bâtiment réel, en $\\text{m}^3$ ?** (rappel : $1\\text{ m}^3 = 1\\,000\\,000\\text{ cm}^3$)`,
@@ -217,7 +193,7 @@ generateG3(tier = 1, mastery = 0) {
           _v: { k: 'G3.maqVol', n, v }
         });
       }
-      const Ar = this.randChoice([50, 75, 100, 120, 150, 200]); // m²
+      const Ar = this.randChoice([50, 75, 100, 120, 150, 200]);
       const am = Ar * 10000 / (n * n);
       return this._h3b_mk({
         title: "Problème type brevet : plan à l'échelle et aire",
@@ -229,8 +205,6 @@ generateG3(tier = 1, mastery = 0) {
         _v: { k: 'G3.maqAire', n, Ar }
       });
     };
-
-    // --- P4 : deux homothéties successives
     const chain = () => {
       const k1 = this.randChoice([2, -2, 3, -0.5, 0.5]); const k2 = this.randChoice([-1, 1.5, -2, 0.5, 3, -3]);
       const A = this.randChoice([2, 3, 4, 5]); const k = k1 * k2; const r = A * k * k;
@@ -244,8 +218,6 @@ generateG3(tier = 1, mastery = 0) {
         _v: { k: 'G3.chain', k1, k2, A }
       });
     };
-
-    // --- Lien avec Thalès : emboîtés (k > 0) ou papillon (k < 0)
     const thalesK = () => {
       const k = this.randChoice([1.5, 2, 2.5, 3, 4]); const OA = this.randChoice([2, 3, 4, 5, 6]); const AB = this.randChoice([1.5, 2, 2.5, 3, 3.5, 4]);
       const same = Math.random() < 0.5; const OA2 = k * OA; const r = k * AB; const askLong = Math.random() < 0.5;
@@ -274,7 +246,6 @@ generateG3(tier = 1, mastery = 0) {
         _v: { k: 'G3.lireK', OA, OA2, same }
       });
     };
-
     const fam = {
       1: [longImg, natureK, lireK(false), aireK(false)],
       2: [distNeg, lireK(true), abscisse, aireK(false), coord(false)],
@@ -284,5 +255,51 @@ generateG3(tier = 1, mastery = 0) {
     const q = this._h3b_pick(fam[t]);
     q.chapterId = 'G3'; q.tier = t;
     return q;
+  },
+_h3b_grid(o) {
+    const u = o.u || 22, pad = 18;
+    const W = (o.xmax - o.xmin) * u + 2 * pad, H = (o.ymax - o.ymin) * u + 2 * pad;
+    const P = (x, y) => ({ x: pad + (x - o.xmin) * u, y: H - pad - (y - o.ymin) * u });
+    let s = '';
+    for (let x = o.xmin; x <= o.xmax; x++) s += this._h3b_ln(P(x, o.ymin), P(x, o.ymax), { c: '#cbd5e1', w: x === 0 ? 1.6 : 0.8 });
+    for (let y = o.ymin; y <= o.ymax; y++) s += this._h3b_ln(P(o.xmin, y), P(o.xmax, y), { c: '#cbd5e1', w: y === 0 ? 1.6 : 0.8 });
+    if (o.axes !== false && o.xmin <= 0 && o.xmax >= 0 && o.ymin <= 0 && o.ymax >= 0) {
+      s += this._h3b_ln(P(o.xmin, 0), P(o.xmax, 0), { c: '#64748b', w: 1.4 }) + this._h3b_ln(P(0, o.ymin), P(0, o.ymax), { c: '#64748b', w: 1.4 });
+      s += this._h3b_tx(P(1, 0).x, P(1, 0).y + 14, '1', { fs: 11, fw: 600, c: '#64748b' }) + this._h3b_tx(P(0, 1).x - 9, P(0, 1).y + 4, '1', { fs: 11, fw: 600, c: '#64748b' });
+    }
+    for (const pl of (o.polys || [])) s += this._h3b_pg(pl.pts.map(p => P(p[0], p[1])), { c: pl.c || 'var(--primary, #2563eb)', fill: pl.fill || 'rgba(37, 99, 235, 0.15)', w: 2, dash: pl.dash });
+    for (const sg of (o.segs || [])) s += this._h3b_ln(P(sg[0][0], sg[0][1]), P(sg[1][0], sg[1][1]), { c: sg[2] || '#94a3b8', w: 1.4, dash: '4,3' });
+    for (const p of (o.pts || [])) {
+      const q = P(p.x, p.y);
+      s += this._h3b_dot(q, { c: p.c || '#e11d48', r: 3.5 }) + this._h3b_tx(q.x + (p.dx || 9), q.y - (p.dy || 7), p.l, { a: 'start', c: p.c || '#e11d48', fs: 13 });
+    }
+    return this._h3b_svg(Math.round(W), Math.round(H), s, Math.min(320, Math.round(W)));
+  },
+_h3b_figLine(pts, pills) {
+    const xs = pts.map(p => p.x); const x0 = Math.min(...xs), x1 = Math.max(...xs);
+    const W = 300, Hh = pills.some(p => p.lv) ? 118 : 90, pad = 30; const sc = (W - 2 * pad) / ((x1 - x0) || 1);
+    const X = x => pad + (x - x0) * sc; const y = 50;
+    let s = this._h3b_ln({ x: 8, y }, { x: W - 8, y }, { c: '#94a3b8', w: 1.4 });
+    for (const pl of pills) {
+      const a = X(pl.a), b = X(pl.b);
+      const dy = 16 + 28 * (pl.lv || 0);
+      s += this._h3b_ln({ x: a, y: y + dy }, { x: b, y: y + dy }, { c: 'var(--primary, #2563eb)', w: 1.2, dash: '2,2' }) + this.buildSvgPill(Math.round((a + b) / 2), y + dy + 12, pl.t, !!pl.unk);
+    }
+    for (const p of pts) s += this._h3b_dot({ x: X(p.x), y }, { c: p.c || 'var(--primary, #2563eb)', r: 3.5 }) + this._h3b_tx(X(p.x), y - 12, p.l, { c: p.c });
+    return this._h3b_svg(W, Hh, s, 300);
+  },
+_h3b_figHomo(k) {
+    const T = [{ x: 1, y: 0.4 }, { x: 2.6, y: 0.6 }, { x: 1.6, y: 1.8 }];
+    const I = T.map(p => ({ x: k * p.x, y: k * p.y }));
+    const all = [{ x: 0, y: 0 }, ...T, ...I];
+    const fit = this._h3b_fit(all, 300, 200, 26); const P = T.map(p => fit(p.x, p.y)), Q = I.map(p => fit(p.x, p.y)), O = fit(0, 0);
+    let s = '';
+    for (let i = 0; i < 3; i++) s += this._h3b_ln(Q[i], P[i], { c: '#cbd5e1', w: 1, dash: '3,3' }) + this._h3b_ln(O, P[i], { c: '#cbd5e1', w: 1, dash: '3,3' });
+    s += this._h3b_pg(P, { fill: 'rgba(37, 99, 235, 0.12)' }) + this._h3b_pg(Q, { c: '#e11d48', fill: 'rgba(225, 29, 72, 0.10)' });
+    const gP = { x: (P[0].x + P[1].x + P[2].x) / 3, y: (P[0].y + P[1].y + P[2].y) / 3 }, gQ = { x: (Q[0].x + Q[1].x + Q[2].x) / 3, y: (Q[0].y + Q[1].y + Q[2].y) / 3 };
+    ['A', 'B', 'C'].forEach((l, i) => { s += this._h3b_lbl(P[i], gP, l, { fs: 12 }) + this._h3b_lbl(Q[i], gQ, l + "'", { fs: 12, c: '#e11d48' }); });
+    s += this._h3b_dot(O, { c: '#0f172a', r: 3.5 }) + this._h3b_tx(O.x - 10, O.y + 16, 'O');
+    return this._h3b_svg(300, 200, s, 300);
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["G3"] = true;

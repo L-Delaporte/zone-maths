@@ -7,7 +7,6 @@ _h4_base4A1(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
     if (t === 1) {
       if (Math.random() < 0.5) {
-        // Programme de calcul Scratch 4ème
         const x = this.randInt(2, 24);
         const m = this.randInt(2, 9);
         const a = this.randInt(3, 35);
@@ -39,7 +38,6 @@ _h4_base4A1(tier = 1, mastery = 0) {
       };
     } else if (t === 2) {
       if (Math.random() < 0.5) {
-        // Programme Scratch avec nombre relatif
         const x = this.randChoice([-24, -18, -13, -9, -5, -2, 2, 3, 7, 11, 16, 23]);
         const a = this.randInt(2, 12);
         const b = this.randInt(3, 35);
@@ -74,7 +72,6 @@ _h4_base4A1(tier = 1, mastery = 0) {
       };
     } else if (t === 3) {
       if (Math.random() < 0.5) {
-        // Retrouver le nombre de départ 4ème
         const start = this.randChoice([-18, -11, -7, -4, -2, 2, 3, 6, 9, 14, 21]);
         const a = this.randInt(2, 9);
         const b = this.randInt(2, 30);
@@ -109,7 +106,6 @@ _h4_base4A1(tier = 1, mastery = 0) {
       };
     } else {
       if (Math.random() < 0.5) {
-        // Défi Scratch avec carré et distributivité
         const x = this.randInt(2, 28);
         const a = this.randInt(1, 18);
         const res = (x + a) * (x + a);
@@ -155,9 +151,7 @@ _h4_fams4A1(t) {
     const TOUCHES = ['espace', 'flèche droite', 'flèche gauche', 'flèche haut', 'flèche bas', 'a', 'j', 'p'];
     const chapeauT = k => `quand la touche [${k}] est pressée`;
     const CLIC = 'quand ce lutin est cliqué', DRAPEAU = 'quand drapeau cliqué';
-    // Bloc cité dans un corrigé : écrit en code pour que « * » ne soit pas lu comme du Markdown
     const bl = s => '`' + s + '`';
-    // Blocs mélangés : chaque bloc reçoit une lettre au hasard, L[i] est la lettre du bloc i
     const melange = blocs => {
       const ord = this.shuffle(blocs.map((_, i) => i)), L = {};
       ord.forEach((b, pos) => { L[b] = 'ABCDEFGH'[pos]; });
@@ -399,7 +393,7 @@ _h4_fams4A1(t) {
               if (v > B) { v = B; butee++; } else if (v < -B) { v = -B; butee++; }
               vals.push(v);
             });
-          } while (butee === 0 || Math.abs(vals[n]) === Math.abs(vals[1])); // l'indice cite pos après le premier appui
+          } while (butee === 0 || Math.abs(vals[n]) === Math.abs(vals[1]));
           const nom = c => (c === 'D' ? 'flèche droite' : 'flèche gauche');
           return Q({
             title: 'Déplacement au clavier avec une limite',
@@ -521,3 +515,4 @@ _h4_fams4A1(t) {
     return T[t];
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["4A1"] = true;

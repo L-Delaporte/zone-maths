@@ -1618,9 +1618,10 @@
   const STATIC_SHARE = { 1: 0.15, 2: 0.2, 3: 0.4, 4: 0.55 };
 
   const api = {
-    SANTE_SOURCES: SOURCES,
+    // Cumulables : en chargement par chapitre, chaque morceau n'apporte que ses propres chapitres
+    SANTE_SOURCES: Object.assign({}, window.MathsGenerators.SANTE_SOURCES, SOURCES),
     /** Générateurs dédiés, réutilisés par le niveau Véto (js/vetoGenerators.js) */
-    SANTE_DEDICATED: DEDICATED,
+    SANTE_DEDICATED: Object.assign({}, window.MathsGenerators.SANTE_DEDICATED, DEDICATED),
 
     _santeGenerate(chapterId, tier) {
       const t = Math.min(4, Math.max(1, parseInt(tier, 10) || 1));
@@ -1649,7 +1650,7 @@
 
   Object.keys(SOURCES).forEach((id) => {
     api['generate' + id] = function (tier) {
-      return this._santeGenerate(id, tier);
+      return api._santeGenerate(id, tier);
     };
   });
 

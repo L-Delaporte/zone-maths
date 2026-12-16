@@ -3,6 +3,39 @@ window.MathsGenerators.registerCollege({
 generate4P2(tier = 1, mastery = 0) {
     return this._h4_run('4P2', tier, mastery);
   },
+_h4_svgGrid(pts, polys = [], xmin = -6, xmax = 6, ymin = -5, ymax = 5) {
+    const u = 22, W = (xmax - xmin) * u, H = (ymax - ymin) * u;
+    const X = x => (x - xmin) * u, Y = y => (ymax - y) * u;
+    let s = `<svg viewBox="-20 -20 ${W + 40} ${H + 40}" width="${Math.min(360, W + 40)}" style="max-width:100%;display:block;margin:0.5rem auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Repère quadrillé">`;
+    for (let x = xmin; x <= xmax; x++) s += `<line x1="${X(x)}" y1="0" x2="${X(x)}" y2="${H}" stroke="#cbd5e1" stroke-width="${x === 0 ? 1.6 : 0.6}"/>`;
+    for (let y = ymin; y <= ymax; y++) s += `<line x1="0" y1="${Y(y)}" x2="${W}" y2="${Y(y)}" stroke="#cbd5e1" stroke-width="${y === 0 ? 1.6 : 0.6}"/>`;
+    if (xmin <= 0 && xmax >= 0 && ymin <= 0 && ymax >= 0) {
+      s += `<text x="${X(0) - 10}" y="${Y(0) + 13}" font-size="11" fill="#64748b">0</text><text x="${X(1) - 3}" y="${Y(0) + 13}" font-size="11" fill="#64748b">1</text><text x="${X(0) - 10}" y="${Y(1) + 4}" font-size="11" fill="#64748b">1</text>`;
+    }
+    for (const pl of polys) {
+      const d = pl.p.map(([x, y]) => `${X(x)},${Y(y)}`).join(' ');
+      s += `<${pl.closed ? 'polygon' : 'polyline'} points="${d}" fill="${pl.fill || 'none'}" stroke="${pl.c || '#2563eb'}" stroke-width="2"${pl.dash ? ' stroke-dasharray="5 4"' : ''}/>`;
+    }
+    for (const p of pts) {
+      s += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="3.5" fill="${p.c || '#0f172a'}"/><text x="${X(p.x) + 5}" y="${Y(p.y) - 6}" font-size="14" font-weight="bold" fill="${p.c || '#0f172a'}">${p.n}</text>`;
+    }
+    return s + '</svg>';
+  },
+_h4_svgCurve(pts, xs, ys, xLabel = 'x', yLabel = 'y') {
+    const W = 300, H = 210, ml = 34, mb = 24, mt = 10, mr = 14;
+    const X = x => ml + (x - xs.min) / (xs.max - xs.min) * (W - ml - mr);
+    const Y = y => H - mb - (y - ys.min) / (ys.max - ys.min) * (H - mb - mt);
+    const fmt = v => String(v).replace('.', ',');
+    let s = `<svg viewBox="0 0 ${W} ${H}" width="320" style="max-width:100%;display:block;margin:0.5rem auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Représentation graphique">`;
+    for (let x = xs.min; x <= xs.max + 1e-9; x += xs.step) s += `<line x1="${X(x)}" y1="${Y(ys.min)}" x2="${X(x)}" y2="${Y(ys.max)}" stroke="#e2e8f0"/><text x="${X(x)}" y="${H - 8}" font-size="10" text-anchor="middle" fill="#475569">${fmt(+x.toFixed(4))}</text>`;
+    for (let y = ys.min; y <= ys.max + 1e-9; y += ys.step) s += `<line x1="${X(xs.min)}" y1="${Y(y)}" x2="${X(xs.max)}" y2="${Y(y)}" stroke="#e2e8f0"/><text x="${ml - 4}" y="${Y(y) + 3}" font-size="10" text-anchor="end" fill="#475569">${fmt(+y.toFixed(4))}</text>`;
+    s += `<line x1="${X(xs.min)}" y1="${Y(ys.min)}" x2="${X(xs.max)}" y2="${Y(ys.min)}" stroke="#334155" stroke-width="1.4"/><line x1="${X(xs.min)}" y1="${Y(ys.min)}" x2="${X(xs.min)}" y2="${Y(ys.max)}" stroke="#334155" stroke-width="1.4"/>`;
+    if (xs.min < 0 && xs.max > 0) s += `<line x1="${X(0)}" y1="${Y(ys.min)}" x2="${X(0)}" y2="${Y(ys.max)}" stroke="#334155" stroke-width="1.2"/>`;
+    if (ys.min < 0 && ys.max > 0) s += `<line x1="${X(xs.min)}" y1="${Y(0)}" x2="${X(xs.max)}" y2="${Y(0)}" stroke="#334155" stroke-width="1.2"/>`;
+    s += `<polyline points="${pts.map(([x, y]) => `${X(x)},${Y(y)}`).join(' ')}" fill="none" stroke="#2563eb" stroke-width="2.4"/>`;
+    s += `<text x="${W - 4}" y="${Y(ys.min) - 4}" font-size="11" text-anchor="end" fill="#0f172a">${xLabel}</text><text x="${ml + 4}" y="${mt + 8}" font-size="11" fill="#0f172a">${yLabel}</text>`;
+    return s + '</svg>';
+  },
 _h4_base4P2(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
     if (t === 1) {
@@ -289,7 +322,6 @@ _h4_fams4P2(t) {
     const NOMS = ['A', 'B', 'C', 'D'];
     const dansRepere = ([x, y]) => x >= -4 && x <= 4 && y >= -6 && y <= 6;
     const calcul = (a, b, x) => `${this._h3a_m(a, this._h4_r(x))} ${sg(b)} = ${a * x + b}`;
-    // Courbe affine par morceaux à valeurs entières sur une grille
     const curve = () => {
       const ctx = this.randChoice([
         { xl: 'heure (h)', yl: 'température (°C)', xs: { min: 0, max: 12, step: 2 }, ys: { min: 0, max: 20, step: 4 }, q: (x) => `la température à ${x} h`, u: '°C', who: 'La courbe donne la température relevée dans une serre en fonction de l\'heure (à partir de 0 h = 8 h du matin).', a: 'heure', xu: 'h' },
@@ -309,7 +341,6 @@ _h4_fams4P2(t) {
           y = y2;
         }
         if (ctx.a === 'heure') break;
-        // Distance ou volume : au moins deux montées (pas de courbe plate) ; pour la cuve, au moins un palier (robinet fermé)
         const montees = pas.filter(d => d > 0).length;
         if (montees >= 2 && (ctx.a !== 'volume' || pas.includes(0))) break;
       }
@@ -509,7 +540,6 @@ _h4_fams4P2(t) {
             });
           }
           if (kind === 'antecedent') {
-            // Deux étapes : retrouver le coefficient a grâce à une image connue, puis résoudre f(x) = r.
             const a = this.randChoice([2, 3, 4, 5, 6, -2, -3, -4]), b = this.randInt(1, 9) * this.randChoice([1, -1]), x1 = this.randInt(2, 5);
             const y1 = a * x1 + b, x = this.randInt(-6, 9, [0, x1]), r = a * x + b;
             return Q({
@@ -522,7 +552,6 @@ _h4_fams4P2(t) {
               _v: { k: '4P2.plAnte', b, x1, y1, r }
             });
           }
-          // Deux étapes : retrouver k grâce à une image connue, puis résoudre x² + k = r.
           const k = this.randInt(-9, 9, [0]), x0 = this.randInt(-5, 5, [0]), r0 = x0 * x0 + k;
           let n; do { n = this.randInt(2, 9); } while (n === Math.abs(x0));
           const n2 = n * n, r = n2 + k, x0p = this._h4_r(x0);
@@ -539,5 +568,11 @@ _h4_fams4P2(t) {
       ]
     };
     return T[t];
+  },
+_h3a_m(k, xs, lead = true) {
+    if (k === 1) return lead ? xs.replace(/^\((.*)\)$/, '$1') : xs;
+    if (k === -1) return lead ? `-${xs}` : `(-${xs})`;
+    return `${this.formatDecimal(k)} \\times ${xs}`;
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["4P2"] = true;

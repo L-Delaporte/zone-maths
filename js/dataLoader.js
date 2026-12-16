@@ -2,9 +2,9 @@
  * Chargement à la demande des contenus — L'Établi des Maths
  *
  * Deux régimes, déclarés dans index.html :
- *  - classes découpées (<script id="chapter-packs">, écrit par scripts/build_chapters.js) : un chapitre
- *    se charge seul, en trois morceaux (contenu, exercices, devoirs) plus un fichier commun à la classe ;
- *  - autres niveaux (<script id="level-bundles">) : tous les fichiers du niveau, dans l'ordre déclaré.
+ *  - niveaux découpés (<script id="chapter-packs">, écrit par scripts/build_chapters.js) : un chapitre
+ *    se charge seul, en trois morceaux (contenu, exercices, devoirs) plus un fichier commun au niveau ;
+ *  - repli (<script id="level-bundles">) : sans chapter-packs, tous les fichiers du niveau, dans l'ordre déclaré.
  * Les empreintes `?v=` sont tenues à jour par les scripts de génération.
  *
  * Une fois le chapitre affiché, prepareLevel() met le reste de la classe en cache, en arrière-plan et sans
@@ -50,6 +50,18 @@ window.MathsDataLoader = {
     return this._packs;
   },
 
+  /** Morceau de chapitre : les générateurs s'exécutent après le fichier commun de leur niveau, téléchargé en même temps. */
+  _loadPack(url) {
+    const commun = /-exercices\.js/.test(url) ? this._commonUrl(url.slice(this.PACKS_DIR.length).split('/')[0]) : null;
+    if (!commun || this._done.has(commun) || this._scripts[url]) return this.loadScript(url, false);
+    const hint = document.createElement('link');
+    hint.rel = 'preload';
+    hint.as = 'script';
+    hint.href = url;
+    document.head.appendChild(hint);
+    return this.loadScript(commun, false).then(() => this.loadScript(url, false)).finally(() => hint.remove());
+  },
+
   /** ordered : exécution dans l'ordre d'insertion (fichiers de niveau) ; sinon dès l'arrivée (morceaux). */
   loadScript(url, ordered = true) {
     if (!this._scripts[url]) {
@@ -75,15 +87,37 @@ window.MathsDataLoader = {
     return Object.prototype.hasOwnProperty.call(this.packs(), level);
   },
 
-  /** Adresses des morceaux demandés d'un chapitre (liste vide si sa classe n'est pas découpée). */
+  _commonUrl(level) {
+    return `${this.PACKS_DIR}${level}/commun.js?v=${this.packs()[level].commun}`;
+  },
+
+  /** Le niveau a-t-il des banques de DS ? (inconnu tant qu'il n'est pas découpé) */
+  hasTests(level) {
+    return this.isPacked(level) && !this.packs()[level].sansBanque;
+  },
+
+  /** Chapitre dont les générateurs restent à charger : generateForChapter n'y sert aucun exercice. */
+  isMissing(chapterId) {
+    this.packs();
+    return !!this._levelOf[chapterId] && !(window.MathsChapitres || {})[chapterId];
+  },
+
+  /**
+   * Adresses des morceaux demandés d'un chapitre (liste vide si sa classe n'est pas découpée). Les exercices d'un
+   * chapitre du CRPE comprennent ceux des chapitres du collège où ils puisent (« besoins »).
+   */
   chapterUrls(chapterId, parts = this.PARTS) {
     const packs = this.packs();
     const level = this._levelOf[chapterId];
     if (!level) return [];
     const dir = `${this.PACKS_DIR}${level}/`;
     const urls = parts.map(part => `${dir}${chapterId}-${part}.js?v=${packs[level].chapitres[chapterId][this.PARTS.indexOf(part)]}`);
-    if (parts.includes('exercices')) urls.unshift(`${dir}commun.js?v=${packs[level].commun}`);
-    return urls;
+    if (parts.includes('exercices')) {
+      urls.unshift(this._commonUrl(level));
+      const needs = (packs[level].besoins || {})[chapterId] || [];
+      urls.push(...needs.flatMap(id => this.chapterUrls(id, ['exercices'])));
+    }
+    return [...new Set(urls)];
   },
 
   /** Niveau dont dépend le chargement d'un chapitre. */
@@ -114,7 +148,7 @@ window.MathsDataLoader = {
     });
     return this._foreground(Promise.all([
       ...[...levels].map(level => this.ensureLevel(level)),
-      ...[...urls].map(u => this.loadScript(u, false))
+      ...[...urls].map(u => this._loadPack(u))
     ]).then(() => this._enrich()));
   },
 
@@ -134,7 +168,7 @@ window.MathsDataLoader = {
   ensureLevel(level) {
     if (this.isLevelLoaded(level)) return Promise.resolve();
     if (this.isPacked(level)) {
-      return this._foreground(Promise.all(this._levelUrls(level).map(u => this.loadScript(u, false))).then(() => this._enrich()));
+      return this._foreground(Promise.all(this._levelUrls(level).map(u => this._loadPack(u))).then(() => this._enrich()));
     }
     if (!this._levels[level]) {
       const urls = this.bundles()[level] || [];

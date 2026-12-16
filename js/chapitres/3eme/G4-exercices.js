@@ -7,8 +7,6 @@ generateG4(tier = 1, mastery = 0) {
     const H2S = "Rappel : quand un plan coupe une sphère de centre $O$ et de rayon $R$, à la distance $OH$ du centre, la section est un cercle de centre $H$ ; pour tout point $M$ de ce cercle, le triangle $OHM$ est rectangle en $H$.";
     const H2G = "Rappel : la latitude se mesure de 0° à 90° vers le Nord ou le Sud à partir de l'équateur ; la longitude de 0° à 180° vers l'Est ou l'Ouest à partir du méridien de Greenwich. On écrit (latitude ; longitude).";
     const geo = (la, lo) => `(${Math.abs(la)}° ${la >= 0 ? 'N' : 'S'} ; ${Math.abs(lo)}° ${lo >= 0 ? 'E' : 'O'})`;
-
-    // --- Aire d'une sphère (nπ)
     const aireSph = () => {
       const D = Math.random() < 0.4; const R = this.randInt(2, 12); const n = 4 * R * R;
       return this._h3b_mk({
@@ -21,8 +19,6 @@ generateG4(tier = 1, mastery = 0) {
         _v: { k: 'G4.aireSph', R }
       });
     };
-
-    // --- Volume d'une boule (nπ)
     const volBoule = (hard) => () => {
       const R = hard ? this.randChoice([2, 4, 5, 7, 8, 10]) : this.randChoice([3, 6, 9, 12, 15]);
       const D = hard && Math.random() < 0.6;
@@ -37,8 +33,6 @@ generateG4(tier = 1, mastery = 0) {
         _v: { k: 'G4.volBoule', R }
       });
     };
-
-    // --- Sphère, boule, cercle, disque (QCM)
     const vocab = () => {
       const d = f(this.randChoice([2, 3, 4, 5, 6, 7, 8, 10, 12, 1.5, 2.5])); const O = this.randChoice(['O', 'A', 'I', 'K']);
       const items = {
@@ -62,8 +56,6 @@ generateG4(tier = 1, mastery = 0) {
         _v: { k: 'G4.vocab', i }
       });
     };
-
-    // --- Lire des coordonnées géographiques (QCM)
     const lireGeo = () => {
       let la, lo; do { la = this.randChoice([-60, -30, 30, 60]); lo = this.randChoice([-150, -120, -90, -60, -30, 30, 60, 90, 120, 150]); } while (Math.abs(la) === Math.abs(lo));
       const good = geo(la, lo);
@@ -78,8 +70,6 @@ generateG4(tier = 1, mastery = 0) {
         _v: { k: 'G4.lireGeo', la, lo }
       });
     };
-
-    // --- Valeur approchée (calculatrice)
     const arrondi = () => {
       const mode = this.randChoice(['aire', 'vol']); const R = this.randChoice([2.5, 3.5, 4, 4.5, 6, 7, 1.5, 8]);
       const v = mode === 'aire' ? 4 * Math.PI * R * R : 4 / 3 * Math.PI * R ** 3;
@@ -94,8 +84,6 @@ generateG4(tier = 1, mastery = 0) {
         _v: { k: 'G4.arrondi', mode, R }
       });
     };
-
-    // --- Section d'une sphère : rayon du cercle
     const sectionR = () => {
       const tr = this.randChoice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20]]); const sw = Math.random() < 0.5;
       const d = sw ? tr[0] : tr[1], r = sw ? tr[1] : tr[0], R = tr[2];
@@ -109,8 +97,6 @@ generateG4(tier = 1, mastery = 0) {
         _v: { k: 'G4.sectionR', R, d }
       });
     };
-
-    // --- Écart de latitude
     const latDiff = () => {
       const l1 = this.randInt(5, 70); const south = Math.random() < 0.6; const l2 = south ? -this.randInt(5, 60) : this.randInt(5, 70, [l1]);
       const lo = this.randInt(1, 170) * (Math.random() < 0.5 ? 1 : -1);
@@ -127,8 +113,6 @@ generateG4(tier = 1, mastery = 0) {
         _v: { k: 'G4.latDiff', l1, l2 }
       });
     };
-
-    // --- Aire de la section (nπ)
     const sectionAire = () => {
       const tr = this.randChoice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [7, 24, 25]]); const sw = Math.random() < 0.5;
       const d = sw ? tr[0] : tr[1], r = sw ? tr[1] : tr[0], R = tr[2];
@@ -142,8 +126,6 @@ generateG4(tier = 1, mastery = 0) {
         _v: { k: 'G4.sectionAire', R, d }
       });
     };
-
-    // --- Distance du plan au centre
     const sectionDist = () => {
       const tr = this.randChoice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20], [20, 21, 29]]); const sw = Math.random() < 0.5;
       const d = sw ? tr[0] : tr[1], r = sw ? tr[1] : tr[0], R = tr[2];
@@ -157,8 +139,6 @@ generateG4(tier = 1, mastery = 0) {
         _v: { k: 'G4.sectionDist', R, r }
       });
     };
-
-    // --- Volume en litres
     const litres = () => {
       const D = this.randChoice([20, 24, 30, 36, 40, 50, 60]); const R = D / 2;
       const Vc = 4 / 3 * Math.PI * R ** 3; const L = Vc / 1000;
@@ -174,8 +154,6 @@ generateG4(tier = 1, mastery = 0) {
         _v: { k: 'G4.litres', D }
       });
     };
-
-    // --- Effet d'un changement de rayon
     const ratioR = () => {
       const [R1, R2] = this.randChoice([[2, 6], [3, 9], [4, 6], [6, 9], [5, 10], [10, 5], [8, 4], [6, 3], [4, 10], [10, 4], [8, 12], [4, 2], [2, 8], [5, 15], [10, 25]]);
       const k = R2 / R1; const what = this.randChoice(['aire', 'vol']);
@@ -191,8 +169,6 @@ generateG4(tier = 1, mastery = 0) {
         _v: { k: 'G4.ratioR', kk: k, what }
       });
     };
-
-    // --- Point antipodal (QCM)
     const antipode = () => {
       const la = this.randChoice([10, 20, 30, 40, 45, 50, 60]) * (Math.random() < 0.5 ? 1 : -1);
       const lo = this.randChoice([10, 20, 30, 40, 50, 60, 70, 100, 120, 135, 150]) * (Math.random() < 0.5 ? 1 : -1);
@@ -209,8 +185,6 @@ generateG4(tier = 1, mastery = 0) {
         _v: { k: 'G4.antipode', la, lo }
       });
     };
-
-    // --- P4 : solide composite (cylindre + demi-boule)
     const composite = () => {
       const R = this.randChoice([3, 6, 9]); const h = this.randChoice([5, 8, 10, 12, 15, 20]);
       const n = R * R * h + 2 * R ** 3 / 3;
@@ -224,8 +198,6 @@ generateG4(tier = 1, mastery = 0) {
         _v: { k: 'G4.composite', R, h }
       });
     };
-
-    // --- P4 : distance le long d'un méridien
     const meridien = () => {
       const C = 40000; const d9 = this.randChoice([1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18]) * 9; const back = Math.random() < 0.4;
       const dist = C * d9 / 360;
@@ -243,8 +215,6 @@ generateG4(tier = 1, mastery = 0) {
         _v: { k: 'G4.meridien', d9, back }
       });
     };
-
-    // --- P4 : air restant dans un tube de balles
     const tube = () => {
       const n = this.randChoice([2, 3, 4]); const D = this.randChoice([4, 5, 6, 6.5, 7]); const R = D / 2;
       const Vcyl = Math.PI * R * R * n * D, Vb = n * 4 / 3 * Math.PI * R ** 3; const air = Vcyl - Vb;
@@ -259,8 +229,6 @@ generateG4(tier = 1, mastery = 0) {
         _v: { k: 'G4.tube', n, D }
       });
     };
-
-    // --- P4 : peinture d'un dôme
     const dome = () => {
       const R = this.randChoice([3, 4, 5, 6, 8]); const c = this.randChoice([10, 12, 15, 20, 25]);
       const S = 2 * Math.PI * R * R; const pots = Math.ceil(S / c);
@@ -275,8 +243,6 @@ generateG4(tier = 1, mastery = 0) {
         _v: { k: 'G4.dome', R, c }
       });
     };
-
-    // --- P4 : longueur d'un parallèle (trigonométrie)
     const parallele = () => {
       const la = this.randChoice([20, 30, 40, 45, 50, 60, 70]); const R = 6400;
       const L = 2 * Math.PI * R * Math.cos(la * Math.PI / 180);
@@ -292,7 +258,6 @@ generateG4(tier = 1, mastery = 0) {
         _v: { k: 'G4.parallele', la }
       });
     };
-
     const fam = {
       1: [aireSph, volBoule(false), vocab, lireGeo],
       2: [volBoule(true), arrondi, sectionR, latDiff, lireGeo],
@@ -302,5 +267,33 @@ generateG4(tier = 1, mastery = 0) {
     const q = this._h3b_pick(fam[t]);
     q.chapterId = 'G4'; q.tier = t;
     return q;
+  },
+_h3b_figPlani(lat, lon, label = 'M') {
+    const W = 320, H = 196, x0 = 44, y0 = 14, w = 260, h = 150;
+    const X = lo => x0 + (lo + 180) / 360 * w, Y = la => y0 + (90 - la) / 180 * h;
+    let s = `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="rgba(59, 130, 246, 0.06)" stroke="#94a3b8" stroke-width="1" />`;
+    for (let lo = -150; lo <= 150; lo += 30) s += this._h3b_ln({ x: X(lo), y: Y(90) }, { x: X(lo), y: Y(-90) }, { c: lo === 0 ? '#e11d48' : '#cbd5e1', w: lo === 0 ? 1.8 : 0.8 });
+    for (let la = -60; la <= 60; la += 30) s += this._h3b_ln({ x: X(-180), y: Y(la) }, { x: X(180), y: Y(la) }, { c: la === 0 ? 'var(--primary, #2563eb)' : '#cbd5e1', w: la === 0 ? 1.8 : 0.8 });
+    for (const la of [60, 30, 0, -30, -60]) s += this._h3b_tx(x0 - 4, Y(la) + 4, la === 0 ? '0°' : `${Math.abs(la)}° ${la > 0 ? 'N' : 'S'}`, { a: 'end', fs: 10, fw: 600, c: '#64748b' });
+    for (const lo of [-120, -60, 0, 60, 120]) s += this._h3b_tx(X(lo), y0 + h + 14, lo === 0 ? '0°' : `${Math.abs(lo)}° ${lo > 0 ? 'E' : 'O'}`, { fs: 10, fw: 600, c: '#64748b' });
+    s += this._h3b_tx(X(0) + 4, y0 + 10, 'Greenwich', { a: 'start', fs: 10, c: '#e11d48' }) + this._h3b_tx(X(-180) + 4, Y(0) - 4, 'Équateur', { a: 'start', fs: 10, c: 'var(--primary, #2563eb)' });
+    if (lat !== null) { const p = { x: X(lon), y: Y(lat) }; s += this._h3b_dot(p, { c: '#0f172a', r: 4 }) + this._h3b_tx(p.x + 7, p.y - 6, label, { a: 'start', fs: 13 }); }
+    return this._h3b_svg(W, H, s, 320);
+  },
+_h3b_figSphere(lab) {
+    const c = { x: 150, y: 112 }, R = 82, d = 40, r = Math.sqrt(R * R - d * d);
+    const Hp = { x: c.x, y: c.y - d }, M = { x: c.x + r, y: c.y - d };
+    let s = `<circle cx="${c.x}" cy="${c.y}" r="${R}" fill="rgba(59, 130, 246, 0.06)" stroke="var(--text-main, #334155)" stroke-width="2" />`;
+    s += `<ellipse cx="${c.x}" cy="${c.y}" rx="${R}" ry="16" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3" />`;
+    s += `<ellipse cx="${Hp.x}" cy="${Hp.y}" rx="${Math.round(r)}" ry="12" fill="rgba(225, 29, 72, 0.08)" stroke="#e11d48" stroke-width="1.8" />`;
+    s += this._h3b_ln(c, Hp, { dash: '4,3', c: 'var(--primary, #2563eb)', w: 1.6 }) + this._h3b_ln(Hp, M, { c: '#e11d48', w: 1.8 }) + this._h3b_ln(c, M, { c: 'var(--primary, #2563eb)', w: 1.6 });
+    s += this._h3b_ra(Hp, M, c, 9);
+    s += this._h3b_dot(c, { c: '#0f172a' }) + this._h3b_dot(Hp, { c: '#0f172a' }) + this._h3b_dot(M, { c: '#0f172a' });
+    s += this._h3b_tx(c.x - 12, c.y + 6, 'O') + this._h3b_tx(Hp.x - 12, Hp.y - 4, 'H') + this._h3b_tx(M.x + 10, M.y - 4, 'M');
+    if (lab.OH) s += this.buildSvgPill(c.x - 30, (c.y + Hp.y) / 2 + 4, lab.OH, lab.OH.startsWith('?'));
+    if (lab.HM) s += this.buildSvgPill((Hp.x + M.x) / 2, Hp.y - 22, lab.HM, lab.HM.startsWith('?'));
+    if (lab.OM) s += this.buildSvgPill((c.x + M.x) / 2 + 22, (c.y + M.y) / 2 + 14, lab.OM, lab.OM.startsWith('?'));
+    return this._h3b_svg(300, 210, s, 280);
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["G4"] = true;

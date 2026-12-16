@@ -6,8 +6,6 @@ generateG7(tier = 1, mastery = 0) {
     const H2D = "Rappel : deux triangles sont semblables lorsque leurs angles sont deux à deux de même mesure ; comme la somme des angles d'un triangle vaut $180^\\circ$, il suffit de vérifier deux paires d'angles.";
     const H2P = "Rappel : si deux triangles sont semblables, les longueurs de leurs côtés homologues (opposés à des angles de même mesure) sont proportionnelles : on passe de l'un à l'autre en multipliant par le même coefficient $k$.";
     const pairs = () => { const g = this.randChoice([['ABC', 'DEF'], ['ABC', 'MNP'], ['RST', 'UVW'], ['EFG', 'IJK'], ['KLM', 'PQR']]); return [g[0].split(''), g[1].split('')]; };
-
-    // --- Troisième angle
     const third = () => {
       const [T1, T2] = pairs(); const a = this.randInt(30, 80), b = this.randInt(30, 150 - a); const c = 180 - a - b;
       return this._h3b_mk({
@@ -20,12 +18,9 @@ generateG7(tier = 1, mastery = 0) {
         _v: { k: 'G7.third', a, b }
       });
     };
-
-    // --- Semblables ou non ? (QCM justifié)
     const semAngles = (hard) => () => {
       const [T1, T2] = pairs(); const a = this.randInt(30, 80), b = this.randInt(30, 140 - a); const c = 180 - a - b;
       const yes = Math.random() < 0.55;
-      // second triangle : on donne deux angles (dont éventuellement le troisième angle calculé)
       let g1, g2;
       if (yes) { [g1, g2] = hard ? this.shuffle([a, c]) : this.shuffle([a, b]); } else { g1 = a; g2 = b + this.randChoice([-6, -4, 4, 6, 10]); if (g2 === c || g1 + g2 >= 175) g2 = b + 5; }
       const good = yes ? 'Oui : leurs angles sont deux à deux de même mesure' : 'Non : leurs angles ne sont pas deux à deux de même mesure';
@@ -41,11 +36,8 @@ generateG7(tier = 1, mastery = 0) {
         _v: { k: 'G7.semAngles', a, b, g1, g2 }
       });
     };
-
-    // --- Côté homologue (QCM, figure)
     const homol = () => {
       const [T1, T2] = pairs(); const perm = this.shuffle([0, 1, 2]);
-      // T1[i] est homologue de T2[perm[i]]
       const n2 = [0, 1, 2].map(i => T2[perm[i]]);
       const i = this.randInt(0, 2), j = (i + 1 + this.randInt(0, 1)) % 3;
       const side = [T1[i], T1[j]].sort().join('');
@@ -63,8 +55,6 @@ generateG7(tier = 1, mastery = 0) {
         _v: { k: 'G7.homol', T2, perm, i, j }
       });
     };
-
-    // --- Coefficient d'agrandissement / de réduction
     const coefK = () => {
       const [T1, T2] = pairs(); const k = this.randChoice([1.5, 2, 2.5, 3, 0.5, 0.75, 1.25, 4]); const a = this.randChoice([2, 4, 6, 8, 10, 12]);
       const b = a * k;
@@ -78,8 +68,6 @@ generateG7(tier = 1, mastery = 0) {
         _v: { k: 'G7.coefK', a, b }
       });
     };
-
-    // --- Calcul d'un côté
     const calcSide = () => {
       const [T1, T2] = pairs(); const k = this.randChoice([1.5, 2, 2.5, 3, 0.5, 1.2, 0.8]); const a = this.randChoice([4, 5, 6, 8, 10]); const c = this.randChoice([3, 6, 7, 9, 12, 15]);
       const b = a * k, d = c * k;
@@ -93,8 +81,6 @@ generateG7(tier = 1, mastery = 0) {
         _v: { k: 'G7.calcSide', a, b, c }
       });
     };
-
-    // --- Côtés proportionnels ? (QCM)
     const propSides = () => {
       const [T1, T2] = pairs(); const base = this.randChoice([[3, 4, 5], [4, 5, 6], [2, 3, 4], [5, 6, 8], [4, 6, 7]]); const k = this.randChoice([1.5, 2, 2.5, 3]);
       const yes = Math.random() < 0.55;
@@ -111,8 +97,6 @@ generateG7(tier = 1, mastery = 0) {
         _v: { k: 'G7.propSides', s1: base, s2 }
       });
     };
-
-    // --- Périmètre
     const perim = () => {
       const [T1, T2] = pairs(); const a = this.randChoice([4, 5, 6, 8]); const k = this.randChoice([1.5, 2, 3, 0.5, 2.5]); const P = this.randChoice([15, 18, 20, 24, 30]);
       return this._h3b_mk({
@@ -125,8 +109,6 @@ generateG7(tier = 1, mastery = 0) {
         _v: { k: 'G7.perim', a, b: a * k, P }
       });
     };
-
-    // --- Configuration « anti-parallèle »
     const anti = () => {
       const AB = this.randChoice([6, 8, 9, 10, 12]), AC = this.randChoice([8, 10, 12, 15, 16]); const AD = this.randChoice([3, 4, 5, 6]);
       const AE = AD * AC / AB;
@@ -148,8 +130,6 @@ generateG7(tier = 1, mastery = 0) {
         _v: { k: 'G7.anti', AB, AC, AD }
       });
     };
-
-    // --- Hauteur d'un triangle rectangle
     const hauteurRect = () => {
       const tr = this.randChoice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20]]);
       const AB = tr[0], AC = tr[1], BC = tr[2]; const BH = AB * AB / BC;
@@ -164,8 +144,6 @@ generateG7(tier = 1, mastery = 0) {
         _v: { k: 'G7.hauteurRect', AB, BC }
       });
     };
-
-    // --- Aires
     const aire = (back) => () => {
       const [T1, T2] = pairs(); const k = this.randChoice([2, 3, 1.5, 0.5, 2.5]); const A = this.randChoice([4, 6, 8, 10, 12]); const a = this.randChoice([2, 4, 6]);
       if (back) {
@@ -190,8 +168,6 @@ generateG7(tier = 1, mastery = 0) {
         _v: { k: 'G7.aire', A, a, b: a * k }
       });
     };
-
-    // --- P4 : le miroir
     const miroir = () => {
       const he = this.randChoice([1.5, 1.6, 1.7, 1.8]); const d1 = this.randChoice([1.2, 1.5, 2, 2.4, 3]); const d2 = this.randChoice([6, 8, 9, 10, 12, 15]);
       const Hh = he * d2 / d1; if (this._h3b_edge(Hh, 2)) return miroir();
@@ -205,8 +181,6 @@ generateG7(tier = 1, mastery = 0) {
         _v: { k: 'G7.miroir', he, d1, d2 }
       });
     };
-
-    // --- P4 : démontrer la similitude puis calculer une aire
     const rectSim = () => {
       const [T1, T2] = pairs(); const tr = this.randChoice([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]]);
       const u = this.randChoice([1, 2]), k = this.randChoice([1.5, 2, 2.5, 3]);
@@ -222,8 +196,6 @@ generateG7(tier = 1, mastery = 0) {
         _v: { k: 'G7.rectSim', a: s2[0], b: s2[1] }
       });
     };
-
-    // --- P4 : longueur inconnue x
     const xEq = () => {
       const [T1, T2] = pairs(); const k = this.randChoice([1.5, 2, 2.5, 3, 4]); const x = this.randChoice([2, 3, 4, 5, 6, 8]);
       const c = +(x * (k - 1)).toFixed(2);
@@ -237,8 +209,6 @@ generateG7(tier = 1, mastery = 0) {
         _v: { k: 'G7.xEq', kk: k, c }
       });
     };
-
-    // --- P4 : volumes de solides semblables
     const vol = () => {
       const k = this.randChoice([2, 3, 1.5, 0.5]); const V = this.randChoice([8, 12, 16, 24, 40]);
       return this._h3b_mk({
@@ -251,7 +221,6 @@ generateG7(tier = 1, mastery = 0) {
         _v: { k: 'G7.vol', kk: k, V }
       });
     };
-
     const fam = {
       1: [third, semAngles(false), homol, coefK],
       2: [calcSide, propSides, perim, homol, semAngles(true)],
@@ -261,5 +230,17 @@ generateG7(tier = 1, mastery = 0) {
     const q = this._h3b_pick(fam[t]);
     q.chapterId = 'G7'; q.tier = t;
     return q;
+  },
+_h3b_figSim(n1, n2, k, s1 = {}, s2 = {}, flip = false) {
+    const base = [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 1.3, y: 2.4 }];
+    const kk = Math.min(Math.max(k, 0.7), 1.6);
+    const T2 = base.map(p => ({ x: 6 + (flip ? (4 - p.x) : p.x) * kk, y: p.y * kk }));
+    const all = [...base, ...T2];
+    const fit = this._h3b_fit(all, 330, 190, 30); const P = base.map(p => fit(p.x, p.y)), Q = T2.map(p => fit(p.x, p.y));
+    const cols = ['#e11d48', '#2563eb', '#16a34a'];
+    const arcs = [0, 1, 2].map(i => ({ i, n: i + 1, c: cols[i], r: 13 }));
+    let s = this._h3b_triFig(P, n1, { sides: s1, arcs }) + this._h3b_triFig(Q, n2, { sides: s2, arcs, fill: 'rgba(225, 29, 72, 0.05)' });
+    return this._h3b_svg(330, 190, s, 330);
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["G7"] = true;

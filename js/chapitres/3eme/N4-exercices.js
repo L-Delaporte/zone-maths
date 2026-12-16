@@ -132,7 +132,7 @@ _h3a_N4_pn3(t) {
     let a, b, c, d;
     do {
       a = this.randInt(2, 7); b = this.randInt(-9, 9, [0]); c = this.randInt(1, 5); d = this.randInt(-9, 9, [0]);
-    } while (b * c === a * d); // deux solutions distinctes
+    } while (b * c === a * d);
     const r1 = [-b, a], r2 = [-d, c];
     const [lo, hi] = r1[0] / r1[1] < r2[0] / r2[1] ? [r1, r2] : [r2, r1];
     return {
@@ -205,14 +205,11 @@ _h3a_N4_geo4(t) {
   },
 _h3a_origN4(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
-
     if (t === 1) {
-      // Palier 1 : Socle (Équations élémentaires : ax = b, x + a = b, x - a = b, -x = a, a - x = b)
       const subType = this.randChoice(['ax_eq_b', 'x_plus_a', 'x_minus_a', 'minus_x', 'a_minus_x']);
-
       if (subType === 'ax_eq_b') {
         const a = this.randInt(2, 12);
-        const xSol = this.randInt(-12, 15, [0, a, -a]); // x ≠ ±a : l'indice « divise par a » ne doit pas afficher la réponse
+        const xSol = this.randInt(-12, 15, [0, a, -a]);
         const b = a * xSol;
         return {
           chapterId: 'N4',
@@ -281,9 +278,7 @@ _h3a_origN4(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 2) {
-      // Palier 2 : Guidé (ax + c = b, ax - c = b, c - ax = b, x^2 = a, x/a + b = c)
       const subType = this.randChoice(['ax_plus_c', 'ax_minus_c', 'c_minus_ax', 'x_square', 'x_div_a']);
-
       if (subType === 'ax_plus_c') {
         const a = this.randInt(2, 9);
         const xSol = this.randInt(-6, 12, [0]);
@@ -360,9 +355,7 @@ _h3a_origN4(tier = 1, mastery = 0) {
         };
       }
     } else if (t === 3) {
-      // Palier 3 : Brevet (ax + b = cx + d ou équation produit nul)
       const subType = this.randChoice(['prod_nul_simple', 'prod_nul_coeff', 'two_sides_std', 'two_sides_neg']);
-
       if (subType === 'prod_nul_simple') {
         const u = this.randInt(1, 15);
         const v = this.randInt(1, 15, [u]);
@@ -426,7 +419,7 @@ _h3a_origN4(tier = 1, mastery = 0) {
           statement: `Résoudre l'équation :\n$$${this.formatPoly([a, b])} = ${c}x + ${d}$$`,
           type: 'exact',
           answer: String(xSol),
-          _hintLeakOk: xSol === c, // l'indice cite le terme $cx$ de l'énoncé, pas la réponse
+          _hintLeakOk: xSol === c,
           hint1: `Regroupe les termes en $x$ à gauche (en soustrayant $${c}x$) et les constantes à droite.`,
           solution: `$$${a}x - ${c}x = ${d} ${this.formatSigned(-b)} \\implies ${a - c}x = ${d - b}${a - c === 1 ? '' : ` \\implies x = \\frac{${d - b}}{${a - c}} = ${xSol}`}$$`
         };
@@ -451,23 +444,18 @@ _h3a_origN4(tier = 1, mastery = 0) {
         };
       }
     } else {
-      // Palier 4 : DÉFI SECONDE / DIFFICULTÉ MAXIMALE (Équation produit-nul avec factorisation préalable)
       const a = this.randInt(2, 6);
       const b = this.randInt(1, 9);
       const c = this.randInt(3, 8);
       const d = this.randInt(1, 7);
       const e = this.randInt(1, c - 1);
-      const f = this.randInt(d + 1, d + 8); // f > d : seconde solution strictement positive (≠ 0 et ≠ -b/a)
-      // (ax + b)(cx + d) - (ax + b)(ex + f) = 0
-      // <=> (ax + b)[(c - e)x + (d - f)] = 0
+      const f = this.randInt(d + 1, d + 8);
       const cPrime = c - e;
       const dPrime = d - f;
-      // solutions: x1 = -b/a, x2 = (f-d)/(c-e)
       const [sN1, sD1] = this.simplifyFraction(-b, a);
       const sol1Str = this.formatFraction(sN1, sD1);
       const [sN2, sD2] = this.simplifyFraction(f - d, c - e);
       const sol2Str = this.formatFraction(sN2, sD2);
-
       return {
         chapterId: 'N4',
         tier: 4,
@@ -493,3 +481,4 @@ _h3a_origN4(tier = 1, mastery = 0) {
     }
   }
 });
+(window.MathsChapitres = window.MathsChapitres || {})["N4"] = true;
