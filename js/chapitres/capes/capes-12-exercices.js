@@ -128,4 +128,4 @@ gen_capes_12(t) {
       { instruction: 'Saisir le couple (x ; y), par exemple (1/2;-3/2).' });
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["capes-12"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["capes-12"] = "263852";

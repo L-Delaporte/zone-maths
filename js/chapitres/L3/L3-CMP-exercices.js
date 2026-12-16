@@ -375,4 +375,4 @@ _L3CMP_square() {
     );
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L3-CMP"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["L3-CMP"] = "ea8663";

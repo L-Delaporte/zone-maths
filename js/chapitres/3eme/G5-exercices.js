@@ -503,4 +503,4 @@ _h3b_figCone(kind, frac, lab = {}) {
     return this._h3b_svg(300, 200, s, 280);
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["G5"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["G5"] = "16bca6";

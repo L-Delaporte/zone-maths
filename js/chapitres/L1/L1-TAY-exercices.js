@@ -376,4 +376,4 @@ _PSA_tayPuiss() {
       { instruction: 'Saisir k, sous forme de fraction irréductible si besoin.' });
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L1-TAY"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["L1-TAY"] = "b74c2e";

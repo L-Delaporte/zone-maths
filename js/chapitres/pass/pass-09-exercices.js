@@ -627,4 +627,4 @@ Object.keys(SOURCES).forEach((id) => {
   });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["pass-09"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["pass-09"] = "ea282b";

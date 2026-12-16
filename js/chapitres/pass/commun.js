@@ -495,3 +495,4 @@ window.MathsLyceeGenerators._LYX = Object.assign({
     return window.MathsGenUtils[name](...args);
   };
 });
+(window.MathsCommuns = window.MathsCommuns || {})["pass"] = "ea282b";

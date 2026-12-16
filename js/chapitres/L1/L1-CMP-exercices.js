@@ -1042,4 +1042,4 @@ _L1CMP_deg3double(tier) {
     ), `${F(a).replace(/ /g, '')}^2${F(b).replace(/ /g, '')}`, 'Écrire la factorisation complète de $P(X)$ (un facteur répété s\'écrit avec un exposant).', 'factorisation');
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L1-CMP"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["L1-CMP"] = "b74c2e";

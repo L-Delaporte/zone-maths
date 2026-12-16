@@ -432,4 +432,4 @@ G._6X_add('6M4', 4, function () {
     }, 'Calculer');
   });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["6M4"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["6M4"] = "e3afbc";

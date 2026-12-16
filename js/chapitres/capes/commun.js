@@ -435,3 +435,4 @@ mutateExercise(base, tier) {
     return exo;
   }
 });
+(window.MathsCommuns = window.MathsCommuns || {})["capes"] = "263852";

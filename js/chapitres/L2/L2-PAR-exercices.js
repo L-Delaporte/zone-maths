@@ -218,4 +218,4 @@ _L2PAR_laplace() {
     );
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L2-PAR"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["L2-PAR"] = "a38f78";

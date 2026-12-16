@@ -196,4 +196,4 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 TA6: { 1: ['_xTA6pv'], 2: ['_xTA6edv'], 3: ['_xTA6der0'] }
 }, window.MathsLyceeGenerators._LYX);
-(window.MathsChapitres = window.MathsChapitres || {})["TA6"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["TA6"] = "ee67ee";

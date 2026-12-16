@@ -408,4 +408,4 @@ reg('1G1', 1, '_g1G1lec');
 reg('1G1', 2, '_g1G1cs');
 reg('1G1', 3, '_g1G1pt');
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1G1"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["1G1"] = "c59910";

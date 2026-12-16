@@ -441,4 +441,4 @@ reg('2G1', 2, '_g2G1mil');
 reg('2G1', 3, '_g2G1dist');
 reg('2G1', 4, '_g2G1quad');
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["2G1"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["2G1"] = "33ad7c";

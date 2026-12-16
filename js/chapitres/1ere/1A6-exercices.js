@@ -369,4 +369,4 @@ reg('1A6', 1, '_g1A6lec');
 reg('1A6', 2, '_g1A6nat');
 reg('1A6', 3, '_g1A6ter');
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1A6"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["1A6"] = "c59910";

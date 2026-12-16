@@ -405,4 +405,4 @@ G._6X_add('6N2', 4, function () {
   });
 G._6X_origWeight('6N2', 4, 4);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["6N2"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["6N2"] = "e3afbc";

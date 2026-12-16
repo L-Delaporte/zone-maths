@@ -244,4 +244,4 @@ gen_capes_07(t) {
       { instruction: 'Saisir un nombre entier.' });
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["capes-07"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["capes-07"] = "263852";

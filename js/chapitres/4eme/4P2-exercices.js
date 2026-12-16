@@ -575,4 +575,4 @@ _h3a_m(k, xs, lead = true) {
     return `${this.formatDecimal(k)} \\times ${xs}`;
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["4P2"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["4P2"] = "004ebf";

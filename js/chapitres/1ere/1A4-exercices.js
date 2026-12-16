@@ -255,4 +255,4 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 '1A4': { 2: ['_x1A4dec'], 3: ['_x1A4mod'], 4: ['_x1A4ext'] }
 }, window.MathsLyceeGenerators._LYX);
-(window.MathsChapitres = window.MathsChapitres || {})["1A4"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["1A4"] = "c59910";

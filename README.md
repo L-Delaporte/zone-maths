@@ -51,7 +51,7 @@ Ouvrir un chapitre ne télécharge que ce chapitre (20 à 55 Ko, 60 à 155 Ko au
 - Dans un module, une table `{ '6N1': …, '6N2': … }` et un appel `reg('2G1', …)` sont répartis par chapitre. Le code de branchement d'un module doit donc accepter de s'exécuter plusieurs fois, avec une partie des chapitres seulement.
 - Les chapitres du CRPE déclarent les chapitres du collège où ils puisent (`SOURCES`) : ils chargent leurs exercices. Santé, PASS et véto embarquent ce qu'ils utilisent du lycée et de la licence.
 - `test_chapter_packs.js` compare chaque chapitre chargé seul à la source complète, à graine égale.
-- GitHub Pages ignore `?v=` : juste après une mise en ligne, un élève peut recevoir un morceau récent avec un `commun.js` plus ancien. Ne pas renommer ni changer le sens d'une fonction partagée sans garder l'ancienne pendant une version.
+- GitHub Pages ignore `?v=` : après une mise en ligne, un élève peut recevoir des exercices plus récents que le `commun.js` gardé en cache. Les deux portent la même empreinte ; si elle diffère, `_checkPack` (`js/dataLoader.js`) les redemande.
 
 ## Commandes
 

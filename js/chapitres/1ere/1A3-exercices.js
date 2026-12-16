@@ -467,4 +467,4 @@ reg('1A3', 2, '_g1A3zer');
 reg('1A3', 3, '_g1A3sgn');
 reg('1A3', 4, '_g1A3der');
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1A3"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["1A3"] = "c59910";

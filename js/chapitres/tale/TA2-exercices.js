@@ -282,4 +282,4 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 TA2: { 2: ['_xTA2cmp'], 4: ['_xTA2geo'] }
 }, window.MathsLyceeGenerators._LYX);
-(window.MathsChapitres = window.MathsChapitres || {})["TA2"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["TA2"] = "ee67ee";

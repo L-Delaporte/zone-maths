@@ -287,4 +287,4 @@ _L2SYM_minSphere3() {
     );
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L2-SYM"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["L2-SYM"] = "a38f78";

@@ -179,4 +179,4 @@ gen_capes_02(t) {
       { instruction: 'Saisir un nombre entier.' });
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["capes-02"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["capes-02"] = "263852";

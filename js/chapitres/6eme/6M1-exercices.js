@@ -437,4 +437,4 @@ G._6X_add('6M1', 4, function () {
     }, 'Modéliser');
   });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["6M1"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["6M1"] = "e3afbc";

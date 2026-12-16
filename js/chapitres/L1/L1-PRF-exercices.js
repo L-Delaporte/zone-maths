@@ -414,4 +414,4 @@ _L1PRF_log() {
       `Le produit en croix donne $q \\ln ${a} = p \\ln ${b}$, soit $\\ln(${a}^q) = \\ln(${b}^p)$, donc $${a}^q = ${b}^p$. Comme $${a}$ et $${b}$ sont deux nombres premiers distincts, cette égalité contredit l'unicité de la décomposition en facteurs premiers.`);
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L1-PRF"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["L1-PRF"] = "b74c2e";

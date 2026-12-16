@@ -188,4 +188,4 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 TS2: { 1: ['_xTS2esum'], 2: ['_xTS2sig'], 3: ['_xTS2delta'], 4: ['_xTS2conc'] }
 }, window.MathsLyceeGenerators._LYX);
-(window.MathsChapitres = window.MathsChapitres || {})["TS2"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["TS2"] = "ee67ee";

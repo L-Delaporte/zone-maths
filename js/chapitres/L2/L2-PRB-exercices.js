@@ -235,4 +235,4 @@ _L2PRB_poisCond() {
     );
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L2-PRB"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["L2-PRB"] = "a38f78";

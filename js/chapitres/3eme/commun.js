@@ -374,3 +374,4 @@ _h3a_legacyFix(chap, t, q) {
     return q;
   }
 });
+(window.MathsCommuns = window.MathsCommuns || {})["3eme"] = "16bca6";

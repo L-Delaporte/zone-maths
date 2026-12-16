@@ -258,4 +258,4 @@ _L2PRF_minmax3() {
       `(${lo};${hi})`, 'Saisir (m;M), par exemple (-2;5).');
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L2-PRF"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["L2-PRF"] = "a38f78";

@@ -472,4 +472,4 @@ reg('TA3', 2, '_g3TA3tab');
 reg('TA3', 3, '_g3TA3enc');
 reg('TA3', 4, '_g3TA3enc');
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TA3"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["TA3"] = "ee67ee";

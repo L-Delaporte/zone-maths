@@ -496,4 +496,4 @@ reg('TA7', 2, '_g3TA7sig');
 reg('TA7', 3, '_g3TA7moy');
 reg('TA7', 4, '_g3TA7deux');
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TA7"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["TA7"] = "ee67ee";

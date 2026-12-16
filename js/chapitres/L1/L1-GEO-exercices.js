@@ -345,4 +345,4 @@ _PSA_geoConique() {
       { instruction: 'Saisir les coordonnées (h;k), par exemple (2;-1).' });
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L1-GEO"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["L1-GEO"] = "b74c2e";

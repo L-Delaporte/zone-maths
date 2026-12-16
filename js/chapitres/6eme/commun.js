@@ -152,3 +152,4 @@ _6X_add(id, t, fn) { slot(id, t).fams.push(fn); },
 _6X_origWeight(id, t, w) { slot(id, t).w = w; }
 });
 })();
+(window.MathsCommuns = window.MathsCommuns || {})["6eme"] = "e3afbc";

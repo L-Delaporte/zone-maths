@@ -871,4 +871,4 @@ _L1MAT_rank() {
     ), String(rk), 'Saisir le rang (nombre entier).');
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L1-MAT"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["L1-MAT"] = "b74c2e";

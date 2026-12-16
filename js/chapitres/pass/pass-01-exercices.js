@@ -885,4 +885,4 @@ Object.keys(SOURCES).forEach((id) => {
   });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["pass-01"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["pass-01"] = "ea282b";

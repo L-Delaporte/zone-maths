@@ -338,4 +338,4 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 TG1: { 3: ['_xTG1app'], 4: ['_xTG1plan'] }
 }, window.MathsLyceeGenerators._LYX);
-(window.MathsChapitres = window.MathsChapitres || {})["TG1"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["TG1"] = "ee67ee";

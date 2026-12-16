@@ -489,4 +489,4 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 '2A3': { 1: ['_x2A3abs', '_x2A3gid', '_x2A3gsol'], 2: ['_x2A3gine', '_x2A3gfg'], 3: ['_x2A3sq', '_x2A3abs'], 4: ['_x2A3sqrt', '_x2A3sq', '_x2A3abs'] }
 }, window.MathsLyceeGenerators._LYX);
-(window.MathsChapitres = window.MathsChapitres || {})["2A3"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["2A3"] = "33ad7c";

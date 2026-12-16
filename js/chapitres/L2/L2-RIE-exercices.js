@@ -226,4 +226,4 @@ _L2RIE_riemBeta() {
     );
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L2-RIE"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["L2-RIE"] = "a38f78";

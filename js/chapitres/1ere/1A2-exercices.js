@@ -466,4 +466,4 @@ reg('1A2', 1, '_g1A2lec');
 reg('1A2', 2, '_g1A2eqt');
 reg('1A2', 3, '_g1A2ass');
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1A2"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["1A2"] = "c59910";

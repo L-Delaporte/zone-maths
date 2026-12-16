@@ -302,4 +302,4 @@ _h3b_figHomo(k) {
     return this._h3b_svg(300, 200, s, 300);
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["G3"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["G3"] = "16bca6";

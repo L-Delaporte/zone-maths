@@ -265,4 +265,4 @@ gen_TS3(tier) {
       `$N = 2^{${n}} - 1 - ${n} = ${N(pw(2, n))} - ${n + 1} = ${N(val)}$.`);
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["TS3"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["TS3"] = "ee67ee";

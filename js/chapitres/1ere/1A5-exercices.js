@@ -372,4 +372,4 @@ function fig(self, vals, step) { return self._g1Nuage(vals, step); }
 reg('1A5', 1, '_g1A5lec');
 reg('1A5', 3, '_g1A5sens');
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1A5"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["1A5"] = "c59910";

@@ -589,3 +589,4 @@ window.MathsLyceeGenerators._LYX = Object.assign({
     return window.MathsGenUtils[name](...args);
   };
 });
+(window.MathsCommuns = window.MathsCommuns || {})["veto"] = "d0de9a";

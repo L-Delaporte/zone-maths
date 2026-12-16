@@ -197,4 +197,4 @@ _L3GRP2_sylElts() {
     );
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L3-GRP2"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["L3-GRP2"] = "ea8663";

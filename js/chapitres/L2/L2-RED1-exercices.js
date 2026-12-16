@@ -263,4 +263,4 @@ _L2RED1_pow() {
     );
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L2-RED1"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["L2-RED1"] = "a38f78";

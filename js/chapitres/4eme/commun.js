@@ -388,3 +388,4 @@ _h4_cfg() {
     return C;
   }
 });
+(window.MathsCommuns = window.MathsCommuns || {})["4eme"] = "004ebf";

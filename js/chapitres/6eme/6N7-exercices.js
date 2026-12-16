@@ -447,4 +447,4 @@ G._6X_add('6N7', 4, function () {
     });
   });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["6N7"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["6N7"] = "e3afbc";

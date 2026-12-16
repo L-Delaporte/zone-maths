@@ -236,4 +236,4 @@ _L3BAN_post() {
     );
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L3-BAN"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["L3-BAN"] = "ea8663";

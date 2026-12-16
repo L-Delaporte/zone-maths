@@ -227,4 +227,4 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 TX4: { 1: ['_xTX4ppd', '_xTX4ndc'], 2: ['_xTX4gau', '_xTX4pgn'], 3: ['_xTX4car'], 4: ['_xTX4inv'] }
 }, window.MathsLyceeGenerators._LYX);
-(window.MathsChapitres = window.MathsChapitres || {})["TX4"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["TX4"] = "ee67ee";

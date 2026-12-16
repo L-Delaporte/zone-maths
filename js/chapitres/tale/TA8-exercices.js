@@ -428,4 +428,4 @@ reg('TA8', 2, '_g3TA8u');
 reg('TA8', 3, '_g3TA8u');
 reg('TA8', 4, '_g3TA8fp');
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TA8"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["TA8"] = "ee67ee";

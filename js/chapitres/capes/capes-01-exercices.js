@@ -166,4 +166,4 @@ gen_capes_01(t) {
       `$y_p'' + ${this.poly([[w * w, 'y_p']])} = (${w * w} - ${W * W})A\\cos(${this.poly([[W, 't']])}) = ${w * w - W * W}A\\cos(${this.poly([[W, 't']])})$. On identifie $${w * w - W * W}A = ${c}$, donc $A = ${this.frac(c, w * w - W * W)}$.`);
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["capes-01"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["capes-01"] = "263852";

@@ -593,3 +593,4 @@ _g1Nuage(vals, step, name = 'u') {
     }
 });
 })();
+(window.MathsCommuns = window.MathsCommuns || {})["1ere"] = "c59910";

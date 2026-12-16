@@ -376,4 +376,4 @@ window.MathsPremiereVoiesGenerators = window.MathsPremiereVoiesGenerators || {};
 window.MathsPremiereVoiesGenerators._G4X = Object.assign({
 '1TC6': { 1: ['_g4Nature'], 2: ['_g4GeoNext'] }
 }, window.MathsPremiereVoiesGenerators._G4X);
-(window.MathsChapitres = window.MathsChapitres || {})["1TC6"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["1TC6"] = "e33b7e";

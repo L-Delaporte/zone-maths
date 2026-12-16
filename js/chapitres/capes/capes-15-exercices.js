@@ -112,4 +112,4 @@ gen_capes_15(t) {
       `$\\binom{${f + h}}{${k}} - \\binom{${h}}{${k}} = ${binom(f + h, k)} - ${binom(h, k)} = ${res}$. Additionner des cas « choisir une fille puis le reste » compterait plusieurs fois les mêmes groupes.`);
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["capes-15"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["capes-15"] = "263852";

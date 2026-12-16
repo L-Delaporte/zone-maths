@@ -449,4 +449,4 @@ G._6X_add('6N4', 4, function () {
 G._6X_origWeight('6N4', 4, 2);
 G._6X_drop('6N4', 4, ['6N4.compare']);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["6N4"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["6N4"] = "e3afbc";

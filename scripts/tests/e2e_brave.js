@@ -331,7 +331,24 @@ async function step(label, fn) {
     await evaluate(`document.querySelector('.btn-sm-flashcards').click(); true`);
     await waitFor(`getComputedStyle(document.getElementById('flashcards-modal')).display !== 'none'`);
     await evaluate(`window.MathsFlashcards.closeModal(); true`);
+    await evaluate(`window.MathsApp.renderProofEngineUI(); true`);
+    await waitFor(`!!window.ProofEngine && document.querySelectorAll('#proof-steps-container .proof-step-item').length > 1`);
+    const missing = await evaluate(`${JSON.stringify(tools)}.filter(t => !window[t])`);
+    if (missing.length) throw new Error('jamais chargés : ' + missing);
     return tools.length + ' outils';
+  });
+
+  await step('CAPES : description de la leçon dans l’en-tête et dans la recherche', async () => {
+    await goto(BASE + 'index.html?chapitre=capes-07');
+    await waitFor(`${statementOf}.length > 5`);
+    await waitFor(`document.getElementById('chapter-hero-desc').textContent.length > 20`);
+    const word = await evaluate(`(() => { const c = window.MATHS_CHAPTERS.find(x => x.id === 'capes-07'); return c.description.split(/[^A-Za-zÀ-ÿ]+/).filter(w => w.length > 6 && !(c.title + c.shortTitle + c.domainName).toLowerCase().includes(w.toLowerCase()))[0]; })()`);
+    await goto(BASE + 'index.html?chapitre=capes-01');
+    await waitFor(`${statementOf}.length > 5`);
+    await evaluate(`window.MathsApp.searchQuery = ${JSON.stringify(word)}; window.MathsApp.renderChaptersGrid(); true`);
+    await waitFor(`document.getElementById('chapters-list-container').innerHTML.includes('capes-07')`);
+    await evaluate(`window.MathsApp.searchQuery = ''; window.MathsApp.renderChaptersGrid(); true`);
+    return `« ${word} » trouve capes-07`;
   });
 
   await step('Hors connexion : un autre chapitre de la classe préparée s’ouvre', async () => {

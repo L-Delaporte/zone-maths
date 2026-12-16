@@ -109,4 +109,4 @@ gen_capes_08(t) {
       `$${d * d} = (${this.poly([[a, 'x'], [b, 'y'], [c, 'z']])})^2 \\le ${N}(x^2 + y^2 + z^2)$, donc $x^2 + y^2 + z^2 \\ge ${this.frac(d * d, N)}$, avec égalité pour $(x, y, z) = ${this.frac(d, N)}(${a}, ${b}, ${c})$ : c'est le carré de la distance de l'origine au plan.`);
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["capes-08"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["capes-08"] = "263852";

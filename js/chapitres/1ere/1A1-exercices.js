@@ -642,4 +642,4 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 '1A1': { 1: ['_x1A1rac', '_x1A1gsom', '_x1A1grac'], 2: ['_x1A1fac', '_x1A1inc', '_x1A1gcan', '_x1A1gfac'], 3: ['_x1A1det', '_x1A1sgn', '_x1A1cp', '_x1A1geq', '_x1A1gdel'], 4: ['_x1A1evid', '_x1A1sp', '_x1A1cp', '_x1A1gine', '_x1A1gdro'] }
 }, window.MathsLyceeGenerators._LYX);
-(window.MathsChapitres = window.MathsChapitres || {})["1A1"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["1A1"] = "c59910";

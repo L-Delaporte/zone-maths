@@ -179,4 +179,4 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 TX1: { 3: ['_xTX1cond'], 4: ['_xTX1poly'] }
 }, window.MathsLyceeGenerators._LYX);
-(window.MathsChapitres = window.MathsChapitres || {})["TX1"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["TX1"] = "ee67ee";

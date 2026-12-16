@@ -162,7 +162,7 @@ for (const [level, pack] of Object.entries(packs)) {
 }
 
 // --- Chargeur, avec un navigateur minimal ---
-function newLoader({ connection, installed = false } = {}) {
+function newLoader({ connection, installed = false, serve = null } = {}) {
   const win = createSandbox();
   const requested = [], fetched = [], preloaded = [];
   const state = { failNext: null };
@@ -178,6 +178,7 @@ function newLoader({ connection, installed = false } = {}) {
     appendChild(s) {
       if (s.rel === 'preload') { preloaded.push(s.href); return; }
       requested.push(s);
+      if (serve) vm.runInContext(serve(s.src), win, { filename: s.src });
       setImmediate(() => {
         if (state.failNext && s.src.includes(state.failNext)) { state.failNext = null; s.onerror(); } else s.onload();
       });
@@ -186,7 +187,7 @@ function newLoader({ connection, installed = false } = {}) {
   win.console = { log() {}, warn() {}, error() {} };
   CORE.slice(0, 1).forEach(f => script(f).runInContext(win));
   script('js/dataLoader.js').runInContext(win);
-  return { L: win.MathsDataLoader, requested, fetched, preloaded, state };
+  return { win, L: win.MathsDataLoader, requested, fetched, preloaded, state };
 }
 
 (async () => {
@@ -238,6 +239,22 @@ function newLoader({ connection, installed = false } = {}) {
     const { L, fetched } = newLoader({ installed: true });
     await L.prepareLevel('3eme', 'N1');
     expect(fetched.some(u => /N1-devoirs/.test(u)) && fetched.some(u => /brevet_problems/.test(u)), 'application installée : devoirs préparés aussi');
+  }
+  // Mise en ligne entre deux visites : commun.js ancien en cache et exercices récents, l'inverse, puis décalage persistant
+  for (const [label, stale, healed] of [['commun.js ancien', /commun\.js\?v=[^&]*$/, true], ['exercices anciens', /exercices\.js\?v=[^&]*$/, true], ['serveur incohérent', /commun\.js/, false]]) {
+    let broken = true;
+    const serve = url => {
+      const text = read(url.split('?')[0]);
+      return broken && stale.test(url) ? text.replace(/(Maths(?:Communs|Chapitres) \|\| \{\}\)\[[^\]]+\] = )"\w+"/, '$1"ancien"') : text;
+    };
+    const { L, win, requested } = newLoader({ serve });
+    vm.runInContext('window.MathsGenerators = { registerCollege() {} };', win);
+    const ok = await L.ensureChapters(['6N1', '6N2'], ['exercices']).then(() => true, () => false);
+    expect(ok === healed && L.areChaptersLoaded(['6N1', '6N2'], ['exercices']) === healed, `${label} : ${healed ? 'réparé' : 'signalé'}`);
+    expect(requested.filter(s => /commun\.js.*&r=/.test(s.src)).length <= (healed ? 1 : 2), `${label} : commun.js redemandé une seule fois`);
+    broken = false;
+    expect(await L.ensureChapters(['6N1', '6N2'], ['exercices']).then(() => true, () => false), `${label} : « Réessayer » aboutit`);
+    expect(win.MathsChapitres['6N1'] === win.MathsCommuns['6eme'], `${label} : versions accordées`);
   }
   for (const connection of [{ saveData: true }, { effectiveType: '2g' }, { effectiveType: 'slow-2g' }]) {
     const { L, fetched } = newLoader({ connection });

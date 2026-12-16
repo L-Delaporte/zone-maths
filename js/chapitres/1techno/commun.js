@@ -621,3 +621,4 @@ window.MathsPremiereVoiesGenerators._G4X = Object.assign({
     }
   });
 });
+(window.MathsCommuns = window.MathsCommuns || {})["1techno"] = "5e6478";

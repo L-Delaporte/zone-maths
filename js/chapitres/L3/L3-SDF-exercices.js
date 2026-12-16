@@ -267,4 +267,4 @@ _L3SDF_deriv() {
     );
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L3-SDF"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["L3-SDF"] = "ea8663";

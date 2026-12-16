@@ -385,3 +385,4 @@ _h5_grid(m, pts) {
     return this._h5_svg(W, W, s, 300);
   }
 });
+(window.MathsCommuns = window.MathsCommuns || {})["5eme"] = "d62212";

@@ -335,4 +335,4 @@ _PSA_cntRecip() {
       { instruction: 'Saisir une fraction irréductible, par exemple 1/7.' });
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L1-CNT"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["L1-CNT"] = "b74c2e";

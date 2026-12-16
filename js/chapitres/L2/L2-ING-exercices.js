@@ -217,4 +217,4 @@ _L2ING_count() {
     );
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L2-ING"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["L2-ING"] = "a38f78";

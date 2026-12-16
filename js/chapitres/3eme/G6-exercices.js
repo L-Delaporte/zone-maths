@@ -422,4 +422,4 @@ _h3b_figPolyReg(n, names) {
     return this._h3b_svg(300, 210, defs + s, 280);
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["G6"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["G6"] = "16bca6";

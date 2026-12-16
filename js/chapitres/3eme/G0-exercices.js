@@ -628,4 +628,4 @@ _h3b_triples(maxC = 60, half = true) {
     return out;
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["G0"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["G0"] = "16bca6";

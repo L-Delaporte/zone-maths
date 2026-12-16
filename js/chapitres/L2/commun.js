@@ -481,3 +481,4 @@ mutateExercise(base, tier) {
     return exo;
   }
 });
+(window.MathsCommuns = window.MathsCommuns || {})["L2"] = "a38f78";

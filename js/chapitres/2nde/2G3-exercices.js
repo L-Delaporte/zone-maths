@@ -476,4 +476,4 @@ reg('2G3', 2, '_g2G3eq');
 reg('2G3', 3, '_g2G3asso');
 reg('2G3', 4, '_g2G3inter');
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["2G3"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["2G3"] = "33ad7c";

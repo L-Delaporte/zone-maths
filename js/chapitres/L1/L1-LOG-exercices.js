@@ -1040,4 +1040,4 @@ _PSA_logMajorants() {
       { instruction: 'Saisir un nombre entier.' });
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L1-LOG"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["L1-LOG"] = "b74c2e";

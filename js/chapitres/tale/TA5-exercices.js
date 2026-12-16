@@ -336,4 +336,4 @@ reg('TA5', 2, '_g3TA5ab');
 reg('TA5', 3, '_g3TA5res');
 reg('TA5', 4, '_g3TA5res');
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TA5"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["TA5"] = "ee67ee";

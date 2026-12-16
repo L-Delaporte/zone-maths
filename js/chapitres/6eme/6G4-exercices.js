@@ -385,4 +385,4 @@ G._6X_add('6G4', 4, function () {
     });
   });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["6G4"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["6G4"] = "e3afbc";

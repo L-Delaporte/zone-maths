@@ -479,4 +479,4 @@ window.MathsPremiereVoiesGenerators = window.MathsPremiereVoiesGenerators || {};
 window.MathsPremiereVoiesGenerators._G4X = Object.assign({
 '1TC2': { 1: ['_g4NuaG'], 2: ['_g4AjEst'], 3: ['_g4AjEq'] }
 }, window.MathsPremiereVoiesGenerators._G4X);
-(window.MathsChapitres = window.MathsChapitres || {})["1TC2"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["1TC2"] = "e33b7e";

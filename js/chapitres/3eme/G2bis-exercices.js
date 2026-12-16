@@ -671,4 +671,4 @@ _h3b_thRatio() {
     return { p, q };
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["G2bis"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["G2bis"] = "16bca6";

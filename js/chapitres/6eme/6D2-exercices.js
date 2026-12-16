@@ -563,4 +563,4 @@ G._6X_add('6D2', 4, function () {
     });
   });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["6D2"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["6D2"] = "e3afbc";

@@ -137,4 +137,4 @@ gen_capes_14(t) {
       { instruction: 'Saisir le couple (a ; b), par exemple (7/5;1/2).' });
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["capes-14"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["capes-14"] = "263852";

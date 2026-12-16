@@ -404,4 +404,4 @@ window.MathsPremiereVoiesGenerators = window.MathsPremiereVoiesGenerators || {};
 window.MathsPremiereVoiesGenerators._G4X = Object.assign({
 '1TC5': { 1: ['_g4ParSom'], 2: ['_g4ParIneq'], 3: ['_g4ParFac'] }
 }, window.MathsPremiereVoiesGenerators._G4X);
-(window.MathsChapitres = window.MathsChapitres || {})["1TC5"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["1TC5"] = "e33b7e";

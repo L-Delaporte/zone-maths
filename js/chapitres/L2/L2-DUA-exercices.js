@@ -259,4 +259,4 @@ _L2DUA_antedual() {
     );
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L2-DUA"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["L2-DUA"] = "a38f78";

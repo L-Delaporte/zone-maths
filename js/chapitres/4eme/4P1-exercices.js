@@ -703,4 +703,4 @@ _h4_fams4P1(t) {
     return T[t];
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["4P1"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["4P1"] = "004ebf";

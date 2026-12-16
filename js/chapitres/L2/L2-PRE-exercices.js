@@ -253,4 +253,4 @@ _L2PRE_gramDet() {
     );
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L2-PRE"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["L2-PRE"] = "a38f78";

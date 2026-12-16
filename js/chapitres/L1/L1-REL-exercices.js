@@ -1015,4 +1015,4 @@ _L23_fin(n, d) {
     return this.frac(n, d).replace(/^(-?)\\frac\{(\d+)\}\{(\d+)\}$/, '$1$2/$3');
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L1-REL"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["L1-REL"] = "b74c2e";

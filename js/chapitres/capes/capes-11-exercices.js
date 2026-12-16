@@ -111,4 +111,4 @@ gen_capes_11(t) {
       { instruction: 'Saisir le triplet de coordonnées (x ; y ; z), par exemple (1;-2;1/3).' });
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["capes-11"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["capes-11"] = "263852";

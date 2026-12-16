@@ -134,4 +134,4 @@ gen_capes_05(t) {
       { instruction: 'Saisir le couple (a ; b), par exemple (1;-1/6).' });
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["capes-05"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["capes-05"] = "263852";

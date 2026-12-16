@@ -291,4 +291,4 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 '1G2': { 1: ['_x1G2col'], 2: ['_x1G2pol'] }
 }, window.MathsLyceeGenerators._LYX);
-(window.MathsChapitres = window.MathsChapitres || {})["1G2"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["1G2"] = "c59910";

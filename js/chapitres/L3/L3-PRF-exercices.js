@@ -252,4 +252,4 @@ _L3PRF_tcdSin() {
       `Pour $x \\geq 0$, $n \\sin\\left(\\frac{x}{n}\\right) \\to x$ et $\\left|n ${pre}\\sin\\left(\\frac{x}{n}\\right) e^{${this.coefStr(-a, 'x')}}\\right| \\leq ${this.pow('x', k + 1)} e^{${this.coefStr(-a, 'x')}}$, intégrable sur $[0 ; +\\infty[$. Par convergence dominée, la limite vaut $\\int_0^{+\\infty} ${this.pow('x', k + 1)} e^{${this.coefStr(-a, 'x')}} \\, dx = ${this.frac(ansN, ansD)}$.`);
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L3-PRF"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["L3-PRF"] = "ea8663";

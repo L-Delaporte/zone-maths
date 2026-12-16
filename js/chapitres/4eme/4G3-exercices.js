@@ -709,4 +709,4 @@ _h5_n(x) {
     return (neg ? '-' : '') + ip.replace(/\B(?=(\d{3})+(?!\d))/g, '\\,') + (dp ? `{,}${dp}` : '');
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["4G3"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["4G3"] = "004ebf";

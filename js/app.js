@@ -1476,6 +1476,12 @@ window.MathsApp = {
 
     const query = (this.searchQuery || '').trim().toLowerCase();
     if (query) {
+      // CAPES : la recherche porte aussi sur les descriptions, chargées avec les leçons
+      const loader = window.MathsDataLoader;
+      const undescribed = levelChapters.filter(c => !c.description).map(c => c.id);
+      if (loader && undescribed.length && !loader.areChaptersLoaded(undescribed, ['contenu'])) {
+        loader.ensureChapters(undescribed, ['contenu']).then(() => this.renderChaptersGrid()).catch(() => { /* recherche sur les titres seuls */ });
+      }
       filtered = filtered.filter(c => {
         const idMatch = c.id.toLowerCase().includes(query);
         const numMatch = (c.num || '').toLowerCase().includes(query);
@@ -1573,6 +1579,9 @@ window.MathsApp = {
   openLoadedChapter(chapter) {
     const chapterId = chapter.id;
     this.endChapterLoading();
+    // CAPES : la description de la leçon arrive avec son contenu
+    const descEl = document.getElementById('chapter-hero-desc');
+    if (descEl && !descEl.textContent && chapter.description) this.updateChapterHero(chapter);
     if (window.MathsStorage && window.MathsStorage.setLastActiveChapter) {
       window.MathsStorage.setLastActiveChapter(chapterId, window.MathsAdaptiveEngine ? window.MathsAdaptiveEngine.state.currentTier : 1);
     }

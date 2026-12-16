@@ -247,4 +247,4 @@ _L2CAL_lagrange() {
     );
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L2-CAL"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["L2-CAL"] = "a38f78";

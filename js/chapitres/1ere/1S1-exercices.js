@@ -396,4 +396,4 @@ reg('1S1', 1, '_g2S1lec');
 reg('1S1', 2, '_g2S1tot');
 reg('1S1', 4, '_g2S1bay');
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1S1"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["1S1"] = "c59910";

@@ -410,4 +410,4 @@ Object.keys(SOURCES).forEach((id) => {
   });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["sante-07"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["sante-07"] = "f5caba";

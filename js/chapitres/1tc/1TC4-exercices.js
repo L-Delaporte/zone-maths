@@ -355,4 +355,4 @@ window.MathsPremiereVoiesGenerators = window.MathsPremiereVoiesGenerators || {};
 window.MathsPremiereVoiesGenerators._G4X = Object.assign({
 '1TC4': { 1: ['_g4LinR'], 2: ['_g4LinTerme'] }
 }, window.MathsPremiereVoiesGenerators._G4X);
-(window.MathsChapitres = window.MathsChapitres || {})["1TC4"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["1TC4"] = "e33b7e";

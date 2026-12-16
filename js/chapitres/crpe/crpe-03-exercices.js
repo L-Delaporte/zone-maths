@@ -61,4 +61,4 @@ Object.keys(SOURCES).forEach(id => {
   });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-03"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-03"] = "da39a3";

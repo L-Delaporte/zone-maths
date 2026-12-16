@@ -300,4 +300,4 @@ _L3PRC_tclParams() {
     );
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L3-PRC"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["L3-PRC"] = "ea8663";

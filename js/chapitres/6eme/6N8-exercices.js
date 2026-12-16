@@ -456,4 +456,4 @@ G._6X_add('6N8', 4, function () {
     });
   });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["6N8"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["6N8"] = "e3afbc";

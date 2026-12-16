@@ -966,4 +966,4 @@ _h4_fams4G2b(t) {
     return T[t];
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["4G2"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["4G2"] = "004ebf";

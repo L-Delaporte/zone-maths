@@ -362,12 +362,14 @@ function build() {
     const { commun, byChapter, needs } = splitGenerators(generators, ids, isChapter, unitsOf, outside);
     const from = header(generators.join(', '));
     const chapitres = {};
-    files[`${dir}/commun.js`] = from + commun;
+    // Même empreinte dans commun.js et dans les exercices qui en dépendent : js/dataLoader.js repère un décalage de version
+    const stamp = JSON.stringify(hash(commun, 6));
+    files[`${dir}/commun.js`] = `${from}${commun}(window.MathsCommuns = window.MathsCommuns || {})[${JSON.stringify(level)}] = ${stamp};\n`;
     for (const id of ids) {
       const content = {
         contenu: dataPack(id, 'contenu'),
         // Marque lue par generateForChapter : sans elle, un chapitre non chargé ne sert aucun exercice
-        exercices: `${from}${byChapter[id]}(window.MathsChapitres = window.MathsChapitres || {})[${JSON.stringify(id)}] = true;\n`,
+        exercices: `${from}${byChapter[id]}(window.MathsChapitres = window.MathsChapitres || {})[${JSON.stringify(id)}] = ${stamp};\n`,
         devoirs: dataPack(id, 'devoirs')
       };
       for (const part of PARTS) files[`${dir}/${id}-${part}.js`] = content[part];

@@ -21,6 +21,7 @@ window.MathsDataLoader = {
   _bundles: null,
   _packs: null,
   _tools: null,
+  _repairs: {},       // niveaux dont commun.js a été redemandé (_checkPack)
   _levelOf: null,
   _active: 0,         // chargements demandés par l'élève en cours
   _prepareRun: 0,
@@ -54,13 +55,37 @@ window.MathsDataLoader = {
   /** Morceau de chapitre : les générateurs s'exécutent après le fichier commun de leur niveau, téléchargé en même temps. */
   _loadPack(url) {
     const commun = /-exercices\.js/.test(url) ? this._commonUrl(url.slice(this.PACKS_DIR.length).split('/')[0]) : null;
-    if (!commun || this._done.has(commun) || this._scripts[url]) return this.loadScript(url, false);
+    if (!commun) return this.loadScript(url, false);
+    const check = () => this._checkPack(url);
+    if (this._done.has(commun) || this._scripts[url]) return this.loadScript(url, false).then(check);
     const hint = document.createElement('link');
     hint.rel = 'preload';
     hint.as = 'script';
     hint.href = url;
     document.head.appendChild(hint);
-    return this.loadScript(commun, false).then(() => this.loadScript(url, false)).finally(() => hint.remove());
+    return this.loadScript(commun, false).then(() => this.loadScript(url, false)).finally(() => hint.remove()).then(check);
+  },
+
+  /**
+   * Après une mise en ligne, l'hébergeur (qui ignore « ?v= ») peut servir des exercices plus récents que le commun.js
+   * gardé en cache, ou l'inverse. Empreintes différentes : les deux fichiers sont redemandés sous une adresse neuve.
+   */
+  async _checkPack(url) {
+    const [, level, id] = url.match(/([^/]+)\/([^/]+)-exercices\.js/);
+    const matches = () => (window.MathsChapitres || {})[id] === (window.MathsCommuns || {})[level];
+    if (matches()) return;
+    const fresh = `&r=${Date.now()}`;
+    try {
+      if (!this._repairs[level]) this._repairs[level] = this.loadScript(this._commonUrl(level) + fresh, false);
+      await this._repairs[level];
+      await this.loadScript(url + fresh, false);
+      if (!matches()) throw new Error(`Versions incompatibles : ${url}`);
+    } catch (e) {
+      delete this._repairs[level];
+      delete this._scripts[url];
+      this._done.delete(url);
+      throw e;
+    }
   },
 
   /** ordered : exécution dans l'ordre d'insertion (fichiers de niveau) ; sinon dès l'arrivée (morceaux). */

@@ -223,4 +223,4 @@ _L2MUL_gauss2() {
     );
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L2-MUL"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["L2-MUL"] = "a38f78";

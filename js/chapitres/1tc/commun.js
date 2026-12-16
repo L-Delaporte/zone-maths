@@ -649,3 +649,4 @@ window.MathsPremiereVoiesGenerators._G4X = Object.assign({
     }
   });
 });
+(window.MathsCommuns = window.MathsCommuns || {})["1tc"] = "e33b7e";

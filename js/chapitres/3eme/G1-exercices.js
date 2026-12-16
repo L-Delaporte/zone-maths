@@ -758,4 +758,4 @@ _h3b_thRatio() {
     return { p, q };
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["G1"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["G1"] = "16bca6";

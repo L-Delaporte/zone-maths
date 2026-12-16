@@ -211,4 +211,4 @@ _L3SER_binom() {
     );
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L3-SER"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["L3-SER"] = "ea8663";

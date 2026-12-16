@@ -505,3 +505,4 @@ mutateExercise(base, tier) {
     return exo;
   }
 });
+(window.MathsCommuns = window.MathsCommuns || {})["L1"] = "b74c2e";

@@ -608,4 +608,4 @@ gen_1S3(tier) {
     );
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["1S3"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["1S3"] = "c59910";

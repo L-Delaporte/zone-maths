@@ -428,4 +428,4 @@ _h3b_legacyG2(tier = 1, mastery = 0) {
     }
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["G2"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["G2"] = "16bca6";

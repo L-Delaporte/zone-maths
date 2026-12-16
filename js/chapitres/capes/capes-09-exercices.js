@@ -122,4 +122,4 @@ gen_capes_09(t) {
       `Dans le disque de convergence, $\\sum_{n\\ge1} nx^n = \\frac{x}{(1-x)^2}$${sq ? ' et, en dérivant de nouveau, $\\sum_{n\\ge1} n^2x^n = \\frac{x(1+x)}{(1-x)^3}$' : ''}. Avec $x = ${this.frac(1, m)}$ et le facteur $${c4}$ : $${this.frac(num, den)}$.`);
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["capes-09"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["capes-09"] = "263852";

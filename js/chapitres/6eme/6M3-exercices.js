@@ -619,4 +619,4 @@ G._6X_add('6M3', 4, function () {
     }, 'Modéliser');
   });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["6M3"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["6M3"] = "e3afbc";

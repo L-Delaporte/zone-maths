@@ -525,4 +525,4 @@ G._6X_add('6P1', 4, function () {
     });
   });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["6P1"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["6P1"] = "e3afbc";

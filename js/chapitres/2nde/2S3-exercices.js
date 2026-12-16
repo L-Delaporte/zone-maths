@@ -196,4 +196,4 @@ _2S4_py(lines) {
     return '\n```python\n' + lines.join('\n') + '\n```\n';
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["2S3"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["2S3"] = "33ad7c";

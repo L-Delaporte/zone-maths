@@ -375,4 +375,4 @@ gen_1T2(tier) {
     );
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["1T2"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["1T2"] = "5e6478";

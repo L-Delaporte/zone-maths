@@ -429,4 +429,4 @@ reg('2S2', 2, '_g2S2br');
 reg('2S2', 3, '_g2S2ch');
 reg('2S2', 4, '_g2S2tot');
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["2S2"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["2S2"] = "33ad7c";

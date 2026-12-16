@@ -243,4 +243,4 @@ _h3b_figSim(n1, n2, k, s1 = {}, s2 = {}, flip = false) {
     return this._h3b_svg(330, 190, s, 330);
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["G7"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["G7"] = "16bca6";

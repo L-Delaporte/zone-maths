@@ -229,4 +229,4 @@ _PSA_suiRec2() {
       { instruction: 'Saisir le couple (λ;μ), par exemple (2;-1).' });
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L1-SUI"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["L1-SUI"] = "b74c2e";

@@ -570,3 +570,4 @@ _g3Dash(x1, y1, x2, y2, color = this._G3_C2, w = 1.8) {
     }
 });
 })();
+(window.MathsCommuns = window.MathsCommuns || {})["tale"] = "ee67ee";

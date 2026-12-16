@@ -492,4 +492,4 @@ G._6X_add('6M2', 3, function () {
   });
 const Hr = m => G._6mHour(m), D = m => G._6mDur(m);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["6M2"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["6M2"] = "e3afbc";

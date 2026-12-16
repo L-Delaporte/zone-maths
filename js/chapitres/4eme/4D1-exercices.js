@@ -575,4 +575,4 @@ _h5_ln(x1, y1, x2, y2, o = {}) {
     return `<line x1="${(+x1).toFixed(1)}" y1="${(+y1).toFixed(1)}" x2="${(+x2).toFixed(1)}" y2="${(+y2).toFixed(1)}" stroke="${o.stroke || 'var(--text-main, #334155)'}" stroke-width="${o.w || 1.6}"${o.dash ? ` stroke-dasharray="${o.dash}"` : ''}/>`;
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["4D1"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["4D1"] = "004ebf";

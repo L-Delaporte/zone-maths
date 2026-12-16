@@ -560,3 +560,4 @@ window.MathsLyceeGenerators._LYX = Object.assign({
     return window.MathsGenUtils[name](...args);
   };
 });
+(window.MathsCommuns = window.MathsCommuns || {})["2nde"] = "33ad7c";

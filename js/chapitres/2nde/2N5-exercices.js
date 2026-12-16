@@ -277,4 +277,4 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 '2N5': { 3: ['_x2N5init'] }
 }, window.MathsLyceeGenerators._LYX);
-(window.MathsChapitres = window.MathsChapitres || {})["2N5"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["2N5"] = "33ad7c";

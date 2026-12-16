@@ -222,4 +222,4 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 '1G3': { 1: ['_x1G3cos'], 4: ['_x1G3proj'] }
 }, window.MathsLyceeGenerators._LYX);
-(window.MathsChapitres = window.MathsChapitres || {})["1G3"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["1G3"] = "c59910";

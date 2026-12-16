@@ -698,4 +698,4 @@ _h3a_origN2bis(tier = 1, mastery = 0) {
     }
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["N2bis"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["N2bis"] = "16bca6";

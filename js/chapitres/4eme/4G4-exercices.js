@@ -599,4 +599,4 @@ _h4_fams4G4b(t) {
     return T[t];
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["4G4"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["4G4"] = "004ebf";

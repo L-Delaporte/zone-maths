@@ -422,4 +422,4 @@ G._6X_add('6N3', 4, function () {
   });
 G._6X_origWeight('6N3', 4, 3);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["6N3"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["6N3"] = "e3afbc";

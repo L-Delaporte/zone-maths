@@ -488,3 +488,4 @@ mutateExercise(base, tier) {
     return exo;
   }
 });
+(window.MathsCommuns = window.MathsCommuns || {})["L3"] = "ea8663";

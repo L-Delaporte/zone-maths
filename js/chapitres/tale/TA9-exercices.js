@@ -476,4 +476,4 @@ reg('TA9', 2, '_g3TA9nb');
 reg('TA9', 3, '_g3TA9zer');
 reg('TA9', 4, '_g3TA9expr');
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TA9"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["TA9"] = "ee67ee";

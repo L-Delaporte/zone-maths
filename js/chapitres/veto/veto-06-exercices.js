@@ -1005,4 +1005,4 @@ Object.keys(SOURCES).forEach((id) => {
   });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["veto-06"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["veto-06"] = "d0de9a";

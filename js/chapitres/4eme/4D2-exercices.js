@@ -583,4 +583,4 @@ _h5_pval(s) {
     return a / (b || 1);
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["4D2"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["4D2"] = "004ebf";

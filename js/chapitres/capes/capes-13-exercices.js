@@ -95,4 +95,4 @@ gen_capes_13(t) {
       `$p_{n+1} = ${this.dec((r - s) / 100)}\\,p_n + ${pc(s)}$. La suite est arithmético-géométrique de coefficient compris strictement entre $-1$ et $1$ ; sa limite vérifie $\\ell = ${this.dec((r - s) / 100)}\\,\\ell + ${pc(s)}$, d'où $\\ell = \\frac{${pc(s)}}{${this.dec((100 - r + s) / 100)}} = ${this.frac(s, 100 - r + s)}$.`);
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["capes-13"] = true;
+(window.MathsChapitres = window.MathsChapitres || {})["capes-13"] = "263852";
