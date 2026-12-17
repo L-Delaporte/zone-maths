@@ -653,6 +653,23 @@ window.MathsGenerators = {
     return q;
   },
 
+  /**
+   * Exercice à réponse saisie d'un chapitre et d'un palier, portant ce titre (destructeur de lacunes) ; null à défaut.
+   * Ni les tirages écartés ni l'énoncé retenu n'entrent dans l'historique des énoncés récents.
+   */
+  pickByTitle(chapterId, tier, title, tries = 600) {
+    const prev = this._noRecentSave;
+    this._noRecentSave = true;
+    try {
+      for (let k = 0; k < tries; k++) {
+        let q = null;
+        try { q = this.generateForChapter(chapterId, tier); } catch (e) { q = null; }
+        if (q && q.title === title && q.type === 'exact') return q;
+      }
+    } finally { this._noRecentSave = prev; }
+    return null;
+  },
+
   _pickRitualCandidate(chapterId, tier = 1, used = null) {
     const candidates = [];
     const tryTier = (t, tries) => {
