@@ -157,6 +157,7 @@ Une nouvelle banque de DS suit un format unique : un objet indenté par exercice
 
 - Français : virgule décimale `{,}` en mode math, intervalles `]a ; b[`, espace avant `;`, `:`, `?` et `!`.
 - Contenus originaux, sans reprise ni mention de sites tiers.
+- Exercices en plein écran : classe `exo-focus` sur `<body>` (`setExerciseFocus`, `js/app/training.js`), doublée du plein écran du navigateur sauf sur iPad et iPhone.
 - Scratch seul au collège, Python au lycée. Pas de QCM dans les DS.
 - Factorisation toujours complète (`answerType` `factorisation`). Cos, sin et tan en fraction exacte ; seuls les longueurs et les angles s'arrondissent.
 - Paliers à 6/8 ou 7/8 avec indice ; Grand Maître sans erreur ni indice.

@@ -1124,6 +1124,20 @@ window.MathsAdaptiveEngine = {
     return count >= n && count <= 2 * n;
   },
 
+  /**
+   * Un n-uplet saisi là où un seul nombre est attendu ? Jugé sur l'écriture seule, pas sur les valeurs.
+   * « (3,5) » peut être un décimal : sans « ; », seulement si l'énoncé parle de coordonnées.
+   */
+  _tupleForNumber(userAnswer, expectedList, statement) {
+    const s = String(userAnswer);
+    if (!expectedList.every((e) => /^[-+\d./√π^*()]+$/.test(this._normalizeMath(e)))) return false;
+    if (!s.includes(';') && !(/^[^\d]*\(.*,.*\)\s*$/.test(s) && /coordonnées|abscisse|ordonnée/i.test(String(statement || '')))) return false;
+    return [2, 3].some((n) => {
+      const parts = this._readUserTuple(s, n);
+      return !!parts && parts.every((p) => !!this.parseMathExpression(this._stripDecorations(this._normalizeMath(p))));
+    });
+  },
+
   /** Prépare une saisie pour l'analyseur d'expressions (symboles unifiés), ou null si trop longue */
   _prepMathExpr(input) {
     let s = String(input).trim();
@@ -1496,6 +1510,8 @@ window.MathsAdaptiveEngine = {
     // Réponse attendue = un nombre, mais l'élève a saisi une expression en x (ex. toute la factorisation
     // alors qu'on demande la valeur de m) : conseil sans pénalité.
     if (!advice && /x/i.test(String(userAnswer)) && !expectedList.some((e) => /[a-z]/i.test(String(e)))) advice = 'onlyValue';
+    // Réponse attendue = un nombre, mais l'élève a saisi un couple ou un triplet (toutes les coordonnées au lieu de l'abscisse)
+    if (!advice && this._tupleForNumber(userAnswer, expectedList, exercise.statement)) advice = 'oneNumber';
     return { correct: false, advice };
   },
 
@@ -1851,6 +1867,8 @@ window.MathsAdaptiveEngine = {
       'La forme canonique s\'écrit $a(x - \\alpha)^2 + \\beta$, par exemple $2(x - 3)^2 - 5$ : un seul carré, dont la parenthèse est $x - \\alpha$, et un nombre.'],
     tuple: ['Je n\'arrive pas à séparer tes nombres !',
       'Mets un point-virgule entre eux, par exemple (3 ; 5) ou (1,5 ; -2). Les espaces sont facultatifs.'],
+    oneNumber: ['On attend un seul nombre !',
+      'Relis la question : elle demande une seule valeur (par exemple seulement l\'abscisse, ou seulement l\'ordonnée), pas toutes les coordonnées.'],
     onlyValue: ['On attend seulement la valeur demandée, pas une expression !',
       'Relis la question : elle demande un nombre (par exemple la valeur de $m$ ou de $p$). Repère-le dans ta forme factorisée et saisis-le seul.'],
     exact: ['Ta réponse est une valeur approchée : on attend la valeur exacte !',

@@ -565,6 +565,49 @@ async function step(label, fn) {
     return `${roles} cartes focusables`;
   });
 
+  await step('Exercices en plein écran : tablettes et téléphone, sortie par le bouton, par Échap et par un onglet', async () => {
+    const out = [];
+    const on = `document.body.classList.contains('exo-focus')`;
+    for (const [w, h, name] of [[1024, 690, 'tablette_paysage'], [768, 950, 'tablette_portrait'], [390, 760, 'telephone']]) {
+      await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true });
+      await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+      await goto(BASE + 'index.html?chapitre=G6');
+      await waitFor(`${statementOf}.length > 5`);
+      const top = `Math.round(document.getElementById('exercise-statement-box').getBoundingClientRect().top)`;
+      const before = await evaluate(top);
+      // Vrai clic : le navigateur refuse son plein écran à un clic simulé par script
+      const click = async () => {
+        const [x, y] = JSON.parse(await evaluate(`(() => { const b = document.getElementById('btn-exo-focus'); b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return JSON.stringify([r.x + r.width / 2, r.y + r.height / 2]); })()`));
+        await send('Page.bringToFront');
+        for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+      };
+      if (!await evaluate(`document.getElementById('btn-exo-focus').getClientRects().length > 0`)) throw new Error('bouton invisible : ' + name);
+      await shot('plein_ecran_avant_' + name, w, h, true);
+      await click();
+      await waitFor(`${on} && !!document.fullscreenElement`);
+      await sleep(300);
+      const state = JSON.parse(await evaluate(`JSON.stringify({ top: ${top}, header: document.querySelector('.app-header').getClientRects().length, over: document.documentElement.scrollWidth - innerWidth, quit: (r => r.width > 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight)(document.getElementById('btn-exo-focus').getBoundingClientRect()) })`));
+      await shot('plein_ecran_' + name, w, h, true);
+      if (state.header || state.over > 0 || !state.quit || state.top >= before || state.top > h * 0.4) throw new Error(name + ' : ' + JSON.stringify({ before, ...state }));
+      await evaluate(`window.MathsAdaptiveEngine.nextExercise(); window.MathsApp.renderTrainingView(); true`);
+      if (!await evaluate(on)) throw new Error('mode perdu à la question suivante');
+      await click();
+      await waitFor(`!${on} && !document.fullscreenElement`); await sleep(500);
+      await click();
+      await waitFor(`${on} && !!document.fullscreenElement`);
+      await evaluate(`document.exitFullscreen(); true`);
+      await waitFor(`!${on}`); await sleep(500);
+      out.push(`${name} : énoncé à ${state.top} px au lieu de ${before}`);
+    }
+    await evaluate(`window.MathsApp.setExerciseFocus(true); window.MathsApp.switchTab('course'); true`);
+    if (await evaluate(on)) throw new Error('mode resté actif dans le cours');
+    await evaluate(`window.MathsApp.switchTab('train'); window.MathsApp.setExerciseFocus(true); document.activeElement.blur(); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); true`);
+    if (await evaluate(on)) throw new Error('Échap sans effet');
+    await send('Emulation.setTouchEmulationEnabled', { enabled: false });
+    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    return out.join(' ; ');
+  });
+
   await step('Modale + Échap + retour du focus', async () => {
     await evaluate(`window.MathsApp.showModeExplainer('adaptive'); true`);
     await sleep(300);

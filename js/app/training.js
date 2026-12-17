@@ -6,6 +6,40 @@ Object.assign(window.MathsApp, {
   // =========================================================================
   // 1. ESPACE ENTRAÎNEMENT ADAPTATIF (ZONE OPTIMALE / ZPD)
   // =========================================================================
+  /**
+   * Exercices en plein écran : en-tête, bannière du chapitre, onglets et pied de page masqués (classe exo-focus
+   * sur <body>, css/style.css), plus le plein écran du navigateur quand il existe.
+   * Sur iPad, la classe seule : Safari quitte son plein écran ou affiche un avertissement dès qu'on tape au clavier.
+   */
+  setExerciseFocus(on) {
+    if (document.body.classList.contains('exo-focus') === on) return;
+    document.body.classList.toggle('exo-focus', on);
+    const btn = document.getElementById('btn-exo-focus');
+    if (btn) {
+      btn.innerHTML = on ? '✕ <span>Quitter</span>' : '⛶ <span>Plein écran</span>';
+      btn.setAttribute('aria-label', on ? 'Quitter le plein écran' : 'Plein écran');
+      btn.title = on ? 'Quitter le plein écran' : 'N\'afficher que les exercices, sur tout l\'écran';
+    }
+    const active = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+    if (!this._exoFocusBound) {
+      this._exoFocusBound = true;
+      // Sortie décidée par le navigateur (Échap, geste retour) : la page reprend son affichage normal
+      const sync = () => { if (!active()) this.setExerciseFocus(false); };
+      document.addEventListener('fullscreenchange', sync);
+      document.addEventListener('webkitfullscreenchange', sync);
+    }
+    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    const root = document.documentElement;
+    const call = on ? (!ios && !active() && (root.requestFullscreen || root.webkitRequestFullscreen))
+      : (active() && (document.exitFullscreen || document.webkitExitFullscreen));
+    if (call) Promise.resolve(call.call(on ? root : document)).catch(() => {});
+    window.scrollTo(0, 0);
+  },
+
+  toggleExerciseFocus() {
+    this.setExerciseFocus(!document.body.classList.contains('exo-focus'));
+  },
+
   renderTrainingView() {
     const engine = window.MathsAdaptiveEngine;
     const activeChapLevel = this.getCurrentChapterLevel();

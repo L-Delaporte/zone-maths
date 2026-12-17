@@ -18,7 +18,7 @@
  * NE PAS éditer à la main la liste ci-dessous ni CACHE_NAME : lancer `node scripts/build_versions.js`.
  */
 
-const CACHE_NAME = 'etabli-des-maths-84de17e89d';
+const CACHE_NAME = 'etabli-des-maths-ac6b64eb44';
 const RESOURCES_CACHE = 'etabli-des-maths-ressources';
 const PAGES_CACHE = 'etabli-des-maths-pages';
 const MAX_PAGES = 200;
@@ -38,7 +38,7 @@ const PRECACHE_URLS = [
   './js/proofEngine.js?v=4b12396949',
   './js/eventDelegation.js?v=324576ed13',
   './vendor/katex/katex.min.css?v=1be2fd298c',
-  './css/style.css?v=f16b0c25da',
+  './css/style.css?v=163860080c',
   './css/sheets.css?v=1f1346a799',
   './js/themeInit.js?v=2ec116dc54',
   './vendor/katex/katex.min.js?v=6d481709e3',
@@ -59,13 +59,13 @@ const PRECACHE_URLS = [
   './js/mathRenderer.js?v=d5ac96b9ad',
   './js/geometryFigures.js?v=d069af3233',
   './js/scratchRenderer.js?v=8224bc1173',
-  './js/adaptiveEngine.js?v=a07097e675',
+  './js/adaptiveEngine.js?v=bcc1df7f39',
   './js/generatorsCore.js?v=b644d8e51f',
   './js/dataLoader.js?v=97f5ff6421',
-  './js/app.js?v=d5dd1611fe',
-  './js/app/home.js?v=a340f76d82',
+  './js/app.js?v=a62ca3b003',
+  './js/app/home.js?v=481e6c7d74',
   './js/app/tools.js?v=442e36b518',
-  './js/app/training.js?v=270a64a500',
+  './js/app/training.js?v=bb05c19b9a',
   './js/app/course.js?v=90808334bd',
   './js/app/sheets.js?v=943b4b3587',
   './js/app/defi.js?v=d2a632015d',

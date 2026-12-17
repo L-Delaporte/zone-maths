@@ -222,6 +222,15 @@ for (const u of ['(3 -5)', '3,-5', '(3 ; -5', '(3 7)', '8,2', '(0,5,3)']) {
   check(`séparation illisible ${JSON.stringify(u)}`, !r.correct && r.advice === 'tuple', true);
 }
 
+// Coordonnées entières au lieu d'un seul nombre : conseil sans pénalité, valeurs justes ou non
+for (const [u, st] of [['(3 ; -5)', 'Quelle est l\'ordonnée de ce point ?'], ['(3;9)', ''], ['(3, -5)', 'Le point M a pour coordonnées…'], ['M(1;2;3)', '']]) {
+  const r = E.analyzeAnswer(u, { type: 'exact', answer: '-5', statement: st });
+  check(`un seul nombre attendu ${JSON.stringify(u)}`, !r.correct && r.advice === 'oneNumber', true);
+}
+for (const [u, a] of [['3', '-5'], ['3,5', '-5'], ['(3,5)', '-5'], ['(3;4)', 'aucune'], ['(3;4)', '(3;5)']]) {
+  check(`pas de conseil « un seul nombre » ${JSON.stringify(u)} pour ${a}`, E.analyzeAnswer(u, { type: 'exact', answer: a, statement: '' }).advice === 'oneNumber', false);
+}
+
 check('QCM bon indice', E.validateAnswer(2, { type: 'mcq', options: ['a', 'b', 'c'], correctIndex: 2 }), true);
 check('QCM mauvais indice', E.validateAnswer(0, { type: 'mcq', options: ['a', 'b', 'c'], correctIndex: 2 }), false);
 

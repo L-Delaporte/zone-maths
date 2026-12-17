@@ -6159,9 +6159,13 @@ html[data-deep-link] .app-footer { display: none; }
   }
 
   /* important : prime sur le style inline posé par le JS */
-  .tier-right-actions {
+  .tier-right-actions > :not(#btn-exo-focus) {
     display: none !important;
   }
+  #btn-exo-focus { white-space: nowrap; min-height: 32px; }
+  .tier-selector-row { flex-wrap: nowrap; }
+  .tier-left-group { position: relative; min-width: 0; flex: 1; overflow-x: auto; scrollbar-width: none; }
+  .tier-pills-group { flex-wrap: nowrap; }
 
   /* =========================================================================
      L'EXERCICE EN HÉROS : MISE EN AVANT VISUELLE MAXIMALE
@@ -10987,4 +10991,29 @@ html[data-season="noel"]:not([data-simple]) .season-banner-btn { text-shadow: no
     font-size: clamp(1.05rem, 5vw, 1.9rem);
   }
   html[data-season="noel"]:not([data-simple]) .season-banner-sub { margin: 0; padding: 0.6rem 1rem 0.75rem; }
+}
+
+/* Exercices en plein écran (MathsApp.setExerciseFocus) : il ne reste que les paliers et l'exercice */
+@media screen {
+  body.exo-focus > :is(.app-header, .app-footer, .mobile-chapter-trigger-bar, .pwa-install-banner),
+  body.exo-focus :is(.sidebar-chapters, .chapter-hero-banner, .tabs-navigation-bar, .voie-switch, .concours-notice),
+  body.exo-focus .tier-right-actions > :not(#btn-exo-focus) { display: none !important; }
+  body.exo-focus .app-container { display: block; max-width: 1200px; padding: 0.6rem; }
+  body.exo-focus .adaptive-control-panel { margin-bottom: 0.6rem; padding: 0.5rem 0.8rem; }
+  body.exo-focus .exercise-workspace-box { gap: 0.8rem; padding: 1rem; }
+  /* Une seule ligne : paliers à gauche (défilables au besoin), « Quitter » toujours visible à droite */
+  body.exo-focus .tier-selector-row { flex-wrap: nowrap; }
+  body.exo-focus .tier-left-group { position: relative; min-width: 0; flex: 1; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  body.exo-focus .tier-pills-group { flex-wrap: nowrap; }
+  body.exo-focus .tier-pill-btn, body.exo-focus #btn-exo-focus { flex-shrink: 0; white-space: nowrap; }
+  body.exo-focus #btn-exo-focus { min-height: 40px; }
+}
+/* Téléphone : l'icône seule, pour laisser la place aux paliers */
+@media screen and (max-width: 480px) {
+  #btn-exo-focus span { display: none; }
+  #btn-exo-focus { min-width: 40px; min-height: 36px; justify-content: center; }
+}
+/* Écran tactile : les raccourcis clavier ne servent pas, la place oui */
+@media screen and (pointer: coarse) {
+  body.exo-focus .kbd-hint { display: none !important; }
 }

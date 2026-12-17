@@ -1257,6 +1257,11 @@ window.MathsApp = {
       const openModal = Array.from(document.querySelectorAll('.modal-overlay')).some(m => m.style.display !== 'none' && m.getClientRects().length > 0);
       if (openModal) return;
 
+      if (e.key === 'Escape' && document.body.classList.contains('exo-focus')) {
+        this.setExerciseFocus(false);
+        return;
+      }
+
       // Ne pas intercepter la saisie dans un champ autre que la réponse de l'exercice (recherche…)
       if (isInputField && !isAnswerField) return;
 
@@ -1675,6 +1680,7 @@ window.MathsApp = {
 
   /** Onglet affiché, sans toucher à son contenu. */
   setTab(tabName) {
+    if (tabName !== 'train') this.setExerciseFocus(false);
     this.currentTab = tabName;
     document.querySelectorAll('.tab-btn').forEach(btn => {
       const on = btn.dataset.tab === tabName;

@@ -360,6 +360,7 @@ Object.assign(window.MathsApp, {
   },
 
   showHomeView() {
+    this.setExerciseFocus(false);
     document.documentElement.removeAttribute('data-deep-link');
     this.syncUrl({});
     this.isHomeView = true;
