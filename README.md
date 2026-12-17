@@ -118,20 +118,22 @@ Le palier spécial est un mode à part : il ne modifie ni la maîtrise, ni les p
 
 ## Destructeur de lacunes
 
-L'élève (5e à 2de) donne sa classe, le site teste les compétences des années précédentes, répare une lacune à la fois, puis vérifie à J+3, J+10 et J+30. Lien direct : `?mode=lacunes`.
+L'élève (de la 5e à la L3, aux concours et aux prépas) donne sa classe, le site teste les compétences des années précédentes, répare une lacune à la fois, puis vérifie à J+3, J+10 et J+30. Lien direct : `?mode=lacunes`.
 
 | Emplacement | Rôle |
 | --- | --- |
-| `js/data/lacunes.js` (`MATHS_LACUNES`) | carte des 80 compétences : classe, prérequis, exercices, rappel de cours |
+| `js/data/lacunes.js`, puis `lacunes_lycee.js` et `lacunes_licence.js` (`MATHS_LACUNES`) | carte des 230 compétences (80 du collège, 105 du lycée, 45 de L1 et L2) : classe, prérequis, exercices, rappel de cours |
 | `js/lacunesEngine.js` (`MathsLacunes`) | règles, sans écran ni horloge : choix des questions, classement, réparations, contrôles |
 | `js/lacunesUi.js` (`MathsLacunesUi`) | écrans, dans la fenêtre `#lacunes-modal` |
 | `data.lacunes` (`_normalizeLacunes`, `js/storage.js`) | test en cours, acquis, réparations, lacunes détruites |
-| `scripts/tests/test_lacunes.js` | carte, tirage de chaque titre, règles, effet sur les chapitres, 10 000 élèves simulés (`--details`) |
+| `scripts/tests/test_lacunes.js` | carte, tirage de chaque titre, règles, effet sur les chapitres, 30 000 élèves simulés (`--details`) |
 
 - **Compétence** : `id` (définitif, il est dans la progression des élèves), `domain`, `level`, `label`, `requires`, `sources` (`[chapitre, palier, ...titres]`), puis `method` (`[chapitre, début du titre]`) ou `reminder` (`{ example, steps }`), `guess?`.
 - **`requires`** : seulement ce que l'exercice fait réellement utiliser. Réussir la compétence suffit à en déduire que ses prérequis sont acquis.
 - **`sources`** : titres d'exercices générés à réponse saisie. Renommer un exercice cité ici fait échouer `test_lacunes.js`.
 - **Ce qui compte dans les chapitres** : seulement les questions faites seul d'une réparation, justes ou fausses (`recordRepairAnswer`, même règle que l'entraînement par `recordTrace`). Le test, les questions guidées et les contrôles ne comptent pas.
+- **Classes** (`CLASSES`, `AS`, `js/lacunesEngine.js`) : chaque classe reprend les acquis des niveaux précédents. Les 1res tronc commun et techno sont traitées comme la 1re, le CRPE revoit le collège, la prépa santé, le PASS et le véto vont jusqu'à la Terminale, le CAPES jusqu'à la L2. À partir de la 1re, les domaines sont rangés par cycle, avec un bilan par cycle.
+- **Option** (`only` d'un domaine) : « Maths expertes » n'est proposé qu'en L1, L2, L3 et CAPES, jamais dans un bilan.
 - **Seuils** (`MAX_DOMAIN`, `MAX_MORE`, `MAX_ALL`, `NEEDED`, `WINDOW`, `DELAYS`) : en tête de `js/lacunesEngine.js`.
 
 ## Identifiants

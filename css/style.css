@@ -11047,12 +11047,23 @@ html[data-season="noel"]:not([data-simple]) .season-banner-btn { text-shadow: no
 
 .lac-field { border: 0; padding: 0; margin: 0; }
 .lac-field legend { padding: 0; margin-bottom: 0.5rem; font-weight: 700; color: var(--text-main); }
-.lac-pills { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.5rem; max-width: 460px; }
+.lac-pills { display: flex; align-items: center; gap: 0.4rem; }
+.lac-pills-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.lac-class > summary small { margin-left: 0.6rem; font-weight: 600; color: var(--primary-text); text-decoration: underline; }
+.lac-pills + .lac-pills { margin-top: 0.45rem; }
+.lac-pills-lbl { flex: 0 0 5.6rem; font-size: 0.85rem; color: var(--text-muted); }
 .lac-pill {
-  min-height: 44px; border: 1px solid var(--input-border); border-radius: var(--radius-md); background: var(--bg-surface);
+  min-height: 44px; min-width: 52px; padding: 0 0.75rem; border: 1px solid var(--input-border); border-radius: var(--radius-md); background: var(--bg-surface);
   color: var(--text-main); font: inherit; font-weight: 700; cursor: pointer;
 }
 .lac-pill[aria-pressed="true"] { background: var(--primary-fill); border-color: var(--primary-fill); color: #fff; }
+.lac-cycle > summary {
+  display: flex; align-items: center; min-height: 44px; font-weight: 800; color: var(--text-main); cursor: pointer;
+}
+.lac-cycle > summary::before { content: '▸'; width: 1.2rem; }
+.lac-cycle[open] > summary::before { content: '▾'; }
+.lac-cycle > summary::-webkit-details-marker { display: none; }
+.lac-cycle > .lac-actions { margin-top: 0.6rem; }
 .lac-domains { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
 .lac-domain {
   display: flex; align-items: center; gap: 0.75rem; min-height: 60px; padding: 0.6rem 0.9rem; text-align: left;
@@ -11106,6 +11117,8 @@ html[data-season="noel"]:not([data-simple]) .season-banner-btn { text-shadow: no
   .lac-title { font-size: 1.15rem; }
 }
 @media (max-width: 520px) {
+  .lac-pills { flex-direction: column; align-items: flex-start; }
+  .lac-pills-lbl { flex-basis: auto; }
   .lac-domains { grid-template-columns: 1fr; gap: 0.45rem; }
   .lac-domain { min-height: 52px; padding: 0.4rem 0.8rem; }
   .lac-next { flex-wrap: wrap; }

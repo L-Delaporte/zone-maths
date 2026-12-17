@@ -17,7 +17,7 @@ const { loadSiteData } = require('./load_site');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DETAILS = process.argv.includes('--details');
-const PUPILS = 10000;
+const PUPILS = 30000;
 const SLIP = 0.10; // étourderie
 const GUESS = 0.02; // bonne réponse au hasard, réponse à saisir
 const GUESS_FEW = 0.40; // quand la réponse est l'un des nombres de l'énoncé
@@ -33,9 +33,12 @@ const run = (file) => vm.runInContext(fs.readFileSync(path.join(ROOT, file), 'ut
 const page = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const bundles = JSON.parse(page.match(/<script[^>]*id="level-bundles"[^>]*>([\s\S]*?)<\/script>/)[1]);
 run('js/generatorsCore.js');
-[...new Set(['6eme', '5eme', '4eme', '3eme'].flatMap((l) => bundles[l] || []).map((u) => u.split('?')[0]))]
+run('js/adaptiveEngine.js');
+[...new Set(['6eme', '5eme', '4eme', '3eme', '2nde', '1ere', 'tale', 'L1', 'L2'].flatMap((l) => bundles[l] || []).map((u) => u.split('?')[0]))]
   .filter((f) => !f.startsWith('js/data/')).forEach(run);
 run('js/data/lacunes.js');
+run('js/data/lacunes_lycee.js');
+run('js/data/lacunes_licence.js');
 run('js/lacunesEngine.js');
 
 const L = win.MathsLacunes;
@@ -43,7 +46,10 @@ const map = win.MATHS_LACUNES;
 const chapters = {};
 vm.runInContext('MATHS_CHAPTERS', win).forEach((c) => { chapters[c.id] = c; });
 const courses = vm.runInContext('MATHS_COURSES', win);
-const rank = (level) => L.LEVELS.indexOf(level);
+const rank = (level) => L.rank(level);
+// Classes qui ont des années à rattraper, et tests qu'on leur propose
+const classes = L.classes().filter((c) => c !== '6eme');
+const scopesOf = (level) => L.domainsFor(level).concat(L.cyclesFor(level).length > 1 ? L.cyclesFor(level) : 'tout');
 
 // --------------------------------------------------------------------------- Carte
 const ids = map.skills.map((s) => s.id);
@@ -51,7 +57,7 @@ check(new Set(ids).size === ids.length, 'identifiant de compétence en double');
 map.skills.forEach((s) => {
   check(/^[a-z]+(-[a-z]+)+$/.test(s.id), `${s.id} : identifiant hors convention`);
   check(map.domains[s.domain], `${s.id} : domaine inconnu`);
-  check(rank(s.level) >= 0 && rank(s.level) < rank('2nde'), `${s.id} : classe inattendue`);
+  check(rank(s.level) >= 0 && rank(s.level) < rank('L3'), `${s.id} : classe inattendue`);
   s.requires.forEach((r) => {
     check(ids.includes(r), `${s.id} : prérequis inconnu ${r}`);
     if (ids.includes(r)) check(rank(L.skill(r).level) <= rank(s.level), `${s.id} : le prérequis ${r} s'apprend plus tard`);
@@ -84,6 +90,7 @@ if (!errors.length) {
 // --------------------------------------------------------------------------- Exercices
 if (!errors.length) {
   const G = win.MathsGenerators;
+  const E0 = win.MathsAdaptiveEngine;
   // Nombre de tirages plutôt que durée : le bac à sable de Node est bien plus lent qu'un navigateur
   const generate = G.generateForChapter;
   let calls = 0;
@@ -96,6 +103,8 @@ if (!errors.length) {
       const q = G.withSeed(`lacunes-${title}-${k}`, () => G.pickByTitle(chapter, tier, title));
       if (!q) continue;
       drawn++;
+      // La réponse attendue, tapée telle quelle, doit être acceptée : sinon une bonne réponse deviendrait une lacune
+      check(E0.validateAnswer(String(q.answer), q), `${s.id} : réponse attendue refusée (${title} : ${q.answer})`);
       check(q.title === title && q.type === 'exact' && q.solution && String(q.answer) !== '', `${s.id} : exercice incomplet (${title})`);
     }
     if (calls / 10 > worst[0]) worst = [calls / 10, `${chapter} « ${title} »`];
@@ -132,10 +141,27 @@ if (!errors.length) {
   // Pause et reprise : même question après enregistrement
   const saved = T([['fra-quelconques', 'ko'], ['fra-quelconques', 'ok']]);
   check(L.nextSkill(JSON.parse(JSON.stringify(saved))) === L.nextSkill(saved), 'reprise après une pause');
-  L.LEVELS.slice(1).forEach((level) => {
+  classes.forEach((level) => {
     check(L.domainsFor(level).length >= 4, `${level} : trop peu de domaines proposés`);
-    L.domainsFor(level).concat('tout').forEach((scope) => check(L.nextSkill({ level, scope, answers: [] }), `${level}, ${scope} : aucune question`));
+    scopesOf(level).forEach((scope) => check(L.nextSkill({ level, scope, answers: [] }), `${level}, ${scope} : aucune question`));
   });
+}
+
+// --------------------------------------------------------------------------- Classes, cycles et option
+if (!errors.length) {
+  const top = (level) => Math.max(...L.pastSkills(level).map((s) => rank(s.level)));
+  [['crpe', '3eme'], ['1ere', '2nde'], ['1tc', '2nde'], ['1techno', '2nde'], ['tale', '1ere'], ['sante', 'tale'], ['pass', 'tale'], ['veto', 'tale'], ['L1', 'tale'], ['L2', 'L1'], ['L3', 'L2'], ['capes', 'L2']]
+    .forEach(([level, last]) => check(top(level) === rank(last), `${level} : doit revoir jusqu'à ${last}`));
+  ['sante', 'pass', 'veto', 'tale'].forEach((level) => check(!L.domainsFor(level).includes('expertes'), `${level} : option proposée`));
+  check(L.domainsFor('L1').includes('expertes'), 'L1 : option absente');
+  L.targets({ level: 'L1', scope: 'lycee', answers: [] }).forEach((id) => check(L.skill(id).domain !== 'expertes' && map.domains[L.skill(id).domain].cycle === 'lycee', `bilan du lycée : ${id}`));
+  check(L.cyclesFor('L3').join() === 'superieur,lycee,college' && L.cyclesFor('crpe').join() === 'college', 'cycles proposés');
+  check(L.limit({ scope: 'lycee' }) === L.MAX_ALL && !L.canContinue({ level: 'L1', scope: 'lycee', answers: [] }), 'bilan d\'un cycle : 25 questions');
+  // Une lacune de lycée fait descendre jusqu'au collège
+  const down = { level: 'tale', scope: 'algebre', answers: [{ s: 'alg-equation', r: 'idk' }] };
+  const seen = [];
+  for (let id = L.nextSkill(down); id; id = L.nextSkill(down)) { seen.push(id); down.answers.push({ s: id, r: 'idk' }); }
+  check(seen.includes('lit-equation-double') || seen.includes('lit-equation'), `pas de descente au collège : ${seen.join()}`);
 }
 
 // --------------------------------------------------------------------------- Carnet, réparations et contrôles
@@ -263,8 +289,8 @@ if (!errors.length) {
   const add = (key, field, n = 1) => { (stats[key] = stats[key] || {})[field] = ((stats[key] || {})[field] || 0) + n; };
 
   for (let i = 0; i < PUPILS; i++) {
-    const level = L.LEVELS[1 + (i % 4)];
-    const scopes = L.domainsFor(level).concat('tout', 'tout');
+    const level = classes[i % classes.length];
+    const scopes = scopesOf(level).concat(L.cyclesFor(level).length > 1 ? L.cyclesFor(level)[0] : 'tout');
     const scope = scopes[Math.floor(random() * scopes.length)];
     const strength = 0.35 + 0.6 * random(); // de l'élève très en difficulté à l'élève solide
     const knows = {};
@@ -283,7 +309,7 @@ if (!errors.length) {
       test.answers.push({ s: id, r });
     }
     const states = L.states(test);
-    const keys = ['total', scope === 'tout' ? 'bilan complet' : 'un domaine', `${level} ${scope}`];
+    const keys = ['total', L.isWide(scope) ? 'bilan complet' : 'un domaine', `${level} ${scope}`];
     keys.forEach((key) => { add(key, 'pupils'); add(key, 'questions', test.answers.length); });
     if (test.answers.length > L.limit(test)) errors.push('limite de questions dépassée');
     L.targets(test).forEach((id) => {

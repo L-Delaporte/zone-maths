@@ -1,6 +1,6 @@
 /**
  * Destructeur de lacunes : écrans (test, carte des acquis, réparation, contrôles espacés).
- * Chargé à la première ouverture, après js/data/lacunes.js (carte) et js/lacunesEngine.js (règles).
+ * Chargé à la première ouverture, après js/data/lacunes*.js (carte) et js/lacunesEngine.js (règles).
  *
  * Règles de comptage :
  *  - le test, les questions guidées et les contrôles ne laissent aucune trace dans les chapitres ;
@@ -23,7 +23,10 @@ window.MathsLacunesUi = {
   book() { return window.MathsStorage.getLacunes(); },
   update(fn) { return window.MathsStorage.updateLacunes(fn); },
   levelLabel(level) { return this.app.LEVEL_SHORT_LABELS[level] || level; },
-  domain(id) { return window.MATHS_LACUNES.domains[id] || { label: 'Bilan complet', icon: '🧭' }; },
+  SCOPES: { tout: 'Bilan complet', college: 'Bilan du collège', lycee: 'Bilan du lycée', superieur: 'Bilan de la licence' },
+  CYCLES: { college: 'Collège', lycee: 'Lycée', superieur: 'Supérieur' },
+  /** Domaine, ou bilan de plusieurs domaines. */
+  domain(id) { return window.MATHS_LACUNES.domains[id] || { label: this.SCOPES[id] || this.SCOPES.tout, icon: '🧭' }; },
   html(text) { return window.MathsRenderer.markdownToHtml(text); },
   esc(text) { return this.app.escapeHtml(text); },
   /** Libellé d'une compétence, avec les espaces insécables françaises. */
@@ -37,8 +40,7 @@ window.MathsLacunesUi = {
   open() {
     const book = this.book();
     const current = this.app.currentLevel;
-    const older = ['1ere', '1tc', '1techno', 'tale'].includes(current) ? '2nde' : null;
-    this._level = this.L.LEVELS.includes(book.level) ? book.level : this.L.LEVELS.includes(current) ? current : older;
+    this._level = [book.level, current].find((l) => this.L.classes().includes(l)) || null;
     document.getElementById('lacunes-modal').style.display = 'flex';
     this.home();
   },
@@ -113,25 +115,27 @@ window.MathsLacunesUi = {
       ...repairs.slice(0, 1).map((id) => next('🛠️', 'Réparation en cours', this.label(id), this.btn('Continuer', 'repair', [id], due.length || test ? 'btn-secondary' : 'btn-primary')))
     ].join('');
 
-    const pills = L.LEVELS.map((l) => `<button type="button" class="lac-pill" aria-pressed="${l === level}"
-      data-click="MathsLacunesUi.setLevel" data-args='["${l}"]'>${this.levelLabel(l)}</button>`).join('');
+    const pills = Object.keys(L.CLASSES).map((c) => `<div class="lac-pills" role="group" aria-label="${this.CYCLES[c]}">
+      <span class="lac-pills-lbl" aria-hidden="true">${this.CYCLES[c]}</span><div class="lac-pills-row">${L.CLASSES[c].map((l) => `<button type="button" class="lac-pill" aria-pressed="${l === level}"
+      data-click="MathsLacunesUi.setLevel" data-args='["${l}"]'>${this.levelLabel(l)}</button>`).join('')}</div></div>`).join('');
 
     this.show(`
       <h3 class="lac-title">Trouve ce qui te manque des années précédentes, et répare-le</h3>
       ${resume}
-      <fieldset class="lac-field"><legend>Je suis en…</legend><div class="lac-pills">${pills}</div></fieldset>
+      ${level ? `<details class="lac-cycle lac-class"><summary>Ma classe : ${this.levelLabel(level)} <small>Changer</small></summary>${pills}</details>`
+        : `<fieldset class="lac-field"><legend>Ma classe ou ma formation</legend>${pills}</fieldset>`}
       ${this._homeChoices(book, level)}`);
   },
 
   _homeChoices(book, level) {
     const { L } = this;
-    if (!level) return '<p class="lac-text">Choisis ta classe pour commencer. Au-delà de la Seconde, choisis 2de : tu reverras tout le collège.</p>';
+    if (!level) return '<p class="lac-text">Choisis ta classe ou ta formation pour commencer.</p>';
     if (level === '6eme') {
       return `<p class="lac-text">En 6e, tu commences tout juste le collège : il n'y a pas encore d'année à rattraper ici. Les chapitres de 6e repartent des bases, palier par palier.</p>
         <div class="lac-actions">${this.btn('Ouvrir les chapitres de 6e', 'goToSixth')}</div>`;
     }
     const st = L.profile(book, level);
-    const cards = L.domainsFor(level).map((d) => {
+    const card = (d) => {
       const states = L.pastSkills(level).filter((s) => s.domain === d).map((s) => st[s.id].state);
       const count = (...k) => states.filter((x) => k.includes(x)).length;
       const gaps = count('lacune', 'fragile');
@@ -141,13 +145,22 @@ window.MathsLacunesUi = {
           : [`${count('acquis', 'reparee', 'detruite')} sur ${states.length} acquises`, gaps ? `${gaps} à réparer` : ''].filter(Boolean).join(' · ');
       return `<button type="button" class="lac-domain" data-click="MathsLacunesUi.openScope" data-args='["${d}"]'>
         <span aria-hidden="true">${this.domain(d).icon}</span><span><strong>${this.domain(d).label}</strong><small>${sub}</small></span></button>`;
-    }).join('');
+    };
+    const cycles = L.cyclesFor(level);
+    const wide = cycles.length > 1; // à partir de la 1re : un bilan par cycle, le plus récent déplié
+    const bilan = (c) => this.btn(`🧭 ${this.SCOPES[wide ? c : 'tout']} (${L.MAX_ALL} questions au plus)`, 'startTest', [wide ? c : 'tout'], 'btn-secondary');
+    const block = (c) => {
+      const own = L.domainsFor(level).filter((d) => window.MATHS_LACUNES.domains[d].cycle === c);
+      return `<div class="lac-domains">${own.map(card).join('')}</div>${wide ? `<div class="lac-actions">${bilan(c)}</div>` : ''}`;
+    };
+    const groups = cycles.map((c, i) => (!wide ? block(c) : `<details class="lac-cycle" ${i ? '' : 'open'}>
+      <summary>${this.CYCLES[c]}</summary>${block(c)}</details>`)).join('');
     const seen = Object.values(st).some((x) => x.rec);
     return `
-      <p class="lac-text">Choisis un domaine, ou fais le bilan complet. Ni note, ni chronomètre, et rien ne compte dans tes chapitres. Réponds sans aide ; si tu ne sais pas, dis-le : c'est plus utile que de deviner.</p>
-      <div class="lac-domains">${cards}</div>
+      <p class="lac-text">Choisis un domaine, ou fais un bilan. Ni note, ni chronomètre, et rien ne compte dans tes chapitres. Réponds sans aide ; si tu ne sais pas, dis-le : c'est plus utile que de deviner.</p>
+      ${groups}
       <div class="lac-actions">
-        ${this.btn('🧭 Bilan complet (25 questions au plus)', 'startTest', ['tout'], 'btn-secondary')}
+        ${wide ? '' : bilan(cycles[0])}
         ${seen ? this.btn('Voir tous mes acquis', 'map', ['tout'], 'btn-secondary') : ''}
       </div>`;
   },
@@ -156,8 +169,8 @@ window.MathsLacunesUi = {
     this._level = level;
     this.update((b) => { b.level = level; });
     this.home();
-    const pill = this.body.querySelector('.lac-pill[aria-pressed="true"]');
-    if (pill) pill.focus({ preventScroll: true });
+    const chosen = this.body.querySelector('.lac-class > summary');
+    if (chosen) chosen.focus({ preventScroll: true });
   },
 
   goToSixth() {
@@ -176,7 +189,7 @@ window.MathsLacunesUi = {
   // ------------------------------------------------------------------ Test
   /** Un test enregistré par une autre version du site peut viser un domaine ou une classe disparus. */
   _isKnownTest(test) {
-    return this.L.LEVELS.indexOf(test.level) > 0 && (test.scope === 'tout' || !!window.MATHS_LACUNES.domains[test.scope]);
+    return this.L.rank(test.level) > 0 && (this.L.isWide(test.scope) || !!window.MATHS_LACUNES.domains[test.scope]);
   },
 
   startTest(scope, complete = false) {
@@ -261,7 +274,7 @@ window.MathsLacunesUi = {
     const book = this.book();
     const level = this._level;
     const st = L.profile(book, level);
-    const inScope = (id) => scope === 'tout' || L.skill(id).domain === scope;
+    const inScope = (id) => L.inScope(L.skill(id).domain, scope);
     const ids = Object.keys(st).filter(inScope);
     const pick = (...states) => ids.filter((id) => states.includes(st[id].state));
     const good = pick('acquis', 'detruite', 'reparee');
@@ -291,20 +304,22 @@ window.MathsLacunesUi = {
       ${good.length ? `<h4 class="lac-sub">Ce que tu sais faire</h4>${this._items(good, st)}` : ''}
       ${todo.length > 1 ? `<h4 class="lac-sub">Ensuite</h4>${this._items(todo.slice(1), st)}` : ''}
       ${blocked.length ? `<h4 class="lac-sub">Après les réparations</h4>${this._items(blocked, st)}` : ''}
-      ${open.length ? `<h4 class="lac-sub">Pas encore testé</h4>${this._items(open, st)}` : ''}
+      ${open.length > 12 ? `<details class="lac-cycle"><summary>Pas encore testé : ${open.length} compétences</summary>${this._items(open, st)}</details>`
+        : open.length ? `<h4 class="lac-sub">Pas encore testé</h4>${this._items(open, st)}` : ''}
       <div class="lac-actions">
         ${open.length && !canContinue && good.length + todo.length ? this.btn('Tester ce qui reste', 'startTest', [this._restScope(scope, open), true], first ? 'btn-secondary' : 'btn-primary') : ''}
-        ${!fresh && scope !== 'tout' ? this.btn('Refaire le test depuis le début', 'startTest', [scope], 'btn-secondary') : ''}
+        ${!fresh && !L.isWide(scope) ? this.btn('Refaire le test depuis le début', 'startTest', [scope], 'btn-secondary') : ''}
         ${this.btn('Retour', 'home', [], 'btn-secondary')}
       </div>`);
   },
 
-  /** « Tester ce qui reste » sur la carte complète : un domaine à la fois, en commençant par le plus incomplet. */
+  /** « Tester ce qui reste » après un bilan : un domaine à la fois, en commençant par le plus incomplet ; une option en dernier. */
   _restScope(scope, open) {
-    if (scope !== 'tout') return scope;
+    if (!this.L.isWide(scope)) return scope;
     const count = {};
+    const isOption = (d) => Number(!!window.MATHS_LACUNES.domains[d].only);
     open.forEach((id) => { const d = this.L.skill(id).domain; count[d] = (count[d] || 0) + 1; });
-    return Object.keys(count).sort((a, b) => count[b] - count[a])[0];
+    return Object.keys(count).sort((a, b) => isOption(a) - isOption(b) || count[b] - count[a])[0];
   },
 
   _unlocks(id, st) {

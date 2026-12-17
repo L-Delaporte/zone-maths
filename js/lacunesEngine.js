@@ -1,6 +1,6 @@
 /**
  * Destructeur de lacunes : choix des questions, classement des compétences, réparations et contrôles.
- * Chargé à la première ouverture de l'outil, après js/data/lacunes.js (carte des compétences).
+ * Chargé à la première ouverture de l'outil, après js/data/lacunes*.js (carte des compétences).
  *
  * Un test est un objet simple, enregistrable tel quel :
  *   { level, scope, answers: [{ s: compétence, r: 'ok' | 'ko' | 'idk', t: titre de l'exercice }] }
@@ -15,7 +15,15 @@
  * Aucun accès au DOM ni à l'horloge ici : les écrans (js/lacunesUi.js) passent la date du jour.
  */
 window.MathsLacunes = {
-  LEVELS: ['6eme', '5eme', '4eme', '3eme', '2nde'],
+  /** Niveaux des compétences, dans l'ordre des études. */
+  LEVELS: ['6eme', '5eme', '4eme', '3eme', '2nde', '1ere', 'tale', 'L1', 'L2', 'L3'],
+  /** Classes au choix ; celles qui ne sont pas un niveau reprennent les acquis attendus à l'entrée d'un niveau (AS). */
+  CLASSES: {
+    college: ['6eme', '5eme', '4eme', '3eme'],
+    lycee: ['2nde', '1ere', '1tc', '1techno', 'tale'],
+    superieur: ['L1', 'L2', 'L3', 'capes', 'crpe', 'sante', 'pass', 'veto']
+  },
+  AS: { '1tc': '1ere', '1techno': '1ere', crpe: '2nde', sante: 'L1', pass: 'L1', veto: 'L1', capes: 'L3' },
   MAX_DOMAIN: 10,
   MAX_ALL: 25,
   /** Plafond d'un domaine après « Continuer ». */
@@ -27,8 +35,9 @@ window.MathsLacunes = {
   WINDOW: 5,
   /** Un domaine n'est proposé seul qu'à partir de ce nombre de compétences des années précédentes. */
   MIN_DOMAIN: 3,
-  /** Bilan complet : compétences les plus porteuses de chaque domaine. */
+  /** Bilan : compétences les plus porteuses de chaque domaine, moins nombreuses quand il y a beaucoup de domaines. */
   ALL_PER_DOMAIN: 4,
+  ALL_TARGETS: 32,
   /** Chance estimée d'avance qu'une compétence de l'année précédente soit acquise ; puis par année d'ancienneté. */
   PRIOR: 0.55,
   PRIOR_STEP: 0.08,
@@ -59,10 +68,33 @@ window.MathsLacunes = {
 
   skill(id) { return this._index().byId[id] || null; },
 
-  /** Compétences des années précédant la classe de l'élève. */
+  classes() { return Object.values(this.CLASSES).flat(); },
+
+  /** Rang d'une classe ou d'un niveau dans les études ; -1 si elle est inconnue. */
+  rank(level) { return this.LEVELS.indexOf(this.AS[level] || level); },
+
+  /** Compétences des années précédant la classe de l'élève, sans les options qui ne la concernent pas. */
   pastSkills(level) {
-    const rank = this.LEVELS.indexOf(level);
-    return this._index().map.skills.filter((s) => this.LEVELS.indexOf(s.level) < rank);
+    const rank = this.rank(level);
+    const { map } = this._index();
+    return map.skills.filter((s) => this.rank(s.level) < rank && (!map.domains[s.domain].only || map.domains[s.domain].only.includes(level)));
+  },
+
+  /** Cycles qui ont des domaines à proposer dans cette classe, du plus récent au plus ancien. */
+  cyclesFor(level) {
+    const { domains } = this._index().map;
+    const own = new Set(this.domainsFor(level).map((d) => domains[d].cycle));
+    return Object.keys(this.CLASSES).filter((c) => own.has(c)).reverse();
+  },
+
+  isCycle(scope) { return Object.keys(this.CLASSES).includes(scope); },
+
+  /** Plusieurs domaines à la fois : « tout » (jusqu'en 2de, tout est du collège) ou un cycle. */
+  isWide(scope) { return scope === 'tout' || this.isCycle(scope); },
+
+  /** Ce domaine fait-il partie de ce choix (domaine seul, cycle ou tout) ? */
+  inScope(domain, scope) {
+    return scope === 'tout' || scope === domain || this._index().map.domains[domain].cycle === scope;
   },
 
   /** Domaines proposés seuls dans cette classe ; les autres ne sont vus que dans le bilan complet. */
@@ -72,15 +104,18 @@ window.MathsLacunes = {
       .filter((d) => past.filter((s) => s.domain === d).length >= this.MIN_DOMAIN);
   },
 
-  /** Compétences visées : celles d'un domaine ou, pour le bilan (« tout »), les plus porteuses de chacun. */
+  /** Compétences visées : celles d'un domaine ou, pour un bilan (« tout » ou un cycle), les plus porteuses de chacun. */
   targets(test) {
     const { map, before, after } = this._index();
     const past = this.pastSkills(test.level);
-    if (test.scope !== 'tout') return past.filter((s) => s.domain === test.scope).map((s) => s.id);
+    if (!this.isWide(test.scope)) return past.filter((s) => s.domain === test.scope).map((s) => s.id);
     const ids = new Set(past.map((s) => s.id));
     const weight = (s) => before[s.id].length + after[s.id].filter((a) => ids.has(a)).length;
-    return Object.keys(map.domains).flatMap((d) => past.filter((s) => s.domain === d)
-      .sort((a, b) => weight(b) - weight(a)).slice(0, this.ALL_PER_DOMAIN).map((s) => s.id));
+    // Une option se teste à part : l'élève ne l'a peut-être pas suivie
+    const domains = Object.keys(map.domains).filter((d) => !map.domains[d].only && this.inScope(d, test.scope) && past.some((s) => s.domain === d));
+    const each = Math.min(this.ALL_PER_DOMAIN, Math.max(2, Math.floor(this.ALL_TARGETS / domains.length)));
+    return domains.flatMap((d) => past.filter((s) => s.domain === d)
+      .sort((a, b) => weight(b) - weight(a)).slice(0, each).map((s) => s.id));
   },
 
   // ------------------------------------------------------------------ Classement
@@ -97,13 +132,13 @@ window.MathsLacunes = {
   },
 
   limit(test) {
-    if (test.scope === 'tout') return this.MAX_ALL;
+    if (this.isWide(test.scope)) return this.MAX_ALL;
     return test.more ? this.MAX_MORE : this.MAX_DOMAIN;
   },
 
   /** Test d'un domaine arrêté à 10 questions alors qu'il restait à vérifier : « Continuer » est proposé. */
   canContinue(test) {
-    return test.scope !== 'tout' && !test.more && test.answers.length >= this.MAX_DOMAIN
+    return !this.isWide(test.scope) && !test.more && test.answers.length >= this.MAX_DOMAIN
       && !!this.nextSkill(Object.assign({}, test, { more: true }));
   },
 
@@ -148,11 +183,11 @@ window.MathsLacunes = {
     const open = [...pool].filter((id) => st[id].state === 'inconnu');
     if (!open.length) return null;
 
-    const rank = this.LEVELS.indexOf(test.level);
+    const rank = this.rank(test.level);
     const unknown = (list) => list.filter((id) => pool.has(id) && st[id].state === 'inconnu').length;
     // La question qui classe le plus de compétences en moyenne, que la réponse soit juste ou fausse
     const gain = (id) => {
-      const age = rank - this.LEVELS.indexOf(this.skill(id).level);
+      const age = rank - this.rank(this.skill(id).level);
       const p = Math.min(0.9, this.PRIOR + this.PRIOR_STEP * (age - 1));
       return 1 + p * unknown(before[id]) + (1 - p) * unknown(after[id]);
     };

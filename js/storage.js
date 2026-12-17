@@ -261,11 +261,11 @@ window.MathsStorage = {
     const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
     const isSkill = v => typeof v === 'string' && /^[a-z]{2,12}(-[a-z]{1,20}){1,4}$/.test(v);
     const isWord = v => typeof v === 'string' && /^[a-z]{2,20}$/.test(v);
-    const isLevel = v => typeof v === 'string' && /^\w{2,6}$/.test(v);
+    const isLevel = v => typeof v === 'string' && /^\w{2,8}$/.test(v);
     const isDay = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
     const isResult = v => ['ok', 'ko', 'idk'].includes(v);
     const isTitle = v => typeof v === 'string' && v.length <= 200 && !/[<>"`]/.test(v);
-    const list = (v, ok) => (Array.isArray(v) ? [...new Set(v.filter(ok))].slice(0, 300) : []);
+    const list = (v, ok) => (Array.isArray(v) ? [...new Set(v.filter(ok))].slice(0, 600) : []);
     const out = { skills: {}, won: list(src.won, isSkill), domains: list(src.domains, isWord) };
     if (isLevel(src.level)) out.level = src.level;
 
@@ -277,7 +277,7 @@ window.MathsStorage = {
       if (src.test.more === true) out.test.more = true;
     }
 
-    Object.keys(isObj(src.skills) ? src.skills : {}).slice(0, 300).forEach(id => {
+    Object.keys(isObj(src.skills) ? src.skills : {}).slice(0, 600).forEach(id => {
       const k = src.skills[id];
       if (!isSkill(id) || !isObj(k) || !['acquis', 'fragile', 'lacune', 'reparee', 'detruite'].includes(k.st)) return;
       const rec = { st: k.st };

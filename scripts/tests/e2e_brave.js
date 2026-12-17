@@ -469,6 +469,67 @@ async function step(label, fn) {
     return 'question 11 sur 15';
   });
 
+  await step('Lacunes : lycée et supérieur, chaque compétence avec les morceaux du site', async () => {
+    await lacOpen('2026-11-17');
+    const res = JSON.parse(await evaluate(`(async () => {
+      const list = MATHS_LACUNES.skills.filter(s => MATHS_LACUNES.domains[s.domain].cycle !== 'college');
+      const bad = [];
+      const box = document.createElement('div');
+      for (const s of list) {
+        await MathsDataLoader.ensureChapters(MathsLacunes.chaptersOf(s.id), ['exercices']);
+        if (s.method) await MathsDataLoader.ensureChapters([s.method[0]], ['contenu']);
+        const q = MathsLacunes.question(s.id);
+        if (!q) { bad.push(s.id + ' : aucune question'); continue; }
+        box.innerHTML = MathsLacunesUi._lessonHtml(s.id) + MathsLacunesUi.html(q.statement) + MathsLacunesUi.html(q.solution);
+        MathsRenderer.renderElement(box);
+        if (box.querySelector('.katex-error') || /\\$/.test(box.textContent)) bad.push(s.id + ' : formule');
+      }
+      return JSON.stringify([list.length, bad]);
+    })()`));
+    if (res[1].length) throw new Error(res[1].join(' ; '));
+    return `${res[0]} compétences`;
+  });
+
+  await step('Lacunes : bilan du lycée en L1, 1re techno reprise après rechargement', async () => {
+    await evaluate(`localStorage.clear(); MathsLacunesUi.setLevel('L1'); true`);
+    await shot('lacunes-l1-accueil', 1280, 1000);
+    if (await evaluate(`document.querySelectorAll('#lacunes-body .lac-cycle:not(.lac-class)').length`) !== 2) throw new Error('cycles');
+    await lacClick('Bilan du lycée');
+    for (let n = 0; n < 4; n++) { await lacAnswer(n % 2 ? null : true); await sleep(150); await waitFor(lacQuestion); }
+    if (!/Bilan du lycée · question 5/.test(await lacText())) throw new Error('question 5 attendue');
+    await evaluate(`MathsLacunesUi.endTest(); true`);
+    await shot('lacunes-l1-acquis', 1280, 1000);
+    await evaluate(`MathsLacunesUi.repair('exr-matrices'); true`);
+    await waitFor(`document.querySelectorAll('#lacunes-body .method-step-item').length >= 3`);
+    await shot('lacunes-l1-rappel', 1280, 1000);
+    await evaluate(`localStorage.clear(); MathsLacunesUi.setLevel('1techno'); MathsLacunesUi.startTest('litteral'); true`);
+    await lacAnswer(true);
+    await sleep(200);
+    await lacOpen('2026-11-17');
+    await lacClick('Reprendre');
+    await waitFor(lacQuestion);
+    if (!/question 2/.test(await lacText())) throw new Error('test en pause perdu en 1re techno');
+    for (const [name, w, h] of [['tel', 360, 740], ['tablette', 1024, 700]]) {
+      await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true });
+      await evaluate(`MathsLacunesUi.setLevel('L3'); true`);
+      const over = `(() => { const b = document.getElementById('lacunes-body'); return b.scrollWidth - b.clientWidth; })()`;
+      if (await evaluate(over) > 0) throw new Error(`${name} : débordement à l'accueil`);
+      await shot(`lacunes-l3-${name}`, w, h, true);
+      for (const id of ['lin-produit', 'exr-matrices', 'pyt-seuil', 'lin-systeme', 'cal-chasles', 'int-limite']) {
+        await evaluate(`MathsLacunesUi.repair('${id}'); true`);
+        await waitFor(`document.querySelectorAll('#lacunes-body .method-step-item').length >= 3 && document.querySelector('#lacunes-body .lac-title').textContent.startsWith(MathsLacunes.skill('${id}').label.slice(0, 15))`);
+        if (await evaluate(over) > 0) throw new Error(`${name} : débordement, rappel ${id}`);
+        await evaluate(`MathsLacunesUi.guided('${id}'); true`);
+        await waitFor(lacQuestion);
+        if (await evaluate(over) > 0) throw new Error(`${name} : débordement, question ${id}`);
+        if (id === 'lin-produit') await shot(`lacunes-l3-${name}-question`, w, h, true);
+      }
+    }
+    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    await evaluate('localStorage.clear(); true');
+    return 'L1, 1re techno, L3 sur téléphone et tablette';
+  });
+
   await step('Lacunes : lien ?mode=lacunes sur un profil neuf, puis fermeture', async () => {
     await evaluate('localStorage.clear(); true');
     await goto(`${BASE}?mode=lacunes`);
