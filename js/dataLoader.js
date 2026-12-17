@@ -24,7 +24,7 @@ window.MathsDataLoader = {
   _repairs: {},       // niveaux dont commun.js a été redemandé (_checkPack)
   _levelOf: null,
   _active: 0,         // chargements demandés par l'élève en cours
-  _prepareRun: 0,
+  _prepareRuns: {},   // file de préparation en cours, par usage (classe, outil)
 
   _readJson(id) {
     const el = document.getElementById(id);
@@ -285,24 +285,24 @@ window.MathsDataLoader = {
    */
   prepareLevel(level, currentChapterId) {
     if (!this.isPacked(level)) return Promise.resolve();
-    return this._prepareUrls(this.prepareOrder(level, currentChapterId, this._isInstalled()));
+    return this._prepareUrls('classe', this.prepareOrder(level, currentChapterId, this._isInstalled()));
   },
 
   /** Met en cache les morceaux de quelques chapitres (test du destructeur de lacunes), dans les mêmes conditions. */
   prepareChapters(chapterIds, parts) {
-    return this._prepareUrls([...new Set(chapterIds.flatMap(id => this.chapterUrls(id, parts)))]);
+    return this._prepareUrls('outil', [...new Set(chapterIds.flatMap(id => this.chapterUrls(id, parts)))]);
   },
 
-  async _prepareUrls(urls) {
+  async _prepareUrls(queue, urls) {
     if (this.isThrifty() || typeof fetch !== 'function') return;
-    const run = ++this._prepareRun;
+    const run = this._prepareRuns[queue] = (this._prepareRuns[queue] || 0) + 1;
     const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
     // Service worker actif : les fichiers restent disponibles hors connexion (première visite : on l'attend un peu)
     const sw = navigator.serviceWorker;
     if (sw && !sw.controller) await Promise.race([sw.ready, sleep(8000)]).catch(() => {});
     for (const url of urls) {
-      while (this._active > 0 && run === this._prepareRun) await sleep(200);
-      if (run !== this._prepareRun) return;
+      while (this._active > 0 && run === this._prepareRuns[queue]) await sleep(200);
+      if (run !== this._prepareRuns[queue]) return;
       if (this._scripts[url] || this._cached.has(url)) continue;
       try {
         if (!(window.caches && await window.caches.match(url))) {

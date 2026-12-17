@@ -186,7 +186,8 @@ window.MathsLacunes = {
 
   /**
    * Reporte un test dans le carnet. Une réponse directe remplace ce qu'on savait ; une déduction ne remplace ni une
-   * réponse directe juste, ni une réparation. Un test interrompu reporte ce qui est déjà certain.
+   * réponse directe juste, ni une réparation commencée ou finie. Elle peut en revanche lever une ancienne lacune : l'élève
+   * vient de réussir plus difficile. Un test interrompu reporte ce qui est déjà certain.
    */
   merge(book, test, today) {
     const st = this.states(test);
@@ -195,7 +196,7 @@ window.MathsLacunes = {
       if (!['acquis', 'fragile', 'lacune'].includes(state)) return;
       const old = book.skills[id];
       const repaired = old && ['reparee', 'detruite'].includes(old.st);
-      if (state === 'acquis' && (repaired || (deduced && old && old.st === 'acquis'))) return;
+      if (state === 'acquis' && (repaired || (deduced && old && (old.rep || old.st === 'acquis')))) return;
       if (old && old.st === state && old.rep) return; // réparation déjà commencée
       book.skills[id] = Object.assign({ st: state, at: today }, deduced ? { ded: true } : {});
     });

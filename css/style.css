@@ -10472,10 +10472,10 @@ a.level-pill-mini {
   [data-season="noel"] body::after { animation: none; }
 }
 /* Neige posée sur le haut des cartes */
-[data-season="noel"] :is(.home-event-card, .home-defi-card, .home-warmup-card, .home-cycle-card, .home-resume-card, .exercise-workspace-box, .chapter-hero-banner, #home-doors, .home-tool-card, .home-portals-footer, .adaptive-control-panel, .sidebar-chapters) { position: relative; }
+[data-season="noel"] :is(.home-event-card, .home-defi-card, .home-lacunes, .home-warmup-card, .home-cycle-card, .home-resume-card, .exercise-workspace-box, .chapter-hero-banner, #home-doors, .home-tool-card, .home-portals-footer, .adaptive-control-panel, .sidebar-chapters) { position: relative; }
 /* Barre latérale à défilement : la neige se pose à l'intérieur du bord pour ne pas être coupée */
 [data-season="noel"] .sidebar-chapters::after { top: 0 !important; }
-[data-season="noel"] :is(.home-event-card, .home-defi-card, .home-warmup-card, .home-cycle-card, .home-resume-card, .exercise-workspace-box, .chapter-hero-banner, #home-doors, .home-tool-card, .home-portals-footer, .adaptive-control-panel, .sidebar-chapters)::after {
+[data-season="noel"] :is(.home-event-card, .home-defi-card, .home-lacunes, .home-warmup-card, .home-cycle-card, .home-resume-card, .exercise-workspace-box, .chapter-hero-banner, #home-doors, .home-tool-card, .home-portals-footer, .adaptive-control-panel, .sidebar-chapters)::after {
   content: "";
   position: absolute;
   top: -14px;
@@ -10487,13 +10487,13 @@ a.level-pill-mini {
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='18' viewBox='0 0 150 18'%3E%3Cpath d='M0 6C25 2 50 4 75 4S125 2 150 6V12C144 13 136 12 128 13C124 16 120 16.5 118 13C108 12 96 14 84 13C74 12 64 14 56 13C52 15.5 49 16 47 13C38 12 26 14 16 13C10 12.5 4 13 0 12Z' fill='%238fa6c6' opacity='.55' transform='translate(0 1.4)'/%3E%3Cpath d='M0 6C25 2 50 4 75 4S125 2 150 6V12C144 13 136 12 128 13C124 16 120 16.5 118 13C108 12 96 14 84 13C74 12 64 14 56 13C52 15.5 49 16 47 13C38 12 26 14 16 13C10 12.5 4 13 0 12Z' fill='%23fff'/%3E%3Cpath d='M0 6C25 2 50 4 75 4S125 2 150 6' fill='none' stroke='%23a7b9d3' stroke-width='.9'/%3E%3Cpath d='M10 7C40 4 60 5.6 75 5.6' stroke='%23e4edf9' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x 0 0 / 200px 24px;
 }
 /* Neige en paquets sur tout le contour des cartes (cadre dessiné, border-image) et léger halo */
-[data-season="noel"] :is(.home-event-card, .home-defi-card, .home-warmup-card, .home-cycle-card, .home-resume-card, .exercise-workspace-box, .chapter-hero-banner, #home-doors, .home-tool-card, .home-portals-footer, .adaptive-control-panel, .sidebar-chapters) {
+[data-season="noel"] :is(.home-event-card, .home-defi-card, .home-lacunes, .home-warmup-card, .home-cycle-card, .home-resume-card, .exercise-workspace-box, .chapter-hero-banner, #home-doors, .home-tool-card, .home-portals-footer, .adaptive-control-panel, .sidebar-chapters) {
   box-shadow: 0 0 14px 2px rgba(255, 255, 255, 0.65), 0 4px 14px rgba(15, 23, 42, 0.08);
 }
-[data-theme="dark"][data-season="noel"] :is(.home-event-card, .home-defi-card, .home-warmup-card, .home-cycle-card, .home-resume-card, .exercise-workspace-box, .chapter-hero-banner, #home-doors, .home-tool-card, .home-portals-footer, .adaptive-control-panel, .sidebar-chapters) {
+[data-theme="dark"][data-season="noel"] :is(.home-event-card, .home-defi-card, .home-lacunes, .home-warmup-card, .home-cycle-card, .home-resume-card, .exercise-workspace-box, .chapter-hero-banner, #home-doors, .home-tool-card, .home-portals-footer, .adaptive-control-panel, .sidebar-chapters) {
   box-shadow: 0 0 16px 3px rgba(226, 232, 255, 0.22);
 }
-[data-season="noel"] :is(.home-event-card, .home-defi-card, .home-warmup-card, .home-cycle-card, .home-resume-card, .exercise-workspace-box:not(.is-season-exo), .chapter-hero-banner, #home-doors, .home-tool-card, .home-portals-footer, .adaptive-control-panel)::before {
+[data-season="noel"] :is(.home-event-card, .home-defi-card, .home-lacunes, .home-warmup-card, .home-cycle-card, .home-resume-card, .exercise-workspace-box:not(.is-season-exo), .chapter-hero-banner, #home-doors, .home-tool-card, .home-portals-footer, .adaptive-control-panel)::before {
   content: "";
   position: absolute;
   inset: -8px;
@@ -10501,12 +10501,12 @@ a.level-pill-mini {
   border: 15px solid transparent;
   border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg transform='translate(0 1.2)' opacity='.8'%3E%3Cpath fill-rule='evenodd' d='M17 5H43A12 12 0 0 1 55 17V43A12 12 0 0 1 43 55H17A12 12 0 0 1 5 43V17A12 12 0 0 1 17 5ZM18 11H42A7 7 0 0 1 49 18V42A7 7 0 0 1 42 49H18A7 7 0 0 1 11 42V18A7 7 0 0 1 18 11Z' fill='%239fb2cd'/%3E%3Ccircle cx='25' cy='5' r='4.5' fill='%239fb2cd'/%3E%3Ccircle cx='34' cy='4.5' r='5' fill='%239fb2cd'/%3E%3Ccircle cx='27' cy='55' r='4.5' fill='%239fb2cd'/%3E%3Ccircle cx='36' cy='55.5' r='4' fill='%239fb2cd'/%3E%3Ccircle cx='5' cy='26' r='4.5' fill='%239fb2cd'/%3E%3Ccircle cx='4.5' cy='35' r='4' fill='%239fb2cd'/%3E%3Ccircle cx='55' cy='24' r='4' fill='%239fb2cd'/%3E%3Ccircle cx='55.5' cy='33' r='5' fill='%239fb2cd'/%3E%3Ccircle cx='9' cy='8' r='4' fill='%239fb2cd'/%3E%3Ccircle cx='51' cy='9' r='3.5' fill='%239fb2cd'/%3E%3Ccircle cx='8' cy='51' r='3.5' fill='%239fb2cd'/%3E%3Ccircle cx='52' cy='52' r='4' fill='%239fb2cd'/%3E%3C/g%3E%3Cpath fill-rule='evenodd' d='M17 5H43A12 12 0 0 1 55 17V43A12 12 0 0 1 43 55H17A12 12 0 0 1 5 43V17A12 12 0 0 1 17 5ZM18 11H42A7 7 0 0 1 49 18V42A7 7 0 0 1 42 49H18A7 7 0 0 1 11 42V18A7 7 0 0 1 18 11Z' fill='%23fff'/%3E%3Ccircle cx='25' cy='5' r='4.5' fill='%23fff'/%3E%3Ccircle cx='34' cy='4.5' r='5' fill='%23fff'/%3E%3Ccircle cx='27' cy='55' r='4.5' fill='%23fff'/%3E%3Ccircle cx='36' cy='55.5' r='4' fill='%23fff'/%3E%3Ccircle cx='5' cy='26' r='4.5' fill='%23fff'/%3E%3Ccircle cx='4.5' cy='35' r='4' fill='%23fff'/%3E%3Ccircle cx='55' cy='24' r='4' fill='%23fff'/%3E%3Ccircle cx='55.5' cy='33' r='5' fill='%23fff'/%3E%3Ccircle cx='9' cy='8' r='4' fill='%23fff'/%3E%3Ccircle cx='51' cy='9' r='3.5' fill='%23fff'/%3E%3Ccircle cx='8' cy='51' r='3.5' fill='%23fff'/%3E%3Ccircle cx='52' cy='52' r='4' fill='%23fff'/%3E%3Cpath d='M17 7.5H43' stroke='%23e4edf9' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") 20 round;
 }
-[data-theme="dark"][data-season="noel"] :is(.home-event-card, .home-defi-card, .home-warmup-card, .home-cycle-card, .home-resume-card, .exercise-workspace-box:not(.is-season-exo), .chapter-hero-banner, #home-doors, .home-tool-card, .home-portals-footer, .adaptive-control-panel)::before {
+[data-theme="dark"][data-season="noel"] :is(.home-event-card, .home-defi-card, .home-lacunes, .home-warmup-card, .home-cycle-card, .home-resume-card, .exercise-workspace-box:not(.is-season-exo), .chapter-hero-banner, #home-doors, .home-tool-card, .home-portals-footer, .adaptive-control-panel)::before {
   filter: brightness(0.95);
 }
 @media print {
-  [data-season] :is(.home-event-card, .home-defi-card, .home-warmup-card, .home-cycle-card, .home-resume-card, .exercise-workspace-box, .chapter-hero-banner, #home-doors, .home-tool-card, .home-portals-footer, .adaptive-control-panel, .sidebar-chapters)::before,
-  [data-season] :is(.home-event-card, .home-defi-card, .home-warmup-card, .home-cycle-card, .home-resume-card, .exercise-workspace-box, .chapter-hero-banner, #home-doors, .home-tool-card, .home-portals-footer, .adaptive-control-panel, .sidebar-chapters)::after { display: none !important; }
+  [data-season] :is(.home-event-card, .home-defi-card, .home-lacunes, .home-warmup-card, .home-cycle-card, .home-resume-card, .exercise-workspace-box, .chapter-hero-banner, #home-doors, .home-tool-card, .home-portals-footer, .adaptive-control-panel, .sidebar-chapters)::before,
+  [data-season] :is(.home-event-card, .home-defi-card, .home-lacunes, .home-warmup-card, .home-cycle-card, .home-resume-card, .exercise-workspace-box, .chapter-hero-banner, #home-doors, .home-tool-card, .home-portals-footer, .adaptive-control-panel, .sidebar-chapters)::after { display: none !important; }
 }
 /* Bonnet de Noël posé sur le logo (en-tête de toutes les pages) */
 [data-season="noel"] .brand-container { position: relative; }

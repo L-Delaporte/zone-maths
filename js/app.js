@@ -57,7 +57,7 @@ window.MathsApp = {
   // Onglet dans l'URL (?chapitre=…&onglet=cours) ; pas de paramètre pour l'entraînement, onglet par défaut
   TAB_SLUGS: { course: 'cours', sheets: 'fiches', stats: 'bilan' },
 
-  URL_MODES: ['rituel', 'diaporama', 'quiz', 'devoir', 'flashcards', 'flashcard', 'lacunes'],
+  URL_MODES: ['rituel', 'diaporama', 'quiz', 'devoir', 'flashcards', 'flashcard'],
 
   // Trois voies en Première : spécialité maths ('1ere'), tronc commun de la voie générale sans
   // spécialité ('1tc') et tronc commun de la voie technologique ('1techno'). Une seule pastille « 1ère »
@@ -202,8 +202,11 @@ window.MathsApp = {
       const resumable = lastActive && levelChapters.find(c => c.id === lastActive.chapterId);
       if (resumable) this.currentChapterId = resumable.id;
       else if (levelChapters[0] && !levelChapters.some(c => c.id === this.currentChapterId)) this.currentChapterId = levelChapters[0].id;
+      const tool = new URLSearchParams(location.search).get('mode');
       this.showHomeView();
       this._urlSyncReady = true;
+      // Cet outil s'ouvre par-dessus l'accueil : aucun chapitre à charger
+      if (tool === 'lacunes') this.openLacunes();
       this.preloadResumeLevel();
       this.applyParentsLanding(false);
     }
@@ -1812,10 +1815,7 @@ window.MathsApp = {
         }
       }
 
-      if (modeParam === 'lacunes') {
-        setTimeout(() => this.openLacunes(), 200);
-        handled = true;
-      } else if (modeParam) {
+      if (modeParam) {
         this.hideHomeView();
         setTimeout(() => {
           if (modeParam === 'rituel' || modeParam === 'diaporama') {

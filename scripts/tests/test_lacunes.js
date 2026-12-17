@@ -199,13 +199,24 @@ if (!errors.length) {
   same('domaine remis à niveau', full.domains, ['fractions']);
 
   // « Continuer » : 15 questions au plus, en commençant par la compétence en suspens
-  const long = { level: '2nde', scope: 'litteral', answers: [], skip: [] };
-  while (long.answers.length < L.MAX_DOMAIN) long.answers.push({ s: L.nextSkill(long), r: long.answers.length === L.MAX_DOMAIN - 1 ? 'ko' : 'ok' });
-  if (L.canContinue(long)) {
-    const last = long.answers[long.answers.length - 1].s;
-    long.more = true;
-    check(L.nextSkill(long) === last, '« Continuer » reprend la compétence en suspens');
-  }
+  const long = { level: '2nde', scope: 'donnees', answers: [], skip: [] };
+  const step = (r) => { const s = L.nextSkill(long); if (s) long.answers.push({ s, r }); return s; };
+  while (long.answers.length < L.MAX_DOMAIN && step(long.answers.length % 3 === 0 || long.answers.length === L.MAX_DOMAIN - 1 ? 'ko' : 'ok'));
+  check(long.answers.length === L.MAX_DOMAIN && L.nextSkill(long) === null, 'arrêt à 10 questions');
+  check(L.canContinue(long), '« Continuer » proposé');
+  const pending = long.answers.map((a) => a.s).find((id) => L._verdict(id, long.answers) === 'encore');
+  check(pending && L.states(long)[pending].state === 'fragile', 'compétence en suspens : fragile à l\'arrêt');
+  long.more = true;
+  check(L.nextSkill(long) === pending && L.states(long)[pending].state === 'encore', '« Continuer » reprend la compétence en suspens');
+  while (step('ko'));
+  check(long.answers.length <= L.MAX_MORE && !L.canContinue(long), '« Continuer » s\'arrête à 15');
+  // Nouveau test : une déduction lève une ancienne lacune, sauf si sa réparation est commencée
+  ['lacune', 'repare'].forEach((kind) => {
+    const b = newBook();
+    b.skills['fra-egales'] = Object.assign({ st: 'lacune', at: day }, kind === 'repare' ? { rep: { step: 'seul', last: [1, 1] } } : {});
+    L.merge(b, { level: '4eme', scope: 'fractions', answers: [{ s: 'fra-multiples', r: 'ok' }], skip: [] }, day);
+    same(`déduction sur ${kind}`, [b.skills['fra-egales'].st, !!b.skills['fra-egales'].rep], kind === 'repare' ? ['lacune', true] : ['acquis', false]);
+  });
   // Identifiant d'une autre version du site : ignoré
   full.skills['fra-inconnue'] = { st: 'reparee', due: '2020-01-01' };
   check(!L.dueSkills(full, day).includes('fra-inconnue'), 'compétence inconnue à contrôler');

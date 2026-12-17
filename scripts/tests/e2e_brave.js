@@ -450,6 +450,36 @@ async function step(label, fn) {
     return seen[0];
   });
 
+  await step('Lacunes : méthode du cours affichée pour chaque compétence, « Continuer » jusqu’à 15', async () => {
+    await lacOpen('2026-11-17');
+    const missing = await evaluate(`(async () => {
+      const list = MATHS_LACUNES.skills.filter(s => s.method);
+      await MathsDataLoader.ensureChapters([...new Set(list.map(s => s.method[0]))], ['contenu']);
+      return list.filter(s => !MathsLacunesUi._lesson(s.id).steps.length || !MathsLacunesUi._lessonHtml(s.id)).map(s => s.id);
+    })()`);
+    if (missing.length) throw new Error(`sans méthode : ${missing}`);
+    await evaluate(`localStorage.clear(); MathsLacunesUi.setLevel('4eme'); MathsLacunesUi.repair('rel-soustraction'); true`);
+    await waitFor(`document.querySelectorAll('#lacunes-body .method-step-item').length >= 3`);
+    await shot('lacunes-methode');
+    await evaluate(`MathsLacunesUi.setLevel('2nde'); MathsLacunesUi.startTest('donnees'); true`);
+    for (let n = 0; n < 10; n++) { await lacAnswer(n % 3 !== 0 && n !== 9); await sleep(60); await waitFor(`${lacQuestion} || !!document.querySelector('.lac-list')`); }
+    await lacClick('Continuer (5 questions au plus)');
+    await waitFor(lacQuestion);
+    if (!/question 11/.test(await lacText()) || !/15 questions au plus/.test(await lacText())) throw new Error('« Continuer » ne reprend pas à la question 11');
+    return 'question 11 sur 15';
+  });
+
+  await step('Lacunes : lien ?mode=lacunes sur un profil neuf, puis fermeture', async () => {
+    await evaluate('localStorage.clear(); true');
+    await goto(`${BASE}?mode=lacunes`);
+    await waitFor(`!!document.querySelector('#lacunes-body .lac-title')`);
+    await evaluate(`document.querySelector('#lacunes-modal .modal-close-btn').click(); true`);
+    await sleep(400);
+    const view = await evaluate(`JSON.stringify([MathsApp.isHomeView, document.getElementById('home-view').style.display, document.getElementById('lacunes-modal').style.display])`);
+    if (view !== '[true,"flex","none"]') throw new Error(`vue après fermeture : ${view}`);
+    return 'retour à l’accueil';
+  });
+
   await step('Lacunes : téléphone et tablette, clavier mathématique, Entrée, Retour, hors connexion', async () => {
     const overflow = () => evaluate(`document.documentElement.scrollWidth - innerWidth + Math.max(0, document.getElementById('lacunes-body').scrollWidth - document.getElementById('lacunes-body').clientWidth)`);
     for (const [name, w, h] of [['tel', 360, 740], ['tablette', 1024, 700]]) {

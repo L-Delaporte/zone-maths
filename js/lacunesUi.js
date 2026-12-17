@@ -48,9 +48,15 @@ window.MathsLacunesUi = {
     this._q = null;
     document.getElementById('lacunes-modal').style.display = 'none';
     const app = this.app;
+    const engine = window.MathsAdaptiveEngine;
+    // Le chapitre ouvert derrière a reçu des réponses : sa question en cours repart de zéro
+    const reopened = this._touched && engine.state.chapterId && this._touched.has(engine.state.chapterId);
+    if (reopened) engine.startChapterSession(engine.state.chapterId);
+    this._touched = null;
     app.updateHeaderProfile();
     if (app.isHomeView) app.renderHomeView();
-    else {
+    else if (reopened) app.renderTrainingView();
+    else if (engine.state.chapterId) {
       app.updateChapterMasteryUI(app.currentChapterId);
       app.renderTierButtons();
       app.renderTierProgressPanel();
@@ -232,7 +238,7 @@ window.MathsLacunesUi = {
   // ------------------------------------------------------------------ Carte des acquis
   STATES: {
     acquis: ['✅', 'acquis'], detruite: ['💥', 'lacune détruite'], reparee: ['🛠️', 'réparée, à vérifier'],
-    fragile: ['🌱', 'fragile'], lacune: ['🧱', 'lacune'], bloque: ['🔒', 'après une réparation'], inconnu: ['▫️', 'pas encore testé']
+    fragile: ['🌱', 'fragile'], lacune: ['🧱', 'lacune'], bloque: ['🔒', 'après une réparation'], inconnu: ['⚪', 'pas encore testé']
   },
 
   _items(ids, st) {
@@ -333,7 +339,9 @@ window.MathsLacunesUi = {
     if (skill.reminder) return skill.reminder;
     const [chapter, start] = skill.method;
     const course = (window.MATHS_COURSES || {})[chapter] || {};
-    return (course.methods || []).find((m) => m.title.replace(/^Méthode : /, '').startsWith(start)) || { example: skill.label, steps: [] };
+    const found = (course.methods || []).find((m) => m.title.replace(/^Méthode : /, '').startsWith(start));
+    if (!found) console.error(`[Lacunes] méthode introuvable : ${chapter}, « ${start} »`);
+    return found || { example: skill.label, steps: [] };
   },
 
   _lessonHtml(id) {
@@ -389,6 +397,7 @@ window.MathsLacunesUi = {
 
   _soloDone(id, r, q) {
     const gain = window.MathsAdaptiveEngine.recordRepairAnswer(q, r === 'ok');
+    (this._touched = this._touched || new Set()).add(q.chapterId);
     let result;
     this.update((b) => {
       result = this.L.soloAnswer(b, id, r === 'ok', this.today());
