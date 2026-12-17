@@ -166,7 +166,7 @@ Object.assign(window.MathsApp, {
           inputTip = '💡 Écris la forme <code>a(x-α)^2+β</code>, par exemple <code>2(x-3)^2-5</code> ou <code>-(x+1)^2+4</code>.';
         } else if (ansStr.includes(';') || (ansStr.startsWith('(') && ansStr.endsWith(')'))) {
           safePlaceholder = 'Ex. : (3;5)';
-          inputTip = '💡 Écris les coordonnées sous la forme <code>(x;y)</code> ou <code>x;y</code>.' + (showSqrtPi ? ' Racine : <code>√</code> ou <code>sqrt</code> ; π : <code>π</code> ou <code>pi</code>.' : '');
+          inputTip = '💡 Écris les coordonnées sous la forme <code>(x;y)</code> ou <code>x;y</code> (espaces facultatifs).' + (showSqrtPi ? ' Racine : <code>√</code> ou <code>sqrt</code> ; π : <code>π</code> ou <code>pi</code>.' : '');
         } else if (/[√π]/.test(ansStr)) {
           safePlaceholder = 'Ex. : 3√2 ou 3π/4';
         } else if (ansStr.includes('/')) {

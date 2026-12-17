@@ -204,6 +204,24 @@ check('acceptedAnswers : forme alternative', E.validateAnswer('3sqrt(2)', withAl
 check('acceptedAnswers : décimal refusé', E.validateAnswer('4,24', withAlt), false);
 check('acceptedAnswers : autre valeur refusée', E.validateAnswer('2√3', withAlt), false);
 // QCM
+// Coordonnées : espaces libres, virgule ou point-virgule
+for (const u of ['(3;-5)', '(3 ; -5)', '( 3 ;-5 )', '(3,-5)', '(3, -5)', '( 3 , -5 )', '3 ; -5', '3, -5', '3 ,-5', 'M (3, - 5)', '(3\u00a0;\u202f−5)']) {
+  check(`coordonnées ${JSON.stringify(u)}`, E.validateAnswer(u, { type: 'exact', answer: '(3;-5)' }), true);
+}
+for (const u of ['(1,5 ; -2,5)', '(1,5, -2,5)', '1,5 , -2,5', '(1,5,-2,5)', '(1.5, -2.5)']) {
+  check(`coordonnées décimales ${JSON.stringify(u)}`, E.validateAnswer(u, { type: 'exact', answer: '(1,5;-2,5)' }), true);
+}
+check('triplet avec virgules et espaces', E.validateAnswer('(5, 2, 6)', { type: 'exact', answer: '(5;2;6)' }), true);
+for (const u of ['(-5, 3)', '(3, 5)', '3, 5', '3', '35', '(3 ; -5 ; 1)']) {
+  const r = E.analyzeAnswer(u, { type: 'exact', answer: '(3;-5)' });
+  check(`coordonnées fausses ${JSON.stringify(u)}`, r.correct || !!r.advice, false);
+}
+// Séparation illisible : conseil sans pénalité, que les valeurs soient justes ou non
+for (const u of ['(3 -5)', '3,-5', '(3 ; -5', '(3 7)', '8,2', '(0,5,3)']) {
+  const r = E.analyzeAnswer(u, { type: 'exact', answer: '(3;-5)' });
+  check(`séparation illisible ${JSON.stringify(u)}`, !r.correct && r.advice === 'tuple', true);
+}
+
 check('QCM bon indice', E.validateAnswer(2, { type: 'mcq', options: ['a', 'b', 'c'], correctIndex: 2 }), true);
 check('QCM mauvais indice', E.validateAnswer(0, { type: 'mcq', options: ['a', 'b', 'c'], correctIndex: 2 }), false);
 

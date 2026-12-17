@@ -856,7 +856,8 @@ window.MathsAdaptiveEngine = {
    *    synonymes : oui = vrai ; non = faux ; aucune = ∅ = { } = ensemble vide = pas de solution ;
    *    impossible = n'existe pas ; +∞ = infini…
    * 2. n-uplets « (a;b) » : composante par composante, avec les règles ci-dessous ; « ; » sépare
-   *    toujours, « , » seulement entre parenthèses quand l'élève n'a mis aucun « ; ».
+   *    toujours ; sans « ; », une virgule voisine d'un espace sépare, ou toute virgule entre parenthèses
+   *    (voir _readUserTuple). Séparation illisible : conseil « tuple », sans compter d'erreur.
    * 3. Nombres et expressions : analyseur sans eval (entiers, décimaux à virgule ou point, fractions,
    *    signes, parenthèses, puissances, √n, √(…), sqrt, racine, π, pi, produits implicites 2π, 3√2).
    *    Égalité des valeurs à 1e-9 près en relatif (erreurs d'arrondi machine seulement), égalité
@@ -1089,6 +1090,38 @@ window.MathsAdaptiveEngine = {
     }
     if (parts.length < 2 || parts.length > 4 || parts.some((p) => !p)) return null;
     return parts;
+  },
+
+  /**
+   * Lit un n-uplet saisi par l'élève, de n composantes, ou null. Les espaces sont libres partout.
+   * Sans « ; », une virgule suivie ou précédée d'un espace sépare, une virgule collée est décimale :
+   * « (9,5, 4,5) » = « 9,5 , 4,5 » = (9,5 ; 4,5), avec ou sans parenthèses.
+   */
+  _readUserTuple(str, n) {
+    const s = String(str);
+    if (!s.includes(';')) {
+      const spaced = this._splitTuple(s.trim().replace(/\s+,\s*|,\s+/g, ';'), false);
+      if (spaced && spaced.length === n) return spaced;
+      // « (9,5,4,5) » pour un couple : deux décimaux, une seule lecture possible
+      const glued = n === 2 && s.replace(/\s+/g, '').match(/^\(([-+−–]?\d+,\d+),([-+−–]?\d+,\d+)\)$/);
+      if (glued) return [glued[1], glued[2]];
+    }
+    const parts = this._splitTuple(s, true);
+    return parts && parts.length === n ? parts : null;
+  },
+
+  /**
+   * Assez de nombres pour n composantes, mais une séparation illisible : « (3 5) », « 3,5 » sans parenthèses,
+   * « (0,5,3) », « (3 ; 5 ». Indépendant de la justesse des valeurs, pour ne rien révéler.
+   */
+  _unclearTuple(str, n) {
+    const s = String(str).trim().replace(/^[a-zA-Z]['’]?\s*[:=]?\s*(?=[([{])/, '');
+    if (!/^[\s\d()[\]{}.,;|/+−–-]+$/.test(s)) return false;
+    const semis = (s.match(/;/g) || []).length;
+    if (semis && semis !== n - 1) return false;
+    if (semis && (s.match(/[([{]/g) || []).length === (s.match(/[)\]}]/g) || []).length) return false;
+    const count = (s.match(/\d+(?:\/\d+)?/g) || []).length;
+    return count >= n && count <= 2 * n;
   },
 
   /** Prépare une saisie pour l'analyseur d'expressions (symboles unifiés), ou null si trop longue */
@@ -1409,8 +1442,8 @@ window.MathsAdaptiveEngine = {
     // n-uplets (coordonnées, solutions ordonnées…)
     const expTuple = this._splitTuple(expected, false);
     if (expTuple) {
-      const userTuple = this._splitTuple(userAnswer, true);
-      if (!userTuple || userTuple.length !== expTuple.length) return { correct: false };
+      const userTuple = this._readUserTuple(userAnswer, expTuple.length);
+      if (!userTuple) return { correct: false, advice: this._unclearTuple(userAnswer, expTuple.length) ? 'tuple' : null };
       let advice = null;
       for (let k = 0; k < expTuple.length; k++) {
         const r = this._compareComponent(userTuple[k], expTuple[k], exercise);
@@ -1816,6 +1849,8 @@ window.MathsAdaptiveEngine = {
       'Écris l\'équation réduite, par exemple y=3x-2 ou y=-2/3x+5 (le « y = » est facultatif).'],
     notCanonical: ['C\'est bien égal, mais ce n\'est pas la forme canonique !',
       'La forme canonique s\'écrit $a(x - \\alpha)^2 + \\beta$, par exemple $2(x - 3)^2 - 5$ : un seul carré, dont la parenthèse est $x - \\alpha$, et un nombre.'],
+    tuple: ['Je n\'arrive pas à séparer tes nombres !',
+      'Mets un point-virgule entre eux, par exemple (3 ; 5) ou (1,5 ; -2). Les espaces sont facultatifs.'],
     onlyValue: ['On attend seulement la valeur demandée, pas une expression !',
       'Relis la question : elle demande un nombre (par exemple la valeur de $m$ ou de $p$). Repère-le dans ta forme factorisée et saisis-le seul.'],
     exact: ['Ta réponse est une valeur approchée : on attend la valeur exacte !',
