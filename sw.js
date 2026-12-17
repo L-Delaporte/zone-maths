@@ -18,7 +18,7 @@
  * NE PAS éditer à la main la liste ci-dessous ni CACHE_NAME : lancer `node scripts/build_versions.js`.
  */
 
-const CACHE_NAME = 'etabli-des-maths-674a20a872';
+const CACHE_NAME = 'etabli-des-maths-be31260a0f';
 const RESOURCES_CACHE = 'etabli-des-maths-ressources';
 const PAGES_CACHE = 'etabli-des-maths-pages';
 const MAX_PAGES = 200;
@@ -38,7 +38,7 @@ const PRECACHE_URLS = [
   './js/proofEngine.js?v=4b12396949',
   './js/eventDelegation.js?v=324576ed13',
   './vendor/katex/katex.min.css?v=1be2fd298c',
-  './css/style.css?v=fe273246cc',
+  './css/style.css?v=f16b0c25da',
   './css/sheets.css?v=1f1346a799',
   './js/themeInit.js?v=2ec116dc54',
   './vendor/katex/katex.min.js?v=6d481709e3',
@@ -50,7 +50,7 @@ const PRECACHE_URLS = [
   './js/data/chapters_sante.js?v=ce4408e4c2',
   './js/data/chapters_veto.js?v=8c3a9da22c',
   './js/data/defis.js?v=3bb2c75031',
-  './js/events.js?v=50a173bd00',
+  './js/events.js?v=0eac4a5b50',
   './js/badges.js?v=995a54dfef',
   './js/storage.js?v=e7414896d8',
   './js/audioEffects.js?v=6a42222dc7',
@@ -70,7 +70,7 @@ const PRECACHE_URLS = [
   './js/app/sheets.js?v=943b4b3587',
   './js/app/defi.js?v=d2a632015d',
   './js/app/stats.js?v=e428b71fe4',
-  './js/app/events.js?v=c83e318590',
+  './js/app/events.js?v=f8308b3e2d',
   './js/pwaManager.js?v=563fe7be63',
   './js/analytics.js?v=e7d82b3bd0',
   './vendor/katex/fonts/KaTeX_AMS-Regular.woff2?v=3449474373',

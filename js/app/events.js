@@ -226,7 +226,7 @@ Object.assign(window.MathsApp, {
     btn.id = 'season-feve';
     btn.className = 'season-feve';
     btn.setAttribute('aria-label', 'Une fève est cachée ici : clique pour la ramasser');
-    btn.innerHTML = E.artHtml('feve', '🫘');
+    btn.innerHTML = E.artHtml('noel-feve', '🫘');
     btn.addEventListener('click', () => {
       if (!E.findFeve()) return;
       btn.remove();
@@ -272,7 +272,7 @@ Object.assign(window.MathsApp, {
     back.innerHTML = `
       <div class="season-announce" role="dialog" aria-modal="true" aria-labelledby="season-announce-title" aria-describedby="season-announce-intro">
         <div class="season-announce-head">
-          <div class="season-announce-arts" aria-hidden="true">${['sapin', 'cadeau', 'etoile', 'cadeau', 'sapin'].map(k => E.artHtml(k, '')).join('')}</div>
+          <div class="season-announce-arts" aria-hidden="true">${['noel-sapin', 'noel-cadeau', 'noel-etoile', 'noel-cadeau', 'noel-sapin'].map(k => E.artHtml(k, '')).join('')}</div>
           <p class="season-announce-kicker">${this.frPunctuation(kicker)}</p>
           <h2 class="season-announce-title" id="season-announce-title">${this.frPunctuation(esc(c.title))}</h2>
           <button type="button" class="season-announce-close" data-announce="close" aria-label="Fermer la présentation">✕</button>

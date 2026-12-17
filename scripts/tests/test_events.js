@@ -229,6 +229,15 @@ function makeApp() {
   eq(back.badgeLevels, exported.badgeLevels, 'Niveaux de badges relus à l\'identique');
 }
 
+// --- Dessins : chaque badge, ornement, case et annonce de Noël a le sien, et chaque image existe
+{
+  const { E } = makeApp();
+  const ev = E.EVENTS['noel-2026'];
+  const items = [...ev.badges, ...ev.ornaments, ...ev.announce.before.items, ...ev.announce.during.items].map(x => x.art).concat(ev.doors, 'noel-feve');
+  items.forEach(k => ok(E.ART[k] || E.ART_IMG[k], `Dessin ${k}`));
+  Object.values(E.ART_IMG).forEach(f => ok(fs.existsSync(path.join(__dirname, '..', '..', f)), `Image ${f}`));
+}
+
 if (errors) {
   console.error(`\n✖ ${errors} erreur(s) sur ${checks} vérifications`);
   process.exit(1);

@@ -28,6 +28,26 @@
    * Mêmes dessins sur tous les appareils, contrairement aux émojis (gardés en secours : champ « icon »).
    * Chargés toute l'année : les récompenses restent visibles dans le Bilan après la fête.
    */
+  /** Dessins illustrés (WebP détouré, 192 px) : clés utilisables comme celles de ART. */
+  const ART_IMG = {
+    'medaille-avent': 'assets/saisons/medaille-avent.webp',
+    'medaille-lutin': 'assets/saisons/medaille-lutin.webp',
+    'medaille-traineau': 'assets/saisons/medaille-traineau.webp',
+    'medaille-reveillon': 'assets/saisons/medaille-reveillon.webp',
+    'medaille-galette': 'assets/saisons/medaille-galette.webp',
+    'medaille-feve': 'assets/saisons/medaille-feve.webp',
+    'noel-bonnet': 'assets/saisons/noel-bonnet.webp',
+    'noel-sapin': 'assets/saisons/noel-sapin.webp',
+    'noel-etoile': 'assets/saisons/noel-etoile.webp',
+    'noel-boule': 'assets/saisons/noel-boule.webp',
+    'noel-sucre': 'assets/saisons/noel-sucre.webp',
+    'noel-cadeau': 'assets/saisons/noel-cadeau.webp',
+    'noel-flocon': 'assets/saisons/noel-flocon.webp',
+    'noel-cloche': 'assets/saisons/noel-cloche.webp',
+    'noel-bonhomme': 'assets/saisons/noel-bonhomme.webp',
+    'noel-feve': 'assets/saisons/noel-feve.webp'
+  };
+
   const ART = {
     sapin: '<path d="M16 2.5 23 12h-4l6 8h-5l7 7.5H5l7-7.5H7l6-8H9z" fill="#1b7a43"/><rect x="14" y="27" width="4" height="4" fill="#8d5a2b"/><circle cx="13" cy="17.5" r="1.5" fill="#e53935"/><circle cx="19" cy="23" r="1.5" fill="#fbc02d"/><circle cx="17.5" cy="13" r="1.2" fill="#60a5fa"/>',
     etoile: '<path d="M16 3l3.2 8.5 9.2.5-7.2 5.7 2.4 8.8L16 21.5l-7.6 5 2.4-8.8L3.6 12l9.2-.5z" fill="#fbc02d" stroke="#b7791f" stroke-width="1" stroke-linejoin="round"/><path d="M13.5 11.5 16 6l1.2 3.4" stroke="#fff7d6" stroke-width="1.2" fill="none" stroke-linecap="round"/>',
@@ -85,9 +105,9 @@
           title: 'Noël arrive sur l\'Établi des Maths !',
           intro: 'Du 1er décembre au 7 janvier, le site se met à l\'heure des fêtes :',
           items: [
-            { art: 'avent', text: 'Deux calendriers de l\'Avent, collège et lycée : une énigme de maths par jour, du 1er au 24 décembre.' },
-            { art: 'sapin', text: 'Un Palier Noël dans chaque chapitre, ouvert à tous quel que soit ton avancement.' },
-            { art: 'bonnet', text: 'Des badges et des ornements « Noël 2026 », à gagner seulement pendant les fêtes et à garder ensuite.' }
+            { art: 'medaille-avent', text: 'Deux calendriers de l\'Avent, collège et lycée : une énigme de maths par jour, du 1er au 24 décembre.' },
+            { art: 'noel-sapin', text: 'Un Palier Noël dans chaque chapitre, ouvert à tous quel que soit ton avancement.' },
+            { art: 'noel-bonnet', text: 'Des badges et des ornements « Noël 2026 », à gagner seulement pendant les fêtes et à garder ensuite.' }
           ],
           ok: 'J\'ai hâte !',
           tip: 'Conseil : pendant les fêtes, le site passe en mode sombre si tu n\'as pas choisi de thème. Le décor de Noël y est encore plus beau !'
@@ -96,9 +116,9 @@
           title: 'Le Noël des maths a commencé !',
           intro: 'Jusqu\'au 7 janvier, profite des surprises de l\'édition Noël 2026 :',
           items: [
-            { art: 'avent', text: 'Le calendrier de l\'Avent, sur cette page : une énigme par jour. Chaque case reste ouverte trois jours, pense à revenir !' },
-            { art: 'sapin', text: 'Le Palier Noël, dans chaque chapitre du collège et du lycée : des exercices de fête qui ne touchent pas à ta progression.' },
-            { art: 'etoile', text: 'Des badges et des ornements à gagner jusqu\'au 7 janvier : ils restent dans ton Bilan après les fêtes.' }
+            { art: 'medaille-avent', text: 'Le calendrier de l\'Avent, sur cette page : une énigme par jour. Chaque case reste ouverte trois jours, pense à revenir !' },
+            { art: 'noel-sapin', text: 'Le Palier Noël, dans chaque chapitre du collège et du lycée : des exercices de fête qui ne touchent pas à ta progression.' },
+            { art: 'noel-etoile', text: 'Des badges et des ornements à gagner jusqu\'au 7 janvier : ils restent dans ton Bilan après les fêtes.' }
           ],
           ok: 'Voir le calendrier',
           later: 'Plus tard',
@@ -109,25 +129,25 @@
         }
       },
       // Dessins des cases résolues du calendrier (un par jour, en boucle)
-      doors: ['etoile', 'sapin', 'boule', 'flocon', 'cadeau', 'cloche', 'sucre', 'bonhomme'],
+      doors: ['noel-etoile', 'noel-sapin', 'noel-boule', 'noel-flocon', 'noel-cadeau', 'noel-cloche', 'noel-sucre', 'noel-bonhomme'],
       // Badges de l'édition (famille « Événements ») : value(c) lit les compteurs de l'édition
       badges: [
-        { key: 'avent', icon: '📅', art: 'avent', title: 'Calendrier de l\'Avent 2026', thresholds: [1, 6, 12, 18, 24],
+        { key: 'avent', icon: '📅', art: 'medaille-avent', title: 'Calendrier de l\'Avent 2026', thresholds: [1, 6, 12, 18, 24],
           value: c => c.adventSolved, desc: n => `Résoudre ${n} énigme${n > 1 ? 's' : ''} du calendrier de l'Avent 2026` },
-        { key: 'lutin', icon: '🧝', art: 'lutin', title: 'Lutin des maths 2026', thresholds: [5, 20, 50, 100, 200],
+        { key: 'lutin', icon: '🧝', art: 'medaille-lutin', title: 'Lutin des maths 2026', thresholds: [5, 20, 50, 100, 200],
           value: c => c.palierCorrect, desc: n => `${n} bonne${n > 1 ? 's' : ''} réponse${n > 1 ? 's' : ''} au Palier Noël 2026` },
-        { key: 'tournee', icon: '🛷', art: 'traineau', title: 'Tournée du traîneau 2026', thresholds: [1, 3, 6, 10, 15],
+        { key: 'tournee', icon: '🛷', art: 'medaille-traineau', title: 'Tournée du traîneau 2026', thresholds: [1, 3, 6, 10, 15],
           value: c => c.palierChapters, desc: n => `Réussir 3 questions du Palier Noël dans ${n} chapitre${n > 1 ? 's' : ''}` },
-        { key: 'reveillon', icon: '🌟', art: 'reveillon', title: 'Réveillon studieux 2026', thresholds: [1],
+        { key: 'reveillon', icon: '🌟', art: 'medaille-reveillon', title: 'Réveillon studieux 2026', thresholds: [1],
           value: c => c.reveillon, desc: () => 'Réussir une question de Noël un 24, 25 ou 31 décembre, ou un 1er janvier' },
-        { key: 'feve', icon: '👑', art: 'couronne', title: 'Fève de l\'Épiphanie 2027', thresholds: [1],
+        { key: 'feve', icon: '👑', art: 'medaille-galette', title: 'Fève de l\'Épiphanie 2027', thresholds: [1],
           value: c => c.feve, desc: () => 'Trouver la fève cachée dans un chapitre, le 6 ou le 7 janvier 2027' }
       ],
       // Ornements (décor affiché devant le niveau, dans l'en-tête) : gardés après les fêtes
       ornaments: [
-        { key: 'bonnet', icon: '🎅', art: 'bonnet', title: 'Bonnet de Noël 2026', how: 'Résoudre 5 énigmes du calendrier de l\'Avent', ok: c => c.adventSolved >= 5 },
-        { key: 'sapin', icon: '🎄', art: 'sapin', title: 'Sapin de Noël 2026', how: '25 bonnes réponses au Palier Noël', ok: c => c.palierCorrect >= 25 },
-        { key: 'etoile', icon: '⭐', art: 'etoile', title: 'Étoile de Noël 2026', how: 'Résoudre 20 énigmes du calendrier de l\'Avent', ok: c => c.adventSolved >= 20 }
+        { key: 'bonnet', icon: '🎅', art: 'noel-bonnet', title: 'Bonnet de Noël 2026', how: 'Résoudre 5 énigmes du calendrier de l\'Avent', ok: c => c.adventSolved >= 5 },
+        { key: 'sapin', icon: '🎄', art: 'noel-sapin', title: 'Sapin de Noël 2026', how: '25 bonnes réponses au Palier Noël', ok: c => c.palierCorrect >= 25 },
+        { key: 'etoile', icon: '⭐', art: 'noel-etoile', title: 'Étoile de Noël 2026', how: 'Résoudre 20 énigmes du calendrier de l\'Avent', ok: c => c.adventSolved >= 20 }
       ]
     }
   };
@@ -135,10 +155,13 @@
   const MathsEvents = {
     EVENTS,
     ART,
+    ART_IMG,
     MIN_CHAPTER_CORRECT: 3,
 
     /** Dessin décoratif (clé de ART) ; repli sur l'émoji « fallback » si la clé est inconnue. */
     artHtml(key, fallback, cls) {
+      const img = ART_IMG[key];
+      if (img) return `<img class="event-art event-medal${cls ? ' ' + cls : ''}" src="${img}" width="192" height="192" alt="" aria-hidden="true" decoding="async">`;
       const svg = ART[key];
       if (!svg) return fallback || '';
       return `<svg class="event-art${cls ? ' ' + cls : ''}" viewBox="0 0 32 32" aria-hidden="true" focusable="false">${svg}</svg>`;
