@@ -14,6 +14,7 @@ Object.assign(window.MATHS_LACUNES.domains, {
 window.MATHS_LACUNES.skills.push(
   // ------------------------------------------------------------------ Algèbre linéaire
   { id: 'lin-produit', domain: 'lineaire', level: 'L1', label: 'Multiplier des matrices', requires: ['rel-priorites'],
+    uses: ['exr-matrices', 'sca-coordonnees'],
     sources: [['L1-MAT', 2, 'Produit de matrices carrées 3x3', 'Produit matrice-vecteur (format rectangulaire)']],
     reminder: {
       example: 'Calculer $AX$ avec $A = \\begin{pmatrix} 1 & 2 & -1 \\\\ 0 & 3 & 4 \\end{pmatrix}$ et $X = \\begin{pmatrix} 2 \\\\ 1 \\\\ 5 \\end{pmatrix}$.',
@@ -24,6 +25,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'lin-inverse', domain: 'lineaire', level: 'L1', label: 'Inverser une matrice 2 × 2', requires: ['vec-determinant'],
+    uses: ['lin-produit', 'fra-egales'],
     sources: [['L1-MAT', 1, 'Calcul de l\'inverse d\'une matrice 2x2']],
     reminder: {
       example: 'Inverser $A = \\begin{pmatrix} 3 & 1 \\\\ 5 & 2 \\end{pmatrix}$.',
@@ -34,9 +36,11 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'lin-systeme', domain: 'lineaire', level: 'L1', label: 'Résoudre un système linéaire échelonné', requires: ['lit-equation'],
+    uses: ['lit-valeur', 'alg-equation', 'fra-enchainer'],
     sources: [['L1-MAT', 2, 'Résolution d\'un système échelonné (remontée)']],
     method: ['L1-MAT', 'Résoudre un système linéaire par le pivot de Gauss'] },
   { id: 'lin-base', domain: 'lineaire', level: 'L1', label: 'Calculer des coordonnées dans une base', requires: ['lit-equation'],
+    uses: ['vec-combinaison', 'lin-systeme'],
     sources: [['L1-EV1', 2, 'Coordonnées d\'un vecteur dans une base']],
     reminder: {
       example: 'Dans $\\mathbb{R}^2$, $u = (1 ; 2)$ et $v = (1 ; -1)$ forment une base. Trouver les coordonnées de $w = (5 ; 4)$.',
@@ -47,6 +51,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'lin-liee', domain: 'lineaire', level: 'L1', label: 'Reconnaître une famille liée', requires: ['lit-equation'],
+    uses: ['vec-determinant', 'lin-base', 'lin-systeme'],
     sources: [['L1-EV1', 2, 'Paramètre rendant une famille liée']],
     reminder: {
       example: 'Pour quelle valeur de $m$ les vecteurs $u = (1 ; 0 ; 2)$, $v = (0 ; 1 ; -1)$ et $w = (2 ; 3 ; m)$ forment-ils une famille liée ?',
@@ -57,6 +62,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'lin-rang', domain: 'lineaire', level: 'L1', label: 'Appliquer le théorème du rang', requires: [],
+    uses: ['lin-liee', 'lin-base'],
     sources: [['L1-APP', 1, 'Théorème du rang appliqué à un exemple concret']],
     reminder: {
       example: 'Soit $f : \\mathbb{R}^5 \\to \\mathbb{R}^3$ linéaire avec $\\dim(\\operatorname{Ker} f) = 3$. Calculer le rang de $f$.',
@@ -67,12 +73,15 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'lin-noyau', domain: 'lineaire', level: 'L1', label: 'Déterminer les dimensions du noyau et de l\'image', requires: ['lin-rang'],
+    uses: ['lin-systeme', 'lin-liee', 'lin-produit'],
     sources: [['L1-APP', 2, 'Dimensions du noyau et de l\'image']],
     method: ['L1-APP', 'Déterminer le noyau et l\'image'] },
   { id: 'lin-determinant', domain: 'lineaire', level: 'L2', label: 'Calculer un déterminant 3 × 3', requires: [],
+    uses: ['vec-determinant', 'rel-priorites', 'lin-inverse'],
     sources: [['L2-DET', 2, 'Déterminant 3x3']],
     method: ['L2-DET', 'Calculer un déterminant 3x3'] },
   { id: 'lin-caracteristique', domain: 'lineaire', level: 'L2', label: 'Trouver un polynôme caractéristique', requires: ['vec-determinant'],
+    uses: ['lit-double', 'lin-determinant', 'lin-produit'],
     sources: [['L2-RED1', 1, 'Polynôme caractéristique d\'une matrice 2x2']],
     reminder: {
       example: 'Trouver le polynôme caractéristique de $A = \\begin{pmatrix} 4 & 1 \\\\ 2 & 3 \\end{pmatrix}$.',
@@ -83,6 +92,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'lin-propre', domain: 'lineaire', level: 'L2', label: 'Trouver la valeur propre d\'un vecteur propre', requires: ['rel-priorites'],
+    uses: ['lin-produit', 'lin-caracteristique'],
     sources: [['L2-RED1', 2, 'Valeur propre associée à un vecteur propre']],
     reminder: {
       example: 'Soit $A = \\begin{pmatrix} 4 & 1 \\\\ 2 & 3 \\end{pmatrix}$ et $v = \\begin{pmatrix} 1 \\\\ 1 \\end{pmatrix}$. Montrer que $v$ est un vecteur propre et trouver sa valeur propre.',
@@ -93,10 +103,12 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'lin-cayley', domain: 'lineaire', level: 'L2', label: 'Utiliser le théorème de Cayley-Hamilton', requires: ['lin-caracteristique'],
+    uses: ['lin-produit', 'pol-division'],
     sources: [['L2-RED2', 2, 'Puissance par Cayley-Hamilton']],
     method: ['L2-RED2', 'Calculer $A^k$ par division euclidienne'] },
   // ------------------------------------------------------------------ Limites, dérivation et développements limités
   { id: 'ana-bornes', domain: 'analyse', level: 'L1', label: 'Déterminer une borne supérieure ou inférieure', requires: ['alg-second-degre'],
+    uses: ['alg-inequation', 'alg-trinome', 'fct-inequation'],
     sources: [['L1-REL', 1, 'Bornes d\'un ensemble défini par une inéquation']],
     reminder: {
       example: 'Déterminer les bornes de $A = \\{x \\in \\mathbb{R} \\mid x^2 - 3x - 4 < 0\\}$.',
@@ -107,6 +119,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'ana-limite-suite', domain: 'analyse', level: 'L1', label: 'Calculer la limite d\'une suite rationnelle', requires: ['sui-limite'],
+    uses: ['alg-factoriser', 'fra-egales'],
     sources: [['L1-SUI', 1, 'Limite d\'une suite rationnelle']],
     reminder: {
       example: 'Déterminer la limite de $u_n = \\dfrac{3n^2 - n}{5n^2 + 2}$.',
@@ -117,6 +130,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'ana-conjuguee', domain: 'analyse', level: 'L1', label: 'Lever une forme indéterminée avec une racine', requires: [],
+    uses: ['alg-identites', 'lit-carres', 'alg-radicaux', 'sui-limite', 'ana-limite-suite'],
     sources: [['L1-SUI', 2, 'Forme indéterminée et quantité conjuguée']],
     reminder: {
       example: 'Déterminer la limite de $u_n = \\sqrt{n^2 + 4n} - n$.',
@@ -127,6 +141,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'ana-accroissements', domain: 'analyse', level: 'L1', label: 'Appliquer le théorème des accroissements finis', requires: ['der-polynome'],
+    uses: ['der-taux', 'fct-image', 'alg-equation'],
     sources: [['L1-CNT', 2, 'Théorème des accroissements finis']],
     reminder: {
       example: 'Soit $f(x) = x^2 - 4x$ sur $[1 ; 5]$. Trouver le réel $c$ du théorème des accroissements finis.',
@@ -137,6 +152,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'ana-reciproques', domain: 'analyse', level: 'L1', label: 'Calculer avec arcsin, arccos et arctan', requires: ['tri-valeurs'], guess: true,
+    uses: ['tri-radian', 'tri-equation'],
     sources: [['L1-CNT', 2, 'Valeurs exactes des fonctions trigonométriques réciproques']],
     reminder: {
       example: 'Calculer $\\arcsin\\left(\\dfrac{1}{2}\\right)$ et $\\arccos\\left(-\\dfrac{1}{2}\\right)$.',
@@ -147,6 +163,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'ana-usuels', domain: 'analyse', level: 'L1', label: 'Connaître les développements limités usuels', requires: [],
+    uses: ['der-polynome', 'der-seconde', 'fra-produit', 'exp-derivee', 'tri-derivee'],
     sources: [['L1-TAY', 1, 'Développement limité usuel en 0']],
     reminder: {
       example: 'Donner le développement limité à l\'ordre $3$ en $0$ de $e^x$, $\\ln(1 + x)$ et $\\dfrac{1}{1 - x}$.',
@@ -157,6 +174,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'ana-produit', domain: 'analyse', level: 'L1', label: 'Multiplier des développements limités', requires: [],
+    uses: ['ana-usuels', 'lit-double', 'fra-enchainer'],
     sources: [['L1-TAY', 2, 'Produit de développements limités']],
     reminder: {
       example: 'Donner le développement limité à l\'ordre $2$ en $0$ de $(1 + 2x)e^{x}$.',
@@ -167,6 +185,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'ana-partielle', domain: 'analyse', level: 'L2', label: 'Calculer des dérivées partielles', requires: ['der-polynome'],
+    uses: ['fct-image', 'lit-valeur', 'der-seconde'],
     sources: [['L2-CAL', 1, 'Dérivée partielle croisée']],
     reminder: {
       example: 'Soit $f(x, y) = x^2y^3 + 4xy$. Calculer $\\dfrac{\\partial^2 f}{\\partial x \\partial y}(1, 2)$.',
@@ -177,6 +196,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'ana-jacobienne', domain: 'analyse', level: 'L2', label: 'Écrire une matrice jacobienne', requires: ['der-polynome'],
+    uses: ['ana-partielle', 'lin-produit'],
     sources: [['L2-CAL', 1, 'Matrice jacobienne']],
     reminder: {
       example: 'Soit $F(x, y) = (x^2 + y, \\ 3xy)$. Écrire sa matrice jacobienne au point $(1, 2)$.',
@@ -188,6 +208,7 @@ window.MATHS_LACUNES.skills.push(
     } },
   // ------------------------------------------------------------------ Intégrales, séries et équations différentielles
   { id: 'cal-polynome', domain: 'calcul', level: 'L1', label: 'Calculer l\'intégrale d\'un polynôme', requires: ['int-calcul'],
+    uses: ['fra-enchainer', 'rel-priorites'],
     sources: [['L1-INT', 1, 'Intégrale d\'un polynôme']],
     reminder: {
       example: 'Calculer $\\displaystyle\\int_{-1}^{2} (3x^2 - 2)\\,\\mathrm{d}x$.',
@@ -198,9 +219,11 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'cal-parties', domain: 'calcul', level: 'L1', label: 'Intégrer par parties', requires: [],
+    uses: ['int-primitive', 'int-exponentielle', 'der-produit', 'tri-derivee'],
     sources: [['L1-INT', 2, 'Intégration par parties']],
     method: ['L1-INT', 'Intégration par parties'] },
   { id: 'cal-chasles', domain: 'calcul', level: 'L1', label: 'Intégrer une valeur absolue', requires: ['int-calcul'],
+    uses: ['alg-valeur-absolue', 'int-primitive'],
     sources: [['L1-INT', 2, 'Intégrale d\'une valeur absolue (Chasles)']],
     reminder: {
       example: 'Calculer $\\displaystyle\\int_{0}^{5} |x - 2|\\,\\mathrm{d}x$.',
@@ -211,6 +234,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'cal-geometrique', domain: 'calcul', level: 'L2', label: 'Calculer la somme d\'une série géométrique', requires: [],
+    uses: ['sui-geometrique', 'sui-limite-geometrique', 'fra-quotient'],
     sources: [['L2-SER', 1, 'Somme d\'une série géométrique']],
     reminder: {
       example: 'Calculer $\\displaystyle\\sum_{n=2}^{+\\infty} \\left(\\dfrac{1}{3}\\right)^n$.',
@@ -221,9 +245,11 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'cal-alembert', domain: 'calcul', level: 'L2', label: 'Appliquer la règle de d\'Alembert', requires: [],
+    uses: ['ana-limite-suite', 'alg-puissances', 'sui-geometrique', 'fra-quotient'],
     sources: [['L2-SER', 1, 'Règle de d\'Alembert']],
     method: ['L2-SER', 'Appliquer la règle de d\'Alembert'] },
   { id: 'cal-impropre', domain: 'calcul', level: 'L2', label: 'Calculer une intégrale impropre', requires: [],
+    uses: ['int-calcul', 'int-limite', 'int-primitive'],
     sources: [['L2-ING', 1, 'Intégrale impropre d\'une puissance']],
     reminder: {
       example: 'Calculer $\\displaystyle\\int_{0}^{+\\infty} \\dfrac{\\mathrm{d}x}{(x + 3)^2}$.',
@@ -234,6 +260,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'cal-equadiff', domain: 'calcul', level: 'L2', label: 'Résoudre une équation différentielle d\'ordre 1', requires: ['int-equadiff'],
+    uses: ['int-exponentielle', 'lit-equation'],
     sources: [['L2-EDO', 1, 'Problème de Cauchy d\'ordre 1 à second membre constant']],
     reminder: {
       example: 'Résoudre $y\' + 3y = 6$ avec $y(0) = 5$.',
@@ -244,6 +271,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'cal-ordre-deux', domain: 'calcul', level: 'L2', label: 'Résoudre une équation différentielle d\'ordre 2', requires: ['alg-second-degre'],
+    uses: ['cal-equadiff', 'lin-systeme', 'exp-derivee'],
     sources: [['L2-EDO', 2, 'Problème de Cauchy d\'ordre 2']],
     reminder: {
       example: 'Résoudre $y\'\' - 5y\' + 6y = 0$ avec $y(0) = 1$ et $y\'(0) = 4$.',
@@ -254,6 +282,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'cal-double', domain: 'calcul', level: 'L2', label: 'Calculer une intégrale double', requires: ['int-calcul'],
+    uses: ['cal-polynome', 'ana-partielle', 'fra-produit'],
     sources: [['L2-MUL', 1, 'Théorème de Fubini sur un rectangle']],
     reminder: {
       example: 'Calculer $\\displaystyle\\iint_{[0 ; 2] \\times [0 ; 3]} x^2\\,\\mathrm{d}x\\,\\mathrm{d}y$.',
@@ -265,6 +294,7 @@ window.MATHS_LACUNES.skills.push(
     } },
   // ------------------------------------------------------------------ Complexes et polynômes
   { id: 'pol-puissance', domain: 'polynomes', level: 'L1', label: 'Calculer une puissance d\'un complexe', requires: ['lit-double'],
+    uses: ['exr-produit', 'exr-exponentielle', 'alg-identites'],
     sources: [['L1-CMP', 1, 'Forme algébrique d\'une puissance']],
     reminder: {
       example: 'Donner la forme algébrique de $(1 + i)^4$.',
@@ -275,6 +305,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'pol-racines', domain: 'polynomes', level: 'L1', label: 'Trouver les racines carrées d\'un complexe', requires: [],
+    uses: ['exr-module', 'lin-systeme', 'alg-carre', 'rel-racine'],
     sources: [['L1-CMP', 1, 'Racines carrées d\'un nombre complexe']],
     reminder: {
       example: 'Trouver les racines carrées de $Z = 3 + 4i$.',
@@ -285,6 +316,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'pol-division', domain: 'polynomes', level: 'L1', label: 'Diviser deux polynômes', requires: [],
+    uses: ['lit-double', 'lit-reduire-signes', 'dec-euclide'],
     sources: [['L1-CMP', 2, 'Division euclidienne de polynômes']],
     reminder: {
       example: 'Diviser $A = X^3 + 2X^2 - 1$ par $B = X^2 + 1$.',
@@ -295,6 +327,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'pol-factoriser', domain: 'polynomes', level: 'L1', label: 'Factoriser un polynôme de degré 3', requires: ['alg-second-degre'],
+    uses: ['pol-division', 'alg-trinome'],
     sources: [['L1-CMP', 2, 'Factorisation d\'un polynôme de degré 3 scindé']],
     reminder: {
       example: 'Factoriser $P(X) = X^3 - 2X^2 - 5X + 6$ sachant que $1$ est racine.',
@@ -306,6 +339,7 @@ window.MATHS_LACUNES.skills.push(
     } },
   // ------------------------------------------------------------------ Géométrie et espaces euclidiens
   { id: 'euc-distance', domain: 'euclidien', level: 'L1', label: 'Calculer la distance d\'un point à une droite', requires: ['rel-priorites'],
+    uses: ['vec-droite', 'vec-distance', 'rel-racine', 'sca-normal'],
     sources: [['L1-GEO', 1, 'Distance d\'un point à une droite']],
     reminder: {
       example: 'Calculer la distance du point $M(1 ; 2)$ à la droite d\'équation $3x + 4y - 1 = 0$.',
@@ -316,6 +350,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'euc-cercle', domain: 'euclidien', level: 'L1', label: 'Trouver le centre et le rayon d\'un cercle', requires: ['alg-identites'],
+    uses: ['vec-distance', 'rel-racine', 'alg-trinome'],
     sources: [['L1-GEO', 2, 'Cercle donné par une équation cartésienne']],
     reminder: {
       example: 'Trouver le centre et le rayon du cercle d\'équation $x^2 + y^2 - 6x + 2y - 6 = 0$.',
@@ -326,6 +361,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'euc-barycentre', domain: 'euclidien', level: 'L1', label: 'Calculer les coordonnées d\'un barycentre', requires: [],
+    uses: ['vec-milieu', 'sto-moyenne', 'vec-combinaison', 'fra-enchainer'],
     sources: [['L1-GEO', 2, 'Barycentre de deux points pondérés']],
     reminder: {
       example: 'Calculer les coordonnées du barycentre de $(A, 1)$ et $(B, 3)$ avec $A(2 ; 5)$ et $B(6 ; -3)$.',
@@ -336,6 +372,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'euc-projection', domain: 'euclidien', level: 'L2', label: 'Projeter orthogonalement sur une droite', requires: ['sca-espace-produit'],
+    uses: ['vec-combinaison', 'fra-egales', 'lin-base'],
     sources: [['L2-PRE', 2, 'Projection orthogonale sur une droite']],
     reminder: {
       example: 'Projeter $x = (3, 1, 2)$ sur la droite dirigée par $u = (1, 1, 0)$.',
@@ -346,6 +383,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'euc-quadratique', domain: 'euclidien', level: 'L2', label: 'Écrire la matrice d\'une forme quadratique', requires: [],
+    uses: ['lin-produit', 'lit-double', 'alg-identites'],
     sources: [['L2-SYM', 1, 'Matrice d\'une forme quadratique']],
     reminder: {
       example: 'Écrire la matrice symétrique de $q(x, y) = 3x^2 + 8xy - y^2$.',
@@ -356,10 +394,12 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'euc-gauss', domain: 'euclidien', level: 'L2', label: 'Réduire une forme quadratique', requires: [],
+    uses: ['alg-identites', 'alg-factoriser', 'fra-enchainer', 'euc-quadratique'],
     sources: [['L2-SYM', 2, 'Réduction de Gauss d\'une forme quadratique']],
     method: ['L2-SYM', 'Réduire une forme quadratique par la méthode de Gauss'] },
   // ------------------------------------------------------------------ Dénombrement et probabilités
   { id: 'prb-parties', domain: 'denombrement', level: 'L1', label: 'Compter des parties d\'un ensemble', requires: ['sto-combinaisons'],
+    uses: ['prb-listes', 'fra-egales'],
     sources: [['L1-LOG', 2, 'Choix d\'un comité (combinaisons)', 'Nombre de parties à p éléments']],
     reminder: {
       example: 'Combien un ensemble à $8$ éléments a-t-il de parties à $3$ éléments ?',
@@ -370,6 +410,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'prb-listes', domain: 'denombrement', level: 'L1', label: 'Compter des listes et des applications', requires: [],
+    uses: ['sto-listes', 'alg-puissances'],
     sources: [['L1-LOG', 2, 'Nombre de listes avec répétitions', 'Nombre d\'applications entre ensembles finis']],
     reminder: {
       example: 'Combien existe-t-il d\'applications d\'un ensemble $E$ à $3$ éléments dans un ensemble $F$ à $4$ éléments ?',
@@ -380,6 +421,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'prb-arrangements', domain: 'denombrement', level: 'L1', label: 'Compter des arrangements et des injections', requires: [],
+    uses: ['sto-listes', 'sto-combinaisons', 'prb-listes'],
     sources: [['L1-LOG', 2, 'Listes sans répétition (arrangements)', 'Nombre d\'injections entre ensembles finis']],
     reminder: {
       example: 'Combien de mots de $3$ lettres distinctes peut-on former avec $6$ lettres ?',
@@ -390,6 +432,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'prb-geometrique', domain: 'denombrement', level: 'L2', label: 'Utiliser une loi géométrique', requires: [],
+    uses: ['sto-binomiale', 'sto-arbre', 'fra-produit', 'alg-puissances'],
     sources: [['L2-PRB', 1, 'Probabilité pour une loi géométrique']],
     reminder: {
       example: 'On lance un dé jusqu\'au premier $6$. Quelle est la probabilité de l\'obtenir au troisième lancer ?',
@@ -400,6 +443,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'prb-binomiale', domain: 'denombrement', level: 'L2', label: 'Calculer la variance d\'une loi binomiale', requires: [],
+    uses: ['sto-binomiale', 'sto-esperance', 'sto-variance', 'dec-produit'],
     sources: [['L2-PRB', 2, 'Loi binomiale : espérance et variance']],
     reminder: {
       example: '$X$ suit la loi binomiale $\\mathcal{B}(50, 0{,}4)$. Calculer $E(X)$ et $V(X)$.',
@@ -410,6 +454,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'prb-poisson', domain: 'denombrement', level: 'L2', label: 'Calculer la variance d\'une combinaison', requires: [],
+    uses: ['sto-variance', 'sto-affine', 'rel-carres'],
     sources: [['L2-PRB', 2, 'Variance d\'une combinaison de variables de Poisson']],
     reminder: {
       example: '$X$ et $Y$ sont indépendantes et suivent les lois de Poisson de paramètres $2$ et $5$. Calculer $V(3X - Y + 1)$.',

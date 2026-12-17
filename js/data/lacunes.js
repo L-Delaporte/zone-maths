@@ -8,6 +8,8 @@
  *   level    : classe où elle s'apprend
  *   requires : compétences que l'exercice fait RÉELLEMENT utiliser. Réussir la compétence suffit à en déduire
  *              que ses prérequis sont acquis : un simple ordre d'apprentissage n'a pas sa place ici.
+ *   uses     : (facultatif) compétences utiles sans être prouvées par une réussite, de la plus importante à la moins
+ *              importante ; n'entrent dans aucune déduction, proposées quand une réparation bloque
  *   sources  : [chapitre, palier, ...titres d'exercices générés] ; réponses à saisir, chapitre de la même classe
  *              que la compétence ou d'avant
  *   method   : [chapitre, début du titre de la méthode du cours], montrée au début d'une réparation

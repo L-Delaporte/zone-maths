@@ -270,11 +270,16 @@ window.MathsLacunes = {
     });
   },
 
-  /** Prérequis direct à revoir quand une réparation résiste : jamais vérifié directement, ou pas acquis. */
+  /**
+   * À revoir quand une réparation résiste : un prérequis direct jamais vérifié ou pas acquis ; à défaut, une compétence
+   * utile (uses) que le carnet signale comme lacune ou fragile.
+   */
   shakyPrerequisite(book, id) {
     const { before } = this._index();
     const solid = (r) => book.skills[r] && !book.skills[r].ded && ['acquis', 'reparee', 'detruite'].includes(book.skills[r].st);
-    return this.skill(id).requires.filter((r) => !solid(r)).sort((a, b) => before[a].length - before[b].length)[0] || null;
+    const first = this.skill(id).requires.filter((r) => !solid(r)).sort((a, b) => before[a].length - before[b].length)[0];
+    const weak = (r) => book.skills[r] && ['lacune', 'fragile'].includes(book.skills[r].st);
+    return first || (this.skill(id).uses || []).find(weak) || null;
   },
 
   /** Ouvre (ou reprend) la réparation d'une compétence. */

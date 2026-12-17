@@ -21,6 +21,7 @@ Object.assign(window.MATHS_LACUNES.domains, {
 window.MATHS_LACUNES.skills.push(
   // ------------------------------------------------------------------ Calcul algébrique et équations
   { id: 'alg-puissances', domain: 'algebre', level: '2nde', label: 'Calculer avec des puissances', requires: ['rel-addition', 'rel-produit-puissances'],
+    uses: ['rel-soustraction', 'rel-carres'],
     sources: [['2N1', 2, 'Calcul sur les puissances']],
     reminder: {
       example: 'Écrire $\\dfrac{2^3 \\times 2^{-5}}{2^4}$ sous la forme $2^n$.',
@@ -31,9 +32,11 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'alg-radicaux', domain: 'algebre', level: '2nde', label: 'Simplifier une racine carrée', requires: ['rel-racine'],
+    uses: ['dec-diviseurs', 'rel-carres', 'lit-reduire'],
     sources: [['2N1', 2, 'Simplification de radicaux', 'Somme de radicaux']],
     method: ['2N1', 'Réduire une somme de racines carrées'] },
   { id: 'alg-identites', domain: 'algebre', level: '2nde', label: 'Développer le carré d\'une somme ou d\'une différence', requires: [],
+    uses: ['lit-double', 'lit-reduire', 'rel-carres'],
     sources: [['2N2', 1, 'Développement : carré d\'une somme', 'Développement : carré d\'une différence']],
     reminder: {
       example: 'Développer $(3x - 5)^2$.',
@@ -44,6 +47,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'alg-factoriser', domain: 'algebre', level: '2nde', label: 'Factoriser par un facteur contenant x', requires: ['lit-factoriser'],
+    uses: ['lit-developper', 'dec-diviseurs', 'rel-carres'],
     sources: [['2N2', 2, 'Factoriser $ax^2 + bx$']],
     reminder: {
       example: 'Factoriser au maximum $12x^2 - 8x$.',
@@ -54,6 +58,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'alg-equation', domain: 'algebre', level: '2nde', label: 'Résoudre une équation du premier degré', requires: ['lit-equation-double'],
+    uses: ['lit-reduire-signes', 'fra-egales', 'rel-produit'],
     sources: [['2N4', 1, 'Équation du premier degré']],
     reminder: {
       example: 'Résoudre $5x + 4 = 2x - 3$.',
@@ -64,9 +69,11 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'alg-produit-nul', domain: 'algebre', level: '2nde', label: 'Résoudre un produit nul avec des fractions', requires: ['lit-produit-nul'],
+    uses: ['lit-equation', 'fra-egales', 'alg-equation'],
     sources: [['2N4', 1, 'Équation produit nul']],
     method: ['2N4', 'Se ramener à une équation produit nul'] },
   { id: 'alg-carre', domain: 'algebre', level: '2nde', label: 'Résoudre l\'équation x² = a', requires: ['rel-racine'],
+    uses: ['rel-carres', 'lit-carres'],
     sources: [['2N4', 1, 'Équation $x^2 = a$'], ['2A3', 2, 'Équation $x^2 = k$']],
     reminder: {
       example: 'Résoudre $x^2 = 49$.',
@@ -77,6 +84,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'alg-quotient', domain: 'algebre', level: '2nde', label: 'Résoudre une équation avec un quotient', requires: ['alg-equation'],
+    uses: ['lit-developper', 'fra-egales'],
     sources: [['2N4', 2, 'Équation quotient']],
     reminder: {
       example: 'Résoudre $\\dfrac{3x - 1}{x + 2} = 5$.',
@@ -87,6 +95,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'alg-inequation', domain: 'algebre', level: '2nde', label: 'Résoudre une inéquation du premier degré', requires: ['lit-equation-double'],
+    uses: ['lit-reduire-signes', 'rel-reperer', 'rel-produit'],
     sources: [['2N4', 2, 'Entier solution d\'une inéquation']],
     reminder: {
       example: 'Résoudre $2x - 7 > 5x + 2$, puis trouver le plus grand entier solution.',
@@ -97,9 +106,11 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'alg-isoler', domain: 'algebre', level: '2nde', label: 'Isoler une lettre dans une formule', requires: [],
+    uses: ['lit-equation', 'lit-valeur'],
     sources: [['2N4', 2, 'Isoler une variable', 'Isoler une variable dans une formule']],
     method: ['2N4', 'Isoler une variable dans une formule'] },
   { id: 'alg-valeur-absolue', domain: 'algebre', level: '2nde', label: 'Résoudre une équation avec une valeur absolue', requires: ['rel-addition'],
+    uses: ['rel-reperer', 'rel-soustraction', 'lit-equation'],
     sources: [['2N3', 2, 'Équation avec valeur absolue']],
     reminder: {
       example: 'Résoudre $|x - 3| = 5$.',
@@ -110,6 +121,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'alg-discriminant', domain: 'algebre', level: '1ere', label: 'Calculer un discriminant', requires: ['rel-priorites'],
+    uses: ['rel-carres', 'lit-valeur'],
     sources: [['1A1', 1, 'Calcul du discriminant']],
     reminder: {
       example: 'Calculer le discriminant de $2x^2 - 3x - 4$.',
@@ -120,6 +132,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'alg-second-degre', domain: 'algebre', level: '1ere', label: 'Résoudre une équation du second degré', requires: ['alg-discriminant'],
+    uses: ['rel-racine', 'fra-egales', 'rel-priorites', 'alg-carre'],
     sources: [['1A1', 2, 'Résolution d\'une équation du second degré']],
     reminder: {
       example: 'Résoudre $2x^2 - 5x - 3 = 0$.',
@@ -130,6 +143,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'alg-trinome', domain: 'algebre', level: '1ere', label: 'Factoriser un trinôme avec ses racines', requires: ['alg-second-degre'],
+    uses: ['lit-double', 'alg-factoriser'],
     sources: [['1A1', 2, 'Factoriser un trinôme']],
     reminder: {
       example: 'Factoriser $3x^2 - 3x - 6$.',
@@ -141,6 +155,7 @@ window.MATHS_LACUNES.skills.push(
     } },
   // ------------------------------------------------------------------ Pourcentages et évolutions
   { id: 'evo-proportion', domain: 'evolutions', level: '2nde', label: 'Calculer une proportion en pourcentage', requires: [],
+    uses: ['sta-frequence', 'pro-pourcentage', 'dec-division'],
     sources: [['2N5', 1, 'Calcul d\'une proportion']],
     reminder: {
       example: 'Dans un lycée de $1\\,200$ élèves, $300$ sont internes. Quel est le pourcentage d\'internes ?',
@@ -151,6 +166,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'evo-coefficient', domain: 'evolutions', level: '2nde', label: 'Passer d\'un pourcentage à un coefficient multiplicateur', requires: [],
+    uses: ['pro-evolution', 'pro-pourcentage', 'dec-dix'],
     sources: [['2N5', 1, 'Coefficient multiplicateur', 'Taux à partir du coefficient']],
     reminder: {
       example: 'Quel coefficient correspond à une baisse de $15\\,\\%$ ? Et quelle évolution correspond au coefficient $1{,}08$ ?',
@@ -161,6 +177,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'evo-appliquer', domain: 'evolutions', level: '2nde', label: 'Calculer une valeur après une évolution', requires: ['pro-evolution'],
+    uses: ['evo-coefficient', 'dec-produit'],
     sources: [['2N5', 2, 'Valeur après évolution']],
     reminder: {
       example: 'Un loyer de $600$ € augmente de $3\\,\\%$. Quel est le nouveau loyer ?',
@@ -171,9 +188,11 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'evo-taux', domain: 'evolutions', level: '2nde', label: 'Calculer un taux d\'évolution', requires: [],
+    uses: ['evo-proportion', 'rel-soustraction', 'dec-division'],
     sources: [['2N5', 2, 'Taux d\'évolution']],
     method: ['2N5', 'Calculer un taux d\'évolution'] },
   { id: 'evo-retrouver', domain: 'evolutions', level: '2nde', label: 'Retrouver la valeur de départ', requires: ['evo-coefficient'],
+    uses: ['dec-par-decimal', 'evo-appliquer', 'lit-equation'],
     sources: [['2N5', 2, 'Valeur avant évolution']],
     reminder: {
       example: 'Après une baisse de $20\\,\\%$, un article coûte $48$ €. Quel était son prix ?',
@@ -185,6 +204,7 @@ window.MATHS_LACUNES.skills.push(
     } },
   // ------------------------------------------------------------------ Fonctions
   { id: 'fct-image', domain: 'fonctions', level: '2nde', label: 'Calculer une image avec des carrés', requires: ['fon-image'],
+    uses: ['rel-carres', 'rel-priorites', 'lit-valeur'],
     sources: [['2A1', 1, 'Calcul d\'image']],
     reminder: {
       example: 'Soit $f(x) = 3x^2 - 2x + 1$. Calculer $f(-2)$.',
@@ -195,6 +215,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'fct-antecedent', domain: 'fonctions', level: '2nde', label: 'Trouver un antécédent par le calcul', requires: ['fon-antecedent'],
+    uses: ['lit-equation', 'fct-image', 'fra-egales'],
     sources: [['2A1', 2, 'Recherche d\'antécédent']],
     reminder: {
       example: 'Soit $f(x) = 4x - 1$. Trouver l\'antécédent de $5$.',
@@ -205,6 +226,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'fct-lire', domain: 'fonctions', level: '2nde', label: 'Lire une image ou un antécédent sur une courbe', requires: ['fon-lire'],
+    uses: ['geo-coordonnees', 'rel-reperer'],
     sources: [['2A1', 1, 'Lire une image sur une courbe', 'Lire un antécédent sur une courbe']],
     reminder: {
       example: 'Sur la courbe d\'une fonction $f$, comment lire $f(2)$, puis les antécédents de $3$ ?',
@@ -215,9 +237,11 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'fct-extremum', domain: 'fonctions', level: '2nde', label: 'Trouver un maximum ou un minimum', requires: [],
+    uses: ['fon-lire', 'fct-lire', 'rel-reperer'],
     sources: [['2A2', 1, 'Extremum à partir des variations', 'Lire un extremum sur une courbe']],
     method: ['2A2', 'Exploiter un tableau de variations'] },
   { id: 'fct-reference', domain: 'fonctions', level: '2nde', label: 'Calculer avec les fonctions de référence', requires: [],
+    uses: ['rel-carres', 'fra-produit', 'fra-quotient', 'fon-image'],
     sources: [['2A3', 1, 'Image par la fonction carré', 'Image par la fonction inverse', 'Image par la fonction cube']],
     reminder: {
       example: 'Calculer l\'image de $\\dfrac{2}{3}$ par les fonctions carré, inverse et cube.',
@@ -228,6 +252,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'fct-inequation', domain: 'fonctions', level: '2nde', label: 'Résoudre une inéquation sur un graphique', requires: ['fon-lire'],
+    uses: ['fct-lire', 'geo-coordonnees'],
     sources: [['2A3', 2, 'Résoudre graphiquement une inéquation $f(x) \\le k$']],
     reminder: {
       example: 'On a tracé la courbe de $f$ sur $[-4 ; 4]$ et la droite d\'équation $y = 2$. Résoudre $f(x) \\le 2$.',
@@ -238,6 +263,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'fct-parabole', domain: 'fonctions', level: '1ere', label: 'Lire le sommet et les racines d\'une parabole', requires: [],
+    uses: ['geo-coordonnees', 'fct-lire', 'fct-extremum'],
     sources: [['1A1', 1, 'Lire le sommet d\'une parabole', 'Lire les racines sur une parabole']],
     reminder: {
       example: 'Une parabole coupe l\'axe des abscisses en $-1$ et $3$. Que peut-on lire ?',
@@ -249,6 +275,7 @@ window.MATHS_LACUNES.skills.push(
     } },
   // ------------------------------------------------------------------ Dérivation
   { id: 'der-taux', domain: 'derivation', level: '1ere', label: 'Calculer un taux de variation', requires: ['fct-image'],
+    uses: ['vec-pente', 'rel-priorites', 'fra-egales'],
     sources: [['1A2', 1, 'Taux de variation entre deux valeurs']],
     reminder: {
       example: 'Calculer le taux de variation de $f(x) = x^2 + 3x$ entre $1$ et $4$.',
@@ -259,9 +286,11 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'der-lire', domain: 'derivation', level: '1ere', label: 'Lire un nombre dérivé sur une tangente', requires: ['vec-lire-pente'],
+    uses: ['fct-lire', 'fra-egales'],
     sources: [['1A2', 1, 'Nombre dérivé lu sur une tangente tracée']],
     method: ['1A2', 'Lire graphiquement un nombre dérivé'] },
   { id: 'der-polynome', domain: 'derivation', level: '1ere', label: 'Dériver un polynôme', requires: ['rel-produit'],
+    uses: ['lit-reduire', 'alg-puissances'],
     sources: [['1A3', 1, 'Dérivée d\'une fonction polynôme']],
     reminder: {
       example: 'Dériver $f(x) = 2x^3 - 5x^2 + 7x - 4$.',
@@ -272,6 +301,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'der-produit', domain: 'derivation', level: '1ere', label: 'Dériver un produit', requires: [],
+    uses: ['der-polynome', 'lit-double', 'lit-reduire-signes'],
     sources: [['1A3', 2, 'Dérivée d\'un produit']],
     reminder: {
       example: 'Dériver $f(x) = (3x - 1)(x + 4)$.',
@@ -282,6 +312,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'der-quotient', domain: 'derivation', level: '1ere', label: 'Dériver un quotient', requires: [],
+    uses: ['der-polynome', 'lit-developper', 'lit-reduire-signes', 'fct-reference'],
     sources: [['1A3', 2, 'Dérivée d\'un quotient']],
     reminder: {
       example: 'Dériver $f(x) = \\dfrac{2x + 1}{x - 3}$ sur son ensemble de définition.',
@@ -292,9 +323,11 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'der-tangente', domain: 'derivation', level: '1ere', label: 'Trouver l\'équation d\'une tangente', requires: ['der-lire'],
+    uses: ['vec-droite', 'fct-lire'],
     sources: [['1A2', 2, 'Équation d\'une tangente lue sur un graphique']],
     method: ['1A2', 'Déterminer l\'équation de la tangente en un point'] },
   { id: 'der-affine', domain: 'derivation', level: 'tale', label: 'Dériver une fonction de ax + b', requires: [],
+    uses: ['der-polynome', 'exp-derivee', 'exp-logarithme'],
     sources: [['TA8', 1, 'Dérivée de $(ax + b)^n$', 'Dérivée de $\\ln(ax + b)$', 'Dérivée de $e^{ax + b}$']],
     reminder: {
       example: 'Dériver $f(x) = (3x - 2)^4$, $g(x) = e^{3x - 2}$ et $h(x) = \\ln(3x - 2)$.',
@@ -305,16 +338,20 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'der-composee', domain: 'derivation', level: 'tale', label: 'Dériver une fonction composée', requires: ['der-affine', 'der-polynome'],
+    uses: ['lit-developper', 'der-produit'],
     sources: [['TA8', 2, 'Dérivée de $e^{u}$', 'Dérivée de $u^n$', 'Dérivée de $\\ln(u)$']],
     method: ['TA8', 'Dériver une fonction composée'] },
   { id: 'der-seconde', domain: 'derivation', level: 'tale', label: 'Calculer une dérivée seconde', requires: ['der-polynome'],
+    uses: ['lit-reduire'],
     sources: [['TA4', 1, 'Calcul d\'une dérivée seconde']],
     method: ['TA8', 'Calculer et exploiter une dérivée seconde'] },
   { id: 'der-inflexion', domain: 'derivation', level: 'tale', label: 'Trouver un point d\'inflexion', requires: ['der-seconde', 'lit-equation'],
+    uses: ['fra-egales'],
     sources: [['TA4', 2, 'Point d\'inflexion d\'une cubique']],
     method: ['TA4', 'Trouver les points d\'inflexion'] },
   // ------------------------------------------------------------------ Exponentielle et logarithme
   { id: 'exp-proprietes', domain: 'exponentielle', level: '1ere', label: 'Calculer avec des exponentielles', requires: ['rel-addition'],
+    uses: ['alg-puissances', 'rel-soustraction', 'lit-reduire'],
     sources: [['1A4', 1, 'Propriétés algébriques de l\'exponentielle', 'Puissance d\'une exponentielle', 'Calcul avec des puissances de $e$']],
     reminder: {
       example: 'Simplifier $\\dfrac{e^{5x} \\times e^{-2x}}{e^{x}}$ et $(e^{3x})^2$.',
@@ -325,6 +362,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'exp-derivee', domain: 'exponentielle', level: '1ere', label: 'Dériver une exponentielle', requires: ['rel-produit'],
+    uses: ['der-polynome', 'exp-proprietes'],
     sources: [['1A4', 2, 'Nombre dérivé en $0$ avec $e^{kx}$']],
     reminder: {
       example: 'Soit $f(x) = 5e^{-3x}$. Calculer $f\'(0)$.',
@@ -335,9 +373,11 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'exp-produit', domain: 'exponentielle', level: '1ere', label: 'Dériver un produit avec une exponentielle', requires: ['der-produit'],
+    uses: ['der-polynome', 'exp-derivee', 'lit-factoriser'],
     sources: [['1A4', 2, 'Dérivée d\'un produit avec $e^x$']],
     method: ['1A4', 'Dériver un produit contenant'] },
   { id: 'exp-logarithme', domain: 'exponentielle', level: 'tale', label: 'Calculer avec des logarithmes', requires: [],
+    uses: ['exp-proprietes', 'alg-puissances', 'rel-priorites'],
     sources: [['TA5', 1, 'Propriétés algébriques du logarithme', 'Logarithme et exponentielle']],
     reminder: {
       example: 'Écrire $\\ln(8) + \\ln(4) - \\ln(2)$ sous la forme $k\\ln(2)$.',
@@ -348,9 +388,11 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'exp-equation', domain: 'exponentielle', level: 'tale', label: 'Résoudre une équation avec un logarithme', requires: ['exp-logarithme'],
+    uses: ['alg-equation', 'alg-puissances'],
     sources: [['TA5', 2, 'Équation $\\ln(x) = \\ln(c)$']],
     method: ['TA5', 'Résoudre une équation avec des logarithmes'] },
   { id: 'exp-definition', domain: 'exponentielle', level: 'tale', label: 'Trouver où un logarithme est défini', requires: ['alg-inequation'],
+    uses: ['fct-image', 'fra-egales'],
     sources: [['TA5', 1, 'Ensemble de définition avec le logarithme']],
     reminder: {
       example: 'Sur quel intervalle la fonction $x \\mapsto \\ln(2x - 6)$ est-elle définie ?',
@@ -361,6 +403,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'exp-inequation', domain: 'exponentielle', level: 'tale', label: 'Résoudre une inéquation avec un logarithme', requires: ['exp-definition'],
+    uses: ['exp-logarithme', 'alg-inequation'],
     sources: [['TA5', 2, 'Inéquation avec logarithmes']],
     reminder: {
       example: 'Résoudre $\\ln(2x - 1) < \\ln(7)$.',
@@ -372,6 +415,7 @@ window.MATHS_LACUNES.skills.push(
     } },
   // ------------------------------------------------------------------ Suites
   { id: 'sui-explicite', domain: 'suites', level: '1ere', label: 'Calculer un terme d\'une suite explicite', requires: ['lit-valeur'],
+    uses: ['fct-image', 'rel-priorites', 'rel-carres'],
     sources: [['1A5', 1, 'Calcul d\'un terme d\'une suite explicite']],
     reminder: {
       example: 'Soit $u_n = 3 \\times 2^n - 5$. Calculer $u_4$.',
@@ -382,6 +426,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'sui-recurrence', domain: 'suites', level: '1ere', label: 'Calculer les termes d\'une suite récurrente', requires: ['rel-priorites'],
+    uses: ['lit-valeur', 'sui-explicite'],
     sources: [['1A5', 2, 'Suite définie par récurrence']],
     reminder: {
       example: 'Soit $u_0 = 2$ et $u_{n+1} = 3u_n - 1$. Calculer $u_3$.',
@@ -392,6 +437,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'sui-arithmetique', domain: 'suites', level: '1ere', label: 'Calculer un terme d\'une suite arithmétique', requires: ['rel-priorites'],
+    uses: ['sui-recurrence', 'lit-valeur'],
     sources: [['1A6', 1, 'Terme d\'une suite arithmétique']],
     reminder: {
       example: '$(u_n)$ est arithmétique, $u_1 = 7$ et sa raison est $4$. Calculer $u_{10}$.',
@@ -402,6 +448,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'sui-geometrique', domain: 'suites', level: '1ere', label: 'Calculer un terme d\'une suite géométrique', requires: [],
+    uses: ['sui-recurrence', 'rel-carres', 'alg-puissances', 'rel-produit'],
     sources: [['1A6', 1, 'Terme d\'une suite géométrique']],
     reminder: {
       example: '$(v_n)$ est géométrique, $v_0 = 5$ et sa raison est $2$. Calculer $v_6$.',
@@ -412,6 +459,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'sui-raison', domain: 'suites', level: '1ere', label: 'Retrouver la raison d\'une suite arithmétique', requires: ['sui-arithmetique'],
+    uses: ['lit-equation', 'rel-soustraction'],
     sources: [['1A6', 2, 'Raison d\'une suite arithmétique']],
     reminder: {
       example: '$(u_n)$ est arithmétique, $u_3 = 11$ et $u_8 = 26$. Trouver sa raison et $u_0$.',
@@ -422,9 +470,11 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'sui-limite', domain: 'suites', level: 'tale', label: 'Calculer la limite d\'un quotient en n', requires: [],
+    uses: ['sui-explicite', 'alg-factoriser', 'fra-egales'],
     sources: [['TA2', 1, 'Limite d\'un quotient de polynômes en $n$']],
     method: ['TA2', 'Factoriser par le terme prépondérant'] },
   { id: 'sui-limite-geometrique', domain: 'suites', level: 'tale', label: 'Connaître la limite d\'une suite géométrique', requires: [],
+    uses: ['sui-geometrique', 'fra-comparer'],
     sources: [['TA2', 1, 'Limite d\'une suite géométrique']],
     reminder: {
       example: 'Déterminer la limite de $u_n = 4 \\times \\left(\\dfrac{2}{3}\\right)^n + 1$.',
@@ -435,10 +485,12 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'sui-gendarmes', domain: 'suites', level: 'tale', label: 'Utiliser le théorème des gendarmes', requires: [],
+    uses: ['sui-limite', 'alg-inequation', 'tri-valeurs'],
     sources: [['TA2', 2, 'Théorème des gendarmes']],
     method: ['TA2', 'Utiliser le théorème des gendarmes'] },
   // ------------------------------------------------------------------ Limites, primitives et intégrales
   { id: 'int-limite', domain: 'integrales', level: 'tale', label: 'Calculer la limite d\'un quotient à l\'infini', requires: [],
+    uses: ['sui-limite', 'alg-factoriser', 'fra-egales'],
     sources: [['TA3', 1, 'Limite d\'une fonction rationnelle à l\'infini']],
     reminder: {
       example: 'Déterminer la limite de $f(x) = \\dfrac{6x^2 - x}{2x^2 + 5}$ en $+\\infty$.',
@@ -449,9 +501,11 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'int-asymptotes', domain: 'integrales', level: 'tale', label: 'Trouver les asymptotes d\'une fonction', requires: [],
+    uses: ['int-limite', 'lit-equation', 'vec-droite'],
     sources: [['TA3', 2, 'Asymptotes d\'une fonction homographique']],
     method: ['TA3', 'Étudier une limite en un point'] },
   { id: 'int-primitive', domain: 'integrales', level: 'tale', label: 'Trouver une primitive d\'un polynôme', requires: [],
+    uses: ['der-polynome', 'fra-produit', 'rel-produit'],
     sources: [['TA6', 1, 'Primitive d\'une fonction polynôme']],
     reminder: {
       example: 'Trouver la primitive $F$ de $f(x) = 6x^2 - 4x + 5$ qui vérifie $F(0) = 0$.',
@@ -462,6 +516,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'int-exponentielle', domain: 'integrales', level: 'tale', label: 'Trouver une primitive d\'une exponentielle', requires: ['rel-produit'],
+    uses: ['exp-derivee', 'fra-egales'],
     sources: [['TA6', 1, 'Primitive de $e^{kx}$']],
     reminder: {
       example: 'Trouver une primitive de $f(x) = 6e^{2x}$.',
@@ -472,6 +527,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'int-calcul', domain: 'integrales', level: 'tale', label: 'Calculer une intégrale', requires: ['int-primitive'],
+    uses: ['fct-image', 'rel-priorites', 'fra-enchainer'],
     sources: [['TA7', 1, 'Calcul d\'une intégrale par primitive']],
     reminder: {
       example: 'Calculer $\\displaystyle\\int_1^3 (4x - 1)\\,\\mathrm{d}x$.',
@@ -482,9 +538,11 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'int-moyenne', domain: 'integrales', level: 'tale', label: 'Calculer la valeur moyenne d\'une fonction', requires: ['int-calcul'],
+    uses: ['fra-produit'],
     sources: [['TA7', 2, 'Valeur moyenne d\'une fonction']],
     method: ['TA7', 'Calculer et interpréter une valeur moyenne'] },
   { id: 'int-equadiff', domain: 'integrales', level: 'tale', label: 'Résoudre l\'équation différentielle y\' = ay', requires: [],
+    uses: ['exp-derivee', 'exp-proprietes'],
     sources: [['TA6', 2, 'Équation $y\' = ay$ avec condition initiale']],
     reminder: {
       example: 'Résoudre $y\' = 3y$ avec $y(0) = 4$.',
@@ -496,6 +554,7 @@ window.MATHS_LACUNES.skills.push(
     } },
   // ------------------------------------------------------------------ Repères, vecteurs et droites
   { id: 'vec-milieu', domain: 'vecteurs', level: '2nde', label: 'Calculer les coordonnées d\'un milieu', requires: ['rel-addition'],
+    uses: ['geo-coordonnees', 'sta-moyenne', 'fra-egales'],
     sources: [['2G1', 1, 'Coordonnées du milieu']],
     reminder: {
       example: 'On donne $A(3 ; -1)$ et $B(7 ; 4)$. Calculer les coordonnées du milieu de $[AB]$.',
@@ -506,6 +565,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'vec-distance', domain: 'vecteurs', level: '2nde', label: 'Calculer une distance dans un repère', requires: ['rel-racine'],
+    uses: ['geo-pythagore', 'rel-soustraction', 'rel-carres', 'geo-coordonnees'],
     sources: [['2G1', 2, 'Distance entière entre deux points']],
     reminder: {
       example: 'Dans un repère orthonormé, on donne $A(1 ; 2)$ et $B(7 ; 10)$. Calculer $AB$.',
@@ -516,6 +576,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'vec-coordonnees', domain: 'vecteurs', level: '2nde', label: 'Calculer les coordonnées d\'un vecteur', requires: ['rel-soustraction'],
+    uses: ['geo-coordonnees'],
     sources: [['2G2', 1, 'Coordonnées d\'un vecteur']],
     reminder: {
       example: 'On donne $A(5 ; -2)$ et $B(1 ; 3)$. Calculer les coordonnées de $\\overrightarrow{AB}$.',
@@ -526,6 +587,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'vec-combinaison', domain: 'vecteurs', level: '2nde', label: 'Calculer avec des coordonnées de vecteurs', requires: ['rel-priorites'],
+    uses: ['vec-coordonnees', 'rel-produit'],
     sources: [['2G2', 2, 'Combinaison linéaire de vecteurs']],
     reminder: {
       example: 'On donne $\\vec{u}(2 ; -1)$ et $\\vec{v}(3 ; 4)$. Calculer les coordonnées de $2\\vec{u} - 3\\vec{v}$.',
@@ -536,6 +598,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'vec-determinant', domain: 'vecteurs', level: '2nde', label: 'Calculer un déterminant', requires: ['rel-priorites'],
+    uses: ['vec-coordonnees', 'rel-produit'],
     sources: [['2G2', 2, 'Calcul d\'un déterminant']],
     reminder: {
       example: 'Calculer le déterminant de $\\vec{u}(3 ; -2)$ et $\\vec{v}(5 ; 4)$.',
@@ -546,6 +609,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'vec-lire-pente', domain: 'vecteurs', level: '2nde', label: 'Lire le coefficient directeur d\'une droite', requires: [],
+    uses: ['fon-affine', 'geo-coordonnees', 'fra-egales'],
     sources: [['2G3', 1, 'Lire le coefficient directeur d\'une droite tracée']],
     reminder: {
       example: 'Une droite passe par $(0 ; 1)$ et $(2 ; 7)$. Quel est son coefficient directeur ?',
@@ -556,6 +620,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'vec-pente', domain: 'vecteurs', level: '2nde', label: 'Calculer un coefficient directeur', requires: ['rel-soustraction'],
+    uses: ['vec-lire-pente', 'geo-coordonnees', 'fra-egales'],
     sources: [['2G3', 1, 'Coefficient directeur']],
     reminder: {
       example: 'Calculer le coefficient directeur de la droite $(AB)$ avec $A(-1 ; 5)$ et $B(3 ; -2)$.',
@@ -566,10 +631,12 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'vec-droite', domain: 'vecteurs', level: '2nde', label: 'Trouver l\'équation réduite d\'une droite', requires: ['vec-pente'],
+    uses: ['lit-equation', 'lit-valeur', 'fon-affine'],
     sources: [['2G3', 1, 'Équation réduite d\'une droite']],
     method: ['2G3', 'Trouver l\'équation réduite d\'une droite'] },
   // ------------------------------------------------------------------ Produit scalaire et espace
   { id: 'sca-coordonnees', domain: 'scalaire', level: '1ere', label: 'Calculer un produit scalaire avec des coordonnées', requires: ['rel-produit', 'rel-addition'],
+    uses: ['vec-coordonnees', 'rel-priorites'],
     sources: [['1G2', 1, 'Produit scalaire en repère orthonormé']],
     reminder: {
       example: 'Dans un repère orthonormé, $\\vec{u}(3 ; -2)$ et $\\vec{v}(4 ; 5)$. Calculer $\\vec{u} \\cdot \\vec{v}$.',
@@ -580,6 +647,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'sca-points', domain: 'scalaire', level: '1ere', label: 'Calculer un produit scalaire avec des points', requires: ['sca-coordonnees', 'vec-coordonnees'],
+    uses: ['rel-priorites', 'geo-coordonnees'],
     sources: [['1G2', 1, 'Produit scalaire à partir de points']],
     reminder: {
       example: 'Dans un repère orthonormé, $A(1 ; 2)$, $B(4 ; 3)$ et $C(-1 ; 6)$. Calculer $\\overrightarrow{AB} \\cdot \\overrightarrow{AC}$.',
@@ -590,6 +658,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'sca-angle', domain: 'scalaire', level: '1ere', label: 'Calculer un produit scalaire avec un angle', requires: ['tri-valeurs'],
+    uses: ['fra-produit', 'geo-trigo'],
     sources: [['1G2', 2, 'Produit scalaire avec normes et angle']],
     reminder: {
       example: 'On donne $\\|\\vec{u}\\| = 4$, $\\|\\vec{v}\\| = 5$ et un angle de $\\dfrac{\\pi}{3}$ entre les deux vecteurs. Calculer $\\vec{u} \\cdot \\vec{v}$.',
@@ -600,6 +669,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'sca-orthogonal', domain: 'scalaire', level: '1ere', label: 'Utiliser l\'orthogonalité de deux vecteurs', requires: ['sca-coordonnees', 'lit-equation'],
+    uses: ['fra-egales'],
     sources: [['1G2', 2, 'Orthogonalité et paramètre']],
     reminder: {
       example: 'Pour quelle valeur de $m$ les vecteurs $\\vec{u}(m ; 3)$ et $\\vec{v}(2 ; -4)$ sont-ils orthogonaux ?',
@@ -610,12 +680,15 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'sca-alkashi', domain: 'scalaire', level: '1ere', label: 'Calculer une longueur avec Al-Kashi', requires: [],
+    uses: ['sca-angle', 'geo-pythagore', 'rel-priorites', 'tri-valeurs'],
     sources: [['1G3', 1, 'Formule d\'Al-Kashi : calcul d\'une longueur']],
     method: ['1G3', 'Calculer une longueur avec Al-Kashi'] },
   { id: 'sca-normal', domain: 'scalaire', level: '1ere', label: 'Trouver une droite avec un vecteur normal', requires: [],
+    uses: ['sca-orthogonal', 'sca-coordonnees', 'vec-droite', 'lit-valeur'],
     sources: [['1G3', 2, 'Équation d\'une droite de vecteur normal donné']],
     method: ['1G3', 'Trouver l\'équation d\'une droite connaissant un point et un vecteur normal'] },
   { id: 'sca-espace', domain: 'scalaire', level: 'tale', label: 'Calculer un vecteur de l\'espace', requires: ['vec-coordonnees'],
+    uses: ['geo-coordonnees', 'rel-soustraction'],
     sources: [['TG1', 1, 'Coordonnées d\'un vecteur de l\'espace']],
     reminder: {
       example: 'On donne $A(1 ; 4 ; -2)$ et $B(3 ; 0 ; 5)$. Calculer les coordonnées de $\\overrightarrow{AB}$.',
@@ -626,6 +699,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'sca-espace-produit', domain: 'scalaire', level: 'tale', label: 'Calculer un produit scalaire dans l\'espace', requires: ['sca-coordonnees'],
+    uses: ['sca-espace', 'rel-priorites'],
     sources: [['TG2', 2, 'Produit scalaire dans un repère orthonormé']],
     reminder: {
       example: 'Dans un repère orthonormé, $\\vec{u}(1 ; -3 ; 2)$ et $\\vec{v}(4 ; 2 ; 5)$. Calculer $\\vec{u} \\cdot \\vec{v}$.',
@@ -636,6 +710,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'sca-droite-espace', domain: 'scalaire', level: 'tale', label: 'Utiliser une représentation paramétrique', requires: [],
+    uses: ['sca-espace', 'lit-valeur', 'rel-priorites'],
     sources: [['TG1', 1, 'Point d\'une droite de paramètre donné']],
     reminder: {
       example: 'Une droite a pour représentation paramétrique $x = 1 + 2t$, $y = 3 - t$ et $z = 4t$. Quel est son point de paramètre $t = -2$ ?',
@@ -646,6 +721,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'sca-plan', domain: 'scalaire', level: 'tale', label: 'Utiliser l\'équation d\'un plan', requires: [],
+    uses: ['sca-normal', 'sca-espace', 'lit-equation', 'lit-valeur'],
     sources: [['TG2', 1, 'Coordonnée manquante d\'un point d\'un plan']],
     reminder: {
       example: 'Le point $M(2 ; m ; -1)$ appartient au plan d\'équation $3x + 2y - z + 1 = 0$. Trouver $m$.',
@@ -657,6 +733,7 @@ window.MATHS_LACUNES.skills.push(
     } },
   // ------------------------------------------------------------------ Trigonométrie
   { id: 'tri-radian', domain: 'trigonometrie', level: '1ere', label: 'Convertir des degrés en radians', requires: ['fra-egales'],
+    uses: ['pro-quatrieme', 'fra-produit'],
     sources: [['1G1', 2, 'Conversion degrés-radians']],
     reminder: {
       example: 'Convertir $150^\\circ$ en radians.',
@@ -667,6 +744,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'tri-valeurs', domain: 'trigonometrie', level: '1ere', label: 'Connaître les valeurs remarquables', requires: [], guess: true,
+    uses: ['geo-trigo', 'geo-coordonnees', 'tri-radian', 'rel-reperer'],
     sources: [['1G1', 1, 'Valeurs remarquables du cercle trigonométrique']],
     reminder: {
       example: 'Calculer $\\cos\\left(\\dfrac{2\\pi}{3}\\right)$ et $\\sin\\left(-\\dfrac{\\pi}{4}\\right)$.',
@@ -677,9 +755,11 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'tri-relation', domain: 'trigonometrie', level: '1ere', label: 'Passer du cosinus au sinus', requires: [],
+    uses: ['tri-valeurs', 'rel-carres', 'rel-racine', 'fra-enchainer'],
     sources: [['1G1', 2, 'Relation $\\cos^2 x + \\sin^2 x = 1$']],
     method: ['1G1', 'Calculer un cosinus connaissant le sinus'] },
   { id: 'tri-derivee', domain: 'trigonometrie', level: 'tale', label: 'Dériver un cosinus ou un sinus', requires: [],
+    uses: ['der-affine', 'der-polynome', 'tri-valeurs'],
     sources: [['TA9', 1, 'Dérivée de $\\cos(ax + b)$', 'Dérivée de $\\sin(ax + b)$']],
     reminder: {
       example: 'Dériver $f(x) = 3\\cos(2x + 1)$ et $g(x) = \\sin(5x)$.',
@@ -690,6 +770,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'tri-equation', domain: 'trigonometrie', level: 'tale', label: 'Résoudre une équation avec un cosinus ou un sinus', requires: ['tri-valeurs'],
+    uses: ['tri-radian', 'fra-enchainer'],
     sources: [['TA9', 2, 'Équation $\\cos(x) = a$ sur $[0 ; 2\\pi[$', 'Équation $\\sin(x) = a$ sur $[0 ; 2\\pi[$']],
     reminder: {
       example: 'Résoudre $\\cos(x) = \\dfrac{1}{2}$, puis $\\sin(x) = \\dfrac{1}{2}$, sur $[0 ; 2\\pi[$.',
@@ -701,6 +782,7 @@ window.MATHS_LACUNES.skills.push(
     } },
   // ------------------------------------------------------------------ Probabilités, statistiques et dénombrement
   { id: 'sto-moyenne', domain: 'stochastique', level: '2nde', label: 'Calculer une moyenne pondérée', requires: ['sta-moyenne'],
+    uses: ['dec-produit', 'dec-priorites', 'dec-arrondir'],
     sources: [['2S1', 1, 'Moyenne pondérée']],
     reminder: {
       example: 'Dans une classe, $4$ élèves ont eu $10$, $6$ ont eu $13$ et $2$ ont eu $18$. Calculer la moyenne.',
@@ -711,6 +793,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'sto-reunion', domain: 'stochastique', level: '2nde', label: 'Calculer une probabilité de réunion ou d\'intersection', requires: [],
+    uses: ['pbb-simple', 'pbb-contraire', 'dec-addition', 'lit-equation'],
     sources: [['2S2', 2, 'Probabilité d\'une réunion', 'Probabilité d\'une intersection']],
     reminder: {
       example: 'On donne $P(A) = 0{,}5$, $P(B) = 0{,}3$ et $P(A \\cap B) = 0{,}1$. Calculer $P(A \\cup B)$.',
@@ -721,6 +804,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'sto-tableau', domain: 'stochastique', level: '2nde', label: 'Lire une probabilité dans un tableau croisé', requires: ['pbb-simple'],
+    uses: ['sta-frequence', 'fra-egales'],
     sources: [['2S2', 2, 'Tableau croisé et probabilité conditionnelle']],
     reminder: {
       example: 'Parmi $80$ élèves, $50$ sont des filles et $20$ filles sont internes. On choisit un élève au hasard. On note $F$ : « fille » et $I$ : « interne ». Calculer $P(F \\cap I)$ et $P_F(I)$.',
@@ -731,6 +815,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'sto-conditionnelle', domain: 'stochastique', level: '1ere', label: 'Calculer une probabilité conditionnelle', requires: [],
+    uses: ['sto-tableau', 'sto-reunion', 'dec-par-decimal', 'fra-quotient'],
     sources: [['1S1', 1, 'Calcul d\'une probabilité conditionnelle']],
     reminder: {
       example: 'On donne $P(A) = 0{,}5$ et $P(A \\cap B) = 0{,}2$. Calculer $P_A(B)$.',
@@ -741,6 +826,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'sto-arbre', domain: 'stochastique', level: '1ere', label: 'Multiplier les probabilités d\'un chemin', requires: [],
+    uses: ['sto-conditionnelle', 'pbb-contraire', 'dec-produit', 'fra-produit'],
     sources: [['1S1', 1, 'Probabilité d\'une intersection']],
     reminder: {
       example: 'On donne $P(A) = 0{,}6$ et $P_A(B) = 0{,}3$. Calculer $P(A \\cap B)$.',
@@ -751,6 +837,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'sto-totales', domain: 'stochastique', level: '1ere', label: 'Utiliser les probabilités totales', requires: ['sto-arbre'],
+    uses: ['pbb-contraire', 'sto-reunion', 'dec-addition'],
     sources: [['1S1', 2, 'Formule des probabilités totales']],
     reminder: {
       example: 'On donne $P(A) = 0{,}4$, $P_A(B) = 0{,}5$ et $P_{\\overline{A}}(B) = 0{,}2$. Calculer $P(B)$.',
@@ -761,6 +848,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'sto-esperance', domain: 'stochastique', level: '1ere', label: 'Calculer une espérance', requires: ['rel-priorites'],
+    uses: ['sto-moyenne', 'pbb-simple', 'dec-produit'],
     sources: [['1S2', 2, 'Calcul de l\'espérance']],
     reminder: {
       example: '$X$ vaut $-2$, $1$ ou $10$ avec les probabilités $0{,}5$, $0{,}3$ et $0{,}2$. Calculer $E(X)$.',
@@ -771,6 +859,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'sto-affine', domain: 'stochastique', level: 'tale', label: 'Utiliser E(aX + b)', requires: ['rel-priorites'],
+    uses: ['sto-esperance', 'lit-valeur'],
     sources: [['TS2', 1, 'Linéarité de l\'espérance']],
     reminder: {
       example: 'On donne $E(X) = 3$. Calculer $E(5X - 2)$.',
@@ -781,6 +870,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'sto-variance', domain: 'stochastique', level: 'tale', label: 'Utiliser V(aX + b)', requires: ['rel-carres'],
+    uses: ['sto-esperance', 'sto-affine', 'rel-produit'],
     sources: [['TS2', 2, 'Variance d\'une transformation affine']],
     reminder: {
       example: 'On donne $V(X) = 4$. Calculer $V(-3X + 7)$.',
@@ -791,6 +881,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'sto-combinaisons', domain: 'stochastique', level: 'tale', label: 'Calculer un coefficient binomial', requires: [],
+    uses: ['sto-listes', 'fra-egales', 'dec-euclide'],
     sources: [['TS1', 1, 'Coefficients binomiaux'], ['TS3', 1, 'Combinaisons']],
     reminder: {
       example: 'De combien de façons peut-on choisir $3$ élèves parmi $7$ ?',
@@ -801,6 +892,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'sto-binomiale', domain: 'stochastique', level: 'tale', label: 'Calculer une probabilité binomiale', requires: ['sto-combinaisons'],
+    uses: ['sto-arbre', 'alg-puissances', 'dec-produit', 'dec-arrondir'],
     sources: [['TS1', 2, 'Probabilité avec la loi binomiale']],
     reminder: {
       example: '$X$ suit la loi $\\mathcal{B}(4 ; 0{,}5)$. Calculer $P(X = 3)$.',
@@ -811,6 +903,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'sto-listes', domain: 'stochastique', level: 'tale', label: 'Compter des listes ordonnées', requires: [],
+    uses: ['rel-carres', 'dec-priorites', 'pbb-simple'],
     sources: [['TS3', 1, 'Listes avec répétition (k-uplets)', 'Arrangements']],
     reminder: {
       example: 'Combien de codes de $3$ chiffres existe-t-il ? Et combien avec des chiffres tous différents ?',
@@ -822,9 +915,11 @@ window.MATHS_LACUNES.skills.push(
     } },
   // ------------------------------------------------------------------ Algorithmique et Python
   { id: 'pyt-affectation', domain: 'python', level: '2nde', label: 'Suivre des affectations', requires: [],
+    uses: ['lit-valeur', 'lit-programme', 'rel-priorites'],
     sources: [['2S4', 1, 'Suite d\'affectations']],
     method: ['2S4', 'Faire tourner un programme à la main'] },
   { id: 'pyt-condition', domain: 'python', level: '2nde', label: 'Suivre une instruction conditionnelle', requires: [],
+    uses: ['pyt-affectation', 'dec-euclide', 'lit-valeur'],
     sources: [['2S4', 1, 'Instruction conditionnelle']],
     reminder: {
       example: 'On part de `x = 14`. Si `x % 4 == 0`, alors `y = x`, sinon `y = x + 1`. Que vaut `y` ?',
@@ -835,6 +930,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'pyt-boucle', domain: 'python', level: '2nde', label: 'Suivre une boucle for', requires: ['pyt-affectation'],
+    uses: ['lit-valeur', 'dec-priorites'],
     sources: [['2S4', 2, 'Somme avec une boucle for']],
     reminder: {
       example: 'On part de `s = 0`. Pour `i` dans `range(2, 6)`, on exécute `s = s + i`. Que vaut `s` à la fin ?',
@@ -845,9 +941,11 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'pyt-liste', domain: 'python', level: '1ere', label: 'Prévoir le contenu d\'une liste', requires: [],
+    uses: ['pyt-boucle', 'pyt-affectation'],
     sources: [['1S3', 1, 'Indices et longueur d\'une liste', 'Liste en compréhension']],
     method: ['1S3', 'Prévoir le contenu d\'une liste'] },
   { id: 'pyt-suite', domain: 'python', level: '1ere', label: 'Calculer un terme de suite avec une boucle', requires: ['pyt-boucle'],
+    uses: ['sui-recurrence', 'rel-priorites'],
     sources: [['1S3', 2, 'Calculer un terme d\'une suite']],
     reminder: {
       example: 'On part de `u = 1`. Pour `k` dans `range(3)`, on exécute `u = 2 * u + 3`. Que vaut `u` à la fin ?',
@@ -858,10 +956,12 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'pyt-seuil', domain: 'python', level: 'tale', label: 'Suivre une boucle while', requires: ['pyt-affectation'],
+    uses: ['pyt-condition', 'pyt-boucle', 'sui-recurrence'],
     sources: [['TS4', 2, 'Fonction de seuil']],
     method: ['1S3', 'Programmer un algorithme de seuil'] },
   // ------------------------------------------------------------------ Maths expertes
   { id: 'exr-produit', domain: 'expertes', level: 'tale', label: 'Multiplier deux nombres complexes', requires: ['lit-double', 'rel-priorites'],
+    uses: ['lit-reduire'],
     sources: [['TX1', 2, 'Produit de deux nombres complexes']],
     reminder: {
       example: 'Écrire $(2 + 3i)(1 - 4i)$ sous forme algébrique.',
@@ -872,6 +972,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'exr-module', domain: 'expertes', level: 'tale', label: 'Calculer un module', requires: ['rel-carres'],
+    uses: ['geo-pythagore', 'rel-racine', 'alg-radicaux'],
     sources: [['TX2', 1, 'Module d\'un nombre complexe']],
     reminder: {
       example: 'Calculer le module de $z = 2 - 4i$.',
@@ -882,12 +983,15 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'exr-exponentielle', domain: 'expertes', level: 'tale', label: 'Écrire un complexe sous forme exponentielle', requires: ['exr-module', 'tri-valeurs'],
+    uses: ['tri-radian', 'vec-distance', 'fra-egales'],
     sources: [['TX2', 2, 'Forme exponentielle d\'un nombre complexe']],
     method: ['TX2', 'Écrire sous forme exponentielle'] },
   { id: 'exr-congruence', domain: 'expertes', level: 'tale', label: 'Calculer avec des congruences', requires: [],
+    uses: ['dec-euclide', 'alg-puissances'],
     sources: [['TX3', 2, 'Puissance et congruence']],
     method: ['TX3', 'Trouver le reste d\'une puissance'] },
   { id: 'exr-pgcd', domain: 'expertes', level: 'tale', label: 'Calculer un PGCD avec l\'algorithme d\'Euclide', requires: [],
+    uses: ['dec-euclide', 'dec-premiers', 'dec-diviseurs'],
     sources: [['TX4', 1, 'PGCD par l\'algorithme d\'Euclide']],
     reminder: {
       example: 'Calculer le PGCD de $252$ et $90$.',
@@ -898,6 +1002,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'exr-matrices', domain: 'expertes', level: 'tale', label: 'Multiplier deux matrices carrées', requires: ['rel-priorites'],
+    uses: ['sca-coordonnees', 'vec-combinaison'],
     sources: [['TX5', 1, 'Produit de deux matrices carrées d\'ordre 2']],
     reminder: {
       example: 'Calculer $\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}\\begin{pmatrix} 5 & 0 \\\\ 1 & -2 \\end{pmatrix}$.',

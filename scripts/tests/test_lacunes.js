@@ -62,6 +62,12 @@ map.skills.forEach((s) => {
     check(ids.includes(r), `${s.id} : prérequis inconnu ${r}`);
     if (ids.includes(r)) check(rank(L.skill(r).level) <= rank(s.level), `${s.id} : le prérequis ${r} s'apprend plus tard`);
   });
+  (s.uses || []).forEach((r) => {
+    check(ids.includes(r) && !s.requires.includes(r) && r !== s.id, `${s.id} : compétence utile inconnue ou en double (${r})`);
+    if (ids.includes(r)) check(rank(L.skill(r).level) <= rank(s.level), `${s.id} : ${r} s'apprend plus tard`);
+  });
+  check(new Set(s.uses || []).size === (s.uses || []).length, `${s.id} : compétence utile citée deux fois`);
+  if (map.domains[s.domain].cycle !== 'college') check((s.uses || []).length, `${s.id} : aucune compétence utile`);
   s.sources.forEach(([chapter]) => {
     check(chapters[chapter], `${s.id} : chapitre inconnu ${chapter}`);
     if (chapters[chapter]) check(rank(chapters[chapter].level) <= rank(s.level), `${s.id} : exercice de ${chapter}, d'une classe supérieure`);
@@ -85,6 +91,15 @@ map.skills.forEach((s) => {
 });
 if (!errors.length) {
   ids.forEach((id) => check(!L._index().before[id].includes(id), `${id} : boucle de prérequis`));
+  // Pas de boucle non plus en mêlant prérequis et compétences utiles : une réparation ne doit pas tourner en rond
+  const done = {};
+  const visit = (id, way) => {
+    if (way.includes(id)) { check(false, `boucle : ${way.concat(id).join(' → ')}`); return; }
+    if (done[id]) return;
+    L.skill(id).requires.concat(L.skill(id).uses || []).forEach((r) => visit(r, way.concat(id)));
+    done[id] = true;
+  };
+  ids.forEach((id) => visit(id, []));
 }
 
 // --------------------------------------------------------------------------- Exercices
@@ -207,6 +222,11 @@ if (!errors.length) {
   same('deux échecs de suite', [1, 0, 0].map((ok) => L.soloAnswer(book, 'fra-sens', !!ok, day)), ['encore', 'encore', 'bloquee']);
   same('retour au rappel', book.skills['fra-sens'].rep, { step: 'rappel', last: [] });
   check(L.shakyPrerequisite(book, 'fra-multiples') === 'fra-egales' || L.shakyPrerequisite(book, 'fra-multiples') === 'fra-meme', 'prérequis déduit : à vérifier');
+  // Réparation bloquée : une compétence utile n'est proposée que si elle est signalée au carnet
+  const leaning = { skills: { 'der-polynome': { st: 'acquis', at: day } }, won: [], domains: [] };
+  check(L.shakyPrerequisite(leaning, 'der-quotient') === null, 'compétence utile jamais testée : pas proposée');
+  leaning.skills['lit-developper'] = { st: 'lacune', at: day };
+  check(L.shakyPrerequisite(leaning, 'der-quotient') === 'lit-developper', 'compétence utile en lacune : à proposer');
   // La réparation l'emporte sur un nouveau test réussi, pas sur un test raté
   const again = L.newTest(book, '4eme', 'fractions');
   again.answers = [{ s: 'fra-quantite', r: 'ok' }];
