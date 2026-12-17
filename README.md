@@ -116,6 +116,24 @@ Le palier spécial est un mode à part : il ne modifie ni la maîtrise, ni les p
 
 **Nouvelle édition** (ex. `paques-2027`) : une ligne dans `MATHS_SEASONS`, une entrée dans `EVENTS` (`js/events.js`), son contenu déclaré dans `event-bundles`, le décor CSS, puis la séquence d'avant mise en ligne. Les identifiants d'édition sont définitifs : ne jamais supprimer une édition passée de `MATHS_SEASONS` ni d'`EVENTS`, ses badges en dépendent.
 
+## Destructeur de lacunes
+
+L'élève (5e à 2de) donne sa classe, le site teste les compétences des années précédentes, répare une lacune à la fois, puis vérifie à J+3, J+10 et J+30. Lien direct : `?mode=lacunes`.
+
+| Emplacement | Rôle |
+| --- | --- |
+| `js/data/lacunes.js` (`MATHS_LACUNES`) | carte des 80 compétences : classe, prérequis, exercices, rappel de cours |
+| `js/lacunesEngine.js` (`MathsLacunes`) | règles, sans écran ni horloge : choix des questions, classement, réparations, contrôles |
+| `js/lacunesUi.js` (`MathsLacunesUi`) | écrans, dans la fenêtre `#lacunes-modal` |
+| `data.lacunes` (`_normalizeLacunes`, `js/storage.js`) | test en cours, acquis, réparations, lacunes détruites |
+| `scripts/tests/test_lacunes.js` | carte, tirage de chaque titre, règles, effet sur les chapitres, 10 000 élèves simulés (`--details`) |
+
+- **Compétence** : `id` (définitif, il est dans la progression des élèves), `domain`, `level`, `label`, `requires`, `sources` (`[chapitre, palier, ...titres]`), puis `method` (`[chapitre, début du titre]`) ou `reminder` (`{ example, steps }`), `guess?`.
+- **`requires`** : seulement ce que l'exercice fait réellement utiliser. Réussir la compétence suffit à en déduire que ses prérequis sont acquis.
+- **`sources`** : titres d'exercices générés à réponse saisie. Renommer un exercice cité ici fait échouer `test_lacunes.js`.
+- **Ce qui compte dans les chapitres** : seulement les questions faites seul d'une réparation, justes ou fausses (`recordRepairAnswer`, même règle que l'entraînement par `recordTrace`). Le test, les questions guidées et les contrôles ne comptent pas.
+- **Seuils** (`MAX_DOMAIN`, `MAX_MORE`, `MAX_ALL`, `NEEDED`, `WINDOW`, `DELAYS`) : en tête de `js/lacunesEngine.js`.
+
 ## Identifiants
 
 Les identifiants de chapitre figurent dans les liens, les QR codes imprimés et la progression des élèves : **ne jamais les renommer**. Il en va de même pour la clé `localStorage` `maths_3e_progress_v1`, qui contient la progression de tout le site malgré son nom. `test_data_content.js` refuse un nouvel identifiant hors convention.

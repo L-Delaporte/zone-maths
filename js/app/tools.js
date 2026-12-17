@@ -145,6 +145,11 @@ Object.assign(window.MathsApp, {
     }
   },
 
+  /** Destructeur de lacunes (js/lacunesUi.js). */
+  openLacunes() {
+    this.whenToolReady('MathsLacunesUi', () => window.MathsLacunesUi.open());
+  },
+
   openFlashcardsModal(chapterId = null) {
     if (!window.MathsFlashcards) return this.whenToolReady('MathsFlashcards', () => { if (window.MathsFlashcards) this.openFlashcardsModal(chapterId); });
     // Le compte des cartes porte sur toute la classe : cours de tous ses chapitres

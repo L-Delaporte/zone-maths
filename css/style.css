@@ -11017,3 +11017,98 @@ html[data-season="noel"]:not([data-simple]) .season-banner-btn { text-shadow: no
 @media screen and (pointer: coarse) {
   body.exo-focus .kbd-hint { display: none !important; }
 }
+
+/* =========================================================================
+   DESTRUCTEUR DE LACUNES (js/lacunesUi.js)
+   ========================================================================= */
+.home-lacunes {
+  display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem;
+  background: var(--bg-surface); border: 1px solid var(--border-color); border-left: 4px solid var(--primary);
+  border-radius: var(--radius-lg);
+}
+.home-lacunes-icon { font-size: 1.8rem; line-height: 1; }
+.home-lacunes-text { flex: 1; min-width: 0; }
+.home-lacunes h3 { font-size: 1.05rem; font-weight: 800; color: var(--text-main); }
+.home-lacunes p { margin: 0.15rem 0 0; font-size: 0.9rem; line-height: 1.45; color: var(--text-muted); }
+.home-lacunes.is-due { border-left-color: var(--warning); }
+.home-row.is-due { border-color: var(--warning) !important; }
+
+.lac-box { max-width: 760px; height: min(90vh, 860px); }
+.lac-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1.25rem 1.5rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+.lac-body > * { flex-shrink: 0; }
+.lac-title { font-size: 1.3rem; font-weight: 800; line-height: 1.3; color: var(--text-main); outline: none; }
+.lac-title.is-small { font-size: 1.05rem; }
+.lac-kicker { margin: 0 0 -0.7rem; font-size: 0.85rem; font-weight: 700; color: var(--primary-text); }
+.lac-sub { margin: 0.4rem 0 -0.4rem; font-size: 1rem; font-weight: 800; color: var(--text-main); }
+.lac-text { margin: 0; line-height: 1.6; color: var(--text-main); }
+.lac-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.lac-actions > button { min-height: 44px; }
+.lac-pause { margin-left: auto; }
+
+.lac-field { border: 0; padding: 0; margin: 0; }
+.lac-field legend { padding: 0; margin-bottom: 0.5rem; font-weight: 700; color: var(--text-main); }
+.lac-pills { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.5rem; max-width: 460px; }
+.lac-pill {
+  min-height: 44px; border: 1px solid var(--input-border); border-radius: var(--radius-md); background: var(--bg-surface);
+  color: var(--text-main); font: inherit; font-weight: 700; cursor: pointer;
+}
+.lac-pill[aria-pressed="true"] { background: var(--primary-fill); border-color: var(--primary-fill); color: #fff; }
+.lac-domains { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.lac-domain {
+  display: flex; align-items: center; gap: 0.75rem; min-height: 60px; padding: 0.6rem 0.9rem; text-align: left;
+  background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md);
+  color: var(--text-main); font: inherit; cursor: pointer;
+}
+.lac-domain:hover { border-color: var(--border-focus); background: var(--bg-subtle); }
+.lac-domain > span:first-child { font-size: 1.4rem; }
+.lac-domain strong { display: block; font-size: 0.95rem; line-height: 1.3; }
+.lac-domain small { font-size: 0.82rem; color: var(--text-muted); }
+
+.lac-next { display: flex; align-items: center; gap: 0.85rem; padding: 0.8rem 1rem; background: var(--bg-subtle); border-radius: var(--radius-md); }
+.lac-next-icon { font-size: 1.4rem; }
+.lac-next-text { flex: 1; min-width: 0; }
+.lac-next-text strong, .lac-next-text span { display: block; }
+.lac-next-text span { font-size: 0.88rem; color: var(--text-muted); }
+
+.lac-first { padding: 1rem 1.15rem; border: 2px solid var(--primary); border-radius: var(--radius-md); background: var(--primary-subtle); }
+.lac-first p { margin: 0; }
+.lac-first-lbl { font-size: 0.85rem; font-weight: 700; color: var(--primary-text); }
+.lac-first-name { font-size: 1.15rem; font-weight: 800; color: var(--text-main); }
+.lac-first-sub { margin: 0.15rem 0 0.8rem !important; font-size: 0.88rem; color: var(--text-muted); }
+.lac-lesson .method-step-item,
+.lac-help .method-step-item { padding: 0.6rem 0.9rem; }
+.lac-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.15rem 1rem; }
+.lac-list li { display: flex; gap: 0.6rem; padding: 0.45rem 0; border-bottom: 1px solid var(--border-color); line-height: 1.35; color: var(--text-main); }
+.lac-list small { display: block; font-size: 0.8rem; color: var(--text-muted); }
+
+.lac-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.3rem 1rem; }
+.lac-note { margin: 0; font-size: 0.88rem; color: var(--text-muted); }
+.lac-bar { height: 6px; border-radius: 3px; background: var(--bg-subtle); overflow: hidden; }
+.lac-bar span { display: block; height: 100%; background: var(--primary); border-radius: 3px; }
+.lac-dots { display: inline-flex; gap: 0.25rem; margin-right: 0.35rem; vertical-align: middle; }
+.lac-dot { width: 0.8rem; height: 0.8rem; border-radius: 50%; border: 2px solid var(--input-border); }
+.lac-dot.is-ok { background: var(--success); border-color: var(--success); }
+.lac-dot.is-ko { background: var(--warning); border-color: var(--warning); }
+.lac-statement { overflow-x: auto; }
+.lac-form { display: flex; flex-direction: column; gap: 0.75rem; }
+.lac-form .input-tip { margin: 0; }
+.lac-help details { margin-top: 0.5rem; }
+.lac-help summary { cursor: pointer; font-weight: 700; padding: 0.35rem 0; }
+.lac-help .method-example, .lac-help .method-step-item { color: var(--text-main); }
+#lac-message { display: flex; flex-direction: column; gap: 0.9rem; }
+#lac-message:empty { display: none; }
+#lac-message .feedback-card { outline: none; }
+#lac-message .field-error { margin: 0; }
+
+@media (max-width: 768px) {
+  .lac-box { height: min(100dvh, 860px); }
+  .lac-body { padding: 1rem 1rem calc(1.25rem + env(safe-area-inset-bottom)); gap: 0.85rem; }
+  .lac-title { font-size: 1.15rem; }
+}
+@media (max-width: 520px) {
+  .lac-domains { grid-template-columns: 1fr; gap: 0.45rem; }
+  .lac-domain { min-height: 52px; padding: 0.4rem 0.8rem; }
+  .lac-next { flex-wrap: wrap; }
+  .lac-next > button { width: 100%; justify-content: center; }
+  .lac-actions > button:not(.lac-pause) { flex: 1 1 100%; justify-content: center; }
+}

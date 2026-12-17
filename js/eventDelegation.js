@@ -22,7 +22,7 @@
 
   const TARGETS = [
     'MathsApp', 'MathsFlashcards', 'MathsDiaporama', 'MathsQuizGenerator',
-    'MathsPwa', 'MathsAudio', 'MathVisualizer'
+    'MathsPwa', 'MathsAudio', 'MathVisualizer', 'MathsLacunesUi'
   ];
   // Hors de la liste : un attribut data-click ne doit jamais atteindre resetAll ou importFromJson.
   const EXTRA_ACTIONS = ['MathsStorage.exportToJson'];

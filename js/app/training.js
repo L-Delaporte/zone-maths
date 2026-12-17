@@ -40,6 +40,56 @@ Object.assign(window.MathsApp, {
     this.setExerciseFocus(!document.body.classList.contains('exo-focus'));
   },
 
+  /** Aide à la saisie d'une réponse : exemple dans le champ vide (jamais la réponse) et rappel d'écriture en dessous. */
+  answerFieldHelp(exercise, level) {
+    // Placeholder neutre qui ne donne JAMAIS la réponse aux élèves
+    let safePlaceholder = 'Ta réponse…';
+    const ansStr = String(exercise.answer || '').trim();
+    const allAnswers = [ansStr].concat(Array.isArray(exercise.acceptedAnswers) ? exercise.acceptedAnswers.map(String) : []).join(' ');
+    // Rappel de saisie des racines et de π : dès la 4e, ou si la réponse attendue en contient
+    const showSqrtPi = /[√π]/.test(allAnswers) || !['6eme', '5eme'].includes(level);
+    let inputTip = showSqrtPi
+      ? '💡 Fraction : <code>13/7</code> · racine : <code>3√2</code> ou <code>3sqrt(2)</code> · π : <code>3π/4</code> ou <code>3pi/4</code> (touches √ et π du clavier mathématique ci-dessous).'
+      : '💡 Pour une fraction, écris par exemple <code>13/7</code> ou utilise le clavier virtuel ci-dessous.';
+    if (exercise.answerType === 'factorisation') {
+      safePlaceholder = 'Ex. : 3(x-2)(2x+5)';
+      inputTip = '💡 Écris un produit : <code>3(x-2)(2x+5)</code> ; un carré s\'écrit <code>(x+1)^2</code> ; le signe × est facultatif.';
+    } else if (exercise.answerType === 'developpement') {
+      // Variable de l'expression attendue (x, n pour une suite, X pour un polynôme formel)
+      const v = /n/.test(ansStr) ? 'n' : /X/.test(ansStr) ? 'X' : 'x';
+      const ex = { x: '6x^2+11x-4', n: '3n^2-2n+5', X: 'X^2-3X+2' }[v];
+      const withFrac = ansStr.includes('/') || !['6eme', '5eme', '4eme', '3eme'].includes(level);
+      safePlaceholder = `Ex. : ${ex}`;
+      inputTip = `💡 Écris l'expression sans parenthèses : <code>${ex}</code> ; un carré s'écrit <code>${v}^2</code>.`
+        + (withFrac ? ` Coefficient fractionnaire : <code>2/3${v}</code> ou <code>(2/3)${v}</code>.` : '');
+    } else if (exercise.answerType === 'equationDroite') {
+      safePlaceholder = 'Ex. : y=-2/3x+5';
+      inputTip = '💡 Écris l\'équation sous la forme <code>y=3x-2</code> ou <code>y=-2/3x+5</code> (fraction irréductible) ; le « y = » est facultatif.';
+    } else if (exercise.answerType === 'intervalle') {
+      safePlaceholder = 'Ex. : ]-∞;-7]U[12;+∞[';
+      inputTip = '💡 Écris un intervalle avec ses crochets, par exemple <code>[-7;12[</code> ; réunion : <code>U</code> ou <code>∪</code>, par exemple <code>]-∞;-7]U[12;+∞[</code> ; infini : <code>inf</code> ou <code>∞</code> ; π : <code>pi</code> ou la touche π ; ensemble vide : <code>aucune</code>.';
+    } else if (exercise.answerType === 'canonique') {
+      safePlaceholder = 'Ex. : 2(x-3)^2-5';
+      inputTip = '💡 Écris la forme <code>a(x-α)^2+β</code>, par exemple <code>2(x-3)^2-5</code> ou <code>-(x+1)^2+4</code>.';
+    } else if (ansStr.includes(';') || (ansStr.startsWith('(') && ansStr.endsWith(')'))) {
+      safePlaceholder = 'Ex. : (3;5)';
+      inputTip = '💡 Écris les coordonnées sous la forme <code>(x;y)</code> ou <code>x;y</code> (espaces facultatifs).' + (showSqrtPi ? ' Racine : <code>√</code> ou <code>sqrt</code> ; π : <code>π</code> ou <code>pi</code>.' : '');
+    } else if (/[√π]/.test(ansStr)) {
+      safePlaceholder = 'Ex. : 3√2 ou 3π/4';
+    } else if (ansStr.includes('/')) {
+      safePlaceholder = 'Ex. : 3/4';
+      // « Irréductible » relève du cycle 4 : en 6e, on parle de fraction simplifiée au maximum
+      if (!exercise.acceptUnreduced) inputTip += level === '6eme' ? ' Simplifie la fraction au maximum.' : ' Donne la fraction irréductible.';
+    } else if (ansStr.includes('^')) {
+      safePlaceholder = 'Ex. : 10^3';
+    } else if (!isNaN(parseFloat(ansStr))) {
+      safePlaceholder = 'Ex. : 12 ou -4';
+    } else if (/^[a-zà-ÿ' -]{2,}$/i.test(ansStr)) {
+      safePlaceholder = 'En toutes lettres';
+    }
+    return { placeholder: safePlaceholder, tip: inputTip };
+  },
+
   renderTrainingView() {
     const engine = window.MathsAdaptiveEngine;
     const activeChapLevel = this.getCurrentChapterLevel();
@@ -168,52 +218,7 @@ Object.assign(window.MathsApp, {
         const inputWrapper = document.createElement('div');
         inputWrapper.className = 'exact-input-wrapper';
 
-        // Placeholder neutre qui ne donne JAMAIS la réponse aux élèves
-        let safePlaceholder = 'Ta réponse…';
-        const ansStr = String(exercise.answer || '').trim();
-        const allAnswers = [ansStr].concat(Array.isArray(exercise.acceptedAnswers) ? exercise.acceptedAnswers.map(String) : []).join(' ');
-        const level = this.getCurrentChapterLevel();
-        // Rappel de saisie des racines et de π : dès la 4e, ou si la réponse attendue en contient
-        const showSqrtPi = /[√π]/.test(allAnswers) || !['6eme', '5eme'].includes(level);
-        let inputTip = showSqrtPi
-          ? '💡 Fraction : <code>13/7</code> · racine : <code>3√2</code> ou <code>3sqrt(2)</code> · π : <code>3π/4</code> ou <code>3pi/4</code> (touches √ et π du clavier mathématique ci-dessous).'
-          : '💡 Pour une fraction, écris par exemple <code>13/7</code> ou utilise le clavier virtuel ci-dessous.';
-        if (exercise.answerType === 'factorisation') {
-          safePlaceholder = 'Ex. : 3(x-2)(2x+5)';
-          inputTip = '💡 Écris un produit : <code>3(x-2)(2x+5)</code> ; un carré s\'écrit <code>(x+1)^2</code> ; le signe × est facultatif.';
-        } else if (exercise.answerType === 'developpement') {
-          // Variable de l'expression attendue (x, n pour une suite, X pour un polynôme formel)
-          const v = /n/.test(ansStr) ? 'n' : /X/.test(ansStr) ? 'X' : 'x';
-          const ex = { x: '6x^2+11x-4', n: '3n^2-2n+5', X: 'X^2-3X+2' }[v];
-          const withFrac = ansStr.includes('/') || !['6eme', '5eme', '4eme', '3eme'].includes(level);
-          safePlaceholder = `Ex. : ${ex}`;
-          inputTip = `💡 Écris l'expression sans parenthèses : <code>${ex}</code> ; un carré s'écrit <code>${v}^2</code>.`
-            + (withFrac ? ` Coefficient fractionnaire : <code>2/3${v}</code> ou <code>(2/3)${v}</code>.` : '');
-        } else if (exercise.answerType === 'equationDroite') {
-          safePlaceholder = 'Ex. : y=-2/3x+5';
-          inputTip = '💡 Écris l\'équation sous la forme <code>y=3x-2</code> ou <code>y=-2/3x+5</code> (fraction irréductible) ; le « y = » est facultatif.';
-        } else if (exercise.answerType === 'intervalle') {
-          safePlaceholder = 'Ex. : ]-∞;-7]U[12;+∞[';
-          inputTip = '💡 Écris un intervalle avec ses crochets, par exemple <code>[-7;12[</code> ; réunion : <code>U</code> ou <code>∪</code>, par exemple <code>]-∞;-7]U[12;+∞[</code> ; infini : <code>inf</code> ou <code>∞</code> ; π : <code>pi</code> ou la touche π ; ensemble vide : <code>aucune</code>.';
-        } else if (exercise.answerType === 'canonique') {
-          safePlaceholder = 'Ex. : 2(x-3)^2-5';
-          inputTip = '💡 Écris la forme <code>a(x-α)^2+β</code>, par exemple <code>2(x-3)^2-5</code> ou <code>-(x+1)^2+4</code>.';
-        } else if (ansStr.includes(';') || (ansStr.startsWith('(') && ansStr.endsWith(')'))) {
-          safePlaceholder = 'Ex. : (3;5)';
-          inputTip = '💡 Écris les coordonnées sous la forme <code>(x;y)</code> ou <code>x;y</code> (espaces facultatifs).' + (showSqrtPi ? ' Racine : <code>√</code> ou <code>sqrt</code> ; π : <code>π</code> ou <code>pi</code>.' : '');
-        } else if (/[√π]/.test(ansStr)) {
-          safePlaceholder = 'Ex. : 3√2 ou 3π/4';
-        } else if (ansStr.includes('/')) {
-          safePlaceholder = 'Ex. : 3/4';
-          // « Irréductible » relève du cycle 4 : en 6e, on parle de fraction simplifiée au maximum
-          if (!exercise.acceptUnreduced) inputTip += level === '6eme' ? ' Simplifie la fraction au maximum.' : ' Donne la fraction irréductible.';
-        } else if (ansStr.includes('^')) {
-          safePlaceholder = 'Ex. : 10^3';
-        } else if (!isNaN(parseFloat(ansStr))) {
-          safePlaceholder = 'Ex. : 12 ou -4';
-        } else if (/^[a-zà-ÿ' -]{2,}$/i.test(ansStr)) {
-          safePlaceholder = 'En toutes lettres';
-        }
+        const { placeholder: safePlaceholder, tip: inputTip } = this.answerFieldHelp(exercise, this.getCurrentChapterLevel());
 
         inputWrapper.innerHTML = `
           <div class="input-row">
@@ -1580,6 +1585,33 @@ Object.assign(window.MathsApp, {
     else input.removeAttribute('inputmode');
   },
 
+  /** Touche du clavier mathématique (.key-btn) appliquée à un champ ; onEnter : touche « valider ». */
+  pressMathKey(btn, input, onEnter) {
+    const action = btn.dataset.action;
+    const val = btn.dataset.val;
+
+    const start = (input.selectionStart !== null && input.selectionStart !== undefined) ? input.selectionStart : input.value.length;
+    const end = (input.selectionEnd !== null && input.selectionEnd !== undefined) ? input.selectionEnd : input.value.length;
+
+    if (action === 'backspace') {
+      if (start === end && start > 0) {
+        input.setRangeText('', start - 1, start, 'end');
+      } else if (start !== end) {
+        input.setRangeText('', start, end, 'end');
+      }
+    } else if (action === 'clear') {
+      input.value = '';
+    } else if (action === 'enter') {
+      onEnter();
+      return;
+    } else if (val) {
+      input.setRangeText(val, start, end, 'end');
+    }
+
+    input.dispatchEvent(new Event('input'));
+    input.focus();
+  },
+
   // Clavier virtuel mathématique
   bindVirtualKeyboard() {
     const toggleBtn = document.getElementById('btn-toggle-math-keyboard');
@@ -1607,29 +1639,7 @@ Object.assign(window.MathsApp, {
         const input = document.getElementById('math-user-input');
         if (!input) return;
 
-        const action = btn.dataset.action;
-        const val = btn.dataset.val;
-
-        const start = (input.selectionStart !== null && input.selectionStart !== undefined) ? input.selectionStart : input.value.length;
-        const end = (input.selectionEnd !== null && input.selectionEnd !== undefined) ? input.selectionEnd : input.value.length;
-
-        if (action === 'backspace') {
-          if (start === end && start > 0) {
-            input.setRangeText('', start - 1, start, 'end');
-          } else if (start !== end) {
-            input.setRangeText('', start, end, 'end');
-          }
-        } else if (action === 'clear') {
-          input.value = '';
-        } else if (action === 'enter') {
-          this.submitCurrentAnswer();
-          return;
-        } else if (val) {
-          input.setRangeText(val, start, end, 'end');
-        }
-
-        input.dispatchEvent(new Event('input'));
-        input.focus();
+        this.pressMathKey(btn, input, () => this.submitCurrentAnswer());
       });
     });
   },

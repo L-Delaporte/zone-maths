@@ -248,7 +248,55 @@ window.MathsStorage = {
         out.events[id] = e;
       });
     }
+
+    if (isObj(data.lacunes)) out.lacunes = this._normalizeLacunes(data.lacunes);
     return this.migrate(out, Number(data.version) || 1);
+  },
+
+  /**
+   * Destructeur de lacunes (js/lacunesEngine.js). La carte des compétences n'est pas chargée ici : un identifiant
+   * inconnu mais bien formé est gardé, et ignoré par l'outil.
+   */
+  _normalizeLacunes(src) {
+    const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+    const isSkill = v => typeof v === 'string' && /^[a-z]{2,12}(-[a-z]{1,20}){1,4}$/.test(v);
+    const isWord = v => typeof v === 'string' && /^[a-z]{2,20}$/.test(v);
+    const isLevel = v => typeof v === 'string' && /^\w{2,6}$/.test(v);
+    const isDay = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+    const isResult = v => ['ok', 'ko', 'idk'].includes(v);
+    const isTitle = v => typeof v === 'string' && v.length <= 200 && !/[<>"`]/.test(v);
+    const list = (v, ok) => (Array.isArray(v) ? [...new Set(v.filter(ok))].slice(0, 300) : []);
+    const out = { skills: {}, won: list(src.won, isSkill), domains: list(src.domains, isWord) };
+    if (isLevel(src.level)) out.level = src.level;
+
+    if (isObj(src.test) && isLevel(src.test.level) && isWord(src.test.scope)) {
+      const answers = (Array.isArray(src.test.answers) ? src.test.answers : [])
+        .filter(a => isObj(a) && isSkill(a.s) && isResult(a.r)).slice(0, 60)
+        .map(a => Object.assign({ s: a.s, r: a.r }, isTitle(a.t) ? { t: a.t } : {}));
+      out.test = { level: src.test.level, scope: src.test.scope, answers, skip: list(src.test.skip, isSkill) };
+      if (src.test.more === true) out.test.more = true;
+    }
+
+    Object.keys(isObj(src.skills) ? src.skills : {}).slice(0, 300).forEach(id => {
+      const k = src.skills[id];
+      if (!isSkill(id) || !isObj(k) || !['acquis', 'fragile', 'lacune', 'reparee', 'detruite'].includes(k.st)) return;
+      const rec = { st: k.st };
+      if (k.ded === true && k.st === 'acquis') rec.ded = true;
+      if (isDay(k.at)) rec.at = k.at;
+      if (k.st === 'reparee') {
+        rec.stage = [0, 1, 2].includes(k.stage) ? k.stage : 0;
+        rec.due = isDay(k.due) ? k.due : '2000-01-01'; // échéance illisible : à vérifier tout de suite
+        if (Array.isArray(k.ck)) rec.ck = k.ck.filter(isResult).slice(0, 3);
+      }
+      if (isObj(k.rep)) {
+        rec.rep = {
+          step: ['rappel', 'guide', 'seul'].includes(k.rep.step) ? k.rep.step : 'rappel',
+          last: (Array.isArray(k.rep.last) ? k.rep.last : []).filter(v => v === 0 || v === 1).slice(-5)
+        };
+      }
+      out.skills[id] = rec;
+    });
+    return out;
   },
 
   migrate(data, fromVersion) {
@@ -390,6 +438,19 @@ window.MathsStorage = {
     data.defis[key] = st;
     this.save(data);
     return st;
+  },
+
+  /** Destructeur de lacunes : carte des acquis de l'élève, test en cours, réparations et contrôles à venir. */
+  getLacunes() {
+    return this.load().lacunes || { skills: {}, won: [], domains: [] };
+  },
+
+  updateLacunes(updateFn) {
+    const data = this.load();
+    if (!data.lacunes) data.lacunes = { skills: {}, won: [], domains: [] };
+    updateFn(data.lacunes);
+    this.save(data);
+    return data.lacunes;
   },
 
   countSolvedDefis() {

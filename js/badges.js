@@ -256,6 +256,13 @@
       add({ id: 'papier', family: 'modes', icon: '📝', title: 'Sur papier', thresholds: [1, 5, 15, 30, 60], value: st.paper,
         desc: n => `Préparer ${plural(n, 'fiche ou devoir blanc', 'fiches ou devoirs blancs')} (génération ou impression)` });
 
+      // Destructeur de lacunes : compteurs tenus par js/lacunesEngine.js, la carte des compétences n'est pas chargée ici
+      const lac = data.lacunes || { won: [], domains: [] };
+      add({ id: 'lacunes', family: 'perseverance', icon: '🧱', title: 'Destructeur de lacunes', thresholds: [1, 3, 10, 20, 40], value: lac.won.length,
+        desc: n => `Détruire ${plural(n, 'lacune')} : réparée, puis retenue un mois après` });
+      add({ id: 'remise_a_niveau', family: 'perseverance', icon: '🏗️', title: 'Remise à niveau', thresholds: [1, 2, 4, 6, 8], value: lac.domains.length,
+        desc: n => `Remettre ${plural(n, 'domaine entier', 'domaines entiers')} à niveau, dont une lacune détruite` });
+
       // --- Habitudes ---
       add({ id: 'leve_tot', family: 'habitudes', icon: '🌅', title: 'Lève-tôt', thresholds: [1, 5, 15, 40, 80], value: st.earlyDays.length,
         desc: n => `S'entraîner avant 8 h, ${plural(n, 'jour différent', 'jours différents')}` });

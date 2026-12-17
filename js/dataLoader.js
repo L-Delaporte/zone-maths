@@ -238,11 +238,15 @@ window.MathsDataLoader = {
   // ------------------------------------------------------------------ outils
   /**
    * Outil ouvert à la demande (rituel, Devoir Flash, flashcards…) : fichiers du bloc <script id="tool-scripts">,
-   * absents du démarrage mais mis en cache par le service worker.
+   * absents du démarrage mais mis en cache par le service worker. Une liste de fichiers : le dernier, qui définit
+   * window[name], ne s'exécute qu'une fois les autres arrivés.
    */
   ensureTool(name) {
     if (!this._tools) this._tools = this._readJson('tool-scripts');
-    return window[name] || !this._tools[name] ? Promise.resolve() : this._foreground(this.loadScript(this._tools[name], false));
+    if (window[name] || !this._tools[name]) return Promise.resolve();
+    const urls = [].concat(this._tools[name]);
+    const main = urls.pop();
+    return this._foreground(Promise.all(urls.map(u => this.loadScript(u, false))).then(() => this.loadScript(main, false)));
   },
 
   // ----------------------------------------------------- préparation de la suite
@@ -279,14 +283,24 @@ window.MathsDataLoader = {
    * Met en cache le reste de la classe, un fichier à la fois, sans l'exécuter. Un nouvel appel
    * (autre chapitre, autre classe) remplace la file en cours.
    */
-  async prepareLevel(level, currentChapterId) {
-    if (!this.isPacked(level) || this.isThrifty() || typeof fetch !== 'function') return;
+  prepareLevel(level, currentChapterId) {
+    if (!this.isPacked(level)) return Promise.resolve();
+    return this._prepareUrls(this.prepareOrder(level, currentChapterId, this._isInstalled()));
+  },
+
+  /** Met en cache les morceaux de quelques chapitres (test du destructeur de lacunes), dans les mêmes conditions. */
+  prepareChapters(chapterIds, parts) {
+    return this._prepareUrls([...new Set(chapterIds.flatMap(id => this.chapterUrls(id, parts)))]);
+  },
+
+  async _prepareUrls(urls) {
+    if (this.isThrifty() || typeof fetch !== 'function') return;
     const run = ++this._prepareRun;
     const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
     // Service worker actif : les fichiers restent disponibles hors connexion (première visite : on l'attend un peu)
     const sw = navigator.serviceWorker;
     if (sw && !sw.controller) await Promise.race([sw.ready, sleep(8000)]).catch(() => {});
-    for (const url of this.prepareOrder(level, currentChapterId, this._isInstalled())) {
+    for (const url of urls) {
       while (this._active > 0 && run === this._prepareRun) await sleep(200);
       if (run !== this._prepareRun) return;
       if (this._scripts[url] || this._cached.has(url)) continue;

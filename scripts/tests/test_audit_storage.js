@@ -305,9 +305,36 @@ clearAll();
   check('Événement : champ inconnu retiré', 'intrus' in back.events['noel-2026'], false);
 }
 
+// Destructeur de lacunes : aller-retour sans perte, champs fabriqués ou abîmés écartés
+clearAll();
+{
+  const book = {
+    skills: {
+      'fra-egales': { st: 'reparee', at: '2026-12-17', stage: 1, due: '2026-12-27', ck: ['ok', 'ko'] },
+      'rel-puissances-dix': { st: 'lacune', at: '2026-12-17', rep: { step: 'seul', last: [1, 0, 1] } },
+      'fra-sens': { st: 'acquis', ded: true, at: '2026-12-17' }
+    },
+    won: ['dec-dix'], domains: ['fractions'], level: '4eme',
+    test: { level: '4eme', scope: 'fractions', answers: [{ s: 'fra-egales', r: 'ok', t: 'Fractions égales $x^2 - b^2$' }, { s: 'fra-sens', r: 'idk' }], skip: ['dec-dix'], more: true }
+  };
+  S.updateLacunes(b => Object.assign(b, book));
+  check('Lacunes : aller-retour', S.getLacunes(), book);
+  S.addXp(10);
+  check('Lacunes : conservées après un gain d\'XP', S.getLacunes(), book);
+  S.importFromJson(JSON.stringify(S.load()));
+  check('Lacunes : conservées à l\'import', S.getLacunes(), book);
+  const bad = S.normalize({ lacunes: {
+    level: '<b>', won: ['ok-non!', 7], domains: 'fractions', test: { level: '4eme', scope: '<img>', answers: [] },
+    skills: { '<x>': { st: 'lacune' }, 'fra-egales': { st: 'hack' }, 'fra-sens': { st: 'reparee', due: 'hier', stage: 9, rep: { step: 'x', last: ['<', 1] } }, '__proto__-a': {} }
+  } }).lacunes;
+  check('Lacunes : données fabriquées', bad, { skills: { 'fra-sens': { st: 'reparee', stage: 0, due: '2000-01-01', rep: { step: 'rappel', last: [1] } } }, won: [], domains: [] });
+  check('Lacunes : type inattendu ignoré', 'lacunes' in S.normalize({ lacunes: 'x' }), false);
+  check('Lacunes : absentes d\'une ancienne sauvegarde', 'lacunes' in S.normalize({ chapters: {} }), false);
+}
+
 // Garde-fou : un nouveau champ écrit dans la progression doit être ajouté à normalize()
 const knownUser = new Set(['xp', 'level', 'streak', 'bestStreak', 'currentCycle', 'currentLevel', 'lastActive', 'lastActiveChapter', 'lastActiveTier', 'favoriteBadge', 'lastPracticeDate', 'lastExportAt', 'lastExportXp', 'persistAskedAt', 'ornament']);
-const knownRoot = new Set(['user', 'chapters', 'defis', 'badges', 'badgeLevels', 'stats', 'theme', 'soundEnabled', 'version', 'events']);
+const knownRoot = new Set(['user', 'chapters', 'defis', 'badges', 'badgeLevels', 'stats', 'theme', 'soundEnabled', 'version', 'events', 'lacunes']);
 const sources = ['js/storage.js', 'js/badges.js', 'js/app.js', 'js/app/stats.js', 'js/app/home.js', 'js/app/training.js', 'js/adaptiveEngine.js', 'js/events.js']
   .concat(fs.readdirSync(path.join(ROOT, 'js/app')).map(f => 'js/app/' + f))
   .filter((f, i, a) => a.indexOf(f) === i);

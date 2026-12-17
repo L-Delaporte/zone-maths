@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Test de bout en bout dans un navigateur Chromium (headless) via le protocole DevTools, sans dépendance.
- * Usage : node scripts/tests/e2e_brave.js [url_de_base]
+ * Usage : node scripts/tests/e2e_brave.js [url_de_base]   (E2E_ONLY=texte : seulement les étapes de ce nom)
  * Sans URL, le script sert lui-même le dépôt sur 127.0.0.1 (port libre, ou E2E_PORT).
  * Navigateur : CHROME_BIN s'il est défini, sinon le premier trouvé parmi brave, chromium et google-chrome.
  * Captures dans ./e2e_shots/ (à côté du script, ignoré par git)
@@ -110,7 +110,10 @@ async function goto(url) {
 }
 
 const results = [];
+// E2E_ONLY=lacunes : seulement les étapes dont le nom contient ce texte (mise au point d'un test)
+const only = (process.env.E2E_ONLY || '').toLowerCase();
 async function step(label, fn) {
+  if (only && !label.toLowerCase().includes(only)) return;
   try {
     const info = await fn();
     results.push(['✔', label, info || '']);
@@ -336,6 +339,149 @@ async function step(label, fn) {
     const missing = await evaluate(`${JSON.stringify(tools)}.filter(t => !window[t])`);
     if (missing.length) throw new Error('jamais chargés : ' + missing);
     return tools.length + ' outils';
+  });
+
+  // --- Destructeur de lacunes : répond par le vrai formulaire, la date avance avec ?date= ---
+  const lacQuestion = `(window.MathsLacunesUi && !!MathsLacunesUi._q)`;
+  const lacText = () => evaluate(`document.getElementById('lacunes-body').innerText`);
+  const lacChapters = () => evaluate(`JSON.stringify(MathsStorage.load().chapters)`);
+  async function lacAnswer(ok) {
+    await waitFor(lacQuestion);
+    await evaluate(ok === null ? `document.getElementById('lac-idk').click(); true`
+      : `(() => { const i = document.getElementById('lac-input'); i.value = ${ok ? 'String(MathsLacunesUi._q.q.answer)' : "'987654321'"}; document.querySelector('.lac-form').requestSubmit(); return true; })()`);
+  }
+  const lacNext = async () => { await waitFor(`!!document.getElementById('lac-next')`); await evaluate(`document.getElementById('lac-next').click(); true`); };
+  const lacClick = (text) => evaluate(`(() => { const b = [...document.querySelectorAll('#lacunes-body button')].find(x => x.textContent.includes(${JSON.stringify(text)})); if (!b) throw new Error('bouton absent : ' + ${JSON.stringify(text)}); b.click(); return true; })()`);
+  const lacOpen = async (date) => {
+    await goto(`${BASE}?date=${date}`);
+    await evaluate(`MathsApp.openLacunes(); true`);
+    await waitFor(`!!document.querySelector('#lacunes-body .lac-title')`);
+  };
+
+  await step('Lacunes : test d’un domaine, pause, reprise, rien dans les chapitres', async () => {
+    await goto(BASE);
+    await evaluate('localStorage.clear(); true');
+    await lacOpen('2026-11-17');
+    const tools = await evaluate(`performance.getEntriesByType('resource').filter(r => /acunes/.test(r.name)).length`);
+    if (tools < 3) throw new Error('fichiers de l’outil non chargés à la demande');
+    await evaluate(`MathsLacunesUi.setLevel('4eme'); true`);
+    const before = await lacChapters();
+    await lacClick('Fractions');
+    await lacAnswer(false);
+    await sleep(200);
+    await waitFor(lacQuestion);
+    await shot('lacunes-question');
+    await lacClick('Faire une pause');
+    await goto(BASE + '?date=2026-11-17');
+    await lacOpen('2026-11-17');
+    if (!/Test en pause/.test(await lacText())) throw new Error('reprise non proposée');
+    await lacClick('Reprendre');
+    await waitFor(lacQuestion);
+    if (!/question 2/.test(await lacText())) throw new Error('la reprise ne continue pas à la question 2');
+    let n = 1;
+    while (n < 11) {
+      // Manquent : fractions égales et fraction d'une quantité ; le reste est acquis
+      await waitFor(`${lacQuestion} || !!document.querySelector('.lac-list')`);
+      if (!(await evaluate(lacQuestion))) break;
+      const id = await evaluate(`MathsLacunes.nextSkill(MathsStorage.getLacunes().test)`);
+      await lacAnswer(['fra-egales', 'fra-multiples', 'fra-quelconques', 'fra-comparer', 'fra-quantite'].includes(id) ? null : true);
+      n++;
+      await sleep(80);
+    }
+    await waitFor(`!!document.querySelector('.lac-first')`);
+    await shot('lacunes-acquis');
+    if (await lacChapters() !== before) throw new Error('le test a modifié la progression des chapitres');
+    const skills = await evaluate(`MathsStorage.getLacunes().skills`);
+    if (skills['fra-egales'].st !== 'lacune') throw new Error(`fra-egales : ${JSON.stringify(skills['fra-egales'])}`);
+    return `${n} questions, première réparation : ${await evaluate(`document.querySelector('.lac-first-name').textContent`)}`;
+  });
+
+  await step('Lacunes : réparation comptée dans le chapitre, retour à l’exemple après deux échecs', async () => {
+    await lacOpen('2026-11-17');
+    await evaluate(`MathsLacunesUi.repair('fra-egales'); true`);
+    await waitFor(`!!document.querySelector('.lac-lesson')`);
+    await shot('lacunes-exemple');
+    const before = await lacChapters();
+    await lacClick('J\'ai compris');
+    await waitFor(lacQuestion);
+    if (!(await evaluate(`!!document.querySelector('.lac-help')`))) throw new Error('question guidée sans aide');
+    await lacAnswer(true);
+    await lacNext();
+    if (await lacChapters() !== before) throw new Error('la question guidée compte dans le chapitre');
+    await lacAnswer(false);
+    await shot('lacunes-correction');
+    await lacNext();
+    await lacAnswer(null);
+    await lacNext();
+    await waitFor(`/On reprend plus tranquillement/.test(document.getElementById('lacunes-body').innerText)`);
+    await lacClick('Revoir l\'exemple');
+    await waitFor(`!!document.querySelector('.lac-lesson')`);
+    await lacClick('J\'ai compris');
+    await lacAnswer(true);
+    await lacNext();
+    for (let k = 0; k < 4; k++) { await lacAnswer(true); await lacNext(); }
+    await waitFor(`/c'est réparé/.test(document.getElementById('lacunes-body').innerText)`);
+    await shot('lacunes-reparee');
+    const p = await evaluate(`MathsStorage.getChapterProgress('6N6')`);
+    if (p.attempts !== 6 || p.tierWindows[2].length !== 6 || p.flawless !== true) throw new Error(`trace dans 6N6 : ${JSON.stringify(p)}`);
+    return `6N6 : ${p.attempts} réponses comptées, contrôle le ${await evaluate(`MathsStorage.getLacunes().skills['fra-egales'].due`)}`;
+  });
+
+  await step('Lacunes : contrôles à J+3, J+10 et J+30, accueil, lacune détruite et badge', async () => {
+    const seen = [];
+    for (const date of ['2026-11-20', '2026-11-27', '2026-12-17']) {
+      await goto(`${BASE}?date=${date}`);
+      await waitFor(`!!document.querySelector('.home-lacunes.is-due')`);
+      seen.push(await evaluate(`document.getElementById('home-lacunes-sub').textContent.slice(0, 26)`));
+      if (date === '2026-11-20') await shot('lacunes-accueil');
+      const before = await lacChapters();
+      await evaluate(`document.getElementById('home-lacunes-btn').click(); true`);
+      await waitFor(`!!document.querySelector('#lacunes-body .lac-title')`);
+      await lacClick('Vérifier');
+      await lacAnswer(true); await lacNext();
+      await lacAnswer(true); await lacNext();
+      await waitFor(`/Vérification terminée/.test(document.getElementById('lacunes-body').innerText)`);
+      if (await lacChapters() !== before) throw new Error('un contrôle a modifié la progression des chapitres');
+    }
+    await shot('lacunes-detruite');
+    const book = await evaluate(`MathsStorage.getLacunes()`);
+    if (book.won.join() !== 'fra-egales') throw new Error(`lacunes détruites : ${book.won}`);
+    if (!(await evaluate(`MathsStorage.load().badgeLevels.lacunes`))) throw new Error('badge non attribué');
+    return seen[0];
+  });
+
+  await step('Lacunes : téléphone et tablette, clavier mathématique, Entrée, Retour, hors connexion', async () => {
+    const overflow = () => evaluate(`document.documentElement.scrollWidth - innerWidth + Math.max(0, document.getElementById('lacunes-body').scrollWidth - document.getElementById('lacunes-body').clientWidth)`);
+    for (const [name, w, h] of [['tel', 360, 740], ['tablette', 1024, 700]]) {
+      await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true });
+      await lacOpen('2026-11-17');
+      if (await overflow() > 0) throw new Error(`${name} : débordement à l'accueil de l'outil`);
+      await shot(`lacunes-${name}-accueil`, w, h, true);
+      await evaluate(`MathsLacunesUi.startTest('relatifs'); true`);
+      await waitFor(lacQuestion);
+      await evaluate(`MathsLacunesUi._keyboard || document.getElementById('lac-kb-toggle').click(); document.querySelector('#lac-keyboard [data-val="7"]').click(); document.querySelector('#lac-keyboard [data-val="4"]').click(); document.querySelector('#lac-keyboard [data-action="backspace"]').click(); true`);
+      if (await evaluate(`document.getElementById('lac-input').value`) !== '7') throw new Error('clavier mathématique');
+      if (await overflow() > 0) throw new Error(`${name} : débordement sur une question`);
+      await shot(`lacunes-${name}-question`, w, h, true);
+      const n = await evaluate(`MathsStorage.getLacunes().test.answers.length`);
+      await evaluate(`document.querySelector('#lac-keyboard [data-action="enter"]').click(); true`);
+      await waitFor(`MathsStorage.getLacunes().test.answers.length === ${n + 1} && ${lacQuestion}`);
+    }
+    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    // Coupure du réseau en plein test : les exercices suivants sont déjà là
+    await sleep(2500);
+    await send('Network.enable');
+    await send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    try {
+      await lacAnswer(true);
+      await sleep(150);
+      await waitFor(lacQuestion);
+    } finally {
+      await send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    }
+    await evaluate('history.back(); true');
+    await waitFor(`document.getElementById('lacunes-modal').style.display === 'none'`);
+    return 'sans débordement';
   });
 
   await step('CAPES : description de la leçon dans l’en-tête et dans la recherche', async () => {

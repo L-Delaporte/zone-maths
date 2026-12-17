@@ -67,6 +67,15 @@ map.skills.forEach((s) => {
     check(found, `${s.id} : méthode introuvable dans ${chapter} (« ${start} »)`);
     if (chapters[chapter]) check(rank(chapters[chapter].level) <= rank(s.level), `${s.id} : méthode d'une classe supérieure`);
   }
+  check(!!s.method !== !!s.reminder, `${s.id} : il faut une méthode du cours ou un rappel écrit, pas les deux`);
+  if (s.reminder) {
+    check(s.reminder.example && s.reminder.steps.length >= 3, `${s.id} : rappel incomplet`);
+    [s.reminder.example, ...s.reminder.steps].forEach((text) => {
+      check((text.match(/\$/g) || []).length % 2 === 0, `${s.id} : formule mal fermée (${text.slice(0, 40)})`);
+      check(!/\d,\d/.test(text), `${s.id} : virgule décimale à écrire {,} (${text.slice(0, 40)})`);
+      check(!/\S[;:?!](\s|$)/.test(text.replace(/\*\*/g, '')), `${s.id} : espace manquante avant une ponctuation (${text.slice(0, 40)})`);
+    });
+  }
 });
 if (!errors.length) {
   ids.forEach((id) => check(!L._index().before[id].includes(id), `${id} : boucle de prérequis`));
@@ -127,6 +136,110 @@ if (!errors.length) {
     check(L.domainsFor(level).length >= 4, `${level} : trop peu de domaines proposés`);
     L.domainsFor(level).concat('tout').forEach((scope) => check(L.nextSkill({ level, scope, answers: [] }), `${level}, ${scope} : aucune question`));
   });
+}
+
+// --------------------------------------------------------------------------- Carnet, réparations et contrôles
+if (!errors.length) {
+  const same = (label, got, want) => check(JSON.stringify(got) === JSON.stringify(want), `${label} : ${JSON.stringify(got)} au lieu de ${JSON.stringify(want)}`);
+  const newBook = () => ({ skills: {}, won: [], domains: [] });
+  const st = (book, id, level = '4eme') => L.profile(book, level)[id].state;
+  const day = '2026-12-17';
+  same('dates', [L.addDays('2026-12-30', 3), L.addDays('2028-02-28', 1)], ['2027-01-02', '2028-02-29']);
+
+  // Report d'un test : direct, déduit, bloqué
+  const book = newBook();
+  const test = L.newTest(book, '4eme', 'fractions');
+  test.answers = [['fra-multiples', 'ok'], ['fra-quantite', 'idk'], ['fra-sens', 'ko']].map(([s, r]) => ({ s, r }));
+  L.merge(book, test, day);
+  same('report direct', book.skills['fra-multiples'], { st: 'acquis', at: day });
+  same('report déduit', book.skills['fra-egales'], { st: 'acquis', at: day, ded: true });
+  check(st(book, 'fra-sens') === 'inconnu' && !book.skills['fra-sens'], 'une seule erreur : rien de certain à reporter');
+  check(st(book, 'fra-quantite') === 'lacune', 'lacune reportée');
+
+  // Compléter : ne repose ni le connu, ni ce qui dépend d'une lacune
+  const rest = L.newTest(book, '4eme', 'fractions', true);
+  const asked = [];
+  for (let id = L.nextSkill(rest); id; id = L.nextSkill(rest)) { asked.push(id); rest.answers.push({ s: id, r: 'ok' }); }
+  check(asked.length > 0 && !asked.includes('fra-multiples') && !asked.includes('fra-quantite'), `compléter repose du connu : ${asked.join()}`);
+
+  // Réparation : quatre réussites sur les cinq dernières ; deux échecs de suite ramènent au rappel
+  L.openRepair(book, 'fra-quantite', day);
+  same('début de réparation', book.skills['fra-quantite'], { st: 'lacune', at: day, rep: { step: 'rappel', last: [] } });
+  book.skills['fra-quantite'].rep.step = 'seul';
+  same('suite mêlée', [1, 0, 1, 1].map((ok) => L.soloAnswer(book, 'fra-quantite', !!ok, day)), ['encore', 'encore', 'encore', 'encore']);
+  same('objectif atteint', L.soloAnswer(book, 'fra-quantite', true, day), 'reparee');
+  same('premier contrôle à J+3', book.skills['fra-quantite'], { st: 'reparee', at: day, stage: 0, due: '2026-12-20' });
+  L.openRepair(book, 'fra-sens', day);
+  same('deux échecs de suite', [1, 0, 0].map((ok) => L.soloAnswer(book, 'fra-sens', !!ok, day)), ['encore', 'encore', 'bloquee']);
+  same('retour au rappel', book.skills['fra-sens'].rep, { step: 'rappel', last: [] });
+  check(L.shakyPrerequisite(book, 'fra-multiples') === 'fra-egales' || L.shakyPrerequisite(book, 'fra-multiples') === 'fra-meme', 'prérequis déduit : à vérifier');
+  // La réparation l'emporte sur un nouveau test réussi, pas sur un test raté
+  const again = L.newTest(book, '4eme', 'fractions');
+  again.answers = [{ s: 'fra-quantite', r: 'ok' }];
+  L.merge(book, again, day);
+  check(book.skills['fra-quantite'].st === 'reparee', 'un test réussi ne supprime pas les contrôles');
+
+  // Contrôles : J+3, J+10, J+30
+  const check1 = (today, ...r) => r.map((x) => L.checkAnswer(book, 'fra-quantite', x, today, '4eme')).pop();
+  same('rien avant la date', L.dueSkills(book, '2026-12-19'), []);
+  same('à vérifier', L.nextCheck(book, '2026-12-20'), 'fra-quantite');
+  same('contrôle 1', [check1('2026-12-20', 'ok', 'ko', 'ok'), book.skills['fra-quantite'].due], ['valide', '2026-12-27']);
+  same('contrôle 2', [check1('2026-12-27', 'ok', 'ok'), book.skills['fra-quantite'].due], ['valide', '2027-01-16']);
+  same('contrôle 3', [check1('2027-01-16', 'ok', 'ok'), book.skills['fra-quantite'].st, book.won], ['detruite', 'detruite', ['fra-quantite']]);
+  book.skills['fra-egales'] = { st: 'reparee', at: day, stage: 1, due: day };
+  same('contrôle raté', [L.checkAnswer(book, 'fra-egales', 'idk', day), book.skills['fra-egales']], ['fragile', { st: 'fragile', at: day }]);
+
+  // Domaine remis à niveau : tout acquis, dont une lacune détruite ; reste gagné ensuite
+  const full = newBook();
+  L.pastSkills('4eme').filter((s) => s.domain === 'fractions').forEach((s) => { full.skills[s.id] = { st: 'acquis', at: day }; });
+  L._restored(full, '4eme');
+  same('domaine sans lacune : pas de badge', full.domains, []);
+  full.skills['fra-egales'] = { st: 'reparee', at: day, stage: 2, due: day };
+  ['ok', 'ok'].forEach((r) => L.checkAnswer(full, 'fra-egales', r, day, '4eme'));
+  same('domaine remis à niveau', full.domains, ['fractions']);
+
+  // « Continuer » : 15 questions au plus, en commençant par la compétence en suspens
+  const long = { level: '2nde', scope: 'litteral', answers: [], skip: [] };
+  while (long.answers.length < L.MAX_DOMAIN) long.answers.push({ s: L.nextSkill(long), r: long.answers.length === L.MAX_DOMAIN - 1 ? 'ko' : 'ok' });
+  if (L.canContinue(long)) {
+    const last = long.answers[long.answers.length - 1].s;
+    long.more = true;
+    check(L.nextSkill(long) === last, '« Continuer » reprend la compétence en suspens');
+  }
+  // Identifiant d'une autre version du site : ignoré
+  full.skills['fra-inconnue'] = { st: 'reparee', due: '2020-01-01' };
+  check(!L.dueSkills(full, day).includes('fra-inconnue'), 'compétence inconnue à contrôler');
+  // Tout identifiant de la carte passe la sauvegarde
+  ids.concat(Object.keys(map.domains)).forEach((id) => check(ids.includes(id) ? /^[a-z]{2,12}(-[a-z]{1,20}){1,4}$/.test(id) : /^[a-z]{2,20}$/.test(id), `${id} : refusé par js/storage.js`));
+  map.skills.forEach((s) => s.sources.forEach(([, , ...t]) => t.forEach((x) => check(x.length <= 200 && !/[<>"`]/.test(x), `${s.id} : titre refusé par js/storage.js`))));
+}
+
+// --------------------------------------------------------------------------- Effet d'une réparation sur les chapitres
+if (!errors.length) {
+  const store = {};
+  win.localStorage = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
+  run('js/storage.js');
+  run('js/adaptiveEngine.js');
+  const S = win.MathsStorage;
+  const E = win.MathsAdaptiveEngine;
+  const exo = { id: 'x-gen-1', type: 'exact', answer: '7', statement: 'Q', solution: 's', tier: 1, chapterId: '5N3' };
+  const sequence = [1, 0, 1, 1, 1, 0, 1, 1]; // 6 sur 8 : le palier 1 est validé à la dernière
+  const fields = (id) => { const p = S.getChapterProgress(id); return JSON.stringify([p.validatedTiers, p.mastery, p.tierWindows, p.tierMarks, p.currentTier]); };
+  sequence.forEach((ok) => E.recordRepairAnswer(exo, !!ok));
+  const repaired = fields('5N3');
+  E.state.chapterId = '5N2';
+  E.state.currentTier = 1;
+  sequence.forEach((ok) => {
+    // Une erreur sans nouvel essai, puis question suivante : même déroulé que pendant une réparation
+    Object.assign(E.state, { currentExercise: { ...exo, chapterId: '5N2' }, answerEntry: null, mistakesOnCurrent: 0, usedHintsCount: 0, currentTier: S.getChapterProgress('5N2').currentTier });
+    E.submitAnswer(ok ? '7' : '8');
+  });
+  check(repaired === fields('5N2'), `réparation et entraînement divergent : ${repaired} / ${fields('5N2')}`);
+  check(S.getChapterProgress('5N3').flawless === true && S.getChapterProgress('5N2').flawless === false, 'une erreur en réparation ne doit pas faire perdre le sans-faute');
+  // Palier verrouillé : des réussites au palier 2 n'ouvrent rien tant que le palier 1 n'est pas validé
+  for (let k = 0; k < 10; k++) E.recordRepairAnswer({ ...exo, chapterId: '4N1', tier: 2 }, true);
+  check(!(S.getChapterProgress('4N1').validatedTiers || []).length, 'une réparation valide un palier verrouillé');
+  check(E.state.chapterId === '5N2', 'une réparation change le chapitre de l\'entraînement');
 }
 
 // --------------------------------------------------------------------------- Simulation

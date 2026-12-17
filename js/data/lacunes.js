@@ -9,7 +9,8 @@
  *              que ses prérequis sont acquis : un simple ordre d'apprentissage n'a pas sa place ici.
  *   sources  : [chapitre, palier, ...titres d'exercices générés] ; réponses à saisir, chapitre de la même classe
  *              que la compétence ou d'avant
- *   method   : [chapitre, début du titre de la méthode du cours] ; absent si le cours n'en a pas
+ *   method   : [chapitre, début du titre de la méthode du cours], montrée au début d'une réparation
+ *   reminder : { example, steps }, au format des méthodes ; écrit ici quand le cours n'a pas de méthode dédiée
  *   guess    : true si la réponse peut se deviner parmi quelques nombres (deux réussites exigées)
  */
 window.MATHS_LACUNES = {
@@ -35,7 +36,15 @@ window.MATHS_LACUNES = {
       sources: [['6N3', 1, 'Additionner deux décimaux', 'Soustraire deux décimaux'], ['6N3', 2, 'Soustraire un décimal à un entier']],
       method: ['6N3', 'Calculer une différence de décimaux'] },
     { id: 'dec-dix', domain: 'decimaux', level: '6eme', label: 'Multiplier et diviser par 10, 100 ou 1 000', requires: ['dec-valeur'],
-      sources: [['6N4', 1, 'Multiplier par 10, 100 ou 1 000', 'Diviser par 10, 100 ou 1 000']] },
+      sources: [['6N4', 1, 'Multiplier par 10, 100 ou 1 000', 'Diviser par 10, 100 ou 1 000']],
+      reminder: {
+        example: 'Calculer $3{,}45 \\times 100$ et $27{,}8 \\div 10$.',
+        steps: [
+          '**Multiplier par 100** : chaque chiffre prend une valeur $100$ fois plus grande. Les $3$ unités deviennent $3$ centaines : $3{,}45 \\times 100 = 345$.',
+          '**Diviser par 10** : chaque chiffre prend une valeur $10$ fois plus petite. Les $2$ dizaines deviennent $2$ unités : $27{,}8 \\div 10 = 2{,}78$.',
+          '**Vérifier** : quand on multiplie par $10$, $100$ ou $1\\,000$, le résultat est plus grand ; quand on divise, il est plus petit. On écrit des zéros si des rangs sont vides : $4{,}5 \\times 1\\,000 = 4\\,500$.'
+        ]
+      } },
     { id: 'dec-produit', domain: 'decimaux', level: '6eme', label: 'Multiplier deux décimaux', requires: ['dec-valeur'],
       sources: [['6N4', 2, 'Produit de deux décimaux'], ['6N4', 3, 'Produit de deux décimaux']],
       method: ['6N4', 'Calculer un produit de décimaux'] },
@@ -55,20 +64,60 @@ window.MATHS_LACUNES = {
       sources: [['5N1', 1, 'Diviser par un nombre décimal'], ['5N1', 2, 'Diviser par un nombre décimal']],
       method: ['5N1', 'Diviser par un nombre décimal'] },
     { id: 'dec-premiers', domain: 'decimaux', level: '3eme', label: 'Décomposer en facteurs premiers', requires: [],
-      sources: [['N5', 2, 'Exposant dans une décomposition en facteurs premiers', 'Plus petit diviseur premier']] },
+      sources: [['N5', 2, 'Exposant dans une décomposition en facteurs premiers', 'Plus petit diviseur premier']],
+      reminder: {
+        example: 'Décomposer $60$ en produit de facteurs premiers.',
+        steps: [
+          '**Étape 1** : on essaie les nombres premiers dans l\'ordre : $2$, $3$, $5$, $7$, $11$… Le plus petit qui divise $60$ est $2$ : $60 = 2 \\times 30$.',
+          '**Étape 2** : on continue avec le quotient : $30 = 2 \\times 15$, puis $15 = 3 \\times 5$, et $5$ est premier.',
+          '**Étape 3** : $60 = 2 \\times 2 \\times 3 \\times 5 = 2^2 \\times 3 \\times 5$. L\'exposant de $2$ est $2$, car on a divisé deux fois par $2$.'
+        ]
+      } },
 
     // ------------------------------------------------------------------ Fractions
     { id: 'fra-sens', domain: 'fractions', level: '6eme', label: 'Comprendre une fraction comme une part', requires: [],
-      sources: [['6N6', 1, 'Fraction d\'une figure coloriée']] },
+      sources: [['6N6', 1, 'Fraction d\'une figure coloriée']],
+      reminder: {
+        example: 'Une tarte est coupée en $8$ parts égales. On en colorie $3$. Quelle fraction est coloriée ?',
+        steps: [
+          '**En bas (dénominateur)** : le nombre total de parts égales, ici $8$.',
+          '**En haut (numérateur)** : le nombre de parts coloriées, ici $3$.',
+          'La fraction coloriée est $\\frac{3}{8}$. On compte bien **toutes** les parts en bas, coloriées ou non.'
+        ]
+      } },
     { id: 'fra-decimal', domain: 'fractions', level: '6eme', label: 'Écrire une fraction en nombre décimal', requires: [],
-      sources: [['6N6', 1, 'Écriture décimale d\'une fraction']] },
+      sources: [['6N6', 1, 'Écriture décimale d\'une fraction']],
+      reminder: {
+        example: 'Écrire $\\frac{7}{4}$ en nombre décimal.',
+        steps: [
+          '**Étape 1** : une fraction est un quotient : $\\frac{7}{4} = 7 \\div 4$.',
+          '**Étape 2** : on pose la division. Dans $7$, il y a $1$ fois $4$ et il reste $3$ unités, soit $30$ dixièmes ; $30 \\div 4$ donne $7$ dixièmes et il reste $2$ dixièmes, soit $20$ centièmes ; $20 \\div 4 = 5$ centièmes.',
+          '**Étape 3** : $\\frac{7}{4} = 1{,}75$. À connaître par cœur : $\\frac{1}{2} = 0{,}5$ ; $\\frac{1}{4} = 0{,}25$ ; $\\frac{3}{4} = 0{,}75$ ; $\\frac{1}{5} = 0{,}2$.'
+        ]
+      } },
     { id: 'fra-egales', domain: 'fractions', level: '6eme', label: 'Trouver et simplifier des fractions égales', requires: [],
-      sources: [['6N6', 2, 'Fractions égales', 'Simplifier une fraction']] },
+      sources: [['6N6', 2, 'Fractions égales', 'Simplifier une fraction']],
+      reminder: {
+        example: 'Compléter $\\frac{3}{5} = \\frac{\\square}{20}$, puis simplifier $\\frac{12}{18}$.',
+        steps: [
+          '**Règle** : on ne change pas une fraction quand on multiplie (ou divise) le numérateur **et** le dénominateur par un même nombre non nul.',
+          '**Compléter** : de $5$ à $20$, on multiplie par $4$. On fait pareil en haut : $\\frac{3}{5} = \\frac{3 \\times 4}{5 \\times 4} = \\frac{12}{20}$.',
+          '**Simplifier** : $12$ et $18$ sont tous les deux divisibles par $6$ : $\\frac{12}{18} = \\frac{12 \\div 6}{18 \\div 6} = \\frac{2}{3}$. On s\'arrête quand aucun nombre, à part $1$, ne divise le haut et le bas.'
+        ]
+      } },
     { id: 'fra-quantite', domain: 'fractions', level: '6eme', label: 'Calculer une fraction d\'une quantité', requires: ['fra-sens'],
       sources: [['6N7', 1, 'Prendre une fraction d\'une quantité'], ['6N7', 2, 'Problème : fraction d\'une quantité']],
       method: ['6N7', 'Calculer une fraction d\'une quantité'] },
     { id: 'fra-meme', domain: 'fractions', level: '6eme', label: 'Additionner des fractions de même dénominateur', requires: [],
-      sources: [['6N7', 1, 'Additionner des fractions de même dénominateur', 'Soustraire des fractions de même dénominateur']] },
+      sources: [['6N7', 1, 'Additionner des fractions de même dénominateur', 'Soustraire des fractions de même dénominateur']],
+      reminder: {
+        example: 'Calculer $\\frac{5}{6} + \\frac{3}{6}$.',
+        steps: [
+          '**Étape 1** : les deux fractions ont le même dénominateur. On ajoute des sixièmes : $5$ sixièmes et $3$ sixièmes font $8$ sixièmes.',
+          '**Étape 2** : on garde donc le dénominateur et on additionne les numérateurs : $\\frac{5}{6} + \\frac{3}{6} = \\frac{5 + 3}{6} = \\frac{8}{6}$.',
+          '**Étape 3** : on simplifie : $\\frac{8}{6} = \\frac{8 \\div 2}{6 \\div 2} = \\frac{4}{3}$. Pour une soustraction, on soustrait les numérateurs.'
+        ]
+      } },
     { id: 'fra-multiples', domain: 'fractions', level: '6eme', label: 'Additionner quand un dénominateur est multiple de l\'autre', requires: ['fra-egales', 'fra-meme'],
       sources: [['6N7', 2, 'Fractions de dénominateurs multiples']],
       method: ['6N7', 'Additionner deux fractions de dénominateurs multiples'] },
@@ -79,7 +128,16 @@ window.MATHS_LACUNES = {
       sources: [['5N3', 3, 'Addition de fractions (dénominateurs quelconques)', 'Soustraction de fractions (dénominateurs quelconques)']],
       method: ['5N3', 'Additionner des fractions de dénominateurs quelconques'] },
     { id: 'fra-produit', domain: 'fractions', level: '4eme', label: 'Multiplier des fractions', requires: [],
-      sources: [['4N2', 1, 'Produit de deux fractions', 'Multiplication de fractions avec simplification croisée', 'Produit d\'un entier et d\'une fraction']] },
+      sources: [['4N2', 1, 'Produit de deux fractions', 'Multiplication de fractions avec simplification croisée', 'Produit d\'un entier et d\'une fraction']],
+      reminder: {
+        example: 'Calculer $P = \\frac{4}{9} \\times \\frac{3}{10}$.',
+        steps: [
+          '**Étape 1** : on multiplie les numérateurs entre eux et les dénominateurs entre eux : $P = \\frac{4 \\times 3}{9 \\times 10}$. Pas besoin du même dénominateur.',
+          '**Étape 2** : avant de calculer, on cherche des facteurs communs au haut et au bas : $P = \\frac{2 \\times 2 \\times 3}{3 \\times 3 \\times 2 \\times 5}$.',
+          '**Étape 3** : on simplifie par $2$ et par $3$ : $P = \\frac{2}{3 \\times 5} = \\frac{2}{15}$.',
+          '**Avec un entier** : $5 \\times \\frac{2}{7} = \\frac{5 \\times 2}{7} = \\frac{10}{7}$. Seul le numérateur est multiplié.'
+        ]
+      } },
     { id: 'fra-quotient', domain: 'fractions', level: '4eme', label: 'Diviser par une fraction', requires: ['fra-produit'],
       sources: [['4N2', 2, 'Division de fractions (Multiplier par l\'inverse)', 'Division d\'un entier par une fraction']],
       method: ['4N2', 'Calculer un quotient de fractions'] },
@@ -108,7 +166,15 @@ window.MATHS_LACUNES = {
       sources: [['4N1', 3, 'Priorités opératoires : addition et produit relatif', 'Priorités opératoires : différence de deux produits']],
       method: ['4N1', 'Calculer une expression combinée'] },
     { id: 'rel-puissances-dix', domain: 'relatifs', level: '4eme', label: 'Lire une puissance de 10', requires: [],
-      sources: [['4N3', 1, 'Écriture décimale d\'une puissance de 10', 'Nombre de zéros d\'une puissance de 10']] },
+      sources: [['4N3', 1, 'Écriture décimale d\'une puissance de 10', 'Nombre de zéros d\'une puissance de 10']],
+      reminder: {
+        example: 'Écrire $10^3$ et $10^{-3}$ sous forme décimale.',
+        steps: [
+          '**Exposant positif** : $10^3 = 10 \\times 10 \\times 10 = 1\\,000$. C\'est un $1$ suivi de $3$ zéros.',
+          '**Exposant négatif** : $10^{-3} = \\frac{1}{10^3} = \\frac{1}{1\\,000} = 0{,}001$. Le $1$ est au troisième rang après la virgule.',
+          '**Attention** : l\'exposant négatif donne un nombre petit, pas un nombre négatif.'
+        ]
+      } },
     { id: 'rel-produit-puissances', domain: 'relatifs', level: '4eme', label: 'Multiplier et diviser des puissances de 10', requires: [],
       sources: [['4N3', 2, 'Produit de puissances de 10', 'Quotient de puissances de 10']],
       method: ['4N3', 'Calculer avec des puissances de 10'] },
@@ -116,7 +182,15 @@ window.MATHS_LACUNES = {
       sources: [['4N3', 3, 'Notation scientifique d\'un petit nombre décimal', 'Notation scientifique d\'un grand nombre']],
       method: ['4N3', 'Écrire un nombre en notation scientifique'] },
     { id: 'rel-racine', domain: 'relatifs', level: '4eme', label: 'Calculer une racine carrée', requires: ['rel-carres'],
-      sources: [['4N4', 2, 'Racine carrée exacte']] },
+      sources: [['4N4', 2, 'Racine carrée exacte']],
+      reminder: {
+        example: 'Calculer $\\sqrt{81}$.',
+        steps: [
+          '**Définition** : $\\sqrt{81}$ est le nombre **positif** dont le carré est $81$.',
+          '**Étape 1** : on cherche parmi les carrés connus : $7^2 = 49$, $8^2 = 64$, $9^2 = 81$.',
+          '**Étape 2** : $9 \\times 9 = 81$, donc $\\sqrt{81} = 9$. À connaître : $11^2 = 121$, $12^2 = 144$, $13^2 = 169$, $14^2 = 196$, $15^2 = 225$.'
+        ]
+      } },
 
     // ------------------------------------------------------------------ Calcul littéral et équations
     { id: 'lit-inconnu', domain: 'litteral', level: '6eme', label: 'Trouver un nombre inconnu', requires: [],
@@ -129,13 +203,46 @@ window.MATHS_LACUNES = {
       sources: [['5N5', 1, 'Réduction d\'une somme de termes en x', 'Réduction d\'une différence de termes en x', 'Réduction de trois termes en x', 'Réduction avec le terme x seul']],
       method: ['5N5', 'Réduire une expression'] },
     { id: 'lit-developper', domain: 'litteral', level: '4eme', label: 'Développer un produit k(a + b)', requires: [],
-      sources: [['4N5', 1, 'Développement par simple distributivité', 'Développer un produit par un nombre']] },
+      sources: [['4N5', 1, 'Développement par simple distributivité', 'Développer un produit par un nombre']],
+      reminder: {
+        example: 'Développer $A = 4(3x - 5)$.',
+        steps: [
+          '**Règle** : le nombre placé devant la parenthèse multiplie **chaque** terme : $k(a + b) = k \\times a + k \\times b$ et $k(a - b) = k \\times a - k \\times b$.',
+          '**Étape 1** : $A = 4 \\times 3x - 4 \\times 5$.',
+          '**Étape 2** : $A = 12x - 20$. On ne peut pas réduire davantage : $12x$ et $20$ ne sont pas des termes de même nature.'
+        ]
+      } },
     { id: 'lit-reduire-signes', domain: 'litteral', level: '4eme', label: 'Réduire une expression avec des signes −', requires: ['lit-reduire', 'rel-addition'],
-      sources: [['4N5', 1, 'Réduire une expression littérale']] },
+      sources: [['4N5', 1, 'Réduire une expression littérale']],
+      reminder: {
+        example: 'Réduire $B = 5x - 8 - 7x + 3$.',
+        steps: [
+          '**Étape 1** : on repère les termes en $x$ et les nombres, chacun avec le signe qui le précède : $5x$ et $-7x$ ; $-8$ et $+3$.',
+          '**Étape 2** : les termes en $x$ : $5x - 7x = (5 - 7)x = -2x$.',
+          '**Étape 3** : les nombres : $-8 + 3 = -5$. Donc $B = -2x - 5$.'
+        ]
+      } },
     { id: 'lit-factoriser', domain: 'litteral', level: '4eme', label: 'Factoriser par un nombre', requires: ['lit-developper'],
-      sources: [['4N5', 1, 'Factorisation par un facteur commun simple']] },
+      sources: [['4N5', 1, 'Factorisation par un facteur commun simple']],
+      reminder: {
+        example: 'Factoriser $6x + 18$ par $6$.',
+        steps: [
+          '**Étape 1** : on fait apparaître $6$ dans chaque terme : $6x = 6 \\times x$ et $18 = 6 \\times 3$.',
+          '**Étape 2** : on écrit $6$ une seule fois, devant une parenthèse : $6x + 18 = 6 \\times x + 6 \\times 3 = 6(x + 3)$.',
+          '**Vérifier** : en développant, $6(x + 3) = 6x + 18$. On retrouve l\'expression de départ.'
+        ]
+      } },
     { id: 'lit-programme', domain: 'litteral', level: '4eme', label: 'Traduire un programme de calcul par une formule', requires: ['lit-developper'],
-      sources: [['4P2', 2, 'Traduire un programme de calcul par une formule']] },
+      sources: [['4P2', 2, 'Traduire un programme de calcul par une formule']],
+      reminder: {
+        example: 'Programme : choisir un nombre ; ajouter $5$ ; multiplier le résultat par $2$. Donner la formule, $x$ étant le nombre choisi.',
+        steps: [
+          '**Étape 1** : on écrit chaque ligne du programme. Nombre choisi : $x$. On ajoute $5$ : $x + 5$.',
+          '**Étape 2** : on multiplie **tout le résultat** par $2$, d\'où les parenthèses : $2(x + 5)$.',
+          '**Étape 3** : on développe : $2(x + 5) = 2x + 10$.',
+          '**Vérifier** avec un nombre simple, par exemple $1$ : le programme donne $(1 + 5) \\times 2 = 12$, et la formule $2 \\times 1 + 10 = 12$.'
+        ]
+      } },
     { id: 'lit-equation', domain: 'litteral', level: '4eme', label: 'Résoudre une équation ax + b = c', requires: ['lit-inconnu'],
       sources: [['4N5', 2, 'Résolution d\'équation $ax + b = c$', 'Résolution d\'équation $ax - b = c$']],
       method: ['5N5', 'Pour aller plus loin — Méthode : Résoudre $ax + b = c$'] },
@@ -149,19 +256,45 @@ window.MATHS_LACUNES = {
       sources: [['N2', 2, 'Double distributivité $(x + a)(x + b)$'], ['N2', 3, 'Double distributivité']],
       method: ['4N5', 'Pour aller plus loin — Méthode : Développer et réduire'] },
     { id: 'lit-carres', domain: 'litteral', level: '3eme', label: 'Factoriser une différence de deux carrés', requires: ['rel-racine'],
-      sources: [['N2bis', 2, 'Identité remarquable : différence de deux carrés $x^2 - b^2$', 'Différence de deux carrés avec coefficient $(ax)^2 - b^2$', 'Factoriser une différence de deux carrés']] },
+      sources: [['N2bis', 2, 'Identité remarquable : différence de deux carrés $x^2 - b^2$', 'Différence de deux carrés avec coefficient $(ax)^2 - b^2$', 'Factoriser une différence de deux carrés']],
+      reminder: {
+        example: 'Factoriser $C = 9x^2 - 16$.',
+        steps: [
+          '**Formule** : $a^2 - b^2 = (a - b)(a + b)$.',
+          '**Étape 1** : on écrit chaque terme comme un carré : $9x^2 = (3x)^2$ et $16 = 4^2$. Donc $a = 3x$ et $b = 4$.',
+          '**Étape 2** : $C = (3x)^2 - 4^2 = (3x - 4)(3x + 4)$.',
+          '**Vérifier** en développant : $9x^2 + 12x - 12x - 16 = 9x^2 - 16$.'
+        ]
+      } },
     { id: 'lit-produit-nul', domain: 'litteral', level: '3eme', label: 'Résoudre une équation produit nul', requires: ['lit-inconnu'],
       sources: [['N4', 2, 'Équation produit nul (niveau 1)']],
       method: ['N4', 'Résoudre une équation produit-nul'] },
 
     // ------------------------------------------------------------------ Proportionnalité et pourcentages
     { id: 'pro-tableau', domain: 'proportion', level: '6eme', label: 'Compléter un tableau de proportionnalité', requires: [],
-      sources: [['6P1', 1, 'Compléter un tableau de proportionnalité', 'Linéarité multiplicative']] },
+      sources: [['6P1', 1, 'Compléter un tableau de proportionnalité', 'Linéarité multiplicative']],
+      reminder: {
+        example: '$4$ cahiers coûtent $10$ €. Le prix est proportionnel au nombre de cahiers. Combien coûtent $12$ cahiers ?',
+        steps: [
+          '**Première façon** : on compare les quantités. $12$, c\'est $3$ fois $4$, donc le prix est $3$ fois plus grand : $3 \\times 10 = 30$ €.',
+          '**Seconde façon** : on cherche le coefficient qui fait passer des cahiers au prix : $10 \\div 4 = 2{,}5$. Alors $12 \\times 2{,}5 = 30$ €.',
+          '**Attention** : on multiplie, on n\'ajoute pas. Passer de $4$ à $12$ en ajoutant $8$ ne permet pas d\'ajouter $8$ € au prix.'
+        ]
+      } },
     { id: 'pro-unite', domain: 'proportion', level: '6eme', label: 'Passer par l\'unité', requires: [],
       sources: [['6P1', 2, 'Passage à l\'unité']],
       method: ['6P1', 'Le retour à l\'unité'] },
     { id: 'pro-pourcentage', domain: 'proportion', level: '6eme', label: 'Prendre un pourcentage d\'une quantité', requires: [],
-      sources: [['6P1', 1, 'Pourcentage simple'], ['6P1', 2, 'Appliquer un pourcentage']] },
+      sources: [['6P1', 1, 'Pourcentage simple'], ['6P1', 2, 'Appliquer un pourcentage']],
+      reminder: {
+        example: 'Calculer $30\\,\\%$ de $240$.',
+        steps: [
+          '**Étape 1** : on calcule d\'abord $10\\,\\%$, en divisant par $10$ : $240 \\div 10 = 24$.',
+          '**Étape 2** : $30\\,\\%$, c\'est $3$ fois $10\\,\\%$ : $3 \\times 24 = 72$.',
+          '**À connaître** : $50\\,\\%$, c\'est la moitié ; $25\\,\\%$, c\'est le quart ; $1\\,\\%$, c\'est le centième.',
+          '**Dans tous les cas** : $30\\,\\%$ de $240 = \\frac{30}{100} \\times 240 = 72$.'
+        ]
+      } },
     { id: 'pro-quatrieme', domain: 'proportion', level: '5eme', label: 'Calculer une quatrième proportionnelle', requires: ['pro-tableau'],
       sources: [['5P1', 2, 'Quatrième proportionnelle dans un tableau', 'Compléter un tableau de proportionnalité']],
       method: ['5P1', 'Calculer une quatrième proportionnelle'] },
@@ -209,7 +342,15 @@ window.MATHS_LACUNES = {
       sources: [['6M1', 1, 'Conversion de longueurs'], ['6M1', 2, 'Conversion de longueurs (nombres décimaux)']],
       method: ['6M1', 'Convertir une longueur'] },
     { id: 'mes-perimetre', domain: 'mesures', level: '6eme', label: 'Calculer un périmètre', requires: [],
-      sources: [['6M1', 1, 'Périmètre d\'un rectangle', 'Périmètre d\'un polygone à côtés égaux']] },
+      sources: [['6M1', 1, 'Périmètre d\'un rectangle', 'Périmètre d\'un polygone à côtés égaux']],
+      reminder: {
+        example: 'Un rectangle a une longueur de $7$ cm et une largeur de $4$ cm. Calculer son périmètre.',
+        steps: [
+          '**Définition** : le périmètre est la longueur du tour de la figure.',
+          '**Rectangle** : on additionne les quatre côtés : $7 + 4 + 7 + 4 = 22$ cm, ou bien $2 \\times (7 + 4) = 22$ cm.',
+          '**Côtés tous égaux** : on multiplie la longueur d\'un côté par le nombre de côtés. Un carré de côté $6$ cm a pour périmètre $4 \\times 6 = 24$ cm.'
+        ]
+      } },
     { id: 'mes-aire', domain: 'mesures', level: '6eme', label: 'Calculer l\'aire d\'un rectangle', requires: [],
       sources: [['6M2', 1, 'Aire d\'un carré', 'Aire d\'un rectangle']],
       method: ['6M2', 'Calculer l’aire d’un rectangle'] },
@@ -234,7 +375,16 @@ window.MATHS_LACUNES = {
 
     // ------------------------------------------------------------------ Géométrie
     { id: 'geo-somme', domain: 'geometrie', level: '6eme', label: 'Utiliser la somme des angles d\'un triangle', requires: [],
-      sources: [['6G4', 1, 'Somme des angles d’un triangle'], ['6G4', 2, 'Angles d’un triangle rectangle']] },
+      sources: [['6G4', 1, 'Somme des angles d’un triangle'], ['6G4', 2, 'Angles d’un triangle rectangle']],
+      reminder: {
+        example: 'Dans un triangle $ABC$, $\\widehat{A} = 50^\\circ$ et $\\widehat{B} = 70^\\circ$. Calculer $\\widehat{C}$.',
+        steps: [
+          '**Propriété** : la somme des trois angles d\'un triangle est égale à $180^\\circ$.',
+          '**Étape 1** : on additionne les deux angles connus : $50 + 70 = 120$.',
+          '**Étape 2** : on calcule ce qu\'il manque : $180 - 120 = 60$. Donc $\\widehat{C} = 60^\\circ$.',
+          '**Triangle rectangle** : un angle mesure déjà $90^\\circ$ ; les deux autres font ensemble $90^\\circ$.'
+        ]
+      } },
     { id: 'geo-angle', domain: 'geometrie', level: '6eme', label: 'Mesurer un angle au rapporteur', requires: [],
       sources: [['6G3', 1, 'Lire la mesure d’un angle au rapporteur'], ['6G3', 2, 'Lire un angle sur la double graduation']],
       method: ['6G3', 'Mesurer un angle'] },

@@ -1,15 +1,30 @@
 /**
- * Destructeur de lacunes : choix des questions, classement des compétences, ordre de réparation.
+ * Destructeur de lacunes : choix des questions, classement des compétences, réparations et contrôles.
  * Chargé à la première ouverture de l'outil, après js/data/lacunes.js (carte des compétences).
  *
  * Un test est un objet simple, enregistrable tel quel :
  *   { level, scope, answers: [{ s: compétence, r: 'ok' | 'ko' | 'idk', t: titre de l'exercice }] }
  * Tout le reste (état de chaque compétence, question suivante) s'en déduit : une pause ne perd rien.
+ * Facultatifs : skip (compétences déjà connues, à ne pas reposer), more (l'élève a choisi « Continuer »).
+ *
+ * Le carnet (« book », data.lacunes dans js/storage.js) garde le résultat des tests, les réparations et les contrôles :
+ *   { level, test, skills: { id: { st, ded, at, rep, stage, due, ck } }, won: [ids], domains: [ids] }
+ *   st : acquis, fragile, lacune, reparee (contrôles en cours), detruite ; ded : déduit, jamais testé
+ *   rep : réparation en cours { step: 'rappel' | 'guide' | 'seul', last: [1, 0…] }
+ *   stage, due, ck : rang, date (AAAA-MM-JJ) et réponses du prochain contrôle
+ * Aucun accès au DOM ni à l'horloge ici : les écrans (js/lacunesUi.js) passent la date du jour.
  */
 window.MathsLacunes = {
   LEVELS: ['6eme', '5eme', '4eme', '3eme', '2nde'],
   MAX_DOMAIN: 10,
   MAX_ALL: 25,
+  /** Plafond d'un domaine après « Continuer ». */
+  MAX_MORE: 15,
+  /** Contrôles d'une réparation : jours depuis la réparation, puis depuis le contrôle précédent (J+3, J+10, J+30). */
+  DELAYS: [3, 7, 20],
+  /** Réparation réussie : NEEDED réussites parmi les WINDOW dernières questions faites seul. */
+  NEEDED: 4,
+  WINDOW: 5,
   /** Un domaine n'est proposé seul qu'à partir de ce nombre de compétences des années précédentes. */
   MIN_DOMAIN: 3,
   /** Bilan complet : compétences les plus porteuses de chaque domaine. */
@@ -81,19 +96,30 @@ window.MathsLacunes = {
     return ok >= (this.skill(id).guess ? 2 : 1) ? 'acquis' : 'encore';
   },
 
-  limit(test) { return test.scope === 'tout' ? this.MAX_ALL : this.MAX_DOMAIN; },
+  limit(test) {
+    if (test.scope === 'tout') return this.MAX_ALL;
+    return test.more ? this.MAX_MORE : this.MAX_DOMAIN;
+  },
+
+  /** Test d'un domaine arrêté à 10 questions alors qu'il restait à vérifier : « Continuer » est proposé. */
+  canContinue(test) {
+    return test.scope !== 'tout' && !test.more && test.answers.length >= this.MAX_DOMAIN
+      && !!this.nextSkill(Object.assign({}, test, { more: true }));
+  },
 
   /**
    * État de chaque compétence des années précédentes : { id: { state, deduced } }
-   * state : acquis, fragile, lacune, encore (en cours), bloque (dépend d'une lacune), inconnu.
+   * state : acquis, fragile, lacune, encore (en cours), bloque (dépend d'une lacune), inconnu, connu (déjà au carnet).
    * Une réponse directe l'emporte toujours sur une déduction. Test arrêté en pleine hésitation : fragile.
    */
   states(test) {
     const { before, after } = this._index();
     const over = test.answers.length >= this.limit(test);
     const out = {};
+    const skip = new Set(test.skip || []);
     this.pastSkills(test.level).forEach((s) => {
-      const v = this._verdict(s.id, test.answers);
+      let v = this._verdict(s.id, test.answers);
+      if (v === 'inconnu' && skip.has(s.id)) v = 'connu';
       out[s.id] = { state: over && v === 'encore' ? 'fragile' : v, deduced: false };
     });
     const direct = (state) => Object.keys(out).filter((id) => out[id].state === state && !out[id].deduced);
@@ -135,9 +161,11 @@ window.MathsLacunes = {
 
   // ------------------------------------------------------------------ Réparation
   /** Lacunes puis fragilités, sans prérequis manquant d'abord ; à égalité, ce qui débloque le plus. */
-  repairOrder(test) {
+  repairOrder(test) { return this.orderOf(this.states(test)); },
+
+  /** Même ordre à partir d'un état { id: { state } } : celui d'un test (states) ou du carnet (profile). */
+  orderOf(st) {
     const { before, after } = this._index();
-    const st = this.states(test);
     const todo = Object.keys(st).filter((id) => ['lacune', 'fragile'].includes(st[id].state));
     const depth = (id) => before[id].filter((b) => todo.includes(b)).length;
     const isFragile = (id) => Number(st[id].state === 'fragile');
@@ -146,7 +174,147 @@ window.MathsLacunes = {
       || unlocks(b) - unlocks(a) || (a < b ? -1 : 1));
   },
 
+  /** Nouveau test ; complete : ne pose que ce qui n'est pas encore au carnet (ni bloqué par une lacune connue). */
+  newTest(book, level, scope, complete = false) {
+    const test = { level, scope, answers: [], skip: [] };
+    if (complete) {
+      const st = this.profile(book, level);
+      test.skip = Object.keys(st).filter((id) => st[id].state !== 'inconnu');
+    }
+    return test;
+  },
+
+  /**
+   * Reporte un test dans le carnet. Une réponse directe remplace ce qu'on savait ; une déduction ne remplace ni une
+   * réponse directe juste, ni une réparation. Un test interrompu reporte ce qui est déjà certain.
+   */
+  merge(book, test, today) {
+    const st = this.states(test);
+    Object.keys(st).forEach((id) => {
+      const { state, deduced } = st[id];
+      if (!['acquis', 'fragile', 'lacune'].includes(state)) return;
+      const old = book.skills[id];
+      const repaired = old && ['reparee', 'detruite'].includes(old.st);
+      if (state === 'acquis' && (repaired || (deduced && old && old.st === 'acquis'))) return;
+      if (old && old.st === state && old.rep) return; // réparation déjà commencée
+      book.skills[id] = Object.assign({ st: state, at: today }, deduced ? { ded: true } : {});
+    });
+    this._restored(book, test.level);
+    return book;
+  },
+
+  /** Carte des acquis : { id: { state, deduced, rec } } ; bloque : dépend d'une lacune connue ; inconnu : pas encore testé. */
+  profile(book, level) {
+    const { before } = this._index();
+    const out = {};
+    this.pastSkills(level).forEach((s) => {
+      const rec = book.skills[s.id];
+      const blocked = !rec && before[s.id].some((b) => book.skills[b] && book.skills[b].st === 'lacune');
+      out[s.id] = { state: rec ? rec.st : blocked ? 'bloque' : 'inconnu', deduced: !!(rec && rec.ded), rec: rec || null };
+    });
+    return out;
+  },
+
+  /** Ce domaine est-il entièrement acquis pour cette classe ? */
+  isDomainDone(book, level, domain) {
+    const st = this.profile(book, level);
+    const own = this.pastSkills(level).filter((s) => s.domain === domain);
+    return own.length > 0 && own.every((s) => ['acquis', 'detruite'].includes(st[s.id].state));
+  },
+
+  /** Domaines remis à niveau : tout y est acquis, dont au moins une lacune détruite. Un domaine gagné le reste (badge). */
+  _restored(book, level) {
+    const won = new Set(book.won);
+    Object.keys(this._index().map.domains).forEach((d) => {
+      if (book.domains.includes(d) || !this.isDomainDone(book, level, d)) return;
+      if (this.pastSkills(level).some((s) => s.domain === d && won.has(s.id))) book.domains.push(d);
+    });
+  },
+
+  /** Prérequis direct à revoir quand une réparation résiste : jamais vérifié directement, ou pas acquis. */
+  shakyPrerequisite(book, id) {
+    const { before } = this._index();
+    const solid = (r) => book.skills[r] && !book.skills[r].ded && ['acquis', 'reparee', 'detruite'].includes(book.skills[r].st);
+    return this.skill(id).requires.filter((r) => !solid(r)).sort((a, b) => before[a].length - before[b].length)[0] || null;
+  },
+
+  /** Ouvre (ou reprend) la réparation d'une compétence. */
+  openRepair(book, id, today) {
+    const rec = book.skills[id];
+    if (!rec || !['lacune', 'fragile'].includes(rec.st)) book.skills[id] = { st: 'fragile', at: today };
+    if (!book.skills[id].rep) book.skills[id].rep = { step: 'rappel', last: [] };
+    return book.skills[id].rep;
+  },
+
+  /** Question faite seul : 'reparee' (objectif atteint), 'bloquee' (deux échecs de suite : retour au rappel) ou 'encore'. */
+  soloAnswer(book, id, ok, today) {
+    const { rep } = book.skills[id];
+    rep.last = rep.last.concat(ok ? 1 : 0).slice(-this.WINDOW);
+    if (rep.last.filter(Boolean).length >= this.NEEDED) {
+      book.skills[id] = { st: 'reparee', at: today, stage: 0, due: this.addDays(today, this.DELAYS[0]) };
+      return 'reparee';
+    }
+    if (rep.last.slice(-2).join() === '0,0') {
+      book.skills[id].rep = { step: 'rappel', last: [] };
+      return 'bloquee';
+    }
+    return 'encore';
+  },
+
+  // ------------------------------------------------------------------ Contrôles espacés
+  addDays(day, n) {
+    const [y, m, d] = day.split('-').map(Number);
+    return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+  },
+
+  /** Réparations à vérifier aujourd'hui. */
+  dueSkills(book, today) {
+    return Object.keys(book.skills).filter((id) => this.skill(id) && book.skills[id].st === 'reparee' && book.skills[id].due <= today);
+  },
+
+  /** Compétence du prochain contrôle : mélangées, jamais deux fois de suite la même s'il en reste une autre. */
+  nextCheck(book, today, last = null) {
+    const due = this.dueSkills(book, today);
+    const pool = due.length > 1 ? due.filter((id) => id !== last) : due;
+    return pool[Math.floor(Math.random() * pool.length)] || null;
+  },
+
+  /**
+   * Réponse à un contrôle : deux réussites le valident, une seule erreur est rattrapable, deux (ou « Je ne sais pas »)
+   * rendent la compétence fragile. Renvoie 'encore', 'valide', 'detruite' ou 'fragile'.
+   */
+  checkAnswer(book, id, r, today, level = book.level) {
+    const rec = book.skills[id];
+    const ck = (rec.ck || []).concat(r);
+    if (ck.includes('idk') || ck.filter((x) => x === 'ko').length >= 2) {
+      book.skills[id] = { st: 'fragile', at: today };
+      return 'fragile';
+    }
+    if (ck.filter((x) => x === 'ok').length < 2) {
+      rec.ck = ck;
+      return 'encore';
+    }
+    const stage = rec.stage + 1;
+    if (stage < this.DELAYS.length) {
+      book.skills[id] = { st: 'reparee', at: rec.at, stage, due: this.addDays(today, this.DELAYS[stage]) };
+      return 'valide';
+    }
+    book.skills[id] = { st: 'detruite', at: today };
+    if (!book.won.includes(id)) book.won.push(id);
+    this._restored(book, level);
+    return 'detruite';
+  },
+
   // ------------------------------------------------------------------ Exercices
+  /** Chapitres dont les exercices servent à une compétence. */
+  chaptersOf(id) { return [...new Set(this.skill(id).sources.map(([chapter]) => chapter))]; },
+
+  /** Compétences possibles après la question en cours, selon la réponse : leurs exercices se chargent d'avance. */
+  nextSkills(test, id) {
+    const after = (r) => this.nextSkill(Object.assign({}, test, { answers: test.answers.concat({ s: id, r }) }));
+    return [...new Set([after('ok'), after('ko'), after('idk')])].filter((x) => x && x !== id);
+  },
+
   /** Exercice généré pour cette compétence, si possible d'un titre pas encore posé dans ce test ; null à défaut. */
   question(skillId, test = null) {
     const skill = this.skill(skillId);

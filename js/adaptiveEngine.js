@@ -1925,77 +1925,20 @@ window.MathsAdaptiveEngine = {
   },
 
   /**
-   * Traite la soumission et met en œuvre l'algorithme ZPD
+   * Enregistre une réponse dans la progression d'un chapitre : fenêtre du palier, validation, maîtrise, badges.
+   * Partagé par l'entraînement et par les réparations du destructeur de lacunes ; ne lit jamais this.state, car un
+   * exercice d'entraînement peut être ouvert au même moment.
+   * first : première soumission de la question ; keepFlawless : une erreur ne fait pas perdre le sans-faute.
    */
-  submitAnswer(userAnswer) {
-    const exercise = this.state.currentExercise;
-    if (!exercise) return null;
-
-    if (!exercise.id) {
-      exercise.id = `${this.state.chapterId}-q-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
-    }
-    if (!exercise.tier) {
-      exercise.tier = this.state.currentTier || 1;
-    }
-
-    // Détection bienveillante : fraction juste mais non simplifiée au maximum
-    const unsimplifiedInfo = this.checkUnsimplifiedFraction(userAnswer, exercise);
-    if (unsimplifiedInfo) {
-      return {
-        isCorrect: false,
-        needsSimplification: true,
-        feedback: "C'est la bonne fraction, mais il faut la simplifier !",
-        userFraction: unsimplifiedInfo.userFraction
-      };
-    }
-
-    // Détection bienveillante : bonne valeur sous une forme à revoir (racine non simplifiée, valeur
-    // approchée au lieu d'exacte, arrondi non fait…) : conseil sans compter d'erreur
-    if (exercise.type === 'exact') {
-      const analysis = this.analyzeAnswer(userAnswer, exercise);
-      const msg = analysis.advice && this.ADVICE_MESSAGES[analysis.advice];
-      if (!analysis.correct && msg) {
-        return {
-          isCorrect: false,
-          needsSimplification: true,
-          adviceKind: analysis.advice,
-          feedback: msg[0],
-          adviceText: msg[1]
-        };
-      }
-    }
-
-    const isCorrect = this.validateAnswer(userAnswer, exercise);
-
-    // Question du palier de fête : correction à part (aucune trace dans la progression du chapitre)
-    if (exercise.seasonEvent) return this._submitSeasonalAnswer(exercise, isCorrect);
-
-    this.state.sessionHistory.push({
-      exerciseId: exercise.id,
-      isCorrect,
-      tier: this.state.currentTier,
-      hintsUsed: this.state.usedHintsCount
-    });
-
-    // --- Trace de la question dans le modèle de progression (fenêtre glissante par palier) ---
-    // La trace est créée dès la première soumission (passer à la question suivante après une erreur
-    // ne l'efface donc pas), puis améliorée si l'élève corrige sa réponse.
-    const mistakesBefore = this.state.mistakesOnCurrent;
-    const hintsUsed = this.state.usedHintsCount;
-    const credit = this.answerCredit(exercise, isCorrect, mistakesBefore, hintsUsed);
-    const entryTier = exercise.isReview
-      ? (parseInt(exercise.tier, 10) || 1)
-      : (parseInt(this.state.currentTier, 10) || 1);
-    const isReview = !!exercise.isReview;
-    const prevValidated = new Set(window.MathsStorage.getChapterProgress(this.state.chapterId).validatedTiers || []);
+  recordTrace(chapterId, { exercise, entryTier, isCorrect, credit, mistakesBefore = 0, hintsUsed = 0, first = true, keepFlawless = false }) {
+    const prevValidated = new Set(window.MathsStorage.getChapterProgress(chapterId).validatedTiers || []);
     let newlyValidatedTiers = [];
     let masteryPercent = 0;
     let frontierBefore = 1;
     let supportMessage = '';
 
-    const firstSubmission = !this.state.answerEntry;
     let prevPracticedAt = null;
-    const progressAfter = window.MathsStorage.updateChapterProgress(this.state.chapterId, p => {
+    const progressAfter = window.MathsStorage.updateChapterProgress(chapterId, p => {
       this.ensureProgressModel(p);
       prevPracticedAt = p.lastPracticedAt || null;
       frontierBefore = this.countValidatedTiers(p) + 1;
@@ -2004,7 +1947,7 @@ window.MathsAdaptiveEngine = {
       if (typeof p.flawless !== 'boolean') {
         p.flawless = !(p.attempts > 0) && !(p.mastery > 0) && !(p.validatedTiers || []).length;
       }
-      if (!isCorrect || hintsUsed > 0) p.flawless = false;
+      if (!keepFlawless && (!isCorrect || hintsUsed > 0)) p.flawless = false;
       p.attempts = (p.attempts || 0) + 1;
       p.lastPracticedAt = Date.now();
       p.tierLastAt = p.tierLastAt || {};
@@ -2015,11 +1958,10 @@ window.MathsAdaptiveEngine = {
       let marks = p.tierMarks[entryTier];
       if (!Array.isArray(marks) || marks.length !== win.length) marks = p.tierMarks[entryTier] = win.map(c => this.markFromCredit(c));
       const mark = this.answerMark(isCorrect, mistakesBefore, hintsUsed);
-      if (!this.state.answerEntry) {
+      if (first) {
         win.push(Math.round(credit * 100) / 100);
         marks.push(mark);
         p.tierAnswered[entryTier] = (p.tierAnswered[entryTier] || 0) + 1;
-        this.state.answerEntry = { tier: entryTier };
       } else if (isCorrect && win.length) {
         win[win.length - 1] = Math.max(win[win.length - 1], Math.round(credit * 100) / 100);
         const rank = { r: 0, o: 1, h: 2, g: 3 };
@@ -2068,14 +2010,113 @@ window.MathsAdaptiveEngine = {
 
     // Compteurs des badges à niveaux (js/badges.js)
     if (window.MathsBadges) {
-      const chap = (window.MATHS_CHAPTERS || []).find(c => c.id === this.state.chapterId);
+      const chap = (window.MATHS_CHAPTERS || []).find(c => c.id === chapterId);
       window.MathsBadges.recordAnswer({
-        chapterId: this.state.chapterId,
+        chapterId,
         domain: chap ? chap.domain : null,
-        isCorrect, firstSubmission, mistakesBefore, hintsUsed, prevPracticedAt,
+        isCorrect, firstSubmission: first, mistakesBefore, hintsUsed, prevPracticedAt,
         newlyValidated: newlyValidatedTiers.map(t => ({ tier: t, marks: (progressAfter.tierMarks || {})[t] || [] }))
       });
     }
+    return { progressAfter, newlyValidatedTiers, masteryPercent, frontierBefore, supportMessage };
+  },
+
+  /**
+   * Question faite seul pendant une réparation (js/lacunesUi.js) : elle compte dans le palier d'origine de l'exercice,
+   * juste ou fausse, avec les mêmes points qu'à l'entraînement.
+   */
+  recordRepairAnswer(exercise, isCorrect) {
+    const entryTier = parseInt(exercise.tier, 10) || 1;
+    const trace = this.recordTrace(exercise.chapterId, {
+      exercise, entryTier, isCorrect, credit: this.answerCredit(exercise, isCorrect, 0, 0), keepFlawless: true
+    });
+    const reached = Math.max(0, ...trace.newlyValidatedTiers) + 1;
+    if (reached > 1 && reached <= 4 && (trace.progressAfter.currentTier || 1) < reached) {
+      window.MathsStorage.updateChapterProgress(exercise.chapterId, p => { p.currentTier = reached; return p; });
+    }
+    const xpEarned = isCorrect ? ({ 1: 10, 2: 15, 3: 25, 4: 40 }[entryTier] || 10) : 0;
+    if (xpEarned) window.MathsStorage.addXp(xpEarned);
+    return { xpEarned, newlyValidatedTiers: trace.newlyValidatedTiers, mastery: trace.masteryPercent };
+  },
+
+  /**
+   * Conseil de forme (fraction à simplifier, racine, arrondi…) : la réponse n'est pas comptée, l'élève la corrige.
+   * null si la réponse peut être jugée.
+   */
+  formAdvice(userAnswer, exercise) {
+    // Détection bienveillante : fraction juste mais non simplifiée au maximum
+    const unsimplifiedInfo = this.checkUnsimplifiedFraction(userAnswer, exercise);
+    if (unsimplifiedInfo) {
+      return {
+        isCorrect: false,
+        needsSimplification: true,
+        feedback: "C'est la bonne fraction, mais il faut la simplifier !",
+        userFraction: unsimplifiedInfo.userFraction
+      };
+    }
+
+    // Détection bienveillante : bonne valeur sous une forme à revoir (racine non simplifiée, valeur
+    // approchée au lieu d'exacte, arrondi non fait…) : conseil sans compter d'erreur
+    if (exercise.type === 'exact') {
+      const analysis = this.analyzeAnswer(userAnswer, exercise);
+      const msg = analysis.advice && this.ADVICE_MESSAGES[analysis.advice];
+      if (!analysis.correct && msg) {
+        return {
+          isCorrect: false,
+          needsSimplification: true,
+          adviceKind: analysis.advice,
+          feedback: msg[0],
+          adviceText: msg[1]
+        };
+      }
+    }
+    return null;
+  },
+
+  /**
+   * Traite la soumission et met en œuvre l'algorithme ZPD
+   */
+  submitAnswer(userAnswer) {
+    const exercise = this.state.currentExercise;
+    if (!exercise) return null;
+
+    if (!exercise.id) {
+      exercise.id = `${this.state.chapterId}-q-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    }
+    if (!exercise.tier) {
+      exercise.tier = this.state.currentTier || 1;
+    }
+
+    const advice = this.formAdvice(userAnswer, exercise);
+    if (advice) return advice;
+
+    const isCorrect = this.validateAnswer(userAnswer, exercise);
+
+    // Question du palier de fête : correction à part (aucune trace dans la progression du chapitre)
+    if (exercise.seasonEvent) return this._submitSeasonalAnswer(exercise, isCorrect);
+
+    this.state.sessionHistory.push({
+      exerciseId: exercise.id,
+      isCorrect,
+      tier: this.state.currentTier,
+      hintsUsed: this.state.usedHintsCount
+    });
+
+    // --- Trace de la question dans le modèle de progression (fenêtre glissante par palier) ---
+    // La trace est créée dès la première soumission (passer à la question suivante après une erreur
+    // ne l'efface donc pas), puis améliorée si l'élève corrige sa réponse.
+    const mistakesBefore = this.state.mistakesOnCurrent;
+    const hintsUsed = this.state.usedHintsCount;
+    const credit = this.answerCredit(exercise, isCorrect, mistakesBefore, hintsUsed);
+    const entryTier = exercise.isReview
+      ? (parseInt(exercise.tier, 10) || 1)
+      : (parseInt(this.state.currentTier, 10) || 1);
+    const isReview = !!exercise.isReview;
+    const trace = this.recordTrace(this.state.chapterId, {
+      exercise, entryTier, isCorrect, credit, mistakesBefore, hintsUsed, first: !this.state.answerEntry
+    });
+    if (!this.state.answerEntry) this.state.answerEntry = { tier: entryTier };
+    const { progressAfter, newlyValidatedTiers, masteryPercent, frontierBefore, supportMessage } = trace;
 
     const status = this.getTierProgressStatus(this.state.chapterId, progressAfter);
     const progressMessage = isReview

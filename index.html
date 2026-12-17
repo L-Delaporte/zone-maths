@@ -69,13 +69,13 @@
   </script>
 
   <!-- Délégation d'événements (data-click…) -->
-  <script defer src="js/eventDelegation.js?v=324576ed13"></script>
+  <script defer src="js/eventDelegation.js?v=8b69f0a69f"></script>
 
   <!-- KaTeX pour le rendu des formules mathématiques -->
   <link rel="stylesheet" href="vendor/katex/katex.min.css?v=1be2fd298c" />
   
   <!-- Feuilles de style de l'application -->
-  <link rel="stylesheet" href="css/style.css?v=163860080c" />
+  <link rel="stylesheet" href="css/style.css?v=10d68442a8" />
   <!-- media="print" : ne bloque pas le premier affichage ; js/app.js passe cette feuille en media="all" au démarrage -->
   <link rel="stylesheet" href="css/sheets.css?v=1f1346a799" id="sheets-css" media="print" />
   <!-- Synchrone (pas de clignotement du thème), mais après les feuilles de style pour ne pas retarder leur découverte -->
@@ -356,6 +356,16 @@
         </div>
       </div>
 
+      <!-- Destructeur de lacunes : carte sur ordinateur et tablette (ligne « home-row-lacunes » sur téléphone) -->
+      <section class="home-lacunes home-desktop-only" aria-labelledby="home-lacunes-title">
+        <span class="home-lacunes-icon" aria-hidden="true">🧱</span>
+        <div class="home-lacunes-text">
+          <h3 id="home-lacunes-title">Destructeur de lacunes</h3>
+          <p id="home-lacunes-sub">De la 5e à la Seconde : trouve en quelques questions ce qui te manque des années précédentes, puis répare-le.</p>
+        </div>
+        <button type="button" class="btn-primary" id="home-lacunes-btn" data-click="MathsApp.openLacunes">Commencer</button>
+      </section>
+
       <!-- Événement saisonnier : calendrier de l'Avent… (js/app/events.js), affiché seulement pendant la fête -->
       <button type="button" class="home-row home-mobile-only" id="home-row-event" aria-expanded="false" aria-controls="home-event" data-click="MathsApp.toggleHomePanel" data-args='["event"]' hidden>
         <span class="home-row-icon" aria-hidden="true">🎁</span>
@@ -367,6 +377,13 @@
       <button type="button" class="home-row home-mobile-only" data-click="MathsApp.openDiaporamaModal">
         <span class="home-row-icon" aria-hidden="true">⚡</span>
         <span class="home-row-text"><strong>Échauffement</strong><span class="home-row-sub">3 minutes de calcul mental</span></span>
+        <span class="home-row-arrow" aria-hidden="true">›</span>
+      </button>
+
+      <!-- Destructeur de lacunes (js/lacunesUi.js, chargé à la première ouverture) : une ligne sur téléphone, une carte sinon -->
+      <button type="button" class="home-row home-mobile-only" id="home-row-lacunes" data-click="MathsApp.openLacunes">
+        <span class="home-row-icon" aria-hidden="true">🧱</span>
+        <span class="home-row-text"><strong>Destructeur de lacunes</strong><span class="home-row-sub">Trouver et réparer ce qui te manque</span></span>
         <span class="home-row-arrow" aria-hidden="true">›</span>
       </button>
 
@@ -1031,6 +1048,16 @@
   <!-- =========================================================================
        MODALE 4 : BOÎTE DE MÉMORISATION FLASHCARDS (LEITNER / FABIEN OLICARD)
        ========================================================================= -->
+  <div id="lacunes-modal" class="modal-overlay" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="lacunes-modal-title">
+    <div class="modal-box lac-box">
+      <div class="modal-header">
+        <h2 id="lacunes-modal-title"><span aria-hidden="true">🧱</span> Destructeur de lacunes</h2>
+        <button type="button" aria-label="Fermer" class="modal-close-btn" data-click="MathsLacunesUi.close">✕</button>
+      </div>
+      <div id="lacunes-body" class="lac-body"></div>
+    </div>
+  </div>
+
   <div id="flashcards-modal" class="modal-overlay" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="fc-modal-title">
     <div class="modal-box flashcards-box">
       
@@ -1497,7 +1524,8 @@
     "MathsQuizGenerator": "js/flashQuizGenerator.js?v=aea8db067f",
     "MathsFlashcards": "js/flashcardsEngine.js?v=93fdef9569",
     "MathVisualizer": "js/mathVisualizer.js?v=6127e4f45b",
-    "ProofEngine": "js/proofEngine.js?v=4b12396949"
+    "ProofEngine": "js/proofEngine.js?v=4b12396949",
+    "MathsLacunesUi": ["js/data/lacunes.js?v=54da8f9171", "js/lacunesEngine.js?v=05018eaca9", "js/lacunesUi.js?v=9979d22150"]
   }
   </script>
 
@@ -1567,21 +1595,21 @@
   <!-- Modules applicatifs -->
   <script defer src="js/data/defis.js?v=3bb2c75031"></script>
   <script defer src="js/events.js?v=0eac4a5b50"></script>
-  <script defer src="js/badges.js?v=995a54dfef"></script>
-  <script defer src="js/storage.js?v=e7414896d8"></script>
+  <script defer src="js/badges.js?v=5afdbef56f"></script>
+  <script defer src="js/storage.js?v=30e6bf0416"></script>
   <script defer src="js/audioEffects.js?v=6a42222dc7"></script>
   <script defer src="js/confetti.js?v=6e227f818d"></script>
   <script defer src="js/seasonSnow.js?v=a142c5f9f1"></script>
   <script defer src="js/mathRenderer.js?v=d5ac96b9ad"></script>
   <script defer src="js/geometryFigures.js?v=d069af3233"></script>
   <script defer src="js/scratchRenderer.js?v=8224bc1173"></script>
-  <script defer src="js/adaptiveEngine.js?v=bcc1df7f39"></script>
+  <script defer src="js/adaptiveEngine.js?v=5036cce11d"></script>
   <script defer src="js/generatorsCore.js?v=d7c5df9686"></script>
-  <script defer src="js/dataLoader.js?v=97f5ff6421"></script>
-  <script defer src="js/app.js?v=a62ca3b003"></script>
-  <script defer src="js/app/home.js?v=481e6c7d74"></script>
-  <script defer src="js/app/tools.js?v=442e36b518"></script>
-  <script defer src="js/app/training.js?v=bb05c19b9a"></script>
+  <script defer src="js/dataLoader.js?v=10201986e1"></script>
+  <script defer src="js/app.js?v=037bc36882"></script>
+  <script defer src="js/app/home.js?v=e0a3c79acb"></script>
+  <script defer src="js/app/tools.js?v=07db847d4a"></script>
+  <script defer src="js/app/training.js?v=f037030da2"></script>
   <script defer src="js/app/course.js?v=90808334bd"></script>
   <script defer src="js/app/sheets.js?v=943b4b3587"></script>
   <script defer src="js/app/defi.js?v=d2a632015d"></script>

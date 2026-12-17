@@ -514,7 +514,27 @@ Object.assign(window.MathsApp, {
 
     // 4. Événement saisonnier en cours (calendrier de l'Avent…) : js/app/events.js
     if (typeof this.renderEventCard === 'function') this.renderEventCard();
+    this.renderLacunesCard();
     this.syncHomeRows();
+  },
+
+  /** Destructeur de lacunes : réparations à vérifier ou test en pause, lus dans la sauvegarde sans charger l'outil. */
+  renderLacunesCard() {
+    const book = window.MathsStorage.getLacunes();
+    const today = window.MathsBadges.dayKey(window.MathsSeason ? window.MathsSeason.now() : new Date());
+    const recs = Object.values(book.skills);
+    const due = recs.filter(r => r.st === 'reparee' && r.due <= today).length;
+    const gaps = recs.filter(r => r.st === 'lacune' || r.st === 'fragile').length;
+    const s = n => (n > 1 ? 's' : '');
+    const [long, short, label] = due
+      ? [`${due} réparation${s(due)} à vérifier : deux questions par compétence, pour voir si c'est retenu.`, `${due} réparation${s(due)} à vérifier`, 'Vérifier']
+      : gaps ? [`${gaps} compétence${s(gaps)} à réparer. Une à la fois, en commençant par la plus utile.`, `${gaps} compétence${s(gaps)} à réparer`, 'Continuer']
+        : ['De la 5e à la Seconde : trouve en quelques questions ce qui te manque des années précédentes, puis répare-le.', 'Trouver et réparer ce qui te manque', 'Commencer'];
+    const set = (el, text) => { if (el) el.textContent = text; };
+    set(document.getElementById('home-lacunes-sub'), this.frPunctuation(long));
+    set(document.getElementById('home-lacunes-btn'), label);
+    set(document.querySelector('#home-row-lacunes .home-row-sub'), short);
+    document.querySelectorAll('.home-lacunes, #home-row-lacunes').forEach(el => el.classList.toggle('is-due', due > 0));
   },
 
   // ---- Accueil sur téléphone : les gros blocs sont repliés derrière des lignes courtes (css/style.css, « Accueil compact »)

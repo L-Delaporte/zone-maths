@@ -57,7 +57,7 @@ window.MathsApp = {
   // Onglet dans l'URL (?chapitre=…&onglet=cours) ; pas de paramètre pour l'entraînement, onglet par défaut
   TAB_SLUGS: { course: 'cours', sheets: 'fiches', stats: 'bilan' },
 
-  URL_MODES: ['rituel', 'diaporama', 'quiz', 'devoir', 'flashcards', 'flashcard'],
+  URL_MODES: ['rituel', 'diaporama', 'quiz', 'devoir', 'flashcards', 'flashcard', 'lacunes'],
 
   // Trois voies en Première : spécialité maths ('1ere'), tronc commun de la voie générale sans
   // spécialité ('1tc') et tronc commun de la voie technologique ('1techno'). Une seule pastille « 1ère »
@@ -1812,7 +1812,10 @@ window.MathsApp = {
         }
       }
 
-      if (modeParam) {
+      if (modeParam === 'lacunes') {
+        setTimeout(() => this.openLacunes(), 200);
+        handled = true;
+      } else if (modeParam) {
         this.hideHomeView();
         setTimeout(() => {
           if (modeParam === 'rituel' || modeParam === 'diaporama') {
