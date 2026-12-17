@@ -13,7 +13,7 @@ window.MathsLacunes = {
   /** Un domaine n'est proposé seul qu'à partir de ce nombre de compétences des années précédentes. */
   MIN_DOMAIN: 3,
   /** Bilan complet : compétences les plus porteuses de chaque domaine. */
-  ALL_PER_DOMAIN: 5,
+  ALL_PER_DOMAIN: 4,
   /** Chance estimée d'avance qu'une compétence de l'année précédente soit acquise ; puis par année d'ancienneté. */
   PRIOR: 0.55,
   PRIOR_STEP: 0.08,
