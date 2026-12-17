@@ -46,6 +46,9 @@ window.MathsLacunes = {
   _index() {
     const map = window.MATHS_LACUNES;
     if (this._cache && this._cache.map === map) return this._cache;
+    // Ordre fixe, quel que soit l'ordre d'arrivée des fichiers de la carte
+    const cycle = (s) => Object.keys(this.CLASSES).indexOf(map.domains[s.domain].cycle);
+    const skills = map.skills.slice().sort((a, b) => cycle(a) - cycle(b));
     const byId = {};
     const children = {};
     map.skills.forEach((s) => { byId[s.id] = s; children[s.id] = []; });
@@ -62,7 +65,7 @@ window.MathsLacunes = {
       before[s.id] = reach(s.id, (i) => byId[i].requires);
       after[s.id] = reach(s.id, (i) => children[i]);
     });
-    this._cache = { map, byId, before, after };
+    this._cache = { map, skills, byId, before, after };
     return this._cache;
   },
 
@@ -76,8 +79,8 @@ window.MathsLacunes = {
   /** Compétences des années précédant la classe de l'élève, sans les options qui ne la concernent pas. */
   pastSkills(level) {
     const rank = this.rank(level);
-    const { map } = this._index();
-    return map.skills.filter((s) => this.rank(s.level) < rank && (!map.domains[s.domain].only || map.domains[s.domain].only.includes(level)));
+    const { map, skills } = this._index();
+    return skills.filter((s) => this.rank(s.level) < rank && (!map.domains[s.domain].only || map.domains[s.domain].only.includes(level)));
   },
 
   /** Cycles qui ont des domaines à proposer dans cette classe, du plus récent au plus ancien. */
@@ -349,6 +352,25 @@ window.MathsLacunes = {
   nextSkills(test, id) {
     const after = (r) => this.nextSkill(Object.assign({}, test, { answers: test.answers.concat({ s: id, r }) }));
     return [...new Set([after('ok'), after('ko'), after('idk')])].filter((x) => x && x !== id);
+  },
+
+  /**
+   * Bonne idée écrite autrement que demandé : e^(6x) ou 2+3i quand la consigne attend des nombres seuls, deux solutions
+   * dans l'ordre décroissant. Le test n'affiche pas de correction : sans ce conseil, ce serait une fausse lacune.
+   */
+  shapeAdvice(value, q) {
+    const expected = String(q.answer);
+    const engine = window.MathsAdaptiveEngine;
+    if (q.answerType || !/^[\d\s.,;()/−-]+$/.test(expected) || engine.validateAnswer(value, q)) return null;
+    const letters = value.toLowerCase().replace(/sqrt|pi/g, '');
+    if (/[a-z]/.test(letters) && !/aucun|pas/.test(letters)) {
+      return { feedback: 'Regarde la forme demandée', adviceText: 'La consigne demande d\'écrire seulement les nombres, sans lettre.' };
+    }
+    const parts = value.replace(/[()]/g, '').split(';');
+    if (/ordre croissant/.test(q.statement) && parts.length === 2 && engine.validateAnswer(`(${parts[1]};${parts[0]})`, q)) {
+      return { feedback: 'Regarde l\'ordre demandé', adviceText: 'Écris les solutions dans l\'ordre croissant.' };
+    }
+    return null;
   },
 
   /** Exercice généré pour cette compétence, si possible d'un titre pas encore posé dans ce test ; null à défaut. */

@@ -291,7 +291,7 @@ window.MathsLacunesUi = {
         : good.length ? `${plural(good.length, 'compétence acquise', 'compétences acquises')}` : 'Mes acquis';
 
     this.show(`
-      <p class="lac-kicker">${this.domain(scope).label} · élève de ${this.levelLabel(level)}</p>
+      <p class="lac-kicker">${this.domain(scope).label} · ${this.levelLabel(level)}</p>
       <h3 class="lac-title">${title}</h3>
       ${first ? `<section class="lac-first">
         <p class="lac-first-lbl">${st[first].state === 'fragile' ? 'À consolider en premier' : 'À réparer en premier'}</p>
@@ -620,7 +620,7 @@ window.MathsLacunesUi = {
       }
       input.removeAttribute('aria-invalid');
       // Faute de forme : la réponse n'est pas comptée, l'élève la corrige
-      const advice = engine.formAdvice(value, q);
+      const advice = engine.formAdvice(value, q) || this.L.shapeAdvice(value, q);
       if (advice) {
         const text = advice.adviceText || `Ta réponse ${this.esc(advice.userFraction)} a la bonne valeur : divise le numérateur et le dénominateur par un même nombre, tant que c'est possible.`;
         box.innerHTML = `<div class="feedback-card feedback-warning"><div class="feedback-header"><span class="feedback-icon" aria-hidden="true">💡</span><h4>${advice.feedback}</h4></div><p>${text}</p><p>Ce n'est pas compté comme une erreur : corrige ta réponse, puis valide de nouveau.</p></div>`;

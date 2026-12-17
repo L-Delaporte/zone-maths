@@ -529,7 +529,7 @@ Object.assign(window.MathsApp, {
     const [long, short, label] = due
       ? [`${due} réparation${s(due)} à vérifier : deux questions par compétence, pour voir si c'est retenu.`, `${due} réparation${s(due)} à vérifier`, 'Vérifier']
       : gaps ? [`${gaps} compétence${s(gaps)} à réparer. Une à la fois, en commençant par la plus utile.`, `${gaps} compétence${s(gaps)} à réparer`, 'Continuer']
-        : ['De la 5e à la Seconde : trouve en quelques questions ce qui te manque des années précédentes, puis répare-le.', 'Trouver et réparer ce qui te manque', 'Commencer'];
+        : ['De la 5e aux études supérieures : trouve en quelques questions ce qui te manque des années précédentes, puis répare-le.', 'Trouver et réparer ce qui te manque', 'Commencer'];
     const set = (el, text) => { if (el) el.textContent = text; };
     set(document.getElementById('home-lacunes-sub'), this.frPunctuation(long));
     set(document.getElementById('home-lacunes-btn'), label);

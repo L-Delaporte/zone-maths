@@ -156,7 +156,7 @@ window.MATHS_LACUNES.skills.push(
         '**Sinus et cosinus** : $\\sin x = x - \\dfrac{x^3}{6} + o(x^3)$ est impair, $\\cos x = 1 - \\dfrac{x^2}{2} + o(x^3)$ est pair.'
       ]
     } },
-  { id: 'ana-produit', domain: 'analyse', level: 'L1', label: 'Multiplier des développements limités', requires: ['ana-usuels'],
+  { id: 'ana-produit', domain: 'analyse', level: 'L1', label: 'Multiplier des développements limités', requires: [],
     sources: [['L1-TAY', 2, 'Produit de développements limités']],
     reminder: {
       example: 'Donner le développement limité à l\'ordre $2$ en $0$ de $(1 + 2x)e^{x}$.',
@@ -197,7 +197,7 @@ window.MATHS_LACUNES.skills.push(
         '**Conclure** : l\'intégrale vaut $F(2) - F(-1) = 4 - 1 = 3$.'
       ]
     } },
-  { id: 'cal-parties', domain: 'calcul', level: 'L1', label: 'Intégrer par parties', requires: ['int-calcul'],
+  { id: 'cal-parties', domain: 'calcul', level: 'L1', label: 'Intégrer par parties', requires: [],
     sources: [['L1-INT', 2, 'Intégration par parties']],
     method: ['L1-INT', 'Intégration par parties'] },
   { id: 'cal-chasles', domain: 'calcul', level: 'L1', label: 'Intégrer une valeur absolue', requires: ['int-calcul'],
@@ -369,7 +369,7 @@ window.MATHS_LACUNES.skills.push(
         '**Calculer** : $\\dbinom{8}{3} = \\dfrac{8 \\times 7 \\times 6}{3 \\times 2 \\times 1} = 56$. En tout, l\'ensemble a $2^8 = 256$ parties.'
       ]
     } },
-  { id: 'prb-listes', domain: 'denombrement', level: 'L1', label: 'Compter des listes et des applications', requires: ['sto-listes'],
+  { id: 'prb-listes', domain: 'denombrement', level: 'L1', label: 'Compter des listes et des applications', requires: [],
     sources: [['L1-LOG', 2, 'Nombre de listes avec répétitions', 'Nombre d\'applications entre ensembles finis']],
     reminder: {
       example: 'Combien existe-t-il d\'applications d\'un ensemble $E$ à $3$ éléments dans un ensemble $F$ à $4$ éléments ?',
@@ -379,7 +379,7 @@ window.MATHS_LACUNES.skills.push(
         '**À retenir** : c\'est $|F|^{|E|}$, comme pour les listes avec répétition. Le nombre de choix est en bas, le nombre d\'étapes en exposant.'
       ]
     } },
-  { id: 'prb-arrangements', domain: 'denombrement', level: 'L1', label: 'Compter des arrangements et des injections', requires: ['sto-listes'],
+  { id: 'prb-arrangements', domain: 'denombrement', level: 'L1', label: 'Compter des arrangements et des injections', requires: [],
     sources: [['L1-LOG', 2, 'Listes sans répétition (arrangements)', 'Nombre d\'injections entre ensembles finis']],
     reminder: {
       example: 'Combien de mots de $3$ lettres distinctes peut-on former avec $6$ lettres ?',

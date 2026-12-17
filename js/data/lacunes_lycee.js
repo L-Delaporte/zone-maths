@@ -33,7 +33,7 @@ window.MATHS_LACUNES.skills.push(
   { id: 'alg-radicaux', domain: 'algebre', level: '2nde', label: 'Simplifier une racine carrée', requires: ['rel-racine'],
     sources: [['2N1', 2, 'Simplification de radicaux', 'Somme de radicaux']],
     method: ['2N1', 'Réduire une somme de racines carrées'] },
-  { id: 'alg-identites', domain: 'algebre', level: '2nde', label: 'Développer le carré d\'une somme ou d\'une différence', requires: ['lit-reduire'],
+  { id: 'alg-identites', domain: 'algebre', level: '2nde', label: 'Développer le carré d\'une somme ou d\'une différence', requires: [],
     sources: [['2N2', 1, 'Développement : carré d\'une somme', 'Développement : carré d\'une différence']],
     reminder: {
       example: 'Développer $(3x - 5)^2$.',
@@ -96,7 +96,7 @@ window.MATHS_LACUNES.skills.push(
         '**Conclure** : les solutions sont les nombres strictement inférieurs à $-3$. Le plus grand entier solution est $-4$, car $-3$ est exclu.'
       ]
     } },
-  { id: 'alg-isoler', domain: 'algebre', level: '2nde', label: 'Isoler une lettre dans une formule', requires: ['lit-equation'],
+  { id: 'alg-isoler', domain: 'algebre', level: '2nde', label: 'Isoler une lettre dans une formule', requires: [],
     sources: [['2N4', 2, 'Isoler une variable', 'Isoler une variable dans une formule']],
     method: ['2N4', 'Isoler une variable dans une formule'] },
   { id: 'alg-valeur-absolue', domain: 'algebre', level: '2nde', label: 'Résoudre une équation avec une valeur absolue', requires: ['rel-addition'],
@@ -170,7 +170,7 @@ window.MATHS_LACUNES.skills.push(
         '**Vérifier** : après une hausse, la valeur est plus grande ; après une baisse, elle est plus petite.'
       ]
     } },
-  { id: 'evo-taux', domain: 'evolutions', level: '2nde', label: 'Calculer un taux d\'évolution', requires: ['sta-frequence'],
+  { id: 'evo-taux', domain: 'evolutions', level: '2nde', label: 'Calculer un taux d\'évolution', requires: [],
     sources: [['2N5', 2, 'Taux d\'évolution']],
     method: ['2N5', 'Calculer un taux d\'évolution'] },
   { id: 'evo-retrouver', domain: 'evolutions', level: '2nde', label: 'Retrouver la valeur de départ', requires: ['evo-coefficient'],
@@ -214,10 +214,10 @@ window.MATHS_LACUNES.skills.push(
         '**À retenir** : un nombre a au plus une image, mais il peut avoir plusieurs antécédents, ou aucun.'
       ]
     } },
-  { id: 'fct-extremum', domain: 'fonctions', level: '2nde', label: 'Trouver un maximum ou un minimum', requires: ['fon-lire'],
+  { id: 'fct-extremum', domain: 'fonctions', level: '2nde', label: 'Trouver un maximum ou un minimum', requires: [],
     sources: [['2A2', 1, 'Extremum à partir des variations', 'Lire un extremum sur une courbe']],
     method: ['2A2', 'Exploiter un tableau de variations'] },
-  { id: 'fct-reference', domain: 'fonctions', level: '2nde', label: 'Calculer avec les fonctions de référence', requires: ['rel-carres', 'fra-produit'],
+  { id: 'fct-reference', domain: 'fonctions', level: '2nde', label: 'Calculer avec les fonctions de référence', requires: [],
     sources: [['2A3', 1, 'Image par la fonction carré', 'Image par la fonction inverse', 'Image par la fonction cube']],
     reminder: {
       example: 'Calculer l\'image de $\\dfrac{2}{3}$ par les fonctions carré, inverse et cube.',
@@ -237,7 +237,7 @@ window.MATHS_LACUNES.skills.push(
         '**Choisir les crochets** : avec $\\le$, les points d\'intersection comptent, donc les crochets y sont fermés ; avec $<$, ils y sont ouverts.'
       ]
     } },
-  { id: 'fct-parabole', domain: 'fonctions', level: '1ere', label: 'Lire le sommet et les racines d\'une parabole', requires: ['geo-coordonnees'],
+  { id: 'fct-parabole', domain: 'fonctions', level: '1ere', label: 'Lire le sommet et les racines d\'une parabole', requires: [],
     sources: [['1A1', 1, 'Lire le sommet d\'une parabole', 'Lire les racines sur une parabole']],
     reminder: {
       example: 'Une parabole coupe l\'axe des abscisses en $-1$ et $3$. Que peut-on lire ?',
@@ -271,7 +271,7 @@ window.MATHS_LACUNES.skills.push(
         '**Conclure** : $f\'(x) = 6x^2 - 10x + 7$. La dérivée d\'une constante, ici $-4$, est $0$.'
       ]
     } },
-  { id: 'der-produit', domain: 'derivation', level: '1ere', label: 'Dériver un produit', requires: ['der-polynome'],
+  { id: 'der-produit', domain: 'derivation', level: '1ere', label: 'Dériver un produit', requires: [],
     sources: [['1A3', 2, 'Dérivée d\'un produit']],
     reminder: {
       example: 'Dériver $f(x) = (3x - 1)(x + 4)$.',
@@ -281,7 +281,7 @@ window.MATHS_LACUNES.skills.push(
         '**Réduire** : $f\'(x) = 3x + 12 + 3x - 1 = 6x + 11$. On peut vérifier en développant $f(x)$ avant de dériver.'
       ]
     } },
-  { id: 'der-quotient', domain: 'derivation', level: '1ere', label: 'Dériver un quotient', requires: ['der-polynome'],
+  { id: 'der-quotient', domain: 'derivation', level: '1ere', label: 'Dériver un quotient', requires: [],
     sources: [['1A3', 2, 'Dérivée d\'un quotient']],
     reminder: {
       example: 'Dériver $f(x) = \\dfrac{2x + 1}{x - 3}$ sur son ensemble de définition.',
@@ -371,7 +371,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   // ------------------------------------------------------------------ Suites
-  { id: 'sui-explicite', domain: 'suites', level: '1ere', label: 'Calculer un terme d\'une suite explicite', requires: ['rel-priorites'],
+  { id: 'sui-explicite', domain: 'suites', level: '1ere', label: 'Calculer un terme d\'une suite explicite', requires: ['lit-valeur'],
     sources: [['1A5', 1, 'Calcul d\'un terme d\'une suite explicite']],
     reminder: {
       example: 'Soit $u_n = 3 \\times 2^n - 5$. Calculer $u_4$.',
@@ -451,7 +451,7 @@ window.MATHS_LACUNES.skills.push(
   { id: 'int-asymptotes', domain: 'integrales', level: 'tale', label: 'Trouver les asymptotes d\'une fonction', requires: [],
     sources: [['TA3', 2, 'Asymptotes d\'une fonction homographique']],
     method: ['TA3', 'Étudier une limite en un point'] },
-  { id: 'int-primitive', domain: 'integrales', level: 'tale', label: 'Trouver une primitive d\'un polynôme', requires: ['rel-produit'],
+  { id: 'int-primitive', domain: 'integrales', level: 'tale', label: 'Trouver une primitive d\'un polynôme', requires: [],
     sources: [['TA6', 1, 'Primitive d\'une fonction polynôme']],
     reminder: {
       example: 'Trouver la primitive $F$ de $f(x) = 6x^2 - 4x + 5$ qui vérifie $F(0) = 0$.',

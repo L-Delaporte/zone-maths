@@ -122,6 +122,14 @@ if (!errors.length) {
   }
 }
 
+// --------------------------------------------------------------------------- Forme de la réponse
+if (!errors.length) {
+  const advice = (value, answer, statement = '', more = {}) => !!L.shapeAdvice(value, { type: 'exact', answer, statement, ...more });
+  check(advice('e^(6x)', '6') && advice('-5+55i', '(-5;55)') && advice('(12;-12)', '(-12;12)', 'dans l\'ordre croissant'), 'forme : conseil attendu');
+  check(!advice('6', '6') && !advice('7', '6') && !advice('π/6', '(1/6;5/6)') && !advice('aucune', '(1;2)')
+    && !advice('(12;-12)', '(-12;12)') && !advice('2x', '3x', '', { answerType: 'developpement' }), 'forme : conseil de trop');
+}
+
 // --------------------------------------------------------------------------- Règles du test
 if (!errors.length) {
   const T = (answers, scope = 'fractions', level = '3eme') => ({ level, scope, answers: answers.map(([s, r]) => ({ s, r })) });
