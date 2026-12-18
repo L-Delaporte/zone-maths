@@ -15,11 +15,7 @@ Object.assign(window.MathsApp, {
     if (document.body.classList.contains('exo-focus') === on) return;
     document.body.classList.toggle('exo-focus', on);
     const btn = document.getElementById('btn-exo-focus');
-    if (btn) {
-      btn.innerHTML = on ? '✕ <span>Quitter</span>' : '⛶ <span>Plein écran</span>';
-      btn.setAttribute('aria-label', on ? 'Quitter le plein écran' : 'Plein écran');
-      btn.title = on ? 'Quitter le plein écran' : 'N\'afficher que les exercices, sur tout l\'écran';
-    }
+    if (btn) btn.outerHTML = this._exoFocusButton();
     const active = () => document.fullscreenElement || document.webkitFullscreenElement || null;
     if (!this._exoFocusBound) {
       this._exoFocusBound = true;
@@ -34,6 +30,14 @@ Object.assign(window.MathsApp, {
       : (active() && (document.exitFullscreen || document.webkitExitFullscreen));
     if (call) Promise.resolve(call.call(on ? root : document)).catch(() => {});
     window.scrollTo(0, 0);
+  },
+
+  /** Bouton du plein écran, en haut à droite de l'exercice (redessiné à chaque question). */
+  _exoFocusButton() {
+    const on = document.body.classList.contains('exo-focus');
+    const label = on ? 'Quitter le plein écran' : 'Plein écran';
+    const title = on ? label : 'N\'afficher que les exercices, sur tout l\'écran';
+    return `<button id="btn-exo-focus" class="btn-secondary btn-sm exo-focus-btn" type="button" data-click="MathsApp.toggleExerciseFocus" title="${title}" aria-label="${label}">${on ? '✕ <span>Quitter</span>' : '⛶ <span>Plein écran</span>'}</button>`;
   },
 
   toggleExerciseFocus() {
@@ -87,7 +91,7 @@ Object.assign(window.MathsApp, {
             ? `<span class="exo-tier-tag tier-season">${(p => `${p.icon} ${this.escapeHtml(p.label)}`)(window.MathsEvents.get(exercise.seasonEvent).palier)}</span>`
             : `<span class="exo-tier-tag tier-${exercise.tier}">${exercise.isReview ? '🔁 Rappel · ' : ''}<span class="tier-tag-long">Palier ${exercise.tier} : ${this.getTierName(exercise.tier, activeChapLevel)}</span><span class="tier-tag-short">${this.getTierButtonLabel(exercise.tier, activeChapLevel)}</span></span>`}
           ${exercise.sharedRank ? `<span class="exo-skill-tag">👥 Série commune · question ${exercise.sharedRank}</span>` : ''}
-          <span class="exo-skill-tag">${exercise.skill || 'Mathématiques'}</span>
+          <span class="exo-header-right"><span class="exo-skill-tag">${exercise.skill || 'Mathématiques'}</span>${this._exoFocusButton()}</span>
         </div>
         <h3 class="exo-title">${exercise.title}</h3>
         <div class="exo-body">${window.MathsRenderer.markdownToHtml(exercise.statement)}</div>

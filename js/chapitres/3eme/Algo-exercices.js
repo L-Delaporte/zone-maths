@@ -46,7 +46,7 @@ _h3a_Algo_poly2(t) {
       statement: `On veut que le lutin trace ${names[n]} à l'aide du script ci-dessous (le stylo est en position d'écriture).\n${this.renderScratch(lines)}\n**Par quel nombre de degrés faut-il remplacer le point d'interrogation ?**`,
       answer: `${360 / n}`,
       hint1: `Après avoir tracé les ${n} côtés, le lutin doit avoir fait exactement un tour complet sur lui-même.`,
-      hint2: "Rappel : pour tracer un polygone régulier à $n$ côtés, le lutin tourne $n$ fois du même angle ; ces rotations font un tour complet, soit 360°.\n" + this._scratchPolyFig() + "\nÀ chaque sommet, le lutin tourne du même angle (en rouge) ; toutes ces rotations mises bout à bout font un tour complet.",
+      hint2: "Rappel : pour tracer un polygone régulier à $n$ côtés, le lutin tourne $n$ fois du même angle ; ces rotations font un tour complet, soit 360°.\n" + this._scratchPolyFig(n) + "\nÀ chaque sommet, le lutin tourne du même angle (en rouge) ; toutes ces rotations mises bout à bout font un tour complet.",
       solution: `Le lutin tourne ${n} fois du même angle et doit faire un tour complet : $360 \\div ${n} = ${360 / n}$.\n**Conclusion** : il faut tourner de ${360 / n} degrés.`,
       _v: { k: '3Algo.poly', n }
     };
@@ -369,8 +369,37 @@ _h3a_origAlgo(tier = 1, mastery = 0) {
       };
     }
   },
-_scratchPolyFig() {
-    return '<div class="geo-figure-wrapper" style="text-align:center; margin:12px 0;"><svg class="geo-svg-figure" viewBox="0 0 300 250" width="300" height="250" style="max-width:300px; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Le lutin trace un polygone régulier : à chaque sommet, il tourne du même angle."><polygon points="118.0,186.7 88.9,97.3 165.0,42.0 241.1,97.3 212.0,186.7" fill="rgba(59,130,246,0.06)" stroke="var(--text-main, #334155)" stroke-width="2.2" stroke-linejoin="round"/><polygon points="99.2,129.0 107.7,135.7 96.3,139.4" fill="var(--primary, #2563eb)"/><line x1="88.9" y1="97.3" x2="75.3" y2="55.4" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M80.9,72.6 A26 26 0 0 1 109.9,82.0" fill="none" stroke="#ef4444" stroke-width="3"/><polygon points="114.7,88.5 112.6,78.8 106.1,83.5" fill="#ef4444"/><polygon points="138.0,61.6 134.3,71.7 127.2,62.0" fill="var(--primary, #2563eb)"/><line x1="165.0" y1="42.0" x2="200.6" y2="16.1" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M186.0,26.7 A26 26 0 0 1 186.0,57.3" fill="none" stroke="#ef4444" stroke-width="3"/><polygon points="181.3,63.8 189.9,58.8 183.4,54.1" fill="#ef4444"/><polygon points="214.1,77.7 203.3,77.3 210.4,67.5" fill="var(--primary, #2563eb)"/><line x1="241.1" y1="97.3" x2="276.7" y2="123.1" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M262.1,112.6 A26 26 0 0 1 233.1,122.0" fill="none" stroke="#ef4444" stroke-width="3"/><polygon points="225.4,119.5 232.8,126.1 235.2,118.5" fill="#ef4444"/><polygon points="222.3,155.0 219.4,144.6 230.8,148.3" fill="var(--primary, #2563eb)"/><line x1="212.0" y1="186.7" x2="198.4" y2="228.6" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M204.0,211.4 A26 26 0 0 1 186.0,186.7" fill="none" stroke="#ef4444" stroke-width="3"/><polygon points="186.0,178.7 182.0,187.7 190.0,187.7" fill="#ef4444"/><polygon points="151.3,186.7 160.3,180.7 160.3,192.7" fill="var(--primary, #2563eb)"/><line x1="118.0" y1="186.7" x2="74.0" y2="186.7" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M92.0,186.7 A26 26 0 0 1 109.9,162.0" fill="none" stroke="#ef4444" stroke-width="3"/><polygon points="117.6,159.5 107.8,158.5 110.2,166.1" fill="#ef4444"/><circle cx="118.0" cy="186.7" r="4.5" fill="#16a34a"/><text x="110.0" y="204.7" text-anchor="end" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#16a34a">départ</text><text x="71.3" y="60.4" text-anchor="end" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#ef4444">rotation</text></svg></div>';
+_scratchPolyFig(n = 5) {
+    n = Math.max(3, Math.min(20, Math.round(+n) || 5));
+    const NAMES = { 3: 'un triangle équilatéral', 4: 'un carré', 5: 'un pentagone régulier', 6: 'un hexagone régulier', 7: 'un heptagone régulier', 8: 'un octogone régulier', 9: 'un ennéagone régulier', 10: 'un décagone régulier', 12: 'un dodécagone régulier' };
+    const ext = 2 * Math.PI / n, u = (a) => [Math.cos(a), Math.sin(a)];
+    const pts = [[0, 0]];
+    for (let k = 0; k < n - 1; k++) { const [x, y] = pts[k], [c, d] = u(Math.PI + k * ext); pts.push([x + c, y + d]); }
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    const minx = Math.min(...xs), miny = Math.min(...ys), bw = Math.max(...xs) - minx, bh = Math.max(...ys) - miny;
+    const k = Math.min(190 / bw, 160 / bh), e = Math.min(40, 0.45 * k), r = Math.min(26, 0.28 * k), a = Math.min(6, 0.16 * k);
+    const left = e + 74, top = e + 8, right = e + 62, bottom = e + (n > 6 ? 26 : 8);
+    const W = bw * k + left + right, H = bh * k + top + bottom;
+    const P = pts.map(([x, y]) => [(x - minx) * k + left, (y - miny) * k + top]);
+    const f = (v) => (Math.round(v * 10) / 10).toFixed(1);
+    const pt = ([x, y]) => `${f(x)},${f(y)}`;
+    const add = ([x, y], t, m) => { const [c, d] = u(t); return [x + c * m, y + d * m]; };
+    const tri = (tip, t) => { const base = add(tip, t, -a * 1.6); return [tip, add(base, t + Math.PI / 2, a), add(base, t - Math.PI / 2, a)].map(pt).join(' '); };
+    let svg = `<polygon points="${P.map(pt).join(' ')}" fill="rgba(59,130,246,0.06)" stroke="var(--text-main, #334155)" stroke-width="2.2" stroke-linejoin="round"/>`;
+    for (let i = 0; i < n; i++) {
+      const h = Math.PI + i * ext, A = P[i], B = P[(i + 1) % n];
+      if (n <= 8 || i === 0) svg += `<polygon points="${tri(add([(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], h, a), h)}" fill="var(--primary, #2563eb)"/>`;
+      const E = add(B, h, e), S = add(B, h, r), T = add(B, h + ext, r);
+      svg += `<line x1="${f(B[0])}" y1="${f(B[1])}" x2="${f(E[0])}" y2="${f(E[1])}" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+      svg += `<path d="M${pt(S)} A${f(r)} ${f(r)} 0 0 1 ${pt(T)}" fill="none" stroke="#ef4444" stroke-width="${n > 10 ? 2 : 3}"/>`;
+      svg += `<polygon points="${tri(add(T, h + ext + Math.PI / 2, a * 0.8), h + ext + Math.PI / 2)}" fill="#ef4444"/>`;
+    }
+    const lbl = add(P[1], Math.PI, e + 4);
+    svg += `<circle cx="${f(P[0][0])}" cy="${f(P[0][1])}" r="4.5" fill="#16a34a"/>`;
+    svg += `<text x="${f(P[0][0] + (n > 6 ? 4 : 9))}" y="${f(P[0][1] + (n > 6 ? 22 : -9))}" text-anchor="start" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#16a34a">départ</text>`;
+    svg += `<text x="${f(lbl[0])}" y="${f(lbl[1] + 5)}" text-anchor="end" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#ef4444">rotation</text>`;
+    const name = NAMES[n] || `un polygone régulier à ${n} côtés`;
+    return `<div class="geo-figure-wrapper" style="text-align:center; margin:12px 0;"><svg class="geo-svg-figure" viewBox="0 0 ${f(W)} ${f(H)}" width="${Math.round(W)}" height="${Math.round(H)}" style="max-width:${Math.round(W)}px; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Le lutin trace ${name} : à chaque sommet, il tourne du même angle.">${svg}</svg></div>`;
   }
 });
 (window.MathsChapitres = window.MathsChapitres || {})["Algo"] = "16bca6";

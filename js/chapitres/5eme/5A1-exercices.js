@@ -171,12 +171,49 @@ _h5_old5A1(tier = 1, mastery = 0) {
       };
     }
   },
-_scratchPolyFig() {
-    return '<div class="geo-figure-wrapper" style="text-align:center; margin:12px 0;"><svg class="geo-svg-figure" viewBox="0 0 300 250" width="300" height="250" style="max-width:300px; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Le lutin trace un polygone régulier : à chaque sommet, il tourne du même angle."><polygon points="118.0,186.7 88.9,97.3 165.0,42.0 241.1,97.3 212.0,186.7" fill="rgba(59,130,246,0.06)" stroke="var(--text-main, #334155)" stroke-width="2.2" stroke-linejoin="round"/><polygon points="99.2,129.0 107.7,135.7 96.3,139.4" fill="var(--primary, #2563eb)"/><line x1="88.9" y1="97.3" x2="75.3" y2="55.4" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M80.9,72.6 A26 26 0 0 1 109.9,82.0" fill="none" stroke="#ef4444" stroke-width="3"/><polygon points="114.7,88.5 112.6,78.8 106.1,83.5" fill="#ef4444"/><polygon points="138.0,61.6 134.3,71.7 127.2,62.0" fill="var(--primary, #2563eb)"/><line x1="165.0" y1="42.0" x2="200.6" y2="16.1" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M186.0,26.7 A26 26 0 0 1 186.0,57.3" fill="none" stroke="#ef4444" stroke-width="3"/><polygon points="181.3,63.8 189.9,58.8 183.4,54.1" fill="#ef4444"/><polygon points="214.1,77.7 203.3,77.3 210.4,67.5" fill="var(--primary, #2563eb)"/><line x1="241.1" y1="97.3" x2="276.7" y2="123.1" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M262.1,112.6 A26 26 0 0 1 233.1,122.0" fill="none" stroke="#ef4444" stroke-width="3"/><polygon points="225.4,119.5 232.8,126.1 235.2,118.5" fill="#ef4444"/><polygon points="222.3,155.0 219.4,144.6 230.8,148.3" fill="var(--primary, #2563eb)"/><line x1="212.0" y1="186.7" x2="198.4" y2="228.6" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M204.0,211.4 A26 26 0 0 1 186.0,186.7" fill="none" stroke="#ef4444" stroke-width="3"/><polygon points="186.0,178.7 182.0,187.7 190.0,187.7" fill="#ef4444"/><polygon points="151.3,186.7 160.3,180.7 160.3,192.7" fill="var(--primary, #2563eb)"/><line x1="118.0" y1="186.7" x2="74.0" y2="186.7" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M92.0,186.7 A26 26 0 0 1 109.9,162.0" fill="none" stroke="#ef4444" stroke-width="3"/><polygon points="117.6,159.5 107.8,158.5 110.2,166.1" fill="#ef4444"/><circle cx="118.0" cy="186.7" r="4.5" fill="#16a34a"/><text x="110.0" y="204.7" text-anchor="end" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#16a34a">départ</text><text x="71.3" y="60.4" text-anchor="end" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#ef4444">rotation</text></svg></div>';
+_scratchPolyFig(n = 5) {
+    n = Math.max(3, Math.min(20, Math.round(+n) || 5));
+    const NAMES = { 3: 'un triangle équilatéral', 4: 'un carré', 5: 'un pentagone régulier', 6: 'un hexagone régulier', 7: 'un heptagone régulier', 8: 'un octogone régulier', 9: 'un ennéagone régulier', 10: 'un décagone régulier', 12: 'un dodécagone régulier' };
+    const ext = 2 * Math.PI / n, u = (a) => [Math.cos(a), Math.sin(a)];
+    const pts = [[0, 0]];
+    for (let k = 0; k < n - 1; k++) { const [x, y] = pts[k], [c, d] = u(Math.PI + k * ext); pts.push([x + c, y + d]); }
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    const minx = Math.min(...xs), miny = Math.min(...ys), bw = Math.max(...xs) - minx, bh = Math.max(...ys) - miny;
+    const k = Math.min(190 / bw, 160 / bh), e = Math.min(40, 0.45 * k), r = Math.min(26, 0.28 * k), a = Math.min(6, 0.16 * k);
+    const left = e + 74, top = e + 8, right = e + 62, bottom = e + (n > 6 ? 26 : 8);
+    const W = bw * k + left + right, H = bh * k + top + bottom;
+    const P = pts.map(([x, y]) => [(x - minx) * k + left, (y - miny) * k + top]);
+    const f = (v) => (Math.round(v * 10) / 10).toFixed(1);
+    const pt = ([x, y]) => `${f(x)},${f(y)}`;
+    const add = ([x, y], t, m) => { const [c, d] = u(t); return [x + c * m, y + d * m]; };
+    const tri = (tip, t) => { const base = add(tip, t, -a * 1.6); return [tip, add(base, t + Math.PI / 2, a), add(base, t - Math.PI / 2, a)].map(pt).join(' '); };
+    let svg = `<polygon points="${P.map(pt).join(' ')}" fill="rgba(59,130,246,0.06)" stroke="var(--text-main, #334155)" stroke-width="2.2" stroke-linejoin="round"/>`;
+    for (let i = 0; i < n; i++) {
+      const h = Math.PI + i * ext, A = P[i], B = P[(i + 1) % n];
+      if (n <= 8 || i === 0) svg += `<polygon points="${tri(add([(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], h, a), h)}" fill="var(--primary, #2563eb)"/>`;
+      const E = add(B, h, e), S = add(B, h, r), T = add(B, h + ext, r);
+      svg += `<line x1="${f(B[0])}" y1="${f(B[1])}" x2="${f(E[0])}" y2="${f(E[1])}" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+      svg += `<path d="M${pt(S)} A${f(r)} ${f(r)} 0 0 1 ${pt(T)}" fill="none" stroke="#ef4444" stroke-width="${n > 10 ? 2 : 3}"/>`;
+      svg += `<polygon points="${tri(add(T, h + ext + Math.PI / 2, a * 0.8), h + ext + Math.PI / 2)}" fill="#ef4444"/>`;
+    }
+    const lbl = add(P[1], Math.PI, e + 4);
+    svg += `<circle cx="${f(P[0][0])}" cy="${f(P[0][1])}" r="4.5" fill="#16a34a"/>`;
+    svg += `<text x="${f(P[0][0] + (n > 6 ? 4 : 9))}" y="${f(P[0][1] + (n > 6 ? 22 : -9))}" text-anchor="start" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#16a34a">départ</text>`;
+    svg += `<text x="${f(lbl[0])}" y="${f(lbl[1] + 5)}" text-anchor="end" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#ef4444">rotation</text>`;
+    const name = NAMES[n] || `un polygone régulier à ${n} côtés`;
+    return `<div class="geo-figure-wrapper" style="text-align:center; margin:12px 0;"><svg class="geo-svg-figure" viewBox="0 0 ${f(W)} ${f(H)}" width="${Math.round(W)}" height="${Math.round(H)}" style="max-width:${Math.round(W)}px; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Le lutin trace ${name} : à chaque sommet, il tourne du même angle.">${svg}</svg></div>`;
+  },
+_scratchPolyN(q, hide) {
+    const txt = `${q.title || ''} ${String(q.statement || '').replace(/<[^>]*>/g, ' ')}`;
+    const NAMES = [[/triangle/i, 3], [/carré/i, 4], [/pentagone/i, 5], [/hexagone/i, 6], [/heptagone/i, 7], [/octogone/i, 8], [/ennéagone/i, 9], [/dodécagone/i, 12], [/décagone/i, 10]];
+    const rep = /répéter\s*\$?(\d+)\$?\s*fois/.exec(txt);
+    const byName = NAMES.find(([re]) => re.test(txt));
+    const n = rep ? +rep[1] : byName ? byName[1] : 5;
+    return hide ? (n === 5 ? 6 : 5) : n;
   },
 _h5_cfg5A1() {
     const SEQ = "**Programme de calcul en blocs** : le bloc « réponse » contient le nombre saisi ; dans un calcul imbriqué, le bloc le plus à l'intérieur est calculé en premier.";
-    const POLY = "**Polygone régulier dans Scratch** : pour tracer un polygone régulier à $n$ côtés, le lutin tourne $n$ fois d'un même angle et fait un tour complet ; l'angle de rotation vaut donc $360° \\div n$.\n" + this._scratchPolyFig() + "\nÀ chaque sommet, le lutin tourne du même angle (en rouge) ; toutes ces rotations mises bout à bout font un tour complet.";
+    const POLY = (q) => "**Polygone régulier dans Scratch** : pour tracer un polygone régulier à $n$ côtés, le lutin tourne $n$ fois d'un même angle et fait un tour complet ; l'angle de rotation vaut donc $360° \\div n$.\n" + this._scratchPolyFig(this._scratchPolyN(q, /Reconnaissance/.test(q.title || ''))) + "\nÀ chaque sommet, le lutin tourne du même angle (en rouge) ; toutes ces rotations mises bout à bout font un tour complet.";
     return {
       old: [3, 2, 1, 1],
       forceH2: true,
@@ -208,7 +245,7 @@ _h5_cfg5A1() {
 _h5_gen5A1(t, fam) {
     const R = (a, b, ex) => this.randInt(a, b, ex);
     const LOOP = "**Boucle « répéter $n$ fois »** : les blocs placés à l'intérieur de la boucle sont exécutés $n$ fois de suite, dans l'ordre.";
-    const POLY = "**Polygone régulier dans Scratch** : pour tracer un polygone régulier à $n$ côtés, le lutin avance et tourne $n$ fois du même angle ; il fait un tour complet, donc l'angle de rotation vaut $360° \\div n$.\n" + this._scratchPolyFig() + "\nÀ chaque sommet, le lutin tourne du même angle (en rouge) ; toutes ces rotations mises bout à bout font un tour complet.";
+    const POLY = (n) => "**Polygone régulier dans Scratch** : pour tracer un polygone régulier à $n$ côtés, le lutin avance et tourne $n$ fois du même angle ; il fait un tour complet, donc l'angle de rotation vaut $360° \\div n$.\n" + this._scratchPolyFig(n) + "\nÀ chaque sommet, le lutin tourne du même angle (en rouge) ; toutes ces rotations mises bout à bout font un tour complet.";
     const FORM = "**Programme de calcul en blocs** : le bloc « réponse » contient le nombre saisi ; dans un calcul imbriqué, le bloc le plus à l'intérieur est calculé en premier.";
     const APL = '**Pour aller plus loin** (notion étudiée en 4e).';
     if (fam === 'variable_modifiee') fam = this.randChoice(['boucle_compteur', 'boucle_mult', 'boucle_somme']);
@@ -216,16 +253,20 @@ _h5_gen5A1(t, fam) {
       const ang = R(3, 17) * 10;
       const ask = this.randChoice(['Nombre de pas ?', 'Combien de pas ?', 'Longueur du trait ?']);
       const msg = this.randChoice(['Terminé !', 'Fini !', 'Voilà !', "J'ai fini !"]);
-      const blocs = { A: 'avancer de (réponse)', B: `demander [${ask}] et attendre`, C: `dire [${msg}]`, D: "stylo en position d'écriture", E: `tourner de ${ang} degrés` };
-      const good = 'B, D, A, E, C';
+      const txt = { ask: `demander [${ask}] et attendre`, pen: "stylo en position d'écriture", move: 'avancer de (réponse)', turn: `tourner de ${ang} degrés`, say: `dire [${msg}]` };
+      const L = {};
+      this.shuffle(['A', 'B', 'C', 'D', 'E']).forEach((k, i) => { L[Object.keys(txt)[i]] = k; });
+      const blocs = Object.fromEntries(Object.keys(txt).map((r) => [L[r], txt[r]]).sort(([a], [b]) => a.localeCompare(b)));
+      const seq = (...roles) => roles.map((r) => L[r]).join(', ');
+      const good = seq('ask', 'pen', 'move', 'turn', 'say');
       return this._h5_mcq({
         title: 'Ordonner les instructions d\'un script',
         statement: `On veut écrire un script qui **demande une longueur**, **baisse le stylo**, **trace un trait de cette longueur**, **tourne de $${ang}$ degrés**, puis annonce que c'est fini. On dispose des blocs :\n${Object.entries(blocs).map(([k, v]) => `- **${k}** : « ${v} »`).join('\n')}\n**Dans quel ordre faut-il les placer sous le drapeau vert ?**`,
         hint1: 'Le bloc « réponse » ne contient le nombre saisi qu\'une fois la question posée, et le stylo doit être baissé avant de tracer.',
         hint2: "**Séquence d'instructions** : les blocs s'exécutent de haut en bas, dans l'ordre de l'énoncé ; le premier bloc à placer est donc celui qui pose la question.",
-        solution: `On pose d'abord la question (**B**), on baisse le stylo (**D**), on trace le trait de la longueur saisie (**A**), on tourne de $${ang}$ degrés (**E**), puis on annonce la fin (**C**).\n**Conclusion** : l'ordre est ${good}. (Inverser A et E ferait tourner le lutin avant de tracer : le trait ne partirait pas dans la même direction.)`,
-        _v: { k: '5A1.ord' }
-      }, good, ['B, D, E, A, C', 'A, B, D, E, C', 'B, A, D, E, C']);
+        solution: `On pose d'abord la question (**${L.ask}**), on baisse le stylo (**${L.pen}**), on trace le trait de la longueur saisie (**${L.move}**), on tourne de $${ang}$ degrés (**${L.turn}**), puis on annonce la fin (**${L.say}**).\n**Conclusion** : l'ordre est ${good}. (Inverser ${L.move} et ${L.turn} ferait tourner le lutin avant de tracer : le trait ne partirait pas dans la même direction.)`,
+        _v: { k: '5A1.ord', blocs }
+      }, good, [seq('ask', 'pen', 'turn', 'move', 'say'), seq('move', 'ask', 'pen', 'turn', 'say'), seq('ask', 'move', 'pen', 'turn', 'say')]);
     }
     if (fam === 'boucle_simple') {
       const n = R(3, 9), isDist = R(0, 1) === 1;
@@ -355,7 +396,7 @@ _h5_gen5A1(t, fam) {
         statement: `Un lutin trace un polygone régulier avec le script : « répéter $n$ fois : avancer de 40, tourner de $${a}$ degrés ».\n**Quelle doit être la valeur de $n$ pour que la figure se referme exactement ?**`,
         answer: String(n),
         hint1: 'Au total, le lutin doit tourner d\'un tour complet : combien de rotations de cet angle faut-il ?',
-        hint2: POLY + ` Ici, chaque rotation vaut $${a}°$.`,
+        hint2: POLY(n === 5 ? 6 : 5) + ` Ici, chaque rotation vaut $${a}°$.`,
         solution: `Le lutin doit tourner de $360°$ au total : $360 \\div ${a} = ${n}$.\n**Conclusion** : $n = ${n}$ (polygone régulier à $${n}$ côtés).`,
         _v: { k: '5A1.rep', a }
       });
@@ -380,7 +421,7 @@ _h5_gen5A1(t, fam) {
         title: 'Corriger un script de dessin',
         statement: `Pour tracer ${NM[n]}, Noé écrit : « répéter $${n}$ fois : avancer de 50, tourner de $${wrong}$ degrés ». La figure ne se referme pas correctement.\n**Quelle correction faut-il faire ?**`,
         hint1: 'Combien de degrés le lutin tourne-t-il au total avec ce script ? Combien devrait-il tourner pour revenir à son point de départ dans la bonne direction ?',
-        hint2: POLY + ` Ici, le polygone a $${n}$ côtés.`,
+        hint2: POLY(n) + ` Ici, le polygone a $${n}$ côtés.`,
         solution: `Avec ce script, le lutin tourne au total de $${n} \\times ${wrong} = ${n * wrong}°$ au lieu de $360°$.\nIl faut tourner de $360 \\div ${n} = ${360 / n}°$ à chaque fois.\n**Conclusion** : remplacer $${wrong}$ par $${360 / n}$.`,
         _v: { k: '5A1.err', n, wrong }
       }, `Remplacer ${wrong} par ${360 / n}`, [`Remplacer ${wrong} par ${180 - 360 / n}`, `Répéter ${n + 1} fois au lieu de ${n}`, `Remplacer « avancer de 50 » par « avancer de ${50 * n} »`]);
@@ -411,4 +452,4 @@ _h5_gen5A1(t, fam) {
     });
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["5A1"] = "d62212";
+(window.MathsChapitres = window.MathsChapitres || {})["5A1"] = "4b2ba2";

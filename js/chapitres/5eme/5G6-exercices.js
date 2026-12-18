@@ -845,4 +845,4 @@ _h5_gen5G6(t, fam) {
     });
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["5G6"] = "d62212";
+(window.MathsChapitres = window.MathsChapitres || {})["5G6"] = "4b2ba2";

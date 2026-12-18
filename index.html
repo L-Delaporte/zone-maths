@@ -75,7 +75,7 @@
   <link rel="stylesheet" href="vendor/katex/katex.min.css?v=1be2fd298c" />
   
   <!-- Feuilles de style de l'application -->
-  <link rel="stylesheet" href="css/style.css?v=163860080c" />
+  <link rel="stylesheet" href="css/style.css?v=9c758440cc" />
   <!-- media="print" : ne bloque pas le premier affichage ; js/app.js passe cette feuille en media="all" au démarrage -->
   <link rel="stylesheet" href="css/sheets.css?v=1f1346a799" id="sheets-css" media="print" />
   <!-- Synchrone (pas de clignotement du thème), mais après les feuilles de style pour ne pas retarder leur découverte -->
@@ -625,7 +625,6 @@
             </div>
             
             <div class="tier-right-actions">
-              <button id="btn-exo-focus" class="btn-secondary btn-sm" type="button" data-click="MathsApp.toggleExerciseFocus" title="N'afficher que les exercices, sur tout l'écran" aria-label="Plein écran">⛶ <span>Plein écran</span></button>
               <button id="btn-open-visualizer" class="btn-secondary btn-sm" type="button" data-click="MathsApp.openVisualizerModal" style="display:none;" title="Laboratoire interactif 2D/3D (Tore, EDO, Fourier)">
                 🔬 Labo 2D/3D
               </button>
@@ -1508,9 +1507,9 @@
   <script id="level-bundles" type="application/json">
   {
     "6eme": ["js/data/data_6eme.js?v=d6379dad5f", "js/data/flashcards_6eme.js?v=39f0000cbb", "js/generators6e.js?v=50a8b3713d", "js/data/ds_bank_6eme.js?v=53bd1a7289"],
-    "5eme": ["js/data/data_5eme.js?v=ce09b27dd7", "js/data/flashcards_5e_4e.js?v=dccbbc8566", "js/data/ds_bank_5eme.js?v=2cac2f4484", "js/randomGenerators.js?v=0afa50ad1d"],
-    "4eme": ["js/data/data_4eme.js?v=62a0206ab4", "js/data/flashcards_5e_4e.js?v=dccbbc8566", "js/data/ds_bank_4eme.js?v=e52c2503d9", "js/randomGenerators.js?v=0afa50ad1d"],
-    "3eme": ["js/data/courses.js?v=d2a598d727", "js/data/exercises.js?v=5d4df11615", "js/data/worksheets.js?v=0560ed2c6b", "js/data/brevet_problems.js?v=b6e0906091", "js/data/ds_bank_3eme.js?v=7df41a1bc6", "js/randomGenerators.js?v=0afa50ad1d"],
+    "5eme": ["js/data/data_5eme.js?v=ce09b27dd7", "js/data/flashcards_5e_4e.js?v=dccbbc8566", "js/data/ds_bank_5eme.js?v=2cac2f4484", "js/randomGenerators.js?v=317ae84e75"],
+    "4eme": ["js/data/data_4eme.js?v=62a0206ab4", "js/data/flashcards_5e_4e.js?v=dccbbc8566", "js/data/ds_bank_4eme.js?v=e52c2503d9", "js/randomGenerators.js?v=317ae84e75"],
+    "3eme": ["js/data/courses.js?v=d2a598d727", "js/data/exercises.js?v=5d4df11615", "js/data/worksheets.js?v=0560ed2c6b", "js/data/brevet_problems.js?v=b6e0906091", "js/data/ds_bank_3eme.js?v=7df41a1bc6", "js/randomGenerators.js?v=317ae84e75"],
     "2nde": ["js/data/data_2nde.js?v=4351ad1b8d", "js/data/flashcards_2nde.js?v=29f82e3599", "js/data/ds_bank_2nde.js?v=1c17dd9205", "js/advancedGenerators.js?v=d9eb30c32c", "js/lyceeGenerators.js?v=eb087febb8", "js/lyceeFigures2nde.js?v=39b1857cc0"],
     "1ere": ["js/data/data_1ere.js?v=6d39b1ca65", "js/data/flashcards_1ere.js?v=d8b3d07ccd", "js/data/ds_bank_1ere.js?v=4eb6e6127a", "js/advancedGenerators.js?v=d9eb30c32c", "js/lyceeGenerators.js?v=eb087febb8", "js/lyceeFigures1ere.js?v=564736dffb", "js/lyceeFigures2nde.js?v=39b1857cc0", "js/eaGenerators.js?v=bf71cd61b4"],
     "1tc": ["js/data/data_1tc.js?v=ce1dab0fe0", "js/data/ds_bank_1tc.js?v=c0294e76a0", "js/advancedGenerators.js?v=d9eb30c32c", "js/lyceeGenerators.js?v=eb087febb8", "js/premiereVoiesGenerators.js?v=8cb1eed5e5", "js/eaGenerators.js?v=bf71cd61b4"],
@@ -1520,7 +1519,7 @@
     "L2": ["js/data/data_l2.js?v=53390a11c8", "js/data/ds_bank_l2.js?v=0352e79f78", "js/data/data_proofs.js?v=e9b4373c86", "js/advancedGenerators.js?v=d9eb30c32c"],
     "L3": ["js/data/data_l3.js?v=748150daf9", "js/data/ds_bank_l3.js?v=621b23020b", "js/data/data_proofs.js?v=e9b4373c86", "js/advancedGenerators.js?v=d9eb30c32c"],
     "capes": ["js/data/data_capes.js?v=d01f711539", "js/data/ds_bank_capes.js?v=b8d4ac25de", "js/data/data_proofs.js?v=e9b4373c86", "js/advancedGenerators.js?v=d9eb30c32c"],
-    "crpe": ["js/data/data_crpe.js?v=67de94bd9a", "js/data/exercises_crpe.js?v=a9a7b060c7", "js/randomGenerators.js?v=0afa50ad1d", "js/generators6e.js?v=50a8b3713d", "js/crpeGenerators.js?v=710e3b90ef"],
+    "crpe": ["js/data/data_crpe.js?v=67de94bd9a", "js/data/exercises_crpe.js?v=a9a7b060c7", "js/randomGenerators.js?v=317ae84e75", "js/generators6e.js?v=50a8b3713d", "js/crpeGenerators.js?v=710e3b90ef"],
     "sante": ["js/data/data_sante.js?v=e89f78d442", "js/data/exercises_sante.js?v=e71f7f2540", "js/advancedGenerators.js?v=d9eb30c32c", "js/lyceeGenerators.js?v=eb087febb8", "js/santeGenerators.js?v=17201e3421"],
     "pass": ["js/data/data_pass.js?v=7d3d88f3f4", "js/data/exercises_pass.js?v=b0ee958726", "js/advancedGenerators.js?v=d9eb30c32c", "js/lyceeGenerators.js?v=eb087febb8", "js/santeGenerators.js?v=17201e3421"],
     "veto": ["js/data/data_veto.js?v=2d661248b0", "js/data/exercises_veto.js?v=95beabe329", "js/data/exercises_veto_b.js?v=0fda70c3aa", "js/advancedGenerators.js?v=d9eb30c32c", "js/lyceeGenerators.js?v=eb087febb8", "js/santeGenerators.js?v=17201e3421", "js/vetoGenerators.js?v=c0ac4b536c"]
@@ -1535,9 +1534,9 @@
   <script id="chapter-packs" type="application/json">
   {
     "6eme": {"commun":"a81e3f","chapitres":{"6N1":["4032a2","4c1c4d","ed21c7"],"6N2":["c3335f","6619b1","72d06c"],"6N3":["a2afc2","3521e1","b96399"],"6N4":["0231e1","c189d5","4c2525"],"6N5":["510483","a9cfd9","bc12aa"],"6N6":["700e93","530d67","9c551d"],"6N7":["d570ce","f52d39","c9ae6f"],"6N8":["a59546","81b4b3","ccb207"],"6P1":["df9fd9","788427","436cd1"],"6M1":["48264d","b99ebd","fe8831"],"6M2":["62c120","4f7514","8c87a7"],"6M3":["e50a78","869f64","290b7e"],"6M4":["9fe79a","3f24d4","c994eb"],"6G1":["703e8f","bc5e7a","0bbf06"],"6G2":["edf088","b7d06f","736454"],"6G3":["686685","a42914","334336"],"6G4":["a84874","e015c1","2b31e4"],"6G5":["3eeb44","81a491","c2074a"],"6D1":["aa7a5c","c2a255","99736e"],"6D2":["0fb612","8409e6","6f9e12"],"6A1":["5bfb57","cab08e","85562f"]},"extras":[]},
-    "5eme": {"commun":"d02bb5","chapitres":{"5N1":["1bff38","3472a2","87905a"],"5N2":["791797","16fa2e","913bef"],"5N3":["5b2033","4d6332","a021b8"],"5N4":["fae955","1e2775","a91a7f"],"5N5":["f0a468","148064","802f48"],"5G1":["a926af","e9c730","7a3f82"],"5G2":["74d6ff","becf82","e3e2d3"],"5G3":["f7acff","36fd21","93ea75"],"5G4":["14a9f9","14041b","b74a94"],"5G5":["26f3c4","5684c9","2a23ea"],"5G7":["4fcab3","819cd6","731ece"],"5G6":["6cfd24","e7bdd1","a1c57e"],"5D1":["bdc9ed","a0f3e0","9cb480"],"5D2":["082869","1f998a","b932cf"],"5P1":["75b837","2ea288","9387d8"],"5P2":["52fbf7","c46fe2","e83f64"],"5A1":["1ee2ec","a0a315","dc158c"]},"extras":[]},
+    "5eme": {"commun":"047ea9","chapitres":{"5N1":["1bff38","5ea2bd","87905a"],"5N2":["791797","9ea114","913bef"],"5N3":["5b2033","d00339","a021b8"],"5N4":["fae955","1d6d23","a91a7f"],"5N5":["f0a468","48d6dd","802f48"],"5G1":["a926af","67d710","7a3f82"],"5G2":["74d6ff","c76bbe","e3e2d3"],"5G3":["f7acff","f0f3c1","93ea75"],"5G4":["14a9f9","b26ce0","b74a94"],"5G5":["26f3c4","1f110b","2a23ea"],"5G7":["4fcab3","36dbaa","731ece"],"5G6":["6cfd24","4fb2e6","a1c57e"],"5D1":["bdc9ed","505037","9cb480"],"5D2":["082869","af8341","b932cf"],"5P1":["75b837","342530","9387d8"],"5P2":["52fbf7","d8c6db","e83f64"],"5A1":["1ee2ec","296a96","dc158c"]},"extras":[]},
     "4eme": {"commun":"9efa26","chapitres":{"4N1":["f5a891","58ccba","548557"],"4N2":["4f5f0f","8b3632","a38d56"],"4N3":["573cd6","495236","a4e800"],"4N4":["e1ece3","856a99","24c48b"],"4N5":["502849","77d574","ca8b2b"],"4G1":["17cca7","608925","0bc12a"],"4G2":["9321e4","c5490c","c3fa27"],"4G3":["ee496a","99740f","56d181"],"4G4":["a79575","61ae38","71e92a"],"4D1":["5430b5","2476d6","63c78e"],"4D2":["c7dade","2bc8ba","59e7b7"],"4P1":["ff8eb5","38cac8","f01a99"],"4P2":["90eac6","ef86c4","c7fc51"],"4A1":["af1fc1","45c245","bc6274"]},"extras":[]},
-    "3eme": {"commun":"80108d","chapitres":{"N1":["a1edba","6a0473","b40456"],"N2":["b1f68e","cedc53","8fb8a3"],"N2bis":["39750b","dc7419","0e0d4e"],"N3":["c4119c","b02ec6","f8f2a8"],"N4":["2b0879","4b8d16","12c5b0"],"N5":["c1358e","0455df","a04288"],"G0":["8342c6","3bdc3d","617099"],"G1":["3eea3b","7e1870","91b520"],"G2":["3860fb","28691c","ed1d91"],"G2bis":["824fd6","e9e52e","b7643a"],"G3":["6b6e44","70c0f0","f3555b"],"G4":["5bdc34","3571a5","0a724f"],"G5":["1cc0cc","b45555","5518dd"],"G6":["e26b3c","4aaa66","acc202"],"G7":["01b4b0","222a05","030d0c"],"Org1":["082596","a4948a","abf6af"],"Org2":["a00c66","d8e670","602fcc"],"Org3":["22774c","c1127a","0c5f68"],"Org4":["2919dc","ae1ded","5bdba9"],"Algo":["d2db56","00940d","0fb990"],"3T1":["b0cbfc","533354","baf7b1"]},"extras":["js/data/brevet_problems.js?v=b6e0906091"]},
+    "3eme": {"commun":"80108d","chapitres":{"N1":["a1edba","6a0473","b40456"],"N2":["b1f68e","cedc53","8fb8a3"],"N2bis":["39750b","dc7419","0e0d4e"],"N3":["c4119c","b02ec6","f8f2a8"],"N4":["2b0879","4b8d16","12c5b0"],"N5":["c1358e","0455df","a04288"],"G0":["8342c6","3bdc3d","617099"],"G1":["3eea3b","7e1870","91b520"],"G2":["3860fb","28691c","ed1d91"],"G2bis":["824fd6","e9e52e","b7643a"],"G3":["6b6e44","70c0f0","f3555b"],"G4":["5bdc34","3571a5","0a724f"],"G5":["1cc0cc","b45555","5518dd"],"G6":["e26b3c","4aaa66","acc202"],"G7":["01b4b0","222a05","030d0c"],"Org1":["082596","a4948a","abf6af"],"Org2":["a00c66","d8e670","602fcc"],"Org3":["22774c","c1127a","0c5f68"],"Org4":["2919dc","ae1ded","5bdba9"],"Algo":["d2db56","979b09","0fb990"],"3T1":["b0cbfc","533354","baf7b1"]},"extras":["js/data/brevet_problems.js?v=b6e0906091"]},
     "2nde": {"commun":"07c4e2","chapitres":{"2N1":["fc068b","12d97b","b9795c"],"2N2":["ab953f","df0925","0990d3"],"2N3":["bd3ef1","9b2e3d","ed4363"],"2N4":["3dfdda","d8a4e1","0a8322"],"2N5":["b23b6d","f2abe0","f54631"],"2A1":["0a2209","a71d11","752fd2"],"2A2":["479dd2","9d4cd9","94f842"],"2A3":["fe8977","9ae3df","fabad0"],"2G1":["580c19","cd054e","a40820"],"2G2":["83b8d1","d82175","5a80c8"],"2G3":["21c0e3","2e8b34","d0b29f"],"2S1":["34f4a6","988ec5","9a8415"],"2S2":["fe60b1","f3d3ab","4ed18b"],"2S3":["6bba3c","d08c21","be0aa8"],"2S4":["ef0f81","ff2779","0ec2fc"]},"extras":[]},
     "1ere": {"commun":"6d6099","chapitres":{"1A1":["e7252d","ceac7e","d93e33"],"1A2":["2f04e2","d58ea7","01ac5d"],"1A3":["a18ba0","83ec35","c882bc"],"1A4":["241b65","05ea57","531015"],"1A5":["cd8685","ba6af3","c43f50"],"1A6":["989c5a","b7713f","66688a"],"1G1":["4cc445","fc76e8","ddf32e"],"1G2":["6114d0","a12a80","04cbcc"],"1G3":["09300d","7261f0","d73b63"],"1S1":["7a86a0","f9c57e","7a27bc"],"1S2":["4d4c01","09700e","c59c6f"],"1S3":["5e4e35","c6c33d","4cecdb"]},"extras":["js/eaGenerators.js?v=bf71cd61b4"]},
     "1tc": {"commun":"1a840f","chapitres":{"1TC1":["7ba367","9e1952","9e87a5"],"1TC2":["c222c0","4a00d0","a54551"],"1TC3":["f519d3","29a6bc","4ed931"],"1TC4":["14a05b","c1452f","073ce9"],"1TC5":["1ed3b5","1cfa72","6d5295"],"1TC6":["e33f0b","c262bf","d977a3"]},"extras":["js/eaGenerators.js?v=bf71cd61b4"]},
@@ -1581,7 +1580,7 @@
   <script defer src="js/app.js?v=a62ca3b003"></script>
   <script defer src="js/app/home.js?v=481e6c7d74"></script>
   <script defer src="js/app/tools.js?v=442e36b518"></script>
-  <script defer src="js/app/training.js?v=bb05c19b9a"></script>
+  <script defer src="js/app/training.js?v=b947c74865"></script>
   <script defer src="js/app/course.js?v=90808334bd"></script>
   <script defer src="js/app/sheets.js?v=943b4b3587"></script>
   <script defer src="js/app/defi.js?v=d2a632015d"></script>

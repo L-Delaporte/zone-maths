@@ -671,4 +671,4 @@ _h5_gen5N1(t, fam) {
     }, `$${texK}$`, forms.filter((f, i) => i !== k).map(f => `$${f(a, b, c, d)[0]}$`));
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["5N1"] = "d62212";
+(window.MathsChapitres = window.MathsChapitres || {})["5N1"] = "4b2ba2";
