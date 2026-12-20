@@ -6159,10 +6159,9 @@ html[data-deep-link] .app-footer { display: none; }
   }
 
   /* important : prime sur le style inline posé par le JS */
-  .tier-right-actions > :not(#btn-exo-focus) {
+  .tier-right-actions {
     display: none !important;
   }
-  #btn-exo-focus { white-space: nowrap; min-height: 32px; }
   .tier-selector-row { flex-wrap: nowrap; }
   .tier-left-group { position: relative; min-width: 0; flex: 1; overflow-x: auto; scrollbar-width: none; }
   .tier-pills-group { flex-wrap: nowrap; }
@@ -10997,17 +10996,22 @@ html[data-season="noel"]:not([data-simple]) .season-banner-btn { text-shadow: no
 @media screen {
   body.exo-focus > :is(.app-header, .app-footer, .mobile-chapter-trigger-bar, .pwa-install-banner),
   body.exo-focus :is(.sidebar-chapters, .chapter-hero-banner, .tabs-navigation-bar, .voie-switch, .concours-notice),
-  body.exo-focus .tier-right-actions > :not(#btn-exo-focus) { display: none !important; }
+  body.exo-focus .tier-right-actions { display: none !important; }
   body.exo-focus .app-container { display: block; max-width: 1200px; padding: 0.6rem; }
   body.exo-focus .adaptive-control-panel { margin-bottom: 0.6rem; padding: 0.5rem 0.8rem; }
   body.exo-focus .exercise-workspace-box { gap: 0.8rem; padding: 1rem; }
-  /* Une seule ligne : paliers à gauche (défilables au besoin), « Quitter » toujours visible à droite */
+  /* Une seule ligne de paliers, défilable au besoin */
   body.exo-focus .tier-selector-row { flex-wrap: nowrap; }
   body.exo-focus .tier-left-group { position: relative; min-width: 0; flex: 1; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   body.exo-focus .tier-pills-group { flex-wrap: nowrap; }
-  body.exo-focus .tier-pill-btn, body.exo-focus #btn-exo-focus { flex-shrink: 0; white-space: nowrap; }
-  body.exo-focus #btn-exo-focus { min-height: 40px; }
+  body.exo-focus .tier-pill-btn { flex-shrink: 0; white-space: nowrap; }
 }
+/* Bouton du plein écran : en haut à droite de l'exercice, à côté de la compétence */
+.exo-header-right { display: flex; align-items: center; gap: 0.5rem; margin-left: auto; }
+#btn-exo-focus { display: inline-flex; align-items: center; gap: 0.3rem; flex-shrink: 0; min-height: 36px; white-space: nowrap;
+  border: 1.5px solid var(--primary); color: var(--primary); font-weight: 700; }
+#btn-exo-focus:hover { background: var(--primary); color: #fff; }
+@media print { #btn-exo-focus { display: none !important; } }
 /* Téléphone : l'icône seule, pour laisser la place aux paliers */
 @media screen and (max-width: 480px) {
   #btn-exo-focus span { display: none; }

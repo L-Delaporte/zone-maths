@@ -306,4 +306,4 @@ _h5_gen5G2(t, fam) {
     });
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["5G2"] = "d62212";
+(window.MathsChapitres = window.MathsChapitres || {})["5G2"] = "4b2ba2";

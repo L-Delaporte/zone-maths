@@ -325,4 +325,4 @@ _h5_gen5G7(t, fam) {
     });
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["5G7"] = "d62212";
+(window.MathsChapitres = window.MathsChapitres || {})["5G7"] = "4b2ba2";

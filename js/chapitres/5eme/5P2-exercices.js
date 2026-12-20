@@ -452,4 +452,4 @@ _h5_gen5P2(t, fam) {
     });
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["5P2"] = "d62212";
+(window.MathsChapitres = window.MathsChapitres || {})["5P2"] = "4b2ba2";

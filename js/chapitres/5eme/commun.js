@@ -317,7 +317,7 @@ _h5_hintBad(h, q) {
     }
     const a = String(q.type === 'mcq' && q.options ? q.options[q.correctIndex] : q.answer).replace(/\$/g, '').replace(/\s/g, '').replace('.', ',').replace(/^-/, '');
     if (/^\d+(,\d+)?(\/\d+)?$/.test(a) && a.length >= 2 && !st.has(a.split('/')[0])) {
-      const plain = String(h).replace(/\\(?:dfrac|tfrac|frac)\{([^{}]*)\}\{([^{}]*)\}/g, ' $1 / $2 ').replace(/\{,\}/g, ',').replace(/(\d)\\,(?=\d{3}\b)/g, '$1');
+      const plain = String(h).replace(/<[^>]*>/g, ' ').replace(/\\(?:dfrac|tfrac|frac)\{([^{}]*)\}\{([^{}]*)\}/g, ' $1 / $2 ').replace(/\{,\}/g, ',').replace(/(\d)\\,(?=\d{3}\b)/g, '$1');
       if (new RegExp('(?:^|[^\\d,])' + a.replace('/', '\\s*/\\s*') + '(?![\\d]|,\\d)').test(plain)) return true;
     }
     return false;
@@ -385,4 +385,4 @@ _h5_grid(m, pts) {
     return this._h5_svg(W, W, s, 300);
   }
 });
-(window.MathsCommuns = window.MathsCommuns || {})["5eme"] = "d62212";
+(window.MathsCommuns = window.MathsCommuns || {})["5eme"] = "4b2ba2";

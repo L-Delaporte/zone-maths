@@ -360,7 +360,8 @@ module.exports = {
   '5P2.seuil': v => Math.floor(v.fB / (v.pA - v.pB)) + 1,
   '5P2.b': v => v.y1 - v.x1 * (v.y2 - v.y1) / (v.x2 - v.x1),
   // ---- 5A1
-  '5A1.ord': () => 'B, D, A, E, C',
+  // Ordre attendu retrouvé d'après le texte des blocs, quelles que soient leurs lettres
+  '5A1.ord': v => ['demander', 'stylo', 'avancer', 'tourner', 'dire'].map(w => Object.keys(v.blocs).find(k => v.blocs[k].startsWith(w))).join(', '),
   '5A1.cnt': v => { let x = v.x0; for (let i = 0; i < v.n; i++) x += v.kk; return x; },
   '5A1.per': v => v.n * v.L,
   '5A1.pa': v => v.n * v.L,
