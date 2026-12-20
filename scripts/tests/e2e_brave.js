@@ -499,6 +499,15 @@ async function step(label, fn) {
     if (!/Bilan du lycée · question 5/.test(await lacText())) throw new Error('question 5 attendue');
     await evaluate(`MathsLacunesUi.endTest(); true`);
     await shot('lacunes-l1-acquis', 1280, 1000);
+    // Après un bilan : ce qui est vérifié est dit, et la suite se fait domaine par domaine
+    if (!/\d+ sur \d+ compétences vérifiées/.test(await lacText())) throw new Error('part vérifiée absente');
+    await send('Emulation.setDeviceMetricsOverride', { width: 360, height: 740, deviceScaleFactor: 1, mobile: true });
+    if (await evaluate(`(() => { const b = document.getElementById('lacunes-body'); return b.scrollWidth - b.clientWidth; })()`) > 0) throw new Error('débordement de la carte des acquis');
+    await shot('lacunes-l1-acquis-tel', 360, 740, true);
+    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    await lacClick('Compléter :');
+    await waitFor(lacQuestion);
+    if (!/question 1/.test(await lacText()) || await evaluate(`MathsLacunes.isWide(MathsStorage.getLacunes().test.scope)`)) throw new Error('« Compléter » doit ouvrir un seul domaine');
     await evaluate(`MathsLacunesUi.repair('exr-matrices'); true`);
     await waitFor(`document.querySelectorAll('#lacunes-body .method-step-item').length >= 3`);
     await shot('lacunes-l1-rappel', 1280, 1000);

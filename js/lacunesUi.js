@@ -284,6 +284,9 @@ window.MathsLacunesUi = {
     const blocked = pick('bloque');
     const first = todo[0];
     const canContinue = fresh && book.test && L.canContinue(book.test);
+    // Un test ne voit pas tout : dire ce qui est vérifié, et proposer la suite en nommant le domaine
+    const rest = open.length && !canContinue && good.length + todo.length ? this._restScope(scope, open) : null;
+    const left = rest ? open.filter((id) => L.skill(id).domain === rest).length : 0;
     const plural = (n, one, many) => (n > 1 ? `${n} ${many}` : `${n} ${one}`);
 
     const title = !good.length && todo.length ? 'On sait maintenant par où commencer'
@@ -291,7 +294,7 @@ window.MathsLacunesUi = {
         : good.length ? `${plural(good.length, 'compétence acquise', 'compétences acquises')}` : 'Mes acquis';
 
     this.show(`
-      <p class="lac-kicker">${this.domain(scope).label} · ${this.levelLabel(level)}</p>
+      <p class="lac-kicker">${this.domain(scope).label} · ${this.levelLabel(level)} · ${ids.length - open.length - blocked.length} sur ${plural(ids.length, 'compétence vérifiée', 'compétences vérifiées')}</p>
       <h3 class="lac-title">${title}</h3>
       ${first ? `<section class="lac-first">
         <p class="lac-first-lbl">${st[first].state === 'fragile' ? 'À consolider en premier' : 'À réparer en premier'}</p>
@@ -301,19 +304,20 @@ window.MathsLacunesUi = {
       </section>` : ''}
       ${canContinue ? `<p class="lac-text">Il reste des compétences à vérifier dans ce domaine.</p>
         <div class="lac-actions">${this.btn(`Continuer (${L.MAX_MORE - L.MAX_DOMAIN} questions au plus)`, 'continueTest', [], first ? 'btn-secondary' : 'btn-primary')}</div>` : ''}
+      ${rest ? `<p class="lac-text">${L.isWide(scope) ? 'Le bilan va à l\'essentiel. Pour en savoir plus, complète un domaine à la fois.' : 'Il reste des compétences à vérifier dans ce domaine.'}</p>
+        <div class="lac-actions">${this.btn(`${L.isWide(scope) ? `Compléter : ${this.domain(rest).label}` : 'Tester ce qui reste'} (${plural(left, 'compétence', 'compétences')})`, 'startTest', [rest, true], first ? 'btn-secondary' : 'btn-primary')}</div>` : ''}
       ${good.length ? `<h4 class="lac-sub">Ce que tu sais faire</h4>${this._items(good, st)}` : ''}
       ${todo.length > 1 ? `<h4 class="lac-sub">Ensuite</h4>${this._items(todo.slice(1), st)}` : ''}
       ${blocked.length ? `<h4 class="lac-sub">Après les réparations</h4>${this._items(blocked, st)}` : ''}
       ${open.length > 12 ? `<details class="lac-cycle"><summary>Pas encore testé : ${open.length} compétences</summary>${this._items(open, st)}</details>`
         : open.length ? `<h4 class="lac-sub">Pas encore testé</h4>${this._items(open, st)}` : ''}
       <div class="lac-actions">
-        ${open.length && !canContinue && good.length + todo.length ? this.btn('Tester ce qui reste', 'startTest', [this._restScope(scope, open), true], first ? 'btn-secondary' : 'btn-primary') : ''}
         ${!fresh && !L.isWide(scope) ? this.btn('Refaire le test depuis le début', 'startTest', [scope], 'btn-secondary') : ''}
         ${this.btn('Retour', 'home', [], 'btn-secondary')}
       </div>`);
   },
 
-  /** « Tester ce qui reste » après un bilan : un domaine à la fois, en commençant par le plus incomplet ; une option en dernier. */
+  /** « Compléter » après un bilan : un domaine à la fois, en commençant par le plus incomplet ; une option en dernier. */
   _restScope(scope, open) {
     if (!this.L.isWide(scope)) return scope;
     const count = {};

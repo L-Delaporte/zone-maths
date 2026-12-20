@@ -53,6 +53,7 @@ const scopesOf = (level) => L.domainsFor(level).concat(L.cyclesFor(level).length
 
 // --------------------------------------------------------------------------- Carte
 const ids = map.skills.map((s) => s.id);
+const ROOTS = ['dec-valeur', 'dec-euclide', 'dec-priorites', 'fra-sens', 'geo-angle'];
 check(new Set(ids).size === ids.length, 'identifiant de compétence en double');
 map.skills.forEach((s) => {
   check(/^[a-z]+(-[a-z]+)+$/.test(s.id), `${s.id} : identifiant hors convention`);
@@ -67,7 +68,9 @@ map.skills.forEach((s) => {
     if (ids.includes(r)) check(rank(L.skill(r).level) <= rank(s.level), `${s.id} : ${r} s'apprend plus tard`);
   });
   check(new Set(s.uses || []).size === (s.uses || []).length, `${s.id} : compétence utile citée deux fois`);
+  // Au collège, seuls quelques points de départ ne s'appuient sur rien
   if (map.domains[s.domain].cycle !== 'college') check((s.uses || []).length, `${s.id} : aucune compétence utile`);
+  else check(s.requires.length || (s.uses || []).length || ROOTS.includes(s.id), `${s.id} : aucun appui`);
   s.sources.forEach(([chapter]) => {
     check(chapters[chapter], `${s.id} : chapitre inconnu ${chapter}`);
     if (chapters[chapter]) check(rank(chapters[chapter].level) <= rank(s.level), `${s.id} : exercice de ${chapter}, d'une classe supérieure`);
