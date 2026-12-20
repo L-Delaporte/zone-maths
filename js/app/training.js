@@ -1860,7 +1860,7 @@ Object.assign(window.MathsApp, {
     const isSecret = !!sorted[0].def.secret;
     this.showUnlockPopup({
       icon: top.icon,
-      iconHtml: top.art && window.MathsEvents ? window.MathsEvents.artHtml(top.art, '', 'event-art-xl') : '',
+      iconHtml: top.art && window.MathsEvents ? window.MathsEvents.artHtml(top.art, top.icon, 'event-art-xl') : '',
       category: isSecret ? '🔮 BADGE SECRET DÉVOILÉ !' : `🏅 NOUVEAU BADGE : NIVEAU ${top.tier.toUpperCase()} !`,
       title: top.title,
       chapterTitle: isSecret ? '' : `Niveau ${top.tier}`,
@@ -1911,7 +1911,7 @@ Object.assign(window.MathsApp, {
     if (hasStreakBadge) {
       const topStreak = streakBadges[streakBadges.length - 1];
       this.showUnlockPopup({
-        icon: topStreak.icon || '🔥',
+        iconHtml: this.streakMedal(topStreak, 'event-art-xl'),
         category: '🔥 NOUVEAU TROPHÉE DE RÉGULARITÉ !',
         title: topStreak.title,
         chapterTitle: `Série de ${topStreak.days} jours consécutifs validée !`,
@@ -1930,7 +1930,7 @@ Object.assign(window.MathsApp, {
     const perfectBadge = rankBadges.find(b => b.tier === 5);
     if (perfectBadge) {
       this.showUnlockPopup({
-        icon: '🌟',
+        iconHtml: this.rankMedal(5, 'event-art-xl'),
         category: '🌟 TROPHÉE GRAND MAÎTRE : SANS ERREUR NI INDICE !',
         title: perfectBadge.title,
         chapterTitle: chapter ? `${chapter.num} — ${chapter.shortTitle || chapter.title}` : '',
@@ -1954,7 +1954,7 @@ Object.assign(window.MathsApp, {
       const isMaster = topRank.tier === 4 || topTier >= 4 || result.mastery >= 100;
 
       this.showUnlockPopup({
-        icon: topRank.icon || (isMaster ? '💎' : '🏆'),
+        iconHtml: this.rankMedal(topRank.tier, 'event-art-xl'),
         category: isMaster ? '👑 MAÎTRISE TOTALE & RANG SUPRÊME !' : '🎉 NOUVEAU RANG & PALIER DÉBLOQUÉS !',
         title: topRank.title,
         chapterTitle: chapter ? `${chapter.num} — ${chapter.shortTitle || chapter.title}` : '',
@@ -1977,7 +1977,7 @@ Object.assign(window.MathsApp, {
       const topRank = rankBadges[rankBadges.length - 1];
       const isMaster = topRank.tier === 4 || result.mastery >= 100;
       this.showUnlockPopup({
-        icon: topRank.icon || '🏆',
+        iconHtml: this.rankMedal(topRank.tier, 'event-art-xl'),
         category: isMaster ? '👑 RANG SUPRÊME DÉBLOQUÉ !' : '🏆 NOUVEAU RANG DÉBLOQUÉ !',
         title: topRank.title,
         chapterTitle: chapter ? `${chapter.num} — ${chapter.shortTitle || chapter.title}` : '',

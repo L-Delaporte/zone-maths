@@ -82,7 +82,7 @@ Object.assign(window.MathsApp, {
       <div class="stats-section">
         <h3><span aria-hidden="true">🎖️</span> Rangs & Trophées par Chapitre — ${levelName}</h3>
         <p class="math-p" style="margin-bottom: 1rem; font-size: 0.92rem; color: var(--text-muted);">
-          Valide les paliers d'entraînement pour faire évoluer ton titre : 🥉 <strong>Novice</strong> (Palier 1 validé) ➔ 🥈 <strong>Apprenti</strong> (Palier 2 validé) ➔ 🥇 <strong>Chevalier</strong> (Palier 3 validé) ➔ 💎 <strong>Maître</strong> (100% de la notion) ➔ 🌟 <strong>Grand Maître</strong> (de 0 % à 100 % sans erreur ni indice) !
+          Valide les paliers d'entraînement pour faire évoluer ton titre : ${this.rankMedal(1)} <strong>Novice</strong> (Palier 1 validé) ➔ ${this.rankMedal(2)} <strong>Apprenti</strong> (Palier 2 validé) ➔ ${this.rankMedal(3)} <strong>Chevalier</strong> (Palier 3 validé) ➔ ${this.rankMedal(4)} <strong>Maître</strong> (100% de la notion) ➔ ${this.rankMedal(5)} <strong>Grand Maître</strong> (de 0 % à 100 % sans erreur ni indice) !
         </p>
         <div class="chapter-trophies-grid">
           ${this.renderChapterTrophiesHtml(levelChapters, data.badges, data.chapters)}
@@ -178,6 +178,14 @@ Object.assign(window.MathsApp, {
     if (this.currentTab === 'stats') this.renderStatsView();
   },
 
+  /** Médailles des rangs de chapitre (0 à 5) et des trophées de régularité (js/badges.js). */
+  rankMedal(rank, cls) {
+    return window.MathsBadges ? window.MathsBadges.rankMedalHtml(rank, cls) : '🏅';
+  },
+  streakMedal(m, cls) {
+    return window.MathsBadges ? window.MathsBadges.streakMedalHtml(m.days, m.icon, cls) : m.icon;
+  },
+
   /** Niveau d'animation d'un trophée de régularité selon sa durée. */
   streakTierClass(days) {
     return days >= 180 ? 5 : days >= 60 ? 4 : days >= 30 ? 3 : days >= 14 ? 2 : 1;
@@ -214,7 +222,7 @@ Object.assign(window.MathsApp, {
       const star = lv > 0 ? `<button type="button" class="badge-fav-btn${fav === d.id ? ' is-fav' : ''}" data-click="MathsApp.setFavoriteBadge" data-args='["${d.id}"]' aria-pressed="${fav === d.id}" title="${fav === d.id ? 'Retirer de l’en-tête' : 'Afficher ce badge à côté de mon niveau'}">${fav === d.id ? '★' : '☆'}</button>` : '';
       return `
           <div class="badge-item level-badge ${lv > 0 ? 'unlocked fx-t' + tc : 'locked'}${d.secret ? ' is-secret' : ''}">
-            <span class="badge-emoji fx-medal" aria-hidden="true">${hidden ? '❔' : d.art && window.MathsEvents ? window.MathsEvents.artHtml(d.art, d.icon) : d.icon}</span>
+            <span class="badge-emoji fx-medal" aria-hidden="true">${hidden ? B.medalHtml('badge-coffre', '❔') : B.medalHtml(d.art, d.icon)}</span>
             <div class="badge-info">
               <div class="badge-head">
                 <strong>${hidden ? '???' : esc(d.title)}</strong>
@@ -251,7 +259,7 @@ Object.assign(window.MathsApp, {
 
       return `
         <div class="badge-item streak-badge ${m.isUnlocked ? 'unlocked fx-t' + this.streakTierClass(m.days) : 'locked'}">
-          <span class="badge-emoji fx-medal">${m.icon}</span>
+          <span class="badge-emoji fx-medal" aria-hidden="true">${this.streakMedal(m)}</span>
           <div class="badge-info">
             <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 0.35rem;">
               <strong>${m.title}</strong>
@@ -288,7 +296,6 @@ Object.assign(window.MathsApp, {
 
       if (highestTier === 4 && (unlockedBadges || []).some(b => b.id === `${c.id}_perfect`)) highestTier = 5;
 
-      const tierMedals = { 1: '🥉', 2: '🥈', 3: '🥇', 4: '💎', 5: '🌟' };
       const tierLabels = {
         1: 'Palier 1 validé',
         2: 'Palier 2 validé',
@@ -305,7 +312,7 @@ Object.assign(window.MathsApp, {
         ? (engine ? engine.getChapterRankTitle(c, highestTier) : `Palier ${highestTier}`)
         : (engine ? engine.getChapterRankTitle(c, 1) : 'Novice');
 
-      const medal = highestTier > 0 ? tierMedals[highestTier] : '🔒';
+      const medal = this.rankMedal(highestTier);
       const statusLabel = highestTier > 0 ? tierLabels[highestTier] : 'Objectif : Palier 1';
       const displayTitle = highestTier > 0 ? rankTitle : `Objectif : ${rankTitle}`;
 
@@ -323,7 +330,7 @@ Object.assign(window.MathsApp, {
 
           <div class="chapter-single-rank-banner">
             ${highestTier === 5 ? '<span class="gm-sparkles" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✧</i><i>✦</i></span>' : ''}
-            <span class="rank-single-medal">${medal}</span>
+            <span class="rank-single-medal" aria-hidden="true">${medal}</span>
             <div class="rank-single-text">
               <span class="rank-single-status">${statusLabel}</span>
               <strong class="rank-single-title">${displayTitle}</strong>

@@ -137,6 +137,10 @@ L'élève (de la 5e à la L3, aux concours et aux prépas) donne sa classe, le s
 - **Option** (`only` d'un domaine) : « Maths expertes » n'est proposé qu'en L1, L2, L3 et CAPES, jamais dans un bilan.
 - **Seuils** (`MAX_DOMAIN`, `MAX_MORE`, `MAX_ALL`, `NEEDED`, `WINDOW`, `DELAYS`) : en tête de `js/lacunesEngine.js`.
 
+## Médailles des badges
+
+Les badges permanents, les rangs de chapitre et les trophées de régularité ont une médaille illustrée (`assets/badges/*.webp`, 192 px, fond transparent). `js/badges.js` associe chaque badge à son image (`ART`, `RANK_ART`, `STREAK_ART`) ; un badge sans image, ou une image indisponible hors connexion, garde son émoji. Les images ne se chargent qu'à l'affichage. `test_events.js` vérifie qu'aucune ne manque.
+
 ## Identifiants
 
 Les identifiants de chapitre figurent dans les liens, les QR codes imprimés et la progression des élèves : **ne jamais les renommer**. Il en va de même pour la clé `localStorage` `maths_3e_progress_v1`, qui contient la progression de tout le site malgré son nom. `test_data_content.js` refuse un nouvel identifiant hors convention.

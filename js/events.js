@@ -160,8 +160,14 @@
 
     /** Dessin décoratif (clé de ART) ; repli sur l'émoji « fallback » si la clé est inconnue. */
     artHtml(key, fallback, cls) {
-      const img = ART_IMG[key];
-      if (img) return `<img class="event-art event-medal${cls ? ' ' + cls : ''}" src="${img}" width="192" height="192" alt="" aria-hidden="true" decoding="async">`;
+      // « badge-xxx » : médaille des badges permanents (js/badges.js), dans assets/badges/
+      const medal = /^badge-([a-z-]+)$/.exec(key || '');
+      const img = medal ? `assets/badges/${medal[1]}.webp` : ART_IMG[key];
+      if (img) {
+        // Image absente (hors connexion, première visite) : l'émoji la remplace, voir l'écouteur « error » plus bas
+        const emoji = fallback && !/[<>"&]/.test(fallback) ? ` data-emoji="${fallback}"` : '';
+        return `<img class="event-art event-medal${cls ? ' ' + cls : ''}" src="${img}" width="192" height="192" alt="" aria-hidden="true" decoding="async"${medal ? ' loading="lazy"' : ''}${emoji}>`;
+      }
       const svg = ART[key];
       if (!svg) return fallback || '';
       return `<svg class="event-art${cls ? ' ' + cls : ''}" viewBox="0 0 32 32" aria-hidden="true" focusable="false">${svg}</svg>`;
@@ -471,4 +477,12 @@
   };
 
   window.MathsEvents = MathsEvents;
+
+  // « error » ne remonte pas : écoute en phase de capture
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('error', e => {
+      const img = e.target;
+      if (img && img.tagName === 'IMG' && img.dataset && img.dataset.emoji) img.replaceWith(document.createTextNode(img.dataset.emoji));
+    }, true);
+  }
 })();

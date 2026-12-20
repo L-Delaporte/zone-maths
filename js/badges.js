@@ -32,6 +32,20 @@
     fonctions: { title: 'Navigateur des Fonctions', icon: '📈', title6: 'Analyste des Données', icon6: '📊' },
     algo: { title: 'Architecte des Algorithmes', icon: '💻' }
   };
+  /** Médailles illustrées (assets/badges/) ; sans entrée ici, le badge garde son émoji. */
+  const DOMAIN_ART = { nombres: 'nombres', geometrie: 'figures', fonctions: 'fonctions', algo: 'algorithmes' };
+  const ART = {
+    sans_filet: 'sans-filet', serie_parfaite: 'serie-parfaite', palier_impeccable: 'palier-impeccable',
+    tenacite: 'tenacite', relecture: 'relecture', retour_gagnant: 'retour-gagnant',
+    rituels: 'rituel', flash_memoire: 'memoire', flash_revisions: 'leitner', defis: 'defi', papier: 'papier',
+    leve_tot: 'leve-tot', week_end: 'week-end', semaine_complete: 'semaine-complete',
+    bonnes_reponses: 'premier-pas', experience: 'experience', chevalier: 'cap-defis',
+    secret_triple: 'coup-triple', secret_piday: 'pi', secret_polyvalent: 'touche-a-tout',
+    secret_rebond: 'rebond', secret_marathon: 'marathonien', secret_grand_maitre: 'legende'
+  };
+  const RANK_ART = ['cadenas', 'novice', 'apprenti', 'chevalier', 'maitre', 'grand-maitre'];
+  const RANK_ICON = ['🔒', '🥉', '🥈', '🥇', '💎', '🌟'];
+  const STREAK_ART = { 7: 'bronze', 14: 'argent', 30: 'or', 60: 'diamant', 180: 'rubis', 365: 'immortelle' };
   const RANK_DESC = [
     '',
     'Palier 1 validé dans chaque chapitre',
@@ -44,6 +58,19 @@
   const MathsBadges = {
     TIER_NAMES,
     dayKey,
+
+    /** Médaille illustrée, ou l'émoji seul si les dessins ne sont pas chargés. */
+    medalHtml(art, icon, cls) {
+      return art && window.MathsEvents ? window.MathsEvents.artHtml(art, icon, cls) : icon;
+    },
+    /** Rang d'un chapitre : 0 (pas encore obtenu) à 5 (Grand Maître). */
+    rankMedalHtml(rank, cls) {
+      return this.medalHtml(`badge-rang-${RANK_ART[rank]}`, RANK_ICON[rank], cls);
+    },
+    /** Trophée de régularité, d'après son nombre de jours. */
+    streakMedalHtml(days, icon, cls) {
+      return this.medalHtml(STREAK_ART[days] && `badge-flamme-${STREAK_ART[days]}`, icon, cls);
+    },
 
     FAMILIES: [
       { id: 'niveau', title: '🎓 Niveau et thèmes', intro: 'Ces badges suivent le chapitre le moins avancé : pour monter, il faut faire progresser tous les chapitres.' },
@@ -210,7 +237,7 @@
         const minRank = arr => arr.reduce((m, c) => Math.min(m, this.chapterRank(data, c)), 5);
         const lname = this.levelName(level);
         add({
-          id: `level_${level}`, family: 'niveau', schoolLevel: level, icon: '🎓', title: `Diplômé de ${lname}`,
+          id: `level_${level}`, family: 'niveau', schoolLevel: level, icon: '🎓', art: 'badge-diplome', title: `Diplômé de ${lname}`,
           thresholds: [1, 2, 3, 4, 5], value: minRank(list), unit: 'rank',
           desc: n => `${RANK_DESC[n]} de ${lname} (${list.length} chapitres)`
         });
@@ -221,7 +248,7 @@
           const six = level === '6eme' && meta.title6;
           add({
             id: `theme_${level}_${dom}`, family: 'niveau', schoolLevel: level, icon: six ? meta.icon6 : meta.icon,
-            title: six ? meta.title6 : meta.title,
+            art: `badge-${six ? 'donnees' : DOMAIN_ART[dom]}`, title: six ? meta.title6 : meta.title,
             thresholds: [1, 2, 3, 4, 5], value: minRank(dl), unit: 'rank',
             desc: n => `${RANK_DESC[n]} du thème ${dl[0].domainName || dom} (${plural(dl.length, 'chapitre')})`
           });
@@ -296,6 +323,7 @@
       return defs.map(d => {
         let lvl = 0;
         while (lvl < d.thresholds.length && d.value >= d.thresholds[lvl]) lvl++;
+        if (!d.art && ART[d.id]) d.art = `badge-${ART[d.id]}`;
         return Object.assign(d, { computedLevel: lvl, maxLevel: d.thresholds.length });
       });
     },
