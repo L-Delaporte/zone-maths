@@ -40,6 +40,7 @@
     rituels: 'rituel', flash_memoire: 'memoire', flash_revisions: 'leitner', defis: 'defi', papier: 'papier',
     leve_tot: 'leve-tot', week_end: 'week-end', semaine_complete: 'semaine-complete',
     bonnes_reponses: 'premier-pas', experience: 'experience', chevalier: 'cap-defis',
+    lacunes: 'lacunes', remise_a_niveau: 'remise-a-niveau',
     secret_triple: 'coup-triple', secret_piday: 'pi', secret_polyvalent: 'touche-a-tout',
     secret_rebond: 'rebond', secret_marathon: 'marathonien', secret_grand_maitre: 'legende'
   };

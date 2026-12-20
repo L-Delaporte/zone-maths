@@ -120,7 +120,7 @@ window.MathsLacunesUi = {
       data-click="MathsLacunesUi.setLevel" data-args='["${l}"]'>${this.levelLabel(l)}</button>`).join('')}</div></div>`).join('');
 
     this.show(`
-      <h3 class="lac-title">Trouve ce qui te manque des années précédentes, et répare-le</h3>
+      <div class="lac-hero"><span class="lac-scene" aria-hidden="true"></span><h3 class="lac-title">Trouve ce qui te manque des années précédentes, et répare-le</h3></div>
       ${resume}
       ${level ? `<details class="lac-cycle lac-class"><summary>Ma classe : ${this.levelLabel(level)} <small>Changer</small></summary>${pills}</details>`
         : `<fieldset class="lac-field"><legend>Ma classe ou ma formation</legend>${pills}</fieldset>`}

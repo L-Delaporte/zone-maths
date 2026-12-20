@@ -243,9 +243,7 @@ function makeApp() {
   const { S, E, B } = makeApp();
   const file = html => (/src="([^"]+)"/.exec(html) || [])[1];
   const has = (html, label) => ok(file(html) && fs.existsSync(path.join(__dirname, '..', '..', file(html))), `Médaille : ${label}`);
-  // Images attendues : à retirer de cette liste dès qu'elles sont fournies
-  const pending = ['lacunes', 'remise_a_niveau'];
-  B.getDefinitions(S.load()).filter(d => !d.eventId && !pending.includes(d.id)).forEach(d => has(B.medalHtml(d.art, d.icon), d.id));
+  B.getDefinitions(S.load()).filter(d => !d.eventId).forEach(d => has(B.medalHtml(d.art, d.icon), d.id));
   [0, 1, 2, 3, 4, 5].forEach(r => has(B.rankMedalHtml(r), `rang ${r}`));
   S.getStreakMilestones().forEach(m => has(B.streakMedalHtml(m.days, m.icon), `série ${m.days}`));
   has(B.medalHtml('badge-coffre', '❔'), 'badge secret');

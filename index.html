@@ -75,7 +75,7 @@
   <link rel="stylesheet" href="vendor/katex/katex.min.css?v=1be2fd298c" />
   
   <!-- Feuilles de style de l'application -->
-  <link rel="stylesheet" href="css/style.css?v=acb9d23782" />
+  <link rel="stylesheet" href="css/style.css?v=95710913a8" />
   <!-- media="print" : ne bloque pas le premier affichage ; js/app.js passe cette feuille en media="all" au démarrage -->
   <link rel="stylesheet" href="css/sheets.css?v=1f1346a799" id="sheets-css" media="print" />
   <!-- Synchrone (pas de clignotement du thème), mais après les feuilles de style pour ne pas retarder leur découverte -->
@@ -358,7 +358,8 @@
 
       <!-- Destructeur de lacunes : carte sur ordinateur et tablette (ligne « home-row-lacunes » sur téléphone) -->
       <section class="home-lacunes home-desktop-only" aria-labelledby="home-lacunes-title">
-        <span class="home-lacunes-icon" aria-hidden="true">🧱</span>
+        <span class="lac-scene" aria-hidden="true"></span>
+        <span class="home-lacunes-icon" aria-hidden="true"><img class="lac-emblem" src="assets/lacunes/bulldozer.webp" width="192" height="192" alt="" loading="lazy" decoding="async" data-emoji="🧱"></span>
         <div class="home-lacunes-text">
           <h3 id="home-lacunes-title">Destructeur de lacunes</h3>
           <p id="home-lacunes-sub">De la 5e aux études supérieures : trouve en quelques questions ce qui te manque des années précédentes, puis répare-le.</p>
@@ -382,7 +383,7 @@
 
       <!-- Destructeur de lacunes (js/lacunesUi.js, chargé à la première ouverture) : une ligne sur téléphone, une carte sinon -->
       <button type="button" class="home-row home-mobile-only" id="home-row-lacunes" data-click="MathsApp.openLacunes">
-        <span class="home-row-icon" aria-hidden="true">🧱</span>
+        <span class="home-row-icon" aria-hidden="true"><img class="lac-emblem" src="assets/lacunes/bulldozer.webp" width="192" height="192" alt="" loading="lazy" decoding="async" data-emoji="🧱"></span>
         <span class="home-row-text"><strong>Destructeur de lacunes</strong><span class="home-row-sub">Trouver et réparer ce qui te manque</span></span>
         <span class="home-row-arrow" aria-hidden="true">›</span>
       </button>
@@ -1050,7 +1051,7 @@
   <div id="lacunes-modal" class="modal-overlay" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="lacunes-modal-title">
     <div class="modal-box lac-box">
       <div class="modal-header">
-        <h2 id="lacunes-modal-title"><span aria-hidden="true">🧱</span> Destructeur de lacunes</h2>
+        <h2 id="lacunes-modal-title"><span aria-hidden="true"><img class="lac-emblem" src="assets/lacunes/bulldozer.webp" width="192" height="192" alt="" loading="lazy" decoding="async" data-emoji="🧱"></span> Destructeur de lacunes</h2>
         <button type="button" aria-label="Fermer" class="modal-close-btn" data-click="MathsLacunesUi.close">✕</button>
       </div>
       <div id="lacunes-body" class="lac-body"></div>
@@ -1524,7 +1525,7 @@
     "MathsFlashcards": "js/flashcardsEngine.js?v=93fdef9569",
     "MathVisualizer": "js/mathVisualizer.js?v=6127e4f45b",
     "ProofEngine": "js/proofEngine.js?v=4b12396949",
-    "MathsLacunesUi": ["js/data/lacunes.js?v=172e04abbd", "js/data/lacunes_lycee.js?v=55b9e07454", "js/data/lacunes_licence.js?v=16c2402442", "js/lacunesEngine.js?v=a48aca8ac3", "js/lacunesUi.js?v=1732ab576b"]
+    "MathsLacunesUi": ["js/data/lacunes.js?v=172e04abbd", "js/data/lacunes_lycee.js?v=55b9e07454", "js/data/lacunes_licence.js?v=16c2402442", "js/lacunesEngine.js?v=a48aca8ac3", "js/lacunesUi.js?v=2281570bfb"]
   }
   </script>
 
@@ -1594,7 +1595,7 @@
   <!-- Modules applicatifs -->
   <script defer src="js/data/defis.js?v=3bb2c75031"></script>
   <script defer src="js/events.js?v=a378e9e310"></script>
-  <script defer src="js/badges.js?v=62afcaa405"></script>
+  <script defer src="js/badges.js?v=ed22422b79"></script>
   <script defer src="js/storage.js?v=5751645ff4"></script>
   <script defer src="js/audioEffects.js?v=6a42222dc7"></script>
   <script defer src="js/confetti.js?v=6e227f818d"></script>

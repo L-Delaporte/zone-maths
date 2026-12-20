@@ -11040,6 +11040,25 @@ html[data-season="noel"]:not([data-simple]) .season-banner-btn { text-shadow: no
 .home-lacunes p { margin: 0.15rem 0 0; font-size: 0.9rem; line-height: 1.45; color: var(--text-muted); }
 .home-lacunes.is-due { border-left-color: var(--warning); }
 .home-row.is-due { border-color: var(--warning) !important; }
+.lac-emblem { display: inline-block; width: 1.6em; height: 1.6em; vertical-align: middle; }
+.home-row-icon .lac-emblem { width: 1.9rem; height: 1.9rem; }
+
+/* Illustration (chemin, mur, bulldozer) : à droite, fondue dans le bleu du ciel ; le texte reste du vrai texte, à gauche.
+   Affichage simplifié : carte et titre sans image. */
+html:not([data-simple]) :is(.home-lacunes, .lac-hero) { position: relative; isolation: isolate; background: #14294a; }
+[data-simple] .lac-scene { display: none; }
+html:not([data-simple]) .lac-scene {
+  display: block; position: absolute; inset: 0 0 0 auto; z-index: -1; aspect-ratio: 7 / 3; max-width: 100%; border-radius: inherit;
+  background: url("../assets/lacunes/bandeau.webp") right center / cover no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 38%); mask-image: linear-gradient(90deg, transparent, #000 38%);
+}
+html:not([data-simple]) .home-lacunes { min-height: 215px; padding: 1.25rem 1.5rem; flex-direction: column; align-items: flex-start; justify-content: center; }
+html:not([data-simple]) .home-lacunes-icon { display: none; }
+html:not([data-simple]) .home-lacunes-text { flex: 0 0 auto; max-width: calc(100% - 430px); }
+html:not([data-simple]) .home-lacunes h3 { font-size: 1.3rem; color: #fff; }
+html:not([data-simple]) .home-lacunes p { color: #dbe6f5; }
+html:not([data-simple]) .lac-hero { min-height: 190px; display: flex; align-items: center; padding: 1rem 1.25rem; border-radius: var(--radius-md); }
+html:not([data-simple]) .lac-hero .lac-title { max-width: calc(100% - 330px); color: #fff; }
 
 .lac-box { max-width: 760px; height: min(90vh, 860px); }
 .lac-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1.25rem 1.5rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
@@ -11123,6 +11142,10 @@ html[data-season="noel"]:not([data-simple]) .season-banner-btn { text-shadow: no
   .lac-box { height: min(100dvh, 860px); }
   .lac-body { padding: 1rem 1rem calc(1.25rem + env(safe-area-inset-bottom)); gap: 0.85rem; }
   .lac-title { font-size: 1.15rem; }
+  /* Téléphone : l'image en entier, le titre en dessous */
+  html:not([data-simple]) .lac-hero { min-height: 0; display: block; padding: 0; border-radius: 0; background: none; }
+  html:not([data-simple]) .lac-hero .lac-scene { position: static; margin-bottom: 0.85rem; border-radius: var(--radius-md); -webkit-mask-image: none; mask-image: none; }
+  html:not([data-simple]) .lac-hero .lac-title { max-width: none; color: var(--text-main); }
 }
 @media (max-width: 520px) {
   .lac-pills { flex-direction: column; align-items: flex-start; }
