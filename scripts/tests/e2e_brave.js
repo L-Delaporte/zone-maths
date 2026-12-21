@@ -403,6 +403,18 @@ async function step(label, fn) {
     await waitFor(`!!document.querySelector('.lac-first')`);
     const skills = await evaluate(`MathsStorage.getLacunes().skills`);
     if (skills['fra-egales'].st !== 'lacune') throw new Error(`fra-egales : ${JSON.stringify(skills['fra-egales'])}`);
+    // Bilan imprimé : la feuille seule, puis plus rien dans la page
+    await evaluate(`window.print = () => {}; true`);
+    await lacClick('Imprimer ce bilan');
+    await send('Emulation.setEmulatedMedia', { media: 'print' });
+    const sheet = await evaluate(`(() => { const s = document.getElementById('lac-print'); const seen = [...document.body.children].filter(x => getComputedStyle(x).display !== 'none').map(x => x.id || x.tagName);
+      return { seen: seen.join(), rows: s.querySelectorAll('tbody tr').length, todo: s.querySelectorAll('ol li').length, wide: s.scrollWidth - s.clientWidth, text: s.innerText }; })()`);
+    await shot('lacunes-bilan-imprime', 700, 1000);
+    await send('Emulation.setEmulatedMedia', { media: '' });
+    await evaluate(`window.dispatchEvent(new Event('afterprint')); true`);
+    const gaps = Object.values(skills).filter((s) => ['lacune', 'fragile'].includes(s.st)).length;
+    if (sheet.seen !== 'lac-print' || sheet.rows !== 1 || sheet.todo !== gaps || sheet.wide > 0 || !/Bilan de mes acquis · Fractions/.test(sheet.text) || /undefined|null|NaN/.test(sheet.text)) throw new Error(`bilan imprimé : ${JSON.stringify(sheet)}`);
+    if (await evaluate(`!!document.getElementById('lac-print') || document.body.classList.contains('lacunes-printing')`)) throw new Error('bilan imprimé resté dans la page');
     return `${n} questions, première réparation : ${await evaluate(`document.querySelector('.lac-first-name').textContent`)}`;
   });
 

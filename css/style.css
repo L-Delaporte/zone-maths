@@ -11147,6 +11147,34 @@ html:not([data-simple]) .lac-hero .lac-title { max-width: calc(100% - 330px); }
 #lac-message .feedback-card { outline: none; }
 #lac-message .field-error { margin: 0; }
 
+/* Bilan imprimé : feuille posée hors de la fenêtre par printReport, invisible à l'écran */
+#lac-print { display: none; }
+@media print {
+  body.lacunes-printing { padding: 0; }
+  /* important : prime sur les règles d'impression des autres fenêtres */
+  html body.lacunes-printing > :not(#lac-print):not(#lac-print) { display: none !important; }
+  body.lacunes-printing #lac-print { display: block; page: etabli-sheet; font-size: 10pt; line-height: 1.4; }
+  /* important : le noir remplace les couleurs des thèmes */
+  #lac-print, #lac-print * { color: #000 !important; }
+  #lac-print p { margin: 0 0 1.5mm; }
+  #lac-print h1 { margin: 0 0 3mm; font-size: 16pt; line-height: 1.25; }
+  #lac-print h2 { margin: 5mm 0 2mm; padding-bottom: 1mm; border-bottom: 1pt solid #000; font-size: 12pt; break-after: avoid; }
+  #lac-print h3 { margin: 2.5mm 0 1mm; font-size: 10pt; break-after: avoid; }
+  #lac-print .lac-print-who { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2mm 5mm; margin: 0 0 3mm; }
+  #lac-print table { width: 100%; margin-top: 3mm; border-collapse: collapse; font-size: 9.5pt; }
+  #lac-print :is(th, td) { padding: 1.2mm 2mm; border: 0.5pt solid #777; text-align: center; background: none; }
+  #lac-print thead th { font-size: 8.5pt; line-height: 1.2; }
+  #lac-print th[scope="row"], #lac-print thead th:first-child { text-align: left; }
+  #lac-print tfoot :is(th, td) { font-weight: 700; border-top: 1.5pt solid #000; }
+  #lac-print :is(ol, ul) { margin: 0; padding-left: 6mm; }
+  #lac-print :is(li, tr, footer) { break-inside: avoid; }
+  #lac-print li { margin-bottom: 1mm; }
+  #lac-print ol small { display: block; }
+  #lac-print small { font-size: 8.5pt; }
+  #lac-print .lac-print-cols { columns: 2; column-gap: 8mm; padding-left: 4mm; }
+  #lac-print footer { margin-top: 6mm; padding-top: 2mm; border-top: 0.5pt solid #777; font-size: 9pt; }
+}
+
 @media (max-width: 768px) {
   .lac-box { height: min(100dvh, 860px); }
   .lac-body { padding: 1rem 1rem calc(1.25rem + env(safe-area-inset-bottom)); gap: 0.85rem; }

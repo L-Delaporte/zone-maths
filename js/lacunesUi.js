@@ -307,17 +307,24 @@ window.MathsLacunesUi = {
     return gap <= 0 ? 'aujourd\'hui' : gap === 1 ? 'demain' : `dans ${gap} jours`;
   },
 
-  map(scope = 'tout', fresh = false) {
+  /** Compétences d'un choix (domaine, cycle ou tout), triées par état : pour la carte et pour le bilan imprimé. */
+  _results(book, level, scope) {
     const { L } = this;
-    const book = this.book();
-    const level = this._level;
     const st = L.profile(book, level);
     const inScope = (id) => L.inScope(L.skill(id).domain, scope);
     const ids = Object.keys(st).filter(inScope);
     const pick = (...states) => ids.filter((id) => states.includes(st[id].state));
-    const good = pick('acquis', 'detruite', 'reparee');
     // Une lacune trouvée en descendant dans les prérequis peut venir d'un autre domaine : elle passe quand même avant
     const todo = L.orderOf(st).filter((id) => inScope(id) || (pick('lacune', 'fragile', 'bloque').some((x) => L._index().before[x].includes(id))));
+    return { st, ids, pick, todo };
+  },
+
+  map(scope = 'tout', fresh = false) {
+    const { L } = this;
+    const book = this.book();
+    const level = this._level;
+    const { st, ids, pick, todo } = this._results(book, level, scope);
+    const good = pick('acquis', 'detruite', 'reparee');
     const open = pick('inconnu');
     const blocked = pick('bloque');
     const first = todo[0];
@@ -352,8 +359,74 @@ window.MathsLacunesUi = {
       <div class="lac-actions">
         ${!fresh && !L.isWide(scope) ? this.btn('Refaire le test depuis le début', 'startTest', [scope], 'btn-secondary') : ''}
         ${fresh ? this._reviewBtn(book) : ''}
+        ${good.length + todo.length ? this.btn('🖨️ Imprimer ce bilan', 'printReport', [scope], 'btn-secondary') : ''}
         ${this.btn('Retour', 'home', [], 'btn-secondary')}
       </div>`);
+  },
+
+  // ------------------------------------------------------------------ Bilan imprimé
+  /** « 22 décembre 2026 » à partir de AAAA-MM-JJ. */
+  longDate(day) {
+    return new Date(`${day}T00:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).replace(/^1 /, '1er ');
+  },
+
+  /** Feuille à garder ou à montrer : tableau par domaine, réparations dans l'ordre, contrôles à venir, acquis. */
+  reportHtml(scope) {
+    const { L } = this;
+    const level = this._level;
+    const { st, ids, pick, todo } = this._results(this.book(), level, scope);
+    const has = (list, id) => list.includes(st[id].state);
+    const year = (id) => this.levelLabel(L.skill(id).level);
+    const domains = Object.keys(window.MATHS_LACUNES.domains).filter((d) => ids.some((id) => L.skill(id).domain === d));
+    const COLUMNS = [['Acquises', ['acquis', 'detruite']], ['Réparées, à vérifier', ['reparee']], ['À réparer', ['lacune', 'fragile']], ['Pas encore testées', ['inconnu', 'bloque']]];
+    const row = (name, list) => `<tr><th scope="row">${name}</th>${COLUMNS.map(([, states]) => `<td>${list.filter((id) => has(states, id)).length || '–'}</td>`).join('')}<td>${list.length}</td></tr>`;
+    const chapter = (id) => {
+      const c = (window.MATHS_CHAPTERS || []).find((x) => x.id === L.chaptersOf(id)[0]);
+      return c ? ` · chapitre «&nbsp;${this.app.frPunctuation(this.esc(c.shortTitle || c.title))}&nbsp;»${c.level === L.skill(id).level ? '' : ` (${this.levelLabel(c.level)})`}` : '';
+    };
+    const section = (title, content) => (content ? `<section><h2>${title}</h2>${content}</section>` : '');
+    const repaired = pick('reparee').sort((a, b) => (st[a].rec.due < st[b].rec.due ? -1 : 1));
+    const good = pick('acquis', 'detruite');
+    return `
+      <header>
+        <p>L'Établi des Maths · Destructeur de lacunes</p>
+        <h1>Bilan de mes acquis · ${scope === 'tout' ? 'Tous les domaines' : this.CYCLES[scope] || this.domain(scope).label}</h1>
+        <p class="lac-print-who"><span>Nom : ……………………………………</span><span>Prénom : ………………………………</span><span>Classe : ……………</span></p>
+        <p>Bilan du ${this.longDate(this.today())}, sur les années précédentes. Classe ou formation choisie&nbsp;: ${this.levelLabel(level)}.<br>Compétences vérifiées&nbsp;: ${ids.length - pick('inconnu', 'bloque').length} sur ${ids.length}.</p>
+      </header>
+      <table><thead><tr><th scope="col">Domaine</th>${COLUMNS.map(([name]) => `<th scope="col">${name}</th>`).join('')}<th scope="col">Total</th></tr></thead>
+        <tbody>${domains.map((d) => row(this.domain(d).label, ids.filter((id) => L.skill(id).domain === d))).join('')}</tbody>
+        ${domains.length > 1 ? `<tfoot>${row('Ensemble', ids)}</tfoot>` : ''}</table>
+      ${section('À réparer, dans cet ordre', todo.length ? `<ol>${todo.map((id) => `<li><strong>${this.label(id)}</strong><small>${year(id)} · ${this.STATES[st[id].state][1]}${chapter(id)}</small></li>`).join('')}</ol>` : '')}
+      ${section('Réparées, à vérifier', repaired.length ? `<ul>${repaired.map((id) => `<li>${this.label(id)} <small>${year(id)} · à partir du ${this.longDate(st[id].rec.due)}</small></li>`).join('')}</ul>` : '')}
+      ${section('Ce que je sais faire', domains.map((d) => {
+    const own = good.filter((id) => L.skill(id).domain === d);
+    return own.length ? `${domains.length > 1 ? `<h3>${this.domain(d).label}</h3>` : ''}<ul class="lac-print-cols">${own.map((id) => `<li>${this.label(id)} <small>${year(id)}${st[id].deduced ? ' *' : st[id].state === 'detruite' ? ' · lacune détruite' : ''}</small></li>`).join('')}</ul>` : '';
+  }).join(''))}
+      <footer>
+        <p><strong>Lire ce bilan.</strong> Ce n'est pas une note. Une lacune est notée après deux erreurs, ou quand l'élève répond «&nbsp;Je ne sais pas&nbsp;». «&nbsp;Fragile&nbsp;»&nbsp;: à consolider.${good.some((id) => st[id].deduced) ? ' * Déduit&nbsp;: l\'élève a réussi une question plus difficile qui utilise cette compétence.' : ''}</p>
+        <p>Pour continuer&nbsp;: etabli-des-maths.fr/?mode=lacunes</p>
+      </footer>`;
+  },
+
+  /** La feuille est posée hors de la fenêtre, le temps de l'impression ; le titre de la page nomme le PDF. */
+  printReport(scope = 'tout') {
+    const sheet = document.createElement('article');
+    sheet.id = 'lac-print';
+    sheet.innerHTML = this.reportHtml(scope);
+    window.MathsRenderer.renderElement(sheet);
+    const old = document.getElementById('lac-print');
+    if (old) old.remove();
+    document.body.appendChild(sheet);
+    const { title } = document;
+    document.title = `Bilan des acquis du ${this.longDate(this.today())}`;
+    document.body.classList.add('lacunes-printing');
+    window.addEventListener('afterprint', () => {
+      sheet.remove();
+      document.body.classList.remove('lacunes-printing');
+      document.title = title;
+    }, { once: true });
+    window.print();
   },
 
   /** « Compléter » après un bilan : un domaine à la fois, en commençant par le plus incomplet ; une option en dernier. */

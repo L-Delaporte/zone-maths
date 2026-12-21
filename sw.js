@@ -18,7 +18,7 @@
  * NE PAS éditer à la main la liste ci-dessous ni CACHE_NAME : lancer `node scripts/build_versions.js`.
  */
 
-const CACHE_NAME = 'etabli-des-maths-352bc26038';
+const CACHE_NAME = 'etabli-des-maths-18da260f83';
 const RESOURCES_CACHE = 'etabli-des-maths-ressources';
 const PAGES_CACHE = 'etabli-des-maths-pages';
 const MAX_PAGES = 200;
@@ -40,10 +40,10 @@ const PRECACHE_URLS = [
   './js/data/lacunes_lycee.js?v=dc482be5bc',
   './js/data/lacunes_licence.js?v=6f05e50404',
   './js/lacunesEngine.js?v=0d66483ec5',
-  './js/lacunesUi.js?v=6f22699d5e',
+  './js/lacunesUi.js?v=b9270873ee',
   './js/eventDelegation.js?v=8b69f0a69f',
   './vendor/katex/katex.min.css?v=1be2fd298c',
-  './css/style.css?v=b1b241a5bc',
+  './css/style.css?v=9d3be5d9c3',
   './css/sheets.css?v=1f1346a799',
   './js/themeInit.js?v=2ec116dc54',
   './vendor/katex/katex.min.js?v=6d481709e3',

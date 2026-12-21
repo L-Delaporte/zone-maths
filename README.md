@@ -136,6 +136,7 @@ L'élève (de la 5e à la L3, aux concours et aux prépas) donne sa classe, le s
 - **Classes** (`CLASSES`, `AS`, `js/lacunesEngine.js`) : chaque classe reprend les acquis des niveaux précédents. Les 1res tronc commun et techno sont traitées comme la 1re, le CRPE revoit le collège, la prépa santé, le PASS et le véto vont jusqu'à la Terminale, le CAPES jusqu'à la L2. À partir de la 1re, les domaines sont rangés par cycle, avec un bilan par cycle.
 - **Option** (`only` d'un domaine) : « Maths expertes » n'est proposé qu'en L1, L2, L3 et CAPES, jamais dans un bilan.
 - **Questions ratées** (`review`) : la sauvegarde garde la graine du tirage, pas l'énoncé ; `replay` retrouve la question, ou l'ignore si le générateur a changé depuis.
+- **Bilan imprimé** (`printReport`, `reportHtml`) : bouton de la carte des acquis, pour le domaine ou le bilan affiché. La feuille `#lac-print` n'existe que pendant l'impression ; nom, prénom et classe s'écrivent à la main, rien n'est enregistré.
 - **Seuils** (`MAX_DOMAIN`, `MAX_MORE`, `MAX_ALL`, `NEEDED`, `WINDOW`, `DELAYS`) : en tête de `js/lacunesEngine.js`.
 
 ## Médailles des badges
