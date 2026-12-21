@@ -61,7 +61,7 @@ window.MATHS_LACUNES.skills.push(
         '**Troisième coordonnée** : $m = 2a - b = 4 - 3 = 1$. On peut aussi écrire que le déterminant des trois vecteurs est nul.'
       ]
     } },
-  { id: 'lin-rang', domain: 'lineaire', level: 'L1', label: 'Appliquer le théorème du rang', requires: [],
+  { id: 'lin-rang', domain: 'lineaire', level: 'L1', label: 'Appliquer le théorème du rang', requires: [], guess: true,
     uses: ['lin-liee', 'lin-base'],
     sources: [['L1-APP', 1, 'Théorème du rang appliqué à un exemple concret']],
     reminder: {
@@ -72,7 +72,7 @@ window.MATHS_LACUNES.skills.push(
         '**Calculer** : $\\operatorname{rg}(f) = 5 - 3 = 2$.'
       ]
     } },
-  { id: 'lin-noyau', domain: 'lineaire', level: 'L1', label: 'Déterminer les dimensions du noyau et de l\'image', requires: ['lin-rang'],
+  { id: 'lin-noyau', domain: 'lineaire', level: 'L1', label: 'Déterminer les dimensions du noyau et de l\'image', requires: ['lin-rang'], guess: true,
     uses: ['lin-systeme', 'lin-liee', 'lin-produit'],
     sources: [['L1-APP', 2, 'Dimensions du noyau et de l\'image']],
     method: ['L1-APP', 'Déterminer le noyau et l\'image'] },
@@ -152,6 +152,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'ana-reciproques', domain: 'analyse', level: 'L1', label: 'Calculer avec arcsin, arccos et arctan', requires: ['tri-valeurs'], guess: true,
+    typed: 'Saisir la valeur exacte. Avec π, écrire par exemple 2π/7 (touche π ou « pi »).',
     uses: ['tri-radian', 'tri-equation'],
     sources: [['L1-CNT', 2, 'Valeurs exactes des fonctions trigonométriques réciproques']],
     reminder: {
@@ -244,7 +245,7 @@ window.MATHS_LACUNES.skills.push(
         '**Calculer** : $\\dfrac{1/9}{2/3} = \\dfrac{1}{9} \\times \\dfrac{3}{2} = \\dfrac{1}{6}$. Attention au premier rang, qui n\'est pas toujours $0$.'
       ]
     } },
-  { id: 'cal-alembert', domain: 'calcul', level: 'L2', label: 'Appliquer la règle de d\'Alembert', requires: [],
+  { id: 'cal-alembert', domain: 'calcul', level: 'L2', label: 'Appliquer la règle de d\'Alembert', requires: [], guess: true,
     uses: ['ana-limite-suite', 'alg-puissances', 'sui-geometrique', 'fra-quotient'],
     sources: [['L2-SER', 1, 'Règle de d\'Alembert']],
     method: ['L2-SER', 'Appliquer la règle de d\'Alembert'] },
@@ -442,7 +443,7 @@ window.MATHS_LACUNES.skills.push(
         '**Calculer** : $\\left(\\dfrac{5}{6}\\right)^2 \\times \\dfrac{1}{6} = \\dfrac{25}{216}$.'
       ]
     } },
-  { id: 'prb-binomiale', domain: 'denombrement', level: 'L2', label: 'Calculer la variance d\'une loi binomiale', requires: [],
+  { id: 'prb-binomiale', domain: 'denombrement', level: 'L2', label: 'Calculer l\'espérance ou la variance d\'une loi binomiale', requires: [],
     uses: ['sto-binomiale', 'sto-esperance', 'sto-variance', 'dec-produit'],
     sources: [['L2-PRB', 2, 'Loi binomiale : espérance et variance']],
     reminder: {

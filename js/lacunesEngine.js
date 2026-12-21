@@ -201,15 +201,19 @@ window.MathsLacunes = {
   /** Lacunes puis fragilités, sans prérequis manquant d'abord ; à égalité, ce qui débloque le plus. */
   repairOrder(test) { return this.orderOf(this.states(test)); },
 
-  /** Même ordre à partir d'un état { id: { state } } : celui d'un test (states) ou du carnet (profile). */
+  /**
+   * Même ordre à partir d'un état { id: { state } } : celui d'un test (states) ou du carnet (profile).
+   * Une compétence dont un prérequis n'a jamais été vérifié passe après ; à égalité, la plus ancienne d'abord.
+   */
   orderOf(st) {
     const { before, after } = this._index();
     const todo = Object.keys(st).filter((id) => ['lacune', 'fragile'].includes(st[id].state));
     const depth = (id) => before[id].filter((b) => todo.includes(b)).length;
+    const unsure = (id) => before[id].filter((b) => st[b] && st[b].state === 'inconnu').length;
     const isFragile = (id) => Number(st[id].state === 'fragile');
     const unlocks = (id) => after[id].filter((a) => st[a]).length;
-    return todo.sort((a, b) => depth(a) - depth(b) || isFragile(a) - isFragile(b)
-      || unlocks(b) - unlocks(a) || (a < b ? -1 : 1));
+    return todo.sort((a, b) => depth(a) - depth(b) || unsure(a) - unsure(b) || isFragile(a) - isFragile(b)
+      || unlocks(b) - unlocks(a) || this.rank(this.skill(a).level) - this.rank(this.skill(b).level) || (a < b ? -1 : 1));
   },
 
   /** Nouveau test ; complete : ne pose que ce qui n'est pas encore au carnet (ni bloqué par une lacune connue). */
@@ -360,19 +364,34 @@ window.MathsLacunes = {
   },
 
   /**
-   * Bonne idée écrite autrement que demandé : e^(6x) ou 2+3i quand la consigne attend des nombres seuls, deux solutions
-   * dans l'ordre décroissant. Le test n'affiche pas de correction : sans ce conseil, ce serait une fausse lacune.
+   * Bonne idée écrite autrement que demandé : e^(6x), 2+3i, 10^3 ou 12π quand la consigne attend des nombres seuls,
+   * 40 % au lieu de 0,4, deux solutions dans l'ordre décroissant. Le test n'affiche pas de correction : sans ce conseil, ce serait une fausse lacune.
    */
   shapeAdvice(value, q) {
     const expected = String(q.answer);
     const engine = window.MathsAdaptiveEngine;
     if (q.answerType || !/^[\d\s.,;()/−-]+$/.test(expected) || engine.validateAnswer(value, q)) return null;
+    const right = (text) => engine.validateAnswer(text, q);
+    const plain = value.replace(/[⁰¹²³⁴-⁹⁻]+/g, (m) => `^${[...m].map((c) => '⁰¹²³⁴⁵⁶⁷⁸⁹⁻'.indexOf(c)).map((i) => (i === 10 ? '-' : i)).join('')}`)
+      .replace(/\s/g, '').replace(/[−–]/g, '-');
+    const power = plain.match(/^\d+\^\(?([+-]?\d+)\)?$/);
+    if (power && right(power[1])) {
+      return { feedback: 'Regarde ce qui est demandé', adviceText: 'La consigne demande seulement l\'exposant.' };
+    }
+    const pi = plain.match(/^(.+?)[*×]?(?:π|pi)$/i);
+    if (pi && right(pi[1])) {
+      return { feedback: 'Regarde ce qui est demandé', adviceText: 'La consigne demande seulement le nombre écrit devant π.' };
+    }
+    const percent = plain.match(/^(\d+(?:[.,]\d+)?)%$/);
+    if (percent && right(String(Number((Number(percent[1].replace(',', '.')) / 100).toPrecision(12))))) {
+      return { feedback: 'Regarde la forme demandée', adviceText: 'La consigne ne demande pas un pourcentage : écris le nombre qui lui est égal.' };
+    }
     const letters = value.toLowerCase().replace(/sqrt|pi/g, '');
     if (/[a-z]/.test(letters) && !/aucun|pas/.test(letters)) {
       return { feedback: 'Regarde la forme demandée', adviceText: 'La consigne demande d\'écrire seulement les nombres, sans lettre.' };
     }
     const parts = value.replace(/[()]/g, '').split(';');
-    if (/ordre croissant/.test(q.statement) && parts.length === 2 && engine.validateAnswer(`(${parts[1]};${parts[0]})`, q)) {
+    if (/ordre croissant|x_1 < x_2/.test(q.statement) && parts.length === 2 && engine.validateAnswer(`(${parts[1]};${parts[0]})`, q)) {
       return { feedback: 'Regarde l\'ordre demandé', adviceText: 'Écris les solutions dans l\'ordre croissant.' };
     }
     return null;
@@ -386,7 +405,7 @@ window.MathsLacunes = {
     const all = skill.sources.flatMap(([chapter, tier, ...titles]) => titles.map((title) => ({ chapter, tier, title })));
     const order = all.map((x) => [asked.has(x.title) ? 1 : 0, Math.random(), x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
     for (const [, , x] of order) {
-      const q = window.MathsGenerators.pickByTitle(x.chapter, x.tier, x.title);
+      const q = window.MathsGenerators.pickByTitle(x.chapter, x.tier, x.title, { typed: skill.typed });
       if (q) return q;
     }
     return null;

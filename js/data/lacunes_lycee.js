@@ -489,7 +489,7 @@ window.MATHS_LACUNES.skills.push(
     sources: [['TA2', 2, 'Théorème des gendarmes']],
     method: ['TA2', 'Utiliser le théorème des gendarmes'] },
   // ------------------------------------------------------------------ Limites, primitives et intégrales
-  { id: 'int-limite', domain: 'integrales', level: 'tale', label: 'Calculer la limite d\'un quotient à l\'infini', requires: [],
+  { id: 'int-limite', domain: 'integrales', level: 'tale', label: 'Calculer la limite d\'un quotient à l\'infini', requires: [], guess: true,
     uses: ['sui-limite', 'alg-factoriser', 'fra-egales'],
     sources: [['TA3', 1, 'Limite d\'une fonction rationnelle à l\'infini']],
     reminder: {
@@ -744,6 +744,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   { id: 'tri-valeurs', domain: 'trigonometrie', level: '1ere', label: 'Connaître les valeurs remarquables', requires: [], guess: true,
+    typed: 'Saisir la valeur exacte. Pour une racine, écrire par exemple 5√7/3 (touche √ ou « sqrt »).',
     uses: ['geo-trigo', 'geo-coordonnees', 'tri-radian', 'rel-reperer'],
     sources: [['1G1', 1, 'Valeurs remarquables du cercle trigonométrique']],
     reminder: {

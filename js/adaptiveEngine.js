@@ -1487,6 +1487,7 @@ window.MathsAdaptiveEngine = {
    */
   analyzeAnswer(userAnswer, exercise) {
     if (!exercise || userAnswer === null || userAnswer === undefined || exercise.answer === undefined || exercise.answer === null) return { correct: false };
+    if (typeof userAnswer === 'string') userAnswer = userAnswer.replace(/^\s*=\s*/, ''); // « = 12 » vaut « 12 »
     if (exercise.answerType === 'factorisation') return this.checkFactorisation(userAnswer, exercise.answer);
     if (exercise.answerType === 'developpement') return this.checkDeveloppement(userAnswer, exercise.answer);
     if (exercise.answerType === 'equationDroite') return this.checkEquationDroite(userAnswer, exercise.answer);

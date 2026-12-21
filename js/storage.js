@@ -275,6 +275,7 @@ window.MathsStorage = {
         .map(a => Object.assign({ s: a.s, r: a.r }, isTitle(a.t) ? { t: a.t } : {}));
       out.test = { level: src.test.level, scope: src.test.scope, answers, skip: list(src.test.skip, isSkill) };
       if (src.test.more === true) out.test.more = true;
+      if (src.test.done === true) out.test.done = true; // terminé : l'accueil ne propose pas de le reprendre
     }
 
     Object.keys(isObj(src.skills) ? src.skills : {}).slice(0, 600).forEach(id => {

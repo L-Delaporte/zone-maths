@@ -212,7 +212,7 @@ window.MathsLacunesUi = {
   },
 
   continueTest() {
-    this.update((b) => { b.test.more = true; });
+    this.update((b) => { b.test.more = true; delete b.test.done; });
     this.askTest();
   },
 
@@ -241,7 +241,7 @@ window.MathsLacunesUi = {
   },
 
   endTest() {
-    const { test } = this.update((b) => { this.L.merge(b, b.test, this.today()); });
+    const { test } = this.update((b) => { this.L.merge(b, b.test, this.today()); b.test.done = true; });
     if (window.MathsAudio) window.MathsAudio.playCorrect();
     this._level = test.level;
     this.map(test.scope, true);

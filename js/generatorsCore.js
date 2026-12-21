@@ -657,17 +657,33 @@ window.MathsGenerators = {
    * Exercice à réponse saisie d'un chapitre et d'un palier, portant ce titre (destructeur de lacunes) ; null à défaut.
    * Ni les tirages écartés ni l'énoncé retenu n'entrent dans l'historique des énoncés récents.
    */
-  pickByTitle(chapterId, tier, title, tries = 600) {
+  pickByTitle(chapterId, tier, title, { typed = '', tries = 600 } = {}) {
     const prev = this._noRecentSave;
     this._noRecentSave = true;
     try {
       for (let k = 0; k < tries; k++) {
         let q = null;
         try { q = this.generateForChapter(chapterId, tier); } catch (e) { q = null; }
-        if (q && q.title === title && q.type === 'exact') return q;
+        if (!q || q.title !== title) continue;
+        if (typed) q = this._typedFromMcq(q, typed);
+        if (q && q.type === 'exact') return q;
       }
     } finally { this._noRecentSave = prev; }
     return null;
+  },
+
+  /**
+   * QCM dont la bonne réponse est une valeur exacte courte (√3/2, 5π/6, −1/2, 0) : la même question, réponse à saisir.
+   * note remplace la consigne de saisie, identique pour toutes les valeurs : elle ne doit pas trahir la forme de la réponse.
+   */
+  _typedFromMcq(q, note) {
+    const { options, correctIndex, mcq, explanations, answerTex, ...rest } = q;
+    const statement = `${q.statement.replace(/\s*\*Saisir[^*]*\*\s*$/, '')}\n\n*${note}*`;
+    if (q.type === 'exact') return { ...rest, statement };
+    const tex = String((options || [])[correctIndex] || '').replace(/\$/g, '').split('=').pop().trim();
+    if (!/^-?(?:\\frac\{\d*(?:\\sqrt\{\d+\}|\\pi|\d)\}\{\d+\}|\d*(?:\\sqrt\{\d+\}|\\pi|\d))$/.test(tex)) return null;
+    const answer = tex.replace(/\\frac\{(.+)\}\{(\d+)\}$/, '$1/$2').replace(/\\sqrt\{(\d+)\}/, '√$1').replace('\\pi', 'π');
+    return { ...rest, type: 'exact', answer, statement };
   },
 
   _pickRitualCandidate(chapterId, tier = 1, used = null) {

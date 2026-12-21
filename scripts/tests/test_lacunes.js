@@ -118,7 +118,7 @@ if (!errors.length) {
     calls = 0;
     let drawn = 0;
     for (let k = 0; k < 10; k++) {
-      const q = G.withSeed(`lacunes-${title}-${k}`, () => G.pickByTitle(chapter, tier, title));
+      const q = G.withSeed(`lacunes-${title}-${k}`, () => G.pickByTitle(chapter, tier, title, { typed: s.typed }));
       if (!q) continue;
       drawn++;
       // La réponse attendue, tapée telle quelle, doit être acceptée : sinon une bonne réponse deviendrait une lacune
@@ -144,6 +144,17 @@ if (!errors.length) {
 if (!errors.length) {
   const advice = (value, answer, statement = '', more = {}) => !!L.shapeAdvice(value, { type: 'exact', answer, statement, ...more });
   check(advice('e^(6x)', '6') && advice('-5+55i', '(-5;55)') && advice('(12;-12)', '(-12;12)', 'dans l\'ordre croissant'), 'forme : conseil attendu');
+  check(advice('10^-2', '-2') && advice('10⁻²', '-2') && advice('2^(9)', '9') && advice('240π', '240') && advice('240 pi', '240')
+    && advice('40 %', '0,4') && advice('(5;-9)', '(-9;5)', 'sous la forme $(x_1 ; x_2)$ avec $x_1 < x_2$'), 'forme : exposant, π, pourcentage ou ordre');
+  check(!advice('10^-3', '-2') && !advice('250π', '240') && !advice('41 %', '0,4') && !advice('1000', '3'), 'forme : une vraie erreur reste une erreur');
+  const typed = (value, answer) => win.MathsAdaptiveEngine.validateAnswer(value, { type: 'exact', answer, statement: '' });
+  check(typed('= 30', '30') && typed(' =-1/2', '-1/2') && !typed('= 31', '30'), 'signe = devant la réponse');
+  // Valeurs remarquables et fonctions réciproques : réponses à écrire, sans qu'une seule réponse domine
+  ['tri-valeurs', 'ana-reciproques'].forEach((id) => {
+    const seen = {};
+    for (let k = 0; k < 80; k++) { const q = win.MathsGenerators.withSeed(`${id}-${k}`, () => L.question(id)); seen[q.answer] = (seen[q.answer] || 0) + 1; }
+    check(Object.keys(seen).length >= 7 && Math.max(...Object.values(seen)) <= 32 && Object.keys(seen).some((a) => /[√π]/.test(a)), `${id} : réponses trop peu variées ${JSON.stringify(seen)}`);
+  });
   check(!advice('6', '6') && !advice('7', '6') && !advice('π/6', '(1/6;5/6)') && !advice('aucune', '(1;2)')
     && !advice('(12;-12)', '(-12;12)') && !advice('2x', '3x', '', { answerType: 'developpement' }), 'forme : conseil de trop');
 }
@@ -164,6 +175,9 @@ if (!errors.length) {
   check(L.nextSkill(T([['fra-egales', 'ko']])) === 'fra-egales', 'deuxième question sur la même compétence');
   const order = L.repairOrder(T([['fra-quelconques', 'idk'], ['fra-multiples', 'idk'], ['fra-egales', 'idk'], ['fra-meme', 'ok']]));
   check(order.join() === 'fra-egales,fra-multiples,fra-quelconques', `ordre de réparation : ${order.join()}`);
+  // Un prérequis jamais vérifié passe après ; à égalité, la plus ancienne d'abord
+  const next = L.orderOf({ 'fra-produit': { state: 'inconnu' }, 'fra-enchainer': { state: 'lacune' }, 'fra-quotient': { state: 'lacune' }, 'fra-quelconques': { state: 'lacune' } });
+  check(next[0] === 'fra-quelconques', `ordre de réparation, prérequis non vérifié : ${next.join()}`);
   // Pause et reprise : même question après enregistrement
   const saved = T([['fra-quelconques', 'ko'], ['fra-quelconques', 'ok']]);
   check(L.nextSkill(JSON.parse(JSON.stringify(saved))) === L.nextSkill(saved), 'reprise après une pause');

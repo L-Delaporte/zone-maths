@@ -525,9 +525,11 @@ Object.assign(window.MathsApp, {
     const recs = Object.values(book.skills);
     const due = recs.filter(r => r.st === 'reparee' && r.due <= today).length;
     const gaps = recs.filter(r => r.st === 'lacune' || r.st === 'fragile').length;
+    const paused = !!book.test && !book.test.done && book.test.answers.length > 0;
     const s = n => (n > 1 ? 's' : '');
     const [long, short, label] = due
       ? [`${due} réparation${s(due)} à vérifier : deux questions par compétence, pour voir si c'est retenu.`, `${due} réparation${s(due)} à vérifier`, 'Vérifier']
+      : paused ? ['Ton test est en pause : reprends-le là où il s\'est arrêté.', 'Un test est en pause', 'Reprendre']
       : gaps ? [`${gaps} compétence${s(gaps)} à réparer. Une à la fois, en commençant par la plus utile.`, `${gaps} compétence${s(gaps)} à réparer`, 'Continuer']
         : ['De la 5e aux études supérieures : trouve en quelques questions ce qui te manque des années précédentes, puis répare-le.', 'Trouver et réparer ce qui te manque', 'Commencer'];
     const set = (el, text) => { if (el) el.textContent = text; };

@@ -15,6 +15,7 @@
  *   method   : [chapitre, début du titre de la méthode du cours], montrée au début d'une réparation
  *   reminder : { example, steps }, au format des méthodes ; écrit ici quand le cours n'a pas de méthode dédiée
  *   guess    : true si la réponse peut se deviner parmi quelques nombres (deux réussites exigées)
+ *   typed    : consigne de saisie ; les exercices à choix de ces titres sont posés avec une réponse à écrire
  *
  * Un domaine : label, icon, cycle (college, lycee ou superieur) ; only : classes à qui il est proposé (option), à défaut toutes.
  */
