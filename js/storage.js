@@ -265,17 +265,26 @@ window.MathsStorage = {
     const isDay = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
     const isResult = v => ['ok', 'ko', 'idk'].includes(v);
     const isTitle = v => typeof v === 'string' && v.length <= 200 && !/[<>"`]/.test(v);
+    // Question ratée à revoir : palier, graine, réponse attendue, réponse donnée (échappée à l'affichage)
+    const isText = (v, max) => typeof v === 'string' && v.length <= max;
+    const answersOf = v => (Array.isArray(v) ? v : [])
+      .filter(a => isObj(a) && isSkill(a.s) && isResult(a.r)).slice(0, 60)
+      .map(a => Object.assign({ s: a.s, r: a.r }, isTitle(a.t) ? { t: a.t } : {},
+        isTitle(a.t) && [1, 2, 3, 4].includes(a.n) && isText(a.k, 12) && /^[0-9a-z]+$/.test(a.k) && isText(a.e, 120) ? { n: a.n, k: a.k, e: a.e } : {},
+        isText(a.v, 80) ? { v: a.v } : {}));
     const list = (v, ok) => (Array.isArray(v) ? [...new Set(v.filter(ok))].slice(0, 600) : []);
     const out = { skills: {}, won: list(src.won, isSkill), domains: list(src.domains, isWord) };
     if (isLevel(src.level)) out.level = src.level;
 
     if (isObj(src.test) && isLevel(src.test.level) && isWord(src.test.scope)) {
-      const answers = (Array.isArray(src.test.answers) ? src.test.answers : [])
-        .filter(a => isObj(a) && isSkill(a.s) && isResult(a.r)).slice(0, 60)
-        .map(a => Object.assign({ s: a.s, r: a.r }, isTitle(a.t) ? { t: a.t } : {}));
-      out.test = { level: src.test.level, scope: src.test.scope, answers, skip: list(src.test.skip, isSkill) };
+      out.test = { level: src.test.level, scope: src.test.scope, answers: answersOf(src.test.answers), skip: list(src.test.skip, isSkill) };
       if (src.test.more === true) out.test.more = true;
       if (src.test.done === true) out.test.done = true; // terminé : l'accueil ne propose pas de le reprendre
+    }
+
+    if (isObj(src.review) && isLevel(src.review.level) && isWord(src.review.scope)) {
+      const items = answersOf(src.review.items).filter(a => a.k);
+      if (items.length) out.review = { level: src.review.level, scope: src.review.scope, items };
     }
 
     Object.keys(isObj(src.skills) ? src.skills : {}).slice(0, 600).forEach(id => {

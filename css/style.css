@@ -11131,6 +11131,12 @@ html:not([data-simple]) .lac-hero .lac-title { max-width: calc(100% - 330px); }
 .lac-dot.is-ok { background: var(--success); border-color: var(--success); }
 .lac-dot.is-ko { background: var(--warning); border-color: var(--warning); }
 .lac-statement { overflow-x: auto; }
+.lac-calc { margin: 0 0 -0.4rem; font-size: 0.88rem; font-weight: 700; color: var(--text-muted); }
+.lac-review { display: flex; flex-direction: column; gap: 0.6rem; padding: 1rem 1.15rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); }
+.lac-review h4 { margin: 0; font-size: 1rem; line-height: 1.35; color: var(--text-main); }
+.lac-review h4 small { margin-left: 0.4rem; font-weight: 600; color: var(--text-muted); }
+.lac-review summary { cursor: pointer; font-weight: 700; padding: 0.6rem 0; color: var(--primary-text); }
+.lac-review details { overflow-x: auto; }
 .lac-form { display: flex; flex-direction: column; gap: 0.75rem; }
 .lac-form .input-tip { margin: 0; }
 .lac-help details { margin-top: 0.5rem; }

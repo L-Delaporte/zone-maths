@@ -128,13 +128,14 @@ L'élève (de la 5e à la L3, aux concours et aux prépas) donne sa classe, le s
 | `data.lacunes` (`_normalizeLacunes`, `js/storage.js`) | test en cours, acquis, réparations, lacunes détruites |
 | `scripts/tests/test_lacunes.js` | carte, tirage de chaque titre, règles, effet sur les chapitres, 30 000 élèves simulés (`--details`) |
 
-- **Compétence** : `id` (définitif, il est dans la progression des élèves), `domain`, `level`, `label`, `requires`, `sources` (`[chapitre, palier, ...titres]`), puis `method` (`[chapitre, début du titre]`) ou `reminder` (`{ example, steps }`), `guess?`.
+- **Compétence** : `id` (définitif, il est dans la progression des élèves), `domain`, `level`, `label`, `requires`, `sources` (`[chapitre, palier, ...titres]`), puis `method` (`[chapitre, début du titre]`) ou `reminder` (`{ example, steps }`), `guess?`, `calc?` (calculatrice permise, affiché à chaque question), `typed?` (consigne de saisie : les QCM de ces titres deviennent des réponses à écrire).
 - **`requires`** : seulement ce que l'exercice fait réellement utiliser. Réussir la compétence suffit à en déduire que ses prérequis sont acquis.
 - **`uses?`** : compétences utiles, mais qu'une réussite ne prouve pas ; aucune déduction. Si une réparation bloque, celle que le carnet signale comme lacune ou fragile est proposée.
 - **`sources`** : titres d'exercices générés à réponse saisie. Renommer un exercice cité ici fait échouer `test_lacunes.js`.
 - **Ce qui compte dans les chapitres** : seulement les questions faites seul d'une réparation, justes ou fausses (`recordRepairAnswer`, même règle que l'entraînement par `recordTrace`). Le test, les questions guidées et les contrôles ne comptent pas.
 - **Classes** (`CLASSES`, `AS`, `js/lacunesEngine.js`) : chaque classe reprend les acquis des niveaux précédents. Les 1res tronc commun et techno sont traitées comme la 1re, le CRPE revoit le collège, la prépa santé, le PASS et le véto vont jusqu'à la Terminale, le CAPES jusqu'à la L2. À partir de la 1re, les domaines sont rangés par cycle, avec un bilan par cycle.
 - **Option** (`only` d'un domaine) : « Maths expertes » n'est proposé qu'en L1, L2, L3 et CAPES, jamais dans un bilan.
+- **Questions ratées** (`review`) : la sauvegarde garde la graine du tirage, pas l'énoncé ; `replay` retrouve la question, ou l'ignore si le générateur a changé depuis.
 - **Seuils** (`MAX_DOMAIN`, `MAX_MORE`, `MAX_ALL`, `NEEDED`, `WINDOW`, `DELAYS`) : en tête de `js/lacunesEngine.js`.
 
 ## Médailles des badges

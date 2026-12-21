@@ -176,7 +176,7 @@ window.MATHS_LACUNES.skills.push(
         '**Vérifier** : un coefficient supérieur à $1$ est une hausse, un coefficient inférieur à $1$ est une baisse.'
       ]
     } },
-  { id: 'evo-appliquer', domain: 'evolutions', level: '2nde', label: 'Calculer une valeur après une évolution', requires: ['pro-evolution'],
+  { id: 'evo-appliquer', domain: 'evolutions', level: '2nde', label: 'Calculer une valeur après une évolution', requires: ['pro-evolution'], calc: true,
     uses: ['evo-coefficient', 'dec-produit'],
     sources: [['2N5', 2, 'Valeur après évolution']],
     reminder: {
@@ -187,11 +187,11 @@ window.MATHS_LACUNES.skills.push(
         '**Vérifier** : après une hausse, la valeur est plus grande ; après une baisse, elle est plus petite.'
       ]
     } },
-  { id: 'evo-taux', domain: 'evolutions', level: '2nde', label: 'Calculer un taux d\'évolution', requires: [],
+  { id: 'evo-taux', domain: 'evolutions', level: '2nde', label: 'Calculer un taux d\'évolution', requires: [], calc: true,
     uses: ['evo-proportion', 'rel-soustraction', 'dec-division'],
     sources: [['2N5', 2, 'Taux d\'évolution']],
     method: ['2N5', 'Calculer un taux d\'évolution'] },
-  { id: 'evo-retrouver', domain: 'evolutions', level: '2nde', label: 'Retrouver la valeur de départ', requires: ['evo-coefficient'],
+  { id: 'evo-retrouver', domain: 'evolutions', level: '2nde', label: 'Retrouver la valeur de départ', requires: ['evo-coefficient'], calc: true,
     uses: ['dec-par-decimal', 'evo-appliquer', 'lit-equation'],
     sources: [['2N5', 2, 'Valeur avant évolution']],
     reminder: {
@@ -782,7 +782,7 @@ window.MATHS_LACUNES.skills.push(
       ]
     } },
   // ------------------------------------------------------------------ Probabilités, statistiques et dénombrement
-  { id: 'sto-moyenne', domain: 'stochastique', level: '2nde', label: 'Calculer une moyenne pondérée', requires: ['sta-moyenne'],
+  { id: 'sto-moyenne', domain: 'stochastique', level: '2nde', label: 'Calculer une moyenne pondérée', requires: ['sta-moyenne'], calc: true,
     uses: ['dec-produit', 'dec-priorites', 'dec-arrondir'],
     sources: [['2S1', 1, 'Moyenne pondérée']],
     reminder: {
@@ -804,7 +804,7 @@ window.MATHS_LACUNES.skills.push(
         '**Dans l\'autre sens** : $P(A \\cap B) = P(A) + P(B) - P(A \\cup B)$.'
       ]
     } },
-  { id: 'sto-tableau', domain: 'stochastique', level: '2nde', label: 'Lire une probabilité dans un tableau croisé', requires: ['pbb-simple'],
+  { id: 'sto-tableau', domain: 'stochastique', level: '2nde', label: 'Lire une probabilité dans un tableau croisé', requires: ['pbb-simple'], calc: true,
     uses: ['sta-frequence', 'fra-egales'],
     sources: [['2S2', 2, 'Tableau croisé et probabilité conditionnelle']],
     reminder: {
@@ -881,7 +881,7 @@ window.MATHS_LACUNES.skills.push(
         '**Vérifier** : une variance n\'est jamais négative, même si $a$ l\'est. L\'écart type, lui, est $\\sqrt{36} = 6$.'
       ]
     } },
-  { id: 'sto-combinaisons', domain: 'stochastique', level: 'tale', label: 'Calculer un coefficient binomial', requires: [],
+  { id: 'sto-combinaisons', domain: 'stochastique', level: 'tale', label: 'Calculer un coefficient binomial', requires: [], calc: true,
     uses: ['sto-listes', 'fra-egales', 'dec-euclide'],
     sources: [['TS1', 1, 'Coefficients binomiaux'], ['TS3', 1, 'Combinaisons']],
     reminder: {
@@ -892,7 +892,7 @@ window.MATHS_LACUNES.skills.push(
         '**Autre lecture** : c\'est aussi le nombre de chemins menant à $3$ succès dans un arbre de $7$ épreuves.'
       ]
     } },
-  { id: 'sto-binomiale', domain: 'stochastique', level: 'tale', label: 'Calculer une probabilité binomiale', requires: ['sto-combinaisons'],
+  { id: 'sto-binomiale', domain: 'stochastique', level: 'tale', label: 'Calculer une probabilité binomiale', requires: ['sto-combinaisons'], calc: true,
     uses: ['sto-arbre', 'alg-puissances', 'dec-produit', 'dec-arrondir'],
     sources: [['TS1', 2, 'Probabilité avec la loi binomiale']],
     reminder: {
@@ -903,7 +903,7 @@ window.MATHS_LACUNES.skills.push(
         '**Calculer** : $P(X = 3) = 4 \\times 0{,}125 \\times 0{,}5 = 0{,}25$. Les exposants $3$ et $1$ ont pour somme $n = 4$.'
       ]
     } },
-  { id: 'sto-listes', domain: 'stochastique', level: 'tale', label: 'Compter des listes ordonnées', requires: [],
+  { id: 'sto-listes', domain: 'stochastique', level: 'tale', label: 'Compter des listes ordonnées', requires: [], calc: true,
     uses: ['rel-carres', 'dec-priorites', 'pbb-simple'],
     sources: [['TS3', 1, 'Listes avec répétition (k-uplets)', 'Arrangements']],
     reminder: {

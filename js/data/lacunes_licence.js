@@ -399,7 +399,7 @@ window.MATHS_LACUNES.skills.push(
     sources: [['L2-SYM', 2, 'Réduction de Gauss d\'une forme quadratique']],
     method: ['L2-SYM', 'Réduire une forme quadratique par la méthode de Gauss'] },
   // ------------------------------------------------------------------ Dénombrement et probabilités
-  { id: 'prb-parties', domain: 'denombrement', level: 'L1', label: 'Compter des parties d\'un ensemble', requires: ['sto-combinaisons'],
+  { id: 'prb-parties', domain: 'denombrement', level: 'L1', label: 'Compter des parties d\'un ensemble', requires: ['sto-combinaisons'], calc: true,
     uses: ['prb-listes', 'fra-egales'],
     sources: [['L1-LOG', 2, 'Choix d\'un comité (combinaisons)', 'Nombre de parties à p éléments']],
     reminder: {
@@ -410,7 +410,7 @@ window.MATHS_LACUNES.skills.push(
         '**Calculer** : $\\dbinom{8}{3} = \\dfrac{8 \\times 7 \\times 6}{3 \\times 2 \\times 1} = 56$. En tout, l\'ensemble a $2^8 = 256$ parties.'
       ]
     } },
-  { id: 'prb-listes', domain: 'denombrement', level: 'L1', label: 'Compter des listes et des applications', requires: [],
+  { id: 'prb-listes', domain: 'denombrement', level: 'L1', label: 'Compter des listes et des applications', requires: [], calc: true,
     uses: ['sto-listes', 'alg-puissances'],
     sources: [['L1-LOG', 2, 'Nombre de listes avec répétitions', 'Nombre d\'applications entre ensembles finis']],
     reminder: {
@@ -421,7 +421,7 @@ window.MATHS_LACUNES.skills.push(
         '**À retenir** : c\'est $|F|^{|E|}$, comme pour les listes avec répétition. Le nombre de choix est en bas, le nombre d\'étapes en exposant.'
       ]
     } },
-  { id: 'prb-arrangements', domain: 'denombrement', level: 'L1', label: 'Compter des arrangements et des injections', requires: [],
+  { id: 'prb-arrangements', domain: 'denombrement', level: 'L1', label: 'Compter des arrangements et des injections', requires: [], calc: true,
     uses: ['sto-listes', 'sto-combinaisons', 'prb-listes'],
     sources: [['L1-LOG', 2, 'Listes sans répétition (arrangements)', 'Nombre d\'injections entre ensembles finis']],
     reminder: {
@@ -432,7 +432,7 @@ window.MATHS_LACUNES.skills.push(
         '**À retenir** : il y a $\\dfrac{n!}{(n - p)!}$ arrangements de $p$ éléments parmi $n$. Une injection est aussi un choix ordonné d\'images distinctes.'
       ]
     } },
-  { id: 'prb-geometrique', domain: 'denombrement', level: 'L2', label: 'Utiliser une loi géométrique', requires: [],
+  { id: 'prb-geometrique', domain: 'denombrement', level: 'L2', label: 'Utiliser une loi géométrique', requires: [], calc: true,
     uses: ['sto-binomiale', 'sto-arbre', 'fra-produit', 'alg-puissances'],
     sources: [['L2-PRB', 1, 'Probabilité pour une loi géométrique']],
     reminder: {
@@ -443,7 +443,7 @@ window.MATHS_LACUNES.skills.push(
         '**Calculer** : $\\left(\\dfrac{5}{6}\\right)^2 \\times \\dfrac{1}{6} = \\dfrac{25}{216}$.'
       ]
     } },
-  { id: 'prb-binomiale', domain: 'denombrement', level: 'L2', label: 'Calculer l\'espérance ou la variance d\'une loi binomiale', requires: [],
+  { id: 'prb-binomiale', domain: 'denombrement', level: 'L2', label: 'Calculer l\'espérance ou la variance d\'une loi binomiale', requires: [], calc: true,
     uses: ['sto-binomiale', 'sto-esperance', 'sto-variance', 'dec-produit'],
     sources: [['L2-PRB', 2, 'Loi binomiale : espérance et variance']],
     reminder: {

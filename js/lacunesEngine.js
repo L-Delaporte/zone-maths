@@ -4,11 +4,13 @@
  *
  * Un test est un objet simple, enregistrable tel quel :
  *   { level, scope, answers: [{ s: compétence, r: 'ok' | 'ko' | 'idk', t: titre de l'exercice }] }
+ * Une question ratée garde aussi de quoi la revoir : n (palier), k (graine du tirage), e (réponse attendue), v (réponse donnée).
  * Tout le reste (état de chaque compétence, question suivante) s'en déduit : une pause ne perd rien.
- * Facultatifs : skip (compétences déjà connues, à ne pas reposer), more (l'élève a choisi « Continuer »).
+ * Facultatifs : skip (compétences déjà connues, à ne pas reposer), more (l'élève a choisi « Continuer »), done (terminé).
  *
  * Le carnet (« book », data.lacunes dans js/storage.js) garde le résultat des tests, les réparations et les contrôles :
- *   { level, test, skills: { id: { st, ded, at, rep, stage, due, ck } }, won: [ids], domains: [ids] }
+ *   { level, test, review, skills: { id: { st, ded, at, rep, stage, due, ck } }, won: [ids], domains: [ids] }
+ *   review : questions ratées du dernier test terminé { level, scope, items: [réponses] }
  *   st : acquis, fragile, lacune, reparee (contrôles en cours), detruite ; ded : déduit, jamais testé
  *   rep : réparation en cours { step: 'rappel' | 'guide' | 'seul', last: [1, 0…] }
  *   stage, due, ck : rang, date (AAAA-MM-JJ) et réponses du prochain contrôle
@@ -24,10 +26,10 @@ window.MathsLacunes = {
     superieur: ['L1', 'L2', 'L3', 'capes', 'crpe', 'sante', 'pass', 'veto']
   },
   AS: { '1tc': '1ere', '1techno': '1ere', crpe: '2nde', sante: 'L1', pass: 'L1', veto: 'L1', capes: 'L3' },
-  MAX_DOMAIN: 10,
+  MAX_DOMAIN: 15,
   MAX_ALL: 25,
   /** Plafond d'un domaine après « Continuer ». */
-  MAX_MORE: 15,
+  MAX_MORE: 20,
   /** Contrôles d'une réparation : jours depuis la réparation, puis depuis le contrôle précédent (J+3, J+10, J+30). */
   DELAYS: [3, 7, 20],
   /** Réparation réussie : NEEDED réussites parmi les WINDOW dernières questions faites seul. */
@@ -139,7 +141,7 @@ window.MathsLacunes = {
     return test.more ? this.MAX_MORE : this.MAX_DOMAIN;
   },
 
-  /** Test d'un domaine arrêté à 10 questions alors qu'il restait à vérifier : « Continuer » est proposé. */
+  /** Test d'un domaine arrêté à MAX_DOMAIN questions alors qu'il restait à vérifier : « Continuer » est proposé. */
   canContinue(test) {
     return !this.isWide(test.scope) && !test.more && test.answers.length >= this.MAX_DOMAIN
       && !!this.nextSkill(Object.assign({}, test, { more: true }));
@@ -405,9 +407,41 @@ window.MathsLacunes = {
     const all = skill.sources.flatMap(([chapter, tier, ...titles]) => titles.map((title) => ({ chapter, tier, title })));
     const order = all.map((x) => [asked.has(x.title) ? 1 : 0, Math.random(), x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
     for (const [, , x] of order) {
-      const q = window.MathsGenerators.pickByTitle(x.chapter, x.tier, x.title, { typed: skill.typed });
-      if (q) return q;
+      const seed = Math.floor(Math.random() * 1e12).toString(36);
+      const q = this._draw(skill, x, seed);
+      if (q) return Object.assign(q, { replay: { n: x.tier, k: seed, e: String(q.answer) } });
     }
     return null;
+  },
+
+  /** Même graine, même exercice : l'historique personnel des énoncés ne doit donc pas entrer en jeu. */
+  _draw(skill, { chapter, tier, title }, seed) {
+    const G = window.MathsGenerators;
+    const shared = G._sharedHistory;
+    G._sharedHistory = [];
+    try {
+      return G.withSeed(seed, () => G.pickByTitle(chapter, tier, title, { typed: skill.typed }));
+    } finally { G._sharedHistory = shared; }
+  },
+
+  /** Réponse à garder dans le test ; ratée, elle emporte de quoi revoir la question. */
+  record(skillId, r, q, value) {
+    const a = { s: skillId, r, t: q.title };
+    if (r === 'ok' || q.replay.e.length > 120) return a;
+    return Object.assign(a, q.replay, r === 'ko' ? { v: String(value).trim().slice(0, 80) } : {});
+  },
+
+  /** Questions ratées d'un test, dans l'ordre où elles ont été posées ; null s'il n'y en a pas. */
+  reviewOf(test) {
+    const items = test.answers.filter((a) => a.k);
+    return items.length ? { level: test.level, scope: test.scope, items } : null;
+  },
+
+  /** Retrouve une question ratée ; null si les exercices du site ont changé depuis. */
+  replay(item) {
+    const skill = this.skill(item.s);
+    const source = skill && skill.sources.find(([, tier, ...titles]) => tier === item.n && titles.includes(item.t));
+    const q = source && this._draw(skill, { chapter: source[0], tier: item.n, title: item.t }, item.k);
+    return q && String(q.answer) === item.e ? q : null;
   }
 };

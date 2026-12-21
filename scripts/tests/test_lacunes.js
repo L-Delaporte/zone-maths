@@ -159,6 +159,29 @@ if (!errors.length) {
     && !advice('(12;-12)', '(-12;12)') && !advice('2x', '3x', '', { answerType: 'developpement' }), 'forme : conseil de trop');
 }
 
+// --------------------------------------------------------------------------- Calculatrice et questions ratées
+if (!errors.length) {
+  const G = win.MathsGenerators;
+  map.skills.forEach((s) => {
+    for (let k = 0; k < 12; k++) {
+      const q = G.withSeed(`calc-${s.id}-${k}`, () => L.question(s.id));
+      if (!s.calc) check(!/\\approx|≈/.test(q.solution), `${s.id} : valeur approchée sans calculatrice permise (${q.title})`);
+      if (k > 2) continue;
+      // Retrouvée à l'identique après la sauvegarde, même si l'élève a fait d'autres exercices entre-temps
+      const a = L.record(s.id, 'ko', q, ' <b>12</b> ');
+      check(a.v === '<b>12</b>' && a.k, `${s.id} : question ratée non gardée (${q.answer})`);
+      G._recentGeneratedStatements = { [q.chapterId]: [G._statementKey(q.statement)] };
+      const again = L.replay(JSON.parse(JSON.stringify(a)));
+      check(again && again.statement === q.statement && again.solution === q.solution, `${s.id} : question ratée introuvable (${q.title})`);
+      check(L.replay({ ...a, e: 'autre' }) === null, `${s.id} : une question modifiée depuis ne doit pas s'afficher`);
+    }
+  });
+  G._recentGeneratedStatements = {};
+  const q = L.question('fra-egales');
+  check(!L.record('fra-egales', 'ok', q, '1').k && !('v' in L.record('fra-egales', 'idk', q, null)), 'question réussie ou « Je ne sais pas » : rien de trop dans la sauvegarde');
+  check(L.reviewOf({ level: '4eme', scope: 'fractions', answers: [{ s: 'fra-egales', r: 'ok' }] }) === null, 'aucune question ratée à revoir');
+}
+
 // --------------------------------------------------------------------------- Règles du test
 if (!errors.length) {
   const T = (answers, scope = 'fractions', level = '3eme') => ({ level, scope, answers: answers.map(([s, r]) => ({ s, r })) });
@@ -269,18 +292,19 @@ if (!errors.length) {
   ['ok', 'ok'].forEach((r) => L.checkAnswer(full, 'fra-egales', r, day, '4eme'));
   same('domaine remis à niveau', full.domains, ['fractions']);
 
-  // « Continuer » : 15 questions au plus, en commençant par la compétence en suspens
-  const long = { level: '2nde', scope: 'donnees', answers: [], skip: [] };
+  // « Continuer » : MAX_MORE questions au plus, en commençant par la compétence en suspens
+  const long = { level: '2nde', scope: 'litteral', answers: [], skip: [] };
   const step = (r) => { const s = L.nextSkill(long); if (s) long.answers.push({ s, r }); return s; };
-  while (long.answers.length < L.MAX_DOMAIN && step(long.answers.length % 3 === 0 || long.answers.length === L.MAX_DOMAIN - 1 ? 'ko' : 'ok'));
-  check(long.answers.length === L.MAX_DOMAIN && L.nextSkill(long) === null, 'arrêt à 10 questions');
+  // Trois questions par compétence ; la dernière avant l'arrêt est une première erreur, donc en suspens
+  while (long.answers.length < L.MAX_DOMAIN && step(long.answers.length % 3 === 2 ? 'ko' : 'ok'));
+  check(long.answers.length === L.MAX_DOMAIN && L.nextSkill(long) === null, `arrêt à ${L.MAX_DOMAIN} questions`);
   check(L.canContinue(long), '« Continuer » proposé');
   const pending = long.answers.map((a) => a.s).find((id) => L._verdict(id, long.answers) === 'encore');
   check(pending && L.states(long)[pending].state === 'fragile', 'compétence en suspens : fragile à l\'arrêt');
   long.more = true;
   check(L.nextSkill(long) === pending && L.states(long)[pending].state === 'encore', '« Continuer » reprend la compétence en suspens');
   while (step('ko'));
-  check(long.answers.length <= L.MAX_MORE && !L.canContinue(long), '« Continuer » s\'arrête à 15');
+  check(long.answers.length <= L.MAX_MORE && !L.canContinue(long), '« Continuer » s\'arrête à MAX_MORE');
   // Nouveau test : une déduction lève une ancienne lacune, sauf si sa réparation est commencée
   ['lacune', 'repare'].forEach((kind) => {
     const b = newBook();
@@ -304,6 +328,12 @@ if (!errors.length) {
   run('js/adaptiveEngine.js');
   const S = win.MathsStorage;
   const E = win.MathsAdaptiveEngine;
+  // Questions ratées : gardées par la sauvegarde, champs douteux retirés
+  const miss = { s: 'fra-egales', r: 'ko', t: 'Fractions égales', n: 2, k: 'a1b2', e: '30', v: '29' };
+  S.updateLacunes((b) => { b.review = { level: '4eme', scope: 'fractions', items: [miss, { ...miss, k: '<img>' }, { ...miss, n: 9 }] }; });
+  S._cache = null;
+  check(JSON.stringify(S.normalize(JSON.parse(JSON.stringify(S.load()))).lacunes.review.items) === JSON.stringify([miss]), 'questions ratées : sauvegarde');
+  S.updateLacunes((b) => { delete b.review; });
   const exo = { id: 'x-gen-1', type: 'exact', answer: '7', statement: 'Q', solution: 's', tier: 1, chapterId: '5N3' };
   const sequence = [1, 0, 1, 1, 1, 0, 1, 1]; // 6 sur 8 : le palier 1 est validé à la dernière
   const fields = (id) => { const p = S.getChapterProgress(id); return JSON.stringify([p.validatedTiers, p.mastery, p.tierWindows, p.tierMarks, p.currentTier]); };

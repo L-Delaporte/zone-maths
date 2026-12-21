@@ -15,6 +15,7 @@
  *   method   : [chapitre, début du titre de la méthode du cours], montrée au début d'une réparation
  *   reminder : { example, steps }, au format des méthodes ; écrit ici quand le cours n'a pas de méthode dédiée
  *   guess    : true si la réponse peut se deviner parmi quelques nombres (deux réussites exigées)
+ *   calc     : true si la calculatrice est permise (calcul lourd, qui n'est pas ce qu'on évalue)
  *   typed    : consigne de saisie ; les exercices à choix de ces titres sont posés avec une réponse à écrire
  *
  * Un domaine : label, icon, cycle (college, lycee ou superieur) ; only : classes à qui il est proposé (option), à défaut toutes.
@@ -325,7 +326,7 @@ window.MATHS_LACUNES.skills.push(
         '**Attention** : on multiplie, on n\'ajoute pas. Passer de $4$ à $12$ en ajoutant $8$ ne permet pas d\'ajouter $8$ € au prix.'
       ]
     } },
-  { id: 'pro-unite', domain: 'proportion', level: '6eme', label: 'Passer par l\'unité', requires: [],
+  { id: 'pro-unite', domain: 'proportion', level: '6eme', label: 'Passer par l\'unité', requires: [], calc: true,
     uses: ['dec-division', 'dec-produit', 'pro-tableau'],
     sources: [['6P1', 2, 'Passage à l\'unité']],
     method: ['6P1', 'Le retour à l\'unité'] },
@@ -359,7 +360,7 @@ window.MATHS_LACUNES.skills.push(
     method: ['4P1', 'Partager une somme'] },
 
   // ------------------------------------------------------------------ Fonctions, statistiques et probabilités
-  { id: 'sta-moyenne', domain: 'donnees', level: '5eme', label: 'Calculer une moyenne', requires: [],
+  { id: 'sta-moyenne', domain: 'donnees', level: '5eme', label: 'Calculer une moyenne', requires: [], calc: true,
     uses: ['dec-addition', 'dec-division'],
     sources: [['5D1', 2, 'Calculer une moyenne']],
     method: ['5D1', 'Calculer une moyenne simple'] },
@@ -427,7 +428,7 @@ window.MATHS_LACUNES.skills.push(
     uses: ['dec-produit', 'dec-division'],
     sources: [['5G7', 1, 'Aire d\'un triangle']],
     method: ['5G4', 'Calculer l\'aire d\'un triangle'] },
-  { id: 'mes-disque', domain: 'mesures', level: '5eme', label: 'Calculer l\'aire d\'un disque', requires: ['dec-arrondir', 'rel-carres'],
+  { id: 'mes-disque', domain: 'mesures', level: '5eme', label: 'Calculer l\'aire d\'un disque', requires: ['dec-arrondir', 'rel-carres'], calc: true,
     uses: ['dec-produit', 'mes-aire'],
     sources: [['5G7', 1, 'Aire d\'un disque (valeur arrondie)']],
     method: ['5G6', 'Calculer l\'aire d\'un disque'] },
@@ -467,19 +468,19 @@ window.MATHS_LACUNES.skills.push(
     uses: ['geo-paralleles', 'geo-somme'],
     sources: [['5G5', 1, 'Angles consécutifs d\'un parallélogramme', 'Diagonales du parallélogramme (moitié)']],
     method: ['5G5', 'Calculer des longueurs'] },
-  { id: 'geo-pythagore', domain: 'geometrie', level: '4eme', label: 'Utiliser le théorème de Pythagore', requires: ['rel-racine'],
-    uses: ['lit-inconnu', 'dec-addition'],
+  { id: 'geo-pythagore', domain: 'geometrie', level: '4eme', label: 'Utiliser le théorème de Pythagore', requires: [], calc: true,
+    uses: ['rel-racine', 'lit-inconnu', 'dec-addition'],
     sources: [['4G1', 2, 'Calcul de l\'hypoténuse', 'Côté de l\'angle droit connaissant l\'hypoténuse']],
     method: ['4G1', 'Modèle de rédaction : Calculer l\'hypoténuse'] },
   { id: 'geo-thales', domain: 'geometrie', level: '4eme', label: 'Utiliser le théorème de Thalès', requires: ['pro-quatrieme'],
     uses: ['pro-unite', 'lit-inconnu'],
     sources: [['4G2', 1, 'Théorème de Thalès : longueur du segment parallèle'], ['4G2', 2, 'Théorème de Thalès : produit en croix']],
     method: ['4G2', 'Calculer des longueurs avec le théorème'] },
-  { id: 'geo-trigo', domain: 'geometrie', level: '3eme', label: 'Calculer une longueur avec cos, sin ou tan', requires: ['dec-arrondir'],
+  { id: 'geo-trigo', domain: 'geometrie', level: '3eme', label: 'Calculer une longueur avec cos, sin ou tan', requires: ['dec-arrondir'], calc: true,
     uses: ['pro-quatrieme', 'lit-inconnu'],
     sources: [['G2', 2, 'Calcul d\'une longueur avec cos, sin ou tan']],
     method: ['G2', 'Modèle de rédaction (brevet) : Calculer une longueur'] },
-  { id: 'geo-trigo-angle', domain: 'geometrie', level: '3eme', label: 'Calculer un angle avec cos, sin ou tan', requires: ['dec-arrondir'],
+  { id: 'geo-trigo-angle', domain: 'geometrie', level: '3eme', label: 'Calculer un angle avec cos, sin ou tan', requires: ['dec-arrondir'], calc: true,
     uses: ['fra-decimal', 'geo-somme'],
     sources: [['G2', 2, 'Calcul d\'un angle avec Arccos, Arcsin ou Arctan']],
     method: ['G2', 'Modèle de rédaction (brevet) : Calculer un angle'] },

@@ -158,10 +158,12 @@ window.MathsLacunesUi = {
     const seen = Object.values(st).some((x) => x.rec);
     return `
       <p class="lac-text">Choisis un domaine, ou fais un bilan. Ni note, ni chronomètre, et rien ne compte dans tes chapitres. Réponds sans aide ; si tu ne sais pas, dis-le : c'est plus utile que de deviner.</p>
+      <p class="lac-text">✏️ Prends une feuille et un crayon pour poser tes calculs. Chaque question indique si la calculatrice est permise.</p>
       ${groups}
       <div class="lac-actions">
         ${wide ? '' : bilan(cycles[0])}
         ${seen ? this.btn('Voir tous mes acquis', 'map', ['tout'], 'btn-secondary') : ''}
+        ${this._reviewBtn(book)}
       </div>`;
   },
 
@@ -230,8 +232,8 @@ window.MathsLacunesUi = {
         asked: test,
         feedback: false,
         pause: true,
-        onAnswer: (r, q) => {
-          this.update((b) => { b.test.answers.push({ s: id, r, t: q.title }); });
+        onAnswer: (r, q, value) => {
+          this.update((b) => { b.test.answers.push(L.record(id, r, q, value)); });
           this.askTest();
         }
       });
@@ -241,11 +243,47 @@ window.MathsLacunesUi = {
   },
 
   endTest() {
-    const { test } = this.update((b) => { this.L.merge(b, b.test, this.today()); b.test.done = true; });
+    const { test } = this.update((b) => { 
+      this.L.merge(b, b.test, this.today());
+      b.test.done = true;
+      b.review = this.L.reviewOf(b.test);
+      if (!b.review) delete b.review;
+    });
     if (window.MathsAudio) window.MathsAudio.playCorrect();
     this._level = test.level;
     this.map(test.scope, true);
     window.MathsBadges.check();
+  },
+
+  // ------------------------------------------------------------------ Questions ratées du dernier test
+  _reviewBtn(book) {
+    const n = book.review ? book.review.items.length : 0;
+    return n ? this.btn(n > 1 ? `Revoir mes ${n} questions ratées` : 'Revoir ma question ratée', 'review', [], 'btn-secondary') : '';
+  },
+
+  review() {
+    const { L } = this;
+    const { review, test } = this.book();
+    if (!review) return this.home();
+    const back = test && test.done ? ['map', [test.scope, true]] : ['home', []];
+    const items = review.items.filter((a) => L.skill(a.s));
+    this.load([...new Set(items.flatMap((a) => L.chaptersOf(a.s)))], ['exercices'], () => {
+      const cards = items.map((a) => [a, L.replay(a)]).filter(([, q]) => q).map(([a, q], i) => `
+        <section class="lac-review" aria-labelledby="lac-review-${i}">
+          <h4 id="lac-review-${i}">${this.label(a.s)} <small>${this.levelLabel(L.skill(a.s).level)}</small></h4>
+          <div class="exo-body lac-statement">${this.html(q.statement)}</div>
+          <p class="lac-text">${a.r === 'idk' ? 'Tu as répondu « Je ne sais pas ».' : `Ta réponse : <strong>${this.esc(a.v || '')}</strong>`}</p>
+          <details><summary>Voir la correction</summary>
+            <div class="feedback-solution-body">${this.html(window.MathsAdaptiveEngine.formatSolutionWithInitialExpr(q.statement, q.solution))}</div></details>
+        </section>`);
+      this.show(`<p class="lac-kicker">${this.domain(review.scope).label} · ${this.levelLabel(review.level)}</p>
+        <h3 class="lac-title">Mes questions ratées</h3>
+        <p class="lac-text">${cards.length ? 'Refais chaque question sur ta feuille avant d\'ouvrir la correction. Une erreur isolée n\'est pas forcément une lacune.'
+          : 'Les exercices du site ont changé depuis ce test : ces questions ne peuvent plus être affichées.'}</p>
+        ${cards.join('')}
+        <div class="lac-actions">${this.btn('Retour', back[0], back[1], 'btn-secondary')}</div>`);
+    });
+    return null;
   },
 
   // ------------------------------------------------------------------ Carte des acquis
@@ -313,6 +351,7 @@ window.MathsLacunesUi = {
         : open.length ? `<h4 class="lac-sub">Pas encore testé</h4>${this._items(open, st)}` : ''}
       <div class="lac-actions">
         ${!fresh && !L.isWide(scope) ? this.btn('Refaire le test depuis le début', 'startTest', [scope], 'btn-secondary') : ''}
+        ${fresh ? this._reviewBtn(book) : ''}
         ${this.btn('Retour', 'home', [], 'btn-secondary')}
       </div>`);
   },
@@ -530,7 +569,7 @@ window.MathsLacunesUi = {
 
   // ------------------------------------------------------------------ Question
   /**
-   * Affiche une question. onAnswer('ok' | 'ko' | 'idk', exercice) enregistre la réponse ; avec correction (défaut),
+   * Affiche une question. onAnswer('ok' | 'ko' | 'idk', exercice, saisie) enregistre la réponse ; avec correction (défaut),
    * il renvoie { text, xp, next: [libellé, action] } ; sans (feedback: false), il affiche lui-même la suite.
    */
   ask(id, opt) {
@@ -546,6 +585,7 @@ window.MathsLacunesUi = {
       ${opt.kicker || ''}
       <div class="lac-head"><h3 class="lac-title ${opt.kicker ? '' : 'is-small'}">${opt.head}</h3>${opt.note ? `<p class="lac-note">${opt.note}</p>` : ''}</div>
       ${opt.bar !== undefined ? `<div class="lac-bar" aria-hidden="true"><span style="width:${Math.round(100 * opt.bar)}%"></span></div>` : ''}
+      <p class="lac-calc">${this.L.skill(id).calc ? '🧮 Calculatrice permise' : '✏️ Sans calculatrice'}</p>
       <div class="exo-body lac-statement" id="lac-statement">${this.html(q.statement)}</div>
       ${opt.help ? `<div class="feedback-card feedback-info lac-help"><strong>💡 Coup de pouce</strong>${this.html(q.hint1 || 'Suis les étapes de l\'exemple, dans l\'ordre.')}
         <details><summary>Revoir l'exemple</summary>${this._lessonHtml(id)}</details></div>` : ''}
@@ -637,7 +677,7 @@ window.MathsLacunesUi = {
     }
     const r = value === null ? 'idk' : engine.validateAnswer(value, q) ? 'ok' : 'ko';
     this._q = null; // un double appui ne compte pas deux fois
-    const after = opt.onAnswer(r, q);
+    const after = opt.onAnswer(r, q, value);
     if (opt.feedback !== false) this._feedback(r, q, after, box, input);
   },
 

@@ -379,7 +379,7 @@ async function step(label, fn) {
     await waitFor(lacQuestion);
     if (!/question 2/.test(await lacText())) throw new Error('la reprise ne continue pas à la question 2');
     let n = 1;
-    while (n < 11) {
+    while (n < 16) {
       // Manquent : fractions égales et fraction d'une quantité ; le reste est acquis
       await waitFor(`${lacQuestion} || !!document.querySelector('.lac-list')`);
       if (!(await evaluate(lacQuestion))) break;
@@ -391,6 +391,16 @@ async function step(label, fn) {
     await waitFor(`!!document.querySelector('.lac-first')`);
     await shot('lacunes-acquis');
     if (await lacChapters() !== before) throw new Error('le test a modifié la progression des chapitres');
+    // Questions ratées : revues après un rechargement, avec la réponse donnée et la correction
+    await lacClick('questions ratées');
+    await waitFor(`document.querySelectorAll('#lacunes-body .lac-review').length > 1`);
+    await evaluate(`document.querySelector('.lac-review details').open = true; true`);
+    await shot('lacunes-ratees');
+    const missed = await evaluate(`document.querySelectorAll('#lacunes-body .lac-review').length`);
+    const kept = await evaluate(`MathsStorage.getLacunes().review.items.length`);
+    if (missed !== kept || !/987654321/.test(await lacText())) throw new Error(`questions ratées : ${missed} affichées sur ${kept}`);
+    await lacClick('Retour');
+    await waitFor(`!!document.querySelector('.lac-first')`);
     const skills = await evaluate(`MathsStorage.getLacunes().skills`);
     if (skills['fra-egales'].st !== 'lacune') throw new Error(`fra-egales : ${JSON.stringify(skills['fra-egales'])}`);
     return `${n} questions, première réparation : ${await evaluate(`document.querySelector('.lac-first-name').textContent`)}`;
@@ -450,7 +460,7 @@ async function step(label, fn) {
     return seen[0];
   });
 
-  await step('Lacunes : méthode du cours affichée pour chaque compétence, « Continuer » jusqu’à 15', async () => {
+  await step('Lacunes : méthode du cours affichée pour chaque compétence, « Continuer » jusqu’à 20', async () => {
     await lacOpen('2026-11-17');
     const missing = await evaluate(`(async () => {
       const list = MATHS_LACUNES.skills.filter(s => s.method);
@@ -461,12 +471,12 @@ async function step(label, fn) {
     await evaluate(`localStorage.clear(); MathsLacunesUi.setLevel('4eme'); MathsLacunesUi.repair('rel-soustraction'); true`);
     await waitFor(`document.querySelectorAll('#lacunes-body .method-step-item').length >= 3`);
     await shot('lacunes-methode');
-    await evaluate(`MathsLacunesUi.setLevel('2nde'); MathsLacunesUi.startTest('donnees'); true`);
-    for (let n = 0; n < 10; n++) { await lacAnswer(n % 3 !== 0 && n !== 9); await sleep(60); await waitFor(`${lacQuestion} || !!document.querySelector('.lac-list')`); }
+    await evaluate(`MathsLacunesUi.setLevel('2nde'); MathsLacunesUi.startTest('litteral'); true`);
+    for (let n = 0; n < 15; n++) { await lacAnswer(n % 3 !== 2); await sleep(60); await waitFor(`${lacQuestion} || !!document.querySelector('.lac-list')`); }
     await lacClick('Continuer (5 questions au plus)');
     await waitFor(lacQuestion);
-    if (!/question 11/.test(await lacText()) || !/15 questions au plus/.test(await lacText())) throw new Error('« Continuer » ne reprend pas à la question 11');
-    return 'question 11 sur 15';
+    if (!/question 16/.test(await lacText()) || !/20 questions au plus/.test(await lacText())) throw new Error('« Continuer » ne reprend pas à la question 16');
+    return 'question 16 sur 20';
   });
 
   await step('Lacunes : lycée et supérieur, chaque compétence avec les morceaux du site', async () => {
