@@ -310,7 +310,8 @@
           const v = rat(h * (fb[0] * fa[1] - fa[0] * fb[1]), 2 * fa[1] * fb[1]);
           const sum = h === 1 && a === 0 ? r`\frac1n\sum_{k=1}^nf\Big(\frac kn\Big)` : r`\frac{${h}}{n}\sum_{k=1}^nf\Big(${a === 0 ? '' : `${a} + `}\frac{${h === 1 ? '' : h}k}{n}\Big)`;
           return ask(id, t, 'Terme d\'erreur d\'une somme de Riemann', 'Estimer l\'erreur d\'une méthode d\'intégration',
-            r`Soit $f(x) = ${f}$. Calculez $\displaystyle\lim_{n \to +\infty}n\left(${sum} - \int_{${a}}^{${b}}f(x)\,dx\right)$.`,
+            r`Soit $f(x) = ${f}$. Calculez la limite suivante :
+$$\lim_{n \to +\infty}n\left(${sum} - \int_{${a}}^{${b}}f(x)\,dx\right)$$`,
             `$${v.tex}$`, [`$${U.frac(-v.n, v.d)}$`, `$${U.frac(2 * v.n, v.d)}$`, '$0$', `$${U.frac(v.n + v.d, v.d)}$`],
             r`Comparez sur chaque petit intervalle : l'erreur fait intervenir $f'$.`,
             r`Pour $f$ de classe $\mathcal{C}^1$ sur $[a ; b]$, l'erreur des rectangles à droite est $\frac{b-a}{2n}\big(f(b) - f(a)\big) + o\big(\frac1n\big)$.`,

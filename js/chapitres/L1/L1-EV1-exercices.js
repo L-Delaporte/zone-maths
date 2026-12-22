@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/complementsL1.js, js/complementsL1b.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL1_EV1(tier) {
     return this._L1tag(this._PSA_more('L1EV1', tier) || this._L1EV1_gen(tier));
@@ -124,7 +124,7 @@ _L1EV1_legacy(tier) {
         return this.makeMcq(
           'L1-EV1', 2, "Liberté d'une famille de vecteurs sans composante nulle dans $\\mathbb{R}^3$",
           "Détecter une dépendance linéaire sans composante nulle",
-          `Dans $\\mathbb{R}^3$, la famille $\\mathcal{F} = \\{u = ${choice.u}, v = ${choice.v}, w = ${choice.w}\\}$ est-elle libre ou liée ?`,
+          `Dans $\\mathbb{R}^3$, on donne $u = ${choice.u}$, $v = ${choice.v}$ et $w = ${choice.w}$. La famille $\\mathcal{F} = (u, v, w)$ est-elle libre ou liée ?`,
           `Liée, car $${choice.rel}$ (combinaison linéaire non triviale)`,
           [
             "Libre, car aucun des vecteurs ne contient de coordonnée nulle",
@@ -148,7 +148,7 @@ _L1EV1_legacy(tier) {
         return this.makeMcq(
           'L1-EV1', 2, "Base de $\\mathbb{R}^3$ et liberté sans composante nulle",
           "Calculer le déterminant d'une famille de 3 vecteurs dans $\\mathbb{R}^3$",
-          `Dans $\\mathbb{R}^3$, la famille $\\mathcal{F} = \\{u = ${choice.u}, v = ${choice.v}, w = ${choice.w}\\}$ forme-t-elle une base de $\\mathbb{R}^3$ ?`,
+          `Dans $\\mathbb{R}^3$, on donne $u = ${choice.u}$, $v = ${choice.v}$ et $w = ${choice.w}$. La famille $\\mathcal{F} = (u, v, w)$ est-elle une base de $\\mathbb{R}^3$ ?`,
           `Oui, c'est une famille libre (car $\\det(u, v, w) = ${choice.det} \\neq 0$) de 3 vecteurs dans un espace de dimension 3`,
           [
             "Non, car 3 vecteurs ne peuvent jamais engendrer $\\mathbb{R}^3$",
@@ -168,7 +168,7 @@ _L1EV1_legacy(tier) {
         return this.makeMcq(
           'L1-EV1', 2, "Théorème du cardinal : Famille de 4 vecteurs dans $\\mathbb{R}^3$",
           "Appliquer le théorème stipulant que toute famille de plus de $n$ vecteurs dans $\\mathbb{R}^n$ est liée",
-          `Soit la famille de 4 vecteurs $\\mathcal{F} = \\{${u1}, ${u2}, ${u3}, ${u4}\\}$ dans $\\mathbb{R}^3$. Sans aucun calcul, que peut-on affirmer sur la liberté de $\\mathcal{F}$ ?`,
+          `Soit la famille de 4 vecteurs $\\mathcal{F} = \\{${u1},$ $${u2},$ $${u3},$ $${u4}\\}$ dans $\\mathbb{R}^3$. Sans aucun calcul, que peut-on affirmer sur la liberté de $\\mathcal{F}$ ?`,
           "Elle est obligatoirement liée, car $\\text{Card}(\\mathcal{F}) = 4 > \\dim(\\mathbb{R}^3) = 3$",
           [
             "Elle est libre car tous les vecteurs sont non nuls et distincts",
@@ -204,7 +204,7 @@ _L1EV1_legacy(tier) {
         return this.makeMcq(
           'L1-EV1', 2, "Liberté de deux vecteurs dans $\\mathbb{R}^2$ sans coordonnées nulles",
           "Tester la colinéarité et le déterminant dans $\\mathbb{R}^2$",
-          `Dans $\\mathbb{R}^2$, la famille $\\mathcal{F} = \\{u = ${u}, v = ${v}\\}$ est-elle libre ou liée ?`,
+          `Dans $\\mathbb{R}^2$, on donne $u = ${u}, v = ${v}$. La famille $\\mathcal{F} = (u, v)$ est-elle libre ou liée ?`,
           justif,
           isLibre ? [
             "Liée, car $u$ et $v$ ne contiennent aucun zéro",
@@ -630,4 +630,287 @@ _L23_tup(v) {
     return '(' + v.map((x) => (typeof x === 'number' ? String(x) : x)).join(' ; ') + ')';
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L1-EV1"] = "0e51bd";
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const r = String.raw;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const pgcd = (a, b) => (b ? pgcd(b, a % b) : Math.abs(a));
+const nb = (x) => { const [e, d] = String(Math.abs(+x.toFixed(9))).split('.'); return `${x < 0 ? '-' : ''}${e.length > 4 ? e.replace(/\B(?=(\d{3})+$)/g, '\\,') : e}${d ? `{,}${d}` : ''}`; };
+const par = (n) => (n < 0 ? `(${nb(n)})` : nb(n));
+const lin = (T) => {
+    let s = '';
+    for (const [c, v] of T) { if (!c) continue; const a = Math.abs(c), t = v ? (a === 1 ? v : nb(a) + v) : nb(a); s += s ? (c < 0 ? ' - ' : ' + ') + t : (c < 0 ? '-' : '') + t; }
+    return s || '0';
+  };
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])() : null);
+const juger = (o, banque) => {
+    const v = G.shuffle(banque.filter((x) => x[1])), f = G.shuffle(banque.filter((x) => !x[1])), k = rnd(1, 3);
+    return G._multiQuestion(Object.assign({ propositions: v.slice(0, k).concat(f.slice(0, 4 - k)).map(([t, w, p]) => ({ t, v: w, p })) }, o));
+  };
+const fautive = (o) => exo({
+    title: o.titre, skill: o.competence || 'Repérer l\'étape fausse d\'un raisonnement',
+    statement: `${o.intro}\n\n${o.lignes.map((l, i) => `**Ligne ${i + 1}** : ${l}`).join('\n\n')}\n\nCe raisonnement contient une erreur. **Quelle est la première ligne fausse ?**\n\n*Écrire seulement son numéro.*`,
+    answer: String(o.fausse), acceptedAnswers: [`ligne ${o.fausse}`], placeholder: 'Numéro de la ligne', hint1: o.indice, hint2: o.indice2,
+    solution: `La première ligne fausse est la **ligne ${o.fausse}**. ${o.pourquoi}\n\n**Raisonnement corrigé.** ${o.correction}`
+  });
+const BLEU = 'var(--fig-bleu, #2563eb)', ROUGE = 'var(--fig-rouge, #dc2626)', VERT = 'var(--fig-vert, #047857)', GRIS = 'var(--text-muted, #64748b)', NOIR = 'var(--text-main, #0f172a)';
+const repere = (o) => {
+    const [x0, x1] = o.x, [y0, y1] = o.y, W = Math.round((x1 - x0) * o.ux + 50), H = Math.round((y1 - y0) * o.uy + 36);
+    const f2 = (v) => Math.round(v * 100) / 100, X = (x) => f2(30 + (x - x0) * o.ux), Y = (y) => f2(H - 20 - (y - y0) * o.uy), ax = Math.max(x0, Math.min(0, x1)), ay = Math.max(y0, Math.min(0, y1));
+    const lbl = (v) => String(+v.toFixed(2)).replace('.', ',').replace('-', '−');
+    let s = '';
+    for (let x = x0; x <= x1 + 1e-9; x += o.px || 1) s += `<line x1="${X(x)}" y1="${Y(y0)}" x2="${X(x)}" y2="${Y(y1)}" stroke="${GRIS}" stroke-width="0.5" stroke-opacity="0.35"/><text x="${X(x)}" y="${Y(ay) + 14}" font-size="11" text-anchor="middle" fill="${GRIS}">${lbl(x)}</text>`;
+    for (let y = y0; y <= y1 + 1e-9; y += o.py || 1) s += `<line x1="${X(x0)}" y1="${Y(y)}" x2="${X(x1)}" y2="${Y(y)}" stroke="${GRIS}" stroke-width="0.5" stroke-opacity="0.35"/>${Math.abs(y - ay) < 1e-9 ? '' : `<text x="${X(ax) - 5}" y="${Y(y) + 4}" font-size="11" text-anchor="end" fill="${GRIS}">${lbl(y)}</text>`}`;
+    s += `<line x1="${X(x0)}" y1="${Y(ay)}" x2="${X(x1)}" y2="${Y(ay)}" stroke="${GRIS}" stroke-width="1.5"/><line x1="${X(ax)}" y1="${Y(y0)}" x2="${X(ax)}" y2="${Y(y1)}" stroke="${GRIS}" stroke-width="1.5"/>`;
+    return `<svg class="geo-svg-figure" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:100%; max-width:${W}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${o.titre}" xmlns="http://www.w3.org/2000/svg">${s}${o.corps(X, Y)}</svg>`;
+  };
+const sysMAT = (L) => r`\begin{cases} ${L.map(([g, d]) => `${g} = ${d}`).join(r` \\ `)} \end{cases}`;
+const vec = (v) => `(${v.join(', ')})`;
+const vsEV1 = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+const vaEV1 = (n, a, b) => Array.from({ length: n }, () => rnd(a, b));
+const cbEV1 = (a, u, b, v) => u.map((x, i) => a * x + b * v[i]);
+const combEV1 = () => {
+    const u = vaEV1(3, -3, 4), v = vaEV1(3, -3, 4), a = rnd(-4, 4, [0]), b = rnd(-4, 4, [0]), w = cbEV1(a, u, b, v);
+    if (vsEV1(u, v).filter(Boolean).length < 2 || u.filter((x) => !x).length > 1 || v.filter((x) => !x).length > 1) return combEV1();
+    return exo({
+      title: 'Écrire un vecteur comme combinaison linéaire', skill: 'Trouver les coefficients d\'une combinaison linéaire', statement: r`Dans $\mathbb{R}^3$, on donne $u = ${vec(u)}$, $v = ${vec(v)}$ et $w = ${vec(w)}$. Le vecteur $w$ s'écrit $w = au + bv$.
+
+**Donner le couple $(a, b)$.**
+
+*Écrire $(a ; b)$.*`,
+      answer: `(${a} ; ${b})`, placeholder: '(a ; b)', hint1: r`Écris l'égalité coordonnée par coordonnée : cela donne trois équations à deux inconnues.`, hint2: r`Résous avec deux équations, puis vérifie que la troisième est vraie.`,
+      solution: r`$w = au + bv$ équivaut au système $${sysMAT(u.map((x, i) => [lin([[x, 'a'], [v[i], 'b']]), w[i]]))}$
+
+La résolution donne $a = ${a}$ et $b = ${b}$.
+
+**Contrôle.** Les trois équations doivent être vérifiées : ${u.map((x, i) => `$${lin([[a * x, ''], [b * v[i], '']])}${a * x && b * v[i] ? ` = ${w[i]}` : ''}$`).join(', ')}. S'il y avait une contradiction, $w$ ne serait pas dans $\text{Vect}(u, v)$.`
+    });
+  };
+const figEV1 = () => {
+    const [u, v] = pick([[[1, 1], [-1, 1]], [[2, 1], [-1, 1]], [[1, 2], [1, -1]], [[2, 1], [1, 2]], [[1, 1], [2, -1]], [[2, -1], [1, 1]], [[1, 2], [-1, 1]]]), a = rnd(-2, 3, [0]), b = rnd(-2, 3, [0]), w = cbEV1(a, u, b, v), sg = (n) => String(n).replace('-', '−');
+    if (Math.max(...w.map(Math.abs)) > 5 || !w[0] && !w[1]) return figEV1();
+    const lo = (k) => Math.min(-1, u[k], v[k], w[k]), hi = (k) => Math.max(1, u[k], v[k], w[k]);
+    const fig = repere({
+      x: [lo(0), hi(0)], y: [lo(1), hi(1)], ux: 36, uy: 36, titre: `Trois vecteurs du plan dessinés depuis l'origine : u de coordonnées (${sg(u[0])} ; ${sg(u[1])}), v de coordonnées (${sg(v[0])} ; ${sg(v[1])}) et w de coordonnées (${sg(w[0])} ; ${sg(w[1])}).`,
+      corps: (X, Y) => [[w, VERT, 'w'], [u, BLEU, 'u'], [v, ROUGE, 'v']].map(([p, c, n]) => { const L = Math.hypot(...p), dx = p[0] / L, dy = p[1] / L, x = X(p[0]), y = Y(p[1]); return `<line x1="${X(0)}" y1="${Y(0)}" x2="${x}" y2="${y}" stroke="${c}" stroke-width="2.4"/><polygon points="${[[x, y], [x - 11 * dx + 4.5 * dy, y + 11 * dy + 4.5 * dx], [x - 11 * dx - 4.5 * dy, y + 11 * dy - 4.5 * dx]].map((z) => z.map((t) => t.toFixed(1)).join(',')).join(' ')}" fill="${c}"/><text x="${(x + 9).toFixed(1)}" y="${(y - 5).toFixed(1)}" font-size="15" font-weight="700" fill="${c}">${n}</text>`; }).join('')
+    });
+    return exo({
+      title: 'Coordonnées dans une base, sur un quadrillage', skill: 'Lire les coordonnées d\'un vecteur dans une base du plan', statement: `$(u, v)$ est une base du plan.\n\n${fig}\n\n**Quelles sont les coordonnées de $w$ dans la base $(u, v)$ ?**\n\n*Écrire $(a ; b)$, avec $w = au + bv$.*`,
+      answer: `(${a} ; ${b})`, placeholder: '(a ; b)', hint1: r`Il ne s'agit pas des coordonnées lues sur les axes : on veut savoir combien de fois $u$ et combien de fois $v$ il faut pour aller à $w$.`, hint2: r`On lit $u = ${vec(u)}$, $v = ${vec(v)}$ et $w = ${vec(w)}$. Résous $au + bv = w$.`,
+      solution: r`On lit $u = ${vec(u)}$, $v = ${vec(v)}$ et $w = ${vec(w)}$. On résout $${sysMAT(u.map((x, i) => [lin([[x, 'a'], [v[i], 'b']]), w[i]]))}$
+
+On trouve $a = ${a}$ et $b = ${b}$ : $w = ${lin([[a, 'u'], [b, 'v']])}$. On peut le vérifier sur le dessin, en mettant les vecteurs bout à bout.`
+    });
+  };
+const SEV_BANQUE = [
+    [r`$\{(x, y, z) \in \mathbb{R}^3 \mid x - 2y + 3z = 0\}$`, true, r`C'est l'ensemble des solutions d'une équation linéaire homogène.`], [r`$\{(a + b, a, b) \mid a, b \in \mathbb{R}\}$`, true, r`C'est $\text{Vect}\big((1, 1, 0), (1, 0, 1)\big)$.`], [r`$\{(x, y, z) \in \mathbb{R}^3 \mid x = y = 2z\}$`, true, r`C'est la droite $\text{Vect}\big((2, 2, 1)\big)$.`], [r`L'ensemble des polynômes $P \in \mathbb{R}[X]$ tels que $P(1) = 0$`, true, r`Il contient $0$, et si $P(1) = Q(1) = 0$, alors $(\lambda P + Q)(1) = 0$.`],
+    [r`L'ensemble des fonctions paires de $\mathbb{R}$ dans $\mathbb{R}$`, true, r`Une combinaison linéaire de fonctions paires est paire, et la fonction nulle est paire.`], [r`L'ensemble des suites réelles qui convergent`, true, r`Une combinaison linéaire de suites convergentes converge.`], [r`$\{(x, y, z) \in \mathbb{R}^3 \mid x^2 + y^2 = 0\}$`, true, r`Sur $\mathbb{R}$, $x^2 + y^2 = 0$ équivaut à $x = y = 0$ : c'est $\text{Vect}\big((0, 0, 1)\big)$.`],
+    [r`$\{(x, y, z) \in \mathbb{R}^3 \mid x + y + z = 1\}$`, false, r`Il ne contient pas le vecteur nul.`], [r`$\{(x, y, z) \in \mathbb{R}^3 \mid xy = 0\}$`, false, r`$(1, 0, 0)$ et $(0, 1, 0)$ y sont, mais pas leur somme $(1, 1, 0)$.`], [r`$\{(x, y, z) \in \mathbb{R}^3 \mid x \ge 0\}$`, false, r`$(1, 0, 0)$ y est, mais pas $-(1, 0, 0)$.`], [r`$\{(x, y, z) \in \mathbb{R}^3 \mid x^2 = y^2\}$`, false, r`$(1, 1, 0)$ et $(1, -1, 0)$ y sont, mais pas leur somme $(2, 0, 0)$.`],
+    [r`L'ensemble des polynômes de $\mathbb{R}[X]$ de degré exactement $2$`, false, r`Il ne contient pas le polynôme nul. De plus, la somme de $X^2$ et de $-X^2 + 1$ n'est pas de degré $2$.`], [r`L'ensemble des fonctions croissantes de $\mathbb{R}$ dans $\mathbb{R}$`, false, r`$x \mapsto x$ est croissante, mais $x \mapsto -x$ ne l'est pas.`], [r`L'ensemble des suites réelles qui tendent vers $1$`, false, r`Il ne contient pas la suite nulle.`]
+  ];
+const sevEV1 = () => juger({ titre: 'Reconnaître les sous-espaces vectoriels', competence: 'Reconnaître un sous-espace vectoriel', sujet: r`Une proposition est juste si l'ensemble décrit est un **sous-espace vectoriel** (de $\mathbb{R}^3$, de $\mathbb{R}[X]$, de l'espace des fonctions ou de l'espace des suites).`, indice: r`Commence par le vecteur nul, puis teste une somme et un multiple négatif.`, indice2: r`Un contre-exemple avec deux vecteurs simples suffit pour refuser. Pour accepter, cherche une équation linéaire homogène ou une écriture $\text{Vect}(\dots)$.` }, SEV_BANQUE);
+const eqEV1 = () => {
+    const u = vaEV1(3, -3, 4), v = vaEV1(3, -3, 4); let n = vsEV1(u, v); if (n.some((x) => !x)) return eqEV1();
+    const g = pgcd(pgcd(n[0], n[1]), n[2]) * Math.sign(n[2]); n = n.map((x) => x / g);
+    if (Math.max(...n.map(Math.abs)) > 12) return eqEV1();
+    return exo({
+      title: 'Équation d\'un plan engendré par deux vecteurs', skill: 'Passer d\'une famille génératrice à une équation', statement: r`Dans $\mathbb{R}^3$, on pose $F = \text{Vect}\big(${vec(u)}, ${vec(v)}\big)$. Ce plan a une équation de la forme $ax + by + ${n[2] === 1 ? '' : n[2]}z = 0$.
+
+**Donner le couple $(a, b)$.**
+
+*Écrire $(a ; b)$.*`,
+      answer: `(${n[0]} ; ${n[1]})`, placeholder: '(a ; b)', hint1: r`Les deux vecteurs qui engendrent $F$ vérifient l'équation.`, hint2: r`Remplace $(x, y, z)$ par chacun des deux vecteurs : on obtient un système de deux équations d'inconnues $a$ et $b$.`,
+      solution: r`Les deux vecteurs doivent vérifier l'équation : $${sysMAT([u, v].map((w) => [lin([[w[0], 'a'], [w[1], 'b'], [w[2] * n[2], '']]), 0]))}$
+
+On trouve $a = ${n[0]}$ et $b = ${n[1]}$ : l'équation est $${lin([[n[0], 'x'], [n[1], 'y'], [n[2], 'z']])} = 0$.
+
+**Pourquoi est-ce suffisant ?** $F$ est inclus dans l'ensemble des solutions, et les deux sont de dimension $2$ : ils sont égaux.`
+    });
+  };
+const decEV1 = () => {
+    const n = [rnd(-3, 3, [0]), rnd(-3, 3, [0]), pick([1, -1])], w = vaEV1(3, -2, 3), s = n[0] * w[0] + n[1] * w[1] + n[2] * w[2], l = rnd(-3, 3, [0]), f0 = rnd(-4, 4), f1 = rnd(-4, 4), f = [f0, f1, -n[2] * (n[0] * f0 + n[1] * f1)], x = f.map((t, i) => t + l * w[i]);
+    if (!s || !f0 || !f1 || w.filter((t) => !t).length > 1 || Math.max(...x.map(Math.abs)) > 20) return decEV1();
+    return exo({
+      title: 'Décomposer un vecteur sur F ⊕ G', skill: 'Décomposer un vecteur sur deux sous-espaces supplémentaires', statement: r`Dans $\mathbb{R}^3$, $F$ est le plan d'équation $${lin([[n[0], 'x'], [n[1], 'y'], [n[2], 'z']])} = 0$ et $G = \text{Vect}\big(${vec(w)}\big)$. On a $\mathbb{R}^3 = F \oplus G$.
+
+On écrit $${vec(x)} = f + g$ avec $f \in F$ et $g \in G$. **Donner les deux premières coordonnées de $f$.**
+
+*Écrire $(x ; y)$.*`,
+      answer: `(${f0} ; ${f1})`, placeholder: '(x ; y)', hint1: r`Écris $g = \lambda ${vec(w)}$, donc $f = ${vec(x)} - \lambda ${vec(w)}$.`, hint2: r`$f$ doit vérifier l'équation de $F$ : cela donne $\lambda$.`,
+      solution: r`On pose $g = \lambda ${vec(w)}$ et $f = ${vec(x)} - \lambda ${vec(w)}$.
+
+Pour $(x, y, z)$, on note $\varphi(x, y, z) = ${lin([[n[0], 'x'], [n[1], 'y'], [n[2], 'z']])}$. On a $\varphi(${x.join(', ')}) = ${s * l}$ et $\varphi(${w.join(', ')}) = ${s}$. La condition $f \in F$ s'écrit $${s * l} - ${s === 1 ? '' : s === -1 ? '(-1)' : par(s)}\lambda = 0$, donc $\lambda = ${l}$.
+
+Ainsi $g = ${vec(w.map((t) => l * t))}$ et $f = ${vec(f)}$. **Contrôle.** $f + g = ${vec(x)}$ et $\varphi(f) = 0$.`.replace(/\$0 - /, '$0 - ')
+    });
+  };
+const polEV1 = () => {
+    const a = rnd(-3, 3, [0]), A = rnd(-6, 6, [0]), B = rnd(-5, 5, [0]), C = rnd(-3, 4, [0]), P = [A - a * B + a * a * C, B - 2 * a * C, C], t = lin([[1, 'X'], [-a, '']]);
+    if (!P[0] || !P[1]) return polEV1();
+    return exo({
+      title: 'Coordonnées d\'un polynôme dans une autre base', skill: 'Changer de base dans un espace de polynômes', statement: r`Dans $\mathbb{R}_2[X]$, on écrit $P = ${lin([[C, 'X^2'], [P[1], 'X'], [P[0], '']])}$ dans la base $\big(1,\ ${t},\ (${t})^2\big)$ : $P = \alpha + \beta(${t}) + \gamma(${t})^2$.
+
+**Donner le couple $(\alpha, \beta)$.**
+
+*Écrire $(\alpha ; \beta)$, sans les lettres.*`,
+      answer: `(${A} ; ${B})`, placeholder: 'Ex. : (3 ; -2)', hint1: r`Quelle valeur de $X$ fait disparaître $\beta$ et $\gamma$ ?`, hint2: r`$P(${a}) = \alpha$. Dérive ensuite l'égalité et recommence : $P'(${a}) = \beta$.`,
+      solution: r`• $X = ${a}$ : $\alpha = P(${a}) = ${A}$.
+• On dérive : $P' = ${lin([[2 * C, 'X'], [P[1], '']])} = \beta + 2\gamma(${t})$. Pour $X = ${a}$, $\beta = P'(${a}) = ${B}$.
+• Le coefficient de $X^2$ donne $\gamma = ${C}$.
+
+Donc $P = ${lin([[A, ''], [B, `(${t})`], [C, `(${t})^2`]])}$. C'est la formule de Taylor pour les polynômes.`
+    });
+  };
+const completEV1 = () => {
+    const u = vaEV1(3, -2, 3), v = vaEV1(3, -2, 3), n = vsEV1(u, v), E = [[[1, 0, 0], 'e_1'], [[0, 1, 0], 'e_2'], [[0, 0, 1], 'e_3'], [[1, 1, 1], 'e_1 + e_2 + e_3'], [[1, -1, 0], 'e_1 - e_2'], [[0, 1, -1], 'e_2 - e_3']], L = E.map(([w, t]) => [t, n[0] * w[0] + n[1] * w[1] + n[2] * w[2]]);
+    const oui = L.filter((x) => x[1]), non = L.filter((x) => !x[1]); if (!non.length || !oui.length || !n.some(Boolean) || u.filter(Boolean).length < 2 || v.filter(Boolean).length < 2) return completEV1();
+    const k = Math.min(non.length, rnd(1, 3)), S = G.shuffle(non).slice(0, k).concat(G.shuffle(oui).slice(0, 4 - k)); if (S.length < 4) return completEV1();
+    return G._multiQuestion({
+      titre: 'Compléter une famille libre en une base', competence: 'Vérifier qu\'une famille est une base', sujet: r`Dans $\mathbb{R}^3$ de base canonique $(e_1, e_2, e_3)$, on pose $u = ${vec(u)}$ et $v = ${vec(v)}$. Une proposition est juste si l'ajout du vecteur donne une **base** $(u, v, w)$ de $\mathbb{R}^3$.`,
+      propositions: S.map(([t, d]) => ({ t: `$w = ${t}$`, v: d !== 0, p: d ? r`$\det(u, v, w) = ${d} \neq 0$.` : r`$\det(u, v, w) = 0$ : $w$ est dans $\text{Vect}(u, v)$.` })),
+      indice: r`$(u, v)$ est libre. Quels vecteurs $w$ ne conviennent pas ?`, indice2: r`Le plan $\text{Vect}(u, v)$ a pour équation $${lin([[n[0], 'x'], [n[1], 'y'], [n[2], 'z']])} = 0$. Le vecteur $w$ convient s'il n'est pas dans ce plan.`
+    });
+  };
+const nbdimEV1 = () => {
+    const n = rnd(4, 9), p = rnd(2, n - 1), q = rnd(2, n - 1), mi = Math.max(0, p + q - n), ma = Math.min(p, q);
+    if (ma === mi) return nbdimEV1();
+    return exo({
+      title: 'Dimensions possibles d\'une intersection', skill: 'Encadrer une dimension avec la formule de Grassmann', statement: r`$F$ et $G$ sont deux sous-espaces de $\mathbb{R}^${n}$, avec $\dim F = ${p}$ et $\dim G = ${q}$.
+
+**Entre quelles valeurs $\dim(F \cap G)$ est-elle comprise ?**
+
+*Écrire $(m ; M)$ : la plus petite et la plus grande valeur possibles.*`,
+      answer: `(${mi} ; ${ma})`, placeholder: '(m ; M)', hint1: r`Écris la formule de Grassmann et isole $\dim(F \cap G)$.`, hint2: r`$F \cap G$ est inclus dans $F$ et dans $G$. De plus, $\dim(F + G) \le ${n}$.`,
+      solution: r`$\dim(F \cap G) = ${p} + ${q} - \dim(F + G)$.
+
+• **Minimum.** $\dim(F + G) \le ${n}$, donc $\dim(F \cap G) \ge ${p + q - n}$. ${p + q - n <= 0 ? 'Une dimension est positive ou nulle : le minimum est $0$.' : ''}
+• **Maximum.** $F \cap G$ est inclus dans le plus petit des deux : $\dim(F \cap G) \le ${ma}$.
+
+Les deux bornes sont atteintes, en prenant pour $F$ et $G$ des sous-espaces engendrés par des vecteurs de la base canonique. Le couple est $(${mi} ; ${ma})$.`
+    });
+  };
+const interEV1 = () => {
+    const d = [rnd(-4, 4, [0]), rnd(-4, 4, [0]), rnd(1, 3)], P = () => { for (;;) { const a = rnd(-3, 3), b = rnd(-3, 3), s = a * d[0] + b * d[1]; if (s % d[2] === 0 && (a && b) && s) return [a, b, -s / d[2]]; } }, m = P(), n = P(), c = vsEV1(m, n);
+    if (!c.some(Boolean) || pgcd(pgcd(d[0], d[1]), d[2]) !== 1) return interEV1();
+    return exo({
+      title: 'Droite d\'intersection de deux plans vectoriels', skill: 'Trouver une base d\'une intersection', statement: r`Dans $\mathbb{R}^3$, $F$ a pour équation $${lin([[m[0], 'x'], [m[1], 'y'], [m[2], 'z']])} = 0$ et $G$ a pour équation $${lin([[n[0], 'x'], [n[1], 'y'], [n[2], 'z']])} = 0$. Leur intersection est une droite, engendrée par un vecteur de la forme $(a, b, ${d[2]})$.
+
+**Donner le couple $(a, b)$.**
+
+*Écrire $(a ; b)$.*`,
+      answer: `(${d[0]} ; ${d[1]})`, placeholder: '(a ; b)', hint1: r`Un vecteur de $F \cap G$ vérifie les deux équations à la fois.`, hint2: r`Remplace $z$ par $${d[2]}$ : il reste un système de deux équations d'inconnues $a$ et $b$.`,
+      solution: r`On cherche $(a, b, ${d[2]})$ qui vérifie les deux équations : $${sysMAT([m, n].map((w) => [lin([[w[0], 'a'], [w[1], 'b']]), -w[2] * d[2]]))}$
+
+On trouve $a = ${d[0]}$ et $b = ${d[1]}$. Donc $F \cap G = \text{Vect}\big(${vec(d)}\big)$.
+
+**Contrôle avec Grassmann.** $\dim(F + G) = 2 + 2 - 1 = 3$ : la somme est $\mathbb{R}^3$, mais elle n'est pas directe.`
+    });
+  };
+const EV_BANQUE = [
+    [r`Une famille qui contient le vecteur nul est liée.`, true, r`$1 \times 0 = 0$ est une combinaison linéaire nulle dont un coefficient n'est pas nul.`], [r`Toute sous-famille d'une famille libre est libre.`, true, r`Une relation entre certains vecteurs est une relation entre tous, avec des coefficients nuls.`], [r`Si $F \subset G$ et $\dim F = \dim G$ (finie), alors $F = G$.`, true, r`Une base de $F$ est une famille libre de $G$ qui a le bon nombre de vecteurs : c'est une base de $G$.`],
+    [r`L'intersection de deux sous-espaces vectoriels est un sous-espace vectoriel.`, true, r`Les deux propriétés (vecteur nul, stabilité) se vérifient dans chacun des deux.`], [r`Dans $\mathbb{R}^4$, deux sous-espaces de dimension $3$ ont une intersection de dimension au moins $2$.`, true, r`$3 + 3 - 4 = 2$, d'après la formule de Grassmann.`], [r`Dans un espace de dimension $n$, une famille libre de $n$ vecteurs est une base.`, true, r`C'est l'un des avantages de la dimension : la liberté suffit.`],
+    [r`Trois vecteurs deux à deux non colinéaires forment une famille libre.`, false, r`$(1, 0)$, $(0, 1)$ et $(1, 1)$ sont deux à deux non colinéaires, mais le troisième est la somme des deux autres.`], [r`La réunion de deux sous-espaces vectoriels est un sous-espace vectoriel.`, false, r`Deux droites distinctes de $\mathbb{R}^2$ : la somme d'un vecteur de chaque n'est dans aucune des deux.`], [r`Si $\dim F + \dim G = \dim E$, alors $E = F \oplus G$.`, false, r`Il faut aussi $F \cap G = \{0\}$. Dans $\mathbb{R}^2$, une droite $F$ et $G = F$ donnent un contre-exemple.`],
+    [r`Un sous-espace vectoriel a un seul supplémentaire.`, false, r`Dans $\mathbb{R}^2$, toute droite vectorielle différente de $F$ est un supplémentaire de la droite $F$.`], [r`Toute famille génératrice de $E$ est libre.`, false, r`Dans $\mathbb{R}^2$, $\big((1, 0), (0, 1), (1, 1)\big)$ est génératrice et liée.`], [r`Si $F \cap G = F \cap H = G \cap H = \{0\}$, alors la somme $F + G + H$ est directe.`, false, r`Trois droites distinctes de $\mathbb{R}^2$ : $1 + 1 + 1 > 2$. Le critère demande $(F + G) \cap H = \{0\}$.`]
+  ];
+const jugerEV1 = () => juger({ titre: 'Familles, sommes et dimension : juger des affirmations', competence: 'Connaître les théorèmes sur la dimension', sujet: r`$E$ est un espace vectoriel de dimension finie, $F$, $G$ et $H$ sont des sous-espaces de $E$. Une proposition est juste si elle est toujours vraie.`, indice: r`Cherche des contre-exemples avec des droites de $\mathbb{R}^2$.`, indice2: r`Regarde les vecteurs $(1, 0)$, $(0, 1)$ et $(1, 1)$, et les droites qu'ils engendrent.` }, EV_BANQUE);
+const erreurEV1 = () => fautive(Object.assign({ titre: 'Trouver l\'erreur : espaces vectoriels', competence: 'Repérer un raisonnement incorrect sur les sous-espaces' }, pick([
+    () => {
+      const a = rnd(1, 4), b = rnd(1, 4), w = [a, b, a + b];
+      return {
+        intro: r`On étudie la famille $\mathcal{F} = \big((1, 0, 1), (0, 1, 1), ${vec(w)}\big)$ de $\mathbb{R}^3$.`, lignes: [r`Aucun de ces vecteurs n'est nul.`, r`Ils sont deux à deux non colinéaires, donc $\mathcal{F}$ est libre.`, r`C'est une famille libre de trois vecteurs dans $\mathbb{R}^3$ : c'est une base.`], fausse: 2,
+        indice: r`Cherche si le troisième vecteur est une combinaison des deux premiers.`, indice2: r`« Deux à deux non colinéaires » ne suffit que pour une famille de **deux** vecteurs.`, pourquoi: r`$${vec(w)} = ${lin([[a, '(1, 0, 1)'], [b, '(0, 1, 1)']])}$ : la famille est liée.`, correction: r`Pour trois vecteurs, il faut résoudre $\lambda_1v_1 + \lambda_2v_2 + \lambda_3v_3 = 0$. Ici, le rang est $2$ : $\mathcal{F}$ engendre un plan.`
+      };
+    },
+    () => {
+      const p = pick([[3, 1], [2, 2]]), k = rnd(1, 4);
+      return {
+        intro: r`Dans $\mathbb{R}^3$, $F$ est le plan d'équation $z = 0$ et $G = \text{Vect}\big((1, ${k}, 0)\big)$.`, lignes: [r`$F$ est un plan : $\dim F = 2$.`, r`$G$ est une droite : $\dim G = 1$.`, r`$\dim F + \dim G = 3 = \dim \mathbb{R}^3$, donc $\mathbb{R}^3 = F \oplus G$.`], fausse: 3,
+        indice: r`Le vecteur $(1, ${k}, 0)$ est-il dans $F$ ?`, indice2: r`Il y a deux conditions à vérifier pour une somme directe égale à $E$.`, pourquoi: r`$(1, ${k}, 0)$ vérifie $z = 0$ : $G \subset F$, donc $F \cap G = G \neq \{0\}$.`, correction: r`Il faut l'égalité des dimensions **et** $F \cap G = \{0\}$. Ici, $F + G = F$.`
+      };
+    },
+    () => {
+      const k = rnd(2, 6);
+      return {
+        intro: r`$F$ et $G$ sont deux sous-espaces d'un espace $E$. On veut démontrer que $F \cup G$ est un sous-espace.`, lignes: [r`$0 \in F$, donc $0 \in F \cup G$.`, r`Si $x \in F \cup G$ et $\lambda \in \mathbb{R}$, alors $\lambda x$ reste dans le même sous-espace que $x$, donc dans $F \cup G$. Par exemple, $${k}x \in F \cup G$.`, r`Si $x \in F \cup G$ et $y \in F \cup G$, alors $x$ et $y$ sont dans $F$ ou dans $G$, donc $x + y \in F \cup G$.`], fausse: 3,
+        indice: r`Essaie avec deux droites de $\mathbb{R}^2$.`, indice2: r`Que se passe-t-il si $x \in F$ et $y \in G$ ?`, pourquoi: r`Si $x$ est seulement dans $F$ et $y$ seulement dans $G$, rien ne place $x + y$ dans l'un des deux. Dans $\mathbb{R}^2$ : $(1, 0) + (0, 1) = (1, 1)$.`, correction: r`$F \cup G$ est un sous-espace si et seulement si $F \subset G$ ou $G \subset F$. Le plus petit sous-espace qui contient $F$ et $G$ est $F + G$.`
+      };
+    },
+    () => {
+      const a = rnd(2, 6);
+      return {
+        intro: r`On veut démontrer que les fonctions $f(x) = e^x$ et $g(x) = e^{${a}x}$ forment une famille libre.`, lignes: [r`On suppose $\lambda e^x + \mu e^{${a}x} = 0$ pour tout $x \in \mathbb{R}$.`, r`Pour $x = 0$, on obtient $\lambda + \mu = 0$.`, r`Donc $\lambda = \mu = 0$, et la famille est libre.`], fausse: 3,
+        indice: r`L'équation $\lambda + \mu = 0$ a-t-elle une seule solution ?`, indice2: r`Il faut deux équations indépendantes. Quelle autre information peut-on tirer de l'égalité de fonctions ?`, pourquoi: r`$\lambda + \mu = 0$ a une infinité de solutions, par exemple $\lambda = 1$ et $\mu = -1$.`, correction: r`La conclusion est vraie, mais il faut une seconde équation. En dérivant puis en prenant $x = 0$ : $\lambda + ${a}\mu = 0$. Avec $\lambda + \mu = 0$, on obtient $${a - 1 === 1 ? '' : a - 1}\mu = 0$, donc $\mu = 0$ et $\lambda = 0$.`
+      };
+    }
+  ])()));
+const ordreEV1 = () => pick([
+    () => G._orderQuestion({
+      titre: 'Ordonner une preuve : unicité de la décomposition', sujet: r`On suppose $F \cap G = \{0\}$. On veut démontrer qu'un vecteur $x \in F + G$ s'écrit d'une **seule** façon $x = f + g$, avec $f \in F$ et $g \in G$.`,
+      etapes: [r`On suppose que $x = f + g = f' + g'$, avec $f, f' \in F$ et $g, g' \in G$.`, r`On regroupe dans cette égalité les vecteurs de $F$ d'un côté et ceux de $G$ de l'autre : $f - f' = g' - g$.`, r`Le membre de gauche est dans $F$ et celui de droite est dans $G$ : ce vecteur commun est dans $F \cap G$.`, r`Par hypothèse, cette intersection ne contient que $0$. Donc $f - f' = 0$ et $g' - g = 0$.`, r`Ainsi $f = f'$ et $g = g'$ : il n'y a qu'une décomposition.`],
+      retenir: r`On regroupe chaque sous-espace d'un côté : le vecteur obtenu est dans l'intersection.`
+    }),
+    () => G._orderQuestion({
+      titre: 'Ordonner une preuve : réunion de deux sous-espaces', sujet: r`$F$ et $G$ sont deux sous-espaces de $E$. On suppose que $F \cup G$ est un sous-espace. On veut démontrer que $F \subset G$ ou $G \subset F$.`,
+      etapes: [r`Par l'absurde, on suppose qu'il existe $x \in F$ avec $x \notin G$, et $y \in G$ avec $y \notin F$.`, r`Ces deux vecteurs $x$ et $y$ sont dans $F \cup G$, qui est un sous-espace : $x + y \in F \cup G$.`, r`Cette somme est donc dans $F$ ou dans $G$. Si $x + y \in F$, alors $y = (x + y) - x \in F$ : c'est impossible.`, r`Il reste le cas $x + y \in G$. Alors $x = (x + y) - y \in G$ : c'est impossible aussi.`, r`Les deux cas sont exclus : c'est une contradiction, donc l'un des sous-espaces est inclus dans l'autre.`],
+      retenir: r`On ajoute un vecteur propre à $F$ et un vecteur propre à $G$ : la somme n'a sa place nulle part.`
+    }),
+    () => G._orderQuestion({
+      titre: 'Ordonner une preuve : polynômes de degrés différents', sujet: r`Soient $P$, $Q$ et $R$ trois polynômes, avec $\deg P < \deg Q < \deg R$ et $P \neq 0$. On veut démontrer que la famille $(P, Q, R)$ est libre.`,
+      etapes: [r`On suppose $aP + bQ + cR = 0$, avec $a, b, c \in \mathbb{R}$.`, r`Si $c$ n'était pas nul, ce polynôme aurait le même degré que $R$ et ne serait pas nul. Donc $c = 0$.`, r`Il reste $aP + bQ = 0$. Le même argument avec $Q$ donne $b = 0$.`, r`Il ne reste plus que $aP = 0$. Comme $P \neq 0$, on obtient $a = 0$.`, r`Les trois coefficients sont nuls : la famille est libre.`],
+      retenir: r`On élimine les coefficients en partant du plus haut degré.`
+    }),
+    () => G._orderQuestion({
+      titre: 'Ordonner une preuve : ajouter un vecteur à une famille libre', sujet: r`Soit $(v_1, \dots, v_p)$ une famille libre et $w$ un vecteur qui n'est **pas** dans $\text{Vect}(v_1, \dots, v_p)$. On veut démontrer que $(v_1, \dots, v_p, w)$ est libre.`,
+      etapes: [r`On suppose $\lambda_1v_1 + \dots + \lambda_pv_p + \mu w = 0$.`, r`Si $\mu \neq 0$, on isole $w$ : $w = -\dfrac{\lambda_1}{\mu}v_1 - \dots - \dfrac{\lambda_p}{\mu}v_p$.`, r`Cette écriture place $w$ dans $\text{Vect}(v_1, \dots, v_p)$, ce qui est exclu. Donc $\mu = 0$.`, r`L'égalité de départ devient alors $\lambda_1v_1 + \dots + \lambda_pv_p = 0$.`, r`Comme $(v_1, \dots, v_p)$ est libre, tous les $\lambda_i$ sont nuls. La nouvelle famille est donc libre.`],
+      retenir: r`C'est l'étape qui permet de compléter une famille libre en une base.`
+    })
+  ])();
+const suitEV1 = () => {
+    const a = pick([1, 2, 3, -1, -2]), b = pick([1, 2, 3, -1, -2, 4].filter((x) => x !== a)), A = rnd(-4, 5, [0]), B = rnd(-4, 5, [0]), s = a + b, p = a * b, P = (x) => (x === 1 ? 'v_n = 1' : x < 0 ? `v_n = (${x})^n` : `v_n = ${x}^n`);
+    if (!s) return suitEV1();
+    return exo({
+      title: 'Coordonnées d\'une suite récurrente dans une base', skill: 'Décomposer une suite dans une base d\'un espace de suites', statement: r`L'espace $E$ des suites réelles telles que $u_{n+2} = ${lin([[s, 'u_{n+1}'], [-p, 'u_n']])}$ pour tout $n \in \mathbb{N}$ est de dimension $2$. Les suites $${P(a)}$ et $${P(b).replace('v_n', 'w_n')}$ forment une base de $E$.
+
+La suite $(u_n)$ est dans $E$, avec $u_0 = ${A + B}$ et $u_1 = ${A * a + B * b}$. **Donner ses coordonnées $(\alpha, \beta)$ dans cette base.**
+
+*Écrire $(\alpha ; \beta)$, avec $u_n = \alpha v_n + \beta w_n$, sans les lettres.*`,
+      answer: `(${A} ; ${B})`, placeholder: 'Ex. : (3 ; -2)', hint1: r`Une suite de $E$ est entièrement déterminée par ses deux premiers termes.`, hint2: r`Écris $u_n = \alpha v_n + \beta w_n$ pour $n = 0$ et pour $n = 1$.`,
+      solution: r`On écrit $u_n = \alpha v_n + \beta w_n$ pour $n = 0$ et $n = 1$ : $${sysMAT([[r`\alpha + \beta`, A + B], [lin([[a, r`\alpha`], [b, r`\beta`]]), A * a + B * b]])}$
+
+On trouve $\alpha = ${A}$ et $\beta = ${B}$.
+
+**Pourquoi deux termes suffisent-ils ?** La suite $\alpha v + \beta w$ est dans $E$ et a les mêmes deux premiers termes que $(u_n)$. La relation de récurrence donne alors tous les autres : les deux suites sont égales.`
+    });
+  };
+const racdEV1 = () => {
+    const a = rnd(-3, 3, [0, 1, -1]) || 2, al = rnd(-4, 4, [0]), be = rnd(-3, 4, [0]), c = pick([a + 1, a - 1]), P0 = al * a * a, Pc = (al + be * c) * (c - a) ** 2, t = lin([[1, 'X'], [-a, '']]);
+    return exo({
+      title: 'Polynômes ayant une racine double imposée', skill: 'Trouver une base d\'un sous-espace de polynômes et l\'utiliser', statement: r`$F$ est l'ensemble des polynômes $P \in \mathbb{R}_3[X]$ tels que $P(${a}) = P'(${a}) = 0$. Une base de $F$ est $\big((${t})^2,\ X(${t})^2\big)$.
+
+Le polynôme $P \in F$ vérifie $P(0) = ${P0}$ et $P(${c}) = ${Pc}$. **Donner ses coordonnées $(\alpha, \beta)$ dans cette base.**
+
+*Écrire $(\alpha ; \beta)$, sans les lettres.*`,
+      answer: `(${al} ; ${be})`, placeholder: 'Ex. : (3 ; -2)', hint1: r`Écris $P = (\alpha + \beta X)(${t})^2$.`, hint2: r`$P(0) = ${a * a}\alpha$. Utilise ensuite $P(${c})$.`,
+      solution: r`$${a}$ est racine double de $P$, donc $(${t})^2$ divise $P$ : $P = (\alpha + \beta X)(${t})^2$, ce qui justifie la base donnée.
+
+• $P(0) = ${a * a}\alpha = ${P0}$, donc $\alpha = ${al}$.
+• $P(${c}) = \alpha ${c < 0 ? '-' : '+'} ${Math.abs(c) === 1 ? '' : Math.abs(c)}\beta = ${Pc}$, car $(${c} - ${par(a)})^2 = 1$. Donc $\beta = ${be}$.
+
+Ainsi $P = (${lin([[al, ''], [be, 'X']])})(${t})^2$.`
+    });
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+'complement_L1-EV1'(tier) {
+      return tire(tier, {
+        1: [combEV1, figEV1, sevEV1],
+        2: [eqEV1, polEV1, figEV1, sevEV1, completEV1],
+        3: [decEV1, nbdimEV1, interEV1, completEV1, jugerEV1, erreurEV1, ordreEV1],
+        4: [suitEV1, racdEV1, decEV1, ordreEV1, jugerEV1]
+      });
+    }
+});
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["L1-EV1"] = "61e747";

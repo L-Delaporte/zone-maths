@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/vetoGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/vetoGenerators.js, js/complementsVeto.js, js/complementsVetoB.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL1_CMP(tier) {
     const r = Math.random();
@@ -38,7 +38,7 @@ _L1CMP_sqrt() {
       [pm(Math.abs(q), q > 0 ? p : -p), pm(p, -q), pm(q, p), pm(A, B / 2), pm(p + 1, q)],
       'Écris $w = a + ib$ : $w^2 = Z$ donne $a^2 - b^2 = \\text{Re}(Z)$ et $2ab = \\text{Im}(Z)$.',
       'Ajoute l\'égalité des modules : $a^2 + b^2 = |Z|$.',
-      `$|Z| = \\sqrt{${A * A} + ${B * B}} = ${p * p + q * q}$. On résout $a^2 - b^2 = ${A}$, $a^2 + b^2 = ${p * p + q * q}$ : $a^2 = ${p * p}$ et $b^2 = ${q * q}$. Comme $2ab = ${B}$ ${B > 0 ? '> 0' : '< 0'}, $a$ et $b$ sont de ${B > 0 ? 'même signe' : 'signes contraires'} : les racines carrées de $Z$ sont $\\pm(${this._L1cx(p, q)})$.`
+      `$|Z| = \\sqrt{${A * A} + ${B * B}} = ${p * p + q * q}$. On résout $a^2 - b^2 = ${A}$, $a^2 + b^2 = ${p * p + q * q}$ : $a^2 = ${p * p}$ et $b^2 = ${q * q}$. Comme $2ab = ${B} ${B > 0 ? '> 0' : '< 0'}$, $a$ et $b$ sont de ${B > 0 ? 'même signe' : 'signes contraires'} : les racines carrées de $Z$ sont $\\pm(${this._L1cx(p, q)})$.`
     ), `(${p};${q})`, "Saisir (a ; b) pour la racine carrée a + ib de partie réelle positive, par exemple (2;-3).");
   },
 _L1CMP_pow() {
@@ -501,7 +501,7 @@ _L1CMP_legacy(tier) {
         ];
         const c = this.randChoice(deg4DoubleDoubleCases);
         return this.makeMcq(
-          'L1-CMP', 3, "Polynôme de degré 4 à racines doubles multiples",
+          'L1-CMP', 3, "Polynôme de degré 4 à deux racines doubles",
           "Identifier des racines doubles dans un polynôme de degré 4",
           `Factoriser complètement le polynôme $P(X) = ${c.poly}$ dans $\\mathbb{R}[X]$ et préciser la multiplicité de ses racines :`,
           `$${c.factor}$ (deux racines doubles : $${c.root}$ et $-${c.root}$)`,
@@ -938,7 +938,7 @@ _L1CMP_legacy(tier) {
         return this._L1x(this.makeMcq(
           'L1-CMP', 4, "Détection des racines multiples par le PGCD(P, P')",
           "Relier les racines multiples au PGCD du polynôme et de sa dérivée",
-          `Calculer $\\text{pgcd}(P, P')$ pour $P(X) = ${c.poly}$. Qu'en déduit-on rigoureusement sur les racines multiples de $P$ ?`,
+          `Calculer $\\text{pgcd}(P, P')$ pour $P(X) = ${c.poly}$. Quelle est la racine multiple de $P$ ?`,
           `$\\text{pgcd}(P, P') = ${c.pgcd}$ ; $${c.root}$ est racine double de $P$`,
           c.distractors,
           `Dérive $P$ : $P'(X) = ${c.deriv}$.`,
@@ -1832,6 +1832,17 @@ const DEDICATED = {
             'Résous $Q = 0$ dans $\\mathbb{C}$ à l\'aide du discriminant : les racines sont conjuguées.',
             `$P = ${lin(a)}(${trin})$. Le trinôme a pour discriminant $\\Delta = ${-4 * q * q} < 0$, donc ses racines sont $${U.poly([[p, ''], [q, 'i']])}$ et $${U.poly([[p, ''], [-q, 'i']])}$. D'où $P = ${lin(a)}${rac(p, q)}${rac(p, -q)}$.`, null);
         },
+        racineMultiple() {
+          let a, b; do { a = R(-3, 3); b = R(-4, 4); } while (a === b || a === 0 || b === 0);
+          const c1 = a * a + 2 * a * b, P = U.polyX([1, -(2 * a + b), c1, -a * a * b], 'X'), dP = U.polyX([3, -2 * (2 * a + b), c1], 'X');
+          const lin = (u) => `(X ${u < 0 ? '+' : '-'} ${Math.abs(u)})`;
+          return Q(id, t, 'Racine multiple d\'un polynôme', 'Reconnaître une racine multiple avec $P(\\alpha) = P\'(\\alpha) = 0$',
+            `Soit $P = ${P}$. Ce polynôme a une racine multiple, entière. Laquelle ?`,
+            `$${a}$`, [b, -a, -b, a + 1, a - 1].filter((x) => x !== a).map((x) => `$${x}$`),
+            '$\\alpha$ est racine multiple de $P$ si et seulement si $P(\\alpha) = 0$ et $P\'(\\alpha) = 0$.',
+            `$P' = ${dP}$ : cherche une racine entière de $P'$, puis vérifie qu'elle annule aussi $P$.`,
+            `$P' = ${dP}$ s'annule en $${a}$, et $P(${a}) = 0$ : $${a}$ est racine multiple. En identifiant les coefficients, on trouve $P = ${lin(a)}^{2}${lin(b)}$ : l'autre racine, $${b}$, est simple.`, String(a));
+        },
         conjugue() {
           const p = pick([0, 0, 1, -1, 2, -2]), q = R(1, 3), s = p * p + q * q;
           let r; do { r = R(-5, 5); } while (r === 0);
@@ -1849,8 +1860,8 @@ const DEDICATED = {
       };
       const parPalier = {
         1: ['amplitude', 'arc', 'multiplicite'],
-        2: ['amplitude', 'arc', 'ecriture', 'factorisation', 'multiplicite'],
-        3: ['phase', 'compte', 'ecriture', 'factorisation', 'conjugue'],
+        2: ['amplitude', 'arc', 'ecriture', 'factorisation', 'multiplicite', 'racineMultiple'],
+        3: ['phase', 'compte', 'ecriture', 'factorisation', 'conjugue', 'racineMultiple'],
         4: ['phase', 'compte', 'factorisation', 'conjugue']
       };
       return fam[pick(parPalier[t])]();
@@ -1858,6 +1869,11 @@ const DEDICATED = {
 };
 function gcd(a, b) { return b ? gcd(b, a % b) : Math.abs(a); }
 function fracTex(p, q) { const g = gcd(p, q); return q / g === 1 ? String(p / g) : `\\dfrac{${p / g}}{${q / g}}`; }
+function remplacer(q, de, vers) {
+    ['statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { if (typeof q[k] === 'string') q[k] = q[k].replace(de, vers); });
+    ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map((o) => (typeof o === 'string' ? o.replace(de, vers) : o)); });
+    return q;
+  }
 const RETOUCHES = {};
 function sansChi(q) {
     const DET = '\\det(A - \\lambda I_2)';
@@ -1875,18 +1891,21 @@ function sansChi(q) {
       .replace(/polynôme caractéristique/g, `polynôme $${DET}$`));
     ['title', 'skill', 'statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { q[k] = texte(q[k]); });
     ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map(texte); });
+    remplacer(q, '(trace et déterminant)', `: ce sont les racines du polynôme $${DET}$`);
+    remplacer(q, /\\operatorname\{tr\}/g, '\\mathrm{Tr}');
+    ['hint1', 'hint2'].filter((k) => /\\mathrm\{Tr\}/.test(q[k])).slice(0, 1).forEach((k) => { q[k] += ' Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.'; });
     if (!/\\det\(A - \\lambda I_2\)/.test(q.statement)) q.statement = `On rappelle que $\\lambda$ est valeur propre de $A$ si et seulement si $${DET} = 0$.\n` + q.statement;
     return q;
   }
 if (RETOUCHES['veto-09']) ['Polynôme caractéristique d\'une matrice 2x2', 'Polynôme caractéristique d\'une matrice 2×2', 'Valeurs propres d\'une matrice 2×2',
-    'Valeurs propres d\'une matrice 2x2', 'Valeurs propres et polynôme caractéristique 2x2', 'Spectre d\'un polynôme en A',
-    'Critère de diagonalisabilité', 'Trace d\'une puissance par diagonalisation'].forEach((t) => { RETOUCHES['veto-09'][t] = sansChi; });
+    'Valeurs propres d\'une matrice 2x2', 'Spectre d\'un polynôme en A',
+    'Critère de diagonalisabilité'].forEach((t) => { RETOUCHES['veto-09'][t] = sansChi; });
 const REMPLACES = {};
 const SOURCES = {
 'veto-02': { sup: ['L1-CMP', 'capes-12'], lyc: ['TX1', 'TX2'] }
 };
 const EXCLUDED = {
-'veto-02': /division euclidienne|\bdivision\b[^.]*polyn|\bpgcd\b|irréductible|factoris[\s\S]*\\mathbb\{R\}\[X\]|\\mathbb\{R\}\[X\][\s\S]*factoris|P'\(|P''\(|P\^\{\(|dérivée|Taylor/i
+'veto-02': /division euclidienne|\bdivision\b[^.]*polyn|\bpgcd\b|irréductible|factoris[\s\S]*\\mathbb\{R\}\[X\]|\\mathbb\{R\}\[X\][\s\S]*factoris|P''\(|P\^\{\(|Taylor/i
 };
 const AUTORISES = {
 'veto-02': [
@@ -1894,9 +1913,36 @@ const AUTORISES = {
       'Forme algébrique d\'une puissance', 'Forme exponentielle d\'un nombre complexe', 'Forme trigonométrique d\'un nombre complexe',
       'Inverse d\'un nombre complexe', 'Produit de deux nombres complexes', 'Produit d\'un complexe par son conjugué',
       'Produit en forme exponentielle', 'Puissance d\'un nombre complexe', 'Puissance d\'un nombre complexe (formule de Moivre)',
-      'Quotient de deux nombres complexes', 'Quotient en forme exponentielle'
+      'Quotient de deux nombres complexes', 'Quotient en forme exponentielle', 'Racines carrées d\'un nombre complexe'
     ]
 };
+const TITRES = {
+    'Valeurs propres d\'une matrice 2x2': 'Valeurs propres d\'une matrice 2×2',
+    'Valeur propre associée à un vecteur': 'Valeur propre associée à un vecteur propre',
+    'Dimension d\'un sous-espace de polynômes $\\mathbb{R}_n[X]$': 'Dimension d\'un sous-espace de polynômes',
+    'Application de dérivation concrète sur $\\mathbb{R}_2[X]$': 'Application de dérivation sur $\\mathbb{R}_2[X]$',
+    'Calcul concret de l\'image d\'un vecteur par une application linéaire': 'Image d\'un vecteur par une application linéaire',
+    'Détection concrète de non-linéarité': 'Reconnaître une application non linéaire',
+    'Théorème du rang appliqué à un exemple concret': 'Théorème du rang sur un exemple',
+    'Inverse d\'une matrice triangulaire unipotente 3x3': 'Inverse d\'une matrice triangulaire de diagonale 1',
+    'Puissance n-ième d\'une matrice triangulaire unipotente': 'Puissance n-ième d\'une matrice triangulaire',
+    'Théorème du cardinal : Famille de 4 vecteurs dans $\\mathbb{R}^3$': 'Famille de quatre vecteurs dans $\\mathbb{R}^3$'
+  };
+function harmoniser(q) {
+    q.title = (TITRES[q.title] || q.title).replace(/^Polynôme \$\\det\(A - \\lambda I_2\)\$ d'une matrice 2x2$/, 'Polynôme $\\det(A - \\lambda I_2)$ d\'une matrice 2×2')
+      .replace(/\b([23])x([23])\b/g, '$1×$2')
+      .replace(/^Caractérisation d'un SEV : (.)/, (m, c) => `Sous-espace vectoriel ou non : ${c.toLowerCase()}`);
+    remplacer(q, /\{\}\^t\s?([A-Z])(?![A-Za-z])/g, '$1^{T}');
+    remplacer(q, /(^|[^A-Za-zÀ-ÿ$\\{])(DOIT|TOUJOURS|JAMAIS|PAS|FINIE|FINI|UNIQUEMENT)(?![A-Za-zÀ-ÿ])/g, (m, a, w) => a + w.toLowerCase());
+    remplacer(q, ' stricte (nilpotente)', ', de diagonale nulle');
+    remplacer(q, ', d\'où la nilpotence', '');
+    remplacer(q, /la matrice est nilpotente d'indice \d+ et triangulaire supérieure stricte/, 'la matrice est triangulaire supérieure, de diagonale nulle');
+    remplacer(q, 'le noyau de la forme linéaire', 'le noyau de l\'application linéaire');
+    remplacer(q, ' (point d\'inflexion)', '');
+    if (typeof q.skill === 'string') q.skill = q.skill.replace('avec matrice nilpotente', 'où une puissance de $N$ est nulle').replace('Décomposer en éléments simples', 'Écrire le terme général comme une différence');
+    if (typeof q.solution === 'string') q.solution = q.solution.replace(/ Attention : (?:pour estimer la variance d'une population, on divise par \$n - 1\$ et non par \$n\$|l'estimateur sans biais divise par \$n - 1\$)\./, '');
+    return q;
+  }
 const AUTORISES_SET = {};
 Object.keys(AUTORISES).forEach((c) => { AUTORISES_SET[c] = new Set(AUTORISES[c]); });
 const DEDICATED_TIERS = {};
@@ -1948,6 +1994,7 @@ const api = {
       if (!q) return null;
       const retouche = kind !== 'ded' && RETOUCHES[chapterId] && RETOUCHES[chapterId][q.title];
       if (retouche) q = retouche(q);
+      harmoniser(q);
       q.chapterId = chapterId;
       q.tier = t;
       q.id = `${chapterId}-${kind}-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
@@ -1961,4 +2008,382 @@ Object.keys(SOURCES).forEach((id) => {
   });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["veto-02"] = "9d702e";
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const r = String.raw;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const tire = (tier, familles) => (familles[tier] ? bornes(pick(familles[tier])(tier)) : null);
+const borne1 = (s) => (typeof s === 'string' ? s.replace(/(_(?:\{[^{}]*\}|\w))\^(?:\{1\}|1(?!\d))/g, '$1^{{1}}').replace(/\bC\^1\b/g, 'C^{{1}}') : s);
+const bornes = (q) => {
+    for (const k of ['statement', 'solution', 'hint1', 'hint2']) q[k] = borne1(q[k]);
+    if (q.options) q.options = q.options.map(borne1);
+    return q;
+  };
+const fr = (n, d) => G.formatFraction(n, d).replace('\\frac', '\\dfrac');
+const qa = (n, d) => G.fracAnswer(n, d);
+const nb = (v) => { const x = G.roundNum(v, 8); return Number.isInteger(x) ? G.formatThousands(x) : G.formatDecimal(x); };
+const par = (x) => (x < 0 ? `(${nb(x)})` : nb(x));
+const pm = (x) => (x < 0 ? `- ${nb(-x)}` : `+ ${nb(x)}`);
+const co = (a) => G.formatCoef(a);
+const poly = (c, v = 'x') => G.formatPoly(c).replace(/x/g, v);
+const total = (l) => G.roundNum(l.reduce((s, x) => s + x, 0), 8);
+const IRR = '\n\n*Écrire un entier ou une fraction irréductible, par exemple 3/4.*';
+const COUPLE = '\n\n*Écrire un couple, par exemple (3 ; -2).*';
+const code = (lignes) => '\n\n```python\n' + lignes.join('\n') + '\n```\n\n';
+const juger = (o) => {
+    const k = rnd(1, 3), carte = (v) => ([t, p]) => ({ t, v, p });
+    return G._multiQuestion({
+      titre: o.titre, competence: o.competence, sujet: o.sujet, indice: o.indice, indice2: o.indice2,
+      propositions: G.shuffle(o.vrais).slice(0, k).map(carte(true)).concat(G.shuffle(o.faux).slice(0, 4 - k).map(carte(false)))
+    });
+  };
+const preuve = (o) => G._orderQuestion(Object.assign({}, o, { titre: 'Ordonner une preuve : ' + o.titre }));
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--danger, #dc2626)';
+const R2 = (v) => Math.round(v * 100) / 100;
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${R2(w)} ${R2(h)}" width="${R2(w)}" height="${R2(h)}" style="width:100%; max-width:${R2(w)}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R2(x)}" y="${R2(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R2(x1)}" y1="${R2(y1)}" x2="${R2(x2)}" y2="${R2(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const dot = (x, y, c = INK, k = 4) => `<circle cx="${R2(x)}" cy="${R2(y)}" r="${k}" fill="${c}"/>`;
+const repere = (xmin, xmax, ymin, ymax, u = 34, v = u) => {
+    const X = (x) => 34 + (x - xmin) * u, Y = (y) => 16 + (ymax - y) * v, x0 = Math.min(Math.max(0, xmin), xmax), y0 = Math.min(Math.max(0, ymin), ymax);
+    let b = '';
+    for (let x = xmin; x <= xmax; x++) b += L(X(x), Y(ymin), X(x), Y(ymax), { c: SOFT, w: 0.5 }) + (x ? T(X(x), Y(y0) + 16, String(x).replace('-', '−'), { s: 12, w: 500, c: SOFT }) : '');
+    for (let y = ymin; y <= ymax; y++) b += L(X(xmin), Y(y), X(xmax), Y(y), { c: SOFT, w: 0.5 }) + (y ? T(X(x0) - 7, Y(y) + 4, String(y).replace('-', '−'), { s: 12, w: 500, c: SOFT, a: 'end' }) : '');
+    b += L(X(xmin), Y(y0), X(xmax), Y(y0), { w: 1.8 }) + L(X(x0), Y(ymin), X(x0), Y(ymax), { w: 1.8 });
+    return { X, Y, b, w: X(xmax) + 18, h: Y(ymin) + 26 };
+  };
+const TRIPLETS02 = [[3, 4, 5], [4, 3, 5], [5, 12, 13], [12, 5, 13], [8, 15, 17], [15, 8, 17], [7, 24, 25]];
+const cpx02 = (a, b) => (b === 0 ? `${a}` : `${a === 0 ? '' : a} ${a === 0 ? (b < 0 ? '-' : '') : b < 0 ? '-' : '+'} ${Math.abs(b) === 1 ? '' : Math.abs(b)}i`.trim().replace(/^- /, '-').replace(/ i$/, ' i'));
+const cosDouble02 = () => {
+    const q = rnd(3, 9); let p = rnd(1, q - 1); while (G.gcd(p, q) > 1) p = rnd(1, q - 1);
+    const s = pick([1, -1]) * p, f = pick(['cos', 'sin']), n = f === 'cos' ? 2 * p * p - q * q : q * q - 2 * p * p;
+    return exo({
+      title: 'Cosinus de l\'angle double', skill: 'Utiliser une formule de duplication',
+      statement: r`Un réel $a$ vérifie $${'\\' + f} a = ${fr(s, q)}$. **Calcule $\cos(2a)$.**${IRR}`, answer: qa(n, q * q), placeholder: 'Fraction irréductible',
+      hint1: r`Il n'est pas nécessaire de trouver $a$. Quelle formule donne $\cos(2a)$ avec seulement $${'\\' + f} a$ ?`, hint2: f === 'cos' ? r`$\cos(2a) = 2\cos^2 a - 1$.` : r`$\cos(2a) = 1 - 2\sin^2 a$.`,
+      solution: f === 'cos' ? r`$\cos(2a) = 2\cos^2 a - 1 = 2 \times ${fr(p * p, q * q)} - 1 = \dfrac{${2 * p * p} - ${q * q}}{${q * q}} = ${fr(n, q * q)}$.
+
+Le signe de $\cos a$ n'intervient pas, car on prend son carré.` : r`$\cos(2a) = 1 - 2\sin^2 a = 1 - 2 \times ${fr(p * p, q * q)} = \dfrac{${q * q} - ${2 * p * p}}{${q * q}} = ${fr(n, q * q)}$.
+
+Le signe de $\sin a$ n'intervient pas, car on prend son carré.`
+    });
+  };
+const moduleQuotient02 = () => {
+    const t = pick(TRIPLETS02), k = pick([1, 1, 2]), u = pick(TRIPLETS02.filter((x) => x[2] !== t[2])), e = () => pick([1, -1]);
+    const a = [k * t[0] * e(), k * t[1] * e()], b = [u[0] * e(), u[1] * e()], prod = Math.random() < 0.35, m = k * t[2];
+    return exo({
+      title: 'Module d\'un produit ou d\'un quotient', skill: 'Utiliser les propriétés du module',
+      statement: prod ? r`Calcule le module de $z = (${cpx02(...a)})(${cpx02(...b)})$.` : r`Calcule le module de $z = \dfrac{${cpx02(...a)}}{${cpx02(...b)}}$.${IRR}`,
+      answer: prod ? String(m * u[2]) : qa(m, u[2]), placeholder: prod ? 'Un entier' : 'Fraction irréductible',
+      hint1: r`Ne calcule pas $z$ sous forme algébrique : c'est inutile.`, hint2: prod ? r`$|z_1z_2| = |z_1|\,|z_2|$.` : r`$\left|\dfrac{z_1}{z_2}\right| = \dfrac{|z_1|}{|z_2|}$.`,
+      solution: r`$|${cpx02(...a)}| = \sqrt{${a[0] ** 2} + ${a[1] ** 2}} = \sqrt{${m * m}} = ${m}$ et $|${cpx02(...b)}| = \sqrt{${b[0] ** 2} + ${b[1] ** 2}} = ${u[2]}$.
+
+${prod ? r`Le module d'un produit est le produit des modules : $|z| = ${m} \times ${u[2]} = ${m * u[2]}$.` : r`Le module d'un quotient est le quotient des modules : $|z| = ${fr(m, u[2])}$.`}`
+    });
+  };
+const degre02 = () => {
+    const n = rnd(3, 6), a = rnd(2, 5), m = rnd(1, n - 1), b = rnd(1, 5), c = rnd(1, 6), chute = Math.random() < 0.65, k = chute ? -a : pick([a + 1, -a - 2]), e = rnd(-6, 6, [0, -c]);
+    const P = `${a}X^${n} ${pm(b)}X^${m} ${pm(c)}`.replace('X^1 ', 'X '), Q = `${k}X^${n} ${pm(e)}`, d = chute ? m : n;
+    return exo({
+      title: 'Degré d\'une somme et d\'un produit', skill: 'Calculer avec les degrés',
+      statement: r`Soit $P = ${P}$ et $Q = ${Q}$.
+
+**Donne le couple (degré de $P + Q$ ; degré de $PQ$).**${COUPLE}`, answer: `(${d} ; ${2 * n})`, placeholder: '(degré de P + Q ; degré de PQ)',
+      hint1: r`Pour la somme, regarde ce que devient le terme en $X^{${n}}$.`, hint2: r`$\deg(PQ) = \deg P + \deg Q$, mais on sait seulement que $\deg(P + Q) \le \max(\deg P, \deg Q)$.`,
+      solution: r`**Somme.** Le terme en $X^{${n}}$ a pour coefficient $${a} ${pm(k)} = ${a + k}$. ${chute ? r`Il disparaît. Le terme suivant, en ${m === 1 ? '$X$' : `$X^{${m}}$`}, reste : le degré est $${m}$.` : r`Il n'est pas nul : le degré est $${n}$.`}
+
+**Produit.** Le terme de plus haut degré est $${a} \times ${par(k)}\,X^{${2 * n}}$, donc le degré est $${n} + ${n} = ${2 * n}$.`
+    });
+  };
+const viete02 = () => {
+    const a = pick([1, 2, 3, 4, 5]); let b, c; do { b = rnd(-9, 9, [0]); c = rnd(1, 12); } while (b * b - 4 * a * c >= 0);
+    return exo({
+      title: 'Somme et produit des solutions', skill: 'Utiliser les coefficients d\'une équation du second degré',
+      statement: r`Les deux solutions complexes de $${poly([a, b, c], 'z')} = 0$ sont $z_1$ et $z_2$.
+
+**Donne le couple $(z_1 + z_2 ; z_1z_2)$ sans résoudre l'équation.**
+
+*Écrire un couple d'entiers ou de fractions irréductibles, par exemple (1/2 ; 3).*`, answer: `(${qa(-b, a)} ; ${qa(c, a)})`, placeholder: '(somme ; produit)',
+      hint1: r`Écris l'équation sous la forme $az^2 + bz + c = 0$ et repère $a$, $b$ et $c$ avec leurs signes.`, hint2: r`La somme des solutions vaut $-\dfrac{b}{a}$ et leur produit $\dfrac{c}{a}$.`,
+      solution: r`Ici, $a = ${a}$, $b = ${b}$ et $c = ${c}$.
+
+$z_1 + z_2 = -\dfrac{b}{a} = ${fr(-b, a)}$ et $z_1z_2 = \dfrac{c}{a} = ${fr(c, a)}$.
+
+**Contrôle.** $\Delta = ${b * b} - ${4 * a * c} = ${b * b - 4 * a * c} < 0$ : les solutions sont conjuguées, donc leur somme est réelle et leur produit $|z_1|^2$ est positif.`
+    });
+  };
+const sinQuadrant02 = () => {
+    const [p, s, h] = pick(TRIPLETS02), sg = pick([1, -1]), z = pick([[r`]0 ; \pi[`, 1], [r`]-\pi ; 0[`, -1]]), quoi = pick(['sin', 'tan', 'sin2']);
+    const [n, d] = quoi === 'sin' ? [z[1] * s, h] : quoi === 'tan' ? [z[1] * s * sg, p] : [2 * z[1] * s * sg * p, h * h], nom = { sin: r`\sin a`, tan: r`\tan a`, sin2: r`\sin(2a)` }[quoi];
+    return exo({
+      title: 'Du cosinus au sinus, avec le bon signe', skill: 'Utiliser cos² a + sin² a = 1 et un intervalle',
+      statement: r`Un réel $a$ de $${z[0]}$ vérifie $\cos a = ${fr(sg * p, h)}$. **Calcule $${nom}$.**${IRR}`, answer: qa(n, d), placeholder: 'Fraction irréductible',
+      hint1: r`Commence par $\sin^2 a = 1 - \cos^2 a$.`, hint2: r`Sur $${z[0]}$, le sinus est strictement ${z[1] > 0 ? 'positif' : 'négatif'}.${quoi === 'sin' ? '' : quoi === 'tan' ? r` Ensuite, $\tan a = \dfrac{\sin a}{\cos a}$.` : r` Ensuite, $\sin(2a) = 2\sin a\cos a$.`}`,
+      solution: r`$\sin^2 a = 1 - \cos^2 a = 1 - ${fr(p * p, h * h)} = ${fr(s * s, h * h)}$, donc $\sin a = \pm ${fr(s, h)}$.
+
+Comme $a \in ${z[0]}$, on a $\sin a ${z[1] > 0 ? '>' : '<'} 0$, donc $\sin a = ${fr(z[1] * s, h)}$.${quoi === 'sin' ? '' : quoi === 'tan' ? r`
+
+$\tan a = \dfrac{\sin a}{\cos a} = ${fr(n, d)}$.` : r`
+
+$\sin(2a) = 2\sin a\cos a = 2 \times \left(${fr(z[1] * s, h)}\right) \times \left(${fr(sg * p, h)}\right) = ${fr(n, d)}$.`}`
+    });
+  };
+const unPlusTan02 = () => {
+    let p, q; do { p = rnd(1, 7); q = rnd(1, 5); } while (G.gcd(p, q) > 1); const s = pick([1, -1]) * p, c2 = [q * q, p * p + q * q], quoi = pick(['cos2', 'cosd']), n = quoi === 'cos2' ? c2[0] : q * q - p * p;
+    return exo({
+      title: 'Passer de la tangente au cosinus', skill: 'Utiliser 1 + tan² a = 1/cos² a',
+      statement: r`Un réel $a$ vérifie $\tan a = ${fr(s, q)}$. **Calcule $${quoi === 'cos2' ? r`\cos^2 a` : r`\cos(2a)`}$.**${IRR}`, answer: qa(n, c2[1]), placeholder: 'Fraction irréductible',
+      hint1: r`Une formule relie $\tan^2 a$ et $\cos^2 a$.`, hint2: r`$1 + \tan^2 a = \dfrac{1}{\cos^2 a}$.${quoi === 'cos2' ? '' : r` Ensuite, $\cos(2a) = 2\cos^2 a - 1$.`}`,
+      solution: r`La formule $1 + \tan^2 a = \dfrac{1}{\cos^2 a}$ évite de chercher $a$ : $\dfrac{1}{\cos^2 a} = 1 + \tan^2 a = 1 + ${fr(p * p, q * q)} = ${fr(c2[1], q * q)}$, donc $\cos^2 a = ${fr(q * q, c2[1])}$.${quoi === 'cos2' ? '' : r`
+
+$\cos(2a) = 2\cos^2 a - 1 = ${fr(2 * q * q, c2[1])} - 1 = ${fr(n, c2[1])}$.`}`
+    });
+  };
+const produitReel02 = () => {
+    const reel = Math.random() < 0.5, x = rnd(-6, 6, [0]); let a, b, c;
+    do { b = rnd(-5, 5, [0]); c = rnd(-5, 5, [0]); a = reel ? -x * c / b : x * b / c; } while (!Number.isInteger(a) || Math.abs(a) > 12);
+    return exo({
+      title: 'Rendre un produit réel ou imaginaire pur', skill: 'Séparer partie réelle et partie imaginaire',
+      statement: r`Trouve le réel $x$ pour lequel $z = (${cpx02(0, a) === '0' ? 'x' : `x ${a < 0 ? '-' : '+'} ${Math.abs(a) === 1 ? '' : Math.abs(a)}i`})(${cpx02(b, c)})$ est ${reel ? 'un nombre réel' : 'un imaginaire pur'}.`, answer: String(x), placeholder: 'Un entier',
+      hint1: r`Développe le produit et regroupe les termes sans $i$ et les termes avec $i$.`, hint2: reel ? r`$z$ est réel si et seulement si $\text{Im}(z) = 0$.` : r`$z$ est imaginaire pur si et seulement si $\text{Re}(z) = 0$.`,
+      solution: r`On développe avec $i^2 = -1$ : $\text{Re}(z) = ${co(b)}x ${pm(-a * c)}$ et $\text{Im}(z) = ${co(c)}x ${pm(a * b)}$.
+
+${reel ? r`$z$ est réel quand $${co(c)}x ${pm(a * b)} = 0$, donc $x = ${x}$.
+
+**Contrôle.** Pour $x = ${x}$, $z = ${x * b - a * c}$.` : r`$z$ est imaginaire pur quand $${co(b)}x ${pm(-a * c)} = 0$, donc $x = ${x}$.
+
+**Contrôle.** Pour $x = ${x}$, $z = ${cpx02(0, x * c + a * b)}$.`}`
+    });
+  };
+const quotient02 = () => {
+    const a = rnd(-3, 3, [0]), b = rnd(-5, 5, [0]), c = rnd(-7, 7, [0]), P = [1, b - a, c - a * b, -a * c];
+    return exo({
+      title: 'Quotient d\'un polynôme par X − α', skill: 'Factoriser en identifiant les coefficients', answerType: 'developpement',
+      statement: r`Le réel $${a}$ est racine de $P = ${poly(P, 'X')}$. Donc $P = (X ${pm(-a)})\,Q$, avec $Q$ un polynôme de degré $2$.
+
+**Donne $Q$ sous forme développée.**
+
+*Écrire par exemple 2X^2-3X+1.*`, answer: poly([1, b, c], 'X').replace(/ /g, ''), placeholder: 'X^2 + …',
+      hint1: r`Pose $Q = X^2 + bX + c$. Le coefficient de $X^2$ est $1$, comme celui de $X^3$ dans $P$.`, hint2: r`Développe $(X ${pm(-a)})(X^2 + bX + c)$. Le coefficient de $X^2$ donne $b$, le coefficient constant donne $c$.`,
+      solution: r`On pose $Q = X^2 + bX + c$. En développant, $(X ${pm(-a)})Q = X^3 + (b ${pm(-a)})X^2 + (c ${pm(-a)}b)X ${a > 0 ? '-' : '+'} ${Math.abs(a) === 1 ? '' : Math.abs(a)}c$.
+
+• Terme constant : $${co(-a)}c = ${P[3]}$, donc $c = ${c}$.
+• Terme en $X^2$ : $b ${pm(-a)} = ${P[1]}$, donc $b = ${b}$.
+• Contrôle avec le terme en $X$ : $${c} ${pm(-a * b)} = ${P[2]}$, c'est bien le coefficient de $P$.
+
+Donc $Q = ${poly([1, b, c], 'X')}$.`.replace(/\(c ([+-]) 1b\)/, '(c $1 b)')
+    });
+  };
+const figureComplexe02 = () => {
+    const pts = []; const pris = (p) => pts.some((q) => q[0] === p[0] && q[1] === p[1]);
+    while (pts.length < 2) { const p = [rnd(-4, 4, [0]), rnd(-3, 3, [0])]; if (!pris(p) && (!pts.length || (Math.abs(p[0] - pts[0][0]) + Math.abs(p[1] - pts[0][1]) >= 4 && p[0] !== pts[0][0] && p[1] !== pts[0][1]))) pts.push(p); }
+    const [A, B] = pts, quoi = pick(['module', 'conj', 'prod']), g = repere(-5, 5, -4, 4, 34), lab = (n, p) => `point ${n} d'abscisse ${p[0]} et d'ordonnée ${p[1]}`;
+    const fig = svg(g.w, g.h, `Plan complexe quadrillé avec le ${lab('A', A)}, et le ${lab('B', B)}`, g.b + [['A', A], ['B', B]].map(([n, p]) => dot(g.X(p[0]), g.Y(p[1]), n === 'A' ? BLUE : RED, 5) + T(g.X(p[0]) + 12, g.Y(p[1]) - 9, n, { c: n === 'A' ? BLUE : RED, s: 16 })).join(''));
+    const d = [B[0] - A[0], B[1] - A[1]], n = quoi === 'module' ? d[0] ** 2 + d[1] ** 2 : quoi === 'conj' ? 2 * A[0] : A[0] * B[0] - A[1] * B[1];
+    const nom = { module: '|z_B - z_A|^2', conj: r`z_A + \overline{z_A}`, prod: r`\text{Re}(z_Az_B)` }[quoi];
+    return exo({
+      title: 'Lire des affixes dans le plan complexe', skill: 'Passer du dessin au calcul',
+      statement: r`Dans le plan complexe, on a placé les points $A$ et $B$, d'affixes $z_A$ et $z_B$.${fig}**Calcule $${nom}$.**`, answer: String(n), placeholder: 'Un entier',
+      hint1: r`Lis les coordonnées de ${quoi === 'conj' ? '$A$' : '$A$ et de $B$'} : l'affixe d'un point de coordonnées $(a ; b)$ est $a + ib$.`,
+      hint2: { module: r`$|z_B - z_A|$ est la distance $AB$.`, conj: r`$z_A$ et son conjugué ont la même partie réelle et des parties imaginaires opposées.`, prod: r`$(a + ib)(c + id) = (ac - bd) + i(ad + bc)$.` }[quoi],
+      solution: r`On lit les coordonnées sur les axes gradués : $z_A = ${cpx02(...A)}$${quoi === 'conj' ? '' : r` et $z_B = ${cpx02(...B)}$`}.
+
+${{ module: r`$z_B - z_A = ${cpx02(...d)}$, donc $|z_B - z_A|^2 = ${par(d[0])}^2 + ${par(d[1])}^2 = ${n}$. C'est le carré de la distance $AB$.`, conj: r`$z_A + \overline{z_A} = (${cpx02(...A)}) + (${cpx02(A[0], -A[1])}) = ${n}$. C'est le double de la partie réelle.`, prod: r`$\text{Re}(z_Az_B) = ${par(A[0])} \times ${par(B[0])} - ${par(A[1])} \times ${par(B[1])} = ${n}$.` }[quoi]}`
+    });
+  };
+const programmeTrinomes02 = () => {
+    const L = []; while (L.length < 4) { const b = rnd(-6, 6); if (!L.includes(b)) L.push(b); } const c = pick([1, 4, 9, 2, 3]), val = L.map((b) => { const d = b * b - 4 * c; return d > 0 ? 2 : d === 0 ? 1 : 0; }), S = total(val);
+    return exo({
+      title: 'Programme : compter les racines réelles', skill: 'Suivre un programme avec des conditions',
+      statement: `La fonction racines étudie le trinôme $az^2 + bz + c$.${code(['def racines(a, b, c):', '    d = b * b - 4 * a * c', '    if d > 0:', '        return 2', '    if d == 0:', '        return 1', '    return 0', '', 'def total(L, c):', '    s = 0', '    for b in L:', '        s = s + racines(1, b, c)', '    return s'])}**Que renvoie \`total([${L.join(', ')}], ${c})\` ?**`, answer: String(S), placeholder: 'Un entier',
+      hint1: 'La boucle prend une à une les valeurs de la liste et les met dans b. Fais un tableau avec b, d et la valeur renvoyée par racines.', hint2: r`Ici, $a = 1$ et $c = ${c}$, donc $d = b^2 - ${4 * c}$.`,
+      solution: r`Pour chaque $b$ de la liste, $d = b^2 - ${4 * c}$ :
+
+${L.map((b, i) => r`• $b = ${b}$ : $d = ${b * b - 4 * c}$, la fonction renvoie $${val[i]}$`).join(' ;\n')}.
+
+Le programme renvoie la somme de ces quatre nombres : $${S}$. C'est le nombre total de racines réelles de ces quatre trinômes.`
+    });
+  };
+const VRAI02 = [
+    [r`Si un polynôme de degré au plus $n$ a au moins $n + 1$ racines distinctes, c'est le polynôme nul.`, r`Un polynôme non nul de degré $d \le n$ a au plus $d$ racines distinctes.`],
+    [r`Pour tous complexes $z$ et $z'$, $|zz'| = |z|\,|z'|$.`, r`Le module est multiplicatif.`],
+    [r`Si $P$ est à coefficients réels et si $P(2 + i) = 0$, alors $P(2 - i) = 0$.`, r`Pour un polynôme à coefficients réels, le conjugué d'une racine est une racine.`],
+    [r`Un complexe $z$ est réel si et seulement si $\overline{z} = z$.`, r`$\overline z = z$ équivaut à $\text{Im}(z) = 0$.`],
+    [r`Tout polynôme non constant de $\mathbb{C}[X]$ a au moins une racine complexe.`, r`C'est le théorème de d'Alembert-Gauss.`],
+    [r`Pour tout réel $x$, $\sin(\pi - x) = \sin x$.`, r`Les points repérés par $x$ et $\pi - x$ sont symétriques par rapport à l'axe vertical : ils ont la même ordonnée.`]
+  ];
+const FAUX02 = [
+    [r`Pour tous complexes $z$ et $z'$, $|z + z'| = |z| + |z'|$.`, r`Avec $z = 1$ et $z' = -1$ : $0$ d'un côté, $2$ de l'autre. Seule l'inégalité $|z + z'| \le |z| + |z'|$ est vraie.`],
+    [r`Pour tous polynômes $P$ et $Q$, $\deg(P + Q) = \max(\deg P, \deg Q)$.`, r`$X^2 + (1 - X^2) = 1$ : deux polynômes de degré $2$ ont ici une somme de degré $0$.`],
+    [r`Si $P'(\alpha) = 0$, alors $\alpha$ est une racine multiple de $P$.`, r`Il faut aussi $P(\alpha) = 0$. Pour $P = X^2 + 1$, $P'(0) = 0$, mais $P(0) = 1$.`],
+    [r`Pour tout réel $x$, $\arccos(\cos x) = x$.`, r`$\arccos$ prend ses valeurs dans $[0 ; \pi]$ : $\arccos(\cos(-\pi/3)) = \pi/3$.`],
+    [r`Pour tout complexe $z$, $z^2 = |z|^2$.`, r`Avec $z = i$ : $z^2 = -1$ et $|z|^2 = 1$. La formule juste est $z\,\overline z = |z|^2$.`],
+    [r`Si $a + ib \neq 0$, alors $\arctan\dfrac{b}{a}$ est toujours un argument de $a + ib$.`, r`C'est vrai seulement si $a > 0$. Pour $-1 - i$, on trouverait $\pi/4$, alors que $-3\pi/4$ est un argument.`]
+  ];
+const juger02 = () => juger({
+    titre: 'Complexes et polynômes : juger des affirmations', competence: 'Connaître les hypothèses des propriétés', sujet: r`Pour chaque affirmation, demande-toi si elle est vraie **dans tous les cas**.`,
+    vrais: VRAI02, faux: FAUX02, indice: 'Teste chaque égalité sur un exemple très simple.', indice2: r`Essaie $z = i$, $z' = -1$ et le polynôme $X^2 + 1$.`
+  });
+const racineCarree02 = () => {
+    const x = rnd(1, 6), y = rnd(-5, 5, [0]), a = x * x - y * y, b = 2 * x * y, m = x * x + y * y;
+    return exo({
+      title: 'Racine carrée d\'un complexe', skill: 'Résoudre z² = a par identification',
+      statement: r`L'équation $z^2 = ${cpx02(a, b)}$ a deux solutions opposées. Soit $x + iy$ celle dont la partie réelle est strictement positive.
+
+**Donne le couple $(x ; y)$.**${COUPLE}`, answer: `(${x} ; ${y})`, placeholder: '(x ; y)',
+      hint1: r`Développe $(x + iy)^2$ et égale les parties réelles, puis les parties imaginaires.`, hint2: r`L'égalité des modules donne une troisième équation : $x^2 + y^2 = |${cpx02(a, b)}| = ${m}$.`,
+      solution: r`$(x + iy)^2 = x^2 - y^2 + 2ixy$. On obtient $x^2 - y^2 = ${a}$ et $2xy = ${b}$.
+
+Les modules donnent $x^2 + y^2 = \sqrt{${a * a} + ${b * b}} = ${m}$.
+
+On additionne : $2x^2 = ${a + m}$, donc $x^2 = ${x * x}$ et $x = ${x}$ car $x > 0$. Puis $y = \dfrac{${b}}{2 \times ${x}} = ${y}$.
+
+**Contrôle.** $${x}^2 - ${par(y)}^2 = ${a}$.`
+    });
+  };
+const racineDouble02 = () => {
+    const a = rnd(-3, 3, [0]), b = rnd(-5, 5, [a, -a / 2]), m = -2 * a - b, p = a * a + 2 * a * b, q = -a * a * b;
+    return exo({
+      title: 'Paramètres pour une racine double', skill: 'Traduire une racine multiple par deux équations',
+      statement: r`Le réel $${a}$ est une racine multiple de $P = X^3 ${m ? `${m < 0 ? '-' : '+'} ${Math.abs(m) === 1 ? '' : Math.abs(m)}X^2 ` : ''}+ pX + q$.
+
+**Donne le couple $(p ; q)$.**${COUPLE}`, answer: `(${p} ; ${q})`, placeholder: '(p ; q)',
+      hint1: r`Une racine multiple annule aussi le polynôme dérivé.`, hint2: r`Écris d'abord $P'(${a}) = 0$ pour trouver $p$, puis $P(${a}) = 0$ pour trouver $q$.`,
+      solution: r`$P' = 3X^2 ${m ? `${m < 0 ? '-' : '+'} ${2 * Math.abs(m)}X ` : ''}+ p$. La condition $P'(${a}) = 0$ s'écrit $${3 * a * a} ${m ? pm(2 * m * a) + ' ' : ''}+ p = 0$, donc $p = ${p}$.
+
+La condition $P(${a}) = 0$ s'écrit $${a ** 3} ${m ? pm(m * a * a) + ' ' : ''}${pm(p * a)} + q = 0$, donc $q = ${q}$.
+
+**Contrôle.** $P = (X ${pm(-a)})^2${b === 0 ? r`\,X` : `(X ${pm(-b)})`}$ : son coefficient constant est bien $${q}$.`
+    });
+  };
+const ANGLES02 = [[1, 6, 'S3', 1], [1, 4, 1, 1], [1, 3, 1, 'S3'], [2, 3, -1, 'S3'], [3, 4, -1, 1], [5, 6, '-S3', 1]];
+const ang02 = (p, q) => { const [n, d] = G.simplifyFraction(p, q); const a = Math.abs(n); return n === 0 ? '0' : `${n < 0 ? '-' : ''}${d === 1 ? `${a === 1 ? '' : a}\\pi` : `\\dfrac{${a === 1 ? '' : a}\\pi}{${d}}`}`; };
+const partie02 = (x, k) => (typeof x === 'number' ? String(x * k) : (x[0] === '-' ? '-' : '') + (k === 1 ? '' : k) + r`\sqrt{3}`);
+const alg02 = ([, , a, b], k, conj) => { const y = partie02(b, k); return `${partie02(a, k)} ${conj ? '-' : '+'} ${y === '1' ? 'i' : y.includes('sqrt') ? 'i' + y.replace(/^(\d)(.*)/, '$2').replace(/^/, '') : y + 'i'}`; };
+const COS02 = { 1: [r`\dfrac{\sqrt{3}}{2}`, r`\dfrac{1}{2}`], 4: [r`\dfrac{\sqrt{2}}{2}`, r`\dfrac{\sqrt{2}}{2}`] };
+const erreurArgument02 = () => {
+    const A = pick(ANGLES02.slice(3)), k = A[2] === -1 && A[3] === 1 ? 1 : pick([1, 1]), [p, q] = A, conj = Math.random() < 0.5, s = conj ? -1 : 1, faux = pick([2, 3, 4]);
+    const mod = q === 4 ? r`\sqrt{2}` : '2', cosV = q === 4 ? COS02[4][0] : q === 6 ? COS02[1][0] : COS02[1][1], sinV = q === 4 ? COS02[4][1] : q === 6 ? COS02[1][1] : COS02[1][0];
+    const t = faux === 2 ? [(q === 3 ? 5 : q === 6 ? 4 : 1), (q === 3 || q === 6) ? 6 : 4] : faux === 3 ? [p - q, q] : [p, q];
+    const l2 = faux === 2 ? (q === 4 ? [cosV, sinV, false] : [sinV, cosV, true]) : [cosV, sinV, true];
+    const n = pick([2, 3]), m2 = q === 4 ? (n === 2 ? '2' : r`2\sqrt{2}`) : String(2 ** n), mf = q === 4 ? (n === 2 ? '4' : r`3\sqrt{2}`) : String(2 * n === 4 ? 8 : 6);
+    return G._errorQuestion({
+      sujet: 'argument et puissance d\'un complexe', competence: 'Contrôler une mise sous forme exponentielle',
+      intro: r`Voici le travail d'un étudiant sur $z = ${alg02(A, k, conj)}$. On note $\theta$ un argument de $z$.`,
+      lignes: [r`Le module est $|z| = ${mod}$.`, r`$\cos\theta = ${l2[2] ? '-' : ''}${l2[0]}$ et $\sin\theta = ${s < 0 ? '-' : ''}${l2[1]}$`, r`$\theta = ${ang02(s * t[0], t[1])}$ convient.`, r`$z^{${n}} = ${faux === 4 ? mf : m2}\,e^{i\theta'}$, avec $\theta' = ${ang02(s * n * t[0], t[1])}$`],
+      fausse: faux,
+      pourquoi: { 2: r`Il fallait diviser les parties réelle et imaginaire de $z$ par le module : $\cos\theta = -${cosV}$ et $\sin\theta = ${s < 0 ? '-' : ''}${sinV}$.`, 3: r`La partie réelle est négative : $\theta = ${ang02(s * (p - q), q)}$ a la bonne tangente, mais un cosinus positif. Il faut ajouter $\pi$.`.replace(s < 0 ? 'ajouter' : '¤', s < 0 ? 'retrancher' : '¤'), 4: r`Le module de $z^{${n}}$ est $|z|^{${n}} = ${m2}$.` }[faux],
+      correction: r`$|z| = ${mod}$, $\theta = ${ang02(s * p, q)}$, donc $z^{${n}} = ${m2}\,e^{i\theta'}$ avec $\theta' = ${n}\theta = ${ang02(s * n * p, q)}$.`,
+      indice: r`Contrôle le signe de $\cos\theta$ et de $\sin\theta$ à chaque ligne.`, indice2: r`$\cos\theta = \dfrac{\text{Re}(z)}{|z|}$, $\sin\theta = \dfrac{\text{Im}(z)}{|z|}$ et $z^n = |z|^n e^{in\theta}$.`
+    }, 'veto-02', 3);
+  };
+const solutionsTrigo02 = () => {
+    const f = pick(['cos', 'sin']), k = rnd(2, 6), c = pick([[1, 2], [-1, 2], [1, 3], [-2, 3], [1, 1], [-1, 1]]), dem = Math.random() < 0.4, extr = Math.abs(c[0]) === c[1];
+    const v = c[0] / c[1], b1 = f === 'cos' ? Math.acos(v) : Math.asin(v), base = [...new Set((f === 'cos' ? [b1, -b1] : [b1, Math.PI - b1]).map((x) => (((x / (2 * Math.PI)) % 1) + 1) % 1).map((x) => +(x % 1).toFixed(9)))], fin = dem ? k / 2 : k;
+    const N = base.reduce((s, x) => { let n = 0; for (let j = 0; j <= k; j++) if (x + j < fin - 1e-9) n++; return s + n; }, 0);
+    return exo({
+      title: 'Nombre de solutions sur un intervalle', skill: 'Résoudre une équation trigonométrique en changeant d\'angle',
+      statement: r`Combien l'équation $${'\\' + f}(${k}x) = ${fr(...c)}$ a-t-elle de solutions dans $[0 ; ${dem ? '' : '2'}\pi[$ ?`, answer: String(N), placeholder: 'Un entier',
+      hint1: r`Pose $u = ${k}x$. Dans quel intervalle varie $u$ ?`, hint2: r`Quand $x$ parcourt $[0 ; ${dem ? '' : '2'}\pi[$, $u$ parcourt $[0 ; ${dem ? co(k) : 2 * k}\pi[$. Compte les solutions tour par tour, sur le cercle.`,
+      solution: r`On pose $u = ${k}x$ : $x \in [0 ; ${dem ? '' : '2'}\pi[$ équivaut à $u \in [0 ; ${dem ? k : 2 * k}\pi[$.
+
+Sur un tour complet, l'équation $${'\\' + f} u = ${fr(...c)}$ a ${extr ? 'une seule solution' : 'deux solutions'}, car ${extr ? 'c\'est une valeur extrême' : r`$-1 < ${fr(...c)} < 1$`}.
+
+${dem ? r`L'intervalle $[0 ; ${k}\pi[$ contient ${k % 2 ? `$${(k - 1) / 2}$ tour${k > 3 ? 's' : ''} complet${k > 3 ? 's' : ''} et un demi-tour, $[${k - 1}\\pi ; ${k}\\pi[$` : `$${k / 2}$ tour${k > 2 ? 's' : ''} complet${k > 2 ? 's' : ''}`}. ${k % 2 ? r`Sur ce demi-tour, le point du cercle est dans la moitié supérieure ($\sin u \ge 0$), et on y trouve $${N - (k - 1) / 2 * base.length}$ solution${N - (k - 1) / 2 * base.length > 1 ? 's' : ''}.` : ''}` : r`L'intervalle $[0 ; ${2 * k}\pi[$ contient $${k}$ tours complets.`} L'équation a donc $${N}$ solutions.`.replace('donc $1$ solutions', 'donc $1$ solution')
+    });
+  };
+const ordre02 = () => pick([
+    () => preuve({
+      titre: 'le conjugué d\'une racine', sujet: r`Soit $P = a_nX^n + \dots + a_1X + a_0$ un polynôme à coefficients **réels**, et $z$ une racine complexe de $P$. On veut démontrer que $\overline z$ est aussi une racine de $P$.`,
+      etapes: [
+        r`Comme $z$ est racine de $P$, on a $a_nz^n + \dots + a_1z + a_0 = 0$.`,
+        r`On prend le conjugué des deux membres de cette égalité : $\overline{a_nz^n + \dots + a_1z + a_0} = 0$.`,
+        r`Le conjugué d'une somme est la somme des conjugués, et de même pour un produit : $\overline{a_n}\,\overline z^{\,n} + \dots + \overline{a_1}\,\overline z + \overline{a_0} = 0$.`,
+        r`Les coefficients sont réels, donc $\overline{a_k} = a_k$ : il reste $a_n\overline z^{\,n} + \dots + a_1\overline z + a_0 = 0$.`,
+        r`Le membre de gauche est maintenant $P(\overline z)$ : donc $\overline z$ est racine de $P$.`
+      ],
+      retenir: r`L'hypothèse « coefficients réels » sert à une étape précise. Sans elle, le résultat est faux : $X - i$ a pour seule racine $i$.`
+    }),
+    () => preuve({
+      titre: 'le module d\'un produit', sujet: r`On veut démontrer que, pour tous complexes $z$ et $z'$, $|zz'| = |z|\,|z'|$.`,
+      etapes: [
+        r`On calcule le carré du module avec la formule $|w|^2 = w\,\overline w$, pour $w = zz'$ : $|zz'|^2 = zz' \times \overline{zz'}$.`,
+        r`On remplace le conjugué du produit par le produit des conjugués : $|zz'|^2 = zz' \times \overline z\;\overline{z'}$.`,
+        r`On regroupe les facteurs autrement : $|zz'|^2 = (z\,\overline z)(z'\,\overline{z'}) = |z|^2\,|z'|^2$.`,
+        r`Les nombres $|zz'|$ et $|z|\,|z'|$ sont positifs et ont le même carré : ils sont égaux.`
+      ],
+      retenir: r`Pour démontrer une égalité de modules, on travaille avec les carrés, grâce à $|z|^2 = z\,\overline z$.`
+    }),
+    () => preuve({
+      titre: 'réduire a cos x + b sin x', sujet: r`Soit $(a, b) \neq (0, 0)$. On veut écrire $a\cos x + b\sin x$ sous la forme $r\cos(x - \varphi)$.`,
+      etapes: [
+        r`On pose $r = \sqrt{a^2 + b^2}$. Ce nombre est strictement positif, car $(a, b) \neq (0, 0)$.`,
+        r`On met ce nombre $r$ en facteur : $a\cos x + b\sin x = r\left(\dfrac{a}{r}\cos x + \dfrac{b}{r}\sin x\right)$.`,
+        r`La somme des carrés des deux coefficients dans la parenthèse vaut $1$ : il existe un réel $\varphi$ tel que $\dfrac{a}{r} = \cos\varphi$ et $\dfrac{b}{r} = \sin\varphi$.`,
+        r`Avec cet angle $\varphi$, la parenthèse devient $\cos\varphi\cos x + \sin\varphi\sin x$.`,
+        r`On reconnaît la formule d'addition : cette somme vaut $\cos(x - \varphi)$, ce qui donne le résultat.`
+      ],
+      retenir: r`On factorise par $\sqrt{a^2 + b^2}$ pour faire apparaître un cosinus et un sinus du même angle.`
+    })
+  ])();
+const polynomeRacines02 = () => {
+    const a = rnd(-3, 3), b = rnd(1, 4), c = rnd(-4, 4, [0]), s = 2 * a, m = a * a + b * b, P = [1, -s - c, m + s * c, -m * c];
+    return exo({
+      title: 'Retrouver un polynôme à partir de ses racines', skill: 'Utiliser les racines conjuguées', answerType: 'developpement',
+      statement: r`$P$ est un polynôme de degré $3$ à coefficients réels, de coefficient dominant $1$. Il a pour racines $${c}$ et $${cpx02(a, b)}$.
+
+**Donne $P$ sous forme développée.**
+
+*Écrire par exemple X^3-2X^2+X-5.*`, answer: poly(P, 'X').replace(/ /g, ''), placeholder: 'X^3 + …',
+      hint1: r`Les coefficients de $P$ sont réels : quelle est la troisième racine ?`, hint2: r`$(X - z)(X - \overline z) = X^2 - 2\,\text{Re}(z)\,X + |z|^2$.`,
+      solution: r`Comme $P$ est à coefficients réels, $${cpx02(a, -b)}$ est aussi racine. On a ainsi les trois racines, donc $P = (X ${pm(-c)})(X - z)(X - \overline z)$ avec $z = ${cpx02(a, b)}$.
+
+$(X - z)(X - \overline z) = X^2 - 2\,\text{Re}(z)\,X + |z|^2 = ${poly([1, -s, m], 'X')}$.
+
+$P = (X ${pm(-c)})(${poly([1, -s, m], 'X')}) = ${poly(P, 'X')}$.
+
+**Contrôle.** $P(${c}) = ${P.map((x, i) => (i ? pm(x * c ** (3 - i)) : String(x * c ** 3))).filter((x) => !/^\+ 0$/.test(x)).join(' ')} = 0$.`
+    });
+  };
+const puissance02 = () => {
+    const A = pick(ANGLES02), conj = Math.random() < 0.4, k = pick([1, 1, 2]), [p, q] = A, s = conj ? -1 : 1;
+    const but = pick([['un nombre réel', r`$n\theta$ est un multiple de $\pi$`, (n) => (n * p) % q === 0], ['un réel strictement positif', r`$n\theta$ est un multiple de $2\pi$`, (n) => (n * p) % (2 * q) === 0]].concat(q === 3 ? [] : [['un imaginaire pur', r`$n\theta$ est égal à $\dfrac{\pi}{2}$ plus un multiple de $\pi$`, (n) => (2 * n * p) % (2 * q) === q % (2 * q) && (2 * n * p) % q === 0 && (n * p) % q !== 0]]));
+    let n = 1; while (!but[2](n)) n++;
+    return exo({
+      title: 'Plus petite puissance réelle ou imaginaire', skill: 'Raisonner sur l\'argument d\'une puissance',
+      statement: r`Soit $z = ${alg02(A, k === 2 && q === 4 ? 2 : 1, conj)}$. **Quel est le plus petit entier $n \ge 1$ tel que $z^n$ soit ${but[0]} ?**`, answer: String(n), placeholder: 'Un entier',
+      hint1: r`Écris $z$ sous forme exponentielle : seul l'argument compte ici.`, hint2: r`$z^n = |z|^n e^{in\theta}$ : la condition signifie que ${but[1]}.`,
+      solution: r`$z = |z|\,e^{i\theta}$ avec $\theta = ${ang02(s * p, q)}$. Donc $z^n$ a pour argument $n\theta$.
+
+$z^n$ est ${but[0]} si et seulement si ${but[1]}.
+
+${n > 1 ? r`Pour $n = 1${n > 2 ? r`, \dots, ${n - 1}` : ''}$, ce n'est pas le cas. ` : ''}Pour $n = ${n}$, $n\theta = ${ang02(s * n * p, q)}$ convient. La réponse est $${n}$.`
+    });
+  };
+const telescopePoly02 = () => {
+    const u = rnd(1, 4), v = rnd(-5, 5, [0]), a = 2 * u, b = u + v;
+    return exo({
+      title: 'Polynôme vérifiant P(X + 1) − P(X) donné', skill: 'Identifier les coefficients', answerType: 'developpement',
+      statement: r`Trouve le polynôme $P$ de degré $2$ tel que $P(X + 1) - P(X) = ${poly([a, b], 'X')}$ et $P(0) = 0$.
+
+*Écrire $P$ sous forme développée, par exemple 3X^2-2X.*`, answer: poly([u, v, 0], 'X').replace(/ /g, ''), placeholder: 'aX^2 + bX',
+      hint1: r`Pose $P = uX^2 + vX$ : le coefficient constant est nul, car $P(0) = 0$.`, hint2: r`$P(X + 1) - P(X) = 2uX + u + v$. Identifie les coefficients.`,
+      solution: r`On pose $P = uX^2 + vX$ (car $P(0) = 0$).
+
+$P(X + 1) - P(X) = u\left((X + 1)^2 - X^2\right) + v = 2uX + u + v$.
+
+Deux polynômes égaux ont les mêmes coefficients : $2u = ${a}$ et $u + v = ${b}$, donc $u = ${u}$ et $v = ${v}$. Ainsi $P = ${poly([u, v, 0], 'X')}$.
+
+**À quoi ça sert.** Par télescopage, $\displaystyle\sum_{k=0}^{n-1} (${poly([a, b], 'k')}) = P(n) - P(0) = ${poly([u, v, 0], 'n')}$.`
+    });
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+'complement_veto-02'(tier) {
+      return tire(tier, { 1: [cosDouble02, moduleQuotient02, degre02, viete02], 2: [sinQuadrant02, unPlusTan02, produitReel02, quotient02, figureComplexe02, programmeTrinomes02, juger02], 3: [racineCarree02, racineDouble02, erreurArgument02, solutionsTrigo02, juger02, ordre02], 4: [polynomeRacines02, puissance02, telescopePoly02, ordre02, racineDouble02] });
+    }
+});
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["veto-02"] = "7f5dd9";

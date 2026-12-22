@@ -14,6 +14,16 @@
     title: 'AG-24 : Modélisation, option B : calcul scientifique',
     domain: 'Modélisation',
     scope: 'externe',
+    intro: r`Une barre refroidit, une corde se déforme, un signal est bruité : l'option B demande de passer du phénomène à l'équation, puis de l'équation au programme, sans perdre de vue la question posée.
+
+**Une idée domine le chapitre :** un schéma numérique converge s'il est *consistant* (il ressemble à l'équation) et *stable* (il n'amplifie pas les erreurs). Les trois développements sont rédigés comme à l'oral : question, modèle, démonstration, programme, critique.`,
+    prerequis: [
+      { id: 'agreg-22', pour: r`systèmes linéaires, méthode de Newton, schéma d'Euler` },
+      { id: 'agreg-16', pour: r`équations différentielles` },
+      { id: 'agreg-15', pour: r`extrema libres et liés` },
+      { id: 'agreg-13', pour: r`espaces de Hilbert, théorème de Riesz` },
+      { id: 'agreg-19', pour: r`séries et transformation de Fourier` }
+    ],
     objectives: [
       r`Conduire une étude complète : question concrète, modèle, preuve, programme, critique et retour au problème.`,
       r`Comparer le coût et les limites des méthodes directes et itératives.`,
@@ -25,20 +35,25 @@
       {
         title: `1. L'épreuve et la démarche`,
         content: r`L'épreuve comporte quatre heures de préparation, avec un ordinateur, sur un texte choisi parmi deux. L'interrogation dure une heure : un exposé de 35 minutes au plus, puis un échange. L'exposé part du **texte**, pas d'un chapitre de cours.
-Un traitement complet suit en général ce chemin.
-• **Question.** Que cherche-t-on à prévoir ou à décider ? Quelles sont les grandeurs et leurs unités ?
-• **Modèle.** Quelles lois utilise-t-on ? Quelles simplifications fait-on ? Quel est le rôle de chaque paramètre ?
-• **Mathématiques.** On démontre un petit nombre de résultats choisis, avec des hypothèses vérifiées dans la situation étudiée.
-• **Illustration.** Un programme court, dont chaque sortie est commentée. On compare à une solution exacte ou à une propriété démontrée, et on fait varier un paramètre.
-• **Critique.** Que néglige-t-on ? Dans quel domaine le modèle est-il crédible ? Que répond-on finalement à la question posée ?
-Une simulation ne remplace pas une preuve, et une preuve ne remplace pas l'interprétation. Une figure doit avoir des axes nommés et un message.`
+
+:::methode Un traitement complet, en cinq temps
+**1. Question.** Que cherche-t-on à prévoir ou à décider ? Quelles sont les grandeurs et leurs unités ?
+**2. Modèle.** Quelles lois utilise-t-on ? Quelles simplifications fait-on ? Quel est le rôle de chaque paramètre ?
+**3. Mathématiques.** On démontre un petit nombre de résultats choisis, avec des hypothèses vérifiées dans la situation étudiée.
+**4. Illustration.** Un programme court, dont chaque sortie est commentée. On compare à une solution exacte ou à une propriété démontrée, et on fait varier un paramètre.
+**5. Critique.** Que néglige-t-on ? Dans quel domaine le modèle est-il crédible ? Que répond-on finalement à la question posée ?
+:::
+
+:::attention
+Une simulation ne remplace pas une preuve, et une preuve ne remplace pas l'interprétation. Une figure doit avoir des axes nommés et un message.
+:::`
       },
       {
         title: '2. Systèmes linéaires : coûts et choix',
         content: r`On compte les opérations sur les flottants, pour une matrice $n \times n$ ; seul le terme dominant est indiqué.
 
 | Méthode | Matrice | Coût |
-| :--- | :--- | :---: |
+|:---|:---|:---|
 | Pivot de Gauss, LU | pleine | $\frac{2}{3}n^3$ |
 | Cholesky | symétrique définie positive | $\frac{1}{3}n^3$ |
 | Résolution avec $L$ et $U$ connues | pleine | $2n^2$ |
@@ -46,92 +61,284 @@ Une simulation ne remplace pas une preuve, et une preuve ne remplace pas l'inter
 | LU sans échange | bande de demi-largeur $p \ll n$ | $2np^2$ |
 | Une itération (Jacobi, Gauss-Seidel, gradient) | $s$ coefficients non nuls | de l'ordre de $2s$ |
 
-• Si plusieurs systèmes ont la même matrice, on factorise **une seule fois**. C'est le cas d'un schéma implicite à pas constant.
-• Pour une grande matrice creuse, la factorisation remplit les zéros à l'intérieur de la bande ; une méthode itérative conserve la structure.
-• L'erreur relative sur la solution est contrôlée par $\operatorname{cond}(A)$ fois l'erreur relative sur les données. Pour le laplacien discret en dimension un, $\operatorname{cond}_2$ croît comme $\frac{4}{\pi^2 h^2}$ : raffiner le maillage dégrade le conditionnement et ralentit Jacobi et le gradient.`
+:::exemple Ordres de grandeur
+Pour $n = 10^4$, une factorisation LU pleine demande environ $6{,}7 \times 10^{11}$ opérations ; un système tridiagonal de même taille, $8 \times 10^4$. Reconnaître la structure de la matrice change tout.
+:::
+
+:::methode Choisir
+• Plusieurs systèmes avec la même matrice : on factorise **une seule fois**. C'est le cas d'un schéma implicite à pas constant.
+• Grande matrice creuse : la factorisation remplit les zéros à l'intérieur de la bande ; une méthode itérative conserve la structure.
+:::
+
+:::attention Conditionnement
+L'erreur relative sur la solution est contrôlée par $\operatorname{cond}(A)$ fois l'erreur relative sur les données. Pour le laplacien discret en dimension un, $\operatorname{cond}_2$ croît comme $\frac{4}{\pi^2 h^2}$ : raffiner le maillage dégrade le conditionnement et ralentit Jacobi et le gradient.
+:::`
       },
       {
         title: '3. Équations non linéaires et systèmes',
-        content: r`• **Picard** : $x_{k+1} = g(x_k)$, avec $g$ contractante sur un fermé stable non vide d'un espace complet. Convergence linéaire, garantie dans toute la zone stable.
+        content: r`:::theoreme Deux méthodes
+• **Picard** : $x_{k+1} = g(x_k)$, avec $g$ contractante sur un fermé stable non vide d'un espace complet. Convergence linéaire, garantie dans toute la zone stable.
 • **Newton** : on résout $dF(x_k)(h_k) = -F(x_k)$, puis $x_{k+1} = x_k + h_k$. Si $F$ est $\mathcal{C}^2$ et si $dF(a)$ est inversible au zéro $a$, la convergence est quadratique, mais seulement pour $x_0$ assez proche de $a$.
-**En pratique.** On met en évidence l'ordre $p$ en traçant $\ln e_{k+1}$ en fonction de $\ln e_k$, où $e_k$ est l'erreur : les points s'alignent sur une droite de pente $p$. Une étape de Newton coûte un système linéaire, plus l'évaluation de la jacobienne. Une bonne stratégie consiste à approcher le zéro par une méthode sûre, puis à terminer par Newton.
-Un schéma **implicite** pour $y' = f(t, y)$ demande à chaque pas de résoudre $z = y_n + hf(t_{n+1}, z)$. Si $f$ est $L$-lipschitzienne en $y$ et $hL < 1$, cette équation a une unique solution, donnée par Picard.`
+:::
+
+Une étape de Newton coûte un système linéaire, plus l'évaluation de la jacobienne. Une bonne stratégie consiste à approcher le zéro par une méthode sûre, puis à terminer par Newton.
+
+:::methode Mettre l'ordre en évidence
+Tracer $\ln e_{k+1}$ en fonction de $\ln e_k$, où $e_k$ est l'erreur. Pour une méthode d'ordre $p$, les points s'alignent sur une droite de pente $p$.
+:::
+
+:::exemple Un pas de schéma implicite
+Pour $y' = f(t, y)$, le schéma d'Euler implicite demande à chaque pas de résoudre $z = y_n + hf(t_{n+1}, z)$. Si $f$ est $L$-lipschitzienne en $y$ et $hL < 1$, l'application $z \mapsto y_n + hf(t_{n+1}, z)$ est contractante : l'équation a une unique solution, donnée par Picard.
+:::`
       },
       {
         title: '4. Équations différentielles : théorie et schémas',
-        content: r`**Théorème de Cauchy-Lipschitz.** Soit $I$ un intervalle ouvert, $\Omega$ un ouvert de $\mathbb{R}^m$ et $f : I \times \Omega \to \mathbb{R}^m$ continue et localement lipschitzienne par rapport à la seconde variable (par exemple $\mathcal{C}^1$). Pour tout $(t_0, y^0) \in I \times \Omega$, il existe une unique solution maximale de $y' = f(t, y)$, $y(t_0) = y^0$. Si elle cesse d'exister avant la borne supérieure de $I$, elle sort de tout compact de $\Omega$. Deux solutions distinctes ne se rencontrent pas : une solution constante sert ainsi de barrière et permet souvent de montrer la positivité.
+        content: r`:::theoreme Théorème de Cauchy-Lipschitz
+Soit $I$ un intervalle ouvert, $\Omega$ un ouvert de $\mathbb{R}^m$ et $f : I \times \Omega \to \mathbb{R}^m$ continue et localement lipschitzienne par rapport à la seconde variable (par exemple $\mathcal{C}^1$).
+• Pour tout $(t_0, y^0) \in I \times \Omega$, il existe une unique solution maximale de $y' = f(t, y)$, $y(t_0) = y^0$.
+• Si elle cesse d'exister avant la borne supérieure de $I$, elle sort de tout compact de $\Omega$.
+:::
+
+:::exemple Positivité d'un effectif
+Pour $y' = y(1 - y)$ et $y(0) \in ]0 ; 1[$, les solutions constantes $0$ et $1$ servent de **barrières** : deux solutions distinctes ne se rencontrent pas. Donc $0 < y(t) < 1$ pour tout $t$, et la solution est définie sur $\mathbb{R}$.
+:::
 
 | Schéma, pas $h$ | Formule | Ordre |
-| :--- | :--- | :---: |
+|:---|:---|:---|
 | Euler explicite | $y_{n+1} = y_n + hf(t_n, y_n)$ | $1$ |
 | Euler implicite | $y_{n+1} = y_n + hf(t_{n+1}, y_{n+1})$ | $1$ |
 | Crank-Nicolson | $y_{n+1} = y_n + \frac{h}{2}\big(f(t_n, y_n) + f(t_{n+1}, y_{n+1})\big)$ | $2$ |
 | Runge-Kutta classique | quatre évaluations de $f$ par pas | $4$ |
 
-**Raideur.** Pour $y' = My$ avec $M$ diagonalisable de valeurs propres réelles strictement négatives, le schéma explicite impose $h < \frac{2}{\max|\lambda|}$ (pour que toutes les solutions tendent vers $0$), même quand la composante rapide a disparu depuis longtemps. Les schémas implicites n'ont pas cette contrainte.
-La routine $\texttt{scipy.integrate.solve\_ivp}$ adapte son pas ; sa méthode par défaut est explicite, d'ordre $5$. Pour un problème raide, on choisit une méthode implicite.`
+:::definition Problème raide
+Pour $y' = My$ avec $M$ diagonalisable de valeurs propres réelles strictement négatives, le schéma explicite impose $h < \frac{2}{\max|\lambda|}$ pour que toutes les solutions tendent vers $0$. Cette contrainte subsiste même quand la composante rapide a disparu depuis longtemps : le problème est dit **raide**.
+:::
+
+Les schémas implicites n'ont pas cette contrainte. La routine $\texttt{scipy.integrate.solve\_ivp}$ adapte son pas ; sa méthode par défaut est explicite, d'ordre $5$. Pour un problème raide, on choisit une méthode implicite.
+
+:::question Les valeurs propres de $M$ sont $-1$ et $-1000$. Combien de pas d'Euler explicite faut-il au moins pour aller de $t = 0$ à $t = 10$ ?
+Il faut $h < \frac{2}{1000}$, donc plus de $5000$ pas, alors que la solution ne varie bientôt plus que comme $e^{-t}$.
+:::`
       },
       {
         title: '5. Problèmes elliptiques et théorème de Lax-Milgram',
-        content: r`**Théorème de Lax-Milgram.** Soit $H$ un espace de Hilbert réel, $a$ une forme bilinéaire sur $H$ **continue** ($|a(u, v)| \leq C\|u\|\,\|v\|$) et **coercive** ($a(u, u) \geq \alpha\|u\|^2$ avec $\alpha > 0$), et $\ell$ une forme linéaire continue. Il existe un unique $u \in H$ tel que $a(u, v) = \ell(v)$ pour tout $v \in H$, et $\|u\| \leq \frac{\|\ell\|}{\alpha}$. Si $a$ est symétrique, $u$ est l'unique minimum de $J(v) = \frac{1}{2}a(v, v) - \ell(v)$.
-**Application.** Soit $c \in L^\infty(0, 1)$ avec $c \geq 0$, et $f \in L^2(0, 1)$. On cherche $u$ tel que $-u'' + cu = f$ et $u(0) = u(1) = 0$. Sur $H = H^1_0(0, 1)$, on pose
+        content: r`:::theoreme Théorème de Lax-Milgram
+Soit $H$ un espace de Hilbert réel, $\ell$ une forme linéaire continue et $a$ une forme bilinéaire sur $H$ telle que :
+• $a$ est **continue** : $|a(u, v)| \leq C\|u\|\,\|v\|$ ;
+• $a$ est **coercive** : $a(u, u) \geq \alpha\|u\|^2$ avec $\alpha > 0$.
+
+Il existe un unique $u \in H$ tel que $a(u, v) = \ell(v)$ pour tout $v \in H$, et $\|u\| \leq \frac{\|\ell\|}{\alpha}$. Si $a$ est symétrique, $u$ est l'unique minimum de $J(v) = \frac{1}{2}a(v, v) - \ell(v)$.
+:::
+
+:::demonstration
+1. **Traduction.** À $u$ fixé, $v \mapsto a(u, v)$ est linéaire et continue. D'après le théorème de Riesz, il existe un unique $Au \in H$ tel que $a(u, v) = \langle Au, v\rangle$ pour tout $v$, et un unique $f \in H$ tel que $\ell(v) = \langle f, v\rangle$. L'application $A$ est linéaire, avec $\|Au\| \leq C\|u\|$. L'équation s'écrit $Au = f$.
+2. **Point fixe.** Pour $\rho > 0$, $Au = f$ équivaut à $T(u) = u$, où $T(u) = u - \rho(Au - f)$.
+3. **Contraction.** Pour $w = u_1 - u_2$,
+$$\|T(u_1) - T(u_2)\|^2 = \|w\|^2 - 2\rho\,a(w, w) + \rho^2\|Aw\|^2 \leq (1 - 2\rho\alpha + \rho^2C^2)\|w\|^2.$$
+Pour $0 < \rho < \frac{2\alpha}{C^2}$, le facteur est strictement inférieur à $1$. L'espace $H$ étant complet, $T$ a un unique point fixe.
+4. **Majoration.** $\alpha\|u\|^2 \leq a(u, u) = \ell(u) \leq \|\ell\|\,\|u\|$.
+5. **Cas symétrique.** $J(u + v) = J(u) + a(u, v) - \ell(v) + \frac12a(v, v) \geq J(u) + \frac\alpha2\|v\|^2$ : $u$ est l'unique minimum.
+:::
+
+:::exemple Un problème aux limites
+Soit $c \in L^\infty(0, 1)$ avec $c \geq 0$, et $f \in L^2(0, 1)$. On cherche $u$ tel que $-u'' + cu = f$ et $u(0) = u(1) = 0$. Sur $H = H^1_0(0, 1)$, on pose
 $$a(u, v) = \int_0^1 (u'v' + cuv), \qquad \ell(v) = \int_0^1 fv.$$
-La coercivité vient de l'**inégalité de Poincaré** $\|v\|_{L^2} \leq \frac{1}{\pi}\|v'\|_{L^2}$. On obtient une unique solution faible ; elle appartient à $H^2(0, 1)$, et elle est de classe $\mathcal{C}^2$ si $c$ et $f$ sont continues.
-**Problème aux limites et problème de Cauchy.** Les conditions sont ici imposées aux **deux** extrémités : on ne peut pas avancer pas à pas depuis $x = 0$, il faut résoudre un système. L'existence n'est pas automatique : $-u'' - \pi^2u = 1$ avec $u(0) = u(1) = 0$ n'a pas de solution (multiplier par $\sin(\pi x)$ et intégrer).`
+La coercivité vient de l'**inégalité de Poincaré** $\|v\|_{L^2} \leq \frac{1}{\pi}\|v'\|_{L^2}$. On obtient une unique solution faible. Elle appartient à $H^2(0, 1)$, et elle est de classe $\mathcal{C}^2$ si $c$ et $f$ sont continues.
+:::
+
+:::contre-exemple Sans coercivité, l'existence peut échouer
+$-u'' - \pi^2u = 1$ avec $u(0) = u(1) = 0$ n'a pas de solution. En multipliant par $\sin(\pi x)$ et en intégrant deux fois par parties, le membre de gauche donne $0$, et le membre de droite $\frac2\pi$.
+:::
+
+:::attention Problème aux limites, pas problème de Cauchy
+Les conditions sont imposées aux **deux** extrémités : on ne peut pas avancer pas à pas depuis $x = 0$, il faut résoudre un système.
+:::`
       },
       {
         title: '6. Différences finies et laplacien discret',
-        content: r`Sur $[0 ; 1]$, on pose $h = \frac{1}{J+1}$ et $x_j = jh$. Pour $u$ de classe $\mathcal{C}^4$,
+        content: r`Sur $[0 ; 1]$, on pose $h = \frac{1}{J+1}$ et $x_j = jh$.
+
+:::propriete Différence seconde
+Pour $u$ de classe $\mathcal{C}^4$,
 $$\frac{-u(x_{j-1}) + 2u(x_j) - u(x_{j+1})}{h^2} = -u''(x_j) + O(h^2).$$
+:::
+
+On obtient en additionnant les formules de Taylor en $x_j + h$ et $x_j - h$ : les termes impairs se compensent.
 
 | Conditions aux limites | Matrice $h^2A$ | Valeurs propres |
-| :--- | :--- | :--- |
+|:---|:---|:---|
 | Dirichlet, $J$ inconnues | tridiagonale $(-1, 2, -1)$ | $4\sin^2\frac{k\pi}{2(J+1)}$, $1 \leq k \leq J$ |
 | Neumann (flux nul), $J$ cellules | idem, avec $1$ aux deux coins de la diagonale | $4\sin^2\frac{k\pi}{2J}$, $0 \leq k \leq J - 1$ |
 | Périodiques, $J$ points | circulante, avec $-1$ dans les coins opposés | $4\sin^2\frac{k\pi}{J}$, $0 \leq k \leq J - 1$ |
 
-La matrice de Dirichlet est symétrique **définie positive**. Les deux autres ont pour noyau les vecteurs constants : le système $AU = F$ n'a de solution que si $\sum_j F_j = 0$, ce qui traduit un bilan (sans fuite, la source totale doit être nulle).
-**Convergence.** Consistance et stabilité entraînent convergence. Ici, la stabilité signifie que $\|A^{-1}\|_\infty$ est majorée indépendamment de $h$.`
+:::exemple
+Pour Dirichlet avec $J = 2$, la matrice $\begin{pmatrix} 2 & -1 \\ -1 & 2 \end{pmatrix}$ a pour valeurs propres $1$ et $3$, c'est-à-dire $4\sin^2\frac\pi6$ et $4\sin^2\frac\pi3$.
+:::
+
+:::contre-exemple Des matrices non inversibles
+La matrice de Dirichlet est symétrique **définie positive**. Les deux autres ont pour noyau les vecteurs constants : le système $AU = F$ n'a de solution que si $\sum_j F_j = 0$. C'est un bilan : sans fuite, la source totale doit être nulle.
+:::
+
+:::theoreme Consistance et stabilité entraînent convergence
+Ici, la stabilité signifie que $\|A^{-1}\|_\infty$ est majorée indépendamment de $h$. Si l'erreur de consistance est un $O(h^2)$, l'erreur sur la solution l'est aussi (deuxième développement).
+:::`
       },
       {
         title: r`7. Équation de la chaleur en dimension un`,
-        content: r`$\partial_tu = \nu\,\partial_{xx}u$ sur $]0 ; 1[$, avec $u(t, 0) = u(t, 1) = 0$ et $u(0, \cdot) = u_0 \in L^2$. La séparation des variables donne
+        content: r`On étudie $\partial_tu = \nu\,\partial_{xx}u$ sur $]0 ; 1[$, avec $u(t, 0) = u(t, 1) = 0$ et $u(0, \cdot) = u_0 \in L^2$.
+
+:::theoreme Solution par séparation des variables
 $$u(t, x) = \sum_{k \geq 1} b_k e^{-\nu k^2\pi^2t}\sin(k\pi x), \qquad b_k = 2\int_0^1 u_0(x)\sin(k\pi x)\,dx.$$
-**Aspects qualitatifs.** Régularisation immédiate ($u$ est $\mathcal{C}^\infty$ pour $t > 0$), décroissance exponentielle $\|u(t)\|_{L^2} \leq e^{-\nu\pi^2t}\|u_0\|_{L^2}$, principe du maximum, propagation à vitesse infinie, irréversibilité.
-Sur $\mathbb{R}$ tout entier, pour $u_0 \in L^1(\mathbb{R})$, la transformée de Fourier donne $u(t, \cdot) = G_t * u_0$ avec $G_t(x) = \frac{1}{\sqrt{4\pi\nu t}}e^{-x^2/(4\nu t)}$.
-**Schémas.** Avec $r = \frac{\nu\Delta t}{h^2}$, on étudie l'effet d'un pas de temps sur une onde $e^{ij\xi}$, multipliée par un **facteur d'amplification** $g(\xi)$ ; on pose $s = \sin^2\frac{\xi}{2}$.
+:::
+
+<svg class="geo-svg-figure" viewBox="0 0 385 215" width="385" height="215" style="width:100%; max-width:385px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Solution exacte de l'équation de la chaleur pour une donnée initiale en triangle, aux instants 0, 0,01, 0,03 et 0,1 : l'angle disparaît aussitôt, puis le profil s'aplatit." xmlns="http://www.w3.org/2000/svg"><line x1="35" y1="190" x2="365" y2="190" stroke="var(--text-muted, #64748b)" stroke-width="1.2"/><line x1="45" y1="200" x2="45" y2="10" stroke="var(--text-muted, #64748b)" stroke-width="1.2"/><path d="M45,190 L47.5,187.2 L50,184.3 L52.5,181.5 L55,178.7 L57.5,175.8 L60,173 L62.5,170.2 L65,167.3 L67.5,164.5 L70,161.7 L72.5,158.8 L75,156 L77.5,153.2 L80,150.3 L82.5,147.5 L85,144.7 L87.5,141.8 L90,139 L92.5,136.2 L95,133.3 L97.5,130.5 L100,127.7 L102.5,124.8 L105,122 L107.5,119.2 L110,116.3 L112.5,113.5 L115,110.7 L117.5,107.8 L120,105 L122.5,102.2 L125,99.3 L127.5,96.5 L130,93.7 L132.5,90.8 L135,88 L137.5,85.2 L140,82.3 L142.5,79.5 L145,76.7 L147.5,73.8 L150,71 L152.5,68.2 L155,65.3 L157.5,62.5 L160,59.7 L162.5,56.8 L165,54 L167.5,51.2 L170,48.3 L172.5,45.5 L175,42.7 L177.5,39.8 L180,37 L182.5,34.2 L185,31.3 L187.5,28.5 L190,25.7 L192.5,22.8 L195,20 L197.5,22.8 L200,25.7 L202.5,28.5 L205,31.3 L207.5,34.2 L210,37 L212.5,39.8 L215,42.7 L217.5,45.5 L220,48.3 L222.5,51.2 L225,54 L227.5,56.8 L230,59.7 L232.5,62.5 L235,65.3 L237.5,68.2 L240,71 L242.5,73.8 L245,76.7 L247.5,79.5 L250,82.3 L252.5,85.2 L255,88 L257.5,90.8 L260,93.7 L262.5,96.5 L265,99.3 L267.5,102.2 L270,105 L272.5,107.8 L275,110.7 L277.5,113.5 L280,116.3 L282.5,119.2 L285,122 L287.5,124.8 L290,127.7 L292.5,130.5 L295,133.3 L297.5,136.2 L300,139 L302.5,141.8 L305,144.7 L307.5,147.5 L310,150.3 L312.5,153.2 L315,156 L317.5,158.8 L320,161.7 L322.5,164.5 L325,167.3 L327.5,170.2 L330,173 L332.5,175.8 L335,178.7 L337.5,181.5 L340,184.3 L342.5,187.2 L345,190" fill="none" stroke="var(--text-main, #0f172a)" stroke-width="2.2" stroke-linejoin="round"/><text x="195" y="13" font-family="system-ui, sans-serif" font-size="13" fill="var(--text-main, #0f172a)" text-anchor="middle">t = 0</text><path d="M45,190 L47.5,187.2 L50,184.3 L52.5,181.5 L55,178.7 L57.5,175.8 L60,173 L62.5,170.2 L65,167.4 L67.5,164.5 L70,161.7 L72.5,158.9 L75,156.1 L77.5,153.2 L80,150.4 L82.5,147.6 L85,144.8 L87.5,142 L90,139.2 L92.5,136.4 L95,133.6 L97.5,130.9 L100,128.1 L102.5,125.3 L105,122.6 L107.5,119.9 L110,117.1 L112.5,114.4 L115,111.8 L117.5,109.1 L120,106.5 L122.5,103.9 L125,101.3 L127.5,98.8 L130,96.3 L132.5,93.8 L135,91.4 L137.5,89.1 L140,86.7 L142.5,84.5 L145,82.3 L147.5,80.2 L150,78.1 L152.5,76.2 L155,74.3 L157.5,72.4 L160,70.7 L162.5,69.1 L165,67.6 L167.5,66.2 L170,64.8 L172.5,63.6 L175,62.6 L177.5,61.6 L180,60.7 L182.5,60 L185,59.4 L187.5,59 L190,58.6 L192.5,58.4 L195,58.4 L197.5,58.4 L200,58.6 L202.5,59 L205,59.4 L207.5,60 L210,60.7 L212.5,61.6 L215,62.6 L217.5,63.6 L220,64.8 L222.5,66.2 L225,67.6 L227.5,69.1 L230,70.7 L232.5,72.4 L235,74.3 L237.5,76.2 L240,78.1 L242.5,80.2 L245,82.3 L247.5,84.5 L250,86.7 L252.5,89.1 L255,91.4 L257.5,93.8 L260,96.3 L262.5,98.8 L265,101.3 L267.5,103.9 L270,106.5 L272.5,109.1 L275,111.8 L277.5,114.4 L280,117.1 L282.5,119.9 L285,122.6 L287.5,125.3 L290,128.1 L292.5,130.9 L295,133.6 L297.5,136.4 L300,139.2 L302.5,142 L305,144.8 L307.5,147.6 L310,150.4 L312.5,153.2 L315,156.1 L317.5,158.9 L320,161.7 L322.5,164.5 L325,167.4 L327.5,170.2 L330,173 L332.5,175.8 L335,178.7 L337.5,181.5 L340,184.3 L342.5,187.2 L345,190" fill="none" stroke="var(--fig-bleu, #2563eb)" stroke-width="2.2" stroke-linejoin="round"/><text x="195" y="73.4" font-family="system-ui, sans-serif" font-size="13" fill="var(--fig-bleu, #2563eb)" text-anchor="middle">t = 0,01</text><path d="M45,190 L47.5,187.4 L50,184.8 L52.5,182.2 L55,179.6 L57.5,177 L60,174.4 L62.5,171.9 L65,169.3 L67.5,166.8 L70,164.2 L72.5,161.7 L75,159.2 L77.5,156.7 L80,154.2 L82.5,151.8 L85,149.3 L87.5,146.9 L90,144.5 L92.5,142.2 L95,139.8 L97.5,137.5 L100,135.2 L102.5,133 L105,130.8 L107.5,128.6 L110,126.5 L112.5,124.4 L115,122.3 L117.5,120.3 L120,118.3 L122.5,116.4 L125,114.5 L127.5,112.6 L130,110.8 L132.5,109.1 L135,107.4 L137.5,105.8 L140,104.2 L142.5,102.7 L145,101.3 L147.5,99.9 L150,98.5 L152.5,97.3 L155,96 L157.5,94.9 L160,93.8 L162.5,92.8 L165,91.9 L167.5,91 L170,90.3 L172.5,89.5 L175,88.9 L177.5,88.3 L180,87.8 L182.5,87.4 L185,87.1 L187.5,86.8 L190,86.6 L192.5,86.5 L195,86.4 L197.5,86.5 L200,86.6 L202.5,86.8 L205,87.1 L207.5,87.4 L210,87.8 L212.5,88.3 L215,88.9 L217.5,89.5 L220,90.3 L222.5,91 L225,91.9 L227.5,92.8 L230,93.8 L232.5,94.9 L235,96 L237.5,97.3 L240,98.5 L242.5,99.9 L245,101.3 L247.5,102.7 L250,104.2 L252.5,105.8 L255,107.4 L257.5,109.1 L260,110.8 L262.5,112.6 L265,114.5 L267.5,116.4 L270,118.3 L272.5,120.3 L275,122.3 L277.5,124.4 L280,126.5 L282.5,128.6 L285,130.8 L287.5,133 L290,135.2 L292.5,137.5 L295,139.8 L297.5,142.2 L300,144.5 L302.5,146.9 L305,149.3 L307.5,151.8 L310,154.2 L312.5,156.7 L315,159.2 L317.5,161.7 L320,164.2 L322.5,166.8 L325,169.3 L327.5,171.9 L330,174.4 L332.5,177 L335,179.6 L337.5,182.2 L340,184.8 L342.5,187.4 L345,190" fill="none" stroke="var(--fig-vert, #047857)" stroke-width="2.2" stroke-linejoin="round"/><text x="195" y="101.4" font-family="system-ui, sans-serif" font-size="13" fill="var(--fig-vert, #047857)" text-anchor="middle">t = 0,03</text><path d="M45,190 L47.5,188.7 L50,187.3 L52.5,186 L55,184.6 L57.5,183.3 L60,182 L62.5,180.6 L65,179.3 L67.5,178 L70,176.7 L72.5,175.4 L75,174.1 L77.5,172.9 L80,171.6 L82.5,170.3 L85,169.1 L87.5,167.9 L90,166.7 L92.5,165.5 L95,164.3 L97.5,163.2 L100,162 L102.5,160.9 L105,159.8 L107.5,158.7 L110,157.7 L112.5,156.6 L115,155.6 L117.5,154.6 L120,153.7 L122.5,152.7 L125,151.8 L127.5,150.9 L130,150.1 L132.5,149.3 L135,148.5 L137.5,147.7 L140,146.9 L142.5,146.2 L145,145.5 L147.5,144.9 L150,144.2 L152.5,143.6 L155,143.1 L157.5,142.6 L160,142.1 L162.5,141.6 L165,141.2 L167.5,140.8 L170,140.4 L172.5,140.1 L175,139.8 L177.5,139.5 L180,139.3 L182.5,139.1 L185,138.9 L187.5,138.8 L190,138.7 L192.5,138.7 L195,138.6 L197.5,138.7 L200,138.7 L202.5,138.8 L205,138.9 L207.5,139.1 L210,139.3 L212.5,139.5 L215,139.8 L217.5,140.1 L220,140.4 L222.5,140.8 L225,141.2 L227.5,141.6 L230,142.1 L232.5,142.6 L235,143.1 L237.5,143.6 L240,144.2 L242.5,144.9 L245,145.5 L247.5,146.2 L250,146.9 L252.5,147.7 L255,148.5 L257.5,149.3 L260,150.1 L262.5,150.9 L265,151.8 L267.5,152.7 L270,153.7 L272.5,154.6 L275,155.6 L277.5,156.6 L280,157.7 L282.5,158.7 L285,159.8 L287.5,160.9 L290,162 L292.5,163.2 L295,164.3 L297.5,165.5 L300,166.7 L302.5,167.9 L305,169.1 L307.5,170.3 L310,171.6 L312.5,172.9 L315,174.1 L317.5,175.4 L320,176.7 L322.5,178 L325,179.3 L327.5,180.6 L330,182 L332.5,183.3 L335,184.6 L337.5,186 L340,187.3 L342.5,188.7 L345,190" fill="none" stroke="var(--fig-orange, #b45309)" stroke-width="2.2" stroke-linejoin="round"/><text x="195" y="153.6" font-family="system-ui, sans-serif" font-size="13" fill="var(--fig-orange, #b45309)" text-anchor="middle">t = 0,1</text><text x="39" y="208" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">0</text><text x="345" y="208" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">1</text><text x="18" y="25" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)">0,5</text></svg>
+
+:::propriete Aspects qualitatifs
+• **Régularisation** immédiate : $u$ est $\mathcal{C}^\infty$ pour $t > 0$.
+• **Décroissance** exponentielle : $\|u(t)\|_{L^2} \leq e^{-\nu\pi^2t}\|u_0\|_{L^2}$.
+• Principe du maximum, propagation à vitesse infinie, irréversibilité.
+:::
+
+:::exemple Sur $\mathbb{R}$ tout entier
+Pour $u_0 \in L^1(\mathbb{R})$, la transformée de Fourier donne $u(t, \cdot) = G_t * u_0$ avec $G_t(x) = \frac{1}{\sqrt{4\pi\nu t}}e^{-x^2/(4\nu t)}$.
+:::
+
+:::methode Stabilité par le facteur d'amplification
+On pose $r = \frac{\nu\Delta t}{h^2}$. On applique un pas du schéma à une onde $e^{ij\xi}$ : elle est multipliée par un nombre $g(\xi)$. Le schéma est stable en norme $L^2$ si $|g(\xi)| \leq 1$ pour tout $\xi$. On note $s = \sin^2\frac{\xi}{2}$.
+:::
 
 | Schéma | $g(\xi)$ | Stabilité $L^2$ | Erreur de consistance |
-| :--- | :---: | :---: | :---: |
+|:---|:---|:---|:---|
 | Explicite | $1 - 4rs$ | $r \leq \frac{1}{2}$ | $O(\Delta t + h^2)$ |
 | Implicite | $\frac{1}{1 + 4rs}$ | toujours | $O(\Delta t + h^2)$ |
-| Crank-Nicolson | $\frac{1 - 2rs}{1 + 2rs}$ | toujours | $O(\Delta t^2 + h^2)$ |`
+| Crank-Nicolson | $\frac{1 - 2rs}{1 + 2rs}$ | toujours | $O(\Delta t^2 + h^2)$ |
+
+:::question On double la finesse du maillage avec le schéma explicite, en restant à la limite de stabilité. Par combien le travail est-il multiplié ?
+$h$ est divisé par $2$, donc $\Delta t \leq \frac{h^2}{2\nu}$ est divisé par $4$. Il y a deux fois plus de points et quatre fois plus de pas : le travail est multiplié par $8$.
+:::`
       },
       {
         title: '8. Transport et ondes',
-        content: r`**Transport.** $\partial_tu + c\,\partial_xu = 0$ sur $\mathbb{R}$, avec $u_0$ de classe $\mathcal{C}^1$ : $u$ est constante le long des **caractéristiques** $x = x_0 + ct$, donc $u(t, x) = u_0(x - ct)$. Pour une vitesse $c(x)$ de classe $\mathcal{C}^1$ et bornée, les caractéristiques sont les solutions de $X' = c(X)$.
-**Schémas pour $c > 0$**, avec $\sigma = \frac{c\Delta t}{\Delta x}$ (nombre de Courant) :
-• décentré amont : $u_j^{n+1} = (1 - \sigma)u_j^n + \sigma u_{j-1}^n$, d'ordre $1$, stable si et seulement si $\sigma \leq 1$, et exact si $\sigma = 1$ ;
-• centré explicite : $g(\xi) = 1 - i\sigma\sin\xi$, de module supérieur à $1$ : instable pour tout rapport $\sigma > 0$ fixé.
-**Condition CFL.** L'information numérique doit pouvoir voyager au moins aussi vite que l'information exacte. C'est une condition **nécessaire** de convergence pour un schéma explicite, pas une condition suffisante.
-**Ondes.** $\partial_{tt}u = c^2\partial_{xx}u$ sur $\mathbb{R}$, $u(0, \cdot) = \varphi \in \mathcal{C}^2$, $\partial_tu(0, \cdot) = \psi \in \mathcal{C}^1$ : formule de d'Alembert
+        content: r`:::theoreme Équation de transport
+Pour $u_0$ de classe $\mathcal{C}^1$, la solution de $\partial_tu + c\,\partial_xu = 0$ sur $\mathbb{R}$ est constante le long des **caractéristiques** $x = x_0 + ct$ : $u(t, x) = u_0(x - ct)$.
+:::
+
+Pour une vitesse $c(x)$ de classe $\mathcal{C}^1$ et bornée, les caractéristiques sont les solutions de $X' = c(X)$.
+
+**Schémas pour $c > 0$**, avec $\sigma = \frac{c\Delta t}{\Delta x}$ (nombre de Courant).
+
+:::exemple Décentré amont
+$u_j^{n+1} = (1 - \sigma)u_j^n + \sigma u_{j-1}^n$ est d'ordre $1$, stable si et seulement si $\sigma \leq 1$, et exact si $\sigma = 1$ (première méthode).
+:::
+
+:::contre-exemple Centré explicite
+$g(\xi) = 1 - i\sigma\sin\xi$, de module supérieur à $1$ dès que $\sin\xi \neq 0$ : ce schéma est instable pour tout rapport $\sigma > 0$ fixé, bien qu'il soit consistant.
+:::
+
+:::propriete Condition CFL
+L'information numérique doit pouvoir voyager au moins aussi vite que l'information exacte. C'est une condition **nécessaire** de convergence pour un schéma explicite, pas une condition suffisante.
+:::
+
+<svg class="geo-svg-figure" viewBox="0 0 405 210" width="405" height="210" style="width:100%; max-width:405px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Schéma décentré amont : la valeur au point x_j, à l'instant suivant, utilise les points x_j et x_(j−1). La caractéristique qui y arrive part entre ces deux points si σ = 0,6, et à gauche de x_(j−1) si σ = 1,5." xmlns="http://www.w3.org/2000/svg"><line x1="20" y1="156" x2="20" y2="47" stroke="var(--text-muted, #64748b)" stroke-width="0.8"/><line x1="82" y1="156" x2="82" y2="47" stroke="var(--text-muted, #64748b)" stroke-width="0.8"/><line x1="144" y1="156" x2="144" y2="47" stroke="var(--text-muted, #64748b)" stroke-width="0.8"/><line x1="6" y1="150" x2="160" y2="150" stroke="var(--text-muted, #64748b)" stroke-width="1.2"/><line x1="6" y1="55" x2="160" y2="55" stroke="var(--text-muted, #64748b)" stroke-width="1.2"/><line x1="144" y1="55" x2="106.8" y2="150" stroke="var(--fig-vert, #047857)" stroke-width="2.4"/><circle cx="144" cy="55" r="5" fill="var(--text-main, #0f172a)"/><circle cx="144" cy="150" r="5" fill="var(--fig-bleu, #2563eb)"/><circle cx="82" cy="150" r="5" fill="var(--fig-bleu, #2563eb)"/><circle cx="106.8" cy="150" r="5" fill="var(--fig-vert, #047857)"/><text x="144" y="174" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">x<tspan dy="4" font-size="10">j</tspan></text><text x="82" y="174" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">x<tspan dy="4" font-size="10">j−1</tspan></text><text x="86" y="198" font-family="system-ui, sans-serif" font-size="14" fill="var(--fig-vert, #047857)" text-anchor="middle">σ = 0,6 : condition vérifiée</text><line x1="220" y1="156" x2="220" y2="47" stroke="var(--text-muted, #64748b)" stroke-width="0.8"/><line x1="282" y1="156" x2="282" y2="47" stroke="var(--text-muted, #64748b)" stroke-width="0.8"/><line x1="344" y1="156" x2="344" y2="47" stroke="var(--text-muted, #64748b)" stroke-width="0.8"/><line x1="206" y1="150" x2="360" y2="150" stroke="var(--text-muted, #64748b)" stroke-width="1.2"/><line x1="206" y1="55" x2="360" y2="55" stroke="var(--text-muted, #64748b)" stroke-width="1.2"/><line x1="344" y1="55" x2="251" y2="150" stroke="var(--fig-rouge, #dc2626)" stroke-width="2.4"/><circle cx="344" cy="55" r="5" fill="var(--text-main, #0f172a)"/><circle cx="344" cy="150" r="5" fill="var(--fig-bleu, #2563eb)"/><circle cx="282" cy="150" r="5" fill="var(--fig-bleu, #2563eb)"/><circle cx="251" cy="150" r="5" fill="var(--fig-rouge, #dc2626)"/><text x="344" y="174" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">x<tspan dy="4" font-size="10">j</tspan></text><text x="282" y="174" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">x<tspan dy="4" font-size="10">j−1</tspan></text><text x="286" y="198" font-family="system-ui, sans-serif" font-size="14" fill="var(--fig-rouge, #dc2626)" text-anchor="middle">σ = 1,5 : hors d'atteinte</text><text x="364" y="59" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-muted, #64748b)">tₙ₊₁</text><text x="364" y="155" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-muted, #64748b)">tₙ</text></svg>
+
+:::theoreme Équation des ondes, formule de d'Alembert
+Pour $\partial_{tt}u = c^2\partial_{xx}u$ sur $\mathbb{R}$, $u(0, \cdot) = \varphi \in \mathcal{C}^2$ et $\partial_tu(0, \cdot) = \psi \in \mathcal{C}^1$ :
 $$u(t, x) = \frac{\varphi(x - ct) + \varphi(x + ct)}{2} + \frac{1}{2c}\int_{x - ct}^{x + ct}\psi.$$
-Vitesse finie, pas de régularisation. Sur un segment aux extrémités fixées, l'énergie $\frac{1}{2}\int \big((\partial_tu)^2 + c^2(\partial_xu)^2\big)$ est conservée.`
+:::
+
+:::demonstration
+1. On pose $\xi = x - ct$, $\eta = x + ct$ et $u(t, x) = v(\xi, \eta)$. L'équation devient $\partial_\xi\partial_\eta v = 0$.
+2. Donc $v(\xi, \eta) = F(\xi) + G(\eta)$ : une onde vers la droite, une onde vers la gauche.
+3. Les conditions initiales donnent $F + G = \varphi$ et $c(G' - F') = \psi$. On intègre la seconde, puis on résout le système.
+:::
+
+À la différence de la chaleur, la vitesse est finie et la solution n'est pas régularisée. Sur un segment aux extrémités fixées, l'énergie $\frac{1}{2}\int \big((\partial_tu)^2 + c^2(\partial_xu)^2\big)$ est conservée.`
       },
       {
         title: '9. Optimisation sans et avec contraintes',
-        content: r`**Existence** : $J$ continue et coercive (tendant vers $+\infty$ à l'infini) sur un fermé non vide de $\mathbb{R}^n$. **Unicité** : $J$ strictement convexe sur un convexe. **Caractérisation** : pour $J$ convexe et différentiable sur $\mathbb{R}^n$, $x^*$ est un minimum global si et seulement si $\nabla J(x^*) = 0$.
-**Extrema liés.** Soit $J, g_1, \dots, g_p$ de classe $\mathcal{C}^1$ sur un ouvert de $\mathbb{R}^n$. Si $x^*$ est un extremum local de $J$ sur $\{g_1 = \cdots = g_p = 0\}$ et si les $\nabla g_i(x^*)$ sont **linéairement indépendants**, il existe $\lambda \in \mathbb{R}^p$ tel que $\nabla J(x^*) = \sum_i \lambda_i\nabla g_i(x^*)$. Pour $J$ convexe et des contraintes affines, cette condition est aussi suffisante, et caractérise un minimum global.
-**Méthodes.**
-• Gradient à pas constant, ou à **pas optimal** pour $J(x) = \frac{1}{2}\langle Ax, x\rangle - \langle b, x\rangle$ : $t_k = \frac{\|g_k\|^2}{\langle Ag_k, g_k\rangle}$ avec $g_k = Ax_k - b \neq 0$. Deux gradients successifs sont alors orthogonaux. Dans les deux cas, le facteur de convergence est au plus $\frac{\kappa - 1}{\kappa + 1}$ (en norme euclidienne pour le meilleur pas constant, en norme $\|\cdot\|_A$ pour le pas optimal).
-• Avec contraintes : on applique la méthode de **Newton** au système $\nabla J(x) - \sum \lambda_i\nabla g_i(x) = 0$, $g(x) = 0$, d'inconnue $(x, \lambda)$. Quitte à changer le signe des dernières lignes, la matrice du système linéaire à résoudre est symétrique, mais elle n'est pas définie positive.
-Le multiplicateur mesure la sensibilité du coût optimal au second membre de la contrainte.`
+        content: r`:::theoreme Existence, unicité, caractérisation
+• **Existence** : $J$ continue et coercive (tendant vers $+\infty$ à l'infini) sur un fermé non vide de $\mathbb{R}^n$.
+• **Unicité** : $J$ strictement convexe sur un convexe.
+• **Caractérisation** : pour $J$ convexe et différentiable sur $\mathbb{R}^n$, $x^*$ est un minimum global si et seulement si $\nabla J(x^*) = 0$.
+:::
+
+:::theoreme Extrema liés
+Soit $J, g_1, \dots, g_p$ de classe $\mathcal{C}^1$ sur un ouvert de $\mathbb{R}^n$. Si $x^*$ est un extremum local de $J$ sur $\{g_1 = \cdots = g_p = 0\}$ et si les $\nabla g_i(x^*)$ sont **linéairement indépendants**, il existe $\lambda \in \mathbb{R}^p$ tel que $\nabla J(x^*) = \sum_i \lambda_i\nabla g_i(x^*)$.
+:::
+
+Pour $J$ convexe et des contraintes affines, cette condition est aussi suffisante, et caractérise un minimum global. Le multiplicateur mesure la sensibilité du coût optimal au second membre de la contrainte.
+
+:::contre-exemple L'indépendance des gradients est nécessaire
+Minimiser $J(x, y) = x$ sous la contrainte $x^3 - y^2 = 0$ : le minimum est atteint en $(0, 0)$, car $x^3 = y^2 \geq 0$. Mais le gradient de la contrainte y est nul, alors que $\nabla J = (1, 0)$ : aucun multiplicateur ne convient.
+:::
+
+:::methode Gradient à pas constant ou optimal
+Pour $J(x) = \frac{1}{2}\langle Ax, x\rangle - \langle b, x\rangle$ avec $A$ symétrique définie positive, le gradient est $g_k = Ax_k - b$. Le **pas optimal** minimise $J$ le long de la demi-droite de descente : $t_k = \frac{\|g_k\|^2}{\langle Ag_k, g_k\rangle}$. Deux gradients successifs sont alors orthogonaux.
+
+Dans les deux cas, le facteur de convergence est au plus $\frac{\kappa - 1}{\kappa + 1}$ (en norme euclidienne pour le meilleur pas constant, en norme $\|\cdot\|_A$ pour le pas optimal).
+:::` + PY(
+          'import numpy as np',
+          '',
+          'A = np.array([[1, .5, 0], [.5, 3, 0], [0, 0, 10]])   # conditionnement 11,3',
+          'b = np.array([1., 2., 3.])',
+          'x = np.zeros(3)',
+          'g = A @ x - b',
+          'for k in range(200):',
+          '    if np.linalg.norm(g) < 1e-8:',
+          '        break',
+          '    t = (g @ g) / (g @ (A @ g))          # pas optimal',
+          '    x = x - t * g',
+          '    g = A @ x - b',
+          'print(k, np.linalg.norm(x - np.linalg.solve(A, b)))   # 99 itérations, erreur 8e-9') + r`Avec le meilleur pas constant, il faut ici $111$ itérations. Le pas optimal évite surtout d'avoir à connaître les valeurs propres de $A$.
+
+:::methode Newton sous contraintes
+On applique la méthode de **Newton** au système $\nabla J(x) - \sum \lambda_i\nabla g_i(x) = 0$, $g(x) = 0$, d'inconnue $(x, \lambda)$. Quitte à changer le signe des dernières lignes, la matrice du système linéaire à résoudre est symétrique, mais elle n'est pas définie positive.
+:::
+
+**Exemple.** On minimise $\sum_i\big(\frac{\alpha_i}{2}x_i^2 + \frac{x_i^3}{300}\big)$ sous la contrainte $x_1 + x_2 + x_3 = 110$, avec $\alpha = (1 ; 2 ; 3)$ (troisième méthode, avec des coûts non quadratiques).` + PY(
+          'import numpy as np',
+          '',
+          'alpha, D = np.array([1., 2., 3.]), 110.',
+          'x, lam = np.full(3, D / 3), 0.',
+          'for k in range(5):',
+          '    F = np.append(alpha * x + x**2 / 100 - lam, x.sum() - D)',
+          '    print(k, np.linalg.norm(F))          # 159 ; 2,9 ; 3,5e-3 ; 3,1e-9 ; 2e-14',
+          '    M = np.zeros((4, 4))',
+          '    M[:3, :3] = np.diag(alpha + x / 50)  # matrice hessienne du coût',
+          '    M[:3, 3], M[3, :3] = -1, 1',
+          '    h = np.linalg.solve(M, -F)',
+          '    x, lam = x + h[:3], lam + h[3]',
+          'print(x, lam)                            # [51.93 33.75 24.32] 78.89') + r`Le résidu montre la convergence quadratique : le nombre de zéros double à chaque étape. À l'optimum, les trois coûts marginaux sont égaux à $\lambda \approx 78{,}9$.`
       },
       {
         title: '10. Séries de Fourier et transformée rapide',
-        content: r`Pour $f$ $2\pi$-périodique, $c_n(f) = \frac{1}{2\pi}\int_0^{2\pi}f(t)e^{-int}\,dt$. Plus $f$ est régulière, plus ses coefficients décroissent : si $f$ est $\mathcal{C}^k$, $c_n(f) = o(|n|^{-k})$. Un saut donne une décroissance en $\frac{1}{|n|}$, et la somme partielle oscille près du saut (phénomène de Gibbs).
-**Transformée de Fourier discrète.** Pour $x \in \mathbb{C}^N$, $\widehat x_k = \sum_{j=0}^{N-1}x_je^{-2i\pi jk/N}$. À un facteur $\frac{1}{N}$ près, c'est l'approximation de $c_k(f)$ par la méthode des trapèzes. Elle ne distingue pas les fréquences $k$ et $k + N$ (**repliement**) : il faut échantillonner à plus de deux fois la plus haute fréquence présente.
-**Transformée rapide.** Pour $N = 2^p$, on sépare les indices pairs et impairs : une transformée de taille $N$ se ramène à deux de taille $\frac{N}{2}$ et $\frac{N}{2}$ multiplications. Le coût passe de $N^2$ à $\frac{N}{2}\log_2N$ multiplications complexes. Pour $N = 2^{20}$, le gain est d'un facteur supérieur à $100\,000$.` + PY(
+        content: r`:::propriete Régularité et coefficients
+Pour $f$ $2\pi$-périodique, $c_n(f) = \frac{1}{2\pi}\int_0^{2\pi}f(t)e^{-int}\,dt$. Si $f$ est $\mathcal{C}^k$, $c_n(f) = o(|n|^{-k})$. Un saut donne une décroissance en $\frac{1}{|n|}$, et la somme partielle oscille près du saut (phénomène de Gibbs).
+:::
+
+:::definition Transformée de Fourier discrète
+Pour $x \in \mathbb{C}^N$, $\widehat x_k = \displaystyle\sum_{j=0}^{N-1}x_je^{-2i\pi jk/N}$. À un facteur $\frac{1}{N}$ près, c'est l'approximation de $c_k(f)$ par la méthode des trapèzes.
+:::
+
+:::contre-exemple Repliement
+La transformée discrète ne distingue pas les fréquences $k$ et $k + N$. Avec $N = 8$ mesures, les signaux $\cos(2\pi t)$ et $\cos(18\pi t)$, de fréquences $1$ et $9$, prennent les mêmes valeurs aux instants $\frac j8$. Il faut échantillonner à plus de deux fois la plus haute fréquence présente.
+:::
+
+:::theoreme Transformée rapide
+Pour $N = 2^p$, on sépare les indices pairs et impairs : une transformée de taille $N$ se ramène à deux transformées de taille $\frac{N}{2}$ et $\frac{N}{2}$ multiplications. Le coût passe de $N^2$ à $\frac{N}{2}\log_2N$ multiplications complexes.
+:::
+
+:::demonstration
+1. Notons $\omega = e^{-2i\pi/N}$. En séparant $j = 2m$ et $j = 2m + 1$,
+$$\widehat x_k = \sum_{m=0}^{N/2-1}x_{2m}e^{-2i\pi mk/(N/2)} + \omega^k\sum_{m=0}^{N/2-1}x_{2m+1}e^{-2i\pi mk/(N/2)} = P_k + \omega^kI_k.$$
+2. $P$ et $I$ sont les transformées de taille $\frac N2$ des termes de rangs pairs et impairs. Elles sont périodiques de période $\frac N2$, et $\omega^{k + N/2} = -\omega^k$.
+3. Donc $\widehat x_k = P_k + \omega^kI_k$ et $\widehat x_{k + N/2} = P_k - \omega^kI_k$ pour $0 \leq k < \frac N2$ : il suffit de $\frac N2$ produits $\omega^kI_k$.
+4. Le nombre $M(N)$ de multiplications vérifie $M(N) = 2M\big(\frac N2\big) + \frac N2$ et $M(1) = 0$, d'où $M(2^p) = p\,2^{p-1}$ par récurrence.
+:::
+
+Pour $N = 2^{20}$, le gain est d'un facteur supérieur à $100\,000$.
+
+**Exemple.** Retrouver deux fréquences dans un signal bruité :` + PY(
           'import numpy as np',
           '',
           't = np.arange(1024) / 1024              # une seconde, 1024 mesures',
@@ -143,7 +350,7 @@ Le multiplicateur mesure la sensibilité du coût optimal au second membre de la
     ],
     methods: [
       {
-        title: r`Étudier un schéma : consistance, stabilité, convergence`,
+        title: r`Méthode : Étudier un schéma : consistance, stabilité, convergence`,
         example: r`Le schéma décentré amont $u_j^{n+1} = u_j^n - \sigma(u_j^n - u_{j-1}^n)$ pour $\partial_tu + c\,\partial_xu = 0$, avec $c > 0$, $u_0 \in \mathcal{C}^2$ et $1$-périodique, et $\sigma = \frac{c\Delta t}{\Delta x} \leq 1$.`,
         steps: [
           r`**1. Solution exacte.** $u(t, x) = u_0(x - ct)$. Ses dérivées secondes sont bornées : $|\partial_{tt}u| \leq c^2M$ et $|\partial_{xx}u| \leq M$, avec $M = \sup|u_0''|$.`,
@@ -154,7 +361,7 @@ Le multiplicateur mesure la sensibilité du coût optimal au second membre de la
         ]
       },
       {
-        title: r`Traiter un problème aux limites, du modèle au système linéaire`,
+        title: r`Méthode : Traiter un problème aux limites, du modèle au système linéaire`,
         example: r`Une corde tendue entre deux points de même hauteur supporte une charge uniforme : $-u'' = 1$ sur $]0 ; 1[$, $u(0) = u(1) = 0$, en unités réduites.`,
         steps: [
           r`**1. Problème bien posé.** La forme $a(u, v) = \int_0^1u'v'$ est bilinéaire, continue et coercive sur $H^1_0(0, 1)$ (inégalité de Poincaré), et $\ell(v) = \int_0^1v$ est continue. Lax-Milgram donne une unique solution. Elle est ici explicite : $u(x) = \frac{x(1 - x)}{2}$.`,
@@ -165,7 +372,7 @@ Le multiplicateur mesure la sensibilité du coût optimal au second membre de la
         ]
       },
       {
-        title: r`Optimiser sous une contrainte et interpréter le multiplicateur`,
+        title: r`Méthode : Optimiser sous une contrainte et interpréter le multiplicateur`,
         example: r`Trois centrales de production doivent fournir ensemble $D = 110$ unités. La centrale $i$ produit $x_i$ pour un coût $\frac{\alpha_i}{2}x_i^2$, avec $\alpha = (1 ; 2 ; 3)$. Comment répartir la production ?`,
         steps: [
           r`**1. Modèle.** On minimise $J(x) = \frac{1}{2}(x_1^2 + 2x_2^2 + 3x_3^2)$ sous la contrainte $x_1 + x_2 + x_3 = D$. $J$ est continue, coercive et strictement convexe, et l'ensemble des contraintes est un sous-espace affine : le minimum existe et il est unique.`,
@@ -189,18 +396,22 @@ On pose $r = \frac{\nu\Delta t}{h^2}$.
 • **(b)** Pour toute solution du système, $\|U(t)\|_2 \leq e^{-\nu\lambda_1t/h^2}\|U(0)\|_2$, et $\frac{\lambda_1}{h^2} \to \pi^2$ quand $h \to 0$.
 • **(c)** Schéma d'Euler explicite $U^{n+1} = (I - rK)U^n$ : $U^n \to 0$ pour toute donnée initiale si et seulement si $r < \frac{2}{\lambda_J}$. C'est vrai pour tout $J$ dès que $r \leq \frac{1}{2}$ ; si $r > \frac{1}{2}$, c'est faux pour $J$ assez grand.
 • **(d)** Schéma d'Euler implicite $(I + rK)U^{n+1} = U^n$ : $U^n \to 0$ pour toute donnée initiale et **tout** $r > 0$.`,
-        proof: r`**(a)** Soit $k \in \{1, \dots, J\}$, $\theta = \frac{k\pi}{J+1}$ et $V_k = (\sin j\theta)_{1 \leq j \leq J}$. Ce vecteur n'est pas nul car $\sin\theta \neq 0$. Pour tout $j$,
+        proof: r`:::idee
+On diagonalise la matrice $K$ avec des vecteurs formés de sinus. Dans cette base, chaque composante évolue seule : elle est multipliée à chaque pas par un nombre explicite. Toute la question de la stabilité se ramène à comparer ces nombres à $1$ en valeur absolue.
+:::
+
+**Étape 1 : valeurs propres de $K$ (point a).** Soit $k \in \{1, \dots, J\}$, $\theta = \frac{k\pi}{J+1}$ et $V_k = (\sin j\theta)_{1 \leq j \leq J}$. Ce vecteur n'est pas nul car $\sin\theta \neq 0$. Pour tout $j$,
 $$2\sin(j\theta) - \sin((j-1)\theta) - \sin((j+1)\theta) = 2(1 - \cos\theta)\sin(j\theta) = 4\sin^2\frac{\theta}{2}\,\sin(j\theta).$$
 Pour $j = 1$, le terme $\sin 0 = 0$ est absent de la matrice ; pour $j = J$, le terme $\sin((J+1)\theta) = \sin(k\pi) = 0$ aussi. Donc $KV_k = \lambda_kV_k$. Les nombres $\frac{k\pi}{2(J+1)}$ sont dans $]0 ; \frac{\pi}{2}[$, où $\sin^2$ est strictement croissante : les $\lambda_k$ sont $J$ réels distincts et strictement positifs. Ce sont donc toutes les valeurs propres, elles sont simples, et $K$, symétrique, est définie positive.
 
-**(b)** La matrice $K$ est symétrique : il existe une base orthonormée $(E_1, \dots, E_J)$ avec $KE_k = \lambda_kE_k$. Si $U(0) = \sum_k a_kE_k$, l'unique solution est $U(t) = \sum_k a_ke^{-\nu\lambda_kt/h^2}E_k$. D'après l'égalité de Pythagore et $\lambda_k \geq \lambda_1$,
+**Étape 2 : décroissance du modèle discret en espace (point b).** La matrice $K$ est symétrique : il existe une base orthonormée $(E_1, \dots, E_J)$ avec $KE_k = \lambda_kE_k$. Si $U(0) = \sum_k a_kE_k$, l'unique solution est $U(t) = \sum_k a_ke^{-\nu\lambda_kt/h^2}E_k$. D'après l'égalité de Pythagore et $\lambda_k \geq \lambda_1$,
 $$\|U(t)\|_2^2 = \sum_k a_k^2e^{-2\nu\lambda_kt/h^2} \leq e^{-2\nu\lambda_1t/h^2}\|U(0)\|_2^2.$$
 De plus, $\frac{\lambda_1}{h^2} = \frac{4}{h^2}\sin^2\frac{\pi h}{2} \to \pi^2$. On retrouve le taux de décroissance $e^{-\nu\pi^2t}$ de l'équation de la chaleur : le modèle discret a le bon comportement.
 
-**(c)** Dans la même base, $U^n = \sum_k a_k(1 - r\lambda_k)^nE_k$. Cette suite tend vers $0$ pour tous les $a_k$ si et seulement si $|1 - r\lambda_k| < 1$ pour tout $k$, c'est-à-dire $0 < r\lambda_k < 2$. Comme $r > 0$ et $\lambda_J$ est la plus grande valeur propre, la condition est $r < \frac{2}{\lambda_J}$.
+**Étape 3 : schéma explicite (point c).** Dans la même base, $U^n = \sum_k a_k(1 - r\lambda_k)^nE_k$. Cette suite tend vers $0$ pour tous les $a_k$ si et seulement si $|1 - r\lambda_k| < 1$ pour tout $k$, c'est-à-dire $0 < r\lambda_k < 2$. Comme $r > 0$ et $\lambda_J$ est la plus grande valeur propre, la condition est $r < \frac{2}{\lambda_J}$.
 Or $\lambda_J = 4\sin^2\frac{J\pi}{2(J+1)} < 4$, donc $\frac{2}{\lambda_J} > \frac{1}{2}$ : la condition est satisfaite si $r \leq \frac{1}{2}$. Mais $\lambda_J \to 4$ quand $J \to +\infty$. Si $r > \frac{1}{2}$, alors $r\lambda_J > 2$ pour $J$ assez grand, et la composante sur $E_J$ est multipliée à chaque pas par $1 - r\lambda_J < -1$ : elle explose en changeant de signe.
 
-**(d)** $I + rK$ a pour valeurs propres $1 + r\lambda_k > 1$ : elle est inversible, et $U^n = \sum_k a_k(1 + r\lambda_k)^{-n}E_k \to 0$. $\blacksquare$
+**Étape 4 : schéma implicite (point d).** $I + rK$ a pour valeurs propres $1 + r\lambda_k > 1$ : elle est inversible, et $U^n = \sum_k a_k(1 + r\lambda_k)^{-n}E_k \to 0$. $\blacksquare$
 
 **Illustration.** On part d'un profil en triangle, avec $\nu = 1$ et $J = 49$, et on compare à la série de Fourier au temps $T = 0{,}1$.` + PY(
           'import numpy as np',
@@ -263,16 +474,20 @@ $$(A_hU)_i = \frac{-U_{i-1} + 2U_i - U_{i+1}}{h^2} + c_iU_i = f(x_i), \qquad 1 \
 • **(a) Principe du maximum discret.** Si $(A_hU)_i \geq 0$ pour tout $i$, alors $U_i \geq 0$ pour tout $i$.
 • **(b) Stabilité.** $A_h$ est inversible et $\|A_h^{-1}\|_\infty \leq \frac{1}{8}$, pour tout $h$.
 • **(c) Convergence d'ordre 2.** $\displaystyle\max_i|u(x_i) - U_i| \leq \frac{h^2}{96}\max_{[0 ; 1]}|u^{(4)}|$.`,
-        proof: r`**(a)** Supposons $A_hU \geq 0$ et, par l'absurde, $\min_i U_i = m < 0$. Soit $i \in \{1, \dots, J\}$ le **plus petit** indice tel que $U_i = m$. Alors $U_{i-1} > m$ (par minimalité de $i$ si $i \geq 2$, et parce que $U_0 = 0 > m$ si $i = 1$) et $U_{i+1} \geq m$ (y compris si $i = J$, car $U_{J+1} = 0$). Donc
+        proof: r`:::idee
+Une solution discrète ne peut pas avoir de minimum strictement négatif à l'intérieur : c'est la version discrète du principe du maximum. Il donne une borne de $A_h^{-1}$ indépendante de $h$, c'est-à-dire la stabilité. La formule de Taylor donne la consistance. Les deux ensemble donnent la convergence.
+:::
+
+**Étape 1 : principe du maximum discret (point a).** Supposons $A_hU \geq 0$ et, par l'absurde, $\min_i U_i = m < 0$. Soit $i \in \{1, \dots, J\}$ le **plus petit** indice tel que $U_i = m$. Alors $U_{i-1} > m$ (par minimalité de $i$ si $i \geq 2$, et parce que $U_0 = 0 > m$ si $i = 1$) et $U_{i+1} \geq m$ (y compris si $i = J$, car $U_{J+1} = 0$). Donc
 $$(A_hU)_i = \frac{(U_i - U_{i-1}) + (U_i - U_{i+1})}{h^2} + c_iU_i < 0,$$
 puisque la première parenthèse est strictement négative, la deuxième négative ou nulle, et $c_iU_i \leq 0$. C'est une contradiction.
 
-**(b)** Si $A_hU = 0$, on applique (a) à $U$ et à $-U$ : $U = 0$. La matrice carrée $A_h$ est donc inversible.
+**Étape 2 : stabilité (point b).** Si $A_hU = 0$, on applique (a) à $U$ et à $-U$ : $U = 0$. La matrice carrée $A_h$ est donc inversible.
 Soit $W_i = \frac{x_i(1 - x_i)}{2}$. Une différence seconde est exacte pour un polynôme de degré $2$, et $W$ s'annule en $x_0$ et $x_{J+1}$, donc $(A_hW)_i = 1 + c_iW_i \geq 1$. Soit $F \in \mathbb{R}^J$ avec $\|F\|_\infty \leq 1$ et $U = A_h^{-1}F$. Alors
 $$A_h(W \pm U) = A_hW \pm F \geq 0.$$
 D'après (a), $W \pm U \geq 0$, c'est-à-dire $|U_i| \leq W_i \leq \frac{1}{8}$. Donc $\|A_h^{-1}\|_\infty \leq \frac{1}{8}$.
 
-**(c)** Soit $\varepsilon_i = (A_h\Pi u)_i - f(x_i)$, où $\Pi u = (u(x_1), \dots, u(x_J))$ ; comme $u(0) = u(1) = 0$, la formule du schéma s'applique à $\Pi u$ jusqu'aux bords. En utilisant l'équation au point $x_i$,
+**Étape 3 : consistance et convergence (point c).** Soit $\varepsilon_i = (A_h\Pi u)_i - f(x_i)$, où $\Pi u = (u(x_1), \dots, u(x_J))$ ; comme $u(0) = u(1) = 0$, la formule du schéma s'applique à $\Pi u$ jusqu'aux bords. En utilisant l'équation au point $x_i$,
 $$\varepsilon_i = \frac{-u(x_i - h) + 2u(x_i) - u(x_i + h)}{h^2} + u''(x_i).$$
 La formule de Taylor-Lagrange à l'ordre $4$ donne $u(x_i \pm h) = u(x_i) \pm hu'(x_i) + \frac{h^2}{2}u''(x_i) \pm \frac{h^3}{6}u^{(3)}(x_i) + \frac{h^4}{24}u^{(4)}(\xi_i^\pm)$. En additionnant, les termes impairs se compensent, et
 $$|\varepsilon_i| = \frac{h^2}{24}\big|u^{(4)}(\xi_i^+) + u^{(4)}(\xi_i^-)\big| \leq \frac{h^2}{12}\max|u^{(4)}|.$$
@@ -309,7 +524,7 @@ Diviser $h$ par $2$ divise l'erreur par $4$ : l'ordre $2$ est confirmé. Ici $u^
         tips: [
           r`Dire où sert l'hypothèse $c \geq 0$ : dans (a). Pour $c = -\pi^2$, le problème continu lui-même est mal posé.`,
           r`Le système tridiagonal se résout en environ $8J$ opérations, contre $\frac{2}{3}J^3$ pour une matrice pleine.`,
-          r`Relier les trois mots : l'étape (c) montre explicitement « consistance et stabilité entraînent convergence ».`
+          r`Relier les trois mots : l'étape 3 montre explicitement « consistance et stabilité entraînent convergence ».`
         ]
       },
       {
@@ -322,16 +537,20 @@ $$J(x) = \frac{1}{2}\sum_{i=1}^N(x_i - y_i)^2 + \frac{\mu}{2}\sum_{i=1}^{N-1}(x_
 • **(b)** Soit $A$ une matrice symétrique dont les valeurs propres sont dans $[m ; M]$, avec $0 < m \leq M$, et $x^*$ la solution de $Ax^* = y$. La méthode du gradient $x_{k+1} = x_k - t(Ax_k - y)$ avec $t = \frac{2}{m + M}$ vérifie
 $$\|x_k - x^*\|_2 \leq \left(\frac{M - m}{M + m}\right)^k\|x_0 - x^*\|_2.$$
 • **(c)** Pour le débruitage, le pas $t = \frac{1}{1 + 2\mu}$ donne un facteur $\frac{2\mu}{1 + 2\mu}$ qui **ne dépend pas de $N$**.`,
-        proof: r`**(a)** On a $J(x) = \frac{1}{2}\|x - y\|^2 + \frac{\mu}{2}\|Dx\|^2$. Pour $x, v \in \mathbb{R}^N$,
+        proof: r`:::idee
+Minimiser $J$ revient à résoudre un système linéaire dont on encadre les valeurs propres. La méthode du gradient multiplie l'erreur par la matrice $I - tA$ : on choisit $t$ pour que toutes ses valeurs propres soient aussi petites que possible en valeur absolue.
+:::
+
+**Étape 1 : existence du minimum et valeurs propres (point a).** On a $J(x) = \frac{1}{2}\|x - y\|^2 + \frac{\mu}{2}\|Dx\|^2$. Pour $x, v \in \mathbb{R}^N$,
 $$J(x + v) = J(x) + \langle x - y + \mu D^{\mathsf T}Dx, v\rangle + \frac{1}{2}\|v\|^2 + \frac{\mu}{2}\|Dv\|^2.$$
 Donc $\nabla J(x) = Ax - y$. La matrice $A$ est symétrique et $\langle Av, v\rangle = \|v\|^2 + \mu\|Dv\|^2 \geq \|v\|^2$ : elle est définie positive, donc inversible. Soit $x^* = A^{-1}y$. L'égalité ci-dessus, prise en $x = x^*$, donne $J(x^* + v) = J(x^*) + \frac{1}{2}\langle Av, v\rangle > J(x^*)$ pour $v \neq 0$ : $x^*$ est l'unique minimum.
 De plus, $(a - b)^2 \leq 2a^2 + 2b^2$, donc $\|Dv\|^2 \leq 2\sum_{i=1}^{N-1}(v_{i+1}^2 + v_i^2) \leq 4\|v\|^2$. Ainsi $\|v\|^2 \leq \langle Av, v\rangle \leq (1 + 4\mu)\|v\|^2$. En prenant pour $v$ un vecteur propre, on voit que les valeurs propres de $A$ sont dans $[1, 1 + 4\mu]$.
 
-**(b)** Comme $Ax^* = y$, on a $x_{k+1} - x^* = (I - tA)(x_k - x^*)$. La matrice $I - tA$ est symétrique, donc $\|I - tA\|_2$ est le maximum des $|1 - t\lambda|$ pour $\lambda$ valeur propre de $A$. La fonction $\lambda \mapsto |1 - t\lambda|$ est convexe : sur $[m ; M]$, elle est majorée par ses valeurs aux bornes. Pour $t = \frac{2}{m+M}$,
+**Étape 2 : vitesse de la méthode du gradient (point b).** Comme $Ax^* = y$, on a $x_{k+1} - x^* = (I - tA)(x_k - x^*)$. La matrice $I - tA$ est symétrique, donc $\|I - tA\|_2$ est le maximum des $|1 - t\lambda|$ pour $\lambda$ valeur propre de $A$. La fonction $\lambda \mapsto |1 - t\lambda|$ est convexe : sur $[m ; M]$, elle est majorée par ses valeurs aux bornes. Pour $t = \frac{2}{m+M}$,
 $$1 - tm = \frac{M - m}{M + m}, \qquad 1 - tM = -\frac{M - m}{M + m}.$$
 Donc $\|I - tA\|_2 \leq \frac{M - m}{M + m} < 1$, et on conclut par récurrence.
 
-**(c)** On applique (b) avec $m = 1$ et $M = 1 + 4\mu$ : $t = \frac{2}{2 + 4\mu} = \frac{1}{1 + 2\mu}$, et le facteur vaut $\frac{4\mu}{2 + 4\mu} = \frac{2\mu}{1 + 2\mu}$. $\blacksquare$
+**Étape 3 : retour au débruitage (point c).** On applique (b) avec $m = 1$ et $M = 1 + 4\mu$ : $t = \frac{2}{2 + 4\mu} = \frac{1}{1 + 2\mu}$, et le facteur vaut $\frac{4\mu}{2 + 4\mu} = \frac{2\mu}{1 + 2\mu}$. $\blacksquare$
 
 **Une vérification qualitative.** La somme des coordonnées de $D^{\mathsf T}Dx$ est $\langle D^{\mathsf T}Dx, \mathbf{1}\rangle = \langle Dx, D\mathbf{1}\rangle = 0$, où $\mathbf{1} = (1, \dots, 1)$. Donc $\sum x_i^* = \sum y_i$ : le filtre conserve la moyenne des mesures.
 
@@ -394,6 +613,17 @@ Donc $\|I - tA\|_2 \leq \frac{M - m}{M + m} < 1$, et on conclut par récurrence.
       { q: r`D'où vient la condition CFL ?`, a: r`Pour le schéma amont, $u_j^n$ ne dépend que des valeurs initiales entre $x_{j-n}$ et $x_j$. La solution exacte vaut $u_0(x_j - ct_n)$. Si $c\Delta t > \Delta x$, le point $x_j - ct_n$ est à gauche de $x_{j-n}$ : on peut modifier $u_0$ autour de ce point sans changer le résultat numérique, alors que la solution exacte change. Le schéma ne peut donc pas converger.` },
       { q: r`Comment interpréter une valeur propre nulle de la matrice de Neumann ?`, a: r`Les fonctions constantes sont solutions du problème sans source. Le système $AU = F$ n'a donc de solution que si $F$ est orthogonal aux constantes, et la solution est définie à une constante près. Physiquement, une barre isolée n'a d'état stationnaire que si les apports et les pertes se compensent, et le niveau de température dépend de l'état initial.` }
     ],
+    recap: [
+      r`Question, modèle, preuve, programme commenté, critique, retour à la question.`,
+      r`Coûts : LU $\frac23n^3$, Cholesky $\frac13n^3$, système tridiagonal $8n$.`,
+      r`Lax-Milgram : forme bilinéaire continue et **coercive** sur un espace de Hilbert $\Rightarrow$ solution unique, $\|u\| \leq \frac{\|\ell\|}{\alpha}$.`,
+      r`$-u''(x_j) = \frac{-u(x_{j-1}) + 2u(x_j) - u(x_{j+1})}{h^2} + O(h^2)$ pour $u$ de classe $\mathcal{C}^4$.`,
+      r`Consistance et stabilité $\Rightarrow$ convergence. Préciser la norme et ce qui est fixé.`,
+      r`Chaleur, schéma explicite : stable si $\Delta t \leq \frac{h^2}{2\nu}$ ; implicite et Crank-Nicolson : toujours stables en norme $L^2$.`,
+      r`Transport : $u(t, x) = u_0(x - ct)$ ; schéma décentré amont stable si et seulement si $\sigma = \frac{c\Delta t}{\Delta x} \leq 1$.`,
+      r`Extrema liés : gradients des contraintes indépendants, $\nabla J(x^*) = \sum\lambda_i\nabla g_i(x^*)$.`,
+      r`Transformée de Fourier rapide : $\frac N2\log_2N$ multiplications au lieu de $N^2$.`
+    ],
     flashcards: [
       { q: r`Coût d'une factorisation LU, d'une factorisation de Cholesky, d'un système tridiagonal ?`, a: r`Environ $\frac{2}{3}n^3$, $\frac{1}{3}n^3$ et $8n$ opérations.` },
       { q: r`Valeurs propres du laplacien discret $(-1, 2, -1)$ de taille $J$ ?`, a: r`$4\sin^2\dfrac{k\pi}{2(J+1)}$ pour $1 \leq k \leq J$, avec pour vecteurs propres $\big(\sin\frac{jk\pi}{J+1}\big)_j$.` },
@@ -431,7 +661,7 @@ Donc $\|I - tA\|_2 \leq \frac{M - m}{M + m} < 1$, et on conclut par récurrence.
       [r`$y'' = -\sin y$, $y(0) = 1$, $y'(0) = 0$`, r`$-u'' + u = 1$, $u(0) = u(1) = 0$`, r`$-u'' = f$, $u'(0) = 0$, $u(1) = 0$`, r`$u'' = u^3$, $u(0) = 0$, $u(1) = 1$`], 0,
       r`Où les conditions sont-elles imposées ?`,
       r`On peut avancer pas à pas si toutes les conditions portent sur le même point.`,
-      r`Dans le premier cas, position et vitesse sont données en $0$ : c'est un problème de Cauchy, que l'on écrit $Y' = F(Y)$ avec $Y = (y, y')$. Dans les trois autres, une condition est imposée à chaque extrémité : ce sont des problèmes aux limites, où les inconnues sont couplées et se calculent toutes ensemble.`),
+      r`Pour $y'' = -\sin y$, position et vitesse sont données en $0$ : c'est un problème de Cauchy, que l'on écrit $Y' = F(Y)$ avec $Y = (y, y')$. Pour les équations en $u$, une condition est imposée à chaque extrémité : ce sont des problèmes aux limites, où les inconnues sont couplées et se calculent toutes ensemble.`),
     X(4, 2, 'Pas maximal pour une équation raide', 'Étudier la stabilité d\'un schéma',
       r`On applique le schéma d'Euler explicite de pas $h$ à $y' = -50y$, $y(0) = 1$. La suite obtenue tend vers $0$ si et seulement si $0 < h < h_0$. Donnez $h_0$.`, '1/25',
       r`Exprimez $y_{n+1}$ en fonction de $y_n$.`,
@@ -447,7 +677,7 @@ Donc $\|I - tA\|_2 \leq \frac{M - m}{M + m} < 1$, et on conclut par récurrence.
       [r`$\begin{pmatrix} 1 & -1 & 0 \\ -1 & 2 & -1 \\ 0 & -1 & 1 \end{pmatrix}$`, r`$\begin{pmatrix} 2 & -1 & 0 \\ -1 & 2 & -1 \\ 0 & -1 & 2 \end{pmatrix}$`, r`$\begin{pmatrix} 2 & -1 & -1 \\ -1 & 2 & -1 \\ -1 & -1 & 2 \end{pmatrix}$`, r`$\begin{pmatrix} 1 & -1 & 0 \\ -1 & 1 & -1 \\ 0 & -1 & 1 \end{pmatrix}$`], 0,
       r`La quantité totale de chaleur doit être conservée.`,
       r`La première cellule n'a qu'une voisine : sa variation est proportionnelle à $U_2 - U_1$.`,
-      r`$U_1' = \frac{\nu}{h^2}(U_2 - U_1)$, $U_2' = \frac{\nu}{h^2}(U_1 - 2U_2 + U_3)$ et $U_3' = \frac{\nu}{h^2}(U_2 - U_3)$. La matrice a des coefficients $1$ aux deux coins de la diagonale. Ses colonnes ont une somme nulle : $U_1 + U_2 + U_3$ est constante. La deuxième matrice correspond à des extrémités maintenues à $0$, la troisième à un anneau.`),
+      r`$U_1' = \frac{\nu}{h^2}(U_2 - U_1)$, $U_2' = \frac{\nu}{h^2}(U_1 - 2U_2 + U_3)$ et $U_3' = \frac{\nu}{h^2}(U_2 - U_3)$. La matrice a des coefficients $1$ aux deux coins de la diagonale. Ses colonnes ont une somme nulle : $U_1 + U_2 + U_3$ est constante. La matrice de diagonale $(2, 2, 2)$ avec des $0$ dans les coins opposés correspond à des extrémités maintenues à $0$ ; celle qui a des $-1$ dans ces coins, à un anneau.`),
     X(7, 3, 'Minimum sous contrainte affine', 'Utiliser les multiplicateurs de Lagrange',
       r`Calculez le minimum de $x^2 + 2y^2 + 3z^2$ sur le plan d'équation $x + y + z = 11$.`, '66',
       r`La fonction est strictement convexe et coercive : cherchez l'unique point critique lié.`,

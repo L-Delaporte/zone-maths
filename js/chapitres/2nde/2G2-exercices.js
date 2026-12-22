@@ -539,4 +539,4 @@ erreur_2G2() {
     }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["2G2"] = "bd01ca";
+(window.MathsChapitres = window.MathsChapitres || {})["2G2"] = "73cef3";

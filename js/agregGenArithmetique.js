@@ -245,7 +245,7 @@
             `$${m}$`, ['$1$', '$2$', '$3$', '$4$', '$5$'],
             r`Évaluez $P$ et ses dérivées successives en $${a}$, ou divisez plusieurs fois par $${lin(a).replace(/^\(|\)$/g, '')}$.`,
             r`Avec l'algorithme de Horner, on enchaîne facilement les divisions par $${lin(a).replace(/^\(|\)$/g, '')}$ jusqu'à obtenir un reste non nul.`,
-            r`En divisant $${m === 1 ? 'une' : m}$ fois par $${lin(a).replace(/^\(|\)$/g, '')}$, on trouve $P = ${m === 1 ? lin(a) : `${lin(a)}^{${m}}`}Q$ avec $Q = ${U.polyX(Q, 'X')}$, et $Q(${a}) = ${evalPoly(Q, a)} \neq 0$. La multiplicité est $${m}$.`, m);
+            r`En divisant ${m === 1 ? 'une' : `$${m}$`} fois par $${lin(a).replace(/^\(|\)$/g, '')}$, on trouve $P = ${m === 1 ? lin(a) : `${lin(a)}^{${m}}`}Q$ avec $Q = ${U.polyX(Q, 'X')}$, et $Q(${a}) = ${evalPoly(Q, a)} \neq 0$. La multiplicité est $${m}$.`, m);
         },
         /** Coefficient d'un pôle simple */
         elementsSimples() {

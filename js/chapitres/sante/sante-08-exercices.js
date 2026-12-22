@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/complementsSante.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 gen_2S2(tier) {
     const xq = this._lyX('2S2', tier, [2, 2, 2, 1][tier - 1]);
@@ -559,7 +559,9 @@ function optsMil(ans, cands, minGap) {
     return out;
   }
 const THEMES = {};
-const LYC_EXCLUDE = {};
+const LYC_EXCLUDE = {
+'sante-08': /[Uu]rne|dé équilibré|[Uu]sine|machines|magasin|lycée|élèves|spectateurs|clients|€/
+};
 const LYC_ONLY = {};
 function lyceeDraw(chapterId, t, lycee) {
     const L = window.MathsLyceeGenerators, theme = L && THEMES[chapterId];
@@ -623,4 +625,178 @@ Object.keys(SOURCES).forEach((id) => {
   });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["sante-08"] = "01936e";
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const r = String.raw;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const melange = (list) => G.shuffle(list);
+const arr = (x, d = 0) => G.roundNum(Math.sign(x) * Math.round(Math.abs(x) * 10 ** d + 1e-7) / 10 ** d, 8);
+const nb = (v) => { const x = G.roundNum(v, 8), [e, f] = String(Math.abs(x)).split('.'); return (x < 0 ? '-' : '') + e.replace(/\B(?=(\d{3})+(?!\d))/g, '\\,') + (f ? `{,}${f}` : ''); };
+const txt = (x) => String(G.roundNum(x, 8)).replace('.', ',');
+const eg = (x, d = 2) => (Math.abs(arr(x, d) - x) < 1e-9 ? '= ' : r`\approx `) + nb(arr(x, d));
+const ARR = ['à l\'unité', 'au dixième', 'au centième', 'au millième'];
+const s = (n) => (n >= 2 ? 's' : '');
+const ex = (title, skill, statement, answer, hint1, hint2, solution, plus) => Object.assign({ type: 'exact', title, skill, statement, answer: typeof answer === 'number' ? txt(answer) : answer, placeholder: 'Un nombre', hint1, hint2, solution }, plus);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])(tier) : null);
+const P = (t, v, p) => ({ t, v, p });
+const Ct = (dire, juste, faux, p) => { const f = faux.filter((x) => x !== juste), v = !f.length || Math.random() < 0.5; return { t: dire(v ? juste : pick(f)), v, p }; };
+const C = (dire, juste, faux, p) => Ct(dire, nb(juste), faux.filter(Number.isFinite).map(nb), p);
+const juger = (titre, competence, sujet, faire, indice, indice2, n = 5) => {
+    let l, i = 0;
+    do l = melange(faire()).slice(0, n); while (++i < 60 && (!l.some((x) => x.v) || l.every((x) => x.v)));
+    return G._multiQuestion({ titre, competence, sujet, propositions: l, indice, indice2 });
+  };
+const travail = (o) => {
+    const calc = (err) => o.etapes.reduce((v, e, i) => v.concat(i === err ? e.faux(v) : e.juste(v)), []), fin = (err) => calc(err).pop();
+    const ks = o.etapes.map((e, i) => (e.faux ? i : -1)).filter((i) => i >= 0), utiles = ks.filter((i) => txt(fin(i)) !== txt(fin(-1)));
+    if (!utiles.length) o.corriger = false;
+    const k = pick(o.corriger ? utiles : ks);
+    const dits = calc(k), bons = calc(-1), der = bons[bons.length - 1];
+    return Object.assign({
+      type: 'exact', title: `${o.corriger ? 'Corriger' : 'Trouver'} l'erreur : ${o.sujet}`, skill: 'Repérer et corriger une erreur',
+      statement: `${o.intro}\n\n${o.etapes.map((e, i) => `**Ligne ${i + 1}** : ${e.dire(dits, i === k)}`).join('\n\n')}\n\n${o.corriger ? `Une des lignes est fausse. ${o.corriger}` : 'Une des lignes est fausse, et les suivantes utilisent son résultat. Quelle est la **première ligne fausse** ?\n\n*Écrire seulement son numéro.*'}`,
+      hint1: o.indice, hint2: o.indice2,
+      solution: `La première ligne fausse est la **ligne ${k + 1}**. ${o.etapes[k].pourquoi}\n\n**Calcul corrigé.**\n\n${o.etapes.map((e, i) => `• ${e.dire(bons, false)}`).join('\n\n')}${o.controle ? `\n\n**Contrôle.** ${o.controle}` : ''}`
+    }, o.corriger ? { answer: txt(der), placeholder: 'Le résultat juste' } : { answer: String(k + 1), acceptedAnswers: [`ligne ${k + 1}`], placeholder: 'Numéro de la ligne' });
+  };
+const R1 = (v) => Math.round(v * 10) / 10;
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLEU = 'var(--fig-bleu, #2563eb)', ROUGE = 'var(--fig-rouge, #dc2626)';
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="width:100%; max-width:${w}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, t, o = {}) => `<text x="${R1(x)}" y="${R1(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 13}" fill="${o.c || INK}">${t}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R1(x1)}" y1="${R1(y1)}" x2="${R1(x2)}" y2="${R1(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 1.5}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const dec = (v) => String(G.roundNum(v, 6)).replace('.', ',');
+const clair = (x, d) => Math.abs(Math.abs(x) * 10 ** d % 1 - 0.5) > 0.03;
+const calc = (d) => `\n\n*Calculatrice utile. Arrondir ${ARR[d]}.*`;
+const arbreSvg = () => {
+    let p, a, b, v; do { p = pick([0.1, 0.2, 0.3, 0.4, 0.25, 0.05]); a = pick([0.8, 0.9, 0.75, 0.6, 0.95]); b = pick([0.05, 0.1, 0.2, 0.3]); } while (a === 1 - b);
+    const [E, F, e, f, sujet] = pick([['M', 'T', 'est malade', 'a un test positif', 'On choisit une personne au hasard dans une population. $M$ : « elle est malade » ; $T$ : « son test est positif ».'], ['V', 'G', 'est vaccinée', 'attrape la grippe', 'On choisit une personne au hasard. $V$ : « elle est vaccinée » ; $G$ : « elle attrape la grippe ».'], ['F', 'B', 'fume', 'a une bronchite', 'On choisit un adulte au hasard. $F$ : « il fume » ; $B$ : « il a une bronchite ».']]);
+    if (E === 'V') { p = pick([0.2, 0.3, 0.4, 0.5, 0.6]); a = pick([0.02, 0.04, 0.05, 0.08]); b = pick([0.1, 0.15, 0.2, 0.25]); }
+    if (E === 'F') { p = pick([0.2, 0.25, 0.3]); a = pick([0.15, 0.2, 0.25, 0.3]); b = pick([0.05, 0.08, 0.1]); }
+    const ch = pick([[0, 0], [0, 1], [1, 0], [1, 1]]), P1 = [p, arr(1 - p, 4)], P2 = [[a, arr(1 - a, 4)], [b, arr(1 - b, 4)]];
+    v = arr(P1[ch[0]] * P2[ch[0]][ch[1]], 6);
+    const nom = (l, i) => (i ? `<tspan text-decoration="overline">${l}</tspan>` : l), y1 = [65, 185], y2 = [[30, 100], [150, 220]];
+    let body = '';
+    for (const i of [0, 1]) {
+      body += L(20, 125, 150, y1[i]) + T(172, y1[i] + 5, nom(E, i), { s: 16 }) + T(80, i ? 175 : 78, dec(P1[i]));
+      for (const j of [0, 1]) body += L(192, y1[i], 330, y2[i][j]) + T(350, y2[i][j] + 5, nom(F, j), { s: 16 }) + T(262, y2[i][j] + (j ? 6 : 6) + (j ? 4 : -4), i * 2 + j === 0 ? dec(P2[i][j]) : dec(P2[i][j]));
+    }
+    const non = (l, i) => (i ? `\\overline{${l}}` : l);
+    return ex('Lire un arbre et calculer une intersection', 'Multiplier le long d\'un chemin', `${sujet}${svg(390, 250, `Arbre pondéré. Première étape : ${E} ${dec(P1[0])} ; contraire de ${E} ${dec(P1[1])}. Après ${E} : ${F} ${dec(P2[0][0])}, contraire de ${F} ${dec(P2[0][1])}. Après le contraire de ${E} : ${F} ${dec(P2[1][0])}, contraire de ${F} ${dec(P2[1][1])}.`, body)}**Calcule $P\\left(${non(E, ch[0])} \\cap ${non(F, ch[1])}\\right)$.**\n\n*Donner la valeur exacte, sous forme décimale.*`, v,
+      'Repère le chemin qui passe par les deux événements demandés ; la barre signifie « contraire ».', 'La probabilité d\'un chemin est le **produit** des probabilités de ses branches.',
+      `Le chemin a pour branches $${nb(P1[ch[0]])}$, puis $${nb(P2[ch[0]][ch[1]])}$.\n\n$P\\left(${non(E, ch[0])} \\cap ${non(F, ch[1])}\\right) = ${nb(P1[ch[0]])} \\times ${nb(P2[ch[0]][ch[1]])} = ${nb(v)}$.\n\nLa seconde branche porte $P_{${non(E, ch[0])}}\\left(${non(F, ch[1])}\\right)$, une probabilité conditionnelle : ce n'est pas encore la réponse.`);
+  };
+const effectifs = (tier) => {
+    let N, p, q, n; do { N = pick([500, 1000, 2000, 5000, 10000]); p = pick([1, 2, 4, 5, 8, 10, 20]); q = pick([60, 75, 80, 85, 90, 95]); n = N * p / 100 * q / 100; } while (n % 1);
+    if (tier === 1) return ex('Effectif attendu', 'Traduire une probabilité en effectif', `Dans une population de $${nb(N)}$ personnes, $${p}$ % ont une maladie. Le test de dépistage est positif chez $${q}$ % des malades.\n\n**Combien de malades auront un test positif, en moyenne ?**`, n,
+      'Commence par le nombre de malades.', `$${q}$ % s'applique aux malades, et non à la population entière.`, `Malades : $${nb(p / 100)} \\times ${nb(N)} = ${nb(N * p / 100)}$.\n\nParmi eux, tests positifs : $${nb(q / 100)} \\times ${nb(N * p / 100)} = ${nb(n)}$.\n\nLes $${nb(N * p / 100 - n)}$ autres malades ont un test négatif : ce sont les faux négatifs.`, { placeholder: 'Un entier' });
+    const f = pick([4, 5, 10]), fp = (N - N * p / 100) * f / 100;
+    return ex('Nombre de tests positifs attendu', 'Additionner vrais et faux positifs', `On dépiste $${nb(N)}$ personnes, dont $${p}$ % sont malades. Le test est positif chez $${q}$ % des malades et chez $${f}$ % des non-malades.\n\n**Combien de tests positifs attend-on en tout ?**\n\n*Donner la valeur exacte, sans arrondir.*`, n + fp,
+      'Sépare la population en deux groupes : malades et non-malades.', 'Tests positifs $=$ vrais positifs $+$ faux positifs.',
+      `Malades : $${nb(N * p / 100)}$, dont $${nb(n)}$ tests positifs. Non-malades : $${nb(N - N * p / 100)}$, dont $${nb(f / 100)} \\times ${nb(N - N * p / 100)} = ${nb(fp)}$ tests positifs.\n\nTotal : $${nb(n)} + ${nb(fp)} = ${nb(n + fp)}$.${fp > n ? '\n\nIci, il y a plus de faux positifs que de vrais positifs : la maladie est peu fréquente.' : ''}`);
+  };
+const tableauCond = () => {
+    let a, b, c, d, q, num, den; do { [a, b, c, d] = [rnd(2, 18) * 5, rnd(2, 18) * 5, rnd(2, 18) * 5, rnd(2, 18) * 5]; q = rnd(0, 3); [num, den] = [[a, a + b], [a, a + c], [d, c + d], [c, a + c]][q]; } while (arr(num / den, 2) !== G.roundNum(num / den, 8) || num / den === 0.5);
+    const [L1, L2, C1, C2, ques] = pick([['Fumeurs', 'Non-fumeurs', 'Bronchite', 'Pas de bronchite', ['Parmi les fumeurs, quelle est la probabilité d\'avoir une bronchite ?', 'Parmi les personnes qui ont une bronchite, quelle est la probabilité de fumer ?', 'Sachant qu\'une personne ne fume pas, quelle est la probabilité qu\'elle n\'ait pas de bronchite ?', 'Sachant qu\'une personne a une bronchite, quelle est la probabilité qu\'elle ne fume pas ?']], ['Traités', 'Placebo', 'Amélioration', 'Pas d\'amélioration', ['Parmi les patients traités, quelle est la probabilité d\'une amélioration ?', 'Parmi les patients améliorés, quelle est la probabilité d\'avoir été traité ?', 'Sachant qu\'un patient a reçu le placebo, quelle est la probabilité qu\'il n\'y ait pas d\'amélioration ?', 'Sachant qu\'un patient va mieux, quelle est la probabilité qu\'il ait reçu le placebo ?']]]);
+    return ex('Choisir le bon total dans un tableau', 'Calculer une probabilité conditionnelle avec des effectifs', `On interroge $${a + b + c + d}$ personnes.\n\n| | ${C1} | ${C2} |\n| --- | --- | --- |\n| ${L1} | $${a}$ | $${b}$ |\n| ${L2} | $${c}$ | $${d}$ |\n\n**${ques[q]}**\n\n*Répondre par un nombre décimal.*`, num / den,
+      '« Parmi » et « sachant que » désignent le groupe sur lequel on divise.', 'Calcule le total du groupe désigné : celui d\'une ligne ou celui d\'une colonne.',
+      `Le groupe désigné compte $${den}$ personnes ; $${num}$ d'entre elles conviennent.\n\n$\\dfrac{${num}}{${den}} = ${nb(num / den)}$.\n\nDiviser par le total général, $${a + b + c + d}$, donnerait la probabilité d'une intersection.`, { placeholder: 'Un nombre décimal' });
+  };
+const jugerDepistage = (tier) => {
+    const N = 10000, p = pick([1, 2, 4, 5, 10]), se = pick([80, 90, 95]), sp = pick([90, 95, 98]), M = N * p / 100, VP = M * se / 100, FP = (N - M) * (100 - sp) / 100, FN = M - VP, VN = N - M - FP, vpp = arr(VP / (VP + FP) * 100);
+    return juger('Dépistage : juger des affirmations', 'Exploiter les résultats d\'un dépistage', `On dépiste $10\\,000$ personnes. La maladie touche $${p}$ % d'entre elles. Le test a une sensibilité de $${se}$ % et une spécificité de $${sp}$ %. Calculatrice utile.`,
+      () => [
+        C((y) => `On attend $${y}$ vrais positifs.`, VP, [N * se / 100, M, FP], `$${nb(M)}$ malades, dont $${se}$ % ont un test positif : $${nb(VP)}$.`),
+        C((y) => `On attend $${y}$ faux positifs.`, FP, [FN, M * (100 - sp) / 100, N * (100 - sp) / 100], `$${nb(N - M)}$ non-malades, dont $${100 - sp}$ % ont un test positif : $${nb(FP)}$.`),
+        C((y) => `On attend $${y}$ faux négatifs.`, FN, [FP, N * (100 - se) / 100], `$${100 - se}$ % des $${nb(M)}$ malades ont un test négatif : $${nb(FN)}$.`),
+        C((y) => `Une personne dont le test est positif a environ $${y}$ % de risque d'être malade.`, vpp, [se, sp, 100 - vpp].filter((x) => Math.abs(x - vpp) > 2), `$\\dfrac{${nb(VP)}}{${nb(VP)} + ${nb(FP)}} \\approx ${nb(arr(VP / (VP + FP), 3))}$, soit environ $${vpp}$ %.`),
+        P('Parmi les tests négatifs, il y a moins de $2$ % de malades.', FN / (FN + VN) < 0.02, `$\\dfrac{${nb(FN)}}{${nb(FN)} + ${nb(VN)}} \\approx ${nb(arr(FN / (FN + VN), 4))}$.`),
+        P('Si la maladie était plus fréquente, une personne au test positif aurait plus de risque d\'être malade.', true, 'Avec plus de malades, il y a plus de vrais positifs et moins de faux positifs.'),
+        P('Si la maladie était plus fréquente, la sensibilité du test augmenterait.', false, 'La sensibilité se calcule uniquement chez les malades : elle ne dépend pas de leur nombre.')
+      ], 'Fais un tableau d\'effectifs : malades et non-malades, tests positifs et négatifs.', 'Sensibilité : tests positifs parmi les malades. Spécificité : tests négatifs parmi les non-malades.', tier === 2 ? 4 : 5);
+  };
+const vppEffectifs = (tier) => {
+    let N, M, vp, fp, v; do { N = pick([500, 800, 1000, 2000]); M = N * pick([5, 10, 15, 20]) / 100; vp = Math.round(M * pick([0.8, 0.85, 0.9, 0.95])); fp = Math.round((N - M) * pick([0.02, 0.04, 0.05, 0.1])); v = vp / (vp + fp); } while (!clair(v, 2));
+    const neg = tier === 3 && Math.random() < 0.6, fn = M - vp, vn = N - M - fp, w = neg ? vn / (vn + fn) : v, d = neg ? 3 : 2;
+    if (!clair(w, d) || w > 0.9994) return vppEffectifs(tier);
+    return ex(neg ? 'Se fier à un test négatif' : 'Se fier à un test positif', 'Calculer une valeur prédictive', `Sur $${nb(N)}$ patients examinés, $${M}$ sont malades. Le test est positif chez $${vp}$ malades et chez $${fp}$ non-malades.\n\n${neg ? '**Un patient a un test négatif. Quelle est la probabilité qu\'il ne soit pas malade ?**' : '**Un patient a un test positif. Quelle est la probabilité qu\'il soit malade ?**'}${calc(d)}`, arr(w, d),
+      neg ? 'Compte tous les tests négatifs : ceux des non-malades et ceux des malades.' : 'Compte tous les tests positifs : ceux des malades et ceux des non-malades.', neg ? 'On divise les vrais négatifs par le total des tests négatifs.' : 'On divise les vrais positifs par le total des tests positifs, et non par le nombre de malades.',
+      neg ? `Non-malades : $${nb(N - M)}$, dont $${nb(vn)}$ tests négatifs. Malades avec un test négatif : $${M} - ${vp} = ${fn}$.\n\n$P_{\\overline{T}}\\left(\\overline{M}\\right) = \\dfrac{${nb(vn)}}{${nb(vn)} + ${fn}} \\approx ${nb(arr(w, d))}$.` : `Tests positifs : $${vp} + ${fp} = ${vp + fp}$.\n\n$P_{T}(M) = \\dfrac{${vp}}{${vp + fp}} \\approx ${nb(arr(w, d))}$.\n\nÀ ne pas confondre avec la sensibilité, $P_{M}(T) = \\dfrac{${vp}}{${M}} ${eg(vp / M, 2)}$.`);
+  };
+const indepEffectif = (tier) => {
+    let N, a, b, e, x; do { N = pick([200, 300, 400, 500, 1000]); a = N * pick([10, 20, 25, 30, 40]) / 100; b = N * pick([5, 10, 15, 20, 30]) / 100; e = a * b / N; x = Math.round(e) + pick([-1, 1]) * rnd(2, Math.max(3, Math.floor(e / 2))); } while (e % 1 || a === b || x <= 0 || x >= Math.min(a, b) || arr(x / a, 3) !== G.roundNum(x / a, 8));
+    const [A, B] = pick([['fument', 'ont de l\'asthme'], ['sont diabétiques', 'ont de l\'hypertension'], ['prennent le médicament A', 'ont des maux de tête']]);
+    if (tier === 2) return ex('Effectif attendu si deux événements sont indépendants', 'Utiliser l\'indépendance', `Sur $${nb(N)}$ patients, $${a}$ ${A} et $${b}$ ${B}.\n\n**Si ces deux événements étaient indépendants, combien de patients présenteraient les deux à la fois ?**`, e,
+      'Indépendance : la proportion est la même dans le groupe et dans la population.', '$P(A \\cap B) = P(A) \\times P(B)$ ; multiplie ensuite par l\'effectif total.',
+      `$P(A) = \\dfrac{${a}}{${nb(N)}} = ${nb(a / N)}$ et $P(B) = \\dfrac{${b}}{${nb(N)}} = ${nb(b / N)}$.\n\nEffectif attendu : $${nb(a / N)} \\times ${nb(b / N)} \\times ${nb(N)} = ${nb(e)}$.\n\nSi l'effectif observé est nettement différent, les deux événements semblent liés.`, { placeholder: 'Un entier' });
+    return ex('Écart à l\'indépendance', 'Comparer une probabilité conditionnelle à une probabilité', `Sur $${nb(N)}$ patients, $${a}$ ${A}, $${b}$ ${B} et $${x}$ présentent les deux à la fois. On choisit un patient au hasard et on note $A$ et $B$ les deux événements.\n\n**Calcule $P_A(B) - P(B)$.**\n\n*Donner la valeur exacte, sous forme décimale.*`, arr(x / a - b / N, 6),
+      'Calcule d\'abord la proportion de $B$ parmi les patients de $A$.', '$P_A(B) = \\dfrac{\\text{effectif des deux à la fois}}{\\text{effectif de } A}$ ; si $A$ et $B$ sont indépendants, la différence est nulle.',
+      `$P_A(B) = \\dfrac{${x}}{${a}} = ${nb(x / a)}$ et $P(B) = \\dfrac{${b}}{${nb(N)}} = ${nb(b / N)}$.\n\nDifférence : $${nb(x / a)} - ${nb(b / N)} = ${nb(arr(x / a - b / N, 6))}$.\n\nElle n'est pas nulle : les événements ne sont pas indépendants. $B$ est ${x > e ? 'plus' : 'moins'} fréquent parmi les patients de $A$. Cela ne prouve pas que $A$ en est la cause.`);
+  };
+const chaineVPP = () => {
+    let p, se, sp, tot, vv; do { p = pick([0.02, 0.04, 0.05, 0.1, 0.2]); se = pick([0.8, 0.9, 0.95]); sp = pick([0.9, 0.95, 0.8]); tot = arr(p * se + (1 - p) * (1 - sp), 6); vv = p * se / tot; } while (!clair(vv, 2) || se === sp || !clair(p * se / (p * se + (1 - p) * sp), 2) || !clair(p * se / (p * se + 1 - sp), 2) || !clair(se / (se + (1 - p) * (1 - sp)), 2));
+    return travail({
+      sujet: 'risque après un test positif', corriger: Math.random() < 0.5 && '**Quelle est la bonne probabilité d\'être malade après un test positif ?**\n\n*Calculatrice utile. Arrondir au centième.*',
+      intro: `Une maladie touche $${nb(p * 100)}$ % de la population. Le test a une sensibilité de $${nb(se * 100)}$ % et une spécificité de $${nb(sp * 100)}$ %. On calcule la probabilité d'être malade quand le test est positif.`,
+      etapes: [
+        { juste: () => arr(p * se, 6), faux: () => se, dire: (v, f) => (f ? `$P(M \\cap T) = ${nb(v[0])}$` : `$P(M \\cap T) = ${nb(p)} \\times ${nb(se)} = ${nb(v[0])}$`), pourquoi: `$${nb(se)}$ est $P_M(T)$, une probabilité **parmi les malades**. Il faut encore la multiplier par $P(M) = ${nb(p)}$.` },
+        { juste: () => arr((1 - p) * (1 - sp), 6), faux: () => arr((1 - p) * sp, 6), dire: (v, f) => (f ? `$P\\left(\\overline{M} \\cap T\\right) = ${nb(1 - p)} \\times ${nb(sp)} = ${nb(v[1])}$` : `$P\\left(\\overline{M} \\cap T\\right) = ${nb(1 - p)} \\times ${nb(1 - sp)} = ${nb(v[1])}$`), pourquoi: `La spécificité $${nb(sp)}$ concerne les tests **négatifs** des non-malades. Les faux positifs représentent $1 - ${nb(sp)} = ${nb(1 - sp)}$ d'entre eux.` },
+        { juste: (v) => arr(v[0] + v[1], 6), dire: (v) => `$P(T) = ${nb(v[0])} + ${nb(v[1])} = ${nb(v[2])}$` },
+        { juste: (v) => arr(v[0] / v[2], 2), faux: (v) => arr(v[1] / v[2], 2), dire: (v, f) => `$P_T(M) = ${nb(f ? v[1] : v[0])} \\div ${nb(v[2])} \\approx ${nb(v[3])}$`, pourquoi: 'On cherche la part des **malades** parmi les tests positifs : le numérateur est $P(M \\cap T)$.' }
+      ],
+      indice: 'Refais le calcul avec $10\\,000$ personnes pour contrôler chaque ligne.', indice2: '$P_T(M) = \\dfrac{P(M \\cap T)}{P(T)}$, avec $P(T) = P(M \\cap T) + P\\left(\\overline{M} \\cap T\\right)$.',
+      controle: `Sur $10\\,000$ personnes : $${nb(arr(10000 * p * se, 2))}$ vrais positifs et $${nb(arr(10000 * (1 - p) * (1 - sp), 2))}$ faux positifs.`
+    });
+  };
+const ordreBayes = () => {
+    const p = pick([0.01, 0.02, 0.05, 0.1]), se = pick([0.8, 0.9, 0.95]), f = pick([0.02, 0.04, 0.1, 0.06]), x = arr(p * se, 6), y = arr((1 - p) * f, 6);
+    return G._orderQuestion({
+      titre: 'Rédiger un calcul de valeur prédictive', competence: 'Ordonner un raisonnement', sujet: `Une maladie touche $${nb(p * 100)}$ % d'une population. Un test est positif chez $${nb(se * 100)}$ % des malades et chez $${nb(f * 100)}$ % des non-malades. On cherche la probabilité d'être malade quand le test est positif.`,
+      etapes: [`On note $M$ « être malade » et $T$ « avoir un test positif » ; on lit $P(M) = ${nb(p)}$, $P_M(T) = ${nb(se)}$ et $P_{\\overline{M}}(T) = ${nb(f)}$.`, `On multiplie le long des deux chemins qui mènent à $T$ : $P(M \\cap T) = ${nb(x)}$ et $P\\left(\\overline{M} \\cap T\\right) = ${nb(y)}$.`, `On additionne ces deux résultats : $P(T) = ${nb(arr(x + y, 6))}$.`, `On divise la probabilité du bon chemin par ce total : $P_T(M) = \\dfrac{${nb(x)}}{${nb(arr(x + y, 6))}} \\approx ${nb(arr(x / (x + y), 3))}$.`, `On conclut par une phrase : environ $${nb(arr(100 * x / (x + y), 1))}$ % des personnes dont le test est positif sont malades.`],
+      retenir: 'Un test peut être très sensible et avoir une faible valeur prédictive positive, quand la maladie est rare.', indice: 'On nomme les événements avant de calculer, et on divise par $P(T)$ après l\'avoir calculée.'
+    });
+  };
+const exactementUn = () => {
+    const a = pick([0.1, 0.2, 0.3, 0.4]), b = pick([0.05, 0.1, 0.2, 0.5, 0.6].filter((x) => x !== a)), v = arr(a * (1 - b) + b * (1 - a), 6);
+    const [x, y] = pick([['fume', 'est en surpoids'], ['oublie une prise de médicament', 'manque un rendez-vous'], ['est allergique au pollen', 'est myope']]);
+    return ex('Exactement un des deux événements', 'Décomposer un événement', `Dans une population, une personne choisie au hasard ${x} avec la probabilité $${nb(a)}$ et ${y} avec la probabilité $${nb(b)}$. On admet que ces deux événements sont indépendants.\n\n**Quelle est la probabilité qu'elle présente exactement un des deux ?**\n\n*Donner la valeur exacte, sous forme décimale.*`, v,
+      '« Exactement un » : le premier sans le second, ou le second sans le premier.', 'Les deux cas sont incompatibles : on additionne. Dans chaque cas, on multiplie, car les événements sont indépendants.',
+      `Premier seulement : $${nb(a)} \\times (1 - ${nb(b)}) = ${nb(a * (1 - b))}$.\n\nSecond seulement : $(1 - ${nb(a)}) \\times ${nb(b)} = ${nb((1 - a) * b)}$.\n\nTotal : $${nb(a * (1 - b))} + ${nb((1 - a) * b)} = ${nb(v)}$.\n\n**Contrôle.** Au moins un : $${nb(arr(a + b - a * b, 6))}$ ; les deux : $${nb(a * b)}$. La différence est bien $${nb(v)}$.`);
+  };
+const retrouverPrev = () => {
+    const se = pick([0.8, 0.9, 0.95, 0.85]), f = pick([0.05, 0.1, 0.02]), p = pick([0.02, 0.04, 0.05, 0.1, 0.2, 0.3]), t = arr(p * se + (1 - p) * f, 6);
+    return ex('Retrouver la fréquence d\'une maladie', 'Résoudre une équation issue des probabilités totales', `Un test est positif chez $${nb(se * 100)}$ % des malades et chez $${nb(f * 100)}$ % des non-malades. Dans une grande population, on observe $${nb(t * 100)}$ % de tests positifs.\n\n**Quel est le pourcentage de malades dans cette population ?**`, p * 100,
+      'Note $p$ la proportion de malades et exprime la proportion de tests positifs.', `$${nb(se)}p + ${nb(f)}(1 - p) = ${nb(t)}$.`,
+      `$${nb(se)}p + ${nb(f)}(1 - p) = ${nb(t)}$ donne $${nb(se - f)}p = ${nb(t)} - ${nb(f)} = ${nb(t - f)}$.\n\n$p = \\dfrac{${nb(t - f)}}{${nb(se - f)}} = ${nb(p)}$, soit $${nb(p * 100)}$ %.\n\nLe pourcentage de tests positifs, $${nb(t * 100)}$ %, n'est pas le pourcentage de malades : il compte aussi des faux positifs.`);
+  };
+const specNecessaire = () => {
+    let p, se, v, sp; do { p = pick([1, 2, 4, 5, 10, 20]) / 100; se = pick([0.8, 0.9, 0.95]); v = pick([0.5, 0.6, 0.75, 0.8, 0.9]); sp = 1 - p * se * (1 - v) / v / (1 - p); } while (!clair(sp * 100, 1) || sp < 0.8);
+    return ex('Spécificité nécessaire', 'Résoudre un problème inverse sur un test', `Une maladie touche $${nb(p * 100)}$ % de la population. Un test a une sensibilité de $${nb(se * 100)}$ %. On veut qu'une personne dont le test est positif soit malade avec une probabilité de $${nb(v)}$.\n\n**Quelle spécificité ce test doit-il avoir, en pourcentage ?**${calc(1)}`, arr(sp * 100, 1),
+      'Raisonne sur $10\\,000$ personnes : combien de vrais positifs ?', `Les vrais positifs doivent représenter $${nb(v * 100)}$ % des tests positifs : déduis-en le nombre de faux positifs permis.`,
+      `Sur $10\\,000$ personnes : $${nb(10000 * p)}$ malades et $${nb(10000 * p * se)}$ vrais positifs.\n\nTests positifs en tout : $\\dfrac{${nb(10000 * p * se)}}{${nb(v)}} ${eg(10000 * p * se / v, 1)}$, donc $${nb(arr(10000 * p * se * (1 - v) / v, 1))}$ faux positifs au plus.\n\nIls viennent des $${nb(10000 * (1 - p))}$ non-malades : proportion $${nb(arr(1 - sp, 4))}$ environ.\n\nLa spécificité doit donc être d'environ $${nb(arr(sp * 100, 1))}$ %. Une maladie rare exige un test très spécifique.`);
+  };
+const secondTest = () => {
+    let p, se, f, v; do { p = pick([1, 2, 5, 10, 20]) / 100; se = pick([0.8, 0.9, 0.95]); f = pick([0.05, 0.1, 0.2]); v = p * se * se / (p * se * se + (1 - p) * f * f); } while (!clair(v, 2) || v > 0.994);
+    const N = 10000, a = arr(N * p * se * se, 4), b = arr(N * (1 - p) * f * f, 4);
+    return ex('Confirmer par un second test', 'Enchaîner deux tests indépendants', `Une maladie touche $${nb(p * 100)}$ % de la population. Un test est positif chez $${nb(se * 100)}$ % des malades et chez $${nb(f * 100)}$ % des non-malades. On le fait **deux fois** ; pour une personne donnée, les deux résultats sont indépendants.\n\n**Les deux tests d'une personne sont positifs. Quelle est la probabilité qu'elle soit malade ?**${calc(2)}`, arr(v, 2),
+      'Pour un malade, quelle est la probabilité d\'avoir deux tests positifs ?', `Compare $${nb(p)} \\times ${nb(se)}^{2}$ et $${nb(1 - p)} \\times ${nb(f)}^{2}$.`,
+      `Sur $10\\,000$ personnes, malades avec deux tests positifs : $${nb(N * p)} \\times ${nb(se)}^{2} = ${nb(a)}$.\n\nNon-malades avec deux tests positifs : $${nb(N * (1 - p))} \\times ${nb(f)}^{2} = ${nb(b)}$.\n\nProbabilité cherchée : $\\dfrac{${nb(a)}}{${nb(a)} + ${nb(b)}} ${eg(v, 2)}$.\n\nAvec un seul test positif, elle ne serait que d'environ $${nb(arr(p * se / (p * se + (1 - p) * f), 2))}$.`);
+  };
+const comb = (n, k) => { let x = 1; for (let i = 1; i <= k; i++) x = x * (n - k + i) / i; return Math.round(x); };
+const SUCCES = [['$n$ patients reçoivent le même traitement', 'guérisons', 'guéri'], ['On fait $n$ fois le même test', 'tests positifs', 'positif'], ['On choisit au hasard $n$ personnes dans une grande population', 'personnes allergiques', 'allergique'], ['On interroge $n$ adultes pris au hasard dans une grande ville', 'fumeurs', 'fumeur']];
+const sac = (n) => { const x = pick(SUCCES); return [x[0].replace('$n$', `$${n}$`), x[1], x[2]]; };
+const chemins = () => {
+    const n = rnd(3, 7), k = rnd(2, n - 1), [d, c] = sac(n);
+    return ex('Nombre de chemins d\'un arbre', 'Interpréter un coefficient binomial', `${d}. On dessine l'arbre complet des résultats : chaque chemin est une suite de $${n}$ succès ou échecs.\n\n**Combien de chemins comportent exactement $${k}$ ${c} ?**`, comb(n, k),
+      `Il faut choisir les places des $${k}$ succès parmi les $${n}$ répétitions.`, `Ce nombre est le coefficient binomial $\\dbinom{${n}}{${k}}$, à lire sur la calculatrice ou dans le triangle de Pascal.`,
+      `$\\dbinom{${n}}{${k}} = ${comb(n, k)}$ : il y a $${comb(n, k)}$ façon${s(comb(n, k))} de placer $${k}$ succès parmi $${n}$ répétitions.\n\n**Contrôle.** C'est aussi $\\dbinom{${n}}{${n - k}}$ : choisir les places des succès ou celles des échecs revient au même. L'arbre entier compte $2^{${n}} = ${2 ** n}$ chemins.`, { placeholder: 'Un entier' });
+  };
+const tableau = (a, la, b, lb) => `| ${la} | ${a.map((x) => `$${x}$`).join(' | ')} |\n|${' --- |'.repeat(a.length + 1)}\n| ${lb} | ${b.map((x) => `$${x}$`).join(' | ')} |`;
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+'complement_sante-08'(tier) {
+      return tire(tier, { 1: [arbreSvg, effectifs, tableauCond], 2: [effectifs, jugerDepistage, vppEffectifs, indepEffectif, tableauCond], 3: [jugerDepistage, vppEffectifs, indepEffectif, chaineVPP, chaineVPP, ordreBayes, exactementUn], 4: [retrouverPrev, specNecessaire, secondTest] });
+    }
+});
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["sante-08"] = "7f033f";

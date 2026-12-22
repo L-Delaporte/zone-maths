@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/complementsL2.js, js/complementsL2b.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL2_RED1(tier) {
     const more = this._L23_more('L2RED1', tier);
@@ -207,7 +207,7 @@ _L2RED1_vecComp() {
       [-y, wrong, y + 1, this.frac(v[0] * (A[0][0] - l), A[0][1] || 1)].filter((x) => x !== null).map((x) => `$y = ${x}$`),
       `Écris le système $${this._L23_sh('A', l, 'I_2')} v = 0$.`,
       'Utilise une ligne du système dont le coefficient de $y$ est non nul : elle relie la composante connue et $y$.',
-      `$${this._L23_sh('A', l, 'I_2').slice(1, -1)} = ${this._L2_pm([[A[0][0] - l, A[0][1]], [A[1][0], A[1][1] - l]])}$ est de rang $1$ ; l'équation $(${A[0][0] - l}) \\times ${this.paren(v[0])} + (${A[0][1]}) y = 0$ ${A[0][1] === 0 ? 'est vide, on utilise la seconde ligne ; elle' : ''} donne $y = ${y}$. Vérification : $A${this._L2_col(v)} = ${this._L2_col([A[0][0] * v[0] + A[0][1] * v[1], A[1][0] * v[0] + A[1][1] * v[1]])} = ${l} \\cdot ${this._L2_col(v)}$.`,
+      `$${this._L23_sh('A', l, 'I_2').slice(1, -1)} = ${this._L2_pm([[A[0][0] - l, A[0][1]], [A[1][0], A[1][1] - l]])}$ est de rang $1$. ${A[0][1] !== 0 ? 'La première ligne' : 'La première ligne est nulle ; la seconde'} donne $${this.poly(A[0][1] !== 0 ? [[A[0][1], 'y'], [(A[0][0] - l) * v[0], '']] : [[A[1][1] - l, 'y'], [A[1][0] * v[0], '']])} = 0$, donc $y = ${y}$. Vérification : $A${this._L2_col(v)} = ${this._L2_col([A[0][0] * v[0] + A[0][1] * v[1], A[1][0] * v[0] + A[1][1] * v[1]])} = ${l} \\cdot ${this._L2_col(v)}$.`,
       String(y), 'Saisir la valeur de y.'
     );
   },
@@ -263,4 +263,411 @@ _L2RED1_pow() {
     );
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L2-RED1"] = "7aed09";
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const r = String.raw;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const melange = (list) => G.shuffle(list);
+const mat = (rows) => r`\begin{pmatrix} ${rows.map((l) => l.join(' & ')).join(r` \\ `)} \end{pmatrix}`;
+const col = (v) => mat(v.map((x) => [x]));
+const par = (n) => (n < 0 ? `(${n})` : `${n}`);
+const pm = (n) => (n < 0 ? `- ${-n}` : `+ ${n}`);
+const lin = (c, v) => {
+    let s = '';
+    c.forEach((k, i) => {
+      if (!k) return;
+      const a = Math.abs(k), t = (a === 1 && v[i] ? '' : a) + v[i];
+      s += s ? (k < 0 ? ' - ' : ' + ') + t : (k < 0 ? '-' : '') + t;
+    });
+    return s || '0';
+  };
+const XYZ = ['x', 'y', 'z', 't'], DEG2 = ['X^2', 'X', ''];
+const moinsId = (M, l, n) => lin([1, -l], [M, `I_${n}`]);
+const fac = (a) => (a ? `(X ${pm(-a)})` : 'X');
+const ff = (n, d = 1) => G.formatFraction(n, d);
+const qa = (n, d = 1) => G.fracAnswer(n, d);
+const vec = (l) => `(${l.join(', ')})`;
+const rep = (l) => `(${l.join(';')})`;
+const pdt = (A, B) => A.map((l) => B[0].map((_, j) => l.reduce((s, x, k) => s + x * B[k][j], 0)));
+const img = (A, x) => A.map((l) => l.reduce((s, c, j) => s + c * x[j], 0));
+const colinS = (u, v) => u.every((x, i) => u.every((y, j) => x * v[j] === y * v[i]));
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const qcm = (o) => Object.assign({ type: 'mcq', correctIndex: 0, answer: o.options[0] }, o);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])() : null);
+const propo = (t, v, p) => ({ t, v, p });
+const juger = (o) => {
+    const k = rnd(1, 3);
+    return G._multiQuestion({
+      titre: o.titre, competence: o.competence, sujet: o.sujet, indice: o.indice, indice2: o.indice2,
+      propositions: melange(o.vrai).slice(0, k).concat(melange(o.faux).slice(0, 4 - k))
+    });
+  };
+const preuve = (titre, sujet, etapes, retenir, indice) => G._orderQuestion({ titre: 'Ordonner une preuve : ' + titre, sujet, etapes, retenir, indice, competence: 'Organiser une démonstration' });
+const inv3 = (P) => {
+    const m = (i, j) => { const l = [0, 1, 2].filter((k) => k !== i), c = [0, 1, 2].filter((k) => k !== j); return (P[l[0]][c[0]] * P[l[1]][c[1]] - P[l[0]][c[1]] * P[l[1]][c[0]]) * ((i + j) % 2 ? -1 : 1); };
+    return [0, 1, 2].map((i) => [0, 1, 2].map((j) => m(j, i)));
+  };
+const pass3 = () => pdt([[1, 0, 0], [rnd(-1, 1), 1, 0], [rnd(-1, 1), rnd(-1, 1), 1]], [[1, rnd(-1, 1), rnd(-1, 1)], [0, 1, rnd(-1, 1)], [0, 0, 1]]);
+const grand = (A) => Math.max(...A.flat().map(Math.abs));
+const colonne = (A, j) => A.map((l) => l[j]);
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--fig-bleu, #2563eb)', RED = 'var(--fig-rouge, #dc2626)', GREEN = 'var(--fig-vert, #15803d)';
+const R2 = (v) => Math.round(v * 100) / 100;
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${R2(w)} ${R2(h)}" width="${R2(w)}" height="${R2(h)}" style="width:100%; max-width:${R2(w)}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R2(x)}" y="${R2(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R2(x1)}" y1="${R2(y1)}" x2="${R2(x2)}" y2="${R2(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const fleche = (x1, y1, x2, y2, c, w = 2.6) => {
+    const a = Math.atan2(y2 - y1, x2 - x1), p = (t) => `${R2(x2 - 11 * Math.cos(a + t))},${R2(y2 - 11 * Math.sin(a + t))}`;
+    return `${L(x1, y1, x2 - 7 * Math.cos(a), y2 - 7 * Math.sin(a), { c, w })}<polygon points="${R2(x2)},${R2(y2)} ${p(0.4)} ${p(-0.4)}" fill="${c}"/>`;
+  };
+const plan = (xmin, xmax, ymin, ymax, u, gx = 14, gy = 12) => {
+    const X = (x) => gx + (x - xmin) * u, Y = (y) => gy + (ymax - y) * u;
+    let body = '';
+    for (let x = xmin; x <= xmax; x++) body += L(X(x), Y(ymin), X(x), Y(ymax), { c: SOFT, w: x ? 0.4 : 1.5 });
+    for (let y = ymin; y <= ymax; y++) body += L(X(xmin), Y(y), X(xmax), Y(y), { c: SOFT, w: y ? 0.4 : 1.5 });
+    body += T(X(1), Y(0) + 13, '1', { s: 11, w: 500 }) + T(X(0) - 7, Y(1) + 4, '1', { s: 11, w: 500 });
+    return { X, Y, w: gx * 2 + (xmax - xmin) * u, h: gy * 2 + (ymax - ymin) * u, body };
+  };
+const red1 = (a, b) => {
+    const p = rnd(-2, 2), q = rnd(-2, 2, [0]), u = [1, p], v = [q, p * q + 1];
+    const A = [[a * u[0] * v[1] - b * v[0] * u[1], -a * u[0] * v[0] + b * v[0] * u[0]], [a * u[1] * v[1] - b * v[1] * u[1], -a * u[1] * v[0] + b * v[1] * u[0]]];
+    return { A, u, v, a, b };
+  };
+const vecteursPropres = () => {
+    const a = rnd(-3, 4), b = rnd(-3, 4, [a]), d = red1(a, b), k = rnd(1, 3), fois = (v, c) => v.map((x) => x * c);
+    const bons = melange([[d.u, a], [fois(d.u, pick([-1, 2, -2])), a], [d.v, b], [fois(d.v, pick([-1, 2, 3])), b]]).slice(0, k);
+    const mauvais = [];
+    while (mauvais.length < 4 - k) {
+      const w = !mauvais.length && Math.random() < 0.25 ? [0, 0] : [rnd(-3, 3), rnd(-3, 3)], y = img(d.A, w);
+      if ((w[0] || w[1]) && colinS(w, y)) continue;
+      if (!mauvais.some((m) => m[0] === w[0] && m[1] === w[1])) mauvais.push(w);
+    }
+    return G._multiQuestion({
+      titre: 'Reconnaître les vecteurs propres', competence: 'Appliquer la définition d\'un vecteur propre',
+      sujet: r`Soit $A = ${mat(d.A)}$. On cherche les vecteurs propres de $A$ parmi les vecteurs suivants.`,
+      propositions: bons.map(([x, l]) => propo(`$${col(x)}$`, true, r`Son image est $${col(img(d.A, x))}$, c'est-à-dire $${par(l)}$ fois ce vecteur : la valeur propre est $${l}$.`))
+        .concat(mauvais.map((x) => propo(`$${col(x)}$`, false, x[0] || x[1] ? r`Son image est $${col(img(d.A, x))}$, qui ne lui est pas colinéaire.` : 'Un vecteur propre est non nul par définition.'))),
+      indice: r`Calcule $Ax$ pour chaque vecteur $x$ et regarde si le résultat est colinéaire à $x$.`, indice2: r`Il faut $x \neq 0$ et $Ax = \lambda x$ : le même nombre $\lambda$ doit convenir pour les deux coordonnées.`
+    });
+  };
+const autreValeur = () => {
+    let a, b, d;
+    do { a = rnd(-5, 6); b = rnd(-5, 6, [a]); d = red1(a, b); } while (!d.A[1][1]);
+    const tr = a + b;
+    return exo({
+      title: 'Seconde valeur propre avec la trace', skill: 'Utiliser le lien entre trace et valeurs propres',
+      statement: r`La matrice $A = ${mat(d.A)}$ a pour valeur propre $${a}$.
+
+**Quelle est l'autre valeur propre ?**`,
+      answer: String(b), placeholder: 'Un entier',
+      hint1: 'Il n\'est pas nécessaire de calculer le polynôme caractéristique.', hint2: r`La somme des deux valeurs propres est égale à la trace de $A$.`,
+      solution: r`$\text{tr}(A) = ${d.A[0][0]} ${pm(d.A[1][1])} = ${tr}$. La somme des valeurs propres est donc $${tr}$.
+
+L'autre valeur propre est $${tr} - ${par(a)} = ${b}$.
+
+**Contrôle.** $\det(A) = ${a * b}$ est bien le produit $${par(a)} \times ${par(b)}$.`
+    });
+  };
+const parametreValeur = () => {
+    let a, l, b, c;
+    do { a = rnd(-4, 5); l = rnd(-4, 5, [a]); b = rnd(-4, 5, [0]); c = rnd(-4, 5, [0]); } while (b * c % (l - a) || Math.abs(l - b * c / (l - a)) > 12);
+    const t = l - b * c / (l - a);
+    return exo({
+      title: 'Paramètre pour une valeur propre donnée', skill: 'Traduire « être valeur propre » par un déterminant nul',
+      statement: r`Soit $A = ${mat([[a, b], [c, 't']])}$, avec $t \in \mathbb{R}$.
+
+**Pour quelle valeur de $t$ le nombre $${l}$ est-il une valeur propre de $A$ ?**`,
+      answer: String(t), placeholder: 'Un entier',
+      hint1: r`$\lambda$ est une valeur propre si et seulement si $\det(A - \lambda I_2) = 0$.`, hint2: r`Retire $${l}$ aux deux coefficients diagonaux, puis écris que le déterminant est nul : c'est une équation du premier degré en $t$.`,
+      solution: r`$${moinsId('A', l, 2)} = ${mat([[a - l, b], [c, lin([1, -l], ['t', ''])]])}$. On écrit que son déterminant est nul :
+$$${par(a - l)}(${lin([1, -l], ['t', ''])}) - ${par(b)} \times ${par(c)} = 0.$$
+
+Donc $${lin([1, -l], ['t', ''])} = \dfrac{${b * c}}{${a - l}} = ${b * c / (a - l)}$, et $t = ${t}$.
+
+**Contrôle.** Pour $t = ${t}$, la trace vaut $${a + t}$ : l'autre valeur propre est $${a + t - l}$, et leur produit $${l * (a + t - l)}$ est bien $\det(A)$.`
+    });
+  };
+const figurePropre = () => {
+    const petits = []; for (let x = -2; x <= 2; x++) for (let y = -2; y <= 2; y++) if (x || y) petits.push([x, y]);
+    let A, ok, ko, l;
+    for (;;) {
+      A = [[rnd(-2, 3), rnd(-2, 3)], [rnd(-2, 3), rnd(-2, 3)]];
+      const v = petits.map((x) => [x, img(A, x)]).filter(([, y]) => Math.max(...y.map(Math.abs)) <= 3 && (y[0] || y[1])), propres = v.filter(([x, y]) => colinS(x, y));
+      if (!propres.length) continue;
+      ok = pick(propres); const i = ok[0][0] ? 0 : 1; l = ok[1][i] / ok[0][i];
+      ko = melange(v.filter(([x, y]) => !colinS(x, y) && !colinS(x, ok[0]))).slice(0, 2);
+      if (l === 1 || !Number.isInteger(l) || ko.length < 2 || colinS(ko[0][0], ko[1][0])) continue;
+      break;
+    }
+    const trio = melange([ok, ...ko]), u = 19; let body = '', w = 0, h = 0;
+    trio.forEach(([x, y], i) => {
+      const P = plan(-3, 3, -3, 3, u, 14 + i * 146, 26);
+      body += P.body + T(P.X(0), 16, 'ABC'[i], { s: 15 }) + fleche(P.X(0), P.Y(0), P.X(y[0]), P.Y(y[1]), RED, 2.2) + fleche(P.X(0), P.Y(0), P.X(x[0]), P.Y(x[1]), BLUE, 3.4);
+      w = P.X(3) + 14; h = P.Y(-3) + 12;
+    });
+    const L3 = 'ABC'[trio.indexOf(ok)], [x, y] = ok;
+    return exo({
+      title: 'Lire une valeur propre sur une figure', skill: 'Reconnaître un vecteur qui garde sa direction',
+      statement: r`Soit $f$ un endomorphisme du plan. Sur chaque quadrillage, le vecteur bleu (trait épais) est un vecteur $x$ et le vecteur rouge (trait fin) est son image $f(x)$.${svg(w, h, 'Trois quadrillages d\'unité 1. ' + trio.map(([a, b], i) => `En ${'ABC'[i]}, le vecteur bleu va de l'origine au point ${vec(a)} et son image rouge va de l'origine au point ${vec(b)}.`).join(' '), body)}Un seul des trois vecteurs bleus est un vecteur propre de $f$. **À quelle valeur propre est-il associé ?**`,
+      answer: String(l), placeholder: 'Un entier relatif',
+      hint1: 'Cherche le quadrillage où les deux flèches sont portées par la même droite.', hint2: 'La valeur propre est le nombre qui multiplie le vecteur bleu pour donner le rouge : elle est négative si les sens sont opposés.',
+      solution: r`Dans le quadrillage ${L3}, les deux vecteurs sont portés par la même droite : $x = ${vec(x)}$ et $f(x) = ${vec(y)}$.
+
+On a $${vec(y)} = ${par(l)}\,${vec(x)}$, donc $x$ est un vecteur propre associé à la valeur propre $${l}$.
+
+Dans les deux autres quadrillages, la direction change : ces vecteurs ne sont pas propres.`
+    });
+  };
+const rangDiag = () => {
+    const [l, m] = [rnd(-4, 5), rnd(-4, 5)], p = rnd(2, 4), q = rnd(1, 3);
+    if (l === m) return rangDiag();
+    return exo({
+      title: 'Rang imposé par la diagonalisabilité', skill: 'Relier multiplicité, dimension et rang',
+      statement: r`Soit $A \in \mathcal{M}_{${p + q}}(\mathbb{R})$ une matrice **diagonalisable**, de polynôme caractéristique $\chi_A = ${fac(l)}^${p}${fac(m)}${q > 1 ? `^${q}` : ''}$.
+
+**Quel est le rang de $${moinsId('A', l, p + q)}$ ?**`,
+      answer: String(q), placeholder: 'Un entier',
+      hint1: r`Quelle est la dimension du sous-espace propre $E_{${l}}$ quand $A$ est diagonalisable ?`, hint2: r`Le théorème du rang donne $\text{rg}(A - \lambda I_n) = n - \dim E_\lambda$.`,
+      solution: r`$A$ est diagonalisable : la dimension de chaque sous-espace propre est égale à la multiplicité de la valeur propre. Donc $\dim E_{${l}} = ${p}$.
+
+Or $E_{${l}} = \text{Ker}(${moinsId('A', l, p + q)})$. D'après le théorème du rang, $\text{rg}(${moinsId('A', l, p + q)}) = ${p + q} - ${p} = ${q}$.
+
+Sans l'hypothèse « diagonalisable », on saurait seulement que ce rang est au moins $${q}$.`
+    });
+  };
+const diagParam = () => {
+    let l, m, a, c;
+    do { l = rnd(-3, 4); m = rnd(-3, 4, [l]); a = rnd(-4, 4, [0]); c = rnd(-4, 4, [0]); } while (a * c % (m - l));
+    const t = a * c / (m - l);
+    return exo({
+      title: 'Diagonalisable selon un paramètre', skill: 'Choisir un paramètre pour que les multiplicités soient égales',
+      statement: r`Soit $A = ${mat([[l, a, 't'], [0, m, c], [0, 0, l]])}$, avec $t \in \mathbb{R}$.
+
+**Pour quelle valeur de $t$ la matrice $A$ est-elle diagonalisable ?**`,
+      answer: String(t), placeholder: 'Un entier',
+      hint1: 'Les valeurs propres se lisent sur la diagonale. Laquelle est double ?', hint2: r`Il faut $\dim E_{${l}} = 2$, c'est-à-dire que $${moinsId('A', l, 3)}$ soit de rang $1$.`,
+      solution: r`$A$ est triangulaire : $\chi_A = ${fac(l)}^2${fac(m)}$, qui est scindé. La valeur propre $${m}$ est simple : rien à vérifier. Pour $${l}$, il faut $\dim E_{${l}} = 2$.
+
+$${moinsId('A', l, 3)} = ${mat([[0, a, 't'], [0, m - l, c], [0, 0, 0]])}$ doit être de rang $1$ : ses deux premières lignes doivent être proportionnelles. Cela s'écrit
+$$${par(a)} \times ${par(c)} - ${par(m - l)}\,t = 0, \quad \text{donc} \quad t = ${t}.$$
+
+Pour toute autre valeur de $t$, le rang est $2$, $\dim E_{${l}} = 1$ et $A$ n'est pas diagonalisable.`
+    });
+  };
+const CRITERES = [
+    r`Oui : $\chi_A$ a trois racines réelles distinctes.`,
+    r`Oui : $\chi_A$ est scindé et la valeur propre double a un sous-espace propre de dimension $2$.`,
+    r`Non : $\chi_A$ est scindé, mais la valeur propre double a un sous-espace propre de dimension $1$.`,
+    r`Non : $\chi_A$ n'est pas scindé sur $\mathbb{R}$.`
+  ];
+const critere = () => {
+    const cas = rnd(0, 3), [a, b, c] = melange([-3, -2, -1, 0, 1, 2, 3, 4]).slice(0, 3), s = rnd(1, 2), N = [[[a, 0, 0], [0, b, 0], [0, 0, c]], [[a, 0, 0], [0, a, 0], [0, 0, b]], [[a, 1, 0], [0, a, 0], [0, 0, b]], [[a, -s, 0], [s, a, 0], [0, 0, b]]][cas];
+    let A; do { const P = pass3(); A = pdt(pdt(P, N), inv3(P)); } while (grand(A) > 9 || A.flat().filter((x) => !x).length > 4);
+    const chi = [`${fac(a)}${fac(b)}${fac(c)}`, `${fac(a)}^2${fac(b)}`, `${fac(a)}^2${fac(b)}`, `${a ? `\\left(${fac(a)}^2 + ${s * s}\\right)` : `(X^2 + ${s * s})`}${fac(b)}`][cas];
+    const B = A.map((l, i) => l.map((x, j) => x - (i === j ? a : 0)));
+    const suite = [
+      r`Les trois racines sont réelles et distinctes : c'est suffisant, il n'y a aucun sous-espace propre à calculer.`,
+      r`Il faut étudier la racine double $${a}$ : $${moinsId('A', a, 3)} = ${mat(B)}$ est de rang $1$ (toutes ses lignes sont proportionnelles). Donc $\dim E_{${a}} = 3 - 1 = 2$ : c'est la multiplicité.`,
+      r`Il faut étudier la racine double $${a}$ : $${moinsId('A', a, 3)} = ${mat(B)}$ est de rang $2$. Donc $\dim E_{${a}} = 3 - 2 = 1 < 2$.`,
+      r`Le facteur du second degré est toujours strictement positif : il n'a pas de racine réelle. La matrice serait diagonalisable sur $\mathbb{C}$, mais pas sur $\mathbb{R}$.`
+    ][cas];
+    return qcm({
+      title: 'Choisir le bon critère de diagonalisabilité', skill: 'Justifier qu\'une matrice est diagonalisable ou non',
+      statement: r`Soit $A = ${mat(A)}$. On donne $\chi_A = ${chi}$.
+
+**$A$ est-elle diagonalisable sur $\mathbb{R}$, et pour quelle raison ?**`,
+      options: [CRITERES[cas], ...CRITERES.filter((_, i) => i !== cas)],
+      hint1: r`Lis d'abord $\chi_A$ : est-il scindé sur $\mathbb{R}$ ? A-t-il une racine multiple ?`, hint2: r`S'il y a une racine double $\lambda$, tout dépend du rang de $A - \lambda I_3$.`,
+      solution: r`On part de $\chi_A = ${chi}$.
+
+${suite}
+
+Conclusion : $A$ ${cas < 2 ? 'est' : 'n\'est pas'} diagonalisable sur $\mathbb{R}$.`
+    });
+  };
+const polyEndo = () => {
+    const a = pick([1, 1, 2, -1, -2, 3]), g = rnd(-4, 4, [0]), b = rnd(-4, 4), vp = [b, b + a, b + 2 * a].sort((x, y) => x - y);
+    const f = `${a === 1 || a === -1 ? (a < 0 ? '-' : '') : a}`;
+    return exo({
+      title: 'Valeurs propres d\'un endomorphisme de polynômes', skill: 'Chercher des valeurs propres avec une matrice triangulaire',
+      statement: r`Soit $u$ l'endomorphisme de $\mathbb{R}_2[X]$ défini par $u(P) = (${lin([a, g], ['X', ''])})P'${b ? ` ${b < 0 ? '-' : '+'} ${Math.abs(b) === 1 ? '' : Math.abs(b)}P` : ''}$.
+
+**Quelles sont ses trois valeurs propres ?**
+
+*Les écrire dans l'ordre croissant, par exemple (-1 ; 0 ; 4).*`,
+      answer: rep(vp), placeholder: '(a ; b ; c)',
+      hint1: 'Calcule $u(1)$, $u(X)$ et $u(X^2)$, puis écris la matrice de $u$ dans cette base.', hint2: 'Cette matrice est triangulaire : ses valeurs propres se lisent sur la diagonale.',
+      solution: r`$u(1) = ${b}$, $u(X) = ${lin([b + a, g], ['X', ''])}$ et $u(X^2) = ${lin([b + 2 * a, 2 * g], ['X^2', 'X'])}$.
+
+Dans la base $(1, X, X^2)$, la matrice de $u$ est
+$$${mat([[b, g, 0], [0, b + a, 2 * g], [0, 0, b + 2 * a]])}.$$
+
+Elle est triangulaire : les valeurs propres sont $${vp[0]}$, $${vp[1]}$ et $${vp[2]}$. Elles sont distinctes, donc $u$ est diagonalisable.`
+    });
+  };
+const RED1_VRAI = [
+    propo(r`Si $\chi_A$ a $n$ racines distinctes dans $\mathbb{K}$, alors $A$ est diagonalisable.`, true, r`Chaque sous-espace propre est de dimension au moins $1$ : la somme des dimensions vaut $n$.`),
+    propo(r`$0$ est une valeur propre de $A$ si et seulement si $A$ n'est pas inversible.`, true, r`$0$ est valeur propre si et seulement si $\det(A) = 0$.`),
+    propo(r`Si $A$ est diagonalisable, alors $A^2$ est diagonalisable.`, true, r`Si $A = PDP^{-1}$, alors $A^2 = PD^2P^{-1}$ et $D^2$ est diagonale.`),
+    propo(r`Deux matrices semblables ont le même polynôme caractéristique.`, true, r`$\det(XI_n - P^{-1}AP) = \det(P^{-1}(XI_n - A)P) = \det(XI_n - A)$.`),
+    propo(r`Le spectre d'une matrice triangulaire est l'ensemble de ses coefficients diagonaux.`, true, r`$XI_n - A$ est triangulaire : son déterminant est le produit de ses coefficients diagonaux.`)
+  ];
+const RED1_FAUX = [
+    propo(r`Si $A$ est diagonalisable, alors $\chi_A$ a $n$ racines distinctes.`, false, r`$I_2$ est diagonale et $\chi_{I_2} = (X - 1)^2$ n'a qu'une racine.`),
+    propo(r`Si $\chi_A$ est scindé, alors $A$ est diagonalisable.`, false, r`$\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ a pour polynôme caractéristique $(X - 1)^2$, mais $\dim E_1 = 1$.`),
+    propo(r`La somme de deux matrices diagonalisables est diagonalisable.`, false, r`$\begin{pmatrix} 0 & 1 \\ 0 & 1 \end{pmatrix} + \begin{pmatrix} 0 & 0 \\ 0 & -1 \end{pmatrix} = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$ n'est pas diagonalisable.`),
+    propo(r`Le vecteur nul est un vecteur propre associé à toute valeur propre.`, false, r`Un vecteur propre est non nul par définition.`),
+    propo(r`Toute matrice réelle a au moins une valeur propre réelle.`, false, r`$\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$ a pour polynôme caractéristique $X^2 + 1$, sans racine réelle.`)
+  ];
+const jugerRed1 = () => juger({
+    titre: 'Diagonalisation : juger des affirmations', competence: 'Connaître les critères de diagonalisabilité et leurs limites', sujet: r`Soit $n \ge 2$ et $A \in \mathcal{M}_n(\mathbb{K})$, avec $\mathbb{K} = \mathbb{R}$ ou $\mathbb{C}$.`,
+    vrai: RED1_VRAI, faux: RED1_FAUX, indice: r`Pour chaque affirmation générale, cherche un contre-exemple de taille $2$ avant de croire qu'elle est vraie.`, indice2: r`Pense à $I_2$, à une matrice triangulaire non diagonale et à la rotation d'angle $\frac{\pi}{2}$.`
+  });
+const erreurRed1 = () => {
+    let a, b, d;
+    do { a = rnd(-3, 4); b = rnd(-3, 4, [a]); d = red1(a, b); } while (a + b === 0 || d.A.flat().some((x) => !x) || grand(d.A) > 12);
+    const bad = pick([1, 3, 4, 5]), tr = a + b, dt = a * b;
+    const faux = (v) => { const L2 = [[v[1], v[0]], [v[0], -v[1]], [v[0], v[1] + 1], [v[0] + 1, v[1]]]; return L2.find((w) => (w[0] || w[1]) && !colinS(w, img(d.A, w))); };
+    const u = bad === 3 ? faux(d.u) : d.u, v = bad === 4 ? faux(d.v) : d.v;
+    if (colinS(u, v)) return erreurRed1();
+    const D = bad === 5 ? [[b, 0], [0, a]] : [[a, 0], [0, b]];
+    return G._errorQuestion({
+      sujet: 'diagonaliser une matrice de taille 2', competence: 'Contrôler chaque étape d\'une diagonalisation',
+      intro: r`Un étudiant diagonalise $A = ${mat(d.A)}$.`,
+      lignes: [
+        r`$\chi_A = ${lin([1, bad === 1 ? tr : -tr, dt], DEG2)}$.`,
+        r`Les valeurs propres de $A$ sont $${a}$ et $${b}$.`,
+        r`$${col(u)}$ est un vecteur propre associé à $${a}$.`,
+        r`$${col(v)}$ est un vecteur propre associé à $${b}$.`,
+        r`Donc $A = PDP^{-1}$, avec $P = ${mat([[u[0], v[0]], [u[1], v[1]]])}$ et $D = ${mat(D)}$.`
+      ],
+      fausse: bad,
+      pourquoi: { 1: r`Le coefficient de $X$ est l'opposé de la trace : $\chi_A = X^2 - \text{tr}(A)\,X + \det(A)$, avec $\text{tr}(A) = ${tr}$.`, 3: r`L'image de ce vecteur est $${col(img(d.A, u))}$, qui ne lui est pas colinéaire.`, 4: r`L'image de ce vecteur est $${col(img(d.A, v))}$, qui ne lui est pas colinéaire.`, 5: r`L'ordre des colonnes de $P$ doit être celui des valeurs propres dans $D$. Ici, la première colonne de $P$ est associée à $${a}$.` }[bad],
+      correction: r`$\chi_A = ${lin([1, -tr, dt], DEG2)} = ${fac(a)}${fac(b)}$. Des vecteurs propres sont $${col(d.u)}$ pour $${a}$ et $${col(d.v)}$ pour $${b}$. Donc $A = PDP^{-1}$ avec $P = ${mat([[d.u[0], d.v[0]], [d.u[1], d.v[1]]])}$ et $D = ${mat([[a, 0], [0, b]])}$.`,
+      indice: 'Vérifie les vecteurs en les multipliant par $A$ : l\'étudiant aurait dû le faire.', indice2: r`Rappels : $\chi_A = X^2 - \text{tr}(A)\,X + \det(A)$, et les colonnes de $P$ sont rangées comme les valeurs propres de $D$.`
+    }, 'L2-RED1', 3);
+  };
+const ordreRed1 = () => pick([
+    () => preuve('deux vecteurs propres sont libres', r`On veut démontrer que deux vecteurs propres $x$ et $y$ de $u$, associés à des valeurs propres distinctes $\lambda$ et $\mu$, forment une famille libre.`, [
+      r`Soient $a$ et $b$ des scalaires tels que $ax + by = 0_E$.`,
+      r`On applique $u$ à cette égalité : $a\lambda x + b\mu y = 0_E$.`,
+      r`On retranche $\mu$ fois l'égalité de départ : $a(\lambda - \mu)x = 0_E$.`,
+      r`Comme $\lambda \neq \mu$ et $x \neq 0_E$, on en déduit $a = 0$.`,
+      r`Il reste $by = 0_E$ avec $y \neq 0_E$, donc $b = 0$ : la famille est libre.`
+    ], r`Appliquer $u$, puis combiner les deux égalités pour éliminer un vecteur : c'est l'idée de la récurrence dans le cas général.`),
+    () => preuve('matrice à une seule valeur propre', r`On veut démontrer que si $A \in \mathcal{M}_n(\mathbb{K})$ est diagonalisable et a pour seule valeur propre $\lambda$, alors $A = \lambda I_n$.`, [
+      r`$A$ est diagonalisable : il existe $P$ inversible et $D$ diagonale telles que $A = PDP^{-1}$.`,
+      r`Les coefficients diagonaux de cette matrice $D$ sont des valeurs propres de $A$, donc ils sont tous égaux à $\lambda$.`,
+      r`Ainsi $D = \lambda I_n$, et en remplaçant : $A = P(\lambda I_n)P^{-1}$.`,
+      r`On sort le scalaire : $A = \lambda PP^{-1} = \lambda I_n$.`
+    ], r`Ce résultat donne une preuve rapide de non-diagonalisabilité : une matrice qui n'a qu'une valeur propre et n'est pas un multiple de $I_n$ n'est pas diagonalisable.`),
+    () => preuve('la multiplicité géométrique est au plus l\'algébrique', r`Soit $\lambda$ une valeur propre de $u$, de multiplicité $m$ dans $\chi_u$, et $d = \dim E_\lambda$. On veut démontrer que $d \le m$.`, [
+      r`On choisit une base $(e_1, \dots, e_d)$ de $E_\lambda$ et on la complète en une base de $E$.`,
+      r`Dans cette base de $E$, la matrice de $u$ s'écrit $\begin{pmatrix} \lambda I_d & B \\ 0 & C \end{pmatrix}$, car $u(e_i) = \lambda e_i$ pour $i \le d$.`,
+      r`Cette matrice est triangulaire par blocs, donc $\chi_u = (X - \lambda)^d\,\chi_C$.`,
+      r`On lit sur cette factorisation que $(X - \lambda)^d$ divise $\chi_u$. L'exposant de $X - \lambda$ dans $\chi_u$ est donc au moins $d$ : $d \le m$.`
+    ], r`Compléter une base d'un sous-espace adapté, puis calculer par blocs : ce plan sert dans presque toutes les preuves de réduction.`)
+  ])();
+const puissance = () => {
+    const a = pick([2, 3, -2]), b = pick([1, -1]), k = rnd(4, 6), s = rnd(1, 3), t = rnd(1, 3), d = red1(a, b);
+    const X0 = [s * d.u[0] + t * d.v[0], s * d.u[1] + t * d.v[1]], res = s * a ** k * d.u[0] + t * b ** k * d.v[0];
+    return exo({
+      title: 'Suite récurrente : calcul par les vecteurs propres', skill: 'Calculer A^k X₀ sans calculer A^k',
+      statement: r`Soit $A = ${mat(d.A)}$. On donne deux vecteurs propres de $A$ : $x = ${col(d.u)}$, associé à $${a}$, et $y = ${col(d.v)}$, associé à $${b}$.
+
+La suite $(X_k)$ vérifie $X_{k+1} = AX_k$ et $X_0 = ${col(X0)}$.
+
+**Quelle est la première coordonnée de $X_{${k}}$ ?**`,
+      answer: String(res), placeholder: 'Un entier',
+      hint1: r`Écris $X_0$ comme combinaison linéaire de $x$ et $y$.`, hint2: r`Si $X_0 = \alpha x + \beta y$, alors $X_k = \alpha\,${par(a)}^k x + \beta\,${par(b)}^k y$.`,
+      solution: r`On cherche $\alpha$ et $\beta$ tels que $X_0 = \alpha x + \beta y$ : on trouve $\alpha = ${s}$ et $\beta = ${t}$.
+
+Donc $X_{${k}} = ${s} \times ${par(a)}^{${k}}\,x + ${t} \times ${par(b)}^{${k}}\,y = ${lin([s * a ** k, t * b ** k], ['x', 'y'])}$.
+
+Première coordonnée : $${s * a ** k} \times ${par(d.u[0])} ${pm(t * b ** k)} \times ${par(d.v[0])} = ${res}$.`
+    });
+  };
+const suiteOrdre2 = () => {
+    const p = rnd(-3, 5, [0]), q = rnd(-3, 5, [0, p]), s = rnd(-3, 4, [0]), t = rnd(-3, 4, [0]), [x, y] = p < q ? [p, q] : [q, p];
+    const S = x + y, D = -x * y, u0 = s + t, u1 = s * x + t * y;
+    return exo({
+      title: 'Suite récurrente d\'ordre 2', skill: 'Résoudre une récurrence linéaire par ses valeurs propres',
+      statement: r`Soit $(u_k)$ la suite définie par $u_0 = ${u0}$, $u_1 = ${u1}$ et, pour tout $k \in \mathbb{N}$, $u_{k+2} = ${lin([S, D], ['u_{k+1}', 'u_k'])}$.
+
+Elle s'écrit $u_k = \alpha\,${par(x)}^k + \beta\,${par(y)}^k$ pour tout $k$. **Donner $(\alpha ; \beta)$.**`,
+      answer: rep([s, t]), placeholder: '(α ; β)',
+      hint1: r`Écris cette formule pour $k = 0$ et pour $k = 1$ : tu obtiens un système de deux équations.`, hint2: r`$\alpha + \beta = u_0$ et $${lin([x, y], [r`\alpha`, r`\beta`])} = u_1$.`,
+      solution: r`On pose $X_k = ${col(['u_k', 'u_{k+1}'])}$. Alors $X_{k+1} = ${mat([[0, 1], [D, S]])}X_k$. Le polynôme caractéristique de cette matrice est $${lin([1, -S, -D], DEG2)} = ${fac(x)}${fac(y)}$ : ses valeurs propres sont $${x}$ et $${y}$, d'où la forme annoncée.
+
+On utilise les deux premiers termes :
+$$\begin{cases} \alpha + \beta = ${u0} \\ ${lin([x, y], [r`\alpha`, r`\beta`])} = ${u1} \end{cases}$$
+
+On trouve $\alpha = ${s}$ et $\beta = ${t}$.
+
+**Contrôle.** La récurrence donne $u_2 = ${S * u1 + D * u0}$, et la formule donne $${par(s)} \times ${x * x} + ${par(t)} \times ${y * y} = ${s * x * x + t * y * y}$.`
+    });
+  };
+const retrouverMatrice = () => {
+    let a, b, d;
+    do { a = rnd(-3, 4); b = rnd(-3, 4, [a]); d = red1(a, b); } while (grand(d.A) > 15 || !a && !b);
+    return exo({
+      title: 'Retrouver une matrice par ses éléments propres', skill: 'Reconstituer A = PDP⁻¹',
+      statement: r`Une matrice $A \in \mathcal{M}_2(\mathbb{R})$ vérifie :
+
+• $x = ${vec(d.u)}$ est un vecteur propre associé à la valeur propre $${a}$ ;
+
+• $y = ${vec(d.v)}$ est un vecteur propre associé à la valeur propre $${b}$.
+
+On note $A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$. **Donner $(a ; b ; c ; d)$.**`,
+      answer: rep(d.A.flat()), placeholder: '(a ; b ; c ; d)',
+      hint1: r`Les conditions s'écrivent $Ax = ${lin([a], ['x'])}$ et $Ay = ${lin([b], ['y'])}$. Regroupe-les dans une seule égalité de matrices.`, hint2: r`$A = PDP^{-1}$, où $P$ a pour colonnes $x$ et $y$. Ici $\det(P) = 1$ : l'inverse est immédiat.`,
+      solution: r`On pose $P = ${mat([[d.u[0], d.v[0]], [d.u[1], d.v[1]]])}$ et $D = ${mat([[a, 0], [0, b]])}$. Comme $\det(P) = 1$, $P^{-1} = ${mat([[d.v[1], -d.v[0]], [-d.u[1], d.u[0]]])}$.
+
+$PD = ${mat([[a * d.u[0], b * d.v[0]], [a * d.u[1], b * d.v[1]]])}$, puis $A = PDP^{-1} = ${mat(d.A)}$.
+
+**Contrôle.** La trace de $A$ est $${d.A[0][0] + d.A[1][1]}$ : c'est bien la somme des deux valeurs propres.`
+    });
+  };
+const plus = (k, s) => (k ? ` ${k < 0 ? '-' : '+'} ${Math.abs(k) === 1 ? '' : Math.abs(k)}${s}` : '');
+const poids = (a, forme) => a.map((x, i) => {
+    const [p, q] = a.filter((_, j) => j !== i), D = (x - p) * (x - q);
+    if (forme.t === 'val') return [(forme.c - p) * (forme.c - q), D];
+    if (forme.t === 'der') return [2 * forme.c - p - q, D];
+    const [A, B] = forme.b; return [2 * (B ** 3 - A ** 3) - 3 * (p + q) * (B * B - A * A) + 6 * p * q * (B - A), 6 * D];
+  });
+const trois = (titre, competence, a, forme, but, hint) => {
+    const w = poids(a, forme), t3 = w.map(([n, d]) => ff(n, d)), D0 = (a[0] - a[1]) * (a[0] - a[2]);
+    return exo({
+      title: titre, skill: competence,
+      statement: r`Il existe un unique triplet de réels $(\alpha ; \beta ; \gamma)$ tel que, pour tout $P \in \mathbb{R}_2[X]$,
+$$${but} = ${[r`\alpha`, r`\beta`, r`\gamma`].map((l, i) => `${l}\\,P(${a[i]})`).join(' + ')}.$$
+
+**Donner $(\alpha ; \beta ; \gamma)$.**
+
+*Fractions irréductibles si nécessaire, par exemple (1/2 ; 3 ; -1).*`,
+      answer: rep(w.map(([n, d]) => qa(n, d))), placeholder: '(α ; β ; γ)',
+      hint1: 'On peut remplacer $P$ par $1$, $X$ et $X^2$, ou utiliser les polynômes de Lagrange.', hint2: hint,
+      solution: r`Les évaluations en $${a[0]}$, $${a[1]}$ et $${a[2]}$ forment une base du dual de $\mathbb{R}_2[X]$. C'est la base duale des polynômes de Lagrange $(L_0, L_1, L_2)$. Le premier est
+$$L_0 = \frac{1}{${D0}}${fac(a[1])}${fac(a[2])}.$$
+
+On remplace $P$ par $L_0$ : il vaut $1$ en $${a[0]}$ et $0$ en $${a[1]}$ et $${a[2]}$. Le membre de droite devient $\alpha$, et le membre de gauche se calcule : $\alpha = ${t3[0]}$.
+
+On fait de même avec $L_1$ et $L_2$ : $\beta = ${t3[1]}$ et $\gamma = ${t3[2]}$.
+
+**Contrôle.** Pour $P = 1$, la somme $\alpha + \beta + \gamma$ doit être égale à $${forme.t === 'val' ? 1 : forme.t === 'der' ? 0 : forme.b[1] - forme.b[0]}$ : c'est bien le cas.`.replace(r`\frac{1}{1}`, '').replace(r`\frac{1}{-1}`, '-')
+    });
+  };
+const val = (c, t) => c.reduce((s, x) => s * t + x, 0);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+'complement_L2-RED1'(tier) {
+      return tire(tier, {
+        1: [vecteursPropres, autreValeur, parametreValeur],
+        2: [figurePropre, rangDiag, jugerRed1, erreurRed1],
+        3: [diagParam, critere, polyEndo, ordreRed1],
+        4: [puissance, suiteOrdre2, retrouverMatrice, ordreRed1]
+      });
+    }
+});
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["L2-RED1"] = "4fd7c3";

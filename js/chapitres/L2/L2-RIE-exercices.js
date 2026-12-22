@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/complementsL2.js, js/complementsL2b.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL2_RIE(tier) {
     const more = this._L23_more('L2RIE', tier);
@@ -226,4 +226,465 @@ _L2RIE_riemBeta() {
     );
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L2-RIE"] = "7aed09";
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const r = String.raw;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const melange = (list) => G.shuffle(list);
+const par = (n) => (n < 0 ? `(${n})` : `${n}`);
+const pm = (n) => (n < 0 ? `- ${-n}` : `+ ${n}`);
+const lin = (c, v) => {
+    let s = '';
+    c.forEach((k, i) => {
+      if (!k) return;
+      const a = Math.abs(k), t = (a === 1 && v[i] ? '' : a) + v[i];
+      s += s ? (k < 0 ? ' - ' : ' + ') + t : (k < 0 ? '-' : '') + t;
+    });
+    return s || '0';
+  };
+const co = (k) => (k === 1 ? '' : k === -1 ? '-' : `${k}`);
+const sim = (n, d = 1) => G.simplifyFraction(n, d);
+const plus = (a, b) => sim(a[0] * b[1] + b[0] * a[1], a[1] * b[1]);
+const fois = (a, b) => sim(a[0] * b[0], a[1] * b[1]);
+const moins = (a, b) => plus(a, [-b[0], b[1]]);
+const ff = (n, d = 1) => G.formatFraction(n, d);
+const qa = (n, d = 1) => G.fracAnswer(n, d);
+const fq = (a) => ff(a[0], a[1]);
+const rq = (a) => qa(a[0], a[1]);
+const vec = (l) => `(${l.join(', ')})`;
+const rep = (l) => `(${l.join(';')})`;
+const pui = (x, n) => (n === 0 ? '' : n === 1 ? x : n < 10 ? `${x}^${n}` : `${x}^{${n}}`);
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const qcm = (o) => Object.assign({ type: 'mcq', correctIndex: 0, answer: o.options[0] }, o);
+const BORNE = /(\\(?:i?int|sum)_(?:\{(?:[^{}]|\{[^{}]*\})*\}|[^\\{}]|\\[a-z]+)|\\right\]_(?:\{[^{}]*\}|[^\\{}])|\\big\]_(?:\{[^{}]*\}|[^\\{}])|\\mathcal\{C\})\^(?:1(?!\d)|\{1\})/g;
+const aere = (x) => x.replace(BORNE, (m, a) => a + '^{\\,1}');
+const tire = (tier, familles) => {
+    if (!familles[tier]) return null;
+    const q = pick(familles[tier])();
+    ['statement', 'solution', 'hint1', 'hint2'].forEach((k) => { if (q[k]) q[k] = aere(q[k]); });
+    if (q.options) { q.options = q.options.map(aere); if (q.type === 'mcq') q.answer = aere(q.answer); }
+    return q;
+  };
+const propo = (t, v, p) => ({ t, v, p });
+const juger = (o) => {
+    const k = rnd(1, 3);
+    return G._multiQuestion({
+      titre: o.titre, competence: o.competence, sujet: o.sujet, indice: o.indice, indice2: o.indice2,
+      propositions: melange(o.vrai).slice(0, k).concat(melange(o.faux).slice(0, 4 - k))
+    });
+  };
+const preuve = (titre, sujet, etapes, retenir, indice) => G._orderQuestion({ titre: 'Ordonner une preuve : ' + titre, sujet, etapes, retenir, indice, competence: 'Organiser une démonstration' });
+const manque = (banque, indice, indice2) => {
+    const b = pick(banque);
+    return qcm({
+      title: 'Hypothèse manquante', skill: 'Repérer l\'hypothèse dont dépend un théorème',
+      statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\nIl manque une hypothèse. **Laquelle permet de conclure ?**`,
+      options: b.h, hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+    });
+  };
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--fig-bleu, #2563eb)', RED = 'var(--fig-rouge, #dc2626)';
+const R2 = (v) => Math.round(v * 100) / 100;
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${R2(w)} ${R2(h)}" width="${R2(w)}" height="${R2(h)}" style="width:100%; max-width:${R2(w)}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R2(x)}" y="${R2(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R2(x1)}" y1="${R2(y1)}" x2="${R2(x2)}" y2="${R2(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const dot = (x, y, c = INK) => `<circle cx="${R2(x)}" cy="${R2(y)}" r="4" fill="${c}"/>`;
+const aire = (pts, c = BLUE) => `<polygon points="${pts.map((p) => p.map(R2).join(',')).join(' ')}" fill="${c}" fill-opacity="0.16" stroke="none"/>`;
+const trace = (pts, c = BLUE, w = 2.4, d = '') => `<polyline points="${pts.map((p) => p.map(R2).join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${d ? ` stroke-dasharray="${d}"` : ''}/>`;
+const plan = (xmin, xmax, ymin, ymax, u, uy = u) => {
+    const gx = 26, gy = 16, X = (x) => gx + (x - xmin) * u, Y = (y) => gy + (ymax - y) * uy;
+    let body = '';
+    for (let x = xmin; x <= xmax; x++) body += L(X(x), Y(ymin), X(x), Y(ymax), { c: SOFT, w: x ? 0.35 : 1.6 });
+    for (let y = ymin; y <= ymax; y++) body += L(X(xmin), Y(y), X(xmax), Y(y), { c: SOFT, w: y ? 0.35 : 1.6 });
+    for (let x = xmin; x <= xmax; x++) if (x) body += T(X(x), Y(0) + 13, x, { s: 11, w: 500 });
+    for (let y = ymin; y <= ymax; y++) if (y) body += T(X(0) - 6, Y(y) + 4, y, { s: 11, w: 500, a: 'end' });
+    return { X, Y, w: gx + 14 + (xmax - xmin) * u, h: gy * 2 + (ymax - ymin) * uy, body };
+  };
+const rieNorme = () => {
+    const s = rnd(1, 3), g = rnd(1, 3), d = rnd(1, 4, [g]), k = rnd(-9, 6), e = pick([1, -1]), p = s - g, q = s + d, f = (x) => e * ((x - s) ** 2 + k);
+    const v = [f(p), f(s), f(q)], M = Math.max(...v.map(Math.abs));
+    return exo({
+      title: 'Norme uniforme d\'une fonction', skill: 'Calculer un maximum de valeur absolue',
+      statement: r`Soit $g(x) = ${lin([e, -2 * s * e, e * (s * s + k)], ['x^2', 'x', ''])}$ sur le segment $[${p} ; ${q}]$.
+
+**Calculer $\|g\|_\infty = \sup_{x \in [${p} ; ${q}]} |g(x)|$.**`,
+      answer: String(M), placeholder: 'Un entier',
+      hint1: r`Étudie les variations de $g$ : où sa dérivée s'annule-t-elle ?`, hint2: r`Compare les valeurs absolues de $g$ aux deux extrémités et au point où $g'$ s'annule.`,
+      solution: r`$g'(x) = ${lin([2 * e, -2 * s * e], ['x', ''])}$ s'annule en $x = ${s}$, qui est dans le segment. $g$ est monotone de chaque côté de ce point : le plus grand écart à $0$ est atteint en $${p}$, en $${s}$ ou en $${q}$.
+
+$g(${p}) = ${v[0]}$, $\;g(${s}) = ${v[1]}$, $\;g(${q}) = ${v[2]}$.
+
+La plus grande **valeur absolue** est $${M}$, donc $\|g\|_\infty = ${M}$.`
+    });
+  };
+const rieEncadrer = () => {
+    const a = rnd(0, 3), l = rnd(1, 4), b = a + l, dec = Math.random() < 0.5, m = rnd(1, 5), k = dec ? rnd(1, 12) : rnd(1, 4);
+    const f = dec ? (x) => sim(k, x * x + m) : (x) => sim(x ** 3 + k * x + m), F = dec ? r`\frac{${k}}{x^2 + ${m}}` : lin([1, k, m], ['x^3', 'x', '']);
+    const lo = f(dec ? b : a), hi = f(dec ? a : b), A = fois(lo, [l, 1]), B = fois(hi, [l, 1]);
+    return exo({
+      title: 'Encadrer une intégrale par le minimum et le maximum', skill: 'Encadrer une intégrale sans la calculer',
+      statement: r`Soit $f(x) = ${F}$ sur $[${a} ; ${b}]$. On note $m$ son minimum et $M$ son maximum sur ce segment. En intégrant $m \le f(x) \le M$, on obtient un encadrement
+$$A \le \int_{${a}}^{${b}} f(x)\, dx \le B.$$
+
+**Donner le couple $(A ; B)$.**`,
+      answer: rep([rq(A), rq(B)]), placeholder: 'Ex. : (1/2 ; 3)',
+      hint1: r`$f$ est-elle croissante ou décroissante sur $[${a} ; ${b}]$ ? En quels points $m$ et $M$ sont-ils atteints ?`, hint2: r`Si $m \le f \le M$ sur $[a ; b]$, alors $m(b - a) \le \int_a^b f \le M(b - a)$.`,
+      solution: r`Sur $[${a} ; ${b}]$, $f$ est ${dec ? 'décroissante (son dénominateur est croissant et positif)' : 'croissante (somme de fonctions croissantes)'}. Donc $m = f(${dec ? b : a}) = ${fq(lo)}$ et $M = f(${dec ? a : b}) = ${fq(hi)}$.
+
+Le segment a pour longueur $${l}$ :
+$$A = ${l} \times ${fq(lo)} = ${fq(A)}, \quad B = ${l} \times ${fq(hi)} = ${fq(B)}.$$
+
+Cela revient à encadrer l'aire par celles de deux rectangles.`
+    });
+  };
+const lisse = (v) => {
+    const n = v.length, d = v.slice(1).map((x, i) => x - v[i]), t = v.map((_, i) => (i === 0 ? d[0] : i === n - 1 ? d[n - 2] : d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i])));
+    const out = [];
+    for (let i = 0; i < n - 1; i++) for (let j = 0; j < 12; j++) { const s = j / 12, s2 = s * s, s3 = s2 * s; out.push([i + s, v[i] * (2 * s3 - 3 * s2 + 1) + t[i] * (s3 - 2 * s2 + s) + v[i + 1] * (3 * s2 - 2 * s3) + t[i + 1] * (s3 - s2)]); }
+    out.push([n - 1, v[n - 1]]); return out;
+  };
+const rieFigure = () => {
+    const n = rnd(4, 6), v = [rnd(1, 5)]; for (let i = 1; i <= n; i++) v.push(Math.max(1, Math.min(6, v[i - 1] + rnd(-2, 2, [0]))));
+    if (v[0] === v[n]) return rieFigure();
+    const g = Math.random() < 0.5, w = g ? v.slice(0, n) : v.slice(1), S = w.reduce((a, b) => a + b, 0), P = plan(0, n, 0, 7, 42, 24);
+    const fig = svg(P.w, P.h, `Courbe d'une fonction f sur le segment de 0 à ${n}, sur un quadrillage d'unité 1. Elle passe par les points ${v.map((y, x) => vec([x, y])).join(', ')}.`,
+      P.body + trace(lisse(v).map(([x, y]) => [P.X(x), P.Y(y)])) + v.map((y, x) => dot(P.X(x), P.Y(y), BLUE)).join(''));
+    return exo({
+      title: 'Somme de Riemann lue sur une courbe', skill: 'Approcher une intégrale par des rectangles',
+      statement: r`Voici la courbe d'une fonction $f$ sur $[0 ; ${n}]$.${fig}On découpe $[0 ; ${n}]$ en $${n}$ intervalles de longueur $1$. **Calculer la somme de Riemann de $f$ avec les valeurs ${g ? 'à gauche' : 'à droite'} de chaque intervalle.**`,
+      answer: String(S), placeholder: 'Un entier',
+      hint1: r`Chaque intervalle donne un rectangle de largeur $1$. Sa hauteur est la valeur de $f$ à l'extrémité ${g ? 'gauche' : 'droite'}.`, hint2: r`Il y a $${n}$ rectangles, donc $${n}$ valeurs à additionner, et non $${n + 1}$ : $f(${g ? n : 0})$ ne sert pas.`,
+      solution: r`Les rectangles ont pour largeur $1$ et pour hauteurs ${w.map((y, i) => `$f(${g ? i : i + 1}) = ${y}$`).join(', ')}.
+
+La somme de Riemann vaut $1 \times (${w.join(' + ')}) = ${S}$.
+
+Avec les valeurs ${g ? 'à droite' : 'à gauche'}, on aurait trouvé $${g ? S - v[0] + v[n] : S - v[n] + v[0]}$. Quand le pas tend vers $0$, les deux sommes ont la même limite, l'intégrale de $f$.`
+    });
+  };
+const rieEscalier = () => {
+    let bornes, v, x0;
+    do { bornes = [0, rnd(1, 2), rnd(3, 4), 6]; v = [rnd(-3, 3, [0]), rnd(-3, 3, [0]), rnd(-3, 3, [0])]; x0 = pick([3.5, 4.5, 5.5, 5, 4, 6, 2.5]); } while (v[0] === v[1] || v[1] === v[2] || x0 <= bornes[1]);
+    const used = v.map((c, i) => [c, Math.max(0, Math.min(x0, bornes[i + 1]) - bornes[i])]).filter(([, w]) => w > 0), F = sim(2 * used.reduce((s, [c, w]) => s + c * w, 0), 2), X0 = sim(2 * x0, 2), P = plan(0, 6, -4, 4, 40, 22);
+    const fig = svg(P.w, P.h, `Fonction en escalier f sur le segment de 0 à 6. ${v.map((c, i) => `Entre ${bornes[i]} et ${bornes[i + 1]}, elle vaut ${c}`).join('. ')}.`,
+      P.body + bornes.slice(1, 3).map((x) => L(P.X(x), P.Y(-4), P.X(x), P.Y(4), { c: SOFT, w: 1, d: '4 4' })).join('') + v.map((c, i) => L(P.X(bornes[i]), P.Y(c), P.X(bornes[i + 1]), P.Y(c), { c: BLUE, w: 3.4 })).join(''));
+    return exo({
+      title: 'Primitive d\'une fonction en escalier', skill: 'Calculer une intégrale fonction de sa borne à partir d\'un graphique',
+      statement: r`Voici une fonction en escalier $f$ sur $[0 ; 6]$ (ses valeurs aux points de rupture ne jouent aucun rôle).${fig}On pose $F(x) = \int_0^x f(t)\, dt$. **Calculer $F\left(${fq(X0)}\right)$.**`,
+      answer: rq(F), placeholder: 'Entier, fraction ou décimal',
+      hint1: r`Découpe $\left[0 ; ${fq(X0)}\right]$ aux points de rupture de $f$.`, hint2: r`Sur chaque morceau, l'intégrale est le produit de la valeur de $f$ par la longueur. Le dernier morceau s'arrête à $${fq(X0)}$.`,
+      solution: r`On additionne, morceau par morceau, la valeur de $f$ multipliée par la longueur :
+$$F\left(${fq(X0)}\right) = ${used.map(([c, w], i) => r`${i ? pm(c) : c} \times ${fq(sim(2 * w, 2))}`).join(' ')} = ${fq(F)}.$$
+
+$F$ est continue sur $[0 ; 6]$, même si $f$ a des sauts. Elle n'est pas dérivable aux points de rupture : la pente y change brusquement.`
+    });
+  };
+const riePoint = () => {
+    const m = rnd(-4, 5, [0]), p = rnd(-5, 6), k = rnd(1, 4), b = rnd(1, 5), c = sim(b * (k + 1), k + 2), xk = pui('x', k), I = r`\int_0^{${b}}`;
+    return exo({
+      title: 'Point donné par la formule de la moyenne', skill: 'Appliquer la première formule de la moyenne',
+      statement: r`Soient $f(x) = ${lin([m, p], ['x', ''])}$ et $g(x) = ${xk}$ sur $[0 ; ${b}]$. La fonction $g$ est positive : il existe donc $c \in [0 ; ${b}]$ tel que
+$$${I} f(x)\,g(x)\, dx = f(c) ${I} g(x)\, dx.$$
+
+**Que vaut $c$ ?**`,
+      answer: rq(c), placeholder: 'Entier ou fraction',
+      hint1: r`$f$ est affine. Exprime les deux membres avec $J_0 = ${I} g(x)\, dx$ et $J_1 = ${I} x\,g(x)\, dx$.`, hint2: r`Après simplification, l'égalité devient $J_1 = c\,J_0$.`,
+      solution: r`On calcule $J_0 = ${I} ${xk}\, dx = \frac{${b}^${k + 1}}{${k + 1}}$ et $J_1 = ${I} x^${k + 1}\, dx = \frac{${b}^${k + 2}}{${k + 2}}$.
+
+L'égalité s'écrit $${lin([m, p], ['J_1', 'J_0'])} = (${lin([m, p], ['c', ''])})\,J_0$, c'est-à-dire $J_1 = c\,J_0$. Donc
+$$c = \frac{J_1}{J_0} = ${b} \times \frac{${k + 1}}{${k + 2}} = ${fq(c)}.$$
+
+Ce point est plus proche de $${b}$ que de $0$ : le poids $g(x) = ${xk}$ est plus grand à droite.`
+    });
+  };
+const rieDistance = () => {
+    if (Math.random() < 0.5) {
+      const n = rnd(1, 4), k = rnd(1, 6), M = sim(k * n ** n, (n + 1) ** (n + 1)), z = r`\frac{${n}}{${n + 1}}`;
+      return exo({
+        title: 'Distance uniforme à la limite', skill: 'Calculer la norme uniforme d\'un écart',
+        statement: r`Pour $n \ge 1$, soit $f_n(x) = ${co(k)}x^n(1 - x)$ sur $[0 ; 1]$. Cette suite converge simplement vers la fonction nulle.
+
+**Calculer $\|f_{${n}} - 0\|_\infty$**, c'est-à-dire la distance uniforme entre $f_{${n}}$ et cette limite.
+
+*Écrire un entier ou une fraction irréductible.*`,
+        answer: rq(M), placeholder: 'Ex. : 5/27',
+        hint1: r`Étudie les variations de $f_{${n}}(x) = ${co(k)}${pui('x', n)}(1 - x)$ sur $[0 ; 1]$.`, hint2: r`La dérivée s'annule en $x = ${z}$.`,
+        solution: r`$f_{${n}}$ est positive sur $[0 ; 1]$ et nulle en $0$ et en $1$. Sa dérivée est $f_{${n}}'(x) = ${co(k)}${pui('x', n - 1)}(${n} - ${n + 1}x)$. Elle s'annule en $x = ${z}$, où $f_{${n}}$ atteint son maximum :
+$$\|f_{${n}}\|_\infty = ${k === 1 ? '' : r`${k} \times `}${n === 1 ? z : r`\left(${z}\right)^${n}`} \times \frac{1}{${n + 1}} = ${fq(M)}.$$
+
+Pour $n$ quelconque, ce maximum est inférieur à $\frac{${k}}{n + 1}$ : il tend vers $0$ et la convergence est **uniforme**.`
+      });
+    }
+    const a = rnd(1, 4), b = rnd(-6, 6, [0]), c = rnd(1, 4), l = rnd(1, 3), n = rnd(3, 9), e = [b, b - a * c * l].map(Math.abs), M = sim(Math.max(...e), n + c);
+    return exo({
+      title: 'Distance uniforme à la limite', skill: 'Calculer la norme uniforme d\'un écart',
+      statement: r`Pour $n \ge 1$, soit $f_n(x) = \frac{${co(a)}nx ${pm(b)}}{n + ${c}}$ sur $[0 ; ${l}]$. Cette suite converge simplement vers $f(x) = ${co(a)}x$.
+
+**Calculer $\|f_{${n}} - f\|_\infty$.**
+
+*Écrire un entier ou une fraction irréductible.*`,
+      answer: rq(M), placeholder: 'Ex. : 5/9',
+      hint1: r`Calcule $f_n(x) - f(x)$ en réduisant au même dénominateur.`, hint2: r`Tu obtiens une fonction affine de $x$ : sa valeur absolue est maximale à une extrémité du segment.`,
+      solution: r`$f_n(x) - f(x) = \frac{${co(a)}nx ${pm(b)} - ${co(a)}x(n + ${c})}{n + ${c}} = \frac{${lin([b, -a * c], ['', 'x'])}}{n + ${c}}$.
+
+Le numérateur est affine : sa valeur absolue est maximale en $0$ ou en $${l}$. Elle vaut $${e[0]}$ en $0$ et $${e[1]}$ en $${l}$.
+
+Pour $n = ${n}$, le dénominateur vaut $${n + c}$ : $\|f_{${n}} - f\|_\infty = ${fq(M)}$.
+
+Cet écart tend vers $0$ quand $n \to +\infty$ : la convergence est **uniforme** sur $[0 ; ${l}]$.`
+    });
+  };
+const rieReglees = () => {
+    const k = rnd(2, 7), a = rnd(2, 9), j = rnd(1, 3);
+    const oui = melange([
+      propo(r`$f(x) = \lfloor ${k}x \rfloor$ (partie entière)`, true, r`Elle est en escalier : elle ne prend que les valeurs entières de $0$ à $${k}$.`),
+      propo(r`$f(x) = x \sin\left(\frac{${a}}{x}\right)$ si $x > 0$, et $f(0) = 0$`, true, r`$|f(x)| \le x$, donc $f$ est continue sur $[0 ; 1]$.`),
+      propo(r`$f$ vaut $\frac{1}{n}$ en chaque point $\frac{1}{n}$ ($n \in \mathbb{N}^*$), et $0$ ailleurs`, true, r`Ses limites à gauche et à droite valent $0$ en tout point, y compris en $0$, car $\frac{1}{n} \to 0$.`),
+      propo(r`$f(x) = \frac{${a}}{1 + x}$ si $x < \frac{1}{2}$, et $f(x) = ${k}$ sinon`, true, r`Elle est continue avant $\frac{1}{2}$, puis constante : elle a partout des limites finies à gauche et à droite.`),
+      propo(r`$f$ est une fonction croissante quelconque sur $[0 ; 1]$`, true, r`Une fonction croissante a des limites finies à gauche et à droite en tout point.`)
+    ]), non = melange([
+      propo(r`$f(x) = \cos\left(\frac{${a}}{x}\right)$ si $x > 0$, et $f(0) = 0$`, false, r`Elle n'a pas de limite à droite en $0$ : elle oscille entre $-1$ et $1$.`),
+      propo(r`$f(x) = \frac{${a}}{x}$ si $x > 0$, et $f(0) = 0$`, false, r`Sa limite à droite en $0$ est $+\infty$ : elle n'est pas finie.`),
+      propo(r`$f$ vaut $1$ si $x$ est rationnel, et $0$ sinon`, false, r`Tout intervalle contient des rationnels et des irrationnels : il n'y a de limite en aucun point.`),
+      propo(r`$f$ vaut $${k}$ en chaque point $\frac{1}{n}$ ($n \in \mathbb{N}^*$), et $0$ ailleurs`, false, r`Près de $0$, elle prend toujours les valeurs $0$ et $${k}$ : pas de limite à droite en $0$.`)
+    ]);
+    return G._multiQuestion({
+      titre: 'Repérer les fonctions réglées', competence: 'Reconnaître une fonction réglée à ses limites latérales',
+      sujet: r`Voici quatre fonctions définies sur $[0 ; 1]$. Lesquelles sont **réglées** ?`,
+      propositions: oui.slice(0, j).concat(non.slice(0, 4 - j)),
+      indice: r`Pour chaque fonction, cherche les points délicats (souvent $0$) et étudie les limites à gauche et à droite.`, indice2: 'Une fonction est réglée si et seulement si elle a une limite **finie** à droite et à gauche en tout point.'
+    });
+  };
+const rieUniforme = () => {
+    const a = rnd(1, 6), k = rnd(2, 5), j = rnd(1, 3);
+    const oui = melange([
+      propo(r`$f_n(x) = x^n$ sur $\left[0 ; \frac{1}{${k}}\right]$`, true, r`$\|f_n\|_\infty = \frac{1}{${k}^n} \to 0$.`),
+      propo(r`$f_n(x) = \frac{\sin(nx)}{n}$ sur $[0 ; ${k}]$`, true, r`$\|f_n\|_\infty \le \frac{1}{n} \to 0$.`),
+      propo(r`$f_n(x) = \frac{${co(a)}x}{n + x}$ sur $[0 ; ${k}]$`, true, r`$0 \le f_n(x) \le \frac{${a * k}}{n}$ pour tout $x$ : cette borne ne dépend pas de $x$ et tend vers $0$.`),
+      propo(r`$f_n(x) = \frac{x}{1 + nx}$ sur $[0 ; 1]$`, true, r`Pour $x > 0$, $0 \le f_n(x) \le \frac{x}{nx} = \frac{1}{n}$. Donc $\|f_n\|_\infty \le \frac{1}{n}$.`)
+    ]), non = melange([
+      propo(r`$f_n(x) = x^n$ sur $[0 ; 1]$`, false, r`La limite simple vaut $0$ sur $[0 ; 1[$ et $1$ en $1$. Elle n'est pas continue, alors que les $f_n$ le sont.`),
+      propo(r`$f_n(x) = \frac{nx}{1 + nx}$ sur $[0 ; ${k}]$`, false, r`La limite simple vaut $0$ en $0$ et $1$ ailleurs : elle n'est pas continue.`),
+      propo(r`$f_n(x) = \frac{${co(a)}nx}{1 + n^2x^2}$ sur $[0 ; 1]$`, false, r`La limite simple est nulle, mais $f_n\left(\frac{1}{n}\right) = ${ff(a, 2)}$ pour tout $n$ : l'écart ne tend pas vers $0$.`),
+      propo(r`$f_n(x) = nx(1 - x)^n$ sur $[0 ; 1]$`, false, r`La limite simple est nulle, mais $f_n\left(\frac{1}{n}\right) = \left(1 - \frac{1}{n}\right)^n \to \frac{1}{e}$ : l'écart ne tend pas vers $0$.`)
+    ]);
+    return G._multiQuestion({
+      titre: 'Convergence uniforme : repérer les bonnes suites', competence: 'Décider si une convergence est uniforme',
+      sujet: r`Chacune de ces suites de fonctions converge simplement. Lesquelles convergent **uniformément** sur le segment indiqué ?`,
+      propositions: oui.slice(0, j).concat(non.slice(0, 4 - j)),
+      indice: r`Cherche d'abord la limite simple $f$, puis majore $|f_n(x) - f(x)|$ par une quantité qui ne dépend pas de $x$.`, indice2: r`Si les $f_n$ sont continues et si la limite ne l'est pas, la convergence n'est pas uniforme. Sinon, évalue $f_n - f$ en un point qui dépend de $n$, par exemple $\frac{1}{n}$.`
+    });
+  };
+const rieBosse = () => {
+    const a = rnd(1, 8), b = rnd(-5, 5), type = rnd(0, 1), B = sim(b, 2), A = plus(type ? [a, 1] : [a, 2], B);
+    const e = type ? r`${co(a)}n^2x(1 - x)^n` : r`${co(a)}nx(1 - x^2)^n`, bx = b ? ` ${lin([1, b], ['Z', 'x']).slice(2)}` : '';
+    const I = type ? r`\int_0^1 n^2x(1 - x)^n\, dx = \frac{n^2}{(n + 1)(n + 2)} \to 1` : r`\int_0^1 nx(1 - x^2)^n\, dx = \frac{n}{2(n + 1)} \to \frac{1}{2}`;
+    return exo({
+      title: 'Limite des intégrales et intégrale de la limite', skill: 'Constater qu\'une convergence simple ne suffit pas',
+      statement: r`Pour $n \ge 1$, soit $f_n(x) = ${e}${bx}$ sur $[0 ; 1]$. On note $f$ la limite simple de $(f_n)$.
+
+**Calculer $A = \lim_{n \to +\infty} \int_0^1 f_n(x)\, dx$ et $B = \int_0^1 f(x)\, dx$.**
+
+*Écrire le couple $(A ; B)$.*`,
+      answer: rep([rq(A), rq(B)]), placeholder: 'Ex. : (7/2 ; 1)',
+      hint1: r`Calcule les deux nombres séparément, sans supposer qu'ils sont égaux. Pour $f$, fixe $x$ avant de faire tendre $n$ vers $+\infty$.`, hint2: type ? r`Pour l'intégrale de $x(1 - x)^n$, pose $u = 1 - x$.` : r`Une primitive de $x(1 - x^2)^n$ est $-\frac{(1 - x^2)^{n+1}}{2(n + 1)}$.`,
+      solution: r`**Limite simple.** Pour $x \in {]0 ; 1]}$ fixé, une puissance de base dans $[0 ; 1[$ l'emporte sur ${type ? '$n^2$' : '$n$'}. En $x = 0$, tout est nul. Donc $f(x) = ${b ? `${co(b)}x` : '0'}$ et $B = ${fq(B)}$.
+
+**Limite des intégrales.** $${I}$. ${a > 1 ? `On multiplie par $${a}$${b ? '' : '.'}` : ''}${b ? r`${a > 1 ? ' et on' : 'On'} ajoute $\int_0^1 ${co(b)}x\, dx = ${fq(B)}$.` : ''} Donc $A = ${fq(A)}$.
+
+**Conclusion.** $A \neq B$ : la convergence simple ne permet pas d'échanger limite et intégrale. La convergence n'est pas uniforme : la bosse de $f_n$ se resserre vers $0$ sans que son aire disparaisse.`
+    });
+  };
+const rieRectangles = () => {
+    const E = pick([10, 100, 100, 1000]), k = rnd(1, 6), l = rnd(1, 4);
+    const [F, a, b, K, why] = pick([
+      [r`e^{-${co(k)}x}`, 0, l, [k, 1], r`$|f'(x)| = ${co(k)}e^{-${co(k)}x} \le ${k}$ sur $[0 ; ${l}]$, avec égalité en $0$`],
+      [r`\sin(${co(k)}x)`, 0, l, [k, 1], r`$|f'(x)| = ${co(k)}|\cos(${co(k)}x)| \le ${k}$, avec égalité en $0$`],
+      [r`${co(k)}\ln(x)`, 1, 1 + l, [k, 1], r`$f'(x) = \frac{${k}}{x}$ est décroissante et positive : elle est maximale en $1$ et vaut $${k}$`],
+      [r`\frac{${k}}{1 + x}`, 0, l, [k, 1], r`$|f'(x)| = \frac{${k}}{(1 + x)^2} \le ${k}$, avec égalité en $0$`],
+      [r`${co(k)}\sqrt{x}`, 1, 1 + l, [k, 2], r`$f'(x) = \frac{${k}}{2\sqrt{x}}$ est décroissante et positive : elle est maximale en $1$ et vaut $${ff(k, 2)}$`]
+    ]);
+    const N = sim(K[0] * l * l * E, 2 * K[1]), n = Math.ceil(N[0] / N[1]), eps = E === 10 ? '0{,}1' : E === 100 ? '0{,}01' : '0{,}001';
+    return exo({
+      title: 'Nombre de rectangles pour une précision donnée', skill: 'Majorer l\'erreur de la méthode des rectangles',
+      statement: r`On approche $\int_{${a}}^{${b}} f(x)\, dx$, avec $f(x) = ${F}$, par une somme de Riemann à $n$ rectangles de même largeur. Si $|f'| \le K$ sur $[a ; b]$, l'erreur est au plus $\frac{K(b - a)^2}{2n}$. On prend pour $K$ le maximum de $|f'|$ sur $[${a} ; ${b}]$.
+
+**Quel est le plus petit $n$ pour lequel cette formule garantit une erreur d'au plus $${eps}$ ?**`,
+      answer: String(n), placeholder: 'Un entier',
+      hint1: r`Commence par calculer $f'$ et son maximum en valeur absolue sur $[${a} ; ${b}]$.`, hint2: r`Résous ensuite $\frac{K(b - a)^2}{2n} \le ${eps}$, d'inconnue $n$.`,
+      solution: r`**Valeur de $K$.** ${why}. Donc $K = ${fq(K)}$.
+
+**Inéquation.** $b - a = ${l}$. On veut $\frac{${fq(sim(K[0] * l * l, K[1]))}}{2n} \le ${eps}$, c'est-à-dire
+$$n \ge \frac{${fq(sim(K[0] * l * l, K[1]))}}{2 \times ${eps}} = ${fq(N)}.$$
+
+Le plus petit entier est $n = ${n}$.
+
+Cette majoration est souvent pessimiste : en pratique, l'erreur est plus petite.`
+    });
+  };
+const rieErreur = () => {
+    const a = rnd(2, 6), bad = rnd(1, 4), c = bad === 1 ? 1 : a, hi = bad === 2 ? a : 1, g = `1 + ${co(c)}x`;
+    const nu = bad === 3 || c === 1, fin = bad === 4 ? a : 1 + c * hi;
+    return G._errorQuestion({
+      sujet: 'limite d\'une somme de Riemann', competence: 'Contrôler chaque étape du passage à l\'intégrale',
+      intro: r`Un étudiant calcule la limite de $S_n = \sum_{k=1}^{n} \frac{1}{n + ${a}k}$ quand $n \to +\infty$.`,
+      lignes: [
+        r`On factorise $n$ au dénominateur : $S_n = \frac{1}{n} \sum_{k=1}^{n} \frac{1}{1 + ${co(c)}k/n}$.`,
+        r`C'est une somme de Riemann, donc $S_n \to \int_0^{${hi}} \frac{dx}{${g}}$.`,
+        r`Une primitive de $\frac{1}{${g}}$ sur l'intervalle d'intégration est $${nu ? '' : r`\frac{1}{${a}}`}\ln(${g})$.`,
+        r`Donc $\lim S_n = ${nu ? '' : r`\frac{1}{${a}}`}\ln(${fin})$.`
+      ],
+      fausse: bad,
+      pourquoi: [r`$n + ${a}k = n\left(1 + ${a}\frac{k}{n}\right)$ : le facteur $${a}$ a disparu.`, r`Les points $\frac{k}{n}$, pour $k$ de $1$ à $n$, parcourent $[0 ; 1]$ : les bornes sont $0$ et $1$.`, r`La dérivée de $\ln(1 + ${a}x)$ est $\frac{${a}}{1 + ${a}x}$ : il manque le facteur $\frac{1}{${a}}$.`, r`En $x = 1$, $1 + ${a}x$ vaut $${a + 1}$, et non $${a}$.`][bad - 1],
+      correction: r`$$S_n = \frac{1}{n} \sum_{k=1}^{n} \frac{1}{1 + ${a}k/n} \longrightarrow \int_0^1 \frac{dx}{1 + ${a}x} = \left[\frac{\ln(1 + ${a}x)}{${a}}\right]_0^1 = \frac{\ln(${a + 1})}{${a}}.$$`,
+      indice: 'Refais le calcul ligne par ligne. Dérive la primitive proposée pour la contrôler.', indice2: r`Une somme de Riemann sur $[0 ; 1]$ s'écrit $\frac{1}{n} \sum_{k=1}^{n} f\left(\frac{k}{n}\right)$ et tend vers $\int_0^1 f$.`
+    }, 'L2-RIE', 3);
+  };
+const rieManque = () => manque([
+    { s: r`$f$ est continue sur $[a ; b]$ et $\int_a^b f = 0$.`, c: r`$f$ est nulle sur $[a ; b]$.`, h: [r`$f$ est positive sur $[a ; b]$.`, r`$f(a) = f(b) = 0$.`, r`$f$ est bornée.`, r`$f$ est dérivable.`], p: r`Une fonction continue, positive et d'intégrale nulle est nulle : une seule valeur strictement positive donnerait une aire strictement positive.
+
+Les autres hypothèses ne suffisent pas : la fonction sinus sur $[0 ; 2\pi]$ les vérifie toutes, et son intégrale est nulle.` },
+    { s: r`$f$ est réglée et positive sur $[a ; b]$, et $\int_a^b f = 0$.`, c: r`$f$ est nulle sur $[a ; b]$.`, h: [r`$f$ est continue.`, r`$f$ est bornée.`, r`$f$ est en escalier.`, r`$f(a) = f(b) = 0$.`], p: r`C'est la continuité qui propage une valeur strictement positive à tout un petit intervalle.
+
+Les autres hypothèses ne suffisent pas : la fonction nulle partout, sauf en $\frac{a + b}{2}$ où elle vaut $1$, les vérifie toutes.` },
+    { s: r`$(f_n)$ est une suite de fonctions continues qui converge simplement vers $f$ continue sur $[a ; b]$.`, c: r`$\int_a^b f_n \to \int_a^b f$.`, h: [r`$\|f_n - f\|_\infty \to 0$.`, r`Les fonctions $f_n$ sont positives.`, r`Chaque fonction $f_n$ est bornée.`, r`$f_n(a) = f(a)$ et $f_n(b) = f(b)$ pour tout $n$.`], p: r`$\left|\int_a^b f_n - \int_a^b f\right| \le (b - a)\|f_n - f\|_\infty$ : la convergence uniforme suffit.
+
+Les autres hypothèses ne suffisent pas : sur $[0 ; 1]$, $f_n(x) = n^2x(1 - x)^n$ converge simplement vers $0$ et les vérifie toutes, mais son intégrale tend vers $1$.` },
+    { s: r`$f$ est réglée sur $[a ; b]$, $F(x) = \int_a^x f(t)\, dt$ et $x_0 \in {]a ; b[}$.`, c: r`$F$ est dérivable en $x_0$ et $F'(x_0) = f(x_0)$.`, h: [r`$f$ est continue en $x_0$.`, r`$F$ est continue en $x_0$.`, r`$f$ est croissante.`, r`$f$ est positive.`], p: r`La continuité de $f$ en $x_0$ donne la limite du taux d'accroissement de $F$. La continuité de $F$, elle, est toujours vraie.
+
+Les autres hypothèses ne suffisent pas : si $f$ vaut $0$ avant $x_0$ et $1$ à partir de $x_0$, elles sont vraies, mais $F$ a une pente $0$ à gauche et une pente $1$ à droite de $x_0$.` },
+    { s: r`$f$ et $g$ sont continues sur $[a ; b]$.`, c: r`Il existe $c \in [a ; b]$ tel que $\int_a^b fg = f(c)\int_a^b g$.`, h: [r`$g$ garde un signe constant sur $[a ; b]$.`, r`$f$ garde un signe constant sur $[a ; b]$.`, r`$\int_a^b g \neq 0$.`, r`$f$ est croissante sur $[a ; b]$.`], p: r`C'est la première formule de la moyenne : le signe de $g$ permet d'intégrer $m\,g \le fg \le M\,g$.
+
+Les autres hypothèses ne suffisent pas : sur $[0 ; 1]$, avec $f(t) = t$ et $g(t) = t - \frac{2}{5}$, on trouve $\int fg = \frac{2}{15}$ et $\int g = \frac{1}{10}$. Il faudrait $f(c) = \frac{4}{3}$, ce qui est impossible.` }
+  ], 'Quel théorème donne cette conclusion ? Récite ses hypothèses et compare avec ce qu\'on sait.', 'Élimine les hypothèses déjà vraies ou inutiles, puis cherche un contre-exemple simple : sinus, une fonction en escalier, une bosse qui se resserre.');
+const RIE_VRAI = [
+    propo(r`Toute fonction croissante sur $[a ; b]$ est réglée.`, true, r`Elle a des limites finies à gauche et à droite en tout point.`),
+    propo(r`Si $f$ est réglée, $F(x) = \int_a^x f$ est continue, même si $f$ a des sauts.`, true, r`$|F(x) - F(y)| \le \|f\|_\infty\,|x - y|$.`),
+    propo(r`La limite uniforme d'une suite de fonctions continues est continue.`, true, r`C'est une propriété de la convergence uniforme ; elle est fausse pour la convergence simple.`),
+    propo(r`Si $f$ est réglée, alors $\left|\int_a^b f\right| \le \int_a^b |f|$.`, true, r`On intègre $-|f| \le f \le |f|$.`),
+    propo(r`Si $f$ est réglée, changer sa valeur en un seul point ne change pas $\int_a^b f$.`, true, r`La différence est nulle sauf en un point : c'est une fonction en escalier d'intégrale nulle.`),
+    propo(r`Si $f$ est continue, $F(x) = \int_a^x f$ est de classe $\mathcal{C}^1$.`, true, r`D'après le théorème fondamental de l'analyse, $F' = f$, qui est continue.`)
+  ], RIE_FAUX = [
+    propo(r`Pour $f$ et $g$ continues, $\int_a^b fg = \int_a^b f \times \int_a^b g$.`, false, r`Contre-exemple sur $[0 ; 1]$ : $f(t) = g(t) = t$ donne $\frac{1}{3}$ et $\frac{1}{4}$.`),
+    propo(r`Si $(f_n)$ converge simplement vers $f$, alors $\int_a^b f_n \to \int_a^b f$.`, false, r`Contre-exemple sur $[0 ; 1]$ : $f_n(x) = n^2x(1 - x)^n$ tend vers $0$, mais son intégrale tend vers $1$.`),
+    propo(r`Si $f$ et $g$ sont continues et si $\int_a^b f = \int_a^b g$, alors $f = g$.`, false, r`Contre-exemple sur $[0 ; 1]$ : $f(t) = t$ et $g(t) = 1 - t$.`),
+    propo(r`Toute fonction bornée sur $[a ; b]$ est réglée.`, false, r`Contre-exemple : la fonction qui vaut $1$ sur les rationnels et $0$ ailleurs.`),
+    propo(r`Si $|f|$ est réglée, alors $f$ est réglée.`, false, r`Contre-exemple : $f$ vaut $1$ sur les rationnels et $-1$ ailleurs ; $|f|$ est constante.`),
+    propo(r`Si $f$ est réglée, $F(x) = \int_a^x f$ est dérivable sur $[a ; b]$.`, false, r`Contre-exemple : si $f$ a un saut en $x_0$, $F$ a deux pentes différentes en $x_0$.`)
+  ];
+const rieJuger = () => juger({
+    titre: 'Intégrale sur un segment : juger des affirmations', competence: 'Tester une affirmation sur des fonctions simples', sujet: r`Les fonctions sont définies sur un segment $[a ; b]$, avec $a < b$, et à valeurs réelles.`,
+    vrai: RIE_VRAI, faux: RIE_FAUX, indice: r`Teste sur des fonctions simples de $[0 ; 1]$ : $t$, $1 - t$, une fonction en escalier, la fonction indicatrice des rationnels.`, indice2: 'Demande-toi chaque fois si l\'énoncé parle de convergence simple ou uniforme, de fonction continue ou seulement réglée.'
+  });
+const rieOrdre = () => pick([
+    () => preuve('intégrale nulle d\'une fonction continue positive', r`Soit $f$ continue et positive sur $[a ; b]$ avec $\int_a^b f = 0$. On veut démontrer que $f$ est nulle.`, [
+      r`On suppose, par l'absurde, qu'il existe $x_0 \in [a ; b]$ tel que $f(x_0) > 0$.`,
+      r`Par continuité en ce point $x_0$, il existe un segment $[c ; d] \subset [a ; b]$, avec $c < d$, sur lequel $f \ge \frac{f(x_0)}{2}$.`,
+      r`Comme $f$ est positive en dehors de $[c ; d]$, on a $\int_a^b f \ge \int_c^d f$.`,
+      r`Cette dernière intégrale est au moins égale à $(d - c)\,\frac{f(x_0)}{2}$, qui est strictement positif.`,
+      r`Donc $\int_a^b f > 0$, ce qui contredit l'hypothèse $\int_a^b f = 0$.`
+    ], r`La continuité donne tout un segment où $f$ est grande ; la positivité empêche les autres aires de compenser.`),
+    () => preuve('échanger limite et intégrale sur un segment', r`Soit $(f_n)$ une suite de fonctions réglées qui converge uniformément vers $f$ sur $[a ; b]$. On veut démontrer que $\int_a^b f_n \to \int_a^b f$.`, [
+      r`Soit $\varepsilon > 0$. Par convergence uniforme, il existe $N$ tel que $\|f_n - f\|_\infty \le \varepsilon$ pour $n \ge N$.`,
+      r`Pour un tel $n$, on a donc $|f_n(t) - f(t)| \le \varepsilon$ pour **tout** $t \in [a ; b]$.`,
+      r`On intègre cette inégalité entre $a$ et $b$ : $\int_a^b |f_n - f| \le \varepsilon(b - a)$.`,
+      r`L'écart $\left|\int_a^b f_n - \int_a^b f\right|$ est inférieur à cette intégrale, donc à $\varepsilon(b - a)$.`,
+      r`Comme $\varepsilon$ est aussi petit qu'on veut, cet écart tend vers $0$.`
+    ], r`La longueur $b - a$ est finie : c'est ce qui fait fonctionner la preuve, et elle échoue sur $[0 ; +\infty[$.`),
+    () => preuve('théorème fondamental de l\'analyse', r`Soit $f$ continue sur un intervalle $I$, $a \in I$ et $F(x) = \int_a^x f$. On veut démontrer que $F'(x_0) = f(x_0)$ pour $x_0 \in I$.`, [
+      r`Soit $h \neq 0$ avec $x_0 + h \in I$. Par la relation de Chasles, $F(x_0 + h) - F(x_0) = \int_{x_0}^{x_0 + h} f(t)\, dt$.`,
+      r`On retranche $h f(x_0) = \int_{x_0}^{x_0 + h} f(x_0)\, dt$ : l'écart devient $\int_{x_0}^{x_0 + h} \big(f(t) - f(x_0)\big)\, dt$.`,
+      r`Soit $\varepsilon > 0$. Par continuité de $f$ en $x_0$, la fonction à intégrer est inférieure à $\varepsilon$ en valeur absolue dès que $h$ est assez petit.`,
+      r`Avec cette majoration, l'écart est au plus $\varepsilon\,|h|$ en valeur absolue.`,
+      r`On divise par $|h|$ : le taux d'accroissement de $F$ est à une distance au plus $\varepsilon$ de $f(x_0)$. Donc $F'(x_0) = f(x_0)$.`
+    ], r`On compare toujours le taux d'accroissement à sa limite supposée, en l'écrivant lui aussi comme une intégrale.`),
+    () => preuve('première formule de la moyenne', r`Soient $f$ continue et $g$ réglée positive sur $[a ; b]$, avec $\int_a^b g > 0$. On veut trouver $c \in [a ; b]$ tel que $\int_a^b fg = f(c)\int_a^b g$.`, [
+      r`$f$ est continue sur un segment : elle a un minimum $m$ et un maximum $M$, qui sont atteints.`,
+      r`On multiplie l'encadrement $m \le f(t) \le M$ par $g(t) \ge 0$, puis on intègre : $m\int_a^b g \le \int_a^b fg \le M\int_a^b g$.`,
+      r`On divise par $\int_a^b g > 0$ : le quotient $q = \frac{\int_a^b fg}{\int_a^b g}$ est compris entre $m$ et $M$.`,
+      r`D'après le théorème des valeurs intermédiaires, $f$ prend cette valeur $q$ en un point $c$.`,
+      r`L'égalité $f(c) = q$ s'écrit $\int_a^b fg = f(c)\int_a^b g$.`
+    ], r`Chaque hypothèse sert une fois : le signe de $g$ pour intégrer l'encadrement, la continuité de $f$ pour trouver $c$.`)
+  ])();
+const rieTaylor = () => {
+    const k = rnd(1, 6), n = rnd(1, 3), x = rnd(1, 3), sg = (n + 1) % 2 ? -1 : 1, R = sim(k * sg * x ** (n + 1), 1 + x), al = (i) => k * (i % 2 ? -1 : 1);
+    let P = 0; for (let i = 0; i <= n; i++) P += al(i) * x ** i;
+    const der = ['', "f'", "f''", 'f^{(3)}', 'f^{(4)}'][n + 1], poids = n === 1 ? `(${x} - t)` : r`\frac{(${x} - t)^${n}}{${n === 2 ? 2 : 6}}`;
+    return exo({
+      title: 'Calculer un reste intégral sans intégrer', skill: 'Utiliser la formule de Taylor avec reste intégral',
+      statement: r`Soit $f(t) = \frac{${k}}{1 + t}$ sur $[0 ; ${x}]$. À l'aide de la formule de Taylor avec reste intégral, calculer
+$$R = \int_0^{${x}} ${poids}\,${der}(t)\, dt.$$
+
+*Écrire un entier ou une fraction irréductible.*`,
+      answer: rq(R), placeholder: 'Entier ou fraction',
+      hint1: r`Cette intégrale est l'écart entre $f(${x})$ et la valeur en $${x}$ d'un polynôme de Taylor de $f$ en $0$ : de quel degré ?`, hint2: r`La formule est $f(x) = \sum_{j=0}^{${n}} \frac{f^{(j)}(0)}{j!}x^j + \int_0^x ${n === 1 ? '(x - t)' : r`\frac{(x - t)^{${n}}}{${n}!}`}\,${der}(t)\, dt$, avec ici $\frac{f^{(j)}(0)}{j!} = ${k === 1 ? '' : r`${k} \times `}(-1)^j$.`,
+      solution: r`La formule de Taylor avec reste intégral, à l'ordre $${n}$ en $0$, donne $R = f(${x}) - P(${x})$, où $P$ est le polynôme de Taylor de degré $${n}$.
+
+Comme $\frac{1}{1 + t} = 1 - t + t^2 - \dots$ au voisinage de $0$, on a $P(t) = ${lin([0, 1, 2, 3].slice(0, n + 1).map(al), ['', 't', 't^2', 't^3'])}$, et $P(${x}) = ${P}$.
+
+Donc $R = ${fq(sim(k, 1 + x))} - ${par(P)} = ${fq(R)}$.
+
+**Contrôle du signe.** $${der}$ est ${sg < 0 ? 'négative' : 'positive'} sur $[0 ; ${x}]$ et le facteur devant est positif : $R$ est bien ${sg < 0 ? 'négatif' : 'positif'}.`
+    });
+  };
+const rieRecurrence = () => {
+    const kind = rnd(0, 2), n = rnd(2, 4), c = rnd(1, 4);
+    let A = 1, B = -1; const tab = [[A, B]];
+    for (let j = 1; j <= n; j++) { if (kind === 2) { A = j * A; B = j * B - 1; } else { A = 1 - j * A; B = -j * B; } tab.push([A, B]); }
+    const f = ['x^n e^x', r`(\ln x)^n`, 'x^n e^{-x}'][kind], bo = kind === 1 ? ['1', 'e'] : ['0', '1'], ecr = ([a, b]) => (kind === 2 ? r`${a} - \frac{${-b}}{e}` : lin([a, b], ['e', '']));
+    const rel = kind === 2 ? r`I_n = n\,I_{n-1} - \frac{1}{e}` : r`I_n = e - n\,I_{n-1}`;
+    return exo({
+      title: 'Suite d\'intégrales : établir et utiliser une récurrence', skill: 'Trouver une relation de récurrence par parties',
+      statement: r`Pour $n \in \mathbb{N}$, on pose $I_n = \int_{${bo[0]}}^{${bo[1]}} ${f}\, dx$. Il existe des entiers $a$ et $b$ tels que
+$$${co(c)}I_{${n}} = ${kind === 2 ? r`a + \frac{b}{e}` : 'a\\,e + b'}.$$
+
+**Donner le couple $(a ; b)$.**`,
+      answer: rep([c * tab[n][0], c * tab[n][1]]), placeholder: 'Ex. : (3 ; -5)',
+      hint1: kind === 1 ? r`Intègre par parties en dérivant $(\ln x)^n$ et en intégrant $1$.` : r`Intègre par parties en dérivant $x^n$ et en intégrant l'exponentielle.`, hint2: r`Tu dois trouver $${rel}$ pour $n \ge 1$. Calcule $I_0$, puis avance pas à pas.`,
+      solution: r`**Récurrence.** Pour $n \ge 1$, une intégration par parties donne
+$$${kind === 0 ? r`I_n = \big[x^n e^x\big]_0^1 - n\int_0^1 x^{n-1}e^x\, dx = e - n\,I_{n-1}` : kind === 1 ? r`I_n = \big[x(\ln x)^n\big]_1^e - n\int_1^e (\ln x)^{n-1}\, dx = e - n\,I_{n-1}` : r`I_n = \big[-x^n e^{-x}\big]_0^1 + n\int_0^1 x^{n-1}e^{-x}\, dx = n\,I_{n-1} - \frac{1}{e}`}.$$
+
+**Calcul.** ${tab.map((t, j) => `$I_${j} = ${ecr(t)}$`).join(', puis ')}.
+
+${c === 1 ? 'Donc' : `On multiplie par $${c}$ :`} $a = ${c * tab[n][0]}$ et $b = ${c * tab[n][1]}$.
+
+**Contrôle.** La fonction intégrée est positive sur l'intervalle : $I_{${n}}$ doit être positif. Vérifie-le avec $e \approx 2{,}718$.`
+    });
+  };
+const rieCachee = () => {
+    const s = rnd(1, 4), a = rnd(-2, 3), b = 2 * rnd(-3, 3), c = rnd(-5, 6), v = 2 * a * s * s + 3 * b / 2 * s + c;
+    if (!a && !b) return rieCachee();
+    return exo({
+      title: 'Retrouver une fonction à partir de son intégrale', skill: 'Dériver une intégrale à borne variable',
+      statement: r`Soit $f$ une fonction continue sur $[0 ; +\infty[$ telle que, pour tout $x \ge 0$,
+$$\int_0^{x^2} f(t)\, dt = ${lin([a, b, c], ['x^4', 'x^3', 'x^2'])}.$$
+
+**Calculer $f(${s * s})$.**`,
+      answer: String(v), placeholder: 'Un entier',
+      hint1: 'Dérive les deux membres par rapport à $x$, sans oublier la borne $x^2$.', hint2: r`La dérivée du membre de gauche est $2x\,f(x^2)$. Quelle valeur de $x$ donne $f(${s * s})$ ?`,
+      solution: r`$f$ est continue, donc le membre de gauche est dérivable : sa dérivée est la dérivée de la borne, $2x$, multipliée par la valeur de $f$ à la borne, $f(x^2)$. On dérive l'égalité :
+$$2x\,f(x^2) = ${lin([4 * a, 3 * b, 2 * c], ['x^3', 'x^2', 'x'])}.$$
+
+Pour $x > 0$, on divise par $2x$ : $f(x^2) = ${lin([2 * a, 3 * b / 2, c], ['x^2', 'x', ''])}$.
+
+Avec $x = ${s}$, on obtient $f(${s * s}) = ${v}$.`
+    });
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+'complement_L2-RIE'(tier) {
+      return tire(tier, {
+        1: [rieNorme, rieEncadrer, rieFigure],
+        2: [rieEscalier, riePoint, rieDistance, rieReglees],
+        3: [rieUniforme, rieBosse, rieRectangles, rieErreur, rieManque, rieJuger, rieOrdre],
+        4: [rieTaylor, rieRecurrence, rieCachee, rieOrdre]
+      });
+    }
+});
+const erreur = (sujet, competence, banque, indice, indice2) => {
+    const e = pick(banque)();
+    return G._errorQuestion({ sujet, competence, intro: e.i, lignes: e.l, fausse: e.k, pourquoi: e.p, correction: e.c, indice: e.h || indice, indice2: e.h2 || indice2 });
+  };
+const somme = (l) => l.reduce((a, b) => a + b, 0);
+const dx = (l) => l.filter((t) => t[1]).map(([c, i, j]) => [c * i, i - 1, j]);
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["L2-RIE"] = "4fd7c3";

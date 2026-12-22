@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/complementsCapes.js, js/complementsCapesB.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 _cp_perm(n) {
     let p;
@@ -244,4 +244,301 @@ gen_capes_07(t) {
       { instruction: 'Saisir un nombre entier.' });
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["capes-07"] = "faebec";
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const r = String.raw;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const melange = (list) => G.shuffle(list.slice());
+const pgcd = (a, b) => (b ? pgcd(b, a % b) : Math.abs(a));
+const nb = (x) => { const [e, d] = String(Math.abs(+x.toFixed(9))).split('.'); return `${x < 0 ? '-' : ''}${e.length > 4 ? e.replace(/\B(?=(\d{3})+$)/g, '\\,') : e}${d ? `{,}${d}` : ''}`; };
+const par = (n) => (n < 0 ? `(${nb(n)})` : nb(n));
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const qcm = (o) => Object.assign({ type: 'mcq', correctIndex: 0, answer: o.options[0] }, o);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])() : null);
+const juger = (o, vrai, faux, n = 4) => {
+    const k = rnd(1, 3);
+    return G._multiQuestion({
+      titre: o.titre, competence: o.competence || 'Juger une affirmation et savoir la justifier', sujet: o.sujet, indice: o.indice, indice2: o.indice2,
+      propositions: melange(vrai).slice(0, k).map(([t, p]) => ({ t, v: true, p })).concat(melange(faux).slice(0, n - k).map(([t, p]) => ({ t, v: false, p })))
+    });
+  };
+const preuve = (titre, sujet, etapes, retenir, indice) => G._orderQuestion({ titre: 'Ordonner une preuve : ' + titre, sujet, etapes, retenir, indice, competence: 'Organiser une démonstration' });
+const manque = (banque, indice, indice2) => {
+    const b = pick(banque);
+    return qcm({
+      title: 'Hypothèse manquante', skill: 'Énoncer les hypothèses exactes d\'un théorème',
+      statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\n**Quelle hypothèse suffit-il d'ajouter pour pouvoir conclure ?**`,
+      options: b.h, hint1: indice, hint2: indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+    });
+  };
+const refuter = (banque, indice, indice2) => {
+    const b = pick(banque);
+    return qcm({
+      title: 'Choisir un contre-exemple', skill: 'Réfuter une affirmation par un contre-exemple',
+      statement: `Un étudiant affirme : « ${b.a} »\n\nC'est faux. **Quel exemple le prouve ?**`,
+      options: b.o, hint1: indice, hint2: indice2, solution: `Le contre-exemple est : ${b.o[0]}\n\n${b.p}`
+    });
+  };
+const critique = (o) => exo(Object.assign({
+    title: `${o.juste ? 'Rectifier' : 'Critiquer'} une solution : ${o.titre}`, skill: o.juste ? 'Corriger une solution fausse' : 'Repérer la première étape fausse d\'une solution',
+    statement: `**Énoncé.** ${o.enonce}\n\n**Solution proposée par un étudiant.**\n\n${o.etapes.map((e, i) => `**Étape ${i + 1}.** ${e}`).join('\n\n')}\n\n${o.juste ? `Cette solution contient une erreur. ${o.juste.demande}` : 'Cette solution contient une erreur. **Quelle est la première étape fausse ?**\n\n*Écrire seulement son numéro.*'}`,
+    hint1: o.indice, hint2: o.indice2,
+    solution: `La première étape fausse est l'**étape ${o.fausse}**. ${o.pourquoi}\n\n**Solution correcte.** ${o.correction}`
+  }, o.juste ? { answer: o.juste.answer, placeholder: o.juste.placeholder } : { answer: String(o.fausse), acceptedAnswers: [`étape ${o.fausse}`], placeholder: 'Numéro de l\'étape' }));
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--fig-bleu, #2563eb)', RED = 'var(--fig-rouge, #dc2626)', GREEN = 'var(--fig-vert, #15803d)';
+const R2 = (v) => Math.round(v * 100) / 100;
+const T = (x, y, s, o = {}) => `<text x="${R2(x)}" y="${R2(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R2(x1)}" y1="${R2(y1)}" x2="${R2(x2)}" y2="${R2(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const plan = (xmin, xmax, ymin, ymax, u, gx = 16, gy = 14) => {
+    const X = (x) => gx + (x - xmin) * u, Y = (y) => gy + (ymax - y) * u;
+    let body = '';
+    for (let x = xmin; x <= xmax; x++) body += L(X(x), Y(ymin), X(x), Y(ymax), { c: SOFT, w: x ? 0.4 : 1.5 });
+    for (let y = ymin; y <= ymax; y++) body += L(X(xmin), Y(y), X(xmax), Y(y), { c: SOFT, w: y ? 0.4 : 1.5 });
+    body += T(X(1), Y(0) + 13, '1', { s: 11, w: 500 }) + T(X(0) - 7, Y(1) + 4, '1', { s: 11, w: 500 });
+    return { X, Y, w: gx * 2 + (xmax - xmin) * u, h: gy * 2 + (ymax - ymin) * u, body };
+  };
+const fois = (A, B) => A.map((l) => B[0].map((_, j) => l.reduce((s, x, k) => s + x * B[k][j], 0)));
+const rotation = () => {
+    for (;;) {
+      const [a, b, c, d] = [rnd(0, 3), rnd(-2, 2), rnd(-2, 2), rnd(-2, 2)], N = a * a + b * b + c * c + d * d, M = [[a * a + b * b - c * c - d * d, 2 * (b * c - a * d), 2 * (b * d + a * c)], [2 * (b * c + a * d), a * a - b * b + c * c - d * d, 2 * (c * d - a * b)], [2 * (b * d - a * c), 2 * (c * d + a * b), a * a - b * b - c * c + d * d]], g = M.flat().reduce(pgcd, N);
+      if (N / g < 3 || N / g > 15 || [b, c, d].filter((x) => x).length < 2) continue;
+      return { N: N / g, M: M.map((l) => l.map((x) => x / g + 0)) };
+    }
+  };
+const divis = (n) => Array.from({ length: n }, (_, i) => i + 1).filter((d) => n % d === 0);
+const cyc = (l) => `(${l.join(r`\ `)})`;
+const grpPuissance = () => {
+    const k = pick([6, 8, 9, 10, 12, 14, 15, 16, 18, 20, 21, 24, 28, 30, 36]), m = rnd(2, 2 * k - 1, [k]), g = pgcd(k, m);
+    if (g === 1 && Math.random() < 0.8) return grpPuissance();
+    return exo({
+      title: 'Ordre d\'une puissance', skill: 'Calculer l\'ordre d\'un élément',
+      statement: r`Dans un groupe $G$, l'élément $x$ est d'ordre $${k}$.
+
+**Quel est l'ordre de $x^{${m}}$ ?**`,
+      answer: String(k / g), placeholder: 'Un entier', hint1: r`Chercher le plus petit entier $n \ge 1$ tel que $(x^{${m}})^n = e$.`, hint2: r`$(x^{${m}})^n = e$ si et seulement si $${k}$ divise $${m}n$. Simplifier par le pgcd de $${k}$ et $${m}$.`,
+      solution: r`$(x^{${m}})^n = x^{${m}n}$ vaut $e$ si et seulement si $${k}$ divise $${m}n$.
+
+$${k} \wedge ${m} = ${g}$. ${g === 1 ? r`Les deux nombres sont premiers entre eux : par le théorème de Gauss, $${k}$ divise $n$.` : r`En divisant par $${g}$ : $${k / g}$ divise $${m / g}n$, avec $${k / g}$ et $${m / g}$ premiers entre eux. Par le théorème de Gauss, $${k / g}$ divise $n$.`}
+
+Le plus petit $n \ge 1$ qui convient est $${k / g}$.`
+    });
+  };
+const grpGrande = () => {
+    const l = rnd(4, 7), c = melange(Array.from({ length: l }, (_, i) => i + 1)), N = rnd(50, 2500), i = rnd(0, l - 1), q = N % l;
+    if (!q) return grpGrande();
+    return exo({
+      title: 'Grande puissance d\'un cycle', skill: 'Utiliser l\'ordre d\'un cycle',
+      statement: r`Soit $\sigma = ${cyc(c)}$, cycle de longueur $${l}$.
+
+**Que vaut $\sigma^{${N}}(${c[i]})$ ?**`,
+      answer: String(c[(i + q) % l]), placeholder: 'Un entier', hint1: r`Remplacer l'exposant par un nombre plus petit.`, hint2: r`Un cycle de longueur $${l}$ est d'ordre $${l}$ : seul compte le reste de $${N}$ dans la division par $${l}$.`,
+      solution: r`$\sigma$ est d'ordre $${l}$, et $${N} = ${l} \times ${(N - q) / l} + ${q}$. Donc $\sigma^{${N}} = ${q === 1 ? r`\sigma` : r`\sigma^{${q}}`}$.
+
+On avance de $${q}$ ${q > 1 ? 'places' : 'place'} dans le cycle à partir de $${c[i]}$ : on arrive à $${c[(i + q) % l]}$.`
+    });
+  };
+const grpTranspos = () => {
+    const n = rnd(7, 9), P = melange(Array.from({ length: n }, (_, i) => i + 1)), k = rnd(2, 3); let L; do L = Array.from({ length: k }, () => rnd(2, 5)); while (L.reduce((a, b) => a + b) > n);
+    let p = 0; const C = L.map((x) => { const c = P.slice(p, p + x); p += x; return c; }), s = L.reduce((a, b) => a + b - 1, 0);
+    return exo({
+      title: 'Décomposer en transpositions', skill: 'Écrire un cycle comme produit de transpositions',
+      statement: r`Dans $\mathcal{S}_{${n}}$, soit $\sigma = ${C.map(cyc).join('')}$, écrite en cycles disjoints. On décompose **chaque cycle** avec la formule $(a_1\ a_2\ \ldots\ a_p) = (a_1\ a_2)(a_2\ a_3)\cdots(a_{p-1}\ a_p)$.
+
+**Combien de transpositions obtient-on au total ?**`,
+      answer: String(s), placeholder: 'Un entier', hint1: 'Compter les transpositions obtenues pour chaque cycle, puis les ajouter.', hint2: r`Un cycle de longueur $p$ donne $p - 1$ transpositions.`,
+      solution: r`Un cycle de longueur $p$ donne $p - 1$ transpositions. Les longueurs sont $${L.join(' ; ')}$.
+
+On obtient $${L.map((x) => x - 1).join(' + ')} = ${s}$ transpositions.
+
+Ce nombre donne la signature : $\varepsilon(\sigma) = (-1)^{${s}} = ${s % 2 ? '-1' : '1'}$. Une autre décomposition peut avoir plus de transpositions, mais toujours la même parité.`
+    });
+  };
+const grpTable = () => {
+    const n = pick([5, 7, 8, 9]), U = n === 5 ? [1, 2, 3, 4] : n === 7 ? [1, 2, 3, 4, 5, 6] : n === 8 ? [1, 3, 5, 7] : [1, 2, 4, 5, 7, 8], a = pick(U.slice(1)), b = pick(U), x = U.find((t) => a * t % n === b);
+    return exo({
+      title: 'Résoudre une équation dans un groupe', skill: 'Utiliser l\'inverse dans un groupe',
+      statement: r`Les éléments inversibles de $\mathbb{Z}/${n}\mathbb{Z}$ forment un groupe multiplicatif : $\{${U.map((t) => r`\overline{${t}}`).join(' ; ')}\}$.
+
+**Quel élément $\overline{x}$ de ce groupe vérifie $\overline{${a}} \times \overline{x} = \overline{${b}}$ ?** Donner l'entier $x$ de la liste.`,
+      answer: String(x), placeholder: 'Un entier', hint1: r`Chercher d'abord l'inverse de $\overline{${a}}$ dans ce groupe.`, hint2: r`On multiplie les deux membres par cet inverse : $\overline{x} = \overline{${a}}^{-1} \times \overline{${b}}$.`,
+      solution: r`$${a} \times ${U.find((t) => a * t % n === 1)} = ${a * U.find((t) => a * t % n === 1)} \equiv 1 \pmod{${n}}$, donc l'inverse de $\overline{${a}}$ est $\overline{${U.find((t) => a * t % n === 1)}}$.
+
+$\overline{x} = \overline{${U.find((t) => a * t % n === 1)}} \times \overline{${b}} = \overline{${U.find((t) => a * t % n === 1) * b}} = \overline{${x}}$.
+
+Dans un groupe, une telle équation a toujours une solution et une seule : chaque élément apparaît une fois dans chaque ligne de la table.`
+    });
+  };
+const grpNbOrdre = () => {
+    const n = pick([12, 15, 16, 18, 20, 21, 24, 28, 30, 36, 40, 42, 45, 60]), d = pick(divis(n).filter((t) => t > 2)), s = Array.from({ length: d }, (_, i) => i + 1).filter((i) => pgcd(i, d) === 1);
+    return exo({
+      title: 'Nombre d\'éléments d\'ordre donné', skill: 'Décrire un groupe cyclique',
+      statement: r`**Combien le groupe $(\mathbb{Z}/${n}\mathbb{Z}, +)$ a-t-il d'éléments d'ordre $${d}$ ?**`,
+      answer: String(s.length), placeholder: 'Un entier', hint1: r`$${d}$ divise $${n}$ : ces éléments sont tous dans le sous-groupe engendré par $\overline{${n / d}}$.`, hint2: r`Un groupe cyclique d'ordre $d$ a $\varphi(d)$ générateurs.`,
+      solution: r`$\mathbb{Z}/${n}\mathbb{Z}$ est cyclique et $${d}$ divise $${n}$. Il a un seul sous-groupe d'ordre $${d}$, engendré par $\overline{${n / d}}$.
+
+Les éléments d'ordre $${d}$ sont les générateurs de ce sous-groupe : les classes de $k \times ${n / d}$ avec $1 \le k \le ${d}$ et $k \wedge ${d} = 1$.
+
+Leur nombre est $\varphi(${d}) = ${s.length}$.`
+    });
+  };
+const grpCritique = (juste) => {
+    const P = melange([1, 2, 3, 4, 5, 6, 7, 8]), p = rnd(2, 4), q = rnd(2, 5), c1 = P.slice(0, p), c2 = [P[p - 1], ...P.slice(p, p + q - 1)], m = p + q - 1, L = p * q / pgcd(p, q);
+    if (L === m) return grpCritique(juste);
+    const bad = juste === true ? 2 : rnd(1, 2), prod = P.slice(0, m), ep = (t) => (t % 2 ? '1' : '-1');
+    return critique({
+      titre: 'ordre et signature d\'un produit de cycles', enonce: r`Dans $\mathcal{S}_{8}$, soit $\sigma = ${cyc(c1)}${cyc(c2)}$. Calculer la signature et l'ordre de $\sigma$.`,
+      etapes: [r`Les deux cycles ont pour longueurs $${p}$ et $${q}$ : ils sont d'ordre $${p}$ et $${q}$.`,
+        bad === 1 ? r`La signature d'un cycle de longueur $p$ est $(-1)^p$. Donc $\varepsilon(\sigma) = (${p % 2 ? -1 : 1}) \times (${q % 2 ? -1 : 1}) = ${(p + q) % 2 ? -1 : 1}$.` : r`La signature est un morphisme. Donc $\varepsilon(\sigma) = (${ep(p)}) \times (${ep(q)}) = ${(p + q) % 2 ? -1 : 1}$.`,
+        bad === 2 ? r`L'ordre d'un produit de cycles est le ppcm des longueurs.` : r`Les cycles ne sont pas disjoints. On calcule leur composée : $\sigma = ${cyc(prod)}$.`,
+        bad === 2 ? r`Donc $\sigma$ est d'ordre $${p} \vee ${q} = ${L}$.` : r`Donc $\sigma$ est un cycle de longueur $${m}$, et son ordre est $${m}$.`],
+      fausse: bad === 1 ? 2 : 3,
+      pourquoi: bad === 1 ? r`Un cycle de longueur $p$ est un produit de $p - 1$ transpositions : sa signature est $(-1)^{p-1}$. Le résultat final est juste, car les deux erreurs de signe se compensent, mais la règle énoncée est fausse.` : r`Cette règle demande des cycles **disjoints**. Ici, les deux cycles contiennent $${P[p - 1]}$ : ils ne commutent pas.`,
+      correction: r`$\varepsilon(\sigma) = (-1)^{p - 1}(-1)^{q - 1}$ avec $p = ${p}$ et $q = ${q}$, soit $${(p + q) % 2 ? -1 : 1}$. En suivant les images (on applique d'abord le cycle de droite), on trouve $\sigma = ${cyc(prod)}$ : c'est un cycle de longueur $${m}$, d'ordre $${m}$.`,
+      indice: 'Regarder si les deux cycles ont un élément commun, et contrôler chaque règle sur une transposition.', indice2: r`Pour des cycles **disjoints**, l'ordre est le ppcm des longueurs. Sinon, il faut d'abord écrire $\sigma$ en cycles disjoints.`,
+      juste: juste === true ? { demande: r`**Quel est l'ordre de $\sigma$ ?**`, answer: String(m), placeholder: 'Un entier' } : null
+    });
+  };
+const grpRectifier = () => grpCritique(true);
+const grpMorphismes = () => {
+    const n = rnd(4, 30), m = rnd(4, 30, [n]), g = pgcd(n, m);
+    if (g === 1 && Math.random() < 0.8) return grpMorphismes();
+    return exo({
+      title: 'Nombre de morphismes entre groupes cycliques', skill: 'Déterminer un morphisme par l\'image d\'un générateur',
+      statement: r`**Combien y a-t-il de morphismes de groupes de $(\mathbb{Z}/${n}\mathbb{Z}, +)$ dans $(\mathbb{Z}/${m}\mathbb{Z}, +)$ ?**`,
+      answer: String(g), placeholder: 'Un entier', hint1: r`Un morphisme est déterminé par l'image $\overline{a}$ du générateur $\overline{1}$. Quelle condition doit-elle vérifier ?`, hint2: r`Il faut $${n}\,\overline{a} = \overline{0}$ dans $\mathbb{Z}/${m}\mathbb{Z}$, c'est-à-dire que $${m}$ divise $${n}a$.`,
+      solution: r`Un morphisme $f$ est déterminé par $f(\overline{1}) = \overline{a}$. Comme $${n}\,\overline{1} = \overline{0}$, il faut $${n}\,\overline{a} = \overline{0}$ dans $\mathbb{Z}/${m}\mathbb{Z}$. Cette condition est aussi suffisante : $f$ est alors bien défini.
+
+$${m}$ divise $${n}a$ équivaut à : ${g === 1 ? r`$${m}$ divise $a$` : r`$${m / g}$ divise $a$`}, car $${n} \wedge ${m} = ${g}$.
+
+Parmi les $${m}$ classes, il y en a $${g}$. On retrouve le pgcd de $${n}$ et $${m}$${g === 1 ? ' : seul le morphisme nul convient' : ''}.`
+    });
+  };
+const grpSousGroupes = () => {
+    const n = pick([12, 16, 18, 20, 24, 28, 30, 32, 36, 40, 42, 45, 48, 50, 54, 60, 72]), D = divis(n);
+    return exo({
+      title: 'Nombre de sous-groupes d\'un groupe cyclique', skill: 'Décrire les sous-groupes d\'un groupe cyclique',
+      statement: r`Soit $G$ un groupe cyclique d'ordre $${n}$.
+
+**Combien $G$ a-t-il de sous-groupes, $\{e\}$ et $G$ compris ?**`,
+      answer: String(D.length), placeholder: 'Un entier', hint1: 'Le théorème de Lagrange limite les ordres possibles.', hint2: r`Dans un groupe **cyclique** d'ordre $n$, il y a exactement un sous-groupe pour chaque diviseur de $n$.`,
+      solution: r`D'après le théorème de Lagrange, l'ordre d'un sous-groupe divise $${n}$.
+
+Comme $G$ est cyclique, il a exactement un sous-groupe d'ordre $d$ pour chaque diviseur $d$ de $${n}$ : celui qu'engendre $x^{${n}/d}$, où $x$ est un générateur.
+
+Les diviseurs de $${n}$ sont $${D.join(' ; ')}$ : il y a $${D.length}$ sous-groupes.`
+    });
+  };
+const grpRetrouver = () => {
+    for (;;) {
+      const n = rnd(8, 60), a = rnd(2, 12), b = rnd(2, 15, [a]), u = n / pgcd(n, a), v = n / pgcd(n, b), S = Array.from({ length: 900 }, (_, i) => i + 1).filter((k) => k / pgcd(k, a) === u && k / pgcd(k, b) === v);
+      if (S.length !== 1 || u === n || v === n) continue;
+      const A = divis(a).filter((g) => u * g / pgcd(u * g, a) === u).map((g) => u * g), B = divis(b).filter((g) => v * g / pgcd(v * g, b) === v).map((g) => v * g);
+      return exo({
+        title: 'Ordre retrouvé à partir de deux puissances', skill: 'Raisonner sur les ordres',
+        statement: r`Dans un groupe, $x$ est un élément d'ordre fini. On sait que $x^{${a}}$ est d'ordre $${u}$ et que $x^{${b}}$ est d'ordre $${v}$.
+
+**Quel est l'ordre de $x$ ?**`,
+        answer: String(n), placeholder: 'Un entier', hint1: r`Si $x$ est d'ordre $n$, alors $x^k$ est d'ordre $\frac{n}{n \wedge k}$.`, hint2: r`La première information laisse seulement quelques valeurs possibles : $n = ${u}d$, où $d$ divise $${a}$. Les tester avec la seconde.`,
+        solution: r`Soit $n$ l'ordre de $x$. L'ordre de $x^k$ est $\frac{n}{n \wedge k}$.
+
+• $x^{${a}}$ est d'ordre $${u}$ : $n = ${u}d$ avec $d = n \wedge ${a}$, diviseur de $${a}$. Valeurs possibles : $${A.join(' ; ')}$.
+
+• $x^{${b}}$ est d'ordre $${v}$ : de même, valeurs possibles : $${B.join(' ; ')}$.
+
+La seule valeur commune est $n = ${n}$.`
+      });
+    }
+  };
+const grpColliers = () => {
+    const p = pick([3, 5, 7, 4]), k = rnd(2, p === 7 ? 3 : p === 5 ? 4 : 6), tot = p === 4 ? (k ** 4 + k ** 2 + 2 * k) / 4 : (k ** p + (p - 1) * k) / p;
+    return exo({
+      title: 'Compter des colliers à rotation près', skill: 'Compter les orbites d\'une action de groupe',
+      statement: r`Un collier est formé de $${p}$ perles régulièrement espacées sur un cercle, chacune d'une couleur choisie parmi $${k}$. Deux colliers sont identiques si une rotation transforme l'un en l'autre.
+
+On admet que le nombre de colliers différents est $\frac{1}{${p}}\sum_{r} F(r)$ : on ajoute, pour chacune des $${p}$ rotations $r$, le nombre $F(r)$ de coloriages qu'elle laisse inchangés.
+
+**Combien y a-t-il de colliers différents ?**`,
+      answer: String(tot), placeholder: 'Un entier', hint1: r`L'identité laisse inchangés les $${k}^${p}$ coloriages. Étudier ensuite chaque autre rotation.`, hint2: r`Un coloriage est inchangé par $r$ si la couleur est constante sur chaque cycle de $r$ : $F(r) = ${k}^{c}$, où $c$ est le nombre de cycles de $r$ sur les perles.`,
+      solution: p === 4 ? r`Il y a $4$ rotations.
+
+• L'identité laisse inchangés $${k}^4 = ${k ** 4}$ coloriages.
+
+• Le demi-tour forme $2$ cycles de deux perles opposées : $${k}^2 = ${k * k}$ coloriages.
+
+• Les deux quarts de tour forment un seul cycle : $${k}$ coloriages chacun.
+
+Le nombre de colliers est $\frac{${k ** 4} + ${k * k} + 2 \times ${k}}{4} = ${tot}$.` : r`Il y a $${p}$ rotations.
+
+• L'identité laisse inchangés $${k}^${p} = ${nb(k ** p)}$ coloriages.
+
+• Le nombre $${p}$ est premier : chacune des $${p - 1}$ autres rotations forme un seul cycle de $${p}$ perles. Elle laisse inchangés les $${k}$ coloriages d'une seule couleur.
+
+Le nombre de colliers est $\frac{${nb(k ** p)} + ${p - 1} \times ${k}}{${p}} = ${tot}$.`
+    });
+  };
+const grpManque = () => manque([
+    { s: r`$G$ est un groupe, $x$ et $y$ sont deux éléments de $G$.`, c: r`$(xy)^n = x^ny^n$ pour tout $n \in \mathbb{N}$.`, h: [r`$x$ et $y$ commutent.`, r`$x$ et $y$ ont le même ordre.`, r`$G$ est fini.`, r`$x$ est d'ordre $2$.`],
+      p: r`Si $xy = yx$, on réordonne les facteurs. Dans $\mathcal{S}_3$, qui est fini, $x = (1\ 2)$ et $y = (2\ 3)$ ont le même ordre $2$, mais $(xy)^2 \neq x^2y^2 = e$, car $xy$ est un cycle de longueur $3$.` },
+    { s: r`$H$ est une partie non vide d'un groupe $G$, stable par la loi de $G$.`, c: r`$H$ est un sous-groupe de $G$.`, h: [r`$H$ est finie.`, r`$G$ est commutatif.`, r`$H$ contient l'élément neutre.`, r`$G$ n'est pas fini.`],
+      p: r`Si $H$ est finie et $x \in H$, les puissances de $x$ se répètent, donc une puissance de $x$ est égale à $x^{-1}$. Sinon, $\mathbb{N}$ dans $(\mathbb{Z}, +)$ est stable et contient $0$, mais n'est pas un sous-groupe.` },
+    { s: r`$x$ et $y$ commutent, sont d'ordres $m$ et $n$.`, c: r`$xy$ est d'ordre $mn$.`, h: [r`$m$ et $n$ sont premiers entre eux.`, r`$m$ et $n$ sont différents.`, r`$x$ et $y$ sont différents.`, r`$m$ et $n$ sont premiers.`],
+      p: r`Avec $y = x^{-1}$, on a $xy = e$, d'ordre $1$. Si $x$ est d'ordre $5$, les ordres $m = n = 5$ sont des nombres premiers, et $x \neq y$. Des ordres différents ne suffisent pas non plus : dans $\mathbb{Z}/4\mathbb{Z}$, $\overline{1}$ est d'ordre $4$, $\overline{2}$ d'ordre $2$, et leur somme est d'ordre $4$.` },
+    { s: r`$G$ est un groupe fini d'ordre $n$.`, c: r`Pour tout diviseur $d$ de $n$, $G$ a un sous-groupe d'ordre $d$.`, h: [r`$G$ est cyclique.`, r`$n$ est pair.`, r`$d$ est différent de $1$ et de $n$.`, r`$G$ n'est pas commutatif.`],
+      p: r`Le théorème de Lagrange dit seulement que l'ordre d'un sous-groupe **divise** $n$. Sa réciproque est fausse en général : $\mathcal{A}_4$, d'ordre $12$, n'a pas de sous-groupe d'ordre $6$.` }
+  ], 'Tester la conclusion dans un petit groupe : $\\mathcal{S}_3$, $\\mathbb{Z}/4\\mathbb{Z}$, ou $\\mathbb{Z}$.', 'Deux transpositions de $\\mathcal{S}_3$, ou un élément et son inverse, sont de bons candidats.');
+const grpRefuter = () => refuter([
+    { a: 'Tous les groupes à quatre éléments sont isomorphes.', o: [r`$\mathbb{Z}/4\mathbb{Z}$ et $\mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/2\mathbb{Z}$`, r`$\mathbb{Z}/4\mathbb{Z}$ et les rotations du plan qui conservent un carré`, r`$\mathbb{Z}/4\mathbb{Z}$ et les racines quatrièmes de l'unité`, r`$\mathbb{Z}/4\mathbb{Z}$ et $\mathbb{Z}/3\mathbb{Z}$`],
+      p: r`Le premier a un élément d'ordre $4$. Dans le second, tout élément $x$ vérifie $2x = 0$. Les rotations du carré et les racines quatrièmes de l'unité forment, eux, des groupes cycliques d'ordre $4$.` },
+    { a: 'Un groupe dont tous les sous-groupes stricts sont commutatifs est commutatif.', o: [r`$\mathcal{S}_3$`, r`$\mathcal{S}_4$`, r`$\mathbb{Z}/6\mathbb{Z}$`, r`$\mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/2\mathbb{Z}$`],
+      p: r`Par le théorème de Lagrange, un sous-groupe strict de $\mathcal{S}_3$ a $1$, $2$ ou $3$ éléments : il est cyclique, donc commutatif. Pourtant $\mathcal{S}_3$ ne l'est pas. $\mathcal{S}_4$ ne convient pas : il contient une copie de $\mathcal{S}_3$.` },
+    { a: 'Le produit de deux éléments d\'ordre 2 est d\'ordre 2 ou 1.', o: [r`$(1\ 2)$ et $(2\ 3)$ dans $\mathcal{S}_3$`, r`$(1\ 2)$ et $(3\ 4)$ dans $\mathcal{S}_4$`, r`$(1\ 2)$ et $(1\ 2)$ dans $\mathcal{S}_3$`, r`$(1\ 2\ 3)$ et $(1\ 2)$ dans $\mathcal{S}_3$`],
+      p: r`$(1\ 2)(2\ 3) = (1\ 2\ 3)$ est d'ordre $3$. Pour $(1\ 2)$ et $(3\ 4)$, qui commutent, le produit est d'ordre $2$. Enfin, $(1\ 2\ 3)$ n'est pas d'ordre $2$ : l'hypothèse n'est pas vérifiée.` },
+    { a: 'La réunion de deux sous-groupes est un sous-groupe.', o: [r`$2\mathbb{Z}$ et $3\mathbb{Z}$ dans $(\mathbb{Z}, +)$`, r`$2\mathbb{Z}$ et $4\mathbb{Z}$ dans $(\mathbb{Z}, +)$`, r`$\{0\}$ et $5\mathbb{Z}$ dans $(\mathbb{Z}, +)$`, r`$\mathbb{Z}$ et $3\mathbb{Z}$ dans $(\mathbb{Z}, +)$`],
+      p: r`$2$ et $3$ sont dans la réunion, mais $2 + 3 = 5$ n'y est pas. Dans les autres exemples, l'un des sous-groupes contient l'autre : la réunion est le plus grand des deux.` }
+  ], 'Vérifier l\'hypothèse de l\'affirmation sur chaque exemple.', 'Calculer ensuite l\'ordre des éléments, ou chercher deux éléments dont le produit sort de l\'ensemble.');
+const grpJuger = (n) => juger({
+    titre: 'Groupes : juger des affirmations', sujet: r`$G$ est un groupe fini d'ordre $n$, d'élément neutre $e$.`,
+    indice: r`Tester sur $\mathcal{S}_3$ et sur $\mathbb{Z}/n\mathbb{Z}$.`, indice2: r`Le théorème de Lagrange donne une condition nécessaire sur l'ordre d'un sous-groupe, pas une condition suffisante.`
+  }, [
+    [r`$x^n = e$ pour tout $x \in G$.`, r`L'ordre de $x$ divise $n$, d'après le théorème de Lagrange.`],
+    [r`Si $n$ est premier, alors $G$ est cyclique.`, r`Tout élément différent de $e$ a un ordre qui divise $n$ et n'est pas $1$ : son ordre est $n$, et il engendre $G$.`],
+    [r`$x$ et $x^{-1}$ ont le même ordre.`, r`$(x^{-1})^k = (x^k)^{-1}$ : l'un vaut $e$ si et seulement si l'autre vaut $e$.`],
+    [r`$(xy)^{-1} = y^{-1}x^{-1}$ pour tous $x, y \in G$.`, r`$xyy^{-1}x^{-1} = e$. L'ordre des facteurs s'inverse.`],
+    [r`L'intersection de deux sous-groupes de $G$ est un sous-groupe de $G$.`, r`Elle contient $e$ et elle est stable par produit et par inverse.`],
+    [r`$xy$ et $yx$ ont le même ordre.`, r`$yx = x^{-1}(xy)x$ : ces deux éléments sont conjugués.`]
+  ], [
+    [r`Si $d$ divise $n$, alors $G$ a un élément d'ordre $d$.`, r`Faux avec $d = n$ si $G$ n'est pas cyclique : $\mathcal{S}_3$ n'a aucun élément d'ordre $6$.`],
+    [r`Si tous les éléments de $G$ sont d'ordre au plus $3$, alors $G$ est commutatif.`, r`Faux : dans $\mathcal{S}_3$, les ordres sont $1$, $2$ et $3$.`],
+    [r`$(xy)^2 = x^2y^2$ pour tous $x, y \in G$.`, r`Cette égalité équivaut à $xy = yx$ : elle est fausse si $G$ n'est pas commutatif.`],
+    [r`L'ordre de $xy$ est toujours le ppcm des ordres de $x$ et de $y$.`, r`Dans $\mathcal{S}_3$, $(1\ 2)(2\ 3)$ est d'ordre $3$, alors que les deux facteurs sont d'ordre $2$.`],
+    [r`Un cycle de longueur $4$ est une permutation paire.`, r`Il est produit de $3$ transpositions : sa signature est $-1$.`],
+    [r`Si $H$ est un sous-groupe de $G$ et si $xy \in H$, alors $x \in H$ et $y \in H$.`, r`Avec $x \notin H$ et $y = x^{-1}$, on a $xy = e \in H$.`]
+  ], n);
+const grpOrdre = () => pick([
+    () => preuve('noyau et injectivité', r`Soit $f : G \to G'$ un morphisme de groupes, avec $\ker f = \{e\}$. On veut démontrer que $f$ est injectif.`, [
+      r`Soit $x$ et $y$ deux éléments de $G$ tels que $f(x) = f(y)$.`, r`On multiplie cette égalité à droite par $f(y)^{-1}$ : $f(x)f(y)^{-1} = e'$.`, r`Comme $f$ est un morphisme, le membre de gauche est $f(xy^{-1})$, donc $f(xy^{-1}) = e'$.`, r`Cela signifie que $xy^{-1} \in \ker f = \{e\}$.`, r`Donc $xy^{-1} = e$, c'est-à-dire $x = y$ : $f$ est injectif.`
+    ], 'On transforme une égalité entre deux images en une appartenance au noyau.'),
+    () => preuve('théorème de Lagrange', r`Soit $H$ un sous-groupe d'un groupe fini $G$. On veut démontrer que l'ordre de $H$ divise l'ordre de $G$.`, [
+      r`On définit sur $G$ la relation : $x \sim y$ si $x^{-1}y \in H$. Comme $H$ est un sous-groupe, c'est une relation d'équivalence.`, r`La classe de $x$ pour cette relation est l'ensemble $xH = \{xh \mid h \in H\}$.`, r`L'application $h \mapsto xh$ est une bijection de $H$ sur $xH$, donc cette classe a autant d'éléments que $H$.`, r`Les classes d'équivalence forment une partition de $G$ : si elles sont $k$, toutes de même cardinal, alors $|G| = k|H|$.`, r`Cette dernière égalité montre que $|H|$ divise $|G|$.`
+    ], 'La preuve repose sur deux faits : les classes forment une partition, et elles ont toutes le même nombre d\'éléments.'),
+    () => preuve('sous-groupes de Z', r`Soit $H$ un sous-groupe de $(\mathbb{Z}, +)$, différent de $\{0\}$. On veut démontrer qu'il existe $n \ge 1$ tel que $H = n\mathbb{Z}$.`, [
+      r`$H$ contient un entier non nul et son opposé, donc au moins un entier strictement positif. On note $n$ le plus petit d'entre eux.`, r`Tous les multiples de cet entier $n$ sont dans $H$, car $H$ est stable par addition et par passage à l'opposé : $n\mathbb{Z} \subset H$.`, r`Pour l'inclusion inverse, soit $a \in H$. On écrit la division euclidienne $a = nq + r$ avec $0 \le r < n$.`, r`Alors $r = a - nq$ est dans $H$, comme différence de deux éléments de $H$.`, r`Or $r < n$, et $n$ est le plus petit élément strictement positif de $H$ : donc $r = 0$, et $a \in n\mathbb{Z}$.`
+    ], 'Une division euclidienne, et la minimalité de $n$ appliquée au reste : c\'est un raisonnement à retenir en arithmétique.'),
+    () => preuve('signature d\'une transposition', r`On admet que la signature $\varepsilon : \mathcal{S}_n \to \{-1 ; 1\}$ est un morphisme et que $\varepsilon((1\ 2)) = -1$. Soit $\tau = (a\ b)$ une transposition quelconque. On veut démontrer que $\varepsilon(\tau) = -1$.`, [
+      r`On choisit une permutation $\sigma \in \mathcal{S}_n$ telle que $\sigma(1) = a$ et $\sigma(2) = b$.`, r`On vérifie que $\sigma\,(1\ 2)\,\sigma^{-1}$ échange $a$ et $b$ et fixe tous les autres éléments : c'est $\tau$.`, r`On applique $\varepsilon$ à cette égalité. Comme $\varepsilon$ est un morphisme, $\varepsilon(\tau) = \varepsilon(\sigma) \times \varepsilon((1\ 2)) \times \varepsilon(\sigma)^{-1}$.`, r`Dans $\{-1 ; 1\}$, la multiplication est commutative : les facteurs $\varepsilon(\sigma)$ et $\varepsilon(\sigma)^{-1}$ se simplifient.`, r`Il reste $\varepsilon(\tau) = \varepsilon((1\ 2)) = -1$.`
+    ], r`Deux permutations conjuguées ont la même signature. Conjuguer un cycle revient à renommer ses éléments.`)
+  ])();
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+'complement_capes-07'(tier) {
+      return tire(tier, {
+        1: [grpPuissance, grpGrande, grpTranspos],
+        2: [grpTable, grpNbOrdre, grpCritique, grpRefuter],
+        3: [grpMorphismes, grpSousGroupes, grpCritique, grpManque, grpRefuter, () => grpJuger(4), grpOrdre],
+        4: [grpRetrouver, grpColliers, grpRectifier, () => grpJuger(5), grpOrdre]
+      });
+    }
+});
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["capes-07"] = "6d206a";

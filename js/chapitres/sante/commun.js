@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/complementsSante.js : ne pas modifier.
 (function () {
 const U = {
     randInt(min, max) {
@@ -271,7 +271,7 @@ const U = {
       if (/^\(.*;.*\)$/.test(s)) {
         const n = s.split(';').length;
         const letters = ['a', 'b', 'c', 'd'].slice(0, n).join(' ; ');
-        return `Saisir la réponse sous la forme (${letters}), par exemple (2;-1/3).`;
+        return `Saisir la réponse sous la forme (${letters}), par exemple (${['2', '-1/3', '0', '5'].slice(0, n).join(';')}).`;
       }
       if (/×10\^/.test(s)) return 'Saisir le résultat en écriture scientifique, par exemple 3,2×10^-4 ou 3,2*10^-4.';
       if (/arrondi|\bprès|approch|décimale/i.test(statement || '')) return 'Saisir la valeur arrondie demandée (virgule décimale), par exemple 3,14.';
@@ -526,4 +526,4 @@ window.MathsLyceeGenerators._LYX = Object.assign({
     return window.MathsGenUtils[name](...args);
   };
 });
-(window.MathsCommuns = window.MathsCommuns || {})["sante"] = "01936e";
+(window.MathsCommuns = window.MathsCommuns || {})["sante"] = "7f033f";

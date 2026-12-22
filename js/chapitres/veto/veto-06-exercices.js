@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/vetoGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/vetoGenerators.js, js/complementsVeto.js, js/complementsVetoB.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL2_EDO(tier) {
     const more = this._L23_more('L2EDO', tier);
@@ -899,7 +899,54 @@ const DEDICATED = {
 function gcd(a, b) { return b ? gcd(b, a % b) : Math.abs(a); }
 function fracTex(p, q) { const g = gcd(p, q); return q / g === 1 ? String(p / g) : `\\dfrac{${p / g}}{${q / g}}`; }
 function fracInput(p, q) { const g = gcd(p, q); return q / g === 1 ? String(p / g) : `${p / g}/${q / g}`; }
-const RETOUCHES = {};
+function constantesAutonome(t, id) {
+    let a, b;
+    do { a = R(-5, 5); b = R(-5, 5); } while (a >= b || a === -b);
+    const c = pick([1, 2, 3, -1, -2]);
+    const fac = (x) => (x === 0 ? 'y' : `(y ${x < 0 ? '+' : '-'} ${Math.abs(x)})`);
+    const prod = `${c === 1 ? '' : c === -1 ? '-' : c}${b === 0 ? fac(b) + fac(a) : fac(a) + fac(b)}`;
+    return Q(id, t, 'Solutions constantes d\'une équation autonome', 'Trouver les points d\'équilibre d\'une équation $y\' = F(y)$',
+      `Quelles sont les solutions constantes sur $\\mathbb{R}$ de l'équation autonome $y' = ${prod}$ ?`,
+      `$y = ${a}$ et $y = ${b}$`,
+      [`$y = ${-b}$ et $y = ${-a}$`, `$y = ${a}$ uniquement`, `$y = ${b}$ uniquement`],
+      'Une fonction constante a une dérivée nulle : le second membre doit donc être nul.',
+      'Un produit est nul si et seulement si l\'un de ses facteurs est nul.',
+      `Si $y$ est constante, alors $y' = 0$, et l'équation s'écrit $${prod} = 0$. Ce produit est nul si et seulement si $y = ${a}$ ou $y = ${b}$. Réciproquement, ces deux fonctions constantes sont bien solutions.`, null);
+  }
+function demiSaturation(t, id) {
+    const q = pick([2, 3, 4, 5, 7, 9, 19]), y0 = pick([10, 20, 50, 100]), K = y0 * (q + 1), r = pick([2, 3, 4, 5]);
+    const E = (x) => (x >= 10000 ? String(x).replace(/\B(?=(\d{3})+$)/g, '\\,') : String(x));
+    return Q(id, t, 'Modèle logistique : temps de demi-saturation', 'Étudier un modèle logistique avec le changement $z = \\dfrac{1}{y}$',
+      `Une population vérifie $y' = ${r}y\\left(1 - \\dfrac{y}{${E(K)}}\\right)$, avec $y(0) = ${y0}$. On admet que $y(t) > 0$ pour tout $t \\geq 0$ et on pose $z = \\dfrac{1}{y}$.\n1. Montrer que $z' = -${r}z + \\dfrac{${r}}{${E(K)}}$.\n2. En déduire $z(t)$, puis l'instant $T$ où $y(T) = ${E(K / 2)}$, la moitié de l'effectif limite. On l'écrira $T = \\dfrac{\\ln q}{${r}}$, avec $q$ entier. Que vaut $q$ ?`,
+      `$${q}$`, [`$${q + 1}$`, `$${2 * q}$`, `$${q * q}$`, `$${q - 1}$`].filter((x) => x !== '$1$'),
+      '$z\' = -\\dfrac{y\'}{y^{2}}$ : remplace $y\'$ par son expression, puis fais apparaître $\\dfrac{1}{y}$.',
+      `L'équation $z' = -${r}z + \\dfrac{${r}}{${E(K)}}$ a pour solution constante $\\dfrac{1}{${E(K)}}$, donc $z(t) = \\dfrac{1}{${E(K)}} + Ce^{-${r}t}$ ; la valeur de $C$ vient de $z(0) = \\dfrac{1}{${y0}}$.`,
+      `1. $z' = -\\dfrac{y'}{y^{2}} = -\\dfrac{${r}}{y}\\left(1 - \\dfrac{y}{${E(K)}}\\right) = -${r}z + \\dfrac{${r}}{${E(K)}}$.\n2. $z(t) = \\dfrac{1}{${E(K)}} + Ce^{-${r}t}$ avec $C = \\dfrac{1}{${y0}} - \\dfrac{1}{${E(K)}} = \\dfrac{${q}}{${E(K)}}$. L'égalité $y(T) = ${E(K / 2)}$ équivaut à $z(T) = \\dfrac{2}{${E(K)}}$, soit $${q}e^{-${r}T} = 1$. Donc $e^{${r}T} = ${q}$, $T = \\dfrac{\\ln ${q}}{${r}}$ et $q = ${q}$.`, String(q));
+  }
+function remplacer(q, de, vers) {
+    ['statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { if (typeof q[k] === 'string') q[k] = q[k].replace(de, vers); });
+    ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map((o) => (typeof o === 'string' ? o.replace(de, vers) : o)); });
+    return q;
+  }
+const RETOUCHES = {
+'veto-06': {
+      'Second membre exponentiel (ordre 2)': (q) => {
+        q.hint2 = 'Remplace dans l\'équation, puis mets $A$ et l\'exponentielle en facteur : il reste une équation du premier degré en $A$.';
+        return remplacer(q, /Avec \$\\chi\(r\) = [^$]*\$, on obtient \$A \\, \\chi\((-?\d+)\) = (-?\d+)\$ et \$\\chi\(-?\d+\) = (-?\d+)\$/, (m, k, c, d) => `Pour cette fonction, $y_p' = ${k === '1' ? '' : k === '-1' ? '-' : k}y_p$ et $y_p'' = ${k * k === 1 ? '' : k * k}y_p$. En remplaçant, le premier membre vaut $${d === '1' ? '' : d === '-1' ? '-' : d}y_p$ : il faut $${d === '1' ? '' : d === '-1' ? '-' : d}A = ${c}$`);
+      },
+      'Second membre résonant (racine simple)': (q) => {
+        const m = q.solution.match(/\\chi'\((-?\d+)\) = (-?\d+)\$/), c = (q.hint2.match(/ = (-?\d+)\$ où/) || [])[1];
+        if (!m || c === undefined) return q;
+        const k = Number(m[1]), d = Number(m[2]);
+        const co = (x, s) => (x === 1 ? s : x === -1 ? `-${s}` : `${x}${s}`);
+        const e = k === 0 ? '' : `e^{${co(k, 't')}}`;
+        q.hint2 = 'Calcule $y_p\'$ et $y_p\'\'$ avec la dérivée d\'un produit, puis remplace : les termes en $t$ s\'éliminent.';
+        const der = k === 0 ? '$y_p\' = A$ et $y_p\'\' = 0$' : `$y_p' = A(1 ${k < 0 ? '-' : '+'} ${co(Math.abs(k), 't')})${e}$ et $y_p'' = A(${2 * k} ${'+'} ${co(k * k, 't')})${e}$`;
+        q.solution = `${der}. En remplaçant dans l'équation, les termes en $t$ s'éliminent, car $${k}$ est racine de l'équation caractéristique. Il reste $${co(d, 'A')}${e} = ${k === 0 ? c : co(Number(c), e)}$` + q.solution.slice(q.solution.lastIndexOf(', donc'));
+        return q;
+      }
+    }
+};
 function sansChi(q) {
     const DET = '\\det(A - \\lambda I_2)';
     const enLambda = (c) => c.replace(/(\\[A-Za-z]+)|X(?![A-Za-z])/g, (m, cmd) => (cmd ? m : '\\lambda '));
@@ -916,13 +963,18 @@ function sansChi(q) {
       .replace(/polynôme caractéristique/g, `polynôme $${DET}$`));
     ['title', 'skill', 'statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { q[k] = texte(q[k]); });
     ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map(texte); });
+    remplacer(q, '(trace et déterminant)', `: ce sont les racines du polynôme $${DET}$`);
+    remplacer(q, /\\operatorname\{tr\}/g, '\\mathrm{Tr}');
+    ['hint1', 'hint2'].filter((k) => /\\mathrm\{Tr\}/.test(q[k])).slice(0, 1).forEach((k) => { q[k] += ' Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.'; });
     if (!/\\det\(A - \\lambda I_2\)/.test(q.statement)) q.statement = `On rappelle que $\\lambda$ est valeur propre de $A$ si et seulement si $${DET} = 0$.\n` + q.statement;
     return q;
   }
 if (RETOUCHES['veto-09']) ['Polynôme caractéristique d\'une matrice 2x2', 'Polynôme caractéristique d\'une matrice 2×2', 'Valeurs propres d\'une matrice 2×2',
-    'Valeurs propres d\'une matrice 2x2', 'Valeurs propres et polynôme caractéristique 2x2', 'Spectre d\'un polynôme en A',
-    'Critère de diagonalisabilité', 'Trace d\'une puissance par diagonalisation'].forEach((t) => { RETOUCHES['veto-09'][t] = sansChi; });
-const REMPLACES = {};
+    'Valeurs propres d\'une matrice 2x2', 'Spectre d\'un polynôme en A',
+    'Critère de diagonalisabilité'].forEach((t) => { RETOUCHES['veto-09'][t] = sansChi; });
+const REMPLACES = {
+'veto-06': { 'Solutions constantes d\'une équation à variables séparables': constantesAutonome, 'Équation logistique : temps de demi-saturation': demiSaturation }
+};
 const SOURCES = {
 'veto-06': { sup: ['L2-EDO', 'capes-01'], lyc: ['TA6'] }
 };
@@ -941,6 +993,33 @@ const AUTORISES = {
       'Solution particulière polynomiale', 'Solutions constantes d\'une équation à variables séparables'
     ]
 };
+const TITRES = {
+    'Valeurs propres d\'une matrice 2x2': 'Valeurs propres d\'une matrice 2×2',
+    'Valeur propre associée à un vecteur': 'Valeur propre associée à un vecteur propre',
+    'Dimension d\'un sous-espace de polynômes $\\mathbb{R}_n[X]$': 'Dimension d\'un sous-espace de polynômes',
+    'Application de dérivation concrète sur $\\mathbb{R}_2[X]$': 'Application de dérivation sur $\\mathbb{R}_2[X]$',
+    'Calcul concret de l\'image d\'un vecteur par une application linéaire': 'Image d\'un vecteur par une application linéaire',
+    'Détection concrète de non-linéarité': 'Reconnaître une application non linéaire',
+    'Théorème du rang appliqué à un exemple concret': 'Théorème du rang sur un exemple',
+    'Inverse d\'une matrice triangulaire unipotente 3x3': 'Inverse d\'une matrice triangulaire de diagonale 1',
+    'Puissance n-ième d\'une matrice triangulaire unipotente': 'Puissance n-ième d\'une matrice triangulaire',
+    'Théorème du cardinal : Famille de 4 vecteurs dans $\\mathbb{R}^3$': 'Famille de quatre vecteurs dans $\\mathbb{R}^3$'
+  };
+function harmoniser(q) {
+    q.title = (TITRES[q.title] || q.title).replace(/^Polynôme \$\\det\(A - \\lambda I_2\)\$ d'une matrice 2x2$/, 'Polynôme $\\det(A - \\lambda I_2)$ d\'une matrice 2×2')
+      .replace(/\b([23])x([23])\b/g, '$1×$2')
+      .replace(/^Caractérisation d'un SEV : (.)/, (m, c) => `Sous-espace vectoriel ou non : ${c.toLowerCase()}`);
+    remplacer(q, /\{\}\^t\s?([A-Z])(?![A-Za-z])/g, '$1^{T}');
+    remplacer(q, /(^|[^A-Za-zÀ-ÿ$\\{])(DOIT|TOUJOURS|JAMAIS|PAS|FINIE|FINI|UNIQUEMENT)(?![A-Za-zÀ-ÿ])/g, (m, a, w) => a + w.toLowerCase());
+    remplacer(q, ' stricte (nilpotente)', ', de diagonale nulle');
+    remplacer(q, ', d\'où la nilpotence', '');
+    remplacer(q, /la matrice est nilpotente d'indice \d+ et triangulaire supérieure stricte/, 'la matrice est triangulaire supérieure, de diagonale nulle');
+    remplacer(q, 'le noyau de la forme linéaire', 'le noyau de l\'application linéaire');
+    remplacer(q, ' (point d\'inflexion)', '');
+    if (typeof q.skill === 'string') q.skill = q.skill.replace('avec matrice nilpotente', 'où une puissance de $N$ est nulle').replace('Décomposer en éléments simples', 'Écrire le terme général comme une différence');
+    if (typeof q.solution === 'string') q.solution = q.solution.replace(/ Attention : (?:pour estimer la variance d'une population, on divise par \$n - 1\$ et non par \$n\$|l'estimateur sans biais divise par \$n - 1\$)\./, '');
+    return q;
+  }
 const AUTORISES_SET = {};
 Object.keys(AUTORISES).forEach((c) => { AUTORISES_SET[c] = new Set(AUTORISES[c]); });
 const DEDICATED_TIERS = {};
@@ -992,6 +1071,7 @@ const api = {
       if (!q) return null;
       const retouche = kind !== 'ded' && RETOUCHES[chapterId] && RETOUCHES[chapterId][q.title];
       if (retouche) q = retouche(q);
+      harmoniser(q);
       q.chapterId = chapterId;
       q.tier = t;
       q.id = `${chapterId}-${kind}-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
@@ -1005,4 +1085,329 @@ Object.keys(SOURCES).forEach((id) => {
   });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["veto-06"] = "9d702e";
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const r = String.raw;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const tire = (tier, familles) => (familles[tier] ? bornes(pick(familles[tier])(tier)) : null);
+const borne1 = (s) => (typeof s === 'string' ? s.replace(/(_(?:\{[^{}]*\}|\w))\^(?:\{1\}|1(?!\d))/g, '$1^{{1}}').replace(/\bC\^1\b/g, 'C^{{1}}') : s);
+const bornes = (q) => {
+    for (const k of ['statement', 'solution', 'hint1', 'hint2']) q[k] = borne1(q[k]);
+    if (q.options) q.options = q.options.map(borne1);
+    return q;
+  };
+const fr = (n, d) => G.formatFraction(n, d).replace('\\frac', '\\dfrac');
+const nb = (v) => { const x = G.roundNum(v, 8); return Number.isInteger(x) ? G.formatThousands(x) : G.formatDecimal(x); };
+const txt = (x) => G.formatDecimal(G.roundNum(x, 8), { text: true });
+const par = (x) => (x < 0 ? `(${nb(x)})` : nb(x));
+const pm = (x) => (x < 0 ? `- ${nb(-x)}` : `+ ${nb(x)}`);
+const co = (a) => G.formatCoef(a);
+const suite = (n, f = (i) => i) => [...Array(n).keys()].map(f);
+const DEC = '\n\n*Écrire un nombre décimal, par exemple 0,25.*';
+const COUPLE = '\n\n*Écrire un couple, par exemple (3 ; -2).*';
+const code = (lignes) => '\n\n```python\n' + lignes.join('\n') + '\n```\n\n';
+const juger = (o) => {
+    const k = rnd(1, 3), carte = (v) => ([t, p]) => ({ t, v, p });
+    return G._multiQuestion({
+      titre: o.titre, competence: o.competence, sujet: o.sujet, indice: o.indice, indice2: o.indice2,
+      propositions: G.shuffle(o.vrais).slice(0, k).map(carte(true)).concat(G.shuffle(o.faux).slice(0, 4 - k).map(carte(false)))
+    });
+  };
+const preuve = (o) => G._orderQuestion(Object.assign({}, o, { titre: 'Ordonner une preuve : ' + o.titre }));
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--danger, #dc2626)';
+const R2 = (v) => Math.round(v * 100) / 100;
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${R2(w)} ${R2(h)}" width="${R2(w)}" height="${R2(h)}" style="width:100%; max-width:${R2(w)}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R2(x)}" y="${R2(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R2(x1)}" y1="${R2(y1)}" x2="${R2(x2)}" y2="${R2(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const dot = (x, y, c = INK, k = 4) => `<circle cx="${R2(x)}" cy="${R2(y)}" r="${k}" fill="${c}"/>`;
+const trace = (pts, c = BLUE, w = 2.6) => `<polyline points="${pts.map(([x, y]) => `${R2(x)},${R2(y)}`).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`;
+const repere = (xmin, xmax, ymin, ymax, u = 34, v = u) => {
+    const X = (x) => 34 + (x - xmin) * u, Y = (y) => 16 + (ymax - y) * v, x0 = Math.min(Math.max(0, xmin), xmax), y0 = Math.min(Math.max(0, ymin), ymax);
+    let b = '';
+    for (let x = xmin; x <= xmax; x++) b += L(X(x), Y(ymin), X(x), Y(ymax), { c: SOFT, w: 0.5 }) + (x ? T(X(x), Y(y0) + 16, String(x).replace('-', '−'), { s: 12, w: 500, c: SOFT }) : '');
+    for (let y = ymin; y <= ymax; y++) b += L(X(xmin), Y(y), X(xmax), Y(y), { c: SOFT, w: 0.5 }) + (y ? T(X(x0) - 7, Y(y) + 4, String(y).replace('-', '−'), { s: 12, w: 500, c: SOFT, a: 'end' }) : '');
+    b += L(X(xmin), Y(y0), X(xmax), Y(y0), { w: 1.8 }) + L(X(x0), Y(ymin), X(x0), Y(ymax), { w: 1.8 });
+    return { X, Y, b, w: X(xmax) + 18, h: Y(ymin) + 26 };
+  };
+const ex06 = (c, v = 'x') => `e^{${co(c)}${v}}`;
+const retrouverEquation06 = () => {
+    const a = rnd(1, 6) * pick([1, 1, -1]), c = rnd(-6, 8, [0]), l = rnd(-5, 6, [0]);
+    return exo({
+      title: 'Retrouver l\'équation à partir d\'une solution', skill: 'Vérifier qu\'une fonction est solution',
+      statement: r`La fonction $y(x) = ${co(l)}${ex06(-a)} ${pm(c)}$ est solution sur $\mathbb{R}$ d'une équation $y' + ay = b$, avec $a$ et $b$ constants.
+
+**Donne le couple $(a ; b)$.**${COUPLE}`, answer: `(${a} ; ${a * c})`, placeholder: '(a ; b)',
+      hint1: r`Calcule $y'$, puis $y' + ay$. Que faut-il pour que l'exponentielle disparaisse ?`, hint2: r`Les solutions de $y' + ay = b$ sont $x \mapsto \lambda e^{-ax} + \dfrac{b}{a}$. Compare avec $y$.`,
+      solution: r`$y'(x) = ${co(-a * l)}${ex06(-a)}$. L'exponentielle disparaît dans $y' + ay$ si $a = ${a}$.
+
+Il reste alors $b = ${a} \times ${par(c)} = ${a * c}$.
+
+L'équation est $y' ${a < 0 ? '-' : '+'} ${co(Math.abs(a))}y = ${a * c}$ : la constante $${c}$ en est la solution d'équilibre.`
+    });
+  };
+const penteSolution06 = () => {
+    const x = rnd(-2, 3, [0]), y = rnd(-4, 5, [0]), t = pick([0, 1, 2]), a = rnd(2, 5), b = rnd(-6, 6, [0]);
+    const [eq, v, calc] = [
+      [r`y' + ${a}xy = ${b}`, b - a * x * y, r`${b} - ${a} \times ${par(x)} \times ${par(y)}`],
+      [r`y' = ${a}y - x^2`, a * y - x * x, r`${a} \times ${par(y)} - ${par(x)}^2`],
+      [r`y' - xy = ${a}x`, a * x + x * y, r`${a} \times ${par(x)} + ${par(x)} \times ${par(y)}`]
+    ][t];
+    return exo({
+      title: 'Pente d\'une courbe solution', skill: 'Lire la dérivée dans une équation différentielle',
+      statement: r`Une solution $y$ de l'équation $${eq}$ vérifie $y(${x}) = ${y}$. **Quel est le coefficient directeur de la tangente à sa courbe au point d'abscisse $${x}$ ?**`, answer: String(v), placeholder: 'Un entier',
+      hint1: r`Il est inutile de résoudre l'équation.`, hint2: r`Le coefficient directeur est $y'(${x})$. L'équation permet de le calculer à partir de $x = ${x}$ et $y = ${y}$.`,
+      solution: r`Le coefficient directeur est $y'(${x})$. On isole $y'$ dans l'équation, puis on remplace $x$ par $${x}$ et $y(${x})$ par $${y}$ :
+
+$y'(${x}) = ${calc} = ${v}$.
+
+La méthode d'Euler utilise exactement cette idée : à chaque pas, elle suit la tangente donnée par l'équation.`
+    });
+  };
+const demiVie06 = () => {
+    const T = pick([2, 3, 4, 6, 8, 12]), n = rnd(2, 5), q = rnd(1, 9), C0 = q * 2 ** n, quoi = pick(['C', 't']);
+    return exo({
+      title: 'Demi-vie d\'un médicament', skill: 'Utiliser une décroissance exponentielle',
+      statement: r`La concentration d'un médicament vérifie $C'(t) = -kC(t)$. Sa demi-vie est de $${T}$ heures : c'est le temps nécessaire pour que $C$ soit divisée par $2$. Au départ, $C(0) = ${C0}$ mg/L.
+
+**${quoi === 'C' ? r`Quelle est la concentration, en mg/L, au bout de $${n * T}$ heures ?` : r`Au bout de combien d'heures la concentration est-elle de $${q}$ mg/L ?`}**`, answer: String(quoi === 'C' ? q : n * T), placeholder: 'Un entier',
+      hint1: r`${quoi === 'C' ? r`Combien de demi-vies y a-t-il dans $${n * T}$ heures ?` : r`Combien de fois faut-il diviser $${C0}$ par $2$ pour obtenir $${q}$ ?`}`, hint2: r`$C(t) = C(0)e^{-kt}$ : au bout de $n$ demi-vies, $C$ est divisée par $2^n$.`,
+      solution: quoi === 'C' ? r`$${n * T}$ heures représentent $\dfrac{${n * T}}{${T}} = ${n}$ demi-vies. La concentration est divisée par $2^{${n}} = ${2 ** n}$.
+
+$C(${n * T}) = \dfrac{${C0}}{${2 ** n}} = ${q}$ mg/L. Il n'est pas nécessaire de calculer $k = \dfrac{\ln 2}{${T}}$.` : r`$\dfrac{${C0}}{${q}} = ${2 ** n} = 2^{${n}}$ : il faut $${n}$ demi-vies.
+
+La durée est $${n} \times ${T} = ${n * T}$ heures. Il n'est pas nécessaire de calculer $k = \dfrac{\ln 2}{${T}}$.`
+    });
+  };
+const figureEquilibre06 = (tier) => {
+    let y, z, y0, but, ok = false;
+    while (!ok) {
+      z = pick([[1, 4], [2, 5], [1, 5], [2, 4], [1, 3, 5], [0, 3], [0, 4], [1, 4, 6]]); let s = pick([1, -1]);
+      y = suite(7, (i) => { if (z.includes(i)) { if (i > 0) s = -s; return 0; } return s * rnd(1, 3); }); y0 = pick(suite(7).filter((i) => !z.includes(i)));
+      const S = y[y0]; but = S > 0 ? z.find((v) => v > y0) : [...z].reverse().find((v) => v < y0); ok = but !== undefined;
+    }
+    const g = repere(0, 6, -3, 3, 44, 36), fig = svg(g.w, g.h, `Courbe de F en fonction de y, pour y entre 0 et 6 : ligne brisée joignant les points ${y.map((v, i) => `(${i} ; ${v})`).join(', ')}`, g.b + trace(y.map((v, i) => [g.X(i), g.Y(v)])) + z.map((i) => dot(g.X(i), g.Y(0), RED, 4.5)).join('') + T(g.X(6) - 2, g.Y(0) - 8, 'y', { s: 15 }) + T(g.X(0) + 24, g.Y(3) + 14, 'F(y)', { s: 15, c: BLUE }));
+    const nStable = z.filter((i) => (i === 0 || y[i - 1] > 0) && (i === 6 || y[i + 1] < 0)), quoi = tier === 1 || nStable.length !== 1 || Math.random() < 0.6 ? 'lim' : 'stable';
+    return exo({
+      title: 'Lire l\'évolution d\'une solution sur la courbe de F', skill: 'Lire le signe de F(y) pour y\' = F(y)',
+      statement: r`Une population $y(t)$ (en milliers) vérifie $y' = F(y)$. Voici la courbe de $F$.${fig}${quoi === 'lim' ? r`Au départ, $y(0) = ${y0}$. On admet que $y$ reste entre deux équilibres voisins, ou du même côté d'un équilibre. **Vers quelle valeur $y(t)$ tend-elle ?**` : r`**Quel est l'équilibre stable ?** Les solutions voisines s'en rapprochent, des deux côtés.`}`, answer: String(quoi === 'lim' ? but : nStable[0]), placeholder: 'Un entier',
+      hint1: r`Les équilibres sont les valeurs de $y$ où $F(y) = 0$. ${quoi === 'lim' ? r`Lis ensuite le signe de $F(${y0})$.` : 'Regarde le signe de $F$ de chaque côté.'}`, hint2: r`Si $F(y) > 0$, alors $y' > 0$ : la solution croît. Si $F(y) < 0$, elle décroît.`,
+      solution: r`Les équilibres sont les zéros de $F$ : $${z.join('$, $')}$.
+
+${quoi === 'lim' ? r`$F(${y0}) = ${y[y0]} ${y[y0] > 0 ? '>' : '<'} 0$ : la solution ${y[y0] > 0 ? 'croît' : 'décroît'} et se rapproche de l'équilibre voisin, $${but}$. Elle garde le même sens de variation, car $F$ ne change pas de signe entre $${Math.min(y0, but)}$ et $${Math.max(y0, but)}$. Donc $y(t) \to ${but}$.` : r`Autour de $${nStable[0]}$, $F$ est positive ${nStable[0] === 0 ? '' : 'à gauche (la solution croît) et '}négative à droite (la solution décroît) : les solutions se rapprochent de $${nStable[0]}$.
+
+Autour de l'autre équilibre, elles s'éloignent.`.replace(/est positive négative/, 'est négative').replace('Autour de l\'autre équilibre, elles s\'éloignent.', z.length > 2 ? 'Autour des autres équilibres, elles s\'éloignent.' : 'Autour de l\'autre équilibre, elles s\'éloignent.')}`
+    });
+  };
+const combiner06 = () => {
+    const p = rnd(2, 6) * pick([1, -1]), H = Math.random() < 0.4, eq = pick([r`y' + 2xy = \cos x`, r`y' + \dfrac{y}{x} = 3`, r`y' - 3y = x^2`, r`y'' + y' + 4y = e^t`, r`y'' + 9y = 2`]), k = H ? -p : 1 - p;
+    return exo({
+      title: 'Combiner deux solutions', skill: 'Utiliser la linéarité de l\'équation',
+      statement: r`$u$ et $v$ sont deux solutions distinctes de l'équation $(E)$ : $${eq}$.
+
+**Pour quelle valeur de $k$ la fonction $${co(p)}u + kv$ est-elle solution de ${H ? r`l'équation homogène $(H)$ associée` : r`$(E)$`} ?**`, answer: String(k), placeholder: 'Un entier',
+      hint1: r`Remplace l'inconnue par $${co(p)}u + kv$ dans le membre de gauche. Il est linéaire.`, hint2: r`Le membre de gauche devient $(${p} + k)$ fois le second membre de $(E)$. ${H ? 'Il doit être nul.' : 'Il doit être égal à ce second membre.'}`,
+      solution: r`On note $f$ le second membre de $(E)$. Le membre de gauche est linéaire : avec $${co(p)}u + kv$, il vaut $${co(p)}f + kf = (${p} + k)f$.
+
+${H ? r`Pour une solution de $(H)$, il faut $(${p} + k)f = 0$. Comme $f$ n'est pas nulle, $k = ${k}$.
+
+On retrouve un résultat du cours : la différence $u - v$ est solution de $(H)$, et tous ses multiples aussi.` : r`Pour une solution de $(E)$, il faut $(${p} + k)f = f$, donc $${p} + k = 1$ et $k = ${k}$.
+
+Attention : la somme $u + v$, elle, n'est pas solution de $(E)$.`}`
+    });
+  };
+const homogeneVariable06 = () => {
+    const n = rnd(1, 3), s = pick([1, -1]), x1 = pick([2, 3, 2]), q = rnd(1, 9), c = s > 0 ? q * x1 ** n : q, v = s > 0 ? q : q * x1 ** n;
+    return exo({
+      title: 'Coefficient en 1/x', skill: 'Résoudre une équation homogène à coefficient variable',
+      statement: r`Sur $]0 ; +\infty[$, une fonction $y$ vérifie $y' ${s > 0 ? '+' : '-'} \dfrac{${n}}{x}\,y = 0$ et $y(1) = ${c}$. **Calcule $y(${x1})$.**`, answer: String(v), placeholder: 'Un entier',
+      hint1: r`Les solutions sont $\lambda e^{-A(x)}$, avec $A$ une primitive de $x \mapsto ${s > 0 ? '' : '-'}\dfrac{${n}}{x}$.`, hint2: r`$A(x) = ${s > 0 ? '' : '-'}${n === 1 ? '' : n}\ln x$, et $e^{${s > 0 ? '-' : ''}${n === 1 ? '' : n}\ln x} = ${s > 0 ? r`\dfrac{1}{x${n > 1 ? `^${n}` : ''}}` : `x${n > 1 ? `^${n}` : ''}`}$.`,
+      solution: r`Une primitive de $${s > 0 ? '' : '-'}\dfrac{${n}}{x}$ sur $]0 ; +\infty[$ est $A(x) = ${s > 0 ? '' : '-'}${n === 1 ? '' : n}\ln x$.
+
+Donc $y(x) = \lambda e^{-A(x)} = ${s > 0 ? r`\dfrac{\lambda}{x${n > 1 ? `^${n}` : ''}}` : r`\lambda x${n > 1 ? `^${n}` : ''}`}$. La condition $y(1) = ${c}$ donne $\lambda = ${c}$.
+
+$y(${x1}) = ${s > 0 ? r`\dfrac{${c}}{${x1 ** n}}` : r`${c} \times ${x1 ** n}`} = ${v}$. C'est une fonction puissance, pas une exponentielle.`
+    });
+  };
+const euler06 = () => {
+    const [a, h, m] = pick([[1, 0.5, 1.5], [2, 0.5, 2], [4, 0.25, 2], [0.5, 1, 1.5], [1, 1, 2]]), y0 = m === 1.5 ? pick([16, 32, 48]) : pick([3, 5, 7, 10]), k = rnd(3, 4), u = [y0]; while (u.length <= k) u.push(u[u.length - 1] * m);
+    const M = rnd(Math.floor(u[k - 1]) + 1, Math.floor(u[k])), quoi = pick(['n', 't']);
+    return exo({
+      title: 'Programme : Euler jusqu\'à un seuil', skill: 'Exécuter la méthode d\'Euler avec une boucle while',
+      statement: `Ce programme approche, par la méthode d'Euler, la solution de $y' = ${co(a).replace('.', '{,}')}y$.${code(['def F(y):', `    return ${a === 1 ? 'y' : `${a} * y`}`, '', 'def euler(y, h, M):', '    n = 0', '    while y < M:', '        y = y + h * F(y)', '        n = n + 1', `    return ${quoi === 'n' ? 'n' : 'n * h'}`])}**Que renvoie \`euler(${y0}, ${h}, ${M})\` ?**${quoi === 't' ? DEC : ''}`, answer: txt(quoi === 'n' ? k : k * h), placeholder: 'Un nombre',
+      hint1: 'Calcule les valeurs successives de y, une par tour de boucle.', hint2: r`À chaque tour, $y$ devient $y + ${nb(h)} \times ${a === 1 ? '' : nb(a)}y = ${nb(m)}y$.`,
+      solution: r`À chaque tour, $y$ est multiplié par $1 + ${nb(a * h)} = ${nb(m)}$ :
+
+${u.map((x, i) => r`• après ${i} tour${i > 1 ? 's' : ''} : $y = ${nb(x)}$${x >= M ? r`, et $${nb(x)} \ge ${M}$ : la boucle s'arrête` : ''}`).join(' ;\n')}.
+
+${quoi === 'n' ? r`Le programme renvoie le nombre de pas, $${k}$.` : r`Le programme renvoie $n \times h = ${k} \times ${nb(h)} = ${nb(k * h)}$ : c'est l'instant où la valeur approchée atteint $${M}$.`}`
+    });
+  };
+const trigo06 = (tier) => {
+    const cs = pick(['cos', 'sin']); let p, q, w, b = 0, c = 0;
+    if (tier === 3) { p = rnd(1, 4); w = rnd(1, 3); q = w; } else do { w = rnd(1, 3); b = rnd(1, 3); c = rnd(1, 8); p = c - w * w; q = b * w; } while (!p || p * p + q * q > 60);
+    const k = pick([1, 1, 2]), F = k * (p * p + q * q), A = cs === 'cos' ? k * p : -k * q, B = cs === 'cos' ? k * q : k * p, wt = `${co(w)}t`, lhs = tier === 3 ? `y' + ${co(p)}y` : `y'' + ${co(b)}y' + ${co(c)}y`;
+    return exo({
+      title: 'Solution particulière sinusoïdale', skill: 'Identifier les coefficients d\'un cosinus et d\'un sinus',
+      statement: r`L'équation $${lhs} = ${F}\\${cs}(${wt})$ a une solution de la forme $A\cos(${wt}) + B\sin(${wt})$. **Donne le couple $(A ; B)$.**${COUPLE}`.replace(/\\\\(cos|sin)/g, '\\$1'), answer: `(${A} ; ${B})`, placeholder: '(A ; B)',
+      hint1: r`Dérive la forme proposée${tier === 3 ? '' : ' deux fois'}, puis remplace dans l'équation.`, hint2: r`Regroupe les cosinus et les sinus : tu obtiens un système de deux équations d'inconnues $A$ et $B$.`,
+      solution: tier === 3 ? r`$y' = -${co(w)}A\sin(${wt}) + ${co(w)}B\cos(${wt})$. En remplaçant :
+
+• coefficient de $\cos(${wt})$ : $${co(p)}A + ${co(w)}B = ${cs === 'cos' ? F : 0}$ ;
+• coefficient de $\sin(${wt})$ : $-${co(w)}A + ${co(p)}B = ${cs === 'cos' ? 0 : F}$.
+
+La résolution donne $A = ${A}$ et $B = ${B}$. **Contrôle.** $${p} \times ${par(A)} ${pm(w)} \times ${par(B)} = ${p * A + w * B}$.
+
+Il faut garder les deux termes, même si le second membre n'en contient qu'un.` : r`Avec $y = A\cos(${wt}) + B\sin(${wt})$, on a $y'' = -${w * w === 1 ? '' : w * w}y$ et $y' = -${co(w)}A\sin(${wt}) + ${co(w)}B\cos(${wt})$. En remplaçant :
+
+• coefficient de $\cos(${wt})$ : $${co(p)}A + ${co(q)}B = ${cs === 'cos' ? F : 0}$ ;
+• coefficient de $\sin(${wt})$ : $-${co(q)}A ${p < 0 ? '-' : '+'} ${co(Math.abs(p))}B = ${cs === 'cos' ? 0 : F}$.
+
+La résolution donne $A = ${A}$ et $B = ${B}$. **Contrôle.** $${p} \times ${par(A)} ${pm(q)} \times ${par(B)} = ${p * A + q * B}$.`
+    });
+  };
+const variation06 = () => {
+    const a = rnd(1, 4) * pick([1, -1]), n = rnd(1, 3), c = (n + 1) * rnd(1, 3), y0 = rnd(-3, 6, [0]), x1 = pick([1, 2]), K = c / (n + 1) * x1 ** (n + 1) + y0;
+    return exo({
+      title: 'Poser y = z(x)e^{−ax}', skill: 'Changer de fonction inconnue',
+      statement: r`Soit $y$ la solution de $y' ${a > 0 ? '+' : '-'} ${co(Math.abs(a))}y = ${c}x${n > 1 ? `^${n}` : ''}\,${ex06(-a)}$ telle que $y(0) = ${y0}$.
+
+On pose $y(x) = z(x)\,${ex06(-a)}$. Alors $y(${x1}) = K\,e^{${-a * x1}}$. **Calcule $K$.**`, answer: String(K), placeholder: 'Un entier',
+      hint1: r`Calcule $y'$ avec la formule du produit, puis remplace dans l'équation : les termes en $z$ se compensent.`, hint2: r`Il reste $z'(x) = ${c}x${n > 1 ? `^${n}` : ''}$, avec $z(0) = y(0) = ${y0}$. Et $K = z(${x1})$.`,
+      solution: r`$y' = (z' ${a > 0 ? '-' : '+'} ${co(Math.abs(a))}z)\,${ex06(-a)}$. L'équation devient $z'\,${ex06(-a)} = ${c}x${n > 1 ? `^${n}` : ''}\,${ex06(-a)}$, donc $z'(x) = ${c}x${n > 1 ? `^${n}` : ''}$.
+
+On intègre : $z(x) = ${co(c / (n + 1))}x^${n + 1} + C$, et $z(0) = y(0) = ${y0}$ donne $C = ${y0}$.
+
+$K = z(${x1}) = ${c / (n + 1) * x1 ** (n + 1)} ${pm(y0)} = ${K}$.
+
+Ici, chercher une solution de la forme $A\,${ex06(-a)}$ échouerait : cette fonction est déjà solution de l'équation homogène.`
+    });
+  };
+const peche06 = (tier) => {
+    let p, q, M; do { p = rnd(1, 6); q = rnd(p + 1, 10); M = pick([1, 2, 5, 10]); } while ((p * q) % M && M > 1 && tier === 3);
+    const S = p + q, [an, ad] = G.simplifyFraction(S, M), [cn, cd] = G.simplifyFraction(p * q, M);
+    return exo({
+      title: 'Population avec prélèvement constant', skill: 'Trouver les équilibres et leur stabilité',
+      statement: r`Une population de poissons $N(t)$ (en tonnes) vérifie $N' = ${an === 1 && ad === 1 ? '' : fr(an, ad)}N - ${M === 1 ? '' : fr(1, M)}N^2 - ${fr(cn, cd)}$. Le dernier terme est un prélèvement constant.
+
+**Donne le couple (équilibre instable ; équilibre stable).**${COUPLE}`, answer: `(${p} ; ${q})`, placeholder: '(instable ; stable)',
+      hint1: r`Les équilibres annulent le second membre : c'est une équation du second degré.`, hint2: r`${M === 1 ? 'Résous' : `Multiplie par $${M}$, puis résous`} $N^2 - ${S}N + ${p * q} = 0$. Étudie ensuite le signe du second membre.`,
+      solution: r`Les équilibres vérifient $N^2 - ${S}N + ${p * q} = 0$${M === 1 ? '' : ` (on a multiplié par $-${M}$)`}. $\Delta = ${S * S - 4 * p * q} = ${q - p}^2$ : les racines sont $${p}$ et $${q}$.
+
+Le second membre s'écrit $-${M === 1 ? '' : fr(1, M)}(N - ${p})(N - ${q})$ : il est positif entre $${p}$ et $${q}$, négatif à l'extérieur.
+
+• Près de $${q}$ : croissance en dessous, décroissance au-dessus. L'équilibre est **stable**.
+• Près de $${p}$ : c'est l'inverse, l'équilibre est **instable**. Si la population passe sous $${p}$ tonne${p > 1 ? 's' : ''}, elle s'effondre.`
+    });
+  };
+const perfusion06 = () => {
+    const [pc, n] = pick([[50, 1], [70, 2], [75, 2], [80, 3], [87, 3], [90, 4], [95, 5], [96, 5], [97, 6], [98, 6], [99, 7]]), T = pick([2, 3, 4, 5, 6, 8, 12]), d = pick(['n', 'h']);
+    return exo({
+      title: 'Perfusion : temps pour atteindre le plateau', skill: 'Exploiter la solution de y\' + ky = d avec une demi-vie',
+      statement: r`Un animal reçoit un médicament par perfusion à débit constant. La concentration vérifie $C' + kC = d$ et $C(0) = 0$, avec $k = \dfrac{\ln 2}{${T}}$ ($t$ en heures).
+
+**Quel est le plus petit nombre entier de ${d === 'n' ? r`demi-vies (périodes de $${T}$ h)` : r`périodes de $${T}$ h`} au bout duquel $C$ atteint au moins $${pc}\,\%$ de sa valeur limite ?**`, answer: String(n), placeholder: 'Un entier',
+      hint1: r`Résous l'équation : la valeur limite est $\dfrac{d}{k}$.`, hint2: r`$C(t) = \dfrac{d}{k}\left(1 - e^{-kt}\right)$, et $e^{-k \times ${T}n} = \dfrac{1}{2^n}$.`,
+      solution: r`La solution est $C(t) = \dfrac{d}{k}(1 - e^{-kt})$, et elle tend vers $\dfrac{d}{k}$.
+
+Au bout de $n$ périodes, $t = ${T}n$ et $e^{-kt} = e^{-n\ln 2} = \dfrac{1}{2^n}$. La fraction atteinte est donc $1 - \dfrac{1}{2^n}$.
+
+On veut $\dfrac{1}{2^n} \le ${nb((100 - pc) / 100)}$. ${n > 1 ? r`Pour $n = ${n - 1}$, $\dfrac{1}{${2 ** (n - 1)}} ${1 / 2 ** (n - 1) > (100 - pc) / 100 ? '>' : r`\le`} ${nb((100 - pc) / 100)}$ : c'est insuffisant. ` : ''}Pour $n = ${n}$, $\dfrac{1}{${2 ** n}} \le ${nb((100 - pc) / 100)}$ : la réponse est $${n}$, soit $${n * T}$ h.
+
+Ce nombre ne dépend pas du débit $d$ : augmenter le débit élève le plateau, sans l'atteindre plus vite.`
+    });
+  };
+const compartiments06 = () => {
+    let a, b; do { a = rnd(1, 5); b = rnd(1, 6); } while (a === b); const X = Math.abs(b - a) * rnd(1, 8), K = X * a / (b - a);
+    return exo({
+      title: 'De l\'intestin au sang : deux compartiments', skill: 'Enchaîner deux équations différentielles',
+      statement: r`Une dose de $${X}$ mg passe de l'intestin au sang. Les quantités $x(t)$ (intestin) et $y(t)$ (sang) vérifient :
+
+$x' = -${co(a)}x$ avec $x(0) = ${X}$, et $y' = ${co(a)}x - ${co(b)}y$ avec $y(0) = 0$.
+
+Alors $y(t) = K\left(${ex06(-a, 't')} - ${ex06(-b, 't')}\right)$. **Calcule $K$.**`, answer: String(K), placeholder: 'Un entier',
+      hint1: r`Résous d'abord la première équation, puis remplace $x$ dans la seconde.`, hint2: r`$y' + ${co(b)}y = ${X * a}${ex06(-a, 't')}$. Cherche une solution particulière $A${ex06(-a, 't')}$.`,
+      solution: r`**Intestin.** $x(t) = ${X}${ex06(-a, 't')}$.
+
+**Sang.** $y' + ${co(b)}y = ${X * a}${ex06(-a, 't')}$. Avec $y_p = A${ex06(-a, 't')}$ : $(-${a} + ${b})A = ${X * a}$, donc $A = ${K}$.
+
+Les solutions sont $y(t) = ${co(K)}${ex06(-a, 't')} + \lambda ${ex06(-b, 't')}$, et $y(0) = 0$ donne $\lambda = ${-K}$. Donc $K = ${K}$.
+
+${K < 0 ? r`$K$ est négatif, mais la parenthèse l'est aussi pour $t > 0$, car $${b} < ${a}$ : la quantité $y(t)$ est bien positive.` : r`Pour $t > 0$, la parenthèse est positive, car $${a} < ${b}$ : la quantité $y(t)$ est bien positive.`}`
+    });
+  };
+const VRAI06 = [
+    [r`La différence de deux solutions de $y' + a(x)y = f(x)$ est solution de $y' + a(x)y = 0$.`, r`Le second membre disparaît dans la soustraction.`],
+    [r`Si une solution de $y' = 3y$ s'annule en un point, elle est nulle partout.`, r`Les solutions sont $\lambda e^{3x}$ : si l'une s'annule, alors $\lambda = 0$.`],
+    [r`Si $F(c) = 0$, la fonction constante égale à $c$ est solution de $y' = F(y)$.`, r`Sa dérivée est nulle, et $F(c) = 0$ : l'égalité est vérifiée.`],
+    [r`Si $a > 0$, toutes les solutions de $y' + ay = b$ tendent vers $\dfrac{b}{a}$ en $+\infty$.`, r`Elles s'écrivent $\dfrac{b}{a} + \lambda e^{-ax}$, et l'exponentielle tend vers $0$.`],
+    [r`Si l'équation caractéristique a pour racines $-1 \pm 3i$, toutes les solutions de l'équation homogène tendent vers $0$ en $+\infty$.`, r`Elles s'écrivent $e^{-t}(\lambda\cos 3t + \mu\sin 3t)$ : la parenthèse est bornée.`],
+    [r`Dans le modèle logistique, une population qui part de $N(0) = K$ reste constante.`, r`$K$ est un équilibre : le second membre s'y annule.`]
+  ];
+const FAUX06 = [
+    [r`La somme de deux solutions de $y' + y = 1$ est solution de $y' + y = 1$.`, r`La somme vérifie $y' + y = 2$. C'est vrai seulement pour une équation homogène.`],
+    [r`Les solutions de $y' + 3y = 0$ sont les fonctions $x \mapsto \lambda e^{3x}$.`, r`Le signe est faux : ce sont les fonctions $\lambda e^{-3x}$.`],
+    [r`Les solutions de $y'' + 4y = 0$ sont les fonctions $t \mapsto \lambda e^{2t} + \mu e^{-2t}$.`, r`L'équation caractéristique $r^2 + 4 = 0$ a pour racines $\pm 2i$ : les solutions sont $\lambda\cos 2t + \mu\sin 2t$.`],
+    [r`Tout équilibre d'une équation $y' = F(y)$ est stable.`, r`Pour $y' = y$, l'équilibre $0$ est instable : les autres solutions s'en éloignent.`],
+    [r`Dans le modèle logistique avec $0 < N(0) < K$, la population atteint la valeur $K$ au bout d'un temps fini.`, r`Elle s'en approche sans jamais l'atteindre : $N(t) \to K$ quand $t \to +\infty$.`],
+    [r`La méthode d'Euler donne la valeur exacte de la solution dès que le pas est inférieur à $0{,}1$.`, r`Elle donne une valeur approchée. Pour $y' = y$, elle remplace $e^h$ par $1 + h$.`]
+  ];
+const juger06 = () => juger({
+    titre: 'Équations différentielles : juger des affirmations', competence: 'Vérifier des propriétés des solutions', sujet: r`Pour chaque affirmation, reviens à la forme des solutions.`,
+    vrais: VRAI06, faux: FAUX06, indice: 'Remplace la fonction proposée dans l\'équation : c\'est la vérification la plus sûre.', indice2: r`$y' + ay = 0$ a pour solutions $\lambda e^{-ax}$.`
+  });
+const ordre06 = () => pick([
+    () => { const a = rnd(2, 6); return preuve({
+      titre: 'toutes les solutions de y\' + ay = 0', sujet: r`On veut démontrer que les solutions de $(H) : y' + ${a}y = 0$ sur $\mathbb{R}$ sont exactement les fonctions $x \mapsto \lambda e^{-${a}x}$.`,
+      etapes: [
+        r`Soit $y$ une fonction dérivable sur $\mathbb{R}$. On pose $z(x) = y(x)\,e^{${a}x}$.`,
+        r`On dérive ce produit : $z'(x) = (y'(x) + ${a}y(x))\,e^{${a}x}$.`,
+        r`L'exponentielle ne s'annule jamais. Donc $y$ est solution de $(H)$ si et seulement si $z'$ est nulle.`,
+        r`Sur l'intervalle $\mathbb{R}$, cela équivaut à : $z$ est constante, égale à un réel $\lambda$.`,
+        r`En revenant à $y$, on obtient $y(x) = z(x)\,e^{-${a}x} = \lambda e^{-${a}x}$.`
+      ],
+      retenir: r`On travaille par équivalences : on obtient d'un coup que ces fonctions sont solutions et qu'il n'y en a pas d'autre.`
+    }); },
+    () => preuve({
+      titre: 'la structure des solutions', sujet: r`$y_p$ est une solution de $(E) : y' + a(x)y = f(x)$. On veut démontrer que toute solution de $(E)$ est la somme de $y_p$ et d'une solution de l'équation homogène $(H)$.`,
+      etapes: [
+        r`Soit $y$ une solution quelconque de $(E)$. On pose $h = y - y_p$.`,
+        r`On calcule $h' + a(x)h = (y' + a(x)y) - (y_p' + a(x)y_p)$.`,
+        r`Les deux parenthèses sont égales à $f(x)$, car $y$ et $y_p$ sont solutions de $(E)$ : leur différence est nulle.`,
+        r`Donc $h$ est solution de $(H)$, et $y = y_p + h$ a bien la forme annoncée.`
+      ],
+      retenir: r`Une seule solution particulière suffit, quelle que soit la façon de la trouver.`
+    }),
+    () => preuve({
+      titre: 'résoudre le modèle logistique', sujet: r`Une population $N$ vérifie $N' = N(1 - N)$, avec $N(0) = \dfrac{1}{4}$. On admet que $N$ ne s'annule pas. On cherche $N(t)$ et sa limite en $+\infty$.`,
+      etapes: [
+        r`$N$ ne s'annule pas, donc on peut poser $z = \dfrac{1}{N}$. Alors $z' = -\dfrac{N'}{N^2}$.`,
+        r`On remplace $N'$ par $N(1 - N)$ : on obtient $z' = -\dfrac{1}{N} + 1$, c'est-à-dire $z' = -z + 1$.`,
+        r`Cette équation est linéaire. Ses solutions sont $z(t) = 1 + \lambda e^{-t}$.`,
+        r`La condition $z(0) = \dfrac{1}{N(0)} = 4$ donne $\lambda = 3$.`,
+        r`On revient à la population : $N(t) = \dfrac{1}{1 + 3e^{-t}}$, qui tend vers $1$.`
+      ],
+      retenir: r`Le changement de fonction $z = \dfrac{1}{N}$ transforme une équation non linéaire en équation linéaire. L'énoncé le donne toujours.`
+    })
+  ])();
+const erreurEDO06 = () => {
+    const a = rnd(2, 5), c = rnd(-5, 5, [0]), b = -a * c, y0 = c + rnd(-6, 7, [0, -c]), faux = pick([1, 2, 3, 4]);
+    const c1 = faux === 2 ? -c : c, l = faux === 3 ? y0 : y0 - c1, e = faux === 1 ? -a : a, cf = faux === 4 ? -c1 : c1;
+    return G._errorQuestion({
+      sujet: 'équation d\'ordre 1 avec condition initiale', competence: 'Contrôler la résolution d\'une équation différentielle',
+      intro: r`Un étudiant résout $y' = ${a}y ${pm(b)}$, avec $y(0) = ${y0}$.`,
+      lignes: [r`Les solutions de l'équation homogène sont $\lambda ${ex06(e)}$.`, r`La fonction constante égale à $${c1}$ est une solution particulière.`, r`La condition initiale donne $\lambda = ${l}$.`, r`La solution est $y(x) = ${co(l)}${ex06(e)} ${pm(cf)}$.`],
+      fausse: faux, pourquoi: { 1: r`L'équation homogène est $y' = ${a}y$, soit $y' - ${a}y = 0$ : l'exponentielle est $${ex06(a)}$.`, 2: r`Une constante $c$ est solution si $0 = ${a}c ${pm(b)}$, donc $c = ${c}$.`, 3: r`La condition s'applique à la solution complète : $\lambda ${pm(c)} = ${y0}$, donc $\lambda = ${y0 - c}$.`, 4: r`On ajoute la solution particulière $${c}$, avec son signe. En $0$, la formule de l'étudiant ne redonne pas $${y0}$.` }[faux],
+      correction: r`$y(x) = \lambda ${ex06(a)} ${pm(c)}$ et $\lambda = ${y0 - c}$, donc $y(x) = ${co(y0 - c)}${ex06(a)} ${pm(c)}$. On vérifie $y(0) = ${y0}$.`,
+      indice: r`Vérifie d'abord chaque fonction en la remplaçant dans l'équation.`, indice2: r`Solution générale : solution particulière, plus $\lambda e^{${a}x}$. La condition initiale vient en dernier.`
+    }, 'veto-06', 3);
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+'complement_veto-06'(tier) {
+      return tire(tier, { 1: [retrouverEquation06, penteSolution06, demiVie06, figureEquilibre06], 2: [figureEquilibre06, combiner06, homogeneVariable06, euler06, juger06], 3: [trigo06, variation06, peche06, juger06, ordre06, erreurEDO06], 4: [perfusion06, compartiments06, trigo06, ordre06] });
+    }
+});
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["veto-06"] = "7f5dd9";

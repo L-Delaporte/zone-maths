@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/complementsSante.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 gen_TA7(tier) {
     const xq = this._lyX('TA7', tier, [2, 3, 2, 2][tier - 1]); if (xq) return xq;
@@ -440,4 +440,179 @@ Object.keys(SOURCES).forEach((id) => {
   });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["sante-11"] = "01936e";
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const r = String.raw;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const melange = (list) => G.shuffle(list);
+const arr = (x, d = 0) => G.roundNum(Math.sign(x) * Math.round(Math.abs(x) * 10 ** d + 1e-7) / 10 ** d, 8);
+const nb = (v) => { const x = G.roundNum(v, 8), [e, f] = String(Math.abs(x)).split('.'); return (x < 0 ? '-' : '') + e.replace(/\B(?=(\d{3})+(?!\d))/g, '\\,') + (f ? `{,}${f}` : ''); };
+const txt = (x) => String(G.roundNum(x, 8)).replace('.', ',');
+const eg = (x, d = 2) => (Math.abs(arr(x, d) - x) < 1e-9 ? '= ' : r`\approx `) + nb(arr(x, d));
+const ARR = ['à l\'unité', 'au dixième', 'au centième', 'au millième'];
+const s = (n) => (n >= 2 ? 's' : '');
+const ex = (title, skill, statement, answer, hint1, hint2, solution, plus) => Object.assign({ type: 'exact', title, skill, statement, answer: typeof answer === 'number' ? txt(answer) : answer, placeholder: 'Un nombre', hint1, hint2, solution }, plus);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])(tier) : null);
+const P = (t, v, p) => ({ t, v, p });
+const Ct = (dire, juste, faux, p) => { const f = faux.filter((x) => x !== juste), v = !f.length || Math.random() < 0.5; return { t: dire(v ? juste : pick(f)), v, p }; };
+const C = (dire, juste, faux, p) => Ct(dire, nb(juste), faux.filter(Number.isFinite).map(nb), p);
+const juger = (titre, competence, sujet, faire, indice, indice2, n = 5) => {
+    let l, i = 0;
+    do l = melange(faire()).slice(0, n); while (++i < 60 && (!l.some((x) => x.v) || l.every((x) => x.v)));
+    return G._multiQuestion({ titre, competence, sujet, propositions: l, indice, indice2 });
+  };
+const travail = (o) => {
+    const calc = (err) => o.etapes.reduce((v, e, i) => v.concat(i === err ? e.faux(v) : e.juste(v)), []), fin = (err) => calc(err).pop();
+    const ks = o.etapes.map((e, i) => (e.faux ? i : -1)).filter((i) => i >= 0), utiles = ks.filter((i) => txt(fin(i)) !== txt(fin(-1)));
+    if (!utiles.length) o.corriger = false;
+    const k = pick(o.corriger ? utiles : ks);
+    const dits = calc(k), bons = calc(-1), der = bons[bons.length - 1];
+    return Object.assign({
+      type: 'exact', title: `${o.corriger ? 'Corriger' : 'Trouver'} l'erreur : ${o.sujet}`, skill: 'Repérer et corriger une erreur',
+      statement: `${o.intro}\n\n${o.etapes.map((e, i) => `**Ligne ${i + 1}** : ${e.dire(dits, i === k)}`).join('\n\n')}\n\n${o.corriger ? `Une des lignes est fausse. ${o.corriger}` : 'Une des lignes est fausse, et les suivantes utilisent son résultat. Quelle est la **première ligne fausse** ?\n\n*Écrire seulement son numéro.*'}`,
+      hint1: o.indice, hint2: o.indice2,
+      solution: `La première ligne fausse est la **ligne ${k + 1}**. ${o.etapes[k].pourquoi}\n\n**Calcul corrigé.**\n\n${o.etapes.map((e, i) => `• ${e.dire(bons, false)}`).join('\n\n')}${o.controle ? `\n\n**Contrôle.** ${o.controle}` : ''}`
+    }, o.corriger ? { answer: txt(der), placeholder: 'Le résultat juste' } : { answer: String(k + 1), acceptedAnswers: [`ligne ${k + 1}`], placeholder: 'Numéro de la ligne' });
+  };
+const R1 = (v) => Math.round(v * 10) / 10;
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLEU = 'var(--fig-bleu, #2563eb)', ROUGE = 'var(--fig-rouge, #dc2626)';
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="width:100%; max-width:${w}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, t, o = {}) => `<text x="${R1(x)}" y="${R1(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 13}" fill="${o.c || INK}">${t}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R1(x1)}" y1="${R1(y1)}" x2="${R1(x2)}" y2="${R1(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 1.5}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const dot = (x, y, c = BLEU) => `<circle cx="${R1(x)}" cy="${R1(y)}" r="4" fill="${c}"/>`;
+const dec = (v) => String(G.roundNum(v, 6)).replace('.', ',');
+const repere = (xm, px, ym, py, nomX, nomY) => {
+    const w = 440, h = 270, X = (x) => 50 + x / xm * 370, Y = (y) => 225 - y / ym * 195;
+    let b = '';
+    for (let i = 0; i <= Math.round(xm / px); i++) b += L(X(i * px), Y(0), X(i * px), Y(ym), { c: SOFT, w: 0.5 }) + T(X(i * px), Y(0) + 17, dec(i * px), { c: SOFT });
+    for (let i = 0; i <= Math.round(ym / py); i++) b += L(X(0), Y(i * py), X(xm), Y(i * py), { c: SOFT, w: 0.5 }) + T(X(0) - 6, Y(i * py) + 4.5, dec(i * py), { a: 'end', c: SOFT });
+    b += L(X(0), Y(0), X(xm), Y(0)) + L(X(0), Y(0), X(0), Y(ym)) + T(X(xm), Y(0) + 36, nomX, { a: 'end' }) + T(X(0) - 40, 16, nomY, { a: 'start' });
+    return { X, Y, b, w, h };
+  };
+const courbe = (g, f, a, b, c = BLEU) => { const p = []; for (let i = 0; i <= 80; i++) { const x = a + (b - a) * i / 80; p.push(`${i ? 'L' : 'M'}${R1(g.X(x))},${R1(g.Y(f(x)))}`); } return `<path d="${p.join(' ')}" fill="none" stroke="${c}" stroke-width="2.4"/>`; };
+const surdosage = () => {
+    const p = pick([25, 50, 75, 100, 125, 150, 250]), f = pick([10, 100, 1000]);
+    return ex('Repérer un surdosage', 'Comparer deux doses écrites dans des unités différentes',
+      `Une prescription indique $${p}$ **microgrammes** de médicament A. La dose préparée est de $${nb(p * f / 1000)}$ **mg**.\n\n**Par combien la dose prescrite a-t-elle été multipliée ?**`, f,
+      'Écris les deux doses dans la même unité avant de les comparer.', '$1$ mg $= 1\\,000$ µg. Le facteur est la dose préparée divisée par la dose prescrite.',
+      `Dose préparée : $${nb(p * f / 1000)}$ mg $= ${nb(p * f)}$ µg.\n\n$\\dfrac{${nb(p * f)}}{${p}} = ${nb(f)}$ : la dose préparée est $${nb(f)}$ fois trop forte.\n\n**Contrôle.** $${p}$ µg s'écrit $${nb(p / 1000)}$ mg : une virgule mal placée suffit à provoquer cette erreur. C'est pourquoi on écrit « microgrammes » en toutes lettres.`, { placeholder: 'Un entier' });
+  };
+const clair = (x, d) => Math.abs(Math.abs(x) * 10 ** d % 1 - 0.5) > 0.03;
+const calc = (d) => `\n\n*Calculatrice utile. Arrondir ${ARR[d]}.*`;
+const cinq = (dep, pas) => { let x = dep + pas * rnd(0, 2); return [0, 1, 2, 3, 4].map((i) => (x += i ? pas * rnd(1, 3) : 0)); };
+const tableau = (a, la, b, lb) => `| ${la} | ${a.map((x) => `$${x}$`).join(' | ')} |\n|${' --- |'.repeat(a.length + 1)}\n| ${lb} | ${b.map((x) => `$${x}$`).join(' | ')} |`;
+const unTrapeze = () => {
+    const h = pick([0.5, 1, 2, 3, 4, 6]), a = rnd(4, 30), b = rnd(1, 29);
+    if (a === b) return unTrapeze();
+    const t = rnd(1, 6), v = (a + b) / 2 * h;
+    return ex('Aire d\'un seul trapèze', 'Calculer l\'aire d\'un trapèze', `À $t = ${t}$ h, la concentration d'un médicament est de $${a}$ mg/L ; à $t = ${nb(t + h)}$ h, elle est de $${b}$ mg/L.\n\n**Quelle est l'aire du trapèze correspondant, en mg·h/L ?**`, v,
+      'Les deux concentrations sont les bases du trapèze ; sa hauteur est une durée.', 'Aire $=$ moyenne des deux bases $\\times$ hauteur.',
+      `Durée : $${nb(t + h)} - ${t} = ${nb(h)}$ h. Moyenne des deux concentrations : $\\dfrac{${a} + ${b}}{2} = ${nb((a + b) / 2)}$ mg/L.\n\nAire : $${nb((a + b) / 2)} \\times ${nb(h)} = ${nb(v)}$ mg·h/L.`);
+  };
+const aucC0k = () => {
+    let C0, k; do { C0 = pick([4, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30, 40]); k = pick([0.1, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6]); } while (arr(C0 / k, 1) !== G.roundNum(C0 / k, 8));
+    return ex('Aire totale d\'une élimination exponentielle', 'Utiliser la formule $\\dfrac{C_0}{k}$', `Après une injection intraveineuse, $C(t) = ${C0}\\,e^{-${nb(k)}t}$ (en mg/L, $t$ en heures).\n\n**Quelle est l'aire totale sous la courbe, de $0$ à l'infini, en mg·h/L ?**`, C0 / k,
+      'Repère $C_0$ et $k$ dans l\'expression de $C(t)$.', 'Pour $C(t) = C_0\\,e^{-kt}$, l\'aire totale est $\\dfrac{C_0}{k}$.',
+      `$C_0 = ${C0}$ et $k = ${nb(k)}$ : $\\text{AUC} = \\dfrac{${C0}}{${nb(k)}} = ${nb(C0 / k)}$ mg·h/L.\n\nLe signe « moins » appartient à l'exposant : $k$ est positif, et l'aire aussi.`);
+  };
+const bioF = () => {
+    const F = pick([20, 25, 30, 40, 50, 60, 65, 70, 75, 80, 90]), I = 20 * rnd(2, 15), O = I * F / 100;
+    return ex('Biodisponibilité à dose égale', 'Comparer deux aires', `La même dose de médicament A donne une aire sous la courbe de $${I}$ mg·h/L par voie intraveineuse et de $${nb(O)}$ mg·h/L par voie orale.\n\n**Quelle est la biodisponibilité par voie orale, en pourcentage ?**`, F,
+      'La voie intraveineuse est la référence : toute la dose arrive dans le sang.', '$F = \\dfrac{\\text{AUC}_{\\text{orale}}}{\\text{AUC}_{\\text{IV}}}$ à dose égale.',
+      `$F = \\dfrac{${nb(O)}}{${I}} = ${nb(F / 100)}$, soit $${F}$ %.\n\nUne biodisponibilité ne peut pas dépasser $100$ % : si tu trouves plus, le quotient est inversé.`);
+  };
+const aireBrisee = () => {
+    let t, c, u, S; do { u = pick([1, 2, 5]); t = [0, 1, 2, 4, 8].map((x) => x); c = [0, rnd(2, 6), rnd(5, 8), rnd(3, 6), rnd(1, 2)].map((x) => x * u); S = 0; for (let i = 1; i < 5; i++) S += (c[i] + c[i - 1]) / 2 * (t[i] - t[i - 1]); } while (c[2] <= c[1] || c[3] >= c[2]);
+    const g = repere(8, 1, 8 * u, u, 't (h)', 'C (mg/L)');
+    return ex('Aire sous une ligne brisée', 'Appliquer la méthode des trapèzes sur une figure', `On a relié par des segments cinq mesures de concentration.${svg(g.w, g.h, `Ligne brisée passant par les points ${t.map((x, i) => `(${x} ; ${c[i]})`).join(', ')}. Le temps est en heures, la concentration en mg/L.`, g.b + `<path d="M${g.X(0)},${g.Y(0)} ${t.map((x, i) => `L${R1(g.X(x))},${R1(g.Y(c[i]))}`).join(' ')} L${g.X(8)},${g.Y(0)} Z" fill="${BLEU}" fill-opacity="0.15"/><path d="${t.map((x, i) => `${i ? 'L' : 'M'}${R1(g.X(x))},${R1(g.Y(c[i]))}`).join(' ')}" fill="none" stroke="${BLEU}" stroke-width="2.4"/>` + t.map((x, i) => dot(g.X(x), g.Y(c[i]))).join(''))}**Quelle est l'aire sous cette ligne entre $0$ et $8$ h, en mg·h/L ?**`, S,
+      'Découpe la figure en quatre morceaux, un par segment. Les durées ne sont pas toutes égales.', 'Pour chaque morceau : moyenne des deux concentrations $\\times$ durée.',
+      `${t.slice(1).map((x, i) => `De $${t[i]}$ à $${x}$ h : $\\dfrac{${c[i]} + ${c[i + 1]}}{2} \\times ${x - t[i]} = ${nb((c[i] + c[i + 1]) / 2 * (x - t[i]))}$.`).join('\n\n')}\n\nTotal : $${nb(S)}$ mg·h/L.`);
+  };
+const clairance = () => {
+    let D, A; do { D = pick([100, 200, 250, 300, 400, 500, 600, 800, 1000]); A = pick([20, 25, 40, 50, 80, 100, 125, 160, 200]); } while (arr(D / A, 2) !== G.roundNum(D / A, 8) || D / A > 25 || D / A < 1);
+    return ex('Clairance après une injection', 'Relier dose, aire et clairance', `Une injection intraveineuse de $${nb(D)}$ mg de médicament A donne une aire sous la courbe de $${A}$ mg·h/L.\n\n**Quelle est la clairance, en L/h ?**`, D / A,
+      'La clairance est un volume par unité de temps : quelle division donne des L/h ?', '$CL = \\dfrac{\\text{Dose}}{\\text{AUC}}$.',
+      `$CL = \\dfrac{${nb(D)}}{${A}} = ${nb(D / A)}$ L/h.\n\n**Unités.** mg divisés par mg·h/L donnent bien des L/h : chaque heure, l'équivalent de $${nb(D / A)}$ L de sang est débarrassé du médicament.`);
+  };
+const jugerAUC = (tier) => {
+    let C0, k, D; do { C0 = pick([5, 8, 10, 12, 16, 20]); k = pick([0.1, 0.2, 0.25, 0.4, 0.5]); D = pick([100, 200, 400, 500]); } while (arr(C0 / k, 1) !== G.roundNum(C0 / k, 8) || arr(D * k / C0, 2) !== G.roundNum(D * k / C0, 8));
+    const A = C0 / k, T = arr(Math.log(2) / k, 1);
+    return juger('Aire sous la courbe : juger des affirmations', 'Interpréter une aire sous la courbe', `Après l'injection intraveineuse de $${D}$ mg de médicament A, $C(t) = ${C0}\\,e^{-${nb(k)}t}$ (en mg/L, $t$ en heures).`,
+      () => [
+        C((y) => `L'aire totale sous la courbe est de $${y}$ mg·h/L.`, A, [C0 * k, D / C0], `$\\dfrac{C_0}{k} = \\dfrac{${C0}}{${nb(k)}} = ${nb(A)}$.`),
+        C((y) => `La clairance est de $${y}$ L/h.`, D / A, [A / D, D / C0], `$\\dfrac{\\text{Dose}}{\\text{AUC}} = \\dfrac{${D}}{${nb(A)}} = ${nb(D / A)}$.`),
+        P('Si on double la dose, l\'aire totale double.', true, '$C_0$ double et $k$ ne change pas : $\\dfrac{C_0}{k}$ double.'),
+        P('Si on double la dose, la clairance double.', false, 'La dose et l\'aire doublent toutes les deux : leur quotient ne change pas.'),
+        P(`Entre $0$ et une demi-vie (environ $${nb(T)}$ h), on a la moitié de l'aire totale.`, true, 'L\'aire de $0$ à $T$ est $\\dfrac{C_0}{k}\\left(1 - e^{-kT}\\right)$, et $e^{-kT} = \\dfrac{1}{2}$.'),
+        P('La courbe ne touche jamais l\'axe, donc l\'aire totale est infinie.', false, `L'aire jusqu'à l'instant $T$ tend vers une limite finie, $${nb(A)}$.`),
+        P('Une élimination plus rapide, avec la même concentration initiale, donne une aire plus petite.', true, 'Si $k$ augmente, $\\dfrac{C_0}{k}$ diminue.')
+      ], 'Calcule d\'abord $\\dfrac{C_0}{k}$.', '$\\text{AUC} = \\dfrac{C_0}{k}$ et $CL = \\dfrac{\\text{Dose}}{\\text{AUC}}$.', tier === 2 ? 4 : 5);
+  };
+const chaineTrap = () => {
+    let t, c, a; do { t = [0, pick([1, 2]), pick([4, 5]), pick([8, 10])]; c = [2 * rnd(8, 15), 2 * rnd(5, 9), 2 * rnd(2, 5), 2 * rnd(1, 2)]; a = [1, 2, 3].map((i) => (c[i] + c[i - 1]) / 2 * (t[i] - t[i - 1])); } while (c[1] >= c[0] || c[2] >= c[1] || c[3] >= c[2]);
+    const li = (i) => ({
+      juste: () => a[i - 1], faux: i === 1 ? undefined : i === 2 ? () => (c[1] + c[2]) / 2 * t[2] : () => (c[2] + c[3]) * (t[3] - t[2]),
+      dire: (v, f) => (i === 2 && f ? `de $${t[1]}$ à $${t[2]}$ h : $${(c[1] + c[2]) / 2} \\times ${t[2]} = ${nb(v[1])}$` : i === 3 && f ? `de $${t[2]}$ à $${t[3]}$ h : $(${c[2]} + ${c[3]}) \\times ${t[3] - t[2]} = ${nb(v[2])}$` : `de $${t[i - 1]}$ à $${t[i]}$ h : $${(c[i] + c[i - 1]) / 2} \\times ${t[i] - t[i - 1]} = ${nb(v[i - 1])}$`),
+      pourquoi: i === 2 ? `La hauteur du trapèze est la **durée** entre les deux mesures, $${t[2]} - ${t[1]} = ${t[2] - t[1]}$ h, et non l'instant $${t[2]}$.` : `Il faut la **moyenne** des deux concentrations, donc diviser leur somme par $2$.`
+    });
+    return travail({
+      sujet: 'méthode des trapèzes', corriger: Math.random() < 0.5 && '**Quelle est la bonne aire, en mg·h/L ?**',
+      intro: `${tableau(t, 'Temps (h)', c, 'Concentration (mg/L)')}\n\nOn calcule l'aire sous la courbe par la méthode des trapèzes : concentration moyenne $\\times$ durée.`,
+      etapes: [li(1), li(2), li(3), { juste: (v) => v[0] + v[1] + v[2], dire: (v) => `aire totale : $${nb(v[0])} + ${nb(v[1])} + ${nb(v[2])} = ${nb(v[3])}$` }],
+      indice: 'Contrôle, à chaque ligne, la moyenne des concentrations puis la durée.', indice2: 'Aire d\'un trapèze : $\\dfrac{C_1 + C_2}{2} \\times (t_2 - t_1)$.',
+      controle: `L'aire doit être inférieure à celle du rectangle de hauteur $${c[0]}$ et de longueur $${t[3]}$, soit $${c[0] * t[3]}$ mg·h/L.`
+    });
+  };
+const aucPartielle = () => {
+    let C0, k, T0, v; do { C0 = pick([5, 8, 10, 12, 15, 20, 30]); k = pick([0.1, 0.15, 0.2, 0.3, 0.4]); T0 = pick([2, 3, 4, 6, 8]); v = C0 / k * (1 - Math.exp(-k * T0)); } while (!clair(v, 1));
+    return ex('Aire sous la courbe jusqu\'à un instant', 'Calculer une intégrale d\'exponentielle', `Après une injection, $C(t) = ${C0}\\,e^{-${nb(k)}t}$ (en mg/L, $t$ en heures).\n\n**Calcule l'aire sous la courbe entre $0$ et $${T0}$ h, en mg·h/L.**${calc(1)}`, arr(v, 1),
+      'Cherche une primitive de $C$.', `Une primitive de $e^{-kt}$ est $-\\dfrac{1}{k}e^{-kt}$.`,
+      `$\\displaystyle\\int_0^{${T0}} ${C0}\\,e^{-${nb(k)}t}\\,dt = \\left[-\\dfrac{${C0}}{${nb(k)}}\\,e^{-${nb(k)}t}\\right]_0^{${T0}} = \\dfrac{${C0}}{${nb(k)}}\\left(1 - e^{-${nb(k * T0)}}\\right) \\approx ${nb(arr(v, 1))}$ mg·h/L.\n\n**Contrôle.** L'aire totale est $\\dfrac{${C0}}{${nb(k)}} ${eg(C0 / k, 1)}$ : on en a déjà environ $${arr((1 - Math.exp(-k * T0)) * 100)}$ %.`);
+  };
+const doseOrale = () => {
+    let D, F; do { D = pick([50, 80, 100, 120, 150, 200, 250, 300]); F = pick([20, 25, 30, 40, 50, 60, 75, 80]); } while ((D * 100 / F) % 1);
+    return ex('Passer de la voie intraveineuse à la voie orale', 'Compenser une biodisponibilité', `Un patient reçoit $${D}$ mg de médicament A par injection intraveineuse. On veut passer à la voie orale en gardant la même aire sous la courbe. La biodisponibilité orale est de $${F}$ %.\n\n**Quelle dose orale faut-il donner, en mg ?**`, D * 100 / F,
+      'Par voie orale, seule une partie de la dose atteint le sang : la dose doit-elle être plus grande ou plus petite ?', 'La quantité qui arrive dans le sang est $F \\times \\text{dose orale}$.',
+      `$${nb(F / 100)} \\times D_{\\text{orale}} = ${D}$, donc $D_{\\text{orale}} = \\dfrac{${D}}{${nb(F / 100)}} = ${nb(D * 100 / F)}$ mg.\n\n**Contrôle.** $${F}$ % de $${nb(D * 100 / F)}$ mg font $${D}$ mg. Multiplier $${D}$ par $${nb(F / 100)}$ donnerait une dose trop faible.`);
+  };
+const ordreAUC = () => {
+    const C0 = pick([6, 8, 10, 12, 20]), k = pick([0.1, 0.2, 0.4, 0.5]);
+    return G._orderQuestion({
+      titre: 'Démontrer la valeur de l\'aire totale', competence: 'Ordonner une démonstration', sujet: `On veut démontrer que l'aire totale sous la courbe de $C(t) = ${C0}\\,e^{-${nb(k)}t}$ est $${nb(C0 / k)}$.`,
+      etapes: [`On cherche une primitive de $C$ : $F(t) = -\\dfrac{${C0}}{${nb(k)}}\\,e^{-${nb(k)}t}$ convient, car $F'(t) = C(t)$.`, `Pour $T > 0$, l'aire entre $0$ et $T$ est donc $F(T) - F(0)$.`, `Comme $F(0) = -${nb(C0 / k)}$, cette aire vaut $${nb(C0 / k)} - ${nb(C0 / k)}\\,e^{-${nb(k)}T}$.`, `On fait tendre $T$ vers $+\\infty$ : $e^{-${nb(k)}T}$ tend vers $0$.`, `L'aire tend donc vers $${nb(C0 / k)}$ : c'est l'aire totale sous la courbe.`],
+      retenir: 'Une aire « jusqu\'à l\'infini » est la limite d\'une intégrale entre $0$ et $T$.', indice: 'On calcule d\'abord l\'aire jusqu\'à un instant $T$, puis on passe à la limite.'
+    });
+  };
+const adapterDose = () => {
+    let D, c1, c2; do { D = pick([200, 300, 400, 500, 600, 800]); c1 = pick([4, 5, 6, 8, 10]); c2 = pick([1.5, 2, 2.5, 3, 4]); } while (c2 >= c1 || (D * c2 / c1) % 5);
+    return ex('Adapter une dose à la clairance', 'Garder la même exposition au médicament', `Pour un adulte dont la clairance est de $${c1}$ L/h, la dose intraveineuse habituelle de médicament A est de $${D}$ mg. Un patient insuffisant rénal a une clairance de $${nb(c2)}$ L/h.\n\n**Quelle dose donne à ce patient la même aire sous la courbe, en mg ?**`, D * c2 / c1,
+      'Le patient élimine moins vite : la dose doit-elle augmenter ou diminuer ?', '$\\text{Dose} = CL \\times \\text{AUC}$ : à AUC égale, la dose est proportionnelle à la clairance.',
+      `Aire visée : $\\text{AUC} = \\dfrac{${D}}{${c1}} ${eg(D / c1, 1)}$ mg·h/L.\n\nDose adaptée : $${D} \\times \\dfrac{${nb(c2)}}{${c1}} = ${nb(D * c2 / c1)}$ mg.\n\nAvec la dose habituelle, l'aire serait multipliée par $${eg(c1 / c2, 2).replace(/^= /, '').replace(/^\\approx /, '')}$${arr(c1 / c2, 2) === G.roundNum(c1 / c2, 8) ? '' : ' environ'} : c'est un risque de surdosage.`);
+  };
+const aucReste = () => {
+    let t, c, k, S, v; do { t = [0, 2, 4, 8]; c = [2 * rnd(8, 15), 2 * rnd(5, 9), 2 * rnd(3, 5), rnd(1, 4)]; k = pick([0.1, 0.2, 0.25, 0.4, 0.5]); S = 0; for (let i = 1; i < 4; i++) S += (c[i] + c[i - 1]) / 2 * (t[i] - t[i - 1]); v = S + c[3] / k; } while (c[1] >= c[0] || c[2] >= c[1] || c[3] >= c[2] || arr(v, 1) !== G.roundNum(v, 8));
+    return ex('Aire totale à partir de mesures', 'Compléter la méthode des trapèzes', `${tableau(t, 'Temps (h)', c, 'Concentration (mg/L)')}\n\nAprès la dernière mesure, l'élimination est exponentielle, avec $k = ${nb(k)}$ h$^{-1}$.\n\n**Estime l'aire totale sous la courbe, de $0$ à l'infini, en mg·h/L.**`, v,
+      'Sépare l\'aire en deux : jusqu\'à la dernière mesure, puis après.', `Trapèzes de $0$ à $8$ h ; ensuite, l'aire restante est $\\dfrac{C_{\\text{dernière}}}{k}$.`,
+      `Trapèzes : $${[1, 2, 3].map((i) => `${nb((c[i] + c[i - 1]) / 2)} \\times ${t[i] - t[i - 1]}`).join(' + ')} = ${nb(S)}$.\n\nAprès $8$ h : la concentration repart de $${c[3]}$, donc l'aire restante est $\\dfrac{${c[3]}}{${nb(k)}} = ${nb(c[3] / k)}$.\n\nTotal : $${nb(S)} + ${nb(c[3] / k)} = ${nb(v)}$ mg·h/L.\n\nS'arrêter à la dernière mesure sous-estimerait l'aire d'environ $${nb(arr(c[3] / k / v * 100))}$ %.`);
+  };
+const demiVieAUC = () => {
+    let C0, A, v; do { C0 = pick([5, 6, 8, 10, 12, 15, 20, 25]); A = pick([20, 30, 40, 50, 60, 80, 100, 120]); v = A * Math.log(2) / C0; } while (!clair(v, 1) || v < 1.5 || v > 15);
+    return ex('Retrouver la demi-vie avec l\'aire', 'Combiner deux formules', `Après une injection intraveineuse, la concentration initiale est de $${C0}$ mg/L et l'aire totale sous la courbe de $${A}$ mg·h/L. L'élimination est exponentielle.\n\n**Quelle est la demi-vie, en heures ?**${calc(1)}`, arr(v, 1),
+      'L\'aire totale et $C_0$ permettent de trouver $k$.', '$\\text{AUC} = \\dfrac{C_0}{k}$, puis $T = \\dfrac{\\ln 2}{k}$.',
+      `On cherche d'abord la constante d'élimination : $k = \\dfrac{C_0}{\\text{AUC}} = \\dfrac{${C0}}{${A}} ${eg(C0 / A, 4)}$ h$^{-1}$.\n\nOn en déduit la demi-vie : $T = \\dfrac{\\ln 2}{k} = \\ln 2 \\times \\dfrac{${A}}{${C0}} \\approx ${nb(arr(v, 1))}$ h.`);
+  };
+const aireDeuxExp = () => {
+    let A, a, b, v; do { A = pick([4, 5, 6, 8, 10, 12, 15, 20]); a = pick([0.1, 0.2, 0.25]); b = pick([0.5, 1, 2]); v = A * (1 / a - 1 / b); } while (arr(v, 2) !== G.roundNum(v, 8));
+    return ex('Aire d\'un modèle d\'absorption', 'Utiliser la linéarité de l\'intégrale', `Après une prise orale, $C(t) = ${A}\\left(e^{-${nb(a)}t} - e^{${b === 1 ? '-t' : `-${nb(b)}t`}}\\right)$, en mg/L ($t$ en heures).\n\n**Quelle est l'aire totale sous la courbe, de $0$ à l'infini, en mg·h/L ?**`, v,
+      'Sépare l\'intégrale en deux exponentielles.', 'L\'aire totale sous $e^{-kt}$ est $\\dfrac{1}{k}$.',
+      `Par linéarité, l'aire vaut $${A}\\left(\\dfrac{1}{${nb(a)}} - \\dfrac{1}{${nb(b)}}\\right) = ${A}(${nb(1 / a)} - ${nb(1 / b)}) = ${nb(v)}$ mg·h/L.\n\nC'est moins que l'aire sous $${A}\\,e^{-${nb(a)}t}$ seule, $${nb(A / a)}$ : la seconde exponentielle, qui décrit l'absorption, retire une aire au début.`);
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+'complement_sante-11'(tier) {
+      return tire(tier, { 1: [unTrapeze, aucC0k, bioF], 2: [aireBrisee, clairance, jugerAUC], 3: [jugerAUC, chaineTrap, chaineTrap, aucPartielle, doseOrale, ordreAUC], 4: [adapterDose, aucReste, demiVieAUC, aireDeuxExp] });
+    }
+});
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["sante-11"] = "7f033f";

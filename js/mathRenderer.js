@@ -43,7 +43,7 @@ window.MathsRenderer = {
   COURSE_BOXES: {
     definition: 'Définition', theoreme: 'Théorème', propriete: 'Propriété', corollaire: 'Corollaire', lemme: 'Lemme',
     exemple: 'Exemple', 'contre-exemple': 'Contre-exemple', methode: 'Méthode', idee: 'L\'idée', remarque: 'Remarque', attention: 'Attention',
-    demonstration: 'Démonstration', question: 'À toi'
+    demonstration: 'Démonstration', question: 'Question'
   },
   FOLDED_BOXES: ['demonstration', 'question'],
 
@@ -96,7 +96,7 @@ window.MathsRenderer = {
     const kept = [];
     html = html.replace(/<svg[\s\S]*?<\/svg>|\\\$|\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$(?:(?!\n\s*\n)[^$])+?\$|`[^`\n]+`/g, (m) => {
       if (m[0] === '`') kept.push(`<code class="math-inline-code">${m.slice(1, -1).replace(/</g, '&lt;')}</code>`);
-      else kept.push(m.startsWith('<svg') ? m : m.replace(/</g, '&lt;'));
+      else kept.push(m.startsWith('<svg') ? m : m.replace(/</g, '&lt;').replace(/\s*\n\s*/g, ' ')); // une formule sur plusieurs lignes ne reçoit pas de <br/>
       return `\u0000${kept.length - 1}\u0000`;
     });
 

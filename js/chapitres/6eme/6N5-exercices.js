@@ -107,15 +107,15 @@ generate6N5(tier = 1, mastery = 0) {
         let n = this.randInt(40, 600);
         if (n % b === 0) n += this.randInt(1, b - 1);
         const ask = this.randChoice(['min', 'pleines']);
-        const obj = this.randChoice([['œufs', 'boîtes'], ['élèves', 'tables'], ['bouteilles', 'cartons'], ['photos', 'pages d\'album']]);
+        const obj = this.randChoice([['œufs', 'boîtes', 'une boîte', 'complètement remplies'], ['balles', 'caisses', 'une caisse', 'complètement remplies'], ['bouteilles', 'cartons', 'un carton', 'complètement remplis'], ['photos', 'pages d\'album', 'une page', 'complètement remplies']]);
         const ans = ask === 'min' ? Math.ceil(n / b) : Math.floor(n / b);
         return this._6A_q(id, t, 'Modéliser', {
           title: 'Problème de rangement',
-          statement: `On range ${n} ${obj[0]} dans des ${obj[1]} de ${b}.\n**${ask === 'min' ? `Combien faut-il de ${obj[1]} au minimum pour tout ranger ?` : `Combien de ${obj[1]} seront complètement remplies ?`}**`,
+          statement: `On range ${n} ${obj[0]} dans des ${obj[1]} de ${b}.\n**${ask === 'min' ? `Combien faut-il de ${obj[1]} au minimum pour tout ranger ?` : `Combien de ${obj[1]} seront ${obj[3]} ?`}**`,
           type: 'exact', answer: String(ans), placeholder: PH_INT,
           hint1: `Effectue la division euclidienne de ${n} par ${b}.`,
-          hint2: ask === 'min' ? 'S\'il y a un reste, il faut une boîte de plus pour les objets restants.' : 'Le quotient donne le nombre de boîtes pleines.',
-          solution: `$${n} = ${b} \\times ${Math.floor(n / b)} + ${n % b}$.\n${ask === 'min' ? `Il reste ${n % b} ${obj[0]} : il faut une de plus, soit **${ans}**.` : `**${ans}** sont complètement remplies.`}`,
+          hint2: ask === 'min' ? `S'il y a un reste, il faut ${obj[2]} de plus pour ce qui n'est pas encore rangé.` : `Le quotient donne le nombre de ${obj[1]} ${obj[3]}.`,
+          solution: `$${n} = ${b} \\times ${Math.floor(n / b)} + ${n % b}$.\n${ask === 'min' ? `Le reste n'est pas nul : il faut ${obj[2]} de plus pour finir de ranger. Il faut donc **${ans}** ${obj[1]}.` : `**${ans}** ${obj[1]} seront ${obj[3]}.`}`,
           _v: { k: '6N5.boites', n, b, ask }
         });
       }

@@ -261,7 +261,15 @@ Object.assign(window.MathsApp, {
     // Un DS ne contient que des questions ouvertes (comme aux épreuves officielles) : on
     // utilise d'abord la banque d'exercices de DS rédigés, sinon les questions générées ouvertes.
     const bank = (window.MATHS_DS_BANK || {})[chapterId];
-    if (Array.isArray(bank) && bank.length >= 3) return this.createBankDsSheet(chapterId, bank);
+    // Petite banque (CRPE, santé, PASS, véto : cinq exercices) : un DS rédigé sur deux, pour que deux DS successifs diffèrent.
+    const fromBank = Array.isArray(bank) && bank.length >= 3;
+    const alternate = fromBank && /^(?:crpe|sante|pass|veto)-/.test(chapterId);
+    if (!this.lastDsWritten) this.lastDsWritten = {};
+    if (fromBank && !(alternate && this.lastDsWritten[chapterId])) {
+      this.lastDsWritten[chapterId] = true;
+      return this.createBankDsSheet(chapterId, bank);
+    }
+    this.lastDsWritten[chapterId] = false;
     const plan = this.DS_PLANS[this.getSheetCycle()] || this.DS_PLANS.college;
     const used = new Set();
     this.resetRecentStatements(chapterId);
@@ -269,7 +277,7 @@ Object.assign(window.MathsApp, {
       const questions = this.drawSheetQuestions(chapterId, tier, count, used, true);
       return { tier, stage: this.getPedagogicalStage(tier), weight: count * pts, questions: questions.map(ex => ({ ex, pts })) };
     }).filter(p => p.questions.length);
-    if (!parts.length) return null;
+    if (!parts.length) return fromBank ? this.createBankDsSheet(chapterId, bank) : null;
 
     // Banque incomplète : on répartit les 20 points sur les questions effectivement tirées.
     const target = 20;

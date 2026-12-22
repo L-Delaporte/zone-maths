@@ -475,7 +475,7 @@ _h3a_Org2_vf4(t) {
     const [aff, truth, why] = L[i];
     return {
       title: 'Défi : vrai ou faux en statistiques',
-      statement: `**Affirmation** : « ${aff} »\nCette affirmation est-elle vraie ou fausse ? (Répondre par vrai ou faux ; justifier sur ta feuille par un raisonnement ou un contre-exemple.)`,
+      statement: `**Affirmation** : « ${aff} »\nCette affirmation est-elle vraie ou fausse ? (Répondre par vrai ou faux ; justifier sur une feuille par un raisonnement ou un contre-exemple.)`,
       answer: truth ? 'vrai' : 'faux',
       placeholder: 'vrai ou faux',
       hint1: 'Teste l\'affirmation sur une petite série de ton choix (trois ou quatre valeurs simples), puis cherche à comprendre pourquoi le résultat est général… ou trouve un contre-exemple.',

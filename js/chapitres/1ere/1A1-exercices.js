@@ -696,4 +696,4 @@ methode_1A1(tier) {
     }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1A1"] = "d1ac43";
+(window.MathsChapitres = window.MathsChapitres || {})["1A1"] = "52ebe8";

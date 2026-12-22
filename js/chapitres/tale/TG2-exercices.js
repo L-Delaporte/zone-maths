@@ -458,4 +458,4 @@ schema_TG2(tier) {
     }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TG2"] = "b826ea";
+(window.MathsChapitres = window.MathsChapitres || {})["TG2"] = "d78987";

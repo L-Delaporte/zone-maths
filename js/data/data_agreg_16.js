@@ -12,6 +12,15 @@
     title: 'AG-16 : Équations différentielles : existence, systèmes linéaires, étude qualitative',
     domain: 'Analyse',
     scope: 'both',
+    intro: r`La plupart des équations différentielles n'ont pas de solution que l'on sache écrire. On peut pourtant répondre à presque toutes les questions utiles : la solution existe-t-elle ? Est-elle unique ? Jusqu'à quel instant ? Que devient-elle à long terme ?
+
+**La démarche du chapitre :** d'abord l'existence et l'unicité, puis les équations linéaires, que l'on sait résoudre, enfin l'étude qualitative, qui décrit les solutions sans les calculer.`,
+    prerequis: [
+      { id: 'L2-EDO', pour: r`équations linéaires d'ordre $1$ et $2$` },
+      { id: 'agreg-02', pour: r`exponentielle de matrices, décomposition de Dunford` },
+      { id: 'agreg-12', pour: r`complétude et théorème du point fixe` },
+      { id: 'agreg-15', pour: r`différentielle, inégalité des accroissements finis` }
+    ],
     objectives: [
       r`Énoncer et appliquer le théorème de Cauchy-Lipschitz, en distinguant solution locale, maximale et globale.`,
       r`Justifier qu'une solution est globale : majoration, énergie, confinement dans un compact.`,
@@ -21,122 +30,346 @@
     ],
     keyPoints: [
       {
-        title: '1. Théorème de Cauchy-Lipschitz et solutions maximales',
-        content: r`Soit $U$ un ouvert de $\mathbb{R} \times \mathbb{R}^n$ et $f : U \to \mathbb{R}^n$ continue. Une **solution** de $x' = f(t, x)$ est une fonction dérivable $x$ définie sur un **intervalle** $J$ non réduit à un point, telle que $(t, x(t)) \in U$ et $x'(t) = f(t, x(t))$ pour tout $t \in J$. Une solution est **maximale** si aucune solution définie sur un intervalle strictement plus grand ne la prolonge.
-**Théorème (Cauchy-Lipschitz).** On suppose $f$ continue et **localement lipschitzienne par rapport à $x$** : tout point de $U$ a un voisinage sur lequel $\|f(t, x) - f(t, y)\| \leq k\|x - y\|$. C'est le cas si $f$ est de classe $\mathcal{C}^1$. Alors, pour tout $(t_0, x_0) \in U$, il existe une unique solution maximale telle que $x(t_0) = x_0$. Son intervalle de définition $]T_- ; T_+[$ est **ouvert**, et toute autre solution du problème de Cauchy en est une restriction.
-• Conséquence géométrique : deux courbes intégrales maximales distinctes ne se coupent pas. Les graphes des solutions maximales forment une partition de $U$.
+        title: '1. Existence et unicité : le théorème de Cauchy-Lipschitz',
+        content: r`Soit $U$ un ouvert de $\mathbb{R} \times \mathbb{R}^n$ et $f : U \to \mathbb{R}^n$ continue.
+
+:::definition Solution, solution maximale
+• Une **solution** de $x' = f(t, x)$ est une fonction dérivable $x$, définie sur un **intervalle** $J$ non réduit à un point, telle que $(t, x(t)) \in U$ et $x'(t) = f(t, x(t))$ pour tout $t \in J$.
+• Elle est **maximale** si aucune solution définie sur un intervalle strictement plus grand ne la prolonge.
+:::
+
+:::theoreme Théorème de Cauchy-Lipschitz
+On suppose $f$ continue et **localement lipschitzienne par rapport à $x$** : tout point de $U$ a un voisinage sur lequel $\|f(t, x) - f(t, y)\| \leq k\|x - y\|$. C'est le cas si $f$ est de classe $\mathcal{C}^1$.
+
+Alors, pour tout $(t_0, x_0) \in U$, il existe une unique solution maximale telle que $x(t_0) = x_0$. Son intervalle de définition $]T_- ; T_+[$ est **ouvert**, et toute autre solution du problème de Cauchy en est une restriction.
+:::
+
+:::corollaire
+• Deux courbes intégrales maximales distinctes ne se coupent pas : les graphes des solutions maximales forment une partition de $U$.
 • Si $f$ est de classe $\mathcal{C}^k$, les solutions sont de classe $\mathcal{C}^{k+1}$.
-• Sans l'hypothèse de Lipschitz, l'unicité peut disparaître. Le problème $x' = 2\sqrt{|x|}$, $x(0) = 0$ a pour solutions la fonction nulle et, pour chaque $a \geq 0$, la fonction nulle sur $]-\infty ; a]$ et égale à $(t - a)^2$ pour $t \geq a$.
-• Une équation d'ordre $2$, $x'' = g(t, x, x')$, se ramène à l'ordre $1$ en posant $X = (x, x')$ : la condition initiale porte sur $x(t_0)$ **et** $x'(t_0)$.`
+:::
+
+:::contre-exemple Sans l'hypothèse de Lipschitz, l'unicité peut disparaître
+Le problème $x' = 2\sqrt{|x|}$, $x(0) = 0$ a une infinité de solutions : la fonction nulle et, pour chaque $a \geq 0$, la fonction nulle sur $]-\infty ; a]$, égale à $(t - a)^2$ pour $t \geq a$. La fonction $\sqrt{|x|}$ n'est lipschitzienne sur aucun voisinage de $0$.
+:::
+
+<svg class="geo-svg-figure" viewBox="0 0 400 208" width="400" height="208" style="width:100%; max-width:400px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Plusieurs solutions de x′ = 2√|x| partant de (0 ; 0) : la solution nulle, et pour a = 0, 1 et 2, une solution qui reste nulle jusqu'à l'instant a puis décolle en parabole (t − a)²." xmlns="http://www.w3.org/2000/svg"><line x1="20" y1="180" x2="380" y2="180" stroke="var(--text-main, #0f172a)" stroke-width="1.5"/><line x1="50" y1="200" x2="50" y2="15" stroke="var(--text-main, #0f172a)" stroke-width="1.5"/><path d="M50,180 L53.2,179.9 L56.4,179.7 L59.5,179.4 L62.7,179 L65.9,178.4 L69.1,177.7 L72.3,176.9 L75.4,176 L78.6,174.9 L81.8,173.7 L85,172.4 L88.2,170.9 L91.3,169.4 L94.5,167.7 L97.7,165.8 L100.9,163.9 L104.1,161.8 L107.2,159.6 L110.4,157.3 L113.6,154.8 L116.8,152.3 L120,149.5 L123.1,146.7 L126.3,143.8 L129.5,140.7 L132.7,137.5 L135.9,134.1 L139,130.7 L142.2,127.1 L145.4,123.4 L148.6,119.5 L151.8,115.6 L154.9,111.5 L158.1,107.3 L161.3,102.9 L164.5,98.5 L167.7,93.9 L170.8,89.1 L174,84.3 L177.2,79.3 L180.4,74.2 L183.6,69 L186.7,63.7 L189.9,58.2 L193.1,52.6 L196.3,46.9 L199.5,41 L202.6,35 L205.8,28.9 L209,22.7" fill="none" stroke="var(--fig-rouge, #dc2626)" stroke-width="2.2" stroke-linejoin="round"/><text x="213" y="14.5" font-family="system-ui, sans-serif" font-size="14" fill="var(--fig-rouge, #dc2626)" text-anchor="middle">a = 0</text><path d="M125,180 L128.2,179.9 L131.4,179.7 L134.5,179.4 L137.7,179 L140.9,178.4 L144.1,177.7 L147.3,176.9 L150.4,176 L153.6,174.9 L156.8,173.7 L160,172.4 L163.2,170.9 L166.3,169.4 L169.5,167.7 L172.7,165.8 L175.9,163.9 L179.1,161.8 L182.2,159.6 L185.4,157.3 L188.6,154.8 L191.8,152.3 L195,149.5 L198.1,146.7 L201.3,143.8 L204.5,140.7 L207.7,137.5 L210.9,134.1 L214,130.7 L217.2,127.1 L220.4,123.4 L223.6,119.5 L226.8,115.6 L229.9,111.5 L233.1,107.3 L236.3,102.9 L239.5,98.5 L242.7,93.9 L245.8,89.1 L249,84.3 L252.2,79.3 L255.4,74.2 L258.6,69 L261.7,63.7 L264.9,58.2 L268.1,52.6 L271.3,46.9 L274.5,41 L277.6,35 L280.8,28.9 L284,22.7" fill="none" stroke="var(--fig-vert, #047857)" stroke-width="2.2" stroke-linejoin="round"/><text x="288" y="14.5" font-family="system-ui, sans-serif" font-size="14" fill="var(--fig-vert, #047857)" text-anchor="middle">a = 1</text><path d="M200,180 L203.2,179.9 L206.4,179.7 L209.5,179.4 L212.7,179 L215.9,178.4 L219.1,177.7 L222.3,176.9 L225.4,176 L228.6,174.9 L231.8,173.7 L235,172.4 L238.2,170.9 L241.3,169.4 L244.5,167.7 L247.7,165.8 L250.9,163.9 L254.1,161.8 L257.2,159.6 L260.4,157.3 L263.6,154.8 L266.8,152.3 L270,149.5 L273.1,146.7 L276.3,143.8 L279.5,140.7 L282.7,137.5 L285.9,134.1 L289,130.7 L292.2,127.1 L295.4,123.4 L298.6,119.5 L301.8,115.6 L304.9,111.5 L308.1,107.3 L311.3,102.9 L314.5,98.5 L317.7,93.9 L320.8,89.1 L324,84.3 L327.2,79.3 L330.4,74.2 L333.6,69 L336.7,63.7 L339.9,58.2 L343.1,52.6 L346.3,46.9 L349.5,41 L352.6,35 L355.8,28.9 L359,22.7" fill="none" stroke="var(--fig-violet, #7c3aed)" stroke-width="2.2" stroke-linejoin="round"/><text x="363" y="14.5" font-family="system-ui, sans-serif" font-size="14" fill="var(--fig-violet, #7c3aed)" text-anchor="middle">a = 2</text><path d="M20,180 L380,180" fill="none" stroke="var(--fig-bleu, #2563eb)" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="180" r="4" fill="var(--text-main, #0f172a)"/><text x="372" y="198" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)">t</text><text x="58" y="28" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)">x</text><text x="230" y="198" font-family="system-ui, sans-serif" font-size="13" fill="var(--fig-bleu, #2563eb)">solution nulle</text></svg>
+
+:::methode Équation d'ordre $2$
+L'équation $x'' = g(t, x, x')$ se ramène à l'ordre $1$ en posant $X = (x, x')$. La condition initiale porte alors sur $x(t_0)$ **et** $x'(t_0)$.
+:::
+
+:::question Les solutions $\sin t$ et $\sin 2t$ de deux équations d'ordre $2$ se coupent en $0$. Et deux solutions de $x'' + x = 0$ ?
+Elles peuvent aussi se couper : $\sin t$ et $2\sin t$ valent $0$ en $0$. Ce qui est interdit, c'est d'avoir au même instant la même valeur **et** la même dérivée. L'unicité porte sur $(x, x')$.
+:::`
       },
       {
-        title: '2. Explosion en temps fini et solutions globales',
-        content: r`Une solution maximale n'est pas toujours définie sur tout l'intervalle des temps. La solution de $x' = x^2$, $x(0) = x_0 > 0$ est $x(t) = \dfrac{x_0}{1 - x_0 t}$, définie sur $]-\infty ; \frac{1}{x_0}[$ seulement.
-**Critère d'explosion.** Soit $I$ un intervalle ouvert et $f : I \times \mathbb{R}^n \to \mathbb{R}^n$ de classe $\mathcal{C}^1$. Soit $x$ une solution maximale sur $]T_- ; T_+[$. Si $T_+ < \sup I$, alors $x$ n'est pas bornée au voisinage de $T_+$.
-**Idée de la preuve.** Si $x$ était bornée sur $[t_0 ; T_+[$, alors $x' = f(t, x)$ le serait aussi, car $f$ est continue sur un compact. La fonction $x$ serait lipschitzienne, donc aurait une limite $\ell$ en $T_+$ par le critère de Cauchy. En relançant le problème de Cauchy en $(T_+, \ell)$, on prolongerait $x$, ce qui contredit la maximalité.
-**Le même argument** s'applique à un système autonome $x' = f(x)$ sur un ouvert $\Omega$ : si $x$ reste dans un **compact de $\Omega$** sur $[t_0 ; T_+[$, alors $T_+ = +\infty$.
-• **Croissance au plus affine** : si $\|f(t, x)\| \leq a(t)\|x\| + b(t)$ avec $a, b$ continues sur $I$, toutes les solutions maximales sont définies sur $I$. C'est le cas des équations linéaires.
-• **Énergie** : une fonction positive, décroissante le long des solutions et qui contrôle la norme, donne le confinement.`
+        title: '2. Jusqu\'à quand la solution existe-t-elle ?',
+        content: r`:::exemple Explosion en temps fini
+La solution de $x' = x^2$, $x(0) = x_0 > 0$ est $x(t) = \dfrac{x_0}{1 - x_0 t}$. Elle n'est définie que sur $\left]-\infty ; \frac{1}{x_0}\right[$, alors que le second membre est de classe $\mathcal{C}^\infty$ sur $\mathbb{R}$.
+:::
+
+:::theoreme Critère d'explosion
+Soit $I$ un intervalle ouvert, $f : I \times \mathbb{R}^n \to \mathbb{R}^n$ de classe $\mathcal{C}^1$ et $x$ une solution maximale sur $]T_- ; T_+[$. Si $T_+ < \sup I$, alors $x$ n'est pas bornée au voisinage de $T_+$.
+:::
+
+:::demonstration
+1. Supposons $x$ bornée sur $[t_0 ; T_+[$, à valeurs dans une boule fermée $B$. Comme $f$ est continue sur le compact $[t_0 ; T_+] \times B$, $x' = f(t, x)$ est bornée.
+2. Donc $x$ est lipschitzienne. D'après le critère de Cauchy, elle a une limite $\ell$ en $T_+$.
+3. On relance le problème de Cauchy en $(T_+, \ell)$. En recollant, on obtient une solution qui prolonge $x$ au-delà de $T_+$.
+4. Cela contredit la maximalité de $x$.
+:::
+
+Le même argument s'applique à un système autonome $x' = f(x)$ sur un ouvert $\Omega$ : si $x$ reste dans un **compact de $\Omega$** sur $[t_0 ; T_+[$, alors $T_+ = +\infty$.
+
+:::methode Montrer qu'une solution est globale
+• **Croissance au plus affine.** Si $\|f(t, x)\| \leq a(t)\|x\| + b(t)$ avec $a, b$ continues sur $I$, toutes les solutions maximales sont définies sur $I$. C'est le cas des équations linéaires.
+• **Énergie.** Une fonction positive, décroissante le long des solutions et qui contrôle la norme, donne le confinement.
+• **Barrières.** En dimension $1$, une solution ne traverse pas une solution constante : elle reste coincée entre deux équilibres.
+:::
+
+:::exemple Équation logistique
+Pour $x' = x(1 - x)$ et $0 < x(0) < 1$, les solutions constantes $0$ et $1$ servent de barrières : $0 < x(t) < 1$. La solution est bornée, donc définie sur $\mathbb{R}$.
+:::
+
+:::question Pourquoi « $f$ de classe $\mathcal{C}^\infty$ sur $\mathbb{R}^n$ » n'entraîne-t-il pas que les solutions sont définies sur $\mathbb{R}$ ?
+Parce que la régularité ne limite pas la croissance. Pour $x' = x^2$, plus $x$ est grand, plus il augmente vite, et l'infini est atteint en temps fini. Maximale ne veut pas dire globale.
+:::`
       },
       {
         title: '3. Lemme de Grönwall et sortie de tout compact',
         scope: 'externe',
-        content: r`**Lemme de Grönwall.** Soit $\varphi, a : [t_0 ; T[ \to \mathbb{R}$ continues, avec $a \geq 0$, et $c \in \mathbb{R}$. Si $\varphi(t) \leq c + \displaystyle\int_{t_0}^t a(s)\varphi(s)\,ds$ pour tout $t$, alors
+        content: r`:::theoreme Lemme de Grönwall
+Soit $\varphi, a : [t_0 ; T[ \to \mathbb{R}$ continues, avec $a \geq 0$, et $c \in \mathbb{R}$. Si $\varphi(t) \leq c + \displaystyle\int_{t_0}^t a(s)\varphi(s)\,ds$ pour tout $t$, alors
 $$\varphi(t) \leq c \exp\left(\int_{t_0}^t a(s)\,ds\right).$$
-**Preuve.** On note $\psi(t)$ le membre de droite de l'hypothèse. Alors $\psi' = a\varphi \leq a\psi$, donc $t \mapsto \psi(t)\exp(-\int_{t_0}^t a)$ est décroissante, et vaut $c$ en $t_0$.
-**Dépendance par rapport à la donnée initiale.** Si $f$ est $k$-lipschitzienne en $x$, deux solutions vérifient $\|x(t) - y(t)\| \leq \|x(t_0) - y(t_0)\|\,e^{k|t - t_0|}$.
-**Théorème de sortie de tout compact.** Soit $f : I \times \Omega \to \mathbb{R}^n$ continue et localement lipschitzienne en $x$, et $x$ une solution maximale sur $]T_- ; T_+[$. Si $T_+ < \sup I$, alors pour tout compact $K \subset \Omega$, il existe $\tau < T_+$ tel que $x(t) \notin K$ pour tout $t \in ]\tau ; T_+[$.
-• Si $\Omega = \mathbb{R}^n$, cela signifie $\|x(t)\| \to +\infty$ quand $t \to T_+$ : c'est plus fort que « $x$ n'est pas bornée ».
-• Ce dernier point utilise la compacité des fermés bornés, donc la dimension finie. Dans un espace de Banach de dimension infinie, une solution maximale peut rester bornée alors que $T_+ < \sup I$.`
+:::
+
+:::demonstration
+1. On note $\psi(t)$ le membre de droite de l'hypothèse. Alors $\varphi \leq \psi$ et $\psi(t_0) = c$.
+2. Comme $a \geq 0$, $\psi' = a\varphi \leq a\psi$.
+3. Donc $t \mapsto \psi(t)\exp\big(-\int_{t_0}^t a\big)$ est décroissante. Elle vaut $c$ en $t_0$, d'où $\varphi(t) \leq \psi(t) \leq c\exp\big(\int_{t_0}^ta\big)$.
+:::
+
+:::exemple Dépendance par rapport à la donnée initiale
+Si $f$ est $k$-lipschitzienne en $x$, on applique le lemme à $\varphi(t) = \|x(t) - y(t)\|$, avec $c = \|x(t_0) - y(t_0)\|$. Deux solutions vérifient donc
+$$\|x(t) - y(t)\| \leq \|x(t_0) - y(t_0)\|\,e^{k|t - t_0|}.$$
+Une petite erreur initiale reste petite sur un temps borné, mais elle peut croître exponentiellement.
+:::
+
+:::theoreme Sortie de tout compact
+Soit $f : I \times \Omega \to \mathbb{R}^n$ continue et localement lipschitzienne en $x$, et $x$ une solution maximale sur $]T_- ; T_+[$. Si $T_+ < \sup I$, alors, pour tout compact $K \subset \Omega$, il existe $\tau < T_+$ tel que $x(t) \notin K$ pour tout $t \in {]\tau ; T_+[}$.
+:::
+
+Si $\Omega = \mathbb{R}^n$, cela signifie que $\|x(t)\| \to +\infty$ quand $t \to T_+$. C'est plus fort que « $x$ n'est pas bornée ».
+
+:::attention
+On utilise ici que les fermés bornés sont compacts, donc la dimension finie. Dans un espace de Banach de dimension infinie, une solution maximale peut rester bornée alors que $T_+ < \sup I$.
+:::`
       },
       {
         title: r`4. Systèmes linéaires $X' = A(t)X + B(t)$`,
         content: r`Soit $I$ un intervalle, $A : I \to \mathcal{M}_n(\mathbb{K})$ et $B : I \to \mathbb{K}^n$ continues.
-**Théorème (Cauchy-Lipschitz linéaire).** Pour tout $(t_0, X_0) \in I \times \mathbb{K}^n$, il existe une unique solution définie sur $I$ **tout entier** telle que $X(t_0) = X_0$.
-• L'ensemble $S_H$ des solutions de $X' = A(t)X$ est un espace vectoriel de **dimension $n$**, et $X \mapsto X(t_0)$ est un isomorphisme de $S_H$ sur $\mathbb{K}^n$. L'ensemble des solutions de l'équation complète est un espace affine de direction $S_H$.
-• **Résolvante** : $R(t, s)$ est l'unique solution de $\partial_t R = A(t)R$, $R(s, s) = I_n$. Elle vérifie $R(t, s)R(s, u) = R(t, u)$.
-• **Formule de Duhamel** (variation des constantes) :
+
+:::theoreme Cauchy-Lipschitz linéaire
+Pour tout $(t_0, X_0) \in I \times \mathbb{K}^n$, il existe une unique solution définie sur $I$ **tout entier** telle que $X(t_0) = X_0$.
+:::
+
+:::corollaire Structure de l'ensemble des solutions
+• L'ensemble $S_H$ des solutions de $X' = A(t)X$ est un espace vectoriel de **dimension $n$** : $X \mapsto X(t_0)$ est un isomorphisme de $S_H$ sur $\mathbb{K}^n$.
+• L'ensemble des solutions de l'équation complète est un espace affine de direction $S_H$.
+:::
+
+:::definition Résolvante
+$R(t, s)$ est l'unique solution matricielle de $\partial_t R = A(t)R$, $R(s, s) = I_n$. Elle vérifie $R(t, s)R(s, u) = R(t, u)$ et transporte la solution de l'instant $s$ à l'instant $t$ : $X(t) = R(t, s)X(s)$.
+:::
+
+:::theoreme Formule de Duhamel (variation des constantes)
 $$X(t) = R(t, t_0)X_0 + \int_{t_0}^t R(t, s)B(s)\,ds.$$
-• **Wronskien** : si $X_1, \dots, X_n \in S_H$ et $W = \det(X_1, \dots, X_n)$, alors $W' = \operatorname{tr}(A(t))\,W$ (Liouville). Donc $W$ est identiquement nul ou ne s'annule jamais.
-• **Attention** : $\exp\left(\int_{t_0}^t A(s)\,ds\right)$ n'est pas la résolvante en général. C'est le cas si $A(t)$ et $\int_{t_0}^t A$ commutent pour tout $t$, par exemple si $n = 1$ ou si $A$ est constante.`
+:::
+
+:::theoreme Wronskien et formule de Liouville
+Si $X_1, \dots, X_n \in S_H$ et $W = \det(X_1, \dots, X_n)$, alors $W' = \operatorname{tr}(A(t))\,W$. Donc $W$ est identiquement nul ou ne s'annule jamais.
+:::
+
+:::exemple En dimension $1$
+Pour $x' = 2tx + 1$ : $R(t, s) = e^{t^2 - s^2}$. La solution nulle en $0$ est $x(t) = \int_0^te^{t^2 - s^2}\,ds$.
+:::
+
+:::attention
+$\exp\left(\int_{t_0}^t A(s)\,ds\right)$ n'est **pas** la résolvante en général. C'est le cas si $A(t)$ et $\int_{t_0}^t A$ commutent pour tout $t$, par exemple si $n = 1$ ou si $A$ est constante.
+:::
+
+:::question Que dit la formule de Liouville pour le système $x' = y$, $y' = -x$ ?
+La trace de $A = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}$ est nulle : le wronskien est constant. Avec les solutions $(\cos t, -\sin t)$ et $(\sin t, \cos t)$, on trouve en effet $\cos^2t + \sin^2t = 1$. Géométriquement, l'évolution conserve les aires.
+:::`
       },
       {
-        title: '5. Coefficients constants',
-        content: r`Si $A$ est constante, $R(t, s) = e^{(t - s)A}$, et la solution de $X' = AX + B(t)$ est
+        title: '5. Coefficients constants : l\'exponentielle de matrice',
+        content: r`:::theoreme
+Si $A$ est constante, $R(t, s) = e^{(t - s)A}$. La solution de $X' = AX + B(t)$ est
 $$X(t) = e^{(t - t_0)A}X_0 + \int_{t_0}^t e^{(t - s)A}B(s)\,ds.$$
-**Forme des solutions.** Notons $E_\lambda$ les sous-espaces caractéristiques complexes de $A$. Si $X_0 = \sum_\lambda v_\lambda$ avec $v_\lambda \in E_\lambda$, alors
+:::
+
+:::propriete Forme des solutions
+Notons $E_\lambda$ les sous-espaces caractéristiques complexes de $A$, et $X_0 = \sum_\lambda v_\lambda$ avec $v_\lambda \in E_\lambda$. Alors
 $$e^{tA}X_0 = \sum_\lambda e^{\lambda t} \sum_{k < m_\lambda} \frac{t^k}{k!}(A - \lambda I)^k v_\lambda.$$
-• Toutes les solutions tendent vers $0$ en $+\infty$ si et seulement si $\operatorname{Re}\lambda < 0$ pour toute valeur propre. Dans ce cas, si $0 < \alpha < \min_\lambda |\operatorname{Re}\lambda|$, il existe $C$ tel que $\|e^{tA}\| \leq Ce^{-\alpha t}$ pour $t \geq 0$.
-• Toutes les solutions sont bornées sur $\mathbb{R}_+$ si et seulement si $\operatorname{Re}\lambda \leq 0$ pour tout $\lambda$, et si l'espace caractéristique est égal à l'espace propre dès que $\operatorname{Re}\lambda = 0$.
-**Ordre $n$ scalaire.** L'espace des solutions complexes de $y^{(n)} + a_{n-1}y^{(n-1)} + \cdots + a_0 y = 0$ a pour base les fonctions $t \mapsto t^k e^{\lambda t}$, où $\lambda$ parcourt les racines du polynôme caractéristique et $0 \leq k < m_\lambda$. C'est le lemme des noyaux appliqué à l'opérateur de dérivation. Pour un second membre $P(t)e^{\mu t}$, on cherche une solution $t^m Q(t)e^{\mu t}$ avec $\deg Q = \deg P$, où $m$ est la multiplicité de $\mu$ comme racine (résonance si $m \geq 1$).`
+:::
+
+Chaque valeur propre donne donc une exponentielle, multipliée par un polynôme en $t$ : le comportement à l'infini se lit sur les parties réelles.
+
+:::theoreme Comportement en $+\infty$
+• Toutes les solutions tendent vers $0$ si et seulement si $\operatorname{Re}\lambda < 0$ pour toute valeur propre. Alors, si $0 < \alpha < \min_\lambda |\operatorname{Re}\lambda|$, il existe $C$ tel que $\|e^{tA}\| \leq Ce^{-\alpha t}$ pour $t \geq 0$.
+• Toutes les solutions sont bornées sur $\mathbb{R}_+$ si et seulement si $\operatorname{Re}\lambda \leq 0$ pour tout $\lambda$, avec $E_\lambda = \ker(A - \lambda I)$ dès que $\operatorname{Re}\lambda = 0$.
+:::
+
+La démonstration est dans le cinquième développement.
+
+:::theoreme Équation scalaire d'ordre $n$
+L'espace des solutions complexes de $y^{(n)} + a_{n-1}y^{(n-1)} + \cdots + a_0 y = 0$ a pour base les fonctions $t \mapsto t^k e^{\lambda t}$, où $\lambda$ parcourt les racines du polynôme caractéristique et $0 \leq k < m_\lambda$.
+:::
+
+C'est le lemme des noyaux appliqué à l'opérateur de dérivation.
+
+:::methode Second membre $P(t)e^{\mu t}$
+On cherche une solution $t^m Q(t)e^{\mu t}$ avec $\deg Q = \deg P$, où $m$ est la multiplicité de $\mu$ comme racine du polynôme caractéristique. Si $m \geq 1$, il y a **résonance**.
+:::
+
+:::exemple Résonance
+$y'' + y = \cos t$ : on passe à $e^{it}$, et $i$ est racine simple. On cherche $y = ate^{it}$ : $2ia\,e^{it} = e^{it}$ donne $a = -\frac i2$. La partie réelle est $\frac{t\sin t}{2}$, solution non bornée alors que le second membre est borné.
+:::`
       },
       {
         title: '6. Équations linéaires du second ordre',
-        content: r`On considère $(E) : y'' + a(t)y' + b(t)y = c(t)$, avec $a, b, c$ continues sur un intervalle $I$. Le problème de Cauchy a une unique solution sur $I$, et $\dim S_H = 2$.
-**Wronskien.** Pour $y_1, y_2 \in S_H$, on pose $W = y_1y_2' - y_1'y_2$. Alors $W' = -a(t)W$, et $(y_1, y_2)$ est une base de $S_H$ si et seulement si $W$ ne s'annule pas (un seul point suffit).
-**Variation des constantes.** On cherche $y = \lambda y_1 + \mu y_2$ avec $\lambda'y_1 + \mu'y_2 = 0$ et $\lambda'y_1' + \mu'y_2' = c$, système de Cramer de déterminant $W$.
-**Une solution connue.** Si $y_1$ ne s'annule pas sur $I$, le changement de fonction $y = zy_1$ conduit à une équation du premier ordre en $z'$.
-**Zéros.** Si $y \in S_H$ n'est pas nulle, ses zéros sont simples (sinon $y(t_0) = y'(t_0) = 0$, donc $y = 0$) et isolés. Deux solutions réelles indépendantes n'ont aucun zéro commun, et leurs zéros sont entrelacés.
-**Comparaison de Sturm.** Soit $q_1 \leq q_2$ continues, $y_1'' + q_1y_1 = 0$ et $y_2'' + q_2y_2 = 0$, avec $y_1$ et $y_2$ non nulles. Entre deux zéros consécutifs $\alpha < \beta$ de $y_1$, la fonction $y_2$ s'annule au moins une fois dans $[\alpha ; \beta[$. Si $q_1 < q_2$ sur $]\alpha ; \beta[$, elle s'annule dans l'intervalle ouvert $]\alpha ; \beta[$.
-Le système $X' = A(t)X$ associé à $(E)$ s'obtient avec $X = (y, y')$ et $A(t) = \begin{pmatrix} 0 & 1 \\ -b(t) & -a(t) \end{pmatrix}$.`
+        content: r`On considère $(E) : y'' + a(t)y' + b(t)y = c(t)$, avec $a, b, c$ continues sur un intervalle $I$. Avec $X = (y, y')$, c'est le système $X' = A(t)X + (0, c(t))$ où $A(t) = \begin{pmatrix} 0 & 1 \\ -b(t) & -a(t) \end{pmatrix}$. Le problème de Cauchy a donc une unique solution sur $I$, et $\dim S_H = 2$.
+
+:::propriete Wronskien
+Pour $y_1, y_2 \in S_H$, on pose $W = y_1y_2' - y_1'y_2$. Alors $W' = -a(t)W$. La famille $(y_1, y_2)$ est une base de $S_H$ si et seulement si $W$ ne s'annule pas ; il suffit de le vérifier en un point.
+:::
+
+:::methode Résoudre
+• **Une solution $y_1$ de l'équation homogène est connue** et ne s'annule pas sur $I$ : on pose $y = zy_1$. On obtient une équation du premier ordre en $z'$.
+• **Une base $(y_1, y_2)$ est connue** : on cherche $y = \lambda y_1 + \mu y_2$ avec $\lambda'y_1 + \mu'y_2 = 0$ et $\lambda'y_1' + \mu'y_2' = c$. C'est un système de Cramer, de déterminant $W$.
+:::
+
+:::exemple
+$t^2y'' - 2y = 0$ sur $]0 ; +\infty[$ : $y_1 = t^2$ est solution. Avec $y = t^2z$ : $t^2z'' + 4tz' = 0$, donc $z' = \frac{C}{t^4}$ et $z = \frac{C_1}{t^3} + C_2$. Les solutions sont les $C_1t^{-1} + C_2t^2$.
+:::
+
+:::propriete Zéros des solutions
+Si $y \in S_H$ n'est pas nulle, ses zéros sont simples (sinon $y(t_0) = y'(t_0) = 0$, donc $y = 0$) et isolés. Deux solutions réelles indépendantes n'ont aucun zéro commun, et leurs zéros sont entrelacés.
+:::
+
+:::theoreme Comparaison de Sturm
+Soit $q_1 \leq q_2$ continues, $y_1'' + q_1y_1 = 0$ et $y_2'' + q_2y_2 = 0$, avec $y_1$ et $y_2$ non nulles. Entre deux zéros consécutifs $\alpha < \beta$ de $y_1$, la fonction $y_2$ s'annule au moins une fois dans $[\alpha ; \beta[$.
+
+Si $q_1 < q_2$ sur $]\alpha ; \beta[$, elle s'annule dans l'intervalle ouvert $]\alpha ; \beta[$.
+:::
+
+:::exemple Compter des zéros sans résoudre
+Si $q \geq 1$ sur $\mathbb{R}$, toute solution de $y'' + qy = 0$ s'annule au moins une fois sur chaque intervalle $[\alpha ; \alpha + \pi[$ : on compare à $y_1(t) = \sin(t - \alpha)$, solution de $y'' + y = 0$.
+:::`
       },
       {
         title: '7. Équations non linéaires que l\'on sait ramener à une intégrale',
-        content: r`• **Variables séparables** : $x' = g(t)h(x)$. On cherche d'abord les zéros de $h$, qui donnent les solutions constantes. Par unicité ($h$ de classe $\mathcal{C}^1$), une autre solution ne les rencontre jamais, et $h(x(t))$ garde un signe constant : on peut alors diviser et intégrer $\dfrac{x'}{h(x)} = g(t)$.
-• **Homogènes** : $x' = \varphi\left(\dfrac{x}{t}\right)$. On pose $x = tz$, d'où $tz' = \varphi(z) - z$.
-• **Bernoulli** : $x' = a(t)x + b(t)x^\alpha$ avec $\alpha \neq 0, 1$ et $x > 0$. On pose $z = x^{1 - \alpha}$, qui vérifie une équation linéaire.
-• **Riccati** : $x' = a(t)x^2 + b(t)x + c(t)$. Si $x_0$ est une solution particulière, $x = x_0 + z$ conduit à une équation de Bernoulli avec $\alpha = 2$.
-• **Équation de Newton** $x'' = -V'(x)$ : l'énergie $\frac{1}{2}x'^2 + V(x)$ est constante, ce qui ramène à l'ordre $1$.
-• **Invariances** : si l'équation est invariante par une famille de transformations, on choisit une inconnue adaptée. Une équation autonome est invariante par translation du temps ; une équation homogène, par homothétie.
-Une résolution formelle (« on divise par $x$ ») se justifie toujours par l'unicité dans le problème de Cauchy.`
+        content: r`Une bonne inconnue suffit souvent à revenir à une équation connue.
+
+| Forme | Changement d'inconnue | On obtient |
+|:---|:---|:---|
+| Homogène : $x' = \varphi\big(\frac xt\big)$ | $x = tz$ | $tz' = \varphi(z) - z$, séparable |
+| Bernoulli : $x' = a(t)x + b(t)x^\alpha$, $x > 0$, $\alpha \neq 0, 1$ | $z = x^{1 - \alpha}$ | une équation linéaire |
+| Riccati : $x' = a(t)x^2 + b(t)x + c(t)$, solution $x_0$ connue | $x = x_0 + z$ | Bernoulli avec $\alpha = 2$ |
+| Newton : $x'' = -V'(x)$ | énergie $\frac12x'^2 + V(x)$ constante | une équation d'ordre $1$ |
+
+Il reste le cas de base, auquel les autres se ramènent.
+
+:::methode Variables séparables : $x' = g(t)h(x)$, avec $h$ de classe $\mathcal{C}^1$
+1. Chercher les zéros de $h$ : ce sont les solutions constantes.
+2. Par **unicité**, une autre solution ne les rencontre jamais : $h(x(t))$ garde un signe constant.
+3. On peut alors diviser et intégrer $\dfrac{x'}{h(x)} = g(t)$, puis exprimer $x$ et préciser son intervalle.
+:::
+
+:::exemple Équation logistique
+$x' = x(1 - x)$ : les solutions constantes sont $0$ et $1$. Pour $0 < x < 1$, $\frac{x'}{x(1 - x)} = \frac{x'}{x} + \frac{x'}{1 - x} = 1$ donne $\ln\frac{x}{1 - x} = t + C$. Donc $x(t) = \frac{1}{1 + Ke^{-t}}$, avec $K = \frac{1 - x(0)}{x(0)} > 0$.
+:::
+
+:::remarque Invariances
+Si l'équation est invariante par une famille de transformations, on choisit une inconnue adaptée. Une équation autonome est invariante par translation du temps ; une équation homogène, par homothétie.
+:::
+
+:::attention
+Une résolution formelle (« on divise par $x$ ») se justifie toujours par l'unicité dans le problème de Cauchy.
+:::`
       },
       {
         title: '8. Systèmes autonomes et portraits de phase',
-        content: r`Soit $f : \Omega \to \mathbb{R}^n$ de classe $\mathcal{C}^1$ sur un ouvert $\Omega$. Si $x$ est solution de $x' = f(x)$, alors $t \mapsto x(t + \tau)$ aussi. Les **orbites** (images des solutions maximales) forment donc une partition de $\Omega$ : deux orbites distinctes ne se coupent pas. Une orbite est de l'un des trois types suivants : un point d'équilibre ($f(a) = 0$), une courbe fermée (solution périodique), ou l'image d'une solution injective.
-**Outils plans.** Équilibres ; isoclines $x' = 0$ et $y' = 0$, qui délimitent les régions où le sens de parcours est constant ; symétries ; **intégrale première** $H$, constante sur chaque orbite : $\langle \nabla H, f \rangle = 0$.
-**Systèmes linéaires plans** $X' = AX$ avec $\det A \neq 0$ : l'origine est le seul équilibre. Sa nature se lit sur les valeurs propres, donc sur $\tau = \operatorname{tr} A$ et $\delta = \det A$.
+        content: r`Soit $f : \Omega \to \mathbb{R}^n$ de classe $\mathcal{C}^1$ sur un ouvert $\Omega$. Si $x$ est solution de $x' = f(x)$, alors $t \mapsto x(t + \tau)$ aussi : seul compte le point de départ, pas l'instant.
+
+:::definition Orbites
+Une **orbite** est l'image d'une solution maximale. Les orbites forment une partition de $\Omega$ : deux orbites distinctes ne se coupent pas. Il y en a trois types :
+• un point d'équilibre ($f(a) = 0$) ;
+• une courbe fermée (solution périodique) ;
+• l'image d'une solution injective.
+:::
+
+:::methode Outils pour tracer un portrait plan
+• Les équilibres.
+• Les isoclines $x' = 0$ et $y' = 0$ : elles délimitent les régions où le sens de parcours est constant.
+• Les symétries du système.
+• Une **intégrale première** $H$, constante sur chaque orbite : $\langle \nabla H, f \rangle = 0$.
+:::
+
+:::theoreme Systèmes linéaires plans $X' = AX$ avec $\det A \neq 0$
+L'origine est le seul équilibre. Sa nature se lit sur $\tau = \operatorname{tr} A$ et $\delta = \det A$ (tableau).
+:::
 
 | Condition | Valeurs propres | Origine |
-| --- | --- | --- |
+|:---|:---|:---|
 | $\delta < 0$ | réelles, de signes opposés | col (instable) |
 | $\delta > 0$, $\tau^2 \geq 4\delta$ | réelles, de même signe | nœud, stable si $\tau < 0$ |
 | $0 < \tau^2 < 4\delta$ | conjuguées, non réelles | foyer, stable si $\tau < 0$ |
 | $\delta > 0$, $\tau = 0$ | imaginaires pures | centre |
 
-<svg viewBox="0 0 880 232" role="img" aria-label="Quatre portraits de phase linéaires : nœud stable, foyer stable, col et centre" fill="none" stroke="currentColor" stroke-width="2" style="max-width:560px;width:100%"><path d="M190 20L168 58L152 78L141 88L132 94L126 97L122 98L119 99L116 100L114 100M30 20L52 58L68 78L79 88L88 94L94 97L98 98L101 99L104 100L106 100M190 180L168 142L152 122L141 112L132 106L126 103L122 102L119 101L116 100L114 100M30 180L52 142L68 122L79 112L88 106L94 103L98 102L101 101L104 100L106 100M146 20L136 58L129 78L124 88L120 94L117 97L115 98L114 99L113 100L112 100M74 20L84 58L91 78L96 88L100 94L103 97L105 98L106 99L107 100L108 100M146 180L136 142L129 122L124 112L120 106L117 103L115 102L114 101L113 100L112 100M74 180L84 142L91 122L96 112L100 106L103 103L105 102L106 101L107 100L108 100M410 100L401 78L387 61L370 50L351 45L334 45L318 50L306 59L298 70L293 83L293 95L295 106L301 114L308 121L316 124L325 125L332 124L338 121L343 116L346 111L347 105L347 100L345 95L342 92L338 90L334 88L331 89L327 90L325 92L323 94L322 97L322 99M250 100L259 122L273 139L290 150L309 155L326 155L342 150L354 141L362 130L367 117L367 105L365 94L359 86L352 79L344 76L335 75L328 76L322 79L317 84L314 89L313 95L313 100L315 105L318 108L322 110L326 112L329 111L333 110L335 108L337 106L338 103L338 101M560 20L563 39L566 53L571 64L578 72L586 79L597 84L611 87L630 90M578 20L582 30L586 38L592 46L597 53L604 58L612 64L620 68L630 72M560 180L563 161L566 147L571 136L578 128L586 121L597 116L611 113L630 110M578 180L582 170L586 162L592 154L597 147L604 142L612 136L620 132L630 128M540 20L537 39L534 53L529 64L522 72L514 79L503 84L489 87L470 90M522 20L518 30L514 38L508 46L503 53L496 58L488 64L480 68L470 72M540 180L537 161L534 147L529 136L522 128L514 121L503 116L489 113L470 110M522 180L518 170L514 162L508 154L503 147L496 142L488 136L480 132L470 128"/><path d="M178 55L165 61L168 47M52 47L55 61L42 55M168 153L165 139L178 145M42 145L55 139L52 153M144 52L135 62L133 48M87 48L85 62L76 52M133 152L135 138L144 148M76 148L85 138L87 152M358 52L345 44L359 39M302 148L315 156L301 161M577 63L583 77L569 73M597 43L602 57L588 53M569 127L583 123L577 137M588 147L602 143L597 157M531 73L517 77L523 63M512 53L498 57L503 43M523 137L517 123L531 127M503 157L498 143L512 147M777 87L763 80L777 73M777 70L763 63L777 56M777 53L763 46L777 39"/><path d="M470 100h160M550 20v160" stroke-width="1"/><ellipse cx="770" cy="100" rx="28" ry="20"/><ellipse cx="770" cy="100" rx="52" ry="37"/><ellipse cx="770" cy="100" rx="76" ry="54"/><circle cx="110" cy="100" r="4.4" fill="currentColor"/><circle cx="330" cy="100" r="4.4" fill="currentColor"/><circle cx="550" cy="100" r="4.4" fill="currentColor"/><circle cx="770" cy="100" r="4.4" fill="currentColor"/><g fill="currentColor" stroke="none" font-size="22"><text x="110" y="216" text-anchor="middle">Nœud stable</text><text x="330" y="216" text-anchor="middle">Foyer stable</text><text x="550" y="216" text-anchor="middle">Col</text><text x="770" y="216" text-anchor="middle">Centre</text></g></svg>
+<svg class="geo-svg-figure" viewBox="0 0 880 232" role="img" aria-label="Quatre portraits de phase linéaires : nœud stable, foyer stable, col et centre" fill="none" stroke="currentColor" stroke-width="2" style="max-width:560px;width:100%"><path d="M190 20L168 58L152 78L141 88L132 94L126 97L122 98L119 99L116 100L114 100M30 20L52 58L68 78L79 88L88 94L94 97L98 98L101 99L104 100L106 100M190 180L168 142L152 122L141 112L132 106L126 103L122 102L119 101L116 100L114 100M30 180L52 142L68 122L79 112L88 106L94 103L98 102L101 101L104 100L106 100M146 20L136 58L129 78L124 88L120 94L117 97L115 98L114 99L113 100L112 100M74 20L84 58L91 78L96 88L100 94L103 97L105 98L106 99L107 100L108 100M146 180L136 142L129 122L124 112L120 106L117 103L115 102L114 101L113 100L112 100M74 180L84 142L91 122L96 112L100 106L103 103L105 102L106 101L107 100L108 100M410 100L401 78L387 61L370 50L351 45L334 45L318 50L306 59L298 70L293 83L293 95L295 106L301 114L308 121L316 124L325 125L332 124L338 121L343 116L346 111L347 105L347 100L345 95L342 92L338 90L334 88L331 89L327 90L325 92L323 94L322 97L322 99M250 100L259 122L273 139L290 150L309 155L326 155L342 150L354 141L362 130L367 117L367 105L365 94L359 86L352 79L344 76L335 75L328 76L322 79L317 84L314 89L313 95L313 100L315 105L318 108L322 110L326 112L329 111L333 110L335 108L337 106L338 103L338 101M560 20L563 39L566 53L571 64L578 72L586 79L597 84L611 87L630 90M578 20L582 30L586 38L592 46L597 53L604 58L612 64L620 68L630 72M560 180L563 161L566 147L571 136L578 128L586 121L597 116L611 113L630 110M578 180L582 170L586 162L592 154L597 147L604 142L612 136L620 132L630 128M540 20L537 39L534 53L529 64L522 72L514 79L503 84L489 87L470 90M522 20L518 30L514 38L508 46L503 53L496 58L488 64L480 68L470 72M540 180L537 161L534 147L529 136L522 128L514 121L503 116L489 113L470 110M522 180L518 170L514 162L508 154L503 147L496 142L488 136L480 132L470 128"/><path d="M178 55L165 61L168 47M52 47L55 61L42 55M168 153L165 139L178 145M42 145L55 139L52 153M144 52L135 62L133 48M87 48L85 62L76 52M133 152L135 138L144 148M76 148L85 138L87 152M358 52L345 44L359 39M302 148L315 156L301 161M577 63L583 77L569 73M597 43L602 57L588 53M569 127L583 123L577 137M588 147L602 143L597 157M531 73L517 77L523 63M512 53L498 57L503 43M523 137L517 123L531 127M503 157L498 143L512 147M777 87L763 80L777 73M777 70L763 63L777 56M777 53L763 46L777 39"/><path d="M470 100h160M550 20v160" stroke-width="1"/><ellipse cx="770" cy="100" rx="28" ry="20"/><ellipse cx="770" cy="100" rx="52" ry="37"/><ellipse cx="770" cy="100" rx="76" ry="54"/><circle cx="110" cy="100" r="4.4" fill="currentColor"/><circle cx="330" cy="100" r="4.4" fill="currentColor"/><circle cx="550" cy="100" r="4.4" fill="currentColor"/><circle cx="770" cy="100" r="4.4" fill="currentColor"/><g fill="currentColor" stroke="none" font-size="22"><text x="110" y="216" text-anchor="middle">Nœud stable</text><text x="330" y="216" text-anchor="middle">Foyer stable</text><text x="550" y="216" text-anchor="middle">Col</text><text x="770" y="216" text-anchor="middle">Centre</text></g></svg>
 
-**En dimension 1**, une solution non constante de $x' = f(x)$, avec $f : \mathbb{R} \to \mathbb{R}$ de classe $\mathcal{C}^1$, est strictement monotone. Si elle est bornée au voisinage de $+\infty$, elle converge vers un zéro de $f$.`
+:::exemple
+$A = \begin{pmatrix} -1 & -2 \\ 2 & -1 \end{pmatrix}$ : $\tau = -2$, $\delta = 5$ et $\tau^2 = 4 < 20$. L'origine est un foyer stable. Les valeurs propres sont $-1 \pm 2i$ : les solutions s'enroulent autour de $0$ et leur norme est multipliée par $e^{-t}$.
+:::
+
+:::propriete En dimension 1
+Une solution non constante de $x' = f(x)$, avec $f : \mathbb{R} \to \mathbb{R}$ de classe $\mathcal{C}^1$, est strictement monotone. Si elle est bornée au voisinage de $+\infty$, elle converge vers un zéro de $f$.
+:::
+
+:::question Une équation $x' = f(x)$ en dimension $1$ peut-elle avoir une solution périodique non constante ?
+Non : la solution serait strictement monotone et périodique, ce qui est contradictoire. Il faut au moins deux dimensions pour osciller.
+:::`
       },
       {
         title: '9. Stabilité des équilibres',
         scope: 'externe',
         content: r`Soit $a$ un équilibre de $x' = f(x)$, avec $f$ de classe $\mathcal{C}^1$.
+
+:::definition
 • $a$ est **stable** si, pour tout voisinage $V$ de $a$, il existe un voisinage $W$ de $a$ tel que toute solution issue de $W$ soit définie sur $\mathbb{R}_+$ et reste dans $V$.
 • $a$ est **asymptotiquement stable** s'il est stable et si toute solution issue d'un point assez proche de $a$ tend vers $a$ en $+\infty$.
-**Cas linéaire.** Pour $X' = AX$, l'origine est asymptotiquement stable si et seulement si toutes les valeurs propres ont une partie réelle strictement négative.
-**Théorème de linéarisation.**
+:::
+
+Pour $X' = AX$, l'origine est asymptotiquement stable si et seulement si toutes les valeurs propres ont une partie réelle strictement négative (partie 5).
+
+:::theoreme Linéarisation
 • Si toutes les valeurs propres de $Df(a)$ ont une partie réelle strictement négative, $a$ est asymptotiquement stable.
 • Si l'une d'elles a une partie réelle strictement positive, $a$ est instable.
-• Sinon, **on ne peut pas conclure** par linéarisation. En dimension $1$, $0$ est asymptotiquement stable pour $x' = -x^3$, instable pour $x' = x^3$, et les deux linéarisés sont nuls.
-**Fonction de Liapounov.** Soit $V$ de classe $\mathcal{C}^1$ au voisinage de $a$, avec $V(a) = 0$ et $V > 0$ ailleurs. Si $\langle \nabla V, f \rangle \leq 0$, l'équilibre est stable. Si cette quantité est strictement négative hors de $a$, il est asymptotiquement stable.`
+:::
+
+:::contre-exemple Dans les autres cas, on ne peut pas conclure
+En dimension $1$, $0$ est asymptotiquement stable pour $x' = -x^3$ et instable pour $x' = x^3$. Les deux linéarisés sont nuls.
+:::
+
+:::theoreme Fonction de Liapounov
+Soit $V$ de classe $\mathcal{C}^1$ au voisinage de $a$, avec $V(a) = 0$ et $V > 0$ ailleurs.
+• Si $\langle \nabla V, f \rangle \leq 0$, l'équilibre est stable.
+• Si cette quantité est strictement négative hors de $a$, il est asymptotiquement stable.
+:::
+
+:::exemple
+Pour $x' = -y - x^3$, $y' = x - y^3$, le linéarisé en $(0, 0)$ est un centre : on ne peut rien en déduire. Mais $V = x^2 + y^2$ donne $\langle \nabla V, f \rangle = -2(x^4 + y^4) < 0$ hors de l'origine. L'équilibre est asymptotiquement stable.
+:::`
       },
       {
         title: '10. Deux exemples de mécanique : pendule et planètes',
-        content: r`**Pendule** : $\theta'' + \sin\theta = 0$ (unités normalisées). Équilibres : $\theta \in \pi\mathbb{Z}$. L'énergie $E = \frac{1}{2}\theta'^2 - \cos\theta$ est constante, et $\theta'^2 \leq 2(E + 1)$ : les solutions sont globales.
+        content: r`:::exemple Le pendule : $\theta'' + \sin\theta = 0$ (unités normalisées)
+Les équilibres sont les $\theta \in \pi\mathbb{Z}$. L'énergie $E = \frac{1}{2}\theta'^2 - \cos\theta$ est constante, et $\theta'^2 \leq 2(E + 1)$ : les solutions sont globales.
 • $-1 < E < 1$ : oscillations périodiques autour de la position basse, non isochrones.
-• $E = 1$ : équilibre haut, ou solutions qui l'atteignent en un temps infini (séparatrices).
+• $E = 1$ : équilibre haut, ou solutions qui s'en approchent en un temps infini (séparatrices).
 • $E > 1$ : $\theta'$ ne s'annule pas, le pendule tourne toujours dans le même sens.
-**Mouvement des planètes** : $x'' = -\mu\dfrac{x}{\|x\|^3}$ dans $\mathbb{R}^3 \setminus \{0\}$, avec $\mu > 0$.
-• Le moment cinétique $x \wedge x'$ est constant : le mouvement est plan. En coordonnées polaires, $r^2\theta' = C$ est constant (**loi des aires**).
-• Si $C \neq 0$, la fonction $u = \dfrac{1}{r}$, exprimée en fonction de $\theta$, vérifie $u'' + u = \dfrac{\mu}{C^2}$ : équation **linéaire**. D'où
-$$r = \frac{p}{1 + e\cos(\theta - \theta_0)}, \qquad p = \frac{C^2}{\mu}, \qquad e \geq 0 :$$
-la trajectoire est contenue dans une conique de foyer $0$.
-• L'énergie $E = \frac{1}{2}\|x'\|^2 - \dfrac{\mu}{\|x\|}$ vaut $\dfrac{\mu^2(e^2 - 1)}{2C^2}$ : ellipse si $E < 0$, parabole si $E = 0$, branche d'hyperbole si $E > 0$. Pour une ellipse de demi-grand axe $a$, la période vérifie $T^2 = \dfrac{4\pi^2a^3}{\mu}$ (sujet 2).`
+:::
+
+<svg class="geo-svg-figure" viewBox="0 0 420 238" width="420" height="238" style="width:100%; max-width:420px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Portrait de phase du pendule. Autour de 0, des courbes fermées : oscillations. Une séparatrice relie −π et π. Au-delà, des courbes ondulées qui ne coupent pas l'axe horizontal : le pendule tourne toujours dans le même sens." xmlns="http://www.w3.org/2000/svg"><line x1="15" y1="120" x2="405" y2="120" stroke="var(--text-muted, #64748b)" stroke-width="1.5"/><line x1="210" y1="12" x2="210" y2="228" stroke="var(--text-muted, #64748b)" stroke-width="1.5"/><path d="M161.8,120 L161.8,118.5 L162,116.9 L162.4,115.4 L162.8,113.9 L163.4,112.4 L164.1,110.9 L165,109.5 L165.9,108 L167,106.6 L168.2,105.2 L169.6,103.9 L171,102.6 L172.5,101.3 L174.2,100.1 L175.9,98.9 L177.7,97.8 L179.7,96.7 L181.7,95.7 L183.7,94.8 L185.9,93.9 L188.1,93.1 L190.4,92.4 L192.7,91.7 L195.1,91.2 L197.5,90.7 L200,90.3 L202.5,90 L205,89.8 L207.5,89.6 L210,89.6 L212.5,89.6 L215,89.8 L217.5,90 L220,90.3 L222.5,90.7 L224.9,91.2 L227.3,91.7 L229.6,92.4 L231.9,93.1 L234.1,93.9 L236.3,94.8 L238.3,95.7 L240.3,96.7 L242.3,97.8 L244.1,98.9 L245.8,100.1 L247.5,101.3 L249,102.6 L250.4,103.9 L251.8,105.2 L253,106.6 L254.1,108 L255,109.5 L255.9,110.9 L256.6,112.4 L257.2,113.9 L257.6,115.4 L258,116.9 L258.2,118.5 L258.2,120 L258.2,120 L258.2,121.5 L258,123.1 L257.6,124.6 L257.2,126.1 L256.6,127.6 L255.9,129.1 L255,130.5 L254.1,132 L253,133.4 L251.8,134.8 L250.4,136.1 L249,137.4 L247.5,138.7 L245.8,139.9 L244.1,141.1 L242.3,142.2 L240.3,143.3 L238.3,144.3 L236.3,145.2 L234.1,146.1 L231.9,146.9 L229.6,147.6 L227.3,148.3 L224.9,148.8 L222.5,149.3 L220,149.7 L217.5,150 L215,150.2 L212.5,150.4 L210,150.4 L207.5,150.4 L205,150.2 L202.5,150 L200,149.7 L197.5,149.3 L195.1,148.8 L192.7,148.3 L190.4,147.6 L188.1,146.9 L185.9,146.1 L183.7,145.2 L181.7,144.3 L179.7,143.3 L177.7,142.2 L175.9,141.1 L174.2,139.9 L172.5,138.7 L171,137.4 L169.6,136.1 L168.2,134.8 L167,133.4 L165.9,132 L165,130.5 L164.1,129.1 L163.4,127.6 L162.8,126.1 L162.4,124.6 L162,123.1 L161.8,121.5 L161.8,120" fill="none" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.8" stroke-linejoin="round"/><path d="M117.8,120 L118,117.7 L118.4,115.3 L119,113 L119.9,110.6 L121,108.3 L122.4,105.9 L124,103.6 L125.8,101.3 L127.9,98.9 L130.2,96.6 L132.7,94.4 L135.4,92.1 L138.4,89.9 L141.5,87.7 L144.8,85.6 L148.3,83.5 L152,81.5 L155.8,79.6 L159.8,77.8 L163.9,76.1 L168.2,74.6 L172.5,73.1 L177,71.8 L181.5,70.6 L186.1,69.6 L190.8,68.8 L195.6,68.2 L200.4,67.7 L205.2,67.4 L210,67.3 L214.8,67.4 L219.6,67.7 L224.4,68.2 L229.2,68.8 L233.9,69.6 L238.5,70.6 L243,71.8 L247.5,73.1 L251.8,74.6 L256.1,76.1 L260.2,77.8 L264.2,79.6 L268,81.5 L271.7,83.5 L275.2,85.6 L278.5,87.7 L281.6,89.9 L284.6,92.1 L287.3,94.4 L289.8,96.6 L292.1,98.9 L294.2,101.3 L296,103.6 L297.6,105.9 L299,108.3 L300.1,110.6 L301,113 L301.6,115.3 L302,117.7 L302.2,120 L302.2,120 L302,122.3 L301.6,124.7 L301,127 L300.1,129.4 L299,131.7 L297.6,134.1 L296,136.4 L294.2,138.7 L292.1,141.1 L289.8,143.4 L287.3,145.6 L284.6,147.9 L281.6,150.1 L278.5,152.3 L275.2,154.4 L271.7,156.5 L268,158.5 L264.2,160.4 L260.2,162.2 L256.1,163.9 L251.8,165.4 L247.5,166.9 L243,168.2 L238.5,169.4 L233.9,170.4 L229.2,171.2 L224.4,171.8 L219.6,172.3 L214.8,172.6 L210,172.7 L205.2,172.6 L200.4,172.3 L195.6,171.8 L190.8,171.2 L186.1,170.4 L181.5,169.4 L177,168.2 L172.5,166.9 L168.2,165.4 L163.9,163.9 L159.8,162.2 L155.8,160.4 L152,158.5 L148.3,156.5 L144.8,154.4 L141.5,152.3 L138.4,150.1 L135.4,147.9 L132.7,145.6 L130.2,143.4 L127.9,141.1 L125.8,138.7 L124,136.4 L122.4,134.1 L121,131.7 L119.9,129.4 L119,127 L118.4,124.7 L118,122.3 L117.8,120" fill="none" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.8" stroke-linejoin="round"/><path d="M17.6,101.3 L20.8,103.3 L24,105.3 L27.2,107.4 L30.4,109.4 L33.6,111.5 L36.8,113.6 L40,115.7 L43.3,117.8 L46.5,119.9 L49.7,118 L52.9,115.9 L56.1,113.8 L59.3,111.7 L62.5,109.7 L65.7,107.6 L68.9,105.6 L72.1,103.5 L75.3,101.5 L78.5,99.5 L81.7,97.5 L84.9,95.5 L88.1,93.6 L91.4,91.7 L94.6,89.8 L97.8,87.9 L101,86.1 L104.2,84.3 L107.4,82.5 L110.6,80.8 L113.8,79.1 L117,77.4 L120.2,75.8 L123.4,74.2 L126.6,72.7 L129.8,71.2 L133,69.8 L136.2,68.4 L139.5,67.1 L142.7,65.8 L145.9,64.5 L149.1,63.3 L152.3,62.2 L155.5,61.1 L158.7,60.1 L161.9,59.1 L165.1,58.2 L168.3,57.4 L171.5,56.6 L174.7,55.9 L177.9,55.2 L181.1,54.6 L184.3,54.1 L187.6,53.6 L190.8,53.2 L194,52.8 L197.2,52.5 L200.4,52.3 L203.6,52.1 L206.8,52 L210,52 L213.2,52 L216.4,52.1 L219.6,52.3 L222.8,52.5 L226,52.8 L229.2,53.2 L232.4,53.6 L235.7,54.1 L238.9,54.6 L242.1,55.2 L245.3,55.9 L248.5,56.6 L251.7,57.4 L254.9,58.2 L258.1,59.1 L261.3,60.1 L264.5,61.1 L267.7,62.2 L270.9,63.3 L274.1,64.5 L277.3,65.8 L280.5,67.1 L283.8,68.4 L287,69.8 L290.2,71.2 L293.4,72.7 L296.6,74.2 L299.8,75.8 L303,77.4 L306.2,79.1 L309.4,80.8 L312.6,82.5 L315.8,84.3 L319,86.1 L322.2,87.9 L325.4,89.8 L328.6,91.7 L331.9,93.6 L335.1,95.5 L338.3,97.5 L341.5,99.5 L344.7,101.5 L347.9,103.5 L351.1,105.6 L354.3,107.6 L357.5,109.7 L360.7,111.7 L363.9,113.8 L367.1,115.9 L370.3,118 L373.5,119.9 L376.7,117.8 L380,115.7 L383.2,113.6 L386.4,111.5 L389.6,109.4 L392.8,107.4 L396,105.3 L399.2,103.3 L402.4,101.3" fill="none" stroke="var(--fig-rouge, #dc2626)" stroke-width="2.4" stroke-linejoin="round"/><path d="M17.6,138.7 L20.8,136.7 L24,134.7 L27.2,132.6 L30.4,130.6 L33.6,128.5 L36.8,126.4 L40,124.3 L43.3,122.2 L46.5,120.1 L49.7,122 L52.9,124.1 L56.1,126.2 L59.3,128.3 L62.5,130.3 L65.7,132.4 L68.9,134.4 L72.1,136.5 L75.3,138.5 L78.5,140.5 L81.7,142.5 L84.9,144.5 L88.1,146.4 L91.4,148.3 L94.6,150.2 L97.8,152.1 L101,153.9 L104.2,155.7 L107.4,157.5 L110.6,159.2 L113.8,160.9 L117,162.6 L120.2,164.2 L123.4,165.8 L126.6,167.3 L129.8,168.8 L133,170.2 L136.2,171.6 L139.5,172.9 L142.7,174.2 L145.9,175.5 L149.1,176.7 L152.3,177.8 L155.5,178.9 L158.7,179.9 L161.9,180.9 L165.1,181.8 L168.3,182.6 L171.5,183.4 L174.7,184.1 L177.9,184.8 L181.1,185.4 L184.3,185.9 L187.6,186.4 L190.8,186.8 L194,187.2 L197.2,187.5 L200.4,187.7 L203.6,187.9 L206.8,188 L210,188 L213.2,188 L216.4,187.9 L219.6,187.7 L222.8,187.5 L226,187.2 L229.2,186.8 L232.4,186.4 L235.7,185.9 L238.9,185.4 L242.1,184.8 L245.3,184.1 L248.5,183.4 L251.7,182.6 L254.9,181.8 L258.1,180.9 L261.3,179.9 L264.5,178.9 L267.7,177.8 L270.9,176.7 L274.1,175.5 L277.3,174.2 L280.5,172.9 L283.8,171.6 L287,170.2 L290.2,168.8 L293.4,167.3 L296.6,165.8 L299.8,164.2 L303,162.6 L306.2,160.9 L309.4,159.2 L312.6,157.5 L315.8,155.7 L319,153.9 L322.2,152.1 L325.4,150.2 L328.6,148.3 L331.9,146.4 L335.1,144.5 L338.3,142.5 L341.5,140.5 L344.7,138.5 L347.9,136.5 L351.1,134.4 L354.3,132.4 L357.5,130.3 L360.7,128.3 L363.9,126.2 L367.1,124.1 L370.3,122 L373.5,120.1 L376.7,122.2 L380,124.3 L383.2,126.4 L386.4,128.5 L389.6,130.6 L392.8,132.6 L396,134.7 L399.2,136.7 L402.4,138.7" fill="none" stroke="var(--fig-rouge, #dc2626)" stroke-width="2.4" stroke-linejoin="round"/><path d="M17.6,64.1 L20.8,64.7 L24,65.3 L27.2,65.8 L30.4,66.3 L33.6,66.6 L36.8,66.9 L40,67.2 L43.3,67.3 L46.5,67.3 L49.7,67.3 L52.9,67.2 L56.1,67 L59.3,66.7 L62.5,66.3 L65.7,65.9 L68.9,65.4 L72.1,64.8 L75.3,64.2 L78.5,63.5 L81.7,62.7 L84.9,61.9 L88.1,61.1 L91.4,60.2 L94.6,59.3 L97.8,58.3 L101,57.3 L104.2,56.4 L107.4,55.3 L110.6,54.3 L113.8,53.3 L117,52.3 L120.2,51.2 L123.4,50.2 L126.6,49.2 L129.8,48.2 L133,47.2 L136.2,46.3 L139.5,45.3 L142.7,44.4 L145.9,43.5 L149.1,42.6 L152.3,41.8 L155.5,41 L158.7,40.2 L161.9,39.5 L165.1,38.8 L168.3,38.2 L171.5,37.6 L174.7,37 L177.9,36.5 L181.1,36 L184.3,35.6 L187.6,35.2 L190.8,34.9 L194,34.6 L197.2,34.4 L200.4,34.2 L203.6,34.1 L206.8,34 L210,34 L213.2,34 L216.4,34.1 L219.6,34.2 L222.8,34.4 L226,34.6 L229.2,34.9 L232.4,35.2 L235.7,35.6 L238.9,36 L242.1,36.5 L245.3,37 L248.5,37.6 L251.7,38.2 L254.9,38.8 L258.1,39.5 L261.3,40.2 L264.5,41 L267.7,41.8 L270.9,42.6 L274.1,43.5 L277.3,44.4 L280.5,45.3 L283.8,46.3 L287,47.2 L290.2,48.2 L293.4,49.2 L296.6,50.2 L299.8,51.2 L303,52.3 L306.2,53.3 L309.4,54.3 L312.6,55.3 L315.8,56.4 L319,57.3 L322.2,58.3 L325.4,59.3 L328.6,60.2 L331.9,61.1 L335.1,61.9 L338.3,62.7 L341.5,63.5 L344.7,64.2 L347.9,64.8 L351.1,65.4 L354.3,65.9 L357.5,66.3 L360.7,66.7 L363.9,67 L367.1,67.2 L370.3,67.3 L373.5,67.3 L376.7,67.3 L380,67.2 L383.2,66.9 L386.4,66.6 L389.6,66.3 L392.8,65.8 L396,65.3 L399.2,64.7 L402.4,64.1" fill="none" stroke="var(--fig-vert, #047857)" stroke-width="1.8" stroke-linejoin="round"/><path d="M17.6,175.9 L20.8,175.3 L24,174.7 L27.2,174.2 L30.4,173.7 L33.6,173.4 L36.8,173.1 L40,172.8 L43.3,172.7 L46.5,172.7 L49.7,172.7 L52.9,172.8 L56.1,173 L59.3,173.3 L62.5,173.7 L65.7,174.1 L68.9,174.6 L72.1,175.2 L75.3,175.8 L78.5,176.5 L81.7,177.3 L84.9,178.1 L88.1,178.9 L91.4,179.8 L94.6,180.7 L97.8,181.7 L101,182.7 L104.2,183.6 L107.4,184.7 L110.6,185.7 L113.8,186.7 L117,187.7 L120.2,188.8 L123.4,189.8 L126.6,190.8 L129.8,191.8 L133,192.8 L136.2,193.7 L139.5,194.7 L142.7,195.6 L145.9,196.5 L149.1,197.4 L152.3,198.2 L155.5,199 L158.7,199.8 L161.9,200.5 L165.1,201.2 L168.3,201.8 L171.5,202.4 L174.7,203 L177.9,203.5 L181.1,204 L184.3,204.4 L187.6,204.8 L190.8,205.1 L194,205.4 L197.2,205.6 L200.4,205.8 L203.6,205.9 L206.8,206 L210,206 L213.2,206 L216.4,205.9 L219.6,205.8 L222.8,205.6 L226,205.4 L229.2,205.1 L232.4,204.8 L235.7,204.4 L238.9,204 L242.1,203.5 L245.3,203 L248.5,202.4 L251.7,201.8 L254.9,201.2 L258.1,200.5 L261.3,199.8 L264.5,199 L267.7,198.2 L270.9,197.4 L274.1,196.5 L277.3,195.6 L280.5,194.7 L283.8,193.7 L287,192.8 L290.2,191.8 L293.4,190.8 L296.6,189.8 L299.8,188.8 L303,187.7 L306.2,186.7 L309.4,185.7 L312.6,184.7 L315.8,183.6 L319,182.7 L322.2,181.7 L325.4,180.7 L328.6,179.8 L331.9,178.9 L335.1,178.1 L338.3,177.3 L341.5,176.5 L344.7,175.8 L347.9,175.2 L351.1,174.6 L354.3,174.1 L357.5,173.7 L360.7,173.3 L363.9,173 L367.1,172.8 L370.3,172.7 L373.5,172.7 L376.7,172.7 L380,172.8 L383.2,173.1 L386.4,173.4 L389.6,173.7 L392.8,174.2 L396,174.7 L399.2,175.3 L402.4,175.9" fill="none" stroke="var(--fig-vert, #047857)" stroke-width="1.8" stroke-linejoin="round"/><circle cx="210" cy="120" r="4" fill="var(--text-main, #0f172a)"/><circle cx="373.4" cy="120" r="4" fill="var(--fig-rouge, #dc2626)"/><circle cx="46.6" cy="120" r="4" fill="var(--fig-rouge, #dc2626)"/><text x="373.4" y="140" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">π</text><text x="46.6" y="140" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">−π</text><text x="216" y="138" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)">0</text><text x="398" y="118" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)">θ</text><text x="217" y="20" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)">θ′</text></svg>
+
+**Mouvement des planètes** : $x'' = -\mu\dfrac{x}{\|x\|^3}$ dans $\mathbb{R}^3 \setminus \{0\}$, avec $\mu > 0$. Trois faits suffisent à décrire toutes les trajectoires.
+
+:::propriete 1. Le mouvement est plan, et les aires sont balayées régulièrement
+Le moment cinétique $x \wedge x'$ est constant : sa dérivée $x \wedge x''$ est nulle, car $x''$ est colinéaire à $x$. En coordonnées polaires, $r^2\theta' = C$ est constant : c'est la **loi des aires**.
+:::
+
+:::propriete 2. La trajectoire est contenue dans une conique de foyer $0$
+Si $C \neq 0$, la fonction $u = \dfrac{1}{r}$, exprimée en fonction de $\theta$, vérifie $u'' + u = \dfrac{\mu}{C^2}$, équation **linéaire**. D'où
+$$r = \frac{p}{1 + e\cos(\theta - \theta_0)}, \qquad p = \frac{C^2}{\mu}, \qquad e \geq 0.$$
+:::
+
+:::propriete 3. L'énergie donne la nature de la conique
+$E = \frac{1}{2}\|x'\|^2 - \dfrac{\mu}{\|x\|}$ est constante et vaut $\dfrac{\mu^2(e^2 - 1)}{2C^2}$.
+• $E < 0$ : ellipse. $\;E = 0$ : parabole. $\;E > 0$ : branche d'hyperbole.
+• Pour une ellipse de demi-grand axe $a$, la période vérifie $T^2 = \dfrac{4\pi^2a^3}{\mu}$ (deuxième sujet d'entraînement).
+:::
+
+:::question Pourquoi passer de $r(t)$ à $u(\theta) = \frac1r$ ?
+L'équation vérifiée par $r$ en fonction du temps n'est pas linéaire. Avec $u$ et $\theta$, elle le devient, à coefficients constants. On perd l'information sur l'horaire, mais on obtient la forme de la trajectoire.
+:::`
       }
     ],
     methods: [
       {
-        title: r`Résoudre $X' = AX + B(t)$ avec une valeur propre double`,
+        title: r`Méthode : Résoudre $X' = AX + B(t)$ avec une valeur propre double`,
         example: r`$x' = x - y + e^{2t}$ et $y' = x + 3y$, avec $x(0) = y(0) = 0$.`,
         steps: [
           r`**1. Réduction.** $A = \begin{pmatrix} 1 & -1 \\ 1 & 3 \end{pmatrix}$ et $\chi_A = X^2 - 4X + 4 = (X - 2)^2$. Donc $N = A - 2I_2 = \begin{pmatrix} -1 & -1 \\ 1 & 1 \end{pmatrix}$ vérifie $N^2 = 0$ par le théorème de Cayley-Hamilton.`,
@@ -146,7 +379,7 @@ la trajectoire est contenue dans une conique de foyer $0$.
         ]
       },
       {
-        title: 'Montrer qu\'une solution est globale à l\'aide d\'une énergie',
+        title: 'Méthode : Montrer qu\'une solution est globale à l\'aide d\'une énergie',
         example: r`$x'' + x' + x^3 = 0$ avec $x(0)$ et $x'(0)$ quelconques.`,
         steps: [
           r`**1. Se ramener à l'ordre 1.** On pose $y = x'$ : $x' = y$, $y' = -y - x^3$. Le second membre est de classe $\mathcal{C}^1$ sur $\mathbb{R}^2$ : il existe une unique solution maximale sur $]T_- ; T_+[$. La croissance n'est pas affine : on ne peut rien conclure directement.`,
@@ -156,7 +389,7 @@ la trajectoire est contenue dans une conique de foyer $0$.
         ]
       },
       {
-        title: 'Tracer un portrait de phase plan',
+        title: 'Méthode : Tracer un portrait de phase plan',
         example: r`$x'' = x - x^3$, c'est-à-dire $x' = y$ et $y' = x - x^3$.`,
         steps: [
           r`**1. Équilibres.** $y = 0$ et $x - x^3 = 0$ : ce sont $(-1, 0)$, $(0, 0)$ et $(1, 0)$.`,
@@ -165,7 +398,7 @@ la trajectoire est contenue dans une conique de foyer $0$.
           r`**4. Orbites particulières.** Le niveau $H = 0$ contient l'origine et deux boucles qui en partent et y reviennent, parcourues en un temps infini. L'une est donnée par $x(t) = \dfrac{\sqrt{2}}{\operatorname{ch} t}$.`,
           r`**5. Sens et symétries.** $x' = y$ : on va vers la droite dans le demi-plan supérieur. Le système est invariant par $(x, y) \mapsto (-x, -y)$. Pour $H > 0$, les orbites entourent les trois équilibres.
 
-<svg viewBox="0 0 640 280" role="img" aria-label="Portrait de phase de x seconde égale x moins x cube : un col à l'origine, deux centres en -1 et 1, deux boucles homoclines, et des orbites qui entourent les trois équilibres" fill="none" stroke="currentColor" stroke-width="2" style="max-width:480px;width:100%"><path d="M20 140h600M320 12v256" stroke-width="0.8"/><path d="M439 140L440 134L441 128L444 123L448 117L452 112L457 108L463 105L469 102L476 101L482 101L488 102L494 104L499 108L504 113L508 119L510 125L512 132L512 140L512 148L510 155L508 161L504 167L499 172L494 176L488 178L482 179L476 179L469 178L463 175L457 172L452 168L448 163L444 157L441 152L440 146L439 140M128 140L128 132L130 125L132 119L136 113L141 108L146 104L152 102L158 101L164 101L171 102L177 105L183 108L188 112L192 117L196 123L199 128L200 134L201 140L200 146L199 152L196 157L192 163L188 168L183 172L177 175L171 178L164 179L158 179L152 178L146 176L141 172L136 167L132 161L130 155L128 148L128 140M396 140L397 131L400 123L405 114L412 106L420 98L430 90L441 83L453 78L465 74L476 72L488 73L499 76L509 81L517 89L524 100L529 112L532 126L533 140L532 154L529 168L524 180L517 191L509 199L499 204L488 207L476 208L465 206L453 202L441 197L430 190L420 182L412 174L405 166L400 157L397 149L396 140M107 140L108 126L111 112L116 100L123 89L131 81L141 76L152 73L164 72L175 74L187 78L199 83L210 90L220 98L228 106L235 114L240 123L243 131L244 140L243 149L240 157L235 166L228 174L220 182L210 190L199 197L187 202L175 206L164 208L152 207L141 204L131 199L123 191L116 180L111 168L108 154L107 140M320 140L322 139L327 135L335 128L346 120L360 109L377 98L394 86L413 74L433 64L453 57L472 53L490 53L506 58L520 67L531 81L539 99L545 119L546 140L545 161L539 181L531 199L520 213L506 222L490 227L472 227L453 223L433 216L413 206L394 194L377 182L360 171L346 160L335 152L327 145L322 141L320 140M94 140L95 119L101 99L109 81L120 67L134 58L150 53L168 53L187 57L207 64L227 74L246 86L263 98L280 109L294 120L305 128L313 135L318 139L320 140L318 141L313 145L305 152L294 160L280 171L263 182L246 194L227 206L207 216L187 223L168 227L150 227L134 222L120 213L109 199L101 181L95 161L94 140M75 140L79 102L90 69L108 43L132 27L163 22L198 28L236 41L277 55L320 62L363 55L404 41L442 28L477 22L508 27L532 43L550 69L561 102L565 140L561 178L550 211L532 237L508 253L477 258L442 252L404 239L363 225L320 218L277 225L236 239L198 252L163 258L132 253L108 237L90 211L79 178L75 140"/><path d="M473 65L487 72L473 79M487 215L473 208L487 201M153 65L167 72L153 79M167 215L153 208L167 201M473 45L487 52L473 59M487 235L473 228L487 221M153 45L167 52L153 59M167 235L153 228L167 221M313 55L327 62L313 69M327 225L313 218L327 211"/><g fill="currentColor"><circle cx="160" cy="140" r="4.4"/><circle cx="320" cy="140" r="4.4"/><circle cx="480" cy="140" r="4.4"/></g></svg>`,
+<svg class="geo-svg-figure" viewBox="0 0 640 280" role="img" aria-label="Portrait de phase de x seconde égale x moins x cube : un col à l'origine, deux centres en -1 et 1, deux boucles homoclines, et des orbites qui entourent les trois équilibres" fill="none" stroke="currentColor" stroke-width="2" style="max-width:480px;width:100%"><path d="M20 140h600M320 12v256" stroke-width="0.8"/><path d="M439 140L440 134L441 128L444 123L448 117L452 112L457 108L463 105L469 102L476 101L482 101L488 102L494 104L499 108L504 113L508 119L510 125L512 132L512 140L512 148L510 155L508 161L504 167L499 172L494 176L488 178L482 179L476 179L469 178L463 175L457 172L452 168L448 163L444 157L441 152L440 146L439 140M128 140L128 132L130 125L132 119L136 113L141 108L146 104L152 102L158 101L164 101L171 102L177 105L183 108L188 112L192 117L196 123L199 128L200 134L201 140L200 146L199 152L196 157L192 163L188 168L183 172L177 175L171 178L164 179L158 179L152 178L146 176L141 172L136 167L132 161L130 155L128 148L128 140M396 140L397 131L400 123L405 114L412 106L420 98L430 90L441 83L453 78L465 74L476 72L488 73L499 76L509 81L517 89L524 100L529 112L532 126L533 140L532 154L529 168L524 180L517 191L509 199L499 204L488 207L476 208L465 206L453 202L441 197L430 190L420 182L412 174L405 166L400 157L397 149L396 140M107 140L108 126L111 112L116 100L123 89L131 81L141 76L152 73L164 72L175 74L187 78L199 83L210 90L220 98L228 106L235 114L240 123L243 131L244 140L243 149L240 157L235 166L228 174L220 182L210 190L199 197L187 202L175 206L164 208L152 207L141 204L131 199L123 191L116 180L111 168L108 154L107 140M320 140L322 139L327 135L335 128L346 120L360 109L377 98L394 86L413 74L433 64L453 57L472 53L490 53L506 58L520 67L531 81L539 99L545 119L546 140L545 161L539 181L531 199L520 213L506 222L490 227L472 227L453 223L433 216L413 206L394 194L377 182L360 171L346 160L335 152L327 145L322 141L320 140M94 140L95 119L101 99L109 81L120 67L134 58L150 53L168 53L187 57L207 64L227 74L246 86L263 98L280 109L294 120L305 128L313 135L318 139L320 140L318 141L313 145L305 152L294 160L280 171L263 182L246 194L227 206L207 216L187 223L168 227L150 227L134 222L120 213L109 199L101 181L95 161L94 140M75 140L79 102L90 69L108 43L132 27L163 22L198 28L236 41L277 55L320 62L363 55L404 41L442 28L477 22L508 27L532 43L550 69L561 102L565 140L561 178L550 211L532 237L508 253L477 258L442 252L404 239L363 225L320 218L277 225L236 239L198 252L163 258L132 253L108 237L90 211L79 178L75 140"/><path d="M473 65L487 72L473 79M487 215L473 208L487 201M153 65L167 72L153 79M167 215L153 208L167 201M473 45L487 52L473 59M487 235L473 228L487 221M153 45L167 52L153 59M167 235L153 228L167 221M313 55L327 62L313 69M327 225L313 218L327 211"/><g fill="currentColor"><circle cx="160" cy="140" r="4.4"/><circle cx="320" cy="140" r="4.4"/><circle cx="480" cy="140" r="4.4"/></g></svg>`,
           ['**6. Vérification numérique.**', '```python', 'import numpy as np', 'import matplotlib.pyplot as plt', '', 'x, y = np.meshgrid(np.linspace(-2, 2, 60), np.linspace(-1.5, 1.5, 60))', 'plt.streamplot(x, y, y, x - x**3, density=1.4, linewidth=0.7)', 'H = y**2 / 2 - x**2 / 2 + x**4 / 4            # intégrale première', 'plt.contour(x, y, H, levels=[0], colors="red")  # boucles issues du col', 'plt.plot([-1, 0, 1], [0, 0, 0], "ko")           # équilibres', 'plt.show()', '```'].join('\n')
         ]
       }
@@ -177,7 +410,11 @@ la trajectoire est contenue dans une conique de foyer $0$.
         statement: r`Soit $I$ un intervalle de $\mathbb{R}$ non réduit à un point, $A : I \to \mathcal{M}_n(\mathbb{K})$ et $B : I \to \mathbb{K}^n$ continues, avec $\mathbb{K} = \mathbb{R}$ ou $\mathbb{C}$. Pour tout $(t_0, X_0) \in I \times \mathbb{K}^n$, il existe une unique solution **sur $I$ tout entier** du problème
 $$X' = A(t)X + B(t), \qquad X(t_0) = X_0.$$
 En particulier, l'espace $S_H$ des solutions de $X' = A(t)X$ est de dimension $n$.`,
-        proof: r`On munit $\mathbb{K}^n$ d'une norme et $\mathcal{M}_n(\mathbb{K})$ de la norme subordonnée.
+        proof: r`:::idee
+Écrire le problème sous forme intégrale : une solution est un point fixe d'une application $\Phi$. Une itérée de $\Phi$ est contractante, quelle que soit la longueur du segment, car la factorielle finit par l'emporter. C'est la linéarité qui donne une solution sur $I$ entier.
+:::
+
+On munit $\mathbb{K}^n$ d'une norme et $\mathcal{M}_n(\mathbb{K})$ de la norme subordonnée.
 
 **Étape 1 : forme intégrale.** Soit $J \subset I$ un intervalle contenant $t_0$ et $X : J \to \mathbb{K}^n$ **continue**. Par le théorème fondamental de l'analyse, $X$ est solution sur $J$ du problème si et seulement si
 $$X(t) = X_0 + \int_{t_0}^t \big(A(s)X(s) + B(s)\big)\,ds \qquad (t \in J).$$
@@ -205,7 +442,11 @@ donc $\Phi(X)$ est aussi un point fixe de $\Phi^p$. Par unicité, $\Phi(X) = X$.
         lessons: agregLecons([220, 221], []),
         statement: r`Soit $\Omega$ un ouvert de $\mathbb{R}^n$, $f : \Omega \to \mathbb{R}^n$ de classe $\mathcal{C}^1$ et $a \in \Omega$ tel que $f(a) = 0$. On suppose que toutes les valeurs propres de $Df(a)$ ont une partie réelle strictement négative. Alors il existe $\eta, C, \alpha > 0$ tels que toute solution maximale $x$ de $x' = f(x)$ vérifiant $\|x(0) - a\| \leq \eta$ soit définie sur $[0 ; +\infty[$ et satisfasse
 $$\|x(t) - a\| \leq C\,\|x(0) - a\|\,e^{-\alpha t} \qquad (t \geq 0).$$`,
-        proof: r`Par translation, on suppose $a = 0$. On note $A = Df(0)$ et $\|\cdot\|$ la norme euclidienne.
+        proof: r`:::idee
+La norme euclidienne n'est pas forcément décroissante le long des solutions de $x' = Ax$. On en fabrique une autre, $\sqrt q$, qui l'est. Près de $0$, le terme non linéaire est trop petit pour empêcher $q$ de décroître.
+:::
+
+Par translation, on suppose $a = 0$. On note $A = Df(0)$ et $\|\cdot\|$ la norme euclidienne.
 
 **Étape 1 : une forme quadratique adaptée à $A$.** Les coefficients de $e^{tA}$ sont des combinaisons linéaires de fonctions $t^ke^{\lambda t}$, où $\lambda$ est valeur propre de $A$. Il existe donc $C_0, \beta_0 > 0$ tels que $\|e^{tA}\| \leq C_0e^{-\beta_0 t}$ pour $t \geq 0$. On peut alors poser
 $$b(x, y) = \int_0^{+\infty} \langle e^{tA}x, e^{tA}y\rangle\,dt, \qquad q(x) = b(x, x).$$
@@ -238,7 +479,11 @@ On prend $\alpha = \frac{\beta}{2}$, $C = \frac{c_2}{c_1}$ et $\eta < c_1r$, car
         statement: r`Soit $a, b, c, d > 0$. On considère, sur l'ouvert $Q = \,]0 ; +\infty[^2$, le système
 $$x' = x(a - by), \qquad y' = y(-c + dx).$$
 Toute solution maximale est définie sur $\mathbb{R}$ et périodique. Si $T > 0$ en est une période, les valeurs moyennes de $x$ et de $y$ sur une période sont $\dfrac{c}{d}$ et $\dfrac{a}{b}$.`,
-        proof: r`Le second membre est de classe $\mathcal{C}^1$ : le théorème de Cauchy-Lipschitz s'applique dans $Q$. Le seul équilibre dans $Q$ est $(x^*, y^*) = \left(\frac{c}{d}, \frac{a}{b}\right)$, solution constante pour laquelle tout est clair.
+        proof: r`:::idee
+Une intégrale première confine la solution dans un compact et lui impose une courbe. On montre ensuite que la solution tourne autour de l'équilibre avec une vitesse angulaire minorée : elle revient à son point de départ.
+:::
+
+Le second membre est de classe $\mathcal{C}^1$ : le théorème de Cauchy-Lipschitz s'applique dans $Q$. Le seul équilibre dans $Q$ est $(x^*, y^*) = \left(\frac{c}{d}, \frac{a}{b}\right)$, solution constante pour laquelle tout est clair.
 
 **Étape 1 : changement de variables.** Posons $u = \ln\frac{x}{x^*}$ et $v = \ln\frac{y}{y^*}$. L'application $(x, y) \mapsto (u, v)$ est un difféomorphisme de $Q$ sur $\mathbb{R}^2$, qui envoie l'équilibre sur $(0, 0)$. Comme $by^* = a$ et $dx^* = c$, le système devient
 $$u' = -a(e^v - 1), \qquad v' = c(e^u - 1).$$
@@ -272,7 +517,11 @@ car $s(e^{\rho s} - 1) > 0$ pour $s \neq 0$, et $\cos\theta_0$, $\sin\theta_0$ n
         statement: r`**1.** Soit $\varphi : (\mathbb{R}, +) \to GL_n(\mathbb{C})$ un morphisme de groupes **continu**. Il existe une unique matrice $A \in \mathcal{M}_n(\mathbb{C})$ telle que $\varphi(t) = e^{tA}$ pour tout $t \in \mathbb{R}$.
 **2.** Soit $\mathbb{U}$ le groupe des nombres complexes de module $1$ et $\rho : \mathbb{U} \to GL_n(\mathbb{C})$ un morphisme continu. Il existe $P \in GL_n(\mathbb{C})$ et $k_1, \dots, k_n \in \mathbb{Z}$ tels que
 $$\rho(z) = P\operatorname{diag}(z^{k_1}, \dots, z^{k_n})P^{-1} \qquad (z \in \mathbb{U}).$$`,
-        proof: r`**1. Étape 1 : $\varphi$ est de classe $\mathcal{C}^1$.** Pour $h > 0$, posons $F(h) = \displaystyle\int_0^h \varphi(s)\,ds$. Comme $\varphi$ est continue et $\varphi(0) = I_n$, $\frac{1}{h}F(h) \to I_n$ quand $h \to 0$. Or $GL_n(\mathbb{C})$ est ouvert : on peut fixer $h > 0$ tel que $F(h)$ soit inversible. Pour tout $t \in \mathbb{R}$,
+        proof: r`:::idee
+Un morphisme continu est automatiquement dérivable : on le voit en l'intégrant. Il vérifie alors une équation différentielle linéaire, donc c'est une exponentielle. Pour le cercle, la périodicité impose la forme des valeurs propres.
+:::
+
+**Étape 1 (point 1) : $\varphi$ est de classe $\mathcal{C}^1$.** Pour $h > 0$, posons $F(h) = \displaystyle\int_0^h \varphi(s)\,ds$. Comme $\varphi$ est continue et $\varphi(0) = I_n$, $\frac{1}{h}F(h) \to I_n$ quand $h \to 0$. Or $GL_n(\mathbb{C})$ est ouvert : on peut fixer $h > 0$ tel que $F(h)$ soit inversible. Pour tout $t \in \mathbb{R}$,
 $$\varphi(t)F(h) = \int_0^h \varphi(t)\varphi(s)\,ds = \int_0^h \varphi(t + s)\,ds = \int_t^{t+h}\varphi(s)\,ds,$$
 donc $\varphi(t) = \left(\displaystyle\int_t^{t+h}\varphi(s)\,ds\right)F(h)^{-1}$. Le membre de droite est une fonction de classe $\mathcal{C}^1$ de $t$, puisque $\varphi$ est continue.
 
@@ -280,7 +529,7 @@ donc $\varphi(t) = \left(\displaystyle\int_t^{t+h}\varphi(s)\,ds\right)F(h)^{-1}
 $$\psi'(t) = -e^{-tA}A\varphi(t) + e^{-tA}A\varphi(t) = 0,$$
 donc $\psi$ est constante, égale à $\psi(0) = I_n$, et $\varphi(t) = e^{tA}$. L'unicité est claire : $A = \varphi'(0)$ est déterminée par $\varphi$.
 
-**2. Étape 3 : passage au cercle.** L'application $\varphi : t \mapsto \rho(e^{it})$ est un morphisme continu de $(\mathbb{R}, +)$ dans $GL_n(\mathbb{C})$. D'après la première partie, il existe $A$ telle que $\rho(e^{it}) = e^{tA}$ pour tout $t$. En particulier,
+**Étape 3 (point 2) : passage au cercle.** L'application $\varphi : t \mapsto \rho(e^{it})$ est un morphisme continu de $(\mathbb{R}, +)$ dans $GL_n(\mathbb{C})$. D'après la première partie, il existe $A$ telle que $\rho(e^{it}) = e^{tA}$ pour tout $t$. En particulier,
 $$e^{2\pi A} = \rho(1) = I_n.$$
 
 **Étape 4 : $A$ est diagonalisable.** Soit $A = D + N$ la décomposition de Dunford de $A$. Comme $D$ et $N$ commutent, $e^{2\pi D}e^{2\pi N} = I_n$, d'où
@@ -310,7 +559,11 @@ ce qui est l'égalité annoncée avec $z = e^{it}$. Réciproquement, ces formule
 (b) Toutes les solutions sont bornées sur $[0 ; +\infty[$ si et seulement si toute valeur propre $\lambda$ de $A$ vérifie $\operatorname{Re}\lambda \leq 0$ et, lorsque $\operatorname{Re}\lambda = 0$, $\ker(A - \lambda I_n)^2 = \ker(A - \lambda I_n)$.
 
 Pour $A$ réelle, ces résultats valent aussi pour les solutions à valeurs réelles.`,
-        proof: r`La solution issue de $x_0$ est $t \mapsto e^{tA}x_0$. Soit $\lambda_1, \dots, \lambda_r$ les valeurs propres distinctes de $A$, de multiplicités $m_1, \dots, m_r$ dans le polynôme caractéristique.
+        proof: r`:::idee
+On décompose la condition initiale sur les sous-espaces caractéristiques : chaque composante évolue comme $e^{\lambda t}$ multiplié par un polynôme en $t$. L'exponentielle décide, sauf si $\operatorname{Re}\lambda = 0$, où c'est le polynôme.
+:::
+
+La solution issue de $x_0$ est $t \mapsto e^{tA}x_0$. Soit $\lambda_1, \dots, \lambda_r$ les valeurs propres distinctes de $A$, de multiplicités $m_1, \dots, m_r$ dans le polynôme caractéristique.
 
 **Étape 1 : forme des solutions.** D'après le théorème de Cayley-Hamilton et le lemme des noyaux, $\mathbb{C}^n$ est la somme directe des sous-espaces $E_j = \ker(A - \lambda_jI_n)^{m_j}$. Pour $v \in E_j$, comme $\lambda_jI_n$ et $A - \lambda_jI_n$ commutent,
 $$e^{tA}v = e^{\lambda_jt}\sum_{k = 0}^{m_j - 1} \frac{t^k}{k!}(A - \lambda_jI_n)^kv. \qquad (1)$$
@@ -356,6 +609,16 @@ $$\|e^{tA}v\| \geq t\,\|w\| - \|v\| \xrightarrow[t \to +\infty]{} +\infty.$$
       { q: r`Pourquoi une orbite d'un système autonome qui repasse par un même point est-elle périodique ?`, a: r`Si $x(t_1) = x(t_2)$ avec $t_1 < t_2$, les fonctions $x$ et $t \mapsto x(t + t_2 - t_1)$ sont deux solutions maximales qui coïncident en $t_1$ : elles sont égales, y compris leurs intervalles de définition. Donc $x$ est définie sur $\mathbb{R}$ et $(t_2 - t_1)$-périodique.` },
       { q: r`Un système $X' = AX$ avec $A \in \mathcal{M}_n(\mathbb{R})$ antisymétrique : que dire de ses solutions ?`, a: r`$\frac{d}{dt}\|X\|^2 = 2\langle X, AX\rangle = 0$ : la norme est constante. De façon équivalente, $e^{tA}$ est une matrice orthogonale. En dimension $3$, $AX = \omega \wedge X$, et $e^{tA}$ est la rotation d'axe dirigé par $\omega$ et d'angle $t\|\omega\|$.` },
       { q: r`Le théorème de Cauchy-Lipschitz dit-il quelque chose sur le calcul approché des solutions ?`, a: r`Oui : la preuve par point fixe construit la solution comme limite des itérées de Picard, avec une majoration de l'erreur en $\frac{(kL)^p}{p!}$. En pratique, on utilise plutôt des schémas comme celui d'Euler, dont la convergence se démontre avec une version discrète du lemme de Grönwall.` }
+    ],
+    recap: [
+      r`Cauchy-Lipschitz : $f$ continue et localement lipschitzienne **en $x$** $\Rightarrow$ une unique solution maximale, sur un intervalle ouvert.`,
+      r`Une solution bornée au voisinage de $T_+$ se prolonge : pour une solution globale, on cherche une majoration, une énergie, des barrières.`,
+      r`Système linéaire : solutions sur $I$ tout entier, $\dim S_H = n$, $W' = \operatorname{tr}(A)W$.`,
+      r`Coefficients constants : $X(t) = e^{(t - t_0)A}X_0 + \int_{t_0}^te^{(t - s)A}B(s)\,ds$.`,
+      r`$X' = AX$ : tout tend vers $0$ si et seulement si $\operatorname{Re}\lambda < 0$ pour toute valeur propre.`,
+      r`Plan, $\delta = \det A$, $\tau = \operatorname{tr}A$ : $\delta < 0$ col ; $\delta > 0$ et $\tau < 0$ stable ; $\tau = 0$ et $\delta > 0$ centre.`,
+      r`Linéariser permet de conclure si toutes les parties réelles sont strictement négatives, ou si l'une est strictement positive. Un centre ne dit rien.`,
+      r`Avant de diviser par $h(x)$ : solutions constantes, puis unicité.`
     ],
     flashcards: [
       { q: 'Hypothèses du théorème de Cauchy-Lipschitz (existence et unicité maximales) ?', a: r`$f$ continue sur un ouvert et **localement lipschitzienne par rapport à $x$** (vrai si $f$ est de classe $\mathcal{C}^1$).` },

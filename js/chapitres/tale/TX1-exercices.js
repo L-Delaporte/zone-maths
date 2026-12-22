@@ -283,4 +283,4 @@ complement_TX1(tier) {
     }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TX1"] = "b826ea";
+(window.MathsChapitres = window.MathsChapitres || {})["TX1"] = "d78987";

@@ -385,7 +385,7 @@
       if (/^\(.*;.*\)$/.test(s)) {
         const n = s.split(';').length;
         const letters = ['a', 'b', 'c', 'd'].slice(0, n).join(' ; ');
-        return `Saisir la réponse sous la forme (${letters}), par exemple (2;-1/3).`;
+        return `Saisir la réponse sous la forme (${letters}), par exemple (${['2', '-1/3', '0', '5'].slice(0, n).join(';')}).`;
       }
       if (/×10\^/.test(s)) return 'Saisir le résultat en écriture scientifique, par exemple 3,2×10^-4 ou 3,2*10^-4.';
       // \bprès : « à 0,1 près » oui, « d'après » non
@@ -1368,7 +1368,7 @@ window.MathsAdvancedGenerators = {
       [pm(Math.abs(q), q > 0 ? p : -p), pm(p, -q), pm(q, p), pm(A, B / 2), pm(p + 1, q)],
       'Écris $w = a + ib$ : $w^2 = Z$ donne $a^2 - b^2 = \\text{Re}(Z)$ et $2ab = \\text{Im}(Z)$.',
       'Ajoute l\'égalité des modules : $a^2 + b^2 = |Z|$.',
-      `$|Z| = \\sqrt{${A * A} + ${B * B}} = ${p * p + q * q}$. On résout $a^2 - b^2 = ${A}$, $a^2 + b^2 = ${p * p + q * q}$ : $a^2 = ${p * p}$ et $b^2 = ${q * q}$. Comme $2ab = ${B}$ ${B > 0 ? '> 0' : '< 0'}, $a$ et $b$ sont de ${B > 0 ? 'même signe' : 'signes contraires'} : les racines carrées de $Z$ sont $\\pm(${this._L1cx(p, q)})$.`
+      `$|Z| = \\sqrt{${A * A} + ${B * B}} = ${p * p + q * q}$. On résout $a^2 - b^2 = ${A}$, $a^2 + b^2 = ${p * p + q * q}$ : $a^2 = ${p * p}$ et $b^2 = ${q * q}$. Comme $2ab = ${B} ${B > 0 ? '> 0' : '< 0'}$, $a$ et $b$ sont de ${B > 0 ? 'même signe' : 'signes contraires'} : les racines carrées de $Z$ sont $\\pm(${this._L1cx(p, q)})$.`
     ), `(${p};${q})`, "Saisir (a ; b) pour la racine carrée a + ib de partie réelle positive, par exemple (2;-3).");
   },
 
@@ -1862,7 +1862,7 @@ window.MathsAdvancedGenerators = {
         ];
         const c = this.randChoice(deg4DoubleDoubleCases);
         return this.makeMcq(
-          'L1-CMP', 3, "Polynôme de degré 4 à racines doubles multiples",
+          'L1-CMP', 3, "Polynôme de degré 4 à deux racines doubles",
           "Identifier des racines doubles dans un polynôme de degré 4",
           `Factoriser complètement le polynôme $P(X) = ${c.poly}$ dans $\\mathbb{R}[X]$ et préciser la multiplicité de ses racines :`,
           `$${c.factor}$ (deux racines doubles : $${c.root}$ et $-${c.root}$)`,
@@ -2300,7 +2300,7 @@ window.MathsAdvancedGenerators = {
         return this._L1x(this.makeMcq(
           'L1-CMP', 4, "Détection des racines multiples par le PGCD(P, P')",
           "Relier les racines multiples au PGCD du polynôme et de sa dérivée",
-          `Calculer $\\text{pgcd}(P, P')$ pour $P(X) = ${c.poly}$. Qu'en déduit-on rigoureusement sur les racines multiples de $P$ ?`,
+          `Calculer $\\text{pgcd}(P, P')$ pour $P(X) = ${c.poly}$. Quelle est la racine multiple de $P$ ?`,
           `$\\text{pgcd}(P, P') = ${c.pgcd}$ ; $${c.root}$ est racine double de $P$`,
           c.distractors,
           `Dérive $P$ : $P'(X) = ${c.deriv}$.`,
@@ -2562,8 +2562,9 @@ window.MathsAdvancedGenerators = {
       );
     }
     const a = this.randInt(1, 6);
-    const b = this.randNonZero(-5, 5);
     const c = this.randInt(1, 4);
+    let b;
+    do { b = this.randNonZero(-5, 5); } while (Math.abs(b) === a * c); // sinon le quotient est constant, ou b/c est la réponse
     const which = this.randChoice(['sup', 'inf', 'adh']);
     const num = this.poly([[a, 'n'], [b, '']]);
     const stmtBase = `Soit $u_n = (-1)^n \\dfrac{${num}}{n + ${c}}$.`;
@@ -2677,7 +2678,7 @@ window.MathsAdvancedGenerators = {
           'Résoudre $f\'(c) = $ taux d\'accroissement',
           `Soit $f(x) = x^3$ sur $[0 ; ${k}]$. Quel est le réel $c \\in ]0 ; ${k}[$ donné par le théorème des accroissements finis ?`,
           C(cs),
-          [C(this.frac(k, 2)), C(this.frac(k, 3)), C(`\\sqrt{${k}}`), C(this.frac(k * k, 3))],
+          [C(this.frac(k, 2)), C(this.frac(k, 3)), C(k === 1 || k === 4 ? this.frac(2 * k, 3) : `\\sqrt{${k}}`), C(k === 1 ? '\\frac{3}{4}' : this.frac(k * k, 3))],
           `Le taux d'accroissement vaut $\\frac{${k}^3 - 0}{${k}} = ${k * k}$.`,
           'Résous $3c^2 = ' + (k * k) + '$ avec $c > 0$.',
           `$3c^2 = ${k * k} \\iff c^2 = ${this.frac(k * k, 3)}$, et $c > 0$ donne $c = ${cs}$, qui est bien dans $]0 ; ${k}[$.`
@@ -2752,7 +2753,23 @@ window.MathsAdvancedGenerators = {
       );
     }
     // tier 4
-    const fam = this.randChoice(['roots', 'roots', 'iaf']);
+    const fam = this.randChoice(['roots', 'roots', 'iaf', 'iaf', 'bornes']);
+    if (fam === 'bornes') {
+      return this.makeMcq(
+        'L1-CNT', 4, 'Théorème des bornes atteintes (Weierstrass)',
+        'Appliquer le théorème des bornes atteintes à une fonction continue sur un segment',
+        "Soit $f : [a ; b] \\to \\mathbb{R}$ une fonction continue sur le segment $[a ; b]$. Que garantit le théorème des bornes atteintes sur l'ensemble image $f([a ; b])$ ?",
+        "$f([a ; b])$ est borné et ses bornes sont atteintes : $\\sup f = \\max f$ et $\\inf f = \\min f$",
+        [
+          "$f([a ; b])$ est borné, mais ses bornes ne sont jamais atteintes en $a$ ou en $b$",
+          "$f([a ; b])$ est un intervalle ouvert $]m ; M[$",
+          "La borne supérieure n'est atteinte que si $f$ est dérivable"
+        ],
+        "Pense à $x \\mapsto x$ sur $[0 ; 1]$ : son maximum et son minimum sont-ils atteints ? Où ?",
+        "Dans la démonstration, on prend une suite $(x_n)$ de $[a ; b]$ telle que $f(x_n) \\to \\sup f$, puis on en extrait une suite convergente (Bolzano-Weierstrass).",
+        "Soit $M = \\sup f$ et $(x_n)$ une suite de $[a ; b]$ telle que $f(x_n) \\to M$. La suite $(x_n)$ est bornée : par le théorème de Bolzano-Weierstrass, une suite extraite $(x_{\\varphi(n)})$ converge vers un réel $c$, et $c \\in [a ; b]$ car les inégalités larges passent à la limite. Par continuité, $f(x_{\\varphi(n)}) \\to f(c)$. Donc $M = f(c)$ : $M$ est un nombre réel et il est atteint. Le même raisonnement appliqué à $-f$ donne le minimum."
+      );
+    }
     if (fam === 'roots') {
       const k = this.randInt(1, 3);
       const T = 2 * k ** 3;
@@ -2766,7 +2783,7 @@ window.MathsAdvancedGenerators = {
       return this.makeMcq(
         'L1-CNT', 4, 'Nombre de racines réelles d\'un polynôme de degré 3',
         'Combiner variations, théorème des valeurs intermédiaires et Rolle',
-        `Combien de racines réelles possède l'équation $${P} = 0$ ?`,
+        `Combien de racines réelles distinctes possède l'équation $${P} = 0$ ?`,
         lab[kind],
         [lab[1], lab[2], lab[3], 'Aucune racine réelle'].filter((x) => x !== lab[kind]),
         `Étudie les variations de $P(x) = ${P}$ : $P'(x) = 3x^2 - ${3 * k * k}$ s'annule en $\\pm ${k}$.`,
@@ -3330,7 +3347,10 @@ window.MathsAdvancedGenerators = {
           'Reconnaître une forme $\\frac{u\'}{u}$',
           `Calculer $I = \\displaystyle\\int_0^{${k}} \\frac{${m === 1 ? '' : m}x}{x^2 + ${c}} \\, dx$.`,
           ans,
-          [I(this.coefStr(m, lnr)), I(this.coefStr(coef, `\\ln(${top})`)), I(this.coefStr(coef, `\\ln(${k * k})`)), I(this.coefStr(this.frac(m, 4), lnr))],
+          [[m, top / c, I(this.coefStr(m, lnr))], [m / 2, top, I(this.coefStr(coef, `\\ln(${top})`))], [m / 2, k * k, I(this.coefStr(coef, `\\ln(${k * k})`))], [m / 4, top / c, I(this.coefStr(this.frac(m, 4), lnr))], [m / 2, c / top, I(`-${this.coefStr(coef, lnr)}`)]]
+            .map(([q, x, s]) => [q * Math.log(x), s])
+            .filter(([v], i, l) => Math.abs(v - m / 2 * Math.log(top / c)) > 1e-9 && l.findIndex(([w]) => Math.abs(w - v) < 1e-9) === i) // deux écritures d'un même nombre
+            .map(([, s]) => s),
           `Pose $u = x^2 + ${c}$, donc $du = 2x \\, dx$.`,
           `$\\frac{${m === 1 ? '' : m}x}{x^2 + ${c}} = ${coef === '1' ? '' : coef} \\cdot \\frac{2x}{x^2 + ${c}}$.`,
           `Avec $u = x^2 + ${c}$ ($du = 2x \\, dx$), l'intégrande est $${coef === '1' ? '' : coef} \\cdot \\frac{u'}{u}$ : $I = ${coef === '1' ? '' : coef}\\left[\\ln(x^2 + ${c})\\right]_0^{${k}} = ${coef === '1' ? '' : coef}\\left(\\ln ${top} - \\ln ${c}\\right) = ${this.coefStr(coef, lnr)}$.`
@@ -3377,7 +3397,7 @@ window.MathsAdvancedGenerators = {
         'Reconnaître une somme de Riemann sur $[0 ; a]$',
         `Déterminer $\\ell = \\lim\\limits_{n \\to +\\infty} \\displaystyle\\sum_{k=1}^{${a === 1 ? 'n' : a + 'n'}} \\frac{1}{n + k}$.`,
         L(`\\ln(${a + 1})`),
-        [L(`\\ln(${a})`), L(`${a}`), L('0'), L(`\\ln(${a + 2})`), L('+\\infty')],
+        [L(a === 1 ? '\\frac{1}{2}' : `\\ln(${a})`), L(`${a}`), L('0'), L(`\\ln(${a + 2})`), L('+\\infty')],
         'Factorise par $n$ au dénominateur : $\\frac{1}{n + k} = \\frac{1}{n} \\cdot \\frac{1}{1 + k/n}$.',
         `C'est une somme de Riemann de $x \\mapsto \\frac{1}{1 + x}$ sur $[0 ; ${a}]$, de pas $\\frac{1}{n}$.`,
         `$\\sum_{k=1}^{${a === 1 ? 'n' : a + 'n'}} \\frac{1}{n} \\cdot \\frac{1}{1 + \\frac{k}{n}} \\to \\int_0^{${a}} \\frac{dx}{1 + x} = \\ln(${a + 1})$.`
@@ -4806,7 +4826,7 @@ window.MathsAdvancedGenerators = {
         [this.frac(-sgn * fact, (a + 1) ** (k + 1)), this.frac(sgn, (a + 1) ** k), this.frac(sgn * fact, (a + 1) ** k), this.frac(sgn * fact, (a + 2) ** (k + 1)), this.frac(sgn * fact * 2, (a + 1) ** (k + 1))].map((x) => `$\\int_0^1 ${ta}${ln} \\, dt = ${x}$`),
         '$\\frac{\\partial}{\\partial x} t^x = t^x \\ln t$.',
         `$F^{(${k})}(x) = \\int_0^1 t^x ${ln} \\, dt$ et $F^{(${k})}(x) = ${k === 1 ? '-\\frac{1}{(x + 1)^2}' : '\\frac{2}{(x + 1)^3}'}$.`,
-        `En dérivant $${k}$ fois, $\\int_0^1 t^x ${ln} \\, dt = ${k === 1 ? '-\\frac{1}{(x + 1)^2}' : '\\frac{2}{(x + 1)^3}'}$ ; pour $x = ${a}$ : $\\int_0^1 ${ta}${ln} \\, dt = ${ans}$.`
+        `En dérivant ${k === 1 ? 'une fois' : 'deux fois'}, $\\int_0^1 t^x ${ln} \\, dt = ${k === 1 ? '-\\frac{1}{(x + 1)^2}' : '\\frac{2}{(x + 1)^3}'}$ ; pour $x = ${a}$ : $\\int_0^1 ${ta}${ln} \\, dt = ${ans}$.`
       );
     }
     if (tier === 3) {
@@ -4820,7 +4840,7 @@ window.MathsAdvancedGenerators = {
         [this.frac(a, 2 * (p + 1)), this.frac(a, p + 2), '0', p === 0 ? this.frac(a, 3) : this.frac(a, p), String(a + 1)].map((x) => `$L = ${x}$`),
         'Pour $x \\in [0 ; 1[$, $x^n \\to 0$ : étudie la limite simple de l\'intégrande.',
         `Domination : $\\left|\\frac{${numer}}{1 + x^n}\\right| \\leq ${numer}$, intégrable sur $[0 ; 1]$.`,
-        `L'intégrande converge presque partout vers $${numer}$ et est dominé par $${numer}$. Par convergence dominée, $L = \\int_0^1 ${numer} \\, dx = ${ans}$.`
+        `L'intégrande tend vers $${numer}$ pour $x \\in [0 ; 1[$ et vers $${this.frac(a, 2)}$ en $x = 1$ : il converge simplement vers une fonction continue par morceaux. Il est dominé par $${numer}$, intégrable et indépendant de $n$. La valeur au seul point $1$ ne change pas l'intégrale : par convergence dominée, $L = \\int_0^1 ${numer} \\, dx = ${ans}$.`
       );
     }
     // tier 4 : fonction Gamma
@@ -5417,7 +5437,7 @@ window.MathsAdvancedGenerators = {
       const goodName = names[parts.indexOf(good)];
       return this.makeMcq(C, 1, 'Reconnaître une partie compacte de $\\mathbb{R}^2$',
         'Appliquer le théorème de Heine-Borel (fermé borné)',
-        `On considère les parties suivantes de $\\mathbb{R}^2$ :\n${parts.map((p, i) => `- $${names[i]} = ${p.tex}$ ;`).join('\n')}\nLaquelle de ces parties ${askNon ? 'n\'est pas compacte' : 'est compacte'} ?`,
+        `On considère les parties suivantes de $\\mathbb{R}^2$ :\n${parts.map((p, i) => `- $${names[i]} = ${p.tex}$${i < parts.length - 1 ? ' ;' : '.'}`).join('\n')}\nLaquelle de ces parties ${askNon ? 'n\'est pas compacte' : 'est compacte'} ?`,
         `$${goodName}$`,
         names.filter((n) => n !== goodName).map((n) => `$${n}$`),
         'Dans $\\mathbb{R}^2$, une partie est compacte si et seulement si elle est fermée et bornée (théorème de Heine-Borel).',
@@ -5933,7 +5953,7 @@ window.MathsAdvancedGenerators = {
       [p * p, p * p - p, (p * p + p) / 2, p, p - 1, ans + 1, 2 * p].map((v) => `$${v}$`),
       'Un polynôme unitaire de degré 2 est réductible si et seulement s\'il a une racine dans $\\mathbb{F}_p$.',
       'Compte les polynômes $(X - a)(X - b)$ : avec $a = b$ ou avec $\\{a, b\\}$ paire.',
-      `Il y a $${p}^2 = ${p * p}$ polynômes unitaires de degré $2$. Les réductibles sont les $(X - a)(X - b)$ : $${p}$ avec $a = b$ et $\\binom{${p}}{2} = ${(p * (p - 1)) / 2}$ avec $a \\neq b$, soit $${(p * (p + 1)) / 2}$. Il reste $${p * p} - ${(p * (p + 1)) / 2} = ${ans}$ irréductibles.`);
+      `Il y a $${p}^2 = ${p * p}$ polynômes unitaires de degré $2$. Les réductibles sont les $(X - a)(X - b)$ : $${p}$ avec $a = b$ et $\\binom{${p}}{2} = ${(p * (p - 1)) / 2}$ avec $a \\neq b$, soit $${(p * (p + 1)) / 2}$. Il reste $${p * p} - ${(p * (p + 1)) / 2} = ${ans}$ irréductible${ans > 1 ? 's' : ''}.`);
   },
 
 
@@ -6270,7 +6290,9 @@ window.MathsAdvancedGenerators = {
     const more = this._L23_more('L3FOU', tier);
     if (more) return more;
     const C = 'L3-FOU';
-    const conv = 'On utilise la convention $f(x) = \\frac{a_0}{2} + \\sum_{n \\geq 1} \\left(a_n \\cos(nx) + b_n \\sin(nx)\\right)$.';
+    // Convention du cours de L3 : a_0 est la moyenne de f. L'autre (a_0/2, celle d'agreg-19) ne sert qu'à la question « Que vaut a_0 ? ».
+    const conv = 'On note $a_0$ la moyenne de $f$ : sa série de Fourier s\'écrit $a_0 + \\sum_{n \\geq 1} \\left(a_n \\cos(nx) + b_n \\sin(nx)\\right)$.';
+    const conv2 = 'Attention à la convention : on écrit ici $f(x) = \\frac{a_0}{2} + \\sum_{n \\geq 1} \\left(a_n \\cos(nx) + b_n \\sin(nx)\\right)$, donc $a_0$ n\'est pas la moyenne de $f$, mais son double.';
     const trig = () => {
       const al = this.randInt(-5, 5);
       const be = this.randNonZero(-6, 6);
@@ -6289,12 +6311,13 @@ window.MathsAdvancedGenerators = {
       const ans = [T.be, T.ga, 2 * T.al][which];
       return this.makeMcq(C, 1, 'Coefficients de Fourier d\'un polynôme trigonométrique',
         'Lire les coefficients par unicité du développement',
-        `Soit $f(x) = ${T.f}$. ${conv} Que vaut $${name}$ ?`,
+        `Soit $f(x) = ${T.f}$. ${which === 2 ? conv2 : conv} Que vaut $${name}$ ?`,
         `$${name} = ${ans}$`,
         [T.be, T.ga, T.al, 2 * T.al, -ans, 2 * ans, 0, ans + 1, ans - 1].map((v) => `$${name} = ${v}$`),
         'Un polynôme trigonométrique est égal à sa série de Fourier.',
-        'Attention au facteur $\\frac{1}{2}$ devant $a_0$.',
-        `Par unicité, on identifie : $a_0 = 2 \\times ${this.paren(T.al)} = ${2 * T.al}$, $a_{${T.k}} = ${T.be}$, $b_{${T.m}} = ${T.ga}$, les autres coefficients sont nuls. Donc $${name} = ${ans}$.`);
+        which === 2 ? 'Attention au facteur $\\frac{1}{2}$ devant $a_0$.' : 'Le nombre $a_n$ multiplie $\\cos(nx)$ et le nombre $b_n$ multiplie $\\sin(nx)$ : identifie terme à terme.',
+        which === 2 ? `Par unicité, on identifie les constantes : $\\frac{a_0}{2} = ${T.al}$, donc $a_0 = ${ans}$. Avec l'autre convention, où $a_0$ désigne la moyenne de $f$, on aurait $a_0 = ${T.al}$.`
+          : `Par unicité, on identifie : $a_0 = ${T.al}$, $a_{${T.k}} = ${T.be}$, $b_{${T.m}} = ${T.ga}$, les autres coefficients sont nuls. Donc $${name} = ${ans}$.`);
     }
     if (tier === 2) {
       const T = trig();
@@ -6304,8 +6327,8 @@ window.MathsAdvancedGenerators = {
         `Soit $f(x) = ${T.f}$. Calculer $M = \\frac{1}{2\\pi} \\int_{-\\pi}^{\\pi} f(x)^2 \\, dx$.`,
         `$M = ${ans}$`,
         [this.frac(T.al * T.al + T.be * T.be + T.ga * T.ga, 1), this.frac(T.al * T.al + T.be * T.be + T.ga * T.ga, 2), this.frac(2 * T.al * T.al + T.be * T.be + T.ga * T.ga, 1), this.frac((T.al + T.be + T.ga) ** 2, 1), this.frac(4 * T.al * T.al + T.be * T.be + T.ga * T.ga, 2), this.frac(T.be * T.be + T.ga * T.ga, 2), this.frac(2 * T.al * T.al + T.be * T.be + T.ga * T.ga, 4)].map((v) => `$M = ${v}$`),
-        'Parseval : $\\frac{1}{2\\pi} \\int_{-\\pi}^{\\pi} f^2 = \\frac{a_0^2}{4} + \\frac{1}{2} \\sum_{n \\geq 1} (a_n^2 + b_n^2)$.',
-        'Ici $a_0 = 2c$ où $c$ est la constante de $f$.',
+        'Parseval, avec $a_0$ égal à la moyenne de $f$ : $\\frac{1}{2\\pi} \\int_{-\\pi}^{\\pi} f^2 = a_0^2 + \\frac{1}{2} \\sum_{n \\geq 1} (a_n^2 + b_n^2)$.',
+        'La moyenne $a_0$ est le terme constant de $f$ ; les autres coefficients se lisent devant le cosinus et le sinus.',
         `Les fonctions $1$, $${T.ck}$, $${T.sm}$ sont orthogonales, de carrés moyens $1$, $\\frac{1}{2}$, $\\frac{1}{2}$. Donc $M = ${T.al * T.al ? `${T.al * T.al} + ` : ''}\\frac{${T.be * T.be} + ${T.ga * T.ga}}{2} = ${ans}$.`);
     }
     if (tier === 3) {
@@ -6346,15 +6369,15 @@ window.MathsAdvancedGenerators = {
     if (Math.random() < 0.3) {
       const S = this.randChoice([
         ['\\sum_{n \\geq 1} \\frac{1}{n^2}', '\\frac{\\pi^2}{6}', 'de $f(x) = x$ ($b_n = \\frac{2(-1)^{n+1}}{n}$)', ['\\frac{\\pi^2}{8}', '\\frac{\\pi^2}{12}', '\\frac{\\pi^4}{90}', '\\frac{\\pi}{4}']],
-        ['\\sum_{n \\geq 1} \\frac{1}{n^4}', '\\frac{\\pi^4}{90}', 'de $f(x) = x^2$ ($a_0 = \\frac{2\\pi^2}{3}$, $a_n = \\frac{4(-1)^n}{n^2}$)', ['\\frac{\\pi^4}{96}', '\\frac{\\pi^2}{6}', '\\frac{\\pi^4}{48}', '\\frac{\\pi^4}{45}']],
-        ['\\sum_{k \\geq 0} \\frac{1}{(2k + 1)^4}', '\\frac{\\pi^4}{96}', 'de $f(x) = |x|$ ($a_0 = \\pi$, $a_{2k+1} = -\\frac{4}{\\pi(2k + 1)^2}$)', ['\\frac{\\pi^4}{90}', '\\frac{\\pi^2}{8}', '\\frac{\\pi^4}{48}', '\\frac{\\pi^4}{32}']]
+        ['\\sum_{n \\geq 1} \\frac{1}{n^4}', '\\frac{\\pi^4}{90}', 'de $f(x) = x^2$ ($a_0 = \\frac{\\pi^2}{3}$, $a_n = \\frac{4(-1)^n}{n^2}$)', ['\\frac{\\pi^4}{96}', '\\frac{\\pi^2}{6}', '\\frac{\\pi^4}{48}', '\\frac{\\pi^4}{45}']],
+        ['\\sum_{k \\geq 0} \\frac{1}{(2k + 1)^4}', '\\frac{\\pi^4}{96}', 'de $f(x) = |x|$ ($a_0 = \\frac{\\pi}{2}$, $a_{2k+1} = -\\frac{4}{\\pi(2k + 1)^2}$)', ['\\frac{\\pi^4}{90}', '\\frac{\\pi^2}{8}', '\\frac{\\pi^4}{48}', '\\frac{\\pi^4}{32}']]
       ]);
       return this._L23_mcq(C, 4, 'Calcul d\'une somme de série par Parseval',
         'Appliquer l\'égalité de Parseval à une fonction usuelle',
         `En appliquant l'égalité de Parseval à une fonction $2\\pi$-périodique bien choisie, calculer $${S[0]}$.`,
         `$${S[1]}$`,
         S[3].map((w) => `$${w}$`),
-        'Parseval : $\\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f^2 = \\frac{a_0^2}{2} + \\sum_{n \\geq 1} (a_n^2 + b_n^2)$.',
+        'Parseval, avec $a_0$ égal à la moyenne de $f$ : $\\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} f^2 = a_0^2 + \\frac{1}{2}\\sum_{n \\geq 1} (a_n^2 + b_n^2)$.',
         'Choisis une fonction dont les coefficients font apparaître les termes de la série.',
         `On applique Parseval à la série de Fourier ${S[2]} et on isole la somme cherchée : $${S[0]} = ${S[1]}$.`,
         S[1].replace(/^\\frac\{\\pi\^(\d)\}\{(\d+)\}$/, 'π^$1/$2'), this._L3FOU_instr);
@@ -6376,19 +6399,19 @@ window.MathsAdvancedGenerators = {
       fx = a === 1 ? '|x|' : `${a}|x|`; name = '\\sum_{n \\geq 1} a_n^2';
       ans = this._L3fs(a * a, 6, '\\pi^2');
       wrong = [this._L3fs(2 * a * a, 3, '\\pi^2'), this._L3fs(a * a, 2, '\\pi^2'), this._L3fs(a * a, 8, '\\pi^2'), this._L3fs(a * a, 3, '\\pi^2')];
-      sol = `$\\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} ${a * a === 1 ? '' : a * a}x^2\\,dx = ${this._L3fs(2 * a * a, 3, '\\pi^2')}$ et $a_0 = ${a === 1 ? '' : a}\\pi$, d'où $\\frac{a_0^2}{2} = ${this._L3fs(a * a, 2, '\\pi^2')}$. Par Parseval, $\\sum_{n \\geq 1} a_n^2 = ${this._L3fs(2 * a * a, 3, '\\pi^2')} - ${this._L3fs(a * a, 2, '\\pi^2')} = ${ans}$.`;
+      sol = `$\\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} ${a * a === 1 ? '' : a * a}x^2\\,dx = ${this._L3fs(2 * a * a, 3, '\\pi^2')}$ et la moyenne de $f$ est $a_0 = ${this._L3fs(a, 2, '\\pi')}$, d'où $2a_0^2 = ${this._L3fs(a * a, 2, '\\pi^2')}$. Par Parseval, $\\sum_{n \\geq 1} a_n^2 = ${this._L3fs(2 * a * a, 3, '\\pi^2')} - ${this._L3fs(a * a, 2, '\\pi^2')} = ${ans}$.`;
     } else {
       fx = this.coefStr(a, 'x^2'); name = '\\sum_{n \\geq 1} a_n^2';
       ans = this._L3fs(8 * a * a, 45, '\\pi^4');
       wrong = [this._L3fs(2 * a * a, 5, '\\pi^4'), this._L3fs(2 * a * a, 9, '\\pi^4'), this._L3fs(16 * a * a, 90, '\\pi^4') === ans ? this._L3fs(16 * a * a, 45, '\\pi^4') : this._L3fs(16 * a * a, 90, '\\pi^4'), this._L3fs(a * a, 90, '\\pi^4')];
-      sol = `$\\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} ${a * a === 1 ? '' : a * a}x^4\\,dx = ${this._L3fs(2 * a * a, 5, '\\pi^4')}$ et $a_0 = ${this._L3fs(2 * a, 3, '\\pi^2')}$, d'où $\\frac{a_0^2}{2} = ${this._L3fs(2 * a * a, 9, '\\pi^4')}$. Par Parseval, $\\sum_{n \\geq 1} a_n^2 = ${this._L3fs(2 * a * a, 5, '\\pi^4')} - ${this._L3fs(2 * a * a, 9, '\\pi^4')} = ${ans}$.`;
+      sol = `$\\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} ${a * a === 1 ? '' : a * a}x^4\\,dx = ${this._L3fs(2 * a * a, 5, '\\pi^4')}$ et la moyenne de $f$ est $a_0 = ${this._L3fs(a, 3, '\\pi^2')}$, d'où $2a_0^2 = ${this._L3fs(2 * a * a, 9, '\\pi^4')}$. Par Parseval, $\\sum_{n \\geq 1} a_n^2 = ${this._L3fs(2 * a * a, 5, '\\pi^4')} - ${this._L3fs(2 * a * a, 9, '\\pi^4')} = ${ans}$.`;
     }
     return this._L23_mcq(C, 4, 'Égalité de Parseval : somme des carrés des coefficients',
       'Calculer $\\sum (a_n^2 + b_n^2)$ sans calculer les coefficients',
       `Soit $f$ la fonction $2\\pi$-périodique définie par $f(x) = ${fx}$ sur $]-\\pi ; \\pi]$. ${conv} Que vaut $${name}$ ?`,
       `$${ans}$`,
       wrong.map((w) => `$${w}$`),
-      'Égalité de Parseval, avec la normalisation du cours : $\\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f^2 = \\frac{a_0^2}{2} + \\sum_{n \\geq 1} (a_n^2 + b_n^2)$.',
+      'Égalité de Parseval multipliée par $2$, avec $a_0$ égal à la moyenne de $f$ :$\\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f^2 = 2a_0^2 + \\sum_{n \\geq 1} (a_n^2 + b_n^2)$.',
       'Utilise la parité de $f$ pour savoir quels coefficients sont nuls.',
       sol, exact, this._L3FOU_instr);
   },
@@ -6501,7 +6524,7 @@ window.MathsAdvancedGenerators = {
         `$OM^2 = ${this.paren(x)}^2 + ${this.paren(y)}^2 = ${s}$, donc $\\overrightarrow{OM'} = ${this.frac(k, s)}\\,\\overrightarrow{OM}$, d'où $M'${pt(this.frac(k * x, s), this.frac(k * y, s))}$.`);
     }
     // tier 4 : birapport
-    const def = '$[a, b ; c, d] = \\frac{(c - a)(d - b)}{(c - b)(d - a)}$';
+    const def = '$[a, b, c, d] = \\frac{(c - a)(d - b)}{(c - b)(d - a)}$';
     const df = (u, v) => (v === 0 ? String(u) : `${u} ${this.formatSign(-v)}`);
     let a;
     let b;
@@ -6512,8 +6535,8 @@ window.MathsAdvancedGenerators = {
       const den = 2 * c - a - b;
       const ans = this.frac(num, den);
       return this.makeMcq(C, 4, 'Conjugué harmonique sur une droite projective',
-        'Résoudre $[a, b ; c, d] = -1$',
-        `Sur une droite affine, les points $A$, $B$, $C$ ont pour abscisses $${a}$, $${b}$, $${c}$. On note ${def} le birapport de quatre abscisses. Quelle est l'abscisse $d$ du conjugué harmonique $D$ de $C$ par rapport à $A$ et $B$, c'est-à-dire tel que $[a, b ; c, d] = -1$ ?`,
+        'Résoudre $[a, b, c, d] = -1$',
+        `Sur une droite affine, les points $A$, $B$, $C$ ont pour abscisses $${a}$, $${b}$, $${c}$. On note ${def} le birapport de quatre abscisses. Quelle est l'abscisse $d$ du conjugué harmonique $D$ de $C$ par rapport à $A$ et $B$, c'est-à-dire tel que $[a, b, c, d] = -1$ ?`,
         `$d = ${ans}$`,
         [`$d = ${this.frac(-num, den)}$`, `$d = ${this.frac(a + b, 2)}$`, `$d = ${a + b - c}$`, `$d = ${this.frac(b * (c - a), den)}$`, `$d = ${this.frac(b * (c - a) - a * (c - b), den)}$`],
         'Écris $(c - a)(d - b) = -(c - b)(d - a)$ et isole $d$.',
@@ -6527,12 +6550,12 @@ window.MathsAdvancedGenerators = {
     const ans = this.frac(num, den);
     return this.makeMcq(C, 4, 'Calcul d\'un birapport',
       'Calculer un birapport de quatre points alignés',
-      `Sur une droite affine, quatre points ont pour abscisses $a = ${a}$, $b = ${b}$, $c = ${c}$, $d = ${d}$. Avec la convention ${def}, calculer $[a, b ; c, d]$.`,
-      `$[a, b ; c, d] = ${ans}$`,
-      [this.frac(den, num), this.frac(-num, den), this.frac((c - a) * (d - a), (c - b) * (d - b)), this.frac(num + den, den), this.frac(num - den, den)].map((v) => `$[a, b ; c, d] = ${v}$`),
+      `Sur une droite affine, quatre points ont pour abscisses $a = ${a}$, $b = ${b}$, $c = ${c}$, $d = ${d}$. Avec la convention ${def}, calculer $[a, b, c, d]$.`,
+      `$[a, b, c, d] = ${ans}$`,
+      [this.frac(den, num), this.frac(-num, den), this.frac((c - a) * (d - a), (c - b) * (d - b)), this.frac(num + den, den), this.frac(num - den, den)].map((v) => `$[a, b, c, d] = ${v}$`),
       'Remplace directement dans la formule.',
       'Attention aux signes des différences.',
-      `$[a, b ; c, d] = \\frac{(${df(c, a)})(${df(d, b)})}{(${df(c, b)})(${df(d, a)})} = \\frac{${this.paren(c - a)} \\times ${this.paren(d - b)}}{${this.paren(c - b)} \\times ${this.paren(d - a)}} = ${ans}$.`);
+      `$[a, b, c, d] = \\frac{(${df(c, a)})(${df(d, b)})}{(${df(c, b)})(${df(d, a)})} = \\frac{${this.paren(c - a)} \\times ${this.paren(d - b)}}{${this.paren(c - b)} \\times ${this.paren(d - a)}} = ${ans}$.`);
   },
 
 
@@ -6628,7 +6651,8 @@ window.MathsAdvancedGenerators = {
         `$\\chi(S) = 2 - 2 \\times ${g} = ${2 - 2 * g}$, donc $\\iint_S K\\,dA = 2\\pi \\times ${this.paren(2 - 2 * g)} = ${ans}$, indépendamment de la métrique.`);
     }
     let k;
-    do { k = [this.randInt(2, 10), this.randInt(2, 10), this.randInt(2, 10)]; } while (k[0] + k[1] + k[2] <= 12);
+    // Le triangle existe si α + β + γ > π et si α + β − γ < π pour chaque choix de γ (inégalité triangulaire du triangle polaire)
+    do { k = [this.randInt(2, 10), this.randInt(2, 10), this.randInt(2, 10)]; } while (k[0] + k[1] + k[2] <= 12 || k[0] + k[1] - k[2] >= 12 || k[0] + k[2] - k[1] >= 12 || k[1] + k[2] - k[0] >= 12);
     const R = this.randInt(1, 5);
     const ex = k[0] + k[1] + k[2] - 12;
     const ans = this._L3fs(R * R * ex, 12, '\\pi');
@@ -7505,7 +7529,7 @@ window.MathsAdvancedGenerators = {
           'L1-LOG', 2, "Bijectivité et contre-exemples",
           "Tester les conditions d'injectivité et de surjectivité",
           "Soit l'application $f : \\mathbb{R} \\to \\mathbb{R}$ définie par $f(x) = x^2$. L'application $f$ est-elle bijective ?",
-          "Non, car elle n'est ni injective (ex: $f(-1) = f(1)$) ni surjective ($-1$ n'a pas d'antécédent)",
+          "Non, car elle n'est ni injective (par exemple $f(-1) = f(1)$) ni surjective ($-1$ n'a pas d'antécédent)",
           [
             "Oui, car $\\forall x \\in \\mathbb{R}, f(x) \\ge 0$",
             "Elle est injective mais non surjective",
@@ -7686,7 +7710,7 @@ window.MathsAdvancedGenerators = {
         return this.makeMcq(
           'L1-EV1', 2, "Liberté d'une famille de vecteurs sans composante nulle dans $\\mathbb{R}^3$",
           "Détecter une dépendance linéaire sans composante nulle",
-          `Dans $\\mathbb{R}^3$, la famille $\\mathcal{F} = \\{u = ${choice.u}, v = ${choice.v}, w = ${choice.w}\\}$ est-elle libre ou liée ?`,
+          `Dans $\\mathbb{R}^3$, on donne $u = ${choice.u}$, $v = ${choice.v}$ et $w = ${choice.w}$. La famille $\\mathcal{F} = (u, v, w)$ est-elle libre ou liée ?`,
           `Liée, car $${choice.rel}$ (combinaison linéaire non triviale)`,
           [
             "Libre, car aucun des vecteurs ne contient de coordonnée nulle",
@@ -7712,7 +7736,7 @@ window.MathsAdvancedGenerators = {
         return this.makeMcq(
           'L1-EV1', 2, "Base de $\\mathbb{R}^3$ et liberté sans composante nulle",
           "Calculer le déterminant d'une famille de 3 vecteurs dans $\\mathbb{R}^3$",
-          `Dans $\\mathbb{R}^3$, la famille $\\mathcal{F} = \\{u = ${choice.u}, v = ${choice.v}, w = ${choice.w}\\}$ forme-t-elle une base de $\\mathbb{R}^3$ ?`,
+          `Dans $\\mathbb{R}^3$, on donne $u = ${choice.u}$, $v = ${choice.v}$ et $w = ${choice.w}$. La famille $\\mathcal{F} = (u, v, w)$ est-elle une base de $\\mathbb{R}^3$ ?`,
           `Oui, c'est une famille libre (car $\\det(u, v, w) = ${choice.det} \\neq 0$) de 3 vecteurs dans un espace de dimension 3`,
           [
             "Non, car 3 vecteurs ne peuvent jamais engendrer $\\mathbb{R}^3$",
@@ -7732,7 +7756,7 @@ window.MathsAdvancedGenerators = {
         return this.makeMcq(
           'L1-EV1', 2, "Théorème du cardinal : Famille de 4 vecteurs dans $\\mathbb{R}^3$",
           "Appliquer le théorème stipulant que toute famille de plus de $n$ vecteurs dans $\\mathbb{R}^n$ est liée",
-          `Soit la famille de 4 vecteurs $\\mathcal{F} = \\{${u1}, ${u2}, ${u3}, ${u4}\\}$ dans $\\mathbb{R}^3$. Sans aucun calcul, que peut-on affirmer sur la liberté de $\\mathcal{F}$ ?`,
+          `Soit la famille de 4 vecteurs $\\mathcal{F} = \\{${u1},$ $${u2},$ $${u3},$ $${u4}\\}$ dans $\\mathbb{R}^3$. Sans aucun calcul, que peut-on affirmer sur la liberté de $\\mathcal{F}$ ?`,
           "Elle est obligatoirement liée, car $\\text{Card}(\\mathcal{F}) = 4 > \\dim(\\mathbb{R}^3) = 3$",
           [
             "Elle est libre car tous les vecteurs sont non nuls et distincts",
@@ -7768,7 +7792,7 @@ window.MathsAdvancedGenerators = {
         return this.makeMcq(
           'L1-EV1', 2, "Liberté de deux vecteurs dans $\\mathbb{R}^2$ sans coordonnées nulles",
           "Tester la colinéarité et le déterminant dans $\\mathbb{R}^2$",
-          `Dans $\\mathbb{R}^2$, la famille $\\mathcal{F} = \\{u = ${u}, v = ${v}\\}$ est-elle libre ou liée ?`,
+          `Dans $\\mathbb{R}^2$, on donne $u = ${u}, v = ${v}$. La famille $\\mathcal{F} = (u, v)$ est-elle libre ou liée ?`,
           justif,
           isLibre ? [
             "Liée, car $u$ et $v$ ne contiennent aucun zéro",
@@ -8040,16 +8064,16 @@ window.MathsAdvancedGenerators = {
         return this.makeMcq(
           'L1-APP', 1, "Détection concrète de non-linéarité",
           "Repérer les pièges de non-linéarité (termes constants, produits de variables)",
-          "Parmi les applications suivantes de $\\mathbb{R}^2$ dans $\\mathbb{R}$, laquelle n'est PAS linéaire ?",
-          "$f(x, y) = 2x - 3y + 1$ (car $f(0, 0) = 1 \\neq 0$)",
+          "Parmi les applications suivantes de $\\mathbb{R}^2$ dans $\\mathbb{R}$, laquelle n'est pas linéaire ?",
+          "$f(x, y) = 2x - 3y + 1$",
           [
             "$g(x, y) = 3x - 5y$",
             "$h(x, y) = -x + 4y$",
             "$k(x, y) = 7x$"
           ],
-          "Pour toute application linéaire, l'image du vecteur nul DOIT être le vecteur nul ($f(0_E) = 0_F$).",
-          "Calcule $f(0, 0)$ pour chaque fonction.",
-          "Pour que $f$ soit linéaire, il est indispensable que $f(0, 0) = 0$. Or ici, $f(0, 0) = 2(0) - 3(0) + 1 = 1 \\neq 0$. $f$ est une fonction affine mais PAS linéaire."
+          "Pour toute application linéaire, l'image du vecteur nul est le vecteur nul ($f(0_E) = 0_F$).",
+          "Calcule l'image de $(0, 0)$ par chacune de ces applications.",
+          "Pour qu'une application soit linéaire, il faut que l'image de $(0, 0)$ soit $0$. Or $f(0, 0) = 2 \\times 0 - 3 \\times 0 + 1 = 1 \\neq 0$, où $f(x, y) = 2x - 3y + 1$ : $f$ est une fonction affine, mais elle n'est pas linéaire. Les trois autres sont des combinaisons linéaires de $x$ et $y$."
         );
       } else {
         // Théorème du rang : dim Ker f >= dim E - dim F (sinon rg f > dim F, impossible)
@@ -8281,7 +8305,7 @@ window.MathsAdvancedGenerators = {
       } else if (p4Variant === 'carac_symetrie') {
         return this.makeMcq(
           'L1-APP', 4, "Caractérisation algébrique des symétries vectorielles",
-          "Identifier une symétrie par la relation $s^2 = \\text{Id}$ et ses espaces propres",
+          "Identifier une symétrie par la relation $s^2 = \\text{Id}$ et la décomposition associée",
           "Soit $s \\in \\mathcal{L}(E)$. Quelle relation algébrique caractérise une symétrie vectorielle, et quelle est la décomposition associée de $E$ ?",
           "$s^2 = \\text{Id}_E$ et $E = \\text{Ker}(s - \\text{Id}) \\oplus \\text{Ker}(s + \\text{Id})$",
           [
@@ -8291,7 +8315,7 @@ window.MathsAdvancedGenerators = {
           ],
           "Une symétrie est une involution : $s \\circ s = \\text{Id}_E$.",
           "Décompose $x = \\frac{x + s(x)}{2} + \\frac{x - s(x)}{2}$.",
-          "Une symétrie vérifie $s^2 = \\text{Id}_E$. Les valeurs propres possibles sont $+1$ et $-1$. Pour tout $x \\in E$, $x = \\frac{x + s(x)}{2} + \\frac{x - s(x)}{2}$ avec le premier terme invariant par $s$ (espace des points fixes $\\text{Ker}(s - \\text{Id})$) et le second inversé par $s$ ($\\text{Ker}(s + \\text{Id})$). La somme est directe."
+          "Une symétrie vérifie $s^2 = \\text{Id}_E$. Les vecteurs qui comptent sont ceux tels que $s(x) = x$ et ceux tels que $s(x) = -x$. Pour tout $x \\in E$, $x = \\frac{x + s(x)}{2} + \\frac{x - s(x)}{2}$ avec le premier terme invariant par $s$ (espace des points fixes $\\text{Ker}(s - \\text{Id})$) et le second inversé par $s$ ($\\text{Ker}(s + \\text{Id})$). La somme est directe."
         );
       } else if (p4Variant === 'equivalence_dim_finie') {
         return this.makeMcq(
@@ -8865,7 +8889,7 @@ window.MathsAdvancedGenerators = {
             ],
             hint1: "Pour maximiser la différence, rends $1/n$ le plus grand possible et $1/m$ le plus petit possible.",
             hint2: "Prends $n=1$ et fais tendre $m \\to +\\infty$ : $1 - 1/m \\to 1$. Mais $1/m > 0$, donc $1 - 1/m < 1$.",
-            justif: "Pour tout $n, m \\in \\mathbb{N}^*$, $-1 < -\\frac{1}{m} < \\frac{1}{n} - \\frac{1}{m} < \\frac{1}{n} \\le 1$. En fixant $n=1$ et en faisant tendre $m \\to +\\infty$, $1 - 1/m \\to 1$, donc $\\sup(A) = 1$. Mais $1/n - 1/m = 1 \\implies 1/n = 1 + 1/m > 1$, impossible pour $n \\ge 1$, donc pas de max. De même en fixant $m=1$ et $n \\to +\\infty$, $\\inf(A) = -1$ sans minimum."
+            justif: "Pour tout $n, m \\in \\mathbb{N}^*$, $-1 \\le -\\frac{1}{m} < \\frac{1}{n} - \\frac{1}{m} < \\frac{1}{n} \\le 1$. En fixant $n=1$ et en faisant tendre $m \\to +\\infty$, $1 - 1/m \\to 1$, donc $\\sup(A) = 1$. Mais $1/n - 1/m = 1 \\implies 1/n = 1 + 1/m > 1$, impossible pour $n \\ge 1$, donc pas de max. De même en fixant $m=1$ et $n \\to +\\infty$, $\\inf(A) = -1$ sans minimum."
           },
           {
             setStr: "\\left\\{ \\frac{n - m}{n + m} \\;\\middle|\\; n, m \\in \\mathbb{N}^* \\right\\}",
@@ -8917,7 +8941,7 @@ window.MathsAdvancedGenerators = {
           ],
           "Pense à diviser l'intervalle par un irrationnel fixe comme $\\sqrt{2} > 0$.",
           "Le produit d'un rationnel non nul par un irrationnel est toujours irrationnel.",
-          "On considère les réels $\\frac{x}{\\sqrt{2}} < \\frac{y}{\\sqrt{2}}$. Par densité de $\\mathbb{Q}$ dans $\\mathbb{R}$, il existe un rationnel non nul $r \\in \\mathbb{Q}^*$ tel que $\\frac{x}{\\sqrt{2}} < r < \\frac{y}{\\sqrt{2}}$. En multipliant par $\\sqrt{2} > 0$, on obtient $x < r\\sqrt{2} < y$. Or le produit d'un rationnel non nul par l'irrationnel $\\sqrt{2}$ est irrationnel : $z = r\\sqrt{2} \\in \\mathbb{R} \\setminus \\mathbb{Q}$."
+          "On considère les réels $\\frac{x}{\\sqrt{2}} < \\frac{y}{\\sqrt{2}}$. Par densité de $\\mathbb{Q}$ dans $\\mathbb{R}$, l'intervalle $\\left]\\frac{x}{\\sqrt{2}} ; \\frac{y}{\\sqrt{2}}\\right[$ contient une infinité de rationnels, donc au moins un rationnel non nul $r$ : $\\frac{x}{\\sqrt{2}} < r < \\frac{y}{\\sqrt{2}}$. En multipliant par $\\sqrt{2} > 0$, on obtient $x < r\\sqrt{2} < y$. Or le produit d'un rationnel non nul par l'irrationnel $\\sqrt{2}$ est irrationnel : $z = r\\sqrt{2} \\in \\mathbb{R} \\setminus \\mathbb{Q}$."
         );
       } else {
         return this.makeMcq(
@@ -8936,8 +8960,8 @@ window.MathsAdvancedGenerators = {
         );
       }
     } else {
-      // Palier 4 : Démonstrations & Rigueur Universitaire - Dedekind, Cantor (segments emboîtés), sous-groupes de (R, +), Weierstrass
-      const p4Variant = this.randChoice(['completude_dedekind', 'segments_emboites_cantor', 'sous_groupes_additifs', 'weierstrass_bornes_atteintes', 'densite_adherence']);
+      // Palier 4 : Démonstrations & Rigueur Universitaire - Dedekind, Cantor (segments emboîtés), sous-groupes de (R, +), densité
+      const p4Variant = this.randChoice(['completude_dedekind', 'segments_emboites_cantor', 'sous_groupes_additifs', 'densite_adherence']);
 
       if (p4Variant === 'completude_dedekind') {
         return this.makeMcq(
@@ -8984,21 +9008,6 @@ window.MathsAdvancedGenerators = {
           "Si $a > 0$, alors $G = a\\mathbb{Z}$. Si $a = 0$, $G$ est dense dans $\\mathbb{R}$.",
           "On pose $a = \\inf(G \\cap \\mathbb{R}_+^*)$ : \n1. Si $a > 0$, on démontre que $a \\in G$ et que $G = a\\mathbb{Z}$ (le sous-groupe est discret, formé des multiples de $a$).\n2. Si $a = 0$, pour tout $\\varepsilon > 0$, il existe $g \\in G$ tel que $0 < g < \\varepsilon$. Comme les multiples entiers de $g$ parcourent $\\mathbb{R}$ par pas $< \\varepsilon$, tout intervalle ouvert rencontre $G$ : $G$ est dense dans $\\mathbb{R}$. C'est le cas pour $G = \\mathbb{Z} + \\alpha \\mathbb{Z}$ dès que $\\alpha \\notin \\mathbb{Q}$."
         );
-      } else if (p4Variant === 'weierstrass_bornes_atteintes') {
-        return this.makeMcq(
-          'L1-REL', 4, "Théorème des bornes atteintes (Weierstrass)",
-          "Appliquer le théorème assurant que sup et inf sont des extrema pour une fonction continue sur un compact",
-          "Soit $f : [a ; b] \\to \\mathbb{R}$ une fonction continue sur un segment fermé et borné $[a ; b]$. Que garantit le théorème de Weierstrass sur les bornes de l'ensemble image $f([a ; b])$ ?",
-          "$f([a ; b])$ est borné et ses bornes sup et inf sont atteintes : $\\sup f([a ; b]) = \\max f$ et $\\inf f([a ; b]) = \\min f$",
-          [
-            "$f([a ; b])$ est borné mais les extrema ne sont jamais atteints sur les bords",
-            "$f([a ; b])$ est un intervalle ouvert $]m ; M[$",
-            "La borne supérieure existe si et seulement si $f$ est dérivable"
-          ],
-          "L'image d'un compact par une fonction continue est un compact.",
-          "Dans $\\mathbb{R}$, un compact est une partie fermée et bornée.",
-          "D'après le théorème de Heine-Borel et la continuité de $f$, l'image $f([a ; b])$ d'un segment compact est un compact de $\\mathbb{R}$, donc un ensemble fermé et borné. Comme il est fermé et borné, il contient sa borne supérieure et sa borne inférieure : $\\sup f = \\max f$ et $\\inf f = \\min f$. La fonction est donc bornée et atteint ses bornes (théorème des bornes atteintes)."
-        );
       } else {
         return this.makeMcq(
           'L1-REL', 4, "Caractérisation topologique de la densité via l'adhérence",
@@ -9011,7 +9020,7 @@ window.MathsAdvancedGenerators = {
             "Le complémentaire $\\mathbb{R} \\setminus D$ est fini"
           ],
           "L'adhérence $\\overline{D}$ est l'ensemble de tous les points adhérents (limites de suites d'éléments de $D$).",
-          "Dense signifie que tout ouvert non vide rencontre $D$, ce qui équivaut à dire qu'aucun point n'est isolé de $D$.",
+          "Dense signifie que tout ouvert non vide rencontre $D$, c'est-à-dire que tout réel est adhérent à $D$.",
           "Par définition, $D$ est dense dans $\\mathbb{R}$ si tout intervalle ouvert non vide rencontre $D$. Cela équivaut à dire que pour tout $x \\in \\mathbb{R}$ et tout $r > 0$, $]x - r ; x + r[ \\cap D \\neq \\emptyset$, c'est-à-dire que $x$ est adhérent à $D$. Ainsi $\\overline{D} = \\mathbb{R}$, ou encore tout réel est limite d'une suite d'éléments de $D$."
         );
       }
@@ -9110,8 +9119,10 @@ window.MathsAdvancedGenerators = {
     let swap = '';
     if (r2[1] === 0) { [r2, r3] = [r3, r2]; swap = ' puis on échange $L_2$ et $L_3$ (pivot nul)'; }
     const p = r2[1]; const qq = r3[1];
-    const r3b = qq === 0 ? r3 : r3.map((c, j) => p * c - qq * r2[j]);
-    const op2 = qq === 0 ? 'la troisième équation ne contient déjà plus $y$' : `$L_3 \\leftarrow ${this.poly([[p, 'L_3'], [-qq, 'L_2']])}$`;
+    const g0 = this.gcd(Math.abs(p), Math.abs(qq)) * (p < 0 ? -1 : 1) || 1;
+    const p0 = p / g0; const q0 = qq / g0; // opération simplifiée : L3 garde un coefficient positif
+    const r3b = qq === 0 ? r3 : r3.map((c, j) => p0 * c - q0 * r2[j]);
+    const op2 = qq === 0 ? 'la troisième équation ne contient déjà plus $y$' : `$L_3 \\leftarrow ${this.poly([[p0, 'L_3'], [-q0, 'L_2']])}$`;
     return this._L1x(this.makeMcq(
       'L1-MAT', 3, 'Résolution d\'un système par le pivot de Gauss',
       'Résoudre un système linéaire par la méthode du pivot de Gauss',
@@ -11559,7 +11570,7 @@ window.MathsAdvancedGenerators = {
         this._cp_q(n * hn, hd),
         'Après avoir obtenu $k$ vignettes distinctes, le temps d\'attente d\'une nouvelle vignette suit une loi géométrique.',
         `Ce temps a pour paramètre $\\frac{${n} - k}{${n}}$ ; somme les espérances pour $k = 0, \\dots, ${n - 1}$.`,
-        `$T = \\sum_{k=0}^{${n - 1}} T_k$ où $T_k$ suit la loi géométrique de paramètre $\\frac{${n} - k}{${n}}$, d'espérance $\\frac{${n}}{${n} - k}$. Donc $E(T) = ${n}\\left(1 + \\frac{1}{2} + \\dots + \\frac{1}{${n}}\\right) = ${n} \\times ${this.frac(hn, hd)} = ${this.frac(n * hn, hd)}$.`);
+        `$T = \\sum_{k=0}^{${n - 1}} T_k$ où $T_k$ suit la loi géométrique de paramètre $\\frac{${n} - k}{${n}}$, d'espérance $\\frac{${n}}{${n} - k}$. Donc $E(T) = ${n}\\left(1 + \\frac{1}{2}${n > 3 ? ' + \\dots' : ''}${n > 2 ? ` + \\frac{1}{${n}}` : ''}\\right) = ${n} \\times ${this.frac(hn, hd)} = ${this.frac(n * hn, hd)}$.`);
     }
     const eps = [1, this.randChoice([2, 3, 4, 5, 6, 8, 10, 12, 15, 16, 20, 25, 30, 40, 50, 60, 80, 100])];
     const al = [1, this.randChoice([2, 4, 5, 8, 10, 20, 25, 40, 50, 100, 200, 1000])];
@@ -12808,7 +12819,7 @@ window.MathsAdvancedGenerators = {
           this._cp_q(num, den),
           'Construire l\'arbre ($M$ ou non, puis $T$ ou non), calculer $P(T)$ par la formule des probabilités totales.',
           `$P_T(M) = \\frac{P(M \\cap T)}{P(T)}$.`,
-          `$P(M \\cap T) = ${pc(pa)} \\times ${pc(se)} = ${this.dec(num / 10000)}$ et $P(T) = ${this.dec(num / 10000)} + ${pc(100 - pa)} \\times ${pc(fp)} = ${this.dec(den / 10000)}$, donc $P_T(M) = ${this.frac(num, den)} \\approx ${this.dec(num / den, 3)}$.`);
+          `$P(M \\cap T) = ${pc(pa)} \\times ${pc(se)} = ${this.dec(num / 10000)}$ et $P(T) = ${this.dec(num / 10000)} + ${pc(100 - pa)} \\times ${pc(fp)} = ${this.dec(den / 10000)}$, donc $P_T(M) = ${this.frac(num, den)} ${num * 1000 % den ? '\\approx' : '='} ${this.dec(num / den, 3)}$.`);
       }
       const r = this.randInt(2, 8); const nn = this.randInt(2, 8);
       const N = r + nn;
@@ -13861,7 +13872,7 @@ window.MathsAdvancedGenerators = {
       [-y, wrong, y + 1, this.frac(v[0] * (A[0][0] - l), A[0][1] || 1)].filter((x) => x !== null).map((x) => `$y = ${x}$`),
       `Écris le système $${this._L23_sh('A', l, 'I_2')} v = 0$.`,
       'Utilise une ligne du système dont le coefficient de $y$ est non nul : elle relie la composante connue et $y$.',
-      `$${this._L23_sh('A', l, 'I_2').slice(1, -1)} = ${this._L2_pm([[A[0][0] - l, A[0][1]], [A[1][0], A[1][1] - l]])}$ est de rang $1$ ; l'équation $(${A[0][0] - l}) \\times ${this.paren(v[0])} + (${A[0][1]}) y = 0$ ${A[0][1] === 0 ? 'est vide, on utilise la seconde ligne ; elle' : ''} donne $y = ${y}$. Vérification : $A${this._L2_col(v)} = ${this._L2_col([A[0][0] * v[0] + A[0][1] * v[1], A[1][0] * v[0] + A[1][1] * v[1]])} = ${l} \\cdot ${this._L2_col(v)}$.`,
+      `$${this._L23_sh('A', l, 'I_2').slice(1, -1)} = ${this._L2_pm([[A[0][0] - l, A[0][1]], [A[1][0], A[1][1] - l]])}$ est de rang $1$. ${A[0][1] !== 0 ? 'La première ligne' : 'La première ligne est nulle ; la seconde'} donne $${this.poly(A[0][1] !== 0 ? [[A[0][1], 'y'], [(A[0][0] - l) * v[0], '']] : [[A[1][1] - l, 'y'], [A[1][0] * v[0], '']])} = 0$, donc $y = ${y}$. Vérification : $A${this._L2_col(v)} = ${this._L2_col([A[0][0] * v[0] + A[0][1] * v[1], A[1][0] * v[0] + A[1][1] * v[1]])} = ${l} \\cdot ${this._L2_col(v)}$.`,
       String(y), 'Saisir la valeur de y.'
     );
   },
@@ -14381,6 +14392,8 @@ window.MathsAdvancedGenerators = {
       v = [this.randInt(-3, 4), this.randInt(-3, 4), this.randInt(-3, 4)];
       s = n[0] * v[0] + n[1] * v[1] + n[2] * v[2];
     } while (n.filter((x) => x !== 0).length < 2 || s === 0);
+    n = this._L2PRE_normal(n);
+    s = n[0] * v[0] + n[1] * v[1] + n[2] * v[2];
     const n2 = n[0] ** 2 + n[1] ** 2 + n[2] ** 2;
     const eq = this.poly([[n[0], 'x'], [n[1], 'y'], [n[2], 'z']]);
     return this.makeMcq('L2-PRE', 3, 'Distance à un plan vectoriel',
@@ -14394,10 +14407,18 @@ window.MathsAdvancedGenerators = {
     );
   },
 
+  /** Vecteur normal simplifié : divisé par le pgcd, première coordonnée non nulle positive (équation du plan lisible) */
+  _L2PRE_normal(n) {
+    const nz = n.filter((x) => x !== 0);
+    if (!nz.length) return n;
+    const g = nz.map(Math.abs).reduce((d, x) => this.gcd(d, x)) * Math.sign(nz[0]);
+    return n.map((x) => x / g + 0);
+  },
+
   _L2PRE_projPlane() {
     let n, v, s, n2;
     do {
-      n = [this.randInt(-2, 2), this.randInt(-2, 2), this.randInt(-2, 2)];
+      n = this._L2PRE_normal([this.randInt(-2, 2), this.randInt(-2, 2), this.randInt(-2, 2)]);
       v = [this.randInt(-3, 3), this.randInt(-3, 3), this.randInt(-3, 3)];
       s = n[0] * v[0] + n[1] * v[1] + n[2] * v[2]; n2 = n[0] ** 2 + n[1] ** 2 + n[2] ** 2;
     } while (n.filter((x) => x !== 0).length < 2 || s === 0);
@@ -14845,7 +14866,9 @@ window.MathsAdvancedGenerators = {
       'Calculer une dérivée partielle d\'ordre 2',
       `Soit $f(x, y) = ${f}$. Calculer $\\frac{\\partial^2 f}{\\partial x \\partial y}(${x0}, ${y0})$.`,
       `$\\frac{\\partial^2 f}{\\partial x \\partial y}(${x0}, ${y0}) = ${ans}$`,
-      [a * p * x0 ** (p - 1) * y0 ** q, a * q * x0 ** p * y0 ** (q - 1), ans + 2 * b, -ans].map((x) => `$\\frac{\\partial^2 f}{\\partial x \\partial y}(${x0}, ${y0}) = ${x}$`),
+      // Erreurs types : dériver deux fois par rapport à x, puis à y, oublier un coefficient ou ne dériver qu'une fois
+      [a * p * (p - 1) * (p > 1 ? x0 ** (p - 2) : 0) * y0 ** q + 2 * b, a * q * (q - 1) * x0 ** p, a * x0 ** (p - 1) * y0 ** (q - 1), a * p * x0 ** (p - 1) * y0 ** q + 2 * b * x0, a * q * x0 ** p * y0 ** (q - 1) + c, -ans]
+        .filter((x, i, l) => x !== ans && l.indexOf(x) === i).map((x) => `$\\frac{\\partial^2 f}{\\partial x \\partial y}(${x0}, ${y0}) = ${x}$`),
       'Dérive d\'abord par rapport à $y$, puis le résultat par rapport à $x$ (Schwarz : l\'ordre est indifférent).',
       'Les termes qui ne dépendent que d\'une seule variable disparaissent dans la dérivée croisée.',
       `$\\frac{\\partial f}{\\partial y} = ${this.poly([[a * q, mono(p, q - 1)], [c, '']])}$, puis $\\frac{\\partial^2 f}{\\partial x \\partial y} = ${this.poly([[a * p * q, mono(p - 1, q - 1)]])}$, qui vaut $${ans}$ en $(${x0}, ${y0})$.`
@@ -15676,9 +15699,9 @@ window.MathsAdvancedGenerators = {
       `Pour $f(t) = ${g}$, calculer $\\mathcal{L}f(${s}) = \\int_0^{+\\infty} f(t) e^{-${s === 1 ? '' : s}t} \\, dt$.`,
       `$\\mathcal{L}f(${s}) = ${ans}$`,
       [this.frac(f, s ** (n + 1)), this.frac(f, (s - b) ** n), this.frac(f, (s - b + 1) ** (n + 1)), this.frac(n + 1, (s - b) ** (n + 1))].filter((x) => x !== ans).map((x) => `$\\mathcal{L}f(${s}) = ${x}$`),
-      'Regroupe les exponentielles : l\'intégrande est $t^n e^{-(s - b)t}$.',
-      '$\\int_0^{+\\infty} t^n e^{-ct} \\, dt = \\frac{n!}{c^{n+1}}$ pour $c > 0$ (dérivations successives par rapport à $c$).',
-      `Ici $c = ${s} ${this.formatSign(-b)} = ${s - b} > 0$, donc $\\mathcal{L}f(${s}) = \\frac{${n}!}{${s - b}^{${n + 1}}} = ${ans}$.`.replace(` ${this.formatSign(0)} = `, ' = ')
+      `${b === 0 ? 'L\'intégrande est' : 'Regroupe les exponentielles : l\'intégrande est'} $${n === 0 ? '' : this.pow('t', n) + ' '}e^{-${this.coefStr(s - b, 't')}}$.`,
+      'Pour $c > 0$ et $k$ entier naturel, $\\int_0^{+\\infty} t^k e^{-ct} \\, dt = \\frac{k!}{c^{k+1}}$ (dérivations successives par rapport à $c$). Identifie ici $c$ et $k$.',
+      `Ici $k = ${n}$ et $c = ${b === 0 ? s : `${s} ${this.formatSign(-b)} = ${s - b}`} > 0$, donc $\\mathcal{L}f(${s}) = \\frac{${n}!}{${s - b}^{${n + 1}}} = ${ans}$.`
     );
   },
 
@@ -15813,7 +15836,7 @@ window.MathsAdvancedGenerators = {
     const R = this.randInt(1, 3), a = this.randInt(1, 4), b = this.randInt(0, 4);
     const al = this.frac((a + b) * R ** 4, 4);
     const f = this.poly([[a, 'x^2'], [b, 'y^2']]);
-    return this._L23_mcq('L2-MUL', 4, 'Moment d\'inertie d\'un disque',
+    return this._L23_mcq('L2-MUL', 4, 'Intégrale d\'une fonction du second degré sur un disque',
       'Exploiter les symétries et les coordonnées polaires',
       `Calculer $I = \\iint_{x^2 + y^2 \\leq ${R * R}} (${f}) \\, dx \\, dy$. On écrit $I = \\alpha\\pi$ ; donner $\\alpha$.`,
       `$\\alpha = ${al}$`,
@@ -16312,6 +16335,17 @@ window.MathsAdvancedGenerators = {
     let inv = 0;
     for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (s[i] > s[j]) inv++;
     const eps = inv % 2 ? -1 : 1;
+    // Décomposition en cycles à supports disjoints (points fixes omis)
+    const cyc = [], seen = new Set();
+    for (let i = 1; i <= n; i++) {
+      if (seen.has(i)) continue;
+      const c = [];
+      for (let j = i; !seen.has(j); j = s[j - 1]) { seen.add(j); c.push(j); }
+      if (c.length > 1) cyc.push(c);
+    }
+    const methode = cyc.length
+      ? `En suivant les images de chaque élément, $\\sigma = ${cyc.map((c) => `(${c.join('\\,')})`).join('')}$. Un cycle de longueur $\\ell$ a pour signature $(-1)^{\\ell - 1}$, et $\\varepsilon$ est un morphisme : $\\varepsilon(\\sigma) = ${cyc.map((c) => `(-1)^{${c.length} - 1}`).join(' \\times ')} = ${eps}$.`
+      : `Chaque élément est fixe : $\\sigma = \\mathrm{id}$, donc $\\varepsilon(\\sigma) = 1$.`;
     return this.makeMcq('L3-GRP2', 2, 'Signature d\'une permutation',
       'Décomposer en cycles disjoints et calculer la signature',
       `Calculer la signature $\\varepsilon(\\sigma)$ de la permutation $\\sigma = \\begin{pmatrix} ${Array.from({ length: n }, (_, i) => i + 1).join(' & ')} \\\\ ${s.join(' & ')} \\end{pmatrix}$ de $\\mathfrak{S}_{${n}}$.`,
@@ -16319,7 +16353,7 @@ window.MathsAdvancedGenerators = {
       [`$\\varepsilon(\\sigma) = ${-eps}$`, '$\\varepsilon(\\sigma) = 0$', `$\\varepsilon(\\sigma) = ${inv}$`],
       'Décompose $\\sigma$ en produit de cycles à supports disjoints.',
       'Un cycle de longueur $\\ell$ a pour signature $(-1)^{\\ell - 1}$ ; on peut aussi compter les inversions.',
-      `$\\sigma$ présente $${inv}$ inversions (couples $i < j$ avec $\\sigma(i) > \\sigma(j)$), donc $\\varepsilon(\\sigma) = ${inv === 1 ? '' : `(-1)^{${inv}} = `}${eps}$.`
+      `${methode} Vérification : $\\sigma$ présente $${inv}$ inversion${inv > 1 ? 's' : ''} (couples $i < j$ avec $\\sigma(i) > \\sigma(j)$), ${inv === 1 ? `et une transposition a pour signature $-1$` : `et $(-1)^{${inv}} = ${eps}$`}.`
     );
   },
 
@@ -16466,7 +16500,7 @@ window.MathsAdvancedGenerators = {
       [nrm === '1' ? Math.max(a, b) : a + b, a * b, Math.min(a, b), a * a + b * b].filter((x) => x !== ans).map((x) => `$\\mathrm{diam}(A) = ${x}$`),
       'Pour $x, y \\in A$, $|x_1 - y_1| \\leq ' + a + '$ et $|x_2 - y_2| \\leq ' + b + '$.',
       'Le diamètre est atteint entre deux sommets opposés du rectangle.',
-      `Pour $x, y \\in A$ : $\\|x - y\\|_{${nrm}} \\leq ${nrm === '1' ? `${a} + ${b}` : `\\max(${a}, ${b})`} = ${ans}$, avec égalité pour $x = (0, 0)$ et $y = (${a}, ${b})$. Donc $\\mathrm{diam}(A) = ${ans}$.`
+      `Pour $x, y \\in A$ : $\\|x - y\\|_{${nrm}} \\leq ${nrm === '1' ? `${a} + ${b}` : `\\max(${a}, ${b})`} = ${ans}$, avec égalité pour $x = (0 ; 0)$ et $y = (${a} ; ${b})$. Donc $\\mathrm{diam}(A) = ${ans}$.`
     );
   },
 
@@ -16521,8 +16555,8 @@ window.MathsAdvancedGenerators = {
       M = r * c; m = -M;
       st = `Soient $K = \\{(x, y) \\in \\mathbb{R}^2 : x^2 + y^2 \\le ${r * r}\\}$ et $f(x, y) = ${F}$. L'image $f(K)$ est un segment $[m ; M]$. Donner $(m ; M)$.`;
       distr = [T(-r * (p + q), r * (p + q)), T(0, M), T(-c, c), T(-M, 0), T(-r * r * c, r * r * c)];
-      h2 = `Applique l'inégalité de Cauchy-Schwarz aux vecteurs $(${a}, ${b})$ et $(x, y)$, puis cherche un point de $K$ où il y a égalité.`;
-      sol = `$K$ est compact (fermé borné) et convexe, donc connexe, et $f$ est continue : $f(K)$ est un segment $[m ; M]$. Par Cauchy-Schwarz, $|f(x, y)| \\le \\sqrt{${a * a} + ${b * b}}\\,\\sqrt{x^2 + y^2} \\le ${c} \\times ${r} = ${M}$, avec égalité au point $\\left(${this.frac(r * a, c)}, ${this.frac(r * b, c)}\\right)$ de $K$ où $f = ${M}$, et au point opposé où $f = ${m}$.`;
+      h2 = `Applique l'inégalité de Cauchy-Schwarz aux vecteurs $(${a} ; ${b})$ et $(x ; y)$, puis cherche un point de $K$ où il y a égalité.`;
+      sol = `$K$ est compact (fermé borné) et convexe, donc connexe, et $f$ est continue : $f(K)$ est un segment $[m ; M]$. Par Cauchy-Schwarz, $|f(x, y)| \\le \\sqrt{${a * a} + ${b * b}}\\,\\sqrt{x^2 + y^2} \\le ${c} \\times ${r} = ${M}$, avec égalité au point $\\left(${this.frac(r * a, c)} ; ${this.frac(r * b, c)}\\right)$ de $K$ où $f = ${M}$, et au point opposé où $f = ${m}$.`;
     } else if (variant === 'quad') {
       const a = this.randNonZero(-5, 5);
       let b;
@@ -16951,18 +16985,18 @@ window.MathsAdvancedGenerators = {
     if (quad) {
       ans = this._L3fs(8 * a2, 45, '\\pi^4');
       wrong = [this._L3fs(2 * a2, 5, '\\pi^4'), `${ans} + ${bb}`, this._L3fs(2 * a2, 9, '\\pi^4'), this._L3fs(a2, 90, '\\pi^4')];
-      sol = `$f$ est paire, donc $b_n = 0$. $a_0 = \\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f = ${this._L3fs(2 * a, 3, '\\pi^2')} ${b < 0 ? '-' : '+'} ${2 * Math.abs(b)}$ et, pour $n \\geq 1$, $a_n = \\frac{${4 * a}(-1)^n}{n^2}$ : la constante $${b}$ ne modifie que $a_0$. Par Parseval, $\\sum_{n \\geq 1} a_n^2 = \\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f^2 - \\frac{a_0^2}{2}$ ; les termes en $${b}$ se compensent et il reste $${this._L3fs(2 * a2, 5, '\\pi^4')} - ${this._L3fs(2 * a2, 9, '\\pi^4')} = ${ans}$ (c'est aussi $${16 * a2}\\sum_{n \\geq 1} \\frac{1}{n^4}$).`;
+      sol = `$f$ est paire, donc $b_n = 0$. $a_0 = \\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} f = ${this._L3fs(a, 3, '\\pi^2')} ${b < 0 ? '-' : '+'} ${Math.abs(b)}$ et, pour $n \\geq 1$, $a_n = \\frac{${4 * a}(-1)^n}{n^2}$ : la constante $${b}$ ne modifie que $a_0$. Par Parseval, $\\sum_{n \\geq 1} a_n^2 = \\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f^2 - 2a_0^2$ ; les termes en $${b}$ se compensent et il reste $${this._L3fs(2 * a2, 5, '\\pi^4')} - ${this._L3fs(2 * a2, 9, '\\pi^4')} = ${ans}$ (c'est aussi $${16 * a2}\\sum_{n \\geq 1} \\frac{1}{n^4}$).`;
     } else {
       ans = this._L3fs(a2, 6, '\\pi^2');
       wrong = [this._L3fs(2 * a2, 3, '\\pi^2'), this._L3fs(a2, 2, '\\pi^2'), `${ans} + ${bb}`, this._L3fs(a2, 8, '\\pi^2')];
-      sol = `$f$ est paire, donc $b_n = 0$. $a_0 = ${a === 1 ? '' : a}\\pi ${b < 0 ? '-' : '+'} ${2 * Math.abs(b)}$ et, pour $n \\geq 1$, les $a_n$ sont ceux de $${a === 1 ? '' : a}|x|$ (la constante n'intervient que dans $a_0$). $\\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f^2 = ${this._L3fs(2 * a2, 3, '\\pi^2')} ${b < 0 ? '-' : '+'} ${Math.abs(2 * a * b)}\\pi + ${bb}$ et $\\frac{a_0^2}{2} = ${this._L3fs(a2, 2, '\\pi^2')} ${b < 0 ? '-' : '+'} ${Math.abs(2 * a * b)}\\pi + ${bb}$. Par Parseval, $\\sum_{n \\geq 1} a_n^2 = ${this._L3fs(2 * a2, 3, '\\pi^2')} - ${this._L3fs(a2, 2, '\\pi^2')} = ${ans}$.`;
+      sol = `$f$ est paire, donc $b_n = 0$. $a_0 = \\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} f = ${this._L3fs(a, 2, '\\pi')} ${b < 0 ? '-' : '+'} ${Math.abs(b)}$ et, pour $n \\geq 1$, les $a_n$ sont ceux de $${a === 1 ? '' : a}|x|$ (la constante n'intervient que dans $a_0$). $\\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f^2 = ${this._L3fs(2 * a2, 3, '\\pi^2')} ${b < 0 ? '-' : '+'} ${Math.abs(2 * a * b)}\\pi + ${bb}$ et $2a_0^2 = ${this._L3fs(a2, 2, '\\pi^2')} ${b < 0 ? '-' : '+'} ${Math.abs(2 * a * b)}\\pi + ${bb}$. Par Parseval, $\\sum_{n \\geq 1} a_n^2 = ${this._L3fs(2 * a2, 3, '\\pi^2')} - ${this._L3fs(a2, 2, '\\pi^2')} = ${ans}$.`;
     }
     return this._L23_mcq('L3-FOU', 4, 'Égalité de Parseval : somme des carrés des coefficients',
       'Calculer $\\sum a_n^2$ sans calculer les coefficients',
-      `Soit $f$ la fonction $2\\pi$-périodique définie par $f(x) = ${fx}$ sur $]-\\pi ; \\pi]$. On note $a_n = \\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f(t)\\cos(nt)\\,dt$ ($n \\geq 0$) ses coefficients de Fourier, avec la convention $f(x) = \\frac{a_0}{2} + \\sum_{n \\geq 1} \\left(a_n \\cos(nx) + b_n \\sin(nx)\\right)$ (dans le cours, $a_0$ désigne la moyenne de $f$, soit la moitié du $a_0$ d'ici ; les $a_n$ pour $n \\geq 1$ sont les mêmes). Que vaut $\\sum_{n \\geq 1} a_n^2$ ?`,
+      `Soit $f$ la fonction $2\\pi$-périodique définie par $f(x) = ${fx}$ sur $]-\\pi ; \\pi]$. On note $a_0$ la moyenne de $f$ et, pour $n \\geq 1$, $a_n = \\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f(t)\\cos(nt)\\,dt$. Que vaut $\\sum_{n \\geq 1} a_n^2$ ?`,
       `$${ans}$`,
       wrong.filter((w) => w !== ans).map((w) => `$${w}$`),
-      'Écris l\'égalité de Parseval en isolant $a_0$ : $\\sum_{n \\geq 1} a_n^2 = \\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f^2 - \\frac{a_0^2}{2}$ (ici $b_n = 0$).',
+      'Écris l\'égalité de Parseval en isolant $a_0$ : $\\sum_{n \\geq 1} a_n^2 = \\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f^2 - 2a_0^2$ (ici $b_n = 0$).',
       'Ajouter une constante à $f$ ne change que $a_0$ : les autres coefficients sont ceux de la fonction sans constante.',
       sol, quad ? this._L3FOU_pi(8 * a2, 45, 4) : this._L3FOU_pi(a2, 6, 2), this._L3FOU_instr);
   },
@@ -16971,10 +17005,10 @@ window.MathsAdvancedGenerators = {
     const a = this.randInt(-4, 4), b = this.randNonZero(-4, 4), k = this.randInt(1, 3);
     const ans = this.frac(2 * a * a + b * b, 2);
     return this.makeMcq('L3-FOU', 1, 'Valeur moyenne d\'un polynôme trigonométrique',
-      'Calculer le coefficient $\\frac{a_0}{2} = \\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} f$',
-      `Calculer la valeur moyenne $\\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} f(x) \\, dx$ de $f(x) = \\left(${this.poly([[a, ''], [b, `\\cos(${k === 1 ? '' : k}x)`]])}\\right)^2$.`,
-      `$\\frac{a_0}{2} = ${ans}$`,
-      [this.frac(a * a + b * b, 1), String(a * a), this.frac(a * a + b * b, 2), this.frac((a + b) ** 2, 1)].filter((x) => x !== ans).map((x) => `$\\frac{a_0}{2} = ${x}$`),
+      'Calculer le coefficient $a_0 = \\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} f$',
+      `Calculer la valeur moyenne $a_0 = \\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} f(x) \\, dx$ de $f(x) = \\left(${this.poly([[a, ''], [b, `\\cos(${k === 1 ? '' : k}x)`]])}\\right)^2$.`,
+      `$a_0 = ${ans}$`,
+      [this.frac(a * a + b * b, 1), String(a * a), this.frac(a * a + b * b, 2), this.frac((a + b) ** 2, 1)].filter((x) => x !== ans).map((x) => `$a_0 = ${x}$`),
       'Développe le carré et linéarise $\\cos^2$.',
       '$\\cos^2 u = \\frac{1 + \\cos(2u)}{2}$, et la moyenne de $\\cos(mx)$ ($m \\neq 0$) sur une période est nulle.',
       `$f(x) = ${this.poly([[a * a, ''], [2 * a * b, `\\cos(${k === 1 ? '' : k}x)`], [this.frac(b * b, 2), ''], [this.frac(b * b, 2), `\\cos(${2 * k}x)`]])}$ : la valeur moyenne est $${a * a} + ${this.frac(b * b, 2)} = ${ans}$.`
@@ -17402,7 +17436,7 @@ window.MathsAdvancedGenerators = {
       'Calculer $L, M, N$ pour un graphe en un point où le plan tangent est horizontal',
       `Soit la surface $z = ${this.poly([[a, 'x^2'], [b, 'xy'], [c, 'y^2']])}$, paramétrée par $X(x, y) = (x, y, z(x, y))$, et $n$ la normale unitaire orientée vers les $z$ croissants. Donner les coefficients $(L ; M ; N)$ de la deuxième forme fondamentale à l'origine.`,
       T([2 * a, b, 2 * c]), [T([a, b, c]), T([2 * a, 2 * b, 2 * c]), T([2 * c, b, 2 * a]), T([-2 * a, -b, -2 * c])].filter((x) => x !== T([2 * a, b, 2 * c])),
-      'À l\'origine, $\\nabla z = 0$ : $n = (0, 0, 1)$ et $E = G = 1$, $F = 0$.',
+      'À l\'origine, $\\nabla z = 0$ : $n = (0 ; 0 ; 1)$ et $E = G = 1$, $F = 0$.',
       '$L = \\langle X_{xx}, n \\rangle = z_{xx}$, $M = z_{xy}$, $N = z_{yy}$.',
       `$z_{xx} = ${2 * a}$, $z_{xy} = ${b}$, $z_{yy} = ${2 * c}$, donc $(L ; M ; N) = ${this._L23_tup([2 * a, b, 2 * c])}$ ; la courbure de Gauss en $0$ vaut $LN - M^2 = ${4 * a * c - b * b}$.`,
       `(${2 * a};${b};${2 * c})`, 'Saisir (L;M;N).'
@@ -18276,9 +18310,9 @@ window.MathsAdvancedGenerators = {
       'Encadrer la valeur optimale par dualité faible',
       `On considère le programme (P) : maximiser $${L(cc)}$ sous $${L(A[0])} \\leq ${b[0]}$, $${L(A[1])} \\leq ${b[1]}$, $x_1, x_2 \\geq 0$, de valeur optimale $z^*$. Le point $x = (${x[0]}, ${x[1]})$ est admissible pour (P) et $y = (${y[0]}, ${y[1]})$ est admissible pour le dual (minimiser $${this.poly([[b[0], 'y_1'], [b[1], 'y_2']])}$ sous $${this.poly([[A[0][0], 'y_1'], [A[1][0], 'y_2']])} \\geq ${cc[0]}$, $${this.poly([[A[0][1], 'y_1'], [A[1][1], 'y_2']])} \\geq ${cc[1]}$, $y \\geq 0$). On note $z(x)$ la valeur de l'objectif au point $x$. Quel majorant de $z^* - z(x)$ ce couple fournit-il ?`,
       String(wy - zx),
-      'Dualité faible : pour $x$ admissible pour (P) et $y$ admissible pour le dual, $c^\\top x \\leq z^* \\leq b^\\top y$.',
+      'Dualité faible : pour $x$ admissible pour (P) et $y$ admissible pour le dual, $\\,{}^tc\\,x \\leq z^* \\leq {}^tb\\,y$.',
       `Calcule la valeur du primal en $x$ : $${cc[0]} \\times ${x[0]} + ${cc[1]} \\times ${x[1]} = ${zx}$, puis la valeur du dual en $y$.`,
-      `$c^\\top x = ${zx}$ et $b^\\top y = ${b[0]} \\times ${y[0]} + ${b[1]} \\times ${y[1]} = ${wy}$. Par dualité faible, $${zx} \\leq z^* \\leq ${wy}$, donc $z^* - ${zx} \\leq ${wy} - ${zx} = ${wy - zx}$.${wy === zx ? ' L\'écart est nul : $x$ et $y$ sont optimaux.' : ''}`
+      `$\\,{}^tc\\,x = ${zx}$ et $\\,{}^tb\\,y = ${b[0]} \\times ${y[0]} + ${b[1]} \\times ${y[1]} = ${wy}$. Par dualité faible, $${zx} \\leq z^* \\leq ${wy}$, donc $z^* - ${zx} \\leq ${wy} - ${zx} = ${wy - zx}$.${wy === zx ? ' L\'écart est nul : $x$ et $y$ sont optimaux.' : ''}`
     );
   },
 
@@ -18420,7 +18454,7 @@ window.MathsAdvancedGenerators = {
       [p * S.y + q * S.x, S.c1 + S.c2, z + p, p * S.x].filter((v) => v !== z).map((v) => `$z = ${v}$`),
       'Un sommet où deux contraintes sont saturées est la solution du système formé par ces deux égalités.',
       'Résous le système $2 \\times 2$ puis évalue $z$.',
-      `Le système $${this.poly([[S.a1, 'x'], [S.b1, 'y']])} = ${S.c1}$, $${this.poly([[S.a2, 'x'], [S.b2, 'y']])} = ${S.c2}$ donne $(x, y) = (${S.x}, ${S.y})$, d'où $z = ${p} \\times ${S.x} + ${q} \\times ${S.y} = ${z}$.`,
+      `Le système $${this.poly([[S.a1, 'x'], [S.b1, 'y']])} = ${S.c1}$, $${this.poly([[S.a2, 'x'], [S.b2, 'y']])} = ${S.c2}$ donne $(x ; y) = (${S.x} ; ${S.y})$, d'où $z = ${p} \\times ${S.x} + ${q} \\times ${S.y} = ${z}$.`,
       String(z), 'Saisir la valeur de z, par exemple 17.'
     );
   },
@@ -18690,7 +18724,7 @@ window.MathsAdvancedGenerators = {
       `Soit $S = X_1 + \\dots + X_{${n}}$ où les $X_i$ sont indépendantes, de même loi, d'espérance $${m}$ et de variance $${v}$. D'après le théorème central limite, la loi de $S$ est approchée par $\\mathcal{N}(\\mu, \\sigma^2)$. Donner $(\\mu ; \\sigma^2)$.`,
       T(n * m, n * v), [T(m, v), T(n * m, v), T(n * m, n * n * v), T(m, this.frac(v, n))].filter((x) => x !== T(n * m, n * v)),
       'Espérance et variance d\'une somme de variables indépendantes s\'additionnent.',
-      'Le TCL dit que $\\frac{S - E(S)}{\\sqrt{\\text{Var}(S)}}$ converge en loi vers $\\mathcal{N}(0, 1)$.',
+      'Le théorème central limite dit que $\\frac{S - E(S)}{\\sqrt{\\text{Var}(S)}}$ converge en loi vers $\\mathcal{N}(0, 1)$.',
       `$E(S) = ${n} \\times ${this.paren(m)} = ${n * m}$ et $\\text{Var}(S) = ${n} \\times ${v} = ${n * v}$, d'où $(\\mu ; \\sigma^2) = ${this._L23_tup([n * m, n * v])}$.`,
       `(${n * m};${n * v})`, 'Saisir (μ;σ²).'
     );
@@ -19558,13 +19592,17 @@ window.MathsAdvancedGenerators = {
       const p = this.randChoice([2, 3, 5, 7, 11, 13]);
       const m = this.randInt(3, 60);
       if (m % p === 0) continue;
+      // d est retenu si un groupe réalise la situation. C'est le cas quand chaque puissance q^k de la factorisation de d vérifie
+      // q^k ≡ 1 (mod p) : le groupe additif du produit des F_{q^k}, sur lequel C_p agit sans point fixe non nul, donne un produit
+      // semi-direct d'ordre pd qui a d Sylow d'ordre p ; on le multiplie par C_{m/d}. La seule congruence d ≡ 1 (mod p) ne suffit
+      // pas : aucun groupe d'ordre 30 n'a 10 sous-groupes d'ordre 3.
       const ds = [];
-      for (let d = 2; d <= m; d++) if (m % d === 0 && d % p === 1 % p) ds.push(d);
+      for (let d = 2; d <= m; d++) if (m % d === 0 && this._L3factor(d).every(([q, k]) => q ** k % p === 1)) ds.push(d);
       if (!ds.length) continue;
       const d = this.randChoice(ds), n = p * m, ans = d * (p - 1);
       return this.makeMcq('L3-PRF', 3, 'Sylow : dénombrement des éléments d\'ordre $p$',
         'Utiliser l\'intersection triviale de Sylow d\'ordre premier',
-        `Soit $G$ un groupe d'ordre $${n}$. On suppose que $G$ possède exactement $${d}$ sous-groupes de Sylow d'ordre $${p}$. Combien $G$ possède-t-il d'éléments d'ordre $${p}$ ?`,
+        `Soit $G$ un groupe d'ordre $${n}$. On suppose que $G$ possède exactement $${d}$ sous-groupes de Sylow d'ordre $${p}$ (une telle situation est réalisée par au moins un groupe). Combien $G$ possède-t-il d'éléments d'ordre $${p}$ ?`,
         `$${ans}$`, [d * p, d, p - 1, d * (p - 1) + 1, n - d * (p - 1)].map((x) => `$${x}$`),
         `Un groupe d'ordre $${p}$ premier est cyclique : tous ses éléments différents du neutre engendrent le groupe.`,
         `Deux sous-groupes distincts d'ordre $${p}$ ont une intersection réduite au neutre (ordre divisant $${p}$).`,

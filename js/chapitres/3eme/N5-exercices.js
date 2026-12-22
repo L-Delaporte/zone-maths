@@ -214,7 +214,7 @@ _h3a_N5_vf4(t) {
     const [aff, truth, why] = L[i];
     return {
       title: 'Défi : vrai ou faux en arithmétique',
-      statement: `**Affirmation** : « ${aff} »\nCette affirmation est-elle vraie ou fausse ? (Répondre par vrai ou faux et justifier sur ta feuille : preuve générale si c'est vrai, contre-exemple si c'est faux.)`,
+      statement: `**Affirmation** : « ${aff} »\nCette affirmation est-elle vraie ou fausse ? (Répondre par vrai ou faux et justifier sur une feuille : preuve générale si c'est vrai, contre-exemple si c'est faux.)`,
       answer: truth ? 'vrai' : 'faux',
       placeholder: 'vrai ou faux',
       hint1: "Teste d'abord l'affirmation sur plusieurs exemples, y compris des cas particuliers (petits nombres, le nombre 2…). Si elle semble toujours vraie, cherche une écriture littérale qui la prouve.",

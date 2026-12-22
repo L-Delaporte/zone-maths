@@ -52,6 +52,85 @@
     'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale'
   ]);
 
+  /** Exercices de Licence écartés d'un chapitre : trop directs pour le concours, ou doublons d'un générateur dédié */
+  const SKIPPED = {
+    'agreg-03': ['Éléments d\'ordre donné dans un groupe cyclique', 'Ordre d\'un élément d\'un produit direct', 'Morphismes entre groupes cycliques',
+      'Coloriages d\'un polygone à isométrie près'], // coloriages : « Colliers » et « Bracelets », paliers 3 et 4
+    'agreg-08': ['Signature d\'une forme quadratique', 'Extremum d\'une forme quadratique sur le cercle unité', 'Extremum d\'une forme quadratique sur la sphère unité'],
+    'agreg-11': ['DL d\'une fonction composée'],
+    'agreg-15': ['Nature d\'un point critique', 'Plan tangent à une surface'],
+    'agreg-16': ['Intervalle maximal d\'une solution'],
+    'agreg-17': ['Intégrale double sur un triangle', 'Intégrale gaussienne sur le plan'],
+    'agreg-19': ['Théorème de Dirichlet en un point de discontinuité'],
+    'agreg-22': ['Conditionnement d\'une matrice 2×2', 'Factorisation LU d\'une matrice 3×3', 'Méthode du gradient : pas et convergence']
+  };
+
+  /** Impératifs et tutoiement des générateurs de Licence → vouvoiement, comme dans le reste du niveau */
+  const VOUS_SURS = { // formes propres à la deuxième personne : converties partout
+    fais: 'faites', refais: 'refaites', écris: 'écrivez', réécris: 'réécrivez', décris: 'décrivez', résous: 'résolvez', construis: 'construisez',
+    reconnais: 'reconnaissez', soustrais: 'soustrayez', choisis: 'choisissez', descends: 'descendez', déduis: 'déduisez', réduis: 'réduisez',
+    prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous'
+  };
+  const VOUS_VERBES = Object.assign({ // formes communes à la troisième personne : converties seulement en position d'impératif
+    essaie: 'essayez', complète: 'complétez', intègre: 'intégrez', procède: 'procédez', considère: 'considérez', sépare: 'séparez', repère: 'repérez'
+  }, ...('calcule cherche commence développe utilise remplace décompose pose compte factorise divise multiplie identifie passe compare annule isole diagonalise '
+    + 'étudie majore minore applique compose pense note exploite vérifie change élimine ajoute reporte trigonalise dérive additionne dresse teste regroupe '
+    + 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie').split(' ').map((v) => ({ [v]: `${v}z` })));
+  const SUJETS = new Set('on il elle ils elles qui je nous vous ce cela ça'.split(' '));
+
+  function vouvoyer(text) {
+    const kept = [];
+    const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])as-vous/gu, '$1avez-vous').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
+    let start = true, link = 0, imperative = false, subject = false; // link : 2 après une virgule ou « puis », 1 après « et »
+    const out = s.replace(/[\p{L}]+|\uE000\d+\uE001|[^\p{L}\uE000]+/gu, (tok) => {
+      if (!/^\p{L}/u.test(tok)) {
+        if (/[.!?:;\n•]/.test(tok)) { start = true; link = 0; imperative = false; subject = false; }
+        else if (tok[0] === '\uE000') { start = false; link = 0; }
+        else if (/[,(]/.test(tok)) link = 2;
+        return tok;
+      }
+      const w = tok.toLowerCase();
+      const v = VOUS_SURS[w] || ((start || (!subject && (link === 2 || (link && imperative)))) && VOUS_VERBES[w]);
+      if (v) { imperative = true; subject = false; start = false; link = 0; return tok[0] === w[0] ? v : v[0].toUpperCase() + v.slice(1); }
+      if (SUJETS.has(w)) subject = true;
+      link = w === 'puis' ? 2 : /^(et|ou|mais|ensuite|enfin)$/.test(w) ? link || 1 : w === 'n' ? link : 0;
+      start = false;
+      return tok;
+    });
+    return out.replace(/(^|[^\p{L}])te ramener/gu, '$1vous ramener').replace(/\uE000(\d+)\uE001/g, (m, i) => kept[+i]);
+  }
+
+  /** Notations de Licence → notations des cours : probabilités (20, 21), transposée (22) */
+  const NOTATIONS = {
+    'agreg-20': (s) => s.replace(/\\[a-zA-Z]+|[EVP](?=\()/g, (m) => ({ E: '\\mathbb{E}', V: '\\operatorname{Var}', P: '\\mathbb{P}' }[m] || m)).replace(/\\(?:text|mathrm)\{Var\}/g, '\\operatorname{Var}'),
+    'agreg-22': (s) => s.replace(/L\\,\{\}\^t\s*L/g, 'LL^{\\mathsf T}')
+  };
+  NOTATIONS['agreg-21'] = NOTATIONS['agreg-20'];
+
+  /** Exercice de Licence : palier relevé d'un cran, titres écartés, vouvoiement et notations du chapitre */
+  function licence(chapterId, sources, t) {
+    const skipped = SKIPPED[chapterId] || [];
+    let q = null;
+    for (let i = 0; i < 20 && !q; i++) {
+      q = window.MathsAdvancedGenerators.generate(pick(sources), t + 1);
+      if (q && skipped.includes(q.title)) q = null;
+    }
+    if (!q) return null;
+    const notation = NOTATIONS[chapterId];
+    if (notation) {
+      const conv = (x) => (typeof x === 'string' ? x.replace(/\$[^$]+\$/g, notation) : Array.isArray(x) ? x.map(conv) : x);
+      ['statement', 'hint1', 'hint2', 'solution', 'answer', 'options', 'explanations'].forEach((k) => { if (q[k]) q[k] = conv(q[k]); });
+    }
+    ['statement', 'hint1', 'hint2', 'solution'].forEach((k) => {
+      if (typeof q[k] !== 'string') return;
+      q[k] = vouvoyer(q[k]);
+      if (chapterId === 'agreg-08') {
+        q[k] = q[k].replace(/\\,\{\}\^\{t\}\s*u/g, '\\,u^{\\mathsf T}').replace(/(signature[^.]{0,20}\(\d), (\d\))/gi, '$1 ; $2');
+      }
+    });
+    return q;
+  }
+
   /** Probabilité de servir un exercice de la banque rédigée, par palier */
   const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
   /** Part des générateurs dédiés quand une source de Licence existe aussi */
@@ -69,8 +148,7 @@
       const useDed = ded && (!sources.length || Math.random() < DEDICATED_SHARE);
       let q = null;
       try {
-        // Licence : palier relevé d'un cran
-        q = useDed ? ded(t, chapterId) : window.MathsAdvancedGenerators.generate(pick(sources), t + 1);
+        q = useDed ? ded(t, chapterId) : licence(chapterId, sources, t);
       } catch (e) {
         q = null;
       }

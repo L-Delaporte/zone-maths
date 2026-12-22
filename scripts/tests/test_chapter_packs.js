@@ -26,7 +26,7 @@ const { DATA, PARTS, OUT_DIR } = require('../build_chapters');
 const DRAWS = parseInt(process.argv[2], 10) || 25;
 const BUDGET_KB = 60;
 /** Un chapitre du CRPE puise dans plusieurs chapitres du collège. */
-const BUDGETS_KB = { crpe: 170 };
+const BUDGETS_KB = { crpe: 200, veto: 80, capes: 80 };
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const failures = [];
 const expect = (cond, label) => { if (!cond) failures.push(label); };
@@ -220,7 +220,7 @@ function newLoader({ connection, installed = false, serve = null } = {}) {
   {
     const { L, requested } = newLoader();
     expect(L.chapterUrls('crpe-01', ['exercices']).map(u => u.replace(/\?.*|js\/chapitres\//g, '')).join() === 'crpe/commun.js,crpe/crpe-01-exercices.js,6eme/commun.js,6eme/6N5-exercices.js,3eme/commun.js,3eme/N5-exercices.js,6eme/6N1-exercices.js', 'CRPE : exercices du collège compris');
-    expect(L.hasTests('2nde') && !L.hasTests('crpe') && !L.hasTests('sante'), 'niveaux sans banque de DS');
+    expect(['2nde', 'crpe', 'sante', 'pass', 'veto'].every(l => L.hasTests(l)), 'banque de DS présente');
     L._packs = {}; L._levelOf = {}; // retour arrière : bloc chapter-packs retiré
     await L.ensureChapters(['6N1'], ['exercices']);
     expect(L.isLevelLoaded('6eme') && requested.length === bundles['6eme'].length && requested.every(s => s.async === false), 'niveau non découpé : chargé en entier, dans l\'ordre');

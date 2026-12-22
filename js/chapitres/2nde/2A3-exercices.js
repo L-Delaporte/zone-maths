@@ -522,4 +522,4 @@ erreur_2A3() {
     }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["2A3"] = "bd01ca";
+(window.MathsChapitres = window.MathsChapitres || {})["2A3"] = "73cef3";

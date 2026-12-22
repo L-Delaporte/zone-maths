@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/vetoGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/vetoGenerators.js, js/complementsVeto.js, js/complementsVetoB.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL1_INT(tier) {
     const more = this._PSA_more('L1INT', tier);
@@ -175,7 +175,10 @@ generateL1_INT(tier) {
           'Reconnaître une forme $\\frac{u\'}{u}$',
           `Calculer $I = \\displaystyle\\int_0^{${k}} \\frac{${m === 1 ? '' : m}x}{x^2 + ${c}} \\, dx$.`,
           ans,
-          [I(this.coefStr(m, lnr)), I(this.coefStr(coef, `\\ln(${top})`)), I(this.coefStr(coef, `\\ln(${k * k})`)), I(this.coefStr(this.frac(m, 4), lnr))],
+          [[m, top / c, I(this.coefStr(m, lnr))], [m / 2, top, I(this.coefStr(coef, `\\ln(${top})`))], [m / 2, k * k, I(this.coefStr(coef, `\\ln(${k * k})`))], [m / 4, top / c, I(this.coefStr(this.frac(m, 4), lnr))], [m / 2, c / top, I(`-${this.coefStr(coef, lnr)}`)]]
+            .map(([q, x, s]) => [q * Math.log(x), s])
+            .filter(([v], i, l) => Math.abs(v - m / 2 * Math.log(top / c)) > 1e-9 && l.findIndex(([w]) => Math.abs(w - v) < 1e-9) === i)
+            .map(([, s]) => s),
           `Pose $u = x^2 + ${c}$, donc $du = 2x \\, dx$.`,
           `$\\frac{${m === 1 ? '' : m}x}{x^2 + ${c}} = ${coef === '1' ? '' : coef} \\cdot \\frac{2x}{x^2 + ${c}}$.`,
           `Avec $u = x^2 + ${c}$ ($du = 2x \\, dx$), l'intégrande est $${coef === '1' ? '' : coef} \\cdot \\frac{u'}{u}$ : $I = ${coef === '1' ? '' : coef}\\left[\\ln(x^2 + ${c})\\right]_0^{${k}} = ${coef === '1' ? '' : coef}\\left(\\ln ${top} - \\ln ${c}\\right) = ${this.coefStr(coef, lnr)}$.`
@@ -221,7 +224,7 @@ generateL1_INT(tier) {
         'Reconnaître une somme de Riemann sur $[0 ; a]$',
         `Déterminer $\\ell = \\lim\\limits_{n \\to +\\infty} \\displaystyle\\sum_{k=1}^{${a === 1 ? 'n' : a + 'n'}} \\frac{1}{n + k}$.`,
         L(`\\ln(${a + 1})`),
-        [L(`\\ln(${a})`), L(`${a}`), L('0'), L(`\\ln(${a + 2})`), L('+\\infty')],
+        [L(a === 1 ? '\\frac{1}{2}' : `\\ln(${a})`), L(`${a}`), L('0'), L(`\\ln(${a + 2})`), L('+\\infty')],
         'Factorise par $n$ au dénominateur : $\\frac{1}{n + k} = \\frac{1}{n} \\cdot \\frac{1}{1 + k/n}$.',
         `C'est une somme de Riemann de $x \\mapsto \\frac{1}{1 + x}$ sur $[0 ; ${a}]$, de pas $\\frac{1}{n}$.`,
         `$\\sum_{k=1}^{${a === 1 ? 'n' : a + 'n'}} \\frac{1}{n} \\cdot \\frac{1}{1 + \\frac{k}{n}} \\to \\int_0^{${a}} \\frac{dx}{1 + x} = \\ln(${a + 1})$.`
@@ -1049,6 +1052,11 @@ const DEDICATED = {
 function gcd(a, b) { return b ? gcd(b, a % b) : Math.abs(a); }
 function fracTex(p, q) { const g = gcd(p, q); return q / g === 1 ? String(p / g) : `\\dfrac{${p / g}}{${q / g}}`; }
 function fracInput(p, q) { const g = gcd(p, q); return q / g === 1 ? String(p / g) : `${p / g}/${q / g}`; }
+function remplacer(q, de, vers) {
+    ['statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { if (typeof q[k] === 'string') q[k] = q[k].replace(de, vers); });
+    ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map((o) => (typeof o === 'string' ? o.replace(de, vers) : o)); });
+    return q;
+  }
 const RETOUCHES = {};
 function sansChi(q) {
     const DET = '\\det(A - \\lambda I_2)';
@@ -1066,12 +1074,15 @@ function sansChi(q) {
       .replace(/polynôme caractéristique/g, `polynôme $${DET}$`));
     ['title', 'skill', 'statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { q[k] = texte(q[k]); });
     ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map(texte); });
+    remplacer(q, '(trace et déterminant)', `: ce sont les racines du polynôme $${DET}$`);
+    remplacer(q, /\\operatorname\{tr\}/g, '\\mathrm{Tr}');
+    ['hint1', 'hint2'].filter((k) => /\\mathrm\{Tr\}/.test(q[k])).slice(0, 1).forEach((k) => { q[k] += ' Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.'; });
     if (!/\\det\(A - \\lambda I_2\)/.test(q.statement)) q.statement = `On rappelle que $\\lambda$ est valeur propre de $A$ si et seulement si $${DET} = 0$.\n` + q.statement;
     return q;
   }
 if (RETOUCHES['veto-09']) ['Polynôme caractéristique d\'une matrice 2x2', 'Polynôme caractéristique d\'une matrice 2×2', 'Valeurs propres d\'une matrice 2×2',
-    'Valeurs propres d\'une matrice 2x2', 'Valeurs propres et polynôme caractéristique 2x2', 'Spectre d\'un polynôme en A',
-    'Critère de diagonalisabilité', 'Trace d\'une puissance par diagonalisation'].forEach((t) => { RETOUCHES['veto-09'][t] = sansChi; });
+    'Valeurs propres d\'une matrice 2x2', 'Spectre d\'un polynôme en A',
+    'Critère de diagonalisabilité'].forEach((t) => { RETOUCHES['veto-09'][t] = sansChi; });
 const REMPLACES = {};
 const SOURCES = {
 'veto-05': { sup: ['L1-INT', 'L2-ING', 'capes-06'], lyc: ['TA7'] }
@@ -1090,6 +1101,33 @@ const AUTORISES = {
       'Somme de Riemann et arctangente', 'Somme de Riemann et exponentielle', 'Somme de Riemann et logarithme', 'Valeur moyenne d\'une fonction'
     ]
 };
+const TITRES = {
+    'Valeurs propres d\'une matrice 2x2': 'Valeurs propres d\'une matrice 2×2',
+    'Valeur propre associée à un vecteur': 'Valeur propre associée à un vecteur propre',
+    'Dimension d\'un sous-espace de polynômes $\\mathbb{R}_n[X]$': 'Dimension d\'un sous-espace de polynômes',
+    'Application de dérivation concrète sur $\\mathbb{R}_2[X]$': 'Application de dérivation sur $\\mathbb{R}_2[X]$',
+    'Calcul concret de l\'image d\'un vecteur par une application linéaire': 'Image d\'un vecteur par une application linéaire',
+    'Détection concrète de non-linéarité': 'Reconnaître une application non linéaire',
+    'Théorème du rang appliqué à un exemple concret': 'Théorème du rang sur un exemple',
+    'Inverse d\'une matrice triangulaire unipotente 3x3': 'Inverse d\'une matrice triangulaire de diagonale 1',
+    'Puissance n-ième d\'une matrice triangulaire unipotente': 'Puissance n-ième d\'une matrice triangulaire',
+    'Théorème du cardinal : Famille de 4 vecteurs dans $\\mathbb{R}^3$': 'Famille de quatre vecteurs dans $\\mathbb{R}^3$'
+  };
+function harmoniser(q) {
+    q.title = (TITRES[q.title] || q.title).replace(/^Polynôme \$\\det\(A - \\lambda I_2\)\$ d'une matrice 2x2$/, 'Polynôme $\\det(A - \\lambda I_2)$ d\'une matrice 2×2')
+      .replace(/\b([23])x([23])\b/g, '$1×$2')
+      .replace(/^Caractérisation d'un SEV : (.)/, (m, c) => `Sous-espace vectoriel ou non : ${c.toLowerCase()}`);
+    remplacer(q, /\{\}\^t\s?([A-Z])(?![A-Za-z])/g, '$1^{T}');
+    remplacer(q, /(^|[^A-Za-zÀ-ÿ$\\{])(DOIT|TOUJOURS|JAMAIS|PAS|FINIE|FINI|UNIQUEMENT)(?![A-Za-zÀ-ÿ])/g, (m, a, w) => a + w.toLowerCase());
+    remplacer(q, ' stricte (nilpotente)', ', de diagonale nulle');
+    remplacer(q, ', d\'où la nilpotence', '');
+    remplacer(q, /la matrice est nilpotente d'indice \d+ et triangulaire supérieure stricte/, 'la matrice est triangulaire supérieure, de diagonale nulle');
+    remplacer(q, 'le noyau de la forme linéaire', 'le noyau de l\'application linéaire');
+    remplacer(q, ' (point d\'inflexion)', '');
+    if (typeof q.skill === 'string') q.skill = q.skill.replace('avec matrice nilpotente', 'où une puissance de $N$ est nulle').replace('Décomposer en éléments simples', 'Écrire le terme général comme une différence');
+    if (typeof q.solution === 'string') q.solution = q.solution.replace(/ Attention : (?:pour estimer la variance d'une population, on divise par \$n - 1\$ et non par \$n\$|l'estimateur sans biais divise par \$n - 1\$)\./, '');
+    return q;
+  }
 const AUTORISES_SET = {};
 Object.keys(AUTORISES).forEach((c) => { AUTORISES_SET[c] = new Set(AUTORISES[c]); });
 const DEDICATED_TIERS = {};
@@ -1141,6 +1179,7 @@ const api = {
       if (!q) return null;
       const retouche = kind !== 'ded' && RETOUCHES[chapterId] && RETOUCHES[chapterId][q.title];
       if (retouche) q = retouche(q);
+      harmoniser(q);
       q.chapterId = chapterId;
       q.tier = t;
       q.id = `${chapterId}-${kind}-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
@@ -1154,4 +1193,348 @@ Object.keys(SOURCES).forEach((id) => {
   });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["veto-05"] = "9d702e";
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const r = String.raw;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const tire = (tier, familles) => (familles[tier] ? bornes(pick(familles[tier])(tier)) : null);
+const borne1 = (s) => (typeof s === 'string' ? s.replace(/(_(?:\{[^{}]*\}|\w))\^(?:\{1\}|1(?!\d))/g, '$1^{{1}}').replace(/\bC\^1\b/g, 'C^{{1}}') : s);
+const bornes = (q) => {
+    for (const k of ['statement', 'solution', 'hint1', 'hint2']) q[k] = borne1(q[k]);
+    if (q.options) q.options = q.options.map(borne1);
+    return q;
+  };
+const fr = (n, d) => G.formatFraction(n, d).replace('\\frac', '\\dfrac');
+const qa = (n, d) => G.fracAnswer(n, d);
+const nb = (v) => { const x = G.roundNum(v, 8); return Number.isInteger(x) ? G.formatThousands(x) : G.formatDecimal(x); };
+const txt = (x) => G.formatDecimal(G.roundNum(x, 8), { text: true });
+const par = (x) => (x < 0 ? `(${nb(x)})` : nb(x));
+const pm = (x) => (x < 0 ? `- ${nb(-x)}` : `+ ${nb(x)}`);
+const co = (a) => G.formatCoef(a);
+const poly = (c, v = 'x') => G.formatPoly(c).replace(/x/g, v);
+const suite = (n, f = (i) => i) => [...Array(n).keys()].map(f);
+const total = (l) => G.roundNum(l.reduce((s, x) => s + x, 0), 8);
+const IRR = '\n\n*Écrire un entier ou une fraction irréductible, par exemple 3/4.*';
+const DEC = '\n\n*Écrire un nombre décimal, par exemple 0,25.*';
+const COUPLE = '\n\n*Écrire un couple, par exemple (3 ; -2).*';
+const code = (lignes) => '\n\n```python\n' + lignes.join('\n') + '\n```\n\n';
+const juger = (o) => {
+    const k = rnd(1, 3), carte = (v) => ([t, p]) => ({ t, v, p });
+    return G._multiQuestion({
+      titre: o.titre, competence: o.competence, sujet: o.sujet, indice: o.indice, indice2: o.indice2,
+      propositions: G.shuffle(o.vrais).slice(0, k).map(carte(true)).concat(G.shuffle(o.faux).slice(0, 4 - k).map(carte(false)))
+    });
+  };
+const preuve = (o) => G._orderQuestion(Object.assign({}, o, { titre: 'Ordonner une preuve : ' + o.titre }));
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--danger, #dc2626)';
+const R2 = (v) => Math.round(v * 100) / 100;
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${R2(w)} ${R2(h)}" width="${R2(w)}" height="${R2(h)}" style="width:100%; max-width:${R2(w)}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R2(x)}" y="${R2(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R2(x1)}" y1="${R2(y1)}" x2="${R2(x2)}" y2="${R2(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const dot = (x, y, c = INK, k = 4) => `<circle cx="${R2(x)}" cy="${R2(y)}" r="${k}" fill="${c}"/>`;
+const trace = (pts, c = BLUE, w = 2.6) => `<polyline points="${pts.map(([x, y]) => `${R2(x)},${R2(y)}`).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`;
+const repere = (xmin, xmax, ymin, ymax, u = 34, v = u) => {
+    const X = (x) => 34 + (x - xmin) * u, Y = (y) => 16 + (ymax - y) * v, x0 = Math.min(Math.max(0, xmin), xmax), y0 = Math.min(Math.max(0, ymin), ymax);
+    let b = '';
+    for (let x = xmin; x <= xmax; x++) b += L(X(x), Y(ymin), X(x), Y(ymax), { c: SOFT, w: 0.5 }) + (x ? T(X(x), Y(y0) + 16, String(x).replace('-', '−'), { s: 12, w: 500, c: SOFT }) : '');
+    for (let y = ymin; y <= ymax; y++) b += L(X(xmin), Y(y), X(xmax), Y(y), { c: SOFT, w: 0.5 }) + (y ? T(X(x0) - 7, Y(y) + 4, String(y).replace('-', '−'), { s: 12, w: 500, c: SOFT, a: 'end' }) : '');
+    b += L(X(xmin), Y(y0), X(xmax), Y(y0), { w: 1.8 }) + L(X(x0), Y(ymin), X(x0), Y(ymax), { w: 1.8 });
+    return { X, Y, b, w: X(xmax) + 18, h: Y(ymin) + 26 };
+  };
+const primitiveCondition05 = () => {
+    const n = pick([1, 2]), a = rnd(1, 3) * (n + 1) * pick([1, -1]), b = rnd(-6, 6), x0 = rnd(-1, 2), y0 = rnd(-5, 8), x1 = rnd(x0 + 1, 4), f = n === 2 ? [a, 0, b] : [a, b], P = (x) => a / (n + 1) * x ** (n + 1) + b * x, C = y0 - P(x0), v = P(x1) + C;
+    const F0 = n === 2 ? [a / 3, 0, b, 0] : [a / 2, b, 0];
+    return exo({
+      title: 'Primitive avec une condition', skill: 'Trouver la constante d\'une primitive',
+      statement: r`$F$ est la primitive de $f(x) = ${poly(f)}$ sur $\mathbb{R}$ telle que $F(${x0}) = ${y0}$. **Calcule $F(${x1})$.**`, answer: String(v), placeholder: 'Un entier',
+      hint1: r`Écris toutes les primitives de $f$ : elles contiennent une constante $C$.`, hint2: r`La condition $F(${x0}) = ${y0}$ donne $C$. Remplace ensuite $x$ par $${x1}$.`,
+      solution: r`Les primitives de $f$ sont $F(x) = ${poly(F0)} + C$.
+
+La condition $F(${x0}) = ${y0}$ s'écrit $${P(x0)} + C = ${y0}$, donc $C = ${C}$.
+
+Ainsi $F(${x1}) = ${P(x1)} ${pm(C)} = ${v}$.${''}
+
+**Autre méthode.** $F(${x1}) = F(${x0}) + \displaystyle\int_{${x0}}^{${x1}} f(t)\,dt$ : la constante n'est alors pas nécessaire.`.replace(/ \+ 0 =/, ' =')
+    });
+  };
+const chasles05 = () => {
+    const a = rnd(-3, 1, [0]), b = a + rnd(2, 4), c = b + rnd(2, 5), I = rnd(-6, 9, [0]), J = rnd(-6, 9, [0, I]), k = rnd(2, 4), m = rnd(-3, 3, [0]), t = pick([0, 1, 2]);
+    const int = (p, q, f = 'f(t)') => r`\displaystyle\int_{${p}}^{${q}} ${f}\,dt`;
+    const [q, v, s] = [
+      [int(b, c), J - I, r`$${int(a, c)} = ${int(a, b)} + ${int(b, c)}$, donc l'intégrale cherchée vaut $${J} ${pm(-I)} = ${J - I}$.`],
+      [int(a, c, `(${k}f(t) ${pm(m)})`), k * J + m * (c - a), r`Par linéarité, l'intégrale vaut $${k} \times ${par(J)} ${pm(m)} \times (${c} ${pm(-a)}) = ${k * J} ${pm(m * (c - a))} = ${k * J + m * (c - a)}$. L'intégrale de la constante $${m}$ est $${m}$ multiplié par la longueur de l'intervalle.`],
+      [int(c, b), I - J, r`D'abord, $${int(b, c)} = ${J} ${pm(-I)} = ${J - I}$ d'après la relation de Chasles. Quand on échange les bornes, l'intégrale change de signe : le résultat est $${I - J}$.`]
+    ][t];
+    return exo({
+      title: 'Chasles et linéarité', skill: 'Utiliser les propriétés de l\'intégrale',
+      statement: r`$f$ est une fonction continue sur $\mathbb{R}$ telle que $${int(a, b)} = ${I}$ et $${int(a, c)} = ${J}$.
+
+**Calcule $${q}$.**`, answer: String(v), placeholder: 'Un entier',
+      hint1: t === 1 ? r`Coupe l'intégrale d'une somme en deux intégrales.` : r`Place les trois bornes $${a}$, $${b}$ et $${c}$ sur un axe.`, hint2: t === 1 ? r`$${int(a, c, m)} = ${m} \times (${c} ${pm(-a)})$.` : r`Relation de Chasles : $\int_p^r f = \int_p^q f + \int_q^r f$.${t === 2 ? r` Et $\int_p^q f = -\int_q^p f$.` : ''}`, solution: s.replace(/\(([-\d]+) \+ 0\)/, '$1')
+    });
+  };
+const parite05 = (tier) => {
+    const a = rnd(1, 3), I = rnd(1, 9), imp = pick([r`t^3\cos t`, r`\dfrac{t}{1 + t^2}`, r`t\,e^{-t^2}`, r`\sin(t^3)`]), k = rnd(2, 5), c = rnd(1, 4);
+    const direct = tier === 1, poly3 = [rnd(1, 9), 3 * rnd(1, 3), rnd(-9, 9, [0]), rnd(1, 5)], v2 = 2 * (poly3[1] / 3 * a ** 3 + poly3[3] * a);
+    if (direct) return exo({
+      title: 'Intégrale et parité', skill: 'Utiliser la symétrie d\'une fonction',
+      statement: r`Calcule $I = \displaystyle\int_{-${a}}^{${a}} (${poly(poly3, 't')})\,dt$.`, answer: String(v2), placeholder: 'Un entier',
+      hint1: r`L'intervalle est symétrique par rapport à $0$. Sépare les puissances impaires et les puissances paires de $t$.`, hint2: r`Sur $[-a ; a]$, l'intégrale d'une fonction impaire est nulle. Celle d'une fonction paire est le double de l'intégrale sur $[0 ; a]$.`,
+      solution: r`Les termes $${poly([poly3[0], 0, 0, 0], 't')}$ et $${poly([poly3[2], 0], 't')}$ sont impairs : leur intégrale sur $[-${a} ; ${a}]$ est nulle.
+
+Il reste la partie paire : $I = 2\displaystyle\int_0^{${a}} (${poly([poly3[1], 0, poly3[3]], 't')})\,dt = 2\left[${poly([poly3[1] / 3, 0, poly3[3], 0], 't')}\right]_0^{${a}} = 2 \times ${v2 / 2} = ${v2}$.`
+    });
+    const v = 2 * k * I + 2 * a * c;
+    return exo({
+      title: 'Intégrale et parité', skill: 'Utiliser la symétrie d\'une fonction',
+      statement: r`$g$ est une fonction continue et **paire** telle que $\displaystyle\int_0^{${a}} g(t)\,dt = ${I}$.
+
+**Calcule $\displaystyle\int_{-${a}}^{${a}} \left(${k}g(t) + ${imp} + ${c}\right)dt$.**`, answer: String(v), placeholder: 'Un entier',
+      hint1: r`Coupe l'intégrale en trois. Un des trois termes a une intégrale nulle : lequel ?`, hint2: r`$t \mapsto ${imp}$ est impaire.`,
+      solution: r`• $g$ est paire : $\displaystyle\int_{-${a}}^{${a}} g(t)\,dt = 2 \times ${I} = ${2 * I}$.
+• $t \mapsto ${imp}$ est impaire et l'intervalle est symétrique : son intégrale est nulle. Inutile de chercher une primitive.
+• L'intégrale de la constante $${c}$ vaut $${c} \times ${2 * a} = ${2 * a * c}$.
+
+Le total est $${k} \times ${2 * I} + ${2 * a * c} = ${v}$.`
+    });
+  };
+const deriverIntegrale05 = (tier) => {
+    const k = rnd(1, 4), n = pick([1, 2]), c = rnd(1, 3), a = rnd(0, 1), carre = tier >= 3, x = carre ? c * c : c;
+    const f = pick([{ t: (z) => r`\dfrac{${k}}{1 + ${z}^2}`, n: k, d: 1 + x * x }, { t: (z) => r`\dfrac{${z}}{${z} + ${k}}`, n: x, d: x + k }, { t: (z) => r`\sqrt{${z}^2 + ${2 * x + 1}}`, n: x + 1, d: 1 }]), [N, D] = carre ? [2 * c * f.n, f.d] : [f.n, f.d];
+    return exo({
+      title: 'Dériver une fonction définie par une intégrale', skill: 'Appliquer le théorème fondamental de l\'analyse',
+      statement: r`Pour $x \ge 0$, on pose $F(x) = \displaystyle\int_{${a}}^{${carre ? 'x^2' : 'x'}} ${f.t('t')}\,dt$. **Calcule $F'(${c})$.**${IRR}`, answer: qa(N, D), placeholder: 'Fraction irréductible',
+      hint1: carre ? r`Pose $G(x) = \displaystyle\int_{${a}}^{x} ${f.t('t')}\,dt$. Alors $F(x) = G(x^2)$.` : r`Il est inutile de calculer l'intégrale.`, hint2: carre ? r`$F'(x) = 2x\,G'(x^2)$, et $G'$ est la fonction qui est sous l'intégrale.` : r`Si $f$ est continue, $x \mapsto \displaystyle\int_a^x f(t)\,dt$ a pour dérivée $f$.`,
+      solution: r`La fonction $f : t \mapsto ${f.t('t')}$ est continue sur $[0 ; +\infty[$. D'après le théorème fondamental, $x \mapsto \displaystyle\int_{${a}}^x f(t)\,dt$ a pour dérivée $f$.
+
+${carre ? r`Ici, la borne est $x^2$ : c'est une fonction composée, donc $F'(x) = 2x\,f(x^2)$.
+
+$F'(${c}) = ${2 * c} \times f(${c * c}) = ${2 * c} \times ${fr(f.n, f.d)} = ${fr(N, D)}$.` : r`Donc $F'(${c}) = f(${c}) = ${fr(N, D)}$.
+
+La borne $${a}$ ne joue aucun rôle : la changer ajoute une constante à $F$.`}`
+    });
+  };
+const aireFigure05 = () => {
+    let y; do { y = suite(7, () => rnd(-3, 4)); } while (y.filter((v) => v < 0).length < 2 || y.filter((v) => v > 0).length < 2 || y.some((v, i) => i && v * y[i - 1] < 0 && v !== -y[i - 1]));
+    const t = suite(6, (i) => (y[i] + y[i + 1]) / 2), I = total(t), g = repere(0, 6, -3, 4, 40, 34);
+    const fig = svg(g.w, g.h, `Courbe de f sur l'intervalle de 0 à 6 : ligne brisée joignant les points ${y.map((v, i) => `(${i} ; ${v})`).join(', ')}`, g.b + trace(y.map((v, i) => [g.X(i), g.Y(v)])) + y.map((v, i) => dot(g.X(i), g.Y(v), BLUE, 3.5)).join(''));
+    const pos = total(t.filter((x) => x > 0)), neg = total(t.filter((x) => x < 0));
+    return exo({
+      title: 'Lire une intégrale sur une courbe', skill: 'Interpréter une intégrale comme une aire algébrique',
+      statement: r`Voici la courbe d'une fonction $f$, affine par morceaux.${fig}**Calcule $\displaystyle\int_0^6 f(t)\,dt$.**${DEC}`, answer: txt(I), placeholder: 'Un nombre',
+      hint1: r`Découpe en bandes de largeur $1$ : ce sont des triangles et des trapèzes.`, hint2: r`Une aire située sous l'axe des abscisses compte négativement. Sur une bande, l'intégrale est la moyenne des deux hauteurs.`,
+      solution: r`Sur chaque bande de largeur $1$, l'intégrale vaut $\dfrac{f(k) + f(k + 1)}{2}$ :
+
+${t.map((v, i) => r`• de $${i}$ à $${i + 1}$ : $${nb(v)}$`).join(' ;\n')}.
+
+La partie au-dessus de l'axe donne $${nb(pos)}$ et la partie en dessous $${nb(neg)}$. Donc $\displaystyle\int_0^6 f(t)\,dt = ${nb(pos)} ${pm(neg)} = ${nb(I)}$.${neg === 0 ? '' : r`
+
+L'aire totale coloriée serait $${nb(pos - neg)}$ : ce n'est pas la même chose que l'intégrale.`}`.replace(/ \+ 0 =/, ' =')
+    });
+  };
+const trapezes05 = () => {
+    const T = [0]; while (T.length < 5) T.push(T[T.length - 1] + pick([1, 1, 2, 2, 4])); const pic = rnd(4, 9) * 2, C = [0, rnd(2, pic / 2) * 2 - 2, pic, rnd(1, pic / 2 - 1) * 2, pick([0, 2])]; C[4] = Math.min(C[4], C[3]);
+    const p = suite(4, (i) => (C[i] + C[i + 1]) / 2 * (T[i + 1] - T[i])), S = total(p);
+    return exo({
+      title: 'Programme : aire sous une courbe de concentration', skill: 'Exécuter la méthode des trapèzes',
+      statement: `On a mesuré la concentration d'un antibiotique dans le sang d'un cheval : C[i] (en mg/L) à l'instant T[i] (en heures).${code([`T = [${T.join(', ')}]`, `C = [${C.join(', ')}]`, '', 'def aire(T, C):', '    s = 0', '    for i in range(len(T) - 1):', '        s = s + (C[i] + C[i + 1]) / 2 * (T[i + 1] - T[i])', '    return s'])}**Que renvoie \`aire(T, C)\` ?**`, answer: txt(S), placeholder: 'Un nombre',
+      hint1: 'Chaque tour de boucle ajoute l\'aire d\'un trapèze, entre deux mesures qui se suivent.', hint2: r`Aire d'un trapèze : moyenne des deux hauteurs, multipliée par la largeur. Attention, les largeurs ne sont pas toutes égales.`,
+      solution: r`Il y a $5$ mesures, donc $4$ trapèzes :
+
+${p.map((v, i) => r`• $\dfrac{${C[i]} + ${C[i + 1]}}{2} \times (${T[i + 1]} - ${T[i]}) = ${nb(v)}$`).join(' ;\n').replace(/\+ 0\}/g, '+ {0}}')}.
+
+La somme vaut $${nb(S)}$. En pharmacologie, c'est une valeur approchée de l'exposition au médicament, en mg·h/L.`
+    });
+  };
+const changeAffine05 = () => {
+    const a = pick([2, 3, 4, 5, -1, -2]), b = rnd(-5, 5, [0]), p = rnd(-1, 2), q = p + rnd(1, 3), A = a * p + b, B = a * q + b, I = rnd(1, 12) * pick([1, -1]), [lo, hi] = [Math.min(A, B), Math.max(A, B)];
+    return exo({
+      title: 'Changement de variable affine', skill: 'Transformer les bornes et l\'élément différentiel',
+      statement: r`$f$ est continue sur $\mathbb{R}$ et $\displaystyle\int_{${lo}}^{${hi}} f(u)\,du = ${I}$. **Calcule $\displaystyle\int_{${p}}^{${q}} f(${poly([a, b], 't')})\,dt$.**${IRR}`, answer: qa(I, Math.abs(a)), placeholder: 'Un nombre exact',
+      hint1: r`Pose $u = ${poly([a, b], 't')}$. Que deviennent les bornes ? Que devient $dt$ ?`, hint2: r`$du = ${co(a)}dt$, donc $dt = ${fr(1, a)}du$. Quand $t = ${p}$, $u = ${A}$.`,
+      solution: r`On pose $u = ${poly([a, b], 't')}$, donc $du = ${co(a)}dt$ et $dt = ${fr(1, a)}\,du$.
+
+Quand $t = ${p}$, $u = ${A}$. Quand $t = ${q}$, $u = ${B}$.
+
+$\displaystyle\int_{${p}}^{${q}} f(${poly([a, b], 't')})\,dt = ${fr(1, a)}\int_{${A}}^{${B}} f(u)\,du${a < 0 ? r` = ${fr(1, -a)}\int_{${B}}^{${A}} f(u)\,du` : ''} = ${fr(I, Math.abs(a))}$.${a < 0 ? ' Le signe disparaît quand on remet les bornes dans l\'ordre.' : ''}`.replace(/-1\\,du/, '-du').replace(/= 1\\int/, r`= \int`).replace(/= -1\\int/, r`= -\int`)
+    });
+  };
+const racineChange05 = () => {
+    const a = rnd(2, 5), k = pick([1, 1, 2, 3]), A = 2 * k * (a - 1), B = 2 * k;
+    return exo({
+      title: 'Changement de variable avec une racine', skill: 'Changer de variable, puis intégrer par parties',
+      statement: r`Avec le changement de variable $x = t^2$, on trouve $\displaystyle\int_0^{${a * a}} ${k === 1 ? '' : k}e^{\sqrt{x}}\,dx = a\,e^{${a}} + b$, avec $a$ et $b$ entiers.
+
+**Donne le couple $(a ; b)$.**${COUPLE}`, answer: `(${A} ; ${B})`, placeholder: '(a ; b)',
+      hint1: r`$x = t^2$ avec $t \ge 0$ : alors $\sqrt{x} = t$ et $dx = 2t\,dt$. Pense aux bornes.`, hint2: r`Il reste $\displaystyle${2 * k}\int_0^{${a}} t\,e^t\,dt$ : intègre par parties, en dérivant $t$.`,
+      solution: r`On pose $x = t^2$, avec $t \in [0 ; ${a}]$. Alors $dx = 2t\,dt$ et $\sqrt{x} = t$ : l'intégrale vaut $\displaystyle ${2 * k}\int_0^{${a}} t\,e^t\,dt$.
+
+Par parties : $\displaystyle\int_0^{${a}} t\,e^t\,dt = \left[t\,e^t\right]_0^{${a}} - \int_0^{${a}} e^t\,dt = ${a}e^{${a}} - (e^{${a}} - 1) = ${a - 1 === 1 ? '' : a - 1}e^{${a}} + 1$.
+
+On multiplie par $${2 * k}$ : on obtient $${A}e^{${a}} + ${B}$, donc $(a ; b) = (${A} ; ${B})$.`
+    });
+  };
+const gauss05 = (tier) => {
+    const s = rnd(2, 6), m = rnd(-4, 9, [0]), k = tier === 4 ? pick([0, 1]) : pick([0, 0, 2]), c = rnd(2, 5);
+    const d = rnd(-4, 6, [0, -c * m]), e = r`e^{-\frac{(x ${pm(-m)})^2}{${2 * s * s}}}`, K = k === 0 ? [s, 1] : k === 1 ? [s * (c * m + d), 1] : [1, s];
+    return exo({
+      title: 'Se ramener à l\'intégrale de Gauss', skill: 'Changer de variable dans une intégrale généralisée',
+      statement: r`On rappelle que $\displaystyle\int_{-\infty}^{+\infty} e^{-t^2/2}\,dt = \sqrt{2\pi}$.
+
+On a alors $\displaystyle\int_{-\infty}^{+\infty} ${k === 1 ? `(${poly([c, d])})\\,` : ''}${k === 2 ? r`e^{-\frac{${s * s}x^2}{2}}` : e}\,dx = K\sqrt{2\pi}$. **Calcule $K$.**${IRR}`, answer: qa(...K), placeholder: 'Un nombre exact',
+      hint1: k === 2 ? r`Pose $t = ${s}x$ : que devient l'exposant ?` : r`Pose $t = \dfrac{x ${pm(-m)}}{${s}}$ : que devient l'exposant ?`, hint2: k === 2 ? r`$dx = \dfrac{1}{${s}}\,dt$.` : k === 1 ? r`$x = ${s}t ${pm(m)}$ et $dx = ${s}\,dt$. De plus, $t \mapsto t\,e^{-t^2/2}$ est impaire.` : r`$dx = ${s}\,dt$. Les bornes restent infinies.`,
+      solution: k === 2 ? r`On pose $t = ${s}x$ : $\dfrac{${s * s}x^2}{2} = \dfrac{t^2}{2}$ et $dx = \dfrac{1}{${s}}\,dt$. Les bornes restent $-\infty$ et $+\infty$.
+
+L'intégrale vaut $\dfrac{1}{${s}}\displaystyle\int_{-\infty}^{+\infty} e^{-t^2/2}\,dt = \dfrac{1}{${s}}\sqrt{2\pi}$, donc $K = \dfrac{1}{${s}}$.` : r`On pose $t = \dfrac{x ${pm(-m)}}{${s}}$ : l'exposant devient $-\dfrac{t^2}{2}$, et $dx = ${s}\,dt$. Les bornes restent $-\infty$ et $+\infty$.
+
+${k === 0 ? r`L'intégrale vaut $${s}\displaystyle\int_{-\infty}^{+\infty} e^{-t^2/2}\,dt = ${s}\sqrt{2\pi}$, donc $K = ${s}$.
+
+C'est ce calcul qui donne le coefficient $\dfrac{1}{\sigma\sqrt{2\pi}}$ de la loi normale.` : r`On a $x = ${s}t ${pm(m)}$, donc $${poly([c, d])} = ${c * s}t ${pm(c * m + d)}$.
+
+$t \mapsto t\,e^{-t^2/2}$ est impaire et son intégrale converge : elle est nulle. Il reste $${s} \times ${par(c * m + d)}\sqrt{2\pi}$, donc $K = ${K[0]}$.`}`
+    });
+  };
+const reste05 = () => {
+    const cas = pick([0, 1]), e = pick([1, 2, 3]), k = rnd(1, 6), c = pick([1, 2, 5]);
+    if (cas === 0) {
+      const n = c * 10 ** e;
+      return exo({
+        title: 'Où couper une intégrale infinie ?', skill: 'Majorer le reste d\'une intégrale convergente',
+        statement: r`Pour programmer le calcul de $\displaystyle\int_1^{+\infty} \dfrac{${c}}{t^2 + ${k}t}\,dt$, on s'arrête à une borne $A$. L'erreur est $R(A) = \displaystyle\int_A^{+\infty} \dfrac{${c}}{t^2 + ${k}t}\,dt$. On majore $\dfrac{${c}}{t^2 + ${k}t}$ par $\dfrac{${c}}{t^2}$.
+
+**Quel est le plus petit entier $A$ pour lequel cette majoration garantit $R(A) \le 10^{-${e}}$ ?**`, answer: String(n), placeholder: 'Un entier',
+        hint1: r`Calcule $\displaystyle\int_A^{x} \dfrac{${c}}{t^2}\,dt$, puis fais tendre $x$ vers $+\infty$.`, hint2: r`$\displaystyle\int_A^{+\infty} \dfrac{${c}}{t^2}\,dt = \dfrac{${c}}{A}$.`,
+        solution: r`Pour $t \ge 1$, $0 \le \dfrac{${c}}{t^2 + ${k}t} \le \dfrac{${c}}{t^2}$.
+
+$\displaystyle\int_A^x \dfrac{${c}}{t^2}\,dt = \dfrac{${c}}{A} - \dfrac{${c}}{x}$, qui tend vers $\dfrac{${c}}{A}$ quand $x \to +\infty$. Donc $R(A) \le \dfrac{${c}}{A}$.
+
+$\dfrac{${c}}{A} \le 10^{-${e}}$ équivaut à $A \ge ${c === 1 ? '' : c + r` \times `}10^{${e}} = ${nb(n)}$.`.replace('10^{1}', '10')
+      });
+    }
+    const p = pick([2, 3, 4]), a = pick([[1, 1], [1, 2], [1, 5], [1, 10]]), n = Math.ceil(a[1] * p * Math.LN10 - 1e-9), M = r`e^{-${a[1] === 1 ? 't' : `t/${a[1]}`}}`;
+    return exo({
+      title: 'Où couper une intégrale infinie ?', skill: 'Majorer le reste d\'une intégrale convergente',
+      statement: r`Un produit est éliminé à la vitesse $v(t) = ${fr(1, a[1])}${M}$ (en g/h). La quantité encore à éliminer à l'instant $A$ est $R(A) = \displaystyle\int_A^{+\infty} v(t)\,dt$.
+
+**Quel est le plus petit nombre entier d'heures $A$ tel que $R(A) \le 10^{-${p}}$ g ?** On donne $\ln 10 \approx 2{,}303$.`.replace(r`= 1e`, '= e'), answer: String(n), placeholder: 'Un entier',
+      hint1: r`Calcule d'abord $R(A)$ avec une primitive.`, hint2: r`$R(A) = e^{-A${a[1] === 1 ? '' : `/${a[1]}`}}$. Prends ensuite le logarithme.`,
+      solution: r`Une primitive de $v$ est $-${M}$. Donc $\displaystyle\int_A^x v(t)\,dt = ${M.replace('t', 'A')} - ${M.replace('t', 'x')}$, et $R(A) = ${M.replace('t', 'A')}$ quand $x \to +\infty$.
+
+$${M.replace('t', 'A')} \le 10^{-${p}}$ équivaut à $A \ge ${a[1] === 1 ? '' : a[1] + r` \times `}${p}\ln 10 \approx ${nb(Math.round(a[1] * p * 2.302585 * 100) / 100)}$.
+
+Le plus petit entier est $${n}$.`
+    });
+  };
+const lnPuissance05 = (tier) => {
+    const n = tier === 3 ? pick([2, 3]) : pick([3, 4, 5]), c = pick([1, 1, 2, 3]), I = [[1, -1]];
+    for (let k = 1; k <= n; k++) I.push([1 - k * I[k - 1][0], -k * I[k - 1][1]]);
+    const e2 = ([a, b]) => `${co(a)}e${b ? ' ' + pm(b) : ''}`.replace(/^0e \+ /, '').replace(/^0e - /, '-');
+    return exo({
+      title: 'Suite d\'intégrales avec un logarithme', skill: 'Trouver et utiliser une relation de récurrence',
+      statement: r`Pour $n \ge 0$, on pose $I_n = \displaystyle\int_1^e (\ln x)^n\,dx$. On a $${c === 1 ? '' : c}I_{${n}} = a\,e + b$, avec $a$ et $b$ entiers.
+
+**Donne le couple $(a ; b)$.**${COUPLE}`, answer: `(${c * I[n][0]} ; ${c * I[n][1]})`, placeholder: '(a ; b)',
+      hint1: r`Intègre par parties en écrivant $(\ln x)^n = 1 \times (\ln x)^n$ : une primitive de $1$ est $x$.`, hint2: r`On obtient $I_n = e - n\,I_{n-1}$ pour $n \ge 1$, avec $I_0 = e - 1$.`,
+      solution: r`**Récurrence.** Par parties, avec $u(x) = x$ et $v(x) = (\ln x)^n$ : $I_n = \left[x(\ln x)^n\right]_1^e - \displaystyle\int_1^e x \times \dfrac{n(\ln x)^{n-1}}{x}\,dx = e - n\,I_{n-1}$ pour $n \ge 1$.
+
+**Calcul.** $I_0 = e - 1$, puis :
+
+${suite(n, (k) => r`• $I_{${k + 1}} = e - ${k ? k + 1 : ''}${I[k][0] ? `(${e2(I[k])})` : r` \times ${par(I[k][1])}`} = ${e2(I[k + 1])}$`).join(' ;\n')}.${c === 1 ? '' : r`
+
+On multiplie par $${c}$.`}
+
+Donc $(a ; b) = (${c * I[n][0]} ; ${c * I[n][1]})$.`
+    });
+  };
+const exposition05 = () => {
+    const [p, q] = pick([[2, 1], [3, 1], [4, 1], [4, 2], [5, 2], [6, 2], [6, 3], [8, 2], [10, 5]]), a = rnd(2, 15), e = (n) => (n === 1 ? 'e^{-t}' : `e^{-t/${n}}`), Cl = pick([2, 4, 5, 10]), S = a * (p - q), dose = Math.random() < 0.5;
+    return exo({
+      title: 'Exposition totale à un médicament', skill: 'Calculer une intégrale généralisée de différence d\'exponentielles',
+      statement: r`Après une prise orale, la concentration (en mg/L) est $C(t) = ${a}\left(${e(p)} - ${e(q)}\right)$, avec $t$ en heures. L'exposition totale est $E = \displaystyle\int_0^{+\infty} C(t)\,dt$.
+
+${dose ? r`La quantité éliminée est $${Cl} \times E$ (en mg), car le volume de sang épuré est de $${Cl}$ L par heure. **Calcule cette quantité.**` : '**Calcule $E$, en mg·h/L.**'}`, answer: String(dose ? S * Cl : S), placeholder: 'Un entier',
+      hint1: r`Calcule d'abord $\displaystyle\int_0^{+\infty} e^{-t/k}\,dt$ pour $k > 0$.`, hint2: r`$\displaystyle\int_0^x e^{-t/k}\,dt = k(1 - e^{-x/k}) \to k$. Les deux intégrales convergent : tu peux donc les soustraire.`,
+      solution: r`Pour $k > 0$, $\displaystyle\int_0^x e^{-t/k}\,dt = \left[-k\,e^{-t/k}\right]_0^x = k - k\,e^{-x/k}$, qui tend vers $k$ quand $x \to +\infty$.
+
+Les deux intégrales convergent, donc, par linéarité, $E = ${a}(${p} - ${q}) = ${S}$ mg·h/L.${dose ? r`
+
+La quantité éliminée est $${Cl} \times ${S} = ${S * Cl}$ mg.` : ''}`
+    });
+  };
+const VRAI05 = [
+    [r`L'intégrale $\displaystyle\int_1^{+\infty} \dfrac{dt}{t^2}$ converge.`, r`$\displaystyle\int_1^x \dfrac{dt}{t^2} = 1 - \dfrac{1}{x} \to 1$.`],
+    [r`Si $f$ est continue et positive sur $[0 ; 1]$ avec $\displaystyle\int_0^1 f(t)\,dt = 0$, alors $f$ est nulle sur $[0 ; 1]$.`, r`C'est la propriété du cours. Les trois hypothèses servent : continue, positive, intégrale nulle.`],
+    [r`Si $f$ est continue sur $\mathbb{R}$, alors $x \mapsto \displaystyle\int_0^x f(t)\,dt$ est dérivable, de dérivée $f$.`, r`C'est le théorème fondamental de l'analyse.`],
+    [r`Si $f$ est continue et impaire, alors $\displaystyle\int_{-2}^{2} f(t)\,dt = 0$.`, r`Les deux moitiés se compensent : on le voit avec le changement de variable $u = -t$.`],
+    [r`Si $f \le g$ sur $[0 ; 1]$, avec $f$ et $g$ continues, alors $\displaystyle\int_0^1 f(t)\,dt \le \int_0^1 g(t)\,dt$.`, r`C'est la croissance de l'intégrale. Les bornes sont dans le bon sens.`],
+    [r`Deux primitives d'une même fonction sur un intervalle diffèrent d'une constante.`, r`Leur différence a une dérivée nulle sur un intervalle : elle est constante.`]
+  ];
+const FAUX05 = [
+    [r`Si $f(t) \to 0$ quand $t \to +\infty$, alors $\displaystyle\int_1^{+\infty} f(t)\,dt$ converge.`, r`$\dfrac{1}{t} \to 0$, mais $\displaystyle\int_1^x \dfrac{dt}{t} = \ln x \to +\infty$.`],
+    [r`Si $f$ est continue sur $[0 ; 1]$ avec $\displaystyle\int_0^1 f(t)\,dt = 0$, alors $f$ est nulle sur $[0 ; 1]$.`, r`Il manque « positive ». Pour $f(t) = 2t - 1$, l'intégrale est nulle.`],
+    [r`Si $f$ et $g$ sont continues, alors $\displaystyle\int_0^1 f(t)g(t)\,dt = \int_0^1 f(t)\,dt \times \int_0^1 g(t)\,dt$.`, r`Pour $f(t) = g(t) = t$ : $\dfrac{1}{3}$ d'un côté, $\dfrac{1}{4}$ de l'autre.`],
+    [r`$\displaystyle\int_{-1}^{1} \dfrac{dt}{t^2} = \left[-\dfrac{1}{t}\right]_{-1}^{1} = -2$.`, r`La fonction n'est pas définie en $0$, et l'intégrale diverge. Une fonction positive ne peut d'ailleurs pas avoir une intégrale négative.`],
+    [r`Si $f$ est continue sur $[0 ; 1]$, alors $\left|\displaystyle\int_0^1 f(t)\,dt\right| = \int_0^1 |f(t)|\,dt$.`, r`On a seulement $\le$. Pour $f(t) = 2t - 1$, le membre de gauche est nul et celui de droite vaut $\dfrac{1}{2}$.`],
+    [r`$\displaystyle\int_0^1 \dfrac{dt}{t}$ converge, car l'intervalle est de longueur finie.`, r`$\displaystyle\int_x^1 \dfrac{dt}{t} = -\ln x \to +\infty$ quand $x \to 0^+$ : l'intégrale diverge.`]
+  ];
+const juger05 = () => juger({
+    titre: 'Intégrales : juger des affirmations', competence: 'Vérifier les hypothèses avant de conclure', sujet: r`Pour chaque affirmation, cherche si toutes les hypothèses utiles sont présentes.`,
+    vrais: VRAI05, faux: FAUX05, indice: 'Pour les intégrales généralisées, reviens à la définition : une limite.', indice2: r`Teste avec $\dfrac{1}{t}$ et avec $f(t) = 2t - 1$ sur $[0 ; 1]$.`
+  });
+const ordre05 = () => pick([
+    () => preuve({
+      titre: 'l\'intégrale d\'une fonction impaire', sujet: r`$f$ est continue et impaire sur $[-a ; a]$. On veut démontrer que $\displaystyle\int_{-a}^{a} f(t)\,dt = 0$.`,
+      etapes: [
+        r`La relation de Chasles coupe l'intégrale en $0$ : $\displaystyle\int_{-a}^{a} f(t)\,dt = \int_{-a}^{0} f(t)\,dt + \int_0^a f(t)\,dt$.`,
+        r`Dans la première de ces deux intégrales, on pose $u = -t$, donc $dt = -du$ : elle devient $\displaystyle\int_{a}^{0} f(-u)(-du)$.`,
+        r`On remet les bornes dans l'ordre, ce qui absorbe le signe : on obtient $\displaystyle\int_0^a f(-u)\,du$.`,
+        r`$f$ est impaire, donc $f(-u) = -f(u)$ : cette intégrale est égale à $\displaystyle -\int_0^a f(u)\,du$.`,
+        r`La somme des deux morceaux est donc nulle.`
+      ],
+      retenir: r`Le même calcul avec une fonction paire donne $2\displaystyle\int_0^a f(t)\,dt$.`
+    }),
+    () => preuve({
+      titre: 'convergence sans primitive connue', sujet: r`On veut démontrer que $\displaystyle\int_1^{+\infty} e^{-t^2}\,dt$ converge, en revenant à la définition.`,
+      etapes: [
+        r`Pour $t \ge 1$, on a $t^2 \ge t$, donc $0 \le e^{-t^2} \le e^{-t}$.`,
+        r`On intègre cet encadrement entre $1$ et $x$ : $\displaystyle 0 \le \int_1^x e^{-t^2}\,dt \le \int_1^x e^{-t}\,dt$.`,
+        r`La dernière intégrale se calcule : elle vaut $e^{-1} - e^{-x}$, donc elle est inférieure à $e^{-1}$. La fonction $F(x) = \displaystyle\int_1^x e^{-t^2}\,dt$ est donc majorée.`,
+        r`De plus, $F'(x) = e^{-x^2} > 0$ : cette fonction $F$ est aussi croissante.`,
+        r`Croissante et majorée, $F$ a une limite finie en $+\infty$ : par définition, l'intégrale converge.`
+      ],
+      retenir: r`Quand on ne connaît pas de primitive, on compare à une fonction que l'on sait intégrer. On prouve la convergence, pas la valeur.`
+    }),
+    () => preuve({
+      titre: 'une somme minorée par une intégrale', sujet: r`On note $H_n = 1 + \dfrac{1}{2} + \dots + \dfrac{1}{n}$. On veut démontrer que $H_n \ge \ln(n + 1)$.`,
+      etapes: [
+        r`Soit $k \ge 1$ un entier. Pour $t \in [k ; k + 1]$, la décroissance de la fonction inverse donne $\dfrac{1}{t} \le \dfrac{1}{k}$.`,
+        r`On intègre cette inégalité sur $[k ; k + 1]$, de longueur $1$ : $\displaystyle\int_k^{k+1} \dfrac{dt}{t} \le \dfrac{1}{k}$.`,
+        r`On ajoute les inégalités obtenues pour $k = 1, 2, \dots, n$. La relation de Chasles donne $\displaystyle\int_1^{n+1} \dfrac{dt}{t} \le H_n$.`,
+        r`Le membre de gauche vaut $\ln(n + 1) - \ln 1 = \ln(n + 1)$, ce qui donne l'inégalité annoncée.`
+      ],
+      retenir: r`Comparer une somme et une intégrale : encadrer $f(t)$ sur $[k ; k + 1]$, intégrer, puis additionner.`
+    })
+  ])();
+const erreurIPP05 = () => {
+    const a = rnd(2, 6), b = rnd(-5, 7, [0, -a]), faux = pick([2, 3, 4, 5]), P = poly([a, b], 't'), E = (x, y) => `${co(x)}e${y ? ' ' + pm(y) : ''}`;
+    if (faux === 5 && b === 0) return erreurIPP05();
+    const cr = faux === 3 ? [a + b, 0] : [a + b, -b], it = faux === 4 ? [a, 0] : [a, -a], s = faux === 2 ? 1 : -1, fin = faux === 5 ? [b, -b - a] : [cr[0] + s * it[0], cr[1] + s * it[1]];
+    return G._errorQuestion({
+      sujet: 'une intégration par parties', competence: 'Contrôler une intégration par parties',
+      intro: r`Un étudiant calcule $I = \displaystyle\int_0^1 (${P})\,e^t\,dt$.`,
+      lignes: [r`On pose $v(t) = ${P}$ et $u'(t) = e^t$, donc $v'(t) = ${a}$ et $u(t) = e^t$.`, r`$I = \left[(${P})\,e^t\right]_0^1 ${s < 0 ? '-' : '+'} \displaystyle\int_0^1 ${a}e^t\,dt$`, r`$\left[(${P})\,e^t\right]_0^1 = ${E(...cr)}$`, r`$\displaystyle\int_0^1 ${a}e^t\,dt = ${E(...it)}$`, r`$I = ${E(...fin).replace(/^0e \+ /, '').replace(/^0e - /, '-')}$`],
+      fausse: faux, pourquoi: { 2: r`La formule est $\int u'v = [uv] - \int uv'$ : il faut un signe moins.`, 3: r`Il faut retrancher la valeur en $0$, qui est $${b}$ : elle n'est pas nulle, car $e^0 = 1$.`, 4: r`$\displaystyle\int_0^1 ${a}e^t\,dt = ${a}(e - 1)$ : la valeur en $0$ n'est pas nulle.`, 5: r`On soustrait toute l'intégrale, donc $-(${E(a, -a)}) = -${a}e + ${a}$. Le signe du second terme a été oublié.` }[faux],
+      correction: r`$I = (${E(a + b, -b)}) - (${E(a, -a)}) = ${E(b, a - b)}$.`,
+      indice: r`Écris la formule d'intégration par parties, puis compare ligne par ligne.`, indice2: r`$e^0 = 1$ : une valeur en $0$ ne disparaît pas toute seule.`
+    }, 'veto-05', 3);
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+'complement_veto-05'(tier) {
+      return tire(tier, { 1: [primitiveCondition05, chasles05, parite05, deriverIntegrale05], 2: [aireFigure05, trapezes05, changeAffine05, parite05, juger05], 3: [racineChange05, gauss05, deriverIntegrale05, juger05, ordre05, erreurIPP05, lnPuissance05], 4: [reste05, lnPuissance05, exposition05, ordre05, gauss05] });
+    }
+});
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["veto-05"] = "7f5dd9";

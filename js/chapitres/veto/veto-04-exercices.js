@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/vetoGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/vetoGenerators.js, js/complementsVeto.js, js/complementsVetoB.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL1_CNT(tier) {
     return this._L1tag(this._PSA_more('L1CNT', tier) || this._L1CNT_gen(tier));
@@ -78,7 +78,7 @@ _L1CNT_gen(tier) {
           'Résoudre $f\'(c) = $ taux d\'accroissement',
           `Soit $f(x) = x^3$ sur $[0 ; ${k}]$. Quel est le réel $c \\in ]0 ; ${k}[$ donné par le théorème des accroissements finis ?`,
           C(cs),
-          [C(this.frac(k, 2)), C(this.frac(k, 3)), C(`\\sqrt{${k}}`), C(this.frac(k * k, 3))],
+          [C(this.frac(k, 2)), C(this.frac(k, 3)), C(k === 1 || k === 4 ? this.frac(2 * k, 3) : `\\sqrt{${k}}`), C(k === 1 ? '\\frac{3}{4}' : this.frac(k * k, 3))],
           `Le taux d'accroissement vaut $\\frac{${k}^3 - 0}{${k}} = ${k * k}$.`,
           'Résous $3c^2 = ' + (k * k) + '$ avec $c > 0$.',
           `$3c^2 = ${k * k} \\iff c^2 = ${this.frac(k * k, 3)}$, et $c > 0$ donne $c = ${cs}$, qui est bien dans $]0 ; ${k}[$.`
@@ -152,7 +152,23 @@ _L1CNT_gen(tier) {
         h2, sol + ' Cette limite finie permet le prolongement.'
       );
     }
-    const fam = this.randChoice(['roots', 'roots', 'iaf']);
+    const fam = this.randChoice(['roots', 'roots', 'iaf', 'iaf', 'bornes']);
+    if (fam === 'bornes') {
+      return this.makeMcq(
+        'L1-CNT', 4, 'Théorème des bornes atteintes (Weierstrass)',
+        'Appliquer le théorème des bornes atteintes à une fonction continue sur un segment',
+        "Soit $f : [a ; b] \\to \\mathbb{R}$ une fonction continue sur le segment $[a ; b]$. Que garantit le théorème des bornes atteintes sur l'ensemble image $f([a ; b])$ ?",
+        "$f([a ; b])$ est borné et ses bornes sont atteintes : $\\sup f = \\max f$ et $\\inf f = \\min f$",
+        [
+          "$f([a ; b])$ est borné, mais ses bornes ne sont jamais atteintes en $a$ ou en $b$",
+          "$f([a ; b])$ est un intervalle ouvert $]m ; M[$",
+          "La borne supérieure n'est atteinte que si $f$ est dérivable"
+        ],
+        "Pense à $x \\mapsto x$ sur $[0 ; 1]$ : son maximum et son minimum sont-ils atteints ? Où ?",
+        "Dans la démonstration, on prend une suite $(x_n)$ de $[a ; b]$ telle que $f(x_n) \\to \\sup f$, puis on en extrait une suite convergente (Bolzano-Weierstrass).",
+        "Soit $M = \\sup f$ et $(x_n)$ une suite de $[a ; b]$ telle que $f(x_n) \\to M$. La suite $(x_n)$ est bornée : par le théorème de Bolzano-Weierstrass, une suite extraite $(x_{\\varphi(n)})$ converge vers un réel $c$, et $c \\in [a ; b]$ car les inégalités larges passent à la limite. Par continuité, $f(x_{\\varphi(n)}) \\to f(c)$. Donc $M = f(c)$ : $M$ est un nombre réel et il est atteint. Le même raisonnement appliqué à $-f$ donne le minimum."
+      );
+    }
     if (fam === 'roots') {
       const k = this.randInt(1, 3);
       const T = 2 * k ** 3;
@@ -166,7 +182,7 @@ _L1CNT_gen(tier) {
       return this.makeMcq(
         'L1-CNT', 4, 'Nombre de racines réelles d\'un polynôme de degré 3',
         'Combiner variations, théorème des valeurs intermédiaires et Rolle',
-        `Combien de racines réelles possède l'équation $${P} = 0$ ?`,
+        `Combien de racines réelles distinctes possède l'équation $${P} = 0$ ?`,
         lab[kind],
         [lab[1], lab[2], lab[3], 'Aucune racine réelle'].filter((x) => x !== lab[kind]),
         `Étudie les variations de $P(x) = ${P}$ : $P'(x) = 3x^2 - ${3 * k * k}$ s'annule en $\\pm ${k}$.`,
@@ -1710,7 +1726,7 @@ gen_TA8(tier) {
       [a > 0 ? Lf(x0) : R(x0), R(this.frac(b, 3 * a)), Lf(this.frac(b, 3 * a)), R(this.frac(-b, a)), '$\\mathbb{R}$'],
       '$f\'\'$ est la dérivée de $f\'$ : $f\'$ est croissante là où $f\'\' \\ge 0$.',
       `$f'(x) = ${this.poly([[3 * a, 'x^2'], [2 * b, 'x'], [c, '']])}$ et $f''(x) = ${f2}$.`,
-      `$f''(x) = ${f2} \\ge 0 \\iff x ${a > 0 ? '\\ge' : '\\le'} ${x0}$. Donc $f'$ est croissante sur ${ans} (et $f$ y est convexe, voir le chapitre TA4).`);
+      `$f''(x) = ${f2} \\ge 0 \\iff x ${a > 0 ? '\\ge' : '\\le'} ${x0}$. Donc $f'$ est croissante sur ${ans} (on dit que $f$ y est convexe).`);
   },
 _xTA3expl(tier) {
     const v = this.randInt(0, 2);
@@ -1823,6 +1839,11 @@ function majorationParEgalite(t, id) {
       `$f'(x) = ${fp}$, donc le maximum de $|f'|$ sur $I$ vaut $${n === 2 ? `2 \\times ${m}` : `3 \\times ${m}^{2}`} = ${M}$. Pour $x \\neq y$ dans $I$, le réel $c$ de l'égalité, situé entre $x$ et $y$, appartient à $I$, donc $|f(x) - f(y)| = |f'(c)|\\,|x - y| \\leq ${M}\\,|x - y|$ : la majoration est rétablie à partir de l'égalité.`,
       String(M));
   }
+function remplacer(q, de, vers) {
+    ['statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { if (typeof q[k] === 'string') q[k] = q[k].replace(de, vers); });
+    ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map((o) => (typeof o === 'string' ? o.replace(de, vers) : o)); });
+    return q;
+  }
 const RETOUCHES = {};
 function sansChi(q) {
     const DET = '\\det(A - \\lambda I_2)';
@@ -1840,12 +1861,15 @@ function sansChi(q) {
       .replace(/polynôme caractéristique/g, `polynôme $${DET}$`));
     ['title', 'skill', 'statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { q[k] = texte(q[k]); });
     ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map(texte); });
+    remplacer(q, '(trace et déterminant)', `: ce sont les racines du polynôme $${DET}$`);
+    remplacer(q, /\\operatorname\{tr\}/g, '\\mathrm{Tr}');
+    ['hint1', 'hint2'].filter((k) => /\\mathrm\{Tr\}/.test(q[k])).slice(0, 1).forEach((k) => { q[k] += ' Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.'; });
     if (!/\\det\(A - \\lambda I_2\)/.test(q.statement)) q.statement = `On rappelle que $\\lambda$ est valeur propre de $A$ si et seulement si $${DET} = 0$.\n` + q.statement;
     return q;
   }
 if (RETOUCHES['veto-09']) ['Polynôme caractéristique d\'une matrice 2x2', 'Polynôme caractéristique d\'une matrice 2×2', 'Valeurs propres d\'une matrice 2×2',
-    'Valeurs propres d\'une matrice 2x2', 'Valeurs propres et polynôme caractéristique 2x2', 'Spectre d\'un polynôme en A',
-    'Critère de diagonalisabilité', 'Trace d\'une puissance par diagonalisation'].forEach((t) => { RETOUCHES['veto-09'][t] = sansChi; });
+    'Valeurs propres d\'une matrice 2x2', 'Spectre d\'un polynôme en A',
+    'Critère de diagonalisabilité'].forEach((t) => { RETOUCHES['veto-09'][t] = sansChi; });
 function fracS(p, q) { return p < 0 ? `-${fracTex(-p, q)}` : fracTex(p, q); }
 function pow10Tex(n) {
     if (n < 0) return `0{,}${'0'.repeat(-n - 1)}1`;
@@ -1969,14 +1993,41 @@ const AUTORISES = {
       'Composée d\'une fonction trigonométrique et de sa réciproque', 'Dérivée de $e^{u}$', 'Dérivée de $\\frac{1}{u}$', 'Dérivée de $\\ln(u)$',
       'Dérivée de $\\sqrt{u}$', 'Dérivée de $u^n$', 'Dérivée seconde de $(ax + b)^n$', 'Dérivée seconde de $e^{ax^2}$',
       'Dérivée seconde de $\\sqrt{ax + b}$', 'Dérivée seconde de $xe^{kx}$', 'Développement limité usuel en 0', 'DL de $(1 + x)^\\alpha$',
-      'DL d\'une fonction composée', 'Esquisser l\'allure d\'une courbe à partir d\'un tableau', 'Hypothèses du théorème de Rolle',
+      'DL d\'une fonction composée', 'Hypothèses du théorème de Rolle',
       'Limite en un point : asymptote verticale', 'Limite en un point : forme indéterminée levée par factorisation',
-      'Minimum d\'une somme de quotients', 'Minimum sous contrainte par Cauchy-Schwarz', 'Nombre de racines réelles d\'un polynôme de degré 3',
+      'Nombre de racines réelles d\'un polynôme de degré 3',
       'Nombre de solutions d\'une équation', 'Produit de développements limités', 'Prolongement par continuité et limites usuelles',
       'Tangente et position relative par DL', 'Théorème de Rolle sur un trinôme', 'Théorème des accroissements finis',
       'Théorème des valeurs intermédiaires', 'Valeur d\'une dérivée seconde', 'Valeurs exactes des fonctions trigonométriques réciproques'
     ]
 };
+const TITRES = {
+    'Valeurs propres d\'une matrice 2x2': 'Valeurs propres d\'une matrice 2×2',
+    'Valeur propre associée à un vecteur': 'Valeur propre associée à un vecteur propre',
+    'Dimension d\'un sous-espace de polynômes $\\mathbb{R}_n[X]$': 'Dimension d\'un sous-espace de polynômes',
+    'Application de dérivation concrète sur $\\mathbb{R}_2[X]$': 'Application de dérivation sur $\\mathbb{R}_2[X]$',
+    'Calcul concret de l\'image d\'un vecteur par une application linéaire': 'Image d\'un vecteur par une application linéaire',
+    'Détection concrète de non-linéarité': 'Reconnaître une application non linéaire',
+    'Théorème du rang appliqué à un exemple concret': 'Théorème du rang sur un exemple',
+    'Inverse d\'une matrice triangulaire unipotente 3x3': 'Inverse d\'une matrice triangulaire de diagonale 1',
+    'Puissance n-ième d\'une matrice triangulaire unipotente': 'Puissance n-ième d\'une matrice triangulaire',
+    'Théorème du cardinal : Famille de 4 vecteurs dans $\\mathbb{R}^3$': 'Famille de quatre vecteurs dans $\\mathbb{R}^3$'
+  };
+function harmoniser(q) {
+    q.title = (TITRES[q.title] || q.title).replace(/^Polynôme \$\\det\(A - \\lambda I_2\)\$ d'une matrice 2x2$/, 'Polynôme $\\det(A - \\lambda I_2)$ d\'une matrice 2×2')
+      .replace(/\b([23])x([23])\b/g, '$1×$2')
+      .replace(/^Caractérisation d'un SEV : (.)/, (m, c) => `Sous-espace vectoriel ou non : ${c.toLowerCase()}`);
+    remplacer(q, /\{\}\^t\s?([A-Z])(?![A-Za-z])/g, '$1^{T}');
+    remplacer(q, /(^|[^A-Za-zÀ-ÿ$\\{])(DOIT|TOUJOURS|JAMAIS|PAS|FINIE|FINI|UNIQUEMENT)(?![A-Za-zÀ-ÿ])/g, (m, a, w) => a + w.toLowerCase());
+    remplacer(q, ' stricte (nilpotente)', ', de diagonale nulle');
+    remplacer(q, ', d\'où la nilpotence', '');
+    remplacer(q, /la matrice est nilpotente d'indice \d+ et triangulaire supérieure stricte/, 'la matrice est triangulaire supérieure, de diagonale nulle');
+    remplacer(q, 'le noyau de la forme linéaire', 'le noyau de l\'application linéaire');
+    remplacer(q, ' (point d\'inflexion)', '');
+    if (typeof q.skill === 'string') q.skill = q.skill.replace('avec matrice nilpotente', 'où une puissance de $N$ est nulle').replace('Décomposer en éléments simples', 'Écrire le terme général comme une différence');
+    if (typeof q.solution === 'string') q.solution = q.solution.replace(/ Attention : (?:pour estimer la variance d'une population, on divise par \$n - 1\$ et non par \$n\$|l'estimateur sans biais divise par \$n - 1\$)\./, '');
+    return q;
+  }
 const AUTORISES_SET = {};
 Object.keys(AUTORISES).forEach((c) => { AUTORISES_SET[c] = new Set(AUTORISES[c]); });
 const DEDICATED_TIERS = {
@@ -2030,6 +2081,7 @@ const api = {
       if (!q) return null;
       const retouche = kind !== 'ded' && RETOUCHES[chapterId] && RETOUCHES[chapterId][q.title];
       if (retouche) q = retouche(q);
+      harmoniser(q);
       q.chapterId = chapterId;
       q.tier = t;
       q.id = `${chapterId}-${kind}-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
@@ -2043,4 +2095,323 @@ Object.keys(SOURCES).forEach((id) => {
   });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["veto-04"] = "9d702e";
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const r = String.raw;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const tire = (tier, familles) => (familles[tier] ? bornes(pick(familles[tier])(tier)) : null);
+const borne1 = (s) => (typeof s === 'string' ? s.replace(/(_(?:\{[^{}]*\}|\w))\^(?:\{1\}|1(?!\d))/g, '$1^{{1}}').replace(/\bC\^1\b/g, 'C^{{1}}') : s);
+const bornes = (q) => {
+    for (const k of ['statement', 'solution', 'hint1', 'hint2']) q[k] = borne1(q[k]);
+    if (q.options) q.options = q.options.map(borne1);
+    return q;
+  };
+const fr = (n, d) => G.formatFraction(n, d).replace('\\frac', '\\dfrac');
+const qa = (n, d) => G.fracAnswer(n, d);
+const nb = (v) => { const x = G.roundNum(v, 8); return Number.isInteger(x) ? G.formatThousands(x) : G.formatDecimal(x); };
+const txt = (x) => G.formatDecimal(G.roundNum(x, 8), { text: true });
+const par = (x) => (x < 0 ? `(${nb(x)})` : nb(x));
+const pm = (x) => (x < 0 ? `- ${nb(-x)}` : `+ ${nb(x)}`);
+const co = (a) => G.formatCoef(a);
+const poly = (c, v = 'x') => G.formatPoly(c).replace(/x/g, v);
+const suite = (n, f = (i) => i) => [...Array(n).keys()].map(f);
+const IRR = '\n\n*Écrire un entier ou une fraction irréductible, par exemple 3/4.*';
+const DEC = '\n\n*Écrire un nombre décimal, par exemple 0,25.*';
+const COUPLE = '\n\n*Écrire un couple, par exemple (3 ; -2).*';
+const code = (lignes) => '\n\n```python\n' + lignes.join('\n') + '\n```\n\n';
+const juger = (o) => {
+    const k = rnd(1, 3), carte = (v) => ([t, p]) => ({ t, v, p });
+    return G._multiQuestion({
+      titre: o.titre, competence: o.competence, sujet: o.sujet, indice: o.indice, indice2: o.indice2,
+      propositions: G.shuffle(o.vrais).slice(0, k).map(carte(true)).concat(G.shuffle(o.faux).slice(0, 4 - k).map(carte(false)))
+    });
+  };
+const preuve = (o) => G._orderQuestion(Object.assign({}, o, { titre: 'Ordonner une preuve : ' + o.titre }));
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--danger, #dc2626)';
+const R2 = (v) => Math.round(v * 100) / 100;
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${R2(w)} ${R2(h)}" width="${R2(w)}" height="${R2(h)}" style="width:100%; max-width:${R2(w)}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R2(x)}" y="${R2(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R2(x1)}" y1="${R2(y1)}" x2="${R2(x2)}" y2="${R2(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const dot = (x, y, c = INK, k = 4) => `<circle cx="${R2(x)}" cy="${R2(y)}" r="${k}" fill="${c}"/>`;
+const trace = (pts, c = BLUE, w = 2.6) => `<polyline points="${pts.map(([x, y]) => `${R2(x)},${R2(y)}`).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`;
+const repere = (xmin, xmax, ymin, ymax, u = 34, v = u) => {
+    const X = (x) => 34 + (x - xmin) * u, Y = (y) => 16 + (ymax - y) * v, x0 = Math.min(Math.max(0, xmin), xmax), y0 = Math.min(Math.max(0, ymin), ymax);
+    let b = '';
+    for (let x = xmin; x <= xmax; x++) b += L(X(x), Y(ymin), X(x), Y(ymax), { c: SOFT, w: 0.5 }) + (x ? T(X(x), Y(y0) + 16, String(x).replace('-', '−'), { s: 12, w: 500, c: SOFT }) : '');
+    for (let y = ymin; y <= ymax; y++) b += L(X(xmin), Y(y), X(xmax), Y(y), { c: SOFT, w: 0.5 }) + (y ? T(X(x0) - 7, Y(y) + 4, String(y).replace('-', '−'), { s: 12, w: 500, c: SOFT, a: 'end' }) : '');
+    b += L(X(xmin), Y(y0), X(xmax), Y(y0), { w: 1.8 }) + L(X(x0), Y(ymin), X(x0), Y(ymax), { w: 1.8 });
+    return { X, Y, b, w: X(xmax) + 18, h: Y(ymin) + 26 };
+  };
+const deriveeArctan04 = () => {
+    const a = rnd(2, 5) * pick([1, -1]), x = rnd(-1, 2), b = rnd(-3, 3, [-a * x]), u = a * x + b, k = pick([1, 1, 2, 3]);
+    return exo({
+      title: 'Dérivée d\'une arctangente en un point', skill: 'Dériver une fonction composée avec arctan',
+      statement: r`Soit $f(x) = ${k === 1 ? '' : k}\arctan(${poly([a, b])})$. **Calcule $f'(${x})$.**${IRR}`, answer: qa(k * a, 1 + u * u), placeholder: 'Fraction irréductible',
+      hint1: r`$f$ est de la forme $${k === 1 ? '' : k}\arctan(u)$. Quelle est la dérivée de $u$ ?`, hint2: r`$(\arctan u)' = \dfrac{u'}{1 + u^2}$.`,
+      solution: r`On pose $u(x) = ${poly([a, b])}$, donc $u'(x) = ${a}$ et $f'(x) = \dfrac{${k * a}}{1 + (${poly([a, b])})^2}$.
+
+En $${x}$, $u(${x}) = ${u}$, donc $f'(${x}) = \dfrac{${k * a}}{1 + ${u * u}} = ${fr(k * a, 1 + u * u)}$.`
+    });
+  };
+const tangente04 = () => {
+    let c, a, m, p; do { c = [pick([0, 1, 1, -1]), rnd(-3, 3), rnd(-5, 5), rnd(-6, 6)]; if (!c[0] && !c[1]) c[1] = 2; a = pick([-2, -1, 1, 2]); m = 3 * c[0] * a * a + 2 * c[1] * a + c[2]; p = G.evalPoly ? G.evalPoly(c, a) - m * a : ((c[0] * a + c[1]) * a + c[2]) * a + c[3] - m * a; } while (!m || !p || Math.abs(p) > 25 || !c[3]);
+    const fa = m * a + p, d = c[0] ? [3 * c[0], 2 * c[1], c[2]] : [2 * c[1], c[2]], f = c[0] ? c : c.slice(1);
+    return exo({
+      title: 'Équation d\'une tangente', skill: 'Écrire l\'équation réduite d\'une tangente', answerType: 'equationDroite',
+      statement: r`Soit $f(x) = ${poly(f)}$. **Donne l'équation réduite de la tangente à la courbe au point d'abscisse $${a}$.**
+
+*Écrire par exemple y = 2x - 3.*`, answer: `y = ${poly([m, p])}`, placeholder: 'y = …',
+      hint1: r`Il faut deux nombres : $f(${a})$ et $f'(${a})$.`, hint2: r`La tangente en $a$ a pour équation $y = f(a) + f'(a)(x - a)$. Développe ensuite.`,
+      solution: r`$f(${a}) = ${fa}$. $f'(x) = ${poly(d)}$, donc $f'(${a}) = ${m}$.
+
+L'équation est $y = ${fa} ${pm(m)}(x ${pm(-a)})$, soit $y = ${poly([m, p])}$.
+
+**Contrôle.** Pour $x = ${a}$, on trouve $y = ${m * a} ${pm(p)} = ${fa}$.`.replace(/([+-]) 1\(/, '$1 (')
+    });
+  };
+const puissanceFraction04 = () => {
+    const [b, q] = pick([[2, 3], [3, 3], [2, 4], [4, 2], [5, 2], [3, 2], [2, 5], [10, 3], [10, 2], [3, 4], [2, 2]]), p = pick([1, 2, 3, 4, 5].filter((x) => G.gcd(x, q) === 1 && b ** x <= 1000)), s = pick([1, 1, -1]), X = b ** q, v = b ** p;
+    const [n, d] = s < 0 ? [1, v] : [v, 1];
+    return exo({
+      title: 'Puissance d\'exposant fractionnaire', skill: 'Utiliser les règles sur les puissances réelles',
+      statement: r`**Calcule sans calculatrice $${nb(X)}^{\,${s < 0 ? '-' : ''}${p}/${q}}$.**${IRR}`, answer: qa(n, d), placeholder: 'Un nombre exact',
+      hint1: r`Écris $${nb(X)}$ comme une puissance de $${b}$.`, hint2: r`$(a^b)^c = a^{bc}$${s < 0 ? r` et $a^{-n} = \dfrac{1}{a^n}$` : ''}.`,
+      solution: r`$${nb(X)} = ${b}^{${q}}$, donc $${nb(X)}^{\,${s < 0 ? '-' : ''}${p}/${q}} = ${b}^{${q} \times (${s < 0 ? '-' : ''}${p}/${q})}$ : l'exposant devient $${s * p}$.
+
+On obtient ${s < 0 ? r`$${b}^{${-p}} = ${fr(1, v)}$` : p === 1 ? `$${b}$` : r`$${b}^{${p}} = ${nb(v)}$`}.
+
+En allométrie, une relation comme $B = a\,M^{3/4}$ demande ce calcul : on prend d'abord la racine, puis la puissance.`
+    });
+  };
+const continuite04 = () => {
+    const c = rnd(-2, 3, [0]), a = rnd(1, 3), b = rnd(-5, 5, [0]), g = a * c * c + b, d = rnd(-6, 6, [0]), n = g - d;
+    return exo({
+      title: 'Paramètre pour une fonction continue', skill: 'Écrire la continuité en un point de raccord',
+      statement: r`Une fonction $f$ est définie par $f(x) = ${poly([a, 0, b])}$ si $x \le ${c}$, et $f(x) = mx ${pm(d)}$ si $x > ${c}$.
+
+**Pour quelle valeur de $m$ la fonction $f$ est-elle continue en $${c}$ ?**${IRR}`, answer: qa(n, c), placeholder: 'Un nombre exact',
+      hint1: r`Les deux formules doivent donner la même valeur au point de raccord.`, hint2: r`$f(${c})$ se calcule avec la première formule. La limite à droite se calcule avec la seconde.`,
+      solution: r`$f(${c}) = ${g}$, et c'est aussi la limite à gauche.
+
+La limite à droite est $${co(c)}m ${pm(d)}$. $f$ est continue en $${c}$ si et seulement si $${co(c)}m ${pm(d)} = ${g}$, donc $m = ${fr(n, c)}$.`
+    });
+  };
+const figureSolutions04 = () => {
+    let y; do { y = suite(8, () => rnd(-3, 4)); } while (y.some((v, i) => (i && v === y[i - 1])) || y.slice(1, 7).filter((v, i) => (v - y[i]) * (y[i + 2] - v) < 0).length < 2);
+    const m = rnd(-2, 3); let N = 0; y.forEach((v, i) => { if (v === m) N++; if (i && (v - m) * (y[i - 1] - m) < 0) N++; });
+    const g = repere(-1, 6, -3, 4, 36), X = (i) => i - 1, fig = svg(g.w, g.h, `Courbe de f sur l'intervalle de -1 à 6 : ligne brisée joignant les points ${y.map((v, i) => `(${X(i)} ; ${v})`).join(', ')}`, g.b + trace(y.map((v, i) => [g.X(X(i)), g.Y(v)])) + y.map((v, i) => dot(g.X(X(i)), g.Y(v), BLUE, 3.5)).join(''));
+    return exo({
+      title: 'Nombre de solutions lu sur une courbe', skill: 'Lire des antécédents sur un graphique',
+      statement: r`Voici la courbe d'une fonction $f$ continue sur $[-1 ; 6]$.${fig}**Combien l'équation $f(x) = ${m}$ a-t-elle de solutions ?**`, answer: String(N), placeholder: 'Un entier',
+      hint1: r`Trace mentalement la droite horizontale d'équation $y = ${m}$.`, hint2: r`Chaque point commun entre la courbe et cette droite donne une solution. N'oublie pas les extrémités de la courbe.`,
+      solution: r`On compte les points de la courbe d'ordonnée $${m}$ :
+
+${y.map((v, i) => (v === m ? r`• au point d'abscisse $${X(i)}$` : '')).concat(y.map((v, i) => (i && (v - m) * (y[i - 1] - m) < 0 ? r`• entre $x = ${X(i - 1)}$ et $x = ${X(i)}$, où $f$ passe de $${y[i - 1]}$ à $${v}$` : ''))).filter(Boolean).join(' ;\n') || r`aucun : la courbe ne coupe pas la droite $y = ${m}$`}.
+
+${N ? r`L'équation a donc $${N}$ solution${N > 1 ? 's' : ''}. Entre deux points situés de part et d'autre de la droite, le théorème des valeurs intermédiaires garantit un passage, car $f$ est continue.` : 'L\'équation n\'a donc aucune solution.'}`
+    });
+  };
+const dichotomie04 = () => {
+    const k = rnd(2, 30, [4, 9, 16, 25]), b = [4, 8].find((x) => x * x > k && x >= 4), n = 3, L2 = [0, b]; let g = 0, d = b; const etapes = [];
+    for (let i = 0; i < n; i++) { const m = (g + d) / 2, v = m * m - k; etapes.push([m, v]); if (v < 0) g = m; else d = m; }
+    if (etapes.some((e) => e[1] === 0)) return dichotomie04();
+    const quoi = pick(['g', 'd']), rep = quoi === 'g' ? g : d;
+    return exo({
+      title: 'Programme : suivre une dichotomie', skill: 'Exécuter la méthode de dichotomie',
+      statement: `Ce programme approche la solution positive de $x^2 = ${k}$.${code(['def f(x):', `    return x * x - ${k}`, '', 'def dicho(g, d, n):', '    for i in range(n):', '        m = (g + d) / 2', '        if f(m) < 0:', '            g = m', '        else:', '            d = m', `    return ${quoi}`])}**Que renvoie \`dicho(0, ${b}, ${n})\` ?**${DEC}`, answer: txt(rep), placeholder: 'Un nombre décimal',
+      hint1: `La boucle est exécutée ${n} fois. Note à chaque tour m, le signe de f(m), puis les nouvelles valeurs de g et d.`, hint2: r`$f$ est croissante sur $[0 ; ${b}]$. Si $f(m) < 0$, la solution est à droite de $m$ : c'est g qui change.`,
+      solution: r`Au départ, $g = 0$ et $d = ${b}$.
+
+${(() => { let a = 0, c = b; return etapes.map(([m, v], i) => { if (v < 0) a = m; else c = m; return r`• Tour ${i + 1} : $m = ${nb(m)}$, $f(m) = ${nb(v)}$, donc ${v < 0 ? 'g' : 'd'} change. L'intervalle devient $[${nb(a)} ; ${nb(c)}]$`; }).join(' ;\n'); })()}.
+
+Le programme renvoie ${quoi}, c'est-à-dire $${nb(rep)}$. La solution est dans un intervalle de longueur $\dfrac{${b}}{2^{${n}}} = ${nb(b / 8)}$.`
+    });
+  };
+const pic04 = () => {
+    const tau = rnd(2, 8), forme = pick(['tau', 'k']), n = pick([1, 1, 2]), a = rnd(2, 9), num = forme === 'k' ? pick([[1, 2], [1, 4], [1, 5], [2, 5], [2, 3]]) : [1, tau], T0 = n * num[1] / num[0], [tn, td] = G.simplifyFraction(n * num[1], num[0]);
+    return exo({
+      title: 'Instant du pic de concentration', skill: 'Trouver un maximum avec le signe de la dérivée',
+      statement: r`Après une prise orale, la concentration d'un médicament (en mg/L), au bout de $t$ heures, est modélisée par $C(t) = ${a}t${n === 2 ? '^2' : ''}\,e^{-${num[0] === 1 && num[1] === 1 ? '' : `${num[0] === 1 ? '' : num[0]}t/${num[1]}`}}$, pour $t \ge 0$.
+
+**Au bout de combien d'heures est-elle maximale ?**${IRR}`, answer: qa(tn, td), placeholder: 'Durée en heures',
+      hint1: r`Dérive le produit, puis mets l'exponentielle en facteur : elle est toujours positive.`, hint2: r`$C'(t) = ${a}${n === 2 ? 't' : ''}\left(${n} - ${fr(num[0], num[1])}t\right)e^{-${num[0] === 1 ? '' : num[0]}t/${num[1]}}$. Cherche son signe.`,
+      solution: r`On dérive un produit : $C'(t) = ${a * n}${n === 2 ? 't' : ''}\,e^{-kt} - ${a}k\,t${n === 2 ? '^2' : ''}\,e^{-kt} = ${a}${n === 2 ? 't' : ''}\,(${n} - kt)\,e^{-kt}$, avec $k = ${fr(num[0], num[1])}$.
+
+L'exponentielle est strictement positive, donc $C'(t)$ a le signe de $${n} - kt$ pour $t > 0$ : positif avant $t = \dfrac{${n}}{k}$, négatif après.
+
+$C$ est croissante puis décroissante : le maximum est atteint pour $t = \dfrac{${n}}{k} = ${fr(tn, td)}$ h.${n * num[1] % num[0] === 0 ? '' : ` Soit environ $${nb(Math.round(T0 * 100) / 100)}$ h.`}`
+    });
+  };
+const equivalentDL04 = (tier) => {
+    const a = rnd(2, 6), c = [
+      { f: r`e^{${a}x} - 1 - ${a}x`, n: a * a, d: 2, p: 2, g: r`$e^{${a}x} = 1 + ${a}x + \dfrac{${a * a}x^2}{2} + o(x^2)$` },
+      { f: r`\cos(${a}x) - 1`, n: -a * a, d: 2, p: 2, g: r`$\cos(${a}x) = 1 - \dfrac{${a * a}x^2}{2} + o(x^2)$` },
+      { f: r`\ln(1 + ${a}x) - ${a}x`, n: -a * a, d: 2, p: 2, g: r`$\ln(1 + ${a}x) = ${a}x - \dfrac{${a * a}x^2}{2} + o(x^2)$` },
+      { f: r`\sin(${a}x) - ${a}x`, n: -(a ** 3), d: 6, p: 3, g: r`$\sin(${a}x) = ${a}x - \dfrac{${a ** 3}x^3}{6} + o(x^3)$` },
+      { f: r`\sqrt{1 + ${2 * a}x} - 1 - ${a}x`, n: -a * a, d: 2, p: 2, g: r`$\sqrt{1 + ${2 * a}x} = 1 + ${a}x - \dfrac{${4 * a * a}x^2}{8} + o(x^2)$` }
+    ], dur = [
+      { f: r`e^x - 1 - \sin x - \dfrac{x^2}{2}`, n: 1, d: 3, p: 3, g: r`$e^x = 1 + x + \dfrac{x^2}{2} + \dfrac{x^3}{6} + o(x^3)$ et $\sin x = x - \dfrac{x^3}{6} + o(x^3)$` },
+      { f: r`x\cos(${a}x) - \sin x`, n: 1 - 3 * a * a, d: 6, p: 3, g: r`$x\cos(${a}x) = x - \dfrac{${a * a}x^3}{2} + o(x^3)$ et $\sin x = x - \dfrac{x^3}{6} + o(x^3)$` },
+      { f: r`\ln(1 + ${a}x) - ${a}\sin x`, n: -a * a, d: 2, p: 2, g: r`$\ln(1 + ${a}x) = ${a}x - \dfrac{${a * a}x^2}{2} + o(x^2)$ et $${a}\sin x = ${a}x + o(x^2)$` },
+      { f: r`e^{${a}x} - \cos(${a}x) - ${a}x`, n: a * a, d: 1, p: 2, g: r`$e^{${a}x} = 1 + ${a}x + \dfrac{${a * a}x^2}{2} + o(x^2)$ et $\cos(${a}x) = 1 - \dfrac{${a * a}x^2}{2} + o(x^2)$` }
+    ], q = pick(tier === 4 ? dur : c);
+    return exo({
+      title: 'Équivalent en 0 par développement limité', skill: 'Trouver le premier terme non nul',
+      statement: r`Quand $x \to 0$, $f(x) = ${q.f}$ est équivalente à $c\,x^p$.
+
+**Donne le couple $(c ; p)$.**
+
+*Écrire $c$ sous forme d'entier ou de fraction irréductible, par exemple (-1/2 ; 3).*`, answer: `(${qa(q.n, q.d)} ; ${q.p})`, placeholder: '(c ; p)',
+      hint1: r`Écris les développements limités usuels en $0$. À quel ordre faut-il aller pour ne pas tout perdre ?`, hint2: r`Le premier terme non nul du développement limité donne l'équivalent. Ici, l'ordre $${q.p}$ suffit.`,
+      solution: r`${q.g}.
+
+Les termes de degré inférieur à $${q.p}$ se compensent. Il reste $f(x) = ${fr(q.n, q.d)}\,x^${q.p} + o(x^${q.p})$, donc $f(x) \sim ${fr(q.n, q.d)}\,x^${q.p}$.
+
+On ne peut pas obtenir ce résultat en soustrayant des équivalents : il faut passer par les développements limités.`.replace(/(\$|= |sim )1\\,x/g, '$1x').replace(/-1\\,x/g, '-x')
+    });
+  };
+const puissanceX04 = (tier) => {
+    const a = rnd(1, 4), b = rnd(-3, 5, [0]), c = tier === 4 ? rnd(2, 5) : 1, n = c * (a + b);
+    if (!n) return puissanceX04(tier);
+    return exo({
+      title: 'Dériver une puissance d\'exposant variable', skill: 'Écrire u^v sous forme exponentielle',
+      statement: r`Pour $x > 0$, on pose $f(x) = ${c === 1 ? 'x' : `(x^${c})`}^{${poly([a, b])}}$. **Calcule $f'(1)$.**`, answer: String(n), placeholder: 'Un entier',
+      hint1: r`La règle $(x^n)' = nx^{n-1}$ ne s'applique pas ici : l'exposant dépend de $x$.`, hint2: r`$f(x) = e^{(${poly([a, b])})\ln(${c === 1 ? 'x' : `x^${c}`})}$. Dérive l'exposant avec la formule du produit.`,
+      solution: r`$f(x) = e^{g(x)}$ avec $g(x) = ${c === 1 ? '' : `${c}(`}${c === 1 ? `(${poly([a, b])})` : poly([a, b])}${c === 1 ? '' : ')'}\ln x$${c === 1 ? '' : r`, car $\ln(x^${c}) = ${c}\ln x$`}.
+
+$g'(x) = ${co(a * c)}\ln x + \dfrac{${c === 1 ? poly([a, b]) : `${c}(${poly([a, b])})`}}{x}$, et $f'(x) = g'(x)f(x)$.
+
+En $1$ : $\ln 1 = 0$, donc $f(1) = 1$ et $g'(1) = ${c === 1 ? '' : r`${c} \times `.replace('${c}', c)}${c === 1 ? `${a} ${pm(b)}` : `(${a} ${pm(b)})`} = ${n}$. Ainsi $f'(1) = ${n}$.`
+    });
+  };
+const raccordC1_04 = (tier) => {
+    const c = pick([-2, -1, 1, 2, 3]), a = pick([1, 1, 2, -1]), b = rnd(-3, 4), d = rnd(-4, 4), m = 2 * a * c + b, p = a * c * c + b * c + d - m * c;
+    if (!m) return raccordC1_04(tier);
+    return exo({
+      title: 'Raccorder une droite sans angle', skill: 'Écrire la continuité et la dérivabilité en un point',
+      statement: r`Une fonction $f$ est définie par $f(x) = ${poly([a, b, d])}$ si $x \le ${c}$, et $f(x) = mx + p$ si $x > ${c}$. Elle est continue **et dérivable** en $${c}$.
+
+**Donne le couple $(m ; p)$.**${COUPLE}`, answer: `(${m} ; ${p})`, placeholder: '(m ; p)',
+      hint1: r`Il y a deux conditions : une sur les valeurs, une sur les dérivées.`, hint2: r`La dérivée à droite vaut $m$. Commence par elle.`,
+      solution: r`**Dérivabilité.** À gauche, la dérivée de $${poly([a, b, d])}$ est $${poly([2 * a, b])}$, qui vaut $${m}$ en $${c}$. À droite, elle vaut $m$. Donc $m = ${m}$.
+
+**Continuité.** $f(${c}) = ${a * c * c + b * c + d}$ doit être égal à $${c === 1 ? '' : par(c) + r` \times `}m + p$, donc $p = ${a * c * c + b * c + d} ${pm(-m * c)} = ${p}$.
+
+La droite $y = ${poly([m, p])}$ est la tangente à la parabole au point d'abscisse $${c}$.`
+    });
+  };
+const troisSolutions04 = () => {
+    const a = pick([1, 1, 2]), k = rnd(-4, 5), s = pick([1, -1]), f = [s, 0, -3 * s * a * a, k], M = k + 2 * a ** 3, m = k - 2 * a ** 3;
+    return exo({
+      title: 'Nombre de solutions selon un paramètre', skill: 'Lire un tableau de variations avec un paramètre', answerType: 'intervalle',
+      statement: r`Soit $f(x) = ${poly(f)}$. **Pour quelles valeurs de $m$ l'équation $f(x) = m$ a-t-elle exactement trois solutions réelles ?**
+
+*Écrire un intervalle, par exemple ]-1 ; 4[.*`, answer: `]${m} ; ${M}[`, placeholder: 'Un intervalle',
+      hint1: r`Étudie les variations de $f$ : cherche les zéros de $f'$.`, hint2: r`$f'(x) = ${poly([3 * s, 0, -3 * s * a * a])}$ s'annule en $${-a}$ et en $${a}$. Calcule les deux extremums.`,
+      solution: r`$f'(x) = ${poly([3 * s, 0, -3 * s * a * a])} = ${3 * s}(x - ${a})(x + ${a})$ s'annule en $${-a}$ et $${a}$.
+
+$f$ est ${s > 0 ? 'croissante, puis décroissante, puis croissante' : 'décroissante, puis croissante, puis décroissante'}. Ses extremums sont $f(${-a}) = ${s > 0 ? M : m}$ et $f(${a}) = ${s > 0 ? m : M}$, et ses limites sont infinies, de signes opposés.
+
+Sur chacun des trois intervalles, $f$ est continue et strictement monotone. $m$ y a un antécédent dans les trois cas si et seulement si $${m} < m < ${M}$.
+
+Pour $m = ${m}$ ou $m = ${M}$, il n'y a que deux solutions : l'intervalle est ouvert.`
+    });
+  };
+const maxDifference04 = () => {
+    const A = 4 * rnd(1, 15), k = pick([[1, 3], [1, 5], [1, 7], [1, 9]]), u = `t/${k[1]}`, quoi = 'max';
+    return exo({
+      title: 'Maximum d\'une différence d\'exponentielles', skill: 'Changer d\'inconnue pour trouver un maximum',
+      statement: r`Un médicament passe de l'intestin au sang, puis est éliminé. Sa concentration (en $\mu$g/L) est $C(t) = ${A}\left(e^{-${u}} - e^{-2${u}}\right)$ pour $t \ge 0$.
+
+${quoi === 'max' ? '**Quelle est la concentration maximale ?**' : r`Le maximum est atteint pour $t = ${k[1]}\ln q$. **Donne le nombre $q$.**`}`, answer: quoi === 'max' ? String(A / 4) : '2', placeholder: 'Un nombre entier',
+      hint1: r`Pose $x = e^{-${u}}$. Comment s'écrit $C$ en fonction de $x$ ?`, hint2: r`$C = ${A}(x - x^2)$, avec $x \in \,]0 ; 1]$. C'est un trinôme : où est son maximum ?`,
+      solution: r`On pose $x = e^{-${u}}$. Alors $e^{-2${u}} = x^2$ et $C = ${A}(x - x^2) = ${A}\left(\dfrac{1}{4} - \left(x - \dfrac{1}{2}\right)^2\right)$.
+
+Quand $t$ parcourt $[0 ; +\infty[$, $x$ parcourt $]0 ; 1]$, qui contient $\dfrac{1}{2}$. Le maximum est donc $\dfrac{${A}}{4} = ${A / 4}$ $\mu$g/L.
+
+Il est atteint quand $e^{-${u}} = \dfrac{1}{2}$, c'est-à-dire pour $t = ${k[1]}\ln 2$ heures.`
+    });
+  };
+const VRAI04 = [
+    [r`Si $f$ est dérivable en $a$, alors $f$ est continue en $a$.`, r`Le taux d'accroissement a une limite finie, donc $f(a + h) - f(a) \to 0$.`],
+    [r`Si $f$ est continue sur $[0 ; 1]$ avec $f(0) = -1$ et $f(1) = 2$, l'équation $f(x) = 0$ a au moins une solution dans $[0 ; 1]$.`, r`C'est le théorème des valeurs intermédiaires.`],
+    [r`Une fonction continue sur un segment $[a ; b]$ est bornée.`, r`Elle est bornée et elle atteint ses bornes : c'est un théorème du cours.`],
+    [r`Si $|f'(x)| \le 2$ pour tout réel $x$, alors $|f(5) - f(3)| \le 4$.`, r`Accroissements finis : $|f(5) - f(3)| \le 2 \times |5 - 3|$.`],
+    [r`Quand $x \to 0$, $\ln(1 + x) \sim x$.`, r`$\dfrac{\ln(1 + x)}{x} \to 1$ : c'est le nombre dérivé de $\ln(1 + x)$ en $0$.`],
+    [r`Si $f$ est dérivable sur $\mathbb{R}$ et paire, alors $f'(0) = 0$.`, r`En dérivant $f(-x) = f(x)$, on obtient $-f'(-x) = f'(x)$. En $0$, cela donne $f'(0) = 0$.`]
+  ];
+const FAUX04 = [
+    [r`Si $f$ est continue en $a$, alors $f$ est dérivable en $a$.`, r`$x \mapsto |x|$ est continue en $0$, mais n'y est pas dérivable.`],
+    [r`Si $f'(a) = 0$, alors $f$ a un extremum local en $a$.`, r`Pour $f(x) = x^3$, $f'(0) = 0$, mais $f$ est strictement croissante.`],
+    [r`Si $f$ est continue sur $[0 ; 1]$ avec $f(0) = -1$ et $f(1) = 2$, l'équation $f(x) = 0$ a une unique solution dans $[0 ; 1]$.`, r`Le théorème donne l'existence. Pour l'unicité, il faut par exemple la stricte monotonie.`],
+    [r`Si $f'(x) > 0$ pour tout $x \neq 0$, alors $f$ est croissante sur $\mathbb{R}^*$.`, r`$\mathbb{R}^*$ n'est pas un intervalle. Pour $f(x) = -\dfrac{1}{x}$, $f' > 0$, mais $f(-1) = 1 > f(1) = -1$.`],
+    [r`Quand $x \to 0$, comme $e^x \sim 1$ et $\cos x \sim 1$, on a $e^x - \cos x \sim 0$.`, r`On ne soustrait pas des équivalents. Avec les développements limités, $e^x - \cos x \sim x$.`],
+    [r`Pour tout réel $x$, $\arctan(\tan x) = x$.`, r`$\arctan$ prend ses valeurs dans $\left]-\dfrac{\pi}{2} ; \dfrac{\pi}{2}\right[$ : $\arctan(\tan\pi) = 0$.`]
+  ];
+const juger04 = () => juger({
+    titre: 'Continuité et dérivée : juger des affirmations', competence: 'Vérifier les hypothèses d\'un théorème', sujet: r`$f$ est une fonction définie sur l'ensemble indiqué, à valeurs réelles.`,
+    vrais: VRAI04, faux: FAUX04, indice: 'Relie chaque affirmation à un théorème, puis vérifie si toutes ses hypothèses sont là.', indice2: r`Teste avec $|x|$, $x^3$ et $-\dfrac{1}{x}$.`
+  });
+const ordre04 = () => pick([
+    () => preuve({
+      titre: 'de Rolle aux accroissements finis', sujet: r`$f$ est continue sur $[a ; b]$ et dérivable sur $]a ; b[$. On note $p = \dfrac{f(b) - f(a)}{b - a}$ la pente de la corde. On veut trouver $c \in \,]a ; b[$ tel que $f'(c) = p$.`,
+      etapes: [
+        r`On retranche la corde : on pose $g(x) = f(x) - f(a) - p(x - a)$ sur $[a ; b]$.`,
+        r`Cette fonction $g$ est continue sur $[a ; b]$ et dérivable sur $]a ; b[$, comme $f$. De plus, $g(a) = 0$ et $g(b) = 0$.`,
+        r`Toutes les hypothèses du théorème de Rolle sont vérifiées : il existe $c \in \,]a ; b[$ tel que $g'(c) = 0$.`,
+        r`Or $g'(x) = f'(x) - p$. En $x = c$, on obtient $f'(c) - p = 0$, donc $f'(c) = p$.`
+      ],
+      retenir: r`On se ramène à un théorème connu grâce à une fonction auxiliaire. L'égalité $g(b) = 0$ vient du choix de $p$.`
+    }),
+    () => {
+      const [k, c] = pick([[1, 1], [2, 1], [3, 2], [1, 3], [2, 5], [1, 4]]), h = [1, 2].find((x) => x ** 3 + k * x - c > 0);
+      return preuve({
+        titre: 'une unique solution', sujet: r`Soit $f(x) = x^3 + ${co(k)}x - ${c}$. On veut démontrer que l'équation $f(x) = 0$ a une unique solution réelle $\alpha$, et que $0 < \alpha < ${h}$.`,
+        etapes: [
+          r`$f$ est un polynôme, donc elle est dérivable, et $f'(x) = 3x^2 + ${k}$.`,
+          r`Cette dérivée est strictement positive, donc $f$ est strictement croissante sur $\mathbb{R}$ : l'équation a **au plus** une solution.`,
+          r`Il reste à montrer qu'il y en a une. On calcule $f(0) = ${-c} < 0$ et $f(${h}) = ${h ** 3 + k * h - c} > 0$.`,
+          r`$f$ est continue et change de signe entre ces deux points : le théorème des valeurs intermédiaires donne $\alpha \in \,]0 ; ${h}[$ tel que $f(\alpha) = 0$.`,
+          r`Ces deux parties réunies prouvent que $\alpha$ existe et qu'il est unique.`
+        ],
+        retenir: r`Unicité : stricte monotonie. Existence : continuité et changement de signe. Il faut les deux.`
+      });
+    },
+    () => preuve({
+      titre: 'une dérivée positive et une fonction croissante', sujet: r`$f$ est dérivable sur un intervalle $I$, avec $f'(t) \ge 0$ pour tout $t \in I$. On veut démontrer que $f$ est croissante sur $I$.`,
+      etapes: [
+        r`On prend deux réels $x < y$ de $I$, et on veut comparer $f(x)$ et $f(y)$.`,
+        r`Comme $I$ est un intervalle, il contient tout le segment $[x ; y]$ : $f$ y est continue, et elle est dérivable sur $]x ; y[$.`,
+        r`On peut donc appliquer l'égalité des accroissements finis : il existe $c \in \,]x ; y[$ tel que $f(y) - f(x) = f'(c)(y - x)$.`,
+        r`Dans ce produit, $f'(c) \ge 0$ et $y - x > 0$, donc $f(y) - f(x) \ge 0$.`,
+        r`On a montré que $x < y$ entraîne $f(x) \le f(y)$ : $f$ est croissante sur $I$.`
+      ],
+      retenir: r`L'hypothèse « intervalle » sert dès la deuxième étape. Sans elle, $-\dfrac{1}{x}$ sur $\mathbb{R}^*$ est un contre-exemple.`
+    })
+  ])();
+const erreurDerivee04 = () => {
+    const a = rnd(2, 6), b = rnd(-7, 7, [0]), c = rnd(2, 4) * pick([1, -1]), faux = pick([2, 3, 4]);
+    const p = a * c, q = a + b * c, d1 = faux === 2 ? [0, a + b] : [p, q], d2 = d1; let z = [-d2[1], d2[0]]; const E = `e^{${co(c)}x}`;
+    if (!q || a + b === 0) return erreurDerivee04();
+    const l2 = faux === 2 ? r`$f'(x) = ${a}${E} + (${poly([a, b])})${E}$` : r`$f'(x) = ${a}${E} + (${poly([a, b])}) \times (${c}${E})$`;
+    const q3 = faux === 2 ? [a, a + b] : faux === 3 ? [p, a - b * c] : [p, q], zero = faux === 4 ? [q3[1], q3[0]] : [-q3[1], q3[0]];
+    if (!q3[1]) return erreurDerivee04();
+    return G._errorQuestion({
+      sujet: 'dériver un produit avec une exponentielle', competence: 'Contrôler une dérivée et ses zéros',
+      intro: r`Un étudiant étudie $f(x) = (${poly([a, b])})\,${E}$ et cherche où $f'$ s'annule.`,
+      lignes: [r`$f = uv$ avec $u(x) = ${poly([a, b])}$ et $v(x) = ${E}$, donc $u'(x) = ${a}$.`, l2, r`$f'(x) = (${poly(q3)})\,${E}$`, r`$f'(x) = 0$ si et seulement si $x = ${fr(...zero)}$.`],
+      fausse: faux, pourquoi: { 2: r`La dérivée de $${E}$ est $${c}${E}$ : il manque le facteur $${c}$.`, 3: r`En mettant $${E}$ en facteur, on trouve $${a} ${pm(c)}(${poly([a, b])}) = ${poly([p, q])}$.`, 4: r`$${poly([p, q])} = 0$ donne $x = ${fr(-q, p)}$ : il y a une erreur de signe.` }[faux],
+      correction: r`$f'(x) = ${a}${E} ${pm(c)}(${poly([a, b])})${E} = (${poly([p, q])})${E}$. L'exponentielle ne s'annule pas, donc $f'(x) = 0$ si et seulement si $x = ${fr(-q, p)}$.`,
+      indice: r`Refais le calcul sans regarder les lignes, puis compare.`, indice2: r`$(uv)' = u'v + uv'$ et $(e^{cx})' = c\,e^{cx}$.`
+    }, 'veto-04', 3);
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+'complement_veto-04'(tier) {
+      return tire(tier, { 1: [deriveeArctan04, tangente04, puissanceFraction04, continuite04, figureSolutions04], 2: [dichotomie04, pic04, equivalentDL04, figureSolutions04, juger04], 3: [equivalentDL04, puissanceX04, raccordC1_04, juger04, ordre04, erreurDerivee04], 4: [troisSolutions04, maxDifference04, ordre04, equivalentDL04, puissanceX04] });
+    }
+});
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["veto-04"] = "7f5dd9";

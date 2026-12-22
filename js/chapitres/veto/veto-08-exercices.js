@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/vetoGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/vetoGenerators.js, js/complementsVeto.js, js/complementsVetoB.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL1_MAT(tier) {
     if (tier === 1) {
@@ -724,8 +724,10 @@ _L1MAT_system(tier) {
     let swap = '';
     if (r2[1] === 0) { [r2, r3] = [r3, r2]; swap = ' puis on échange $L_2$ et $L_3$ (pivot nul)'; }
     const p = r2[1]; const qq = r3[1];
-    const r3b = qq === 0 ? r3 : r3.map((c, j) => p * c - qq * r2[j]);
-    const op2 = qq === 0 ? 'la troisième équation ne contient déjà plus $y$' : `$L_3 \\leftarrow ${this.poly([[p, 'L_3'], [-qq, 'L_2']])}$`;
+    const g0 = this.gcd(Math.abs(p), Math.abs(qq)) * (p < 0 ? -1 : 1) || 1;
+    const p0 = p / g0; const q0 = qq / g0;
+    const r3b = qq === 0 ? r3 : r3.map((c, j) => p0 * c - q0 * r2[j]);
+    const op2 = qq === 0 ? 'la troisième équation ne contient déjà plus $y$' : `$L_3 \\leftarrow ${this.poly([[p0, 'L_3'], [-q0, 'L_2']])}$`;
     return this._L1x(this.makeMcq(
       'L1-MAT', 3, 'Résolution d\'un système par le pivot de Gauss',
       'Résoudre un système linéaire par la méthode du pivot de Gauss',
@@ -1195,6 +1197,19 @@ function triangulaireRang(t, id) {
       `Les coefficients diagonaux de $T$ sont $${d[0]}$, $${d[1]}$ et $${d[2]}$ : regarde s'ils sont tous non nuls.`,
       sol, null);
   }
+function produitTransposee(t, id) {
+    let n, p;
+    do { n = R(2, 6); p = R(2, 6); } while (n === p);
+    const gauche = Math.random() < 0.5;
+    const prod = gauche ? 'A^{T}A' : 'AA^{T}', autre = gauche ? 'AA^{T}' : 'A^{T}A', d = gauche ? p : n, e = gauche ? n : p;
+    return Q(id, t, 'Produit d\'une matrice et de sa transposée', 'Utiliser les formats et la transposée d\'un produit',
+      `Soit $A$ une matrice à $${n}$ lignes et $${p}$ colonnes. Quelle affirmation est vraie pour toute matrice $A$ de ce format ?`,
+      `$${prod}$ est carrée d'ordre $${d}$ et symétrique`,
+      [`$${prod}$ est carrée d'ordre $${e}$ et symétrique`, `$${prod} = ${autre}$`, `$${prod}$ n'est pas définie : les formats ne conviennent pas`],
+      `$A^{T}$ a $${p}$ lignes et $${n}$ colonnes : regarde d'abord si le produit est défini, et son format.`,
+      'Calcule ensuite la transposée de ce produit avec $(MN)^{T} = N^{T}M^{T}$.',
+      `$A$ est de format $${n} \\times ${p}$ et $A^{T}$ de format $${p} \\times ${n}$, donc $${prod}$ est carrée d'ordre $${d}$. De plus, $(${prod})^{T} = ${gauche ? 'A^{T}(A^{T})^{T}' : '(A^{T})^{T}A^{T}'} = ${prod}$ : cette matrice est symétrique. Le produit $${autre}$ est d'ordre $${e}$ : il ne peut pas être égal à $${prod}$.`, null);
+  }
 function remplacer(q, de, vers) {
     ['statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { if (typeof q[k] === 'string') q[k] = q[k].replace(de, vers); });
     ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map((o) => (typeof o === 'string' ? o.replace(de, vers) : o)); });
@@ -1221,22 +1236,52 @@ function sansChi(q) {
       .replace(/polynôme caractéristique/g, `polynôme $${DET}$`));
     ['title', 'skill', 'statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { q[k] = texte(q[k]); });
     ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map(texte); });
+    remplacer(q, '(trace et déterminant)', `: ce sont les racines du polynôme $${DET}$`);
+    remplacer(q, /\\operatorname\{tr\}/g, '\\mathrm{Tr}');
+    ['hint1', 'hint2'].filter((k) => /\\mathrm\{Tr\}/.test(q[k])).slice(0, 1).forEach((k) => { q[k] += ' Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.'; });
     if (!/\\det\(A - \\lambda I_2\)/.test(q.statement)) q.statement = `On rappelle que $\\lambda$ est valeur propre de $A$ si et seulement si $${DET} = 0$.\n` + q.statement;
     return q;
   }
 if (RETOUCHES['veto-09']) ['Polynôme caractéristique d\'une matrice 2x2', 'Polynôme caractéristique d\'une matrice 2×2', 'Valeurs propres d\'une matrice 2×2',
-    'Valeurs propres d\'une matrice 2x2', 'Valeurs propres et polynôme caractéristique 2x2', 'Spectre d\'un polynôme en A',
-    'Critère de diagonalisabilité', 'Trace d\'une puissance par diagonalisation'].forEach((t) => { RETOUCHES['veto-09'][t] = sansChi; });
+    'Valeurs propres d\'une matrice 2x2', 'Spectre d\'un polynôme en A',
+    'Critère de diagonalisabilité'].forEach((t) => { RETOUCHES['veto-09'][t] = sansChi; });
 const REMPLACES = {
-'veto-08': { 'Déterminant d\'une matrice triangulaire 3x3': triangulaireRang }
+'veto-08': { 'Déterminant d\'une matrice triangulaire 3x3': triangulaireRang, 'Propriétés de la transposition et matrices symétriques': produitTransposee }
 };
 const SOURCES = {
 'veto-08': { sup: ['L1-MAT'], lyc: ['TX5'] }
 };
 const EXCLUDED = {
-'veto-08': /^Inverse matriciel via un polynôme annulateur|Cayley|polynôme annulateur/i
+'veto-08': /^Inverse matriciel via un polynôme annulateur|^Trace d'une matrice|Cayley|polynôme annulateur/i
 };
 const AUTORISES = {};
+const TITRES = {
+    'Valeurs propres d\'une matrice 2x2': 'Valeurs propres d\'une matrice 2×2',
+    'Valeur propre associée à un vecteur': 'Valeur propre associée à un vecteur propre',
+    'Dimension d\'un sous-espace de polynômes $\\mathbb{R}_n[X]$': 'Dimension d\'un sous-espace de polynômes',
+    'Application de dérivation concrète sur $\\mathbb{R}_2[X]$': 'Application de dérivation sur $\\mathbb{R}_2[X]$',
+    'Calcul concret de l\'image d\'un vecteur par une application linéaire': 'Image d\'un vecteur par une application linéaire',
+    'Détection concrète de non-linéarité': 'Reconnaître une application non linéaire',
+    'Théorème du rang appliqué à un exemple concret': 'Théorème du rang sur un exemple',
+    'Inverse d\'une matrice triangulaire unipotente 3x3': 'Inverse d\'une matrice triangulaire de diagonale 1',
+    'Puissance n-ième d\'une matrice triangulaire unipotente': 'Puissance n-ième d\'une matrice triangulaire',
+    'Théorème du cardinal : Famille de 4 vecteurs dans $\\mathbb{R}^3$': 'Famille de quatre vecteurs dans $\\mathbb{R}^3$'
+  };
+function harmoniser(q) {
+    q.title = (TITRES[q.title] || q.title).replace(/^Polynôme \$\\det\(A - \\lambda I_2\)\$ d'une matrice 2x2$/, 'Polynôme $\\det(A - \\lambda I_2)$ d\'une matrice 2×2')
+      .replace(/\b([23])x([23])\b/g, '$1×$2')
+      .replace(/^Caractérisation d'un SEV : (.)/, (m, c) => `Sous-espace vectoriel ou non : ${c.toLowerCase()}`);
+    remplacer(q, /\{\}\^t\s?([A-Z])(?![A-Za-z])/g, '$1^{T}');
+    remplacer(q, /(^|[^A-Za-zÀ-ÿ$\\{])(DOIT|TOUJOURS|JAMAIS|PAS|FINIE|FINI|UNIQUEMENT)(?![A-Za-zÀ-ÿ])/g, (m, a, w) => a + w.toLowerCase());
+    remplacer(q, ' stricte (nilpotente)', ', de diagonale nulle');
+    remplacer(q, ', d\'où la nilpotence', '');
+    remplacer(q, /la matrice est nilpotente d'indice \d+ et triangulaire supérieure stricte/, 'la matrice est triangulaire supérieure, de diagonale nulle');
+    remplacer(q, 'le noyau de la forme linéaire', 'le noyau de l\'application linéaire');
+    remplacer(q, ' (point d\'inflexion)', '');
+    if (typeof q.skill === 'string') q.skill = q.skill.replace('avec matrice nilpotente', 'où une puissance de $N$ est nulle').replace('Décomposer en éléments simples', 'Écrire le terme général comme une différence');
+    if (typeof q.solution === 'string') q.solution = q.solution.replace(/ Attention : (?:pour estimer la variance d'une population, on divise par \$n - 1\$ et non par \$n\$|l'estimateur sans biais divise par \$n - 1\$)\./, '');
+    return q;
+  }
 const AUTORISES_SET = {};
 Object.keys(AUTORISES).forEach((c) => { AUTORISES_SET[c] = new Set(AUTORISES[c]); });
 const DEDICATED_TIERS = {};
@@ -1288,6 +1333,7 @@ const api = {
       if (!q) return null;
       const retouche = kind !== 'ded' && RETOUCHES[chapterId] && RETOUCHES[chapterId][q.title];
       if (retouche) q = retouche(q);
+      harmoniser(q);
       q.chapterId = chapterId;
       q.tier = t;
       q.id = `${chapterId}-${kind}-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
@@ -1301,4 +1347,296 @@ Object.keys(SOURCES).forEach((id) => {
   });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["veto-08"] = "9d702e";
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const r = String.raw;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const tire = (tier, familles) => (familles[tier] ? bornes(pick(familles[tier])(tier)) : null);
+const borne1 = (s) => (typeof s === 'string' ? s.replace(/(_(?:\{[^{}]*\}|\w))\^(?:\{1\}|1(?!\d))/g, '$1^{{1}}').replace(/\bC\^1\b/g, 'C^{{1}}') : s);
+const bornes = (q) => {
+    for (const k of ['statement', 'solution', 'hint1', 'hint2']) q[k] = borne1(q[k]);
+    if (q.options) q.options = q.options.map(borne1);
+    return q;
+  };
+const fr = (n, d) => G.formatFraction(n, d).replace('\\frac', '\\dfrac');
+const qa = (n, d) => G.fracAnswer(n, d);
+const nb = (v) => { const x = G.roundNum(v, 8); return Number.isInteger(x) ? G.formatThousands(x) : G.formatDecimal(x); };
+const txt = (x) => G.formatDecimal(G.roundNum(x, 8), { text: true });
+const par = (x) => (x < 0 ? `(${nb(x)})` : nb(x));
+const pm = (x) => (x < 0 ? `- ${nb(-x)}` : `+ ${nb(x)}`);
+const co = (a) => G.formatCoef(a);
+const poly = (c, v = 'x') => G.formatPoly(c).replace(/x/g, v);
+const mat = (rows) => r`\begin{pmatrix} ${rows.map((l) => l.join(' & ')).join(r` \\ `)} \end{pmatrix}`;
+const col = (v) => mat(v.map((x) => [x]));
+const suite = (n, f = (i) => i) => [...Array(n).keys()].map(f);
+const total = (l) => G.roundNum(l.reduce((s, x) => s + x, 0), 8);
+const IRR = '\n\n*Écrire un entier ou une fraction irréductible, par exemple 3/4.*';
+const DEC = '\n\n*Écrire un nombre décimal, par exemple 0,25.*';
+const COUPLE = '\n\n*Écrire un couple, par exemple (3 ; -2).*';
+const TRIPLET = '\n\n*Écrire un triplet, par exemple (3 ; -2 ; 0).*';
+const code = (lignes) => '\n\n```python\n' + lignes.join('\n') + '\n```\n\n';
+const juger = (o) => {
+    const k = rnd(1, 3), carte = (v) => ([t, p]) => ({ t, v, p });
+    return G._multiQuestion({
+      titre: o.titre, competence: o.competence, sujet: o.sujet, indice: o.indice, indice2: o.indice2,
+      propositions: G.shuffle(o.vrais).slice(0, k).map(carte(true)).concat(G.shuffle(o.faux).slice(0, 4 - k).map(carte(false)))
+    });
+  };
+const preuve = (o) => G._orderQuestion(Object.assign({}, o, { titre: 'Ordonner une preuve : ' + o.titre }));
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--danger, #dc2626)';
+const R2 = (v) => Math.round(v * 100) / 100;
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${R2(w)} ${R2(h)}" width="${R2(w)}" height="${R2(h)}" style="width:100%; max-width:${R2(w)}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R2(x)}" y="${R2(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R2(x1)}" y1="${R2(y1)}" x2="${R2(x2)}" y2="${R2(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const mul08 = (A, B) => A.map((l) => B[0].map((_, j) => total(l.map((x, k) => x * B[k][j]))));
+const coefTransition08 = () => {
+    const c = suite(3, () => { let a, b; do { a = rnd(0, 8); b = rnd(0, 8); } while (a + b > 9 || a + b < 2); return [a, b, 10 - a - b]; }), i = rnd(0, 2), j = rnd(0, 2);
+    if (!c[j][i]) return coefTransition08();
+    const M = suite(3, (l) => suite(3, (k) => (l === i && k === j ? 'a' : nb(c[k][l] / 10)))), et = pick([['sain', 'malade', 'guéri'], ['jeune', 'adulte', 'âgé'], ['en forêt', 'en prairie', 'au bord du lac']]);
+    return exo({
+      title: 'Coefficient manquant d\'une matrice de transition', skill: 'Utiliser la somme des colonnes',
+      statement: r`Un animal est ${et[0]} (état 1), ${et[1]} (état 2) ou ${et[2]} (état 3). Le coefficient de la ligne $i$ et de la colonne $j$ de $M$ est la probabilité de passer de l'état $j$ à l'état $i$ en une étape :
+
+$$M = ${mat(M)}$$
+
+**Calcule $a$.**${DEC}`, answer: txt(c[j][i] / 10), placeholder: 'Un nombre décimal',
+      hint1: r`Un animal dans l'état $${j + 1}$ passe forcément dans l'un des trois états.`, hint2: r`Avec cette convention, c'est la somme de chaque **colonne** qui vaut $1$.`,
+      solution: r`La colonne $${j + 1}$ contient les probabilités de passer de l'état $${j + 1}$ aux états $1$, $2$ et $3$. Leur somme vaut $1$.
+
+Donc $a = 1 - ${suite(3).filter((l) => l !== i).map((l) => nb(c[j][l] / 10)).join(' - ')} = ${nb(c[j][i] / 10)}$. Sur une ligne, la somme n'a aucune raison de valoir $1$.`
+    });
+  };
+const secondaires08 = () => {
+    const p = rnd(3, 6), rg = rnd(1, p - 1), n = Math.max(rg, rnd(2, 5)), zero = n - rg;
+    return exo({
+      title: 'Compter les inconnues secondaires', skill: 'Relier rang et nombre de paramètres',
+      statement: r`On échelonne un système linéaire de $${n}$ équations à $${p}$ inconnues. ${zero ? `On obtient $${rg}$ pivot${rg > 1 ? 's' : ''} et $${zero}$ équation${zero > 1 ? 's' : ''} $0 = 0$` : `On obtient $${rg}$ pivots, un par équation`}. Il n'y a pas d'équation impossible.
+
+**Combien de paramètres faut-il pour écrire toutes les solutions ?**`, answer: String(p - rg), placeholder: 'Un entier',
+      hint1: r`Chaque pivot correspond à une inconnue principale. Que sont les autres inconnues ?`, hint2: r`Nombre d'inconnues secondaires : nombre d'inconnues moins le rang.`,
+      solution: r`Le rang est le nombre de pivots : $${rg}$. Il y a donc $${rg}$ inconnue${rg > 1 ? 's' : ''} principale${rg > 1 ? 's' : ''} et $${p} - ${rg} = ${p - rg}$ inconnue${p - rg > 1 ? 's' : ''} secondaire${p - rg > 1 ? 's' : ''}.
+
+On choisit librement les inconnues secondaires : ce sont les paramètres. Le système a une infinité de solutions. Le nombre d'équations de départ, $${n}$, ne suffit pas pour conclure.`
+    });
+  };
+const pivot08 = () => {
+    const a = pick([1, 2, 3, -1, -2]), b = a * rnd(-4, 5, [0]), l1 = [a, rnd(-5, 5, [0]), rnd(-6, 9)], l2 = [b, rnd(-5, 5, [0]), rnd(-6, 9)], be = -b / a, li = ([x, y, c]) => `${poly([x, 0], 'x')} ${y < 0 ? '-' : '+'} ${co(Math.abs(y))}y = ${c}`, res = l2.map((x, i) => x + be * l1[i]);
+    if (!res[1]) return pivot08();
+    return exo({
+      title: 'Choisir l\'opération de pivot', skill: 'Éliminer une inconnue',
+      statement: r`Dans le système $\begin{cases} ${li(l1)} \\ ${li(l2)} \end{cases}$, on fait $L_2 \leftarrow L_2 + \beta L_1$ pour éliminer $x$ de la seconde équation.
+
+La seconde équation devient $cy = d$. **Donne le triplet $(\beta ; c ; d)$.**${TRIPLET}`, answer: `(${be} ; ${res[1]} ; ${res[2]})`, placeholder: '(β ; c ; d)',
+      hint1: r`Le coefficient de $x$ dans $L_2 + \beta L_1$ doit être nul.`, hint2: r`$${b} ${a < 0 ? '-' : '+'} ${co(Math.abs(a))}\beta = 0$. Applique ensuite la même opération aux autres coefficients.`,
+      solution: r`On veut $${b} ${a < 0 ? '-' : '+'} ${co(Math.abs(a))}\beta = 0$, donc $\beta = ${be}$.
+
+• Coefficient de $y$ : $${l2[1]} ${pm(be)} \times ${par(l1[1])} = ${res[1]}$.
+• Second membre : $${l2[2]} ${pm(be)} \times ${par(l1[2])} = ${res[2]}$.
+
+La seconde équation devient $${co(res[1])}y = ${res[2]}$. Le second membre se transforme comme le reste de la ligne.`
+    });
+  };
+const graphe08 = (tier) => {
+    const p = rnd(1, 9), q = rnd(1, 9, [p]), noms = pick([['S', 'M', 'sain', 'malade'], ['F', 'P', 'en forêt', 'en prairie'], ['E', 'D', 'éveillé', 'endormi']]), a = rnd(1, 9), s1 = (a * (10 - p) + (10 - a) * q) / 100;
+    const w = 380, h = 170, xa = 110, xb = 270, y = 88, boucle = (x, s) => `<path d="M ${x + s * 18} ${y - 16} C ${x + s * 62} ${y - 62}, ${x + s * 62} ${y + 62}, ${x + s * 18} ${y + 16}" fill="none" stroke="${INK}" stroke-width="2"/>`;
+    const arc = (x1, x2, dy, c) => `<path d="M ${x1} ${y + Math.sign(dy) * 16} Q ${(x1 + x2) / 2} ${y + dy} ${x2} ${y + Math.sign(dy) * 16}" fill="none" stroke="${c}" stroke-width="2.4"/>`, pointe = (x, yy, s, c) => `<polygon points="${x},${yy} ${x - s * 11},${yy - (yy < y ? 9 : -9)} ${x - s * 12},${yy + (yy < y ? 1 : -1)}" fill="${c}"/>`;
+    const fig = svg(w, h, `Graphe de transition à deux états ${noms[0]} et ${noms[1]}. De ${noms[0]} vers ${noms[1]} : ${txt(p / 10)}. De ${noms[1]} vers ${noms[0]} : ${txt(q / 10)}. Les boucles, qui restent dans le même état, ne portent pas leur probabilité`,
+      boucle(xa, -1) + boucle(xb, 1) + arc(xa + 14, xb - 14, -58, BLUE) + pointe(xb - 14, y - 17, 1, BLUE) + arc(xb - 14, xa + 14, 58, RED) + pointe(xa + 14, y + 17, -1, RED) + [[xa, noms[0]], [xb, noms[1]]].map(([x, n]) => `<circle cx="${x}" cy="${y}" r="22" fill="var(--bg-card, #ffffff)" stroke="${INK}" stroke-width="2"/>` + T(x, y + 6, n, { s: 18 })).join('') + T((xa + xb) / 2, y - 44, txt(p / 10), { c: BLUE, s: 16 }) + T((xa + xb) / 2, y + 56, txt(q / 10), { c: RED, s: 16 }));
+    const quoi = tier === 1 ? 'coef' : 'suiv';
+    return exo({
+      title: 'Lire un graphe de transition', skill: 'Passer du graphe à la matrice ou à l\'évolution',
+      statement: r`Un animal est ${noms[2]} (${noms[0]}) ou ${noms[3]} (${noms[1]}). Le graphe donne les probabilités de changer d'état d'un jour au suivant.${fig}${quoi === 'coef' ? r`**Quelle est la probabilité que l'animal reste dans l'état ${pick([0, 1]) ? noms[0] + ' d\'un jour au suivant' : noms[1] + ' d\'un jour au suivant'} ?**${DEC}` : r`Aujourd'hui, $${10 * a}\,\%$ des animaux sont dans l'état ${noms[0]}. **Quelle sera la proportion d'animaux dans l'état ${noms[0]} demain ?**${DEC}`}`, answer: '', placeholder: 'Un nombre décimal',
+      hint1: quoi === 'coef' ? r`Les probabilités qui partent d'un même état ont pour somme $1$.` : r`Un animal dans l'état ${noms[0]} demain y était déjà, ou il vient de ${noms[1]}.`, hint2: quoi === 'coef' ? r`L'animal reste dans son état ou le quitte.` : r`Formule des probabilités totales : pondère chaque probabilité de passage par la proportion de départ.`, solution: '',
+      _: { p, q, a, s1, noms }
+    });
+  };
+const grapheTransition08 = (tier) => {
+    const e = graphe08(tier), { p, q, a, s1, noms } = e._; delete e._;
+    if (tier === 1) {
+      const A = e.statement.includes(`reste dans l'état ${noms[0]} `), v = (10 - (A ? p : q)) / 10;
+      return Object.assign(e, { answer: txt(v), solution: r`Depuis l'état ${A ? noms[0] : noms[1]}, l'animal passe dans l'autre état avec la probabilité $${nb((A ? p : q) / 10)}$. Sinon, il reste : la probabilité est $1 - ${nb((A ? p : q) / 10)} = ${nb(v)}$.
+
+C'est un coefficient diagonal de la matrice de transition.` });
+    }
+    return Object.assign(e, { answer: txt(s1), solution: r`• Reste dans l'état ${noms[0]} : $1 - ${nb(p / 10)} = ${nb((10 - p) / 10)}$, pour une proportion $${nb(a / 10)}$ des animaux.
+• Passe de ${noms[1]} à ${noms[0]} : $${nb(q / 10)}$, pour une proportion $${nb((10 - a) / 10)}$.
+
+D'après la formule des probabilités totales, la proportion demain est $${nb(a / 10)} \times ${nb((10 - p) / 10)} + ${nb((10 - a) / 10)} \times ${nb(q / 10)} = ${nb(s1)}$.` });
+  };
+const inverseProduit08 = () => {
+    const E = () => suite(2, () => suite(2, () => rnd(-3, 4, [0]))), ok = (M) => M[0][0] * M[1][1] !== M[0][1] * M[1][0]; let A, B, R, i, j, W;
+    do { A = E(); B = E(); R = mul08(B, A); W = mul08(A, B); i = rnd(0, 1); j = rnd(0, 1); } while (!ok(A) || !ok(B) || R[i][j] === W[i][j]);
+    return exo({
+      title: 'Inverse d\'un produit', skill: 'Utiliser (AB)⁻¹ = B⁻¹A⁻¹',
+      statement: r`Deux matrices $A$ et $B$ sont inversibles, avec $A^{-1} = ${mat(A)}$ et $B^{-1} = ${mat(B)}$.
+
+**Quel est le coefficient de $(AB)^{-1}$ situé sur la ligne $${i + 1}$ et la colonne $${j + 1}$ ?**`, answer: String(R[i][j]), placeholder: 'Un entier',
+      hint1: r`Il est inutile de calculer $A$, $B$ ou $AB$.`, hint2: r`$(AB)^{-1} = B^{-1}A^{-1}$ : l'ordre est inversé.`,
+      solution: r`$(AB)^{-1} = B^{-1}A^{-1}$. On multiplie la ligne $${i + 1}$ de $B^{-1}$ par la colonne $${j + 1}$ de $A^{-1}$ :
+
+$${par(B[i][0])} \times ${par(A[0][j])} + ${par(B[i][1])} \times ${par(A[1][j])} = ${R[i][j]}$.
+
+Avec $A^{-1}B^{-1}$, on trouverait $${W[i][j]}$ : c'est l'inverse de $BA$, pas celui de $AB$.`
+    });
+  };
+const programmeCouple08 = () => {
+    const a = rnd(1, 3), b = rnd(1, 3), x0 = rnd(1, 4), y0 = rnd(0, 3), n = rnd(2, 3), simult = Math.random() < 0.5, op = pick(['+', '-']), S = [[x0, y0]];
+    for (let k = 0; k < n; k++) { const [x, y] = S[k], X = a * x + b * y, z = simult ? x : X; S.push([X, op === '+' ? z + y : z - y]); }
+    const m = (c, v) => (c === 1 ? v : `${c} * ${v}`), quoi = pick(['x', 'y']);
+    return exo({
+      title: 'Programme : deux suites couplées', skill: 'Distinguer affectations successives et simultanées',
+      statement: `On suit deux effectifs x et y.${code(['def suivre(n):', `    x = ${x0}`, `    y = ${y0}`, '    for i in range(n):'].concat(simult ? [`        x, y = ${m(a, 'x')} + ${m(b, 'y')}, x ${op} y`] : [`        x = ${m(a, 'x')} + ${m(b, 'y')}`, `        y = x ${op} y`], [`    return ${quoi}`]))}**Que renvoie \`suivre(${n})\` ?**`, answer: String(S[n][quoi === 'x' ? 0 : 1]), placeholder: 'Un entier',
+      hint1: 'Fais un tableau avec x et y, et une ligne par tour de boucle.', hint2: simult ? 'Les deux membres de droite sont calculés avant l\'affectation : y utilise l\'ancienne valeur de x.' : 'La seconde ligne utilise la nouvelle valeur de x, qui vient d\'être calculée.',
+      solution: r`${S.map(([x, y], k) => (k ? r`• Tour ${k} : $x = ${x}$ et $y = ${y}$` : r`• Départ : $x = ${x}$ et $y = ${y}$`)).join(' ;\n')}.
+
+Le programme renvoie ${quoi}, soit $${S[n][quoi === 'x' ? 0 : 1]}$.
+
+${simult ? r`Ici, l'affectation est simultanée : le programme calcule bien $U_{n+1} = MU_n$ avec $M = ${mat([[a, b], [1, op === '+' ? 1 : -1]])}$.` : r`Attention : $y$ est calculé avec le **nouveau** $x$. Ce n'est donc pas la relation $U_{n+1} = MU_n$ avec $M = ${mat([[a, b], [1, op === '+' ? 1 : -1]])}$. Pour cela, il faudrait une affectation simultanée.`}`
+    });
+  };
+const commuter08 = () => {
+    const a = rnd(-3, 3, [0]), b = rnd(-3, 3, [0]), c = rnd(-3, 3, [0]), d = rnd(-3, 3, [0]), u = rnd(-3, 3, [0, 1]), v = rnd(-4, 4, [0]), B = [[u * a + v, u * b], [u * c, u * d + v]];
+    if (!B[0][0]) return commuter08();
+    return exo({
+      title: 'Paramètres pour que deux matrices commutent', skill: 'Traduire AB = BA par un système',
+      statement: r`Soit $A = ${mat([[a, b], [c, d]])}$ et $B = ${mat([[B[0][0], 'p'], [B[1][0], 'q']])}$. **Trouve le couple $(p ; q)$ pour lequel $AB = BA$.**${COUPLE}`, answer: `(${B[0][1]} ; ${B[1][1]})`, placeholder: '(p ; q)',
+      hint1: r`Calcule d'abord le coefficient en haut à gauche de $AB$ et de $BA$ : il donne $p$.`, hint2: r`En haut à gauche : $${a} \times ${par(B[0][0])} ${pm(b)} \times ${par(B[1][0])}$ pour $AB$, et $${B[0][0]} \times ${par(a)} ${c < 0 ? '-' : '+'} ${co(Math.abs(c))}p$ pour $BA$.`,
+      solution: r`**En haut à gauche.** $AB$ donne $${a * B[0][0] + b * B[1][0]}$ et $BA$ donne $${a * B[0][0]} ${c < 0 ? '-' : '+'} ${co(Math.abs(c))}p$. Donc $${co(c)}p = ${b * B[1][0]}$ et $p = ${B[0][1]}$.
+
+**En bas à gauche.** $AB$ donne $${c} \times ${par(B[0][0])} ${pm(d)} \times ${par(B[1][0])} = ${c * B[0][0] + d * B[1][0]}$ et $BA$ donne $${B[1][0]} \times ${par(a)} ${c < 0 ? '-' : '+'} ${co(Math.abs(c))}q = ${B[1][0] * a} ${c < 0 ? '-' : '+'} ${co(Math.abs(c))}q$. Donc $q = ${B[1][1]}$.
+
+**Contrôle.** $B = ${co(u)}A ${v < 0 ? '-' : '+'} ${co(Math.abs(v))}I_2$ : une telle matrice commute toujours avec $A$, et les deux autres coefficients sont égaux aussi.`
+    });
+  };
+const relationPuissance08 = (tier) => {
+    const p = rnd(-3, 4, [0]), q = rnd(-4, 4, [0]), a3 = [p * p + q, p * q], a4 = [p * a3[0] + a3[1], q * a3[0]], n = tier === 4 ? 4 : 3, R = n === 4 ? a4 : a3, t = (x, y) => `${x ? co(x) + 'A' : ''} ${x ? (y < 0 ? '-' : '+') : y < 0 ? '-' : ''} ${co(Math.abs(y))}I_n`.trim();
+    if (!a3[0] || !R[0]) return relationPuissance08(tier);
+    return exo({
+      title: 'Puissances à partir d\'une relation', skill: 'Réduire une puissance grâce à une relation',
+      statement: r`Une matrice carrée $A$ vérifie $A^2 = ${t(p, q)}$. Alors $A^${n} = \alpha A + \beta I_n$. **Donne le couple $(\alpha ; \beta)$.**${COUPLE}`, answer: `(${R[0]} ; ${R[1]})`, placeholder: '(α ; β)',
+      hint1: r`Écris $A^3 = A \times A^2$ et développe.`, hint2: r`Dès qu'un $A^2$ apparaît, remplace-le par $${t(p, q)}$.`,
+      solution: r`$A^3 = A \times A^2 = ${co(p)}A^2 ${q < 0 ? '-' : '+'} ${co(Math.abs(q))}A = ${co(p)}(${t(p, q)}) ${q < 0 ? '-' : '+'} ${co(Math.abs(q))}A = ${t(...a3)}$.${n === 4 ? r`
+
+$A^4 = A \times A^3 = ${co(a3[0])}A^2 ${a3[1] < 0 ? '-' : '+'} ${co(Math.abs(a3[1]))}A = ${t(...a4)}$.` : ''}
+
+Donc $(\alpha ; \beta) = (${R[0]} ; ${R[1]})$. Toutes les puissances de $A$ s'écrivent ainsi : on peut les étudier avec deux suites de nombres.`
+    });
+  };
+const etatStable08 = () => {
+    const k = pick([[2, 1, 2], [5, 2, 3], [4, 1, 5], [5, 4, 1], [10, 4, 6], [10, 5, 5], [8, 2, 10], [4, 2, 4], [10, 2, 8], [5, 1, 4]]), S = total(k), pr = k.map((x) => 1 / x), i = rnd(0, 2), M = [[1 - pr[0], 0, pr[2]], [pr[0], 1 - pr[1], 0], [0, pr[1], 1 - pr[2]]], c = pick([['susceptible', 'infecté', 'immunisé'], ['œuf', 'larve', 'adulte']]);
+    const F = (n) => (n === 1 ? '1' : fr(1, n)), D = (n) => (n === 1 ? '0' : fr(n - 1, n)), MM = [[D(k[0]), 0, F(k[2])], [F(k[0]), D(k[1]), 0], [0, F(k[1]), D(k[2])]], lettre = ['x', 'y', 'z'][i];
+    if (c[0] === 'œuf') c.fin = 'Un adulte disparu est remplacé par un œuf.'; else c.fin = 'L\'immunité finit par disparaître.';
+    return exo({
+      title: 'État stable d\'un cycle à trois états', skill: 'Résoudre MU = U avec une somme égale à 1',
+      statement: r`Un animal passe par trois états, dans cet ordre : $1$ (${c[0]}), $2$ (${c[1]}), $3$ (${c[2]}), puis retour à l'état $1$. ${c.fin} La matrice de transition, en colonnes, est
+
+$$M = ${mat(MM)}$$
+
+L'état stable est $U = ${col(['x', 'y', 'z'])}$, avec $MU = U$ et $x + y + z = 1$. **Calcule $${lettre}$.**${IRR}`, answer: qa(k[i], S), placeholder: 'Fraction irréductible',
+      hint1: r`Écris les équations de $MU = U$ : chacune dit que les entrées dans un état compensent les sorties.`, hint2: r`On trouve $${fr(1, k[0])}x = ${fr(1, k[1])}y = ${fr(1, k[2])}z$. Exprime tout avec une seule inconnue.`.replace(/= 1y/, '= y').replace(/= 1z/, '= z'),
+      solution: r`$MU = U$ équivaut à l'égalité des passages : $${fr(1, k[0])}x = ${fr(1, k[1])}y = ${fr(1, k[2])}z$. On note $t$ cette valeur commune : $x = ${co(k[0])}t$, $y = ${co(k[1])}t$, $z = ${co(k[2])}t$.
+
+La somme vaut $1$ : $${S}t = 1$, donc $t = ${fr(1, S)}$ et $${lettre} = ${fr(k[i], S)}$.
+
+**Interprétation.** À l'équilibre, la proportion dans un état est proportionnelle au temps moyen passé dans cet état : $${k[0]}$, $${k[1]}$ et $${k[2]}$ étapes.`.replace(/= 1y/, '= y').replace(/= 1z/, '= z')
+    });
+  };
+const retrouver08 = () => {
+    let al, be, a, b; do { al = rnd(1, 9); be = rnd(1, 9, [al]); a = rnd(1, 9); b = al * a + be * (10 - a); } while (b % 5 || b > 95);
+    const quoi = pick(['be', 'al']);
+    return exo({
+      title: 'Retrouver une probabilité de transition', skill: 'Exploiter une relation de transition à l\'envers',
+      statement: r`D'une semaine à la suivante, un animal sain reste sain avec la probabilité $${quoi === 'be' ? nb(al / 10) : 'p'}$, et un animal malade guérit avec la probabilité $${quoi === 'be' ? 'p' : nb(be / 10)}$.
+
+Une semaine donnée, $${10 * a}\,\%$ des animaux sont sains. La semaine suivante, ils sont $${b}\,\%$. **Calcule $p$.**${DEC}`, answer: txt((quoi === 'be' ? be : al) / 10), placeholder: 'Un nombre décimal',
+      hint1: r`Écris la proportion d'animaux sains la semaine suivante avec la formule des probabilités totales.`, hint2: quoi === 'be' ? r`$${nb(a / 10)} \times ${nb(al / 10)} + ${nb((10 - a) / 10)}\,p = ${nb(b / 100)}$.` : r`$${nb(a / 10)}\,p + ${nb((10 - a) / 10)} \times ${nb(be / 10)} = ${nb(b / 100)}$.`,
+      solution: quoi === 'be' ? r`Les animaux sains viennent des sains restés sains et des malades guéris :
+
+$${nb(a / 10)} \times ${nb(al / 10)} + ${nb((10 - a) / 10)}\,p = ${nb(b / 100)}$, donc $${nb((10 - a) / 10)}\,p = ${nb(b / 100)} - ${nb(a * al / 100)} = ${nb((10 - a) * be / 100)}$.
+
+On obtient $p = ${nb(be / 10)}$, qui est bien compris entre $0$ et $1$.` : r`Les animaux sains viennent des sains restés sains et des malades guéris :
+
+$${nb(a / 10)}\,p + ${nb((10 - a) / 10)} \times ${nb(be / 10)} = ${nb(b / 100)}$, donc $${nb(a / 10)}\,p = ${nb(b / 100)} - ${nb((10 - a) * be / 100)} = ${nb(a * al / 100)}$.
+
+On obtient $p = ${nb(al / 10)}$, qui est bien compris entre $0$ et $1$.`
+    });
+  };
+const VRAI08 = [
+    [r`Si $AB = I_n$, avec $A$ et $B$ carrées de taille $n$, alors $B = A^{-1}$.`, r`Pour des matrices carrées, une seule des deux égalités suffit.`],
+    [r`Un système homogène de $2$ équations à $3$ inconnues a une infinité de solutions.`, r`Il a au moins la solution nulle, et au moins une inconnue secondaire : le rang est au plus $2$.`],
+    [r`Si $A$ est inversible et $AB = AC$, alors $B = C$.`, r`On multiplie à gauche par $A^{-1}$.`],
+    [r`Pour toutes matrices carrées $A$ et $B$ de même taille, $(AB)^{T} = B^{T}A^{T}$.`, r`La transposition inverse l'ordre du produit.`],
+    [r`Une matrice triangulaire est inversible si et seulement si aucun de ses coefficients diagonaux n'est nul.`, r`Le système associé est échelonné : il faut un pivot par ligne.`],
+    [r`Si $A^2 - 3A + 2I_n = 0$, alors $A$ est inversible.`, r`$A(3I_n - A) = 2I_n$, donc $A^{-1} = \dfrac{1}{2}(3I_n - A)$.`]
+  ];
+const FAUX08 = [
+    [r`Si $AB = 0$, alors $A = 0$ ou $B = 0$.`, r`Pour $A = ${mat([[0, 1], [0, 0]])}$, $A^2 = 0$, mais $A \neq 0$.`],
+    [r`Pour toutes matrices carrées $A$ et $B$ de même taille, $(A + B)^2 = A^2 + 2AB + B^2$.`, r`$(A + B)^2 = A^2 + AB + BA + B^2$ : il faut $AB = BA$.`],
+    [r`Si $AB = AC$ avec $A \neq 0$, alors $B = C$.`, r`Il faut $A$ inversible, pas seulement non nulle.`],
+    [r`La somme de deux matrices inversibles est inversible.`, r`$I_n + (-I_n) = 0$, qui n'est pas inversible.`],
+    [r`Un système de $3$ équations à $3$ inconnues a toujours une unique solution.`, r`Il faut un rang égal à $3$. Avec deux équations contradictoires, il n'y a aucune solution.`],
+    [r`Si $A$ et $B$ sont inversibles, $(AB)^{-1} = A^{-1}B^{-1}$.`, r`L'ordre s'inverse : $(AB)^{-1} = B^{-1}A^{-1}$.`]
+  ];
+const juger08 = () => juger({
+    titre: 'Matrices et systèmes : juger des affirmations', competence: 'Distinguer calcul matriciel et calcul numérique', sujet: r`$A$, $B$ et $C$ sont des matrices carrées de même taille $n \ge 2$.`,
+    vrais: VRAI08, faux: FAUX08, indice: 'Une règle vraie pour les nombres peut être fausse pour les matrices : l\'ordre compte, et on ne divise pas.', indice2: r`Teste avec $${mat([[0, 1], [0, 0]])}$ et avec $I_n$ et $-I_n$.`
+  });
+const ordre08 = () => pick([
+    () => preuve({
+      titre: 'l\'inverse d\'un produit', sujet: r`$A$ et $B$ sont deux matrices inversibles de taille $n$. On veut démontrer que $AB$ est inversible, d'inverse $B^{-1}A^{-1}$.`,
+      etapes: [
+        r`$A$ et $B$ sont inversibles, donc la matrice $C = B^{-1}A^{-1}$ existe. On calcule $(AB)C$.`,
+        r`Par associativité, $(AB)C = A(BB^{-1})A^{-1}$.`,
+        r`Les deux facteurs du milieu se simplifient : il reste $A\,I_n\,A^{-1} = AA^{-1}$.`,
+        r`Ce dernier produit est égal à $I_n$, donc $(AB)C = I_n$.`,
+        r`Pour des matrices carrées, cette égalité suffit : $AB$ est inversible, et son inverse est $C$.`
+      ],
+      retenir: r`Pour prouver qu'une matrice est l'inverse d'une autre, on calcule leur produit.`
+    }),
+    () => preuve({
+      titre: 'une matrice de carré nul', sujet: r`$A$ est une matrice carrée non nulle telle que $A^2 = 0$. On veut démontrer que $A$ n'est pas inversible.`,
+      etapes: [
+        r`On raisonne par l'absurde : on suppose que $A^{-1}$ existe.`,
+        r`On multiplie l'égalité $A^2 = 0$ à gauche par cette matrice $A^{-1}$ : $A^{-1}A^2 = 0$.`,
+        r`Or $A^{-1}A^2 = (A^{-1}A)A = A$. On obtient donc $A = 0$.`,
+        r`Cela contredit l'hypothèse : $A$ est non nulle. Donc $A$ n'est pas inversible.`
+      ],
+      retenir: r`Pour des nombres, $a^2 = 0$ entraîne $a = 0$. Pour des matrices, c'est faux, et cette preuve montre ce qui bloque.`
+    }),
+    () => preuve({
+      titre: 'une formule pour Aⁿ', sujet: r`Une matrice $A$ vérifie $A^2 = 3A$. On veut démontrer par récurrence que $A^n = 3^{n-1}A$ pour tout $n \ge 1$.`,
+      etapes: [
+        r`**Initialisation.** Pour $n = 1$, $3^0A = A$ : la formule est vraie.`,
+        r`**Hérédité.** On fixe $n \ge 1$ tel que $A^n = 3^{n-1}A$. On écrit $A^{n+1} = A^n \times A$.`,
+        r`On utilise l'hypothèse de récurrence : $A^{n+1} = 3^{n-1}A \times A = 3^{n-1}A^2$.`,
+        r`On remplace alors $A^2$ par $3A$ : $A^{n+1} = 3^{n-1} \times 3A = 3^nA$.`,
+        r`C'est la formule au rang $n + 1$. Par récurrence, elle est vraie pour tout $n \ge 1$.`
+      ],
+      retenir: r`Dans l'hérédité, on fait apparaître $A^n$, on applique l'hypothèse, puis on utilise la relation donnée sur $A^2$.`
+    })
+  ])();
+const erreurInverse08 = () => {
+    let a, b, c, d, D; do { a = rnd(-3, 5); b = rnd(-4, 4, [0]); c = rnd(-4, 4, [0]); d = rnd(-3, 5); D = a * d - b * c; } while (!D || Math.abs(D) > 6 || !(a * d + b * c) || a === d || !a || !d);
+    const x = rnd(-3, 4), y = rnd(-3, 4, [0]), Y = [a * x + b * y, c * x + d * y], faux = pick([1, 2, 3]), D1 = faux === 1 ? a * d + b * c : D, C = faux === 2 ? pick([[[a, -b], [-c, d]], [[d, b], [c, a]]]) : [[d, -b], [-c, a]], X = [C[0][0] * Y[0] + C[0][1] * Y[1], C[1][0] * Y[0] + C[1][1] * Y[1]];
+    const Xf = faux === 3 ? [C[0][0] * Y[0] + C[1][0] * Y[1], C[0][1] * Y[0] + C[1][1] * Y[1]] : X;
+    if (faux === 3 && (Xf[0] === X[0] && Xf[1] === X[1])) return erreurInverse08();
+    if (faux === 2 && X[0] === D * x && X[1] === D * y) return erreurInverse08();
+    return G._errorQuestion({
+      sujet: 'résoudre AX = Y avec un inverse', competence: 'Contrôler un calcul d\'inverse',
+      intro: r`Un étudiant résout $AX = Y$ avec $A = ${mat([[a, b], [c, d]])}$ et $Y = ${col(Y)}$.`,
+      lignes: [r`$\det A = ${D1} \neq 0$, donc $A$ est inversible.`, r`$A^{-1} = ${fr(1, D1)}${mat(C)}$`, r`$X = A^{-1}Y = ${col([fr(Xf[0], D1), fr(Xf[1], D1)])}$`],
+      fausse: faux, pourquoi: { 1: r`$\det A = ${a} \times ${par(d)} - ${par(b)} \times ${par(c)} = ${D}$ : on soustrait le second produit.`, 2: r`Il faut échanger les coefficients diagonaux **et** changer le signe des deux autres : la matrice est $${mat([[d, -b], [-c, a]])}$.`, 3: r`Chaque coordonnée de $X$ s'obtient avec une **ligne** de $A^{-1}$, pas avec une colonne.` }[faux],
+      correction: r`$\det A = ${D}$, $A^{-1} = ${fr(1, D)}${mat([[d, -b], [-c, a]])}$, donc $X = ${col([x, y])}$. On vérifie que $AX = Y$.`,
+      indice: r`Contrôle le déterminant, puis vérifie que $A \times A^{-1} = I_2$.`, indice2: r`Pour $A = ${mat([['a', 'b'], ['c', 'd']])}$ : $A^{-1} = \dfrac{1}{ad - bc}${mat([['d', '-b'], ['-c', 'a']])}$.`
+    }, 'veto-08', 3);
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+'complement_veto-08'(tier) {
+      return tire(tier, { 1: [coefTransition08, secondaires08, pivot08, grapheTransition08], 2: [grapheTransition08, inverseProduit08, programmeCouple08, commuter08, juger08], 3: [relationPuissance08, retrouver08, commuter08, juger08, ordre08, erreurInverse08], 4: [etatStable08, relationPuissance08, ordre08, retrouver08] });
+    }
+});
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["veto-08"] = "7f5dd9";

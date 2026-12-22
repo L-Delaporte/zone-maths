@@ -388,4 +388,4 @@ complement_1S2(tier) {
     }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1S2"] = "d1ac43";
+(window.MathsChapitres = window.MathsChapitres || {})["1S2"] = "52ebe8";

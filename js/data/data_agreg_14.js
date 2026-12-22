@@ -12,6 +12,14 @@
     title: 'AG-14 : Suites et séries de fonctions, séries entières',
     domain: 'Analyse',
     scope: 'both',
+    intro: r`Peut-on dériver une somme infinie terme à terme ? Échanger une limite et une intégrale ? En général, non : une suite de fonctions continues peut avoir une limite discontinue.
+
+**La question du chapitre :** quel mode de convergence faut-il pour que la limite garde les propriétés des fonctions de la suite ? Les **séries entières** sont le cas favorable : à l'intérieur de leur disque de convergence, toutes les opérations sont permises. Le bord du disque, lui, réserve des surprises.`,
+    prerequis: [
+      { id: 'L3-SDF', pour: r`convergences simple, uniforme et normale` },
+      { id: 'L3-SER', pour: r`premières propriétés des séries entières` },
+      { id: 'agreg-10', pour: r`séries numériques, comparaison, transformation d'Abel` }
+    ],
     objectives: [
       r`Distinguer convergence simple, uniforme, uniforme sur tout compact et normale, contre-exemples à l'appui.`,
       r`Vérifier les hypothèses des théorèmes d'interversion avant de les utiliser.`,
@@ -21,144 +29,382 @@
     ],
     keyPoints: [
       {
-        title: '1. Modes de convergence',
-        content: r`Soit $(f_n)$ une suite de fonctions de $X$ dans $\mathbb{R}$ ou $\mathbb{C}$ (ou dans un espace de Banach), et $\|g\|_\infty = \sup_X|g|$.
-• **Simple** : $f_n(x) \to f(x)$ pour chaque $x \in X$.
-• **Uniforme** : $\|f_n - f\|_\infty \to 0$. Le rang ne dépend plus de $x$.
-• **Uniforme sur tout compact** : uniforme sur chaque compact contenu dans $X$. C'est le mode adapté aux propriétés locales (continuité, dérivabilité).
+        title: '1. Quatre modes de convergence à distinguer',
+        content: r`Soit $(f_n)$ une suite de fonctions de $X$ dans $\mathbb{R}$ ou $\mathbb{C}$ (ou dans un espace de Banach). On note $\|g\|_\infty = \sup_X|g|$.
 
-Pour une **série** $\sum u_n$ :
-• convergence **normale** : $\sum\|u_n\|_\infty$ converge, c'est-à-dire qu'il existe une série numérique convergente $\sum a_n$ telle que $|u_n(x)| \leq a_n$ pour **tous** $x$ et $n$ ;
-• la convergence normale entraîne la convergence uniforme et, en tout point, la convergence absolue. La réciproque est fausse.
-• Une série converge uniformément si et seulement si elle converge simplement et si son reste $R_n$ vérifie $\|R_n\|_\infty \to 0$.
+:::definition Suites de fonctions
+• Convergence **simple** : $f_n(x) \to f(x)$ pour chaque $x \in X$.
+• Convergence **uniforme** : $\|f_n - f\|_\infty \to 0$. Le rang ne dépend plus de $x$.
+• Convergence **uniforme sur tout compact** : uniforme sur chaque compact contenu dans $X$. C'est le mode adapté aux propriétés locales (continuité, dérivabilité).
+:::
 
-**Critère de Cauchy uniforme.** $(f_n)$ converge uniformément si et seulement si, pour tout $\varepsilon > 0$, il existe $N$ tel que $\|f_p - f_q\|_\infty \leq \varepsilon$ pour tous $p, q \geq N$.
+:::exemple La suite $x^n$ sur $[0 ; 1[$
+Elle converge simplement vers $0$. Prenons $x_n = 1 - \frac1n$ : $f_n(x_n) = \big(1 - \frac1n\big)^n \to \frac1e$. La convergence n'est donc pas uniforme sur $[0 ; 1[$. Elle l'est sur $[0 ; a]$ pour tout $a < 1$, car $\sup_{[0 ; a]}|f_n| = a^n \to 0$.
+:::
 
-**Réfuter une convergence uniforme.** On cherche une suite $(x_n)$ telle que $f_n(x_n) - f(x_n) \not\to 0$. Exemple : $f_n(x) = x^n$ sur $[0 ; 1[$, avec $x_n = 1 - \frac1n$ : $f_n(x_n) \to \frac1e$. La convergence est uniforme sur tout segment de $[0 ; 1[$, mais pas sur $[0 ; 1[$.`
+<svg class="geo-svg-figure" viewBox="0 0 420 235" width="420" height="235" style="width:100%; max-width:420px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Courbes des fonctions x puissance n sur l'intervalle de 0 à 1, pour n égal à 1, 3, 10 et 40. Plus n est grand, plus la courbe reste près de 0, puis remonte brusquement jusqu'au point (1 ; 1)." xmlns="http://www.w3.org/2000/svg"><line x1="50" y1="210" x2="375" y2="210" stroke="var(--text-main, #0f172a)" stroke-width="1.5"/><line x1="50" y1="210" x2="50" y2="15" stroke="var(--text-main, #0f172a)" stroke-width="1.5"/><path d="M50,210 L53.8,207.8 L57.5,205.5 L61.3,203.3 L65,201 L68.8,198.8 L72.5,196.5 L76.3,194.3 L80,192 L83.8,189.8 L87.5,187.5 L91.3,185.3 L95,183 L98.8,180.8 L102.5,178.5 L106.3,176.3 L110,174 L113.8,171.8 L117.5,169.5 L121.3,167.3 L125,165 L128.8,162.8 L132.5,160.5 L136.3,158.3 L140,156 L143.8,153.8 L147.5,151.5 L151.3,149.3 L155,147 L158.8,144.8 L162.5,142.5 L166.3,140.3 L170,138 L173.8,135.8 L177.5,133.5 L181.3,131.3 L185,129 L188.8,126.8 L192.5,124.5 L196.3,122.3 L200,120 L203.8,117.8 L207.5,115.5 L211.3,113.3 L215,111 L218.8,108.8 L222.5,106.5 L226.3,104.3 L230,102 L233.8,99.7 L237.5,97.5 L241.3,95.3 L245,93 L248.8,90.8 L252.5,88.5 L256.3,86.3 L260,84 L263.8,81.8 L267.5,79.5 L271.3,77.3 L275,75 L278.8,72.8 L282.5,70.5 L286.3,68.3 L290,66 L293.8,63.8 L297.5,61.5 L301.3,59.3 L305,57 L308.8,54.8 L312.5,52.5 L316.3,50.3 L320,48 L323.8,45.8 L327.5,43.5 L331.3,41.3 L335,39 L338.8,36.8 L342.5,34.5 L346.3,32.3 L350,30" fill="none" stroke="var(--fig-bleu, #2563eb)" stroke-width="2.2" stroke-linejoin="round"/><path d="M50,210 L53.8,210 L57.5,210 L61.3,210 L65,210 L68.8,210 L72.5,209.9 L76.3,209.9 L80,209.8 L83.8,209.7 L87.5,209.6 L91.3,209.5 L95,209.4 L98.8,209.2 L102.5,209 L106.3,208.8 L110,208.6 L113.8,208.3 L117.5,207.9 L121.3,207.6 L125,207.2 L128.8,206.7 L132.5,206.3 L136.3,205.7 L140,205.1 L143.8,204.5 L147.5,203.8 L151.3,203.1 L155,202.3 L158.8,201.4 L162.5,200.5 L166.3,199.5 L170,198.5 L173.8,197.4 L177.5,196.2 L181.3,194.9 L185,193.6 L188.8,192.2 L192.5,190.7 L196.3,189.1 L200,187.5 L203.8,185.8 L207.5,184 L211.3,182 L215,180.1 L218.8,178 L222.5,175.8 L226.3,173.5 L230,171.1 L233.8,168.6 L237.5,166.1 L241.3,163.4 L245,160.6 L248.8,157.7 L252.5,154.6 L256.3,151.5 L260,148.3 L263.8,144.9 L267.5,141.4 L271.3,137.8 L275,134.1 L278.8,130.2 L282.5,126.2 L286.3,122.1 L290,117.8 L293.8,113.5 L297.5,108.9 L301.3,104.3 L305,99.5 L308.8,94.5 L312.5,89.4 L316.3,84.2 L320,78.8 L323.8,73.2 L327.5,67.5 L331.3,61.7 L335,55.7 L338.8,49.5 L342.5,43.2 L346.3,36.7 L350,30" fill="none" stroke="var(--fig-vert, #047857)" stroke-width="2.2" stroke-linejoin="round"/><path d="M50,210 L53.8,210 L57.5,210 L61.3,210 L65,210 L68.8,210 L72.5,210 L76.3,210 L80,210 L83.8,210 L87.5,210 L91.3,210 L95,210 L98.8,210 L102.5,210 L106.3,210 L110,210 L113.8,210 L117.5,210 L121.3,210 L125,210 L128.8,210 L132.5,210 L136.3,210 L140,210 L143.8,210 L147.5,210 L151.3,210 L155,210 L158.8,210 L162.5,210 L166.3,210 L170,210 L173.8,210 L177.5,210 L181.3,210 L185,209.9 L188.8,209.9 L192.5,209.9 L196.3,209.9 L200,209.8 L203.8,209.8 L207.5,209.7 L211.3,209.6 L215,209.5 L218.8,209.4 L222.5,209.3 L226.3,209.1 L230,208.9 L233.8,208.7 L237.5,208.4 L241.3,208 L245,207.6 L248.8,207.1 L252.5,206.5 L256.3,205.8 L260,204.9 L263.8,203.9 L267.5,202.8 L271.3,201.4 L275,199.9 L278.8,198 L282.5,195.9 L286.3,193.5 L290,190.7 L293.8,187.4 L297.5,183.7 L301.3,179.4 L305,174.6 L308.8,169 L312.5,162.6 L316.3,155.4 L320,147.2 L323.8,138 L327.5,127.5 L331.3,115.6 L335,102.2 L338.8,87.2 L342.5,70.3 L346.3,51.3 L350,30" fill="none" stroke="var(--fig-violet, #7c3aed)" stroke-width="2.2" stroke-linejoin="round"/><path d="M50,210 L53.8,210 L57.5,210 L61.3,210 L65,210 L68.8,210 L72.5,210 L76.3,210 L80,210 L83.8,210 L87.5,210 L91.3,210 L95,210 L98.8,210 L102.5,210 L106.3,210 L110,210 L113.8,210 L117.5,210 L121.3,210 L125,210 L128.8,210 L132.5,210 L136.3,210 L140,210 L143.8,210 L147.5,210 L151.3,210 L155,210 L158.8,210 L162.5,210 L166.3,210 L170,210 L173.8,210 L177.5,210 L181.3,210 L185,210 L188.8,210 L192.5,210 L196.3,210 L200,210 L203.8,210 L207.5,210 L211.3,210 L215,210 L218.8,210 L222.5,210 L226.3,210 L230,210 L233.8,210 L237.5,210 L241.3,210 L245,210 L248.8,210 L252.5,210 L256.3,210 L260,210 L263.8,210 L267.5,210 L271.3,210 L275,210 L278.8,210 L282.5,210 L286.3,210 L290,210 L293.8,210 L297.5,209.9 L301.3,209.9 L305,209.7 L308.8,209.5 L312.5,209.1 L316.3,208.5 L320,207.3 L323.8,205.4 L327.5,202 L331.3,196.4 L335,186.9 L338.8,171 L342.5,144.6 L346.3,101.2 L350,30" fill="none" stroke="var(--fig-rouge, #dc2626)" stroke-width="2.2" stroke-linejoin="round"/><circle cx="350" cy="30" r="4" fill="var(--text-main, #0f172a)"/><text x="350" y="228" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">1</text><text x="34" y="35" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)">1</text><text x="42" y="226" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">0</text><line x1="350" y1="210" x2="350" y2="30" stroke="var(--text-muted, #64748b)" stroke-width="1" stroke-dasharray="5 4"/><text x="158" y="120" font-family="system-ui, sans-serif" font-size="14" fill="var(--fig-bleu, #2563eb)">n = 1</text><text x="185" y="161.4" font-family="system-ui, sans-serif" font-size="14" fill="var(--fig-vert, #047857)">n = 3</text><text x="262" y="188.4" font-family="system-ui, sans-serif" font-size="14" fill="var(--fig-violet, #7c3aed)">10</text><text x="358" y="120" font-family="system-ui, sans-serif" font-size="14" fill="var(--fig-rouge, #dc2626)">n = 40</text></svg>
+
+**Réfuter une convergence uniforme**, c'est toujours faire ce qu'on vient de faire : trouver une suite $(x_n)$ telle que $f_n(x_n) - f(x_n)$ ne tende pas vers $0$.
+
+:::definition Séries de fonctions
+$\sum u_n$ converge **normalement** si la série numérique $\sum\|u_n\|_\infty$ converge. En pratique : il existe une série convergente $\sum a_n$ telle que $|u_n(x)| \leq a_n$ pour **tous** $x$ et $n$.
+:::
+
+:::propriete Liens entre ces modes
+• La convergence normale entraîne la convergence uniforme et, en tout point, la convergence absolue.
+• Une série converge uniformément si et seulement si elle converge simplement et si son reste vérifie $\|R_n\|_\infty \to 0$.
+• **Critère de Cauchy uniforme** : $(f_n)$ converge uniformément si et seulement si, pour tout $\varepsilon > 0$, il existe $N$ tel que $\|f_p - f_q\|_\infty \leq \varepsilon$ pour tous $p, q \geq N$.
+:::
+
+:::contre-exemple Uniforme n'entraîne pas normale
+Sur $[0 ; +\infty[$, $\sum_{n \geq 1}\frac{(-1)^n}{n + x}$ converge uniformément : le critère des séries alternées donne $|R_n(x)| \leq \frac{1}{n + 1}$. Mais la norme uniforme du terme général est $\frac1n$, et $\sum\frac1n$ diverge.
+:::
+
+:::question Que vaut l'ordre des quantificateurs dans les deux premières définitions ?
+Simple : « pour tout $x$, pour tout $\varepsilon$, il existe $N$ » : $N$ dépend de $x$ et de $\varepsilon$. Uniforme : « pour tout $\varepsilon$, il existe $N$, pour tout $x$ » : le même $N$ sert à tous les points.
+:::`
       },
       {
-        title: r`2. Théorèmes de régularité et d'interversion`,
-        content: r`**Continuité.** Si les $f_n$ sont continues en $a$ et convergent uniformément vers $f$ au voisinage de $a$, alors $f$ est continue en $a$.
-**Double limite.** Si $f_n \to f$ uniformément sur $X$, si $a$ est adhérent à $X$ et si $\lim_{x \to a}f_n(x) = \ell_n$ existe pour tout $n$, alors $(\ell_n)$ converge et $\lim_{x \to a}f(x) = \lim_n\ell_n$.
-**Intégration sur un segment.** Si les $f_n$ sont continues et convergent uniformément vers $f$ sur $[a ; b]$, alors $\int_a^bf_n \to \int_a^bf$.
-**Dérivation.** Si les $f_n$ sont de classe $\mathcal{C}^1$ sur l'intervalle $I$, si $(f_n)$ converge **simplement** vers $f$ et si $(f_n')$ converge **uniformément sur tout segment** vers $g$, alors $f$ est de classe $\mathcal{C}^1$, $f' = g$, et $(f_n)$ converge uniformément sur tout segment.
-Pour la classe $\mathcal{C}^p$ : convergence simple des dérivées d'ordre $0$ à $p - 1$ et uniforme sur tout segment de la dérivée d'ordre $p$.
+        title: r`2. Ce que la convergence uniforme conserve`,
+        content: r`:::theoreme Continuité et double limite
+• Si les $f_n$ sont continues en $a$ et convergent uniformément vers $f$ au voisinage de $a$, alors $f$ est continue en $a$.
+• Si $f_n \to f$ uniformément sur $X$, si $a$ est adhérent à $X$ et si $\ell_n = \lim_{x \to a}f_n(x)$ existe pour tout $n$, alors $(\ell_n)$ converge et $\lim_{x \to a}f(x) = \lim_n\ell_n$.
+:::
 
-**Contre-exemples à connaître.**
-• $f_n(x) = \sqrt{x^2 + \frac1n}$ converge uniformément sur $\mathbb{R}$ vers $|x|$, qui n'est pas dérivable en $0$.
+:::demonstration de la continuité
+1. Soit $\varepsilon > 0$. On choisit $n$ tel que $|f_n - f| \leq \varepsilon$ sur un voisinage $V$ de $a$ : c'est ici que sert l'uniformité.
+2. Cet entier $n$ étant fixé, $f_n$ est continue en $a$ : $|f_n(x) - f_n(a)| \leq \varepsilon$ pour $x$ assez proche de $a$.
+3. Pour ces $x$, $|f(x) - f(a)| \leq |f(x) - f_n(x)| + |f_n(x) - f_n(a)| + |f_n(a) - f(a)| \leq 3\varepsilon$.
+:::
+
+:::theoreme Intégration sur un segment
+Si les $f_n$ sont continues et convergent uniformément vers $f$ sur le **segment** $[a ; b]$, alors $\int_a^bf_n \to \int_a^bf$.
+:::
+
+:::contre-exemple Deux hypothèses à ne pas oublier
+• *Convergence seulement simple.* $f_n(x) = n^2x(1 - x)^n$ tend simplement vers $0$ sur $[0 ; 1]$, mais $\int_0^1f_n = \frac{n^2}{(n+1)(n+2)} \to 1$.
+• *Intervalle non borné.* $f_n = \frac1n\mathbf{1}_{[0 ; n]}$ tend uniformément vers $0$ sur $[0 ; +\infty[$, mais $\int f_n = 1$ pour tout $n$.
+:::
+
+:::theoreme Dérivation
+On suppose que les $f_n$ sont de classe $\mathcal{C}^1$ sur l'intervalle $I$ et que :
+• $(f_n)$ converge **simplement** vers $f$ ;
+• $(f_n')$ converge **uniformément sur tout segment** vers $g$.
+
+Alors $f$ est de classe $\mathcal{C}^1$, $f' = g$, et $(f_n)$ converge uniformément sur tout segment.
+:::
+
+Pour la classe $\mathcal{C}^p$, on demande la convergence simple des dérivées d'ordre $0$ à $p - 1$ et la convergence uniforme sur tout segment de la dérivée d'ordre $p$.
+
+:::contre-exemple La convergence uniforme des $f_n$ ne suffit pas
+• $\sqrt{x^2 + \frac1n}$ converge uniformément sur $\mathbb{R}$ vers $|x|$, qui n'est pas dérivable en $0$.
 • $f_n(x) = \frac{\sin(nx)}{\sqrt n}$ converge uniformément vers $0$, mais $f_n'(0) = \sqrt n \to +\infty$.
-• $f_n(x) = n^2x(1 - x)^n$ converge simplement vers $0$ sur $[0 ; 1]$, mais $\int_0^1f_n \to 1$.
-• Sur un intervalle non borné, la convergence uniforme ne suffit pas pour intégrer : $f_n = \frac1n\mathbf{1}_{[0 ; n]}$.`
+:::`
       },
       {
-        title: r`3. Obtenir la convergence uniforme à partir de la convergence simple`,
-        content: r`Ces trois résultats se démontrent en quelques lignes ; il faut savoir le faire si on les cite.
-**Théorème de Dini.** Soit $K$ un espace métrique compact et $(f_n)$ une suite **croissante** de fonctions réelles continues sur $K$, qui converge simplement vers une fonction **continue** $f$. Alors la convergence est uniforme.
-*Preuve.* Soit $\varepsilon > 0$. Les compacts $K_n = \{x : f(x) - f_n(x) \geq \varepsilon\}$ décroissent et leur intersection est vide. L'un d'eux est donc vide, et les suivants aussi.
+        title: r`3. Passer de la convergence simple à la convergence uniforme`,
+        content: r`:::idee
+Une limite simple continue ne suffit pas : $nx(1 - x)^n$ tend simplement vers $0$ sur $[0 ; 1]$, mais pas uniformément. Il faut une information de plus : la monotonie, ou un contrôle commun des variations.
+:::
 
-**Suites de fonctions monotones.** Soit $(f_n)$ une suite de fonctions **croissantes** sur $[a ; b]$ (pas forcément continues), qui converge simplement vers une fonction **continue** $f$. Alors la convergence est uniforme.
+Ces résultats se démontrent en quelques lignes. Il faut savoir le faire si on les cite.
 
-**Fonctions équi-lipschitziennes.** Si les $f_n$ sont toutes $k$-lipschitziennes, avec le même $k$, sur un segment et convergent simplement, alors la convergence est uniforme.
+:::theoreme Théorème de Dini
+Soit $K$ un espace métrique **compact** et $(f_n)$ une suite **croissante** (en $n$) de fonctions réelles continues sur $K$, qui converge simplement vers une fonction **continue** $f$. Alors la convergence est uniforme.
+:::
 
-**Transformation d'Abel uniforme.** Si $(a_n(x))_n$ est réelle, décroissante et converge uniformément vers $0$, et si les sommes partielles de $\sum b_n(x)$ sont bornées indépendamment de $n$ et de $x$, alors $\sum a_nb_n$ converge uniformément. Exemple : $\sum\frac{\sin(nx)}{n}$ converge uniformément sur $[\delta ; 2\pi - \delta]$ pour $0 < \delta < \pi$, mais pas sur $[0 ; 2\pi]$.`
+:::demonstration
+1. Soit $\varepsilon > 0$. Posons $K_n = \{x \in K : f(x) - f_n(x) \geq \varepsilon\}$. Comme $f - f_n$ est continue, $K_n$ est un fermé de $K$, donc un compact.
+2. La suite $(f_n)$ est croissante, donc les $K_n$ décroissent.
+3. En tout point $x$, $f_n(x) \to f(x)$ : l'intersection des $K_n$ est vide.
+4. Une suite décroissante de compacts non vides a une intersection non vide. L'un des $K_n$ est donc vide, et les suivants aussi : $0 \leq f - f_n < \varepsilon$ sur $K$ à partir de ce rang.
+:::
+
+:::theoreme Deux variantes sur un segment $[a ; b]$
+• Si les $f_n$ sont **croissantes en $x$** (pas forcément continues) et convergent simplement vers une fonction **continue**, alors la convergence est uniforme.
+• Si les $f_n$ sont toutes $k$-lipschitziennes, avec le **même** $k$, et convergent simplement, alors la convergence est uniforme.
+:::
+
+:::exemple Une application de Dini
+Sur $[0 ; 1]$, la suite $p_0 = 0$, $p_{n+1}(x) = p_n(x) + \frac12\big(x - p_n(x)^2\big)$ est formée de polynômes. On vérifie par récurrence que $0 \leq p_n(x) \leq p_{n+1}(x) \leq \sqrt x$. Elle converge simplement vers $\sqrt x$, qui est continue : la convergence est uniforme. On a approché $\sqrt x$ par des polynômes.
+:::
+
+:::propriete Transformation d'Abel uniforme
+Soit $(a_n(x))_n$ réelle, décroissante, qui converge **uniformément** vers $0$. Si les sommes partielles de $\sum b_n(x)$ sont bornées indépendamment de $n$ et de $x$, alors $\sum a_nb_n$ converge uniformément.
+:::
+
+:::exemple
+$\sum\frac{\sin(nx)}{n}$ converge uniformément sur $[\delta ; 2\pi - \delta]$ pour $0 < \delta < \pi$, car $\big|\sum_{k=1}^n\sin(kx)\big| \leq \frac{1}{\sin(\delta/2)}$ sur cet intervalle. Elle ne converge pas uniformément sur $[0 ; 2\pi]$ : sa somme $\frac{\pi - x}{2}$ sur $]0 ; 2\pi[$, nulle en $0$, n'est pas continue.
+:::`
       },
       {
-        title: r`4. Approximation uniforme : théorèmes de Weierstrass`,
-        content: r`**Version polynomiale.** Toute fonction continue sur un segment $[a ; b]$, à valeurs réelles ou complexes, est limite uniforme d'une suite de fonctions polynomiales.
-**Version trigonométrique.** Toute fonction continue et $2\pi$-périodique sur $\mathbb{R}$ est limite uniforme de polynômes trigonométriques $\sum_{|k| \leq N}c_ke^{ikx}$.
+        title: r`4. Approcher une fonction continue par des polynômes`,
+        content: r`:::theoreme Théorèmes de Weierstrass
+• **Version polynomiale.** Toute fonction continue sur un segment $[a ; b]$, à valeurs réelles ou complexes, est limite uniforme de fonctions polynomiales.
+• **Version trigonométrique.** Toute fonction continue et $2\pi$-périodique sur $\mathbb{R}$ est limite uniforme de polynômes trigonométriques $\sum_{|k| \leq N}c_ke^{ikx}$.
+:::
 
-**Une preuve constructive.** Pour $f$ continue sur $[0 ; 1]$, les polynômes de Bernstein
-$$B_n(f)(x) = \sum_{k=0}^n\binom nkf\Big(\frac kn\Big)x^k(1 - x)^{n-k}$$
-convergent uniformément vers $f$ (premier développement). Ils conservent le signe, la monotonie et la convexité, mais la convergence est lente : pour $f(x) = x^2$, $B_n(f)(x) - f(x) = \frac{x(1-x)}{n}$.
+Une preuve donne ces polynômes explicitement (premier développement).
 
-**Conséquences.**
+:::definition Polynômes de Bernstein
+Pour $f$ continue sur $[0 ; 1]$ et $n \geq 1$,
+$$B_n(f)(x) = \sum_{k=0}^n\binom nkf\Big(\frac kn\Big)x^k(1 - x)^{n-k}.$$
+:::
+
+<svg class="geo-svg-figure" viewBox="0 0 400 230" width="400" height="230" style="width:100%; max-width:400px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="La fonction f(x) = |x − 1/2| sur [0 ; 1] et ses polynômes de Bernstein de degrés 4 et 20. Ils passent au-dessus de la courbe de f et s'en rapprochent lentement, surtout près de 1/2." xmlns="http://www.w3.org/2000/svg"><line x1="50" y1="200" x2="375" y2="200" stroke="var(--text-main, #0f172a)" stroke-width="1.5"/><line x1="50" y1="200" x2="50" y2="15" stroke="var(--text-main, #0f172a)" stroke-width="1.5"/><path d="M50,30 L200,200 L350,30" fill="none" stroke="var(--text-main, #0f172a)" stroke-width="2.2" stroke-linejoin="round"/><path d="M50,30 L53.8,34.2 L57.5,38.5 L61.3,42.7 L65,46.9 L68.8,51.1 L72.5,55.2 L76.3,59.3 L80,63.4 L83.8,67.3 L87.5,71.3 L91.3,75.1 L95,78.9 L98.8,82.6 L102.5,86.2 L106.3,89.7 L110,93.1 L113.8,96.4 L117.5,99.6 L121.3,102.7 L125,105.7 L128.8,108.6 L132.5,111.3 L136.3,113.9 L140,116.4 L143.8,118.7 L147.5,121 L151.3,123 L155,124.9 L158.8,126.7 L162.5,128.4 L166.3,129.8 L170,131.2 L173.8,132.4 L177.5,133.4 L181.3,134.3 L185,135 L188.8,135.5 L192.5,135.9 L196.3,136.2 L200,136.3 L203.8,136.2 L207.5,135.9 L211.3,135.5 L215,135 L218.8,134.3 L222.5,133.4 L226.3,132.4 L230,131.2 L233.8,129.8 L237.5,128.4 L241.3,126.7 L245,124.9 L248.8,123 L252.5,121 L256.3,118.7 L260,116.4 L263.8,113.9 L267.5,111.3 L271.3,108.6 L275,105.7 L278.8,102.7 L282.5,99.6 L286.3,96.4 L290,93.1 L293.8,89.7 L297.5,86.2 L301.3,82.6 L305,78.9 L308.8,75.1 L312.5,71.3 L316.3,67.3 L320,63.4 L323.8,59.3 L327.5,55.2 L331.3,51.1 L335,46.9 L338.8,42.7 L342.5,38.5 L346.3,34.2 L350,30" fill="none" stroke="var(--fig-rouge, #dc2626)" stroke-width="2.2" stroke-linejoin="round"/><path d="M50,30 L53.8,34.2 L57.5,38.5 L61.3,42.7 L65,47 L68.8,51.2 L72.5,55.5 L76.3,59.7 L80,64 L83.8,68.2 L87.5,72.5 L91.3,76.7 L95,81 L98.8,85.2 L102.5,89.5 L106.3,93.7 L110,98 L113.8,102.2 L117.5,106.4 L121.3,110.6 L125,114.8 L128.8,119 L132.5,123.1 L136.3,127.2 L140,131.2 L143.8,135.1 L147.5,139 L151.3,142.7 L155,146.3 L158.8,149.7 L162.5,152.9 L166.3,155.9 L170,158.7 L173.8,161.3 L177.5,163.5 L181.3,165.5 L185,167.1 L188.8,168.4 L192.5,169.3 L196.3,169.9 L200,170 L203.8,169.9 L207.5,169.3 L211.3,168.4 L215,167.1 L218.8,165.5 L222.5,163.5 L226.3,161.3 L230,158.7 L233.8,155.9 L237.5,152.9 L241.3,149.7 L245,146.3 L248.8,142.7 L252.5,139 L256.3,135.1 L260,131.2 L263.8,127.2 L267.5,123.1 L271.3,119 L275,114.8 L278.8,110.6 L282.5,106.4 L286.3,102.2 L290,98 L293.8,93.7 L297.5,89.5 L301.3,85.2 L305,81 L308.8,76.7 L312.5,72.5 L316.3,68.2 L320,64 L323.8,59.7 L327.5,55.5 L331.3,51.2 L335,47 L338.8,42.7 L342.5,38.5 L346.3,34.2 L350,30" fill="none" stroke="var(--fig-bleu, #2563eb)" stroke-width="2.2" stroke-linejoin="round"/><text x="200" y="218" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">1/2</text><text x="350" y="218" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">1</text><text x="42" y="216" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">0</text><text x="16" y="35" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)">1/2</text><text x="200" y="126.3" font-family="system-ui, sans-serif" font-size="14" fill="var(--fig-rouge, #dc2626)" text-anchor="middle">n = 4</text><text x="200" y="162" font-family="system-ui, sans-serif" font-size="14" fill="var(--fig-bleu, #2563eb)" text-anchor="middle">n = 20</text><text x="274" y="49.2" font-family="system-ui, sans-serif" font-size="16" fill="var(--text-main, #0f172a)">f</text></svg>
+
+Les polynômes $B_n(f)$ conservent le signe, la monotonie et la convexité de $f$. En contrepartie, la convergence est lente.
+
+:::exemple La lenteur se lit sur $x^2$
+Pour $f(x) = x^2$ et $S_n$ de loi binomiale de paramètres $n$ et $x$, $B_n(f)(x) = E\big(\frac{S_n^2}{n^2}\big) = \frac{V(S_n) + E(S_n)^2}{n^2} = x^2 + \frac{x(1 - x)}{n}$. L'erreur est de l'ordre de $\frac1n$, même pour un polynôme de degré $2$.
+:::
+
+:::corollaire Trois conséquences
 • Si $f$ est continue sur $[a ; b]$ et si $\int_a^bf(t)t^n\,dt = 0$ pour tout $n \in \mathbb{N}$, alors $f = 0$.
-• Une limite uniforme sur $\mathbb{R}$ de polynômes est un polynôme : le théorème est faux sur un intervalle non borné.
-• Une fonction de classe $\mathcal{C}^p$ sur un segment peut être approchée uniformément, ainsi que ses $p$ premières dérivées, par un même polynôme (on approche $f^{(p)}$, puis on intègre).`
+• L'espace $\mathcal{C}([a ; b])$, muni de $\|\cdot\|_\infty$, est séparable : les polynômes à coefficients rationnels y sont denses.
+• Une fonction de classe $\mathcal{C}^p$ sur un segment est approchée uniformément, ainsi que ses $p$ premières dérivées, par un même polynôme. On approche $f^{(p)}$, puis on intègre $p$ fois.
+:::
+
+:::question Le théorème est-il vrai sur $\mathbb{R}$ ?
+Non. Une limite uniforme sur $\mathbb{R}$ de polynômes est un polynôme : à partir d'un certain rang, $P_n - P_N$ est un polynôme borné sur $\mathbb{R}$, donc une constante. L'exponentielle n'est donc pas limite uniforme de polynômes sur $\mathbb{R}$.
+:::`
       },
       {
-        title: '5. Séries entières : rayon de convergence',
-        content: r`**Lemme d'Abel.** Si la suite $(a_nz_0^n)$ est bornée et si $|z| < |z_0|$, alors $\sum a_nz^n$ converge absolument.
-Le **rayon de convergence** est $R = \sup\{\rho \geq 0 : (a_n\rho^n) \text{ est bornée}\} \in [0 ; +\infty]$.
-• Si $|z| < R$, la série converge absolument ; si $|z| > R$, elle diverge grossièrement ; si $|z| = R$, tout est possible.
-• La convergence est **normale sur tout disque fermé $|z| \leq \rho$ avec $\rho < R$**, donc sur tout compact du disque ouvert. Elle n'est **pas uniforme en général sur le disque ouvert** : $\sum z^n$ sur $|z| < 1$.
+        title: '5. Rayon de convergence d\'une série entière',
+        content: r`:::lemme Lemme d'Abel
+Si la suite $(a_nz_0^n)$ est **bornée** et si $|z| < |z_0|$, alors $\sum a_nz^n$ converge absolument.
+:::
 
-**Calcul de $R$.**
-• Règle de d'Alembert : si $a_n \neq 0$ et $\left|\frac{a_{n+1}}{a_n}\right| \to \lambda$, alors $R = \frac1\lambda$ (avec $\frac10 = +\infty$ et $\frac{1}{+\infty} = 0$).
-• Comparaison : si $a_n = O(b_n)$, alors $R_a \geq R_b$ ; si $|a_n| \sim |b_n|$, alors $R_a = R_b$. De plus, $\sum a_nz^n$ et $\sum na_nz^n$ ont le même rayon.
-• Formule de Hadamard (externe) : $\frac1R = \limsup\sqrt[n]{|a_n|}$.
-• Série lacunaire : pour $\sum a_nz^{2n}$, on pose $w = z^2$ ; le rayon est $\sqrt R$.
+:::demonstration
+Soit $M$ un majorant de $|a_nz_0^n|$. Alors $|a_nz^n| = |a_nz_0^n|\,\Big|\dfrac{z}{z_0}\Big|^n \leq M\Big|\dfrac{z}{z_0}\Big|^n$, terme général d'une série géométrique convergente.
+:::
 
-**Opérations.** Pour la somme et le produit de Cauchy de deux séries entières de rayons $R_a$ et $R_b$, le rayon est au moins $\min(R_a, R_b)$. Pour la somme, il y a égalité si $R_a \neq R_b$.`
+:::definition Rayon de convergence
+$R = \sup\{\rho \geq 0 : (a_n\rho^n) \text{ est bornée}\} \in [0 ; +\infty]$.
+:::
+
+:::theoreme Ce que dit le rayon
+• Si $|z| < R$, la série converge absolument.
+• Si $|z| > R$, elle diverge grossièrement.
+• Si $|z| = R$, tout est possible (partie 7).
+• La convergence est **normale sur tout disque fermé $|z| \leq \rho$ avec $\rho < R$**, donc sur tout compact du disque ouvert.
+:::
+
+:::contre-exemple Pas de convergence uniforme sur le disque ouvert
+$\sum z^n$ a pour rayon $1$. Son reste $\frac{z^{n+1}}{1 - z}$ n'est pas borné sur $|z| < 1$ : la convergence n'y est pas uniforme.
+:::
+
+**Calculer $R$ : quel outil choisir ?**
+
+| Situation | Outil |
+|:---|:---|
+| $a_n \neq 0$ et $\big\lvert\frac{a_{n+1}}{a_n}\big\rvert \to \lambda$ | Règle de d'Alembert : $R = \frac1\lambda$ (avec $\frac10 = +\infty$ et $\frac{1}{+\infty} = 0$) |
+| $a_n = O(b_n)$ | $R_a \geq R_b$ ; égalité si $\lvert a_n\rvert \sim \lvert b_n\rvert$ |
+| Facteur $n$ en trop ou en moins | $\sum a_nz^n$ et $\sum na_nz^n$ ont le même rayon |
+| Série lacunaire $\sum a_nz^{2n}$ | On pose $w = z^2$ : le rayon est $\sqrt R$ |
+| Cas général (externe) | Formule de Hadamard : $\frac1R = \limsup\sqrt[n]{\lvert a_n\rvert}$ |
+
+:::exemple
+$\sum\frac{n^2 3^n}{n + 1}z^{2n}$ : avec $w = z^2$, le coefficient est équivalent à $n3^n$, donc le rayon en $w$ est $\frac13$. Le rayon cherché est $\frac{1}{\sqrt3}$.
+:::
+
+:::propriete Opérations
+Pour la somme et le produit de Cauchy de deux séries de rayons $R_a$ et $R_b$, le rayon est au moins $\min(R_a, R_b)$. Pour la somme, il y a égalité si $R_a \neq R_b$.
+:::
+
+:::question Le rayon de la somme peut-il être strictement plus grand que les deux autres ?
+Oui, si $R_a = R_b$ : $\sum z^n$ et $\sum(2^{-n} - 1)z^n$ ont pour rayon $1$, mais leur somme $\sum 2^{-n}z^n$ a pour rayon $2$.
+:::`
       },
       {
-        title: '6. Propriétés de la somme',
-        content: r`Soit $f(z) = \sum_{n \geq 0}a_nz^n$ de rayon $R > 0$.
-• $f$ est continue sur le disque ouvert, et dérivable au sens complexe : $f'(z) = \sum_{n \geq 1}na_nz^{n-1}$, série de même rayon. On peut recommencer : $f$ est indéfiniment dérivable et $a_n = \frac{f^{(n)}(0)}{n!}$.
-• **Unicité.** Si deux séries entières ont la même somme sur un intervalle $]-r ; r[$, ou seulement sur une suite de points non nuls qui tend vers $0$, elles ont les mêmes coefficients.
-• **Primitives.** $\sum\frac{a_n}{n+1}z^{n+1}$ a le même rayon et pour dérivée $f$.
-• **Formules intégrales.** Pour $0 < \rho < R$ et $n \in \mathbb{N}$, par convergence normale en $\theta$,
-$$a_n\rho^n = \frac{1}{2\pi}\int_0^{2\pi}f(\rho e^{i\theta})e^{-in\theta}\,d\theta, \qquad \sum_{n=0}^{+\infty}|a_n|^2\rho^{2n} = \frac{1}{2\pi}\int_0^{2\pi}|f(\rho e^{i\theta})|^2\,d\theta.$$
-On en déduit que $|a_n|\rho^n \leq \sup_{|z| = \rho}|f(z)|$, puis que, si $R = +\infty$ et si $f$ est bornée, alors $f$ est constante.
+        title: '6. Propriétés de la somme dans le disque ouvert',
+        content: r`Soit $f(z) = \sum_{n \geq 0}a_nz^n$, de rayon $R > 0$.
 
-**Exponentielle.** $e^z = \sum\frac{z^n}{n!}$ a un rayon infini. Le produit de Cauchy donne $e^{z + z'} = e^ze^{z'}$.`
+:::theoreme Dérivation terme à terme
+$f$ est dérivable au sens complexe sur le disque ouvert, et $f'(z) = \sum_{n \geq 1}na_nz^{n-1}$, série de même rayon.
+
+On peut recommencer : $f$ est indéfiniment dérivable et $a_n = \dfrac{f^{(n)}(0)}{n!}$. De même, $\sum\frac{a_n}{n+1}z^{n+1}$ a le même rayon et pour dérivée $f$.
+:::
+
+:::exemple
+Pour $|z| < 1$, dériver $\sum z^n = \frac{1}{1 - z}$ donne $\sum_{n \geq 1}nz^{n-1} = \frac{1}{(1 - z)^2}$. En $z = \frac12$ : $\sum_{n \geq 1}\frac{n}{2^{n-1}} = 4$.
+:::
+
+:::theoreme Unicité des coefficients
+Si deux séries entières de rayon non nul ont la même somme sur un intervalle $]-r ; r[$, ou seulement sur une suite de points non nuls qui tend vers $0$, elles ont les mêmes coefficients.
+:::
+
+:::demonstration
+1. Par différence, il suffit de montrer que si $f(z_k) = 0$ avec $z_k \to 0$ et $z_k \neq 0$, alors tous les $a_n$ sont nuls.
+2. Sinon, soit $p$ le plus petit indice tel que $a_p \neq 0$. On écrit $f(z) = z^pg(z)$, où $g$ est la somme d'une série entière de même rayon et $g(0) = a_p$.
+3. Comme $z_k \neq 0$, $g(z_k) = 0$. Par continuité de $g$ en $0$, $a_p = \lim g(z_k) = 0$ : contradiction.
+:::
+
+:::propriete Formules intégrales
+Pour $0 < \rho < R$ et $n \in \mathbb{N}$, par convergence normale en $\theta$,
+$$a_n\rho^n = \frac{1}{2\pi}\int_0^{2\pi}f(\rho e^{i\theta})e^{-in\theta}\,d\theta,$$
+$$\sum_{n=0}^{+\infty}|a_n|^2\rho^{2n} = \frac{1}{2\pi}\int_0^{2\pi}|f(\rho e^{i\theta})|^2\,d\theta.$$
+:::
+
+:::corollaire
+On a $|a_n|\rho^n \leq \sup_{|z| = \rho}|f(z)|$. Donc, si $R = +\infty$ et si $f$ est bornée sur $\mathbb{C}$, alors $f$ est constante : pour $n \geq 1$, $|a_n| \leq \frac{M}{\rho^n} \to 0$ quand $\rho \to +\infty$.
+:::
+
+:::exemple L'exponentielle
+$e^z = \sum\frac{z^n}{n!}$ a un rayon infini. Le produit de Cauchy et la formule du binôme donnent $e^{z + z'} = e^ze^{z'}$.
+:::`
       },
       {
         title: '7. Au bord du disque de convergence',
-        content: r`Trois séries de rayon $1$ montrent la diversité des comportements sur le cercle $|z| = 1$ :
-• $\sum z^n$ diverge en tout point ;
-• $\sum\frac{z^n}{n}$ converge partout, sauf en $1$ (transformation d'Abel) ;
+        content: r`:::exemple Trois séries de rayon $1$, trois comportements sur le cercle $|z| = 1$
+• $\sum z^n$ diverge en tout point.
+• $\sum\frac{z^n}{n}$ converge partout, sauf en $1$ (transformation d'Abel).
 • $\sum\frac{z^n}{n^2}$ converge normalement sur le disque fermé.
+:::
 
-**Théorème d'Abel radial.** Si $\sum a_n$ **converge** (rayon $1$), alors $\displaystyle\lim_{x \to 1^-}\sum_{n=0}^{+\infty}a_nx^n = \sum_{n=0}^{+\infty}a_n$. C'est un résultat de **continuité** de la somme en un point du bord où la série converge ; il ne prolonge pas la somme au-delà du disque.
-**La réciproque est fausse** : $\sum(-1)^nx^n = \frac{1}{1+x} \to \frac12$, alors que $\sum(-1)^n$ diverge. Elle devient vraie avec une hypothèse supplémentaire (théorèmes taubériens) : $a_n \geq 0$, ou $na_n \to 0$ (Tauber), ou même $na_n$ bornée (Littlewood, plus difficile).
+:::theoreme Théorème d'Abel radial
+Si $\sum a_n$ **converge**, alors $\displaystyle\lim_{x \to 1^-}\sum_{n=0}^{+\infty}a_nx^n = \sum_{n=0}^{+\infty}a_n$.
+:::
 
-**Équivalents.** Si $a_n \sim b_n$ avec $b_n > 0$, si $\sum b_nx^n$ est de rayon $1$ et si $\sum b_n$ diverge, alors $\sum a_nx^n \sim \sum b_nx^n$ quand $x \to 1^-$. Exemple : si $a_n \sim n$, alors $\sum a_nx^n \sim \frac{1}{(1 - x)^2}$.`
+C'est un résultat de **continuité** de la somme en un point du bord où la série converge déjà. Il ne prolonge pas la somme au-delà du disque.
+
+:::contre-exemple La réciproque est fausse
+$\sum(-1)^nx^n = \frac{1}{1 + x} \to \frac12$ quand $x \to 1^-$, alors que $\sum(-1)^n$ diverge.
+:::
+
+:::theoreme Théorèmes taubériens
+On suppose que $\sum a_nx^n \to S \in \mathbb{C}$ quand $x \to 1^-$. Alors $\sum a_n$ converge vers $S$ dès que l'une de ces hypothèses est vérifiée :
+• $a_n \geq 0$ pour tout $n$ ;
+• $na_n \to 0$ (Tauber, deuxième développement) ;
+• $(na_n)$ est bornée (Littlewood, plus difficile).
+:::
+
+:::propriete Équivalents au bord
+Si $a_n \sim b_n$ avec $b_n > 0$, si $\sum b_nx^n$ est de rayon $1$ et si $\sum b_n$ **diverge**, alors $\sum a_nx^n \sim \sum b_nx^n$ quand $x \to 1^-$.
+:::
+
+:::exemple
+Si $a_n \sim n$, alors $\sum a_nx^n \sim \sum nx^n = \frac{x}{(1 - x)^2} \sim \frac{1}{(1 - x)^2}$ quand $x \to 1^-$.
+:::
+
+:::question Comment calculer $\sum_{n \geq 1}\frac{(-1)^{n-1}}{n}$ avec ce qui précède ?
+La série converge (critère des séries alternées). D'après le théorème d'Abel, sa somme est la limite en $1^-$ de $\sum_{n \geq 1}\frac{(-1)^{n-1}}{n}x^n = \ln(1 + x)$, soit $\ln 2$.
+:::`
       },
       {
-        title: '8. Fonctions développables en série entière',
-        content: r`$f$ est **développable en série entière** en $0$ s'il existe $r > 0$ et une série entière dont la somme est égale à $f$ sur $]-r ; r[$. Alors $f$ est de classe $\mathcal{C}^\infty$ et la série est sa série de Taylor. La réciproque est fausse : $x \mapsto e^{-1/x^2}$, prolongée par $0$, a une série de Taylor nulle en $0$.
+        title: '8. Reconnaître une fonction développable en série entière',
+        content: r`:::definition
+$f$ est **développable en série entière** en $0$ s'il existe $r > 0$ et une série entière dont la somme est égale à $f$ sur $]-r ; r[$. Alors $f$ est de classe $\mathcal{C}^\infty$ sur $]-r ; r[$, et cette série est sa série de Taylor.
+:::
 
-**Montrer qu'une fonction est développable.**
-• **Majorer les dérivées** : s'il existe $M, \rho > 0$ tels que $|f^{(n)}(x)| \leq M\frac{n!}{\rho^n}$ pour tout $n$ et tout $x \in {]-r ; r[}$, alors $f$ est égale à sa série de Taylor sur $]-r_0 ; r_0[$ avec $r_0 = \min(r, \rho)$.
-• **Positivité des dérivées** : théorème de Bernstein (troisième sujet d'entraînement).
-• **Opérations** : sommes, produits, primitives, décomposition en éléments simples.
-• **Équation différentielle** : on cherche une solution série entière, on calcule son rayon, puis on conclut par **unicité** de la solution d'un problème de Cauchy.
+:::contre-exemple De classe $\mathcal{C}^\infty$, mais pas développable
+La fonction $x \mapsto e^{-1/x^2}$, prolongée par $0$ en $0$, est de classe $\mathcal{C}^\infty$. Toutes ses dérivées en $0$ sont nulles, donc sa série de Taylor est nulle. Pourtant elle est strictement positive hors de $0$.
+:::
 
-**Développements usuels.** Sur $\mathbb{C}$ : $e^z$, $\cos z = \sum\frac{(-1)^nz^{2n}}{(2n)!}$, $\sin z = \sum\frac{(-1)^nz^{2n+1}}{(2n+1)!}$. Pour $|z| < 1$ : $\frac{1}{(1 - z)^{p+1}} = \sum\binom{n+p}{p}z^n$. Pour $x \in {]-1 ; 1[}$ : $\ln(1 + x) = \sum_{n \geq 1}\frac{(-1)^{n-1}}{n}x^n$, $\arctan x = \sum\frac{(-1)^n}{2n+1}x^{2n+1}$, $(1 + x)^\alpha = \sum\frac{\alpha(\alpha-1)\cdots(\alpha - n + 1)}{n!}x^n$.`
+:::propriete Quatre façons de montrer qu'une fonction est développable
+• **Majorer les dérivées.** S'il existe $M, \rho > 0$ tels que $|f^{(n)}(x)| \leq M\frac{n!}{\rho^n}$ pour tout $n$ et tout $x \in {]-r ; r[}$, alors $f$ est égale à sa série de Taylor sur $]-r_0 ; r_0[$, avec $r_0 = \min(r, \rho)$.
+• **Utiliser la positivité des dérivées** : théorème de Bernstein (troisième sujet d'entraînement).
+• **Opérer** : sommes, produits, primitives, décomposition en éléments simples.
+• **Passer par une équation différentielle.** On cherche une solution série entière, on calcule son rayon, puis on conclut par **unicité** de la solution d'un problème de Cauchy.
+:::
+
+:::exemple Par une équation différentielle
+Soit $\alpha \in \mathbb{R}$ et $f(x) = (1 + x)^\alpha$ : $f$ est la solution de $(1 + x)y' = \alpha y$, $y(0) = 1$. Une série entière $\sum a_nx^n$ est solution si et seulement si $a_0 = 1$ et $(n + 1)a_{n+1} = (\alpha - n)a_n$. Son rayon est au moins $1$ (d'Alembert, ou somme finie si $\alpha \in \mathbb{N}$). Par unicité, elle est égale à $f$ sur $]-1 ; 1[$.
+:::
+
+**Développements usuels.**
+
+| Fonction | Développement | Domaine |
+|:---|:---|:---|
+| $e^z$ | $\sum\frac{z^n}{n!}$ | $\mathbb{C}$ |
+| $\cos z$ | $\sum\frac{(-1)^nz^{2n}}{(2n)!}$ | $\mathbb{C}$ |
+| $\sin z$ | $\sum\frac{(-1)^nz^{2n+1}}{(2n+1)!}$ | $\mathbb{C}$ |
+| $\frac{1}{(1 - z)^{p+1}}$ | $\sum\binom{n+p}{p}z^n$ | $\lvert z\rvert < 1$ |
+| $\ln(1 + x)$ | $\sum_{n \geq 1}\frac{(-1)^{n-1}}{n}x^n$ | $]-1 ; 1]$ |
+| $\arctan x$ | $\sum\frac{(-1)^n}{2n+1}x^{2n+1}$ | $[-1 ; 1]$ |
+| $(1 + x)^\alpha$ | $\sum\frac{\alpha(\alpha-1)\cdots(\alpha - n + 1)}{n!}x^n$ | $]-1 ; 1[$ |
+
+Pour $\ln(1 + x)$ et $\arctan x$, l'égalité au bord vient du théorème d'Abel.`
       },
       {
-        title: r`9. Séries entières et fonctions holomorphes`,
+        title: r`9. Le regard complexe : lire un rayon sans calcul`,
         scope: 'externe',
-        content: r`Une fonction est holomorphe sur un ouvert de $\mathbb{C}$ si et seulement si elle est développable en série entière au voisinage de chaque point (**analyticité**). De plus, si $f$ est holomorphe sur le disque ouvert de centre $a$ et de rayon $r$, sa série de Taylor en $a$ converge vers $f$ **sur tout ce disque**.
+        content: r`:::theoreme Holomorphe équivaut à analytique
+Une fonction est holomorphe sur un ouvert de $\mathbb{C}$ si et seulement si elle est développable en série entière au voisinage de chaque point.
 
-**Lire un rayon sans calcul.** Le rayon du développement de $f$ en $a$ est le plus grand $r$ tel que $f$ se prolonge en une fonction holomorphe sur $D(a, r)$.
-• $\frac{1}{1 + x^2}$ est de classe $\mathcal{C}^\infty$ sur $\mathbb{R}$, mais son développement en $0$ a pour rayon $1$ : les obstacles sont les pôles $\pm i$. En $a \in \mathbb{R}$, le rayon est $\sqrt{1 + a^2}$.
-• $\frac{z}{e^z - 1}$, prolongée par $1$ en $0$, a un développement de rayon $2\pi$, à cause des pôles $\pm2i\pi$.
-• $\frac{1}{\cos z}$ : le rayon en $0$ est $\frac\pi2$.
+De plus, si $f$ est holomorphe sur le disque ouvert $D(a, r)$, sa série de Taylor en $a$ converge vers $f$ **sur tout ce disque**.
+:::
 
-**Zéros isolés.** Si $f$ n'est pas identiquement nulle sur un ouvert connexe, ses zéros sont isolés. On en déduit le prolongement des identités : $\cos^2z + \sin^2z = 1$ sur $\mathbb{C}$, puisque c'est vrai sur $\mathbb{R}$.
-**Limites.** Une limite uniforme sur tout compact de fonctions holomorphes est holomorphe et les dérivées convergent aussi, uniformément sur tout compact. Le contraste avec le cas réel mérite d'être signalé.`
+:::corollaire Lire un rayon
+Le rayon du développement de $f$ en $a$ est le plus grand $r$ tel que $f$ se prolonge en une fonction holomorphe sur $D(a, r)$.
+:::
+
+:::exemple $\frac{1}{1 + x^2}$
+Elle est de classe $\mathcal{C}^\infty$ sur $\mathbb{R}$, mais son développement en $0$ a pour rayon $1$ : les obstacles sont les pôles $\pm i$. En $a \in \mathbb{R}$, le rayon est la distance de $a$ à $\pm i$, soit $\sqrt{1 + a^2}$. Pour $a = 1$, il vaut $\sqrt2$.
+:::
+
+<svg class="geo-svg-figure" viewBox="0 0 380 250" width="380" height="250" style="width:100%; max-width:380px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Plan complexe. Les pôles i et −i sont marqués. Le disque de centre 0 et de rayon 1 passe par ces deux pôles. Le cercle de centre 1 et de rayon racine de 2 passe aussi par eux." xmlns="http://www.w3.org/2000/svg"><line x1="20" y1="125" x2="330" y2="125" stroke="var(--text-muted, #64748b)" stroke-width="1.5"/><line x1="170" y1="10" x2="170" y2="240" stroke="var(--text-muted, #64748b)" stroke-width="1.5"/><circle cx="170" cy="125" r="80" fill="var(--fig-bleu, #2563eb)" fill-opacity="0.12" stroke="var(--fig-bleu, #2563eb)" stroke-width="2"/><circle cx="250" cy="125" r="113.1" fill="none" stroke="var(--fig-vert, #047857)" stroke-width="2" stroke-dasharray="5 4"/><circle cx="170" cy="125" r="3.5" fill="var(--text-main, #0f172a)"/><circle cx="250" cy="125" r="3.5" fill="var(--fig-vert, #047857)"/><circle cx="170" cy="45" r="5" fill="var(--fig-rouge, #dc2626)"/><circle cx="170" cy="205" r="5" fill="var(--fig-rouge, #dc2626)"/><text x="155" y="33" font-family="system-ui, sans-serif" font-size="16" fill="var(--fig-rouge, #dc2626)">i</text><text x="144" y="227" font-family="system-ui, sans-serif" font-size="16" fill="var(--fig-rouge, #dc2626)">−i</text><text x="154" y="143" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)">0</text><text x="256" y="143" font-family="system-ui, sans-serif" font-size="14" fill="var(--fig-vert, #047857)">1</text><line x1="170" y1="45" x2="250" y2="125" stroke="var(--fig-vert, #047857)" stroke-width="1.2" stroke-dasharray="5 4"/><text x="32" y="91" font-family="system-ui, sans-serif" font-size="13" fill="var(--fig-bleu, #2563eb)">rayon 1</text><text x="244" y="81" font-family="system-ui, sans-serif" font-size="13" fill="var(--fig-vert, #047857)">rayon √2</text></svg>
+
+:::exemple Deux autres rayons
+• $\frac{z}{e^z - 1}$, prolongée par $1$ en $0$ : rayon $2\pi$ en $0$, à cause des pôles $\pm2i\pi$.
+• $\frac{1}{\cos z}$ : rayon $\frac\pi2$ en $0$, à cause des pôles $\pm\frac\pi2$.
+:::
+
+:::theoreme Zéros isolés
+Si $f$, holomorphe sur un ouvert **connexe**, n'est pas identiquement nulle, ses zéros sont isolés.
+:::
+
+On en déduit le prolongement des identités : $\cos^2z + \sin^2z = 1$ sur $\mathbb{C}$, puisque c'est vrai sur $\mathbb{R}$.
+
+:::theoreme Limites de fonctions holomorphes
+Une limite uniforme sur tout compact de fonctions holomorphes est holomorphe, et les dérivées convergent aussi, uniformément sur tout compact.
+:::
+
+Le contraste avec le cas réel mérite d'être signalé : $\sqrt{x^2 + \frac1n}$ converge uniformément vers $|x|$, qui n'est pas dérivable.`
       },
       {
-        title: '10. Séries génératrices et dénombrement',
-        content: r`À une suite $(a_n)$ on associe $\sum a_nx^n$ (série **ordinaire**) ou $\sum a_n\frac{x^n}{n!}$ (série **exponentielle**, adaptée aux objets étiquetés, comme les permutations).
-• **Produit ordinaire** : $c_n = \sum_ka_kb_{n-k}$ compte les couples d'objets de taille totale $n$.
-• **Produit exponentiel** : $c_n = \sum_k\binom nka_kb_{n-k}$ compte les façons de partager $\{1, \dots, n\}$ en deux parties et de munir l'une d'une structure $a$, l'autre d'une structure $b$.
+        title: '10. Compter avec une série génératrice',
+        content: r`:::idee
+On range une suite de nombres dans les coefficients d'une série. Une relation de récurrence devient une équation sur la somme, et un découpage en deux objets devient un produit.
+:::
 
-**Exemples.**
-• **Monnaie.** Le nombre de solutions dans $\mathbb{N}^k$ de $p_1x_1 + \dots + p_kx_k = n$ est le coefficient de $x^n$ dans $\prod_{i=1}^k\frac{1}{1 - x^{p_i}}$.
-• **Nombres de Catalan.** $C_0 = 1$ et $C_{n+1} = \sum_{k=0}^nC_kC_{n-k}$ donnent $C(x) = 1 + xC(x)^2$, donc $C(x) = \frac{1 - \sqrt{1 - 4x}}{2x}$ et $C_n = \frac{1}{n+1}\binom{2n}{n}$.
-• **Dérangements** : $\frac{e^{-x}}{1 - x}$. **Involutions** : $e^{x + x^2/2}$. **Partitions d'un ensemble** : $e^{e^x - 1}$.
+:::definition
+À une suite $(a_n)$ on associe sa série **ordinaire** $\sum a_nx^n$, ou sa série **exponentielle** $\sum a_n\frac{x^n}{n!}$, adaptée aux objets étiquetés comme les permutations.
+:::
 
-**Asymptotique.** Une suite vérifie à partir d'un certain rang une récurrence linéaire à coefficients constants si et seulement si sa série génératrice est une fraction rationnelle. Si celle-ci a un unique pôle $\rho$ de module minimal, d'ordre $m$, avec $F(x) \sim \frac{c}{(1 - x/\rho)^m}$ en $\rho$, alors $a_n \sim c\,\frac{n^{m-1}}{(m-1)!}\,\rho^{-n}$.
+:::propriete Sens des produits
+• **Ordinaire** : $c_n = \sum_ka_kb_{n-k}$ compte les couples d'objets de taille totale $n$.
+• **Exponentiel** : $c_n = \sum_k\binom nka_kb_{n-k}$ compte les façons de partager $\{1, \dots, n\}$ en deux parties et de munir l'une d'une structure $a$, l'autre d'une structure $b$.
+:::
 
-**Rigueur.** Vérifier que le rayon est non nul (par exemple $0 \leq a_n \leq n!$ pour une série exponentielle), ou annoncer que l'on travaille avec des séries formelles.`
+:::exemple Monnaie
+Le nombre de solutions dans $\mathbb{N}^k$ de $p_1x_1 + \dots + p_kx_k = n$ est le coefficient de $x^n$ dans $\prod_{i=1}^k\frac{1}{1 - x^{p_i}}$.
+:::
+
+:::exemple Nombres de Catalan
+Les relations $C_0 = 1$ et $C_{n+1} = \sum_{k=0}^nC_kC_{n-k}$ donnent $C(x) = 1 + xC(x)^2$. Donc
+$$C(x) = \frac{1 - \sqrt{1 - 4x}}{2x} \quad \text{et} \quad C_n = \frac{1}{n+1}\binom{2n}{n}.$$
+:::
+
+**Trois séries exponentielles à connaître.** Dérangements : $\frac{e^{-x}}{1 - x}$. Involutions : $e^{x + x^2/2}$. Partitions d'un ensemble : $e^{e^x - 1}$.
+
+:::theoreme Asymptotique par les pôles
+• Une suite vérifie à partir d'un certain rang une récurrence linéaire à coefficients constants si et seulement si sa série génératrice est une fraction rationnelle.
+• Si cette fraction $F$ a un **unique** pôle $\rho$ de module minimal, d'ordre $m$, avec $F(x) \sim \frac{c}{(1 - x/\rho)^m}$ en $\rho$, alors $a_n \sim c\,\frac{n^{m-1}}{(m-1)!}\,\rho^{-n}$.
+:::
+
+:::exemple Suite de Fibonacci
+$F(x) = \sum F_nx^n = \frac{x}{1 - x - x^2}$. Le pôle de plus petit module est $\rho = \frac{\sqrt5 - 1}{2} = \frac1\varphi$, avec $\varphi = \frac{1 + \sqrt5}{2}$. Il est simple, et $F(x) \sim \frac{1/\sqrt5}{1 - \varphi x}$ : $F_n \sim \frac{\varphi^n}{\sqrt5}$.
+:::
+
+:::attention Rigueur
+Vérifier que le rayon est non nul (par exemple $0 \leq a_n \leq n!$ pour une série exponentielle), ou annoncer que l'on travaille avec des séries formelles.
+:::`
       }
     ],
     methods: [
       {
-        title: 'Étudier complètement une suite de fonctions',
+        title: 'Méthode : Étudier complètement une suite de fonctions',
         example: r`$f_n(x) = n^\alpha x(1 - x)^n$ sur $[0 ; 1]$, avec $\alpha \in \mathbb{R}$`,
         steps: [
           r`**1. Convergence simple.** $f_n(0) = f_n(1) = 0$ et, pour $0 < x < 1$, $n^\alpha(1 - x)^n \to 0$ : la suite converge simplement vers $0$, quel que soit $\alpha$.`,
@@ -169,7 +415,7 @@ On en déduit que $|a_n|\rho^n \leq \sup_{|z| = \rho}|f(z)|$, puis que, si $R = 
         ]
       },
       {
-        title: 'Calculer un rayon et une somme, y compris au bord',
+        title: 'Méthode : Calculer un rayon et une somme, y compris au bord',
         example: r`$\displaystyle\sum_{n \geq 0}\frac{n^2 + n + 1}{n!}x^n$, puis $\displaystyle\sum_{n \geq 1}\frac{x^n}{n(n+1)}$`,
         steps: [
           r`**1. Première série.** Le rayon est infini (règle de d'Alembert). On décompose le numérateur sur la base $1, n, n(n-1)$, adaptée à la dérivation : $n^2 + n + 1 = n(n - 1) + 2n + 1$.`,
@@ -180,7 +426,7 @@ On en déduit que $|a_n|\rho^n \leq \sup_{|z| = \rho}|f(z)|$, puis que, si $R = 
         ]
       },
       {
-        title: r`Dénombrer avec une série génératrice`,
+        title: r`Méthode : Dénombrer avec une série génératrice`,
         example: r`Nombre $a_n$ de solutions $(x, y, z) \in \mathbb{N}^3$ de $x + 2y + 3z = n$`,
         steps: [
           r`**1. Traduire.** Le produit de trois séries géométriques donne $\displaystyle\sum_{n \geq 0}a_nt^n = \frac{1}{(1 - t)(1 - t^2)(1 - t^3)}$ pour $|t| < 1$.`,
@@ -198,7 +444,11 @@ On en déduit que $|a_n|\rho^n \leq \sup_{|z| = \rho}|f(z)|$, puis que, si $R = 
         statement: r`Soit $f : [0 ; 1] \to \mathbb{C}$ continue, et $\omega(\delta) = \sup\{|f(u) - f(v)| : u, v \in [0 ; 1],\ |u - v| \leq \delta\}$ son module de continuité. Pour $n \geq 1$, on pose $B_n(f)(x) = \displaystyle\sum_{k=0}^n\binom nkf\Big(\frac kn\Big)x^k(1 - x)^{n-k}$. Alors
 $$\|f - B_n(f)\|_\infty \leq \frac32\,\omega\Big(\frac{1}{\sqrt n}\Big).$$
 En particulier, $B_n(f) \to f$ uniformément sur $[0 ; 1]$, et toute fonction continue sur un segment est limite uniforme de polynômes.`,
-        proof: r`**Étape 1 : deux propriétés de $\omega$.**
+        proof: r`:::idee
+$B_n(f)(x)$ est l'espérance de $f\big(\frac{S_n}{n}\big)$, où $S_n$ compte les succès de $n$ épreuves de probabilité $x$. Or $\frac{S_n}{n}$ est proche de $x$, à $\frac{1}{\sqrt n}$ près en moyenne : le module de continuité transforme cette information en vitesse.
+:::
+
+**Étape 1 : deux propriétés de $\omega$.** C'est ici que servent la continuité de $f$ et la compacité de $[0 ; 1]$.
 • D'après le théorème de Heine, $f$ est uniformément continue sur $[0 ; 1]$, donc $\omega(\delta) \to 0$ quand $\delta \to 0^+$.
 • Pour $\delta > 0$ et $u, v \in [0 ; 1]$, on a
 $$|f(u) - f(v)| \leq \Big(1 + \frac{|u - v|}{\delta}\Big)\omega(\delta). \qquad (\ast)$$
@@ -228,22 +478,27 @@ Le majorant ne dépend pas de $x$ : c'est l'inégalité annoncée. Comme $\omega
         statement: r`Soit $\sum a_nx^n$ une série entière à coefficients complexes, qui converge pour tout $x \in {]-1 ; 1[}$, et $f$ sa somme.
 **1. (Abel)** Si $\sum a_n$ converge et a pour somme $S$, alors $f(x) \to S$ quand $x \to 1^-$.
 **2. (Tauber)** Réciproquement, si $f(x) \to S \in \mathbb{C}$ quand $x \to 1^-$ et si $na_n \to 0$, alors $\sum a_n$ converge et a pour somme $S$.`,
-        proof: r`**1.** Notons $S_n = \sum_{k=0}^na_k$, avec $S_{-1} = 0$. La suite $(S_n)$ est bornée, donc $\sum S_nx^n$ converge absolument pour $|x| < 1$. Comme $a_n = S_n - S_{n-1}$,
+        proof: r`:::idee
+Abel : écrire $f(x)$ comme une moyenne pondérée des sommes partielles $S_n$. Quand $x \to 1^-$, le poids se déplace vers les grands indices, où $S_n$ est proche de $S$. Tauber : comparer $S_N$ à $f(x)$ pour $x = 1 - \frac1N$.
+:::
+
+**Étape 1 : théorème d'Abel, faire apparaître les sommes partielles.** Notons $S_n = \sum_{k=0}^na_k$, avec $S_{-1} = 0$. Par hypothèse, $\sum a_n$ converge : la suite $(S_n)$ converge, donc elle est bornée et $\sum S_nx^n$ converge absolument pour $|x| < 1$. Comme $a_n = S_n - S_{n-1}$,
 $$f(x) = \sum_{n=0}^{+\infty}S_nx^n - \sum_{n=1}^{+\infty}S_{n-1}x^n = (1 - x)\sum_{n=0}^{+\infty}S_nx^n.$$
 Or $(1 - x)\sum_{n \geq 0}x^n = 1$, donc
 $$f(x) - S = (1 - x)\sum_{n=0}^{+\infty}(S_n - S)x^n.$$
-Soit $\varepsilon > 0$ et $N$ tel que $|S_n - S| \leq \varepsilon$ pour tout $n > N$. Pour $x \in [0 ; 1[$,
+
+**Étape 2 : couper la somme.** Soit $\varepsilon > 0$ et $N$ tel que $|S_n - S| \leq \varepsilon$ pour tout $n > N$. Pour $x \in [0 ; 1[$,
 $$|f(x) - S| \leq (1 - x)\sum_{n=0}^N|S_n - S| + \varepsilon(1 - x)\sum_{n > N}x^n \leq (1 - x)\sum_{n=0}^N|S_n - S| + \varepsilon.$$
 L'entier $N$ étant fixé, le premier terme tend vers $0$ quand $x \to 1^-$ : il est inférieur à $\varepsilon$ pour $x$ assez proche de $1$. Alors $|f(x) - S| \leq 2\varepsilon$.
 
-**2.** Pour $N \geq 1$ et $x \in {]0 ; 1[}$, on écrit
+**Étape 3 : théorème de Tauber, comparer $S_N$ et $f(x)$.** Pour $N \geq 1$ et $x \in {]0 ; 1[}$, on écrit
 $$S_N - f(x) = \sum_{n=1}^Na_n(1 - x^n) - \sum_{n=N+1}^{+\infty}a_nx^n.$$
 
 *Première somme.* On a $1 - x^n = (1 - x)(1 + x + \dots + x^{n-1}) \leq n(1 - x)$, donc elle est majorée en module par $(1 - x)\sum_{n=1}^Nn|a_n|$.
 
-*Deuxième somme.* Soit $\eta_N = \sup_{n > N}n|a_n|$, qui tend vers $0$ quand $N \to +\infty$ par hypothèse. Pour $n > N$, $|a_n| \leq \frac{\eta_N}{n} \leq \frac{\eta_N}{N}$, donc la deuxième somme est majorée en module par $\frac{\eta_N}{N}\sum_{n > N}x^n \leq \frac{\eta_N}{N(1 - x)}$.
+*Deuxième somme.* C'est ici que sert l'hypothèse $na_n \to 0$. Soit $\eta_N = \sup_{n > N}n|a_n|$, qui tend vers $0$ quand $N \to +\infty$ par hypothèse. Pour $n > N$, $|a_n| \leq \frac{\eta_N}{n} \leq \frac{\eta_N}{N}$, donc la deuxième somme est majorée en module par $\frac{\eta_N}{N}\sum_{n > N}x^n \leq \frac{\eta_N}{N(1 - x)}$.
 
-On relie maintenant $x$ à $N$ en choisissant $x_N = 1 - \frac1N$, pour $N \geq 2$, de sorte que $N(1 - x_N) = 1$ :
+**Étape 4 : relier $x$ à $N$.** On choisit $x_N = 1 - \frac1N$, pour $N \geq 2$, de sorte que $N(1 - x_N) = 1$ :
 $$|S_N - f(x_N)| \leq \frac1N\sum_{n=1}^Nn|a_n| + \eta_N.$$
 Le premier terme tend vers $0$ d'après le théorème de Cesàro, puisque $n|a_n| \to 0$ ; le second aussi. Or $x_N \to 1^-$, donc $f(x_N) \to S$. Ainsi $S_N \to S$. $\blacksquare$
 
@@ -264,9 +519,13 @@ Le premier terme tend vers $0$ d'après le théorème de Cesàro, puisque $n|a_n
 **2.** Pour tout $x \in {]-1 ; 1[}$, $\displaystyle\sum_{n=0}^{+\infty}B_n\frac{x^n}{n!} = e^{e^x - 1}$.
 **3. (Dobinski)** Pour tout $n \in \mathbb{N}$, $B_n = \dfrac1e\displaystyle\sum_{k=0}^{+\infty}\frac{k^n}{k!}$, avec la convention $0^0 = 1$.
 **4.** Le rayon de convergence de la série du point 2 est infini.`,
-        proof: r`**1.** Une partition de $\{1, \dots, n+1\}$ est déterminée par la partie $P$ qui contient $n + 1$, et par la partition induite sur le complémentaire $Q$ de $P$. L'ensemble $Q$ est une partie quelconque de $\{1, \dots, n\}$. S'il a $k$ éléments, il y a $\binom nk$ façons de le choisir, puis $B_k$ façons de le partitionner (une seule si $Q = \varnothing$, d'où $B_0 = 1$). On somme sur $k$.
+        proof: r`:::idee
+On retire la partie qui contient le dernier élément : cela donne une récurrence. La récurrence devient une équation différentielle sur la série génératrice, que l'on sait résoudre.
+:::
 
-**2.** *Rayon non nul.* Montrons par récurrence que $B_n \leq n!$. C'est vrai pour $n = 0$. Si c'est vrai jusqu'au rang $n$, alors
+**Étape 1 : la récurrence (point 1).** Une partition de $\{1, \dots, n+1\}$ est déterminée par la partie $P$ qui contient $n + 1$, et par la partition induite sur le complémentaire $Q$ de $P$. L'ensemble $Q$ est une partie quelconque de $\{1, \dots, n\}$. S'il a $k$ éléments, il y a $\binom nk$ façons de le choisir, puis $B_k$ façons de le partitionner (une seule si $Q = \varnothing$, d'où $B_0 = 1$). On somme sur $k$.
+
+**Étape 2 : la série génératrice (point 2).** *Rayon non nul.* Il faut le vérifier avant de dériver terme à terme. Montrons par récurrence que $B_n \leq n!$. C'est vrai pour $n = 0$. Si c'est vrai jusqu'au rang $n$, alors
 $$B_{n+1} \leq \sum_{k=0}^n\binom nkk! = \sum_{k=0}^n\frac{n!}{(n-k)!} \leq (n + 1)\,n! = (n + 1)!.$$
 Donc $0 \leq \frac{B_n}{n!} \leq 1$ et la série $S(x) = \sum\frac{B_n}{n!}x^n$ a un rayon au moins égal à $1$.
 
@@ -274,11 +533,11 @@ Donc $0 \leq \frac{B_n}{n!} \leq 1$ et la série $S(x) = \sum\frac{B_n}{n!}x^n$ 
 $$S'(x) = \sum_{n=0}^{+\infty}\frac{B_{n+1}}{n!}x^n = \sum_{n=0}^{+\infty}\Big(\sum_{k=0}^n\frac{B_k}{k!}\cdot\frac{1}{(n-k)!}\Big)x^n = S(x)\,e^x,$$
 car on reconnaît le produit de Cauchy de deux séries absolument convergentes. Ainsi la dérivée de $x \mapsto S(x)e^{-e^x}$ est nulle sur l'intervalle $]-1 ; 1[$. Cette fonction est constante, égale à sa valeur en $0$ : $S(0)e^{-1} = e^{-1}$. Donc $S(x) = e^{e^x - 1}$.
 
-**3.** Posons $A_n = \dfrac1e\displaystyle\sum_{k=0}^{+\infty}\frac{k^n}{k!}$, série convergente d'après la règle de d'Alembert. On a $A_0 = \frac1e\cdot e = 1 = B_0$. Pour $n \geq 0$, le terme $k = 0$ de $A_{n+1}$ est nul et
+**Étape 3 : la formule de Dobinski (point 3).** On montre que la somme annoncée vérifie la même récurrence que $B_n$. Posons $A_n = \dfrac1e\displaystyle\sum_{k=0}^{+\infty}\frac{k^n}{k!}$, série convergente d'après la règle de d'Alembert. On a $A_0 = \frac1e\cdot e = 1 = B_0$. Pour $n \geq 0$, le terme $k = 0$ de $A_{n+1}$ est nul et
 $$A_{n+1} = \frac1e\sum_{k=1}^{+\infty}\frac{k^n}{(k-1)!} = \frac1e\sum_{m=0}^{+\infty}\frac{(m+1)^n}{m!} = \frac1e\sum_{m=0}^{+\infty}\frac{1}{m!}\sum_{j=0}^n\binom njm^j = \sum_{j=0}^n\binom njA_j,$$
 par linéarité de la somme de séries convergentes (il n'y a qu'un nombre fini d'indices $j$). Les suites $(A_n)$ et $(B_n)$ ont le même premier terme et vérifient la même relation de récurrence : elles sont égales.
 
-**4.** Soit $\rho > 0$. Tous les termes étant positifs, on peut échanger les deux sommes :
+**Étape 4 : le rayon (point 4).** Soit $\rho > 0$. Tous les termes étant positifs, on peut échanger les deux sommes :
 $$\sum_{n=0}^{+\infty}\frac{B_n}{n!}\rho^n = \frac1e\sum_{n=0}^{+\infty}\sum_{k=0}^{+\infty}\frac{(k\rho)^n}{n!\,k!} = \frac1e\sum_{k=0}^{+\infty}\frac{e^{k\rho}}{k!} = \frac1ee^{e^\rho} < +\infty.$$
 La série converge pour tout $\rho > 0$ : son rayon est infini, et l'égalité du point 2 est alors vraie pour tout réel $x$, par le même calcul. $\blacksquare$
 
@@ -295,14 +554,18 @@ La série converge pour tout $\rho > 0$ : son rayon est infini, et l'égalité d
         statement: r`Pour $x \in \mathbb{R}$, soit $\varphi(x)$ la distance de $x$ à l'entier le plus proche. La fonction
 $$T(x) = \sum_{m=0}^{+\infty}\frac{\varphi(2^mx)}{2^m}$$
 est continue sur $\mathbb{R}$ et n'est dérivable en aucun point.`,
-        proof: r`**Continuité.** La fonction $\varphi$ est continue (elle est même $1$-lipschitzienne), $1$-périodique, et $0 \leq \varphi \leq \frac12$. Donc $\big|2^{-m}\varphi(2^mx)\big| \leq 2^{-m-1}$ pour tout $x$ : la série de fonctions continues converge normalement sur $\mathbb{R}$, et sa somme $T$ est continue.
+        proof: r`:::idee
+On regarde le taux d'accroissement de $T$ entre deux points dyadiques voisins, de part et d'autre de $x$. C'est une somme de $n$ termes égaux à $1$ ou $-1$ : sa parité change avec $n$, donc elle ne peut pas converger.
+:::
 
-**Un lemme.** *Soit $g : \mathbb{R} \to \mathbb{R}$ dérivable en $x$, et $(u_n)$, $(v_n)$ deux suites qui tendent vers $x$, avec $u_n \leq x < v_n$ pour tout $n$. Alors $\dfrac{g(v_n) - g(u_n)}{v_n - u_n} \to g'(x)$.*
+**Étape 1 : continuité.** La fonction $\varphi$ est continue (elle est même $1$-lipschitzienne), $1$-périodique, et $0 \leq \varphi \leq \frac12$. Donc $\big|2^{-m}\varphi(2^mx)\big| \leq 2^{-m-1}$ pour tout $x$ : la série de fonctions continues converge normalement sur $\mathbb{R}$, et sa somme $T$ est continue.
+
+**Étape 2 : un lemme sur la dérivée.** *Soit $g : \mathbb{R} \to \mathbb{R}$ dérivable en $x$, et $(u_n)$, $(v_n)$ deux suites qui tendent vers $x$, avec $u_n \leq x < v_n$ pour tout $n$. Alors $\dfrac{g(v_n) - g(u_n)}{v_n - u_n} \to g'(x)$.*
 On écrit $g(y) = g(x) + (y - x)g'(x) + (y - x)\varepsilon(y)$, avec $\varepsilon(y) \to 0$ quand $y \to x$ et $\varepsilon(x) = 0$. Alors
 $$\left|\frac{g(v_n) - g(u_n)}{v_n - u_n} - g'(x)\right| = \left|\frac{(v_n - x)\varepsilon(v_n) + (x - u_n)\varepsilon(u_n)}{v_n - u_n}\right| \leq \max\big(|\varepsilon(u_n)|, |\varepsilon(v_n)|\big) \to 0,$$
 car $\frac{v_n - x}{v_n - u_n}$ et $\frac{x - u_n}{v_n - u_n}$ sont positifs, de somme $1$.
 
-**Non-dérivabilité.** Soit $x \in \mathbb{R}$. Pour $n \in \mathbb{N}$, soit $k_n$ la partie entière de $2^nx$, et
+**Étape 3 : le taux d'accroissement est un entier.** Soit $x \in \mathbb{R}$. Pour $n \in \mathbb{N}$, soit $k_n$ la partie entière de $2^nx$, et
 $$u_n = \frac{k_n}{2^n} \leq x < v_n = \frac{k_n + 1}{2^n}.$$
 Alors $v_n - u_n = 2^{-n}$, et ces deux suites tendent vers $x$. Étudions le taux
 $$\tau_n = \frac{T(v_n) - T(u_n)}{v_n - u_n} = \sum_{m=0}^{+\infty}\frac{\varphi(2^mv_n) - \varphi(2^mu_n)}{2^m(v_n - u_n)}.$$
@@ -311,7 +574,7 @@ $$\tau_n = \frac{T(v_n) - T(u_n)}{v_n - u_n} = \sum_{m=0}^{+\infty}\frac{\varphi
 
 • *Si $m < n$*, posons $q = n - m \geq 1$. On a $2^mu_n = \frac{k_n}{2^q}$ et $2^mv_n = \frac{k_n + 1}{2^q}$. L'intervalle ouvert délimité par ces deux nombres ne contient aucun multiple de $\frac12$, car $\frac12 = \frac{2^{q-1}}{2^q}$ est un multiple entier de $\frac{1}{2^q}$. Or $\varphi$ est affine, de pente $1$ ou $-1$, sur chaque intervalle $\big[\frac j2 ; \frac{j+1}{2}\big]$ avec $j \in \mathbb{Z}$. Donc $\varphi(2^mv_n) - \varphi(2^mu_n) = \pm2^m(v_n - u_n)$, et le terme d'indice $m$ vaut $1$ ou $-1$.
 
-Ainsi $\tau_n$ est une somme de $n$ termes égaux à $\pm1$ : c'est un **entier de même parité que $n$**. Si $(\tau_n)$ convergeait, cette suite d'entiers serait constante à partir d'un certain rang, alors que sa parité change à chaque étape : c'est impossible. D'après le lemme, $T$ n'est pas dérivable en $x$. $\blacksquare$`,
+**Étape 4 : conclusion.** Ainsi $\tau_n$ est une somme de $n$ termes égaux à $\pm1$ : c'est un **entier de même parité que $n$**. Si $(\tau_n)$ convergeait, cette suite d'entiers serait constante à partir d'un certain rang, alors que sa parité change à chaque étape : c'est impossible. D'après le lemme, $T$ n'est pas dérivable en $x$. $\blacksquare$`,
         tips: [
           r`Dessiner $\varphi$, puis les deux ou trois premières sommes partielles : on voit les pentes $\pm1$ s'ajouter.`,
           r`Attention au lemme : l'encadrement $u_n \leq x < v_n$ est indispensable. Avec deux suites du même côté de $x$, le taux peut ne pas tendre vers $g'(x)$.`,
@@ -342,6 +605,16 @@ Ainsi $\tau_n$ est une somme de $n$ termes égaux à $\pm1$ : c'est un **entier 
       { q: r`Comment calculer $\sum_{n \geq 0}\frac{(-1)^n}{3n + 1}$ ?`, a: r`La série converge (critère des séries alternées). D'après le théorème d'Abel, sa somme est la limite en $1^-$ de $\sum\frac{(-1)^nx^{3n+1}}{3n+1} = \int_0^x\frac{dt}{1 + t^3}$, donc elle vaut $\int_0^1\frac{dt}{1 + t^3} = \frac13\Big(\ln 2 + \frac{\pi}{\sqrt3}\Big)$.` },
       { q: r`La somme d'une série entière peut-elle être bornée sur $]-1 ; 1[$ alors que la série diverge en $1$ et en $-1$ ?`, a: r`Oui : $\sum(-1)^nx^{2n} = \frac{1}{1 + x^2}$ est bornée sur $]-1 ; 1[$, et la série diverge aux deux extrémités.` },
       { q: r`Que donne la formule $C(x) = 1 + xC(x)^2$ pour les nombres de Catalan ? Pourquoi choisir le signe moins dans la solution ?`, a: r`Pour $0 < |x| < \frac14$, $xC^2 - C + 1 = 0$ a deux racines $\frac{1 \pm \sqrt{1 - 4x}}{2x}$. La somme $C$ est continue en $0$ avec $C(0) = 1$, alors que la racine avec le signe plus n'est pas bornée près de $0$. Comme $1 - 4x$ ne s'annule pas pour $|x| < \frac14$, le signe ne change pas sur chaque demi-intervalle.` }
+    ],
+    recap: [
+      r`Uniforme : $\|f_n - f\|_\infty \to 0$. Normale : $\sum\|u_n\|_\infty$ converge. Normale $\Rightarrow$ uniforme $\Rightarrow$ simple, sans réciproque.`,
+      r`Pour dériver une limite : $f_n \to f$ simplement et $f_n' \to g$ **uniformément sur tout segment**.`,
+      r`Dini : sur un compact, suite monotone de fonctions continues, limite simple **continue** $\Rightarrow$ convergence uniforme.`,
+      r`Weierstrass : sur un segment, toute fonction continue est limite uniforme de polynômes.`,
+      r`$R = \sup\{\rho \geq 0 : (a_n\rho^n) \text{ bornée}\}$ ; convergence normale sur tout compact du disque **ouvert**.`,
+      r`Dans le disque ouvert, on dérive et on intègre terme à terme, et $a_n = \frac{f^{(n)}(0)}{n!}$.`,
+      r`Abel : si $\sum a_n$ converge, $\sum a_nx^n \to \sum a_n$ en $1^-$. Réciproque avec $na_n \to 0$ (Tauber).`,
+      r`Catalan : $C(x) = 1 + xC(x)^2$ et $C_n = \frac{1}{n+1}\binom{2n}{n}$.`
     ],
     flashcards: [
       { q: r`Hypothèses du théorème de dérivation d'une suite de fonctions ?`, a: r`$f_n$ de classe $\mathcal{C}^1$, $(f_n)$ converge **simplement**, $(f_n')$ converge **uniformément sur tout segment**. Alors $f' = \lim f_n'$.` },

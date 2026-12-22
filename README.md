@@ -35,7 +35,7 @@ Les fichiers de chaque niveau sont chargés à la demande par `js/dataLoader.js`
 
 ### Chargement par chapitre
 
-Ouvrir un chapitre ne télécharge que ce chapitre (20 à 55 Ko, 60 à 155 Ko au CRPE). `scripts/build_chapters.js` découpe les fichiers de `level-bundles` (générateurs et données), sans toucher aux sources, et écrit le bloc `<script id="chapter-packs">` d'`index.html`. Retour arrière : un niveau retiré de ce bloc est chargé en entier d'après `level-bundles`.
+Ouvrir un chapitre ne télécharge que ce chapitre (15 à 70 Ko, 60 à 190 Ko au CRPE). `scripts/build_chapters.js` découpe les fichiers de `level-bundles` (générateurs et données), sans toucher aux sources, et écrit le bloc `<script id="chapter-packs">` d'`index.html`. Retour arrière : un niveau retiré de ce bloc est chargé en entier d'après `level-bundles`.
 
 | Morceau | Contenu | Chargé |
 | --- | --- | --- |
@@ -155,6 +155,24 @@ Aux exercices de chaque générateur s'ajoutent des formes choisies pour leur ef
 - Ajouter une famille : écrire la méthode dans le fichier du niveau, puis relancer `build_chapters.js`. Le test refuse un chapitre inconnu ou, pour un schéma, sans vérificateur indépendant.
 - Le corrigé affiché peut reprendre l'expression de l'énoncé (`formatSolutionWithInitialExpr`, `js/adaptiveEngine.js`) : jamais une donnée, ni une ligne d'un travail faux.
 
+## Cours et exercices du supérieur
+
+De la L1 à l'agrégation, CRPE, santé, PASS et véto compris, tous les cours suivent le même modèle.
+
+| Élément | Emplacement |
+| --- | --- |
+| Cours de L1, L2, L3, CRPE, santé, PASS et véto | un fichier par chapitre, `js/data/cours/<id>.js`, déclaré dans `level-bundles` après les données du niveau |
+| Fiches du CAPES et cours d'agrégation | `js/data/data_capes.js`, `js/data/data_agreg_XX.js` |
+| Exercices générés supplémentaires | `js/complements<Niveau>.js` : `complement_<chapitre>(palier)`, tirés dans 45 % des cas (`COMPLEMENT_RATE_SUP`) |
+| Contrôle des cours et des corrigés de QCM | `scripts/tests/test_course_format.js` (`--only=<id>`) |
+| Recalcul indépendant des exercices | `scripts/tests/test_complements_sup.js` (`--only=<id>`, `--samples` pour lire un énoncé par famille) et `sup_verify_*.js` |
+
+- **Champs ajoutés aux cours** : `intro`, `prerequis` (`[{ id?, pour }]`, affichés en liens) et `recap` (4 à 9 lignes, « À retenir »). Un cours du supérieur sans `intro` fait échouer le test.
+- **Encadrés** : une ligne `:::type Titre facultatif`, le contenu, une ligne `:::`, jamais imbriqués. Types : `definition`, `theoreme`, `propriete`, `corollaire`, `lemme`, `exemple`, `contre-exemple`, `methode`, `idee`, `remarque`, `attention`, et deux types repliés, `demonstration` et `question`.
+- **Figures** : couleurs `var(--fig-bleu)`, `--fig-rouge`, `--fig-vert`, `--fig-violet`, `--fig-orange`, qui ne changent pas avec les thèmes saisonniers ; classe `geo-svg-figure` et `aria-label` complet.
+- **Formes communes** (`js/generatorsCore.js`) : `_orderQuestion` (étapes à remettre dans l'ordre) et `_multiQuestion` (plusieurs propositions justes, réponse en lettres, `answerType: 'lettres'`).
+- **QCM** : les choix sont mélangés à l'affichage. Un corrigé, un indice ou une explication reprend le contenu d'un choix, jamais son rang (« la deuxième est fausse »).
+
 ## Agrégation
 
 Le niveau `agreg` prépare les deux concours. Un chapitre a `scope: 'both'` ou `'externe'` ; dans un chapitre commun, ce qui est propre à l'externe porte aussi `scope: 'externe'` ou la mention « (externe) ». Les familles d'exercices hors du programme de l'interne sont listées dans `EXTERNE` (`js/agregGenerators.js`), qui ajoute la mention à l'énoncé.
@@ -183,13 +201,13 @@ Les identifiants de chapitre figurent dans les liens, les QR codes imprimés et 
 | Première, maths hors spécialité | `1tc` | `1TC1`… | `data_1tc`, `ds_bank_1tc` | `premiere-tronc-commun` |
 | Première technologique | `1techno` | `1T1`… ; `1T8` : série STD2A | `data_1techno`, `ds_bank_1techno`, `data_1T8` | `premiere-technologique` |
 | Terminale | `tale` | `TA1`, `TG1`… ; `TX` : maths expertes ; `TC` : maths complémentaires | `data_terminale`, `flashcards_tale`, `ds_bank_tale`, `data_complementaires` | `terminale` |
-| Licence 1 à 3 | `L1`, `L2`, `L3` | `L1-LOG`, `L2-DET`… | `data_l1`, `ds_bank_l1`, `data_proofs`… | `l1`, `l2`, `l3` |
+| Licence 1 à 3 | `L1`, `L2`, `L3` | `L1-LOG`, `L2-DET`… | `cours/L1-LOG`…, `data_l1` (exercices, fiches), `ds_bank_l1`, `data_proofs`… | `l1`, `l2`, `l3` |
 | CAPES | `capes` | `capes-01`, `capes-oral2`, `capes-oral2-cas` | `data_capes`, `ds_bank_capes`, `data_proofs` | `capes` |
 | Agrégation | `agreg` | `agreg-01`… | `chapters_agreg`, `data_agreg_01` à `_27`, `agreg_lecons` | `agregation` |
-| CRPE | `crpe` | `crpe-01`… | `chapters_crpe`, `data_crpe`, `exercises_crpe` | `professeur-des-ecoles` |
-| Prépa santé | `sante` | `sante-01`… | `chapters_sante`, `data_sante`, `exercises_sante` | `prepa-sante` |
-| PASS / L.AS | `pass` | `pass-01`… | `chapters_sante`, `data_pass`, `exercises_pass` | `pass-las` |
-| Véto (BCPST) | `veto` | `veto-01`… | `chapters_veto`, `data_veto`, `exercises_veto`, `exercises_veto_b` | `veto-bcpst` |
+| CRPE | `crpe` | `crpe-01`… | `chapters_crpe`, `cours/crpe-XX`, `exercises_crpe`, `ds_bank_crpe` | `professeur-des-ecoles` |
+| Prépa santé | `sante` | `sante-01`… | `chapters_sante`, `cours/sante-XX`, `exercises_sante`, `ds_bank_sante` | `prepa-sante` |
+| PASS / L.AS | `pass` | `pass-01`… | `chapters_sante`, `cours/pass-XX`, `exercises_pass`, `ds_bank_pass` | `pass-las` |
+| Véto (BCPST) | `veto` | `veto-01`… | `chapters_veto`, `cours/veto-XX`, `exercises_veto`, `exercises_veto_b`, `ds_bank_veto` | `veto-bcpst` |
 
 ## Format des données
 
@@ -198,15 +216,15 @@ Des littéraux JavaScript assignés à des variables globales, sans compilation.
 | Objet | Champs |
 | --- | --- |
 | Chapitre (`MATHS_CHAPTERS`) | `id`, `level`, `domain`, `domainName`, `folder`, `num`, `title`, `shortTitle`, `icon`, `badge`, `color`, `description`, `skills`, `complement?` |
-| Cours (`MATHS_COURSES`) | `title`, `objectives`, `keyPoints[{title, content}]`, `methods[{title, example, steps}]`, `traps`, `flashcards[{q, a}]`, `domain?`, `level?` ; agrégation : `scope?`, `developments?[{title, lessons, statement, proof, tips}]`, `trueFalse?`, `juryQuestions?`, `lessonIndex?` |
+| Cours (`MATHS_COURSES`) | `title`, `objectives`, `intro?`, `prerequis?[{id?, pour}]`, `recap?`, `keyPoints[{title, content}]`, `methods[{title, example, steps}]`, `traps`, `flashcards[{q, a}]`, `domain?`, `level?` ; agrégation : `scope?`, `developments?[{title, lessons, statement, proof, tips}]`, `trueFalse?`, `juryQuestions?`, `lessonIndex?` |
 | Exercice (`MATHS_EXERCISES`) | `id`, `tier`, `title`, `statement`, `type`, `hint1`, `solution`, `answer?`, `hint2?`, `skill?`, `chapterId?`, `options?`, `correctIndex?`, `placeholder?`, `explanations?`, `acceptedAnswers?`, `answerType?`, `steps?` |
 | Fiche (`MATHS_WORKSHEETS`) | `id`, `filename`, `title`, `statement`, `solution`, `type?` |
-| Leçon de CAPES (`CAPES_LESSONS`) | `id`, `num`, `title`, `domain`, `level`, `prerequisites`, `plan[{part, content}]`, `keyTheorem{title, statement, proof}`, `developments`, `juryTips`, `complement?` |
+| Leçon de CAPES (`CAPES_LESSONS`) | `id`, `num`, `title`, `domain`, `level`, `prerequisites`, `intro?`, `prerequis?`, `recap?`, `plan[{part, content}]`, `keyTheorem{title, statement, proof}`, `developments`, `juryTips`, `complement?` |
 | DS (`MATHS_DS_BANK`) | `id` préfixé par le chapitre, `title`, `difficulty` (1 à 4), `points` (2 à 10), `statement`, `solution`, `calculator?` |
 | Problème de brevet (`MATHS_BREVET_PROBLEMS`) | `id`, `theme`, `points`, `title`, `statement`, `solution` |
 | Flashcard supplémentaire (`MATHS_EXTRA_FLASHCARDS`) | `q`, `a` |
 
-Une nouvelle banque de DS suit un format unique : un objet indenté par exercice, comme `ds_bank_4eme.js`. Quand un contenu très long est modifié, le découper en paragraphes.
+Une nouvelle banque de DS suit un format unique : un objet indenté par exercice, comme `ds_bank_4eme.js`. Quand un contenu très long est modifié, le découper en paragraphes. Le CRPE, la prépa santé, le PASS et le véto ont cinq exercices par chapitre : le « DS type » y alterne un DS rédigé et un DS de questions tirées au sort (`createDsTypeSheet`).
 
 ## Conventions
 

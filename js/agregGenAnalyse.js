@@ -248,7 +248,7 @@
             `$${F(n, d)}$`, [`$${F(n, A)}$`, `$${F(c, d)}$`, `$${F(n, A + B)}$`, `$${F(2 * n, d)}$`],
             r`Posez $z = e^{i\theta}$ et ramenez-vous au cercle unité.`,
             r`Le dénominateur devient un trinôme du second degré en $z$, dont une seule racine est de module inférieur à $1$. Son discriminant fait apparaître $\sqrt{${A}^2 - ${B}^2} = ${H}$.`,
-            r`Par translation de $\theta$, on se ramène à $${A} + ${B}\cos\theta$. Avec $z = e^{i\theta}$, l'intégrale est $\displaystyle\int_{|z| = 1}\frac{${2 * c}\,dz}{i(${B}z^2 + ${2 * A}z + ${B})}$. Les racines du trinôme sont $\frac{-${A} \pm ${H}}{${B}}$, de produit $1$ : seule $\frac{-${A} + ${H}}{${B}}$ est dans le disque unité, et le résidu y vaut $\frac{${2 * c}}{i \times 2 \times ${H}}$. L'intégrale vaut $2i\pi \times \frac{${c}}{${H}i} = ${P(n, d)}$.`, inp(n, d));
+            (s > 0 && fn === r`\cos` ? '' : r`Par translation de $\theta$, on se ramène à $${A} + ${B}\cos\theta$. `) + r`Avec $z = e^{i\theta}$, l'intégrale est $\displaystyle\int_{|z| = 1}\frac{${2 * c}\,dz}{i(${B}z^2 + ${2 * A}z + ${B})}$. Les racines du trinôme sont $\frac{-${A} \pm ${H}}{${B}}$, de produit $1$ : seule $\frac{-${A} + ${H}}{${B}}$ est dans le disque unité, et le résidu y vaut $\frac{${2 * c}}{i \times 2 \times ${H}}$. L'intégrale vaut $2i\pi \times \frac{${c}}{${H}i} = ${P(n, d)}$.`, inp(n, d));
         },
         /** Rouché : un terme domine sur |z| = rho */
         rouche() {

@@ -49,7 +49,7 @@ Object.assign(window.MathsApp, {
         ${this.renderCourseIntro(capesLesson)}
 
         <div class="course-card">
-          <h3>${isOral2 ? '📋 2. Proposition de Plan & Synthèse Thématique' : '📋 2. Proposition de Plan en 3 Parties (Exposé au tableau)'}</h3>
+          <h3>${isOral2 ? '📋 2. Proposition de Plan & Synthèse Thématique' : '📋 2. Plan détaillé (exposé au tableau)'}</h3>
           <div class="course-card-body" style="display:flex; flex-direction:column; gap:1rem;">
             ${(capesLesson.plan || []).map(p => `
               <div style="background:var(--bg-subtle, #f8fafc); border-left:4px solid ${themeColor}; padding:0.9rem 1.1rem; border-radius:0 8px 8px 0;">
@@ -260,7 +260,7 @@ Object.assign(window.MathsApp, {
 
     html += `
       <div class="course-cta-box">
-        <p>Prêt à tester ta compréhension à ton niveau ?</p>
+        <p>Place aux exercices, en quatre paliers progressifs.</p>
         <button class="btn-primary" data-click="MathsApp.switchTab" data-args='["train"]'>Lancer l'entraînement adaptatif 🎯</button>
       </div>
       <div class="course-print-footer print-only">

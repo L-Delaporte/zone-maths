@@ -9,7 +9,7 @@
  * chaque université fixe le contenu et les modalités de ses épreuves. Les chapitres ci-dessous regroupent
  * les notions communément enseignées (biostatistiques, outils mathématiques de la biophysique).
  *
- * Contenus : js/data/data_sante.js et js/data/data_pass.js (cours), js/data/exercises_sante.js et
+ * Contenus : js/data/cours/sante-XX.js et pass-XX.js (cours), js/data/exercises_sante.js et
  * js/data/exercises_pass.js (banques), js/santeGenerators.js (exercices aléatoires, chargés à la demande).
  */
 (function () {

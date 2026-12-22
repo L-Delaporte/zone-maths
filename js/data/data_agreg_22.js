@@ -9,69 +9,197 @@
   const id = 'agreg-22';
   const PY = (...lines) => '\n\n```python\n' + lines.join('\n') + '\n```\n\n';
 
-  const FIG_NEWTON = '<svg viewBox="0 0 320 180" role="img" aria-label="Méthode de Newton pour une fonction croissante et convexe : la tangente au point d\'abscisse x0 coupe l\'axe en x1, plus proche du zéro a, puis la tangente en x1 donne x2" style="max-width:360px;width:100%;height:auto" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="20" y1="140" x2="305" y2="140"/><path d="M72 158.5 Q160 139.1 248 13.3" stroke-width="2.2"/><line x1="240" y1="24.5" x2="156" y2="140"/><line x1="156" y1="115.7" x2="125.6" y2="140"/><line x1="240" y1="24.5" x2="240" y2="140" stroke-dasharray="4 4"/><line x1="156" y1="115.7" x2="156" y2="140" stroke-dasharray="4 4"/><g fill="currentColor" stroke="none" font-size="13"><circle cx="240" cy="24.5" r="3"/><circle cx="156" cy="115.7" r="3"/><circle cx="120" cy="140" r="3"/><text x="234" y="157">x0</text><text x="150" y="157">x1</text><text x="127" y="157">x2</text><text x="108" y="135">a</text></g></svg>';
+  const FIG_NEWTON = '<svg class="geo-svg-figure" viewBox="0 0 320 180" role="img" aria-label="Méthode de Newton pour une fonction croissante et convexe : la tangente au point d\'abscisse x0 coupe l\'axe en x1, plus proche du zéro a, puis la tangente en x1 donne x2" style="max-width:360px;width:100%;height:auto" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="20" y1="140" x2="305" y2="140"/><path d="M72 158.5 Q160 139.1 248 13.3" stroke-width="2.2"/><line x1="240" y1="24.5" x2="156" y2="140"/><line x1="156" y1="115.7" x2="125.6" y2="140"/><line x1="240" y1="24.5" x2="240" y2="140" stroke-dasharray="4 4"/><line x1="156" y1="115.7" x2="156" y2="140" stroke-dasharray="4 4"/><g fill="currentColor" stroke="none" font-size="13"><circle cx="240" cy="24.5" r="3"/><circle cx="156" cy="115.7" r="3"/><circle cx="120" cy="140" r="3"/><text x="234" y="157">x0</text><text x="150" y="157">x1</text><text x="127" y="157">x2</text><text x="108" y="135">a</text></g></svg>';
 
   const COURSE = {
     title: 'AG-22 : Méthodes numériques',
     domain: 'Probabilités et méthodes numériques',
     scope: 'both',
+    intro: r`Résoudre un grand système, trouver un zéro, calculer une intégrale, suivre une solution d'équation différentielle : dans la pratique, on construit une **suite d'approximations** et l'on contrôle l'erreur.
+
+**Trois questions guident tout le chapitre :** la méthode converge-t-elle ? à quelle vitesse ? comment garantir l'erreur sans connaître la solution ? Le théorème du point fixe et la formule de Taylor répondent à presque toutes. Les parties 2 et 3 concernent l'externe ; la partie 11 traite des algorithmes et de la récursivité, au programme de l'interne.`,
+    prerequis: [
+      { id: 'L3-NUM', pour: r`conditionnement, factorisations LU et de Cholesky` },
+      { id: 'agreg-02', pour: r`réduction, rayon spectral` },
+      { id: 'agreg-12', pour: r`théorème du point fixe` },
+      { id: 'agreg-15', pour: r`différentielle, gradient, formule de Taylor` },
+      { id: 'agreg-16', pour: r`théorème de Cauchy-Lipschitz` }
+    ],
     objectives: [
       r`Relier normes subordonnées, rayon spectral et convergence des suites $x_{k+1} = Bx_k + c$.`,
       r`Étudier les méthodes de Jacobi, de Gauss-Seidel, de la puissance et du gradient à pas constant.`,
       r`Démontrer la convergence quadratique de la méthode de Newton et estimer une erreur.`,
       r`Majorer l'erreur d'interpolation de Lagrange et l'erreur des formules de quadrature usuelles.`,
-      r`Analyser la consistance, la stabilité et la convergence du schéma d'Euler explicite.`
+      r`Analyser la consistance, la stabilité et la convergence du schéma d'Euler explicite.`,
+      r`Écrire un algorithme récursif, prouver qu'il termine et qu'il est correct, et compter ses opérations.`
     ],
     keyPoints: [
       {
         title: '1. Normes subordonnées et rayon spectral',
-        content: r`Soit $K = \mathbb{R}$ ou $\mathbb{C}$ et $\|\cdot\|$ une norme sur $K^n$. La **norme subordonnée** est $\|A\| = \sup_{x \neq 0} \frac{\|Ax\|}{\|x\|}$. Elle vérifie $\|AB\| \leq \|A\|\,\|B\|$ et $\|I_n\| = 1$.
+        content: r`Soit $K = \mathbb{R}$ ou $\mathbb{C}$ et $\|\cdot\|$ une norme sur $K^n$.
+
+:::definition Norme subordonnée, rayon spectral
+• La **norme subordonnée** est $\|A\| = \sup_{x \neq 0} \frac{\|Ax\|}{\|x\|}$. Elle vérifie $\|AB\| \leq \|A\|\,\|B\|$ et $\|I_n\| = 1$.
+• Le **rayon spectral** $\rho(A)$ est le plus grand module d'une valeur propre **complexe** de $A$.
+:::
+
+:::propriete Normes usuelles
 • $\|A\|_\infty = \max_i \sum_j |a_{ij}|$ (lignes) et $\|A\|_1 = \max_j \sum_i |a_{ij}|$ (colonnes).
 • $\|A\|_2 = \sqrt{\rho(A^*A)}$. Si $A$ est symétrique réelle, $\|A\|_2 = \rho(A)$.
-Le **rayon spectral** $\rho(A)$ est le plus grand module d'une valeur propre **complexe** de $A$. Pour toute norme subordonnée, $\rho(A) \leq \|A\|$. Réciproquement, pour tout $\varepsilon > 0$, il existe une norme subordonnée, qui dépend de $A$ et de $\varepsilon$, telle que $\|A\| \leq \rho(A) + \varepsilon$.
-**Théorème.** Sont équivalents : $\rho(A) < 1$ ; $A^k \to 0$ ; $A^kx \to 0$ pour tout $x$ ; il existe une norme subordonnée telle que $\|A\| < 1$. De plus, $\|A^k\|^{1/k} \to \rho(A)$ pour toute norme.
-Attention : pour $n \geq 2$, $\rho$ n'est pas une norme, et $\rho(A) < 1$ n'entraîne pas $\|A\| < 1$ pour une norme fixée à l'avance.`
+:::
+
+:::theoreme Rayon spectral et normes
+• Pour toute norme subordonnée, $\rho(A) \leq \|A\|$.
+• Pour tout $\varepsilon > 0$, il existe une norme subordonnée, qui dépend de $A$ et de $\varepsilon$, telle que $\|A\| \leq \rho(A) + \varepsilon$.
+:::
+
+:::theoreme Puissances d'une matrice
+Sont équivalents : $\rho(A) < 1$ ; $A^k \to 0$ ; $A^kx \to 0$ pour tout $x$ ; il existe une norme subordonnée telle que $\|A\| < 1$.
+
+De plus, $\|A^k\|^{1/k} \to \rho(A)$ pour toute norme.
+:::
+
+:::contre-exemple $\rho(A) < 1$ n'entraîne pas $\|A\| < 1$
+Pour $A = \begin{pmatrix} \frac12 & 10 \\ 0 & \frac12 \end{pmatrix}$, $\rho(A) = \frac12$, mais $\|A\|_\infty = 10{,}5$. Les puissances de $A$ tendent vers $0$, après avoir commencé par rester grandes.
+:::
+
+:::question Pourquoi $\rho$ n'est-il pas une norme pour $n \geq 2$ ?
+$\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$ n'est pas nulle, mais son rayon spectral est nul.
+:::`
       },
       {
         title: '2. Conditionnement et valeurs singulières',
         scope: 'externe',
-        content: r`Le **conditionnement** de $A \in GL_n(K)$ pour une norme subordonnée est $\operatorname{cond}(A) = \|A\|\,\|A^{-1}\| \geq 1$.
-**Théorème.** Soit $Ax = b$ avec $b \neq 0$.
+        content: r`:::definition Conditionnement
+Pour $A \in GL_n(K)$ et une norme subordonnée, $\operatorname{cond}(A) = \|A\|\,\|A^{-1}\| \geq 1$.
+:::
+
+Il mesure la sensibilité de la solution d'un système aux erreurs sur les données.
+
+:::theoreme Majoration des erreurs
+Soit $Ax = b$ avec $b \neq 0$.
 • Si $A(x + \delta x) = b + \delta b$, alors $\dfrac{\|\delta x\|}{\|x\|} \leq \operatorname{cond}(A)\, \dfrac{\|\delta b\|}{\|b\|}$. Pour chaque $A$, l'égalité est atteinte pour certains $b$ et $\delta b$ non nuls.
 • Si $(A + \delta A)(x + \delta x) = b$ et $x + \delta x \neq 0$, alors $\dfrac{\|\delta x\|}{\|x + \delta x\|} \leq \operatorname{cond}(A)\, \dfrac{\|\delta A\|}{\|A\|}$.
-**Exemple.** Pour $A = \begin{pmatrix} 1 & 1 \\ 1 & 1{,}0001 \end{pmatrix}$, le second membre $(2 ; 2{,}0001)$ donne $x = (1 ; 1)$ et $(2 ; 2{,}0002)$ donne $x = (0 ; 2)$. Ici $\operatorname{cond}_\infty(A) \approx 40\,004$.
-**Décomposition en valeurs singulières.** Toute matrice réelle de taille $m \times n$ s'écrit $A = U\Sigma V^{\mathsf T}$, avec $U$ et $V$ orthogonales et $\Sigma$ « diagonale » de coefficients $\sigma_1 \geq \sigma_2 \geq \cdots \geq 0$, racines carrées des valeurs propres de $A^{\mathsf T}A$. On a $\|A\|_2 = \sigma_1$ et, si $A$ est inversible, $\operatorname{cond}_2(A) = \sigma_1/\sigma_n$. Pour $A$ symétrique inversible, $\operatorname{cond}_2(A) = \max|\lambda_i| / \min|\lambda_i|$ ; pour $A$ orthogonale, $\operatorname{cond}_2(A) = 1$.
-Comme $\operatorname{cond}(\alpha A) = \operatorname{cond}(A)$ pour $\alpha \neq 0$, le déterminant ne mesure pas le conditionnement.`
+:::
+
+:::demonstration du premier point
+1. $A\,\delta x = \delta b$, donc $\delta x = A^{-1}\delta b$ et $\|\delta x\| \leq \|A^{-1}\|\,\|\delta b\|$.
+2. $b = Ax$ donne $\|b\| \leq \|A\|\,\|x\|$, donc $\frac{1}{\|x\|} \leq \frac{\|A\|}{\|b\|}$.
+3. On multiplie les deux inégalités.
+:::
+
+:::exemple Un système très sensible
+Pour $A = \begin{pmatrix} 1 & 1 \\ 1 & 1{,}0001 \end{pmatrix}$, le second membre $(2 ; 2{,}0001)$ donne $x = (1 ; 1)$, et $(2 ; 2{,}0002)$ donne $x = (0 ; 2)$. Ici $\operatorname{cond}_\infty(A) \approx 40\,004$.
+:::
+
+:::theoreme Décomposition en valeurs singulières
+Toute matrice réelle de taille $m \times n$ s'écrit $A = U\Sigma V^{\mathsf T}$, avec $U$ et $V$ orthogonales et $\Sigma$ « diagonale » de coefficients $\sigma_1 \geq \sigma_2 \geq \cdots \geq 0$, racines carrées des valeurs propres de $A^{\mathsf T}A$.
+
+On a $\|A\|_2 = \sigma_1$ et, si $A$ est inversible, $\operatorname{cond}_2(A) = \sigma_1/\sigma_n$.
+:::
+
+:::propriete Cas particuliers
+$A$ symétrique inversible : $\operatorname{cond}_2(A) = \max|\lambda_i| / \min|\lambda_i|$. $A$ orthogonale : $\operatorname{cond}_2(A) = 1$.
+:::
+
+:::attention
+$\operatorname{cond}(\alpha A) = \operatorname{cond}(A)$ pour $\alpha \neq 0$ : le déterminant ne mesure pas le conditionnement. Par exemple, $10^{-3}I_n$ a un déterminant minuscule et un conditionnement égal à $1$.
+:::`
       },
       {
         title: '3. Pivot de Gauss, décomposition LU, disques de Gershgorin',
         scope: 'externe',
-        content: r`**Théorème.** Soit $A \in GL_n(K)$. Il existe $L$ triangulaire inférieure à diagonale unité et $U$ triangulaire supérieure telles que $A = LU$ si et seulement si tous les mineurs principaux dominants $\Delta_k = \det (a_{ij})_{i,j \leq k}$ sont non nuls. Le couple est alors unique, et $u_{kk} = \Delta_k / \Delta_{k-1}$ (avec $\Delta_0 = 1$).
+        content: r`:::theoreme Décomposition LU
+Soit $A \in GL_n(K)$. Il existe $L$ triangulaire inférieure à diagonale unité et $U$ triangulaire supérieure telles que $A = LU$ si et seulement si tous les mineurs principaux dominants $\Delta_k = \det (a_{ij})_{i,j \leq k}$ sont non nuls.
+
+Le couple est alors unique, et $u_{kk} = \Delta_k / \Delta_{k-1}$ (avec $\Delta_0 = 1$).
+:::
+
+:::exemple
+$\begin{pmatrix} 2 & 1 \\ 4 & 5 \end{pmatrix} = \begin{pmatrix} 1 & 0 \\ 2 & 1 \end{pmatrix}\begin{pmatrix} 2 & 1 \\ 0 & 3 \end{pmatrix}$. On vérifie $u_{22} = \frac{\Delta_2}{\Delta_1} = \frac62 = 3$.
+:::
+
+:::contre-exemple
+$\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ est inversible, mais $\Delta_1 = 0$ : pas de décomposition LU. Il faut échanger les lignes.
+:::
+
+:::propriete Variantes
 • Pour toute $A \in GL_n(K)$, il existe une matrice de permutation $P$ telle que $PA = LU$ (échanges de lignes).
 • Une matrice symétrique définie positive s'écrit de façon unique $A = BB^{\mathsf T}$ avec $B$ triangulaire inférieure à diagonale strictement positive (**Cholesky**).
-• Coût : la factorisation LU demande environ $\frac{2}{3}n^3$ opérations, Cholesky $\frac{1}{3}n^3$, puis chaque résolution de deux systèmes triangulaires environ $2n^2$. Choisir pour pivot le plus grand coefficient disponible en module limite la propagation des erreurs d'arrondi.
-**Théorème de Hadamard.** Une matrice à diagonale **strictement** dominante, c'est-à-dire telle que $|a_{ii}| > \sum_{j \neq i} |a_{ij}|$ pour tout $i$, est inversible. Ses sous-matrices principales dominantes ont la même propriété, donc elle admet une décomposition LU sans échange.
-**Théorème de Gershgorin.** Toute valeur propre de $A \in \mathcal{M}_n(\mathbb{C})$ appartient à la réunion des disques fermés $D_i$ de centre $a_{ii}$ et de rayon $\sum_{j \neq i} |a_{ij}|$. Si la réunion de $p$ disques est disjointe de celle des $n - p$ autres, elle contient exactement $p$ valeurs propres, comptées avec multiplicité.`
+:::
+
+| Opération | Coût, à l'ordre dominant |
+|:---|:---|
+| Factorisation LU | $\frac{2}{3}n^3$ |
+| Factorisation de Cholesky | $\frac{1}{3}n^3$ |
+| Deux systèmes triangulaires | $2n^2$ |
+
+Choisir pour pivot le plus grand coefficient disponible en module limite la propagation des erreurs d'arrondi.
+
+:::theoreme Théorème de Hadamard
+Une matrice à diagonale **strictement** dominante, c'est-à-dire telle que $|a_{ii}| > \sum_{j \neq i} |a_{ij}|$ pour tout $i$, est inversible. Ses sous-matrices principales dominantes ont la même propriété, donc elle admet une décomposition LU sans échange.
+:::
+
+:::theoreme Théorème de Gershgorin
+Toute valeur propre de $A \in \mathcal{M}_n(\mathbb{C})$ appartient à la réunion des disques fermés $D_i$ de centre $a_{ii}$ et de rayon $\sum_{j \neq i} |a_{ij}|$.
+
+Si la réunion de $p$ disques est disjointe de celle des $n - p$ autres, elle contient exactement $p$ valeurs propres, comptées avec multiplicité.
+:::`
       },
       {
         title: '4. Méthodes itératives pour les systèmes linéaires',
-        content: r`On écrit $A = M - N$ avec $M$ inversible et facile à inverser, puis $Mx_{k+1} = Nx_k + b$. Avec $B = M^{-1}N$ et $Ax = b$, l'erreur vérifie $x_k - x = B^k(x_0 - x)$.
-**Théorème.** On suppose $A$ inversible. La suite $(x_k)$ converge vers $A^{-1}b$ pour tout $x_0$ si et seulement si $\rho(B) < 1$.
+        content: r`:::idee
+On écrit $A = M - N$ avec $M$ inversible et facile à inverser, puis $Mx_{k+1} = Nx_k + b$. Avec $B = M^{-1}N$ et $Ax = b$, l'erreur vérifie $x_k - x = B^k(x_0 - x)$ : tout dépend des puissances de $B$.
+:::
+
+:::theoreme Convergence
+On suppose $A$ inversible. La suite $(x_k)$ converge vers $A^{-1}b$ pour tout $x_0$ si et seulement si $\rho(B) < 1$.
+:::
+
 On note $D$ la diagonale de $A$, supposée sans coefficient nul, et $A = D - E - F$, où $-E$ et $-F$ sont les parties strictement inférieure et strictement supérieure.
+
+:::definition Deux méthodes
 • **Jacobi** : $M = D$. Les composantes se calculent indépendamment les unes des autres.
 • **Gauss-Seidel** : $M = D - E$. Chaque composante calculée sert aussitôt.
-**Conditions suffisantes.** Si $A$ est à diagonale strictement dominante, les deux méthodes convergent. Si $A$ est symétrique définie positive, Gauss-Seidel converge ; Jacobi peut diverger. Si $A$ est tridiagonale, $\rho(B_{GS}) = \rho(B_J)^2$ : quand elles convergent avec $\rho(B_J) > 0$, Gauss-Seidel est asymptotiquement deux fois plus rapide.
+:::
+
+:::exemple Une itération de chaque
+Système $4x + y = 6$, $x + 3y = 7$, de solution $(1 ; 2)$, avec $x_0 = y_0 = 0$.
+• Jacobi : $x_1 = \frac64 = 1{,}5$ et $y_1 = \frac73 \approx 2{,}33$.
+• Gauss-Seidel : $x_1 = 1{,}5$, puis $y_1 = \frac{7 - 1{,}5}{3} \approx 1{,}83$, déjà plus proche de $2$.
+:::
+
+:::propriete Conditions suffisantes
+• $A$ à **diagonale strictement dominante** : les deux méthodes convergent.
+• $A$ **symétrique définie positive** : Gauss-Seidel converge ; Jacobi peut diverger.
+• $A$ **tridiagonale** : $\rho(B_{GS}) = \rho(B_J)^2$. Quand elles convergent avec $\rho(B_J) > 0$, Gauss-Seidel est asymptotiquement deux fois plus rapide.
+:::
+
 **Vitesse.** Il faut environ $-1/\log_{10} \rho(B)$ itérations pour gagner un chiffre. Pour une matrice pleine, une itération coûte environ $2n^2$ opérations ; pour une matrice creuse, bien moins.
-**À l'interne**, ces méthodes et le rayon spectral ne sont pas cités par le programme : on les présente comme une application du théorème du point fixe.`
+
+:::remarque À l'interne
+Ces méthodes et le rayon spectral ne sont pas cités par le programme : on les présente comme une application du théorème du point fixe.
+:::`
       },
       {
         title: r`5. Éléments propres : méthode de la puissance`,
         content: r`On ne calcule pas les valeurs propres par le polynôme caractéristique : ses racines sont très sensibles aux erreurs sur les coefficients, et il n'existe pas de formule générale par radicaux à partir du degré $5$. On utilise des méthodes itératives.
-**Méthode de la puissance.** $x_{k+1} = \dfrac{Ax_k}{\|Ax_k\|}$, avec $\mu_k = \langle Ax_k, x_k \rangle$ si $\|x_k\|_2 = 1$. Si $A$ a une unique valeur propre $\lambda_1$ de module maximal, simple, et si $x_0$ a une composante non nulle sur la droite propre, la direction de $x_k$ tend vers cette droite. Pour $A$ diagonalisable, l'erreur est en $|\lambda_2/\lambda_1|^k$.
+
+:::methode Méthode de la puissance
+$x_{k+1} = \dfrac{Ax_k}{\|Ax_k\|}$, avec $\mu_k = \langle Ax_k, x_k \rangle$ si $\|x_k\|_2 = 1$.
+:::
+
+:::theoreme Convergence
+Si $A$ a une unique valeur propre $\lambda_1$ de module maximal, simple, et si $x_0$ a une composante non nulle sur la droite propre, la direction de $x_k$ tend vers cette droite. Pour $A$ diagonalisable, l'erreur est en $|\lambda_2/\lambda_1|^k$.
+:::
+
+:::propriete Variantes
 • **Puissance inverse** : on applique la méthode à $A^{-1}$, en résolvant $Ax_{k+1} = x_k$ avec une factorisation calculée une seule fois. On obtient la valeur propre de plus petit module.
 • **Décalage** : appliquée à $A - \mu I_n$, la puissance inverse donne la valeur propre la plus proche de $\mu$.
 • **Déflation** (matrice symétrique) : $A - \lambda_1 e_1 e_1^{\mathsf T}$, avec $\|e_1\|_2 = 1$, a les mêmes éléments propres que $A$, sauf $\lambda_1$ remplacée par $0$.
-**À l'interne**, la méthode n'est pas citée par le programme ; le cas symétrique (développement 2) n'utilise que le théorème spectral.` + PY(
+:::
+
+**Exemple.** Une matrice symétrique de valeurs propres $1$, $2$ et $4$ :` + PY(
           'import numpy as np',
           '',
           'A = np.array([[2., 1, 0], [1, 3, 1], [0, 1, 2]])   # valeurs propres 1, 2 et 4',
@@ -80,70 +208,230 @@ On note $D$ la diagonale de $A$, supposée sans coefficient nul, et $A = D - E -
           '    x = A @ x',
           '    x /= np.linalg.norm(x)          # normalisation : évite les dépassements',
           '    mu = x @ A @ x                  # quotient de Rayleigh',
-          '    print(k, mu, 4 - mu)            # écart divisé par 4 environ à chaque étape') + r`Les écarts affichés sont environ $1$, $0{,}33$, $0{,}091$, $0{,}023$, $0{,}0058$ et $0{,}0015$.`
+          '    print(k, mu, 4 - mu)            # écart divisé par 4 environ à chaque étape') + r`Les écarts affichés sont environ $1$, $0{,}33$, $0{,}091$, $0{,}023$, $0{,}0058$ et $0{,}0015$.
+
+:::contre-exemple Deux valeurs propres de même module
+Pour $A = \operatorname{diag}(1, -1)$ et $x_0 = \frac{1}{\sqrt 2}(1 ; 1)$, la suite alterne entre deux vecteurs et ne converge pas.
+:::
+
+:::remarque À l'interne
+La méthode n'est pas citée par le programme ; le cas symétrique (développement 2) n'utilise que le théorème spectral.
+:::`
       },
       {
         title: r`6. Équations $f(x) = 0$ : dichotomie, point fixe, Newton`,
-        content: r`Une suite $(x_k)$ de limite $a$, avec $x_k \neq a$, converge **à l'ordre au moins $p$** ($p > 1$) si $|x_{k+1} - a| \leq C|x_k - a|^p$, et **linéairement** si $|x_{k+1} - a| \leq q|x_k - a|$ avec $q < 1$, à partir d'un certain rang.
-• **Dichotomie.** Si $f$ est continue sur $[c ; d]$ et $f(c)f(d) < 0$, on obtient des intervalles emboîtés de longueur $\frac{d - c}{2^k}$ contenant tous un même zéro. Méthode sûre, linéaire, limitée à la dimension $1$.
-• **Point fixe (Picard).** Si $g$ est une contraction de rapport $q < 1$ d'une partie fermée non vide d'un espace de Banach dans elle-même, elle a un unique point fixe $a$ et $\|x_k - a\| \leq \dfrac{q^k}{1 - q}\|x_1 - x_0\|$. Si $g$ est $\mathcal{C}^1$ sur $\mathbb{R}$, un point fixe $a$ est attractif si $|g'(a)| < 1$, répulsif si $|g'(a)| > 1$ ; on ne conclut pas si $|g'(a)| = 1$.
-• **Newton.** $x_{k+1} = x_k - \dfrac{f(x_k)}{f'(x_k)}$ : on remplace la courbe par sa tangente. La convergence est quadratique près d'un zéro **simple** ; près d'un zéro d'ordre $m \geq 2$, elle n'est que linéaire, de rapport $1 - \frac{1}{m}$.
+        content: r`:::definition Vitesse de convergence
+Une suite $(x_k)$ de limite $a$, avec $x_k \neq a$, converge à partir d'un certain rang :
+• **linéairement** si $|x_{k+1} - a| \leq q|x_k - a|$ avec $q < 1$ ;
+• **à l'ordre au moins $p$** ($p > 1$) si $|x_{k+1} - a| \leq C|x_k - a|^p$.
+:::
+
+:::methode Dichotomie
+Si $f$ est continue sur $[c ; d]$ et $f(c)f(d) < 0$, on obtient des intervalles emboîtés de longueur $\frac{d - c}{2^k}$ contenant tous un même zéro. Méthode sûre, linéaire, limitée à la dimension $1$.
+:::
+
+:::theoreme Point fixe (Picard)
+Si $g$ est une contraction de rapport $q < 1$ d'une partie fermée non vide d'un espace de Banach dans elle-même, elle a un unique point fixe $a$, et la suite $x_{k+1} = g(x_k)$ vérifie $\|x_k - a\| \leq \dfrac{q^k}{1 - q}\|x_1 - x_0\|$.
+:::
+
+Si $g$ est $\mathcal{C}^1$ sur $\mathbb{R}$, un point fixe $a$ est **attractif** si $|g'(a)| < 1$, **répulsif** si $|g'(a)| > 1$. On ne conclut pas si $|g'(a)| = 1$.
+
+:::methode Méthode de Newton
+$x_{k+1} = x_k - \dfrac{f(x_k)}{f'(x_k)}$ : on remplace la courbe par sa tangente.
+:::
 
 @FIGURE@
 
-• **Newton vectoriel.** Pour $F : \mathbb{R}^n \to \mathbb{R}^n$ de classe $\mathcal{C}^2$ et un zéro $a$ où $dF(a)$ est inversible, on résout à chaque étape le système linéaire $dF(x_k)(h_k) = -F(x_k)$ et on pose $x_{k+1} = x_k + h_k$. La convergence est quadratique pour $x_0$ assez proche de $a$.`.replace('@FIGURE@', FIG_NEWTON)
+:::propriete Vitesse de la méthode de Newton
+La convergence est quadratique près d'un zéro **simple**. Près d'un zéro d'ordre $m \geq 2$, elle n'est que linéaire, de rapport $1 - \frac{1}{m}$.
+:::
+
+:::contre-exemple Un mauvais point de départ
+Pour $f(x) = x^3 - 2x + 2$ et $x_0 = 0$ : $f(0) = 2$ et $f'(0) = -2$ donnent $x_1 = 1$, puis $f(1) = 1$ et $f'(1) = 1$ donnent $x_2 = 0$. La suite oscille indéfiniment.
+:::
+
+:::remarque En dimension $n$
+Pour $F : \mathbb{R}^n \to \mathbb{R}^n$ de classe $\mathcal{C}^2$ et un zéro $a$ où $dF(a)$ est inversible, on résout à chaque étape le système linéaire $dF(x_k)(h_k) = -F(x_k)$ et on pose $x_{k+1} = x_k + h_k$. La convergence est quadratique pour $x_0$ assez proche de $a$.
+:::`.replace('@FIGURE@', FIG_NEWTON)
       },
       {
         title: '7. Moindres carrés et gradient à pas constant',
-        content: r`**Moindres carrés.** Pour $A \in \mathcal{M}_{m,n}(\mathbb{R})$ et $b \in \mathbb{R}^m$, $x$ minimise $\|Ax - b\|_2$ si et seulement si $Ax$ est le projeté orthogonal de $b$ sur $\operatorname{Im} A$, c'est-à-dire $A^{\mathsf T}Ax = A^{\mathsf T}b$. Il existe toujours une solution, unique si et seulement si $\operatorname{rg} A = n$.
-**Gradient à pas constant** (programme externe). Soit $J : \mathbb{R}^n \to \mathbb{R}$ de classe $\mathcal{C}^1$. On suppose qu'il existe $\alpha, L > 0$ tels que, pour tous $x, y$,
+        content: r`:::theoreme Équations normales
+Pour $A \in \mathcal{M}_{m,n}(\mathbb{R})$ et $b \in \mathbb{R}^m$, $x$ minimise $\|Ax - b\|_2$ si et seulement si $Ax$ est le projeté orthogonal de $b$ sur $\operatorname{Im} A$, c'est-à-dire
+$$A^{\mathsf T}Ax = A^{\mathsf T}b.$$
+Il existe toujours une solution, unique si et seulement si $\operatorname{rg} A = n$.
+:::
+
+:::exemple
+Pour $A = \begin{pmatrix} 1 \\ 1 \\ 1 \end{pmatrix}$ et $b = (1 ; 2 ; 6)$, l'équation est $3x = 9$ : $x = 3$. Le réel le plus proche des trois mesures, au sens des moindres carrés, est leur moyenne.
+:::
+
+:::theoreme Gradient à pas constant (externe)
+Soit $J : \mathbb{R}^n \to \mathbb{R}$ de classe $\mathcal{C}^1$. On suppose qu'il existe $\alpha, L > 0$ tels que, pour tous $x, y$,
 $$\langle \nabla J(x) - \nabla J(y), x - y \rangle \geq \alpha\|x - y\|^2, \qquad \|\nabla J(x) - \nabla J(y)\| \leq L\|x - y\|.$$
-Alors $J$ admet un unique minimum $x^*$ et la suite $x_{k+1} = x_k - t\nabla J(x_k)$ converge vers $x^*$ pour tout $x_0$ si $0 < t < \frac{2\alpha}{L^2}$. En effet $\|x_{k+1} - x^*\|^2 \leq (1 - 2\alpha t + L^2t^2)\|x_k - x^*\|^2$.
-**Cas quadratique.** Pour $J(x) = \frac{1}{2}\langle Ax, x\rangle - \langle b, x \rangle$ avec $A$ symétrique définie positive, de valeurs propres extrêmes $\lambda_{\min}$ et $\lambda_{\max}$, on a $\nabla J(x) = Ax - b$. La méthode converge pour tout $x_0$ si et seulement si $0 < t < \frac{2}{\lambda_{\max}}$. Le pas optimal est $t = \frac{2}{\lambda_{\min} + \lambda_{\max}}$, de facteur $\frac{\kappa - 1}{\kappa + 1}$, où $\kappa = \frac{\lambda_{\max}}{\lambda_{\min}}$ : un mauvais conditionnement ralentit la méthode.`
+Alors $J$ admet un unique minimum $x^*$, et la suite $x_{k+1} = x_k - t\nabla J(x_k)$ converge vers $x^*$ pour tout $x_0$ si $0 < t < \frac{2\alpha}{L^2}$.
+:::
+
+:::demonstration de la convergence
+1. $\nabla J(x^*) = 0$, donc $x_{k+1} - x^* = (x_k - x^*) - t\big(\nabla J(x_k) - \nabla J(x^*)\big)$.
+2. On développe le carré de la norme et on utilise les deux hypothèses : $\|x_{k+1} - x^*\|^2 \leq (1 - 2\alpha t + L^2t^2)\|x_k - x^*\|^2$.
+3. Le facteur est strictement inférieur à $1$ si et seulement si $0 < t < \frac{2\alpha}{L^2}$. (Il est positif ou nul, car $\alpha \leq L$.)
+:::
+
+:::propriete Cas quadratique
+Pour $J(x) = \frac{1}{2}\langle Ax, x\rangle - \langle b, x \rangle$ avec $A$ symétrique définie positive, de valeurs propres extrêmes $\lambda_{\min}$ et $\lambda_{\max}$, on a $\nabla J(x) = Ax - b$.
+• La méthode converge pour tout $x_0$ si et seulement si $0 < t < \frac{2}{\lambda_{\max}}$.
+• Le pas optimal est $t = \frac{2}{\lambda_{\min} + \lambda_{\max}}$, de facteur $\frac{\kappa - 1}{\kappa + 1}$, où $\kappa = \frac{\lambda_{\max}}{\lambda_{\min}}$.
+:::
+
+Un mauvais conditionnement ralentit donc la méthode : pour $\kappa = 100$, le facteur est environ $0{,}98$.`
       },
       {
         title: '8. Interpolation de Lagrange',
-        content: r`Soit $x_0, \dots, x_n$ des points **distincts** de $[a ; b]$ et $f : [a ; b] \to \mathbb{R}$. Il existe un unique polynôme $P_n$ de degré au plus $n$ qui coïncide avec $f$ aux $x_i$ :
+        content: r`:::theoreme Existence et unicité
+Soit $x_0, \dots, x_n$ des points **distincts** de $[a ; b]$ et $f : [a ; b] \to \mathbb{R}$. Il existe un unique polynôme $P_n$ de degré au plus $n$ qui coïncide avec $f$ aux $x_i$ :
 $$P_n = \sum_{i=0}^n f(x_i) \ell_i, \qquad \ell_i = \prod_{j \neq i} \frac{X - x_j}{x_i - x_j}.$$
-**Erreur.** Si $f$ est de classe $\mathcal{C}^{n+1}$, pour tout $x \in [a ; b]$ il existe $\xi_x \in\, ]a ; b[$ tel que $f(x) - P_n(x) = \dfrac{f^{(n+1)}(\xi_x)}{(n+1)!} \prod_{i=0}^n (x - x_i)$.
-**La convergence n'est pas automatique.** Pour $f(x) = \frac{1}{1 + 25x^2}$ sur $[-1 ; 1]$, voici l'erreur maximale mesurée pour $n + 1$ points :
+:::
+
+:::theoreme Erreur d'interpolation
+Si $f$ est de classe $\mathcal{C}^{n+1}$, pour tout $x \in [a ; b]$ il existe $\xi_x \in\, ]a ; b[$ tel que
+$$f(x) - P_n(x) = \frac{f^{(n+1)}(\xi_x)}{(n+1)!} \prod_{i=0}^n (x - x_i).$$
+:::
+
+:::exemple
+Pour $f = \sin$ et les points $0$, $\frac\pi2$ et $\pi$, $P_2(x) = \frac{4x(\pi - x)}{\pi^2}$. En $x = \frac\pi6$, $P_2$ vaut $\frac59 \approx 0{,}556$, au lieu de $0{,}5$.
+:::
+
+:::contre-exemple La convergence n'est pas automatique
+Pour $f(x) = \frac{1}{1 + 25x^2}$ sur $[-1 ; 1]$, l'interpolation en des points équidistants explose près des bords, alors que $f$ est de classe $\mathcal{C}^\infty$ : c'est le **phénomène de Runge**.
+:::
+
+<svg class="geo-svg-figure" viewBox="0 0 410 228" width="410" height="228" style="width:100%; max-width:410px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Fonction 1/(1 + 25x²) sur [−1 ; 1] et ses polynômes d'interpolation de degré 10. Avec onze points équidistants, le polynôme oscille fortement près de −1 et de 1 ; avec les points de Tchebychev, il reste proche de la courbe." xmlns="http://www.w3.org/2000/svg"><line x1="20" y1="185" x2="392" y2="185" stroke="var(--text-muted, #64748b)" stroke-width="1.2"/><line x1="205" y1="220" x2="205" y2="12" stroke="var(--text-muted, #64748b)" stroke-width="1.2"/><path d="M35,181.9 L36.4,135 L37.8,98.5 L39.3,71.1 L40.7,51.5 L42.1,38.5 L43.5,31.1 L44.9,28.4 L46.3,29.4 L47.8,33.6 L49.2,40.2 L50.6,48.8 L52,58.7 L53.4,69.6 L54.8,81.1 L56.3,92.9 L57.7,104.7 L59.1,116.2 L60.5,127.4 L61.9,138.1 L63.3,148.1 L64.8,157.4 L66.2,165.9 L67.6,173.5 L69,180.3 L70.4,186.2 L71.8,191.3 L73.3,195.5 L74.7,198.9 L76.1,201.6 L77.5,203.5 L78.9,204.8 L80.3,205.4 L81.8,205.6 L83.2,205.2 L84.6,204.3 L86,203.1 L87.4,201.6 L88.8,199.7 L90.2,197.7 L91.7,195.5 L93.1,193.2 L94.5,190.8 L95.9,188.4 L97.3,186 L98.8,183.6 L100.2,181.3 L101.6,179.1 L103,177 L104.4,175 L105.8,173.2 L107.3,171.6 L108.7,170.1 L110.1,168.9 L111.5,167.8 L112.9,166.8 L114.3,166.1 L115.8,165.5 L117.2,165.1 L118.6,164.8 L120,164.7 L121.4,164.7 L122.8,164.8 L124.3,165.1 L125.7,165.4 L127.1,165.8 L128.5,166.2 L129.9,166.7 L131.3,167.2 L132.8,167.7 L134.2,168.1 L135.6,168.6 L137,169 L138.4,169.3 L139.8,169.6 L141.3,169.8 L142.7,169.9 L144.1,169.9 L145.5,169.8 L146.9,169.5 L148.3,169.1 L149.8,168.6 L151.2,167.9 L152.6,167.1 L154,166.2 L155.4,165.1 L156.8,163.8 L158.3,162.5 L159.7,161 L161.1,159.3 L162.5,157.6 L163.9,155.7 L165.3,153.7 L166.8,151.7 L168.2,149.5 L169.6,147.3 L171,145 L172.4,142.7 L173.8,140.3 L175.3,137.9 L176.7,135.5 L178.1,133.1 L179.5,130.7 L180.9,128.3 L182.3,126 L183.8,123.8 L185.2,121.6 L186.6,119.5 L188,117.5 L189.4,115.7 L190.8,113.9 L192.3,112.3 L193.7,110.8 L195.1,109.5 L196.5,108.3 L197.9,107.3 L199.3,106.5 L200.8,105.8 L202.2,105.4 L203.6,105.1 L205,105 L206.4,105.1 L207.8,105.4 L209.2,105.8 L210.7,106.5 L212.1,107.3 L213.5,108.3 L214.9,109.5 L216.3,110.8 L217.8,112.3 L219.2,113.9 L220.6,115.7 L222,117.5 L223.4,119.5 L224.8,121.6 L226.3,123.8 L227.7,126 L229.1,128.3 L230.5,130.7 L231.9,133.1 L233.3,135.5 L234.8,137.9 L236.2,140.3 L237.6,142.7 L239,145 L240.4,147.3 L241.8,149.5 L243.3,151.7 L244.7,153.7 L246.1,155.7 L247.5,157.6 L248.9,159.3 L250.3,161 L251.8,162.5 L253.2,163.8 L254.6,165.1 L256,166.2 L257.4,167.1 L258.8,167.9 L260.3,168.6 L261.7,169.1 L263.1,169.5 L264.5,169.8 L265.9,169.9 L267.3,169.9 L268.8,169.8 L270.2,169.6 L271.6,169.3 L273,169 L274.4,168.6 L275.8,168.1 L277.3,167.7 L278.7,167.2 L280.1,166.7 L281.5,166.2 L282.9,165.8 L284.3,165.4 L285.8,165.1 L287.2,164.8 L288.6,164.7 L290,164.7 L291.4,164.8 L292.8,165.1 L294.3,165.5 L295.7,166.1 L297.1,166.8 L298.5,167.8 L299.9,168.9 L301.3,170.1 L302.8,171.6 L304.2,173.2 L305.6,175 L307,177 L308.4,179.1 L309.8,181.3 L311.3,183.6 L312.7,186 L314.1,188.4 L315.5,190.8 L316.9,193.2 L318.3,195.5 L319.8,197.7 L321.2,199.7 L322.6,201.6 L324,203.1 L325.4,204.3 L326.8,205.2 L328.3,205.6 L329.7,205.4 L331.1,204.8 L332.5,203.5 L333.9,201.6 L335.3,198.9 L336.8,195.5 L338.2,191.3 L339.6,186.2 L341,180.3 L342.4,173.5 L343.8,165.9 L345.3,157.4 L346.7,148.1 L348.1,138.1 L349.5,127.4 L350.9,116.2 L352.3,104.7 L353.8,92.9 L355.2,81.1 L356.6,69.6 L358,58.7 L359.4,48.8 L360.8,40.2 L362.3,33.6 L363.7,29.4 L365.1,28.4 L366.5,31.1 L367.9,38.5 L369.3,51.5 L370.8,71.1 L372.2,98.5 L373.6,135 L375,181.9" fill="none" stroke="var(--fig-rouge, #dc2626)" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="5 4"/><path d="M35,185.4 L37.1,181.2 L39.3,179 L41.4,178.1 L43.5,178.2 L45.6,178.8 L47.8,179.9 L49.9,181 L52,182.2 L54.1,183.2 L56.3,184 L58.4,184.5 L60.5,184.8 L62.6,184.8 L64.8,184.5 L66.9,184 L69,183.3 L71.1,182.4 L73.3,181.4 L75.4,180.4 L77.5,179.3 L79.6,178.2 L81.8,177.1 L83.9,176.1 L86,175.2 L88.1,174.4 L90.2,173.8 L92.4,173.3 L94.5,173 L96.6,172.8 L98.8,172.8 L100.9,172.9 L103,173.1 L105.1,173.4 L107.3,173.9 L109.4,174.4 L111.5,174.9 L113.6,175.5 L115.8,176.1 L117.9,176.6 L120,177.1 L122.1,177.5 L124.3,177.8 L126.4,178 L128.5,178 L130.6,177.8 L132.8,177.5 L134.9,176.9 L137,176.2 L139.1,175.2 L141.3,174 L143.4,172.5 L145.5,170.9 L147.6,169 L149.8,166.9 L151.9,164.6 L154,162.1 L156.1,159.5 L158.3,156.7 L160.4,153.7 L162.5,150.6 L164.6,147.5 L166.8,144.3 L168.9,141 L171,137.7 L173.1,134.5 L175.3,131.3 L177.4,128.1 L179.5,125.1 L181.6,122.2 L183.8,119.4 L185.9,116.9 L188,114.5 L190.1,112.4 L192.3,110.5 L194.4,108.8 L196.5,107.5 L198.6,106.4 L200.8,105.6 L202.9,105.2 L205,105 L207.1,105.2 L209.2,105.6 L211.4,106.4 L213.5,107.5 L215.6,108.8 L217.8,110.5 L219.9,112.4 L222,114.5 L224.1,116.9 L226.3,119.4 L228.4,122.2 L230.5,125.1 L232.6,128.1 L234.8,131.3 L236.9,134.5 L239,137.7 L241.1,141 L243.3,144.3 L245.4,147.5 L247.5,150.6 L249.6,153.7 L251.8,156.7 L253.9,159.5 L256,162.1 L258.1,164.6 L260.3,166.9 L262.4,169 L264.5,170.9 L266.6,172.5 L268.8,174 L270.9,175.2 L273,176.2 L275.1,176.9 L277.3,177.5 L279.4,177.8 L281.5,178 L283.6,178 L285.8,177.8 L287.9,177.5 L290,177.1 L292.1,176.6 L294.3,176.1 L296.4,175.5 L298.5,174.9 L300.6,174.4 L302.8,173.9 L304.9,173.4 L307,173.1 L309.1,172.9 L311.3,172.8 L313.4,172.8 L315.5,173 L317.6,173.3 L319.8,173.8 L321.9,174.4 L324,175.2 L326.1,176.1 L328.3,177.1 L330.4,178.2 L332.5,179.3 L334.6,180.4 L336.8,181.4 L338.9,182.4 L341,183.3 L343.1,184 L345.3,184.5 L347.4,184.8 L349.5,184.8 L351.6,184.5 L353.8,184 L355.9,183.2 L358,182.2 L360.1,181 L362.3,179.9 L364.4,178.8 L366.5,178.2 L368.6,178.1 L370.8,179 L372.9,181.2 L375,185.4" fill="none" stroke="var(--fig-vert, #047857)" stroke-width="1.8" stroke-linejoin="round"/><path d="M35,181.9 L37.8,181.8 L40.7,181.7 L43.5,181.6 L46.3,181.5 L49.2,181.4 L52,181.2 L54.8,181.1 L57.7,181 L60.5,180.8 L63.3,180.6 L66.2,180.5 L69,180.3 L71.8,180.1 L74.7,179.9 L77.5,179.7 L80.3,179.5 L83.2,179.2 L86,179 L88.8,178.7 L91.7,178.4 L94.5,178.1 L97.3,177.7 L100.2,177.4 L103,177 L105.8,176.6 L108.7,176.1 L111.5,175.7 L114.3,175.1 L117.2,174.6 L120,174 L122.8,173.3 L125.7,172.6 L128.5,171.8 L131.3,171 L134.2,170 L137,169 L139.8,167.9 L142.7,166.7 L145.5,165.3 L148.3,163.8 L151.2,162.2 L154,160.4 L156.8,158.4 L159.7,156.2 L162.5,153.8 L165.3,151.1 L168.2,148.2 L171,145 L173.8,141.5 L176.7,137.8 L179.5,133.8 L182.3,129.6 L185.2,125.3 L188,121 L190.8,116.8 L193.7,113 L196.5,109.7 L199.3,107.2 L202.2,105.6 L205,105 L207.8,105.6 L210.7,107.2 L213.5,109.7 L216.3,113 L219.2,116.8 L222,121 L224.8,125.3 L227.7,129.6 L230.5,133.8 L233.3,137.8 L236.2,141.5 L239,145 L241.8,148.2 L244.7,151.1 L247.5,153.8 L250.3,156.2 L253.2,158.4 L256,160.4 L258.8,162.2 L261.7,163.8 L264.5,165.3 L267.3,166.7 L270.2,167.9 L273,169 L275.8,170 L278.7,171 L281.5,171.8 L284.3,172.6 L287.2,173.3 L290,174 L292.8,174.6 L295.7,175.1 L298.5,175.7 L301.3,176.1 L304.2,176.6 L307,177 L309.8,177.4 L312.7,177.7 L315.5,178.1 L318.3,178.4 L321.2,178.7 L324,179 L326.8,179.2 L329.7,179.5 L332.5,179.7 L335.3,179.9 L338.2,180.1 L341,180.3 L343.8,180.5 L346.7,180.6 L349.5,180.8 L352.3,181 L355.2,181.1 L358,181.2 L360.8,181.4 L363.7,181.5 L366.5,181.6 L369.3,181.7 L372.2,181.8 L375,181.9" fill="none" stroke="var(--fig-bleu, #2563eb)" stroke-width="2.6" stroke-linejoin="round"/><circle cx="35" cy="181.9" r="3" fill="var(--fig-rouge, #dc2626)"/><circle cx="69" cy="180.3" r="3" fill="var(--fig-rouge, #dc2626)"/><circle cx="103" cy="177" r="3" fill="var(--fig-rouge, #dc2626)"/><circle cx="137" cy="169" r="3" fill="var(--fig-rouge, #dc2626)"/><circle cx="171" cy="145" r="3" fill="var(--fig-rouge, #dc2626)"/><circle cx="205" cy="105" r="3" fill="var(--fig-rouge, #dc2626)"/><circle cx="239" cy="145" r="3" fill="var(--fig-rouge, #dc2626)"/><circle cx="273" cy="169" r="3" fill="var(--fig-rouge, #dc2626)"/><circle cx="307" cy="177" r="3" fill="var(--fig-rouge, #dc2626)"/><circle cx="341" cy="180.3" r="3" fill="var(--fig-rouge, #dc2626)"/><circle cx="375" cy="181.9" r="3" fill="var(--fig-rouge, #dc2626)"/><text x="35" y="221" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">−1</text><text x="375" y="221" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">1</text><text x="212" y="102" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)">1</text><text x="66" y="30" font-family="system-ui, sans-serif" font-size="14" fill="var(--fig-rouge, #dc2626)">points équidistants</text><text x="232" y="62" font-family="system-ui, sans-serif" font-size="15" fill="var(--fig-bleu, #2563eb)">f</text><text x="232" y="82" font-family="system-ui, sans-serif" font-size="14" fill="var(--fig-vert, #047857)">Tchebychev</text></svg>
+
+Erreur maximale mesurée pour $n + 1$ points :
 
 | Degré $n$ | Points équidistants | Points de Tchebychev |
-| :---: | :---: | :---: |
+|:---|:---|:---|
 | $5$ | $0{,}43$ | $0{,}56$ |
 | $10$ | $1{,}92$ | $0{,}11$ |
 | $20$ | $59{,}8$ | $0{,}015$ |
 
-Avec des points équidistants, l'erreur près des bords explose (phénomène de Runge), alors que $f$ est de classe $\mathcal{C}^\infty$. Remèdes : points de Tchebychev, ou interpolation par morceaux de bas degré. L'interpolation affine par morceaux, de pas $h$, a une erreur majorée par $\frac{h^2}{8}\|f''\|_\infty$.`
+:::methode Deux remèdes
+• Interpoler aux points de Tchebychev (quatrième développement).
+• Interpoler par morceaux, en bas degré. L'interpolation affine par morceaux, de pas $h$, a une erreur majorée par $\frac{h^2}{8}\|f''\|_\infty$.
+:::`
       },
       {
         title: '9. Intégration numérique',
-        content: r`On découpe $[a ; b]$ en $n$ intervalles de même longueur $h = \frac{b - a}{n}$ et on note $M_k = \sup_{[a ; b]} |f^{(k)}|$, $f$ étant supposée de classe $\mathcal{C}^k$. Le **degré d'exactitude** est le plus grand $d$ tel que la formule soit exacte pour tout polynôme de degré au plus $d$.
+        content: r`On découpe $[a ; b]$ en $n$ intervalles de même longueur $h = \frac{b - a}{n}$ et on note $M_k = \sup_{[a ; b]} |f^{(k)}|$, $f$ étant supposée de classe $\mathcal{C}^k$.
+
+:::definition Degré d'exactitude
+C'est le plus grand $d$ tel que la formule soit exacte pour tout polynôme de degré au plus $d$.
+:::
 
 | Méthode composée | Degré d'exactitude | Erreur majorée par |
-| :--- | :---: | :---: |
+|:---|:---|:---|
 | Rectangles à gauche ou à droite | $0$ | $\frac{(b-a)^2}{2n} M_1$ |
 | Point milieu | $1$ | $\frac{(b-a)^3}{24n^2} M_2$ |
 | Trapèzes | $1$ | $\frac{(b-a)^3}{12n^2} M_2$ |
 | Simpson (milieux compris) | $3$ | $\frac{(b-a)^5}{2880n^4} M_4$ |
 
-**Accélération de Richardson-Romberg.** Si $T_n = I + \frac{c}{n^2} + O\big(\frac{1}{n^4}\big)$, alors $\frac{4T_{2n} - T_n}{3} = I + O\big(\frac{1}{n^4}\big)$. Appliquée aux trapèzes, cette combinaison redonne exactement la formule de Simpson.
-**Méthode de Monte-Carlo.** Soit $f$ de carré intégrable sur $]0 ; 1[^d$ et $U_1, U_2, \dots$ des vecteurs indépendants de loi uniforme sur ce cube. Alors $I_n = \frac{1}{n}\sum_{i=1}^n f(U_i)$ est sans biais, converge presque sûrement vers $I = \int f$ (loi forte), et son écart type vaut $\frac{\sigma}{\sqrt n}$ avec $\sigma^2 = \operatorname{Var}(f(U_1))$. Le théorème central limite donne un intervalle de confiance. La vitesse $\frac{1}{\sqrt n}$ est lente, mais son exposant ne dépend pas de la dimension $d$.`
+:::exemple Avec un seul intervalle
+Pour $\int_0^1x^2\,dx = \frac13$ : les rectangles à gauche donnent $0$, le point milieu $\frac14$, les trapèzes $\frac12$, et Simpson $\frac16\big(0 + 4 \times \frac14 + 1\big) = \frac13$, valeur exacte.
+:::
+
+:::methode Accélération de Richardson-Romberg
+Si $T_n = I + \frac{c}{n^2} + O\big(\frac{1}{n^4}\big)$, alors $\frac{4T_{2n} - T_n}{3} = I + O\big(\frac{1}{n^4}\big)$. Appliquée aux trapèzes, cette combinaison redonne exactement la formule de Simpson.
+:::
+
+:::theoreme Méthode de Monte-Carlo
+Soit $f$ de carré intégrable sur $]0 ; 1[^d$ et $U_1, U_2, \dots$ des vecteurs indépendants de loi uniforme sur ce cube. Alors $I_n = \frac{1}{n}\sum_{i=1}^n f(U_i)$ est sans biais et converge presque sûrement vers $I = \int f$ (loi forte). Son écart type vaut $\frac{\sigma}{\sqrt n}$, avec $\sigma^2 = \operatorname{Var}(f(U_1))$.
+:::
+
+Le théorème central limite donne un intervalle de confiance. La vitesse $\frac{1}{\sqrt n}$ est lente, mais son exposant ne dépend pas de la dimension $d$.
+
+:::question À erreur égale, combien de fois plus d'intervalles faut-il pour diviser l'erreur des trapèzes par $100$ ? et celle de Simpson par $10\,000$ ?
+Dans les deux cas, $10$ fois plus : l'erreur est en $\frac{1}{n^2}$ pour les trapèzes et en $\frac{1}{n^4}$ pour Simpson.
+:::`
       },
       {
         title: r`10. Équations différentielles : schéma d'Euler explicite`,
-        content: r`Soit $y' = f(t, y)$, $y(0) = y^0$ sur $[0 ; T]$, avec $f$ continue et $L$-lipschitzienne en $y$ ($L > 0$). Pour $h = \frac{T}{N}$ et $t_n = nh$, le schéma d'Euler explicite est $y_{n+1} = y_n + hf(t_n, y_n)$.
-• **Erreur de consistance** : $\varepsilon_n = y(t_{n+1}) - y(t_n) - hf(t_n, y(t_n))$. Si $y$ est de classe $\mathcal{C}^2$, $|\varepsilon_n| \leq \frac{h^2}{2}M_2$ avec $M_2 = \sup|y''|$. Le schéma est **consistant** : $\sum_n |\varepsilon_n| \to 0$ quand $h \to 0$.
-• **Stabilité** : si $z_{n+1} = z_n + hf(t_n, z_n) + \eta_n$, alors $\max_n |y_n - z_n| \leq e^{LT}\big(|y_0 - z_0| + \sum_n |\eta_n|\big)$. La constante ne dépend pas de $h$.
-• **Convergence** : consistance et stabilité entraînent $\max_n |y(t_n) - y_n| \to 0$ si $y_0 \to y^0$. Plus précisément, pour $y_0 = y^0$,
+        content: r`Soit $y' = f(t, y)$, $y(0) = y^0$ sur $[0 ; T]$, avec $f$ continue et $L$-lipschitzienne en $y$ ($L > 0$). On pose $h = \frac{T}{N}$ et $t_n = nh$.
+
+:::definition Schéma d'Euler explicite
+$$y_{n+1} = y_n + hf(t_n, y_n).$$
+:::
+
+:::exemple
+Pour $y' = y$, $y(0) = 1$ et $T = 1$ : $y_N = \big(1 + \frac1N\big)^N \to e$. Avec $N = 10$, $y_{10} \approx 2{,}594$, soit une erreur de $0{,}125$ environ.
+:::
+
+:::definition Consistance et stabilité
+• **Erreur de consistance** : $\varepsilon_n = y(t_{n+1}) - y(t_n) - hf(t_n, y(t_n))$. Le schéma est **consistant** si $\sum_n |\varepsilon_n| \to 0$ quand $h \to 0$.
+• Le schéma est **stable** s'il existe $C$, indépendant de $h$, tel que $z_{n+1} = z_n + hf(t_n, z_n) + \eta_n$ entraîne $\max_n |y_n - z_n| \leq C\big(|y_0 - z_0| + \sum_n |\eta_n|\big)$.
+:::
+
+:::theoreme Convergence du schéma d'Euler
+• Si $y$ est de classe $\mathcal{C}^2$, $|\varepsilon_n| \leq \frac{h^2}{2}M_2$ avec $M_2 = \sup|y''|$ : le schéma est consistant.
+• Il est stable, avec $C = e^{LT}$.
+• Consistance et stabilité entraînent $\max_n |y(t_n) - y_n| \to 0$ si $y_0 \to y^0$. Pour $y_0 = y^0$,
 $$\max_{0 \leq n \leq N} |y(t_n) - y_n| \leq \frac{e^{LT} - 1}{L}\, \frac{M_2}{2}\, h : \text{ le schéma est d'ordre } 1.$$
-**Stabilité pour un pas fixé.** Pour $y' = -\lambda y$ avec $\lambda > 0$, $y_n = (1 - \lambda h)^n y_0$ tend vers $0$ si et seulement si $h < \frac{2}{\lambda}$ (pour $y_0 \neq 0$). Le schéma implicite $y_{n+1} = y_n + hf(t_{n+1}, y_{n+1})$ donne $y_n = (1 + \lambda h)^{-n}y_0$, qui tend vers $0$ pour tout $h > 0$.
-**À l'interne**, le programme cite la méthode d'Euler, mais pas les notions de consistance et de stabilité.`
+:::
+
+:::contre-exemple Un pas trop grand
+Pour $y' = -\lambda y$ avec $\lambda > 0$, $y_n = (1 - \lambda h)^n y_0$ tend vers $0$ si et seulement si $h < \frac{2}{\lambda}$ (pour $y_0 \neq 0$). Avec $\lambda = 100$ et $h = 0{,}03$, $y_n = (-2)^ny_0$ explose, alors que la solution tend vers $0$.
+:::
+
+Le schéma implicite $y_{n+1} = y_n + hf(t_{n+1}, y_{n+1})$ donne ici $y_n = (1 + \lambda h)^{-n}y_0$, qui tend vers $0$ pour tout $h > 0$.
+
+:::remarque À l'interne
+Le programme cite la méthode d'Euler, mais pas les notions de consistance et de stabilité.
+:::`
+      },
+      {
+        title: '11. Écrire un algorithme : récursivité, preuve, coût',
+        content: r`:::definition Fonction récursive
+Une fonction est **récursive** si elle s'appelle elle-même. Elle comporte un ou plusieurs **cas de base**, traités directement, et des appels sur des données plus petites.
+:::
+
+:::methode Trois questions pour chaque algorithme
+**1. Termine-t-il ?** On exhibe une quantité entière positive qui décroît strictement à chaque appel ou à chaque tour de boucle.
+**2. Est-il correct ?** On raisonne par récurrence pour une fonction récursive, avec un **invariant** pour une boucle.
+**3. Combien coûte-t-il ?** On écrit une relation de récurrence sur le nombre d'opérations.
+:::
+
+**Exemple : l'exponentiation rapide.** Elle repose sur $a^{2m} = (a^m)^2$ et $a^{2m+1} = a \times (a^m)^2$.` + PY(
+          'def puissance(a, n):',
+          '    """a puissance n, pour n entier naturel."""',
+          '    if n == 0:',
+          '        return 1',
+          '    b = puissance(a, n // 2)',
+          '    return b * b if n % 2 == 0 else a * b * b',
+          '',
+          'print(puissance(3, 13), 3 ** 13)   # 1594323 1594323') + r`:::demonstration des trois points
+1. **Terminaison.** Pour $n \geq 1$, $\lfloor n/2\rfloor < n$ : l'argument décroît strictement et reste un entier naturel. On atteint $0$.
+2. **Correction.** Récurrence forte sur $n$. Si $b = a^m$ avec $m = \lfloor n/2\rfloor$, la fonction renvoie $a^{2m} = a^n$ si $n$ est pair, et $a^{2m+1} = a^n$ sinon.
+3. **Coût.** Le nombre $M(n)$ de multiplications vérifie $M(0) = 0$ et $M(n) \leq M(\lfloor n/2\rfloor) + 2$. Donc $M(n) \leq 2(\lfloor\log_2 n\rfloor + 1)$, au lieu de $n$ environ pour le calcul direct.
+:::
+
+:::contre-exemple Une récursivité ruineuse
+Calculer les nombres de Fibonacci avec $F_n = F_{n-1} + F_{n-2}$ par deux appels récursifs est correct, mais les mêmes valeurs sont recalculées sans cesse : le calcul de $F_{30}$ demande $2\,692\,537$ appels. Une boucle qui garde les deux dernières valeurs n'a besoin que de $29$ additions.
+:::
+
+:::exemple Autres algorithmes récursifs à connaître
+• **Euclide** : $\operatorname{pgcd}(a, b) = \operatorname{pgcd}(b, a \bmod b)$ si $b \neq 0$, et $\operatorname{pgcd}(a, 0) = a$. Le second argument décroît strictement.
+• **Dichotomie** : on recommence sur la moitié d'intervalle où la fonction change de signe.
+• **Tours de Hanoï** : $u_n = 2u_{n-1} + 1$ et $u_0 = 0$ donnent $u_n = 2^n - 1$ mouvements.
+:::
+
+:::question On appelle la fonction ci-dessus avec $n = 1000$. Combien d'appels en tout, cas de base compris ?
+Les valeurs successives de $n$ sont $1000, 500, 250, 125, 62, 31, 15, 7, 3, 1, 0$ : $11$ appels.
+:::`
       }
     ],
     methods: [
       {
-        title: r`Étudier la convergence d'une méthode itérative`,
+        title: r`Méthode : Étudier la convergence d'une méthode itérative`,
         example: r`$A = \begin{pmatrix} 4 & -1 & 0 \\ -1 & 4 & -1 \\ 0 & -1 & 4 \end{pmatrix}$ et $b = (3 ; 2 ; 3)$, de solution $x = (1 ; 1 ; 1)$.`,
         steps: [
           r`**1. Condition suffisante.** $A$ est à diagonale strictement dominante ($4 > 1$, $4 > 2$, $4 > 1$) : Jacobi et Gauss-Seidel convergent pour tout $x_0$.`,
@@ -154,7 +442,7 @@ $$\max_{0 \leq n \leq N} |y(t_n) - y_n| \leq \frac{e^{LT} - 1}{L}\, \frac{M_2}{2
         ]
       },
       {
-        title: r`Appliquer la méthode de Newton et certifier l'erreur`,
+        title: r`Méthode : Appliquer la méthode de Newton et certifier l'erreur`,
         example: r`Calculer $\sqrt 3$, zéro de $f(x) = x^2 - 3$, à partir de $x_0 = 2$.`,
         steps: [
           r`**1. Hypothèses.** $f$ est $\mathcal{C}^2$, strictement croissante et convexe sur $[1 ; 2]$, avec $f(1) < 0 < f(2)$. En partant à droite du zéro, la suite est décroissante et converge vers $\sqrt 3$.`,
@@ -165,7 +453,7 @@ $$\max_{0 \leq n \leq N} |y(t_n) - y_n| \leq \frac{e^{LT} - 1}{L}\, \frac{M_2}{2
         ]
       },
       {
-        title: r`Choisir le nombre de points d'une formule de quadrature`,
+        title: r`Méthode : Choisir le nombre de points d'une formule de quadrature`,
         example: r`Calculer $I = \displaystyle\int_0^1 e^{-x^2}\,dx$ avec une erreur garantie inférieure à $10^{-4}$.`,
         steps: [
           r`**1. Dérivée seconde.** $f''(x) = (4x^2 - 2)e^{-x^2}$. Sur $[0 ; 1]$, $|4x^2 - 2| \leq 2$ et $e^{-x^2} \leq 1$, donc $M_2 \leq 2$.`,
@@ -184,7 +472,11 @@ $$\max_{0 \leq n \leq N} |y(t_n) - y_n| \leq \frac{e^{LT} - 1}{L}\, \frac{M_2}{2
 • $A$ est inversible.
 • Pour tout $b \in K^n$ et tout $x_0 \in K^n$, les suites de Jacobi et de Gauss-Seidel sont bien définies et convergent vers la solution $x$ de $Ax = b$, avec $\|x_k - x\|_\infty \leq \theta^k \|x_0 - x\|_\infty$.
 • On dispose de l'estimation calculable $\|x_k - x\|_\infty \leq \dfrac{\theta}{1 - \theta}\|x_k - x_{k-1}\|_\infty$ pour $k \geq 1$.`,
-        proof: r`**Étape 1 : $A$ est inversible.** Soit $y \in K^n$ tel que $Ay = 0$ et $y \neq 0$. Choisissons $i$ tel que $|y_i| = \|y\|_\infty > 0$. La $i$-ième ligne donne $a_{ii}y_i = -\sum_{j \neq i} a_{ij}y_j$, d'où
+        proof: r`:::idee
+Chaque méthode est l'itération d'une application affine dont le point fixe est la solution. L'hypothèse sur la diagonale en fait une contraction pour la norme infinie : on le vérifie ligne par ligne.
+:::
+
+**Étape 1 : $A$ est inversible.** Soit $y \in K^n$ tel que $Ay = 0$ et $y \neq 0$. Choisissons $i$ tel que $|y_i| = \|y\|_\infty > 0$. La $i$-ième ligne donne $a_{ii}y_i = -\sum_{j \neq i} a_{ij}y_j$, d'où
 $$|a_{ii}|\,|y_i| \leq \sum_{j \neq i} |a_{ij}|\,|y_j| \leq |y_i| \sum_{j \neq i} |a_{ij}|.$$
 En divisant par $|y_i|$, on contredit l'hypothèse. Donc $\ker A = \{0\}$. De plus, tous les $a_{ii}$ sont non nuls : les deux méthodes ont un sens.
 
@@ -220,7 +512,11 @@ $$x_{k+1} = \frac{Ax_k}{\|Ax_k\|}, \qquad \mu_k = \langle Ax_k, x_k\rangle.$$
 La suite est bien définie. En notant $\theta_k \in [0 ; \frac{\pi}{2}[$ l'angle entre $x_k$ et la droite $\mathbb{R}e_1$, on a
 $$\tan\theta_k \leq \left|\frac{\lambda_2}{\lambda_1}\right|^k \tan\theta_0, \qquad |\mu_k - \lambda_1| \leq 2|\lambda_1| \left|\frac{\lambda_2}{\lambda_1}\right|^{2k} \tan^2\theta_0.$$
 De plus, la suite $\big((\operatorname{sgn}\lambda_1)^k x_k\big)$ converge vers $e_1$ ou vers $-e_1$.`,
-        proof: r`Comme $|\lambda_1| > |\lambda_2| \geq 0$, on a $\lambda_1 \neq 0$. D'après le théorème spectral, on complète $e_1$ en une base orthonormée $(e_1, \dots, e_n)$ de vecteurs propres, avec $Ae_i = \lambda_ie_i$. On écrit $x_0 = \sum_i c_ie_i$, avec $c_1 = \langle x_0, e_1\rangle \neq 0$.
+        proof: r`:::idee
+Dans une base de vecteurs propres, appliquer $A$ multiplie chaque composante par sa valeur propre. La composante sur $e_1$ finit par dominer toutes les autres. La base étant orthonormée, on mesure exactement l'écart avec l'angle $\theta_k$.
+:::
+
+Comme $|\lambda_1| > |\lambda_2| \geq 0$, on a $\lambda_1 \neq 0$. D'après le théorème spectral, on complète $e_1$ en une base orthonormée $(e_1, \dots, e_n)$ de vecteurs propres, avec $Ae_i = \lambda_ie_i$. On écrit $x_0 = \sum_i c_ie_i$, avec $c_1 = \langle x_0, e_1\rangle \neq 0$.
 
 **Étape 1 : la suite est bien définie.** Pour tout $k$,
 $$A^kx_0 = \sum_{i=1}^n \lambda_i^k c_i e_i,$$
@@ -249,7 +545,11 @@ L'étape 2 donne la majoration annoncée. L'erreur sur la valeur propre est de l
 • **Convergence locale.** Il existe $\eta > 0$ tel que, pour $x_0 \in [a - \eta, a + \eta]$, la suite $x_{k+1} = F(x_k)$ reste dans cet intervalle, converge vers $a$ et vérifie $|x_{k+1} - a| \leq C|x_k - a|^2$. Par conséquent, $C|x_k - a| \leq (C|x_0 - a|)^{2^k}$.
 • **Cas convexe.** Si de plus $f'' > 0$ sur $[c ; d]$, alors pour tout $x_0 \in\, ]a ; d]$, la suite est strictement décroissante, converge vers $a$, et
 $$x_{k+1} - a \sim \frac{f''(a)}{2f'(a)}(x_k - a)^2.$$`,
-        proof: r`**Existence et unicité du zéro.** $f$ est continue et change de signe : elle s'annule sur $]c ; d[$ d'après le théorème des valeurs intermédiaires. Elle est strictement croissante, donc ce zéro est unique. Comme $f'$ est continue et strictement positive sur le segment $[c ; d]$, elle y admet un minimum strictement positif, et $C$ est bien défini.
+        proof: r`:::idee
+On remplace la courbe par sa tangente ; l'erreur commise est celle de la formule de Taylor à l'ordre $2$. Elle est donc proportionnelle au carré de la distance au zéro.
+:::
+
+**Existence et unicité du zéro.** $f$ est continue et change de signe : elle s'annule sur $]c ; d[$ d'après le théorème des valeurs intermédiaires. Elle est strictement croissante, donc ce zéro est unique. Comme $f'$ est continue et strictement positive sur le segment $[c ; d]$, elle y admet un minimum strictement positif, et $C$ est bien défini.
 
 **Étape 1 : formule d'erreur.** Soit $x \in [c ; d]$. La formule de Taylor-Lagrange entre $x$ et $a$ fournit $z_x$ entre $a$ et $x$ tel que
 $$0 = f(a) = f(x) + (a - x)f'(x) + \frac{(a - x)^2}{2}f''(z_x).$$
@@ -278,12 +578,16 @@ Pour $y = 2$ et $x_0 = 2$, le rapport initial vaut environ $0{,}172$ : après $4
       },
       {
         title: r`Interpolation de Lagrange : erreur et choix optimal des points de Tchebychev`,
-        lessons: agregLecons([209], [207, 413, 434]),
+        lessons: agregLecons([209], [207, 412, 413, 434]),
         statement: r`Soit $n \in \mathbb{N}$, $f : [-1 ; 1] \to \mathbb{R}$ de classe $\mathcal{C}^{n+1}$, $x_0, \dots, x_n$ des points distincts de $[-1 ; 1]$, $P$ le polynôme d'interpolation de $f$ en ces points et $\omega = \prod_{i=0}^n (X - x_i)$.
 • Pour tout $x \in [-1 ; 1]$, il existe $\xi \in\, ]-1 ; 1[$ tel que $f(x) - P(x) = \dfrac{f^{(n+1)}(\xi)}{(n+1)!}\,\omega(x)$.
 • Pour tout polynôme $Q$ **unitaire** de degré $n + 1$, $\sup_{[-1 ; 1]}|Q| \geq 2^{-n}$, avec égalité pour $Q = \prod_{k=0}^n (X - t_k)$, où $t_k = \cos\frac{(2k+1)\pi}{2n + 2}$.
 • Avec les points $t_0, \dots, t_n$, on a donc $\|f - P\|_\infty \leq \dfrac{\|f^{(n+1)}\|_\infty}{2^n (n+1)!}$.`,
-        proof: r`**Étape 1 : formule d'erreur.** Si $x$ est l'un des $x_i$, les deux membres sont nuls pour tout $\xi$. Sinon $\omega(x) \neq 0$ ; posons $\lambda = \frac{f(x) - P(x)}{\omega(x)}$ et
+        proof: r`:::idee
+Le théorème de Rolle, itéré, donne la formule d'erreur : le choix des points n'y intervient que par $\omega$. On cherche donc le polynôme unitaire de plus petite norme sur $[-1 ; 1]$. C'est, à un facteur près, le polynôme de Tchebychev, car il atteint ses extrema en alternant de signe.
+:::
+
+**Étape 1 : formule d'erreur.** Si $x$ est l'un des $x_i$, les deux membres sont nuls pour tout $\xi$. Sinon $\omega(x) \neq 0$ ; posons $\lambda = \frac{f(x) - P(x)}{\omega(x)}$ et
 $$\varphi(t) = f(t) - P(t) - \lambda\,\omega(t), \qquad t \in [-1 ; 1].$$
 La fonction $\varphi$ est de classe $\mathcal{C}^{n+1}$ et s'annule en $x_0, \dots, x_n$ et en $x$, soit en $n + 2$ points distincts. Le théorème de Rolle, appliqué entre deux zéros consécutifs, montre que $\varphi'$ s'annule en au moins $n + 1$ points distincts de $]-1 ; 1[$. En itérant, $\varphi^{(n+1)}$ s'annule en au moins un point $\xi \in\, ]-1 ; 1[$. Or $\deg P \leq n$ et $\omega$ est unitaire de degré $n + 1$, donc
 $$0 = \varphi^{(n+1)}(\xi) = f^{(n+1)}(\xi) - \lambda\,(n + 1)!,$$
@@ -320,7 +624,11 @@ $$T_n = h\left(\frac{f(a) + f(b)}{2} + \sum_{k = 1}^{n - 1} f(x_k)\right).$$
 (b) On a $\displaystyle\lim_{n \to +\infty} n^2(I - T_n) = -\frac{(b - a)^2}{12}\big(f'(b) - f'(a)\big)$.
 
 (c) La suite $R_n = \dfrac{4T_{2n} - T_n}{3}$ vérifie $I - R_n = o\left(\dfrac{1}{n^2}\right)$.`,
-        proof: r`**Étape 1 : un seul intervalle.** Soit $[\alpha ; \beta]$ un segment de longueur $h$ et $w(x) = \frac{(x - \alpha)(\beta - x)}{2}$. On a $w(\alpha) = w(\beta) = 0$, $w'(\alpha) = \frac{h}{2}$, $w'(\beta) = -\frac{h}{2}$ et $w'' = -1$. Deux intégrations par parties donnent
+        proof: r`:::idee
+Sur un petit segment, deux intégrations par parties expriment l'erreur exactement, avec $f''$. En additionnant, on reconnaît une somme de Riemann de $f''$, d'où un équivalent de l'erreur. Une combinaison bien choisie de $T_n$ et de $T_{2n}$ élimine alors le terme principal.
+:::
+
+**Étape 1 : un seul intervalle.** Soit $[\alpha ; \beta]$ un segment de longueur $h$ et $w(x) = \frac{(x - \alpha)(\beta - x)}{2}$. On a $w(\alpha) = w(\beta) = 0$, $w'(\alpha) = \frac{h}{2}$, $w'(\beta) = -\frac{h}{2}$ et $w'' = -1$. Deux intégrations par parties donnent
 $$\int_\alpha^\beta w f'' = \big[wf'\big]_\alpha^\beta - \int_\alpha^\beta w'f' = -\big[w'f\big]_\alpha^\beta + \int_\alpha^\beta w''f = h\,\frac{f(\alpha) + f(\beta)}{2} - \int_\alpha^\beta f.$$
 Or $w \geq 0$ sur $[\alpha ; \beta]$ et $\int_\alpha^\beta w = \frac{h^3}{12}$. Si $m$ et $M$ sont le minimum et le maximum de $f''$ sur $[\alpha ; \beta]$, alors $m\frac{h^3}{12} \leq \int_\alpha^\beta wf'' \leq M\frac{h^3}{12}$. Par le théorème des valeurs intermédiaires, il existe $\xi \in [\alpha ; \beta]$ tel que
 $$\int_\alpha^\beta f - h\,\frac{f(\alpha) + f(\beta)}{2} = -\frac{h^3}{12}\,f''(\xi).$$
@@ -340,6 +648,45 @@ $$I - R_n = \frac{4(I - T_{2n}) - (I - T_n)}{3} = \frac{1}{3}\left(\frac{c}{n^2}
           r`Interpréter le signe : pour $f$ convexe, $f'' \geq 0$, donc $T_n \geq I$. Les cordes sont au-dessus de la courbe.`,
           r`Commenter le cas $f'(a) = f'(b)$ : la convergence est plus rapide que $\frac{1}{n^2}$. C'est ce qui rend la méthode des trapèzes très précise pour une fonction périodique régulière intégrée sur une période.`,
           r`Exemple rapide : pour $f(x) = x^2$ sur $[0 ; 1]$, le point (a) donne exactement $T_n = \frac{1}{3} + \frac{1}{6n^2}$.`
+        ]
+      }
+      ,{
+        title: r`Méthode d'Euler pour une équation scalaire : majoration de l'erreur, ordre exact et accélération`,
+        lessons: agregLecons([218, 220], [219, 421]),
+        statement: r`Soit $T > 0$ et $f : [0 ; T] \times \mathbb{R} \to \mathbb{R}$ de classe $\mathcal{C}^1$. On suppose qu'il existe $L > 0$ tel que $|f(t, u) - f(t, v)| \leq L|u - v|$ pour tous $t, u, v$. Soit $y$ la solution sur $[0 ; T]$ de $y' = f(t, y)$, $y(0) = a$. Pour $N \geq 1$, on pose $h = \frac{T}{N}$, $t_n = nh$, $y_0 = a$ et
+$$y_{n+1} = y_n + hf(t_n, y_n) \qquad (0 \leq n \leq N - 1).$$
+1. $y$ est de classe $\mathcal{C}^2$ et, avec $M = \max_{[0 ; T]}|y''|$,
+$$\max_{0 \leq n \leq N}|y(t_n) - y_n| \leq \frac{e^{LT} - 1}{L} \cdot \frac{M}{2} \cdot h.$$
+2. Pour $y' = y$, $y(0) = 1$ et $T = 1$, notons $E_N$ la valeur $y_N$ obtenue. Alors $e - E_N \sim \dfrac{e}{2N}$ : on ne peut pas espérer mieux que l'ordre $1$.
+3. Sur cet exemple, $2E_{2N} - E_N$ approche $e$ avec une erreur négligeable devant $\dfrac{1}{N}$.`,
+        proof: r`:::idee
+À chaque pas, on commet une petite erreur en remplaçant la courbe par sa tangente ; elle est de l'ordre de $h^2$. L'équation peut ensuite amplifier les erreurs passées, mais au plus d'un facteur $1 + hL$ par pas. Après $\frac Th$ pas, il reste une erreur de l'ordre de $h$.
+:::
+
+L'existence de $y$ sur tout $[0 ; T]$ vient du théorème de Cauchy-Lipschitz, $f$ étant globalement lipschitzienne en la seconde variable.
+
+**Étape 1 : l'erreur commise en un pas.** La fonction $y' : t \mapsto f(t, y(t))$ est de classe $\mathcal{C}^1$, comme composée : $y$ est de classe $\mathcal{C}^2$. L'inégalité de Taylor-Lagrange donne
+$$y(t_{n+1}) = y(t_n) + hy'(t_n) + \varepsilon_n = y(t_n) + hf(t_n, y(t_n)) + \varepsilon_n, \qquad |\varepsilon_n| \leq \frac{Mh^2}{2}.$$
+
+**Étape 2 : la propagation des erreurs.** Soit $e_n = y(t_n) - y_n$. Par différence avec le schéma,
+$$e_{n+1} = e_n + h\big(f(t_n, y(t_n)) - f(t_n, y_n)\big) + \varepsilon_n, \qquad \text{donc} \qquad |e_{n+1}| \leq (1 + hL)|e_n| + \frac{Mh^2}{2}.$$
+
+**Étape 3 : le cumul (point 1).** Comme $e_0 = 0$, une récurrence immédiate donne
+$$|e_n| \leq \frac{Mh^2}{2}\sum_{k=0}^{n-1}(1 + hL)^k = \frac{Mh^2}{2} \cdot \frac{(1 + hL)^n - 1}{hL}.$$
+Or $1 + hL \leq e^{hL}$, donc $(1 + hL)^n \leq e^{nhL} \leq e^{LT}$ pour $n \leq N$. On obtient la majoration annoncée.
+
+**Étape 4 : l'ordre exact sur un exemple (point 2).** Pour $y' = y$, le schéma donne $y_{n+1} = \big(1 + \frac1N\big)y_n$, donc $E_N = \big(1 + \frac1N\big)^N$. Quand $N \to +\infty$,
+$$N\ln\Big(1 + \frac1N\Big) = 1 - \frac{1}{2N} + o\Big(\frac1N\Big), \qquad \text{d'où} \qquad E_N = e\Big(1 - \frac{1}{2N}\Big) + o\Big(\frac1N\Big).$$
+
+**Étape 5 : l'accélération (point 3).** De même $e - E_{2N} = \frac{e}{4N} + o\big(\frac1N\big)$. Donc
+$$e - (2E_{2N} - E_N) = 2(e - E_{2N}) - (e - E_N) = \frac{e}{2N} - \frac{e}{2N} + o\Big(\frac1N\Big) = o\Big(\frac1N\Big). \qquad \blacksquare$$
+
+**Contrôle numérique.** $E_{10} \approx 2{,}5937$ et $E_{20} \approx 2{,}6533$ : les erreurs sont environ $0{,}125$ et $0{,}065$, presque divisées par $2$. La combinaison $2E_{20} - E_{10} \approx 2{,}7129$ n'est plus qu'à $0{,}006$ de $e$.`,
+        tips: [
+          r`Bien séparer les deux phénomènes : l'erreur nouvelle à chaque pas (étape 1) et l'amplification des erreurs anciennes (étape 2).`,
+          r`Si $f$ n'est lipschitzienne que sur les bandes $[0 ; T] \times [-R ; R]$, on garde le résultat pour $h$ assez petit : la solution reste dans une bande, et la suite aussi, car l'erreur est petite.`,
+          r`La constante $e^{LT}$ est souvent très pessimiste. Pour $y' = -y$, les erreurs sont amorties, pas amplifiées, dès que $h \leq 1$.`,
+          r`Un programme de cinq lignes et un tableau des erreurs pour $N$, $2N$, $4N$ illustrent bien le point 2.`
         ]
       }
     ],
@@ -366,6 +713,17 @@ $$I - R_n = \frac{4(I - T_{2n}) - (I - T_n)}{3} = \frac{1}{3}\left(\frac{c}{n^2}
       { q: r`Quand arrêter une méthode itérative ? (externe pour le conditionnement)`, a: r`Un petit écart $\|x_{k+1} - x_k\|$ ne suffit pas : si le facteur de contraction $q$ est proche de $1$, l'erreur peut être $\frac{q}{1 - q}$ fois plus grande. Pour un système linéaire, on surveille le résidu $r_k = b - Ax_k$, mais $\frac{\|x_k - x\|}{\|x\|} \leq \operatorname{cond}(A)\frac{\|r_k\|}{\|b\|}$ : un petit résidu ne garantit une petite erreur que si $A$ est bien conditionnée.` },
       { q: r`Pourquoi évite-t-on de former $A^{\mathsf T}A$ pour résoudre un problème de moindres carrés ? (externe)`, a: r`Si $\operatorname{rg} A = n$, les valeurs propres de $A^{\mathsf T}A$ sont les carrés des valeurs singulières de $A$, donc $\operatorname{cond}_2(A^{\mathsf T}A) = \operatorname{cond}_2(A)^2$, où $\operatorname{cond}_2(A) = \sigma_1/\sigma_n$. On perd deux fois plus de chiffres. On préfère une factorisation $A = QR$ avec $Q$ à colonnes orthonormées, qui ramène à $Rx = Q^{\mathsf T}b$.` },
       { q: r`La formule de Simpson interpole $f$ par un polynôme de degré $2$. Pourquoi est-elle exacte en degré $3$ ?`, a: r`Par symétrie. Sur $[-1 ; 1]$, la formule est $\frac{1}{3}\big(f(-1) + 4f(0) + f(1)\big)$. Pour $f(x) = x^3$, l'intégrale et la formule sont nulles, car la fonction est impaire et les points sont symétriques. Pour $f(x) = x^4$, la formule donne $\frac{2}{3}$ au lieu de $\frac{2}{5}$ : le degré d'exactitude est exactement $3$.` }
+    ],
+    recap: [
+      r`$x_{k+1} = Bx_k + c$ converge pour tout $x_0$ si et seulement si $\rho(B) < 1$ ; $\rho(B) \leq \|B\|$ pour toute norme subordonnée.`,
+      r`Diagonale strictement dominante : inversible, Jacobi et Gauss-Seidel convergent.`,
+      r`Point fixe : $\|x_k - a\| \leq \frac{q^k}{1 - q}\|x_1 - x_0\|$ pour une contraction de rapport $q$.`,
+      r`Newton : quadratique près d'un zéro **simple**, si $x_0$ est assez proche ; linéaire près d'un zéro multiple.`,
+      r`Interpolation : $f(x) - P_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod(x - x_i)$. Points équidistants : attention au phénomène de Runge.`,
+      r`Quadrature : trapèzes en $\frac{1}{n^2}$, Simpson en $\frac{1}{n^4}$, Monte-Carlo en $\frac{1}{\sqrt n}$ en toute dimension.`,
+      r`Euler explicite : consistance et stabilité $\Rightarrow$ convergence, d'ordre $1$ ; pour $y' = -\lambda y$, il faut $h < \frac2\lambda$.`,
+      r`Gradient à pas constant, cas quadratique : $0 < t < \frac{2}{\lambda_{\max}}$, pas optimal $\frac{2}{\lambda_{\min} + \lambda_{\max}}$.`,
+      r`Algorithme : terminaison (entier qui décroît), correction (récurrence ou invariant), coût (relation de récurrence).`
     ],
     flashcards: [
       { q: r`Condition nécessaire et suffisante pour que $A^k \to 0$ ?`, a: r`$\rho(A) < 1$, où $\rho$ est le plus grand module d'une valeur propre **complexe**.` },
@@ -405,7 +763,7 @@ $$I - R_n = \frac{4(I - T_{2n}) - (I - T_n)}{3} = \frac{1}{3}\left(\frac{c}{n^2}
       [r`$\begin{pmatrix} 3 & 1 & 1 \\ 1 & -4 & 2 \\ 0 & 2 & 5 \end{pmatrix}$`, r`$\begin{pmatrix} 2 & 1 & 1 \\ 1 & 2 & 1 \\ 1 & 1 & 2 \end{pmatrix}$`, r`$\begin{pmatrix} 0 & 1 & 0 \\ 1 & 3 & 1 \\ 0 & 1 & 2 \end{pmatrix}$`, r`$\begin{pmatrix} 1 & 2 & 2 \\ 2 & 1 & 2 \\ 2 & 2 & 1 \end{pmatrix}$`], 0,
       r`Pensez à la condition suffisante qui se lit directement sur les lignes de la matrice.`,
       r`Il faut, sur chaque ligne, que le module du coefficient diagonal dépasse **strictement** la somme des modules des autres.`,
-      r`La première matrice est à diagonale strictement dominante : $3 > 2$, $4 > 3$, $5 > 2$. Les deux méthodes convergent. Pour la deuxième, l'inégalité est une égalité ($2 = 1 + 1$), et Jacobi ne converge pas toujours ($-1$ est valeur propre de sa matrice d'itération). La troisième a un coefficient diagonal nul. La quatrième n'est pas à diagonale dominante.`),
+      r`La matrice de diagonale $(3, -4, 5)$ est à diagonale strictement dominante : $3 > 2$, $4 > 3$, $5 > 2$. Les deux méthodes convergent. Pour celle de diagonale $(2, 2, 2)$, l'inégalité est une égalité ($2 = 1 + 1$), et Jacobi ne converge pas toujours ($-1$ est valeur propre de sa matrice d'itération). Celle de diagonale $(0, 3, 2)$ a un coefficient diagonal nul : les deux méthodes ne sont pas définies. Celle de diagonale $(1, 1, 1)$ n'est pas à diagonale dominante.`),
     X(4, 2, 'Seuil de convergence pour la méthode de Jacobi', 'Étudier la convergence d\'une méthode itérative',
       r`Pour $a > 0$, soit $A_a = \begin{pmatrix} 1 & a & a \\ a & 1 & a \\ a & a & 1 \end{pmatrix}$. La méthode de Jacobi converge pour tout $x_0$ si et seulement si $a < c$. Donnez $c$.`, '1/2',
       r`Écrivez la matrice d'itération de Jacobi : la diagonale de $A_a$ est l'identité.`,
@@ -480,7 +838,9 @@ donc $\|A\|_2 \leq \rho(A)$. Si $|\lambda_i| = \rho(A)$, alors $\|Ae_i\|_2 = \rh
     },
     {
       id: 'agreg-22-ds-02', title: 'Méthode des trapèzes et accélération de convergence', difficulty: 3, points: 8,
-      statement: r`Soit $a < b$ deux réels et $f : [a ; b] \to \mathbb{R}$ de classe $\mathcal{C}^2$. On note $I = \int_a^b f$ et, pour $n \geq 1$, $h = \frac{b - a}{n}$, $x_i = a + ih$ et
+      statement: r`*Sujet de restitution : il reprend des points du cours, à savoir rédiger sans aide.*
+
+Soit $a < b$ deux réels et $f : [a ; b] \to \mathbb{R}$ de classe $\mathcal{C}^2$. On note $I = \int_a^b f$ et, pour $n \geq 1$, $h = \frac{b - a}{n}$, $x_i = a + ih$ et
 $$T_n = h\sum_{i=0}^{n-1}\frac{f(x_i) + f(x_{i+1})}{2}.$$
 
 1. Soit $\alpha < \beta$ dans $[a ; b]$. Montrer que $\dfrac{\beta - \alpha}{2}\big(f(\alpha) + f(\beta)\big) - \displaystyle\int_\alpha^\beta f = \frac{1}{2}\int_\alpha^\beta (t - \alpha)(\beta - t)f''(t)\,dt$.

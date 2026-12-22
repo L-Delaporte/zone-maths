@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/complementsSante.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _XDEC: 'Saisir la valeur exacte (nombre décimal), par exemple 0,35.',
 _xTS1esp(tier) {
@@ -600,7 +600,7 @@ function binomSante(t, id) {
 DEDICATED['sante-09'] = binomSante;
 const THEMES = {};
 const LYC_EXCLUDE = {
-'sante-09': /dé équilibré|pièce|[Uu]rne|QCM|€|jeu /
+'sante-09': /dé équilibré|pièce|[Uu]rne|QCM|€|jeu |[Uu]sine|tireur|vente|[Rr]oue |colis/
 };
 const LYC_ONLY = {};
 function lyceeDraw(chapterId, t, lycee) {
@@ -665,4 +665,182 @@ Object.keys(SOURCES).forEach((id) => {
   });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["sante-09"] = "01936e";
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const r = String.raw;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const melange = (list) => G.shuffle(list);
+const arr = (x, d = 0) => G.roundNum(Math.sign(x) * Math.round(Math.abs(x) * 10 ** d + 1e-7) / 10 ** d, 8);
+const nb = (v) => { const x = G.roundNum(v, 8), [e, f] = String(Math.abs(x)).split('.'); return (x < 0 ? '-' : '') + e.replace(/\B(?=(\d{3})+(?!\d))/g, '\\,') + (f ? `{,}${f}` : ''); };
+const txt = (x) => String(G.roundNum(x, 8)).replace('.', ',');
+const ARR = ['à l\'unité', 'au dixième', 'au centième', 'au millième'];
+const s = (n) => (n >= 2 ? 's' : '');
+const ex = (title, skill, statement, answer, hint1, hint2, solution, plus) => Object.assign({ type: 'exact', title, skill, statement, answer: typeof answer === 'number' ? txt(answer) : answer, placeholder: 'Un nombre', hint1, hint2, solution }, plus);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])(tier) : null);
+const P = (t, v, p) => ({ t, v, p });
+const Ct = (dire, juste, faux, p) => { const f = faux.filter((x) => x !== juste), v = !f.length || Math.random() < 0.5; return { t: dire(v ? juste : pick(f)), v, p }; };
+const C = (dire, juste, faux, p) => Ct(dire, nb(juste), faux.filter(Number.isFinite).map(nb), p);
+const juger = (titre, competence, sujet, faire, indice, indice2, n = 5) => {
+    let l, i = 0;
+    do l = melange(faire()).slice(0, n); while (++i < 60 && (!l.some((x) => x.v) || l.every((x) => x.v)));
+    return G._multiQuestion({ titre, competence, sujet, propositions: l, indice, indice2 });
+  };
+const travail = (o) => {
+    const calc = (err) => o.etapes.reduce((v, e, i) => v.concat(i === err ? e.faux(v) : e.juste(v)), []), fin = (err) => calc(err).pop();
+    const ks = o.etapes.map((e, i) => (e.faux ? i : -1)).filter((i) => i >= 0), utiles = ks.filter((i) => txt(fin(i)) !== txt(fin(-1)));
+    if (!utiles.length) o.corriger = false;
+    const k = pick(o.corriger ? utiles : ks);
+    const dits = calc(k), bons = calc(-1), der = bons[bons.length - 1];
+    return Object.assign({
+      type: 'exact', title: `${o.corriger ? 'Corriger' : 'Trouver'} l'erreur : ${o.sujet}`, skill: 'Repérer et corriger une erreur',
+      statement: `${o.intro}\n\n${o.etapes.map((e, i) => `**Ligne ${i + 1}** : ${e.dire(dits, i === k)}`).join('\n\n')}\n\n${o.corriger ? `Une des lignes est fausse. ${o.corriger}` : 'Une des lignes est fausse, et les suivantes utilisent son résultat. Quelle est la **première ligne fausse** ?\n\n*Écrire seulement son numéro.*'}`,
+      hint1: o.indice, hint2: o.indice2,
+      solution: `La première ligne fausse est la **ligne ${k + 1}**. ${o.etapes[k].pourquoi}\n\n**Calcul corrigé.**\n\n${o.etapes.map((e, i) => `• ${e.dire(bons, false)}`).join('\n\n')}${o.controle ? `\n\n**Contrôle.** ${o.controle}` : ''}`
+    }, o.corriger ? { answer: txt(der), placeholder: 'Le résultat juste' } : { answer: String(k + 1), acceptedAnswers: [`ligne ${k + 1}`], placeholder: 'Numéro de la ligne' });
+  };
+const R1 = (v) => Math.round(v * 10) / 10;
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLEU = 'var(--fig-bleu, #2563eb)', ROUGE = 'var(--fig-rouge, #dc2626)';
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="width:100%; max-width:${w}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, t, o = {}) => `<text x="${R1(x)}" y="${R1(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 13}" fill="${o.c || INK}">${t}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R1(x1)}" y1="${R1(y1)}" x2="${R1(x2)}" y2="${R1(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 1.5}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const dec = (v) => String(G.roundNum(v, 6)).replace('.', ',');
+const repere = (xm, px, ym, py, nomX, nomY) => {
+    const w = 440, h = 270, X = (x) => 50 + x / xm * 370, Y = (y) => 225 - y / ym * 195;
+    let b = '';
+    for (let i = 0; i <= Math.round(xm / px); i++) b += L(X(i * px), Y(0), X(i * px), Y(ym), { c: SOFT, w: 0.5 }) + T(X(i * px), Y(0) + 17, dec(i * px), { c: SOFT });
+    for (let i = 0; i <= Math.round(ym / py); i++) b += L(X(0), Y(i * py), X(xm), Y(i * py), { c: SOFT, w: 0.5 }) + T(X(0) - 6, Y(i * py) + 4.5, dec(i * py), { a: 'end', c: SOFT });
+    b += L(X(0), Y(0), X(xm), Y(0)) + L(X(0), Y(0), X(0), Y(ym)) + T(X(xm), Y(0) + 36, nomX, { a: 'end' }) + T(X(0) - 40, 16, nomY, { a: 'start' });
+    return { X, Y, b, w, h };
+  };
+const clair = (x, d) => Math.abs(Math.abs(x) * 10 ** d % 1 - 0.5) > 0.03;
+const calc = (d) => `\n\n*Calculatrice utile. Arrondir ${ARR[d]}.*`;
+const comb = (n, k) => { let x = 1; for (let i = 1; i <= k; i++) x = x * (n - k + i) / i; return Math.round(x); };
+const bin = (n, p, k) => comb(n, k) * p ** k * (1 - p) ** (n - k);
+const cum = (n, p, a, b) => { let x = 0; for (let k = a; k <= b; k++) x += bin(n, p, k); return x; };
+const SUCCES = [['$n$ patients reçoivent le même traitement', 'guérisons', 'guéri'], ['On fait $n$ fois le même test', 'tests positifs', 'positif'], ['On choisit au hasard $n$ personnes dans une grande population', 'personnes allergiques', 'allergique'], ['On interroge $n$ adultes pris au hasard dans une grande ville', 'fumeurs', 'fumeur']];
+const sac = (n) => { const x = pick(SUCCES); return [x[0].replace('$n$', `$${n}$`), x[1], x[2]]; };
+const chemins = () => {
+    const n = rnd(3, 7), k = rnd(2, n - 1), [d, c] = sac(n);
+    return ex('Nombre de chemins d\'un arbre', 'Interpréter un coefficient binomial', `${d}. On dessine l'arbre complet des résultats : chaque chemin est une suite de $${n}$ succès ou échecs.\n\n**Combien de chemins comportent exactement $${k}$ ${c} ?**`, comb(n, k),
+      `Il faut choisir les places des $${k}$ succès parmi les $${n}$ répétitions.`, `Ce nombre est le coefficient binomial $\\dbinom{${n}}{${k}}$, à lire sur la calculatrice ou dans le triangle de Pascal.`,
+      `$\\dbinom{${n}}{${k}} = ${comb(n, k)}$ : il y a $${comb(n, k)}$ façon${s(comb(n, k))} de placer $${k}$ succès parmi $${n}$ répétitions.\n\n**Contrôle.** C'est aussi $\\dbinom{${n}}{${n - k}}$ : choisir les places des succès ou celles des échecs revient au même. L'arbre entier compte $2^{${n}} = ${2 ** n}$ chemins.`, { placeholder: 'Un entier' });
+  };
+const traduire = () => {
+    const n = pick([10, 12, 15, 20, 25, 30]), k = rnd(2, 8), m = pick(['au moins', 'plus de', 'moins de', 'au plus']), [d, c] = sac(n);
+    const [a, b] = { 'au moins': [k, n], 'plus de': [k + 1, n], 'moins de': [0, k - 1], 'au plus': [0, k] }[m];
+    return ex('Traduire « au moins », « moins de »', 'Traduire une phrase par un encadrement', `${d}. On note $X$ le nombre de ${c}.\n\n« Il y a ${m} $${k}$ ${c} » s'écrit $a \\leq X \\leq b$, avec $a$ et $b$ entiers, les plus proches possible.\n\n**Donne le couple $(a ; b)$.**`, `(${a} ; ${b})`,
+      `Quelles sont toutes les valeurs possibles de $X$ ? Lesquelles conviennent ?`, `« Au moins $${k}$ » et « au plus $${k}$ » contiennent $${k}$ ; « plus de $${k}$ » et « moins de $${k}$ » ne le contiennent pas.`,
+      `$X$ prend les valeurs entières de $0$ à $${n}$.\n\n« ${m[0].toUpperCase() + m.slice(1)} $${k}$ » : la valeur $${k}$ ${/^au/.test(m) ? 'convient' : 'ne convient pas'}. On obtient $${a} \\leq X \\leq ${b}$.\n\nL'événement contraire est ${a === 0 ? `$X \\geq ${b + 1}$` : `$X \\leq ${a - 1}$`}.`, { placeholder: '(a ; b)' });
+  };
+const probaChemin = () => {
+    let n, k, p, v; do { n = rnd(3, 5); k = rnd(1, n - 1); p = pick([0.1, 0.2, 0.3, 0.4, 0.5]); v = arr(p ** k * (1 - p) ** (n - k), 8); } while (String(v).length > 8);
+    const suite = melange([...Array(k).fill(1), ...Array(n - k).fill(0)]), [d, , adj] = sac(n);
+    return ex('Probabilité d\'un seul chemin', 'Multiplier des probabilités indépendantes', `${d}, de façon indépendante. À chaque fois, la probabilité du succès $S$ (« ${adj} ») est $${nb(p)}$.\n\n**Quelle est la probabilité d'obtenir, dans cet ordre, les résultats ${suite.map((x) => (x ? '$S$' : '$\\overline{S}$')).join(', ')} ?**\n\n*Donner la valeur exacte, sous forme décimale.*`, v,
+      'L\'ordre est imposé : il n\'y a qu\'un seul chemin.', `Le long du chemin, on multiplie : $${nb(p)}$ pour $S$ et $${nb(1 - p)}$ pour $\\overline{S}$.`,
+      `$${suite.map((x) => nb(x ? p : 1 - p)).join(' \\times ')} = ${nb(v)}$.\n\nChaque chemin avec $${k}$ succès a cette même probabilité. Pour « exactement $${k}$ succès, dans n'importe quel ordre », on multiplierait par $\\dbinom{${n}}{${k}} = ${comb(n, k)}$.`);
+  };
+const batons = (tier) => {
+    const n = tier === 1 ? 5 : pick([6, 8]), p = pick([0.2, 0.3, 0.4, 0.5, 0.6]), f = Array.from({ length: n + 1 }, (_, k) => arr(bin(n, p, k), 2));
+    if (arr(f.reduce((x, y) => x + y, 0), 4) !== 1) return batons(tier);
+    const m = Math.ceil(Math.max(...f) * 20) / 20, g = repere(n + 1, 1, m, 0.05, 'k', 'P(X = k)');
+    let b = g.b; f.forEach((y, k) => { if (y > 0) b += L(g.X(k), g.Y(0), g.X(k), g.Y(y), { c: BLEU, w: 6 }); b += T(g.X(k) + (k ? 0 : 14), g.Y(y) - 7, dec(y), { s: 12 }); });
+    const k = rnd(1, n - 2), haut = Math.random() < 0.5, l = haut ? f.slice(k) : f.slice(0, k + 1), v = arr(l.reduce((x, y) => x + y, 0), 2), [, c] = pick(SUCCES);
+    return ex('Probabilité lue sur un diagramme en bâtons', 'Additionner des probabilités', `Le diagramme donne la loi du nombre $X$ de ${c} sur $${n}$ répétitions (valeurs arrondies au centième).${svg(g.w, g.h, `Diagramme en bâtons. ${f.map((y, i) => `P(X = ${i}) = ${dec(y)}`).join(' ; ')}.`, b)}**Quelle est la probabilité ${haut ? `d'avoir au moins $${k}$` : `d'avoir au plus $${k}$`} ${c} ?**\n\n*Utiliser les valeurs du diagramme.*`, v,
+      `Quelles valeurs de $X$ correspondent à « ${haut ? 'au moins' : 'au plus'} $${k}$ » ?`, 'Additionne les hauteurs des bâtons correspondants, valeur limite comprise.',
+      `$P(X ${haut ? '\\geq' : '\\leq'} ${k}) = ${l.filter((x) => x).map(nb).join(' + ')}${l.filter((x) => x).length > 1 ? ` = ${nb(v)}` : ''}$.\n\n${haut ? `On peut aussi passer par le contraire, $1 - P(X \\leq ${k - 1})$ : le résultat est le même, aux arrondis près.` : `La valeur $X = ${k}$ est comprise, car « au plus » contient l'égalité.`}`);
+  };
+const espAffine = () => {
+    let n, p, a, b, E; do { n = pick([20, 25, 40, 50, 80, 100, 200]); p = pick([0.05, 0.1, 0.2, 0.25, 0.3, 0.4]); a = pick([15, 20, 25, 30, 50, 80]); b = pick([100, 150, 200, 300, 500]); E = n * p; } while (arr(E, 1) !== arr(E, 6));
+    const [d, c, u] = pick([['Un laboratoire analyse $n$ échantillons par jour. Chacun a la probabilité $p$ de devoir être refait, indépendamment des autres.', 'Une nouvelle analyse coûte $a$ €, et les frais fixes sont de $b$ € par jour.', 'échantillons à refaire'], ['Un centre programme $n$ rendez-vous par jour. Chacun a la probabilité $p$ d\'être annulé, indépendamment des autres.', 'Une annulation coûte $a$ €, et les frais fixes sont de $b$ € par jour.', 'annulations']]);
+    const m = (t) => t.replace('$n$', `$${n}$`).replace('$p$', `$${nb(p)}$`).replace('$a$', `$${a}$`).replace('$b$', `$${b}$`);
+    return ex('Coût moyen avec une loi binomiale', 'Calculer l\'espérance de aX + b', `${m(d)} ${m(c)}\n\n**Quel est le coût moyen par jour, en euros ?**`, a * E + b,
+      `Note $X$ le nombre d'${u}. Quelle est sa loi, et son espérance ?`, '$E(X) = np$ et $E(aX + b) = a\\,E(X) + b$.',
+      `$X$ suit la loi $\\mathcal{B}(${n} ; ${nb(p)})$, donc $E(X) = ${n} \\times ${nb(p)} = ${nb(E)}$.\n\nCoût : $${a}X + ${b}$. Coût moyen : $${a} \\times ${nb(E)} + ${b} = ${nb(a * E + b)}$ €.\n\nLes frais fixes s'ajoutent une seule fois.`);
+  };
+const intervalleCum = (tier) => {
+    let n, p, a, b, v; do { n = pick([10, 12, 15, 20]); p = pick([0.1, 0.2, 0.25, 0.3, 0.4]); a = rnd(1, 4); b = a + rnd(1, 4); v = cum(n, p, a, b); } while (!clair(v, 3) || v < 0.2);
+    const [d, c] = sac(n), F = (k) => arr(cum(n, p, 0, k), 4), donne = tier === 2, w = arr(F(b) - F(a - 1), 4);
+    return ex(donne ? 'Probabilité d\'un intervalle avec les cumulées' : 'Probabilité d\'un intervalle à la calculatrice', 'Utiliser les probabilités cumulées', donne ? `${d}. Le nombre $X$ de ${c} suit la loi $\\mathcal{B}(${n} ; ${nb(p)})$. La calculatrice donne :\n\n| $k$ | ${[a - 1, a, b - 1, b].filter((x, i, l) => l.indexOf(x) === i).map((k) => `$${k}$`).join(' | ')} |\n|${' --- |'.repeat(1 + new Set([a - 1, a, b - 1, b]).size)}\n| $P(X \\leq k)$ | ${[a - 1, a, b - 1, b].filter((x, i, l) => l.indexOf(x) === i).map((k) => `$${nb(F(k))}$`).join(' | ')} |\n\n**Calcule $P(${a} \\leq X \\leq ${b})$ avec ces valeurs, sans arrondir.**` : `${d}, de façon indépendante. La probabilité d'un succès est $${nb(p)}$ ; $X$ est le nombre de ${c}.\n\n**Calcule $P(${a} \\leq X \\leq ${b})$.**${calc(3)}`, donne ? w : arr(v, 3),
+      `De « au plus $${b}$ », il faut retirer les valeurs trop petites. Lesquelles ?`, `$P(${a} \\leq X \\leq ${b}) = P(X \\leq ${b}) - P(X \\leq ${a - 1})$ : la valeur $${a}$ doit rester.`,
+      `$P(${a} \\leq X \\leq ${b}) = P(X \\leq ${b}) - P(X \\leq ${a - 1}) ${donne ? '=' : '\\approx'} ${nb(F(b))} - ${nb(F(a - 1))} ${donne ? '=' : '\\approx'} ${nb(donne ? w : arr(v, 3))}$.\n\nSoustraire $P(X \\leq ${a})$ retirerait à tort la valeur $${a}$.`);
+  };
+const jugerBinom = (tier) => {
+    let n, p, k; do { n = pick([5, 6, 8, 10, 20]); p = pick([0.1, 0.2, 0.3, 0.4]); k = rnd(1, 3); } while (!clair(bin(n, p, k), 3) || !clair(1 - (1 - p) ** n, 3) || arr(1 - (1 - p) ** n, 3) === 1 || !clair(p ** k * (1 - p) ** (n - k), 3) || !clair(n * p ** k, 3));
+    const [d, c] = sac(n), E = arr(n * p, 4), V = arr(n * p * (1 - p), 4);
+    return juger('Loi binomiale : juger des calculs', 'Contrôler des calculs de loi binomiale', `${d}, de façon indépendante. Le nombre $X$ de ${c} suit la loi $\\mathcal{B}(${n} ; ${nb(p)})$. Les valeurs approchées sont données au millième. Calculatrice utile.`,
+      () => [
+        C((y) => `$P(X = ${k}) \\approx ${y}$`, arr(bin(n, p, k), 3), [arr(p ** k * (1 - p) ** (n - k), 3), arr(cum(n, p, 0, k), 3)].filter((x) => x > 0 && x < 1), `$\\dbinom{${n}}{${k}} \\times ${nb(p)}${k > 1 ? `^{${k}}` : ''} \\times ${nb(1 - p)}^{${n - k}} \\approx ${nb(arr(bin(n, p, k), 3))}$.`),
+        C((y) => `$P(X \\geq 1) \\approx ${y}$`, arr(1 - (1 - p) ** n, 3), [arr((1 - p) ** n, 3), arr(1 - p ** n, 3)].filter((x) => x > 0 && x < 1), `$1 - P(X = 0) = 1 - ${nb(1 - p)}^{${n}} \\approx ${nb(arr(1 - (1 - p) ** n, 3))}$.`),
+        C((y) => `$E(X) = ${y}$`, E, [V, arr(n * (1 - p), 4)], `$E(X) = np = ${n} \\times ${nb(p)} = ${nb(E)}$.`),
+        C((y) => `La variance de $X$ est $${y}$.`, V, [E, arr(E * E, 4), arr(n * p * p, 4)], `$np(1 - p) = ${nb(E)} \\times ${nb(1 - p)} = ${nb(V)}$.`),
+        P(`Le nombre d'échecs suit la loi $\\mathcal{B}(${n} ; ${nb(1 - p)})$.`, true, `C'est la même expérience, où l'on compte l'autre issue, de probabilité $1 - ${nb(p)} = ${nb(1 - p)}$.`),
+        P('$X$ prend toujours une valeur proche de son espérance.', false, 'L\'espérance est une moyenne sur un grand nombre d\'expériences : pour une seule, des valeurs éloignées sont possibles.'),
+        P(`$P(X \\leq ${k}) = 1 - P(X \\geq ${k})$`, false, `Le contraire de $X \\leq ${k}$ est $X \\geq ${k + 1}$ : la valeur $${k}$ serait comptée des deux côtés.`)
+      ], 'Repère $n$ et $p$, puis refais chaque calcul.', '$P(X = k) = \\dbinom{n}{k}p^{k}(1 - p)^{n - k}$ ; $E(X) = np$ ; $V(X) = np(1 - p)$.', tier === 2 ? 4 : 5);
+  };
+const jugerSituations = () => juger('Loi binomiale ou non : juger des situations', 'Reconnaître les conditions d\'une loi binomiale', 'Dans chaque situation, $X$ suit-elle une loi binomiale ? Une proposition est juste si **oui**.',
+    () => [
+      P('On lance $10$ fois un dé équilibré ; $X$ est le nombre de six.', true, '$10$ répétitions identiques et indépendantes, deux issues : six ou non.'),
+      P('Le même test, dont la fiabilité est constante, est fait sur $50$ personnes choisies au hasard dans tout le pays ; $X$ est le nombre de tests positifs.', true, 'La population est très grande : les tirages se comportent comme des répétitions indépendantes.'),
+      P('Une naissance donne une fille avec une probabilité constante ; $X$ est le nombre de filles parmi $20$ naissances sans lien entre elles.', true, 'Nombre de répétitions fixé, probabilité constante, indépendance.'),
+      P('Deux parents porteurs sains d\'une même maladie récessive ont $4$ enfants ; $X$ est le nombre d\'enfants atteints, chacun ayant la probabilité $\\dfrac{1}{4}$ de l\'être.', true, 'À chaque naissance, le tirage recommence avec la même probabilité, sans mémoire.'),
+      P('Un patient répond au hasard à $12$ questions à trois choix, dont un seul est juste ; $X$ est le nombre de bonnes réponses.', true, '$12$ répétitions indépendantes, de probabilité $\\dfrac{1}{3}$.'),
+      P('Dans une chambre de $4$ patients, $X$ est le nombre de patients contaminés par une grippe qui se transmet entre eux.', false, 'La contamination de l\'un change la probabilité pour les autres : pas d\'indépendance.'),
+      P('On fait passer des patients jusqu\'au premier test positif ; $X$ est le nombre de patients testés.', false, 'Le nombre de répétitions n\'est pas fixé à l\'avance.'),
+      P('Dans un groupe de $10$ personnes, dont $3$ sont allergiques, on en choisit $4$ différentes ; $X$ est le nombre d\'allergiques.', false, 'Sans remise dans un petit groupe, la probabilité change à chaque tirage.'),
+      P('On mesure la température de $20$ patients ; $X$ est la température moyenne.', false, '$X$ n\'est pas un nombre de succès.'),
+      P('On compte le nombre $X$ d\'appels reçus par un service d\'urgence en une heure.', false, 'Il n\'y a pas un nombre fixé de répétitions à deux issues.'),
+      P('$30$ patients d\'âges très différents reçoivent un traitement dont l\'efficacité dépend de l\'âge ; $X$ est le nombre de guérisons.', false, 'La probabilité de succès n\'est pas la même pour tous.')
+    ], 'Vérifie quatre conditions : nombre de répétitions fixé, deux issues, même probabilité, indépendance.', 'Une contagion, un tirage sans remise dans un petit groupe ou un arrêt au premier succès font échouer une condition.');
+const chaineBinom = () => {
+    let n, p, k, a, b, c; do { n = pick([4, 5, 6, 8, 10]); p = pick([0.1, 0.2, 0.3, 0.4]); k = 2; a = arr(p ** 2, 4); b = arr((1 - p) ** (n - 2), 4); c = comb(n, 2); } while (!clair((1 - p) ** (n - 2), 4) || !clair((1 - p) ** n, 4) || !clair(c * a * b, 3) || !clair(c * a * arr((1 - p) ** n, 4), 3) || !clair(n * a * b, 3) || !clair(a * b, 3));
+    const [d, x] = sac(n);
+    return travail({
+      sujet: 'loi binomiale', corriger: Math.random() < 0.5 && '**Quelle est la bonne probabilité ?**\n\n*Calculatrice utile. Arrondir au millième.*',
+      intro: `${d}, de façon indépendante. La probabilité d'un succès est $${nb(p)}$. On calcule la probabilité d'avoir exactement $2$ ${x}.`,
+      etapes: [
+        { juste: () => c, faux: () => n, dire: (v, f) => (f ? `nombre de chemins : $${v[0]}$` : `nombre de chemins : $\\dbinom{${n}}{2} = ${v[0]}$`), pourquoi: `Il faut choisir $2$ places parmi $${n}$ : il y a $\\dbinom{${n}}{2} = ${c}$ façons.` },
+        { juste: () => a, dire: (v) => `$2$ succès : $${nb(p)}^{2} = ${nb(v[1])}$` },
+        { juste: () => b, faux: () => arr((1 - p) ** n, 4), dire: (v, f) => `$${f ? n : n - 2}$ échecs : $${nb(1 - p)}^{${f ? n : n - 2}} \\approx ${nb(v[2])}$`, pourquoi: `Avec $2$ succès sur $${n}$ répétitions, il y a $${n} - 2 = ${n - 2}$ échecs.` },
+        { juste: (v) => arr(v[0] * v[1] * v[2], 3), faux: (v) => arr(v[1] * v[2], 3), dire: (v, f) => (f ? `probabilité : $${nb(v[1])} \\times ${nb(v[2])} \\approx ${nb(v[3])}$` : `probabilité : $${v[0]} \\times ${nb(v[1])} \\times ${nb(v[2])} \\approx ${nb(v[3])}$`), pourquoi: 'C\'est la probabilité d\'un seul chemin : il faut multiplier par le nombre de chemins.' }
+      ],
+      indice: `Compte les succès et les échecs : le total doit faire $${n}$.`, indice2: `$P(X = 2) = \\dbinom{${n}}{2} \\times ${nb(p)}^{2} \\times ${nb(1 - p)}^{${n - 2}}$.`
+    });
+  };
+const plage = () => {
+    let n, p, E, sg; do { [n, p] = pick([[100, 0.2], [100, 0.5], [100, 0.1], [400, 0.5], [400, 0.1], [400, 0.2], [900, 0.5], [225, 0.2], [225, 0.1], [900, 0.1], [25, 0.2], [25, 0.5], [64, 0.5], [36, 0.5]]); E = n * p; sg = arr(Math.sqrt(n * p * (1 - p)), 4); } while (arr(sg, 2) !== sg);
+    const bas = Math.random() < 0.5, [d, c] = sac(n);
+    return ex('Plage habituelle d\'une loi binomiale', 'Utiliser l\'espérance et l\'écart type', `${d}, de façon indépendante ; la probabilité d'un succès est $${nb(p)}$. On considère comme habituel un nombre de ${c} compris entre $E(X) - 2\\sigma$ et $E(X) + 2\\sigma$.\n\n**Quelle est la borne ${bas ? 'inférieure' : 'supérieure'} de cette plage ?**`, bas ? E - 2 * sg : E + 2 * sg,
+      'Calcule l\'espérance, puis la variance, puis l\'écart type.', '$E(X) = np$ et $\\sigma = \\sqrt{np(1 - p)}$ : n\'oublie pas la racine carrée.',
+      `$E(X) = ${n} \\times ${nb(p)} = ${nb(E)}$.\n\n$V(X) = ${nb(E)} \\times ${nb(1 - p)} = ${nb(E * (1 - p))}$, donc $\\sigma = \\sqrt{${nb(E * (1 - p))}} = ${nb(sg)}$.\n\nPlage : de $${nb(E)} - 2 \\times ${nb(sg)} = ${nb(E - 2 * sg)}$ à $${nb(E)} + 2 \\times ${nb(sg)} = ${nb(E + 2 * sg)}$.\n\nUn résultat en dehors de cette plage est rare : il invite à vérifier la valeur de $p$.`);
+  };
+const retrouverP = () => {
+    let n, p, q; do { n = rnd(2, 4); p = pick([0.1, 0.2, 0.3, 0.4, 0.5, 0.6]); q = arr((1 - p) ** n, 6); } while (String(q).length > 7);
+    const [d, evt] = pick([[`Un appareil de contrôle est utilisé $${n}$ fois de suite. La probabilité de ne détecter aucune anomalie`, 'l\'appareil détecte une anomalie'], [`$${n}$ patients reçoivent le même traitement. La probabilité qu'aucun n'ait d'effet indésirable`, 'le patient ait un effet indésirable'], [`On prélève $${n}$ échantillons d'une eau de grand volume. La probabilité qu'aucun ne soit contaminé`, 'l\'échantillon soit contaminé']]);
+    return ex('Retrouver la probabilité d\'un succès', 'Résoudre un problème inverse', `${d} est $${nb(q)}$. Les ${n === 2 ? 'deux' : n === 3 ? 'trois' : 'quatre'} résultats sont indépendants et de même probabilité.\n\n**Pour un seul essai, quelle est la probabilité $p$ que ${evt} ?**`, p,
+      `Exprime $P(X = 0)$ en fonction de $p$, avec $n = ${n}$.`, `$(1 - p)^{${n}} = ${nb(q)}$ : prends la racine ${n === 2 ? 'carrée' : n === 3 ? 'cubique' : 'quatrième'}.`,
+      `$P(X = 0) = (1 - p)^{${n}} = ${nb(q)}$.\n\nComme $1 - p \\geq 0$ : $1 - p = ${nb(q)}^{1/${n}} = ${nb(1 - p)}$, car $${nb(1 - p)}^{${n}} = ${nb(q)}$.\n\nDonc $p = 1 - ${nb(1 - p)} = ${nb(p)}$. Diviser $1 - ${nb(q)}$ par $${n}$ serait faux : les probabilités se multiplient.`);
+  };
+const surreservation = () => {
+    let places, plus, p, v; do { places = pick([8, 10, 12, 15, 18]); plus = pick([1, 2]); p = pick([0.8, 0.85, 0.9]); v = cum(places + plus, p, places + 1, places + plus); } while (!clair(v, 3) || (places + plus) * p > places - 0.5);
+    const n = places + plus;
+    return ex('Surréserver des consultations', 'Calculer une probabilité dans une situation de décision', `Une consultation dispose de $${places}$ créneaux. Comme chaque patient se présente avec une probabilité de $${nb(p)}$, indépendamment des autres, on donne $${n}$ rendez-vous.\n\n**Quelle est la probabilité que trop de patients se présentent ?**${calc(3)}`, arr(v, 3),
+      'Combien de patients présents faut-il pour dépasser les créneaux ?', `$X$, le nombre de patients présents, suit la loi $\\mathcal{B}(${n} ; ${nb(p)})$ ; on cherche $P(X > ${places})$.`,
+      `$P(X > ${places}) = ${plus === 1 ? `P(X = ${n})` : `P(X = ${places + 1}) + P(X = ${n})`}$.\n\n${plus === 1 ? `$P(X = ${n}) = ${nb(p)}^{${n}} \\approx ${nb(arr(v, 3))}$.` : `$${n} \\times ${nb(p)}^{${n - 1}} \\times ${nb(1 - p)} + ${nb(p)}^{${n}} \\approx ${nb(arr(bin(n, p, n - 1), 4))} + ${nb(arr(p ** n, 4))}$, soit environ $${nb(arr(v, 3))}$.`}\n\nEn moyenne, $${n} \\times ${nb(p)} = ${nb(n * p)}$ patients se présentent : le dépassement est possible même si la moyenne est inférieure à $${places}$.`);
+  };
+const plusProbable = () => {
+    let n, p, t; do { n = rnd(8, 40); p = pick([0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.6, 0.7]); t = (n + 1) * p; } while (Math.abs(t - Math.round(t)) < 0.03);
+    const k = Math.floor(t), [d, c] = sac(n);
+    return ex('Nombre de succès le plus probable', 'Comparer les probabilités d\'une loi binomiale', `${d}, de façon indépendante. La probabilité d'un succès est $${nb(p)}$ ; $X$ est le nombre de ${c}.\n\n**Quelle est la valeur de $X$ la plus probable ?**\n\n*Calculatrice utile.*`, k,
+      `Calcule l'espérance : la valeur la plus probable est tout près.`, 'Compare $P(X = k)$ pour les entiers voisins de l\'espérance.',
+      `$E(X) = ${n} \\times ${nb(p)} = ${nb(n * p)}$.\n\nÀ la calculatrice : ${[k - 1, k, k + 1].filter((x) => x >= 0 && x <= n).map((x) => `$P(X = ${x}) \\approx ${nb(arr(bin(n, p, x), 4))}$`).join(' ; ')}.\n\nLa plus grande est $P(X = ${k})$.${Number.isInteger(arr(n * p, 6)) ? '' : ' L\'espérance n\'est pas entière : elle n\'est donc pas une valeur possible de $X$.'}`, { placeholder: 'Un entier' });
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+'complement_sante-09'(tier) {
+      return tire(tier, { 1: [chemins, traduire, probaChemin, batons], 2: [batons, espAffine, intervalleCum, jugerBinom], 3: [intervalleCum, jugerBinom, jugerSituations, chaineBinom, chaineBinom, plage], 4: [retrouverP, surreservation, plusProbable] });
+    }
+});
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["sante-09"] = "7f033f";

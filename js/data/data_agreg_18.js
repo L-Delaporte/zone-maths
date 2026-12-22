@@ -12,6 +12,15 @@
     title: 'AG-18 : Fonctions holomorphes et méromorphes',
     domain: 'Analyse',
     scope: 'externe',
+    intro: r`Être dérivable une fois au sens complexe suffit pour l'être indéfiniment, et même pour être somme d'une série entière. Rien de tel sur $\mathbb{R}$ : la dérivabilité complexe est une hypothèse très forte.
+
+**Les conséquences à maîtriser :** une fonction holomorphe est déterminée par ses valeurs sur un tout petit ensemble, son module n'a pas de maximum local, et une intégrale le long d'un contour se calcule en lisant quelques coefficients, les **résidus**.`,
+    prerequis: [
+      { id: 'L3-SER', pour: r`séries entières et fonctions analytiques` },
+      { id: 'agreg-12', pour: r`connexité et compacité` },
+      { id: 'agreg-14', pour: r`convergence normale, propriétés de la somme d'une série entière` },
+      { id: 'agreg-17', pour: r`convergence dominée` }
+    ],
     objectives: [
       r`Reconnaître une fonction holomorphe et exploiter les conditions de Cauchy-Riemann.`,
       r`Énoncer et utiliser les formules de Cauchy, l'analyticité et les inégalités qui en découlent.`,
@@ -21,96 +30,307 @@
     ],
     keyPoints: [
       {
-        title: '1. Holomorphie et conditions de Cauchy-Riemann',
-        content: r`Soit $\Omega$ un ouvert de $\mathbb{C}$ et $f : \Omega \to \mathbb{C}$. On dit que $f$ est **holomorphe** sur $\Omega$ si, pour tout $z_0 \in \Omega$, le quotient $\dfrac{f(z) - f(z_0)}{z - z_0}$ a une limite, notée $f'(z_0)$, quand $z \to z_0$.
-**Théorème.** $f$ est dérivable au sens complexe en $z_0$ si et seulement si elle y est **différentiable** au sens réel et si
+        title: '1. Dériver au sens complexe : les conditions de Cauchy-Riemann',
+        content: r`Soit $\Omega$ un ouvert de $\mathbb{C}$ et $f : \Omega \to \mathbb{C}$.
+
+:::definition Fonction holomorphe
+$f$ est **holomorphe** sur $\Omega$ si, pour tout $z_0 \in \Omega$, le quotient $\dfrac{f(z) - f(z_0)}{z - z_0}$ a une limite, notée $f'(z_0)$, quand $z \to z_0$.
+:::
+
+La limite doit être la même quelle que soit la direction d'approche : c'est ce qui rend la condition si forte.
+
+:::theoreme Conditions de Cauchy-Riemann
+$f = P + iQ$ est dérivable au sens complexe en $z_0$ si et seulement si elle y est **différentiable** au sens réel et si
 $$\frac{\partial f}{\partial y}(z_0) = i\,\frac{\partial f}{\partial x}(z_0),$$
-c'est-à-dire, avec $f = P + iQ$ : $\dfrac{\partial P}{\partial x} = \dfrac{\partial Q}{\partial y}$ et $\dfrac{\partial P}{\partial y} = -\dfrac{\partial Q}{\partial x}$.
-• Interprétation : la différentielle réelle de $f$ en $z_0$ est la multiplication par $f'(z_0)$. Si $f'(z_0) \neq 0$, c'est une similitude directe : $f$ conserve les angles orientés.
-• L'hypothèse de différentiabilité compte : la fonction $f(z) = e^{-1/z^4}$ prolongée par $f(0) = 0$ a des dérivées partielles nulles en $0$, donc y vérifie les conditions de Cauchy-Riemann, mais elle n'y est pas continue ($f(z) \to \infty$ le long de $z = te^{i\pi/4}$).
-• $z \mapsto \bar z$, $z \mapsto |z|$ et $z \mapsto \operatorname{Re} z$ ne sont holomorphes sur aucun ouvert non vide.
-• Si $\Omega$ est **connexe** et $f' = 0$, alors $f$ est constante. De même si $f$ est holomorphe et à valeurs réelles.`
+c'est-à-dire $\dfrac{\partial P}{\partial x} = \dfrac{\partial Q}{\partial y}$ et $\dfrac{\partial P}{\partial y} = -\dfrac{\partial Q}{\partial x}$.
+:::
+
+:::demonstration
+1. $f$ est dérivable au sens complexe en $z_0$, de dérivée $c$, si et seulement si $f(z_0 + h) = f(z_0) + ch + o(h)$.
+2. Cela signifie que $f$ est différentiable et que sa différentielle est $h \mapsto ch$, la multiplication par $c$.
+3. Une application $\mathbb{R}$-linéaire $L$ est la multiplication par un complexe si et seulement si $L(i) = iL(1)$.
+4. Or $L(1) = \frac{\partial f}{\partial x}(z_0)$ et $L(i) = \frac{\partial f}{\partial y}(z_0)$ : c'est la condition annoncée, et $c = \frac{\partial f}{\partial x}(z_0)$.
+:::
+
+:::exemple
+• $f(z) = z^2 = (x^2 - y^2) + 2ixy$ : $\frac{\partial P}{\partial x} = 2x = \frac{\partial Q}{\partial y}$ et $\frac{\partial P}{\partial y} = -2y = -\frac{\partial Q}{\partial x}$. Elle est holomorphe, et $f'(z) = 2z$.
+• $z \mapsto \bar z$ : $P = x$ et $Q = -y$, donc $1 \neq -1$. Elle n'est holomorphe sur aucun ouvert non vide. De même pour $|z|$ et $\operatorname{Re} z$.
+:::
+
+:::contre-exemple La différentiabilité ne peut pas être omise
+La fonction $f(z) = e^{-1/z^4}$, prolongée par $f(0) = 0$, a des dérivées partielles nulles en $0$ : les égalités y sont vérifiées. Pourtant $f$ n'est pas continue en $0$, car $f(te^{i\pi/4}) = e^{1/t^4} \to +\infty$.
+:::
+
+:::propriete Deux conséquences
+• Si $f'(z_0) \neq 0$, la différentielle en $z_0$ est une similitude directe : $f$ conserve les angles orientés.
+• Si $\Omega$ est **connexe** et si $f' = 0$, $f$ est constante. De même si $f$ est holomorphe et à valeurs réelles.
+:::
+
+:::question Pourquoi une fonction holomorphe à valeurs réelles, sur un ouvert connexe, est-elle constante ?
+Ici $Q = 0$. Les conditions de Cauchy-Riemann donnent $\frac{\partial P}{\partial x} = \frac{\partial P}{\partial y} = 0$, donc $f' = 0$.
+:::`
       },
       {
         title: '2. Séries entières, exponentielle et logarithmes',
-        content: r`La somme d'une série entière $\sum a_nz^n$ est holomorphe sur son disque ouvert de convergence, et se dérive terme à terme. Exemples : $\exp$, $\cos$, $\sin$, entières (holomorphes sur $\mathbb{C}$).
-**Déterminations du logarithme.** Soit $\Omega$ un ouvert connexe de $\mathbb{C}^*$. Une détermination du logarithme sur $\Omega$ est une fonction continue $L$ telle que $e^{L(z)} = z$. Elle est alors holomorphe, de dérivée $\frac{1}{z}$, et deux déterminations diffèrent d'une constante de $2i\pi\mathbb{Z}$.
-• La **détermination principale** est définie sur $\mathbb{C} \setminus \mathbb{R}_-$ par $\operatorname{Log}(re^{i\theta}) = \ln r + i\theta$, avec $\theta \in ]-\pi ; \pi[$.
-• Il n'existe pas de détermination du logarithme sur $\mathbb{C}^*$ : la fonction $\frac{1}{z}$ n'y a pas de primitive, car son intégrale sur le cercle unité vaut $2i\pi$.
-• Attention, $\operatorname{Log}(zz') = \operatorname{Log}z + \operatorname{Log}z'$ n'est vrai qu'à un multiple de $2i\pi$ près.
-• Pour $\alpha \in \mathbb{C}$, on pose $z^\alpha = e^{\alpha L(z)}$ : la valeur dépend de la détermination choisie.`
+        content: r`:::propriete Première source d'exemples
+La somme d'une série entière $\sum a_nz^n$ est holomorphe sur son disque ouvert de convergence et se dérive terme à terme. Ainsi $\exp$, $\cos$ et $\sin$ sont **entières**, c'est-à-dire holomorphes sur $\mathbb{C}$.
+:::
+
+L'exponentielle est $2i\pi$-périodique : elle n'est pas injective. Définir un logarithme demande donc de faire un choix.
+
+:::definition Détermination du logarithme
+Soit $\Omega$ un ouvert connexe de $\mathbb{C}^*$. Une **détermination du logarithme** sur $\Omega$ est une fonction continue $L$ telle que $e^{L(z)} = z$ pour tout $z \in \Omega$.
+
+Elle est alors holomorphe, de dérivée $\frac{1}{z}$. Deux déterminations diffèrent d'une constante de $2i\pi\mathbb{Z}$.
+:::
+
+:::exemple Détermination principale
+Elle est définie sur $\mathbb{C} \setminus \mathbb{R}_-$ par $\operatorname{Log}(re^{i\theta}) = \ln r + i\theta$, avec $\theta \in {]-\pi ; \pi[}$. Par exemple $\operatorname{Log}(i) = \frac{i\pi}{2}$ et $\operatorname{Log}(1 + i) = \frac12\ln 2 + \frac{i\pi}{4}$.
+:::
+
+:::contre-exemple Pas de logarithme sur $\mathbb{C}^*$ entier
+Il fournirait une primitive de $\frac1z$ sur $\mathbb{C}^*$. Or l'intégrale de $\frac1z$ sur le cercle unité vaut $2i\pi \neq 0$.
+:::
+
+:::attention
+$\operatorname{Log}(zz') = \operatorname{Log}z + \operatorname{Log}z'$ n'est vrai qu'à un multiple de $2i\pi$ près. Pour $z = z' = e^{3i\pi/4}$ : $zz' = e^{3i\pi/2} = -i$, donc $\operatorname{Log}(zz') = -\frac{i\pi}{2}$, alors que $\operatorname{Log}z + \operatorname{Log}z' = \frac{3i\pi}{2}$.
+:::
+
+**Puissances.** Pour $\alpha \in \mathbb{C}$, on pose $z^\alpha = e^{\alpha L(z)}$ : la valeur dépend de la détermination choisie.`
       },
       {
-        title: '3. Intégrale le long d\'un chemin, primitives, indice',
-        content: r`Soit $\gamma : [a ; b] \to \Omega$ un chemin de classe $\mathcal{C}^1$ par morceaux et $f$ continue sur $\Omega$. On pose $\displaystyle\int_\gamma f(z)\,dz = \int_a^b f(\gamma(t))\gamma'(t)\,dt$. On a $\displaystyle\left|\int_\gamma f\right| \leq \operatorname{long}(\gamma)\sup_\gamma|f|$.
-**Primitives.** $f$ admet une primitive holomorphe sur $\Omega$ si et seulement si $\int_\gamma f = 0$ pour tout chemin **fermé** $\gamma$ dans $\Omega$. Si $F$ est une primitive, $\int_\gamma f = F(\gamma(b)) - F(\gamma(a))$.
-**Indice.** Pour $\gamma$ fermé et $z_0 \notin \gamma([a ; b])$, l'indice est
+        title: '3. Intégrer le long d\'un chemin : primitives et indice',
+        content: r`:::definition Intégrale le long d'un chemin
+Soit $\gamma : [a ; b] \to \Omega$ de classe $\mathcal{C}^1$ par morceaux et $f$ continue sur $\Omega$. On pose
+$$\int_\gamma f(z)\,dz = \int_a^b f(\gamma(t))\gamma'(t)\,dt, \qquad \left|\int_\gamma f\right| \leq \operatorname{long}(\gamma)\,\sup_\gamma|f|.$$
+:::
+
+:::exemple Le calcul fondamental
+Sur le cercle $\gamma(t) = e^{it}$, $0 \leq t \leq 2\pi$, et pour $n \in \mathbb{Z}$ : $\int_\gamma z^n\,dz = \int_0^{2\pi}ie^{i(n + 1)t}\,dt$. Cette intégrale vaut $0$ si $n \neq -1$, et $2i\pi$ si $n = -1$. Toute la théorie des résidus est là.
+:::
+
+:::theoreme Primitives
+$f$ a une primitive holomorphe sur $\Omega$ si et seulement si $\int_\gamma f = 0$ pour tout chemin **fermé** $\gamma$ dans $\Omega$.
+
+Si $F$ est une primitive, $\int_\gamma f = F(\gamma(b)) - F(\gamma(a))$.
+:::
+
+:::definition Indice
+Pour $\gamma$ fermé et $z_0 \notin \gamma([a ; b])$, l'indice est
 $$\operatorname{Ind}_\gamma(z_0) = \frac{1}{2i\pi}\int_\gamma\frac{dz}{z - z_0}.$$
-C'est un **entier** : le nombre algébrique de tours de $\gamma$ autour de $z_0$. La fonction $\operatorname{Ind}_\gamma$ est constante sur chaque composante connexe du complémentaire de l'image de $\gamma$, et nulle sur la composante non bornée.
-Pour le cercle de centre $a$ et de rayon $r$ parcouru une fois dans le sens direct, l'indice vaut $1$ dans le disque ouvert et $0$ à l'extérieur du disque fermé.`
+C'est un **entier** : le nombre algébrique de tours de $\gamma$ autour de $z_0$.
+:::
+
+:::propriete
+$\operatorname{Ind}_\gamma$ est constante sur chaque composante connexe du complémentaire de l'image de $\gamma$, et nulle sur la composante non bornée. Pour un cercle parcouru une fois dans le sens direct, l'indice vaut $1$ dans le disque ouvert et $0$ à l'extérieur du disque fermé.
+:::
+
+:::question Pourquoi $\frac{1}{z^2}$ a-t-elle une primitive sur $\mathbb{C}^*$, et pas $\frac1z$ ?
+$-\frac1z$ est une primitive de $\frac{1}{z^2}$ sur $\mathbb{C}^*$ : toutes ses intégrales sur des chemins fermés sont nulles. Pour $\frac1z$, l'intégrale sur le cercle unité vaut $2i\pi$.
+:::`
       },
       {
-        title: '4. Théorème et formules de Cauchy, analyticité',
-        content: r`**Théorème de Cauchy.** Si $\Omega$ est un ouvert **étoilé** (par exemple convexe) et $f$ est holomorphe sur $\Omega$, alors $f$ a une primitive sur $\Omega$, et $\int_\gamma f = 0$ pour tout chemin fermé $\gamma$ dans $\Omega$. Le résultat subsiste sur un ouvert simplement connexe.
-**Formule de Cauchy.** Sous les mêmes hypothèses, pour $z \in \Omega$ hors de l'image de $\gamma$ : $\displaystyle\operatorname{Ind}_\gamma(z)f(z) = \frac{1}{2i\pi}\int_\gamma\frac{f(w)}{w - z}\,dw$.
-**Conséquence : analyticité.** Si $f$ est holomorphe sur $\Omega$ quelconque et si $D(a, R) \subset \Omega$, alors $f$ est somme de sa série de Taylor sur **tout** ce disque : $f(z) = \displaystyle\sum_{n \geq 0}a_n(z - a)^n$, avec, pour tout $0 < r < R$,
-$$a_n = \frac{f^{(n)}(a)}{n!} = \frac{1}{2i\pi}\int_{|w - a| = r}\frac{f(w)}{(w - a)^{n+1}}\,dw = \frac{1}{2\pi r^n}\int_0^{2\pi}f(a + re^{i\theta})e^{-in\theta}\,d\theta.$$
+        title: '4. Théorème et formule de Cauchy : l\'analyticité',
+        content: r`:::theoreme Théorème de Cauchy
+Si $\Omega$ est un ouvert **étoilé** (par exemple convexe) et si $f$ est holomorphe sur $\Omega$, alors $f$ a une primitive sur $\Omega$, et $\int_\gamma f = 0$ pour tout chemin fermé $\gamma$ dans $\Omega$. Le résultat subsiste sur un ouvert simplement connexe.
+:::
+
+:::theoreme Formule de Cauchy
+Sous les mêmes hypothèses, pour $z \in \Omega$ hors de l'image de $\gamma$ :
+$$\operatorname{Ind}_\gamma(z)f(z) = \frac{1}{2i\pi}\int_\gamma\frac{f(w)}{w - z}\,dw.$$
+:::
+
+Les valeurs de $f$ sur un cercle déterminent donc toutes ses valeurs à l'intérieur.
+
+:::theoreme Analyticité
+Si $f$ est holomorphe sur $\Omega$ quelconque et si $D(a, R) \subset \Omega$, alors $f(z) = \displaystyle\sum_{n \geq 0}a_n(z - a)^n$ sur **tout** ce disque. Pour $0 < r < R$,
+$$a_n = \frac{f^{(n)}(a)}{n!} = \frac{1}{2i\pi}\int_{|w - a| = r}\frac{f(w)}{(w - a)^{n+1}}\,dw.$$
 Une fonction holomorphe est donc indéfiniment dérivable.
+:::
+
+:::demonstration de l'analyticité
+1. Soit $|z - a| < r < R$. La formule de Cauchy sur le cercle $|w - a| = r$ donne $f(z) = \frac{1}{2i\pi}\int\frac{f(w)}{w - z}\,dw$.
+2. On développe : $\frac{1}{w - z} = \frac{1}{(w - a) - (z - a)} = \sum_{n \geq 0}\frac{(z - a)^n}{(w - a)^{n+1}}$, car $\left|\frac{z - a}{w - a}\right| < 1$.
+3. La convergence est normale en $w$ sur le cercle : on intègre terme à terme, et on trouve les $a_n$ annoncés. Ils ne dépendent pas de $r$, par unicité du développement.
+:::
+
+:::corollaire Trois conséquences
 • **Inégalités de Cauchy** : $|a_n| \leq \dfrac{1}{r^n}\displaystyle\max_{|z - a| = r}|f(z)|$.
-• **Théorème de Liouville** : une fonction entière bornée est constante. Plus généralement, si $f$ est entière et $|f(z)| \leq C(1 + |z|)^\alpha$ avec $\alpha \geq 0$, alors $f$ est un polynôme de degré au plus $\alpha$. Application : théorème de d'Alembert-Gauss.
-• **Théorème de Morera** : une fonction continue dont l'intégrale est nulle sur le bord de tout triangle plein contenu dans $\Omega$ est holomorphe.`
+• **Théorème de Liouville** : une fonction entière bornée est constante. Plus généralement, si $f$ est entière et $|f(z)| \leq C(1 + |z|)^\alpha$ avec $\alpha \geq 0$, $f$ est un polynôme de degré au plus $\alpha$.
+• **Théorème de Morera** : une fonction continue dont l'intégrale est nulle sur le bord de tout triangle plein contenu dans $\Omega$ est holomorphe.
+:::
+
+:::exemple Théorème de d'Alembert-Gauss
+Si un polynôme $P$ non constant n'avait pas de racine, $\frac1P$ serait entière. Comme $|P(z)| \to +\infty$ quand $|z| \to +\infty$, elle serait bornée, donc constante : contradiction.
+:::`
       },
       {
         title: '5. Zéros isolés et prolongement analytique',
         content: r`Soit $\Omega$ un ouvert **connexe** et $f$ holomorphe sur $\Omega$, non identiquement nulle.
+
+:::theoreme Zéros isolés
 • Chaque zéro $a$ de $f$ a un **ordre** fini $m \geq 1$ : $f(z) = (z - a)^mg(z)$, avec $g$ holomorphe et $g(a) \neq 0$.
-• Les zéros de $f$ sont isolés, et l'ensemble des zéros n'a **pas de point d'accumulation dans $\Omega$**. Il est fini dans tout compact de $\Omega$, donc au plus dénombrable.
-**Principe du prolongement analytique.** Si deux fonctions holomorphes sur $\Omega$ connexe coïncident sur une partie ayant un point d'accumulation **dans $\Omega$**, elles sont égales.
-• Les zéros peuvent s'accumuler au bord : $z \mapsto \sin\frac{1}{z}$ s'annule en les $\frac{1}{n\pi}$, qui tendent vers $0 \notin \mathbb{C}^*$.
-• L'anneau $\mathcal{H}(\Omega)$ des fonctions holomorphes est intègre si et seulement si $\Omega$ est connexe ($\Omega \neq \varnothing$).
-**Usage courant.** Une identité vraie sur un intervalle réel, comme $\int_{\mathbb{R}}e^{-x^2/2 + zx}\,dx = \sqrt{2\pi}\,e^{z^2/2}$ pour $z \in \mathbb{R}$, s'étend à $\mathbb{C}$ dès que les deux membres sont entiers.`
+• L'ensemble des zéros n'a **pas de point d'accumulation dans $\Omega$**. Il est fini dans tout compact de $\Omega$, donc au plus dénombrable.
+:::
+
+:::corollaire Principe du prolongement analytique
+Si deux fonctions holomorphes sur $\Omega$ connexe coïncident sur une partie ayant un point d'accumulation **dans $\Omega$**, elles sont égales.
+:::
+
+:::contre-exemple Le point d'accumulation doit être dans l'ouvert
+$z \mapsto \sin\frac{1}{z}$ s'annule en les $\frac{1}{n\pi}$, qui tendent vers $0$. Elle n'est pas nulle : $0 \notin \mathbb{C}^*$, les zéros s'accumulent au bord.
+:::
+
+:::exemple Étendre une identité
+$\int_{\mathbb{R}}e^{-x^2/2 + zx}\,dx = \sqrt{2\pi}\,e^{z^2/2}$ se démontre facilement pour $z \in \mathbb{R}$. Les deux membres sont des fonctions entières de $z$ : l'identité est donc vraie pour tout $z \in \mathbb{C}$ (troisième méthode).
+:::
+
+:::question Existe-t-il $f$ holomorphe sur $\mathbb{C}$ telle que $f\big(\frac1n\big) = \frac{(-1)^n}{n}$ pour tout $n \geq 1$ ?
+Non. Pour $n$ pair, $f$ coïncide avec $z \mapsto z$ sur les $\frac{1}{2k}$, qui s'accumulent en $0$ : donc $f(z) = z$ partout. Pour $n$ impair, le même argument donne $f(z) = -z$. C'est contradictoire.
+:::
+
+:::remarque Traduction algébrique
+Si $\Omega \neq \varnothing$, l'anneau $\mathcal{H}(\Omega)$ des fonctions holomorphes est intègre si et seulement si $\Omega$ est connexe.
+:::`
       },
       {
         title: '6. Principe du maximum, lemme de Schwarz, application ouverte',
-        content: r`**Propriété de la moyenne.** Si $\overline{D}(a, r) \subset \Omega$, alors $f(a) = \displaystyle\frac{1}{2\pi}\int_0^{2\pi}f(a + re^{i\theta})\,d\theta$.
-**Principe du maximum.** Soit $\Omega$ connexe et $f$ holomorphe sur $\Omega$. Si $|f|$ a un maximum **local** en un point de $\Omega$, alors $f$ est constante.
-**Version globale.** Si $\Omega$ est **borné** et si $f$ est continue sur $\overline{\Omega}$ et holomorphe sur $\Omega$, alors $\displaystyle\max_{\overline{\Omega}}|f| = \max_{\partial\Omega}|f|$. C'est faux si $\Omega$ n'est pas borné : $e^z$ est de module $1$ sur le bord du demi-plan $\{\operatorname{Re}z > 0\}$ sans y être bornée.
-**Lemme de Schwarz.** Soit $f : \mathbb{D} \to \mathbb{D}$ holomorphe sur le disque unité ouvert, avec $f(0) = 0$. Alors $|f(z)| \leq |z|$ et $|f'(0)| \leq 1$. S'il y a égalité en un point $z \neq 0$, ou si $|f'(0)| = 1$, alors $f$ est une rotation $z \mapsto e^{i\alpha}z$.
-**Application ouverte.** Une fonction holomorphe non constante sur un ouvert connexe envoie tout ouvert sur un ouvert. Si $f$ est holomorphe et injective, $f'$ ne s'annule pas et $f^{-1}$ est holomorphe sur l'ouvert $f(\Omega)$.`
+        content: r`:::propriete Propriété de la moyenne
+Si $\overline{D}(a, r) \subset \Omega$, alors $f(a) = \displaystyle\frac{1}{2\pi}\int_0^{2\pi}f(a + re^{i\theta})\,d\theta$. C'est la formule de Cauchy au centre du cercle.
+:::
+
+:::theoreme Principe du maximum
+• **Local.** Soit $\Omega$ connexe et $f$ holomorphe sur $\Omega$. Si $|f|$ a un maximum **local** en un point de $\Omega$, alors $f$ est constante.
+• **Global.** Si $\Omega$ est **borné**, si $f$ est continue sur $\overline{\Omega}$ et holomorphe sur $\Omega$, alors $\displaystyle\max_{\overline{\Omega}}|f| = \max_{\partial\Omega}|f|$.
+:::
+
+:::contre-exemple Sur un ouvert non borné
+Sur le demi-plan $\{\operatorname{Re}z > 0\}$, $e^z$ est de module $1$ sur le bord, mais elle n'est pas bornée à l'intérieur.
+:::
+
+:::exemple
+Pour $f(z) = z^2 + 2z$ sur le disque unité fermé, le maximum de $|f|$ est atteint sur le cercle : $|e^{2i\theta} + 2e^{i\theta}| = |e^{i\theta} + 2|$, maximal pour $\theta = 0$. Il vaut $3$, en $z = 1$.
+:::
+
+:::theoreme Lemme de Schwarz
+Soit $f : \mathbb{D} \to \mathbb{D}$ holomorphe sur le disque unité ouvert, avec $f(0) = 0$. Alors $|f(z)| \leq |z|$ et $|f'(0)| \leq 1$.
+
+S'il y a égalité en un point $z \neq 0$, ou si $|f'(0)| = 1$, alors $f$ est une rotation $z \mapsto e^{i\alpha}z$.
+:::
+
+:::theoreme Application ouverte
+Une fonction holomorphe non constante sur un ouvert connexe envoie tout ouvert sur un ouvert. Si $f$ est holomorphe et injective, $f'$ ne s'annule pas et $f^{-1}$ est holomorphe sur l'ouvert $f(\Omega)$.
+:::
+
+Le contraste avec le cas réel est net : $x \mapsto x^2$ n'est pas ouverte sur $\mathbb{R}$, et $x \mapsto x^3$ est injective avec une dérivée nulle en $0$.`
       },
       {
         title: '7. Singularités isolées, séries de Laurent, fonctions méromorphes',
-        content: r`**Développement de Laurent.** Si $f$ est holomorphe sur la couronne $\{r_1 < |z - a| < r_2\}$, il existe une unique famille $(a_n)_{n \in \mathbb{Z}}$ telle que $f(z) = \displaystyle\sum_{n \in \mathbb{Z}}a_n(z - a)^n$, avec convergence normale sur les compacts de la couronne, et $a_n = \displaystyle\frac{1}{2i\pi}\int_{|w - a| = r}\frac{f(w)}{(w - a)^{n+1}}\,dw$ pour $r_1 < r < r_2$.
-Soit $a \in \Omega$ et $f$ holomorphe sur $\Omega \setminus \{a\}$. Trois cas s'excluent :
-• **Singularité éliminable** : $f$ se prolonge en une fonction holomorphe en $a$. Il suffit que $f$ soit bornée au voisinage de $a$, ou même que $(z - a)f(z) \to 0$ (Riemann).
-• **Pôle d'ordre $m \geq 1$** : $(z - a)^mf(z)$ a une limite finie non nulle, ce qui équivaut à $a_{-m} \neq 0$ et $a_n = 0$ pour $n < -m$. On a $a$ pôle si et seulement si $|f(z)| \to +\infty$.
-• **Singularité essentielle** : une infinité de $a_n$ avec $n < 0$ sont non nuls. L'image de tout voisinage pointé de $a$ est alors **dense** dans $\mathbb{C}$ (Casorati-Weierstrass). Exemple : $e^{1/z}$ en $0$.
-**Fonction méromorphe.** $f$ est méromorphe sur $\Omega$ si elle est holomorphe sur $\Omega \setminus S$, où $S$ est une partie sans point d'accumulation dans $\Omega$, et si chaque point de $S$ est un pôle (ou une singularité éliminable). Si $\Omega$ est connexe, les fonctions méromorphes sur $\Omega$ forment un corps.`
+        content: r`:::theoreme Développement de Laurent
+Si $f$ est holomorphe sur la couronne $\{r_1 < |z - a| < r_2\}$, il existe une unique famille $(a_n)_{n \in \mathbb{Z}}$ telle que $f(z) = \displaystyle\sum_{n \in \mathbb{Z}}a_n(z - a)^n$, avec convergence normale sur les compacts de la couronne. Pour $r_1 < r < r_2$,
+$$a_n = \frac{1}{2i\pi}\int_{|w - a| = r}\frac{f(w)}{(w - a)^{n+1}}\,dw.$$
+:::
+
+Soit $f$ holomorphe sur $\Omega \setminus \{a\}$. La nature du point $a$ se lit sur les coefficients d'indice négatif.
+
+| Singularité en $a$ | Coefficients $a_n$, $n < 0$ | Comportement de $f$ près de $a$ |
+|:---|:---|:---|
+| Éliminable | tous nuls | bornée, se prolonge |
+| Pôle d'ordre $m \geq 1$ | $a_{-m} \neq 0$, puis tous nuls | $\lvert f(z)\rvert \to +\infty$ |
+| Essentielle | une infinité non nuls | ni bornée, ni de module tendant vers $+\infty$ |
+
+:::theoreme Deux critères
+• **Riemann.** Si $f$ est bornée au voisinage de $a$, ou même si $(z - a)f(z) \to 0$, la singularité est éliminable.
+• **Casorati-Weierstrass.** Si $a$ est une singularité essentielle, l'image de tout voisinage pointé de $a$ est **dense** dans $\mathbb{C}$.
+:::
+
+:::exemple Un cas de chaque sorte, en $0$
+• $\frac{\sin z}{z} = 1 - \frac{z^2}{6} + \cdots$ : éliminable.
+• $\frac{e^z}{z^2} = \frac{1}{z^2} + \frac1z + \frac12 + \cdots$ : pôle double.
+• $e^{1/z} = \sum_{n \geq 0}\frac{1}{n!\,z^n}$ : essentielle.
+:::
+
+:::definition Fonction méromorphe
+$f$ est **méromorphe** sur $\Omega$ si elle est holomorphe sur $\Omega \setminus S$, où $S$ est une partie sans point d'accumulation dans $\Omega$, et si chaque point de $S$ est un pôle (ou une singularité éliminable). Si $\Omega$ est connexe, les fonctions méromorphes sur $\Omega$ forment un corps.
+:::
+
+:::question $\frac{1}{\sin(1/z)}$ est-elle méromorphe sur $\mathbb{C}$ ?
+Non. Ses pôles $\frac{1}{n\pi}$ s'accumulent en $0$. Elle est méromorphe sur $\mathbb{C}^*$ seulement.
+:::`
       },
       {
         title: '8. Théorème des résidus',
-        content: r`Le **résidu** de $f$ en $a$ est le coefficient $a_{-1}$ de son développement de Laurent en $a$.
-**Théorème.** Soit $\Omega$ un ouvert étoilé (ou simplement connexe), $S$ une partie finie de $\Omega$, $f$ holomorphe sur $\Omega \setminus S$ et $\gamma$ un chemin fermé dans $\Omega \setminus S$. Alors
+        content: r`:::definition Résidu
+Le **résidu** de $f$ en $a$, noté $\operatorname{Res}(f, a)$, est le coefficient $a_{-1}$ de son développement de Laurent en $a$. C'est le seul terme dont l'intégrale autour de $a$ n'est pas nulle (partie 3).
+:::
+
+:::theoreme Théorème des résidus
+Soit $\Omega$ un ouvert étoilé (ou simplement connexe), $S$ une partie finie de $\Omega$, $f$ holomorphe sur $\Omega \setminus S$ et $\gamma$ un chemin fermé dans $\Omega \setminus S$. Alors
 $$\int_\gamma f(z)\,dz = 2i\pi\sum_{a \in S}\operatorname{Ind}_\gamma(a)\operatorname{Res}(f, a).$$
-**Calcul des résidus.**
-• Pôle simple : $\operatorname{Res}(f, a) = \displaystyle\lim_{z \to a}(z - a)f(z)$. Si $f = \frac{g}{h}$ avec $h(a) = 0$ et $h'(a) \neq 0$ : $\operatorname{Res}(f, a) = \dfrac{g(a)}{h'(a)}$.
-• Pôle d'ordre $m$ : $\operatorname{Res}(f, a) = \dfrac{1}{(m - 1)!}\displaystyle\lim_{z \to a}\frac{d^{m-1}}{dz^{m-1}}\big((z - a)^mf(z)\big)$. Un développement limité est souvent plus rapide.
-**Principe de l'argument.** Si $f$ est méromorphe, sans zéro ni pôle sur un cercle $C$ dont le disque fermé est contenu dans $\Omega$, alors $\displaystyle\frac{1}{2i\pi}\int_C\frac{f'}{f} = Z - P$, nombre de zéros moins nombre de pôles dans le disque, comptés avec leurs ordres.
-**Théorème de Rouché.** Si $f$ et $g$ sont holomorphes au voisinage du disque fermé et si $|f - g| < |f|$ sur $C$, alors $f$ et $g$ ont le même nombre de zéros dans le disque, comptés avec multiplicité.`
+:::
+
+:::methode Calculer un résidu
+• **Pôle simple** : $\operatorname{Res}(f, a) = \displaystyle\lim_{z \to a}(z - a)f(z)$. Si $f = \frac{g}{h}$ avec $h(a) = 0$ et $h'(a) \neq 0$, c'est $\dfrac{g(a)}{h'(a)}$.
+• **Pôle d'ordre $m$** : $\operatorname{Res}(f, a) = \dfrac{1}{(m - 1)!}\displaystyle\lim_{z \to a}\frac{d^{m-1}}{dz^{m-1}}\big((z - a)^mf(z)\big)$. Un développement limité est souvent plus rapide.
+• **Singularité essentielle** : seul le développement de Laurent convient.
+:::
+
+:::exemple
+$\int_{\mathbb{R}}\frac{dx}{1 + x^2}$ : le contour est un grand demi-cercle supérieur. Le seul pôle intérieur est $i$, de résidu $\frac{1}{2i}$. L'intégrale vaut $2i\pi \times \frac{1}{2i} = \pi$, comme avec $\arctan$.
+:::
+
+<svg class="geo-svg-figure" viewBox="0 0 400 235" width="400" height="235" style="width:100%; max-width:400px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Contour formé du segment de −R à R et du demi-cercle supérieur de rayon R, parcouru dans le sens direct. Le pôle −1 + i est à l'intérieur, le pôle −1 − i est à l'extérieur." xmlns="http://www.w3.org/2000/svg"><defs><marker id="a18-b" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="var(--fig-bleu, #2563eb)"/></marker></defs><line x1="30" y1="170" x2="375" y2="170" stroke="var(--text-muted, #64748b)" stroke-width="1.2"/><line x1="200" y1="225" x2="200" y2="15" stroke="var(--text-muted, #64748b)" stroke-width="1.2"/><path d="M330,170 L329.8,163.2 L329.3,156.4 L328.4,149.7 L327.2,143 L325.6,136.4 L323.6,129.8 L321.4,123.4 L318.8,117.1 L315.8,111 L312.6,105 L309,99.2 L305.2,93.6 L301,88.2 L296.6,83 L291.9,78.1 L287,73.4 L281.8,69 L276.4,64.8 L270.8,61 L265,57.4 L259,54.2 L252.9,51.2 L246.6,48.6 L240.2,46.4 L233.6,44.4 L227,42.8 L220.3,41.6 L213.6,40.7 L206.8,40.2 L200,40 L193.2,40.2 L186.4,40.7 L179.7,41.6 L173,42.8 L166.4,44.4 L159.8,46.4 L153.4,48.6 L147.1,51.2 L141,54.2 L135,57.4 L129.2,61 L123.6,64.8 L118.2,69 L113,73.4 L108.1,78.1 L103.4,83 L99,88.2 L94.8,93.6 L91,99.2 L87.4,105 L84.2,111 L81.2,117.1 L78.6,123.4 L76.4,129.8 L74.4,136.4 L72.8,143 L71.6,149.7 L70.7,156.4 L70.2,163.2 L70,170" fill="none" stroke="var(--fig-bleu, #2563eb)" stroke-width="2.4" stroke-linejoin="round"/><line x1="70" y1="170" x2="330" y2="170" stroke="var(--fig-bleu, #2563eb)" stroke-width="2.8"/><line x1="110" y1="170" x2="140" y2="170" stroke="var(--fig-bleu, #2563eb)" stroke-width="2.8" marker-end="url(#a18-b)"/><line x1="270.2" y1="60.6" x2="263.6" y2="56.6" stroke="var(--fig-bleu, #2563eb)" stroke-width="2.4" marker-end="url(#a18-b)"/><circle cx="155" cy="125" r="5" fill="var(--fig-rouge, #dc2626)"/><circle cx="155" cy="215" r="4" fill="var(--text-main, #0f172a)"/><text x="97" y="117" font-family="system-ui, sans-serif" font-size="14" fill="var(--fig-rouge, #dc2626)">−1 + i</text><text x="97" y="221" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)">−1 − i</text><text x="70" y="190" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">−R</text><text x="330" y="190" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">R</text><text x="206" y="188" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)">0</text></svg>
+
+La figure correspond à la première méthode : seul le pôle situé dans le demi-plan supérieur compte.
+
+:::theoreme Compter des zéros
+• **Principe de l'argument.** Si $f$ est méromorphe, sans zéro ni pôle sur un cercle $C$ dont le disque fermé est contenu dans $\Omega$, alors $\displaystyle\frac{1}{2i\pi}\int_C\frac{f'}{f} = Z - P$ : nombre de zéros moins nombre de pôles dans le disque, comptés avec leurs ordres.
+• **Théorème de Rouché.** Si $f$ et $g$ sont holomorphes au voisinage du disque fermé et si $|f - g| < |f|$ sur $C$, alors $f$ et $g$ ont le même nombre de zéros dans le disque, comptés avec multiplicité.
+:::
+
+:::exemple Rouché
+$P(z) = z^5 + 5z + 1$ sur $|z| = 1$ : avec $f(z) = 5z$, $|P(z) - f(z)| \leq 2 < 5 = |f(z)|$. Donc $P$ a exactement un zéro dans le disque unité, comme $5z$.
+:::`
       },
       {
         title: '9. Suites, séries et intégrales de fonctions holomorphes',
-        content: r`**Théorème de Weierstrass.** Si $(f_n)$ est une suite de fonctions holomorphes sur $\Omega$ qui converge uniformément **sur tout compact** vers $f$, alors $f$ est holomorphe et $f_n^{(k)} \to f^{(k)}$ uniformément sur tout compact, pour tout $k$. Il n'y a **aucune hypothèse sur les dérivées** : c'est une différence majeure avec les fonctions de variable réelle.
-**Holomorphie sous le signe intégral.** Soit $(X, \mu)$ un espace mesuré et $F : \Omega \times X \to \mathbb{C}$ telle que $F(\cdot, x)$ soit holomorphe pour presque tout $x$, $F(z, \cdot)$ mesurable, et que, pour tout compact $K \subset \Omega$, il existe $g_K$ **intégrable** avec $|F(z, x)| \leq g_K(x)$ pour $z \in K$. Alors $z \mapsto \int_XF(z, x)\,d\mu(x)$ est holomorphe sur $\Omega$, et se dérive sous le signe intégral. Une domination de $F$ suffit : inutile de dominer la dérivée.
-**Exemples.**
-• $\Gamma(z) = \displaystyle\int_0^{+\infty}t^{z-1}e^{-t}\,dt$ est holomorphe sur $\{\operatorname{Re}z > 0\}$. La relation $\Gamma(z + 1) = z\Gamma(z)$ la prolonge en une fonction méromorphe sur $\mathbb{C}$, dont les pôles sont les $-n$, $n \in \mathbb{N}$, simples, de résidu $\dfrac{(-1)^n}{n!}$.
-• $\zeta(s) = \displaystyle\sum_{n \geq 1}n^{-s}$ est holomorphe sur $\{\operatorname{Re}s > 1\}$.
-• Une série de fonctions méromorphes converge sur un compact si, après suppression d'un nombre fini de termes, les autres n'y ont pas de pôle et convergent normalement.`
+        content: r`:::theoreme Théorème de Weierstrass
+Soit $(f_n)$ une suite de fonctions holomorphes sur $\Omega$ qui converge uniformément **sur tout compact** vers $f$. Alors $f$ est holomorphe et $f_n^{(k)} \to f^{(k)}$ uniformément sur tout compact, pour tout $k$.
+:::
+
+Il n'y a **aucune hypothèse sur les dérivées** : c'est une différence majeure avec les fonctions de variable réelle.
+
+:::demonstration de l'holomorphie de la limite
+1. $f$ est continue, comme limite uniforme sur tout compact.
+2. Soit $T$ un triangle plein contenu dans $\Omega$. Il est contenu dans un ouvert convexe de $\Omega$, donc $\int_{\partial T}f_n = 0$ par le théorème de Cauchy.
+3. La convergence est uniforme sur $\partial T$ : $\int_{\partial T}f = \lim\int_{\partial T}f_n = 0$.
+4. D'après le théorème de Morera, $f$ est holomorphe.
+:::
+
+:::theoreme Holomorphie sous le signe intégral
+Soit $(X, \mu)$ un espace mesuré et $F : \Omega \times X \to \mathbb{C}$ telle que :
+• $F(\cdot, x)$ est holomorphe pour presque tout $x$, et $F(z, \cdot)$ est mesurable pour tout $z$ ;
+• pour tout compact $K \subset \Omega$, il existe $g_K$ **intégrable** avec $|F(z, x)| \leq g_K(x)$ pour $z \in K$.
+
+Alors $z \mapsto \int_XF(z, x)\,d\mu(x)$ est holomorphe sur $\Omega$, et se dérive sous le signe intégral. Inutile de dominer la dérivée.
+:::
+
+:::exemple La fonction Gamma
+$\Gamma(z) = \displaystyle\int_0^{+\infty}t^{z-1}e^{-t}\,dt$ est holomorphe sur $\{\operatorname{Re}z > 0\}$. La relation $\Gamma(z + 1) = z\Gamma(z)$ la prolonge en une fonction méromorphe sur $\mathbb{C}$. Ses pôles sont les $-n$, $n \in \mathbb{N}$ : ils sont simples, de résidu $\dfrac{(-1)^n}{n!}$.
+:::
+
+:::exemple La fonction zêta
+$\zeta(s) = \displaystyle\sum_{n \geq 1}n^{-s}$ est holomorphe sur $\{\operatorname{Re}s > 1\}$ : pour $\operatorname{Re}s \geq a > 1$, $|n^{-s}| \leq n^{-a}$, d'où la convergence normale.
+:::
+
+:::remarque Séries de fonctions méromorphes
+On dit qu'une telle série converge sur un compact si, après suppression d'un nombre fini de termes, les autres n'y ont pas de pôle et convergent normalement (troisième développement).
+:::`
       }
     ],
     methods: [
       {
-        title: 'Calculer une intégrale réelle par le théorème des résidus',
+        title: 'Méthode : Calculer une intégrale réelle par le théorème des résidus',
         example: r`$I = \displaystyle\int_{-\infty}^{+\infty}\frac{\cos x}{x^2 + 2x + 2}\,dx$`,
         steps: [
           r`**1. Choisir la fonction.** On ne prend pas $\cos z$, dont le module croît comme $e^{|\operatorname{Im}z|}$, mais $f(z) = \dfrac{e^{iz}}{z^2 + 2z + 2}$, car $|e^{iz}| = e^{-\operatorname{Im}z} \leq 1$ dans le demi-plan supérieur. L'intégrale $I$ converge absolument et $I = \operatorname{Re}\displaystyle\int_{\mathbb{R}}f(x)\,dx$.`,
@@ -120,7 +340,7 @@ $$\int_\gamma f(z)\,dz = 2i\pi\sum_{a \in S}\operatorname{Ind}_\gamma(a)\operato
         ]
       },
       {
-        title: 'Déterminer la nature d\'une singularité et le résidu',
+        title: 'Méthode : Déterminer la nature d\'une singularité et le résidu',
         example: r`$f(z) = \dfrac{1 - \cos z}{z^4}$, $\quad g(z) = \dfrac{e^z}{z^2(z - 1)}$, $\quad h(z) = z^2e^{1/z}$`,
         steps: [
           r`**1. Comparer les ordres d'annulation.** $1 - \cos z$ s'annule à l'ordre $2$ en $0$ et $z^4$ à l'ordre $4$ : $f$ a un pôle d'ordre $4 - 2 = 2$. Plus précisément, $f(z) = \dfrac{1}{2z^2} - \dfrac{1}{24} + O(z^2)$ : le résidu est **nul**, ce que la parité de $f$ laissait prévoir.`,
@@ -130,7 +350,7 @@ $$\int_\gamma f(z)\,dz = 2i\pi\sum_{a \in S}\operatorname{Ind}_\gamma(a)\operato
         ]
       },
       {
-        title: 'Étendre une formule par prolongement analytique',
+        title: 'Méthode : Étendre une formule par prolongement analytique',
         example: r`Calcul de $\displaystyle\int_{\mathbb{R}}e^{-x^2/2}e^{-i\xi x}\,dx$ pour $\xi \in \mathbb{R}$.`,
         steps: [
           r`**1. Introduire un paramètre complexe.** On pose $F(z) = \displaystyle\int_{\mathbb{R}}e^{-x^2/2 + zx}\,dx$ pour $z \in \mathbb{C}$.`,
@@ -147,7 +367,11 @@ $$\int_\gamma f(z)\,dz = 2i\pi\sum_{a \in S}\operatorname{Ind}_\gamma(a)\operato
         statement: r`Pour $\alpha \in \mathbb{C}$ tel que $0 < \operatorname{Re}\alpha < 1$,
 $$I(\alpha) = \int_0^{+\infty}\frac{t^{\alpha - 1}}{1 + t}\,dt = \frac{\pi}{\sin(\pi\alpha)}.$$
 On en déduit, pour $\alpha \in ]0 ; 1[$, la formule des compléments $\Gamma(\alpha)\Gamma(1 - \alpha) = \dfrac{\pi}{\sin(\pi\alpha)}$, puis $\displaystyle\int_0^{+\infty}\frac{dx}{1 + x^n} = \frac{\pi/n}{\sin(\pi/n)}$ pour tout entier $n \geq 2$.`,
-        proof: r`Posons $\alpha = a + ib$ avec $0 < a < 1$.
+        proof: r`:::idee
+Après le changement de variable $t = e^x$, la fonction à intégrer est presque périodique : la translater de $2i\pi$ la multiplie par une constante. On intègre donc sur un rectangle de hauteur $2\pi$, qui ne contient qu'un pôle.
+:::
+
+Posons $\alpha = a + ib$ avec $0 < a < 1$.
 
 **Étape 1 : une intégrale sur $\mathbb{R}$.** Le changement de variable $t = e^x$ donne
 $$I(\alpha) = \int_{-\infty}^{+\infty}\frac{e^{\alpha x}}{1 + e^x}\,dx.$$
@@ -155,6 +379,9 @@ Le module de l'intégrande est $\frac{e^{ax}}{1 + e^x}$, équivalent à $e^{ax}$
 
 **Étape 2 : résidus sur un rectangle.** Soit $f(z) = \dfrac{e^{\alpha z}}{1 + e^z}$. Elle est méromorphe sur $\mathbb{C}$. Son dénominateur s'annule en $i\pi + 2i\pi\mathbb{Z}$, et sa dérivée $e^z$ y vaut $-1$ : ces pôles sont simples. Pour $R > 0$, soit $\gamma_R$ le bord, parcouru dans le sens direct, du rectangle $[-R ; R] + i[0 ; 2\pi]$. On applique le théorème des résidus dans la bande $\{-\pi < \operatorname{Im}z < 3\pi\}$, convexe, où $f$ a pour seul pôle $i\pi$, d'indice $1$, et
 $$\operatorname{Res}(f, i\pi) = \frac{e^{i\pi\alpha}}{e^{i\pi}} = -e^{i\pi\alpha}.$$
+
+<svg class="geo-svg-figure" viewBox="0 0 400 218" width="400" height="218" style="width:100%; max-width:400px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Contour rectangulaire de sommets −R, R, R + 2iπ et −R + 2iπ, parcouru dans le sens direct. Le seul pôle intérieur est iπ, au centre." xmlns="http://www.w3.org/2000/svg"><defs><marker id="a18-c" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="var(--fig-bleu, #2563eb)"/></marker></defs><line x1="25" y1="190" x2="378" y2="190" stroke="var(--text-muted, #64748b)" stroke-width="1.2"/><line x1="200" y1="212" x2="200" y2="12" stroke="var(--text-muted, #64748b)" stroke-width="1.2"/><path d="M57,190 L343,190 L343,39.2 L57,39.2 L57,190" fill="none" stroke="var(--fig-bleu, #2563eb)" stroke-width="2.4" stroke-linejoin="round"/><line x1="238.5" y1="190" x2="255" y2="190" stroke="var(--fig-bleu, #2563eb)" stroke-width="2.4" marker-end="url(#a18-c)"/><line x1="343" y1="130" x2="343" y2="118" stroke="var(--fig-bleu, #2563eb)" stroke-width="2.4" marker-end="url(#a18-c)"/><line x1="161.5" y1="39.2" x2="145" y2="39.2" stroke="var(--fig-bleu, #2563eb)" stroke-width="2.4" marker-end="url(#a18-c)"/><line x1="57" y1="103.6" x2="57" y2="115.6" stroke="var(--fig-bleu, #2563eb)" stroke-width="2.4" marker-end="url(#a18-c)"/><circle cx="200" cy="114.6" r="5" fill="var(--fig-rouge, #dc2626)"/><text x="209" y="119.6" font-family="system-ui, sans-serif" font-size="15" fill="var(--fig-rouge, #dc2626)">iπ</text><text x="207" y="31.2" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)">2iπ</text><text x="57" y="209" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">−R</text><text x="343" y="209" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">R</text><text x="207" y="208" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)">0</text></svg>
+
 *Côtés horizontaux.* Comme $f(z + 2i\pi) = e^{2i\pi\alpha}f(z)$, leur contribution totale est $(1 - e^{2i\pi\alpha})\displaystyle\int_{-R}^Rf(x)\,dx$, le côté supérieur étant parcouru de droite à gauche.
 *Côtés verticaux.* Pour $z = \pm R + iy$ avec $0 \leq y \leq 2\pi$, $|e^{\alpha z}| = e^{\pm aR - by} \leq e^{2\pi|b|}e^{\pm aR}$ et $|1 + e^z| \geq |1 - e^{\pm R}|$. Les deux contributions sont donc majorées par
 $$2\pi e^{2\pi|b|}\frac{e^{aR}}{e^R - 1} \quad \text{et} \quad 2\pi e^{2\pi|b|}\frac{e^{-aR}}{1 - e^{-R}},$$
@@ -184,27 +411,31 @@ car $0 < \frac{1}{n} < 1$. Pour $\alpha = \frac{1}{2}$, l'étape 3 redonne $\Gam
 **1.** Si $f$ n'est pas identiquement nulle, l'ensemble de ses zéros n'a pas de point d'accumulation dans $\Omega$.
 **2.** Si $|f|$ a un maximum local en un point de $\Omega$, alors $f$ est constante.
 **3. (Schwarz)** Si $g : \mathbb{D} \to \mathbb{D}$ est holomorphe et $g(0) = 0$, alors $|g(z)| \leq |z|$ pour tout $z \in \mathbb{D}$ ; s'il y a égalité en un point $z_0 \neq 0$, il existe $\lambda$ de module $1$ tel que $g(z) = \lambda z$.`,
-        proof: r`On utilise l'analyticité : si $D(a, r) \subset \Omega$, alors $f(z) = \displaystyle\sum_{n \geq 0}\frac{f^{(n)}(a)}{n!}(z - a)^n$ sur $D(a, r)$.
+        proof: r`:::idee
+Localement, une fonction holomorphe est une série entière : elle est nulle près d'un point dès que toutes ses dérivées y sont nulles. La connexité propage cette information à tout l'ouvert. Le principe du maximum vient de la propriété de la moyenne : une moyenne ne peut égaler le maximum que si la fonction est constante sur le cercle.
+:::
 
-**1. Étape a : un argument de connexité.** Soit
+On utilise l'analyticité : si $D(a, r) \subset \Omega$, alors $f(z) = \displaystyle\sum_{n \geq 0}\frac{f^{(n)}(a)}{n!}(z - a)^n$ sur $D(a, r)$.
+
+**Étape 1 (point 1) : un argument de connexité.** Soit
 $$A = \{a \in \Omega : f^{(n)}(a) = 0 \text{ pour tout } n \in \mathbb{N}\}.$$
 • $A$ est **fermé** dans $\Omega$ : c'est l'intersection des ensembles $\{f^{(n)} = 0\}$, fermés car les $f^{(n)}$ sont continues.
 • $A$ est **ouvert** : si $a \in A$ et $D(a, r) \subset \Omega$, le développement ci-dessus montre que $f$ est nulle sur $D(a, r)$, donc $D(a, r) \subset A$.
 Comme $\Omega$ est connexe, $A = \varnothing$ ou $A = \Omega$. Si $f$ n'est pas identiquement nulle, $A \neq \Omega$, donc $A = \varnothing$.
 
-**Étape b : les zéros sont isolés.** Soit $a$ un zéro de $f$. Comme $a \notin A$, il existe un plus petit entier $m \geq 1$ tel que $f^{(m)}(a) \neq 0$. Sur un disque $D(a, r) \subset \Omega$,
+**Étape 2 : les zéros sont isolés.** Soit $a$ un zéro de $f$. Comme $a \notin A$, il existe un plus petit entier $m \geq 1$ tel que $f^{(m)}(a) \neq 0$. Sur un disque $D(a, r) \subset \Omega$,
 $$f(z) = (z - a)^mg(z), \qquad g(z) = \sum_{k \geq 0}\frac{f^{(m + k)}(a)}{(m + k)!}(z - a)^k.$$
 La fonction $g$ est continue et $g(a) \neq 0$ : elle ne s'annule pas au voisinage de $a$, donc $a$ est le seul zéro de $f$ dans un voisinage de $a$.
 
-**Étape c : conclusion.** Si l'ensemble des zéros avait un point d'accumulation $a \in \Omega$, on aurait $f(a) = 0$ par continuité, et $a$ serait un zéro non isolé : contradiction.
+**Étape 3 : conclusion du point 1.** Si l'ensemble des zéros avait un point d'accumulation $a \in \Omega$, on aurait $f(a) = 0$ par continuité, et $a$ serait un zéro non isolé : contradiction.
 
-**2.** Soit $a \in \Omega$ et $r_0 > 0$ tels que $D(a, r_0) \subset \Omega$ et $|f(z)| \leq |f(a)|$ sur ce disque. Si $f(a) = 0$, $f$ est nulle sur $D(a, r_0)$. Sinon, soit $u = \frac{|f(a)|}{f(a)}$, de module $1$, et $h = \operatorname{Re}(uf)$. Pour $0 < r < r_0$, en intégrant terme à terme la série entière (convergence normale sur le cercle), on obtient la propriété de la moyenne :
+**Étape 4 : principe du maximum (point 2).** Soit $a \in \Omega$ et $r_0 > 0$ tels que $D(a, r_0) \subset \Omega$ et $|f(z)| \leq |f(a)|$ sur ce disque. Si $f(a) = 0$, $f$ est nulle sur $D(a, r_0)$. Sinon, soit $u = \frac{|f(a)|}{f(a)}$, de module $1$, et $h = \operatorname{Re}(uf)$. Pour $0 < r < r_0$, en intégrant terme à terme la série entière (convergence normale sur le cercle), on obtient la propriété de la moyenne :
 $$f(a) = \frac{1}{2\pi}\int_0^{2\pi}f(a + re^{i\theta})\,d\theta, \qquad \text{d'où} \qquad \frac{1}{2\pi}\int_0^{2\pi}\big(|f(a)| - h(a + re^{i\theta})\big)\,d\theta = 0.$$
 Or $h \leq |uf| = |f| \leq |f(a)|$ : l'intégrande est continue et positive, donc nulle. Ainsi $\operatorname{Re}(uf(z)) = |f(a)|$ sur le cercle, et comme $|uf(z)| \leq |f(a)|$, la partie imaginaire de $uf(z)$ est nulle : $uf(z) = |f(a)|$, c'est-à-dire $f(z) = f(a)$.
 
 Ceci vaut pour tout $r < r_0$ : $f - f(a)$ est nulle sur $D(a, r_0)$. D'après la partie 1, elle est nulle sur $\Omega$.
 
-**3.** Comme $g(0) = 0$, la fonction $z \mapsto \frac{g(z)}{z}$ se prolonge en une fonction $h$ holomorphe sur $\mathbb{D}$ (série entière), avec $h(0) = g'(0)$. Soit $z \in \mathbb{D}$ et $r$ tel que $|z| < r < 1$. La fonction $|h|$ est continue sur le compact $\overline{D}(0, r)$ : elle y atteint son maximum, et la partie 2 montre que ce maximum est atteint sur le bord (sinon $h$ est constante sur $D(0, r)$, et le résultat subsiste). Donc
+**Étape 5 : lemme de Schwarz (point 3).** Comme $g(0) = 0$, la fonction $z \mapsto \frac{g(z)}{z}$ se prolonge en une fonction $h$ holomorphe sur $\mathbb{D}$ (série entière), avec $h(0) = g'(0)$. Soit $z \in \mathbb{D}$ et $r$ tel que $|z| < r < 1$. La fonction $|h|$ est continue sur le compact $\overline{D}(0, r)$ : elle y atteint son maximum, et la partie 2 montre que ce maximum est atteint sur le bord (sinon $h$ est constante sur $D(0, r)$, et le résultat subsiste). Donc
 $$|h(z)| \leq \max_{|w| = r}\frac{|g(w)|}{r} \leq \frac{1}{r}.$$
 En faisant tendre $r$ vers $1$ : $|h(z)| \leq 1$, soit $|g(z)| \leq |z|$. Si $|g(z_0)| = |z_0|$ avec $z_0 \neq 0$, alors $|h|$ a un maximum en $z_0 \in \mathbb{D}$ : $h$ est constante, de module $1$. $\blacksquare$`,
         tips: [
@@ -219,7 +450,11 @@ En faisant tendre $r$ vers $1$ : $|h(z)| \leq 1$, soit $|g(z)| \leq |z|$. Si $|g
         statement: r`Pour tout $z \in \mathbb{C} \setminus \mathbb{Z}$,
 $$\sum_{n \in \mathbb{Z}}\frac{1}{(z - n)^2} = \frac{\pi^2}{\sin^2(\pi z)}.$$
 On en déduit $\zeta(2) = \dfrac{\pi^2}{6}$ et $\zeta(4) = \dfrac{\pi^4}{90}$.`,
-        proof: r`**Étape 1 : le membre de gauche est méromorphe.** Soit $R > 0$. Pour $|z| \leq R$ et $|n| \geq 2R$, $|z - n| \geq |n| - R \geq \frac{|n|}{2}$, donc $\left|\frac{1}{(z - n)^2}\right| \leq \frac{4}{n^2}$. La série des termes d'indice $|n| \geq 2R$, $n \neq 0$, converge normalement sur $\overline{D}(0, R)$ : sa somme est holomorphe sur $D(0, R)$ par le théorème de Weierstrass. Il reste un nombre fini de fractions rationnelles. Donc la somme $S$ est méromorphe sur $\mathbb{C}$, ses pôles sont les entiers, et $S(z) - \frac{1}{(z - n)^2}$ est holomorphe au voisinage de $n$. De plus, en décalant l'indice, $S(z + 1) = S(z)$.
+        proof: r`:::idee
+Les deux membres sont $1$-périodiques et ont les mêmes pôles, avec les mêmes parties principales. Leur différence est donc entière. On montre qu'elle est bornée et tend vers $0$ : d'après le théorème de Liouville, elle est nulle.
+:::
+
+**Étape 1 : le membre de gauche est méromorphe.** Soit $R > 0$. Pour $|z| \leq R$ et $|n| \geq 2R$, $|z - n| \geq |n| - R \geq \frac{|n|}{2}$, donc $\left|\frac{1}{(z - n)^2}\right| \leq \frac{4}{n^2}$. La série des termes d'indice $|n| \geq 2R$, $n \neq 0$, converge normalement sur $\overline{D}(0, R)$ : sa somme est holomorphe sur $D(0, R)$ par le théorème de Weierstrass. Il reste un nombre fini de fractions rationnelles. Donc la somme $S$ est méromorphe sur $\mathbb{C}$, ses pôles sont les entiers, et $S(z) - \frac{1}{(z - n)^2}$ est holomorphe au voisinage de $n$. De plus, en décalant l'indice, $S(z + 1) = S(z)$.
 
 **Étape 2 : comparaison des pôles.** Soit $h(z) = \frac{\pi^2}{\sin^2(\pi z)}$. Elle est méromorphe sur $\mathbb{C}$, $1$-périodique, et ses pôles sont les entiers. Quand $u \to 0$, $\sin u = u\left(1 - \frac{u^2}{6} + \frac{u^4}{120} + O(u^6)\right)$, d'où
 $$\frac{1}{\sin^2u} = \frac{1}{u^2}\left(1 - \frac{u^2}{3} + \frac{2u^4}{45} + O(u^6)\right)^{-1} = \frac{1}{u^2} + \frac{1}{3} + \frac{u^2}{15} + O(u^4),$$
@@ -269,6 +504,16 @@ $$2\zeta(2) = \frac{\pi^2}{3}, \qquad 6\zeta(4) = \frac{\pi^4}{15}, \qquad \text
       { q: r`Une limite uniforme sur $\mathbb{R}$ de polynômes est un polynôme. Qu'en est-il d'une limite uniforme sur tout compact de $\mathbb{C}$ ?`, a: r`C'est une fonction entière, par le théorème de Weierstrass, et toute fonction entière s'obtient ainsi : prendre les sommes partielles de sa série de Taylor. En revanche, $z \mapsto \bar z$ n'est pas limite uniforme de polynômes en $z$ sur le disque unité fermé.` },
       { q: r`Quelle est l'image de $\mathbb{C}^*$ par $z \mapsto e^{1/z}$, et est-ce cohérent avec le théorème de Casorati-Weierstrass ?`, a: r`C'est $\mathbb{C}^*$ : pour $w \neq 0$, on résout $\frac{1}{z} = \ell + 2ik\pi$ où $e^\ell = w$. On obtient même des solutions $z_k \to 0$ : toute valeur non nulle est atteinte une infinité de fois au voisinage de $0$. C'est plus fort que la densité.` },
       { q: r`Comment montrer que $\Gamma$ se prolonge en une fonction méromorphe sur $\mathbb{C}$ ?`, a: r`On pose $\Gamma(z) = \frac{\Gamma(z + n + 1)}{z(z + 1)\cdots(z + n)}$ sur $\{\operatorname{Re}z > -n - 1\}$. Les prolongements obtenus pour différents $n$ coïncident par prolongement analytique. Autre méthode : couper l'intégrale en $1$ ; sur $[0 ; 1]$, développer $e^{-t}$, ce qui donne $\sum_{n \geq 0}\frac{(-1)^n}{n!(z + n)}$.` }
+    ],
+    recap: [
+      r`$f = P + iQ$ est holomorphe si et seulement si elle est différentiable avec $\frac{\partial P}{\partial x} = \frac{\partial Q}{\partial y}$ et $\frac{\partial P}{\partial y} = -\frac{\partial Q}{\partial x}$.`,
+      r`$\int_{|z| = 1}z^n\,dz = 0$ pour $n \neq -1$, et $2i\pi$ pour $n = -1$.`,
+      r`Holomorphe sur $D(a, R)$ $\Rightarrow$ somme de sa série de Taylor sur tout ce disque.`,
+      r`Zéros isolés, prolongement : ouvert **connexe** et point d'accumulation **dans** l'ouvert.`,
+      r`Maximum local de $|f|$ sur un ouvert connexe $\Rightarrow$ $f$ constante. Schwarz : $|f(z)| \leq |z|$.`,
+      r`Éliminable : bornée. Pôle : $|f| \to +\infty$. Essentielle : image dense.`,
+      r`Résidus : $\int_\gamma f = 2i\pi\sum\operatorname{Ind}_\gamma(a)\operatorname{Res}(f, a)$ ; pôle simple de $\frac gh$ : $\frac{g(a)}{h'(a)}$.`,
+      r`Limite uniforme sur tout compact de fonctions holomorphes : holomorphe, et les dérivées convergent.`
     ],
     flashcards: [
       { q: 'Conditions de Cauchy-Riemann ?', a: r`$f$ différentiable au sens réel et $\dfrac{\partial f}{\partial y} = i\dfrac{\partial f}{\partial x}$.` },

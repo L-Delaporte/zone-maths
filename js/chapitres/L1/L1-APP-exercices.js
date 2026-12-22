@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/complementsL1.js, js/complementsL1b.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL1_APP(tier) {
     return this._L1tag(this._PSA_more('L1APP', tier) || this._L1APP_gen(tier));
@@ -78,16 +78,16 @@ _L1APP_legacy(tier) {
         return this.makeMcq(
           'L1-APP', 1, "Détection concrète de non-linéarité",
           "Repérer les pièges de non-linéarité (termes constants, produits de variables)",
-          "Parmi les applications suivantes de $\\mathbb{R}^2$ dans $\\mathbb{R}$, laquelle n'est PAS linéaire ?",
-          "$f(x, y) = 2x - 3y + 1$ (car $f(0, 0) = 1 \\neq 0$)",
+          "Parmi les applications suivantes de $\\mathbb{R}^2$ dans $\\mathbb{R}$, laquelle n'est pas linéaire ?",
+          "$f(x, y) = 2x - 3y + 1$",
           [
             "$g(x, y) = 3x - 5y$",
             "$h(x, y) = -x + 4y$",
             "$k(x, y) = 7x$"
           ],
-          "Pour toute application linéaire, l'image du vecteur nul DOIT être le vecteur nul ($f(0_E) = 0_F$).",
-          "Calcule $f(0, 0)$ pour chaque fonction.",
-          "Pour que $f$ soit linéaire, il est indispensable que $f(0, 0) = 0$. Or ici, $f(0, 0) = 2(0) - 3(0) + 1 = 1 \\neq 0$. $f$ est une fonction affine mais PAS linéaire."
+          "Pour toute application linéaire, l'image du vecteur nul est le vecteur nul ($f(0_E) = 0_F$).",
+          "Calcule l'image de $(0, 0)$ par chacune de ces applications.",
+          "Pour qu'une application soit linéaire, il faut que l'image de $(0, 0)$ soit $0$. Or $f(0, 0) = 2 \\times 0 - 3 \\times 0 + 1 = 1 \\neq 0$, où $f(x, y) = 2x - 3y + 1$ : $f$ est une fonction affine, mais elle n'est pas linéaire. Les trois autres sont des combinaisons linéaires de $x$ et $y$."
         );
       } else {
         const dimE = this.randInt(3, 6);
@@ -310,7 +310,7 @@ _L1APP_legacy(tier) {
       } else if (p4Variant === 'carac_symetrie') {
         return this.makeMcq(
           'L1-APP', 4, "Caractérisation algébrique des symétries vectorielles",
-          "Identifier une symétrie par la relation $s^2 = \\text{Id}$ et ses espaces propres",
+          "Identifier une symétrie par la relation $s^2 = \\text{Id}$ et la décomposition associée",
           "Soit $s \\in \\mathcal{L}(E)$. Quelle relation algébrique caractérise une symétrie vectorielle, et quelle est la décomposition associée de $E$ ?",
           "$s^2 = \\text{Id}_E$ et $E = \\text{Ker}(s - \\text{Id}) \\oplus \\text{Ker}(s + \\text{Id})$",
           [
@@ -320,7 +320,7 @@ _L1APP_legacy(tier) {
           ],
           "Une symétrie est une involution : $s \\circ s = \\text{Id}_E$.",
           "Décompose $x = \\frac{x + s(x)}{2} + \\frac{x - s(x)}{2}$.",
-          "Une symétrie vérifie $s^2 = \\text{Id}_E$. Les valeurs propres possibles sont $+1$ et $-1$. Pour tout $x \\in E$, $x = \\frac{x + s(x)}{2} + \\frac{x - s(x)}{2}$ avec le premier terme invariant par $s$ (espace des points fixes $\\text{Ker}(s - \\text{Id})$) et le second inversé par $s$ ($\\text{Ker}(s + \\text{Id})$). La somme est directe."
+          "Une symétrie vérifie $s^2 = \\text{Id}_E$. Les vecteurs qui comptent sont ceux tels que $s(x) = x$ et ceux tels que $s(x) = -x$. Pour tout $x \\in E$, $x = \\frac{x + s(x)}{2} + \\frac{x - s(x)}{2}$ avec le premier terme invariant par $s$ (espace des points fixes $\\text{Ker}(s - \\text{Id})$) et le second inversé par $s$ ($\\text{Ker}(s + \\text{Id})$). La somme est directe."
         );
       } else if (p4Variant === 'equivalence_dim_finie') {
         return this.makeMcq(
@@ -565,4 +565,296 @@ _L23_tup(v) {
     return '(' + v.map((x) => (typeof x === 'number' ? String(x) : x)).join(' ; ') + ')';
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L1-APP"] = "0e51bd";
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const r = String.raw;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const pgcd = (a, b) => (b ? pgcd(b, a % b) : Math.abs(a));
+const nb = (x) => { const [e, d] = String(Math.abs(+x.toFixed(9))).split('.'); return `${x < 0 ? '-' : ''}${e.length > 4 ? e.replace(/\B(?=(\d{3})+$)/g, '\\,') : e}${d ? `{,}${d}` : ''}`; };
+const par = (n) => (n < 0 ? `(${nb(n)})` : nb(n));
+const pm = (n) => (n < 0 ? `- ${nb(-n)}` : `+ ${nb(n)}`);
+const red = (a, b) => { const g = pgcd(a, b) * (b < 0 ? -1 : 1); return [a / g, b / g]; };
+const fr = (a, b) => { const [p, q] = red(a, b); return q === 1 ? nb(p) : r`${p < 0 ? '-' : ''}\frac{${nb(Math.abs(p))}}{${nb(q)}}`; };
+const ft = (a, b) => { const [p, q] = red(a, b); return q === 1 ? String(p) : `${p}/${q}`; };
+const lin = (T) => {
+    let s = '';
+    for (const [c, v] of T) { if (!c) continue; const a = Math.abs(c), t = v ? (a === 1 ? v : nb(a) + v) : nb(a); s += s ? (c < 0 ? ' - ' : ' + ') + t : (c < 0 ? '-' : '') + t; }
+    return s || '0';
+  };
+const mat = (rows) => r`\begin{pmatrix} ${rows.map((l) => l.join(' & ')).join(r` \\ `)} \end{pmatrix}`;
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])() : null);
+const juger = (o, banque) => {
+    const v = G.shuffle(banque.filter((x) => x[1])), f = G.shuffle(banque.filter((x) => !x[1])), k = rnd(1, 3);
+    return G._multiQuestion(Object.assign({ propositions: v.slice(0, k).concat(f.slice(0, 4 - k)).map(([t, w, p]) => ({ t, v: w, p })) }, o));
+  };
+const fautive = (o) => exo({
+    title: o.titre, skill: o.competence || 'Repérer l\'étape fausse d\'un raisonnement',
+    statement: `${o.intro}\n\n${o.lignes.map((l, i) => `**Ligne ${i + 1}** : ${l}`).join('\n\n')}\n\nCe raisonnement contient une erreur. **Quelle est la première ligne fausse ?**\n\n*Écrire seulement son numéro.*`,
+    answer: String(o.fausse), acceptedAnswers: [`ligne ${o.fausse}`], placeholder: 'Numéro de la ligne', hint1: o.indice, hint2: o.indice2,
+    solution: `La première ligne fausse est la **ligne ${o.fausse}**. ${o.pourquoi}\n\n**Raisonnement corrigé.** ${o.correction}`
+  });
+const BLEU = 'var(--fig-bleu, #2563eb)', ROUGE = 'var(--fig-rouge, #dc2626)', VERT = 'var(--fig-vert, #047857)', GRIS = 'var(--text-muted, #64748b)', NOIR = 'var(--text-main, #0f172a)';
+const repere = (o) => {
+    const [x0, x1] = o.x, [y0, y1] = o.y, W = Math.round((x1 - x0) * o.ux + 50), H = Math.round((y1 - y0) * o.uy + 36);
+    const f2 = (v) => Math.round(v * 100) / 100, X = (x) => f2(30 + (x - x0) * o.ux), Y = (y) => f2(H - 20 - (y - y0) * o.uy), ax = Math.max(x0, Math.min(0, x1)), ay = Math.max(y0, Math.min(0, y1));
+    const lbl = (v) => String(+v.toFixed(2)).replace('.', ',').replace('-', '−');
+    let s = '';
+    for (let x = x0; x <= x1 + 1e-9; x += o.px || 1) s += `<line x1="${X(x)}" y1="${Y(y0)}" x2="${X(x)}" y2="${Y(y1)}" stroke="${GRIS}" stroke-width="0.5" stroke-opacity="0.35"/><text x="${X(x)}" y="${Y(ay) + 14}" font-size="11" text-anchor="middle" fill="${GRIS}">${lbl(x)}</text>`;
+    for (let y = y0; y <= y1 + 1e-9; y += o.py || 1) s += `<line x1="${X(x0)}" y1="${Y(y)}" x2="${X(x1)}" y2="${Y(y)}" stroke="${GRIS}" stroke-width="0.5" stroke-opacity="0.35"/>${Math.abs(y - ay) < 1e-9 ? '' : `<text x="${X(ax) - 5}" y="${Y(y) + 4}" font-size="11" text-anchor="end" fill="${GRIS}">${lbl(y)}</text>`}`;
+    s += `<line x1="${X(x0)}" y1="${Y(ay)}" x2="${X(x1)}" y2="${Y(ay)}" stroke="${GRIS}" stroke-width="1.5"/><line x1="${X(ax)}" y1="${Y(y0)}" x2="${X(ax)}" y2="${Y(y1)}" stroke="${GRIS}" stroke-width="1.5"/>`;
+    return `<svg class="geo-svg-figure" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:100%; max-width:${W}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${o.titre}" xmlns="http://www.w3.org/2000/svg">${s}${o.corps(X, Y)}</svg>`;
+  };
+const point = (X, Y, x, y, color = ROUGE) => `<circle cx="${X(x)}" cy="${Y(y)}" r="3.6" fill="${color}"/>`;
+const sysMAT = (L) => r`\begin{cases} ${L.map(([g, d]) => `${g} = ${d}`).join(r` \\ `)} \end{cases}`;
+const vec = (v) => `(${v.join(', ')})`;
+const vsEV1 = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+const vaEV1 = (n, a, b) => Array.from({ length: n }, () => rnd(a, b));
+const cbEV1 = (a, u, b, v) => u.map((x, i) => a * x + b * v[i]);
+const basesAPP = [[[1, 1], [1, 2]], [[2, 1], [1, 1]], [[1, 1], [0, 1]], [[1, 0], [1, 1]], [[1, 2], [1, 1]], [[1, -1], [0, 1]], [[2, 1], [3, 2]], [[1, -1], [-1, 2]], [[3, 1], [2, 1]], [[1, 2], [0, 1]]];
+const cb2APP = (a, u, b, v) => [a * u[0] + b * v[0], a * u[1] + b * v[1]];
+const imgAPP = () => {
+    const [e, f] = pick(basesAPP), U = vaEV1(2, -4, 5), W = vaEV1(2, -4, 5), a = rnd(-4, 4, [0]), b = rnd(-4, 4, [0]), x = cb2APP(a, e, b, f), y = cb2APP(a, U, b, W), direct = rnd(0, 1);
+    if (Math.max(...x.map(Math.abs)) > 15) return imgAPP();
+    return exo({
+      title: 'Image d\'un vecteur à partir de deux images', skill: 'Utiliser la linéarité', statement: r`$u : \mathbb{R}^2 \to \mathbb{R}^2$ est linéaire, avec $u(${e.join(', ')}) = ${vec(U)}$ et $u(${f.join(', ')}) = ${vec(W)}$.
+
+**Calculer $u(${x.join(', ')})$.**${direct ? r` On donne $${vec(x)} = ${lin([[a, vec(e)], [b, vec(f)]])}$.` : ''}
+
+*Écrire $(x ; y)$.*`,
+      answer: `(${y.join(' ; ')})`, placeholder: '(x ; y)', hint1: r`Écris $${vec(x)}$ comme une combinaison linéaire des deux vecteurs dont on connaît l'image.`, hint2: r`Si $x = ae + bf$, alors $u(x) = au(e) + bu(f)$.`,
+      solution: r`$${vec(x)} = ${lin([[a, vec(e)], [b, vec(f)]])}$.
+
+Par linéarité, $u(${x.join(', ')}) = ${lin([[a, vec(U)], [b, vec(W)]])} = ${vec(y)}$.
+
+On n'a pas eu besoin de la matrice de $u$ : une application linéaire est déterminée par les images d'une base.`
+    });
+  };
+const LIN_BANQUE = [
+    [r`$f(x, y) = (2x - y,\ x + 3y)$`, true, r`Chaque coordonnée est une expression du premier degré sans terme constant.`], [r`$f(x, y) = (y,\ x)$`, true, r`C'est l'application de matrice $${mat([[0, 1], [1, 0]])}$.`], [r`$f(x, y) = (0,\ x + y)$`, true, r`Une coordonnée nulle est permise : la matrice est $${mat([[0, 0], [1, 1]])}$.`], [r`$f(x, y) = \big((x + y)^2 - (x - y)^2 - 4xy,\ x\big)$`, true, r`La première coordonnée est nulle après simplification : $f(x, y) = (0, x)$.`], [r`$f(x, y) = (\sqrt{2}\,x,\ -y)$`, true, r`Les coefficients peuvent être des réels quelconques.`],
+    [r`$f(x, y) = (x + 1,\ y)$`, false, r`$f(0, 0) = (1, 0) \neq (0, 0)$.`], [r`$f(x, y) = (xy,\ y)$`, false, r`$f(2, 2) = (4, 2)$, mais $2f(1, 1) = (2, 2)$.`], [r`$f(x, y) = (|x|,\ y)$`, false, r`$f(-1, 0) = (1, 0)$, mais $-f(1, 0) = (-1, 0)$.`], [r`$f(x, y) = (x^2,\ y^2)$`, false, r`$f(2, 0) = (4, 0)$, mais $2f(1, 0) = (2, 0)$.`], [r`$f(x, y) = (\sin x,\ y)$`, false, r`$f(\pi, 0) = (0, 0)$, mais $2f\left(\frac{\pi}{2}, 0\right) = (2, 0)$.`]
+  ];
+const linAPP = () => juger({ titre: 'Reconnaître une application linéaire', competence: 'Vérifier la linéarité', sujet: r`Une proposition est juste si l'application $f : \mathbb{R}^2 \to \mathbb{R}^2$ est **linéaire**.`, indice: r`Commence par calculer $f(0, 0)$, puis compare $f(2x, 2y)$ et $2f(x, y)$.`, indice2: r`$f$ est linéaire si et seulement si chaque coordonnée peut s'écrire $ax + by$. Simplifie avant de conclure.` }, LIN_BANQUE);
+const figAPP = () => {
+    const [a, b] = pick([[[1, 0], [1, 1]], [[1, 1], [-1, 1]], [[2, 1], [0, 1]], [[1, 1], [0, 1]], [[1, 0], [-1, 1]], [[2, 1], [-1, 1]], [[1, 2], [1, 0]], [[1, -1], [1, 0]], [[0, 1], [2, 1]]]), p = rnd(-2, 3, [0]), q = rnd(-2, 2, [0]), M = cb2APP(p, a, q, b), sym = rnd(0, 1), P = [p * a[0], p * a[1]], R = sym ? [2 * P[0] - M[0], 2 * P[1] - M[1]] : P, sg = (n) => String(n).replace('-', '−');
+    if (Math.max(...M.map(Math.abs), ...R.map(Math.abs)) > 4) return figAPP();
+    const bout = (v) => { const t = 4 / Math.max(Math.abs(v[0]), Math.abs(v[1])); return [v[0] * t, v[1] * t]; };
+    const fig = repere({
+      x: [-4, 4], y: [-4, 4], ux: 32, uy: 32, titre: `Deux droites passant par l'origine : D, qui passe par le point (${sg(a[0])} ; ${sg(a[1])}), et D', qui passe par le point (${sg(b[0])} ; ${sg(b[1])}). Le point M a pour coordonnées (${sg(M[0])} ; ${sg(M[1])}).`,
+      corps: (X, Y) => [[a, BLEU, 'D'], [b, VERT, 'D\'']].map(([v, c, n]) => { const t = bout(v), L = Math.hypot(...t), s = t[0] ? 14 / L : -14 / L; return `<line x1="${X(-t[0])}" y1="${Y(-t[1])}" x2="${X(t[0])}" y2="${Y(t[1])}" stroke="${c}" stroke-width="2.2"/><text x="${(X(t[0] * 0.86) - s * t[1]).toFixed(1)}" y="${(Y(t[1] * 0.86) - s * t[0] + 5).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="700" fill="${c}">${n}</text>`; }).join('') + point(X, Y, ...M) + `<text x="${X(M[0]) + (M[0] > 3 ? -21 : 7)}" y="${Y(M[1]) - 7}" font-size="15" font-weight="700" fill="${ROUGE}">M</text>`
+    });
+    return exo({
+      title: 'Projection et symétrie sur un dessin', skill: 'Construire l\'image d\'un point par une projection ou une symétrie', statement: `Les droites $D$ (bleue) et $D'$ (verte) sont supplémentaires dans $\\mathbb{R}^2$.\n\n${fig}\n\n**Quelles sont les coordonnées de l'image de $M$ par la ${sym ? 'symétrie par rapport à $D$, parallèlement à $D\'$' : 'projection sur $D$, parallèlement à $D\'$'} ?**\n\n*Écrire $(x ; y)$.*`,
+      answer: `(${R.join(' ; ')})`, placeholder: '(x ; y)', hint1: r`Trace par $M$ la parallèle à $D'$ : où coupe-t-elle $D$ ?`, hint2: sym ? r`Si $M = f + g$ avec $f \in D$ et $g \in D'$, le symétrique est $f - g$ : on dépasse $D$ d'autant.` : r`Écris $M = f + g$ avec $f \in D$ et $g \in D'$. L'image est $f$.`,
+      solution: r`$D = \text{Vect}\big(${vec(a)}\big)$ et $D' = \text{Vect}\big(${vec(b)}\big)$. On décompose $M = ${vec(M)} = ${lin([[p, vec(a)], [q, vec(b)]])}$.
+
+${sym ? r`La symétrie garde la partie dans $D$ et change le signe de la partie dans $D'$ : l'image est $${vec(P)} - ${vec([q * b[0], q * b[1]])} = ${vec(R)}$.` : r`La projection garde la partie dans $D$ : l'image est $${p === 1 ? '' : `${lin([[p, vec(a)]])} = `}${vec(R)}$.`} La projection n'est pas forcément orthogonale : la direction $D'$ compte.`
+    });
+  };
+const noyAPP = () => {
+    const k = [rnd(-3, 3, [0]), rnd(-3, 3, [0]), 1], L = () => { const a = rnd(-3, 3, [0]), b = rnd(-3, 3, [0]); return [a, b, -a * k[0] - b * k[1]]; }, l1 = L(), l2 = L(), s = rnd(-2, 2, [0]), l3 = l1.map((x, i) => x + s * l2[i]), M = [l1, l2, l3];
+    if (!vsEV1(l1, l2).some(Boolean) || Math.max(...M.flat().map(Math.abs)) > 12) return noyAPP();
+    return exo({
+      title: 'Vecteur directeur d\'un noyau', skill: 'Calculer un noyau', statement: r`$u$ est l'endomorphisme de $\mathbb{R}^3$ de matrice $A = ${mat(M)}$ dans la base canonique. Son noyau est la droite engendrée par un vecteur $(a, b, 1)$.
+
+**Donner le couple $(a, b)$.**
+
+*Écrire $(a ; b)$.*`,
+      answer: `(${k[0]} ; ${k[1]})`, placeholder: '(a ; b)', hint1: r`Le noyau est l'ensemble des solutions de $AX = 0$.`, hint2: r`Remplace $X$ par la colonne de coefficients $a$, $b$, $1$ et résous avec deux des trois équations.`,
+      solution: r`On résout $AX = 0$ avec $X$ de coefficients $a$, $b$, $1$. Les deux premières lignes donnent $${sysMAT([l1, l2].map((l) => [lin([[l[0], 'a'], [l[1], 'b']]), -l[2]]))}$
+
+On trouve $a = ${k[0]}$ et $b = ${k[1]}$. La troisième équation est une conséquence des deux premières, car $L_3 = ${lin([[1, 'L_1'], [s, 'L_2']])}$.
+
+$\text{Ker}(u) = \text{Vect}\big(${vec(k)}\big)$ est de dimension $1$, donc $\text{rg}(u) = 3 - 1 = 2$ : $u$ n'est ni injectif, ni surjectif.`
+    });
+  };
+const imeqAPP = () => {
+    const a = rnd(-3, 3, [0]), b = rnd(-3, 3, [0]), C = () => { const x = rnd(-3, 3), y = rnd(-3, 3); return [x, y, -a * x - b * y]; }, c1 = C(), c2 = C(), s = pick([1, -1]), t = pick([1, -1, 2]), c3 = cbEV1(s, c1, t, c2), M = [0, 1, 2].map((i) => [c1[i], c2[i], c3[i]]);
+    if (!vsEV1(c1, c2).some(Boolean) || Math.max(...M.flat().map(Math.abs)) > 14) return imeqAPP();
+    return exo({
+      title: 'Équation d\'une image', skill: 'Trouver une équation de l\'image d\'un endomorphisme', statement: r`$u$ est l'endomorphisme de $\mathbb{R}^3$ de matrice $A = ${mat(M)}$ dans la base canonique. Son image est un plan d'équation $ax + by + z = 0$.
+
+**Donner le couple $(a, b)$.**
+
+*Écrire $(a ; b)$.*`,
+      answer: `(${a} ; ${b})`, placeholder: '(a ; b)', hint1: r`L'image est engendrée par les colonnes de $A$.`, hint2: r`Deux colonnes non colinéaires vérifient l'équation : cela donne deux équations d'inconnues $a$ et $b$.`,
+      solution: r`$\text{Im}(u)$ est engendrée par les trois colonnes, et $C_3 = ${lin([[s, 'C_1'], [t, 'C_2']])}$ : les deux premières suffisent.
+
+Elles vérifient l'équation : $${sysMAT([c1, c2].map((c) => [lin([[c[0], 'a'], [c[1], 'b']]), -c[2]]))}$ On trouve $a = ${a}$ et $b = ${b}$.
+
+$\text{Im}(u)$ est donc le plan d'équation $${lin([[a, 'x'], [b, 'y'], [1, 'z']])} = 0$.`
+    });
+  };
+const matprojAPP = () => {
+    const [a, b] = pick(basesAPP), d = a[0] * b[1] - a[1] * b[0], sym = rnd(0, 1), P = [[a[0] * b[1] / d, -a[0] * b[0] / d], [a[1] * b[1] / d, -a[1] * b[0] / d]].map((l) => l.map((x) => x + 0)), S = P.map((l, i) => l.map((x, j) => 2 * x - (i === j ? 1 : 0))), M = sym ? S : P, j = rnd(0, 1), c1 = b[1] / d, c2 = -a[1] / d, e = j ? [-b[0] / d, a[0] / d] : [c1, c2], ej = j ? [0, 1] : [1, 0];
+    return exo({
+      title: `Colonne de la matrice d'une projection ou d'une symétrie`, skill: 'Écrire la matrice d\'une projection ou d\'une symétrie', statement: r`Dans $\mathbb{R}^2$, $D = \text{Vect}\big(${vec(a)}\big)$ et $D' = \text{Vect}\big(${vec(b)}\big)$. $M$ est la matrice, dans la base canonique, de la ${sym ? 'symétrie par rapport à' : 'projection sur'} $D$, parallèlement à $D'$.
+
+**Donner la ${j ? 'seconde' : 'première'} colonne de $M$, de haut en bas.**
+
+*Écrire un couple $(x ; y)$.*`,
+      answer: `(${M[0][j] + 0} ; ${M[1][j] + 0})`, placeholder: '(x ; y)', hint1: r`Cette colonne contient les coordonnées de l'image de $${vec(ej)}$.`, hint2: r`Décompose $${vec(ej)}$ sur $${vec(a)}$ et $${vec(b)}$, puis applique la définition de la ${sym ? 'symétrie : $f + g \\mapsto f - g$' : 'projection : $f + g \\mapsto f$'}.`,
+      solution: r`On décompose : $${vec(ej)} = ${lin([[e[0], vec(a)], [e[1], vec(b)]])}$.
+
+L'image est $${sym ? lin([[e[0], vec(a)], [-e[1], vec(b)]]) : e[0] ? lin([[e[0], vec(a)]]) : '(0, 0)'}${Math.abs(e[0]) === 1 && !sym && e[0] > 0 ? '' : e[0] || sym ? ` = ${vec([M[0][j] + 0, M[1][j] + 0])}` : ''}$ : ce sont les coefficients de la colonne.
+
+**Contrôle.** ${sym ? r`On doit avoir $M^2 = I_2$ et $\text{tr}(M) = 1 - 1 = 0$` : r`On doit avoir $M^2 = M$ et $\text{tr}(M) = 1$, la dimension de $D$`}. Ici, $M = ${mat(M)}$.`
+    });
+  };
+const diagAPP = () => {
+    const [e, f] = pick(basesAPP), d = e[0] * f[1] - e[1] * f[0], l = rnd(-3, 4), m = rnd(-3, 4, [l]), A = [[(l * e[0] * f[1] - m * f[0] * e[1]) / d, (m - l) * e[0] * f[0] / d], [(l - m) * e[1] * f[1] / d, (m * e[0] * f[1] - l * f[0] * e[1]) / d]].map((x) => x.map((y) => y + 0));
+    return { e, f, l, m, A };
+  };
+const changeAPP = () => {
+    const { e, f, l, m, A } = diagAPP();
+    return exo({
+      title: 'Matrice diagonale dans une base bien choisie', skill: 'Calculer la matrice d\'un endomorphisme dans une nouvelle base', statement: r`$u$ est l'endomorphisme de $\mathbb{R}^2$ de matrice $A = ${mat(A)}$ dans la base canonique. On pose $e'_1 = ${vec(e)}$ et $e'_2 = ${vec(f)}$. Dans la base $(e'_1, e'_2)$, la matrice de $u$ est $${mat([['\\lambda', 0], [0, '\\mu']])}$.
+
+**Donner le couple $(\lambda, \mu)$.**
+
+*Écrire $(\lambda ; \mu)$, sans les lettres.*`,
+      answer: `(${l} ; ${m})`, placeholder: 'Ex. : (3 ; -2)', hint1: r`On n'a pas besoin de calculer $P^{-1}AP$ : lis ce que veut dire la première colonne.`, hint2: r`$u(e'_1) = \lambda e'_1$ et $u(e'_2) = \mu e'_2$. Calcule $A$ fois la colonne de $e'_1$.`,
+      solution: r`Les colonnes donnent les images des vecteurs de la base : $u(e'_1) = \lambda e'_1$ et $u(e'_2) = \mu e'_2$.
+
+• $u(${e.join(', ')}) = ${vec([l * e[0], l * e[1]])}$${l === 1 ? '' : r`, c'est-à-dire $${l === 0 ? r`0 \times ` : lin([[l, '']]) === '-1' ? '-' : l}${vec(e)}$`}, donc $\lambda = ${l}$.
+• $u(${f.join(', ')}) = ${vec([m * f[0], m * f[1]])}$${m === 1 ? '' : r`, c'est-à-dire $${m === 0 ? r`0 \times ` : m === -1 ? '-' : m}${vec(f)}$`}, donc $\mu = ${m}$.
+
+**Contrôle.** La trace ne dépend pas de la base : $${A[0][0]} ${pm(A[1][1])} = ${l} ${pm(m)}$.`.replace(/ [-+] 0(?= =|\$)/g, '')
+    });
+  };
+const iterAPP = () => {
+    const { e, f, l, m, A } = diagAPP(), n = rnd(3, 6), a = rnd(-3, 3, [0]), b = rnd(-3, 3, [0]), x = cb2APP(a, e, b, f), y = cb2APP(a * l ** n, e, b * m ** n, f);
+    if (l * m === 0 || Math.max(...y.map(Math.abs)) > 5000 || Math.max(Math.abs(l), Math.abs(m)) < 2) return iterAPP();
+    return exo({
+      title: 'Itérer un endomorphisme dans une base adaptée', skill: 'Calculer une puissance d\'endomorphisme', statement: r`$u$ est l'endomorphisme de $\mathbb{R}^2$ de matrice $A = ${mat(A)}$ dans la base canonique. On donne $u(${e.join(', ')}) = ${vec([l * e[0], l * e[1]])}$ et $u(${f.join(', ')}) = ${vec([m * f[0], m * f[1]])}$.
+
+**Calculer $u^${n}(${x.join(', ')})$**, où $u^${n} = u \circ u \circ \dots \circ u$ ($${n}$ fois).
+
+*Écrire $(x ; y)$.*`,
+      answer: `(${y.join(' ; ')})`, placeholder: '(x ; y)', hint1: r`Compare chaque vecteur donné et son image : ils sont colinéaires.`, hint2: r`$u^${n}(${e.join(', ')}) = ${par(l)}^${n}${vec(e)}$ et $u^${n}(${f.join(', ')}) = ${par(m)}^${n}${vec(f)}$. Décompose $${vec(x)}$ sur ces deux vecteurs.`,
+      solution: r`On pose $e = ${vec(e)}$ et $f = ${vec(f)}$ : $u(e) = ${lin([[l, 'e']])}$ et $u(f) = ${lin([[m, 'f']])}$. Donc $u^${n}(e) = ${lin([[l ** n, 'e']])}$ et $u^${n}(f) = ${lin([[m ** n, 'f']])}$.
+
+$${vec(x)} = ${lin([[a, 'e'], [b, 'f']])}$, donc $u^${n}(${x.join(', ')}) = ${lin([[a * l ** n, 'e'], [b * m ** n, 'f']])} = ${vec(y)}$.
+
+On évite ainsi de calculer $A^${n}$.`
+    });
+  };
+const invAPP = () => {
+    const a = rnd(-4, 5, [0]), b = rnd(-6, 6, [0]);
+    return exo({
+      title: 'Inverse d\'un endomorphisme par une relation', skill: 'Inverser un endomorphisme avec un polynôme annulateur', statement: r`$u$ est un endomorphisme de $E$ tel que $${lin([[1, 'u^2'], [-a, 'u'], [-b, r`\mathrm{id}`]])} = 0$ (avec $u^2 = u \circ u$). Alors $u$ est bijectif et $u^{-1} = \alpha u + \beta\,\mathrm{id}$.
+
+**Donner le couple $(\alpha, \beta)$.**
+
+*Écrire $(\alpha ; \beta)$, sans les lettres, avec des entiers ou des fractions.*`,
+      answer: `(${ft(1, b)} ; ${ft(-a, b)})`, placeholder: 'Ex. : (1/3 ; -2/3)', hint1: r`Isole le terme en $\mathrm{id}$, puis mets $u$ en facteur de l'autre côté.`, hint2: r`$u \circ (${lin([[1, 'u'], [-a, r`\mathrm{id}`]])}) = ${lin([[b, r`\mathrm{id}`]])}$. Il reste à diviser.`,
+      solution: r`La relation s'écrit $u \circ (${lin([[1, 'u'], [-a, r`\mathrm{id}`]])}) = ${lin([[b, r`\mathrm{id}`]])}$. On divise par $${b}$ : $u \circ \left[${fr(1, b)}(${lin([[1, 'u'], [-a, r`\mathrm{id}`]])})\right] = \mathrm{id}$. L'égalité est aussi vraie dans l'autre sens, car $u$ commute avec $u$ et avec $\mathrm{id}$.
+
+Donc $u$ est bijectif et $u^{-1} = ${fr(1, b)}(${lin([[1, 'u'], [-a, r`\mathrm{id}`]])})$ : $\alpha = ${fr(1, b)}$ et $\beta = ${fr(-a, b)}$.`
+    });
+  };
+const nilAPP = () => {
+    const c = pick([[3, 2], [4, 1], [2, 2, 1], [3, 1, 1], [4, 2], [3, 3], [3, 2, 1], [2, 2, 2], [5, 1]]), n = c.reduce((a, b) => a + b, 0), E = G.shuffle(Array.from({ length: n }, (_, i) => i + 1)), im = {}; let i = 0; const ch = [];
+    for (const L of c) { const z = E.slice(i, i + L); z.forEach((x, j) => { im[x] = j ? z[j - 1] : 0; }); ch.push(z); i += L; }
+    const k = rnd(1, Math.max(1, c[0] - 1)), quoi = rnd(0, 2), dim = c.reduce((s, L) => s + Math.min(L, k), 0), idx = c[0], up = k === 1 ? 'u' : `u^${k}`;
+    return exo({
+      title: 'Endomorphisme nilpotent donné sur une base', skill: 'Étudier les noyaux des puissances d\'un endomorphisme', statement: r`$(e_1, \dots, e_${n})$ est une base de $E$. L'endomorphisme $u$ vérifie ${Object.entries(im).map(([x, y]) => `$u(e_${x}) = ${y ? `e_${y}` : 0}$`).join(', ').replace(/, ([^,]*)$/, ' et $1')}.
+
+**${quoi ? r`Quelle est la dimension de $\text{Ker}(${up})$ ?` : r`Quel est le plus petit entier $p \ge 1$ tel que $u^p = 0$ ?`}**`,
+      answer: String(quoi ? dim : idx), placeholder: 'Un entier', hint1: r`Applique $u$ plusieurs fois à chaque vecteur de la base : on obtient des chaînes qui finissent par $0$.`, hint2: quoi ? r`Compte les vecteurs de la base qui sont envoyés sur $0$ après ${k === 1 ? 'une application' : `$${k}$ applications`} de $u$.` : r`$u^p = 0$ si et seulement si $u^p$ annule tous les vecteurs de la base.`,
+      solution: r`Les chaînes sont : ${ch.map((z) => `$${z.slice().reverse().map((x) => `e_${x}`).join(r` \mapsto `)} \\mapsto 0$`).join(' ; ')}.
+
+${quoi ? r`$${up}$ envoie chaque vecteur ${k === 1 ? 'sur le suivant de sa chaîne' : `$${k}$ crans plus loin dans sa chaîne`}. Les vecteurs de la base envoyés sur $0$ sont les ${k === 1 ? 'derniers' : `$${k}$ derniers`} de chaque chaîne (ou toute la chaîne si elle est plus courte) : il y en a $${dim}$. Les autres ont pour images des vecteurs distincts de la base, donc une famille libre.
+
+Donc $\text{rg}(${up}) = ${n - dim}$ et $\dim\text{Ker}(${up}) = ${n} - ${n - dim} = ${dim}$.` : r`La plus longue chaîne contient $${idx}$ vecteurs : il faut appliquer $${idx}$ fois $u$ pour annuler son premier vecteur. Donc $u^${idx} = 0$, mais $u^${idx - 1} \neq 0$ : $p = ${idx}$.`}`
+    });
+  };
+const formeAPP = () => {
+    const a = rnd(-4, 5, [0]), b = rnd(-4, 5, [0]), c = rnd(-4, 5, [0]), T = pick([[[1, 1, 0], [0, 1, 1], [1, 0, 1]], [[1, 1, 1], [1, 1, 0], [1, 0, 0]], [[1, 0, 1], [0, 1, 1], [0, 0, 1]], [[1, 1, 1], [0, 1, 2], [0, 0, 1]], [[1, -1, 0], [0, 1, -1], [1, 1, 1]]]), V3 = T.map((v) => a * v[0] + b * v[1] + c * v[2]);
+    return exo({
+      title: 'Retrouver une forme linéaire', skill: 'Déterminer une forme linéaire par ses valeurs sur une base', statement: r`$\varphi : \mathbb{R}^3 \to \mathbb{R}$ est une forme linéaire, donc $\varphi(x, y, z) = ax + by + cz$. On donne ${T.map((v, i) => `$\\varphi(${v.join(', ')}) = ${V3[i]}$`).join(', ').replace(/, ([^,]*,[^,]*,[^,]*)$/, ' et $1')}.
+
+**Donner le couple $(a, b)$.**
+
+*Écrire $(a ; b)$.*`,
+      answer: `(${a} ; ${b})`, placeholder: '(a ; b)', hint1: r`Chaque valeur donne une équation d'inconnues $a$, $b$ et $c$.`, hint2: r`Combine les équations (somme ou différence) pour isoler un coefficient à la fois.`,
+      solution: r`Les trois valeurs donnent $${sysMAT(T.map((v, i) => [lin([[v[0], 'a'], [v[1], 'b'], [v[2], 'c']]), V3[i]]))}$
+
+La résolution donne $a = ${a}$, $b = ${b}$ et $c = ${c}$.
+
+Comme les trois vecteurs forment une base de $\mathbb{R}^3$, $\varphi$ est entièrement déterminée. Son noyau est le plan d'équation $${lin([[a, 'x'], [b, 'y'], [c, 'z']])} = 0$ : un hyperplan de $\mathbb{R}^3$.`
+    });
+  };
+const APP_BANQUE = [
+    [r`Si $u$ est injective et $(v_1, \dots, v_p)$ est libre, alors $(u(v_1), \dots, u(v_p))$ est libre.`, true, r`Si $\sum \lambda_iu(v_i) = 0$, alors $\sum \lambda_iv_i \in \text{Ker}(u) = \{0\}$, donc les $\lambda_i$ sont nuls.`], [r`Si $\dim E > \dim F$, alors $u : E \to F$ n'est pas injective.`, true, r`$\text{rg}(u) \le \dim F < \dim E$, donc le noyau n'est pas réduit à $\{0\}$.`], [r`Un endomorphisme injectif de $E$ est bijectif.`, true, r`$E$ est de dimension finie : le théorème du rang donne $\text{Im}(u) = E$.`], [r`Si $p$ est un projecteur, alors $E = \text{Ker}(p) \oplus \text{Im}(p)$.`, true, r`Tout $x$ s'écrit $x = p(x) + (x - p(x))$, et l'intersection est réduite à $\{0\}$.`],
+    [r`$\text{Ker}(u) \subset \text{Ker}(v \circ u)$ pour $v$ linéaire de $F$ dans $F$.`, true, r`Si $u(x) = 0$, alors $v(u(x)) = v(0) = 0$.`], [r`Deux matrices semblables ont la même trace.`, true, r`$\text{tr}(P^{-1}AP) = \text{tr}(APP^{-1}) = \text{tr}(A)$.`], [r`Pour un endomorphisme $u$ de $E$, on a toujours $E = \text{Ker}(u) \oplus \text{Im}(u)$.`, false, r`Pour $u(x, y) = (y, 0)$, le noyau et l'image sont égaux.`],
+    [r`Si $u \circ u = 0$, alors $u = 0$.`, false, r`$u(x, y) = (y, 0)$ vérifie $u \circ u = 0$ et n'est pas nul.`], [r`Si $u$ est linéaire et $(v_1, \dots, v_p)$ est libre, alors $(u(v_1), \dots, u(v_p))$ est libre.`, false, r`C'est faux pour $u = 0$. Il faut que $u$ soit injective.`], [r`Deux matrices de même trace et de même déterminant sont semblables.`, false, r`$I_2$ et $${mat([[1, 1], [0, 1]])}$ ont la même trace et le même déterminant, mais $P^{-1}I_2P = I_2$ pour toute matrice $P$.`],
+    [r`Si $\dim E < \dim F$, alors $u : E \to F$ est injective.`, false, r`L'application nulle n'est pas injective. On sait seulement que $u$ n'est pas surjective.`], [r`Si $\text{rg}(u) = \text{rg}(v)$, alors $\text{Im}(u) = \text{Im}(v)$.`, false, r`$u(x, y) = (x, 0)$ et $v(x, y) = (0, y)$ ont le même rang, mais des images différentes.`]
+  ];
+const jugerAPP = () => juger({ titre: 'Noyau, image et rang : juger des affirmations', competence: 'Connaître les théorèmes sur les applications linéaires', sujet: r`$E$ et $F$ sont des espaces vectoriels non nuls de dimension finie. Sauf autre indication, $u$ et $v$ sont des applications linéaires de $E$ dans $F$. Une proposition est juste si elle est toujours vraie.`, indice: r`Teste avec l'application nulle et avec $u(x, y) = (y, 0)$.`, indice2: r`Écris le théorème du rang : $\dim E = \dim\text{Ker}(u) + \text{rg}(u)$.` }, APP_BANQUE);
+const erreurAPP = () => fautive(Object.assign({ titre: 'Trouver l\'erreur : applications linéaires', competence: 'Repérer un raisonnement incorrect sur les applications linéaires' }, pick([
+    () => {
+      const k = rnd(2, 6);
+      return {
+        intro: r`Soit $u : \mathbb{R}[X] \to \mathbb{R}[X]$ définie par $u(P) = ${k}P'$.`, lignes: [r`$u$ est linéaire, et tout polynôme $Q$ a une primitive $R$ : $Q = u\left(\frac{1}{${k}}R\right)$. Donc $u$ est surjective.`, r`$u$ est un endomorphisme surjectif, donc, d'après le théorème du rang, $u$ est injective.`, r`On conclut que $\text{Ker}(u) = \{0\}$.`], fausse: 2,
+        indice: r`Que vaut $u(1)$ ?`, indice2: r`Quelle hypothèse sur l'espace de départ faut-il dans le théorème du rang ?`, pourquoi: r`Le théorème du rang demande un espace de dimension **finie**. $\mathbb{R}[X]$ est de dimension infinie.`, correction: r`$u(1) = 0$ : le noyau est l'ensemble des polynômes constants. En dimension infinie, un endomorphisme peut être surjectif sans être injectif.`
+      };
+    },
+    () => {
+      const a = rnd(2, 5), b = rnd(1, 5);
+      return {
+        intro: r`Soit $u(x, y) = (x + y,\ ${a}x + ${a}y)$ et $v = (${b}, -${b})$. On veut montrer que $u$ est injectif.`, lignes: [r`$u$ est linéaire, donc $u(0, 0) = (0, 0)$.`, r`Donc $(0, 0)$ est dans $\text{Ker}(u)$.`, r`Ainsi $\text{Ker}(u) = \{(0, 0)\}$, et $u$ est injectif.`], fausse: 3,
+        indice: r`Calcule $u(${b}, -${b})$.`, indice2: r`Le vecteur nul est dans le noyau de **toute** application linéaire.`, pourquoi: r`On a montré $\{0\} \subset \text{Ker}(u)$, ce qui est toujours vrai. Il fallait prouver l'autre inclusion, et elle est fausse : $u(${b}, -${b}) = (0, 0)$.`, correction: r`$\text{Ker}(u) = \text{Vect}\big((1, -1)\big)$ : $u$ n'est pas injectif.`
+      };
+    },
+    () => {
+      const l = rnd(2, 5);
+      return {
+        intro: r`Soit $u$ un endomorphisme de $\mathbb{R}^2$ tel que $u^2 = ${l}u$, avec $u^2 = u \circ u$.`, lignes: [r`$u^2 - ${l}u = 0$, donc $u \circ (u - ${l}\,\mathrm{id}) = 0$.`, r`Donc, pour tout $x$, $u(x) - ${l}x$ est dans $\text{Ker}(u)$.`, r`Un produit nul a un facteur nul : $u = 0$ ou $u = ${l}\,\mathrm{id}$.`], fausse: 3,
+        indice: r`Teste avec $u(x, y) = (${l}x, 0)$.`, indice2: r`$u \circ v = 0$ signifie seulement $\text{Im}(v) \subset \text{Ker}(u)$.`, pourquoi: r`$u(x, y) = (${l}x, 0)$ vérifie $u^2 = ${l}u$, mais n'est ni nul ni égal à $${l}\,\mathrm{id}$.`, correction: r`On obtient $\text{Im}(u - ${l}\,\mathrm{id}) \subset \text{Ker}(u)$. Ici, $\frac{1}{${l}}u$ est un projecteur : il peut projeter sur n'importe quel sous-espace.`
+      };
+    },
+    () => {
+      const [e, f] = pick(basesAPP.slice(0, 2)), n = [f, e][0] && [[f[1], -f[0]], [-e[1], e[0]]];
+      return {
+        intro: r`$A$ est la matrice de $u$ dans la base canonique. La base $\mathcal{B}'$ est formée de $e'_1 = ${vec(e)}$ et $e'_2 = ${vec(f)}$. On cherche la matrice $A'$ de $u$ dans $\mathcal{B}'$.`, lignes: [r`La matrice de passage de la base canonique à $\mathcal{B}'$ est $P = ${mat([[e[0], f[0]], [e[1], f[1]]])}$.`, r`$\det(P) = ${e[0] * f[1] - e[1] * f[0]}$, donc $P$ est inversible et $P^{-1} = ${mat([[f[1], -f[0]], [-e[1], e[0]]])}$.`, r`La formule de changement de base donne $A' = PAP^{-1}$.`], fausse: 3,
+        indice: r`Teste la formule : dans $A'$, la première colonne doit contenir les coordonnées de $u(e'_1)$ dans $\mathcal{B}'$.`, indice2: r`Lis le produit de droite à gauche : on part des coordonnées dans $\mathcal{B}'$. Quelle matrice donne les anciennes coordonnées ?`, pourquoi: r`$X = PX'$ donne les anciennes coordonnées en fonction des nouvelles : c'est $P$ qui agit en premier, donc à droite.`, correction: r`$Y = AX$ s'écrit $PY' = APX'$, donc $Y' = P^{-1}APX'$ et $A' = P^{-1}AP$.`
+      };
+    }
+  ])()));
+const ordreAPP = () => pick([
+    () => G._orderQuestion({
+      titre: 'Ordonner une preuve : injectivité et noyau', sujet: r`Soit $u : E \to F$ linéaire. On suppose $\text{Ker}(u) = \{0\}$ et on veut démontrer que $u$ est injective.`,
+      etapes: [r`Soient $x$ et $x'$ dans $E$ tels que $u(x) = u(x')$.`, r`On soustrait : $u(x) - u(x') = 0$.`, r`Par linéarité, cette différence est $u(x - x')$. Donc $u(x - x') = 0$.`, r`Le vecteur $x - x'$ est ainsi dans $\text{Ker}(u)$, qui ne contient que $0$.`, r`On obtient $x - x' = 0$, c'est-à-dire $x = x'$ : $u$ est injective.`],
+      retenir: r`La linéarité ramène l'égalité de deux images à une équation $u(y) = 0$.`
+    }),
+    () => G._orderQuestion({
+      titre: 'Ordonner une preuve : noyau et image d\'un projecteur', sujet: r`Soit $p$ un endomorphisme de $E$ tel que $p \circ p = p$. On veut démontrer que $E = \text{Ker}(p) \oplus \text{Im}(p)$, en commençant par la somme.`,
+      etapes: [r`**Somme.** Soit $x \in E$. On écrit $x = \big(x - p(x)\big) + p(x)$.`, r`Le second terme de cette écriture est dans $\text{Im}(p)$. Le premier est dans $\text{Ker}(p)$, car $p\big(x - p(x)\big) = p(x) - p(p(x)) = 0$. Donc $E = \text{Ker}(p) + \text{Im}(p)$.`, r`**Intersection.** Il reste à montrer que la somme est directe. Soit $y \in \text{Ker}(p) \cap \text{Im}(p)$.`, r`Comme $y$ est dans l'image, il existe $z \in E$ tel que $y = p(z)$.`, r`On applique $p$ à $y = p(z)$ : $p(y) = p(p(z)) = p(z) = y$.`, r`Or $p(y) = 0$, car $y$ est aussi dans le noyau. Donc $y = 0$ et la somme est directe.`],
+      retenir: r`L'écriture $x = (x - p(x)) + p(x)$ est à connaître.`
+    }),
+    () => G._orderQuestion({
+      titre: 'Ordonner une preuve : image d\'une famille libre', sujet: r`Soit $u : E \to F$ une application linéaire **injective** et $(v_1, \dots, v_p)$ une famille libre de $E$. On veut démontrer que $(u(v_1), \dots, u(v_p))$ est libre.`,
+      etapes: [r`On suppose $\lambda_1u(v_1) + \dots + \lambda_pu(v_p) = 0$.`, r`Par linéarité, cette égalité s'écrit $u(\lambda_1v_1 + \dots + \lambda_pv_p) = 0$.`, r`Le vecteur $\lambda_1v_1 + \dots + \lambda_pv_p$ est donc dans $\text{Ker}(u)$. Comme $u$ est injective, il est nul.`, r`Cette combinaison nulle des $v_i$ a tous ses coefficients nuls, car $(v_1, \dots, v_p)$ est libre.`, r`On a donc $\lambda_1 = \dots = \lambda_p = 0$ : la famille des images est libre.`],
+      retenir: r`Chaque hypothèse sert une fois : linéarité, puis injectivité, puis liberté.`
+    }),
+    () => G._orderQuestion({
+      titre: 'Ordonner une preuve : famille d\'un endomorphisme nilpotent', sujet: r`Soit $u$ un endomorphisme de $E$ et $x \in E$ tels que $u^3 = 0$ et $u^2(x) \neq 0$. On veut démontrer que $(x, u(x), u^2(x))$ est libre.`,
+      etapes: [r`On suppose $ax + bu(x) + cu^2(x) = 0$.`, r`On applique $u^2$ à cette égalité. Comme $u^3 = 0$ et $u^4 = 0$, il reste $au^2(x) = 0$.`, r`Or $u^2(x) \neq 0$, donc $a = 0$, et l'égalité de départ devient $bu(x) + cu^2(x) = 0$.`, r`On applique $u$ à cette nouvelle égalité : il reste $bu^2(x) = 0$, donc $b = 0$.`, r`Il ne reste que $cu^2(x) = 0$, donc $c = 0$. Les trois coefficients sont nuls : la famille est libre.`],
+      retenir: r`On applique la plus grande puissance de $u$ qui ne fait pas tout disparaître : elle isole le premier coefficient.`
+    })
+  ])();
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+'complement_L1-APP'(tier) {
+      return tire(tier, {
+        1: [imgAPP, linAPP, figAPP],
+        2: [noyAPP, imeqAPP, figAPP, matprojAPP, linAPP],
+        3: [changeAPP, matprojAPP, formeAPP, jugerAPP, erreurAPP, ordreAPP],
+        4: [iterAPP, invAPP, nilAPP, jugerAPP, ordreAPP]
+      });
+    }
+});
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["L1-APP"] = "61e747";

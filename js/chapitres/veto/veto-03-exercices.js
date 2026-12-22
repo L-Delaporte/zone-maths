@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/vetoGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/vetoGenerators.js, js/complementsVeto.js, js/complementsVetoB.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL1_SUI(tier) {
     const more = this._PSA_more('L1SUI', tier);
@@ -167,8 +167,9 @@ generateL1_SUI(tier) {
       );
     }
     const a = this.randInt(1, 6);
-    const b = this.randNonZero(-5, 5);
     const c = this.randInt(1, 4);
+    let b;
+    do { b = this.randNonZero(-5, 5); } while (Math.abs(b) === a * c);
     const which = this.randChoice(['sup', 'inf', 'adh']);
     const num = this.poly([[a, 'n'], [b, '']]);
     const stmtBase = `Soit $u_n = (-1)^n \\dfrac{${num}}{n + ${c}}$.`;
@@ -797,7 +798,7 @@ _TA2(tier) {
         [inf(-a), '$0$', `$${a - b}$`, 'Forme indéterminée : la suite n\'a pas de limite'],
         'Les termes ont des limites de signes contraires : factorise par $n^3$.',
         `$u_n = n^3\\left(${this.poly([[a, ''], [(b > 0 ? '-' : '') + `\\frac{${Math.abs(b)}}{n}`, ''], [c ? (c < 0 ? '-' : '') + `\\frac{${Math.abs(c)}}{n^2}` : 0, '']])}\\right)$.`,
-        `La parenthèse tend vers $${a}$ et $n^3 \\to +\\infty$, donc $\\lim u_n = ${a > 0 ? '+' : '-'}\\infty$.`
+        `Pour $n \\geq 1$, on factorise : $u_n = n^3\\left(${this.poly([[a, ''], [(b > 0 ? '-' : '') + `\\frac{${Math.abs(b)}}{n}`, ''], [c ? (c < 0 ? '-' : '') + `\\frac{${Math.abs(c)}}{n^2}` : 0, '']])}\\right)$. La parenthèse tend vers $${a}$ et $n^3 \\to +\\infty$, donc $\\lim u_n = ${a > 0 ? '+' : '-'}\\infty$.`
       );
     }
     if (Math.random() < 0.6) {
@@ -879,6 +880,9 @@ function Q(chapterId, tier, title, skill, statement, answer, distractors, h1, h2
     return U.applyExactPolicy(q, tier);
   }
 const DEDICATED = {};
+function gcd(a, b) { return b ? gcd(b, a % b) : Math.abs(a); }
+function fracTex(p, q) { const g = gcd(p, q); return q / g === 1 ? String(p / g) : `\\dfrac{${p / g}}{${q / g}}`; }
+function fracInput(p, q) { const g = gcd(p, q); return q / g === 1 ? String(p / g) : `${p / g}/${q / g}`; }
 function natureSerieReference(t, id) {
     const d = pick([0, 1, 1, 2, 2, 3]);
     const a = R(d === 0 ? 1 : 0, 3);
@@ -904,6 +908,40 @@ function natureSerieReference(t, id) {
       'Cherche un équivalent simple de $u_n$ quand $n \\to +\\infty$.',
       'Deux séries à termes positifs de termes généraux équivalents ont même nature : compare aux séries de référence $\\sum \\frac{1}{n^{2}}$ (convergente) et $\\sum \\frac{1}{n}$ (divergente).',
       sol, null);
+  }
+function limitesPairsImpairs(t, id) {
+    const a = R(1, 6), c = R(1, 5);
+    let b; do { b = R(-6, 6); } while (b === 0 || b === a * c);
+    const frac = `\\dfrac{${U.poly([[a, 'n'], [b, '']])}}{n + ${c}}`;
+    const v = pick(['simple', 'decale']);
+    const k = v === 'decale' ? R(1, 5) : 0;
+    const pair = Math.random() < 0.5;
+    const lim = k + (pair ? a : -a), autre = k + (pair ? -a : a);
+    const u = `${k ? `${k} + ` : ''}(-1)^{n}\\,${frac}`;
+    return Q(id, t, 'Limites des termes pairs et des termes impairs', 'Étudier $(u_{2n})$ et $(u_{2n+1})$ pour montrer qu\'une suite diverge',
+      `Soit $u_n = ${u}$. Quelle est la limite de la suite $(${pair ? 'u_{2n}' : 'u_{2n+1}'})$ ? En déduire que $(u_n)$ n'a pas de limite.`,
+      `$${lim}$`, [autre, k, 0, lim + 1, lim - 1].filter((x) => x !== lim).map((x) => `$${x}$`),
+      `Le signe $(-1)^{n}$ ne dépend que de la parité de $n$ : que vaut-il quand on remplace $n$ par $${pair ? '2n' : '2n + 1'}$ ?`,
+      `$${frac} \\to ${a}$ quand $n \\to +\\infty$.`,
+      `$${frac} \\to ${a}$. Pour les rangs pairs, $(-1)^{2n} = 1$, donc $u_{2n} \\to ${k + a}$. Pour les rangs impairs, $(-1)^{2n+1} = -1$, donc $u_{2n+1} \\to ${k - a}$. Si $(u_n)$ avait une limite, $(u_{2n})$ et $(u_{2n+1})$ auraient cette même limite. Or $${k + a} \\neq ${k - a}$ : $(u_n)$ n'a pas de limite.`,
+      String(lim));
+  }
+function telescopique(t, id) {
+    const p = t <= 2 ? R(1, 2) : R(2, 3), c = R(1, 6);
+    const H = [0, 1, 3, 11][p], K = [1, 1, 2, 6][p];
+    const num = c * H, den = p * K;
+    const dec = `\\dfrac{1}{n(n + ${p})} = ${p === 1 ? '' : `\\dfrac{1}{${p}}\\left(`}\\dfrac{1}{n} - \\dfrac{1}{n + ${p}}${p === 1 ? '' : '\\right)'}`;
+    const debut = ['', '1', '1 + \\dfrac{1}{2}', '1 + \\dfrac{1}{2} + \\dfrac{1}{3}'][p];
+    const fin = ['', '\\dfrac{1}{N + 1}', '\\dfrac{1}{N + 1} - \\dfrac{1}{N + 2}', '\\dfrac{1}{N + 1} - \\dfrac{1}{N + 2} - \\dfrac{1}{N + 3}'][p];
+    const coef = fracTex(c, p);
+    return Q(id, t, 'Somme d\'une série télescopique', 'Calculer une somme partielle télescopique, puis sa limite',
+      `Vérifier que, pour tout $n \\geq 1$, $${dec}$, puis calculer $\\displaystyle\\sum_{n=1}^{+\\infty} \\dfrac{${c}}{n(n + ${p})}$.`,
+      `$${fracTex(num, den)}$`,
+      [`$${fracTex(c, p)}$`, `$${fracTex(num * p, den)}$`, `$${fracTex(c, p + 1)}$`, `$${fracTex(num, den * 2)}$`],
+      'Calcule la somme partielle jusqu\'au rang $N$ : presque tous les termes se simplifient.',
+      `Dans la somme partielle, il reste ${p === 1 ? 'le premier terme' : `les $${p}$ premiers termes`} $\\dfrac{1}{n}$ et ${p === 1 ? 'le dernier terme' : `les $${p}$ derniers termes`} $\\dfrac{1}{n + ${p}}$.`,
+      `Pour $N \\geq ${p}$ : $\\displaystyle\\sum_{n=1}^{N} \\left(\\dfrac{1}{n} - \\dfrac{1}{n + ${p}}\\right) = ${debut} - ${fin}$, qui tend vers $${fracTex(H, K)}$. La série converge et sa somme vaut $${coef === '1' || H === K ? '' : `${coef} \\times ${fracTex(H, K)} = `}${fracTex(num, den)}$.`,
+      fracInput(num, den));
   }
 function remplacer(q, de, vers) {
     ['statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { if (typeof q[k] === 'string') q[k] = q[k].replace(de, vers); });
@@ -949,14 +987,17 @@ function sansChi(q) {
       .replace(/polynôme caractéristique/g, `polynôme $${DET}$`));
     ['title', 'skill', 'statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { q[k] = texte(q[k]); });
     ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map(texte); });
+    remplacer(q, '(trace et déterminant)', `: ce sont les racines du polynôme $${DET}$`);
+    remplacer(q, /\\operatorname\{tr\}/g, '\\mathrm{Tr}');
+    ['hint1', 'hint2'].filter((k) => /\\mathrm\{Tr\}/.test(q[k])).slice(0, 1).forEach((k) => { q[k] += ' Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.'; });
     if (!/\\det\(A - \\lambda I_2\)/.test(q.statement)) q.statement = `On rappelle que $\\lambda$ est valeur propre de $A$ si et seulement si $${DET} = 0$.\n` + q.statement;
     return q;
   }
 if (RETOUCHES['veto-09']) ['Polynôme caractéristique d\'une matrice 2x2', 'Polynôme caractéristique d\'une matrice 2×2', 'Valeurs propres d\'une matrice 2×2',
-    'Valeurs propres d\'une matrice 2x2', 'Valeurs propres et polynôme caractéristique 2x2', 'Spectre d\'un polynôme en A',
-    'Critère de diagonalisabilité', 'Trace d\'une puissance par diagonalisation'].forEach((t) => { RETOUCHES['veto-09'][t] = sansChi; });
+    'Valeurs propres d\'une matrice 2x2', 'Spectre d\'un polynôme en A',
+    'Critère de diagonalisabilité'].forEach((t) => { RETOUCHES['veto-09'][t] = sansChi; });
 const REMPLACES = {
-'veto-03': { 'Nature d\'une série à termes positifs': natureSerieReference }
+'veto-03': { 'Nature d\'une série à termes positifs': natureSerieReference, 'Sous-suites paires et impaires': limitesPairsImpairs, 'Série télescopique': telescopique }
 };
 const SOURCES = {
 'veto-03': { sup: ['L1-SUI', 'L2-SER', 'capes-09'], lyc: ['TA2'] }
@@ -969,9 +1010,36 @@ const AUTORISES = {
       'Limite d\'une suite rationnelle', 'Quotient de suites géométriques', 'Rang explicite de convergence', 'Série $\\sum n^2 x^n$',
       'Série dérivée d\'une série géométrique', 'Séries dérivées de la série géométrique', 'Série télescopique', 'Série télescopique d\'ordre 2',
       'Série télescopique simple', 'Somme d\'une série géométrique', 'Sous-suites paires et impaires', 'Suite arithmético-géométrique',
-      'Suite récurrente $u_{n+1} = f(u_n)$', 'Théorème de comparaison', 'Théorème des gendarmes'
+      'Suite récurrente $u_{n+1} = f(u_n)$', 'Suite récurrente linéaire d\'ordre 2', 'Théorème de comparaison', 'Théorème des gendarmes'
     ]
 };
+const TITRES = {
+    'Valeurs propres d\'une matrice 2x2': 'Valeurs propres d\'une matrice 2×2',
+    'Valeur propre associée à un vecteur': 'Valeur propre associée à un vecteur propre',
+    'Dimension d\'un sous-espace de polynômes $\\mathbb{R}_n[X]$': 'Dimension d\'un sous-espace de polynômes',
+    'Application de dérivation concrète sur $\\mathbb{R}_2[X]$': 'Application de dérivation sur $\\mathbb{R}_2[X]$',
+    'Calcul concret de l\'image d\'un vecteur par une application linéaire': 'Image d\'un vecteur par une application linéaire',
+    'Détection concrète de non-linéarité': 'Reconnaître une application non linéaire',
+    'Théorème du rang appliqué à un exemple concret': 'Théorème du rang sur un exemple',
+    'Inverse d\'une matrice triangulaire unipotente 3x3': 'Inverse d\'une matrice triangulaire de diagonale 1',
+    'Puissance n-ième d\'une matrice triangulaire unipotente': 'Puissance n-ième d\'une matrice triangulaire',
+    'Théorème du cardinal : Famille de 4 vecteurs dans $\\mathbb{R}^3$': 'Famille de quatre vecteurs dans $\\mathbb{R}^3$'
+  };
+function harmoniser(q) {
+    q.title = (TITRES[q.title] || q.title).replace(/^Polynôme \$\\det\(A - \\lambda I_2\)\$ d'une matrice 2x2$/, 'Polynôme $\\det(A - \\lambda I_2)$ d\'une matrice 2×2')
+      .replace(/\b([23])x([23])\b/g, '$1×$2')
+      .replace(/^Caractérisation d'un SEV : (.)/, (m, c) => `Sous-espace vectoriel ou non : ${c.toLowerCase()}`);
+    remplacer(q, /\{\}\^t\s?([A-Z])(?![A-Za-z])/g, '$1^{T}');
+    remplacer(q, /(^|[^A-Za-zÀ-ÿ$\\{])(DOIT|TOUJOURS|JAMAIS|PAS|FINIE|FINI|UNIQUEMENT)(?![A-Za-zÀ-ÿ])/g, (m, a, w) => a + w.toLowerCase());
+    remplacer(q, ' stricte (nilpotente)', ', de diagonale nulle');
+    remplacer(q, ', d\'où la nilpotence', '');
+    remplacer(q, /la matrice est nilpotente d'indice \d+ et triangulaire supérieure stricte/, 'la matrice est triangulaire supérieure, de diagonale nulle');
+    remplacer(q, 'le noyau de la forme linéaire', 'le noyau de l\'application linéaire');
+    remplacer(q, ' (point d\'inflexion)', '');
+    if (typeof q.skill === 'string') q.skill = q.skill.replace('avec matrice nilpotente', 'où une puissance de $N$ est nulle').replace('Décomposer en éléments simples', 'Écrire le terme général comme une différence');
+    if (typeof q.solution === 'string') q.solution = q.solution.replace(/ Attention : (?:pour estimer la variance d'une population, on divise par \$n - 1\$ et non par \$n\$|l'estimateur sans biais divise par \$n - 1\$)\./, '');
+    return q;
+  }
 const AUTORISES_SET = {};
 Object.keys(AUTORISES).forEach((c) => { AUTORISES_SET[c] = new Set(AUTORISES[c]); });
 const DEDICATED_TIERS = {};
@@ -1023,6 +1091,7 @@ const api = {
       if (!q) return null;
       const retouche = kind !== 'ded' && RETOUCHES[chapterId] && RETOUCHES[chapterId][q.title];
       if (retouche) q = retouche(q);
+      harmoniser(q);
       q.chapterId = chapterId;
       q.tier = t;
       q.id = `${chapterId}-${kind}-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
@@ -1036,4 +1105,325 @@ Object.keys(SOURCES).forEach((id) => {
   });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["veto-03"] = "9d702e";
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const r = String.raw;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const tire = (tier, familles) => (familles[tier] ? bornes(pick(familles[tier])(tier)) : null);
+const borne1 = (s) => (typeof s === 'string' ? s.replace(/(_(?:\{[^{}]*\}|\w))\^(?:\{1\}|1(?!\d))/g, '$1^{{1}}').replace(/\bC\^1\b/g, 'C^{{1}}') : s);
+const bornes = (q) => {
+    for (const k of ['statement', 'solution', 'hint1', 'hint2']) q[k] = borne1(q[k]);
+    if (q.options) q.options = q.options.map(borne1);
+    return q;
+  };
+const fr = (n, d) => G.formatFraction(n, d).replace('\\frac', '\\dfrac');
+const qa = (n, d) => G.fracAnswer(n, d);
+const nb = (v) => { const x = G.roundNum(v, 8); return Number.isInteger(x) ? G.formatThousands(x) : G.formatDecimal(x); };
+const par = (x) => (x < 0 ? `(${nb(x)})` : nb(x));
+const pm = (x) => (x < 0 ? `- ${nb(-x)}` : `+ ${nb(x)}`);
+const co = (a) => G.formatCoef(a);
+const suite = (n, f = (i) => i) => [...Array(n).keys()].map(f);
+const IRR = '\n\n*Écrire un entier ou une fraction irréductible, par exemple 3/4.*';
+const COUPLE = '\n\n*Écrire un couple, par exemple (3 ; -2).*';
+const code = (lignes) => '\n\n```python\n' + lignes.join('\n') + '\n```\n\n';
+const juger = (o) => {
+    const k = rnd(1, 3), carte = (v) => ([t, p]) => ({ t, v, p });
+    return G._multiQuestion({
+      titre: o.titre, competence: o.competence, sujet: o.sujet, indice: o.indice, indice2: o.indice2,
+      propositions: G.shuffle(o.vrais).slice(0, k).map(carte(true)).concat(G.shuffle(o.faux).slice(0, 4 - k).map(carte(false)))
+    });
+  };
+const preuve = (o) => G._orderQuestion(Object.assign({}, o, { titre: 'Ordonner une preuve : ' + o.titre }));
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--danger, #dc2626)';
+const R2 = (v) => Math.round(v * 100) / 100;
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${R2(w)} ${R2(h)}" width="${R2(w)}" height="${R2(h)}" style="width:100%; max-width:${R2(w)}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R2(x)}" y="${R2(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R2(x1)}" y1="${R2(y1)}" x2="${R2(x2)}" y2="${R2(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const dot = (x, y, c = INK, k = 4) => `<circle cx="${R2(x)}" cy="${R2(y)}" r="${k}" fill="${c}"/>`;
+const trace = (pts, c = BLUE, w = 2.6) => `<polyline points="${pts.map(([x, y]) => `${R2(x)},${R2(y)}`).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`;
+const repere = (xmin, xmax, ymin, ymax, u = 34, v = u) => {
+    const X = (x) => 34 + (x - xmin) * u, Y = (y) => 16 + (ymax - y) * v, x0 = Math.min(Math.max(0, xmin), xmax), y0 = Math.min(Math.max(0, ymin), ymax);
+    let b = '';
+    for (let x = xmin; x <= xmax; x++) b += L(X(x), Y(ymin), X(x), Y(ymax), { c: SOFT, w: 0.5 }) + (x ? T(X(x), Y(y0) + 16, String(x).replace('-', '−'), { s: 12, w: 500, c: SOFT }) : '');
+    for (let y = ymin; y <= ymax; y++) b += L(X(xmin), Y(y), X(xmax), Y(y), { c: SOFT, w: 0.5 }) + (y ? T(X(x0) - 7, Y(y) + 4, String(y).replace('-', '−'), { s: 12, w: 500, c: SOFT, a: 'end' }) : '');
+    b += L(X(xmin), Y(y0), X(xmax), Y(y0), { w: 1.8 }) + L(X(x0), Y(ymin), X(x0), Y(ymax), { w: 1.8 });
+    return { X, Y, b, w: X(xmax) + 18, h: Y(ymin) + 26 };
+  };
+const pointFixe03 = () => {
+    const [n, d] = pick([[1, 2], [1, 3], [2, 3], [3, 4], [1, 4], [4, 5], [3, 5], [-1, 2], [-1, 3], [2, 1], [3, 1], [-2, 1]]), l = rnd(-8, 12, [0]) * (d === 1 ? 1 : pick([1, 2])), b = l * (d - n) / d;
+    const [bn, bd] = G.simplifyFraction(l * (d - n), d);
+    return exo({
+      title: 'Suite constante solution', skill: 'Trouver le point fixe d\'une relation de récurrence',
+      statement: r`On considère la relation $u_{n+1} = ${fr(n, d)}u_n ${bn < 0 ? '-' : '+'} ${fr(Math.abs(bn), bd)}$. **Pour quelle valeur de $u_0$ la suite $(u_n)$ est-elle constante ?**${IRR}`, answer: String(l), placeholder: 'Un nombre',
+      hint1: r`Si la suite est constante, égale à $\ell$, que devient la relation ?`, hint2: r`Résous $\ell = ${fr(n, d)}\ell ${bn < 0 ? '-' : '+'} ${fr(Math.abs(bn), bd)}$.`,
+      solution: r`La suite est constante, égale à $\ell$, si et seulement si $\ell = ${fr(n, d)}\ell ${bn < 0 ? '-' : '+'} ${fr(Math.abs(bn), bd)}$.
+
+On regroupe : $\left(1 ${n < 0 ? '+' : '-'} ${fr(Math.abs(n), d)}\right)\ell = ${fr(bn, bd)}$, soit $${fr(d - n, d)}\ell = ${fr(bn, bd)}$, donc $\ell = ${l}$.
+
+C'est ce nombre $\ell$ que l'on retranche pour obtenir une suite géométrique $v_n = u_n - \ell$.`.replace(r`$-1\ell`, r`$-\ell`)
+    });
+  };
+const rec03 = (a, b) => `u_{n+2} = ${a ? `${co(a)}u_{n+1} ${b < 0 ? '-' : '+'} ${co(Math.abs(b))}u_n` : `${co(b)}u_n`}`;
+const racines03 = () => { let p, q; do { p = rnd(-4, 5, [0]); q = rnd(-4, 5, [0]); } while (p >= q); return [p, q]; };
+const caracteristique03 = () => {
+    const [p, q] = racines03(), a = p + q, b = -p * q;
+    return exo({
+      title: 'Racines de l\'équation caractéristique', skill: 'Écrire et résoudre l\'équation caractéristique',
+      statement: r`On cherche les suites **géométriques** qui vérifient $${rec03(a, b)}$ pour tout $n$. Leur raison $r$ est racine de l'équation caractéristique.
+
+**Donne le couple des deux raisons possibles, la plus petite d'abord.**${COUPLE}`, answer: `(${p} ; ${q})`, placeholder: '(r₁ ; r₂)',
+      hint1: r`Remplace $u_n$ par $r^n$, puis simplifie par $r^n$.`, hint2: r`On obtient $r^2 = ${a ? `${co(a)}r ${pm(b)}` : b}$. Tu peux chercher deux nombres de somme $${a}$ et de produit $${-b}$.`,
+      solution: r`L'équation caractéristique est $r^2 ${a ? `${a > 0 ? '-' : '+'} ${co(Math.abs(a))}r ` : ''}${pm(-b)} = 0$.
+
+Son discriminant est $${a * a} ${pm(4 * b)} = ${(q - p) ** 2} = ${q - p}^2$, donc ses racines sont $\dfrac{${a} - ${q - p}}{2} = ${p}$ et $\dfrac{${a} + ${q - p}}{2} = ${q}$.
+
+**Contrôle.** Leur somme est $${a}$ et leur produit $${-b}$.`
+    });
+  };
+const equivalent03 = () => {
+    let a, b, p, q; do { p = rnd(1, 4); q = rnd(1, 4); a = rnd(2, 12); b = rnd(2, 12); } while (a % b || p === q); const c = a / b, e = p - q, u = rnd(1, 9), v = rnd(1, 9), s = pick([1, -1]) * a;
+    const N = `${s}n^${p} ${pm(u)}`.replace('n^1 ', 'n '), D = `${b}n^${q} ${pm(v)}`.replace('n^1 ', 'n ');
+    return exo({
+      title: 'Équivalent d\'un quotient', skill: 'Garder les termes dominants',
+      statement: r`Quand $n \to +\infty$, $\dfrac{${N}}{${D}}$ est équivalent à $c\,n^p$, avec $c$ et $p$ entiers relatifs.
+
+**Donne le couple $(c ; p)$.**${COUPLE}`, answer: `(${s / b} ; ${e})`, placeholder: '(c ; p)',
+      hint1: r`Un polynôme en $n$ est équivalent à son terme de plus haut degré.`, hint2: r`On peut diviser des équivalents. Un exposant négatif est possible : $\dfrac{1}{n^2} = n^{-2}$.`,
+      solution: r`Le numérateur est équivalent à $${s}n^{${p}}$ et le dénominateur à $${b}n^{${q}}$.
+
+On divise les équivalents : $\dfrac{${s}n^{${p}}}{${b}n^{${q}}} = ${s / b}\,n^{${p} - ${q}} = ${s / b}\,n^{${e}}$. Donc $(c ; p) = (${s / b} ; ${e})$.
+
+**Conséquence.** La suite ${e < 0 ? 'tend vers $0$' : `tend vers $${s > 0 ? '+' : '-'}\\infty$`}.`.replace(/n\^\{1\}/g, 'n')
+    });
+  };
+const escalier03 = (tier) => {
+    let f, u, k; do { f = suite(7, () => rnd(0, 6)); u = [rnd(0, 6)]; k = tier === 1 ? 2 : 3; for (let i = 0; i < k; i++) u.push(f[u[i]]); } while (new Set(u).size < k + 1);
+    const g = repere(0, 6, 0, 6, 36), fig = svg(g.w, g.h, `Repère quadrillé. Droite d'équation y = x en pointillés. Courbe de f : ligne brisée joignant les points ${f.map((y, x) => `(${x} ; ${y})`).join(', ')}`, g.b + L(g.X(0), g.Y(0), g.X(6), g.Y(6), { c: SOFT, d: '6 5', w: 1.6 }) + trace(f.map((y, x) => [g.X(x), g.Y(y)])) + f.map((y, x) => dot(g.X(x), g.Y(y), BLUE, 3.5)).join(''));
+    return exo({
+      title: 'Lire les termes d\'une suite sur une courbe', skill: 'Construire les termes de u_{n+1} = f(u_n)',
+      statement: r`La courbe (ligne brisée) est celle de la fonction $f$. La droite en pointillés a pour équation $y = x$.${fig}La suite $(u_n)$ vérifie $u_0 = ${u[0]}$ et $u_{n+1} = f(u_n)$. **Lis la valeur de $u_{${k}}$.**`, answer: String(u[k]), placeholder: 'Un entier',
+      hint1: r`Place $u_0 = ${u[0]}$ sur l'axe des abscisses et lis son image : c'est $u_1$.`, hint2: r`$u_1$ est lu sur l'axe des ordonnées. La droite $y = x$ permet de le reporter en abscisse, puis on recommence.`,
+      solution: r`On lit les images l'une après l'autre :
+
+${suite(k, (i) => r`• $u_{${i + 1}} = f(u_{${i}}) = f(${u[i]}) = ${u[i + 1]}$`).join(' ;\n')}.
+
+Sur la figure, on monte de l'axe à la courbe, puis on va à la droite $y = x$ : l'ordonnée devient la nouvelle abscisse.`
+    });
+  };
+const seuil03 = () => {
+    const cas = pick([[2, 1], [2, -1], [3, -2], [2, 3], [3, 1]]), [a, b] = cas, u0 = rnd(2, 5), u = [u0], k = rnd(3, 5); while (u.length <= k) u.push(a * u[u.length - 1] + b);
+    const M = rnd(u[k - 1] + 1, u[k]), quoi = pick(['n', 'u']);
+    return exo({
+      title: 'Programme : chercher un seuil', skill: 'Exécuter une boucle while',
+      statement: `On définit la fonction suivante.${code(['def seuil(M):', `    u = ${u0}`, '    n = 0', '    while u < M:', `        u = ${a} * u ${b < 0 ? '-' : '+'} ${Math.abs(b)}`, '        n = n + 1', `    return ${quoi}`])}**Que renvoie \`seuil(${M})\` ?**`, answer: String(quoi === 'n' ? k : u[k]), placeholder: 'Un entier',
+      hint1: 'Écris les valeurs successives de u et de n dans un tableau, ligne par ligne.', hint2: `La boucle s'arrête dès que u atteint ou dépasse ${M}. La fonction renvoie ${quoi === 'n' ? 'le rang n, pas la valeur de u' : 'la valeur de u, pas le rang n'}.`,
+      solution: r`Les valeurs successives sont :
+
+${u.map((x, i) => r`• $n = ${i}$ : $u = ${x}$, ${x < M ? r`$${x} < ${M}$, on continue` : r`$${x} \ge ${M}$, on s'arrête`}`).join(' ;\n')}.
+
+La fonction renvoie ${quoi} : c'est $${quoi === 'n' ? k : u[k]}$. ${quoi === 'n' ? r`C'est le plus petit rang $n$ tel que $u_n \ge ${M}$.` : r`C'est le premier terme de la suite supérieur ou égal à $${M}$.`}`
+    });
+  };
+const ECHELLE03 = [[r`\ln n`, 'logarithme'], [r`(\ln n)^3`, 'logarithme au cube'], [r`\sqrt{n}`, 'puissance'], ['n', 'puissance'], ['n^2', 'puissance'], ['n^5', 'puissance'], ['1{,}1^n', 'géométrique'], ['2^n', 'géométrique'], ['5^n', 'géométrique'], ['n!', 'factorielle']];
+const croissances03 = () => {
+    const ix = G.shuffle(suite(10)).slice(0, 4).sort((a, b) => a - b), aff = G.shuffle(ix), lettres = 'ABCD', rep = ix.map((i) => lettres[aff.indexOf(i)]);
+    if (ix[3] < 6 || ix[0] > 5) return croissances03();
+    return exo({
+      title: 'Ranger des suites selon leur croissance', skill: 'Utiliser les croissances comparées',
+      statement: r`Ces quatre suites tendent vers $+\infty$.
+
+${aff.map((i, k) => `**${lettres[k]}.** $${ECHELLE03[i][0]}$`).join('\n\n')}
+
+**Quel est leur ordre, de la plus lente à la plus rapide ?** Une suite est plus lente qu'une autre si leur quotient tend vers $0$.
+
+*Écrire les 4 lettres dans l'ordre, par exemple DBAC.*`, answer: rep.join(''), acceptedAnswers: [' ', ', ', ',', '-', ' ; ', ';', '<', ' < '].map((s) => rep.join(s)), placeholder: '4 lettres',
+      hint1: r`Classe d'abord les suites par famille : logarithmes, puissances de $n$, suites géométriques, factorielle.`, hint2: r`Entre deux suites géométriques, la plus grande raison l'emporte. Entre deux puissances de $n$, c'est le plus grand exposant.`,
+      solution: r`Du plus lent au plus rapide : logarithmes, puissances de $n$, suites géométriques de raison supérieure à $1$, factorielle.
+
+L'ordre est donc $${ix.map((i) => ECHELLE03[i][0]).join(r`$, puis $`)}$, soit **${rep.join('')}**.
+
+L'exposant ne change rien entre deux familles : même $n^5$ finit par être négligeable devant $1{,}1^n$.`
+    });
+  };
+const constantes03 = () => {
+    const [p, q] = racines03(), a = p + q, b = -p * q, l = rnd(-4, 5, [0]), m = rnd(-4, 5, [0]), u0 = l + m, u1 = l * p + m * q;
+    return exo({
+      title: 'Constantes d\'une récurrence d\'ordre 2', skill: 'Utiliser les deux premiers termes',
+      statement: r`Une suite vérifie $${rec03(a, b)}$, avec $u_0 = ${u0}$ et $u_1 = ${u1}$. Son terme général s'écrit $u_n = \lambda ${par(p)}^n + \mu ${par(q)}^n$.
+
+**Donne le couple $(\lambda ; \mu)$.**${COUPLE}`.replace(r`\lambda 1^n`, r`\lambda`).replace(r`\mu 1^n`, r`\mu`).replace(/\\(lambda|mu) (\d)/g, String.raw`\$1 \times $2`), answer: `(${l} ; ${m})`, placeholder: '(λ ; μ)',
+      hint1: r`Écris l'égalité pour $n = 0$, puis pour $n = 1$ : tu obtiens un système.`, hint2: r`$\lambda + \mu = ${u0}$ et $${co(p)}\lambda ${q < 0 ? '-' : '+'} ${co(Math.abs(q))}\mu = ${u1}$.`,
+      solution: r`Pour $n = 0$ : $\lambda + \mu = ${u0}$. Pour $n = 1$ : $${co(p)}\lambda ${q < 0 ? '-' : '+'} ${co(Math.abs(q))}\mu = ${u1}$.
+
+On retranche $${p}$ fois la première égalité à la seconde : $${co(q - p)}\mu = ${u1} ${pm(-p * u0)} = ${u1 - p * u0}$, donc $\mu = ${m}$ puis $\lambda = ${l}$.
+
+**Contrôle.** $u_2 = ${a ? `${a} \\times ${par(u1)} ${pm(b)} \\times ${par(u0)} = ` : `${b} \\times ${par(u0)} = `}${a * u1 + b * u0}$ et la formule donne $${l} \times ${p * p} ${pm(m)} \times ${q * q} = ${l * p * p + m * q * q}$.`.replace(r`${u1} + 0 =`, `${u1} =`)
+    });
+  };
+const limitePointsFixes03 = (tier) => {
+    const p = rnd(1, 5), q = rnd(p + 2, p + 6), K = pick([p + q, p + q + 1, 2 * (p + q)].filter((k) => k >= p + q)), zone = tier === 3 ? pick([0, 1]) : pick([0, 1, 2]);
+    const u0 = zone === 0 ? rnd(0, p - 1) : zone === 1 ? rnd(p + 1, q - 1) : rnd(q + 1, q + 4), inf = zone === 2, [c1n, c1d] = G.simplifyFraction(K - p - q, K), [c0n, c0d] = G.simplifyFraction(p * q, K);
+    const F = `${fr(1, K)}x^2 ${c1n ? `+ ${fr(c1n, c1d)}x ` : ''}+ ${fr(c0n, c0d)}`;
+    return exo({
+      title: 'Étude guidée : quelle limite ?', skill: 'Étudier une suite u_{n+1} = f(u_n) avec deux points fixes',
+      statement: r`Soit $f(x) = ${F}$. On admet que $f$ est croissante sur $[0 ; +\infty[$, que ses points fixes sont $${p}$ et $${q}$, et que $f(x) - x = \dfrac{(x - ${p})(x - ${q})}{${K}}$.
+
+La suite $(u_n)$ vérifie $u_0 = ${u0}$ et $u_{n+1} = f(u_n)$. **Quelle est sa limite ?**
+
+*Écrire un nombre, ou +∞.*`, answer: inf ? '+∞' : String(p), placeholder: 'Un nombre ou +∞',
+      hint1: r`Place $u_0$ par rapport aux deux points fixes. Quel est le signe de $f(x) - x$ dans cette zone ?`, hint2: r`${inf ? r`Si la suite convergeait, sa limite serait un point fixe. Compare avec $u_0$.` : r`Montre par récurrence que la suite reste dans l'intervalle, qu'elle est monotone, puis que sa limite est un point fixe.`}`,
+      solution: [r`**Intervalle.** $f$ est croissante, $f(${p}) = ${p}$ et $f(0) = ${fr(c0n, c0d)} \ge 0$ : par récurrence, $0 \le u_n \le ${p}$.
+
+**Monotonie.** Pour $0 \le x \le ${p}$, $f(x) - x \ge 0$ (les deux facteurs sont négatifs) : la suite est croissante.
+
+**Limite.** Croissante et majorée, elle converge. $f$ est continue, donc la limite est un point fixe de $[0 ; ${p}]$ : c'est $${p}$.`,
+      r`**Intervalle.** $f$ est croissante, $f(${p}) = ${p}$ et $f(${q}) = ${q}$ : par récurrence, $${p} \le u_n \le ${q}$.
+
+**Monotonie.** Pour $${p} \le x \le ${q}$, $f(x) - x \le 0$ : la suite est décroissante, donc $u_n \le u_0 = ${u0} < ${q}$.
+
+**Limite.** Décroissante et minorée, elle converge vers un point fixe inférieur ou égal à $${u0}$ : c'est $${p}$, pas $${q}$.`,
+      r`**Monotonie.** Pour $x > ${q}$, $f(x) - x > 0$. Comme $f$ est croissante et $f(${q}) = ${q}$, tous les termes restent supérieurs à $${q}$ : la suite est croissante.
+
+**Par l'absurde.** Si elle convergeait, sa limite serait un point fixe supérieur ou égal à $u_0 = ${u0}$. Il n'y en a pas, car les points fixes sont $${p}$ et $${q}$.
+
+Croissante et non convergente, la suite n'est pas majorée : elle tend vers $+\infty$.`][zone]
+    });
+  };
+const rangGaranti03 = () => {
+    const [k, base] = pick([[r`\dfrac{1}{2}`, 2], [r`\dfrac{1}{3}`, 3], [r`\dfrac{1}{5}`, 5], [r`\dfrac{1}{10}`, 10], [r`\dfrac{1}{4}`, 4]]), e = pick([2, 3, 4, 6]), c = pick([1, 1, 2, 5]), M = c * 10 ** e; let n = 0; while (base ** n < M) n++;
+    const aide = { 2: r`$2^{10} = 1\,024$`, 3: r`$3^5 = 243$ et $3^7 = 2\,187$`, 5: r`$5^4 = 625$ et $5^5 = 3\,125$`, 10: r`les puissances de $10$`, 4: r`$4^5 = 1\,024$` }[base];
+    return exo({
+      title: 'Rang garanti par une majoration', skill: 'Exploiter une vitesse de convergence',
+      statement: r`Avec l'inégalité des accroissements finis, on a montré que, pour tout $n$, $|u_n - \ell| \le ${c === 1 ? '' : c}\left(${k}\right)^n$.
+
+**Quel est le plus petit entier $n$ pour lequel cette majoration garantit $|u_n - \ell| \le 10^{-${e}}$ ?**`, answer: String(n), placeholder: 'Un entier',
+      hint1: r`Transforme l'inégalité pour comparer une puissance de $${base}$ à $${nb(M)}$.`, hint2: r`Sans calculatrice, pars de ${aide}.`,
+      solution: r`On cherche le plus petit $n$ tel que $\dfrac{${c}}{${base}^n} \le \dfrac{1}{10^{${e}}}$, c'est-à-dire $${base}^n \ge ${nb(M)}$.
+
+$${n === 2 ? base : `${base}^{${n - 1}} = ${nb(base ** (n - 1))}`} < ${nb(M)}$ et $${base}^{${n}} = ${nb(base ** n)} \ge ${nb(M)}$. La réponse est $n = ${n}$.
+
+C'est une garantie : la suite peut être assez proche de $\ell$ plus tôt.`
+    });
+  };
+const serieExpo03 = (tier) => {
+    const x = rnd(2, 5), a = rnd(1, 4), b = rnd(-3, 5, [0]), carre = tier === 4, K = carre ? a * (x * x + x) + b : a * x + b, t = carre ? `${co(a)}n^2 ${pm(b)}` : `${co(a)}n ${pm(b)}`;
+    return exo({
+      title: 'Somme d\'une série exponentielle', skill: 'Se ramener à la série exponentielle',
+      statement: r`La somme $\displaystyle S = \sum_{n=0}^{+\infty} (${t})\,\dfrac{${x}^n}{n!}$ s'écrit $S = K e^{${x}}$, avec $K$ entier.
+
+**Donne $K$.**`, answer: String(K), placeholder: 'Un entier',
+      hint1: carre ? r`Sépare la somme. Pour le terme en $n^2$, écris $n^2 = n(n - 1) + n$.` : r`Sépare la somme en deux séries convergentes.`, hint2: r`Pour $n \ge 1$, $n\,\dfrac{x^n}{n!} = x\,\dfrac{x^{n-1}}{(n-1)!}$ : après un changement d'indice, on retrouve $x e^x$.${carre ? r` De même, $\displaystyle\sum n(n-1)\dfrac{x^n}{n!} = x^2e^x$.` : ''}`,
+      solution: r`On sait que $\displaystyle\sum_{n=0}^{+\infty} \dfrac{x^n}{n!} = e^x$ pour tout réel $x$. Ici, $x = ${x}$.
+
+• $\displaystyle\sum_{n=0}^{+\infty} n\,\dfrac{${x}^n}{n!} = ${x}\sum_{n=1}^{+\infty} \dfrac{${x}^{n-1}}{(n-1)!} = ${x}e^{${x}}$.${carre ? r`
+• $\displaystyle\sum_{n=0}^{+\infty} n(n-1)\,\dfrac{${x}^n}{n!} = ${x}^2\sum_{n=2}^{+\infty} \dfrac{${x}^{n-2}}{(n-2)!} = ${x * x}e^{${x}}$.
+• Comme $n^2 = n(n-1) + n$, $\displaystyle\sum_{n=0}^{+\infty} n^2\,\dfrac{${x}^n}{n!} = (${x * x} + ${x})e^{${x}} = ${x * x + x}e^{${x}}$.` : ''}
+
+Par linéarité, $S = \left(${a === 1 ? '' : a + r` \times `}${carre ? x * x + x : x} ${pm(b)}\right)e^{${x}} = ${K}e^{${x}}$, donc $K = ${K}$.`
+    });
+  };
+const VRAI03 = [
+    [r`Toute suite croissante et majorée converge.`, r`C'est le théorème de la limite monotone.`],
+    [r`Si $(u_{2n})$ et $(u_{2n+1})$ convergent vers le même réel $\ell$, alors $(u_n)$ converge vers $\ell$.`, r`Tous les rangs sont pairs ou impairs : c'est la propriété du cours.`],
+    [r`Si la série $\sum u_n$ converge, alors $u_n \to 0$.`, r`$u_n = S_n - S_{n-1}$, et ces deux sommes partielles ont la même limite.`],
+    [r`Si $|u_n| \le \dfrac{1}{n^2}$ pour tout $n \ge 1$, alors la série $\sum u_n$ converge.`, r`Par comparaison, $\sum |u_n|$ converge. La convergence absolue entraîne la convergence.`],
+    [r`Si $u_n \ge 0$, $v_n > 0$ et $u_n \sim v_n$, alors les séries $\sum u_n$ et $\sum v_n$ sont de même nature.`, r`C'est le critère d'équivalence, valable pour des termes positifs.`],
+    [r`Si $0 \le u_n \le v_n$ pour tout $n$ et si $v_n \to 0$, alors $u_n \to 0$.`, r`C'est le théorème des gendarmes, avec la suite nulle à gauche.`]
+  ];
+const FAUX03 = [
+    [r`Si $u_n \to 0$, alors la série $\sum u_n$ converge.`, r`$\dfrac{1}{n} \to 0$, mais la série harmonique $\sum \dfrac{1}{n}$ diverge.`],
+    [r`Une suite croissante et majorée par $5$ converge vers $5$.`, r`Elle converge vers un réel inférieur ou égal à $5$. Par exemple, $2 - \dfrac{1}{n} \to 2$.`],
+    [r`Si $u_{n+1} - u_n \to 0$, alors $(u_n)$ converge.`, r`Pour $u_n = \ln n$, $u_{n+1} - u_n = \ln\left(1 + \frac{1}{n}\right) \to 0$, mais $u_n \to +\infty$.`],
+    [r`Si $u_n \sim v_n$, alors $u_n - v_n \to 0$.`, r`$n^2 + n \sim n^2$, mais la différence est $n$, qui tend vers $+\infty$.`],
+    [r`Toute suite bornée converge.`, r`$(-1)^n$ reste entre $-1$ et $1$ et n'a pas de limite.`],
+    [r`Si $u_n < v_n$ pour tout $n$ et si les deux suites convergent, alors $\lim u_n < \lim v_n$.`, r`À la limite, l'inégalité devient large : $0 < \dfrac{1}{n}$ pour $n \ge 1$, et les deux limites valent $0$.`]
+  ];
+const juger03 = () => juger({
+    titre: 'Suites et séries : juger des affirmations', competence: 'Distinguer un théorème de sa réciproque', sujet: r`$(u_n)$ et $(v_n)$ sont des suites réelles.`,
+    vrais: VRAI03, faux: FAUX03, indice: 'Pour chaque affirmation, cherche une suite simple qui la mettrait en défaut.', indice2: r`Essaie $\dfrac{1}{n}$, $\ln n$, $(-1)^n$ et $n^2 + n$.`
+  });
+const ordre03 = () => pick([
+    () => preuve({
+      titre: 'un encadrement par récurrence', sujet: r`La suite $(u_n)$ vérifie $u_0 = 0$ et $u_{n+1} = \sqrt{u_n + 2}$. On veut démontrer que $0 \le u_n \le 2$ pour tout $n$, en commençant par l'initialisation.`,
+      etapes: [
+        r`**Initialisation.** $u_0 = 0$ est bien compris entre $0$ et $2$.`,
+        r`**Hérédité.** On fixe un entier $n$ tel que $0 \le u_n \le 2$.`,
+        r`On ajoute $2$ à chaque membre de cet encadrement : $2 \le u_n + 2 \le 4$.`,
+        r`La fonction racine carrée est croissante, donc $\sqrt 2 \le \sqrt{u_n + 2} \le 2$.`,
+        r`Comme $\sqrt 2 \ge 0$, on obtient $0 \le u_{n+1} \le 2$ : la propriété est vraie au rang suivant. Elle est donc vraie pour tout $n$ par récurrence.`
+      ],
+      retenir: r`Pour $u_{n+1} = f(u_n)$, on applique les opérations de $f$ une par une à l'encadrement de $u_n$.`
+    }),
+    () => preuve({
+      titre: 'le terme d\'une série convergente', sujet: r`On note $S_n$ les sommes partielles de la série $\sum u_n$. On veut démontrer que si la série converge, alors $u_n \to 0$.`,
+      etapes: [
+        r`On suppose que la série converge : $S_n$ tend vers un réel $S$.`,
+        r`La suite décalée $(S_{n-1})$ tend alors vers ce même réel $S$.`,
+        r`Or, pour $n \ge 1$, $u_n = S_n - S_{n-1}$ : le terme $u_n$ est la différence de ces deux suites convergentes.`,
+        r`En passant à la limite dans cette différence, $u_n \to S - S = 0$.`
+      ],
+      retenir: r`On utilise surtout la contraposée : si $u_n$ ne tend pas vers $0$, la série diverge.`
+    }),
+    () => preuve({
+      titre: 'la divergence de la série harmonique', sujet: r`On note $H_n = 1 + \dfrac{1}{2} + \dots + \dfrac{1}{n}$. On veut démontrer que la série harmonique diverge.`,
+      etapes: [
+        r`On suppose, par l'absurde, que $H_n$ tend vers un réel $H$.`,
+        r`Alors $H_{2n}$ tend aussi vers $H$, donc la différence $H_{2n} - H_n$ tend vers $0$.`,
+        r`Or cette différence est égale à $\dfrac{1}{n+1} + \dots + \dfrac{1}{2n}$. Elle comporte $n$ termes, tous supérieurs ou égaux à $\dfrac{1}{2n}$.`,
+        r`Ces $n$ termes ont donc une somme supérieure ou égale à $n \times \dfrac{1}{2n} = \dfrac{1}{2}$.`,
+        r`En passant à la limite dans l'inégalité $H_{2n} - H_n \ge \dfrac{1}{2}$, on obtient $0 \ge \dfrac{1}{2}$ : c'est absurde.`
+      ],
+      retenir: r`Le terme $\dfrac{1}{n}$ tend vers $0$, et pourtant la série diverge : la condition $u_n \to 0$ est nécessaire, pas suffisante.`
+    })
+  ])();
+const erreurSuite03 = () => {
+    const [n, d] = pick([[1, 2], [1, 3], [2, 3], [3, 4], [1, 4]]), l = d * rnd(1, 5), b = l * (d - n) / d, u0 = l + rnd(-5, 6, [0, -l]), faux = pick([1, 3, 4]), l1 = faux === 1 ? -l : l, v0 = faux === 3 ? u0 : u0 - l1, q = r`\left(${fr(n, d)}\right)^n`;
+    return G._errorQuestion({
+      sujet: 'suite arithmético-géométrique', competence: 'Contrôler les étapes d\'une méthode',
+      intro: r`La suite $(u_n)$ vérifie $u_0 = ${u0}$ et $u_{n+1} = ${fr(n, d)}u_n + ${b}$. Un étudiant cherche $u_n$.`,
+      lignes: [r`L'équation $\ell = ${fr(n, d)}\ell + ${b}$ a pour solution $\ell = ${l1}$.`, r`La suite $v_n = u_n - \ell$ est géométrique de raison $${fr(n, d)}$.`, r`Son premier terme est $v_0 = ${v0}$.`, r`Donc, pour tout $n$, $u_n = ${v0} \times ${q} ${faux === 4 ? pm(-l1) : pm(l1)}$.`],
+      fausse: faux, pourquoi: { 1: r`$${fr(d - n, d)}\ell = ${b}$ donne $\ell = ${l}$, et non $${-l}$.`, 3: r`$v_0 = u_0 - \ell = ${u0} - ${l} = ${u0 - l}$ : il ne faut pas oublier de retrancher $\ell$.`, 4: r`$u_n = v_n + \ell$ : on **ajoute** $\ell = ${l}$ pour revenir à $u_n$.` }[faux],
+      correction: r`$\ell = ${l}$, $v_0 = ${u0 - l}$, donc $u_n = ${u0 - l} \times ${q} + ${l}$. Pour $n = 0$, on retrouve bien $${u0}$.`,
+      indice: r`Contrôle la dernière formule avec $n = 0$, puis remonte.`, indice2: r`$v_n = u_n - \ell$, donc $v_0 = u_0 - \ell$ et $u_n = v_n + \ell$.`
+    }, 'veto-03', 3);
+  };
+const auxiliaire03 = () => {
+    const c = rnd(1, 4), a = rnd(1, 5), n = pick([5, 10, 20, 50, 100]), u0 = r`${c === 1 ? '1' : fr(1, c)}`;
+    return exo({
+      title: 'Suite auxiliaire inverse', skill: 'Transformer une suite homographique en suite arithmétique',
+      statement: r`Dans une population, la fréquence d'un gène évolue selon $u_{n+1} = \dfrac{u_n}{1 + ${co(a)}u_n}$, avec $u_0 = ${u0}$. On admet que $u_n > 0$ pour tout $n$.
+
+**Calcule $u_{${n}}$.**${IRR}`, answer: qa(1, c + a * n), placeholder: 'Fraction irréductible',
+      hint1: r`Pose $v_n = \dfrac{1}{u_n}$ et calcule $v_{n+1}$.`, hint2: r`$v_{n+1} = \dfrac{1 + ${co(a)}u_n}{u_n} = v_n + ${a}$ : la suite $(v_n)$ est arithmétique.`,
+      solution: r`On pose $v_n = \dfrac{1}{u_n}$, possible car $u_n > 0$. Alors $v_{n+1} = \dfrac{1 + ${co(a)}u_n}{u_n} = \dfrac{1}{u_n} + ${a} = v_n + ${a}$.
+
+$(v_n)$ est arithmétique de raison $${a}$ et de premier terme $v_0 = ${c}$, donc $v_n = ${c} + ${co(a)}n$ et $u_n = \dfrac{1}{${c} + ${co(a)}n}$.
+
+$u_{${n}} = \dfrac{1}{${c} + ${a * n}} = ${fr(1, c + a * n)}$. La fréquence tend vers $0$, mais lentement.`
+    });
+  };
+const bevertonHolt03 = () => {
+    const R = rnd(2, 6), M = pick([10, 20, 50, 100, 200]), K = M * (R - 1);
+    return exo({
+      title: 'Modèle de Beverton-Holt : effectif limite', skill: 'Étudier une suite avec v_n = 1/u_n',
+      statement: r`L'effectif $N_n$ d'une population de poissons, l'année $n$, vérifie $N_{n+1} = \dfrac{${R}N_n}{1 + \dfrac{N_n}{${M}}}$, avec $N_0 > 0$.
+
+On pose $v_n = \dfrac{1}{N_n}$. **Vers quel nombre la suite $(N_n)$ tend-elle ?**`, answer: String(K), placeholder: 'Un entier',
+      hint1: r`Exprime $v_{n+1}$ en fonction de $v_n$ : tu obtiens une suite arithmético-géométrique.`, hint2: r`$v_{n+1} = \dfrac{1}{${R}}v_n + \dfrac{1}{${R * M}}$. Cherche sa limite, puis reviens à $N_n$.`,
+      solution: r`$v_{n+1} = \dfrac{1 + N_n/${M}}{${R}N_n} = \dfrac{1}{${R}}v_n + \dfrac{1}{${R * M}}$ : c'est une suite arithmético-géométrique de raison $\dfrac{1}{${R}}$, comprise entre $-1$ et $1$.
+
+Sa limite vérifie $\ell = \dfrac{1}{${R}}\ell + \dfrac{1}{${R * M}}$. On multiplie par $${R * M}$ : $${R * M}\ell = ${M}\ell + 1$, donc $\ell = \dfrac{1}{${K}}$.
+
+Comme $\ell \neq 0$, $N_n = \dfrac{1}{v_n} \to ${K}$. **Contrôle.** $\dfrac{${R} \times ${K}}{1 + ${K}/${M}} = \dfrac{${R * K}}{${R}} = ${K}$ : c'est bien un effectif d'équilibre.`
+    });
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+'complement_veto-03'(tier) {
+      return tire(tier, { 1: [pointFixe03, caracteristique03, equivalent03, escalier03], 2: [seuil03, croissances03, constantes03, escalier03, juger03], 3: [limitePointsFixes03, rangGaranti03, serieExpo03, juger03, ordre03, erreurSuite03], 4: [auxiliaire03, bevertonHolt03, serieExpo03, ordre03, limitePointsFixes03] });
+    }
+});
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["veto-03"] = "7f5dd9";

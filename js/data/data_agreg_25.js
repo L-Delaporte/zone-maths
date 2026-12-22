@@ -10,12 +10,21 @@
   const id = 'agreg-25';
   const PY = (...lines) => '\n\n```python\n' + lines.join('\n') + '\n```\n\n';
 
-  const FIG_DRONE = '<svg viewBox="0 0 300 240" role="img" aria-label="Trajectoire du drone : une boucle qui se croise au point de coordonnées 3 et 0, et la clôture circulaire centrée à l\'origine, coupée en deux points d\'abscisse 1" style="max-width:360px;width:100%;height:auto" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="10" y1="120" x2="290" y2="120" stroke-width="1"/><line x1="40" y1="5" x2="40" y2="235" stroke-width="1"/><path stroke-width="2.4" d="M242 238 L222 194 L203 156 L186 123 L169 96 L153 73 L139 55 L125 42 L113 32 L101 26 L90 24 L81 25 L72 28 L65 34 L58 43 L53 53 L48 64 L45 77 L42 91 L41 105 L40 120 L41 135 L42 149 L45 163 L48 176 L53 187 L58 197 L65 206 L72 212 L81 215 L90 216 L101 214 L113 208 L125 198 L139 185 L153 167 L169 144 L186 117 L203 84 L222 46 L242 2"/><path d="M40 12.7 A107.3 107.3 0 0 1 40 227.3" stroke-dasharray="6 4"/><g fill="currentColor" stroke="none" font-size="13"><circle cx="88" cy="24" r="4"/><circle cx="88" cy="216" r="4"/><circle cx="184" cy="120" r="4"/><text x="192" y="114">(3 ; 0)</text><text x="96" y="16">(1 ; 2)</text><text x="96" y="234">(1 ; -2)</text><text x="280" y="135">x</text><text x="46" y="15">y</text></g></svg>';
+  const FIG_DRONE = '<svg class="geo-svg-figure" viewBox="0 0 300 240" role="img" aria-label="Trajectoire du drone : une boucle qui se croise au point de coordonnées 3 et 0, et la clôture circulaire centrée à l\'origine, coupée en deux points d\'abscisse 1" style="max-width:360px;width:100%;height:auto" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="10" y1="120" x2="290" y2="120" stroke-width="1"/><line x1="40" y1="5" x2="40" y2="235" stroke-width="1"/><path stroke-width="2.4" d="M242 238 L222 194 L203 156 L186 123 L169 96 L153 73 L139 55 L125 42 L113 32 L101 26 L90 24 L81 25 L72 28 L65 34 L58 43 L53 53 L48 64 L45 77 L42 91 L41 105 L40 120 L41 135 L42 149 L45 163 L48 176 L53 187 L58 197 L65 206 L72 212 L81 215 L90 216 L101 214 L113 208 L125 198 L139 185 L153 167 L169 144 L186 117 L203 84 L222 46 L242 2"/><path d="M40 12.7 A107.3 107.3 0 0 1 40 227.3" stroke-dasharray="6 4"/><g fill="currentColor" stroke="none" font-size="13"><circle cx="88" cy="24" r="4"/><circle cx="88" cy="216" r="4"/><circle cx="184" cy="120" r="4"/><text x="192" y="114">(3 ; 0)</text><text x="96" y="16">(1 ; 2)</text><text x="96" y="234">(1 ; -2)</text><text x="280" y="135">x</text><text x="46" y="15">y</text></g></svg>';
 
   const COURSE = {
     title: 'AG-25 : Modélisation, option C : algèbre et calcul formel',
     domain: 'Modélisation',
     scope: 'externe',
+    intro: r`Un théorème d'algèbre affirme souvent qu'un objet existe. L'option C pose deux questions de plus : **sait-on le calculer, et à quel coût ?** Factoriser un entier est toujours possible en théorie ; que ce soit trop long en pratique fait la sécurité du chiffrement RSA.
+
+Le chapitre part des calculs de base (entiers, polynômes, algorithme d'Euclide), passe aux corps finis et à l'algèbre linéaire exacte, puis présente les applications classiques des textes : cryptographie, codes correcteurs, transformée de Fourier rapide, élimination.`,
+    prerequis: [
+      { id: 'agreg-05', pour: r`arithmétique, anneaux $\mathbb{Z}/n\mathbb{Z}$` },
+      { id: 'agreg-06', pour: r`polynômes, polynômes symétriques` },
+      { id: 'agreg-07', pour: r`corps finis` },
+      { id: 'agreg-01', pour: r`déterminant, pivot de Gauss` }
+    ],
     objectives: [
       r`Se demander, pour chaque objet, s'il est calculable, par quelle méthode et à quel coût.`,
       r`Mettre en œuvre l'algorithme d'Euclide étendu, l'exponentiation rapide et la transformée de Fourier rapide.`,
@@ -26,20 +35,32 @@
     keyPoints: [
       {
         title: r`1. La démarche : effectivité, puis efficacité`,
-        content: r`L'épreuve part d'un texte : quatre heures de préparation avec un ordinateur, puis un exposé de 35 minutes au plus, suivi d'un échange. Pour l'option C, trois questions guident la lecture.
-• **Peut-on calculer cet objet ?** Une preuve d'existence par compacité ou par dimension ne donne pas d'algorithme.
-• **Par quelle méthode ?** Énoncer l'algorithme, prouver qu'il termine et qu'il est correct.
-• **À quel coût ?** Dire quelle opération on compte, et **dans quel anneau**. Un produit de deux polynômes de degré $n$ est une seule opération dans $K[X]$, mais environ $2n^2$ opérations dans $K$ par la méthode scolaire.
+        content: r`L'épreuve part d'un texte : quatre heures de préparation avec un ordinateur, puis un exposé de 35 minutes au plus, suivi d'un échange.
+
+:::methode Trois questions pour lire un texte de l'option C
+**1. Peut-on calculer cet objet ?** Une preuve d'existence par compacité ou par dimension ne donne pas d'algorithme.
+**2. Par quelle méthode ?** Énoncer l'algorithme, prouver qu'il termine et qu'il est correct.
+**3. À quel coût ?** Dire quelle opération on compte, et **dans quel anneau**. Un produit de deux polynômes de degré $n$ est une seule opération dans $K[X]$, mais environ $2n^2$ opérations dans $K$ par la méthode scolaire.
+:::
+
 Une fois ce travail fait, on revient au problème : le système est-il utilisable en pratique ? Quel est le coût d'une attaque, d'une erreur, d'une donnée plus grande ?
-**Exact ou approché.** Les entiers, les rationnels et les éléments de $\mathbb{F}_q$ se représentent exactement. Les flottants, non : tester la nullité d'un déterminant avec des flottants n'a pas de sens sans estimation d'erreur. En calcul exact, le prix à payer est la **croissance des coefficients** : un pivot de Gauss sur $\mathbb{Q}$ manipule des fractions de plus en plus longues, alors que la taille est constante dans $\mathbb{F}_p$.
-**Vocabulaire.** On dit chiffrer et déchiffrer ; « décrypter » signifie retrouver le message sans connaître la clé.`
+
+:::contre-exemple Tester une égalité avec des flottants
+Le déterminant de $\begin{pmatrix} 0{,}1 & 0{,}3 \\ 0{,}3 & 0{,}9 \end{pmatrix}$ est nul. En flottants, on obtient environ $1{,}4 \times 10^{-17}$ : le test « déterminant égal à $0$ » répond non. Il n'a pas de sens sans estimation d'erreur.
+:::
+
+Les entiers, les rationnels et les éléments de $\mathbb{F}_q$ se représentent **exactement**. Le prix à payer est la **croissance des coefficients** : un pivot de Gauss sur $\mathbb{Q}$ manipule des fractions de plus en plus longues, alors que la taille est constante dans $\mathbb{F}_p$.
+
+:::remarque Vocabulaire
+On dit chiffrer et déchiffrer ; « décrypter » signifie retrouver le message sans connaître la clé.
+:::`
       },
       {
         title: '2. Entiers et polynômes : coûts de base',
         content: r`Pour des entiers de $N$ chiffres binaires, on compte des opérations sur les chiffres. Pour des polynômes de degré au plus $n$ sur un corps $K$, on compte des opérations dans $K$.
 
 | Opération | Entiers de $N$ bits | Polynômes de degré $\leq n$ |
-| :--- | :---: | :---: |
+|:---|:---|:---|
 | Addition | $O(N)$ | $O(n)$ |
 | Produit, méthode scolaire | $O(N^2)$ | $O(n^2)$ |
 | Produit de Karatsuba | $O(N^{\log_23})$ | $O(n^{\log_23})$ |
@@ -47,86 +68,276 @@ Une fois ce travail fait, on revient au problème : le système est-il utilisabl
 | Division euclidienne, méthode scolaire | $O(N^2)$ | $O(n^2)$ |
 | Euclide étendu | $O(N^2)$ | $O(n^2)$ |
 
-**Karatsuba.** $(a_0 + a_1Y)(b_0 + b_1Y)$ se calcule avec trois produits : $a_0b_0$, $a_1b_1$ et $(a_0 + a_1)(b_0 + b_1)$. En découpant récursivement, $T(2n) = 3T(n) + O(n)$, d'où l'exposant $\log_23 \approx 1{,}585$.
-**Horner.** $P(x) = (\cdots(a_nx + a_{n-1})x + \cdots)x + a_0$ : $n$ multiplications et $n$ additions. L'**interpolation** de Lagrange en $n + 1$ points distincts coûte $O(n^2)$.
-La division euclidienne dans $A[X]$ exige que le coefficient dominant du diviseur soit **inversible** dans l'anneau $A$.`
+:::propriete Karatsuba
+$(a_0 + a_1Y)(b_0 + b_1Y)$ se calcule avec **trois** produits : $a_0b_0$, $a_1b_1$ et $(a_0 + a_1)(b_0 + b_1)$. En découpant récursivement, $T(2n) = 3T(n) + O(n)$, d'où l'exposant $\log_23 \approx 1{,}585$.
+:::
+
+:::exemple
+Pour $47 \times 36$ : $4 \times 3 = 12$, $7 \times 6 = 42$ et $(4 + 7)(3 + 6) = 99$. Le terme du milieu est $99 - 12 - 42 = 45$. Résultat : $1200 + 450 + 42 = 1692$.
+:::
+
+:::propriete Évaluer et interpoler
+• **Horner** : $P(x) = (\cdots(a_nx + a_{n-1})x + \cdots)x + a_0$ demande $n$ multiplications et $n$ additions.
+• **Lagrange** : l'interpolation en $n + 1$ points distincts coûte $O(n^2)$.
+:::
+
+:::contre-exemple Diviser dans $A[X]$
+Dans $\mathbb{Z}[X]$, on ne peut pas diviser $X^2$ par $2X$. La division euclidienne exige que le coefficient dominant du diviseur soit **inversible** dans l'anneau $A$.
+:::`
       },
       {
         title: r`3. Euclide étendu et exponentiation rapide`,
-        content: r`**Euclide étendu.** On part de $(r_0, u_0, v_0) = (a, 1, 0)$ et $(r_1, u_1, v_1) = (b, 0, 1)$. Avec $q_i$ le quotient de $r_{i-1}$ par $r_i$, on pose
+        content: r`:::theoreme Algorithme d'Euclide étendu
+On part de $(r_0, u_0, v_0) = (a, 1, 0)$ et $(r_1, u_1, v_1) = (b, 0, 1)$. Avec $q_i$ le quotient de $r_{i-1}$ par $r_i$, on pose
 $$(r_{i+1}, u_{i+1}, v_{i+1}) = (r_{i-1}, u_{i-1}, v_{i-1}) - q_i(r_i, u_i, v_i).$$
-L'**invariant** $r_i = au_i + bv_i$ se conserve : le dernier reste non nul est le PGCD, donné directement avec une relation de Bézout. Aucune « remontée » n'est nécessaire. Si $a > b \geq 1$, le nombre de divisions est au plus $1 + \log_\varphi b$, avec $\varphi = \frac{1 + \sqrt 5}{2}$ (Lamé).
+L'**invariant** $r_i = au_i + bv_i$ se conserve. Le dernier reste non nul est le PGCD, donné directement avec une relation de Bézout.
+:::
+
+Aucune « remontée » n'est nécessaire. Si $a > b \geq 1$, le nombre de divisions est au plus $1 + \log_\varphi b$, avec $\varphi = \frac{1 + \sqrt 5}{2}$ (Lamé, troisième développement).
+
+:::exemple Inverse de $7$ modulo $26$
+On ne garde que les couples $(r_i ; v_i)$ : $(26 ; 0)$, $(7 ; 1)$, puis $(5 ; -3)$, $(2 ; 4)$, $(1 ; -11)$. L'inverse est $-11 \equiv 15$. Contrôle : $7 \times 15 = 105 = 4 \times 26 + 1$.
+:::
+
 **Applications.** Inverse modulo $n$, restes chinois effectifs, inverse dans $K[X]/(P)$, donc dans un corps fini.
-**Exponentiation rapide.** $x^{2k} = (x^k)^2$ et $x^{2k+1} = x(x^k)^2$. Pour calculer $x^n$, il faut au plus $2\lfloor\log_2n\rfloor$ multiplications, dans n'importe quel anneau : entiers modulo $m$, matrices, corps finis. Dans $\mathbb{Z}$, le nombre d'opérations reste petit, mais la taille des nombres explose ; modulo $m$, elle reste bornée.`
+
+:::propriete Exponentiation rapide
+$x^{2k} = (x^k)^2$ et $x^{2k+1} = x(x^k)^2$. Pour calculer $x^n$, il faut au plus $2\lfloor\log_2n\rfloor$ multiplications, dans n'importe quel anneau : entiers modulo $m$, matrices, corps finis.
+:::
+
+:::attention
+Dans $\mathbb{Z}$, le nombre d'opérations reste petit, mais la taille des nombres explose : $3^{1000}$ a $478$ chiffres. Modulo $m$, elle reste bornée, à condition de réduire **à chaque étape**.
+:::`
       },
       {
         title: '4. Test de Fermat et chiffrement RSA',
-        content: r`**Test de Fermat.** Si $n$ est premier et $a$ non multiple de $n$, $a^{n-1} \equiv 1 \pmod n$. Si l'on trouve $a \in \{1, \dots, n-1\}$ tel que $a^{n-1} \not\equiv 1$, alors $n$ est **composé** : c'est une preuve, qui ne fournit pourtant aucun facteur. La réciproque est fausse : $2^{340} \equiv 1 \pmod{341}$ avec $341 = 11 \times 31$. Il existe même des nombres composés, dits de **Carmichael**, pour lesquels la congruence a lieu pour tout $a$ premier avec $n$ : le plus petit est $561 = 3 \times 11 \times 17$. Si $n$ est composé et n'est pas de Carmichael, au moins la moitié des $a \in (\mathbb{Z}/n\mathbb{Z})^\times$ révèlent que $n$ est composé (les autres forment un sous-groupe strict).
-**RSA.** Soit $p \neq q$ deux grands nombres premiers, $n = pq$, $e$ premier avec $\varphi(n) = (p-1)(q-1)$, et $d$ l'inverse de $e$ modulo $\varphi(n)$. La clé publique est $(n, e)$, la clé privée $d$.
-• Chiffrement : $c = m^e \bmod n$. Déchiffrement : $m = c^d \bmod n$.
-• Correction : $m^{ed} \equiv m \pmod n$ pour **tout** $m$, même non premier avec $n$.
-• Sécurité : qui sait factoriser $n$ retrouve $d$. Connaître $\varphi(n)$ équivaut à factoriser $n$, car $p + q = n + 1 - \varphi(n)$. En revanche, on ne sait pas démontrer que casser RSA est aussi difficile que factoriser.
-• Le chiffrement « brut » est déterministe : un même message donne toujours le même chiffré. En pratique, on ajoute de l'aléa.`
+        content: r`:::propriete Test de Fermat
+Si $n$ est premier et $a$ non multiple de $n$, $a^{n-1} \equiv 1 \pmod n$. Si l'on trouve $a \in \{1, \dots, n-1\}$ tel que $a^{n-1} \not\equiv 1$, alors $n$ est **composé** : c'est une preuve, qui ne fournit pourtant aucun facteur.
+:::
+
+:::contre-exemple La réciproque est fausse
+$2^{340} \equiv 1 \pmod{341}$ avec $341 = 11 \times 31$. La base $3$ le démasque : $3^{340} \equiv 56 \pmod{341}$.
+:::
+
+Il existe même des nombres composés, dits de **Carmichael**, pour lesquels la congruence a lieu pour tout $a$ premier avec $n$ : le plus petit est $561 = 3 \times 11 \times 17$. Si $n$ est composé et n'est pas de Carmichael, au moins la moitié des $a \in (\mathbb{Z}/n\mathbb{Z})^\times$ révèlent que $n$ est composé, car les autres forment un sous-groupe strict.
+
+:::definition RSA
+Soit $p \neq q$ deux grands nombres premiers, $n = pq$, $e$ premier avec $\varphi(n) = (p-1)(q-1)$, et $d$ l'inverse de $e$ modulo $\varphi(n)$. La clé publique est $(n, e)$, la clé privée $d$.
+• Chiffrement : $c = m^e \bmod n$.
+• Déchiffrement : $m = c^d \bmod n$.
+:::
+
+:::theoreme Correction
+$m^{ed} \equiv m \pmod n$ pour **tout** $m$, même non premier avec $n$. (Preuve : troisième développement.)
+:::
+
+:::exemple
+Avec $p = 3$, $q = 11$ : $n = 33$, $\varphi(n) = 20$. Pour $e = 3$, $d = 7$ car $21 \equiv 1 \pmod{20}$. Le message $m = 4$ devient $64 \equiv 31$, et $31^7 \equiv (-2)^7 = -128 \equiv 4 \pmod{33}$.
+:::
+
+:::attention Sécurité
+• Qui sait factoriser $n$ retrouve $d$. Connaître $\varphi(n)$ équivaut à factoriser $n$, car $p + q = n + 1 - \varphi(n)$. En revanche, on ne sait pas démontrer que casser RSA est aussi difficile que factoriser.
+• Le chiffrement « brut » est déterministe : un même message donne toujours le même chiffré. En pratique, on ajoute de l'aléa.
+:::
+
+:::question On sait que $n = 187$ et $\varphi(n) = 160$. Retrouver $p$ et $q$ sans factoriser.
+$p + q = 187 + 1 - 160 = 28$ et $pq = 187$ : $p$ et $q$ sont les racines de $X^2 - 28X + 187$, de discriminant $784 - 748 = 36$. Donc $\{p, q\} = \{11, 17\}$.
+:::`
       },
       {
         title: r`5. Corps finis : représentation et calcul`,
-        content: r`Pour tout $q = p^n$ avec $p$ premier et $n \geq 1$, il existe un corps à $q$ éléments, unique à isomorphisme près. On le représente par $\mathbb{F}_q = \mathbb{F}_p[X]/(P)$, avec $P$ **irréductible** de degré $n$ sur $\mathbb{F}_p$. Un élément est un vecteur de $n$ coordonnées dans $\mathbb{F}_p$.
-• $\mathbb{F}_q$ est isomorphe à $\mathbb{F}_p^n$ comme espace vectoriel, **pas** comme anneau si $n \geq 2$ ; et ce n'est pas $\mathbb{Z}/p^n\mathbb{Z}$.
-• Coûts, en opérations dans $\mathbb{F}_p$ : addition $O(n)$ ; produit $O(n^2)$ (produit de polynômes, puis reste modulo $P$) ; inverse $O(n^2)$ par Euclide étendu.
+        content: r`:::theoreme Existence et unicité
+Pour tout $q = p^n$ avec $p$ premier et $n \geq 1$, il existe un corps à $q$ éléments, unique à isomorphisme près. On le représente par $\mathbb{F}_q = \mathbb{F}_p[X]/(P)$, avec $P$ **irréductible** de degré $n$ sur $\mathbb{F}_p$.
+:::
+
+Un élément est donc un vecteur de $n$ coordonnées dans $\mathbb{F}_p$. Coûts, en opérations dans $\mathbb{F}_p$ : addition $O(n)$ ; produit $O(n^2)$ (produit de polynômes, puis reste modulo $P$) ; inverse $O(n^2)$ par Euclide étendu.
+
+:::exemple Le corps $\mathbb{F}_8$
+$P = X^3 + X + 1$ est irréductible sur $\mathbb{F}_2$ (degré $3$, sans racine). Avec $\alpha$ la classe de $X$, $\alpha^3 = \alpha + 1$, puis $\alpha^4 = \alpha^2 + \alpha$, $\alpha^5 = \alpha^2 + \alpha + 1$, $\alpha^6 = \alpha^2 + 1$ et $\alpha^7 = 1$.
+
+Un produit devient une addition d'exposants : $(\alpha^2 + 1)(\alpha + 1) = \alpha^6\alpha^3 = \alpha^9 = \alpha^2$.
+:::
+
+:::contre-exemple Ce que $\mathbb{F}_{p^n}$ n'est pas
+Pour $n \geq 2$, $\mathbb{Z}/p^n\mathbb{Z}$ n'est pas un corps : dans $\mathbb{Z}/4\mathbb{Z}$, $2 \times 2 = 0$. De même, $\mathbb{F}_q$ est isomorphe à $\mathbb{F}_p^n$ comme espace vectoriel, **pas** comme anneau : dans $\mathbb{F}_p^2$, $(1, 0)(0, 1) = (0, 0)$.
+:::
+
+:::propriete Structure
 • Le groupe $\mathbb{F}_q^\times$ est **cyclique**, d'ordre $q - 1$. Pour $q$ petit, une table de logarithmes transforme les produits en additions modulo $q - 1$.
 • Le **Frobenius** $x \mapsto x^p$ est un automorphisme de corps, linéaire sur $\mathbb{F}_p$.
 • $\mathbb{F}_{p^m}$ est contenu dans $\mathbb{F}_{p^n}$ si et seulement si $m$ divise $n$.
-**Exemple : $\mathbb{F}_8$.** $P = X^3 + X + 1$ est irréductible sur $\mathbb{F}_2$ (degré $3$, sans racine). Avec $\alpha$ la classe de $X$, $\alpha^3 = \alpha + 1$, puis $\alpha^4 = \alpha^2 + \alpha$, $\alpha^5 = \alpha^2 + \alpha + 1$, $\alpha^6 = \alpha^2 + 1$ et $\alpha^7 = 1$.
-**Trouver $P$.** On a $X^{p^n} - X = \prod P$, produit des polynômes unitaires irréductibles sur $\mathbb{F}_p$ de degré divisant $n$. Environ un polynôme unitaire de degré $n$ sur $n$ est irréductible : on en tire au hasard et on teste.`
+:::
+
+:::methode Trouver un polynôme irréductible
+On a $X^{p^n} - X = \prod P$, produit des polynômes unitaires irréductibles sur $\mathbb{F}_p$ de degré divisant $n$. Parmi les polynômes unitaires de degré $n$, une proportion d'environ $\frac1n$ est irréductible : on en tire au hasard et on teste.
+:::`
       },
       {
         title: '6. Algèbre linéaire exacte',
-        content: r`Le pivot de Gauss sur un corps $K$ donne le rang, le déterminant, l'inverse et les solutions d'un système de taille $n$ en $O(n^3)$ opérations dans $K$. Le développement d'un déterminant selon une ligne demande de l'ordre de $n!$ opérations : inutilisable dès $n = 20$.
-**Sur $\mathbb{Q}$.** Le nombre d'opérations n'est pas le coût réel. Pour une matrice entière dont les coefficients sont majorés par $B$ en valeur absolue, l'inégalité de Hadamard donne $|\det A| \leq (B\sqrt n)^n$ : le résultat a jusqu'à $n\log_2(B\sqrt n)$ chiffres binaires, et les fractions intermédiaires, quotients de mineurs, peuvent avoir un numérateur et un dénominateur de cette taille.
-**Méthode modulaire.** On calcule $\det A$ modulo plusieurs nombres premiers dont le produit dépasse $2(B\sqrt n)^n$, puis on reconstruit l'entier par le théorème chinois. Les calculs intermédiaires restent petits, et se font en parallèle.
-**Sur $\mathbb{F}_q$.** Tout pivot non nul convient : il n'y a pas d'erreur d'arrondi, et la recherche du plus grand pivot n'a pas de sens. Attention, sur $\mathbb{F}_2$, un vecteur non nul peut être orthogonal à lui-même : les résultats fondés sur la positivité d'un produit scalaire tombent.`
+        content: r`:::propriete Coût du pivot
+Le pivot de Gauss sur un corps $K$ donne le rang, le déterminant, l'inverse et les solutions d'un système de taille $n$ en $O(n^3)$ opérations dans $K$. Le développement d'un déterminant selon une ligne en demande de l'ordre de $n!$ : pour $n = 20$, plus de $2 \times 10^{18}$.
+:::
+
+**Sur $\mathbb{Q}$**, le nombre d'opérations n'est pas le coût réel. Pour une matrice entière dont les coefficients sont majorés par $B$ en valeur absolue, l'inégalité de Hadamard donne $|\det A| \leq (B\sqrt n)^n$. Le résultat a jusqu'à $n\log_2(B\sqrt n)$ chiffres binaires. Les fractions intermédiaires, quotients de mineurs, peuvent avoir un numérateur et un dénominateur de cette taille.
+
+:::methode Méthode modulaire
+**1.** Calculer $\det A$ modulo plusieurs nombres premiers dont le produit dépasse $2(B\sqrt n)^n$.
+**2.** Reconstruire l'entier par le théorème chinois : c'est l'unique représentant de valeur absolue assez petite.
+
+Les calculs intermédiaires restent petits, et se font en parallèle.
+:::
+
+:::exemple
+Pour $A = \begin{pmatrix} 4 & 1 & -2 \\ 2 & -3 & 1 \\ 1 & 5 & 3 \end{pmatrix}$, $B = 5$ et $(5\sqrt 3)^3 < 650$. Le pivot donne $14$ modulo $101$ et $16$ modulo $103$. Comme $101 \times 103 > 1300$, un seul entier de valeur absolue inférieure à $650$ convient : $-87$.
+:::
+
+**Sur $\mathbb{F}_q$**, tout pivot non nul convient : il n'y a pas d'erreur d'arrondi, et la recherche du plus grand pivot n'a pas de sens.
+
+:::contre-exemple Plus de positivité
+Sur $\mathbb{F}_2$, le vecteur $x = (1, 1)$ vérifie $x_1^2 + x_2^2 = 0$. L'égalité $\operatorname{rg}(A^{\mathsf T}A) = \operatorname{rg}A$, vraie sur $\mathbb{R}$, est donc fausse : prendre pour $A$ la colonne de coefficients $1$ et $1$.
+:::`
       },
       {
         title: '7. Codes correcteurs linéaires',
-        content: r`Un **code linéaire** $[n, k, d]_q$ est un sous-espace $C$ de $\mathbb{F}_q^n$, de dimension $k \geq 1$, dont la **distance minimale** (de Hamming) est $d = \min\{w(c) : c \in C, c \neq 0\}$, où $w(c)$ est le nombre de coordonnées non nulles.
-• **Matrice génératrice** $G$ (de taille $k \times n$, dont les lignes forment une base) : on encode $m \in \mathbb{F}_q^k$ par $mG$. **Matrice de contrôle** $H$ (de taille $(n-k) \times n$, de rang $n - k$) : $c \in C$ si et seulement si $Hc^{\mathsf T} = 0$.
+        content: r`:::definition Code linéaire
+Un code linéaire $[n, k, d]_q$ est un sous-espace $C$ de $\mathbb{F}_q^n$, de dimension $k \geq 1$, dont la **distance minimale** (de Hamming) est $d = \min\{w(c) : c \in C, c \neq 0\}$, où $w(c)$ est le nombre de coordonnées non nulles.
+• **Matrice génératrice** $G$, de taille $k \times n$, dont les lignes forment une base : on encode $m \in \mathbb{F}_q^k$ par $mG$.
+• **Matrice de contrôle** $H$, de taille $(n-k) \times n$ et de rang $n - k$ : $c \in C$ si et seulement si $Hc^{\mathsf T} = 0$.
+:::
+
+:::propriete Distance et correction
 • $d$ est le plus petit nombre de colonnes **linéairement dépendantes** de $H$.
 • Le code détecte $d - 1$ erreurs et en corrige $t = \lfloor\frac{d-1}{2}\rfloor$.
-• Le **rendement** $\frac{k}{n}$ est la part de symboles utiles. On voudrait $\frac{k}{n}$ et $\frac{d}{n}$ grands à la fois, mais ces objectifs s'opposent.
-**Bornes.** Singleton : $k + d \leq n + 1$. Hamming (empilement de sphères) : $q^k\sum_{i=0}^t\binom{n}{i}(q-1)^i \leq q^n$. Un code qui atteint cette dernière égalité est dit **parfait**.
-**Exemples.** Répétition : $[n, 1, n]_q$. Parité : $[n, n-1, 2]_2$. **Hamming binaire** : pour $s \geq 2$, les colonnes de $H$ sont tous les vecteurs non nuls de $\mathbb{F}_2^s$ ; on obtient un code $[2^s - 1, 2^s - 1 - s, 3]_2$, parfait.
-**Décodage par syndrome.** Si $y = c + \varepsilon$ est reçu, $Hy^{\mathsf T} = H\varepsilon^{\mathsf T}$ ne dépend que de l'erreur. Pour un code de Hamming et une seule erreur, le syndrome est la colonne de $H$ à la position fautive.`
+:::
+
+Le **rendement** $\frac{k}{n}$ est la part de symboles utiles. On voudrait $\frac{k}{n}$ et $\frac{d}{n}$ grands à la fois, mais ces objectifs s'opposent.
+
+:::theoreme Bornes
+• Singleton : $k + d \leq n + 1$.
+• Hamming (empilement de sphères) : $q^k\displaystyle\sum_{i=0}^t\binom{n}{i}(q-1)^i \leq q^n$. Un code qui atteint cette égalité est dit **parfait**.
+:::
+
+:::demonstration
+1. **Singleton.** On efface les $d - 1$ dernières coordonnées. Deux mots distincts du code diffèrent en au moins $d$ places, donc restent distincts : $q^k \leq q^{n-d+1}$.
+2. **Hamming.** Les boules de rayon $t$ centrées aux mots du code sont disjointes, car $2t < d$. Chacune contient $\sum_{i=0}^t\binom ni(q-1)^i$ mots, et leur réunion est incluse dans $\mathbb{F}_q^n$.
+:::
+
+:::exemple Trois familles
+• Répétition : $[n, 1, n]_q$.
+• Parité : $[n, n-1, 2]_2$.
+• **Hamming binaire** : pour $s \geq 2$, les colonnes de $H$ sont tous les vecteurs non nuls de $\mathbb{F}_2^s$ ; on obtient un code $[2^s - 1, 2^s - 1 - s, 3]_2$, parfait.
+:::
+
+:::methode Décodage par syndrome
+Si $y = c + \varepsilon$ est reçu, $Hy^{\mathsf T} = H\varepsilon^{\mathsf T}$ ne dépend que de l'erreur. Pour un code de Hamming et une seule erreur, le syndrome est la colonne de $H$ à la position fautive.
+:::
+
+<svg class="geo-svg-figure" viewBox="0 0 385 250" width="385" height="250" style="width:100%; max-width:385px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Trois cercles pour les trois lignes de la matrice de contrôle : y4, y5, y6, y7 dans le premier, y2, y3, y6, y7 dans le deuxième, y1, y3, y5, y7 dans le troisième. Chacun contient un nombre impair de 1 ; seul y7 est dans les trois." xmlns="http://www.w3.org/2000/svg"><circle cx="150" cy="92" r="78" fill="var(--fig-bleu, #2563eb)" fill-opacity="0.09" stroke="var(--fig-bleu, #2563eb)" stroke-width="2.2"/><circle cx="230" cy="92" r="78" fill="var(--fig-vert, #047857)" fill-opacity="0.09" stroke="var(--fig-vert, #047857)" stroke-width="2.2"/><circle cx="190" cy="160" r="78" fill="var(--fig-orange, #b45309)" fill-opacity="0.09" stroke="var(--fig-orange, #b45309)" stroke-width="2.2"/><text x="190" y="203" font-family="system-ui, sans-serif" font-size="19" fill="var(--text-main, #0f172a)" text-anchor="middle">1</text><text x="205" y="209" font-family="system-ui, sans-serif" font-size="12" fill="var(--text-muted, #64748b)" text-anchor="middle">y₁</text><text x="262" y="79" font-family="system-ui, sans-serif" font-size="19" fill="var(--text-main, #0f172a)" text-anchor="middle">0</text><text x="277" y="85" font-family="system-ui, sans-serif" font-size="12" fill="var(--text-muted, #64748b)" text-anchor="middle">y₂</text><text x="238" y="145" font-family="system-ui, sans-serif" font-size="19" fill="var(--text-main, #0f172a)" text-anchor="middle">1</text><text x="253" y="151" font-family="system-ui, sans-serif" font-size="12" fill="var(--text-muted, #64748b)" text-anchor="middle">y₃</text><text x="118" y="79" font-family="system-ui, sans-serif" font-size="19" fill="var(--text-main, #0f172a)" text-anchor="middle">1</text><text x="133" y="85" font-family="system-ui, sans-serif" font-size="12" fill="var(--text-muted, #64748b)" text-anchor="middle">y₄</text><text x="134" y="147" font-family="system-ui, sans-serif" font-size="19" fill="var(--text-main, #0f172a)" text-anchor="middle">0</text><text x="149" y="153" font-family="system-ui, sans-serif" font-size="12" fill="var(--text-muted, #64748b)" text-anchor="middle">y₅</text><text x="190" y="69" font-family="system-ui, sans-serif" font-size="19" fill="var(--text-main, #0f172a)" text-anchor="middle">1</text><text x="205" y="75" font-family="system-ui, sans-serif" font-size="12" fill="var(--text-muted, #64748b)" text-anchor="middle">y₆</text><circle cx="190" cy="110" r="19" fill="none" stroke="var(--fig-rouge, #dc2626)" stroke-width="2.4"/><text x="190" y="115" font-family="system-ui, sans-serif" font-size="19" fill="var(--fig-rouge, #dc2626)" text-anchor="middle">1</text><text x="190" y="142" font-family="system-ui, sans-serif" font-size="12" fill="var(--text-muted, #64748b)" text-anchor="middle">y₇</text><text x="8" y="40" font-family="system-ui, sans-serif" font-size="14" fill="var(--fig-bleu, #2563eb)">ligne 1</text><text x="312" y="40" font-family="system-ui, sans-serif" font-size="14" fill="var(--fig-vert, #047857)">ligne 2</text><text x="275" y="215" font-family="system-ui, sans-serif" font-size="14" fill="var(--fig-orange, #b45309)">ligne 3</text></svg>
+
+Sur la figure (mot $1011011$ de la deuxième méthode), chaque ligne de $H$ est un cercle, qui doit contenir un nombre **pair** de $1$. Les trois contrôles échouent : l'erreur est dans la zone commune aux trois cercles.
+
+:::question Le code de répétition $[3, 1, 3]_2$ est-il parfait ? et le code $[5, 1, 5]_2$ ?
+Oui pour les deux. $2(1 + 3) = 8 = 2^3$ avec $t = 1$, et $2(1 + 5 + 10) = 32 = 2^5$ avec $t = 2$.
+:::`
       },
       {
         title: r`8. Racines : bornes et fonctions symétriques`,
-        content: r`**Borne.** Soit $P = a_nX^n + \cdots + a_0 \in \mathbb{C}[X]$ avec $a_n \neq 0$ et $n \geq 1$. Toute racine $z$ vérifie $|z| \leq 1 + \max_{0 \leq i < n}\left|\frac{a_i}{a_n}\right|$. En effet, si $|z| > 1$ et si $M$ désigne ce maximum, $|z|^n \leq M\frac{|z|^n - 1}{|z| - 1} \leq \frac{M|z|^n}{|z| - 1}$, donc $|z| - 1 \leq M$. On sait donc où chercher : dichotomie sur $\mathbb{R}$, méthode de Newton pour affiner.
-**Racines rationnelles.** Si $\frac{u}{v}$ irréductible est racine d'un polynôme à coefficients entiers, $u$ divise $a_0$ et $v$ divise $a_n$.
-**Théorème.** Soit $A$ un anneau commutatif. Tout polynôme symétrique de $A[X_1, \dots, X_n]$ s'écrit de façon unique comme polynôme à coefficients dans $A$ en les polynômes symétriques élémentaires $\sigma_1, \dots, \sigma_n$. La preuve est un algorithme : on classe les monômes par ordre lexicographique et on élimine le plus grand en retranchant un produit de $\sigma_i$.
-**Conséquence.** Si $P$ est unitaire à coefficients entiers, toute expression polynomiale entière et symétrique de ses racines complexes est un **entier**, calculable exactement sans calculer les racines. Exemple : pour $X^3 + pX + q$, $\sum x_i^2 = -2p$ et $\prod_{i<j}(x_i - x_j)^2 = -4p^3 - 27q^2$.`
+        content: r`:::propriete Borne sur les racines
+Soit $P = a_nX^n + \cdots + a_0 \in \mathbb{C}[X]$ avec $a_n \neq 0$ et $n \geq 1$. Toute racine $z$ vérifie $|z| \leq 1 + M$, où $M = \max_{0 \leq i < n}\left|\frac{a_i}{a_n}\right|$.
+:::
+
+:::demonstration
+1. Si $|z| \leq 1$, c'est clair.
+2. Si $|z| > 1$, $z^n = -\sum_{i<n}\frac{a_i}{a_n}z^i$, donc $|z|^n \leq M\frac{|z|^n - 1}{|z| - 1} \leq \frac{M|z|^n}{|z| - 1}$.
+3. On simplifie par $|z|^n$ : $|z| - 1 \leq M$.
+:::
+
+On sait donc où chercher : dichotomie sur $\mathbb{R}$, méthode de Newton pour affiner.
+
+:::propriete Racines rationnelles
+Si $\frac{u}{v}$ irréductible est racine d'un polynôme à coefficients entiers, $u$ divise $a_0$ et $v$ divise $a_n$.
+:::
+
+:::theoreme Polynômes symétriques
+Soit $A$ un anneau commutatif. Tout polynôme symétrique de $A[X_1, \dots, X_n]$ s'écrit de façon unique comme polynôme à coefficients dans $A$ en les polynômes symétriques élémentaires $\sigma_1, \dots, \sigma_n$.
+:::
+
+La preuve est un algorithme : on classe les monômes par ordre lexicographique et on élimine le plus grand en retranchant un produit de $\sigma_i$.
+
+:::corollaire
+Si $P$ est unitaire à coefficients entiers, toute expression polynomiale entière et symétrique de ses racines complexes est un **entier**, calculable exactement sans calculer les racines.
+:::
+
+:::exemple
+Pour $X^3 + pX + q$, $\sum x_i^2 = -2p$ et $\prod_{i<j}(x_i - x_j)^2 = -4p^3 - 27q^2$. Ainsi, pour $X^3 - 3X + 1$, la somme des carrés des racines est $6$ et le discriminant $81$, positif : les trois racines sont réelles et distinctes.
+:::`
       },
       {
         title: '9. Transformée de Fourier discrète',
-        content: r`Soit $K$ un corps, $N \geq 1$ et $\omega \in K$ une racine **primitive** $N$-ième de l'unité, c'est-à-dire d'ordre exactement $N$ dans $K^\times$. (Alors la caractéristique de $K$ ne divise pas $N$.) Pour $a = (a_0, \dots, a_{N-1})$, on pose $A = \sum_ja_jX^j$ et
+        content: r`:::definition Transformée discrète
+Soit $K$ un corps, $N \geq 1$ et $\omega \in K$ une racine **primitive** $N$-ième de l'unité, c'est-à-dire d'ordre exactement $N$ dans $K^\times$. (Alors la caractéristique de $K$ ne divise pas $N$.) Pour $a = (a_0, \dots, a_{N-1})$, on pose $A = \sum_ja_jX^j$ et
 $$\widehat a_k = A(\omega^k) = \sum_{j=0}^{N-1}a_j\omega^{jk}, \qquad 0 \leq k \leq N - 1.$$
+:::
+
+:::theoreme Inversion et convolution
 • **Inversion** : $a_j = \frac{1}{N}\sum_k\widehat a_k\omega^{-jk}$.
 • **Convolution** : le produit terme à terme $\widehat a_k\widehat b_k$ est la transformée de la suite des coefficients de $AB \bmod (X^N - 1)$. Si $\deg A + \deg B < N$, on obtient le produit $AB$ lui-même.
-• **Transformée rapide** : pour $N = 2^s$, on écrit $A(X) = A_0(X^2) + XA_1(X^2)$. Le coût est $\frac{N}{2}\log_2N$ multiplications par des puissances de $\omega$ et $N\log_2N$ additions.
-**Choix du corps.** Dans $\mathbb{C}$, on prend $e^{2i\pi/N}$, avec des erreurs d'arrondi. Dans $\mathbb{F}_p$, une racine primitive $N$-ième existe si et seulement si $N$ divise $p - 1$, et le calcul est exact.`
+:::
+
+:::demonstration
+1. Pour $1 \leq m \leq N - 1$, $\omega^m \neq 1$, donc $\sum_k\omega^{mk} = \frac{\omega^{mN} - 1}{\omega^m - 1} = 0$ ; pour $m = 0$, cette somme vaut $N$.
+2. $\sum_k\widehat a_k\omega^{-jk} = \sum_ia_i\sum_k\omega^{(i-j)k} = Na_j$.
+3. Comme $(\omega^k)^N = 1$, le reste de $AB$ dans la division par $X^N - 1$ prend en $\omega^k$ la valeur $A(\omega^k)B(\omega^k)$.
+:::
+
+:::exemple Un produit dans $\mathbb{F}_5$
+$\omega = 2$ est d'ordre $4$ modulo $5$. Pour $A = 1 + X$, les valeurs en $1, 2, 4, 3$ sont $(2, 3, 0, 4)$. En élevant au carré terme à terme : $(4, 4, 0, 1)$. L'inversion redonne $(1, 2, 1, 0)$, c'est-à-dire $1 + 2X + X^2$.
+:::
+
+:::propriete Transformée rapide
+Pour $N = 2^s$, on écrit $A(X) = A_0(X^2) + XA_1(X^2)$. Le coût est $\frac{N}{2}\log_2N$ multiplications par des puissances de $\omega$ et $N\log_2N$ additions.
+:::
+
+:::methode Choisir le corps
+Dans $\mathbb{C}$, on prend $e^{2i\pi/N}$, avec des erreurs d'arrondi. Dans $\mathbb{F}_p$, une racine primitive $N$-ième existe si et seulement si $N$ divise $p - 1$, et le calcul est exact.
+:::`
       },
       {
         title: '10. Résultant et élimination',
-        content: r`Soit $A = \sum a_iX^i$ de degré $m \geq 1$ et $B = \sum b_iX^i$ de degré $n \geq 1$ sur un corps $K$. Le **résultant** $\operatorname{Res}(A, B)$ est le déterminant de la matrice de Sylvester, de taille $m + n$, formée de $n$ lignes de coefficients de $A$ décalés et de $m$ lignes de coefficients de $B$ décalés.
+        content: r`:::definition Résultant
+Soit $A = \sum a_iX^i$ de degré $m \geq 1$ et $B = \sum b_iX^i$ de degré $n \geq 1$ sur un corps $K$. Le **résultant** $\operatorname{Res}(A, B)$ est le déterminant de la matrice de Sylvester, de taille $m + n$, formée de $n$ lignes de coefficients de $A$ décalés et de $m$ lignes de coefficients de $B$ décalés.
+:::
+
+:::theoreme Propriétés
 • $\operatorname{Res}(A, B) = 0$ si et seulement si $A$ et $B$ ont un facteur commun non constant, c'est-à-dire une racine commune dans une clôture algébrique.
 • Si $A = a_m\prod(X - \alpha_i)$, alors $\operatorname{Res}(A, B) = a_m^n\prod_iB(\alpha_i) = (-1)^{mn}\operatorname{Res}(B, A)$.
 • Il existe $U, V$ à coefficients dans l'anneau engendré par les $a_i$ et $b_j$ tels que $\operatorname{Res}(A, B) = UA + VB$.
-• Pour $m \geq 2$, le **discriminant** de $A$ vérifie $\operatorname{Res}(A, A') = (-1)^{m(m-1)/2}a_m\operatorname{disc}(A)$ en caractéristique nulle : il s'annule si et seulement si $A$ a une racine multiple.
-**Élimination.** Pour $P, Q \in K[X ; Y]$, $R(X) = \operatorname{Res}_Y(P, Q) \in K[X]$ s'annule en l'abscisse de tout point commun aux deux courbes. Réciproquement, si $R(x_0) = 0$ et si les coefficients dominants en $Y$ ne s'annulent pas **tous les deux** en $x_0$, il existe $y_0$ dans une clôture algébrique tel que $P(x_0, y_0) = Q(x_0, y_0) = 0$.
-**Coût.** Le déterminant de Sylvester coûte $O((m+n)^3)$ opérations dans $K$ ; une variante de l'algorithme d'Euclide, $O(mn)$. Pour deux polynômes de $K[X ; Y]$, on évalue en suffisamment de valeurs de $X$, on calcule les résultants dans $K$, puis on interpole.`
+:::
+
+:::propriete Discriminant
+Pour $m \geq 2$, en caractéristique nulle, $\operatorname{Res}(A, A') = (-1)^{m(m-1)/2}a_m\operatorname{disc}(A)$ : il s'annule si et seulement si $A$ a une racine multiple.
+:::
+
+:::exemple
+Pour $A = X^2 + bX + c$ et $A' = 2X + b$ : $\operatorname{Res}(A, A') = \begin{vmatrix} 1 & b & c \\ 2 & b & 0 \\ 0 & 2 & b \end{vmatrix} = 4c - b^2$. On retrouve $\operatorname{disc}(A) = b^2 - 4c$.
+:::
+
+:::theoreme Élimination
+Pour $P, Q \in K[X ; Y]$, $R(X) = \operatorname{Res}_Y(P, Q) \in K[X]$ s'annule en l'abscisse de tout point commun aux deux courbes. Réciproquement, si $R(x_0) = 0$ et si les coefficients dominants en $Y$ ne s'annulent pas **tous les deux** en $x_0$, il existe $y_0$ dans une clôture algébrique tel que $P(x_0, y_0) = Q(x_0, y_0) = 0$.
+:::
+
+:::contre-exemple Coefficients dominants nuls ensemble
+$P = XY - 1$ et $Q = XY - 2$ n'ont aucun point commun. Pourtant $\operatorname{Res}_Y(P, Q) = \begin{vmatrix} X & -1 \\ X & -2 \end{vmatrix} = -X$ s'annule en $0$, où les deux coefficients dominants s'annulent.
+:::
+
+:::methode Coût en pratique
+Le déterminant de Sylvester coûte $O((m+n)^3)$ opérations dans $K$ ; une variante de l'algorithme d'Euclide, $O(mn)$. Pour deux polynômes de $K[X ; Y]$, on évalue en suffisamment de valeurs de $X$, on calcule les résultants dans $K$, puis on interpole.
+:::`
       }
     ],
     methods: [
       {
-        title: r`Fabriquer une clé RSA avec l'algorithme d'Euclide étendu`,
+        title: r`Méthode : Fabriquer une clé RSA avec l'algorithme d'Euclide étendu`,
         example: r`$p = 11$, $q = 17$, $n = 187$, $\varphi(n) = 160$ et $e = 27$. Trouver $d$, puis chiffrer $m = 5$.`,
         steps: [
           r`**1. Tableau.** On ne garde que les coefficients $v_i$ tels que $r_i \equiv 27v_i \pmod{160}$. Départ : $(160 ; 0)$ et $(27 ; 1)$.`,
@@ -137,7 +348,7 @@ $$\widehat a_k = A(\omega^k) = \sum_{j=0}^{N-1}a_j\omega^{jk}, \qquad 0 \leq k \
         ]
       },
       {
-        title: r`Décoder avec un code de Hamming`,
+        title: r`Méthode : Décoder avec un code de Hamming`,
         example: r`Code $[7, 4, 3]_2$ de matrice de contrôle $H = \begin{pmatrix} 0 & 0 & 0 & 1 & 1 & 1 & 1 \\ 0 & 1 & 1 & 0 & 0 & 1 & 1 \\ 1 & 0 & 1 & 0 & 1 & 0 & 1 \end{pmatrix}$. On reçoit $y = 1011011$.`,
         steps: [
           r`**1. Lire $H$.** La colonne $j$ est l'écriture binaire de $j$, bit de poids fort en haut. Toutes les colonnes sont non nulles et distinctes, donc deux colonnes sont toujours indépendantes ; et la somme des colonnes $1$, $2$ et $3$ est nulle : $d = 3$.`,
@@ -148,7 +359,7 @@ $$\widehat a_k = A(\omega^k) = \sum_{j=0}^{N-1}a_j\omega^{jk}, \qquad 0 \leq k \
         ]
       },
       {
-        title: r`Résoudre un système polynomial par élimination`,
+        title: r`Méthode : Résoudre un système polynomial par élimination`,
         example: r`Trouver les points communs au cercle $x^2 + y^2 = 5$ et à l'hyperbole $xy = 2$.`,
         steps: [
           r`**1. Choisir la variable à éliminer.** On regarde $P = Y^2 + (x^2 - 5)$ et $Q = xY - 2$ comme des polynômes en $Y$, de degrés $2$ et $1$.`,
@@ -168,16 +379,20 @@ $$\widehat a_k = A(\omega^k) = \sum_{j=0}^{N-1}a_j\omega^{jk}, \qquad 0 \leq k \
 • **(a)** $\operatorname{Res}(A, B) = 0$ si et seulement si $A$ et $B$ ont un facteur commun non constant dans $K[T]$, ce qui équivaut à l'existence d'une racine commune dans une clôture algébrique $\overline K$ de $K$.
 • **(b)** Soit $f, g \in K[T]$ de degrés $m, n \geq 1$. Pour $x, y \in K$, posons $F(x, y) = \operatorname{Res}_T(f(T) - x, g(T) - y)$. Alors $F$ est un polynôme en $x$ et $y$, et $F(x, y) = 0$ si et seulement s'il existe $t \in \overline K$ tel que $x = f(t)$ et $y = g(t)$.
 • **(c)** Pour le drone, l'équation de la trajectoire est $y^2 = x(x - 3)^2$. Il repasse par le point $(3 ; 0)$ et par aucun autre, et il coupe la clôture exactement aux points $(1 ; -2)$ et $(1 ; 2)$.`,
-        proof: r`**(a)** Notons $K_d[T]$ l'espace des polynômes de degré au plus $d$, de dimension $d + 1$. Considérons
+        proof: r`:::idee
+Dire que deux polynômes ont un facteur commun, c'est dire qu'une certaine application linéaire n'est pas injective : son déterminant est le résultant. Pour une courbe paramétrée, le résultant élimine le paramètre et donne une équation, que l'on étudie ensuite à la main.
+:::
+
+**Étape 1 : résultant et facteur commun (point a).** Notons $K_d[T]$ l'espace des polynômes de degré au plus $d$, de dimension $d + 1$. Considérons
 $$\Phi : K_{n-1}[T] \times K_{m-1}[T] \to K_{m+n-1}[T], \qquad (U, V) \mapsto UA + VB.$$
 Les deux espaces sont de dimension $m + n$. Dans les bases de monômes rangés par degrés décroissants, la matrice de $\Phi$ est la transposée de la matrice de Sylvester. Donc $\operatorname{Res}(A, B) = 0$ si et seulement si $\Phi$ n'est pas injective.
 *Si $A$ et $B$ ont un facteur commun $D$ non constant*, on écrit $A = DA_1$ et $B = DB_1$. Alors $\deg B_1 \leq n - 1$, $\deg A_1 \leq m - 1$ et $\Phi(B_1, -A_1) = 0$ avec $B_1 \neq 0$ : $\Phi$ n'est pas injective.
 *Si $A \wedge B = 1$*, soit $(U, V)$ tel que $UA + VB = 0$. Alors $A$ divise $VB$, donc divise $V$ (lemme de Gauss). Comme $\deg V < \deg A$, $V = 0$, puis $UA = 0$ et $U = 0$ : $\Phi$ est injective.
 Enfin, le PGCD se calcule par l'algorithme d'Euclide, donc ne change pas quand on agrandit le corps. Il est non constant si et seulement s'il a une racine dans $\overline K$, et cette racine est commune à $A$ et $B$.
 
-**(b)** Les coefficients de la matrice de Sylvester sont des constantes ou des polynômes de degré $1$ en $x$ ou en $y$ : son déterminant est un polynôme en $x$ et $y$. Comme $m, n \geq 1$, retrancher $x$ ou $y$ ne change ni les degrés ni les coefficients dominants : pour tout $(x, y)$, $F(x, y)$ est bien le résultant des deux polynômes $f - x$ et $g - y$, de degrés $m$ et $n$. On applique (a).
+**Étape 2 : éliminer le paramètre (point b).** Les coefficients de la matrice de Sylvester sont des constantes ou des polynômes de degré $1$ en $x$ ou en $y$ : son déterminant est un polynôme en $x$ et $y$. Comme $m, n \geq 1$, retrancher $x$ ou $y$ ne change ni les degrés ni les coefficients dominants : pour tout $(x, y)$, $F(x, y)$ est bien le résultant des deux polynômes $f - x$ et $g - y$, de degrés $m$ et $n$. On applique (a).
 
-**(c)** *Équation.* Ici, $A = T^2 - x$ et $B = T^3 - 3T - y$. Remplacer $B$ par son reste modulo $A$, soit $(x - 3)T - y$, se fait par des opérations sur les lignes de la matrice de Sylvester, qui ne changent pas le déterminant. On obtient
+**Étape 3 : le cas du drone (point c).** *Équation.* Ici, $A = T^2 - x$ et $B = T^3 - 3T - y$. Remplacer $B$ par son reste modulo $A$, soit $(x - 3)T - y$, se fait par des opérations sur les lignes de la matrice de Sylvester, qui ne changent pas le déterminant. On obtient
 $$F(x, y) = \begin{vmatrix} 1 & 0 & -x & 0 & 0 \\ 0 & 1 & 0 & -x & 0 \\ 0 & 0 & 1 & 0 & -x \\ 0 & 0 & x - 3 & -y & 0 \\ 0 & 0 & 0 & x - 3 & -y \end{vmatrix} = \begin{vmatrix} 1 & 0 & -x \\ x - 3 & -y & 0 \\ 0 & x - 3 & -y \end{vmatrix} = y^2 - x(x - 3)^2.$$
 D'après (b), tout point de la trajectoire vérifie $F(x, y) = 0$. Réciproquement, soit $x, y$ réels tels que $y^2 = x(x - 3)^2$. Alors $x \geq 0$, et (b) fournit $t \in \mathbb{C}$ tel que $t^2 = x$ et $t^3 - 3t = y$. Comme $t^2 \geq 0$, $t$ est réel : le point est bien sur la trajectoire.
 *Points doubles.* Si $t \neq s$ sont deux réels et $x(t) = x(s)$, alors $s = -t$ et $t \neq 0$. L'égalité $y(t) = y(-t)$ donne $y(t) = 0$, c'est-à-dire $t^2 = 3$. Le seul point double est $(3 ; 0)$, atteint pour $t = \pm\sqrt 3$.
@@ -239,15 +454,19 @@ $$C = \{c \in \mathbb{F}_2^{15} : c(\alpha) = 0 \text{ et } c(\alpha^3) = 0\}.$$
 • **(b)** Sa distance minimale est $5$ : il corrige deux erreurs.
 • **(c) Décodage.** Soit $y = c + \varepsilon$ le mot reçu, avec $c \in C$ et au plus deux erreurs. On calcule $S_1 = y(\alpha)$ et $S_3 = y(\alpha^3)$. Si $S_1 = S_3 = 0$, il n'y a pas d'erreur. Si $S_1 \neq 0$ et $S_3 = S_1^3$, il y a une seule erreur, à la position $i$ telle que $\alpha^i = S_1$. Sinon, il y a deux erreurs, aux positions $i, j$ telles que $\alpha^i$ et $\alpha^j$ soient les racines de
 $$Z^2 + S_1Z + \frac{S_3 + S_1^3}{S_1}.$$`,
-        proof: r`**(a)** *Irréductibilité.* $M_1 = X^4 + X + 1$ n'a pas de racine dans $\mathbb{F}_2$. Le seul polynôme irréductible de degré $2$ sur $\mathbb{F}_2$ est $X^2 + X + 1$, et $(X^2 + X + 1)^2 = X^4 + X^2 + 1 \neq M_1$. Donc $M_1$ est irréductible et $\mathbb{F}_{16}$ est bien un corps.
+        proof: r`:::idee
+Un mot est vu comme un polynôme, et le code est formé des multiples d'un polynôme $g$. Comme $g$ s'annule en quatre puissances consécutives $\alpha, \alpha^2, \alpha^3, \alpha^4$, un déterminant de Vandermonde interdit les mots de poids au plus $4$. Au décodage, les valeurs en $\alpha$ et $\alpha^3$ donnent la somme et le produit des deux positions fautives.
+:::
+
+**Étape 1 : ordre de $\alpha$ et dimension (point a).** *Irréductibilité.* $M_1 = X^4 + X + 1$ n'a pas de racine dans $\mathbb{F}_2$. Le seul polynôme irréductible de degré $2$ sur $\mathbb{F}_2$ est $X^2 + X + 1$, et $(X^2 + X + 1)^2 = X^4 + X^2 + 1 \neq M_1$. Donc $M_1$ est irréductible et $\mathbb{F}_{16}$ est bien un corps.
 *Ordre de $\alpha$.* Il divise $15$. Or $\alpha^3 \neq 1$, car $1, \alpha, \alpha^2, \alpha^3$ est une base sur $\mathbb{F}_2$, et $\alpha^5 = \alpha \cdot \alpha^4 = \alpha^2 + \alpha \neq 1$. L'ordre est donc $15$.
 *Dimension.* L'élément $\beta = \alpha^3$ est d'ordre $5$, donc racine de $M_3 = X^4 + X^3 + X^2 + X + 1$, puisque $\beta^5 - 1 = (\beta - 1)M_3(\beta)$. Ce polynôme n'a pas de racine dans $\mathbb{F}_2$ et n'est pas $(X^2 + X + 1)^2$ : il est irréductible. Les polynômes minimaux de $\alpha$ et de $\alpha^3$ sont donc $M_1$ et $M_3$, distincts et irréductibles. Ainsi $c \in C$ si et seulement si $g = M_1M_3$ divise $c(X)$, et $C = \{g\,h : \deg h \leq 6\}$ est de dimension $15 - 8 = 7$.
 
-**(b)** Soit $c \in C$ non nul, de poids $w$, et $x_1, \dots, x_w$ les éléments $\alpha^j$ associés à ses coordonnées non nulles. Ils sont distincts, car $\alpha$ est d'ordre $15$. En caractéristique $2$, comme les coefficients de $c$ sont dans $\mathbb{F}_2$, $c(z)^2 = c(z^2)$. Donc $c(\alpha^2) = c(\alpha)^2 = 0$ et $c(\alpha^4) = 0$, d'où
+**Étape 2 : distance minimale (point b).** Soit $c \in C$ non nul, de poids $w$, et $x_1, \dots, x_w$ les éléments $\alpha^j$ associés à ses coordonnées non nulles. Ils sont distincts, car $\alpha$ est d'ordre $15$. En caractéristique $2$, comme les coefficients de $c$ sont dans $\mathbb{F}_2$, $c(z)^2 = c(z^2)$. Donc $c(\alpha^2) = c(\alpha)^2 = 0$ et $c(\alpha^4) = 0$, d'où
 $$\sum_{i=1}^wx_i^s = 0 \quad \text{pour } s = 1, 2, 3, 4.$$
 Supposons $w \leq 4$. Les $w$ premières de ces relations disent que la somme des colonnes de la matrice $(x_i^s)_{1 \leq s \leq w,\, 1 \leq i \leq w}$ est nulle. Or le déterminant de cette matrice est $\prod_ix_i\prod_{i<j}(x_j - x_i)$ (Vandermonde), non nul puisque les $x_i$ sont non nuls et distincts. C'est une contradiction, donc $w \geq 5$. De plus, $g = X^8 + X^7 + X^6 + X^4 + 1$ est un mot du code de poids $5$ : $d = 5$. Le code corrige $\lfloor\frac{5 - 1}{2}\rfloor = 2$ erreurs.
 
-**(c)** Comme $c(\alpha) = c(\alpha^3) = 0$, $S_1 = \varepsilon(\alpha)$ et $S_3 = \varepsilon(\alpha^3)$ ne dépendent que de l'erreur.
+**Étape 3 : décodage (point c).** Comme $c(\alpha) = c(\alpha^3) = 0$, $S_1 = \varepsilon(\alpha)$ et $S_3 = \varepsilon(\alpha^3)$ ne dépendent que de l'erreur.
 • Aucune erreur : $S_1 = S_3 = 0$.
 • Une erreur en position $i$, avec $x = \alpha^i$ : $S_1 = x \neq 0$ et $S_3 = x^3 = S_1^3$.
 • Deux erreurs, avec $x \neq y$ : $S_1 = x + y \neq 0$. En caractéristique $2$, $(x + y)^3 = x^3 + y^3 + xy(x + y)$, donc $S_3 + S_1^3 = xy\,S_1$, qui n'est pas nul.
@@ -318,16 +537,20 @@ Le code $C$ émet moins de bits **et** se trompe moins souvent : la réponse est
 • **(b) Euclide étendu.** Avec $q_i$ le quotient de $r_{i-1}$ par $r_i$, les suites $(u_0, u_1) = (1, 0)$, $(v_0, v_1) = (0, 1)$, $u_{i+1} = u_{i-1} - q_iu_i$, $v_{i+1} = v_{i-1} - q_iv_i$ vérifient $r_i = au_i + bv_i$. Si $a \wedge b = 1$, on obtient l'inverse de $b$ modulo $a$ en même temps que le PGCD.
 • **(c) RSA.** Soit $p \neq q$ deux nombres premiers, $n = pq$, et $e, d \geq 1$ tels que $ed \equiv 1 \pmod{(p-1)(q-1)}$. Alors $m^{ed} \equiv m \pmod n$ pour tout $m \in \mathbb{Z}$.
 • **(d) Coût.** Pour $n$ de $N$ bits, le calcul de $d$ demande $O(N)$ divisions, et chaque chiffrement ou déchiffrement au plus $2N$ multiplications modulo $n$.`,
-        proof: r`**(a)** Notons $r_0 = a$, $r_1 = b$, et $r_{i-1} = q_ir_i + r_{i+1}$ avec $0 \leq r_{i+1} < r_i$, jusqu'à $r_n \geq 1$ et $r_{n+1} = 0$ : c'est l'algorithme avec $n$ divisions. Comme $r_{i-1} > r_i$ pour tout $i \in \{1, \dots, n\}$, chaque quotient $q_i$ est au moins $1$, donc
+        proof: r`:::idee
+Les restes de l'algorithme d'Euclide décroissent au moins aussi vite que la suite de Fibonacci lue à l'envers : le nombre de divisions est donc proportionnel au nombre de chiffres. Tous les calculs d'une clé se ramènent à cet algorithme et à l'exponentiation rapide.
+:::
+
+**Étape 1 : théorème de Lamé (point a).** Notons $r_0 = a$, $r_1 = b$, et $r_{i-1} = q_ir_i + r_{i+1}$ avec $0 \leq r_{i+1} < r_i$, jusqu'à $r_n \geq 1$ et $r_{n+1} = 0$ : c'est l'algorithme avec $n$ divisions. Comme $r_{i-1} > r_i$ pour tout $i \in \{1, \dots, n\}$, chaque quotient $q_i$ est au moins $1$, donc
 $$r_{i-1} \geq r_i + r_{i+1}.$$
 De plus, $r_n \geq 1 = F_2$ et $r_{n-1} \geq 2 = F_3$, car $r_{n-1} > r_n \geq 1$. Par récurrence descendante, $r_{n-k} \geq F_{k+2}$ pour $0 \leq k \leq n$. Pour $k = n - 1$, $b = r_1 \geq F_{n+1}$.
 Montrons que $F_{k+1} \geq \varphi^{k-1}$ pour $k \geq 1$ : $F_2 = 1 = \varphi^0$, $F_3 = 2 \geq \varphi$, et si l'inégalité est vraie aux rangs $k$ et $k + 1$, alors $F_{k+3} = F_{k+2} + F_{k+1} \geq \varphi^k + \varphi^{k-1} = \varphi^{k-1}(\varphi + 1) = \varphi^{k+1}$. Donc $b \geq \varphi^{n-1}$, et $n \leq 1 + \log_\varphi b$.
 
-**(b)** La relation est vraie pour $i = 0$ et $i = 1$. Si elle l'est aux rangs $i - 1$ et $i$, alors $r_{i+1} = r_{i-1} - q_ir_i = a(u_{i-1} - q_iu_i) + b(v_{i-1} - q_iv_i) = au_{i+1} + bv_{i+1}$. Si $a \wedge b = 1$, le dernier reste non nul est $r_n = 1$, donc $bv_n \equiv 1 \pmod a$.
+**Étape 2 : l'invariant d'Euclide étendu (point b).** La relation est vraie pour $i = 0$ et $i = 1$. Si elle l'est aux rangs $i - 1$ et $i$, alors $r_{i+1} = r_{i-1} - q_ir_i = a(u_{i-1} - q_iu_i) + b(v_{i-1} - q_iv_i) = au_{i+1} + bv_{i+1}$. Si $a \wedge b = 1$, le dernier reste non nul est $r_n = 1$, donc $bv_n \equiv 1 \pmod a$.
 
-**(c)** Écrivons $ed = 1 + k(p-1)(q-1)$ avec $k \in \mathbb{N}$. Si $p$ ne divise pas $m$, le petit théorème de Fermat donne $m^{p-1} \equiv 1 \pmod p$, donc $m^{ed} = m \cdot (m^{p-1})^{k(q-1)} \equiv m \pmod p$. Si $p$ divise $m$, les deux membres sont nuls modulo $p$, car $ed \geq 1$. Dans tous les cas, $p$ divise $m^{ed} - m$. De même, $q$ divise $m^{ed} - m$. Comme $p$ et $q$ sont premiers et distincts, $pq$ divise $m^{ed} - m$.
+**Étape 3 : le déchiffrement redonne le message (point c).** Écrivons $ed = 1 + k(p-1)(q-1)$ avec $k \in \mathbb{N}$. Si $p$ ne divise pas $m$, le petit théorème de Fermat donne $m^{p-1} \equiv 1 \pmod p$, donc $m^{ed} = m \cdot (m^{p-1})^{k(q-1)} \equiv m \pmod p$. Si $p$ divise $m$, les deux membres sont nuls modulo $p$, car $ed \geq 1$. Dans tous les cas, $p$ divise $m^{ed} - m$. De même, $q$ divise $m^{ed} - m$. Comme $p$ et $q$ sont premiers et distincts, $pq$ divise $m^{ed} - m$.
 
-**(d)** D'après (a), avec $b \leq 2^N$, le nombre de divisions est au plus $1 + \frac{N}{\log_2\varphi} \leq 1 + 1{,}45N$. L'exponentiation rapide d'exposant inférieur à $2^N$ fait au plus $N$ élévations au carré et $N$ autres produits. $\blacksquare$
+**Étape 4 : bilan des coûts (point d).** D'après (a), avec $b \leq 2^N$, le nombre de divisions est au plus $1 + \frac{N}{\log_2\varphi} \leq 1 + 1{,}45N$. L'exponentiation rapide d'exposant inférieur à $2^N$ fait au plus $N$ élévations au carré et $N$ autres produits. $\blacksquare$
 
 **Illustration.** On compte les opérations au lieu de mesurer un temps, qui dépendrait de la machine.@CODE@
 
@@ -414,6 +637,16 @@ La dernière colonne est l'ordre de grandeur du nombre de divisions nécessaires
       { q: r`Comment trouver un polynôme annulateur de $\sqrt 2 + \sqrt 3$ avec un résultant ?`, a: r`Le nombre $z = \sqrt 2 + \sqrt 3$ est tel que $Y^2 - 2$ et $(z - Y)^2 - 3$ aient la racine commune $\sqrt 2$. Donc $z$ est racine de $R(X) = \operatorname{Res}_Y(Y^2 - 2, (X - Y)^2 - 3) = X^4 - 10X^2 + 1$. La méthode est générale : elle montre que la somme de deux nombres algébriques est algébrique, et donne un polynôme explicite.` },
       { q: r`Pourquoi préfère-t-on parfois calculer un déterminant entier modulo plusieurs nombres premiers ?`, a: r`Le pivot sur $\mathbb{Q}$ fait apparaître des fractions énormes. Modulo $p$, toutes les opérations portent sur des nombres de taille fixe. L'inégalité de Hadamard fournit une borne $M$ sur $|\det A|$ : dès que le produit des nombres premiers choisis dépasse $2M$, le théorème chinois détermine le résultat. Les calculs modulo chaque nombre premier sont indépendants, donc parallélisables.` },
       { q: r`Quel est le lien entre l'interpolation de Lagrange et le théorème chinois ?`, a: r`C'est le même énoncé dans $\mathbb{Z}$ et dans $K[X]$ : pour des $x_i$ distincts, les $X - x_i$ sont premiers entre eux deux à deux, donc $K[X]/\prod(X - x_i) \cong \prod K[X]/(X - x_i) \cong K^n$, et l'isomorphisme est $P \mapsto (P(x_1), \dots, P(x_n))$. Interpoler, c'est calculer l'isomorphisme réciproque.` }
+    ],
+    recap: [
+      r`Trois questions : est-ce calculable, par quelle méthode, à quel coût (quelle opération, dans quel anneau) ?`,
+      r`Euclide étendu : invariant $r_i = au_i + bv_i$, au plus $1 + \log_\varphi b$ divisions. Exponentiation rapide : au plus $2\lfloor\log_2n\rfloor$ produits.`,
+      r`Produits : $O(n^2)$ scolaire, $O(n^{\log_23})$ Karatsuba, $O(n\log n)$ par transformée de Fourier rapide.`,
+      r`RSA : $n = pq$, $ed \equiv 1 \pmod{\varphi(n)}$, $m^{ed} \equiv m \pmod n$ pour tout $m$.`,
+      r`$\mathbb{F}_{p^n} = \mathbb{F}_p[X]/(P)$ avec $P$ irréductible de degré $n$ ; $\mathbb{F}_q^\times$ est cyclique. Ce n'est pas $\mathbb{Z}/p^n\mathbb{Z}$.`,
+      r`Code $[n, k, d]_q$ : corrige $\lfloor\frac{d-1}{2}\rfloor$ erreurs ; Singleton $k + d \leq n + 1$ ; $d$ se lit sur les colonnes de $H$.`,
+      r`Syndrome : $Hy^{\mathsf T}$ ne dépend que de l'erreur.`,
+      r`$\operatorname{Res}(A, B) = 0$ si et seulement s'il y a une racine commune dans une clôture algébrique. Surveiller les coefficients dominants.`
     ],
     flashcards: [
       { q: r`Coût de l'algorithme d'Euclide sur des entiers de $N$ bits ?`, a: r`$O(N)$ divisions (Lamé), et $O(N^2)$ opérations sur les bits au total.` },

@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/complementsSanteB.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _XDEC: 'Saisir la valeur exacte (nombre décimal), par exemple 0,35.',
 _xTS1esp(tier) {
@@ -303,7 +303,9 @@ Object.assign(DEDICATED, {
 });
 const fact = (n) => (n <= 1 ? 1 : n * fact(n - 1));
 const THEMES = {};
-const LYC_EXCLUDE = {};
+const LYC_EXCLUDE = {
+'pass-04': /dé équilibré|pièce|[Uu]rne|QCM|€|jeu |[Uu]sine|tireur|vente|[Rr]oue |colis/
+};
 const LYC_ONLY = {};
 function lyceeDraw(chapterId, t, lycee) {
     const L = window.MathsLyceeGenerators, theme = L && THEMES[chapterId];
@@ -367,4 +369,212 @@ Object.keys(SOURCES).forEach((id) => {
   });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["pass-04"] = "8df5da";
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const r = String.raw;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const melange = (list) => G.shuffle(list);
+const arr = (x, d = 0) => G.roundNum(Math.sign(x) * Math.round(Math.abs(x) * 10 ** d + 1e-7) / 10 ** d, 8);
+const nb = (v) => { const x = G.roundNum(v, 8), [e, f] = String(Math.abs(x)).split('.'); return (x < 0 ? '-' : '') + e.replace(/\B(?=(\d{3})+(?!\d))/g, '\\,') + (f ? `{,}${f}` : ''); };
+const txt = (x) => String(G.roundNum(x, 8)).replace('.', ',');
+const eg = (x, d = 2) => (Math.abs(arr(x, d) - x) < 1e-9 ? '= ' : r`\approx `) + nb(arr(x, d));
+const ARR = ['à l\'unité', 'au dixième', 'au centième', 'au millième'];
+const s = (n) => (n >= 2 ? 's' : '');
+const ex = (title, skill, statement, answer, hint1, hint2, solution, plus) => Object.assign({ type: 'exact', title, skill, statement, answer: typeof answer === 'number' ? txt(answer) : answer, placeholder: 'Un nombre', hint1, hint2, solution }, plus);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])(tier) : null);
+const P = (t, v, p) => ({ t, v, p });
+const Ct = (dire, juste, faux, p) => { const f = faux.filter((x) => x !== juste), v = !f.length || Math.random() < 0.5; return { t: dire(v ? juste : pick(f)), v, p }; };
+const C = (dire, juste, faux, p) => Ct(dire, nb(juste), faux.filter(Number.isFinite).map(nb), p);
+const juger = (titre, competence, sujet, faire, indice, indice2, n = 5) => {
+    let l, i = 0;
+    do l = melange(faire()).slice(0, n); while (++i < 60 && (!l.some((x) => x.v) || l.every((x) => x.v)));
+    return G._multiQuestion({ titre, competence, sujet, propositions: l, indice, indice2 });
+  };
+const travail = (o) => {
+    const calc = (err) => o.etapes.reduce((v, e, i) => v.concat(i === err ? e.faux(v) : e.juste(v)), []), fin = (err) => calc(err).pop();
+    const ks = o.etapes.map((e, i) => (e.faux ? i : -1)).filter((i) => i >= 0), utiles = ks.filter((i) => txt(fin(i)) !== txt(fin(-1)));
+    if (!utiles.length) o.corriger = false;
+    const k = pick(o.corriger ? utiles : ks);
+    const dits = calc(k), bons = calc(-1), der = bons[bons.length - 1];
+    return Object.assign({
+      type: 'exact', title: `${o.corriger ? 'Corriger' : 'Trouver'} l'erreur : ${o.sujet}`, skill: 'Repérer et corriger une erreur',
+      statement: `${o.intro}\n\n${o.etapes.map((e, i) => `**Ligne ${i + 1}** : ${e.dire(dits, i === k)}`).join('\n\n')}\n\n${o.corriger ? `Une des lignes est fausse. ${o.corriger}` : 'Une des lignes est fausse, et les suivantes utilisent son résultat. Quelle est la **première ligne fausse** ?\n\n*Écrire seulement son numéro.*'}`,
+      hint1: o.indice, hint2: o.indice2,
+      solution: `La première ligne fausse est la **ligne ${k + 1}**. ${o.etapes[k].pourquoi}\n\n**Calcul corrigé.**\n\n${o.etapes.map((e, i) => `• ${e.dire(bons, false)}`).join('\n\n')}${o.controle ? `\n\n**Contrôle.** ${o.controle}` : ''}`
+    }, o.corriger ? { answer: txt(der), placeholder: 'Le résultat juste' } : { answer: String(k + 1), acceptedAnswers: [`ligne ${k + 1}`], placeholder: 'Numéro de la ligne' });
+  };
+const R1 = (v) => Math.round(v * 10) / 10;
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLEU = 'var(--fig-bleu, #2563eb)', ROUGE = 'var(--fig-rouge, #dc2626)';
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="width:100%; max-width:${w}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, t, o = {}) => `<text x="${R1(x)}" y="${R1(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 13}" fill="${o.c || INK}">${t}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R1(x1)}" y1="${R1(y1)}" x2="${R1(x2)}" y2="${R1(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 1.5}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const dec = (v) => String(G.roundNum(v, 6)).replace('.', ',');
+const clair = (x, d) => Math.abs(Math.abs(x) * 10 ** d % 1 - 0.5) > 0.03;
+const calc = (d) => `\n\n*Calculatrice utile. Arrondir ${ARR[d]}.*`;
+const tableau = (a, la, b, lb) => `| ${la} | ${a.map((x) => `$${x}$`).join(' | ')} |\n|${' --- |'.repeat(a.length + 1)}\n| ${lb} | ${b.map((x) => `$${x}$`).join(' | ')} |`;
+const comb = (n, k) => { let x = 1; for (let i = 1; i <= k; i++) x = x * (n - k + i) / i; return Math.round(x); };
+const bin = (n, p, k) => comb(n, k) * p ** k * (1 - p) ** (n - k);
+const pgcd = (a, b) => (b ? pgcd(b, a % b) : a);
+const frac = (a, b) => { const d = pgcd(a, b); return { t: `${a / d}/${b / d}`, l: `\\dfrac{${a / d}}{${b / d}}` }; };
+const FI = '\n\n*Donner une fraction irréductible.*';
+const poi = (l, k) => { let x = Math.exp(-l); for (let i = 1; i <= k; i++) x *= l / i; return x; };
+const CP = ['appels reçus par le SAMU', 'admissions aux urgences', 'demandes d\'analyses urgentes', 'arrivées d\'ambulances'];
+const autreDuree = () => {
+    let l, d, e, v; const [u, U] = pick([['minutes', 60], ['heures', 24]]); do { l = rnd(2, 30); d = pick(U === 60 ? [10, 15, 20, 30, 45, 90, 120] : [2, 4, 6, 8, 12, 36, 48]); v = l * d / U; } while (arr(v, 2) !== G.roundNum(v, 8));
+    e = U === 60 ? 'par heure' : 'par jour';
+    return ex('Paramètre pour une autre durée', 'Adapter le paramètre d\'une loi de Poisson', `Le nombre d'événements (${pick(CP)}) suit une loi de Poisson, avec en moyenne $${l}$ événements ${e}, à un rythme constant.\n\n**Quel est le paramètre de la loi suivie par le nombre d'événements en $${d}$ ${u} ?**`, v,
+      'Convertis d\'abord la durée dans l\'unité du rythme.', 'Le paramètre est proportionnel à la durée d\'observation.',
+      `$${d}$ ${u} représentent $\\dfrac{${d}}{${U}}$ de ${U === 60 ? 'l\'heure' : 'la journée'}.\n\n$\\lambda = ${l} \\times \\dfrac{${d}}{${U}} = ${nb(v)}$.\n\nC'est aussi le nombre moyen d'événements attendus pendant cette durée. Il n'a pas à être entier.`);
+  };
+const ecartBin = () => {
+    const [n, p] = pick([[100, 0.5], [100, 0.1], [100, 0.2], [400, 0.5], [400, 0.1], [400, 0.2], [900, 0.1], [225, 0.2], [225, 0.36], [25, 0.2], [25, 0.36], [75, 0.25], [48, 0.25], [300, 0.25], [150, 0.4], [600, 0.4], [96, 0.4], [54, 1 / 3], [84, 0.3], [100, 0.9], [100, 0.8], [64, 0.5], [36, 0.5]]), v = n * p * (1 - p), sg = Math.sqrt(v), P0 = p === 1 / 3 ? '\\dfrac{1}{3}' : nb(p), Q0 = p === 1 / 3 ? '\\dfrac{2}{3}' : nb(arr(1 - p, 4));
+    if (arr(sg, 2) !== G.roundNum(sg, 7)) return ecartBin();
+    return ex('Écart type d\'une loi binomiale', 'Calculer un écart type', `Chacun des $${n}$ patients d'un groupe présente un effet indésirable avec la probabilité $${P0}$, indépendamment des autres. $X$ est le nombre de patients concernés.\n\n**Quel est l'écart type de $X$ ?**`, sg,
+      'Commence par la variance.', '$V(X) = np(1 - p)$, puis $\\sigma = \\sqrt{V(X)}$.',
+      `$V(X) = ${n} \\times ${P0} \\times ${Q0} = ${nb(arr(v, 6))}$.\n\n$\\sigma(X) = \\sqrt{${nb(arr(v, 6))}} = ${nb(arr(sg, 6))}$ patients.\n\nL'écart type est dans la même unité que $X$ ; il indique la fluctuation habituelle autour de la moyenne $${nb(arr(n * p, 6))}$.`);
+  };
+const varCombi = () => {
+    const a = pick([1, 1, 2, 3]), b = pick([1, 2, 3]), m = Math.random() < 0.6, x = rnd(1, 9), y = rnd(1, 9), k = (c) => (c === 1 ? '' : c), v = a * a * x + b * b * y, z = `${k(a)}X ${m ? '-' : '+'} ${k(b)}Y`;
+    const ca = (c, w) => (c === 1 ? `${w}` : `${c}^{2} \\times ${w}`);
+    return ex('Variance d\'une combinaison', 'Appliquer les règles sur les variances', `Deux mesures $X$ et $Y$ sont **indépendantes**, avec $V(X) = ${x}$ et $V(Y) = ${y}$.\n\n**Calcule $V(${z})$.**`, v,
+      'Un coefficient devant une variable agit sur la variance par son carré.', `$V(aX + bY) = a^{2}V(X) + b^{2}V(Y)$ quand $X$ et $Y$ sont indépendantes, quel que soit le signe de $b$.`,
+      `$V(${z}) = ${ca(a, 'V(X)')} + ${ca(b, 'V(Y)')} = ${ca(a, x)} + ${ca(b, y)} = ${v}$.\n\n${m ? 'Soustraire deux mesures incertaines additionne leurs variances : une variance ne se retranche jamais ici.' : 'Les variances s\'additionnent parce que les variables sont indépendantes.'}`);
+  };
+const espTableau = () => {
+    const n = rnd(3, 4), x = Array.from({ length: n + 1 }, (_, i) => i), c = x.map(() => rnd(1, 9)), s = c.reduce((a, b) => a + b, 0), p = c.map((y) => Math.round(y / s * 20) / 20), d = arr(1 - p.reduce((a, b) => a + b, 0), 2); p[0] = arr(p[0] + d, 2);
+    if (p.some((y) => y <= 0)) return espTableau();
+    const j = rnd(1, n), E = arr(x.reduce((a, y, i) => a + y * p[i], 0), 4), E2 = x.reduce((a, y, i) => a + y * y * p[i], 0), V = arr(E2 - E * E, 6), va = Math.random() < 0.5, [o, w] = pick([['le nombre de crises de migraine par semaine', 'crises'], ['le nombre de réveils nocturnes', 'réveils'], ['le nombre de prises oubliées par semaine', 'oublis']]);
+    const T0 = tableau(x, '$k$', p.map((y, i) => (i === j ? 'q' : nb(y))), '$P(X = k)$'), sm = (f) => x.filter((y) => y > 0).map((y) => f(y, p[y])).join(' + ');
+    const deb = `$q = 1 - (${p.filter((y, i) => i !== j).map(nb).join(' + ')}) = ${nb(p[j])}$.\n\n$E(X) = ${sm((y, z) => `${y} \\times ${nb(z)}`)} = ${nb(E)}$ (le terme $k = 0$ ne compte pas).`;
+    if (va) return ex('Loi donnée par un tableau : variance', 'Calculer une variance', `$X$ est ${o} d'un patient. Sa loi est donnée par le tableau, où $q$ est à déterminer.\n\n${T0}\n\n**Calcule la variance de $X$.**\n\n*Calculatrice utile. Donner la valeur exacte.*`, V, 'Trouve d\'abord $q$, puis l\'espérance.', 'La somme des probabilités vaut $1$. Ensuite, $V(X) = E(X^{2}) - E(X)^{2}$.',
+      `${deb}\n\n$E(X^{2}) = ${sm((y, z) => `${y}^{2} \\times ${nb(z)}`.replace('1^{2} \\times ', '1 \\times '))} = ${nb(arr(E2, 4))}$.\n\n$V(X) = ${nb(arr(E2, 4))} - ${nb(E)}^{2} = ${nb(V)}$.\n\nAttention : $E(X^{2})$ n'est pas égale à $E(X)^{2}$.`);
+    return ex('Loi donnée par un tableau : espérance', 'Calculer une espérance', `$X$ est ${o} d'un patient. Sa loi est donnée par le tableau, où $q$ est à déterminer.\n\n${T0}\n\n**Calcule l'espérance de $X$.**`, E, 'Trouve d\'abord $q$.', 'La somme des probabilités vaut $1$, et $E(X) = \\sum k\\,P(X = k)$.', `${deb}\n\nSur un grand nombre de patients, on attend en moyenne $${nb(E)}$ ${w} par patient.`);
+  };
+const jugerBin = () => {
+    let n, p, q0; do { n = pick([4, 5, 6, 8, 10]); p = pick([0.1, 0.2, 0.3, 0.4]); q0 = (1 - p) ** n; } while (!clair(q0, 2) || !clair(1 - q0, 2) || !clair(bin(n, p, 1), 2) || !clair(bin(n, p, 2), 2));
+    const q = arr(1 - p, 2), k = 2;
+    return juger('Loi binomiale : juger des affirmations', 'Exploiter une loi binomiale', `Un traitement provoque des nausées chez $${nb(100 * p)}$ % des patients. On l'administre à $${n}$ patients, indépendants les uns des autres. $X$ est le nombre de patients qui ont des nausées. Les valeurs approchées sont données au centième. Calculatrice utile.`,
+      () => [
+        C((y) => `$P(X = 0) \\approx ${y}$`, arr(q0, 2), [arr(p ** n, 2), arr(1 - n * p, 2)].filter((y) => y > 0), `$${nb(q)}^{${n}} \\approx ${nb(arr(q0, 2))}$ : aucun des $${n}$ patients n'a de nausées.`),
+        C((y) => `La probabilité qu'au moins un patient ait des nausées est d'environ $${y}$.`, arr(1 - q0, 2), [arr(Math.min(n * p, 1), 2), p], `$1 - ${nb(q)}^{${n}} \\approx ${nb(arr(1 - q0, 2))}$. Additionner $${n}$ fois $${nb(p)}$ compterait plusieurs fois les mêmes cas.`),
+        C((y) => `$P(X = ${k}) \\approx ${y}$`, arr(bin(n, p, k), 2), [arr(p * p, 2), arr(p ** k * q ** (n - k), 2)].filter((y) => y > 0), `$\\dbinom{${n}}{${k}} \\times ${nb(p)}^{${k}} \\times ${nb(q)}^{${n - k}} \\approx ${nb(arr(bin(n, p, k), 2))}$.`),
+        C((y) => `$E(X) = ${y}$`, arr(n * p, 4), [arr(n * p * q, 4), Math.round(n * p) + 1], `$np = ${n} \\times ${nb(p)} = ${nb(arr(n * p, 4))}$.`),
+        C((y) => `$V(X) = ${y}$`, arr(n * p * q, 4), [arr(n * p, 4), arr(p * q, 4)], `$np(1 - p) = ${n} \\times ${nb(p)} \\times ${nb(q)} = ${nb(arr(n * p * q, 4))}$.`),
+        P('Si les patients étaient tous de la même famille, le modèle binomial resterait valable à coup sûr.', false, 'Des patients apparentés peuvent réagir de façon semblable : l\'indépendance ne serait plus assurée.')
+      ], 'Repère $n$, $p$ et ce qu\'est un succès ; un succès n\'est pas forcément une bonne nouvelle.', '$P(X = k) = \\dbinom{n}{k}p^{k}(1 - p)^{n - k}$, $E(X) = np$, $V(X) = np(1 - p)$.');
+  };
+const batonsLoi = (p) => {
+    const ym = Math.ceil((Math.max(...p) + 0.02) * 20) / 20, py = ym > 0.3 ? 0.1 : 0.05, w = 440, h = 270, X = (k) => 70 + k * 350 / (p.length - 1 || 1), Y = (y) => 225 - y / ym * 185; let b = '';
+    for (let y = 0; y <= ym + 1e-9; y += py) b += L(45, Y(y), 430, Y(y), { c: SOFT, w: 0.5 }) + T(40, Y(y) + 4.5, dec(y), { c: SOFT, a: 'end' });
+    p.forEach((y, k) => { b += L(X(k), Y(0), X(k), Y(y), { c: BLEU, w: 9 }) + T(X(k), Y(y) - 6, dec(y), { s: 12 }) + T(X(k), 243, String(k)); });
+    return svg(w, h, `Diagramme en bâtons de la loi de X. ${p.map((y, k) => `P(X = ${k}) = ${dec(y)}`).join(' ; ')}.`, b + L(45, 225, 430, 225) + T(430, 262, 'k', { a: 'end' }));
+  };
+const lireLoi = () => {
+    let p; do { const n = rnd(5, 6), c = Array.from({ length: n + 1 }, (_, i) => bin(n, rnd(25, 55) / 100, i)), s = c.reduce((a, b) => a + b, 0); p = c.map((x) => Math.max(0.01, arr(x / s, 2))); p[2] = arr(p[2] + 1 - p.reduce((a, b) => a + b, 0), 2); } while (p[2] < 0.1);
+    const n = p.length - 1, som = (a, b) => p.slice(a, b + 1).map(nb).join(' + '), k = rnd(1, n - 2), l = rnd(k + 1, n - 1), [d, a, b] = pick([[`P(X \\geq ${k + 1})`, k + 1, n], [`P(X > ${k})`, k + 1, n], [`P(X < ${k + 1})`, 0, k], [`P(X \\leq ${k})`, 0, k], [`P(${k} \\leq X \\leq ${l})`, k, l], [`P(${k} < X \\leq ${l})`, k + 1, l]]);
+    const v = arr(p.slice(a, b + 1).reduce((x, y) => x + y, 0), 2);
+    return ex('Lire une loi sur un diagramme en bâtons', 'Calculer une probabilité cumulée', `$X$ est le nombre de lits libres un matin donné dans un service.${batonsLoi(p)}**Calcule $${d}$.**`, v,
+      'Repère les valeurs de $k$ concernées : la borne est-elle comprise ?', '« $\\geq$ » et « $\\leq$ » comprennent la borne ; « $<$ » et « $>$ » l\'excluent.',
+      `Valeurs concernées : ${a === b ? `$${a}$ seulement` : `de $${a}$ à $${b}$`}.\n\n$${d} = ${som(a, b)}${a === b ? '' : ` = ${nb(v)}`}$.\n\nPour une variable à valeurs entières, oublier ou ajouter une borne change le résultat.`);
+  };
+const poissonAuMoins = () => {
+    let l, d, m, v; do { l = pick([0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.2, 1.5]); d = rnd(2, 5); m = arr(l * d, 4); v = 1 - Math.exp(-m); } while (!clair(v, 2) || v > 0.985);
+    return ex('Au moins un événement, sur une autre durée', 'Combiner changement de durée et événement contraire', `Dans un hôpital, on enregistre en moyenne $${nb(l)}$ infections graves par semaine. Le nombre de cas suit une loi de Poisson.\n\n**Quelle est la probabilité d'observer au moins un cas en $${d}$ semaines ?**\n\n*Calculatrice utile. Arrondir au centième.*`, arr(v, 2),
+      `Quel est le nombre moyen de cas en $${d}$ semaines ?`, 'Passe par le contraire : $P(X \\geq 1) = 1 - P(X = 0) = 1 - e^{-\\lambda}$.',
+      `En $${d}$ semaines : $\\lambda = ${d} \\times ${nb(l)} = ${nb(m)}$.\n\n$P(X = 0) = e^{-${nb(m)}} \\approx ${nb(arr(Math.exp(-m), 3))}$.\n\n$P(X \\geq 1) \\approx 1 - ${nb(arr(Math.exp(-m), 3))}$, soit environ $${nb(arr(v, 2))}$.\n\nUne série sans aucun cas n'est donc pas une preuve que le risque a disparu.`);
+  };
+const jugerPoisson = () => {
+    let l, a, b; do { l = pick([1, 2, 3, 4]); a = Math.exp(-l); b = a * l; } while (!clair(a, 3) || !clair(b, 3));
+    const l2 = 2 * l, d3 = (x) => arr(x, 3);
+    return juger('Loi de Poisson : juger des affirmations', 'Exploiter une loi de Poisson', `Un service reçoit en moyenne $${l}$ urgence${l > 1 ? 's' : ''} par heure. Le nombre $X$ d'urgences en une heure suit une loi de Poisson ; les urgences arrivent indépendamment, à un rythme constant. Calculatrice utile.`,
+      () => [
+        C((y) => `$P(X = 0) \\approx ${y}$`, d3(a), [d3(1 / (l + 1)), d3(1 - a)], `$e^{-${l}} \\approx ${nb(d3(a))}$.`),
+        C((y) => `$P(X \\leq 1) \\approx ${y}$`, arr(a + b, 2), [arr(b, 2), arr(1 - a, 2)].filter((y) => y !== arr(a + b, 2)), `$e^{-${l}} + ${l}\\,e^{-${l}} = ${l + 1}\\,e^{-${l}} \\approx ${nb(arr(a + b, 2))}$.`.replace('+ 1\\,e', '+ e')),
+        C((y) => `L'écart type de $X$ est d'environ $${y}$.`, arr(Math.sqrt(l), 2), [l * l, l / 2, l === 1 ? 2 : l], `La variance vaut $${l}$, donc l'écart type vaut $\\sqrt{${l}} ${eg(Math.sqrt(l), 2)}$.`),
+        C((y) => `Le nombre d'urgences en deux heures suit une loi de Poisson de paramètre $${y}$.`, l2, [l, l * l === l2 ? l + 3 : l * l], `Le paramètre est proportionnel à la durée : $2 \\times ${l} = ${l2}$.`),
+        P('La probabilité de n\'avoir aucune urgence en deux heures est le carré de celle de n\'en avoir aucune en une heure.', true, `$e^{-${l2}} = \\left(e^{-${l}}\\right)^{2}$ : les deux heures sont indépendantes.`),
+        P('Après une heure sans urgence, l\'heure suivante sera probablement plus chargée que d\'habitude.', false, 'Les arrivées sont indépendantes : l\'heure passée ne change rien à la loi de l\'heure suivante.'),
+        P('$X$ ne peut pas dépasser $24$.', false, 'Une variable de Poisson n\'a pas de valeur maximale ; les grandes valeurs sont seulement très peu probables.')
+      ].filter((x) => clair(a + b, 2) || !/leq 1/.test(x.t)), 'Le paramètre se lit directement dans l\'énoncé.', '$P(X = k) = e^{-\\lambda}\\dfrac{\\lambda^{k}}{k!}$ ; $E(X) = V(X) = \\lambda$.');
+  };
+const choisirLoi = () => juger('Choisir une loi : juger des modélisations', 'Vérifier les hypothèses d\'un modèle', 'Un étudiant propose une loi pour modéliser plusieurs situations.',
+    () => [
+      P('Nombre de garçons parmi $6$ naissances sans jumeaux : loi binomiale de paramètres $6$ et $0{,}51$ environ.', true, 'Six épreuves indépendantes, deux issues, la même probabilité à chaque fois.'),
+      P('Nombre d\'appels reçus par un centre antipoison entre $14$ h et $15$ h, à rythme constant : loi de Poisson.', true, 'On compte des événements indépendants sur une durée, sans nombre maximal d\'essais.'),
+      P('Nombre de désintégrations détectées en une seconde dans un échantillon de longue demi-vie : loi de Poisson.', true, 'Les noyaux sont très nombreux et chacun a une très faible probabilité de se désintégrer.'),
+      P('Nombre de patients guéris parmi $40$ patients tirés au sort et indépendants, tous traités de la même façon : loi binomiale.', true, 'Le nombre d\'essais est fixé, et chaque patient a la même probabilité de guérir.'),
+      P('Nombre de mutations dans un long brin d\'ADN, chaque base ayant une très faible probabilité de muter indépendamment : loi de Poisson en bonne approximation.', true, '$n$ est très grand, $p$ très petit et $np$ modéré.'),
+      P('Nombre de malades parmi les $4$ membres d\'une famille, pour une grippe très contagieuse : loi binomiale.', false, 'Les membres d\'une famille se contaminent : les épreuves ne sont pas indépendantes.'),
+      P('Nombre de femmes parmi $5$ dossiers tirés sans remise dans une pile de $12$ : loi binomiale.', false, 'Sans remise dans une petite pile, la probabilité change à chaque tirage.'),
+      P('Nombre d\'examens à faire jusqu\'au premier résultat positif : loi binomiale.', false, 'Le nombre d\'épreuves n\'est pas fixé à l\'avance.'),
+      P('Nombre de patients présentant un effet indésirable parmi $20$, avec une probabilité de $0{,}4$ : loi de Poisson de paramètre $8$ en bonne approximation.', false, 'L\'effet n\'est pas rare : la variance binomiale est $4{,}8$, loin de $8$.'),
+      P('Nombre d\'admissions par heure aux urgences sur toute une journée, nuit comprise : même loi de Poisson à chaque heure.', false, 'Le rythme change entre le jour et la nuit : le paramètre n\'est pas constant.'),
+      P('Concentration de fer dans le sang d\'un patient : loi binomiale.', false, 'C\'est une grandeur continue, pas un nombre de succès.')
+    ], 'Pour chaque cas : le nombre d\'essais est-il fixé ? Les essais sont-ils indépendants ? La probabilité est-elle la même ?', 'Binomiale : $n$ essais identiques et indépendants. Poisson : événements rares et indépendants, à rythme constant.');
+const chaineSigma = () => {
+    const [x, y] = pick([[3, 4], [5, 12], [8, 6], [6, 8], [9, 12], [12, 5], [8, 15], [4, 3], [1.5, 2], [2.4, 1.8]]), S = Math.sqrt(x * x + y * y), a = nb(x), b = nb(y);
+    return travail({
+      sujet: 'écart type d\'une somme', corriger: Math.random() < 0.5 && '**Quel est le bon écart type du total ?**',
+      intro: `La durée d'une opération se décompose en deux phases indépendantes, d'écarts types $${a}$ min et $${b}$ min. On cherche l'écart type de la durée totale.`,
+      etapes: [
+        { juste: () => arr(x * x, 4), faux: () => arr(2 * x, 4), dire: (v, f) => (f ? `variance de la première phase : $2 \\times ${a} = ${nb(v[0])}$` : `variance de la première phase : $${a}^{2} = ${nb(v[0])}$`), pourquoi: 'La variance est le **carré** de l\'écart type, pas son double.' },
+        { juste: () => arr(y * y, 4), dire: (v) => `variance de la seconde phase : $${b}^{2} = ${nb(v[1])}$` },
+        { juste: (v) => arr(v[0] + v[1], 4), faux: (v) => arr((v[0] + v[1]) / 2, 4), dire: (v, f) => (f ? `variance du total : $(${nb(v[0])} + ${nb(v[1])}) \\div 2 = ${nb(v[2])}$` : `variance du total : $${nb(v[0])} + ${nb(v[1])} = ${nb(v[2])}$`), pourquoi: 'Pour deux variables indépendantes, les variances **s\'additionnent** : on n\'en fait pas la moyenne.' },
+        { juste: (v) => arr(Math.sqrt(v[2]), 2), faux: (v) => v[2], dire: (v, f) => (f ? `écart type du total : $${nb(v[3])}$` : `écart type du total : $\\sqrt{${nb(v[2])}} ${eg(Math.sqrt(v[2]), 2)}$`), pourquoi: 'Ce nombre est une variance, en minutes au carré. Il reste à prendre la racine carrée.' }
+      ],
+      indice: 'Vérifie à chaque ligne s\'il s\'agit d\'une variance ou d\'un écart type.', indice2: '$V(X + Y) = V(X) + V(Y)$ pour des variables indépendantes ; $\\sigma = \\sqrt{V}$.',
+      controle: `L'écart type du total, $${nb(S)}$ min, est plus petit que la somme $${nb(arr(x + y, 4))}$ min : les écarts se compensent en partie.`
+    });
+  };
+const suivant = () => {
+    let l, k, a, v; do { l = pick([1.5, 2, 2.5, 3, 4, 5, 6]); k = rnd(1, 5); a = arr(poi(l, k), 4); v = a * l / (k + 1); } while (!clair(v, 3) || arr(v, 3) !== arr(poi(l, k + 1), 3) || v < 0.02);
+    return ex('D\'une probabilité de Poisson à la suivante', 'Exploiter la formule de la loi de Poisson', `$X$ suit une loi de Poisson de paramètre $${nb(l)}$. On a déjà calculé $P(X = ${k}) \\approx ${nb(a)}$.\n\n**Déduis-en $P(X = ${k + 1})$ avec une seule multiplication et une seule division.**${calc(3)}`, arr(v, 3),
+      `Écris les deux formules et forme le quotient $\\dfrac{P(X = ${k + 1})}{P(X = ${k})}$.`, `$${k + 1}! = ${k + 1} \\times ${k}!$ et $\\lambda^{${k + 1}} = \\lambda \\times \\lambda^{${k}}$ : le quotient vaut $\\dfrac{\\lambda}{${k + 1}}$.`,
+      `$\\dfrac{P(X = ${k + 1})}{P(X = ${k})} = \\dfrac{\\lambda}{${k + 1}} = \\dfrac{${nb(l)}}{${k + 1}}$.\n\n$P(X = ${k + 1}) \\approx ${nb(a)} \\times ${nb(l)} \\div ${k + 1} \\approx ${nb(arr(v, 3))}$.\n\nLes probabilités augmentent tant que $k + 1 < \\lambda$, puis diminuent : la loi est concentrée autour de $\\lambda$.`);
+  };
+const jugerApprox = () => {
+    const [n, p] = pick([[200, 0.01], [500, 0.002], [1000, 0.003], [400, 0.005], [150, 0.02], [250, 0.01], [100, 0.03]]), l = arr(n * p, 4), a = Math.exp(-l), v2 = arr(n * p * (1 - p), 4), t = 1 - a - l * a;
+    if (!clair(a, 3) || !clair(1 - a, 2) || !clair(t, 2)) return jugerApprox();
+    return juger('Approcher une loi : juger des affirmations', 'Justifier une approximation', `Un effet indésirable touche un patient traité avec la probabilité $${nb(p)}$. On traite $${nb(n)}$ patients, indépendants les uns des autres. $X$ est le nombre de patients touchés. Calculatrice utile.`,
+      () => [
+        P('La loi exacte de $X$ est une loi binomiale.', true, `$${nb(n)}$ épreuves indépendantes, de même probabilité $${nb(p)}$.`),
+        C((y) => `$X$ peut être approchée par une loi de Poisson de paramètre $${y}$.`, l, [p, v2 === l ? 1 : arr(l * 10, 4)], `$n$ est grand et $p$ petit : on garde la même moyenne, $np = ${nb(l)}$.`),
+        C((y) => `Avec l'approximation, $P(X = 0) \\approx ${y}$.`, arr(a, 3), [arr(l * a, 3) === arr(a, 3) ? arr(1 - a, 3) : arr(l * a, 3), arr(1 - a, 3)], `$e^{-${nb(l)}} \\approx ${nb(arr(a, 3))}$.`),
+        C((y) => `Avec l'approximation, la probabilité d'au moins deux patients touchés est d'environ $${y}$.`, arr(t, 2), [arr(1 - a, 2), arr(l * l / 2 * a, 2)], `$1 - e^{-${nb(l)}} - ${l === 1 ? '' : `${nb(l)}\\,`}e^{-${nb(l)}} \\approx ${nb(arr(t, 2))}$.`),
+        P('L\'approximation serait meilleure si l\'effet touchait un patient sur deux.', false, 'Elle demande un événement rare. Avec $p = 0{,}5$, la variance $np(1 - p)$ serait très différente de $np$.'),
+        P(`La variance exacte de $X$ est légèrement inférieure à $${nb(l)}$.`, true, `$np(1 - p) = ${nb(l)} \\times ${nb(arr(1 - p, 4))} = ${nb(v2)}$.`),
+        P(`Si l'on n'observe aucun effet sur $${nb(n)}$ patients, on peut affirmer que le traitement n'en provoque jamais.`, false, `Même avec ce risque, on n'observerait rien avec une probabilité d'environ $${nb(arr(a, 2))}$.`)
+      ], 'Compare $n$ et $p$ : beaucoup d\'essais, événement rare ?', 'Si $n$ est grand et $p$ petit, $\\mathcal{B}(n ; p)$ est proche de $\\mathcal{P}(np)$.');
+  };
+const lambdaP0 = () => {
+    let p, l, v; do { p = pick([5, 10, 15, 20, 25, 30, 40, 50, 60]); l = -Math.log(p / 100); v = p / 100 * l; } while (!clair(v, 2) || !clair(l, 2));
+    const a = Math.random() < 0.5;
+    return ex(a ? 'Du nombre de jours sans admission à la moyenne' : 'Un seul événement, sans connaître la moyenne', 'Retrouver un paramètre', `Le nombre quotidien d'admissions pour ${pick(['traumatisme crânien', 'intoxication', 'brûlure grave'])} suit une loi de Poisson. Il n'y a aucune admission $${p}$ % des jours.\n\n**${a ? 'Quel est le nombre moyen d\'admissions par jour ?' : 'Quelle est la probabilité d\'avoir exactement une admission un jour donné ?'}**\n\n*Calculatrice utile. Arrondir au centième.*`, a ? arr(l, 2) : arr(v, 2),
+      'Le pourcentage donné est la probabilité d\'une valeur particulière de $X$.', 'Résous $e^{-\\lambda} = P(X = 0)$ avec le logarithme népérien.',
+      `$P(X = 0) = e^{-\\lambda} = ${nb(p / 100)}$, donc $\\lambda = -\\ln(${nb(p / 100)}) ${eg(l, 3)}$.\n\n${a ? `Le nombre moyen d'admissions par jour est d'environ $${nb(arr(l, 2))}$.` : `$P(X = 1) = \\lambda e^{-\\lambda} \\approx ${nb(arr(l, 3))} \\times ${nb(p / 100)}$, soit environ $${nb(arr(v, 2))}$.`}\n\nUne seule fréquence suffit pour connaître toute la loi, parce qu'elle n'a qu'un paramètre.`);
+  };
+const deuxSources = () => {
+    const a = rnd(1, 6), b = rnd(1, 6), n = rnd(2, 4), f = frac(a ** n, (a + b) ** n), k = Math.random() < 0.5, g = frac(n * a * b ** (n - 1), (a + b) ** n);
+    if (a === b || pgcd(a, b) > 1) return deuxSources();
+    return ex(k ? 'Origine d\'un appel parmi plusieurs' : 'Origine commune de plusieurs appels', 'Conditionner par un total', `Un centre reçoit, par heure, en moyenne $${a}$ appel${a > 1 ? 's' : ''} du secteur Nord et $${b}$ du secteur Sud. Les deux nombres suivent des lois de Poisson indépendantes. Il a reçu exactement $${n}$ appels en une heure.\n\n**Quelle est la probabilité que ${k ? 'l\'un d\'eux exactement vienne' : 'tous viennent'} du secteur Nord ?**${FI}`, k ? g.t : f.t,
+      'Sachant qu\'un appel a eu lieu, quelle est la probabilité qu\'il vienne du Nord ?', `Chaque appel vient du Nord avec la probabilité $\\dfrac{${a}}{${a + b}}$, indépendamment des autres : une loi binomiale apparaît.`,
+      `Le total suit une loi de Poisson de paramètre $${a} + ${b} = ${a + b}$.\n\nChaque appel vient du Nord avec la probabilité $\\dfrac{${a}}{${a + b}}$. Sachant qu'il y a $${n}$ appels, le nombre d'appels du Nord suit donc une loi binomiale de paramètres $${n}$ et $\\dfrac{${a}}{${a + b}}$.\n\n${k ? `$\\dbinom{${n}}{1} \\times \\dfrac{${a}}{${a + b}} \\times ${n === 2 ? `\\dfrac{${b}}{${a + b}}` : `\\left(\\dfrac{${b}}{${a + b}}\\right)^{${n - 1}}`} = ${g.l}$.` : `$\\left(\\dfrac{${a}}{${a + b}}\\right)^{${n}} = ${f.l}$.`}\n\nLe même raisonnement sert à attribuer des événements à deux sources, par exemple des désintégrations à deux isotopes.`, { placeholder: 'a/b' });
+  };
+const ordreEsp = () => (Math.random() < 0.5 ? G._orderQuestion({
+    titre: 'Démontrer l\'espérance d\'une loi de Poisson', competence: 'Ordonner une démonstration', sujet: '$X$ suit une loi de Poisson de paramètre $\\lambda$. On veut démontrer que $E(X) = \\lambda$.',
+    etapes: ['Par définition, $E(X) = \\displaystyle\\sum_{k \\geq 0} k\\,e^{-\\lambda}\\dfrac{\\lambda^{k}}{k!}$, et le terme $k = 0$ est nul.', 'Pour $k \\geq 1$, on simplifie $\\dfrac{k}{k!} = \\dfrac{1}{(k-1)!}$ : $E(X) = e^{-\\lambda}\\displaystyle\\sum_{k \\geq 1} \\dfrac{\\lambda^{k}}{(k-1)!}$.', 'On met un facteur $\\lambda$ devant la somme et on pose $j = k - 1$ : $E(X) = \\lambda e^{-\\lambda}\\displaystyle\\sum_{j \\geq 0} \\dfrac{\\lambda^{j}}{j!}$.', 'La somme restante vaut $e^{\\lambda}$, donc $E(X) = \\lambda e^{-\\lambda} e^{\\lambda} = \\lambda$.'],
+    retenir: 'La même méthode, appliquée à $k(k-1)$, donne $V(X) = \\lambda$.', indice: 'La simplification de la factorielle vient avant le changement d\'indice.'
+  }) : G._orderQuestion({
+    titre: 'Démontrer la variance d\'une loi binomiale', competence: 'Ordonner une démonstration', sujet: '$X$ compte les succès dans $n$ épreuves indépendantes de probabilité $p$. On veut démontrer que $V(X) = np(1 - p)$.',
+    etapes: ['On écrit $X = X_1 + \\dots + X_n$, où $X_i$ vaut $1$ si l\'épreuve $i$ est un succès et $0$ sinon.', 'Pour une seule épreuve, $E(X_i) = p$ ; comme $X_i^{2} = X_i$, on a aussi $E(X_i^{2}) = p$.', 'On en déduit la variance d\'une épreuve : $V(X_i) = p - p^{2} = p(1 - p)$.', 'Les épreuves sont indépendantes : les $n$ variances s\'additionnent, d\'où $V(X) = np(1 - p)$.'],
+    retenir: 'L\'espérance s\'additionne toujours ; la variance, seulement grâce à l\'indépendance.', indice: 'On décompose d\'abord $X$ en une somme.'
+  }));
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+'complement_pass-04'(tier) {
+      return tire(tier, { 1: [autreDuree, ecartBin, varCombi], 2: [jugerBin, lireLoi, poissonAuMoins, espTableau], 3: [jugerPoisson, choisirLoi, chaineSigma, chaineSigma, suivant], 4: [jugerApprox, lambdaP0, deuxSources, ordreEsp] });
+    }
+});
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["pass-04"] = "a943a5";

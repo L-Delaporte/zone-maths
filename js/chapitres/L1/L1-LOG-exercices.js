@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/complementsL1.js, js/complementsL1b.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL1_LOG(tier) {
     return this._L1tag(this._PSA_more('L1LOG', tier) || this._L1LOG_gen(tier));
@@ -359,7 +359,7 @@ _L1LOG_legacy(tier) {
           'L1-LOG', 2, "Bijectivité et contre-exemples",
           "Tester les conditions d'injectivité et de surjectivité",
           "Soit l'application $f : \\mathbb{R} \\to \\mathbb{R}$ définie par $f(x) = x^2$. L'application $f$ est-elle bijective ?",
-          "Non, car elle n'est ni injective (ex: $f(-1) = f(1)$) ni surjective ($-1$ n'a pas d'antécédent)",
+          "Non, car elle n'est ni injective (par exemple $f(-1) = f(1)$) ni surjective ($-1$ n'a pas d'antécédent)",
           [
             "Oui, car $\\forall x \\in \\mathbb{R}, f(x) \\ge 0$",
             "Elle est injective mais non surjective",
@@ -1040,4 +1040,289 @@ _PSA_logMajorants() {
       { instruction: 'Saisir un nombre entier.' });
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L1-LOG"] = "0e51bd";
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const r = String.raw;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const pgcd = (a, b) => (b ? pgcd(b, a % b) : Math.abs(a));
+const nb = (x) => { const [e, d] = String(Math.abs(+x.toFixed(9))).split('.'); return `${x < 0 ? '-' : ''}${e.length > 4 ? e.replace(/\B(?=(\d{3})+$)/g, '\\,') : e}${d ? `{,}${d}` : ''}`; };
+const par = (n) => (n < 0 ? `(${nb(n)})` : nb(n));
+const red = (a, b) => { const g = pgcd(a, b) * (b < 0 ? -1 : 1); return [a / g, b / g]; };
+const lin = (T) => {
+    let s = '';
+    for (const [c, v] of T) { if (!c) continue; const a = Math.abs(c), t = v ? (a === 1 ? v : nb(a) + v) : nb(a); s += s ? (c < 0 ? ' - ' : ' + ') + t : (c < 0 ? '-' : '') + t; }
+    return s || '0';
+  };
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])() : null);
+const juger = (o, banque) => {
+    const v = G.shuffle(banque.filter((x) => x[1])), f = G.shuffle(banque.filter((x) => !x[1])), k = rnd(1, 3);
+    return G._multiQuestion(Object.assign({ propositions: v.slice(0, k).concat(f.slice(0, 4 - k)).map(([t, w, p]) => ({ t, v: w, p })) }, o));
+  };
+const fautive = (o) => exo({
+    title: o.titre, skill: o.competence || 'Repérer l\'étape fausse d\'un raisonnement',
+    statement: `${o.intro}\n\n${o.lignes.map((l, i) => `**Ligne ${i + 1}** : ${l}`).join('\n\n')}\n\nCe raisonnement contient une erreur. **Quelle est la première ligne fausse ?**\n\n*Écrire seulement son numéro.*`,
+    answer: String(o.fausse), acceptedAnswers: [`ligne ${o.fausse}`], placeholder: 'Numéro de la ligne', hint1: o.indice, hint2: o.indice2,
+    solution: `La première ligne fausse est la **ligne ${o.fausse}**. ${o.pourquoi}\n\n**Raisonnement corrigé.** ${o.correction}`
+  });
+const BLEU = 'var(--fig-bleu, #2563eb)', ROUGE = 'var(--fig-rouge, #dc2626)', VERT = 'var(--fig-vert, #047857)', GRIS = 'var(--text-muted, #64748b)', NOIR = 'var(--text-main, #0f172a)';
+const courbe = (X, Y, f, a, b, color = BLEU) => { const p = []; for (let i = 0; i <= 120; i++) { const x = a + (b - a) * i / 120; p.push(`${X(x)},${Y(f(x))}`); } return `<polyline points="${p.join(' ')}" fill="none" stroke="${color}" stroke-width="2.2"/>`; };
+const point = (X, Y, x, y, color = ROUGE) => `<circle cx="${X(x)}" cy="${Y(y)}" r="3.6" fill="${color}"/>`;
+const svgLOG = (W, H, titre, s) => `<svg class="geo-svg-figure" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:100%; max-width:${W}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${titre}" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+const flecheLOG = (x1, y1, x2, y2, c, courbe = 0) => {
+    const mx = (x1 + x2) / 2 - (y2 - y1) * courbe, my = (y1 + y2) / 2 + (x2 - x1) * courbe, a = Math.atan2(y2 - my, x2 - mx), f = (v) => Math.round(v * 10) / 10;
+    const p = [[x2, y2], [x2 - 10 * Math.cos(a - 0.4), y2 - 10 * Math.sin(a - 0.4)], [x2 - 10 * Math.cos(a + 0.4), y2 - 10 * Math.sin(a + 0.4)]].map((u) => u.map(f).join(',')).join(' ');
+    return `<path d="M${f(x1)},${f(y1)} Q${f(mx)},${f(my)} ${f(x2)},${f(y2)}" fill="none" stroke="${c}" stroke-width="1.8"/><polygon points="${p}" fill="${c}"/>`;
+  };
+const txtLOG = (x, y, t, a = 'middle') => `<text x="${x}" y="${y}" font-size="15" font-weight="600" text-anchor="${a}" fill="${NOIR}">${t}</text>`;
+const diagLOG = () => {
+    const n = 5, m = 4, f = Array.from({ length: n }, () => rnd(1, m)), L = 'abcd', B = G.shuffle([1, 2, 3, 4]).slice(0, 2).sort(), A = G.shuffle([1, 2, 3, 4, 5]).slice(0, 3).sort(), y = (i, k) => 30 + (i - 0.5) * 200 / k;
+    let s = `<ellipse cx="70" cy="130" rx="42" ry="118" fill="none" stroke="${GRIS}" stroke-width="1.4"/><ellipse cx="290" cy="130" rx="42" ry="118" fill="none" stroke="${GRIS}" stroke-width="1.4"/>`;
+    for (let i = 1; i <= n; i++) s += txtLOG(62, y(i, n) + 5, i) + flecheLOG(76, y(i, n), 276, y(f[i - 1], m), BLEU);
+    for (let j = 1; j <= m; j++) s += txtLOG(292, y(j, m) + 5, L[j - 1]);
+    const fig = svgLOG(360, 262, `Diagramme d'une application f de {1, 2, 3, 4, 5} dans {a, b, c, d} : ${f.map((v, i) => `${i + 1} a pour image ${L[v - 1]}`).join(', ')}.`, s);
+    const im = (S) => [...new Set(S.map((i) => f[i - 1]))].sort(), ec = (S) => (S.length ? r`\{${S.join(', ')}\}` : r`\varnothing`), ecL = (S) => (S.length ? r`\{${S.map((j) => L[j - 1]).join(', ')}\}` : r`\varnothing`);
+    const pre = [1, 2, 3, 4, 5].filter((i) => B.includes(f[i - 1])), tout = im([1, 2, 3, 4, 5]), aller = [1, 2, 3, 4, 5].filter((i) => im(A).includes(f[i - 1]));
+    const [quoi, rep, sol, i2] = pick([
+      [r`Combien d'éléments l'image réciproque $f^{-1}(${ecL(B)})$ contient-elle ?`, pre.length, r`$f^{-1}(${ecL(B)})$ est l'ensemble des éléments de départ dont l'image est $${L[B[0] - 1]}$ ou $${L[B[1] - 1]}$ : c'est $${ec(pre)}$.`, r`Remonte les flèches qui arrivent en $${L[B[0] - 1]}$ ou en $${L[B[1] - 1]}$.`],
+      [r`Combien d'éléments l'image directe $f(${ec(A)})$ contient-elle ?`, im(A).length, r`$f(${ec(A)})$ est l'ensemble des images de $${A.join('$, $')}$ : c'est $${ecL(im(A))}$. Une image atteinte plusieurs fois ne compte qu'une fois.`, r`Suis les flèches qui partent de $${A.join('$, $')}$ et note les images, sans répétition.`],
+      [r`Combien d'éléments de $\{a, b, c, d\}$ n'ont aucun antécédent par $f$ ?`, 4 - tout.length, r`L'ensemble des images est $${ecL(tout)}$. ${tout.length === 4 ? 'Tous les éléments sont atteints : $f$ est surjective.' : r`Les autres éléments ne sont pas atteints : $f$ n'est pas surjective.`}`, `Cherche les lettres où n'arrive aucune flèche.`],
+      [r`On pose $A = ${ec(A)}$. Combien d'éléments $f^{-1}(f(A))$ contient-il ?`, aller.length, r`$f(A) = ${ecL(im(A))}$, puis $f^{-1}(f(A)) = ${ec(aller)}$. ${aller.length > 3 ? 'Cet ensemble contient $A$ et d\'autres éléments : $f$ n\'est pas injective.' : 'On retrouve exactement $A$, ce qui n\'est pas toujours le cas.'}`, r`Calcule d'abord $f(A)$, puis cherche **tous** les antécédents de ses éléments.`]
+    ]);
+    return exo({
+      title: 'Lire le diagramme d\'une application', skill: 'Déterminer une image directe ou réciproque sur un diagramme', statement: `Voici le diagramme d'une application $f : \\{1, 2, 3, 4, 5\\} \\to \\{a, b, c, d\\}$.\n\n${fig}\n\n**${quoi}**`,
+      answer: String(rep), placeholder: 'Un entier', hint1: r`Une image directe est une partie de l'ensemble d'arrivée. Une image réciproque est une partie de l'ensemble de départ.`, hint2: i2, solution: `${sol}\n\nLa réponse est $${rep}$.`
+    });
+  };
+const sommeLOG = () => {
+    const a = rnd(2, 7), b = rnd(-6, 6, [0]), n = rnd(8, 30), p = pick([0, 1]), v = a * n * (n + 1) / 2 + b * (n + 1 - p);
+    return exo({
+      title: 'Somme d\'expressions affines', skill: 'Utiliser la linéarité de la somme', statement: r`**Calculer $S = \displaystyle\sum_{k=${p}}^{${n}} (${lin([[a, 'k'], [b, '']])})$.**
+
+*Donner un entier.*`,
+      answer: String(v), placeholder: 'Un entier', hint1: r`Sépare la somme en deux : les termes en $k$, et les termes constants.`, hint2: r`$\displaystyle\sum_{k=1}^{n} k = \dfrac{n(n + 1)}{2}$. De $k = ${p}$ à $k = ${n}$, il y a $${n + 1 - p}$ termes.`,
+      solution: r`Par linéarité, $S = ${a}\displaystyle\sum_{k=${p}}^{${n}} k ${b < 0 ? '-' : '+'} \sum_{k=${p}}^{${n}} ${Math.abs(b)}$.
+
+$\displaystyle\sum_{k=${p}}^{${n}} k = \dfrac{${n} \times ${n + 1}}{2} = ${n * (n + 1) / 2}$ et la seconde somme a $${n + 1 - p}$ termes, donc elle vaut $${n + 1 - p} \times ${Math.abs(b)} = ${(n + 1 - p) * Math.abs(b)}$.
+
+$S = ${a} \times ${n * (n + 1) / 2} ${b < 0 ? '-' : '+'} ${(n + 1 - p) * Math.abs(b)} = ${v}$.`
+    });
+  };
+const implLOG = () => {
+    const a = rnd(2, 6), c = a * a, K = [[r`$x > ${a}$ entraîne $x^2 > ${c}$`, true, r`Pour $x > ${a} > 0$, la fonction carré est croissante sur $[0 ; +\infty[$.`], [r`$x < -${a}$ entraîne $x^2 > ${c}$`, true, r`$|x| > ${a}$, donc $x^2 > ${c}$.`], [r`$x^2 < ${c}$ entraîne $x < ${a}$`, true, r`$x^2 < ${c}$ équivaut à $-${a} < x < ${a}$.`], [r`$x^2 \neq ${c}$ entraîne $x \neq ${a}$`, true, r`La contraposée est « $x = ${a}$ entraîne $x^2 = ${c}$ », qui est vraie.`], [r`$x^2 > ${c}$ est nécessaire pour avoir $x > ${a}$`, true, r`Cela signifie que $x > ${a}$ entraîne $x^2 > ${c}$, ce qui est vrai.`],
+      [r`$x^2 > ${c}$ entraîne $x > ${a}$`, false, r`Pour $x = -${a + 1}$, $x^2 = ${(a + 1) ** 2} > ${c}$, mais $x < ${a}$.`], [r`$x < ${a}$ entraîne $x^2 < ${c}$`, false, r`Pour $x = -${a + 2}$, $x < ${a}$, mais $x^2 = ${(a + 2) ** 2}$.`], [r`$x^2 = ${c}$ est suffisant pour avoir $x = ${a}$`, false, r`$x = -${a}$ vérifie aussi $x^2 = ${c}$.`], [r`$x \neq ${a}$ entraîne $x^2 \neq ${c}$`, false, r`Pour $x = -${a}$, $x \neq ${a}$ et $x^2 = ${c}$.`], [r`$x > ${a}$ équivaut à $x^2 > ${c}$`, false, r`La réciproque est fausse : pour $x = -${a + 1}$, $x^2 > ${c}$ et $x < ${a}$.`]];
+    return juger({ titre: 'Implications entre conditions sur un réel', competence: 'Distinguer condition nécessaire et condition suffisante', sujet: r`$x$ est un réel quelconque.`, indice: r`N'oublie pas les réels négatifs.`, indice2: r`« $P$ suffit pour $Q$ » signifie « $P$ entraîne $Q$ ». « $P$ est nécessaire pour $Q$ » signifie « $Q$ entraîne $P$ ».` }, K);
+  };
+const telescLOG = () => {
+    const n = rnd(5, 40), p = pick([1, 2]), [u, w, d] = p === 1 ? [r`\dfrac{1}{k(k + 1)}`, red(n, n + 1), r`$\dfrac{1}{k(k + 1)} = \dfrac{1}{k} - \dfrac{1}{k + 1}$. La somme se réduit à $1 - \dfrac{1}{${n + 1}}$`] : [r`\dfrac{2}{(2k - 1)(2k + 1)}`, red(2 * n, 2 * n + 1), r`$\dfrac{2}{(2k - 1)(2k + 1)} = \dfrac{1}{2k - 1} - \dfrac{1}{2k + 1}$. La somme se réduit à $1 - \dfrac{1}{${2 * n + 1}}$`];
+    return exo({
+      title: 'Somme télescopique à calculer', skill: 'Reconnaître une somme télescopique', statement: r`**Calculer $S = \displaystyle\sum_{k=1}^{${n}} ${u}$.**
+
+*Donner une fraction irréductible.*`,
+      answer: `${w[0]}/${w[1]}`, placeholder: 'Ex. : 4/5', hint1: r`Écris le terme général comme une différence de deux fractions simples.`, hint2: p === 1 ? r`$\dfrac{1}{k} - \dfrac{1}{k + 1}$ se réduit au même dénominateur.` : r`$\dfrac{1}{2k - 1} - \dfrac{1}{2k + 1}$ se réduit au même dénominateur.`,
+      solution: r`${d}, car chaque terme négatif est détruit par le terme positif suivant.
+
+Donc $S = \dfrac{${w[0]}}{${w[1]}}$.`
+    });
+  };
+const binomeLOG = () => {
+    const n = rnd(4, 7), k = rnd(2, n - 1), a = pick([1, 2, 3]), b = rnd(-3, 3, [0]), C = (p, q) => { let v = 1; for (let i = 0; i < q; i++) v = v * (p - i) / (i + 1); return Math.round(v); }, v = C(n, k) * a ** k * b ** (n - k);
+    if (Math.abs(v) > 5000) return binomeLOG();
+    return exo({
+      title: 'Coefficient dans un binôme développé', skill: 'Appliquer la formule du binôme', statement: r`On développe $(${lin([[a, 'x'], [b, '']])})^{${n}}$.
+
+**Quel est le coefficient de $x^{${k}}$ ?**
+
+*Donner un entier, avec son signe.*`,
+      answer: String(v), placeholder: 'Un entier', hint1: r`Écris le terme général de la formule du binôme.`, hint2: r`$\displaystyle\binom{${n}}{${k}}${a === 1 ? 'x' : `(${a}x)`}^{${k}} \times ${par(b)}^{${n - k}}$ : ${a === 1 ? 'attention au signe' : r`le nombre $${a}$ est aussi élevé à la puissance $${k}$`}.`.replace(/\^\{1\}(?!\d)/g, ''),
+      solution: r`Le terme en $x^{${k}}$ est $\displaystyle\binom{${n}}{${k}}${a === 1 ? 'x' : `(${a}x)`}^{${k}} \times ${par(b)}^{${n - k}}$.
+
+$\displaystyle\binom{${n}}{${k}} = ${C(n, k)}$, ${a === 1 ? '' : r`$${a}^{${k}} = ${a ** k}$, `}$${par(b)}^{${n - k}} = ${b ** (n - k)}$. Le coefficient est $${C(n, k)}${a === 1 ? '' : r` \times ${a ** k}`} \times ${par(b ** (n - k))} = ${v}$.`.replace(/\^\{1\}(?!\d)/g, '')
+    });
+  };
+const relLOG = () => {
+    const E = [1, 2, 3, 4], types = [[[1, 2], [3, 4]], [[1, 2, 3], [4]], [[1, 3], [2], [4]]];
+    let R; const mode = rnd(1, 4);
+    if (mode === 1) { const p = pick(types); R = E.flatMap((i) => E.filter((j) => p.some((c) => c.includes(i) && c.includes(j))).map((j) => [i, j])); if (rnd(0, 1)) R = R.filter(([i, j]) => i !== 4 || j !== 4 || p.some((c) => c.length > 1 && c.includes(4))); }
+    else if (mode === 2) { const T = pick([[[1, 2], [2, 3], [1, 3]], [[1, 2], [1, 3], [1, 4]], [[1, 2], [3, 4]]]); R = [...E.map((i) => [i, i]), ...T]; if (rnd(0, 2) === 0) R = R.filter(([i, j]) => i !== 2 || j !== 2); }
+    else if (mode === 3) R = [...E.map((i) => [i, i]), ...pick([[[1, 2], [2, 3]], [[1, 2], [2, 1], [2, 3], [3, 2]], [[1, 4], [4, 1], [2, 3]]])];
+    else R = pick([[[1, 2], [2, 3], [1, 3]], [[1, 2], [2, 1], [3, 3]], [[1, 1], [2, 2], [1, 2], [2, 1]], [[1, 4], [4, 2], [1, 2], [3, 3]]]).map((x) => x.slice());
+    const s = G.shuffle(E); R = R.map(([i, j]) => [s[i - 1], s[j - 1]]).sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+    const has = (i, j) => R.some((x) => x[0] === i && x[1] === j);
+    const mR = E.find((i) => !has(i, i)), mS = R.find(([i, j]) => !has(j, i)), mA = R.find(([i, j]) => i !== j && has(j, i)); let mT = null; for (const [i, j] of R) for (const [k, l] of R) if (j === k && !has(i, l)) mT = mT || [i, j, l];
+    const P = { 1: [70, 50], 2: [250, 50], 3: [250, 190], 4: [70, 190] };
+    let g = '';
+    for (const [i, j] of R) {
+      const [x1, y1] = P[i], [x2, y2] = P[j];
+      if (i === j) { const sx = x1 < 160 ? -1 : 1, sy = y1 < 100 ? -1 : 1; g += `<circle cx="${x1 + sx * 20}" cy="${y1 + sy * 16}" r="16" fill="none" stroke="${ROUGE}" stroke-width="1.8"/>`; } else { const d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d * 18, uy = (y2 - y1) / d * 18; g += flecheLOG(x1 + ux, y1 + uy, x2 - ux, y2 - uy, BLEU, has(j, i) ? 0.12 : 0.03); }
+    }
+    for (const i of E) g += `<circle cx="${P[i][0]}" cy="${P[i][1]}" r="15" fill="var(--bg-card, #ffffff)" stroke="${NOIR}" stroke-width="1.6"/>` + txtLOG(P[i][0], P[i][1] + 5, i);
+    const fig = svgLOG(320, 240, `Graphe d'une relation sur {1, 2, 3, 4}. Boucles : ${E.filter((i) => has(i, i)).join(', ') || 'aucune'}. Flèches : ${R.filter(([i, j]) => i !== j).map(([i, j]) => `${i} vers ${j}`).join(', ') || 'aucune'}.`, g);
+    const V4 = [[r`$\mathcal{R}$ est réflexive.`, !mR, mR ? r`Il n'y a pas de boucle en $${mR}$.` : 'Il y a une boucle en chaque point.'], [r`$\mathcal{R}$ est symétrique.`, !mS, mS ? r`$${mS[0]} \mathrel{\mathcal{R}} ${mS[1]}$, mais il n'y a pas de flèche de $${mS[1]}$ vers $${mS[0]}$.` : 'Chaque flèche a sa flèche de retour.'], [r`$\mathcal{R}$ est antisymétrique.`, !mA, mA ? r`Il y a une flèche dans chaque sens entre $${mA[0]}$ et $${mA[1]}$, qui sont différents.` : 'Entre deux points différents, il n\'y a jamais les deux flèches.'], [r`$\mathcal{R}$ est transitive.`, !mT, mT ? r`$${mT[0]} \mathrel{\mathcal{R}} ${mT[1]}$ et $${mT[1]} \mathrel{\mathcal{R}} ${mT[2]}$, mais on n'a pas $${mT[0]} \mathrel{\mathcal{R}} ${mT[2]}$.` : r`Chaque chemin de deux flèches a son raccourci.`]];
+    if (!V4.some((x) => x[1])) return relLOG();
+    return G._multiQuestion({
+      titre: 'Propriétés d\'une relation lue sur un graphe', competence: 'Vérifier la réflexivité, la symétrie, l\'antisymétrie et la transitivité', sujet: `Le graphe représente une relation $\\mathcal{R}$ sur $\\{1, 2, 3, 4\\}$ : une flèche de $x$ vers $y$ signifie $x \\mathrel{\\mathcal{R}} y$. Une boucle rouge sur un point $x$ signifie $x \\mathrel{\\mathcal{R}} x$.\n\n${fig}`,
+      propositions: V4.map(([t, v, p]) => ({ t, v, p })), indice: 'Traduis chaque propriété en flèches : boucles, flèches de retour, raccourcis.', indice2: r`Pour la transitivité, prends aussi le cas où l'on revient au départ : $x \mathrel{\mathcal{R}} y$ et $y \mathrel{\mathcal{R}} x$ obligent à avoir une boucle en $x$.`
+    });
+  };
+const LOG_BANQUE = [
+    [r`$f(A \cup B) = f(A) \cup f(B)$`, true, r`Un élément de $A \cup B$ est dans $A$ ou dans $B$, donc son image est dans $f(A)$ ou dans $f(B)$. L'autre inclusion est immédiate.`],
+    [r`$f^{-1}(C \cap D) = f^{-1}(C) \cap f^{-1}(D)$`, true, r`$f(x) \in C \cap D$ équivaut à $f(x) \in C$ et $f(x) \in D$.`],
+    [r`$A \subset f^{-1}(f(A))$`, true, r`Si $x \in A$, alors $f(x) \in f(A)$.`],
+    [r`$f(A \cap B) \subset f(A) \cap f(B)$`, true, r`Si $x \in A \cap B$, alors $f(x)$ est dans $f(A)$ et dans $f(B)$.`],
+    [r`$f(f^{-1}(C)) \subset C$`, true, r`Si $x \in f^{-1}(C)$, alors $f(x) \in C$ par définition.`],
+    [r`$f^{-1}(F \setminus C) = E \setminus f^{-1}(C)$`, true, r`$f(x) \notin C$ équivaut à $x \notin f^{-1}(C)$.`],
+    [r`$f(A \cap B) = f(A) \cap f(B)$`, false, r`Pour $f(x) = x^2$ sur $\mathbb{R}$, $A = \{-1\}$ et $B = \{1\}$ : $f(A \cap B) = \varnothing$, mais $f(A) \cap f(B) = \{1\}$.`],
+    [r`$f^{-1}(f(A)) = A$`, false, r`Pour $f(x) = x^2$ sur $\mathbb{R}$ et $A = \{1\}$ : $f^{-1}(f(A)) = \{-1, 1\}$. C'est vrai si $f$ est injective.`],
+    [r`$f(f^{-1}(C)) = C$`, false, r`Pour $f(x) = x^2$ de $\mathbb{R}$ dans $\mathbb{R}$ et $C = \{-1\}$ : $f(f^{-1}(C)) = \varnothing$. C'est vrai si $f$ est surjective.`],
+    [r`$f(E \setminus A) = F \setminus f(A)$`, false, r`Pour $f$ constante et $A$ une partie de $E$ différente de $E$ et de $\varnothing$, $f(E \setminus A)$ et $f(A)$ sont le même singleton.`],
+    [r`si $f(A) \subset f(B)$, alors $A \subset B$`, false, r`Pour $f(x) = x^2$ sur $\mathbb{R}$, $A = \{-1\}$ et $B = \{1\}$ : $f(A) = f(B)$, mais $A \not\subset B$.`]
+  ];
+const ensLOG = () => juger({ titre: 'Images et opérations : juger des affirmations', competence: 'Connaître les règles sur les images directes et réciproques', sujet: r`$f : E \to F$ est une application quelconque. $A$ et $B$ sont des parties de $E$, $C$ et $D$ des parties de $F$. Une proposition est juste si elle est vraie pour **tout** choix de $f$, $A$, $B$, $C$ et $D$.`, indice: r`Teste avec $f(x) = x^2$ de $\mathbb{R}$ dans $\mathbb{R}$, $A = \{-1\}$ et $B = \{1\}$.`, indice2: r`L'image réciproque respecte toutes les opérations. L'image directe ne respecte que la réunion.` }, LOG_BANQUE);
+const cardLOG = () => {
+    const [a, b, c] = pick([[2, 3, 5], [2, 3, 7], [3, 5, 7], [2, 5, 7], [4, 3, 5]]), N = pick([100, 120, 150, 200, 210, 300]), F = (d) => Math.floor(N / d), v = F(a) + F(b) + F(c) - F(a * b) - F(a * c) - F(b * c) + F(a * b * c);
+    return exo({
+      title: 'Compter une réunion de trois ensembles', skill: 'Utiliser la formule du crible', statement: r`**Combien d'entiers de $1$ à $${N}$ sont divisibles par $${a}$, par $${b}$ ou par $${c}$ ?**
+
+*Donner un entier.*`,
+      answer: String(v), placeholder: 'Un entier', hint1: r`Note $A$, $B$ et $C$ les ensembles des multiples de $${a}$, de $${b}$ et de $${c}$, et cherche le cardinal de $A \cup B \cup C$.`, hint2: r`On ajoute les trois cardinaux, on retranche ceux des trois intersections deux à deux, puis on ajoute celui de $A \cap B \cap C$.`,
+      solution: r`Il y a $\left\lfloor \dfrac{${N}}{d} \right\rfloor$ multiples de $d$ entre $1$ et $${N}$. Les nombres $${a}$, $${b}$ et $${c}$ sont premiers entre eux deux à deux : être multiple de deux d'entre eux, c'est être multiple de leur produit.
+
+• Un par un : $${F(a)} + ${F(b)} + ${F(c)} = ${F(a) + F(b) + F(c)}$.
+• Deux à deux ($${a * b}$, $${a * c}$ et $${b * c}$) : $${F(a * b)} + ${F(a * c)} + ${F(b * c)} = ${F(a * b) + F(a * c) + F(b * c)}$.
+• Les trois ($${a * b * c}$) : $${F(a * b * c)}$.
+
+$${F(a) + F(b) + F(c)} - ${F(a * b) + F(a * c) + F(b * c)}${F(a * b * c) ? ` + ${F(a * b * c)}` : ''} = ${v}$.`
+    });
+  };
+const erreurLOG = () => fautive(Object.assign({ titre: 'Trouver l\'erreur : raisonnement et ensembles', competence: 'Repérer un raisonnement incorrect' }, pick([
+    () => ({
+      intro: r`Soit $\mathcal{R}$ une relation symétrique et transitive sur un ensemble $E$. On veut démontrer que $\mathcal{R}$ est réflexive.`, lignes: [r`Soit $x \in E$. On choisit $y \in E$ tel que $x \mathrel{\mathcal{R}} y$.`, r`Par symétrie, $y \mathrel{\mathcal{R}} x$.`, r`Par transitivité, $x \mathrel{\mathcal{R}} y$ et $y \mathrel{\mathcal{R}} x$ donnent $x \mathrel{\mathcal{R}} x$.`], fausse: 1,
+      indice: r`Peut-on toujours faire ce qui est annoncé au début ?`, indice2: r`Pense à une relation où un élément n'est en relation avec personne.`, pourquoi: r`Rien ne garantit qu'un tel $y$ existe : $x$ peut n'être en relation avec aucun élément.`, correction: r`L'énoncé est faux. La relation vide (aucun couple en relation) sur $E = \{1\}$ est symétrique et transitive, mais pas réflexive.`
+    }),
+    () => ({
+      intro: r`Soit $f : E \to F$ et $A$, $B$ deux parties de $E$. On veut démontrer que $f(A) \cap f(B) \subset f(A \cap B)$.`, lignes: [r`Soit $y \in f(A) \cap f(B)$.`, r`$y \in f(A)$ : il existe $x \in A$ tel que $y = f(x)$.`, r`$y \in f(B)$, donc ce même $x$ est dans $B$.`, r`Ainsi $x \in A \cap B$ et $y = f(x) \in f(A \cap B)$.`], fausse: 3,
+      indice: r`Traduis $y \in f(B)$ avec soin.`, indice2: r`Teste avec $f(x) = x^2$, $A = \{-1\}$ et $B = \{1\}$.`, pourquoi: r`$y \in f(B)$ donne un antécédent $x' \in B$, qui n'a aucune raison d'être égal à $x$.`, correction: r`L'inclusion est vraie si $f$ est injective : $f(x) = f(x')$ entraîne alors $x = x'$. Pour $f(x) = x^2$, $A = \{-1\}$ et $B = \{1\}$, elle est fausse.`
+    }),
+    () => {
+      const p = pick([2, 3, 5]);
+      return {
+        intro: r`On veut démontrer que $${p}^n = 1$ pour tout $n \in \mathbb{N}$, par récurrence forte.`, lignes: [r`Initialisation : $${p}^0 = 1$.`, r`Soit $n \ge 0$. On suppose que $${p}^k = 1$ pour tout entier $k$ de $0$ à $n$.`, r`Par hypothèse, $${p}^n = 1$ et $${p}^{n-1} = 1$.`, r`Donc $${p}^{n+1} = \dfrac{${p}^n \times ${p}^n}{${p}^{n-1}} = \dfrac{1 \times 1}{1} = 1$.`], fausse: 3,
+        indice: r`Suis le raisonnement pour passer de $n = 0$ à $n + 1 = 1$.`, indice2: r`Pour $n = 0$, que vaut $n - 1$ ?`, pourquoi: r`Pour $n = 0$, l'entier $n - 1 = -1$ n'est pas dans la liste $0, \dots, n$ : l'hypothèse de récurrence ne dit rien de $${p}^{-1}$, qui vaut $\dfrac{1}{${p}}$.`, correction: r`L'hérédité ne marche qu'à partir de $n = 1$. Il faudrait aussi vérifier le rang $1$, qui est faux : $${p}^1 = ${p}$.`.replace('^1 =', r`^{\,1} =`)
+      };
+    },
+    () => {
+      const a = rnd(2, 9);
+      return {
+        intro: r`On veut résoudre $\sqrt{x + ${a * a + a}} = x$ dans $\mathbb{R}$.`, lignes: [r`Si $x$ est solution, alors $x + ${a * a + a} = x^2$.`, r`Donc $x^2 - x - ${a * a + a} = 0$, c'est-à-dire $(x - ${a + 1})(x + ${a}) = 0$.`, r`Donc $x = ${a + 1}$ ou $x = -${a}$.`, r`L'équation a donc deux solutions : $${a + 1}$ et $-${a}$.`], fausse: 4,
+        indice: r`Remplace $x$ par chaque valeur trouvée dans l'équation de départ.`, indice2: r`Élever au carré donne une implication, pas une équivalence.`, pourquoi: r`Les trois premières lignes montrent seulement que **si** $x$ est solution, alors $x$ vaut $${a + 1}$ ou $-${a}$. Or une racine carrée n'est pas négative : $-${a}$ ne convient pas.`, correction: r`Il manque la synthèse : $\sqrt{${a + 1} + ${a * a + a}} = ${a + 1}$ convient, mais $\sqrt{-${a} + ${a * a + a}} = ${a} \neq -${a}$. La seule solution est $${a + 1}$.`
+      };
+    },
+    () => ({
+      intro: r`On veut nier l'assertion « pour tout $\varepsilon > 0$, il existe $N \in \mathbb{N}$ tel que, pour tout $n \ge N$, $|u_n| \le \varepsilon$ ».`, lignes: [r`« Pour tout » devient « il existe » : on commence par « il existe $\varepsilon > 0$ ».`, r`« Il existe $N$ » devient « pour tout $N \in \mathbb{N}$ ».`, r`« Pour tout $n \ge N$ » devient « il existe $n < N$ ».`, r`« $|u_n| \le \varepsilon$ » devient « $|u_n| > \varepsilon$ ».`], fausse: 3,
+      indice: r`Quelle partie de la phrase est un quantificateur, et quelle partie est l'ensemble où l'on choisit $n$ ?`, indice2: r`La négation de « tous les élèves de la classe ont réussi » est « un élève **de la classe** n'a pas réussi ».`, pourquoi: r`Seul le quantificateur change. L'ensemble $\{n \ge N\}$ dans lequel on choisit $n$ reste le même.`, correction: r`Il existe $\varepsilon > 0$ tel que, pour tout $N \in \mathbb{N}$, il existe $n \ge N$ avec $|u_n| > \varepsilon$.`
+    })
+  ])()));
+const ordreLOG = () => pick([
+    () => G._orderQuestion({
+      titre: 'Ordonner une preuve : injectivité et intersection', sujet: r`Soit $f : E \to F$ **injective** et $A$, $B$ deux parties de $E$. On veut démontrer que $f(A) \cap f(B) \subset f(A \cap B)$.`,
+      etapes: [r`Soit $y \in f(A) \cap f(B)$.`, r`Comme $y$ est dans $f(A)$ et dans $f(B)$, il existe $x \in A$ et $x' \in B$ tels que $y = f(x) = f(x')$.`, r`De $f(x) = f(x')$ et de l'injectivité de $f$, on déduit $x = x'$.`, r`Ce nombre $x$, égal à $x'$, est donc à la fois dans $A$ et dans $B$ : $x \in A \cap B$.`.replace('Ce nombre', 'Cet élément'), r`Ainsi $y = f(x)$ est l'image d'un élément de $A \cap B$ : $y \in f(A \cap B)$.`],
+      retenir: r`Pour démontrer une inclusion, on prend un élément du premier ensemble et on montre qu'il est dans le second.`
+    }),
+    () => G._orderQuestion({
+      titre: 'Ordonner une preuve : diviseur premier par récurrence forte', sujet: r`On veut démontrer que tout entier $n \ge 2$ a un diviseur premier, par récurrence forte, en commençant par l'initialisation.`,
+      etapes: [r`Le nombre $2$ est premier et se divise lui-même : la propriété est vraie au rang $2$.`, r`Soit $n \ge 2$. On suppose que tout entier $k$ de $2$ à $n$ a un diviseur premier.`, r`On étudie alors $n + 1$. S'il est premier, il est son propre diviseur premier.`, r`Sinon, $n + 1 = ab$ avec $a$ et $b$ entiers et $2 \le a \le n$.`, r`On applique l'hypothèse à cet entier $a$ : il a un diviseur premier $p$.`, r`Ce nombre $p$ divise $a$, donc il divise $ab = n + 1$ : la propriété est vraie au rang $n + 1$.`],
+      retenir: r`La récurrence forte est utile ici, car on ne sait pas à l'avance quel entier $a$ on va rencontrer.`
+    }),
+    () => G._orderQuestion({
+      titre: 'Ordonner une preuve : classes égales ou disjointes', sujet: r`Soit $\mathcal{R}$ une relation d'équivalence sur $E$. On note $[x]$ la classe de $x$. On veut démontrer que si $[x]$ et $[y]$ ont un élément commun, alors $[x] = [y]$.`,
+      etapes: [r`Soit $z$ un élément commun : $x \mathrel{\mathcal{R}} z$ et $y \mathrel{\mathcal{R}} z$.`, r`Par symétrie, la seconde relation donne $z \mathrel{\mathcal{R}} y$. Avec la première, la transitivité donne $x \mathrel{\mathcal{R}} y$.`, r`Soit alors $t \in [y]$, c'est-à-dire $y \mathrel{\mathcal{R}} t$. Avec $x \mathrel{\mathcal{R}} y$, on obtient $x \mathrel{\mathcal{R}} t$.`, r`On a donc $t \in [x]$, ce qui prouve $[y] \subset [x]$.`, r`En échangeant $x$ et $y$, on obtient l'autre inclusion, donc $[x] = [y]$.`],
+      retenir: r`On relie d'abord $x$ et $y$ grâce à l'élément commun, puis on démontre une double inclusion.`
+    }),
+    () => G._orderQuestion({
+      titre: 'Ordonner une preuve : réciproque d\'une composée', sujet: r`Soient $f : E \to F$ et $g : F \to G$ deux bijections. On veut démontrer que $g \circ f$ est bijective et que $(g \circ f)^{-1} = f^{-1} \circ g^{-1}$.`,
+      etapes: [r`Soit $z \in G$. On cherche les $x \in E$ tels que $g(f(x)) = z$.`, r`Comme $g$ est bijective, cette équation équivaut à $f(x) = g^{-1}(z)$.`, r`Comme $f$ est bijective, cette nouvelle équation équivaut à $x = f^{-1}(g^{-1}(z))$.`, r`L'équation de départ a donc une solution et une seule, pour tout $z \in G$ : $g \circ f$ est bijective.`, r`L'expression de cette solution unique donne la réciproque : $(g \circ f)^{-1} = f^{-1} \circ g^{-1}$.`],
+      retenir: r`On défait d'abord la dernière application faite : l'ordre s'inverse.`
+    })
+  ])();
+const synthLOG = () => {
+    const k = pick([2, 3, -2, 4, -3]), c = rnd(1, 5), m = rnd(-4, 5, [0]), n = rnd(-5, 5), p = m - k * m, q = n + k * (m * c + n), K = k === 1 ? '' : k;
+    if (!q || !p) return synthLOG();
+    return exo({
+      title: 'Analyse-synthèse : équation avec f(x) et f(c - x)', skill: 'Mener une analyse sur une équation fonctionnelle', statement: r`Une seule fonction $f : \mathbb{R} \to \mathbb{R}$ vérifie, pour tout réel $x$, $f(x) ${k < 0 ? '-' : '+'} ${Math.abs(k)}f(${c} - x) = ${lin([[p, 'x'], [q, '']])}$. Elle s'écrit $f(x) = mx + n$.
+
+**Donner le couple $(m, n)$.**
+
+*Écrire $(m ; n)$.*`,
+      answer: `(${m} ; ${n})`, placeholder: '(m ; n)', hint1: r`L'égalité est vraie pour tout $x$ : on peut donc remplacer $x$ par $${c} - x$.`, hint2: r`On obtient un système de deux équations, d'inconnues $f(x)$ et $f(${c} - x)$.`,
+      solution: r`**Analyse.** Au point $x$ : $f(x) ${k < 0 ? '-' : '+'} ${Math.abs(k)}f(${c} - x) = ${lin([[p, 'x'], [q, '']])}$.
+
+Au point $${c} - x$ : $f(${c} - x) ${k < 0 ? '-' : '+'} ${Math.abs(k)}f(x) = ${lin([[p, `(${c} - x)`], [q, '']])} = ${lin([[-p, 'x'], [q + p * c, '']])}$.
+
+On élimine $f(${c} - x)$ : première égalité moins $${par(k)}$ fois la seconde. Il reste $${1 - k * k}f(x) = ${lin([[p + k * p, 'x'], [q - k * (q + p * c), '']])}$, donc $f(x) = ${lin([[m, 'x'], [n, '']])}$.
+
+**Synthèse.** On vérifie que cette fonction convient : $${lin([[m, 'x'], [n, '']])} ${k < 0 ? '-' : '+'} ${Math.abs(k)}\big(${lin([[-m, 'x'], [m * c + n, '']])}\big) = ${lin([[p, 'x'], [q, '']])}$. Le couple est $(${m}, ${n})$.`
+    });
+  };
+const timbreLOG = () => {
+    const [a, b] = pick([[3, 5], [3, 7], [4, 5], [3, 8], [5, 6], [4, 7], [5, 7], [3, 10], [3, 11], [4, 9], [5, 8], [4, 11]]), N = (a - 1) * (b - 1), dec = (n) => { for (let y = 0; y * b <= n; y++) if ((n - y * b) % a === 0) return [(n - y * b) / a, y]; return null; };
+    return exo({
+      title: 'Récurrence avec plusieurs cas de départ', skill: 'Choisir le rang d\'initialisation d\'une récurrence', statement: r`On dispose de timbres à $${a}$ et à $${b}$ centimes, en quantité illimitée. On note $P(n)$ : « on peut obtenir exactement $n$ centimes ».
+
+**Quel est le plus petit entier $N$ tel que $P(n)$ soit vraie pour tout $n \ge N$ ?**
+
+*Donner un entier.*`,
+      answer: String(N), placeholder: 'Un entier', hint1: r`Si $P(n)$ est vraie, alors $P(n + ${a})$ l'est aussi : il suffit d'ajouter un timbre à $${a}$ centimes.`, hint2: r`Cherche les $${a}$ premiers entiers **consécutifs** pour lesquels $P(n)$ est vraie.`,
+      solution: r`**$${N - 1}$ centimes sont impossibles.** On retire $0, 1, 2, \dots$ timbres à $${b}$ centimes : ${Array.from({ length: Math.floor((N - 1) / b) + 1 }, (_, y) => `$${N - 1 - y * b}$`).join(', ')} ${N - 1 >= b ? 'ne sont pas des multiples' : 'n\'est pas un multiple'} de $${a}$.
+
+**Cas de départ.** ${Array.from({ length: a }, (_, i) => { const d = dec(N + i); return r`$${N + i} = ${[d[0] ? r`${d[0]} \times ${a}` : '', d[1] ? r`${d[1]} \times ${b}` : ''].filter(Boolean).join(' + ')}$`; }).join(' ; ')}.
+
+**Hérédité.** Si $P(n)$ est vraie, $P(n + ${a})$ l'est aussi. Avec $${a}$ entiers consécutifs au départ, on atteint tous les entiers suivants. Donc $N = ${N}$.`
+    });
+  };
+const ordreLOG4 = () => {
+    const n = 7, c = pick([[3, 4], [2, 5], [2, 4], [3, 2, 2], [2, 3], [5], [4, 3], [6]]), e = G.shuffle([1, 2, 3, 4, 5, 6, 7]), f = Array(8).fill(0).map((_, i) => i); let i = 0; const cyc = [];
+    for (const L of c) { const z = e.slice(i, i + L); z.forEach((x, j) => { f[x] = z[(j + 1) % L]; }); cyc.push(z); i += L; }
+    const ppcm = c.reduce((a, b) => a * b / pgcd(a, b), 1), fix = e.slice(i).sort();
+    return exo({
+      title: 'Itérer une bijection jusqu\'à l\'identité', skill: 'Étudier les itérées d\'une bijection d\'un ensemble fini', statement: r`Une bijection $f$ de $\{1, 2, 3, 4, 5, 6, 7\}$ dans lui-même est donnée par ce tableau.
+
+$\begin{array}{c|ccccccc} x & 1 & 2 & 3 & 4 & 5 & 6 & 7 \\ \hline f(x) & ${f.slice(1).join(' & ')} \end{array}$
+
+**Quel est le plus petit entier $k \ge 1$ tel que $f^k = \mathrm{id}$ ?** (On note $f^k = f \circ f \circ \dots \circ f$, avec $k$ facteurs.)`,
+      answer: String(ppcm), placeholder: 'Un entier', hint1: r`Pars d'un élément et applique $f$ plusieurs fois, jusqu'à revenir au départ. Recommence avec un élément non visité.`, hint2: r`$f^k(x) = x$ pour tous les éléments d'un cycle de longueur $L$ si et seulement si $k$ est un multiple de $L$.`,
+      solution: r`On suit les éléments : ${cyc.map((z) => `$${z.concat(z[0]).join(r` \to `)}$ (cycle de longueur $${z.length}$)`).join(' ; ')}${fix.length ? ` ; ${fix.map((x) => `$${x}$`).join(', ')} ${fix.length > 1 ? 'sont fixes' : 'est fixe'}` : ''}.
+
+Il faut que $k$ soit un multiple de chaque longueur. Le plus petit est ${cyc.length > 1 ? r`le PPCM de $${c.join('$, $')}$, c'est-à-dire $${ppcm}$` : r`la longueur du seul cycle, $${ppcm}$`}.`
+    });
+  };
+const surjLOG = () => {
+    const n = rnd(4, 7), v = 3 ** n - 3 * 2 ** n + 3, mots = pick([[r`de façons de répartir $${n}$ élèves différents en trois ateliers numérotés, sans laisser d'atelier vide`], [r`de surjections d'un ensemble à $${n}$ éléments sur $\{1, 2, 3\}$`], [r`de mots de $${n}$ lettres, écrits seulement avec les lettres A, B et C, où chacune des trois lettres apparaît au moins une fois`]])[0];
+    return exo({
+      title: 'Compter des surjections sur trois éléments', skill: 'Compter par complémentaire et par la formule du crible', statement: r`**Combien y a-t-il ${mots} ?**
+
+*Donner un entier.*`,
+      answer: String(v), placeholder: 'Un entier', hint1: r`Compte d'abord toutes les applications d'un ensemble à $${n}$ éléments dans un ensemble à trois éléments, puis enlève celles qui oublient au moins un élément.`, hint2: r`Il y a $2^{${n}}$ applications qui oublient un élément donné. Celles qui en oublient deux sont comptées deux fois.`,
+      solution: r`Il s'agit de compter les surjections d'un ensemble à $${n}$ éléments sur un ensemble à $3$ éléments.
+
+• Applications en tout : $3^{${n}} = ${3 ** n}$.
+• Applications qui oublient un élément donné : $2^{${n}} = ${2 ** n}$. Il y a $3$ choix pour cet élément.
+• Applications qui oublient deux éléments donnés : une seule (elle est constante). Il y a $3$ choix, et elles ont été retranchées deux fois : on les rajoute une fois.
+
+$${3 ** n} - 3 \times ${2 ** n} + 3 = ${v}$.`
+    });
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+'complement_L1-LOG'(tier) {
+      return tire(tier, {
+        1: [diagLOG, sommeLOG, implLOG],
+        2: [diagLOG, relLOG, telescLOG, binomeLOG, implLOG, ensLOG],
+        3: [relLOG, cardLOG, erreurLOG, ordreLOG, ensLOG],
+        4: [synthLOG, timbreLOG, ordreLOG4, surjLOG, ordreLOG]
+      });
+    }
+});
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["L1-LOG"] = "61e747";

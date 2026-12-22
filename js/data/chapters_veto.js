@@ -6,7 +6,7 @@
  * Les chapitres suivent le programme de mathématiques de BCPST 1re et 2e années (arrêté du 16 avril 2021) :
  * outils, analyse, algèbre linéaire, géométrie, probabilités et statistique.
  *
- * Contenus : js/data/data_veto.js (cours), js/data/exercises_veto.js (banque),
+ * Contenus : js/data/cours/veto-XX.js (cours), js/data/exercises_veto.js (banque),
  * js/vetoGenerators.js (exercices aléatoires, chargés à la demande).
  */
 (function () {

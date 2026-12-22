@@ -558,4 +558,4 @@ complement_1A3(tier) {
     }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1A3"] = "d1ac43";
+(window.MathsChapitres = window.MathsChapitres || {})["1A3"] = "52ebe8";

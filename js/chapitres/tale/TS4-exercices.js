@@ -396,4 +396,4 @@ methode_TS4(tier) {
     }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TS4"] = "b826ea";
+(window.MathsChapitres = window.MathsChapitres || {})["TS4"] = "d78987";

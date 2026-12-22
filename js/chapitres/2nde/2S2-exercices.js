@@ -511,4 +511,4 @@ window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 schema_2S2(tier) { return tier > 3 ? null : arbreEffectifs('2S2', tier); }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["2S2"] = "bd01ca";
+(window.MathsChapitres = window.MathsChapitres || {})["2S2"] = "73cef3";

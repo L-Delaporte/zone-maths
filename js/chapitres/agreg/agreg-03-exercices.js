@@ -319,6 +319,16 @@ _L3GRP2_sign() {
     let inv = 0;
     for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (s[i] > s[j]) inv++;
     const eps = inv % 2 ? -1 : 1;
+    const cyc = [], seen = new Set();
+    for (let i = 1; i <= n; i++) {
+      if (seen.has(i)) continue;
+      const c = [];
+      for (let j = i; !seen.has(j); j = s[j - 1]) { seen.add(j); c.push(j); }
+      if (c.length > 1) cyc.push(c);
+    }
+    const methode = cyc.length
+      ? `En suivant les images de chaque élément, $\\sigma = ${cyc.map((c) => `(${c.join('\\,')})`).join('')}$. Un cycle de longueur $\\ell$ a pour signature $(-1)^{\\ell - 1}$, et $\\varepsilon$ est un morphisme : $\\varepsilon(\\sigma) = ${cyc.map((c) => `(-1)^{${c.length} - 1}`).join(' \\times ')} = ${eps}$.`
+      : `Chaque élément est fixe : $\\sigma = \\mathrm{id}$, donc $\\varepsilon(\\sigma) = 1$.`;
     return this.makeMcq('L3-GRP2', 2, 'Signature d\'une permutation',
       'Décomposer en cycles disjoints et calculer la signature',
       `Calculer la signature $\\varepsilon(\\sigma)$ de la permutation $\\sigma = \\begin{pmatrix} ${Array.from({ length: n }, (_, i) => i + 1).join(' & ')} \\\\ ${s.join(' & ')} \\end{pmatrix}$ de $\\mathfrak{S}_{${n}}$.`,
@@ -326,7 +336,7 @@ _L3GRP2_sign() {
       [`$\\varepsilon(\\sigma) = ${-eps}$`, '$\\varepsilon(\\sigma) = 0$', `$\\varepsilon(\\sigma) = ${inv}$`],
       'Décompose $\\sigma$ en produit de cycles à supports disjoints.',
       'Un cycle de longueur $\\ell$ a pour signature $(-1)^{\\ell - 1}$ ; on peut aussi compter les inversions.',
-      `$\\sigma$ présente $${inv}$ inversions (couples $i < j$ avec $\\sigma(i) > \\sigma(j)$), donc $\\varepsilon(\\sigma) = ${inv === 1 ? '' : `(-1)^{${inv}} = `}${eps}$.`
+      `${methode} Vérification : $\\sigma$ présente $${inv}$ inversion${inv > 1 ? 's' : ''} (couples $i < j$ avec $\\sigma(i) > \\sigma(j)$), ${inv === 1 ? `et une transposition a pour signature $-1$` : `et $(-1)^{${inv}} = ${eps}$`}.`
     );
   },
 _L3GRP2_sylCard() {
@@ -631,6 +641,65 @@ const EXTERNE = new Set([
     'Localiser un spectre avec les disques', 'Conditionnement pour la norme infinie', 'Dernier pivot d\'une factorisation LU',
     'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale'
   ]);
+const SKIPPED = {
+'agreg-03': ['Éléments d\'ordre donné dans un groupe cyclique', 'Ordre d\'un élément d\'un produit direct', 'Morphismes entre groupes cycliques',
+      'Coloriages d\'un polygone à isométrie près']
+};
+const VOUS_SURS = {
+    fais: 'faites', refais: 'refaites', écris: 'écrivez', réécris: 'réécrivez', décris: 'décrivez', résous: 'résolvez', construis: 'construisez',
+    reconnais: 'reconnaissez', soustrais: 'soustrayez', choisis: 'choisissez', descends: 'descendez', déduis: 'déduisez', réduis: 'réduisez',
+    prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous'
+  };
+const VOUS_VERBES = Object.assign({
+    essaie: 'essayez', complète: 'complétez', intègre: 'intégrez', procède: 'procédez', considère: 'considérez', sépare: 'séparez', repère: 'repérez'
+  }, ...('calcule cherche commence développe utilise remplace décompose pose compte factorise divise multiplie identifie passe compare annule isole diagonalise '
+    + 'étudie majore minore applique compose pense note exploite vérifie change élimine ajoute reporte trigonalise dérive additionne dresse teste regroupe '
+    + 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie').split(' ').map((v) => ({ [v]: `${v}z` })));
+const SUJETS = new Set('on il elle ils elles qui je nous vous ce cela ça'.split(' '));
+function vouvoyer(text) {
+    const kept = [];
+    const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])as-vous/gu, '$1avez-vous').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
+    let start = true, link = 0, imperative = false, subject = false;
+    const out = s.replace(/[\p{L}]+|\uE000\d+\uE001|[^\p{L}\uE000]+/gu, (tok) => {
+      if (!/^\p{L}/u.test(tok)) {
+        if (/[.!?:;\n•]/.test(tok)) { start = true; link = 0; imperative = false; subject = false; }
+        else if (tok[0] === '\uE000') { start = false; link = 0; }
+        else if (/[,(]/.test(tok)) link = 2;
+        return tok;
+      }
+      const w = tok.toLowerCase();
+      const v = VOUS_SURS[w] || ((start || (!subject && (link === 2 || (link && imperative)))) && VOUS_VERBES[w]);
+      if (v) { imperative = true; subject = false; start = false; link = 0; return tok[0] === w[0] ? v : v[0].toUpperCase() + v.slice(1); }
+      if (SUJETS.has(w)) subject = true;
+      link = w === 'puis' ? 2 : /^(et|ou|mais|ensuite|enfin)$/.test(w) ? link || 1 : w === 'n' ? link : 0;
+      start = false;
+      return tok;
+    });
+    return out.replace(/(^|[^\p{L}])te ramener/gu, '$1vous ramener').replace(/\uE000(\d+)\uE001/g, (m, i) => kept[+i]);
+  }
+const NOTATIONS = {};
+function licence(chapterId, sources, t) {
+    const skipped = SKIPPED[chapterId] || [];
+    let q = null;
+    for (let i = 0; i < 20 && !q; i++) {
+      q = window.MathsAdvancedGenerators.generate(pick(sources), t + 1);
+      if (q && skipped.includes(q.title)) q = null;
+    }
+    if (!q) return null;
+    const notation = NOTATIONS[chapterId];
+    if (notation) {
+      const conv = (x) => (typeof x === 'string' ? x.replace(/\$[^$]+\$/g, notation) : Array.isArray(x) ? x.map(conv) : x);
+      ['statement', 'hint1', 'hint2', 'solution', 'answer', 'options', 'explanations'].forEach((k) => { if (q[k]) q[k] = conv(q[k]); });
+    }
+    ['statement', 'hint1', 'hint2', 'solution'].forEach((k) => {
+      if (typeof q[k] !== 'string') return;
+      q[k] = vouvoyer(q[k]);
+      if (chapterId === 'agreg-08') {
+        q[k] = q[k].replace(/\\,\{\}\^\{t\}\s*u/g, '\\,u^{\\mathsf T}').replace(/(signature[^.]{0,20}\(\d), (\d\))/gi, '$1 ; $2');
+      }
+    });
+    return q;
+  }
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
 const DEDICATED_SHARE = 0.7;
 const api = {
@@ -644,7 +713,7 @@ const api = {
       const useDed = ded && (!sources.length || Math.random() < DEDICATED_SHARE);
       let q = null;
       try {
-        q = useDed ? ded(t, chapterId) : window.MathsAdvancedGenerators.generate(pick(sources), t + 1);
+        q = useDed ? ded(t, chapterId) : licence(chapterId, sources, t);
       } catch (e) {
         q = null;
       }
@@ -663,4 +732,4 @@ Object.keys(SOURCES).forEach((id) => {
   });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["agreg-03"] = "f181bc";
+(window.MathsChapitres = window.MathsChapitres || {})["agreg-03"] = "d6b141";

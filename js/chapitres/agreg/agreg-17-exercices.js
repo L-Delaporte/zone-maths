@@ -32,7 +32,7 @@ generateL2_PAR(tier) {
         [this.frac(-sgn * fact, (a + 1) ** (k + 1)), this.frac(sgn, (a + 1) ** k), this.frac(sgn * fact, (a + 1) ** k), this.frac(sgn * fact, (a + 2) ** (k + 1)), this.frac(sgn * fact * 2, (a + 1) ** (k + 1))].map((x) => `$\\int_0^1 ${ta}${ln} \\, dt = ${x}$`),
         '$\\frac{\\partial}{\\partial x} t^x = t^x \\ln t$.',
         `$F^{(${k})}(x) = \\int_0^1 t^x ${ln} \\, dt$ et $F^{(${k})}(x) = ${k === 1 ? '-\\frac{1}{(x + 1)^2}' : '\\frac{2}{(x + 1)^3}'}$.`,
-        `En dérivant $${k}$ fois, $\\int_0^1 t^x ${ln} \\, dt = ${k === 1 ? '-\\frac{1}{(x + 1)^2}' : '\\frac{2}{(x + 1)^3}'}$ ; pour $x = ${a}$ : $\\int_0^1 ${ta}${ln} \\, dt = ${ans}$.`
+        `En dérivant ${k === 1 ? 'une fois' : 'deux fois'}, $\\int_0^1 t^x ${ln} \\, dt = ${k === 1 ? '-\\frac{1}{(x + 1)^2}' : '\\frac{2}{(x + 1)^3}'}$ ; pour $x = ${a}$ : $\\int_0^1 ${ta}${ln} \\, dt = ${ans}$.`
       );
     }
     if (tier === 3) {
@@ -46,7 +46,7 @@ generateL2_PAR(tier) {
         [this.frac(a, 2 * (p + 1)), this.frac(a, p + 2), '0', p === 0 ? this.frac(a, 3) : this.frac(a, p), String(a + 1)].map((x) => `$L = ${x}$`),
         'Pour $x \\in [0 ; 1[$, $x^n \\to 0$ : étudie la limite simple de l\'intégrande.',
         `Domination : $\\left|\\frac{${numer}}{1 + x^n}\\right| \\leq ${numer}$, intégrable sur $[0 ; 1]$.`,
-        `L'intégrande converge presque partout vers $${numer}$ et est dominé par $${numer}$. Par convergence dominée, $L = \\int_0^1 ${numer} \\, dx = ${ans}$.`
+        `L'intégrande tend vers $${numer}$ pour $x \\in [0 ; 1[$ et vers $${this.frac(a, 2)}$ en $x = 1$ : il converge simplement vers une fonction continue par morceaux. Il est dominé par $${numer}$, intégrable et indépendant de $n$. La valeur au seul point $1$ ne change pas l'intégrale : par convergence dominée, $L = \\int_0^1 ${numer} \\, dx = ${ans}$.`
       );
     }
     const fam = this.randChoice(['int', 'half', 'fact']);
@@ -290,9 +290,9 @@ _L2PAR_laplace() {
       `Pour $f(t) = ${g}$, calculer $\\mathcal{L}f(${s}) = \\int_0^{+\\infty} f(t) e^{-${s === 1 ? '' : s}t} \\, dt$.`,
       `$\\mathcal{L}f(${s}) = ${ans}$`,
       [this.frac(f, s ** (n + 1)), this.frac(f, (s - b) ** n), this.frac(f, (s - b + 1) ** (n + 1)), this.frac(n + 1, (s - b) ** (n + 1))].filter((x) => x !== ans).map((x) => `$\\mathcal{L}f(${s}) = ${x}$`),
-      'Regroupe les exponentielles : l\'intégrande est $t^n e^{-(s - b)t}$.',
-      '$\\int_0^{+\\infty} t^n e^{-ct} \\, dt = \\frac{n!}{c^{n+1}}$ pour $c > 0$ (dérivations successives par rapport à $c$).',
-      `Ici $c = ${s} ${this.formatSign(-b)} = ${s - b} > 0$, donc $\\mathcal{L}f(${s}) = \\frac{${n}!}{${s - b}^{${n + 1}}} = ${ans}$.`.replace(` ${this.formatSign(0)} = `, ' = ')
+      `${b === 0 ? 'L\'intégrande est' : 'Regroupe les exponentielles : l\'intégrande est'} $${n === 0 ? '' : this.pow('t', n) + ' '}e^{-${this.coefStr(s - b, 't')}}$.`,
+      'Pour $c > 0$ et $k$ entier naturel, $\\int_0^{+\\infty} t^k e^{-ct} \\, dt = \\frac{k!}{c^{k+1}}$ (dérivations successives par rapport à $c$). Identifie ici $c$ et $k$.',
+      `Ici $k = ${n}$ et $c = ${b === 0 ? s : `${s} ${this.formatSign(-b)} = ${s - b}`} > 0$, donc $\\mathcal{L}f(${s}) = \\frac{${n}!}{${s - b}^{${n + 1}}} = ${ans}$.`
     );
   },
 _L2MUL_fams(tier) {
@@ -414,7 +414,7 @@ _L2MUL_moment() {
     const R = this.randInt(1, 3), a = this.randInt(1, 4), b = this.randInt(0, 4);
     const al = this.frac((a + b) * R ** 4, 4);
     const f = this.poly([[a, 'x^2'], [b, 'y^2']]);
-    return this._L23_mcq('L2-MUL', 4, 'Moment d\'inertie d\'un disque',
+    return this._L23_mcq('L2-MUL', 4, 'Intégrale d\'une fonction du second degré sur un disque',
       'Exploiter les symétries et les coordonnées polaires',
       `Calculer $I = \\iint_{x^2 + y^2 \\leq ${R * R}} (${f}) \\, dx \\, dy$. On écrit $I = \\alpha\\pi$ ; donner $\\alpha$.`,
       `$\\alpha = ${al}$`,
@@ -600,6 +600,64 @@ const EXTERNE = new Set([
     'Localiser un spectre avec les disques', 'Conditionnement pour la norme infinie', 'Dernier pivot d\'une factorisation LU',
     'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale'
   ]);
+const SKIPPED = {
+'agreg-17': ['Intégrale double sur un triangle', 'Intégrale gaussienne sur le plan']
+};
+const VOUS_SURS = {
+    fais: 'faites', refais: 'refaites', écris: 'écrivez', réécris: 'réécrivez', décris: 'décrivez', résous: 'résolvez', construis: 'construisez',
+    reconnais: 'reconnaissez', soustrais: 'soustrayez', choisis: 'choisissez', descends: 'descendez', déduis: 'déduisez', réduis: 'réduisez',
+    prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous'
+  };
+const VOUS_VERBES = Object.assign({
+    essaie: 'essayez', complète: 'complétez', intègre: 'intégrez', procède: 'procédez', considère: 'considérez', sépare: 'séparez', repère: 'repérez'
+  }, ...('calcule cherche commence développe utilise remplace décompose pose compte factorise divise multiplie identifie passe compare annule isole diagonalise '
+    + 'étudie majore minore applique compose pense note exploite vérifie change élimine ajoute reporte trigonalise dérive additionne dresse teste regroupe '
+    + 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie').split(' ').map((v) => ({ [v]: `${v}z` })));
+const SUJETS = new Set('on il elle ils elles qui je nous vous ce cela ça'.split(' '));
+function vouvoyer(text) {
+    const kept = [];
+    const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])as-vous/gu, '$1avez-vous').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
+    let start = true, link = 0, imperative = false, subject = false;
+    const out = s.replace(/[\p{L}]+|\uE000\d+\uE001|[^\p{L}\uE000]+/gu, (tok) => {
+      if (!/^\p{L}/u.test(tok)) {
+        if (/[.!?:;\n•]/.test(tok)) { start = true; link = 0; imperative = false; subject = false; }
+        else if (tok[0] === '\uE000') { start = false; link = 0; }
+        else if (/[,(]/.test(tok)) link = 2;
+        return tok;
+      }
+      const w = tok.toLowerCase();
+      const v = VOUS_SURS[w] || ((start || (!subject && (link === 2 || (link && imperative)))) && VOUS_VERBES[w]);
+      if (v) { imperative = true; subject = false; start = false; link = 0; return tok[0] === w[0] ? v : v[0].toUpperCase() + v.slice(1); }
+      if (SUJETS.has(w)) subject = true;
+      link = w === 'puis' ? 2 : /^(et|ou|mais|ensuite|enfin)$/.test(w) ? link || 1 : w === 'n' ? link : 0;
+      start = false;
+      return tok;
+    });
+    return out.replace(/(^|[^\p{L}])te ramener/gu, '$1vous ramener').replace(/\uE000(\d+)\uE001/g, (m, i) => kept[+i]);
+  }
+const NOTATIONS = {};
+function licence(chapterId, sources, t) {
+    const skipped = SKIPPED[chapterId] || [];
+    let q = null;
+    for (let i = 0; i < 20 && !q; i++) {
+      q = window.MathsAdvancedGenerators.generate(pick(sources), t + 1);
+      if (q && skipped.includes(q.title)) q = null;
+    }
+    if (!q) return null;
+    const notation = NOTATIONS[chapterId];
+    if (notation) {
+      const conv = (x) => (typeof x === 'string' ? x.replace(/\$[^$]+\$/g, notation) : Array.isArray(x) ? x.map(conv) : x);
+      ['statement', 'hint1', 'hint2', 'solution', 'answer', 'options', 'explanations'].forEach((k) => { if (q[k]) q[k] = conv(q[k]); });
+    }
+    ['statement', 'hint1', 'hint2', 'solution'].forEach((k) => {
+      if (typeof q[k] !== 'string') return;
+      q[k] = vouvoyer(q[k]);
+      if (chapterId === 'agreg-08') {
+        q[k] = q[k].replace(/\\,\{\}\^\{t\}\s*u/g, '\\,u^{\\mathsf T}').replace(/(signature[^.]{0,20}\(\d), (\d\))/gi, '$1 ; $2');
+      }
+    });
+    return q;
+  }
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
 const DEDICATED_SHARE = 0.7;
 const api = {
@@ -613,7 +671,7 @@ const api = {
       const useDed = ded && (!sources.length || Math.random() < DEDICATED_SHARE);
       let q = null;
       try {
-        q = useDed ? ded(t, chapterId) : window.MathsAdvancedGenerators.generate(pick(sources), t + 1);
+        q = useDed ? ded(t, chapterId) : licence(chapterId, sources, t);
       } catch (e) {
         q = null;
       }
@@ -632,4 +690,4 @@ Object.keys(SOURCES).forEach((id) => {
   });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["agreg-17"] = "f181bc";
+(window.MathsChapitres = window.MathsChapitres || {})["agreg-17"] = "d6b141";

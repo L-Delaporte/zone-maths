@@ -115,6 +115,8 @@ else if (todo.length) errors.push(`${todo.length} cours du supérieur sans intro
 
 // QCM : jamais de rang dans un corrigé, un indice ou une explication
 const RANG = /\b(?:l[ae]|les) (?:première|deuxième|seconde|troisième|quatrième|dernière|premier|second|deuxième|troisième|quatrième|dernier)(?:s)? (?:affirmation|proposition|réponse|option|choix|énoncé)|\b(?:réponse|proposition|option|choix|affirmation) (?:n[°o] ?)?(?:[A-D1-4])\b(?! ?[=+])/i;
+// Même faute sans le mot « proposition » : « La troisième est fausse… », « La dernière fonction dépend de n »
+const RANG2 = /(?:^|[.;:!?]\s+|\n|\bet )la (?:première|deuxième|troisième|quatrième|dernière)(?: et la (?:troisième|quatrième|dernière))?(?: (?:fonction|matrice|série|famille))? (?:est|sont|n'|ne |a |ont |contredit|converge|diverge|dépend|tourne|reproduit|inclut|affirme|correspond)[^.;\n]{0,40}/i;
 let mcq = 0;
 const seen = new Set();
 for (const bank of ['MATHS_EXERCISES', 'CAPES_EXERCISES', 'PROOF_EXERCISES']) for (const [id, list] of Object.entries(win[bank] || {})) {
@@ -124,7 +126,7 @@ for (const bank of ['MATHS_EXERCISES', 'CAPES_EXERCISES', 'PROOF_EXERCISES']) fo
     seen.add(e); mcq++;
     if (/(?:^|\n)\s*(?:\*\*)?[A-D1-4][.)]/.test(e.statement)) continue; // propositions numérotées dans l'énoncé lui-même
     const t = [e.solution, e.hint1, e.hint2, ...(Array.isArray(e.explanations) ? e.explanations : [])].filter(Boolean).join(' \n ');
-    const m = t.match(RANG);
+    const m = t.match(RANG) || t.match(RANG2);
     if (m) errors.push(`${e.id} : le corrigé cite un choix par son rang (« ${m[0]} »)`);
   }
 }

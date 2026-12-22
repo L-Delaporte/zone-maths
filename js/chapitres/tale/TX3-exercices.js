@@ -263,4 +263,4 @@ methode_TX3(tier) {
     }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TX3"] = "b826ea";
+(window.MathsChapitres = window.MathsChapitres || {})["TX3"] = "d78987";

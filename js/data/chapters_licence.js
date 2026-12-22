@@ -271,7 +271,7 @@ const MATHS_CHAPTERS_LICENCE = [
     "icon": "layers",
     "badge": "Spectraliste Diagonal",
     "color": "#6366f1",
-    "description": "Sous-espaces stables, valeurs propres, vecteurs propres, sous-espaces propres E_λ, polynôme caractéristique P_A(X) = det(XI - A), condition nécessaire et suffisante de diagonalisabilité (somme des dimensions des sous-espaces propres).",
+    "description": "Sous-espaces stables, valeurs propres, vecteurs propres, sous-espaces propres E_λ, polynôme caractéristique χ_A(X) = det(XI - A), condition nécessaire et suffisante de diagonalisabilité (somme des dimensions des sous-espaces propres).",
     "skills": [
       "Calculer le polynôme caractéristique et déterminer les valeurs propres d'une matrice",
       "Déterminer une base de chaque sous-espace propre",
@@ -290,7 +290,7 @@ const MATHS_CHAPTERS_LICENCE = [
     "icon": "fast-forward",
     "badge": "Maître de Cayley-Hamilton",
     "color": "#4f46e5",
-    "description": "Polynôme scindé, critère de trigonalisabilité, sous-espaces caractéristiques, théorème de Cayley-Hamilton P_A(A) = 0, polynôme minimal μ_A(X), décomposition de Dunford A = D + N.",
+    "description": "Polynôme scindé, critère de trigonalisabilité, sous-espaces caractéristiques, théorème de Cayley-Hamilton χ_A(A) = 0, polynôme minimal π_A(X), décomposition de Dunford A = D + N.",
     "skills": [
       "Trigonaliser une matrice dont le polynôme caractéristique est scindé",
       "Appliquer le théorème de Cayley-Hamilton pour calculer des puissances A^k ou A^(-1)",
@@ -538,12 +538,12 @@ const MATHS_CHAPTERS_LICENCE = [
     "icon": "book-open",
     "badge": "Démonstrateur de L2",
     "color": "#ec4899",
-    "description": "Preuves incontournables de L2 : Théorème Spectral euclidien, Lemme d'Abel et rayon de séries entières, Cayley-Hamilton, Dérivation sous l'intégrale.",
+    "description": "Preuves incontournables de L2 : Cauchy-Schwarz, projection orthogonale, théorème spectral, Cayley-Hamilton, lemme des noyaux, lemme d'Abel et rayon de convergence, dérivation sous le signe intégrale.",
     "skills": [
       "Démontrer le Théorème Spectral pour les endomorphismes autoadjoints par récurrence sur la dimension",
-      "Prouver le Lemme d'Abel pour les séries entières et établir la convergence uniforme sur les disques fermés",
-      "Justifier l'interversion limite-intégrale et la dérivation sous le signe intégral",
-      "Démontrer le théorème de Cayley-Hamilton"
+      "Prouver le Lemme d'Abel pour les séries entières et en déduire le rayon de convergence",
+      "Justifier la dérivation sous le signe intégrale par convergence dominée",
+      "Démontrer le théorème de Cayley-Hamilton et le lemme des noyaux"
     ]
   },
 
@@ -753,9 +753,12 @@ const MATHS_CHAPTERS_LICENCE = [
     "icon": "grid",
     "badge": "Maître de Gauss Egregium",
     "color": "#b45309",
-    "description": "Nappes paramétrées et surfaces régulières dans R³, plan tangent, première forme fondamentale (métrique induite), deuxième forme fondamentale, opérateur de courbure de Weingarten, courbure de Gauss K, courbure moyenne H, Théorema Egregium de Gauss.",
+    "description": "Sous-variétés de Rⁿ, espace tangent, extrema liés, formes différentielles et formule de Stokes ; surfaces de R³ : première et deuxième formes fondamentales, application de Weingarten, courbure de Gauss K, courbure moyenne H, Theorema Egregium, géodésiques et théorème de Gauss-Bonnet.",
     "skills": [
-      "Calculer la première et deuxième formes fondamentales d'une surface paramétrée",
+      "Reconnaître une sous-variété et déterminer son espace tangent",
+      "Chercher un extremum sous contrainte avec les multiplicateurs de Lagrange",
+      "Utiliser les formes différentielles et la formule de Stokes",
+      "Calculer la première et la deuxième formes fondamentales d'une surface paramétrée",
       "Déterminer les directions principales et les courbures principales en un point",
       "Calculer la courbure de Gauss et interpréter l'invariance intrinsèque de Gauss"
     ]
@@ -829,11 +832,12 @@ const MATHS_CHAPTERS_LICENCE = [
     "icon": "zap",
     "badge": "Probabiliste Théoricien",
     "color": "#7c3aed",
-    "description": "Variables aléatoires à densité de probabilité, fonction de répartition, moments, fonction caractéristique d'une variable aléatoire, vecteurs gaussiens et matrices de covariance, convergence en loi, Théorème Central Limite (TCL), loi forte des grands nombres.",
+    "description": "Variables aléatoires à densité de probabilité, fonction de répartition, moments, fonction caractéristique d'une variable aléatoire, vecteurs gaussiens et matrices de covariance, convergence en loi, Théorème Central Limite (TCL), loi forte des grands nombres. Statistique : estimateurs, intervalles de confiance, tests et régression linéaire.",
     "skills": [
       "Calculer la densité, l'espérance et la variance d'une variable aléatoire continue",
       "Calculer la fonction caractéristique et l'utiliser pour identifier la loi d'une somme indépendante",
-      "Appliquer le Théorème Central Limite pour approximer des probabilités cumulées"
+      "Appliquer le Théorème Central Limite pour approximer des probabilités cumulées",
+      "Étudier un estimateur, construire un intervalle de confiance et conduire un test"
     ]
   },
   {
@@ -850,7 +854,7 @@ const MATHS_CHAPTERS_LICENCE = [
     "color": "#f59e0b",
     "description": "Démonstrations majeures de L3 : Théorème de convergence dominée de Lebesgue, Théorème de Baire et Banach-Steinhaus, Théorème d'Inversion Locale, Théorèmes de Sylow.",
     "skills": [
-      "Démontrer le Théorème de Convergence Dominée (TCD) via le Lemme de Fatou",
+      "Démontrer le théorème de convergence dominée à l'aide du lemme de Fatou",
       "Appliquer et démontrer le lemme de Baire et le principe de borne uniforme (Banach-Steinhaus)",
       "Démontrer le Théorème d'Inversion Locale par le point fixe de Banach (Picard)",
       "Prouver l'existence des p-sous-groupes de Sylow par action de groupe"

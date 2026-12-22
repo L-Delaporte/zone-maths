@@ -8431,7 +8431,7 @@ addPre(( (V) => {
     const m = st(q).match(/\\\{(?:(\d+) \\leq )?x\^2 \+ y\^2 \+ z\^2 \\leq (\d+)\\\}/); const r1 = Math.sqrt(+(m[1] || 0)), r2 = Math.sqrt(+m[2]);
     return cmpA(q, 4 / 3 * (r2 ** 3 - r1 ** 3), 'sphériques');
   };
-  F["Moment d'inertie d'un disque"] = (q) => {
+  F["Intégrale d'une fonction du second degré sur un disque"] = (q) => {
     const R2 = +st(q).match(/x\^2 \+ y\^2 \\leq (\d+)\}/)[1]; const c = P2(st(q).match(/\} \((.*?)\) \\, dx/)[1]);
     const f = (r, t) => ev2(c, r * Math.cos(t), r * Math.sin(t)) * r;
     return cmpA(q, simp((r) => simp((t) => f(r, t), 0, 2 * Math.PI, 200), 0, Math.sqrt(R2), 200) / Math.PI, 'moment', 1e-5);

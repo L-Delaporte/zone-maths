@@ -182,7 +182,7 @@ const LEVELS = [
     intro: "Préparation à l'agrégation de mathématiques, externe et interne : algèbre et géométrie, analyse, probabilités, méthodes numériques et modélisation (options A, B et C), avec développements entièrement démontrés, vrai ou faux corrigés, questions de jury et problèmes d'écrit." },
   { code: 'crpe', slug: 'professeur-des-ecoles', label: 'Professeur des écoles', de: 'du CRPE', cycle: 'concours', app: 'crpe', edu: 'Concours — concours de recrutement de professeurs des écoles (CRPE)',
     intro: "Les mathématiques du concours de professeur des écoles (programme du cycle 4) : nombres et calculs, proportionnalité et fonctions, statistiques et probabilités, grandeurs et mesures, géométrie, algorithmique, avec analyses d'erreurs d'élèves." },
-  { code: 'sante', slug: 'prepa-sante', label: 'Prépa santé', de: 'de prépa santé', cycle: 'concours', app: 'sante', edu: 'Lycée — terminale, préparation aux études de santé (PASS, L.AS)',
+  { code: 'sante', slug: 'prepa-sante', label: 'Prépa santé', de: 'de prépa santé', cycle: 'concours', app: 'sante', edu: 'Lycée — terminale, préparation aux études de santé (licence portail santé, PASS, L.AS)',
     intro: "Les mathématiques utiles pour réussir en études de santé, au niveau terminale : notation scientifique et unités, dilutions et posologies, pourcentages, exponentielle et logarithme (demi-vie, pH), dérivées et courbes de concentration, suites de doses répétées, tests de dépistage, loi binomiale et statistiques." },
   { code: 'pass', slug: 'pass-las', label: 'PASS / L.AS', de: 'de PASS / L.AS', cycle: 'concours', app: 'pass', edu: 'Université — parcours d’accès spécifique santé (PASS) et licence accès santé (L.AS)',
     intro: "Les mathématiques et la biostatistique de première année d'études de santé : statistique descriptive, probabilités et théorème de Bayes, sensibilité et spécificité des tests diagnostiques, lois binomiale, de Poisson et normale, intervalles de confiance, tests d'hypothèses, épidémiologie, incertitudes et pharmacocinétique." },
@@ -593,7 +593,7 @@ function courseSections(ch, course, capes) {
     if (capes.intro) out.push(introSection(capes));
     out.push({ id: 'objectifs', title: oral2 ? 'Textes officiels et cadre institutionnel' : 'Prérequis',
       html: `<ul class="cours-list">${(capes.prerequisites || []).map((p) => `<li>${inline(p)}</li>`).join('')}</ul>` });
-    out.push({ id: 'cours', title: oral2 ? 'Plan et synthèse thématique' : 'Proposition de plan en trois parties',
+    out.push({ id: 'cours', title: oral2 ? 'Plan et synthèse thématique' : 'Plan détaillé',
       html: (capes.plan || []).map((p) => `<article class="cours-card"><h3>${inline(p.part)}</h3>${rich(p.content)}</article>`).join('\n') });
     if (capes.keyTheorem) {
       const k = capes.keyTheorem;
@@ -931,7 +931,7 @@ function levelFaqs(lvl, items, groups) {
   const short = (it) => lcFirst(noArticle(plain(it.ch.shortTitle || headOf(it.title))));
   const faqs = [];
   if (lvl.code === 'capes') {
-    faqs.push({ q: 'Que contient chaque leçon de CAPES ?', a: `Chaque leçon propose des prérequis, un plan en trois parties, un théorème clé démontré, des développements possibles pour l'oral et les remarques fréquentes du jury. ${capesCounts(items).lessons} leçons d'oral sont disponibles, ainsi que ${capesCounts(items).complements} compléments disciplinaires de niveau licence, construits sur le même modèle pour consolider les connaissances.` });
+    faqs.push({ q: 'Que contient chaque leçon de CAPES ?', a: `Chaque leçon propose des prérequis, un plan détaillé, un théorème clé démontré, des développements possibles pour l'oral et les remarques fréquentes du jury. ${capesCounts(items).lessons} leçons d'oral sont disponibles, ainsi que ${capesCounts(items).complements} compléments disciplinaires de niveau licence, construits sur le même modèle pour consolider les connaissances.` });
     faqs.push({ q: 'Les leçons de CAPES sont-elles gratuites ?', a: 'Oui, comme tout le site : sans inscription, sans publicité, sous licence libre CC BY-NC-SA.' });
     return faqs;
   }
@@ -953,12 +953,14 @@ function levelFaqs(lvl, items, groups) {
   }
   if (lvl.code === 'veto') {
     faqs.push({ q: 'Quel programme de mathématiques pour le concours vétérinaire ?', a: `Après le bac, la voie principale d'accès aux écoles nationales vétérinaires est la classe préparatoire BCPST, suivie du concours A. Le programme de mathématiques de BCPST (première et seconde années) est fixé par arrêté. Le site le couvre en ${items.length} chapitres : ${groups.map((g) => plain(g.name).toLowerCase()).join(', ')}.` });
+    faqs.push({ q: 'Quelles sont les épreuves de mathématiques du concours A BCPST ?', a: 'Deux écrits : « Méthodes de calcul et raisonnement » (2 h) et « Modélisation mathématique et informatique » (3 h), sans calculatrice d’après le règlement de la session 2027. À l’oral, « Mathématiques pratiques et informatique » : 40 minutes de préparation, puis 40 minutes d’interrogation avec une question de cours, un exercice préparé et un exercice non préparé. La notice de la session fait foi.' });
     faqs.push({ q: 'Comment s\u2019entraîner aux mathématiques de BCPST ?', a: `Choisissez un chapitre puis « S'entraîner » : exercices générés à chaque tirage et problèmes de type concours, corrigés immédiatement, en quatre paliers (${tierNames('veto').map((n, i) => `${i + 1}. ${n}`).join(', ')}).` });
     faqs.push({ q: 'Ces contenus sont-ils gratuits ?', a: 'Oui, comme tout le site : sans inscription, sans publicité, sous licence libre CC BY-NC-SA.' });
     return faqs;
   }
   if (lvl.code === 'crpe') {
-    faqs.push({ q: 'Quel est le programme de mathématiques du concours de professeur des écoles ?', a: `Pour la session 2027, la partie mathématiques de l'épreuve écrite porte sur le programme de mathématiques du cycle 4 (5e, 4e et 3e). Le site le couvre en ${items.length} chapitres : ${groups.map((g) => plain(g.name).toLowerCase()).join(', ')}.` });
+    faqs.push({ q: 'Quel est le programme de mathématiques du concours de professeur des écoles ?', a: `Pour la session 2027, la partie mathématiques de l'épreuve écrite porte sur le programme de mathématiques du cycle 4 (5e, 4e et 3e). Le concours bac+5, dont c'est la dernière session, y ajoute la partie « Nombres et calculs, algèbre » de seconde. Le site couvre le cycle 4 en ${items.length} chapitres : ${groups.map((g) => plain(g.name).toLowerCase()).join(', ')}.` });
+    faqs.push({ q: 'Quelles sont les épreuves de mathématiques du CRPE en 2027 ?', a: 'Au concours bac+3, les mathématiques forment la moitié de la première épreuve écrite : 4 h partagées avec le français, coefficient 5, chaque partie notée sur 10 (2,5 ou moins est éliminatoire), le mardi 30 mars 2027 en métropole. À l’oral, la première épreuve porte sur une notion de français ou de mathématiques, choisie à l’inscription. Au concours bac+5, l’écrit de mathématiques dure 3 h, coefficient 1 (5 sur 20 ou moins est éliminatoire), le mercredi 31 mars 2027, et la leçon orale comprend 30 minutes de mathématiques. La convocation et le site du ministère font foi.' });
     faqs.push({ q: 'Comment s\u2019entraîner aux mathématiques du CRPE ?', a: `Choisissez un chapitre puis « S'entraîner » : exercices générés à chaque tirage et problèmes de type concours, corrigés immédiatement, en quatre paliers (${tierNames('crpe').map((n, i) => `${i + 1}. ${n}`).join(', ')}). Les derniers paliers proposent des affirmations à justifier et des analyses d'erreurs d'élèves.` });
     faqs.push({ q: 'Les contenus pour le CRPE sont-ils gratuits ?', a: 'Oui, comme tout le site : sans inscription, sans publicité, sous licence libre CC BY-NC-SA.' });
     return faqs;
@@ -1933,6 +1935,7 @@ ${h.ctas.slice(0, 2).map((c, i) => `        <a class="${i === 0 ? 'btn-primary c
     const bac3 = 'bac' + NB + '+' + NB + '3';
     const bac5 = 'bac' + NB + '+' + NB + '5';
     const lien = (id, label) => `<a href="${href(id)}">${label}</a>`;
+    const liens = (...ids) => ids.map((id) => lien(id, esc((CHAPTERS.find((c) => c.id === id) || {}).shortTitle || id))).join(', ');
     writeHub({
       key: 'preparer', dir: HUBS.preparer.dir, crumb: 'Préparer le CAPES de maths', tag: 'CAPES',
       title: frTypo('Préparer le CAPES de maths : voies, épreuves et méthode'),
@@ -1955,13 +1958,33 @@ ${h.ctas.slice(0, 2).map((c, i) => `        <a class="${i === 0 ? 'btn-primary c
       <p>Le <strong>troisième concours</strong> comprend un écrit commun à la première épreuve du concours externe (4 h, coefficient 5), une leçon au même format que celle de la voie ${bac5} (coefficient 5) et l'entretien commun (coefficient 3).</p>
       <p class="cours-note">Les programmes et les modalités sont fixés par arrêté et publiés pour chaque session. Vérifie la voie et la session qui te concernent dans les textes officiels avant de bâtir ton planning.</p>` },
         { id: 'fiches', title: 'À quoi sert chaque fiche', html: `      ${table(['Fiches', 'Voie ' + bac3, 'Voie ' + bac5, 'Troisième concours'], [
-        ['Compléments 01 à 10 (niveau licence)', 'Premier écrit, et connaissances de licence utiles pour développer un exercice à l’oral', 'Épreuve disciplinaire, et recul sur les notions de la leçon', 'Écrit de 4 h commun au concours externe, et recul sur les notions de la leçon'],
+        ['Compléments 01 à 10 (niveau licence)', 'Premier écrit, et premier oral : l’exercice peut porter sur le programme des écrits', 'Épreuve disciplinaire, et recul sur les notions de la leçon', 'Écrit de 4 h commun au concours externe, et recul sur les notions de la leçon'],
         ['Leçons 11 à 15', 'Premier oral : suivre dans chaque fiche la variante « exercice puis notion » ; le plan sert à organiser la notion en jeu', 'Leçon : plan, théorème clé, développements et questions du jury', 'Leçon, au même format qu’en voie ' + bac5 + ' : plan, théorème clé, développements et questions du jury'],
-        ['Dossiers « Analyse de documents » des devoirs', 'Second écrit', 'Épreuve disciplinaire appliquée', 'Pas d’épreuve correspondante : entraînement facultatif'],
+        ['Dossiers « Analyse de documents » des devoirs', 'Second écrit : la partie « critique d’une solution fausse »', 'Épreuve disciplinaire appliquée', 'Pas d’épreuve correspondante : entraînement facultatif'],
         ['Oral 2 et études de cas', 'Second oral', 'Second oral (deux mises en situation)', 'Entretien commun au concours externe']
       ], 'Rôle des fiches du site selon la voie préparée')}
-      <p>Les programmes des écrits ne couvrent pas tout le contenu des compléments. Certaines parties, comme les séries de Fourier, sont des approfondissements${NB}: compare chaque fiche au programme de ta session avant d'y consacrer du temps. Chaque exercice de devoir indique une durée et le niveau visé.</p>` },
-        { id: 'exercice-notion', title: 'Premier oral en voie ' + bac3 + ' : de l’exercice à la notion', html: `      <p>Le candidat choisit entre deux sujets. L'exercice porte sur le cycle terminal, l'option mathématiques expertes et le programme des écrits${NB}; des connaissances de licence servent à développer et à illustrer.</p>
+      <p>Les programmes des écrits ne couvrent pas tout le contenu des compléments. Les séries de Fourier, par exemple, n'y figurent pas${NB}: ce sont des approfondissements. Chaque exercice de devoir indique une durée et le niveau visé.</p>
+      <p>En voie ${bac5} et au troisième concours, le jury publie chaque année une liste de leçons (44 titres en 2026). Les cinq leçons du site n'en préparent qu'une partie${NB}: utilise-les comme modèles pour construire les autres.</p>` },
+        { id: 'programme', title: 'Le programme des écrits en voie ' + bac3 + ', chapitre par chapitre', html: `      <p>Le programme de la session 2027 reprend le tronc commun des licences de mathématiques. Voici, pour chaque rubrique, les chapitres du site à travailler. Il sert aussi au premier oral${NB}: l'exercice peut porter sur le programme des écrits.</p>
+      ${table(['Rubrique du programme', 'Chapitres de licence', 'Fiches du CAPES'], [
+        ['Raisonnement et vocabulaire ensembliste', liens('L1-LOG'), '—'],
+        ['Nombres complexes', liens('L1-CMP'), liens('capes-12')],
+        ['Fonctions d’une variable réelle', liens('L1-CNT', 'L1-TAY'), liens('capes-08')],
+        ['Fonctions de deux variables', liens('L2-CAL'), '—'],
+        ['Courbes paramétrées', liens('L2-CRB'), '—'],
+        ['Calcul intégral et équations différentielles', liens('L1-INT', 'L2-ING', 'L2-EDO'), liens('capes-01', 'capes-06')],
+        ['Nombres réels, suites et séries numériques', liens('L1-REL', 'L1-SUI', 'L2-SER'), liens('capes-09')],
+        ['Suites et séries de fonctions, séries entières', liens('L3-SDF', 'L3-SER'), '—'],
+        ['Algèbre linéaire et réduction', liens('L1-MAT', 'L1-EV1', 'L1-APP', 'L2-DET', 'L2-RED1', 'L2-RED2'), liens('capes-02')],
+        ['Géométrie affine du plan et de l’espace', liens('L1-GEO'), liens('capes-11')],
+        ['Arithmétique et polynômes', liens('L1-CMP', 'L3-ANN'), liens('capes-10')],
+        ['Groupes', liens('L3-GRP1', 'L3-GRP2'), liens('capes-07')],
+        ['Produit scalaire et espaces euclidiens', liens('L2-PRE', 'L2-SYM'), liens('capes-05')],
+        ['Dénombrement et probabilités', liens('L2-PRB', 'L3-PRC'), liens('capes-15', 'capes-13', 'capes-04')],
+        ['Statistique à une et deux variables', '—', liens('capes-14')]
+      ], 'Programme des écrits de la voie bac + 3 (session 2027) et chapitres du site')}
+      <p class="cours-note">Les chapitres de licence vont parfois plus loin que le concours. Le <a href="https://www.devenirenseignant.gouv.fr/media/20674/download">programme officiel de la session 2027</a> reste la référence.</p>` },
+        { id: 'exercice-notion', title: 'Premier oral en voie ' + bac3 + ' : de l’exercice à la notion', html: `      <p>Le candidat choisit entre deux sujets. L'exercice porte sur le cycle terminal, l'option mathématiques expertes ou le programme des écrits, donc aussi sur la licence${NB}: le jury cite en exemple un sujet sur les sommes directes et un autre sur les injections et surjections.</p>
       <ol class="hub-steps">
         <li><strong>Résoudre.</strong> Rédiger une résolution complète et vérifier chaque résultat par un autre moyen (valeur particulière, cas limite, logiciel).</li>
         <li><strong>Nommer la notion en jeu.</strong> Dire en une phrase ce que l'exercice met en œuvre, puis énoncer précisément la définition et le théorème utilisés.</li>
@@ -1969,15 +1992,30 @@ ${h.ctas.slice(0, 2).map((c, i) => `        <a class="${i === 0 ? 'btn-primary c
         <li><strong>Préparer l'échange.</strong> Prévoir une démonstration du résultat central, un contre-exemple qui montre le rôle d'une hypothèse, une variante de l'exercice et les erreurs probables des élèves.</li>
       </ol>
       <p>Chaque fiche ${lien('capes-11', 'Leçon 11')}, ${lien('capes-12', '12')}, ${lien('capes-13', '13')}, ${lien('capes-14', '14')} et ${lien('capes-15', '15')} en donne un exemple complet.</p>` },
-        { id: 'analyse-documents', title: 'L’analyse de documents et de productions d’élèves', html: `      <p>Le second écrit des deux voies fait travailler sur des documents${NB}: extraits de manuels, productions d'élèves, éléments de séquence. Il faut relever ce qui est juste, ce qui est faux ou incomplet, et proposer mieux.</p>
+        { id: 'analyse-documents', title: 'Second écrit : l’analyse de documents', html: `      <div class="hub-grid">
+        ${card('Voie ' + bac3, `<p>L'épreuve est entièrement mathématique. En 2026, elle comptait trois parties${NB}: des solutions fausses à critiquer puis à corriger, des questions sur un extrait de cours de licence, des questions sur un extrait de manuel. Le jury attend des réponses brèves, avec des arguments très précis.</p>`)}
+        ${card('Voie ' + bac5, `<p>L'épreuve est tournée vers l'enseignement${NB}: extraits de manuels, productions d'élèves, éléments de séquence. Il faut relever ce qui est juste, ce qui est faux ou incomplet, et proposer mieux.</p>`)}
+      </div>
+      <h3>Une méthode pour les deux voies</h3>
       <ol class="hub-steps">
-        <li><strong>Résoudre d'abord soi-même</strong> l'exercice donné aux élèves, pour disposer d'une référence.</li>
-        <li><strong>Lire chaque copie sans s'arrêter au résultat.</strong> Une réponse juste peut venir d'une méthode fausse, et une réponse fausse contenir une idée correcte.</li>
+        <li><strong>Résoudre d'abord soi-même</strong> l'exercice, pour disposer d'une référence.</li>
+        <li><strong>Lire chaque solution sans s'arrêter au résultat.</strong> Une réponse juste peut venir d'une méthode fausse, et une réponse fausse contenir une idée correcte.</li>
         <li><strong>Formuler l'erreur et son origine probable</strong>${NB}: conception erronée, confusion entre deux notions, erreur de calcul isolée.</li>
         <li><strong>Critiquer un document avec précision</strong>${NB}: citer le passage, dire ce qui ne va pas, donner un contre-exemple, proposer une rédaction corrigée.</li>
-        <li><strong>Proposer une remédiation qui se teste</strong>${NB}: un exercice court dont le résultat montre à l'élève où il s'est trompé.</li>
+        <li><strong>En voie ${bac5}, proposer une remédiation qui se teste</strong>${NB}: un exercice court dont le résultat montre à l'élève où il s'est trompé.</li>
       </ol>
-      <p>Pour t'entraîner, les devoirs de plusieurs fiches contiennent un dossier «${NB}Analyse de documents${NB}» dont le corrigé donne des critères d'évaluation${NB}: ${lien('capes-01', 'équations différentielles')}, ${lien('capes-08', 'convexité')}, ${lien('capes-10', 'arithmétique')}, ${lien('capes-11', 'produit scalaire')}, ${lien('capes-12', 'nombres complexes')}, ${lien('capes-13', 'probabilités conditionnelles')}, ${lien('capes-14', 'statistique')} et ${lien('capes-15', 'dénombrement')}. Les documents sont fictifs${NB}: ils ont été écrits pour l'entraînement.</p>` }
+      <p>Pour t'entraîner, les devoirs de plusieurs fiches contiennent un dossier «${NB}Analyse de documents${NB}» dont le corrigé donne des critères d'évaluation${NB}: ${lien('capes-01', 'équations différentielles')}, ${lien('capes-08', 'convexité')}, ${lien('capes-10', 'arithmétique')}, ${lien('capes-11', 'produit scalaire')}, ${lien('capes-12', 'nombres complexes')}, ${lien('capes-13', 'probabilités conditionnelles')}, ${lien('capes-14', 'statistique')} et ${lien('capes-15', 'dénombrement')}. Ils contiennent des productions d'élèves${NB}: ils préparent surtout la voie ${bac5}, et pour la voie ${bac3} la critique d'une solution fausse. Les documents sont fictifs, écrits pour l'entraînement.</p>` },
+        { id: 'conseils', title: 'Ce que le jury de la voie ' + bac3 + ' a relevé en 2026', html: `      <p>Points tirés du rapport de la première session, résumés pour la préparation${NB}:</p>
+      <ul class="cours-list">
+        <li><strong>Citer les hypothèses</strong> d'un théorème la première fois qu'on l'utilise dans une copie${NB}: signe, monotonie, convergence, continuité.</li>
+        <li><strong>Ne pas confondre les objets</strong>${NB}: une suite et une série, une fonction et sa valeur en un point, une variable aléatoire, un événement et une probabilité.</li>
+        <li><strong>Choisir la méthode la plus directe</strong>${NB}: un calcul court vaut mieux qu'une récurrence inutile.</li>
+        <li><strong>Revoir les suites définies par récurrence</strong>, en particulier arithmético-géométriques, et l'échange des quantificateurs.</li>
+        <li><strong>À l'oral, parler en écrivant</strong>, avec un plan très court au tableau, en se détachant vite de ses notes.</li>
+        <li><strong>Ne pas citer un résultat que l'on ne maîtrise pas</strong>${NB}: le jury demandera son énoncé ou sa définition.</li>
+        <li><strong>S'en tenir à la notion demandée</strong>${NB}: ses points importants, illustrés par l'exercice, plutôt qu'un cours complet.</li>
+      </ul>
+      <p class="cours-note">Source${NB}: <a href="https://www.devenirenseignant.gouv.fr/media/21133/download">rapport du jury de la session 2026</a>, publié par le ministère.</p>` }
       ],
       faqs: [
         { q: 'Quelle voie du CAPES de maths choisir ?', a: 'Elle dépend de ton diplôme et de ta situation. Les conditions d’inscription sont publiées par le ministère pour chaque session : c’est à cette source qu’il faut se fier.' },
@@ -2037,7 +2075,7 @@ ${h.ctas.slice(0, 2).map((c, i) => `        <a class="${i === 0 ? 'btn-primary c
         ${caseCard('Un cours contesté en sciences de la vie et de la Terre', 'Pendant un cours sur l’évolution des espèces, un élève affirme que «' + NB + 'ce qu’on apprend est faux' + NB + '» et que sa religion dit le contraire.', 'Distinguer calmement le savoir scientifique, établi par des preuves, et la croyance, qui appartient à chacun. Rappeler que le programme s’impose à tous sans demander à l’élève de renoncer à ses convictions, puis poursuivre le cours. Reprendre l’échange en tête-à-tête et, si la contestation se répète, en parler à l’équipe.')}
         ${caseCard('Un refus de la natation en éducation physique', 'Une famille demande que sa fille soit dispensée des séances de natation, pour des raisons religieuses.', `L’assiduité est une obligation (Code de l’éducation, articles L. 511-1 et R. 511-11) et l’éducation physique, natation comprise, est un enseignement obligatoire. Des convictions religieuses ne justifient pas une dispense : seule une inaptitude constatée par un médecin (article R. 312-2) ou un autre motif légitime (article L. 131-8) le peut. Le Conseil d’État admet des absences ponctuelles pour une grande fête religieuse, pas une absence systématique (14 avril 1995)${NB}; la Cour européenne des droits de l’homme a validé en 2017 l’obligation des cours de natation mixtes (Osmanoğlu et Kocabaş c. Suisse). Recevoir la famille avec le professeur principal ou la direction, expliquer les objectifs de l’activité, notamment le savoir-nager, enjeu de sécurité, et chercher l’adhésion sans transiger sur la règle.`)}
         ${caseCard('Une insulte entendue en classe', 'Lors d’un travail de groupe, un élève lance une insulte homophobe à un camarade.', `Réagir immédiatement${NB}: faire cesser les propos, rappeler qu’ils sont interdits, protéger l’élève visé. Prononcée en classe, l’injure homophobe est une injure non publique, punie d’une contravention de 5e classe (Code pénal, article R. 625-8-1)${NB}; publique, elle devient un délit (loi du 29 juillet 1881, article 33). La réponse reste d’abord éducative et disciplinaire${NB}: informer le conseiller principal d’éducation et la direction pour une éventuelle sanction, prendre des nouvelles de l’élève visé et prévoir un temps éducatif, avec les personnels de l’établissement.`)}
-        ${caseCard('Un message agressif d’un parent', 'Après un devoir, un parent écrit sur l’espace numérique de travail un message virulent qui conteste la note et met en cause votre compétence.', `Ne pas répondre à chaud ni par écrit sur le même ton. Proposer un rendez-vous, si possible avec le professeur principal, pour expliquer les critères d’évaluation. Informer la direction. En cas de menaces ou d’injures, demander par écrit la protection fonctionnelle (Code général de la fonction publique, articles L. 134-1 et L. 134-5), par l’application Colibris${NB}: l’administration la doit à l’agent attaqué en raison de ses fonctions et prend sans délai des mesures conservatoires.`)}
+        ${caseCard('Un message agressif d’un parent', 'Après un devoir, un parent écrit sur l’espace numérique de travail un message virulent qui conteste la note et met en cause votre compétence.', `Ne pas répondre à chaud ni par écrit sur le même ton. Proposer un rendez-vous, si possible avec le professeur principal, pour expliquer les critères d’évaluation. Informer la direction. En cas de menaces ou d’injures, demander par écrit la protection fonctionnelle (Code général de la fonction publique, articles L. 134-1 et L. 134-5), par l’application Colibris${NB}: l’administration la doit à l’agent attaqué en raison de ses fonctions. S’il existe un risque manifeste d’atteinte grave à son intégrité physique, elle prend sans délai, à titre conservatoire, les mesures d’urgence nécessaires (article L. 134-6).`)}
       </div>` },
         { id: 'questions', title: 'Questions fréquentes du jury', html: `      <ul class="cours-list">
         <li>Qu'est-ce que la laïcité, en une phrase, et que garantit-elle aux élèves${NNB}?</li>

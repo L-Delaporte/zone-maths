@@ -8,10 +8,38 @@
   const r = String.raw;
   const id = 'agreg-07';
 
+  const py = (lines) => '\n\n~~~python\n'.replace(/~/g, String.fromCharCode(96)) + lines.join('\n') + '\n' + String.fromCharCode(96).repeat(3) + '\n\n';
+  const CODE_F8 = py([
+    '# Un élément de F_8 est un entier de 0 à 7 : 0b101 représente a^2 + 1, avec a^3 = a + 1',
+    'def produit(x, y, P=0b1011, n=3):',
+    '    res = 0',
+    '    while y:',
+    '        if y & 1:',
+    '            res ^= x          # addition dans F_2[X]',
+    '        x <<= 1               # multiplication par X',
+    '        if x >> n & 1:',
+    '            x ^= P            # réduction modulo P',
+    '        y >>= 1',
+    '    return res',
+    '',
+    'puissance = 1',
+    'for k in range(8):',
+    '    print(k, format(puissance, "03b"))',
+    '    puissance = produit(puissance, 0b010)   # a est d\'ordre 7'
+  ]);
+
   const COURSE = {
     title: 'AG-07 : Extensions de corps et corps finis',
     domain: 'Algèbre et géométrie',
     scope: 'externe',
+    intro: r`Pourquoi ne peut-on pas dupliquer un cube à la règle et au compas ? Comment calcule-t-on dans un corps à $8$ éléments, alors que $\mathbb{Z}/8\mathbb{Z}$ n'est pas un corps ? Les deux réponses reposent sur une même idée : un corps plus grand est un **espace vectoriel** sur le plus petit, et sa dimension est un invariant très contraignant.
+
+**La question du chapitre :** comment agrandir un corps pour y trouver les racines d'un polynôme, et que nous apprend la dimension obtenue ?`,
+    prerequis: [
+      { id: 'L3-ANN', pour: r`anneaux, idéaux, corps` },
+      { id: 'agreg-05', pour: r`anneaux principaux et quotients, structure de $\mathbb{Z}/n\mathbb{Z}$` },
+      { id: 'agreg-06', pour: r`polynômes irréductibles, critère d'Eisenstein, polynômes cyclotomiques` }
+    ],
     objectives: [
       r`Calculer un degré d'extension avec la multiplicativité des degrés et des arguments de divisibilité.`,
       r`Déterminer le polynôme minimal d'un nombre algébrique et calculer dans un corps de rupture.`,
@@ -21,124 +49,340 @@
     ],
     keyPoints: [
       {
-        title: '1. Caractéristique et morphisme de Frobenius',
-        content: r`Tous les corps sont commutatifs. Le noyau du morphisme $\mathbb{Z} \to K$, $n \mapsto n \cdot 1_K$, est un idéal premier de $\mathbb{Z}$ : c'est $\{0\}$ ou $p\mathbb{Z}$ avec $p$ premier. La **caractéristique** de $K$ est $0$ ou $p$ selon le cas. Le plus petit sous-corps de $K$, son **sous-corps premier**, est isomorphe à $\mathbb{Q}$ ou à $\mathbb{F}_p = \mathbb{Z}/p\mathbb{Z}$.
-Tout morphisme de corps est injectif. Un corps fini est de caractéristique $p > 0$, mais un corps de caractéristique $p$ peut être infini : $\mathbb{F}_p(T)$.
-**Frobenius.** Si $K$ est de caractéristique $p$, l'application $F : x \mapsto x^p$ est un morphisme de corps, car $p$ divise $\binom pk$ pour $0 < k < p$. Elle est injective.
-• Si $K$ est **fini**, $F$ est bijective : c'est un automorphisme.
-• Sur $\mathbb{F}_p(T)$, elle n'est pas surjective : $T$ n'est pas une puissance $p$-ième.
-• L'ensemble des points fixes de $F$ est le sous-corps premier $\mathbb{F}_p$ : ce sont les $p$ racines de $X^p - X$.
-Conséquence pour un polynôme $P \in \mathbb{F}_p[X]$ : $P(X)^p = P(X^p)$.`
+        title: r`1. Caractéristique et morphisme de Frobenius`,
+        content: r`Dans ce chapitre, tous les corps sont commutatifs.
+
+:::definition Caractéristique
+Le noyau du morphisme $\mathbb{Z} \to K$, $n \mapsto n \cdot 1_K$, est un idéal premier de $\mathbb{Z}$ : c'est $\{0\}$ ou $p\mathbb{Z}$ avec $p$ premier. La **caractéristique** de $K$ est $0$ ou $p$ selon le cas.
+:::
+
+:::propriete Sous-corps premier
+Le plus petit sous-corps de $K$ est isomorphe à $\mathbb{Q}$ en caractéristique $0$, et à $\mathbb{F}_p = \mathbb{Z}/p\mathbb{Z}$ en caractéristique $p$.
+:::
+
+Tout morphisme de corps est injectif, car son noyau est un idéal qui ne contient pas $1$.
+
+:::attention
+Un corps fini est de caractéristique $p > 0$, mais un corps de caractéristique $p$ peut être infini : $\mathbb{F}_p(T)$.
+:::
+
+:::theoreme Morphisme de Frobenius
+Si $K$ est de caractéristique $p$, l'application $F : x \mapsto x^p$ est un morphisme de corps, donc injectif.
+• Si $K$ est **fini**, $F$ est un automorphisme.
+• L'ensemble des points fixes de $F$ est le sous-corps premier $\mathbb{F}_p$.
+:::
+
+:::demonstration
+1. $F(xy) = F(x)F(y)$ et $F(1) = 1$ sont immédiats.
+2. $(x + y)^p = \sum_{k=0}^p \binom pk x^ky^{p-k}$, et $p$ divise $\binom pk$ pour $0 < k < p$. Il reste $x^p + y^p$.
+3. Si $K$ est fini, une injection de $K$ dans $K$ est bijective.
+4. Les points fixes sont les racines de $X^p - X$ : il y en a au plus $p$. Les $p$ éléments de $\mathbb{F}_p$ conviennent, d'après le petit théorème de Fermat.
+:::
+
+:::corollaire
+Pour $P \in \mathbb{F}_p[X]$, $P(X)^p = P(X^p)$.
+:::
+
+:::exemple
+Dans $\mathbb{F}_2[X]$, $(X^2 + X + 1)^2 = X^4 + X^2 + 1$.
+:::
+
+:::contre-exemple Frobenius non surjectif
+Sur $\mathbb{F}_p(T)$, $T$ n'est pas une puissance $p$-ième : si $T = \left(\frac AB\right)^p$, alors $TB^p = A^p$, et les degrés sont différents modulo $p$.
+:::`
       },
       {
-        title: '2. Degré d\'une extension',
-        content: r`Une **extension** $L/K$ est un corps $L$ contenant $K$ comme sous-corps. $L$ est alors un $K$-espace vectoriel ; sa dimension est le **degré** $[L : K]$. L'extension est **finie** si ce degré est fini.
-**Théorème de la base télescopique.** Soit $K \subset L \subset M$. Si $(e_i)_{i \in I}$ est une base de $L$ sur $K$ et $(f_j)_{j \in J}$ une base de $M$ sur $L$, alors $(e_if_j)_{(i,j)}$ est une base de $M$ sur $K$. Donc
+        title: r`2. Degré d'une extension`,
+        content: r`:::definition
+Une **extension** $L/K$ est un corps $L$ contenant $K$ comme sous-corps. $L$ est alors un $K$-espace vectoriel ; sa dimension est le **degré** $[L : K]$. L'extension est **finie** si ce degré est fini.
+:::
+
+:::theoreme Base télescopique
+Soit $K \subset L \subset M$. Si $(e_i)_{i \in I}$ est une base de $L$ sur $K$ et $(f_j)_{j \in J}$ une base de $M$ sur $L$, alors $(e_if_j)_{(i,j)}$ est une base de $M$ sur $K$. Donc
 $$[M : K] = [M : L]\,[L : K].$$
-**Usages.**
-• Si $[M : K]$ est fini, tout corps intermédiaire a un degré qui divise $[M : K]$. Une extension de degré premier n'a pas de corps intermédiaire strict.
-• Si $\alpha$ et $\beta$ sont algébriques sur $K$ de degrés $m$ et $n$, alors $[K(\alpha, \beta) : K] \leq mn$, avec **égalité si $m \wedge n = 1$**, car ce degré est alors divisible par $m$ et par $n$.
-• **Irréductibilité par le degré** : si $P$ est irréductible sur $K$ de degré $n$ et si $[L : K] = m$ est fini et premier avec $n$, alors $P$ reste irréductible sur $L$.
-Un corps fini de caractéristique $p$ est un $\mathbb{F}_p$-espace vectoriel de dimension finie $n$ : son cardinal est $p^n$.`
+:::
+
+:::demonstration
+1. **Génératrice.** Tout $x \in M$ s'écrit $x = \sum_j y_jf_j$ avec $y_j \in L$, et chaque $y_j = \sum_i a_{ij}e_i$ avec $a_{ij} \in K$. Donc $x = \sum_{i,j} a_{ij}e_if_j$.
+2. **Libre.** Si $\sum_{i,j} a_{ij}e_if_j = 0$, alors $\sum_j\left(\sum_i a_{ij}e_i\right)f_j = 0$. Les $f_j$ sont libres sur $L$ : $\sum_i a_{ij}e_i = 0$ pour tout $j$.
+3. Les $e_i$ sont libres sur $K$ : tous les $a_{ij}$ sont nuls.
+:::
+
+:::exemple
+$[\mathbb{Q}(\sqrt 2, \sqrt 3) : \mathbb{Q}] = 4$, de base $(1, \sqrt 2, \sqrt 3, \sqrt 6)$ : on compose deux extensions de degré $2$, car $\sqrt 3 \notin \mathbb{Q}(\sqrt 2)$.
+:::
+
+:::corollaire Raisonner par divisibilité
+• Si $[M : K]$ est fini, le degré de tout corps intermédiaire divise $[M : K]$. Une extension de degré premier n'a pas de corps intermédiaire strict.
+• Si $\alpha$ et $\beta$ sont algébriques sur $K$ de degrés $m$ et $n$, alors $[K(\alpha, \beta) : K] \leq mn$, avec **égalité si $m \wedge n = 1$** : ce degré est alors divisible par $m$ et par $n$.
+• Si $P$ est irréductible sur $K$ de degré $n$ et si $[L : K]$ est fini et premier avec $n$, alors $P$ reste irréductible sur $L$.
+:::
+
+:::corollaire
+Un corps fini de caractéristique $p$ est un $\mathbb{F}_p$-espace vectoriel de dimension finie $n$ : son cardinal est $p^n$.
+:::`
       },
       {
-        title: '3. Éléments algébriques, polynôme minimal',
-        content: r`Soit $L/K$ une extension et $\alpha \in L$. L'élément $\alpha$ est **algébrique** sur $K$ s'il est racine d'un polynôme non nul de $K[X]$ ; sinon il est **transcendant**. S'il est algébrique, l'idéal $\{P \in K[X] : P(\alpha) = 0\}$ a un unique générateur unitaire $\pi_\alpha$, le **polynôme minimal** de $\alpha$ sur $K$. Il est irréductible ; réciproquement, un polynôme unitaire irréductible qui annule $\alpha$ est $\pi_\alpha$.
-**Théorème.** Sont équivalents : $\alpha$ est algébrique ; $K[\alpha] = K(\alpha)$ ; $[K(\alpha) : K]$ est fini. Alors $[K(\alpha) : K] = \deg \pi_\alpha = d$, de base $(1, \alpha, \dots, \alpha^{d-1})$, et $K(\alpha) \simeq K[X]/(\pi_\alpha)$.
-**Calcul d'un inverse.** Pour $P(\alpha) \neq 0$, $P \wedge \pi_\alpha = 1$ ; une relation $UP + V\pi_\alpha = 1$ donne $P(\alpha)^{-1} = U(\alpha)$. Exemple : $\frac{1}{1 + \sqrt[3]2} = \frac{1 - \sqrt[3]2 + \sqrt[3]4}{3}$.
-**Conséquences.**
-• Une extension finie est **algébrique** : tous ses éléments sont algébriques. La réciproque est fausse, comme le montre le corps des nombres algébriques sur $\mathbb{Q}$.
-• L'ensemble des éléments de $L$ algébriques sur $K$ est un sous-corps de $L$ : si $\alpha$ et $\beta$ sont algébriques, $K(\alpha, \beta)$ est de degré fini et contient $\alpha + \beta$, $\alpha\beta$, et $\alpha^{-1}$ si $\alpha \neq 0$.`
+        title: r`3. Éléments algébriques, polynôme minimal`,
+        content: r`Soit $L/K$ une extension et $\alpha \in L$.
+
+:::definition
+• $\alpha$ est **algébrique** sur $K$ s'il est racine d'un polynôme non nul de $K[X]$. Sinon, il est **transcendant**.
+• S'il est algébrique, l'idéal $\{P \in K[X] : P(\alpha) = 0\}$ a un unique générateur unitaire $\pi_\alpha$ : c'est le **polynôme minimal** de $\alpha$ sur $K$.
+:::
+
+$\pi_\alpha$ est irréductible. Réciproquement, un polynôme unitaire **irréductible** qui annule $\alpha$ est $\pi_\alpha$.
+
+:::theoreme
+Sont équivalents : $\alpha$ est algébrique sur $K$ ; $K[\alpha] = K(\alpha)$ ; $[K(\alpha) : K]$ est fini. Dans ce cas, avec $d = \deg\pi_\alpha$ :
+• $[K(\alpha) : K] = d$, de base $(1, \alpha, \dots, \alpha^{d-1})$ ;
+• $K(\alpha) \simeq K[X]/(\pi_\alpha)$.
+:::
+
+:::methode Calculer un inverse dans $K(\alpha)$
+Si $P(\alpha) \neq 0$, alors $P \wedge \pi_\alpha = 1$. Une relation de Bézout $UP + V\pi_\alpha = 1$ donne $P(\alpha)^{-1} = U(\alpha)$.
+:::
+
+:::exemple
+Avec $\pi = X^3 - 2$ : $X^3 + 1 = (X + 1)(X^2 - X + 1)$, donc $(\sqrt[3]2 + 1)(\sqrt[3]4 - \sqrt[3]2 + 1) = 3$, et
+$$\frac{1}{1 + \sqrt[3]2} = \frac{1 - \sqrt[3]2 + \sqrt[3]4}{3}.$$
+:::
+
+:::corollaire
+• Une extension finie est **algébrique** : tous ses éléments sont algébriques.
+• L'ensemble des éléments de $L$ algébriques sur $K$ est un sous-corps de $L$.
+:::
+
+Pour le second point : si $\alpha$ et $\beta$ sont algébriques, $K(\alpha, \beta)$ est de degré fini. Il contient $\alpha + \beta$, $\alpha\beta$, et $\alpha^{-1}$ si $\alpha \neq 0$ : ces éléments sont donc algébriques, sans qu'on ait à trouver de polynôme annulateur.`
       },
       {
-        title: '4. Corps de rupture, corps de décomposition',
-        content: r`**Corps de rupture.** Soit $P \in K[X]$ **irréductible**. Un corps de rupture de $P$ est une extension $K(\alpha)$ engendrée par une racine $\alpha$ de $P$. Il en existe un, $K[X]/(P)$, où $\alpha$ est la classe de $X$ ; il est unique à isomorphisme près et de degré $\deg P$.
-**Corps de décomposition.** Soit $P \in K[X]$ non constant. C'est une extension $L$ de $K$ dans laquelle $P$ est scindé et qui est engendrée par les racines de $P$. Il en existe un, unique à $K$-isomorphisme près (l'isomorphisme, lui, n'est pas unique), et $[L : K] \leq (\deg P)!$.
-**À bien distinguer**, pour $P = X^3 - 2$ sur $\mathbb{Q}$ :
-• $\mathbb{Q}(\sqrt[3]2)$ est un corps de rupture, de degré $3$. Il est contenu dans $\mathbb{R}$, donc ne contient pas les deux autres racines $j\sqrt[3]2$ et $j^2\sqrt[3]2$ ;
-• $\mathbb{Q}(\sqrt[3]2, j)$ est le corps de décomposition, de degré $6$ : son degré est divisible par $3$, il est au plus égal à $6$, et le corps n'est pas réel.
+        title: r`4. Corps de rupture, corps de décomposition`,
+        content: r`:::definition Corps de rupture
+Soit $P \in K[X]$ **irréductible**. C'est une extension $K(\alpha)$ engendrée par **une** racine $\alpha$ de $P$.
+:::
+
+:::definition Corps de décomposition
+Soit $P \in K[X]$ non constant. C'est une extension $L$ de $K$ dans laquelle $P$ est scindé, et qui est engendrée par **toutes** les racines de $P$.
+:::
+
+:::theoreme Existence et unicité
+• Le corps $K[X]/(P)$, où $\alpha$ est la classe de $X$, est un corps de rupture de $P$. Il est unique à isomorphisme près et de degré $\deg P$.
+• Il existe un corps de décomposition, unique à $K$-isomorphisme près, et $[L : K] \leq (\deg P)!$. L'isomorphisme, lui, n'est pas unique.
+:::
+
+:::exemple À bien distinguer : $P = X^3 - 2$ sur $\mathbb{Q}$
+• $\mathbb{Q}(\sqrt[3]2)$ est un corps de rupture, de degré $3$. Il est contenu dans $\mathbb{R}$ : il ne contient pas les deux autres racines, $j\sqrt[3]2$ et $j^2\sqrt[3]2$.
+• $\mathbb{Q}(\sqrt[3]2, j)$ est le corps de décomposition, de degré $6$ : ce degré est divisible par $3$, au plus égal à $6$, et différent de $3$ puisque le corps n'est pas réel.
+:::
+
+:::propriete Quand les deux notions coïncident
 Pour un polynôme cyclotomique $\Phi_n$ sur $\mathbb{Q}$, ou pour un polynôme irréductible sur un corps fini, un corps de rupture est déjà un corps de décomposition.
+:::
+
 **En algèbre linéaire** : une matrice est trigonalisable sur le corps de décomposition de son polynôme caractéristique.`
       },
       {
-        title: '5. Corps algébriquement clos, nombres algébriques',
-        content: r`Un corps $K$ est **algébriquement clos** si tout polynôme non constant de $K[X]$ a une racine dans $K$ ; tout polynôme non constant y est alors scindé. $\mathbb{C}$ est algébriquement clos ; $\mathbb{R}$, $\mathbb{Q}$ et les corps finis ne le sont pas. Pour $K$ fini, $1 + \prod_{a \in K}(X - a)$ n'a pas de racine dans $K$.
-**Le corps $\overline{\mathbb{Q}}$ des nombres algébriques** est l'ensemble des nombres complexes algébriques sur $\mathbb{Q}$.
-• C'est un corps **algébriquement clos** : si $z$ est racine de $P = \sum_{k=0}^n a_kX^k$, non constant à coefficients dans $\overline{\mathbb{Q}}$, alors $K = \mathbb{Q}(a_0, \dots, a_n)$ est de degré fini sur $\mathbb{Q}$, $K(z)$ est de degré fini sur $K$, donc $z$ est algébrique sur $\mathbb{Q}$.
-• Il est **dénombrable** : $\mathbb{Q}[X]$ l'est, et chaque polynôme non nul a un nombre fini de racines. Comme $\mathbb{C}$ ne l'est pas, presque tout nombre complexe est transcendant.
-• $[\overline{\mathbb{Q}} : \mathbb{Q}]$ est infini, car $\sqrt[n]2$ est de degré $n$ pour tout $n$ (critère d'Eisenstein).
-$e$ et $\pi$ sont transcendants (résultats à connaître, preuves non exigibles).
-**Extensions quadratiques.** Si $K$ est de caractéristique différente de $2$ et $[L : K] = 2$, il existe $d \in K$, non carré dans $K$, tel que $L = K(\sqrt d)$. Pour $a, b \in \mathbb{Q}^*$, $\mathbb{Q}(\sqrt a) = \mathbb{Q}(\sqrt b)$ si et seulement si $ab$ est un carré de $\mathbb{Q}$.`
+        title: r`5. Corps algébriquement clos, nombres algébriques`,
+        content: r`:::definition
+Un corps $K$ est **algébriquement clos** si tout polynôme non constant de $K[X]$ a une racine dans $K$. Tout polynôme non constant y est alors scindé.
+:::
+
+:::exemple
+$\mathbb{C}$ est algébriquement clos. $\mathbb{R}$, $\mathbb{Q}$ et les corps finis ne le sont pas : si $K$ est fini, $1 + \prod_{a \in K}(X - a)$ vaut $1$ en tout point de $K$.
+:::
+
+:::theoreme Le corps $\overline{\mathbb{Q}}$ des nombres algébriques
+L'ensemble $\overline{\mathbb{Q}}$ des nombres complexes algébriques sur $\mathbb{Q}$ est un corps algébriquement clos, dénombrable, et $[\overline{\mathbb{Q}} : \mathbb{Q}]$ est infini.
+:::
+
+:::demonstration
+1. **Clos.** Soit $z \in \mathbb{C}$ une racine de $\sum_{k=0}^n a_kX^k$, polynôme non constant à coefficients dans $\overline{\mathbb{Q}}$. Alors $K = \mathbb{Q}(a_0, \dots, a_n)$ est de degré fini sur $\mathbb{Q}$, et $K(z)$ de degré fini sur $K$. Donc $z$ est algébrique sur $\mathbb{Q}$.
+2. **Dénombrable.** $\mathbb{Q}[X]$ est dénombrable, et chaque polynôme non nul a un nombre fini de racines.
+3. **Degré infini.** $\sqrt[n]2$ est de degré $n$ pour tout $n$ (critère d'Eisenstein).
+:::
+
+Comme $\mathbb{C}$ n'est pas dénombrable (chapitre « Suites et séries numériques »), l'ensemble des nombres transcendants n'est pas dénombrable. Les nombres $e$ et $\pi$ sont transcendants : résultats à connaître, preuves non exigibles.
+
+:::contre-exemple
+$\overline{\mathbb{Q}}/\mathbb{Q}$ est algébrique mais **non finie** : une extension algébrique n'est pas toujours finie.
+:::
+
+:::propriete Extensions quadratiques
+Si $K$ est de caractéristique différente de $2$ et $[L : K] = 2$, il existe $d \in K$, non carré dans $K$, tel que $L = K(\sqrt d)$.
+
+Pour $a, b \in \mathbb{Q}^*$, $\mathbb{Q}(\sqrt a) = \mathbb{Q}(\sqrt b)$ si et seulement si $ab$ est un carré de $\mathbb{Q}$.
+:::
+
+:::question L'un des nombres $e + \pi$ et $e\pi$ est transcendant. Pourquoi ?
+Sinon, $e$ et $\pi$ seraient racines de $X^2 - (e + \pi)X + e\pi$, à coefficients dans $\overline{\mathbb{Q}}$. Ce corps étant algébriquement clos, $e$ et $\pi$ seraient algébriques, ce qui est faux.
+:::`
       },
       {
-        title: '6. Corps finis : existence, unicité, structure',
-        content: r`**Théorème.** Le cardinal d'un corps fini est de la forme $q = p^n$, avec $p$ premier et $n \geq 1$. Pour chaque $q = p^n$, il existe un corps à $q$ éléments, unique à isomorphisme près : c'est le corps de décomposition de $X^q - X$ sur $\mathbb{F}_p$. On le note $\mathbb{F}_q$.
+        title: r`6. Corps finis : existence, unicité, structure`,
+        content: r`:::theoreme
+Le cardinal d'un corps fini est de la forme $q = p^n$, avec $p$ premier et $n \geq 1$. Pour chaque $q = p^n$, il existe un corps à $q$ éléments, unique à isomorphisme près : c'est le corps de décomposition de $X^q - X$ sur $\mathbb{F}_p$. On le note $\mathbb{F}_q$.
+:::
+
+:::propriete Structure de $\mathbb{F}_q$
 • $X^q - X = \displaystyle\prod_{a \in \mathbb{F}_q}(X - a)$.
 • $\mathbb{F}_q^\times$ est **cyclique**, d'ordre $q - 1$. Plus généralement, tout sous-groupe fini du groupe multiplicatif d'un corps est cyclique.
-• $\mathbb{F}_{p^d}$ est (isomorphe à) un sous-corps de $\mathbb{F}_{p^n}$ si et seulement si $d$ **divise** $n$ ; ce sous-corps est alors unique : c'est $\{x : x^{p^d} = x\}$.
 • Le groupe des automorphismes de $\mathbb{F}_{p^n}$ est cyclique d'ordre $n$, engendré par le Frobenius.
-**Attention.** Pour $n \geq 2$, $\mathbb{F}_{p^n}$ n'est pas $\mathbb{Z}/p^n\mathbb{Z}$, qui n'est même pas intègre. Son groupe additif est $(\mathbb{Z}/p\mathbb{Z})^n$, qui n'est pas cyclique.
-**Construction.** $\mathbb{F}_{p^n} \simeq \mathbb{F}_p[X]/(P)$ avec $P$ irréductible de degré $n$. Exemples : $\mathbb{F}_4 = \mathbb{F}_2[X]/(X^2 + X + 1)$, $\mathbb{F}_8 = \mathbb{F}_2[X]/(X^3 + X + 1)$, $\mathbb{F}_9 = \mathbb{F}_3[X]/(X^2 + 1)$, $\mathbb{F}_{16} = \mathbb{F}_2[X]/(X^4 + X + 1)$.
-` + [
-          '```python',
-          '# Un élément de F_8 est un entier de 0 à 7 : 0b101 représente a^2 + 1, avec a^3 = a + 1',
-          'def produit(x, y, P=0b1011, n=3):',
-          '    res = 0',
-          '    while y:',
-          '        if y & 1:',
-          '            res ^= x          # addition dans F_2[X]',
-          '        x <<= 1               # multiplication par X',
-          '        if x >> n & 1:',
-          '            x ^= P            # réduction modulo P',
-          '        y >>= 1',
-          '    return res',
-          '',
-          'puissance = 1',
-          'for k in range(8):',
-          '    print(k, format(puissance, "03b"))',
-          '    puissance = produit(puissance, 0b010)   # a est d\'ordre 7',
-          '```'
-        ].join('\n')
+:::
+
+:::attention
+Pour $n \geq 2$, $\mathbb{F}_{p^n}$ n'est **pas** $\mathbb{Z}/p^n\mathbb{Z}$, qui n'est même pas intègre. Son groupe additif est $(\mathbb{Z}/p\mathbb{Z})^n$, qui n'est pas cyclique.
+:::
+
+:::theoreme Sous-corps
+$\mathbb{F}_{p^d}$ est (isomorphe à) un sous-corps de $\mathbb{F}_{p^n}$ si et seulement si $d$ **divise** $n$. Ce sous-corps est alors unique : c'est $\{x : x^{p^d} = x\}$.
+:::
+
+:::exemple Les sous-corps de $\mathbb{F}_{2^{12}}$
+Ils correspondent aux diviseurs de $12$ : $1, 2, 3, 4, 6, 12$. Chaque trait relie un corps à un corps plus grand qui le contient. On voit que $\mathbb{F}_4 \not\subset \mathbb{F}_8$.
+:::
+
+<svg class="geo-svg-figure" viewBox="0 0 290 250" width="290" height="250" style="width:100%; max-width:290px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Treillis des sous-corps de F 4096. F2 est contenu dans F4 et F8 ; F4 dans F16 et F64 ; F8 dans F64 ; F16 et F64 dans F4096." xmlns="http://www.w3.org/2000/svg"><g stroke="var(--text-muted, #64748b)" stroke-width="1.8"><line x1="180" y1="225" x2="110" y2="160"/><line x1="180" y1="225" x2="235" y2="160"/><line x1="110" y1="160" x2="60" y2="92"/><line x1="110" y1="160" x2="180" y2="92"/><line x1="235" y1="160" x2="180" y2="92"/><line x1="60" y1="92" x2="110" y2="25"/><line x1="180" y1="92" x2="110" y2="25"/></g><g fill="var(--bg-card, #ffffff)" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.6"><rect x="154" y="209" width="52" height="30" rx="7"/><rect x="84" y="145" width="52" height="30" rx="7"/><rect x="209" y="145" width="52" height="30" rx="7"/><rect x="32" y="77" width="56" height="30" rx="7"/><rect x="152" y="77" width="56" height="30" rx="7"/><rect x="74" y="10" width="72" height="30" rx="7"/></g><g font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="var(--text-main, #0f172a)" text-anchor="middle"><text x="180" y="229">F<tspan font-size="13" dy="4">2</tspan></text><text x="110" y="165">F<tspan font-size="13" dy="4">4</tspan></text><text x="235" y="165">F<tspan font-size="13" dy="4">8</tspan></text><text x="60" y="97">F<tspan font-size="13" dy="4">16</tspan></text><text x="180" y="97">F<tspan font-size="13" dy="4">64</tspan></text><text x="110" y="30">F<tspan font-size="13" dy="4">4096</tspan></text></g></svg>
+
+:::methode Construire un corps fini
+$\mathbb{F}_{p^n} \simeq \mathbb{F}_p[X]/(P)$, avec $P$ **irréductible** de degré $n$ sur $\mathbb{F}_p$ :
+$\mathbb{F}_4 = \mathbb{F}_2[X]/(X^2 + X + 1)$ ; $\mathbb{F}_8 = \mathbb{F}_2[X]/(X^3 + X + 1)$ ; $\mathbb{F}_9 = \mathbb{F}_3[X]/(X^2 + 1)$ ; $\mathbb{F}_{16} = \mathbb{F}_2[X]/(X^4 + X + 1)$.
+:::
+
+Sur ordinateur, un élément de $\mathbb{F}_{2^n}$ est une suite de $n$ bits. L'addition est le « ou exclusif » ; le produit se calcule comme suit.
+
+${CODE_F8}`
       },
       {
         title: r`7. Polynômes irréductibles sur $\mathbb{F}_q$`,
-        content: r`**Théorème.** Pour $n \geq 1$, $X^{q^n} - X$ est le produit de tous les polynômes unitaires irréductibles de $\mathbb{F}_q[X]$ dont le degré divise $n$.
-**Dénombrement.** Si $I(n)$ est le nombre de polynômes unitaires irréductibles de degré $n$ sur $\mathbb{F}_q$,
-$$q^n = \sum_{d \mid n} d\,I(d), \qquad I(n) = \frac1n\sum_{d \mid n}\mu\left(\frac nd\right)q^d,$$
-où $\mu$ est la fonction de Möbius. On a $I(n) \geq 1$ et $I(n) \sim \dfrac{q^n}{n}$ : un polynôme unitaire de degré $n$ tiré au hasard est irréductible avec une probabilité proche de $\frac1n$.
-Petits degrés sur $\mathbb{F}_2$ : $X^2 + X + 1$ ; $X^3 + X + 1$ et $X^3 + X^2 + 1$ ; $X^4 + X + 1$, $X^4 + X^3 + 1$ et $X^4 + X^3 + X^2 + X + 1$.
-**Test d'irréductibilité.** $P$ de degré $n$ est irréductible sur $\mathbb{F}_q$ si et seulement si $P$ divise $X^{q^n} - X$ et est premier avec $X^{q^{n/\ell}} - X$ pour tout facteur premier $\ell$ de $n$.
-**Racines.** Si $P$ est irréductible de degré $n$ sur $\mathbb{F}_q$ et si $\alpha$ est une racine, ses racines sont $\alpha, \alpha^q, \dots, \alpha^{q^{n-1}}$.
-**Polynômes cyclotomiques modulo $p$.** Si $p$ ne divise pas $n$, $\bar\Phi_n$ est le produit de $\frac{\varphi(n)}{r}$ irréductibles distincts de degré $r$, où $r$ est l'ordre de $p$ dans $(\mathbb{Z}/n\mathbb{Z})^\times$.`
+        content: r`:::theoreme
+Pour $n \geq 1$, $X^{q^n} - X$ est le produit de tous les polynômes unitaires irréductibles de $\mathbb{F}_q[X]$ dont le degré **divise** $n$.
+:::
+
+:::corollaire Dénombrement
+Soit $I(n)$ le nombre de polynômes unitaires irréductibles de degré $n$ sur $\mathbb{F}_q$, et $\mu$ la fonction de Möbius. Alors
+$$q^n = \sum_{d \mid n} d\,I(d), \qquad I(n) = \frac1n\sum_{d \mid n}\mu\left(\frac nd\right)q^d.$$
+De plus, $I(n) \geq 1$ et $I(n) \sim \dfrac{q^n}{n}$.
+:::
+
+Un polynôme unitaire de degré $n$ tiré au hasard est donc irréductible avec une probabilité proche de $\frac1n$ : c'est ainsi qu'on en trouve en pratique.
+
+:::exemple Petits degrés sur $\mathbb{F}_2$
+• Degré $2$ : $X^2 + X + 1$.
+• Degré $3$ : $X^3 + X + 1$ et $X^3 + X^2 + 1$.
+• Degré $4$ : $X^4 + X + 1$, $X^4 + X^3 + 1$ et $X^4 + X^3 + X^2 + X + 1$. On vérifie $I(4) = \frac{16 - 4}{4} = 3$.
+:::
+
+:::methode Tester l'irréductibilité
+$P$ de degré $n$ est irréductible sur $\mathbb{F}_q$ si et seulement si $P$ divise $X^{q^n} - X$ et est premier avec $X^{q^{n/\ell}} - X$ pour tout facteur premier $\ell$ de $n$.
+:::
+
+:::propriete Racines et polynômes cyclotomiques
+• Si $P$ est irréductible de degré $n$ sur $\mathbb{F}_q$ et si $\alpha$ est une racine, ses racines sont $\alpha, \alpha^q, \dots, \alpha^{q^{n-1}}$.
+• Si $p$ ne divise pas $n$, $\bar\Phi_n$ est, sur $\mathbb{F}_p$, le produit de $\frac{\varphi(n)}{r}$ irréductibles distincts de degré $r$, où $r$ est l'ordre de $p$ dans $(\mathbb{Z}/n\mathbb{Z})^\times$.
+:::
+
+:::question Pourquoi $\Phi_8 = X^4 + 1$ est-il réductible modulo tout nombre premier ?
+Modulo $2$, $X^4 + 1 = (X + 1)^4$. Pour $p$ impair, $r$ est l'ordre de $p$ dans $(\mathbb{Z}/8\mathbb{Z})^\times \simeq (\mathbb{Z}/2\mathbb{Z})^2$, donc $r \leq 2$. Les facteurs irréductibles sont de degré au plus $2$.
+:::`
       },
       {
         title: r`8. Carrés dans $\mathbb{F}_q$ et réciprocité quadratique`,
-        content: r`**Si $q$ est pair**, tout élément est un carré, de façon unique (Frobenius).
-**Si $q$ est impair**, l'application $x \mapsto x^2$ est un morphisme de $\mathbb{F}_q^\times$ de noyau $\{-1, 1\}$ : il y a $\frac{q-1}{2}$ carrés non nuls, donc $\frac{q+1}{2}$ carrés en comptant $0$.
-• **Critère d'Euler** : pour $a \neq 0$, $a^{\frac{q-1}{2}}$ vaut $1$ si $a$ est un carré, $-1$ sinon. Le produit de deux non-carrés est un carré.
+        content: r`:::propriete Compter les carrés
+• **Si $q$ est pair**, tout élément est un carré, de façon unique (Frobenius).
+• **Si $q$ est impair**, il y a $\frac{q-1}{2}$ carrés non nuls, donc $\frac{q+1}{2}$ carrés en comptant $0$ : le morphisme $x \mapsto x^2$ de $\mathbb{F}_q^\times$ a pour noyau $\{-1, 1\}$.
+:::
+
+Dans la suite de cette partie, $q$ est impair.
+
+:::theoreme Critère d'Euler
+Pour $a \in \mathbb{F}_q^\times$, $a^{\frac{q-1}{2}}$ vaut $1$ si $a$ est un carré, et $-1$ sinon.
+:::
+
+:::corollaire
+• Le produit de deux non-carrés est un carré.
 • $-1$ est un carré si et seulement si $q \equiv 1 \pmod 4$.
-• **Équation du second degré** : pour $a \neq 0$, $ax^2 + bx + c = 0$ a dans $\mathbb{F}_q$ deux, une ou zéro solutions selon que $b^2 - 4ac$ est un carré non nul, nul, ou un non-carré. En caractéristique $2$, il faut une autre méthode.
-• Tout élément de $\mathbb{F}_q$ est **somme de deux carrés** : les ensembles $\{x^2\}$ et $\{a - y^2\}$ ont chacun $\frac{q+1}{2}$ éléments, donc se rencontrent.
-**Symbole de Legendre.** Pour $p$ premier impair et $a \in \mathbb{Z}$, $\left(\frac ap\right)$ vaut $0$ si $p \mid a$, $1$ si $\bar a$ est un carré non nul, $-1$ sinon. Il est multiplicatif en $a$.
-**Loi de réciprocité quadratique.** Pour $p$ et $q$ premiers impairs distincts,
+• Pour $a \neq 0$, $ax^2 + bx + c = 0$ a dans $\mathbb{F}_q$ deux, une ou zéro solutions selon que $b^2 - 4ac$ est un carré non nul, nul, ou un non-carré.
+:::
+
+:::attention
+En caractéristique $2$, on ne peut pas diviser par $2$ : la formule du discriminant ne s'applique pas. Ainsi, $X^2 + X + 1$ n'a pas de racine dans $\mathbb{F}_2$, alors que $b^2 - 4ac = 1$ est un carré.
+:::
+
+:::propriete Somme de deux carrés
+Tout élément $a$ de $\mathbb{F}_q$ est somme de deux carrés : les ensembles $\{x^2\}$ et $\{a - y^2\}$ ont chacun $\frac{q+1}{2}$ éléments, donc se rencontrent.
+:::
+
+:::definition Symbole de Legendre
+Pour $p$ premier impair et $a \in \mathbb{Z}$, $\left(\frac ap\right)$ vaut $0$ si $p \mid a$, $1$ si $\bar a$ est un carré non nul, $-1$ sinon. Il est multiplicatif en $a$.
+:::
+
+:::theoreme Loi de réciprocité quadratique
+Pour $p$ et $q$ premiers impairs distincts,
 $$\left(\frac pq\right)\left(\frac qp\right) = (-1)^{\frac{p-1}{2} \cdot \frac{q-1}{2}}.$$
-**Compléments** : $\left(\frac{-1}{p}\right) = (-1)^{\frac{p-1}{2}}$ et $\left(\frac 2p\right) = (-1)^{\frac{p^2-1}{8}}$, soit $1$ si et seulement si $p \equiv \pm 1 \pmod 8$.`
+**Compléments** : $\left(\frac{-1}{p}\right) = (-1)^{\frac{p-1}{2}}$ et $\left(\frac 2p\right) = (-1)^{\frac{p^2-1}{8}}$, soit $1$ si et seulement si $p \equiv \pm 1 \pmod 8$.
+:::
+
+:::exemple
+$5$ est-il un carré modulo $43$ ? Comme $5 \equiv 1 \pmod 4$, $\left(\frac{5}{43}\right) = \left(\frac{43}{5}\right) = \left(\frac 35\right) = -1$, car les carrés modulo $5$ sont $0, 1, 4$. Donc $5$ n'est pas un carré modulo $43$.
+:::`
       },
       {
-        title: '9. Applications',
-        content: r`**Constructions à la règle et au compas.** Un réel est constructible si et seulement s'il appartient au dernier corps d'une tour $\mathbb{Q} = K_0 \subset K_1 \subset \cdots \subset K_m \subset \mathbb{R}$ avec $[K_{i+1} : K_i] = 2$ (Wantzel). Un nombre constructible est donc algébrique, de degré une puissance de $2$. La réciproque est fausse : la racine réelle strictement positive de $X^4 - X - 1$ est de degré $4$ et n'est pas constructible (admis).
-**Polygones réguliers** (théorème de Gauss-Wantzel) : le polygone régulier à $n \geq 3$ côtés est constructible si et seulement si $\varphi(n)$ est une puissance de $2$, c'est-à-dire si $n$ est le produit d'une puissance de $2$ et de nombres premiers de Fermat distincts. Les seuls connus sont $3$, $5$, $17$, $257$ et $65537$.
-**Irréductibilité sur $\mathbb{Q}$.** On réduit modulo $p$ et on travaille dans $\mathbb{F}_p[X]$. Par exemple, $X^p - X - 1$ est irréductible sur $\mathbb{F}_p$, donc sur $\mathbb{Q}$.
-**Algèbre linéaire sur $\mathbb{F}_q$.**
-• $|GL_n(\mathbb{F}_q)| = \prod_{k=0}^{n-1}(q^n - q^k)$.
+        title: r`9. Constructions à la règle et au compas`,
+        content: r`:::theoreme Wantzel
+Un réel est constructible si et seulement s'il appartient au dernier corps d'une tour $\mathbb{Q} = K_0 \subset K_1 \subset \cdots \subset K_m \subset \mathbb{R}$ avec $[K_{i+1} : K_i] = 2$.
+:::
+
+:::corollaire
+Un nombre constructible est algébrique, et son degré est une puissance de $2$.
+:::
+
+L'étape clé est la construction d'une racine carrée. Sur la figure, $AH$ et $BH$ sont perpendiculaires, car $[AB]$ est un diamètre. La hauteur vérifie $OH^2 = OA \times OB = x$.
+
+<svg class="geo-svg-figure" viewBox="0 0 300 165" width="300" height="165" style="width:100%; max-width:300px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Demi-cercle de diamètre A B. Le point O est sur ce diamètre, avec O A égal à 1 et O B égal à x. La perpendiculaire en O coupe le demi-cercle en H, et O H est égal à racine de x." xmlns="http://www.w3.org/2000/svg"><path d="M 30 130 A 120 120 0 0 1 270 130" fill="none" stroke="var(--fig-bleu, #2563eb)" stroke-width="2"/><line x1="30" y1="130" x2="270" y2="130" stroke="var(--text-main, #0f172a)" stroke-width="1.8"/><line x1="90" y1="130" x2="90" y2="26.08" stroke="var(--fig-rouge, #dc2626)" stroke-width="2.4"/><polyline points="30,130 90,26.08 270,130" fill="none" stroke="var(--text-muted, #64748b)" stroke-width="1.4"/><polyline points="90,118 102,118 102,130" fill="none" stroke="var(--fig-rouge, #dc2626)" stroke-width="1.4"/><g font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="var(--text-main, #0f172a)"><text x="14" y="135">A</text><text x="276" y="135">B</text><text x="84" y="152">O</text><text x="80" y="19">H</text><text x="55" y="148" font-weight="400">1</text><text x="178" y="148" font-weight="400" font-style="italic">x</text><text x="98" y="84" fill="var(--fig-rouge, #dc2626)">√x</text></g></svg>
+
+:::exemple Duplication du cube
+$\sqrt[3]2$ est de degré $3$ sur $\mathbb{Q}$, qui n'est pas une puissance de $2$ : il n'est pas constructible.
+:::
+
+:::contre-exemple La condition sur le degré ne suffit pas
+La racine réelle strictement positive de $X^4 - X - 1$ est de degré $4$ et n'est pas constructible (admis).
+:::
+
+:::theoreme Gauss-Wantzel
+Le polygone régulier à $n \geq 3$ côtés est constructible si et seulement si $\varphi(n)$ est une puissance de $2$, c'est-à-dire si $n$ est le produit d'une puissance de $2$ et de nombres premiers de Fermat **distincts**.
+:::
+
+Les seuls nombres premiers de Fermat connus sont $3$, $5$, $17$, $257$ et $65537$. Le pentagone régulier est donc constructible, mais pas l'heptagone ($\varphi(7) = 6$), ni le polygone à $9$ côtés ($\varphi(9) = 6$).`
+      },
+      {
+        title: r`10. Autres applications des corps finis`,
+        content: r`:::propriete Irréductibilité sur $\mathbb{Q}$
+On réduit modulo $p$ et on travaille dans $\mathbb{F}_p[X]$. Par exemple, $X^p - X - 1$ est irréductible sur $\mathbb{F}_p$, donc sur $\mathbb{Q}$.
+:::
+
+:::propriete Algèbre linéaire sur $\mathbb{F}_q$
+• $|GL_n(\mathbb{F}_q)| = \displaystyle\prod_{k=0}^{n-1}(q^n - q^k)$.
 • Un endomorphisme $u$ d'un $\mathbb{F}_q$-espace vectoriel de dimension finie est diagonalisable si et seulement si $u^q = u$.
-**Codes correcteurs.** Un code linéaire de longueur $n$ et de dimension $k$ est un sous-espace de $\mathbb{F}_q^n$ ; son taux d'information est $\frac kn$. S'il est de distance minimale $d$, il corrige $\left\lfloor\frac{d-1}{2}\right\rfloor$ erreurs. Le code de Hamming binaire de longueur $7$, de dimension $4$ et de distance $3$ a une matrice de contrôle dont les colonnes sont les sept éléments non nuls de $\mathbb{F}_8 \simeq \mathbb{F}_2^3$ : il corrige une erreur.
+:::
+
+:::exemple
+$|GL_2(\mathbb{F}_2)| = (4 - 1)(4 - 2) = 6$ : on choisit une première colonne non nulle, puis une seconde non colinéaire à la première.
+:::
+
+:::definition Codes correcteurs
+Un **code linéaire** de longueur $n$ et de dimension $k$ est un sous-espace de $\mathbb{F}_q^n$. Son taux d'information est $\frac kn$. S'il est de distance minimale $d$, il corrige $\left\lfloor\frac{d-1}{2}\right\rfloor$ erreurs.
+:::
+
+:::exemple Le code de Hamming binaire
+Il est de longueur $7$, de dimension $4$ et de distance $3$. Les colonnes de sa matrice de contrôle sont les sept éléments non nuls de $\mathbb{F}_8 \simeq \mathbb{F}_2^3$. Si une seule erreur se produit, le produit du mot reçu par cette matrice est la colonne de la position erronée : on la corrige.
+:::
+
 **Théorème de Wedderburn** (énoncé) : tout corps gauche fini est commutatif.`
       }
     ],
     methods: [
       {
-        title: 'Déterminer un polynôme minimal et un degré',
+        title: 'Méthode : Déterminer un polynôme minimal et un degré',
         example: r`$\alpha = \sqrt 3 + \sqrt 5$ sur $\mathbb{Q}$`,
         steps: [
           r`**1. Trouver un polynôme annulateur.** $\alpha^2 = 8 + 2\sqrt{15}$, donc $(\alpha^2 - 8)^2 = 60$ : $\alpha$ est racine de $P = X^4 - 16X^2 + 4$.`,
@@ -148,7 +392,7 @@ $$\left(\frac pq\right)\left(\frac qp\right) = (-1)^{\frac{p-1}{2} \cdot \frac{q
         ]
       },
       {
-        title: r`Construire $\mathbb{F}_8$ et y calculer`,
+        title: r`Méthode : Construire $\mathbb{F}_8$ et y calculer`,
         example: r`$\mathbb{F}_8 = \mathbb{F}_2[X]/(X^3 + X + 1)$, avec $a$ la classe de $X$`,
         steps: [
           r`**1. Justifier.** $X^3 + X + 1$ est de degré $3$ sans racine dans $\mathbb{F}_2$ (il vaut $1$ en $0$ et en $1$), donc irréductible. Le quotient est un corps à $2^3 = 8$ éléments, de base $(1, a, a^2)$ sur $\mathbb{F}_2$.`,
@@ -159,7 +403,7 @@ $$\left(\frac pq\right)\left(\frac qp\right) = (-1)^{\frac{p-1}{2} \cdot \frac{q
         ]
       },
       {
-        title: 'Décider si un entier est un carré modulo un nombre premier',
+        title: 'Méthode : Décider si un entier est un carré modulo un nombre premier',
         example: r`$83$ est-il un carré modulo $131$ ? Résoudre $x^2 + x - 8 = 0$ dans $\mathbb{F}_{131}$.`,
         steps: [
           r`**1. Réciprocité.** $83$ et $131$ sont premiers et congrus à $3$ modulo $4$ : $\left(\frac{83}{131}\right) = -\left(\frac{131}{83}\right) = -\left(\frac{48}{83}\right)$.`,
@@ -179,7 +423,11 @@ $$\left(\frac pq\right)\left(\frac qp\right) = (-1)^{\frac{p-1}{2} \cdot \frac{q
 **2.** Deux corps à $q$ éléments sont isomorphes.
 **3.** Un corps à $p^n$ éléments contient un sous-corps à $p^d$ éléments si et seulement si $d$ divise $n$ ; ce sous-corps est alors unique.
 On utilise que le groupe multiplicatif d'un corps fini est cyclique.`,
-        proof: r`**1. Existence.** Soit $L$ un corps de décomposition de $P = X^q - X$ sur $\mathbb{F}_p$, et $R$ l'ensemble des racines de $P$ dans $L$.
+        proof: r`:::idee
+Dans un corps à $q$ éléments, tout élément vérifie $x^q = x$. On lit cette relation dans les deux sens : les racines de $X^q - X$ forment un corps, et tout corps à $q$ éléments est formé de ces racines.
+:::
+
+**Étape 1 : existence (point 1).** Soit $L$ un corps de décomposition de $P = X^q - X$ sur $\mathbb{F}_p$, et $R$ l'ensemble des racines de $P$ dans $L$.
 
 *$R$ a $q$ éléments.* On a $P' = qX^{q-1} - 1 = -1$, car $p$ divise $q$. Donc $P$ et $P'$ sont sans racine commune : les racines de $P$, qui est scindé dans $L$, sont simples, et il y en a exactement $q$.
 
@@ -187,17 +435,23 @@ On utilise que le groupe multiplicatif d'un corps fini est cyclique.`,
 
 Donc $R$ est un corps à $q$ éléments. (On a même $R = L$, puisque $L$ est engendré par les racines de $P$.)
 
-**2. Unicité.** Soit $K$ et $K'$ deux corps à $q = p^n$ éléments. Leur caractéristique est $p$ : ils contiennent chacun $\mathbb{F}_p$, à un unique isomorphisme près. Le groupe $K^\times$ est d'ordre $q - 1$, donc $x^{q-1} = 1$ pour $x \in K^\times$ d'après le théorème de Lagrange, et $x^q = x$ pour tout $x \in K$. Ainsi $X^q - X$ a $q$ racines dans $K$, et de même dans $K'$ : il est scindé sur chacun de ces corps.
+**Étape 2 : unicité (point 2).** Soit $K$ et $K'$ deux corps à $q = p^n$ éléments. Leur caractéristique est $p$ : ils contiennent chacun $\mathbb{F}_p$, à un unique isomorphisme près.
 
-Soit $\theta$ un générateur du groupe cyclique $K^\times$. Alors $K = \mathbb{F}_p(\theta)$. Soit $\pi$ le polynôme minimal de $\theta$ sur $\mathbb{F}_p$ : on a $K \simeq \mathbb{F}_p[X]/(\pi)$, d'où $\deg\pi = n$. Comme $\theta$ est racine de $X^q - X$, $\pi$ divise $X^q - X$ dans $\mathbb{F}_p[X]$. Or $X^q - X$ est scindé sur $K'$, donc $\pi$ aussi : il a une racine $\theta' \in K'$. Le morphisme d'évaluation $\mathbb{F}_p[X] \to K'$, $Q \mapsto Q(\theta')$, s'annule sur $(\pi)$ et induit un morphisme de corps
+Le groupe $K^\times$ est d'ordre $q - 1$, donc $x^{q-1} = 1$ pour $x \in K^\times$ d'après le théorème de Lagrange, et $x^q = x$ pour tout $x \in K$. Ainsi $X^q - X$ a $q$ racines dans $K$, et de même dans $K'$ : il est scindé sur chacun de ces corps.
+
+**C'est ici que sert la cyclicité de $K^\times$.** Soit $\theta$ un générateur de ce groupe. Alors $K = \mathbb{F}_p(\theta)$. Soit $\pi$ le polynôme minimal de $\theta$ sur $\mathbb{F}_p$ : on a $K \simeq \mathbb{F}_p[X]/(\pi)$, d'où $\deg\pi = n$.
+
+Comme $\theta$ est racine de $X^q - X$, $\pi$ divise $X^q - X$ dans $\mathbb{F}_p[X]$. Or $X^q - X$ est scindé sur $K'$, donc $\pi$ aussi : il a une racine $\theta' \in K'$. Le morphisme d'évaluation $\mathbb{F}_p[X] \to K'$, $Q \mapsto Q(\theta')$, s'annule sur $(\pi)$ et induit un morphisme de corps
 $$K \simeq \mathbb{F}_p[X]/(\pi) \longrightarrow K'.$$
 Il est injectif, comme tout morphisme de corps, et bijectif car $K$ et $K'$ ont le même cardinal fini.
 
-**3. Sous-corps.** Soit $K$ un corps à $p^n$ éléments.
+**Étape 3 : sous-corps (point 3).** Soit $K$ un corps à $p^n$ éléments.
 
 *Condition nécessaire.* Si $k$ est un sous-corps à $p^d$ éléments, $K$ est un $k$-espace vectoriel de dimension finie $m$, donc $p^n = (p^d)^m$ et $n = dm$.
 
-*Condition suffisante.* Supposons $n = dm$. Posons $N = p^d - 1$. Comme $p^n - 1 = (p^d)^m - 1$ est divisible par $N$, le polynôme $X^{N} - 1$ divise $X^{p^n - 1} - 1$ (si $M = Nt$, alors $X^M - 1 = (X^N)^t - 1$ est divisible par $X^N - 1$). En multipliant par $X$, $X^{p^d} - X$ divise $X^{p^n} - X$, qui est scindé à racines simples sur $K$. Donc $X^{p^d} - X$ a exactement $p^d$ racines dans $K$, et l'ensemble $k_d$ de ces racines est un sous-corps, comme dans le point 1.
+*Condition suffisante.* Supposons $n = dm$. Posons $N = p^d - 1$. Comme $p^n - 1 = (p^d)^m - 1$ est divisible par $N$, le polynôme $X^{N} - 1$ divise $X^{p^n - 1} - 1$ (si $M = Nt$, alors $X^M - 1 = (X^N)^t - 1$ est divisible par $X^N - 1$).
+
+En multipliant par $X$, $X^{p^d} - X$ divise $X^{p^n} - X$, qui est scindé à racines simples sur $K$. Donc $X^{p^d} - X$ a exactement $p^d$ racines dans $K$, et l'ensemble $k_d$ de ces racines est un sous-corps, comme dans le point 1.
 
 *Unicité.* Si $k$ est un sous-corps à $p^d$ éléments, tout $x \in k$ vérifie $x^{p^d} = x$, donc $k \subset k_d$, et il y a égalité par cardinalité. $\blacksquare$`,
         tips: [
@@ -212,14 +466,22 @@ Il est injectif, comme tout morphisme de corps, et bijectif car $K$ et $K'$ ont 
         statement: r`Soit $p$ et $q$ deux nombres premiers impairs distincts. Alors
 $$\left(\frac pq\right)\left(\frac qp\right) = (-1)^{\frac{p-1}{2} \cdot \frac{q-1}{2}}.$$
 De plus, $\left(\dfrac 2p\right) = 1$ si $p \equiv \pm 1 \pmod 8$, et $-1$ si $p \equiv \pm 3 \pmod 8$.`,
-        proof: r`**Rappel (critère d'Euler).** Pour $\ell$ premier impair et $a \in \mathbb{Z}$, $\left(\frac a\ell\right) \equiv a^{\frac{\ell-1}{2}} \pmod \ell$. Le symbole est donc multiplicatif. De plus $\sum_{x \in \mathbb{F}_p^\times}\left(\frac xp\right) = 0$, car il y a autant de carrés que de non-carrés dans $\mathbb{F}_p^\times$.
+        proof: r`:::idee
+On fabrique, dans une extension de $\mathbb{F}_q$, une racine carrée $\tau$ de $\pm p$. On calcule ensuite $\tau^q$ de deux façons : par le Frobenius, qui fait apparaître $\left(\frac qp\right)$, et par $\tau^2$, qui fait apparaître $\left(\frac pq\right)$.
+:::
 
-**Étape 1 : la somme de Gauss.** Soit $K$ un corps de décomposition de $X^p - 1$ sur $\mathbb{F}_q$. La dérivée $pX^{p-1}$ ne s'annule qu'en $0$, car $p \neq 0$ dans $\mathbb{F}_q$ : le polynôme $X^p - 1$ a donc $p$ racines distinctes dans $K$. Soit $\omega \neq 1$ l'une d'elles. Comme $\omega^p = 1$ et $p$ est premier, $\omega$ est d'ordre $p$, et $\omega^x$ a un sens pour $x \in \mathbb{F}_p$. On pose
+**Rappel (critère d'Euler).** Pour $\ell$ premier impair et $a \in \mathbb{Z}$, $\left(\frac a\ell\right) \equiv a^{\frac{\ell-1}{2}} \pmod \ell$. Le symbole est donc multiplicatif. De plus $\sum_{x \in \mathbb{F}_p^\times}\left(\frac xp\right) = 0$, car il y a autant de carrés que de non-carrés dans $\mathbb{F}_p^\times$.
+
+**Étape 1 : la somme de Gauss.** Soit $K$ un corps de décomposition de $X^p - 1$ sur $\mathbb{F}_q$.
+
+La dérivée $pX^{p-1}$ ne s'annule qu'en $0$, car $p \neq 0$ dans $\mathbb{F}_q$ : le polynôme $X^p - 1$ a donc $p$ racines distinctes dans $K$. Soit $\omega \neq 1$ l'une d'elles. Comme $\omega^p = 1$ et $p$ est premier, $\omega$ est d'ordre $p$, et $\omega^x$ a un sens pour $x \in \mathbb{F}_p$. On pose
 $$\tau = \sum_{x \in \mathbb{F}_p^\times}\left(\frac xp\right)\omega^x \in K.$$
 
 **Étape 2 : $\tau^2 = \left(\frac{-1}{p}\right)p$ dans $K$.** On développe, puis on pose $y = xt$ avec $t \in \mathbb{F}_p^\times$ :
 $$\tau^2 = \sum_{x, y \in \mathbb{F}_p^\times}\left(\frac{xy}{p}\right)\omega^{x+y} = \sum_{t \in \mathbb{F}_p^\times}\left(\frac tp\right)\sum_{x \in \mathbb{F}_p^\times}\omega^{x(1+t)},$$
-car $\left(\frac{x^2t}{p}\right) = \left(\frac tp\right)$. Si $t = -1$, la somme intérieure vaut $p - 1$. Si $t \neq -1$, l'application $x \mapsto x(1 + t)$ est une bijection de $\mathbb{F}_p^\times$, et la somme vaut $\omega + \omega^2 + \cdots + \omega^{p-1} = -1$. Donc
+car $\left(\frac{x^2t}{p}\right) = \left(\frac tp\right)$.
+
+Si $t = -1$, la somme intérieure vaut $p - 1$. Si $t \neq -1$, l'application $x \mapsto x(1 + t)$ est une bijection de $\mathbb{F}_p^\times$, et la somme vaut $\omega + \omega^2 + \cdots + \omega^{p-1} = -1$. Donc
 $$\tau^2 = \left(\frac{-1}p\right)(p - 1) - \sum_{t \neq 0, -1}\left(\frac tp\right) = \left(\frac{-1}p\right)(p-1) + \left(\frac{-1}p\right) = \left(\frac{-1}p\right)p.$$
 En particulier, $\tau \neq 0$, car $p \neq 0$ dans $K$, de caractéristique $q$.
 
@@ -231,7 +493,11 @@ puisque $x \mapsto qx$ est une bijection de $\mathbb{F}_p^\times$.
 $$\left(\frac qp\right) = \tau^{q-1} = \left(\tau^2\right)^{\frac{q-1}{2}} = \left(\frac{-1}p\right)^{\frac{q-1}2}p^{\frac{q-1}2} = (-1)^{\frac{p-1}2 \cdot \frac{q-1}2}\left(\frac pq\right).$$
 Les deux membres extrêmes sont des entiers égaux à $\pm 1$, et $1 \neq -1$ dans $K$ puisque $q$ est impair : l'égalité est vraie dans $\mathbb{Z}$. On multiplie par $\left(\frac pq\right)$ pour obtenir la formule.
 
-**Étape 5 : cas de $2$.** Soit $K$ un corps de décomposition de $X^8 - 1$ sur $\mathbb{F}_p$. Ce polynôme y a $8$ racines distinctes, car $8 \neq 0$ dans $\mathbb{F}_p$ ; elles forment un groupe cyclique, engendré par un élément $\omega$ d'ordre $8$. Alors $\omega^4 = -1$. Posons $\tau = \omega + \omega^{-1}$. On a $\tau^2 = \omega^2 + 2 + \omega^{-2} = 2$, car $\omega^2 + \omega^{-2} = \omega^{-2}(\omega^4 + 1) = 0$. En particulier, $\tau \neq 0$. Donc $\left(\frac 2p\right) = 2^{\frac{p-1}{2}} = \tau^{p-1}$ dans $K$. Or $\tau^p = \omega^p + \omega^{-p}$ ne dépend que de la classe de $p$ modulo $8$ :
+**Étape 5 : cas de $2$.** Soit $K$ un corps de décomposition de $X^8 - 1$ sur $\mathbb{F}_p$. Ce polynôme y a $8$ racines distinctes, car $8 \neq 0$ dans $\mathbb{F}_p$ ; elles forment un groupe cyclique, engendré par un élément $\omega$ d'ordre $8$. Alors $\omega^4 = -1$.
+
+Posons $\tau = \omega + \omega^{-1}$. On a $\tau^2 = \omega^2 + 2 + \omega^{-2} = 2$, car $\omega^2 + \omega^{-2} = \omega^{-2}(\omega^4 + 1) = 0$. En particulier, $\tau \neq 0$. Donc $\left(\frac 2p\right) = 2^{\frac{p-1}{2}} = \tau^{p-1}$ dans $K$.
+
+Or $\tau^p = \omega^p + \omega^{-p}$ ne dépend que de la classe de $p$ modulo $8$ :
 • si $p \equiv \pm 1 \pmod 8$, $\tau^p = \tau$, donc $\left(\frac 2p\right) = 1$ ;
 • si $p \equiv \pm 3 \pmod 8$, $\tau^p = \omega^3 + \omega^{-3} = \omega^4(\omega^{-1} + \omega^{-7}) = -(\omega^{-1} + \omega) = -\tau$, donc $\left(\frac 2p\right) = -1$. $\blacksquare$`,
         tips: [
@@ -247,15 +513,23 @@ Les deux membres extrêmes sont des entiers égaux à $\pm 1$, et $1 \neq -1$ da
 **1.** $X^{q^n} - X = \displaystyle\prod_{d \mid n}\prod_{P \in \mathcal{I}_d}P$.
 **2.** $I(n) = \displaystyle\frac1n\sum_{d \mid n}\mu\left(\frac nd\right)q^d$, où $\mu$ est la fonction de Möbius.
 **3.** $I(n) \geq 1$ pour tout $n \geq 1$, et $I(n) \sim \dfrac{q^n}n$ quand $n \to +\infty$.`,
-        proof: r`**1.** *Pas de facteur multiple.* La dérivée de $X^{q^n} - X$ est $-1$, car $q = 0$ dans $\mathbb{F}_q$. Ce polynôme est donc premier avec sa dérivée, et sans facteur carré. Il est unitaire : il suffit de montrer qu'un polynôme $P$ unitaire irréductible de degré $d$ divise $X^{q^n} - X$ si et seulement si $d$ divise $n$.
+        proof: r`:::idee
+Au lieu de compter directement les polynômes irréductibles, on les range tous dans un seul polynôme, $X^{q^n} - X$. La comparaison des degrés donne une relation que l'on inverse.
+:::
+
+**Étape 1 : la factorisation (point 1).** *Pas de facteur multiple.* La dérivée de $X^{q^n} - X$ est $-1$, car $q = 0$ dans $\mathbb{F}_q$. Ce polynôme est donc premier avec sa dérivée, et sans facteur carré. Il est unitaire : il suffit de montrer qu'un polynôme $P$ unitaire irréductible de degré $d$ divise $X^{q^n} - X$ si et seulement si $d$ divise $n$.
 
 Soit $K = \mathbb{F}_q[X]/(P)$, corps à $q^d$ éléments, et $x$ la classe de $X$, de sorte que $K = \mathbb{F}_q(x)$. On a : $P$ divise $X^{q^n} - X$ si et seulement si $x^{q^n} = x$.
 
 • *Si $d$ divise $n$.* Le groupe $K^\times$ est d'ordre $q^d - 1$, donc $x^{q^d} = x$. En itérant $\frac nd$ fois l'application $y \mapsto y^{q^d}$, on obtient $x^{q^n} = x$.
 
-• *Si $x^{q^n} = x$.* L'ensemble $\{y \in K : y^{q^n} = y\}$ est un sous-corps de $K$ (points fixes d'une puissance du Frobenius). Il contient $\mathbb{F}_q$ et $x$, donc il est égal à $K$. Soit $g$ un générateur du groupe cyclique $K^\times$, d'ordre $q^d - 1$. De $g^{q^n - 1} = 1$, on déduit que $q^d - 1$ divise $q^n - 1$. Écrivons $n = ad + s$ avec $0 \leq s < d$. Modulo $q^d - 1$, on a $q^d \equiv 1$, donc $0 \equiv q^n - 1 \equiv q^s - 1$. Comme $0 \leq q^s - 1 < q^d - 1$, il vient $q^s = 1$ et $s = 0$ : $d$ divise $n$.
+• *Si $x^{q^n} = x$.* L'ensemble $\{y \in K : y^{q^n} = y\}$ est un sous-corps de $K$ (points fixes d'une puissance du Frobenius).
 
-**2.** En comparant les degrés dans le point 1,
+Il contient $\mathbb{F}_q$ et $x$, donc il est égal à $K$. Soit $g$ un générateur du groupe cyclique $K^\times$, d'ordre $q^d - 1$. De $g^{q^n - 1} = 1$, on déduit que $q^d - 1$ divise $q^n - 1$.
+
+Écrivons $n = ad + s$ avec $0 \leq s < d$. Modulo $q^d - 1$, on a $q^d \equiv 1$, donc $0 \equiv q^n - 1 \equiv q^s - 1$. Comme $0 \leq q^s - 1 < q^d - 1$, il vient $q^s = 1$ et $s = 0$ : $d$ divise $n$.
+
+**Étape 2 : le dénombrement (point 2).** En comparant les degrés dans le point 1,
 $$q^n = \sum_{d \mid n}d\,I(d) \qquad \text{pour tout } n \geq 1.$$
 La formule d'inversion de Möbius, appliquée à la fonction $n \mapsto nI(n)$, donne $nI(n) = \sum_{d \mid n}\mu\left(\frac nd\right)q^d$.
 
@@ -263,9 +537,11 @@ Rappelons sa preuve : comme $\sum_{e \mid m}\mu(e)$ vaut $1$ si $m = 1$ et $0$ s
 $$\sum_{d \mid n}\mu\left(\frac nd\right)q^d = \sum_{d \mid n}\mu\left(\frac nd\right)\sum_{c \mid d}c\,I(c) = \sum_{c \mid n}c\,I(c)\sum_{e \mid \frac nc}\mu(e) = n\,I(n),$$
 où l'on a posé $e = \frac nd$, qui décrit les diviseurs de $\frac nc$ quand $d$ décrit les multiples de $c$ divisant $n$.
 
-**3.** Pour $n = 1$, $I(1) = q$. Soit $n \geq 2$. Les diviseurs de $n$ autres que $n$ sont au plus égaux à $\left\lfloor\frac n2\right\rfloor$ et $|\mu| \leq 1$, donc
+**Étape 3 : l'équivalent (point 3).** Pour $n = 1$, $I(1) = q$. Soit $n \geq 2$. Les diviseurs de $n$ autres que $n$ sont au plus égaux à $\left\lfloor\frac n2\right\rfloor$ et $|\mu| \leq 1$, donc
 $$\left|nI(n) - q^n\right| \leq \sum_{d=1}^{\lfloor n/2 \rfloor}q^d < \frac{q}{q - 1}\,q^{\lfloor n/2 \rfloor} \leq 2q^{n/2}.$$
-En divisant par $q^n$, $\left|\frac{nI(n)}{q^n} - 1\right| \leq 2q^{-n/2} \to 0$, d'où l'équivalent. De plus, pour $n \geq 2$, $nI(n) > q^n - 2q^{n/2} = q^{n/2}\left(q^{n/2} - 2\right) \geq 0$, car $q^{n/2} \geq q \geq 2$. Donc $I(n) > 0$, et comme $I(n)$ est entier, $I(n) \geq 1$. $\blacksquare$
+En divisant par $q^n$, $\left|\frac{nI(n)}{q^n} - 1\right| \leq 2q^{-n/2} \to 0$, d'où l'équivalent.
+
+De plus, pour $n \geq 2$, $nI(n) > q^n - 2q^{n/2} = q^{n/2}\left(q^{n/2} - 2\right) \geq 0$, car $q^{n/2} \geq q \geq 2$. Donc $I(n) > 0$, et comme $I(n)$ est entier, $I(n) \geq 1$. $\blacksquare$
 
 **Exemples.** Sur $\mathbb{F}_2$ : $I(2) = \frac{4 - 2}2 = 1$, $I(3) = \frac{8 - 2}3 = 2$, $I(4) = \frac{16 - 4}4 = 3$, $I(6) = \frac{64 - 8 - 4 + 2}6 = 9$.`,
         tips: [
@@ -281,7 +557,11 @@ En divisant par $q^n$, $\left|\frac{nI(n)}{q^n} - 1\right| \leq 2q^{-n/2} \to 0$
 **1.** Un réel $x$ est constructible si et seulement s'il existe une tour de corps $\mathbb{Q} = K_0 \subset K_1 \subset \cdots \subset K_m \subset \mathbb{R}$ telle que $[K_{i+1} : K_i] = 2$ et $x \in K_m$.
 **2.** Un réel constructible est algébrique sur $\mathbb{Q}$, de degré une puissance de $2$.
 **3.** On ne peut, à la règle et au compas, ni dupliquer le cube, ni couper un angle quelconque en trois parties égales.`,
-        proof: r`**1. Condition nécessaire.** Soit $K$ un sous-corps de $\mathbb{R}$. Supposons les points déjà obtenus à coordonnées dans $K$. Une droite passant par deux tels points a une équation $aX + bY + c = 0$ à coefficients dans $K$. Un cercle admis a une équation $X^2 + Y^2 + aX + bY + c = 0$ à coefficients dans $K$, car le carré de son rayon est dans $K$. Examinons un point commun $M$ à deux de ces lignes distinctes.
+        proof: r`:::idee
+Couper des droites et des cercles, c'est résoudre des équations de degré au plus $2$. Chaque étape de construction multiplie donc le degré par $1$ ou par $2$.
+:::
+
+**Étape 1 : condition nécessaire du point 1.** Soit $K$ un sous-corps de $\mathbb{R}$. Supposons les points déjà obtenus à coordonnées dans $K$. Une droite passant par deux tels points a une équation $aX + bY + c = 0$ à coefficients dans $K$. Un cercle admis a une équation $X^2 + Y^2 + aX + bY + c = 0$ à coefficients dans $K$, car le carré de son rayon est dans $K$. Examinons un point commun $M$ à deux de ces lignes distinctes.
 
 • *Deux droites.* Elles sont sécantes : les formules de Cramer montrent que $M$ est à coordonnées dans $K$.
 • *Une droite et un cercle.* L'équation de la droite permet d'exprimer une coordonnée comme fonction affine de l'autre, à coefficients dans $K$. En reportant dans l'équation du cercle, on obtient une équation du second degré à coefficients dans $K$, de discriminant $\delta \geq 0$. Les coordonnées de $M$ sont dans $K(\sqrt\delta)$, extension de degré $1$ ou $2$ de $K$ contenue dans $\mathbb{R}$.
@@ -289,20 +569,26 @@ En divisant par $q^n$, $\left|\frac{nI(n)}{q^n} - 1\right| \leq 2q^{-n/2} \to 0$
 
 En partant de $K_0 = \mathbb{Q}$ et en suivant les étapes de la construction, on obtient une tour d'extensions de degré $1$ ou $2$. On supprime les étapes de degré $1$.
 
-**1. Condition suffisante.** Montrons que l'ensemble $\mathcal{C}$ des réels constructibles est un sous-corps de $\mathbb{R}$ stable par racine carrée des éléments positifs. À la règle et au compas, on sait mener par un point la parallèle et la perpendiculaire à une droite donnée. On en déduit que $(x, y)$ est constructible si et seulement si $x$ et $y$ le sont, et que l'on peut reporter une longueur sur un axe.
+**Étape 2 : condition suffisante du point 1.** Montrons que l'ensemble $\mathcal{C}$ des réels constructibles est un sous-corps de $\mathbb{R}$ stable par racine carrée des éléments positifs.
+
+À la règle et au compas, on sait mener par un point la parallèle et la perpendiculaire à une droite donnée. On en déduit que $(x, y)$ est constructible si et seulement si $x$ et $y$ le sont, et que l'on peut reporter une longueur sur un axe.
 
 • *Somme, opposé* : report de longueurs au compas sur l'axe des abscisses.
 • *Produit* : la parallèle à la droite passant par $(0, 1)$ et $(x, 0)$, menée par $(0, y)$, coupe l'axe des abscisses en $(xy, 0)$, d'après le théorème de Thalès.
 • *Inverse de $x \neq 0$* : la parallèle à la droite passant par $(0, x)$ et $(1, 0)$, menée par $(0, 1)$, coupe l'axe des abscisses en $\left(\frac1x, 0\right)$.
 • *Racine carrée de $x > 0$* : le cercle de diamètre $[AB]$ avec $A(-1, 0)$ et $B(x, 0)$ coupe l'axe des ordonnées en $H(0, h)$ avec $h > 0$. Le triangle $AHB$ est rectangle en $H$, et la hauteur issue de $H$ vérifie $h^2 = 1 \times x$.
 
-Soit maintenant une tour comme dans l'énoncé. On a $K_0 = \mathbb{Q} \subset \mathcal{C}$. Si $K_i \subset \mathcal{C}$, soit $y \in K_{i+1} \setminus K_i$. Il est racine d'un polynôme $X^2 + bX + c \in K_i[X]$, donc $y = \frac{-b \pm \sqrt\delta}2$ avec $\delta = b^2 - 4c \geq 0$ dans $K_i$, car $y$ est réel. Ainsi $y \in \mathcal{C}$ et $K_{i+1} \subset \mathcal{C}$. Par récurrence, $K_m \subset \mathcal{C}$.
+Soit maintenant une tour comme dans l'énoncé. On a $K_0 = \mathbb{Q} \subset \mathcal{C}$.
 
-**2.** Si $x \in K_m$, la multiplicativité des degrés donne $[K_m : \mathbb{Q}] = 2^m = [K_m : \mathbb{Q}(x)]\,[\mathbb{Q}(x) : \mathbb{Q}]$. Donc $[\mathbb{Q}(x) : \mathbb{Q}]$ est fini et divise $2^m$ : c'est une puissance de $2$.
+Si $K_i \subset \mathcal{C}$, soit $y \in K_{i+1} \setminus K_i$. Il est racine d'un polynôme $X^2 + bX + c \in K_i[X]$, donc $y = \frac{-b \pm \sqrt\delta}2$ avec $\delta = b^2 - 4c \geq 0$ dans $K_i$, car $y$ est réel. Ainsi $y \in \mathcal{C}$ et $K_{i+1} \subset \mathcal{C}$. Par récurrence, $K_m \subset \mathcal{C}$.
 
-**3.** *Duplication du cube.* Il s'agit de construire $\sqrt[3]2$. Le polynôme $X^3 - 2$ est irréductible sur $\mathbb{Q}$ (critère d'Eisenstein avec $p = 2$), donc $\sqrt[3]2$ est de degré $3$, qui n'est pas une puissance de $2$.
+**Étape 3 : le degré (point 2).** Si $x \in K_m$, la multiplicativité des degrés donne $[K_m : \mathbb{Q}] = 2^m = [K_m : \mathbb{Q}(x)]\,[\mathbb{Q}(x) : \mathbb{Q}]$. Donc $[\mathbb{Q}(x) : \mathbb{Q}]$ est fini et divise $2^m$ : c'est une puissance de $2$.
 
-*Trisection.* L'angle $\frac\pi3$ est constructible, car $\cos\frac\pi3 = \frac12$. Si l'on savait le couper en trois, $u = 2\cos\frac\pi9$ serait constructible. Or $\cos 3\theta = 4\cos^3\theta - 3\cos\theta$ donne, pour $\theta = \frac\pi9$, $u^3 - 3u = 2\cos\frac\pi3 = 1$. Le polynôme $X^3 - 3X - 1$ n'a pas de racine rationnelle, les seules candidates étant $\pm 1$, où il vaut $-3$ et $1$. Étant de degré $3$, il est irréductible sur $\mathbb{Q}$, et $u$ est de degré $3$ : contradiction. $\blacksquare$`,
+**Étape 4 : deux impossibilités (point 3).** *Duplication du cube.* Il s'agit de construire $\sqrt[3]2$. Le polynôme $X^3 - 2$ est irréductible sur $\mathbb{Q}$ (critère d'Eisenstein avec $p = 2$), donc $\sqrt[3]2$ est de degré $3$, qui n'est pas une puissance de $2$.
+
+*Trisection.* L'angle $\frac\pi3$ est constructible, car $\cos\frac\pi3 = \frac12$. Si l'on savait le couper en trois, $u = 2\cos\frac\pi9$ serait constructible. Or $\cos 3\theta = 4\cos^3\theta - 3\cos\theta$ donne, pour $\theta = \frac\pi9$, $u^3 - 3u = 2\cos\frac\pi3 = 1$.
+
+Le polynôme $X^3 - 3X - 1$ n'a pas de racine rationnelle, les seules candidates étant $\pm 1$, où il vaut $-3$ et $1$. Étant de degré $3$, il est irréductible sur $\mathbb{Q}$, et $u$ est de degré $3$ : contradiction. $\blacksquare$`,
         tips: [
           r`Pour tenir en 15 minutes, admettre les constructions élémentaires (parallèle, perpendiculaire, report) et dessiner celles du produit et de la racine carrée.`,
           r`Le point 2 n'est pas une équivalence : un réel de degré $4$ peut ne pas être constructible. Le dire avant que le jury ne le demande.`,
@@ -333,6 +619,16 @@ Soit maintenant une tour comme dans l'énoncé. On a $K_0 = \mathbb{Q} \subset \
       { q: r`Quel est le degré sur $\mathbb{Q}$ du corps de décomposition de $X^4 - 2$ ?`, a: r`$8$. Ce corps est $\mathbb{Q}(\sqrt[4]2, i)$. Or $[\mathbb{Q}(\sqrt[4]2) : \mathbb{Q}] = 4$ (critère d'Eisenstein) et $i \notin \mathbb{Q}(\sqrt[4]2) \subset \mathbb{R}$, donc $i$ est de degré $2$ sur ce corps.` },
       { q: r`Que peut-on dire des nombres $e + \pi$ et $e\pi$ ?`, a: r`L'un au moins est transcendant. Sinon, $e$ et $\pi$ seraient racines de $X^2 - (e + \pi)X + e\pi$, à coefficients dans le corps $\overline{\mathbb{Q}}$ : ils seraient algébriques, car $\overline{\mathbb{Q}}$ est algébriquement clos. Or ils sont transcendants.` },
       { q: r`Trouver un polynôme annulateur de $\sqrt 2 + \sqrt[3]2$ sans résultant.`, a: r`Soit $\alpha = \sqrt 2 + \sqrt[3]2$. De $(\alpha - \sqrt 2)^3 = 2$, on tire $\alpha^3 + 6\alpha - 2 = \sqrt 2(3\alpha^2 + 2)$. En élevant au carré, $\alpha$ annule $(X^3 + 6X - 2)^2 - 2(3X^2 + 2)^2$, de degré $6$. C'est son polynôme minimal : l'égalité précédente montre que $\sqrt 2 \in \mathbb{Q}(\alpha)$, donc $\sqrt[3]2$ aussi, et le degré est divisible par $2$ et par $3$.` }
+    ],
+    recap: [
+      r`$[M : K] = [M : L]\,[L : K]$ : les degrés se multiplient, donc le degré d'un corps intermédiaire divise le degré total.`,
+      r`$\alpha$ est algébrique si et seulement si $[K(\alpha) : K]$ est fini ; ce degré est celui du polynôme minimal.`,
+      r`Corps de rupture : une racine suffit. Corps de décomposition : toutes les racines.`,
+      r`Pour chaque $q = p^n$, il existe un unique corps à $q$ éléments : les racines de $X^q - X$. Son groupe multiplicatif est cyclique.`,
+      r`$\mathbb{F}_{p^d} \subset \mathbb{F}_{p^n}$ si et seulement si $d$ divise $n$.`,
+      r`$X^{q^n} - X$ est le produit des irréductibles unitaires de degré divisant $n$.`,
+      r`Critère d'Euler : $a^{\frac{q-1}{2}} = 1$ si et seulement si $a \neq 0$ est un carré ($q$ impair).`,
+      r`Un nombre constructible a pour degré une puissance de $2$ ; la réciproque est fausse.`
     ],
     flashcards: [
       { q: 'Énoncé du théorème de la base télescopique ?', a: r`Si $K \subset L \subset M$, avec $(e_i)$ base de $L/K$ et $(f_j)$ base de $M/L$, alors $(e_if_j)$ est une base de $M/K$. Donc $[M : K] = [M : L][L : K]$.` },

@@ -495,4 +495,4 @@ erreur_TA3() {
     }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TA3"] = "b826ea";
+(window.MathsChapitres = window.MathsChapitres || {})["TA3"] = "d78987";

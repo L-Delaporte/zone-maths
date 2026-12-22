@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/complementsSante.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _x1A3nd(tier) {
     const kind = this.randInt(0, 3);
@@ -344,7 +344,7 @@ gen_TA8(tier) {
       [a > 0 ? Lf(x0) : R(x0), R(this.frac(b, 3 * a)), Lf(this.frac(b, 3 * a)), R(this.frac(-b, a)), '$\\mathbb{R}$'],
       '$f\'\'$ est la dérivée de $f\'$ : $f\'$ est croissante là où $f\'\' \\ge 0$.',
       `$f'(x) = ${this.poly([[3 * a, 'x^2'], [2 * b, 'x'], [c, '']])}$ et $f''(x) = ${f2}$.`,
-      `$f''(x) = ${f2} \\ge 0 \\iff x ${a > 0 ? '\\ge' : '\\le'} ${x0}$. Donc $f'$ est croissante sur ${ans} (et $f$ y est convexe, voir le chapitre TA4).`);
+      `$f''(x) = ${f2} \\ge 0 \\iff x ${a > 0 ? '\\ge' : '\\le'} ${x0}$. Donc $f'$ est croissante sur ${ans} (on dit que $f$ y est convexe).`);
   },
 _1re_iv(lo, hi, loClosed, hiClosed) {
     const L = lo === null ? ']-\\infty' : (loClosed ? '[' : ']') + lo;
@@ -419,7 +419,7 @@ _x1A4mod() {
     const v = Math.round(N0 * q ** n * 100) / 100;
     return this.makeExact('1A4', 3, 'Croissance exponentielle discrète',
       'Modéliser une évolution à taux constant (lien avec les suites géométriques)',
-      `Une population de $${N0}$ individus ${t > 0 ? 'augmente' : 'diminue'} de $${Math.abs(t)}\\,\\%$ par an. On modélise son effectif après $n$ années par $N(n) = ${N0} \\times ${this.dec(q)}^n$. Calculer $N(${n})$ (arrondir au centième).`,
+      `La masse d'une culture de levures, de $${N0}$ mg au départ, ${t > 0 ? 'augmente' : 'diminue'} de $${Math.abs(t)}\\,\\%$ par heure. On modélise cette masse, en mg, après $n$ heures par $N(n) = ${N0} \\times ${this.dec(q)}^n$. Calculer $N(${n})$ (arrondir au centième).`,
       this._xd(v, 2),
       `${t > 0 ? 'Augmenter' : 'Diminuer'} de $${Math.abs(t)}\\,\\%$ revient à multiplier par $${this.dec(q)}$.`,
       `Calcule $${this.dec(q)}^{${n}}$ puis multiplie par $${N0}$.`,
@@ -900,4 +900,152 @@ Object.keys(SOURCES).forEach((id) => {
   });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["sante-06"] = "01936e";
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const r = String.raw;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const melange = (list) => G.shuffle(list);
+const arr = (x, d = 0) => G.roundNum(Math.sign(x) * Math.round(Math.abs(x) * 10 ** d + 1e-7) / 10 ** d, 8);
+const nb = (v) => { const x = G.roundNum(v, 8), [e, f] = String(Math.abs(x)).split('.'); return (x < 0 ? '-' : '') + e.replace(/\B(?=(\d{3})+(?!\d))/g, '\\,') + (f ? `{,}${f}` : ''); };
+const txt = (x) => String(G.roundNum(x, 8)).replace('.', ',');
+const eg = (x, d = 2) => (Math.abs(arr(x, d) - x) < 1e-9 ? '= ' : r`\approx `) + nb(arr(x, d));
+const ARR = ['à l\'unité', 'au dixième', 'au centième', 'au millième'];
+const s = (n) => (n >= 2 ? 's' : '');
+const ex = (title, skill, statement, answer, hint1, hint2, solution, plus) => Object.assign({ type: 'exact', title, skill, statement, answer: typeof answer === 'number' ? txt(answer) : answer, placeholder: 'Un nombre', hint1, hint2, solution }, plus);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])(tier) : null);
+const P = (t, v, p) => ({ t, v, p });
+const Ct = (dire, juste, faux, p) => { const f = faux.filter((x) => x !== juste), v = !f.length || Math.random() < 0.5; return { t: dire(v ? juste : pick(f)), v, p }; };
+const C = (dire, juste, faux, p) => Ct(dire, nb(juste), faux.filter(Number.isFinite).map(nb), p);
+const juger = (titre, competence, sujet, faire, indice, indice2, n = 5) => {
+    let l, i = 0;
+    do l = melange(faire()).slice(0, n); while (++i < 60 && (!l.some((x) => x.v) || l.every((x) => x.v)));
+    return G._multiQuestion({ titre, competence, sujet, propositions: l, indice, indice2 });
+  };
+const travail = (o) => {
+    const calc = (err) => o.etapes.reduce((v, e, i) => v.concat(i === err ? e.faux(v) : e.juste(v)), []), fin = (err) => calc(err).pop();
+    const ks = o.etapes.map((e, i) => (e.faux ? i : -1)).filter((i) => i >= 0), utiles = ks.filter((i) => txt(fin(i)) !== txt(fin(-1)));
+    if (!utiles.length) o.corriger = false;
+    const k = pick(o.corriger ? utiles : ks);
+    const dits = calc(k), bons = calc(-1), der = bons[bons.length - 1];
+    return Object.assign({
+      type: 'exact', title: `${o.corriger ? 'Corriger' : 'Trouver'} l'erreur : ${o.sujet}`, skill: 'Repérer et corriger une erreur',
+      statement: `${o.intro}\n\n${o.etapes.map((e, i) => `**Ligne ${i + 1}** : ${e.dire(dits, i === k)}`).join('\n\n')}\n\n${o.corriger ? `Une des lignes est fausse. ${o.corriger}` : 'Une des lignes est fausse, et les suivantes utilisent son résultat. Quelle est la **première ligne fausse** ?\n\n*Écrire seulement son numéro.*'}`,
+      hint1: o.indice, hint2: o.indice2,
+      solution: `La première ligne fausse est la **ligne ${k + 1}**. ${o.etapes[k].pourquoi}\n\n**Calcul corrigé.**\n\n${o.etapes.map((e, i) => `• ${e.dire(bons, false)}`).join('\n\n')}${o.controle ? `\n\n**Contrôle.** ${o.controle}` : ''}`
+    }, o.corriger ? { answer: txt(der), placeholder: 'Le résultat juste' } : { answer: String(k + 1), acceptedAnswers: [`ligne ${k + 1}`], placeholder: 'Numéro de la ligne' });
+  };
+const R1 = (v) => Math.round(v * 10) / 10;
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLEU = 'var(--fig-bleu, #2563eb)', ROUGE = 'var(--fig-rouge, #dc2626)';
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="width:100%; max-width:${w}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, t, o = {}) => `<text x="${R1(x)}" y="${R1(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 13}" fill="${o.c || INK}">${t}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R1(x1)}" y1="${R1(y1)}" x2="${R1(x2)}" y2="${R1(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 1.5}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const dot = (x, y, c = BLEU) => `<circle cx="${R1(x)}" cy="${R1(y)}" r="4" fill="${c}"/>`;
+const dec = (v) => String(G.roundNum(v, 6)).replace('.', ',');
+const repere = (xm, px, ym, py, nomX, nomY) => {
+    const w = 440, h = 270, X = (x) => 50 + x / xm * 370, Y = (y) => 225 - y / ym * 195;
+    let b = '';
+    for (let i = 0; i <= Math.round(xm / px); i++) b += L(X(i * px), Y(0), X(i * px), Y(ym), { c: SOFT, w: 0.5 }) + T(X(i * px), Y(0) + 17, dec(i * px), { c: SOFT });
+    for (let i = 0; i <= Math.round(ym / py); i++) b += L(X(0), Y(i * py), X(xm), Y(i * py), { c: SOFT, w: 0.5 }) + T(X(0) - 6, Y(i * py) + 4.5, dec(i * py), { a: 'end', c: SOFT });
+    b += L(X(0), Y(0), X(xm), Y(0)) + L(X(0), Y(0), X(0), Y(ym)) + T(X(xm), Y(0) + 36, nomX, { a: 'end' }) + T(X(0) - 40, 16, nomY, { a: 'start' });
+    return { X, Y, b, w, h };
+  };
+const courbe = (g, f, a, b, c = BLEU) => { const p = []; for (let i = 0; i <= 80; i++) { const x = a + (b - a) * i / 80; p.push(`${i ? 'L' : 'M'}${R1(g.X(x))},${R1(g.Y(f(x)))}`); } return `<path d="${p.join(' ')}" fill="none" stroke="${c}" stroke-width="2.4"/>`; };
+const clair = (x, d) => Math.abs(Math.abs(x) * 10 ** d % 1 - 0.5) > 0.03;
+const calc = (d) => `\n\n*Calculatrice utile. Arrondir ${ARR[d]}.*`;
+const lireTangente = (tier) => {
+    const [x0, y0, m, a] = tier === 1 ? pick([[4, 4, 1, 0.12], [3, 4, 1, 0.1], [5, 5, 0.5, 0.08], [4, 3, 0.5, 0.06], [2, 3, 1, 0.08], [6, 4, 0.5, 0.05], [5, 3, 0.5, 0.07]]) : pick([[4, 5, -1, 0.1], [5, 4, -0.5, 0.06], [3, 6, -1, 0.09], [6, 3, -0.5, 0.08], [2, 6, -0.5, 0.05], [4, 4, -0.5, 0.07], [5, 5, -1, 0.05]]);
+    const u = pick([1, 5, 10]), g = repere(10, 1, 8 * u, u, 't (h)', 'C (mg/L)'), sg = m > 0 ? -1 : 1, f = (x) => u * (y0 + m * (x - x0) + sg * a * (x - x0) ** 2), tg = (x) => u * (y0 + m * (x - x0));
+    const ok = (h) => { let i = x0, j = x0; while (i > 0.05 && h(i - 0.05) >= 0 && h(i - 0.05) <= 8 * u) i -= 0.05; while (j < 9.95 && h(j + 0.05) >= 0 && h(j + 0.05) <= 8 * u) j += 0.05; return [i, j]; };
+    const [a1, b1] = ok(f), [a2, b2] = ok(tg), d = m > 0 ? 2 : -2, x1 = x0 + (tg(x0 + 2) >= 0 && tg(x0 + 2) <= 8 * u && x0 + 2 <= 10 ? 2 : -2);
+    return ex('Vitesse lue sur une tangente', 'Lire un nombre dérivé sur une figure', `La courbe bleue donne la concentration $C$ d'un médicament. La droite rouge est la tangente à la courbe au point d'abscisse $${x0}$.${svg(g.w, g.h, `Courbe de concentration et sa tangente. La tangente passe par les points (${x0} ; ${dec(tg(x0))}) et (${x1} ; ${dec(tg(x1))}). Le temps est en heures, la concentration en mg/L.`, g.b + courbe(g, f, a1, b1) + L(g.X(a2), g.Y(tg(a2)), g.X(b2), g.Y(tg(b2)), { c: ROUGE, w: 2 }) + dot(g.X(x0), g.Y(tg(x0)), ROUGE))}**Quelle est la vitesse de variation de la concentration à l'instant $t = ${x0}$, en mg/L par heure ?**\n\n*Écrire un nombre négatif si la concentration diminue.*`, m * u,
+      'La vitesse de variation à un instant est le nombre dérivé, donc la pente de la tangente.', 'Choisis deux points de la droite rouge situés sur des nœuds du quadrillage, puis divise la différence des ordonnées par celle des abscisses.',
+      `La tangente passe par $(${x0} ; ${nb(tg(x0))})$ et $(${x1} ; ${nb(tg(x1))})$.\n\n$C'(${x0}) = \\dfrac{${nb(tg(Math.max(x0, x1)))} - ${nb(tg(Math.min(x0, x1)))}}{${Math.max(x0, x1)} - ${Math.min(x0, x1)}} = ${nb(m * u)}$ mg/L par heure.\n\nLa concentration ${d > 0 ? 'augmente' : 'diminue'} à cet instant : le signe est cohérent avec la courbe.`);
+  };
+const vitesseK = () => {
+    const k = pick([0.1, 0.2, 0.25, 0.3, 0.4, 0.5]), c = pick([4, 6, 8, 10, 12, 20, 30, 40]), t = rnd(2, 6);
+    return ex('Vitesse d\'élimination à partir de la concentration', 'Utiliser une vitesse proportionnelle', `La concentration $C$ d'un médicament vérifie $C'(t) = -${nb(k)}\\,C(t)$ ($t$ en heures, $C$ en mg/L). À l'instant $t = ${t}$, on mesure $C(${t}) = ${c}$ mg/L.\n\n**Quelle est la valeur de $C'(${t})$, en mg/L par heure ?**`, -k * c,
+      'Remplace $C(t)$ par la mesure dans l\'égalité donnée.', 'La vitesse est proportionnelle à la concentration du moment ; elle est négative quand la concentration baisse.',
+      `$C'(${t}) = -${nb(k)} \\times C(${t}) = -${nb(k)} \\times ${c} = ${nb(-k * c)}$ mg/L par heure.\n\nÀ cet instant, la concentration baisse au rythme de $${nb(k * c)}$ mg/L par heure. Ce rythme ralentira ensuite, puisque $C$ diminue.`);
+  };
+const affine = (tier) => {
+    const [q, u, uT, N, d, h] = pick([['Le nombre de cas cumulés d\'une épidémie', 'cas', 'jours', 100 * rnd(3, 30), 10 * rnd(1, 9), pick([0.5, 2, 3])], ['La masse d\'un nourrisson', 'g', 'jours', 100 * rnd(30, 45), 5 * rnd(4, 7), pick([2, 3, 4])], ['La concentration d\'un médicament', 'mg/L', 'heures', rnd(12, 40), -pick([1.5, 2, 2.5, 3, 4]), pick([0.1, 0.2, 0.5])], ['La température d\'un patient', '°C', 'heures', arr(38 + rnd(0, 20) / 10, 1), -pick([0.2, 0.3, 0.4]), pick([0.5, 0.25, 2])]]);
+    const t = rnd(3, 12), inv = tier === 2, v = arr(N + d * h, 4), unit = u === 'cas' ? '' : ` en ${u},`;
+    if (!inv) return ex('Prévoir une valeur proche', 'Utiliser l\'approximation affine', `${q}${unit ? ',' : ''}${unit} est modélisé${/^La/.test(q) ? 'e' : ''} par une fonction $f$ du temps, en ${uT}. On sait que $f(${t}) = ${nb(N)}$ et $f'(${t}) = ${nb(d)}$.\n\n**Quelle valeur approchée de $f(${nb(t + h)})$ obtient-on avec la tangente ?**`, v,
+      `$f'(${t})$ est le rythme de variation à l'instant $${t}$.`, `Pour $h$ petit, $f(${t} + h) \\approx f(${t}) + h\\,f'(${t})$.`,
+      `Ici $h = ${nb(t + h)} - ${t} = ${nb(h)}$.\n\n$f(${nb(t + h)}) \\approx ${nb(N)} + ${nb(h)} \\times ${d < 0 ? `(${nb(d)})` : nb(d)} = ${nb(v)}$.\n\nC'est l'ordonnée du point de la tangente d'abscisse $${nb(t + h)}$ : l'approximation n'est bonne que pour $h$ petit.`);
+    return ex('Estimer une vitesse avec deux mesures', 'Approcher un nombre dérivé', `${q}${unit ? ',' : ''}${unit} est modélisé${/^La/.test(q) ? 'e' : ''} par une fonction $f$ du temps, en ${uT}. On mesure $f(${t}) = ${nb(N)}$ et $f(${nb(t + h)}) = ${nb(v)}$.\n\n**Quelle valeur approchée de $f'(${t})$ ces deux mesures donnent-elles ?**\n\n*Écrire un nombre négatif si la quantité diminue.*`, d,
+      'Un nombre dérivé s\'approche par un taux de variation sur un petit intervalle.', '$f\'(a) \\approx \\dfrac{f(a + h) - f(a)}{h}$.',
+      `$h = ${nb(t + h)} - ${t} = ${nb(h)}$.\n\n$f'(${t}) \\approx \\dfrac{${nb(v)} - ${nb(N)}}{${nb(h)}} = \\dfrac{${nb(arr(d * h, 4))}}{${nb(h)}} = ${nb(d)}$ ${u} par ${uT.replace(/s$/, '')}.\n\nPlus les deux mesures sont proches, meilleure est l'approximation, tant que la précision des mesures le permet.`);
+  };
+const jugerParabole = (tier) => {
+    let a, b, t1; do { a = pick([0.5, 1, 1.5, 2, 3]); b = pick([4, 6, 8, 10, 12]); t1 = rnd(1, b - 1); } while (2 * t1 === b);
+    const f = (t) => G.roundNum(a * t * (b - t), 6), ab = a * b, A = a === 1 ? '' : nb(a);
+    return juger('Concentration après une prise : juger la courbe', 'Étudier un modèle par sa dérivée', `Après une prise orale, on modélise la concentration d'un médicament, en mg/L, par $C(t) = ${nb(ab)}t - ${A}t^{2}$, pour $t$ entre $0$ et $${b}$ heures.`,
+      () => [
+        Ct((y) => `Pour tout $t$ de $[0 ; ${b}]$, $C'(t) = ${y}$.`, `${nb(ab)} - ${nb(2 * a)}t`, [`${nb(ab)} - ${A}t`, `${nb(ab)}t - ${nb(2 * a)}t`], `La dérivée de $${nb(ab)}t$ est $${nb(ab)}$ et celle de $${A}t^{2}$ est $${nb(2 * a)}t$.`),
+        C((y) => `La concentration est maximale au bout de $${y}$ h.`, b / 2, [b, b / 4, ab], `$C'(t) = 0$ pour $t = \\dfrac{${nb(ab)}}{${nb(2 * a)}} = ${nb(b / 2)}$, et $C'$ passe de positive à négative.`),
+        C((y) => `La concentration maximale est de $${y}$ mg/L.`, f(b / 2), [ab, f(b / 2) * 2, f(1)], `$C(${nb(b / 2)}) = ${nb(ab)} \\times ${nb(b / 2)} - ${a === 1 ? '' : `${nb(a)} \\times `}${nb(b / 2)}^{2} = ${nb(f(b / 2))}$.`),
+        C((y) => `Juste après la prise, la concentration augmente au rythme de $${y}$ mg/L par heure.`, ab, [f(1), 2 * a, 0], `$C'(0) = ${nb(ab)}$.`),
+        P(`À l'instant $t = ${t1}$, la concentration est en train d'augmenter.`, 2 * t1 < b, `$C'(${t1}) = ${nb(ab)} - ${nb(2 * a * t1)} = ${nb(ab - 2 * a * t1)}$ : elle ${2 * t1 < b ? 'augmente' : 'diminue'}.`),
+        P(`La concentration est nulle à l'instant $t = ${b}$.`, true, `$C(${b}) = ${nb(ab)} \\times ${b} - ${a === 1 ? '' : `${nb(a)} \\times `}${b}^{2} = 0$.`),
+        P(`Au moment du pic, la vitesse de variation est maximale.`, false, 'Au pic, la vitesse de variation est nulle : la tangente est horizontale.')
+      ], 'Calcule d\'abord $C\'(t)$ et étudie son signe.', 'Pic : là où $C\'$ s\'annule en passant de positive à négative.', tier === 2 ? 4 : 5);
+  };
+const picExp = () => {
+    let A, k, v; do { A = pick([4, 5, 6, 8, 10, 12, 15, 20, 30]); k = pick([0.2, 0.25, 0.4, 0.5, 1, 2]); v = A / k / Math.E; } while (!clair(v, 1));
+    return ex('Concentration maximale après une prise', 'Calculer la valeur d\'un maximum', `Après une prise orale, la concentration d'un médicament est $C(t) = ${A}t\\,e^{${k === 1 ? '-t' : `-${nb(k)}t`}}$, en mg/L ($t$ en heures, $t \\geq 0$).\n\n**Quelle est la concentration maximale, en mg/L ?**${calc(1)}`, arr(v, 1),
+      'Cherche d\'abord l\'instant où la dérivée s\'annule.', `$C'(t) = ${A}\\left(1 - ${k === 1 ? '' : nb(k)}t\\right)e^{${k === 1 ? '-t' : `-${nb(k)}t`}}$. Ensuite, remplace $t$ dans $C(t)$, et non dans $C'(t)$.`,
+      `Produit $u = ${A}t$, $v = e^{${k === 1 ? '-t' : `-${nb(k)}t`}}$ : $C'(t) = ${A}\\left(1 - ${k === 1 ? '' : nb(k)}t\\right)e^{${k === 1 ? '-t' : `-${nb(k)}t`}}$, du signe de $1 - ${k === 1 ? '' : nb(k)}t$.\n\n$C$ augmente jusqu'à $t = \\dfrac{1}{${nb(k)}} = ${nb(1 / k)}$ h, puis diminue.\n\nMaximum : $C(${nb(1 / k)}) = ${A} \\times ${nb(1 / k)} \\times e^{-1} \\approx ${nb(arr(v, 1))}$ mg/L.`);
+  };
+const chaineProduit = () => {
+    let A, k, t, e; do { A = pick([4, 5, 10, 20, 30]); k = pick([0.1, 0.2, 0.3, 0.5]); t = rnd(1, 6); e = arr(Math.exp(-k * t), 3); } while (!clair(Math.exp(-k * t), 3) || Math.abs(k * (t - 1) - 1) < 1e-6 || Math.abs(k * t - 1) < 1e-6);
+    return travail({
+      sujet: 'vitesse à un instant donné', corriger: Math.random() < 0.5 && `**Quelle est la bonne valeur de $C'(${t})$ ?**\n\n*Garder l'exponentielle arrondie au millième, comme dans le calcul.*`,
+      intro: `La concentration d'un médicament est $C(t) = u(t)\\,v(t)$, avec $u(t) = ${A}t$ et $v(t) = e^{-${nb(k)}t}$. On calcule $C'(${t})$.`,
+      etapes: [
+        { juste: () => A * t, dire: (w) => `$u(${t}) = ${A} \\times ${t} = ${nb(w[0])}$` },
+        { juste: () => A, dire: () => `$u'(${t}) = ${A}$` },
+        { juste: () => e, dire: (w) => `$v(${t}) \\approx ${nb(w[2])}$` },
+        { juste: (w) => arr(-k * w[2], 5), faux: (w) => w[2], dire: (w, f) => (f ? `$v'(${t}) = v(${t}) \\approx ${nb(w[3])}$` : `$v'(${t}) = -${nb(k)} \\times ${nb(w[2])} = ${nb(w[3])}$`), pourquoi: `La dérivée de $e^{-${nb(k)}t}$ est $-${nb(k)}\\,e^{-${nb(k)}t}$ : on a oublié le facteur $-${nb(k)}$.` },
+        { juste: (w) => arr(w[1] * w[2] + w[0] * w[3], 4), faux: (w) => arr(w[1] * w[3], 4), dire: (w, f) => (f ? `$C'(${t}) = u'v' = ${nb(w[1])} \\times ${w[3] < 0 ? `(${nb(w[3])})` : nb(w[3])} \\approx ${nb(w[4])}$` : `$C'(${t}) = u'v + uv' = ${nb(w[1])} \\times ${nb(w[2])} + ${nb(w[0])} \\times ${w[3] < 0 ? `(${nb(w[3])})` : nb(w[3])} \\approx ${nb(w[4])}$`), pourquoi: 'La dérivée d\'un produit n\'est pas le produit des dérivées : $(uv)\' = u\'v + uv\'$.' }
+      ],
+      indice: 'Contrôle chaque dérivée séparément, puis la formule finale.', indice2: '$(e^{-kt})\' = -k\\,e^{-kt}$ et $(uv)\' = u\'v + uv\'$.',
+      controle: `Le pic a lieu à $t = \\dfrac{1}{${nb(k)}} ${eg(1 / k, 1)}$ h : à $t = ${t}$ h, la vitesse doit être ${k * t < 1 ? 'positive' : 'négative'}.`
+    });
+  };
+const inflexionCas = (tier) => {
+    const a = pick([4, 5, 6, 8, 9, 10, 12, 15]), jour = tier === 3;
+    return ex(jour ? 'Moment où une épidémie ralentit' : 'Rythme maximal d\'une épidémie', 'Exploiter la dérivée seconde', `Le nombre cumulé de cas d'une épidémie est modélisé par $N(t) = -t^{3} + ${3 * a}t^{2}$, pour $t$ entre $0$ et $${2 * a}$ jours. Le rythme de l'épidémie est $N'(t)$, en cas par jour.\n\n${jour ? '**Au bout de combien de jours le rythme est-il maximal ?**' : '**Quel est le rythme maximal, en cas par jour ?**'}`, jour ? a : 3 * a * a,
+      'Le rythme est la fonction $N\'$ : c\'est elle qu\'il faut maximiser.', `La dérivée de $N'$ est $N''(t) = -6t + ${6 * a}$. Étudie son signe.`,
+      `$N'(t) = -3t^{2} + ${6 * a}t$ et $N''(t) = -6t + ${6 * a}$.\n\n$N''(t) > 0$ avant $t = ${a}$ et $N''(t) < 0$ après : $N'$ augmente puis diminue, elle est maximale pour $t = ${a}$.\n\n${jour ? `Le rythme est donc maximal au bout de $${a}$ jours. C'est l'abscisse du point d'inflexion de la courbe de $N$ : les cas continuent d'augmenter, mais de moins en moins vite.` : `$N'(${a}) = -3 \\times ${a}^{2} + ${6 * a} \\times ${a} = ${nb(3 * a * a)}$ cas par jour. Il ne faut pas calculer $N(${a})$, qui est le nombre total de cas à cet instant.`}`);
+  };
+const ordrePic = () => {
+    const A = pick([6, 8, 10, 12, 20]), k = pick([0.2, 0.25, 0.4, 0.5]);
+    return G._orderQuestion({
+      titre: 'Établir le pic d\'une concentration', competence: 'Ordonner une étude de fonction', sujet: `La concentration d'un médicament est $C(t) = ${A}t\\,e^{-${nb(k)}t}$ pour $t \\geq 0$. On veut montrer qu'elle passe par un maximum et le calculer.`,
+      etapes: [`$C$ est un produit : $C = uv$, avec $u(t) = ${A}t$ et $v(t) = e^{-${nb(k)}t}$, dérivables.`, `On applique $(uv)' = u'v + uv'$ : $C'(t) = ${A}\\,e^{-${nb(k)}t} + ${A}t \\times (-${nb(k)})\\,e^{-${nb(k)}t}$.`, `On factorise : $C'(t) = ${A}\\left(1 - ${nb(k)}t\\right)e^{-${nb(k)}t}$, du signe de $1 - ${nb(k)}t$ car une exponentielle est positive.`, `Ce facteur est positif avant $t = ${nb(1 / k)}$ et négatif après : $C$ augmente puis diminue.`, `Le maximum est donc $C(${nb(1 / k)}) = ${nb(A / k)}\\,e^{-1}$, soit environ $${nb(arr(A / k / Math.E, 1))}$ mg/L.`],
+      retenir: 'Dériver, factoriser, étudier le signe, puis calculer la valeur du maximum.', indice: 'On ne peut pas parler de signe avant d\'avoir factorisé.'
+    });
+  };
+const retrouverPic = () => {
+    let t, m, v, A, sens = Math.random() < 0.5; do { t = pick([0.5, 1.5, 2, 2.5, 4, 5]); m = pick([3, 4, 5, 6, 8, 9, 10, 12, 15]); v = m * Math.E / t; } while (!clair(v, 1));
+    A = arr(v, 1);
+    return ex('Retrouver un modèle à partir du pic', 'Déterminer les paramètres d\'un modèle', `La concentration d'un médicament est modélisée par $C(t) = A\\,t\\,e^{-kt}$ ($t$ en heures, $C$ en mg/L). On observe un pic de $${m}$ mg/L au bout de $${nb(t)}$ h.\n\n${sens ? '**Quelle est la valeur de $A$ ?**' : '**Quelle est la vitesse de montée initiale $C\'(0)$, en mg/L par heure ?**'}${calc(1)}`, A,
+      'L\'instant du pic donne $k$ ; la hauteur du pic donne ensuite $A$.', '$C\'(t) = A(1 - kt)\\,e^{-kt}$ s\'annule pour $t = \\dfrac{1}{k}$. La valeur du pic est donc $\\dfrac{A}{k}\\,e^{-1}$.',
+      `Le pic a lieu à $t = \\dfrac{1}{k}$, donc $k = \\dfrac{1}{${nb(t)}} ${eg(1 / t, 2)}$.\n\nHauteur du pic : $A \\times ${nb(t)} \\times e^{-1} = ${m}$, donc $A = \\dfrac{${m}\\,e}{${nb(t)}} \\approx ${nb(A)}$.${sens ? '' : `\n\n$C'(0) = A(1 - 0)\\,e^{0} = A$ : la vitesse initiale est $A \\approx ${nb(A)}$ mg/L par heure.`}`);
+  };
+const doseOptimale = () => {
+    const a = pick([6, 9, 12, 15, 18, 30, 60, 90]), c = pick([0.2, 0.4, 0.5, 2]);
+    return ex('Dose d\'effet maximal', 'Optimiser une fonction du troisième degré', `Dans un modèle, l'effet d'une dose $x$ de médicament A (en mg, entre $0$ et $${a}$) est $E(x) = ${nb(c)}\\,x^{2}(${a} - x)$.\n\n**Quelle dose donne l'effet maximal, en mg ?**`, 2 * a / 3,
+      'Développe $E(x)$, puis dérive.', `$E'(x)$ a pour facteur $x(${2 * a} - 3x)$. Étudie son signe entre $0$ et $${a}$.`,
+      `$E(x) = ${nb(c)}\\left(${a}x^{2} - x^{3}\\right)$, donc $E'(x) = ${nb(c)}\\left(${2 * a}x - 3x^{2}\\right) = ${nb(c)}\\,x\\left(${2 * a} - 3x\\right)$.\n\nSur $]0 ; ${a}[$, $E'(x)$ est positif si $x < ${2 * a / 3}$ et négatif si $x > ${2 * a / 3}$.\n\nL'effet est maximal pour $x = ${2 * a / 3}$ mg. **Contrôle.** $E(0) = E(${a}) = 0$ : le maximum est bien à l'intérieur de l'intervalle, mais pas au milieu.`);
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+'complement_sante-06'(tier) {
+      return tire(tier, { 1: [lireTangente, vitesseK, affine], 2: [lireTangente, affine, jugerParabole, picExp], 3: [jugerParabole, picExp, chaineProduit, chaineProduit, inflexionCas, ordrePic], 4: [inflexionCas, retrouverPic, doseOptimale] });
+    }
+});
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["sante-06"] = "7f033f";

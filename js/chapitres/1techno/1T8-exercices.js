@@ -619,4 +619,4 @@ generate1T8(tier) {
     }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1T8"] = "02a3f9";
+(window.MathsChapitres = window.MathsChapitres || {})["1T8"] = "24f018";

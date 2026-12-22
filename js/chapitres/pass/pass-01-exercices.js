@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/complementsSanteB.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 gen_2S1(tier) {
     const xq = this._lyX('2S1', tier, [2, 2, 2, 3][tier - 1]);
@@ -204,7 +204,7 @@ _x2S1cls() {
       this._xd(m, 2),
       'Chaque classe est représentée par son centre.',
       `Le centre de $[${a0} ; ${a0 + h}[$ est $${this.dec(a0 + h / 2)}$ ; l'effectif total est $${N}$.`,
-      `$\\bar{x} = \\dfrac{${cen.map((c, i) => `${eff[i]} \\times ${this.dec(c)}`).join(' + ')}}{${N}} = \\dfrac{${this.dec(S)}}{${N}} ${exact ? '=' : '\\approx'} ${this.dec(m, 2)}$.`,
+      `On multiplie chaque centre par son effectif, puis on additionne.${this._xtab(['Centre', 'Effectif', 'Produit'], cen.map((c, i) => [`$${this.dec(c)}$`, `$${eff[i]}$`, `$${this.dec(c * eff[i])}$`]).concat([['Total', `$${N}$`, `$${this.dec(S)}$`]]))}$\\bar{x} = \\dfrac{${this.dec(S)}}{${N}} ${exact ? '=' : '\\approx'} ${this.dec(m, 2)}$.`,
       { instruction: exact ? 'Saisir la moyenne (entier ou décimal).' : 'Saisir la valeur arrondie au centième, par exemple 12,35.' });
   },
 _x2S1add() {
@@ -243,7 +243,7 @@ _x2S1var(tier) {
         ? 'Calcule d\'abord la moyenne $\\bar{x}$, puis la variance $V$ : l\'écart type est sa racine carrée.'
         : 'Calcule d\'abord la moyenne $\\bar{x}$, puis le carré de l\'écart de chaque valeur à $\\bar{x}$.',
       '$V$ est la moyenne des carrés des écarts à la moyenne, et $\\sigma = \\sqrt{V}$.',
-      `$\\bar{x} = \\dfrac{${S}}{${n}} = ${this.dec(m, 4)}$. $V = \\dfrac{${vals.map((x) => `(${x} - ${this.dec(m, 4)})^2`).join(' + ')}}{${n}} ${vEx ? '=' : '\\approx'} ${this.dec(V, 4)}$.${askSd ? ` Donc $\\sigma = \\sqrt{V} \\approx ${this.dec(sd, 2)}$.` : ''}`,
+      `**Moyenne.** $\\bar{x} = \\dfrac{${S}}{${n}} ${this.isDecimal(m, 4) ? '=' : '\\approx'} ${this.dec(m, 4)}$.\n\n**Carrés des écarts à la moyenne.**${this._xtab(['Valeur $x$', '$(x - \\bar{x})^2$'], vals.map((x) => [`$${x}$`, `$${this.isDecimal((x - m) ** 2, 4) ? '' : '\\approx '}${this.dec((x - m) ** 2, 4)}$`]))}**Variance.** $V$ est la moyenne de ces ${n} carrés : $V ${vEx ? '=' : '\\approx'} ${this.dec(V, 4)}$.${askSd ? ` Donc $\\sigma = \\sqrt{V} \\approx ${this.dec(sd, 2)}$.` : ''}`,
       { instruction: askSd ? 'Saisir la valeur arrondie au centième, par exemple 3,47.' : 'Saisir la valeur exacte (entier ou décimal).' });
   },
 _x2S1cm() {
@@ -762,7 +762,8 @@ Object.assign(DEDICATED, {
 'pass-01'(t, id) {
       const n = pick([5, 6, 8]);
       const m = pick([4, 5, 6, 10, 12]);
-      const half = Array.from({ length: n / 2 | 0 }, () => R(1, 4));
+      let half;
+      do { half = Array.from({ length: n / 2 | 0 }, () => R(1, 4)); } while (n === 6 && half.reduce((s, x) => s + x * x, 0) % 3);
       let devs = half.concat(half.map((x) => -x));
       if (n % 2) devs.push(0);
       devs = U.shuffleArray(devs);
@@ -815,13 +816,15 @@ Object.assign(DEDICATED, {
         `$${D(v, 4)}$`, [`$${D(v * n / (n - 1), 4)}$`, `$${D(Math.sqrt(v), 4)}$`, `$${D(v * n, 4)}$`],
         'Calculer chaque écart $x_i - \\bar x$, puis la moyenne de leurs carrés.',
         `Écarts : $${devs.join(' ; ')}$ ; somme des carrés : $${devs.reduce((s, d) => s + d * d, 0)}$.`,
-        `$V = \\dfrac{${devs.reduce((s, d) => s + d * d, 0)}}{${n}} = ${D(v, 4)}$ (jours$^2$). Attention : l'estimateur sans biais divise par $n - 1$.`, inp(v, 4));
+        `Écarts à la moyenne : $${devs.join(' ; ')}$. Leurs carrés : $${devs.map((d) => d * d).join(' ; ')}$, de somme $${devs.reduce((s, d) => s + d * d, 0)}$. Donc $V = \\dfrac{${devs.reduce((s, d) => s + d * d, 0)}}{${n}} = ${D(v, 4)}$ (en jours$^2$). Attention : pour estimer la variance d'une population, on divise par $n - 1$ et non par $n$.`, inp(v, 4));
     }
 });
 const NB = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\\,');
 const distinct = (ans, list) => list.filter((v, i) => Number.isFinite(v) && Math.abs(v - ans) > 1e-9 && list.findIndex((w) => Math.abs(w - v) < 1e-9) === i);
 const THEMES = {};
-const LYC_EXCLUDE = {};
+const LYC_EXCLUDE = {
+'pass-01': /\.csv|athlètes|piste de ski|guichet|spectateurs|salariés|livreurs|livres|notes|la note|Quelle note|noté sur|élèves|machines|villes|colis|judo|sport|lycée|étiquette|pointure/
+};
 const LYC_ONLY = {};
 function lyceeDraw(chapterId, t, lycee) {
     const L = window.MathsLyceeGenerators, theme = L && THEMES[chapterId];
@@ -885,4 +888,190 @@ Object.keys(SOURCES).forEach((id) => {
   });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["pass-01"] = "8df5da";
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const r = String.raw;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const melange = (list) => G.shuffle(list);
+const arr = (x, d = 0) => G.roundNum(Math.sign(x) * Math.round(Math.abs(x) * 10 ** d + 1e-7) / 10 ** d, 8);
+const nb = (v) => { const x = G.roundNum(v, 8), [e, f] = String(Math.abs(x)).split('.'); return (x < 0 ? '-' : '') + e.replace(/\B(?=(\d{3})+(?!\d))/g, '\\,') + (f ? `{,}${f}` : ''); };
+const txt = (x) => String(G.roundNum(x, 8)).replace('.', ',');
+const eg = (x, d = 2) => (Math.abs(arr(x, d) - x) < 1e-9 ? '= ' : r`\approx `) + nb(arr(x, d));
+const ARR = ['à l\'unité', 'au dixième', 'au centième', 'au millième'];
+const arrondi = (d) => `\n\n*Arrondir ${ARR[d]}.*`;
+const s = (n) => (n >= 2 ? 's' : '');
+const ex = (title, skill, statement, answer, hint1, hint2, solution, plus) => Object.assign({ type: 'exact', title, skill, statement, answer: typeof answer === 'number' ? txt(answer) : answer, placeholder: 'Un nombre', hint1, hint2, solution }, plus);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])(tier) : null);
+const P = (t, v, p) => ({ t, v, p });
+const Ct = (dire, juste, faux, p) => { const f = faux.filter((x) => x !== juste), v = !f.length || Math.random() < 0.5; return { t: dire(v ? juste : pick(f)), v, p }; };
+const C = (dire, juste, faux, p) => Ct(dire, nb(juste), faux.filter(Number.isFinite).map(nb), p);
+const juger = (titre, competence, sujet, faire, indice, indice2, n = 5) => {
+    let l, i = 0;
+    do l = melange(faire()).slice(0, n); while (++i < 60 && (!l.some((x) => x.v) || l.every((x) => x.v)));
+    return G._multiQuestion({ titre, competence, sujet, propositions: l, indice, indice2 });
+  };
+const travail = (o) => {
+    const calc = (err) => o.etapes.reduce((v, e, i) => v.concat(i === err ? e.faux(v) : e.juste(v)), []), fin = (err) => calc(err).pop();
+    const ks = o.etapes.map((e, i) => (e.faux ? i : -1)).filter((i) => i >= 0), utiles = ks.filter((i) => txt(fin(i)) !== txt(fin(-1)));
+    if (!utiles.length) o.corriger = false;
+    const k = pick(o.corriger ? utiles : ks);
+    const dits = calc(k), bons = calc(-1), der = bons[bons.length - 1];
+    return Object.assign({
+      type: 'exact', title: `${o.corriger ? 'Corriger' : 'Trouver'} l'erreur : ${o.sujet}`, skill: 'Repérer et corriger une erreur',
+      statement: `${o.intro}\n\n${o.etapes.map((e, i) => `**Ligne ${i + 1}** : ${e.dire(dits, i === k)}`).join('\n\n')}\n\n${o.corriger ? `Une des lignes est fausse. ${o.corriger}` : 'Une des lignes est fausse, et les suivantes utilisent son résultat. Quelle est la **première ligne fausse** ?\n\n*Écrire seulement son numéro.*'}`,
+      hint1: o.indice, hint2: o.indice2,
+      solution: `La première ligne fausse est la **ligne ${k + 1}**. ${o.etapes[k].pourquoi}\n\n**Calcul corrigé.**\n\n${o.etapes.map((e, i) => `• ${e.dire(bons, false)}`).join('\n\n')}${o.controle ? `\n\n**Contrôle.** ${o.controle}` : ''}`
+    }, o.corriger ? { answer: txt(der), placeholder: 'Le résultat juste' } : { answer: String(k + 1), acceptedAnswers: [`ligne ${k + 1}`], placeholder: 'Numéro de la ligne' });
+  };
+const R1 = (v) => Math.round(v * 10) / 10;
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLEU = 'var(--fig-bleu, #2563eb)', ROUGE = 'var(--fig-rouge, #dc2626)';
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="width:100%; max-width:${w}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, t, o = {}) => `<text x="${R1(x)}" y="${R1(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 13}" fill="${o.c || INK}">${t}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R1(x1)}" y1="${R1(y1)}" x2="${R1(x2)}" y2="${R1(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 1.5}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const dec = (v) => String(G.roundNum(v, 6)).replace('.', ',');
+const clair = (x, d) => Math.abs(Math.abs(x) * 10 ** d % 1 - 0.5) > 0.03;
+const calc = (d) => `\n\n*Calculatrice utile. Arrondir ${ARR[d]}.*`;
+const cinq = (dep, pas) => { let x = dep + pas * rnd(0, 2); return [0, 1, 2, 3, 4].map((i) => (x += i ? pas * rnd(1, 3) : 0)); };
+const boites = (series, pas, unit) => {
+    const m0 = Math.min(...series.map((x) => x[1][0])) - pas, m1 = Math.max(...series.map((x) => x[1][4])) + pas, X = (v) => 40 + (v - m0) / (m1 - m0) * 380, h = 60 * series.length + 45; let b = '';
+    for (let v = m0; v <= m1 + 1e-9; v += pas) b += L(X(v), 12, X(v), h - 38, { c: SOFT, w: 0.5 }) + (Math.round((v - m0) / pas) % 2 && m1 - m0 > 9 * pas ? '' : T(X(v), h - 20, dec(v), { s: 12, c: SOFT }));
+    series.forEach(([n, q], i) => { const y = 45 + 60 * i; b += T(38, y + 5, n, { a: 'end', s: 14 }) + L(X(q[0]), y, X(q[1]), y) + L(X(q[3]), y, X(q[4]), y) + L(X(q[0]), y - 9, X(q[0]), y + 9) + L(X(q[4]), y - 9, X(q[4]), y + 9) + `<rect x="${R1(X(q[1]))}" y="${y - 17}" width="${R1(X(q[3]) - X(q[1]))}" height="34" fill="${i ? ROUGE : BLEU}" fill-opacity="0.2" stroke="${INK}" stroke-width="1.5"/>` + L(X(q[2]), y - 17, X(q[2]), y + 17, { w: 3 }); });
+    return svg(440, h, `Diagramme${series.length > 1 ? 's' : ''} en boîte (${unit}). ${series.map(([n, q]) => `${n ? `Série ${n} : ` : ''}minimum ${dec(q[0])}, premier quartile ${dec(q[1])}, médiane ${dec(q[2])}, troisième quartile ${dec(q[3])}, maximum ${dec(q[4])}`).join('. ')}.`, b + T(430, h - 3, unit, { a: 'end', s: 12 }));
+  };
+const VARS = [['glycémie à jeun', 'mg/dL', 70, 5], ['pression systolique', 'mmHg', 100, 5], ['fréquence cardiaque', 'battements par minute', 50, 5], ['durée d\'intervention', 'min', 30, 5], ['durée de séjour', 'jours', 2, 1]];
+const decalage = () => {
+    const [app, u, m, sg] = pick([['Un pèse-personne', 'kg', rnd(600, 850) / 10, rnd(60, 140) / 10], ['Un tensiomètre', 'mmHg', rnd(118, 145), rnd(10, 22)], ['Un thermomètre', '°C', rnd(368, 390) / 10, rnd(3, 9) / 10], ['Une toise', 'cm', rnd(1600, 1780) / 10, rnd(60, 110) / 10]]), d = u === '°C' ? pick([0.2, 0.3, 0.4]) : u === 'mmHg' ? rnd(2, 6) : pick([0.4, 0.5, 0.8, 1.5]), plus = Math.random() < 0.5, mu = arr(plus ? m - d : m + d, 2);
+    return ex('Appareil décalé', 'Prévoir l\'effet d\'un décalage constant', `${app} mal réglé${/^Une/.test(app) ? 'e' : ''} affiche toujours $${nb(d)}$ ${u} de ${plus ? 'trop' : 'moins que la vraie valeur'}. Sur une série de patients, les valeurs affichées ont pour moyenne $${nb(m)}$ ${u} et pour écart type $${nb(sg)}$ ${u}.\n\n**Donne le couple (vraie moyenne ; vrai écart type).**`.replace(/(Une? \S+) mal réglée?/, (x, a) => `${a} mal réglé${/^Une /.test(a) ? 'e' : ''}`), `(${txt(mu)} ; ${txt(sg)})`,
+      'Pour corriger, on ajoute la même quantité à toutes les valeurs. Que deviennent les écarts entre elles ?', 'Pour $y = x + b$ : $\\bar{y} = \\bar{x} + b$ et $s_y = s_x$.',
+      `Vraie valeur $=$ valeur affichée $${plus ? '-' : '+'} ${nb(d)}$.\n\nMoyenne : $${nb(m)} ${plus ? '-' : '+'} ${nb(d)} = ${nb(mu)}$ ${u}.\n\nÉcart type : inchangé, $${nb(sg)}$ ${u}, car un décalage constant ne modifie pas les écarts à la moyenne.\n\nCe défaut est une erreur systématique : augmenter le nombre de mesures ne le corrige pas.`, { placeholder: '(moyenne ; écart type)' });
+  };
+const eiqBoite = () => {
+    const [v, u, dep, pas] = pick(VARS), q = cinq(dep, pas);
+    return ex('Écart interquartile lu sur une boîte', 'Lire un diagramme en boîte', `Le diagramme en boîte résume la ${v} (en ${u}) d'un groupe de patients.${boites([['', q]], pas, u)}**Quel est l'écart interquartile, en ${u} ?**`, q[3] - q[1],
+      'Repère les deux bords de la boîte, et non les extrémités des moustaches.', 'Écart interquartile : $Q_3 - Q_1$.',
+      `$Q_1 = ${q[1]}$ et $Q_3 = ${q[3]}$ : écart interquartile $${q[3]} - ${q[1]} = ${q[3] - q[1]}$ ${u}.\n\nIl mesure l'étalement de la moitié centrale des patients. L'étendue, $${q[4]} - ${q[0]} = ${q[4] - q[0]}$, dépend des deux valeurs extrêmes.`);
+  };
+const totalJours = () => {
+    let n, m; do { n = pick([20, 25, 40, 50, 80, 120]); m = pick([3.2, 4.5, 5.4, 6.1, 7.5, 2.8]); } while (!Number.isInteger(arr(n * m, 4)));
+    const [q, u] = pick([['patients d\'un service sont restés', 'jours en moyenne'], ['internes ont fait', 'gardes en moyenne'], ['patients ont eu', 'consultations en moyenne']]), t = u.split(' ')[0];
+    return ex('Total à partir d\'une moyenne', 'Retrouver une somme', `$${n}$ ${q} $${nb(m)}$ ${u} dans ${t === 'gardes' ? 'le mois' : 'l\'année'}.\n\n**Combien cela fait-il de ${t} au total ?**`, n * m,
+      'La moyenne est le total partagé entre tous.', 'Total $= n \\times \\bar{x}$.', `Total : $${n} \\times ${nb(m)} = ${nb(n * m)}$ ${t}.\n\nPasser par le total est la bonne méthode pour réunir deux groupes ou retirer une valeur : les totaux s'additionnent, pas les moyennes.`);
+  };
+const jugerBoites2 = () => {
+    const [v, u, dep, pas] = pick(VARS); let A, B; do { A = cinq(dep, pas); B = cinq(dep, pas); } while (A[2] === B[2] || A[3] - A[1] === B[3] - B[1] || A[4] - A[0] === B[4] - B[0]);
+    const ea = A[3] - A[1], eb = B[3] - B[1], n = 4 * rnd(10, 40);
+    return juger('Deux diagrammes en boîte : juger une comparaison', 'Comparer deux distributions', `Les diagrammes résument la ${v} (en ${u}) de deux groupes, A et B, de $${n}$ patients chacun.${boites([['A', A], ['B', B]], pas, u)}`,
+      () => [
+        P('Au niveau de la médiane, les valeurs du groupe A sont plus élevées que celles du groupe B.', A[2] > B[2], `Médianes : $${A[2]}$ pour A, $${B[2]}$ pour B.`),
+        P('La moitié centrale des patients est plus dispersée dans le groupe A que dans le groupe B.', ea > eb, `Écarts interquartiles : $${ea}$ pour A, $${eb}$ pour B.`),
+        C((y) => `L'étendue du groupe B est de $${y}$ ${u}.`, B[4] - B[0], [eb, A[4] - A[0]], `$${B[4]} - ${B[0]} = ${B[4] - B[0]}$.`),
+        C((y) => `Environ $${y}$ patients du groupe A ont une valeur supérieure ou égale à $${A[3]}$ ${u}.`, n / 4, [n / 2, 3 * n / 4], `$${A[3]}$ est le troisième quartile : environ un quart des $${n}$ patients, soit $${n / 4}$.`),
+        P(`Le diagramme permet d'affirmer que la moyenne du groupe B est égale à $${B[2]}$ ${u}.`, false, `$${B[2]}$ est la médiane. La moyenne ne se lit pas sur ce diagramme.`),
+        P('Un segment plus long de la boîte contient plus de patients.', false, 'Chaque partie contient environ $25$ % des patients : un segment long traduit une dispersion plus grande.')
+      ], 'Lis les cinq nombres de chaque série avant de juger.', 'Position : médiane. Dispersion : écart interquartile ou étendue. Effectif : un quart par partie.', 4);
+  };
+const varianceSB = () => {
+    let n, V, s2; do { n = pick([5, 6, 8, 9, 10, 11, 16, 21, 25, 26]); V = pick([1.2, 2.4, 3.6, 4, 4.5, 6, 7.2, 8, 9, 12, 15]); s2 = V * n / (n - 1); } while (arr(s2, 2) !== G.roundNum(s2, 8) || Math.abs(s2 - V) < 0.01);
+    return ex('Estimer la variance d\'une population', 'Distinguer deux formules de variance', `On mesure un paramètre biologique chez $${n}$ patients tirés au sort. La moyenne des carrés des écarts à la moyenne, calculée en divisant par $${n}$, vaut $${nb(V)}$.\n\n**Quelle est l'estimation sans biais $s^{2}$ de la variance dans la population ?**`, s2,
+      'L\'échantillon est, en moyenne, un peu moins dispersé que la population.', `Pour estimer, on divise la somme des carrés des écarts par $n - 1 = ${n - 1}$.`,
+      `Somme des carrés des écarts : $${n} \\times ${nb(V)} = ${nb(n * V)}$.\n\n$s^{2} = \\dfrac{${nb(n * V)}}{${n - 1}} = ${nb(s2)}$.\n\nL'estimation est un peu plus grande que $${nb(V)}$ : c'est le rôle du dénominateur $n - 1$. La différence devient négligeable quand $n$ est grand.`);
+  };
+const jugerResume = () => juger('Type de variable et résumé : juger des affirmations', 'Choisir un résumé adapté à une variable', 'On prépare la description des patients d\'une étude.',
+    () => [
+      P('Le groupe sanguin se décrit par des effectifs et des pourcentages.', true, 'C\'est une variable qualitative nominale : une moyenne n\'aurait aucun sens.'),
+      P('Le stade d\'un cancer (I, II, III, IV) est une variable qualitative ordinale.', true, 'Les modalités sont ordonnées, mais l\'écart entre deux stades n\'est pas mesurable.'),
+      P('Pour une durée de séjour très étalée vers les grandes valeurs, la médiane et les quartiles sont préférables à la moyenne.', true, 'Quelques très longs séjours tirent la moyenne vers le haut, pas la médiane.'),
+      P('Le nombre d\'hospitalisations par an est une variable quantitative discrète.', true, 'C\'est un nombre, qui ne prend que des valeurs entières.'),
+      P('La créatininémie est une variable quantitative continue.', true, 'Elle peut prendre toute valeur d\'un intervalle.'),
+      P('Coder « homme » par $0$ et « femme » par $1$ rend la variable quantitative.', false, 'Le code est arbitraire : la variable reste qualitative.'),
+      P('Un score de douleur noté de $0$ à $10$ garantit que passer de $2$ à $4$ représente la même aggravation que passer de $7$ à $9$.', false, 'L\'échelle est ordinale : l\'ordre a un sens, pas forcément les écarts.'),
+      P('Dans une distribution étalée à droite, la moyenne est en général inférieure à la médiane.', false, 'C\'est l\'inverse : les grandes valeurs tirent la moyenne vers le haut.'),
+      P('L\'écart type s\'exprime dans l\'unité de la variable au carré.', false, 'C\'est la variance. L\'écart type a la même unité que la variable.'),
+      P('Pour décrire un code postal, on calcule sa moyenne.', false, 'Un code postal est une étiquette, écrite avec des chiffres : la variable est qualitative.')
+    ], 'Pour chaque variable, demande-toi : est-ce une étiquette, un rang ou une mesure ?', 'Moyenne et écart type : mesures assez symétriques. Médiane et quartiles : distributions étalées ou variables ordinales.', 4);
+const jugerTransfo = () => {
+    const [q, u, v, a, b, m, sg] = pick([['températures en °C', '°C', '°F', 1.8, 32, rnd(365, 385) / 10, pick([0.4, 0.5, 0.6])], ['glycémies en g/L', 'g/L', 'mg/dL', 100, 0, pick([0.9, 0.95, 1.1, 1.2]), pick([0.1, 0.15, 0.2])], ['durées en heures', 'h', 'min', 60, 0, pick([2.5, 3, 4.5]), pick([0.5, 0.75, 1.2])], ['notes sur $20$', 'points sur $20$', 'points sur $100$', 5, 0, pick([9, 11, 12.5]), pick([2, 3, 4])]]);
+    const M = arr(a * m + b, 4), S = arr(a * sg, 4), f = b ? `${nb(a)}x + ${b}` : `${nb(a)}x`;
+    return juger('Changement d\'unité : juger des affirmations', 'Prévoir l\'effet d\'un changement d\'unité', `Une série de ${q} a pour moyenne $${nb(m)}$ et pour écart type $${nb(sg)}$. On convertit chaque valeur en ${v} par $y = ${f}$.`,
+      () => [
+        C((y) => `La moyenne devient $${y}$.`, M, [arr(a * m, 4), arr(m + b + a, 4)], `$${nb(a)} \\times ${nb(m)}${b ? ` + ${b}` : ''} = ${nb(M)}$.`),
+        C((y) => `L'écart type devient $${y}$.`, S, [arr(S + b, 4), arr(a * a * sg, 4), sg], `$${nb(a)} \\times ${nb(sg)} = ${nb(S)}$${b ? ` : le terme $${b}$ n'agit pas sur la dispersion` : ''}.`),
+        C((y) => `La variance devient $${y}$.`, arr(S * S, 6), [arr(a * sg * sg, 6), S], `$\\left(${nb(S)}\\right)^{2} = ${nb(arr(S * S, 6))}$ : la variance est multipliée par $${nb(a)}^{2}$.`),
+        P('Le coefficient de variation ne change pas.', !b, b ? `La moyenne et l'écart type ne sont pas multipliés par le même nombre, à cause du terme $${b}$.` : `La moyenne et l'écart type sont tous deux multipliés par $${nb(a)}$ : leur quotient ne change pas.`),
+        P('La médiane suit la même formule que la moyenne.', true, 'La transformation est croissante : elle conserve l\'ordre des valeurs.'),
+        P('L\'étendue ne change pas.', false, `Elle est multipliée par $${nb(a)}$.`),
+        P('Une valeur supérieure à la moyenne reste, une fois transformée, supérieure à la nouvelle moyenne.', true, 'La transformation est croissante et la moyenne se transforme de la même façon.')
+      ], 'Distingue les indicateurs de position et les indicateurs de dispersion.', '$\\bar{y} = a\\bar{x} + b$, $s_y = |a|\\,s_x$, $V_y = a^{2}V_x$.');
+  };
+const chaineKonig = () => {
+    let x, S, S2, m, V; do { x = [1, 2, 3, 4, 5].map(() => rnd(2, 12)); S = x.reduce((a, b) => a + b, 0); S2 = x.reduce((a, b) => a + b * b, 0); m = S / 5; V = arr(S2 / 5 - m * m, 4); } while (V < 2 || V === 4 || !clair(Math.sqrt(V), 2) || !clair(Math.sqrt(S2 / 5 - m), 2) || arr(S2 / 5 - m, 4) === V);
+    return travail({
+      sujet: 'formule de König-Huygens', corriger: Math.random() < 0.5 && '**Quel est le bon écart type, arrondi au centième ?**',
+      intro: `On calcule l'écart type (diviseur $n$) de la série : $${x.join('$, $')}$.`,
+      etapes: [
+        { juste: () => m, dire: (v) => `moyenne : $\\bar{x} = \\dfrac{${S}}{5} = ${nb(v[0])}$` },
+        { juste: () => S2 / 5, faux: () => S * S / 5, dire: (v, f) => (f ? `moyenne des carrés : $\\dfrac{${S}^{2}}{5} = ${nb(v[1])}$` : `moyenne des carrés : $\\dfrac{${S2}}{5} = ${nb(v[1])}$`), pourquoi: `Il faut additionner les carrés, $${x.map((y) => `${y}^{2}`).join(' + ')} = ${S2}$, et non prendre le carré de la somme.` },
+        { juste: (v) => arr(v[1] - m * m, 4), faux: (v) => arr(v[1] - m, 4), dire: (v, f) => (f ? `variance : $${nb(v[1])} - ${nb(m)} = ${nb(v[2])}$` : `variance : $${nb(v[1])} - ${nb(m)}^{2} = ${nb(v[2])}$`), pourquoi: 'On retranche le **carré** de la moyenne.' },
+        { juste: (v) => arr(Math.sqrt(v[2]), 2), faux: (v) => arr(v[2] / 2, 2), dire: (v, f) => (f ? `écart type : $${nb(v[2])} \\div 2 \\approx ${nb(v[3])}$` : `écart type : $\\sqrt{${nb(v[2])}} \\approx ${nb(v[3])}$`), pourquoi: 'L\'écart type est la **racine carrée** de la variance, pas sa moitié.' }
+      ],
+      indice: 'Distingue bien la moyenne des carrés et le carré de la moyenne.', indice2: '$V = \\overline{x^{2}} - \\bar{x}^{2}$, puis $\\sigma = \\sqrt{V}$.',
+      controle: `L'écart type doit être plus petit que l'étendue, $${Math.max(...x) - Math.min(...x)}$ ; il est ici de $${nb(arr(Math.sqrt(V), 2))}$.`
+    });
+  };
+const comparerCV = () => {
+    let a, b, sa, sb, ca, cb; do { a = pick([60, 70, 75, 80]); sa = pick([6, 9, 12, 14, 15]); b = pick([120, 125, 130, 140, 150]); sb = pick([10, 12, 14, 18, 20]); ca = sa / a * 100; cb = sb / b * 100; } while (!clair(ca, 1) || !clair(cb, 1) || Math.abs(ca - cb) < 1.5);
+    const [A, uA, B, uB] = pick([['la masse', 'kg', 'la pression systolique', 'mmHg'], ['la fréquence cardiaque', 'battements par minute', 'la taille d\'enfants', 'cm']]), plus = ca > cb;
+    return ex('Laquelle varie le plus, en proportion ?', 'Comparer des dispersions relatives', `Dans un groupe, ${A} a pour moyenne $${a}$ ${uA} et pour écart type $${sa}$ ${uA} ; ${B} a pour moyenne $${b}$ ${uB} et pour écart type $${sb}$ ${uB}.\n\n**Donne le coefficient de variation, en pourcentage, de la variable la plus dispersée en proportion de sa moyenne.**${calc(1)}`, arr(Math.max(ca, cb), 1),
+      'Les unités sont différentes : comparer les écarts types n\'a pas de sens.', '$CV = \\dfrac{s}{\\bar{x}}$, à calculer pour les deux variables.',
+      `Première variable : $\\dfrac{${sa}}{${a}} ${eg(ca / 100, 3)}$, soit $${nb(arr(ca, 1))}$ %.\n\nSeconde : $\\dfrac{${sb}}{${b}} ${eg(cb / 100, 3)}$, soit $${nb(arr(cb, 1))}$ %.\n\nLa plus dispersée, en proportion, est ${plus ? A : B} : $${nb(arr(Math.max(ca, cb), 1))}$ %. Le coefficient de variation n'a pas d'unité, ce qui permet la comparaison.`);
+  };
+const ordreVar = () => {
+    const y = pick(['x', 'y']);
+    return G._orderQuestion({
+      titre: 'Démontrer la formule de König-Huygens', competence: 'Ordonner une démonstration', sujet: `On note $\\bar{${y}}$ la moyenne de $n$ valeurs $${y}_i$ et $V = \\dfrac{1}{n}\\displaystyle\\sum (${y}_i - \\bar{${y}})^{2}$. On veut démontrer que $V = \\dfrac{1}{n}\\displaystyle\\sum ${y}_i^{2} - \\bar{${y}}^{2}$.`,
+      etapes: [`On développe chaque carré : $(${y}_i - \\bar{${y}})^{2} = ${y}_i^{2} - 2\\bar{${y}}\\,${y}_i + \\bar{${y}}^{2}$.`, `On additionne sur $i$ et on divise par $n$ : $V = \\dfrac{1}{n}\\displaystyle\\sum ${y}_i^{2} - 2\\bar{${y}} \\times \\dfrac{1}{n}\\sum ${y}_i + \\bar{${y}}^{2}$.`, `On reconnaît la moyenne dans le terme du milieu, qui vaut donc $-2\\bar{${y}} \\times \\bar{${y}} = -2\\bar{${y}}^{2}$.`, `On réduit $-2\\bar{${y}}^{2} + \\bar{${y}}^{2} = -\\bar{${y}}^{2}$, ce qui donne la formule.`],
+      retenir: '« Moyenne des carrés moins carré de la moyenne. »', indice: 'On développe avant d\'additionner.'
+    });
+  };
+const jugerReunion = () => {
+    let n1, n2, m1, m2, v1, v2, m, V, W; do { n1 = pick([10, 20, 30, 40, 60]); n2 = pick([10, 20, 30, 40, 60]); m1 = 2 * rnd(20, 40); m2 = m1 + 2 * rnd(2, 6); v1 = rnd(4, 30); v2 = rnd(4, 30); m = (n1 * m1 + n2 * m2) / (n1 + n2); W = (n1 * v1 + n2 * v2) / (n1 + n2); V = W + (n1 * (m1 - m) ** 2 + n2 * (m2 - m) ** 2) / (n1 + n2); } while (n1 === n2 || v1 === v2 || arr(m, 1) !== G.roundNum(m, 8) || arr(V, 2) !== G.roundNum(V, 8) || arr(W, 2) !== G.roundNum(W, 8));
+    const n = n1 + n2;
+    return juger('Réunir deux groupes : juger des affirmations', 'Décomposer une variance', `Groupe A : $${n1}$ patients, moyenne $${m1}$, variance $${v1}$. Groupe B : $${n2}$ patients, moyenne $${m2}$, variance $${v2}$ (variances avec le diviseur $n$). On réunit les deux groupes. Calculatrice utile.`,
+      () => [
+        C((y) => `La moyenne de l'ensemble est $${y}$.`, m, [(m1 + m2) / 2, (n2 * m1 + n1 * m2) / n], `$\\dfrac{${n1} \\times ${m1} + ${n2} \\times ${m2}}{${n}} = ${nb(m)}$.`),
+        C((y) => `La moyenne pondérée des deux variances (variance intra-groupe) est $${y}$.`, W, [(v1 + v2) / 2, arr((n2 * v1 + n1 * v2) / n, 2)], `$\\dfrac{${n1} \\times ${v1} + ${n2} \\times ${v2}}{${n}} = ${nb(W)}$.`),
+        C((y) => `La variance de l'ensemble est $${y}$.`, V, [W, v1 + v2, arr(V + 4, 2)], `Variance intra-groupe $${nb(W)}$, plus variance entre les moyennes $${nb(V - W)}$ : $${nb(V)}$.`),
+        P(`La moyenne de l'ensemble est plus proche de $${n1 > n2 ? m1 : m2}$ que de $${n1 > n2 ? m2 : m1}$.`, true, 'Le groupe le plus nombreux attire la moyenne.'),
+        P('Si les deux groupes avaient la même moyenne, la variance de l\'ensemble serait la moyenne pondérée des deux variances.', true, 'Le terme qui mesure l\'écart entre les moyennes serait nul.'),
+        P('L\'écart type de l\'ensemble est la moyenne des deux écarts types.', false, 'Il faut passer par les variances, et tenir compte de l\'écart entre les deux moyennes.'),
+        P('La variance de l\'ensemble est toujours comprise entre les deux variances.', false, 'Si les moyennes sont très différentes, elle peut dépasser les deux.')
+      ], 'Calcule d\'abord la moyenne de l\'ensemble.', 'Variance totale $=$ moyenne pondérée des variances $+$ variance des moyennes, pondérée par les effectifs.');
+  };
+const retirerValeur = () => {
+    let n, m, x, V, m2, V2; do { n = pick([5, 6, 9, 11, 16, 21, 26]); m = rnd(8, 30); x = m + (n - 1) * pick([-2, -1, 1, 2, 3]); V = rnd(10, 90); m2 = (n * m - x) / (n - 1); V2 = (n * (V + m * m) - x * x) / (n - 1) - m2 * m2; } while (x <= 0 || V2 < 1 || arr(V2, 2) !== G.roundNum(V2, 8) || (x - m) ** 2 > n * V * 0.95);
+    return ex('Retirer un patient de la série', 'Recalculer une variance', `Une série de $${n}$ mesures a pour moyenne $${m}$ et pour variance $${V}$ (diviseur $n$). On retire une mesure égale à $${x}$, due à une erreur de tube.\n\n**Quelle est la variance des $${n - 1}$ mesures restantes (diviseur $${n - 1}$) ?**`, arr(V2, 2),
+      'Reviens aux sommes : somme des valeurs et somme des carrés.', '$\\sum x_i = n\\bar{x}$ et $\\sum x_i^{2} = n(V + \\bar{x}^{2})$.',
+      `$\\sum x_i = ${n} \\times ${m} = ${n * m}$, puis $${n * m} - ${x} = ${n * m - x}$ : nouvelle moyenne $\\dfrac{${n * m - x}}{${n - 1}} = ${nb(m2)}$.\n\n$\\sum x_i^{2} = ${n}(${V} + ${m}^{2}) = ${nb(n * (V + m * m))}$, puis $${nb(n * (V + m * m))} - ${x}^{2} = ${nb(n * (V + m * m) - x * x)}$.\n\nNouvelle variance : $\\dfrac{${nb(n * (V + m * m) - x * x)}}{${n - 1}} - ${nb(m2)}^{2} = ${nb(arr(V2, 2))}$.\n\nUne seule valeur éloignée peut modifier fortement la variance.`);
+  };
+const varGroupe = () => {
+    let n1, n2, m1, m2, v1, v2, m, V; do { n1 = pick([10, 20, 30, 40]); n2 = pick([10, 20, 30, 40]); m1 = 2 * rnd(20, 35); m2 = m1 + 2 * rnd(1, 5); v1 = rnd(4, 25); v2 = rnd(4, 25); m = (n1 * m1 + n2 * m2) / (n1 + n2); V = (n1 * (v1 + (m1 - m) ** 2) + n2 * (v2 + (m2 - m) ** 2)) / (n1 + n2); } while (arr(m, 1) !== G.roundNum(m, 8) || arr(V, 2) !== G.roundNum(V, 8) || v1 === v2);
+    return ex('Retrouver la variance d\'un groupe', 'Exploiter la décomposition de la variance', `Une étude réunit $${n1}$ hommes (moyenne $${m1}$, variance $${v1}$) et $${n2}$ femmes (moyenne $${m2}$, variance inconnue). L'ensemble a pour moyenne $${nb(m)}$ et pour variance $${nb(V)}$. Toutes les variances sont calculées avec le diviseur $n$.\n\n**Quelle est la variance du groupe des femmes ?**`, v2,
+      'Écris la somme des carrés de l\'ensemble, puis celle de chaque groupe.', 'Pour chaque groupe : $\\sum x_i^{2} = n(V + \\bar{x}^{2})$. Ces sommes s\'additionnent.',
+      `Ensemble : $${n1 + n2}(${nb(V)} + ${nb(m)}^{2}) = ${nb((n1 + n2) * (V + m * m))}$.\n\nHommes : $${n1}(${v1} + ${m1}^{2}) = ${nb(n1 * (v1 + m1 * m1))}$.\n\nFemmes, par différence : $${nb(n2 * (v2 + m2 * m2))}$, soit $\\dfrac{${nb(n2 * (v2 + m2 * m2))}}{${n2}} = ${nb(v2 + m2 * m2)}$ par femme.\n\nVariance : $${nb(v2 + m2 * m2)} - ${m2}^{2} = ${v2}$.`);
+  };
+const intervalle = () => {
+    let mx, mn, T, v; do { mx = pick([10, 12, 15, 20, 24, 30]); mn = pick([2, 3, 4, 5, 6]); T = pick([3, 4, 5, 6, 8]); v = T * Math.log2(mx / mn); } while (!clair(v, 1) || mx / mn < 1.9);
+    return ex('Intervalle maximal entre deux injections', 'Choisir un rythme d\'administration', `À l'équilibre, on veut que la concentration du médicament A ne dépasse pas $${mx}$ mg/L et ne descende pas sous $${mn}$ mg/L. Sa demi-vie est de $${T}$ h.\n\n**Quel est l'intervalle maximal entre deux injections, en heures ?**${calc(1)}`, arr(v, 1),
+      'Pendant cet intervalle, la concentration passe du maximum au minimum.', `Résous $${mx}\\,e^{-k\\tau} = ${mn}$, avec $k = \\dfrac{\\ln 2}{${T}}$.`,
+      `$e^{-k\\tau} = \\dfrac{${mn}}{${mx}}$, donc $\\tau = \\dfrac{\\ln(${mx}/${mn})}{k} = ${T} \\times \\dfrac{\\ln(${mx}/${mn})}{\\ln 2} ${eg(v, 1)}$ h.\n\nContrôle : la concentration est divisée par $${nb(arr(mx / mn, 2))}$ environ, ce qui représente $${nb(arr(v / T, 2))}$ demi-vies.\n\nEn pratique, on choisit un intervalle plus court et facile à respecter, comme $6$, $8$, $12$ ou $24$ h.`.replace('environ, ce', Number.isInteger(mx / mn * 100) ? ', ce' : 'environ, ce').replace('$ ,', '$,'));
+  };
+const droite = (a, b) => `y = ${nb(a)}x ${b < 0 ? '-' : '+'} ${nb(Math.abs(b))}`;
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+'complement_pass-01'(tier) {
+      return tire(tier, { 1: [decalage, eiqBoite, totalJours], 2: [jugerBoites2, varianceSB, jugerResume, decalage], 3: [jugerTransfo, chaineKonig, chaineKonig, comparerCV, ordreVar], 4: [jugerReunion, retirerValeur, varGroupe] });
+    }
+});
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["pass-01"] = "a943a5";

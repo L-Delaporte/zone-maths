@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/complementsL1.js, js/complementsL1b.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL1_MAT(tier) {
     if (tier === 1) {
@@ -724,8 +724,10 @@ _L1MAT_system(tier) {
     let swap = '';
     if (r2[1] === 0) { [r2, r3] = [r3, r2]; swap = ' puis on échange $L_2$ et $L_3$ (pivot nul)'; }
     const p = r2[1]; const qq = r3[1];
-    const r3b = qq === 0 ? r3 : r3.map((c, j) => p * c - qq * r2[j]);
-    const op2 = qq === 0 ? 'la troisième équation ne contient déjà plus $y$' : `$L_3 \\leftarrow ${this.poly([[p, 'L_3'], [-qq, 'L_2']])}$`;
+    const g0 = this.gcd(Math.abs(p), Math.abs(qq)) * (p < 0 ? -1 : 1) || 1;
+    const p0 = p / g0; const q0 = qq / g0;
+    const r3b = qq === 0 ? r3 : r3.map((c, j) => p0 * c - q0 * r2[j]);
+    const op2 = qq === 0 ? 'la troisième équation ne contient déjà plus $y$' : `$L_3 \\leftarrow ${this.poly([[p0, 'L_3'], [-q0, 'L_2']])}$`;
     return this._L1x(this.makeMcq(
       'L1-MAT', 3, 'Résolution d\'un système par le pivot de Gauss',
       'Résoudre un système linéaire par la méthode du pivot de Gauss',
@@ -871,4 +873,301 @@ _L1MAT_rank() {
     ), String(rk), 'Saisir le rang (nombre entier).');
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L1-MAT"] = "0e51bd";
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const r = String.raw;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const pgcd = (a, b) => (b ? pgcd(b, a % b) : Math.abs(a));
+const nb = (x) => { const [e, d] = String(Math.abs(+x.toFixed(9))).split('.'); return `${x < 0 ? '-' : ''}${e.length > 4 ? e.replace(/\B(?=(\d{3})+$)/g, '\\,') : e}${d ? `{,}${d}` : ''}`; };
+const par = (n) => (n < 0 ? `(${nb(n)})` : nb(n));
+const pm = (n) => (n < 0 ? `- ${nb(-n)}` : `+ ${nb(n)}`);
+const red = (a, b) => { const g = pgcd(a, b) * (b < 0 ? -1 : 1); return [a / g, b / g]; };
+const fr = (a, b) => { const [p, q] = red(a, b); return q === 1 ? nb(p) : r`${p < 0 ? '-' : ''}\frac{${nb(Math.abs(p))}}{${nb(q)}}`; };
+const ft = (a, b) => { const [p, q] = red(a, b); return q === 1 ? String(p) : `${p}/${q}`; };
+const lin = (T) => {
+    let s = '';
+    for (const [c, v] of T) { if (!c) continue; const a = Math.abs(c), t = v ? (a === 1 ? v : nb(a) + v) : nb(a); s += s ? (c < 0 ? ' - ' : ' + ') + t : (c < 0 ? '-' : '') + t; }
+    return s || '0';
+  };
+const mat = (rows) => r`\begin{pmatrix} ${rows.map((l) => l.join(' & ')).join(r` \\ `)} \end{pmatrix}`;
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])() : null);
+const juger = (o, banque) => {
+    const v = G.shuffle(banque.filter((x) => x[1])), f = G.shuffle(banque.filter((x) => !x[1])), k = rnd(1, 3);
+    return G._multiQuestion(Object.assign({ propositions: v.slice(0, k).concat(f.slice(0, 4 - k)).map(([t, w, p]) => ({ t, v: w, p })) }, o));
+  };
+const fautive = (o) => exo({
+    title: o.titre, skill: o.competence || 'Repérer l\'étape fausse d\'un raisonnement',
+    statement: `${o.intro}\n\n${o.lignes.map((l, i) => `**Ligne ${i + 1}** : ${l}`).join('\n\n')}\n\nCe raisonnement contient une erreur. **Quelle est la première ligne fausse ?**\n\n*Écrire seulement son numéro.*`,
+    answer: String(o.fausse), acceptedAnswers: [`ligne ${o.fausse}`], placeholder: 'Numéro de la ligne', hint1: o.indice, hint2: o.indice2,
+    solution: `La première ligne fausse est la **ligne ${o.fausse}**. ${o.pourquoi}\n\n**Raisonnement corrigé.** ${o.correction}`
+  });
+const BLEU = 'var(--fig-bleu, #2563eb)', ROUGE = 'var(--fig-rouge, #dc2626)', VERT = 'var(--fig-vert, #047857)', GRIS = 'var(--text-muted, #64748b)', NOIR = 'var(--text-main, #0f172a)';
+const repere = (o) => {
+    const [x0, x1] = o.x, [y0, y1] = o.y, W = Math.round((x1 - x0) * o.ux + 50), H = Math.round((y1 - y0) * o.uy + 36);
+    const f2 = (v) => Math.round(v * 100) / 100, X = (x) => f2(30 + (x - x0) * o.ux), Y = (y) => f2(H - 20 - (y - y0) * o.uy), ax = Math.max(x0, Math.min(0, x1)), ay = Math.max(y0, Math.min(0, y1));
+    const lbl = (v) => String(+v.toFixed(2)).replace('.', ',').replace('-', '−');
+    let s = '';
+    for (let x = x0; x <= x1 + 1e-9; x += o.px || 1) s += `<line x1="${X(x)}" y1="${Y(y0)}" x2="${X(x)}" y2="${Y(y1)}" stroke="${GRIS}" stroke-width="0.5" stroke-opacity="0.35"/><text x="${X(x)}" y="${Y(ay) + 14}" font-size="11" text-anchor="middle" fill="${GRIS}">${lbl(x)}</text>`;
+    for (let y = y0; y <= y1 + 1e-9; y += o.py || 1) s += `<line x1="${X(x0)}" y1="${Y(y)}" x2="${X(x1)}" y2="${Y(y)}" stroke="${GRIS}" stroke-width="0.5" stroke-opacity="0.35"/>${Math.abs(y - ay) < 1e-9 ? '' : `<text x="${X(ax) - 5}" y="${Y(y) + 4}" font-size="11" text-anchor="end" fill="${GRIS}">${lbl(y)}</text>`}`;
+    s += `<line x1="${X(x0)}" y1="${Y(ay)}" x2="${X(x1)}" y2="${Y(ay)}" stroke="${GRIS}" stroke-width="1.5"/><line x1="${X(ax)}" y1="${Y(y0)}" x2="${X(ax)}" y2="${Y(y1)}" stroke="${GRIS}" stroke-width="1.5"/>`;
+    return `<svg class="geo-svg-figure" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:100%; max-width:${W}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${o.titre}" xmlns="http://www.w3.org/2000/svg">${s}${o.corps(X, Y)}</svg>`;
+  };
+const d2MAT = (A) => A[0][0] * A[1][1] - A[0][1] * A[1][0];
+const pMAT = (A, B) => A.map((l) => B[0].map((_, j) => l.reduce((s, x, k) => s + x * B[k][j], 0)));
+const aleaMAT = (n, m, a, b) => Array.from({ length: n }, () => Array.from({ length: m }, () => rnd(a, b)));
+const sysMAT = (L) => r`\begin{cases} ${L.map(([g, d]) => `${g} = ${d}`).join(r` \\ `)} \end{cases}`;
+const detopMAT = () => {
+    const n = pick([2, 3]), a = rnd(-5, 5, [0, 1, -1]), b = rnd(-4, 4, [0, 1, -1]), k = pick([2, 3, -1, -2]), K = k === -1 ? '-' : k, kn = k ** n;
+    const [e, p, q, s] = pick([
+      [`${K}A`, kn * a, 1, r`Chacune des $${n}$ lignes est multipliée par $${k}$ : $\det(${K}A) = ${par(k)}^${n}\det(A) = ${kn} \times ${par(a)}$`], [r`${K}AB`, kn * a * b, 1, r`$\det(${K}AB) = ${par(k)}^${n}\det(A)\det(B) = ${kn} \times ${par(a)} \times ${par(b)}$`],
+      [r`A^2B^{-1}`, a * a, b, r`$\det(A^2B^{-1}) = \dfrac{\det(A)^2}{\det(B)} = \dfrac{${a * a}}{${b}}$`], [r`${K}A^{-1}`, kn, a, r`$\det(${K}A^{-1}) = ${par(k)}^${n}\det(A^{-1}) = \dfrac{${kn}}{${a}}$`], [r`A^\top B`, a * b, 1, r`$\det(A^\top B) = \det(A^\top)\det(B) = \det(A)\det(B) = ${par(a)} \times ${par(b)}$`], [r`B^{-1}AB`, a, 1, r`$\det(B^{-1}AB) = \dfrac{1}{\det(B)} \times \det(A) \times \det(B) = \det(A)$`]
+    ]);
+    return exo({
+      title: 'Déterminant et opérations', skill: 'Utiliser les propriétés du déterminant', statement: r`$A$ et $B$ sont deux matrices carrées de taille $${n}$, avec $\det(A) = ${a}$ et $\det(B) = ${b}$.
+
+**Calculer $\det(${e})$.**
+
+*Donner un entier ou une fraction irréductible.*`,
+      answer: ft(p, q), placeholder: 'Ex. : -9/4', hint1: r`Le déterminant d'un produit est le produit des déterminants.`, hint2: e.startsWith(String(K)) ? r`Pour une matrice de taille $${n}$, $\det(\lambda M) = \lambda^${n}\det(M)$, et non $\lambda\det(M)$.` : r`$\det(M^{-1}) = \dfrac{1}{\det(M)}$ et $\det(M^\top) = \det(M)$.`,
+      solution: r`On applique les propriétés du déterminant : ${s}.
+
+Le résultat est $${fr(p, q)}$.`
+    });
+  };
+const coefMAT = () => {
+    const A = aleaMAT(3, 3, -4, 5), B = aleaMAT(3, 3, -4, 5), i = rnd(0, 2), j = rnd(0, 2); if (A[i].includes(0) || B.some((l) => !l[j])) return coefMAT();
+    const T = A[i].map((x, k) => [x, B[k][j]]), v = T.reduce((s, [x, y]) => s + x * y, 0);
+    return exo({
+      title: 'Un seul coefficient d\'un produit', skill: 'Calculer un coefficient d\'un produit de matrices', statement: r`$A = ${mat(A)}$ et $B = ${mat(B)}$. On pose $C = AB$.
+
+**Calculer le coefficient $c_{${i + 1}${j + 1}}$ (ligne $${i + 1}$, colonne $${j + 1}$), sans calculer les autres.**`,
+      answer: String(v), placeholder: 'Un entier', hint1: r`Il ne faut qu'une ligne de $A$ et une colonne de $B$.`, hint2: r`$c_{${i + 1}${j + 1}} = \displaystyle\sum_{k=1}^{3} a_{${i + 1}k}b_{k${j + 1}}$.`,
+      solution: r`On utilise la ligne $${i + 1}$ de $A$ et la colonne $${j + 1}$ de $B$.
+
+$c_{${i + 1}${j + 1}} = ${T.map(([x, y], k) => r`${k ? par(x) : x} \times ${par(y)}`).join(' + ')} = ${v}$.`
+    });
+  };
+const symMAT = () => {
+    const M = aleaMAT(3, 3, -6, 7), [i, j] = pick([[0, 1], [0, 2], [1, 2], [1, 0], [2, 0], [2, 1]]), a = M[i][j], b = M[j][i];
+    if (a === b || a === -b) return symMAT();
+    return exo({
+      title: 'Partie symétrique et partie antisymétrique', skill: 'Décomposer une matrice carrée', statement: r`On écrit $M = ${mat(M)} = S + N$, avec $S$ symétrique et $N$ antisymétrique.
+
+**Donner le couple $(s_{${i + 1}${j + 1}}, n_{${i + 1}${j + 1}})$ des coefficients de la ligne $${i + 1}$ et de la colonne $${j + 1}$.**
+
+*Écrire $(s ; n)$, avec des entiers ou des fractions.*`,
+      answer: `(${ft(a + b, 2)} ; ${ft(a - b, 2)})`, placeholder: 'Ex. : (5/2 ; -1/2)', hint1: r`Transpose l'égalité $M = S + N$ : que devient-elle ?`, hint2: r`$S = \dfrac{1}{2}(M + M^\top)$ et $N = \dfrac{1}{2}(M - M^\top)$.`,
+      solution: r`$M^\top = S - N$. En ajoutant et en soustrayant : $S = \dfrac{1}{2}(M + M^\top)$ et $N = \dfrac{1}{2}(M - M^\top)$.
+
+$m_{${i + 1}${j + 1}} = ${a}$ et $m_{${j + 1}${i + 1}} = ${b}$, donc $s_{${i + 1}${j + 1}} = \dfrac{${lin([[a, ''], [b, '']])}}{2} = ${fr(a + b, 2)}$ et $n_{${i + 1}${j + 1}} = \dfrac{${a} - ${par(b)}}{2} = ${fr(a - b, 2)}$.
+
+**Contrôle.** La somme est $${fr(a + b, 2)} ${a - b < 0 ? '-' : '+'} ${fr(Math.abs(a - b), 2)} = ${a}$.`
+    });
+  };
+const figMAT = () => {
+    const u = [rnd(-3, 4), rnd(-3, 4)], v = [rnd(-3, 4), rnd(-3, 4)], d = u[0] * v[1] - u[1] * v[0], w = [u[0] + v[0], u[1] + v[1]];
+    if (Math.abs(d) < 2 || Math.max(...w.map(Math.abs)) > 5) return figMAT();
+    const lo = (k) => Math.min(-1, u[k], v[k], w[k]), hi = (k) => Math.max(2, u[k], v[k], w[k]), sg = (n) => String(n).replace('-', '−');
+    const fig = repere({
+      x: [lo(0), hi(0)], y: [lo(1), hi(1)], ux: 34, uy: 34, titre: `Parallélogramme construit sur deux vecteurs issus de l'origine : u, image du premier vecteur de base, a pour coordonnées (${sg(u[0])} ; ${sg(u[1])}) et v, image du second, a pour coordonnées (${sg(v[0])} ; ${sg(v[1])}).`,
+      corps: (X, Y) => `<polygon points="${[[0, 0], u, w, v].map(([x, y]) => `${X(x)},${Y(y)}`).join(' ')}" fill="${BLEU}" fill-opacity="0.12" stroke="${GRIS}" stroke-width="1" stroke-dasharray="4 3"/>${[[u, BLEU, 'u'], [v, ROUGE, 'v']].map(([p, c, n]) => `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(p[0])}" y2="${Y(p[1])}" stroke="${c}" stroke-width="2.4"/><circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.6" fill="${c}"/><text x="${X(p[0]) + 8}" y="${Y(p[1]) - 6}" font-size="15" font-weight="700" fill="${c}">${n}</text>`).join('')}`
+    });
+    return exo({
+      title: 'Lire un déterminant sur un parallélogramme', skill: 'Relier déterminant, aire et orientation', statement: `$A$ est une matrice $2 \\times 2$. Elle transforme $\\begin{pmatrix} 1 \\\\ 0 \\end{pmatrix}$ en $u$ et $\\begin{pmatrix} 0 \\\\ 1 \\end{pmatrix}$ en $v$.\n\n${fig}\n\n**Combien vaut $\\det(A)$ ?**\n\n*Donner un entier, avec son signe.*`,
+      answer: String(d), placeholder: 'Un entier', hint1: r`Les images des deux vecteurs de base sont les colonnes de $A$, dans cet ordre.`, hint2: r`La première colonne est $u = (${u.join(', ')})$ et la seconde $v = (${v.join(', ')})$. Applique ensuite $ad - bc$.`,
+      solution: r`On lit les colonnes de $A$ : $A = ${mat([[u[0], v[0]], [u[1], v[1]]])}$.
+
+$\det(A) = ${u[0]} \times ${par(v[1])} - ${par(v[0])} \times ${par(u[1])} = ${d}$.
+
+L'aire du parallélogramme est $${Math.abs(d)}$. Le déterminant est ${d > 0 ? 'positif : on tourne de $u$ vers $v$ dans le sens direct' : 'négatif : on tourne de $u$ vers $v$ dans le sens indirect'}.`
+    });
+  };
+const infMAT = () => {
+    const p = rnd(-4, 5), q = rnd(-3, 3, [0]), s = rnd(-4, 5), t = rnd(-3, 3, [0]), k = rnd(-3, 3, [0]), m = rnd(2, 4), n = rnd(-3, 4, [0, m * k]);
+    const c1 = -q - k * t, c2 = -m * q - n * t; if (!c1 || !c2) return infMAT();
+    const E = (a, b, c) => [lin([[a, 'x'], [b, 'y'], [c, 'z']]), a * p + b * s];
+    return exo({
+      title: 'Système à une inconnue libre', skill: 'Paramétrer une infinité de solutions', statement: r`On résout le système $${sysMAT([E(1, k, c1), E(m, n, c2)])}$ en gardant $z$ comme paramètre. On obtient $x = a + bz$ et $y = c + dz$.
+
+**Donner le couple $(a, b)$.**
+
+*Écrire $(a ; b)$.*`,
+      answer: `(${p} ; ${q})`, placeholder: '(a ; b)', hint1: r`Élimine $x$ dans la seconde équation avec une opération sur les lignes.`, hint2: r`$L_2 \leftarrow L_2 - ${m}L_1$ donne $y$ en fonction de $z$. Remonte ensuite dans $L_1$.`,
+      solution: r`$L_2 \leftarrow L_2 - ${m}L_1$ donne $${lin([[n - m * k, 'y'], [c2 - m * c1, 'z']])} = ${(n - m * k) * s}$, donc $y = ${lin([[s, ''], [t, 'z']])}$.
+
+On remplace dans $L_1$ : $x = ${lin([[p + k * s, ''], [-k, 'y'], [-c1, 'z']])} = ${lin([[p, ''], [q, 'z']])}$.
+
+Les solutions sont les triplets $(${lin([[p, ''], [q, 'z']])},\ ${lin([[s, ''], [t, 'z']])},\ z)$ avec $z \in \mathbb{R}$. Le couple est $(${p} ; ${q})$.`
+    });
+  };
+const eqMAT = () => {
+    let A; do A = aleaMAT(2, 2, -3, 5); while (Math.abs(d2MAT(A)) !== 1 || A.flat().includes(0));
+    const X = aleaMAT(2, 2, -4, 5), g = rnd(0, 1), B = g ? pMAT(A, X) : pMAT(X, A), d = d2MAT(A), I = [[A[1][1] * d, -A[0][1] * d], [-A[1][0] * d, A[0][0] * d]], R = g ? [X[0][0], X[1][0]] : [X[0][0], X[0][1]];
+    return exo({
+      title: 'Équation matricielle', skill: 'Résoudre une équation avec une inverse, du bon côté', statement: r`$A = ${mat(A)}$ et $B = ${mat(B)}$. On cherche la matrice $X$ telle que $${g ? 'AX' : 'XA'} = B$.
+
+**Donner ${g ? 'la première colonne de $X$, de haut en bas' : 'la première ligne de $X$, de gauche à droite'}.**
+
+*Écrire un couple $(x ; y)$.*`,
+      answer: `(${R.join(' ; ')})`, placeholder: '(x ; y)', hint1: r`$A$ est inversible : calcule $A^{-1}$.`, hint2: r`On multiplie les deux membres par $A^{-1}$, du **même côté** que $A$ : $X = ${g ? 'A^{-1}B' : 'BA^{-1}'}$.`,
+      solution: r`$\det(A) = ${d}$, donc $A$ est inversible et $A^{-1} = ${mat(I)}$.
+
+On multiplie ${g ? 'à gauche' : 'à droite'} par $A^{-1}$ : $X = ${g ? 'A^{-1}B' : 'BA^{-1}'} = ${mat(X)}$.
+
+**Contrôle.** On vérifie que $${g ? 'AX' : 'XA'} = B$. L'ordre compte : en général, $A^{-1}B \neq BA^{-1}$.`
+    });
+  };
+const compMAT = () => {
+    const l1 = [rnd(1, 2), rnd(-3, 3, [0]), rnd(-3, 3, [0])], l2 = [rnd(1, 3), rnd(-3, 3, [0]), rnd(-3, 3, [0])], a = rnd(-2, 3, [0]), b = rnd(1, 3), l3 = l1.map((x, i) => a * x + b * l2[i]), c = rnd(-4, 5), d = rnd(-4, 5), m = a * c + b * d;
+    if (l3.includes(0) || l3.some((x) => Math.abs(x) > 12) || (l1[0] * l2[1] === l1[1] * l2[0])) return compMAT();
+    const E = (l, s) => [lin([[l[0], 'x'], [l[1], 'y'], [l[2], 'z']]), s];
+    return exo({
+      title: 'Condition pour qu\'un système ait des solutions', skill: 'Trouver une condition de compatibilité', statement: r`**Pour quelle valeur du réel $m$ le système $${sysMAT([E(l1, c), E(l2, d), E(l3, 'm')])}$ a-t-il au moins une solution ?**`,
+      answer: String(m), placeholder: 'Un entier', hint1: r`Fais apparaître une ligne de zéros à gauche avec le pivot, ou cherche une relation entre les trois premiers membres.`, hint2: r`$L_3 = ${lin([[a, 'L_1'], [b, 'L_2']])}$ pour les premiers membres.`,
+      solution: r`Les premiers membres vérifient $L_3 = ${lin([[a, 'L_1'], [b, 'L_2']])}$. L'opération $L_3 \leftarrow L_3 ${pm(-a)}L_1 ${pm(-b)}L_2$ donne donc $0 = m - ${par(m)}$.`.replace(/([-+]) 1L/g, '$1 L') + r`
+
+Si $m \neq ${m}$, le système est incompatible. Si $m = ${m}$, il reste deux équations indépendantes pour trois inconnues : il y a une infinité de solutions.`
+    });
+  };
+const discMAT = () => {
+    const a = rnd(1, 6), b = rnd(1, 6), s2 = a * b, s = Math.sqrt(s2), e = pick([1, -1]), t = rnd(1, 4);
+    if (!Number.isInteger(s) || s2 === 1 && rnd(0, 2)) return discMAT();
+    const c = a * t, d = e * s * t;
+    return exo({
+      title: 'Discuter un système selon un paramètre', skill: 'Discuter le nombre de solutions d\'un système', statement: r`$m$ est un réel. On étudie le système $${sysMAT([[lin([[1, 'mx'], [a, 'y']]), c], [lin([[b, 'x'], [1, 'my']]), d]])}$
+
+On note $m_1$ la valeur de $m$ pour laquelle il n'y a **aucune** solution, et $m_2$ celle pour laquelle il y en a une **infinité**.
+
+**Donner le couple $(m_1, m_2)$.**
+
+*Écrire $(m_1 ; m_2)$.*`,
+      answer: `(${-e * s} ; ${e * s})`, placeholder: 'Ex. : (3 ; -3)', hint1: r`Cherche d'abord pour quelles valeurs de $m$ le déterminant du système est nul.`, hint2: r`Le déterminant est $m^2 - ${s2}$. Remplace ensuite $m$ par chaque valeur et compare les deux équations.`,
+      solution: r`Le déterminant est $m^2 - ${s2}$. S'il n'est pas nul, il y a une seule solution. Il est nul pour $m = ${s}$ et $m = -${s}$.
+
+• Pour $m = ${e * s}$ : ${`les équations sont $${lin([[e * s, 'x'], [a, 'y']])} = ${c}$ et $${lin([[b, 'x'], [e * s, 'y']])} = ${d}$. La première, multipliée par $${fr(b * e, s)}$, donne la seconde : il y a une infinité de solutions.`}
+• Pour $m = ${-e * s}$ : ${`les équations sont $${lin([[-e * s, 'x'], [a, 'y']])} = ${c}$ et $${lin([[b, 'x'], [-e * s, 'y']])} = ${d}$. La première, multipliée par $${fr(-b * e, s)}$, donne $${lin([[b, 'x'], [-e * s, 'y']])} = ${-d}$ : c'est incompatible avec la seconde.`}`
+    });
+  };
+const puisMAT = () => {
+    let A; do A = aleaMAT(2, 2, -2, 3); while (A.flat().filter((x) => x === 0).length > 1 || !(A[0][0] + A[1][1]) || !d2MAT(A) || !(A[0][1] || A[1][0]));
+    const t = A[0][0] + A[1][1], d = d2MAT(A), n = rnd(3, 5); let a = 1, b = 0; const E = []; for (let k = 1; k < n; k++) { [a, b] = [t * a + b, -d * a]; E.push(r`$A^${k + 1} = ${lin([[a, 'A'], [b, 'I_2']])}$`); }
+    if (Math.abs(a) > 300 || !a || !b) return puisMAT();
+    return exo({
+      title: 'Puissance par une relation du second degré', skill: 'Calculer une puissance avec un polynôme annulateur', statement: r`$A = ${mat(A)}$ vérifie $A^2 = ${lin([[t, 'A'], [-d, 'I_2']])}$. On peut donc écrire $A^${n} = aA + bI_2$.
+
+**Donner le couple $(a, b)$.**
+
+*Écrire $(a ; b)$.*`,
+      answer: `(${a} ; ${b})`, placeholder: '(a ; b)', hint1: r`Multiplie la relation par $A$, puis remplace $A^2$ par $${lin([[t, 'A'], [-d, 'I_2']])}$. Recommence.`, hint2: r`Si $A^k = aA + bI_2$, alors $A^{k+1} = aA^2 + bA = (${lin([[t, 'a'], [1, 'b']])})A ${d > 0 ? '-' : '+'} ${Math.abs(d) === 1 ? '' : Math.abs(d)}a\,I_2$.`,
+      solution: r`On multiplie par $A$ à chaque étape et on remplace $A^2$ :
+
+${E.map((x) => `• ${x}`).join('\n')}
+
+Le couple est $(${a} ; ${b})$. On évite ainsi $${n - 1}$ produits de matrices.`
+    });
+  };
+const nilMAT = () => {
+    const a = rnd(-4, 4, [0]), b = rnd(-5, 5), c = rnd(-4, 4, [0]), e = pick([1, -1]), N = [[0, a, b], [0, 0, c], [0, 0, 0]], v = a * c + e * b;
+    return exo({
+      title: 'Inverse avec une matrice nilpotente', skill: 'Inverser I - N quand N est nilpotente', statement: r`$N = ${mat(N)}$ vérifie $N^3 = 0$. On pose $M = I_3 ${e > 0 ? '-' : '+'} N$.
+
+**Quel est le coefficient de $M^{-1}$ situé sur la première ligne et la troisième colonne ?**`,
+      answer: String(v), placeholder: 'Un entier', hint1: r`Pense à la factorisation $1 - x^3 = (1 - x)(1 + x + x^2)$.`, hint2: e > 0 ? r`$(I_3 - N)(I_3 + N + N^2) = I_3 - N^3 = I_3$.` : r`$(I_3 + N)(I_3 - N + N^2) = I_3 + N^3 = I_3$.`,
+      solution: r`$${e > 0 ? '(I_3 - N)(I_3 + N + N^2) = I_3 - N^3' : '(I_3 + N)(I_3 - N + N^2) = I_3 + N^3'} = I_3$, donc $M^{-1} = I_3 ${e > 0 ? '+' : '-'} N + N^2$.
+
+Le seul coefficient non nul de $N^2$ est en ligne $1$, colonne $3$ : $${a} \times ${par(c)} = ${a * c}$. Celui de $N$ à cette place est $${b}$.
+
+Le coefficient cherché est $${e > 0 ? par(b) : `-${par(b)}`} + ${par(a * c)} = ${v}$.`.replace(/\$\((-?\d+)\) \+/, '$$$1 +')
+    });
+  };
+const diagMAT = () => {
+    const a = rnd(-4, 4, [0]), n = pick([3, 3, 4]), M = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 'm' : a))), S = [a, -(n - 1) * a].sort((x, y) => x - y);
+    return exo({
+      title: 'Valeurs qui rendent une matrice non inversible', skill: 'Déterminer quand une matrice à paramètre est inversible', statement: r`Pour deux valeurs du réel $m$, la matrice $M = ${mat(M)}$ n'est **pas** inversible.
+
+**Donner ces deux valeurs, dans l'ordre croissant.**
+
+*Écrire $(m_1 ; m_2)$ avec $m_1 < m_2$.*`,
+      answer: `(${S.join(' ; ')})`, placeholder: 'Ex. : (-6 ; 3)', hint1: r`Ajoute toutes les lignes à la première : que remarques-tu ?`, hint2: r`La somme des lignes a tous ses coefficients égaux à $m ${pm((n - 1) * a)}$. Une autre valeur rend toutes les lignes égales.`,
+      solution: r`**Méthode.** $L_1 \leftarrow L_1 + \dots + L_${n}$ donne une première ligne dont tous les coefficients valent $m ${pm((n - 1) * a)}$.
+
+• Si $m = ${-(n - 1) * a}$, cette ligne est nulle : $M$ n'est pas inversible.
+• Sinon, on la divise par $m ${pm((n - 1) * a)}$ : elle devient $(1, \dots, 1)$. On retranche $${par(a)}$ fois cette ligne aux autres : il reste une matrice triangulaire, avec $m ${pm(-a)}$ sur le reste de la diagonale. Elle n'est pas inversible si et seulement si $m = ${a}$.
+
+Les deux valeurs sont $${S[0]}$ et $${S[1]}$.`
+    });
+  };
+const MAT_BANQUE = [
+    [r`$(AB)^\top = B^\top A^\top$`, true, r`La transposée d'un produit inverse l'ordre des facteurs.`], [r`$\text{tr}(AB) = \text{tr}(BA)$`, true, r`Les deux traces sont égales à $\displaystyle\sum_{i, j} a_{ij}b_{ji}$.`], [r`$\det(AB) = \det(BA)$`, true, r`Les deux valent $\det(A)\det(B)$.`], [r`Si $A$ est inversible et $AB = AC$, alors $B = C$.`, true, r`On multiplie à gauche par $A^{-1}$.`],
+    [r`$AA^\top$ est symétrique.`, true, r`$(AA^\top)^\top = (A^\top)^\top A^\top = AA^\top$.`], [r`Si $AB = I_2$, alors $BA = I_2$.`, true, r`Pour des matrices carrées, un inverse d'un côté est un inverse des deux côtés.`], [r`Si $A^2 = 0$, alors $I_2 - A$ est inversible.`, true, r`$(I_2 - A)(I_2 + A) = I_2 - A^2 = I_2$.`],
+    [r`$(A + B)^2 = A^2 + 2AB + B^2$`, false, r`On trouve $A^2 + AB + BA + B^2$. L'égalité n'est vraie que si $AB = BA$.`], [r`Si $AB = 0$, alors $A = 0$ ou $B = 0$.`, false, r`Pour $A = B = ${mat([[0, 1], [0, 0]])}$, $AB = 0$.`], [r`$\det(A + B) = \det(A) + \det(B)$`, false, r`Pour $A = B = I_2$ : $\det(2I_2) = 4$, mais $1 + 1 = 2$.`], [r`$\text{tr}(AB) = \text{tr}(A)\text{tr}(B)$`, false, r`Pour $A = B = I_2$ : $2$ et $4$.`],
+    [r`$(AB)^{-1} = A^{-1}B^{-1}$ si $A$ et $B$ sont inversibles.`, false, r`$(AB)^{-1} = B^{-1}A^{-1}$ : l'ordre s'inverse.`], [r`Si $A$ et $B$ sont symétriques, alors $AB$ est symétrique.`, false, r`$(AB)^\top = BA$, qui n'est pas toujours égal à $AB$.`], [r`Si $A$ et $B$ sont inversibles, alors $A + B$ est inversible.`, false, r`Pour $B = -A$, la somme est nulle.`]
+  ];
+const jugerMAT = () => juger({ titre: 'Calcul matriciel : juger des affirmations', competence: 'Connaître les règles du calcul matriciel', sujet: r`$A$, $B$ et $C$ sont des matrices $2 \times 2$ quelconques. Une proposition est juste si elle est vraie pour **toutes** ces matrices.`, indice: r`Teste avec $I_2$ et avec $${mat([[0, 1], [0, 0]])}$.`, indice2: r`Méfie-toi de toute règle qui utilise $AB = BA$ sans le dire.` }, MAT_BANQUE);
+const erreurMAT = () => fautive(Object.assign({ titre: 'Trouver l\'erreur : matrices et systèmes', competence: 'Repérer un calcul matriciel incorrect' }, pick([
+    () => {
+      const a = rnd(2, 9);
+      return {
+        intro: r`On cherche toutes les matrices $A$ de taille $2$ telles que $A^2 = ${a * a}I_2$.`, lignes: [r`$A^2 - ${a * a}I_2 = 0$.`, r`Comme $A$ et $I_2$ commutent, $(A - ${a}I_2)(A + ${a}I_2) = 0$.`, r`Donc $A - ${a}I_2 = 0$ ou $A + ${a}I_2 = 0$.`, r`Les seules solutions sont $${a}I_2$ et $-${a}I_2$.`], fausse: 3,
+        indice: r`Essaie avec $A = ${mat([[a, 0], [0, -a]])}$.`, indice2: r`Un produit de matrices peut être nul sans qu'aucun facteur le soit.`, pourquoi: r`Pour $A = ${mat([[a, 0], [0, -a]])}$, le produit est nul, mais aucun des deux facteurs ne l'est.`, correction: r`On peut seulement conclure que les deux facteurs ne sont pas tous les deux inversibles. Il y a d'autres solutions, comme $${mat([[a, 0], [0, -a]])}$.`
+      };
+    },
+    () => {
+      const k = rnd(2, 5), n = pick([2, 3]), d = rnd(2, 6);
+      return {
+        intro: r`$A$ est une matrice de taille $${n}$, avec $\det(A) = ${d}$. On veut calculer $\det(${k}A^{-1})$.`, lignes: [r`$AA^{-1} = I_${n}$, donc $\det(A)\det(A^{-1}) = 1$.`, r`Donc $\det(A^{-1}) = \dfrac{1}{${d}}$.`, r`On en déduit $\det(${k}A^{-1}) = ${k}\det(A^{-1}) = ${fr(k, d)}$.`], fausse: 3,
+        indice: r`Calcule $\det(${k}I_${n})$.`, indice2: r`Combien de lignes sont multipliées par $${k}$ ?`, pourquoi: r`Les $${n}$ lignes sont toutes multipliées par $${k}$ : on sort un facteur $${k}$ par ligne.`, correction: r`$\det(${k}A^{-1}) = ${k}^${n} \times \dfrac{1}{${d}} = ${fr(k ** n, d)}$.`
+      };
+    },
+    () => {
+      const a = rnd(2, 6), b = rnd(1, 6);
+      return {
+        intro: r`On résout le système $${sysMAT([['x + y', a], ['x - y', b]])}$`, lignes: [r`On fait en même temps $L_1 \leftarrow L_1 + L_2$ et $L_2 \leftarrow L_2 + L_1$. Le nouveau système est équivalent au premier.`, r`On obtient deux fois l'équation $2x = ${a + b}$.`, r`Donc $x = ${fr(a + b, 2)}$, et $y$ est quelconque.`], fausse: 1,
+        indice: r`Le système de départ a-t-il une infinité de solutions ? Calcule son déterminant.`, indice2: r`Après la première opération, la ligne $L_1$ a changé : laquelle utilise-t-on dans la seconde ?`, pourquoi: r`Les opérations se font **l'une après l'autre**. Ici, on a remplacé les deux équations par leur somme : une information est perdue, et le système n'est plus équivalent.`, correction: r`$L_1 \leftarrow L_1 + L_2$ donne $x = ${fr(a + b, 2)}$. On garde $L_2$ telle quelle : $y = x - ${b} = ${fr(a - b, 2)}$.`
+      };
+    },
+    () => {
+      const a = rnd(2, 5);
+      return {
+        intro: r`$A = ${mat([[1, a], [0, 1]])}$ et $B = ${mat([[1, 0], [a, 1]])}$. On veut calculer $(AB)^{-1}$.`, lignes: [r`$A^{-1} = ${mat([[1, -a], [0, 1]])}$ et $B^{-1} = ${mat([[1, 0], [-a, 1]])}$.`, r`$(AB)^{-1} = A^{-1}B^{-1}$.`, r`Donc $(AB)^{-1} = ${mat([[1 + a * a, -a], [-a, 1]])}$.`], fausse: 2,
+        indice: r`Calcule $AB$, puis multiplie par le résultat annoncé.`, indice2: r`$(AB)(B^{-1}A^{-1}) = A(BB^{-1})A^{-1} = I_2$.`, pourquoi: r`L'inverse d'un produit est le produit des inverses dans l'ordre **inverse**.`, correction: r`$(AB)^{-1} = B^{-1}A^{-1} = ${mat([[1, -a], [-a, 1 + a * a]])}$.`
+      };
+    }
+  ])()));
+const ordreMAT = () => pick([
+    () => G._orderQuestion({
+      titre: 'Ordonner une preuve : unicité de l\'inverse', sujet: r`Soit $A$ une matrice carrée de taille $n$. On suppose que $B$ et $C$ vérifient $AB = BA = I_n$ et $AC = CA = I_n$. On veut démontrer que $B = C$.`,
+      etapes: [r`On part de $B = BI_n$.`, r`On y remplace $I_n$ par $AC$ : $B = B(AC)$.`, r`Le produit est associatif, donc $B(AC) = (BA)C$.`, r`Dans cette dernière expression, $BA = I_n$. On obtient $B = I_nC = C$.`],
+      retenir: r`On insère $AC$, puis on déplace les parenthèses. On ne change jamais l'ordre des facteurs.`
+    }),
+    () => G._orderQuestion({
+      titre: 'Ordonner une preuve : structure des solutions', sujet: r`Le système $AX = B$ a une solution $X_0$. On veut démontrer que ses solutions sont exactement les $X_0 + Y$, où $Y$ est solution de $AY = 0$.`,
+      etapes: [r`Soit $X$ une solution. On pose $Y = X - X_0$.`, r`On calcule $AY = AX - AX_0 = B - B = 0$.`, r`Donc $Y$ est solution du système homogène, et $X = X_0 + Y$ a bien la forme annoncée.`, r`Réciproquement, soit $Y$ une solution quelconque de $AY = 0$, et $X = X_0 + Y$.`, r`Pour cette colonne $X$, $AX = AX_0 + AY = B$ : $X$ est solution. Les deux ensembles sont donc égaux.`],
+      retenir: r`C'est une double inclusion : toute solution a cette forme, et tout ce qui a cette forme est solution.`
+    }),
+    () => G._orderQuestion({
+      titre: 'Ordonner une preuve : trace de AB et de BA', sujet: r`Soient $A = (a_{ij})$ et $B = (b_{ij})$ deux matrices carrées de taille $n$. On veut démontrer que $\text{tr}(AB) = \text{tr}(BA)$.`,
+      etapes: [r`Le coefficient $(i, i)$ de $AB$ est $\displaystyle\sum_{k=1}^{n} a_{ik}b_{ki}$.`, r`En ajoutant ces coefficients diagonaux, $\text{tr}(AB) = \displaystyle\sum_{i=1}^{n}\sum_{k=1}^{n} a_{ik}b_{ki}$.`, r`On échange les deux sommes, qui sont finies : $\text{tr}(AB) = \displaystyle\sum_{k=1}^{n}\sum_{i=1}^{n} b_{ki}a_{ik}$.`, r`Dans ce résultat, la somme intérieure est le coefficient $(k, k)$ de $BA$.`, r`La somme de ces coefficients pour $k$ de $1$ à $n$ est la trace de $BA$ : $\text{tr}(AB) = \text{tr}(BA)$.`],
+      retenir: r`On écrit les coefficients avec des indices, puis on échange deux sommes finies.`
+    }),
+    () => G._orderQuestion({
+      titre: 'Ordonner une preuve : I - N est inversible', sujet: r`Soit $N$ une matrice carrée de taille $n$ telle que $N^p = 0$, avec $p \ge 1$. On veut démontrer que $I_n - N$ est inversible.`,
+      etapes: [r`On pose $S = I_n + N + N^2 + \dots + N^{p-1}$.`, r`On multiplie cette somme par $N$ : $NS = N + N^2 + \dots + N^p$.`, r`On soustrait : $(I_n - N)S = S - NS = I_n - N^p$.`, r`Or $N^p = 0$, donc $(I_n - N)S = I_n$.`, r`Ce produit égal à $I_n$ montre que $I_n - N$ est inversible, d'inverse $S$.`],
+      retenir: r`C'est la preuve de la somme géométrique, avec des matrices.`
+    })
+  ])();
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+'complement_L1-MAT'(tier) {
+      return tire(tier, {
+        1: [detopMAT, coefMAT, symMAT, figMAT],
+        2: [infMAT, eqMAT, figMAT, detopMAT, jugerMAT],
+        3: [compMAT, discMAT, puisMAT, jugerMAT, erreurMAT, ordreMAT],
+        4: [nilMAT, diagMAT, discMAT, puisMAT, ordreMAT]
+      });
+    }
+});
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["L1-MAT"] = "61e747";

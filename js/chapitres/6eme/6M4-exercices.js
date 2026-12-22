@@ -291,7 +291,7 @@ G._6X_add('6M4', 2, function () {
     const rom = n => 'X'.repeat(Math.floor(n / 10)) + ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'][n % 10];
     return this._6mQ('6M4', 2, {
       title: 'Retrouver le siècle',
-      statement: `**En quel siècle se situe l'année ${X} ?**\nRéponds par un nombre : par exemple, $5$ pour le Ve siècle.`,
+      statement: `**En quel siècle se situe l'année ${X} ?**\nRépondre par un nombre : par exemple, $5$ pour le Ve siècle.`,
       type: 'exact', answer: String(ans), placeholder: 'Ex : 5',
       hint1: 'Le premier siècle va de l\'an 1 à l\'an 100, et chaque siècle dure 100 ans.',
       hint2: `Cherche le premier multiple de 100 supérieur ou égal à ${X}.`,

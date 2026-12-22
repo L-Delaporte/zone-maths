@@ -283,11 +283,12 @@ window.MathsGenerators = {
   _polishMath(tex) {
     let s = tex;
     // Signes consécutifs (hors flèches "-->")
-    s = s.replace(/\+\s*-\s*(?!>)/g, '- ').replace(/-\s*-\s*(?!>)/g, '+ ').replace(/\+\s*\+\s*/g, '+ ').replace(/-\s*\+\s*/g, '- ');
+    const signe = (r) => (m, exposant) => (exposant ? m : r);
+    s = s.replace(/([\^_]\s*)?\+\s*-\s*(?!>)/g, signe('- ')).replace(/([\^_]\s*)?-\s*-\s*(?!>)/g, signe('+ ')).replace(/([\^_]\s*)?\+\s*\+\s*/g, signe('+ ')).replace(/([\^_]\s*)?-\s*\+\s*/g, signe('- ')); // u^+ - u^- : le premier signe est un exposant
     // Coefficient 1 devant une variable
     s = s.replace(/(^|[\s(\[=+\-])1([xyn])(?![a-zA-Z])/g, '$1$2');
-    // Exposant 1 sur une lettre, sauf dans l'identité a^1 = a : c'est la convention énoncée, la simplifier donnerait a = a
-    s = s.replace(/([a-zA-Z])\^(?:\{1\}(?!\d)|1(?![\d{]))/g, (m, c, i, all) => {
+    // Exposant 1 sur une lettre, sauf dans l'identité a^1 = a : c'est la convention énoncée, la simplifier donnerait a = a ; ni sur C, L, H, R, S, T, W (classe C^1, espace L^1, cercle S^1)
+    s = s.replace(/((?![CHLRSTW])[a-zA-Z])\^(?:\{1\}(?!\d)|1(?![\d{]))/g, (m, c, i, all) => {
       const estIdentite = !/[\w\\]$/.test(all.slice(0, i)) && new RegExp(`^\\s*=\\s*${c}(?![\\w{^])`).test(all.slice(i + m.length));
       return estIdentite ? m : c;
     });
@@ -430,7 +431,7 @@ window.MathsGenerators = {
       skill: o.competence || (o.code ? 'Reconstituer un algorithme' : 'Organiser un raisonnement'),
       statement: `${o.sujet}\n\n${place.map((e, i) => `**${L[i]}.** ${bloc(o.etapes[e])}`).join('\n\n')}\n\n${o.code ? 'Les points au début d\'une ligne marquent son décalage vers la droite. ' : ''}**Dans quel ordre faut-il placer ces ${n} étapes ?**\n\n*Écrire les ${n} lettres dans l'ordre, par exemple ${L.slice(0, n).split('').reverse().join('')}.*`,
       answer: rep.join(''), acceptedAnswers: [' ', ', ', ',', '-', ' - ', ';', ' ; '].map((s) => rep.join(s)), placeholder: `${n} lettres`,
-      hint1: o.indice || 'Cherche d\'abord l\'étape qui ne s\'appuie sur aucune autre : c\'est le point de départ.',
+      hint1: o.indice || 'Chercher d\'abord l\'étape qui ne s\'appuie sur aucune autre : c\'est le point de départ.',
       hint2: `L'étape **${rep[0]}** vient en premier et l'étape **${rep[n - 1]}** en dernier.`,
       solution: `L'ordre est **${rep.join('')}**.\n\n${o.etapes.map((e, i) => `**${rep[i]}.** ${bloc(e)}`).join('\n\n')}\n\n**À retenir.** ${o.retenir}`
     };
@@ -460,7 +461,9 @@ window.MathsGenerators = {
   /** Part des questions sur des points du programme ajoutés en 2026 (js/complementsCollege.js, js/complementsLycee.js), à tous les paliers prévus. */
   COMPLEMENT_RATE: 0.18,
   /** Même part dans le supérieur, où js/complementsSup*.js apporte une grande partie des types de questions. */
-  COMPLEMENT_RATE_SUP: 0.45,
+  COMPLEMENT_RATE_SUP: 0.45, // 0,85 en L2-PRF et L3-PRF, dont les générateurs d'origine donnent surtout des calculs
+  /** Taux forcé pendant une recherche par titre dans le supérieur : 0 ou 1, un titre ne venant que d'une des deux sources. */
+  _complementRate: undefined,
 
   /**
    * Question « Trouver l'erreur » ou « Corriger l'erreur » à partir du travail d'un élève fictif.
@@ -537,7 +540,7 @@ window.MathsGenerators = {
     }
     // Points du programme absents des générateurs du chapitre (js/complementsCollege.js, js/complementsLycee.js)
     const complementGen = this['complement_' + chapterId];
-    if (!q && typeof complementGen === 'function' && Math.random() < (/^(?:L[123]|capes|agreg|crpe|sante|pass|veto)-/.test(chapterId) ? this.COMPLEMENT_RATE_SUP : this.COMPLEMENT_RATE)) {
+    if (!q && typeof complementGen === 'function' && Math.random() < (!/^(?:L[123]|capes|agreg|crpe|sante|pass|veto)-/.test(chapterId) ? this.COMPLEMENT_RATE : this._complementRate !== undefined ? this._complementRate : /^L[23]-PRF$/.test(chapterId) ? 0.85 : this.COMPLEMENT_RATE_SUP)) {
       q = complementGen.call(this, resolvedTier);
       if (q) q = this._polishQuestion(q);
     }
@@ -755,12 +758,13 @@ window.MathsGenerators = {
     try {
       for (let k = 0; k < tries; k++) {
         let q = null;
+        this._complementRate = k % 4 === 3 ? 1 : 0;
         try { q = this.generateForChapter(chapterId, tier); } catch (e) { q = null; }
         if (!q || q.title !== title) continue;
         if (typed) q = this._typedFromMcq(q, typed);
         if (q && q.type === 'exact') return q;
       }
-    } finally { this._noRecentSave = prev; }
+    } finally { this._noRecentSave = prev; this._complementRate = undefined; }
     return null;
   },
 
@@ -776,10 +780,11 @@ window.MathsGenerators = {
     try {
       for (let k = 0; k < tries && Date.now() < end; k++) {
         let q = null;
+        this._complementRate = k % 2;
         try { q = this.generateForChapter(chapterId, tier); } catch (e) { q = null; }
         if (q && q.title === exercise.title && q.solution && q.statement && q.statement !== exercise.statement) return Object.assign(q, { tier });
       }
-    } finally { this._noRecentSave = prev; }
+    } finally { this._noRecentSave = prev; this._complementRate = undefined; }
     return null;
   },
 

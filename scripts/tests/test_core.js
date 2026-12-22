@@ -199,6 +199,17 @@ check('Dénominateur négatif réductible : conseil', !!E.checkUnsimplifiedFract
 
 // Réponses alternatives proposées par le générateur (ex. ancienne saisie « (3;2) » pour 3√2)
 const withAlt = { type: 'exact', answer: '(3;2)', acceptedAnswers: ['3√2'] };
+// Exponentielle et logarithme : écritures équivalentes, sans confondre e^2x et e^(2x)
+for (const [user, answer, expected] of [
+  ['exp(-0,3)', 'e^(-0,3)', true], ['e^-0,3', 'e^(-0,3)', true], ['2exp(3)', '2e^3', true], ['e^(2x)', 'exp(2x)', true],
+  ['1/e^2', 'e^(-2)', true], ['1/e', 'e^(-1)', true], ['1/e^2', 'e^2', false], ['π', 'pi', true], ['2π/3', '2pi/3', true], ['pi/4', 'π/4', true],
+  ['ln 7', 'ln(7)', true], ['2 ln 5', '2ln(5)', true], ['ln(5)/2', 'ln 5/2', true],
+  ['e^2x', 'e^(2x)', false], ['e^(0,3)', 'e^(-0,3)', false], ['ln 8', 'ln(7)', false], ['ln 2^2', 'ln(2)^2', false],
+]) check(`exp et ln : ${user} pour ${answer}`, E.validateAnswer(user, { type: 'exact', answer }), expected);
+for (const [user, answer, expected] of [['-1+X', 'X-1', true], ['(X-1)', 'X-1', true], ['1 - 2n', '-2n+1', true], ['2x+1+x', '3x+1', false], ['(x-1)(x+1)', 'x^2-1', false], ['x+1', 'x-1', false], ['n-1', 'x-1', false]])
+  check(`ordre des termes : ${user} pour ${answer}`, E.validateAnswer(user, { type: 'exact', answer }), expected);
+for (const user of ['x⁴+2x²+1', '2x² + x⁴ + 1']) check(`développement avec exposants : ${user}`, E.validateAnswer(user, { type: 'exact', answer: 'x^4+2x^2+1', answerType: 'developpement' }), true);
+
 check('acceptedAnswers : réponse principale', E.validateAnswer('(3;2)', withAlt), true);
 check('acceptedAnswers : forme alternative', E.validateAnswer('3sqrt(2)', withAlt), true);
 check('acceptedAnswers : décimal refusé', E.validateAnswer('4,24', withAlt), false);

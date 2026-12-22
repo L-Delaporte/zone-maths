@@ -7,7 +7,7 @@
  * Les cinq thèmes de l'épreuve : nombres et calculs, organisation et gestion de données et fonctions,
  * grandeurs et mesures, espace et géométrie, algorithmique et programmation.
  *
- * Contenus : js/data/data_crpe.js (cours), js/data/exercises_crpe.js (banque type concours),
+ * Contenus : js/data/cours/crpe-XX.js (cours), js/data/exercises_crpe.js (banque type concours),
  * js/crpeGenerators.js (exercices aléatoires, chargés à la demande avec le niveau).
  */
 (function () {
@@ -50,7 +50,7 @@
       ]),
     C('crpe-05', 'PE-05', 'fonctions', 'Organisation et gestion de données, fonctions',
       'Proportionnalité, pourcentages et vitesses', 'Proportionnalité', 'percent', 'Expert de la Proportionnalité', '#0f766e',
-      'Reconnaître et traiter une situation de proportionnalité (coefficient, linéarité, passage à l\'unité, produit en croix), ratio et partage proportionnel, échelles, pourcentages et évolutions successives, grandeurs quotients : vitesse moyenne et débits.',
+      'Reconnaître et traiter une situation de proportionnalité (coefficient, linéarité, passage à l\'unité, produit en croix), ratio et partage proportionnel, échelles, pourcentages et évolutions successives, grandeurs quotients (vitesse moyenne, débits) et grandeurs produits.',
       [
         'Choisir une procédure adaptée pour résoudre un problème de proportionnalité',
         'Utiliser un ratio et effectuer un partage proportionnel',
@@ -77,7 +77,7 @@
       ]),
     C('crpe-08', 'PE-08', 'geometrie', 'Grandeurs et mesures',
       'Grandeurs et mesures : longueurs, aires, volumes, durées et conversions', 'Grandeurs & mesures', 'ruler', 'Maître des Mesures', '#1d4ed8',
-      'Périmètres, aires et volumes des figures et solides usuels, conversions d\'unités (longueurs, aires, volumes, contenances, durées), grandeurs produits et quotients, effet d\'un agrandissement sur les aires et les volumes.',
+      'Périmètres, aires et volumes des figures et solides usuels, conversions d\'unités (longueurs, aires, volumes, contenances, durées), effet d\'un agrandissement sur les aires et les volumes.',
       [
         'Calculer périmètres, aires et volumes des figures et solides usuels',
         'Convertir des longueurs, des aires, des volumes, des contenances et des durées',
@@ -85,7 +85,7 @@
       ]),
     C('crpe-09', 'PE-09', 'geometrie', 'Espace et géométrie',
       'Triangles : Pythagore, Thalès, trigonométrie et angles', 'Pythagore, Thalès & trigo', 'triangle', 'Géomètre du Concours', '#2563eb',
-      'Somme des angles d\'un triangle, angles et parallèles, théorème de Pythagore et sa réciproque, théorème de Thalès et sa réciproque, triangles semblables, trigonométrie dans le triangle rectangle.',
+      'Somme des angles d\'un triangle, angles et parallèles, théorème de Pythagore et sa réciproque, théorème de Thalès et sa réciproque, triangles égaux et triangles semblables, trigonométrie dans le triangle rectangle.',
       [
         'Calculer une longueur ou démontrer qu\'un triangle est rectangle avec Pythagore',
         'Utiliser le théorème de Thalès et sa réciproque',

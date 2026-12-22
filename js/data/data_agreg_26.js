@@ -11,6 +11,19 @@
     title: 'AG-26 : Réussir les épreuves écrites : rédaction, stratégie et entraînement',
     domain: 'Épreuves',
     scope: 'both',
+    intro: r`Un écrit d'agrégation ne demande pas de tout savoir : il demande de **montrer clairement ce que l'on sait**. Une hypothèse vérifiée, un cas particulier traité, une conclusion écrite font souvent la différence entre deux candidats de même niveau.
+
+Ce chapitre donne une manière de rédiger, la liste des erreurs les plus fréquentes, des copies à corriger soi-même, et un ordre de travail pour l'année, avec un parcours propre à l'interne.`,
+    prerequis: [
+      { id: 'agreg-27', pour: r`l'oral, à commencer en même temps que l'écrit` },
+      { id: 'TG1', pour: r`programme de Terminale : géométrie de l'espace (l'interne demande une maîtrise complète des programmes de la Seconde à la Terminale)` },
+      { id: 'TS3', pour: r`programme de Terminale : dénombrement` },
+      { id: 'TX2', pour: r`maths expertes : nombres complexes et géométrie` },
+      { id: 'TX3', pour: r`maths expertes : arithmétique` },
+      { id: 'TX5', pour: r`maths expertes : matrices et graphes` },
+      { id: 'TC2', pour: r`maths complémentaires : statistiques à deux variables` },
+      { id: 'TS4', pour: r`Python au lycée` }
+    ],
     objectives: [
       'Connaître le déroulement des écrits de l\'externe et de l\'interne.',
       'Rédiger une réponse complète sans l\'alourdir.',
@@ -19,39 +32,71 @@
     ],
     keyPoints: [
       {
-        title: '1. Les épreuves',
+        title: '1. Les épreuves écrites',
         content: r`| | Externe | Interne |
-| --- | --- | --- |
+|:---|:---|:---|
 | Écrits | deux épreuves de 6 h | deux épreuves de 6 h |
 | Coefficient de chaque écrit | 4 | 5 |
 | Programme | le programme du concours, en entier, pour chacune des deux épreuves | les programmes de mathématiques du lycée et un programme complémentaire |
 | Dates de la session 2027 | 4 et 5 mars | 27 et 28 janvier |
 
-Une note de zéro à une épreuve est éliminatoire. Aucun des deux écrits de l'externe n'est réservé à l'algèbre ou à l'analyse : une impasse sur un pan du programme se paie deux fois.
-Vérifiez les dates, le matériel autorisé et la liste des programmes sur le site officiel de votre concours : ce sont eux qui font foi.`
+Aucun des deux écrits de l'externe n'est réservé à l'algèbre ou à l'analyse : une impasse sur un pan du programme se paie deux fois.
+
+:::attention
+Une note de zéro à une épreuve est éliminatoire. Vérifiez les dates, le matériel autorisé et la liste des programmes sur le site officiel de votre concours : ce sont eux qui font foi.
+:::`
       },
       {
-        title: '2. Ce qu\'une copie doit montrer',
-        content: r`Un correcteur cherche trois choses : que vous avez **compris** la question, que vous connaissez le **résultat** utile, que vous savez **l'appliquer** ici. Une réponse complète tient souvent en quatre temps.
-• **Les objets.** Tout symbole nouveau est introduit : « Soit $x \in E$ non nul », « Notons $p = \dim F$ ».
-• **Le résultat invoqué.** Il est nommé, ou énoncé s'il n'a pas de nom.
-• **Les hypothèses.** Elles sont vérifiées une à une, dans la situation de l'exercice.
-• **La conclusion.** Elle répond à la question posée, avec les mêmes quantificateurs.
+        title: r`2. Ce qu'une copie doit montrer`,
+        content: r`Un correcteur cherche trois choses : que vous avez **compris** la question, que vous connaissez le **résultat** utile, que vous savez **l'appliquer** ici.
+
+:::methode Une réponse complète, en quatre temps
+**1. Les objets.** Tout symbole nouveau est introduit : « Soit $x \in E$ non nul », « Notons $p = \dim F$ ».
+**2. Le résultat invoqué.** Il est nommé, ou énoncé s'il n'a pas de nom.
+**3. Les hypothèses.** Elles sont vérifiées une à une, dans la situation de l'exercice.
+**4. La conclusion.** Elle répond à la question posée, avec les mêmes quantificateurs.
+:::
+
+**Question.** Montrer que l'équation $x^3 + x = 1$ a une unique solution réelle.
+
+:::contre-exemple Trop court
+« $f$ est croissante et change de signe, donc d'après le TVI il y a une unique solution. » On ne sait ni qui est $f$, ni si elle est continue, ni où elle change de signe. Et « croissante » ne suffit pas : il faut **strictement** croissante.
+:::
+
+:::exemple Juste ce qu'il faut
+Soit $f : x \mapsto x^3 + x - 1$ sur $\mathbb{R}$. Elle est dérivable et $f'(x) = 3x^2 + 1 > 0$ : $f$ est strictement croissante, donc s'annule au plus une fois. Elle est continue, $f(0) = -1 < 0$ et $f(1) = 1 > 0$ : d'après le théorème des valeurs intermédiaires, elle s'annule sur $]0 ; 1[$. L'équation a donc une unique solution réelle.
+:::
+
 Une question de cours reçoit la même attention qu'une question difficile : c'est là que se gagnent les points les plus sûrs.`
       },
       {
         title: '3. Quantificateurs et logique',
-        content: r`• L'ordre des quantificateurs change le sens. « $\forall x\ \exists y$ » laisse $y$ dépendre de $x$ ; « $\exists y\ \forall x$ » donne un même $y$ pour tous. C'est la différence entre continuité et continuité uniforme, entre convergence simple et convergence uniforme.
+        content: r`:::propriete L'ordre des quantificateurs
+« $\forall x\ \exists y$ » laisse $y$ dépendre de $x$ ; « $\exists y\ \forall x$ » donne un même $y$ pour tous. C'est la différence entre continuité et continuité uniforme, entre convergence simple et convergence uniforme.
+:::
+
+:::exemple
+« Pour tout entier $n$, il existe un entier $m > n$ » est vrai. « Il existe un entier $m$ tel que, pour tout entier $n$, $m > n$ » est faux.
+:::
+
+:::propriete Négation, réciproque, contraposée
 • La négation de « $\forall x,\ P(x) \Rightarrow Q(x)$ » est « $\exists x,\ P(x)$ et non $Q(x)$ ». La négation d'une implication n'est donc pas une implication.
 • Une implication, sa **réciproque** et sa **contraposée** sont trois énoncés différents ; seule la contraposée équivaut à l'implication de départ.
-• Un raisonnement par **analyse et synthèse** comporte deux parties : les candidats possibles, puis la vérification. Oublier la synthèse, c'est n'avoir démontré que l'unicité.
-• Les symboles $\forall$, $\exists$, $\Rightarrow$ et $\Leftrightarrow$ ne sont pas des abréviations. Dans une phrase en français, on écrit « pour tout », « il existe », « donc ».
-• « Donc » relie deux affirmations **vraies** ; « si… alors… » n'affirme ni l'une ni l'autre.`
+:::
+
+:::methode Analyse et synthèse
+**1. Analyse** : si une solution existe, quelle forme a-t-elle ?
+**2. Synthèse** : l'objet trouvé convient-il ? Oublier la synthèse, c'est n'avoir démontré que l'unicité.
+:::
+
+:::attention Les symboles ne sont pas des abréviations
+Dans une phrase en français, on écrit « pour tout », « il existe », « donc », et non $\forall$, $\exists$, $\Rightarrow$. De plus, « donc » relie deux affirmations **vraies** ; « si… alors… » n'affirme ni l'une ni l'autre.
+:::`
       },
       {
-        title: '4. Les hypothèses que l\'on oublie le plus',
+        title: r`4. Les hypothèses que l'on oublie le plus`,
         content: r`| Résultat | À vérifier |
-| --- | --- |
+|:---|:---|
 | Intégration par parties | $u$ et $v$ de classe $\mathcal{C}^1$ sur le segment ; sur un intervalle quelconque, limites de $uv$ aux bornes et convergence de l'une des deux intégrales |
 | Changement de variable | classe $\mathcal{C}^1$, bornes, et bijectivité pour une intégrale généralisée |
 | Théorème spectral | matrice **réelle** symétrique ou complexe hermitienne |
@@ -62,37 +107,118 @@ Une question de cours reçoit la même attention qu'une question difficile : c'e
 | Point fixe de Banach | partie non vide, complète, **stable**, rapport strictement inférieur à $1$ |
 | $\mathbb{E}(XY) = \mathbb{E}(X)\,\mathbb{E}(Y)$ | variables intégrables et indépendantes (ou non corrélées) |
 | Division par $x$, par $\lambda$, par $f(x)$ | la quantité n'est pas nulle |
-| $F \oplus G = E$ | intersection nulle **et** dimensions |`
+| $F \oplus G = E$ | intersection nulle **et** dimensions |
+
+:::contre-exemple Additionner des équivalents
+$n + 1 \sim n$ et $-n \sim -n + 2$, mais les sommes sont $1$ et $2$ : elles ne sont pas équivalentes.
+:::
+
+:::methode S'en servir
+Avant chaque épreuve blanche, relire la colonne de gauche et réciter celle de droite. Après l'épreuve, chercher dans sa copie chaque théorème cité, et vérifier que ses hypothèses sont écrites.
+:::`
       },
       {
         title: '5. Le « vrai ou faux » justifié',
         content: r`Ces questions reviennent souvent à l'écrit de l'interne et ouvrent bien des problèmes.
-• On commence par **répondre** : « L'affirmation est fausse. » Une preuve sans conclusion explicite perd des points.
-• Une affirmation universelle fausse se réfute par **un seul** contre-exemple, dont on vérifie les hypothèses et le défaut de conclusion.
-• Le bon contre-exemple est le plus petit : matrices $2 \times 2$, groupes d'ordre $6$ ou $8$, fonctions affines par morceaux, variables de Bernoulli.
-• Si l'affirmation est vraie, on la démontre en toute généralité. Un exemple ne prouve rien.
-• Avant de chercher, on teste les cas limites : dimension $0$ ou $1$, matrice nulle, fonction constante, suite nulle, événement de probabilité $0$ ou $1$.`
+
+:::methode Répondre
+**1. Tester les cas limites** au brouillon : dimension $0$ ou $1$, matrice nulle, fonction constante, suite nulle, événement de probabilité $0$ ou $1$.
+**2. Commencer par la réponse** : « L'affirmation est fausse. » Une preuve sans conclusion explicite perd des points.
+**3. Si elle est fausse**, un seul contre-exemple suffit. On vérifie qu'il satisfait les hypothèses et pas la conclusion.
+**4. Si elle est vraie**, on la démontre en toute généralité : un exemple ne prouve rien.
+:::
+
+Le bon contre-exemple est le plus petit : matrices $2 \times 2$, groupes d'ordre $6$ ou $8$, fonctions affines par morceaux, variables de Bernoulli.
+
+:::question « Si $A^2$ est diagonalisable sur $\mathbb{R}$, alors $A$ l'est aussi. » Vrai ou faux ?
+**Faux.** Soit $A = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$. Alors $A^2 = 0$ est diagonalisable. Mais $A$ a $0$ pour seule valeur propre et n'est pas nulle : elle n'est pas diagonalisable.
+:::
+
+:::question « Si $f : [0 ; 1] \to \mathbb{R}$ est continue et ne s'annule pas, il existe $m > 0$ tel que $|f| \geq m$. » Vrai ou faux ?
+**Vrai.** La fonction $|f|$ est continue sur un segment : elle y atteint son minimum $m = |f(c)|$. Comme $f(c) \neq 0$, $m > 0$.
+:::`
       },
       {
-        title: '6. Six heures : une organisation possible',
-        content: r`• **Première demi-heure.** Lire tout le sujet, repérer les définitions, les parties indépendantes et les résultats donnés par l'énoncé (« montrer que… » fournit un résultat utilisable ensuite).
-• **Le corps de l'épreuve.** Avancer dans l'ordre d'une même partie. Si une question résiste après un quart d'heure, l'admettre **en le disant** et passer à la suivante.
-• **À mi-parcours.** Faire une vraie pause de quelques minutes, manger, boire, puis relire ce qui a été écrit.
-• **Dernière demi-heure.** Relire : numéros des questions, conclusions encadrées, hypothèses, cas d'égalité, signes.
-Mieux vaut une moitié de sujet traitée proprement que des bribes partout : les problèmes sont longs et personne n'est tenu de les finir.`
+        title: '6. S\'entraîner : trois copies à annoter',
+        content: r`Lisez chaque copie comme un correcteur. Notez la première ligne fausse ou incomplète, puis réécrivez la réponse avant d'ouvrir la correction.
+
+**Copie 1.** *Soit $E$ de dimension finie et $u \in \mathcal{L}(E)$ tel que $u^2 = u$. Montrer que $E = \operatorname{Ker}u \oplus \operatorname{Im}u$.*
+« Soit $x \in \operatorname{Ker}u \cap \operatorname{Im}u$. On a $x = u(y)$, donc $u(x) = u^2(y) = u(y) = x$. Or $u(x) = 0$, donc $x = 0$. Ainsi $E = \operatorname{Ker}u \oplus \operatorname{Im}u$. »
+
+:::question Que faut-il ajouter à la copie 1 ?
+La somme est directe, mais rien ne dit qu'elle est égale à $E$. Il manque : « D'après le théorème du rang, $\dim\operatorname{Ker}u + \dim\operatorname{Im}u = \dim E$ ». Ou bien, sans la dimension : pour tout $x$, $x = (x - u(x)) + u(x)$, avec $x - u(x) \in \operatorname{Ker}u$. Détail de rédaction : écrire « il **existe** $y \in E$ tel que $x = u(y)$ ».
+:::
+
+**Copie 2.** *Étudier la série de terme général $u_n = \frac{(-1)^n}{\sqrt n + (-1)^n}$, $n \geq 2$.*
+« Quand $n \to +\infty$, $\sqrt n + (-1)^n \sim \sqrt n$, donc $u_n \sim \frac{(-1)^n}{\sqrt n}$. La série de terme général $\frac{(-1)^n}{\sqrt n}$ est alternée et $\frac{1}{\sqrt n}$ décroît vers $0$ : elle converge. Donc $\sum u_n$ converge. »
+
+:::question Où est la faute de la copie 2, et quelle est la bonne réponse ?
+L'équivalent est juste, mais la comparaison par équivalents demande un signe constant : la dernière phrase est fausse. On développe :
+$$u_n = \frac{(-1)^n}{\sqrt n}\Big(1 + \frac{(-1)^n}{\sqrt n}\Big)^{-1} = \frac{(-1)^n}{\sqrt n} - \frac1n + O\Big(\frac{1}{n^{3/2}}\Big).$$
+Le premier et le troisième termes donnent des séries convergentes, le deuxième une série divergente : $\sum u_n$ **diverge**.
+:::
+
+**Copie 3.** *Soit $f_n(x) = \frac{x}{1 + nx^2}$ sur $\mathbb{R}$. Montrer que $(f_n)$ converge uniformément.*
+« Pour $x$ fixé non nul, $|f_n(x)| \leq \frac{1}{n|x|}$, qui tend vers $0$. Donc, pour tout $\varepsilon > 0$, il existe $N$ tel que $|f_n(x)| \leq \varepsilon$ pour $n \geq N$, ce qui est la convergence uniforme. »
+
+:::question Que montre réellement la copie 3, et comment conclure ?
+Elle montre la convergence **simple** : l'entier $N$ dépend de $x$. Il faut une majoration sans $x$. Comme $1 + nx^2 \geq 2\sqrt n|x|$, on a $|f_n(x)| \leq \frac{1}{2\sqrt n}$ pour tout $x$ (vrai aussi en $0$). Donc $\|f_n\|_\infty \leq \frac{1}{2\sqrt n} \to 0$ : la convergence est uniforme sur $\mathbb{R}$.
+:::`
       },
       {
-        title: '7. Préparer l\'écrit sur plusieurs mois',
-        content: r`• **Un socle d'abord.** Les bases des deux premières années d'études supérieures (algèbre linéaire, réduction, séries, intégrales, équations différentielles, inégalités) servent dans tous les sujets.
-• **Des rappels espacés.** Une fiche relue passe pour sue ; une définition **récitée de mémoire** l'est vraiment. Reprendre chaque chapitre après quelques jours, puis quelques semaines, en commençant par ce que l'on croit savoir.
-• **Des thèmes mélangés.** Alterner algèbre, analyse et probabilités dans une même semaine : le jour de l'épreuve, rien n'annonce quel outil employer.
-• **Des sujets en temps réel.** Au moins une fois par mois, composer longuement, puis corriger sa copie comme un correcteur : où manque-t-il une hypothèse ? une conclusion ?
-• **Un cahier d'erreurs.** Noter chaque erreur, sa cause et l'énoncé juste ; le relire avant chaque épreuve blanche.`
+        title: '7. Six heures : une organisation possible',
+        content: r`| Moment | Que faire |
+|:---|:---|
+| Première demi-heure | Lire tout le sujet ; repérer les définitions, les parties indépendantes et les résultats donnés par l'énoncé (« montrer que… » fournit un résultat utilisable ensuite) |
+| Corps de l'épreuve | Avancer dans l'ordre d'une même partie ; si une question résiste après un quart d'heure, l'admettre **en le disant** et passer à la suivante |
+| Mi-parcours | Faire une vraie pause de quelques minutes, manger, boire, puis relire ce qui a été écrit |
+| Dernière demi-heure | Relire : numéros des questions, conclusions encadrées, hypothèses, cas d'égalité, signes |
+
+:::attention
+Mieux vaut une moitié de sujet traitée proprement que des bribes partout : les problèmes sont longs et personne n'est tenu de les finir.
+:::`
+      },
+      {
+        title: r`8. Préparer l'écrit sur plusieurs mois`,
+        content: r`:::methode Cinq habitudes
+**1. Un socle d'abord.** Les bases des deux premières années d'études supérieures (algèbre linéaire, réduction, séries, intégrales, équations différentielles, inégalités) servent dans tous les sujets.
+**2. Des rappels espacés.** Une fiche relue passe pour sue ; une définition **récitée de mémoire** l'est vraiment. Reprendre chaque chapitre après quelques jours, puis quelques semaines, en commençant par ce que l'on croit savoir.
+**3. Des thèmes mélangés.** Alterner algèbre, analyse et probabilités dans une même semaine : le jour de l'épreuve, rien n'annonce quel outil employer.
+**4. Des sujets en temps réel.** Au moins une fois par mois, composer longuement, puis corriger sa copie comme un correcteur : où manque-t-il une hypothèse ? une conclusion ?
+**5. Un cahier d'erreurs.** Noter chaque erreur, sa cause et l'énoncé juste ; le relire avant chaque épreuve blanche.
+:::
+
+:::exemple Une ligne du cahier d'erreurs
+**Erreur** : « $f' > 0$ en un point, donc $f$ croissante autour. » **Cause** : j'ai utilisé $f'$ en un seul point. **Énoncé juste** : $f' \geq 0$ sur un **intervalle** entraîne $f$ croissante sur cet intervalle. **Contre-exemple** : $\frac x2 + x^2\sin\frac1x$ en $0$.
+:::`
+      },
+      {
+        title: '9. Le parcours de l\'interne',
+        content: r`Le programme de l'interne est plus court que celui de l'externe. Voici un ordre de travail ; chaque étape prépare la suivante.
+
+| Étape | Chapitres | Objectif |
+|:---|:---|:---|
+| 1 | AG-26, puis AG-27 toute l'année, une heure par semaine | rédiger, et préparer l'oral dès le début |
+| 2 | AG-01, AG-02, AG-10, AG-11, AG-14, AG-16 | le socle de l'écrit |
+| 3 | AG-08, AG-05, AG-06, AG-03 | formes quadratiques, arithmétique, polynômes, groupes |
+| 4 | AG-12, puis en partie AG-13, AG-15, AG-17, AG-19 | topologie, calcul différentiel, intégrales, séries de Fourier |
+| 5 | AG-20, AG-21, AG-22 | probabilités, statistiques, méthodes numériques |
+| 6 | AG-04, AG-09 | géométrie |
+
+:::attention À laisser de côté à l'interne
+AG-07, AG-18, AG-23, AG-24 et AG-25 sont réservés à l'externe. Dans les autres chapitres, passer les parties, développements et questions qui portent la mention « externe » : théorie générale de la mesure, sous-variétés, théorème d'Ascoli, transformation de Fourier.
+:::
+
+**Les programmes du lycée.** Ils font partie du programme de l'interne, et leur maîtrise complète est attendue : géométrie dans l'espace, statistiques, algorithmes en Python, dénombrement. Les chapitres de Terminale cités au début de cette page signalent les thèmes que l'on croit connaître et que l'on révise trop tard.
+
+:::methode Si le temps manque
+En comptant quelques heures par semaine à côté d'un poste, l'ensemble demande bien plus de quelques mois. S'il reste peu de temps avant l'écrit, faire les étapes 1 et 2, puis composer sur des sujets complets : chaque sujet indique quel chapitre ouvrir ensuite.
+:::`
       }
     ],
     methods: [
       {
-        title: 'Rédiger l\'application d\'un théorème',
+        title: 'Méthode : Rédiger l\'application d\'un théorème',
         example: r`Montrer que $F : x \mapsto \displaystyle\int_0^{+\infty} e^{-t}\cos(xt)\,\mathrm{d}t$ est continue sur $\mathbb{R}$.`,
         steps: [
           r`**1. Poser le cadre.** Soit $f : \mathbb{R} \times \mathbb{R}_+ \to \mathbb{R}$, $f(x, t) = e^{-t}\cos(xt)$.`,
@@ -103,7 +229,7 @@ Mieux vaut une moitié de sujet traitée proprement que des bribes partout : les
         ]
       },
       {
-        title: 'Relire une preuve pour y trouver une faille',
+        title: 'Méthode : Relire une preuve pour y trouver une faille',
         example: r`« Soit $f : \mathbb{R} \to \mathbb{R}$ dérivable, avec $f(x) \to 0$ en $+\infty$. Alors $f'(x) \to 0$ : on dérive la limite. »`,
         steps: [
           r`**1. Chercher le mot qui cache un calcul.** « On dérive la limite » n'est un théorème nulle part : une limite en $+\infty$ ne se dérive pas.`,
@@ -113,7 +239,7 @@ Mieux vaut une moitié de sujet traitée proprement que des bribes partout : les
         ]
       },
       {
-        title: 'Traiter une question que l\'on ne sait pas finir',
+        title: 'Méthode : Traiter une question que l\'on ne sait pas finir',
         example: r`Une question demande de montrer que $u$ est diagonalisable ; on sait seulement montrer que $u^3 = u$.`,
         steps: [
           r`**1. Écrire ce qui est démontré**, proprement : « On a $u^3 = u$, donc $X^3 - X$ annule $u$. »`,
@@ -144,6 +270,16 @@ Mieux vaut une moitié de sujet traitée proprement que des bribes partout : les
       { q: r`Peut-on utiliser un résultat hors programme ?`, a: r`Il vaut mieux l'éviter. Si on l'emploie, on l'énonce précisément et on le démontre. Un résultat qui répondrait à lui seul à la question posée ne sera pas accepté sans preuve.` },
       { q: r`Comment savoir si une réponse est assez justifiée ?`, a: r`Se demander quelle hypothèse un lecteur sceptique contesterait. Si la réponse à cette objection n'est pas écrite, il faut l'ajouter. Si toute la phrase suivante la répète, il faut couper.` },
       { q: r`Que faire si l'on trouve une erreur dans une question déjà rédigée ?`, a: r`Barrer proprement et réécrire, ou ajouter une note qui renvoie à la correction. Une erreur corrigée ne coûte rien ; deux réponses contradictoires laissées sur la copie coûtent la question.` }
+    ],
+    recap: [
+      r`Quatre temps par réponse : les objets, le résultat, les hypothèses vérifiées, la conclusion.`,
+      r`« $\forall x\ \exists y$ » et « $\exists y\ \forall x$ » ne disent pas la même chose.`,
+      r`Négation de « $P \Rightarrow Q$ » : « $P$ et non $Q$ ». Analyse sans synthèse : unicité seulement.`,
+      r`Équivalents et séries : seulement si les termes gardent un signe constant.`,
+      r`Convergence dominée : une fonction dominante intégrable, indépendante de $n$.`,
+      r`Vrai ou faux : annoncer la réponse, puis un contre-exemple vérifié ou une preuve générale.`,
+      r`Une question résiste un quart d'heure : l'admettre en le disant, et avancer.`,
+      r`Garder une demi-heure pour relire, et un cahier d'erreurs toute l'année.`
     ],
     flashcards: [
       { q: r`Négation de « pour tout $\varepsilon > 0$, il existe $N$ tel que, pour tout $n \geq N$, $|u_n - \ell| \leq \varepsilon$ » ?`, a: r`Il existe $\varepsilon > 0$ tel que, pour tout $N$, il existe $n \geq N$ avec $|u_n - \ell| > \varepsilon$.` },
@@ -250,7 +386,7 @@ Mieux vaut une moitié de sujet traitée proprement que des bribes partout : les
       [r`$f(x) = \dfrac{x}{2} + x^2\sin\dfrac{1}{x}$`, r`$f(x) = x + x^3$`, r`$f(x) = x^2\sin\dfrac{1}{x}$`, r`$f(x) = \dfrac{x}{2} + |x|$`], 0,
       r`Le contre-exemple doit être dérivable en $0$, de dérivée strictement positive en ce point.`,
       r`Pour $x \neq 0$, regardez le signe de $f'(x)$ aux points $x_k = \frac{1}{2k\pi}$.`,
-      r`Pour la première fonction, $\frac{f(x)}{x} \to \frac{1}{2}$, donc $f'(0) = \frac{1}{2}$. Pour $x \neq 0$, $f'(x) = \frac{1}{2} + 2x\sin\frac{1}{x} - \cos\frac{1}{x}$, qui vaut $-\frac{1}{2}$ en $x_k = \frac{1}{2k\pi}$. Comme $x_k \to 0$, $f$ n'est croissante sur aucun voisinage de $0$. La conclusion serait vraie avec $f'$ continue en $0$.`),
+      r`Pour $f(x) = \frac{x}{2} + x^2\sin\frac{1}{x}$, $\frac{f(x)}{x} \to \frac{1}{2}$, donc $f'(0) = \frac{1}{2}$. Pour $x \neq 0$, $f'(x) = \frac{1}{2} + 2x\sin\frac{1}{x} - \cos\frac{1}{x}$, qui vaut $-\frac{1}{2}$ en $x_k = \frac{1}{2k\pi}$. Comme $x_k \to 0$, $f$ n'est croissante sur aucun voisinage de $0$. La conclusion serait vraie avec $f'$ continue en $0$.`),
     Q(15, 3, 'Des écarts qui tendent vers zéro', CEX,
       r`« $u_{n+1} - u_n \to 0$, donc $(u_n)$ est de Cauchy, donc elle converge. » Quelle suite réfute ce raisonnement ?`,
       [r`$u_n = \ln(n+1)$`, r`$u_n = (-1)^n$`, r`$u_n = \dfrac{(-1)^n}{n+1}$`, r`$u_n = n$`], 0,
@@ -304,7 +440,7 @@ Mieux vaut une moitié de sujet traitée proprement que des bribes partout : les
       [r`$u_n = \dfrac{(-1)^n}{\sqrt{n}}$ et $v_n = \dfrac{(-1)^n}{\sqrt{n}} + \dfrac{1}{n}$`, r`$u_n = \dfrac{(-1)^n}{n}$ et $v_n = \dfrac{(-1)^n}{n} + \dfrac{1}{n^2}$`, r`$u_n = \dfrac{1}{n^2}$ et $v_n = \dfrac{1}{n^2} + \dfrac{1}{n^3}$`, r`$u_n = \dfrac{(-1)^n}{n}$ et $v_n = \dfrac{(-1)^n}{n} + \dfrac{1}{n}$`], 0,
       r`Vérifiez d'abord l'équivalence dans chaque couple.`,
       r`Ajoutez à une série alternée convergente le terme d'une série divergente, négligeable devant elle.`,
-      r`$\frac{v_n}{u_n} = 1 + \frac{(-1)^n}{\sqrt n} \to 1$. La série $\sum \frac{(-1)^n}{\sqrt n}$ converge (série alternée) et $\sum \frac{1}{n}$ diverge, donc $\sum v_n$ diverge. Dans le dernier couple, $\frac{v_n}{u_n} = 1 + (-1)^n$ ne tend pas vers $1$. L'énoncé juste demande un signe constant.`),
+      r`Pour $u_n = \frac{(-1)^n}{\sqrt n}$ et $v_n = u_n + \frac1n$, $\frac{v_n}{u_n} = 1 + \frac{(-1)^n}{\sqrt n} \to 1$. La série $\sum \frac{(-1)^n}{\sqrt n}$ converge (série alternée) et $\sum \frac{1}{n}$ diverge, donc $\sum v_n$ diverge. Pour $u_n = \frac{(-1)^n}{n}$ et $v_n = u_n + \frac1n$, $\frac{v_n}{u_n} = 1 + (-1)^n$ ne tend pas vers $1$. Pour les deux autres couples, les deux séries convergent. L'énoncé juste demande un signe constant.`),
     X(24, 4, 'Réciproque du théorème de Lagrange', TST,
       r`« L'ordre d'un sous-groupe divise l'ordre du groupe, donc $\mathfrak{A}_4$, d'ordre $12$, a un sous-groupe d'ordre $d$ pour chaque diviseur $d$ de $12$. » Parmi les $6$ diviseurs positifs de $12$, combien sont réellement l'ordre d'un sous-groupe de $\mathfrak{A}_4$ ?`, '5',
       r`Un sous-groupe d'indice $2$ est distingué et contient tous les carrés.`,

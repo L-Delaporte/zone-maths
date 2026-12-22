@@ -285,4 +285,4 @@ methode_TA1(tier) {
     }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TA1"] = "b826ea";
+(window.MathsChapitres = window.MathsChapitres || {})["TA1"] = "d78987";

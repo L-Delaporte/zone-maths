@@ -1101,4 +1101,4 @@ methode_2S4(tier) {
     }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["2S4"] = "bd01ca";
+(window.MathsChapitres = window.MathsChapitres || {})["2S4"] = "73cef3";

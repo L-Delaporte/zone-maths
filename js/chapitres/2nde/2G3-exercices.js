@@ -502,4 +502,4 @@ erreur_2G3() {
     }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["2G3"] = "bd01ca";
+(window.MathsChapitres = window.MathsChapitres || {})["2G3"] = "73cef3";

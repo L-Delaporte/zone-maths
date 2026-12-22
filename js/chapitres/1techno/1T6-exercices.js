@@ -562,4 +562,4 @@ complement_1T6(tier) {
     }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1T6"] = "02a3f9";
+(window.MathsChapitres = window.MathsChapitres || {})["1T6"] = "24f018";

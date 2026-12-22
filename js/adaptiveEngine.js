@@ -928,7 +928,12 @@ window.MathsAdaptiveEngine = {
       .replace(/\s+/g, '')
       .replace(/\.$/, '')
       .replace(/(\d)[*×·](?=[a-z])/g, '$1') // 10*x -> 10x
-      .replace(/>=/g, '≥').replace(/<=/g, '≤').replace(/\binf\b/g, '∞');
+      .replace(/>=/g, '≥').replace(/<=/g, '≤').replace(/\binf\b/g, '∞')
+      // Une seule écriture : exp(−0,3), e^−0,3 et e^(−0,3) ; ln 7 et ln(7). « e^2x » reste distinct de e^(2x).
+      .replace(/([a-z\\])?exp\(/g, (m, avant) => (avant ? m : 'e^('))
+      .replace(/([a-z\\])?e\^\((-?(?:\d+(?:\.\d+)?|[a-z]))\)/g, (m, avant, k) => (avant ? m : `e^${k}`))
+      .replace(/^(-?)1\/e(?:\^\(?(\d+(?:\.\d+)?|[a-z])\)?)?$/, (m, signe, k) => `${signe}e^-${k || 1}`) // 1/e^2 et e^(−2)
+      .replace(/([a-z\\])?ln(\d+(?:\.\d+)?|[a-z])(?![\w.(^])/g, (m, avant, k) => (avant ? m : `ln(${k})`));
   },
 
   SUPERSCRIPTS: { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-', '⁺': '+' },
@@ -1483,9 +1488,18 @@ window.MathsAdaptiveEngine = {
     return this._compareComponent(userAnswer, expected, exercise);
   },
 
+  /** Somme de termes en x ou en n : l'ordre des termes et des parenthèses autour du tout ne changent pas la réponse (−1 + X vaut X − 1). */
+  _sameReducedPolynomial(user, expected) {
+    const lettre = expected.match(/^[\d.^+\-*/]*([xn])(?:[\d.^+\-*/]|\1)*$/);
+    if (!lettre || !/.[+-]/.test(expected)) return false;
+    const u = user.replace(/^\(([^()]*)\)$/, '$1');
+    return new RegExp(`^[\\d.^+\\-*/${lettre[1]}]+$`).test(u) && this.checkDeveloppement(u, expected).correct;
+  },
+
   _compareComponent(user, expected, exercise) {
     const cleanUser = this._normalizeMath(user);
     const cleanExpected = this._normalizeMath(expected);
+    if (this._sameReducedPolynomial(cleanUser, cleanExpected)) return { correct: true };
     // Variante « 65% » d'une réponse 0,65 : le nombre seul n'est pas un pourcentage, il reste faux.
     const expectedUnit = this._splitUnit(cleanExpected);
     if (exercise && expected !== String(exercise.answer) && expectedUnit && expectedUnit.family === 'pourcent' && !this._splitUnit(cleanUser)) return { correct: false };
@@ -1514,7 +1528,8 @@ window.MathsAdaptiveEngine = {
     if (exercise.answerType === 'equationDroite') return this.checkEquationDroite(userAnswer, exercise.answer);
     if (exercise.answerType === 'canonique') return this.checkCanonique(userAnswer, exercise.answer);
     if (exercise.answerType === 'lettres') return this.checkLettres(userAnswer, exercise.answer);
-    const expectedList = [exercise.answer].concat(Array.isArray(exercise.acceptedAnswers) ? exercise.acceptedAnswers : []);
+    const expectedList = [exercise.answer].concat(Array.isArray(exercise.acceptedAnswers) ? exercise.acceptedAnswers : [])
+      .map((e) => String(e).replace(/([a-z\\])?pi(?![a-z])/gi, (m, avant) => (avant ? m : 'π'))); // « pi » attendu : π et pi acceptés
     if (exercise.answerType === 'intervalle') {
       let adv = null;
       for (const expected of expectedList) {
@@ -1557,7 +1572,7 @@ window.MathsAdaptiveEngine = {
     let s = String(str).replace(/\\left|\\right|\\[,;!]/g, '').replace(/\\[dt]?frac\s*\{\s*(\d+)\s*\}\s*\{\s*(\d+)\s*\}/g, '($1/$2)')
       .replace(/\\[dt]?frac\s*\{\s*(\d*[A-Za-z](?:\^\d)?)\s*\}\s*\{\s*(\d+)\s*\}/g, '$1/$2')
       .replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '(($1)/($2))')
-      .replace(/\\times|\\cdot|[×·]/g, '*').replace(/\\div|÷/g, '/').replace(/[−–]/g, '-').replace(/²/g, '^2').replace(/³/g, '^3')
+      .replace(/\\times|\\cdot|[×·]/g, '*').replace(/\\div|÷/g, '/').replace(/[−–]/g, '-').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (m) => '^' + [...m].map((c) => this.SUPERSCRIPTS[c]).join(''))
       .replace(/\{,\}/g, ',').replace(/[[{]/g, '(').replace(/[\]}]/g, ')').replace(/\s+|\$/g, '');
     const letters = new Set(s.match(/[A-Za-z]/g) || []);
     if ([...letters].some((c) => !'xXn'.includes(c)) || (letters.has('n') && letters.size > 1)) return null;

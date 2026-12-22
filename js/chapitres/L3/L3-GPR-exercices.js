@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/complementsL3.js, js/complementsL3b.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL3_GPR(tier) {
     const more = this._L23_more('L3GPR', tier);
@@ -59,7 +59,7 @@ generateL3_GPR(tier) {
         `Calcule $OM^2 = ${s}$.`,
         `$OM^2 = ${this.paren(x)}^2 + ${this.paren(y)}^2 = ${s}$, donc $\\overrightarrow{OM'} = ${this.frac(k, s)}\\,\\overrightarrow{OM}$, d'où $M'${pt(this.frac(k * x, s), this.frac(k * y, s))}$.`);
     }
-    const def = '$[a, b ; c, d] = \\frac{(c - a)(d - b)}{(c - b)(d - a)}$';
+    const def = '$[a, b, c, d] = \\frac{(c - a)(d - b)}{(c - b)(d - a)}$';
     const df = (u, v) => (v === 0 ? String(u) : `${u} ${this.formatSign(-v)}`);
     let a;
     let b;
@@ -70,8 +70,8 @@ generateL3_GPR(tier) {
       const den = 2 * c - a - b;
       const ans = this.frac(num, den);
       return this.makeMcq(C, 4, 'Conjugué harmonique sur une droite projective',
-        'Résoudre $[a, b ; c, d] = -1$',
-        `Sur une droite affine, les points $A$, $B$, $C$ ont pour abscisses $${a}$, $${b}$, $${c}$. On note ${def} le birapport de quatre abscisses. Quelle est l'abscisse $d$ du conjugué harmonique $D$ de $C$ par rapport à $A$ et $B$, c'est-à-dire tel que $[a, b ; c, d] = -1$ ?`,
+        'Résoudre $[a, b, c, d] = -1$',
+        `Sur une droite affine, les points $A$, $B$, $C$ ont pour abscisses $${a}$, $${b}$, $${c}$. On note ${def} le birapport de quatre abscisses. Quelle est l'abscisse $d$ du conjugué harmonique $D$ de $C$ par rapport à $A$ et $B$, c'est-à-dire tel que $[a, b, c, d] = -1$ ?`,
         `$d = ${ans}$`,
         [`$d = ${this.frac(-num, den)}$`, `$d = ${this.frac(a + b, 2)}$`, `$d = ${a + b - c}$`, `$d = ${this.frac(b * (c - a), den)}$`, `$d = ${this.frac(b * (c - a) - a * (c - b), den)}$`],
         'Écris $(c - a)(d - b) = -(c - b)(d - a)$ et isole $d$.',
@@ -85,12 +85,12 @@ generateL3_GPR(tier) {
     const ans = this.frac(num, den);
     return this.makeMcq(C, 4, 'Calcul d\'un birapport',
       'Calculer un birapport de quatre points alignés',
-      `Sur une droite affine, quatre points ont pour abscisses $a = ${a}$, $b = ${b}$, $c = ${c}$, $d = ${d}$. Avec la convention ${def}, calculer $[a, b ; c, d]$.`,
-      `$[a, b ; c, d] = ${ans}$`,
-      [this.frac(den, num), this.frac(-num, den), this.frac((c - a) * (d - a), (c - b) * (d - b)), this.frac(num + den, den), this.frac(num - den, den)].map((v) => `$[a, b ; c, d] = ${v}$`),
+      `Sur une droite affine, quatre points ont pour abscisses $a = ${a}$, $b = ${b}$, $c = ${c}$, $d = ${d}$. Avec la convention ${def}, calculer $[a, b, c, d]$.`,
+      `$[a, b, c, d] = ${ans}$`,
+      [this.frac(den, num), this.frac(-num, den), this.frac((c - a) * (d - a), (c - b) * (d - b)), this.frac(num + den, den), this.frac(num - den, den)].map((v) => `$[a, b, c, d] = ${v}$`),
       'Remplace directement dans la formule.',
       'Attention aux signes des différences.',
-      `$[a, b ; c, d] = \\frac{(${df(c, a)})(${df(d, b)})}{(${df(c, b)})(${df(d, a)})} = \\frac{${this.paren(c - a)} \\times ${this.paren(d - b)}}{${this.paren(c - b)} \\times ${this.paren(d - a)}} = ${ans}$.`);
+      `$[a, b, c, d] = \\frac{(${df(c, a)})(${df(d, b)})}{(${df(c, b)})(${df(d, a)})} = \\frac{${this.paren(c - a)} \\times ${this.paren(d - b)}}{${this.paren(c - b)} \\times ${this.paren(d - a)}} = ${ans}$.`);
   },
 _L3GPR_fams(tier) {
     return { 1: [this._L3GPR_homComp, this._L3GPR_affCentre], 2: [this._L3GPR_bary, this._L3GPR_affFix], 3: [this._L3GPR_homog, this._L3GPR_invDroite], 4: [this._L3GPR_homog2] }[tier];
@@ -235,4 +235,387 @@ _L3GPR_homog2() {
     );
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L3-GPR"] = "d734b0";
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const r = String.raw;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const melange = (list) => G.shuffle(list);
+const mat = (rows) => r`\begin{pmatrix} ${rows.map((l) => l.join(' & ')).join(r` \\ `)} \end{pmatrix}`;
+const par = (n) => (n < 0 ? `(${n})` : `${n}`);
+const pm = (n) => (n < 0 ? `- ${-n}` : `+ ${n}`);
+const lin = (c, v) => {
+    let s = '';
+    c.forEach((k, i) => {
+      if (!k) return;
+      const a = Math.abs(k), t = (a === 1 && v[i] ? '' : a) + v[i];
+      s += s ? (k < 0 ? ' - ' : ' + ') + t : (k < 0 ? '-' : '') + t;
+    });
+    return s || '0';
+  };
+const pgcd = (a, b) => (b ? pgcd(b, a % b) : Math.abs(a));
+const ff = (n, d = 1) => G.formatFraction(n, d);
+const qa = (n, d = 1) => G.fracAnswer(n, d);
+const pf = (n, d = 1) => (n * d < 0 ? r`\left(${ff(n, d)}\right)` : ff(n, d));
+const rep = (l) => `(${l.join(';')})`;
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const qcm = (o) => Object.assign({ type: 'mcq', correctIndex: 0, answer: o.options[0] }, o);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])() : null);
+const propo = (t, v, p) => ({ t, v, p });
+const juger = (o) => {
+    const k = rnd(1, 3);
+    return G._multiQuestion({
+      titre: o.titre, competence: o.competence, sujet: o.sujet, indice: o.indice, indice2: o.indice2,
+      propositions: melange(o.vrai).slice(0, k).concat(melange(o.faux).slice(0, 4 - k))
+    });
+  };
+const preuve = (titre, sujet, etapes, retenir, indice) => G._orderQuestion({ titre: 'Ordonner une preuve : ' + titre, sujet, etapes, retenir: retenir[0].toUpperCase() + retenir.slice(1), indice, competence: 'Organiser une démonstration' });
+const REEL = '*Entier, décimal ou fraction irréductible.*';
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--fig-bleu, #2563eb)', RED = 'var(--fig-rouge, #dc2626)', GREEN = 'var(--fig-vert, #15803d)';
+const R2 = (v) => Math.round(v * 100) / 100;
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${R2(w)} ${R2(h)}" width="${R2(w)}" height="${R2(h)}" style="width:100%; max-width:${R2(w)}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R2(x)}" y="${R2(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R2(x1)}" y1="${R2(y1)}" x2="${R2(x2)}" y2="${R2(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const dot = (x, y, c = INK, k = 4) => `<circle cx="${R2(x)}" cy="${R2(y)}" r="${k}" fill="${c}"/>`;
+const plan = (xmin, xmax, ymin, ymax, u, v = u, bord = 0) => {
+    const gx = 24, gy = 18, X = (x) => gx + (x - xmin) * u, Y = (y) => gy + (ymax - y) * v;
+    let body = '';
+    for (let x = xmin; x <= xmax; x++) body += L(X(x), Y(ymin), X(x), Y(ymax), { c: SOFT, w: x ? 0.4 : 1.5 }) + (x ? T(X(x), Y(0) + 14, x, { s: 11, w: 500 }) : '');
+    for (let y = ymin; y <= ymax; y++) body += L(X(xmin), Y(y), X(xmax), Y(y), { c: SOFT, w: y ? 0.4 : 1.5 }) + (y ? T(X(bord) - 5, Y(y) + 4, y, { s: 11, w: 500, a: 'end' }) : '');
+    return { X, Y, w: gx * 2 + (xmax - xmin) * u, h: gy * 2 + (ymax - ymin) * v, body };
+  };
+const points = (l) => l.map((p) => `(${p.join(', ')})`).join(', ');
+const cx = (a, b) => (b ? (a ? `${a} ${b < 0 ? '-' : '+'} ` : b < 0 ? '-' : '') + (Math.abs(b) === 1 ? 'i' : `${Math.abs(b)}i`) : `${a}`);
+const pt = (p) => `[${p.join(' : ')}]`;
+const GPR_P = r`On utilise les coordonnées homogènes $[x_0 : x_1 : x_2]$ de $\mathbb{P}^2(\mathbb{R})$. Le point du plan de coordonnées $(x, y)$ correspond à $[1 : x : y]$, et la droite à l'infini a pour équation $x_0 = 0$.`;
+const gprInfini = () => {
+    const A = [rnd(-5, 5), rnd(-5, 5)], u = rnd(-5, 5, [0]), v = rnd(-6, 6, [0]), t = rnd(1, 4), B = [A[0] + u, A[1] + v];
+    return exo({
+      title: 'Point à l\'infini d\'une droite', skill: 'Passer du plan affine au plan projectif',
+      statement: r`${GPR_P}
+
+La droite qui passe par $A(${A[0]}, ${A[1]})$ et $B(${B[0]}, ${B[1]})$ a un seul point à l'infini. Il s'écrit $[0 : ${t} : m]$. **Donner $m$.**
+
+${REEL}`,
+      answer: qa(t * v, u), placeholder: 'Ex. : -3/2',
+      hint1: r`Le point à l'infini d'une droite indique une direction. Quel vecteur dirige $(AB)$ ?`, hint2: r`Si $(u, v)$ dirige la droite, son point à l'infini est $[0 : u : v]$, à un facteur non nul près.`,
+      solution: r`Le vecteur $\overrightarrow{AB} = (${u}, ${v})$ dirige la droite. Ses points s'écrivent $[1 : ${lin([A[0], u], ['', 's'])} : ${lin([A[1], v], ['', 's'])}]$. On divise par $s$, puis on fait tendre $s$ vers l'infini : on obtient $[0 : ${u} : ${v}]$.
+
+On veut $${t}$ en deuxième position. On multiplie tout par $${ff(t, u)}$ : $m = ${v} \times ${pf(t, u)} = ${ff(t * v, u)}$.
+
+Toutes les droites parallèles à $(AB)$ passent par ce même point : c'est là qu'elles se coupent.`
+    });
+  };
+const gprRapport = () => {
+    const cev = Math.random() < 0.5, prod = cev ? -1 : 1, q = () => { let a, b; do { a = rnd(-5, 5, [0]); b = rnd(1, 5); } while (pgcd(a, b) > 1 || a === b); return [a, b]; };
+    const a = q(), b = q(), n = prod * a[1] * b[1], d = a[0] * b[0];
+    if (n === d) return gprRapport();
+    return exo({
+      title: cev ? 'Théorème de Ceva : rapport manquant' : 'Théorème de Ménélaüs : rapport manquant', skill: cev ? 'Traduire un concours de droites par un produit' : 'Traduire un alignement par un produit',
+      statement: r`$ABC$ est un triangle. Les points $P \in (BC)$, $Q \in (CA)$ et $R \in (AB)$ sont définis par
+$$\overrightarrow{PB} = ${ff(...a)}\,\overrightarrow{PC}, \qquad \overrightarrow{QC} = ${ff(...b)}\,\overrightarrow{QA}, \qquad \overrightarrow{RA} = \gamma\,\overrightarrow{RB}.$$
+
+**Pour quelle valeur de $\gamma$ ${cev ? r`les droites $(AP)$, $(BQ)$ et $(CR)$ sont-elles concourantes ou parallèles` : r`les points $P$, $Q$ et $R$ sont-ils alignés`} ?**
+
+${REEL}`,
+      answer: qa(n, d), placeholder: 'Ex. : -3/4',
+      hint1: r`Quel théorème relie ces trois rapports ? Ne confonds pas le cas de trois points alignés avec celui de trois droites concourantes.`, hint2: cev ? r`Théorème de Ceva : le produit des trois rapports vaut $-1$. Pense aux médianes, pour lesquelles chaque rapport vaut $-1$.` : r`Théorème de Ménélaüs : le produit des trois rapports vaut $1$.`,
+      solution: r`D'après le théorème de ${cev ? 'Ceva' : 'Ménélaüs'}, la condition est
+$$${ff(...a)} \times ${pf(...b)} \times \gamma = ${prod}.$$
+
+Le produit des deux premiers rapports est $${ff(a[0] * b[0], a[1] * b[1])}$, donc $\gamma = ${prod === 1 ? r`` : '-'}\dfrac{1}{${ff(a[0] * b[0], a[1] * b[1])}} = ${ff(n, d)}$.
+
+${cev ? r`**Pour retenir le signe.** Les médianes donnent trois milieux, donc trois rapports égaux à $-1$, dont le produit est bien $-1$.` : r`**Pour retenir le signe.** Une droite qui ne passe par aucun sommet coupe deux côtés ou aucun : il y a un nombre pair de rapports négatifs, donc le produit est positif.`}`.replace(/\\gamma = (-?)\\dfrac\{1\}\{(-?\d+)\} = /, (m, s, x) => `\\gamma = ${s}\\dfrac{1}{${x}} = `)
+    });
+  };
+const gprDistance = () => {
+    let a, b, c; do { a = rnd(2, 9); b = rnd(2, 9); c = rnd(2, 12); } while (c >= a + b || c <= Math.abs(a - b));
+    const k = rnd(2, 20);
+    return exo({
+      title: 'Distance entre deux images par inversion', skill: 'Utiliser les triangles semblables de l\'inversion',
+      statement: r`$O$, $M$ et $N$ sont trois points non alignés tels que $OM = ${a}$, $ON = ${b}$ et $MN = ${c}$. On note $M'$ et $N'$ leurs images par l'inversion de centre $O$ et de puissance $${k}$.
+
+**Calculer la distance $M'N'$.**
+
+${REEL}`,
+      answer: qa(k * c, a * b), placeholder: 'Ex. : 5/3',
+      hint1: r`Compare les triangles $OMN$ et $ON'M'$ : ils ont l'angle en $O$ en commun.`, hint2: r`De $OM \times OM' = ON \times ON'$ on tire $\dfrac{OM'}{ON} = \dfrac{ON'}{OM}$ : les deux triangles sont semblables.`,
+      solution: r`Par définition, $OM' = ${ff(k, a)}$ et $ON' = ${ff(k, b)}$.
+
+Donc $\dfrac{OM'}{ON} = \dfrac{ON'}{OM} = \dfrac{${k}}{${a} \times ${b}} = ${ff(k, a * b)}$. Avec l'angle commun en $O$, les triangles $OMN$ et $ON'M'$ sont semblables, et ce nombre est leur rapport.
+
+$$M'N' = \dfrac{k \times MN}{OM \times ON} = ${ff(k, a * b)} \times ${c} = ${ff(k * c, a * b)}.$$
+
+L'inversion ne conserve pas les distances, et elle ne les multiplie pas toutes par le même nombre.`
+    });
+  };
+const gprConique = () => {
+    const type = rnd(0, 2), d = rnd(-5, 5), e = rnd(-5, 5), f = -rnd(1, 9); let a, b, c, D;
+    do { a = rnd(1, 5); b = rnd(-6, 6); c = rnd(-4, 5); if (type === 2) { const p = rnd(1, 3), q = rnd(-3, 3, [0]); a = p * p; b = 2 * p * q; c = q * q; } D = b * b - 4 * a * c; } while (Math.sign(D) !== [-1, 1, 0][type] || Math.abs(D) === 0 && type !== 2 || 4 * a * c * f + b * d * e - a * e * e - c * d * d - f * b * b === 0);
+    const noms = [r`Une ellipse`, r`Une hyperbole`, r`Une parabole`], q = lin([a, b, c], ['x_1^2', 'x_{1}x_2', 'x_2^2']);
+    return qcm({
+      title: 'Nature d\'une conique par ses points à l\'infini', skill: 'Compter les points à l\'infini d\'une conique',
+      statement: r`${GPR_P}
+
+Une conique non dégénérée, qui a des points réels, a pour équation homogène
+$$${lin([a, b, c, d, e, f], ['x_1^2', 'x_{1}x_2', 'x_2^2', 'x_0x_1', 'x_0x_2', 'x_0^2'])} = 0.$$
+
+**Quelle est la nature de sa trace dans le plan affine ?**`,
+      options: [noms[type], ...noms.filter((_, i) => i !== type), r`Une droite`],
+      hint1: r`Cherche les points de la conique qui sont sur la droite à l'infini : que devient l'équation ?`, hint2: r`Avec $x_0 = 0$, il reste une équation du second degré en $t = \dfrac{x_1}{x_2}$. Son discriminant donne le nombre de points à l'infini.`,
+      solution: r`On coupe avec la droite à l'infini, en posant $x_0 = 0$ : il reste $${q} = 0$. Le discriminant de cette forme est $${b < 0 ? `(${b})` : b}^2 - 4 \times ${a} \times ${par(c)} = ${D}$.
+
+${['Il est strictement négatif : aucun point réel à l\'infini. La courbe reste bornée : c\'est une **ellipse**.', 'Il est strictement positif : deux points réels à l\'infini, qui sont les directions des deux asymptotes. C\'est une **hyperbole**.', 'Il est nul : un seul point à l\'infini, où la conique est tangente à la droite à l\'infini. C\'est une **parabole**.'][type]}
+
+Les termes qui contiennent $x_0$ ne jouent aucun rôle dans ce comptage. La conique n'est pas dégénérée : ce n'est donc pas une droite.`
+    });
+  };
+const gprCercleFigure = () => {
+    let a, b; do { a = rnd(-3, 3, [0]); b = rnd(-3, 3, [0]); } while (Math.abs(a * b) === 9);
+    const k = rnd(2, 12), P = plan(-7, 7, -7, 7, 23), R = Math.sqrt(a * a + b * b) * 23;
+    const fig = svg(P.w, P.h, `Repère orthonormé d'origine O, quadrillage d'unité 1. Cercle bleu de centre (${a}, ${b}) qui passe par O et recoupe l'axe des abscisses au point (${2 * a}, 0) et l'axe des ordonnées au point (0, ${2 * b}).`,
+      P.body + `<circle cx="${R2(P.X(a))}" cy="${R2(P.Y(b))}" r="${R2(R)}" fill="none" stroke="${BLUE}" stroke-width="2.6"/>` + dot(P.X(a), P.Y(b), BLUE, 3.5) + dot(P.X(0), P.Y(0), RED, 4.5) + T(P.X(0) + 12, P.Y(0) - 7, 'O', { c: RED }));
+    return exo({
+      title: 'Image d\'un cercle passant par le centre d\'inversion', skill: 'Reconnaître la droite image d\'un cercle',
+      statement: r`Le cercle bleu passe par $O$. Son image par l'inversion de centre $O$ et de puissance $${k}$ est une droite, qui coupe l'axe des abscisses en $(u, 0)$ et l'axe des ordonnées en $(0, v)$.${fig}**Donner le couple $(u ; v)$.**
+
+*Écrire les nombres non entiers en fraction.*`,
+      answer: rep([qa(k, 2 * a), qa(k, 2 * b)]), placeholder: '(3/2 ; -3)',
+      hint1: r`Un point et son image sont alignés avec $O$. Quels points du cercle ont leur image sur les axes ?`, hint2: r`Lis les deux points où le cercle recoupe les axes, puis prends leur image : si $M = (x, 0)$, alors $M' = \left(\frac{k}{x}, 0\right)$.`,
+      solution: r`Le cercle passe par $O$ : son image est une droite. Deux points suffisent pour la connaître.
+
+• Le cercle recoupe l'axe des abscisses en $(${2 * a}, 0)$. Son image $(u, 0)$ vérifie $${2 * a} \times u = ${k}$, donc $u = ${ff(k, 2 * a)}$.
+
+• Il recoupe l'axe des ordonnées en $(0, ${2 * b})$. Son image $(0, v)$ vérifie $${2 * b} \times v = ${k}$, donc $v = ${ff(k, 2 * b)}$.
+
+**Contrôle.** Le centre du cercle est $(${a}, ${b})$. La droite trouvée est perpendiculaire à la droite qui joint $O$ à ce centre, comme prévu.`
+    });
+  };
+const gprAligner = () => {
+    let A, B, C, i, cof, u, v; const inf = Math.random() < 0.6;
+    do {
+      A = [1, rnd(-4, 4), rnd(-4, 4)]; B = [inf ? 0 : 1, rnd(-4, 4), rnd(-4, 4)]; u = rnd(1, 2); v = rnd(-2, 3, [0]); C = A.map((x, j) => u * x + v * B[j]); i = rnd(1, 2);
+      cof = A[0] * B[3 - i] - A[3 - i] * B[0];
+    } while (!cof || !C[0] || Math.max(...C.map(Math.abs)) > 12 || (!B[1] && !B[2]));
+    const M = C.map((x, j) => (j === i ? 'm' : x)), k = cof * (i === 1 ? -1 : 1), cst = -k * C[i];
+    return exo({
+      title: 'Aligner trois points projectifs', skill: 'Tester un alignement par un déterminant',
+      statement: r`Dans $\mathbb{P}^2(\mathbb{R})$, on considère les points $A = ${pt(A)}$, $B = ${pt(B)}$ et $C = ${pt(M)}$.
+
+**Pour quelle valeur de $m$ ces trois points sont-ils alignés ?**`,
+      answer: String(C[i]), placeholder: 'Un entier',
+      hint1: r`Un point projectif est une droite vectorielle de $\mathbb{R}^3$. Que signifie « alignés » pour les trois vecteurs ?`, hint2: r`Les points sont alignés si et seulement si le déterminant $3 \times 3$ de leurs coordonnées homogènes est nul.`,
+      solution: r`Les trois points sont alignés si et seulement si les trois vecteurs sont dans un même plan vectoriel, donc si
+$$\det${mat([0, 1, 2].map((j) => [A[j], B[j], M[j]]))} = 0.$$
+
+On développe : le déterminant vaut $${lin([k, cst], ['m', ''])}$. Il est nul pour $m = ${C[i]}$.
+
+**Contrôle.** $(${C.join(', ')}) = ${u === 1 ? '' : u}(${A.join(', ')}) ${v < 0 ? '-' : '+'} ${Math.abs(v) === 1 ? '' : Math.abs(v)}(${B.join(', ')})$.${inf ? r` Le point $B$ est à l'infini : l'alignement signifie que la droite $(AC)$ a pour direction $(${B[1]}, ${B[2]})$.` : ''}`
+    });
+  };
+const gprTroisPoints = () => {
+    let p, a, b, l, x1, x2, t; const h = (x) => (a * x + b) / (x - p);
+    do { p = rnd(-4, 4); a = rnd(-5, 5); b = rnd(-9, 9); l = [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6].filter((x) => x !== p && Number.isInteger(h(x))); t = rnd(-6, 6, [p]); l = melange(l.filter((x) => x !== t)); [x1, x2] = l; } while (a * p + b === 0 || l.length < 2 || !a);
+    const y1 = h(x1), y2 = h(x2), D = `x ${pm(-p)}`.replace('x + 0', 'x').replace('x - 0', 'x');
+    return exo({
+      title: 'Homographie donnée par trois images', skill: 'Déterminer une homographie de la droite projective',
+      statement: r`$h$ est l'homographie de $\mathbb{P}^{\,1}(\mathbb{R}) = \mathbb{R} \cup \{\infty\}$ telle que $h(${p}) = \infty$, $h(${x1}) = ${y1}$ et $h(${x2}) = ${y2}$.
+
+**Calculer $h(${t})$.**
+
+${REEL}`,
+      answer: qa(a * t + b, t - p), placeholder: 'Ex. : 7/2',
+      hint1: r`Où s'annule le dénominateur de $h$ ? Cela donne déjà sa forme.`, hint2: r`$h(x) = \dfrac{ax + b}{${D}}$. Les deux autres conditions donnent un système en $a$ et $b$.`,
+      solution: r`Comme $h(${p}) = \infty$, le dénominateur s'annule en $${p}$ : à un facteur près, $h(x) = \dfrac{ax + b}{${D}}$.
+
+• $h(${x1}) = ${y1}$ donne $${lin([x1, 1], ['a', 'b'])} = ${y1} \times ${par(x1 - p)} = ${y1 * (x1 - p)}$.
+
+• $h(${x2}) = ${y2}$ donne $${lin([x2, 1], ['a', 'b'])} = ${y2} \times ${par(x2 - p)} = ${y2 * (x2 - p)}$.
+
+Par différence, $a = ${a}$, puis $b = ${b}$. Donc $h(x) = \dfrac{${lin([a, b], ['x', ''])}}{${D}}$, et
+$$h(${t}) = \dfrac{${a * t + b}}{${t - p}}${t - p < 2 || pgcd(Math.abs(a * t + b), t - p) > 1 ? ` = ${ff(a * t + b, t - p)}` : ''}.$$
+
+Trois images suffisent toujours : une homographie de $\mathbb{P}^{\,1}$ est déterminée par les images de trois points distincts.`
+    });
+  };
+const gprParabole = () => {
+    let a, b, d, e, f, sur; do { a = rnd(1, 6); b = rnd(-8, 8, [0]); d = rnd(-5, 5, [0]); e = rnd(-5, 5); f = rnd(-6, 6); sur = Math.random() < 0.5; } while (2 * a * e === b * d);
+    return exo({
+      title: 'Paramètre pour obtenir une parabole', skill: 'Utiliser la tangence à la droite à l\'infini',
+      statement: r`Pour $m \in \mathbb{R}$, on considère la conique d'équation
+$$${lin([a, b], [sur ? 'y^2' : 'x^2', 'xy'])} + m\,${sur ? 'x' : 'y'}^2${lin([1, d, e, f], ['', sur ? 'y' : 'x', sur ? 'x' : 'y', '']).slice(1)} = 0.$$
+
+**Pour quelle valeur de $m$ est-elle tangente à la droite à l'infini, donc de type parabolique ?**
+
+${REEL}`,
+      answer: qa(b * b, 4 * a), placeholder: 'Ex. : 9/4',
+      hint1: r`Écris l'équation en coordonnées homogènes, puis cherche ses points sur la droite à l'infini.`, hint2: r`Seuls les termes de degré $2$ restent. Il faut une racine double.`,
+      solution: r`On pose $x = \dfrac{x_1}{x_0}$ et $y = \dfrac{x_2}{x_0}$, on multiplie par $x_0^2$, puis on prend $x_0 = 0$. Il ne reste que les termes de degré $2$ :
+$$${lin([a, b], [sur ? 'x_2^2' : 'x_1^2', 'x_{1}x_2'])} + m\,${sur ? 'x_1' : 'x_2'}^2 = 0.$$
+
+La conique est tangente à la droite à l'infini si cette équation a une solution double, donc si son discriminant est nul :
+$$${par(b)}^2 - 4 \times ${a} \times m = 0, \quad \text{d'où } m = ${ff(b * b, 4 * a)}.$$
+
+Pour $m$ plus grand, il n'y a aucun point réel à l'infini (type ellipse). Pour $m$ plus petit, il y en a deux (type hyperbole).`
+    });
+  };
+const gprCercle = () => {
+    let a, b, s, p, k; do { a = rnd(-5, 5); b = rnd(-5, 5); s = rnd(1, 6); p = a * a + b * b - s * s; k = rnd(2, 24); } while (!p || Math.abs(p) > 24 || !a && !b || Math.abs(p) / pgcd(k, p) > 6);
+    const eq = lin([1, 1, -2 * a, -2 * b, p], ['x^2', 'y^2', 'x', 'y', '']);
+    return exo({
+      title: 'Image d\'un cercle qui évite le centre d\'inversion', skill: 'Calculer le centre et le rayon d\'un cercle image',
+      statement: r`Dans un repère orthonormé d'origine $O$, $\mathcal{C}$ est le cercle de centre $\Omega(${a}, ${b})$ et de rayon $${s}$. Il ne passe pas par $O$ : son image par l'inversion de centre $O$ et de puissance $${k}$ est un cercle de centre $(u, v)$ et de rayon $\rho$.
+
+**Donner le triplet $(u ; v ; \rho)$.**
+
+*Écrire les nombres non entiers en fraction.*`,
+      answer: rep([qa(k * a, p), qa(k * b, p), qa(k * s, Math.abs(p))]), placeholder: '(1/2 ; -3 ; 5/4)',
+      hint1: r`Écris l'équation de $\mathcal{C}$ sous forme développée, puis remplace $(x, y)$ par les coordonnées de l'image réciproque.`, hint2: r`Si $M'(x', y')$ est l'image de $M(x, y)$, alors $x = \dfrac{${k}x'}{x'^2 + y'^2}$ et $y = \dfrac{${k}y'}{x'^2 + y'^2}$, car l'inversion est sa propre réciproque.`,
+      solution: r`**Équation de $\mathcal{C}$** : $${eq} = 0$. Le nombre $p = ${p}$ est la puissance de $O$ par rapport à $\mathcal{C}$.
+
+On remplace $x$ et $y$, puis on multiplie par $x'^2 + y'^2$ :
+$$${p === 1 ? '' : p === -1 ? '-' : p}\left(x'^2 + y'^2\right)${lin([1, -2 * a * k, -2 * b * k], ['', "x'", "y'"]).slice(1)} + ${k * k} = 0.$$
+
+On divise par $${p}$ : c'est un cercle, de centre $\left(\dfrac{${k} \times ${par(a)}}{${p}}, \dfrac{${k} \times ${par(b)}}{${p}}\right) = \left(${ff(k * a, p)}, ${ff(k * b, p)}\right)$.
+
+Le cercle image est aussi l'image de $\mathcal{C}$ par l'homothétie de centre $O$ et de rapport $\dfrac{${k}}{${p}}$. Son rayon est donc $\rho = \dfrac{${k}}{${Math.abs(p)}} \times ${s} = ${ff(k * s, Math.abs(p))}$.
+
+**Attention.** Ce centre n'est pas l'image de $\Omega$ par l'inversion.`
+    });
+  };
+const gprJuger = () => juger({
+    titre: 'Plan projectif et inversion : juger des affirmations', competence: 'Distinguer ce qu\'une transformation conserve',
+    sujet: r`On travaille dans le plan projectif réel $\mathbb{P}^2(\mathbb{R})$, ou dans le plan euclidien pour l'inversion.`,
+    indice: r`Pour chaque affirmation, demande-toi ce qui se passe à l'infini, ou au centre de l'inversion.`,
+    vrai: [
+      propo(r`Deux droites distinctes de $\mathbb{P}^2(\mathbb{R})$ se coupent toujours en un seul point.`, 1, r`Ce sont deux plans vectoriels distincts de $\mathbb{R}^3$ : leur intersection est une droite vectorielle, donc un point projectif.`),
+      propo(r`Une homographie de $\mathbb{P}^{\,1}(\mathbb{R})$ qui fixe trois points distincts est l'identité.`, 1, r`Une homographie de $\mathbb{P}^{\,1}$ est déterminée par les images de trois points distincts.`),
+      propo(r`Une projection centrale d'une droite sur une autre conserve le birapport de quatre points.`, 1, r`C'est une homographie entre deux droites projectives, et le birapport est l'invariant des homographies.`),
+      propo(r`$[2 : -4 : 6]$ et $[-1 : 2 : -3]$ sont le même point.`, 1, r`Le second vecteur est le premier multiplié par $-\frac{1}{2}$.`),
+      propo(r`L'inversion de centre $O$ transforme un cercle passant par $O$, privé de $O$, en une droite.`, 1, r`Son équation développée n'a pas de terme constant : l'équation de l'image n'a donc pas de terme du second degré.`),
+      propo(r`Une conique non dégénérée tangente à la droite à l'infini est une parabole dans le plan affine.`, 1, r`Elle a un seul point à l'infini : c'est la caractérisation projective de la parabole.`)
+    ],
+    faux: [
+      propo(r`Une homographie du plan projectif conserve les milieux.`, 0, r`Elle peut envoyer à l'infini un point du plan. Le milieu suppose de fixer la droite à l'infini : c'est une notion affine.`),
+      propo(r`$[0 : 0 : 0]$ est l'origine du plan affine.`, 0, r`Le vecteur nul ne définit aucun point projectif. L'origine est $[1 : 0 : 0]$.`),
+      propo(r`L'inversion transforme toute droite en une droite.`, 0, r`Une droite qui ne passe pas par le centre $O$ de l'inversion devient un cercle passant par $O$, privé de ce point.`),
+      propo(r`L'image du centre d'un cercle par une inversion est le centre du cercle image.`, 0, r`L'inversion ne conserve pas les milieux : le centre du cercle image est un autre point en général.`),
+      propo(r`Étant donné quatre points distincts de $\mathbb{P}^2(\mathbb{R})$, une homographie peut les envoyer sur quatre points distincts quelconques.`, 0, r`Une homographie conserve l'alignement : il faut que trois points parmi quatre ne soient jamais alignés, des deux côtés.`),
+      propo(r`La composée de deux homothéties est toujours une homothétie.`, 0, r`Si le produit des rapports vaut $1$, c'est une translation.`)
+    ]
+  });
+const gprOrdre = () => pick([
+    () => preuve('une homographie conserve le birapport', r`$h(x) = \dfrac{ax + b}{cx + d}$ avec $\Delta = ad - bc \neq 0$, et $x_1, x_2, x_3, x_4$ sont quatre réels distincts où $h$ est définie. On veut montrer que $\dfrac{(x_3 - x_1)(x_4 - x_2)}{(x_3 - x_2)(x_4 - x_1)}$ ne change pas quand on remplace chaque $x_i$ par $y_i = h(x_i)$.`, [
+      r`Pour deux indices $i$ et $j$, on réduit au même dénominateur : $y_i - y_j = \dfrac{\Delta\,(x_i - x_j)}{(cx_i + d)(cx_j + d)}$.`,
+      r`On remplace, avec cette formule, chacune des quatre différences dans le birapport des $y_i$.`,
+      r`Dans le quotient obtenu, $\Delta$ figure deux fois en haut et deux fois en bas. Comme $\Delta \neq 0$, il se simplifie.`,
+      r`Les facteurs $cx_i + d$ qui restent se simplifient aussi : chaque indice apparaît une fois en haut et une fois en bas.`,
+      r`Après ces deux simplifications, il ne reste que le birapport des $x_i$.`
+    ], r`une seule formule, celle d'une différence $y_i - y_j$, contient toute la preuve.`),
+    () => preuve('image d\'une droite par une inversion', r`$\mathcal{D}$ est une droite qui ne passe pas par $O$. On veut montrer que l'image de tout point de $\mathcal{D}$ par l'inversion de centre $O$ et de puissance $k > 0$ est sur un même cercle passant par $O$.`, [
+      r`Soit $H$ le projeté orthogonal de $O$ sur $\mathcal{D}$, et $H'$ son image : $OH \times OH' = k$.`,
+      r`Soit $M$ un autre point de $\mathcal{D}$, et $M'$ son image. On a alors $OM \times OM' = OH \times OH'$.`,
+      r`Cette égalité s'écrit $\dfrac{OM'}{OH} = \dfrac{OH'}{OM}$. Comme l'angle en $O$ est commun, les triangles $OM'H'$ et $OHM$ sont semblables.`,
+      r`Les angles correspondants de ces triangles sont égaux : $\widehat{OM'H'} = \widehat{OHM} = 90°$.`,
+      r`Le point $M'$ voit donc $[OH']$ sous un angle droit : il est sur le cercle de diamètre $[OH']$, qui passe par $O$ et ne dépend pas de $M$. Le point $H'$ est lui aussi sur ce cercle.`
+    ], r`le projeté orthogonal du centre d'inversion donne le diamètre du cercle image.`),
+    () => preuve('trois points fixes imposent l\'identité', r`$h(x) = \dfrac{ax + b}{cx + d}$, avec $ad - bc \neq 0$, fixe trois réels distincts. On veut montrer que $h$ est l'identité.`, [
+      r`Si $x$ est un réel fixe, alors $ax + b = x(cx + d)$, c'est-à-dire $cx^2 + (d - a)x - b = 0$.`,
+      r`Le polynôme de cette équation, de degré au plus $2$, a donc trois racines distinctes d'après l'hypothèse.`,
+      r`Un tel polynôme est nul : $c = 0$, $d = a$ et $b = 0$.`,
+      r`On remplace ces valeurs dans $h$ : $h(x) = \dfrac{ax}{a} = x$, où $a \neq 0$ car $ad - bc \neq 0$.`
+    ], r`compter les racines d'un polynôme suffit. Cela prouve aussi qu'une homographie est déterminée par trois images.`),
+    () => preuve('point fixe unique d\'une application affine', r`$f$ est une application affine du plan, de partie linéaire $L$, et $1$ n'est pas valeur propre de $L$. On veut montrer que $f$ a un point fixe et un seul.`, [
+      r`On fixe une origine $O$. Pour tout point $M$, $\overrightarrow{Of(M)} = \overrightarrow{Of(O)} + L(\overrightarrow{OM})$.`,
+      r`D'après cette formule, $f(M) = M$ équivaut à $(\text{id} - L)(\overrightarrow{OM}) = \overrightarrow{Of(O)}$.`,
+      r`L'application $\text{id} - L$ qui vient d'apparaître est injective, car $1$ n'est pas valeur propre de $L$.`,
+      r`Cette application est donc bijective, puisqu'on est en dimension finie.`,
+      r`Par bijectivité, l'équation en $\overrightarrow{OM}$ a une seule solution : elle donne l'unique point fixe.`
+    ], r`chercher un point fixe revient à résoudre une équation linéaire.`)
+  ])();
+const gprFuite = () => {
+    const m = rnd(-4, 4, [0]), a = rnd(-6, 6), b = rnd(1, 8); let p; do { p = rnd(-6, 6); } while (m * a + p === b || p === b);
+    return exo({
+      title: 'Projection centrale : points de fuite', skill: 'Suivre les points à l\'infini dans une projection',
+      statement: r`$\pi$ est la projection de centre $S(${a}, ${b})$ de l'axe des abscisses sur la droite $\mathcal{D}$ d'équation $y = ${lin([m, p], ['x', ''])}$ : l'image de $M$ est l'intersection de $(SM)$ et de $\mathcal{D}$.
+
+• Un seul point $U(u, 0)$ de l'axe n'a pas d'image dans le plan affine : son image est à l'infini.
+
+• Un seul point $V$ de $\mathcal{D}$, d'abscisse $v$, est l'image du point à l'infini de l'axe.
+
+**Donner le couple $(u ; v)$.**
+
+*Écrire les nombres non entiers en fraction.*`,
+      answer: rep([qa(a * m - b, m), qa(b - p, m)]), placeholder: '(5/2 ; -1)',
+      hint1: r`Quand la droite $(SM)$ ne coupe-t-elle pas $\mathcal{D}$ ? Et quelle droite passant par $S$ va vers le point à l'infini de l'axe ?`, hint2: r`$(SU)$ est parallèle à $\mathcal{D}$, et $(SV)$ est parallèle à l'axe des abscisses.`,
+      solution: r`**Point $U$.** Son image est à l'infini : $(SU)$ est parallèle à $\mathcal{D}$, donc de pente $${m}$. D'où $\dfrac{${b} - 0}{${a} - u} = ${m}$, soit $u = ${a} - ${pf(b, m)} = ${ff(a * m - b, m)}$.
+
+**Point $V$.** Le point à l'infini de l'axe est la direction horizontale. La droite horizontale passant par $S$ a pour équation $y = ${b}$. Elle coupe $\mathcal{D}$ quand $${lin([m, p], ['x', ''])} = ${b}$, soit $v = ${ff(b - p, m)}$.
+
+Donc $(u ; v) = \left(${ff(a * m - b, m)} ; ${ff(b - p, m)}\right)$. Entre droites projectives, $\pi$ est une bijection : aucun point n'est oublié.`
+    });
+  };
+const gprSuite = () => {
+    let p, q, n, s, A, B, C, D, g, u0; do {
+      p = rnd(-4, 5); q = rnd(-4, 5, [p]); s = rnd(2, 5); n = rnd(-s + 1, s - 1, [0]);
+      A = p * s - q * n; B = p * q * (n - s); C = s - n; D = p * n - q * s; g = pgcd(pgcd(A, B), pgcd(C, D)); u0 = rnd(-5, 6, [p, q]);
+    } while (pgcd(n, s) > 1 || !A || !D);
+    [A, B, C, D] = [A, B, C, D].map((x) => x / g);
+    { let u = u0; for (let i = 0; i < 40; i++) { const d = C * u + D; if (Math.abs(d) < 1e-9) return gprSuite(); u = (A * u + B) / d; } }
+    return exo({
+      title: 'Suite homographique : limite et vitesse', skill: 'Linéariser une homographie avec ses points fixes',
+      statement: r`On admet que la suite définie par $u_0 = ${u0}$ et $u_{n+1} = h(u_n)$, avec $h(x) = \dfrac{${lin([A, B], ['x', ''])}}{${lin([C, D], ['x', ''])}}$, existe pour tout $n$. L'homographie $h$ a deux points fixes $\alpha$ et $\beta$. Il existe $k$, avec $|k| < 1$, tel que
+$$\dfrac{u_{n+1} - \alpha}{u_{n+1} - \beta} = k\,\dfrac{u_n - \alpha}{u_n - \beta}.$$
+
+**Donner le couple $(\alpha ; k)$.** Ce nombre $\alpha$ est la limite de la suite.
+
+*Écrire les nombres non entiers en fraction.*`,
+      answer: rep([p, qa(n, s)]), placeholder: '(2 ; -1/3)',
+      hint1: r`Résous $h(x) = x$. Laquelle des deux solutions attire la suite ?`, hint2: r`$h(x) - \alpha = h(x) - h(\alpha)$. En réduisant au même dénominateur, on trouve $k = \dfrac{c\beta + d}{c\alpha + d}$, où $cx + d$ est le dénominateur de $h$.`,
+      solution: r`**Points fixes.** $h(x) = x$ équivaut à $${lin([C, D - A, -B], ['x^2', 'x', ''])} = 0$, soit $${C === 1 ? '' : C}(x ${pm(-p)})(x ${pm(-q)}) = 0$ : les points fixes sont $${p}$ et $${q}$.
+
+**Rapport.** Pour un point fixe $\gamma$, $h(x) - \gamma = h(x) - h(\gamma) = \dfrac{\Delta\,(x - \gamma)}{(cx + d)(c\gamma + d)}$, avec $cx + d = ${lin([C, D], ['x', ''])}$. En divisant les deux égalités, $\Delta$ et $cx + d$ disparaissent :
+$$k = \dfrac{c\beta + d}{c\alpha + d}.$$
+
+En $${p}$, le dénominateur vaut $${C * p + D}$. En $${q}$, il vaut $${C * q + D}$. Pour avoir $|k| < 1$, il faut $\alpha = ${p}$ et $\beta = ${q}$ : $k = ${ff(n, s)}$.
+
+Le quotient $\dfrac{u_n - \alpha}{u_n - \beta}$ est donc une suite géométrique de raison $k$, qui tend vers $0$ : $u_n \to ${p}$. C'est un changement de repère projectif qui envoie $\alpha$ en $0$ et $\beta$ à l'infini.`.replace(/\(x [+-] 0\)/g, 'x')
+    });
+  };
+const gprPoids = () => {
+    const f = () => { let a, b; do { b = rnd(2, 7); a = rnd(1, b - 1); } while (pgcd(a, b) > 1); return [a, b]; };
+    const [p, q] = f(), [s, t] = f(), wA = s * p, wB = (q - p) * (t - s), wC = p * (t - s), g = pgcd(pgcd(wA, wB), wC), [a, b, c] = [wA / g, wB / g, wC / g];
+    return exo({
+      title: 'Point de concours et poids', skill: 'Résoudre un problème de concours avec un barycentre',
+      statement: r`$ABC$ est un triangle. $P$ et $Q$ sont définis par $\overrightarrow{BP} = ${ff(p, q)}\,\overrightarrow{BC}$ et $\overrightarrow{CQ} = ${ff(s, t)}\,\overrightarrow{CA}$. Les droites $(AP)$ et $(BQ)$ se coupent en $G$, et la droite $(CG)$ coupe $(AB)$ en $R$.
+
+**Quel est le réel $k$ tel que $\overrightarrow{AR} = k\,\overrightarrow{AB}$ ?**
+
+${REEL}`,
+      answer: qa(b, a + b), placeholder: 'Ex. : 3/5',
+      hint1: r`Écris $P$ comme barycentre de $B$ et $C$, puis $Q$ comme barycentre de $C$ et $A$. Peux-tu choisir le même poids pour $C$ ?`, hint2: r`Si $G$ est le barycentre de $(A, a)$, $(B, b)$, $(C, c)$, alors $R$ est celui de $(A, a)$ et $(B, b)$, d'où $\overrightarrow{AR} = \dfrac{b}{a + b}\overrightarrow{AB}$.`,
+      solution: r`**Poids.** $P$ est le barycentre de $(B, ${q - p})$ et $(C, ${p})$. $Q$ est le barycentre de $(C, ${t - s})$ et $(A, ${s})$.
+
+On multiplie chaque couple de poids par un nombre pour donner le même poids à $C$ : on obtient $(A, ${a})$, $(B, ${b})$, $(C, ${c})$.
+
+**Point $G$.** Par associativité, le barycentre de ces trois points pondérés est sur $(AP)$ et sur $(BQ)$ : c'est $G$. Il est aussi sur la droite qui joint $C$ au barycentre de $(A, ${a})$ et $(B, ${b})$. Ce dernier est donc $R$.
+
+$$\overrightarrow{AR} = \dfrac{${b}}{${a} + ${b}}\,\overrightarrow{AB}, \quad \text{soit } k = ${ff(b, a + b)}.$$
+
+**Contrôle avec le théorème de Ceva.** $\dfrac{BP}{PC} \times \dfrac{CQ}{QA} \times \dfrac{AR}{RB} = ${ff(p, q - p)} \times ${ff(s, t - s)} \times ${ff(b, a)} = 1$.`
+    });
+  };
+const AR = (x) => +x.toFixed(8);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+'complement_L3-GPR'(tier) {
+      return tire(tier, {
+        1: [gprInfini, gprRapport, gprDistance],
+        2: [gprConique, gprCercleFigure, gprAligner],
+        3: [gprTroisPoints, gprParabole, gprCercle, gprJuger, gprOrdre],
+        4: [gprFuite, gprSuite, gprPoids, gprOrdre]
+      });
+    }
+});
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["L3-GPR"] = "1b3731";

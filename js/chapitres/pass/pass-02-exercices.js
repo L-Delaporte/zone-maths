@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/complementsSanteB.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 gen_2S2(tier) {
     const xq = this._lyX('2S2', tier, [2, 2, 2, 1][tier - 1]);
@@ -914,7 +914,8 @@ function denombSante(t, id) {
   }
 const THEMES = {};
 const LYC_EXCLUDE = {
-'pass-02': /cartes|la main|restaurant|élèves|jetons|alphabet|anagramme|chaises|livres|identifiant|cadenas|QCM|dé équilibré|[Uu]rne|course|jury|association|filles|polygone|pièce|boules|entiers naturels|menu/
+'sante-08': /[Uu]rne|dé équilibré|[Uu]sine|machines|magasin|lycée|élèves|spectateurs|clients|€/,
+'pass-02': /[Uu]sine|machines|magasin|lycée|spectateurs|clients|cartes|la main|restaurant|élèves|jetons|alphabet|anagramme|chaises|livres|identifiant|cadenas|QCM|dé équilibré|[Uu]rne|course|jury|association|filles|polygone|pièce|boules|entiers naturels|menu/
 };
 const LYC_ONLY = {};
 function lyceeDraw(chapterId, t, lycee) {
@@ -980,4 +981,186 @@ Object.keys(SOURCES).forEach((id) => {
   });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["pass-02"] = "8df5da";
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const r = String.raw;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const melange = (list) => G.shuffle(list);
+const arr = (x, d = 0) => G.roundNum(Math.sign(x) * Math.round(Math.abs(x) * 10 ** d + 1e-7) / 10 ** d, 8);
+const nb = (v) => { const x = G.roundNum(v, 8), [e, f] = String(Math.abs(x)).split('.'); return (x < 0 ? '-' : '') + e.replace(/\B(?=(\d{3})+(?!\d))/g, '\\,') + (f ? `{,}${f}` : ''); };
+const txt = (x) => String(G.roundNum(x, 8)).replace('.', ',');
+const eg = (x, d = 2) => (Math.abs(arr(x, d) - x) < 1e-9 ? '= ' : r`\approx `) + nb(arr(x, d));
+const ARR = ['à l\'unité', 'au dixième', 'au centième', 'au millième'];
+const s = (n) => (n >= 2 ? 's' : '');
+const ex = (title, skill, statement, answer, hint1, hint2, solution, plus) => Object.assign({ type: 'exact', title, skill, statement, answer: typeof answer === 'number' ? txt(answer) : answer, placeholder: 'Un nombre', hint1, hint2, solution }, plus);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])(tier) : null);
+const P = (t, v, p) => ({ t, v, p });
+const Ct = (dire, juste, faux, p) => { const f = faux.filter((x) => x !== juste), v = !f.length || Math.random() < 0.5; return { t: dire(v ? juste : pick(f)), v, p }; };
+const C = (dire, juste, faux, p) => Ct(dire, nb(juste), faux.filter(Number.isFinite).map(nb), p);
+const juger = (titre, competence, sujet, faire, indice, indice2, n = 5) => {
+    let l, i = 0;
+    do l = melange(faire()).slice(0, n); while (++i < 60 && (!l.some((x) => x.v) || l.every((x) => x.v)));
+    return G._multiQuestion({ titre, competence, sujet, propositions: l, indice, indice2 });
+  };
+const travail = (o) => {
+    const calc = (err) => o.etapes.reduce((v, e, i) => v.concat(i === err ? e.faux(v) : e.juste(v)), []), fin = (err) => calc(err).pop();
+    const ks = o.etapes.map((e, i) => (e.faux ? i : -1)).filter((i) => i >= 0), utiles = ks.filter((i) => txt(fin(i)) !== txt(fin(-1)));
+    if (!utiles.length) o.corriger = false;
+    const k = pick(o.corriger ? utiles : ks);
+    const dits = calc(k), bons = calc(-1), der = bons[bons.length - 1];
+    return Object.assign({
+      type: 'exact', title: `${o.corriger ? 'Corriger' : 'Trouver'} l'erreur : ${o.sujet}`, skill: 'Repérer et corriger une erreur',
+      statement: `${o.intro}\n\n${o.etapes.map((e, i) => `**Ligne ${i + 1}** : ${e.dire(dits, i === k)}`).join('\n\n')}\n\n${o.corriger ? `Une des lignes est fausse. ${o.corriger}` : 'Une des lignes est fausse, et les suivantes utilisent son résultat. Quelle est la **première ligne fausse** ?\n\n*Écrire seulement son numéro.*'}`,
+      hint1: o.indice, hint2: o.indice2,
+      solution: `La première ligne fausse est la **ligne ${k + 1}**. ${o.etapes[k].pourquoi}\n\n**Calcul corrigé.**\n\n${o.etapes.map((e, i) => `• ${e.dire(bons, false)}`).join('\n\n')}${o.controle ? `\n\n**Contrôle.** ${o.controle}` : ''}`
+    }, o.corriger ? { answer: txt(der), placeholder: 'Le résultat juste' } : { answer: String(k + 1), acceptedAnswers: [`ligne ${k + 1}`], placeholder: 'Numéro de la ligne' });
+  };
+const R1 = (v) => Math.round(v * 10) / 10;
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLEU = 'var(--fig-bleu, #2563eb)', ROUGE = 'var(--fig-rouge, #dc2626)';
+const T = (x, y, t, o = {}) => `<text x="${R1(x)}" y="${R1(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 13}" fill="${o.c || INK}">${t}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R1(x1)}" y1="${R1(y1)}" x2="${R1(x2)}" y2="${R1(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 1.5}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const clair = (x, d) => Math.abs(Math.abs(x) * 10 ** d % 1 - 0.5) > 0.03;
+const calc = (d) => `\n\n*Calculatrice utile. Arrondir ${ARR[d]}.*`;
+const tableau = (a, la, b, lb) => `| ${la} | ${a.map((x) => `$${x}$`).join(' | ')} |\n|${' --- |'.repeat(a.length + 1)}\n| ${lb} | ${b.map((x) => `$${x}$`).join(' | ')} |`;
+const comb = (n, k) => { let x = 1; for (let i = 1; i <= k; i++) x = x * (n - k + i) / i; return Math.round(x); };
+const pgcd = (a, b) => (b ? pgcd(b, a % b) : a);
+const frac = (a, b) => { const d = pgcd(a, b); return { t: `${a / d}/${b / d}`, l: `\\dfrac{${a / d}}{${b / d}}` }; };
+const FI = '\n\n*Donner une fraction irréductible.*';
+const questionnaire = () => {
+    const k = rnd(3, 7), m = pick([2, 3, 4, 5]); if (m ** k > 5000) return questionnaire();
+    const [q, a] = pick([[`Une fiche de surveillance comporte $${k}$ rubriques. Pour chacune, on coche une seule des $${m}$ cases proposées.`, 'fiches remplies différentes'], [`Un code de service est une suite de $${k}$ signes, chacun choisi parmi $${m}$ symboles ; les répétitions sont permises.`, 'codes différents'], [`On note dans l'ordre l'évolution de $${k}$ patients distincts, chacun étant classé dans une des $${m}$ catégories prévues.`, 'relevés différents']]);
+    return ex('Nombre de résultats possibles', 'Appliquer le principe multiplicatif', `${q}\n\n**Combien y a-t-il de ${a} ?**`, m ** k,
+      `Combien de choix y a-t-il à chaque étape ?`, `Les choix se répètent $${k}$ fois : on multiplie, on n'additionne pas.`,
+      `Il y a $${m}$ choix à chacune des $${k}$ étapes : $${Array(k).fill(m).join(' \\times ')} = ${m}^{${k}} = ${nb(m ** k)}$.\n\n$${k} \\times ${m} = ${k * m}$ compterait les cases, pas les résultats. $${k}^{${m}}$ inverserait le rôle des étapes et des choix.`, { placeholder: 'Un entier' });
+  };
+const tabCond = () => {
+    let a, b, c, d, q, num, den; do { [a, b, c, d] = [rnd(2, 18) * 5, rnd(2, 18) * 5, rnd(2, 18) * 5, rnd(2, 18) * 5]; q = rnd(0, 3); [num, den] = [[a, a + b], [a, a + c], [d, b + d], [c, c + d]][q]; } while (arr(num / den, 2) !== G.roundNum(num / den, 8) || num / den === 0.5);
+    const [E, F, L1, L2, C1, C2] = pick([['F', 'B', 'Fumeurs', 'Non-fumeurs', 'BPCO', 'Pas de BPCO'], ['V', 'G', 'Vaccinés', 'Non vaccinés', 'Grippe', 'Pas de grippe'], ['D', 'R', 'Diabétiques', 'Non diabétiques', 'Rétinopathie', 'Pas de rétinopathie']]);
+    const not = [`P(${F} \\mid ${E})`, `P(${E} \\mid ${F})`, `P(\\bar{${E}} \\mid \\bar{${F}})`, `P(${F} \\mid \\bar{${E}})`][q];
+    return ex('Lire la barre du conditionnement', 'Calculer une probabilité conditionnelle sur un tableau', `On choisit au hasard l'une des $${a + b + c + d}$ personnes d'une enquête.\n\n| | ${C1} | ${C2} |\n| --- | --- | --- |\n| ${L1} | $${a}$ | $${b}$ |\n| ${L2} | $${c}$ | $${d}$ |\n\n$${E}$ : « elle est dans la ligne ${L1} » ; $${F}$ : « elle est dans la colonne ${C1} ».\n\n**Calcule $${not}$.**\n\n*Répondre par un nombre décimal.*`, num / den,
+      'Ce qui est écrit après la barre est la condition : elle fixe le groupe dans lequel on se place.', 'Le dénominateur est l\'effectif de la condition, pas l\'effectif total.',
+      `La condition désigne $${den}$ personnes. Parmi elles, $${num}$ conviennent.\n\n$${not} = \\dfrac{${num}}{${den}} = ${nb(num / den)}$.\n\nEn inversant la condition, on obtiendrait un autre nombre : $P(A \\mid B)$ et $P(B \\mid A)$ sont en général différentes.`, { placeholder: 'Un nombre décimal' });
+  };
+const niLunNiLautre = () => {
+    let a, b, i; do { a = 5 * rnd(3, 12); b = 5 * rnd(2, 10); i = rnd(2, Math.min(a, b) - 1); } while (a + b - i > 92 || a === b || arr(a * b / 100, 4) === i);
+    const [A, B] = pick([['ont une hypertension', 'ont un diabète'], ['prennent un traitement au long cours', 'ont une allergie connue'], ['toussent', 'ont de la fièvre']]), inv = Math.random() < 0.4, n = 100 - (a + b - i);
+    return inv ? ex('Les deux à la fois', 'Exploiter la formule de la réunion', `Dans un service, $${a}$ % des patients ${A}, $${b}$ % ${B} et $${n}$ % ne présentent ni l'un ni l'autre.\n\n**Quel pourcentage de patients présente les deux à la fois ?**`, i,
+      'Quel pourcentage présente au moins un des deux ?', '$P(A \\cap B) = P(A) + P(B) - P(A \\cup B)$.', `Au moins un des deux : $100 - ${n} = ${100 - n}$ %.\n\nLes deux : $${a} + ${b} - ${100 - n} = ${i}$ %.\n\nMultiplier $${nb(a / 100)}$ par $${nb(b / 100)}$ supposerait les deux événements indépendants : rien ne le dit ici.`)
+      : ex('Ni l\'un ni l\'autre', 'Utiliser la réunion et l\'événement contraire', `Dans un service, $${a}$ % des patients ${A}, $${b}$ % ${B} et $${i}$ % présentent les deux.\n\n**Quel pourcentage de patients ne présente ni l'un ni l'autre ?**`, n,
+        'Le contraire de « ni l\'un ni l\'autre » est « au moins un des deux ».', '$P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$ ; prends ensuite le complément à $100$ %.', `Au moins un : $${a} + ${b} - ${i} = ${a + b - i}$ %.\n\nNi l'un ni l'autre : $100 - ${a + b - i} = ${n}$ %.\n\nSans retrancher $${i}$ %, on compterait deux fois les patients qui présentent les deux.`);
+  };
+const jugerCroise = () => {
+    let a, b, c, d, N; do { [a, b, c, d] = [10 * rnd(1, 9), 10 * rnd(2, 16), 10 * rnd(1, 9), 10 * rnd(2, 16)]; N = a + b + c + d; } while (!clair(a / (a + b), 2) || !clair(a / (a + c), 2) || !clair((a + b + c) / N, 2) || !clair(a / N, 2) || arr(a / (a + b), 2) === arr(a / (a + c), 2) || a * N === (a + b) * (a + c));
+    const d2 = (x) => arr(x, 2);
+    return juger('Tableau croisé : juger des probabilités', 'Lire un tableau croisé', `On choisit au hasard l'un des $${N}$ patients d'un registre. $F$ : « il fume » ; $M$ : « il a une maladie respiratoire ». Calculatrice utile.\n\n| | $M$ | $\\bar{M}$ |\n| --- | --- | --- |\n| $F$ | $${a}$ | $${b}$ |\n| $\\bar{F}$ | $${c}$ | $${d}$ |`,
+      () => [
+        C((y) => `$P(M \\mid F) \\approx ${y}$`, d2(a / (a + b)), [d2(a / (a + c)), d2(a / N)], `$\\dfrac{${a}}{${a + b}} ${eg(a / (a + b), 2)}$ : on divise par le nombre de fumeurs.`),
+        C((y) => `$P(F \\mid M) \\approx ${y}$`, d2(a / (a + c)), [d2(a / (a + b)), d2(c / (a + c))], `$\\dfrac{${a}}{${a + c}} ${eg(a / (a + c), 2)}$ : on divise par le nombre de malades.`),
+        C((y) => `$P(F \\cup M) \\approx ${y}$`, d2((a + b + c) / N), [d2((2 * a + b + c) / N), d2(a / N)], `$\\dfrac{${a} + ${b} + ${c}}{${N}} ${eg((a + b + c) / N, 2)}$ : on compte une seule fois les patients qui ont les deux.`),
+        P('$F$ et $M$ sont indépendants.', false, `$P(M \\mid F) = \\dfrac{${a}}{${a + b}}$ et $P(M) = \\dfrac{${a + c}}{${N}}$ sont différentes.`),
+        P('La maladie est plus fréquente chez les fumeurs que chez les non-fumeurs.', a / (a + b) > c / (c + d), `$\\dfrac{${a}}{${a + b}} ${eg(a / (a + b), 2)}$ contre $\\dfrac{${c}}{${c + d}} ${eg(c / (c + d), 2)}$.`),
+        P('$F$ et $M$ sont incompatibles.', false, `$${a}$ patients présentent les deux à la fois.`)
+      ], 'Pour chaque proposition, écris d\'abord le dénominateur.', '$P(A \\mid B) = \\dfrac{P(A \\cap B)}{P(B)}$ ; indépendance : $P(A \\mid B) = P(A)$.', 4);
+  };
+const troisServices = () => {
+    let p, t, v; do { p = pick([[50, 30, 20], [40, 35, 25], [60, 25, 15], [45, 35, 20], [50, 40, 10]]); t = [rnd(1, 9), rnd(2, 15), rnd(4, 20)]; v = (p[0] * t[0] + p[1] * t[1] + p[2] * t[2]) / 100; } while (new Set(t).size < 3 || arr(v, 2) !== G.roundNum(v, 8));
+    const noms = pick([['médecine', 'chirurgie', 'réanimation'], ['cardiologie', 'pneumologie', 'gériatrie']]);
+    return ex('Risque moyen sur trois services', 'Appliquer la formule des probabilités totales', `Un hôpital reçoit $${p[0]}$ % de ses patients en ${noms[0]}, $${p[1]}$ % en ${noms[1]} et $${p[2]}$ % en ${noms[2]}. Le taux d'infection y est respectivement de $${t[0]}$ %, $${t[1]}$ % et $${t[2]}$ %.\n\n**Quel pourcentage de l'ensemble des patients contracte une infection ?**\n\n*Donner la valeur exacte.*`, v,
+      'Les trois services n\'accueillent pas le même nombre de patients.', 'Pondère chaque taux par la part des patients du service, puis additionne.',
+      `$${p.map((x, i) => `${nb(x / 100)} \\times ${t[i]}`).join(' + ')} = ${p.map((x, i) => nb(x * t[i] / 100)).join(' + ')} = ${nb(v)}$ %.\n\nLa moyenne simple des trois taux, $${nb(arr((t[0] + t[1] + t[2]) / 3, 2))}$ % environ, ne tiendrait pas compte de la taille des services.`);
+  };
+const comite = () => {
+    const a = rnd(4, 9), b = rnd(3, 8), k = rnd(3, 5), i = rnd(1, k - 1);
+    if (i > a || k - i > b) return comite();
+    const [x, y, z] = pick([['médecins', 'infirmiers', 'une équipe d\'astreinte'], ['femmes', 'hommes', 'un comité d\'éthique'], ['patients traités', 'patients sous placebo', 'un échantillon à examiner']]);
+    return ex('Composer un groupe avec une contrainte', 'Combiner deux choix', `On choisit ${z} de $${k}$ personnes parmi $${a}$ ${x} et $${b}$ ${y}. L'ordre ne compte pas.\n\n**Combien de groupes comportent exactement $${i}$ ${x} ?**`, comb(a, i) * comb(b, k - i),
+      `Choisis d'abord les ${x}, puis complète.`, `$\\dbinom{${a}}{${i}}$ choix pour les ${x}, et $\\dbinom{${b}}{${k - i}}$ pour les ${y} : on multiplie.`,
+      `$${i}$ parmi $${a}$ : $\\dbinom{${a}}{${i}} = ${comb(a, i)}$. $${k - i}$ parmi $${b}$ : $\\dbinom{${b}}{${k - i}} = ${comb(b, k - i)}$.\n\n$${comb(a, i)} \\times ${comb(b, k - i)} = ${nb(comb(a, i) * comb(b, k - i))}$ groupes.\n\nOn multiplie, car chaque choix de la première partie se combine avec chaque choix de la seconde.`, { placeholder: 'Un entier' });
+  };
+const jugerBayes = () => {
+    let p, a, b, t, v; do { p = pick([10, 20, 25, 30, 40]) / 100; a = pick([5, 10, 15, 20]) / 100; b = pick([25, 30, 40, 50, 60]) / 100; t = p * a + (1 - p) * b; v = p * a / t; } while (!clair(v, 2) || !clair((1 - p) * b / t, 2) || !clair(1 - v, 2));
+    const T = arr(t, 6), pc = (x) => nb(arr(x * 100, 4));
+    return juger('Vaccin et maladie : juger des probabilités', 'Exploiter un arbre pondéré', `Dans une population, $${pc(p)}$ % des personnes sont vaccinées ($V$). La maladie ($M$) touche $${pc(a)}$ % des vaccinés et $${pc(b)}$ % des non-vaccinés. Calculatrice utile.`,
+      () => [
+        C((y) => `$P(V \\cap M) = ${y}$`, arr(p * a, 6), [a, arr(p + a, 6)], `$${nb(p)} \\times ${nb(a)} = ${nb(arr(p * a, 6))}$.`),
+        C((y) => `$P(M) = ${y}$`, T, [arr(a + b, 6), arr((a + b) / 2, 6)], `$${nb(p)} \\times ${nb(a)} + ${nb(1 - p)} \\times ${nb(b)} = ${nb(T)}$.`),
+        C((y) => `$P(V \\mid M) \\approx ${y}$`, arr(v, 2), [a, arr((1 - p) * b / t, 2)], `$\\dfrac{${nb(arr(p * a, 6))}}{${nb(T)}} \\approx ${nb(arr(v, 2))}$.`),
+        C((y) => `Le risque de maladie est divisé par $${y}$ chez les vaccinés.`, arr(b / a, 2), [arr((1 - p) * b / (p * a), 2), arr(1 / p, 2)], `$\\dfrac{${nb(b)}}{${nb(a)}} = ${nb(arr(b / a, 2))}$ : on compare les deux risques, pas les nombres de malades.`),
+        P('$P(M \\mid V)$ et $P(V \\mid M)$ désignent la même probabilité.', false, 'La première est un risque chez les vaccinés ; la seconde, la part des vaccinés parmi les malades.'),
+        P('Si toute la population était vaccinée, tous les malades seraient vaccinés : cela ne prouverait pas que le vaccin est inutile.', true, 'La part des vaccinés parmi les malades dépend de la couverture vaccinale, pas seulement de l\'efficacité.')
+      ].filter((x) => !/divisé par/.test(x.t) || arr(b / a, 2) === G.roundNum(b / a, 8)), 'Dessine l\'arbre : vacciné ou non, puis malade ou non.', 'Probabilités totales pour $P(M)$, puis $P(V \\mid M) = \\dfrac{P(V \\cap M)}{P(M)}$.');
+  };
+const ordreInversion = () => {
+    const p = pick([0.1, 0.2, 0.3, 0.4]), a = pick([0.5, 0.6, 0.8]), b = pick([0.05, 0.1, 0.2]), x = arr(p * a, 6), t = arr(x + (1 - p) * b, 6);
+    if (Math.random() < 0.5) return G._orderQuestion({
+      titre: 'Démontrer la formule de Bayes', competence: 'Ordonner une démonstration', sujet: 'On suppose $P(A) > 0$, $P(\\bar{A}) > 0$ et $P(B) > 0$. On veut exprimer $P(A \\mid B)$ à l\'aide de $P(B \\mid A)$, $P(B \\mid \\bar{A})$ et $P(A)$.',
+      etapes: ['Par définition, $P(A \\mid B) = \\dfrac{P(A \\cap B)}{P(B)}$.', 'La même définition, appliquée à $P(B \\mid A)$, permet de transformer le numérateur : $P(A \\cap B) = P(B \\mid A)\\,P(A)$.', 'Le numérateur étant transformé, on passe au dénominateur : on découpe $B$ selon $A$ et $\\bar{A}$ : $P(B) = P(A \\cap B) + P(\\bar{A} \\cap B)$.', 'On écrit ces deux termes comme des produits : $P(B) = P(B \\mid A)\\,P(A) + P(B \\mid \\bar{A})\\,P(\\bar{A})$.', 'On remplace le numérateur et le dénominateur : $P(A \\mid B) = \\dfrac{P(B \\mid A)\\,P(A)}{P(B \\mid A)\\,P(A) + P(B \\mid \\bar{A})\\,P(\\bar{A})}$.'],
+      retenir: 'Le numérateur est l\'un des deux termes du dénominateur.', indice: 'On part de la définition ; on traite le numérateur, puis le dénominateur en deux temps.'
+    });
+    return G._orderQuestion({
+      titre: 'Rédiger une inversion de conditionnement', competence: 'Ordonner un raisonnement', sujet: `$${nb(p * 100)}$ % des patients d'un service sont porteurs d'une bactérie ($B$). La fièvre ($F$) touche $${nb(a * 100)}$ % des porteurs et $${nb(b * 100)}$ % des non-porteurs. Un patient a de la fièvre : on cherche la probabilité qu'il soit porteur.`,
+      etapes: [`On traduit les données : $P(B) = ${nb(p)}$, $P(F \\mid B) = ${nb(a)}$ et $P(F \\mid \\bar{B}) = ${nb(b)}$.`, `On calcule la probabilité de chaque chemin qui mène à $F$ : $P(B \\cap F) = ${nb(x)}$ et $P(\\bar{B} \\cap F) = ${nb(arr(t - x, 6))}$.`, `On les additionne pour obtenir la probabilité de la fièvre : $P(F) = ${nb(t)}$.`, `On divise le chemin des porteurs par ce total : $P(B \\mid F) = \\dfrac{${nb(x)}}{${nb(t)}} \\approx ${nb(arr(x / t, 2))}$.`, `On compare à $P(B) = ${nb(p)}$ : la fièvre rend le portage plus probable.`],
+      retenir: 'Le résultat remplace la probabilité de départ une fois l\'information connue.', indice: 'La comparaison avec la probabilité de départ se fait à la fin.'
+    });
+  };
+const chaineInversion = () => {
+    let N, p, a, b, m, v; do { N = 1000; p = pick([10, 20, 30, 40]); a = pick([10, 20, 30, 50, 60]); b = pick([5, 10, 15, 20, 40]); m = 10 * p; v = m * a / 100 / (m * a / 100 + (N - m) * b / 100); } while (a === b || (N - m) * b % 100 || !clair(v, 2) || !clair(m * a / 100 / m, 2) || !clair(m * a / 100 / N, 2));
+    const x = m * a / 100, y = (N - m) * b / 100;
+    return travail({
+      sujet: 'inverser un conditionnement', corriger: Math.random() < 0.5 && '**Quelle est la bonne probabilité, arrondie au centième ?**',
+      intro: `Sur $1\\,000$ patients, $${p}$ % ont un diabète. Une infection urinaire touche $${a}$ % des diabétiques et $${b}$ % des autres. On cherche la probabilité qu'un patient **qui a une infection** soit diabétique.`,
+      etapes: [
+        { juste: () => x, dire: () => `diabétiques avec une infection : $${nb(a / 100)} \\times ${m} = ${x}$` },
+        { juste: () => y, faux: () => b * 10, dire: (w, f) => (f ? `autres patients avec une infection : $${nb(b / 100)} \\times 1\\,000 = ${w[1]}$` : `autres patients avec une infection : $${nb(b / 100)} \\times ${N - m} = ${w[1]}$`), pourquoi: `$${b}$ % s'applique aux patients **non diabétiques** : ils sont $${N - m}$, et non $1\\,000$.` },
+        { juste: (w) => w[0] + w[1], faux: () => m, dire: (w, f) => (f ? `on divise par le nombre de diabétiques : $${w[2]}$` : `total des infections : $${w[0]} + ${w[1]} = ${w[2]}$`), pourquoi: 'On sait que le patient a une infection : on se place parmi **toutes les infections**, pas parmi les diabétiques.' },
+        { juste: (w) => arr(w[0] / w[2], 2), dire: (w) => `probabilité cherchée : $${w[0]} \\div ${w[2]} ${eg(w[0] / w[2], 2)}$` }
+      ],
+      indice: 'Quel est le groupe désigné par « qui a une infection » ?', indice2: '$P(D \\mid I) = \\dfrac{\\text{diabétiques infectés}}{\\text{total des infectés}}$.',
+      controle: `$P(I \\mid D) = ${nb(a / 100)}$, une autre question, donne un autre nombre.`
+    });
+  };
+const conseilGen = () => {
+    const n = pick([10, 15, 20, 25, 30, 40, 50]), f = frac(2, 3 * n * 4), cas = Math.random() < 0.6;
+    if (cas) return ex('Conseil génétique : frère d\'un malade', 'Conditionner par une information clinique', `Une maladie est autosomique récessive. Les deux parents de Léo sont porteurs sains ; Léo a une sœur malade, mais lui est en bonne santé. Sa compagne vient d'une population où une personne sur $${n}$ est porteuse saine.\n\n**Quelle est la probabilité que leur premier enfant soit malade ?**${FI}`, f.t,
+      'Léo n\'est pas malade : parmi les quatre génotypes possibles à sa naissance, lesquels restent ?', 'Un enfant sain de deux porteurs est porteur avec une probabilité de $\\dfrac{2}{3}$, et non $\\dfrac{1}{2}$.',
+      `Génotypes équiprobables à la naissance de Léo : un malade, deux porteurs, un non porteur. Il est sain : il reste trois cas, dont deux porteurs, donc $P(\\text{Léo porteur}) = \\dfrac{2}{3}$.\n\nSa compagne est porteuse avec une probabilité de $\\dfrac{1}{${n}}$. Deux porteurs ont un enfant malade avec une probabilité de $\\dfrac{1}{4}$.\n\n$\\dfrac{2}{3} \\times \\dfrac{1}{${n}} \\times \\dfrac{1}{4} = ${f.l}$.`, { placeholder: 'a/b' });
+    const k = rnd(2, 4), g = frac(3 ** k, 4 ** k);
+    return ex('Conseil génétique : aucun enfant malade', 'Répéter une épreuve indépendante', `Deux parents sont porteurs sains d'une maladie autosomique récessive.\n\n**Quelle est la probabilité qu'aucun de leurs $${k}$ enfants ne soit malade ?**${FI}`, g.t,
+      'Pour un enfant, quelle est la probabilité de ne pas être malade ?', 'Les naissances sont indépendantes : on multiplie.',
+      `Un enfant de deux porteurs est malade avec une probabilité de $\\dfrac{1}{4}$, donc sain avec une probabilité de $\\dfrac{3}{4}$.\n\nPour $${k}$ enfants : $\\left(\\dfrac{3}{4}\\right)^{${k}} = ${g.l} ${eg(0.75 ** k, 2)}$.\n\nAvoir déjà un enfant malade ne protège pas les suivants : le risque reste de $\\dfrac{1}{4}$ à chaque naissance.`, { placeholder: 'a/b' });
+  };
+const jugerGenet = () => {
+    const k = rnd(2, 4), v = 1 - 0.75 ** k; if (!clair(v, 2)) return jugerGenet();
+    return juger('Transmission récessive : juger des probabilités', 'Raisonner sur un arbre génétique', `Deux parents en bonne santé sont porteurs sains d'une maladie autosomique récessive. Ils veulent $${k}$ enfants. Les valeurs approchées sont données au centième.`,
+      () => [
+        C((y) => `La probabilité qu'au moins un des $${k}$ enfants soit malade est d'environ $${y}$.`, arr(v, 2), [arr(k / 4, 2), arr(0.25 ** k, 2), arr(1 - v, 2)], `$1 - \\left(\\dfrac{3}{4}\\right)^{${k}} \\approx ${nb(arr(v, 2))}$.`),
+        P('Un enfant en bonne santé de ce couple est porteur sain avec une probabilité de $\\dfrac{2}{3}$.', true, 'Sur les trois génotypes sains équiprobables, deux sont porteurs.'),
+        P('Un enfant en bonne santé de ce couple est porteur sain avec une probabilité de $\\dfrac{1}{2}$.', false, 'C\'est la probabilité à la naissance. Savoir que l\'enfant est sain élimine un cas sur quatre : il reste $\\dfrac{2}{3}$.'),
+        P('Si le premier enfant est malade, le deuxième a moins de risque de l\'être.', false, 'Les naissances sont indépendantes : le risque reste de $\\dfrac{1}{4}$.'),
+        P('Le risque pour un enfant à naître est de $\\dfrac{1}{4}$, que ce soit une fille ou un garçon.', true, 'Le gène est porté par un chromosome non sexuel.'),
+        P('Si un seul des deux parents était porteur, aucun enfant ne pourrait être malade.', true, 'L\'autre parent transmet toujours un allèle normal.'),
+        P('Si un des deux parents était malade et l\'autre porteur sain, le risque serait de $\\dfrac{1}{4}$.', false, 'Le parent malade transmet toujours l\'allèle ; l\'autre, une fois sur deux : le risque serait de $\\dfrac{1}{2}$.')
+      ], 'Écris les quatre combinaisons équiprobables d\'allèles transmis.', 'Deux porteurs : $\\dfrac{1}{4}$ malade, $\\dfrac{1}{2}$ porteur sain, $\\dfrac{1}{4}$ non porteur, à chaque naissance.');
+  };
+const porteurs = () => {
+    const n = pick([20, 25, 30, 40, 50, 60, 100]), v = 2 * (1 / n) * (1 - 1 / n) * 100;
+    if (!clair(v, 1)) return porteurs();
+    return ex('Fréquence des porteurs sains', 'Utiliser un modèle de population', `Une maladie autosomique récessive touche une naissance sur $${nb(n * n)}$. Chaque personne reçoit deux allèles, tirés indépendamment ; on note $q$ la fréquence de l'allèle responsable.\n\n**Quel pourcentage de la population est porteur sain (un seul allèle responsable) ?**${calc(1)}`, arr(v, 1),
+      'Être malade, c\'est recevoir deux fois l\'allèle responsable : que vaut $q^{2}$ ?', 'Porteur sain : l\'allèle vient du père ou de la mère, donc $2q(1 - q)$.',
+      `$q^{2} = \\dfrac{1}{${nb(n * n)}}$, donc $q = \\dfrac{1}{${n}}$.\n\nPorteurs sains : $2q(1 - q) = 2 \\times \\dfrac{1}{${n}} \\times \\dfrac{${n - 1}}{${n}} ${eg(v / 100, 4)}$, soit environ $${nb(arr(v, 1))}$ %.\n\nLa maladie est rare, mais les porteurs sains ne le sont pas : environ une personne sur $${nb(arr(100 / v))}$.`);
+  };
+const merePorteuse = () => {
+    const k = rnd(1, 5), a = pick([[1, 2], [1, 4], [2, 3]]), [u, w] = [a[0], (a[1] - a[0]) * 2 ** k], f = frac(u, u + w);
+    return ex('Une information qui rassure', 'Réviser une probabilité', `Une maladie est portée par le chromosome X. Compte tenu de sa famille, une femme a une probabilité de $\\dfrac{${a[0]}}{${a[1]}}$ d'être porteuse. Si elle l'est, chacun de ses fils est malade avec une probabilité de $\\dfrac{1}{2}$ ; sinon, aucun ne l'est. ${k === 1 ? 'Son fils est' : `Ses $${k}$ fils sont`} en bonne santé.\n\n**Quelle est maintenant la probabilité qu'elle soit porteuse ?**${FI}`, f.t,
+      `Quelle est la probabilité d'observer ${k === 1 ? 'un fils sain' : `$${k}$ fils sains`} si elle est porteuse ? Et si elle ne l'est pas ?`, 'Compare les deux chemins de l\'arbre qui mènent à l\'observation, puis applique la formule de Bayes.',
+      `Porteuse et ${k === 1 ? 'fils sain' : `$${k}$ fils sains`} : $\\dfrac{${a[0]}}{${a[1]}} \\times ${k === 1 ? '\\dfrac{1}{2}' : `\\left(\\dfrac{1}{2}\\right)^{${k}}`} = ${frac(a[0], a[1] * 2 ** k).l}$.\n\nNon porteuse et ${k === 1 ? 'fils sain' : 'fils sains'} : $${frac(a[1] - a[0], a[1]).l}$.\n\n$P(\\text{porteuse} \\mid \\text{observation}) = \\dfrac{${u}/${a[1] * 2 ** k}}{${u}/${a[1] * 2 ** k} + ${w}/${a[1] * 2 ** k}} = ${f.l}$.\n\nChaque fils sain diminue la probabilité, sans jamais l'annuler.`, { placeholder: 'a/b' });
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+'complement_pass-02'(tier) {
+      return tire(tier, { 1: [questionnaire, tabCond, niLunNiLautre], 2: [jugerCroise, troisServices, comite], 3: [jugerBayes, ordreInversion, chaineInversion, chaineInversion, conseilGen], 4: [conseilGen, jugerGenet, porteurs, merePorteuse] });
+    }
+});
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["pass-02"] = "a943a5";

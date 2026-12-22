@@ -374,13 +374,14 @@ _h5_gen5P1(t, fam) {
     }
     if (fam === 'coef_decimal') {
       const k = this.randChoice([1.5, 2.5, 0.5, 1.2, 0.8]), x = R(2, 20) * 2, y = this.randInt(2, 20, [x / 2]) * 2;
+      const [but, base] = k > 1 ? ['farine', 'sucre'] : ['sucre', 'farine'];
       return this._h5_q({
         title: 'Coefficient de proportionnalité décimal',
-        statement: `Dans une recette, la masse de sucre (en g) est proportionnelle à la masse de farine : pour $${x * 10}$ g de farine, il faut $${N(x * 10 * k)}$ g de sucre.\n**Quelle masse de sucre (en g) faut-il pour $${y * 10}$ g de farine ?**`,
+        statement: `Dans une recette, la masse de ${but} (en g) est proportionnelle à la masse de ${base} : pour $${x * 10}$ g de ${base}, il faut $${N(x * 10 * k)}$ g de ${but}.\n**Quelle masse de ${but} (en g) faut-il pour $${y * 10}$ g de ${base} ?**`,
         answer: this._h5_a(y * 10 * k),
-        hint1: 'Calcule le coefficient de proportionnalité (sucre ÷ farine), puis applique-le.',
+        hint1: `Calcule le coefficient de proportionnalité (${but} ÷ ${base}), puis applique-le.`,
         hint2: "**Coefficient de proportionnalité** : quotient d'une grandeur par l'autre ; il peut être un nombre décimal.",
-        solution: `**Étape 1** : coefficient : $${N(x * 10 * k)} \\div ${x * 10} = ${N(k)}$.\n**Étape 2** : $${y * 10} \\times ${N(k)} = ${N(y * 10 * k)}$.\n**Conclusion** : il faut $${N(y * 10 * k)}$ g de sucre.`,
+        solution: `**Étape 1** : coefficient : $${N(x * 10 * k)} \\div ${x * 10} = ${N(k)}$.\n**Étape 2** : $${y * 10} \\times ${N(k)} = ${N(y * 10 * k)}$.\n**Conclusion** : il faut $${N(y * 10 * k)}$ g de ${but}.`,
         _v: { k: '5P1.coef', x: x * 10, sx: x * 10 * k, y: y * 10 }
       });
     }

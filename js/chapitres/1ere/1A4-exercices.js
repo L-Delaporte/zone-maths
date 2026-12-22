@@ -26,7 +26,7 @@ _x1A4mod() {
     const v = Math.round(N0 * q ** n * 100) / 100;
     return this.makeExact('1A4', 3, 'Croissance exponentielle discrète',
       'Modéliser une évolution à taux constant (lien avec les suites géométriques)',
-      `Une population de $${N0}$ individus ${t > 0 ? 'augmente' : 'diminue'} de $${Math.abs(t)}\\,\\%$ par an. On modélise son effectif après $n$ années par $N(n) = ${N0} \\times ${this.dec(q)}^n$. Calculer $N(${n})$ (arrondir au centième).`,
+      `La masse d'une culture de levures, de $${N0}$ mg au départ, ${t > 0 ? 'augmente' : 'diminue'} de $${Math.abs(t)}\\,\\%$ par heure. On modélise cette masse, en mg, après $n$ heures par $N(n) = ${N0} \\times ${this.dec(q)}^n$. Calculer $N(${n})$ (arrondir au centième).`,
       this._xd(v, 2),
       `${t > 0 ? 'Augmenter' : 'Diminuer'} de $${Math.abs(t)}\\,\\%$ revient à multiplier par $${this.dec(q)}$.`,
       `Calcule $${this.dec(q)}^{${n}}$ puis multiplie par $${N0}$.`,
@@ -277,4 +277,4 @@ erreur_1A4() {
     }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1A4"] = "d1ac43";
+(window.MathsChapitres = window.MathsChapitres || {})["1A4"] = "52ebe8";

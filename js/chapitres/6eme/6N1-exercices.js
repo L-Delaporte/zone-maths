@@ -175,7 +175,7 @@ generate6N1(tier = 1, mastery = 0) {
             statement: `Quelle écriture est égale à $${this._6tex(val)}$ ?`,
             hint1: 'Le premier chiffre après la virgule est celui des dixièmes, le deuxième celui des centièmes.',
             hint2: 'Un dixième s\'écrit $\\frac{1}{10}$ et un centième s\'écrit $\\frac{1}{100}$.',
-            solution: `$${this._6tex(val)} = ${u} + \\frac{${d1}}{10} + \\frac{${d2}}{100}$ : ${d1} dixièmes et ${d2} centièmes.`,
+            solution: `$${this._6tex(val)} = ${u} + \\frac{${d1}}{10} + \\frac{${d2}}{100}$ : ${d1} dixième${d1 > 1 ? 's' : ''} et ${d2} centième${d2 > 1 ? 's' : ''}.`,
             _v: { k: '6N1.ecriture', u, d1, d2 }
           });
           return this._6mcq(q, correct, [

@@ -148,7 +148,8 @@
           `$V_1 = \\dfrac{${D(C2)} \\times ${V2}}{${D(C1)}} = ${D(V1)}\\ \\mathrm{mL}$ (facteur de dilution $${f}$).`, inp(V1), 'Saisir le nombre seul, en mL.');
       }
       // Perfusion : débit en gouttes par minute (1 mL = 20 gouttes)
-      const V = pick([250, 500, 1000]), h = pick([2, 4, 5, 8, 10, 12]);
+      // Couples (volume, durée) donnant de 14 à 83 gouttes par minute : un réglage que l'on peut compter
+      const [V, h] = pick([[250, 2], [250, 4], [250, 5], [500, 2], [500, 4], [500, 5], [500, 8], [500, 10], [500, 12], [1000, 4], [1000, 5], [1000, 8], [1000, 10], [1000, 12]]);
       const gm = V * 20 / (h * 60);
       const ans = Math.round(gm);
       return Q(id, t, 'Débit de perfusion', 'Calculer un débit de perfusion',
@@ -435,7 +436,9 @@
       const n = pick([5, 6, 8]);
       const m = pick([4, 5, 6, 10, 12]);
       // série d'écarts symétriques : moyenne entière, variance exacte
-      const half = Array.from({ length: n / 2 | 0 }, () => R(1, 4));
+      // n = 6 : somme des carrés des trois écarts multiple de 3, pour une variance décimale exacte
+      let half;
+      do { half = Array.from({ length: n / 2 | 0 }, () => R(1, 4)); } while (n === 6 && half.reduce((s, x) => s + x * x, 0) % 3);
       let devs = half.concat(half.map((x) => -x));
       if (n % 2) devs.push(0);
       devs = U.shuffleArray(devs);
@@ -489,7 +492,7 @@
         `$${D(v, 4)}$`, [`$${D(v * n / (n - 1), 4)}$`, `$${D(Math.sqrt(v), 4)}$`, `$${D(v * n, 4)}$`],
         'Calculer chaque écart $x_i - \\bar x$, puis la moyenne de leurs carrés.',
         `Écarts : $${devs.join(' ; ')}$ ; somme des carrés : $${devs.reduce((s, d) => s + d * d, 0)}$.`,
-        `$V = \\dfrac{${devs.reduce((s, d) => s + d * d, 0)}}{${n}} = ${D(v, 4)}$ (jours$^2$). Attention : l'estimateur sans biais divise par $n - 1$.`, inp(v, 4));
+        `Écarts à la moyenne : $${devs.join(' ; ')}$. Leurs carrés : $${devs.map((d) => d * d).join(' ; ')}$, de somme $${devs.reduce((s, d) => s + d * d, 0)}$. Donc $V = \\dfrac{${devs.reduce((s, d) => s + d * d, 0)}}{${n}} = ${D(v, 4)}$ (en jours$^2$). Attention : pour estimer la variance d'une population, on divise par $n - 1$ et non par $n$.`, inp(v, 4));
     },
 
     'pass-03'(t, id) {
@@ -706,12 +709,12 @@
       const half = 1.96 * Math.sqrt(f * (1 - f) / n);
       const fam06 = t <= 2 ? pick(['prop', 'esm', 'icm']) : 'demi';
       if (fam06 === 'esm' || fam06 === 'icm') {
-        // Moyenne, grand échantillon : erreur standard s / √n décimale exacte
+        // Moyenne, grand échantillon : écart type réaliste pour la grandeur, erreur standard s / √n exacte au dixième
+        const [lab, unit, base, sMin, sMax] = pick([['la glycémie à jeun', 'mg/dL', 95, 8, 15], ['la pression artérielle systolique', 'mmHg', 128, 12, 20], ['le cholestérol total', 'mg/dL', 190, 30, 40], ['la fréquence cardiaque au repos', 'bpm', 70, 8, 12]]);
         let nm, es, s;
         do {
-          nm = pick([36, 49, 64, 100, 144, 400]); es = pick([0.5, 1, 1.5, 2, 2.5]); s = rd(es * Math.sqrt(nm));
-        } while (!Number.isInteger(s));
-        const [lab, unit, base] = pick([['la glycémie à jeun', 'mg/dL', 95], ['la pression artérielle systolique', 'mmHg', 128], ['le cholestérol total', 'mg/dL', 190], ['la fréquence cardiaque au repos', 'bpm', 70]]);
+          nm = pick([36, 49, 64, 100, 144, 400]); s = R(sMin, sMax); es = rd(s / Math.sqrt(nm));
+        } while (!Number.isInteger(rd(10 * es)));
         const xb = base + R(-6, 6);
         const rn = Math.sqrt(nm);
         if (fam06 === 'esm') {
@@ -742,7 +745,8 @@
         const ans = rd(f2 + sgn * hw, 6);
         const op = lower ? '-' : '+';
         const cond = `Conditions vérifiées : $nf = ${D(n2 * f2)}$ et $n(1 - f) = ${D(n2 * (1 - f2))}$ sont au moins égaux à $5$.`;
-        const formule = `\\left[f - 1{,}96\\sqrt{\\dfrac{f(1-f)}{n}}\\,;\\,f + 1{,}96\\sqrt{\\dfrac{f(1-f)}{n}}\\right]`;
+        // En deux formules courtes : une seule dépassait la largeur d'un téléphone
+        const formule = '\\left[f - 1{,}96\\,ES\\,;\\,f + 1{,}96\\,ES\\right]$ avec $ES = \\sqrt{\\dfrac{f(1-f)}{n}}';
         if (t === 1) {
           return Q(id, t, 'Borne d\'un intervalle de confiance', 'Calculer un intervalle de confiance asymptotique d\'une proportion',
             `Dans un échantillon de $${NB(n2)}$ patients, la fréquence observée de guérison est $f = ${D(f2)}$ et l'erreur standard vaut $\\sqrt{\\dfrac{f(1-f)}{n}} = ${D(se, 6)}$. Calculer la borne ${lower ? 'inférieure' : 'supérieure'} de l'intervalle de confiance à $95\\,\\%$ de la proportion, $${formule}$, arrondie au millième.`,
@@ -936,11 +940,11 @@
           ? `La masse d'un prélèvement est obtenue par différence de deux pesées : $m = m_1 - m_2$, avec $m_1 = ${D(m1)} \\pm ${D(d1)}\\ \\mathrm{g}$ (flacon plein) et $m_2 = ${D(m2)} \\pm ${D(d2)}\\ \\mathrm{g}$ (flacon vide).`
           : `Un volume total est obtenu en ajoutant deux volumes mesurés : $V = V_1 + V_2$, avec $V_1 = ${D(m1)} \\pm ${D(d1)}\\ \\mathrm{mL}$ et $V_2 = ${D(m2)} \\pm ${D(d2)}\\ \\mathrm{mL}$.`;
         return Q(id, t, diff ? 'Incertitude sur une différence' : 'Incertitude sur une somme', 'Propager des incertitudes absolues (somme, différence)',
-          `${enonce} Quelle est l'incertitude absolue sur $${diff ? 'm' : 'V'}$, en $\\mathrm{${diff ? 'g' : 'mL'}}$ ?`,
+          `${enonce} Les nombres qui suivent $\\pm$ sont des écarts maximaux. Quel est l'écart maximal (incertitude maximale) sur $${diff ? 'm' : 'V'}$, en $\\mathrm{${diff ? 'g' : 'mL'}}$ ?`,
           `$${D(ans)}$`, distinct(ans, [rd(Math.abs(d1 - d2)), rd(Math.sqrt(d1 * d1 + d2 * d2), 3), rd(d1 * d2, 3), rd(Math.max(d1, d2))]).slice(0, 3).map((v) => `$${D(v)}$`),
-          'Pour une somme ou une différence, ce sont les incertitudes **absolues** qui s\'ajoutent : $\\Delta(x \\pm y) = \\Delta x + \\Delta y$.',
+          'Dans le cas le plus défavorable, les deux écarts vont dans le même sens : les incertitudes maximales **absolues** s\'ajoutent, $\\Delta(x \\pm y) = \\Delta x + \\Delta y$.',
           `${diff ? 'Même pour une différence, on ajoute' : 'On ajoute'} : $\\Delta ${diff ? 'm' : 'V'} = ${D(d1)} + ${D(d2)}$.`,
-          `$\\Delta ${diff ? 'm' : 'V'} = ${D(d1)} + ${D(d2)} = ${D(ans)}\\ \\mathrm{${diff ? 'g' : 'mL'}}$${diff ? ' : une différence ne réduit pas l\'incertitude' : ''}.`, inp(ans), `Saisir le nombre seul, en ${diff ? 'g' : 'mL'}.`);
+          `Au pire, les deux écarts s'ajoutent : $\\Delta ${diff ? 'm' : 'V'} = ${D(d1)} + ${D(d2)} = ${D(ans)}\\ \\mathrm{${diff ? 'g' : 'mL'}}$${diff ? ' ; une différence ne réduit pas l\'incertitude' : ''}. La formule $\\sqrt{${D(d1)}^2 + ${D(d2)}^2}$ sert à composer des incertitudes-types, pas des écarts maximaux.`, inp(ans), `Saisir le nombre seul, en ${diff ? 'g' : 'mL'}.`);
       }
       if (k === 3) {
         // Produit de puissances : les incertitudes relatives s'ajoutent, pondérées par la valeur absolue des exposants
@@ -948,13 +952,13 @@
           ['Le débit sanguin dans un vaisseau suit la loi de Poiseuille', 'Q = k\\,\\dfrac{r^4}{L}', 4, 'r', 1, 'L'],
           ['Le volume d\'une cellule sphérique vaut', 'V = \\dfrac{4}{3}\\pi r^3', 3, 'r', 0, ''],
           ['Le volume d\'un segment de vaisseau cylindrique vaut', 'V = \\pi r^2 h', 2, 'r', 1, 'h'],
-          ['L\'énergie cinétique d\'un patient sur un tapis de course vaut', 'E = \\dfrac{1}{2} m v^2', 2, 'v', 1, 'm'],
+          ['L\'énergie cinétique d\'un coureur sur piste vaut', 'E = \\dfrac{1}{2} m v^2', 2, 'v', 1, 'm'],
           ['L\'aire d\'une section de vaisseau vaut', 'S = \\pi r^2', 2, 'r', 0, '']]);
         const r1 = pick([0.5, 1, 1.5, 2, 2.5]), r2 = ex2 ? pick([1, 2, 3]) : 0;
         const ans = rd(ex1 * r1 + ex2 * r2);
         const donnees = `$${v1}$ est mesuré à $${D(r1)}\\,\\%$ près${ex2 ? ` et $${v2}$ à $${D(r2)}\\,\\%$ près` : ''}`;
         return Q(id, t, 'Incertitude et puissance', 'Propager des incertitudes relatives avec une puissance',
-          `${lab} $${formule}$ (constantes connues exactement). ${donnees.charAt(0).toUpperCase() + donnees.slice(1)}. Quelle est, au premier ordre, l'incertitude relative sur $${formule.split(' ')[0]}$, en $\\%$ ?`,
+          `${lab} $${formule}$ (constantes connues exactement). ${donnees.charAt(0).toUpperCase() + donnees.slice(1)}. Quelle est, au premier ordre, l'incertitude relative maximale (majorant) sur $${formule.split(' ')[0]}$, en $\\%$ ?`,
           `$${D(ans)}$`, distinct(ans, [rd(r1 + r2), rd(r1 ** ex1 + r2, 3), rd(ex1 * (r1 + r2)), rd(Math.abs(ex1 * r1 - r2))]).slice(0, 3).map((v) => `$${D(v)}$`),
           'Différentielle logarithmique : pour $f = k\\,x^a y^b$, $\\dfrac{\\Delta f}{f} = |a|\\dfrac{\\Delta x}{x} + |b|\\dfrac{\\Delta y}{y}$.',
           `L'exposant $${ex1}$ multiplie l'incertitude relative sur $${v1}$ : $${ex1} \\times ${D(r1)}\\,\\%$.`,
@@ -965,17 +969,17 @@
         const quot = Math.random() < 0.5;
         const ans = rd(r1 + r2);
         return Q(id, t, 'Incertitude relative', 'Propager des incertitudes relatives (produit, quotient)',
-          `Une grandeur est calculée par $G = ${quot ? '\\dfrac{a}{b}' : 'a \\times b'}$. Les incertitudes relatives valent $${D(r1)}\\,\\%$ sur $a$ et $${D(r2)}\\,\\%$ sur $b$. Quelle est, au premier ordre, l'incertitude relative sur $G$, en $\\%$ ?`,
+          `Une grandeur est calculée par $G = ${quot ? '\\dfrac{a}{b}' : 'a \\times b'}$. Les incertitudes relatives valent $${D(r1)}\\,\\%$ sur $a$ et $${D(r2)}\\,\\%$ sur $b$ (écarts maximaux). Quelle est, au premier ordre, l'incertitude relative maximale (majorant) sur $G$, en $\\%$ ?`,
           `$${D(ans)}$`, [`$${D(Math.abs(r1 - r2)) === D(ans) ? D(ans + 1) : D(Math.abs(r1 - r2))}$`, `$${D(r1 * r2)}$`, `$${D(Math.sqrt(r1 * r1 + r2 * r2), 2)}$`],
           'Différentielle logarithmique : $\\dfrac{\\mathrm{d}G}{G} = \\dfrac{\\mathrm{d}a}{a} ' + (quot ? '-' : '+') + ' \\dfrac{\\mathrm{d}b}{b}$.',
-          'Au premier ordre, les incertitudes relatives s\'additionnent, pour un produit comme pour un quotient.',
+          'Au premier ordre et dans le cas le plus défavorable, les incertitudes relatives s\'additionnent, pour un produit comme pour un quotient.',
           `$\\dfrac{\\Delta G}{G} = ${D(r1)}\\,\\% + ${D(r2)}\\,\\% = ${D(ans)}\\,\\%$.`, inp(ans), 'Saisir le pourcentage sans le symbole %.');
       }
       // IMC = m / h^2
       const rm = pick([0.5, 1, 2]), rh = pick([0.5, 1, 1.5]);
       const ans = rd(rm + 2 * rh);
       return Q(id, t, 'Incertitude sur l\'IMC', 'Propager des incertitudes relatives avec une puissance',
-        `L'indice de masse corporelle vaut $\\mathrm{IMC} = \\dfrac{m}{h^2}$. La masse est mesurée à $${D(rm)}\\,\\%$ près et la taille à $${D(rh)}\\,\\%$ près. Quelle est, au premier ordre, l'incertitude relative sur l'IMC, en $\\%$ ?`,
+        `L'indice de masse corporelle vaut $\\mathrm{IMC} = \\dfrac{m}{h^2}$. La masse est mesurée à $${D(rm)}\\,\\%$ près et la taille à $${D(rh)}\\,\\%$ près. Quelle est, au premier ordre, l'incertitude relative maximale (majorant) sur l'IMC, en $\\%$ ?`,
         `$${D(ans)}$`, [`$${D(rm + rh)}$`, `$${D(rm + rh * rh)}$`, `$${D(Math.abs(rm - 2 * rh)) === D(ans) ? D(ans + 0.5) : D(Math.abs(rm - 2 * rh))}$`],
         '$\\ln(\\mathrm{IMC}) = \\ln m - 2\\ln h$.',
         'L\'exposant $2$ multiplie l\'incertitude relative sur $h$.',
@@ -1572,10 +1576,14 @@
     // dérivées de ln et croissances comparées : hors cours ; intérêts composés : contexte sans lien avec la santé
     'sante-05': /[Dd]érivée|dérivé|Croissances comparées|intérêts composés|[Pp]lacement/,
     'sante-07': /abonnés|arbres|Somme géométrique en situation|Comparer deux évolutions/,
-    'sante-09': /dé équilibré|pièce|[Uu]rne|QCM|€|jeu /,
+    'sante-08': /[Uu]rne|dé équilibré|[Uu]sine|machines|magasin|lycée|élèves|spectateurs|clients|€/,
+    'sante-09': /dé équilibré|pièce|[Uu]rne|QCM|€|jeu |[Uu]sine|tireur|vente|[Rr]oue |colis/,
+    'sante-10': /\.csv|athlètes|piste de ski|guichet|spectateurs|salariés|livreurs|livres|notes|la note|Quelle note|noté sur|élèves|machines|villes|colis|judo|sport|lycée|étiquette|pointure/,
     // intégration par parties : absente du cours sante-11
     'sante-11': /par parties/,
-    'pass-02': /cartes|la main|restaurant|élèves|jetons|alphabet|anagramme|chaises|livres|identifiant|cadenas|QCM|dé équilibré|[Uu]rne|course|jury|association|filles|polygone|pièce|boules|entiers naturels|menu/,
+    'pass-01': /\.csv|athlètes|piste de ski|guichet|spectateurs|salariés|livreurs|livres|notes|la note|Quelle note|noté sur|élèves|machines|villes|colis|judo|sport|lycée|étiquette|pointure/,
+    'pass-04': /dé équilibré|pièce|[Uu]rne|QCM|€|jeu |[Uu]sine|tireur|vente|[Rr]oue |colis/,
+    'pass-02': /[Uu]sine|machines|magasin|lycée|spectateurs|clients|cartes|la main|restaurant|élèves|jetons|alphabet|anagramme|chaises|livres|identifiant|cadenas|QCM|dé équilibré|[Uu]rne|course|jury|association|filles|polygone|pièce|boules|entiers naturels|menu/,
     'pass-09': /intérêts composés|[Pp]lacement/
   };
   const LYC_ONLY = { 'sante-06': { '1A4': /[Dd]érivée|dérivé|Étude d'une fonction|[Ee]xtremum/ } };

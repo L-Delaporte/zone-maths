@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/vetoGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/vetoGenerators.js, js/complementsVeto.js, js/complementsVetoB.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL2_CAL(tier) {
     const more = this._L23_more('L2CAL', tier);
@@ -115,7 +115,8 @@ _L2CAL_dxy() {
       'Calculer une dérivée partielle d\'ordre 2',
       `Soit $f(x, y) = ${f}$. Calculer $\\frac{\\partial^2 f}{\\partial x \\partial y}(${x0}, ${y0})$.`,
       `$\\frac{\\partial^2 f}{\\partial x \\partial y}(${x0}, ${y0}) = ${ans}$`,
-      [a * p * x0 ** (p - 1) * y0 ** q, a * q * x0 ** p * y0 ** (q - 1), ans + 2 * b, -ans].map((x) => `$\\frac{\\partial^2 f}{\\partial x \\partial y}(${x0}, ${y0}) = ${x}$`),
+      [a * p * (p - 1) * (p > 1 ? x0 ** (p - 2) : 0) * y0 ** q + 2 * b, a * q * (q - 1) * x0 ** p, a * x0 ** (p - 1) * y0 ** (q - 1), a * p * x0 ** (p - 1) * y0 ** q + 2 * b * x0, a * q * x0 ** p * y0 ** (q - 1) + c, -ans]
+        .filter((x, i, l) => x !== ans && l.indexOf(x) === i).map((x) => `$\\frac{\\partial^2 f}{\\partial x \\partial y}(${x0}, ${y0}) = ${x}$`),
       'Dérive d\'abord par rapport à $y$, puis le résultat par rapport à $x$ (Schwarz : l\'ordre est indifférent).',
       'Les termes qui ne dépendent que d\'une seule variable disparaissent dans la dérivée croisée.',
       `$\\frac{\\partial f}{\\partial y} = ${this.poly([[a * q, mono(p, q - 1)], [c, '']])}$, puis $\\frac{\\partial^2 f}{\\partial x \\partial y} = ${this.poly([[a * p * q, mono(p - 1, q - 1)]])}$, qui vaut $${ans}$ en $(${x0}, ${y0})$.`
@@ -372,6 +373,11 @@ function veto07Extremum(t, id) {
       `Les points critiques sont $(${a}, ${b})$ et $(${-a}, ${b})$ : étudier en chacun le signe de $f(a + h, b + k) - f(a, b)$.`,
       `$\\partial_1 f = 3x^2 - ${3 * a * a} = 0$ donne $x = \\pm ${a}$ et $\\partial_2 f = ${ky} = 0$ donne $y = ${b}$.\nEn $(${xs}, ${b})$, la différence vaut $${diffAt(xs)}$, soit ${signeLoc}.\nEn $(${xo}, ${b})$, elle vaut $${diffAt(xo)}$ : avec $h = 0$ et $k \\neq 0$, elle est du signe de $${s > 0 ? 'k^{2}' : '-k^{2}'}$ ; avec $k = 0$ et $h$ petit non nul, elle vaut $h^{2}(${facteur(xo)})$, de signe contraire : point col.\nValeur : $f(${xs}, ${b}) = ${val}$.`);
   }
+function remplacer(q, de, vers) {
+    ['statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { if (typeof q[k] === 'string') q[k] = q[k].replace(de, vers); });
+    ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map((o) => (typeof o === 'string' ? o.replace(de, vers) : o)); });
+    return q;
+  }
 const RETOUCHES = {};
 function sansChi(q) {
     const DET = '\\det(A - \\lambda I_2)';
@@ -389,12 +395,15 @@ function sansChi(q) {
       .replace(/polynôme caractéristique/g, `polynôme $${DET}$`));
     ['title', 'skill', 'statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { q[k] = texte(q[k]); });
     ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map(texte); });
+    remplacer(q, '(trace et déterminant)', `: ce sont les racines du polynôme $${DET}$`);
+    remplacer(q, /\\operatorname\{tr\}/g, '\\mathrm{Tr}');
+    ['hint1', 'hint2'].filter((k) => /\\mathrm\{Tr\}/.test(q[k])).slice(0, 1).forEach((k) => { q[k] += ' Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.'; });
     if (!/\\det\(A - \\lambda I_2\)/.test(q.statement)) q.statement = `On rappelle que $\\lambda$ est valeur propre de $A$ si et seulement si $${DET} = 0$.\n` + q.statement;
     return q;
   }
 if (RETOUCHES['veto-09']) ['Polynôme caractéristique d\'une matrice 2x2', 'Polynôme caractéristique d\'une matrice 2×2', 'Valeurs propres d\'une matrice 2×2',
-    'Valeurs propres d\'une matrice 2x2', 'Valeurs propres et polynôme caractéristique 2x2', 'Spectre d\'un polynôme en A',
-    'Critère de diagonalisabilité', 'Trace d\'une puissance par diagonalisation'].forEach((t) => { RETOUCHES['veto-09'][t] = sansChi; });
+    'Valeurs propres d\'une matrice 2x2', 'Spectre d\'un polynôme en A',
+    'Critère de diagonalisabilité'].forEach((t) => { RETOUCHES['veto-09'][t] = sansChi; });
 const REMPLACES = {
 'veto-07': { 'Nature d\'un point critique': veto07Extremum, 'Valeur d\'un extremum local': veto07Extremum }
 };
@@ -408,6 +417,33 @@ const AUTORISES = {
       'Point critique d\'une fonction de deux variables', 'Tangente à une ligne de niveau'
     ]
 };
+const TITRES = {
+    'Valeurs propres d\'une matrice 2x2': 'Valeurs propres d\'une matrice 2×2',
+    'Valeur propre associée à un vecteur': 'Valeur propre associée à un vecteur propre',
+    'Dimension d\'un sous-espace de polynômes $\\mathbb{R}_n[X]$': 'Dimension d\'un sous-espace de polynômes',
+    'Application de dérivation concrète sur $\\mathbb{R}_2[X]$': 'Application de dérivation sur $\\mathbb{R}_2[X]$',
+    'Calcul concret de l\'image d\'un vecteur par une application linéaire': 'Image d\'un vecteur par une application linéaire',
+    'Détection concrète de non-linéarité': 'Reconnaître une application non linéaire',
+    'Théorème du rang appliqué à un exemple concret': 'Théorème du rang sur un exemple',
+    'Inverse d\'une matrice triangulaire unipotente 3x3': 'Inverse d\'une matrice triangulaire de diagonale 1',
+    'Puissance n-ième d\'une matrice triangulaire unipotente': 'Puissance n-ième d\'une matrice triangulaire',
+    'Théorème du cardinal : Famille de 4 vecteurs dans $\\mathbb{R}^3$': 'Famille de quatre vecteurs dans $\\mathbb{R}^3$'
+  };
+function harmoniser(q) {
+    q.title = (TITRES[q.title] || q.title).replace(/^Polynôme \$\\det\(A - \\lambda I_2\)\$ d'une matrice 2x2$/, 'Polynôme $\\det(A - \\lambda I_2)$ d\'une matrice 2×2')
+      .replace(/\b([23])x([23])\b/g, '$1×$2')
+      .replace(/^Caractérisation d'un SEV : (.)/, (m, c) => `Sous-espace vectoriel ou non : ${c.toLowerCase()}`);
+    remplacer(q, /\{\}\^t\s?([A-Z])(?![A-Za-z])/g, '$1^{T}');
+    remplacer(q, /(^|[^A-Za-zÀ-ÿ$\\{])(DOIT|TOUJOURS|JAMAIS|PAS|FINIE|FINI|UNIQUEMENT)(?![A-Za-zÀ-ÿ])/g, (m, a, w) => a + w.toLowerCase());
+    remplacer(q, ' stricte (nilpotente)', ', de diagonale nulle');
+    remplacer(q, ', d\'où la nilpotence', '');
+    remplacer(q, /la matrice est nilpotente d'indice \d+ et triangulaire supérieure stricte/, 'la matrice est triangulaire supérieure, de diagonale nulle');
+    remplacer(q, 'le noyau de la forme linéaire', 'le noyau de l\'application linéaire');
+    remplacer(q, ' (point d\'inflexion)', '');
+    if (typeof q.skill === 'string') q.skill = q.skill.replace('avec matrice nilpotente', 'où une puissance de $N$ est nulle').replace('Décomposer en éléments simples', 'Écrire le terme général comme une différence');
+    if (typeof q.solution === 'string') q.solution = q.solution.replace(/ Attention : (?:pour estimer la variance d'une population, on divise par \$n - 1\$ et non par \$n\$|l'estimateur sans biais divise par \$n - 1\$)\./, '');
+    return q;
+  }
 const AUTORISES_SET = {};
 Object.keys(AUTORISES).forEach((c) => { AUTORISES_SET[c] = new Set(AUTORISES[c]); });
 const DEDICATED_TIERS = {};
@@ -461,6 +497,7 @@ const api = {
       if (!q) return null;
       const retouche = kind !== 'ded' && RETOUCHES[chapterId] && RETOUCHES[chapterId][q.title];
       if (retouche) q = retouche(q);
+      harmoniser(q);
       q.chapterId = chapterId;
       q.tier = t;
       q.id = `${chapterId}-${kind}-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
@@ -474,4 +511,309 @@ Object.keys(SOURCES).forEach((id) => {
   });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["veto-07"] = "9d702e";
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const r = String.raw;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const tire = (tier, familles) => (familles[tier] ? bornes(pick(familles[tier])(tier)) : null);
+const borne1 = (s) => (typeof s === 'string' ? s.replace(/(_(?:\{[^{}]*\}|\w))\^(?:\{1\}|1(?!\d))/g, '$1^{{1}}').replace(/\bC\^1\b/g, 'C^{{1}}') : s);
+const bornes = (q) => {
+    for (const k of ['statement', 'solution', 'hint1', 'hint2']) q[k] = borne1(q[k]);
+    if (q.options) q.options = q.options.map(borne1);
+    return q;
+  };
+const fr = (n, d) => G.formatFraction(n, d).replace('\\frac', '\\dfrac');
+const nb = (v) => { const x = G.roundNum(v, 8); return Number.isInteger(x) ? G.formatThousands(x) : G.formatDecimal(x); };
+const txt = (x) => G.formatDecimal(G.roundNum(x, 8), { text: true });
+const par = (x) => (x < 0 ? `(${nb(x)})` : nb(x));
+const pm = (x) => (x < 0 ? `- ${nb(-x)}` : `+ ${nb(x)}`);
+const co = (a) => G.formatCoef(a);
+const mat = (rows) => r`\begin{pmatrix} ${rows.map((l) => l.join(' & ')).join(r` \\ `)} \end{pmatrix}`;
+const col = (v) => mat(v.map((x) => [x]));
+const suite = (n, f = (i) => i) => [...Array(n).keys()].map(f);
+const total = (l) => G.roundNum(l.reduce((s, x) => s + x, 0), 8);
+const DEC = '\n\n*Écrire un nombre décimal, par exemple 0,25.*';
+const COUPLE = '\n\n*Écrire un couple, par exemple (3 ; -2).*';
+const juger = (o) => {
+    const k = rnd(1, 3), carte = (v) => ([t, p]) => ({ t, v, p });
+    return G._multiQuestion({
+      titre: o.titre, competence: o.competence, sujet: o.sujet, indice: o.indice, indice2: o.indice2,
+      propositions: G.shuffle(o.vrais).slice(0, k).map(carte(true)).concat(G.shuffle(o.faux).slice(0, 4 - k).map(carte(false)))
+    });
+  };
+const preuve = (o) => G._orderQuestion(Object.assign({}, o, { titre: 'Ordonner une preuve : ' + o.titre }));
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--danger, #dc2626)';
+const R2 = (v) => Math.round(v * 100) / 100;
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${R2(w)} ${R2(h)}" width="${R2(w)}" height="${R2(h)}" style="width:100%; max-width:${R2(w)}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R2(x)}" y="${R2(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R2(x1)}" y1="${R2(y1)}" x2="${R2(x2)}" y2="${R2(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const dot = (x, y, c = INK, k = 4) => `<circle cx="${R2(x)}" cy="${R2(y)}" r="${k}" fill="${c}"/>`;
+const repere = (xmin, xmax, ymin, ymax, u = 34, v = u) => {
+    const X = (x) => 34 + (x - xmin) * u, Y = (y) => 16 + (ymax - y) * v, x0 = Math.min(Math.max(0, xmin), xmax), y0 = Math.min(Math.max(0, ymin), ymax);
+    let b = '';
+    for (let x = xmin; x <= xmax; x++) b += L(X(x), Y(ymin), X(x), Y(ymax), { c: SOFT, w: 0.5 }) + (x ? T(X(x), Y(y0) + 16, String(x).replace('-', '−'), { s: 12, w: 500, c: SOFT }) : '');
+    for (let y = ymin; y <= ymax; y++) b += L(X(xmin), Y(y), X(xmax), Y(y), { c: SOFT, w: 0.5 }) + (y ? T(X(x0) - 7, Y(y) + 4, String(y).replace('-', '−'), { s: 12, w: 500, c: SOFT, a: 'end' }) : '');
+    b += L(X(xmin), Y(y0), X(xmax), Y(y0), { w: 1.8 }) + L(X(x0), Y(ymin), X(x0), Y(ymax), { w: 1.8 });
+    return { X, Y, b, w: X(xmax) + 18, h: Y(ymin) + 26 };
+  };
+const mono07 = (l) => l.filter((m) => m[0]).map(([c, i, j], k) => {
+    const v = (i ? (i > 1 ? `x^${i}` : 'x') : '') + (j ? (j > 1 ? `y^${j}` : 'y') : ''), a = Math.abs(c), s = v ? (a === 1 ? '' : nb(a)) + v : nb(a);
+    return k ? `${c < 0 ? '-' : '+'} ${s}` : `${c < 0 ? '-' : ''}${s}`;
+  }).join(' ') || '0';
+const val07 = (l, x, y) => total(l.map(([c, i, j]) => c * x ** i * y ** j));
+const dx07 = (l) => l.filter((m) => m[1]).map(([c, i, j]) => [c * i, i - 1, j]), dy07 = (l) => l.filter((m) => m[2]).map(([c, i, j]) => [c * j, i, j - 1]);
+const niveauPoint07 = () => {
+    const f = [[rnd(1, 3), 2, 0], [rnd(-3, 3, [0]), 1, 1], [rnd(1, 3), 0, 2]], a = [rnd(-3, 3, [0]), rnd(-3, 3, [0])], k = val07(f, ...a), autre = Math.random() < 0.5, B = pick([[-a[0], -a[1]], [-a[0], -a[1]], [a[0], -a[1]], [a[1], a[0]]]), kB = val07(f, ...B);
+    if (autre && B[0] === a[0] && B[1] === a[1]) return niveauPoint07();
+    return exo({
+      title: 'Niveau de la ligne qui passe par un point', skill: 'Reconnaître une ligne de niveau',
+      statement: r`Soit $f(x, y) = ${mono07(f)}$. **${autre ? r`La ligne de niveau de $f$ qui passe par $A(${a[0]} ; ${a[1]})$ passe-t-elle aussi par $B(${B[0]} ; ${B[1]})$ ?` : r`Quel est le niveau $k$ de la ligne de niveau de $f$ qui passe par $A(${a[0]} ; ${a[1]})$ ?`}**${autre ? '\n\n*Écrire oui ou non.*' : ''}`, answer: autre ? (k === kB ? 'oui' : 'non') : String(k), placeholder: autre ? 'oui ou non' : 'Un entier',
+      hint1: r`La ligne de niveau $k$ est l'ensemble des points où $f(x, y) = k$.`, hint2: autre ? r`Deux points sont sur la même ligne de niveau si $f$ y prend la même valeur.` : r`Remplace $x$ par $${a[0]}$ et $y$ par $${a[1]}$.`,
+      solution: r`$f(${a[0]}, ${a[1]}) = ${f.map(([c, i, j], n) => `${n ? pm(c * a[0] ** i * a[1] ** j) : c * a[0] ** i * a[1] ** j}`).join(' ')} = ${k}$.
+
+La ligne de niveau qui passe par $A$ a donc pour équation $${mono07(f)} = ${k}$.${autre ? r`
+
+$f(${B[0]}, ${B[1]}) = ${kB}$ : ${k === kB ? r`c'est le même niveau, donc la ligne passe aussi par $B$.` : r`ce n'est pas le même niveau, donc elle ne passe pas par $B$.`}` : ''}`
+    });
+  };
+const deriveeSeconde07 = () => {
+    const a = rnd(2, 5), b = rnd(-4, 5, [0]), c = rnd(1, 4), x = rnd(-2, 3, [0]), y = rnd(-2, 3, [0]), f = [[a, 3, 1], [b, 1, 2], [c, 0, 3]], quoi = pick(['x', 'y']), d1 = quoi === 'x' ? dx07(f) : dy07(f), d2 = quoi === 'x' ? dx07(d1) : dy07(d1), v = val07(d2, x, y);
+    return exo({
+      title: 'Dériver deux fois par rapport à la même variable', skill: 'Calculer une dérivée partielle seconde',
+      statement: r`Soit $f(x, y) = ${mono07(f)}$. **Calcule $\dfrac{\partial^2 f}{\partial ${quoi}^2}(${x}, ${y})$.**`, answer: String(v), placeholder: 'Un entier',
+      hint1: r`Dérive une première fois par rapport à $${quoi}$, en traitant $${quoi === 'x' ? 'y' : 'x'}$ comme une constante.`, hint2: r`$\dfrac{\partial f}{\partial ${quoi}}(x, y) = ${mono07(d1)}$. Dérive encore par rapport à $${quoi}$.`,
+      solution: r`$\dfrac{\partial f}{\partial ${quoi}}(x, y) = ${mono07(d1)}$, puis $\dfrac{\partial^2 f}{\partial ${quoi}^2}(x, y) = ${mono07(d2)}$.
+
+En $(${x}, ${y})$, on trouve $${v}$. On remplace $x$ et $y$ par leurs valeurs seulement à la fin.`
+    });
+  };
+const petiteVariation07 = () => {
+    const f0 = rnd(5, 40), p = rnd(-9, 9, [0]), q = rnd(-9, 9, [0, p]), a = rnd(1, 5), b = rnd(1, 5), h = pick([0.1, 0.2, -0.1, 0.01, 0.02]), k = pick([0.1, -0.2, -0.1, 0.03, -0.01]), v = G.roundNum(f0 + h * p + k * q, 6);
+    return exo({
+      title: 'Estimer une valeur avec le gradient', skill: 'Utiliser la formule de petite variation',
+      statement: r`$f$ est de classe $C^1$, avec $f(${a}, ${b}) = ${f0}$ et $\nabla f(${a}, ${b}) = (${p}, ${q})$.
+
+**Donne la valeur approchée de $f(${nb(a + h)} ; ${nb(b + k)})$ fournie par le gradient.**${DEC}`, answer: txt(v), placeholder: 'Un nombre décimal',
+      hint1: r`De combien varie $x$ ? De combien varie $y$ ? Attention aux signes.`, hint2: r`$f(a + h, b + k) \approx f(a, b) + h\,\partial_1 f(a, b) + k\,\partial_2 f(a, b)$.`,
+      solution: r`Ici, $h = ${nb(h)}$ et $k = ${nb(k)}$. Chaque variable apporte sa contribution :
+
+$f(${nb(a + h)} ; ${nb(b + k)}) \approx ${f0} + ${par(h)} \times ${par(p)} + ${par(k)} \times ${par(q)} = ${f0} ${pm(h * p)} ${pm(k * q)} = ${nb(v)}$.`
+    });
+  };
+const carteNiveaux07 = () => {
+    const [u, v] = pick([[1, 1], [1, 2], [2, 1], [2, 3], [3, 2], [1, 3], [3, 1]]), m = (u * v) / G.gcd(u, v), s = m * pick([1, 2, 5, 10].filter((t) => t * m <= 30)), c = rnd(0, 3) * s, a = s / u, b = s / v;
+    const X = 6, Y = 6, g = repere(0, X, 0, Y, 40), lignes = [];
+    for (let j = 1; u * j <= X + X * u && j <= 8; j++) {
+      const pts = [[u * j, 0], [0, v * j], [X, v * (j - X / u)], [u * (j - Y / v), Y]].filter(([x, y]) => x >= 0 && x <= X && y >= 0 && y <= Y), uniq = pts.filter((p, i) => pts.findIndex((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-9) === i);
+      if (uniq.length === 2 && u * j <= X && v * j <= Y) lignes.push([j, uniq]);
+    }
+    const L3 = lignes.slice(0, 3), fig = svg(g.w, g.h, `Lignes de niveau : ${L3.map(([j]) => `niveau ${c + j * s}, droite passant par (${u * j} ; 0) et (0 ; ${v * j})`).join(' ; ')}. Au point (0 ; 0), le niveau est ${c}`, g.b + L3.map(([j]) => L(g.X(u * j), g.Y(0), g.X(0), g.Y(v * j), { c: BLUE, w: 2.6 }) + T(g.X(u * j * 0.5) + 12, g.Y(v * j * 0.5) - 6, String(c + j * s), { c: BLUE, s: 15 })).join('') + dot(g.X(0), g.Y(0), RED, 5) + T(g.X(0) + 14, g.Y(0) - 8, String(c), { c: RED, s: 15 }));
+    return exo({
+      title: 'Lire un gradient sur une carte', skill: 'Lire des lignes de niveau',
+      statement: r`Voici des lignes de niveau d'une fonction $f(x, y) = ax + by + c$. Chaque droite porte son niveau, et le niveau à l'origine est indiqué en rouge.${fig}**Donne le couple $(a ; b)$.**${COUPLE}`, answer: `(${a} ; ${b})`, placeholder: '(a ; b)',
+      hint1: r`Déplace-toi le long de l'axe des abscisses : de combien $f$ augmente-t-elle entre l'origine et la première droite ?`, hint2: r`$a$ est l'augmentation de $f$ quand $x$ augmente de $1$, à $y$ fixé. De même pour $b$.`,
+      solution: r`**Axe des abscisses.** De $(0 ; 0)$ à $(${u} ; 0)$, $f$ passe de $${c}$ à $${c + s}$ : elle augmente de $${s}$ pour ${u > 1 ? `$${u}$ unités` : 'une unité'}. Donc $a = ${u > 1 ? `\\dfrac{${s}}{${u}} = ` : ''}${a}$.
+
+**Axe des ordonnées.** De $(0 ; 0)$ à $(0 ; ${v})$, $f$ augmente aussi de $${s}$. Donc $b = ${v > 1 ? `\\dfrac{${s}}{${v}} = ` : ''}${b}$.
+
+Le gradient $(${a}, ${b})$ est perpendiculaire aux lignes de niveau, et dirigé vers les niveaux plus élevés.`
+    });
+  };
+const sensibilite07 = () => {
+    const [nom, tx, i, j, d] = pick([['Le volume d\'une cellule cylindrique est', r`V(x, y) = \pi x^2y`, 2, 1, r`$x$ est le rayon et $y$ la hauteur`], ['L\'indice de corpulence est', r`I(x, y) = \dfrac{x}{y^2}`, 1, -2, r`$x$ est la masse et $y$ la taille`], ['Le débit dans un petit vaisseau est proportionnel à', r`D(x, y) = \dfrac{x^4}{y}`, 4, -1, r`$x$ est le rayon et $y$ la longueur`], ['La surface d\'une feuille est modélisée par', r`S(x, y) = \dfrac{3}{4}xy`, 1, 1, r`$x$ est la longueur et $y$ la largeur`], ['La puissance dissipée est', r`P(x, y) = x\,y^2`, 1, 2, r`$x$ est la résistance et $y$ l'intensité`]]), a = pick([-2, -1, 1, 2, 3]), b = pick([-2, -1, 1, 2, 3]), v = i * a + j * b, nomF = tx[0];
+    const pct = (z) => `${z > 0 ? 'augmente' : 'diminue'} de $${Math.abs(z)}\\,\\%$`;
+    return exo({
+      title: 'Effet de deux petites variations relatives', skill: 'Estimer une variation en pourcentage',
+      statement: r`${nom} $${tx}$, où ${d}. $x$ ${pct(a)} et $y$ ${pct(b)}.
+
+**Estime, au premier ordre, la variation de $${nomF}$ en pourcentage.** Compte une baisse négativement.`, answer: String(v), placeholder: 'Un entier relatif',
+      hint1: r`Écris la petite variation de $${nomF}$ avec ses dérivées partielles, puis divise par $${nomF}$.`, hint2: r`Pour $${nomF} = c\,x^{i}y^{j}$, la variation relative est environ $i\,\dfrac{h}{x} + j\,\dfrac{k}{y}$.`,
+      solution: r`Avec des accroissements $h$ et $k$, la variation de $${nomF}$ est environ $h\,\partial_1 ${nomF} + k\,\partial_2 ${nomF}$. On divise par $${nomF}(x, y)$ : on trouve $${i === 1 ? '' : i}\dfrac{h}{x} ${j < 0 ? '-' : '+'} ${Math.abs(j) === 1 ? '' : Math.abs(j)}\dfrac{k}{y}$, car $${nomF}$ contient $x$ à la puissance $${i}$ et $y$ à la puissance $${j}$.
+
+La variation est donc d'environ $${i} \times ${par(a)} ${pm(j)} \times ${par(b)} = ${v}$, en pourcentage.
+
+L'exposant mesure la sensibilité : ici, une erreur sur $${Math.abs(i) > Math.abs(j) ? 'x' : 'y'}$ ${Math.abs(i) === Math.abs(j) ? 'compte autant qu\'une erreur sur $x$' : `compte ${Math.max(Math.abs(i), Math.abs(j))} fois plus`}.`
+    });
+  };
+const retrouverF07 = () => {
+    const a = rnd(1, 4), b = rnd(-4, 4, [0]), c = rnd(-3, 4, [0]), d = rnd(-6, 6, [0]), f = [[a, 2, 0], [b, 1, 1], [c, 0, 2]], x = rnd(-2, 3, [0]), y = rnd(-2, 3, [0]), v = val07(f, x, y) + d;
+    return exo({
+      title: 'Retrouver une fonction par son gradient', skill: 'Intégrer une variable après l\'autre',
+      statement: r`Une fonction $f$ vérifie, pour tous $x$ et $y$ : $\partial_1 f(x, y) = ${mono07(dx07(f))}$, $\partial_2 f(x, y) = ${mono07(dy07(f))}$ et $f(0, 0) = ${d}$.
+
+**Calcule $f(${x}, ${y})$.**`, answer: String(v), placeholder: 'Un entier',
+      hint1: r`Cherche une primitive de $\partial_1 f$ par rapport à $x$, à $y$ fixé. La « constante » peut dépendre de $y$.`, hint2: r`$f(x, y) = ${mono07([f[0], f[1]])} + g(y)$. Dérive par rapport à $y$ pour trouver $g'$.`,
+      solution: r`À $y$ fixé, on intègre par rapport à $x$ : $f(x, y) = ${mono07([f[0], f[1]])} + g(y)$.
+
+On dérive par rapport à $y$ : $\partial_2 f(x, y) = ${mono07([[b, 1, 0]])} + g'(y)$. Donc $g'(y) = ${mono07([[2 * c, 0, 1]])}$ et $g(y) = ${mono07([[c, 0, 2]])} + C$, avec $C = f(0, 0) = ${d}$.
+
+$f(x, y) = ${mono07(f)} ${pm(d)}$, donc $f(${x}, ${y}) = ${v}$.`
+    });
+  };
+const rayonNiveau07 = () => {
+    const a = rnd(-4, 4, [0]), b = rnd(-4, 4, [0]), R2v = pick([1, 4, 9, 16, 25, 5, 10, 13]), k = R2v - a * a - b * b;
+    return exo({
+      title: 'Une ligne de niveau qui est un cercle', skill: 'Reconnaître une ligne de niveau par forme canonique',
+      statement: r`Soit $f(x, y) = ${mono07([[1, 2, 0], [1, 0, 2], [-2 * a, 1, 0], [-2 * b, 0, 1]])}$. La ligne de niveau $${k}$ de $f$ est un cercle. **Quel est le carré de son rayon ?**`, answer: String(R2v), placeholder: 'Un entier',
+      hint1: r`Écris $f(x, y) = ${k}$, puis fais apparaître deux carrés.`, hint2: r`$x^2 ${pm(-2 * a)}x = (x ${pm(-a)})^2 - ${a * a}$, et de même avec $y$.`,
+      solution: r`$f(x, y) = (x ${pm(-a)})^2 - ${a * a} + (y ${pm(-b)})^2 - ${b * b}$.
+
+L'équation $f(x, y) = ${k}$ devient $(x ${pm(-a)})^2 + (y ${pm(-b)})^2 = ${k} + ${a * a} + ${b * b} = ${R2v}$.
+
+C'est le cercle de centre $(${a} ; ${b})$ ; le carré de son rayon est $${R2v}$. Le minimum de $f$, $${-a * a - b * b}$, est atteint au centre.`
+    });
+  };
+const sommeCarres07 = () => {
+    const n = 3, P = suite(n, () => [rnd(-5, 7), rnd(-5, 7)]), sx = total(P.map((p) => p[0])), sy = total(P.map((p) => p[1]));
+    if (sx % 3 || sy % 3 || new Set(P.map(String)).size < 3) return sommeCarres07();
+    const noms = ['A', 'B', 'C'];
+    return exo({
+      title: 'Point le plus proche de trois points', skill: 'Minimiser une somme de carrés de distances',
+      statement: r`On veut placer un abreuvoir $M(x ; y)$ pour trois enclos situés en ${P.map((p, i) => `$${noms[i]}(${p[0]} ; ${p[1]})$`).join(', ').replace(/, (?=[^,]*$)/, ' et ')}. On minimise $f(x, y) = MA^2 + MB^2 + MC^2$.
+
+**Donne les coordonnées du point $M$ qui convient.**${COUPLE}`, answer: `(${sx / 3} ; ${sy / 3})`, placeholder: '(x ; y)',
+      hint1: r`Écris $f(x, y)$ comme une somme de carrés, puis cherche le point critique.`, hint2: r`$\partial_1 f(x, y) = 2(x - x_A) + 2(x - x_B) + 2(x - x_C)$.`,
+      solution: r`$\partial_1 f(x, y) = 2(3x ${pm(-sx).replace('+ 0', '- 0')}) = 0$ donne $x = ${sx / 3}$. $\partial_2 f(x, y) = 2(3y ${pm(-sy).replace('+ 0', '- 0')}) = 0$ donne $y = ${sy / 3}$.
+
+Le seul point critique est $(${sx / 3} ; ${sy / 3})$ : c'est le point moyen des trois enclos.
+
+**C'est un minimum.** En développant, $f(${sx / 3} + h, ${sy / 3} + k) - f(${sx / 3}, ${sy / 3}) = 3h^2 + 3k^2 \ge 0$.`.replace('f(0 + h', 'f(h').replace(', 0 + k)', ', k)').replace(/3([xy]) - 0/g, '3$1')
+    });
+  };
+const pointCritique07 = () => {
+    const a = rnd(1, 3), b = rnd(-3, 3, [0]), c = rnd(1, 3), x = rnd(-3, 4), y = rnd(-3, 4), p = -(2 * a * x + b * y), q = -(b * x + 2 * c * y);
+    if ((!x && !y) || 4 * a * c === b * b) return pointCritique07();
+    return exo({
+      title: 'Imposer un point critique', skill: 'Écrire que le gradient est nul',
+      statement: r`Soit $f(x, y) = ${mono07([[a, 2, 0], [b, 1, 1], [c, 0, 2]])} + px + qy$. Le point $(${x}, ${y})$ est un point critique de $f$.
+
+**Donne le couple $(p ; q)$.**${COUPLE}`, answer: `(${p} ; ${q})`, placeholder: '(p ; q)',
+      hint1: r`En un point critique, les deux dérivées partielles sont nulles.`, hint2: r`$\partial_1 f(x, y) = ${mono07([[2 * a, 1, 0], [b, 0, 1]])} + p$ et $\partial_2 f(x, y) = ${mono07([[b, 1, 0], [2 * c, 0, 1]])} + q$.`,
+      solution: r`$\partial_1 f(x, y) = ${mono07([[2 * a, 1, 0], [b, 0, 1]])} + p$. En $(${x}, ${y})$, cette expression vaut $${-p} + p$ : elle est nulle si $p = ${p}$.
+
+$\partial_2 f(x, y) = ${mono07([[b, 1, 0], [2 * c, 0, 1]])} + q$. En $(${x}, ${y})$, elle vaut $${-q} + q$ : elle est nulle si $q = ${q}$.
+
+Rien ne dit encore si ce point est un extremum : il faut étudier le signe de $f(${x} + h, ${y} + k) - f(${x}, ${y})$.`
+    });
+  };
+const parametreMin07 = () => {
+    const a = rnd(1, 5), b = rnd(1, 5), B = 4 * a * b, m = Math.ceil(Math.sqrt(B)) - 1;
+    return exo({
+      title: 'Paramètre : minimum ou point col ?', skill: 'Étudier un signe par forme canonique',
+      statement: r`Pour un réel $m$, soit $f(x, y) = ${mono07([[a, 2, 0]])} + mxy + ${mono07([[b, 0, 2]])}$. Son point critique est $(0, 0)$.
+
+**Quel est le plus grand entier $m$ pour lequel $f(x, y) > 0$ dès que $(x, y) \neq (0, 0)$ ?**`, answer: String(m), placeholder: 'Un entier',
+      hint1: r`Mets sous forme canonique en $x$, comme pour un trinôme.`, hint2: r`$f(x, y) = ${a === 1 ? '' : a}\left(x + \dfrac{m}{${2 * a}}y\right)^2 + \left(${b} - \dfrac{m^2}{${4 * a}}\right)y^2$.`,
+      solution: r`Forme canonique en $x$ : $f(x, y) = ${a === 1 ? '' : a}\left(x + \dfrac{m}{${2 * a}}y\right)^2 + \left(${b} - \dfrac{m^2}{${4 * a}}\right)y^2$.
+
+• Si $m^2 < ${B}$, les deux termes sont positifs et ne s'annulent ensemble qu'en $(0, 0)$ : $f(x, y) > 0$ ailleurs, c'est un minimum.
+• Si $m^2 \ge ${B}$, on choisit $y = ${2 * a}$ et $x = -m$ : le premier carré est nul, et $f \le 0$. La condition n'est plus vérifiée.
+
+Il faut donc $m^2 < ${B}$. Comme $${m}^2 = ${m * m} < ${B} \le ${(m + 1) ** 2} = ${m + 1}^2$, le plus grand entier est $${m}$.`
+    });
+  };
+const contrainte07 = (tier) => {
+    const n = tier === 3 ? 1 : 2, p = rnd(1, 3), q = rnd(1, 3), x = rnd(1, 6) * (n === 2 && q > 1 ? q : 1) * (n === 1 && (p % q) ? q : 1), S = (n + 1) * p * x, y = n * S / ((n + 1) * q);
+    if (!Number.isInteger(y) || S > 90) return contrainte07(tier);
+    const g = n === 1 ? r`x\,\dfrac{${S} - ${co(p)}x}{${q}}` : '';
+    return exo({
+      title: 'Répartir une ressource', skill: 'Remplacer une contrainte dans une fonction de deux variables',
+      statement: r`Une plante répartit $${S}$ unités d'azote entre $x$ feuilles et $y$ racines : $${co(p)}x + ${co(q)}y = ${S}$. On admet que sa croissance est $f(x, y) = xy${n === 2 ? '^2' : ''}$, avec $x \ge 0$ et $y \ge 0$.
+
+**Donne le couple $(x ; y)$ qui rend $f$ maximale.**${COUPLE}`, answer: `(${x} ; ${y})`, placeholder: '(x ; y)',
+      hint1: r`La contrainte lie $x$ et $y$ : exprime ${n === 2 ? r`$x$ en fonction de $y$` : r`$y$ en fonction de $x$`} pour obtenir une fonction d'une seule variable.`, hint2: n === 2 ? r`$x = ${p === 1 ? `${S} - ${co(q)}y` : r`\dfrac{${S} - ${co(q)}y}{${p}}`}$, donc il faut maximiser $(${S} - ${co(q)}y)\,y^2$.` : r`$y = ${q === 1 ? `${S} - ${co(p)}x` : r`\dfrac{${S} - ${co(p)}x}{${q}}`}$, donc il faut maximiser $x(${S} - ${co(p)}x)$.`,
+      solution: n === 2 ? r`La contrainte donne ${p === 1 ? '' : r`$${p}x = ${S} - ${co(q)}y$, soit `}$x = ${p === 1 ? `${S} - ${co(q)}y` : r`\dfrac{${S} - ${co(q)}y}{${p}}`}$. ${p === 1 ? 'Il faut' : r`Au facteur $\dfrac{1}{${p}}$ près, il faut`} maximiser $g(y) = (${S} - ${co(q)}y)\,y^2 = ${S}y^2 - ${co(q)}y^3$ sur $\left[0 ; ${fr(S, q)}\right]$.
+
+$g'(y) = ${2 * S}y - ${3 * q}y^2 = ${3 * q}y(${y} - y)$ : positif pour $0 < y < ${y}$, négatif ensuite. Le maximum est atteint en $y = ${y}$, puis $x = ${x}$.
+
+Le gradient de $f$ n'est pas nul en ce point : la recherche se fait sur un segment, pas sur un ouvert.` : r`La contrainte donne $y = ${q === 1 ? `${S} - ${co(p)}x` : r`\dfrac{${S} - ${co(p)}x}{${q}}`}$. ${q === 1 ? 'Il faut' : r`Au facteur $\dfrac{1}{${q}}$ près, il faut`} maximiser $g(x) = x(${S} - ${co(p)}x) = ${S}x - ${co(p)}x^2$ sur $\left[0 ; ${fr(S, p)}\right]$.
+
+C'est un trinôme : $g'(x) = ${S} - ${2 * p}x$ s'annule en $x = ${x}$, avec le signe $+$ avant et $-$ après. Alors $y = ${y}$.
+
+Chaque organe reçoit la moitié de l'azote : $${p} \times ${x} = ${q} \times ${y} = ${S / 2}$.`
+    });
+  };
+const VRAI07 = [
+    [r`Si $f$ est de classe $C^1$ sur un ouvert et a un minimum local en $(a, b)$, alors $\nabla f(a, b) = (0, 0)$.`, r`C'est la condition nécessaire du cours, valable sur un ouvert.`],
+    [r`Si $f$ est de classe $C^2$, dériver par rapport à $x$ puis à $y$, ou l'inverse, donne le même résultat.`, r`C'est le théorème de Schwarz.`],
+    [r`$\partial_1 f(a, b)$ est la dérivée en $a$ de la fonction d'une variable $x \mapsto f(x, b)$.`, r`C'est la définition : on bloque la seconde variable.`],
+    [r`Pour $f(x, y) = x^2 + y^2$, la ligne de niveau $9$ est le cercle de centre $(0, 0)$ et de rayon $3$.`, r`$x^2 + y^2 = 9$ est l'équation de ce cercle.`],
+    [r`La fonction $f(x, y) = (x - 1)^2 + (y + 2)^2$ a un minimum global en $(1, -2)$.`, r`Une somme de carrés est positive, et elle vaut $0$ en ce point.`],
+    [r`Si $(x(t), y(t))$ reste sur une ligne de niveau de $f$, la dérivée de $t \mapsto f(x(t), y(t))$ est nulle.`, r`Cette fonction de $t$ est constante.`]
+  ];
+const FAUX07 = [
+    [r`Tout point critique de $f$ est un extremum local.`, r`Pour $f(x, y) = x^2 - y^2$, le point critique $(0, 0)$ est un point col.`],
+    [r`Pour $f(x, y) = x^2y$, on a $\partial_1 f(x, y) = 2xy + x^2$.`, r`On bloque $y$ : $\partial_1 f(x, y) = 2xy$. Le terme $x^2$ vient de l'autre dérivée partielle.`],
+    [r`Si $f(h, 0) \ge 0$ et $f(0, k) \ge 0$ pour tous $h$ et $k$, avec $f(0, 0) = 0$, alors $f$ a un minimum en $(0, 0)$.`, r`Regarder les axes ne suffit pas. Pour $f(x, y) = x^2 + y^2 + 3xy$, $f(1, -1) = -1 < 0$.`],
+    [r`Le gradient de $f$ en un point est le nombre $\partial_1 f + \partial_2 f$.`, r`C'est un **vecteur**, dont les coordonnées sont les deux dérivées partielles.`],
+    [r`Pour $g(t) = f(t, t)$, on a $g'(t) = \partial_1 f(t, t)$.`, r`Les deux variables bougent : $g'(t) = \partial_1 f(t, t) + \partial_2 f(t, t)$.`],
+    [r`Sur le carré $[0 ; 1] \times [0 ; 1]$, bords compris, une fonction de classe $C^1$ a un gradient nul en tout point où elle est maximale.`, r`Sur un bord, c'est faux : $f(x, y) = x$ est maximale pour $x = 1$, et son gradient est $(1, 0)$.`]
+  ];
+const juger07 = () => juger({
+    titre: 'Deux variables : juger des affirmations', competence: 'Distinguer condition nécessaire et condition suffisante', sujet: r`$f$ est une fonction de deux variables, à valeurs réelles.`,
+    vrais: VRAI07, faux: FAUX07, indice: 'Cherche dans chaque affirmation une hypothèse oubliée : ouvert, toutes les directions, les deux variables…', indice2: r`Teste avec $x^2 - y^2$ et $x^2 + y^2 + 3xy$.`
+  });
+const ordre07 = () => pick([
+    () => preuve({
+      titre: 'le gradient s\'annule en un extremum', sujet: r`$f$ est de classe $C^1$ sur $\mathbb{R}^2$ et a un maximum local en $(a, b)$. On veut démontrer que $\nabla f(a, b) = (0, 0)$.`,
+      etapes: [
+        r`On fixe la seconde variable : on pose $\varphi(x) = f(x, b)$, une fonction d'**une** variable.`,
+        r`Pour $x$ proche de $a$, on a $f(x, b) \le f(a, b)$, c'est-à-dire $\varphi(x) \le \varphi(a)$ : $\varphi$ a un maximum local en $a$.`,
+        r`Cette fonction $\varphi$ est dérivable sur $\mathbb{R}$, donc sa dérivée est nulle en ce maximum : $\varphi'(a) = 0$.`,
+        r`Or $\varphi'(a)$ est, par définition, $\partial_1 f(a, b)$. Donc $\partial_1 f(a, b) = 0$.`,
+        r`On recommence avec $y \mapsto f(a, y)$ : on obtient de même $\partial_2 f(a, b) = 0$, et le gradient est nul.`
+      ],
+      retenir: r`On ramène un problème à deux variables à deux problèmes à une variable. La réciproque est fausse.`
+    }),
+    () => { const k = rnd(3, 6); return preuve({
+      titre: 'un point critique qui n\'est pas un extremum', sujet: r`Soit $f(x, y) = x^2 + y^2 - ${k}xy$. On veut démontrer que $(0, 0)$ est un point critique, mais pas un extremum local.`,
+      etapes: [
+        r`On calcule $\partial_1 f(x, y) = 2x - ${k}y$ et $\partial_2 f(x, y) = 2y - ${k}x$.`,
+        r`Ces deux dérivées partielles sont nulles en $(0, 0)$ : c'est bien un point critique. De plus, $f(0, 0) = 0$.`,
+        r`On compare maintenant $f$ à cette valeur $0$, dans deux directions. Pour $h \neq 0$, le long de l'axe des abscisses, $f(h, 0) = h^2 > 0$.`,
+        r`Le long de la droite $y = x$, au contraire, $f(h, h) = -${k - 2 === 1 ? '' : k - 2}h^2 < 0$.`,
+        r`Aussi près que l'on veut de $(0, 0)$, $f$ prend donc des valeurs strictement positives et strictement négatives : ce n'est ni un minimum, ni un maximum.`
+      ],
+      retenir: r`Pour prouver qu'il n'y a pas d'extremum, deux directions suffisent. Pour prouver qu'il y en a un, il faut toutes les directions.`
+    }); },
+    () => { const m = pick([2, 4, 6]), h = m / 2, r0 = rnd(1, 4), b = h * h + r0; return preuve({
+      titre: 'un minimum global par forme canonique', sujet: r`Soit $f(x, y) = x^2 + ${m}xy + ${b}y^2$. On veut démontrer que $f$ a un minimum global, atteint seulement en $(0, 0)$.`,
+      etapes: [
+        r`On regroupe les termes qui contiennent $x$ dans un carré : $x^2 + ${m}xy = (x + ${co(h)}y)^2 - ${h * h === 1 ? '' : h * h}y^2$.`,
+        r`On remplace dans $f$ : $f(x, y) = (x + ${co(h)}y)^2 + ${co(r0)}y^2$.`,
+        r`C'est une somme de deux termes positifs, donc $f(x, y) \ge 0 = f(0, 0)$ : $f$ a un minimum global en $(0, 0)$.`,
+        r`Si $f(x, y) = 0$, les deux carrés sont nuls : $y = 0$, puis $x + ${co(h)}y = 0$.`,
+        r`On en déduit $x = 0$ : le minimum n'est atteint qu'en $(0, 0)$.`
+      ],
+      retenir: r`La forme canonique traite toutes les directions à la fois : c'est l'argument à utiliser pour un minimum.`
+    }); }
+  ])();
+const erreurCritique07 = () => {
+    const a = rnd(1, 3), b = rnd(1, 3) * pick([1, -1]), c = rnd(1, 3), x = rnd(-3, 3, [0]), y = rnd(-3, 3, [0, x]), D = 4 * a * c - b * b, d = -(2 * a * x + b * y), e = -(b * x + 2 * c * y), faux = pick([1, 2, 3, 4]);
+    if (!d || !e || D <= 0) return erreurCritique07();
+    const f = [[a, 2, 0], [b, 1, 1], [c, 0, 2], [d, 1, 0], [e, 0, 1]], g1 = [[2 * a, 1, 0], [b, 0, 1], [d, 0, 0]], g2 = [[b, 1, 0], [2 * c, 0, 1], [e, 0, 0]], v = val07(f, x, y), s1 = faux === 1 ? [[2 * a, 1, 0], [b, 0, 1]] : g1, s2 = faux === 2 ? [[b, 1, 0], [2 * c, 0, 1], [d, 0, 0]] : g2;
+    if (faux === 2 && d === e) return erreurCritique07();
+    let X = x, Y = y; const k1 = faux === 1 ? 0 : d, k2 = faux === 2 ? d : e;
+    if (faux < 3) { X = (-k1 * 2 * c + k2 * b) / D; Y = (-k2 * 2 * a + k1 * b) / D; } else if (faux === 3) { X = y; Y = x; }
+    if (!Number.isInteger(X) || !Number.isInteger(Y)) return erreurCritique07();
+    const V = faux === 4 ? v + pick([2, -2, 4]) : val07(f, X, Y);
+    if (faux === 3 && 2 * a * X + b * Y + d === 0) return erreurCritique07();
+    return G._errorQuestion({
+      sujet: 'recherche d\'un point critique', competence: 'Contrôler un calcul de point critique',
+      intro: r`Un étudiant cherche le point critique de $f(x, y) = ${mono07(f)}$, puis la valeur de $f$ en ce point.`,
+      lignes: [r`$\partial_1 f(x, y) = ${mono07(s1)}$`, r`$\partial_2 f(x, y) = ${mono07(s2)}$`, r`Ces deux expressions sont nulles pour $(x, y) = (${X}, ${Y})$.`, r`En ce point, $f$ vaut $${nb(V)}$.`],
+      fausse: faux, pourquoi: { 1: r`Le terme $${mono07([[d, 1, 0]])}$ a pour dérivée $${d}$ par rapport à $x$ : il ne disparaît pas.`, 2: r`La constante doit venir du terme $${mono07([[e, 0, 1]])}$ : c'est $${e}$, et non $${d}$.`, 3: r`On a échangé les deux coordonnées : dans $\partial_1 f$, on trouve $${2 * a * X + b * Y + d}$ et non $0$.`, 4: r`$f(${x}, ${y}) = ${v}$.` }[faux],
+      correction: r`$\partial_1 f(x, y) = ${mono07(g1)}$ et $\partial_2 f(x, y) = ${mono07(g2)}$ s'annulent en $(${x}, ${y})$, et $f(${x}, ${y}) = ${v}$.`,
+      indice: r`Recalcule chaque dérivée partielle terme par terme, puis remplace.`, indice2: r`Pour dériver par rapport à $x$, $y$ est une constante. Vérifie le point dans les **deux** équations.`
+    }, 'veto-07', 3);
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+'complement_veto-07'(tier) {
+      return tire(tier, { 1: [niveauPoint07, deriveeSeconde07, petiteVariation07], 2: [carteNiveaux07, sensibilite07, retrouverF07, rayonNiveau07, juger07], 3: [sommeCarres07, pointCritique07, contrainte07, juger07, ordre07, erreurCritique07], 4: [parametreMin07, contrainte07, ordre07, retrouverF07] });
+    }
+});
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["veto-07"] = "7f5dd9";

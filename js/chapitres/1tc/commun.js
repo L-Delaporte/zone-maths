@@ -271,7 +271,7 @@ const U = {
       if (/^\(.*;.*\)$/.test(s)) {
         const n = s.split(';').length;
         const letters = ['a', 'b', 'c', 'd'].slice(0, n).join(' ; ');
-        return `Saisir la réponse sous la forme (${letters}), par exemple (2;-1/3).`;
+        return `Saisir la réponse sous la forme (${letters}), par exemple (${['2', '-1/3', '0', '5'].slice(0, n).join(';')}).`;
       }
       if (/×10\^/.test(s)) return 'Saisir le résultat en écriture scientifique, par exemple 3,2×10^-4 ou 3,2*10^-4.';
       if (/arrondi|\bprès|approch|décimale/i.test(statement || '')) return 'Saisir la valeur arrondie demandée (virgule décimale), par exemple 3,14.';
@@ -649,4 +649,4 @@ window.MathsPremiereVoiesGenerators._G4X = Object.assign({
     }
   });
 });
-(window.MathsCommuns = window.MathsCommuns || {})["1tc"] = "311812";
+(window.MathsCommuns = window.MathsCommuns || {})["1tc"] = "9ef482";

@@ -9,11 +9,11 @@
   const id = 'agreg-04';
 
   /** Cube et ses trois sortes d'axes de rotation */
-  const FIG_CUBE = '<svg class="geo-svg-figure" viewBox="0 0 250 210" style="max-width:290px; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cube avec un axe passant par les centres de deux faces, un axe passant par deux sommets opposés et un axe passant par les milieux de deux arêtes opposées" fill="none" stroke="currentColor" stroke-width="1.5">'
+  const FIG_CUBE = '<svg class="geo-svg-figure" viewBox="0 0 262 214" width="314" height="257" style="width:100%; max-width:314px; height:auto; display:block; margin:0.6rem auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cube et trois axes de rotation : un axe passant par les centres de deux faces opposées (ordre 4), un axe passant par deux sommets opposés (ordre 3) et un axe passant par les milieux de deux arêtes opposées (ordre 2)" fill="none" stroke="currentColor" stroke-width="1.5">'
     + '<path d="M40 70 H140 V170 H40 Z M40 70 L80 30 H180 L140 70 M180 30 V130 L140 170"/>'
     + '<path d="M80 30 V130 H180 M80 130 L40 170" stroke-dasharray="4 4" stroke-width="1"/>'
-    + '<path d="M110 8 V196" stroke="#2563eb"/><path d="M20 190 L200 10" stroke="#dc2626"/><path d="M76.7 50 L148 157" stroke="#15803d"/>'
-    + '<g stroke="none" fill="currentColor" font-size="11"><text x="116" y="16">face (ordre 4)</text><text x="24" y="204">sommet (ordre 3)</text><text x="152" y="166">arête (ordre 2)</text></g></svg>';
+    + '<path d="M110 8 V196" stroke="var(--fig-bleu, #2563eb)"/><path d="M20 190 L200 10" stroke="var(--fig-rouge, #dc2626)"/><path d="M50 10 L170 190" stroke="var(--fig-vert, #047857)"/>'
+    + '<g stroke="none" fill="currentColor" font-size="13" font-family="system-ui, sans-serif"><text x="116" y="17">face, 4</text><text x="2" y="207">sommet, 3</text><text x="174" y="200">arête, 2</text></g></svg>';
 
   /** Pentagone régulier et hexagone régulier avec leurs axes */
   const FIG_POLY = (() => {
@@ -25,7 +25,7 @@
       for (let k = 0; k < n; k++) side += `${k ? 'L' : 'M'}${P(k, R)} `;
       return `<path d="${axes}" stroke-dasharray="4 3" stroke-width="1"/><path d="${side}Z" stroke-width="2"/>`;
     };
-    return '<svg class="geo-svg-figure" viewBox="0 0 280 150" style="max-width:340px; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pentagone régulier et ses cinq axes de symétrie, tous du même type ; hexagone régulier et ses six axes, de deux types" fill="none" stroke="currentColor">'
+    return '<svg class="geo-svg-figure" viewBox="0 0 280 150" width="340" height="182" style="width:100%; max-width:340px; height:auto; display:block; margin:0.6rem auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pentagone régulier et ses cinq axes de symétrie, tous du même type ; hexagone régulier et ses six axes, de deux types" fill="none" stroke="currentColor">'
       + poly(5, 70, 75, 52) + poly(6, 210, 75, 52) + '</svg>';
   })();
 
@@ -33,60 +33,225 @@
     title: 'AG-04 : Groupes et géométrie : isométries, polygones et polyèdres réguliers',
     domain: 'Algèbre et géométrie',
     scope: 'both',
+    intro: r`Combien de façons a-t-on de poser un cube dans sa boîte ? Vingt-quatre, et ces vingt-quatre mouvements forment un groupe qui n'est autre que $\mathfrak{S}_4$.
+
+**La question du chapitre :** comment classer les isométries, et que dit le groupe des isométries d'une figure sur cette figure ? L'algèbre (déterminant, valeurs propres, actions) et la géométrie (axes, plans, points fixes) s'éclairent l'une l'autre.`,
+    prerequis: [
+      { id: 'L2-SYM', pour: r`groupe orthogonal, endomorphismes symétriques` },
+      { id: 'agreg-03', pour: r`actions de groupes, groupe symétrique, formule de Burnside` },
+      { id: 'agreg-01', pour: r`déterminant et orientation` }
+    ],
     objectives: [
-      r`Classer les isométries vectorielles et affines en dimensions $2$ et $3$, et déterminer leurs éléments caractéristiques.`,
-      r`Écrire une isométrie comme composée de réflexions, avec le nombre minimal.`,
-      r`Utiliser les nombres complexes pour étudier isométries et similitudes du plan.`,
-      r`Déterminer le groupe des isométries d'un polygone régulier, d'un tétraèdre régulier, d'un cube.`,
-      r`Classer les sous-groupes finis de $SO(2)$, $O(2)$ et $SO(3)$.`
+      r`Classer les isométries vectorielles et affines en dimensions 2 et 3, et reconnaître une rotation à sa matrice.`,
+      r`Calculer avec le produit vectoriel et le produit mixte.`,
+      r`Décomposer une isométrie en réflexions, et connaître les générateurs de $O(E)$ et de $SO(E)$.`,
+      r`Utiliser les nombres complexes et les similitudes, dans le plan et dans l'espace vectoriel de dimension 3.`,
+      r`Déterminer le groupe des isométries d'un polygone ou d'un polyèdre régulier, et l'exploiter pour dénombrer.`
     ],
     keyPoints: [
       {
         title: r`1. Isométries vectorielles`,
-        content: r`Soit $E$ un espace euclidien de dimension $n \geq 1$. Pour $u \in \mathcal{L}(E)$, il est équivalent de dire : $u$ conserve la norme ; $u$ conserve le produit scalaire ; $u$ transforme une (toute) base orthonormée en base orthonormée ; sa matrice $A$ dans une base orthonormée vérifie $A^{\mathsf T}A = I_n$. Ces endomorphismes forment le **groupe orthogonal** $O(E)$, compact ; $SO(E) = O(E) \cap SL(E)$ en est un sous-groupe distingué d'indice $2$.
-• Une application $f : E \to E$, **non supposée linéaire**, qui conserve le produit scalaire est linéaire : $\|f(x + \lambda y) - f(x) - \lambda f(y)\|^2 = 0$ se vérifie en développant.
-• Si $F$ est stable par $u \in O(E)$, alors $F^\perp$ aussi.
-• Les valeurs propres réelles sont $\pm 1$ ; les valeurs propres complexes sont de module $1$.
-**Réflexions.** La réflexion d'hyperplan $a^\perp$ est $s_a(x) = x - 2\dfrac{\langle x, a \rangle}{\|a\|^2}a$. Si $\|x\| = \|y\|$ avec $x \neq y$, il existe une **unique** réflexion qui échange $x$ et $y$ : celle d'hyperplan $(x - y)^\perp$.
-**Retournements.** Un retournement (ou demi-tour) est une symétrie orthogonale par rapport à un sous-espace de dimension $n - 2$.
-**Conjugaison.** Pour $g \in O(E)$, $g s_a g^{-1} = s_{g(a)}$.`
+        content: r`Soit $E$ un espace euclidien de dimension $n \geq 1$.
+
+:::theoreme Caractérisations
+Pour $u \in \mathcal{L}(E)$, il est équivalent de dire :
+1. $u$ conserve la norme ;
+2. $u$ conserve le produit scalaire ;
+3. $u$ transforme une (toute) base orthonormée en base orthonormée ;
+4. la matrice $A$ de $u$ dans une base orthonormée vérifie $A^{\mathsf T}A = I_n$.
+:::
+
+:::definition
+Ces endomorphismes forment le **groupe orthogonal** $O(E)$, qui est compact. $SO(E) = O(E) \cap SL(E)$ en est un sous-groupe distingué d'indice $2$.
+:::
+
+:::propriete
+Soit $u \in O(E)$.
+• Si $F$ est stable par $u$, alors $F^\perp$ aussi.
+• Les valeurs propres réelles de $u$ sont dans $\{-1, 1\}$. Ses valeurs propres complexes sont de module $1$.
+:::
+
+:::propriete La linéarité est automatique
+Une application $f : E \to E$, **non supposée linéaire**, qui conserve le produit scalaire est linéaire.
+:::
+
+:::demonstration
+On développe $\|f(x + \lambda y) - f(x) - \lambda f(y)\|^2$ : on obtient une somme de produits scalaires entre images. Chacun est égal au produit scalaire correspondant sans $f$. La somme vaut donc $\|(x + \lambda y) - x - \lambda y\|^2 = 0$.
+:::
+
+:::definition Réflexions et retournements
+• La **réflexion** d'hyperplan $a^\perp$ est $s_a(x) = x - 2\dfrac{\langle x, a \rangle}{\|a\|^2}a$.
+• Un **retournement** (ou demi-tour) est une symétrie orthogonale par rapport à un sous-espace de dimension $n - 2$.
+:::
+
+:::propriete Deux outils constants
+• Si $\|x\| = \|y\|$ avec $x \neq y$, il existe une **unique** réflexion qui échange $x$ et $y$ : celle d'hyperplan $(x - y)^\perp$.
+• Pour $g \in O(E)$, $g\,s_a\,g^{-1} = s_{g(a)}$.
+:::
+
+:::exemple
+Dans $\mathbb{R}^2$, $x = (5, 0)$ et $y = (3, 4)$ ont la norme $5$. On a $x - y = (2, -4)$ : la réflexion qui les échange a pour axe la droite orthogonale à $(1, -2)$, dirigée par $(2, 1)$.
+:::`
       },
       {
-        title: r`2. Dimension 2 : $O(2)$ et angles`,
-        content: r`Les éléments de $SO_2(\mathbb{R})$ sont les rotations $R_\theta = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}$. Ceux de $O_2(\mathbb{R}) \setminus SO_2(\mathbb{R})$ sont les réflexions $S_\theta = \begin{pmatrix} \cos\theta & \sin\theta \\ \sin\theta & -\cos\theta \end{pmatrix}$, d'axe dirigé par $\big(\cos\frac{\theta}{2}, \sin\frac{\theta}{2}\big)$.
+        title: r`2. Dimension 2 : rotations, réflexions et angles`,
+        content: r`:::theoreme Description de $O_2(\mathbb{R})$
+• Les éléments de $SO_2(\mathbb{R})$ sont les rotations $R_\theta = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}$.
+• Les autres éléments de $O_2(\mathbb{R})$ sont les réflexions $S_\theta = \begin{pmatrix} \cos\theta & \sin\theta \\ \sin\theta & -\cos\theta \end{pmatrix}$, d'axe dirigé par $\big(\cos\frac{\theta}{2}, \sin\frac{\theta}{2}\big)$.
+:::
+
+:::propriete Règles de composition
 • $SO_2(\mathbb{R})$ est commutatif, isomorphe au groupe $\mathbb{U}$ des complexes de module $1$ par $R_\theta \mapsto e^{i\theta}$, donc à $\mathbb{R}/2\pi\mathbb{Z}$. C'est ce qui permet de définir l'angle orienté de deux vecteurs.
-• $S_\theta S_{\theta'} = R_{\theta - \theta'}$ : la composée $s_{D} \circ s_{D'}$ de deux réflexions est la rotation d'angle $2(\widehat{D', D})$.
+• $S_\theta S_{\theta'} = R_{\theta - \theta'}$ : la composée $s_D \circ s_{D'}$ de deux réflexions est la rotation d'angle $2(\widehat{D', D})$.
 • Si $s$ est une réflexion et $\rho$ une rotation, $s\rho s^{-1} = \rho^{-1}$. Le groupe $O_2(\mathbb{R})$ n'est donc pas commutatif.
-**Sous-groupes finis.** Un sous-groupe fini d'ordre $n$ de $SO_2(\mathbb{R})$ est cyclique, engendré par la rotation d'angle $\frac{2\pi}{n}$. Un sous-groupe fini de $O_2(\mathbb{R})$ non contenu dans $SO_2(\mathbb{R})$ est un groupe diédral $D_n$, d'ordre $2n$, avec $n \geq 1$.`
+:::
+
+:::exemple
+Les réflexions d'axes $D' : y = 0$ et $D : y = x$ sont $S_0$ et $S_{\pi/2}$. Leur composée $S_{\pi/2}S_0 = R_{\pi/2}$ est le quart de tour direct : le double de l'angle $\frac{\pi}{4}$ de $D'$ vers $D$.
+:::
+
+:::theoreme Sous-groupes finis
+• Un sous-groupe fini d'ordre $n$ de $SO_2(\mathbb{R})$ est cyclique, engendré par la rotation d'angle $\frac{2\pi}{n}$.
+• Un sous-groupe fini de $O_2(\mathbb{R})$ non contenu dans $SO_2(\mathbb{R})$ est un groupe diédral $D_n$, d'ordre $2n$, avec $n \geq 1$.
+:::`
       },
       {
-        title: r`3. Dimension 3 : classification de $O(3)$`,
+        title: r`3. Dimension 3 : axe, trace et signe de l'angle`,
         content: r`Soit $u \in O(E)$ avec $\dim E = 3$ et $u \neq \pm\mathrm{id}$.
-• Si $\det u = 1$, alors $1$ est valeur propre et $u$ est une **rotation** d'axe $\Delta = \ker(u - \mathrm{id})$. Son angle vérifie $\operatorname{tr} u = 1 + 2\cos\theta$.
-• Si $\det u = -1$, alors $-u$ est une rotation, et $-1$ est valeur propre de $u$. L'application $u$ est la composée commutative d'une rotation d'axe $\Delta = \ker(u + \mathrm{id})$ (droite sauf pour $-\mathrm{id}$) et de la réflexion de plan $\Delta^\perp$, avec $\operatorname{tr} u = -1 + 2\cos\theta$. C'est une réflexion si $\operatorname{tr} u = 1$.
-**Signe de l'angle.** La trace ne donne que $\cos\theta$. On oriente l'axe par un vecteur $a$ ; pour $x \notin \Delta$, $\sin\theta$ est du signe de $\det(x, u(x), a)$. Changer $a$ en $-a$ change $\theta$ en $-\theta$.
-**Conjugaison.** Si $\rho$ est la rotation d'axe orienté par $a$ et d'angle $\theta$, et $g \in O(E)$, alors $g\rho g^{-1}$ est la rotation d'axe orienté par $g(a)$ et d'angle $\theta$ si $\det g = 1$, $-\theta$ si $\det g = -1$. Deux rotations sont donc conjuguées dans $SO(3)$ si et seulement si elles ont le même angle non orienté.
-**Commutation.** Deux rotations différentes de l'identité commutent si et seulement si elles ont le même axe, ou si ce sont deux demi-tours d'axes orthogonaux.
-$SO(3)$ est un groupe **simple** et connexe par arcs.`
+
+:::theoreme Classification
+• **Si $\det u = 1$** : $1$ est valeur propre, et $u$ est une **rotation** d'axe $\Delta = \ker(u - \mathrm{id})$. Son angle vérifie $\operatorname{tr} u = 1 + 2\cos\theta$.
+• **Si $\det u = -1$** : $-1$ est valeur propre, et $-u$ est une rotation. Alors $u$ est la composée, dans un ordre quelconque, d'une rotation d'axe $\Delta$ et de la réflexion de plan $\Delta^\perp$, où $\Delta \subset \ker(u + \mathrm{id})$. On a $\operatorname{tr} u = -1 + 2\cos\theta$.
+:::
+
+Quand $\det u = -1$, $u$ est une réflexion si et seulement si $\operatorname{tr} u = 1$.
+
+:::attention La trace ne donne pas le signe de l'angle
+Elle ne donne que $\cos\theta$. On oriente l'axe par un vecteur $a$. Pour $x \notin \Delta$, $\sin\theta$ est du signe de $\det(x, u(x), a)$. Changer $a$ en $-a$ change $\theta$ en $-\theta$.
+:::
+
+:::exemple
+La permutation circulaire $e_1 \mapsto e_2 \mapsto e_3 \mapsto e_1$ a pour matrice $A = \begin{pmatrix} 0 & 0 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 0 \end{pmatrix}$, de déterminant $1$ et de trace $0$. C'est une rotation d'axe dirigé par $a = (1, 1, 1)$, avec $\cos\theta = -\frac{1}{2}$. Comme $\det(e_1, e_2, a) = 1 > 0$, $\theta = \frac{2\pi}{3}$.
+:::
+
+:::propriete Conjugaison et commutation
+• Soit $\rho$ la rotation d'axe orienté par $a$ et d'angle $\theta$, et $g \in O(E)$. Alors $g\rho g^{-1}$ est la rotation d'axe orienté par $g(a)$, d'angle $\theta$ si $\det g = 1$, d'angle $-\theta$ si $\det g = -1$.
+• Deux rotations sont conjuguées dans $SO(3)$ si et seulement si elles ont le même angle non orienté.
+• Deux rotations différentes de l'identité commutent si et seulement si elles ont le même axe, ou si ce sont deux demi-tours d'axes orthogonaux.
+:::
+
+$SO(3)$ est un groupe **simple** et connexe par arcs (développement 4).
+
+:::question Une matrice orthogonale $3 \times 3$ de déterminant $1$ a pour trace $-1$. Que fait-elle ?
+$1 + 2\cos\theta = -1$ donne $\cos\theta = -1$ : c'est un demi-tour. L'angle $\pi$ est le seul, avec $0$, pour lequel il n'y a pas de signe à déterminer.
+:::`
       },
       {
-        title: r`4. Réduction et générateurs du groupe orthogonal`,
-        content: r`**Théorème.** Pour tout $u \in O(E)$, il existe une base orthonormée dans laquelle la matrice de $u$ est diagonale par blocs, de blocs $I_p$, $-I_q$ et $R_{\theta_1}, \dots, R_{\theta_s}$ avec $\theta_i \notin \pi\mathbb{Z}$.
-**Générateurs.** Tout $u \in O(E)$ est composé de $\operatorname{rg}(u - \mathrm{id})$ réflexions, et ce nombre est **minimal**. En effet, si $u = s_{a_1} \cdots s_{a_k}$, alors $\ker(u - \mathrm{id}) \supset \bigcap_i a_i^\perp$, de dimension au moins $n - k$.
+        title: r`4. Produit mixte et produit vectoriel`,
+        content: r`Ici, $E$ est un espace euclidien **orienté** de dimension $3$.
+
+:::idee
+On cherche un vecteur orthogonal à deux vecteurs donnés, dont la longueur mesure l'aire qu'ils forment. Le déterminant le fournit sans aucun choix de base.
+:::
+
+:::definition
+• Le **produit mixte** $[u, v, w]$ est le déterminant de $(u, v, w)$ dans une base orthonormée directe quelconque.
+• À $u$ et $v$ fixés, $w \mapsto [u, v, w]$ est une forme linéaire. Le **produit vectoriel** $u \wedge v$ est l'unique vecteur tel que $[u, v, w] = \langle u \wedge v, w \rangle$ pour tout $w$.
+:::
+
+:::propriete Calcul et géométrie
+Dans une base orthonormée directe,
+$$\begin{pmatrix} x \\ y \\ z \end{pmatrix} \wedge \begin{pmatrix} x' \\ y' \\ z' \end{pmatrix} = \begin{pmatrix} yz' - zy' \\ zx' - xz' \\ xy' - yx' \end{pmatrix}.$$
+• L'application $(u, v) \mapsto u \wedge v$ est bilinéaire et antisymétrique.
+• $u \wedge v$ est orthogonal à $u$ et à $v$. Il est nul si et seulement si $(u, v)$ est liée. Sinon, $(u, v, u \wedge v)$ est une base directe.
+• $\|u \wedge v\| = \|u\|\,\|v\|\,|\sin(\widehat{u, v})|$ est l'aire du parallélogramme construit sur $u$ et $v$.
+• $|[u, v, w]|$ est le volume du parallélépipède construit sur $u$, $v$ et $w$.
+:::
+
+:::exemple
+Pour $u = (1, 2, 0)$ et $v = (0, 1, 1)$ : $u \wedge v = (2, -1, 1)$. Contrôle : $\langle u \wedge v, u \rangle = 2 - 2 = 0$ et $\langle u \wedge v, v \rangle = -1 + 1 = 0$. L'aire du parallélogramme est $\sqrt{6}$.
+:::
+
+:::propriete Deux identités
+• **Double produit vectoriel** : $u \wedge (v \wedge w) = \langle u, w \rangle v - \langle u, v \rangle w$.
+• **Identité de Lagrange** : $\|u \wedge v\|^2 + \langle u, v \rangle^2 = \|u\|^2\|v\|^2$.
+:::
+
+:::contre-exemple Le produit vectoriel n'est pas associatif
+$(e_1 \wedge e_1) \wedge e_2 = 0$, alors que $e_1 \wedge (e_1 \wedge e_2) = e_1 \wedge e_3 = -e_2$.
+:::
+
+**À quoi cela sert.**
+
+• **Isométries.** Pour $g \in O(E)$, $g(u) \wedge g(v) = \det(g)\,g(u \wedge v)$.
+• **Rotations.** La rotation d'axe orienté par le vecteur unitaire $a$ et d'angle $\theta$ est
+$$x \mapsto \cos\theta\,x + (1 - \cos\theta)\langle x, a \rangle a + \sin\theta\,a \wedge x.$$
+• **Endomorphismes antisymétriques.** Ce sont exactement les applications $x \mapsto a \wedge x$, avec $a \in E$.
+• **Distance.** Du point $M$ à la droite passant par $A$ et dirigée par $u$ : $d = \dfrac{\|\overrightarrow{AM} \wedge u\|}{\|u\|}$.`
+      },
+      {
+        title: r`5. Réduction et générateurs du groupe orthogonal`,
+        content: r`:::theoreme Réduction
+Pour tout $u \in O(E)$, il existe une base orthonormée dans laquelle la matrice de $u$ est diagonale par blocs, de blocs $I_p$, $-I_q$ et $R_{\theta_1}, \dots, R_{\theta_s}$, avec $\theta_i \notin \pi\mathbb{Z}$.
+:::
+
+:::theoreme Générateurs
+• Tout $u \in O(E)$ est composé de $\operatorname{rg}(u - \mathrm{id})$ réflexions, et ce nombre est **minimal**.
+• Pour $n \geq 3$, les **retournements** engendrent $SO(E)$.
+:::
+
+:::demonstration de la minimalité
+Si $u = s_{a_1} \cdots s_{a_k}$, tout vecteur de $\bigcap_i a_i^\perp$ est fixe. Cette intersection est de dimension au moins $n - k$. Donc $\dim \ker(u - \mathrm{id}) \geq n - k$, c'est-à-dire $k \geq \operatorname{rg}(u - \mathrm{id})$.
+:::
+
 En particulier, $n$ réflexions suffisent toujours, et $-\mathrm{id}$ en exige exactement $n$.
-Pour $n \geq 3$, les **retournements** engendrent $SO(E)$. Pour $n = 2$, le seul retournement est $-\mathrm{id}$, et l'énoncé est faux.
-**Conséquence topologique.** $SO(E)$ est connexe par arcs : on ramène continûment les angles à $0$, après avoir groupé les $-1$, en nombre pair, en blocs $R_\pi$. $O(E)$ a deux composantes connexes.`
+
+:::exemple
+Dans l'espace, une rotation d'angle non nul vérifie $\operatorname{rg}(u - \mathrm{id}) = 2$ : elle est composée de deux réflexions, dont les plans contiennent l'axe.
+:::
+
+:::contre-exemple Pour $n = 2$
+Le seul retournement du plan est $-\mathrm{id}$ : il n'engendre pas $SO_2(\mathbb{R})$.
+:::
+
+:::corollaire Topologie
+$SO(E)$ est connexe par arcs : on groupe les $-1$, en nombre pair, en blocs $R_\pi$, puis on ramène continûment tous les angles à $0$. $O(E)$ a deux composantes connexes.
+:::`
       },
       {
-        title: r`5. Isométries affines`,
-        content: r`Soit $\mathcal{E}$ un espace affine euclidien de direction $E$, de dimension $n$. Une **isométrie** est une application $f : \mathcal{E} \to \mathcal{E}$ qui conserve les distances. Une telle application est **automatiquement** affine et bijective ; sa partie linéaire $\vec f$ appartient à $O(E)$. C'est un **déplacement** si $\det \vec f = 1$, un **antidéplacement** sinon.
-• $f \mapsto \vec f$ est un morphisme surjectif de $\operatorname{Is}(\mathcal{E})$ sur $O(E)$, dont le noyau est le groupe des translations : celui-ci est distingué, et $f \circ t_v \circ f^{-1} = t_{\vec f(v)}$.
-• **Points fixes.** Si $1$ n'est pas valeur propre de $\vec f$, $f$ a un unique point fixe. En général, l'ensemble des points fixes est vide ou est un sous-espace affine de direction $\ker(\vec f - \mathrm{id})$.
-• **Décomposition canonique.** Il existe un unique couple $(g, v)$ tel que $f = t_v \circ g$, où $g$ est une isométrie ayant au moins un point fixe et $v \in \ker(\vec f - \mathrm{id})$. De plus $t_v$ et $g$ commutent. Elle repose sur la somme directe orthogonale $E = \ker(\vec f - \mathrm{id}) \oplus \operatorname{Im}(\vec f - \mathrm{id})$. En pratique, $v$ est le projeté orthogonal de $\overrightarrow{Mf(M)}$ sur $\ker(\vec f - \mathrm{id})$, pour n'importe quel point $M$.
-• **Groupes finis.** Un groupe fini d'isométries a un point fixe commun : l'isobarycentre d'une orbite. Il s'identifie donc à un sous-groupe fini de $O(E)$.`
+        title: r`6. Isométries affines`,
+        content: r`Soit $\mathcal{E}$ un espace affine euclidien de direction $E$, de dimension $n$.
+
+:::definition
+Une **isométrie** est une application $f : \mathcal{E} \to \mathcal{E}$ qui conserve les distances. Elle est **automatiquement** affine et bijective (développement 1), et sa partie linéaire $\vec f$ appartient à $O(E)$.
+
+C'est un **déplacement** si $\det \vec f = 1$, un **antidéplacement** sinon.
+:::
+
+:::propriete
+$f \mapsto \vec f$ est un morphisme surjectif de $\operatorname{Is}(\mathcal{E})$ sur $O(E)$. Son noyau est le groupe des translations, qui est donc distingué : $f \circ t_v \circ f^{-1} = t_{\vec f(v)}$.
+:::
+
+:::propriete Points fixes
+• Si $1$ n'est pas valeur propre de $\vec f$, $f$ a un unique point fixe.
+• En général, l'ensemble des points fixes est vide, ou est un sous-espace affine de direction $\ker(\vec f - \mathrm{id})$.
+• Un groupe fini d'isométries a un point fixe commun : l'isobarycentre d'une orbite. Il s'identifie donc à un sous-groupe fini de $O(E)$.
+:::
+
+:::theoreme Décomposition canonique
+Il existe un unique couple $(g, v)$ tel que $f = t_v \circ g$, où $g$ est une isométrie ayant au moins un point fixe et $v \in \ker(\vec f - \mathrm{id})$. De plus, $t_v$ et $g$ commutent.
+:::
+
+:::methode Trouver $v$
+Elle repose sur la somme directe orthogonale $E = \ker(\vec f - \mathrm{id}) \oplus \operatorname{Im}(\vec f - \mathrm{id})$. Le vecteur $v$ est le projeté orthogonal de $\overrightarrow{Mf(M)}$ sur $\ker(\vec f - \mathrm{id})$, pour n'importe quel point $M$.
+:::
+
+:::exemple
+Dans le plan, $f(x, y) = (x + 3, -y + 2)$. Ici $\ker(\vec f - \mathrm{id})$ est l'axe des abscisses. Avec $M = (0, 0)$, $\overrightarrow{Mf(M)} = (3, 2)$, donc $v = (3, 0)$. Et $g(x, y) = (x, 2 - y)$ est la réflexion d'axe $y = 1$ : $f$ est une symétrie glissée.
+:::`
       },
       {
-        title: r`6. Classification en dimensions 2 et 3`,
+        title: r`7. Classification dans le plan et dans l'espace`,
         content: r`**Dans le plan** (dernière colonne : nombre minimal de réflexions) :
 
 | Isométrie | Type | Points fixes | Réflexions |
@@ -97,7 +262,7 @@ Pour $n \geq 3$, les **retournements** engendrent $SO(E)$. Pour $n = 2$, le seul
 | Réflexion | antidéplacement | une droite | $1$ |
 | Symétrie glissée de vecteur non nul | antidéplacement | aucun | $3$ |
 
-**Dans l'espace** :
+**Dans l'espace**, avec le nombre minimal de réflexions entre parenthèses :
 
 | Partie linéaire | Avec point fixe | Sans point fixe |
 | --- | --- | --- |
@@ -106,32 +271,111 @@ Pour $n \geq 3$, les **retournements** engendrent $SO(E)$. Pour $n = 2$, le seul
 | réflexion | réflexion ($1$) | réflexion glissée ($3$) |
 | $-\rho$, sauf réflexion | antirotation ($3$) | impossible |
 
-Le vecteur d'un vissage est non nul et dirige l'axe ; celui d'une réflexion glissée est non nul et parallèle au plan.
-**Composées utiles.** Deux réflexions d'hyperplans parallèles donnent une translation, de vecteur double de celui qui mène du premier hyperplan au second. Dans l'espace, deux demi-tours d'axes $D$ puis $D'$ non coplanaires donnent un vissage d'axe la perpendiculaire commune, de vecteur double de celui qui mène de $D$ à $D'$ le long de cette perpendiculaire. Les demi-tours engendrent les déplacements de l'espace.`
+Le vecteur d'un vissage est non nul et dirige l'axe. Celui d'une réflexion glissée est non nul et parallèle au plan.
+
+:::question Pourquoi une antirotation a-t-elle toujours un point fixe ?
+Sa partie linéaire est $-\rho$, où $\rho$ est une rotation. Elle n'admet la valeur propre $1$ que si $\rho$ admet $-1$, c'est-à-dire si $\rho$ est un demi-tour. Or, dans ce cas, $-\rho$ est une réflexion. Hors de ce cas, $1$ n'est pas valeur propre, et il y a un unique point fixe.
+:::
+
+:::propriete Composées utiles
+• Deux réflexions d'hyperplans parallèles donnent une translation, de vecteur double de celui qui mène du premier hyperplan au second.
+• Dans l'espace, deux demi-tours d'axes $D$ puis $D'$ non coplanaires donnent un vissage. Son axe est la perpendiculaire commune, et son vecteur est le double de celui qui mène de $D$ à $D'$ le long de cette perpendiculaire.
+• Les demi-tours engendrent les déplacements de l'espace.
+:::
+
+:::exemple
+Les réflexions d'axes $x = 0$, puis $x = 3$, envoient $x$ sur $-x$, puis sur $6 - (-x) = x + 6$ : c'est la translation de vecteur $(6, 0)$.
+:::`
       },
       {
-        title: r`7. Nombres complexes et similitudes du plan`,
-        content: r`On identifie le plan orienté à $\mathbb{C}$. Une **similitude** de rapport $k > 0$ multiplie les distances par $k$.
-• **Similitudes directes** : $z \mapsto az + b$ avec $a \in \mathbb{C}^*$ ; rapport $|a|$, angle $\arg a$. Si $a \neq 1$, l'unique point fixe (le centre) a pour affixe $\dfrac{b}{1 - a}$.
-• **Similitudes indirectes** : $z \mapsto a\bar z + b$ avec $a \in \mathbb{C}^*$ ; rapport $|a|$. Si $|a| \neq 1$, il y a un unique centre, d'affixe $\dfrac{a\bar b + b}{1 - |a|^2}$. Si $|a| = 1$, c'est une réflexion lorsque $a\bar b + b = 0$, et sinon une symétrie glissée de vecteur $\frac{1}{2}(a\bar b + b)$.
-Les similitudes forment un groupe, dont les similitudes directes sont un sous-groupe distingué d'indice $2$. Toute similitude de rapport $k \neq 1$ est composée d'une homothétie de rapport $k$ et d'une isométrie de même centre, qui commutent.
-**Transitivité.** Pour $A \neq B$ et $A' \neq B'$, il existe une unique similitude directe envoyant $A$ sur $A'$ et $B$ sur $B'$.
-**Triangles.** Avec $j = e^{2i\pi/3}$, un triangle $ABC$ d'affixes $a, b, c$ est équilatéral direct (ou réduit à un point) si et seulement si $a + jb + j^2c = 0$. Quatre points distincts sont alignés ou cocycliques si et seulement si leur birapport $\dfrac{(c - a)(d - b)}{(c - b)(d - a)}$ est réel.`
+        title: r`8. Similitudes vectorielles et similitudes du plan`,
+        content: r`:::definition Similitude vectorielle
+Un endomorphisme $u$ d'un espace euclidien $E$ est une **similitude** de rapport $k > 0$ si $\|u(x)\| = k\|x\|$ pour tout $x$. Cela revient à dire que $u = k\,r$ avec $r \in O(E)$ : c'est la composée d'une homothétie et d'une isométrie, qui commutent.
+:::
+
+:::propriete Reconnaître une similitude
+Un endomorphisme $u$ non nul est une similitude si et seulement s'il conserve l'orthogonalité. En base orthonormée, cela s'écrit $A^{\mathsf T}A = k^2I_n$.
+:::
+
+:::propriete En dimension 3
+Si $u$ est de rapport $k$, alors $\det u = \pm k^3$.
+• Si $\det u > 0$ (similitude **directe**), $u$ est la composée de l'homothétie de rapport $k$ et d'une rotation.
+• Si $\det u < 0$, $-u$ est directe : $u$ est la composée de l'homothétie de rapport $-k$ et d'une rotation.
+:::
+
+:::exemple
+$A = \begin{pmatrix} 2 & -1 & 2 \\ 2 & 2 & -1 \\ -1 & 2 & 2 \end{pmatrix}$ vérifie $A^{\mathsf T}A = 9I_3$ et $\det A = 27$. C'est la composée de l'homothétie de rapport $3$ et de la rotation d'angle $\frac{\pi}{3}$ autour de l'axe orienté par $(1, 1, 1)$ (première méthode).
+:::
+
+**Dans le plan**, on identifie le plan orienté à $\mathbb{C}$, avec $a \in \mathbb{C}^*$.
+
+| Similitude | Écriture | Rapport | Centre |
+|:---|:---:|:---:|:---|
+| directe | $z \mapsto az + b$ | $\lvert a \rvert$, angle $\arg a$ | si $a \neq 1$ : $\dfrac{b}{1 - a}$ |
+| indirecte | $z \mapsto a\bar z + b$ | $\lvert a \rvert$ | si $\lvert a \rvert \neq 1$ : $\dfrac{a\bar b + b}{1 - \lvert a \rvert^2}$ |
+
+Si $|a| = 1$, une similitude indirecte est une réflexion lorsque $a\bar b + b = 0$. Sinon, c'est une symétrie glissée de vecteur $\frac{1}{2}(a\bar b + b)$.
+
+:::propriete Groupe des similitudes
+• Les similitudes directes forment un sous-groupe distingué d'indice $2$.
+• Toute similitude de rapport $k \neq 1$ est composée d'une homothétie de rapport $k$ et d'une isométrie de même centre, qui commutent.
+• Pour $A \neq B$ et $A' \neq B'$, il existe une unique similitude directe envoyant $A$ sur $A'$ et $B$ sur $B'$.
+:::
+
+:::propriete Traduire une propriété géométrique
+• Avec $j = e^{2i\pi/3}$, un triangle $ABC$ d'affixes $a, b, c$ est équilatéral direct (ou réduit à un point) si et seulement si $a + jb + j^2c = 0$.
+• Quatre points distincts sont alignés ou cocycliques si et seulement si leur birapport $\dfrac{(c - a)(d - b)}{(c - b)(d - a)}$ est réel.
+:::`
       },
       {
-        title: r`8. Polygones réguliers et groupes diédraux`,
-        content: r`Soit $n \geq 3$ et $P_n$ un polygone régulier convexe à $n$ sommets, de centre $O$. Le groupe $D_n$ de ses isométries est d'ordre $2n$ : $n$ rotations de centre $O$ et $n$ réflexions. (Certains auteurs le notent $D_{2n}$ : préciser la convention.)
-` + FIG_POLY + r`
-• **Générateurs et relations.** Avec $\rho$ la rotation d'angle $\frac{2\pi}{n}$ et $s$ une des réflexions, $D_n = \{\rho^k, \rho^ks : 0 \leq k < n\}$, $\rho^n = s^2 = \mathrm{id}$ et $s\rho s^{-1} = \rho^{-1}$. Il est aussi engendré par deux réflexions d'axes voisins.
-• **Réflexions.** Si $n$ est impair, elles sont toutes conjuguées : chaque axe passe par un sommet et un milieu de côté. Si $n$ est pair, elles forment deux classes : axes passant par deux sommets, axes passant par deux milieux de côtés.
-• **Centre.** Réduit à l'identité si $n$ est impair, égal à $\{\mathrm{id}, -\mathrm{id}\}$ si $n$ est pair.
-• **Classes de conjugaison.** Il y en a $\frac{n+3}{2}$ si $n$ est impair, $\frac{n}{2} + 3$ si $n$ est pair.
-• $D_3 \simeq \mathfrak{S}_3$ ; $D_6 \simeq \mathfrak{S}_3 \times \mathbb{Z}/2\mathbb{Z}$, qui n'est pas isomorphe à $\mathfrak{A}_4$.`
+        title: r`9. Polygones réguliers et groupes diédraux`,
+        content: r`Soit $n \geq 3$ et $P_n$ un polygone régulier convexe à $n$ sommets, de centre $O$.
+
+:::definition
+Le **groupe diédral** $D_n$ est le groupe des isométries de $P_n$. Il est d'ordre $2n$ : $n$ rotations de centre $O$ et $n$ réflexions. Certains auteurs le notent $D_{2n}$ : précisez votre convention.
+:::
+
+${FIG_POLY}
+
+:::propriete Générateurs et relations
+Soit $\rho$ la rotation d'angle $\frac{2\pi}{n}$ et $s$ une des réflexions. Alors
+$$D_n = \{\rho^k, \rho^ks : 0 \leq k < n\}, \qquad \rho^n = s^2 = \mathrm{id}, \qquad s\rho s^{-1} = \rho^{-1}.$$
+$D_n$ est aussi engendré par deux réflexions d'axes voisins.
+:::
+
+**La parité de $n$ change la structure.**
+
+| | $n$ impair | $n$ pair |
+|:---|:---|:---|
+| Axes | chacun passe par un sommet et un milieu de côté | par deux sommets, ou par deux milieux |
+| Réflexions | toutes conjuguées | deux classes |
+| Centre | $\{\mathrm{id}\}$ | $\{\mathrm{id}, -\mathrm{id}\}$ |
+| Nombre de classes de conjugaison | $\frac{n+3}{2}$ | $\frac{n}{2} + 3$ |
+
+:::exemple Petits cas
+$D_3 \simeq \mathfrak{S}_3$, par l'action sur les sommets. $D_6 \simeq \mathfrak{S}_3 \times \mathbb{Z}/2\mathbb{Z}$ est d'ordre $12$, comme $\mathfrak{A}_4$, mais ne lui est pas isomorphe : il a un élément d'ordre $6$.
+:::`
       },
       {
-        title: r`9. Tétraèdre régulier et cube`,
-        content: r`**Tétraèdre régulier $T$.** L'action sur les quatre sommets donne $\operatorname{Is}(T) \simeq \mathfrak{S}_4$ et $\operatorname{Is}^+(T) \simeq \mathfrak{A}_4$ : l'identité, $8$ rotations d'angle $\pm\frac{2\pi}{3}$ autour d'une hauteur, $3$ demi-tours dont l'axe joint les milieux de deux arêtes opposées.
-**Cube $C$.** L'action sur les quatre grandes diagonales donne $\operatorname{Is}^+(C) \simeq \mathfrak{S}_4$. Comme $-\mathrm{id} \in \operatorname{Is}(C)$, $\operatorname{Is}(C) \simeq \mathfrak{S}_4 \times \mathbb{Z}/2\mathbb{Z}$, d'ordre $48$. Dans un repère porté par les axes, c'est le groupe des matrices de permutation signées.
+        title: r`10. Tétraèdre régulier et cube`,
+        content: r`:::idee
+Pour identifier le groupe d'un polyèdre, on le fait agir sur un petit ensemble qui le détermine : les quatre sommets du tétraèdre, les quatre grandes diagonales du cube.
+:::
+
+:::theoreme
+• **Tétraèdre régulier $T$** : $\operatorname{Is}(T) \simeq \mathfrak{S}_4$ et $\operatorname{Is}^+(T) \simeq \mathfrak{A}_4$.
+• **Cube $C$** : $\operatorname{Is}^+(C) \simeq \mathfrak{S}_4$ et $\operatorname{Is}(C) \simeq \mathfrak{S}_4 \times \mathbb{Z}/2\mathbb{Z}$, d'ordre $48$.
+:::
+
+La démonstration est le développement 2.
+
+:::exemple Les 12 rotations du tétraèdre
+L'identité, $8$ rotations d'angle $\pm\frac{2\pi}{3}$ autour d'une hauteur, et $3$ demi-tours dont l'axe joint les milieux de deux arêtes opposées.
+:::
+
+Les trois sortes d'axes du cube, avec l'ordre de la plus petite rotation autour de chacun :
+
+${FIG_CUBE}
 
 | Rotations du cube | Nombre | Type sur les diagonales | Cycles sur les faces |
 | --- | --- | --- | --- |
@@ -141,14 +385,32 @@ Les similitudes forment un groupe, dont les similitudes directes sont un sous-gr
 | axe d'arêtes, $180^\circ$ | $6$ | transposition | $3$ |
 | axe de sommets, $\pm 120^\circ$ | $8$ | $3$-cycle | $2$ |
 
-` + FIG_CUBE + r`
-L'octaèdre régulier, dont les sommets sont les centres des faces du cube, a le même groupe d'isométries. Les sommets du cube se répartissent en deux tétraèdres réguliers, que $\operatorname{Is}^+(C)$ conserve ou échange : on retrouve l'inclusion $\mathfrak{A}_4 \subset \mathfrak{S}_4$ et la signature.`
+:::remarque
+• Dans un repère porté par les axes du cube, $\operatorname{Is}(C)$ est le groupe des matrices de permutation signées.
+• L'octaèdre régulier, dont les sommets sont les centres des faces du cube, a le même groupe d'isométries.
+• Les sommets du cube se répartissent en deux tétraèdres réguliers, que $\operatorname{Is}^+(C)$ conserve ou échange : on retrouve l'inclusion $\mathfrak{A}_4 \subset \mathfrak{S}_4$ et la signature.
+:::`
       },
       {
-        title: r`10. Sous-groupes finis de $SO(3)$ et polyèdres réguliers`,
-        content: r`**Théorème.** Un sous-groupe fini de $SO(3)$ est isomorphe à l'un des groupes suivants : $\mathbb{Z}/n\mathbb{Z}$ ($n \geq 1$), $D_n$ ($n \geq 2$), $\mathfrak{A}_4$, $\mathfrak{S}_4$ ou $\mathfrak{A}_5$. Deux sous-groupes finis isomorphes de $SO(3)$ y sont conjugués (admis).
-Ici, $D_n$ est réalisé par des rotations : les réflexions du plan deviennent des demi-tours d'axes contenus dans ce plan. $D_2$ est le groupe formé de l'identité et de trois demi-tours d'axes deux à deux orthogonaux.
-**Polyèdres réguliers.** Un polyèdre régulier convexe a des faces à $p$ côtés, et $q$ faces en chaque sommet. La somme des angles en un sommet est inférieure à $2\pi$ : $q\big(1 - \frac{2}{p}\big) < 2$, c'est-à-dire $(p-2)(q-2) < 4$. Il y a cinq couples possibles, tous réalisés. (Le programme interne ne cite que le tétraèdre, le cube et l'octaèdre réguliers.)
+        title: r`11. Sous-groupes finis de $SO(3)$ et polyèdres réguliers`,
+        content: r`:::theoreme
+Un sous-groupe fini de $SO(3)$ est isomorphe à l'un des groupes suivants : $\mathbb{Z}/n\mathbb{Z}$ ($n \geq 1$), $D_n$ ($n \geq 2$), $\mathfrak{A}_4$, $\mathfrak{S}_4$ ou $\mathfrak{A}_5$.
+
+Deux sous-groupes finis isomorphes de $SO(3)$ y sont conjugués (admis).
+:::
+
+Ici, $D_n$ est réalisé par des rotations : les réflexions du plan deviennent des demi-tours d'axes contenus dans ce plan. $D_2$ est formé de l'identité et de trois demi-tours d'axes deux à deux orthogonaux.
+
+:::theoreme Il y a au plus cinq types de polyèdres réguliers
+Un polyèdre régulier convexe a des faces à $p$ côtés, et $q$ faces en chaque sommet. Alors $(p - 2)(q - 2) < 4$.
+:::
+
+:::demonstration
+1. L'angle d'une face régulière à $p$ côtés est $\pi\big(1 - \frac{2}{p}\big)$.
+2. En un sommet d'un polyèdre convexe, la somme des angles des faces est strictement inférieure à $2\pi$. Donc $q\big(1 - \frac{2}{p}\big) < 2$.
+3. En multipliant par $p$ : $pq - 2q - 2p < 0$, c'est-à-dire $(p - 2)(q - 2) < 4$.
+4. Avec $p, q \geq 3$, il reste cinq couples. Tous sont réalisés.
+:::
 
 | Polyèdre | $(p, q)$ | Sommets | Arêtes | Faces | Rotations |
 | --- | --- | --- | --- | --- | --- |
@@ -158,12 +420,18 @@ Ici, $D_n$ est réalisé par des rotations : les réflexions du plan deviennent 
 | Dodécaèdre | $(5, 3)$ | $20$ | $30$ | $12$ | $\mathfrak{A}_5$ |
 | Icosaèdre | $(3, 5)$ | $12$ | $30$ | $20$ | $\mathfrak{A}_5$ |
 
-L'ordre du groupe des rotations est le double du nombre d'arêtes : il agit simplement transitivement sur les arêtes orientées.`
+:::exemple Un contrôle rapide
+L'ordre du groupe des rotations est le double du nombre d'arêtes, car il agit simplement transitivement sur les arêtes orientées : $2 \times 12 = 24$ pour le cube, $2 \times 30 = 60$ pour l'icosaèdre.
+:::
+
+:::remarque Programme
+L'interne ne cite que le tétraèdre, le cube et l'octaèdre réguliers.
+:::`
       }
     ],
     methods: [
       {
-        title: r`Reconnaître une isométrie de l'espace donnée par sa matrice`,
+        title: r`Méthode : Reconnaître une isométrie de l'espace donnée par sa matrice`,
         example: r`$A = \dfrac{1}{3}\begin{pmatrix} 2 & -1 & 2 \\ 2 & 2 & -1 \\ -1 & 2 & 2 \end{pmatrix}$ dans une base orthonormée directe.`,
         steps: [
           r`**1. Vérifier que $A$ est orthogonale.** Les colonnes de $3A$ ont pour norme $\sqrt{4 + 4 + 1} = 3$ et sont deux à deux orthogonales : $-2 + 4 - 2 = 0$, $4 - 2 - 2 = 0$, $-2 - 2 + 4 = 0$.`,
@@ -174,7 +442,7 @@ L'ordre du groupe des rotations est le double du nombre d'arêtes : il agit simp
         ]
       },
       {
-        title: r`Étudier une isométrie affine sans point fixe`,
+        title: r`Méthode : Étudier une isométrie affine sans point fixe`,
         example: r`Dans le plan complexe, $f : z \mapsto i\bar z + 2$.`,
         steps: [
           r`**1. Partie linéaire.** $z \mapsto i\bar z$ avec $|i| = 1$ : c'est une réflexion vectorielle, donc $f$ est un antidéplacement. Il reste à distinguer réflexion et symétrie glissée.`,
@@ -185,7 +453,7 @@ L'ordre du groupe des rotations est le double du nombre d'arêtes : il agit simp
         ]
       },
       {
-        title: r`Composer deux rotations à l'aide de réflexions`,
+        title: r`Méthode : Composer deux rotations à l'aide de réflexions`,
         example: r`Dans le plan, $\rho_A$ et $\rho_B$ sont les rotations d'angle $\frac{\pi}{2}$ de centres $A(0)$ et $B(1)$. Déterminer $\rho_B \circ \rho_A$.`,
         steps: [
           r`**1. Faire apparaître la droite commune $(AB)$.** On écrit $\rho_A = s_{(AB)} \circ s_D$ et $\rho_B = s_{D'} \circ s_{(AB)}$, où $D$ passe par $A$ et $D'$ par $B$.`,
@@ -204,12 +472,16 @@ L'ordre du groupe des rotations est le double du nombre d'arêtes : il agit simp
 **1.** $f$ est la composée d'au plus $n + 1$ réflexions. En particulier, $f$ est affine et bijective.
 **2.** Si $f$ a un point fixe, $n$ réflexions suffisent.
 **3.** Application au plan : un déplacement est une translation ou une rotation ; un antidéplacement qui a un point fixe est une réflexion.`,
-        proof: r`**Rappel.** Si $M \neq M'$, l'ensemble des points équidistants de $M$ et de $M'$ est l'hyperplan médiateur $H$ de $[MM']$. La réflexion d'hyperplan $H$ est une application affine qui conserve les distances et échange $M$ et $M'$. Fixons un repère affine $(A_0, \dots, A_n)$ de $\mathcal{E}$, c'est-à-dire $n + 1$ points qui n'appartiennent pas à un même hyperplan.
+        proof: r`:::idee
+Une réflexion bien choisie remet un point à sa place sans déranger ceux qui y sont déjà. On corrige ainsi, un par un, les $n + 1$ points d'un repère ; ensuite, il ne reste plus rien à bouger.
+:::
+
+**Étape 1 : préparation.** Si $M \neq M'$, l'ensemble des points équidistants de $M$ et de $M'$ est l'hyperplan médiateur $H$ de $[MM']$. La réflexion d'hyperplan $H$ est une application affine qui conserve les distances et échange $M$ et $M'$. Fixons un repère affine $(A_0, \dots, A_n)$ de $\mathcal{E}$, c'est-à-dire $n + 1$ points qui n'appartiennent pas à un même hyperplan.
 
 **Lemme.** *Si une application $h : \mathcal{E} \to \mathcal{E}$ conserve les distances et fixe $A_0, \dots, A_n$, alors $h = \mathrm{id}$.*
 Soit $M \in \mathcal{E}$ et $M' = h(M)$. Pour tout $i$, $A_iM' = h(A_i)h(M) = A_iM$. Si $M' \neq M$, tous les points $A_i$ appartiennent à l'hyperplan médiateur de $[MM']$, ce qui contredit le choix du repère. Donc $h(M) = M$.
 
-**1.** Construisons par récurrence des applications $h_0, h_1, \dots, h_{n+1}$ telles que $h_k$ fixe $A_0, \dots, A_{k-1}$, conserve les distances et soit de la forme $h_k = \sigma_k \circ f$, où $\sigma_k$ est une composée d'au plus $k$ réflexions.
+**Étape 2 : corriger les points un par un (point 1).** Construisons par récurrence des applications $h_0, h_1, \dots, h_{n+1}$ telles que $h_k$ fixe $A_0, \dots, A_{k-1}$, conserve les distances et soit de la forme $h_k = \sigma_k \circ f$, où $\sigma_k$ est une composée d'au plus $k$ réflexions.
 • On pose $h_0 = f$.
 • Supposons $h_k$ construite, avec $k \leq n$. Si $h_k(A_k) = A_k$, on pose $h_{k+1} = h_k$. Sinon, soit $H$ l'hyperplan médiateur du segment d'extrémités $A_k$ et $h_k(A_k)$, et $s$ la réflexion d'hyperplan $H$. Pour $i < k$, $h_k(A_i) = A_i$, donc
 $$A_iA_k = h_k(A_i)h_k(A_k) = A_ih_k(A_k),$$
@@ -217,9 +489,9 @@ et $A_i \in H$. Posons $h_{k+1} = s \circ h_k$. Pour $i < k$, $h_{k+1}(A_i) = s(
 
 L'application $h_{n+1}$ conserve les distances et fixe $A_0, \dots, A_n$ : d'après le lemme, $h_{n+1} = \mathrm{id}$. Ainsi $s_m \circ \dots \circ s_1 \circ f = \mathrm{id}$, avec $m \leq n + 1$ réflexions. Comme $s_i^{-1} = s_i$, $f = s_1 \circ \dots \circ s_m$. Une composée d'applications affines bijectives est affine et bijective.
 
-**2.** Soit $\Omega$ un point fixe de $f$. On choisit un repère affine tel que $A_0 = \Omega$. La première étape n'utilise alors aucune réflexion, et $m \leq n$.
+**Étape 3 : s'il y a un point fixe (point 2).** Soit $\Omega$ un point fixe de $f$. On choisit un repère affine tel que $A_0 = \Omega$. La première étape n'utilise alors aucune réflexion, et $m \leq n$.
 
-**3.** Pour $n = 2$, $f$ est composée de $m \leq 3$ réflexions, et $\det \vec f = (-1)^m$.
+**Étape 4 : le plan (point 3).** Pour $n = 2$, $f$ est composée de $m \leq 3$ réflexions, et $\det \vec f = (-1)^m$.
 
 *Déplacements.* $m \in \{0, 2\}$. Si $m = 0$, $f = \mathrm{id}$. Sinon, $f = s_{D'} \circ s_D$.
 • Si $D$ et $D'$ sont parallèles, soit $v$ le vecteur orthogonal à leur direction qui envoie $D$ sur $D'$. On vérifie que $s_{D'} = t_{2v} \circ s_D$, en comparant les images d'un point de $D$ et les parties linéaires. Donc $f = t_{2v}$ est une translation.
@@ -239,9 +511,13 @@ L'application $h_{n+1}$ conserve les distances et fixe $A_0, \dots, A_n$ : d'apr
 **1.** $\operatorname{Is}(T) \simeq \mathfrak{S}_4$ et $\operatorname{Is}^+(T) \simeq \mathfrak{A}_4$.
 **2.** $\operatorname{Is}^+(C) \simeq \mathfrak{S}_4$ et $\operatorname{Is}(C) \simeq \mathfrak{S}_4 \times \mathbb{Z}/2\mathbb{Z}$.
 **3.** À rotation près, il y a $\frac{1}{24}(k^6 + 3k^4 + 12k^3 + 8k^2)$ coloriages des faces d'un cube avec $k$ couleurs.`,
-        proof: r`Une isométrie est affine : si elle conserve un polyèdre convexe, elle permute ses points extrémaux, c'est-à-dire ses sommets, et fixe leur isobarycentre.
+        proof: r`:::idee
+On fait agir le groupe sur un petit ensemble qui détermine toute l'isométrie : quatre sommets pour le tétraèdre, quatre grandes diagonales pour le cube. Il reste à vérifier que toutes les permutations sont obtenues.
+:::
 
-**1.** Soit $S = \{A_1, A_2, A_3, A_4\}$ l'ensemble des sommets de $T$. La restriction à $S$ donne un morphisme $\varphi : \operatorname{Is}(T) \to \mathfrak{S}(S) \simeq \mathfrak{S}_4$.
+Une isométrie est affine : si elle conserve un polyèdre convexe, elle permute ses points extrémaux, c'est-à-dire ses sommets, et fixe leur isobarycentre.
+
+**Étape 1 : le tétraèdre (point 1).** Soit $S = \{A_1, A_2, A_3, A_4\}$ l'ensemble des sommets de $T$. La restriction à $S$ donne un morphisme $\varphi : \operatorname{Is}(T) \to \mathfrak{S}(S) \simeq \mathfrak{S}_4$.
 
 *Injectivité.* Les quatre sommets forment un repère affine : une application affine qui les fixe est l'identité.
 
@@ -249,19 +525,19 @@ L'application $h_{n+1}$ conserve les distances et fixe $A_0, \dots, A_n$ : d'apr
 
 *Déplacements.* Les morphismes $f \mapsto \det \vec f$ et $f \mapsto \varepsilon(\varphi(f))$ valent tous deux $-1$ sur les réflexions précédentes. Celles-ci engendrent $\operatorname{Is}(T)$, puisque leurs images engendrent $\mathfrak{S}(S)$ et que $\varphi$ est un isomorphisme. Les deux morphismes sont donc égaux, et $\varphi(\operatorname{Is}^+(T)) = \ker \varepsilon = \mathfrak{A}_4$.
 
-**2.** Prenons pour origine le centre $O$ de $C$ : les éléments de $\operatorname{Is}(C)$ deviennent des isométries vectorielles. Dans un repère orthonormé adapté (en prenant pour unité la demi-arête), les sommets de $C$ sont les points $(\pm 1, \pm 1, \pm 1)$, c'est-à-dire les $\pm v_i$ avec
+**Étape 2 : le cube (point 2).** Prenons pour origine le centre $O$ de $C$ : les éléments de $\operatorname{Is}(C)$ deviennent des isométries vectorielles. Dans un repère orthonormé adapté (en prenant pour unité la demi-arête), les sommets de $C$ sont les points $(\pm 1, \pm 1, \pm 1)$, c'est-à-dire les $\pm v_i$ avec
 $$v_1 = (1, 1, 1), \quad v_2 = (1, -1, -1), \quad v_3 = (-1, 1, -1), \quad v_4 = (-1, -1, 1).$$
 On a $v_1 + v_2 + v_3 + v_4 = 0$ et $\langle v_i, v_j \rangle = -1$ pour $i \neq j$. Trois quelconques des $v_i$ sont linéairement indépendants, donc toute relation $\sum_i \lambda_iv_i = 0$ a tous ses coefficients égaux.
 
 Un élément $g \in \operatorname{Is}^+(C)$ permute les sommets et conserve les paires de sommets opposés. Il permute donc les quatre grandes diagonales $\Delta_i = \mathbb{R}v_i$, d'où un morphisme $\psi : \operatorname{Is}^+(C) \to \mathfrak{S}_4$.
 
-*Injectivité.* Soit $g \in \ker \psi$ : pour chaque $i$, $g(v_i) = \varepsilon_iv_i$ avec $\varepsilon_i = \pm 1$. En appliquant $g$ à $\sum_i v_i = 0$, on obtient $\sum_i \varepsilon_iv_i = 0$, donc les $\varepsilon_i$ sont tous égaux et $g = \pm\mathrm{id}$. Comme $\det g = 1$, $g = \mathrm{id}$.
+*Injectivité.* Soit $g \in \ker \psi$ : pour chaque $i$, $g(v_i) = \varepsilon_iv_i$ avec $\varepsilon_i = \pm 1$. En appliquant $g$ à $\sum_i v_i = 0$, on obtient $\sum_i \varepsilon_iv_i = 0$, donc les $\varepsilon_i$ sont tous égaux et $g = \pm\mathrm{id}$. **Comme $\det g = 1$** et que la dimension $3$ est impaire, $g = \mathrm{id}$.
 
 *Surjectivité.* Soit $i \neq j$ et $s$ la réflexion de plan $(v_i - v_j)^\perp$. Comme $\|v_i\| = \|v_j\|$, elle échange $v_i$ et $v_j$. Si $l \notin \{i, j\}$, $\langle v_l, v_i - v_j \rangle = -1 + 1 = 0$, donc $s(v_l) = v_l$. Posons $h = -s$. Alors $\det h = (-1)^3 \times (-1) = 1$, et $h$ conserve l'ensemble $\{\pm v_1, \dots, \pm v_4\}$ des sommets, donc $C$. Ainsi $h \in \operatorname{Is}^+(C)$ et $\psi(h)$ est la transposition $(i\;j)$. Donc $\psi$ est surjectif.
 
 *Groupe complet.* $-\mathrm{id}$ appartient à $\operatorname{Is}(C)$, commute avec tout élément et a pour déterminant $-1$. Tout $g \in \operatorname{Is}(C)$ s'écrit de façon unique $\pm g^+$ avec $g^+ \in \operatorname{Is}^+(C)$. Donc $\operatorname{Is}(C) \simeq \operatorname{Is}^+(C) \times \{\pm\mathrm{id}\} \simeq \mathfrak{S}_4 \times \mathbb{Z}/2\mathbb{Z}$.
 
-**3.** D'après la formule de Burnside, le nombre cherché est $\frac{1}{24}\sum_g k^{c(g)}$, où $c(g)$ est le nombre de cycles de $g$ sur les six faces. Les $24$ rotations sont :
+**Étape 3 : les coloriages (point 3).** D'après la formule de Burnside, le nombre cherché est $\frac{1}{24}\sum_g k^{c(g)}$, où $c(g)$ est le nombre de cycles de $g$ sur les six faces. Les $24$ rotations sont :
 • l'identité : $c = 6$ ;
 • $6$ rotations d'angle $\pm\frac{\pi}{2}$ autour d'un axe joignant les centres de deux faces opposées : $c = 1 + 1 + 1 = 3$ ;
 • $3$ demi-tours de même axe : $c = 1 + 1 + 2 = 4$ ;
@@ -278,9 +554,15 @@ On a bien $1 + 6 + 3 + 6 + 8 = 24$, et la somme vaut $k^6 + 3k^4 + 12k^3 + 8k^2$
         title: r`Sous-groupes finis de $SO(3)$`,
         lessons: agregLecons([101, 104, 161, 191], [128, 132, 133, 303, 327]),
         statement: r`Soit $G$ un sous-groupe fini de $SO(3)$, d'ordre $N \geq 2$. Alors $G$ est cyclique, ou diédral, ou d'ordre $12$, $24$ ou $60$. De plus, si $N = 12$ dans ce dernier cas, $G \simeq \mathfrak{A}_4$ ; si $N = 24$, $G \simeq \mathfrak{S}_4$. (On admet que, si $N = 60$, $G \simeq \mathfrak{A}_5$.)`,
-        proof: r`Un **pôle** de $G$ est un vecteur unitaire fixé par au moins un élément de $G$ autre que l'identité. Soit $X$ l'ensemble des pôles. Chaque $g \in G \setminus \{\mathrm{id}\}$ fixe exactement deux vecteurs unitaires (opposés, sur son axe), donc $X$ est fini. Si $x$ est fixé par $g$, alors $h(x)$ est fixé par $hgh^{-1}$ : $G$ agit sur $X$.
+        proof: r`:::idee
+Chaque rotation du groupe fixe deux points de la sphère. En comptant ces pôles de deux façons, on obtient une équation entre entiers qui n'a que très peu de solutions. On identifie ensuite chaque groupe par une action.
+:::
 
-**Étape 1 : équation des pôles.** Soit $x_1, \dots, x_k$ des représentants des orbites, et $m_i = |G_{x_i}| \geq 2$. Comptons les couples $(g, x)$ avec $g \in G \setminus \{\mathrm{id}\}$, $x \in X$ et $g(x) = x$. Il y en a $2(N-1)$. Par ailleurs, l'orbite de $x_i$ a $\frac{N}{m_i}$ éléments, tous de stabilisateur d'ordre $m_i$. Donc $2(N-1) = \sum_i \frac{N}{m_i}(m_i - 1)$, soit
+Un **pôle** de $G$ est un vecteur unitaire fixé par au moins un élément de $G$ autre que l'identité. Soit $X$ l'ensemble des pôles. Chaque $g \in G \setminus \{\mathrm{id}\}$ fixe exactement deux vecteurs unitaires (opposés, sur son axe), donc $X$ est fini. Si $x$ est fixé par $g$, alors $h(x)$ est fixé par $hgh^{-1}$ : $G$ agit sur $X$.
+
+**Étape 1 : équation des pôles.** Soit $x_1, \dots, x_k$ des représentants des orbites, et $m_i = |G_{x_i}| \geq 2$. Comptons les couples $(g, x)$ avec $g \in G \setminus \{\mathrm{id}\}$, $x \in X$ et $g(x) = x$. Il y en a $2(N-1)$.
+
+Par ailleurs, l'orbite de $x_i$ a $\frac{N}{m_i}$ éléments, tous de stabilisateur d'ordre $m_i$. Donc $2(N-1) = \sum_i \frac{N}{m_i}(m_i - 1)$, soit
 $$2 - \frac{2}{N} = \sum_{i=1}^k \Big(1 - \frac{1}{m_i}\Big). \qquad (*)$$
 Le membre de gauche est dans $[1 ; 2[$, et chaque terme de droite est dans $\big[\frac{1}{2} ; 1\big[$. Donc $k = 2$ ou $k = 3$.
 
@@ -292,12 +574,18 @@ Le membre de gauche est dans $[1 ; 2[$, et chaque terme de droite est dans $\big
 
 **Étape 4 : type $(2, 2, n)$, avec $N = 2n$.**
 *Si $n = 2$*, tous les stabilisateurs sont d'ordre $2$. Tout élément différent de l'identité est dans l'un d'eux, donc est d'ordre $2$ : $G \simeq (\mathbb{Z}/2\mathbb{Z})^2 = D_2$.
-*Si $n \geq 3$*, soit $x$ un pôle de stabilisateur $H$ d'ordre $n$. $H$ est formé de rotations de même axe : il est cyclique, engendré par une rotation $\rho$. Le pôle $-x$ a le même stabilisateur, donc est dans l'orbite de $x$, seule orbite de type $n \neq 2$ ; cette orbite a $\frac{2n}{n} = 2$ éléments : c'est $\{x, -x\}$. Soit $s \in G \setminus H$. Alors $s(x) = -x$ : $s$ est une rotation admettant la valeur propre $-1$, donc un demi-tour d'axe orthogonal à $x$, et $s\rho s^{-1} = \rho^{-1}$. Donc $G = H \cup Hs$ est le groupe diédral d'ordre $2n$.
+*Si $n \geq 3$*, soit $x$ un pôle de stabilisateur $H$ d'ordre $n$. $H$ est formé de rotations de même axe : il est cyclique, engendré par une rotation $\rho$. Le pôle $-x$ a le même stabilisateur, donc est dans l'orbite de $x$, seule orbite de type $n \neq 2$ ; cette orbite a $\frac{2n}{n} = 2$ éléments : c'est $\{x, -x\}$.
+
+Soit $s \in G \setminus H$. Alors $s(x) = -x$ : $s$ est une rotation admettant la valeur propre $-1$, donc un demi-tour d'axe orthogonal à $x$, et $s\rho s^{-1} = \rho^{-1}$. Donc $G = H \cup Hs$ est le groupe diédral d'ordre $2n$.
 
 **Étape 5 : type $(2, 3, 3)$, $N = 12$.** Soit $\Omega$ une orbite à $\frac{12}{3} = 4$ éléments. Un élément de $G$ autre que l'identité ne fixe que deux pôles : l'action de $G$ sur $\Omega$ est fidèle, et $G$ est isomorphe à un sous-groupe d'ordre $12$ de $\mathfrak{S}_4$. Un tel sous-groupe est d'indice $2$, donc distingué, et contient tous les carrés, en particulier tous les $3$-cycles ($c = (c^2)^2$). Ceux-ci engendrent $\mathfrak{A}_4$ : $G \simeq \mathfrak{A}_4$.
 
 **Étape 6 : type $(2, 3, 4)$, $N = 24$.** L'orbite $\Omega$ des pôles de stabilisateur d'ordre $3$ a $8$ éléments. Si $x \in \Omega$, $-x$ a le même stabilisateur, donc $-x \in \Omega$. $G$ agit donc sur les quatre droites $\Delta_1, \dots, \Delta_4$ portées par $\Omega$, d'où un morphisme $G \to \mathfrak{S}_4$. Montrons qu'il est injectif ; l'égalité des ordres donnera $G \simeq \mathfrak{S}_4$.
-Soit $g \neq \mathrm{id}$ laissant stables les quatre droites. Au plus une des $\Delta_i$ est l'axe de $g$. Sur chacune des autres, au nombre d'au moins trois, $g$ agit par $-1$. Donc $g$ est un demi-tour, et ces droites sont dans le plan $P$ orthogonal à son axe. Soit $\Delta_1$ l'une d'elles et $\rho \in G$ une rotation d'ordre $3$ d'axe $\Delta_1$. Elle permute les trois autres $\Delta_i$ et n'en laisse stable aucune : une rotation d'ordre $3$ ne laisse stable que la droite qui est son axe. Elle les permute donc circulairement. Soit $\Delta_2 \subset P$, $\Delta_2 \neq \Delta_1$. Les plans $\rho(P)$ et $\rho^2(P)$ contiennent $\Delta_1$ et sont différents de $P$, donc ils ne rencontrent $P$ que selon $\Delta_1$. Ainsi $\rho(\Delta_2)$ et $\rho^2(\Delta_2)$ ne sont pas dans $P$, et $P$ ne contient que deux des $\Delta_i$ : contradiction. $\blacksquare$`,
+Soit $g \neq \mathrm{id}$ laissant stables les quatre droites. Au plus une des $\Delta_i$ est l'axe de $g$. Sur chacune des autres, au nombre d'au moins trois, $g$ agit par $-1$. Donc $g$ est un demi-tour, et ces droites sont dans le plan $P$ orthogonal à son axe.
+
+Soit $\Delta_1$ l'une d'elles et $\rho \in G$ une rotation d'ordre $3$ d'axe $\Delta_1$. Elle permute les trois autres $\Delta_i$ et n'en laisse stable aucune : une rotation d'ordre $3$ ne laisse stable que la droite qui est son axe. Elle les permute donc circulairement.
+
+Soit $\Delta_2 \subset P$, $\Delta_2 \neq \Delta_1$. Les plans $\rho(P)$ et $\rho^2(P)$ contiennent $\Delta_1$ et sont différents de $P$, donc ils ne rencontrent $P$ que selon $\Delta_1$. Ainsi $\rho(\Delta_2)$ et $\rho^2(\Delta_2)$ ne sont pas dans $P$, et $P$ ne contient que deux des $\Delta_i$ : contradiction. $\blacksquare$`,
         tips: [
           r`En 15 minutes, on peut annoncer l'étape 6 et ne la rédiger qu'en réponse à une question. Les étapes 1 à 5 doivent être parfaitement fluides.`,
           r`Bien séparer deux résultats : la liste des **types numériques** (étape 3) et l'**identification** des groupes (étapes 4 à 6).`,
@@ -309,25 +597,35 @@ Soit $g \neq \mathrm{id}$ laissant stables les quatre droites. Au plus une des $
         lessons: agregLecons([103, 106, 108, 161, 204], [123, 128, 327]),
         statement: r`**1.** Les demi-tours engendrent $SO(3)$ et sont tous conjugués dans $SO(3)$.
 **2.** Le groupe $SO(3)$ est simple : ses seuls sous-groupes distingués sont $\{\mathrm{id}\}$ et $SO(3)$.`,
-        proof: r`Soit $E$ un espace euclidien orienté de dimension $3$. Pour une droite $D$ de $E$, on note $r_D$ le demi-tour d'axe $D$, et $s_P$ la réflexion par rapport à un plan $P$. On a $r_D = -s_{D^\perp}$.
+        proof: r`:::idee
+Un sous-groupe distingué qui contient un demi-tour contient tout. Pour en trouver un, on forme des commutateurs : leur angle varie continûment à partir de $0$, donc prend une valeur $\frac{\pi}{m}$.
+:::
 
-**1.** *Générateurs.* Soit $u \in SO(E)$, $u \neq \mathrm{id}$, d'axe $\Delta$. Dans le plan $\Delta^\perp$, $u$ induit une rotation, qui est la composée de deux réflexions de ce plan. En prolongeant chacune par l'identité sur $\Delta$, on obtient $u = s_P \circ s_{P'}$, où $P$ et $P'$ sont deux plans contenant $\Delta$. Donc
+Soit $E$ un espace euclidien orienté de dimension $3$. Pour une droite $D$ de $E$, on note $r_D$ le demi-tour d'axe $D$, et $s_P$ la réflexion par rapport à un plan $P$. On a $r_D = -s_{D^\perp}$.
+
+**Étape 1 : les demi-tours engendrent $SO(E)$ (point 1).** Soit $u \in SO(E)$, $u \neq \mathrm{id}$, d'axe $\Delta$. Dans le plan $\Delta^\perp$, $u$ induit une rotation, qui est la composée de deux réflexions de ce plan. En prolongeant chacune par l'identité sur $\Delta$, on obtient $u = s_P \circ s_{P'}$, où $P$ et $P'$ sont deux plans contenant $\Delta$. Donc
 $$u = (-s_P) \circ (-s_{P'}) = r_{P^\perp} \circ r_{P'^\perp}.$$
 De plus, $\mathrm{id} = r_D \circ r_D$.
 
-*Conjugaison.* Pour $g \in SO(E)$, $g\,r_D\,g^{-1} = r_{g(D)}$ : c'est un élément d'ordre $2$ de $SO(E)$ qui fixe les points de $g(D)$. Comme $SO(E)$ agit transitivement sur l'ensemble des droites (on complète un vecteur unitaire de chacune en une base orthonormée directe), deux demi-tours sont conjugués.
+**Étape 2 : ils sont tous conjugués.** Pour $g \in SO(E)$, $g\,r_D\,g^{-1} = r_{g(D)}$ : c'est un élément d'ordre $2$ de $SO(E)$ qui fixe les points de $g(D)$. Comme $SO(E)$ agit transitivement sur l'ensemble des droites (on complète un vecteur unitaire de chacune en une base orthonormée directe), deux demi-tours sont conjugués.
 
 **Conséquence : un sous-groupe distingué de $SO(E)$ qui contient un demi-tour est égal à $SO(E)$.**
 
-**2.** Soit $N \neq \{\mathrm{id}\}$ un sous-groupe distingué de $SO(E)$ et $u \in N$, $u \neq \mathrm{id}$. Il suffit de trouver un demi-tour dans $N$. Pour $g \in SO(E)$, posons
+**Étape 3 : fabriquer des éléments de $N$ (point 2).** Soit $N \neq \{\mathrm{id}\}$ un sous-groupe distingué de $SO(E)$ et $u \in N$, $u \neq \mathrm{id}$. Il suffit de trouver un demi-tour dans $N$. Pour $g \in SO(E)$, posons
 $$c(g) = g\,u\,g^{-1}u^{-1}, \qquad \phi(g) = \operatorname{tr} c(g).$$
 Comme $N$ est distingué, $gug^{-1} \in N$, donc $c(g) \in N$.
 
-*L'image de $\phi$ est un intervalle.* La fonction $\phi$ est continue sur $SO(E)$, car $g^{-1}$ est l'adjoint de $g$. Or $SO(E)$ est connexe par arcs : dans une base orthonormée adaptée, une rotation $g$ d'angle $\theta$ s'écrit $\begin{pmatrix} 1 & 0 \\ 0 & R_\theta \end{pmatrix}$, et $t \mapsto \begin{pmatrix} 1 & 0 \\ 0 & R_{t\theta} \end{pmatrix}$ est un chemin continu de $\mathrm{id}$ à $g$. Donc $\phi(SO(E))$ est un intervalle, et il contient $\phi(\mathrm{id}) = 3$.
+**Étape 4 : l'image de $\phi$ est un intervalle.** La fonction $\phi$ est continue sur $SO(E)$, car $g^{-1}$ est l'adjoint de $g$.
 
-*Cet intervalle n'est pas réduit à $\{3\}$.* Une rotation d'angle $\alpha$ a pour trace $1 + 2\cos\alpha \leq 3$, avec égalité seulement pour l'identité. Si $\phi$ était constante égale à $3$, on aurait $c(g) = \mathrm{id}$ pour tout $g$, et $u$ commuterait avec tous les demi-tours. Pour toute droite $D$, on aurait $r_{u(D)} = u\,r_D\,u^{-1} = r_D$, donc $u(D) = D$. Alors $u$ laisserait stables toutes les droites : ce serait une homothétie, donc $\pm\mathrm{id}$, et $u = \mathrm{id}$ puisque $\det u = 1$. C'est exclu.
+Or $SO(E)$ est connexe par arcs : dans une base orthonormée adaptée, une rotation $g$ d'angle $\theta$ s'écrit $\begin{pmatrix} 1 & 0 \\ 0 & R_\theta \end{pmatrix}$, et $t \mapsto \begin{pmatrix} 1 & 0 \\ 0 & R_{t\theta} \end{pmatrix}$ est un chemin continu de $\mathrm{id}$ à $g$. Donc $\phi(SO(E))$ est un intervalle, et il contient $\phi(\mathrm{id}) = 3$.
 
-*Conclusion.* Il existe donc $\alpha_0 \in\, ]0 ; \pi]$ tel que $\phi(SO(E))$ contienne $[1 + 2\cos\alpha_0 ; 3]$. Soit $m \geq 1$ un entier tel que $\frac{\pi}{m} \leq \alpha_0$. Comme le cosinus est décroissant sur $[0 ; \pi]$, $1 + 2\cos\frac{\pi}{m}$ appartient à cet intervalle : il existe $g$ tel que $\operatorname{tr} c(g) = 1 + 2\cos\frac{\pi}{m}$. L'élément $h = c(g)$ de $N$ est une rotation d'angle $\pm\frac{\pi}{m}$, donc $h^m$ est une rotation d'angle $\pm\pi$ : un demi-tour, qui appartient à $N$. D'après la conséquence du point 1, $N = SO(E)$. $\blacksquare$`,
+**Étape 5 : cet intervalle n'est pas réduit à $\{3\}$.** Une rotation d'angle $\alpha$ a pour trace $1 + 2\cos\alpha \leq 3$, avec égalité seulement pour l'identité.
+
+Si $\phi$ était constante égale à $3$, on aurait $c(g) = \mathrm{id}$ pour tout $g$, et $u$ commuterait avec tous les demi-tours. Pour toute droite $D$, on aurait $r_{u(D)} = u\,r_D\,u^{-1} = r_D$, donc $u(D) = D$. Alors $u$ laisserait stables toutes les droites : ce serait une homothétie, donc $\pm\mathrm{id}$, et $u = \mathrm{id}$ puisque $\det u = 1$. C'est exclu.
+
+**Étape 6 : conclusion.** Il existe donc $\alpha_0 \in\, ]0 ; \pi]$ tel que $\phi(SO(E))$ contienne $[1 + 2\cos\alpha_0 ; 3]$.
+
+Soit $m \geq 1$ un entier tel que $\frac{\pi}{m} \leq \alpha_0$. Comme le cosinus est décroissant sur $[0 ; \pi]$, $1 + 2\cos\frac{\pi}{m}$ appartient à cet intervalle : il existe $g$ tel que $\operatorname{tr} c(g) = 1 + 2\cos\frac{\pi}{m}$. L'élément $h = c(g)$ de $N$ est une rotation d'angle $\pm\frac{\pi}{m}$, donc $h^m$ est une rotation d'angle $\pm\pi$ : un demi-tour, qui appartient à $N$. D'après la conséquence du point 1, $N = SO(E)$. $\blacksquare$`,
         tips: [
           r`L'idée à faire passer : les commutateurs d'un élément de $N$ sont dans $N$ et leur angle varie continûment à partir de $0$.`,
           r`Conséquence : tout morphisme de $SO(3)$ dans un groupe est injectif ou constant. En particulier, tout morphisme de $SO(3)$ dans un groupe abélien est constant.`,
@@ -349,7 +647,8 @@ Comme $N$ est distingué, $gug^{-1} \in N$, donc $c(g) \in N$.
       r`Prendre $-\mathrm{id}$ pour une réflexion en dimension $3$, ou pour un antidéplacement en dimension $2$ : $\det(-\mathrm{id}) = (-1)^n$.`,
       r`Oublier les vissages et les réflexions glissées dans la classification des isométries de l'espace.`,
       r`Affirmer qu'une isométrie qui conserve une figure est déterminée par son action sur les sommets, sans dire que ceux-ci contiennent un repère affine.`,
-      r`Confondre $\operatorname{Is}$ et $\operatorname{Is}^+$ : pour le cube, $48$ et $24$ éléments ; pour le tétraèdre, $24$ et $12$.`
+      r`Confondre $\operatorname{Is}$ et $\operatorname{Is}^+$ : pour le cube, $48$ et $24$ éléments ; pour le tétraèdre, $24$ et $12$.`,
+      r`Changer l'ordre dans un produit vectoriel : $v \wedge u = -(u \wedge v)$. Le produit vectoriel n'est pas non plus associatif.`
     ],
     juryQuestions: [
       { q: r`Pourquoi un sous-groupe fini de $SO(2)$ est-il cyclique ?`, a: r`Il est isomorphe à un sous-groupe fini $\Gamma$ de $\mathbb{C}^*$. Si $|\Gamma| = n$, tout élément vérifie $z^n = 1$, donc $\Gamma \subset \mathbb{U}_n$, et l'égalité des cardinaux donne $\Gamma = \mathbb{U}_n$.` },
@@ -357,7 +656,18 @@ Comme $N$ est distingué, $gug^{-1} \in N$, donc $c(g) \in N$.
       { q: r`Comment une similitude permet-elle de simplifier l'étude d'un triangle $ABC$ ?`, a: r`Par transport. Si $g$ est une similitude et si un point $\Omega$ (centre de gravité, centre du cercle circonscrit, orthocentre) est défini à partir de $A, B, C$ par des conditions que $g$ conserve (équidistance, orthogonalité, barycentre), alors $g(\Omega)$ est défini de la même façon à partir de $g(A), g(B), g(C)$. On peut donc se ramener à une position commode, par exemple $A(0)$ et $B(1)$.` },
       { q: r`Pourquoi n'y a-t-il que cinq types de polyèdres réguliers convexes ?`, a: r`Avec des faces à $p$ côtés et $q$ faces par sommet, la somme des $q$ angles $\pi - \frac{2\pi}{p}$ est strictement inférieure à $2\pi$. D'où $(p-2)(q-2) < 4$ avec $p, q \geq 3$ : $(3,3)$, $(3,4)$, $(4,3)$, $(3,5)$, $(5,3)$. Cela borne le nombre de types ; l'existence demande des constructions.` },
       { q: r`Les groupes $\operatorname{Is}(T)$ et $\operatorname{Is}^+(C)$ sont tous deux isomorphes à $\mathfrak{S}_4$. Sont-ils conjugués dans le groupe des isométries ?`, a: r`Non. Après avoir choisi le même centre, $\operatorname{Is}(T)$ contient des réflexions, de déterminant $-1$, alors que $\operatorname{Is}^+(C)$ est contenu dans $SO(3)$ ; or la conjugaison conserve le déterminant. Un même groupe abstrait peut donc agir de deux façons différentes.` },
-      { q: r`Que peut-on dire de la composée de deux vissages ?`, a: r`C'est un déplacement : sa partie linéaire est la composée de deux rotations vectorielles, donc une rotation ou l'identité. On obtient un vissage, une rotation, une translation ou l'identité. Pour préciser, on calcule la partie linéaire, puis on projette $\overrightarrow{Mf(M)}$ sur l'axe.` }
+      { q: r`Que peut-on dire de la composée de deux vissages ?`, a: r`C'est un déplacement : sa partie linéaire est la composée de deux rotations vectorielles, donc une rotation ou l'identité. On obtient un vissage, une rotation, une translation ou l'identité. Pour préciser, on calcule la partie linéaire, puis on projette $\overrightarrow{Mf(M)}$ sur l'axe.` },
+      { q: r`Comment une isométrie agit-elle sur un produit vectoriel ?`, a: r`Pour $g \in O(E)$, $g(u) \wedge g(v) = \det(g)\,g(u \wedge v)$. En effet, $\langle g(u) \wedge g(v), g(w) \rangle = [g(u), g(v), g(w)] = \det(g)[u, v, w] = \det(g)\langle g(u \wedge v), g(w) \rangle$ pour tout $w$, et $g$ est surjective.` }
+    ],
+    recap: [
+      r`En dimension 3, $\det u = 1$ : rotation, avec $\operatorname{tr} u = 1 + 2\cos\theta$ ; $\sin\theta$ est du signe de $\det(x, u(x), a)$.`,
+      r`$s_D \circ s_{D'}$ est la rotation d'angle $2(\widehat{D', D})$ ; $s\rho s^{-1} = \rho^{-1}$.`,
+      r`$\langle u \wedge v, w \rangle = [u, v, w]$, et $\|u \wedge v\|$ est l'aire du parallélogramme construit sur $u$ et $v$.`,
+      r`$u \in O(E)$ est composé de $\operatorname{rg}(u - \mathrm{id})$ réflexions, et pas de moins.`,
+      r`Toute isométrie affine s'écrit $f = t_v \circ g$ avec $g$ à point fixe et $v \in \ker(\vec f - \mathrm{id})$, de façon unique.`,
+      r`$D_n$ est d'ordre $2n$ ; ses réflexions sont toutes conjuguées si et seulement si $n$ est impair.`,
+      r`$\operatorname{Is}^+(T) \simeq \mathfrak{A}_4$, $\operatorname{Is}^+(C) \simeq \mathfrak{S}_4$ : actions sur les sommets, sur les grandes diagonales.`,
+      r`Sous-groupes finis de $SO(3)$ : cycliques, diédraux, $\mathfrak{A}_4$, $\mathfrak{S}_4$, $\mathfrak{A}_5$.`
     ],
     flashcards: [
       { q: r`Lien entre trace et angle d'une rotation de l'espace ?`, a: r`$\operatorname{tr} u = 1 + 2\cos\theta$.` },
@@ -369,7 +679,9 @@ Comme $N$ est distingué, $gug^{-1} \in N$, donc $c(g) \in N$.
       { q: r`Groupes d'isométries du cube ?`, a: r`$\operatorname{Is}^+(C) \simeq \mathfrak{S}_4$ (action sur les grandes diagonales) et $\operatorname{Is}(C) \simeq \mathfrak{S}_4 \times \mathbb{Z}/2\mathbb{Z}$.` },
       { q: r`Sous-groupes finis de $SO(3)$ ?`, a: r`Cycliques, diédraux, $\mathfrak{A}_4$, $\mathfrak{S}_4$ et $\mathfrak{A}_5$.` },
       { q: r`Centre de la similitude $z \mapsto az + b$, $a \neq 1$ ?`, a: r`Le point d'affixe $\dfrac{b}{1 - a}$.` },
-      { q: r`Triangle équilatéral direct en complexes ?`, a: r`$a + jb + j^2c = 0$, avec $j = e^{2i\pi/3}$.` }
+      { q: r`Triangle équilatéral direct en complexes ?`, a: r`$a + jb + j^2c = 0$, avec $j = e^{2i\pi/3}$.` },
+      { q: r`Définition du produit vectoriel ?`, a: r`$u \wedge v$ est l'unique vecteur tel que $\langle u \wedge v, w \rangle = [u, v, w]$ pour tout $w$, dans un espace euclidien orienté de dimension $3$.` },
+      { q: r`Formule du double produit vectoriel ?`, a: r`$u \wedge (v \wedge w) = \langle u, w \rangle v - \langle u, v \rangle w$.` }
     ]
   };
 

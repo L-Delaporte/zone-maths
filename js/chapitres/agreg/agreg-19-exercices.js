@@ -4,7 +4,8 @@ generateL3_FOU(tier) {
     const more = this._L23_more('L3FOU', tier);
     if (more) return more;
     const C = 'L3-FOU';
-    const conv = 'On utilise la convention $f(x) = \\frac{a_0}{2} + \\sum_{n \\geq 1} \\left(a_n \\cos(nx) + b_n \\sin(nx)\\right)$.';
+    const conv = 'On note $a_0$ la moyenne de $f$ : sa série de Fourier s\'écrit $a_0 + \\sum_{n \\geq 1} \\left(a_n \\cos(nx) + b_n \\sin(nx)\\right)$.';
+    const conv2 = 'Attention à la convention : on écrit ici $f(x) = \\frac{a_0}{2} + \\sum_{n \\geq 1} \\left(a_n \\cos(nx) + b_n \\sin(nx)\\right)$, donc $a_0$ n\'est pas la moyenne de $f$, mais son double.';
     const trig = () => {
       const al = this.randInt(-5, 5);
       const be = this.randNonZero(-6, 6);
@@ -23,12 +24,13 @@ generateL3_FOU(tier) {
       const ans = [T.be, T.ga, 2 * T.al][which];
       return this.makeMcq(C, 1, 'Coefficients de Fourier d\'un polynôme trigonométrique',
         'Lire les coefficients par unicité du développement',
-        `Soit $f(x) = ${T.f}$. ${conv} Que vaut $${name}$ ?`,
+        `Soit $f(x) = ${T.f}$. ${which === 2 ? conv2 : conv} Que vaut $${name}$ ?`,
         `$${name} = ${ans}$`,
         [T.be, T.ga, T.al, 2 * T.al, -ans, 2 * ans, 0, ans + 1, ans - 1].map((v) => `$${name} = ${v}$`),
         'Un polynôme trigonométrique est égal à sa série de Fourier.',
-        'Attention au facteur $\\frac{1}{2}$ devant $a_0$.',
-        `Par unicité, on identifie : $a_0 = 2 \\times ${this.paren(T.al)} = ${2 * T.al}$, $a_{${T.k}} = ${T.be}$, $b_{${T.m}} = ${T.ga}$, les autres coefficients sont nuls. Donc $${name} = ${ans}$.`);
+        which === 2 ? 'Attention au facteur $\\frac{1}{2}$ devant $a_0$.' : 'Le nombre $a_n$ multiplie $\\cos(nx)$ et le nombre $b_n$ multiplie $\\sin(nx)$ : identifie terme à terme.',
+        which === 2 ? `Par unicité, on identifie les constantes : $\\frac{a_0}{2} = ${T.al}$, donc $a_0 = ${ans}$. Avec l'autre convention, où $a_0$ désigne la moyenne de $f$, on aurait $a_0 = ${T.al}$.`
+          : `Par unicité, on identifie : $a_0 = ${T.al}$, $a_{${T.k}} = ${T.be}$, $b_{${T.m}} = ${T.ga}$, les autres coefficients sont nuls. Donc $${name} = ${ans}$.`);
     }
     if (tier === 2) {
       const T = trig();
@@ -38,8 +40,8 @@ generateL3_FOU(tier) {
         `Soit $f(x) = ${T.f}$. Calculer $M = \\frac{1}{2\\pi} \\int_{-\\pi}^{\\pi} f(x)^2 \\, dx$.`,
         `$M = ${ans}$`,
         [this.frac(T.al * T.al + T.be * T.be + T.ga * T.ga, 1), this.frac(T.al * T.al + T.be * T.be + T.ga * T.ga, 2), this.frac(2 * T.al * T.al + T.be * T.be + T.ga * T.ga, 1), this.frac((T.al + T.be + T.ga) ** 2, 1), this.frac(4 * T.al * T.al + T.be * T.be + T.ga * T.ga, 2), this.frac(T.be * T.be + T.ga * T.ga, 2), this.frac(2 * T.al * T.al + T.be * T.be + T.ga * T.ga, 4)].map((v) => `$M = ${v}$`),
-        'Parseval : $\\frac{1}{2\\pi} \\int_{-\\pi}^{\\pi} f^2 = \\frac{a_0^2}{4} + \\frac{1}{2} \\sum_{n \\geq 1} (a_n^2 + b_n^2)$.',
-        'Ici $a_0 = 2c$ où $c$ est la constante de $f$.',
+        'Parseval, avec $a_0$ égal à la moyenne de $f$ : $\\frac{1}{2\\pi} \\int_{-\\pi}^{\\pi} f^2 = a_0^2 + \\frac{1}{2} \\sum_{n \\geq 1} (a_n^2 + b_n^2)$.',
+        'La moyenne $a_0$ est le terme constant de $f$ ; les autres coefficients se lisent devant le cosinus et le sinus.',
         `Les fonctions $1$, $${T.ck}$, $${T.sm}$ sont orthogonales, de carrés moyens $1$, $\\frac{1}{2}$, $\\frac{1}{2}$. Donc $M = ${T.al * T.al ? `${T.al * T.al} + ` : ''}\\frac{${T.be * T.be} + ${T.ga * T.ga}}{2} = ${ans}$.`);
     }
     if (tier === 3) {
@@ -79,15 +81,15 @@ generateL3_FOU(tier) {
     if (Math.random() < 0.3) {
       const S = this.randChoice([
         ['\\sum_{n \\geq 1} \\frac{1}{n^2}', '\\frac{\\pi^2}{6}', 'de $f(x) = x$ ($b_n = \\frac{2(-1)^{n+1}}{n}$)', ['\\frac{\\pi^2}{8}', '\\frac{\\pi^2}{12}', '\\frac{\\pi^4}{90}', '\\frac{\\pi}{4}']],
-        ['\\sum_{n \\geq 1} \\frac{1}{n^4}', '\\frac{\\pi^4}{90}', 'de $f(x) = x^2$ ($a_0 = \\frac{2\\pi^2}{3}$, $a_n = \\frac{4(-1)^n}{n^2}$)', ['\\frac{\\pi^4}{96}', '\\frac{\\pi^2}{6}', '\\frac{\\pi^4}{48}', '\\frac{\\pi^4}{45}']],
-        ['\\sum_{k \\geq 0} \\frac{1}{(2k + 1)^4}', '\\frac{\\pi^4}{96}', 'de $f(x) = |x|$ ($a_0 = \\pi$, $a_{2k+1} = -\\frac{4}{\\pi(2k + 1)^2}$)', ['\\frac{\\pi^4}{90}', '\\frac{\\pi^2}{8}', '\\frac{\\pi^4}{48}', '\\frac{\\pi^4}{32}']]
+        ['\\sum_{n \\geq 1} \\frac{1}{n^4}', '\\frac{\\pi^4}{90}', 'de $f(x) = x^2$ ($a_0 = \\frac{\\pi^2}{3}$, $a_n = \\frac{4(-1)^n}{n^2}$)', ['\\frac{\\pi^4}{96}', '\\frac{\\pi^2}{6}', '\\frac{\\pi^4}{48}', '\\frac{\\pi^4}{45}']],
+        ['\\sum_{k \\geq 0} \\frac{1}{(2k + 1)^4}', '\\frac{\\pi^4}{96}', 'de $f(x) = |x|$ ($a_0 = \\frac{\\pi}{2}$, $a_{2k+1} = -\\frac{4}{\\pi(2k + 1)^2}$)', ['\\frac{\\pi^4}{90}', '\\frac{\\pi^2}{8}', '\\frac{\\pi^4}{48}', '\\frac{\\pi^4}{32}']]
       ]);
       return this._L23_mcq(C, 4, 'Calcul d\'une somme de série par Parseval',
         'Appliquer l\'égalité de Parseval à une fonction usuelle',
         `En appliquant l'égalité de Parseval à une fonction $2\\pi$-périodique bien choisie, calculer $${S[0]}$.`,
         `$${S[1]}$`,
         S[3].map((w) => `$${w}$`),
-        'Parseval : $\\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f^2 = \\frac{a_0^2}{2} + \\sum_{n \\geq 1} (a_n^2 + b_n^2)$.',
+        'Parseval, avec $a_0$ égal à la moyenne de $f$ : $\\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} f^2 = a_0^2 + \\frac{1}{2}\\sum_{n \\geq 1} (a_n^2 + b_n^2)$.',
         'Choisis une fonction dont les coefficients font apparaître les termes de la série.',
         `On applique Parseval à la série de Fourier ${S[2]} et on isole la somme cherchée : $${S[0]} = ${S[1]}$.`,
         S[1].replace(/^\\frac\{\\pi\^(\d)\}\{(\d+)\}$/, 'π^$1/$2'), this._L3FOU_instr);
@@ -109,19 +111,19 @@ generateL3_FOU(tier) {
       fx = a === 1 ? '|x|' : `${a}|x|`; name = '\\sum_{n \\geq 1} a_n^2';
       ans = this._L3fs(a * a, 6, '\\pi^2');
       wrong = [this._L3fs(2 * a * a, 3, '\\pi^2'), this._L3fs(a * a, 2, '\\pi^2'), this._L3fs(a * a, 8, '\\pi^2'), this._L3fs(a * a, 3, '\\pi^2')];
-      sol = `$\\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} ${a * a === 1 ? '' : a * a}x^2\\,dx = ${this._L3fs(2 * a * a, 3, '\\pi^2')}$ et $a_0 = ${a === 1 ? '' : a}\\pi$, d'où $\\frac{a_0^2}{2} = ${this._L3fs(a * a, 2, '\\pi^2')}$. Par Parseval, $\\sum_{n \\geq 1} a_n^2 = ${this._L3fs(2 * a * a, 3, '\\pi^2')} - ${this._L3fs(a * a, 2, '\\pi^2')} = ${ans}$.`;
+      sol = `$\\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} ${a * a === 1 ? '' : a * a}x^2\\,dx = ${this._L3fs(2 * a * a, 3, '\\pi^2')}$ et la moyenne de $f$ est $a_0 = ${this._L3fs(a, 2, '\\pi')}$, d'où $2a_0^2 = ${this._L3fs(a * a, 2, '\\pi^2')}$. Par Parseval, $\\sum_{n \\geq 1} a_n^2 = ${this._L3fs(2 * a * a, 3, '\\pi^2')} - ${this._L3fs(a * a, 2, '\\pi^2')} = ${ans}$.`;
     } else {
       fx = this.coefStr(a, 'x^2'); name = '\\sum_{n \\geq 1} a_n^2';
       ans = this._L3fs(8 * a * a, 45, '\\pi^4');
       wrong = [this._L3fs(2 * a * a, 5, '\\pi^4'), this._L3fs(2 * a * a, 9, '\\pi^4'), this._L3fs(16 * a * a, 90, '\\pi^4') === ans ? this._L3fs(16 * a * a, 45, '\\pi^4') : this._L3fs(16 * a * a, 90, '\\pi^4'), this._L3fs(a * a, 90, '\\pi^4')];
-      sol = `$\\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} ${a * a === 1 ? '' : a * a}x^4\\,dx = ${this._L3fs(2 * a * a, 5, '\\pi^4')}$ et $a_0 = ${this._L3fs(2 * a, 3, '\\pi^2')}$, d'où $\\frac{a_0^2}{2} = ${this._L3fs(2 * a * a, 9, '\\pi^4')}$. Par Parseval, $\\sum_{n \\geq 1} a_n^2 = ${this._L3fs(2 * a * a, 5, '\\pi^4')} - ${this._L3fs(2 * a * a, 9, '\\pi^4')} = ${ans}$.`;
+      sol = `$\\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} ${a * a === 1 ? '' : a * a}x^4\\,dx = ${this._L3fs(2 * a * a, 5, '\\pi^4')}$ et la moyenne de $f$ est $a_0 = ${this._L3fs(a, 3, '\\pi^2')}$, d'où $2a_0^2 = ${this._L3fs(2 * a * a, 9, '\\pi^4')}$. Par Parseval, $\\sum_{n \\geq 1} a_n^2 = ${this._L3fs(2 * a * a, 5, '\\pi^4')} - ${this._L3fs(2 * a * a, 9, '\\pi^4')} = ${ans}$.`;
     }
     return this._L23_mcq(C, 4, 'Égalité de Parseval : somme des carrés des coefficients',
       'Calculer $\\sum (a_n^2 + b_n^2)$ sans calculer les coefficients',
       `Soit $f$ la fonction $2\\pi$-périodique définie par $f(x) = ${fx}$ sur $]-\\pi ; \\pi]$. ${conv} Que vaut $${name}$ ?`,
       `$${ans}$`,
       wrong.map((w) => `$${w}$`),
-      'Égalité de Parseval, avec la normalisation du cours : $\\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f^2 = \\frac{a_0^2}{2} + \\sum_{n \\geq 1} (a_n^2 + b_n^2)$.',
+      'Égalité de Parseval multipliée par $2$, avec $a_0$ égal à la moyenne de $f$ :$\\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f^2 = 2a_0^2 + \\sum_{n \\geq 1} (a_n^2 + b_n^2)$.',
       'Utilise la parité de $f$ pour savoir quels coefficients sont nuls.',
       sol, exact, this._L3FOU_instr);
   },
@@ -187,18 +189,18 @@ _L3FOU_parsShift() {
     if (quad) {
       ans = this._L3fs(8 * a2, 45, '\\pi^4');
       wrong = [this._L3fs(2 * a2, 5, '\\pi^4'), `${ans} + ${bb}`, this._L3fs(2 * a2, 9, '\\pi^4'), this._L3fs(a2, 90, '\\pi^4')];
-      sol = `$f$ est paire, donc $b_n = 0$. $a_0 = \\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f = ${this._L3fs(2 * a, 3, '\\pi^2')} ${b < 0 ? '-' : '+'} ${2 * Math.abs(b)}$ et, pour $n \\geq 1$, $a_n = \\frac{${4 * a}(-1)^n}{n^2}$ : la constante $${b}$ ne modifie que $a_0$. Par Parseval, $\\sum_{n \\geq 1} a_n^2 = \\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f^2 - \\frac{a_0^2}{2}$ ; les termes en $${b}$ se compensent et il reste $${this._L3fs(2 * a2, 5, '\\pi^4')} - ${this._L3fs(2 * a2, 9, '\\pi^4')} = ${ans}$ (c'est aussi $${16 * a2}\\sum_{n \\geq 1} \\frac{1}{n^4}$).`;
+      sol = `$f$ est paire, donc $b_n = 0$. $a_0 = \\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} f = ${this._L3fs(a, 3, '\\pi^2')} ${b < 0 ? '-' : '+'} ${Math.abs(b)}$ et, pour $n \\geq 1$, $a_n = \\frac{${4 * a}(-1)^n}{n^2}$ : la constante $${b}$ ne modifie que $a_0$. Par Parseval, $\\sum_{n \\geq 1} a_n^2 = \\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f^2 - 2a_0^2$ ; les termes en $${b}$ se compensent et il reste $${this._L3fs(2 * a2, 5, '\\pi^4')} - ${this._L3fs(2 * a2, 9, '\\pi^4')} = ${ans}$ (c'est aussi $${16 * a2}\\sum_{n \\geq 1} \\frac{1}{n^4}$).`;
     } else {
       ans = this._L3fs(a2, 6, '\\pi^2');
       wrong = [this._L3fs(2 * a2, 3, '\\pi^2'), this._L3fs(a2, 2, '\\pi^2'), `${ans} + ${bb}`, this._L3fs(a2, 8, '\\pi^2')];
-      sol = `$f$ est paire, donc $b_n = 0$. $a_0 = ${a === 1 ? '' : a}\\pi ${b < 0 ? '-' : '+'} ${2 * Math.abs(b)}$ et, pour $n \\geq 1$, les $a_n$ sont ceux de $${a === 1 ? '' : a}|x|$ (la constante n'intervient que dans $a_0$). $\\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f^2 = ${this._L3fs(2 * a2, 3, '\\pi^2')} ${b < 0 ? '-' : '+'} ${Math.abs(2 * a * b)}\\pi + ${bb}$ et $\\frac{a_0^2}{2} = ${this._L3fs(a2, 2, '\\pi^2')} ${b < 0 ? '-' : '+'} ${Math.abs(2 * a * b)}\\pi + ${bb}$. Par Parseval, $\\sum_{n \\geq 1} a_n^2 = ${this._L3fs(2 * a2, 3, '\\pi^2')} - ${this._L3fs(a2, 2, '\\pi^2')} = ${ans}$.`;
+      sol = `$f$ est paire, donc $b_n = 0$. $a_0 = \\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} f = ${this._L3fs(a, 2, '\\pi')} ${b < 0 ? '-' : '+'} ${Math.abs(b)}$ et, pour $n \\geq 1$, les $a_n$ sont ceux de $${a === 1 ? '' : a}|x|$ (la constante n'intervient que dans $a_0$). $\\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f^2 = ${this._L3fs(2 * a2, 3, '\\pi^2')} ${b < 0 ? '-' : '+'} ${Math.abs(2 * a * b)}\\pi + ${bb}$ et $2a_0^2 = ${this._L3fs(a2, 2, '\\pi^2')} ${b < 0 ? '-' : '+'} ${Math.abs(2 * a * b)}\\pi + ${bb}$. Par Parseval, $\\sum_{n \\geq 1} a_n^2 = ${this._L3fs(2 * a2, 3, '\\pi^2')} - ${this._L3fs(a2, 2, '\\pi^2')} = ${ans}$.`;
     }
     return this._L23_mcq('L3-FOU', 4, 'Égalité de Parseval : somme des carrés des coefficients',
       'Calculer $\\sum a_n^2$ sans calculer les coefficients',
-      `Soit $f$ la fonction $2\\pi$-périodique définie par $f(x) = ${fx}$ sur $]-\\pi ; \\pi]$. On note $a_n = \\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f(t)\\cos(nt)\\,dt$ ($n \\geq 0$) ses coefficients de Fourier, avec la convention $f(x) = \\frac{a_0}{2} + \\sum_{n \\geq 1} \\left(a_n \\cos(nx) + b_n \\sin(nx)\\right)$ (dans le cours, $a_0$ désigne la moyenne de $f$, soit la moitié du $a_0$ d'ici ; les $a_n$ pour $n \\geq 1$ sont les mêmes). Que vaut $\\sum_{n \\geq 1} a_n^2$ ?`,
+      `Soit $f$ la fonction $2\\pi$-périodique définie par $f(x) = ${fx}$ sur $]-\\pi ; \\pi]$. On note $a_0$ la moyenne de $f$ et, pour $n \\geq 1$, $a_n = \\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f(t)\\cos(nt)\\,dt$. Que vaut $\\sum_{n \\geq 1} a_n^2$ ?`,
       `$${ans}$`,
       wrong.filter((w) => w !== ans).map((w) => `$${w}$`),
-      'Écris l\'égalité de Parseval en isolant $a_0$ : $\\sum_{n \\geq 1} a_n^2 = \\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f^2 - \\frac{a_0^2}{2}$ (ici $b_n = 0$).',
+      'Écris l\'égalité de Parseval en isolant $a_0$ : $\\sum_{n \\geq 1} a_n^2 = \\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} f^2 - 2a_0^2$ (ici $b_n = 0$).',
       'Ajouter une constante à $f$ ne change que $a_0$ : les autres coefficients sont ceux de la fonction sans constante.',
       sol, quad ? this._L3FOU_pi(8 * a2, 45, 4) : this._L3FOU_pi(a2, 6, 2), this._L3FOU_instr);
   },
@@ -206,10 +208,10 @@ _L3FOU_mean() {
     const a = this.randInt(-4, 4), b = this.randNonZero(-4, 4), k = this.randInt(1, 3);
     const ans = this.frac(2 * a * a + b * b, 2);
     return this.makeMcq('L3-FOU', 1, 'Valeur moyenne d\'un polynôme trigonométrique',
-      'Calculer le coefficient $\\frac{a_0}{2} = \\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} f$',
-      `Calculer la valeur moyenne $\\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} f(x) \\, dx$ de $f(x) = \\left(${this.poly([[a, ''], [b, `\\cos(${k === 1 ? '' : k}x)`]])}\\right)^2$.`,
-      `$\\frac{a_0}{2} = ${ans}$`,
-      [this.frac(a * a + b * b, 1), String(a * a), this.frac(a * a + b * b, 2), this.frac((a + b) ** 2, 1)].filter((x) => x !== ans).map((x) => `$\\frac{a_0}{2} = ${x}$`),
+      'Calculer le coefficient $a_0 = \\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} f$',
+      `Calculer la valeur moyenne $a_0 = \\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} f(x) \\, dx$ de $f(x) = \\left(${this.poly([[a, ''], [b, `\\cos(${k === 1 ? '' : k}x)`]])}\\right)^2$.`,
+      `$a_0 = ${ans}$`,
+      [this.frac(a * a + b * b, 1), String(a * a), this.frac(a * a + b * b, 2), this.frac((a + b) ** 2, 1)].filter((x) => x !== ans).map((x) => `$a_0 = ${x}$`),
       'Développe le carré et linéarise $\\cos^2$.',
       '$\\cos^2 u = \\frac{1 + \\cos(2u)}{2}$, et la moyenne de $\\cos(mx)$ ($m \\neq 0$) sur une période est nulle.',
       `$f(x) = ${this.poly([[a * a, ''], [2 * a * b, `\\cos(${k === 1 ? '' : k}x)`], [this.frac(b * b, 2), ''], [this.frac(b * b, 2), `\\cos(${2 * k}x)`]])}$ : la valeur moyenne est $${a * a} + ${this.frac(b * b, 2)} = ${ans}$.`
@@ -459,6 +461,64 @@ const EXTERNE = new Set([
     'Localiser un spectre avec les disques', 'Conditionnement pour la norme infinie', 'Dernier pivot d\'une factorisation LU',
     'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale'
   ]);
+const SKIPPED = {
+'agreg-19': ['Théorème de Dirichlet en un point de discontinuité']
+};
+const VOUS_SURS = {
+    fais: 'faites', refais: 'refaites', écris: 'écrivez', réécris: 'réécrivez', décris: 'décrivez', résous: 'résolvez', construis: 'construisez',
+    reconnais: 'reconnaissez', soustrais: 'soustrayez', choisis: 'choisissez', descends: 'descendez', déduis: 'déduisez', réduis: 'réduisez',
+    prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous'
+  };
+const VOUS_VERBES = Object.assign({
+    essaie: 'essayez', complète: 'complétez', intègre: 'intégrez', procède: 'procédez', considère: 'considérez', sépare: 'séparez', repère: 'repérez'
+  }, ...('calcule cherche commence développe utilise remplace décompose pose compte factorise divise multiplie identifie passe compare annule isole diagonalise '
+    + 'étudie majore minore applique compose pense note exploite vérifie change élimine ajoute reporte trigonalise dérive additionne dresse teste regroupe '
+    + 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie').split(' ').map((v) => ({ [v]: `${v}z` })));
+const SUJETS = new Set('on il elle ils elles qui je nous vous ce cela ça'.split(' '));
+function vouvoyer(text) {
+    const kept = [];
+    const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])as-vous/gu, '$1avez-vous').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
+    let start = true, link = 0, imperative = false, subject = false;
+    const out = s.replace(/[\p{L}]+|\uE000\d+\uE001|[^\p{L}\uE000]+/gu, (tok) => {
+      if (!/^\p{L}/u.test(tok)) {
+        if (/[.!?:;\n•]/.test(tok)) { start = true; link = 0; imperative = false; subject = false; }
+        else if (tok[0] === '\uE000') { start = false; link = 0; }
+        else if (/[,(]/.test(tok)) link = 2;
+        return tok;
+      }
+      const w = tok.toLowerCase();
+      const v = VOUS_SURS[w] || ((start || (!subject && (link === 2 || (link && imperative)))) && VOUS_VERBES[w]);
+      if (v) { imperative = true; subject = false; start = false; link = 0; return tok[0] === w[0] ? v : v[0].toUpperCase() + v.slice(1); }
+      if (SUJETS.has(w)) subject = true;
+      link = w === 'puis' ? 2 : /^(et|ou|mais|ensuite|enfin)$/.test(w) ? link || 1 : w === 'n' ? link : 0;
+      start = false;
+      return tok;
+    });
+    return out.replace(/(^|[^\p{L}])te ramener/gu, '$1vous ramener').replace(/\uE000(\d+)\uE001/g, (m, i) => kept[+i]);
+  }
+const NOTATIONS = {};
+function licence(chapterId, sources, t) {
+    const skipped = SKIPPED[chapterId] || [];
+    let q = null;
+    for (let i = 0; i < 20 && !q; i++) {
+      q = window.MathsAdvancedGenerators.generate(pick(sources), t + 1);
+      if (q && skipped.includes(q.title)) q = null;
+    }
+    if (!q) return null;
+    const notation = NOTATIONS[chapterId];
+    if (notation) {
+      const conv = (x) => (typeof x === 'string' ? x.replace(/\$[^$]+\$/g, notation) : Array.isArray(x) ? x.map(conv) : x);
+      ['statement', 'hint1', 'hint2', 'solution', 'answer', 'options', 'explanations'].forEach((k) => { if (q[k]) q[k] = conv(q[k]); });
+    }
+    ['statement', 'hint1', 'hint2', 'solution'].forEach((k) => {
+      if (typeof q[k] !== 'string') return;
+      q[k] = vouvoyer(q[k]);
+      if (chapterId === 'agreg-08') {
+        q[k] = q[k].replace(/\\,\{\}\^\{t\}\s*u/g, '\\,u^{\\mathsf T}').replace(/(signature[^.]{0,20}\(\d), (\d\))/gi, '$1 ; $2');
+      }
+    });
+    return q;
+  }
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
 const DEDICATED_SHARE = 0.7;
 const api = {
@@ -472,7 +532,7 @@ const api = {
       const useDed = ded && (!sources.length || Math.random() < DEDICATED_SHARE);
       let q = null;
       try {
-        q = useDed ? ded(t, chapterId) : window.MathsAdvancedGenerators.generate(pick(sources), t + 1);
+        q = useDed ? ded(t, chapterId) : licence(chapterId, sources, t);
       } catch (e) {
         q = null;
       }
@@ -491,4 +551,4 @@ Object.keys(SOURCES).forEach((id) => {
   });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["agreg-19"] = "f181bc";
+(window.MathsChapitres = window.MathsChapitres || {})["agreg-19"] = "d6b141";

@@ -389,4 +389,4 @@ methode_2N4(tier) {
     }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["2N4"] = "bd01ca";
+(window.MathsChapitres = window.MathsChapitres || {})["2N4"] = "73cef3";

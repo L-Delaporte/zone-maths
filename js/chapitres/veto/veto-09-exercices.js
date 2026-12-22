@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/vetoGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/vetoGenerators.js, js/complementsVeto.js, js/complementsVetoB.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL1_EV1(tier) {
     return this._L1tag(this._PSA_more('L1EV1', tier) || this._L1EV1_gen(tier));
@@ -255,7 +255,7 @@ _L1EV1_legacy(tier) {
         return this.makeMcq(
           'L1-EV1', 2, "Liberté d'une famille de vecteurs sans composante nulle dans $\\mathbb{R}^3$",
           "Détecter une dépendance linéaire sans composante nulle",
-          `Dans $\\mathbb{R}^3$, la famille $\\mathcal{F} = \\{u = ${choice.u}, v = ${choice.v}, w = ${choice.w}\\}$ est-elle libre ou liée ?`,
+          `Dans $\\mathbb{R}^3$, on donne $u = ${choice.u}$, $v = ${choice.v}$ et $w = ${choice.w}$. La famille $\\mathcal{F} = (u, v, w)$ est-elle libre ou liée ?`,
           `Liée, car $${choice.rel}$ (combinaison linéaire non triviale)`,
           [
             "Libre, car aucun des vecteurs ne contient de coordonnée nulle",
@@ -279,7 +279,7 @@ _L1EV1_legacy(tier) {
         return this.makeMcq(
           'L1-EV1', 2, "Base de $\\mathbb{R}^3$ et liberté sans composante nulle",
           "Calculer le déterminant d'une famille de 3 vecteurs dans $\\mathbb{R}^3$",
-          `Dans $\\mathbb{R}^3$, la famille $\\mathcal{F} = \\{u = ${choice.u}, v = ${choice.v}, w = ${choice.w}\\}$ forme-t-elle une base de $\\mathbb{R}^3$ ?`,
+          `Dans $\\mathbb{R}^3$, on donne $u = ${choice.u}$, $v = ${choice.v}$ et $w = ${choice.w}$. La famille $\\mathcal{F} = (u, v, w)$ est-elle une base de $\\mathbb{R}^3$ ?`,
           `Oui, c'est une famille libre (car $\\det(u, v, w) = ${choice.det} \\neq 0$) de 3 vecteurs dans un espace de dimension 3`,
           [
             "Non, car 3 vecteurs ne peuvent jamais engendrer $\\mathbb{R}^3$",
@@ -299,7 +299,7 @@ _L1EV1_legacy(tier) {
         return this.makeMcq(
           'L1-EV1', 2, "Théorème du cardinal : Famille de 4 vecteurs dans $\\mathbb{R}^3$",
           "Appliquer le théorème stipulant que toute famille de plus de $n$ vecteurs dans $\\mathbb{R}^n$ est liée",
-          `Soit la famille de 4 vecteurs $\\mathcal{F} = \\{${u1}, ${u2}, ${u3}, ${u4}\\}$ dans $\\mathbb{R}^3$. Sans aucun calcul, que peut-on affirmer sur la liberté de $\\mathcal{F}$ ?`,
+          `Soit la famille de 4 vecteurs $\\mathcal{F} = \\{${u1},$ $${u2},$ $${u3},$ $${u4}\\}$ dans $\\mathbb{R}^3$. Sans aucun calcul, que peut-on affirmer sur la liberté de $\\mathcal{F}$ ?`,
           "Elle est obligatoirement liée, car $\\text{Card}(\\mathcal{F}) = 4 > \\dim(\\mathbb{R}^3) = 3$",
           [
             "Elle est libre car tous les vecteurs sont non nuls et distincts",
@@ -335,7 +335,7 @@ _L1EV1_legacy(tier) {
         return this.makeMcq(
           'L1-EV1', 2, "Liberté de deux vecteurs dans $\\mathbb{R}^2$ sans coordonnées nulles",
           "Tester la colinéarité et le déterminant dans $\\mathbb{R}^2$",
-          `Dans $\\mathbb{R}^2$, la famille $\\mathcal{F} = \\{u = ${u}, v = ${v}\\}$ est-elle libre ou liée ?`,
+          `Dans $\\mathbb{R}^2$, on donne $u = ${u}, v = ${v}$. La famille $\\mathcal{F} = (u, v)$ est-elle libre ou liée ?`,
           justif,
           isLibre ? [
             "Liée, car $u$ et $v$ ne contiennent aucun zéro",
@@ -594,16 +594,16 @@ _L1APP_legacy(tier) {
         return this.makeMcq(
           'L1-APP', 1, "Détection concrète de non-linéarité",
           "Repérer les pièges de non-linéarité (termes constants, produits de variables)",
-          "Parmi les applications suivantes de $\\mathbb{R}^2$ dans $\\mathbb{R}$, laquelle n'est PAS linéaire ?",
-          "$f(x, y) = 2x - 3y + 1$ (car $f(0, 0) = 1 \\neq 0$)",
+          "Parmi les applications suivantes de $\\mathbb{R}^2$ dans $\\mathbb{R}$, laquelle n'est pas linéaire ?",
+          "$f(x, y) = 2x - 3y + 1$",
           [
             "$g(x, y) = 3x - 5y$",
             "$h(x, y) = -x + 4y$",
             "$k(x, y) = 7x$"
           ],
-          "Pour toute application linéaire, l'image du vecteur nul DOIT être le vecteur nul ($f(0_E) = 0_F$).",
-          "Calcule $f(0, 0)$ pour chaque fonction.",
-          "Pour que $f$ soit linéaire, il est indispensable que $f(0, 0) = 0$. Or ici, $f(0, 0) = 2(0) - 3(0) + 1 = 1 \\neq 0$. $f$ est une fonction affine mais PAS linéaire."
+          "Pour toute application linéaire, l'image du vecteur nul est le vecteur nul ($f(0_E) = 0_F$).",
+          "Calcule l'image de $(0, 0)$ par chacune de ces applications.",
+          "Pour qu'une application soit linéaire, il faut que l'image de $(0, 0)$ soit $0$. Or $f(0, 0) = 2 \\times 0 - 3 \\times 0 + 1 = 1 \\neq 0$, où $f(x, y) = 2x - 3y + 1$ : $f$ est une fonction affine, mais elle n'est pas linéaire. Les trois autres sont des combinaisons linéaires de $x$ et $y$."
         );
       } else {
         const dimE = this.randInt(3, 6);
@@ -826,7 +826,7 @@ _L1APP_legacy(tier) {
       } else if (p4Variant === 'carac_symetrie') {
         return this.makeMcq(
           'L1-APP', 4, "Caractérisation algébrique des symétries vectorielles",
-          "Identifier une symétrie par la relation $s^2 = \\text{Id}$ et ses espaces propres",
+          "Identifier une symétrie par la relation $s^2 = \\text{Id}$ et la décomposition associée",
           "Soit $s \\in \\mathcal{L}(E)$. Quelle relation algébrique caractérise une symétrie vectorielle, et quelle est la décomposition associée de $E$ ?",
           "$s^2 = \\text{Id}_E$ et $E = \\text{Ker}(s - \\text{Id}) \\oplus \\text{Ker}(s + \\text{Id})$",
           [
@@ -836,7 +836,7 @@ _L1APP_legacy(tier) {
           ],
           "Une symétrie est une involution : $s \\circ s = \\text{Id}_E$.",
           "Décompose $x = \\frac{x + s(x)}{2} + \\frac{x - s(x)}{2}$.",
-          "Une symétrie vérifie $s^2 = \\text{Id}_E$. Les valeurs propres possibles sont $+1$ et $-1$. Pour tout $x \\in E$, $x = \\frac{x + s(x)}{2} + \\frac{x - s(x)}{2}$ avec le premier terme invariant par $s$ (espace des points fixes $\\text{Ker}(s - \\text{Id})$) et le second inversé par $s$ ($\\text{Ker}(s + \\text{Id})$). La somme est directe."
+          "Une symétrie vérifie $s^2 = \\text{Id}_E$. Les vecteurs qui comptent sont ceux tels que $s(x) = x$ et ceux tels que $s(x) = -x$. Pour tout $x \\in E$, $x = \\frac{x + s(x)}{2} + \\frac{x - s(x)}{2}$ avec le premier terme invariant par $s$ (espace des points fixes $\\text{Ker}(s - \\text{Id})$) et le second inversé par $s$ ($\\text{Ker}(s + \\text{Id})$). La somme est directe."
         );
       } else if (p4Variant === 'equivalence_dim_finie') {
         return this.makeMcq(
@@ -1618,7 +1618,7 @@ _L2RED1_vecComp() {
       [-y, wrong, y + 1, this.frac(v[0] * (A[0][0] - l), A[0][1] || 1)].filter((x) => x !== null).map((x) => `$y = ${x}$`),
       `Écris le système $${this._L23_sh('A', l, 'I_2')} v = 0$.`,
       'Utilise une ligne du système dont le coefficient de $y$ est non nul : elle relie la composante connue et $y$.',
-      `$${this._L23_sh('A', l, 'I_2').slice(1, -1)} = ${this._L2_pm([[A[0][0] - l, A[0][1]], [A[1][0], A[1][1] - l]])}$ est de rang $1$ ; l'équation $(${A[0][0] - l}) \\times ${this.paren(v[0])} + (${A[0][1]}) y = 0$ ${A[0][1] === 0 ? 'est vide, on utilise la seconde ligne ; elle' : ''} donne $y = ${y}$. Vérification : $A${this._L2_col(v)} = ${this._L2_col([A[0][0] * v[0] + A[0][1] * v[1], A[1][0] * v[0] + A[1][1] * v[1]])} = ${l} \\cdot ${this._L2_col(v)}$.`,
+      `$${this._L23_sh('A', l, 'I_2').slice(1, -1)} = ${this._L2_pm([[A[0][0] - l, A[0][1]], [A[1][0], A[1][1] - l]])}$ est de rang $1$. ${A[0][1] !== 0 ? 'La première ligne' : 'La première ligne est nulle ; la seconde'} donne $${this.poly(A[0][1] !== 0 ? [[A[0][1], 'y'], [(A[0][0] - l) * v[0], '']] : [[A[1][1] - l, 'y'], [A[1][0] * v[0], '']])} = 0$, donc $y = ${y}$. Vérification : $A${this._L2_col(v)} = ${this._L2_col([A[0][0] * v[0] + A[0][1] * v[1], A[1][0] * v[0] + A[1][1] * v[1]])} = ${l} \\cdot ${this._L2_col(v)}$.`,
       String(y), 'Saisir la valeur de y.'
     );
   },
@@ -1693,20 +1693,42 @@ const DEDICATED = {};
 const nz = (a, b) => U.randNonZero(a, b);
 const pm3 = (M) => `\\begin{pmatrix} ${M.map((r) => r.join(' & ')).join(' \\\\ ')} \\end{pmatrix}`;
 const opL = (i, k, j) => (k === 0 ? null : `$L_${i} \\leftarrow L_${i} ${k > 0 ? '-' : '+'} ${Math.abs(k) === 1 ? '' : Math.abs(k)}L_${j}$`);
-function traceDetDiag2(t, id) {
-    let a, b;
-    do { a = R(-5, 6); b = R(-5, 6); } while (a >= b);
-    const s = a + b, p = a * b;
-    const C = (x, y) => `$(${x} ; ${y})$`;
-    return Q(id, t, 'Trace et déterminant d\'une matrice diagonalisable', 'Relier la trace et le déterminant aux valeurs propres',
-      `Soit $A \\in \\mathcal{M}_2(\\mathbb{R})$ une matrice diagonalisable dont les valeurs propres sont $${a}$ et $${b}$. Donner $(\\operatorname{tr}(A) ; \\det(A))$.`,
-      C(s, p), [C(-s, p), C(s, -p), C(p, s), C(s, p + 1)],
-      '$A$ est semblable à la matrice diagonale de ses valeurs propres ; la trace et le déterminant sont invariants par similitude.',
-      `La trace est la somme des valeurs propres : ici $\\operatorname{tr}(A) = ${s}$.`,
-      a === 0 || b === 0
-        ? `$A = PDP^{-1}$ avec $D = \\begin{pmatrix} ${a} & 0 \\\\ 0 & ${b} \\end{pmatrix}$, donc $\\operatorname{tr}(A) = \\operatorname{tr}(D) = ${s}$ (somme des valeurs propres, dont l'une est nulle) et $\\det(A) = \\det(D) = 0$, puisque $0$ est valeur propre : $A$ n'est pas inversible.`
-        : `$A = PDP^{-1}$ avec $D = \\begin{pmatrix} ${a} & 0 \\\\ 0 & ${b} \\end{pmatrix}$, donc $\\operatorname{tr}(A) = \\operatorname{tr}(D) = ${a} + ${U.paren(b)} = ${s}$ et $\\det(A) = \\det(D) = ${U.paren(a)} \\times ${U.paren(b)} = ${p}$.`,
-      `(${s};${p})`, 'Saisir le couple (trace ; déterminant), par exemple (2;-6).');
+function secondeValeurPropre(t, id) {
+    let a, b, p, q;
+    do { a = R(-4, 5); b = R(-4, 5); p = pick([-2, -1, 1, 2]); q = pick([-1, 0, 1]); } while (a === b);
+    const s = 1 + p * q;
+    const A = [[a * s - b * p * q, p * (b - a)], [q * s * (a - b), b * s - a * p * q]];
+    const S = a + b, P = a * b;
+    const trin = U.polyX([1, -S, P], '\\lambda');
+    const fac = (x) => (x === 0 ? '\\lambda' : `(\\lambda ${x < 0 ? '+' : '-'} ${Math.abs(x)})`);
+    const M = `\\begin{pmatrix} ${A[0].join(' & ')} \\\\ ${A[1].join(' & ')} \\end{pmatrix}`;
+    return Q(id, t, 'Seconde valeur propre d\'une matrice d\'ordre 2', 'Trouver les valeurs propres avec un déterminant d\'ordre 2',
+      `Soit $A = ${M}$. On admet que $${a}$ est une valeur propre de $A$. Quelle est l'autre valeur propre de $A$ ?`,
+      `$${b}$`, [-b, a + b, P, b + 1, b - 1, -a].filter((x) => x !== b && x !== a).map((x) => `$${x}$`),
+      '$\\lambda$ est valeur propre de $A$ si et seulement si $A - \\lambda I_2$ n\'est pas inversible, c\'est-à-dire si $\\det(A - \\lambda I_2) = 0$.',
+      `On trouve $\\det(A - \\lambda I_2) = ${trin}$ : factorise ce polynôme, dont $${a}$ est une racine.`,
+      `$\\det(A - \\lambda I_2) = ${trin} = ${a === 0 ? fac(a) + fac(b) : b === 0 ? fac(b) + fac(a) : fac(a) + fac(b)}$. Ce déterminant est nul si et seulement si $\\lambda = ${a}$ ou $\\lambda = ${b}$ : l'autre valeur propre est $${b}$.`,
+      String(b));
+  }
+function dimensionEngendre(t, id) {
+    const rang = pick([1, 2, 2, 2, 3, 3]);
+    let T, l21, l31, l32, M;
+    do {
+      T = [[nz(-2, 2), R(-3, 3), R(-3, 3)], [0, rang >= 2 ? nz(-3, 3) : 0, rang >= 2 ? R(-3, 3) : 0], [0, 0, rang === 3 ? nz(-3, 3) : 0]];
+      l21 = nz(-2, 2); l31 = nz(-2, 2); l32 = rang >= 2 ? nz(-2, 2) : 0;
+      M = [T[0], T[1].map((x, j) => x + l21 * T[0][j]), T[2].map((x, j) => x + l31 * T[0][j] + l32 * T[1][j])];
+    } while (T[0].filter((x) => x).length < 2 || (rang === 1 && l21 === 1 && l31 === 1));
+    const inter = [T[0], T[1], T[2].map((x, j) => x + l32 * T[1][j])];
+    const noms = ['u', 'v', 'w'];
+    const liste = M.map((v, i) => `$${noms[i]} = (${v.join(', ')})$`);
+    const ops1 = `${opL(2, l21, 1)} et ${opL(3, l31, 1)}`;
+    return Q(id, t, 'Dimension d\'un sous-espace engendré', 'Échelonner pour trouver la dimension d\'un sous-espace engendré',
+      `Dans $\\mathbb{R}^3$, on donne ${liste[0]}, ${liste[1]} et ${liste[2]}. Quelle est la dimension de $F = \\text{Vect}(u, v, w)$ ?`,
+      `$${rang}$`, [1, 2, 3].filter((x) => x !== rang).concat([0]).map((x) => `$${x}$`),
+      'La dimension de $F$ est le rang de la famille $(u, v, w)$. Écris les trois vecteurs en lignes : les opérations sur les lignes ne changent pas l\'espace engendré.',
+      `Commence par ${ops1}, puis compte les lignes non nulles une fois la matrice échelonnée.`,
+      `En lignes, on obtient $${pm3(M)}$. ${ops1} donnent $${pm3(inter)}$${l32 ? `, puis ${opL(3, l32, 2)} donne $${pm3(T)}$` : ''}. Il reste $${rang}$ ${rang > 1 ? 'lignes non nulles' : 'ligne non nulle'} : $\\dim F = ${rang}$.${rang === 3 ? ' Donc $F = \\mathbb{R}^3$.' : ''}`,
+      String(rang));
   }
 function basePivot3(t, id) {
     const lie = Math.random() < 0.4;
@@ -1745,7 +1767,25 @@ function remplacer(q, de, vers) {
 const RETOUCHES = {
 'veto-09': {
       'Liberté d\'une famille de vecteurs sans composante nulle dans $\\mathbb{R}^3$': (q) => remplacer(remplacer(q, 'Libre, car le déterminant de la famille vaut 1', 'Libre, car les vecteurs sont deux à deux non colinéaires'), ' (et son déterminant est nul)', ''),
-      'Dimension d\'un sous-espace engendré': (q) => remplacer(q, /Le déterminant de \$\(u, v, w\)\$ vaut \$-?\d+ \\neq 0\$ : la famille est libre/, 'En échelonnant par le pivot de Gauss la matrice dont les colonnes sont $u$, $v$, $w$, on obtient trois pivots non nuls : la famille est de rang $3$ et libre'),
+      'Caractérisation d\'un SEV : Hyperplan vectoriel': (q) => {
+        q.title = 'Sous-espace défini par une équation';
+        remplacer(q, 'c\'est le noyau d\'une forme linéaire non nulle (hyperplan vectoriel)', 'c\'est le noyau d\'une application linéaire (un plan vectoriel)');
+        remplacer(q, 'est une forme linéaire.', 'est une application linéaire de $\\mathbb{R}^3$ dans $\\mathbb{R}$.');
+        remplacer(q, 'le noyau de la forme linéaire non nulle', 'le noyau de l\'application linéaire');
+        return remplacer(q, '(hyperplan de dimension 2)', '(un plan vectoriel, de dimension 2)');
+      },
+      'Caractérisation d\'un SEV : Intersection de deux hyperplans': (q) => { q.title = 'Sous-espace défini par deux équations'; return q; },
+      'Projecteur géométrique concret sur l\'axe des abscisses': (q) => {
+        q.title = 'Projection sur l\'axe des abscisses';
+        remplacer(q, 'prouve l\'idempotence $p^2 = p$.', 'donne $p \\circ p = p$.');
+        return remplacer(q, ' : $p$ est bien un projecteur vectoriel.', ' : projeter deux fois revient à projeter une fois.');
+      },
+      'Paramètre rendant une famille liée': (q) => {
+        remplacer(q, / \(ou, de façon équivalente, si \$\\det\(u, v, w\) = 0\$\)/, '');
+        return remplacer(q, 'Pour toute autre valeur, $\\det(u, v, w) \\neq 0$ et la famille est libre.', 'Pour toute autre valeur, $w$ n\'est pas combinaison linéaire de $u$ et $v$, et la famille est libre.');
+      },
+      'Dimension de l\'espace des matrices symétriques': (q) => remplacer(q, /, et l'on retrouve \$\\mathcal\{M\}.*$/, '. En effet, une base est formée des matrices $E_{i,i}$ et des matrices $E_{i,j} + E_{j,i}$ avec $i < j$, où $E_{i,j}$ a un seul coefficient non nul, égal à $1$, en ligne $i$ et colonne $j$ : il y a une matrice par coefficient choisi librement.'),
+      'Dimension de l\'espace des matrices antisymétriques': (q) => remplacer(q, /, et l'on retrouve \$\\mathcal\{M\}.*$/, '. En effet, une base est formée des matrices $E_{i,j} - E_{j,i}$ avec $i < j$, où $E_{i,j}$ a un seul coefficient non nul, égal à $1$, en ligne $i$ et colonne $j$ : il y a une matrice par coefficient choisi librement.'),
       'Valeurs propres d\'une matrice triangulaire': (q) => {
         remplacer(q, /\$XI_3 - A\$ est triangulaire (?:inférieure|supérieure)\./, '$\\lambda$ est valeur propre de $A$ si et seulement si $A - \\lambda I_3$ n\'est pas inversible.');
         remplacer(q, 'Le déterminant d\'une matrice triangulaire est le produit de ses coefficients diagonaux.', '$A - \\lambda I_3$ est triangulaire : elle est inversible si et seulement si ses coefficients diagonaux sont tous non nuls.');
@@ -1769,22 +1809,52 @@ function sansChi(q) {
       .replace(/polynôme caractéristique/g, `polynôme $${DET}$`));
     ['title', 'skill', 'statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { q[k] = texte(q[k]); });
     ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map(texte); });
+    remplacer(q, '(trace et déterminant)', `: ce sont les racines du polynôme $${DET}$`);
+    remplacer(q, /\\operatorname\{tr\}/g, '\\mathrm{Tr}');
+    ['hint1', 'hint2'].filter((k) => /\\mathrm\{Tr\}/.test(q[k])).slice(0, 1).forEach((k) => { q[k] += ' Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.'; });
     if (!/\\det\(A - \\lambda I_2\)/.test(q.statement)) q.statement = `On rappelle que $\\lambda$ est valeur propre de $A$ si et seulement si $${DET} = 0$.\n` + q.statement;
     return q;
   }
 if (RETOUCHES['veto-09']) ['Polynôme caractéristique d\'une matrice 2x2', 'Polynôme caractéristique d\'une matrice 2×2', 'Valeurs propres d\'une matrice 2×2',
-    'Valeurs propres d\'une matrice 2x2', 'Valeurs propres et polynôme caractéristique 2x2', 'Spectre d\'un polynôme en A',
-    'Critère de diagonalisabilité', 'Trace d\'une puissance par diagonalisation'].forEach((t) => { RETOUCHES['veto-09'][t] = sansChi; });
+    'Valeurs propres d\'une matrice 2x2', 'Spectre d\'un polynôme en A',
+    'Critère de diagonalisabilité'].forEach((t) => { RETOUCHES['veto-09'][t] = sansChi; });
 const REMPLACES = {
-'veto-09': { 'Trace et déterminant d\'une matrice diagonalisable': traceDetDiag2, 'Base de $\\mathbb{R}^3$ et liberté sans composante nulle': basePivot3 }
+'veto-09': { 'Trace et déterminant d\'une matrice diagonalisable': secondeValeurPropre, 'Valeurs propres et polynôme caractéristique 2x2': secondeValeurPropre, 'Dimension d\'un sous-espace engendré': dimensionEngendre, 'Base de $\\mathbb{R}^3$ et liberté sans composante nulle': basePivot3 }
 };
 const SOURCES = {
 'veto-09': { sup: ['L1-EV1', 'L1-APP', 'L2-RED1', 'capes-02'], lyc: [] }
 };
 const EXCLUDED = {
-'veto-09': /^(?:Symétrie vectorielle : trace et déterminant|Projecteur : trace et rang|Polynôme annulateur et puissances|Degré du polynôme minimal|Sous-espaces supplémentaires|Somme directe|Formule de Grassmann|Caractérisation algébrique des projecteurs|Caractérisation algébrique des symétries)|Cayley|polynôme annulateur|polynôme minimal|supplémentaire|somme directe|Grassmann/i
+'veto-09': /^(?:Trace d'une puissance|Dimension du noyau de la trace|Endomorphisme nilpotent|Symétrie vectorielle : trace et déterminant|Projecteur : trace et rang|Polynôme annulateur et puissances|Degré du polynôme minimal|Sous-espaces supplémentaires|Somme directe|Formule de Grassmann|Caractérisation algébrique des projecteurs|Caractérisation algébrique des symétries)|Cayley|polynôme annulateur|polynôme minimal|supplémentaire|somme directe|Grassmann/i
 };
 const AUTORISES = {};
+const TITRES = {
+    'Valeurs propres d\'une matrice 2x2': 'Valeurs propres d\'une matrice 2×2',
+    'Valeur propre associée à un vecteur': 'Valeur propre associée à un vecteur propre',
+    'Dimension d\'un sous-espace de polynômes $\\mathbb{R}_n[X]$': 'Dimension d\'un sous-espace de polynômes',
+    'Application de dérivation concrète sur $\\mathbb{R}_2[X]$': 'Application de dérivation sur $\\mathbb{R}_2[X]$',
+    'Calcul concret de l\'image d\'un vecteur par une application linéaire': 'Image d\'un vecteur par une application linéaire',
+    'Détection concrète de non-linéarité': 'Reconnaître une application non linéaire',
+    'Théorème du rang appliqué à un exemple concret': 'Théorème du rang sur un exemple',
+    'Inverse d\'une matrice triangulaire unipotente 3x3': 'Inverse d\'une matrice triangulaire de diagonale 1',
+    'Puissance n-ième d\'une matrice triangulaire unipotente': 'Puissance n-ième d\'une matrice triangulaire',
+    'Théorème du cardinal : Famille de 4 vecteurs dans $\\mathbb{R}^3$': 'Famille de quatre vecteurs dans $\\mathbb{R}^3$'
+  };
+function harmoniser(q) {
+    q.title = (TITRES[q.title] || q.title).replace(/^Polynôme \$\\det\(A - \\lambda I_2\)\$ d'une matrice 2x2$/, 'Polynôme $\\det(A - \\lambda I_2)$ d\'une matrice 2×2')
+      .replace(/\b([23])x([23])\b/g, '$1×$2')
+      .replace(/^Caractérisation d'un SEV : (.)/, (m, c) => `Sous-espace vectoriel ou non : ${c.toLowerCase()}`);
+    remplacer(q, /\{\}\^t\s?([A-Z])(?![A-Za-z])/g, '$1^{T}');
+    remplacer(q, /(^|[^A-Za-zÀ-ÿ$\\{])(DOIT|TOUJOURS|JAMAIS|PAS|FINIE|FINI|UNIQUEMENT)(?![A-Za-zÀ-ÿ])/g, (m, a, w) => a + w.toLowerCase());
+    remplacer(q, ' stricte (nilpotente)', ', de diagonale nulle');
+    remplacer(q, ', d\'où la nilpotence', '');
+    remplacer(q, /la matrice est nilpotente d'indice \d+ et triangulaire supérieure stricte/, 'la matrice est triangulaire supérieure, de diagonale nulle');
+    remplacer(q, 'le noyau de la forme linéaire', 'le noyau de l\'application linéaire');
+    remplacer(q, ' (point d\'inflexion)', '');
+    if (typeof q.skill === 'string') q.skill = q.skill.replace('avec matrice nilpotente', 'où une puissance de $N$ est nulle').replace('Décomposer en éléments simples', 'Écrire le terme général comme une différence');
+    if (typeof q.solution === 'string') q.solution = q.solution.replace(/ Attention : (?:pour estimer la variance d'une population, on divise par \$n - 1\$ et non par \$n\$|l'estimateur sans biais divise par \$n - 1\$)\./, '');
+    return q;
+  }
 const AUTORISES_SET = {};
 Object.keys(AUTORISES).forEach((c) => { AUTORISES_SET[c] = new Set(AUTORISES[c]); });
 const DEDICATED_TIERS = {};
@@ -1836,6 +1906,7 @@ const api = {
       if (!q) return null;
       const retouche = kind !== 'ded' && RETOUCHES[chapterId] && RETOUCHES[chapterId][q.title];
       if (retouche) q = retouche(q);
+      harmoniser(q);
       q.chapterId = chapterId;
       q.tier = t;
       q.id = `${chapterId}-${kind}-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
@@ -1849,4 +1920,294 @@ Object.keys(SOURCES).forEach((id) => {
   });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["veto-09"] = "9d702e";
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const r = String.raw;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const tire = (tier, familles) => (familles[tier] ? bornes(pick(familles[tier])(tier)) : null);
+const borne1 = (s) => (typeof s === 'string' ? s.replace(/(_(?:\{[^{}]*\}|\w))\^(?:\{1\}|1(?!\d))/g, '$1^{{1}}').replace(/\bC\^1\b/g, 'C^{{1}}') : s);
+const bornes = (q) => {
+    for (const k of ['statement', 'solution', 'hint1', 'hint2']) q[k] = borne1(q[k]);
+    if (q.options) q.options = q.options.map(borne1);
+    return q;
+  };
+const nb = (v) => { const x = G.roundNum(v, 8); return Number.isInteger(x) ? G.formatThousands(x) : G.formatDecimal(x); };
+const par = (x) => (x < 0 ? `(${nb(x)})` : nb(x));
+const pm = (x) => (x < 0 ? `- ${nb(-x)}` : `+ ${nb(x)}`);
+const co = (a) => G.formatCoef(a);
+const poly = (c, v = 'x') => G.formatPoly(c).replace(/x/g, v);
+const mat = (rows) => r`\begin{pmatrix} ${rows.map((l) => l.join(' & ')).join(r` \\ `)} \end{pmatrix}`;
+const col = (v) => mat(v.map((x) => [x]));
+const total = (l) => G.roundNum(l.reduce((s, x) => s + x, 0), 8);
+const COUPLE = '\n\n*Écrire un couple, par exemple (3 ; -2).*';
+const TRIPLET = '\n\n*Écrire un triplet, par exemple (3 ; -2 ; 0).*';
+const juger = (o) => {
+    const k = rnd(1, 3), carte = (v) => ([t, p]) => ({ t, v, p });
+    return G._multiQuestion({
+      titre: o.titre, competence: o.competence, sujet: o.sujet, indice: o.indice, indice2: o.indice2,
+      propositions: G.shuffle(o.vrais).slice(0, k).map(carte(true)).concat(G.shuffle(o.faux).slice(0, 4 - k).map(carte(false)))
+    });
+  };
+const preuve = (o) => G._orderQuestion(Object.assign({}, o, { titre: 'Ordonner une preuve : ' + o.titre }));
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--danger, #dc2626)';
+const R2 = (v) => Math.round(v * 100) / 100;
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${R2(w)} ${R2(h)}" width="${R2(w)}" height="${R2(h)}" style="width:100%; max-width:${R2(w)}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R2(x)}" y="${R2(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R2(x1)}" y1="${R2(y1)}" x2="${R2(x2)}" y2="${R2(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const fleche = (x1, y1, x2, y2, c = BLUE) => {
+    const a = Math.atan2(y2 - y1, x2 - x1), p = (t) => `${R2(x2 - 10 * Math.cos(a + t))},${R2(y2 - 10 * Math.sin(a + t))}`;
+    return L(x1, y1, x2, y2, { c, w: 2.6 }) + `<polygon points="${R2(x2)},${R2(y2)} ${p(0.4)} ${p(-0.4)}" fill="${c}"/>`;
+  };
+const repere = (xmin, xmax, ymin, ymax, u = 34, v = u) => {
+    const X = (x) => 34 + (x - xmin) * u, Y = (y) => 16 + (ymax - y) * v, x0 = Math.min(Math.max(0, xmin), xmax), y0 = Math.min(Math.max(0, ymin), ymax);
+    let b = '';
+    for (let x = xmin; x <= xmax; x++) b += L(X(x), Y(ymin), X(x), Y(ymax), { c: SOFT, w: 0.5 }) + (x ? T(X(x), Y(y0) + 16, String(x).replace('-', '−'), { s: 12, w: 500, c: SOFT }) : '');
+    for (let y = ymin; y <= ymax; y++) b += L(X(xmin), Y(y), X(xmax), Y(y), { c: SOFT, w: 0.5 }) + (y ? T(X(x0) - 7, Y(y) + 4, String(y).replace('-', '−'), { s: 12, w: 500, c: SOFT, a: 'end' }) : '');
+    b += L(X(xmin), Y(y0), X(xmax), Y(y0), { w: 1.8 }) + L(X(x0), Y(ymin), X(x0), Y(ymax), { w: 1.8 });
+    return { X, Y, b, w: X(xmax) + 18, h: Y(ymin) + 26 };
+  };
+const vec09 = (v) => `(${v.join(', ')})`;
+const comb09 = (l) => l.filter(([a]) => a).map(([a, n], i) => (i ? `${a < 0 ? '-' : '+'} ${co(Math.abs(a))}${n}` : `${co(a)}${n}`)).join(' ') || '0';
+const coordTaylor09 = () => {
+    const a = rnd(-2, 3, [0]), c = [rnd(-5, 6), rnd(-5, 6, [0]), rnd(1, 3)], P = [c[2], c[1] - 2 * a * c[2], c[0] - a * c[1] + a * a * c[2]];
+    return exo({
+      title: 'Coordonnées dans la base des puissances de X − a', skill: 'Trouver les coordonnées d\'un polynôme dans une base',
+      statement: r`Dans $\mathbb{R}_2[X]$, la famille $\left(1, X ${pm(-a)}, (X ${pm(-a)})^2\right)$ est une base. **Quelles sont les coordonnées de $P = ${poly(P, 'X')}$ dans cette base ?**${TRIPLET}`, answer: `(${c.join(' ; ')})`, placeholder: '(… ; … ; …)',
+      hint1: r`Écris $P = c_0 + c_1(X ${pm(-a)}) + c_2(X ${pm(-a)})^2$. Quelle valeur de $X$ simplifie tout ?`, hint2: r`$P(${a}) = c_0$ et $P'(${a}) = c_1$. Le coefficient de $X^2$ donne $c_2$.`,
+      solution: r`On écrit $P = c_0 + c_1(X ${pm(-a)}) + c_2(X ${pm(-a)})^2$.
+
+• En $X = ${a}$ : $c_0 = P(${a}) = ${c[0]}$.
+• $P' = ${poly([2 * P[0], P[1]], 'X')}$, donc $c_1 = P'(${a}) = ${c[1]}$.
+• Le coefficient de $X^2$ est $c_2 = ${c[2]}$.
+
+Les coordonnées sont $(${c.join(' ; ')})$. L'ordre suit celui des vecteurs de la base.`
+    });
+  };
+const imageBase09 = (tier) => {
+    const u = [rnd(-3, 5), rnd(-3, 5)], v = [rnd(-3, 5), rnd(-3, 5)], x = rnd(-4, 5, [0]), y = rnd(-4, 5, [0]), w = [x * u[0] + y * v[0], x * u[1] + y * v[1]];
+    if (tier === 1) return exo({
+      title: 'Image d\'un vecteur à partir des images d\'une base', skill: 'Utiliser la linéarité',
+      statement: r`$f$ est un endomorphisme de $\mathbb{R}^2$. On note $(e_1, e_2)$ la base canonique, et on sait que $f(e_1) = ${vec09(u)}$ et $f(e_2) = ${vec09(v)}$.
+
+**Calcule $f(${x}, ${y})$.**${COUPLE}`, answer: `(${w[0]} ; ${w[1]})`, placeholder: '(… ; …)',
+      hint1: r`Écris $(${x}, ${y})$ comme combinaison de $e_1$ et $e_2$.`, hint2: r`$f(${comb09([[x, 'e_1'], [y, 'e_2']])}) = ${comb09([[x, 'f(e_1)'], [y, 'f(e_2)']])}$, car $f$ est linéaire.`,
+      solution: r`$(${x}, ${y}) = ${comb09([[x, 'e_1'], [y, 'e_2']])}$. Comme $f$ est linéaire :
+
+$f(${x}, ${y}) = ${comb09([[x, 'f(e_1)'], [y, 'f(e_2)']])} = ${co(x)}${vec09(u)} ${y < 0 ? '-' : '+'} ${co(Math.abs(y))}${vec09(v)} = ${vec09(w)}$.
+
+Les deux images suffisent : elles forment les colonnes de la matrice de $f$.`
+    });
+    const B = pick([[[1, 1], [1, -1]], [[1, 0], [1, 1]], [[1, 1], [0, 1]], [[2, 1], [1, 1]], [[1, 2], [0, 1]], [[1, -1], [0, 1]]]), z = [x * B[0][0] + y * B[1][0], x * B[0][1] + y * B[1][1]];
+    return exo({
+      title: 'Image d\'un vecteur à partir des images d\'une base', skill: 'Utiliser la linéarité',
+      statement: r`$f$ est un endomorphisme de $\mathbb{R}^2$ tel que $f${vec09(B[0])} = ${vec09(u)}$ et $f${vec09(B[1])} = ${vec09(v)}$.
+
+**Calcule $f${vec09(z)}$.**${COUPLE}`, answer: `(${w[0]} ; ${w[1]})`, placeholder: '(… ; …)',
+      hint1: r`Cherche $x$ et $y$ tels que $${vec09(z)} = x\,${vec09(B[0])} + y\,${vec09(B[1])}$.`, hint2: r`Ensuite, $f${vec09(z)} = x\,f${vec09(B[0])} + y\,f${vec09(B[1])}$, car $f$ est linéaire.`,
+      solution: r`On cherche $x$ et $y$ tels que $${vec09(z)} = x\,${vec09(B[0])} + y\,${vec09(B[1])}$. Le système donne $x = ${x}$ et $y = ${y}$.
+
+Par linéarité, $f${vec09(z)} = ${co(x)}${vec09(u)} ${y < 0 ? '-' : '+'} ${co(Math.abs(y))}${vec09(v)} = ${vec09(w)}$.
+
+Une application linéaire est connue dès que l'on connaît les images des vecteurs d'une base.`
+    });
+  };
+const figureVP09 = (tier) => {
+    const u = pick([[1, 1], [2, 1], [1, 2], [1, -1], [2, -1], [1, -2], [-1, 1], [-2, 1]]), l = pick([2, -1, -2, 3, 2, -1].filter((k) => Math.max(...u.map((c) => Math.abs(c * k))) <= 4)), g = repere(-4, 4, -4, 4, 32), Au = u.map((x) => l * x), w = pick([[3, 0], [0, 3], [-3, 0]]), k2 = pick([1, 2].filter((k) => k !== l)), dernier = tier === 1;
+    const F = (p, c, n, dx) => fleche(g.X(0), g.Y(0), g.X(p[0]), g.Y(p[1]), c) + T(Math.min(g.X(p[0]) + dx, g.w - 12), Math.max(g.Y(p[1]) + (p[1] > 0 ? -8 : 18), 15), n, { c, s: 16 });
+    const fig = svg(g.w, g.h, `Deux flèches partant de l'origine : u de coordonnées (${u[0]} ; ${u[1]}) et Au de coordonnées (${Au[0]} ; ${Au[1]})`, g.b + F(Au, RED, 'Au', Au[0] >= 0 ? 16 : -14) + F(u, BLUE, 'u', u[0] >= 0 ? 14 : -12)), n = rnd(3, 5), v = l ** n * u[0];
+    return exo({
+      title: 'Lire une valeur propre sur une figure', skill: 'Reconnaître Au = λu',
+      statement: r`$A$ est une matrice carrée d'ordre $2$. La figure montre un vecteur $u$ et son image $Au$.${fig}${dernier ? r`**À quelle valeur propre $\lambda$ le vecteur $u$ est-il associé ?**` : r`**Quelle est la première coordonnée de $A^{${n}}u$ ?**`}`, answer: String(dernier ? l : v), placeholder: 'Un entier',
+      hint1: r`Les vecteurs $u$ et $Au$ sont colinéaires. Compare leurs coordonnées.`, hint2: dernier ? r`$Au = \lambda u$ : le signe de $\lambda$ dit si les deux flèches ont le même sens.` : r`Si $Au = \lambda u$, alors $A^nu = \lambda^nu$.`,
+      solution: r`On lit $u = ${vec09(u)}$ et $Au = ${vec09(Au)}$, donc $Au = ${co(l)}u$ : $u$ est un vecteur propre associé à la valeur propre $${l}$${l < 0 ? ', négative car les deux flèches sont de sens opposés' : ''}.${dernier ? '' : r`
+
+Donc $A^{${n}}u = ${par(l)}^{${n}}u = ${co(l ** n)}u$. Sa première coordonnée est $${l ** n} \times ${par(u[0])} = ${v}$.`}`
+    });
+  };
+const dimensionParam09 = () => {
+    const lib = pick([
+      { e: r`\{(a, b, a + b) \,;\, a, b \in \mathbb{R}\}`, d: 2, v: '(1, 0, 1)$ et $(0, 1, 1)' }, { e: r`\{(a, 2a, -a, 0) \,;\, a \in \mathbb{R}\}`, d: 1, v: '(1, 2, -1, 0)' }, { e: r`\{(a, b, a - b, 2b) \,;\, a, b \in \mathbb{R}\}`, d: 2, v: '(1, 0, 1, 0)$ et $(0, 1, -1, 2)' },
+      { e: r`\{(a, b, c, a + b + c) \,;\, a, b, c \in \mathbb{R}\}`, d: 3, v: '(1, 0, 0, 1)$, $(0, 1, 0, 1)$ et $(0, 0, 1, 1)' }, { e: r`\{(a + b, a + b, 2a + 2b) \,;\, a, b \in \mathbb{R}\}`, d: 1, piege: 'a + b', v: '(1, 1, 2)' }, { e: r`\{aX^2 + b(X + 1) \,;\, a, b \in \mathbb{R}\}`, d: 2, v: 'X^2$ et $X + 1' },
+      { e: r`\{a(X^2 - 1) + b(2X^2 - 2) \,;\, a, b \in \mathbb{R}\}`, d: 1, piege: 'a + 2b', v: 'X^2 - 1' }, { e: r`\{(a - b, b - c, c - a) \,;\, a, b, c \in \mathbb{R}\}`, d: 2, piege: 'x', v: '(1, 0, -1)$ et $(-1, 1, 0)' }, { e: r`\left\{${mat([['a', 'b'], ['b', 'a']])} \,;\, a, b \in \mathbb{R}\right\}`, d: 2, v: `I_2$ et $${mat([[0, 1], [1, 0]])}` },
+      { e: r`\left\{${mat([['a', 'b'], ['-b', 'a + b']])} \,;\, a, b \in \mathbb{R}\right\}`, d: 2, v: `I_2$ et $${mat([[0, 1], [-1, 1]])}` }, { e: r`\left\{${mat([['a', 'b'], [0, 'c']])} \,;\, a, b, c \in \mathbb{R}\right\}`, d: 3, v: r`E_{11}$, $E_{12}$ et $E_{22}` }, { e: r`\{(a, a + b, b, a - b, 0) \,;\, a, b \in \mathbb{R}\}`, d: 2, v: '(1, 1, 0, 1, 0)$ et $(0, 1, 1, -1, 0)' }, { e: r`\{aX^2 + bX + a - b \,;\, a, b \in \mathbb{R}\}`, d: 2, v: 'X^2 + 1$ et $X - 1' }
+    ]);
+    return exo({
+      title: 'Dimension d\'un espace décrit par des paramètres', skill: 'Trouver une famille génératrice, puis une base',
+      statement: r`Quelle est la dimension du sous-espace vectoriel $F = ${lib.e}$ ?`, answer: String(lib.d), placeholder: 'Un entier',
+      hint1: r`Sépare les paramètres : écris un élément de $F$ comme une combinaison de vecteurs fixes.`, hint2: r`Tu obtiens une famille génératrice. Vérifie ensuite si elle est libre : le nombre de paramètres peut être trompeur.`,
+      solution: lib.piege ? r`${lib.piege === 'x' ? r`En séparant les paramètres : $a(1, 0, -1) + b(-1, 1, 0) + c(0, -1, 1)$. Ces trois vecteurs ont une somme nulle : la famille est liée, et le troisième vecteur est inutile.` : r`Les éléments de $F$ ne dépendent que du nombre $${lib.piege}$ : les vecteurs obtenus en séparant $a$ et $b$ sont colinéaires.`}
+
+Une base de $F$ est formée par $${lib.v}$, donc $\dim F = ${lib.d}$. Il y a plus de paramètres que la dimension : il faut toujours vérifier que la famille est libre.` : r`En séparant les paramètres, on voit que $F$ est engendré par $${lib.v}$.
+
+${lib.d === 1 ? 'Ce vecteur n\'est pas nul' : 'Cette famille est libre (aucun de ces vecteurs n\'est combinaison des autres)'} : c'est une base de $F$, donc $\dim F = ${lib.d}$.`
+    });
+  };
+const phiPoly09 = (tier) => {
+    const a = rnd(-3, 3, [0]), b = rnd(-2, 4), n = 2;
+    if (tier === 2) {
+      const c = [rnd(1, 3), rnd(-3, 3), rnd(-4, 4)], d = [2 * c[0], c[1]], R = [d[0] + b * c[0], d[1] + a * d[0] + b * c[1], a * d[1] + b * c[2]];
+      if (!R[0]) return phiPoly09(tier);
+      return exo({
+        title: 'Un endomorphisme de polynômes', skill: 'Calculer une image dans R₂[X]', answerType: 'developpement',
+        statement: r`Pour $P \in \mathbb{R}_2[X]$, on pose $\varphi(P) = (X ${pm(a)})P'${b ? ` ${b < 0 ? '-' : '+'} ${co(Math.abs(b))}P` : ''}$. **Calcule $\varphi(${poly(c, 'X')})$ sous forme développée.**`, answer: poly(R, 'X').replace(/ /g, ''), placeholder: 'aX^2 + bX + c',
+        hint1: r`Commence par écrire $P'$.`, hint2: r`$P' = ${poly(d, 'X')}$. Développe, puis regroupe les termes de même degré.`,
+        solution: r`$P' = ${poly(d, 'X')}$, donc $(X ${pm(a)})P' = ${poly([d[0], d[1] + a * d[0], a * d[1]], 'X')}$.${b ? r`
+
+On ajoute $${co(b)}P = ${poly(c.map((x) => x * b), 'X')}$ : $\varphi(P) = ${poly(R, 'X')}$.` : ''}
+
+Le résultat est encore de degré au plus $2$ : $\varphi$ est bien un endomorphisme de $\mathbb{R}_2[X]$.`
+      });
+    }
+    const vp = [b, 1 + b, 2 + b];
+    return exo({
+      title: 'Valeurs propres d\'un endomorphisme de polynômes', skill: 'Écrire la matrice dans la base canonique',
+      statement: r`Pour $P \in \mathbb{R}_2[X]$, on pose $\varphi(P) = (X ${pm(a)})P'${b ? ` ${b < 0 ? '-' : '+'} ${co(Math.abs(b))}P` : ''}$. C'est un endomorphisme de $\mathbb{R}_2[X]$.
+
+**Donne ses trois valeurs propres, dans l'ordre croissant.**${TRIPLET}`, answer: `(${vp.join(' ; ')})`, placeholder: '(λ₁ ; λ₂ ; λ₃)',
+      hint1: r`Calcule $\varphi(1)$, $\varphi(X)$ et $\varphi(X^2)$, puis écris la matrice dans la base $(1, X, X^2)$.`, hint2: r`La matrice est triangulaire : ses valeurs propres sont ses coefficients diagonaux.`,
+      solution: r`$\varphi(1) = ${b}$, $\varphi(X) = ${poly([1 + b, a], 'X')}$ et $\varphi(X^2) = ${poly([2 + b, 2 * a, 0], 'X')}$.
+
+Dans la base $(1, X, X^2)$, la matrice de $\varphi$ est $${mat([[b, a, 0], [0, 1 + b, 2 * a], [0, 0, 2 + b]])}$. Elle est triangulaire : les valeurs propres sont $${vp.join('$, $')}$.
+
+Elles sont distinctes, donc $\varphi$ est diagonalisable. Les polynômes $(X ${pm(a)})^k$ sont des vecteurs propres.`
+    });
+  };
+const coordVP09 = (tier) => {
+    const [u, v] = pick([[[1, 1], [1, 2]], [[2, 1], [1, 1]], [[1, 0], [1, 1]], [[1, 1], [0, 1]], [[3, 1], [2, 1]], [[1, -1], [0, 1]], [[1, 2], [1, 1]]]), l = rnd(2, 3), m = pick([1, -1, 0]), D = u[0] * v[1] - u[1] * v[0], A = [[(l * u[0] * v[1] - m * v[0] * u[1]) / D, (-l * u[0] * v[0] + m * v[0] * u[0]) / D], [(l * u[1] * v[1] - m * v[1] * u[1]) / D, (-l * u[1] * v[0] + m * v[1] * u[0]) / D]];
+    const x = rnd(1, 3), y = rnd(-3, 3, [0]), w = [x * u[0] + y * v[0], x * u[1] + y * v[1]];
+    if (tier === 2) return exo({
+      title: 'Décomposer sur des vecteurs propres', skill: 'Trouver des coordonnées dans une base de vecteurs propres',
+      statement: r`Les vecteurs $u = ${vec09(u)}$ et $v = ${vec09(v)}$ forment une base de $\mathbb{R}^2$. Soit $w = ${vec09(w)}$. **Donne le couple $(x ; y)$ tel que $w = xu + yv$.**${COUPLE}`, answer: `(${x} ; ${y})`, placeholder: '(x ; y)',
+      hint1: r`Écris une équation par coordonnée.`, hint2: r`$\begin{cases} ${comb09([[u[0], 'x'], [v[0], 'y']])} = ${w[0]} \\ ${comb09([[u[1], 'x'], [v[1], 'y']])} = ${w[1]} \end{cases}$`,
+      solution: r`Coordonnée par coordonnée : $${comb09([[u[0], 'x'], [v[0], 'y']])} = ${w[0]}$ et $${comb09([[u[1], 'x'], [v[1], 'y']])} = ${w[1]}$.
+
+La résolution donne $x = ${x}$ et $y = ${y}$. **Contrôle.** $${co(x)}${vec09(u)} ${y < 0 ? '-' : '+'} ${co(Math.abs(y))}${vec09(v)} = ${vec09(w)}$.
+
+**À quoi ça sert.** Si $u$ et $v$ sont propres pour $A$, on calcule $A^nw$ sans calculer $A^n$.`
+    });
+    const n = rnd(3, 6), R = [x * l ** n * u[0] + y * m ** n * v[0], x * l ** n * u[1] + y * m ** n * v[1]];
+    return exo({
+      title: 'Aⁿw sans calculer Aⁿ', skill: 'Décomposer sur une base de vecteurs propres',
+      statement: r`Soit $A = ${mat(A)}$ et $w = ${vec09(w)}$. On admet que $u = ${vec09(u)}$ et $v = ${vec09(v)}$ sont des vecteurs propres de $A$.
+
+**Calcule $A^{${n}}w$.**${COUPLE}`, answer: `(${R[0]} ; ${R[1]})`, placeholder: '(… ; …)',
+      hint1: r`Calcule $Au$ et $Av$ pour trouver les valeurs propres. Puis décompose $w$ sur $u$ et $v$.`, hint2: r`$Au = ${co(l)}u$ et $Av = ${m === 0 ? '0' : co(m) + 'v'}$. Si $w = xu + yv$, alors $A^nw = x\,\lambda^nu + y\,\mu^nv$.`,
+      solution: r`$Au = ${vec09([l * u[0], l * u[1]])} = ${co(l)}u$ et $Av = ${vec09([m * v[0] + 0, m * v[1] + 0])}${m ? ` = ${co(m)}v` : ''}$ : les valeurs propres sont $${l}$ et $${m}$.
+
+On cherche $x$ et $y$ tels que $w = xu + yv$ : on trouve $x = ${x}$ et $y = ${y}$.
+
+$A^{${n}}w = ${x === 1 ? '' : `${x} \\times `}${l}^{${n}}\,u ${m === 0 ? '' : `${pm(y * m ** n).replace(/ 1$/, ' ')}\\,v `}= ${co(x * l ** n)}${vec09(u)} ${m === 0 ? '' : `${y * m ** n < 0 ? '-' : '+'} ${co(Math.abs(y))}${vec09(v)} `}= ${vec09(R)}$.`
+    });
+  };
+const commutant09 = () => {
+    const forme = pick([[2, 1], [2, 2], [1, 1], [3, 1], [1, 1, 1], [2, 1, 1]]), vals = G.shuffle([1, 2, 3, 5, -1]).slice(0, forme.length), dg = forme.flatMap((k, i) => Array(k).fill(vals[i])), N = dg.length, v = total(forme.map((k) => k * k));
+    return exo({
+      title: 'Matrices qui commutent avec une matrice diagonale', skill: 'Compter les coefficients libres',
+      statement: r`Soit $D = ${mat(dg.map((x, i) => dg.map((_, j) => (i === j ? x : 0))))}$. Les matrices $M$ de $\mathcal{M}_${N}(\mathbb{R})$ telles que $DM = MD$ forment un sous-espace vectoriel. **Quelle est sa dimension ?**`, answer: String(v), placeholder: 'Un entier',
+      hint1: r`Compare le coefficient situé ligne $i$, colonne $j$ dans $DM$ et dans $MD$.`, hint2: r`On obtient $d_im_{ij} = m_{ij}d_j$, soit $(d_i - d_j)m_{ij} = 0$. Quels coefficients restent libres ?`,
+      solution: r`Le coefficient $(i, j)$ de $DM$ est $d_im_{ij}$, celui de $MD$ est $m_{ij}d_j$. L'égalité équivaut à $(d_i - d_j)m_{ij} = 0$.
+
+• Si $d_i \neq d_j$, alors $m_{ij} = 0$.
+• Si $d_i = d_j$, le coefficient $m_{ij}$ est libre.
+
+On compte les couples $(i, j)$ avec $d_i = d_j$ : ${forme.map((k, i) => r`$${k}^2$ pour la valeur $${vals[i]}$`).join(', ')}. La dimension est $${v}$.${forme.every((k) => k === 1) ? ' Les coefficients diagonaux sont tous distincts : seules les matrices diagonales conviennent.' : ''}`.replace(/\$1\^2\$/g, '$1$')
+    });
+  };
+const racineMatrice09 = () => {
+    const [u, v] = pick([[[1, 1], [1, 2]], [[2, 1], [1, 1]], [[1, 0], [1, 1]], [[1, 1], [0, 1]], [[1, 2], [0, 1]]]), [l, m] = pick([[1, 2], [1, 3], [2, 3], [3, 1], [2, 1], [4, 1], [2, 0], [3, 2]]), D = u[0] * v[1] - u[1] * v[0];
+    const M = (a, b) => [[(a * u[0] * v[1] - b * v[0] * u[1]) / D, (-a * u[0] * v[0] + b * v[0] * u[0]) / D], [(a * u[1] * v[1] - b * v[1] * u[1]) / D, (-a * u[1] * v[0] + b * v[1] * u[0]) / D]].map((r0) => r0.map((x) => x + 0)), A = M(l * l, m * m), B = M(l, m);
+    return exo({
+      title: 'Une matrice dont le carré est donné', skill: 'Utiliser une diagonalisation',
+      statement: r`On admet que $A = ${mat(A)}$ s'écrit $PDP^{-1}$ avec $P = ${mat([[u[0], v[0]], [u[1], v[1]]])}$ et $D = ${mat([[l * l, 0], [0, m * m]])}$.
+
+On pose $\Delta = ${mat([[l, 0], [0, m]])}$ et $B = P\Delta P^{-1}$. Alors $B^2 = A$. **Donne la première ligne de $B$.**${COUPLE}`, answer: `(${B[0][0]} ; ${B[0][1]})`, placeholder: '(b₁₁ ; b₁₂)',
+      hint1: r`Calcule $P^{-1}$, puis le produit $P\Delta P^{-1}$.`, hint2: r`$\det P = ${D}$, donc $P^{-1} = ${mat([[v[1] / D, -v[0] / D], [-u[1] / D, u[0] / D]].map((l0) => l0.map((x) => x + 0)))}$.`,
+      solution: r`$\det P = ${D}$, donc $P^{-1} = ${mat([[v[1] / D, -v[0] / D], [-u[1] / D, u[0] / D]].map((l0) => l0.map((x) => x + 0)))}$.
+
+$P\Delta = ${mat([[l * u[0], m * v[0]], [l * u[1], m * v[1]]])}$ : chaque colonne de $P$ est multipliée par la valeur correspondante.
+
+$B = P\Delta P^{-1} = ${mat(B)}$, et sa première ligne est $(${B[0][0]} ; ${B[0][1]})$.
+
+**Pourquoi $B^2 = A$.** $B^2 = P\Delta P^{-1}P\Delta P^{-1} = P\Delta^2P^{-1} = PDP^{-1} = A$.`
+    });
+  };
+const VRAI09 = [
+    [r`Tout sous-espace vectoriel contient le vecteur nul.`, r`C'est le premier point à vérifier.`],
+    [r`Dans un espace de dimension $3$, une famille de $4$ vecteurs est toujours liée.`, r`Une famille libre a au plus $3$ vecteurs.`],
+    [r`Si $f$ est linéaire et si $\text{Ker} f = \{0\}$, alors $f$ est injective.`, r`$f(u) = f(v)$ donne $f(u - v) = 0$, donc $u = v$.`],
+    [r`Si $A$ est une matrice carrée d'ordre $3$ avec trois valeurs propres distinctes, elle est diagonalisable.`, r`Il y a trois sous-espaces propres de dimension au moins $1$ : la somme des dimensions vaut $3$.`],
+    [r`$0$ est valeur propre de $A$ si et seulement si $A$ n'est pas inversible.`, r`Les deux disent que $AX = 0$ a une solution $X \neq 0$.`],
+    [r`Si $u$ et $v$ sont deux vecteurs propres associés à la même valeur propre $\lambda$ et si $u + v \neq 0$, alors $u + v$ est un vecteur propre.`, r`$A(u + v) = \lambda u + \lambda v = \lambda(u + v)$.`]
+  ];
+const FAUX09 = [
+    [r`Une matrice carrée d'ordre $3$ qui n'a que deux valeurs propres n'est pas diagonalisable.`, r`La matrice diagonale de coefficients $1, 1, 2$ est diagonalisable. Il faut comparer la somme des dimensions à $3$.`],
+    [r`Trois vecteurs de $\mathbb{R}^3$ deux à deux non colinéaires forment une famille libre.`, r`$(1, 0, 0)$, $(0, 1, 0)$ et $(1, 1, 0)$ : le troisième est la somme des deux autres.`],
+    [r`La réunion de deux sous-espaces vectoriels est toujours un sous-espace vectoriel.`, r`Dans $\mathbb{R}^2$, $(1, 0)$ et $(0, 1)$ sont dans la réunion des deux axes, mais pas leur somme.`],
+    [r`L'espace $\mathbb{R}_3[X]$ est de dimension $3$.`, r`Sa base $(1, X, X^2, X^3)$ a quatre éléments : la dimension est $4$.`],
+    [r`Si $f$ est une application linéaire de $\mathbb{R}^3$ dans $\mathbb{R}^2$, elle peut être injective.`, r`Le rang est au plus $2$, donc le noyau est de dimension au moins $1$.`],
+    [r`La somme de deux vecteurs propres d'une matrice, quand elle n'est pas nulle, est toujours un vecteur propre.`, r`C'est faux pour deux valeurs propres différentes : $A(u + v) = \lambda u + \mu v$.`]
+  ];
+const juger09 = () => juger({
+    titre: 'Algèbre linéaire : juger des affirmations', competence: 'Vérifier des propriétés de dimension et de valeurs propres', sujet: r`Pour chaque affirmation, cherche un petit exemple qui la contredit.`,
+    vrais: VRAI09, faux: FAUX09, indice: 'Pense aux matrices diagonales et aux vecteurs de la base canonique : ils suffisent souvent.', indice2: r`Diagonalisable : la somme des dimensions des sous-espaces propres est égale à la taille.`
+  });
+const ordre09 = () => pick([
+    () => preuve({
+      titre: 'deux vecteurs propres forment une famille libre', sujet: r`$u$ et $v$ sont deux vecteurs propres de $A$, associés à des valeurs propres $\lambda \neq \mu$. On veut démontrer que la famille $(u, v)$ est libre.`,
+      etapes: [
+        r`On part d'une combinaison nulle : $xu + yv = 0$, avec $x$ et $y$ réels.`,
+        r`On multiplie cette égalité par $A$ : $x\lambda u + y\mu v = 0$.`,
+        r`On retranche à cette nouvelle égalité $\lambda$ fois la première : il reste $y(\mu - \lambda)v = 0$.`,
+        r`Or $\mu - \lambda \neq 0$ et $v \neq 0$, car un vecteur propre n'est jamais nul. Donc $y = 0$.`,
+        r`Il reste $xu = 0$ avec $u \neq 0$, donc $x = 0$ : la famille est libre.`
+      ],
+      retenir: r`On élimine un vecteur en combinant la relation de départ et son image par $A$.`
+    }),
+    () => preuve({
+      titre: 'noyau nul et injectivité', sujet: r`$f$ est une application linéaire de $E$ dans $F$, avec $\text{Ker} f = \{0\}$. On veut démontrer que $f$ est injective.`,
+      etapes: [
+        r`Soit $u$ et $v$ deux vecteurs de $E$ tels que $f(u) = f(v)$.`,
+        r`On passe tout du même côté : $f(u) - f(v) = 0$. Par linéarité, cela s'écrit $f(u - v) = 0$.`,
+        r`Cette égalité signifie que $u - v$ appartient au noyau de $f$.`,
+        r`Ce noyau ne contient que le vecteur nul, donc $u - v = 0$ et $u = v$ : $f$ est injective.`
+      ],
+      retenir: r`Pour une application linéaire, il suffit d'étudier les antécédents de $0$.`
+    }),
+    () => preuve({
+      titre: 'les puissances d\'une matrice diagonalisable', sujet: r`$A = PDP^{-1}$. On veut démontrer par récurrence que $A^n = PD^nP^{-1}$ pour tout $n \ge 0$.`,
+      etapes: [
+        r`**Initialisation.** $PD^0P^{-1} = PP^{-1} = I$, et $A^0 = I$ : la formule est vraie pour $n = 0$.`,
+        r`**Hérédité.** On fixe $n$ tel que $A^n = PD^nP^{-1}$, et on écrit $A^{n+1} = A^nA$.`,
+        r`On remplace les deux facteurs : $A^{n+1} = PD^nP^{-1} \times PDP^{-1}$.`,
+        r`Au milieu, $P^{-1}P = I$ : il reste $A^{n+1} = PD^nDP^{-1}$.`,
+        r`Comme $D^nD = D^{n+1}$, on obtient $A^{n+1} = PD^{n+1}P^{-1}$, et la formule est vraie pour tout $n$ par récurrence.`
+      ],
+      retenir: r`Toutes les simplifications viennent de $P^{-1}P = I$. Il reste à élever une matrice diagonale à la puissance $n$, ce qui est immédiat.`
+    })
+  ])();
+const erreurDiago09 = () => {
+    const [u, v] = pick([[[1, 1], [1, 2]], [[2, 1], [1, 1]], [[1, 1], [1, 3]], [[1, -1], [1, 1]], [[1, 1], [2, 1]], [[1, 2], [1, 1]]]), l = rnd(1, 5), m = rnd(-3, 4, [l, 0]), D = u[0] * v[1] - u[1] * v[0];
+    const A = [[(l * u[0] * v[1] - m * v[0] * u[1]) / D, (-l * u[0] * v[0] + m * v[0] * u[0]) / D], [(l * u[1] * v[1] - m * v[1] * u[1]) / D, (-l * u[1] * v[0] + m * v[1] * u[0]) / D]].map((r0) => r0.map((x) => x + 0));
+    if (A.flat().some((x) => !Number.isInteger(x) || !x)) return erreurDiago09();
+    const faux = pick([1, 2, 3, 4]), s = l + m, p = l * m, eq = (S, P) => `x^2 ${S ? `${S > 0 ? '-' : '+'} ${co(Math.abs(S))}x ` : ''}${pm(P)}`, s1 = faux === 1 ? -s : s, L2 = faux === 1 ? [-l, -m] : faux === 2 ? [-l, -m] : [l, m], perm = (w) => [w[1], w[0]], u1 = faux === 3 ? [u[1], u[0]] : u, v1 = faux === 4 ? pick([[-v[0], v[1]], [v[1], v[0]]]) : v;
+    const prop = (w, k) => A[0][0] * w[0] + A[0][1] * w[1] === k * w[0] && A[1][0] * w[0] + A[1][1] * w[1] === k * w[1];
+    if ((faux === 1 && !s) || (faux === 2 && l === -m) || (faux === 3 && prop(u1, l)) || (faux === 4 && prop(v1, m)) || perm(u).length !== 2) return erreurDiago09();
+    return G._errorQuestion({
+      sujet: 'diagonaliser une matrice d\'ordre 2', competence: 'Contrôler des valeurs propres et des vecteurs propres',
+      intro: r`Un étudiant diagonalise $A = ${mat(A)}$. On note $x$ l'inconnue qui représente une valeur propre.`,
+      lignes: [r`$\det(A - xI_2) = ${eq(s1, p)}$`, r`Les valeurs propres sont $${L2[0]}$ et $${L2[1]}$.`, r`$X_1 = ${col(u1)}$ est un vecteur propre associé à la première.`, r`$X_2 = ${col(v1)}$ est un vecteur propre associé à la seconde.`],
+      fausse: faux, pourquoi: { 1: r`$(${A[0][0]} - x)(${A[1][1]} - x) - ${par(A[0][1])} \times ${par(A[1][0])} = ${eq(s, p)}$ : il y a une erreur de signe sur le terme en $x$.`, 2: r`Les solutions de $${eq(s, p)} = 0$ sont $${l}$ et $${m}$ : les signes ont été inversés.`, 3: r`$A${col(u1)} = ${col([A[0][0] * u1[0] + A[0][1] * u1[1], A[1][0] * u1[0] + A[1][1] * u1[1]])}$, qui n'est pas égal à $${co(l)}X_1$.`, 4: r`$A${col(v1)} = ${col([A[0][0] * v1[0] + A[0][1] * v1[1], A[1][0] * v1[0] + A[1][1] * v1[1]])}$, qui n'est pas égal à $${m === 1 ? '' : m === -1 ? '-' : m}X_2$.` }[faux],
+      correction: r`Les valeurs propres sont $${l}$ et $${m}$, avec par exemple les vecteurs propres $${col(u)}$ et $${col(v)}$.`,
+      indice: r`Un vecteur propre se vérifie en une multiplication : calcule $AX_1$ et $AX_2$.`, indice2: r`$\det(A - xI_2) = (a - x)(d - x) - bc$.`
+    }, 'veto-09', 3);
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+'complement_veto-09'(tier) {
+      return tire(tier, { 1: [coordTaylor09, imageBase09, figureVP09], 2: [imageBase09, dimensionParam09, phiPoly09, coordVP09, figureVP09, juger09], 3: [phiPoly09, commutant09, coordVP09, juger09, ordre09, erreurDiago09], 4: [racineMatrice09, coordVP09, ordre09, commutant09] });
+    }
+});
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["veto-09"] = "7f5dd9";

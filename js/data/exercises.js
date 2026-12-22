@@ -329,7 +329,7 @@ window.MATHS_EXERCISES = Object.assign(window.MATHS_EXERCISES || {}, {
       ],
       "hint1": "Une identité doit être vraie pour **toutes** les valeurs de $x$. Teste chaque égalité avec une valeur simple : une seule valeur qui ne marche pas suffit à l'éliminer.",
       "hint2": "Pour $x = 1$, on a $(1 + 2)^2 = 9$ et $2 \\times 1 + 4 = 6$. Compare avec le membre de droite de chaque égalité, puis développe $(x + 2)(x + 2)$ pour confirmer celle qui résiste.",
-      "solution": "On développe : $(x + 2)^2 = (x + 2)(x + 2) = x^2 + 2x + 2x + 4 = x^2 + 4x + 4$. La première égalité est donc vraie pour toute valeur de $x$ : c'est une **identité**.\nLes autres ne le sont pas : pour $x = 1$, on a $9 \\neq 5$ pour la deuxième, $6 \\neq 10$ pour la troisième et $3 \\neq 1$ pour la quatrième.",
+      "solution": "On développe : $(x + 2)^2 = (x + 2)(x + 2) = x^2 + 2x + 2x + 4 = x^2 + 4x + 4$. L'égalité $(x + 2)^2 = x^2 + 4x + 4$ est donc vraie pour toute valeur de $x$ : c'est une **identité**.\nLes autres ne le sont pas. Pour $x = 1$ : $(x + 2)^2 = 9$ mais $x^2 + 4 = 5$ ; $2x + 4 = 6 \\neq 10$ ; $3x = 3$ mais $x^3 = 1$.",
       "skill": "Raisonner"
     }
   ],

@@ -279,7 +279,7 @@ gen_TA8(tier) {
       [a > 0 ? Lf(x0) : R(x0), R(this.frac(b, 3 * a)), Lf(this.frac(b, 3 * a)), R(this.frac(-b, a)), '$\\mathbb{R}$'],
       '$f\'\'$ est la dérivée de $f\'$ : $f\'$ est croissante là où $f\'\' \\ge 0$.',
       `$f'(x) = ${this.poly([[3 * a, 'x^2'], [2 * b, 'x'], [c, '']])}$ et $f''(x) = ${f2}$.`,
-      `$f''(x) = ${f2} \\ge 0 \\iff x ${a > 0 ? '\\ge' : '\\le'} ${x0}$. Donc $f'$ est croissante sur ${ans} (et $f$ y est convexe, voir le chapitre TA4).`);
+      `$f''(x) = ${f2} \\ge 0 \\iff x ${a > 0 ? '\\ge' : '\\le'} ${x0}$. Donc $f'$ est croissante sur ${ans} (on dit que $f$ y est convexe).`);
   }
 });
 window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
@@ -450,4 +450,4 @@ erreur_TA8() {
     }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TA8"] = "b826ea";
+(window.MathsChapitres = window.MathsChapitres || {})["TA8"] = "d78987";

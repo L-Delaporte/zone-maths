@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/vetoGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/vetoGenerators.js, js/complementsVeto.js, js/complementsVetoB.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL1_LOG(tier) {
     return this._L1tag(this._PSA_more('L1LOG', tier) || this._L1LOG_gen(tier));
@@ -359,7 +359,7 @@ _L1LOG_legacy(tier) {
           'L1-LOG', 2, "Bijectivité et contre-exemples",
           "Tester les conditions d'injectivité et de surjectivité",
           "Soit l'application $f : \\mathbb{R} \\to \\mathbb{R}$ définie par $f(x) = x^2$. L'application $f$ est-elle bijective ?",
-          "Non, car elle n'est ni injective (ex: $f(-1) = f(1)$) ni surjective ($-1$ n'a pas d'antécédent)",
+          "Non, car elle n'est ni injective (par exemple $f(-1) = f(1)$) ni surjective ($-1$ n'a pas d'antécédent)",
           [
             "Oui, car $\\forall x \\in \\mathbb{R}, f(x) \\ge 0$",
             "Elle est injective mais non surjective",
@@ -1671,6 +1671,11 @@ const DEDICATED = {
 };
 function gcd(a, b) { return b ? gcd(b, a % b) : Math.abs(a); }
 function fracTex(p, q) { const g = gcd(p, q); return q / g === 1 ? String(p / g) : `\\dfrac{${p / g}}{${q / g}}`; }
+function remplacer(q, de, vers) {
+    ['statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { if (typeof q[k] === 'string') q[k] = q[k].replace(de, vers); });
+    ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map((o) => (typeof o === 'string' ? o.replace(de, vers) : o)); });
+    return q;
+  }
 const RETOUCHES = {};
 function sansChi(q) {
     const DET = '\\det(A - \\lambda I_2)';
@@ -1688,12 +1693,15 @@ function sansChi(q) {
       .replace(/polynôme caractéristique/g, `polynôme $${DET}$`));
     ['title', 'skill', 'statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { q[k] = texte(q[k]); });
     ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map(texte); });
+    remplacer(q, '(trace et déterminant)', `: ce sont les racines du polynôme $${DET}$`);
+    remplacer(q, /\\operatorname\{tr\}/g, '\\mathrm{Tr}');
+    ['hint1', 'hint2'].filter((k) => /\\mathrm\{Tr\}/.test(q[k])).slice(0, 1).forEach((k) => { q[k] += ' Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.'; });
     if (!/\\det\(A - \\lambda I_2\)/.test(q.statement)) q.statement = `On rappelle que $\\lambda$ est valeur propre de $A$ si et seulement si $${DET} = 0$.\n` + q.statement;
     return q;
   }
 if (RETOUCHES['veto-09']) ['Polynôme caractéristique d\'une matrice 2x2', 'Polynôme caractéristique d\'une matrice 2×2', 'Valeurs propres d\'une matrice 2×2',
-    'Valeurs propres d\'une matrice 2x2', 'Valeurs propres et polynôme caractéristique 2x2', 'Spectre d\'un polynôme en A',
-    'Critère de diagonalisabilité', 'Trace d\'une puissance par diagonalisation'].forEach((t) => { RETOUCHES['veto-09'][t] = sansChi; });
+    'Valeurs propres d\'une matrice 2x2', 'Spectre d\'un polynôme en A',
+    'Critère de diagonalisabilité'].forEach((t) => { RETOUCHES['veto-09'][t] = sansChi; });
 function fracS(p, q) { return p < 0 ? `-${fracTex(-p, q)}` : fracTex(p, q); }
 const virg = (x) => D(x, 6);
 function veto01Dedie(t, id) {
@@ -1826,7 +1834,7 @@ function veto01Dedie(t, id) {
         if (quoi === 'sup') { val = b; atteinte = false; autre = a; } else { val = a; atteinte = true; autre = b; }
         h2 = quoi === 'sup' ? `$${b}$ majore $A$ ; un réel $M < ${b}$ peut-il majorer $A$ ?` : `$${a}$ appartient-il à $A$ ?`;
         sol = quoi === 'sup'
-          ? `$${b}$ majore $A$. Si $M < ${b}$, le réel $\\max\\left(${a}, \\dfrac{M + ${b}}{2}\\right)$ appartient à $A$ et dépasse $M$, donc $M$ ne majore pas $A$ : $\\sup A = ${b}$. Elle n'est pas atteinte, car $${b} \\notin A$ ; $A$ n'a pas de plus grand élément.`
+          ? `$${b}$ majore $A$. Si $M < ${b}$, le réel $\\max\\left(${a}, \\dfrac{M ${b < 0 ? '-' : '+'} ${Math.abs(b)}}{2}\\right)$ appartient à $A$ et dépasse $M$, donc $M$ ne majore pas $A$ : $\\sup A = ${b}$. Elle n'est pas atteinte, car $${b} \\notin A$ ; $A$ n'a pas de plus grand élément.`
           : `$${a}$ minore $A$ et appartient à $A$ : c'est le plus petit élément de $A$, donc $\\inf A = ${a}$, atteinte.`;
       } else if (v === 'homo') {
         let p, q;
@@ -1923,6 +1931,33 @@ const AUTORISES = {
       'Surjectivité d\'un polynôme du second degré', 'Surjectivité sur un codomaine restreint', 'Tirages dans une urne'
     ]
 };
+const TITRES = {
+    'Valeurs propres d\'une matrice 2x2': 'Valeurs propres d\'une matrice 2×2',
+    'Valeur propre associée à un vecteur': 'Valeur propre associée à un vecteur propre',
+    'Dimension d\'un sous-espace de polynômes $\\mathbb{R}_n[X]$': 'Dimension d\'un sous-espace de polynômes',
+    'Application de dérivation concrète sur $\\mathbb{R}_2[X]$': 'Application de dérivation sur $\\mathbb{R}_2[X]$',
+    'Calcul concret de l\'image d\'un vecteur par une application linéaire': 'Image d\'un vecteur par une application linéaire',
+    'Détection concrète de non-linéarité': 'Reconnaître une application non linéaire',
+    'Théorème du rang appliqué à un exemple concret': 'Théorème du rang sur un exemple',
+    'Inverse d\'une matrice triangulaire unipotente 3x3': 'Inverse d\'une matrice triangulaire de diagonale 1',
+    'Puissance n-ième d\'une matrice triangulaire unipotente': 'Puissance n-ième d\'une matrice triangulaire',
+    'Théorème du cardinal : Famille de 4 vecteurs dans $\\mathbb{R}^3$': 'Famille de quatre vecteurs dans $\\mathbb{R}^3$'
+  };
+function harmoniser(q) {
+    q.title = (TITRES[q.title] || q.title).replace(/^Polynôme \$\\det\(A - \\lambda I_2\)\$ d'une matrice 2x2$/, 'Polynôme $\\det(A - \\lambda I_2)$ d\'une matrice 2×2')
+      .replace(/\b([23])x([23])\b/g, '$1×$2')
+      .replace(/^Caractérisation d'un SEV : (.)/, (m, c) => `Sous-espace vectoriel ou non : ${c.toLowerCase()}`);
+    remplacer(q, /\{\}\^t\s?([A-Z])(?![A-Za-z])/g, '$1^{T}');
+    remplacer(q, /(^|[^A-Za-zÀ-ÿ$\\{])(DOIT|TOUJOURS|JAMAIS|PAS|FINIE|FINI|UNIQUEMENT)(?![A-Za-zÀ-ÿ])/g, (m, a, w) => a + w.toLowerCase());
+    remplacer(q, ' stricte (nilpotente)', ', de diagonale nulle');
+    remplacer(q, ', d\'où la nilpotence', '');
+    remplacer(q, /la matrice est nilpotente d'indice \d+ et triangulaire supérieure stricte/, 'la matrice est triangulaire supérieure, de diagonale nulle');
+    remplacer(q, 'le noyau de la forme linéaire', 'le noyau de l\'application linéaire');
+    remplacer(q, ' (point d\'inflexion)', '');
+    if (typeof q.skill === 'string') q.skill = q.skill.replace('avec matrice nilpotente', 'où une puissance de $N$ est nulle').replace('Décomposer en éléments simples', 'Écrire le terme général comme une différence');
+    if (typeof q.solution === 'string') q.solution = q.solution.replace(/ Attention : (?:pour estimer la variance d'une population, on divise par \$n - 1\$ et non par \$n\$|l'estimateur sans biais divise par \$n - 1\$)\./, '');
+    return q;
+  }
 const AUTORISES_SET = {};
 Object.keys(AUTORISES).forEach((c) => { AUTORISES_SET[c] = new Set(AUTORISES[c]); });
 const DEDICATED_TIERS = {};
@@ -1976,6 +2011,7 @@ const api = {
       if (!q) return null;
       const retouche = kind !== 'ded' && RETOUCHES[chapterId] && RETOUCHES[chapterId][q.title];
       if (retouche) q = retouche(q);
+      harmoniser(q);
       q.chapterId = chapterId;
       q.tier = t;
       q.id = `${chapterId}-${kind}-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
@@ -1989,4 +2025,311 @@ Object.keys(SOURCES).forEach((id) => {
   });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["veto-01"] = "9d702e";
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const r = String.raw;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const tire = (tier, familles) => (familles[tier] ? bornes(pick(familles[tier])(tier)) : null);
+const borne1 = (s) => (typeof s === 'string' ? s.replace(/(_(?:\{[^{}]*\}|\w))\^(?:\{1\}|1(?!\d))/g, '$1^{{1}}').replace(/\bC\^1\b/g, 'C^{{1}}') : s);
+const bornes = (q) => {
+    for (const k of ['statement', 'solution', 'hint1', 'hint2']) q[k] = borne1(q[k]);
+    if (q.options) q.options = q.options.map(borne1);
+    return q;
+  };
+const fr = (n, d) => G.formatFraction(n, d).replace('\\frac', '\\dfrac');
+const nb = (v) => { const x = G.roundNum(v, 8); return Number.isInteger(x) ? G.formatThousands(x) : G.formatDecimal(x); };
+const par = (x) => (x < 0 ? `(${nb(x)})` : nb(x));
+const pm = (x) => (x < 0 ? `- ${nb(-x)}` : `+ ${nb(x)}`);
+const suite = (n, f = (i) => i) => [...Array(n).keys()].map(f);
+const total = (l) => G.roundNum(l.reduce((s, x) => s + x, 0), 8);
+const COUPLE = '\n\n*Écrire un couple, par exemple (3 ; -2).*';
+const code = (lignes) => '\n\n```python\n' + lignes.join('\n') + '\n```\n\n';
+const juger = (o) => {
+    const k = rnd(1, 3), carte = (v) => ([t, p]) => ({ t, v, p });
+    return G._multiQuestion({
+      titre: o.titre, competence: o.competence, sujet: o.sujet, indice: o.indice, indice2: o.indice2,
+      propositions: G.shuffle(o.vrais).slice(0, k).map(carte(true)).concat(G.shuffle(o.faux).slice(0, 4 - k).map(carte(false)))
+    });
+  };
+const preuve = (o) => G._orderQuestion(Object.assign({}, o, { titre: 'Ordonner une preuve : ' + o.titre }));
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--danger, #dc2626)';
+const R2 = (v) => Math.round(v * 100) / 100;
+const T = (x, y, s, o = {}) => `<text x="${R2(x)}" y="${R2(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R2(x1)}" y1="${R2(y1)}" x2="${R2(x2)}" y2="${R2(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const sommeConstante01 = () => {
+    const p = pick([0, 1, 2, 3, 5]), n = rnd(p + 6, 30), c = pick([-3, -2, 2, 3, 4, 5]);
+    return exo({
+      title: 'Somme d\'une constante', skill: 'Compter les termes d\'une somme',
+      statement: r`Calcule $\displaystyle S = \sum_{k=${p}}^{${n}} ${par(c)}$.`, answer: String(c * (n - p + 1)), placeholder: 'Un entier',
+      hint1: r`Le nombre $${c}$ ne dépend pas de $k$. Combien de fois est-il écrit dans la somme ?`,
+      hint2: r`Il y a $n - p + 1$ entiers $k$ tels que $p \le k \le n$ : on compte les deux bornes.`,
+      solution: r`L'indice $k$ prend toutes les valeurs entières de $${p}$ à $${n}$, soit $${n} - ${p} + 1 = ${n - p + 1}$ valeurs.
+
+Le même nombre est donc ajouté $${n - p + 1}$ fois : $S = ${n - p + 1} \times ${par(c)} = ${c * (n - p + 1)}$.`
+    });
+  };
+const changeIndice01 = () => {
+    const d = pick([-3, -2, -1, 1, 2, 3]), a = rnd(Math.max(0, -d), 5), b = rnd(12, 40);
+    return exo({
+      title: 'Bornes après un changement d\'indice', skill: 'Changer d\'indice dans une somme',
+      statement: r`On pose $j = k ${pm(d)}$ dans la somme $\displaystyle \sum_{k=${a}}^{${b}} u_{k ${pm(d)}}$. Elle s'écrit alors $\displaystyle \sum_{j=p}^{q} u_j$.
+
+**Donne le couple $(p ; q)$.**${COUPLE}`, answer: `(${a + d} ; ${b + d})`, placeholder: '(p ; q)',
+      hint1: r`Cherche la valeur de $j$ pour la première valeur de $k$, puis pour la dernière.`, hint2: r`Ici, $p = ${a} ${pm(d)}$.`,
+      solution: r`Quand $k = ${a}$, $j = ${a} ${pm(d)} = ${a + d}$. Quand $k = ${b}$, $j = ${b} ${pm(d)} = ${b + d}$.
+
+Donc $(p ; q) = (${a + d} ; ${b + d})$.
+
+**Contrôle.** Les deux sommes ont le même nombre de termes : $${b} - ${a} + 1 = ${b - a + 1}$ et $${b + d} - ${a + d} + 1 = ${b - a + 1}$.`
+    });
+  };
+const valeurAbsolue01 = () => {
+    const a = rnd(-6, 7, [0]), h = rnd(1, 6), large = Math.random() < 0.5, op = large ? r`\le` : '<';
+    return exo({
+      title: 'Valeur absolue et intervalle', skill: 'Traduire une inégalité avec une valeur absolue', answerType: 'intervalle',
+      statement: r`Quel est l'ensemble des réels $x$ tels que $|x ${pm(-a)}| ${op} ${h}$ ?
+
+*Écrire un intervalle, par exemple [-1 ; 4] ou ]-1 ; 4[.*`, answer: large ? `[${a - h} ; ${a + h}]` : `]${a - h} ; ${a + h}[`, placeholder: 'Un intervalle',
+      hint1: r`$|x ${pm(-a)}|$ est la distance entre $x$ et un nombre à repérer.`, hint2: r`$|x - a| \le r$ équivaut à $a - r \le x \le a + r$. L'inégalité est ici ${large ? 'large' : 'stricte'} : pense aux crochets.`,
+      solution: r`$|x ${pm(-a)}|$ est la distance de $x$ à $${a}$. Elle doit être ${large ? 'inférieure ou égale' : 'strictement inférieure'} à $${h}$.
+
+Donc $${a} - ${h} ${op} x ${op} ${a} + ${h}$, c'est-à-dire $x \in ${large ? '[' : ']'}${a - h} ; ${a + h}${large ? ']' : '['}$.`
+    });
+  };
+const REGLES01 = [
+    { r: 'Si un chien est vacciné, alors il est immunisé.', s: 'des chiens', A: 'Vacciné', a: 'Non vacciné', B: 'Immunisé', b: 'Non immunisé' },
+    { r: 'Si une vache est traitée, alors elle guérit.', s: 'des vaches', A: 'Traitée', a: 'Non traitée', B: 'Guérie', b: 'Non guérie' },
+    { r: 'Si une plante est arrosée, alors elle fleurit.', s: 'des plantes', A: 'Arrosée', a: 'Non arrosée', B: 'Fleurie', b: 'Non fleurie' },
+    { r: 'Si un chat est stérilisé, alors il est en surpoids.', s: 'des chats', A: 'Stérilisé', a: 'Non stérilisé', B: 'En surpoids', b: 'Sans surpoids' }
+  ];
+const contreExemples01 = () => {
+    const x = pick(REGLES01), n = [rnd(12, 60), rnd(2, 11), rnd(5, 30), rnd(8, 40)];
+    return exo({
+      title: 'Compter les contre-exemples d\'une règle', skill: 'Nier une implication',
+      statement: r`Une équipe observe ${x.s} et veut tester la règle : « ${x.r} »
+
+|  | ${x.B} | ${x.b} |
+| --- | --- | --- |
+| ${x.A} | $${n[0]}$ | $${n[1]}$ |
+| ${x.a} | $${n[2]}$ | $${n[3]}$ |
+
+**Combien de cas observés contredisent cette règle ?**`, answer: String(n[1]), placeholder: 'Un entier',
+      hint1: 'La règle ne dit rien des individus qui ne vérifient pas sa condition.', hint2: r`La négation de « $P \Rightarrow Q$ » est « $P$ et non $Q$ ».`,
+      solution: r`Un contre-exemple vérifie la condition (${x.A.toLowerCase()}) sans vérifier la conclusion (${x.b.toLowerCase()}). Le tableau en compte $${n[1]}$.
+
+Les $${n[2] + n[3]}$ cas de la seconde ligne ne prouvent rien contre la règle, car la condition n'y est pas remplie.`
+    });
+  };
+const toursBoucle01 = () => {
+    const a = rnd(0, 6), p = pick([1, 2, 3, 4, 5]), b = rnd(a + 9, a + 34), list = [];
+    for (let k = a; k < b; k += p) list.push(k);
+    const n = list.length, z = list[n - 1];
+    return exo({
+      title: 'Nombre de tours d\'une boucle', skill: 'Lire l\'instruction range en Python',
+      statement: `Combien d'éléments contient la liste L à la fin de ce programme ?${code(['L = []', `for k in range(${a}, ${b}${p > 1 ? `, ${p}` : ''}):`, '    L.append(k)'])}*Écrire un entier.*`, answer: String(n), placeholder: 'Un entier',
+      hint1: 'Écris les premières valeurs de k, puis cherche la dernière.', hint2: `La borne ${b} n'est jamais atteinte${p > 1 ? `, et k augmente de ${p} à chaque tour` : ''}.`,
+      solution: r`La variable $k$ part de $${a}$, augmente de $${p}$ à chaque tour et reste strictement inférieure à $${b}$. Sa dernière valeur est $${z}$.
+
+Nombre de tours : ${p > 1 ? r`$\dfrac{${z} - ${a}}{${p}} + 1 = ${n}$` : r`$${b} - ${a} = ${n}$`}. La liste a donc $${n}$ éléments.`
+    });
+  };
+const intervalleVersAbs01 = () => {
+    const h = rnd(2, 9), a = rnd(-8, 9, [0, h, -h]);
+    return exo({
+      title: 'Écrire un intervalle avec une valeur absolue', skill: 'Trouver le centre et le rayon d\'un intervalle',
+      statement: r`L'intervalle $[${a - h} ; ${a + h}]$ est l'ensemble des réels $x$ tels que $|x - a| \le r$.
+
+**Donne le couple $(a ; r)$.**${COUPLE}`, answer: `(${a} ; ${h})`, placeholder: '(a ; r)',
+      hint1: r`$a$ est le milieu de l'intervalle.`, hint2: r`$r$ est la distance du milieu à une borne : la moitié de la longueur.`,
+      solution: r`Le milieu est $a = \dfrac{${a - h} ${pm(a + h)}}{2} = ${a}$. La longueur est $${a + h} - ${par(a - h)} = ${2 * h}$, donc $r = ${h}$.
+
+**Contrôle.** $${a} - ${h} = ${a - h}$ et $${a} + ${h} = ${a + h}$.`
+    });
+  };
+const sommeDouble01 = () => {
+    const n = rnd(4, 9), c = pick([1, 2, 3]), f = pick(['c', 'j', 'i']), k = c === 1 ? '' : String(c), t = f === 'c' ? String(c) : k + f;
+    const S = c * (f === 'c' ? n * (n + 1) / 2 : f === 'j' ? n * (n + 1) * (n + 2) / 6 : n * (n + 1) * (2 * n + 1) / 6);
+    const dedans = { c: r`${k}i`, j: c === 2 ? 'i(i+1)' : r`${k}\dfrac{i(i+1)}{2}`, i: r`${k}i^2` }[f];
+    const rows = suite(n, (z) => c * (f === 'c' ? z + 1 : f === 'j' ? (z + 1) * (z + 2) / 2 : (z + 1) ** 2)), x = k ? k + r` \times ` : '';
+    return exo({
+      title: 'Somme double sur un triangle', skill: 'Calculer une somme double en commençant par l\'intérieur',
+      statement: r`Calcule $\displaystyle S = \sum_{i=1}^{${n}} \sum_{j=1}^{i} ${t}$.`, answer: String(S), placeholder: 'Un entier',
+      hint1: r`Fixe $i$ et calcule d'abord la somme intérieure, où seul $j$ varie.`,
+      hint2: { c: r`La somme intérieure a $i$ termes égaux.`, j: r`$1 + 2 + \dots + i = \dfrac{i(i+1)}{2}$.`, i: r`Dans la somme intérieure, $i$ est une constante : on l'ajoute $i$ fois.` }[f],
+      solution: r`Pour $i$ fixé, $\displaystyle \sum_{j=1}^{i} ${t} = ${dedans}$.
+
+On ajoute ensuite ces valeurs pour $i$ allant de $1$ à $${n}$ : $S = ${rows.join(' + ')} = ${S}$.${f === 'j' ? '' : r`
+
+**Contrôle avec la formule.** ${f === 'c' ? r`$${x}\dfrac{${n} \times ${n + 1}}{2} = ${S}$.` : r`$${x}\dfrac{${n} \times ${n + 1} \times ${2 * n + 1}}{6} = ${S}$.`}`}`
+    });
+  };
+const programmeDouble01 = () => {
+    const n = rnd(3, 4), forme = pick([['1, i + 1', (i, j) => j <= i, r`de $1$ à $i$`], ['i, n + 1', (i, j) => j >= i, r`de $i$ à $n$`], ['i + 1, n + 1', (i, j) => j > i, r`de $i + 1$ à $n$`]]);
+    const e = pick([['1', () => 1], ['j', (i, j) => j], ['i', (i) => i], ['i * j', (i, j) => i * j]]);
+    const rows = [];
+    for (let i = 1; i <= n; i++) { const l = []; for (let j = 1; j <= n; j++) if (forme[1](i, j)) l.push(e[1](i, j)); rows.push(l); }
+    const S = total(rows.flat());
+    return exo({
+      title: 'Programme : deux boucles imbriquées', skill: 'Exécuter à la main une somme double programmée',
+      statement: `On définit la fonction suivante.${code(['def f(n):', '    s = 0', '    for i in range(1, n + 1):', `        for j in range(${forme[0]}):`, `            s = s + ${e[0]}`, '    return s'])}**Que renvoie \`f(${n})\` ?**`, answer: String(S), placeholder: 'Un entier',
+      hint1: 'Fais un tableau : une ligne par valeur de i, avec les valeurs prises par j.', hint2: r`Pour chaque $i$, $j$ prend les valeurs entières ${forme[2]}, bornes comprises.`,
+      solution: r`Pour chaque valeur de $i$, l'indice $j$ va ${forme[2]}. Les nombres ajoutés à $s$ sont :
+
+${rows.map((l, k) => r`• $i = ${k + 1}$ : ${l.length ? '$' + l.join(' + ') + (l.length > 1 ? ' = ' + total(l) : '') + '$' : 'aucun, la boucle est vide'}`).join(' ;\n')}.
+
+Au total, la fonction renvoie $${S}$.`
+    });
+  };
+const intervertir01 = () => {
+    const c = pick([1, 2, 3, 4]), k = pick(['c', 'i', 'k']), n = pick([8, 12, 20, 40]), K = c === 1 ? '' : String(c);
+    const S = k === 'c' ? c * n : k === 'i' ? c * n * (n + 3) / 4 : c * n / 2;
+    const tex = k === 'c' ? r`\dfrac{${c}}{j}` : k === 'i' ? r`\dfrac{${K}i}{j}` : r`\dfrac{${K}i}{j(j+1)}`;
+    return exo({
+      title: 'Intervertir une somme double', skill: 'Changer l\'ordre de sommation sur un triangle',
+      statement: r`Calcule $\displaystyle S = \sum_{i=1}^{${n}} \sum_{j=i}^{${n}} ${tex}$.`, answer: String(S), placeholder: 'Un entier',
+      hint1: r`La somme intérieure en $j$ n'a pas de formule simple. Commence plutôt par sommer sur $i$.`, hint2: r`Les couples vérifient $1 \le i \le j \le ${n}$ : pour $j$ fixé, $i$ va de $1$ à $j$.`,
+      solution: r`On décrit autrement les couples $1 \le i \le j \le ${n}$ : $j$ va de $1$ à $${n}$ et, pour $j$ fixé, $i$ va de $1$ à $j$.
+
+$$S = \sum_{j=1}^{${n}} \sum_{i=1}^{j} ${tex}$$
+
+${k === 'c' ? r`Pour $j$ fixé, on ajoute $j$ fois le nombre $\dfrac{${c}}{j}$ : la somme intérieure vaut $${c}$. Donc $S = ${n} \times ${c} = ${S}$.`
+    : k === 'i' ? r`Pour $j$ fixé, $\displaystyle \sum_{i=1}^{j} i = \dfrac{j(j+1)}{2}$, donc la somme intérieure vaut $\dfrac{${K}(j+1)}{2}$.
+
+Alors $S = \dfrac{${c}}{2}\displaystyle\sum_{j=1}^{${n}}(j + 1) = \dfrac{${c}}{2}\left(\dfrac{${n} \times ${n + 1}}{2} + ${n}\right) = \dfrac{${c}}{2} \times ${n * (n + 3) / 2} = ${S}$.`
+    : r`Pour $j$ fixé, $\displaystyle \sum_{i=1}^{j} i = \dfrac{j(j+1)}{2}$, donc la somme intérieure vaut $${fr(c, 2)}$, quel que soit $j$. Donc $S = ${n} \times ${fr(c, 2)} = ${S}$.`}`
+    });
+  };
+const erreurSomme01 = () => {
+    const faux = rnd(2, 3), commun = { competence: 'Contrôler le calcul d\'une somme', indice: 'Vérifie chaque ligne à partir de la précédente, sans refaire tout de suite tout le calcul.' };
+    if (Math.random() < 0.5) {
+      const q = pick([2, 3]), m = rnd(4, 6), e = faux === 2 ? m : m + 1, x = q ** e - 1, l3 = faux === 3 ? 1 - q ** e : x;
+      return G._errorQuestion(Object.assign({
+        sujet: 'somme géométrique', intro: r`On veut calculer $S = \displaystyle\sum_{k=0}^{${m}} ${q}^k$. Voici le travail d'un étudiant.`,
+        lignes: [r`$S$ est une somme de $${m + 1}$ termes. Le premier est $1$ et la raison est $${q}$.`, r`$S = \dfrac{${q}^{${e}} - 1}{${q} - 1}$`, r`$S = \dfrac{${l3}}{${q - 1}}$`, r`$S = ${l3 / (q - 1)}$`],
+        fausse: faux, pourquoi: faux === 2 ? r`L'exposant est le nombre de termes, $${m + 1}$, et non le dernier exposant $${m}$.` : r`$${q}^{${e}} - 1 = ${x}$ : le signe a été changé en route.`,
+        correction: r`$S = \dfrac{${q}^{${m + 1}} - 1}{${q} - 1} = \dfrac{${q ** (m + 1) - 1}}{${q - 1}} = ${(q ** (m + 1) - 1) / (q - 1)}$.`, indice2: r`$\displaystyle\sum_{k=0}^{n} q^k$ comporte $n + 1$ termes.`
+      }, commun), 'veto-01', 3);
+    }
+    const n = rnd(5, 12), a = rnd(2, 5), b = rnd(2, 7), s = n * (n + 1) / 2, cst = faux === 2 ? b : b * n, l3 = faux === 3 ? s + a * n : a * s;
+    return G._errorQuestion(Object.assign({
+      sujet: 'linéarité d\'une somme', intro: r`On veut calculer $S = \displaystyle\sum_{k=1}^{${n}} (${a}k + ${b})$. Voici le travail d'un étudiant.`,
+      lignes: [r`$S = ${a}\displaystyle\sum_{k=1}^{${n}} k + \sum_{k=1}^{${n}} ${b}$`, r`$S = ${a} \times \dfrac{${n} \times ${n + 1}}{2} + ${faux === 2 ? '' : n + r` \times `}${b}$`, r`$S = ${l3} + ${cst}$`, r`$S = ${l3 + cst}$`],
+      fausse: faux, pourquoi: faux === 2 ? r`La somme de la constante $${b}$ comporte $${n}$ termes : elle vaut $${n} \times ${b} = ${n * b}$.` : r`$${a} \times \dfrac{${n} \times ${n + 1}}{2} = ${a} \times ${s} = ${a * s}$.`,
+      correction: r`$S = ${a} \times ${s} + ${n} \times ${b} = ${a * s} + ${n * b} = ${a * s + n * b}$.`, indice2: r`La somme d'une constante $c$ pour $k$ allant de $1$ à $n$ vaut $nc$.`
+    }, commun), 'veto-01', 3);
+  };
+const VRAI01 = [
+    [r`La négation de « $\forall x \in E,\ P(x)$ » est « $\exists x \in E,\ \text{non } P(x)$ ».`, r`Dire que « tous » est faux, c'est dire qu'il existe au moins une exception.`],
+    [r`Pour démontrer $P \Rightarrow Q$, on peut démontrer $\text{non } Q \Rightarrow \text{non } P$.`, r`C'est la contraposée : elle a toujours la même valeur de vérité que $P \Rightarrow Q$.`],
+    [r`Si $f : E \to F$ et $g : F \to H$ sont injectives, alors $g \circ f$ est injective.`, r`$g(f(x)) = g(f(x'))$ donne $f(x) = f(x')$, puis $x = x'$.`],
+    [r`Toute partie non vide et majorée de $\mathbb{R}$ a une borne supérieure.`, r`C'est le résultat admis du cours : le plus petit des majorants existe.`],
+    [r`Un ensemble à $10$ éléments a autant de parties à $3$ éléments que de parties à $7$ éléments.`, r`Choisir $3$ éléments à garder revient à choisir les $7$ que l'on laisse : $\binom{10}{3} = \binom{10}{7}$.`],
+    [r`Pour tous réels $x$ et $y$, $|x + y| \le |x| + |y|$.`, r`C'est l'inégalité triangulaire.`]
+  ];
+const FAUX01 = [
+    [r`La négation de $P \Rightarrow Q$ est $P \Rightarrow \text{non } Q$.`, r`La négation de $P \Rightarrow Q$ est « $P$ et non $Q$ » : ce n'est pas une implication.`],
+    [r`Si $P \Rightarrow Q$ est vraie, alors $Q \Rightarrow P$ est vraie.`, r`« $x = 2 \Rightarrow x^2 = 4$ » est vraie, mais $x^2 = 4$ n'entraîne pas $x = 2$ (penser à $-2$).`],
+    [r`Toute partie non vide et majorée de $\mathbb{R}$ a un maximum.`, r`$[0 ; 1[$ est majorée et sa borne supérieure est $1$, mais $1$ n'appartient pas à l'ensemble.`],
+    [r`Pour tous réels $x$ et $y$, $\lfloor x + y \rfloor = \lfloor x \rfloor + \lfloor y \rfloor$.`, r`Avec $x = y = 0{,}5$ : $\lfloor 1 \rfloor = 1$, alors que $\lfloor 0{,}5 \rfloor + \lfloor 0{,}5 \rfloor = 0$.`],
+    [r`Pour tous ensembles finis $A$ et $B$, $\text{card}(A \cup B) = \text{card}(A) + \text{card}(B)$.`, r`Il faut retirer $\text{card}(A \cap B)$ : si $A = B = \{1\}$, la réunion n'a qu'un élément.`],
+    [r`Si $f : E \to F$ et $g : F \to H$ sont telles que $g \circ f$ est injective, alors $g$ est injective.`, r`Prends $f : \{0\} \to \{0, 1\}$ avec $f(0) = 0$, et $g : \{0, 1\} \to \{0\}$. Alors $g \circ f$ est injective, mais $g(0) = g(1)$.`],
+    [r`« $\forall x \in \mathbb{R},\ \exists y \in \mathbb{R},\ y > x$ » et « $\exists y \in \mathbb{R},\ \forall x \in \mathbb{R},\ y > x$ » ont le même sens.`, r`La première est vraie ($y = x + 1$ convient). La seconde est fausse : aucun réel ne dépasse tous les autres.`]
+  ];
+const juger01 = () => juger({
+    titre: 'Logique et ensembles : juger des affirmations', competence: 'Distinguer une règle vraie d\'une règle fausse', sujet: r`$P$ et $Q$ sont des propositions. $E$, $F$ et $H$ sont des ensembles non vides.`,
+    vrais: VRAI01, faux: FAUX01, indice: 'Pour chaque affirmation générale, cherche un contre-exemple tout simple avant de la croire.', indice2: r`Pense à l'intervalle $[0 ; 1[$, au nombre $0{,}5$ et aux ensembles à un ou deux éléments.`
+  });
+const ordre01 = () => pick([
+    () => preuve({
+      titre: 'une inégalité par récurrence', sujet: r`On veut démontrer que, pour tout entier $n \ge 0$, $2^n \ge n + 1$, en commençant par l'initialisation.`,
+      etapes: [
+        r`**Initialisation.** Pour $n = 0$ : $2^0 = 1$ et $n + 1 = 1$, donc l'inégalité est vraie.`,
+        r`**Hérédité.** On fixe un entier $n \ge 0$ tel que $2^n \ge n + 1$.`,
+        r`On multiplie cette hypothèse par $2$ : $2^{n+1} \ge 2n + 2$.`,
+        r`Or $2n + 2 \ge n + 2$, car $n \ge 0$. Donc $2^{n+1} \ge (n + 1) + 1$ : l'inégalité est vraie au rang suivant.`,
+        r`**Conclusion.** Par récurrence, l'inégalité est vraie pour tout $n \ge 0$.`
+      ],
+      retenir: r`Dans l'hérédité, on fixe un seul entier $n$, on part de l'hypothèse et on arrive à l'énoncé au rang $n + 1$.`
+    }),
+    () => preuve({
+      titre: 'l\'irrationalité de la racine de 2', sujet: r`On veut démontrer par l'absurde que $\sqrt 2$ n'est pas un nombre rationnel. On sait que, si $n^2$ est pair, alors $n$ est pair.`,
+      etapes: [
+        r`On suppose que $\sqrt 2 = \dfrac{p}{q}$, avec $p$ et $q$ entiers et une fraction irréductible.`,
+        r`En élevant cette égalité au carré, on obtient $p^2 = 2q^2$. Donc $p^2$ est pair, et $p$ aussi.`,
+        r`On peut donc écrire $p = 2k$ avec $k$ entier. On remplace : $4k^2 = 2q^2$, soit $q^2 = 2k^2$.`,
+        r`Alors $q^2$ est pair, donc $q$ est pair lui aussi.`,
+        r`Ainsi $p$ et $q$ sont tous les deux divisibles par $2$ : la fraction n'était pas irréductible, c'est absurde.`
+      ],
+      retenir: r`Un raisonnement par l'absurde commence par « on suppose le contraire » et se termine sur une contradiction avec une hypothèse précise.`
+    }),
+    () => preuve({
+      titre: 'injectivité et composition', sujet: r`Soit $f : E \to F$ et $g : F \to H$. On suppose que $g \circ f$ est injective. On veut démontrer que $f$ est injective.`,
+      etapes: [
+        r`Soient $x$ et $x'$ dans $E$ tels que $f(x) = f(x')$.`,
+        r`On applique $g$ aux deux membres de cette égalité : $g(f(x)) = g(f(x'))$.`,
+        r`Cela s'écrit aussi $(g \circ f)(x) = (g \circ f)(x')$.`,
+        r`Comme $g \circ f$ est injective, on en déduit $x = x'$ : l'application $f$ est injective.`
+      ],
+      retenir: r`Pour montrer qu'une application est injective, on part toujours de $f(x) = f(x')$ et on arrive à $x = x'$.`
+    })
+  ])();
+const telescopeFactorielle01 = () => {
+    const p = rnd(1, 4), n = rnd(p + 4, 30), commun = { title: 'Télescopage avec des factorielles', skill: 'Reconnaître une différence de termes consécutifs', placeholder: '(a ; b)' };
+    if (Math.random() < 0.5) return exo(Object.assign({
+      statement: r`On admet que, pour tout $k \ge 1$, $\dfrac{k}{(k+1)!} = \dfrac{1}{k!} - \dfrac{1}{(k+1)!}$. La somme $\displaystyle S = \sum_{k=${p}}^{${n}} \dfrac{k}{(k+1)!}$ s'écrit $S = \dfrac{1}{a!} - \dfrac{1}{b!}$, avec $a$ et $b$ entiers, $a \ge 1$.
+
+**Donne le couple $(a ; b)$.**${COUPLE}`, answer: `(${p} ; ${n + 1})`,
+      hint1: r`Écris les deux premiers termes et le dernier avec l'égalité admise.`, hint2: r`Chaque $-\dfrac{1}{(k+1)!}$ est compensé par le premier morceau du terme suivant.`,
+      solution: r`$$S = \left(\frac{1}{${p}!} - \frac{1}{${p + 1}!}\right) + \left(\frac{1}{${p + 1}!} - \frac{1}{${p + 2}!}\right) + \dots + \left(\frac{1}{${n}!} - \frac{1}{${n + 1}!}\right)$$
+
+Tout se simplifie, sauf le premier et le dernier nombre : $S = \dfrac{1}{${p}!} - \dfrac{1}{${n + 1}!}$, donc $(a ; b) = (${p} ; ${n + 1})$.
+
+**L'égalité admise.** $\dfrac{1}{k!} - \dfrac{1}{(k+1)!} = \dfrac{(k+1) - 1}{(k+1)!} = \dfrac{k}{(k+1)!}$.`
+    }, commun));
+    return exo(Object.assign({
+      statement: r`Soit $\displaystyle S = \sum_{k=${p}}^{${n}} k \times k!$. En écrivant $k = (k + 1) - 1$, on montre que $S = a! - b!$, avec $a$ et $b$ entiers, $b \ge 1$.
+
+**Donne le couple $(a ; b)$.**${COUPLE}`, answer: `(${n + 1} ; ${p})`,
+      hint1: r`Développe $\left((k+1) - 1\right) \times k!$.`, hint2: r`$(k+1) \times k! = (k+1)!$ : chaque terme est une différence de deux factorielles consécutives.`,
+      solution: r`$k \times k! = (k+1) \times k! - k! = (k+1)! - k!$.
+
+La somme est télescopique : dans $\displaystyle\sum_{k=${p}}^{${n}} \left((k+1)! - k!\right)$, il ne reste que le dernier et le premier nombre.
+
+$S = ${n + 1}! - ${p}!$, donc $(a ; b) = (${n + 1} ; ${p})$.
+
+**Contrôle avec un seul terme** ($k = ${p}$) : $${p} \times ${p}! = ${p * [1, 1, 2, 6, 24][p]}$ et $${p + 1}! - ${p}! = ${(p + 1) * [1, 1, 2, 6, 24][p]} - ${[1, 1, 2, 6, 24][p]} = ${p * [1, 1, 2, 6, 24][p]}$.`
+    }, commun));
+  };
+const ADN01 = [
+    { t: 'deux A consécutifs', s: 1, a: 'un A', b: 'C, G ou T' }, { t: 'deux T consécutifs', s: 1, a: 'un T', b: 'A, C ou G' },
+    { t: 'deux purines consécutives (les purines sont A et G)', s: 2, a: 'une purine (A ou G)', b: 'C ou T' }, { t: 'deux pyrimidines consécutives (les pyrimidines sont C et T)', s: 2, a: 'une pyrimidine (C ou T)', b: 'A ou G' }
+  ];
+const adn01 = () => {
+    const m = pick(ADN01), s = m.s, n = rnd(3, s === 1 ? 5 : 6), u = [1, 4];
+    for (let i = 2; i <= n; i++) u.push((4 - s) * u[i - 1] + s * (4 - s) * u[i - 2]);
+    return exo({
+      title: 'Séquences d\'ADN évitant un motif', skill: 'Compter en établissant une relation de récurrence',
+      statement: r`Une séquence d'ADN de longueur $n$ est une suite de $n$ lettres choisies parmi A, C, G et T. On note $u_n$ le nombre de séquences de longueur $n$ qui ne contiennent pas ${m.t}. Ainsi $u_1 = 4$.
+
+**Calcule $u_{${n}}$.**`, answer: String(u[n]), placeholder: 'Un entier',
+      hint1: r`Trie les séquences de longueur $n + 2$ selon leur dernière lettre, pour relier $u_{n+2}$ à $u_{n+1}$ et $u_n$.`, hint2: r`Si la dernière lettre est ${m.b}, les $n + 1$ premières forment une séquence permise quelconque. Sinon, l'avant-dernière lettre est forcément ${m.b}.`,
+      solution: r`On trie les séquences permises de longueur $n + 2$ selon leur dernière lettre.
+
+• C'est ${m.b} : $${4 - s}$ choix, et les $n + 1$ premières lettres forment une séquence permise. Cela fait $${4 - s}u_{n+1}$ séquences.
+• C'est ${m.a} : l'avant-dernière lettre est alors ${m.b}, et les $n$ premières forment une séquence permise. Cela fait ${s === 1 ? r`$3u_n$` : r`$2 \times 2 \times u_n = 4u_n$`} séquences.
+
+Donc $u_{n+2} = ${4 - s}u_{n+1} + ${s * (4 - s)}u_n$, avec $u_1 = 4$ et $u_2 = 16 - ${s * s} = ${u[2]}$ (on retire les séquences interdites de deux lettres).
+
+${u.slice(3).map((x, i) => r`$u_{${i + 3}} = ${4 - s} \times ${u[i + 2]} + ${s * (4 - s)} \times ${u[i + 1]} = ${x}$.`).join('\n\n')}`
+    });
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+'complement_veto-01'(tier) {
+      return tire(tier, { 1: [sommeConstante01, changeIndice01, valeurAbsolue01, contreExemples01, toursBoucle01], 2: [sommeDouble01, programmeDouble01, intervalleVersAbs01, juger01], 3: [intervertir01, juger01, ordre01, erreurSomme01], 4: [telescopeFactorielle01, adn01, ordre01, intervertir01] });
+    }
+});
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["veto-01"] = "7f5dd9";

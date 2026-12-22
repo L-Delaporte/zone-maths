@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/vetoGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/vetoGenerators.js, js/complementsVeto.js, js/complementsVetoB.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 _L1GEO_bary() {
     const R = this._L1Q();
@@ -390,6 +390,114 @@ _L2_tuple(v) {
 _L2_fracVec(nums, den) {
     return '(' + nums.map((x) => this.frac(x, den)).join(', ') + ')';
   },
+_cp_vec(v) {
+    return `(${v.join(' ; ')})`;
+  },
+gen_capes_08(t) {
+    if (this._cp_static()) return null;
+    const C = 'capes-08';
+    if (t === 1 && this.randInt(0, 1)) {
+      const a1 = this.randNonZero(-5, 5);
+      const b1 = this.randInt(-4, 4);
+      const ex = `e^{${a1 === 1 ? '' : a1 === -1 ? '-' : a1}x}`;
+      const fac = b1 === 0 ? 'x' : `(${this.poly([[1, 'x'], [b1, '']])})`;
+      const d1 = this.poly([[a1, 'x'], [a1 * b1 + 1, '']]);
+      const d2 = this.poly([[a1 * a1, 'x'], [a1 * a1 * b1 + 2 * a1, '']]);
+      return this.makeExact(C, 1, 'Point d\'inflexion d\'un produit par une exponentielle',
+        'Étudier la convexité à l\'aide de la dérivée seconde',
+        `Soit $f(x) = ${fac}${ex}$ sur $\\mathbb{R}$. La fonction $f$ est concave sur $]-\\infty ; x_0]$ et convexe sur $[x_0 ; +\\infty[$. Que vaut $x_0$ ?`,
+        this._cp_q(-(a1 * b1 + 2), a1),
+        '$f$ est convexe là où $f\'\' \\ge 0$ ; dérive deux fois le produit.',
+        `$f'(x) = (${d1})${ex}$.`,
+        `$f'(x) = (${d1})${ex}$ et $f''(x) = (${d2})${ex}$. Comme $${ex} > 0$, $f''(x)$ a le signe de $${d2}$, qui s'annule en changeant de signe en $x_0 = ${this.frac(-(a1 * b1 + 2), a1)}$ (négatif avant, positif après) : c'est l'abscisse du point d'inflexion.`);
+    }
+    if (t === 1) {
+      const a = this.randNonZero(-9, 9); const b = this.randInt(-6, 6); const c = this.randInt(-5, 5);
+      return this.makeExact(C, 1, 'Point d\'inflexion d\'une cubique',
+        'Étudier la convexité à l\'aide de la dérivée seconde',
+        `Soit $f(x) = ${this.polyX([1, a, b, c])}$. La fonction $f$ est concave sur $]-\\infty ; x_0]$ et convexe sur $[x_0 ; +\\infty[$. Que vaut $x_0$ ?`,
+        this._cp_q(-a, 3),
+        '$f$ est convexe là où $f\'\' \\ge 0$.',
+        `$f''(x) = ${this.polyX([6, 2 * a])}$.`,
+        `$f'(x) = ${this.polyX([3, 2 * a, b])}$ et $f''(x) = ${this.polyX([6, 2 * a])}$, qui s'annule en changeant de signe en $x_0 = ${this.frac(-a, 3)}$ (négative avant, positive après) : c'est l'abscisse du point d'inflexion.`);
+    }
+    if (t === 2 && this.randInt(0, 1)) {
+      const al = this.randInt(1, 4);
+      const b2 = this.randInt(-6, 6);
+      const c2 = this.randInt(-5, 5);
+      const x0 = this.randInt(-4, 4);
+      const m = 2 * al * x0 + b2;
+      const p = c2 - al * x0 * x0;
+      const sq = x0 === 0 ? 'x^2' : `(x ${x0 > 0 ? '-' : '+'} ${Math.abs(x0)})^2`;
+      return this.makeExact(C, 2, 'Tangente minorante d\'une fonction convexe',
+        'Utiliser la position d\'une courbe convexe par rapport à ses tangentes',
+        `Soit $f(x) = ${this.polyX([al, b2, c2])}$. Cette fonction est convexe sur $\\mathbb{R}$, donc sa courbe est au-dessus de chacune de ses tangentes. Déterminer les réels $m$ et $p$ tels que $y = mx + p$ soit l'équation de la tangente au point d'abscisse $${x0}$.`,
+        `(${m};${p})`,
+        'La tangente au point d\'abscisse $a$ a pour équation $y = f\'(a)(x - a) + f(a)$.',
+        `Ici $f'(x) = ${this.polyX([2 * al, b2])}$.`,
+        `$f'(${x0}) = ${m}$ et $f(${x0}) = ${al * x0 * x0 + b2 * x0 + c2}$, d'où la tangente $y = ${m === 0 && p === 0 ? '0' : this.polyX([m, p])}$, soit $m = ${m}$ et $p = ${p}$. On contrôle la position : $f(x) - (mx + p) = ${al === 1 ? '' : al}${sq} \\ge 0$.`,
+        { instruction: 'Saisir le couple (m ; p), par exemple (3;-2).' });
+    }
+    if (t === 2) {
+      const a = this.randNonZero(-12, 12); const c = 1; const d = this.randInt(-6, 6);
+      const ct = c === 1 ? '' : c;
+      const f = `${ct}x^4 ${a > 0 ? '+' : '-'} ${Math.abs(a) === 1 ? '' : Math.abs(a)}x^3 + bx^2${d === 0 ? '' : ` ${d > 0 ? '+' : '-'} ${Math.abs(d) === 1 ? '' : Math.abs(d)}x`}`;
+      return this.makeExact(C, 2, 'Convexité d\'un polynôme de degré 4',
+        'Traduire la convexité par le signe de $f\'\'$',
+        `Soit $f(x) = ${f}$ avec $b$ réel. Quelle est la plus petite valeur de $b$ pour laquelle $f$ est convexe sur $\\mathbb{R}$ ?`,
+        this._cp_q(3 * a * a, 8 * c),
+        '$f$ est convexe sur $\\mathbb{R}$ si et seulement si $f\'\' \\ge 0$ sur $\\mathbb{R}$.',
+        `$f''(x) = ${this.polyX([12 * c, 6 * a, 0])} + 2b$ : un trinôme positif a un discriminant négatif ou nul.`,
+        `$f''(x) = ${12 * c}x^2 ${6 * a > 0 ? '+' : '-'} ${Math.abs(6 * a)}x + 2b \\ge 0$ pour tout $x$ si et seulement si $\\Delta = ${36 * a * a} - ${96 * c}b \\le 0$, soit $b \\ge ${this.frac(3 * a * a, 8 * c)}$. La plus petite valeur est $${this.frac(3 * a * a, 8 * c)}$.`);
+    }
+    if (t === 3 && this.randInt(0, 1)) {
+      const n2 = this.randInt(2, 5);
+      const q2 = this.randInt(1, 6);
+      const S2 = n2 * q2 * q2;
+      const names = ['x_1', 'x_2', 'x_3', 'x_4', 'x_5'].slice(0, n2);
+      return this.makeExact(C, 3, 'Inégalité de Jensen pour la racine carrée',
+        'Appliquer l\'inégalité de Jensen à une fonction concave',
+        `Quel est le maximum de $${names.map((v) => `\\sqrt{${v}}`).join(' + ')}$ lorsque $${names.join(', ')}$ sont des réels strictement positifs de somme $${S2}$ ?`,
+        String(n2 * q2),
+        'La fonction racine carrée est concave sur $]0 ; +\\infty[$ : applique l\'inégalité de Jensen avec les coefficients égaux $\\frac{1}{n}$.',
+        'Il y a égalité lorsque tous les $x_i$ sont égaux.',
+        `Par concavité de la racine carrée, $\\frac{1}{${n2}}\\sum \\sqrt{x_i} \\le \\sqrt{\\frac{1}{${n2}}\\sum x_i} = \\sqrt{${q2 * q2}} = ${q2}$. La somme est donc au plus $${n2} \\times ${q2} = ${n2 * q2}$, valeur atteinte pour $x_i = ${q2 * q2}$ pour tout $i$.`,
+        { instruction: 'Saisir un nombre entier.' });
+    }
+    if (t === 3) {
+      const n = this.randInt(2, 4); const S = this.randInt(2, 20);
+      return this.makeExact(C, 3, 'Inégalité arithmético-géométrique',
+        'Appliquer l\'inégalité de Jensen à $-\\ln$',
+        `Quel est le maximum du produit $${['x_1', 'x_2', 'x_3', 'x_4'].slice(0, n).join(' ')}$ lorsque $${['x_1', 'x_2', 'x_3', 'x_4'].slice(0, n).join(', ')}$ sont des réels strictement positifs de somme $${S}$ ?`,
+        this._cp_q(S ** n, n ** n),
+        'Inégalité arithmético-géométrique : $\\sqrt[n]{x_1\\cdots x_n} \\le \\frac{x_1 + \\dots + x_n}{n}$.',
+        'Il y a égalité lorsque tous les $x_i$ sont égaux.',
+        `Par concavité de $\\ln$ (Jensen), $\\frac{1}{${n}}\\sum \\ln x_i \\le \\ln\\left(${this.frac(S, n)}\\right)$, donc le produit est au plus $\\left(${this.frac(S, n)}\\right)^{${n}} = ${this.frac(S ** n, n ** n)}$, valeur atteinte pour $x_i = ${this.frac(S, n)}$.`);
+    }
+    if (this.randInt(0, 1)) {
+      const n4 = this.randInt(2, 3);
+      const co4 = Array.from({ length: n4 }, () => this.randInt(1, 6));
+      const S4 = this.randInt(1, 12);
+      const vars = ['x', 'y', 'z'].slice(0, n4);
+      const sum4 = co4.reduce((s, v) => s + v, 0);
+      return this.makeExact(C, 4, 'Minimum d\'une somme de quotients',
+        'Utiliser l\'inégalité de Cauchy-Schwarz et son cas d\'égalité',
+        `Déterminer le minimum de $${vars.map((v, i) => `\\frac{${co4[i] * co4[i]}}{${v}}`).join(' + ')}$ lorsque $${vars.join(', ')}$ sont des réels strictement positifs vérifiant $${vars.join(' + ')} = ${S4}$.`,
+        this._cp_q(sum4 * sum4, S4),
+        'Applique l\'inégalité de Cauchy-Schwarz aux vecteurs de coordonnées $\\frac{a_i}{\\sqrt{x_i}}$ et $\\sqrt{x_i}$.',
+        `On obtient une minoration faisant intervenir $\\left(\\sum a_i\\right)^2$ avec ici $\\sum a_i = ${sum4}$ ; le cas d'égalité donne des $x_i$ proportionnels aux $a_i$.`,
+        `Avec $a = ${this._cp_vec(co4)}$ : $${sum4 * sum4} = \\left(\\sum \\frac{a_i}{\\sqrt{x_i}}\\sqrt{x_i}\\right)^2 \\le \\left(\\sum \\frac{a_i^2}{x_i}\\right)\\left(\\sum x_i\\right) = ${S4}\\sum \\frac{a_i^2}{x_i}$. Donc la somme est au moins $${this.frac(sum4 * sum4, S4)}$, avec égalité pour $x_i = ${this.frac(S4, sum4) === '1' ? '' : `${this.frac(S4, sum4)}\\,`}a_i$, ces réels étant bien strictement positifs et de somme $${S4}$.`);
+    }
+    const a = this.randNonZero(-3, 3); const b = this.randNonZero(-3, 3); const c = this.randInt(-3, 3); const d = this.randNonZero(-6, 6);
+    const N = a * a + b * b + c * c;
+    return this.makeExact(C, 4, 'Minimum sous contrainte par Cauchy-Schwarz',
+      'Utiliser l\'inégalité de Cauchy-Schwarz et son cas d\'égalité',
+      `Déterminer le minimum de $x^2 + y^2 + z^2$ lorsque $(x, y, z) \\in \\mathbb{R}^3$ vérifie $${this.poly([[a, 'x'], [b, 'y'], [c, 'z']])} = ${d}$.`,
+      this._cp_q(d * d, N),
+      'Cauchy-Schwarz : $(ax + by + cz)^2 \\le (a^2 + b^2 + c^2)(x^2 + y^2 + z^2)$.',
+      `Ici $a^2 + b^2 + c^2 = ${N}$ ; le cas d'égalité est atteint pour $(x, y, z)$ colinéaire à $(a, b, c)$.`,
+      `$${d * d} = (${this.poly([[a, 'x'], [b, 'y'], [c, 'z']])})^2 \\le ${N}(x^2 + y^2 + z^2)$, donc $x^2 + y^2 + z^2 \\ge ${this.frac(d * d, N)}$, avec égalité pour $(x, y, z) = ${this.frac(d, N)}(${a}, ${b}, ${c})$ : c'est le carré de la distance de l'origine au plan.`);
+  },
 gen_capes_11(t) {
     if (this._cp_static()) return null;
     const C = 'capes-11';
@@ -640,6 +748,8 @@ _L2PRE_distPlane() {
       v = [this.randInt(-3, 4), this.randInt(-3, 4), this.randInt(-3, 4)];
       s = n[0] * v[0] + n[1] * v[1] + n[2] * v[2];
     } while (n.filter((x) => x !== 0).length < 2 || s === 0);
+    n = this._L2PRE_normal(n);
+    s = n[0] * v[0] + n[1] * v[1] + n[2] * v[2];
     const n2 = n[0] ** 2 + n[1] ** 2 + n[2] ** 2;
     const eq = this.poly([[n[0], 'x'], [n[1], 'y'], [n[2], 'z']]);
     return this.makeMcq('L2-PRE', 3, 'Distance à un plan vectoriel',
@@ -652,10 +762,16 @@ _L2PRE_distPlane() {
       `$\\langle n, v \\rangle = ${s}$ et $\\|n\\|^2 = ${n2}$, donc $d(v, P)^2 = \\frac{\\langle n, v \\rangle^2}{\\|n\\|^2} = ${this.frac(s * s, n2)}$.`
     );
   },
+_L2PRE_normal(n) {
+    const nz = n.filter((x) => x !== 0);
+    if (!nz.length) return n;
+    const g = nz.map(Math.abs).reduce((d, x) => this.gcd(d, x)) * Math.sign(nz[0]);
+    return n.map((x) => x / g + 0);
+  },
 _L2PRE_projPlane() {
     let n, v, s, n2;
     do {
-      n = [this.randInt(-2, 2), this.randInt(-2, 2), this.randInt(-2, 2)];
+      n = this._L2PRE_normal([this.randInt(-2, 2), this.randInt(-2, 2), this.randInt(-2, 2)]);
       v = [this.randInt(-3, 3), this.randInt(-3, 3), this.randInt(-3, 3)];
       s = n[0] * v[0] + n[1] * v[1] + n[2] * v[2]; n2 = n[0] ** 2 + n[1] ** 2 + n[2] ** 2;
     } while (n.filter((x) => x !== 0).length < 2 || s === 0);
@@ -1561,6 +1677,11 @@ const DEDICATED = {
 const nz = (a, b) => U.randNonZero(a, b);
 function gcd(a, b) { return b ? gcd(b, a % b) : Math.abs(a); }
 function fracTex(p, q) { const g = gcd(p, q); return q / g === 1 ? String(p / g) : `\\dfrac{${p / g}}{${q / g}}`; }
+function remplacer(q, de, vers) {
+    ['statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { if (typeof q[k] === 'string') q[k] = q[k].replace(de, vers); });
+    ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map((o) => (typeof o === 'string' ? o.replace(de, vers) : o)); });
+    return q;
+  }
 function rappelAvantConsigne(q, phrase) {
     const m = q.statement.match(/\n\n\*[^*]*\*$/);
     q.statement = m ? `${q.statement.slice(0, m.index)}\n${phrase}${m[0]}` : `${q.statement}\n${phrase}`;
@@ -1568,6 +1689,7 @@ function rappelAvantConsigne(q, phrase) {
   }
 const RETOUCHES = {
 'veto-10': {
+      'Minimum d\'une somme de quotients': (q) => remplacer(q, '= 1\\sum', '= \\sum'),
       'Distance d\'un point à une droite': (q) => {
         return rappelAvantConsigne(q, 'On rappelle que, dans un repère orthonormé du plan, la distance du point $M(x_0 ; y_0)$ à la droite d\'équation $ax + by + c = 0$ est $\\dfrac{|ax_0 + by_0 + c|}{\\sqrt{a^2 + b^2}}$.');
       },
@@ -1592,15 +1714,18 @@ function sansChi(q) {
       .replace(/polynôme caractéristique/g, `polynôme $${DET}$`));
     ['title', 'skill', 'statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { q[k] = texte(q[k]); });
     ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map(texte); });
+    remplacer(q, '(trace et déterminant)', `: ce sont les racines du polynôme $${DET}$`);
+    remplacer(q, /\\operatorname\{tr\}/g, '\\mathrm{Tr}');
+    ['hint1', 'hint2'].filter((k) => /\\mathrm\{Tr\}/.test(q[k])).slice(0, 1).forEach((k) => { q[k] += ' Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.'; });
     if (!/\\det\(A - \\lambda I_2\)/.test(q.statement)) q.statement = `On rappelle que $\\lambda$ est valeur propre de $A$ si et seulement si $${DET} = 0$.\n` + q.statement;
     return q;
   }
 if (RETOUCHES['veto-09']) ['Polynôme caractéristique d\'une matrice 2x2', 'Polynôme caractéristique d\'une matrice 2×2', 'Valeurs propres d\'une matrice 2×2',
-    'Valeurs propres d\'une matrice 2x2', 'Valeurs propres et polynôme caractéristique 2x2', 'Spectre d\'un polynôme en A',
-    'Critère de diagonalisabilité', 'Trace d\'une puissance par diagonalisation'].forEach((t) => { RETOUCHES['veto-09'][t] = sansChi; });
+    'Valeurs propres d\'une matrice 2x2', 'Spectre d\'un polynôme en A',
+    'Critère de diagonalisabilité'].forEach((t) => { RETOUCHES['veto-09'][t] = sansChi; });
 const REMPLACES = {};
 const SOURCES = {
-'veto-10': { sup: ['L1-GEO', 'L2-PRE', 'capes-11'], lyc: ['TG1', 'TG2'] }
+'veto-10': { sup: ['L1-GEO', 'L2-PRE', 'capes-11', 'capes-08'], lyc: ['TG1', 'TG2'] }
 };
 const EXCLUDED = {
 'veto-10': /Gram-Schmidt|orthonormalis/i
@@ -1612,7 +1737,8 @@ const AUTORISES = {
       'Décomposition d\'un vecteur : coplanarité', 'Distance à une droite vectorielle', 'Distance à un plan vectoriel',
       'Distance d\'un point à une droite', 'Distance d\'un point à un plan', 'Équation cartésienne d\'un plan',
       'Équation d\'une droite de vecteur normal donné', 'Formule d\'Al-Kashi', 'Formules de polarisation',
-      'Intersection d\'une droite et d\'un plan', 'Intersection d\'une droite et d\'un plan de coordonnées', 'Norme d\'un vecteur de l\'espace',
+      'Intersection d\'une droite et d\'un plan', 'Intersection d\'une droite et d\'un plan de coordonnées',
+      'Minimum d\'une somme de quotients', 'Minimum sous contrainte par Cauchy-Schwarz', 'Norme d\'un vecteur de l\'espace',
       'Norme euclidienne', 'Orthogonalité dans $\\mathbb{R}^3$ euclidien', 'Plan médiateur d\'un segment',
       'Point défini par une égalité vectorielle', 'Position relative de deux droites',
       'Position relative de deux plans', 'Produit scalaire dans un repère orthonormé', 'Produit scalaire en repère orthonormé',
@@ -1620,6 +1746,33 @@ const AUTORISES = {
       'Projeté orthogonal sur une droite', 'Vecteurs colinéaires de l\'espace', 'Vecteurs orthogonaux'
     ]
 };
+const TITRES = {
+    'Valeurs propres d\'une matrice 2x2': 'Valeurs propres d\'une matrice 2×2',
+    'Valeur propre associée à un vecteur': 'Valeur propre associée à un vecteur propre',
+    'Dimension d\'un sous-espace de polynômes $\\mathbb{R}_n[X]$': 'Dimension d\'un sous-espace de polynômes',
+    'Application de dérivation concrète sur $\\mathbb{R}_2[X]$': 'Application de dérivation sur $\\mathbb{R}_2[X]$',
+    'Calcul concret de l\'image d\'un vecteur par une application linéaire': 'Image d\'un vecteur par une application linéaire',
+    'Détection concrète de non-linéarité': 'Reconnaître une application non linéaire',
+    'Théorème du rang appliqué à un exemple concret': 'Théorème du rang sur un exemple',
+    'Inverse d\'une matrice triangulaire unipotente 3x3': 'Inverse d\'une matrice triangulaire de diagonale 1',
+    'Puissance n-ième d\'une matrice triangulaire unipotente': 'Puissance n-ième d\'une matrice triangulaire',
+    'Théorème du cardinal : Famille de 4 vecteurs dans $\\mathbb{R}^3$': 'Famille de quatre vecteurs dans $\\mathbb{R}^3$'
+  };
+function harmoniser(q) {
+    q.title = (TITRES[q.title] || q.title).replace(/^Polynôme \$\\det\(A - \\lambda I_2\)\$ d'une matrice 2x2$/, 'Polynôme $\\det(A - \\lambda I_2)$ d\'une matrice 2×2')
+      .replace(/\b([23])x([23])\b/g, '$1×$2')
+      .replace(/^Caractérisation d'un SEV : (.)/, (m, c) => `Sous-espace vectoriel ou non : ${c.toLowerCase()}`);
+    remplacer(q, /\{\}\^t\s?([A-Z])(?![A-Za-z])/g, '$1^{T}');
+    remplacer(q, /(^|[^A-Za-zÀ-ÿ$\\{])(DOIT|TOUJOURS|JAMAIS|PAS|FINIE|FINI|UNIQUEMENT)(?![A-Za-zÀ-ÿ])/g, (m, a, w) => a + w.toLowerCase());
+    remplacer(q, ' stricte (nilpotente)', ', de diagonale nulle');
+    remplacer(q, ', d\'où la nilpotence', '');
+    remplacer(q, /la matrice est nilpotente d'indice \d+ et triangulaire supérieure stricte/, 'la matrice est triangulaire supérieure, de diagonale nulle');
+    remplacer(q, 'le noyau de la forme linéaire', 'le noyau de l\'application linéaire');
+    remplacer(q, ' (point d\'inflexion)', '');
+    if (typeof q.skill === 'string') q.skill = q.skill.replace('avec matrice nilpotente', 'où une puissance de $N$ est nulle').replace('Décomposer en éléments simples', 'Écrire le terme général comme une différence');
+    if (typeof q.solution === 'string') q.solution = q.solution.replace(/ Attention : (?:pour estimer la variance d'une population, on divise par \$n - 1\$ et non par \$n\$|l'estimateur sans biais divise par \$n - 1\$)\./, '');
+    return q;
+  }
 const AUTORISES_SET = {};
 Object.keys(AUTORISES).forEach((c) => { AUTORISES_SET[c] = new Set(AUTORISES[c]); });
 const DEDICATED_TIERS = {
@@ -1673,6 +1826,7 @@ const api = {
       if (!q) return null;
       const retouche = kind !== 'ded' && RETOUCHES[chapterId] && RETOUCHES[chapterId][q.title];
       if (retouche) q = retouche(q);
+      harmoniser(q);
       q.chapterId = chapterId;
       q.tier = t;
       q.id = `${chapterId}-${kind}-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
@@ -1686,4 +1840,340 @@ Object.keys(SOURCES).forEach((id) => {
   });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["veto-10"] = "9d702e";
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const r = String.raw;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const tire = (tier, familles) => (familles[tier] ? bornes(pick(familles[tier])(tier)) : null);
+const borne1 = (s) => (typeof s === 'string' ? s.replace(/(_(?:\{[^{}]*\}|\w))\^(?:\{1\}|1(?!\d))/g, '$1^{{1}}').replace(/\bC\^1\b/g, 'C^{{1}}') : s);
+const bornes = (q) => {
+    for (const k of ['statement', 'solution', 'hint1', 'hint2']) q[k] = borne1(q[k]);
+    if (q.options) q.options = q.options.map(borne1);
+    return q;
+  };
+const fr = (n, d) => G.formatFraction(n, d).replace('\\frac', '\\dfrac');
+const qa = (n, d) => G.fracAnswer(n, d);
+const nb = (v) => { const x = G.roundNum(v, 8); return Number.isInteger(x) ? G.formatThousands(x) : G.formatDecimal(x); };
+const par = (x) => (x < 0 ? `(${nb(x)})` : nb(x));
+const pm = (x) => (x < 0 ? `- ${nb(-x)}` : `+ ${nb(x)}`);
+const co = (a) => G.formatCoef(a);
+const mat = (rows) => r`\begin{pmatrix} ${rows.map((l) => l.join(' & ')).join(r` \\ `)} \end{pmatrix}`;
+const suite = (n, f = (i) => i) => [...Array(n).keys()].map(f);
+const total = (l) => G.roundNum(l.reduce((s, x) => s + x, 0), 8);
+const IRR = '\n\n*Écrire un entier ou une fraction irréductible, par exemple 3/4.*';
+const COUPLE = '\n\n*Écrire un couple, par exemple (3 ; -2).*';
+const TRIPLET = '\n\n*Écrire un triplet, par exemple (3 ; -2 ; 0).*';
+const juger = (o) => {
+    const k = rnd(1, 3), carte = (v) => ([t, p]) => ({ t, v, p });
+    return G._multiQuestion({
+      titre: o.titre, competence: o.competence, sujet: o.sujet, indice: o.indice, indice2: o.indice2,
+      propositions: G.shuffle(o.vrais).slice(0, k).map(carte(true)).concat(G.shuffle(o.faux).slice(0, 4 - k).map(carte(false)))
+    });
+  };
+const preuve = (o) => G._orderQuestion(Object.assign({}, o, { titre: 'Ordonner une preuve : ' + o.titre }));
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--danger, #dc2626)';
+const R2 = (v) => Math.round(v * 100) / 100;
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${R2(w)} ${R2(h)}" width="${R2(w)}" height="${R2(h)}" style="width:100%; max-width:${R2(w)}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R2(x)}" y="${R2(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R2(x1)}" y1="${R2(y1)}" x2="${R2(x2)}" y2="${R2(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const fleche = (x1, y1, x2, y2, c = BLUE) => {
+    const a = Math.atan2(y2 - y1, x2 - x1), p = (t) => `${R2(x2 - 10 * Math.cos(a + t))},${R2(y2 - 10 * Math.sin(a + t))}`;
+    return L(x1, y1, x2, y2, { c, w: 2.6 }) + `<polygon points="${R2(x2)},${R2(y2)} ${p(0.4)} ${p(-0.4)}" fill="${c}"/>`;
+  };
+const repere = (xmin, xmax, ymin, ymax, u = 34, v = u) => {
+    const X = (x) => 34 + (x - xmin) * u, Y = (y) => 16 + (ymax - y) * v, x0 = Math.min(Math.max(0, xmin), xmax), y0 = Math.min(Math.max(0, ymin), ymax);
+    let b = '';
+    for (let x = xmin; x <= xmax; x++) b += L(X(x), Y(ymin), X(x), Y(ymax), { c: SOFT, w: 0.5 }) + (x ? T(X(x), Y(y0) + 16, String(x).replace('-', '−'), { s: 12, w: 500, c: SOFT }) : '');
+    for (let y = ymin; y <= ymax; y++) b += L(X(xmin), Y(y), X(xmax), Y(y), { c: SOFT, w: 0.5 }) + (y ? T(X(x0) - 7, Y(y) + 4, String(y).replace('-', '−'), { s: 12, w: 500, c: SOFT, a: 'end' }) : '');
+    b += L(X(xmin), Y(y0), X(xmax), Y(y0), { w: 1.8 }) + L(X(x0), Y(ymin), X(x0), Y(ymax), { w: 1.8 });
+    return { X, Y, b, w: X(xmax) + 18, h: Y(ymin) + 26 };
+  };
+const ps10 = (u, v) => total(u.map((x, i) => x * v[i]));
+const v10 = (u) => `(${u.join(', ')})`;
+const produits10 = (u, v) => u.map((x, i) => (x && v[i] ? r`${par(x)} \times ${par(v[i])}` : null)).filter(Boolean).join(' + ') || '0';
+const TRIPLES10 = [[1, 2, 2, 3], [2, 3, 6, 7], [1, 4, 8, 9], [4, 4, 7, 9], [2, 6, 9, 11], [6, 6, 7, 11], [2, 10, 11, 15]];
+const melange10 = (l) => G.shuffle(l).map((x) => x * pick([1, -1]));
+const unitaire10 = () => {
+    const t = pick(TRIPLES10), u = melange10(t.slice(0, 3)), n = t[3], i = rnd(0, 2);
+    return exo({
+      title: 'Rendre un vecteur unitaire', skill: 'Diviser un vecteur par sa norme',
+      statement: r`Soit $u = ${v10(u)}$. On pose $e = \dfrac{1}{\|u\|}u$. **Quelle est la ${['première', 'deuxième', 'troisième'][i]} coordonnée de $e$ ?**${IRR}`, answer: qa(u[i], n), placeholder: 'Fraction irréductible',
+      hint1: r`Calcule d'abord la norme de $u$.`, hint2: r`$\|u\| = \sqrt{${u.map((x) => par(x) + '^2').join(' + ')}}$, puis divise la coordonnée par ce nombre.`,
+      solution: r`$\|u\| = \sqrt{${u.map((x) => x * x).join(' + ')}} = \sqrt{${n * n}} = ${n}$.
+
+La coordonnée demandée est $${fr(u[i], n)}$. Le vecteur $e$ a la même direction et le même sens que $u$, et sa norme vaut $1$.`
+    });
+  };
+const gravite10 = () => {
+    const G0 = [rnd(-3, 4), rnd(-3, 4), rnd(-3, 4)], A = suite(3, () => rnd(-5, 7)), B = suite(3, () => rnd(-5, 7)), C = G0.map((g, i) => 3 * g - A[i] - B[i]);
+    if (C.some((x) => Math.abs(x) > 12) || !A.concat(B, C).every((x) => x)) return gravite10();
+    return exo({
+      title: 'Centre de gravité d\'un triangle', skill: 'Traduire une égalité de vecteurs en coordonnées',
+      statement: r`Dans l'espace, on donne $A${v10(A)}$, $B${v10(B)}$ et $C${v10(C)}$. Le point $G$ vérifie $\vec{GA} + \vec{GB} + \vec{GC} = \vec 0$.
+
+**Donne les coordonnées de $G$.**${TRIPLET}`, answer: `(${G0.join(' ; ')})`, placeholder: '(x ; y ; z)',
+      hint1: r`Écris l'égalité pour la première coordonnée seulement.`, hint2: r`$(x_A - x_G) + (x_B - x_G) + (x_C - x_G) = 0$ donne $x_G$ : c'est la moyenne des trois abscisses.`,
+      solution: r`Pour chaque coordonnée, l'égalité donne la moyenne des trois points.
+
+• $x_G = \dfrac{${A[0]} ${pm(B[0])} ${pm(C[0])}}{3} = ${G0[0]}$
+• $y_G = \dfrac{${A[1]} ${pm(B[1])} ${pm(C[1])}}{3} = ${G0[1]}$
+• $z_G = \dfrac{${A[2]} ${pm(B[2])} ${pm(C[2])}}{3} = ${G0[2]}$
+
+Donc $G${v10(G0)}$ : c'est le centre de gravité du triangle.`
+    });
+  };
+const orthoR410 = () => {
+    const u = suite(4, () => rnd(-4, 5, [0])), k = rnd(-6, 7), i = rnd(0, 3), v = suite(4, () => rnd(-4, 5, [0])), s = ps10(u, v) - u[i] * v[i];
+    if (s % u[i] || Math.abs(s / u[i]) > 9) return orthoR410();
+    const a = -s / u[i];
+    return exo({
+      title: 'Orthogonalité dans ℝ⁴', skill: 'Utiliser le produit scalaire de ℝⁿ',
+      statement: r`Pour quelle valeur de $a$ les vecteurs $u = ${v10(u)}$ et $v = ${v10(v.map((x, j) => (j === i ? 'a' : x)))}$ de $\mathbb{R}^4$ sont-ils orthogonaux ?`, answer: String(a), placeholder: 'Un entier',
+      hint1: r`Deux vecteurs sont orthogonaux quand leur produit scalaire est nul.`, hint2: r`$\langle u, v\rangle = u_1v_1 + u_2v_2 + u_3v_3 + u_4v_4$ : c'est la même formule que dans le plan, avec quatre termes.`,
+      solution: r`$\langle u, v\rangle = ${s} ${u[i] < 0 ? '-' : '+'} ${co(Math.abs(u[i]))}a$, où $${s}$ est la somme des trois autres produits.
+
+$\langle u, v\rangle = 0$ donne $${co(u[i])}a = ${-s}$, donc $a = ${a}$.`.replace(/= 0 ([+-]) /, (m, x) => (x === '-' ? '= -' : '= '))
+    });
+  };
+const figureScalaire10 = (tier) => {
+    let u, v; do { u = [rnd(-4, 4), rnd(-3, 4)]; v = [rnd(-4, 4), rnd(-3, 4)]; } while (u[0] * v[1] === u[1] * v[0] || !(u[0] || u[1]) || !(v[0] || v[1]) || Math.hypot(...u) < 1.5 || Math.hypot(...v) < 1.5);
+    const proj = tier === 2, g = repere(-4, 4, -3, 4, 34); if (proj) { u = [rnd(2, 4) * pick([1, -1]), 0]; if (!v[0] || !v[1]) return figureScalaire10(tier); }
+    const F = (p, c, n) => fleche(g.X(0), g.Y(0), g.X(p[0]), g.Y(p[1]), c) + T(Math.min(g.X(p[0]) + (p[0] < 0 ? -14 : 14), g.w - 9), Math.max(g.Y(p[1]) + (p[1] < 0 ? 18 : -8), 15), n, { c, s: 16 });
+    if (proj) {
+      const w = [u[0] - v[0], u[1] - v[1]], d = ps10(w, w);
+      return exo({
+        title: 'Produit scalaire lu sur une figure', skill: 'Passer du dessin au calcul',
+        statement: r`Le quadrillage a pour côté $1$. **Calcule $\|\vec u - \vec v\|^2$.**${svg(g.w, g.h, `Deux flèches partant de l'origine : u de coordonnées (${u[0]} ; ${u[1]}) et v de coordonnées (${v[0]} ; ${v[1]})`, g.b + F(u, BLUE, 'u') + F(v, RED, 'v'))}`, answer: String(d), placeholder: 'Un entier',
+        hint1: r`Lis les coordonnées des deux vecteurs.`, hint2: r`$\|\vec u - \vec v\|^2 = \|\vec u\|^2 - 2\,\vec u \cdot \vec v + \|\vec v\|^2$, ou calcule directement les coordonnées de $\vec u - \vec v$.`,
+        solution: r`On lit $\vec u${v10(u)}$ et $\vec v${v10(v)}$, donc $\vec u - \vec v$ a pour coordonnées $${v10(w)}$ et $\|\vec u - \vec v\|^2 = ${w[0] ** 2} + ${w[1] ** 2} = ${d}$.
+
+**Contrôle.** $\|\vec u\|^2 - 2\,\vec u \cdot \vec v + \|\vec v\|^2 = ${ps10(u, u)} - 2 \times ${par(ps10(u, v))} + ${ps10(v, v)} = ${d}$. C'est le carré de la distance entre les deux extrémités.`
+      });
+    }
+    const s = ps10(u, v);
+    return exo({
+      title: 'Produit scalaire lu sur une figure', skill: 'Passer du dessin au calcul',
+      statement: r`Le quadrillage a pour côté $1$. **Calcule $\vec u \cdot \vec v$.**${svg(g.w, g.h, `Deux flèches partant de l'origine : u de coordonnées (${u[0]} ; ${u[1]}) et v de coordonnées (${v[0]} ; ${v[1]})`, g.b + F(u, BLUE, 'u') + F(v, RED, 'v'))}`, answer: String(s), placeholder: 'Un entier',
+      hint1: r`Lis les coordonnées des deux vecteurs.`, hint2: r`$\vec u \cdot \vec v = xx' + yy'$. Prévois le signe : positif si l'angle est aigu, négatif s'il est obtus.`,
+      solution: r`On lit $\vec u${v10(u)}$ et $\vec v${v10(v)}$. Donc $\vec u \cdot \vec v = ${produits10(u, v)} = ${s}$.
+
+**Contrôle.** ${s > 0 ? 'Le résultat est positif : l\'angle dessiné est bien aigu.' : s < 0 ? 'Le résultat est négatif : l\'angle dessiné est bien obtus.' : 'Le résultat est nul : les deux flèches sont bien perpendiculaires.'}`
+    });
+  };
+const paramDroite10 = () => {
+    const A = suite(3, () => rnd(-4, 5, [0])), u = suite(3, () => rnd(-3, 4, [0])), t = rnd(-4, 5, [0, 1]), M = A.map((x, i) => x + t * u[i]), i = rnd(0, 2), j = (i + rnd(1, 2)) % 3, n = ['x', 'y', 'z'];
+    return exo({
+      title: 'Point d\'une droite paramétrée', skill: 'Utiliser une représentation paramétrique',
+      statement: r`Une droite de l'espace a pour représentation paramétrique $\begin{cases} ${A.map((x, k) => `${n[k]} = ${x} ${u[k] < 0 ? '-' : '+'} ${co(Math.abs(u[k]))}t`).join(r` \\ `)} \end{cases}$, avec $t \in \mathbb{R}$.
+
+Un point $M$ de cette droite vérifie $${n[i]} = ${M[i]}$. **Quelle est la valeur de $${n[j]}$ pour ce point ?**`, answer: String(M[j]), placeholder: 'Un entier',
+      hint1: r`Un point de la droite correspond à une seule valeur de $t$. Commence par la trouver.`, hint2: r`Résous $${A[i]} ${u[i] < 0 ? '-' : '+'} ${co(Math.abs(u[i]))}t = ${M[i]}$.`,
+      solution: r`$${A[i]} ${u[i] < 0 ? '-' : '+'} ${co(Math.abs(u[i]))}t = ${M[i]}$ donne $t = ${t}$.
+
+Alors $${n[j]} = ${A[j]} ${pm(u[j])} \times ${par(t)} = ${M[j]}$. Le point est $M${v10(M)}$.`
+    });
+  };
+const coordBON10 = () => {
+    const B = pick([[[1, 2, 2], [2, 1, -2], [2, -2, 1], 3], [[2, 3, 6], [3, -6, 2], [6, 2, -3], 7], [[2, -1, 2], [2, 2, -1], [-1, 2, 2], 3], [[1, -2, 2], [2, 2, 1], [-2, 1, 2], 3]]), n = B[3], x = suite(3, () => rnd(-4, 6)), i = rnd(0, 2), s = ps10(x, B[i]);
+    if (!x.some((c) => c) || x.filter((c) => c).length < 2) return coordBON10();
+    return exo({
+      title: 'Coordonnées dans une base orthonormée', skill: 'Remplacer un système par un produit scalaire',
+      statement: r`On admet que $e_1 = ${fr(1, n)}${v10(B[0])}$, $e_2 = ${fr(1, n)}${v10(B[1])}$ et $e_3 = ${fr(1, n)}${v10(B[2])}$ forment une base orthonormée de $\mathbb{R}^3$.
+
+**Quelle est la ${['première', 'deuxième', 'troisième'][i]} coordonnée de $x = ${v10(x)}$ dans cette base ?**${IRR}`, answer: qa(s, n), placeholder: 'Fraction irréductible',
+      hint1: r`Il n'y a pas de système à résoudre : la base est orthonormée.`, hint2: r`La coordonnée sur $e_{${i + 1}}$ est $\langle x, e_{${i + 1}}\rangle$. N'oublie pas le facteur $${fr(1, n)}$.`,
+      solution: r`Dans une base orthonormée, $x = \langle x, e_1\rangle e_1 + \langle x, e_2\rangle e_2 + \langle x, e_3\rangle e_3$.
+
+$\langle x, e_{${i + 1}}\rangle = ${fr(1, n)}\left(${produits10(x, B[i])}\right) = ${fr(s, n)}$.`
+    });
+  };
+const normalPlan10 = () => {
+    let u, v, w; do { u = suite(3, () => rnd(-3, 3)); v = suite(3, () => rnd(-3, 3)); w = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; } while (!w[2] || w[0] % w[2] || w[1] % w[2] || (!w[0] && !w[1]) || Math.max(...w.map((x) => Math.abs(x / w[2]))) > 7 || Math.abs(w[2]) < 1);
+    const a = w[0] / w[2] + 0, b = w[1] / w[2] + 0, eq = (p) => `${comb10([[p[0], 'a'], [p[1], 'b']])} = ${-p[2] + 0}`;
+    return exo({
+      title: 'Vecteur normal à un plan engendré par deux vecteurs', skill: 'Traduire deux orthogonalités par un système',
+      statement: r`Soit $F = \text{Vect}(u, v)$, avec $u = ${v10(u)}$ et $v = ${v10(v)}$. Le vecteur $n = (a, b, 1)$ est orthogonal à $F$.
+
+**Donne le couple $(a ; b)$.**${COUPLE}`, answer: `(${a} ; ${b})`, placeholder: '(a ; b)',
+      hint1: r`Il suffit que $n$ soit orthogonal à $u$ et à $v$.`, hint2: r`$\langle n, u\rangle = 0$ donne $${eq(u)}$, et $\langle n, v\rangle = 0$ donne $${eq(v)}$.`,
+      solution: r`$n$ est orthogonal à tout vecteur de $F$ dès qu'il est orthogonal à $u$ et à $v$, par linéarité.
+
+On obtient $\begin{cases} ${eq(u)} \\ ${eq(v)} \end{cases}$, dont la solution est $a = ${a}$ et $b = ${b}$.
+
+Le plan $F$ a donc pour équation $${comb10([[a, 'x'], [b, 'y'], [1, 'z']])} = 0$.`
+    });
+  };
+const comb10 = (l) => l.filter(([a]) => a).map(([a, n], i) => (i ? `${a < 0 ? '-' : '+'} ${co(Math.abs(a))}${n}` : `${co(a)}${n}`)).join(' ') || '0';
+const dimOrtho10 = (tier) => {
+    const n = rnd(3, 6);
+    if (tier === 2) {
+      const d = rnd(1, n - 1);
+      return exo({
+        title: 'Dimension de l\'orthogonal', skill: 'Utiliser dim F + dim F⊥ = n',
+        statement: r`$F$ est un sous-espace vectoriel de $\mathbb{R}^{${n}}$ qui a une base de $${d}$ vecteur${d > 1 ? 's' : ''}. **Quelle est la dimension de $F^\perp$ ?**`, answer: String(n - d), placeholder: 'Un entier',
+        hint1: r`Tout vecteur de $\mathbb{R}^{${n}}$ s'écrit de façon unique comme somme d'un vecteur de $F$ et d'un vecteur de $F^\perp$.`, hint2: r`En réunissant une base de $F$ et une base de $F^\perp$, on obtient une base de $\mathbb{R}^{${n}}$.`,
+        solution: r`$\dim F + \dim F^\perp = ${n}$ et $\dim F = ${d}$, donc $\dim F^\perp = ${n - d}$.
+
+**Exemple.** Dans $\mathbb{R}^3$, l'orthogonal d'un plan est une droite, et l'orthogonal d'une droite est un plan.`
+      });
+    }
+    const N = rnd(4, 5), a = suite(N, () => rnd(-2, 3, [0])), b = suite(N, () => rnd(-2, 3)), k = rnd(-2, 3, [0, 1]), lie = Math.random() < 0.5, c = lie ? a.map((x, i) => x * k) : b, L = [a, c], rg = a.some((x, i) => suite(N).some((j) => x * c[j] !== a[j] * c[i])) ? 2 : 1;
+    if (!c.some((x) => x)) return dimOrtho10(tier);
+    return exo({
+      title: 'Dimension de l\'orthogonal', skill: 'Utiliser dim F + dim F⊥ = n',
+      statement: r`Dans $\mathbb{R}^{${N}}$, on pose $F = \text{Vect}(u, v)$ avec $u = ${v10(a)}$ et $v = ${v10(c)}$. **Quelle est la dimension de $F^\perp$ ?**`, answer: String(N - rg), placeholder: 'Un entier',
+      hint1: r`Cherche d'abord la dimension de $F$. Attention : deux vecteurs ne font pas toujours une base.`, hint2: r`$u$ et $v$ sont-ils colinéaires ? Ensuite, $\dim F + \dim F^\perp = ${N}$.`,
+      solution: r`${rg === 1 ? r`$v = ${co(k)}u$ : les deux vecteurs sont colinéaires et non nuls, donc $\dim F = 1$.` : r`$u$ et $v$ ne sont pas colinéaires, donc $\dim F = 2$.`}
+
+$\dim F^\perp = ${N} - ${rg} = ${N - rg}$. En effet, $F^\perp$ est l'ensemble des solutions d'un système homogène de rang $${rg}$ à $${N}$ inconnues.`
+    });
+  };
+const symetrique10 = () => {
+    const [a, b, n] = pick([[1, 1, 2], [2, 1, 5], [1, 2, 5], [3, 1, 10], [1, 3, 10], [1, -1, 2], [1, -2, 5], [2, -1, 5]]), l = rnd(-3, 5), m = l + n * pick([1, -1]), u = [a, b], w = [-b, a], x = rnd(-3, 3, [0]), y = rnd(-3, 3, [0]);
+    if (!m || !l) return symetrique10();
+    const z = [x * a - y * b, x * b + y * a], R = [x * l * a - y * m * b, x * l * b + y * m * a];
+    return exo({
+      title: 'Second vecteur propre d\'une matrice symétrique', skill: 'Utiliser l\'orthogonalité des vecteurs propres',
+      statement: r`$S$ est une matrice symétrique réelle d'ordre $2$, de valeurs propres $${l}$ et $${m}$. Le vecteur $u = ${v10(u)}$ est un vecteur propre associé à $${l}$.
+
+**Calcule $Sw$ pour $w = ${v10(z)}$.**${COUPLE}`, answer: `(${R[0]} ; ${R[1]})`, placeholder: '(… ; …)',
+      hint1: r`Quels sont les vecteurs propres associés à $${m}$ ? Pense à l'orthogonalité.`, hint2: r`Le vecteur $v = ${v10(w)}$ est orthogonal à $u$ : il est propre pour $${m}$. Décompose $w$ sur $u$ et $v$.`,
+      solution: r`$S$ est symétrique et ses deux valeurs propres sont distinctes : les vecteurs propres associés à $${m}$ sont orthogonaux à $u$. On peut prendre $v = ${v10(w)}$.
+
+On décompose : $w = ${comb10([[x, 'u'], [y, 'v']])}$. Donc $Sw = ${comb10([[x * l, 'u'], [y * m, 'v']])} = ${v10(R)}$.
+
+Sans la symétrie de $S$, on ne pourrait pas connaître $v$ : c'est l'hypothèse essentielle.`
+    });
+  };
+const trajectoire10 = (tier) => {
+    const u = pick([[1, 2, 2], [2, 1, -2], [1, 1, 0], [1, 0, 2], [2, -1, 1], [1, -1, 1], [0, 1, 1], [1, 1, 2]]), k = rnd(1, 6), A = suite(3, () => rnd(-4, 5)), perp = pick([[2, -1, 0], [0, 2, -1], [1, 0, -1], [2, -2, 1], [1, 1, -2], [1, -1, 0], [0, 1, -1], [2, 0, -1], [1, -1, -1], [1, 2, 0]].filter((p) => ps10(p, u) === 0)), s = pick([1, -1, 2, -2]), P = A.map((x, i) => x + k * u[i] + s * perp[i]);
+    if (!perp) return trajectoire10(tier);
+    const AP = P.map((x, i) => x - A[i]), d2 = ps10(perp, perp) * s * s, L = ['x', 'y', 'z'], q4 = tier === 4;
+    const eq = A.map((x, i) => (u[i] ? `${x ? `${x} ${u[i] < 0 ? '-' : '+'} ` : u[i] < 0 ? '-' : ''}${co(Math.abs(u[i]))}t` : String(x))).join(' ; ');
+    return exo({
+      title: 'Point le plus proche sur une trajectoire', skill: 'Projeter sur une droite pour minimiser une distance',
+      statement: r`Un oiseau équipé d'une balise vole en ligne droite. À l'instant $t \ge 0$ (en minutes), sa position est $M_t(${eq})$, dans un repère orthonormé. Une antenne est au point $P(${P.join(' ; ')})$.
+
+${q4 ? r`**Calcule le carré de la plus petite distance entre l'oiseau et l'antenne.**` : r`**À quel instant $t$ l'oiseau est-il le plus près de l'antenne ?**`}`, answer: String(q4 ? d2 : k), placeholder: 'Un entier',
+      hint1: r`Au point le plus proche, le vecteur $\overrightarrow{M_tP}$ est orthogonal à la trajectoire.`, hint2: r`Vecteur directeur : $u = ${v10(u)}$. On part de $A = M_0$ : $\langle\overrightarrow{AP} - tu, u\rangle = 0$, donc $t = \dfrac{\langle\overrightarrow{AP}, u\rangle}{\|u\|^2}$.`,
+      solution: r`La trajectoire passe par $A${v10(A)}$ et a pour vecteur directeur $u = ${v10(u)}$. On a $\overrightarrow{AP} = ${v10(AP)}$.
+
+La distance est minimale quand $\overrightarrow{M_tP} = \overrightarrow{AP} - tu$ est orthogonal à $u$ :
+
+$t = \dfrac{\langle\overrightarrow{AP}, u\rangle}{\|u\|^2} = \dfrac{${ps10(AP, u)}}{${ps10(u, u)}} = ${k}$.${q4 ? r`
+
+À cet instant, $\overrightarrow{M_tP} = ${v10(perp.map((x) => x * s + 0))}$, et le carré de la distance est $${perp.map((x) => (x * s) ** 2).join(' + ').replace(/ \+ 0\b/g, '').replace(/^0 \+ /, '')} = ${d2}$.` : r`
+
+Cette valeur est positive : elle convient. On aurait aussi pu minimiser le trinôme $\|\overrightarrow{M_tP}\|^2$.`}`
+    });
+  };
+const maxLineaire10 = () => {
+    const t = pick(TRIPLES10), c = melange10(t.slice(0, 3)), R = rnd(1, 5), v = t[3] * R, mn = Math.random() < 0.4;
+    return exo({
+      title: 'Maximum d\'une expression linéaire sur une sphère', skill: 'Utiliser l\'inégalité de Cauchy-Schwarz et son cas d\'égalité',
+      statement: r`Les réels $x$, $y$ et $z$ vérifient $x^2 + y^2 + z^2 = ${R * R}$. **Quelle est la valeur ${mn ? 'minimale' : 'maximale'} de $${comb10([[c[0], 'x'], [c[1], 'y'], [c[2], 'z']])}$ ?**`, answer: String(mn ? -v : v), placeholder: 'Un entier',
+      hint1: r`L'expression est un produit scalaire. Avec quel vecteur fixe ?`, hint2: r`$|\langle a, X\rangle| \le \|a\|\,\|X\|$, avec $a = ${v10(c)}$ et $\|X\| = ${R}$. La borne est-elle atteinte ?`,
+      solution: r`On pose $a = ${v10(c)}$ et $X = (x, y, z)$. L'expression vaut $\langle a, X\rangle$, avec $\|a\| = \sqrt{${t[3] ** 2}} = ${t[3]}$ et $\|X\| = ${R}$.
+
+D'après l'inégalité de Cauchy-Schwarz, $|\langle a, X\rangle| \le ${t[3]} \times ${R} = ${v}$.
+
+**La borne est atteinte** pour $X = ${fr(mn ? -R : R, t[3])}a$, qui est bien de norme $${R}$ : on obtient $${mn ? -v : v}$. C'est la valeur ${mn ? 'minimale' : 'maximale'}.`
+    });
+  };
+const meilleur10 = () => {
+    const n = 3, x = suite(n, () => rnd(1, 4)), num0 = suite(n, () => rnd(1, 12)), s = ps10(x, num0), q = ps10(x, x), ctx = pick([['la dose reçue', 'l\'effet mesuré'], ['la surface de peau', 'la quantité de crème absorbée'], ['le temps', 'la distance parcourue']]);
+    if (new Set(x).size < 2 || new Set(x.map((a, i) => a + ' ' + num0[i])).size < 3 || num0.some((y, i) => y / x[i] > 6 || y / x[i] < 1) || q > 26) return meilleur10();
+    return exo({
+      title: 'Meilleur modèle proportionnel', skill: 'Voir un ajustement comme une projection',
+      statement: r`On cherche un modèle $y = ax$ qui relie ${ctx[0]} $x$ à ${ctx[1]} $y$. On a trois mesures $(x_i ; y_i)$ : ${x.map((a, i) => `$(${a} ; ${num0[i]})$`).join(', ')}.
+
+**Quelle valeur de $a$ rend minimale la somme $\sum_{i=1}^{3}(y_i - ax_i)^2$ ?**${IRR}`, answer: qa(s, q), placeholder: 'Fraction irréductible',
+      hint1: r`Pose $x = ${v10(x)}$ et $y = ${v10(num0)}$ dans $\mathbb{R}^3$. La somme est $\|y - ax\|^2$.`, hint2: r`$ax$ est le vecteur de la droite $\text{Vect}(x)$ le plus proche de $y$ : c'est le projeté orthogonal de $y$, donc $a = \dfrac{\langle x, y\rangle}{\|x\|^2}$.`,
+      solution: r`La somme vaut $\|y - ax\|^2$ : c'est le carré de la distance de $y$ à un vecteur de la droite $\text{Vect}(x)$. Elle est minimale quand $ax$ est le projeté orthogonal de $y$ sur cette droite.
+
+$a = \dfrac{\langle x, y\rangle}{\|x\|^2} = \dfrac{${x.map((a, i) => r`${a} \times ${num0[i]}`).join(' + ')}}{${x.map((a) => `${a}^2`).join(' + ')}}${`${fr(s, q)}` === r`\dfrac{${s}}{${q}}` ? '' : r` = \dfrac{${s}}{${q}}`} = ${fr(s, q)}$.
+
+Ce n'est pas la moyenne des trois quotients $\dfrac{y_i}{x_i}$ : les grandes valeurs de $x$ comptent davantage.`
+    });
+  };
+const VRAI10 = [
+    [r`Deux vecteurs propres d'une matrice symétrique réelle, associés à des valeurs propres différentes, sont orthogonaux.`, r`$\lambda\langle X, Y\rangle = \langle AX, Y\rangle = \langle X, AY\rangle = \mu\langle X, Y\rangle$, avec $\lambda \neq \mu$.`],
+    [r`Trois vecteurs non nuls de $\mathbb{R}^3$, deux à deux orthogonaux, forment une base de $\mathbb{R}^3$.`, r`Une famille de vecteurs non nuls deux à deux orthogonaux est libre, et elle a ici $3$ vecteurs.`],
+    [r`Si $P$ est une matrice orthogonale, alors $P^{-1} = P^{T}$.`, r`C'est la traduction de $P^{T}P = I_n$.`],
+    [r`Si $\langle x, y\rangle = 0$, alors $\|x + y\|^2 = \|x\|^2 + \|y\|^2$.`, r`C'est le théorème de Pythagore : le terme $2\langle x, y\rangle$ est nul.`],
+    [r`Dans l'espace, l'ensemble des points tels que $x + 2y = 3$ est un plan.`, r`Il n'y a pas de condition sur $z$ : c'est un plan de vecteur normal $(1, 2, 0)$.`],
+    [r`Si $p$ est la projection orthogonale sur $F$ et si $x \in F$, alors $p(x) = x$.`, r`Le vecteur de $F$ le plus proche de $x$ est $x$ lui-même.`]
+  ];
+const FAUX10 = [
+    [r`Dans le plan, le vecteur $(2, 3)$ dirige la droite d'équation $2x + 3y - 1 = 0$.`, r`Il lui est **normal**. Un vecteur directeur est $(-3, 2)$.`],
+    [r`Si $\|x + y\| = \|x\| + \|y\|$, alors $x$ et $y$ sont orthogonaux.`, r`C'est le contraire : ils sont colinéaires et de même sens.`],
+    [r`Une matrice dont les colonnes sont deux à deux orthogonales est une matrice orthogonale.`, r`Il faut aussi que les colonnes soient de norme $1$ : $2I_2$ n'est pas orthogonale.`],
+    [r`Dans l'espace, deux droites qui ne se coupent pas sont parallèles.`, r`Elles peuvent être non coplanaires.`],
+    [r`Si $\langle x, y\rangle = \langle x, z\rangle$ avec $x \neq 0$, alors $y = z$.`, r`On sait seulement que $y - z$ est orthogonal à $x$.`],
+    [r`Toute matrice carrée réelle qui est diagonalisable est symétrique.`, r`$${mat([[1, 1], [0, 2]])}$ a deux valeurs propres distinctes, mais n'est pas symétrique.`]
+  ];
+const juger10 = () => juger({
+    titre: 'Produit scalaire et géométrie : juger des affirmations', competence: 'Vérifier les hypothèses d\'un énoncé de géométrie', sujet: r`On travaille dans $\mathbb{R}^n$ avec son produit scalaire usuel.`,
+    vrais: VRAI10, faux: FAUX10, indice: 'Fais un dessin dans le plan ou dans l\'espace pour chaque affirmation.', indice2: r`Distingue bien normal et directeur, orthogonal et orthonormé.`
+  });
+const ordre10 = () => pick([
+    () => preuve({
+      titre: 'vecteurs propres d\'une matrice symétrique', sujet: r`$A$ est symétrique réelle. $X$ et $Y$ sont des vecteurs propres associés à deux valeurs propres $\lambda \neq \mu$. On veut démontrer que $\langle X, Y\rangle = 0$.`,
+      etapes: [
+        r`On calcule $\langle AX, Y\rangle$ de deux façons. D'abord, $AX = \lambda X$, donc $\langle AX, Y\rangle = \lambda\langle X, Y\rangle$.`,
+        r`Ensuite, avec les matrices : $\langle AX, Y\rangle = (AX)^{T}Y = X^{T}A^{T}Y$.`,
+        r`Comme $A^{T} = A$, ce second calcul devient $X^{T}(AY) = \langle X, AY\rangle = \mu\langle X, Y\rangle$.`,
+        r`On compare les deux résultats : $(\lambda - \mu)\langle X, Y\rangle = 0$.`,
+        r`Or $\lambda - \mu \neq 0$, donc $\langle X, Y\rangle = 0$.`
+      ],
+      retenir: r`La symétrie de $A$ permet de faire passer $A$ d'un côté à l'autre du produit scalaire.`
+    }),
+    () => preuve({
+      titre: 'le projeté est le point le plus proche', sujet: r`$F$ est un sous-espace de $\mathbb{R}^n$, $x \in \mathbb{R}^n$ et $p(x)$ est son projeté orthogonal sur $F$. On veut démontrer que $\|x - y\| \ge \|x - p(x)\|$ pour tout $y \in F$.`,
+      etapes: [
+        r`Soit $y \in F$. On écrit $x - y = (x - p(x)) + (p(x) - y)$.`,
+        r`Dans cette somme, $p(x) - y$ appartient à $F$, car $p(x)$ et $y$ sont dans $F$.`,
+        r`Et $x - p(x)$ est dans $F^\perp$ : les deux termes de la somme sont donc orthogonaux.`,
+        r`Le théorème de Pythagore donne alors $\|x - y\|^2 = \|x - p(x)\|^2 + \|p(x) - y\|^2$.`,
+        r`Le dernier carré est positif, donc $\|x - y\|^2 \ge \|x - p(x)\|^2$. On conclut en prenant les racines carrées.`
+      ],
+      retenir: r`On fait apparaître le projeté dans la différence, puis on applique Pythagore.`
+    }),
+    () => preuve({
+      titre: 'l\'inégalité triangulaire', sujet: r`$x$ et $y$ sont deux vecteurs de $\mathbb{R}^n$. On admet l'inégalité de Cauchy-Schwarz et on veut démontrer que $\|x + y\| \le \|x\| + \|y\|$.`,
+      etapes: [
+        r`On développe le carré de la norme : $\|x + y\|^2 = \|x\|^2 + 2\langle x, y\rangle + \|y\|^2$.`,
+        r`On majore le terme du milieu avec l'inégalité de Cauchy-Schwarz : $\langle x, y\rangle \le \|x\|\,\|y\|$.`,
+        r`On obtient $\|x + y\|^2 \le \|x\|^2 + 2\|x\|\,\|y\| + \|y\|^2$.`,
+        r`On reconnaît une identité remarquable dans ce majorant : c'est $(\|x\| + \|y\|)^2$.`,
+        r`Les deux nombres $\|x + y\|$ et $\|x\| + \|y\|$ sont positifs : on peut prendre les racines carrées, et l'inégalité est démontrée.`
+      ],
+      retenir: r`Avec des normes, on travaille d'abord sur les carrés, puis on vérifie les signes avant de prendre les racines.`
+    })
+  ])();
+const erreurProjection10 = () => {
+    const u = pick([[1, 1, 1], [1, 2, 2], [2, 1, -2], [1, -1, 1], [1, 0, 1], [1, 2, 0], [2, -1, 1], [1, 1, 0]]), n2 = ps10(u, u), k = rnd(-2, 3, [0]), z = pick([[1, -1, 0], [2, -1, 0], [0, 1, -1], [1, 0, -1], [2, 0, -1], [0, 1, 1], [1, 1, 0], [1, 2, 0], [0, 2, -1], [1, 1, 1], [0, 0, 1], [1, 1, -1], [1, 0, 1], [1, -2, 0]].filter((w) => ps10(w, u) === 0)), s = pick([1, -1, 2, 3]), x = u.map((a, i) => k * a + s * z[i]), P = k * n2, faux = pick([1, 2, 3, 4]);
+    if (x.filter((a) => a).length < 2) return erreurProjection10();
+    const L1 = faux === 1 ? P + pick([-1, 1]) * pick([1, 2, 3]) : P, N = faux === 2 ? u.map(Math.abs).reduce((a, b) => a + b) : n2; if (faux === 2 && N === n2) return erreurProjection10();
+    const c = fr(L1, N), pr = faux === 3 ? u.map((a) => a + k) : null, coord = (d) => u.map((a) => (Number.isInteger(L1 * a / d) ? String(L1 * a / d + 0) : fr(L1 * a, d))), px = u.map((a) => L1 * a / N), p3 = faux === 3 ? pr : px; if (faux === 3 && pr.every((a, i) => a === px[i])) return erreurProjection10();
+    if (px.some((a) => Math.abs(a * N * 1 - Math.round(a * N)) > 1e-9)) return erreurProjection10();
+    const zz = x.map((a, i) => [a * N - (faux === 3 ? pr[i] * N : L1 * u[i]), N]), res = zz.map(([a, b], i) => (faux === 4 ? [a + 2 * (faux === 3 ? 0 : L1 * u[i]), b] : [a, b])), f = ([a, b]) => (Number.isInteger(a / b) ? String(a / b + 0) : fr(a, b));
+    return G._errorQuestion({
+      sujet: 'projeter sur une droite', competence: 'Contrôler une projection orthogonale',
+      intro: r`Un étudiant projette $x = ${v10(x)}$ sur la droite $D = \text{Vect}(u)$, avec $u = ${v10(u)}$, puis sur $D^\perp$.`,
+      lignes: [r`$\langle x, u\rangle = ${L1}$`, r`$\|u\|^2 = ${N}$`, r`Le projeté de $x$ sur $D$ est $p(x) = ${faux === 3 ? v10(pr) : `(${coord(N).join(', ')})`}$.`, r`Le projeté de $x$ sur $D^\perp$ est $x ${faux === 4 ? '+' : '-'} p(x) = (${res.map(f).join(', ')})$.`],
+      fausse: faux, pourquoi: { 1: r`$\langle x, u\rangle = ${produits10(x, u)} = ${P}$.`, 2: r`$\|u\|^2 = ${u.filter((a) => a).map((a) => `${par(a)}^2`).join(' + ')} = ${n2}$ : on additionne les **carrés** des coordonnées.`, 3: r`On multiplie $u$ par le quotient $\dfrac{\langle x, u\rangle}{\|u\|^2} = ${k}$. On n'ajoute pas ce nombre aux coordonnées.`, 4: r`$x = p(x) + z$ avec $z \in D^\perp$, donc $z = x - p(x)$, et non $x + p(x)$.` }[faux],
+      correction: r`$p(x) = \dfrac{${P}}{${n2}}u = ${v10(u.map((a) => k * a + 0))}$ et $x - p(x) = ${v10(z.map((a) => s * a + 0))}$. **Contrôle.** Ce dernier vecteur est bien orthogonal à $u$.`,
+      indice: r`Contrôle final : $x - p(x)$ doit être orthogonal à $u$. Si ce n'est pas le cas, remonte les calculs.`, indice2: r`$p(x) = \dfrac{\langle x, u\rangle}{\|u\|^2}u$.`
+    }, 'veto-10', 3);
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+'complement_veto-10'(tier) {
+      return tire(tier, { 1: [unitaire10, gravite10, orthoR410, figureScalaire10], 2: [figureScalaire10, paramDroite10, coordBON10, normalPlan10, dimOrtho10, juger10], 3: [symetrique10, dimOrtho10, trajectoire10, juger10, ordre10, erreurProjection10], 4: [maxLineaire10, meilleur10, trajectoire10, ordre10] });
+    }
+});
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["veto-10"] = "7f5dd9";

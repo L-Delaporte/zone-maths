@@ -423,4 +423,4 @@ methode_1A6(tier) {
     }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1A6"] = "d1ac43";
+(window.MathsChapitres = window.MathsChapitres || {})["1A6"] = "52ebe8";

@@ -220,4 +220,4 @@ erreur_TA6() {
     }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TA6"] = "b826ea";
+(window.MathsChapitres = window.MathsChapitres || {})["TA6"] = "d78987";

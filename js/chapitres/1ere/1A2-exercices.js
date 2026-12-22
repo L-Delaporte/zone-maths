@@ -522,4 +522,4 @@ methode_1A2(tier) {
     }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1A2"] = "d1ac43";
+(window.MathsChapitres = window.MathsChapitres || {})["1A2"] = "52ebe8";

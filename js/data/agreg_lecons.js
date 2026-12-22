@@ -1,7 +1,7 @@
 /**
  * Titres officiels des sujets d'oral de l'agrégation de mathématiques.
  * Externe : liste de la session 2027 (reconduite de 2026, rapport du jury 2026).
- * Interne : liste publiée pour la session 2024 (leçons 1xx et 2xx ; exemples et exercices 3xx et 4xx).
+ * Interne : liste de la session 2025, rapport du jury 2025 (leçons 1xx et 2xx ; exemples et exercices 3xx et 4xx).
  * À revoir à chaque nouvelle liste. Chargé avant js/data/data_agreg_NN.js.
  *
  * agregLecons([150, 153], [118, 317]) renvoie { externe: [{ n, t }…], interne: [{ n, t }…] },

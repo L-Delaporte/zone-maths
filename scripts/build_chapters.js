@@ -47,12 +47,12 @@ const LEVELS = {
   '1ere': { extras: ['js/eaGenerators.js'] },
   '1tc': { extras: ['js/eaGenerators.js'] },
   '1techno': { extras: ['js/eaGenerators.js'] },
-  crpe: { generators: ['js/crpeGenerators.js'] }
+  crpe: { generators: ['js/crpeGenerators.js', 'js/complementsCrpe.js', 'js/complementsCrpeB.js'] }
 };
 
 /** Variables globales de données, par morceau ; CAPES_* : voir dataPack. */
 const DATA = {
-  contenu: ['MATHS_COURSES', 'MATHS_EXERCISES', 'MATHS_EXTRA_FLASHCARDS', 'CAPES_EXERCISES', 'PROOF_COURSES', 'PROOF_EXERCISES'],
+  contenu: ['MATHS_COURSES', 'MATHS_EXERCISES', 'MATHS_EXTRA_FLASHCARDS', 'CAPES_EXERCISES', 'PROOF_EXERCISES'],
   devoirs: ['MATHS_DS_BANK', 'MATHS_WORKSHEETS']
 };
 const PARTS = ['contenu', 'exercices', 'devoirs'];
@@ -345,7 +345,7 @@ function build() {
       for (const name of DATA[part]) {
         if (!win[name] || !win[name][id]) continue;
         const json = JSON.stringify(win[name][id]);
-        // Même contenu sous deux noms (PROOF_COURSES, CAPES_EXERCISES…) : écrit une seule fois
+        // Même contenu sous deux noms (PROOF_EXERCISES, CAPES_EXERCISES…) : écrit une seule fois
         out += `(window.${name} = window.${name} || {})[${key}] = ${written[json] ? `window.${written[json]}[${key}]` : json};\n`;
         written[json] = written[json] || name;
       }

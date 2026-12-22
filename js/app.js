@@ -515,10 +515,10 @@ window.MathsApp = {
   /** Voie et épreuves visées, affichées sous la mention des concours (#concours-exam-notice) */
   CONCOURS_EXAM_NOTES: {
     agreg: 'Repères de la session 2027. Agrégation externe : deux épreuves écrites de 6 h, puis deux oraux de leçon et un oral de modélisation (options A, B ou C). Agrégation interne : deux épreuves écrites de 6 h, puis deux oraux. Les chapitres et les parties marqués « Externe » ne concernent que le concours externe ; tout le reste est commun aux deux. Vérifiez toujours le programme et le rapport du jury de votre session sur les sites officiels.',
-    sante: 'Repère de novembre 2026 : en 2026-2027, l’accès aux études de santé se fait par le PASS ou par une L.AS, et chaque université fixe ses enseignements et ses épreuves. Le décret n° 2026-988 du 23 octobre 2026 crée une licence portail santé à partir de la rentrée 2027 ; les parcours actuels sont maintenus à titre transitoire jusqu’à la fin de l’année 2028-2029. Ces chapitres revoient les mathématiques de terminale utiles en première année : vérifiez les modalités auprès de l’université visée.',
+    sante: 'Repère de novembre 2026 : en 2026-2027, l’accès aux études de santé se fait par le PASS ou par une L.AS, et chaque université fixe ses enseignements et ses épreuves. Le décret n° 2026-988 du 23 octobre 2026 crée une licence portail santé à partir de la rentrée 2027 ; les parcours actuels sont maintenus à titre transitoire jusqu’à la fin de l’année 2028-2029. Les élèves de terminale de cette année entreront donc en licence portail santé. Ces chapitres revoient les mathématiques de terminale utiles en première année : vérifiez les modalités auprès de l’université visée.',
     pass: 'Repère de novembre 2026 : en 2026-2027, l’accès aux études de santé se fait par le PASS ou par une L.AS, et chaque université fixe ses enseignements et ses épreuves. Le décret n° 2026-988 du 23 octobre 2026 crée une licence portail santé à partir de la rentrée 2027 ; les parcours actuels sont maintenus à titre transitoire jusqu’à la fin de l’année 2028-2029. Ces chapitres couvrent les biostatistiques et la biophysique usuelles de première année, sans suivre le programme d’une université précise : vérifiez les modalités auprès de la vôtre.',
     crpe: 'Voie visée : ces chapitres préparent la partie mathématiques de la première épreuve écrite d’admissibilité du concours bac+3 (épreuve de 4 h en deux parties indépendantes, français et mathématiques, notées chacune sur 10 ; une note inférieure ou égale à 2,5 à l’une des parties est éliminatoire), sur le programme de mathématiques du cycle 4 en vigueur à la rentrée 2026. La première épreuve orale d’admission porte, au choix fait à l’inscription, sur une notion de français ou de mathématiques, à partir de documents fournis par le jury (1 h de préparation, 45 min d’épreuve). Concours bac+5 : écrit de mathématiques de 3 h (note inférieure ou égale à 5 éliminatoire), dont le programme ajoute la partie « Nombres et calculs, algèbre » de seconde, dont les compléments sont signalés « Voie bac+5 » dans les chapitres de nombres et de calcul, ainsi que la didactique.',
-    veto: 'Concours vétérinaire, voie BCPST (repères de la notice de la session 2026) : écrit « Méthodes de calcul et raisonnement » (2 h, sans calculatrice), écrit « Modélisation mathématique et informatique » (3 h, calculatrice en mode examen, avec de l’algorithmique de simulation) et oral « Mathématiques pratiques et informatique ». Les DS générés ici suivent le format de la première épreuve écrite.'
+    veto: 'Concours vétérinaire, voie BCPST (repères du règlement de la session 2027) : écrit « Méthodes de calcul et raisonnement » (2 h, sans calculatrice), écrit « Modélisation mathématique et informatique » (3 h, sans calculatrice, avec de l’algorithmique de simulation) et oral « Mathématiques pratiques et informatique » (40 min de préparation, 40 min d’interrogation : question de cours, exercice préparé, exercice non préparé). Vérifiez la notice de votre session. Les DS générés ici suivent le format de la première épreuve écrite.'
   },
 
   /** Cadre d'un niveau (onglets, titres, liste des chapitres) : n'utilise que MATHS_CHAPTERS, disponible dès le départ. */
@@ -1439,6 +1439,14 @@ window.MathsApp = {
         { domain: 'algebre', label: '🧮 Algèbre linéaire & géométrie' },
         { domain: 'probas', label: '🎲 Probabilités & statistique' }
       ];
+    } else if (['L1', 'L2', 'L3'].includes(this.currentLevel)) {
+      // Les domaines gardent leur nom interne (badges, progression) : seuls les libellés sont ceux de la licence
+      filters = [
+        { domain: 'all', label: 'Tous' },
+        { domain: 'nombres', label: '🧮 Algèbre' },
+        { domain: 'fonctions', label: '📈 Analyse' },
+        { domain: 'geometrie', label: this.currentLevel === 'L2' ? '📐 Espaces euclidiens & courbes' : '📐 Géométrie' }
+      ].concat(this.currentLevel === 'L1' ? [] : { domain: 'algo', label: this.currentLevel === 'L2' ? '🎲 Probabilités' : '🎲 Probabilités & numérique' });
     } else {
       filters = [
         { domain: 'all', label: 'Tous' },

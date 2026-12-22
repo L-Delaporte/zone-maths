@@ -357,4 +357,4 @@ complement_1TC1(tier) {
     }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1TC1"] = "311812";
+(window.MathsChapitres = window.MathsChapitres || {})["1TC1"] = "9ef482";

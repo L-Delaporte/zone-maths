@@ -664,4 +664,4 @@ methode_1S3(tier) {
     }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1S3"] = "d1ac43";
+(window.MathsChapitres = window.MathsChapitres || {})["1S3"] = "52ebe8";

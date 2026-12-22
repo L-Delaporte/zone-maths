@@ -59,7 +59,7 @@ generateL3_GPR(tier) {
         `Calcule $OM^2 = ${s}$.`,
         `$OM^2 = ${this.paren(x)}^2 + ${this.paren(y)}^2 = ${s}$, donc $\\overrightarrow{OM'} = ${this.frac(k, s)}\\,\\overrightarrow{OM}$, d'où $M'${pt(this.frac(k * x, s), this.frac(k * y, s))}$.`);
     }
-    const def = '$[a, b ; c, d] = \\frac{(c - a)(d - b)}{(c - b)(d - a)}$';
+    const def = '$[a, b, c, d] = \\frac{(c - a)(d - b)}{(c - b)(d - a)}$';
     const df = (u, v) => (v === 0 ? String(u) : `${u} ${this.formatSign(-v)}`);
     let a;
     let b;
@@ -70,8 +70,8 @@ generateL3_GPR(tier) {
       const den = 2 * c - a - b;
       const ans = this.frac(num, den);
       return this.makeMcq(C, 4, 'Conjugué harmonique sur une droite projective',
-        'Résoudre $[a, b ; c, d] = -1$',
-        `Sur une droite affine, les points $A$, $B$, $C$ ont pour abscisses $${a}$, $${b}$, $${c}$. On note ${def} le birapport de quatre abscisses. Quelle est l'abscisse $d$ du conjugué harmonique $D$ de $C$ par rapport à $A$ et $B$, c'est-à-dire tel que $[a, b ; c, d] = -1$ ?`,
+        'Résoudre $[a, b, c, d] = -1$',
+        `Sur une droite affine, les points $A$, $B$, $C$ ont pour abscisses $${a}$, $${b}$, $${c}$. On note ${def} le birapport de quatre abscisses. Quelle est l'abscisse $d$ du conjugué harmonique $D$ de $C$ par rapport à $A$ et $B$, c'est-à-dire tel que $[a, b, c, d] = -1$ ?`,
         `$d = ${ans}$`,
         [`$d = ${this.frac(-num, den)}$`, `$d = ${this.frac(a + b, 2)}$`, `$d = ${a + b - c}$`, `$d = ${this.frac(b * (c - a), den)}$`, `$d = ${this.frac(b * (c - a) - a * (c - b), den)}$`],
         'Écris $(c - a)(d - b) = -(c - b)(d - a)$ et isole $d$.',
@@ -85,12 +85,12 @@ generateL3_GPR(tier) {
     const ans = this.frac(num, den);
     return this.makeMcq(C, 4, 'Calcul d\'un birapport',
       'Calculer un birapport de quatre points alignés',
-      `Sur une droite affine, quatre points ont pour abscisses $a = ${a}$, $b = ${b}$, $c = ${c}$, $d = ${d}$. Avec la convention ${def}, calculer $[a, b ; c, d]$.`,
-      `$[a, b ; c, d] = ${ans}$`,
-      [this.frac(den, num), this.frac(-num, den), this.frac((c - a) * (d - a), (c - b) * (d - b)), this.frac(num + den, den), this.frac(num - den, den)].map((v) => `$[a, b ; c, d] = ${v}$`),
+      `Sur une droite affine, quatre points ont pour abscisses $a = ${a}$, $b = ${b}$, $c = ${c}$, $d = ${d}$. Avec la convention ${def}, calculer $[a, b, c, d]$.`,
+      `$[a, b, c, d] = ${ans}$`,
+      [this.frac(den, num), this.frac(-num, den), this.frac((c - a) * (d - a), (c - b) * (d - b)), this.frac(num + den, den), this.frac(num - den, den)].map((v) => `$[a, b, c, d] = ${v}$`),
       'Remplace directement dans la formule.',
       'Attention aux signes des différences.',
-      `$[a, b ; c, d] = \\frac{(${df(c, a)})(${df(d, b)})}{(${df(c, b)})(${df(d, a)})} = \\frac{${this.paren(c - a)} \\times ${this.paren(d - b)}}{${this.paren(c - b)} \\times ${this.paren(d - a)}} = ${ans}$.`);
+      `$[a, b, c, d] = \\frac{(${df(c, a)})(${df(d, b)})}{(${df(c, b)})(${df(d, a)})} = \\frac{${this.paren(c - a)} \\times ${this.paren(d - b)}}{${this.paren(c - b)} \\times ${this.paren(d - a)}} = ${ans}$.`);
   },
 _L3GPR_fams(tier) {
     return { 1: [this._L3GPR_homComp, this._L3GPR_affCentre], 2: [this._L3GPR_bary, this._L3GPR_affFix], 3: [this._L3GPR_homog, this._L3GPR_invDroite], 4: [this._L3GPR_homog2] }[tier];
@@ -434,6 +434,62 @@ const EXTERNE = new Set([
     'Localiser un spectre avec les disques', 'Conditionnement pour la norme infinie', 'Dernier pivot d\'une factorisation LU',
     'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale'
   ]);
+const SKIPPED = {};
+const VOUS_SURS = {
+    fais: 'faites', refais: 'refaites', écris: 'écrivez', réécris: 'réécrivez', décris: 'décrivez', résous: 'résolvez', construis: 'construisez',
+    reconnais: 'reconnaissez', soustrais: 'soustrayez', choisis: 'choisissez', descends: 'descendez', déduis: 'déduisez', réduis: 'réduisez',
+    prends: 'prenez', mets: 'mettez', lis: 'lisez', retiens: 'retenez', dois: 'devez', peux: 'pouvez', obtiens: 'obtenez', tu: 'vous'
+  };
+const VOUS_VERBES = Object.assign({
+    essaie: 'essayez', complète: 'complétez', intègre: 'intégrez', procède: 'procédez', considère: 'considérez', sépare: 'séparez', repère: 'repérez'
+  }, ...('calcule cherche commence développe utilise remplace décompose pose compte factorise divise multiplie identifie passe compare annule isole diagonalise '
+    + 'étudie majore minore applique compose pense note exploite vérifie change élimine ajoute reporte trigonalise dérive additionne dresse teste regroupe '
+    + 'détermine traite regarde contrôle montre relie recommence oublie trouve simplifie').split(' ').map((v) => ({ [v]: `${v}z` })));
+const SUJETS = new Set('on il elle ils elles qui je nous vous ce cela ça'.split(' '));
+function vouvoyer(text) {
+    const kept = [];
+    const s = String(text).replace(/-tu(?!\p{L})/gu, '-vous').replace(/(^|[^\p{L}])as-vous/gu, '$1avez-vous').replace(/```[\s\S]*?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\$[^$]+?\$|<[^>]+>/g, (m) => `\uE000${kept.push(m) - 1}\uE001`);
+    let start = true, link = 0, imperative = false, subject = false;
+    const out = s.replace(/[\p{L}]+|\uE000\d+\uE001|[^\p{L}\uE000]+/gu, (tok) => {
+      if (!/^\p{L}/u.test(tok)) {
+        if (/[.!?:;\n•]/.test(tok)) { start = true; link = 0; imperative = false; subject = false; }
+        else if (tok[0] === '\uE000') { start = false; link = 0; }
+        else if (/[,(]/.test(tok)) link = 2;
+        return tok;
+      }
+      const w = tok.toLowerCase();
+      const v = VOUS_SURS[w] || ((start || (!subject && (link === 2 || (link && imperative)))) && VOUS_VERBES[w]);
+      if (v) { imperative = true; subject = false; start = false; link = 0; return tok[0] === w[0] ? v : v[0].toUpperCase() + v.slice(1); }
+      if (SUJETS.has(w)) subject = true;
+      link = w === 'puis' ? 2 : /^(et|ou|mais|ensuite|enfin)$/.test(w) ? link || 1 : w === 'n' ? link : 0;
+      start = false;
+      return tok;
+    });
+    return out.replace(/(^|[^\p{L}])te ramener/gu, '$1vous ramener').replace(/\uE000(\d+)\uE001/g, (m, i) => kept[+i]);
+  }
+const NOTATIONS = {};
+function licence(chapterId, sources, t) {
+    const skipped = SKIPPED[chapterId] || [];
+    let q = null;
+    for (let i = 0; i < 20 && !q; i++) {
+      q = window.MathsAdvancedGenerators.generate(pick(sources), t + 1);
+      if (q && skipped.includes(q.title)) q = null;
+    }
+    if (!q) return null;
+    const notation = NOTATIONS[chapterId];
+    if (notation) {
+      const conv = (x) => (typeof x === 'string' ? x.replace(/\$[^$]+\$/g, notation) : Array.isArray(x) ? x.map(conv) : x);
+      ['statement', 'hint1', 'hint2', 'solution', 'answer', 'options', 'explanations'].forEach((k) => { if (q[k]) q[k] = conv(q[k]); });
+    }
+    ['statement', 'hint1', 'hint2', 'solution'].forEach((k) => {
+      if (typeof q[k] !== 'string') return;
+      q[k] = vouvoyer(q[k]);
+      if (chapterId === 'agreg-08') {
+        q[k] = q[k].replace(/\\,\{\}\^\{t\}\s*u/g, '\\,u^{\\mathsf T}').replace(/(signature[^.]{0,20}\(\d), (\d\))/gi, '$1 ; $2');
+      }
+    });
+    return q;
+  }
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
 const DEDICATED_SHARE = 0.7;
 const api = {
@@ -447,7 +503,7 @@ const api = {
       const useDed = ded && (!sources.length || Math.random() < DEDICATED_SHARE);
       let q = null;
       try {
-        q = useDed ? ded(t, chapterId) : window.MathsAdvancedGenerators.generate(pick(sources), t + 1);
+        q = useDed ? ded(t, chapterId) : licence(chapterId, sources, t);
       } catch (e) {
         q = null;
       }
@@ -466,4 +522,4 @@ Object.keys(SOURCES).forEach((id) => {
   });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["agreg-09"] = "f181bc";
+(window.MathsChapitres = window.MathsChapitres || {})["agreg-09"] = "d6b141";

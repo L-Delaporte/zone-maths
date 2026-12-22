@@ -12,6 +12,14 @@
     title: 'AG-01 : Dualité, déterminants, opérations élémentaires et groupe linéaire',
     domain: 'Algèbre et géométrie',
     scope: 'both',
+    intro: r`Une matrice se décrit de deux façons : par ce qu'elle envoie où (ses colonnes, son image), ou par les équations qu'elle impose (ses lignes, son noyau). La **dualité** est le dictionnaire entre ces deux points de vue.
+
+**La question du chapitre :** que peut-on faire d'une matrice par opérations élémentaires, et qu'est-ce qui ne change pas ? Le rang, le déterminant et la structure du groupe linéaire y répondent.`,
+    prerequis: [
+      { id: 'L2-DUA', pour: r`formes linéaires et base duale` },
+      { id: 'L2-DET', pour: r`calcul d'un déterminant` },
+      { id: 'L3-GRP1', pour: r`morphismes, sous-groupes distingués, quotients` }
+    ],
     objectives: [
       r`Manier le rang, les espaces quotients et les invariants qui classent les matrices à équivalence près.`,
       r`Passer d'une base à sa base duale ou antéduale, et d'un sous-espace à ses équations.`,
@@ -21,108 +29,440 @@
     ],
     keyPoints: [
       {
-        title: r`1. Dimension, rang et espaces quotients`,
-        content: r`Tous les espaces sont des $K$-espaces vectoriels, où $K$ est un corps commutatif. Soit $F$ un sous-espace de $E$. Le **quotient** $E/F$ est l'ensemble des classes $x + F$, avec les opérations qui rendent linéaire la projection $\pi : E \to E/F$.
-• **Factorisation.** Si $u \in \mathcal{L}(E, G)$ est nulle sur $F$, il existe une unique $\bar u \in \mathcal{L}(E/F, G)$ telle que $u = \bar u \circ \pi$. En particulier $E/\ker u \simeq \operatorname{Im} u$.
-• En dimension finie, $\dim E/F = \dim E - \dim F$, d'où le **théorème du rang** : $\dim E = \operatorname{rg} u + \dim \ker u$.
-• Tout supplémentaire de $F$ est isomorphe à $E/F$ par restriction de $\pi$.
-• Formule de Grassmann : $\dim(F + G) + \dim(F \cap G) = \dim F + \dim G$.
-**Rang d'un produit.** Si $u \in \mathcal{L}(E, F)$ et $v \in \mathcal{L}(F, G)$, avec $\dim F = n$, alors $\operatorname{rg} u + \operatorname{rg} v - n \leq \operatorname{rg}(v \circ u) \leq \min(\operatorname{rg} u, \operatorname{rg} v)$ (Sylvester).
-**Matrices équivalentes.** $A \in \mathcal{M}_{p,q}(K)$ est de rang $r$ si et seulement s'il existe $P \in GL_p(K)$ et $Q \in GL_q(K)$ telles que $A = PJ_rQ$, où $J_r = \begin{pmatrix} I_r & 0 \\ 0 & 0 \end{pmatrix}$. Le rang est le seul invariant de l'action de $GL_p(K) \times GL_q(K)$ par équivalence.
-Le rang est aussi la plus grande taille d'une sous-matrice carrée inversible. Il ne change donc pas quand on agrandit le corps.`
+        title: r`1. Quotient, rang et formule du rang`,
+        content: r`Dans tout le chapitre, les espaces sont des $K$-espaces vectoriels, où $K$ est un corps commutatif.
+
+:::idee
+Quotienter par $F$, c'est décider que deux vecteurs qui diffèrent d'un élément de $F$ sont égaux. Pour une application linéaire $u$, quotienter par $\ker u$ supprime exactement ce qui l'empêche d'être injective.
+:::
+
+:::definition Espace quotient
+Soit $F$ un sous-espace de $E$. Le **quotient** $E/F$ est l'ensemble des classes $x + F$, muni des opérations qui rendent linéaire la projection $\pi : E \to E/F$, $x \mapsto x + F$.
+:::
+
+:::theoreme Factorisation
+Si $u \in \mathcal{L}(E, G)$ est nulle sur $F$, il existe une unique $\bar u \in \mathcal{L}(E/F, G)$ telle que $u = \bar u \circ \pi$.
+
+En particulier, $E/\ker u \simeq \operatorname{Im} u$.
+:::
+
+:::corollaire En dimension finie
+• $\dim E/F = \dim E - \dim F$.
+• **Théorème du rang** : $\dim E = \operatorname{rg} u + \dim \ker u$.
+• **Formule de Grassmann** : $\dim(F + G) + \dim(F \cap G) = \dim F + \dim G$.
+:::
+
+Tout supplémentaire de $F$ est isomorphe à $E/F$, par restriction de $\pi$. Mais $F$ a en général plusieurs supplémentaires, alors que le quotient est unique.
+
+:::propriete Rang d'un produit (inégalités de Sylvester)
+Si $u \in \mathcal{L}(E, F)$, $v \in \mathcal{L}(F, G)$ et $\dim F = n$, alors
+$$\operatorname{rg} u + \operatorname{rg} v - n \leq \operatorname{rg}(v \circ u) \leq \min(\operatorname{rg} u, \operatorname{rg} v).$$
+:::
+
+:::demonstration de l'inégalité de gauche
+1. On applique le théorème du rang à la restriction de $v$ à $\operatorname{Im} u$ : son image est $\operatorname{Im}(v \circ u)$ et son noyau est $\operatorname{Im} u \cap \ker v$.
+2. Donc $\operatorname{rg}(v \circ u) = \operatorname{rg} u - \dim(\operatorname{Im} u \cap \ker v)$.
+3. Or $\dim(\operatorname{Im} u \cap \ker v) \leq \dim \ker v = n - \operatorname{rg} v$, ce qui donne l'inégalité.
+:::
+
+:::exemple Les deux bornes sont atteintes
+Dans $\mathcal{M}_2(K)$, prenons $u = E_{11}$, de rang $1$. Avec $v = E_{22}$, $vu = 0$ : c'est la borne $1 + 1 - 2 = 0$. Avec $v = E_{11}$, $vu = E_{11}$ est de rang $1$ : c'est l'autre borne.
+:::`
       },
       {
-        title: r`2. Espace dual, base duale, base antéduale`,
-        content: r`Le **dual** de $E$ est $E^* = \mathcal{L}(E, K)$. Un **hyperplan** est le noyau d'une forme linéaire non nulle ; deux formes non nulles ont le même noyau si et seulement si elles sont proportionnelles.
-Soit $\mathcal{B} = (e_1, \dots, e_n)$ une base de $E$. Les formes coordonnées $e_i^*$, définies par $e_i^*(e_j) = \delta_{ij}$, forment une base de $E^*$ : la **base duale**. On a $x = \sum_i e_i^*(x)e_i$ et $\varphi = \sum_i \varphi(e_i)e_i^*$. En particulier $\dim E^* = \dim E$.
-• **Bidualité.** L'application $x \mapsto (\varphi \mapsto \varphi(x))$ est un isomorphisme canonique de $E$ sur $E^{**}$. Par suite, toute base de $E^*$ est la base duale d'une unique base de $E$, dite **antéduale**.
-• **Changement de base.** Si $P$ est la matrice de passage de $\mathcal{B}$ à $\mathcal{B}'$, celle de $\mathcal{B}^*$ à $\mathcal{B}'^*$ est $(P^{-1})^{\mathsf T}$. En pratique : si les vecteurs de $\mathcal{B}'$ sont les colonnes de $P$, les formes de $\mathcal{B}'^*$ se lisent sur les **lignes** de $P^{-1}$.
-• La forme $e_1^*$ dépend de **toute** la base, pas seulement de $e_1$.
-• **En dimension infinie**, les formes coordonnées restent libres mais n'engendrent plus $E^*$ : la somme de toutes les coordonnées n'est pas combinaison linéaire finie des $e_i^*$.
-**Exemple.** Dans $K_{n}[X]$, si $a_0, \dots, a_n$ sont distincts, les évaluations $P \mapsto P(a_i)$ forment une base du dual, d'antéduale la base des polynômes d'interpolation de Lagrange.`
+        title: r`2. Le rang classe les matrices à équivalence près`,
+        content: r`:::definition
+$A, B \in \mathcal{M}_{p,q}(K)$ sont **équivalentes** s'il existe $P \in GL_p(K)$ et $Q \in GL_q(K)$ telles que $B = PAQ$. Autrement dit, elles représentent la même application linéaire dans des bases différentes au départ et à l'arrivée.
+:::
+
+:::theoreme
+$A \in \mathcal{M}_{p,q}(K)$ est de rang $r$ si et seulement si elle est équivalente à $J_r = \begin{pmatrix} I_r & 0 \\ 0 & 0 \end{pmatrix}$.
+
+Deux matrices de même taille sont donc équivalentes si et seulement si elles ont le même rang.
+:::
+
+:::demonstration
+1. Soit $u : K^q \to K^p$ l'application de matrice $A$, de rang $r$. On choisit un supplémentaire $S$ de $\ker u$, une base $(e_1, \dots, e_r)$ de $S$ et une base $(e_{r+1}, \dots, e_q)$ de $\ker u$.
+2. La restriction de $u$ à $S$ est injective : $(u(e_1), \dots, u(e_r))$ est libre. On la complète en une base de $K^p$.
+3. Dans ces deux bases, la matrice de $u$ est $J_r$.
+4. Réciproquement, multiplier par une matrice inversible, à gauche ou à droite, ne change pas le rang, et $\operatorname{rg} J_r = r$.
+:::
+
+:::propriete Rang et mineurs
+Le rang de $A$ est la plus grande taille d'une sous-matrice carrée inversible extraite de $A$. Il ne change donc pas quand on agrandit le corps.
+:::
+
+:::exemple
+$A = \begin{pmatrix} 1 & 2 & 3 \\ 2 & 4 & 7 \end{pmatrix}$ : les colonnes $1$ et $2$ sont proportionnelles, mais le mineur des colonnes $1$ et $3$ vaut $7 - 6 = 1 \neq 0$. Donc $\operatorname{rg} A = 2$.
+:::
+
+:::attention
+Équivalentes et **semblables** ne se confondent pas. $I_2$ et $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ ont le même rang, donc elles sont équivalentes. Elles ne sont pas semblables : seule $I_2$ est semblable à $I_2$.
+:::`
       },
       {
-        title: r`3. Orthogonalité et équations d'un sous-espace`,
-        content: r`Pour $F \subset E$, on pose $F^\perp = \{\varphi \in E^* : \varphi|_F = 0\}$. Pour $G \subset E^*$, on pose $G^\circ = \{x \in E : \forall \varphi \in G,\ \varphi(x) = 0\}$. En dimension finie :
+        title: r`3. Dual, base duale et base antéduale`,
+        content: r`:::idee
+Une forme linéaire mesure un vecteur par un nombre. Les coordonnées dans une base sont des formes linéaires, et toutes les autres s'expriment avec elles.
+:::
+
+:::definition Dual et hyperplans
+Le **dual** de $E$ est $E^* = \mathcal{L}(E, K)$. Un **hyperplan** de $E$ est le noyau d'une forme linéaire non nulle.
+
+Deux formes non nulles ont le même noyau si et seulement si elles sont proportionnelles.
+:::
+
+:::theoreme Base duale
+Soit $\mathcal{B} = (e_1, \dots, e_n)$ une base de $E$. Les formes coordonnées $e_i^*$, définies par $e_i^*(e_j) = \delta_{ij}$, forment une base de $E^*$, appelée **base duale** de $\mathcal{B}$. De plus,
+$$x = \sum_i e_i^*(x)\,e_i \quad (x \in E), \qquad \varphi = \sum_i \varphi(e_i)\,e_i^* \quad (\varphi \in E^*).$$
+En particulier, $\dim E^* = \dim E$.
+:::
+
+:::theoreme Bidualité et base antéduale
+En dimension finie, $x \mapsto (\varphi \mapsto \varphi(x))$ est un isomorphisme de $E$ sur $E^{**}$, défini sans choisir de base. Par suite, toute base de $E^*$ est la base duale d'une **unique** base de $E$, dite **antéduale**.
+:::
+
+:::exemple Interpolation de Lagrange
+Dans $K_n[X]$, soit $a_0, \dots, a_n$ distincts. Les évaluations $P \mapsto P(a_i)$ forment une base du dual. Sa base antéduale est formée des polynômes $L_j$ tels que $L_j(a_i) = \delta_{ij}$, c'est-à-dire des polynômes d'interpolation de Lagrange.
+:::
+
+:::propriete Changement de base
+Si $P$ est la matrice de passage de $\mathcal{B}$ à $\mathcal{B}'$, celle de $\mathcal{B}^*$ à $\mathcal{B}'^*$ est $(P^{-1})^{\mathsf T}$.
+
+En pratique : si les vecteurs de $\mathcal{B}'$ sont les colonnes de $P$, les formes de $\mathcal{B}'^*$ se lisent sur les **lignes** de $P^{-1}$.
+:::
+
+:::question La forme $e_1^*$ change-t-elle si l'on remplace seulement $e_2$ ?
+Oui en général. Dans $\mathbb{R}^2$ muni de la base canonique, $e_1^*(x, y) = x$. Avec la base $(e_1, e_1 + e_2)$, on a $(x, y) = (x - y)e_1 + y(e_1 + e_2)$ : la première forme coordonnée devient $(x, y) \mapsto x - y$. Elle dépend de **toute** la base.
+:::
+
+:::contre-exemple En dimension infinie
+Les formes coordonnées restent libres, mais elles n'engendrent plus $E^*$. La forme « somme de toutes les coordonnées » vaut $1$ sur chaque vecteur de base ; une combinaison linéaire finie des $e_i^*$ est nulle sur presque tous.
+:::`
+      },
+      {
+        title: r`4. Orthogonalité : passer des générateurs aux équations`,
+        content: r`:::definition
+• Pour $F \subset E$ : $F^\perp = \{\varphi \in E^* : \varphi|_F = 0\}$. Ce sont les équations vérifiées par $F$.
+• Pour $G \subset E^*$ : $G^\circ = \{x \in E : \forall \varphi \in G,\ \varphi(x) = 0\}$. Ce sont les solutions du système $G$.
+:::
+
+:::theoreme En dimension finie
+Pour des sous-espaces $F$, $F_1$, $F_2$ de $E$ et $G$ de $E^*$ :
 • $\dim F^\perp = \dim E - \dim F$ et $\dim G^\circ = \dim E - \dim G$ ;
-• $(F^\perp)^\circ = F$ et $(G^\circ)^\perp = G$ : on obtient deux bijections réciproques et décroissantes entre sous-espaces de $E$ et sous-espaces de $E^*$ ;
+• $(F^\perp)^\circ = F$ et $(G^\circ)^\perp = G$ ;
 • $(F_1 + F_2)^\perp = F_1^\perp \cap F_2^\perp$ et $(F_1 \cap F_2)^\perp = F_1^\perp + F_2^\perp$.
-**Intersection d'hyperplans.** Si $\varphi_1, \dots, \varphi_p$ sont des formes linéaires, alors $\dim \bigcap_i \ker \varphi_i = n - \operatorname{rg}(\varphi_1, \dots, \varphi_p)$. C'est $n - p$ **seulement si** les formes sont indépendantes. Un sous-espace de dimension $d$ est donc défini par $n - d$ équations indépendantes, et pas moins.
-**Lemme des formes linéaires.** Soit $\varphi, \varphi_1, \dots, \varphi_p \in E^*$. Alors $\varphi \in \operatorname{Vect}(\varphi_1, \dots, \varphi_p)$ si et seulement si $\bigcap_i \ker \varphi_i \subset \ker \varphi$.
-Ce lemme est vrai en dimension quelconque : $\varphi$ se factorise à travers l'image de $x \mapsto (\varphi_1(x), \dots, \varphi_p(x))$, qui est de dimension finie. Il donne le théorème des extremums liés (hors programme interne) : la différentielle de la fonction est combinaison linéaire des différentielles des contraintes.`
+:::
+
+L'orthogonalité est donc une bijection décroissante entre les sous-espaces de $E$ et ceux de $E^*$.
+
+:::corollaire Intersection d'hyperplans
+Si $\varphi_1, \dots, \varphi_p$ sont des formes linéaires sur $E$, de dimension $n$, alors
+$$\dim \bigcap_i \ker \varphi_i = n - \operatorname{rg}(\varphi_1, \dots, \varphi_p).$$
+Un sous-espace de dimension $d$ est défini par $n - d$ équations indépendantes, et pas moins.
+:::
+
+:::contre-exemple
+Cette dimension vaut $n - p$ **seulement si** les formes sont indépendantes. Dans $\mathbb{R}^3$, les deux équations $x + y = 0$ et $2x + 2y = 0$ définissent un plan, pas une droite.
+:::
+
+:::lemme Lemme des formes linéaires
+Soit $\varphi, \varphi_1, \dots, \varphi_p \in E^*$, avec $E$ de dimension **quelconque**. Alors
+$$\varphi \in \operatorname{Vect}(\varphi_1, \dots, \varphi_p) \iff \bigcap_i \ker \varphi_i \subset \ker \varphi.$$
+:::
+
+:::demonstration
+1. Si $\varphi$ est combinaison des $\varphi_i$, elle s'annule là où ils s'annulent tous.
+2. Réciproquement, soit $\Phi : E \to K^p$, $x \mapsto (\varphi_1(x), \dots, \varphi_p(x))$. Son noyau est $\bigcap_i \ker \varphi_i$, contenu dans $\ker \varphi$.
+3. Donc $\varphi$ se factorise : il existe une forme linéaire $\psi$ sur $\operatorname{Im} \Phi$ telle que $\varphi = \psi \circ \Phi$.
+4. On prolonge $\psi$ à $K^p$. Elle s'écrit $\psi(y) = \sum_i \lambda_i y_i$, d'où $\varphi = \sum_i \lambda_i \varphi_i$.
+:::
+
+:::remarque
+Ce lemme donne le théorème des extremums liés (hors programme de l'interne) : la différentielle de la fonction est combinaison linéaire des différentielles des contraintes.
+:::`
       },
       {
-        title: r`4. Transposition`,
-        content: r`La **transposée** de $u \in \mathcal{L}(E, F)$ est $u^{\mathsf T} \in \mathcal{L}(F^*, E^*)$, $\varphi \mapsto \varphi \circ u$. Si $A$ est la matrice de $u$ dans deux bases, celle de $u^{\mathsf T}$ dans les bases duales est $A^{\mathsf T}$. On a $(v \circ u)^{\mathsf T} = u^{\mathsf T} \circ v^{\mathsf T}$.
-• $\ker u^{\mathsf T} = (\operatorname{Im} u)^\perp$ et $\operatorname{Im} u^{\mathsf T} = (\ker u)^\perp$.
-• $\operatorname{rg} u^{\mathsf T} = \operatorname{rg} u$ : le rang des lignes d'une matrice est égal à celui de ses colonnes.
+        title: r`5. Transposition : ce que disent les lignes`,
+        content: r`:::definition
+La **transposée** de $u \in \mathcal{L}(E, F)$ est $u^{\mathsf T} \in \mathcal{L}(F^*, E^*)$, définie par $u^{\mathsf T}(\varphi) = \varphi \circ u$.
+
+Si $A$ est la matrice de $u$ dans deux bases, celle de $u^{\mathsf T}$ dans les bases duales est $A^{\mathsf T}$. De plus, $(v \circ u)^{\mathsf T} = u^{\mathsf T} \circ v^{\mathsf T}$.
+:::
+
+:::theoreme
+En dimension finie :
+• $\ker u^{\mathsf T} = (\operatorname{Im} u)^\perp$ et $\operatorname{Im} u^{\mathsf T} = (\ker u)^\perp$ ;
+• $\operatorname{rg} u^{\mathsf T} = \operatorname{rg} u$ : les lignes d'une matrice ont le même rang que ses colonnes ;
 • $u$ est injective si et seulement si $u^{\mathsf T}$ est surjective, et inversement.
-• Pour $u \in \mathcal{L}(E)$, un sous-espace $F$ est stable par $u$ si et seulement si $F^\perp$ est stable par $u^{\mathsf T}$. Trouver un hyperplan stable revient donc à trouver un vecteur propre de $u^{\mathsf T}$ : c'est l'étape clé d'une trigonalisation par récurrence.
-**Deux identifications utiles.** Dans un espace euclidien, $x \mapsto \langle x, \cdot \rangle$ est un isomorphisme de $E$ sur $E^*$. Dans $\mathcal{M}_n(K)$, $A \mapsto \big(M \mapsto \operatorname{tr}(AM)\big)$ est un isomorphisme sur le dual.`
+:::
+
+:::demonstration
+1. $\varphi \in \ker u^{\mathsf T}$ signifie $\varphi \circ u = 0$, c'est-à-dire que $\varphi$ s'annule sur $\operatorname{Im} u$ : d'où le premier noyau.
+2. Donc $\operatorname{rg} u^{\mathsf T} = \dim F - \dim(\operatorname{Im} u)^\perp = \dim \operatorname{Im} u = \operatorname{rg} u$.
+3. Une forme $\varphi \circ u$ s'annule sur $\ker u$, donc $\operatorname{Im} u^{\mathsf T} \subset (\ker u)^\perp$. Les deux espaces ont la dimension $\operatorname{rg} u$ : ils sont égaux.
+:::
+
+:::propriete Sous-espaces stables
+Pour $u \in \mathcal{L}(E)$, $F$ est stable par $u$ si et seulement si $F^\perp$ est stable par $u^{\mathsf T}$.
+
+Trouver un hyperplan stable par $u$ revient donc à trouver un vecteur propre de $u^{\mathsf T}$. C'est l'étape clé d'une trigonalisation par récurrence.
+:::
+
+:::exemple
+Soit $A = \begin{pmatrix} 1 & 2 \\ 3 & 0 \end{pmatrix}$. La ligne $\varphi = (1, 1)$ vérifie $\varphi A = (4, 2)$ : elle n'est pas propre. La ligne $(3, 2)$ vérifie $(3, 2)A = (9, 6) = 3\,(3, 2)$. La droite d'équation $3x + 2y = 0$ est donc stable par $A$.
+:::
+
+**Deux identifications utiles.**
+
+• Dans un espace euclidien, $x \mapsto \langle x, \cdot \rangle$ est un isomorphisme de $E$ sur $E^*$.
+• Sur $\mathcal{M}_n(K)$, toute forme linéaire s'écrit $M \mapsto \operatorname{tr}(AM)$ avec une unique matrice $A$ (développement 2).`
       },
       {
-        title: r`5. Déterminant : définition et propriétés`,
-        content: r`Une forme $n$-linéaire $f$ sur $E^n$ est **alternée** si elle est nulle dès que deux arguments sont égaux ; elle est alors antisymétrique (la réciproque est fausse en caractéristique $2$).
-**Théorème.** Si $\dim E = n \geq 1$, l'espace des formes $n$-linéaires alternées sur $E$ est de dimension $1$. Pour toute base $\mathcal{B}$, il existe une unique telle forme, notée $\det_{\mathcal{B}}$, qui vaut $1$ sur $\mathcal{B}$ :
+        title: r`6. Le déterminant : une seule forme, trois objets`,
+        content: r`Une forme $n$-linéaire $f$ sur $E^n$ est **alternée** si elle est nulle dès que deux arguments sont égaux. Elle est alors antisymétrique ; la réciproque est fausse en caractéristique $2$.
+
+:::theoreme
+Si $\dim E = n \geq 1$, l'espace des formes $n$-linéaires alternées sur $E$ est de dimension $1$.
+
+Pour toute base $\mathcal{B}$, il existe une unique telle forme, notée $\det_{\mathcal{B}}$, qui vaut $1$ sur $\mathcal{B}$ :
 $$\det\nolimits_{\mathcal{B}}(x_1, \dots, x_n) = \sum_{\sigma \in \mathfrak{S}_n} \varepsilon(\sigma) \prod_{j=1}^n e_{\sigma(j)}^*(x_j).$$
+:::
+
+:::demonstration
+1. **Au plus une dimension.** On développe $f(x_1, \dots, x_n)$ dans la base. Les termes où un indice se répète sont nuls. Les autres se ramènent à $\varepsilon(\sigma)f(e_1, \dots, e_n)$ par antisymétrie. Donc $f = f(e_1, \dots, e_n)\det_{\mathcal{B}}$.
+2. **La somme n'est pas nulle.** Sur $\mathcal{B}$, seul le terme $\sigma = \mathrm{id}$ subsiste, et il vaut $1$.
+3. **La somme est alternée.** Supposons $x_k = x_l$, avec $k \neq l$, et posons $\tau = (k\ l)$. Les termes associés à $\sigma$ et à $\sigma\tau$ ont le même produit et des signatures opposées. On les regroupe deux à deux : la somme est nulle.
+:::
+
 **Trois objets à distinguer.**
-• Le déterminant d'une **famille** dépend d'une base : $\det_{\mathcal{B}'} = \det_{\mathcal{B}'}(\mathcal{B}) \det_{\mathcal{B}}$.
-• Le déterminant d'un **endomorphisme** $u$ n'en dépend pas : c'est l'unique scalaire tel que $f(u(x_1), \dots, u(x_n)) = \det(u) f(x_1, \dots, x_n)$ pour toute forme $n$-linéaire alternée $f$.
-• Le déterminant d'une **matrice** carrée est celui de ses colonnes dans la base canonique.
-**Propriétés.** $\det(u \circ v) = \det u \det v$ ; $\det(\lambda u) = \lambda^n \det u$ ; $u \in GL(E)$ si et seulement si $\det u \neq 0$ ; $\det A^{\mathsf T} = \det A$. La famille $(x_1, \dots, x_n)$ est une base si et seulement si $\det_{\mathcal{B}}(x_1, \dots, x_n) \neq 0$.
-La même formule définit le déterminant sur un anneau commutatif $R$. Une matrice y est inversible si et seulement si son déterminant est un élément **inversible** de $R$ : $\pm 1$ sur $\mathbb{Z}$.`
+
+| Objet | Dépend d'une base ? | Définition |
+|:---|:---:|:---|
+| Déterminant d'une **famille** | oui | $\det_{\mathcal{B}'} = \det_{\mathcal{B}'}(\mathcal{B})\,\det_{\mathcal{B}}$ |
+| Déterminant d'un **endomorphisme** | non | $f(u(x_1), \dots, u(x_n)) = \det(u)\,f(x_1, \dots, x_n)$ pour toute $f$ alternée |
+| Déterminant d'une **matrice** | non | celui de ses colonnes dans la base canonique |
+
+:::propriete
+• $\det(u \circ v) = \det u\,\det v$, $\quad\det(\lambda u) = \lambda^n \det u$, $\quad\det A^{\mathsf T} = \det A$.
+• $u \in GL(E)$ si et seulement si $\det u \neq 0$.
+• $(x_1, \dots, x_n)$ est une base si et seulement si $\det_{\mathcal{B}}(x_1, \dots, x_n) \neq 0$.
+:::
+
+:::exemple Sur un anneau
+La même formule définit le déterminant sur un anneau commutatif $R$. Une matrice y est inversible si et seulement si son déterminant est **inversible dans $R$**. Dans $\mathcal{M}_2(\mathbb{Z})$, $\begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}$ est inversible (déterminant $1$) ; $\begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix}$ ne l'est pas (déterminant $2$).
+:::`
       },
       {
-        title: r`6. Calculer un déterminant`,
-        content: r`• **Opérations élémentaires** : ajouter à une ligne un multiple d'une **autre** ligne ne change rien ; échanger deux lignes change le signe ; multiplier une ligne par $\lambda$ multiplie le déterminant par $\lambda$. De même pour les colonnes. Le pivot de Gauss coûte environ $\frac{2}{3}n^3$ opérations, contre plus de $n!$ pour le développement complet.
-• **Développement** selon une ligne ou une colonne, à l'aide des cofacteurs. On en tire $A \operatorname{com}(A)^{\mathsf T} = \operatorname{com}(A)^{\mathsf T} A = \det(A) I_n$, identité valable sur tout anneau commutatif.
-• **Formules de Cramer.** Si $A$ est inversible, la solution de $AX = B$ est donnée par $x_j = \dfrac{\det A_j}{\det A}$, où $A_j$ s'obtient en remplaçant la colonne $j$ par $B$. Intérêt théorique (régularité, solutions entières), pas algorithmique.
-• **Blocs.** $\det \begin{pmatrix} A & B \\ 0 & D \end{pmatrix} = \det A \det D$ pour $A$ et $D$ carrées. Si les quatre blocs sont carrés de même taille et si $CD = DC$, alors $\det \begin{pmatrix} A & B \\ C & D \end{pmatrix} = \det(AD - BC)$.
-• **Vandermonde.** $\det(a_i^{j-1})_{1 \leq i, j \leq n} = \prod_{i < j} (a_j - a_i)$.
-• **Différentielle.** Sur $\mathcal{M}_n(\mathbb{R})$, le déterminant est polynomial, et sa différentielle en $A$ est $H \mapsto \operatorname{tr}\big(\operatorname{com}(A)^{\mathsf T} H\big)$.`
+        title: r`7. Calculer un déterminant`,
+        content: r`**Choisir la méthode.**
+
+| Situation | Méthode |
+|:---|:---|
+| Matrice numérique | pivot de Gauss, environ $\frac{2}{3}n^3$ opérations |
+| Une ligne ou une colonne presque nulle | développement par les cofacteurs |
+| Matrice à paramètre $n$, bandes | développement, puis relation de récurrence |
+| Coefficients $a_i^{j-1}$ | formule de Vandermonde |
+| Matrice par blocs | formules par blocs |
+
+:::propriete Opérations élémentaires
+• Ajouter à une ligne un multiple d'une **autre** ligne ne change pas le déterminant.
+• Échanger deux lignes change son signe.
+• Multiplier une ligne par $\lambda$ le multiplie par $\lambda$.
+
+De même pour les colonnes.
+:::
+
+:::theoreme Comatrice
+$A\operatorname{com}(A)^{\mathsf T} = \operatorname{com}(A)^{\mathsf T}A = \det(A)\,I_n$, sur tout anneau commutatif.
+:::
+
+:::corollaire Formules de Cramer
+Si $A$ est inversible, la solution de $AX = B$ est donnée par $x_j = \dfrac{\det A_j}{\det A}$, où $A_j$ s'obtient en remplaçant la colonne $j$ de $A$ par $B$. Leur intérêt est théorique (régularité, solutions entières), pas algorithmique.
+:::
+
+:::propriete Blocs et Vandermonde
+• Si $A$ et $D$ sont carrées, $\det \begin{pmatrix} A & B \\ 0 & D \end{pmatrix} = \det A\,\det D$.
+• Si les quatre blocs sont carrés de même taille **et si $CD = DC$**, alors $\det \begin{pmatrix} A & B \\ C & D \end{pmatrix} = \det(AD - BC)$.
+• $\det(a_i^{j-1})_{1 \leq i, j \leq n} = \prod_{i < j} (a_j - a_i)$.
+:::
+
+:::contre-exemple La commutation est nécessaire
+Avec $A = E_{11}$, $B = E_{21}$, $C = E_{12}$, $D = E_{22}$ dans $\mathcal{M}_2(K)$, la matrice par blocs est celle de la transposition $(2\ 3)$ : son déterminant vaut $-1$. Pourtant $AD - BC = 0 - E_{22}$ est de déterminant nul. Ici, $CD = E_{12}$ et $DC = 0$.
+:::
+
+:::exemple Vandermonde
+Pour $(a_1, a_2, a_3) = (1, 2, 4)$ : $\det = (2 - 1)(4 - 1)(4 - 2) = 6$.
+:::
+
+:::propriete Différentielle
+Sur $\mathcal{M}_n(\mathbb{R})$, le déterminant est polynomial. Sa différentielle en $A$ est $H \mapsto \operatorname{tr}\big(\operatorname{com}(A)^{\mathsf T}H\big)$.
+:::
+
+:::question Pourquoi ne calcule-t-on pas un déterminant de taille $20$ par la formule avec les permutations ?
+La somme a $20! \approx 2{,}4 \times 10^{18}$ termes. À un milliard de termes par seconde, il faudrait plus de $75$ ans. Le pivot demande environ $\frac{2}{3} \times 20^3 \approx 5\,300$ opérations.
+:::`
       },
       {
-        title: r`7. Opérations élémentaires et formes échelonnées`,
-        content: r`On note $E_{ij}$ les matrices élémentaires et, pour $i \neq j$ et $\lambda \in K$, $T_{ij}(\lambda) = I_n + \lambda E_{ij}$ ; pour $\mu \in K^*$, $D_i(\mu)$ est la matrice diagonale dont le seul coefficient éventuellement différent de $1$ est le $i$-ième, égal à $\mu$.
-• Multiplier **à gauche** agit sur les **lignes** : $T_{ij}(\lambda)A$ s'obtient par $L_i \leftarrow L_i + \lambda L_j$.
-• Multiplier **à droite** agit sur les **colonnes** : $AT_{ij}(\lambda)$ s'obtient par $C_j \leftarrow C_j + \lambda C_i$.
-**Définition.** $R \in \mathcal{M}_{p,q}(K)$ est **échelonnée réduite** s'il existe $r \geq 0$ et des indices $j_1 < \dots < j_r$ tels que : les lignes d'indice supérieur à $r$ sont nulles ; pour $i \leq r$, le premier coefficient non nul de la ligne $i$ est en colonne $j_i$ ; la colonne $j_i$ est le $i$-ième vecteur de la base canonique.
-**Théorème.** Toute matrice $A$ s'écrit $A = PR$ avec $P$ inversible et $R$ échelonnée réduite ; $R$ est unique.
-**Ce que l'on lit.** Les opérations sur les lignes conservent le noyau et l'espace engendré par les lignes ; elles conservent aussi les relations de dépendance entre les colonnes, mais **pas** l'image. Le rang est le nombre de pivots ; les colonnes de $A$ (et non de $R$) d'indices $j_1, \dots, j_r$ forment une base de $\operatorname{Im} A$.
-**Applications.** Résolution de $AX = B$ (compatible si et seulement si $\operatorname{rg}(A \mid B) = \operatorname{rg} A$), inverse par réduction de $(A \mid I_n)$, équations d'un sous-espace donné par des générateurs, base d'un sous-espace donné par des équations.`
+        title: r`8. Opérations sur les lignes et forme échelonnée réduite`,
+        content: r`On note $E_{ij}$ les matrices élémentaires. Pour $i \neq j$ et $\lambda \in K$, $T_{ij}(\lambda) = I_n + \lambda E_{ij}$. Pour $\mu \in K^*$, $D_i(\mu)$ est la matrice diagonale dont les coefficients valent $1$, sauf le $i$-ième, égal à $\mu$.
+
+:::propriete À gauche les lignes, à droite les colonnes
+• $T_{ij}(\lambda)A$ s'obtient par $L_i \leftarrow L_i + \lambda L_j$.
+• $AT_{ij}(\lambda)$ s'obtient par $C_j \leftarrow C_j + \lambda C_i$.
+:::
+
+:::definition Forme échelonnée réduite
+$R \in \mathcal{M}_{p,q}(K)$ est **échelonnée réduite** s'il existe $r \geq 0$ et des indices $j_1 < \dots < j_r$ tels que :
+• les lignes d'indice supérieur à $r$ sont nulles ;
+• pour $i \leq r$, le premier coefficient non nul de la ligne $i$ est en colonne $j_i$ ;
+• la colonne $j_i$ est le $i$-ième vecteur de la base canonique.
+:::
+
+:::theoreme
+Toute matrice $A$ s'écrit $A = PR$ avec $P$ inversible et $R$ échelonnée réduite. La matrice $R$ est unique.
+:::
+
+:::exemple
+$A = \begin{pmatrix} 1 & 2 & 1 \\ 2 & 4 & 3 \end{pmatrix}$. On effectue $L_2 \leftarrow L_2 - 2L_1$, puis $L_1 \leftarrow L_1 - L_2$ : $R = \begin{pmatrix} 1 & 2 & 0 \\ 0 & 0 & 1 \end{pmatrix}$. Les pivots sont en colonnes $1$ et $3$.
+:::
+
+**Ce que l'on lit sur $R$.**
+
+| Objet | Où le lire |
+|:---|:---|
+| Rang | nombre de pivots |
+| Noyau de $A$ | noyau de $R$ : il est conservé |
+| Espace engendré par les lignes de $A$ | lignes non nulles de $R$ : il est conservé |
+| Base de l'image de $A$ | colonnes de $A$ (**pas de $R$**) d'indices $j_1, \dots, j_r$ |
+
+Les opérations sur les lignes conservent les relations de dépendance entre les colonnes, mais **pas** l'image.
+
+**Applications.**
+
+• Résoudre $AX = B$ : le système est compatible si et seulement si $\operatorname{rg}(A \mid B) = \operatorname{rg} A$.
+• Inverser $A$ en réduisant $(A \mid I_n)$.
+• Trouver les équations d'un sous-espace donné par des générateurs, ou une base d'un sous-espace donné par des équations.`
       },
       {
-        title: r`8. Transvections et dilatations`,
-        content: r`Soit $E$ de dimension $n \geq 1$, $H$ un hyperplan de $E$ et $u \in GL(E)$, $u \neq \mathrm{id}$, fixant tous les points de $H$. Écrivons $H = \ker f$ ; alors $u = \mathrm{id} + f(\cdot)a$ pour un unique $a \neq 0$, et $\det u = 1 + f(a)$.
-• Si $\det u = \lambda \neq 1$, $u$ est une **dilatation** de rapport $\lambda$ : elle est diagonalisable, de matrice $\operatorname{diag}(1, \dots, 1, \lambda)$ dans une base adaptée.
-• Si $\det u = 1$, c'est-à-dire $f(a) = 0$, $u$ est une **transvection** : elle n'est pas diagonalisable, $(u - \mathrm{id})^2 = 0$ et $\operatorname{Im}(u - \mathrm{id}) \subset H$.
-**Conjugaison.** Pour $g \in GL(E)$, $g \circ (\mathrm{id} + f(\cdot)a) \circ g^{-1} = \mathrm{id} + (f \circ g^{-1})(\cdot)\, g(a)$. Les transvections sont donc toutes conjuguées dans $GL(E)$, et même dans $SL(E)$ si $n \geq 3$. Dans $SL_2(K)$, $T_{12}(\lambda)$ et $T_{12}(\mu)$ sont conjuguées si et seulement si $\lambda / \mu$ est un carré.
-**Théorème.** Les transvections engendrent $SL(E)$ ; les transvections et les dilatations engendrent $GL(E)$.
-En caractéristique $p$, une transvection est d'ordre $p$ ; en caractéristique nulle, elle est d'ordre infini.`
+        title: r`9. Transvections et dilatations`,
+        content: r`Quels sont les endomorphismes inversibles les plus simples ? Ceux qui fixent tout un hyperplan.
+
+Soit $H = \ker f$ un hyperplan de $E$, et $u \in GL(E)$, $u \neq \mathrm{id}$, fixant tous les points de $H$. Alors $u = \mathrm{id} + f(\cdot)a$ pour un unique $a \neq 0$, et $\det u = 1 + f(a)$.
+
+:::definition
+• Si $\det u = \lambda \neq 1$, $u$ est une **dilatation** de rapport $\lambda$. Elle est diagonalisable, de matrice $\operatorname{diag}(1, \dots, 1, \lambda)$ dans une base adaptée.
+• Si $\det u = 1$, c'est-à-dire si $f(a) = 0$, $u$ est une **transvection**. Elle n'est pas diagonalisable : $(u - \mathrm{id})^2 = 0$ et $\operatorname{Im}(u - \mathrm{id}) \subset H$.
+:::
+
+:::exemple
+$\begin{pmatrix} 3 & 4 \\ -1 & -1 \end{pmatrix}$ a pour déterminant $1$ et pour trace $2$. On a $A - I_2 = \begin{pmatrix} 2 & 4 \\ -1 & -2 \end{pmatrix}$, de rang $1$ et de carré nul : c'est une transvection, de droite fixe $x + 2y = 0$.
+:::
+
+:::theoreme Générateurs
+Les transvections engendrent $SL(E)$. Les transvections et les dilatations engendrent $GL(E)$ (développement 1).
+:::
+
+:::propriete Conjugaison
+Pour $g \in GL(E)$ : $g \circ (\mathrm{id} + f(\cdot)a) \circ g^{-1} = \mathrm{id} + (f \circ g^{-1})(\cdot)\,g(a)$.
+• Les transvections sont toutes conjuguées dans $GL(E)$, et même dans $SL(E)$ si $n \geq 3$.
+• Dans $SL_2(K)$, $T_{12}(\lambda)$ et $T_{12}(\mu)$ sont conjuguées si et seulement si $\lambda/\mu$ est un carré.
+:::
+
+:::remarque
+En caractéristique $p$, une transvection est d'ordre $p$. En caractéristique nulle, elle est d'ordre infini.
+:::`
       },
       {
-        title: r`9. Le groupe linéaire`,
-        content: r`• **Centre.** Le centre de $GL(E)$ est formé des homothéties de rapport non nul. Celui de $SL(E)$ est formé des homothéties de rapport $\lambda$ tel que $\lambda^n = 1$.
-• **Quotient.** $SL(E) = \ker(\det)$ est distingué et $GL(E)/SL(E) \simeq K^*$.
-• **Groupe dérivé.** $D(GL_n(K)) = SL_n(K)$, sauf si $n = 2$ et $K = \mathbb{F}_2$. Hors de ce cas, tout morphisme de $GL_n(K)$ dans un groupe **abélien** se factorise par le déterminant.
-• **Corps finis.** $|GL_n(\mathbb{F}_q)| = \prod_{i=0}^{n-1} (q^n - q^i)$ : c'est le nombre de bases de $\mathbb{F}_q^n$. De plus $|SL_n(\mathbb{F}_q)| = |GL_n(\mathbb{F}_q)|/(q-1)$.
-• **Sous-groupes comme stabilisateurs.** Le stabilisateur du drapeau canonique est le groupe des matrices triangulaires supérieures inversibles ; celui d'une décomposition $E = F \oplus G$ est $GL(F) \times GL(G)$ ; celui d'un produit scalaire est le groupe orthogonal ; celui de $\det_{\mathcal{B}}$ est $SL(E)$.
-• **Permutations.** $\sigma \mapsto P_\sigma$, avec $P_\sigma e_j = e_{\sigma(j)}$, est un morphisme injectif de $\mathfrak{S}_n$ dans $GL_n(K)$, et $\det P_\sigma = \varepsilon(\sigma)$. Avec le théorème de Cayley, tout groupe fini est isomorphe à un sous-groupe d'un $GL_n(K)$.
-• **Topologie.** Pour $K = \mathbb{R}$ ou $\mathbb{C}$, $GL_n(K)$ est un ouvert dense de $\mathcal{M}_n(K)$. $GL_n(\mathbb{C})$, $SL_n(\mathbb{R})$ et $SL_n(\mathbb{C})$ sont connexes par arcs ; $GL_n(\mathbb{R})$ a deux composantes connexes, selon le signe du déterminant.`
+        title: r`10. Le groupe linéaire et ses sous-groupes`,
+        content: r`:::propriete Centre et quotient
+• Le centre de $GL(E)$ est formé des homothéties de rapport non nul. Celui de $SL(E)$ est formé des homothéties de rapport $\lambda$ tel que $\lambda^n = 1$.
+• $SL(E) = \ker(\det)$ est distingué, et $GL(E)/SL(E) \simeq K^*$.
+:::
+
+:::theoreme Groupe dérivé
+$D(GL_n(K)) = SL_n(K)$, sauf si $n = 2$ et $K = \mathbb{F}_2$.
+
+Hors de ce cas, tout morphisme de $GL_n(K)$ dans un groupe **abélien** se factorise par le déterminant.
+:::
+
+:::demonstration si $K$ a au moins trois éléments et $n \geq 2$
+1. Un commutateur est de déterminant $1$, donc $D(GL_n(K)) \subset SL_n(K)$.
+2. Soit $\mu \in K \setminus \{0, 1\}$. On a $D_i(\mu)\,T_{ij}(\lambda)\,D_i(\mu)^{-1} = T_{ij}(\mu\lambda)$.
+3. Donc le commutateur $D_i(\mu)\,T_{ij}(\lambda)\,D_i(\mu)^{-1}\,T_{ij}(\lambda)^{-1}$ est égal à $T_{ij}\big((\mu - 1)\lambda\big)$.
+4. Quand $\lambda$ décrit $K$, $(\mu - 1)\lambda$ aussi : toutes les matrices $T_{ij}$ sont des commutateurs. Or elles engendrent $SL_n(K)$.
+:::
+
+:::propriete Sur un corps fini
+$$|GL_n(\mathbb{F}_q)| = \prod_{i=0}^{n-1}(q^n - q^i), \qquad |SL_n(\mathbb{F}_q)| = \frac{|GL_n(\mathbb{F}_q)|}{q - 1}.$$
+La première formule compte les bases de $\mathbb{F}_q^n$ : la $(i+1)$-ième colonne évite les $q^i$ combinaisons des précédentes.
+:::
+
+:::exemple
+$|GL_2(\mathbb{F}_3)| = (9 - 1)(9 - 3) = 48$ et $|SL_2(\mathbb{F}_3)| = 24$.
+:::
+
+**Des sous-groupes vus comme stabilisateurs.**
+
+| Objet stabilisé | Sous-groupe |
+|:---|:---|
+| Drapeau canonique | matrices triangulaires supérieures inversibles |
+| Décomposition $E = F \oplus G$ | $GL(F) \times GL(G)$ |
+| Produit scalaire | groupe orthogonal |
+| $\det_{\mathcal{B}}$ | $SL(E)$ |
+
+:::propriete Matrices de permutation
+L'application $\sigma \mapsto P_\sigma$, avec $P_\sigma e_j = e_{\sigma(j)}$, est un morphisme injectif de $\mathfrak{S}_n$ dans $GL_n(K)$, et $\det P_\sigma = \varepsilon(\sigma)$. Avec le théorème de Cayley, tout groupe fini est isomorphe à un sous-groupe d'un $GL_n(K)$.
+:::
+
+:::propriete Topologie
+Soit $K = \mathbb{R}$ ou $\mathbb{C}$.
+• $GL_n(K)$ est un ouvert dense de $\mathcal{M}_n(K)$.
+• $GL_n(\mathbb{C})$, $SL_n(\mathbb{R})$ et $SL_n(\mathbb{C})$ sont connexes par arcs.
+• $GL_n(\mathbb{R})$ a deux composantes connexes, selon le signe du déterminant.
+:::
+
+:::question Pourquoi $GL_n(\mathbb{R})$ est-il dense dans $\mathcal{M}_n(\mathbb{R})$ ?
+Soit $A$ une matrice quelconque. Elle n'a qu'un nombre fini de valeurs propres, donc $A - \frac{1}{k}I_n$ est inversible dès que $k$ est assez grand. Cette suite tend vers $A$.
+:::`
       },
       {
-        title: r`10. Déterminant et géométrie`,
-        content: r`• **Orientation.** Deux bases d'un $\mathbb{R}$-espace vectoriel ont la même orientation si le déterminant de passage est strictement positif : il y a exactement deux classes.
-• **Volume.** Dans un espace euclidien orienté de dimension $n$, $\det_{\mathcal{B}}$ est la même forme pour toutes les bases orthonormées directes $\mathcal{B}$ : c'est le produit mixte, dont la valeur absolue est le volume du parallélépipède construit sur la famille. Un endomorphisme $u$ multiplie les volumes par $|\det u|$.
-• **Déterminant de Gram.** Pour $x_1, \dots, x_p$ dans un espace euclidien, $G(x_1, \dots, x_p) = \det(\langle x_i, x_j \rangle)$ est positif ou nul, et nul si et seulement si la famille est liée. Si $(x_1, \dots, x_p)$ est une base de $F$, alors
+        title: r`11. Déterminant et géométrie`,
+        content: r`<svg class="geo-svg-figure" viewBox="0 0 330 210" width="330" height="210" style="width:100%; max-width:330px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Parallélogramme construit sur u de coordonnées (3 ; 1) et v de coordonnées (1 ; 2), à partir de l'origine. Son quatrième sommet est (4 ; 3). Son aire vaut 5, valeur du déterminant de u et v." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ag01-b" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="var(--fig-bleu, #2563eb)"/></marker><marker id="ag01-r" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="var(--fig-rouge, #dc2626)"/></marker></defs><g stroke="var(--text-muted, #64748b)" stroke-width="1"><line x1="20" y1="180" x2="310" y2="180"/><line x1="40" y1="200" x2="40" y2="15"/></g><polygon points="40,180 190,130 240,30 90,80" fill="var(--fig-bleu, #2563eb)" fill-opacity="0.13" stroke="var(--text-muted, #64748b)" stroke-dasharray="4 4"/><line x1="40" y1="180" x2="190" y2="130" stroke="var(--fig-bleu, #2563eb)" stroke-width="2.5" marker-end="url(#ag01-b)"/><line x1="40" y1="180" x2="90" y2="80" stroke="var(--fig-rouge, #dc2626)" stroke-width="2.5" marker-end="url(#ag01-r)"/><g font-family="system-ui, sans-serif" font-size="15" font-weight="700"><text x="198" y="146" fill="var(--fig-bleu, #2563eb)">u (3 ; 1)</text><text x="34" y="66" fill="var(--fig-rouge, #dc2626)">v (1 ; 2)</text><text x="112" y="112" fill="var(--text-main, #0f172a)">aire 5</text></g></svg>
+
+:::definition Orientation
+Deux bases d'un $\mathbb{R}$-espace vectoriel ont la même orientation si le déterminant de passage est strictement positif. Il y a exactement deux classes.
+:::
+
+:::propriete Volume et produit mixte
+Dans un espace euclidien orienté de dimension $n$, $\det_{\mathcal{B}}$ est la même forme pour toutes les bases orthonormées directes $\mathcal{B}$ : c'est le **produit mixte**. Sa valeur absolue est le volume du parallélépipède construit sur la famille.
+
+Un endomorphisme $u$ multiplie les volumes par $|\det u|$.
+:::
+
+:::exemple Sur la figure
+$\det(u, v) = 3 \times 2 - 1 \times 1 = 5$ : l'aire du parallélogramme vaut $5$, et $(u, v)$ est directe.
+:::
+
+:::theoreme Déterminant de Gram
+Dans un espace euclidien, $G(x_1, \dots, x_p) = \det(\langle x_i, x_j \rangle)$ est positif ou nul. Il est nul si et seulement si la famille est liée.
+
+Si $(x_1, \dots, x_p)$ est une base de $F$, alors
 $$d(x, F)^2 = \frac{G(x_1, \dots, x_p, x)}{G(x_1, \dots, x_p)}.$$
-• **Inégalité d'Hadamard.** Pour $A \in \mathcal{M}_n(\mathbb{R})$ de colonnes $C_1, \dots, C_n$, $|\det A| \leq \|C_1\| \cdots \|C_n\|$, avec égalité si et seulement si les colonnes sont deux à deux orthogonales ou l'une d'elles est nulle.
-• **Alignement.** Dans le plan, trois points $M_i(x_i, y_i)$ sont alignés si et seulement si le déterminant de lignes $(1, x_i, y_i)$ est nul ; sa valeur absolue est le double de l'aire du triangle.`
+:::
+
+:::theoreme Inégalité d'Hadamard
+Si $A \in \mathcal{M}_n(\mathbb{R})$ a pour colonnes $C_1, \dots, C_n$, alors $|\det A| \leq \|C_1\| \cdots \|C_n\|$. Il y a égalité si et seulement si les colonnes sont deux à deux orthogonales ou l'une d'elles est nulle.
+:::
+
+:::propriete Alignement
+Dans le plan, trois points $M_i(x_i, y_i)$ sont alignés si et seulement si le déterminant de lignes $(1, x_i, y_i)$ est nul. Sa valeur absolue est le double de l'aire du triangle.
+:::`
       }
     ],
     methods: [
       {
-        title: r`Trouver des équations d'un sous-espace donné par des générateurs`,
+        title: r`Méthode : Trouver des équations d'un sous-espace donné par des générateurs`,
         example: r`$F$ est le sous-espace de $\mathbb{R}^4$ engendré par $(1, 1, 2, 0)$, $(1, 2, 1, 1)$ et $(2, 1, 5, -1)$.`,
         steps: [
           r`**1. Traduire par dualité.** Une forme $ax + by + cz + dt$ appartient à $F^\perp$ si et seulement si elle s'annule sur les générateurs : $a + b + 2c = 0$, $a + 2b + c + d = 0$ et $2a + b + 5c - d = 0$.`,
@@ -133,7 +473,7 @@ $$d(x, F)^2 = \frac{G(x_1, \dots, x_p, x)}{G(x_1, \dots, x_p)}.$$
         ]
       },
       {
-        title: r`Déterminer une base antéduale et s'en servir`,
+        title: r`Méthode : Déterminer une base antéduale et s'en servir`,
         example: r`Sur $E = \mathbb{R}_2[X]$, les formes $\varphi_0(P) = P(0)$, $\varphi_1(P) = P(1)$ et $\varphi_2(P) = P'(1)$.`,
         steps: [
           r`**1. Vérifier que c'est une base de $E^*$.** Il suffit que $\bigcap_i \ker \varphi_i = \{0\}$, car $\dim E^* = 3$. Un polynôme de degré au plus $2$ nul en $0$ et admettant $1$ pour racine double est nul.`,
@@ -144,7 +484,7 @@ $$d(x, F)^2 = \frac{G(x_1, \dots, x_p, x)}{G(x_1, \dots, x_p)}.$$
         ]
       },
       {
-        title: r`Écrire une matrice de $SL_n(K)$ comme produit de transvections`,
+        title: r`Méthode : Écrire une matrice de $SL_n(K)$ comme produit de transvections`,
         example: r`$A = \begin{pmatrix} 2 & 3 \\ 3 & 5 \end{pmatrix}$, de déterminant $10 - 9 = 1$.`,
         steps: [
           r`**1. Faire apparaître un $1$ en haut à gauche**, sans multiplier de ligne (ce serait une dilatation). $L_2 \leftarrow L_2 - L_1$ donne $\begin{pmatrix} 2 & 3 \\ 1 & 2 \end{pmatrix}$, puis $L_1 \leftarrow L_1 - L_2$ donne $\begin{pmatrix} 1 & 1 \\ 1 & 2 \end{pmatrix}$.`,
@@ -163,11 +503,15 @@ $$d(x, F)^2 = \frac{G(x_1, \dots, x_p, x)}{G(x_1, \dots, x_p)}.$$
 **1.** Toute matrice $A \in GL_n(K)$ s'écrit $A = T\,D_n(\det A)\,T'$, où $T$ et $T'$ sont des produits de matrices de transvection $T_{ij}(\lambda)$ et $D_n(\delta) = \operatorname{diag}(1, \dots, 1, \delta)$. En particulier, les matrices de transvection engendrent $SL_n(K)$.
 **2.** Pour $K = \mathbb{R}$ ou $\mathbb{C}$, $SL_n(K)$ est connexe par arcs.
 **3.** $GL_n(\mathbb{R})$ a exactement deux composantes connexes : les matrices de déterminant strictement positif et celles de déterminant strictement négatif.`,
-        proof: r`Un produit vide de transvections vaut $I_n$. Rappelons que $T_{ij}(\lambda)$ est inversible, d'inverse $T_{ij}(-\lambda)$, et que son déterminant vaut $1$. Multiplier $A$ à gauche par $T_{ij}(\lambda)$ effectue $L_i \leftarrow L_i + \lambda L_j$ ; à droite, $C_j \leftarrow C_j + \lambda C_i$.
+        proof: r`:::idee
+Le pivot de Gauss sans jamais multiplier une ligne ramène toute matrice inversible à $\operatorname{diag}(1, \dots, 1, \det A)$. On déforme ensuite chaque transvection vers l'identité, en faisant tendre son coefficient vers $0$.
+:::
 
-**1.** Montrons par récurrence sur $n$ qu'on peut passer de $A$ à $D_n(\det A)$ par de telles opérations sur les lignes et les colonnes. Pour $n = 1$, il n'y a rien à faire. Soit $n \geq 2$ et $A = (a_{ij}) \in GL_n(K)$.
+Un produit vide de transvections vaut $I_n$. Rappelons que $T_{ij}(\lambda)$ est inversible, d'inverse $T_{ij}(-\lambda)$, et que son déterminant vaut $1$. Multiplier $A$ à gauche par $T_{ij}(\lambda)$ effectue $L_i \leftarrow L_i + \lambda L_j$ ; à droite, $C_j \leftarrow C_j + \lambda C_i$.
 
-*Obtenir $a_{11} = 1$.* La première colonne de $A$ n'est pas nulle.
+**Étape 1 : réduire $A$ à $D_n(\det A)$ (point 1).** Montrons par récurrence sur $n$ qu'on peut passer de $A$ à $D_n(\det A)$ par de telles opérations sur les lignes et les colonnes. Pour $n = 1$, il n'y a rien à faire. Soit $n \geq 2$ et $A = (a_{ij}) \in GL_n(K)$.
+
+*Obtenir $a_{11} = 1$.* La première colonne de $A$ n'est pas nulle, **car $A$ est inversible**.
 • S'il existe $i \geq 2$ tel que $a_{i1} \neq 0$, l'opération $L_1 \leftarrow L_1 + \frac{1 - a_{11}}{a_{i1}} L_i$ remplace $a_{11}$ par $1$.
 • Sinon, $a_{11} \neq 0$ et $a_{21} = 0$. L'opération $L_2 \leftarrow L_2 + L_1$ ramène au cas précédent.
 
@@ -177,13 +521,13 @@ $$d(x, F)^2 = \frac{G(x_1, \dots, x_p, x)}{G(x_1, \dots, x_p)}.$$
 
 Il existe donc $S$ et $S'$, produits de transvections, telles que $SAS' = D_n(\det A)$, d'où $A = S^{-1}D_n(\det A)S'^{-1}$, et $S^{-1}$, $S'^{-1}$ sont encore des produits de transvections. Si $\det A = 1$, alors $D_n(1) = I_n$ et $A$ est un produit de transvections. Réciproquement, un tel produit est de déterminant $1$.
 
-**2.** Soit $A \in SL_n(K)$, écrite $A = T_{i_1 j_1}(\lambda_1) \cdots T_{i_m j_m}(\lambda_m)$. L'application
+**Étape 2 : relier toute matrice de $SL_n(K)$ à $I_n$ (point 2).** Soit $A \in SL_n(K)$, écrite $A = T_{i_1 j_1}(\lambda_1) \cdots T_{i_m j_m}(\lambda_m)$. L'application
 $$\gamma : [0 ; 1] \to SL_n(K), \qquad t \mapsto T_{i_1 j_1}(t\lambda_1) \cdots T_{i_m j_m}(t\lambda_m)$$
 est continue, car ses coefficients sont polynomiaux en $t$. Elle joint $I_n$ à $A$. Donc $SL_n(K)$ est connexe par arcs.
 
-**3.** L'application $\det : GL_n(\mathbb{R}) \to \mathbb{R}^*$ est continue et surjective, et $\mathbb{R}^*$ n'est pas connexe. Les ensembles $GL_n^+$ et $GL_n^-$, images réciproques de $]0 ; +\infty[$ et de $]-\infty ; 0[$, sont des ouverts disjoints non vides qui recouvrent $GL_n(\mathbb{R})$. Il suffit de montrer que chacun est connexe par arcs.
+**Étape 3 : au moins deux composantes.** L'application $\det : GL_n(\mathbb{R}) \to \mathbb{R}^*$ est continue et surjective, et $\mathbb{R}^*$ n'est pas connexe. Les ensembles $GL_n^+$ et $GL_n^-$, images réciproques de $]0 ; +\infty[$ et de $]-\infty ; 0[$, sont des ouverts disjoints non vides qui recouvrent $GL_n(\mathbb{R})$. Il suffit de montrer que chacun est connexe par arcs.
 
-Soit $A \in GL_n(\mathbb{R})$ et $\delta = \det A$. Écrivons $A = T D_n(\delta) T'$, avec $T, T' \in SL_n(\mathbb{R})$. D'après le point 2, il existe des chemins continus $\gamma$ et $\gamma'$ de $SL_n(\mathbb{R})$ joignant $T$ et $T'$ à $I_n$. Notons $s = \pm 1$ le signe de $\delta$. Alors
+**Étape 4 : chacun des deux ouverts est connexe par arcs.** Soit $A \in GL_n(\mathbb{R})$ et $\delta = \det A$. Écrivons $A = T D_n(\delta) T'$, avec $T, T' \in SL_n(\mathbb{R})$. D'après le point 2, il existe des chemins continus $\gamma$ et $\gamma'$ de $SL_n(\mathbb{R})$ joignant $T$ et $T'$ à $I_n$. Notons $s = \pm 1$ le signe de $\delta$. Alors
 $$t \mapsto \gamma(t)\, D_n\big((1-t)\delta + ts\big)\, \gamma'(t)$$
 est un chemin continu de $A$ à $D_n(s)$. Son déterminant $(1 - t)\delta + ts$ a constamment le signe de $\delta$ : le chemin reste dans $GL_n^+$ si $\delta > 0$, dans $GL_n^-$ si $\delta < 0$. Ainsi, tout élément de $GL_n^+$ est relié à $I_n$ et tout élément de $GL_n^-$ est relié à $D_n(-1)$. $\blacksquare$`,
         tips: [
@@ -200,17 +544,25 @@ est un chemin continu de $A$ à $D_n(s)$. Son déterminant $(1 - t)\delta + ts$ 
 **2.** Si $n \geq 2$, tout hyperplan de $\mathcal{M}_n(K)$ contient une matrice inversible.
 **3.** Une forme linéaire $f$ sur $\mathcal{M}_n(K)$ vérifie $f(XY) = f(YX)$ pour toutes $X, Y$ si et seulement si elle est proportionnelle à la trace.
 **4.** Le sous-espace engendré par les commutateurs $XY - YX$ est l'hyperplan des matrices de trace nulle.`,
-        proof: r`**1.** L'application est linéaire entre deux espaces de même dimension $n^2$ : il suffit de montrer qu'elle est injective. Soit $A = (a_{ij})$ telle que $f_A = 0$. Pour tous $i, j$, la matrice $AE_{ij}$ a pour seule colonne éventuellement non nulle la $j$-ième, égale à la $i$-ième colonne de $A$. Donc $0 = f_A(E_{ij}) = \operatorname{tr}(AE_{ij}) = a_{ji}$, et $A = 0$.
+        proof: r`:::idee
+Toute forme linéaire sur $\mathcal{M}_n(K)$ s'écrit $M \mapsto \operatorname{tr}(AM)$. Chaque question sur une forme ou un hyperplan devient alors une question sur la matrice $A$, que l'on simplifie par équivalence.
+:::
 
-**2.** Soit $\mathcal{H}$ un hyperplan de $\mathcal{M}_n(K)$. D'après le point 1, il existe $A \neq 0$ telle que $\mathcal{H} = \ker f_A$. Soit $r \geq 1$ le rang de $A$. Il existe $P, Q \in GL_n(K)$ telles que $A = PJ_rQ$, avec $J_r = \begin{pmatrix} I_r & 0 \\ 0 & 0 \end{pmatrix}$. Pour toute matrice $M$,
+**Étape 1 : l'isomorphisme (point 1).** L'application est linéaire entre deux espaces de même dimension $n^2$ : il suffit de montrer qu'elle est injective. Soit $A = (a_{ij})$ telle que $f_A = 0$. Pour tous $i, j$, la matrice $AE_{ij}$ a pour seule colonne éventuellement non nulle la $j$-ième, égale à la $i$-ième colonne de $A$. Donc $0 = f_A(E_{ij}) = \operatorname{tr}(AE_{ij}) = a_{ji}$, et $A = 0$.
+
+**Étape 2 : trouver une matrice inversible dans un hyperplan (point 2).** Soit $\mathcal{H}$ un hyperplan de $\mathcal{M}_n(K)$. D'après le point 1, il existe $A \neq 0$ telle que $\mathcal{H} = \ker f_A$. Soit $r \geq 1$ le rang de $A$. Il existe $P, Q \in GL_n(K)$ telles que $A = PJ_rQ$, avec $J_r = \begin{pmatrix} I_r & 0 \\ 0 & 0 \end{pmatrix}$. Pour toute matrice $M$,
 $$f_A(M) = \operatorname{tr}(PJ_rQM) = \operatorname{tr}(J_r\,QMP).$$
-Il suffit donc de trouver $N$ inversible telle que $\operatorname{tr}(J_rN) = 0$, puis de poser $M = Q^{-1}NP^{-1}$. Prenons pour $N$ la matrice de la permutation circulaire $e_1 \mapsto e_2 \mapsto \dots \mapsto e_n \mapsto e_1$. Elle est inversible et, comme $n \geq 2$, ses coefficients diagonaux sont nuls. Or $\operatorname{tr}(J_rN)$ est la somme des $r$ premiers coefficients diagonaux de $N$ : elle est nulle. Donc $M$ est inversible et appartient à $\mathcal{H}$.
+Il suffit donc de trouver $N$ inversible telle que $\operatorname{tr}(J_rN) = 0$, puis de poser $M = Q^{-1}NP^{-1}$.
 
-**3.** La trace vérifie $\operatorname{tr}(XY) = \operatorname{tr}(YX)$, donc ses multiples conviennent. Réciproquement, soit $f = f_A$ telle que $f(XY) = f(YX)$ pour toutes $X, Y$. Alors
+Prenons pour $N$ la matrice de la permutation circulaire $e_1 \mapsto e_2 \mapsto \dots \mapsto e_n \mapsto e_1$. Elle est inversible et, **comme $n \geq 2$**, ses coefficients diagonaux sont nuls. Or $\operatorname{tr}(J_rN)$ est la somme des $r$ premiers coefficients diagonaux de $N$ : elle est nulle. Donc $M$ est inversible et appartient à $\mathcal{H}$.
+
+**Étape 3 : les formes qui ignorent l'ordre du produit (point 3).** La trace vérifie $\operatorname{tr}(XY) = \operatorname{tr}(YX)$, donc ses multiples conviennent. Réciproquement, soit $f = f_A$ telle que $f(XY) = f(YX)$ pour toutes $X, Y$. Alors
 $$\operatorname{tr}(AXY) = \operatorname{tr}(AYX) = \operatorname{tr}(XAY), \qquad \text{donc} \qquad f_{AX - XA}(Y) = 0 \text{ pour toute } Y.$$
-Par injectivité, $AX = XA$ pour toute $X \in \mathcal{M}_n(K)$. Appliquons cela à $X = E_{ij}$ : la matrice $AE_{ij}$ a pour $j$-ième colonne la $i$-ième colonne de $A$, et la matrice $E_{ij}A$ a pour $i$-ième ligne la $j$-ième ligne de $A$, les autres coefficients étant nuls. En comparant les coefficients d'indices $(k, j)$ avec $k \neq i$, on obtient $a_{ki} = 0$ ; en comparant ceux d'indices $(i, j)$, on obtient $a_{ii} = a_{jj}$. Donc $A = \lambda I_n$ et $f = \lambda \operatorname{tr}$.
+Par injectivité, $AX = XA$ pour toute $X \in \mathcal{M}_n(K)$.
 
-**4.** Soit $\mathcal{C}$ le sous-espace engendré par les commutateurs. Une forme linéaire $f$ appartient à $\mathcal{C}^\perp$ si et seulement si $f(XY) = f(YX)$ pour toutes $X, Y$. D'après le point 3, $\mathcal{C}^\perp = K \operatorname{tr}$, qui est de dimension $1$ car la trace n'est pas nulle ($\operatorname{tr} E_{11} = 1$). Par dualité en dimension finie,
+Appliquons cela à $X = E_{ij}$ : la matrice $AE_{ij}$ a pour $j$-ième colonne la $i$-ième colonne de $A$, et la matrice $E_{ij}A$ a pour $i$-ième ligne la $j$-ième ligne de $A$, les autres coefficients étant nuls. En comparant les coefficients d'indices $(k, j)$ avec $k \neq i$, on obtient $a_{ki} = 0$ ; en comparant ceux d'indices $(i, j)$, on obtient $a_{ii} = a_{jj}$. Donc $A = \lambda I_n$ et $f = \lambda \operatorname{tr}$.
+
+**Étape 4 : conclure par dualité (point 4).** Soit $\mathcal{C}$ le sous-espace engendré par les commutateurs. Une forme linéaire $f$ appartient à $\mathcal{C}^\perp$ si et seulement si $f(XY) = f(YX)$ pour toutes $X, Y$. D'après le point 3, $\mathcal{C}^\perp = K \operatorname{tr}$, qui est de dimension $1$ car la trace n'est pas nulle ($\operatorname{tr} E_{11} = 1$). Par dualité en dimension finie,
 $$\mathcal{C} = (\mathcal{C}^\perp)^\circ = \ker(\operatorname{tr}),$$
 ce qui est le résultat annoncé. $\blacksquare$`,
         tips: [
@@ -224,13 +576,21 @@ ce qui est le résultat annoncé. $\blacksquare$`,
         lessons: agregLecons([148, 149, 159, 221], [110, 111]),
         statement: r`**1. Lemme.** Soit $V$ un $K$-espace vectoriel de dimension $n \geq 1$ et $\mathcal{A} \subset V^*$ tel que seul $0 \in V$ annule toutes les formes de $\mathcal{A}$. Alors $\mathcal{A}$ contient une base de $V^*$. En particulier, des fonctions $f_1, \dots, f_n$ d'un ensemble $X$ dans $K$ sont linéairement indépendantes si et seulement s'il existe $x_1, \dots, x_n \in X$ tels que $\det(f_i(x_j)) \neq 0$.
 **2. Théorème.** Soit $V$ un sous-espace de dimension $n \geq 1$ de $\mathcal{C}^0(\mathbb{R}, \mathbb{C})$, stable par toutes les translations $\tau_a : f \mapsto f(\cdot + a)$, $a \in \mathbb{R}$. Alors $V$ est l'espace des solutions d'une équation différentielle linéaire homogène d'ordre $n$ à coefficients constants.`,
-        proof: r`**Étape 1 : le lemme.** Soit $W = \operatorname{Vect}(\mathcal{A}) \subset V^*$. L'hypothèse dit que $W^\circ = \{0\}$. Or $\dim W^\circ = n - \dim W$, donc $\dim W = n$ et $W = V^*$. De la partie génératrice $\mathcal{A}$, on extrait une base de $V^*$.
+        proof: r`:::idee
+Un sous-espace stable par translation est stable par dérivation, à condition de savoir que ses fonctions sont dérivables. On gagne cette régularité en intégrant, grâce à une base du dual formée d'intégrales. Cayley-Hamilton donne ensuite l'équation différentielle.
+:::
 
-*Cas des fonctions.* Si $\det(f_i(x_j)) \neq 0$, une relation $\sum_i \lambda_i f_i = 0$, évaluée en $x_1, \dots, x_n$, donne une relation entre les lignes d'une matrice inversible, donc les $\lambda_i$ sont nuls. Réciproquement, supposons $(f_i)$ libre et posons $V = \operatorname{Vect}(f_1, \dots, f_n)$. Une fonction de $V$ nulle en tout point est nulle : le lemme s'applique aux évaluations $\delta_x : f \mapsto f(x)$, $x \in X$. Il existe $x_1, \dots, x_n$ tels que $(\delta_{x_1}, \dots, \delta_{x_n})$ soit une base de $V^*$. Or $\delta_{x_j} = \sum_i f_i(x_j) f_i^*$ : la matrice $(f_i(x_j))$ est la matrice de cette base dans la base duale $(f_i^*)$. Elle est inversible.
+**Étape 1 : le lemme.** Soit $W = \operatorname{Vect}(\mathcal{A}) \subset V^*$. L'hypothèse dit que $W^\circ = \{0\}$. Or $\dim W^\circ = n - \dim W$, donc $\dim W = n$ et $W = V^*$. De la partie génératrice $\mathcal{A}$, on extrait une base de $V^*$.
+
+*Cas des fonctions.* Si $\det(f_i(x_j)) \neq 0$, une relation $\sum_i \lambda_i f_i = 0$, évaluée en $x_1, \dots, x_n$, donne une relation entre les lignes d'une matrice inversible, donc les $\lambda_i$ sont nuls.
+
+Réciproquement, supposons $(f_i)$ libre et posons $V = \operatorname{Vect}(f_1, \dots, f_n)$. Une fonction de $V$ nulle en tout point est nulle : le lemme s'applique aux évaluations $\delta_x : f \mapsto f(x)$, $x \in X$. Il existe $x_1, \dots, x_n$ tels que $(\delta_{x_1}, \dots, \delta_{x_n})$ soit une base de $V^*$. Or $\delta_{x_j} = \sum_i f_i(x_j) f_i^*$ : la matrice $(f_i(x_j))$ est la matrice de cette base dans la base duale $(f_i^*)$. Elle est inversible.
 
 **Étape 2 : les fonctions de $V$ sont de classe $\mathcal{C}^1$.** Soit $(f_1, \dots, f_n)$ une base de $V$. Par stabilité, il existe pour chaque $a \in \mathbb{R}$ une matrice $M(a) = (m_{ij}(a))$ telle que
 $$f_i(x + a) = \sum_{j=1}^n m_{ij}(a) f_j(x) \qquad (x \in \mathbb{R},\ 1 \leq i \leq n). \qquad (1)$$
-Considérons sur $V$ les formes linéaires $L_u : f \mapsto \int_0^u f(x)\,\mathrm{d}x$, pour $u \in \mathbb{R}$. Si $L_u(f) = 0$ pour tout $u$, alors, en dérivant par rapport à $u$, $f = 0$ (car $f$ est continue). D'après le lemme, il existe $u_1, \dots, u_n$ tels que $(L_{u_1}, \dots, L_{u_n})$ soit une base de $V^*$, et, comme à l'étape 1, la matrice $\Phi = (L_{u_k}(f_j))_{j,k}$ est inversible. En intégrant $(1)$ entre $0$ et $u_k$,
+Considérons sur $V$ les formes linéaires $L_u : f \mapsto \int_0^u f(x)\,\mathrm{d}x$, pour $u \in \mathbb{R}$. Si $L_u(f) = 0$ pour tout $u$, alors, en dérivant par rapport à $u$, $f = 0$ (**c'est ici que sert la continuité de $f$**). D'après le lemme, il existe $u_1, \dots, u_n$ tels que $(L_{u_1}, \dots, L_{u_n})$ soit une base de $V^*$, et, comme à l'étape 1, la matrice $\Phi = (L_{u_k}(f_j))_{j,k}$ est inversible.
+
+En intégrant $(1)$ entre $0$ et $u_k$,
 $$G_{ik}(a) := \int_a^{a + u_k} f_i(x)\,\mathrm{d}x = \sum_{j=1}^n m_{ij}(a)\,L_{u_k}(f_j), \qquad \text{c'est-à-dire} \qquad G(a) = M(a)\Phi.$$
 Les coefficients de $G$ sont de classe $\mathcal{C}^1$, car les $f_i$ sont continues. Donc $M = G\Phi^{-1}$ est de classe $\mathcal{C}^1$. En prenant $x = 0$ dans $(1)$, $f_i(a) = \sum_j m_{ij}(a)f_j(0)$ : les $f_i$, donc toutes les fonctions de $V$, sont de classe $\mathcal{C}^1$.
 
@@ -252,22 +612,34 @@ L'espace des solutions de cette équation est de dimension $n$ (théorème de Ca
 **1.** Chaque orbite contient une et une seule matrice échelonnée réduite.
 **2.** Pour $A, B \in \mathcal{M}_{p,q}(K)$, les conditions suivantes sont équivalentes : $A$ et $B$ sont dans la même orbite ; $\ker A = \ker B$ ; les lignes de $A$ et celles de $B$ engendrent le même sous-espace de $K^q$.
 **3.** Tout sous-espace de dimension $r$ de $K^q$ est engendré par les lignes d'une unique matrice échelonnée réduite de taille $r \times q$ sans ligne nulle.`,
-        proof: r`Une matrice $R = (r_{ij})$ est échelonnée réduite s'il existe $j_1 < \dots < j_r$ tels que : pour $i \leq r$, $r_{ij} = 0$ si $j < j_i$, et la colonne $j_i$ de $R$ est le vecteur $\varepsilon_i$ de la base canonique de $K^p$ ; pour $i > r$, la ligne $i$ est nulle.
+        proof: r`:::idee
+Les opérations sur les lignes conservent les relations entre les colonnes, donc le noyau. Une matrice échelonnée réduite est entièrement déterminée par ces relations : elle est donc unique dans son orbite.
+:::
 
-**Existence.** Les opérations élémentaires sur les lignes sont des multiplications à gauche par des matrices inversibles : elles conservent l'orbite. Si $A = 0$, il n'y a rien à faire. Sinon, soit $j_1$ l'indice de la première colonne non nulle. Par un échange de lignes et une division, on obtient un coefficient $1$ en position $(1, j_1)$, puis on annule les autres coefficients de cette colonne à l'aide de la ligne $1$. On recommence avec la matrice formée des lignes $2$ à $p$, dont les $j_1$ premières colonnes sont nulles : le pivot suivant est dans une colonne $j_2 > j_1$. On l'utilise pour annuler tous les autres coefficients de sa colonne, y compris au-dessus ; cela ne modifie ni les colonnes d'indice inférieur à $j_2$, ni les pivots déjà obtenus, car la ligne $2$ est nulle avant la colonne $j_2$. Le procédé s'arrête quand les lignes restantes sont nulles ou épuisées.
+Une matrice $R = (r_{ij})$ est échelonnée réduite s'il existe $j_1 < \dots < j_r$ tels que : pour $i \leq r$, $r_{ij} = 0$ si $j < j_i$, et la colonne $j_i$ de $R$ est le vecteur $\varepsilon_i$ de la base canonique de $K^p$ ; pour $i > r$, la ligne $i$ est nulle.
 
-**Unicité : $R$ est déterminée par son noyau.** Soit $R$ échelonnée réduite, de colonnes $C_1, \dots, C_q$. Soit $j \in \{1, \dots, q\}$ et $k$ le nombre de pivots $j_i$ strictement inférieurs à $j$.
+**Étape 1 : existence.** Les opérations élémentaires sur les lignes sont des multiplications à gauche par des matrices inversibles : elles conservent l'orbite. Si $A = 0$, il n'y a rien à faire. Sinon, soit $j_1$ l'indice de la première colonne non nulle. Par un échange de lignes et une division, on obtient un coefficient $1$ en position $(1, j_1)$, puis on annule les autres coefficients de cette colonne à l'aide de la ligne $1$.
+
+On recommence avec la matrice formée des lignes $2$ à $p$, dont les $j_1$ premières colonnes sont nulles : le pivot suivant est dans une colonne $j_2 > j_1$.
+
+On l'utilise pour annuler tous les autres coefficients de sa colonne, y compris au-dessus ; cela ne modifie ni les colonnes d'indice inférieur à $j_2$, ni les pivots déjà obtenus, car la ligne $2$ est nulle avant la colonne $j_2$. Le procédé s'arrête quand les lignes restantes sont nulles ou épuisées.
+
+**Étape 2 : unicité, $R$ est déterminée par son noyau.** Soit $R$ échelonnée réduite, de colonnes $C_1, \dots, C_q$. Soit $j \in \{1, \dots, q\}$ et $k$ le nombre de pivots $j_i$ strictement inférieurs à $j$.
 • Si $j$ n'est pas un pivot, la ligne $i$ a un coefficient nul en colonne $j$ dès que $i > k$ (car $j < j_i$ ou la ligne est nulle). Donc $C_j \in \operatorname{Vect}(\varepsilon_1, \dots, \varepsilon_k) = \operatorname{Vect}(C_{j_1}, \dots, C_{j_k})$, et
 $$C_j = \sum_{i=1}^k r_{ij} C_{j_i}. \qquad (1)$$
 • Si $j = j_{k+1}$ est un pivot, les colonnes précédentes ont toutes leur $(k+1)$-ième coordonnée nulle, alors que $C_j = \varepsilon_{k+1}$. Donc $C_j \notin \operatorname{Vect}(C_1, \dots, C_{j-1})$.
 
 Ainsi, les pivots sont exactement les indices $j$ tels que $C_j \notin \operatorname{Vect}(C_1, \dots, C_{j-1})$. Or $\ker R = \{x \in K^q : \sum_j x_jC_j = 0\}$ est l'ensemble des relations linéaires entre les colonnes : il détermine donc les pivots. Pour $j$ non pivot, il détermine aussi les coefficients de la relation $(1)$, qui sont uniques puisque $C_{j_1}, \dots, C_{j_k}$ sont indépendantes. Finalement, $\ker R$ détermine $R$.
 
-**Point 1.** Si $R$ et $R'$ sont deux matrices échelonnées réduites de la même orbite, $R' = PR$ avec $P$ inversible, donc $\ker R' = \ker R$ et $R' = R$.
+**Étape 3 : une seule forme réduite par orbite (point 1).** Si $R$ et $R'$ sont deux matrices échelonnées réduites de la même orbite, $R' = PR$ avec $P$ inversible, donc $\ker R' = \ker R$ et $R' = R$.
 
-**Point 2.** Si $B = PA$ avec $P$ inversible, alors $\ker A = \ker B$. Réciproquement, supposons $\ker A = \ker B$ et soit $R_A$, $R_B$ les matrices échelonnées réduites de leurs orbites. Elles ont le même noyau, donc sont égales : $A$ et $B$ sont dans la même orbite. Enfin, notons $\mathcal{L}(A) \subset K^q$ le sous-espace engendré par les lignes, vues comme formes linéaires sur $K^q$. Alors $\ker A = \mathcal{L}(A)^\circ$ et, en dimension finie, $\mathcal{L}(A) = (\ker A)^\perp$ : l'égalité des noyaux équivaut à celle des espaces engendrés par les lignes.
+**Étape 4 : orbites, noyaux et lignes (point 2).** Si $B = PA$ avec $P$ inversible, alors $\ker A = \ker B$.
 
-**Point 3.** Soit $F$ un sous-espace de dimension $r$ et $A \in \mathcal{M}_{r,q}(K)$ dont les lignes forment une base de $F$. La matrice échelonnée réduite de son orbite a le même espace de lignes $F$ et le même rang $r$, donc aucune ligne nulle. Si une autre matrice échelonnée réduite de taille $r \times q$ convient, elle a le même espace de lignes, donc le même noyau, et elle est égale à la première. $\blacksquare$`,
+Réciproquement, supposons $\ker A = \ker B$ et soit $R_A$, $R_B$ les matrices échelonnées réduites de leurs orbites. Elles ont le même noyau, donc sont égales : $A$ et $B$ sont dans la même orbite.
+
+Enfin, notons $\mathcal{L}(A) \subset K^q$ le sous-espace engendré par les lignes, vues comme formes linéaires sur $K^q$. Alors $\ker A = \mathcal{L}(A)^\circ$ et, en dimension finie, $\mathcal{L}(A) = (\ker A)^\perp$ : l'égalité des noyaux équivaut à celle des espaces engendrés par les lignes.
+
+**Étape 5 : les sous-espaces de $K^q$ (point 3).** Soit $F$ un sous-espace de dimension $r$ et $A \in \mathcal{M}_{r,q}(K)$ dont les lignes forment une base de $F$. La matrice échelonnée réduite de son orbite a le même espace de lignes $F$ et le même rang $r$, donc aucune ligne nulle. Si une autre matrice échelonnée réduite de taille $r \times q$ convient, elle a le même espace de lignes, donc le même noyau, et elle est égale à la première. $\blacksquare$`,
         tips: [
           r`Une phrase résume la preuve d'unicité : les opérations sur les lignes conservent les relations entre les colonnes.`,
           r`Application : compter les sous-espaces de dimension $2$ de $\mathbb{F}_q^4$ selon les positions des pivots. On trouve $q^4 + q^3 + 2q^2 + q + 1$, soit $35$ pour $q = 2$.`,
@@ -298,6 +670,16 @@ Ainsi, les pivots sont exactement les indices $j$ tels que $C_j \notin \operator
       { q: r`Combien $GL_n(\mathbb{F}_q)$ a-t-il d'éléments ?`, a: r`Autant que $\mathbb{F}_q^n$ a de bases. On choisit $C_1 \neq 0$ : $q^n - 1$ choix. Puis $C_2 \notin \operatorname{Vect}(C_1)$ : $q^n - q$ choix, et ainsi de suite. On obtient $\prod_{i=0}^{n-1}(q^n - q^i)$. Par exemple, $|GL_2(\mathbb{F}_3)| = 8 \times 6 = 48$.` },
       { q: r`Quand une matrice à coefficients entiers a-t-elle un inverse à coefficients entiers ?`, a: r`Si et seulement si son déterminant vaut $\pm 1$. Si $AB = I_n$ avec $A$ et $B$ entières, $\det A \det B = 1$ dans $\mathbb{Z}$. Réciproquement, $A^{-1} = \det(A)^{-1}\operatorname{com}(A)^{\mathsf T}$ est entière si $\det A = \pm 1$.` },
       { q: r`Quelle est la différentielle du déterminant en $I_n$ ? Et en une matrice de rang $n - 2$ ?`, a: r`En $I_n$, c'est la trace : $\det(I_n + H) = 1 + \operatorname{tr} H + o(\|H\|)$. En général, c'est $H \mapsto \operatorname{tr}(\operatorname{com}(A)^{\mathsf T}H)$. Si $\operatorname{rg} A \leq n - 2$, tous les mineurs d'ordre $n - 1$ sont nuls, donc $\operatorname{com}(A) = 0$ et la différentielle est nulle.` }
+    ],
+    recap: [
+      r`$A$ est de rang $r$ si et seulement si $A = PJ_rQ$ avec $P$ et $Q$ inversibles : le rang est le seul invariant de l'équivalence.`,
+      r`$\dim F^\perp = \dim E - \dim F$, et $\dim \bigcap_i \ker \varphi_i = n - \operatorname{rg}(\varphi_1, \dots, \varphi_p)$.`,
+      r`Si $P$ est la matrice de passage de $\mathcal{B}$ à $\mathcal{B}'$, celle des bases duales est $(P^{-1})^{\mathsf T}$.`,
+      r`$\ker u^{\mathsf T} = (\operatorname{Im} u)^\perp$, $\operatorname{Im} u^{\mathsf T} = (\ker u)^\perp$ et $\operatorname{rg} u^{\mathsf T} = \operatorname{rg} u$.`,
+      r`Les formes $n$-linéaires alternées sur un espace de dimension $n$ forment une droite ; c'est ce qui définit le déterminant.`,
+      r`$A\operatorname{com}(A)^{\mathsf T} = \det(A)I_n$, et la différentielle de $\det$ en $A$ est $H \mapsto \operatorname{tr}(\operatorname{com}(A)^{\mathsf T}H)$.`,
+      r`$T_{ij}(\lambda)$ agit sur les lignes à gauche, sur les colonnes à droite. Les transvections engendrent $SL(E)$.`,
+      r`$D(GL_n(K)) = SL_n(K)$ sauf pour $GL_2(\mathbb{F}_2)$ ; $|GL_n(\mathbb{F}_q)| = \prod_{i=0}^{n-1}(q^n - q^i)$.`
     ],
     flashcards: [
       { q: r`Matrice de passage entre bases duales ?`, a: r`Si $P$ est la matrice de passage de $\mathcal{B}$ à $\mathcal{B}'$, celle de $\mathcal{B}^*$ à $\mathcal{B}'^*$ est $(P^{-1})^{\mathsf T}$.` },
@@ -353,7 +735,7 @@ Ainsi, les pivots sont exactement les indices $j$ tels que $C_j \notin \operator
       [r`$\begin{pmatrix} 3 & 4 \\ -1 & -1 \end{pmatrix}$`, r`$\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$`, r`$\begin{pmatrix} -1 & 1 \\ 0 & -1 \end{pmatrix}$`, r`$\begin{pmatrix} 2 & 0 \\ 0 & \frac{1}{2} \end{pmatrix}$`], 0,
       r`Une transvection fixe tous les points d'une droite et son déterminant vaut $1$.`,
       r`En dimension $2$, cherchez une matrice différente de $I_2$, de trace $2$ et de déterminant $1$.`,
-      r`Pour la première matrice $A$ : $\det A = -3 + 4 = 1$ et $\operatorname{tr} A = 2$, donc $\chi_A = (X - 1)^2$ avec $A \neq I_2$. On a $A - I_2 = \begin{pmatrix} 2 & 4 \\ -1 & -2 \end{pmatrix}$, de rang $1$ et de carré nul : c'est une transvection. La deuxième est une réflexion (dilatation de rapport $-1$). Les deux dernières ont un déterminant égal à $1$, mais n'admettent pas $1$ pour valeur propre.`),
+      r`Pour $A = \begin{pmatrix} 3 & 4 \\ -1 & -1 \end{pmatrix}$ : $\det A = -3 + 4 = 1$ et $\operatorname{tr} A = 2$, donc $\chi_A = (X - 1)^2$ avec $A \neq I_2$. On a $A - I_2 = \begin{pmatrix} 2 & 4 \\ -1 & -2 \end{pmatrix}$, de rang $1$ et de carré nul : c'est une transvection. La matrice $\operatorname{diag}(1, -1)$ est celle d'une réflexion, c'est-à-dire d'une dilatation de rapport $-1$. Les matrices $\begin{pmatrix} -1 & 1 \\ 0 & -1 \end{pmatrix}$ et $\operatorname{diag}\big(2, \frac{1}{2}\big)$ ont un déterminant égal à $1$, mais n'admettent pas $1$ pour valeur propre.`),
     X(7, 3, 'Une formule d\'intégration exacte', 'Exploiter une base du dual',
       r`Il existe des réels $\alpha, \beta, \gamma$ uniques tels que, pour tout $P \in \mathbb{R}_2[X]$, $\displaystyle\int_0^1 P(t)\,\mathrm{d}t = \alpha P(-1) + \beta P(0) + \gamma P(1)$. Donnez $\beta$ sous forme de fraction irréductible.`, '2/3',
       r`Les trois évaluations forment une base du dual de $\mathbb{R}_2[X]$. Quelle est la base antéduale ?`,
@@ -369,7 +751,7 @@ Ainsi, les pivots sont exactement les indices $j$ tels que $C_j \notin \operator
       [r`$f(A)$ ne dépend que de $\det A$`, r`$f$ est constant`, r`$f(A)$ ne dépend que de $\operatorname{tr} A$`, r`$f(A) = \det(A)^k$ pour un entier $k$`], 0,
       r`Que vaut $f$ sur un commutateur $PQP^{-1}Q^{-1}$ ?`,
       r`Une transvection $T_{12}(\lambda)$ est un commutateur : conjuguez-la par une matrice diagonale.`,
-      r`Avec $D = \operatorname{diag}(2, 1, \dots, 1)$, $DT_{12}(\lambda)D^{-1} = T_{12}(2\lambda)$, donc $T_{12}(\lambda) = DT_{12}(\lambda)D^{-1}T_{12}(\lambda)^{-1}$ est un commutateur, et de même pour tout $T_{ij}(\lambda)$. Comme $G$ est abélien, $f$ vaut l'élément neutre sur les transvections, donc sur $SL_n(\mathbb{R})$. Si $\det A = \det B$, alors $AB^{-1} \in SL_n(\mathbb{R})$ et $f(A) = f(B)$. La dernière proposition n'est pas toujours vraie : $A \mapsto |\det A|^{1/2}$ est un morphisme à valeurs dans $\mathbb{R}^*$.`),
+      r`Avec $D = \operatorname{diag}(2, 1, \dots, 1)$, $DT_{12}(\lambda)D^{-1} = T_{12}(2\lambda)$, donc $T_{12}(\lambda) = DT_{12}(\lambda)D^{-1}T_{12}(\lambda)^{-1}$ est un commutateur, et de même pour tout $T_{ij}(\lambda)$. Comme $G$ est abélien, $f$ vaut l'élément neutre sur les transvections, donc sur $SL_n(\mathbb{R})$. Si $\det A = \det B$, alors $AB^{-1} \in SL_n(\mathbb{R})$ et $f(A) = f(B)$. En revanche, $f$ n'est pas toujours une puissance entière du déterminant : $A \mapsto |\det A|^{1/2}$ est un morphisme à valeurs dans $\mathbb{R}^*$.`),
     X(10, 4, 'Équation matricielle et rang', 'Utiliser le rang d\'une matrice',
       r`Soit $A \in \mathcal{M}_5(K)$ une matrice de rang $2$. Quelle est la dimension de $\{M \in \mathcal{M}_5(K) : AMA = 0\}$ ?`, '21',
       r`Ramenez-vous à $A = J_2$ à l'aide de matrices inversibles.`,

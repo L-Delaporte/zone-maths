@@ -403,4 +403,4 @@ window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 generateTC1(tier) { return Object.assign({ chapterId: 'TC1' }, generer(TC1, this.resolveTier(tier))); }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TC1"] = "b826ea";
+(window.MathsChapitres = window.MathsChapitres || {})["TC1"] = "d78987";

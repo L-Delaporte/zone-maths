@@ -356,7 +356,7 @@ Quelle est la valeur de $u_{${j}}$ ?`,
             $(e.inverse), [$(n - e.inverse), $(mod(e.inverse + 2, n)), $(n - b), $(mod(e.inverse - 1, n))],
             r`Appliquez l'algorithme d'Euclide étendu à $${n}$ et $${b}$, en ne gardant que le coefficient de $${b}$.`,
             r`Partez des couples $(${n} ; 0)$ et $(${b} ; 1)$, et conservez la propriété « reste $\equiv ${b} \times$ coefficient modulo $${n}$ ».`,
-            r`Couples (reste ; coefficient de $${b}$) : $${euclidTex(e)}$. Le dernier donne $${b} \times ${U.paren(e.v)} \equiv 1 \pmod{${n}}$, donc l'inverse est $${e.inverse}$. Contrôle : $${b} \times ${e.inverse} = ${b * e.inverse} = ${(b * e.inverse - 1) / n} \times ${n} + 1$.`, e.inverse);
+            r`Couples (reste ; coefficient de $${b}$) : $${euclidTex(e).replace(/\), \(/g, ')$, $(')}$. Le dernier donne $${b} \times ${U.paren(e.v)} \equiv 1 \pmod{${n}}$, donc l'inverse est $${e.inverse}$. Contrôle : $${b} \times ${e.inverse} = ${b * e.inverse} = ${(b * e.inverse - 1) / n} \times ${n} + 1$.`, e.inverse);
         },
         hamming() {
           const c = Array(8).fill(0);
@@ -386,7 +386,7 @@ Quelle est la valeur de $u_{${j}}$ ?`,
             $(E.inverse), [$(f - E.inverse), $(mod(E.inverse + 2, f)), $(f), $(E.inverse + 4)],
             r`$n = ${p} \times ${q}$. Que vaut $\varphi(n)$ ?`,
             r`$d$ est l'inverse de $${e}$ modulo $\varphi(n) = ${f}$ : utilisez l'algorithme d'Euclide étendu.`,
-            r`$${p * q} = ${p} \times ${q}$ et $\varphi(n) = ${p - 1} \times ${q - 1} = ${f}$. Couples (reste ; coefficient de $${e}$) : $${euclidTex(E)}$. Donc $d = ${E.inverse}$ ; contrôle : $${e} \times ${E.inverse} = ${e * E.inverse} \equiv 1 \pmod{${f}}$. La facilité de cette attaque vient seulement de la petite taille de $n$.`, E.inverse);
+            r`$${p * q} = ${p} \times ${q}$ et $\varphi(n) = ${p - 1} \times ${q - 1} = ${f}$. Couples (reste ; coefficient de $${e}$) : $${euclidTex(E).replace(/\), \(/g, ')$, $(')}$. Donc $d = ${E.inverse}$ ; contrôle : $${e} \times ${E.inverse} = ${e * E.inverse} \equiv 1 \pmod{${f}}$. La facilité de cette attaque vient seulement de la petite taille de $n$.`, E.inverse);
         },
         distance() {
           const m = pick([3, 4]);
@@ -401,7 +401,7 @@ Quelle est la valeur de $u_{${j}}$ ?`,
             $(d), [1, 2, 3, 4, 5].filter((x) => x !== d).map((x) => $(x)),
             r`Pour un code linéaire, la distance minimale est le plus petit poids d'un mot non nul.`,
             r`Il n'y a que $2^3 - 1 = 7$ mots non nuls : les lignes, leurs sommes deux à deux et la somme des trois.`,
-            r`Les sept mots non nuls sont $${words.map((x) => x.join('')).join(', ')}$, de poids $${w.join(', ')}$. Le minimum est $${d}$, atteint par $${best.join('')}$. Ce code ${Math.floor((d - 1) / 2) === 0 ? 'ne corrige donc aucune erreur' : 'corrige donc une erreur'}.`, d);
+            r`Les sept mots non nuls sont ${words.map((x) => `$${x.join('')}$`).join(', ')}, de poids $${w.join(', ')}$. Le minimum est $${d}$, atteint par $${best.join('')}$. Ce code ${Math.floor((d - 1) / 2) === 0 ? 'ne corrige donc aucune erreur' : 'corrige donc une erreur'}.`, d);
         },
         fourier() {
           const [p, w] = pick([[5, 2], [13, 5], [13, 8], [17, 4], [17, 13]]);

@@ -378,4 +378,4 @@ window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 generateTC2(tier) { return Object.assign({ chapterId: 'TC2' }, generer(TC2, this.resolveTier(tier))); }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TC2"] = "b826ea";
+(window.MathsChapitres = window.MathsChapitres || {})["TC2"] = "d78987";

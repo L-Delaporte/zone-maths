@@ -9,13 +9,21 @@
   const id = 'agreg-09';
 
   // Figures : enveloppe convexe d'un nuage de points ; ellipse (a = 5, b = 3) avec un foyer et sa directrice
-  const FIG_HULL = `<svg viewBox="0 0 260 150" width="260" role="img" aria-label="Enveloppe convexe d'un nuage de neuf points : un pentagone dont les cinq sommets sont les points extrémaux" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="30,95 75,20 190,15 235,85 120,135" fill="currentColor" fill-opacity="0.08"/><g fill="currentColor" stroke="none"><circle cx="30" cy="95" r="4"/><circle cx="75" cy="20" r="4"/><circle cx="190" cy="15" r="4"/><circle cx="235" cy="85" r="4"/><circle cx="120" cy="135" r="4"/></g><g><circle cx="95" cy="70" r="3"/><circle cx="140" cy="50" r="3"/><circle cx="170" cy="85" r="3"/><circle cx="115" cy="105" r="3"/></g></svg>`;
-  const FIG_ELLIPSE = `<svg viewBox="-125 -80 290 160" width="290" role="img" aria-label="Ellipse, foyer F, directrice D et point M : la distance de M à F est égale à e fois la distance de M à D" fill="none" stroke="currentColor" stroke-width="1.5"><ellipse cx="0" cy="0" rx="100" ry="60"/><line x1="-115" y1="0" x2="150" y2="0" stroke-width="0.7"/><line x1="0" y1="-70" x2="0" y2="70" stroke-width="0.7"/><line x1="125" y1="-75" x2="125" y2="75"/><line x1="50" y1="-52" x2="80" y2="0"/><line x1="50" y1="-52" x2="125" y2="-52" stroke-dasharray="4 3"/><g fill="currentColor" stroke="none" font-size="13"><circle cx="80" cy="0" r="3"/><circle cx="-80" cy="0" r="3"/><circle cx="50" cy="-52" r="3"/><text x="74" y="16">F</text><text x="-88" y="16">F'</text><text x="38" y="-58">M</text><text x="131" y="-62">D</text><text x="4" y="14">O</text></g></svg>`;
+  const FIG_HULL = `<svg class="geo-svg-figure" viewBox="0 0 260 150" width="260" height="150" style="width:100%; max-width:260px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Enveloppe convexe d'un nuage de neuf points : un pentagone dont les cinq sommets sont les points extrémaux" fill="none" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.8"><polygon points="30,95 75,20 190,15 235,85 120,135" fill="var(--fig-bleu, #2563eb)" fill-opacity="0.08"/><g fill="var(--fig-rouge, #dc2626)" stroke="none"><circle cx="30" cy="95" r="4"/><circle cx="75" cy="20" r="4"/><circle cx="190" cy="15" r="4"/><circle cx="235" cy="85" r="4"/><circle cx="120" cy="135" r="4"/></g><g><circle cx="95" cy="70" r="3"/><circle cx="140" cy="50" r="3"/><circle cx="170" cy="85" r="3"/><circle cx="115" cy="105" r="3"/></g></svg>`;
+  const FIG_ELLIPSE = `<svg class="geo-svg-figure" viewBox="-125 -80 290 160" width="290" height="160" style="width:100%; max-width:290px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Ellipse, foyer F, directrice D et point M : la distance de M à F est égale à e fois la distance de M à D" fill="none" stroke="var(--text-main, #0f172a)" stroke-width="1.5"><ellipse cx="0" cy="0" rx="100" ry="60" stroke="var(--fig-bleu, #2563eb)" stroke-width="2"/><line x1="-115" y1="0" x2="150" y2="0" stroke-width="0.7"/><line x1="0" y1="-70" x2="0" y2="70" stroke-width="0.7"/><line x1="125" y1="-75" x2="125" y2="75"/><line x1="50" y1="-52" x2="80" y2="0" stroke="var(--fig-rouge, #dc2626)" stroke-width="2"/><line x1="50" y1="-52" x2="125" y2="-52" stroke="var(--fig-rouge, #dc2626)" stroke-width="2" stroke-dasharray="4 3"/><g fill="var(--text-main, #0f172a)" stroke="none" font-family="system-ui, sans-serif" font-size="14"><circle cx="80" cy="0" r="3"/><circle cx="-80" cy="0" r="3"/><circle cx="50" cy="-52" r="3"/><text x="74" y="16">F</text><text x="-88" y="16">F'</text><text x="38" y="-58">M</text><text x="131" y="-62">D</text><text x="4" y="14">O</text></g></svg>`;
 
   const COURSE = {
     title: 'AG-09 : Géométrie affine, convexité, angles, coniques et quadriques',
     domain: 'Algèbre et géométrie',
     scope: 'both',
+    intro: r`Quel est le triangle d'aire maximale inscrit dans une ellipse ? Le calcul direct est long. Mais une ellipse est l'image d'un cercle par une transformation qui multiplie toutes les aires par le même nombre : il suffit de résoudre le problème pour le cercle.
+
+**La question du chapitre :** quelles propriétés d'une figure résistent à quelles transformations, et comment choisir le cadre (affine, euclidien, complexe) qui rend un problème simple ?`,
+    prerequis: [
+      { id: 'L3-GPR', pour: r`géométrie affine et projective` },
+      { id: 'agreg-04', pour: r`isométries, groupes et figures` },
+      { id: 'agreg-08', pour: r`formes quadratiques, signature, théorème spectral` }
+    ],
     objectives: [
       r`Utiliser les barycentres et les applications affines pour ramener un problème à une figure simple.`,
       r`Démontrer et appliquer le théorème de Carathéodory ; étudier les points extrémaux d'un convexe compact (externe).`,
@@ -25,62 +33,244 @@
     ],
     keyPoints: [
       {
-        title: '1. Espaces affines et barycentres',
-        content: r`Un **espace affine** $\mathcal{E}$ de direction $E$ est un ensemble non vide sur lequel le groupe $(E, +)$ agit librement et transitivement : pour $A, B \in \mathcal{E}$, il existe un unique vecteur $\overrightarrow{AB}$ tel que $B = A + \overrightarrow{AB}$. Un sous-espace affine est une partie $A + F$, avec $F$ sous-espace vectoriel de $E$. Deux sous-espaces de directions $F$ et $G$ telles que $F + G = E$ se rencontrent toujours.
-**Barycentre.** Si $\sum_i \lambda_i \neq 0$, il existe un unique point $G$ tel que $\sum_i \lambda_i\overrightarrow{GA_i} = \vec 0$. Pour tout point $O$, $\big(\sum_i\lambda_i\big)\overrightarrow{OG} = \sum_i\lambda_i\overrightarrow{OA_i}$. Si $\sum_i\lambda_i = 0$, le vecteur $\sum_i\lambda_i\overrightarrow{OA_i}$ ne dépend pas de $O$, et il n'y a pas de barycentre.
-• **Associativité** : on peut remplacer des points, dont la somme des poids est non nulle, par leur barycentre affecté de cette somme.
-• Des points $A_0, \dots, A_k$ sont **affinement indépendants** si les vecteurs $\overrightarrow{A_0A_1}, \dots, \overrightarrow{A_0A_k}$ sont libres. En dimension $n$, $n + 1$ points affinement indépendants forment un repère affine. Tout point y a des **coordonnées barycentriques**, uniques si leur somme vaut $1$.
-• Dans le plan, celles de $M$ dans $(A, B, C)$ sont proportionnelles aux aires algébriques des triangles $MBC$, $MCA$ et $MAB$. Trois points sont alignés si et seulement si le déterminant de leurs coordonnées barycentriques est nul.`
+        title: r`1. Espaces affines et barycentres`,
+        content: r`:::definition
+Un **espace affine** $\mathcal{E}$ de direction $E$ est un ensemble non vide sur lequel le groupe $(E, +)$ agit librement et transitivement : pour $A, B \in \mathcal{E}$, il existe un unique vecteur $\overrightarrow{AB}$ tel que $B = A + \overrightarrow{AB}$.
+
+Un **sous-espace affine** est une partie $A + F$, avec $F$ sous-espace vectoriel de $E$.
+:::
+
+:::propriete
+Deux sous-espaces affines de directions $F$ et $G$ telles que $F + G = E$ se rencontrent toujours.
+:::
+
+:::definition Barycentre
+Si $\sum_i \lambda_i \neq 0$, il existe un unique point $G$ tel que $\sum_i \lambda_i\overrightarrow{GA_i} = \vec 0$. Pour tout point $O$,
+$$\Big(\sum_i\lambda_i\Big)\overrightarrow{OG} = \sum_i\lambda_i\overrightarrow{OA_i}.$$
+:::
+
+:::attention
+Si $\sum_i\lambda_i = 0$, il n'y a pas de barycentre : le vecteur $\sum_i\lambda_i\overrightarrow{OA_i}$ ne dépend pas de $O$.
+:::
+
+:::propriete Associativité
+On peut remplacer des points, dont la somme des poids est non nulle, par leur barycentre affecté de cette somme.
+:::
+
+:::exemple
+Dans un triangle $ABC$ de centre de gravité $G$, soit $A'$ le milieu de $[BC]$. $G$ est le barycentre de $(A, 1)$ et de $(A', 2)$ : il est donc sur la médiane $[AA']$, aux deux tiers à partir de $A$. Comme il est aussi sur les deux autres, les médianes sont concourantes.
+:::
+
+:::definition Repère affine et coordonnées barycentriques
+Des points $A_0, \dots, A_k$ sont **affinement indépendants** si les vecteurs $\overrightarrow{A_0A_1}, \dots, \overrightarrow{A_0A_k}$ sont libres. En dimension $n$, $n + 1$ points affinement indépendants forment un repère affine : tout point y a des coordonnées barycentriques, uniques si leur somme vaut $1$.
+:::
+
+:::propriete Dans le plan
+Les coordonnées de $M$ dans $(A, B, C)$ sont proportionnelles aux aires algébriques des triangles $MBC$, $MCA$ et $MAB$. Trois points sont alignés si et seulement si le déterminant de leurs coordonnées barycentriques est nul.
+:::`
       },
       {
-        title: '2. Applications affines',
-        content: r`$f : \mathcal{E} \to \mathcal{E}'$ est **affine** s'il existe une application linéaire $\vec f$ telle que $f(A + \vec u) = f(A) + \vec f(\vec u)$. C'est équivalent à : $f$ conserve les barycentres. Une application affine est déterminée par l'image d'un repère affine.
-• $f$ est bijective si et seulement si $\vec f$ l'est. Le **groupe affine** $GA(\mathcal{E})$ opère simplement transitivement sur les repères affines. Le stabilisateur d'un point est isomorphe à $GL(E)$, et les translations forment un sous-groupe distingué.
-• Une bijection affine conserve alignement, parallélisme, rapports de mesures algébriques sur une droite, convexité et contact (tangence). Elle multiplie les volumes par $|\det \vec f|$. Elle ne conserve en général ni les distances, ni les angles, ni l'orthogonalité.
-• **Point fixe** (dimension finie) : si $1$ n'est pas valeur propre de $\vec f$, alors $f$ a un unique point fixe. Plus généralement, l'ensemble des points fixes est vide ou est un sous-espace affine de direction $\ker(\vec f - \mathrm{id})$.
-• Les homothéties de rapport non nul et les translations forment un groupe : ce sont les applications affines dont la partie linéaire est une homothétie non nulle. La composée de deux homothéties de rapports $k$ et $k'$ est une homothétie si $kk' \neq 1$, une translation si $kk' = 1$.`
+        title: r`2. Applications affines`,
+        content: r`:::definition
+$f : \mathcal{E} \to \mathcal{E}'$ est **affine** s'il existe une application linéaire $\vec f$ telle que $f(A + \vec u) = f(A) + \vec f(\vec u)$. Cela équivaut à : $f$ conserve les barycentres.
+:::
+
+Une application affine est déterminée par l'image d'un repère affine. Elle est bijective si et seulement si $\vec f$ l'est.
+
+:::theoreme Le groupe affine $GA(\mathcal{E})$
+Il opère simplement transitivement sur les repères affines. Le stabilisateur d'un point est isomorphe à $GL(E)$, et les translations forment un sous-groupe distingué.
+:::
+
+**Ce qu'une bijection affine conserve, ou non.**
+
+| Conservé | Non conservé en général |
+|:---|:---|
+| alignement, parallélisme | distances |
+| rapports de mesures algébriques sur une droite | angles, orthogonalité |
+| convexité, tangence | aires et volumes, multipliés par $\lvert\det \vec f\rvert$ |
+
+:::theoreme Points fixes (dimension finie)
+Si $1$ n'est pas valeur propre de $\vec f$, alors $f$ a un unique point fixe. Plus généralement, l'ensemble des points fixes est vide, ou c'est un sous-espace affine de direction $\ker(\vec f - \mathrm{id})$.
+:::
+
+:::contre-exemple
+$(x, y) \mapsto (x + 1, 2y)$ n'a pas de point fixe, et ce n'est pas une translation.
+:::
+
+:::propriete Homothéties et translations
+Les homothéties de rapport non nul et les translations forment un groupe. La composée de deux homothéties de rapports $k$ et $k'$ est une homothétie de rapport $kk'$ si $kk' \neq 1$, une translation si $kk' = 1$.
+:::
+
+:::question La composée de deux symétries centrales du plan est-elle une symétrie centrale ?
+Non : les deux rapports valent $-1$, leur produit vaut $1$, donc c'est une translation. Si les centres sont $A$ et $B$ (on applique d'abord celle de centre $A$), c'est la translation de vecteur $2\overrightarrow{AB}$.
+:::`
       },
       {
-        title: '3. Convexité',
-        content: r`Une partie $C$ d'un espace affine réel est **convexe** si elle contient tout segment dont elle contient les extrémités. Toute intersection de convexes est convexe ; les images directe et réciproque d'un convexe par une application **affine** le sont aussi. L'intérieur et l'adhérence d'un convexe sont convexes. Les convexes de $\mathbb{R}$ sont les intervalles.
-**Enveloppe convexe.** $\operatorname{conv}(A)$, plus petit convexe contenant $A$, est l'ensemble des barycentres à coefficients positifs de familles finies de points de $A$.
-**Théorème de Carathéodory.** En dimension $n$, tout point de $\operatorname{conv}(A)$ est barycentre à coefficients positifs d'**au plus $n + 1$ points** de $A$. Conséquence : l'enveloppe convexe d'un compact est compacte. L'enveloppe convexe d'un fermé n'est pas toujours fermée.
+        title: r`3. Convexité`,
+        content: r`:::definition
+Une partie $C$ d'un espace affine réel est **convexe** si elle contient tout segment dont elle contient les extrémités.
+:::
+
+:::propriete Opérations
+• Toute intersection de convexes est convexe.
+• Les images directe et réciproque d'un convexe par une application **affine** sont convexes.
+• L'intérieur et l'adhérence d'un convexe sont convexes. Les convexes de $\mathbb{R}$ sont les intervalles.
+:::
+
+:::contre-exemple « Affine » ne peut pas être remplacé par « continue »
+Pour $f(x) = x^2$, l'image réciproque du convexe $[1 ; 4]$ est $[-2 ; -1] \cup [1 ; 2]$, qui n'est pas convexe.
+:::
+
+:::definition Enveloppe convexe
+$\operatorname{conv}(A)$ est le plus petit convexe contenant $A$. C'est l'ensemble des barycentres à coefficients **positifs** de familles finies de points de $A$.
+:::
 
 ${FIG_HULL}
 
-**Exemples.** L'enveloppe convexe de trois points non alignés est le triangle plein. $\mathcal{S}_n^{+}(\mathbb{R})$ est un cône convexe fermé. Si $P \in \mathbb{C}[X]$ n'est pas constant, les racines de $P'$ appartiennent à l'enveloppe convexe des racines de $P$ (Gauss-Lucas).
-**Lien avec les fonctions.** $f : C \to \mathbb{R}$ est convexe si et seulement si son épigraphe $\{(x, y) : x \in C,\ y \geq f(x)\}$ est convexe.`
+:::theoreme Carathéodory
+En dimension $n$, tout point de $\operatorname{conv}(A)$ est barycentre à coefficients positifs d'**au plus $n + 1$ points** de $A$.
+:::
+
+:::corollaire
+L'enveloppe convexe d'un **compact** est compacte.
+:::
+
+:::contre-exemple
+L'enveloppe convexe d'un fermé n'est pas toujours fermée. Pour la réunion de l'axe des abscisses et du point $(0, 1)$, c'est $(\mathbb{R} \times [0 ; 1[) \cup \{(0, 1)\}$.
+:::
+
+:::exemple Trois ensembles convexes
+• L'enveloppe convexe de trois points non alignés est le triangle plein.
+• $\mathcal{S}_n^{+}(\mathbb{R})$ est un cône convexe fermé.
+• Si $P \in \mathbb{C}[X]$ est de degré au moins $2$, les racines de $P'$ appartiennent à l'enveloppe convexe des racines de $P$ (Gauss-Lucas).
+:::
+
+:::propriete Lien avec les fonctions
+$f : C \to \mathbb{R}$ est convexe si et seulement si son épigraphe $\{(x, y) : x \in C,\ y \geq f(x)\}$ est convexe.
+:::`
       },
       {
-        title: '4. Projection, séparation et points extrémaux',
+        title: r`4. Projection, séparation et points extrémaux`,
         scope: 'externe',
-        content: r`**Projection.** Soit $C$ un convexe fermé non vide de $\mathbb{R}^n$ euclidien. Tout $x$ a un unique projeté $p(x)$, point de $C$ le plus proche de $x$, caractérisé par $p(x) \in C$ et $\langle x - p(x), y - p(x) \rangle \leq 0$ pour tout $y \in C$. L'application $p$ est $1$-lipschitzienne.
-**Séparation.** Si $x \notin C$, il existe un vecteur $u$ tel que $\langle u, x \rangle > \sup_{y \in C}\langle u, y \rangle$. Un convexe fermé est donc l'intersection des demi-espaces fermés qui le contiennent. En un point de la frontière d'un convexe fermé passe au moins un hyperplan d'appui.
-**Points extrémaux.** $e \in C$ est extrémal si l'égalité $e = \frac{1}{2}(y + z)$ avec $y, z \in C$ impose $y = z = e$.
-**Théorème (Minkowski, Krein-Milman en dimension finie).** Tout convexe **compact** de $\mathbb{R}^n$ est l'enveloppe convexe de ses points extrémaux. Une fonction convexe continue y atteint donc son maximum en un point extrémal.
-**Exemples.** Les points extrémaux de la boule unité euclidienne sont tous ceux de la sphère ; ceux d'un polygone sont ses sommets. Dans $\mathcal{L}(E)$, avec $E$ euclidien, ceux de la boule unité pour la norme subordonnée sont les éléments de $O(E)$. Ceux de l'ensemble des matrices bistochastiques sont les matrices de permutation (Birkhoff).
-**Théorème de Helly.** Si des convexes $C_1, \dots, C_m$ de $\mathbb{R}^n$, avec $m \geq n + 1$, sont tels que $n + 1$ quelconques d'entre eux ont un point commun, alors ils ont tous un point commun.`
+        content: r`:::theoreme Projection sur un convexe fermé
+Soit $C$ un convexe fermé non vide de $\mathbb{R}^n$ euclidien. Tout $x$ a un unique projeté $p(x)$, point de $C$ le plus proche de $x$. Il est caractérisé par
+$$p(x) \in C \quad \text{et} \quad \langle x - p(x), y - p(x) \rangle \leq 0 \text{ pour tout } y \in C.$$
+L'application $p$ est $1$-lipschitzienne.
+:::
+
+:::theoreme Séparation
+Si $x \notin C$, il existe un vecteur $u$ tel que $\langle u, x \rangle > \displaystyle\sup_{y \in C}\langle u, y \rangle$.
+:::
+
+:::demonstration
+1. On pose $p = p(x)$ et $u = x - p$, non nul car $x \notin C$.
+2. Pour $y \in C$, $\langle u, y - p \rangle \leq 0$, donc $\langle u, y \rangle \leq \langle u, p \rangle$.
+3. Or $\langle u, x \rangle = \langle u, p \rangle + \|u\|^2 > \langle u, p \rangle$.
+:::
+
+:::corollaire
+Un convexe fermé est l'intersection des demi-espaces fermés qui le contiennent. En un point de la frontière d'un convexe fermé passe au moins un hyperplan d'appui.
+:::
+
+:::definition Point extrémal
+$e \in C$ est **extrémal** si l'égalité $e = \frac{1}{2}(y + z)$ avec $y, z \in C$ impose $y = z = e$.
+:::
+
+:::theoreme Minkowski, Krein-Milman en dimension finie
+Tout convexe **compact** de $\mathbb{R}^n$ est l'enveloppe convexe de ses points extrémaux. Une fonction convexe continue y atteint donc son maximum en un point extrémal.
+:::
+
+:::exemple Points extrémaux à connaître
+• Boule unité euclidienne : tous les points de la sphère. Polygone convexe : ses sommets.
+• Boule unité de $\mathcal{L}(E)$, avec $E$ euclidien et la norme subordonnée : les éléments de $O(E)$.
+• Matrices bistochastiques : les matrices de permutation (Birkhoff).
+:::
+
+:::contre-exemple La compacité est nécessaire
+Un demi-plan fermé est convexe et fermé, mais n'a aucun point extrémal.
+:::
+
+:::theoreme Helly
+Soit $C_1, \dots, C_m$ des convexes de $\mathbb{R}^n$, avec $m \geq n + 1$. Si $n + 1$ quelconques d'entre eux ont un point commun, alors ils ont tous un point commun.
+:::`
       },
       {
-        title: '5. Angles, cocyclicité, puissance d\'un point',
+        title: r`5. Angles, cocyclicité, puissance d'un point`,
         content: r`Dans un plan euclidien orienté, on distingue l'angle de **vecteurs** $(\vec u, \vec v)$, défini modulo $2\pi$, et l'angle de **droites** $(D, D')$, défini modulo $\pi$.
-**Angle inscrit.** Si $A$, $B$, $M$ sont trois points distincts d'un cercle de centre $O$, alors $(\overrightarrow{OA}, \overrightarrow{OB}) \equiv 2(\overrightarrow{MA}, \overrightarrow{MB}) \pmod{2\pi}$.
-**Cocyclicité.** Quatre points distincts $A, B, C, D$ sont cocycliques ou alignés si et seulement si $(CA, CB) \equiv (DA, DB) \pmod \pi$ (angles de droites).
-**Puissance.** Si une droite passant par $M$ coupe un cercle de centre $O$ et de rayon $R$ en $A$ et $B$, alors $\overline{MA} \cdot \overline{MB} = OM^2 - R^2$. Réciproquement, si deux droites distinctes sécantes en $M$ portent des points $A, B$ et $C, D$, tous distincts de $M$, avec $A \neq B$, $C \neq D$ et $\overline{MA} \cdot \overline{MB} = \overline{MC} \cdot \overline{MD}$, alors ces quatre points sont cocycliques.
-L'ensemble des points ayant même puissance par rapport à deux cercles non concentriques est une droite, l'**axe radical**, perpendiculaire à la droite des centres. Deux cercles sont orthogonaux si et seulement si $OO'^2 = R^2 + R'^2$.`
+
+:::theoreme Angle inscrit
+Si $A$, $B$, $M$ sont trois points distincts d'un cercle de centre $O$, alors $(\overrightarrow{OA}, \overrightarrow{OB}) \equiv 2(\overrightarrow{MA}, \overrightarrow{MB}) \pmod{2\pi}$.
+:::
+
+<svg class="geo-svg-figure" viewBox="0 0 260 215" width="260" height="215" style="width:100%; max-width:260px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Cercle de centre O passant par A, B, M et N. Les angles A M B et A N B sont égaux, et l'angle au centre A O B est leur double." xmlns="http://www.w3.org/2000/svg"><circle cx="130" cy="110" r="85" fill="none" stroke="var(--fig-bleu, #2563eb)" stroke-width="2"/><g fill="none" stroke-width="1.8"><polyline points="60.4,158.8 115.2,26.3 199.6,158.8" stroke="var(--fig-rouge, #dc2626)"/><polyline points="60.4,158.8 195.1,55.4 199.6,158.8" stroke="var(--fig-vert, #047857)"/><polyline points="60.4,158.8 130,110 199.6,158.8" stroke="var(--text-main, #0f172a)" stroke-dasharray="5 4"/></g><g fill="var(--text-main, #0f172a)"><circle cx="60.4" cy="158.8" r="3.5"/><circle cx="199.6" cy="158.8" r="3.5"/><circle cx="115.2" cy="26.3" r="3.5"/><circle cx="195.1" cy="55.4" r="3.5"/><circle cx="130" cy="110" r="3.5"/></g><g font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="var(--text-main, #0f172a)"><text x="42" y="170">A</text><text x="206" y="170">B</text><text x="106" y="18">M</text><text x="202" y="52">N</text><text x="125" y="101">O</text></g></svg>
+
+:::theoreme Critère de cocyclicité
+Quatre points distincts $A, B, C, D$ sont cocycliques ou alignés si et seulement si $(CA, CB) \equiv (DA, DB) \pmod \pi$ (angles de **droites**).
+:::
+
+:::theoreme Puissance d'un point
+• Si une droite passant par $M$ coupe un cercle de centre $O$ et de rayon $R$ en $A$ et $B$, alors $\overline{MA} \cdot \overline{MB} = OM^2 - R^2$.
+• Réciproquement, soit deux droites distinctes sécantes en $M$, portant l'une $A \neq B$, l'autre $C \neq D$, tous distincts de $M$. Si $\overline{MA} \cdot \overline{MB} = \overline{MC} \cdot \overline{MD}$, ces quatre points sont cocycliques.
+:::
+
+:::demonstration point direct
+1. Soit $H$ le milieu de $[AB]$, projeté orthogonal de $O$ sur la droite.
+2. $\overline{MA} \cdot \overline{MB} = (\overline{MH} - \overline{HB})(\overline{MH} + \overline{HB}) = MH^2 - HB^2$.
+3. Le théorème de Pythagore donne $MH^2 = OM^2 - OH^2$ et $HB^2 = R^2 - OH^2$. La différence est $OM^2 - R^2$.
+:::
+
+:::exemple
+Pour $A(1 ; 0)$, $B(6 ; 0)$, $C(0 ; 2)$, $D(0 ; 3)$ et l'origine $O$ : $\overline{OA} \cdot \overline{OB} = 6 = \overline{OC} \cdot \overline{OD}$. Les quatre points sont cocycliques.
+:::
+
+:::propriete Deux cercles
+• L'ensemble des points ayant même puissance par rapport à deux cercles non concentriques est une droite, l'**axe radical**, perpendiculaire à la droite des centres.
+• Deux cercles sont orthogonaux si et seulement si $OO'^2 = R^2 + R'^2$.
+:::`
       },
       {
-        title: '6. Nombres complexes et triangle',
-        content: r`• Similitudes directes : $z \mapsto az + b$ ; indirectes : $z \mapsto a\bar z + b$ ($a \neq 0$, rapport $|a|$). Une application $\mathbb{R}$-linéaire du plan s'écrit $z \mapsto \alpha z + \beta\bar z$, de déterminant $|\alpha|^2 - |\beta|^2$.
-• $A, B, C$ sont alignés si et seulement si $\frac{c - a}{b - a} \in \mathbb{R}$. L'aire algébrique du triangle $ABC$ est $\frac{1}{2}\operatorname{Im}\big(\overline{(b - a)}(c - a)\big)$.
-• $ABC$ est équilatéral direct si et seulement si $a + jb + j^2c = 0$, avec $j = e^{2i\pi/3}$ (les trois points étant distincts).
-• **Birapport** : $[a, b, c, d] = \dfrac{c - a}{c - b} : \dfrac{d - a}{d - b}$. Il est réel si et seulement si les quatre points distincts sont cocycliques ou alignés.
-**Triangle.** Avec les notations usuelles, $a^2 = b^2 + c^2 - 2bc\cos\widehat A$, $\frac{a}{\sin \widehat A} = 2R$, et l'aire vaut $\frac{1}{2}bc\sin\widehat A = \frac{abc}{4R} = \sqrt{s(s - a)(s - b)(s - c)}$, où $s$ est le demi-périmètre.
-Coordonnées barycentriques : $(1, 1, 1)$ pour le centre de gravité, $(a, b, c)$ pour le centre du cercle inscrit, $(\sin 2\widehat A, \sin 2\widehat B, \sin 2\widehat C)$ pour celui du cercle circonscrit, $(\tan\widehat A, \tan\widehat B, \tan\widehat C)$ pour l'orthocentre d'un triangle non rectangle. Le centre de gravité est une notion affine ; les trois autres sont métriques.`
+        title: r`6. Nombres complexes et triangle`,
+        content: r`:::propriete Transformations du plan complexe
+• Similitudes directes : $z \mapsto az + b$ ; indirectes : $z \mapsto a\bar z + b$, avec $a \neq 0$, de rapport $|a|$.
+• Une application $\mathbb{R}$-linéaire du plan s'écrit $z \mapsto \alpha z + \beta\bar z$, de déterminant $|\alpha|^2 - |\beta|^2$.
+:::
+
+:::propriete Traduire une configuration
+• $A, B, C$ sont alignés si et seulement si $\frac{c - a}{b - a} \in \mathbb{R}$ (avec $A \neq B$).
+• L'aire algébrique du triangle $ABC$ est $\frac{1}{2}\operatorname{Im}\big(\overline{(b - a)}(c - a)\big)$.
+• Les points étant distincts, $ABC$ est équilatéral direct si et seulement si $a + jb + j^2c = 0$, avec $j = e^{2i\pi/3}$.
+:::
+
+:::theoreme Birapport
+$[a, b, c, d] = \dfrac{c - a}{c - b} : \dfrac{d - a}{d - b}$ est réel si et seulement si les quatre points distincts sont cocycliques ou alignés.
+:::
+
+:::exemple
+Pour les affixes $1, 6, 2i, 3i$ : $\frac{-1 + 2i}{-6 + 2i} = \frac{1 - i}{4}$ et $\frac{-1 + 3i}{-6 + 3i} = \frac{1 - i}{3}$. Le birapport vaut $\frac 34$ : on retrouve la cocyclicité de la partie 5.
+:::
+
+:::theoreme Relations dans le triangle
+Avec les notations usuelles :
+• $a^2 = b^2 + c^2 - 2bc\cos\widehat A$ et $\dfrac{a}{\sin \widehat A} = 2R$ ;
+• l'aire vaut $\dfrac{1}{2}bc\sin\widehat A = \dfrac{abc}{4R} = \sqrt{s(s - a)(s - b)(s - c)}$, où $s$ est le demi-périmètre.
+:::
+
+**Centres du triangle en coordonnées barycentriques.**
+
+| Point | Coordonnées dans $(A, B, C)$ |
+|:---|:---|
+| centre de gravité | $(1, 1, 1)$ |
+| centre du cercle inscrit | $(a, b, c)$ |
+| centre du cercle circonscrit | $(\sin 2\widehat A, \sin 2\widehat B, \sin 2\widehat C)$ |
+| orthocentre (triangle non rectangle) | $(\tan\widehat A, \tan\widehat B, \tan\widehat C)$ |
+
+Le centre de gravité est une notion affine ; les trois autres sont métriques.`
       },
       {
-        title: '7. Coniques : définitions géométriques',
-        content: r`**Foyer et directrice.** Soit $F$ un point, $D$ une droite ne passant pas par $F$ et $e > 0$. La conique de foyer $F$, de directrice $D$ et d'**excentricité** $e$ est $\{M : MF = e\,d(M, D)\}$.
+        title: r`7. Coniques : définitions géométriques`,
+        content: r`:::definition Foyer et directrice
+Soit $F$ un point, $D$ une droite ne passant pas par $F$ et $e > 0$. La conique de foyer $F$, de directrice $D$ et d'**excentricité** $e$ est $\{M : MF = e\,d(M, D)\}$.
+:::
 
 ${FIG_ELLIPSE}
 
@@ -92,23 +282,69 @@ ${FIG_ELLIPSE}
 | Directrices | $x = \pm\frac{a^2}{c}$ | $x = -\frac{p}{2}$ | $x = \pm\frac{a^2}{c}$ |
 | Définition bifocale | $MF + MF' = 2a$ | aucune | $\lvert MF - MF' \rvert = 2a$ |
 
-Dans les deux cas à centre, $e = \frac{c}{a}$. Le **cercle** n'a pas de définition par foyer et directrice : c'est le cas limite $e = 0$.
-**Équation polaire**, le pôle étant un foyer : $\rho = \dfrac{p}{1 + e\cos\theta}$, avec $p = e\,d(F, D)$. C'est la forme utile pour le mouvement des planètes.
-**Tangentes.** La tangente en $M$ à une ellipse est la bissectrice extérieure de l'angle $\widehat{FMF'}$ ; à une hyperbole, la bissectrice intérieure. En $(x_0, y_0)$, elle s'obtient en dédoublant l'équation : $\frac{xx_0}{a^2} + \frac{yy_0}{b^2} = 1$.`
+Dans les deux cas à centre, $e = \frac{c}{a}$.
+
+:::exemple Lecture de la figure
+Ici $a = 5$ et $b = 3$, donc $c = 4$, $e = \frac 45$ et la directrice a pour équation $x = \frac{25}{4}$.
+:::
+
+:::attention
+Le **cercle** n'a pas de définition par foyer et directrice : c'est le cas limite $e = 0$.
+:::
+
+:::propriete Équation polaire
+Le pôle étant un foyer, $\rho = \dfrac{p}{1 + e\cos\theta}$, avec $p = e\,d(F, D)$. C'est la forme utile pour le mouvement des planètes.
+:::
+
+:::propriete Tangentes
+• En $(x_0, y_0)$, la tangente s'obtient en dédoublant l'équation : $\frac{xx_0}{a^2} + \frac{yy_0}{b^2} = 1$ pour l'ellipse.
+• La tangente en $M$ à une ellipse est la bissectrice **extérieure** de l'angle $\widehat{FMF'}$ ; à une hyperbole, la bissectrice **intérieure**.
+:::
+
+:::question Un rayon lumineux issu d'un foyer d'une ellipse se réfléchit sur la courbe. Où passe-t-il ensuite ?
+Par l'autre foyer. La normale en $M$ est la bissectrice intérieure de $\widehat{FMF'}$, donc les rayons $MF$ et $MF'$ font le même angle avec elle : c'est la loi de la réflexion.
+:::`
       },
       {
         title: r`8. Équation du second degré dans le plan`,
-        content: r`Dans un repère orthonormé, soit $\Gamma$ d'équation $ax^2 + 2bxy + cy^2 + 2\alpha x + 2\beta y + f = 0$, avec $(a, b, c) \neq (0, 0, 0)$. On pose
+        content: r`Dans un repère **orthonormé**, soit $\Gamma$ d'équation $ax^2 + 2bxy + cy^2 + 2\alpha x + 2\beta y + f = 0$, avec $(a, b, c) \neq (0, 0, 0)$. On pose
 $$A = \begin{pmatrix} a & b \\ b & c \end{pmatrix}, \qquad \delta = \det A = ac - b^2, \qquad \Delta = \begin{vmatrix} a & b & \alpha \\ b & c & \beta \\ \alpha & \beta & f \end{vmatrix}.$$
-Les nombres $\delta$, $\Delta$ et $a + c$ sont inchangés par un changement de repère orthonormé.
-• **$\Delta \neq 0$ (conique propre).** $\delta > 0$ : ellipse si $(a + c)\Delta < 0$, ensemble vide si $(a + c)\Delta > 0$. $\delta < 0$ : hyperbole, équilatère ($e = \sqrt 2$) si et seulement si $a + c = 0$. $\delta = 0$ : parabole.
-• **$\Delta = 0$ (cas dégénérés).** $\delta > 0$ : un point. $\delta < 0$ : deux droites sécantes. $\delta = 0$ : deux droites parallèles, une droite double ou l'ensemble vide.
-Si $\delta \neq 0$, le centre annule les deux dérivées partielles, et l'équation réduite est $\lambda X^2 + \mu Y^2 = -\frac{\Delta}{\delta}$, où $\lambda$ et $\mu$ sont les valeurs propres de $A$.
-**Classification affine** : toutes les ellipses sont images les unes des autres par des bijections affines ; de même pour les paraboles et pour les hyperboles. **Classification euclidienne** : deux coniques propres sont semblables si et seulement si elles ont la même excentricité.`
+
+:::propriete
+$\delta$, $\Delta$ et $a + c$ sont inchangés par un changement de repère orthonormé.
+:::
+
+:::theoreme Nature de $\Gamma$
+| | $\delta > 0$ | $\delta < 0$ | $\delta = 0$ |
+|:---|:---|:---|:---|
+| $\Delta \neq 0$ (conique propre) | ellipse si $(a + c)\Delta < 0$, vide si $(a + c)\Delta > 0$ | hyperbole | parabole |
+| $\Delta = 0$ (cas dégénérés) | un point | deux droites sécantes | deux droites parallèles, une droite double, ou l'ensemble vide |
+:::
+
+Une hyperbole est équilatère ($e = \sqrt 2$) si et seulement si $a + c = 0$.
+
+:::methode Équation réduite quand $\delta \neq 0$
+1. Le centre annule les deux dérivées partielles du premier membre.
+2. On calcule les valeurs propres $\lambda$ et $\mu$ de $A$.
+3. L'équation réduite est $\lambda X^2 + \mu Y^2 = -\dfrac{\Delta}{\delta}$.
+:::
+
+:::exemple
+$x^2 + xy + y^2 = 3$ : $A = \begin{pmatrix} 1 & \frac 12 \\ \frac 12 & 1 \end{pmatrix}$, de valeurs propres $\frac 32$ et $\frac 12$. L'équation réduite est $\frac 32X^2 + \frac 12Y^2 = 3$, soit $\frac{X^2}{2} + \frac{Y^2}{6} = 1$ : une ellipse de demi-axes $\sqrt 6$ et $\sqrt 2$, d'excentricité $\sqrt{1 - \frac 26} = \sqrt{\frac 23}$.
+:::
+
+:::remarque Deux classifications
+• **Affine** : toutes les ellipses sont images les unes des autres par des bijections affines ; de même pour les paraboles et pour les hyperboles.
+• **Euclidienne** : deux coniques propres sont semblables si et seulement si elles ont la même excentricité.
+:::`
       },
       {
         title: r`9. Quadriques de l'espace`,
-        content: r`On réduit la partie quadratique $q$ dans une base **orthonormée** (théorème spectral), puis on supprime les termes de degré $1$ par translation dans les directions où $q$ est non dégénérée.
+        content: r`:::methode Réduire une quadrique
+1. On réduit la partie quadratique $q$ dans une base **orthonormée** (théorème spectral).
+2. On supprime les termes de degré $1$ par translation, dans les directions où $q$ est non dégénérée.
+3. On lit la signature **et** le signe de la constante.
+:::
 
 | Partie quadratique | Équation réduite | Nom |
 | --- | --- | --- |
@@ -119,14 +355,28 @@ Si $\delta \neq 0$, le centre annule les deux dérivées partielles, et l'équat
 | rang $2$, $(2, 0)$ | $\frac{x^2}{a^2} + \frac{y^2}{b^2} = z$ | paraboloïde elliptique |
 | rang $2$, $(1, 1)$ | $\frac{x^2}{a^2} - \frac{y^2}{b^2} = z$ | paraboloïde hyperbolique |
 
-S'y ajoutent les cylindres (une variable absente de l'équation réduite) et les cas dégénérés. L'hyperboloïde à une nappe et le paraboloïde hyperbolique sont **doublement réglés** : par chaque point passent deux droites contenues dans la surface.
-**Attention au second membre** : une même signature $(2, 1)$ donne un hyperboloïde à une nappe, un cône ou un hyperboloïde à deux nappes selon le signe de la constante.
-La section d'une quadrique par un plan est une conique, éventuellement dégénérée, ou vide, ou le plan entier. Les sections planes d'un cône de révolution par un plan ne passant pas par le sommet donnent les trois genres de coniques propres.`
+S'y ajoutent les cylindres (une variable absente de l'équation réduite) et les cas dégénérés.
+
+:::attention Au second membre
+Une même signature $(2, 1)$ donne un hyperboloïde à une nappe, un cône ou un hyperboloïde à deux nappes, selon le signe de la constante.
+:::
+
+:::exemple
+$x^2 + y^2 - z^2 = -1$ s'écrit $z^2 - x^2 - y^2 = 1$ : c'est un hyperboloïde à **deux** nappes, car $z^2 \geq 1$ sépare les points tels que $z \geq 1$ de ceux tels que $z \leq -1$.
+:::
+
+:::propriete Surfaces doublement réglées
+Par chaque point d'un hyperboloïde à une nappe, ou d'un paraboloïde hyperbolique, passent deux droites contenues dans la surface. Pour $x^2 - y^2 = z$, elles viennent de la factorisation $(x - y)(x + y) = z$ : on fixe $x - y$, ou $x + y$.
+:::
+
+:::propriete Sections planes
+La section d'une quadrique par un plan est une conique, éventuellement dégénérée, ou vide, ou le plan entier. Les sections d'un cône de révolution par un plan ne passant pas par le sommet donnent les trois genres de coniques propres.
+:::`
       }
     ],
     methods: [
       {
-        title: 'Réduire complètement l\'équation d\'une conique',
+        title: 'Méthode : Réduire complètement l\'équation d\'une conique',
         example: r`$5x^2 + 4xy + 8y^2 - 32x - 56y + 80 = 0$ dans un repère orthonormé.`,
         steps: [
           r`**1. Genre.** $A = \begin{pmatrix} 5 & 2 \\ 2 & 8 \end{pmatrix}$, $\delta = 36 > 0$ : genre ellipse. $\chi_A = X^2 - 13X + 36 = (X - 4)(X - 9)$.`,
@@ -137,7 +387,7 @@ La section d'une quadrique par un plan est une conique, éventuellement dégén�
         ]
       },
       {
-        title: 'Démontrer une cocyclicité de trois façons',
+        title: 'Méthode : Démontrer une cocyclicité de trois façons',
         example: r`$A(1 ; 0)$, $B(6 ; 0)$, $C(0 ; 2)$, $D(0 ; 3)$ dans un repère orthonormé.`,
         steps: [
           r`**Puissance d'un point.** Les droites $(AB)$ et $(CD)$ se coupent en $O$, avec $\overline{OA} \cdot \overline{OB} = 6 = \overline{OC} \cdot \overline{OD}$. Les quatre points sont donc cocycliques. C'est la méthode la plus rapide quand les droites sont visibles.`,
@@ -147,7 +397,7 @@ La section d'une quadrique par un plan est une conique, éventuellement dégén�
         ]
       },
       {
-        title: 'Ramener un problème affine à une figure simple',
+        title: 'Méthode : Ramener un problème affine à une figure simple',
         example: r`Trouver l'aire maximale d'un triangle inscrit dans l'ellipse $\frac{x^2}{a^2} + \frac{y^2}{b^2} = 1$.`,
         steps: [
           r`**1. Transformer.** L'affinité $\varphi : (x, y) \mapsto (ax, by)$ envoie le cercle unité sur l'ellipse. Elle induit une bijection entre triangles inscrits dans le cercle et triangles inscrits dans l'ellipse.`,
@@ -167,23 +417,33 @@ La section d'une quadrique par un plan est une conique, éventuellement dégén�
 2. Si $A$ est compacte, $\operatorname{conv}(A)$ est compacte. En revanche, l'enveloppe convexe d'un fermé peut ne pas être fermée.
 3. Soit $f_1, \dots, f_n$ des fonctions continues de $[0 ; 1]$ dans $\mathbb{R}$. Il existe des points $x_0, \dots, x_n$ de $[0 ; 1]$ et des réels positifs $w_0, \dots, w_n$ de somme $1$ tels que
 $$\int_0^1 f_i(t)\,\mathrm{d}t = \sum_{j=0}^n w_jf_i(x_j) \qquad \text{pour tout } i \in \{1, \dots, n\}.$$`,
-        proof: r`Rappelons que $\operatorname{conv}(A)$ est l'ensemble des $\sum_{i=1}^m t_ia_i$ avec $m \geq 1$, $a_i \in A$, $t_i \geq 0$ et $\sum_i t_i = 1$.
+        proof: r`:::idee
+Si un point s'écrit avec trop de points de $A$, il existe une relation affine entre eux. On s'en sert pour déplacer les poids, sans changer le barycentre, jusqu'à ce que l'un d'eux s'annule.
+:::
 
-**1.** Soit $x \in \operatorname{conv}(A)$. Parmi toutes les écritures $x = \sum_{i=1}^m t_ia_i$ de ce type, choisissons-en une où $m$ est **minimal**. Alors $t_i > 0$ pour tout $i$. Supposons $m \geq n + 2$. Les $m - 1 \geq n + 1$ vecteurs $a_2 - a_1, \dots, a_m - a_1$ de $\mathbb{R}^n$ sont liés : il existe $\mu_2, \dots, \mu_m$ non tous nuls tels que $\sum_{i=2}^m\mu_i(a_i - a_1) = 0$. En posant $\mu_1 = -\sum_{i=2}^m\mu_i$, on obtient
+Rappelons que $\operatorname{conv}(A)$ est l'ensemble des $\sum_{i=1}^m t_ia_i$ avec $m \geq 1$, $a_i \in A$, $t_i \geq 0$ et $\sum_i t_i = 1$.
+
+**Étape 1 : réduire le nombre de points (point 1).** Soit $x \in \operatorname{conv}(A)$. Parmi toutes les écritures $x = \sum_{i=1}^m t_ia_i$ de ce type, choisissons-en une où $m$ est **minimal**. Alors $t_i > 0$ pour tout $i$.
+
+Supposons $m \geq n + 2$. Les $m - 1 \geq n + 1$ vecteurs $a_2 - a_1, \dots, a_m - a_1$ de $\mathbb{R}^n$ sont liés : il existe $\mu_2, \dots, \mu_m$ non tous nuls tels que $\sum_{i=2}^m\mu_i(a_i - a_1) = 0$. En posant $\mu_1 = -\sum_{i=2}^m\mu_i$, on obtient
 $$\sum_{i=1}^m\mu_ia_i = 0, \qquad \sum_{i=1}^m\mu_i = 0, \qquad (\mu_i) \neq 0.$$
 La somme des $\mu_i$ étant nulle sans qu'ils le soient tous, l'un au moins est strictement positif. Posons $\tau = \min\left\{\frac{t_i}{\mu_i} : \mu_i > 0\right\} > 0$, atteint en un indice $k$. Alors
 $$x = \sum_{i=1}^m t_ia_i - \tau\sum_{i=1}^m\mu_ia_i = \sum_{i=1}^m(t_i - \tau\mu_i)a_i.$$
-Les coefficients $t_i - \tau\mu_i$ ont pour somme $1$. Ils sont positifs ou nuls : c'est clair si $\mu_i \leq 0$, et cela résulte du choix de $\tau$ si $\mu_i > 0$. Enfin celui d'indice $k$ est nul. On a écrit $x$ avec $m - 1$ points, ce qui contredit la minimalité de $m$. Donc $m \leq n + 1$.
+Les coefficients $t_i - \tau\mu_i$ ont pour somme $1$. Ils sont positifs ou nuls : c'est clair si $\mu_i \leq 0$, et cela résulte du choix de $\tau$ si $\mu_i > 0$.
 
-**2.** Soit $\Sigma = \{(t_0, \dots, t_n) \in \mathbb{R}_+^{n+1} : \sum t_i = 1\}$, compact (fermé et borné). L'application
+Enfin celui d'indice $k$ est nul. On a écrit $x$ avec $m - 1$ points, ce qui contredit la minimalité de $m$. Donc $m \leq n + 1$.
+
+**Étape 2 : cas d'un compact (point 2).** Soit $\Sigma = \{(t_0, \dots, t_n) \in \mathbb{R}_+^{n+1} : \sum t_i = 1\}$, compact (fermé et borné). L'application
 $$\Psi : \Sigma \times A^{n+1} \to \mathbb{R}^n, \quad (t, a_0, \dots, a_n) \mapsto \sum_{i=0}^n t_ia_i$$
 est continue. D'après 1, quitte à compléter une écriture trop courte par des coefficients nuls, son image est exactement $\operatorname{conv}(A)$. Si $A$ est compacte, $\Sigma \times A^{n+1}$ l'est aussi, donc $\operatorname{conv}(A)$ est compacte.
 
 *Cas d'un fermé.* Soit, dans $\mathbb{R}^2$, $A = (\mathbb{R} \times \{0\}) \cup \{(0, 1)\}$, qui est fermé. Les points de $\operatorname{conv}(A)$ sont les $\big((1 - t)x, t\big)$ avec $x \in \mathbb{R}$ et $t \in [0 ; 1]$, donc $\operatorname{conv}(A) = (\mathbb{R} \times [0 ; 1[) \cup \{(0, 1)\}$. Le point $(1, 1)$ est adhérent à cet ensemble sans lui appartenir.
 
-**3.** Posons $\gamma = (f_1, \dots, f_n) : [0 ; 1] \to \mathbb{R}^n$, continue, et $A = \gamma([0 ; 1])$, compact. Pour $N \geq 1$, la somme de Riemann
+**Étape 3 : formules de quadrature (point 3).** Posons $\gamma = (f_1, \dots, f_n) : [0 ; 1] \to \mathbb{R}^n$, continue, et $A = \gamma([0 ; 1])$, compact. Pour $N \geq 1$, la somme de Riemann
 $$S_N = \frac{1}{N}\sum_{k=1}^N\gamma\left(\frac{k}{N}\right)$$
-est un isobarycentre de points de $A$ : elle appartient à $\operatorname{conv}(A)$. Or $S_N \to \int_0^1\gamma(t)\,\mathrm{d}t$ (intégrale calculée composante par composante), et $\operatorname{conv}(A)$ est fermée d'après 2. Donc $\int_0^1\gamma \in \operatorname{conv}(A)$. D'après 1, il existe $x_0, \dots, x_n \in [0 ; 1]$ et $w \in \Sigma$ tels que $\int_0^1\gamma(t)\,\mathrm{d}t = \sum_{j=0}^nw_j\gamma(x_j)$, ce qui est l'énoncé annoncé. $\blacksquare$`,
+est un isobarycentre de points de $A$ : elle appartient à $\operatorname{conv}(A)$. Or $S_N \to \int_0^1\gamma(t)\,\mathrm{d}t$ (intégrale calculée composante par composante), et $\operatorname{conv}(A)$ est fermée d'après 2.
+
+Donc $\int_0^1\gamma \in \operatorname{conv}(A)$. D'après 1, il existe $x_0, \dots, x_n \in [0 ; 1]$ et $w \in \Sigma$ tels que $\int_0^1\gamma(t)\,\mathrm{d}t = \sum_{j=0}^nw_j\gamma(x_j)$, ce qui est l'énoncé annoncé. $\blacksquare$`,
         tips: [
           r`L'entier $n + 1$ est optimal : l'isobarycentre de $n + 1$ points affinement indépendants ne s'écrit pas avec moins de points.`,
           r`Avec $f_i(t) = t^i$, le point 3 donne une formule de quadrature à $n + 1$ nœuds et à poids positifs, exacte sur $\mathbb{R}_n[X]$.`,
@@ -197,23 +457,33 @@ est un isobarycentre de points de $A$ : elle appartient à $\operatorname{conv}(
         statement: r`Soit $K$ un convexe compact non vide de $\mathbb{R}^n$ et $\operatorname{Ext}(K)$ l'ensemble de ses points extrémaux.
 1. $K = \operatorname{conv}(\operatorname{Ext}(K))$ ; en particulier $\operatorname{Ext}(K) \neq \varnothing$.
 2. Toute fonction $f : K \to \mathbb{R}$ convexe et continue atteint son maximum sur $K$ en un point extrémal.`,
-        proof: r`On munit $\mathbb{R}^n$ de sa structure euclidienne.
+        proof: r`:::idee
+On raisonne par récurrence sur la dimension. Un point du bord est dans une face de dimension plus petite ; un point intérieur est sur un segment dont les extrémités sont au bord.
+:::
+
+On munit $\mathbb{R}^n$ de sa structure euclidienne.
 
 **Lemme (hyperplan d'appui).** Soit $x$ un point de la frontière de $K$. Il existe $u \neq 0$ tel que $\langle u, y \rangle \leq \langle u, x \rangle$ pour tout $y \in K$.
-*Preuve.* Comme $K$ est fermé, $x \in K$, et il existe une suite $(x_k)$ de points n'appartenant pas à $K$ qui converge vers $x$. Soit $p_k$ le projeté de $x_k$ sur le convexe fermé $K$. On a $\|x_k - p_k\| \leq \|x_k - x\| \to 0$, donc $p_k \to x$. Posons $u_k = \frac{x_k - p_k}{\|x_k - p_k\|}$. La caractérisation du projeté donne $\langle u_k, y - p_k \rangle \leq 0$ pour tout $y \in K$. La sphère unité est compacte : une suite extraite de $(u_k)$ converge vers un vecteur unitaire $u$. À la limite, $\langle u, y - x \rangle \leq 0$ pour tout $y \in K$. $\square$
+*Preuve.* Comme $K$ est fermé, $x \in K$, et il existe une suite $(x_k)$ de points n'appartenant pas à $K$ qui converge vers $x$. Soit $p_k$ le projeté de $x_k$ sur le convexe fermé $K$. On a $\|x_k - p_k\| \leq \|x_k - x\| \to 0$, donc $p_k \to x$. Posons $u_k = \frac{x_k - p_k}{\|x_k - p_k\|}$.
 
-**1.** Raisonnons par récurrence sur la dimension $d$ du sous-espace affine $\mathcal{V}$ engendré par $K$. Si $d = 0$, $K$ est réduit à un point, qui est extrémal.
+La caractérisation du projeté donne $\langle u_k, y - p_k \rangle \leq 0$ pour tout $y \in K$. La sphère unité est compacte : une suite extraite de $(u_k)$ converge vers un vecteur unitaire $u$. À la limite, $\langle u, y - x \rangle \leq 0$ pour tout $y \in K$. $\square$
+
+**Point 1 : récurrence sur la dimension.** Raisonnons par récurrence sur la dimension $d$ du sous-espace affine $\mathcal{V}$ engendré par $K$. Si $d = 0$, $K$ est réduit à un point, qui est extrémal.
 
 Soit $d \geq 1$ ; supposons le résultat acquis pour les dimensions strictement inférieures. On identifie $\mathcal{V}$ à $\mathbb{R}^d$ (les notions en jeu ne dépendent que de $\mathcal{V}$). Soit $x \in K$.
 
-*Premier cas : $x$ est sur la frontière de $K$ dans $\mathcal{V}$.* Le lemme donne $u \neq 0$ (dans la direction de $\mathcal{V}$) tel que $K$ soit contenu dans $\{y : \langle u, y \rangle \leq \langle u, x \rangle\}$. Soit $H = \{y \in \mathcal{V} : \langle u, y \rangle = \langle u, x \rangle\}$ et $K' = K \cap H$. C'est un convexe compact contenant $x$, et il engendre un sous-espace affine de dimension au plus $d - 1$. Par hypothèse de récurrence, $x \in \operatorname{conv}(\operatorname{Ext}(K'))$.
-Montrons que $\operatorname{Ext}(K') \subset \operatorname{Ext}(K)$. Soit $e \in \operatorname{Ext}(K')$ et $y, z \in K$ tels que $e = \frac{1}{2}(y + z)$. Les nombres $\langle u, y \rangle$ et $\langle u, z \rangle$ sont au plus égaux à $\langle u, x \rangle$, et leur moyenne est $\langle u, e \rangle = \langle u, x \rangle$ : ils lui sont tous deux égaux. Donc $y, z \in K'$ et, $e$ étant extrémal dans $K'$, $y = z = e$. Ainsi $x \in \operatorname{conv}(\operatorname{Ext}(K))$.
+*Premier cas : $x$ est sur la frontière de $K$ dans $\mathcal{V}$.* Le lemme donne $u \neq 0$ (dans la direction de $\mathcal{V}$) tel que $K$ soit contenu dans $\{y : \langle u, y \rangle \leq \langle u, x \rangle\}$. Soit $H = \{y \in \mathcal{V} : \langle u, y \rangle = \langle u, x \rangle\}$ et $K' = K \cap H$.
+
+C'est un convexe compact contenant $x$, et il engendre un sous-espace affine de dimension au plus $d - 1$. Par hypothèse de récurrence, $x \in \operatorname{conv}(\operatorname{Ext}(K'))$.
+Montrons que $\operatorname{Ext}(K') \subset \operatorname{Ext}(K)$. Soit $e \in \operatorname{Ext}(K')$ et $y, z \in K$ tels que $e = \frac{1}{2}(y + z)$.
+
+Les nombres $\langle u, y \rangle$ et $\langle u, z \rangle$ sont au plus égaux à $\langle u, x \rangle$, et leur moyenne est $\langle u, e \rangle = \langle u, x \rangle$ : ils lui sont tous deux égaux. Donc $y, z \in K'$ et, $e$ étant extrémal dans $K'$, $y = z = e$. Ainsi $x \in \operatorname{conv}(\operatorname{Ext}(K))$.
 
 *Second cas : $x$ est intérieur à $K$ dans $\mathcal{V}$.* Soit $D$ une droite de $\mathcal{V}$ passant par $x$. L'ensemble $K \cap D$ est un convexe compact d'une droite : c'est un segment $[y ; z]$ contenant $x$. Ses extrémités sont sur la frontière de $K$ dans $\mathcal{V}$, sinon on pourrait prolonger le segment. D'après le premier cas, $y$ et $z$ appartiennent à $\operatorname{conv}(\operatorname{Ext}(K))$, qui est convexe : $x$ aussi.
 
 Donc $K \subset \operatorname{conv}(\operatorname{Ext}(K))$. L'inclusion inverse vient de la convexité de $K$.
 
-**2.** Par compacité, $f$ atteint son maximum $M$ en un point $x_0 \in K$. D'après 1, $x_0 = \sum_{i=1}^mt_ie_i$, avec $e_i \in \operatorname{Ext}(K)$, $t_i > 0$ et $\sum t_i = 1$. Par l'inégalité de Jensen,
+**Point 2 : maximum d'une fonction convexe.** Par compacité, $f$ atteint son maximum $M$ en un point $x_0 \in K$. D'après 1, $x_0 = \sum_{i=1}^mt_ie_i$, avec $e_i \in \operatorname{Ext}(K)$, $t_i > 0$ et $\sum t_i = 1$. Par l'inégalité de Jensen,
 $$M = f(x_0) \leq \sum_{i=1}^mt_if(e_i) \leq \sum_{i=1}^mt_iM = M.$$
 Les inégalités sont des égalités : $\sum_i t_i(M - f(e_i)) = 0$, somme de termes positifs ou nuls, donc $f(e_i) = M$ pour tout $i$. $\blacksquare$`,
         tips: [
@@ -230,7 +500,11 @@ Les inégalités sont des égalités : $\sum_i t_i(M - f(e_i)) = 0$, somme de te
 $$\frac{X^2}{a^2} + \frac{Y^2}{b^2} = 1 \ (e < 1), \qquad Y^2 = 2dX \ (e = 1), \qquad \frac{X^2}{a^2} - \frac{Y^2}{b^2} = 1 \ (e > 1),$$
 avec $a = \frac{ed}{|1 - e^2|}$ et $b = \frac{ed}{\sqrt{|1 - e^2|}}$.
 2. Réciproquement, soit $\Gamma$ une courbe non vide d'équation $ax^2 + 2bxy + cy^2 + 2\alpha x + 2\beta y + f = 0$ dans un repère orthonormé, avec $(a, b, c) \neq (0, 0, 0)$ et $\Delta = \begin{vmatrix} a & b & \alpha \\ b & c & \beta \\ \alpha & \beta & f \end{vmatrix} \neq 0$. Alors $\Gamma$ est un cercle, ou bien une conique définie par un foyer, une directrice et une excentricité.`,
-        proof: r`**1.** Choisissons un repère orthonormé d'origine $F$, dont l'axe des abscisses est perpendiculaire à $D$, orienté de sorte que $D$ ait pour équation $x = -d$. Les deux membres étant positifs, $M(x, y) \in \Gamma$ équivaut à $MF^2 = e^2d(M, D)^2$, soit $x^2 + y^2 = e^2(x + d)^2$, ou encore
+        proof: r`:::idee
+On traduit $MF = e\,d(M, D)$ dans le repère le mieux adapté. Dans l'autre sens, on réduit l'équation dans une base orthonormée, puis on retrouve $e$ et $d$ à partir de $a$ et $b$.
+:::
+
+**Étape 1 : du foyer à l'équation (point 1).** Choisissons un repère orthonormé d'origine $F$, dont l'axe des abscisses est perpendiculaire à $D$, orienté de sorte que $D$ ait pour équation $x = -d$. Les deux membres étant positifs, $M(x, y) \in \Gamma$ équivaut à $MF^2 = e^2d(M, D)^2$, soit $x^2 + y^2 = e^2(x + d)^2$, ou encore
 $$(1 - e^2)x^2 - 2e^2dx + y^2 = e^2d^2. \qquad (*)$$
 
 • Si $e = 1$, $(*)$ s'écrit $y^2 = 2dx + d^2 = 2d\left(x + \frac{d}{2}\right)$. On pose $X = x + \frac{d}{2}$, $Y = y$.
@@ -238,11 +512,15 @@ $$(1 - e^2)x^2 - 2e^2dx + y^2 = e^2d^2. \qquad (*)$$
 $$(1 - e^2)X^2 + Y^2 = e^2d^2 + \frac{e^4d^2}{1 - e^2} = \frac{e^2d^2}{1 - e^2}, \qquad \text{d'où} \qquad \frac{(1 - e^2)^2}{e^2d^2}X^2 + \frac{1 - e^2}{e^2d^2}Y^2 = 1.$$
 Le coefficient de $X^2$ est $\frac{1}{a^2}$. Celui de $Y^2$ est $\frac{1}{b^2}$ si $e < 1$, et $-\frac{1}{b^2}$ si $e > 1$.
 
-**2.** *Invariance de $\Delta$.* Notons $\widetilde M$ la matrice symétrique de taille $3$ dont $\Delta$ est le déterminant : le premier membre de l'équation est $V^{\mathsf T}\widetilde MV$ avec $V = (x, y, 1)^{\mathsf T}$. Un changement de repère orthonormé s'écrit $V = PV'$ avec $P = \begin{pmatrix} O & T \\ 0 & 1 \end{pmatrix}$, $O$ orthogonale, et remplace $\widetilde M$ par $P^{\mathsf T}\widetilde MP$. Comme $\det P = \pm 1$, $\Delta$ est inchangé.
+**Étape 2 : de l'équation au foyer (point 2).** *Invariance de $\Delta$.* Notons $\widetilde M$ la matrice symétrique de taille $3$ dont $\Delta$ est le déterminant : le premier membre de l'équation est $V^{\mathsf T}\widetilde MV$ avec $V = (x, y, 1)^{\mathsf T}$.
+
+Un changement de repère orthonormé s'écrit $V = PV'$ avec $P = \begin{pmatrix} O & T \\ 0 & 1 \end{pmatrix}$, $O$ orthogonale, et remplace $\widetilde M$ par $P^{\mathsf T}\widetilde MP$. Comme $\det P = \pm 1$, $\Delta$ est inchangé.
 
 *Réduction.* D'après le théorème spectral, il existe une base orthonormée où la matrice $\begin{pmatrix} a & b \\ b & c \end{pmatrix}$ devient $\operatorname{diag}(\lambda, \mu)$, avec $(\lambda, \mu) \neq (0, 0)$. L'équation devient $\lambda x^2 + \mu y^2 + 2\alpha'x + 2\beta'y + f = 0$.
 
-*Cas $\lambda\mu \neq 0$.* Une translation supprime les termes de degré $1$ : l'équation est $\lambda X^2 + \mu Y^2 = k$. Alors $\Delta = -\lambda\mu k$, donc $k \neq 0$. En divisant par $k$, on obtient $\lambda'X^2 + \mu'Y^2 = 1$. Comme $\Gamma$ n'est pas vide, $\lambda'$ et $\mu'$ ne sont pas tous deux négatifs.
+*Cas $\lambda\mu \neq 0$.* Une translation supprime les termes de degré $1$ : l'équation est $\lambda X^2 + \mu Y^2 = k$.
+
+Alors $\Delta = -\lambda\mu k$, donc $k \neq 0$. En divisant par $k$, on obtient $\lambda'X^2 + \mu'Y^2 = 1$. Comme $\Gamma$ n'est pas vide, $\lambda'$ et $\mu'$ ne sont pas tous deux négatifs.
 – S'ils sont positifs et égaux, $\Gamma$ est un cercle.
 – S'ils sont positifs et distincts, quitte à échanger les axes, $\Gamma$ a pour équation $\frac{X^2}{a_0^2} + \frac{Y^2}{b_0^2} = 1$ avec $a_0 > b_0 > 0$. Posons $c_0 = \sqrt{a_0^2 - b_0^2} > 0$, $e = \frac{c_0}{a_0} \in\ ]0 ; 1[$ et $d = \frac{b_0^2}{c_0}$. Alors $1 - e^2 = \frac{b_0^2}{a_0^2}$, donc $\frac{ed}{1 - e^2} = \frac{c_0}{a_0} \times \frac{b_0^2}{c_0} \times \frac{a_0^2}{b_0^2} = a_0$ et $\frac{e^2d^2}{1 - e^2} = \frac{b_0^4}{a_0^2} \times \frac{a_0^2}{b_0^2} = b_0^2$.
 – S'ils sont de signes contraires, quitte à échanger les axes, $\Gamma$ a pour équation $\frac{X^2}{a_0^2} - \frac{Y^2}{b_0^2} = 1$. On pose $c_0 = \sqrt{a_0^2 + b_0^2}$, $e = \frac{c_0}{a_0} > 1$ et $d = \frac{b_0^2}{c_0}$. Cette fois $e^2 - 1 = \frac{b_0^2}{a_0^2}$, et le même calcul donne $\frac{ed}{e^2 - 1} = a_0$ et $\frac{e^2d^2}{e^2 - 1} = b_0^2$.
@@ -262,26 +540,36 @@ Dans ces deux derniers cas, la courbe associée par le point 1 au couple $(e, d)
 1. Les points $A, B, C, D$ sont alignés ou cocycliques si et seulement si $[a, b, c, d] \in \mathbb{R}$.
 2. $AC \cdot BD \leq AB \cdot CD + BC \cdot AD$. S'ils ne sont pas alignés, il y a égalité si et seulement si $A, B, C, D$ sont, dans cet ordre, sur un même cercle.
 3. Application : soit $ABC$ un triangle équilatéral et $M$ un point du plan. Alors $MA \leq MB + MC$, avec égalité si et seulement si $M$ appartient à l'arc $BC$ du cercle circonscrit qui ne contient pas $A$ (extrémités comprises).`,
-        proof: r`Une translation ne change ni les distances, ni le birapport, ni l'alignement, ni la cocyclicité : on suppose $d = 0$. Alors $a, b, c$ sont non nuls et distincts. On pose $a' = \frac{1}{a}$, $b' = \frac{1}{b}$, $c' = \frac{1}{c}$.
+        proof: r`:::idee
+L'inversion $z \mapsto \frac 1z$ redresse les cercles qui passent par l'origine en droites. La cocyclicité devient un alignement, et l'inégalité de Ptolémée devient l'inégalité triangulaire.
+:::
+
+Une translation ne change ni les distances, ni le birapport, ni l'alignement, ni la cocyclicité : on suppose $d = 0$. Alors $a, b, c$ sont non nuls et distincts. On pose $a' = \frac{1}{a}$, $b' = \frac{1}{b}$, $c' = \frac{1}{c}$.
 
 **Lemme.** Les points d'affixes $0, a, b, c$ sont alignés ou cocycliques si et seulement si les points d'affixes $a', b', c'$ sont alignés.
 *Preuve.* Les droites et les cercles passant par $0$ sont exactement les ensembles d'équation
 $$\alpha z\bar z + \bar\beta z + \beta\bar z = 0, \qquad \alpha \in \mathbb{R},\ \beta \in \mathbb{C}^*,$$
 ($\alpha = 0$ pour les droites ; pour $\alpha \neq 0$, c'est $\left|z + \frac{\beta}{\alpha}\right| = \left|\frac{\beta}{\alpha}\right|$). Pour $z \neq 0$ et $w = \frac{1}{z}$, on divise par $z\bar z$ : l'équation équivaut à $\alpha + \bar\beta\bar w + \beta w = 0$. C'est l'équation d'une droite, et toute droite du plan a une équation de cette forme avec $\beta \neq 0$. Les deux conditions du lemme s'écrivent donc avec les mêmes couples $(\alpha, \beta)$. $\square$
 
-**1.** Les points $a', b', c'$, distincts, sont alignés si et seulement si $\frac{a' - c'}{b' - c'} \in \mathbb{R}$. Or
+**Étape 1 : cocyclicité et birapport (point 1).** Les points $a', b', c'$, distincts, sont alignés si et seulement si $\frac{a' - c'}{b' - c'} \in \mathbb{R}$. Or
 $$\frac{a' - c'}{b' - c'} = \frac{\frac{c - a}{ac}}{\frac{c - b}{bc}} = \frac{c - a}{c - b} \times \frac{b}{a} = \frac{c - a}{c - b} : \frac{0 - a}{0 - b} = [a, b, c, 0].$$
 Le lemme conclut.
 
-**2.** L'inégalité triangulaire donne $|a' - c'| \leq |a' - b'| + |b' - c'|$. Or $|a' - b'| = \frac{|a - b|}{|a||b|}$, et de même pour les autres. En multipliant par $|a||b||c| > 0$,
+**Étape 2 : inégalité de Ptolémée (point 2).** L'inégalité triangulaire donne $|a' - c'| \leq |a' - b'| + |b' - c'|$. Or $|a' - b'| = \frac{|a - b|}{|a||b|}$, et de même pour les autres. En multipliant par $|a||b||c| > 0$,
 $$|a - c|\,|b| \leq |a - b|\,|c| + |b - c|\,|a|,$$
 c'est-à-dire $AC \cdot BD \leq AB \cdot CD + BC \cdot AD$, puisque $D$ est l'origine.
 
-*Égalité.* Elle a lieu si et seulement si $b'$ appartient au segment $[a', c']$. En particulier $a', b', c'$ sont alignés, donc $A, B, C, D$ sont alignés ou cocycliques. Supposons-les sur un cercle $\mathcal{C}$. D'après le lemme, l'application $z \mapsto \frac{1}{z}$ envoie $\mathcal{C} \setminus \{D\}$ dans une droite $\Delta$. C'est un homéomorphisme de $\mathcal{C} \setminus \{D\}$ sur $\Delta$ : comme $\Delta$ ne passe pas par $0$ (car $\alpha \neq 0$), sa réciproque est encore $w \mapsto \frac{1}{w}$. Un homéomorphisme envoie connexe sur connexe : l'arc de $\mathcal{C} \setminus \{D\}$ d'extrémités $A$ et $C$ a pour image le segment $[a', c']$. Il y a donc égalité si et seulement si $B$ est sur l'arc $AC$ qui ne contient pas $D$, c'est-à-dire si $A, B, C, D$ se succèdent dans cet ordre sur le cercle.
+*Égalité.* Elle a lieu si et seulement si $b'$ appartient au segment $[a', c']$. En particulier $a', b', c'$ sont alignés, donc $A, B, C, D$ sont alignés ou cocycliques.
 
-**3.** Si $M$ est un sommet, on vérifie directement : pour $M = B$ ou $M = C$, il y a égalité ; pour $M = A$, l'inégalité est stricte. Sinon, on applique 2 aux points distincts $A, B, M, C$, dans cet ordre :
+Supposons-les sur un cercle $\mathcal{C}$. D'après le lemme, l'application $z \mapsto \frac{1}{z}$ envoie $\mathcal{C} \setminus \{D\}$ dans une droite $\Delta$. C'est un homéomorphisme de $\mathcal{C} \setminus \{D\}$ sur $\Delta$ : comme $\Delta$ ne passe pas par $0$ (car $\alpha \neq 0$), sa réciproque est encore $w \mapsto \frac{1}{w}$.
+
+Un homéomorphisme envoie connexe sur connexe : l'arc de $\mathcal{C} \setminus \{D\}$ d'extrémités $A$ et $C$ a pour image le segment $[a', c']$. Il y a donc égalité si et seulement si $B$ est sur l'arc $AC$ qui ne contient pas $D$, c'est-à-dire si $A, B, C, D$ se succèdent dans cet ordre sur le cercle.
+
+**Étape 3 : triangle équilatéral (point 3).** Si $M$ est un sommet, on vérifie directement : pour $M = B$ ou $M = C$, il y a égalité ; pour $M = A$, l'inégalité est stricte. Sinon, on applique 2 aux points distincts $A, B, M, C$, dans cet ordre :
 $$AM \cdot BC \leq AB \cdot MC + BM \cdot AC.$$
-Comme $AB = BC = AC$, on obtient $MA \leq MB + MC$. Les points $A, B, M, C$ ne sont pas alignés, puisque $ABC$ est un vrai triangle : l'égalité a lieu si et seulement s'ils se succèdent dans cet ordre sur un cercle, c'est-à-dire si $M$ est sur l'arc $BC$ du cercle circonscrit ne contenant pas $A$. $\blacksquare$`,
+Comme $AB = BC = AC$, on obtient $MA \leq MB + MC$.
+
+Les points $A, B, M, C$ ne sont pas alignés, puisque $ABC$ est un vrai triangle : l'égalité a lieu si et seulement s'ils se succèdent dans cet ordre sur un cercle, c'est-à-dire si $M$ est sur l'arc $BC$ du cercle circonscrit ne contenant pas $A$. $\blacksquare$`,
         tips: [
           r`Présenter $z \mapsto \frac{1}{z}$ comme la composée d'une inversion et d'une réflexion : c'est la transformation qui « redresse » les cercles passant par l'origine.`,
           r`Ne pas oublier de traiter à part les points confondus avec un sommet dans l'application.`,
@@ -312,6 +600,16 @@ Comme $AB = BC = AC$, on obtient $MA \leq MB + MC$. Les points $A, B, M, C$ ne s
       { q: r`Donner une propriété affine et une propriété métrique du parallélogramme et du rectangle.`, a: r`« Les diagonales se coupent en leur milieu » est une propriété affine, qui caractérise les parallélogrammes (non aplatis). « Les diagonales ont la même longueur » est métrique : parmi les parallélogrammes, elle caractérise les rectangles. Toute bijection affine conserve la première, pas la seconde.` },
       { q: r`Quelles courbes obtient-on en coupant un cône de révolution par un plan ne passant pas par le sommet ?`, a: r`Soit $\alpha$ le demi-angle au sommet et $\beta$ l'angle du plan avec l'axe. L'excentricité est $e = \frac{\cos\beta}{\cos\alpha}$ : cercle si $\beta = \frac{\pi}{2}$, ellipse si $\alpha < \beta < \frac{\pi}{2}$, parabole si $\beta = \alpha$, hyperbole si $\beta < \alpha$.` },
       { q: r`Pourquoi une fonction linéaire sur un polygone convexe atteint-elle son maximum en un sommet ?`, a: r`Tout point du polygone est barycentre à coefficients positifs des sommets, donc la valeur en ce point est une moyenne pondérée des valeurs aux sommets : elle ne dépasse pas la plus grande d'entre elles. L'argument vaut pour toute fonction convexe, par l'inégalité de Jensen.` }
+    ],
+    recap: [
+      r`Une application affine conserve les barycentres, l'alignement et le parallélisme ; elle multiplie les volumes par $|\det \vec f|$.`,
+      r`$f$ affine a un unique point fixe si et seulement si $1$ n'est pas valeur propre de $\vec f$.`,
+      r`Carathéodory : en dimension $n$, $n + 1$ points suffisent pour décrire tout point d'une enveloppe convexe.`,
+      r`Un convexe compact est l'enveloppe convexe de ses points extrémaux (externe).`,
+      r`Cocyclicité : angles de droites égaux modulo $\pi$, ou puissances égales, ou birapport réel.`,
+      r`Conique : $MF = e\,d(M, D)$ ; ellipse si $e < 1$, parabole si $e = 1$, hyperbole si $e > 1$.`,
+      r`Équation du second degré : $\delta$ donne le genre, $\Delta \neq 0$ garantit une conique propre.`,
+      r`Quadrique : signature de la partie quadratique **et** signe de la constante.`
     ],
     flashcards: [
       { q: 'Énoncé du théorème de Carathéodory ?', a: r`En dimension $n$, tout point de $\operatorname{conv}(A)$ est barycentre à coefficients positifs d'au plus $n + 1$ points de $A$.` },

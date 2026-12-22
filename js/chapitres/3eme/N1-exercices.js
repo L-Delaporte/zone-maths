@@ -268,7 +268,7 @@ _h3a_N1_vf3(t) {
     const truth = claim === 'entier' ? isInt : isDec;
     return {
       title: 'Vrai ou faux argumenté : nature d\'une somme',
-      statement: `On considère $A = \\dfrac{${a}}{${b}} + \\dfrac{${c}}{${d}}$.\n**Affirmation : « $A$ est un nombre ${claim} ».** Répondre par vrai ou faux (en justifiant sur ta feuille).`,
+      statement: `On considère $A = \\dfrac{${a}}{${b}} + \\dfrac{${c}}{${d}}$.\n**Affirmation : « $A$ est un nombre ${claim} ».** Répondre par vrai ou faux (en justifiant sur une feuille).`,
       answer: truth ? 'vrai' : 'faux',
       placeholder: 'vrai ou faux',
       hint1: `Calcule $A$ sous forme de fraction irréductible, puis examine son dénominateur.`,

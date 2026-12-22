@@ -14,6 +14,15 @@
     title: 'AG-21 : Convergences de variables aléatoires, théorèmes limites et estimation',
     domain: 'Probabilités et méthodes numériques',
     scope: 'both',
+    intro: r`La moyenne d'un grand nombre d'observations se rapproche de l'espérance : c'est la **loi des grands nombres**. L'écart, de l'ordre de $\frac{\sigma}{\sqrt n}$, a presque la même forme quelle que soit la loi de départ : c'est le **théorème central limite**. Ces deux théorèmes fondent les sondages, la méthode de Monte-Carlo et l'estimation.
+
+**La difficulté du chapitre** est de choisir le bon mode de convergence et d'énoncer les hypothèses exactes. Chaque implication est accompagnée du contre-exemple qui montre que sa réciproque est fausse.`,
+    prerequis: [
+      { id: 'agreg-20', pour: r`lois, indépendance, lemmes de Borel-Cantelli` },
+      { id: 'L3-PRC', pour: r`lois à densité et premier contact avec le théorème central limite` },
+      { id: 'agreg-17', pour: r`convergences monotone et dominée` },
+      { id: 'agreg-10', pour: r`formule de Stirling, développements asymptotiques` }
+    ],
     objectives: [
       r`Définir et comparer les convergences presque sûre, en probabilité, dans $L^p$ et en loi, avec des contre-exemples.`,
       r`Connaître les hypothèses exactes de la loi forte des grands nombres et du théorème central limite.`,
@@ -25,120 +34,313 @@
       {
         title: '1. Quatre modes de convergence',
         content: r`Soit $X$ et $(X_n)_{n \geq 1}$ des variables réelles. Pour les trois premiers modes, elles sont définies sur un **même** espace probabilisé.
+
+:::definition Modes de convergence
 • **Presque sûre** : $\mathbb{P}\big(\{\omega : X_n(\omega) \to X(\omega)\}\big) = 1$.
 • **En probabilité** : pour tout $\varepsilon > 0$, $\mathbb{P}(|X_n - X| \geq \varepsilon) \to 0$.
 • **Dans $L^p$** ($p \geq 1$) : $\mathbb{E}(|X_n|^p)$ et $\mathbb{E}(|X|^p)$ sont finies et $\mathbb{E}(|X_n - X|^p) \to 0$. Pour $p = 2$, on parle de convergence en moyenne quadratique. (Mode hors du programme interne.)
 • **En loi** : $F_{X_n}(x) \to F_X(x)$ en tout point $x$ où $F_X$ est **continue**.
-La convergence en loi ne porte que sur les lois : les variables peuvent vivre sur des espaces différents, et la limite n'est unique qu'en loi. Les trois premières sont conservées par somme et par combinaison linéaire ; la convergence en loi ne l'est pas.
-**Fonctions continues.** Si $g$ est continue sur $\mathbb{R}$, les convergences presque sûre, en probabilité et en loi passent de $X_n \to X$ à $g(X_n) \to g(X)$. Ce n'est pas vrai de la convergence dans $L^p$.`
+:::
+
+:::exemple Une même suite, quatre modes
+Soit $X_n = \frac{Z}{n}$ avec $Z$ de loi $\mathcal{N}(0, 1)$. Pour chaque $\omega$, $X_n(\omega) \to 0$ : convergence presque sûre. $\mathbb{E}(X_n^2) = \frac{1}{n^2} \to 0$ : convergence dans $L^2$. Les deux autres en résultent.
+:::
+
+La convergence en loi ne porte que sur les **lois** : les variables peuvent vivre sur des espaces différents, et la limite n'est unique qu'en loi.
+
+:::propriete Opérations
+• Les trois premières convergences sont conservées par combinaison linéaire. La convergence en loi ne l'est pas.
+• Si $g$ est continue sur $\mathbb{R}$, les convergences presque sûre, en probabilité et en loi passent de $X_n \to X$ à $g(X_n) \to g(X)$. Ce n'est pas vrai de la convergence dans $L^p$.
+:::
+
+:::contre-exemple La somme et la convergence en loi
+Soit $Z$ de loi $\mathcal{N}(0, 1)$, $X_n = Z$ et $Y_n = -Z$. Les deux suites convergent en loi vers $Z$, car $-Z$ a la même loi que $Z$. Pourtant $X_n + Y_n = 0$ ne converge pas en loi vers $2Z$.
+:::`
       },
       {
         title: '2. Implications, contre-exemples et réciproques partielles',
-        content: r`$$\text{presque sûre} \Rightarrow \text{en probabilité} \Rightarrow \text{en loi}, \qquad L^q \Rightarrow L^p \Rightarrow \text{en probabilité} \quad (q \geq p \geq 1).$$
-**Aucune autre implication n'est vraie en général.** Avec $U$ uniforme sur $[0 ; 1]$ :
+        content: r`:::theoreme Implications
+$$\text{presque sûre} \Rightarrow \text{en probabilité} \Rightarrow \text{en loi}, \qquad L^q \Rightarrow L^p \Rightarrow \text{en probabilité} \quad (q \geq p \geq 1).$$
+**Aucune autre implication n'est vraie en général.**
+:::
+
+<svg class="geo-svg-figure" viewBox="0 0 475 205" width="475" height="205" style="width:100%; max-width:475px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Schéma des implications : presque sûre entraîne en probabilité, qui entraîne en loi ; L puissance q entraîne L puissance p, qui entraîne en probabilité. En tirets, deux réciproques partielles : sous-suite presque sûre, et limite constante." xmlns="http://www.w3.org/2000/svg"><defs><marker id="a21-t" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="var(--text-main, #0f172a)"/></marker><marker id="a21-o" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="var(--fig-orange, #b45309)"/></marker></defs><rect x="10" y="40" width="120" height="34" rx="4" fill="var(--fig-bleu, #2563eb)" fill-opacity="0.08" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.8"/><text x="70" y="62" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">presque sûre</text><rect x="190" y="95" width="130" height="34" rx="4" fill="var(--fig-bleu, #2563eb)" fill-opacity="0.08" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.8"/><text x="255" y="117" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">en probabilité</text><rect x="385" y="95" width="80" height="34" rx="4" fill="var(--fig-bleu, #2563eb)" fill-opacity="0.08" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.8"/><text x="425" y="117" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">en loi</text><rect x="10" y="150" width="50" height="34" rx="4" fill="var(--fig-vert, #047857)" fill-opacity="0.08" stroke="var(--fig-vert, #047857)" stroke-width="1.8"/><text x="35" y="172" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">L<tspan dy="-6" font-size="11">q</tspan></text><rect x="95" y="150" width="50" height="34" rx="4" fill="var(--fig-vert, #047857)" fill-opacity="0.08" stroke="var(--fig-vert, #047857)" stroke-width="1.8"/><text x="120" y="172" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">L<tspan dy="-6" font-size="11">p</tspan></text><line x1="130" y1="64" x2="192" y2="93" stroke="var(--text-main, #0f172a)" stroke-width="2" marker-end="url(#a21-t)"/><line x1="60" y1="167" x2="93" y2="167" stroke="var(--text-main, #0f172a)" stroke-width="2" marker-end="url(#a21-t)"/><line x1="145" y1="162" x2="192" y2="131" stroke="var(--text-main, #0f172a)" stroke-width="2" marker-end="url(#a21-t)"/><line x1="320" y1="112" x2="383" y2="112" stroke="var(--text-main, #0f172a)" stroke-width="2" marker-end="url(#a21-t)"/><path d="M250,93 L250,20 L74,20 L74,37" fill="none" stroke="var(--fig-orange, #b45309)" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#a21-o)"/><text x="262" y="42" font-family="system-ui, sans-serif" font-size="13" fill="var(--fig-orange, #b45309)">pour une</text><text x="262" y="59" font-family="system-ui, sans-serif" font-size="13" fill="var(--fig-orange, #b45309)">sous-suite</text><path d="M425,131 L425,190 L255,190 L255,132" fill="none" stroke="var(--fig-orange, #b45309)" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#a21-o)"/><text x="340" y="183" font-family="system-ui, sans-serif" font-size="13" fill="var(--fig-orange, #b45309)" text-anchor="middle">si la limite est constante</text></svg>
+
+:::contre-exemple Trois exemples à connaître
+Avec $U$ uniforme sur $[0 ; 1]$ :
 • *en probabilité et dans $L^p$, mais pas presque sûrement* : les indicatrices des intervalles $\big[\frac{j}{2^k} ; \frac{j+1}{2^k}\big]$ évaluées en $U$, énumérées par $k$ croissant puis $j$ croissant ;
 • *presque sûrement, mais pas dans $L^1$* : $X_n = n\mathbf{1}_{U < 1/n}$ tend vers $0$ presque sûrement, et $\mathbb{E}(X_n) = 1$ ;
 • *en loi, mais pas en probabilité* : $X$ uniforme sur $\{-1 ; 1\}$ et $X_n = -X$ pour tout $n$.
-**Réciproques partielles.**
+:::
+
+:::propriete Réciproques partielles
 • Si $X_n \to c$ en loi, avec $c$ **constante**, alors $X_n \to c$ en probabilité.
 • Si $X_n \to X$ en probabilité, une **sous-suite** converge presque sûrement vers $X$.
 • Si $X_n \to X$ en probabilité et si $|X_n| \leq Y$ avec $Y \in L^p$, alors $X_n \to X$ dans $L^p$.
-• **Critère de convergence presque sûre** : si $\sum_n \mathbb{P}(|X_n - X| \geq \varepsilon) < +\infty$ pour tout $\varepsilon > 0$, alors $X_n \to X$ presque sûrement (premier lemme de Borel-Cantelli, avec $\varepsilon = \frac{1}{j}$, $j \in \mathbb{N}^*$).
-• Si les $X_n$ sont **indépendantes**, la condition $\sum_n \mathbb{P}(|X_n - c| \geq \varepsilon) < +\infty$ pour tout $\varepsilon > 0$ est nécessaire et suffisante pour que $X_n \to c$ presque sûrement (second lemme).`
+:::
+
+:::methode Démontrer une convergence presque sûre
+Si $\sum_n \mathbb{P}(|X_n - X| \geq \varepsilon) < +\infty$ pour tout $\varepsilon > 0$, alors $X_n \to X$ presque sûrement : c'est le premier lemme de Borel-Cantelli, appliqué avec $\varepsilon = \frac{1}{j}$, $j \in \mathbb{N}^*$.
+
+Si les $X_n$ sont **indépendantes** et si la limite est une constante $c$, cette condition est aussi nécessaire (second lemme).
+:::
+
+:::question Les $X_n$ sont indépendantes, $X_n$ suit $\mathcal{B}\big(\frac{1}{n^2}\big)$. Y a-t-il convergence presque sûre vers $0$ ?
+Oui : pour $\varepsilon \in ]0 ; 1]$, $\mathbb{P}(X_n \geq \varepsilon) = \frac{1}{n^2}$, terme général d'une série convergente. Avec $\mathcal{B}\big(\frac1n\big)$, la réponse serait non.
+:::`
       },
       {
         title: '3. Inégalités',
-        content: r`• **Markov** : si $X \geq 0$ et $a > 0$, $\mathbb{P}(X \geq a) \leq \frac{\mathbb{E}(X)}{a}$, car $a\mathbf{1}_{X \geq a} \leq X$.
-• **Bienaymé-Tchebychev** : si $X$ est de carré intégrable et $\varepsilon > 0$, $\mathbb{P}(|X - \mathbb{E}(X)| \geq \varepsilon) \leq \frac{\operatorname{Var}(X)}{\varepsilon^2}$.
-• **Jensen** : si $\varphi$ est convexe sur un intervalle $I$ contenant les valeurs de $X$, et si $X$ et $\varphi(X)$ sont intégrables, $\varphi(\mathbb{E}(X)) \leq \mathbb{E}(\varphi(X))$. On en déduit $\mathbb{E}(|X|^p)^{1/p} \leq \mathbb{E}(|X|^q)^{1/q}$ pour $1 \leq p \leq q$.
+        content: r`:::theoreme Inégalités à connaître
+• **Markov** : si $X \geq 0$ et $a > 0$, $\mathbb{P}(X \geq a) \leq \dfrac{\mathbb{E}(X)}{a}$, car $a\mathbf{1}_{X \geq a} \leq X$.
+• **Bienaymé-Tchebychev** : si $X$ est de carré intégrable et $\varepsilon > 0$, $\mathbb{P}(|X - \mathbb{E}(X)| \geq \varepsilon) \leq \dfrac{\operatorname{Var}(X)}{\varepsilon^2}$.
+• **Jensen** : si $\varphi$ est convexe sur un intervalle $I$ contenant les valeurs de $X$, et si $X$ et $\varphi(X)$ sont intégrables, $\varphi(\mathbb{E}(X)) \leq \mathbb{E}(\varphi(X))$.
 • **Cauchy-Schwarz** : $\mathbb{E}(|XY|)^2 \leq \mathbb{E}(X^2)\mathbb{E}(Y^2)$.
-• **Hoeffding** : si $X_1, \dots, X_n$ sont **indépendantes**, avec $a_i \leq X_i \leq b_i$, et $S_n = \sum X_i$, alors pour $t > 0$
+:::
+
+L'inégalité de Jensen donne $\mathbb{E}(|X|^p)^{1/p} \leq \mathbb{E}(|X|^q)^{1/q}$ pour $1 \leq p \leq q$ : c'est l'implication $L^q \Rightarrow L^p$ de la partie 2.
+
+:::theoreme Inégalité de Hoeffding
+Si $X_1, \dots, X_n$ sont **indépendantes**, avec $a_i \leq X_i \leq b_i$, et $S_n = \sum X_i$, alors pour $t > 0$
 $$\mathbb{P}(|S_n - \mathbb{E}(S_n)| \geq t) \leq 2\exp\Big(-\frac{2t^2}{\sum_i(b_i - a_i)^2}\Big).$$
-*Idée de la preuve.* On applique l'inégalité de Markov à $e^{\lambda(S_n - \mathbb{E}(S_n))}$, puis on majore chaque facteur : si $Y$ est centrée à valeurs dans $[a ; b]$, alors $\mathbb{E}(e^{\lambda Y}) \leq e^{\lambda^2(b-a)^2/8}$ (convexité). On optimise enfin en $\lambda$.
-Pour des variables bornées, la décroissance exponentielle de Hoeffding l'emporte largement sur celle, en $\frac{1}{n}$, de Bienaymé-Tchebychev.`
+:::
+
+:::demonstration : les étapes
+1. On applique l'inégalité de Markov à $e^{\lambda(S_n - \mathbb{E}(S_n))}$, avec $\lambda > 0$. L'indépendance transforme l'espérance en un produit.
+2. On majore chaque facteur : si $Y$ est centrée à valeurs dans $[a ; b]$, alors $\mathbb{E}(e^{\lambda Y}) \leq e^{\lambda^2(b-a)^2/8}$ (convexité de l'exponentielle).
+3. On obtient $\mathbb{P}(S_n - \mathbb{E}(S_n) \geq t) \leq \exp\big(-\lambda t + \frac{\lambda^2}{8}\sum_i(b_i - a_i)^2\big)$, minimal pour $\lambda = \frac{4t}{\sum_i(b_i - a_i)^2}$.
+4. On fait de même avec $-S_n$, d'où le facteur $2$.
+:::
+
+:::exemple Comparer les deux majorations
+On lance $1000$ fois une pièce équilibrée. La probabilité que la fréquence des « pile » s'écarte de $0{,}5$ d'au moins $0{,}05$ est majorée par $\frac{1/4}{1000 \times 0{,}0025} = 0{,}1$ (Bienaymé-Tchebychev), et par $2e^{-2 \times 1000 \times 0{,}0025} = 2e^{-5} \approx 0{,}013$ (Hoeffding).
+:::
+
+Pour des variables bornées, la décroissance exponentielle de Hoeffding l'emporte largement, quand $n$ grandit, sur celle en $\frac{1}{n}$ de Bienaymé-Tchebychev.`
       },
       {
         title: '4. Lois des grands nombres',
         content: r`On note $\overline{X}_n = \frac{1}{n}(X_1 + \dots + X_n)$.
-**Loi faible.** Si les $X_i$ sont deux à deux non corrélées, de même espérance $m$ et de variances majorées par $C$, alors $\overline{X}_n \to m$ dans $L^2$, donc en probabilité, avec $\mathbb{P}(|\overline{X}_n - m| \geq \varepsilon) \leq \frac{C}{n\varepsilon^2}$.
-**Loi forte (Kolmogorov).** Soit $(X_n)$ une suite de variables **indépendantes et de même loi**. Si $X_1$ est **intégrable**, alors $\overline{X}_n \to \mathbb{E}(X_1)$ presque sûrement, et aussi dans $L^1$. Réciproquement, si $(\overline{X}_n)$ converge presque sûrement vers une limite finie, alors $X_1$ est intégrable.
-Aucune hypothèse de variance n'est nécessaire. Le cas $L^2$ se démontre simplement (voir les développements) ; le cas général se traite par troncature.
-**Applications.**
-• Interprétation fréquentiste : la fréquence de réalisation d'un événement dans des épreuves indépendantes tend presque sûrement vers sa probabilité.
+
+:::theoreme Loi faible
+Si les $X_i$ sont deux à deux non corrélées, de même espérance $m$ et de variances majorées par $C$, alors $\overline{X}_n \to m$ dans $L^2$, donc en probabilité, avec $\mathbb{P}(|\overline{X}_n - m| \geq \varepsilon) \leq \dfrac{C}{n\varepsilon^2}$.
+:::
+
+:::theoreme Loi forte (Kolmogorov)
+Soit $(X_n)$ une suite de variables **indépendantes et de même loi**.
+• Si $X_1$ est **intégrable**, alors $\overline{X}_n \to \mathbb{E}(X_1)$ presque sûrement, et aussi dans $L^1$.
+• Réciproquement, si $(\overline{X}_n)$ converge presque sûrement vers une limite finie, alors $X_1$ est intégrable.
+:::
+
+Aucune hypothèse de variance n'est nécessaire. Le cas $L^2$ se démontre simplement (premier développement) ; le cas général se traite par troncature.
+
+:::exemple Deux applications
+• **Interprétation fréquentiste** : la fréquence de réalisation d'un événement dans des épreuves indépendantes tend presque sûrement vers sa probabilité.
 • **Méthode de Monte-Carlo** : si $U_1, U_2, \dots$ sont indépendantes uniformes sur $[0 ; 1]^d$ et $f \in L^1([0 ; 1]^d)$, alors $\frac{1}{n}\sum_{i \leq n}f(U_i) \to \int f$ presque sûrement. Si $f \in L^2$, l'écart type de l'erreur est $\frac{\sigma(f)}{\sqrt{n}}$, quelle que soit la dimension.
-• Loi de Cauchy : $X_1$ n'est pas intégrable, et $\overline{X}_n$ suit la loi de Cauchy pour tout $n$ : aucune convergence vers une constante.`
+:::
+
+:::contre-exemple Loi de Cauchy
+$X_1$ n'est pas intégrable, et $\overline{X}_n$ suit la loi de Cauchy pour tout $n$ : aucune convergence vers une constante.
+:::`
       },
       {
-        title: '5. Convergence en loi : caractérisations',
-        content: r`Sont équivalents :
+        title: '5. Convergence en loi : caractérisations et approximations',
+        content: r`:::theoreme Caractérisations
+Sont équivalents :
 • $X_n \to X$ en loi ;
 • $\mathbb{E}(h(X_n)) \to \mathbb{E}(h(X))$ pour toute fonction $h$ continue bornée (on peut se limiter aux fonctions lipschitziennes bornées) ;
 • $\mathbb{P}(a < X_n \leq b) \to \mathbb{P}(a < X \leq b)$ pour tous $a < b$ points de continuité de $F_X$.
-**Cas particuliers.** Si toutes les variables sont à valeurs dans $\mathbb{N}$, cela équivaut à $\mathbb{P}(X_n = k) \to \mathbb{P}(X = k)$ pour tout $k$. Si $X_n$ a pour densité $f_n$ et si $f_n \to f$ presque partout, où $f$ est une densité, alors la convergence en loi a lieu (lemme de Scheffé) ; la réciproque est fausse.
-**Attention.** Si $X_n = \frac{1}{n}$, alors $X_n \to 0$ en loi, mais $F_{X_n}(0) = 0$ ne tend pas vers $F_0(0) = 1$ : c'est pour cela que l'on exclut les points de discontinuité. Quand $F_X$ est continue, la convergence de $F_{X_n}$ vers $F_X$ est même uniforme sur $\mathbb{R}$.
-**Approximations de la loi binomiale.**
+:::
+
+:::contre-exemple Pourquoi exclure les points de discontinuité
+Si $X_n = \frac{1}{n}$, alors $X_n \to 0$ en loi. Pourtant $F_{X_n}(0) = 0$ ne tend pas vers $F_0(0) = 1$.
+:::
+
+:::propriete Cas particuliers
+• Si toutes les variables sont à valeurs dans $\mathbb{N}$, la convergence en loi équivaut à $\mathbb{P}(X_n = k) \to \mathbb{P}(X = k)$ pour tout $k$.
+• Si $X_n$ a pour densité $f_n$ et si $f_n \to f$ presque partout, où $f$ est une densité, alors la convergence en loi a lieu (lemme de Scheffé). La réciproque est fausse.
+• Si $F_X$ est continue, la convergence de $F_{X_n}$ vers $F_X$ est uniforme sur $\mathbb{R}$.
+:::
+
+:::theoreme Deux approximations de la loi binomiale
 • **Poisson** : si $np_n \to \lambda$, alors $\mathcal{B}(n, p_n) \to \mathcal{P}(\lambda)$ en loi. Usage courant : $n$ grand, $p$ petit.
-• **Moivre-Laplace** : si $S_n \sim \mathcal{B}(n, p)$ avec $p \in ]0 ; 1[$ fixé, alors $\frac{S_n - np}{\sqrt{np(1-p)}} \to \mathcal{N}(0, 1)$ en loi. Usage courant : $np$ et $n(1-p)$ assez grands.`
+• **Moivre-Laplace** : si $S_n \sim \mathcal{B}(n, p)$ avec $p \in ]0 ; 1[$ fixé, alors $\dfrac{S_n - np}{\sqrt{np(1-p)}} \to \mathcal{N}(0, 1)$ en loi. Usage courant : $np$ et $n(1-p)$ assez grands.
+:::
+
+:::question $X_n$ est uniforme sur $\big\{\frac1n, \frac2n, \dots, 1\big\}$. Converge-t-elle en loi ?
+Oui, vers la loi uniforme sur $[0 ; 1]$ : pour $h$ continue bornée, $\mathbb{E}(h(X_n)) = \frac1n\sum_{k=1}^nh\big(\frac kn\big)$ est une somme de Riemann, qui tend vers $\int_0^1h$. La limite a une densité, alors que chaque $X_n$ est discrète.
+:::`
       },
       {
         title: '6. Théorème central limite',
-        content: r`**Théorème.** Soit $(X_n)$ une suite de variables **indépendantes, de même loi, de carré intégrable**, d'espérance $m$ et de variance $\sigma^2 > 0$. Alors
-$$\sqrt{n}\,\frac{\overline{X}_n - m}{\sigma} \xrightarrow[n \to +\infty]{\text{loi}} \mathcal{N}(0, 1), \qquad \text{c'est-à-dire} \qquad \mathbb{P}\Big(a \leq \frac{S_n - nm}{\sigma\sqrt{n}} \leq b\Big) \to \int_a^b\frac{e^{-x^2/2}}{\sqrt{2\pi}}\,dx.$$
-La loi forte donne la limite ; le théorème central limite donne l'ordre de grandeur de l'écart, $\frac{\sigma}{\sqrt{n}}$, et la forme universelle de sa distribution.
-• La convergence n'a **pas** lieu en probabilité (voir le vrai ou faux).
-• Pour une loi discrète, on améliore l'approximation par une correction de continuité : $\mathbb{P}(S_n \leq k) \approx \Phi\Big(\frac{k + 0{,}5 - nm}{\sigma\sqrt{n}}\Big)$.
-• Si $\mathbb{E}(|X_1|^3) < +\infty$, l'erreur sur les fonctions de répartition est un $O\big(\frac{1}{\sqrt{n}}\big)$ uniforme (inégalité de Berry-Esseen, hors programme).
-**Exemple d'utilisation en analyse.** Si $S_n \sim \mathcal{P}(n)$, somme de $n$ variables $\mathcal{P}(1)$ indépendantes, alors $\mathbb{P}(S_n \leq n) \to \frac{1}{2}$, c'est-à-dire $e^{-n}\sum_{k=0}^n\frac{n^k}{k!} \to \frac{1}{2}$.`
+        content: r`:::theoreme Théorème central limite
+Soit $(X_n)$ une suite de variables **indépendantes, de même loi, de carré intégrable**, d'espérance $m$ et de variance $\sigma^2 > 0$, et $S_n = X_1 + \dots + X_n$. Alors
+$$\sqrt{n}\,\frac{\overline{X}_n - m}{\sigma} \xrightarrow[n \to +\infty]{\text{loi}} \mathcal{N}(0, 1),$$
+c'est-à-dire, pour $a < b$ : $\displaystyle\mathbb{P}\Big(a \leq \frac{S_n - nm}{\sigma\sqrt{n}} \leq b\Big) \to \int_a^b\frac{e^{-x^2/2}}{\sqrt{2\pi}}\,dx$.
+:::
+
+:::idee
+La loi forte donne la limite. Le théorème central limite donne l'ordre de grandeur de l'écart, $\frac{\sigma}{\sqrt{n}}$, et la forme universelle de sa distribution.
+:::
+
+:::attention
+La convergence n'a **pas** lieu en probabilité (voir le vrai ou faux).
+:::
+
+:::methode Correction de continuité
+Pour une loi à valeurs entières, on améliore l'approximation en écrivant $\mathbb{P}(S_n \leq k) \approx \Phi\Big(\dfrac{k + 0{,}5 - nm}{\sigma\sqrt{n}}\Big)$, où $\Phi$ est la fonction de répartition de $\mathcal{N}(0, 1)$.
+:::
+
+<svg class="geo-svg-figure" viewBox="0 0 400 215" width="400" height="215" style="width:100%; max-width:400px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Diagramme en barres de la loi binomiale de paramètres 20 et 0,5, et courbe de la densité normale de moyenne 10 et de variance 5. Les barres jusqu'à 8 sont foncées : l'aire sous la courbe se prend jusqu'à 8,5." xmlns="http://www.w3.org/2000/svg"><line x1="20" y1="190" x2="380" y2="190" stroke="var(--text-muted, #64748b)" stroke-width="1.3"/><path d="M40.5,190 L40.5,189.1 L61.5,189.1 L61.5,190 Z" fill="var(--fig-bleu, #2563eb)" fill-opacity="0.45" stroke="var(--fig-bleu, #2563eb)" stroke-width="1"/><path d="M61.5,190 L61.5,186.1 L82.5,186.1 L82.5,190 Z" fill="var(--fig-bleu, #2563eb)" fill-opacity="0.45" stroke="var(--fig-bleu, #2563eb)" stroke-width="1"/><path d="M82.5,190 L82.5,177.4 L103.5,177.4 L103.5,190 Z" fill="var(--fig-bleu, #2563eb)" fill-opacity="0.45" stroke="var(--fig-bleu, #2563eb)" stroke-width="1"/><path d="M103.5,190 L103.5,158.6 L124.5,158.6 L124.5,190 Z" fill="var(--fig-bleu, #2563eb)" fill-opacity="0.45" stroke="var(--fig-bleu, #2563eb)" stroke-width="1"/><path d="M124.5,190 L124.5,127.2 L145.5,127.2 L145.5,190 Z" fill="var(--fig-bleu, #2563eb)" fill-opacity="0.45" stroke="var(--fig-bleu, #2563eb)" stroke-width="1"/><path d="M145.5,190 L145.5,87.9 L166.5,87.9 L166.5,190 Z" fill="var(--fig-bleu, #2563eb)" fill-opacity="0.45" stroke="var(--fig-bleu, #2563eb)" stroke-width="1"/><path d="M166.5,190 L166.5,53.8 L187.5,53.8 L187.5,190 Z" fill="var(--fig-bleu, #2563eb)" fill-opacity="0.14" stroke="var(--fig-bleu, #2563eb)" stroke-width="1"/><path d="M187.5,190 L187.5,40.2 L208.5,40.2 L208.5,190 Z" fill="var(--fig-bleu, #2563eb)" fill-opacity="0.14" stroke="var(--fig-bleu, #2563eb)" stroke-width="1"/><path d="M208.5,190 L208.5,53.8 L229.5,53.8 L229.5,190 Z" fill="var(--fig-bleu, #2563eb)" fill-opacity="0.14" stroke="var(--fig-bleu, #2563eb)" stroke-width="1"/><path d="M229.5,190 L229.5,87.9 L250.5,87.9 L250.5,190 Z" fill="var(--fig-bleu, #2563eb)" fill-opacity="0.14" stroke="var(--fig-bleu, #2563eb)" stroke-width="1"/><path d="M250.5,190 L250.5,127.2 L271.5,127.2 L271.5,190 Z" fill="var(--fig-bleu, #2563eb)" fill-opacity="0.14" stroke="var(--fig-bleu, #2563eb)" stroke-width="1"/><path d="M271.5,190 L271.5,158.6 L292.5,158.6 L292.5,190 Z" fill="var(--fig-bleu, #2563eb)" fill-opacity="0.14" stroke="var(--fig-bleu, #2563eb)" stroke-width="1"/><path d="M292.5,190 L292.5,177.4 L313.5,177.4 L313.5,190 Z" fill="var(--fig-bleu, #2563eb)" fill-opacity="0.14" stroke="var(--fig-bleu, #2563eb)" stroke-width="1"/><path d="M313.5,190 L313.5,186.1 L334.5,186.1 L334.5,190 Z" fill="var(--fig-bleu, #2563eb)" fill-opacity="0.14" stroke="var(--fig-bleu, #2563eb)" stroke-width="1"/><path d="M334.5,190 L334.5,189.1 L355.5,189.1 L355.5,190 Z" fill="var(--fig-bleu, #2563eb)" fill-opacity="0.14" stroke="var(--fig-bleu, #2563eb)" stroke-width="1"/><path d="M36.3,189.6 L39.9,189.5 L43.5,189.3 L47.1,189.1 L50.7,188.9 L54.3,188.6 L57.9,188.2 L61.5,187.8 L65,187.2 L68.6,186.6 L72.2,185.8 L75.8,184.9 L79.4,183.7 L83,182.4 L86.6,180.9 L90.2,179.1 L93.8,177.1 L97.4,174.7 L101,172.1 L104.6,169 L108.2,165.7 L111.8,161.9 L115.4,157.8 L118.9,153.2 L122.5,148.3 L126.1,143 L129.7,137.3 L133.3,131.3 L136.9,124.9 L140.5,118.3 L144.1,111.5 L147.7,104.6 L151.3,97.5 L154.9,90.5 L158.5,83.6 L162.1,76.8 L165.7,70.4 L169.3,64.3 L172.8,58.6 L176.4,53.5 L180,49.1 L183.6,45.3 L187.2,42.3 L190.8,40.1 L194.4,38.8 L198,38.3 L201.6,38.8 L205.2,40.1 L208.8,42.3 L212.4,45.3 L216,49.1 L219.6,53.5 L223.2,58.6 L226.7,64.3 L230.3,70.4 L233.9,76.8 L237.5,83.6 L241.1,90.5 L244.7,97.5 L248.3,104.6 L251.9,111.5 L255.5,118.3 L259.1,124.9 L262.7,131.3 L266.3,137.3 L269.9,143 L273.5,148.3 L277.1,153.2 L280.6,157.8 L284.2,161.9 L287.8,165.7 L291.4,169 L295,172.1 L298.6,174.7 L302.2,177.1 L305.8,179.1 L309.4,180.9 L313,182.4 L316.6,183.7 L320.2,184.9 L323.8,185.8 L327.4,186.6 L331,187.2 L334.5,187.8 L338.1,188.2 L341.7,188.6 L345.3,188.9 L348.9,189.1 L352.5,189.3 L356.1,189.5 L359.7,189.6" fill="none" stroke="var(--fig-rouge, #dc2626)" stroke-width="2.2" stroke-linejoin="round"/><line x1="166.5" y1="194" x2="166.5" y2="49.8" stroke="var(--fig-orange, #b45309)" stroke-width="1.6" stroke-dasharray="5 4"/><text x="166.5" y="43.8" font-family="system-ui, sans-serif" font-size="14" fill="var(--fig-orange, #b45309)" text-anchor="middle">8,5</text><text x="72" y="208" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">4</text><text x="114" y="208" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">6</text><text x="156" y="208" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">8</text><text x="198" y="208" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">10</text><text x="240" y="208" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">12</text><text x="282" y="208" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">14</text><text x="324" y="208" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">16</text></svg>
+
+:::exemple Effet de la correction
+Pour $S \sim \mathcal{B}(20, \frac12)$, d'espérance $10$ et de variance $5$ : $\mathbb{P}(S \leq 8) \approx 0{,}252$. Avec correction, $\Phi\big(\frac{8{,}5 - 10}{\sqrt5}\big) \approx 0{,}251$. Sans correction, $\Phi\big(\frac{8 - 10}{\sqrt5}\big) \approx 0{,}186$.
+:::
+
+:::exemple Une limite d'analyse
+Si $S_n \sim \mathcal{P}(n)$, somme de $n$ variables $\mathcal{P}(1)$ indépendantes, alors $\mathbb{P}(S_n \leq n) \to \frac{1}{2}$, c'est-à-dire $\displaystyle e^{-n}\sum_{k=0}^n\frac{n^k}{k!} \to \frac{1}{2}$.
+:::
+
+:::remarque Vitesse
+Si $\mathbb{E}(|X_1|^3) < +\infty$, l'erreur sur les fonctions de répartition est un $O\big(\frac{1}{\sqrt{n}}\big)$ uniforme (inégalité de Berry-Esseen, hors programme).
+:::`
       },
       {
         title: '7. Théorème de Lévy, lemme de Slutsky, méthode delta',
         scope: 'externe',
-        content: r`**Théorème de Lévy.** $X_n \to X$ en loi si et seulement si $\varphi_{X_n}(t) \to \varphi_X(t)$ pour tout $t \in \mathbb{R}$. Mieux : si $(\varphi_{X_n})$ converge simplement vers une fonction $\varphi$ **continue en $0$**, alors $\varphi$ est la fonction caractéristique d'une variable $X$ et $X_n \to X$ en loi. La continuité en $0$ est indispensable : pour $X_n \sim \mathcal{N}(0, n)$, $\varphi_{X_n} \to \mathbf{1}_{\{0\}}$, et il n'y a pas convergence en loi.
-**Lemme de Slutsky.** Si $X_n \to X$ en loi et $Y_n \to c$ en probabilité, avec $c$ **constante**, alors le couple $(X_n, Y_n)$ converge en loi vers $(X, c)$. En particulier $X_n + Y_n \to X + c$ et $X_nY_n \to cX$ en loi.
-**Méthode delta.** Si $\sqrt{n}(T_n - \theta) \to \mathcal{N}(0, \tau^2)$ en loi et si $g$ est dérivable en $\theta$, alors
+        content: r`:::theoreme Théorème de Lévy
+$X_n \to X$ en loi si et seulement si $\varphi_{X_n}(t) \to \varphi_X(t)$ pour tout $t \in \mathbb{R}$.
+
+Mieux : si $(\varphi_{X_n})$ converge simplement vers une fonction $\varphi$ **continue en $0$**, alors $\varphi$ est la fonction caractéristique d'une variable $X$ et $X_n \to X$ en loi.
+:::
+
+:::contre-exemple La continuité en $0$ est indispensable
+Pour $X_n \sim \mathcal{N}(0, n)$, $\varphi_{X_n}(t) = e^{-nt^2/2} \to \mathbf{1}_{\{0\}}(t)$, et il n'y a pas convergence en loi : la masse s'échappe à l'infini.
+:::
+
+:::theoreme Lemme de Slutsky
+Si $X_n \to X$ en loi et $Y_n \to c$ en probabilité, avec $c$ **constante**, alors le couple $(X_n, Y_n)$ converge en loi vers $(X, c)$. En particulier $X_n + Y_n \to X + c$ et $X_nY_n \to cX$ en loi.
+:::
+
+:::theoreme Méthode delta
+Si $\sqrt{n}(T_n - \theta) \to \mathcal{N}(0, \tau^2)$ en loi et si $g$ est dérivable en $\theta$, alors
 $$\sqrt{n}\,(g(T_n) - g(\theta)) \xrightarrow{\text{loi}} \mathcal{N}(0, g'(\theta)^2\tau^2).$$
-*Preuve.* On écrit $g(x) - g(\theta) = (x - \theta)\delta(x)$ avec $\delta$ continue en $\theta$ et $\delta(\theta) = g'(\theta)$. Comme $T_n \to \theta$ en probabilité, $\delta(T_n) \to g'(\theta)$ en probabilité, et on applique le lemme de Slutsky.
-**Exemple.** Pour des variables $\mathcal{E}(\lambda)$, $\sqrt{n}\big(\overline{X}_n - \frac{1}{\lambda}\big) \to \mathcal{N}\big(0, \frac{1}{\lambda^2}\big)$, et avec $g(x) = \frac{1}{x}$, $\sqrt{n}\big(\frac{1}{\overline{X}_n} - \lambda\big) \to \mathcal{N}(0, \lambda^2)$.`
+:::
+
+:::demonstration de la méthode delta
+1. On écrit $g(x) - g(\theta) = (x - \theta)\delta(x)$ avec $\delta$ continue en $\theta$ et $\delta(\theta) = g'(\theta)$.
+2. D'après le lemme de Slutsky, $T_n - \theta = \frac{1}{\sqrt n} \times \sqrt n(T_n - \theta) \to 0$ en loi, donc en probabilité. Par continuité, $\delta(T_n) \to g'(\theta)$ en probabilité.
+3. On applique le lemme de Slutsky au produit $\sqrt{n}(T_n - \theta) \times \delta(T_n)$.
+:::
+
+:::exemple Estimer le paramètre d'une loi exponentielle
+Pour des variables $\mathcal{E}(\lambda)$, $\sqrt{n}\big(\overline{X}_n - \frac{1}{\lambda}\big) \to \mathcal{N}\big(0, \frac{1}{\lambda^2}\big)$. Avec $g(x) = \frac{1}{x}$, $g'\big(\frac1\lambda\big) = -\lambda^2$, donc $\sqrt{n}\big(\frac{1}{\overline{X}_n} - \lambda\big) \to \mathcal{N}(0, \lambda^2)$.
+:::`
       },
       {
         title: '8. Estimation ponctuelle',
-        content: r`Un **$n$-échantillon** est une famille $(X_1, \dots, X_n)$ de variables indépendantes de même loi, dépendant d'un paramètre inconnu $\theta$. Un **estimateur** de $g(\theta)$ est une variable $T_n = h_n(X_1, \dots, X_n)$, où $h_n$ **ne dépend pas de $\theta$**.
+        content: r`:::definition Échantillon, estimateur
+• Un **$n$-échantillon** est une famille $(X_1, \dots, X_n)$ de variables indépendantes de même loi, dépendant d'un paramètre inconnu $\theta$.
+• Un **estimateur** de $g(\theta)$ est une variable $T_n = h_n(X_1, \dots, X_n)$, où $h_n$ **ne dépend pas de $\theta$**.
+:::
+
+:::definition Qualités d'un estimateur
 • **Biais** : $b(T_n) = \mathbb{E}_\theta(T_n) - g(\theta)$. Sans biais : $b(T_n) = 0$ pour tout $\theta$. Asymptotiquement sans biais : $b(T_n) \to 0$.
-• **Risque quadratique** : $R(T_n) = \mathbb{E}_\theta\big((T_n - g(\theta))^2\big) = b(T_n)^2 + \operatorname{Var}_\theta(T_n)$. Il sert à comparer deux estimateurs.
-• **Convergent** : $T_n \to g(\theta)$ en probabilité pour tout $\theta$ (fortement convergent : presque sûrement). C'est le cas dès que $R(T_n) \to 0$.
-**Moyenne et variance empiriques.** $\overline{X}_n$ est un estimateur sans biais de $m$, de risque $\frac{\sigma^2}{n}$. Pour la variance,
+• **Risque quadratique** : $R(T_n) = \mathbb{E}_\theta\big((T_n - g(\theta))^2\big)$. Il sert à comparer deux estimateurs.
+• **Convergent** : $T_n \to g(\theta)$ en probabilité pour tout $\theta$ (fortement convergent : presque sûrement).
+:::
+
+:::propriete
+$R(T_n) = b(T_n)^2 + \operatorname{Var}_\theta(T_n)$. Si $R(T_n) \to 0$, l'estimateur est convergent.
+:::
+
+:::exemple Moyenne empirique
+$\overline{X}_n$ est un estimateur sans biais de $m$, de risque $\frac{\sigma^2}{n}$.
+:::
+
+:::exemple Variance empirique
 $$\Sigma_n^2 = \frac{1}{n}\sum_{i=1}^n(X_i - \overline{X}_n)^2 = \frac{1}{n}\sum_{i=1}^nX_i^2 - \overline{X}_n^2, \qquad \mathbb{E}(\Sigma_n^2) = \frac{n-1}{n}\sigma^2.$$
-L'estimateur corrigé $S_n^2 = \frac{n}{n-1}\Sigma_n^2$ est sans biais ($n \geq 2$). Les deux sont fortement convergents si $X_1 \in L^2$, par la loi forte appliquée à $(X_i^2)$ et à $(X_i)$. En revanche, $S_n = \sqrt{S_n^2}$ n'est pas un estimateur sans biais de $\sigma$.`
+L'estimateur corrigé $S_n^2 = \frac{n}{n-1}\Sigma_n^2$ est sans biais ($n \geq 2$). Les deux sont fortement convergents si $X_1 \in L^2$, par la loi forte appliquée à $(X_i^2)$ et à $(X_i)$.
+:::
+
+:::demonstration du biais de $\Sigma_n^2$
+1. On peut supposer $m = 0$ : translater les $X_i$ ne change pas $\Sigma_n^2$.
+2. Alors $\mathbb{E}\big(\frac1n\sum X_i^2\big) = \sigma^2$ et $\mathbb{E}(\overline{X}_n^2) = \operatorname{Var}(\overline{X}_n) = \frac{\sigma^2}{n}$.
+3. Par différence, $\mathbb{E}(\Sigma_n^2) = \sigma^2 - \frac{\sigma^2}{n}$.
+:::
+
+:::contre-exemple Le biais ne passe pas à la racine
+$S_n = \sqrt{S_n^2}$ n'est pas un estimateur sans biais de $\sigma$ : par l'inégalité de Jensen, $\mathbb{E}(S_n) \leq \sigma$, avec égalité seulement si $S_n$ est presque sûrement constante.
+:::`
       },
       {
         title: '9. Intervalles de confiance',
-        content: r`Un **intervalle de confiance** de niveau $1 - \alpha$ pour $\theta$ est un intervalle $[A_n ; B_n]$ dont les bornes sont des estimateurs, tel que $\mathbb{P}_\theta(A_n \leq \theta \leq B_n) \geq 1 - \alpha$ pour tout $\theta$. Il est **asymptotique** si $\lim_n\mathbb{P}_\theta(A_n \leq \theta \leq B_n) = 1 - \alpha$ (on demande parfois $\geq$).
-**Interprétation.** C'est l'intervalle qui est aléatoire, pas $\theta$. Une fois calculé, $[0{,}47 ; 0{,}53]$ contient $\theta$ ou ne le contient pas ; le niveau de confiance porte sur la méthode, qui réussit dans une proportion au moins $1 - \alpha$ des cas.
+        content: r`:::definition Intervalle de confiance
+Un intervalle de confiance de niveau $1 - \alpha$ pour $\theta$ est un intervalle $[A_n ; B_n]$ dont les bornes sont des estimateurs, tel que $\mathbb{P}_\theta(A_n \leq \theta \leq B_n) \geq 1 - \alpha$ pour tout $\theta$.
+
+Il est **asymptotique** si $\lim_n\mathbb{P}_\theta(A_n \leq \theta \leq B_n) = 1 - \alpha$ (on demande parfois $\geq$).
+:::
+
+:::attention Interprétation
+C'est l'intervalle qui est aléatoire, pas $\theta$. Une fois calculé, $[0{,}47 ; 0{,}53]$ contient $\theta$ ou ne le contient pas. Le niveau de confiance porte sur la méthode, qui réussit dans une proportion au moins $1 - \alpha$ des cas.
+:::
+
 **Paramètre $p$ d'une loi de Bernoulli**, avec $\alpha = 5\,\%$ :
 
 | Méthode | Demi-largeur | Nature |
-| --- | --- | --- |
+|:---|:---|:---|
 | Bienaymé-Tchebychev | $\frac{1}{2\sqrt{n\alpha}}$ | tout $n$ |
 | Hoeffding | $\sqrt{\frac{\ln(2/\alpha)}{2n}}$ | tout $n$ |
 | Théorème central limite | $1{,}96\sqrt{\frac{\overline{X}_n(1-\overline{X}_n)}{n}}$ | asymptotique |
 
 Dans le troisième cas, on remplace $p(1-p)$ par son estimation : c'est licite par le lemme de Slutsky. On peut aussi l'éviter en majorant $p(1-p)$ par $\frac{1}{4}$, au prix d'un niveau asymptotique supérieur ou égal à $95\,\%$.
-**Moyenne $m$ en général.** Si $X_1 \in L^2$ et $\sigma > 0$, l'intervalle $\Big[\overline{X}_n \pm 1{,}96\frac{S_n}{\sqrt{n}}\Big]$ est de niveau asymptotique $95\,\%$. Pour multiplier la précision par $10$, il faut multiplier la taille de l'échantillon par $100$.`
+
+:::propriete Moyenne $m$ en général
+Si $X_1 \in L^2$ et $\sigma > 0$, l'intervalle $\Big[\overline{X}_n - 1{,}96\frac{S_n}{\sqrt{n}} ; \overline{X}_n + 1{,}96\frac{S_n}{\sqrt{n}}\Big]$ est de niveau asymptotique $95\,\%$.
+:::
+
+:::question Combien de personnes interroger pour une demi-largeur de $1$ point à $95\,\%$, quelle que soit la proportion $p$ ?
+Avec $p(1 - p) \leq \frac14$, il suffit de $1{,}96 \times \frac{1}{2\sqrt n} \leq 0{,}01$, soit $n \geq 98^2 = 9604$. Pour multiplier la précision par $10$, il faudrait multiplier la taille de l'échantillon par $100$.
+:::`
       },
       {
         title: '10. Statistique descriptive et droite des moindres carrés',
-        content: r`**Une variable.** Position : moyenne, médiane, quartiles, mode. Dispersion : étendue, écart interquartile, variance et écart type. La moyenne minimise $a \mapsto \sum(x_i - a)^2$ et une médiane minimise $a \mapsto \sum|x_i - a|$ ; la médiane est peu sensible aux valeurs extrêmes. Dans un histogramme, c'est l'**aire** des rectangles qui est proportionnelle à l'effectif.
+        content: r`**Une variable.** Position : moyenne, médiane, quartiles, mode. Dispersion : étendue, écart interquartile, variance et écart type.
+
+:::propriete
+La moyenne minimise $a \mapsto \sum(x_i - a)^2$ et une médiane minimise $a \mapsto \sum|x_i - a|$. La médiane est peu sensible aux valeurs extrêmes.
+:::
+
+Dans un histogramme, c'est l'**aire** des rectangles qui est proportionnelle à l'effectif.
+
 **Deux variables.** Pour un nuage $(x_i, y_i)_{1 \leq i \leq n}$ dont les $x_i$ ne sont pas tous égaux (ni les $y_i$, pour définir $\rho$), on note
 $$s_x^2 = \frac{1}{n}\sum(x_i - \bar{x})^2, \qquad s_{xy} = \frac{1}{n}\sum(x_i - \bar{x})(y_i - \bar{y}), \qquad \rho = \frac{s_{xy}}{s_xs_y} \in [-1 ; 1].$$
-**Droite de régression de $y$ en $x$.** La fonction $(a, b) \mapsto \sum(y_i - ax_i - b)^2$ admet un unique minimum, atteint pour
-$$a = \frac{s_{xy}}{s_x^2}, \qquad b = \bar{y} - a\bar{x},$$
-et ce minimum vaut $n\,s_y^2(1 - \rho^2)$. *Preuve* : c'est la projection orthogonale de $y$ sur le plan de $\mathbb{R}^n$ engendré par $x$ et $(1, \dots, 1)$.
-La droite passe par le point moyen. La droite de régression de $x$ en $y$ est différente, sauf si $|\rho| = 1$. Une corrélation élevée ne prouve ni un lien affine (il faut regarder le nuage), ni un lien de causalité.`
+
+:::theoreme Droite de régression de $y$ en $x$
+La fonction $(a, b) \mapsto \sum(y_i - ax_i - b)^2$ admet un unique minimum, atteint pour
+$$a = \frac{s_{xy}}{s_x^2}, \qquad b = \bar{y} - a\bar{x}.$$
+Ce minimum vaut $n\,s_y^2(1 - \rho^2)$. La droite passe par le point moyen.
+:::
+
+:::demonstration
+1. On cherche la distance de $y$ au plan de $\mathbb{R}^n$ engendré par $x$ et $\mathbf{1} = (1, \dots, 1)$. C'est un plan, car les $x_i$ ne sont pas tous égaux.
+2. Le minimum est atteint en la projection orthogonale de $y$, unique. Une base orthogonale du plan est $(\mathbf{1}, x - \bar x\mathbf{1})$.
+3. La projection est donc $\bar y\,\mathbf{1} + \dfrac{\langle y, x - \bar x\mathbf{1}\rangle}{\|x - \bar x\mathbf{1}\|^2}(x - \bar x\mathbf{1}) = \bar y\,\mathbf{1} + \dfrac{s_{xy}}{s_x^2}(x - \bar x\mathbf{1})$ : on lit $a$ et $b$.
+4. Pythagore : le minimum vaut $n s_y^2 - n\dfrac{s_{xy}^2}{s_x^2} = n s_y^2(1 - \rho^2)$.
+:::
+
+:::exemple
+Pour les points $(0 ; 1)$, $(1 ; 2)$, $(2 ; 2)$, $(3 ; 5)$ : $\bar x = 1{,}5$, $\bar y = 2{,}5$, $s_x^2 = 1{,}25$ et $s_{xy} = 1{,}5$. Donc $a = 1{,}2$ et $b = 0{,}7$.
+:::
+
+:::attention
+La droite de régression de $x$ en $y$ est différente, sauf si $|\rho| = 1$. Une corrélation élevée ne prouve ni un lien affine (il faut regarder le nuage), ni un lien de causalité.
+:::`
       }
     ],
     methods: [
       {
-        title: 'Étudier une suite pour tous les modes de convergence',
+        title: 'Méthode : Étudier une suite pour tous les modes de convergence',
         example: r`Les $X_n$ sont indépendantes, $\mathbb{P}(X_n = \sqrt{n}) = \dfrac{1}{n}$ et $\mathbb{P}(X_n = 0) = 1 - \dfrac{1}{n}$.`,
         steps: [
           r`**1. Deviner la limite** par la convergence en probabilité, la plus souple : pour $\varepsilon \in ]0 ; 1[$, $\mathbb{P}(|X_n| \geq \varepsilon) = \frac{1}{n} \to 0$. Donc $X_n \to 0$ en probabilité, et en loi. Toute limite dans un autre mode est nécessairement $0$.`,
@@ -148,7 +350,7 @@ La droite passe par le point moyen. La droite de régression de $x$ en $y$ est d
         ]
       },
       {
-        title: 'Construire et comparer des intervalles de confiance',
+        title: 'Méthode : Construire et comparer des intervalles de confiance',
         example: r`Dans un échantillon de $n = 1000$ personnes tirées au hasard, $540$ répondent « oui ». Encadrer la proportion $p$ au niveau $95\,\%$.`,
         steps: [
           r`**1. Modèle.** $X_1, \dots, X_n$ indépendantes de loi $\mathcal{B}(p)$ (tirage avec remise, ou population très grande devant $1000$). $\overline{X}_n$ est sans biais, de variance $\frac{p(1-p)}{n} \leq \frac{1}{4n}$, et vaut ici $0{,}54$.`,
@@ -159,7 +361,7 @@ La droite passe par le point moyen. La droite de régression de $x$ en $y$ est d
         ]
       },
       {
-        title: 'Calculer une intégrale par Monte-Carlo et contrôler l\'erreur',
+        title: 'Méthode : Calculer une intégrale par Monte-Carlo et contrôler l\'erreur',
         example: r`$I = \displaystyle\int_0^1e^{-x^2}\,dx$, avec une réduction de variance.`,
         steps: [
           r`**1. Écrire $I$ comme une espérance.** $I = \mathbb{E}(f(U))$ avec $f(x) = e^{-x^2}$ et $U$ uniforme sur $[0 ; 1]$. La loi forte donne $\frac{1}{n}\sum f(U_i) \to I$ presque sûrement.`,
@@ -184,10 +386,14 @@ La droite passe par le point moyen. La droite de régression de $x$ en $y$ est d
     developments: [
       {
         title: 'Loi forte des grands nombres dans L² et nombres normaux',
-        lessons: agregLecons([262, 266], [205, 231]),
+        lessons: agregLecons([262, 266], [231]),
         statement: r`1. Soit $(X_n)_{n \geq 1}$ des variables de carré intégrable, **deux à deux non corrélées** (par exemple deux à deux indépendantes), de même espérance $m$, avec $\operatorname{Var}(X_n) \leq C$ pour tout $n$. Alors $\frac{1}{n}(X_1 + \dots + X_n) \to m$ presque sûrement et dans $L^2$.
 2. (Borel.) Presque tout réel $x \in [0 ; 1[$, au sens de la mesure de Lebesgue, est **simplement normal en toute base** : pour toute base $b \geq 2$ et tout chiffre $c \in \{0, \dots, b-1\}$, la fréquence de $c$ parmi les $n$ premiers chiffres de $x$ en base $b$ tend vers $\frac{1}{b}$.`,
-        proof: r`Quitte à remplacer $X_n$ par $X_n - m$, on suppose $m = 0$. Notons $S_n = X_1 + \dots + X_n$. Pour $k < n$, les variables étant deux à deux non corrélées,
+        proof: r`:::idee
+La convergence dans $L^2$ est assez rapide pour donner la convergence presque sûre le long des carrés $n = j^2$. Entre deux carrés consécutifs, la somme varie peu. Pour les nombres normaux, il suffit de voir que les chiffres d'un réel tiré au hasard sont des variables indépendantes.
+:::
+
+Quitte à remplacer $X_n$ par $X_n - m$, on suppose $m = 0$. Notons $S_n = X_1 + \dots + X_n$. Pour $k < n$, les variables étant deux à deux non corrélées,
 $$\mathbb{E}\big((S_n - S_k)^2\big) = \operatorname{Var}(X_{k+1} + \dots + X_n) = \sum_{i=k+1}^n\operatorname{Var}(X_i) \leq C(n - k). \quad (1)$$
 
 **Étape 1 : convergence dans $L^2$.** Avec $k = 0$, $\mathbb{E}\big(\big(\frac{S_n}{n}\big)^2\big) \leq \frac{C}{n} \to 0$.
@@ -198,11 +404,11 @@ $$\mathbb{E}\big((S_n - S_k)^2\big) = \operatorname{Var}(X_{k+1} + \dots + X_n) 
 $$\mathbb{E}(D_j^2) \leq \sum_{k=j^2+1}^{j^2+2j}\mathbb{E}\big((S_k - S_{j^2})^2\big) \leq \sum_{i=1}^{2j}Ci = Cj(2j+1) \leq 3Cj^2.$$
 Donc $\sum_j\mathbb{E}\big(\big(\frac{D_j}{j^2}\big)^2\big) \leq \sum_j\frac{3C}{j^2} < +\infty$, et comme à l'étape 2, $\frac{D_j}{j^2} \to 0$ presque sûrement.
 
-**Étape 4 : conclusion.** Pour $n \geq 1$, soit $j = \lfloor\sqrt{n}\rfloor$, de sorte que $j^2 \leq n < (j+1)^2$. Alors
+**Étape 4 : conclusion du point 1.** Pour $n \geq 1$, soit $j = \lfloor\sqrt{n}\rfloor$, de sorte que $j^2 \leq n < (j+1)^2$. Alors
 $$\Big|\frac{S_n}{n}\Big| \leq \frac{|S_{j^2}| + D_j}{n} \leq \frac{|S_{j^2}|}{j^2} + \frac{D_j}{j^2}.$$
 Quand $n \to +\infty$, $j \to +\infty$ et le majorant tend vers $0$ sur l'intersection de deux événements presque sûrs.
 
-**Étape 5 : nombres normaux.** Munissons $[0 ; 1[$ de la mesure de Lebesgue, qui est une probabilité, et soit $b \geq 2$. Pour $x \in [0 ; 1[$, notons $\varepsilon_k(x) = \lfloor b^kx\rfloor - b\lfloor b^{k-1}x\rfloor$ son $k$-ième chiffre en base $b$ (développement propre). Pour $c_1, \dots, c_n \in \{0, \dots, b-1\}$, l'événement $\{\varepsilon_1 = c_1, \dots, \varepsilon_n = c_n\}$ est l'intervalle $\Big[\sum_{k=1}^n\frac{c_k}{b^k} ; \sum_{k=1}^n\frac{c_k}{b^k} + \frac{1}{b^n}\Big[$, de probabilité $b^{-n}$. En sommant sur les autres chiffres, $\mathbb{P}(\varepsilon_k = c_k) = \frac{1}{b}$. La loi jointe est donc le produit des lois marginales : les $\varepsilon_k$ sont indépendantes, uniformes sur $\{0, \dots, b-1\}$.
+**Étape 5 : nombres normaux (point 2).** Munissons $[0 ; 1[$ de la mesure de Lebesgue, qui est une probabilité, et soit $b \geq 2$. Pour $x \in [0 ; 1[$, notons $\varepsilon_k(x) = \lfloor b^kx\rfloor - b\lfloor b^{k-1}x\rfloor$ son $k$-ième chiffre en base $b$ (développement propre). Pour $c_1, \dots, c_n \in \{0, \dots, b-1\}$, l'événement $\{\varepsilon_1 = c_1, \dots, \varepsilon_n = c_n\}$ est l'intervalle $\Big[\sum_{k=1}^n\frac{c_k}{b^k} ; \sum_{k=1}^n\frac{c_k}{b^k} + \frac{1}{b^n}\Big[$, de probabilité $b^{-n}$. En sommant sur les autres chiffres, $\mathbb{P}(\varepsilon_k = c_k) = \frac{1}{b}$. La loi jointe est donc le produit des lois marginales : les $\varepsilon_k$ sont indépendantes, uniformes sur $\{0, \dots, b-1\}$.
 Pour un chiffre $c$ fixé, les variables $\mathbf{1}_{\varepsilon_k = c}$ sont indépendantes, bornées, d'espérance $\frac{1}{b}$. Le point 1 donne un ensemble $N_{b,c}$ de mesure nulle hors duquel la fréquence de $c$ tend vers $\frac{1}{b}$. L'ensemble $\bigcup_{b \geq 2}\bigcup_{c=0}^{b-1}N_{b,c}$ est une réunion **dénombrable** d'ensembles négligeables : il est négligeable, et tout réel de son complémentaire convient. $\blacksquare$`,
         tips: [
           r`Dire où sert chaque hypothèse : la non-corrélation deux à deux suffit, l'identité des lois est inutile, la borne sur les variances sert aux étapes 1 à 3.`,
@@ -217,7 +423,11 @@ Pour un chiffre $c$ fixé, les variables $\mathbf{1}_{\varepsilon_k = c}$ sont i
         statement: r`Soit $(X_n)$ une suite de variables indépendantes, de même loi, de carré intégrable, d'espérance $m$ et de variance $\sigma^2 > 0$. On note $\overline{X}_n$ la moyenne empirique et $\Sigma_n^2 = \frac{1}{n}\sum_{i=1}^nX_i^2 - \overline{X}_n^2$ la variance empirique.
 1. $\sqrt{n}\,\dfrac{\overline{X}_n - m}{\sigma} \to \mathcal{N}(0, 1)$ en loi.
 2. $\sqrt{n}\,\dfrac{\overline{X}_n - m}{\Sigma_n} \to \mathcal{N}(0, 1)$ en loi. Par conséquent, si $z$ vérifie $\mathbb{P}(|N| \leq z) = 1 - \alpha$ pour $N \sim \mathcal{N}(0, 1)$, l'intervalle $\Big[\overline{X}_n - \frac{z\Sigma_n}{\sqrt{n}} ; \overline{X}_n + \frac{z\Sigma_n}{\sqrt{n}}\Big]$ contient $m$ avec une probabilité qui tend vers $1 - \alpha$.`,
-        proof: r`Posons $Y_i = \frac{X_i - m}{\sigma}$ : ces variables sont indépendantes, de même loi, centrées, de variance $1$. Soit $\varphi$ leur fonction caractéristique et $U_n = \frac{1}{\sqrt{n}}(Y_1 + \dots + Y_n) = \sqrt{n}\frac{\overline{X}_n - m}{\sigma}$.
+        proof: r`:::idee
+On étudie la fonction caractéristique de la somme réduite : c'est une puissance $n$-ième, dont le développement limité en $0$ donne la limite $e^{-t^2/2}$. Le théorème de Lévy traduit ce résultat en convergence en loi. Enfin, remplacer $\sigma$ par son estimation ne change pas la limite.
+:::
+
+Posons $Y_i = \frac{X_i - m}{\sigma}$ : ces variables sont indépendantes, de même loi, centrées, de variance $1$. Soit $\varphi$ leur fonction caractéristique et $U_n = \frac{1}{\sqrt{n}}(Y_1 + \dots + Y_n) = \sqrt{n}\frac{\overline{X}_n - m}{\sigma}$.
 
 **Étape 1 : développement de $\varphi$ en $0$.** Pour $u \in \mathbb{R}$, la formule de Taylor avec reste intégral, à l'ordre $2$ puis à l'ordre $1$, donne
 $$\Big|e^{iu} - 1 - iu + \frac{u^2}{2}\Big| \leq \min\Big(\frac{|u|^3}{6}, u^2\Big),$$
@@ -225,13 +435,13 @@ la seconde borne provenant de $|e^{iu} - 1 - iu| \leq \frac{u^2}{2}$. En prenant
 $$\Big|\varphi(t) - 1 + \frac{t^2}{2}\Big| \leq t^2\,\mathbb{E}\Big(\min\Big(\frac{|t||Y_1|^3}{6}, Y_1^2\Big)\Big).$$
 La variable dans l'espérance tend vers $0$ quand $t \to 0$ et est dominée par $Y_1^2$, intégrable. Par convergence dominée, $\varphi(t) = 1 - \frac{t^2}{2} + o(t^2)$.
 
-**Étape 2 : limite de $\varphi_{U_n}$.** Par indépendance, $\varphi_{U_n}(t) = \varphi\big(\frac{t}{\sqrt{n}}\big)^n$. Pour $a, b \in \mathbb{C}$ de module au plus $1$,
+**Étape 2 : limite de $\varphi_{U_n}$ (point 1).** Par indépendance, $\varphi_{U_n}(t) = \varphi\big(\frac{t}{\sqrt{n}}\big)^n$. Pour $a, b \in \mathbb{C}$ de module au plus $1$,
 $$|a^n - b^n| = \Big|(a - b)\sum_{k=0}^{n-1}a^kb^{n-1-k}\Big| \leq n|a - b|.$$
 On l'applique, à $t$ fixé, à $a = \varphi\big(\frac{t}{\sqrt{n}}\big)$ et $b = e^{-t^2/(2n)}$. Comme $a = 1 - \frac{t^2}{2n} + o\big(\frac{1}{n}\big)$ et $b = 1 - \frac{t^2}{2n} + o\big(\frac{1}{n}\big)$,
 $$\big|\varphi_{U_n}(t) - e^{-t^2/2}\big| \leq n \cdot o\Big(\frac{1}{n}\Big) \xrightarrow[n \to +\infty]{} 0.$$
 Or $t \mapsto e^{-t^2/2}$ est la fonction caractéristique de $\mathcal{N}(0, 1)$. Le théorème de Lévy donne $U_n \to \mathcal{N}(0, 1)$ en loi.
 
-**Étape 3 : remplacer $\sigma$ par $\Sigma_n$.** Les variables $X_i$ et $X_i^2$ sont intégrables : par la loi forte des grands nombres, $\Sigma_n^2 \to \mathbb{E}(X_1^2) - m^2 = \sigma^2$ presque sûrement. Posons $V_n = \frac{\sigma}{\Sigma_n}$ si $\Sigma_n > 0$, et $V_n = 1$ sinon. Alors $V_n \to 1$ presque sûrement, donc en probabilité, et la variable étudiée est $U_nV_n$, sauf sur l'événement $\{\Sigma_n = 0\}$, dont la probabilité tend vers $0$.
+**Étape 3 : remplacer $\sigma$ par $\Sigma_n$ (point 2).** Les variables $X_i$ et $X_i^2$ sont intégrables : par la loi forte des grands nombres, $\Sigma_n^2 \to \mathbb{E}(X_1^2) - m^2 = \sigma^2$ presque sûrement. Posons $V_n = \frac{\sigma}{\Sigma_n}$ si $\Sigma_n > 0$, et $V_n = 1$ sinon. Alors $V_n \to 1$ presque sûrement, donc en probabilité, et la variable étudiée est $U_nV_n$, sauf sur l'événement $\{\Sigma_n = 0\}$, dont la probabilité tend vers $0$.
 Soit $h : \mathbb{R} \to \mathbb{R}$ lipschitzienne de rapport $L$, avec $|h| \leq 1$. Pour $A > 0$ et $\eta > 0$, en distinguant selon que $|U_n| \leq A$ et $|V_n - 1| \leq \eta$, ou non,
 $$|\mathbb{E}(h(U_nV_n)) - \mathbb{E}(h(U_n))| \leq LA\eta + 2\,\mathbb{P}(|U_n| > A) + 2\,\mathbb{P}(|V_n - 1| > \eta).$$
 Quand $n \to +\infty$, $\mathbb{P}(|U_n| > A) \to \mathbb{P}(|N| > A)$ d'après l'étape 2, et le dernier terme tend vers $0$. La limite supérieure du membre de gauche est donc au plus $LA\eta + 2\,\mathbb{P}(|N| > A)$ ; on fait tendre $\eta$ vers $0$, puis $A$ vers $+\infty$ : elle est nulle. Comme $\mathbb{E}(h(U_n)) \to \mathbb{E}(h(N))$, on obtient $\mathbb{E}(h(U_nV_n)) \to \mathbb{E}(h(N))$ pour toute $h$ lipschitzienne bornée, ce qui caractérise la convergence en loi.
@@ -249,7 +459,11 @@ Quand $n \to +\infty$, $\mathbb{P}(|U_n| > A) \to \mathbb{P}(|N| > A)$ d'après 
         statement: r`Une collection compte $n$ vignettes différentes. À chaque achat, on reçoit une vignette de loi uniforme sur $\{1, \dots, n\}$, indépendamment du passé. Soit $T_n$ le nombre d'achats nécessaires pour compléter la collection.
 1. $\mathbb{E}(T_n) = n\Big(1 + \frac{1}{2} + \dots + \frac{1}{n}\Big)$, $\operatorname{Var}(T_n) \leq \frac{\pi^2}{6}n^2$ et $\dfrac{T_n}{n\ln n} \to 1$ en probabilité.
 2. Pour tout $c \in \mathbb{R}$, $\mathbb{P}(T_n \leq n\ln n + cn) \xrightarrow[n \to +\infty]{} e^{-e^{-c}}$. Autrement dit, $\dfrac{T_n - n\ln n}{n}$ converge en loi vers la loi de fonction de répartition $x \mapsto e^{-e^{-x}}$ (loi de Gumbel).`,
-        proof: r`**Étape 1 : décomposition.** Soit $\tau_k$ le nombre d'achats effectués entre l'obtention de la $(k-1)$-ième vignette nouvelle et celle de la $k$-ième, $1 \leq k \leq n$. Quand on possède $k - 1$ vignettes distinctes, chaque achat en apporte une nouvelle avec la probabilité $p_k = \frac{n-k+1}{n}$, quelles que soient ces vignettes et le passé. Donc, pour tous $j_1, \dots, j_n \geq 1$, la formule des probabilités composées donne
+        proof: r`:::idee
+Le temps total est une somme de temps d'attente géométriques indépendants, de plus en plus longs. Pour la loi limite, on calcule exactement $\mathbb{P}(T_n \leq m)$ par la formule du crible, puis on passe à la limite terme à terme.
+:::
+
+**Étape 1 : décomposition (point 1).** Soit $\tau_k$ le nombre d'achats effectués entre l'obtention de la $(k-1)$-ième vignette nouvelle et celle de la $k$-ième, $1 \leq k \leq n$. Quand on possède $k - 1$ vignettes distinctes, chaque achat en apporte une nouvelle avec la probabilité $p_k = \frac{n-k+1}{n}$, quelles que soient ces vignettes et le passé. Donc, pour tous $j_1, \dots, j_n \geq 1$, la formule des probabilités composées donne
 $$\mathbb{P}(\tau_1 = j_1, \dots, \tau_n = j_n) = \prod_{k=1}^n(1 - p_k)^{j_k-1}p_k :$$
 les $\tau_k$ sont indépendantes, $\tau_k$ suivant la loi géométrique de paramètre $p_k$. Comme $T_n = \tau_1 + \dots + \tau_n$, en posant $i = n - k + 1$,
 $$\mathbb{E}(T_n) = \sum_{k=1}^n\frac{1}{p_k} = \sum_{i=1}^n\frac{n}{i} = nH_n, \qquad \operatorname{Var}(T_n) = \sum_{k=1}^n\frac{1 - p_k}{p_k^2} \leq \sum_{i=1}^n\frac{n^2}{i^2} \leq \frac{\pi^2}{6}n^2.$$
@@ -283,7 +497,11 @@ La fonction $F(x) = e^{-e^{-x}}$ est continue, croissante, de limites $0$ et $1$
 1. $T_n$ est sans biais, de risque quadratique $\frac{\theta^2}{3n}$. $M_n$ est biaisé, de risque $\frac{2\theta^2}{(n+1)(n+2)}$, au plus égal à celui de $T_n$. Parmi les estimateurs $aM_n$, $a \in \mathbb{R}$, le risque est minimal pour $a = \frac{n+2}{n+1}$.
 2. $M_n \to \theta$ presque sûrement, et $n\Big(1 - \dfrac{M_n}{\theta}\Big) \to \mathcal{E}(1)$ en loi.
 3. Pour $\alpha \in ]0 ; 1[$, $\big[M_n ; \alpha^{-1/n}M_n\big]$ est un intervalle de confiance pour $\theta$ de niveau exactement $1 - \alpha$.`,
-        proof: r`**Étape 1 : estimateur des moments.** $\mathbb{E}(X_1) = \frac{\theta}{2}$ et $\operatorname{Var}(X_1) = \frac{\theta^2}{12}$. Donc $\mathbb{E}(T_n) = \theta$ et le risque de $T_n$ est sa variance $4 \times \frac{\theta^2}{12n} = \frac{\theta^2}{3n}$.
+        proof: r`:::idee
+Tout repose sur la loi du maximum, que l'on calcule exactement grâce à l'indépendance. On en déduit le risque, la convergence presque sûre, la loi limite et un intervalle de confiance dont le niveau est exact.
+:::
+
+**Étape 1 : estimateur des moments.** $\mathbb{E}(X_1) = \frac{\theta}{2}$ et $\operatorname{Var}(X_1) = \frac{\theta^2}{12}$. Donc $\mathbb{E}(T_n) = \theta$ et le risque de $T_n$ est sa variance $4 \times \frac{\theta^2}{12n} = \frac{\theta^2}{3n}$.
 
 **Étape 2 : loi du maximum.** Pour $x \in [0 ; \theta]$, par indépendance,
 $$\mathbb{P}(M_n \leq x) = \prod_{i=1}^n\mathbb{P}(X_i \leq x) = \Big(\frac{x}{\theta}\Big)^n.$$
@@ -322,7 +540,11 @@ $$\mathbb{P}(S_n = k) = \frac{1}{\sigma_n}\,\varphi(x_{n, k})\,\big(1 + \varepsi
 
 (b) **Version intégrale.** Pour tous réels $a < b$,
 $$\mathbb{P}\left(a \leq \frac{S_n - np}{\sigma_n} \leq b\right) \xrightarrow[n \to +\infty]{} \int_a^b \varphi(x)\,dx.$$`,
-        proof: r`**Étape 1 : formule de Stirling.** Soit $k$ tel que $|x| \leq A$, où $x = x_{n, k}$. Posons
+        proof: r`:::idee
+La formule de Stirling donne un équivalent de chaque probabilité $\mathbb{P}(S_n = k)$, uniforme pour $k$ proche de $np$ à l'échelle $\sqrt n$. En additionnant ces équivalents, on reconnaît une somme de Riemann de la densité gaussienne.
+:::
+
+**Étape 1 : formule de Stirling.** Soit $k$ tel que $|x| \leq A$, où $x = x_{n, k}$. Posons
 $$u = \frac{x\sigma_n}{np} = x\sqrt{\frac{q}{np}}, \qquad v = \frac{x\sigma_n}{nq} = x\sqrt{\frac{p}{nq}},$$
 de sorte que $k = np(1 + u)$ et $n - k = nq(1 - v)$. Les nombres $u$ et $v$ sont des $O\big(\frac{1}{\sqrt{n}}\big)$, uniformément en $k$ : la constante ne dépend que de $A$ et de $p$. Donc $k$ et $n - k$ tendent vers $+\infty$ uniformément, et la formule de Stirling, appliquée à $n!$, $k!$ et $(n - k)!$, donne
 $$\mathbb{P}(S_n = k) = \binom{n}{k}p^kq^{n - k} = \sqrt{\frac{n}{2\pi k(n - k)}}\,\left(\frac{np}{k}\right)^{k}\left(\frac{nq}{n - k}\right)^{n - k}\,(1 + o(1)),$$
@@ -370,6 +592,16 @@ Les réels $x_{n, k}$, pour $k \in K_n$, sont régulièrement espacés de $\frac
       { q: r`Peut-on démontrer le théorème de Weierstrass avec des probabilités ?`, a: r`Oui. Pour $f$ continue sur $[0 ; 1]$ et $S_n \sim \mathcal{B}(n, x)$, $B_n(x) = \mathbb{E}\big(f\big(\frac{S_n}{n}\big)\big)$ est un polynôme en $x$. En notant $\omega$ le module de continuité de $f$ et avec l'inégalité de Bienaymé-Tchebychev, $|B_n(x) - f(x)| \leq \omega(\delta) + \frac{2\|f\|_\infty}{4n\delta^2}$ pour tout $\delta > 0$, majoration uniforme en $x$.` },
       { q: r`Que se passe-t-il pour la moyenne empirique d'un échantillon de loi de Cauchy ?`, a: r`Elle suit la loi de Cauchy pour tout $n$ (fonction caractéristique $e^{-|t|}$) : elle ne converge pas en probabilité vers une constante, et accumuler des observations n'apporte rien. Pour estimer le centre de symétrie, on utilise la médiane empirique, qui converge presque sûrement.` },
       { q: r`Comment choisir la taille d'un échantillon pour estimer une proportion à $2$ points près, au niveau $95\,\%$ ?`, a: r`On veut $1{,}96\sqrt{\frac{p(1-p)}{n}} \leq 0{,}02$. Comme $p(1-p) \leq \frac{1}{4}$, il suffit que $n \geq \big(\frac{1{,}96}{2 \times 0{,}02}\big)^2 = 2401$. Si l'on sait que $p$ est proche de $0$ ou $1$, un échantillon plus petit suffit ; et la taille de la population n'intervient pas si elle est grande devant $n$.` }
+    ],
+    recap: [
+      r`Presque sûre $\Rightarrow$ en probabilité $\Rightarrow$ en loi ; $L^q \Rightarrow L^p \Rightarrow$ en probabilité ($q \geq p$).`,
+      r`Convergence presque sûre : $\sum_n\mathbb{P}(|X_n - X| \geq \varepsilon) < +\infty$ pour tout $\varepsilon > 0$ suffit.`,
+      r`Loi forte : indépendantes, de même loi, **intégrables** $\Rightarrow$ $\overline{X}_n \to \mathbb{E}(X_1)$ presque sûrement.`,
+      r`Théorème central limite : avec en plus une variance $\sigma^2 > 0$ finie, $\sqrt n\,\frac{\overline{X}_n - m}{\sigma} \to \mathcal{N}(0, 1)$ **en loi**.`,
+      r`Slutsky : limite en loi et limite en probabilité vers une **constante** $\Rightarrow$ on peut additionner et multiplier.`,
+      r`Risque quadratique $=$ biais$^2$ $+$ variance.`,
+      r`Variance estimée sans biais : $S_n^2 = \frac{1}{n - 1}\sum(X_i - \overline{X}_n)^2$.`,
+      r`Intervalle asymptotique à $95\,\%$ : $\overline{X}_n \pm 1{,}96\frac{S_n}{\sqrt n}$. C'est l'intervalle qui est aléatoire.`
     ],
     flashcards: [
       { q: 'Définition de la convergence en loi par les fonctions de répartition ?', a: r`$F_{X_n}(x) \to F_X(x)$ en tout point $x$ où $F_X$ est continue.` },
@@ -466,7 +698,9 @@ Les réels $x_{n, k}$, pour $k \in K_n$, sont régulièrement espacés de $\frac
   const DS = [
     {
       id: 'agreg-21-ds-01', title: 'Vrai ou faux justifié : convergences et estimation', difficulty: 2, points: 6,
-      statement: r`Pour chaque affirmation, dire si elle est vraie ou fausse, en donnant une démonstration ou un contre-exemple.
+      statement: r`*Sujet de restitution : il reprend des points du cours, à savoir rédiger sans aide.*
+
+Pour chaque affirmation, dire si elle est vraie ou fausse, en donnant une démonstration ou un contre-exemple.
 
 1. Si $X_n \to X$ dans $L^2$, alors $\mathbb{E}(X_n) \to \mathbb{E}(X)$ et $\operatorname{Var}(X_n) \to \operatorname{Var}(X)$.
 2. Si $X_n \to X$ en loi et si toutes ces variables sont intégrables, alors $\mathbb{E}(X_n) \to \mathbb{E}(X)$.

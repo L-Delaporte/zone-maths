@@ -340,7 +340,7 @@
             statement: `Quelle écriture est égale à $${this._6tex(val)}$ ?`,
             hint1: 'Le premier chiffre après la virgule est celui des dixièmes, le deuxième celui des centièmes.',
             hint2: 'Un dixième s\'écrit $\\frac{1}{10}$ et un centième s\'écrit $\\frac{1}{100}$.',
-            solution: `$${this._6tex(val)} = ${u} + \\frac{${d1}}{10} + \\frac{${d2}}{100}$ : ${d1} dixièmes et ${d2} centièmes.`,
+            solution: `$${this._6tex(val)} = ${u} + \\frac{${d1}}{10} + \\frac{${d2}}{100}$ : ${d1} dixième${d1 > 1 ? 's' : ''} et ${d2} centième${d2 > 1 ? 's' : ''}.`,
             _v: { k: '6N1.ecriture', u, d1, d2 }
           });
           return this._6mcq(q, correct, [
@@ -1263,15 +1263,15 @@
         let n = this.randInt(40, 600);
         if (n % b === 0) n += this.randInt(1, b - 1);
         const ask = this.randChoice(['min', 'pleines']);
-        const obj = this.randChoice([['œufs', 'boîtes'], ['élèves', 'tables'], ['bouteilles', 'cartons'], ['photos', 'pages d\'album']]);
+        const obj = this.randChoice([['œufs', 'boîtes', 'une boîte', 'complètement remplies'], ['balles', 'caisses', 'une caisse', 'complètement remplies'], ['bouteilles', 'cartons', 'un carton', 'complètement remplis'], ['photos', 'pages d\'album', 'une page', 'complètement remplies']]);
         const ans = ask === 'min' ? Math.ceil(n / b) : Math.floor(n / b);
         return this._6A_q(id, t, 'Modéliser', {
           title: 'Problème de rangement',
-          statement: `On range ${n} ${obj[0]} dans des ${obj[1]} de ${b}.\n**${ask === 'min' ? `Combien faut-il de ${obj[1]} au minimum pour tout ranger ?` : `Combien de ${obj[1]} seront complètement remplies ?`}**`,
+          statement: `On range ${n} ${obj[0]} dans des ${obj[1]} de ${b}.\n**${ask === 'min' ? `Combien faut-il de ${obj[1]} au minimum pour tout ranger ?` : `Combien de ${obj[1]} seront ${obj[3]} ?`}**`,
           type: 'exact', answer: String(ans), placeholder: PH_INT,
           hint1: `Effectue la division euclidienne de ${n} par ${b}.`,
-          hint2: ask === 'min' ? 'S\'il y a un reste, il faut une boîte de plus pour les objets restants.' : 'Le quotient donne le nombre de boîtes pleines.',
-          solution: `$${n} = ${b} \\times ${Math.floor(n / b)} + ${n % b}$.\n${ask === 'min' ? `Il reste ${n % b} ${obj[0]} : il faut une de plus, soit **${ans}**.` : `**${ans}** sont complètement remplies.`}`,
+          hint2: ask === 'min' ? `S'il y a un reste, il faut ${obj[2]} de plus pour ce qui n'est pas encore rangé.` : `Le quotient donne le nombre de ${obj[1]} ${obj[3]}.`,
+          solution: `$${n} = ${b} \\times ${Math.floor(n / b)} + ${n % b}$.\n${ask === 'min' ? `Le reste n'est pas nul : il faut ${obj[2]} de plus pour finir de ranger. Il faut donc **${ans}** ${obj[1]}.` : `**${ans}** ${obj[1]} seront ${obj[3]}.`}`,
           _v: { k: '6N5.boites', n, b, ask }
         });
       }
@@ -8244,7 +8244,7 @@
     const rom = n => 'X'.repeat(Math.floor(n / 10)) + ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'][n % 10];
     return this._6mQ('6M4', 2, {
       title: 'Retrouver le siècle',
-      statement: `**En quel siècle se situe l'année ${X} ?**\nRéponds par un nombre : par exemple, $5$ pour le Ve siècle.`,
+      statement: `**En quel siècle se situe l'année ${X} ?**\nRépondre par un nombre : par exemple, $5$ pour le Ve siècle.`,
       type: 'exact', answer: String(ans), placeholder: 'Ex : 5',
       hint1: 'Le premier siècle va de l\'an 1 à l\'an 100, et chaque siècle dure 100 ans.',
       hint2: `Cherche le premier multiple de 100 supérieur ou égal à ${X}.`,

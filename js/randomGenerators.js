@@ -14871,7 +14871,7 @@
     const truth = claim === 'entier' ? isInt : isDec;
     return {
       title: 'Vrai ou faux argumenté : nature d\'une somme',
-      statement: `On considère $A = \\dfrac{${a}}{${b}} + \\dfrac{${c}}{${d}}$.\n**Affirmation : « $A$ est un nombre ${claim} ».** Répondre par vrai ou faux (en justifiant sur ta feuille).`,
+      statement: `On considère $A = \\dfrac{${a}}{${b}} + \\dfrac{${c}}{${d}}$.\n**Affirmation : « $A$ est un nombre ${claim} ».** Répondre par vrai ou faux (en justifiant sur une feuille).`,
       answer: truth ? 'vrai' : 'faux',
       placeholder: 'vrai ou faux',
       hint1: `Calcule $A$ sous forme de fraction irréductible, puis examine son dénominateur.`,
@@ -16247,7 +16247,7 @@
     const [aff, truth, why] = L[i];
     return {
       title: 'Défi : vrai ou faux en arithmétique',
-      statement: `**Affirmation** : « ${aff} »\nCette affirmation est-elle vraie ou fausse ? (Répondre par vrai ou faux et justifier sur ta feuille : preuve générale si c'est vrai, contre-exemple si c'est faux.)`,
+      statement: `**Affirmation** : « ${aff} »\nCette affirmation est-elle vraie ou fausse ? (Répondre par vrai ou faux et justifier sur une feuille : preuve générale si c'est vrai, contre-exemple si c'est faux.)`,
       answer: truth ? 'vrai' : 'faux',
       placeholder: 'vrai ou faux',
       hint1: "Teste d'abord l'affirmation sur plusieurs exemples, y compris des cas particuliers (petits nombres, le nombre 2…). Si elle semble toujours vraie, cherche une écriture littérale qui la prouve.",
@@ -16921,7 +16921,7 @@
     const [aff, truth, why] = L[i];
     return {
       title: 'Défi : vrai ou faux en statistiques',
-      statement: `**Affirmation** : « ${aff} »\nCette affirmation est-elle vraie ou fausse ? (Répondre par vrai ou faux ; justifier sur ta feuille par un raisonnement ou un contre-exemple.)`,
+      statement: `**Affirmation** : « ${aff} »\nCette affirmation est-elle vraie ou fausse ? (Répondre par vrai ou faux ; justifier sur une feuille par un raisonnement ou un contre-exemple.)`,
       answer: truth ? 'vrai' : 'faux',
       placeholder: 'vrai ou faux',
       hint1: 'Teste l\'affirmation sur une petite série de ton choix (trois ou quatre valeurs simples), puis cherche à comprendre pourquoi le résultat est général… ou trouve un contre-exemple.',
@@ -29544,7 +29544,7 @@
         statement: `En perspective cavalière :\n**${x[0]}**`,
         hint1: 'Rappelle-toi les règles du dessin : face avant, fuyantes, arêtes cachées.',
         hint2: x[3],
-        solution: `En perspective cavalière, ${x[4]}.\n**Réponse** : ${x[1]}.`,
+        solution: `${/^la perspective/.test(x[4]) ? `L${x[4].slice(1)}` : `En perspective cavalière, ${x[4]}`}.\n**Réponse** : ${x[1]}.`,
         _v: { k: '5G6.pQ', i }
       }, x[1], x[2]);
     }
@@ -29855,7 +29855,7 @@
         answer: this._h5_a(Math.round(tps * 10) / 10),
         hint1: 'Calcule le volume en cm³, convertis-le en litres, puis cherche combien de minutes il faut au débit donné.',
         hint2: "**Conversions** : $1\\,000\\text{ cm}^3 = 1\\text{ dm}^3 = 1\\text{ L}$. Durée de remplissage $=$ volume $\\div$ débit.",
-        solution: `**Étape 1** : $V = ${L} \\times ${l} \\times ${h} = ${N(V * 1000)}$ cm³ $= ${N(V)}$ L.\n**Étape 2** : durée $= ${N(V)} \\div ${deb} ${Math.abs(tps * 10 - Math.round(tps * 10)) < 1e-9 ? '=' : '\\approx'} ${N(Math.round(tps * 10) / 10)}$ min.\n**Conclusion** : il faut environ $${N(Math.round(tps * 10) / 10)}$ minutes.`,
+        solution: `**Étape 1** : $V = ${L} \\times ${l} \\times ${h} = ${N(V * 1000)}$ cm³ $= ${N(V)}$ L.\n**Étape 2** : durée $= ${N(V)} \\div ${deb} ${Math.abs(tps * 10 - Math.round(tps * 10)) < 1e-9 ? '=' : '\\approx'} ${N(Math.round(tps * 10) / 10)}$ min.\n**Conclusion** : il faut ${Math.abs(tps * 10 - Math.round(tps * 10)) < 1e-9 ? '' : 'environ '}$${N(Math.round(tps * 10) / 10)}$ minutes.`,
         _v: { k: '5G6.fill', L, l, h, deb }
       });
     }
@@ -30687,13 +30687,15 @@
     }
     if (fam === 'coef_decimal') {
       const k = this.randChoice([1.5, 2.5, 0.5, 1.2, 0.8]), x = R(2, 20) * 2, y = this.randInt(2, 20, [x / 2]) * 2;
+      // Toujours plus de farine que de sucre : la recette reste vraisemblable
+      const [but, base] = k > 1 ? ['farine', 'sucre'] : ['sucre', 'farine'];
       return this._h5_q({
         title: 'Coefficient de proportionnalité décimal',
-        statement: `Dans une recette, la masse de sucre (en g) est proportionnelle à la masse de farine : pour $${x * 10}$ g de farine, il faut $${N(x * 10 * k)}$ g de sucre.\n**Quelle masse de sucre (en g) faut-il pour $${y * 10}$ g de farine ?**`,
+        statement: `Dans une recette, la masse de ${but} (en g) est proportionnelle à la masse de ${base} : pour $${x * 10}$ g de ${base}, il faut $${N(x * 10 * k)}$ g de ${but}.\n**Quelle masse de ${but} (en g) faut-il pour $${y * 10}$ g de ${base} ?**`,
         answer: this._h5_a(y * 10 * k),
-        hint1: 'Calcule le coefficient de proportionnalité (sucre ÷ farine), puis applique-le.',
+        hint1: `Calcule le coefficient de proportionnalité (${but} ÷ ${base}), puis applique-le.`,
         hint2: "**Coefficient de proportionnalité** : quotient d'une grandeur par l'autre ; il peut être un nombre décimal.",
-        solution: `**Étape 1** : coefficient : $${N(x * 10 * k)} \\div ${x * 10} = ${N(k)}$.\n**Étape 2** : $${y * 10} \\times ${N(k)} = ${N(y * 10 * k)}$.\n**Conclusion** : il faut $${N(y * 10 * k)}$ g de sucre.`,
+        solution: `**Étape 1** : coefficient : $${N(x * 10 * k)} \\div ${x * 10} = ${N(k)}$.\n**Étape 2** : $${y * 10} \\times ${N(k)} = ${N(y * 10 * k)}$.\n**Conclusion** : il faut $${N(y * 10 * k)}$ g de ${but}.`,
         _v: { k: '5P1.coef', x: x * 10, sx: x * 10 * k, y: y * 10 }
       });
     }

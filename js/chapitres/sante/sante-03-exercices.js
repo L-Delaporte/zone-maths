@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/complementsSante.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _2N5_pct(x, d = 2) {
     return `${this.dec(x, d)}\\,\\%`;
@@ -372,4 +372,154 @@ Object.keys(SOURCES).forEach((id) => {
   });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["sante-03"] = "01936e";
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const r = String.raw;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const melange = (list) => G.shuffle(list);
+const arr = (x, d = 0) => G.roundNum(Math.sign(x) * Math.round(Math.abs(x) * 10 ** d + 1e-7) / 10 ** d, 8);
+const nb = (v) => { const x = G.roundNum(v, 8), [e, f] = String(Math.abs(x)).split('.'); return (x < 0 ? '-' : '') + e.replace(/\B(?=(\d{3})+(?!\d))/g, '\\,') + (f ? `{,}${f}` : ''); };
+const txt = (x) => String(G.roundNum(x, 8)).replace('.', ',');
+const eg = (x, d = 2) => (Math.abs(arr(x, d) - x) < 1e-9 ? '= ' : r`\approx `) + nb(arr(x, d));
+const ARR = ['à l\'unité', 'au dixième', 'au centième', 'au millième'];
+const arrondi = (d) => `\n\n*Arrondir ${ARR[d]}.*`;
+const s = (n) => (n >= 2 ? 's' : '');
+const ex = (title, skill, statement, answer, hint1, hint2, solution, plus) => Object.assign({ type: 'exact', title, skill, statement, answer: typeof answer === 'number' ? txt(answer) : answer, placeholder: 'Un nombre', hint1, hint2, solution }, plus);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])(tier) : null);
+const P = (t, v, p) => ({ t, v, p });
+const Ct = (dire, juste, faux, p) => { const f = faux.filter((x) => x !== juste), v = !f.length || Math.random() < 0.5; return { t: dire(v ? juste : pick(f)), v, p }; };
+const C = (dire, juste, faux, p) => Ct(dire, nb(juste), faux.filter(Number.isFinite).map(nb), p);
+const juger = (titre, competence, sujet, faire, indice, indice2, n = 5) => {
+    let l, i = 0;
+    do l = melange(faire()).slice(0, n); while (++i < 60 && (!l.some((x) => x.v) || l.every((x) => x.v)));
+    return G._multiQuestion({ titre, competence, sujet, propositions: l, indice, indice2 });
+  };
+const travail = (o) => {
+    const calc = (err) => o.etapes.reduce((v, e, i) => v.concat(i === err ? e.faux(v) : e.juste(v)), []), fin = (err) => calc(err).pop();
+    const ks = o.etapes.map((e, i) => (e.faux ? i : -1)).filter((i) => i >= 0), utiles = ks.filter((i) => txt(fin(i)) !== txt(fin(-1)));
+    if (!utiles.length) o.corriger = false;
+    const k = pick(o.corriger ? utiles : ks);
+    const dits = calc(k), bons = calc(-1), der = bons[bons.length - 1];
+    return Object.assign({
+      type: 'exact', title: `${o.corriger ? 'Corriger' : 'Trouver'} l'erreur : ${o.sujet}`, skill: 'Repérer et corriger une erreur',
+      statement: `${o.intro}\n\n${o.etapes.map((e, i) => `**Ligne ${i + 1}** : ${e.dire(dits, i === k)}`).join('\n\n')}\n\n${o.corriger ? `Une des lignes est fausse. ${o.corriger}` : 'Une des lignes est fausse, et les suivantes utilisent son résultat. Quelle est la **première ligne fausse** ?\n\n*Écrire seulement son numéro.*'}`,
+      hint1: o.indice, hint2: o.indice2,
+      solution: `La première ligne fausse est la **ligne ${k + 1}**. ${o.etapes[k].pourquoi}\n\n**Calcul corrigé.**\n\n${o.etapes.map((e, i) => `• ${e.dire(bons, false)}`).join('\n\n')}${o.controle ? `\n\n**Contrôle.** ${o.controle}` : ''}`
+    }, o.corriger ? { answer: txt(der), placeholder: 'Le résultat juste' } : { answer: String(k + 1), acceptedAnswers: [`ligne ${k + 1}`], placeholder: 'Numéro de la ligne' });
+  };
+const R1 = (v) => Math.round(v * 10) / 10;
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLEU = 'var(--fig-bleu, #2563eb)', ROUGE = 'var(--fig-rouge, #dc2626)';
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="width:100%; max-width:${w}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, t, o = {}) => `<text x="${R1(x)}" y="${R1(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 13}" fill="${o.c || INK}">${t}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R1(x1)}" y1="${R1(y1)}" x2="${R1(x2)}" y2="${R1(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 1.5}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const effectifTotal = () => {
+    let p, N; do { p = pick([4, 5, 8, 12, 15, 20, 24, 35, 45, 60]); N = 20 * rnd(5, 60); } while ((N * p) % 100);
+    const [quoi, tot] = pick([['patients d\'un service sont diabétiques', 'patients ce service compte-t-il'], ['soignants d\'un hôpital travaillent de nuit', 'soignants cet hôpital compte-t-il'], ['habitants d\'une commune ont reçu un rappel de vaccin', 'habitants cette commune compte-t-elle'], ['participants d\'une étude ont abandonné', 'participants l\'étude comptait-elle']]);
+    return ex('Retrouver l\'effectif total', 'Remonter d\'une partie au tout', `$${nb(N * p / 100)}$ ${quoi}. Ils représentent $${p}$ % du total.\n\n**Combien de ${tot} en tout ?**`, N,
+      `$${nb(N * p / 100)}$ est la partie, pas le total.`, 'Partie $=$ proportion $\\times$ total, donc total $=$ partie $\\div$ proportion.',
+      `$${nb(N * p / 100)} = ${nb(p / 100)} \\times N$, donc $N = \\dfrac{${nb(N * p / 100)}}{${nb(p / 100)}} = ${nb(N)}$.\n\n**Contrôle.** $${nb(p / 100)} \\times ${nb(N)} = ${nb(N * p / 100)}$.`, { placeholder: 'Un entier' });
+  };
+const pointsPct = () => {
+    let a, t, b; do { a = pick([2, 4, 5, 8, 10, 12, 16, 20, 25, 40]); t = pick([25, 50, 10, 20, 75, 100, -25, -50, -20, -10]); b = G.roundNum(a * (1 + t / 100), 6); } while (arr(b, 1) !== b);
+    const M = Math.max(a, b), q = pick([['La proportion de consultations faites à distance', true], ['La prévalence d\'une maladie', M <= 20 && Math.abs(t) <= 50], ['La proportion de fumeurs d\'une région', a >= 16 && M <= 40 && Math.abs(t) <= 20], ['Le taux d\'infections après une opération', M <= 12], ['La couverture d\'un nouveau vaccin', t > 0]].filter((x) => x[1]))[0];
+    return ex('Points de pourcentage et évolution relative', 'Distinguer une différence en points et un taux d\'évolution', `${q} passe de $${nb(a)}$ % à $${nb(b)}$ % en un an.\n\n**Quel est son taux d'évolution relatif, en pourcentage ?**\n\n*Écrire un nombre négatif pour une baisse.*`, t,
+      `La différence, $${nb(Math.abs(b - a))}$, est un nombre de **points**. Ce n'est pas le taux demandé.`, 'Le taux d\'évolution est $\\dfrac{V_1 - V_0}{V_0}$.',
+      `$\\dfrac{${nb(b)} - ${nb(a)}}{${nb(a)}} = \\dfrac{${nb(b - a)}}{${nb(a)}} = ${nb(t / 100)}$, soit une ${t > 0 ? 'hausse' : 'baisse'} de $${Math.abs(t)}$ %.\n\nEn points : ${t > 0 ? 'une hausse' : 'une baisse'} de $${nb(Math.abs(b - a))}$ point${s(Math.abs(b - a))}. Les deux phrases sont justes, mais elles ne disent pas la même chose.`);
+  };
+const valeurIndice = () => {
+    const V = 100 * rnd(5, 90), I = pick([84, 88, 92, 95, 104, 108, 112, 115, 120, 135]);
+    const [q, u] = pick([['Le nombre annuel d\'admissions', 'd\'admissions'], ['Le nombre de consultations d\'un centre', 'de consultations'], ['Le nombre de doses distribuées', 'de doses']]);
+    return ex('Retrouver une valeur avec un indice', 'Utiliser un indice de base 100', `${q} était de $${nb(V)}$ en 2020, année choisie comme base $100$. En 2025, l'indice vaut $${I}$.\n\n**Combien compte-t-on ${u} en 2025 ?**`, V * I / 100,
+      'L\'indice $100$ correspond à la valeur de 2020.', `L'indice $${I}$ signifie : multiplié par $${nb(I / 100)}$ depuis 2020.`,
+      `$V = ${nb(V)} \\times \\dfrac{${I}}{100} = ${nb(V * I / 100)}$.\n\nL'indice $${I}$ traduit une ${I > 100 ? 'hausse' : 'baisse'} de $${Math.abs(I - 100)}$ % depuis 2020.`, { placeholder: 'Un entier' });
+  };
+const barres = () => {
+    let v, i, j, t; do { v = [0, 1, 2, 3].map(() => 100 * rnd(2, 10)); i = rnd(0, 2); j = rnd(i + 1, 3); t = (v[j] - v[i]) / v[i] * 100; } while (!t || t % 5 || new Set(v).size < 3);
+    const Y = (y) => 215 - y / 1000 * 190; let b = '';
+    for (let y = 0; y <= 1000; y += 100) b += L(52, Y(y), 400, Y(y), { c: SOFT, w: 0.5 }) + T(46, Y(y) + 4.5, y === 1000 ? '1 000' : y, { a: 'end', s: 12, c: SOFT });
+    v.forEach((y, k) => { b += `<rect x="${78 + 84 * k}" y="${R1(Y(y))}" width="44" height="${R1(Y(0) - Y(y))}" fill="${BLEU}" fill-opacity="0.75"/>` + T(100 + 84 * k, 233, 2021 + k); });
+    b += L(52, Y(0), 400, Y(0));
+    return ex('Taux d\'évolution lu sur un diagramme', 'Lire un diagramme et calculer un taux d\'évolution', `Le diagramme donne le nombre de consultations d'un centre de santé.${svg(410, 242, `Diagramme en barres du nombre de consultations. ${v.map((y, k) => `${2021 + k} : ${y}`).join(' ; ')}.`, b)}**Quel est le taux d'évolution entre ${2021 + i} et ${2021 + j}, en pourcentage ?**\n\n*Écrire un nombre négatif pour une baisse.*`, t,
+      `Lis la hauteur des barres de ${2021 + i} et de ${2021 + j} seulement.`, 'Divise la différence par la valeur de **départ**.',
+      `En ${2021 + i} : $${nb(v[i])}$ consultations. En ${2021 + j} : $${nb(v[j])}$.\n\n$\\dfrac{${nb(v[j])} - ${nb(v[i])}}{${nb(v[i])}} = \\dfrac{${nb(v[j] - v[i])}}{${nb(v[i])}} = ${nb(t / 100)}$, soit $${nb(t)}$ %.`);
+  };
+const jugerEvol = () => {
+    const N = 100 * pick([10, 20, 40, 50, 80]), a = pick([10, 20, 25, 50]), b = pick([-10, -20, -25, -40, 10, 20]), N2 = arr(N * (1 + a / 100), 4), N3 = arr(N2 * (1 + b / 100), 4), g = arr((N3 / N - 1) * 100, 4);
+    if (!Number.isInteger(N2) || !Number.isInteger(N3)) return jugerEvol();
+    const mot = (x) => (x > 0 ? `une hausse de $${nb(x)}$ %` : x < 0 ? `une baisse de $${nb(-x)}$ %` : 'un retour à la valeur de départ');
+    return juger('Activité d\'un service : juger des évolutions', 'Enchaîner et comparer des évolutions',
+      `Un service accueille $${nb(N)}$ patients la première année, $${nb(N2)}$ la deuxième et $${nb(N3)}$ la troisième.`,
+      () => [
+        Ct((y) => `Entre la première et la deuxième année, il y a ${y}.`, mot(a), [mot(arr(a / (1 + a / 100), 1)), mot(a / 10)], `$\\dfrac{${nb(N2)} - ${nb(N)}}{${nb(N)}} = ${nb(a / 100)}$ : c'est ${mot(a)}.`),
+        Ct((y) => `Entre la deuxième et la troisième année, il y a ${y}.`, mot(b), [mot(-b), mot(arr(b * (1 + a / 100), 1))], `$\\dfrac{${nb(N3)} - ${nb(N2)}}{${nb(N2)}} = ${nb(b / 100)}$ : c'est ${mot(b)}. On divise par la valeur de la deuxième année.`),
+        Ct((y) => `Entre la première et la troisième année, il y a ${y}.`, mot(g), [mot(a + b), mot(a - b)], `$\\dfrac{${nb(N3)}}{${nb(N)}} = ${nb(N3 / N)}$ : c'est ${mot(g)}. Les taux ne s'additionnent pas.`),
+        C((y) => `En base $100$ la première année, l'indice de la troisième année vaut $${y}$.`, 100 + g, [100 + a + b, 100 + b], `$100 \\times \\dfrac{${nb(N3)}}{${nb(N)}} = ${nb(100 + g)}$.`),
+        C((y) => `Le nombre de patients a été multiplié par $${y}$ entre la première et la deuxième année.`, 1 + a / 100, [a / 100, 10 + a / 10], `$\\dfrac{${nb(N2)}}{${nb(N)}} = ${nb(1 + a / 100)}$.`),
+        P('Le taux d\'évolution global est la somme des deux taux annuels.', false, `$${nb(1 + a / 100)} \\times ${nb(1 + b / 100)} = ${nb(N3 / N)}$ : ce sont les coefficients multiplicateurs qui se multiplient.`)
+      ], 'Pour chaque proposition, repère l\'année de départ : c\'est elle qui va au dénominateur.', 'Taux $= \\dfrac{V_1 - V_0}{V_0}$ ; coefficient multiplicateur $= \\dfrac{V_1}{V_0}$.');
+  };
+const melangePop = () => {
+    let n1, n2, p1, p2, t; do { n1 = 100 * rnd(1, 9); n2 = 100 * rnd(1, 9); p1 = 5 * rnd(1, 10); p2 = 5 * rnd(1, 10); t = (n1 * p1 + n2 * p2) / (n1 + n2); } while (n1 === n2 || Math.abs(p1 - p2) < 10 || Math.abs(arr(t, 1) - t) > 1e-9);
+    t = arr(t, 1);
+    return ex('Réunir deux populations', 'Calculer une proportion sur deux groupes réunis', `Dans un hôpital, $${n1}$ patients sont suivis en médecine et $${n2}$ en chirurgie. On compte $${p1}$ % de diabétiques en médecine et $${p2}$ % en chirurgie.\n\n**Quel est le pourcentage de diabétiques parmi l'ensemble de ces patients ?**`, t,
+      'Les deux services n\'ont pas le même effectif : on ne fait pas la moyenne des deux pourcentages.', 'Calcule le nombre de diabétiques de chaque service, additionne, puis divise par l\'effectif total.',
+      `En médecine : $${nb(p1 / 100)} \\times ${n1} = ${nb(n1 * p1 / 100)}$. En chirurgie : $${nb(p2 / 100)} \\times ${n2} = ${nb(n2 * p2 / 100)}$.\n\n$\\dfrac{${nb(n1 * p1 / 100)} + ${nb(n2 * p2 / 100)}}{${nb(n1 + n2)}} = ${nb(t / 100)}$, soit $${nb(t)}$ %.\n\n**Contrôle.** Le résultat est entre $${Math.min(p1, p2)}$ % et $${Math.max(p1, p2)}$ %, plus près du pourcentage du plus grand service.`);
+  };
+const chaineEvol = (tier) => {
+    const a = pick([10, 20, 25, 30, 40, 50]), b = pick([10, 20, 30, 40, 60]);
+    return travail({
+      sujet: 'évolutions successives', corriger: tier === 3 && Math.random() < 0.5 && '**Quel est le bon taux d\'évolution global, en pourcentage ?**\n\n*Écrire un nombre négatif pour une baisse.*',
+      intro: `Le nombre de cas d'une infection augmente de $${a}$ %, puis diminue de $${b}$ %. On cherche le taux d'évolution global.`,
+      etapes: [
+        { juste: () => 1 + a / 100, faux: () => a / 100, dire: (v) => `la hausse a pour coefficient $${nb(v[0])}$`, pourquoi: `Augmenter de $${a}$ %, c'est garder la valeur et lui ajouter $${a}$ % : le coefficient est $1 + ${nb(a / 100)}$.` },
+        { juste: () => 1 - b / 100, faux: () => b / 100, dire: (v) => `la baisse a pour coefficient $${nb(v[1])}$`, pourquoi: `Après une baisse de $${b}$ %, il **reste** $${100 - b}$ % : le coefficient est $1 - ${nb(b / 100)}$.` },
+        { juste: (v) => arr(v[0] * v[1], 6), faux: (v) => arr(v[0] + v[1] - 1, 6), dire: (v, f) => (f ? `coefficient global : $${nb(v[0])} + ${nb(v[1])} - 1 = ${nb(v[2])}$` : `coefficient global : $${nb(v[0])} \\times ${nb(v[1])} = ${nb(v[2])}$`), pourquoi: 'Les coefficients se multiplient : la baisse porte sur la valeur déjà augmentée.' },
+        { juste: (v) => arr((v[2] - 1) * 100, 6), dire: (v) => `taux global, en pourcentage : $(${nb(v[2])} - 1) \\times 100 = ${nb(v[3])}$` }
+      ],
+      indice: 'Contrôle d\'abord les deux coefficients multiplicateurs.', indice2: 'Une hausse de taux $t$ donne le coefficient $1 + t$, une baisse donne $1 - t$, et les coefficients se multiplient.',
+      controle: `En partant de $100$ cas : $${nb(100 + a)}$ après la hausse, puis $${nb((100 + a) * (1 - b / 100))}$ après la baisse.`
+    });
+  };
+const changerBase = () => {
+    let I1, I2; do { I1 = pick([105, 110, 120, 125, 140, 150, 160, 80, 90]); I2 = arr(I1 * pick([1.1, 1.2, 0.9, 1.25, 1.05, 0.8, 1.5]), 6); } while (arr(I2, 1) !== I2);
+    const x = arr(I2 / I1 * 100, 4);
+    return ex('Changer d\'année de base', 'Convertir un indice dans une nouvelle base', `En base $100$ en 2015, l'indice des dépenses d'un hôpital vaut $${I1}$ en 2020 et $${nb(I2)}$ en 2025. On choisit maintenant **2020** comme nouvelle base $100$.\n\n**Quel est le nouvel indice de 2025 ?**`, x,
+      'De 2020 à 2025, par combien les dépenses ont-elles été multipliées ?', 'Le rapport de deux indices est le coefficient multiplicateur entre les deux dates.',
+      `Coefficient de 2020 à 2025 : $\\dfrac{${nb(I2)}}{${I1}} = ${nb(x / 100)}$.\n\nNouvel indice : $100 \\times ${nb(x / 100)} = ${nb(x)}$.\n\nSoustraire les indices ($${nb(I2)} - ${I1}$) donnerait des points de l'ancienne base, pas une évolution depuis 2020.`);
+  };
+const reference = () => {
+    let f, p, q, x; do { f = pick([20, 25, 30, 40]); p = pick([10, 12, 15, 16, 18, 20, 24, 30]); q = pick([3, 4, 5, 6, 8, 9, 10, 12]); x = f * p / q; } while (x % 5 || x >= 95 || x <= f + 5);
+    return ex('Changer de population de référence', 'Inverser une proportion', `Dans une population, $${f}$ % des adultes fument. Parmi les fumeurs, $${p}$ % ont une bronchite chronique. Dans l'ensemble de la population, $${q}$ % ont une bronchite chronique.\n\n**Parmi les personnes atteintes de bronchite chronique, quel est le pourcentage de fumeurs ?**`, x,
+      'Imagine une population de $10\\,000$ adultes et compte les personnes.', 'Il faut le nombre de fumeurs atteints, divisé par le nombre total de personnes atteintes.',
+      `Sur $10\\,000$ adultes : $${nb(100 * f)}$ fumeurs, dont $${nb(p / 100)} \\times ${nb(100 * f)} = ${nb(f * p)}$ atteints.\n\nPersonnes atteintes en tout : $${nb(100 * q)}$.\n\n$\\dfrac{${nb(f * p)}}{${nb(100 * q)}} = ${nb(x / 100)}$, soit $${x}$ %.\n\nCe n'est pas $${p}$ % : la population de référence a changé.`);
+  };
+const tauxMoyen = () => {
+    let n, t, V, W; do { n = pick([2, 3, 4, 5]); V = 100 * rnd(5, 40); W = 10 * rnd(30, 600); t = ((W / V) ** (1 / n) - 1) * 100; } while (Math.abs(t) < 1.5 || Math.abs(t) > 25 || Math.abs(Math.abs(t * 10 % 1) - 0.5) < 0.05);
+    const q = pick(['Le nombre de patients suivis à domicile', 'Le nombre de séances de rééducation', 'Le nombre de donneurs réguliers']), e = n === 2 ? '1/2' : `1/${n}`;
+    return ex('Taux moyen sur plusieurs années', 'Calculer un taux d\'évolution moyen', `${q} passe de $${nb(V)}$ à $${nb(W)}$ en $${n}$ ans.\n\n**Quel est le taux annuel moyen, en pourcentage ?**\n\n*Calculatrice utile. Arrondir au dixième ; écrire un nombre négatif pour une baisse.*`, arr(t, 1),
+      `Cherche le taux qui, répété $${n}$ fois, fait passer de $${nb(V)}$ à $${nb(W)}$.`, `Le coefficient annuel moyen est $CM^{${e}}$, où $CM$ est le coefficient global.`,
+      `Coefficient global : $\\dfrac{${nb(W)}}{${nb(V)}} ${eg(W / V, 4)}$.\n\nCoefficient annuel moyen : $\\left(\\dfrac{${nb(W)}}{${nb(V)}}\\right)^{${e}} \\approx ${nb(arr((W / V) ** (1 / n), 4))}$.\n\nLe taux annuel moyen est d'environ $${nb(arr(t, 1))}$ %. Diviser le taux global par $${n}$ ne donnerait pas ce résultat.`);
+  };
+const anneesSeuil = () => {
+    let V, t, S, n, f, ok; do { V = 100 * rnd(10, 60); t = pick([-12, -10, -8, -5, 4, 5, 6, 8, 12, 15]); f = 1 + t / 100; n = Math.floor(Math.log(t > 0 ? pick([1.5, 2]) : pick([0.5, 0.6])) / Math.log(f)); S = 100 * Math.round(V * f ** (n - 0.5) / 100); ok = t > 0 ? V * f ** n > S * 1.001 && V * f ** (n - 1) < S * 0.999 : V * f ** n < S * 0.999 && V * f ** (n - 1) > S * 1.001; } while (!ok || n < 3);
+    f = G.roundNum(f, 2);
+    return ex('Nombre d\'années pour atteindre un seuil', 'Chercher un rang par essais à la calculatrice', `Le nombre annuel de nouveaux cas d'une maladie est de $${nb(V)}$. Il ${t > 0 ? 'augmente' : 'baisse'} de $${Math.abs(t)}$ % par an.\n\n**Au bout de combien d'années passera-t-il pour la première fois ${t > 0 ? 'au-dessus' : 'au-dessous'} de $${nb(S)}$ ?**\n\n*Calculatrice utile. Répondre par un nombre entier d'années.*`, n,
+      `Chaque année, le nombre de cas est multiplié par $${nb(f)}$.`, `Calcule $${nb(V)} \\times ${nb(f)}^{n}$ pour plusieurs entiers $n$, jusqu'à franchir le seuil.`,
+      `Après $n$ années : $${nb(V)} \\times ${nb(f)}^{n}$.\n\nPour $n = ${n - 1}$ : environ $${nb(arr(V * f ** (n - 1)))}$. Pour $n = ${n}$ : environ $${nb(arr(V * f ** n))}$.\n\nLe seuil de $${nb(S)}$ est franchi au bout de $${n}$ ans.`, { placeholder: 'Un entier' });
+  };
+const compenser = () => {
+    const a = pick([5, 10, 15, 20, 25, 30]), b = pick([5, 10, 12, 20, 25]), cm = arr((1 + a / 100) * (1 + b / 100), 6), t = (1 - 1 / cm) * 100;
+    return ex('Compenser deux hausses', 'Déterminer une évolution réciproque', `Le prix d'un dispositif médical augmente de $${a}$ %, puis de $${b}$ %. L'hôpital négocie une baisse unique qui ramène au prix de départ.\n\n**Quel est ce pourcentage de baisse ?**\n\n*Calculatrice utile. Écrire un nombre positif, arrondi au dixième.*`, arr(t, 1),
+      'Calcule d\'abord le coefficient des deux hausses réunies.', 'Pour défaire une multiplication par $CM$, on multiplie par $\\dfrac{1}{CM}$.',
+      `Coefficient des deux hausses : $${nb(1 + a / 100)} \\times ${nb(1 + b / 100)} = ${nb(cm)}$.\n\nCoefficient réciproque : $\\dfrac{1}{${nb(cm)}} ${eg(1 / cm, 4)}$.\n\n$1 - ${nb(arr(1 / cm, 4))} = ${nb(1 - arr(1 / cm, 4))}$ : la baisse est d'environ $${nb(arr(t, 1))}$ %, et non de $${a + b}$ %.`);
+  };
+const calc = (d) => `\n\n*Calculatrice utile. Arrondir ${ARR[d]}.*`;
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+'complement_sante-03'(tier) {
+      return tire(tier, { 1: [effectifTotal, pointsPct, valeurIndice], 2: [barres, jugerEvol, melangePop, pointsPct, chaineEvol], 3: [jugerEvol, chaineEvol, chaineEvol, tauxMoyen, reference, melangePop], 4: [changerBase, reference, anneesSeuil, compenser] });
+    }
+});
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["sante-03"] = "7f033f";

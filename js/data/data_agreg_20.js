@@ -12,6 +12,16 @@
     title: 'AG-20 : Probabilités : lois, indépendance, fonctions génératrices et caractéristiques',
     domain: 'Probabilités et méthodes numériques',
     scope: 'both',
+    intro: r`Ce chapitre fixe le langage des probabilités : espaces probabilisés, conditionnement, indépendance, lois. Il fournit ensuite deux outils de calcul, la **fonction génératrice** et la **fonction caractéristique** (externe), qui transforment une somme de variables indépendantes en un produit.
+
+**À l'écrit comme à l'oral, trois réflexes :** citer le système complet d'événements sur lequel on conditionne, justifier chaque utilisation de l'indépendance, et préciser l'ensemble des valeurs prises par une variable avant de donner sa loi.`,
+    prerequis: [
+      { id: 'L2-PRB', pour: r`dénombrement et variables discrètes` },
+      { id: 'L3-PRC', pour: r`lois à densité` },
+      { id: 'agreg-14', pour: r`séries entières, pour les fonctions génératrices` },
+      { id: 'agreg-17', pour: r`Fubini, convergence dominée, changement de variables` },
+      { id: 'agreg-19', pour: r`transformation de Fourier (externe)` }
+    ],
     objectives: [
       r`Conditionner sans erreur : probabilités composées, probabilités totales, formule de Bayes.`,
       r`Définir et utiliser l'indépendance d'événements et de variables aléatoires, et les lemmes de Borel-Cantelli.`,
@@ -22,66 +32,190 @@
     keyPoints: [
       {
         title: '1. Espace probabilisé',
-        content: r`Un **espace probabilisé** est un triplet $(\Omega, \mathcal{F}, \mathbb{P})$ où $\mathcal{F}$ est une tribu sur $\Omega$ (elle contient $\Omega$, est stable par complémentaire et par réunion dénombrable) et $\mathbb{P} : \mathcal{F} \to [0 ; 1]$ vérifie $\mathbb{P}(\Omega) = 1$ et la $\sigma$-additivité : $\mathbb{P}\big(\bigcup_n A_n\big) = \sum_n \mathbb{P}(A_n)$ pour des $A_n$ **deux à deux disjoints**.
+        content: r`:::definition Espace probabilisé
+C'est un triplet $(\Omega, \mathcal{F}, \mathbb{P})$ où :
+• $\mathcal{F}$ est une **tribu** sur $\Omega$ : elle contient $\Omega$, est stable par complémentaire et par réunion dénombrable ;
+• $\mathbb{P} : \mathcal{F} \to [0 ; 1]$ vérifie $\mathbb{P}(\Omega) = 1$ et la **$\sigma$-additivité** : $\mathbb{P}\big(\bigcup_n A_n\big) = \sum_n \mathbb{P}(A_n)$ pour des $A_n$ **deux à deux disjoints**.
+:::
+
+:::exemple Cas usuels
+• $\Omega$ **fini**, équiprobabilité : $\mathbb{P}(A) = \frac{\operatorname{card} A}{\operatorname{card} \Omega}$.
+• $\Omega$ **dénombrable**, $\mathcal{F} = \mathcal{P}(\Omega)$ : $\mathbb{P}$ est donnée par les $\mathbb{P}(\{\omega\})$, positifs et de somme $1$.
+:::
+
+:::contre-exemple Pas de probabilité uniforme sur $\mathbb{N}$
+Tous les singletons auraient la même masse. Leur somme vaudrait $0$ ou $+\infty$, jamais $1$.
+:::
+
+:::propriete Trois outils
 • **Continuité monotone** : si $(A_n)$ est croissante, $\mathbb{P}\big(\bigcup_n A_n\big) = \lim \mathbb{P}(A_n)$ ; si $(A_n)$ est décroissante, $\mathbb{P}\big(\bigcap_n A_n\big) = \lim \mathbb{P}(A_n)$.
-• **Sous-additivité** : $\mathbb{P}\big(\bigcup_n A_n\big) \leq \sum_n \mathbb{P}(A_n)$ sans hypothèse. Une réunion dénombrable d'événements négligeables est négligeable, une intersection dénombrable d'événements presque sûrs est presque sûre.
-• **Formule du crible** : $\mathbb{P}\big(\bigcup_{i=1}^n A_i\big) = \sum_{k=1}^n (-1)^{k+1} \sum_{i_1 < \dots < i_k} \mathbb{P}(A_{i_1} \cap \dots \cap A_{i_k})$.
-Si $\Omega$ est dénombrable et $\mathcal{F} = \mathcal{P}(\Omega)$, une probabilité est donnée par les $\mathbb{P}(\{\omega\})$, positifs et de somme $1$. Sur un ensemble **fini** muni de l'équiprobabilité, $\mathbb{P}(A) = \frac{\operatorname{card} A}{\operatorname{card} \Omega}$. Il n'existe pas de probabilité uniforme sur $\mathbb{N}$ : tous les singletons auraient la même masse, dont la somme vaudrait $0$ ou $+\infty$.`
+• **Sous-additivité** : $\mathbb{P}\big(\bigcup_n A_n\big) \leq \sum_n \mathbb{P}(A_n)$, sans hypothèse.
+• **Formule du crible** : $\displaystyle\mathbb{P}\Big(\bigcup_{i=1}^n A_i\Big) = \sum_{k=1}^n (-1)^{k+1} \sum_{i_1 < \dots < i_k} \mathbb{P}(A_{i_1} \cap \dots \cap A_{i_k})$.
+:::
+
+:::corollaire Raisonner « presque sûrement »
+Une réunion **dénombrable** d'événements négligeables est négligeable. Une intersection **dénombrable** d'événements presque sûrs est presque sûre.
+:::
+
+:::question Pourquoi une intersection quelconque d'événements presque sûrs peut-elle être vide ?
+Pour $U$ uniforme sur $[0 ; 1]$, chaque événement $\{U \neq x\}$ est presque sûr. L'intersection sur tous les $x \in [0 ; 1]$, non dénombrable, est vide.
+:::`
       },
       {
         title: '2. Probabilités conditionnelles',
-        content: r`Si $\mathbb{P}(B) > 0$, on pose $\mathbb{P}_B(A) = \mathbb{P}(A \mid B) = \frac{\mathbb{P}(A \cap B)}{\mathbb{P}(B)}$ : $\mathbb{P}_B$ est une probabilité sur $(\Omega, \mathcal{F})$.
+        content: r`:::definition Probabilité conditionnelle
+Si $\mathbb{P}(B) > 0$, on pose $\mathbb{P}_B(A) = \mathbb{P}(A \mid B) = \dfrac{\mathbb{P}(A \cap B)}{\mathbb{P}(B)}$. Alors $\mathbb{P}_B$ est une probabilité sur $(\Omega, \mathcal{F})$.
+:::
+
+:::theoreme Trois formules
 • **Probabilités composées** : si $\mathbb{P}(A_1 \cap \dots \cap A_{n-1}) > 0$, alors
 $$\mathbb{P}(A_1 \cap \dots \cap A_n) = \mathbb{P}(A_1)\,\mathbb{P}(A_2 \mid A_1) \cdots \mathbb{P}(A_n \mid A_1 \cap \dots \cap A_{n-1}).$$
-• **Probabilités totales** : si $(B_i)_{i \in I}$ est un système complet d'événements, fini ou dénombrable, de probabilités non nulles, alors $\mathbb{P}(A) = \sum_{i} \mathbb{P}(A \mid B_i)\,\mathbb{P}(B_i)$.
-• **Formule de Bayes** : si de plus $\mathbb{P}(A) > 0$, alors
+• **Probabilités totales** : si $(B_i)_{i \in I}$ est un système complet d'événements, fini ou dénombrable, de probabilités non nulles, $\mathbb{P}(A) = \displaystyle\sum_{i} \mathbb{P}(A \mid B_i)\,\mathbb{P}(B_i)$.
+• **Bayes** : si de plus $\mathbb{P}(A) > 0$, alors
 $$\mathbb{P}(B_j \mid A) = \frac{\mathbb{P}(A \mid B_j)\,\mathbb{P}(B_j)}{\sum_i \mathbb{P}(A \mid B_i)\,\mathbb{P}(B_i)}.$$
-**Conditionner par la première étape** est la méthode la plus féconde : elle fournit des relations de récurrence (ruine du joueur, attente d'un motif, processus de branchement).`
+:::
+
+:::exemple Test de dépistage
+Une maladie touche $1\,\%$ d'une population. Un test détecte $99\,\%$ des malades et se trompe sur $2\,\%$ des personnes saines. La probabilité d'être malade sachant le test positif est
+$$\frac{0{,}99 \times 0{,}01}{0{,}99 \times 0{,}01 + 0{,}02 \times 0{,}99} = \frac{0{,}01}{0{,}03} = \frac13.$$
+La plupart des tests positifs viennent des personnes saines, bien plus nombreuses.
+:::
+
+:::methode Conditionner par la première étape
+C'est la méthode la plus féconde : elle fournit des relations de récurrence (ruine du joueur, attente d'un motif, processus de branchement).
+:::`
       },
       {
         title: '3. Indépendance',
-        content: r`**Événements.** $A$ et $B$ sont indépendants si $\mathbb{P}(A \cap B) = \mathbb{P}(A)\mathbb{P}(B)$. Une famille $(A_i)_{i \in I}$ est (mutuellement) indépendante si, pour toute partie **finie** $J \subset I$, $\mathbb{P}\big(\bigcap_{j \in J} A_j\big) = \prod_{j \in J} \mathbb{P}(A_j)$. On peut alors remplacer certains $A_i$ par leurs complémentaires.
-**L'indépendance deux à deux ne suffit pas.** Deux lancers d'une pièce équilibrée, $A$ : « le premier donne pile », $B$ : « le second donne pile », $C$ : « les deux résultats sont égaux ». Ces événements sont indépendants deux à deux, mais $\mathbb{P}(A \cap B \cap C) = \frac{1}{4} \neq \frac{1}{8}$.
-**Variables aléatoires.** $X_1, \dots, X_n$ sont indépendantes si $\mathbb{P}(X_1 \in I_1, \dots, X_n \in I_n) = \prod_k \mathbb{P}(X_k \in I_k)$ pour tous intervalles $I_k$. Critères :
-• cas discret : $\mathbb{P}(X_1 = x_1, \dots, X_n = x_n) = \prod_k \mathbb{P}(X_k = x_k)$ pour toutes les valeurs ;
-• cas à densité : le vecteur $(X_1, \dots, X_n)$ admet pour densité le produit $f_1(x_1) \cdots f_n(x_n)$ ;
-• dans tous les cas : $\mathbb{E}\big(\prod_k h_k(X_k)\big) = \prod_k \mathbb{E}(h_k(X_k))$ pour toutes fonctions $h_k$ boréliennes bornées (ou continues bornées).
-**Lemme des coalitions.** Si $X_1, \dots, X_n$ sont indépendantes, alors $\varphi(X_1, \dots, X_p)$ et $\psi(X_{p+1}, \dots, X_n)$ le sont aussi.`
+        content: r`:::definition Événements indépendants
+• $A$ et $B$ sont indépendants si $\mathbb{P}(A \cap B) = \mathbb{P}(A)\mathbb{P}(B)$.
+• Une famille $(A_i)_{i \in I}$ est (mutuellement) indépendante si, pour toute partie **finie** $J \subset I$, $\mathbb{P}\big(\bigcap_{j \in J} A_j\big) = \prod_{j \in J} \mathbb{P}(A_j)$.
+:::
+
+On peut alors remplacer certains $A_i$ par leurs complémentaires.
+
+:::contre-exemple L'indépendance deux à deux ne suffit pas
+On lance deux fois une pièce équilibrée. $A$ : « le premier donne pile », $B$ : « le second donne pile », $C$ : « les deux résultats sont égaux ». Ces événements sont indépendants deux à deux, mais $\mathbb{P}(A \cap B \cap C) = \frac{1}{4} \neq \frac{1}{8}$.
+:::
+
+:::definition Variables aléatoires indépendantes
+$X_1, \dots, X_n$ sont indépendantes si $\mathbb{P}(X_1 \in I_1, \dots, X_n \in I_n) = \prod_k \mathbb{P}(X_k \in I_k)$ pour tous intervalles $I_k$.
+:::
+
+:::propriete Critères
+• **Cas discret** : $\mathbb{P}(X_1 = x_1, \dots, X_n = x_n) = \prod_k \mathbb{P}(X_k = x_k)$ pour toutes les valeurs.
+• **Cas à densité** : le vecteur $(X_1, \dots, X_n)$ admet pour densité le produit $f_1(x_1) \cdots f_n(x_n)$.
+• **Dans tous les cas** : $\mathbb{E}\big(\prod_k h_k(X_k)\big) = \prod_k \mathbb{E}(h_k(X_k))$ pour toutes fonctions $h_k$ boréliennes bornées (ou continues bornées).
+:::
+
+:::theoreme Lemme des coalitions
+Si $X_1, \dots, X_n$ sont indépendantes, alors $\varphi(X_1, \dots, X_p)$ et $\psi(X_{p+1}, \dots, X_n)$ le sont aussi.
+:::
+
+:::question Deux événements incompatibles peuvent-ils être indépendants ?
+Seulement si l'un d'eux est de probabilité nulle : l'indépendance s'écrit $0 = \mathbb{P}(A)\mathbb{P}(B)$.
+:::`
       },
       {
         title: '4. Lemmes de Borel-Cantelli',
-        content: r`Pour une suite d'événements, on note
+        content: r`:::definition Limite supérieure d'événements
 $$\limsup A_n = \bigcap_{n \geq 1} \bigcup_{k \geq n} A_k = \{\omega : \omega \in A_n \text{ pour une infinité de } n\}.$$
-**Premier lemme.** Si $\sum \mathbb{P}(A_n) < +\infty$, alors $\mathbb{P}(\limsup A_n) = 0$ : presque sûrement, seul un nombre fini d'événements $A_n$ se réalise. Aucune hypothèse d'indépendance.
-*Preuve.* $\mathbb{P}(\limsup A_n) \leq \mathbb{P}\big(\bigcup_{k \geq n} A_k\big) \leq \sum_{k \geq n} \mathbb{P}(A_k) \to 0$.
-**Second lemme.** Si les $A_n$ sont **indépendants** et si $\sum \mathbb{P}(A_n) = +\infty$, alors $\mathbb{P}(\limsup A_n) = 1$.
-*Preuve.* Avec $1 - x \leq e^{-x}$, pour $N \geq n$ : $\mathbb{P}\big(\bigcap_{k=n}^{N} \overline{A_k}\big) = \prod_{k=n}^N (1 - \mathbb{P}(A_k)) \leq \exp\big(-\sum_{k=n}^N \mathbb{P}(A_k)\big) \xrightarrow[N \to +\infty]{} 0$. Donc $\mathbb{P}\big(\bigcup_{k \geq n} A_k\big) = 1$ pour tout $n$, et une intersection dénombrable d'événements presque sûrs est presque sûre.
-Sans indépendance, le second lemme est faux : si $A_n = A$ pour tout $n$ avec $0 < \mathbb{P}(A) < 1$, la série diverge et $\mathbb{P}(\limsup A_n) = \mathbb{P}(A) < 1$. L'indépendance deux à deux suffit cependant (preuve par l'inégalité de Bienaymé-Tchebychev).`
+:::
+
+:::theoreme Les deux lemmes
+• **Premier lemme.** Si $\sum \mathbb{P}(A_n) < +\infty$, alors $\mathbb{P}(\limsup A_n) = 0$ : presque sûrement, seul un nombre fini d'événements $A_n$ se réalise. Aucune hypothèse d'indépendance.
+• **Second lemme.** Si les $A_n$ sont **indépendants** et si $\sum \mathbb{P}(A_n) = +\infty$, alors $\mathbb{P}(\limsup A_n) = 1$.
+:::
+
+:::demonstration des deux lemmes
+1. **Premier lemme.** $\mathbb{P}(\limsup A_n) \leq \mathbb{P}\big(\bigcup_{k \geq n} A_k\big) \leq \sum_{k \geq n} \mathbb{P}(A_k) \to 0$, reste d'une série convergente.
+2. **Second lemme.** Soit $N \geq n$. Par indépendance, et avec $1 - x \leq e^{-x}$ :
+$$\mathbb{P}\Big(\bigcap_{k=n}^{N} \overline{A_k}\Big) = \prod_{k=n}^N (1 - \mathbb{P}(A_k)) \leq \exp\Big(-\sum_{k=n}^N \mathbb{P}(A_k)\Big) \xrightarrow[N \to +\infty]{} 0.$$
+3. Donc $\mathbb{P}\big(\bigcup_{k \geq n} A_k\big) = 1$ pour tout $n$, et une intersection dénombrable d'événements presque sûrs est presque sûre.
+:::
+
+:::exemple
+On lance indéfiniment une pièce équilibrée, de façon indépendante. La suite « pile, pile, pile » apparaît presque sûrement une infinité de fois : on applique le second lemme aux blocs disjoints de trois lancers, indépendants et de probabilité $\frac18$.
+:::
+
+:::contre-exemple Sans indépendance, le second lemme est faux
+Si $A_n = A$ pour tout $n$ avec $0 < \mathbb{P}(A) < 1$, la série diverge et $\mathbb{P}(\limsup A_n) = \mathbb{P}(A) < 1$.
+:::
+
+:::remarque
+L'indépendance deux à deux suffit cependant (preuve par l'inégalité de Bienaymé-Tchebychev).
+:::`
       },
       {
         title: '5. Tribus indépendantes et loi du 0-1',
         scope: 'externe',
-        content: r`Des tribus $\mathcal{F}_1, \dots, \mathcal{F}_n \subset \mathcal{F}$ sont indépendantes si $\mathbb{P}(A_1 \cap \dots \cap A_n) = \prod_k \mathbb{P}(A_k)$ pour tous $A_k \in \mathcal{F}_k$. Une famille quelconque de tribus l'est si toute sous-famille finie l'est. Des variables $X_k$ sont indépendantes si et seulement si les tribus engendrées $\sigma(X_k)$ le sont.
-**Critère.** Si $\mathcal{C}_1$ et $\mathcal{C}_2$ sont des classes stables par intersection finie, et si $\mathbb{P}(A \cap B) = \mathbb{P}(A)\mathbb{P}(B)$ pour tous $A \in \mathcal{C}_1$, $B \in \mathcal{C}_2$, alors $\sigma(\mathcal{C}_1)$ et $\sigma(\mathcal{C}_2)$ sont indépendantes (lemme des classes monotones). C'est ce qui permet de ne tester que des intervalles.
-**Loi du 0-1 de Kolmogorov.** Soit $(X_n)$ une suite de variables indépendantes et $\mathcal{T} = \bigcap_{n} \sigma(X_n, X_{n+1}, \dots)$ sa **tribu asymptotique**. Tout événement $A \in \mathcal{T}$ vérifie $\mathbb{P}(A) \in \{0 ; 1\}$.
-*Idée de la preuve.* Pour tout $n$, $\mathcal{T} \subset \sigma(X_{n+1}, \dots)$ est indépendante de $\sigma(X_1, \dots, X_n)$, donc de $\bigcup_n \sigma(X_1, \dots, X_n)$, stable par intersection finie, donc de la tribu engendrée $\sigma(X_1, X_2, \dots)$, qui contient $\mathcal{T}$. Ainsi $A$ est indépendant de lui-même : $\mathbb{P}(A) = \mathbb{P}(A)^2$.
-*Exemples.* « La série $\sum X_n$ converge », « la suite $(\frac{1}{n}\sum_{k \leq n} X_k)$ converge » sont asymptotiques. « $\sum X_n$ converge et sa somme est positive » ne l'est pas.`
+        content: r`:::definition Tribus indépendantes
+Des tribus $\mathcal{F}_1, \dots, \mathcal{F}_n \subset \mathcal{F}$ sont indépendantes si $\mathbb{P}(A_1 \cap \dots \cap A_n) = \prod_k \mathbb{P}(A_k)$ pour tous $A_k \in \mathcal{F}_k$. Une famille quelconque de tribus l'est si toute sous-famille finie l'est.
+:::
+
+Des variables $X_k$ sont indépendantes si et seulement si les tribus engendrées $\sigma(X_k)$ le sont.
+
+:::theoreme Critère
+Soit $\mathcal{C}_1$ et $\mathcal{C}_2$ des classes **stables par intersection finie**. Si $\mathbb{P}(A \cap B) = \mathbb{P}(A)\mathbb{P}(B)$ pour tous $A \in \mathcal{C}_1$ et $B \in \mathcal{C}_2$, alors $\sigma(\mathcal{C}_1)$ et $\sigma(\mathcal{C}_2)$ sont indépendantes (lemme des classes monotones). C'est ce qui permet de ne tester que des intervalles.
+:::
+
+:::theoreme Loi du 0-1 de Kolmogorov
+Soit $(X_n)$ une suite de variables indépendantes et $\mathcal{T} = \bigcap_{n} \sigma(X_n, X_{n+1}, \dots)$ sa **tribu asymptotique**. Tout événement $A \in \mathcal{T}$ vérifie $\mathbb{P}(A) \in \{0 ; 1\}$.
+:::
+
+:::demonstration
+1. Pour tout $n$, $\mathcal{T} \subset \sigma(X_{n+1}, X_{n+2}, \dots)$, qui est indépendante de $\sigma(X_1, \dots, X_n)$.
+2. $\mathcal{T}$ est donc indépendante de la classe $\bigcup_n \sigma(X_1, \dots, X_n)$, stable par intersection finie.
+3. D'après le critère, elle est indépendante de la tribu engendrée $\sigma(X_1, X_2, \dots)$, qui contient $\mathcal{T}$.
+4. Ainsi, $A \in \mathcal{T}$ est indépendant de lui-même : $\mathbb{P}(A) = \mathbb{P}(A)^2$.
+:::
+
+:::exemple Événements asymptotiques
+« La série $\sum X_n$ converge » et « la suite $\big(\frac{1}{n}\sum_{k \leq n} X_k\big)$ converge » : modifier un nombre fini de termes n'y change rien.
+:::
+
+:::contre-exemple
+« $\sum X_n$ converge et sa somme est positive » n'est pas asymptotique : la somme dépend de $X_1$.
+:::`
       },
       {
         title: '6. Loi et fonction de répartition',
-        content: r`La **loi** de $X$ est la probabilité $\mathbb{P}_X : B \mapsto \mathbb{P}(X \in B)$ sur $\mathbb{R}$. Deux variables de même loi ne sont pas forcément égales, et peuvent être définies sur des espaces différents.
-La **fonction de répartition** $F_X(x) = \mathbb{P}(X \leq x)$ est croissante, continue à droite, de limites $0$ en $-\infty$ et $1$ en $+\infty$. Elle **caractérise la loi**. De plus $\mathbb{P}(X = x) = F_X(x) - F_X(x^-)$ : $F_X$ est continue en $x$ si et seulement si $\mathbb{P}(X = x) = 0$, et elle a au plus une infinité dénombrable de discontinuités.
-• **Loi discrète** : $X$ prend ses valeurs dans un ensemble fini ou dénombrable, et la loi est donnée par les $\mathbb{P}(X = x)$.
-• **Loi à densité** $f$ : $\mathbb{P}(X \in I) = \int_I f$ pour tout intervalle $I$, avec $f \geq 0$ d'intégrale $1$. Alors $F_X$ est continue, et dérivable de dérivée $f$ en tout point où $f$ est continue. Une densité n'est pas unique : on peut la modifier en un nombre fini de points. Elle peut dépasser $1$.
-• Il existe des lois ni discrètes ni à densité : par exemple celle de $\min(X, 1)$ avec $X$ de loi exponentielle.
-**Simulation par inversion.** Si $U$ suit la loi uniforme sur $]0 ; 1[$ et $F^{-1}(u) = \inf\{x : F(x) \geq u\}$, alors $F^{-1}(U)$ a pour fonction de répartition $F$, car $F^{-1}(u) \leq x \iff u \leq F(x)$.`
+        content: r`:::definition Loi et fonction de répartition
+• La **loi** de $X$ est la probabilité $\mathbb{P}_X : B \mapsto \mathbb{P}(X \in B)$ sur $\mathbb{R}$.
+• La **fonction de répartition** de $X$ est $F_X(x) = \mathbb{P}(X \leq x)$.
+:::
+
+Deux variables de même loi ne sont pas forcément égales, et peuvent être définies sur des espaces différents.
+
+:::propriete Fonction de répartition
+$F_X$ est croissante, continue à droite, de limites $0$ en $-\infty$ et $1$ en $+\infty$. Elle **caractérise la loi**.
+
+De plus $\mathbb{P}(X = x) = F_X(x) - F_X(x^-)$ : $F_X$ est continue en $x$ si et seulement si $\mathbb{P}(X = x) = 0$. Elle a au plus une infinité dénombrable de discontinuités.
+:::
+
+:::definition Deux familles de lois
+• **Discrète** : $X$ prend ses valeurs dans un ensemble fini ou dénombrable. La loi est donnée par les $\mathbb{P}(X = x)$.
+• **À densité** $f$ : $\mathbb{P}(X \in I) = \int_I f$ pour tout intervalle $I$, avec $f \geq 0$ d'intégrale $1$. Alors $F_X$ est continue, et dérivable de dérivée $f$ en tout point où $f$ est continue.
+:::
+
+:::attention
+Une densité n'est pas unique : on peut la modifier en un nombre fini de points. Elle peut dépasser $1$, comme celle de la loi uniforme sur $\big[0 ; \frac12\big]$, qui vaut $2$.
+:::
+
+:::contre-exemple Ni discrète, ni à densité
+Soit $X$ de loi $\mathcal{E}(1)$ et $Y = \min(X, 1)$. $\mathbb{P}(Y = 1) = e^{-1} > 0$ exclut une densité, et $Y$ prend chaque valeur de $[0 ; 1[$ avec une probabilité nulle : elle n'est pas discrète.
+:::
+
+:::methode Simuler par inversion
+Si $U$ suit la loi uniforme sur $]0 ; 1[$ et $F^{-1}(u) = \inf\{x : F(x) \geq u\}$, alors $F^{-1}(U)$ a pour fonction de répartition $F$, car $F^{-1}(u) \leq x \iff u \leq F(x)$. Pour $\mathcal{E}(\lambda)$, on obtient $-\frac{1}{\lambda}\ln(1 - U)$.
+:::`
       },
       {
         title: '7. Lois usuelles',
         content: r`**Lois discrètes** (avec $q = 1 - p$) :
 
 | Loi | Probabilités | Espérance | Variance | $\mathbb{E}(s^X)$ |
-| --- | --- | --- | --- | --- |
+|:---|:---|:---|:---|:---|
 | Bernoulli $\mathcal{B}(p)$ | $\mathbb{P}(X = 1) = p$ | $p$ | $pq$ | $q + ps$ |
 | Binomiale $\mathcal{B}(n, p)$ | $\binom{n}{k}p^kq^{n-k}$, $0 \leq k \leq n$ | $np$ | $npq$ | $(q + ps)^n$ |
 | Géométrique $\mathcal{G}(p)$ | $pq^{k-1}$, $k \geq 1$ | $\frac{1}{p}$ | $\frac{q}{p^2}$ | $\frac{ps}{1 - qs}$ |
@@ -91,48 +225,127 @@ La **fonction de répartition** $F_X(x) = \mathbb{P}(X \leq x)$ est croissante, 
 **Lois à densité** :
 
 | Loi | Densité | Espérance | Variance |
-| --- | --- | --- | --- |
+|:---|:---|:---|:---|
 | Uniforme sur $[a ; b]$ | $\frac{1}{b-a}$ sur $[a ; b]$ | $\frac{a+b}{2}$ | $\frac{(b-a)^2}{12}$ |
 | Exponentielle $\mathcal{E}(\lambda)$ | $\lambda e^{-\lambda x}$ sur $\mathbb{R}_+$ | $\frac{1}{\lambda}$ | $\frac{1}{\lambda^2}$ |
 | Gamma $\Gamma(a, \lambda)$ | $\frac{\lambda^a}{\Gamma(a)} x^{a-1}e^{-\lambda x}$ sur $\mathbb{R}_+^*$ | $\frac{a}{\lambda}$ | $\frac{a}{\lambda^2}$ |
 | Normale $\mathcal{N}(m, \sigma^2)$ | $\frac{1}{\sigma\sqrt{2\pi}}e^{-(x-m)^2/(2\sigma^2)}$ | $m$ | $\sigma^2$ |
 | Cauchy | $\frac{1}{\pi(1+x^2)}$ | aucune | aucune |
 
-**Absence de mémoire.** Les lois géométriques sont les seules lois sur $\mathbb{N}^*$, et les lois exponentielles les seules lois à densité sur $\mathbb{R}_+$, telles que $\mathbb{P}(X > s + t \mid X > s) = \mathbb{P}(X > t)$ (avec $s, t$ entiers dans le premier cas, et en écartant la constante $1$).
-**Liens.** Une somme de $n$ variables $\mathcal{E}(\lambda)$ indépendantes suit $\Gamma(n, \lambda)$. Si $p_n \to 0$ et $np_n \to \lambda$, la loi $\mathcal{B}(n, p_n)$ converge vers $\mathcal{P}(\lambda)$. Une loi hypergéométrique de paramètres $N$, $K$ et $n$ converge vers $\mathcal{B}(n, p)$ lorsque $n$ est fixé, $N \to +\infty$ et $\frac{K}{N} \to p$.`
+:::theoreme Absence de mémoire
+$\mathbb{P}(X > s + t \mid X > s) = \mathbb{P}(X > t)$ pour tous $s, t$ (entiers dans le cas discret) caractérise :
+• les lois **géométriques** parmi les lois sur $\mathbb{N}^*$, en écartant la constante $1$ ;
+• les lois **exponentielles** parmi les lois à densité sur $\mathbb{R}_+$.
+:::
+
+:::propriete Liens entre ces lois
+• Une somme de $n$ variables $\mathcal{E}(\lambda)$ indépendantes suit $\Gamma(n, \lambda)$.
+• Si $p_n \to 0$ et $np_n \to \lambda$, la loi $\mathcal{B}(n, p_n)$ converge vers $\mathcal{P}(\lambda)$.
+• Une loi hypergéométrique de paramètres $N$, $K$ et $n$ converge vers $\mathcal{B}(n, p)$ lorsque $n$ est fixé, $N \to +\infty$ et $\frac{K}{N} \to p$.
+:::
+
+:::exemple Loi des événements rares
+Un livre de $300$ pages contient $150$ fautes réparties au hasard. Le nombre de fautes d'une page suit $\mathcal{B}\big(150, \frac{1}{300}\big)$, proche de $\mathcal{P}(0{,}5)$. La probabilité qu'une page soit sans faute est environ $e^{-0{,}5} \approx 0{,}61$.
+:::`
       },
       {
         title: '8. Espérance, variance, covariance',
-        content: r`$X$ est **intégrable** si $\mathbb{E}(|X|) < +\infty$. **Théorème de transfert** : $\mathbb{E}(h(X))$ se calcule avec la seule loi de $X$ :
-$$\mathbb{E}(h(X)) = \sum_{x} h(x)\,\mathbb{P}(X = x) \qquad \text{ou} \qquad \mathbb{E}(h(X)) = \int_{\mathbb{R}} h(x) f(x)\,dx,$$
-dès que $h(X)$ est positive ou intégrable. Pour $X \geq 0$ : $\mathbb{E}(X) = \int_0^{+\infty} \mathbb{P}(X > t)\,dt$, et $\mathbb{E}(X) = \sum_{n \geq 1} \mathbb{P}(X \geq n)$ si $X$ est à valeurs dans $\mathbb{N}$.
-• L'espérance est **linéaire**, sans aucune hypothèse d'indépendance.
+        content: r`$X$ est **intégrable** si $\mathbb{E}(|X|) < +\infty$.
+
+:::theoreme Théorème de transfert
+Dès que $h(X)$ est positive ou intégrable, $\mathbb{E}(h(X))$ se calcule avec la seule loi de $X$ :
+$$\mathbb{E}(h(X)) = \sum_{x} h(x)\,\mathbb{P}(X = x) \qquad \text{ou} \qquad \mathbb{E}(h(X)) = \int_{\mathbb{R}} h(x) f(x)\,dx.$$
+:::
+
+:::propriete Espérance
+• Elle est **linéaire**, sans aucune hypothèse d'indépendance.
+• Pour $X \geq 0$ : $\mathbb{E}(X) = \int_0^{+\infty} \mathbb{P}(X > t)\,dt$. Si $X$ est à valeurs dans $\mathbb{N}$ : $\mathbb{E}(X) = \sum_{n \geq 1} \mathbb{P}(X \geq n)$.
 • Si $X$ et $Y$ sont intégrables et **indépendantes**, $XY$ est intégrable et $\mathbb{E}(XY) = \mathbb{E}(X)\mathbb{E}(Y)$.
-• Pour $X, Y$ de carré intégrable : $\operatorname{Cov}(X, Y) = \mathbb{E}(XY) - \mathbb{E}(X)\mathbb{E}(Y)$ et $\operatorname{Var}(X) = \operatorname{Cov}(X, X) \geq 0$. La covariance est bilinéaire symétrique, et
+:::
+
+:::definition Covariance et variance
+Pour $X, Y$ de carré intégrable : $\operatorname{Cov}(X, Y) = \mathbb{E}(XY) - \mathbb{E}(X)\mathbb{E}(Y)$ et $\operatorname{Var}(X) = \operatorname{Cov}(X, X) \geq 0$. La covariance est bilinéaire symétrique, et
 $$\operatorname{Var}(X_1 + \dots + X_n) = \sum_i \operatorname{Var}(X_i) + 2\sum_{i < j} \operatorname{Cov}(X_i, X_j).$$
-• Des variables indépendantes sont non corrélées. **Réciproque fausse** : $X$ uniforme sur $\{-1 ; 0 ; 1\}$ et $Y = X^2$.
-• Par l'inégalité de Cauchy-Schwarz, le coefficient de corrélation $\rho = \frac{\operatorname{Cov}(X, Y)}{\sigma_X \sigma_Y}$ (défini si $\sigma_X\sigma_Y \neq 0$) appartient à $[-1 ; 1]$, avec $|\rho| = 1$ si et seulement si $Y = aX + b$ presque sûrement ($a \neq 0$).
-**Matrice de covariance.** Pour $X = (X_1, \dots, X_d)$, $\Gamma = (\operatorname{Cov}(X_i, X_j))$ est symétrique positive, car $u^{\mathsf T}\Gamma u = \operatorname{Var}(\langle u, X \rangle)$. Elle est non inversible si et seulement si $X$ est presque sûrement dans un hyperplan affine.`
+:::
+
+Des variables indépendantes sont non corrélées : la variance de leur somme est la somme des variances.
+
+:::contre-exemple Non corrélées, mais pas indépendantes
+$X$ uniforme sur $\{-1 ; 0 ; 1\}$ et $Y = X^2$ : $\mathbb{E}(XY) = \mathbb{E}(X^3) = 0 = \mathbb{E}(X)\mathbb{E}(Y)$, donc $\operatorname{Cov}(X, Y) = 0$. Pourtant $\mathbb{P}(X = 0, Y = 1) = 0 \neq \frac13 \times \frac23$.
+:::
+
+:::exemple Des indicatrices bien choisies
+On distribue au hasard $n$ lettres dans leurs $n$ enveloppes. Chaque lettre est bien placée avec la probabilité $\frac1n$. Par linéarité, le nombre moyen de lettres bien placées vaut $1$, sans connaître la loi (premier développement).
+:::
+
+:::propriete Coefficient de corrélation
+$\rho = \dfrac{\operatorname{Cov}(X, Y)}{\sigma_X \sigma_Y}$, défini si $\sigma_X\sigma_Y \neq 0$, appartient à $[-1 ; 1]$ (inégalité de Cauchy-Schwarz). On a $|\rho| = 1$ si et seulement si $Y = aX + b$ presque sûrement, avec $a \neq 0$.
+:::
+
+:::propriete Matrice de covariance
+Pour $X = (X_1, \dots, X_d)$, $\Gamma = (\operatorname{Cov}(X_i, X_j))$ est symétrique positive, car $u^{\mathsf T}\Gamma u = \operatorname{Var}(\langle u, X \rangle)$. Elle est non inversible si et seulement si $X$ est presque sûrement dans un hyperplan affine.
+:::`
       },
       {
         title: '9. Fonctions génératrices',
-        content: r`Pour $X$ à valeurs dans $\mathbb{N}$, on pose $G_X(s) = \mathbb{E}(s^X) = \sum_{n \geq 0} \mathbb{P}(X = n)s^n$. La série converge normalement sur $\{|s| \leq 1\}$ : son rayon de convergence est au moins $1$, et $G_X$ est continue sur $[-1 ; 1]$, de classe $\mathcal{C}^\infty$ sur $]-1 ; 1[$, croissante et convexe sur $[0 ; 1]$.
-• **$G_X$ caractérise la loi** : $\mathbb{P}(X = n) = \frac{G_X^{(n)}(0)}{n!}$.
-• **Moments** : $X$ est intégrable si et seulement si $G_X$ est dérivable à gauche en $1$, et $\mathbb{E}(X) = G_X'(1)$. De même $\mathbb{E}(X(X-1)) = G_X''(1)$ dans $[0 ; +\infty]$, d'où, si $X$ est de carré intégrable, $\operatorname{Var}(X) = G_X''(1) + G_X'(1) - G_X'(1)^2$.
-• **Somme** : si $X$ et $Y$ sont indépendantes, $G_{X+Y} = G_XG_Y$. On retrouve $\mathcal{B}(n, p) * \mathcal{B}(m, p) = \mathcal{B}(n + m, p)$ et $\mathcal{P}(\lambda) * \mathcal{P}(\mu) = \mathcal{P}(\lambda + \mu)$, où $*$ désigne la loi de la somme de variables indépendantes.
+        content: r`:::definition Fonction génératrice
+Pour $X$ à valeurs dans $\mathbb{N}$, $G_X(s) = \mathbb{E}(s^X) = \displaystyle\sum_{n \geq 0} \mathbb{P}(X = n)s^n$.
+:::
+
+La série converge normalement sur $\{|s| \leq 1\}$ : son rayon de convergence est au moins $1$. $G_X$ est continue sur $[-1 ; 1]$, de classe $\mathcal{C}^\infty$ sur $]-1 ; 1[$, croissante et convexe sur $[0 ; 1]$.
+
+:::theoreme Ce que l'on lit sur $G_X$
+• **La loi** : $\mathbb{P}(X = n) = \frac{G_X^{(n)}(0)}{n!}$. Donc $G_X$ caractérise la loi.
+• **L'espérance** : $X$ est intégrable si et seulement si $G_X$ est dérivable à gauche en $1$, et $\mathbb{E}(X) = G_X'(1)$.
+• **La variance** : $\mathbb{E}(X(X-1)) = G_X''(1)$ dans $[0 ; +\infty]$. Si $X$ est de carré intégrable, $\operatorname{Var}(X) = G_X''(1) + G_X'(1) - G_X'(1)^2$.
+:::
+
+:::theoreme Sommes
+• **Somme** : si $X$ et $Y$ sont indépendantes, $G_{X+Y} = G_XG_Y$.
 • **Somme aléatoire** : si $N$, $X_1, X_2, \dots$ sont indépendantes, les $X_i$ de même loi, et $S = X_1 + \dots + X_N$, alors $G_S = G_N \circ G_X$. Si $N$ et $X$ sont intégrables, $\mathbb{E}(S) = \mathbb{E}(N)\mathbb{E}(X)$.
-• **Convergence en loi** : pour des variables à valeurs dans $\mathbb{N}$, $X_n$ converge en loi vers $X$ si et seulement si $G_{X_n}(s) \to G_X(s)$ pour tout $s \in [0 ; 1]$, ce qui équivaut à $\mathbb{P}(X_n = k) \to \mathbb{P}(X = k)$ pour tout $k \in \mathbb{N}$.`
+:::
+
+:::exemple Sommes de lois usuelles
+Pour $X$ et $Y$ indépendantes de lois $\mathcal{P}(\lambda)$ et $\mathcal{P}(\mu)$ : $G_{X+Y}(s) = e^{\lambda(s-1)}e^{\mu(s-1)} = e^{(\lambda + \mu)(s-1)}$, donc $X + Y$ suit $\mathcal{P}(\lambda + \mu)$. De même, des lois $\mathcal{B}(n, p)$ et $\mathcal{B}(m, p)$ donnent $\mathcal{B}(n + m, p)$, avec le **même** $p$.
+:::
+
+:::theoreme Convergence en loi
+Pour des variables à valeurs dans $\mathbb{N}$, $X_n$ converge en loi vers $X$ si et seulement si $G_{X_n}(s) \to G_X(s)$ pour tout $s \in [0 ; 1]$, ce qui équivaut à $\mathbb{P}(X_n = k) \to \mathbb{P}(X = k)$ pour tout $k \in \mathbb{N}$.
+:::
+
+:::question $N$ suit $\mathcal{P}(\lambda)$, et chacun des $N$ clients achète avec la probabilité $p$, indépendamment. Loi du nombre $S$ d'acheteurs ?
+$G_S(s) = G_N(1 - p + ps) = e^{\lambda(1 - p + ps - 1)} = e^{\lambda p(s - 1)}$ : $S$ suit la loi $\mathcal{P}(\lambda p)$.
+:::`
       },
       {
         title: '10. Fonctions caractéristiques',
         scope: 'externe',
-        content: r`Pour une variable réelle $X$, $\varphi_X(t) = \mathbb{E}(e^{itX})$ est définie sur $\mathbb{R}$ sans aucune hypothèse. Elle est uniformément continue, $\varphi_X(0) = 1$, $|\varphi_X| \leq 1$, $\varphi_X(-t) = \overline{\varphi_X(t)}$ et $\varphi_{aX+b}(t) = e^{itb}\varphi_X(at)$.
-• **Elle caractérise la loi.** Si $\varphi_X \in L^1(\mathbb{R})$, alors $X$ admet la densité continue $f(x) = \frac{1}{2\pi}\int_{\mathbb{R}} e^{-itx}\varphi_X(t)\,dt$.
-• **Moments** : si $\mathbb{E}(|X|^k) < +\infty$, alors $\varphi_X$ est de classe $\mathcal{C}^k$ et $\varphi_X^{(j)}(0) = i^j\,\mathbb{E}(X^j)$ pour $j \leq k$. Réciproquement, si $\varphi_X$ est $2k$ fois dérivable en $0$, alors $\mathbb{E}(X^{2k}) < +\infty$.
-• **Indépendance** : si $X$ et $Y$ sont indépendantes, $\varphi_{X+Y} = \varphi_X\varphi_Y$ (réciproque fausse). Le critère exact porte sur le couple : $X$ et $Y$ sont indépendantes si et seulement si $\mathbb{E}(e^{i(sX + tY)}) = \varphi_X(s)\varphi_Y(t)$ pour tous $s, t$.
+        content: r`:::definition Fonction caractéristique
+Pour une variable réelle $X$, $\varphi_X(t) = \mathbb{E}(e^{itX})$ est définie sur $\mathbb{R}$ sans aucune hypothèse.
+:::
+
+:::propriete Premières propriétés
+$\varphi_X$ est uniformément continue, $\varphi_X(0) = 1$, $|\varphi_X| \leq 1$, $\varphi_X(-t) = \overline{\varphi_X(t)}$ et $\varphi_{aX+b}(t) = e^{itb}\varphi_X(at)$.
+:::
+
+:::theoreme Caractérisation et inversion
+$\varphi_X$ **caractérise la loi** de $X$. Si $\varphi_X \in L^1(\mathbb{R})$, alors $X$ admet la densité continue $f(x) = \displaystyle\frac{1}{2\pi}\int_{\mathbb{R}} e^{-itx}\varphi_X(t)\,dt$.
+:::
+
+:::theoreme Moments
+Si $\mathbb{E}(|X|^k) < +\infty$, alors $\varphi_X$ est de classe $\mathcal{C}^k$ et $\varphi_X^{(j)}(0) = i^j\,\mathbb{E}(X^j)$ pour $j \leq k$. Réciproquement, si $\varphi_X$ est $2k$ fois dérivable en $0$, alors $\mathbb{E}(X^{2k}) < +\infty$.
+:::
+
+:::theoreme Indépendance
+Si $X$ et $Y$ sont indépendantes, $\varphi_{X+Y} = \varphi_X\varphi_Y$. Le critère exact porte sur le couple : $X$ et $Y$ sont indépendantes si et seulement si $\mathbb{E}(e^{i(sX + tY)}) = \varphi_X(s)\varphi_Y(t)$ pour tous $s, t$.
+:::
+
+:::contre-exemple $\varphi_{X+Y} = \varphi_X\varphi_Y$ n'entraîne pas l'indépendance
+Soit $X$ de loi de Cauchy et $Y = X$. Alors $\varphi_{X+Y}(t) = \varphi_X(2t) = e^{-2|t|} = \varphi_X(t)\varphi_Y(t)$, et pourtant $Y$ est égale à $X$.
+:::
 
 | Loi | $\varphi(t)$ |
-| --- | --- |
+|:---|:---|
 | $\mathcal{B}(n, p)$ | $(1 - p + pe^{it})^n$ |
 | $\mathcal{P}(\lambda)$ | $\exp(\lambda(e^{it} - 1))$ |
 | Uniforme sur $[-a ; a]$ | $\frac{\sin(at)}{at}$ |
@@ -140,12 +353,16 @@ $$\operatorname{Var}(X_1 + \dots + X_n) = \sum_i \operatorname{Var}(X_i) + 2\sum
 | $\mathcal{N}(m, \sigma^2)$ | $\exp\big(imt - \frac{\sigma^2t^2}{2}\big)$ |
 | Cauchy | $e^{-\lvert t \rvert}$ |
 
-**Conséquence.** Si $X \sim \mathcal{N}(m, \sigma^2)$ et $Y \sim \mathcal{N}(m', \sigma'^2)$ sont indépendantes, alors $X + Y \sim \mathcal{N}(m + m', \sigma^2 + \sigma'^2)$. L'indépendance est nécessaire dans cet énoncé : voir le chapitre de modélisation sur les vecteurs gaussiens.`
+:::exemple Somme de variables normales indépendantes
+Si $X \sim \mathcal{N}(m, \sigma^2)$ et $Y \sim \mathcal{N}(m', \sigma'^2)$ sont indépendantes, le produit des fonctions caractéristiques donne $X + Y \sim \mathcal{N}(m + m', \sigma^2 + \sigma'^2)$.
+:::
+
+L'indépendance est nécessaire dans cet énoncé : voir le chapitre de modélisation sur les vecteurs gaussiens.`
       }
     ],
     methods: [
       {
-        title: 'Déterminer une loi avec une fonction muette',
+        title: 'Méthode : Déterminer une loi avec une fonction muette',
         example: r`$X$ et $Y$ sont indépendantes, de loi $\mathcal{E}(\lambda)$. Loi du couple $\Big(X + Y, \dfrac{X}{X + Y}\Big)$ ?`,
         steps: [
           r`**1. Écrire le transfert.** Pour $h$ continue bornée sur $\mathbb{R}^2$, en notant $S = X + Y$ et $R = \frac{X}{X+Y}$ (défini presque sûrement) :
@@ -157,7 +374,7 @@ $$\mathbb{E}(h(S, R)) = \iint_{(\mathbb{R}_+^*)^2} h\Big(x + y, \frac{x}{x+y}\Bi
         ]
       },
       {
-        title: 'Trouver une fonction génératrice en conditionnant',
+        title: 'Méthode : Trouver une fonction génératrice en conditionnant',
         example: r`On lance une pièce équilibrée. $T$ est le numéro du lancer où apparaissent pour la première fois deux piles consécutifs. Espérance et variance de $T$ ?`,
         steps: [
           r`**1. Système complet d'événements** selon les premiers lancers : $F$ (probabilité $\frac{1}{2}$), $PF$ (probabilité $\frac{1}{4}$), $PP$ (probabilité $\frac{1}{4}$). Après $F$ ou $PF$, tout recommence, indépendamment du début.`,
@@ -170,7 +387,7 @@ $$G(s) = \frac{s^2}{4 - 2s - s^2}.$$`,
         ]
       },
       {
-        title: 'Encadrer une limite supérieure avec les deux lemmes de Borel-Cantelli',
+        title: 'Méthode : Encadrer une limite supérieure avec les deux lemmes de Borel-Cantelli',
         example: r`$(X_n)_{n \geq 1}$ est une suite de variables indépendantes de loi $\mathcal{E}(1)$. Montrer que $\limsup \dfrac{X_n}{\ln n} = 1$ presque sûrement.`,
         steps: [
           r`**1. Calculer la probabilité au bon seuil.** Pour $a > 0$ et $n \geq 2$, $\mathbb{P}(X_n \geq a \ln n) = e^{-a\ln n} = n^{-a}$.`,
@@ -189,17 +406,21 @@ $$G(s) = \frac{s^2}{4 - 2s - s^2}.$$`,
 1. Pour $0 \leq k \leq n$, $\mathbb{P}(X_n = k) = \displaystyle\frac{1}{k!}\sum_{j=0}^{n-k} \frac{(-1)^j}{j!}$.
 2. Pour $r \geq 1$, $\mathbb{E}\big(X_n(X_n - 1)\cdots(X_n - r + 1)\big)$ vaut $1$ si $r \leq n$, et $0$ sinon. En particulier $\mathbb{E}(X_n) = 1$, et $\operatorname{Var}(X_n) = 1$ si $n \geq 2$.
 3. $\displaystyle\sum_{k=0}^{+\infty} \Big|\mathbb{P}(X_n = k) - \frac{e^{-1}}{k!}\Big| \leq \frac{2^{n+1}}{(n+1)!}$. En particulier $X_n$ converge en loi vers la loi de Poisson de paramètre $1$.`,
-        proof: r`**Étape 1 : dérangements.** Notons $d_m$ le nombre de permutations sans point fixe d'un ensemble à $m$ éléments, avec $d_0 = 1$. Pour $m \geq 1$ et $1 \leq i \leq m$, soit $F_i$ l'ensemble des permutations de $\{1, \dots, m\}$ qui fixent $i$. Pour $I \subset \{1, \dots, m\}$ de cardinal $j$, les permutations qui fixent chaque élément de $I$ s'identifient aux permutations du complémentaire de $I$, donc $\operatorname{card} \bigcap_{i \in I} F_i = (m - j)!$. La formule du crible donne
+        proof: r`:::idee
+On compte d'abord les permutations sans point fixe avec la formule du crible. Une permutation à $k$ points fixes s'obtient en choisissant ces points, puis un dérangement des autres. La loi de Poisson apparaît car $\frac{d_m}{m!}$ est une somme partielle de la série de $e^{-1}$.
+:::
+
+**Étape 1 : dérangements.** Notons $d_m$ le nombre de permutations sans point fixe d'un ensemble à $m$ éléments, avec $d_0 = 1$. Pour $m \geq 1$ et $1 \leq i \leq m$, soit $F_i$ l'ensemble des permutations de $\{1, \dots, m\}$ qui fixent $i$. Pour $I \subset \{1, \dots, m\}$ de cardinal $j$, les permutations qui fixent chaque élément de $I$ s'identifient aux permutations du complémentaire de $I$, donc $\operatorname{card} \bigcap_{i \in I} F_i = (m - j)!$. La formule du crible donne
 $$d_m = m! - \operatorname{card}\Big(\bigcup_{i=1}^m F_i\Big) = \sum_{j=0}^m (-1)^j \binom{m}{j}(m-j)! = m!\sum_{j=0}^m \frac{(-1)^j}{j!},$$
 formule encore vraie pour $m = 0$.
 
-**Étape 2 : loi de $X_n$.** Une permutation ayant exactement $k$ points fixes est déterminée par l'ensemble $I$ de ses points fixes ($\binom{n}{k}$ choix) et par la permutation induite sur le complémentaire, sans point fixe ($d_{n-k}$ choix). Donc
+**Étape 2 : loi de $X_n$ (point 1).** Une permutation ayant exactement $k$ points fixes est déterminée par l'ensemble $I$ de ses points fixes ($\binom{n}{k}$ choix) et par la permutation induite sur le complémentaire, sans point fixe ($d_{n-k}$ choix). Donc
 $$\mathbb{P}(X_n = k) = \frac{1}{n!}\binom{n}{k}d_{n-k} = \frac{d_{n-k}}{k!\,(n-k)!} = \frac{1}{k!}\sum_{j=0}^{n-k}\frac{(-1)^j}{j!}.$$
 
-**Étape 3 : moments factoriels.** L'entier $X_n(X_n-1)\cdots(X_n-r+1)$ est le nombre de $r$-uplets $(i_1, \dots, i_r)$ d'éléments **distincts** fixés par $\sigma$ : c'est la somme, sur tous les $r$-uplets d'éléments distincts de $\{1, \dots, n\}$, des indicatrices $\mathbf{1}_{\sigma(i_1) = i_1, \dots, \sigma(i_r) = i_r}$. Si $r > n$, il n'y a aucun tel uplet, et la somme est nulle. Si $r \leq n$, il y a $\frac{n!}{(n-r)!}$ uplets, et chaque indicatrice a pour espérance $\frac{(n-r)!}{n!}$. Par linéarité de l'espérance, le résultat vaut $1$.
+**Étape 3 : moments factoriels (point 2).** L'entier $X_n(X_n-1)\cdots(X_n-r+1)$ est le nombre de $r$-uplets $(i_1, \dots, i_r)$ d'éléments **distincts** fixés par $\sigma$ : c'est la somme, sur tous les $r$-uplets d'éléments distincts de $\{1, \dots, n\}$, des indicatrices $\mathbf{1}_{\sigma(i_1) = i_1, \dots, \sigma(i_r) = i_r}$. Si $r > n$, il n'y a aucun tel uplet, et la somme est nulle. Si $r \leq n$, il y a $\frac{n!}{(n-r)!}$ uplets, et chaque indicatrice a pour espérance $\frac{(n-r)!}{n!}$. Par linéarité de l'espérance, le résultat vaut $1$.
 Avec $r = 1$ : $\mathbb{E}(X_n) = 1$. Avec $r = 2 \leq n$ : $\mathbb{E}(X_n^2) = \mathbb{E}(X_n(X_n-1)) + \mathbb{E}(X_n) = 2$, donc $\operatorname{Var}(X_n) = 1$.
 
-**Étape 4 : distance à la loi de Poisson.** Soit $0 \leq k \leq n$. Comme $e^{-1} = \sum_{j \geq 0}\frac{(-1)^j}{j!}$,
+**Étape 4 : distance à la loi de Poisson (point 3).** Soit $0 \leq k \leq n$. Comme $e^{-1} = \sum_{j \geq 0}\frac{(-1)^j}{j!}$,
 $$\Big|\mathbb{P}(X_n = k) - \frac{e^{-1}}{k!}\Big| = \frac{1}{k!}\Big|\sum_{j \geq n-k+1}\frac{(-1)^j}{j!}\Big| \leq \frac{1}{k!\,(n-k+1)!},$$
 car le reste d'une série alternée dont le terme général décroît en valeur absolue vers $0$ est majoré par son premier terme (ici les indices sont au moins $1$, et $j \mapsto \frac{1}{j!}$ décroît). En sommant,
 $$\sum_{k=0}^n \frac{1}{k!\,(n+1-k)!} = \frac{1}{(n+1)!}\sum_{k=0}^n\binom{n+1}{k} = \frac{2^{n+1}-1}{(n+1)!}.$$
@@ -218,7 +439,11 @@ puisque $(n+1+i)! \geq (n+1)!\,i!$. L'addition des deux majorations donne le ré
         statement: r`Soit $\mu$ une loi sur $\mathbb{N}$ telle que $\mu(\{1\}) < 1$, de fonction génératrice $G$ et d'espérance $m \in [0 ; +\infty]$. Soit $(\xi_{n,i})_{n \geq 0, i \geq 1}$ des variables indépendantes de loi $\mu$. On pose $Z_0 = 1$ et $Z_{n+1} = \displaystyle\sum_{i=1}^{Z_n}\xi_{n,i}$ (somme nulle si $Z_n = 0$). Soit $q = \mathbb{P}(\exists n,\ Z_n = 0)$ la probabilité d'extinction.
 1. La fonction génératrice de $Z_n$ est la $n$-ième itérée de $G$, et $q$ est le **plus petit point fixe** de $G$ dans $[0 ; 1]$.
 2. $q = 1$ si et seulement si $m \leq 1$.`,
-        proof: r`**Étape 1 : itération.** Notons $G_n$ la fonction génératrice de $Z_n$ : $G_0(s) = s$. La variable $Z_n$ ne dépend que des $\xi_{k,i}$ avec $k < n$ : elle est indépendante de la famille $(\xi_{n,i})_{i \geq 1}$. Pour $s \in [0 ; 1]$, en décomposant selon la valeur de $Z_n$,
+        proof: r`:::idee
+La probabilité d'être éteint à la génération $n$ est la $n$-ième itérée de $G$ en $0$. On étudie donc une suite récurrente $q_{n+1} = G(q_n)$, avec $G$ croissante et convexe : sa limite est le premier point où la courbe de $G$ coupe la bissectrice.
+:::
+
+**Étape 1 : itération.** Notons $G_n$ la fonction génératrice de $Z_n$ : $G_0(s) = s$. La variable $Z_n$ ne dépend que des $\xi_{k,i}$ avec $k < n$ : elle est indépendante de la famille $(\xi_{n,i})_{i \geq 1}$. Pour $s \in [0 ; 1]$, en décomposant selon la valeur de $Z_n$,
 $$G_{n+1}(s) = \sum_{k \geq 0}\mathbb{E}\big(\mathbf{1}_{Z_n = k}\,s^{\xi_{n,1} + \dots + \xi_{n,k}}\big) = \sum_{k \geq 0}\mathbb{P}(Z_n = k)\,G(s)^k = G_n(G(s)).$$
 Par récurrence, $G_n = G \circ \dots \circ G$ ($n$ fois), donc aussi $G_{n+1} = G \circ G_n$.
 
@@ -234,9 +459,11 @@ Par récurrence, $G_n = G \circ \dots \circ G$ ($n$ fois), donc aussi $G_{n+1} =
 • Si $m \leq 1$ : pour $s < 1$, $G'(s) < m \leq 1$, donc $H' < 0$ sur $[0 ; 1[$. Ainsi $H$ est strictement décroissante sur $[0 ; 1]$, donc $H > H(1) = 0$ sur $[0 ; 1[$. Le seul point fixe est $1$ : $q = 1$.
 • Si $m > 1$ : il existe $\delta > 0$ tel que $G' > 1$ sur $]1 - \delta ; 1[$. Donc $H$ est strictement croissante sur $[1 - \delta ; 1]$ et $H(1 - \delta) < H(1) = 0$. Or $H(0) = G(0) \geq 0$. Le théorème des valeurs intermédiaires donne un point fixe dans $[0 ; 1 - \delta]$, donc $q < 1$. $\blacksquare$
 
-**Exemple.** Si chaque individu a $0$, $1$ ou $2$ descendants avec probabilités $\frac{1}{4}, \frac{1}{4}, \frac{1}{2}$, alors $m = \frac{5}{4} > 1$, et $G(s) = s$ équivaut à $2s^2 - 3s + 1 = 0$, de racines $\frac{1}{2}$ et $1$ : $q = \frac{1}{2}$. Une population en croissance moyenne exponentielle s'éteint donc une fois sur deux.`,
+**Exemple.** Si chaque individu a $0$, $1$ ou $2$ descendants avec probabilités $\frac{1}{4}, \frac{1}{4}, \frac{1}{2}$, alors $m = \frac{5}{4} > 1$, et $G(s) = s$ équivaut à $2s^2 - 3s + 1 = 0$, de racines $\frac{1}{2}$ et $1$ : $q = \frac{1}{2}$. Une population en croissance moyenne exponentielle s'éteint donc une fois sur deux.
+
+<svg class="geo-svg-figure" viewBox="0 0 350 285" width="350" height="285" style="width:100%; max-width:350px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Courbe convexe de G(s) = 1/4 + s/4 + s²/2 et première bissectrice sur [0 ; 1]. Elles se coupent en q = 1/2 et en 1. La suite q₀ = 0, qₙ₊₁ = G(qₙ) monte en escalier vers 1/2." xmlns="http://www.w3.org/2000/svg"><line x1="40" y1="255" x2="288.4" y2="255" stroke="var(--text-muted, #64748b)" stroke-width="1.2"/><line x1="40" y1="255" x2="40" y2="11.2" stroke="var(--text-muted, #64748b)" stroke-width="1.2"/><line x1="40" y1="255" x2="270" y2="25" stroke="var(--text-muted, #64748b)" stroke-width="1.5"/><line x1="270" y1="255" x2="270" y2="25" stroke="var(--text-muted, #64748b)" stroke-width="1" stroke-dasharray="5 4"/><line x1="40" y1="25" x2="270" y2="25" stroke="var(--text-muted, #64748b)" stroke-width="1" stroke-dasharray="5 4"/><path d="M40,197.5 L43.8,196.5 L47.7,195.5 L51.5,194.3 L55.3,193.2 L59.2,191.9 L63,190.6 L66.8,189.2 L70.7,187.8 L74.5,186.3 L78.3,184.7 L82.2,183.1 L86,181.4 L89.8,179.6 L93.7,177.8 L97.5,175.9 L101.3,174 L105.2,172 L109,169.9 L112.8,167.8 L116.7,165.6 L120.5,163.3 L124.3,161 L128.2,158.6 L132,156.1 L135.8,153.6 L139.7,151 L143.5,148.3 L147.3,145.6 L151.2,142.8 L155,140 L158.8,137.1 L162.7,134.1 L166.5,131.1 L170.3,128 L174.2,124.8 L178,121.6 L181.8,118.3 L185.7,115 L189.5,111.5 L193.3,108.1 L197.2,104.5 L201,100.9 L204.8,97.2 L208.7,93.5 L212.5,89.7 L216.3,85.8 L220.2,81.9 L224,77.9 L227.8,73.8 L231.7,69.7 L235.5,65.5 L239.3,61.3 L243.2,57 L247,52.6 L250.8,48.2 L254.7,43.7 L258.5,39.1 L262.3,34.5 L266.2,29.8 L270,25" fill="none" stroke="var(--fig-bleu, #2563eb)" stroke-width="2.4" stroke-linejoin="round"/><path d="M40,255 L40,197.5 L97.5,197.5 L97.5,175.9 L119.1,175.9 L119.1,164.1 L130.9,164.1 L130.9,156.8 L138.2,156.8 L138.2,152 L143,152 L143,148.7 L146.3,148.7" fill="none" stroke="var(--fig-orange, #b45309)" stroke-width="1.6" stroke-linejoin="round"/><line x1="155" y1="140" x2="155" y2="255" stroke="var(--fig-rouge, #dc2626)" stroke-width="1.4" stroke-dasharray="5 4"/><circle cx="155" cy="140" r="4.5" fill="var(--fig-rouge, #dc2626)"/><circle cx="270" cy="25" r="4.5" fill="var(--text-main, #0f172a)"/><text x="155" y="274" font-family="system-ui, sans-serif" font-size="14" fill="var(--fig-rouge, #dc2626)" text-anchor="middle">q = 1/2</text><text x="270" y="274" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">1</text><text x="26" y="30" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)">1</text><text x="24" y="272" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)">0</text><text x="10" y="202.5" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)">1/4</text><text x="278" y="57.2" font-family="system-ui, sans-serif" font-size="14" fill="var(--fig-bleu, #2563eb)">y = G(s)</text><text x="278" y="20.4" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-muted, #64748b)">y = s</text></svg>`,
         tips: [
-          r`Faire un dessin : la courbe de $G$, convexe, et la première bissectrice. La suite $(q_n)$ se lit en escalier.`,
+          r`Faire au tableau le dessin donné à la fin de la preuve : la courbe de $G$, convexe, et la première bissectrice. La suite $(q_n)$ se lit en escalier.`,
           r`Ne pas oublier l'hypothèse $\mu(\{1\}) < 1$ : si chaque individu a exactement un descendant, $m = 1$ et pourtant $q = 0$.`,
           r`Question probable : l'espérance $\mathbb{E}(Z_n) = m^n$. Pour $m < 1$, l'inégalité de Markov donne directement $\mathbb{P}(Z_n \geq 1) \leq m^n \to 0$.`
         ]
@@ -248,7 +475,11 @@ Par récurrence, $G_n = G \circ \dots \circ G$ ($n$ fois), donc aussi $G_{n+1} =
 1. Les événements $(A_n)_{n \geq 1}$ sont indépendants, et $\mathbb{P}(A_n) = \frac{1}{n}$.
 2. Presque sûrement, il y a une infinité de records ; mais, presque sûrement, il n'arrive qu'un nombre fini de fois que les rangs $n$ et $n + 1$ soient tous deux des records.
 3. $\dfrac{R_n}{\ln n} \to 1$ en probabilité.`,
-        proof: r`**Étape 1 : pas d'ex æquo.** Pour $i \neq j$, les variables $X_i$ et $X_j$ sont indépendantes et $\mathbb{P}(X_j = x) = 0$ pour tout réel $x$, car la fonction de répartition est continue. Par le théorème de Fubini, $\mathbb{P}(X_i = X_j) = \int \mathbb{P}(X_j = x)\,d\mathbb{P}_{X_i}(x) = 0$. (Pour une loi à densité, c'est l'intégrale d'une densité sur la diagonale, d'aire nulle.) Hors d'un événement négligeable, les $X_i$ sont donc deux à deux distincts.
+        proof: r`:::idee
+Seul l'ordre des variables compte, et cet ordre est une permutation uniforme. On la code par les rangs relatifs successifs, qui sont indépendants. Les indicatrices de records sont donc indépendantes, et les outils classiques s'appliquent.
+:::
+
+**Étape 1 : pas d'ex æquo.** Pour $i \neq j$, les variables $X_i$ et $X_j$ sont indépendantes et $\mathbb{P}(X_j = x) = 0$ pour tout réel $x$, car la fonction de répartition est continue. Par le théorème de Fubini, $\mathbb{P}(X_i = X_j) = \int \mathbb{P}(X_j = x)\,d\mathbb{P}_{X_i}(x) = 0$. (Pour une loi à densité, c'est l'intégrale d'une densité sur la diagonale, d'aire nulle.) Hors d'un événement négligeable, les $X_i$ sont donc deux à deux distincts.
 
 **Étape 2 : l'ordre est uniforme.** Fixons $n$. Presque sûrement, il existe une unique permutation $\sigma \in \mathfrak{S}_n$ telle que $\sigma(i)$ soit le rang de $X_i$ dans l'ordre croissant. Pour $\tau \in \mathfrak{S}_n$, le vecteur $(X_{\tau(1)}, \dots, X_{\tau(n)})$ a la même loi que $(X_1, \dots, X_n)$, puisque les variables sont indépendantes et de même loi ; sa permutation des rangs est $\sigma \circ \tau$. Donc $\sigma \circ \tau$ et $\sigma$ ont même loi, d'où $\mathbb{P}(\sigma = \tau^{-1}) = \mathbb{P}(\sigma \circ \tau = \mathrm{id}) = \mathbb{P}(\sigma = \mathrm{id})$ : $\sigma$ suit la loi uniforme sur $\mathfrak{S}_n$.
 
@@ -256,9 +487,9 @@ Par récurrence, $G_n = G \circ \dots \circ G$ ($n$ fois), donc aussi $G_{n+1} =
 $$\Phi : \mathfrak{S}_n \to \{1\} \times \{1, 2\} \times \dots \times \{1, \dots, n\}, \qquad \sigma \mapsto (\rho_1, \dots, \rho_n)$$
 est injective : $\rho_n$ détermine $\sigma(n) = n + 1 - \rho_n$ ; puis, connaissant $\sigma(n), \dots, \sigma(k+1)$, on connaît l'ensemble $\{\sigma(1), \dots, \sigma(k)\}$, et $\sigma(k)$ est le $\rho_k$-ième plus grand élément de cet ensemble. Les deux ensembles ont pour cardinal $n!$ : $\Phi$ est bijective. L'image de la loi uniforme est la loi uniforme sur le produit, donc $\rho_1, \dots, \rho_n$ sont **indépendantes**, $\rho_k$ étant uniforme sur $\{1, \dots, k\}$. Or $X_k$ est un record si et seulement si $\rho_k = 1$. Les événements $A_1, \dots, A_n$ sont donc indépendants et $\mathbb{P}(A_k) = \frac{1}{k}$. Comme $n$ est quelconque, toute sous-famille finie de $(A_k)_{k \geq 1}$ est indépendante.
 
-**Étape 4 : lemmes de Borel-Cantelli.** Les $A_n$ sont indépendants et $\sum \frac{1}{n} = +\infty$ : par le second lemme, presque sûrement une infinité de $A_n$ se réalise. En revanche $\mathbb{P}(A_n \cap A_{n+1}) = \frac{1}{n(n+1)}$ est le terme général d'une série convergente : par le premier lemme, presque sûrement, seul un nombre fini de ces événements se réalise.
+**Étape 4 : lemmes de Borel-Cantelli (point 2).** Les $A_n$ sont indépendants et $\sum \frac{1}{n} = +\infty$ : par le second lemme, presque sûrement une infinité de $A_n$ se réalise. En revanche $\mathbb{P}(A_n \cap A_{n+1}) = \frac{1}{n(n+1)}$ est le terme général d'une série convergente : par le premier lemme, presque sûrement, seul un nombre fini de ces événements se réalise.
 
-**Étape 5 : comportement de $R_n$.** On a $R_n = \sum_{k=1}^n \mathbf{1}_{A_k}$, donc $\mathbb{E}(R_n) = H_n = \sum_{k=1}^n \frac{1}{k}$ et, par indépendance,
+**Étape 5 : comportement de $R_n$ (point 3).** On a $R_n = \sum_{k=1}^n \mathbf{1}_{A_k}$, donc $\mathbb{E}(R_n) = H_n = \sum_{k=1}^n \frac{1}{k}$ et, par indépendance,
 $$\operatorname{Var}(R_n) = \sum_{k=1}^n \frac{1}{k}\Big(1 - \frac{1}{k}\Big) \leq H_n.$$
 L'inégalité de Bienaymé-Tchebychev donne, pour $\varepsilon > 0$,
 $$\mathbb{P}\Big(\Big|\frac{R_n}{H_n} - 1\Big| \geq \varepsilon\Big) \leq \frac{\operatorname{Var}(R_n)}{\varepsilon^2H_n^2} \leq \frac{1}{\varepsilon^2H_n} \to 0.$$
@@ -276,27 +507,69 @@ Donc $\frac{R_n}{H_n} \to 1$ en probabilité, et $H_n \sim \ln n$ : comme $\frac
         statement: r`1. Si deux variables aléatoires réelles $X$ et $Y$ ont la même fonction caractéristique, alors elles ont la même loi.
 2. Si $\varphi_X \in L^1(\mathbb{R})$, alors $X$ admet pour densité $f(x) = \displaystyle\frac{1}{2\pi}\int_{\mathbb{R}}e^{-itx}\varphi_X(t)\,dt$.
 3. Application : la moyenne $\frac{1}{n}(X_1 + \dots + X_n)$ de $n$ variables indépendantes de loi de Cauchy suit la loi de Cauchy.`,
-        proof: r`**Étape 1 : régularisation gaussienne.** Pour $\sigma > 0$, soit $g_\sigma(y) = \frac{1}{\sigma\sqrt{2\pi}}e^{-y^2/(2\sigma^2)}$. On connaît la transformée de Fourier d'une gaussienne : $\int_{\mathbb{R}} e^{ity}g_\tau(y)\,dy = e^{-\tau^2t^2/2}$. Avec $\tau = \frac{1}{\sigma}$, en échangeant les rôles des variables, on obtient
+        proof: r`:::idee
+On ajoute à $X$ un petit bruit gaussien indépendant : $X + \sigma Z$ a une densité qui s'exprime avec $\varphi_X$ seule. Quand $\sigma \to 0$, on retrouve la loi de $X$, qui ne dépend donc que de $\varphi_X$.
+:::
+
+**Étape 1 : régularisation gaussienne.** Pour $\sigma > 0$, soit $g_\sigma(y) = \frac{1}{\sigma\sqrt{2\pi}}e^{-y^2/(2\sigma^2)}$. On connaît la transformée de Fourier d'une gaussienne : $\int_{\mathbb{R}} e^{ity}g_\tau(y)\,dy = e^{-\tau^2t^2/2}$. Avec $\tau = \frac{1}{\sigma}$, en échangeant les rôles des variables, on obtient
 $$g_\sigma(y) = \frac{1}{\sigma\sqrt{2\pi}}\int_{\mathbb{R}}e^{-ity}\,\frac{\sigma}{\sqrt{2\pi}}e^{-\sigma^2t^2/2}\,dt = \frac{1}{2\pi}\int_{\mathbb{R}}e^{-ity}e^{-\sigma^2t^2/2}\,dt.$$
 Soit $Z$ une variable de loi $\mathcal{N}(0, 1)$ indépendante de $X$ (quitte à changer d'espace probabilisé, ce qui ne change pas la loi de $X$). Pour $h$ borélienne positive, Fubini-Tonelli donne $\mathbb{E}(h(X + \sigma Z)) = \mathbb{E}\big(\int h(X + z)g_\sigma(z)\,dz\big) = \int h(x)\,\mathbb{E}(g_\sigma(x - X))\,dx$. Donc $X + \sigma Z$ a pour densité
 $$f_\sigma(x) = \mathbb{E}(g_\sigma(x - X)) = \mathbb{E}\Big(\frac{1}{2\pi}\int_{\mathbb{R}}e^{-it(x-X)}e^{-\sigma^2t^2/2}\,dt\Big) = \frac{1}{2\pi}\int_{\mathbb{R}}e^{-itx}\varphi_X(t)e^{-\sigma^2t^2/2}\,dt. \quad (1)$$
 Le théorème de Fubini s'applique, car $|e^{-it(x-X)}e^{-\sigma^2t^2/2}| = e^{-\sigma^2t^2/2}$ est intégrable pour $\mathbb{P} \otimes dt$.
 
-**Étape 2 : unicité.** D'après $(1)$, $f_\sigma$ ne dépend que de $\varphi_X$. Soit $h$ continue bornée sur $\mathbb{R}$. Quand $\sigma \to 0$, $h(X + \sigma Z) \to h(X)$ en tout point, et $|h(X + \sigma Z)| \leq \|h\|_\infty$. Par convergence dominée,
+**Étape 2 : unicité (point 1).** D'après $(1)$, $f_\sigma$ ne dépend que de $\varphi_X$. Soit $h$ continue bornée sur $\mathbb{R}$. Quand $\sigma \to 0$, $h(X + \sigma Z) \to h(X)$ en tout point, et $|h(X + \sigma Z)| \leq \|h\|_\infty$. Par convergence dominée,
 $$\mathbb{E}(h(X)) = \lim_{\sigma \to 0}\mathbb{E}(h(X + \sigma Z)) = \lim_{\sigma \to 0}\int_{\mathbb{R}}h(x)f_\sigma(x)\,dx.$$
 Le membre de droite ne dépend que de $\varphi_X$. Donc si $\varphi_X = \varphi_Y$, alors $\mathbb{E}(h(X)) = \mathbb{E}(h(Y))$ pour toute $h$ continue bornée. En approchant l'indicatrice de $]-\infty ; a]$ par les fonctions continues $h_k$ égales à $1$ sur $]-\infty ; a]$, à $0$ sur $[a + \frac{1}{k} ; +\infty[$ et affines entre les deux, la convergence dominée donne $F_X(a) = F_Y(a)$ : $X$ et $Y$ ont même loi.
 
-**Étape 3 : densité.** Supposons $\varphi_X \in L^1$. Par convergence dominée (domination par $|\varphi_X|$), $f_\sigma(x) \to f(x)$ pour tout $x$ quand $\sigma \to 0$. Donc $f$ est réelle et positive ; elle est continue, toujours par convergence dominée. De plus $|f_\sigma| \leq \frac{1}{2\pi}\|\varphi_X\|_1$. Soit $h$ continue à **support compact** : la fonction $\frac{1}{2\pi}\|\varphi_X\|_1|h|$ est intégrable et domine $hf_\sigma$, donc
+**Étape 3 : densité (point 2).** Supposons $\varphi_X \in L^1$. Par convergence dominée (domination par $|\varphi_X|$), $f_\sigma(x) \to f(x)$ pour tout $x$ quand $\sigma \to 0$. Donc $f$ est réelle et positive ; elle est continue, toujours par convergence dominée. De plus $|f_\sigma| \leq \frac{1}{2\pi}\|\varphi_X\|_1$. Soit $h$ continue à **support compact** : la fonction $\frac{1}{2\pi}\|\varphi_X\|_1|h|$ est intégrable et domine $hf_\sigma$, donc
 $$\mathbb{E}(h(X)) = \lim_{\sigma \to 0}\int_{\mathbb{R}}hf_\sigma = \int_{\mathbb{R}}hf.$$
 Soit $a < b$. On applique cette égalité à une suite croissante de fonctions continues à support compact, à valeurs dans $[0 ; 1]$, qui converge simplement vers $\mathbf{1}_{]a ; b[}$. Par convergence monotone, $\mathbb{P}(a < X < b) = \int_a^b f$. En faisant tendre $a$ vers $-\infty$ et $b$ vers $+\infty$, on voit que $\int_{\mathbb{R}}f = 1$. La mesure de densité $f$ est donc une probabilité, qui coïncide avec la loi de $X$ sur les intervalles ouverts : $f$ est une densité de $X$.
 
-**Étape 4 : loi de Cauchy.** Soit $W$ de densité $\frac{1}{2}e^{-|x|}$. Un calcul direct donne
+**Étape 4 : loi de Cauchy (point 3).** Soit $W$ de densité $\frac{1}{2}e^{-|x|}$. Un calcul direct donne
 $$\varphi_W(t) = \int_0^{+\infty}\cos(tx)e^{-x}\,dx = \operatorname{Re}\frac{1}{1 - it} = \frac{1}{1 + t^2},$$
 intégrable. L'étape 3 et la continuité des deux membres donnent, pour tout $x$, $\frac{1}{2}e^{-|x|} = \frac{1}{2\pi}\int_{\mathbb{R}}\frac{e^{-itx}}{1 + t^2}\,dt$, c'est-à-dire $\int_{\mathbb{R}}e^{-itx}\frac{dt}{\pi(1+t^2)} = e^{-|x|}$. Une variable de Cauchy a donc pour fonction caractéristique $t \mapsto e^{-|t|}$. Si $X_1, \dots, X_n$ sont indépendantes de loi de Cauchy, la fonction caractéristique de leur moyenne est $\big(e^{-|t|/n}\big)^n = e^{-|t|}$, et on conclut par l'étape 2. $\blacksquare$`,
         tips: [
           r`Savoir retrouver la transformée de Fourier de la gaussienne (équation différentielle vérifiée par $t \mapsto \int e^{ity}g_1(y)\,dy$, ou prolongement holomorphe).`,
           r`La conclusion sur la loi de Cauchy est un bon contre-exemple à la loi des grands nombres : la moyenne empirique ne se concentre pas, faute d'espérance.`,
           r`Si le temps manque, admettre l'étape 3 et ne garder que l'unicité et l'application à une somme de variables gaussiennes indépendantes.`
+        ]
+      }
+      ,{
+        title: r`Répartir des objets dans des cases : loi du couple, covariance, régression, et rôle de la loi de Poisson`,
+        lessons: agregLecons([261, 264, 266], [230, 233, 426]),
+        statement: r`Soit $p, q > 0$ avec $p + q \leq 1$, et $r = 1 - p - q$. Des objets sont placés, indépendamment les uns des autres, dans une case $A$ avec la probabilité $p$, dans une case $B$ avec la probabilité $q$, ailleurs avec la probabilité $r$. On note $X$ et $Y$ les nombres d'objets dans $A$ et dans $B$ (convention : $0^0 = 1$).
+1. Pour $n \geq 1$ objets, $\mathbb{P}(X = i, Y = j) = \dfrac{n!}{i!\,j!\,(n-i-j)!}\,p^iq^jr^{n-i-j}$ si $i + j \leq n$, et $\operatorname{Cov}(X, Y) = -npq$.
+2. Pour $n \geq 1$ objets, la loi de $Y$ sachant $X = i$ est $\mathcal{B}\big(n - i, \frac{q}{1-p}\big)$. La fonction $i \mapsto \mathbb{E}(Y \mid X = i)$ est affine : c'est la droite de régression de $Y$ en $X$.
+3. Si le nombre d'objets est une variable $N$ de loi $\mathcal{P}(\lambda)$, $\lambda > 0$, indépendante des placements, alors $X$ et $Y$ sont **indépendantes**, de lois $\mathcal{P}(\lambda p)$ et $\mathcal{P}(\lambda q)$.`,
+        proof: r`:::idee
+Quand le nombre d'objets est fixé, ce qui va dans $A$ manque à $B$ : la covariance est négative. Quand ce nombre est aléatoire, une grande valeur de $X$ suggère aussi qu'il y a beaucoup d'objets, ce qui joue en sens inverse. Pour la loi de Poisson, les deux effets se compensent exactement.
+:::
+
+Comme $q > 0$, on a $p < 1$ ; de même $q < 1$.
+
+**Étape 1 : loi du couple (point 1).** On choisit les $i$ objets placés dans $A$, puis les $j$ placés dans $B$ : il y a $\binom ni\binom{n-i}{j} = \frac{n!}{i!\,j!\,(n-i-j)!}$ façons. Par indépendance des placements, chacune a la probabilité $p^iq^jr^{n-i-j}$. Ces événements sont deux à deux incompatibles : on additionne.
+
+**Étape 2 : covariance (point 1).** Soit $A_k$ (respectivement $B_k$) l'événement « l'objet $k$ est dans $A$ » (respectivement dans $B$). Alors $X = \sum_k\mathbf{1}_{A_k}$ et $Y = \sum_l\mathbf{1}_{B_l}$, donc
+$$\operatorname{Cov}(X, Y) = \sum_{k, l}\operatorname{Cov}(\mathbf{1}_{A_k}, \mathbf{1}_{B_l}).$$
+Si $k \neq l$, les deux indicatrices sont indépendantes : le terme est nul. Si $k = l$, $\mathbf{1}_{A_k}\mathbf{1}_{B_k} = 0$, donc le terme vaut $0 - pq$. D'où $\operatorname{Cov}(X, Y) = -npq$.
+
+**Étape 3 : loi conditionnelle (point 2).** $X$ compte les succès de $n$ épreuves indépendantes : $X \sim \mathcal{B}(n, p)$. Pour $0 \leq j \leq n - i$, en divisant,
+$$\mathbb{P}(Y = j \mid X = i) = \frac{\frac{n!}{i!\,j!\,(n-i-j)!}p^iq^jr^{n-i-j}}{\frac{n!}{i!\,(n-i)!}p^i(1-p)^{n-i}} = \binom{n-i}{j}\Big(\frac{q}{1-p}\Big)^j\Big(\frac{r}{1-p}\Big)^{n-i-j}.$$
+Comme $q + r = 1 - p$, c'est la loi $\mathcal{B}\big(n-i, \frac{q}{1-p}\big)$, d'espérance $\frac{q}{1-p}(n - i)$.
+
+**Étape 4 : droite de régression (point 2).** Elle a pour équation $y = \mathbb{E}(Y) + \frac{\operatorname{Cov}(X, Y)}{\operatorname{Var}(X)}(x - \mathbb{E}(X))$. Ici, $\operatorname{Var}(X) = np(1-p)$, donc
+$$y = nq - \frac{npq}{np(1-p)}(x - np) = \frac{q}{1-p}\big(n(1-p) - x + np\big) = \frac{q}{1-p}(n - x).$$
+C'est bien la fonction trouvée à l'étape 3.
+
+**Étape 5 : nombre d'objets aléatoire (point 3).** Sachant $N = n$, la loi de $(X, Y)$ est celle du point 1 (pour $n = 0$, $X = Y = 0$). D'après la formule des probabilités totales, en posant $n = i + j + m$, pour tous $i, j \in \mathbb{N}$,
+$$\mathbb{P}(X = i, Y = j) = \sum_{m=0}^{+\infty}e^{-\lambda}\frac{\lambda^{i+j+m}}{(i+j+m)!} \cdot \frac{(i+j+m)!}{i!\,j!\,m!}p^iq^jr^m = e^{-\lambda}\frac{(\lambda p)^i}{i!} \cdot \frac{(\lambda q)^j}{j!}\sum_{m=0}^{+\infty}\frac{(\lambda r)^m}{m!}.$$
+La dernière somme vaut $e^{\lambda r}$, et $-\lambda + \lambda r = -\lambda p - \lambda q$. Donc
+$$\mathbb{P}(X = i, Y = j) = e^{-\lambda p}\frac{(\lambda p)^i}{i!} \times e^{-\lambda q}\frac{(\lambda q)^j}{j!}.$$
+En sommant sur $j$, puis sur $i$, on obtient les lois de $X$ et de $Y$ ; la loi du couple est leur produit : $X$ et $Y$ sont indépendantes. $\blacksquare$`,
+        tips: [
+          r`Donner une situation concrète : les clients d'un magasin qui choisissent la caisse $A$, la caisse $B$, ou n'achètent rien. Si leur nombre suit une loi de Poisson, connaître l'affluence en $A$ ne dit rien sur $B$.`,
+          r`Question probable : une covariance nulle entraîne-t-elle l'indépendance ? Non : $X$ uniforme sur $\{-1 ; 0 ; 1\}$ et $Y = X^2$ ont une covariance nulle, mais $\mathbb{P}(X = 0, Y = 1) = 0 \neq \mathbb{P}(X = 0)\mathbb{P}(Y = 1)$.`,
+          r`Prolongement : c'est la version à un instant de l'amincissement d'un processus de Poisson (AG-23, réservé à l'externe).`
         ]
       }
     ],
@@ -323,6 +596,16 @@ intégrable. L'étape 3 et la continuité des deux membres donnent, pour tout $x
       { q: r`Une loi est-elle déterminée par ses moments ?`, a: r`Pas en général. Si $X = e^N$ avec $N \sim \mathcal{N}(0, 1)$, de densité $f$, les densités $x \mapsto f(x)(1 + a\sin(2\pi\ln x))$, pour $|a| \leq 1$, ont toutes les mêmes moments. C'est vrai pour une variable bornée : la fonction caractéristique est alors développable en série entière sur $\mathbb{R}$, à l'aide des seuls moments.` },
       { q: r`(Externe.) Quelle est la probabilité que la série $\sum \frac{\varepsilon_n}{n}$ converge, où les $\varepsilon_n$ sont indépendants, uniformes sur $\{-1 ; 1\}$ ?`, a: r`L'événement est asymptotique : sa probabilité est $0$ ou $1$ (loi du 0-1). C'est $1$, car $\sum\operatorname{Var}\big(\frac{\varepsilon_n}{n}\big) = \sum\frac{1}{n^2} < +\infty$, et une série de variables indépendantes centrées dont la série des variances converge est presque sûrement convergente.` },
       { q: r`Montrer que $\mathbb{E}(X) = \sum_{n \geq 1}\mathbb{P}(X \geq n)$ pour $X$ à valeurs dans $\mathbb{N}$, et donner une application.`, a: r`$X = \sum_{n \geq 1}\mathbf{1}_{X \geq n}$ ; on prend l'espérance terme à terme, ce qui est licite pour une série à termes positifs. Application : pour le minimum de $k$ dés équilibrés, $\mathbb{P}(\min \geq n) = \big(\frac{7-n}{6}\big)^k$, d'où $\mathbb{E}(\min) = \sum_{j=1}^6\big(\frac{j}{6}\big)^k$.` }
+    ],
+    recap: [
+      r`Probabilités totales : système complet, de probabilités non nulles. Bayes : on inverse le conditionnement.`,
+      r`Indépendance **mutuelle** : produit pour toute sous-famille finie. Deux à deux ne suffit pas.`,
+      r`Borel-Cantelli : série convergente $\Rightarrow$ $\mathbb{P}(\limsup A_n) = 0$ ; série divergente **et indépendance** $\Rightarrow$ $\mathbb{P}(\limsup A_n) = 1$.`,
+      r`$F_X$ caractérise la loi, et $\mathbb{P}(X = x) = F_X(x) - F_X(x^-)$.`,
+      r`L'espérance est linéaire sans hypothèse ; $\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) + 2\operatorname{Cov}(X, Y)$.`,
+      r`$G_X'(1) = \mathbb{E}(X)$ et $\operatorname{Var}(X) = G_X''(1) + G_X'(1) - G_X'(1)^2$.`,
+      r`Indépendance : $G_{X+Y} = G_XG_Y$. Somme aléatoire : $G_S = G_N \circ G_X$.`,
+      r`$\varphi_X$ existe toujours et caractérise la loi (externe) ; pour $\mathcal{N}(m, \sigma^2)$ : $e^{imt - \sigma^2t^2/2}$.`
     ],
     flashcards: [
       { q: 'Énoncé des deux lemmes de Borel-Cantelli ?', a: r`Si $\sum\mathbb{P}(A_n) < +\infty$, alors $\mathbb{P}(\limsup A_n) = 0$. Si les $A_n$ sont **indépendants** et $\sum\mathbb{P}(A_n) = +\infty$, alors $\mathbb{P}(\limsup A_n) = 1$.` },
@@ -400,7 +683,7 @@ intégrable. L'étape 3 et la continuité des deux membres donnent, pour tout $x
       [r`$t \mapsto \cos t$`, r`$t \mapsto e^{-t^4}$`, r`$t \mapsto \dfrac{1}{1 + |t| + i}$`, r`$t \mapsto 1 - \sin^2(t)\,\mathbf{1}_{t > 0}$`], 0,
       r`Testez $\varphi(0) = 1$, $\varphi(-t) = \overline{\varphi(t)}$, puis la dérivée seconde en $0$.`,
       r`Si $\varphi$ est deux fois dérivable en $0$ avec $\varphi''(0) = 0$ et $\varphi'(0) = 0$, que vaut la variance ?`,
-      r`$\cos t = \frac{1}{2}(e^{it} + e^{-it})$ est la fonction caractéristique d'une variable uniforme sur $\{-1 ; 1\}$. Pour $e^{-t^4}$, on aurait $\mathbb{E}(X^2) = -\varphi''(0) = 0$, donc $X = 0$ et $\varphi = 1$ : contradiction. La troisième ne vaut pas $1$ en $0$. La dernière est réelle sans être paire, ce qui contredit $\varphi(-t) = \overline{\varphi(t)}$.`),
+      r`$\cos t = \frac{1}{2}(e^{it} + e^{-it})$ est la fonction caractéristique d'une variable uniforme sur $\{-1 ; 1\}$. Pour $e^{-t^4}$, on aurait $\mathbb{E}(X^2) = -\varphi''(0) = 0$, donc $X = 0$ et $\varphi = 1$ : contradiction. $\frac{1}{1 + |t| + i}$ ne vaut pas $1$ en $0$. $1 - \sin^2(t)\,\mathbf{1}_{t > 0}$ est réelle sans être paire, ce qui contredit $\varphi(-t) = \overline{\varphi(t)}$.`),
     X(11, 4, 'Extinction à partir de plusieurs ancêtres', 'Étudier un processus de branchement',
       r`Dans un processus de Galton-Watson, chaque individu a $0$, $1$ ou $2$ descendants avec les probabilités respectives $\frac{1}{4}$, $\frac{1}{4}$ et $\frac{1}{2}$. La population initiale compte **trois** individus. Quelle est la probabilité d'extinction ?`, '1/8',
       r`Cherchez d'abord la probabilité d'extinction avec un seul ancêtre : c'est un point fixe de la fonction génératrice. Lequel ?`,

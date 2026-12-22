@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/complementsSante.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 gen_2S1(tier) {
     const xq = this._lyX('2S1', tier, [2, 2, 2, 3][tier - 1]);
@@ -174,7 +174,7 @@ _x2S1cls() {
       this._xd(m, 2),
       'Chaque classe est représentée par son centre.',
       `Le centre de $[${a0} ; ${a0 + h}[$ est $${this.dec(a0 + h / 2)}$ ; l'effectif total est $${N}$.`,
-      `$\\bar{x} = \\dfrac{${cen.map((c, i) => `${eff[i]} \\times ${this.dec(c)}`).join(' + ')}}{${N}} = \\dfrac{${this.dec(S)}}{${N}} ${exact ? '=' : '\\approx'} ${this.dec(m, 2)}$.`,
+      `On multiplie chaque centre par son effectif, puis on additionne.${this._xtab(['Centre', 'Effectif', 'Produit'], cen.map((c, i) => [`$${this.dec(c)}$`, `$${eff[i]}$`, `$${this.dec(c * eff[i])}$`]).concat([['Total', `$${N}$`, `$${this.dec(S)}$`]]))}$\\bar{x} = \\dfrac{${this.dec(S)}}{${N}} ${exact ? '=' : '\\approx'} ${this.dec(m, 2)}$.`,
       { instruction: exact ? 'Saisir la moyenne (entier ou décimal).' : 'Saisir la valeur arrondie au centième, par exemple 12,35.' });
   },
 _x2S1add() {
@@ -213,7 +213,7 @@ _x2S1var(tier) {
         ? 'Calcule d\'abord la moyenne $\\bar{x}$, puis la variance $V$ : l\'écart type est sa racine carrée.'
         : 'Calcule d\'abord la moyenne $\\bar{x}$, puis le carré de l\'écart de chaque valeur à $\\bar{x}$.',
       '$V$ est la moyenne des carrés des écarts à la moyenne, et $\\sigma = \\sqrt{V}$.',
-      `$\\bar{x} = \\dfrac{${S}}{${n}} = ${this.dec(m, 4)}$. $V = \\dfrac{${vals.map((x) => `(${x} - ${this.dec(m, 4)})^2`).join(' + ')}}{${n}} ${vEx ? '=' : '\\approx'} ${this.dec(V, 4)}$.${askSd ? ` Donc $\\sigma = \\sqrt{V} \\approx ${this.dec(sd, 2)}$.` : ''}`,
+      `**Moyenne.** $\\bar{x} = \\dfrac{${S}}{${n}} ${this.isDecimal(m, 4) ? '=' : '\\approx'} ${this.dec(m, 4)}$.\n\n**Carrés des écarts à la moyenne.**${this._xtab(['Valeur $x$', '$(x - \\bar{x})^2$'], vals.map((x) => [`$${x}$`, `$${this.isDecimal((x - m) ** 2, 4) ? '' : '\\approx '}${this.dec((x - m) ** 2, 4)}$`]))}**Variance.** $V$ est la moyenne de ces ${n} carrés : $V ${vEx ? '=' : '\\approx'} ${this.dec(V, 4)}$.${askSd ? ` Donc $\\sigma = \\sqrt{V} \\approx ${this.dec(sd, 2)}$.` : ''}`,
       { instruction: askSd ? 'Saisir la valeur arrondie au centième, par exemple 3,47.' : 'Saisir la valeur exacte (entier ou décimal).' });
   },
 _x2S1cm() {
@@ -758,7 +758,9 @@ function groupMean(t, id) {
 const NB = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\\,');
 const distinct = (ans, list) => list.filter((v, i) => Number.isFinite(v) && Math.abs(v - ans) > 1e-9 && list.findIndex((w) => Math.abs(w - v) < 1e-9) === i);
 const THEMES = {};
-const LYC_EXCLUDE = {};
+const LYC_EXCLUDE = {
+'sante-10': /\.csv|athlètes|piste de ski|guichet|spectateurs|salariés|livreurs|livres|notes|la note|Quelle note|noté sur|élèves|machines|villes|colis|judo|sport|lycée|étiquette|pointure/
+};
 const LYC_ONLY = {};
 function lyceeDraw(chapterId, t, lycee) {
     const L = window.MathsLyceeGenerators, theme = L && THEMES[chapterId];
@@ -822,4 +824,204 @@ Object.keys(SOURCES).forEach((id) => {
   });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["sante-10"] = "01936e";
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const r = String.raw;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const melange = (list) => G.shuffle(list);
+const arr = (x, d = 0) => G.roundNum(Math.sign(x) * Math.round(Math.abs(x) * 10 ** d + 1e-7) / 10 ** d, 8);
+const nb = (v) => { const x = G.roundNum(v, 8), [e, f] = String(Math.abs(x)).split('.'); return (x < 0 ? '-' : '') + e.replace(/\B(?=(\d{3})+(?!\d))/g, '\\,') + (f ? `{,}${f}` : ''); };
+const txt = (x) => String(G.roundNum(x, 8)).replace('.', ',');
+const eg = (x, d = 2) => (Math.abs(arr(x, d) - x) < 1e-9 ? '= ' : r`\approx `) + nb(arr(x, d));
+const ARR = ['à l\'unité', 'au dixième', 'au centième', 'au millième'];
+const arrondi = (d) => `\n\n*Arrondir ${ARR[d]}.*`;
+const s = (n) => (n >= 2 ? 's' : '');
+const ex = (title, skill, statement, answer, hint1, hint2, solution, plus) => Object.assign({ type: 'exact', title, skill, statement, answer: typeof answer === 'number' ? txt(answer) : answer, placeholder: 'Un nombre', hint1, hint2, solution }, plus);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])(tier) : null);
+const P = (t, v, p) => ({ t, v, p });
+const Ct = (dire, juste, faux, p) => { const f = faux.filter((x) => x !== juste), v = !f.length || Math.random() < 0.5; return { t: dire(v ? juste : pick(f)), v, p }; };
+const C = (dire, juste, faux, p) => Ct(dire, nb(juste), faux.filter(Number.isFinite).map(nb), p);
+const juger = (titre, competence, sujet, faire, indice, indice2, n = 5) => {
+    let l, i = 0;
+    do l = melange(faire()).slice(0, n); while (++i < 60 && (!l.some((x) => x.v) || l.every((x) => x.v)));
+    return G._multiQuestion({ titre, competence, sujet, propositions: l, indice, indice2 });
+  };
+const travail = (o) => {
+    const calc = (err) => o.etapes.reduce((v, e, i) => v.concat(i === err ? e.faux(v) : e.juste(v)), []), fin = (err) => calc(err).pop();
+    const ks = o.etapes.map((e, i) => (e.faux ? i : -1)).filter((i) => i >= 0), utiles = ks.filter((i) => txt(fin(i)) !== txt(fin(-1)));
+    if (!utiles.length) o.corriger = false;
+    const k = pick(o.corriger ? utiles : ks);
+    const dits = calc(k), bons = calc(-1), der = bons[bons.length - 1];
+    return Object.assign({
+      type: 'exact', title: `${o.corriger ? 'Corriger' : 'Trouver'} l'erreur : ${o.sujet}`, skill: 'Repérer et corriger une erreur',
+      statement: `${o.intro}\n\n${o.etapes.map((e, i) => `**Ligne ${i + 1}** : ${e.dire(dits, i === k)}`).join('\n\n')}\n\n${o.corriger ? `Une des lignes est fausse. ${o.corriger}` : 'Une des lignes est fausse, et les suivantes utilisent son résultat. Quelle est la **première ligne fausse** ?\n\n*Écrire seulement son numéro.*'}`,
+      hint1: o.indice, hint2: o.indice2,
+      solution: `La première ligne fausse est la **ligne ${k + 1}**. ${o.etapes[k].pourquoi}\n\n**Calcul corrigé.**\n\n${o.etapes.map((e, i) => `• ${e.dire(bons, false)}`).join('\n\n')}${o.controle ? `\n\n**Contrôle.** ${o.controle}` : ''}`
+    }, o.corriger ? { answer: txt(der), placeholder: 'Le résultat juste' } : { answer: String(k + 1), acceptedAnswers: [`ligne ${k + 1}`], placeholder: 'Numéro de la ligne' });
+  };
+const R1 = (v) => Math.round(v * 10) / 10;
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLEU = 'var(--fig-bleu, #2563eb)', ROUGE = 'var(--fig-rouge, #dc2626)';
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="width:100%; max-width:${w}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, t, o = {}) => `<text x="${R1(x)}" y="${R1(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 13}" fill="${o.c || INK}">${t}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R1(x1)}" y1="${R1(y1)}" x2="${R1(x2)}" y2="${R1(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 1.5}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const dec = (v) => String(G.roundNum(v, 6)).replace('.', ',');
+const repere = (xm, px, ym, py, nomX, nomY) => {
+    const w = 440, h = 270, X = (x) => 50 + x / xm * 370, Y = (y) => 225 - y / ym * 195;
+    let b = '';
+    for (let i = 0; i <= Math.round(xm / px); i++) b += L(X(i * px), Y(0), X(i * px), Y(ym), { c: SOFT, w: 0.5 }) + T(X(i * px), Y(0) + 17, dec(i * px), { c: SOFT });
+    for (let i = 0; i <= Math.round(ym / py); i++) b += L(X(0), Y(i * py), X(xm), Y(i * py), { c: SOFT, w: 0.5 }) + T(X(0) - 6, Y(i * py) + 4.5, dec(i * py), { a: 'end', c: SOFT });
+    b += L(X(0), Y(0), X(xm), Y(0)) + L(X(0), Y(0), X(0), Y(ym)) + T(X(xm), Y(0) + 36, nomX, { a: 'end' }) + T(X(0) - 40, 16, nomY, { a: 'start' });
+    return { X, Y, b, w, h };
+  };
+const barres = () => {
+    let v, i, j, t; do { v = [0, 1, 2, 3].map(() => 100 * rnd(2, 10)); i = rnd(0, 2); j = rnd(i + 1, 3); t = (v[j] - v[i]) / v[i] * 100; } while (!t || t % 5 || new Set(v).size < 3);
+    const Y = (y) => 215 - y / 1000 * 190; let b = '';
+    for (let y = 0; y <= 1000; y += 100) b += L(52, Y(y), 400, Y(y), { c: SOFT, w: 0.5 }) + T(46, Y(y) + 4.5, y === 1000 ? '1 000' : y, { a: 'end', s: 12, c: SOFT });
+    v.forEach((y, k) => { b += `<rect x="${78 + 84 * k}" y="${R1(Y(y))}" width="44" height="${R1(Y(0) - Y(y))}" fill="${BLEU}" fill-opacity="0.75"/>` + T(100 + 84 * k, 233, 2021 + k); });
+    b += L(52, Y(0), 400, Y(0));
+    return ex('Taux d\'évolution lu sur un diagramme', 'Lire un diagramme et calculer un taux d\'évolution', `Le diagramme donne le nombre de consultations d'un centre de santé.${svg(410, 242, `Diagramme en barres du nombre de consultations. ${v.map((y, k) => `${2021 + k} : ${y}`).join(' ; ')}.`, b)}**Quel est le taux d'évolution entre ${2021 + i} et ${2021 + j}, en pourcentage ?**\n\n*Écrire un nombre négatif pour une baisse.*`, t,
+      `Lis la hauteur des barres de ${2021 + i} et de ${2021 + j} seulement.`, 'Divise la différence par la valeur de **départ**.',
+      `En ${2021 + i} : $${nb(v[i])}$ consultations. En ${2021 + j} : $${nb(v[j])}$.\n\n$\\dfrac{${nb(v[j])} - ${nb(v[i])}}{${nb(v[i])}} = \\dfrac{${nb(v[j] - v[i])}}{${nb(v[i])}} = ${nb(t / 100)}$, soit $${nb(t)}$ %.`);
+  };
+const clair = (x, d) => Math.abs(Math.abs(x) * 10 ** d % 1 - 0.5) > 0.03;
+const calc = (d) => `\n\n*Calculatrice utile. Arrondir ${ARR[d]}.*`;
+const effectifs = (tier) => {
+    let N, p, q, n; do { N = pick([500, 1000, 2000, 5000, 10000]); p = pick([1, 2, 4, 5, 8, 10, 20]); q = pick([60, 75, 80, 85, 90, 95]); n = N * p / 100 * q / 100; } while (n % 1);
+    if (tier === 1) return ex('Effectif attendu', 'Traduire une probabilité en effectif', `Dans une population de $${nb(N)}$ personnes, $${p}$ % ont une maladie. Le test de dépistage est positif chez $${q}$ % des malades.\n\n**Combien de malades auront un test positif, en moyenne ?**`, n,
+      'Commence par le nombre de malades.', `$${q}$ % s'applique aux malades, et non à la population entière.`, `Malades : $${nb(p / 100)} \\times ${nb(N)} = ${nb(N * p / 100)}$.\n\nParmi eux, tests positifs : $${nb(q / 100)} \\times ${nb(N * p / 100)} = ${nb(n)}$.\n\nLes $${nb(N * p / 100 - n)}$ autres malades ont un test négatif : ce sont les faux négatifs.`, { placeholder: 'Un entier' });
+    const f = pick([4, 5, 10]), fp = (N - N * p / 100) * f / 100;
+    return ex('Nombre de tests positifs attendu', 'Additionner vrais et faux positifs', `On dépiste $${nb(N)}$ personnes, dont $${p}$ % sont malades. Le test est positif chez $${q}$ % des malades et chez $${f}$ % des non-malades.\n\n**Combien de tests positifs attend-on en tout ?**\n\n*Donner la valeur exacte, sans arrondir.*`, n + fp,
+      'Sépare la population en deux groupes : malades et non-malades.', 'Tests positifs $=$ vrais positifs $+$ faux positifs.',
+      `Malades : $${nb(N * p / 100)}$, dont $${nb(n)}$ tests positifs. Non-malades : $${nb(N - N * p / 100)}$, dont $${nb(f / 100)} \\times ${nb(N - N * p / 100)} = ${nb(fp)}$ tests positifs.\n\nTotal : $${nb(n)} + ${nb(fp)} = ${nb(n + fp)}$.${fp > n ? '\n\nIci, il y a plus de faux positifs que de vrais positifs : la maladie est peu fréquente.' : ''}`);
+  };
+const VARS = [['glycémie à jeun', 'mg/dL', 70, 5], ['tension systolique', 'mmHg', 100, 5], ['fréquence cardiaque', 'battements par minute', 50, 5], ['durée d\'attente', 'min', 10, 5], ['durée de séjour', 'jours', 2, 1]];
+const cinq = (dep, pas) => { let x = dep + pas * rnd(0, 2); return [0, 1, 2, 3, 4].map((i) => (x += i ? pas * rnd(1, 3) : 0)); };
+const boites = (series, pas, unit) => {
+    const m0 = Math.min(...series.map((x) => x[1][0])) - pas, m1 = Math.max(...series.map((x) => x[1][4])) + pas, X = (v) => 40 + (v - m0) / (m1 - m0) * 380, h = 60 * series.length + 45; let b = '';
+    for (let v = m0; v <= m1 + 1e-9; v += pas) b += L(X(v), 12, X(v), h - 38, { c: SOFT, w: 0.5 }) + (Math.round((v - m0) / pas) % 2 && m1 - m0 > 9 * pas ? '' : T(X(v), h - 20, dec(v), { s: 12, c: SOFT }));
+    series.forEach(([n, q], i) => { const y = 45 + 60 * i; b += T(38, y + 5, n, { a: 'end', s: 14 }) + L(X(q[0]), y, X(q[1]), y) + L(X(q[3]), y, X(q[4]), y) + L(X(q[0]), y - 9, X(q[0]), y + 9) + L(X(q[4]), y - 9, X(q[4]), y + 9) + `<rect x="${R1(X(q[1]))}" y="${y - 17}" width="${R1(X(q[3]) - X(q[1]))}" height="34" fill="${i ? ROUGE : BLEU}" fill-opacity="0.2" stroke="${INK}" stroke-width="1.5"/>` + L(X(q[2]), y - 17, X(q[2]), y + 17, { w: 3 }); });
+    return svg(440, h, `Diagramme${series.length > 1 ? 's' : ''} en boîte (${unit}). ${series.map(([n, q]) => `${n ? `Série ${n} : ` : ''}minimum ${dec(q[0])}, premier quartile ${dec(q[1])}, médiane ${dec(q[2])}, troisième quartile ${dec(q[3])}, maximum ${dec(q[4])}`).join('. ')}.`, b + T(430, h - 3, unit, { a: 'end', s: 12 }));
+  };
+const partBoite = (tier) => {
+    const [v, u, dep, pas] = pick(VARS), q = cinq(dep, pas), i = rnd(0, 2), j = rnd(i + 1, 4), p = 25 * (j - i);
+    if (p === 100) return partBoite(tier);
+    const f = boites([['', q]], pas, u), ph = i === 0 ? `inférieure ou égale à $${q[j]}$` : j === 4 ? `supérieure ou égale à $${q[i]}$` : `comprise entre $${q[i]}$ et $${q[j]}$`;
+    if (tier === 1) return ex('Part des patients lue sur une boîte', 'Interpréter un diagramme en boîte', `Le diagramme en boîte résume la ${v} (en ${u}) d'un grand groupe de patients.${f}**Environ quel pourcentage des patients a une valeur ${ph} ?**`, p,
+      'Repère à quelles parties de la boîte et des moustaches correspondent ces valeurs.', 'Chacune des quatre parties (moustache, moitié de boîte, moitié de boîte, moustache) contient environ $25$ % des patients, quelle que soit sa longueur.',
+      `Lecture : minimum $${q[0]}$, $Q_1 = ${q[1]}$, médiane $${q[2]}$, $Q_3 = ${q[3]}$, maximum $${q[4]}$.\n\nL'intervalle demandé couvre $${j - i}$ partie${s(j - i)} sur $4$ : environ $${j - i} \\times 25 = ${p}$ % des patients.\n\nUne partie longue ne contient pas plus de patients : ses valeurs sont seulement plus dispersées.`);
+    const N = 4 * rnd(15, 100);
+    return ex('Effectif estimé à partir d\'une boîte', 'Exploiter un diagramme en boîte', `Le diagramme en boîte résume la ${v} (en ${u}) de $${N}$ patients.${f}**Environ combien de patients ont une valeur ${ph} ?**`, N * p / 100,
+      `Quelle part des patients se trouve dans cette zone du diagramme ?`, 'Chaque partie du diagramme contient environ un quart de l\'effectif.',
+      `$${q[i]}$ est ${['le minimum', 'le premier quartile', 'la médiane'][i]} et $${q[j]}$ est ${['', 'le premier quartile', 'la médiane', 'le troisième quartile', 'le maximum'][j]} : la zone contient environ $${p}$ % des patients.\n\n$${nb(p / 100)} \\times ${N} = ${N * p / 100}$ patients.`);
+  };
+const tabEff = () => {
+    const [nom, vals, u] = pick([['Nombre de prises oubliées en un mois', [0, 1, 2, 3, 4], 'prises oubliées'], ['Nombre de grossesses', [0, 1, 2, 3, 4], 'grossesses'], ['Durée de séjour, en jours', [2, 3, 4, 5, 6], 'jours'], ['Score de douleur', [1, 2, 3, 4, 5], 'points']]);
+    return { nom, vals, u, eff: vals.map(() => rnd(2, 15)) };
+  };
+const tableau = (a, la, b, lb) => `| ${la} | ${a.map((x) => `$${x}$`).join(' | ')} |\n|${' --- |'.repeat(a.length + 1)}\n| ${lb} | ${b.map((x) => `$${x}$`).join(' | ')} |`;
+const moyenneTab = () => {
+    let t, N, S; do { t = tabEff(); N = t.eff.reduce((a, b) => a + b, 0); S = t.vals.reduce((a, v, i) => a + v * t.eff[i], 0); } while (arr(S / N, 2) !== G.roundNum(S / N, 8));
+    return ex('Moyenne d\'un tableau d\'effectifs', 'Calculer une moyenne pondérée', `${tableau(t.vals, t.nom, t.eff, 'Nombre de patients')}\n\n**Quelle est la moyenne de cette série ?**`, S / N,
+      'Chaque valeur compte autant de fois que son effectif.', 'Somme des produits valeur $\\times$ effectif, divisée par l\'effectif total.',
+      `Somme : $${t.vals.map((v, i) => `${v} \\times ${t.eff[i]}`).join(' + ')} = ${S}$.\n\nEffectif total : $${t.eff.join(' + ')} = ${N}$.\n\nMoyenne : $\\dfrac{${S}}{${N}} = ${nb(S / N)}$ ${t.u}. On divise par le nombre de patients, pas par le nombre de colonnes.`);
+  };
+const rangQuartile = () => {
+    const N = rnd(18, 150), k = pick([1, 3]), r0 = Math.ceil(k * N / 4 - 1e-9);
+    return ex('Rang d\'un quartile', 'Déterminer la position d\'un quartile', `On range dans l'ordre croissant les glycémies de $${N}$ patients. Le ${k === 1 ? 'premier' : 'troisième'} quartile est la plus petite valeur telle qu'au moins $${25 * k}$ % des valeurs lui soient inférieures ou égales.\n\n**Quel est le rang de la valeur qui donne le ${k === 1 ? 'premier' : 'troisième'} quartile ?**\n\n*Répondre par un entier.*`, r0,
+      `Combien de valeurs représentent au moins $${25 * k}$ % des $${N}$ valeurs ?`, `Calcule $\\dfrac{${k === 1 ? N : `3 \\times ${N}`}}{4}$, puis arrondis à l'entier supérieur si nécessaire.`,
+      `$\\dfrac{${k === 1 ? N : `3 \\times ${N}`}}{4} = ${nb(k * N / 4)}$.\n\n${(k * N) % 4 ? `Ce n'est pas un entier : on prend l'entier supérieur, $${r0}$.` : `C'est un entier : le rang est $${r0}$.`}\n\nLe quartile est la valeur de ce rang dans la série rangée, et non le rang lui-même.`, { placeholder: 'Un entier' });
+  };
+const jugerBoites = (tier) => {
+    const [v, u, dep, pas] = pick(VARS); let A, B; do { A = cinq(dep, pas); B = cinq(dep, pas); } while (A[2] === B[2] || A[3] - A[1] === B[3] - B[1] || A[4] - A[0] === B[4] - B[0]);
+    const ea = A[3] - A[1], eb = B[3] - B[1], seuil = pick([A[1], A[3]]);
+    return juger('Deux boîtes : juger une comparaison', 'Comparer deux séries à partir de leurs boîtes', `Les diagrammes résument la ${v} (en ${u}) de deux groupes de patients, A et B, de même effectif.${boites([['A', A], ['B', B]], pas, u)}`,
+      () => [
+        P(`La médiane du groupe A est supérieure à celle du groupe B.`, A[2] > B[2], `Médianes : $${A[2]}$ pour A et $${B[2]}$ pour B.`),
+        P(`L'écart interquartile est plus grand dans le groupe A.`, ea > eb, `A : $${A[3]} - ${A[1]} = ${ea}$ ; B : $${B[3]} - ${B[1]} = ${eb}$.`),
+        C((y) => `L'étendue du groupe B est de $${y}$ ${u}.`, B[4] - B[0], [eb, A[4] - A[0]], `$${B[4]} - ${B[0]} = ${B[4] - B[0]}$.`),
+        C((y) => `Dans le groupe A, environ $${y}$ % des patients ont une valeur inférieure ou égale à $${seuil}$.`, seuil === A[1] ? 25 : 75, seuil === A[1] ? [50, 75] : [50, 25], `$${seuil}$ est le ${seuil === A[1] ? 'premier' : 'troisième'} quartile du groupe A.`),
+        P(`Au moins la moitié des patients du groupe B ont une valeur inférieure ou égale à $${B[2]}$.`, true, `$${B[2]}$ est la médiane du groupe B.`),
+        P(`Le diagramme permet d'affirmer que la moyenne du groupe A est de $${A[2]}$ ${u}.`, false, `$${A[2]}$ est la **médiane**. La boîte ne donne pas la moyenne.`),
+        P(`Dans le groupe B, il y a plus de patients entre $Q_1$ et la médiane qu'entre la médiane et $Q_3$.`, false, 'Chacune de ces deux parties contient environ $25$ % des patients, quelle que soit sa longueur.')
+      ], 'Lis d\'abord les cinq nombres de chaque boîte.', 'Écart interquartile : $Q_3 - Q_1$. Étendue : maximum $-$ minimum. Chaque partie contient environ un quart des patients.', tier === 2 ? 4 : 5);
+  };
+const quartilesTab = (tier) => {
+    let t, N, R, k, v; do { t = tabEff(); N = t.eff.reduce((a, b) => a + b, 0); k = tier === 2 ? pick([1, 3]) : 0; const val = (r0) => { let c = 0; return t.vals.find((x, i) => (c += t.eff[i]) >= r0); }; R = [Math.ceil(N / 4), Math.ceil(3 * N / 4)]; v = k ? val(k === 1 ? R[0] : R[1]) : val(R[1]) - val(R[0]); t.q = R.map(val); } while (!k && v < 1);
+    let c = 0; const cc = t.eff.map((x) => (c += x));
+    return ex(k ? 'Quartile d\'un tableau d\'effectifs' : 'Écart interquartile d\'un tableau d\'effectifs', 'Utiliser les effectifs cumulés', `${tableau(t.vals, t.nom, t.eff, 'Nombre de patients')}\n\n${k ? `Le ${k === 1 ? 'premier' : 'troisième'} quartile est la plus petite valeur telle qu'au moins $${25 * k}$ % des valeurs lui soient inférieures ou égales.` : '$Q_1$ et $Q_3$ sont les plus petites valeurs telles qu\'au moins $25$ % et $75$ % des valeurs leur soient inférieures ou égales.'}\n\n**Quel est ${k ? `le ${k === 1 ? 'premier' : 'troisième'} quartile` : 'l\'écart interquartile'} de cette série ?**`, v,
+      'Calcule l\'effectif total et les effectifs cumulés croissants.', k ? `Le quartile est la valeur de rang $\\dfrac{${k === 1 ? '' : '3'}N}{4}$, arrondi à l'entier supérieur.` : 'Cherche $Q_1$ (rang $\\frac{N}{4}$) et $Q_3$ (rang $\\frac{3N}{4}$), arrondis à l\'entier supérieur, puis soustrais.',
+      `Effectif total : $N = ${N}$. Effectifs cumulés : $${cc.join('$, $')}$.\n\n${k !== 3 ? `$Q_1$ : rang $${R[0]}$ (car $\\frac{${N}}{4} = ${nb(N / 4)}$), donc $Q_1 = ${t.q[0]}$.\n\n` : ''}${k !== 1 ? `$Q_3$ : rang $${R[1]}$ (car $\\frac{3 \\times ${N}}{4} = ${nb(3 * N / 4)}$), donc $Q_3 = ${t.q[1]}$.\n\n` : ''}${k ? 'On lit la première valeur dont l\'effectif cumulé atteint ce rang.' : `Écart interquartile : $${t.q[1]} - ${t.q[0]} = ${v}$ ${t.u}.`}`);
+  };
+const moyenneDiag = () => {
+    let e, N, S; do { e = [0, 1, 2, 3, 4].map(() => rnd(1, 10)); N = e.reduce((a, b) => a + b, 0); S = e.reduce((a, x, i) => a + i * x, 0); } while (arr(S / N, 2) !== G.roundNum(S / N, 8));
+    const g = repere(5, 1, 10, 1, 'nombre d\'épisodes', 'patients'); let b = '';
+    for (let y = 0; y <= 10; y++) b += L(g.X(0), g.Y(y), g.X(5), g.Y(y), { c: SOFT, w: 0.5 }) + T(g.X(0) - 6, g.Y(y) + 4.5, y, { a: 'end', s: 12, c: SOFT });
+    e.forEach((y, i) => { b += `<rect x="${R1(g.X(i + 0.25))}" y="${R1(g.Y(y))}" width="${R1(g.X(0.5) - g.X(0))}" height="${R1(g.Y(0) - g.Y(y))}" fill="${BLEU}" fill-opacity="0.75"/>` + T(g.X(i + 0.5), g.Y(0) + 17, i); });
+    b += L(g.X(0), g.Y(0), g.X(5), g.Y(0)) + T(g.X(5), g.Y(0) + 36, 'nombre d\'épisodes', { a: 'end' }) + T(12, 16, 'patients', { a: 'start' });
+    return ex('Moyenne lue sur un diagramme', 'Calculer une moyenne à partir d\'un graphique', `Le diagramme donne le nombre de patients selon leur nombre d'épisodes de migraine en un mois.${svg(g.w, g.h, `Diagramme en barres. ${e.map((y, i) => `${i} épisode${s(i)} : ${y} patient${s(y)}`).join(' ; ')}.`, b)}**Quel est le nombre moyen d'épisodes par patient ?**`, S / N,
+      'La hauteur d\'une barre est un nombre de patients.', 'Calcule le nombre total d\'épisodes, puis divise par le nombre total de patients.',
+      `Patients : $${e.join(' + ')} = ${N}$.\n\nÉpisodes : $${e.map((y, i) => `${i} \\times ${y}`).join(' + ')} = ${S}$.\n\nMoyenne : $\\dfrac{${S}}{${N}} = ${nb(S / N)}$ épisode${s(S / N)} par patient.`);
+  };
+const corrigerValeur = () => {
+    let n, m, a, b, v; do { n = pick([10, 20, 25, 40, 50]); m = rnd(80, 140); a = rnd(150, 260); b = rnd(70, 140); v = m + (b - a) / n; } while (arr(v, 2) !== G.roundNum(v, 8));
+    return ex('Corriger une erreur de saisie', 'Recalculer une moyenne', `La moyenne de $${n}$ mesures de tension est de $${m}$ mmHg. On s'aperçoit qu'une valeur a été mal saisie : on a écrit $${a}$ au lieu de $${b}$.\n\n**Quelle est la vraie moyenne, en mmHg ?**`, v,
+      'De combien la somme des mesures change-t-elle ?', `La somme était $${n} \\times ${m}$. Retire $${a}$, ajoute $${b}$, puis divise de nouveau par $${n}$.`,
+      `Somme saisie : $${n} \\times ${m} = ${nb(n * m)}$.\n\nSomme juste : $${nb(n * m)} - ${a} + ${b} = ${nb(n * m - a + b)}$.\n\nMoyenne : $\\dfrac{${nb(n * m - a + b)}}{${n}} = ${nb(v)}$ mmHg.\n\nLa médiane, elle, aurait très peu changé, ou pas du tout : elle est moins sensible à une valeur aberrante.`);
+  };
+const chaineMoy = (tier) => {
+    let t, N, S; do { t = tabEff(); N = t.eff.reduce((a, b) => a + b, 0); S = t.vals.reduce((a, v, i) => a + v * t.eff[i], 0); } while (!clair(S / N, 2) || !clair(S / 5, 2) || !clair(t.vals.reduce((a, b) => a + b, 0) / N, 2) || S === N || !clair((S + 0) / (N - t.eff[0]), 2));
+    const sv = t.vals.reduce((a, b) => a + b, 0);
+    return travail({
+      sujet: 'moyenne pondérée', corriger: tier === 3 && Math.random() < 0.5 && '**Quelle est la bonne moyenne, arrondie au centième ?**',
+      intro: `${tableau(t.vals, t.nom, t.eff, 'Nombre de patients')}\n\nOn calcule la moyenne de cette série.`,
+      etapes: [
+        { juste: () => S, faux: () => sv, dire: (v, f) => (f ? `somme : $${t.vals.join(' + ')} = ${v[0]}$` : `somme : $${t.vals.map((x, i) => `${x} \\times ${t.eff[i]}`).join(' + ')} = ${v[0]}$`), pourquoi: 'Chaque valeur doit être multipliée par le nombre de patients concernés.' },
+        { juste: () => N, faux: () => 5, dire: (v, f) => (f ? 'on divise par le nombre de valeurs différentes : $5$' : `on divise par l'effectif total : $${t.eff.join(' + ')} = ${v[1]}$`), pourquoi: `On compte des **patients** : il faut diviser par l'effectif total, $${N}$.` },
+        { juste: (v) => arr(v[0] / v[1], 2), faux: (v) => arr(v[1] / v[0], 2), dire: (v, f) => `moyenne : $${f ? `${v[1]} \\div ${v[0]}` : `${v[0]} \\div ${v[1]}`} ${eg(f ? v[1] / v[0] : v[0] / v[1], 2)}$`, pourquoi: 'On divise la somme par l\'effectif, et non l\'inverse.' }
+      ],
+      indice: 'Combien de patients y a-t-il en tout ?', indice2: 'Moyenne $= \\dfrac{\\text{somme des produits valeur} \\times \\text{effectif}}{\\text{effectif total}}$.',
+      controle: `La moyenne doit être comprise entre $${t.vals[0]}$ et $${t.vals[4]}$, et proche des valeurs les plus fréquentes.`
+    });
+  };
+const medianeInterp = () => {
+    let e, N, i, c, v; const h = pick([5, 10, 20]), dep = pick(h === 20 ? [0, 20] : [20, 30, 40, 50, 60]); do { e = [0, 1, 2, 3].map(() => rnd(3, 30)); N = e.reduce((a, b) => a + b, 0); c = 0; i = 0; while (c + e[i] < N / 2) c += e[i++]; v = dep + h * i + h * (N / 2 - c) / e[i]; } while (!clair(v, 1) || N / 2 === c + e[i]);
+    const b = [0, 1, 2, 3, 4].map((k) => dep + h * k);
+    return ex('Médiane d\'une série groupée en classes', 'Estimer une médiane par interpolation', `Âge de $${N}$ patients :\n\n| Âge | ${e.map((_, k) => `$[${b[k]} ; ${b[k + 1]}[$`).join(' | ')} |\n| --- | --- | --- | --- | --- |\n| Effectif | ${e.map((x) => `$${x}$`).join(' | ')} |\n\nOn suppose les patients régulièrement répartis dans chaque classe.\n\n**Quel âge médian obtient-on par interpolation ?**${calc(1)}`, arr(v, 1),
+      `Dans quelle classe se trouve le patient qui partage l'effectif en deux, à $${nb(N / 2)}$ ?`, 'Dans la classe médiane, avance en proportion : (effectif manquant $\\div$ effectif de la classe) $\\times$ amplitude.',
+      `$\\dfrac{${N}}{2} = ${nb(N / 2)}$. Effectif cumulé avant la classe $[${b[i]} ; ${b[i + 1]}[$ : $${c}$ ; après : $${c + e[i]}$. C'est la classe médiane.\n\nIl manque $${nb(N / 2)} - ${c} = ${nb(N / 2 - c)}$ patients sur les $${e[i]}$ de la classe.\n\nMédiane : $${b[i]} + \\dfrac{${nb(N / 2 - c)}}{${e[i]}} \\times ${h} \\approx ${nb(arr(v, 1))}$ ans.`);
+  };
+const effManquant = () => {
+    let v, e, k, x, S, N, m; do { v = [0, 1, 2, 3]; e = v.map(() => rnd(2, 20)); k = rnd(0, 3); x = e[k]; N = e.reduce((a, b) => a + b, 0); S = v.reduce((a, y, i) => a + y * e[i], 0); m = S / N; } while (arr(m, 2) !== G.roundNum(m, 8) || Math.abs(m - k) < 0.2 || /1$/.test(txt(m)) || /1$/.test(txt(m - k)));
+    const N0 = N - x, S0 = S - k * x;
+    return ex('Retrouver un effectif effacé', 'Mettre un problème de moyenne en équation', `Nombre de consultations par patient en un trimestre. Un effectif est effacé ; on le note $x$.\n\n${tableau(v, 'Consultations', e.map((y, i) => (i === k ? 'x' : y)), 'Patients')}\n\nLa moyenne est de $${nb(m)}$ consultation${s(m)} par patient.\n\n**Combien vaut $x$ ?**`, x,
+      'Écris la moyenne en fonction de $x$, au numérateur et au dénominateur.', `$\\dfrac{${S0}${k ? ` + ${k === 1 ? '' : k}x` : ''}}{${N0} + x} = ${nb(m)}$.`,
+      `Total des consultations : $${S0}${k ? ` + ${k === 1 ? '' : k}x` : ''}$. Nombre de patients : $${N0} + x$.\n\n$${S0}${k ? ` + ${k === 1 ? '' : k}x` : ''} = ${nb(m)}(${N0} + x) = ${nb(m * N0)} + ${m === 1 ? '' : nb(m)}x$.\n\nEn regroupant : $${k > m ? `${nb(k - m)}x = ${nb(m * N0 - S0)}` : `${nb(m - k)}x = ${nb(S0 - m * N0)}`}$, donc $x = ${x}$.\n\n**Contrôle.** $\\dfrac{${S}}{${N}} = ${nb(m)}$.`, { placeholder: 'Un entier' });
+  };
+const groupeInconnu = () => {
+    let a, b, m, n1, n2; do { a = rnd(20, 60); b = a + rnd(5, 25); n1 = 10 * rnd(2, 12); n2 = 10 * rnd(2, 12); m = (n1 * a + n2 * b) / (n1 + n2); } while (arr(m, 1) !== G.roundNum(m, 8) || n1 === n2);
+    return ex('Retrouver l\'effectif d\'un groupe', 'Exploiter la moyenne de deux groupes réunis', `Une étude réunit deux groupes. Le groupe A compte $${n1}$ patients, d'âge moyen $${a}$ ans. L'âge moyen du groupe B est de $${b}$ ans. L'âge moyen de l'ensemble est de $${nb(m)}$ ans.\n\n**Combien de patients le groupe B compte-t-il ?**`, n2,
+      'Note $n$ l\'effectif du groupe B et écris la somme de tous les âges de deux façons.', `$${n1} \\times ${a} + ${b}n = ${nb(m)}(${n1} + n)$.`,
+      `$${nb(n1 * a)} + ${b}n = ${nb(n1 * m)} + ${nb(m)}n$, donc $${nb(b - m)}n = ${nb(n1 * (m - a))}$ et $n = \\dfrac{${nb(n1 * (m - a))}}{${nb(b - m)}} = ${n2}$.\n\n**Contrôle.** La moyenne d'ensemble est plus proche de celle du groupe le plus nombreux : ici, le groupe ${n2 > n1 ? 'B' : 'A'}.`, { placeholder: 'Un entier' });
+  };
+const jugerTransfo = () => {
+    const m = pick([36, 37, 38, 40]), sg = pick([0.4, 0.5, 0.6, 0.8]), a = pick([1.8, 2, 0.5, 10]), b = pick([32, 5, 20]), n = pick([20, 30, 50]);
+    return juger('Moyenne et écart type : juger des transformations', 'Prévoir l\'effet d\'une transformation', `Une série de $${n}$ mesures $x_i$ a pour moyenne $${m}$ et pour écart type $${nb(sg)}$. On transforme chaque mesure en $y_i = ${nb(a)}x_i + ${b}$.`,
+      () => [
+        C((y) => `La moyenne des $y_i$ est $${y}$.`, a * m + b, [a * m, m + b, a * (m + b)], `La moyenne suit la même formule : $${nb(a)} \\times ${m} + ${b} = ${nb(a * m + b)}$.`),
+        C((y) => `L'écart type des $y_i$ est $${y}$.`, a * sg, [a * sg + b, sg, a * a * sg], `Ajouter $${b}$ ne change pas les écarts ; multiplier par $${nb(a)}$ les multiplie par $${nb(a)}$ : $${nb(a)} \\times ${nb(sg)} = ${nb(a * sg)}$.`),
+        C((y) => `La variance des $y_i$ est $${y}$.`, a * a * sg * sg, [a * sg * sg, a * sg], `$V = (${nb(a * sg)})^{2} = ${nb(a * a * sg * sg)}$.`),
+        P(`La médiane des $y_i$ est ${`$${nb(a)}$`} fois celle des $x_i$, augmentée de $${b}$.`, true, `La transformation est croissante : elle garde l'ordre des mesures, donc la valeur du milieu.`),
+        P(`Si on ajoute une mesure égale à $${m}$ à la série des $x_i$, l'écart type des $x_i$ augmente.`, false, 'La nouvelle mesure est égale à la moyenne : son écart est nul, l\'écart type diminue.'),
+        P(`Si on ajoute une mesure égale à $${m}$ à la série des $x_i$, leur moyenne ne change pas.`, true, `$\\dfrac{${n} \\times ${m} + ${m}}{${n + 1}} = ${m}$.`),
+        P('L\'écart interquartile des $y_i$ est égal à celui des $x_i$.', false, `Il est multiplié par $${nb(a)}$, comme toutes les mesures de dispersion.`)
+      ], 'Sépare l\'effet de l\'addition et celui de la multiplication.', 'Pour $y = ax + b$ avec $a > 0$ : $\\bar{y} = a\\bar{x} + b$ et $\\sigma_y = a\\,\\sigma_x$.');
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+'complement_sante-10'(tier) {
+      return tire(tier, { 1: [partBoite, moyenneTab, rangQuartile], 2: [partBoite, jugerBoites, quartilesTab, moyenneDiag, chaineMoy], 3: [jugerBoites, quartilesTab, corrigerValeur, chaineMoy, chaineMoy, medianeInterp], 4: [medianeInterp, effManquant, groupeInconnu, jugerTransfo] });
+    }
+});
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["sante-10"] = "7f033f";

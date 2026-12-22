@@ -505,4 +505,4 @@ complement_TX2(tier) {
     }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TX2"] = "b826ea";
+(window.MathsChapitres = window.MathsChapitres || {})["TX2"] = "d78987";

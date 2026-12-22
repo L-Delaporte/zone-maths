@@ -12,6 +12,15 @@
     title: 'AG-02 : Réduction des endomorphismes, décomposition de Dunford et exponentielle de matrices',
     domain: 'Algèbre et géométrie',
     scope: 'both',
+    intro: r`Pour comprendre un endomorphisme $u$, on cherche une base où sa matrice est la plus simple possible : diagonale si on le peut, triangulaire sinon.
+
+**La question du chapitre :** comment lire cette forme simple sur $u$ lui-même ? La réponse tient dans les **polynômes en $u$**. Ils découpent l'espace en morceaux stables, sur lesquels $u$ est la somme d'une homothétie et d'un nilpotent. De là viennent la décomposition de Dunford et le calcul de l'exponentielle.`,
+    prerequis: [
+      { id: 'L2-RED1', pour: r`valeurs propres, sous-espaces propres, diagonalisation` },
+      { id: 'L2-RED2', pour: r`trigonalisation, Cayley-Hamilton` },
+      { id: 'agreg-01', pour: r`dualité, déterminant, quotients` },
+      { id: 'agreg-05', pour: r`idéaux de $K[X]$, théorème de Bézout, théorème chinois` }
+    ],
     objectives: [
       r`Utiliser l'algèbre $K[u]$ : polynôme minimal, lemme des noyaux, projecteurs spectraux.`,
       r`Connaître les critères de diagonalisabilité et de trigonalisabilité, et savoir lequel choisir.`,
@@ -21,85 +30,309 @@
     ],
     keyPoints: [
       {
-        title: r`1. L'algèbre $K[u]$ et le polynôme minimal`,
-        content: r`Soit $E$ un $K$-espace vectoriel de dimension finie $n \geq 1$ et $u \in \mathcal{L}(E)$. L'application $P \mapsto P(u)$ est un morphisme d'algèbres de $K[X]$ dans $\mathcal{L}(E)$. Son noyau est un idéal non nul (car $\dim \mathcal{L}(E) = n^2$ est finie), donc de la forme $(\mu_u)$ avec $\mu_u$ unitaire : c'est le **polynôme minimal** de $u$.
-• $K[u]$ est une algèbre commutative de dimension $\deg \mu_u$, de base $(\mathrm{id}, u, \dots, u^{d-1})$ avec $d = \deg \mu_u$.
-• $P(u)$ est inversible si et seulement si $P \wedge \mu_u = 1$, et son inverse est alors un polynôme en $u$.
+        title: r`1. Le polynôme minimal et l'algèbre $K[u]$`,
+        content: r`Dans tout le chapitre, $E$ est un $K$-espace vectoriel de dimension finie $n \geq 1$ et $u \in \mathcal{L}(E)$.
+
+:::idee
+En dimension finie, les puissances $\mathrm{id}, u, u^2, \dots$ ne peuvent pas être toutes indépendantes. Il y a donc une relation polynomiale vérifiée par $u$ ; la plus petite contient presque toute l'information utile.
+:::
+
+:::definition Polynôme minimal
+L'application $P \mapsto P(u)$ est un morphisme d'algèbres de $K[X]$ dans $\mathcal{L}(E)$. Son image se note $K[u]$. Son noyau est un idéal non nul, car $\dim \mathcal{L}(E) = n^2$ est finie. Son générateur unitaire $\mu_u$ est le **polynôme minimal** de $u$.
+:::
+
+:::propriete
+Soit $d = \deg \mu_u$.
+• $K[u]$ est une algèbre commutative de dimension $d$, de base $(\mathrm{id}, u, \dots, u^{d-1})$.
+• $P(u)$ est inversible si et seulement si $P \wedge \mu_u = 1$. Son inverse est alors un polynôme en $u$.
 • Les valeurs propres de $u$ dans $K$ sont exactement les racines de $\mu_u$ dans $K$.
-• Si $F$ est stable par $u$, alors $\mu_{u|F}$ divise $\mu_u$.`
+• Si $F$ est stable par $u$, alors $\mu_{u|F}$ divise $\mu_u$.
+:::
+
+:::demonstration des valeurs propres
+1. Si $u(x) = \lambda x$ avec $x \neq 0$, alors $P(u)(x) = P(\lambda)x$ pour tout $P$. Avec $P = \mu_u$, on obtient $\mu_u(\lambda) = 0$.
+2. Réciproquement, si $\mu_u(\lambda) = 0$, on écrit $\mu_u = (X - \lambda)Q$. Alors $(u - \lambda\,\mathrm{id}) \circ Q(u) = 0$.
+3. Par minimalité de $\mu_u$, $Q(u) \neq 0$. Donc $u - \lambda\,\mathrm{id}$ n'est pas injectif : $\lambda$ est valeur propre.
+:::
+
+:::exemple
+Un projecteur $p$ différent de $0$ et de $\mathrm{id}$ a pour polynôme minimal $X^2 - X$. L'algèbre $K[p]$ est de dimension $2$, de base $(\mathrm{id}, p)$.
+:::
+
+:::question Si $u$ vérifie $u^2 - 3u + 2\,\mathrm{id} = 0$, quelles sont ses valeurs propres possibles ? Le sont-elles toutes ?
+Les valeurs propres sont parmi les racines $1$ et $2$ du polynôme annulateur. Elles ne le sont pas forcément toutes les deux : $u = \mathrm{id}$ vérifie la relation et n'a que la valeur propre $1$. Seules les racines du polynôme **minimal** sont garanties.
+:::`
       },
       {
-        title: '2. Lemme des noyaux',
-        content: r`**Théorème.** Soit $P = P_1 P_2 \cdots P_r$ un produit de polynômes **deux à deux premiers entre eux**. Alors
+        title: r`2. Le lemme des noyaux découpe l'espace`,
+        content: r`:::theoreme Lemme des noyaux
+Soit $P = P_1P_2 \cdots P_r$ un produit de polynômes **deux à deux premiers entre eux**. Alors
 $$\ker P(u) = \ker P_1(u) \oplus \ker P_2(u) \oplus \cdots \oplus \ker P_r(u).$$
-De plus, les projecteurs de $\ker P(u)$ associés à cette décomposition sont des polynômes en $u$.
-**Idée de la preuve.** Pour $r = 2$, on écrit $AP_1 + BP_2 = 1$ (Bézout), d'où $x = (AP_1)(u)(x) + (BP_2)(u)(x)$ : le premier terme est dans $\ker P_2(u)$, le second dans $\ker P_1(u)$. On conclut par récurrence.
-Cet énoncé reste vrai en dimension infinie : il sert par exemple à résoudre les équations différentielles linéaires à coefficients constants.`
+Les projecteurs de $\ker P(u)$ associés à cette décomposition sont des polynômes en $u$.
+:::
+
+:::demonstration
+1. **Cas $r = 2$.** Par Bézout, il existe $A$ et $B$ tels que $AP_1 + BP_2 = 1$. Donc $x = (AP_1)(u)(x) + (BP_2)(u)(x)$ pour tout $x$.
+2. **Somme.** Si $x \in \ker P(u)$, alors $P_2(u)\big((AP_1)(u)(x)\big) = A(u)P(u)(x) = 0$ : le premier terme est dans $\ker P_2(u)$. De même, le second est dans $\ker P_1(u)$.
+3. **Somme directe.** Si $x$ est dans les deux noyaux, les deux termes sont nuls, donc $x = 0$.
+4. **Projecteurs.** D'après l'étape 1, le projecteur sur $\ker P_2(u)$ est la restriction de $(AP_1)(u)$.
+5. **Cas général.** $P_1$ est premier avec $P_2 \cdots P_r$ : on conclut par récurrence sur $r$.
+:::
+
+:::exemple
+Si $u^2 = \mathrm{id}$ et si la caractéristique de $K$ n'est pas $2$, alors $X^2 - 1 = (X - 1)(X + 1)$, et $E = \ker(u - \mathrm{id}) \oplus \ker(u + \mathrm{id})$. Les projecteurs sont $\frac{1}{2}(\mathrm{id} + u)$ et $\frac{1}{2}(\mathrm{id} - u)$.
+:::
+
+:::contre-exemple Des facteurs non premiers entre eux
+Pour $u = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$ et $P = X \cdot X$, $\ker P(u) = K^2$, alors que $\ker u$ est une droite : aucune somme de copies de $\ker u$ ne donne $K^2$.
+:::
+
+:::remarque
+L'énoncé reste vrai en dimension infinie. Il sert par exemple à résoudre les équations différentielles linéaires à coefficients constants.
+:::`
       },
       {
-        title: '3. Polynôme caractéristique et théorème de Cayley-Hamilton',
-        content: r`Le **polynôme caractéristique** de $u$ est $\chi_u = \det(X\,\mathrm{id} - u)$, unitaire de degré $n$. Le coefficient de $X^{n-1}$ est $-\operatorname{tr}(u)$ et le terme constant est $(-1)^n \det(u)$.
-**Théorème de Cayley-Hamilton.** $\chi_u(u) = 0$ : le polynôme minimal divise le polynôme caractéristique.
-• $\mu_u$ et $\chi_u$ ont les mêmes facteurs irréductibles, donc les mêmes racines dans toute extension de $K$ ; de plus $\chi_u$ divise $\mu_u^n$.
+        title: r`3. Polynôme caractéristique et théorème de Cayley-Hamilton`,
+        content: r`:::definition
+Le **polynôme caractéristique** de $u$ est $\chi_u = \det(X\,\mathrm{id} - u)$. Il est unitaire, de degré $n$. Le coefficient de $X^{n-1}$ est $-\operatorname{tr}(u)$ et le terme constant est $(-1)^n\det(u)$.
+:::
+
+:::theoreme Cayley-Hamilton
+$\chi_u(u) = 0$. Autrement dit, $\mu_u$ divise $\chi_u$.
+:::
+
+La démonstration par densité est le développement 3.
+
+:::propriete Comparer $\mu_u$ et $\chi_u$
+• Ils ont les mêmes facteurs irréductibles, donc les mêmes racines dans toute extension de $K$.
+• $\chi_u$ divise $\mu_u^n$.
+:::
+
+:::propriete Sous-espaces stables et multiplicités
+• Si $F$ est stable par $u$, alors $\chi_u = \chi_{u|F}\,\chi_{\bar u}$, où $\bar u$ est l'endomorphisme induit sur $E/F$.
 • Si $\lambda$ est une racine de $\chi_u$ de multiplicité $m_\lambda$, alors $1 \leq \dim \ker(u - \lambda\,\mathrm{id}) \leq m_\lambda$.
-• Si $F$ est stable par $u$, alors $\chi_u = \chi_{u|F} \, \chi_{\bar u}$, où $\bar u$ est l'endomorphisme induit sur $E/F$.`
+:::
+
+:::exemple
+Pour $A = \operatorname{diag}(1, 1, 2)$ : $\chi_A = (X - 1)^2(X - 2)$ et $\mu_A = (X - 1)(X - 2)$. Mêmes racines, multiplicités différentes.
+:::
+
+:::attention Une fausse preuve classique
+On ne peut pas remplacer $X$ par $A$ dans $\det(XI_n - A)$. L'expression $\det(AI_n - A)$ est un nombre, alors que $\chi_A(A)$ est une matrice.
+:::`
       },
       {
-        title: '4. Diagonalisation',
-        content: r`Les propriétés suivantes sont équivalentes :
-• $u$ est diagonalisable ;
-• $E$ est la somme (directe) des sous-espaces propres de $u$ ;
-• $\chi_u$ est scindé et, pour toute valeur propre, $\dim \ker(u - \lambda\,\mathrm{id}) = m_\lambda$ ;
-• $\mu_u$ est scindé à racines simples ;
-• $u$ annule un polynôme scindé à racines simples.
-**Conséquences.** La restriction d'un endomorphisme diagonalisable à un sous-espace stable est diagonalisable. Sur $\mathbb{F}_q$, $u$ est diagonalisable si et seulement si $u^q = u$.
-**Diagonalisation simultanée.** Une famille d'endomorphismes diagonalisables qui commutent deux à deux est diagonalisable dans une même base.`
+        title: r`4. Quand $u$ est-il diagonalisable ?`,
+        content: r`:::theoreme Critères
+Les propriétés suivantes sont équivalentes :
+1. $u$ est diagonalisable ;
+2. $E$ est la somme directe des sous-espaces propres de $u$ ;
+3. $\chi_u$ est scindé et $\dim \ker(u - \lambda\,\mathrm{id}) = m_\lambda$ pour toute valeur propre $\lambda$ ;
+4. $\mu_u$ est scindé à racines simples ;
+5. $u$ annule un polynôme scindé à racines simples.
+:::
+
+:::demonstration de 1 ⟺ 4 ⟺ 5
+1. Si $u$ est diagonalisable, de valeurs propres distinctes $\lambda_1, \dots, \lambda_r$, le polynôme $\prod_i (X - \lambda_i)$ s'annule en $u$ : il suffit de le vérifier sur une base de vecteurs propres. D'où 5.
+2. Si $u$ annule $P$ scindé à racines simples, $\mu_u$ divise $P$ : il est aussi scindé à racines simples. D'où 4.
+3. Si $\mu_u = \prod_i (X - \lambda_i)$, avec des $\lambda_i$ distincts, le lemme des noyaux donne $E = \ker \mu_u(u) = \bigoplus_i \ker(u - \lambda_i\,\mathrm{id})$. Donc $u$ est diagonalisable.
+:::
+
+:::corollaire
+• La restriction d'un endomorphisme diagonalisable à un sous-espace stable est diagonalisable : elle annule le même polynôme.
+• Sur $\mathbb{F}_q$, $u$ est diagonalisable si et seulement si $u^q = u$, car $X^q - X = \prod_{a \in \mathbb{F}_q}(X - a)$.
+:::
+
+:::theoreme Diagonalisation simultanée
+Une famille d'endomorphismes diagonalisables qui commutent deux à deux est diagonalisable dans une même base.
+:::
+
+:::demonstration pour deux endomorphismes $u$ et $v$
+1. Soit $F$ un sous-espace propre de $u$, pour la valeur propre $\lambda$. Si $x \in F$, $u(v(x)) = v(u(x)) = \lambda v(x)$ : $F$ est stable par $v$.
+2. La restriction de $v$ à $F$ est diagonalisable : il existe une base de $F$ formée de vecteurs propres de $v$, qui sont aussi propres pour $u$.
+3. On réunit ces bases quand $F$ parcourt les sous-espaces propres de $u$.
+:::
+
+**Choisir le bon critère.**
+
+| Ce que l'on connaît | Critère à utiliser |
+|:---|:---|
+| Une relation polynomiale sur $u$ | 5 : polynôme annulateur scindé à racines simples |
+| Les coefficients de la matrice | 3 : racines de $\chi_u$ et dimensions |
+| Une matrice réelle symétrique | théorème spectral |
+| Une seule valeur propre $\lambda$ | diagonalisable seulement si $u = \lambda\,\mathrm{id}$ |
+
+:::exemple
+Si $A \in \mathcal{M}_n(\mathbb{C})$ vérifie $A^k = I_n$ avec $k \geq 1$, elle est diagonalisable : $X^k - 1$ a $k$ racines distinctes dans $\mathbb{C}$.
+:::
+
+:::contre-exemple Le même énoncé sur $\mathbb{F}_p$
+$A = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ vérifie $A^p = I_2$ dans $\mathcal{M}_2(\mathbb{F}_p)$. Elle n'est pas diagonalisable, car sa seule valeur propre est $1$ et $A \neq I_2$. Ici, $X^p - 1 = (X - 1)^p$ n'est pas à racines simples.
+:::`
       },
       {
-        title: '5. Trigonalisation et endomorphismes nilpotents',
-        content: r`$u$ est **trigonalisable** si et seulement si $\chi_u$ est scindé sur $K$ (ou, ce qui revient au même, si $\mu_u$ l'est). Toute matrice de $\mathcal{M}_n(\mathbb{C})$ est donc trigonalisable. Une famille d'endomorphismes trigonalisables qui commutent est trigonalisable dans une même base.
-Un endomorphisme est **nilpotent** si l'une de ses puissances est nulle. Sont équivalents : $u$ nilpotent ; $\chi_u = X^n$ ; $\mu_u = X^p$ avec $p \leq n$ ; $u$ trigonalisable avec $0$ pour seule valeur propre.
-En caractéristique nulle, $u$ est nilpotent si et seulement si $\operatorname{tr}(u^k) = 0$ pour tout $k \in \{1, \dots, n\}$.
-Un endomorphisme nilpotent et diagonalisable est nul.`
+        title: r`5. Trigonalisation et endomorphismes nilpotents`,
+        content: r`:::theoreme
+$u$ est **trigonalisable** si et seulement si $\chi_u$ est scindé sur $K$, ou, ce qui revient au même, si $\mu_u$ est scindé sur $K$.
+
+Toute matrice de $\mathcal{M}_n(\mathbb{C})$ est donc trigonalisable.
+:::
+
+:::demonstration
+1. Une matrice triangulaire de diagonale $t_1, \dots, t_n$ a pour polynôme caractéristique $\prod_i (X - t_i)$, qui est scindé.
+2. Réciproquement, on raisonne par récurrence sur $n$. Si $\chi_u$ est scindé, $u$ a un vecteur propre $e_1$. L'endomorphisme $\bar u$ induit sur $E/Ke_1$ vérifie $\chi_u = (X - \lambda_1)\chi_{\bar u}$ : $\chi_{\bar u}$ est scindé.
+3. Par hypothèse de récurrence, $\bar u$ est triangulaire dans une base $(\bar e_2, \dots, \bar e_n)$. Alors $u$ l'est dans $(e_1, e_2, \dots, e_n)$.
+:::
+
+Une famille d'endomorphismes trigonalisables qui commutent deux à deux est trigonalisable dans une même base.
+
+:::definition
+$u$ est **nilpotent** si l'une de ses puissances est nulle. Son **indice** est le plus petit $p \geq 1$ tel que $u^p = 0$.
+:::
+
+:::propriete Caractérisations
+Il y a équivalence entre :
+• $u$ est nilpotent ;
+• $\chi_u = X^n$ ;
+• $\mu_u = X^p$ avec $p \leq n$ ;
+• $u$ est trigonalisable et $0$ est sa seule valeur propre.
+
+En caractéristique nulle, il y a aussi équivalence avec : $\operatorname{tr}(u^k) = 0$ pour tout $k \in \{1, \dots, n\}$.
+:::
+
+:::exemple
+$N = \begin{pmatrix} 0 & 1 & 2 \\ 0 & 0 & 3 \\ 0 & 0 & 0 \end{pmatrix}$ vérifie $N^2 = 3E_{13}$ et $N^3 = 0$ : son indice est $3$.
+:::
+
+:::question Un endomorphisme est à la fois nilpotent et diagonalisable. Que peut-on dire ?
+Il est nul. Sa seule valeur propre est $0$, donc sa matrice dans une base de vecteurs propres est la matrice nulle. Cet argument termine la preuve d'unicité de Dunford.
+:::`
       },
       {
-        title: '6. Sous-espaces caractéristiques et décomposition de Dunford',
-        content: r`On suppose $\chi_u = \prod_{i=1}^r (X - \lambda_i)^{m_i}$ scindé. Le **sous-espace caractéristique** associé à $\lambda_i$ est $N_i = \ker (u - \lambda_i\,\mathrm{id})^{m_i}$. Le lemme des noyaux donne $E = N_1 \oplus \cdots \oplus N_r$, et $\dim N_i = m_i$.
-**Théorème (Dunford).** Il existe un **unique** couple $(d, n)$ d'endomorphismes tel que
-$$u = d + n, \qquad d \text{ diagonalisable}, \qquad n \text{ nilpotent}, \qquad dn = nd.$$
+        title: r`6. Sous-espaces caractéristiques et décomposition de Dunford`,
+        content: r`On suppose $\chi_u = \prod_{i=1}^r (X - \lambda_i)^{m_i}$ scindé, avec des $\lambda_i$ distincts.
+
+:::definition
+Le **sous-espace caractéristique** associé à $\lambda_i$ est $N_i = \ker(u - \lambda_i\,\mathrm{id})^{m_i}$.
+:::
+
+:::propriete
+$E = N_1 \oplus \cdots \oplus N_r$, chaque $N_i$ est stable par $u$, et $\dim N_i = m_i$.
+:::
+
+Dans une base adaptée à cette décomposition, la matrice de $u$ est diagonale par blocs.
+
+<svg class="geo-svg-figure" viewBox="0 0 360 200" width="360" height="200" style="width:100%; max-width:360px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Matrice de u par blocs, avec deux valeurs propres. Le premier bloc, de taille m1, est triangulaire, de diagonale lambda 1. Le second, de taille m2, est triangulaire, de diagonale lambda 2. Les coefficients hors des blocs sont nuls. La diagonale forme d, la partie au-dessus de la diagonale dans chaque bloc forme n." xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="var(--text-muted, #64748b)" stroke-width="2"><path d="M30,12 H18 V188 H30"/><path d="M182,12 H194 V188 H182"/></g><g stroke="none" fill-opacity="0.16"><path d="M26,20 H126 V120 z" fill="var(--fig-rouge, #dc2626)"/><path d="M126,120 H186 V180 z" fill="var(--fig-rouge, #dc2626)"/></g><g stroke="var(--fig-bleu, #2563eb)" stroke-width="4"><line x1="26" y1="20" x2="126" y2="120"/><line x1="126" y1="120" x2="186" y2="180"/></g><g fill="none" stroke="var(--text-muted, #64748b)" stroke-dasharray="4 4"><rect x="26" y="20" width="100" height="100"/><rect x="126" y="120" width="60" height="60"/></g><g font-family="system-ui, sans-serif" font-size="17" font-weight="700" fill="var(--text-muted, #64748b)" text-anchor="middle"><text x="156" y="76">0</text><text x="76" y="156">0</text></g><g font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)"><text x="210" y="50">bloc de taille m₁,</text><text x="210" y="68">valeur propre λ₁</text><text x="210" y="100" fill="var(--fig-bleu, #2563eb)" font-weight="700">diagonale : d</text><text x="210" y="120" fill="var(--fig-rouge, #dc2626)" font-weight="700">au-dessus : n</text><text x="210" y="152">bloc de taille m₂,</text><text x="210" y="170">valeur propre λ₂</text></g></svg>
+
+:::theoreme Décomposition de Dunford
+Si $\chi_u$ est scindé, il existe un **unique** couple $(d, n)$ d'endomorphismes tel que
+$$u = d + n, \quad d \text{ diagonalisable}, \quad n \text{ nilpotent}, \quad dn = nd.$$
 De plus, $d$ et $n$ sont des polynômes en $u$.
-L'hypothèse de **commutation** est indispensable : $\begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix}$ est diagonalisable (deux valeurs propres distinctes), donc sa décomposition est $d = u$, $n = 0$, et non « diagonale plus partie strictement triangulaire ».`
+:::
+
+La preuve complète est le développement 1. Sur chaque $N_i$, $d$ est l'homothétie de rapport $\lambda_i$, et $n = u - \lambda_i\,\mathrm{id}$.
+
+:::contre-exemple La commutation est indispensable
+$A = \begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix}$ a deux valeurs propres distinctes, donc elle est diagonalisable. Sa décomposition est $D = A$, $N = 0$. Séparer la diagonale $\operatorname{diag}(1, 2)$ du coefficient $1$ donne deux matrices qui **ne commutent pas** : ce n'est pas la décomposition de Dunford.
+:::
+
+:::question Sur une matrice triangulaire dont tous les coefficients diagonaux sont égaux, quelle est la décomposition ?
+Si la diagonale est constante, égale à $\lambda$, alors $D = \lambda I_n$ commute avec tout. La partie strictement triangulaire est nilpotente. Dans ce cas seulement, on lit la décomposition directement : $A = \lambda I_n + N$.
+:::`
       },
       {
-        title: '7. Exponentielle de matrices',
-        content: r`Pour $A \in \mathcal{M}_n(\mathbb{C})$, la série $\exp(A) = \sum_{k \geq 0} \frac{A^k}{k!}$ converge normalement sur toute partie bornée.
-• Si $AB = BA$, alors $\exp(A + B) = \exp(A)\exp(B)$. L'hypothèse ne peut pas être supprimée.
-• $\exp(A)$ est inversible, d'inverse $\exp(-A)$, et c'est un **polynôme en $A$** (qui dépend de $A$).
+        title: r`7. Exponentielle de matrices`,
+        content: r`:::definition
+Pour $A \in \mathcal{M}_n(\mathbb{C})$, on pose $\exp(A) = \displaystyle\sum_{k \geq 0} \frac{A^k}{k!}$. La série converge normalement sur toute partie bornée.
+:::
+
+:::propriete Règles de calcul
+• Si $AB = BA$, alors $\exp(A + B) = \exp(A)\exp(B)$.
+• $\exp(A)$ est inversible, d'inverse $\exp(-A)$.
 • $\exp(PAP^{-1}) = P\exp(A)P^{-1}$ et $\det \exp(A) = e^{\operatorname{tr} A}$.
-• $t \mapsto \exp(tA)$ est dérivable, de dérivée $A\exp(tA) = \exp(tA)A$. L'unique solution de $X' = AX$, $X(0) = X_0$ est $t \mapsto \exp(tA)X_0$.
-**Calcul par Dunford.** Si $A = D + N$, alors $\exp(tA) = \exp(tD) \sum_{k=0}^{p-1} \frac{t^k N^k}{k!}$, où $p$ est l'indice de nilpotence de $N$.
-En particulier, toutes les solutions de $X' = AX$ tendent vers $0$ en $+\infty$ si et seulement si toutes les valeurs propres de $A$ ont une partie réelle strictement négative.`
+• $\exp(A)$ est un **polynôme en $A$**, mais ce polynôme dépend de $A$.
+:::
+
+:::contre-exemple Sans commutation
+Avec $A = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$ et $B = \begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix}$, $\exp(A)\exp(B) = \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}$. Mais $\exp(A + B) = \begin{pmatrix} \cosh 1 & \sinh 1 \\ \sinh 1 & \cosh 1 \end{pmatrix}$, dont les deux coefficients diagonaux sont égaux.
+:::
+
+:::theoreme Systèmes différentiels
+L'application $t \mapsto \exp(tA)$ est dérivable, de dérivée $A\exp(tA) = \exp(tA)A$. L'unique solution de $X' = AX$, $X(0) = X_0$, est $t \mapsto \exp(tA)X_0$.
+:::
+
+:::propriete Calcul par Dunford
+Si $A = D + N$ est la décomposition de Dunford de $A$ et $p$ l'indice de $N$, alors
+$$\exp(tA) = \exp(tD)\sum_{k=0}^{p-1} \frac{t^kN^k}{k!}.$$
+:::
+
+:::exemple
+Pour $A = \begin{pmatrix} 2 & 1 \\ 0 & 2 \end{pmatrix}$ : $D = 2I_2$, $N = E_{12}$ et $N^2 = 0$. Donc $\exp(tA) = e^{2t}(I_2 + tN) = \begin{pmatrix} e^{2t} & te^{2t} \\ 0 & e^{2t} \end{pmatrix}$.
+:::
+
+:::corollaire Comportement en $+\infty$
+Toutes les solutions de $X' = AX$ tendent vers $0$ en $+\infty$ si et seulement si toutes les valeurs propres de $A$ ont une partie réelle strictement négative.
+:::`
       },
       {
-        title: r`8. Topologie de $\mathcal{M}_n(\mathbb{C})$ et réduction`,
-        content: r`• $GL_n(\mathbb{C})$ est un ouvert dense de $\mathcal{M}_n(\mathbb{C})$.
-• L'ensemble des matrices diagonalisables est **dense** dans $\mathcal{M}_n(\mathbb{C})$ : on trigonalise, puis on perturbe les coefficients diagonaux pour les rendre distincts. Une identité polynomiale vraie pour les matrices diagonalisables est donc vraie partout, par continuité.
-• C'est **faux sur $\mathbb{R}$** : une limite de matrices réelles diagonalisables sur $\mathbb{R}$ a un polynôme caractéristique scindé sur $\mathbb{R}$, ce qui exclut $\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$.
+        title: r`8. Réduction et topologie de $\mathcal{M}_n(\mathbb{C})$`,
+        content: r`:::theoreme Densité
+L'ensemble des matrices diagonalisables est **dense** dans $\mathcal{M}_n(\mathbb{C})$.
+:::
+
+:::idee
+On trigonalise, puis on perturbe légèrement les coefficients diagonaux pour les rendre distincts. Une identité polynomiale vraie pour les matrices diagonalisables est donc vraie partout, par continuité (développement 3).
+:::
+
+:::exemple
+$\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ n'est pas diagonalisable. C'est la limite des matrices $\begin{pmatrix} 1 & 1 \\ 0 & 1 + \frac{1}{k} \end{pmatrix}$, qui le sont.
+:::
+
+:::contre-exemple C'est faux sur $\mathbb{R}$
+Une limite de matrices réelles diagonalisables sur $\mathbb{R}$ a un polynôme caractéristique scindé sur $\mathbb{R}$. Cela exclut $\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$, dont le polynôme caractéristique est $X^2 + 1$.
+:::
+
+**À connaître aussi.**
+
+• $GL_n(\mathbb{C})$ est un ouvert dense de $\mathcal{M}_n(\mathbb{C})$.
 • L'intérieur de l'ensemble des matrices diagonalisables de $\mathcal{M}_n(\mathbb{C})$ est l'ensemble des matrices à $n$ valeurs propres distinctes.
-• Une matrice $A$ est nilpotente si et seulement si la matrice nulle est adhérente à sa classe de similitude.`
+• Une matrice est nilpotente si et seulement si la matrice nulle est adhérente à sa classe de similitude.`
       },
       {
         title: r`9. Endomorphismes cycliques et invariants de similitude`,
         scope: 'externe',
-        content: r`$u$ est **cyclique** s'il existe $x \in E$ tel que $(x, u(x), \dots, u^{n-1}(x))$ soit une base de $E$. La matrice de $u$ dans cette base est la **matrice compagnon** de $\chi_u$, et $\mu_u = \chi_u$. Réciproquement, $\mu_u = \chi_u$ entraîne que $u$ est cyclique.
-Pour tout $u$, il existe $x \in E$ dont le polynôme annulateur local $\mu_{u,x}$ (générateur de $\{P : P(u)(x) = 0\}$) est égal à $\mu_u$.
-**Réduction de Frobenius (énoncé).** Il existe une unique suite de polynômes unitaires non constants $P_1, \dots, P_s$ tels que $P_{i+1}$ divise $P_i$ et que $u$ soit représenté par une matrice diagonale par blocs, de blocs les matrices compagnons des $P_i$. Alors $P_1 = \mu_u$ et $P_1 \cdots P_s = \chi_u$. Deux endomorphismes sont semblables si et seulement s'ils ont les mêmes invariants. Par conséquent, deux matrices réelles semblables sur $\mathbb{C}$ sont semblables sur $\mathbb{R}$.
-Le programme ne cite pas cette réduction : ne la proposer que si on la maîtrise.`
+        content: r`:::definition
+$u$ est **cyclique** s'il existe $x \in E$ tel que $(x, u(x), \dots, u^{n-1}(x))$ soit une base de $E$. La matrice de $u$ dans cette base est la **matrice compagnon** de $\chi_u$.
+:::
+
+:::propriete
+$u$ est cyclique si et seulement si $\mu_u = \chi_u$.
+:::
+
+Cela repose sur un lemme : pour tout $u$, il existe $x \in E$ dont le polynôme annulateur local $\mu_{u,x}$, générateur de $\{P : P(u)(x) = 0\}$, est égal à $\mu_u$.
+
+:::exemple
+Une matrice à $n$ valeurs propres distinctes est cyclique, puisque $\mu = \chi$. Au contraire, $I_2$ ne l'est pas : $\mu = X - 1$ et $\chi = (X - 1)^2$.
+:::
+
+:::theoreme Réduction de Frobenius (admis)
+Il existe une unique suite de polynômes unitaires non constants $P_1, \dots, P_s$ telle que $P_{i+1}$ divise $P_i$ et que $u$ soit représenté par une matrice diagonale par blocs, de blocs les matrices compagnons des $P_i$.
+
+Alors $P_1 = \mu_u$ et $P_1 \cdots P_s = \chi_u$. Deux endomorphismes sont semblables si et seulement s'ils ont les mêmes invariants $P_1, \dots, P_s$.
+:::
+
+:::corollaire
+Deux matrices réelles semblables sur $\mathbb{C}$ sont semblables sur $\mathbb{R}$.
+:::
+
+:::attention Le jour de l'oral
+Le programme ne cite pas cette réduction. Ne la proposez que si vous la maîtrisez.
+:::`
       }
     ],
     methods: [
       {
-        title: 'Déterminer une décomposition de Dunford en pratique',
+        title: 'Méthode : Déterminer une décomposition de Dunford en pratique',
         example: r`$A = \begin{pmatrix} 3 & 1 & 0 \\ -1 & 1 & 0 \\ 1 & 0 & 1 \end{pmatrix}$`,
         steps: [
           r`**1. Polynôme caractéristique.** En développant selon la dernière colonne, $\chi_A = (X - 1)\big((X-3)(X-1) + 1\big) = (X-1)(X-2)^2$.`,
@@ -110,7 +343,7 @@ Le programme ne cite pas cette réduction : ne la proposer que si on la maîtris
         ]
       },
       {
-        title: 'Montrer qu\'une matrice est diagonalisable : choisir le bon critère',
+        title: 'Méthode : Montrer qu\'une matrice est diagonalisable : choisir le bon critère',
         example: r`Une matrice vérifie $A^3 = A$ ; une autre est donnée par ses coefficients ; une troisième est réelle et symétrique.`,
         steps: [
           r`**Une relation polynomiale est donnée** : on cherche un polynôme annulateur scindé à racines simples. Ici $X^3 - X = X(X-1)(X+1)$ convient si la caractéristique du corps n'est pas $2$.`,
@@ -120,12 +353,12 @@ Le programme ne cite pas cette réduction : ne la proposer que si on la maîtris
         ]
       },
       {
-        title: r`Calculer $\exp(tA)$ sans réduire complètement`,
+        title: r`Méthode : Calculer $\exp(tA)$ sans réduire complètement`,
         example: r`$A$ annule $(X-1)(X-2)^2$, comme dans la première méthode.`,
         steps: [
-          r`**1.** Il existe un polynôme $R_t$ de degré au plus $2$ tel que $\exp(tA) = R_t(A)$ : c'est celui qui coïncide avec $x \mapsto e^{tx}$ en $1$, et en $2$ à l'ordre $1$. Il est déterminé par $R_t(1) = e^{t}$, $R_t(2) = e^{2t}$ et $R_t'(2) = te^{2t}$.`,
-          r`**2.** On écrit $R_t = \alpha (X-2)^2 + \beta (X-2) + \gamma$. Alors $\gamma = e^{2t}$, $\beta = te^{2t}$ et $\alpha - \beta + \gamma = e^t$, donc $\alpha = e^t + (t-1)e^{2t}$.`,
-          r`**3.** Conclusion : $\exp(tA) = e^{2t} I + te^{2t}(A - 2I) + \big(e^t + (t-1)e^{2t}\big)(A-2I)^2$.`,
+          r`**1. Chercher un polynôme en $A$.** Il existe un polynôme $R_t$ de degré au plus $2$ tel que $\exp(tA) = R_t(A)$ : c'est celui qui coïncide avec $x \mapsto e^{tx}$ en $1$, et en $2$ à l'ordre $1$. Il est déterminé par $R_t(1) = e^{t}$, $R_t(2) = e^{2t}$ et $R_t'(2) = te^{2t}$.`,
+          r`**2. Trouver ses coefficients.** On écrit $R_t = \alpha (X-2)^2 + \beta (X-2) + \gamma$. Alors $\gamma = e^{2t}$, $\beta = te^{2t}$ et $\alpha - \beta + \gamma = e^t$, donc $\alpha = e^t + (t-1)e^{2t}$.`,
+          r`**3. Conclure.** $\exp(tA) = e^{2t} I + te^{2t}(A - 2I) + \big(e^t + (t-1)e^{2t}\big)(A-2I)^2$.`,
           r`**4. Contrôles rapides** : en $t = 0$, on trouve $I$ ; la dérivée en $0$ doit donner $A$. Ici $\alpha'(0) = 1 + 1 - 2 = 0$, $\beta'(0) = 1$ et $\gamma'(0) = 2$ : on obtient bien $2I + (A - 2I) = A$.`
         ]
       }
@@ -135,7 +368,11 @@ Le programme ne cite pas cette réduction : ne la proposer que si on la maîtris
         title: 'Décomposition de Dunford : existence, unicité, caractère polynomial',
         lessons: agregLecons([150, 151, 152, 156], [117, 118, 119, 122, 309, 316, 317]),
         statement: r`Soit $E$ un $K$-espace vectoriel de dimension finie et $u \in \mathcal{L}(E)$ dont le polynôme caractéristique est scindé. Il existe un unique couple $(d, n)$ d'endomorphismes de $E$ tel que $u = d + n$, $d$ diagonalisable, $n$ nilpotent et $dn = nd$. De plus, $d$ et $n$ appartiennent à $K[u]$.`,
-        proof: r`**Étape 1 : existence.** Écrivons $\chi_u = \prod_{i=1}^r (X - \lambda_i)^{m_i}$, les $\lambda_i$ étant deux à deux distincts, et $N_i = \ker(u - \lambda_i\,\mathrm{id})^{m_i}$. D'après le théorème de Cayley-Hamilton, $\chi_u(u) = 0$. Le lemme des noyaux donne
+        proof: r`:::idee
+Sur chaque sous-espace caractéristique, $u$ est une homothétie plus un nilpotent. Le théorème chinois fournit un seul polynôme qui réalise toutes ces homothéties à la fois ; c'est ce caractère polynomial qui donne ensuite l'unicité.
+:::
+
+**Étape 1 : existence.** C'est ici que sert l'hypothèse « $\chi_u$ est scindé ». Écrivons $\chi_u = \prod_{i=1}^r (X - \lambda_i)^{m_i}$, les $\lambda_i$ étant deux à deux distincts, et $N_i = \ker(u - \lambda_i\,\mathrm{id})^{m_i}$. D'après le théorème de Cayley-Hamilton, $\chi_u(u) = 0$. Le lemme des noyaux donne
 $$E = N_1 \oplus \cdots \oplus N_r.$$
 Les polynômes $(X - \lambda_i)^{m_i}$ sont deux à deux premiers entre eux. Par le théorème chinois dans $K[X]$, il existe $P \in K[X]$ tel que $P \equiv \lambda_i \pmod{(X - \lambda_i)^{m_i}}$ pour tout $i$. Posons $d = P(u)$ et $n = u - d$.
 
@@ -143,7 +380,7 @@ Soit $x \in N_i$. On écrit $P = \lambda_i + (X-\lambda_i)^{m_i} Q_i$, donc $d(x
 
 Enfin $d$ et $n$ sont des polynômes en $u$ : ils commutent.
 
-**Étape 2 : unicité.** Soit $(d', n')$ un autre couple convenable. Comme $d'$ commute avec $n'$, il commute avec $u = d' + n'$, donc avec tout polynôme en $u$, en particulier avec $d$. De même, $n'$ commute avec $n$. L'égalité $d + n = d' + n'$ donne
+**Étape 2 : unicité.** C'est ici que sert l'hypothèse $d'n' = n'd'$. Soit $(d', n')$ un autre couple convenable. Comme $d'$ commute avec $n'$, il commute avec $u = d' + n'$, donc avec tout polynôme en $u$, en particulier avec $d$. De même, $n'$ commute avec $n$. L'égalité $d + n = d' + n'$ donne
 $$d - d' = n' - n.$$
 
 • $d$ et $d'$ sont diagonalisables et commutent : ils sont diagonalisables dans une même base, donc $d - d'$ est diagonalisable.
@@ -162,17 +399,27 @@ L'endomorphisme $d - d'$ est diagonalisable et nilpotent : sa seule valeur propr
         lessons: agregLecons([150, 155, 156, 204, 214], []),
         statement: r`Pour toute matrice $A \in GL_n(\mathbb{C})$, il existe un polynôme $Q \in \mathbb{C}[X]$ tel que $A = \exp(Q(A))$. En particulier, $\exp : \mathcal{M}_n(\mathbb{C}) \to GL_n(\mathbb{C})$ est surjective.
 **Conséquence.** Une matrice $B \in GL_n(\mathbb{R})$ est l'exponentielle d'une matrice réelle si et seulement si $B$ est le carré d'une matrice réelle.`,
-        proof: r`Notons $\mathcal{A} = \mathbb{C}[A]$, algèbre commutative de dimension finie, et $\mathcal{A}^\times$ le groupe de ses éléments inversibles. Un élément de $\mathcal{A}$ inversible dans $\mathcal{M}_n(\mathbb{C})$ a son inverse dans $\mathcal{A}$ (l'inverse d'une matrice est un polynôme en cette matrice), donc $\mathcal{A}^\times = \mathcal{A} \cap GL_n(\mathbb{C})$. En particulier, $\mathcal{A}^\times$ est un ouvert de $\mathcal{A}$ qui contient $A$. L'algèbre $\mathcal{A}$ est un sous-espace de dimension finie, donc fermé : $\exp$ envoie $\mathcal{A}$ dans $\mathcal{A}^\times$. Comme $\mathcal{A}$ est commutative, $\exp : (\mathcal{A}, +) \to (\mathcal{A}^\times, \times)$ est un morphisme de groupes. Montrons qu'il est surjectif.
+        proof: r`:::idee
+On travaille dans l'algèbre commutative $\mathbb{C}[A]$, où $\exp$ est un morphisme de groupes. Son image est à la fois ouverte et fermée dans un groupe connexe : elle le remplit entièrement.
+:::
+
+**Étape 0 : le cadre.** Notons $\mathcal{A} = \mathbb{C}[A]$, algèbre commutative de dimension finie, et $\mathcal{A}^\times$ le groupe de ses éléments inversibles. Un élément de $\mathcal{A}$ inversible dans $\mathcal{M}_n(\mathbb{C})$ a son inverse dans $\mathcal{A}$ (l'inverse d'une matrice est un polynôme en cette matrice), donc $\mathcal{A}^\times = \mathcal{A} \cap GL_n(\mathbb{C})$.
+
+En particulier, $\mathcal{A}^\times$ est un ouvert de $\mathcal{A}$ qui contient $A$. L'algèbre $\mathcal{A}$ est un sous-espace de dimension finie, donc fermé : $\exp$ envoie $\mathcal{A}$ dans $\mathcal{A}^\times$. Comme $\mathcal{A}$ est commutative, $\exp : (\mathcal{A}, +) \to (\mathcal{A}^\times, \times)$ est un morphisme de groupes.
+
+Montrons qu'il est surjectif.
 
 **Étape 1 : $\mathcal{A}^\times$ est connexe.** Soit $M, N \in \mathcal{A}^\times$. La fonction $z \mapsto \det\big((1-z)M + zN\big)$ est polynomiale et non nulle (elle vaut $\det M \neq 0$ en $0$) : elle n'a qu'un nombre fini de zéros, et ni $0$ ni $1$ n'en sont. Le complémentaire d'une partie finie de $\mathbb{C}$ est connexe par arcs, donc il existe un chemin continu $\gamma$ de $0$ à $1$ qui évite ces zéros. Alors $t \mapsto (1 - \gamma(t))M + \gamma(t)N$ est un chemin continu dans $\mathcal{A}^\times$ de $M$ à $N$.
 
-**Étape 2 : $\exp(\mathcal{A})$ est ouvert dans $\mathcal{A}^\times$.** L'application $\exp : \mathcal{A} \to \mathcal{A}$ est de classe $\mathcal{C}^1$ et sa différentielle en $0$ est l'identité, car $\exp(H) = I + H + o(\|H\|)$. Par le théorème d'inversion locale, $\exp(\mathcal{A})$ contient un voisinage ouvert $V$ de $I$ dans $\mathcal{A}$. Pour $M \in \mathcal{A}$, l'ensemble $\exp(M)V$ est contenu dans $\exp(\mathcal{A})$ (morphisme de groupes) ; c'est un voisinage de $\exp(M)$, car la multiplication par $\exp(M)$ est un homéomorphisme de $\mathcal{A}$. Donc $\exp(\mathcal{A})$ est ouvert.
+**Étape 2 : $\exp(\mathcal{A})$ est ouvert dans $\mathcal{A}^\times$.** L'application $\exp : \mathcal{A} \to \mathcal{A}$ est de classe $\mathcal{C}^1$ et sa différentielle en $0$ est l'identité, car $\exp(H) = I + H + o(\|H\|)$. Par le théorème d'inversion locale, $\exp(\mathcal{A})$ contient un voisinage ouvert $V$ de $I$ dans $\mathcal{A}$.
+
+Pour $M \in \mathcal{A}$, l'ensemble $\exp(M)V$ est contenu dans $\exp(\mathcal{A})$ (morphisme de groupes) ; c'est un voisinage de $\exp(M)$, car la multiplication par $\exp(M)$ est un homéomorphisme de $\mathcal{A}$. Donc $\exp(\mathcal{A})$ est ouvert.
 
 **Étape 3 : $\exp(\mathcal{A})$ est fermé dans $\mathcal{A}^\times$.** C'est un sous-groupe $H$ de $\mathcal{A}^\times$. Son complémentaire est la réunion des classes $MH$ pour $M \in \mathcal{A}^\times \setminus H$, qui sont ouvertes puisque $H$ l'est.
 
-Comme $\exp(\mathcal{A})$ est non vide, la connexité donne $\exp(\mathcal{A}) = \mathcal{A}^\times$. Or $A \in \mathcal{A}^\times$ : il existe $Q$ tel que $A = \exp(Q(A))$.
+**Étape 4 : conclusion.** Comme $\exp(\mathcal{A})$ est non vide, la connexité donne $\exp(\mathcal{A}) = \mathcal{A}^\times$. Or $A \in \mathcal{A}^\times$ : il existe $Q$ tel que $A = \exp(Q(A))$.
 
-**Conséquence.** Si $B = \exp(M)$ avec $M$ réelle, alors $B = \exp(M/2)^2$. Réciproquement, soit $B = C^2$ avec $C$ réelle, nécessairement inversible. Il existe $Q \in \mathbb{C}[X]$ tel que $C = \exp(Q(C))$. En conjuguant, $C = \exp(\overline{Q}(C))$, où $\overline{Q}$ a pour coefficients les conjugués de ceux de $Q$. Les matrices $Q(C)$ et $\overline{Q}(C)$ commutent, donc $B = C^2 = \exp\big((Q + \overline{Q})(C)\big)$, et $(Q + \overline{Q})(C)$ est réelle. $\blacksquare$`,
+**Étape 5 : la conséquence sur $\mathbb{R}$.** Si $B = \exp(M)$ avec $M$ réelle, alors $B = \exp(M/2)^2$. Réciproquement, soit $B = C^2$ avec $C$ réelle, nécessairement inversible. Il existe $Q \in \mathbb{C}[X]$ tel que $C = \exp(Q(C))$. En conjuguant, $C = \exp(\overline{Q}(C))$, où $\overline{Q}$ a pour coefficients les conjugués de ceux de $Q$. Les matrices $Q(C)$ et $\overline{Q}(C)$ commutent, donc $B = C^2 = \exp\big((Q + \overline{Q})(C)\big)$, et $(Q + \overline{Q})(C)$ est réelle. $\blacksquare$`,
         tips: [
           r`Justifier que $\mathcal{A}$ est fermée : tout sous-espace de dimension finie d'un espace normé est fermé.`,
           r`La matrice $\begin{pmatrix} -1 & 1 \\ 0 & -1 \end{pmatrix}$ est-elle l'exponentielle d'une matrice réelle ? Non : une racine carrée réelle $C$ aurait des valeurs propres $\pm i$, conjuguées donc distinctes ; elle serait diagonalisable sur $\mathbb{C}$, et son carré aussi, ce qui est faux.`,
@@ -183,9 +430,15 @@ Comme $\exp(\mathcal{A})$ est non vide, la connexité donne $\exp(\mathcal{A}) =
         title: r`Densité des matrices diagonalisables et théorème de Cayley-Hamilton`,
         lessons: agregLecons([149, 150, 152, 206], [117, 118, 119, 121, 309, 316]),
         statement: r`L'ensemble des matrices de $\mathcal{M}_n(\mathbb{C})$ à $n$ valeurs propres distinctes est dense dans $\mathcal{M}_n(\mathbb{C})$. On en déduit le théorème de Cayley-Hamilton : $\chi_A(A) = 0$ pour toute $A \in \mathcal{M}_n(\mathbb{C})$.`,
-        proof: r`**Étape 1 : densité.** Soit $A \in \mathcal{M}_n(\mathbb{C})$. Comme $\chi_A$ est scindé, il existe $P \in GL_n(\mathbb{C})$ et $T$ triangulaire supérieure, de coefficients diagonaux $t_1, \dots, t_n$, telles que $A = PTP^{-1}$. Pour $k \geq 1$, posons
+        proof: r`:::idee
+Le théorème est évident pour une matrice diagonalisable. Comme ces matrices sont denses et que $A \mapsto \chi_A(A)$ est continue, il est vrai pour toutes.
+:::
+
+**Étape 1 : densité.** Soit $A \in \mathcal{M}_n(\mathbb{C})$. Comme $\chi_A$ est scindé, il existe $P \in GL_n(\mathbb{C})$ et $T$ triangulaire supérieure, de coefficients diagonaux $t_1, \dots, t_n$, telles que $A = PTP^{-1}$. Pour $k \geq 1$, posons
 $$T_k = T + \frac{1}{k}\operatorname{diag}(1, 2, \dots, n), \qquad A_k = PT_kP^{-1}.$$
-Alors $A_k \to A$ par continuité du produit matriciel. Les valeurs propres de $A_k$ sont les $t_j + \frac{j}{k}$. Pour $i \neq j$, l'égalité $t_i + \frac{i}{k} = t_j + \frac{j}{k}$ équivaut à $k(t_i - t_j) = j - i \neq 0$, donc n'a lieu que pour au plus une valeur de $k$. Il n'y a qu'un nombre fini de couples $(i, j)$ : pour $k$ assez grand, $A_k$ a $n$ valeurs propres distinctes. Elle est alors diagonalisable.
+Alors $A_k \to A$ par continuité du produit matriciel. Les valeurs propres de $A_k$ sont les $t_j + \frac{j}{k}$.
+
+Pour $i \neq j$, l'égalité $t_i + \frac{i}{k} = t_j + \frac{j}{k}$ équivaut à $k(t_i - t_j) = j - i \neq 0$, donc n'a lieu que pour au plus une valeur de $k$. Il n'y a qu'un nombre fini de couples $(i, j)$ : pour $k$ assez grand, $A_k$ a $n$ valeurs propres distinctes. Elle est alors diagonalisable.
 
 **Étape 2 : cas diagonalisable.** Si $A = P\operatorname{diag}(\lambda_1, \dots, \lambda_n)P^{-1}$, alors $\chi_A(A) = P\operatorname{diag}(\chi_A(\lambda_1), \dots, \chi_A(\lambda_n))P^{-1} = 0$.
 
@@ -222,6 +475,16 @@ Alors $A_k \to A$ par continuité du produit matriciel. Les valeurs propres de $
       { q: r`Comment calculer $A^{100}$ pour une matrice $3 \times 3$ sans la diagonaliser ?`, a: r`On effectue la division euclidienne de $X^{100}$ par un polynôme annulateur de degré au plus $3$. Le reste, de degré au plus $2$, se trouve en évaluant en les racines, et en dérivant pour une racine multiple.` },
       { q: r`Une matrice $A \in \mathcal{M}_n(\mathbb{C})$ telle que $A^k = I_n$ pour un $k \geq 1$ est-elle diagonalisable ? Et sur $\mathbb{F}_p$ ?`, a: r`Sur $\mathbb{C}$, oui : $X^k - 1$ est scindé à racines simples. Sur $\mathbb{F}_p$, non en général : $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ vérifie $A^p = I_2$ sans être diagonalisable. Ici, $X^p - 1 = (X-1)^p$.` },
       { q: r`À quelle condition les solutions de $X' = AX$ sont-elles toutes bornées sur $\mathbb{R}_+$ ?`, a: r`Toutes les valeurs propres ont une partie réelle négative ou nulle et, pour celles de partie réelle nulle, le sous-espace caractéristique est égal au sous-espace propre (pas de partie nilpotente, qui ferait apparaître un facteur polynomial en $t$).` }
+    ],
+    recap: [
+      r`$\mu_u$ engendre l'idéal des polynômes annulateurs ; ses racines dans $K$ sont les valeurs propres de $u$.`,
+      r`Lemme des noyaux : si les $P_i$ sont deux à deux premiers entre eux, $\ker (P_1 \cdots P_r)(u) = \bigoplus_i \ker P_i(u)$.`,
+      r`Cayley-Hamilton : $\chi_u(u) = 0$, donc $\mu_u$ divise $\chi_u$.`,
+      r`$u$ est diagonalisable si et seulement si $\mu_u$ est scindé à racines simples ; trigonalisable si et seulement si $\chi_u$ est scindé.`,
+      r`Dunford : si $\chi_u$ est scindé, $u = d + n$ de façon unique, avec $d$ diagonalisable, $n$ nilpotent et $dn = nd$. De plus, $d, n \in K[u]$.`,
+      r`$\exp(A + B) = \exp(A)\exp(B)$ **si** $AB = BA$ ; $\det \exp(A) = e^{\operatorname{tr} A}$.`,
+      r`$X' = AX$ a pour solutions $t \mapsto \exp(tA)X_0$ ; avec Dunford, $\exp(tA) = \exp(tD)\sum_{k<p} \frac{(tN)^k}{k!}$.`,
+      r`Les matrices diagonalisables sont denses dans $\mathcal{M}_n(\mathbb{C})$, pas dans $\mathcal{M}_n(\mathbb{R})$ si $n \geq 2$.`
     ],
     flashcards: [
       { q: 'Énoncé du lemme des noyaux ?', a: r`Si $P = P_1 \cdots P_r$ avec des $P_i$ **deux à deux premiers entre eux**, alors $\ker P(u) = \bigoplus_i \ker P_i(u)$, et les projecteurs associés sont des polynômes en $u$.` },

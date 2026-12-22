@@ -216,7 +216,7 @@ _TA2(tier) {
         [inf(-a), '$0$', `$${a - b}$`, 'Forme indéterminée : la suite n\'a pas de limite'],
         'Les termes ont des limites de signes contraires : factorise par $n^3$.',
         `$u_n = n^3\\left(${this.poly([[a, ''], [(b > 0 ? '-' : '') + `\\frac{${Math.abs(b)}}{n}`, ''], [c ? (c < 0 ? '-' : '') + `\\frac{${Math.abs(c)}}{n^2}` : 0, '']])}\\right)$.`,
-        `La parenthèse tend vers $${a}$ et $n^3 \\to +\\infty$, donc $\\lim u_n = ${a > 0 ? '+' : '-'}\\infty$.`
+        `Pour $n \\geq 1$, on factorise : $u_n = n^3\\left(${this.poly([[a, ''], [(b > 0 ? '-' : '') + `\\frac{${Math.abs(b)}}{n}`, ''], [c ? (c < 0 ? '-' : '') + `\\frac{${Math.abs(c)}}{n^2}` : 0, '']])}\\right)$. La parenthèse tend vers $${a}$ et $n^3 \\to +\\infty$, donc $\\lim u_n = ${a > 0 ? '+' : '-'}\\infty$.`
       );
     }
     if (Math.random() < 0.6) {
@@ -339,4 +339,4 @@ methode_TA2(tier) {
     }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["TA2"] = "b826ea";
+(window.MathsChapitres = window.MathsChapitres || {})["TA2"] = "d78987";

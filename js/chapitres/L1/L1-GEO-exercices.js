@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/complementsL1.js, js/complementsL1b.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 _L1GEO_bary() {
     const R = this._L1Q();
@@ -345,4 +345,361 @@ _PSA_geoConique() {
       { instruction: 'Saisir les coordonnées (h;k), par exemple (2;-1).' });
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L1-GEO"] = "0e51bd";
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const r = String.raw;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const pgcd = (a, b) => (b ? pgcd(b, a % b) : Math.abs(a));
+const nb = (x) => { const [e, d] = String(Math.abs(+x.toFixed(9))).split('.'); return `${x < 0 ? '-' : ''}${e.length > 4 ? e.replace(/\B(?=(\d{3})+$)/g, '\\,') : e}${d ? `{,}${d}` : ''}`; };
+const par = (n) => (n < 0 ? `(${nb(n)})` : nb(n));
+const pm = (n) => (n < 0 ? `- ${nb(-n)}` : `+ ${nb(n)}`);
+const red = (a, b) => { const g = pgcd(a, b) * (b < 0 ? -1 : 1); return [a / g, b / g]; };
+const fr = (a, b) => { const [p, q] = red(a, b); return q === 1 ? nb(p) : r`${p < 0 ? '-' : ''}\frac{${nb(Math.abs(p))}}{${nb(q)}}`; };
+const ft = (a, b) => { const [p, q] = red(a, b); return q === 1 ? String(p) : `${p}/${q}`; };
+const lin = (T) => {
+    let s = '';
+    for (const [c, v] of T) { if (!c) continue; const a = Math.abs(c), t = v ? (a === 1 ? v : nb(a) + v) : nb(a); s += s ? (c < 0 ? ' - ' : ' + ') + t : (c < 0 ? '-' : '') + t; }
+    return s || '0';
+  };
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])() : null);
+const juger = (o, banque) => {
+    const v = G.shuffle(banque.filter((x) => x[1])), f = G.shuffle(banque.filter((x) => !x[1])), k = rnd(1, 3);
+    return G._multiQuestion(Object.assign({ propositions: v.slice(0, k).concat(f.slice(0, 4 - k)).map(([t, w, p]) => ({ t, v: w, p })) }, o));
+  };
+const fautive = (o) => exo({
+    title: o.titre, skill: o.competence || 'Repérer l\'étape fausse d\'un raisonnement',
+    statement: `${o.intro}\n\n${o.lignes.map((l, i) => `**Ligne ${i + 1}** : ${l}`).join('\n\n')}\n\nCe raisonnement contient une erreur. **Quelle est la première ligne fausse ?**\n\n*Écrire seulement son numéro.*`,
+    answer: String(o.fausse), acceptedAnswers: [`ligne ${o.fausse}`], placeholder: 'Numéro de la ligne', hint1: o.indice, hint2: o.indice2,
+    solution: `La première ligne fausse est la **ligne ${o.fausse}**. ${o.pourquoi}\n\n**Raisonnement corrigé.** ${o.correction}`
+  });
+const BLEU = 'var(--fig-bleu, #2563eb)', ROUGE = 'var(--fig-rouge, #dc2626)', VERT = 'var(--fig-vert, #047857)', GRIS = 'var(--text-muted, #64748b)', NOIR = 'var(--text-main, #0f172a)';
+const repere = (o) => {
+    const [x0, x1] = o.x, [y0, y1] = o.y, W = Math.round((x1 - x0) * o.ux + 50), H = Math.round((y1 - y0) * o.uy + 36);
+    const f2 = (v) => Math.round(v * 100) / 100, X = (x) => f2(30 + (x - x0) * o.ux), Y = (y) => f2(H - 20 - (y - y0) * o.uy), ax = Math.max(x0, Math.min(0, x1)), ay = Math.max(y0, Math.min(0, y1));
+    const lbl = (v) => String(+v.toFixed(2)).replace('.', ',').replace('-', '−');
+    let s = '';
+    for (let x = x0; x <= x1 + 1e-9; x += o.px || 1) s += `<line x1="${X(x)}" y1="${Y(y0)}" x2="${X(x)}" y2="${Y(y1)}" stroke="${GRIS}" stroke-width="0.5" stroke-opacity="0.35"/><text x="${X(x)}" y="${Y(ay) + 14}" font-size="11" text-anchor="middle" fill="${GRIS}">${lbl(x)}</text>`;
+    for (let y = y0; y <= y1 + 1e-9; y += o.py || 1) s += `<line x1="${X(x0)}" y1="${Y(y)}" x2="${X(x1)}" y2="${Y(y)}" stroke="${GRIS}" stroke-width="0.5" stroke-opacity="0.35"/>${Math.abs(y - ay) < 1e-9 ? '' : `<text x="${X(ax) - 5}" y="${Y(y) + 4}" font-size="11" text-anchor="end" fill="${GRIS}">${lbl(y)}</text>`}`;
+    s += `<line x1="${X(x0)}" y1="${Y(ay)}" x2="${X(x1)}" y2="${Y(ay)}" stroke="${GRIS}" stroke-width="1.5"/><line x1="${X(ax)}" y1="${Y(y0)}" x2="${X(ax)}" y2="${Y(y1)}" stroke="${GRIS}" stroke-width="1.5"/>`;
+    return `<svg class="geo-svg-figure" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:100%; max-width:${W}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${o.titre}" xmlns="http://www.w3.org/2000/svg">${s}${o.corps(X, Y)}</svg>`;
+  };
+const point = (X, Y, x, y, color = ROUGE) => `<circle cx="${X(x)}" cy="${Y(y)}" r="3.6" fill="${color}"/>`;
+const cxL = (a, b) => lin([[a, ''], [b, 'i']]);
+const vec = (v) => `(${v.join(', ')})`;
+const vsEV1 = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+const vaEV1 = (n, a, b) => Array.from({ length: n }, () => rnd(a, b));
+const scGEO = (u, v) => u.reduce((s, x, i) => s + x * v[i], 0);
+const ptGEO = (v) => `(${v.join(' ; ')})`;
+const versGEO = (A, B) => B.map((x, i) => x - A[i]);
+const melGEO = (...L) => { const p = G.shuffle([0, 1, 2]), s = [0, 1, 2].map(() => pick([1, -1])); return L.map((v) => p.map((i, j) => s[j] * v[i])); };
+const sgGEO = (n) => String(n).replace('-', '−');
+const NORMGEO = [[[1, 2, 2], 3], [[2, 3, 6], 7], [[1, 4, 8], 9], [[4, 4, 7], 9], [[2, 6, 9], 11]];
+const planGEO = (n, d) => `${lin([[n[0], 'x'], [n[1], 'y'], [n[2], 'z']])} = ${d}`;
+const angGEO = () => {
+    let [u, v, t] = pick([[[1, 1, 0], [0, 1, 1], 60], [[1, 1, 0], [0, -1, 1], 120], [[1, 0, 0], [1, 1, 0], 45], [[1, 0, 0], [-1, 1, 0], 135], [[1, 1, 0], [2, 1, 1], 30], [[1, 1, 0], [-2, -1, 1], 150], [[1, 2, 1], [2, 1, -1], 60], [[1, 2, 1], [-1, 1, 2], 60], [[2, 1, 2], [0, 1, 1], 45], [[1, 1, 1], [1, 1, -2], 90], [[1, 2, 2], [2, 1, -2], 90]]);
+    [u, v] = melGEO(u, v); const a = rnd(1, 3), b = rnd(1, 2); u = u.map((x) => a * x); v = v.map((x) => b * x); if (rnd(0, 1)) [u, v] = [v, u];
+    const s = scGEO(u, v), U = scGEO(u, u), W = scGEO(v, v), cos = { 30: r`\frac{\sqrt{3}}{2}`, 45: r`\frac{\sqrt{2}}{2}`, 60: r`\frac{1}{2}`, 90: '0', 120: r`-\frac{1}{2}`, 135: r`-\frac{\sqrt{2}}{2}`, 150: r`-\frac{\sqrt{3}}{2}` }[t];
+    return exo({
+      title: 'Angle de deux vecteurs de l\'espace', skill: 'Calculer un angle avec le produit scalaire', statement: r`Dans l'espace muni d'un repère orthonormé, on donne $\vec{u} = ${vec(u)}$ et $\vec{v} = ${vec(v)}$.
+
+**Quelle est la mesure, en degrés, de l'angle entre $\vec{u}$ et $\vec{v}$ ?** (entre $0$ et $180$)`,
+      answer: String(t), placeholder: 'Un nombre de degrés', hint1: r`Calcule le produit scalaire et les deux normes.`, hint2: r`$\cos\theta = \dfrac{\vec{u} \cdot \vec{v}}{\|\vec{u}\|\,\|\vec{v}\|}$, puis reconnais une valeur remarquable.`,
+      solution: r`$\vec{u} \cdot \vec{v} = ${s}$, $\|\vec{u}\|^2 = ${U}$ et $\|\vec{v}\|^2 = ${W}$.
+
+Donc $\cos\theta = \dfrac{${s}}{\sqrt{${U} \times ${W}}} = ${cos}$ et l'angle mesure $${t}^\circ$. ${s < 0 ? 'Le produit scalaire est négatif : l\'angle est obtus.' : s ? 'Le produit scalaire est positif : l\'angle est aigu.' : 'Le produit scalaire est nul : les vecteurs sont orthogonaux.'}`
+    });
+  };
+const aireGEO = () => {
+    const A = vaEV1(2, -3, 4), B = vaEV1(2, -3, 4), C = vaEV1(2, -3, 4), u = versGEO(A, B), v = versGEO(A, C), d = u[0] * v[1] - u[1] * v[0], pts = [A, B, C], pr = [0, 1].map((k) => [Math.min(-1, ...pts.map((p) => p[k])), Math.max(1, ...pts.map((p) => p[k]))]);
+    if (Math.abs(d) < 7 || u.some((x) => !x) || v.some((x) => !x) || B[0] === C[0] || B[1] === C[1]) return aireGEO();
+    const g = [0, 1].map((k) => pts.reduce((s, p) => s + p[k], 0) / 3);
+    const fig = repere({
+      x: pr[0], y: pr[1], ux: 36, uy: 36, titre: `Triangle ABC dans un repère orthonormé, avec A(${A.map(sgGEO).join(' ; ')}), B(${B.map(sgGEO).join(' ; ')}) et C(${C.map(sgGEO).join(' ; ')}).`,
+      corps: (X, Y) => `<polygon points="${pts.map((p) => `${X(p[0])},${Y(p[1])}`).join(' ')}" fill="${BLEU}" fill-opacity="0.14" stroke="${BLEU}" stroke-width="2.2"/>` + pts.map((p, i) => { const dx = p[0] - g[0], dy = p[1] - g[1], L = Math.hypot(dx, dy) || 1; return point(X, Y, ...p, ROUGE) + `<text x="${(X(p[0]) + 15 * dx / L).toFixed(1)}" y="${(Y(p[1]) - 15 * dy / L + 5).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="700" fill="${NOIR}">${'ABC'[i]}</text>`; }).join('')
+    });
+    return exo({
+      title: 'Aire d\'un triangle par un déterminant', skill: 'Calculer une aire avec un déterminant', statement: `Le repère est orthonormé, d'unité $1$.\n\n${fig}\n\n**Quelle est l'aire du triangle $ABC$ ?**`,
+      answer: d % 2 ? `${Math.abs(d)}/2` : String(Math.abs(d) / 2), placeholder: 'Ex. : 15/2 ou 7,5', hint1: r`Lis les coordonnées des trois points, puis celles de $\overrightarrow{AB}$ et $\overrightarrow{AC}$.`, hint2: r`L'aire du triangle est $\frac{1}{2}\left|\det(\overrightarrow{AB}, \overrightarrow{AC})\right|$.`,
+      solution: r`On lit $A${ptGEO(A)}$, $B${ptGEO(B)}$ et $C${ptGEO(C)}$. Donc $\overrightarrow{AB} = ${vec(u)}$ et $\overrightarrow{AC} = ${vec(v)}$.
+
+$\det(\overrightarrow{AB}, \overrightarrow{AC}) = ${par(u[0])} \times ${par(v[1])} - ${par(u[1])} \times ${par(v[0])} = ${d}$.
+
+L'aire est $\frac{1}{2} \times ${Math.abs(d)} = ${fr(Math.abs(d), 2)}$. La valeur absolue est nécessaire : le signe dépend seulement du sens de parcours.`
+    });
+  };
+const pvGEO = () => {
+    const u = vaEV1(3, -3, 4), v = vaEV1(3, -3, 4), w = vsEV1(u, v); if (w.filter(Boolean).length < 3 || u.concat(v).filter((x) => !x).length > 1) return pvGEO();
+    return exo({
+      title: 'Coordonnées d\'un produit vectoriel', skill: 'Calculer un produit vectoriel', statement: r`Dans l'espace muni d'une base orthonormée directe, on donne $\vec{u} = ${vec(u)}$ et $\vec{v} = ${vec(v)}$. Le produit vectoriel s'écrit $\vec{u} \wedge \vec{v} = (${w[0]}, b, c)$.
+
+**Donner le couple $(b, c)$.**
+
+*Écrire $(b ; c)$.*`,
+      answer: `(${w[1]} ; ${w[2]})`, placeholder: '(b ; c)', hint1: r`Chaque coordonnée est un déterminant $2 \times 2$. Attention à l'ordre pour la deuxième.`, hint2: r`$(x, y, z) \wedge (x', y', z') = (yz' - zy',\ zx' - xz',\ xy' - yx')$.`,
+      solution: r`• $b = zx' - xz' = ${par(u[2])} \times ${par(v[0])} - ${par(u[0])} \times ${par(v[2])} = ${w[1]}$.
+• $c = xy' - yx' = ${par(u[0])} \times ${par(v[1])} - ${par(u[1])} \times ${par(v[0])} = ${w[2]}$.
+
+**Contrôle.** Le vecteur $${vec(w)}$ doit être orthogonal à $\vec{u}$ : $${w.map((x, i) => `${par(x)} \\times ${par(u[i])}`).filter((_, i) => u[i]).join(' + ')} = 0$.`
+    });
+  };
+const plan3GEO = () => {
+    const A = vaEV1(3, -2, 3), B = vaEV1(3, -2, 4), C = vaEV1(3, -2, 4), u = versGEO(A, B), v = versGEO(A, C); let n = vsEV1(u, v); if (n.some((x) => !x)) return plan3GEO();
+    const g = pgcd(pgcd(n[0], n[1]), n[2]) * Math.sign(n[2]), n0 = n; n = n.map((x) => x / g); const d = scGEO(n, A); if (Math.max(...n.map(Math.abs)) > 9) return plan3GEO();
+    return exo({
+      title: 'Plan passant par trois points', skill: 'Trouver une équation d\'un plan avec un produit vectoriel', statement: r`Dans un repère orthonormé de l'espace, on donne $A${ptGEO(A)}$, $B${ptGEO(B)}$ et $C${ptGEO(C)}$. Le plan $(ABC)$ a une équation de la forme $ax + by + ${n[2] === 1 ? '' : n[2]}z = d$.
+
+**Donner le couple $(a, b)$.**
+
+*Écrire $(a ; b)$.*`,
+      answer: `(${n[0]} ; ${n[1]})`, placeholder: '(a ; b)', hint1: r`Un vecteur normal au plan est orthogonal à $\overrightarrow{AB}$ et à $\overrightarrow{AC}$.`, hint2: r`Calcule $\overrightarrow{AB} \wedge \overrightarrow{AC}$, puis multiplie ce vecteur par un nombre pour que sa troisième coordonnée soit $${n[2]}$.`,
+      solution: r`$\overrightarrow{AB} = ${vec(u)}$ et $\overrightarrow{AC} = ${vec(v)}$, donc $\overrightarrow{AB} \wedge \overrightarrow{AC} = ${vec(n0)}$.
+
+${g === 1 ? 'Ce vecteur est normal au plan' : r`On divise par $${g}$ : le vecteur $${vec(n)}$ est normal au plan`}. L'équation est donc $${lin([[n[0], 'x'], [n[1], 'y'], [n[2], 'z']])} = d$, et le point $A$ donne $d = ${d}$.
+
+**Contrôle.** $B$ et $C$ vérifient aussi $${planGEO(n, d)}$. Le couple est $(${n[0]} ; ${n[1]})$.`
+    });
+  };
+const distpGEO = () => {
+    const [n0, N] = pick(NORMGEO), [n] = melGEO(n0), M = vaEV1(3, -3, 4), d = rnd(-9, 9), s = scGEO(n, M) - d; if (!s || Math.abs(s) > 60) return distpGEO();
+    return exo({
+      title: 'Distance d\'un point à un plan', skill: 'Calculer une distance dans l\'espace', statement: r`Dans un repère orthonormé de l'espace, on donne le plan $P$ d'équation $${planGEO(n, d)}$ et le point $M${ptGEO(M)}$.
+
+**Quelle est la distance du point $M$ au plan $P$ ?**
+
+*Donner un entier ou une fraction.*`,
+      answer: ft(Math.abs(s), N), placeholder: 'Ex. : 7/3', hint1: r`Commence par écrire l'équation sous la forme $ax + by + cz + e = 0$ et par calculer la norme du vecteur normal.`, hint2: r`La distance est $\dfrac{|ax_M + by_M + cz_M + e|}{\sqrt{a^2 + b^2 + c^2}}$.`,
+      solution: r`Le vecteur normal $${vec(n)}$ a pour norme $\sqrt{${n.map((x) => x * x).join(' + ')}} = ${N}$.
+
+On remplace $x$, $y$ et $z$ par les coordonnées de $M$ : $${lin([[n[0], 'x'], [n[1], 'y'], [n[2], 'z'], [-d, '']])}$ vaut $${s}$.
+
+La distance est $\dfrac{|${s}|}{${N}} = ${fr(Math.abs(s), N)}$.`
+    });
+  };
+const tanGEO = () => {
+    const O = [rnd(-2, 2), rnd(-2, 2)], [dx, dy] = pick([[1, 1], [2, 1], [1, -1], [2, -1], [-1, 1], [-2, 1], [-1, -1], [-2, -1], [2, 2], [-2, 2], [2, -2], [3, 1], [3, -1]]), A = [O[0] + dx, O[1] + dy], m = -dx / dy + 0, p = A[1] - m * A[0], R = Math.hypot(dx, dy), b = [0, 1].map((k) => [Math.min(-1, Math.floor(O[k] - R - 0.3)), Math.max(1, Math.ceil(O[k] + R + 0.3))]);
+    const fig = repere({
+      x: b[0], y: b[1], ux: 34, uy: 34, titre: `Cercle de centre I(${O.map(sgGEO).join(' ; ')}) qui passe par le point A(${A.map(sgGEO).join(' ; ')}), avec la tangente au cercle au point A.`,
+      corps: (X, Y) => { const S = [], f = (x) => m * x + p; for (const x of b[0]) if (f(x) >= b[1][0] && f(x) <= b[1][1]) S.push([x, f(x)]); for (const y of b[1]) { const x = (y - p) / m; if (x > b[0][0] && x < b[0][1]) S.push([x, y]); } return `<circle cx="${X(O[0])}" cy="${Y(O[1])}" r="${(R * 34).toFixed(1)}" fill="none" stroke="${BLEU}" stroke-width="2.2"/><line x1="${X(S[0][0])}" y1="${Y(S[0][1])}" x2="${X(S[1][0])}" y2="${Y(S[1][1])}" stroke="${VERT}" stroke-width="2.2"/><line x1="${X(O[0])}" y1="${Y(O[1])}" x2="${X(A[0])}" y2="${Y(A[1])}" stroke="${GRIS}" stroke-dasharray="4 3"/>` + point(X, Y, ...O, NOIR) + point(X, Y, ...A, ROUGE) + `<text x="${X(O[0]) - 13}" y="${Y(O[1]) - 6}" font-size="15" font-weight="700" fill="${NOIR}">I</text><text x="${X(A[0]) + (dx > 0 ? 9 : -20)}" y="${Y(A[1]) + (dy > 0 ? -9 : 19)}" font-size="15" font-weight="700" fill="${ROUGE}">A</text>`; }
+    });
+    return exo({
+      title: 'Tangente à un cercle en un point', skill: 'Trouver l\'équation d\'une tangente à un cercle', statement: `Le cercle de centre $I$ passe par $A$. Les coordonnées de $I$ et de $A$ sont entières, dans un repère orthonormé.\n\n${fig}\n\n**La tangente au cercle en $A$ (en vert) a pour équation $y = mx + p$. Donner le couple $(m, p)$.**\n\n*Écrire $(m ; p)$.*`,
+      answer: `(${m} ; ${p})`, placeholder: '(m ; p)', hint1: r`La tangente en $A$ est perpendiculaire au rayon $[IA]$.`, hint2: r`$M(x ; y)$ est sur la tangente si et seulement si $\overrightarrow{IA} \cdot \overrightarrow{AM} = 0$.`,
+      solution: r`On lit $I${ptGEO(O)}$ et $A${ptGEO(A)}$, donc $\overrightarrow{IA} = ${vec([dx, dy])}$ est un vecteur normal à la tangente.
+
+$M(x ; y)$ est sur la tangente si et seulement si $\overrightarrow{IA} \cdot \overrightarrow{AM} = 0$, c'est-à-dire $${lin([[dx, 'x'], [dy, 'y']])} = ${dx * A[0] + dy * A[1]}$.
+
+Donc $y = ${lin([[m, 'x'], [p, '']])}$ : $m = ${m}$ et $p = ${p}$. **Contrôle.** Le produit de $m$ par la pente du rayon, $${fr(dy, dx)}$, vaut $-1$.`
+    });
+  };
+const simGEO = () => {
+    const [a, txt, R, t] = pick([[[0, 2], '2i', 2, 90], [[0, 3], '3i', 3, 90], [[0, -2], '-2i', 2, -90], [[0, -3], '-3i', 3, -90], [[-2, 0], '-2', 2, 180], [[-3, 0], '-3', 3, 180], [[0, 1], 'i', 1, 90], [[0, -1], '-i', 1, -90], [[1, r`\sqrt{3}`], r`(1 + i\sqrt{3})`, 2, 60], [[1, -1], r`(1 - i\sqrt{3})`, 2, -60], [[-1, 1], r`(-1 + i\sqrt{3})`, 2, 120], [[-1, -1], r`(-1 - i\sqrt{3})`, 2, -120], [[1, 1], r`(\sqrt{3} + i)`, 2, 30], [[1, 1], r`(\sqrt{3} - i)`, 2, -30], [[2, 1], r`(2\sqrt{3} + 2i)`, 4, 30], [[2, 1], r`(2 + 2i\sqrt{3})`, 4, 60]]), b = [rnd(-5, 5, [0]), rnd(-5, 5, [0])];
+    return exo({
+      title: 'Rapport et angle d\'une similitude directe', skill: 'Reconnaître une similitude à son écriture complexe', statement: r`Dans le plan complexe, $s$ est la transformation qui associe au point d'affixe $z$ le point d'affixe $z' = ${txt}z ${cxL(...b).startsWith('-') ? '-' : '+'} ${cxL(...b).replace(/^-/, '')}$.
+
+**Donner le rapport de $s$ et la mesure de son angle, en degrés, dans $]-180 ; 180]$.**
+
+*Écrire $(k ; \theta)$, par exemple $(2 ; -45)$.*`,
+      answer: `(${R} ; ${t})`, placeholder: '(rapport ; angle)', hint1: r`Regarde seulement le coefficient de $z$ : l'autre terme ne change ni le rapport, ni l'angle.`, hint2: r`Le rapport est le module de ce coefficient, l'angle est son argument.`,
+      solution: r`$s$ est de la forme $z' = az + b$ avec $a = ${txt.replace(/^\((.*)\)$/, '$1')}$.
+
+• Le rapport est $|a| = ${R}$.
+• L'angle est un argument de $a$ : $a = ${R === 1 ? '' : R}\left(\cos ${t}^\circ + i\sin ${t < 0 ? `(${t}^\\circ)` : `${t}^\\circ`}\right)$, donc $\theta = ${t}^\circ$.
+
+${R === 1 ? '$s$ est une rotation, car son rapport est $1$.' : r`Les distances sont multipliées par $${R}$ et les aires par $${R * R}$.`}`.replace(/\\cos (-\d+)\^\\circ/, r`\cos ($1^\circ)`)
+    });
+  };
+const centreGEO = () => {
+    const a = pick([[0, 1], [0, -1], [1, 1], [1, -1], [0, 2], [2, 1], [2, -1], [-1, 1], [1, 2], [-1, -1]]), w = [rnd(-4, 4), rnd(-4, 4)], q = [1 - a[0], -a[1]], b = [q[0] * w[0] - q[1] * w[1], q[0] * w[1] + q[1] * w[0]]; if (!w[0] && !w[1]) return centreGEO();
+    const t = cxL(...b), A = cxL(...a), Q = cxL(...q);
+    return exo({
+      title: 'Centre d\'une similitude directe', skill: 'Trouver le point fixe d\'une transformation complexe', statement: r`Dans le plan complexe, $s$ est la similitude $z \mapsto z' = ${a[0] ? `(${A})` : A}z ${t.startsWith('-') ? '-' : '+'} ${t.replace(/^-/, '')}$.
+
+**Donner les coordonnées de son centre $\Omega$.**
+
+*Écrire $(x ; y)$.*`,
+      answer: `(${w[0]} ; ${w[1]})`, placeholder: '(x ; y)', hint1: r`Le centre est le seul point invariant.`, hint2: r`Résous $\omega = a\omega + b$, c'est-à-dire $\omega = \dfrac{b}{1 - a}$. Multiplie en haut et en bas par le conjugué.`,
+      solution: r`L'affixe $\omega$ du centre vérifie $\omega = ${a[0] ? `(${A})` : A}\omega ${t.startsWith('-') ? '-' : '+'} ${t.replace(/^-/, '')}$, donc $(${Q})\omega = ${t}$.
+
+$\omega = \dfrac{${t}}{${Q}} = \dfrac{(${t})(${cxL(q[0], -q[1])})}{${q[0] ** 2 + q[1] ** 2}} = ${cxL(...w)}$.
+
+Le centre est $\Omega${ptGEO(w)}$, et la similitude s'écrit $z' - \omega = ${a[0] ? `(${A})` : A}(z - \omega)$.`
+    });
+  };
+const apolGEO = () => {
+    const k = pick([2, 2, 3]), A = [rnd(-4, 4), rnd(-4, 4)], d = k === 2 ? [3 * rnd(-2, 2), 3 * rnd(-2, 2)] : pick([[8, 0], [0, 8], [-8, 0], [0, -8], [8, 8], [-8, 8]]), B = [A[0] + d[0], A[1] + d[1]], c = k * k - 1, C = B.map((x, i) => x + d[i] / c); if (!d[0] && !d[1]) return apolGEO();
+    const eq = (P) => ['x', 'y'].map((v, i) => (P[i] ? `(${lin([[1, v], [-P[i], '']])})^2` : `${v}^2`)).join(' + ');
+    return exo({
+      title: 'Points dont le rapport des distances est fixé', skill: 'Reconnaître un ensemble de points', statement: r`Dans un repère orthonormé du plan, on donne $A${ptGEO(A)}$ et $B${ptGEO(B)}$. L'ensemble des points $M$ tels que $MA = ${k}MB$ est un cercle.
+
+**Donner les coordonnées de son centre.**
+
+*Écrire $(x ; y)$.*`,
+      answer: `(${C.join(' ; ')})`, placeholder: '(x ; y)', hint1: r`Les distances sont positives : élève l'égalité au carré.`, hint2: r`$MA^2 = ${k * k}MB^2$. Écris cette égalité avec $x$ et $y$, puis mets sous la forme $(x - a)^2 + (y - b)^2 = R^2$.`,
+      solution: r`$MA = ${k}MB$ équivaut à $MA^2 = ${k * k}MB^2$, soit $${eq(A)} = ${k * k}\left[${eq(B)}\right]$.
+
+On développe et on regroupe. Les termes en $x^2$ et $y^2$ ont pour coefficient $${c}$, et après division par $${c}$ on lit le centre $${ptGEO(C)}$.
+
+**Autre méthode.** $MA^2 - ${k * k}MB^2 = 0$ : le centre est le barycentre de $(A, 1)$ et $(B, -${k * k})$, c'est-à-dire $\dfrac{${k * k}B - A}{${c}}$. On retrouve $${ptGEO(C)}$.`
+    });
+  };
+const cordeGEO = () => {
+    const [a, b, h] = pick([[3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10], [5, 12, 13], [12, 5, 13], [8, 15, 17], [9, 12, 15]]), n = pick([[3, 4], [4, 3], [3, -4], [4, -3]]), O = [rnd(-3, 3), rnd(-3, 3)], c = scGEO(n, O) + 5 * a * pick([1, -1]); if (Math.abs(c) > 60 || !c) return cordeGEO();
+    return exo({
+      title: 'Longueur d\'une corde', skill: 'Étudier l\'intersection d\'une droite et d\'un cercle', statement: r`Dans un repère orthonormé, le cercle $\mathcal{C}$ a pour centre $I${ptGEO(O)}$ et pour rayon $${h}$. La droite $D$ d'équation $${lin([[n[0], 'x'], [n[1], 'y']])} = ${c}$ coupe $\mathcal{C}$ en deux points $E$ et $F$.
+
+**Quelle est la longueur $EF$ ?**`,
+      answer: String(2 * b), placeholder: 'Un entier', hint1: r`Il est inutile de calculer les coordonnées de $E$ et $F$. Commence par la distance de $I$ à $D$.`, hint2: r`Le projeté orthogonal $H$ de $I$ sur $D$ est le milieu de $[EF]$. Utilise le théorème de Pythagore dans le triangle $IHE$.`,
+      solution: r`La distance de $I$ à $D$ est $IH = \dfrac{|${lin([[n[0] * O[0], ''], [n[1] * O[1], ''], [-c, '']])}|}{\sqrt{${n[0] ** 2} + ${n[1] ** 2}}} = \dfrac{${5 * a}}{5} = ${a}$.
+
+Elle est inférieure au rayon $${h}$ : la droite coupe bien le cercle.
+
+Le triangle $IHE$ est rectangle en $H$ : $HE = \sqrt{${h}^2 - ${a}^2} = \sqrt{${b * b}} = ${b}$. Comme $H$ est le milieu de $[EF]$, $EF = 2 \times ${b} = ${2 * b}$.`
+    });
+  };
+const GEO_BANQUE = [
+    [r`Dans l'espace, si $\vec{u} \wedge \vec{v} = \vec{0}$, alors $\vec{u}$ et $\vec{v}$ sont colinéaires.`, true, r`$\|\vec{u} \wedge \vec{v}\| = \|\vec{u}\|\|\vec{v}\|\sin\theta$ : l'un des vecteurs est nul ou $\sin\theta = 0$.`], [r`$|\vec{u} \cdot \vec{v}| \le \|\vec{u}\|\,\|\vec{v}\|$`, true, r`C'est l'inégalité de Cauchy-Schwarz.`], [r`Si $\|\vec{u} + \vec{v}\| = \|\vec{u} - \vec{v}\|$, alors $\vec{u}$ et $\vec{v}$ sont orthogonaux.`, true, r`La différence des carrés est $4\,\vec{u} \cdot \vec{v}$.`], [r`$(\vec{u} \wedge \vec{v}) \cdot \vec{u} = 0$`, true, r`Le produit vectoriel est orthogonal à chacun des deux vecteurs.`], [r`Dans le plan, si une droite est à une distance du centre d'un cercle égale au rayon, elle est tangente au cercle.`, true, r`Le projeté du centre est alors le seul point commun.`], [r`La transformation $z \mapsto iz + 1$ est une rotation.`, true, r`$|i| = 1$ et $i \neq 1$ : c'est une rotation d'angle $\frac{\pi}{2}$.`],
+    [r`$\vec{u} \wedge \vec{v} = \vec{v} \wedge \vec{u}$ pour tous vecteurs de l'espace.`, false, r`$\vec{v} \wedge \vec{u} = -\vec{u} \wedge \vec{v}$.`], [r`Si $\vec{u} \cdot \vec{v} = \vec{u} \cdot \vec{w}$ avec $\vec{u} \neq \vec{0}$, alors $\vec{v} = \vec{w}$.`, false, r`On sait seulement que $\vec{u}$ est orthogonal à $\vec{v} - \vec{w}$.`], [r`Dans l'espace, l'équation $x + y = 1$ est celle d'une droite.`, false, r`C'est un plan, de vecteur normal $(1, 1, 0)$. Une droite demande deux équations.`], [r`L'équation $x^2 + y^2 - 2x + 4y + 9 = 0$ est celle d'un cercle.`, false, r`Elle s'écrit $(x - 1)^2 + (y + 2)^2 = -4$ : l'ensemble est vide.`],
+    [r`Dans l'espace, deux droites qui ne se coupent pas sont parallèles.`, false, r`Elles peuvent être non coplanaires.`], [r`La transformation $z \mapsto 2z + 1$ est une translation.`, false, r`Le coefficient de $z$ est $2$ : c'est une homothétie de rapport $2$. Une translation s'écrit $z \mapsto z + b$.`]
+  ];
+const jugerGEO = () => juger({ titre: 'Géométrie du plan et de l\'espace : juger des affirmations', competence: 'Connaître les propriétés des produits, des droites et des cercles', sujet: r`Les repères sont orthonormés (et directs dans l'espace). Une proposition est juste si elle est toujours vraie.`, indice: r`Teste avec les vecteurs de la base et des cas très simples.`, indice2: r`Pour une équation de cercle, mets sous forme canonique. Pour une transformation $z \mapsto az + b$, regarde $a$.` }, GEO_BANQUE);
+const erreurGEO = () => fautive(Object.assign({ titre: 'Trouver l\'erreur : géométrie analytique', competence: 'Repérer une erreur dans un calcul de géométrie' }, pick([
+    () => {
+      const a = rnd(1, 4), b = rnd(1, 4), c = rnd(1, 6), S = a * a + b * b + c;
+      return {
+        intro: r`On cherche le centre et le rayon du cercle d'équation $x^2 + y^2 - ${2 * a}x + ${2 * b}y - ${c} = 0$.`, lignes: [r`$x^2 - ${2 * a}x = (x - ${a})^2 - ${a * a}$ et $y^2 + ${2 * b}y = (y + ${b})^2 - ${b * b}$.`, r`L'équation devient $(x - ${a})^2 + (y + ${b})^2 = ${S}$.`, r`Le centre est donc $(${a} ; ${b})$ et le rayon est $\sqrt{${S}}$.`], fausse: 3,
+        indice: r`Contrôle les formes canoniques en développant.`, indice2: r`Compare avec la forme $(x - x_0)^2 + (y - y_0)^2 = R^2$.`, pourquoi: r`$(y + ${b})^2 = (y - (-${b}))^2$ : l'ordonnée du centre est $-${b}$.`, correction: r`Le centre est $(${a} ; -${b})$ et le rayon est $\sqrt{${S}}$.`
+      };
+    },
+    () => {
+      const p = rnd(1, 3), q = rnd(1, 3), t = p + 2 * q + 6;
+      return {
+        intro: r`On cherche la distance du point $M(${p} ; ${q} ; 3)$ au plan $P$ d'équation $x + 2y + 2z = 0$.`, lignes: [r`Le vecteur $\vec{n} = (1, 2, 2)$ est normal à $P$.`, r`$\|\vec{n}\| = 1 + 4 + 4 = 9$.`, r`La distance est $\dfrac{|${p} + ${2 * q} + 6|}{\|\vec{n}\|} = ${fr(t, 9)}$.`], fausse: 2,
+        indice: r`Vérifie la formule de la norme.`, indice2: r`La norme est la racine carrée de la somme des carrés.`, pourquoi: r`On a calculé $\|\vec{n}\|^2$. La norme est $\sqrt{9} = 3$.`, correction: r`La distance est $\dfrac{${t}}{3}${t % 3 ? '' : ` = ${t / 3}`}$.`
+      };
+    },
+    () => {
+      const a = rnd(1, 4), b = rnd(1, 4);
+      return {
+        intro: r`On cherche l'ensemble des points $M(x ; y)$ du plan tels que $\overrightarrow{MA} \cdot \overrightarrow{MB} = 0$, avec $A(-${a} ; 0)$ et $B(${a} ; 0)$.`, lignes: [r`$\overrightarrow{MA} = (-${a} - x, -y)$ et $\overrightarrow{MB} = (${a} - x, -y)$.`, r`$\overrightarrow{MA} \cdot \overrightarrow{MB} = (-${a} - x)(${a} - x) + y^2 = ${a * a} - x^2 + y^2$.`, r`L'ensemble cherché a donc pour équation $x^2 - y^2 = ${a * a}$.`], fausse: 2,
+        indice: r`Développe toi-même le produit $(-${a} - x)(${a} - x)$.`, indice2: r`$(-${a} - x)(${a} - x) = -(${a} + x)(${a} - x)$.`, pourquoi: r`$(-${a} - x)(${a} - x) = x^2 - ${a * a}$ : tous les signes ont été changés.`, correction: r`$\overrightarrow{MA} \cdot \overrightarrow{MB} = x^2 + y^2 - ${a * a}$ : l'ensemble est le cercle $x^2 + y^2 = ${a * a}$, de diamètre $[AB]$.`
+      };
+    },
+    () => {
+      const k = rnd(2, 5);
+      return {
+        intro: r`Dans l'espace, on étudie les droites $D$, passant par $A(0 ; 0 ; 0)$ et dirigée par $(1, 0, 0)$, et $D'$, passant par $B(0 ; 0 ; ${k})$ et dirigée par $(0, 1, 0)$.`, lignes: [r`Un point de $D$ s'écrit $(t ; 0 ; 0)$ et un point de $D'$ s'écrit $(0 ; s ; ${k})$.`, r`L'égalité demanderait $0 = ${k}$ pour la troisième coordonnée : les droites n'ont pas de point commun.`, r`Donc $D$ et $D'$ sont parallèles.`], fausse: 3,
+        indice: r`Compare les vecteurs directeurs.`, indice2: r`Dans l'espace, deux droites peuvent n'être ni sécantes, ni parallèles.`, pourquoi: r`$(1, 0, 0)$ et $(0, 1, 0)$ ne sont pas colinéaires : les droites ne sont pas parallèles.`, correction: r`$D$ et $D'$ sont non coplanaires (et orthogonales). Leur distance est $${k}$.`
+      };
+    }
+  ])()));
+const ordreGEO = () => pick([
+    () => G._orderQuestion({
+      titre: 'Ordonner une preuve : inégalité de Cauchy-Schwarz', sujet: r`On veut démontrer que $|\vec{u} \cdot \vec{v}| \le \|\vec{u}\|\,\|\vec{v}\|$, avec $\vec{v} \neq \vec{0}$.`,
+      etapes: [r`On pose, pour $t \in \mathbb{R}$, $f(t) = \|\vec{u} + t\vec{v}\|^2$.`, r`On développe cette expression : $f(t) = \|\vec{v}\|^2t^2 + 2(\vec{u} \cdot \vec{v})t + \|\vec{u}\|^2$, un trinôme du second degré en $t$.`, r`Ce trinôme est le carré d'une norme : il est positif pour tout $t$. Son discriminant $\Delta$ est donc négatif ou nul.`, r`Or $\Delta = 4(\vec{u} \cdot \vec{v})^2 - 4\|\vec{u}\|^2\|\vec{v}\|^2$. On obtient $(\vec{u} \cdot \vec{v})^2 \le \|\vec{u}\|^2\|\vec{v}\|^2$.`, r`On prend la racine carrée des deux membres, qui sont positifs : c'est l'inégalité annoncée.`],
+      retenir: r`Un trinôme de signe constant a un discriminant négatif ou nul.`
+    }),
+    () => G._orderQuestion({
+      titre: 'Ordonner une preuve : distance d\'un point à une droite', sujet: r`La droite $D$ a pour équation $ax + by + c = 0$ et pour vecteur normal $\vec{n} = (a, b)$. Soit $M(x_0 ; y_0)$. On veut calculer la distance de $M$ à $D$.`,
+      etapes: [r`On note $H(x_H ; y_H)$ le projeté orthogonal de $M$ sur $D$ : la distance cherchée est $MH$.`, r`Le vecteur $\overrightarrow{HM}$ est alors orthogonal à $D$, donc colinéaire à $\vec{n}$. Ainsi $|\overrightarrow{HM} \cdot \vec{n}| = MH \times \|\vec{n}\|$.`, r`On calcule ce produit scalaire avec les coordonnées : $\overrightarrow{HM} \cdot \vec{n} = ax_0 + by_0 - (ax_H + by_H)$.`, r`Comme $H$ est sur $D$, $ax_H + by_H = -c$. Le produit scalaire vaut donc $ax_0 + by_0 + c$.`, r`On égale les deux expressions et on divise par $\|\vec{n}\|$ : $MH = \dfrac{|ax_0 + by_0 + c|}{\sqrt{a^2 + b^2}}$.`],
+      retenir: r`On calcule un même produit scalaire de deux façons.`
+    }),
+    () => G._orderQuestion({
+      titre: 'Ordonner une preuve : cercle de diamètre donné', sujet: r`Soient $A$ et $B$ deux points distincts, et $I$ le milieu de $[AB]$. On veut démontrer que les points $M$ tels que $\overrightarrow{MA} \cdot \overrightarrow{MB} = 0$ forment le cercle de diamètre $[AB]$.`,
+      etapes: [r`On fait apparaître $I$ dans chaque vecteur : $\overrightarrow{MA} = \overrightarrow{MI} + \overrightarrow{IA}$ et $\overrightarrow{MB} = \overrightarrow{MI} + \overrightarrow{IB}$.`, r`Dans la seconde égalité, on remplace $\overrightarrow{IB}$ par $-\overrightarrow{IA}$, car $I$ est le milieu de $[AB]$.`, r`Le produit scalaire devient $(\overrightarrow{MI} + \overrightarrow{IA}) \cdot (\overrightarrow{MI} - \overrightarrow{IA})$, une identité remarquable.`, r`En la développant, on trouve $\overrightarrow{MA} \cdot \overrightarrow{MB} = MI^2 - IA^2$.`, r`Ce nombre est nul si et seulement si $MI = IA$ : $M$ est sur le cercle de centre $I$ et de rayon $IA$.`],
+      retenir: r`Introduire le milieu simplifie presque toujours un calcul avec deux points.`
+    })
+  ])();
+const ddGEO = () => {
+    const [n0, N] = pick(NORMGEO.slice(0, 1).concat([[[1, 0, 0], 1], [[2, 1, 2], 3], [[0, 3, 4], 5]])), [n] = melGEO(n0), P = () => { for (;;) { const v = vaEV1(3, -3, 3); if (!scGEO(v, n) && v.some(Boolean)) return v; } }, u = P(), v = P(), c = vsEV1(u, v), A = vaEV1(3, -2, 3), B = vaEV1(3, -3, 5), w = versGEO(A, B), h = scGEO(w, n);
+    if (!c.some(Boolean) || !h || Math.max(...c.map(Math.abs)) > 15) return ddGEO();
+    const k = c.find(Boolean) / n[c.findIndex(Boolean)], L = Math.abs(k) * N, s = scGEO(w, c);
+    return exo({
+      title: 'Distance de deux droites de l\'espace', skill: 'Calculer la distance de deux droites non coplanaires', statement: r`Dans un repère orthonormé direct de l'espace, $D$ passe par $A${ptGEO(A)}$ et est dirigée par $\vec{u} = ${vec(u)}$. $D'$ passe par $B${ptGEO(B)}$ et est dirigée par $\vec{v} = ${vec(v)}$.
+
+**Quelle est la distance entre les droites $D$ et $D'$ ?**
+
+*Donner un entier ou une fraction.*`,
+      answer: ft(Math.abs(h), N), placeholder: 'Ex. : 7/3', hint1: r`Cherche un vecteur $\vec{n}$ orthogonal aux deux droites.`, hint2: r`Avec $\vec{n} = \vec{u} \wedge \vec{v}$, la distance est $\dfrac{|\overrightarrow{AB} \cdot \vec{n}|}{\|\vec{n}\|}$.`,
+      solution: r`$\vec{n} = \vec{u} \wedge \vec{v} = ${vec(c)}$ n'est pas nul : les droites ne sont pas parallèles. Sa norme est $\sqrt{${c.reduce((t, x) => t + x * x, 0)}} = ${L}$.
+
+$\overrightarrow{AB} = ${vec(w)}$, donc $\overrightarrow{AB} \cdot \vec{n} = ${s}$.
+
+La distance est $\dfrac{|${s}|}{${L}} = ${fr(Math.abs(h), N)}$. Elle n'est pas nulle : les droites sont non coplanaires.`
+    });
+  };
+const sphGEO = () => {
+    const [a, b, h] = pick([[3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10], [5, 12, 13], [12, 5, 13]]), [n0, N] = pick(NORMGEO.slice(0, 2)), [n] = melGEO(n0), O = vaEV1(3, -3, 3), d = scGEO(n, O) + N * a * pick([1, -1]), eq = ['x', 'y', 'z'].map((v, i) => (O[i] ? `(${lin([[1, v], [-O[i], '']])})^2` : `${v}^2`)).join(' + ');
+    return exo({
+      title: 'Intersection d\'une sphère et d\'un plan', skill: 'Déterminer l\'intersection d\'une sphère et d\'un plan', statement: r`Dans un repère orthonormé de l'espace, la sphère $S$ a pour équation $${eq} = ${h * h}$ et le plan $P$ a pour équation $${planGEO(n, d)}$. Leur intersection est un cercle.
+
+**Quel est le rayon de ce cercle ?**`,
+      answer: String(b), placeholder: 'Un entier', hint1: r`Lis le centre et le rayon de la sphère, puis calcule la distance du centre au plan.`, hint2: r`Si $\delta$ est cette distance, le rayon $\rho$ du cercle vérifie $\rho^2 + \delta^2 = R^2$.`,
+      solution: r`La sphère a pour centre $\Omega${ptGEO(O)}$ et pour rayon $R = ${h}$.
+
+La distance de $\Omega$ au plan est $\delta = \dfrac{|${lin([...n.map((x, i) => [x * O[i], '']), [-d, '']])}|}{\sqrt{${n.map((x) => x * x).join(' + ')}}} = \dfrac{${N * a}}{${N}} = ${a}$. Elle est inférieure à $R$ : l'intersection est bien un cercle.
+
+Son centre est le projeté de $\Omega$ sur $P$, et le théorème de Pythagore donne $\rho = \sqrt{${h}^2 - ${a}^2} = ${b}$.`
+    });
+  };
+const projGEO = () => {
+    const n = pick([[1, 1, 1], [1, -1, 1], [1, 2, 1], [2, 1, 1], [1, 1, -1], [1, -2, 1], [2, -1, 1], [1, 2, 2], [2, 1, -2], [-1, 1, 2]]), H = vaEV1(3, -3, 4), t = rnd(-2, 3, [0]), M = H.map((x, i) => x + t * n[i]), d = scGEO(n, H), q = scGEO(n, n), sy = rnd(0, 1), Rz = sy ? H.map((x, i) => x - t * n[i]) : H;
+    return exo({
+      title: 'Projeté ou symétrique par rapport à un plan', skill: 'Construire un projeté orthogonal dans l\'espace', statement: r`Dans un repère orthonormé de l'espace, on donne le plan $P$ d'équation $${planGEO(n, d)}$ et le point $M${ptGEO(M)}$. On note ${sy ? r`$M'(a ; b ; c)$ le symétrique de $M$ par rapport à $P$` : r`$H(a ; b ; c)$ le projeté orthogonal de $M$ sur $P$`}.
+
+**Donner le couple $(a, b)$.**
+
+*Écrire $(a ; b)$.*`,
+      answer: `(${Rz[0]} ; ${Rz[1]})`, placeholder: '(a ; b)', hint1: r`La droite qui passe par $M$ et le point cherché est dirigée par un vecteur normal à $P$.`, hint2: r`Écris $H = M + t\,${vec(n)}$ et trouve $t$ pour que $H$ soit dans $P$.${sy ? ' Le point $H$ est le milieu de $[MM\']$.' : ''}`,
+      solution: r`Le projeté $H$ s'écrit $H = M + t\,${vec(n)}$.
+
+On remplace dans l'équation de $P$ : $${scGEO(n, M)} + ${q}t = ${d}$, donc $t = ${-t}$ et $H${ptGEO(H)}$.
+
+${sy ? r`$H$ est le milieu de $[MM']$, donc $M' = M ${-2 * t < 0 ? '-' : '+'} ${2 * Math.abs(t)}\,${vec(n)}$, c'est-à-dire $M'${ptGEO(Rz)}$.` : r`**Contrôle.** $H$ vérifie l'équation de $P$, et $\overrightarrow{MH} = ${vec(n.map((x) => -t * x))}$ est colinéaire au vecteur normal.`}`.replace(/\$0 \+ /, '$')
+    });
+  };
+const ltanGEO = () => {
+    const [a, b, h] = pick([[3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10], [5, 12, 13], [12, 5, 13]]), O = [rnd(-4, 4), rnd(-4, 4)], v = pick(h === 13 ? [[5, 12], [12, 5], [13, 0]] : h === 10 ? [[6, 8], [8, 6], [10, 0]] : [[3, 4], [4, 3], [0, 5]]).map((x) => x * pick([1, -1])), M = [O[0] + v[0], O[1] + v[1]], c = O[0] ** 2 + O[1] ** 2 - a * a;
+    if (!O[0] || !O[1] || !c) return ltanGEO();
+    return exo({
+      title: 'Longueur d\'une tangente issue d\'un point', skill: 'Utiliser la perpendicularité du rayon et de la tangente', statement: r`Dans un repère orthonormé, le cercle $\mathcal{C}$ a pour équation $x^2 + y^2 ${pm(-2 * O[0])}x ${pm(-2 * O[1])}y ${pm(c)} = 0$. Du point $M${ptGEO(M)}$, extérieur au cercle, on mène une tangente, qui touche $\mathcal{C}$ en $T$.
+
+**Quelle est la longueur $MT$ ?**`,
+      answer: String(b), placeholder: 'Un entier', hint1: r`Trouve d'abord le centre $I$ et le rayon du cercle.`, hint2: r`Le triangle $MTI$ est rectangle en $T$ : $MT^2 = MI^2 - R^2$.`,
+      solution: r`Forme canonique : $(x ${pm(-O[0])})^2 + (y ${pm(-O[1])})^2 = ${a * a}$. Le centre est $I${ptGEO(O)}$ et le rayon est $${a}$.
+
+$MI^2 = ${v.filter(Boolean).map((x) => `${par(-x)}^2`).join(' + ')} = ${h * h}$.
+
+La tangente est perpendiculaire au rayon $[IT]$, donc $MT = \sqrt{${h * h} - ${a * a}} = ${b}$.
+
+**Remarque.** $MT^2 = ${b * b}$ est aussi la valeur du premier membre de l'équation quand on y remplace $x$ et $y$ par les coordonnées de $M$.`
+    });
+  };
+const sommeGEO = () => {
+    const I = [rnd(-3, 4), rnd(-3, 4)], d = [rnd(-3, 3), rnd(-3, 3)], A = [I[0] - d[0], I[1] - d[1]], B = [I[0] + d[0], I[1] + d[1]], R = rnd(2, 7), D = d[0] ** 2 + d[1] ** 2, k = 2 * R * R + 2 * D; if (!D) return sommeGEO();
+    return exo({
+      title: 'Ensemble défini par une somme de carrés de distances', skill: 'Réduire une somme de carrés avec un barycentre', statement: r`Dans un repère orthonormé du plan, on donne $A${ptGEO(A)}$ et $B${ptGEO(B)}$. L'ensemble des points $M$ tels que $MA^2 + MB^2 = ${k}$ est un cercle.
+
+**Quel est son rayon ?**`,
+      answer: String(R), placeholder: 'Un entier', hint1: r`Introduis le milieu $I$ de $[AB]$ dans les deux vecteurs.`, hint2: r`$MA^2 + MB^2 = 2MI^2 + \dfrac{AB^2}{2}$.`,
+      solution: r`Soit $I$ le milieu de $[AB]$. On écrit $\overrightarrow{MA} = \overrightarrow{MI} + \overrightarrow{IA}$ et $\overrightarrow{MB} = \overrightarrow{MI} - \overrightarrow{IA}$ : les doubles produits s'annulent, donc $MA^2 + MB^2 = 2MI^2 + 2IA^2 = 2MI^2 + \dfrac{AB^2}{2}$.
+
+$AB^2 = ${4 * D}$, donc la condition s'écrit $2MI^2 = ${k} - ${2 * D} = ${2 * R * R}$, soit $MI^2 = ${R * R}$.
+
+L'ensemble est le cercle de centre $I${ptGEO(I)}$ et de rayon $${R}$.`
+    });
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+'complement_L1-GEO'(tier) {
+      return tire(tier, {
+        1: [angGEO, aireGEO, pvGEO],
+        2: [plan3GEO, distpGEO, tanGEO, simGEO, aireGEO],
+        3: [centreGEO, cordeGEO, apolGEO, plan3GEO, simGEO, jugerGEO, erreurGEO, ordreGEO],
+        4: [ddGEO, sphGEO, projGEO, ltanGEO, sommeGEO, apolGEO, ordreGEO]
+      });
+    }
+});
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["L1-GEO"] = "61e747";

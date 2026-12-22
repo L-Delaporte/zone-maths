@@ -33,6 +33,8 @@
   const DEDICATED = {
     /** Partie entière, bornes, injection et surjection (fonctions définies plus bas) */
     'veto-01'(t, id) { return veto01Dedie(t, id); },
+    /** Quantiles par interpolation dans le polygone des fréquences cumulées, changements de variable logarithmiques */
+    'veto-13'(t, id) { return veto13Dedie(t, id); },
     /** Parité d'une fonction, logarithme décimal */
     'veto-04'(t, id) { return veto04Dedie(t, id); },
     /** a cos x + b sin x, notations arccos et arcsin, multiplicité, factorisation dans C[X], racines conjuguées */
@@ -181,6 +183,17 @@
             'Résous $Q = 0$ dans $\\mathbb{C}$ à l\'aide du discriminant : les racines sont conjuguées.',
             `$P = ${lin(a)}(${trin})$. Le trinôme a pour discriminant $\\Delta = ${-4 * q * q} < 0$, donc ses racines sont $${U.poly([[p, ''], [q, 'i']])}$ et $${U.poly([[p, ''], [-q, 'i']])}$. D'où $P = ${lin(a)}${rac(p, q)}${rac(p, -q)}$.`, null);
         },
+        racineMultiple() {
+          let a, b; do { a = R(-3, 3); b = R(-4, 4); } while (a === b || a === 0 || b === 0);
+          const c1 = a * a + 2 * a * b, P = U.polyX([1, -(2 * a + b), c1, -a * a * b], 'X'), dP = U.polyX([3, -2 * (2 * a + b), c1], 'X');
+          const lin = (u) => `(X ${u < 0 ? '+' : '-'} ${Math.abs(u)})`;
+          return Q(id, t, 'Racine multiple d\'un polynôme', 'Reconnaître une racine multiple avec $P(\\alpha) = P\'(\\alpha) = 0$',
+            `Soit $P = ${P}$. Ce polynôme a une racine multiple, entière. Laquelle ?`,
+            `$${a}$`, [b, -a, -b, a + 1, a - 1].filter((x) => x !== a).map((x) => `$${x}$`),
+            '$\\alpha$ est racine multiple de $P$ si et seulement si $P(\\alpha) = 0$ et $P\'(\\alpha) = 0$.',
+            `$P' = ${dP}$ : cherche une racine entière de $P'$, puis vérifie qu'elle annule aussi $P$.`,
+            `$P' = ${dP}$ s'annule en $${a}$, et $P(${a}) = 0$ : $${a}$ est racine multiple. En identifiant les coefficients, on trouve $P = ${lin(a)}^{2}${lin(b)}$ : l'autre racine, $${b}$, est simple.`, String(a));
+        },
         conjugue() {
           const p = pick([0, 0, 1, -1, 2, -2]), q = R(1, 3), s = p * p + q * q;
           let r; do { r = R(-5, 5); } while (r === 0);
@@ -198,8 +211,8 @@
       };
       const parPalier = {
         1: ['amplitude', 'arc', 'multiplicite'],
-        2: ['amplitude', 'arc', 'ecriture', 'factorisation', 'multiplicite'],
-        3: ['phase', 'compte', 'ecriture', 'factorisation', 'conjugue'],
+        2: ['amplitude', 'arc', 'ecriture', 'factorisation', 'multiplicite', 'racineMultiple'],
+        3: ['phase', 'compte', 'ecriture', 'factorisation', 'conjugue', 'racineMultiple'],
         4: ['phase', 'compte', 'factorisation', 'conjugue']
       };
       return fam[pick(parPalier[t])]();
@@ -580,9 +593,9 @@
 
     /**
      * Variables à densité et théorèmes limites, différenciés par palier :
-     * 1 lois usuelles ; 2 calculs de méthode ; 3 TCL, Moivre-Laplace, intervalle ;
-     * 4 problèmes : tests de conformité (moyenne, proportion), dimensionnement, somme de variables.
-     * Les risques de première et de deuxième espèce et la puissance sont hors programme.
+     * 1 lois usuelles ; 2 calculs de méthode ; 3 TCL, Moivre-Laplace, précision d'une moyenne, loi de X² ;
+     * 4 problèmes : tests de conformité (moyenne, proportion), dimensionnement, sommes, minimum et maximum.
+     * Les intervalles de confiance, les risques de première et de deuxième espèce et la puissance sont hors programme.
      */
     'veto-12'(t, id) {
       // Valeurs de Φ(u) données dans l'énoncé, arrondies à 10^-4
@@ -683,21 +696,58 @@
             `Ici $np = ${D(mu)}$ : calcule $np(1 - p)$ et son écart type, puis traduis l'événement.`,
             `$X \\sim \\mathcal{B}(${n}, ${D(p)})$, avec $np = ${D(mu)}$ et $\\sqrt{np(1 - p)} = ${sd}$. Avec $Z = \\dfrac{X - ${D(mu)}}{${sd}}$, on obtient $${e.txt('X')} \\approx ${e.z} = ${e.fin}$.`, inp(e.val, 4), AR4);
         },
-        intervalle() {
+        precision() {
           const r = pick([6, 7, 8, 10, 12, 15, 20]), n = r * r, xb = pick([45, 60, 120, 180, 350, 412]);
           const q = pick([0.5, 1, 2, 2.5, 4, 5].filter((x) => x * r <= xb / 2)), s = rd(q * r);
-          const h = rd(1.96 * q), sup = rd(xb + h), inf = rd(xb - h);
-          const ask = pick(['sup', 'inf', 'h']);
-          const dist = [rd(1.96 * s), q, rd(1.96 * q / r, 2)];
-          const conv = (v) => (ask === 'sup' ? rd(xb + v, 2) : ask === 'inf' ? rd(xb - v, 2) : v);
-          const lib = { sup: 'la borne supérieure', inf: 'la borne inférieure', h: 'la demi-largeur' }[ask];
-          const v = ask === 'sup' ? sup : ask === 'inf' ? inf : h;
-          return Q(id, t, 'Intervalle pour une espérance', 'Encadrer une espérance grâce au théorème central limite',
-            `Sur $n = ${n}$ animaux, on observe pour ${pick(MESURES)} une moyenne $\\overline{x} = ${xb}$ et un écart type empirique $s = ${D(s)}$. L'espérance $m$ est inconnue. À l'aide de la seconde forme du théorème central limite et de $P(|Z| \\leq 1{,}96) \\approx 0{,}95$ pour $Z \\sim \\mathcal{N}(0, 1)$, déterminer ${lib} de l'intervalle de confiance asymptotique de $m$ au niveau $95\\,\\%$.`,
-            `$${D(v)}$`, dist.map((x) => `$${D(conv(x))}$`),
-            'La seconde forme du théorème central limite remplace $\\sigma$ par $S_n$ : l\'intervalle est centré en $\\overline{x}$.',
-            `La demi-largeur est $1{,}96\\,\\dfrac{s}{\\sqrt{n}}$, avec $\\sqrt{n} = ${r}$.`,
-            `$1{,}96 \\times \\dfrac{${D(s)}}{${r}} = 1{,}96 \\times ${D(q)} = ${D(h)}$. L'intervalle est $[${D(inf)} ; ${D(sup)}]$, donc ${lib} vaut $${D(v)}$.`, inp(v, 4));
+          const h = rd(1.96 * q);
+          return Q(id, t, 'Précision d\'une moyenne observée', 'Mesurer la précision d\'une moyenne grâce au théorème central limite',
+            `On mesure ${pick(MESURES)} sur $n = ${n}$ animaux. On note $\\overline{X}_n$ la moyenne et $S_n$ l'écart type empiriques, et $m$ l'espérance, inconnue. On observe $S_n = ${D(s)}$. À l'aide de la seconde forme du théorème central limite et de $P(|Z| \\leq 1{,}96) \\approx 0{,}95$ pour $Z \\sim \\mathcal{N}(0, 1)$, déterminer le réel $h$ tel que $P\\left(|\\overline{X}_n - m| \\leq h\\right) \\approx 0{,}95$, en remplaçant $S_n$ par sa valeur observée.`,
+            `$${D(h)}$`, [rd(1.96 * s), q, rd(1.96 * q / r, 2)].map((x) => `$${D(x)}$`),
+            'La loi de $\\dfrac{\\overline{X}_n - m}{S_n / \\sqrt{n}}$ est proche de $\\mathcal{N}(0, 1)$ pour $n$ grand.',
+            `$|\\overline{X}_n - m| \\leq h$ équivaut à $\\left|\\dfrac{\\overline{X}_n - m}{S_n / \\sqrt{n}}\\right| \\leq \\dfrac{h}{S_n / \\sqrt{n}}$, avec $\\sqrt{n} = ${r}$.`,
+            `Il faut $\\dfrac{h}{S_n / \\sqrt{n}} = 1{,}96$. Or $\\dfrac{${D(s)}}{${r}} = ${D(q)}$, donc $h = 1{,}96 \\times ${D(q)} = ${D(h)}$. La moyenne observée est à moins de $${D(h)}$ de l'espérance avec une probabilité proche de $0{,}95$.`, inp(h, 4));
+        },
+        sansMemoire() {
+          const m = pick([2, 3, 4, 5]), dejaVu = m * R(1, 4), u = m * R(1, 4), k = u / m, j = dejaVu / m;
+          const e = (x) => `$e^{-${x}}$`;
+          return Q(id, t, 'Loi exponentielle : absence de mémoire', 'Utiliser l\'absence de mémoire de la loi exponentielle',
+            `La durée de fonctionnement $X$ (en années) d'un capteur de température suit la loi $\\mathcal{E}\\left(\\dfrac{1}{${m}}\\right)$. Le capteur fonctionne encore au bout de $${dejaVu}$ ans. Quelle est la probabilité qu'il fonctionne encore au moins $${u}$ ans de plus ?`,
+            e(k), [e(k + j), `$1 - e^{-${k}}$`, k === j ? e(k + j + 1) : e(j)],
+            'Traduis la question par une probabilité conditionnelle : on sait déjà que le capteur a fonctionné un certain temps.',
+            `On cherche $P_{(X > ${dejaVu})}(X > ${dejaVu + u})$, et $P(X > x) = e^{-x/${m}}$ pour $x \\geq 0$.`,
+            `$P_{(X > ${dejaVu})}(X > ${dejaVu + u}) = \\dfrac{P(X > ${dejaVu + u})}{P(X > ${dejaVu})} = \\dfrac{e^{-${dejaVu + u}/${m}}}{e^{-${dejaVu}/${m}}} = e^{-${u}/${m}} = e^{-${k}}$. C'est $P(X > ${u})$ : la durée déjà écoulée ne compte pas.`, null);
+        },
+        carreUniforme() {
+          const a = R(1, 5), k = pick([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5]]);
+          const y = fracTex(k[0] ** 2 * a * a, k[1] ** 2), rac = fracTex(k[0] * a, k[1]);
+          return Q(id, t, 'Loi du carré d\'une variable uniforme', 'Trouver la loi de $u(X)$ avec la fonction de répartition',
+            `$X$ suit la loi uniforme sur $[0 ; ${a}]$ et $Y = X^{2}$. Déterminer la fonction de répartition $F_Y$ de $Y$, puis calculer $F_Y\\left(${y}\\right)$.`,
+            `$${fracTex(k[0], k[1])}$`, [fracTex(k[0] ** 2, k[1] ** 2), fracTex(k[1] - k[0], k[1]), rac, y, fracTex(k[0], 2 * k[1])].filter((x) => x !== fracTex(k[0], k[1])).map((x) => `$${x}$`),
+            'Écris $F_Y(y) = P(X^{2} \\leq y)$ et traduis cet événement avec $X$, qui est positive.',
+            `Pour $0 \\leq y \\leq ${a * a}$ : $P(X^{2} \\leq y) = P(X \\leq \\sqrt{y})$, et $F_X(x) = ${a === 1 ? 'x' : `\\dfrac{x}{${a}}`}$ sur $[0 ; ${a}]$.`,
+            `Pour $0 \\leq y \\leq ${a * a}$, $F_Y(y) = P(X \\leq \\sqrt{y}) = ${a === 1 ? '\\sqrt{y}' : `\\dfrac{\\sqrt{y}}{${a}}`}$. De plus, $F_Y(y) = 0$ si $y < 0$ et $F_Y(y) = 1$ si $y > ${a * a}$. Donc $F_Y\\left(${y}\\right) = ${a === 1 ? '' : `\\dfrac{1}{${a}} \\times `}${rac}${a === 1 ? '' : ` = ${fracTex(k[0], k[1])}`}$.`, fracInput(k[0], k[1]));
+        },
+        maxUniforme() {
+          const n = R(2, 5), a = pick([1, 2, 3, 6, 10, 12, 24]);
+          const un = a === 1 ? 'x' : `\\dfrac{x}{${a}}`;
+          const dens = a === 1 ? `${n}x^{${n - 1}}` : `\\dfrac{${n}x^{${n - 1}}}{${a}^{${n}}}`;
+          return Q(id, t, 'Maximum de variables uniformes', 'Étudier un maximum avec la fonction de répartition',
+            `$${n}$ animaux arrivent à un point d'eau à des instants indépendants, de loi uniforme sur $[0 ; ${a}]$ (en heures). On note $M$ l'instant d'arrivée du dernier. Déterminer une densité de $M$, puis calculer $E(M)$.`,
+            `$${fracTex(n * a, n + 1)}$`, [fracTex(a, 2), fracTex(a, n + 1), String(a), fracTex((n - 1) * a, n)].filter((x) => x !== fracTex(n * a, n + 1)).map((x) => `$${x}$`),
+            'Le maximum est inférieur ou égal à $x$ si et seulement si toutes les variables le sont : utilise l\'indépendance.',
+            `Pour $0 \\leq x \\leq ${a}$, $P(M \\leq x) = ${a === 1 ? 'x' : `\\left(${un}\\right)`}^{${n}}$ : dérive pour obtenir une densité, puis intègre.`,
+            `Pour $0 \\leq x \\leq ${a}$, $P(M \\leq x) = ${a === 1 ? 'x' : `\\left(${un}\\right)`}^{${n}}$. Une densité de $M$ est donc $${dens}$ sur $[0 ; ${a}]$ et $0$ ailleurs. Alors $E(M) = \\displaystyle\\int_0^{${a}} x \\times ${dens}\\,dx = ${a === 1 ? `\\dfrac{${n}}{${n + 1}}` : `\\dfrac{${n} \\times ${a}^{${n + 1}}}{${n + 1} \\times ${a}^{${n}}} = ${fracTex(n * a, n + 1)}`}$.`, fracInput(n * a, n + 1));
+        },
+        convolution() {
+          const a = R(1, 4), b = a + R(1, 3), k = fracTex(a * b, b - a);
+          const e = (c) => `e^{-${c === 1 ? '' : c}x}`, et = (c, v) => `e^{-${c === 1 ? '' : c}${v}}`, co = (c) => (c === 1 ? '' : String(c)), kt = k === '1' ? '' : k;
+          return Q(id, t, 'Densité d\'une somme : formule rappelée', 'Appliquer la formule de la densité d\'une somme de variables indépendantes',
+            `Les durées de deux étapes successives d'une réaction sont indépendantes, de lois $X \\sim \\mathcal{E}(${a})$ et $Y \\sim \\mathcal{E}(${b})$. On rappelle que $X + Y$ a pour densité $f_{X+Y}(x) = \\displaystyle\\int_{-\\infty}^{+\\infty} f_X(t)f_Y(x - t)\\,dt$. Que vaut $f_{X+Y}(x)$ pour $x \\geq 0$ ?`,
+            `$${kt}\\left(${e(a)} - ${e(b)}\\right)$`,
+            [`$${co(a + b)}${e(a + b)}$`, `$${co(a)}${e(a)} + ${co(b)}${e(b)}$`, `$${co(a * b)}${e(a + b)}$`],
+            'Cherche d\'abord les réels $t$ pour lesquels $f_X(t)$ et $f_Y(x - t)$ sont tous les deux non nuls.',
+            'Il faut $t \\geq 0$ et $x - t \\geq 0$ : on intègre de $0$ à $x$.',
+            `Pour $x \\geq 0$, le produit est non nul seulement si $0 \\leq t \\leq x$, donc $f_{X+Y}(x) = \\displaystyle\\int_0^x ${co(a)}${et(a, 't')} \\times ${co(b)}${et(b, '(x - t)')}\\,dt = ${a * b}${e(b)}\\int_0^x e^{${co(b - a)}t}\\,dt$.\nCette intégrale vaut $${b - a === 1 ? 'e^{x} - 1' : `\\dfrac{e^{${b - a}x} - 1}{${b - a}}`}$. Donc $f_{X+Y}(x) = ${kt}\\left(${e(a)} - ${e(b)}\\right)$.`, null);
         },
         testMoyenne() {
           if (Math.random() < 0.4) {
@@ -771,7 +821,7 @@
           const nm = ceil((0.98 / e) ** 2);
           const borne = (0.98 / e) ** 2, relBorne = Math.abs(borne - rd(borne, 2)) < 1e-6 ? '=' : '\\approx';
           return Q(id, t, 'Taille d\'échantillon pour une proportion', 'Dimensionner un échantillon grâce au théorème de Moivre-Laplace',
-            `On souhaite estimer une proportion $p$ par la fréquence observée $f$ sur $n$ animaux. Par majoration de l'écart type ($S_n \\leq \\dfrac{1}{2}$), la demi-largeur de l'intervalle au niveau $95\\,\\%$ est au plus $1{,}96 \\times \\dfrac{1/2}{\\sqrt{n}}$. Déterminer le plus petit entier $n$ pour lequel cette demi-largeur vaut au plus $${D(e)}$.`,
+            `On estime une proportion $p$ par la fréquence $F_n$ observée sur $n$ animaux. D'après le théorème de Moivre-Laplace, l'écart $|F_n - p|$ est inférieur à $1{,}96\\,\\dfrac{\\sqrt{p(1 - p)}}{\\sqrt{n}}$ avec une probabilité proche de $0{,}95$. En majorant $\\sqrt{p(1 - p)}$ par $\\dfrac{1}{2}$, déterminer le plus petit entier $n$ pour lequel cette borne vaut au plus $${D(e)}$.`,
             `$${E(nm)}$`, [`$${E(ceil((1.96 / e) ** 2))}$`, `$${E(ceil(0.98 / e))}$`, `$${E(ceil((0.5 / e) ** 2))}$`],
             'Écris l\'inéquation $\\dfrac{0{,}98}{\\sqrt{n}} \\leq e$, puis isole $\\sqrt{n}$.',
             `Élève au carré l'inégalité $\\sqrt{n} \\geq \\dfrac{0{,}98}{${D(e)}}$, puis arrondis à l'entier supérieur.`,
@@ -813,8 +863,8 @@
       const parPalier = {
         1: [0, 1, 2],
         2: [0, 1, 2, 3, 4, 'centrer'],
-        3: ['tcl', 'tcl', 'moivre', 'moivre', 'intervalle', 'sommeNormales', 'mediane', 'tailleBienayme'],
-        4: ['testMoyenne', 'testMoyenne', 'testSeuils', 'testProportion', 'testProportion', 'tailleProportion', 'tclSomme', 'minExpo']
+        3: ['tcl', 'tcl', 'moivre', 'moivre', 'precision', 'sommeNormales', 'mediane', 'tailleBienayme', 'carreUniforme', 'carreUniforme', 'sansMemoire'],
+        4: ['testMoyenne', 'testMoyenne', 'testSeuils', 'testProportion', 'testProportion', 'tailleProportion', 'tclSomme', 'minExpo', 'maxUniforme', 'convolution']
       };
       const k = pick(parPalier[t]);
       if (typeof k === 'string') return fam[k]();
@@ -1085,22 +1135,142 @@
       sol, null);
   }
 
-  /** veto-09 : trace et déterminant d'une matrice diagonalisable d'ordre 2 (déterminant limité au format 2x2) */
-  function traceDetDiag2(t, id) {
+  /** veto-09 : seconde valeur propre d'une matrice d'ordre 2 dont on connaît la première (la trace n'est pas au programme) */
+  function secondeValeurPropre(t, id) {
+    let a, b, p, q;
+    do { a = R(-4, 5); b = R(-4, 5); p = pick([-2, -1, 1, 2]); q = pick([-1, 0, 1]); } while (a === b);
+    // A = P diag(a, b) P^{-1} avec P = [[1, p], [q, 1 + pq]], de déterminant 1
+    const s = 1 + p * q;
+    const A = [[a * s - b * p * q, p * (b - a)], [q * s * (a - b), b * s - a * p * q]];
+    const S = a + b, P = a * b;
+    const trin = U.polyX([1, -S, P], '\\lambda');
+    const fac = (x) => (x === 0 ? '\\lambda' : `(\\lambda ${x < 0 ? '+' : '-'} ${Math.abs(x)})`);
+    const M = `\\begin{pmatrix} ${A[0].join(' & ')} \\\\ ${A[1].join(' & ')} \\end{pmatrix}`;
+    return Q(id, t, 'Seconde valeur propre d\'une matrice d\'ordre 2', 'Trouver les valeurs propres avec un déterminant d\'ordre 2',
+      `Soit $A = ${M}$. On admet que $${a}$ est une valeur propre de $A$. Quelle est l'autre valeur propre de $A$ ?`,
+      `$${b}$`, [-b, a + b, P, b + 1, b - 1, -a].filter((x) => x !== b && x !== a).map((x) => `$${x}$`),
+      '$\\lambda$ est valeur propre de $A$ si et seulement si $A - \\lambda I_2$ n\'est pas inversible, c\'est-à-dire si $\\det(A - \\lambda I_2) = 0$.',
+      `On trouve $\\det(A - \\lambda I_2) = ${trin}$ : factorise ce polynôme, dont $${a}$ est une racine.`,
+      `$\\det(A - \\lambda I_2) = ${trin} = ${a === 0 ? fac(a) + fac(b) : b === 0 ? fac(b) + fac(a) : fac(a) + fac(b)}$. Ce déterminant est nul si et seulement si $\\lambda = ${a}$ ou $\\lambda = ${b}$ : l'autre valeur propre est $${b}$.`,
+      String(b));
+  }
+
+  /** veto-08 : produit d'une matrice et de sa transposée, notée A^T comme au programme */
+  function produitTransposee(t, id) {
+    let n, p;
+    do { n = R(2, 6); p = R(2, 6); } while (n === p);
+    const gauche = Math.random() < 0.5;
+    const prod = gauche ? 'A^{T}A' : 'AA^{T}', autre = gauche ? 'AA^{T}' : 'A^{T}A', d = gauche ? p : n, e = gauche ? n : p;
+    return Q(id, t, 'Produit d\'une matrice et de sa transposée', 'Utiliser les formats et la transposée d\'un produit',
+      `Soit $A$ une matrice à $${n}$ lignes et $${p}$ colonnes. Quelle affirmation est vraie pour toute matrice $A$ de ce format ?`,
+      `$${prod}$ est carrée d'ordre $${d}$ et symétrique`,
+      [`$${prod}$ est carrée d'ordre $${e}$ et symétrique`, `$${prod} = ${autre}$`, `$${prod}$ n'est pas définie : les formats ne conviennent pas`],
+      `$A^{T}$ a $${p}$ lignes et $${n}$ colonnes : regarde d'abord si le produit est défini, et son format.`,
+      'Calcule ensuite la transposée de ce produit avec $(MN)^{T} = N^{T}M^{T}$.',
+      `$A$ est de format $${n} \\times ${p}$ et $A^{T}$ de format $${p} \\times ${n}$, donc $${prod}$ est carrée d'ordre $${d}$. De plus, $(${prod})^{T} = ${gauche ? 'A^{T}(A^{T})^{T}' : '(A^{T})^{T}A^{T}'} = ${prod}$ : cette matrice est symétrique. Le produit $${autre}$ est d'ordre $${e}$ : il ne peut pas être égal à $${prod}$.`, null);
+  }
+
+  /** veto-03 : limites des suites (u_2n) et (u_2n+1), seules sous-suites du programme */
+  function limitesPairsImpairs(t, id) {
+    const a = R(1, 6), c = R(1, 5);
+    let b; do { b = R(-6, 6); } while (b === 0 || b === a * c);
+    const frac = `\\dfrac{${U.poly([[a, 'n'], [b, '']])}}{n + ${c}}`;
+    const v = pick(['simple', 'decale']);
+    const k = v === 'decale' ? R(1, 5) : 0;
+    const pair = Math.random() < 0.5;
+    const lim = k + (pair ? a : -a), autre = k + (pair ? -a : a);
+    const u = `${k ? `${k} + ` : ''}(-1)^{n}\\,${frac}`;
+    return Q(id, t, 'Limites des termes pairs et des termes impairs', 'Étudier $(u_{2n})$ et $(u_{2n+1})$ pour montrer qu\'une suite diverge',
+      `Soit $u_n = ${u}$. Quelle est la limite de la suite $(${pair ? 'u_{2n}' : 'u_{2n+1}'})$ ? En déduire que $(u_n)$ n'a pas de limite.`,
+      `$${lim}$`, [autre, k, 0, lim + 1, lim - 1].filter((x) => x !== lim).map((x) => `$${x}$`),
+      `Le signe $(-1)^{n}$ ne dépend que de la parité de $n$ : que vaut-il quand on remplace $n$ par $${pair ? '2n' : '2n + 1'}$ ?`,
+      `$${frac} \\to ${a}$ quand $n \\to +\\infty$.`,
+      `$${frac} \\to ${a}$. Pour les rangs pairs, $(-1)^{2n} = 1$, donc $u_{2n} \\to ${k + a}$. Pour les rangs impairs, $(-1)^{2n+1} = -1$, donc $u_{2n+1} \\to ${k - a}$. Si $(u_n)$ avait une limite, $(u_{2n})$ et $(u_{2n+1})$ auraient cette même limite. Or $${k + a} \\neq ${k - a}$ : $(u_n)$ n'a pas de limite.`,
+      String(lim));
+  }
+
+  /** veto-03 : série télescopique d'ordre 1 à 3, avec la décomposition donnée (éléments simples hors programme) */
+  function telescopique(t, id) {
+    const p = t <= 2 ? R(1, 2) : R(2, 3), c = R(1, 6);
+    const H = [0, 1, 3, 11][p], K = [1, 1, 2, 6][p]; // 1 + 1/2 + ... + 1/p = H/K
+    const num = c * H, den = p * K;
+    const dec = `\\dfrac{1}{n(n + ${p})} = ${p === 1 ? '' : `\\dfrac{1}{${p}}\\left(`}\\dfrac{1}{n} - \\dfrac{1}{n + ${p}}${p === 1 ? '' : '\\right)'}`;
+    const debut = ['', '1', '1 + \\dfrac{1}{2}', '1 + \\dfrac{1}{2} + \\dfrac{1}{3}'][p];
+    const fin = ['', '\\dfrac{1}{N + 1}', '\\dfrac{1}{N + 1} - \\dfrac{1}{N + 2}', '\\dfrac{1}{N + 1} - \\dfrac{1}{N + 2} - \\dfrac{1}{N + 3}'][p];
+    const coef = fracTex(c, p);
+    return Q(id, t, 'Somme d\'une série télescopique', 'Calculer une somme partielle télescopique, puis sa limite',
+      `Vérifier que, pour tout $n \\geq 1$, $${dec}$, puis calculer $\\displaystyle\\sum_{n=1}^{+\\infty} \\dfrac{${c}}{n(n + ${p})}$.`,
+      `$${fracTex(num, den)}$`,
+      [`$${fracTex(c, p)}$`, `$${fracTex(num * p, den)}$`, `$${fracTex(c, p + 1)}$`, `$${fracTex(num, den * 2)}$`],
+      'Calcule la somme partielle jusqu\'au rang $N$ : presque tous les termes se simplifient.',
+      `Dans la somme partielle, il reste ${p === 1 ? 'le premier terme' : `les $${p}$ premiers termes`} $\\dfrac{1}{n}$ et ${p === 1 ? 'le dernier terme' : `les $${p}$ derniers termes`} $\\dfrac{1}{n + ${p}}$.`,
+      `Pour $N \\geq ${p}$ : $\\displaystyle\\sum_{n=1}^{N} \\left(\\dfrac{1}{n} - \\dfrac{1}{n + ${p}}\\right) = ${debut} - ${fin}$, qui tend vers $${fracTex(H, K)}$. La série converge et sa somme vaut $${coef === '1' || H === K ? '' : `${coef} \\times ${fracTex(H, K)} = `}${fracTex(num, den)}$.`,
+      fracInput(num, den));
+  }
+
+  /** veto-06 : solutions constantes d'une équation autonome (les variables séparables ne sont pas au programme) */
+  function constantesAutonome(t, id) {
     let a, b;
-    do { a = R(-5, 6); b = R(-5, 6); } while (a >= b);
-    const s = a + b, p = a * b;
-    const C = (x, y) => `$(${x} ; ${y})$`;
-    return Q(id, t, 'Trace et déterminant d\'une matrice diagonalisable', 'Relier la trace et le déterminant aux valeurs propres',
-      `Soit $A \\in \\mathcal{M}_2(\\mathbb{R})$ une matrice diagonalisable dont les valeurs propres sont $${a}$ et $${b}$. Donner $(\\operatorname{tr}(A) ; \\det(A))$.`,
-      C(s, p), [C(-s, p), C(s, -p), C(p, s), C(s, p + 1)],
-      '$A$ est semblable à la matrice diagonale de ses valeurs propres ; la trace et le déterminant sont invariants par similitude.',
-      `La trace est la somme des valeurs propres : ici $\\operatorname{tr}(A) = ${s}$.`,
-      a === 0 || b === 0
-        // une valeur propre nulle : pas d'écriture « -1 + 0 » ni « (-1) × 0 »
-        ? `$A = PDP^{-1}$ avec $D = \\begin{pmatrix} ${a} & 0 \\\\ 0 & ${b} \\end{pmatrix}$, donc $\\operatorname{tr}(A) = \\operatorname{tr}(D) = ${s}$ (somme des valeurs propres, dont l'une est nulle) et $\\det(A) = \\det(D) = 0$, puisque $0$ est valeur propre : $A$ n'est pas inversible.`
-        : `$A = PDP^{-1}$ avec $D = \\begin{pmatrix} ${a} & 0 \\\\ 0 & ${b} \\end{pmatrix}$, donc $\\operatorname{tr}(A) = \\operatorname{tr}(D) = ${a} + ${U.paren(b)} = ${s}$ et $\\det(A) = \\det(D) = ${U.paren(a)} \\times ${U.paren(b)} = ${p}$.`,
-      `(${s};${p})`, 'Saisir le couple (trace ; déterminant), par exemple (2;-6).');
+    do { a = R(-5, 5); b = R(-5, 5); } while (a >= b || a === -b);
+    const c = pick([1, 2, 3, -1, -2]);
+    const fac = (x) => (x === 0 ? 'y' : `(y ${x < 0 ? '+' : '-'} ${Math.abs(x)})`);
+    const prod = `${c === 1 ? '' : c === -1 ? '-' : c}${b === 0 ? fac(b) + fac(a) : fac(a) + fac(b)}`;
+    return Q(id, t, 'Solutions constantes d\'une équation autonome', 'Trouver les points d\'équilibre d\'une équation $y\' = F(y)$',
+      `Quelles sont les solutions constantes sur $\\mathbb{R}$ de l'équation autonome $y' = ${prod}$ ?`,
+      `$y = ${a}$ et $y = ${b}$`,
+      [`$y = ${-b}$ et $y = ${-a}$`, `$y = ${a}$ uniquement`, `$y = ${b}$ uniquement`],
+      'Une fonction constante a une dérivée nulle : le second membre doit donc être nul.',
+      'Un produit est nul si et seulement si l\'un de ses facteurs est nul.',
+      `Si $y$ est constante, alors $y' = 0$, et l'équation s'écrit $${prod} = 0$. Ce produit est nul si et seulement si $y = ${a}$ ou $y = ${b}$. Réciproquement, ces deux fonctions constantes sont bien solutions.`, null);
+  }
+
+  /** veto-06 : temps de demi-saturation d'un modèle logistique, avec le changement z = 1/y donné par l'énoncé */
+  function demiSaturation(t, id) {
+    const q = pick([2, 3, 4, 5, 7, 9, 19]), y0 = pick([10, 20, 50, 100]), K = y0 * (q + 1), r = pick([2, 3, 4, 5]);
+    const E = (x) => (x >= 10000 ? String(x).replace(/\B(?=(\d{3})+$)/g, '\\,') : String(x));
+    return Q(id, t, 'Modèle logistique : temps de demi-saturation', 'Étudier un modèle logistique avec le changement $z = \\dfrac{1}{y}$',
+      `Une population vérifie $y' = ${r}y\\left(1 - \\dfrac{y}{${E(K)}}\\right)$, avec $y(0) = ${y0}$. On admet que $y(t) > 0$ pour tout $t \\geq 0$ et on pose $z = \\dfrac{1}{y}$.\n1. Montrer que $z' = -${r}z + \\dfrac{${r}}{${E(K)}}$.\n2. En déduire $z(t)$, puis l'instant $T$ où $y(T) = ${E(K / 2)}$, la moitié de l'effectif limite. On l'écrira $T = \\dfrac{\\ln q}{${r}}$, avec $q$ entier. Que vaut $q$ ?`,
+      `$${q}$`, [`$${q + 1}$`, `$${2 * q}$`, `$${q * q}$`, `$${q - 1}$`].filter((x) => x !== '$1$'),
+      '$z\' = -\\dfrac{y\'}{y^{2}}$ : remplace $y\'$ par son expression, puis fais apparaître $\\dfrac{1}{y}$.',
+      `L'équation $z' = -${r}z + \\dfrac{${r}}{${E(K)}}$ a pour solution constante $\\dfrac{1}{${E(K)}}$, donc $z(t) = \\dfrac{1}{${E(K)}} + Ce^{-${r}t}$ ; la valeur de $C$ vient de $z(0) = \\dfrac{1}{${y0}}$.`,
+      `1. $z' = -\\dfrac{y'}{y^{2}} = -\\dfrac{${r}}{y}\\left(1 - \\dfrac{y}{${E(K)}}\\right) = -${r}z + \\dfrac{${r}}{${E(K)}}$.\n2. $z(t) = \\dfrac{1}{${E(K)}} + Ce^{-${r}t}$ avec $C = \\dfrac{1}{${y0}} - \\dfrac{1}{${E(K)}} = \\dfrac{${q}}{${E(K)}}$. L'égalité $y(T) = ${E(K / 2)}$ équivaut à $z(T) = \\dfrac{2}{${E(K)}}$, soit $${q}e^{-${r}T} = 1$. Donc $e^{${r}T} = ${q}$, $T = \\dfrac{\\ln ${q}}{${r}}$ et $q = ${q}$.`, String(q));
+  }
+
+  /** veto-11 : P(X > n) pour une loi géométrique, avec des puissances calculables à la main */
+  function queueGeometrique(t, id) {
+    const [a, b] = pick([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5]]), n = b === 2 ? R(2, 5) : R(2, 3);
+    const p = fracTex(a, b), q = fracTex(b - a, b);
+    const cadre = pick(['on examine des animaux au hasard, un par un, jusqu\'à trouver un porteur du gène étudié', 'on répète une capture, chaque fois dans les mêmes conditions, jusqu\'au premier succès', 'on teste des colonies de bactéries, une par une, jusqu\'à trouver une colonie résistante']);
+    return Q(id, t, 'Queue d\'une loi géométrique', 'Calculer $P(X > n)$ pour une loi géométrique',
+      `Dans une étude, ${cadre}. Les essais sont indépendants, de probabilité de succès $p = ${p}$. On note $X$ le rang du premier succès. Calculer $P(X > ${n})$.`,
+      `$${fracTex((b - a) ** n, b ** n)}$`,
+      [`$${fracTex(b ** n - (b - a) ** n, b ** n)}$`, `$${fracTex(a ** n, b ** n)}$`, `$${fracTex((b - a) ** (n - 1), b ** (n - 1))}$`, `$${fracTex((b - a) ** (n + 1), b ** (n + 1))}$`],
+      `$X > ${n}$ signifie que les $${n}$ premiers essais sont des échecs.`,
+      `La probabilité d'un échec est $1 - p = ${q}$, et les essais sont indépendants.`,
+      `$X > ${n}$ si et seulement si les $${n}$ premiers essais sont des échecs. Par indépendance, $P(X > ${n}) = \\left(${q}\\right)^{${n}} = ${fracTex((b - a) ** n, b ** n)}$.`,
+      fracInput((b - a) ** n, b ** n));
+  }
+
+  /** veto-09 : dimension d'un sous-espace engendré par trois vecteurs, l'échelonnement étant écrit en entier */
+  function dimensionEngendre(t, id) {
+    const rang = pick([1, 2, 2, 2, 3, 3]);
+    let T, l21, l31, l32, M;
+    do {
+      T = [[nz(-2, 2), R(-3, 3), R(-3, 3)], [0, rang >= 2 ? nz(-3, 3) : 0, rang >= 2 ? R(-3, 3) : 0], [0, 0, rang === 3 ? nz(-3, 3) : 0]];
+      l21 = nz(-2, 2); l31 = nz(-2, 2); l32 = rang >= 2 ? nz(-2, 2) : 0;
+      M = [T[0], T[1].map((x, j) => x + l21 * T[0][j]), T[2].map((x, j) => x + l31 * T[0][j] + l32 * T[1][j])];
+    } while (T[0].filter((x) => x).length < 2 || (rang === 1 && l21 === 1 && l31 === 1));
+    const inter = [T[0], T[1], T[2].map((x, j) => x + l32 * T[1][j])];
+    const noms = ['u', 'v', 'w'];
+    const liste = M.map((v, i) => `$${noms[i]} = (${v.join(', ')})$`);
+    const ops1 = `${opL(2, l21, 1)} et ${opL(3, l31, 1)}`;
+    return Q(id, t, 'Dimension d\'un sous-espace engendré', 'Échelonner pour trouver la dimension d\'un sous-espace engendré',
+      `Dans $\\mathbb{R}^3$, on donne ${liste[0]}, ${liste[1]} et ${liste[2]}. Quelle est la dimension de $F = \\text{Vect}(u, v, w)$ ?`,
+      `$${rang}$`, [1, 2, 3].filter((x) => x !== rang).concat([0]).map((x) => `$${x}$`),
+      'La dimension de $F$ est le rang de la famille $(u, v, w)$. Écris les trois vecteurs en lignes : les opérations sur les lignes ne changent pas l\'espace engendré.',
+      `Commence par ${ops1}, puis compte les lignes non nulles une fois la matrice échelonnée.`,
+      `En lignes, on obtient $${pm3(M)}$. ${ops1} donnent $${pm3(inter)}$${l32 ? `, puis ${opL(3, l32, 2)} donne $${pm3(T)}$` : ''}. Il reste $${rang}$ ${rang > 1 ? 'lignes non nulles' : 'ligne non nulle'} : $\\dim F = ${rang}$.${rang === 3 ? ' Donc $F = \\mathbb{R}^3$.' : ''}`,
+      String(rang));
   }
 
   /** veto-09 : famille de trois vecteurs de R^3, base ou non, décidée par le pivot de Gauss (sans déterminant 3x3) */
@@ -1178,6 +1348,7 @@
     },
     // veto-10 : la formule de la distance d'un point à une droite ou à un plan n'est pas un attendu du programme BCPST ; l'énoncé la rappelle
     'veto-10': {
+      'Minimum d\'une somme de quotients': (q) => remplacer(q, '= 1\\sum', '= \\sum'),
       'Distance d\'un point à une droite': (q) => {
         return rappelAvantConsigne(q, 'On rappelle que, dans un repère orthonormé du plan, la distance du point $M(x_0 ; y_0)$ à la droite d\'équation $ax + by + c = 0$ est $\\dfrac{|ax_0 + by_0 + c|}{\\sqrt{a^2 + b^2}}$.');
       },
@@ -1186,15 +1357,65 @@
       }
     },
     'veto-11': {
+      // fonction génératrice hors programme : formule de transfert et résultat du cours
+      'Moment factoriel d\'une loi de Poisson': (q) => {
+        q.skill = 'Calculer une espérance par la formule de transfert';
+        remplacer(q, ', de fonction génératrice $G_X(t) = e^{\\lambda(t - 1)}$', '');
+        q.hint1 = 'Formule de transfert : $E\\big(X(X-1)(X-2)\\big) = \\sum_{n \\geq 3} n(n-1)(n-2)\\,e^{-\\lambda}\\frac{\\lambda^n}{n!}$, car les trois premiers termes sont nuls.';
+        q.hint2 = 'Simplifie $\\frac{n(n-1)(n-2)}{n!} = \\frac{1}{(n-3)!}$, puis mets $\\lambda^3$ en facteur.';
+        return remplacer(q, /^.*G_X\^\{\(3\)\}\(1\) = \\lambda\^3/, 'Par transfert, puis en posant $k = n - 3$ : $E\\big(X(X-1)(X-2)\\big) = e^{-\\lambda}\\sum_{n \\geq 3} \\frac{\\lambda^n}{(n-3)!} = \\lambda^3e^{-\\lambda}\\sum_{k \\geq 0} \\frac{\\lambda^k}{k!} = \\lambda^3$, car la dernière somme vaut $e^{\\lambda}$. Donc $E\\big(X(X-1)(X-2)\\big) = \\lambda^3');
+      },
+      'Moment d\'ordre 2 d\'une loi de Poisson': (q) => {
+        q.skill = 'Utiliser $E(X^2) = V(X) + E(X)^2$';
+        return remplacer(q, '$G_X\'\'(1) = E(X(X-1)) = \\lambda^2$ et $E(X) = \\lambda$, d\'où $E(X^2) = ', 'Comme $V(X) = E(X^2) - E(X)^2$ et $E(X) = V(X) = \\lambda$, on a $E(X^2) = ');
+      },
+      'Somme de variables de Poisson indépendantes': (q) => remplacer(q, '(fonctions génératrices ou produit de convolution)', '(résultat du cours, obtenu avec les probabilités totales et la formule du binôme)'),
       'Espérance d\'une loi géométrique': (q) => remplacer(q, 'On peut dériver la série géométrique $\\sum x^k = \\frac{1}{1 - x}$.', 'Ce résultat du cours repose sur la série géométrique dérivée : $\\sum_{k \\ge 1} k x^{k-1} = \\frac{1}{(1 - x)^2}$ pour $|x| < 1$.'),
       'Variance d\'une loi géométrique': (q) => remplacer(q, 'On peut dériver la série géométrique $\\sum x^k = \\frac{1}{1 - x}$.', 'Ce résultat du cours repose sur les séries géométriques dérivées $\\sum_{k \\ge 1} k x^{k-1}$ et $\\sum_{k \\ge 2} k(k - 1) x^{k-2}$, pour $|x| < 1$.')
+    },
+    // veto-06 : on remplace dans l'équation la forme donnée par l'énoncé, sans polynôme caractéristique dérivé
+    'veto-06': {
+      'Second membre exponentiel (ordre 2)': (q) => {
+        q.hint2 = 'Remplace dans l\'équation, puis mets $A$ et l\'exponentielle en facteur : il reste une équation du premier degré en $A$.';
+        return remplacer(q, /Avec \$\\chi\(r\) = [^$]*\$, on obtient \$A \\, \\chi\((-?\d+)\) = (-?\d+)\$ et \$\\chi\(-?\d+\) = (-?\d+)\$/, (m, k, c, d) => `Pour cette fonction, $y_p' = ${k === '1' ? '' : k === '-1' ? '-' : k}y_p$ et $y_p'' = ${k * k === 1 ? '' : k * k}y_p$. En remplaçant, le premier membre vaut $${d === '1' ? '' : d === '-1' ? '-' : d}y_p$ : il faut $${d === '1' ? '' : d === '-1' ? '-' : d}A = ${c}$`);
+      },
+      'Second membre résonant (racine simple)': (q) => {
+        const m = q.solution.match(/\\chi'\((-?\d+)\) = (-?\d+)\$/), c = (q.hint2.match(/ = (-?\d+)\$ où/) || [])[1];
+        if (!m || c === undefined) return q;
+        const k = Number(m[1]), d = Number(m[2]);
+        const co = (x, s) => (x === 1 ? s : x === -1 ? `-${s}` : `${x}${s}`);
+        const e = k === 0 ? '' : `e^{${co(k, 't')}}`;
+        q.hint2 = 'Calcule $y_p\'$ et $y_p\'\'$ avec la dérivée d\'un produit, puis remplace : les termes en $t$ s\'éliminent.';
+        const der = k === 0 ? '$y_p\' = A$ et $y_p\'\' = 0$' : `$y_p' = A(1 ${k < 0 ? '-' : '+'} ${co(Math.abs(k), 't')})${e}$ et $y_p'' = A(${2 * k} ${'+'} ${co(k * k, 't')})${e}$`;
+        q.solution = `${der}. En remplaçant dans l'équation, les termes en $t$ s'éliminent, car $${k}$ est racine de l'équation caractéristique. Il reste $${co(d, 'A')}${e} = ${k === 0 ? c : co(Number(c), e)}$` + q.solution.slice(q.solution.lastIndexOf(', donc'));
+        return q;
+      }
     },
     'veto-08': {
       'Rang d\'une matrice selon un paramètre': (q) => remplacer(q, /Ainsi \$\\det\(M\) = [^$]*\$ : /, 'Les trois pivots sont donc non nuls si et seulement si le dernier l\'est : ')
     },
     'veto-09': {
       'Liberté d\'une famille de vecteurs sans composante nulle dans $\\mathbb{R}^3$': (q) => remplacer(remplacer(q, 'Libre, car le déterminant de la famille vaut 1', 'Libre, car les vecteurs sont deux à deux non colinéaires'), ' (et son déterminant est nul)', ''),
-      'Dimension d\'un sous-espace engendré': (q) => remplacer(q, /Le déterminant de \$\(u, v, w\)\$ vaut \$-?\d+ \\neq 0\$ : la famille est libre/, 'En échelonnant par le pivot de Gauss la matrice dont les colonnes sont $u$, $v$, $w$, on obtient trois pivots non nuls : la famille est de rang $3$ et libre'),
+      'Caractérisation d\'un SEV : Hyperplan vectoriel': (q) => {
+        q.title = 'Sous-espace défini par une équation';
+        remplacer(q, 'c\'est le noyau d\'une forme linéaire non nulle (hyperplan vectoriel)', 'c\'est le noyau d\'une application linéaire (un plan vectoriel)');
+        remplacer(q, 'est une forme linéaire.', 'est une application linéaire de $\\mathbb{R}^3$ dans $\\mathbb{R}$.');
+        remplacer(q, 'le noyau de la forme linéaire non nulle', 'le noyau de l\'application linéaire');
+        return remplacer(q, '(hyperplan de dimension 2)', '(un plan vectoriel, de dimension 2)');
+      },
+      'Caractérisation d\'un SEV : Intersection de deux hyperplans': (q) => { q.title = 'Sous-espace défini par deux équations'; return q; },
+      'Projecteur géométrique concret sur l\'axe des abscisses': (q) => {
+        q.title = 'Projection sur l\'axe des abscisses';
+        remplacer(q, 'prouve l\'idempotence $p^2 = p$.', 'donne $p \\circ p = p$.');
+        return remplacer(q, ' : $p$ est bien un projecteur vectoriel.', ' : projeter deux fois revient à projeter une fois.');
+      },
+      'Paramètre rendant une famille liée': (q) => {
+        remplacer(q, / \(ou, de façon équivalente, si \$\\det\(u, v, w\) = 0\$\)/, '');
+        return remplacer(q, 'Pour toute autre valeur, $\\det(u, v, w) \\neq 0$ et la famille est libre.', 'Pour toute autre valeur, $w$ n\'est pas combinaison linéaire de $u$ et $v$, et la famille est libre.');
+      },
+      // base et décompte, au lieu de la somme directe des matrices symétriques et antisymétriques (supplémentaires hors programme)
+      'Dimension de l\'espace des matrices symétriques': (q) => remplacer(q, /, et l'on retrouve \$\\mathcal\{M\}.*$/, '. En effet, une base est formée des matrices $E_{i,i}$ et des matrices $E_{i,j} + E_{j,i}$ avec $i < j$, où $E_{i,j}$ a un seul coefficient non nul, égal à $1$, en ligne $i$ et colonne $j$ : il y a une matrice par coefficient choisi librement.'),
+      'Dimension de l\'espace des matrices antisymétriques': (q) => remplacer(q, /, et l'on retrouve \$\\mathcal\{M\}.*$/, '. En effet, une base est formée des matrices $E_{i,j} - E_{j,i}$ avec $i < j$, où $E_{i,j}$ a un seul coefficient non nul, égal à $1$, en ligne $i$ et colonne $j$ : il y a une matrice par coefficient choisi librement.'),
       'Valeurs propres d\'une matrice triangulaire': (q) => {
         remplacer(q, /\$XI_3 - A\$ est triangulaire (?:inférieure|supérieure)\./, '$\\lambda$ est valeur propre de $A$ si et seulement si $A - \\lambda I_3$ n\'est pas inversible.');
         remplacer(q, 'Le déterminant d\'une matrice triangulaire est le produit de ses coefficients diagonaux.', '$A - \\lambda I_3$ est triangulaire : elle est inversible si et seulement si ses coefficients diagonaux sont tous non nuls.');
@@ -1225,12 +1446,16 @@
       .replace(/polynôme caractéristique/g, `polynôme $${DET}$`));
     ['title', 'skill', 'statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { q[k] = texte(q[k]); });
     ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map(texte); });
+    remplacer(q, '(trace et déterminant)', `: ce sont les racines du polynôme $${DET}$`);
+    // La trace n'est pas au programme : la notation est définie dans le premier indice qui l'emploie
+    remplacer(q, /\\operatorname\{tr\}/g, '\\mathrm{Tr}');
+    ['hint1', 'hint2'].filter((k) => /\\mathrm\{Tr\}/.test(q[k])).slice(0, 1).forEach((k) => { q[k] += ' Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.'; });
     if (!/\\det\(A - \\lambda I_2\)/.test(q.statement)) q.statement = `On rappelle que $\\lambda$ est valeur propre de $A$ si et seulement si $${DET} = 0$.\n` + q.statement;
     return q;
   }
   if (RETOUCHES['veto-09']) ['Polynôme caractéristique d\'une matrice 2x2', 'Polynôme caractéristique d\'une matrice 2×2', 'Valeurs propres d\'une matrice 2×2',
-    'Valeurs propres d\'une matrice 2x2', 'Valeurs propres et polynôme caractéristique 2x2', 'Spectre d\'un polynôme en A',
-    'Critère de diagonalisabilité', 'Trace d\'une puissance par diagonalisation'].forEach((t) => { RETOUCHES['veto-09'][t] = sansChi; });
+    'Valeurs propres d\'une matrice 2x2', 'Spectre d\'un polynôme en A',
+    'Critère de diagonalisabilité'].forEach((t) => { RETOUCHES['veto-09'][t] = sansChi; });
 
   /** Fraction p/q (q > 0) réduite, signe placé devant */
   function fracS(p, q) { return p < 0 ? `-${fracTex(-p, q)}` : fracTex(p, q); }
@@ -1372,7 +1597,7 @@
         if (quoi === 'sup') { val = b; atteinte = false; autre = a; } else { val = a; atteinte = true; autre = b; }
         h2 = quoi === 'sup' ? `$${b}$ majore $A$ ; un réel $M < ${b}$ peut-il majorer $A$ ?` : `$${a}$ appartient-il à $A$ ?`;
         sol = quoi === 'sup'
-          ? `$${b}$ majore $A$. Si $M < ${b}$, le réel $\\max\\left(${a}, \\dfrac{M + ${b}}{2}\\right)$ appartient à $A$ et dépasse $M$, donc $M$ ne majore pas $A$ : $\\sup A = ${b}$. Elle n'est pas atteinte, car $${b} \\notin A$ ; $A$ n'a pas de plus grand élément.`
+          ? `$${b}$ majore $A$. Si $M < ${b}$, le réel $\\max\\left(${a}, \\dfrac{M ${b < 0 ? '-' : '+'} ${Math.abs(b)}}{2}\\right)$ appartient à $A$ et dépasse $M$, donc $M$ ne majore pas $A$ : $\\sup A = ${b}$. Elle n'est pas atteinte, car $${b} \\notin A$ ; $A$ n'a pas de plus grand élément.`
           : `$${a}$ minore $A$ et appartient à $A$ : c'est le plus petit élément de $A$, donc $\\inf A = ${a}$, atteinte.`;
       } else if (v === 'homo') {
         let p, q;
@@ -1446,6 +1671,72 @@
       NAT[nat], Object.keys(NAT).filter((k) => k !== nat).map((k) => NAT[k]),
       'Injective : deux éléments distincts de l\'ensemble de départ ont des images distinctes. Surjective : tout élément de l\'ensemble d\'arrivée a au moins un antécédent. La réponse dépend des ensembles de départ et d\'arrivée.',
       h2, `${sol}\nConclusion : ${NAT[nat].toLowerCase()}.`, null);
+  }
+
+  /**
+   * veto-13 : quantiles de données en classes, calculés sur le polygone des fréquences cumulées (programme BCPST),
+   * puis ajustements exponentiels et puissances par un changement de variable logarithmique (palier 4).
+   */
+  function veto13Dedie(t, id) {
+    if (t === 4 && Math.random() < 0.5) return Math.random() < 0.5 ? veto13Allometrie(t, id) : veto13Exponentiel(t, id);
+    const [grandeur, base, L] = pick([['la masse (en g) de poussins', 30, 4], ['la longueur (en cm) de truites', 20, 5], ['la masse (en kg) de chèvres', 40, 10], ['la durée (en min) de consultations', 10, 5], ['la taille (en mm) de graines', 2, 2]]);
+    const QUANT = { 1: [['la médiane', 0.5]], 2: [['la médiane', 0.5], ['le premier quartile $Q_1$', 0.25], ['le troisième quartile $Q_3$', 0.75]], 3: [['le premier décile $D_1$', 0.1], ['le neuvième décile $D_9$', 0.9], ['le premier quartile $Q_1$', 0.25], ['le troisième quartile $Q_3$', 0.75]] };
+    const inverse = t === 3 && Math.random() < 0.35;
+    const [nom, p] = pick(QUANT[Math.min(t, 3)]);
+    // Effectifs multiples de 5 % : on retient les tableaux où le quantile est une décimale exacte au dixième, dans une classe ouverte
+    let f, F, k, x;
+    for (;;) {
+      f = Array.from({ length: 4 }, () => R(2, 9));
+      if (f.reduce((s, v) => s + v, 0) !== 20) continue;
+      F = f.reduce((l, v) => l.concat(l[l.length - 1] + v), [0]).map((v) => rd(v / 20, 4));
+      k = F.findIndex((v, i) => i < 4 && v < p && F[i + 1] > p);
+      if (k < 0) continue;
+      x = rd(base + L * k + (p - F[k]) / (F[k + 1] - F[k]) * L, 6);
+      if (Math.abs(x * 10 - Math.round(x * 10)) < 1e-6) break;
+    }
+    const n = pick([20, 40, 60, 100, 200]), b = [0, 1, 2, 3, 4].map((i) => base + L * i);
+    const tab = `\n\n| Classe | ${f.map((_, i) => `$[${b[i]} ; ${b[i + 1]}[$`).join(' | ')} |\n| --- | --- | --- | --- | --- |\n| Effectif | ${f.map((v) => `$${v * n / 20}$`).join(' | ')} |\n\n`;
+    const cumul = `Fréquences cumulées aux bornes $${b.join('$, $')}$ : $${F.map((v) => D(v)).join('$ ; $')}$.`;
+    if (inverse) {
+      const i = R(0, 3), j = pick([1, 2, 3, 4].map((z) => z / (L === 2 ? 4 : 5))), v = rd(b[i] + j * L, 4), y = rd(F[i] + j * (F[i + 1] - F[i]), 4), pc = rd(100 * y, 4);
+      return Q(id, t, 'Part de la population sous une valeur donnée', 'Interpoler dans le polygone des fréquences cumulées',
+        `On a relevé ${grandeur} sur un échantillon de $${n}$ :${tab}En utilisant le polygone des fréquences cumulées, donner le pourcentage de valeurs inférieures à $${D(v)}$.`,
+        `$${D(pc)}\\,\\%$`, [rd(100 * F[i], 4), rd(100 * F[i + 1], 4), rd(100 - pc, 4), rd(pc / 2, 4)].filter((z) => Math.abs(z - pc) > 1e-6).map((z) => `$${D(z)}\\,\\%$`),
+        `Calcule les fréquences cumulées, puis repère la classe qui contient $${D(v)}$.`,
+        `Dans la classe $[${b[i]} ; ${b[i + 1]}[$, la fréquence cumulée passe de $${D(F[i])}$ à $${D(F[i + 1])}$ le long d'un segment.`,
+        `${cumul} $${D(v)}$ est dans la classe $[${b[i]} ; ${b[i + 1]}[$. Par interpolation : $${D(F[i])} + \\dfrac{${D(v)} - ${b[i]}}{${L}} \\times ${D(rd(F[i + 1] - F[i], 4))} = ${D(y)}$, soit $${D(pc)}\\,\\%$.`, inp(pc, 4), 'Saisir le pourcentage sans le signe %.');
+    }
+    return Q(id, t, p === 0.5 ? 'Médiane de données en classes' : p === 0.25 || p === 0.75 ? 'Quartile de données en classes' : 'Décile de données en classes', 'Calculer un quantile avec le polygone des fréquences cumulées',
+      `On a relevé ${grandeur} sur un échantillon de $${n}$ :${tab}Calculer ${nom} à l'aide du polygone des fréquences cumulées.`,
+      `$${D(x)}$`, [rd((b[k] + b[k + 1]) / 2), b[k], b[k + 1], rd(b[k] + p * L)].filter((z) => Math.abs(z - x) > 1e-6).map((z) => `$${D(z)}$`),
+      `Calcule les fréquences cumulées et repère la classe où elles franchissent $${D(p)}$.`,
+      `Dans la classe $[${b[k]} ; ${b[k + 1]}[$, la fréquence cumulée passe de $${D(F[k])}$ à $${D(F[k + 1])}$ : interpole le long du segment.`,
+      `${cumul} La valeur $${D(p)}$ est franchie dans la classe $[${b[k]} ; ${b[k + 1]}[$. Par proportionnalité le long du segment : $${b[k]} + \\dfrac{${D(p)} - ${D(F[k])}}{${D(F[k + 1])} - ${D(F[k])}} \\times ${L} = ${D(x)}$.`, inp(x, 4));
+  }
+
+  /** veto-13 : loi puissance (allométrie), exposant lu sur l'ajustement de ln y en fonction de ln x */
+  function veto13Allometrie(t, id) {
+    const [a, num, den, bases] = pick([[0.75, 3, 4, [16, 81]], [0.5, 1, 2, [4, 9, 16, 25, 100]], [0.25, 1, 4, [16, 81]], [1.5, 3, 2, [4, 9, 16]]]);
+    const c = pick(bases), rac = Math.round(c ** (1 / den)), v = rac ** num, b = pick([0.8, 1.2, 2.1, 3.4]);
+    return Q(id, t, 'Relation d\'allométrie', 'Exploiter un ajustement de $\\ln y$ en fonction de $\\ln x$',
+      `Chez plusieurs espèces, on relève la masse $x$ et une grandeur physiologique $y$. L'ajustement affine de $\\ln y$ en fonction de $\\ln x$ donne $\\ln y = ${D(a)}\\ln x + ${D(b)}$. D'après ce modèle, par combien $y$ est-il multiplié quand la masse est multipliée par $${c}$ ?`,
+      `$${v}$`, [D(a * c), String(c), String(rac), String(v * 2)].filter((x) => x !== String(v)).map((x) => `$${x}$`),
+      'Applique l\'exponentielle pour exprimer $y$ en fonction de $x$.',
+      `On obtient $y = e^{${D(b)}}x^{${D(a)}}$ : remplace $x$ par $${c}x$.`,
+      `$y = e^{${D(b)}}x^{${D(a)}}$. Si $x$ est multiplié par $${c}$, alors $y$ est multiplié par $${c}^{${D(a)}} = ${num === 1 ? '' : '\\left('}${c}^{1/${den}}${num === 1 ? '' : `\\right)^{${num}}`} = ${num === 1 ? v : `${rac}^{${num}} = ${v}`}$.`, String(v));
+  }
+
+  /** veto-13 : modèle exponentiel retrouvé à partir de l'ajustement affine de ln N en fonction du temps */
+  function veto13Exponentiel(t, id) {
+    const T = R(2, 6), N0 = pick([20, 50, 100, 200, 500]), m = R(2, 4), croit = Math.random() < 0.6;
+    const val = croit ? N0 * 2 ** m : N0 / 2 ** m;
+    const E = (x) => (x >= 10000 ? D(x).replace(/^\d+/, (d) => d.replace(/\B(?=(\d{3})+$)/g, '\\,')) : D(x));
+    return Q(id, t, 'Ajustement exponentiel', 'Revenir à la variable de départ après un ajustement de $\\ln N$',
+      `On suit ${croit ? 'l\'effectif $N$ d\'une culture de bactéries (en milliers)' : 'la quantité $N$ d\'un médicament dans le sang (en mg)'} en fonction du temps $t$ (en heures). La droite des moindres carrés de $z = \\ln N$ en $t$ a pour équation $z = ${croit ? '' : '-'}\\dfrac{\\ln 2}{${T}}\\,t + \\ln ${N0}$. Quelle valeur de $N$ ce modèle donne-t-il pour $t = ${T * m}$ ?`,
+      `$${E(val)}$`, [croit ? N0 / 2 ** m : N0 * 2 ** m, croit ? N0 * 2 * m : N0 / (2 * m), croit ? N0 * 2 ** (m + 1) : N0 / 2 ** (m + 1), croit ? N0 + 2 ** m : N0 - 2 ** m].filter((x) => x > 0 && Math.abs(x - val) > 1e-9).map((x) => `$${E(rd(x, 3))}$`),
+      'Écris $N = e^{z}$ et utilise les règles de calcul de l\'exponentielle.',
+      `$N = ${N0} \\times 2^{${croit ? '' : '-'}t/${T}}$ : ${croit ? 'l\'effectif est multiplié' : 'la quantité est divisée'} par $2$ toutes les $${T}$ heures.`,
+      `$N = e^{z} = e^{\\ln ${N0}} \\times e^{${croit ? '' : '-'}(\\ln 2)t/${T}} = ${N0} \\times 2^{${croit ? '' : '-'}t/${T}}$. Pour $t = ${T * m}$ : $N = ${N0} \\times 2^{${croit ? '' : '-'}${m}} = ${E(val)}$.`, inp(val, 5));
   }
 
   /** Puissance de 10 écrite en décimal (1 000, 0,01…) */
@@ -1562,11 +1853,15 @@
 
   /** Gabarits de Licence hors programme BCPST, remplacés au niveau véto par un exercice conforme (titre exact du gabarit) */
   const REMPLACES = {
-    'veto-03': { 'Nature d\'une série à termes positifs': natureSerieReference },
+    // veto-03 : valeurs d'adhérence et décomposition en éléments simples hors programme
+    'veto-03': { 'Nature d\'une série à termes positifs': natureSerieReference, 'Sous-suites paires et impaires': limitesPairsImpairs, 'Série télescopique': telescopique },
     'veto-04': { 'Inégalité des accroissements finis': majorationParEgalite },
     // veto-08 et veto-09 : le programme BCPST limite le déterminant de matrice au format 2x2
-    'veto-08': { 'Déterminant d\'une matrice triangulaire 3x3': triangulaireRang },
-    'veto-09': { 'Trace et déterminant d\'une matrice diagonalisable': traceDetDiag2, 'Base de $\\mathbb{R}^3$ et liberté sans composante nulle': basePivot3 },
+    'veto-08': { 'Déterminant d\'une matrice triangulaire 3x3': triangulaireRang, 'Propriétés de la transposition et matrices symétriques': produitTransposee },
+    // veto-06 : seules les équations autonomes, étudiées de façon guidée, sont au programme
+    'veto-06': { 'Solutions constantes d\'une équation à variables séparables': constantesAutonome, 'Équation logistique : temps de demi-saturation': demiSaturation },
+    'veto-11': { 'Queue d\'une loi géométrique': queueGeometrique },
+    'veto-09': { 'Trace et déterminant d\'une matrice diagonalisable': secondeValeurPropre, 'Valeurs propres et polynôme caractéristique 2x2': secondeValeurPropre, 'Dimension d\'un sous-espace engendré': dimensionEngendre, 'Base de $\\mathbb{R}^3$ et liberté sans composante nulle': basePivot3 },
     // veto-07 : ces deux tirages de Licence concluent par rt − s², condition suffisante hors programme BCPST
     'veto-07': { 'Nature d\'un point critique': veto07Extremum, 'Valeur d\'un extremum local': veto07Extremum }
   };
@@ -1582,7 +1877,8 @@
     'veto-07': { sup: ['L2-CAL'], lyc: [] },
     'veto-08': { sup: ['L1-MAT'], lyc: ['TX5'] },
     'veto-09': { sup: ['L1-EV1', 'L1-APP', 'L2-RED1', 'capes-02'], lyc: [] },
-    'veto-10': { sup: ['L1-GEO', 'L2-PRE', 'capes-11'], lyc: ['TG1', 'TG2'] },
+    // capes-08 : seulement les deux minimums par Cauchy-Schwarz, inégalité vue dans ce chapitre
+    'veto-10': { sup: ['L1-GEO', 'L2-PRE', 'capes-11', 'capes-08'], lyc: ['TG1', 'TG2'] },
     'veto-11': { sup: ['L2-PRB', 'capes-04', 'capes-13'], lyc: ['TS1'] },
     'veto-12': { sup: [], lyc: ['TS2'] },
     'veto-13': { sup: ['capes-14'], lyc: ['2S1'], sante: ['pass-11', 'pass-01'] }
@@ -1590,20 +1886,21 @@
 
   /**
    * Notions exclues du programme BCPST : ces tirages, légitimes en Licence ou au CAPES, sont écartés et retirés.
-   * veto-02 : division euclidienne (et pgcd), factorisation dans R[X], multiplicité par les dérivées.
+   * veto-02 : division euclidienne (et pgcd), factorisation dans R[X], multiplicité par les dérivées successives
+   * (la condition P(a) = P'(a) = 0 pour une racine multiple est, elle, au programme).
    * veto-04 : convexité d'un polynôme de degré 4 (convexité non citée au programme).
    */
   const EXCLUDED = {
     'veto-04': /Convexité d'un polynôme de degré 4/,
-    'veto-02': /division euclidienne|\bdivision\b[^.]*polyn|\bpgcd\b|irréductible|factoris[\s\S]*\\mathbb\{R\}\[X\]|\\mathbb\{R\}\[X\][\s\S]*factoris|P'\(|P''\(|P\^\{\(|dérivée|Taylor/i,
+    'veto-02': /division euclidienne|\bdivision\b[^.]*polyn|\bpgcd\b|irréductible|factoris[\s\S]*\\mathbb\{R\}\[X\]|\\mathbb\{R\}\[X\][\s\S]*factoris|P''\(|P\^\{\(|Taylor/i,
     // veto-05 : gabarits de Licence reposant sur un critère de Riemann admis ou sur un critère hors programme (la nature des intégrales de puissances se démontre à chaque usage)
     'veto-05': /^(?:Équivalent de Riemann|Intégrale de Riemann de référence|Seuil de convergence|Intégrale impropre en une borne finie|Nature d'une intégrale généralisée|Convergence aux deux bornes|Intégrales de Bertrand)/,
     // veto-06 : gabarits de Licence reposant sur la théorie générale (solution maximale, unicité), alors que le programme traite les équations non linéaires sur des exemples guidés
     'veto-06': /solution maximale|intervalle maximal|unicité(?![a-zà-ÿ])/i,
     // veto-09 : déterminant d'un endomorphisme de R^n (n ≥ 3) et projecteurs ou symétries quelconques, qui reposent sur les supplémentaires (exclus)
-    // veto-08 et veto-09 : polynôme annulateur (Cayley-Hamilton), polynôme minimal, sommes de sous-espaces et supplémentaires, exclus du programme BCPST
-    'veto-08': /^Inverse matriciel via un polynôme annulateur|Cayley|polynôme annulateur/i,
-    'veto-09': /^(?:Symétrie vectorielle : trace et déterminant|Projecteur : trace et rang|Polynôme annulateur et puissances|Degré du polynôme minimal|Sous-espaces supplémentaires|Somme directe|Formule de Grassmann|Caractérisation algébrique des projecteurs|Caractérisation algébrique des symétries)|Cayley|polynôme annulateur|polynôme minimal|supplémentaire|somme directe|Grassmann/i,
+    // veto-08 et veto-09 : trace, endomorphismes nilpotents, polynôme annulateur (Cayley-Hamilton), polynôme minimal, sommes de sous-espaces et supplémentaires, exclus du programme BCPST
+    'veto-08': /^Inverse matriciel via un polynôme annulateur|^Trace d'une matrice|Cayley|polynôme annulateur/i,
+    'veto-09': /^(?:Trace d'une puissance|Dimension du noyau de la trace|Endomorphisme nilpotent|Symétrie vectorielle : trace et déterminant|Projecteur : trace et rang|Polynôme annulateur et puissances|Degré du polynôme minimal|Sous-espaces supplémentaires|Somme directe|Formule de Grassmann|Caractérisation algébrique des projecteurs|Caractérisation algébrique des symétries)|Cayley|polynôme annulateur|polynôme minimal|supplémentaire|somme directe|Grassmann/i,
     // veto-10 : algorithmes d'orthonormalisation
     'veto-10': /Gram-Schmidt|orthonormalis/i
   };
@@ -1611,14 +1908,14 @@
   /**
    * Liste blanche des gabarits de Licence, CAPES et terminale (titre exact), appliquée après REMPLACES et aux seuls
    * tirages de ces générateurs. En sont exclus : relations d'équivalence et d'ordre, bornes pour l'inclusion ou la
-   * divisibilité, image réciproque (veto-01) ; racines n-ièmes, racines carrées complexes, second degré à coefficients
+   * divisibilité, image réciproque (veto-01) ; racines n-ièmes (n ≥ 3), second degré à coefficients
    * complexes, géométrie par les complexes, décomposition en éléments simples (veto-02) ; limites supérieure et
    * inférieure, valeurs d'adhérence, produit de Cauchy, règles de Cauchy et de d'Alembert, séries alternées, critère
    * de Riemann, familles sommables (veto-03) ; convexité, inflexion et inégalités de convexité (veto-04) ; intégrales
    * de Bertrand, fonction Gamma, dérivation sous l'intégrale (veto-05) ; exponentielle de matrice, systèmes
    * différentiels (veto-06) ; dérivée directionnelle, multiplicateurs de Lagrange, hessienne, jacobienne, plan
    * tangent (veto-07) ; coniques, déterminant de Gram, produits scalaires autres que le produit usuel (veto-10) ;
-   * fonctions génératrices (veto-11). Sans liste (veto-08, veto-09, veto-12, veto-13) : tout gabarit est accepté.
+   * fonctions génératrices et variables à densité, traitées en veto-12 (veto-11). Sans liste (veto-08, veto-09, veto-12, veto-13) : tout gabarit est accepté.
    */
   const AUTORISES = {
     'veto-01': [
@@ -1644,7 +1941,7 @@
       'Forme algébrique d\'une puissance', 'Forme exponentielle d\'un nombre complexe', 'Forme trigonométrique d\'un nombre complexe',
       'Inverse d\'un nombre complexe', 'Produit de deux nombres complexes', 'Produit d\'un complexe par son conjugué',
       'Produit en forme exponentielle', 'Puissance d\'un nombre complexe', 'Puissance d\'un nombre complexe (formule de Moivre)',
-      'Quotient de deux nombres complexes', 'Quotient en forme exponentielle'
+      'Quotient de deux nombres complexes', 'Quotient en forme exponentielle', 'Racines carrées d\'un nombre complexe'
     ],
     'veto-03': [
       'Définition $\\varepsilon$-$N$ de la limite', 'Écriture décimale périodique et série géométrique',
@@ -1652,7 +1949,7 @@
       'Limite d\'une suite rationnelle', 'Quotient de suites géométriques', 'Rang explicite de convergence', 'Série $\\sum n^2 x^n$',
       'Série dérivée d\'une série géométrique', 'Séries dérivées de la série géométrique', 'Série télescopique', 'Série télescopique d\'ordre 2',
       'Série télescopique simple', 'Somme d\'une série géométrique', 'Sous-suites paires et impaires', 'Suite arithmético-géométrique',
-      'Suite récurrente $u_{n+1} = f(u_n)$', 'Théorème de comparaison', 'Théorème des gendarmes'
+      'Suite récurrente $u_{n+1} = f(u_n)$', 'Suite récurrente linéaire d\'ordre 2', 'Théorème de comparaison', 'Théorème des gendarmes'
     ],
     'veto-04': [
       'Accroissements finis pour $1/x$', 'Accroissements finis pour $x^3$', 'Asymptote oblique par développement asymptotique',
@@ -1660,9 +1957,9 @@
       'Composée d\'une fonction trigonométrique et de sa réciproque', 'Dérivée de $e^{u}$', 'Dérivée de $\\frac{1}{u}$', 'Dérivée de $\\ln(u)$',
       'Dérivée de $\\sqrt{u}$', 'Dérivée de $u^n$', 'Dérivée seconde de $(ax + b)^n$', 'Dérivée seconde de $e^{ax^2}$',
       'Dérivée seconde de $\\sqrt{ax + b}$', 'Dérivée seconde de $xe^{kx}$', 'Développement limité usuel en 0', 'DL de $(1 + x)^\\alpha$',
-      'DL d\'une fonction composée', 'Esquisser l\'allure d\'une courbe à partir d\'un tableau', 'Hypothèses du théorème de Rolle',
+      'DL d\'une fonction composée', 'Hypothèses du théorème de Rolle',
       'Limite en un point : asymptote verticale', 'Limite en un point : forme indéterminée levée par factorisation',
-      'Minimum d\'une somme de quotients', 'Minimum sous contrainte par Cauchy-Schwarz', 'Nombre de racines réelles d\'un polynôme de degré 3',
+      'Nombre de racines réelles d\'un polynôme de degré 3',
       'Nombre de solutions d\'une équation', 'Produit de développements limités', 'Prolongement par continuité et limites usuelles',
       'Tangente et position relative par DL', 'Théorème de Rolle sur un trinôme', 'Théorème des accroissements finis',
       'Théorème des valeurs intermédiaires', 'Valeur d\'une dérivée seconde', 'Valeurs exactes des fonctions trigonométriques réciproques'
@@ -1696,7 +1993,8 @@
       'Décomposition d\'un vecteur : coplanarité', 'Distance à une droite vectorielle', 'Distance à un plan vectoriel',
       'Distance d\'un point à une droite', 'Distance d\'un point à un plan', 'Équation cartésienne d\'un plan',
       'Équation d\'une droite de vecteur normal donné', 'Formule d\'Al-Kashi', 'Formules de polarisation',
-      'Intersection d\'une droite et d\'un plan', 'Intersection d\'une droite et d\'un plan de coordonnées', 'Norme d\'un vecteur de l\'espace',
+      'Intersection d\'une droite et d\'un plan', 'Intersection d\'une droite et d\'un plan de coordonnées',
+      'Minimum d\'une somme de quotients', 'Minimum sous contrainte par Cauchy-Schwarz', 'Norme d\'un vecteur de l\'espace',
       'Norme euclidienne', 'Orthogonalité dans $\\mathbb{R}^3$ euclidien', 'Plan médiateur d\'un segment',
       'Point défini par une égalité vectorielle', 'Position relative de deux droites',
       'Position relative de deux plans', 'Produit scalaire dans un repère orthonormé', 'Produit scalaire en repère orthonormé',
@@ -1704,21 +2002,52 @@
       'Projeté orthogonal sur une droite', 'Vecteurs colinéaires de l\'espace', 'Vecteurs orthogonaux'
     ],
     'veto-11': [
-      'Au moins un succès', 'Calcul d\'une probabilité conditionnelle', 'Densité à normaliser et espérance', 'Deux tirages sans remise',
-      'Espérance d\'une loi binomiale', 'Espérance d\'une loi exponentielle', 'Espérance d\'une loi géométrique',
-      'Espérance d\'une loi uniforme continue', 'Espérance d\'une variable aléatoire discrète', 'État stable d\'un système à deux états',
+      'Au moins un succès', 'Calcul d\'une probabilité conditionnelle', 'Deux tirages sans remise',
+      'Espérance d\'une loi binomiale', 'Espérance d\'une loi géométrique',
+      'Espérance d\'une variable aléatoire discrète', 'État stable d\'un système à deux états',
       'Événements indépendants', 'Formule de Bayes', 'Formule des probabilités totales', 'Loi binomiale : espérance et variance',
-      'Loi conditionnelle pour des variables de Poisson', 'Loi du minimum de deux variables géométriques', 'Loi exponentielle et absence de mémoire',
+      'Loi conditionnelle pour des variables de Poisson', 'Loi du minimum de deux variables géométriques',
       'Loi géométrique : absence de mémoire', 'Loi géométrique : moment d\'ordre 2', 'Moment d\'ordre 2 d\'une loi de Poisson',
-      'Moment d\'ordre 2 d\'une loi exponentielle', 'Moment factoriel d\'une loi de Poisson', 'Nombre d\'échecs avant le premier succès',
-      'Probabilité avec la loi binomiale', 'Probabilité pour une loi géométrique', 'Probabilité pour une loi uniforme continue',
+      'Moment factoriel d\'une loi de Poisson', 'Nombre d\'échecs avant le premier succès',
+      'Probabilité avec la loi binomiale', 'Probabilité pour une loi géométrique',
       'Probabilités composées', 'Problème du collectionneur', 'Queue d\'une loi géométrique', 'Retrouver les paramètres d\'une loi binomiale',
       'Somme de variables de Poisson indépendantes', 'Taille d\'échantillon par Bienaymé-Tchebychev', 'Variance d\'une combinaison avec covariance',
       'Variance d\'une combinaison de variables de Poisson', 'Variance d\'une loi binomiale', 'Variance d\'une loi binomiale en situation',
-      'Variance d\'une loi exponentielle', 'Variance d\'une loi géométrique', 'Variance d\'une loi uniforme continue',
+      'Variance d\'une loi géométrique',
       'Variance d\'une transformée affine (Poisson)'
     ]
   };
+  /** Titres et notations harmonisés avec le programme BCPST : un titre par exercice, transposée notée A^T, capitales d'insistance retirées */
+  const TITRES = {
+    'Valeurs propres d\'une matrice 2x2': 'Valeurs propres d\'une matrice 2×2',
+    'Valeur propre associée à un vecteur': 'Valeur propre associée à un vecteur propre',
+    'Dimension d\'un sous-espace de polynômes $\\mathbb{R}_n[X]$': 'Dimension d\'un sous-espace de polynômes',
+    'Application de dérivation concrète sur $\\mathbb{R}_2[X]$': 'Application de dérivation sur $\\mathbb{R}_2[X]$',
+    'Calcul concret de l\'image d\'un vecteur par une application linéaire': 'Image d\'un vecteur par une application linéaire',
+    'Détection concrète de non-linéarité': 'Reconnaître une application non linéaire',
+    'Théorème du rang appliqué à un exemple concret': 'Théorème du rang sur un exemple',
+    'Inverse d\'une matrice triangulaire unipotente 3x3': 'Inverse d\'une matrice triangulaire de diagonale 1',
+    'Puissance n-ième d\'une matrice triangulaire unipotente': 'Puissance n-ième d\'une matrice triangulaire',
+    'Théorème du cardinal : Famille de 4 vecteurs dans $\\mathbb{R}^3$': 'Famille de quatre vecteurs dans $\\mathbb{R}^3$'
+  };
+  function harmoniser(q) {
+    q.title = (TITRES[q.title] || q.title).replace(/^Polynôme \$\\det\(A - \\lambda I_2\)\$ d'une matrice 2x2$/, 'Polynôme $\\det(A - \\lambda I_2)$ d\'une matrice 2×2')
+      .replace(/\b([23])x([23])\b/g, '$1×$2')
+      .replace(/^Caractérisation d'un SEV : (.)/, (m, c) => `Sous-espace vectoriel ou non : ${c.toLowerCase()}`);
+    remplacer(q, /\{\}\^t\s?([A-Z])(?![A-Za-z])/g, '$1^{T}');
+    remplacer(q, /(^|[^A-Za-zÀ-ÿ$\\{])(DOIT|TOUJOURS|JAMAIS|PAS|FINIE|FINI|UNIQUEMENT)(?![A-Za-zÀ-ÿ])/g, (m, a, w) => a + w.toLowerCase());
+    // Mots hors programme, remplacés par leur sens dans ces tirages
+    remplacer(q, ' stricte (nilpotente)', ', de diagonale nulle');
+    remplacer(q, ', d\'où la nilpotence', '');
+    remplacer(q, /la matrice est nilpotente d'indice \d+ et triangulaire supérieure stricte/, 'la matrice est triangulaire supérieure, de diagonale nulle');
+    remplacer(q, 'le noyau de la forme linéaire', 'le noyau de l\'application linéaire');
+    remplacer(q, ' (point d\'inflexion)', '');
+    if (typeof q.skill === 'string') q.skill = q.skill.replace('avec matrice nilpotente', 'où une puissance de $N$ est nulle').replace('Décomposer en éléments simples', 'Écrire le terme général comme une différence');
+    // Le programme calcule la variance d'une série avec 1/n ; la version avec n - 1 n'est pas un attendu
+    if (typeof q.solution === 'string') q.solution = q.solution.replace(/ Attention : (?:pour estimer la variance d'une population, on divise par \$n - 1\$ et non par \$n\$|l'estimateur sans biais divise par \$n - 1\$)\./, '');
+    return q;
+  }
+
   const AUTORISES_SET = {};
   Object.keys(AUTORISES).forEach((c) => { AUTORISES_SET[c] = new Set(AUTORISES[c]); });
 
@@ -1726,7 +2055,7 @@
   const DEDICATED_TIERS = { 'veto-10': [2, 3], 'veto-04': [1, 2, 3] };
 
   /** Poids du générateur dédié dans le tirage (2 par défaut) : veto-07 garde une part égale pour les générateurs de Licence */
-  const DED_WEIGHT = { 'veto-07': 1, 'veto-01': 1 };
+  const DED_WEIGHT = { 'veto-07': 1, 'veto-01': 1, 'veto-13': 1 };
 
   /** Probabilité de servir un exercice de la banque statique, par palier */
   const STATIC_SHARE = { 1: 0.15, 2: 0.2, 3: 0.35, 4: 0.5 };
@@ -1778,6 +2107,7 @@
       if (!q) return null;
       const retouche = kind !== 'ded' && RETOUCHES[chapterId] && RETOUCHES[chapterId][q.title];
       if (retouche) q = retouche(q);
+      harmoniser(q);
       q.chapterId = chapterId;
       q.tier = t;
       q.id = `${chapterId}-${kind}-${Date.now()}-${Math.floor(Math.random() * 10000)}`;

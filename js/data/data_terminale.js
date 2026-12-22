@@ -2616,7 +2616,7 @@ window.MATHS_EXERCISES_TALE = {
       "answer": "Si $n$ est impair, alors $n^2 - 1$ est divisible par $8$ ; vraie, car $n = 2k + 1$ donne $n^2 - 1 = 4k(k + 1)$, et $k(k + 1)$ est pair.",
       "hint1": "La contraposée de « si $A$, alors $B$ » est « si non $B$, alors non $A$ ».",
       "hint2": "Ici, non $B$ s'écrit « $n$ est impair », c'est-à-dire $n = 2k + 1$ avec $k$ entier. Développe $n^2 - 1$ et factorise par $4$.",
-      "solution": "La contraposée est « si $n$ est impair, alors $n^2 - 1$ est divisible par $8$ ». Si $n = 2k + 1$, alors $n^2 - 1 = 4k^2 + 4k = 4k(k + 1)$. Parmi les deux entiers consécutifs $k$ et $k + 1$, l'un est pair, donc $k(k + 1) = 2m$ et $n^2 - 1 = 8m$. La contraposée est vraie, donc l'implication de départ aussi.\nLa deuxième proposition est la réciproque ; la troisième a une justification insuffisante (un multiple de $4$ n'est pas forcément multiple de $8$) ; la quatrième est la réciproque de la contraposée, pas la contraposée."
+      "solution": "La contraposée est « si $n$ est impair, alors $n^2 - 1$ est divisible par $8$ ». Si $n = 2k + 1$, alors $n^2 - 1 = 4k^2 + 4k = 4k(k + 1)$. Parmi les deux entiers consécutifs $k$ et $k + 1$, l'un est pair, donc $k(k + 1) = 2m$ et $n^2 - 1 = 8m$. La contraposée est vraie, donc l'implication de départ aussi.\n« Si $n$ est pair, alors $n^2 - 1$ n'est pas divisible par $8$ » est la réciproque. « Si $n^2 - 1$ est divisible par $8$, alors $n$ est impair » est la réciproque de la contraposée. Enfin, écrire seulement que $4k^2 + 4k$ est un multiple de $4$ ne suffit pas : un multiple de $4$ n'est pas forcément un multiple de $8$."
     },
     {
       "id": "TA1-7",
@@ -2635,7 +2635,7 @@ window.MATHS_EXERCISES_TALE = {
       "answer": "Pour tout réel $m$, il existe un réel $x$ tel que $f(x) < m$.",
       "hint1": "Pour nier, on remplace chaque « il existe » par « pour tout » et chaque « pour tout » par « il existe », sans changer leur ordre, puis on nie la propriété finale.",
       "hint2": "Le premier quantificateur « il existe un réel $m$ » devient « pour tout réel $m$ ». Traite ensuite le second, puis écris le contraire de $f(x) \\ge m$.",
-      "solution": "On échange les quantificateurs en gardant leur ordre : « il existe $m$ » devient « pour tout $m$ », « pour tout $x$ » devient « il existe $x$ », et le contraire de $f(x) \\ge m$ est $f(x) < m$. La négation est : « pour tout réel $m$, il existe un réel $x$ tel que $f(x) < m$ » : aucun réel $m$ n'est un minorant de $f$.\nLa deuxième proposition garde les quantificateurs ; la troisième ne change que le premier ; la quatrième inverse leur ordre et est toujours fausse (il suffit de prendre $m = f(x)$)."
+      "solution": "On échange les quantificateurs en gardant leur ordre : « il existe $m$ » devient « pour tout $m$ », « pour tout $x$ » devient « il existe $x$ », et le contraire de $f(x) \\ge m$ est $f(x) < m$. La négation est : « pour tout réel $m$, il existe un réel $x$ tel que $f(x) < m$ » : aucun réel $m$ n'est un minorant de $f$.\n« Il existe $m$ tel que, pour tout $x$, $f(x) < m$ » garde les quantificateurs de départ. « Pour tout $m$ et pour tout $x$ » ne change que le premier. « Il existe $x$ tel que, pour tout $m$ » inverse leur ordre : cette proposition est toujours fausse (il suffit de prendre $m = f(x)$)."
     },
     {
       "id": "TA1-8",
@@ -2653,7 +2653,7 @@ window.MATHS_EXERCISES_TALE = {
       "correctIndex": 0,
       "answer": "$x^2 = 4x \\iff x(x - 4) = 0 \\iff x = 0$ ou $x = 4$",
       "hint1": "Chaque équivalence doit se lire dans les deux sens. Pour montrer qu'une équivalence est fausse, cherche une valeur de $x$ qui vérifie un membre et pas l'autre.",
-      "hint2": "Essaie $x = 0$ dans la deuxième proposition, $x = -1$ dans la troisième, et un réel négatif dans la quatrième.",
+      "hint2": "Essaie $x = 0$ dans l'équivalence avec $x^2 = 4x$, $x = -1$ dans celle avec une racine carrée, et un réel négatif dans celle avec $\\frac{1}{x}$.",
       "solution": "$x^2 = 4x \\iff x^2 - 4x = 0 \\iff x(x - 4) = 0$, et un produit est nul si et seulement si l'un de ses facteurs est nul : $x = 0$ ou $x = 4$. Chaque étape se lit dans les deux sens.\nLes autres sont fausses : $x = 0$ vérifie $x^2 = 4x$ mais pas $x = 4$ (diviser par $x$ suppose $x \\neq 0$) ; $x = -1$ vérifie $x + 2 = x^2$ (les deux membres valent $1$) mais $\\sqrt{-1 + 2} = 1 \\neq -1$ (élever au carré n'est qu'une implication) ; $x = -1$ vérifie $\\frac{1}{x} = -1 < \\frac{1}{2}$ mais pas $x > 2$ (on ne peut passer aux inverses que pour des réels de même signe)."
     }
   ],

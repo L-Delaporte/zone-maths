@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/complementsL2.js, js/complementsL2b.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL2_EDO(tier) {
     const more = this._L23_more('L2EDO', tier);
@@ -369,4 +369,505 @@ _L2EDO_reson() {
     );
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L2-EDO"] = "7aed09";
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const r = String.raw;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const melange = (list) => G.shuffle(list);
+const par = (n) => (n < 0 ? `(${n})` : `${n}`);
+const pm = (n) => (n < 0 ? `- ${-n}` : `+ ${n}`);
+const pmc = (n) => (n < 0 ? '- ' : '+ ') + (Math.abs(n) === 1 ? '' : Math.abs(n));
+const lin = (c, v) => {
+    let s = '';
+    c.forEach((k, i) => {
+      if (!k) return;
+      const a = Math.abs(k), t = (a === 1 && v[i] ? '' : a) + v[i];
+      s += s ? (k < 0 ? ' - ' : ' + ') + t : (k < 0 ? '-' : '') + t;
+    });
+    return s || '0';
+  };
+const co = (k) => (k === 1 ? '' : k === -1 ? '-' : `${k}`);
+const sim = (n, d = 1) => G.simplifyFraction(n, d);
+const plus = (a, b) => sim(a[0] * b[1] + b[0] * a[1], a[1] * b[1]);
+const fois = (a, b) => sim(a[0] * b[0], a[1] * b[1]);
+const moins = (a, b) => plus(a, [-b[0], b[1]]);
+const val = (a) => a[0] / a[1];
+const ff = (n, d = 1) => G.formatFraction(n, d);
+const qa = (n, d = 1) => G.fracAnswer(n, d);
+const fq = (a) => ff(a[0], a[1]);
+const rq = (a) => qa(a[0], a[1]);
+const cf = (a) => (a[1] === 1 ? co(a[0]) : fq(a));
+const rep = (l) => `(${l.join(';')})`;
+const mat = (rows) => r`\begin{pmatrix} ${rows.map((l) => l.join(' & ')).join(r` \\ `)} \end{pmatrix}`;
+const col = (v) => mat(v.map((x) => [x]));
+const pui = (x, n) => (n === 0 ? '' : n === 1 ? x : n < 10 ? `${x}^${n}` : `${x}^{${n}}`);
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const qcm = (o) => Object.assign({ type: 'mcq', correctIndex: 0, answer: o.options[0] }, o);
+const BORNE = /(\\(?:i?int|sum)_(?:\{(?:[^{}]|\{[^{}]*\})*\}|[^\\{}]|\\[a-z]+)|\\right\]_(?:\{[^{}]*\}|[^\\{}])|\\big\]_(?:\{[^{}]*\}|[^\\{}])|\\mathcal\{C\})\^(?:1(?!\d)|\{1\})/g;
+const aere = (x) => x.replace(BORNE, (m, a) => a + '^{\\,1}');
+const tire = (tier, familles) => {
+    if (!familles[tier]) return null;
+    const q = pick(familles[tier])();
+    ['statement', 'solution', 'hint1', 'hint2'].forEach((k) => { if (q[k]) q[k] = aere(q[k]); });
+    if (q.options) { q.options = q.options.map(aere); if (q.type === 'mcq') q.answer = aere(q.answer); }
+    return q;
+  };
+const propo = (t, v, p) => ({ t, v, p });
+const juger = (o) => {
+    const k = rnd(1, 3);
+    return G._multiQuestion({
+      titre: o.titre, competence: o.competence, sujet: o.sujet, indice: o.indice, indice2: o.indice2,
+      propositions: melange(o.vrai).slice(0, k).concat(melange(o.faux).slice(0, 4 - k))
+    });
+  };
+const preuve = (titre, sujet, etapes, retenir, indice) => G._orderQuestion({ titre: 'Ordonner une preuve : ' + titre, sujet, etapes, retenir, indice, competence: 'Organiser une démonstration' });
+const manque = (banque, indice, indice2) => {
+    const b = pick(banque);
+    return qcm({
+      title: 'Hypothèse manquante', skill: 'Repérer l\'hypothèse dont dépend un théorème',
+      statement: `**On sait :** ${b.s}\n\n**On voudrait conclure :** ${b.c}\n\nIl manque une hypothèse. **Laquelle permet de conclure ?**`,
+      options: b.h, hint1: indice, hint2: b.i || indice2, solution: `L'hypothèse à ajouter est : ${b.h[0]}\n\n${b.p}`
+    });
+  };
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--fig-bleu, #2563eb)', RED = 'var(--fig-rouge, #dc2626)';
+const R2 = (v) => Math.round(v * 100) / 100;
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${R2(w)} ${R2(h)}" width="${R2(w)}" height="${R2(h)}" style="width:100%; max-width:${R2(w)}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R2(x)}" y="${R2(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R2(x1)}" y1="${R2(y1)}" x2="${R2(x2)}" y2="${R2(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const dot = (x, y, c = INK) => `<circle cx="${R2(x)}" cy="${R2(y)}" r="4" fill="${c}"/>`;
+const aire = (pts, c = BLUE) => `<polygon points="${pts.map((p) => p.map(R2).join(',')).join(' ')}" fill="${c}" fill-opacity="0.16" stroke="none"/>`;
+const trace = (pts, c = BLUE, w = 2.4, d = '') => `<polyline points="${pts.map((p) => p.map(R2).join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${d ? ` stroke-dasharray="${d}"` : ''}/>`;
+const plan = (xmin, xmax, ymin, ymax, u, uy = u) => {
+    const gx = 26, gy = 16, X = (x) => gx + (x - xmin) * u, Y = (y) => gy + (ymax - y) * uy;
+    let body = '';
+    for (let x = xmin; x <= xmax; x++) body += L(X(x), Y(ymin), X(x), Y(ymax), { c: SOFT, w: x ? 0.35 : 1.6 });
+    for (let y = ymin; y <= ymax; y++) body += L(X(xmin), Y(y), X(xmax), Y(y), { c: SOFT, w: y ? 0.35 : 1.6 });
+    for (let x = xmin; x <= xmax; x++) if (x) body += T(X(x), Y(0) + 13, x, { s: 11, w: 500 });
+    for (let y = ymin; y <= ymax; y++) if (y) body += T(X(0) - 6, Y(y) + 4, y, { s: 11, w: 500, a: 'end' });
+    return { X, Y, w: gx + 14 + (xmax - xmin) * u, h: gy * 2 + (ymax - ymin) * uy, body };
+  };
+const erreur = (sujet, competence, banque, indice, indice2) => {
+    const e = pick(banque)();
+    return G._errorQuestion({ sujet, competence, intro: e.i, lignes: e.l, fausse: e.k, pourquoi: e.p, correction: e.c, indice: e.h || indice, indice2: e.h2 || indice2 });
+  };
+const eq2 = (a, b, l = 1) => lin([l, a, b], ["y''", "y'", 'y']);
+const expo = (m, v = 't') => (m === 0 ? '1' : `e^{${co(m)}${v}}`);
+const edoRetrouver = () => {
+    const z = rnd(0, 2), m = rnd(-4, 4, [0]), n = rnd(-4, 4, [0, m]), w = rnd(1, 4);
+    const [sol, a, b, rac] = [
+      [`A${expo(m)} + B${expo(n)}`, -(m + n), m * n, r`les racines sont $${m}$ et $${n}$, donc le polynôme caractéristique est $(r ${pm(-m)})(r ${pm(-n)})$`],
+      [`(A + Bt)${expo(m)}`, -2 * m, m * m, r`la racine $${m}$ est double, donc le polynôme caractéristique est $(r ${pm(-m)})^2$`],
+      [r`${expo(m)}\big(A\cos(${co(w)}t) + B\sin(${co(w)}t)\big)`, -2 * m, m * m + w * w, r`les racines sont $${m} \pm ${co(w)}i$, donc le polynôme caractéristique est $(r ${pm(-m)})^2 + ${w * w}$`]
+    ][z];
+    if (!a) return edoRetrouver();
+    return exo({
+      title: 'Retrouver l\'équation à partir de ses solutions', skill: 'Passer des solutions à l\'équation caractéristique',
+      statement: r`Les solutions réelles de l'équation $y'' + a\,y' + b\,y = 0$ sont les fonctions
+$$y(t) = ${sol}, \quad A, B \in \mathbb{R}.$$
+
+**Donner le couple $(a ; b)$.**`,
+      answer: rep([a, b]), placeholder: 'Ex. : (-5 ; 6)',
+      hint1: 'Quelles sont les racines, réelles ou complexes, de l\'équation caractéristique ?', hint2: r`L'équation caractéristique est $r^2 + ar + b = 0$ : la somme des racines vaut $-a$ et leur produit vaut $b$.`,
+      solution: r`D'après la forme des solutions, ${rac}.
+
+En développant, on obtient $${lin([1, a, b], ['r^2', 'r', ''])}$. L'équation est donc $${eq2(a, b)} = 0$, et $(a ; b) = (${a} ; ${b})$.
+
+**Contrôle.** La somme des racines vaut $${-a}$ et leur produit vaut $${b}$.`
+    });
+  };
+const edoWronskien = () => {
+    const z = rnd(0, 2), m = rnd(-4, 5, [0]), n = rnd(-4, 5, [0, m]), p = rnd(1, 4), w = rnd(2, 5);
+    const [y1, y2, d1, d2, k, e] = [
+      [`${co(p)}${expo(m)}`, expo(n), `${co(p * m)}${expo(m)}`, `${co(n)}${expo(n)}`, p * (n - m), m + n],
+      [expo(m), `${co(p)}t${expo(m)}`, `${co(m)}${expo(m)}`, `${p === 1 ? `(1 ${pm(m)}t)`.replace(/([+-]) 1t/, '$1 t') : `(${p} ${pm(p * m)}t)`}${expo(m)}`, p, 2 * m],
+      [r`${expo(m)}\cos(${w}t)`, r`${expo(m)}\sin(${w}t)`, r`${expo(m)}\big(${co(m)}\cos(${w}t) - ${w}\sin(${w}t)\big)`, r`${expo(m)}\big(${co(m)}\sin(${w}t) + ${w}\cos(${w}t)\big)`, w, 2 * m]
+    ][z];
+    if (!e) return edoWronskien();
+    return exo({
+      title: 'Calculer un wronskien', skill: 'Vérifier que deux solutions forment une base',
+      statement: r`Soient $y_1(t) = ${y1}$ et $y_2(t) = ${y2}$. Leur wronskien $W = y_1y_2' - y_1'y_2$ s'écrit $W(t) = k\,e^{mt}$.
+
+**Donner le couple $(k ; m)$.**`,
+      answer: rep([k, e]), placeholder: 'Ex. : (3 ; -1)',
+      hint1: r`Calcule $y_1'$ et $y_2'$, puis les deux produits.`, hint2: r`On trouve $y_1'(t) = ${d1}$ et $y_2'(t) = ${d2}$. Mets l'exponentielle en facteur.`,
+      solution: r`On dérive : $y_1'(t) = ${d1}$ et $y_2'(t) = ${d2}$.
+
+Dans $y_1y_2' - y_1'y_2$, ${z === 0 ? r`les deux produits contiennent $e^{${co(m)}t} \times e^{${co(n)}t} = ${expo(e)}$, et il reste $${p * n} - ${par(p * m)} = ${k}$` : z === 1 ? r`les deux produits contiennent $${expo(e)}$ et les termes en $t$ se compensent : il reste $${p}$` : r`les deux produits contiennent $${expo(e)}$ ; il reste $${w}\big(\cos^2(${w}t) + \sin^2(${w}t)\big) = ${w}$`}.
+
+Donc $W(t) = ${co(k)}${expo(e)}$. Il ne s'annule jamais : $y_1$ et $y_2$ sont indépendantes.`
+    });
+  };
+const edoPassage = () => {
+    const l = rnd(1, 4), a = rnd(-6, 7, [0]), b = rnd(-6, 7, [0]), u = sim(-b, l), v = sim(-a, l);
+    return exo({
+      title: 'Écrire une équation d\'ordre 2 comme un système', skill: 'Passer d\'une équation d\'ordre 2 à un système d\'ordre 1',
+      statement: r`On pose $X(t) = \begin{pmatrix} y(t) \\ y'(t) \end{pmatrix}$. L'équation $${eq2(a, b, l)} = 0$ équivaut au système $X' = MX$, où $M = \begin{pmatrix} 0 & 1 \\ p & q \end{pmatrix}$.
+
+**Donner la deuxième ligne $(p ; q)$.**`,
+      answer: rep([rq(u), rq(v)]), placeholder: 'Ex. : (-3/2 ; 1)',
+      hint1: r`La deuxième coordonnée de $X'$ est $y''$. Exprime-la avec $y$ et $y'$.`, hint2: r`$M$ multiplie d'abord $y$, puis $y'$ : attention à l'ordre des coefficients.`,
+      solution: r`On isole $y''$ : ${l === 1 ? '' : r`$${l}y'' = ${lin([-b, -a], ['y', "y'"])}$, donc `}$y'' = ${cf(u)}y ${v[0] < 0 ? '-' : '+'} ${cf([Math.abs(v[0]), v[1]])}y'$.
+
+Les coordonnées de $X'$ sont $y'$ et $y''$ :
+$$X' = \begin{pmatrix} 0 & 1 \\ ${fq(u)} & ${fq(v)} \end{pmatrix} X.$$
+
+Donc $(p ; q) = (${fq(u)} ; ${fq(v)})$. Le polynôme caractéristique de $M$ redonne l'équation caractéristique, à un facteur près.`
+    });
+  };
+const edoPente = () => {
+    const t = rnd(-2, 3), y = rnd(-3, 4), a = rnd(1, 4), b = rnd(-4, 5, [0]), z = rnd(0, 3);
+    const [g, v, det2] = [
+      [`${lin([a, b], ['t', 'y'])}`, a * t + b * y, `${a} \\times ${par(t)} ${pm(b)} \\times ${par(y)}`], [`y^2 ${b < 0 ? '-' : '+'} ${co(Math.abs(b))}t`, y * y + b * t, `${par(y)}^2 ${pm(b)} \\times ${par(t)}`],
+      [`${co(a)}ty ${pm(b)}`, a * t * y + b, `${a} \\times ${par(t)} \\times ${par(y)} ${pm(b)}`], [`t^2 ${b < 0 ? '-' : '+'} ${co(Math.abs(b))}y^2`, t * t + b * y * y, `${par(t)}^2 ${pm(b)} \\times ${par(y)}^2`]
+    ][z];
+    return exo({
+      title: 'Pente d\'une solution en un point', skill: 'Lire une équation différentielle comme une condition sur la tangente',
+      statement: r`Soit $y$ une solution de l'équation $y' = ${g}$, dont la courbe passe par le point $(${t} ; ${y})$.
+
+**Quelle est la pente de la tangente à cette courbe en ce point ?**`,
+      answer: String(v), placeholder: 'Un entier',
+      hint1: 'Il n\'y a rien à résoudre : que représente $y\'(t)$ pour la courbe ?', hint2: r`La courbe passe par ce point, donc $y(${t}) = ${y}$. Remplace $t$ et $y$ dans l'équation.`,
+      solution: r`La pente cherchée est $y'(${t})$. Comme $y(${t}) = ${y}$, l'équation donne
+$$y'(${t}) = ${det2} = ${v}.$$
+
+L'équation différentielle donne ainsi la direction de la courbe en chaque point, sans qu'on connaisse la solution.`
+    });
+  };
+const edoLire = () => {
+    const s = pick([1, -1]), R = [rnd(-3, -1), rnd(0, 2)]; R.push(R[1] + rnd(2, 3));
+    const g = (y) => s * 0.22 * (y - R[0]) * (y - R[1]) * (y - R[2]);
+    const sg = [-s, s, -s, s], zones = [[-4, R[0], 0], [R[0], R[1], 1], [R[1], R[2], 2], [R[2], 6, 3]].filter(([a, b, i]) => !(i === 0 && sg[0] < 0) && !(i === 3 && sg[3] > 0) && b - a > 0.6);
+    const [a, b, i] = pick(zones), y0 = sim(2 * a + 2 * b > 0 ? Math.floor(a + b) : Math.ceil(a + b), 2), ok = val(y0) > a && val(y0) < b; if (!ok) return edoLire();
+    const lim = sg[i] > 0 ? R[i] : R[i - 1], P = plan(-4, 6, -4, 4, 38, 24), pts = []; let seg = [];
+    for (let y = -4; y <= 6.001; y += 0.05) { const v = g(y); if (Math.abs(v) <= 4) seg.push([P.X(y), P.Y(v)]); else if (seg.length) { pts.push(seg); seg = []; } } if (seg.length) pts.push(seg);
+    const nom = ['négative', '', 'positive'], bornes = [`-inf à ${R[0]}`, `${R[0]} à ${R[1]}`, `${R[1]} à ${R[2]}`, `${R[2]} à +inf`];
+    const fig = svg(P.w, P.h, `Courbe de la fonction g, avec y en abscisse. Elle coupe l'axe des abscisses en ${R.join(', ')}. ${bornes.map((t, j) => `De ${t}, elle est ${nom[sg[j] + 1]}`).join('. ')}.`,
+      P.body + pts.map((p) => trace(p)).join('') + R.map((x) => dot(P.X(x), P.Y(0), RED)).join('') + T(P.X(6) - 4, P.Y(0) - 7, 'y', { s: 13 }));
+    return exo({
+      title: 'Prévoir la limite d\'une solution sur une figure', skill: 'Étudier une équation autonome sans la résoudre',
+      statement: r`Voici la courbe d'une fonction $g$ de classe $\mathcal{C}^1$ ($y$ est en abscisse). Soit $y$ la solution de $y'(t) = g\big(y(t)\big)$ telle que $y(0) = ${fq(y0)}$.${fig}**Quelle est la limite de $y(t)$ quand $t \to +\infty$ ?**`,
+      answer: String(lim), placeholder: 'Un entier',
+      hint1: r`Quel est le signe de $g(y)$ quand $y = ${fq(y0)}$ ? La solution commence-t-elle par monter ou par descendre ?`, hint2: r`Les zéros de $g$ sont des solutions constantes, et deux courbes de solutions ne se croisent pas : la solution ne franchit aucun zéro de $g$.`,
+      solution: r`**Équilibres.** $g$ s'annule en $${R[0]}$, $${R[1]}$ et $${R[2]}$ : ce sont les solutions constantes.
+
+**Sens de variation.** En $y = ${fq(y0)}$, la courbe de $g$ est ${sg[i] > 0 ? 'au-dessus' : 'en dessous'} de l'axe : $y' ${sg[i] > 0 ? '>' : '<'} 0$, la solution est ${sg[i] > 0 ? 'croissante' : 'décroissante'}.
+
+**Limite.** Par unicité, la solution ne peut pas traverser une solution constante. Elle est monotone et bornée par $${lim}$ : elle a une limite finie, qui est forcément un zéro de $g$. C'est $${lim}$.`
+    });
+  };
+const edoSinus = () => {
+    const a = rnd(1, 5), w = rnd(1, 4), k = rnd(1, 10), s = rnd(0, 1), D = a * a + w * w, A = sim(s ? -k * w : k * a, D), B = sim(s ? k * a : k * w, D), W = `${co(w)}t`;
+    return exo({
+      title: 'Second membre sinusoïdal', skill: 'Chercher une solution particulière de la forme $A\\cos(\\omega t) + B\\sin(\\omega t)$',
+      statement: r`L'équation $y' + ${co(a)}y = ${co(k)}${s ? r`\sin` : r`\cos`}(${W})$ a une solution de la forme $y(t) = A\cos(${W}) + B\sin(${W})$.
+
+**Donner le couple $(A ; B)$.**`,
+      answer: rep([rq(A), rq(B)]), placeholder: 'Ex. : (2/5 ; 1/5)',
+      hint1: r`Dérive la forme proposée, remplace dans l'équation et regroupe les cosinus d'un côté, les sinus de l'autre.`, hint2: r`Le coefficient de $\cos(${W})$ donne $${co(w)}B + ${co(a)}A = ${s ? 0 : k}$ ; celui de $\sin(${W})$ donne $-${co(w)}A + ${co(a)}B = ${s ? k : 0}$.`,
+      solution: r`$y'(t) = -${co(w)}A\sin(${W}) + ${co(w)}B\cos(${W})$. On remplace et on identifie les coefficients, ce qui est permis car $\cos(${W})$ et $\sin(${W})$ sont indépendantes :
+
+• cosinus : $${co(a)}A + ${co(w)}B = ${s ? 0 : k}$ ;
+
+• sinus : $-${co(w)}A + ${co(a)}B = ${s ? k : 0}$.
+
+On trouve $A = ${fq(A)}$ et $B = ${fq(B)}$.
+
+Les autres solutions s'obtiennent en ajoutant $Ce^{-${co(a)}t}$, qui tend vers $0$ : toutes les solutions finissent par ressembler à celle-ci.`
+    });
+  };
+const edoVariable = () => {
+    const a = rnd(1, 3), m = rnd(0, 3), j = rnd(1, 4), k = j * (m + a), c = rnd(-4, 6, [j]), T = 2, C = c - j, v = sim(j * T ** (m + a) + C, T ** a), S = k === 1 ? (m ? pui('t', m) : '1') : `${k}${pui('t', m)}`;
+    return exo({
+      title: 'Équation à coefficient variable', skill: 'Résoudre une équation linéaire d\'ordre 1 après l\'avoir mise sous forme résolue',
+      statement: r`Soit $y$ la solution sur $]0 ; +\infty[$ de $t\,y' + ${co(a)}y = ${S}$ telle que $y(1) = ${c}$.
+
+**Calculer $y(2)$.**`,
+      answer: rq(v), placeholder: 'Entier ou fraction',
+      hint1: r`Divise par $t > 0$, puis résous l'équation homogène $y' + \frac{${a}}{t}\,y = 0$.`, hint2: r`Les solutions homogènes sont $\frac{C}{${pui('t', a)}}$. Cherche une solution particulière de la forme $${m ? `\\mu ${pui('t', m)}` : r`\mu`}$.`,
+      solution: r`**Homogène.** Une primitive de $\frac{${a}}{t}$ est $${co(a)}\ln(t)$, donc les solutions homogènes sont $Ce^{-${co(a)}\ln(t)} = \frac{C}{${pui('t', a)}}$.
+
+**Particulière.** Avec $y = ${m ? `\\mu ${pui('t', m)}` : r`\mu`}$, on obtient $${m ? `(${m} + ${a})` : `${co(a)}`}\mu = ${k}$, donc $\mu = ${j}$.
+
+**Condition.** $y(t) = ${m ? `${co(j)}${pui('t', m)}` : j} + \frac{C}{${pui('t', a)}}$ et $y(1) = ${j} + C = ${c}$, donc $C = ${C}$.
+
+$$y(2) = ${m ? `${j === 1 ? '' : `${j} \\times `}${pui(2, m)}` : j} ${pm(C)} \times \frac{1}{${pui(2, a)}} = ${fq(v)}.$$`
+    });
+  };
+const edoAbel = () => {
+    const a = rnd(-3, 4, [0]), b = rnd(1, 6), w = rnd(1, 9), T = pick([2, 3]), W = a > 0 ? sim(w, T ** a) : sim(w * T ** -a);
+    return exo({
+      title: 'Faire évoluer un wronskien sans connaître les solutions', skill: 'Utiliser l\'équation vérifiée par le wronskien',
+      statement: r`Soient $y_1$ et $y_2$ deux solutions sur $]0 ; +\infty[$ de l'équation
+$$t\,y'' ${a < 0 ? '-' : '+'} ${co(Math.abs(a))}y' + ${co(b)}t\,y = 0.$$
+Leur wronskien $W = y_1y_2' - y_1'y_2$ vaut $${w}$ en $t = 1$.
+
+**Calculer $W(${T})$.**`,
+      answer: rq(W), placeholder: 'Entier ou fraction',
+      hint1: r`Dérive $W$ : les termes $y_1'y_2'$ se simplifient. Remplace ensuite $y_1''$ et $y_2''$ grâce à l'équation.`, hint2: r`Si $y'' + p(t)\,y' + q(t)\,y = 0$, alors $W' = -p(t)\,W$. Ici, $p(t) = \frac{${a}}{t}$.`,
+      solution: r`**Forme résolue.** On divise par $t$ : $y'' ${a < 0 ? '-' : '+'} \frac{${Math.abs(a)}}{t}\,y' + ${co(b)}y = 0$.
+
+**Équation du wronskien.** $W' = y_1y_2'' - y_1''y_2 = ${a > 0 ? '-' : ''}\frac{${Math.abs(a)}}{t}\,W$ (les termes en $y$ se compensent).
+
+**Résolution.** $W(t) = W(1)\,${a === -1 ? 't' : `t^{${-a}}`} = ${co(w)}${a === -1 ? 't' : `t^{${-a}}`}$, donc $W(${T}) = ${fq(W)}$.
+
+On n'a jamais calculé $y_1$ ni $y_2$. Le coefficient $${b}$ ne joue aucun rôle.`
+    });
+  };
+const edoConstante = () => {
+    let A, X; do { A = [[rnd(-4, 4), rnd(-3, 3, [0])], [rnd(-3, 3, [0]), rnd(-4, 4)]]; X = [rnd(-4, 5), rnd(-4, 5)]; } while (A[0][0] * A[1][1] - A[0][1] * A[1][0] === 0 || (!X[0] && !X[1]));
+    const B = A.map((l) => -(l[0] * X[0] + l[1] * X[1])), D = A[0][0] * A[1][1] - A[0][1] * A[1][0];
+    return exo({
+      title: 'Solution constante d\'un système avec second membre', skill: 'Trouver l\'équilibre d\'un système affine',
+      statement: r`Le système $X' = ${mat(A)} X + ${col(B)}$ a une seule solution constante $X_0 = \begin{pmatrix} x \\ y \end{pmatrix}$.
+
+**Donner $(x ; y)$.**`,
+      answer: rep(X), placeholder: 'Ex. : (2 ; -1)',
+      hint1: r`Que vaut $X'$ si $X$ est constante ?`, hint2: r`Résous le système linéaire $AX_0 = -B$, sans oublier le signe.`,
+      solution: r`Si $X_0$ est constante, $X_0' = 0$, donc $AX_0 = -B$ :
+$$\begin{cases} ${lin(A[0], ['x', 'y'])} = ${-B[0] + 0} \\ ${lin(A[1], ['x', 'y'])} = ${-B[1] + 0} \end{cases}$$
+
+Le déterminant vaut $${D} \neq 0$ : il y a une seule solution, $(x ; y) = (${X[0]} ; ${X[1]})$.
+
+**Pourquoi est-ce utile ?** Toutes les solutions s'écrivent $X(t) = X_0 + e^{tA}K$ : c'est une solution particulière plus la solution générale du système homogène.`
+    });
+  };
+const edoResonance = () => {
+    const m = rnd(-3, 3, [0]), a = rnd(-4, 5, [0]), b = rnd(-6, 6, [0]), A = sim(b, 2), B = sim(a, 6);
+    return exo({
+      title: 'Résonance avec une racine double', skill: 'Choisir la bonne forme de solution particulière',
+      statement: r`L'équation $${eq2(-2 * m, m * m)} = (${lin([a, b], ['t', ''])})\,${expo(m)}$ a une solution particulière de la forme $y(t) = (At^2 + Bt^3)\,${expo(m)}$.
+
+**Donner le couple $(A ; B)$.**`,
+      answer: rep([rq(A), rq(B)]), placeholder: 'Ex. : (3/2 ; -1/6)',
+      hint1: r`Pose $y(t) = z(t)\,${expo(m)}$ et remplace dans l'équation : presque tout se simplifie.`, hint2: r`Il reste $z'' = ${lin([a, b], ['t', ''])}$. Intègre deux fois.`,
+      solution: r`L'équation caractéristique est $(r ${pm(-m)})^2 = 0$ : $${m}$ est racine **double**, et c'est l'exposant du second membre. On cherche donc un polynôme avec deux degrés de plus.
+
+Avec $y = z\,${expo(m)}$, on a $${eq2(-2 * m, m * m)} = z''\,${expo(m)}$. L'équation devient $z'' = ${lin([a, b], ['t', ''])}$.
+
+En intégrant deux fois, $z = ${cf(A)}t^2 ${B[0] < 0 ? '-' : '+'} ${cf([Math.abs(B[0]), B[1]])}t^3$, à une fonction affine près, qui correspond aux solutions homogènes.
+
+Donc $A = ${fq(A)}$ et $B = ${fq(B)}$.`
+    });
+  };
+const edoRaccord = () => {
+    const c = rnd(1, 4), d = rnd(-5, 9, [0]), a = rnd(-3, 3), n = sim(d, c), v = val(n), dim = v < 1 ? 0 : v === 1 ? 1 : 2, u = a ? `(t ${pm(-a)})` : 't', U = a ? `|t ${pm(-a)}|` : '|t|', Un = v === 1 ? U : `${U}^{${fq(n)}}`;
+    return exo({
+      title: 'Dimension de l\'espace des solutions sur tout ℝ', skill: 'Raccorder des solutions en un point singulier',
+      statement: r`On cherche les fonctions $y$ dérivables sur $\mathbb{R}$ telles que, pour tout $t \in \mathbb{R}$,
+$$${co(c)}${u}\,y'(t) = ${co(d)}y(t).$$
+
+**Quelle est la dimension de l'espace vectoriel de ces solutions ?**
+
+*Écrire 0, 1 ou 2.*`,
+      answer: String(dim), placeholder: '0, 1 ou 2',
+      hint1: r`Résous séparément à gauche et à droite de $t = ${a}$, là où le coefficient de $y'$ s'annule.`, hint2: r`De chaque côté, $y(t) = C\,${Un}$, avec une constante différente à gauche et à droite. Quand ce raccord est-il dérivable en $${a}$ ?`,
+      solution: r`**De chaque côté.** Sur $]${a} ; +\infty[$ et sur $]-\infty ; ${a}[$, l'équation s'écrit $y' = ${v < 0 ? '-' : ''}\frac{${Math.abs(d)}}{${co(c)}${u}}\,y$. Donc $y(t) = C_1\,${Un}$ à droite et $y(t) = C_2\,${Un}$ à gauche.
+
+**Raccord en $${a}$.** L'équation impose $y(${a}) = 0$.
+
+${v < 0 ? r`L'exposant est strictement négatif : ces fonctions ne sont bornées près de $${a}$ que si $C_1 = C_2 = 0$. Seule la fonction nulle convient.` : v < 1 ? r`L'exposant est strictement compris entre $0$ et $1$ : le taux d'accroissement en $${a}$ n'a de limite finie que si $C_1 = C_2 = 0$. Seule la fonction nulle convient.` : v === 1 ? r`L'exposant est $1$ : la dérivée à droite vaut $C_1$ et la dérivée à gauche vaut $-C_2$. Il faut $C_2 = -C_1$, et les solutions sont $y(t) = C${u}$.` : r`L'exposant est strictement supérieur à $1$ : quelles que soient les constantes, la dérivée en $${a}$ existe et vaut $0$. Les deux constantes sont libres.`}
+
+La dimension est donc $${dim}$. Le théorème « dimension $1$ » ne s'applique pas : il suppose que le coefficient de $y'$ ne s'annule pas.`
+    });
+  };
+const edoStables = () => {
+    const gen = (ok) => { let A, t, d; do { A = [[rnd(-4, 3), rnd(-3, 3)], [rnd(-3, 3), rnd(-4, 3)]]; t = A[0][0] + A[1][1]; d = A[0][0] * A[1][1] - A[0][1] * A[1][0]; } while ((t < 0 && d > 0) !== ok || (!ok && !d && !t)); return [A, t, d]; };
+    const pro = (ok) => { const [A, t, d] = gen(ok), D = t * t - 4 * d; return propo(r`$X' = ${mat(A)} X$`, ok, r`Trace $${t}$, déterminant $${d}$. ${ok ? `Les valeurs propres ${D < 0 ? r`sont complexes conjuguées, de partie réelle $${ff(t, 2)} < 0$` : 'sont réelles, de produit positif et de somme négative : elles sont strictement négatives'}.` : d < 0 ? 'Les valeurs propres sont réelles et de signes contraires : l\'une est strictement positive.' : d === 0 ? '$0$ est valeur propre : il existe des solutions constantes non nulles.' : t === 0 ? 'Les valeurs propres sont imaginaires pures : les solutions tournent sans s\'approcher de l\'origine.' : 'La somme des valeurs propres est strictement positive : l\'une au moins a une partie réelle strictement positive.'}`); };
+    const j = rnd(1, 3), l = []; while (l.length < 4) { const p = pro(l.length < j); if (!l.some((x) => x.t === p.t)) l.push(p); }
+    return G._multiQuestion({
+      titre: 'Systèmes dont toutes les solutions tendent vers zéro', competence: 'Relier la stabilité aux valeurs propres',
+      sujet: r`Pour quels systèmes **toutes** les solutions tendent-elles vers $0$ quand $t \to +\infty$ ?`, propositions: l,
+      indice: 'Cherche le signe des parties réelles des valeurs propres : leur somme est la trace, leur produit est le déterminant.',
+      indice2: r`Pour une matrice $2 \times 2$ réelle, les deux valeurs propres ont une partie réelle strictement négative si et seulement si la trace est strictement négative et le déterminant strictement positif.`
+    });
+  };
+const edoRefroid = () => {
+    const [p, q] = pick([[1, 2], [2, 3], [1, 3], [3, 4], [1, 4]]), n = rnd(2, 3), D = q ** n * pick(q === 4 ? [1, 2] : q === 3 ? [2, 3, 4] : [5, 10, 6]), a = 5 * rnd(1, 5), tau = pick([4, 5, 10, 15]), T1 = a + D * p / q, Tn = a + D * (p / q) ** n, ph = ['', '', 'le double', 'le triple'][n];
+    return exo({
+      title: 'Loi de refroidissement', skill: 'Utiliser la forme des solutions sans calculer la constante de temps',
+      statement: r`La température $\theta$ d'un liquide, en degrés Celsius, vérifie $\theta'(t) = -k\big(\theta(t) - ${a}\big)$, où $k > 0$ est inconnu et $t$ est en minutes. On mesure $\theta(0) = ${a + D}$ et $\theta(${tau}) = ${T1}$.
+
+**Calculer $\theta(${n * tau})$.**`,
+      answer: String(Tn), placeholder: 'En degrés, sans unité',
+      hint1: r`Pose $u(t) = \theta(t) - ${a}$, l'écart à la température ambiante. Quelle équation vérifie $u$ ?`, hint2: r`$u(t) = u(0)\,e^{-kt}$. Compare $u(${tau})$ et $u(0)$ : il n'est pas nécessaire de calculer $k$.`,
+      solution: r`**Écart à l'équilibre.** $u(t) = \theta(t) - ${a}$ vérifie $u' = -ku$, donc $u(t) = u(0)\,e^{-kt}$.
+
+**Mesures.** $u(0) = ${D}$ et $u(${tau}) = ${T1 - a}$, donc $e^{-${tau}k} = \frac{${T1 - a}}{${D}} = ${ff(p, q)}$.
+
+**Au bout du ${ph.replace('le ', '')} de ce temps.** $e^{-${n * tau}k} = \left(${ff(p, q)}\right)^${n} = ${ff(p ** n, q ** n)}$, donc $u(${n * tau}) = ${D} \times ${ff(p ** n, q ** n)} = ${Tn - a}$.
+
+Ainsi $\theta(${n * tau}) = ${a} + ${Tn - a} = ${Tn}$. C'est l'**écart** qui est multiplié par $${ff(p, q)}$ toutes les $${tau}$ minutes, pas la température.`
+    });
+  };
+const edoErreur = () => erreur('équation différentielle', 'Contrôler une résolution étape par étape', [
+    () => { const a = rnd(2, 4), j = rnd(1, 4), c = rnd(5, 9); return { i: r`Un étudiant résout $y' + ${a}y = ${a * j}$ avec $y(0) = ${c}$.`, k: 2, l: [
+      r`L'équation homogène a pour solutions $y(t) = Ce^{-${a}t}$.`, r`La condition $y(0) = ${c}$ donne $C = ${c}$.`, r`La fonction constante $${j}$ est une solution particulière.`, r`Donc $y(t) = ${c}e^{-${a}t} + ${j}$.`],
+    p: r`La condition initiale porte sur la solution **complète**, pas sur la solution homogène. On l'utilise en dernier.`, c: r`$y(t) = Ce^{-${a}t} + ${j}$ et $y(0) = C + ${j} = ${c}$, donc $C = ${c - j}$ : $y(t) = ${co(c - j)}e^{-${a}t} + ${j}$.` }; },
+    () => { const m = rnd(2, 5), k = rnd(2, 6), n = m + rnd(1, 3); return { i: r`Un étudiant cherche une solution particulière de $${eq2(-(m + n), m * n)} = ${k}e^{${m}t}$.`, k: 2, l: [
+      r`L'équation caractéristique $${lin([1, -(m + n), m * n], ['r^2', 'r', ''])} = 0$ a pour racines $${m}$ et $${n}$.`, r`Le second membre est une exponentielle, donc il existe une solution de la forme $\mu e^{${m}t}$, avec $\mu$ constante.`, r`On remplace dans l'équation pour trouver $\mu$.`],
+    p: r`$${m}$ est racine de l'équation caractéristique : $\mu e^{${m}t}$ est une solution de l'équation **homogène**, elle donne $0$ et jamais $${k}e^{${m}t}$.`, c: r`On cherche $\mu te^{${m}t}$. On trouve $(2 \times ${m} - ${m + n})\mu = ${k}$, donc $\mu = ${ff(-k, n - m)}$.` }; },
+    () => { const w = rnd(2, 5); return { i: r`Un étudiant résout $y'' + ${w * w}y = 0$ sur $\mathbb{R}$.`, k: 2, l: [
+      r`L'équation caractéristique est $r^2 + ${w * w} = 0$.`, r`Ses solutions sont $${w}$ et $-${w}$.`, r`Donc $y(t) = Ae^{${w}t} + Be^{-${w}t}$.`],
+    p: r`$${w}^2 + ${w * w} = ${2 * w * w} \neq 0$ : l'équation $r^2 = -${w * w}$ n'a pas de solution réelle.`, c: r`Les racines sont $${w}i$ et $-${w}i$, donc $y(t) = A\cos(${w}t) + B\sin(${w}t)$.` }; },
+    () => { const c = rnd(2, 6); return { i: r`Un étudiant résout $y' = y^2$ avec $y(0) = ${c}$ et cherche $y(1)$.`, k: 4, l: [
+      r`Tant que $y$ ne s'annule pas, $\frac{y'}{y^2} = 1$, donc $-\frac{1}{y(t)} = t + K$.`, r`La condition initiale donne $K = -${ff(1, c)}$.`, r`Donc $y(t) = \frac{${c}}{1 - ${c}t}$ près de $0$.`, r`On remplace $t$ par $1$ : $y(1) = -${ff(c, c - 1)}$.`],
+    p: r`La formule n'est valable que sur l'intervalle contenant $0$ où elle a un sens : $]-\infty ; ${ff(1, c)}[$. Or $1$ n'y est pas.`, c: r`La solution tend vers $+\infty$ quand $t \to ${ff(1, c)}$ : la solution maximale est définie sur $]-\infty ; ${ff(1, c)}[$, et $y(1)$ n'existe pas.` }; },
+    () => { const a = rnd(2, 5); return { i: r`Un étudiant résout $t\,y' - ${a}y = 0$ sur $\mathbb{R}$.`, k: 2, l: [
+      r`Sur $]0 ; +\infty[$, les solutions sont $y(t) = Ct^${a}$, avec $C$ constante.`, r`L'équation est linéaire d'ordre $1$, donc l'espace des solutions sur $\mathbb{R}$ est de dimension $1$.`, r`Les solutions sur $\mathbb{R}$ sont donc les fonctions $t \mapsto Ct^${a}$.`],
+    p: r`Le théorème demande une équation $y' + a(t)y = b(t)$ avec $a$ **continue**. Ici, $a(t) = -\frac{${a}}{t}$ n'est pas définie en $0$.`, c: r`On peut prendre deux constantes différentes à gauche et à droite de $0$ : comme $${a} \ge 2$, le raccord est dérivable en $0$. L'espace des solutions sur $\mathbb{R}$ est de dimension $2$.` }; }
+  ], 'Remplace chaque fonction proposée dans l\'équation : c\'est le contrôle le plus rapide.', 'Relis les hypothèses : équation sous forme résolue, coefficient continu sur un intervalle, racine déjà utilisée dans la solution homogène.');
+const edoManque = () => manque([
+    { s: r`$a$ est continue sur un ensemble $D$, réunion d'intervalles ouverts. $y$ est solution de $y' + a(t)\,y = 0$ sur $D$ et $y(1) = 0$, avec $1 \in D$.`, c: r`$y$ est nulle sur $D$.`, h: [r`$D$ est un intervalle.`, r`$a$ est bornée sur $D$.`, r`$y$ est de classe $\mathcal{C}^1$.`, r`$a$ est constante.`],
+      p: r`Sur un intervalle, $y\,e^A$ est de dérivée nulle, donc constante.
+
+Contre-exemple pour les autres : $D = {]-\infty ; 0[} \cup {]0 ; +\infty[}$ et $a = 0$. La fonction qui vaut $0$ pour $t > 0$ et $1$ pour $t < 0$ est solution.` },
+    { s: r`$y_1$ et $y_2$ sont deux solutions de $y'' + a(t)\,y' + b(t)\,y = 0$ sur un intervalle $I$, avec $a$ et $b$ continues.`, c: r`$(y_1, y_2)$ est une base de l'espace des solutions.`, h: [r`Il existe $t_0 \in I$ tel que $y_1(t_0)y_2'(t_0) - y_1'(t_0)y_2(t_0) \neq 0$.`, r`$y_1$ et $y_2$ ne sont pas égales.`, r`$y_1$ et $y_2$ ne s'annulent pas sur $I$.`, r`Il existe $t_0 \in I$ tel que $y_1(t_0) \neq y_2(t_0)$.`],
+      p: r`Le wronskien non nul en **un** point suffit : si $\lambda y_1 + \mu y_2 = 0$, en dérivant on obtient un système en $t_0$ dont la seule solution est $\lambda = \mu = 0$. L'espace étant de dimension $2$, c'est une base.
+
+Contre-exemple pour les autres : $y_1(t) = e^t$ et $y_2(t) = 2e^t$, solutions de $y'' - y = 0$.` },
+    { s: r`$g$ est continue sur $\mathbb{R}$, $g(0) = 0$, et $y$ est solution de $y' = g(y)$ avec $y(0) = 0$.`, c: r`$y$ est la fonction nulle.`, h: [r`$g$ est de classe $\mathcal{C}^1$.`, r`$g$ est positive.`, r`$g$ est croissante.`, r`$g$ est bornée.`],
+      p: r`Si $g$ est de classe $\mathcal{C}^1$, le théorème de Cauchy-Lipschitz donne l'unicité, et la fonction nulle est solution.
+
+Contre-exemple pour les autres : $g(y) = 0$ si $y \le 0$, $g(y) = 2\sqrt{y}$ si $0 \le y \le 1$ et $g(y) = 2$ si $y \ge 1$. Elle est positive, croissante et bornée. La fonction nulle est solution, mais aussi celle qui vaut $0$ pour $t \le 0$ et $t^2$ pour $0 \le t \le 1$ (puis $2t - 1$).` },
+    { s: r`$A$ est une matrice réelle $2 \times 2$ dont les valeurs propres sont réelles et distinctes.`, c: r`Toutes les solutions de $X' = AX$ tendent vers $0$ quand $t \to +\infty$.`, h: [r`Les valeurs propres de $A$ sont strictement négatives.`, r`La trace de $A$ est strictement négative.`, r`$A$ est inversible.`, r`$A$ est symétrique.`],
+      p: r`Les solutions sont des combinaisons de $e^{\lambda_1 t}V_1$ et $e^{\lambda_2 t}V_2$ : elles tendent toutes vers $0$ si et seulement si $\lambda_1 < 0$ et $\lambda_2 < 0$.
+
+Contre-exemple pour les autres : $A = \begin{pmatrix} 1 & 0 \\ 0 & -2 \end{pmatrix}$, avec la solution $\begin{pmatrix} e^t \\ 0 \end{pmatrix}$.` },
+    { s: r`$y_1$ et $y_2$ sont deux solutions de $y' + a(t)\,y = b(t)$ sur $\mathbb{R}$, avec $a$ et $b$ continues.`, c: r`$y_1 = y_2$.`, h: [r`Il existe $t_0$ tel que $y_1(t_0) = y_2(t_0)$.`, r`$y_1$ et $y_2$ ont la même limite en $+\infty$.`, r`$b$ est la fonction nulle.`, r`$a$ est constante.`],
+      p: r`$y_1 - y_2$ est solution de l'équation homogène et s'annule en $t_0$ : elle est nulle.
+
+Contre-exemple pour les autres : $a = 1$, $b = 0$, $y_1(t) = e^{-t}$ et $y_2(t) = 2e^{-t}$.` }
+  ], 'Quel théorème d\'existence, d\'unicité ou de structure donne cette conclusion ? Récite ses hypothèses.', r`Teste les hypothèses proposées sur des équations très simples : $y' = 0$, $y' = -y$, $y'' = y$, $y' = 2\sqrt{y}$.`);
+const edoJuger = () => juger({
+    titre: 'Équations différentielles : juger des affirmations', competence: 'Connaître la structure des ensembles de solutions',
+    sujet: r`$a$, $b$ et $c$ sont continues sur un intervalle $I$ non réduit à un point. On note $(E) : y'' + a(t)\,y' + b(t)\,y = c(t)$ et $(H)$ l'équation homogène associée.`,
+    vrai: [
+      propo(r`La différence de deux solutions de $(E)$ est solution de $(H)$.`, true, r`Par linéarité, le second membre devient $c(t) - c(t) = 0$.`),
+      propo(r`Le wronskien de deux solutions de $(H)$ est nul partout ou ne s'annule jamais.`, true, r`Il vérifie $W' = -a(t)W$, donc $W(t) = W(t_0)\,e^{-A(t)}$, avec $A$ la primitive de $a$ nulle en $t_0$.`),
+      propo(r`Une solution de $(H)$ telle que $y(t_0) = y'(t_0) = 0$ est nulle.`, true, r`La fonction nulle vérifie les mêmes conditions initiales : on conclut par unicité.`),
+      propo(r`L'ensemble des solutions de $(H)$ sur $I$ est un espace vectoriel de dimension $2$.`, true, r`C'est le théorème de structure : chaque couple $\big(y(t_0), y'(t_0)\big)$ donne une seule solution.`),
+      propo(r`Toute solution maximale de $X' = AX$, avec $A$ matrice constante, est définie sur $\mathbb{R}$.`, true, r`Elle s'écrit $X(t) = e^{tA}X(0)$, qui a un sens pour tout $t$.`)
+    ],
+    faux: [
+      propo(r`La somme de deux solutions de $(E)$ est solution de $(E)$.`, false, r`Le second membre devient $2c(t)$. C'est faux dès que $c$ n'est pas nulle.`),
+      propo(r`Toutes les solutions maximales de $y' = y^2$ sont définies sur $\mathbb{R}$.`, false, r`Contre-exemple : $y(t) = \frac{1}{1 - t}$, avec $y(0) = 1$, tend vers $+\infty$ en $1$.`),
+      propo(r`Une solution non nulle de $(H)$ ne s'annule jamais.`, false, r`C'est vrai à l'ordre $1$, faux à l'ordre $2$. Contre-exemple : $\sin(t)$ est solution de $y'' + y = 0$.`),
+      propo(r`On résout $(H)$ avec les racines de $r^2 + a(t)\,r + b(t) = 0$.`, false, r`L'équation caractéristique ne sert que si $a$ et $b$ sont **constantes**.`),
+      propo(r`Pour toutes matrices carrées $A$ et $B$ de même taille, $e^{A + B} = e^Ae^B$.`, false, r`C'est vrai si $A$ et $B$ commutent, faux en général. Contre-exemple : $\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$ et $\begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix}$.`),
+      propo(r`Toutes les solutions de $y'' + y = \cos(t)$ sont bornées sur $\mathbb{R}$.`, false, r`Il y a résonance : $\frac{t\sin(t)}{2}$ est une solution particulière non bornée.`)
+    ],
+    indice: r`Vérifie d'abord si l'équation est linéaire, homogène, à coefficients constants : chaque théorème a son cadre.`, indice2: r`Teste sur $y'' + y = 0$, dont les solutions sont $A\cos(t) + B\sin(t)$.`
+  });
+const edoOrdre = () => pick([
+    () => preuve('solutions de l\'équation homogène d\'ordre 1', r`Soit $a$ continue sur un intervalle $I$, de primitive $A$. On veut démontrer que toute solution de $y' + a(t)\,y = 0$ s'écrit $y(t) = Ce^{-A(t)}$.`, [
+      r`Soit $y$ une solution. On introduit la fonction auxiliaire $z(t) = y(t)\,e^{A(t)}$.`, r`On la dérive comme un produit : $z' = y'e^A + y\,a\,e^A = (y' + ay)\,e^A$.`, r`Comme $y$ est solution, cette dérivée est nulle sur $I$.`,
+      r`$I$ est un intervalle : une fonction de dérivée nulle y est constante, donc $z(t) = C$.`, r`On multiplie $y(t)\,e^{A(t)} = C$ par $e^{-A(t)}$ : $y(t) = Ce^{-A(t)}$.`
+    ], r`On ne divise jamais par $y$, qui pourrait s'annuler : on multiplie par une exponentielle, qui ne s'annule pas.`),
+    () => preuve('le wronskien est nul partout ou jamais', r`Soient $y_1$, $y_2$ deux solutions de $y'' + a(t)\,y' + b(t)\,y = 0$ sur un intervalle $I$ et $W = y_1y_2' - y_1'y_2$. On veut démontrer que $W$ est nul partout ou ne s'annule jamais.`, [
+      r`On dérive $W$ : les termes $y_1'y_2'$ se simplifient et il reste $W' = y_1y_2'' - y_1''y_2$.`, r`On remplace $y_1''$ et $y_2''$ dans cette expression, grâce à l'équation. Les termes contenant $b(t)$ se compensent.`,
+      r`On arrive à une équation d'ordre $1$ pour le wronskien : $W' = -a(t)\,W$.`, r`Ses solutions sont $W(t) = Ce^{-A(t)}$, où $A$ est une primitive de $a$.`, r`Une exponentielle ne s'annule pas : $W$ est nul partout si $C = 0$, et ne s'annule jamais si $C \neq 0$.`
+    ], r`On obtient une information sur les solutions sans les calculer.`),
+    () => preuve('l\'espace des solutions homogènes est de dimension 2', r`Soit $S$ l'ensemble des solutions sur $I$ de $y'' + a(t)\,y' + b(t)\,y = 0$, avec $a$ et $b$ continues, et $t_0 \in I$. On admet le théorème de Cauchy. On veut démontrer que $\dim S = 2$.`, [
+      r`$S$ contient la fonction nulle et il est stable par combinaison linéaire : c'est un espace vectoriel.`, r`Sur cet espace, on définit l'application $\Phi : y \mapsto \big(y(t_0), y'(t_0)\big)$, à valeurs dans $\mathbb{R}^2$. Elle est linéaire.`,
+      r`Le théorème de Cauchy affirme que chaque couple de $\mathbb{R}^2$ est l'image par $\Phi$ d'une solution et d'une seule.`, r`Donc $\Phi$ est un isomorphisme.`, r`Deux espaces isomorphes ont la même dimension : $\dim S = \dim \mathbb{R}^2 = 2$.`
+    ], r`Une solution est entièrement déterminée par deux nombres, sa valeur et sa pente en $t_0$.`),
+    () => preuve('une solution bornée et monotone tend vers un équilibre', r`Soit $g$ continue sur $\mathbb{R}$ et $y$ une solution de $y' = g(y)$ sur $[0 ; +\infty[$, croissante et majorée. On veut démontrer que sa limite $\ell$ vérifie $g(\ell) = 0$.`, [
+      r`$y$ est croissante et majorée : elle a une limite finie $\ell$ en $+\infty$.`, r`Par continuité de $g$ en $\ell$, $y'(t) = g\big(y(t)\big)$ tend vers $g(\ell)$.`, r`On suppose, par l'absurde, que cette limite de $y'$ est strictement positive (elle ne peut pas être négative, car $y' \ge 0$).`,
+      r`Alors $y'(t) \ge \frac{g(\ell)}{2} > 0$ à partir d'un certain $t_1$. En intégrant, $y(t) \ge y(t_1) + \frac{g(\ell)}{2}(t - t_1)$.`, r`Ce minorant tend vers $+\infty$, ce qui contredit le fait que $y$ est majorée. Donc $g(\ell) = 0$.`
+    ], r`C'est ce qui permet de lire la limite d'une solution sur les zéros de $g$, sans résoudre.`)
+  ])();
+const edoVarCos = () => {
+    const w = rnd(1, 6), k = rnd(1, 12), a = sim(k, w * w), b = sim(k, w), W = `${co(w)}t`;
+    return exo({
+      title: 'Variation des constantes : second membre en un sur cosinus', skill: 'Mener la méthode de variation des constantes à l\'ordre 2',
+      statement: r`Sur $\left]-\frac{\pi}{${2 * w}} ; \frac{\pi}{${2 * w}}\right[$, la variation des constantes donne, pour l'équation
+$$y'' + ${co(w * w)}y = \frac{${k}}{\cos(${W})},$$
+une solution particulière de la forme $y(t) = \alpha\cos(${W})\ln\big(\cos(${W})\big) + \beta\,t\sin(${W})$.
+
+**Donner le couple $(\alpha ; \beta)$.**`,
+      answer: rep([rq(a), rq(b)]), placeholder: 'Ex. : (3/4 ; 3/2)',
+      hint1: r`Écris $y = c_1(t)\cos(${W}) + c_2(t)\sin(${W})$ et le système de deux équations vérifié par $c_1'$ et $c_2'$.`, hint2: r`Le wronskien de $\cos(${W})$ et $\sin(${W})$ vaut $${w}$. On trouve $c_2' = ${fq(b)}$ et $c_1' = -${cf(b)}\frac{\sin(${W})}{\cos(${W})}$.`,
+      solution: r`**Système.** Avec $y_1 = \cos(${W})$ et $y_2 = \sin(${W})$ :
+$$\begin{cases} c_1'\cos(${W}) + c_2'\sin(${W}) = 0 \\ -${co(w)}c_1'\sin(${W}) + ${co(w)}c_2'\cos(${W}) = \frac{${k}}{\cos(${W})} \end{cases}$$
+
+**Résolution.** Le déterminant vaut $${w}$. On trouve $c_1' = -${cf(b)}\frac{\sin(${W})}{\cos(${W})}$ et $c_2' = ${fq(b)}$.
+
+**Primitives.** $c_1 = ${cf(a)}\ln\big(\cos(${W})\big)$, car la dérivée de $\ln\big(\cos(${W})\big)$ est $-${co(w)}\frac{\sin(${W})}{\cos(${W})}$, et $c_2 = ${cf(b)}t$.
+
+Donc $\alpha = ${fq(a)}$ et $\beta = ${fq(b)}$. Le logarithme a un sens, car $\cos(${W}) > 0$ sur cet intervalle.`
+    });
+  };
+const edoVarDouble = () => {
+    const m = rnd(-3, 3, [0]), s = rnd(3, 5), k = rnd(1, 12), C = sim(k, (s - 1) * (s - 2));
+    return exo({
+      title: 'Variation des constantes avec une racine double', skill: 'Ramener une équation d\'ordre 2 à deux intégrations',
+      statement: r`Sur $]0 ; +\infty[$, l'équation
+$$${eq2(-2 * m, m * m)} = \frac{${co(k) === '' ? '' : k}${expo(m)}}{t^${s}}$$
+a une solution particulière de la forme $y(t) = \frac{\mu\,${expo(m)}}{${pui('t', s - 2)}}$.
+
+**Que vaut $\mu$ ?**`,
+      answer: rq(C), placeholder: 'Entier ou fraction',
+      hint1: r`Une base de solutions homogènes est $${expo(m)}$ et $t\,${expo(m)}$. Tu peux aussi poser $y = z\,${expo(m)}$.`, hint2: r`Avec $y = z\,${expo(m)}$, l'équation devient $z'' = \frac{${k}}{t^${s}}$.`,
+      solution: r`**Méthode rapide.** L'équation caractéristique est $(r ${pm(-m)})^2 = 0$. Avec $y = z\,${expo(m)}$, il reste $z'' = \frac{${k}}{t^${s}}$. On intègre deux fois :
+$$z' = -\frac{${k}}{${s - 1}t^${s - 1}}, \quad z = \frac{${k}}{${(s - 1) * (s - 2)}${pui('t', s - 2)}}.$$
+Donc $\mu = ${fq(C)}$.
+
+**Avec la variation des constantes.** On trouve $c_2' = \frac{${k}}{t^${s}}$ et $c_1' = -t\,c_2' = -\frac{${k}}{t^${s - 1}}$, puis $c_1 + t\,c_2 = \left(${ff(k, s - 2)} - ${ff(k, s - 1)}\right)\frac{1}{${pui('t', s - 2)}}$ : c'est le même résultat.`
+    });
+  };
+const edoPropreDouble = () => {
+    let l, p, q, X, V; do { l = rnd(-3, 3, [0]); p = rnd(-2, 2, [0]); q = rnd(-2, 2); X = [rnd(-3, 4), rnd(-3, 4)]; V = [p * q * X[0] - p * p * X[1], q * q * X[0] - p * q * X[1]]; } while ((!V[0] && !V[1]));
+    const A = [[l + p * q, -p * p], [q * q, l - p * q]], N = [[p * q, -p * p], [q * q, -p * q]];
+    return exo({
+      title: 'Système avec une valeur propre double', skill: 'Calculer $e^{tA}$ quand la matrice n\'est pas diagonalisable',
+      statement: r`Soit $A = ${mat(A)}$. La solution de $X' = AX$ telle que $X(0) = ${col(X)}$ s'écrit $X(t) = ${expo(l)}\left(${col(X)} + t\begin{pmatrix} p \\ q \end{pmatrix}\right)$.
+
+**Donner le couple $(p ; q)$.**`,
+      answer: rep(V), placeholder: 'Ex. : (3 ; -1)',
+      hint1: r`Calcule le polynôme caractéristique de $A$ : quelle est sa racine double ?`, hint2: r`Pose $N = A ${pmc(-l)}I_2$ et vérifie que $N^2 = 0$. Alors $e^{tA} = ${expo(l)}(I_2 + tN)$.`,
+      solution: r`**Valeur propre.** La trace vaut $${2 * l}$ et le déterminant $${l * l}$ : le polynôme caractéristique est $(\lambda ${pm(-l)})^2$. $A$ n'est pas diagonalisable, car elle n'est pas égale à $${co(l)}I_2$.
+
+**Partie nilpotente.** $N = A ${pmc(-l)}I_2 = ${mat(N)}$ et $N^2 = 0$. Comme $${co(l)}I_2$ et $N$ commutent, $e^{tA} = ${expo(l)}(I_2 + tN)$.
+
+**Solution.** $X(t) = e^{tA}X(0) = ${expo(l)}\big(X(0) + tNX(0)\big)$, avec
+$$NX(0) = ${mat(N)}${col(X)} = ${col(V)}.$$
+
+Donc $(p ; q) = (${V[0]} ; ${V[1]})$.`
+    });
+  };
+const edoPropreComplexe = () => {
+    const [u, v, w, b] = pick([[1, 2, -1, 1], [1, -2, 1, 1], [1, 5, -1, 2], [1, -5, 1, 2], [0, 1, -4, 2], [0, 2, -2, 2], [0, 3, -3, 3], [1, 1, -5, 2], [2, 5, -1, 1], [2, -5, 1, 1], [1, 1, -2, 1], [0, 1, -1, 1], [1, 2, -5, 3], [1, -5, 2, 3], [2, 4, -2, 2]]);
+    const a = rnd(-3, 3, [0]), s = pick([1, -1]), x = rnd(-3, 4), y = rnd(-3, 4, [0]), M = [[a + s * u, v], [w, a - s * u]], c = sim(s * u * x + v * y, b);
+    if (!c[0] || !x) return edoPropreComplexe();
+    return exo({
+      title: 'Système avec des valeurs propres complexes', skill: 'Résoudre $X\' = AX$ dans $\\mathbb{R}$ avec des valeurs propres complexes',
+      statement: r`Soit $X = \begin{pmatrix} x \\ y \end{pmatrix}$ la solution de $X' = ${mat(M)} X$ telle que $X(0) = ${col([x, y])}$. Sa première coordonnée s'écrit
+$$x(t) = e^{at}\big(${co(x)}\cos(bt) + c\sin(bt)\big), \quad b > 0.$$
+
+**Donner le triplet $(a ; b ; c)$.**`,
+      answer: rep([a, b, rq(c)]), placeholder: 'Ex. : (-1 ; 2 ; 3/2)',
+      hint1: r`Calcule les valeurs propres de la matrice : elles s'écrivent $a \pm bi$.`, hint2: r`Pour trouver $c$, calcule $x'(0)$ de deux façons : avec la formule, et avec la première ligne du système.`,
+      solution: r`**Valeurs propres.** La trace vaut $${2 * a}$ et le déterminant $${a * a + b * b}$. Le polynôme caractéristique est $(\lambda ${pm(-a)})^2 + ${b * b}$ : les valeurs propres sont $${a} \pm ${co(b)}i$. Donc $a = ${a}$ et $b = ${b}$.
+
+**Coefficient $c$.** La formule donne $x'(0) = a \times ${par(x)} + b\,c = ${a * x} ${b === 1 ? '+ c' : `+ ${b}c`}$. La première ligne du système donne $x'(0) = ${M[0][0]} \times ${par(x)} ${pm(M[0][1])} \times ${par(y)} = ${M[0][0] * x + M[0][1] * y}$.
+
+Donc $c = ${fq(c)}$.
+
+**Interprétation.** ${a < 0 ? 'La partie réelle est négative : la trajectoire s\'enroule vers l\'origine.' : 'La partie réelle est positive : la trajectoire s\'éloigne de l\'origine en tournant.'}`
+    });
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+'complement_L2-EDO'(tier) {
+      return tire(tier, {
+        1: [edoRetrouver, edoWronskien, edoPassage, edoPente],
+        2: [edoLire, edoSinus, edoVariable, edoAbel, edoConstante],
+        3: [edoResonance, edoRaccord, edoStables, edoRefroid, edoErreur, edoManque, edoJuger, edoOrdre],
+        4: [edoVarCos, edoVarDouble, edoPropreDouble, edoPropreComplexe, edoOrdre]
+      });
+    }
+});
+const somme = (l) => l.reduce((a, b) => a + b, 0);
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["L2-EDO"] = "4fd7c3";

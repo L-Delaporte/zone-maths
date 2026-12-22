@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/complementsL1.js, js/complementsL1b.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL1_REL(tier) {
     return this._L1tag(this._PSA_more('L1REL', tier) || this._L1REL_gen(tier));
@@ -532,7 +532,7 @@ _L1REL_legacy(tier) {
             ],
             hint1: "Pour maximiser la différence, rends $1/n$ le plus grand possible et $1/m$ le plus petit possible.",
             hint2: "Prends $n=1$ et fais tendre $m \\to +\\infty$ : $1 - 1/m \\to 1$. Mais $1/m > 0$, donc $1 - 1/m < 1$.",
-            justif: "Pour tout $n, m \\in \\mathbb{N}^*$, $-1 < -\\frac{1}{m} < \\frac{1}{n} - \\frac{1}{m} < \\frac{1}{n} \\le 1$. En fixant $n=1$ et en faisant tendre $m \\to +\\infty$, $1 - 1/m \\to 1$, donc $\\sup(A) = 1$. Mais $1/n - 1/m = 1 \\implies 1/n = 1 + 1/m > 1$, impossible pour $n \\ge 1$, donc pas de max. De même en fixant $m=1$ et $n \\to +\\infty$, $\\inf(A) = -1$ sans minimum."
+            justif: "Pour tout $n, m \\in \\mathbb{N}^*$, $-1 \\le -\\frac{1}{m} < \\frac{1}{n} - \\frac{1}{m} < \\frac{1}{n} \\le 1$. En fixant $n=1$ et en faisant tendre $m \\to +\\infty$, $1 - 1/m \\to 1$, donc $\\sup(A) = 1$. Mais $1/n - 1/m = 1 \\implies 1/n = 1 + 1/m > 1$, impossible pour $n \\ge 1$, donc pas de max. De même en fixant $m=1$ et $n \\to +\\infty$, $\\inf(A) = -1$ sans minimum."
           },
           {
             setStr: "\\left\\{ \\frac{n - m}{n + m} \\;\\middle|\\; n, m \\in \\mathbb{N}^* \\right\\}",
@@ -583,7 +583,7 @@ _L1REL_legacy(tier) {
           ],
           "Pense à diviser l'intervalle par un irrationnel fixe comme $\\sqrt{2} > 0$.",
           "Le produit d'un rationnel non nul par un irrationnel est toujours irrationnel.",
-          "On considère les réels $\\frac{x}{\\sqrt{2}} < \\frac{y}{\\sqrt{2}}$. Par densité de $\\mathbb{Q}$ dans $\\mathbb{R}$, il existe un rationnel non nul $r \\in \\mathbb{Q}^*$ tel que $\\frac{x}{\\sqrt{2}} < r < \\frac{y}{\\sqrt{2}}$. En multipliant par $\\sqrt{2} > 0$, on obtient $x < r\\sqrt{2} < y$. Or le produit d'un rationnel non nul par l'irrationnel $\\sqrt{2}$ est irrationnel : $z = r\\sqrt{2} \\in \\mathbb{R} \\setminus \\mathbb{Q}$."
+          "On considère les réels $\\frac{x}{\\sqrt{2}} < \\frac{y}{\\sqrt{2}}$. Par densité de $\\mathbb{Q}$ dans $\\mathbb{R}$, l'intervalle $\\left]\\frac{x}{\\sqrt{2}} ; \\frac{y}{\\sqrt{2}}\\right[$ contient une infinité de rationnels, donc au moins un rationnel non nul $r$ : $\\frac{x}{\\sqrt{2}} < r < \\frac{y}{\\sqrt{2}}$. En multipliant par $\\sqrt{2} > 0$, on obtient $x < r\\sqrt{2} < y$. Or le produit d'un rationnel non nul par l'irrationnel $\\sqrt{2}$ est irrationnel : $z = r\\sqrt{2} \\in \\mathbb{R} \\setminus \\mathbb{Q}$."
         );
       } else {
         return this.makeMcq(
@@ -602,7 +602,7 @@ _L1REL_legacy(tier) {
         );
       }
     } else {
-      const p4Variant = this.randChoice(['completude_dedekind', 'segments_emboites_cantor', 'sous_groupes_additifs', 'weierstrass_bornes_atteintes', 'densite_adherence']);
+      const p4Variant = this.randChoice(['completude_dedekind', 'segments_emboites_cantor', 'sous_groupes_additifs', 'densite_adherence']);
       if (p4Variant === 'completude_dedekind') {
         return this.makeMcq(
           'L1-REL', 4, "Complétude de Dedekind : Comparaison fondamentale entre Q et R",
@@ -648,21 +648,6 @@ _L1REL_legacy(tier) {
           "Si $a > 0$, alors $G = a\\mathbb{Z}$. Si $a = 0$, $G$ est dense dans $\\mathbb{R}$.",
           "On pose $a = \\inf(G \\cap \\mathbb{R}_+^*)$ : \n1. Si $a > 0$, on démontre que $a \\in G$ et que $G = a\\mathbb{Z}$ (le sous-groupe est discret, formé des multiples de $a$).\n2. Si $a = 0$, pour tout $\\varepsilon > 0$, il existe $g \\in G$ tel que $0 < g < \\varepsilon$. Comme les multiples entiers de $g$ parcourent $\\mathbb{R}$ par pas $< \\varepsilon$, tout intervalle ouvert rencontre $G$ : $G$ est dense dans $\\mathbb{R}$. C'est le cas pour $G = \\mathbb{Z} + \\alpha \\mathbb{Z}$ dès que $\\alpha \\notin \\mathbb{Q}$."
         );
-      } else if (p4Variant === 'weierstrass_bornes_atteintes') {
-        return this.makeMcq(
-          'L1-REL', 4, "Théorème des bornes atteintes (Weierstrass)",
-          "Appliquer le théorème assurant que sup et inf sont des extrema pour une fonction continue sur un compact",
-          "Soit $f : [a ; b] \\to \\mathbb{R}$ une fonction continue sur un segment fermé et borné $[a ; b]$. Que garantit le théorème de Weierstrass sur les bornes de l'ensemble image $f([a ; b])$ ?",
-          "$f([a ; b])$ est borné et ses bornes sup et inf sont atteintes : $\\sup f([a ; b]) = \\max f$ et $\\inf f([a ; b]) = \\min f$",
-          [
-            "$f([a ; b])$ est borné mais les extrema ne sont jamais atteints sur les bords",
-            "$f([a ; b])$ est un intervalle ouvert $]m ; M[$",
-            "La borne supérieure existe si et seulement si $f$ est dérivable"
-          ],
-          "L'image d'un compact par une fonction continue est un compact.",
-          "Dans $\\mathbb{R}$, un compact est une partie fermée et bornée.",
-          "D'après le théorème de Heine-Borel et la continuité de $f$, l'image $f([a ; b])$ d'un segment compact est un compact de $\\mathbb{R}$, donc un ensemble fermé et borné. Comme il est fermé et borné, il contient sa borne supérieure et sa borne inférieure : $\\sup f = \\max f$ et $\\inf f = \\min f$. La fonction est donc bornée et atteint ses bornes (théorème des bornes atteintes)."
-        );
       } else {
         return this.makeMcq(
           'L1-REL', 4, "Caractérisation topologique de la densité via l'adhérence",
@@ -675,7 +660,7 @@ _L1REL_legacy(tier) {
             "Le complémentaire $\\mathbb{R} \\setminus D$ est fini"
           ],
           "L'adhérence $\\overline{D}$ est l'ensemble de tous les points adhérents (limites de suites d'éléments de $D$).",
-          "Dense signifie que tout ouvert non vide rencontre $D$, ce qui équivaut à dire qu'aucun point n'est isolé de $D$.",
+          "Dense signifie que tout ouvert non vide rencontre $D$, c'est-à-dire que tout réel est adhérent à $D$.",
           "Par définition, $D$ est dense dans $\\mathbb{R}$ si tout intervalle ouvert non vide rencontre $D$. Cela équivaut à dire que pour tout $x \\in \\mathbb{R}$ et tout $r > 0$, $]x - r ; x + r[ \\cap D \\neq \\emptyset$, c'est-à-dire que $x$ est adhérent à $D$. Ainsi $\\overline{D} = \\mathbb{R}$, ou encore tout réel est limite d'une suite d'éléments de $D$."
         );
       }
@@ -1015,4 +1000,324 @@ _L23_fin(n, d) {
     return this.frac(n, d).replace(/^(-?)\\frac\{(\d+)\}\{(\d+)\}$/, '$1$2/$3');
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L1-REL"] = "0e51bd";
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const r = String.raw;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const pgcd = (a, b) => (b ? pgcd(b, a % b) : Math.abs(a));
+const nb = (x) => { const [e, d] = String(Math.abs(+x.toFixed(9))).split('.'); return `${x < 0 ? '-' : ''}${e.length > 4 ? e.replace(/\B(?=(\d{3})+$)/g, '\\,') : e}${d ? `{,}${d}` : ''}`; };
+const par = (n) => (n < 0 ? `(${nb(n)})` : nb(n));
+const red = (a, b) => { const g = pgcd(a, b) * (b < 0 ? -1 : 1); return [a / g, b / g]; };
+const fr = (a, b) => { const [p, q] = red(a, b); return q === 1 ? nb(p) : r`${p < 0 ? '-' : ''}\frac{${nb(Math.abs(p))}}{${nb(q)}}`; };
+const ft = (a, b) => { const [p, q] = red(a, b); return q === 1 ? String(p) : `${p}/${q}`; };
+const lin = (T) => {
+    let s = '';
+    for (const [c, v] of T) { if (!c) continue; const a = Math.abs(c), t = v ? (a === 1 ? v : nb(a) + v) : nb(a); s += s ? (c < 0 ? ' - ' : ' + ') + t : (c < 0 ? '-' : '') + t; }
+    return s || '0';
+  };
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])() : null);
+const juger = (o, banque) => {
+    const v = G.shuffle(banque.filter((x) => x[1])), f = G.shuffle(banque.filter((x) => !x[1])), k = rnd(1, 3);
+    return G._multiQuestion(Object.assign({ propositions: v.slice(0, k).concat(f.slice(0, 4 - k)).map(([t, w, p]) => ({ t, v: w, p })) }, o));
+  };
+const fautive = (o) => exo({
+    title: o.titre, skill: o.competence || 'Repérer l\'étape fausse d\'un raisonnement',
+    statement: `${o.intro}\n\n${o.lignes.map((l, i) => `**Ligne ${i + 1}** : ${l}`).join('\n\n')}\n\nCe raisonnement contient une erreur. **Quelle est la première ligne fausse ?**\n\n*Écrire seulement son numéro.*`,
+    answer: String(o.fausse), acceptedAnswers: [`ligne ${o.fausse}`], placeholder: 'Numéro de la ligne', hint1: o.indice, hint2: o.indice2,
+    solution: `La première ligne fausse est la **ligne ${o.fausse}**. ${o.pourquoi}\n\n**Raisonnement corrigé.** ${o.correction}`
+  });
+const BLEU = 'var(--fig-bleu, #2563eb)', ROUGE = 'var(--fig-rouge, #dc2626)', VERT = 'var(--fig-vert, #047857)', GRIS = 'var(--text-muted, #64748b)', NOIR = 'var(--text-main, #0f172a)';
+const point = (X, Y, x, y, color = ROUGE) => `<circle cx="${X(x)}" cy="${Y(y)}" r="3.6" fill="${color}"/>`;
+const plancher = (a, b) => Math.floor(a / b);
+const absREL = () => {
+    const a = rnd(1, 5), b = rnd(-7, 7, [0]), c = rnd(1, 9), e = lin([[a, 'x'], [b, '']]);
+    return exo({
+      title: 'Intervalle décrit par une valeur absolue', skill: 'Traduire une distance par un encadrement', answerType: 'intervalle',
+      statement: r`**Écrire sous la forme d'un intervalle l'ensemble des réels $x$ tels que $|${e}| \le ${c}$.**
+
+*Donner un intervalle, avec des entiers ou des fractions.*`,
+      answer: `[${ft(-c - b, a)} ; ${ft(c - b, a)}]`, placeholder: 'Ex. : [-1/2 ; 3]',
+      hint1: r`$|y| \le ${c}$ signifie que la distance de $y$ à $0$ est au plus $${c}$. Écris un encadrement.`, hint2: r`Il faut $-${c} \le ${e} \le ${c}$, puis isoler $x$.`,
+      solution: r`$|${e}| \le ${c} \iff -${c} \le ${e} \le ${c} \iff ${-c - b} \le ${lin([[a, 'x']])} \le ${c - b}$.
+
+${a === 1 ? 'L\'ensemble cherché' : r`On divise par $${a} > 0$. L'ensemble cherché`} est $\left[${fr(-c - b, a)} ; ${fr(c - b, a)}\right]$. Son centre est $${fr(-b, a)}$ et ses bornes sont à la distance $${fr(c, a)}$ de ce centre.`
+    });
+  };
+const majorREL = () => {
+    const A = rnd(1, 4), B = rnd(1, 5), p = rnd(2, 5), c = rnd(1, 9), s = pick([1, -1]), t = pick([1, -1]), [e, v, d] = pick([
+      [lin([[1, 'x^2'], [s * p, 'xy'], [t * c, '']]), A * A + p * A * B + c, r`|x|^2 + ${p}|x| \times |y| + ${c} \le ${A * A} + ${p} \times ${A} \times ${B} + ${c}`],
+      [lin([[p, 'x'], [s * c, 'y'], [-1, 'xy']]), p * A + c * B + A * B, r`${p}|x| + ${c === 1 ? '' : c}|y| + |x| \times |y| \le ${p} \times ${A} + ${c} \times ${B} + ${A} \times ${B}`],
+      [lin([[1, 'x^3'], [s * p, 'y'], [t * c, '']]), A ** 3 + p * B + c, r`|x|^3 + ${p}|y| + ${c} \le ${A ** 3} + ${p} \times ${B} + ${c}`]
+    ]);
+    return exo({
+      title: 'Majorer avec l\'inégalité triangulaire', skill: 'Majorer une expression en valeur absolue',
+      statement: r`On sait que $|x| \le ${A}$ et $|y| \le ${B}$.
+
+**Quel majorant de $|${e}|$ obtient-on en appliquant l'inégalité triangulaire à cette somme de trois termes, puis en majorant chaque terme ?**
+
+*Donner un entier.*`,
+      answer: String(v), placeholder: 'Un entier',
+      hint1: r`La valeur absolue d'une somme de trois termes est inférieure ou égale à la somme des trois valeurs absolues.`, hint2: r`$|ab| = |a| \times |b|$, et un signe moins disparaît dans une valeur absolue.`,
+      solution: r`L'inégalité triangulaire donne $|${e}| \le ${d.replace(/\\times (\d)/g, '\\times $1')} = ${v}$.
+
+On **ajoute** les trois majorants, même quand l'expression contient des soustractions : $|a - b| \le |a| + |b|$.`
+    });
+  };
+const planchersREL = () => {
+    const q = [2, 3, 4, 5, 6, 7], T = [0, 1, 2].map((i) => { const d = pick(q); let n; do n = rnd(1, 40); while (n % d === 0); return [i === 1 ? -n : i ? pick([1, -1]) * n : n, d]; }), s = [1, 1, pick([1, -1])], V = T.map(([a, b]) => plancher(a, b)), v = V.reduce((x, y, i) => x + s[i] * y, 0);
+    const F = ([a, b]) => r`\left\lfloor ${a < 0 ? '-' : ''}\dfrac{${Math.abs(a)}}{${b}} \right\rfloor`;
+    return exo({
+      title: 'Calculer avec des parties entières', skill: 'Calculer la partie entière d\'un nombre négatif',
+      statement: r`**Calculer $S = ${F(T[0])} + ${F(T[1])} ${s[2] < 0 ? '-' : '+'} ${F(T[2])}$.**
+
+*Donner un entier.*`,
+      answer: String(v), placeholder: 'Un entier',
+      hint1: 'Encadre chaque fraction par deux entiers consécutifs.', hint2: r`$\lfloor x \rfloor$ est toujours à gauche de $x$ : par exemple, $\lfloor -2{,}5 \rfloor = -3$.`,
+      solution: r`${T.map((t, i) => r`• $${V[i]} \le ${t[0] < 0 ? '-' : ''}\dfrac{${Math.abs(t[0])}}{${t[1]}} < ${V[i] + 1}$, donc $${F(t)} = ${V[i]}$.`).join('\n')}
+
+Ainsi $S = ${lin(V.map((x, i) => [s[i] * x, '']))}${V.filter(Boolean).length > 1 ? ` = ${v}` : ''}$.`
+    });
+  };
+const REL_BANQUE = [
+    [r`Toute partie non vide et majorée de $\mathbb{R}$ a une borne supérieure.`, true, r`C'est la propriété de la borne supérieure.`],
+    [r`Si $A$ a un maximum, alors $\sup A = \max A$.`, true, r`Le maximum majore $A$, et aucun nombre plus petit ne majore $A$, puisque $\max A \in A$.`],
+    [r`Entre deux réels distincts, il y a toujours un irrationnel.`, true, r`Les irrationnels sont denses dans $\mathbb{R}$.`],
+    [r`La somme d'un rationnel et d'un irrationnel est irrationnelle.`, true, r`Si $a$ et $a + x$ étaient rationnels, $x = (a + x) - a$ le serait aussi.`],
+    [r`Pour tout réel $x$ et tout entier $k$, $\lfloor x + k \rfloor = \lfloor x \rfloor + k$.`, true, r`On ajoute $k$ dans l'encadrement $n \le x < n + 1$.`],
+    [r`Pour tous réels $x$ et $y$, $\big||x| - |y|\big| \le |x - y|$.`, true, r`C'est la seconde inégalité triangulaire.`],
+    [r`Si $0 \le x \le \varepsilon$ pour tout $\varepsilon > 0$, alors $x = 0$.`, true, r`Si $x > 0$, le choix $\varepsilon = \frac{x}{2}$ donnerait $x \le \frac{x}{2}$ : impossible.`],
+    [r`Si $x < 3$ pour tout $x \in A$ (avec $A$ non vide), alors $\sup A < 3$.`, false, r`Pour $A = [0 ; 3[$, $\sup A = 3$. On a seulement $\sup A \le 3$.`],
+    [r`La somme de deux irrationnels est irrationnelle.`, false, r`$\sqrt{2} + (-\sqrt{2}) = 0$.`],
+    [r`Le produit de deux irrationnels est irrationnel.`, false, r`$\sqrt{2} \times \sqrt{2} = 2$.`],
+    [r`Pour tout réel $x$, $\lfloor -x \rfloor = -\lfloor x \rfloor$.`, false, r`Pour $x = 0{,}5$ : $\lfloor -0{,}5 \rfloor = -1$, mais $-\lfloor 0{,}5 \rfloor = 0$.`],
+    [r`Une partie de $\mathbb{R}$ qui n'est pas ouverte est fermée.`, false, r`$[0 ; 1[$ n'est ni ouverte ni fermée.`],
+    [r`Toute partie majorée de $\mathbb{Q}$ non vide a une borne supérieure dans $\mathbb{Q}$.`, false, r`L'ensemble des rationnels positifs de carré inférieur à $2$ n'en a pas : $\sqrt{2} \notin \mathbb{Q}$.`],
+    [r`Une partie dense dans $\mathbb{R}$ est égale à $\mathbb{R}$.`, false, r`$\mathbb{Q}$ est dense dans $\mathbb{R}$, mais ne contient pas $\sqrt{2}$.`],
+    [r`Pour tous réels $x$ et $y$, $|x - y| \le |x| - |y|$.`, false, r`Pour $x = 0$ et $y = 1$, on obtiendrait $1 \le -1$.`]
+  ];
+const jugerREL = () => juger({
+    titre: 'Propriétés des réels : juger des affirmations', competence: 'Connaître les propriétés de R et leurs pièges', sujet: r`Pour chaque affirmation, on demande si elle est toujours vraie.`,
+    indice: 'Cherche un contre-exemple simple avant de croire une affirmation.', indice2: r`Teste $[0 ; 1[$ pour les ensembles, $\sqrt{2}$ et $-\sqrt{2}$ pour les irrationnels, $0{,}5$ pour la partie entière.`
+  }, REL_BANQUE);
+const ratREL = () => {
+    const a = pick([2, 3, 5, 6, 7]), k = rnd(2, 5), m = rnd(1, 6), rac = (n) => r`\sqrt{${n}}`, c = pick([1, 4, 9]), P = [
+      [r`$(${rac(a)} + ${m})(${rac(a)} - ${m})$`, true, r`Ce produit vaut $${a} - ${m * m} = ${a - m * m}$.`],
+      [r`$\dfrac{${rac(a * k * k)}}{${rac(a)}}$`, true, r`Le quotient vaut $${rac(k * k)} = ${k}$.`],
+      [r`$${rac(a)} \times ${rac(a * k * k)}$`, true, r`Le produit vaut $${rac(a * a * k * k)} = ${a * k}$.`],
+      [r`$(${rac(a)} + ${k}) - (${rac(a)} - ${m})$`, true, r`La différence vaut $${k + m}$.`],
+      [r`$${rac(c * k * k)}$`, true, r`C'est l'entier $${Math.sqrt(c) * k}$.`],
+      [r`$${m} + ${rac(a)}$`, false, r`C'est la somme d'un rationnel et de l'irrationnel $${rac(a)}$.`],
+      [r`$\dfrac{${k}}{${m}}\,${rac(a)}$`, false, r`C'est le produit d'un rationnel non nul et de l'irrationnel $${rac(a)}$.`],
+      [r`$\dfrac{1}{${rac(a)}}$`, false, r`C'est $\dfrac{1}{${a}}\,${rac(a)}$ : un rationnel non nul multiplié par un irrationnel.`],
+      [r`$(${rac(a)} + ${m})^2$`, false, r`On développe : $${a + m * m} + ${2 * m}${rac(a)}$, somme d'un rationnel et d'un irrationnel.`],
+      [r`$${rac(a)} + ${rac(a * k * k)}$`, false, r`La somme vaut $${k + 1}${rac(a)}$.`]
+    ];
+    return juger({
+      titre: 'Nombres rationnels ou irrationnels', competence: 'Reconnaître un rationnel', sujet: r`On rappelle que $\sqrt{${a}}$ est irrationnel. Une proposition est juste si le nombre écrit est **rationnel**.`,
+      indice: 'Simplifie chaque nombre autant que possible.', indice2: r`Un rationnel non nul multiplié par un irrationnel donne un irrationnel. La somme d'un rationnel et d'un irrationnel est irrationnelle.`
+    }, P);
+  };
+const denseREL = () => {
+    const m = pick([10, 100, 20, 50]), A = rnd(1, 9 * m), d = rnd(1, 3), g = [A / m, (A + d) / m], q = Math.floor(m / d) + 1, p = Math.floor(q * A / m + 1e-9) + 1;
+    return exo({
+      title: 'Construire un rationnel entre deux réels', skill: 'Appliquer la preuve de la densité de Q',
+      statement: r`On cherche un rationnel strictement compris entre $a = ${nb(g[0])}$ et $b = ${nb(g[1])}$, en suivant la preuve du cours :
+• $q$ est le plus petit entier naturel tel que $q(b - a) > 1$ ;
+• $p = \lfloor qa \rfloor + 1$.
+
+**Donner le couple $(p, q)$.**
+
+*Écrire $(p ; q)$.*`,
+      answer: `(${p} ; ${q})`, placeholder: '(p ; q)',
+      hint1: r`Calcule $b - a$, puis $\dfrac{1}{b - a}$.`, hint2: r`L'inégalité $q(b - a) > 1$ est stricte. Calcule ensuite $qa$ et prends l'entier qui suit sa partie entière.`,
+      solution: r`$b - a = ${nb(d / m)}$ et $\dfrac{1}{b - a} = ${fr(m, d)}$. Le plus petit entier strictement supérieur est $q = ${q}$.
+
+$qa = ${q} \times ${nb(g[0])} = ${nb(q * A / m)}$, donc $\lfloor qa \rfloor = ${p - 1}$ et $p = ${p}$.
+
+**Contrôle.** $\dfrac{${p}}{${q}} \approx ${nb(+(p / q).toFixed(5))}$ est bien entre $${nb(g[0])}$ et $${nb(g[1])}$.`
+    });
+  };
+const topoREL = () => {
+    const x = [-5 + rnd(0, 1)]; for (let i = 0; i < 5; i++) x.push(x[i] + rnd(1, 2));
+    const [a, b, c, d, e] = x, fa = rnd(0, 1), fb = rnd(0, 1), colle = rnd(0, 1), I2 = colle ? [b, c] : [c, d], fc = colle ? 0 : rnd(0, 1), fd = rnd(0, 1), iso = colle ? d : e, trou = colle && !fb;
+    const inter = [[a, b, fa, fb], [I2[0], I2[1], fc, fd]], front = new Set([a, I2[1], iso]); if (!colle) { front.add(b); front.add(c); } else if (!fb) front.add(b);
+    const X = (v) => 20 + (v + 5) * 36, txt = inter.map(([u, w, f, g]) => `intervalle de ${u} (${f ? 'inclus' : 'exclu'}) à ${w} (${g ? 'inclus' : 'exclu'})`).join(' ; ');
+    let s = `<line x1="8" y1="40" x2="430" y2="40" stroke="${GRIS}" stroke-width="1.4"/>`;
+    for (let v = -5; v <= 6; v++) s += `<line x1="${X(v)}" y1="35" x2="${X(v)}" y2="45" stroke="${GRIS}" stroke-width="1"/><text x="${X(v)}" y="64" font-size="12" text-anchor="middle" fill="${NOIR}">${String(v).replace('-', '−')}</text>`;
+    s += inter.map(([u, w]) => `<line x1="${X(u)}" y1="40" x2="${X(w)}" y2="40" stroke="${BLEU}" stroke-width="5"/>`).join('');
+    const pt = (v, plein) => `<circle cx="${X(v)}" cy="40" r="5" fill="${plein ? BLEU : 'var(--bg-card, #ffffff)'}" stroke="${BLEU}" stroke-width="2"/>`;
+    s += pt(a, fa) + pt(I2[1], fd) + pt(iso, 1) + (colle ? (trou ? pt(b, 0) : '') : pt(b, fb) + pt(c, fc));
+    const fig = `<svg class="geo-svg-figure" viewBox="0 0 440 76" width="440" height="76" style="width:100%; max-width:440px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Partie A sur une droite graduée : ${txt} ; point isolé ${iso} inclus." xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+    const [quoi, rep, sol] = pick([
+      ['frontière', front.size, r`Un point est dans la frontière si tout intervalle centré en ce point rencontre $A$ et son complémentaire. Ce sont ici les points ${[...front].sort((u, w) => u - w).map((v) => `$${v}$`).join(', ')}.${colle && !trou ? ` Le point $${b}$ n'y est pas : il est intérieur à $A$, car les deux morceaux se rejoignent.` : ''}`],
+      ['adhérence', null, ''], ['intérieur', null, '']
+    ]);
+    const bords = [[a, fa, 1], [I2[1], fd, 1], [iso, 1, 1]].concat(colle ? [[b, fb, 1]] : [[b, fb, 1], [c, fc, 1]]);
+    const nAdh = bords.filter(([, f]) => !f).length, nInt = bords.filter(([v, f]) => f && front.has(v)).length;
+    const n = quoi === 'frontière' ? rep : quoi === 'adhérence' ? nAdh : nInt;
+    const Q = { frontière: r`Combien de points la frontière de $A$ contient-elle ?`, adhérence: r`Combien de points faut-il ajouter à $A$ pour obtenir son adhérence $\overline{A}$ ?`, intérieur: r`Combien de points faut-il retirer à $A$ pour obtenir son intérieur $\mathring{A}$ ?` }[quoi];
+    const S = quoi === 'frontière' ? sol : quoi === 'adhérence' ? r`On ajoute les points qui sont limites d'une suite de $A$ sans être dans $A$ : ce sont les ronds vides${nAdh ? `, ici ${bords.filter(([, f]) => !f).map(([v]) => v).sort((u, w) => u - w).map((v) => `$${v}$`).join(', ')}` : ', et il n\'y en a aucun : $A$ est déjà fermée'}. Le point isolé $${iso}$ est déjà dans $A$.` : r`On retire les points de $A$ qui n'ont pas de place autour d'eux dans $A$ : les bornes incluses et le point isolé, ici ${bords.filter(([v, f]) => f && front.has(v)).map(([v]) => v).sort((u, w) => u - w).map((v) => `$${v}$`).join(', ')}.${colle && !trou ? ` Le point $${b}$ reste : les deux morceaux se rejoignent autour de lui.` : ''}`;
+    return exo({
+      title: 'Adhérence, intérieur et frontière sur une droite', skill: 'Lire la topologie d\'une partie de R sur un dessin',
+      statement: `La partie $A$ de $\\mathbb{R}$ est dessinée en bleu. Un point plein est dans $A$, un rond vide n'y est pas.\n\n${fig}\n\n**${Q}**`,
+      answer: String(n), placeholder: 'Un entier',
+      hint1: { frontière: r`La frontière est $\overline{A}$ privée de $\mathring{A}$.`, adhérence: r`Quels points hors de $A$ peut-on approcher autant qu'on veut par des points de $A$ ?`, intérieur: r`Autour de quels points de $A$ n'y a-t-il aucun petit intervalle contenu dans $A$ ?` }[quoi], hint2: r`Regarde un par un les points marqués, y compris le point isolé.`,
+      solution: r`${S}
+
+Il y en a $${n}$.`
+    });
+  };
+const eqplancherREL = () => {
+    const a = pick([2, 3, 4, 5, -2, -3]), b = rnd(-6, 6), k = rnd(-5, 6), lo = [k - b, a], hi = [k + 1 - b, a], e = lin([[a, 'x'], [b, '']]), G1 = a > 0;
+    return exo({
+      title: 'Équation avec une partie entière', skill: 'Résoudre une équation avec une partie entière', answerType: 'intervalle',
+      statement: r`**Quel est l'ensemble des réels $x$ tels que $\lfloor ${e} \rfloor = ${k}$ ?**
+
+*Donner un intervalle, avec des entiers ou des fractions. Attention au sens des crochets.*`,
+      answer: G1 ? `[${ft(...lo)} ; ${ft(...hi)}[` : `]${ft(...hi)} ; ${ft(...lo)}]`, placeholder: 'Ex. : [-1/2 ; 0[',
+      hint1: r`Traduis $\lfloor y \rfloor = ${k}$ par un encadrement de $y$.`, hint2: r`$${k} \le ${e} < ${k + 1}$.${G1 ? '' : ' En divisant par un nombre négatif, on change le sens des inégalités : quelle borne reste incluse ?'}`,
+      solution: r`$\lfloor ${e} \rfloor = ${k} \iff ${k} \le ${e} < ${k + 1} \iff ${k - b} \le ${lin([[a, 'x']])} < ${k + 1 - b}$.
+
+On divise par $${a}$${G1 ? '' : ', ce qui change le sens des inégalités'}. L'ensemble des solutions est $${G1 ? r`\left[${fr(...lo)} ; ${fr(...hi)}\right[` : r`\left]${fr(...hi)} ; ${fr(...lo)}\right]`}$.`
+    });
+  };
+const erreurREL = () => {
+    const a = rnd(2, 9), b = rnd(2, 5);
+    return fautive(Object.assign({ titre: 'Trouver l\'erreur : nombres réels', competence: 'Repérer un raisonnement faux sur les réels' }, pick([
+      () => ({
+        intro: r`On veut démontrer que $\sqrt{${b === 4 ? 4 : b * b}}$ est irrationnel en imitant la preuve pour $\sqrt{2}$. On note $n = ${b * b}$ et on suppose $\sqrt{n} = \dfrac{p}{q}$, avec une fraction irréductible.`, lignes: [r`$p^2 = nq^2$, donc $n$ divise $p^2$.`, r`Puisque $n$ divise $p^2$, $n$ divise $p$.`, r`On écrit $p = nm$. Alors $nm^2 = q^2$, donc $n$ divise $q^2$, puis $q$ : la fraction n'est pas irréductible.`], fausse: 2,
+        indice: r`$\sqrt{${b * b}} = ${b}$ : la conclusion est fausse. Teste chaque ligne avec $p = ${b}$ et $q = 1$.`, indice2: r`« Si $n$ divise $p^2$, alors $n$ divise $p$ » est vrai pour $n$ premier. Et ici ?`, pourquoi: r`$${b * b}$ divise $${b}^2$, mais ne divise pas $${b}$. Ce lemme demande que $n$ soit premier (ou sans facteur carré).`, correction: r`$\sqrt{${b * b}} = ${b}$ est un entier. La preuve ne marche que si aucun carré plus grand que $1$ ne divise $n$.`
+      }),
+      () => ({
+        intro: r`Soit $A = \left\{${a} - \dfrac{1}{n} \mid n \in \mathbb{N}^*\right\}$.`, lignes: [r`Pour tout $n \in \mathbb{N}^*$, $${a} - \dfrac{1}{n} < ${a}$.`, r`Donc $${a}$ majore $A$.`, r`Comme l'inégalité est stricte, $\sup A < ${a}$.`], fausse: 3,
+        indice: r`Calcule quelques éléments de $A$, par exemple pour $n = 1000$.`, indice2: r`Un nombre plus petit que $${a}$ peut-il majorer $A$ ?`, pourquoi: r`Une inégalité stricte devient large quand on passe à la borne supérieure.`, correction: r`La suite $${a} - \dfrac{1}{n}$ est dans $A$ et tend vers $${a}$, qui majore $A$. Donc $\sup A = ${a}$, et $A$ n'a pas de maximum.`
+      }),
+      () => ({
+        intro: r`Soit $x$ un réel. On veut calculer $\lfloor ${b}x \rfloor$ en fonction de $m = \lfloor x \rfloor$.`, lignes: [r`Par définition, $m \le x < m + 1$.`, r`En multipliant par $${b} > 0$ : $${b}m \le ${b}x < ${b}m + ${b}$.`, r`$${b}m$ est un entier inférieur ou égal à $${b}x$, donc $\lfloor ${b}x \rfloor = ${b}m$.`], fausse: 3,
+        indice: r`Teste avec $x = 0{,}9$.`, indice2: r`Pour conclure, il faudrait aussi $${b}x < ${b}m + 1$.`, pourquoi: r`On a seulement $${b}x < ${b}m + ${b}$ : la partie entière peut valoir $${b}m$, …, jusqu'à $${b}m + ${b - 1}$.`, correction: r`On obtient seulement $${b}m \le \lfloor ${b}x \rfloor \le ${b}m + ${b - 1}$. Pour $x = 0{,}9$, $m = 0$ mais $\lfloor ${nb(0.9 * b)} \rfloor = ${Math.floor(0.9 * b)}$.`
+      }),
+      () => (({ a, b }) => ({
+        intro: r`On sait que $|x| \le ${a}$ et $|y| \ge ${b}$. On veut majorer $|x - y|$.`, lignes: [r`$|x - y| \le |x| + |y|$.`, r`$|x| \le ${a}$, donc $|x - y| \le ${a} + |y|$.`, r`$|y| \ge ${b}$, donc $|x - y| \le ${a + b}$.`], fausse: 3,
+        indice: r`Essaie avec $x = 0$ et une très grande valeur de $y$.`, indice2: r`Une minoration de $|y|$ permet-elle de majorer ${a} + |y| ?`.replace(`${a} + |y|`, `$${a} + |y|$`), pourquoi: r`$|y| \ge ${b}$ est une **minoration** : elle ne donne aucun majorant de $${a} + |y|$. Pour $x = 0$ et $y = ${100}$, $|x - y| = 100$.`, correction: r`Avec ces hypothèses, on ne peut pas majorer $|x - y|$. On peut seulement le minorer : $|x - y| \ge |y| - |x| \ge ${b} - ${a} = ${b - a}$.`
+      }))({ a, b: a + b }),
+      () => ({
+        intro: r`Soit $x$ un réel tel que $0 \le x$. On suppose que, pour tout $n \in \mathbb{N}^*$, $x \le \dfrac{${a}}{n}$.`, lignes: [r`Supposons $x > 0$.`, r`D'après la propriété d'Archimède, il existe $n \in \mathbb{N}^*$ tel que $nx > ${a}$.`, r`On divise par $n > 0$ : $x < \dfrac{${a}}{n}$.`, r`C'est une contradiction, donc $x = 0$.`], fausse: 3,
+        indice: r`Relis le sens de l'inégalité obtenue à la division.`, indice2: r`Diviser par un nombre strictement positif ne change pas le sens d'une inégalité.`, pourquoi: r`$nx > ${a}$ et $n > 0$ donnent $x > \dfrac{${a}}{n}$, et non $x < \dfrac{${a}}{n}$. D'ailleurs, la ligne écrite ne contredirait rien.`, correction: r`On obtient $x > \dfrac{${a}}{n}$, ce qui contredit l'hypothèse $x \le \dfrac{${a}}{n}$. Donc $x = 0$.`
+      })
+    ])()));
+  };
+const ordreREL = () => pick([
+    () => G._orderQuestion({
+      titre: 'Ordonner une preuve : propriété d\'Archimède', sujet: r`On veut démontrer que, pour tout réel $x$, il existe un entier naturel $n$ tel que $n > x$.`,
+      etapes: [r`Par l'absurde, on suppose qu'aucun entier naturel ne dépasse $x$ : $x$ est donc un majorant de $\mathbb{N}$.`, r`L'ensemble $\mathbb{N}$ est alors non vide et majoré : il a une borne supérieure $s$.`, r`Comme $s$ est le plus petit des majorants, $s - 1$ n'est pas un majorant : il existe $n \in \mathbb{N}$ tel que $n > s - 1$.`, r`On en déduit $n + 1 > s$, avec $n + 1 \in \mathbb{N}$.`, r`Un élément de $\mathbb{N}$ dépasse sa borne supérieure : c'est une contradiction.`],
+      retenir: r`Tout repose sur la propriété de la borne supérieure, appliquée à $\mathbb{N}$.`
+    }),
+    () => G._orderQuestion({
+      titre: 'Ordonner une preuve : densité des rationnels', sujet: r`Soient $a < b$ deux réels. On veut démontrer qu'il existe un rationnel strictement compris entre $a$ et $b$.`,
+      etapes: [r`Comme $b - a > 0$, la propriété d'Archimède donne $q \in \mathbb{N}^*$ tel que $q(b - a) > 1$.`, r`Avec cet entier $q$, on pose $p = \lfloor qa \rfloor + 1$.`, r`Par définition de la partie entière, on a alors $qa < p \le qa + 1$.`, r`Le choix de $q$ donne $qa + 1 < qb$. On obtient donc $qa < p < qb$.`, r`On divise ce dernier encadrement par $q > 0$ : $a < \dfrac{p}{q} < b$.`],
+      retenir: r`On choisit d'abord un pas $\frac{1}{q}$ plus petit que $b - a$, puis le premier multiple de ce pas après $a$.`
+    }),
+    () => G._orderQuestion({
+      titre: 'Ordonner une preuve : seconde inégalité triangulaire', sujet: r`Soient $x$ et $y$ deux réels. On veut démontrer que $\big||x| - |y|\big| \le |x - y|$, à partir de $|a + b| \le |a| + |b|$.`,
+      etapes: [r`On écrit $x = (x - y) + y$.`, r`On applique la première inégalité à cette somme : $|x| \le |x - y| + |y|$.`, r`On soustrait $|y|$ : $|x| - |y| \le |x - y|$.`, r`En échangeant $x$ et $y$ dans ce résultat, on obtient aussi $|y| - |x| \le |y - x| = |x - y|$.`, r`Le nombre $\big||x| - |y|\big|$ est l'un des deux nombres $|x| - |y|$ et $|y| - |x|$ : dans les deux cas, il est au plus $|x - y|$.`],
+      retenir: r`L'idée est d'écrire $x = (x - y) + y$ : on ajoute et on retranche le même nombre.`
+    }),
+    () => G._orderQuestion({
+      titre: 'Ordonner une preuve : unicité de la partie entière', sujet: r`Soit $x$ un réel. On veut démontrer qu'il existe **au plus** un entier $n$ tel que $n \le x < n + 1$.`,
+      etapes: [r`Soient $n$ et $m$ deux entiers tels que $n \le x < n + 1$ et $m \le x < m + 1$.`, r`On extrait de ces encadrements $n \le x$ et $x < m + 1$, donc $n < m + 1$, c'est-à-dire $n - m < 1$.`, r`En échangeant les rôles de $n$ et de $m$, on obtient de même $m - n < 1$.`, r`Ces deux inégalités donnent $-1 < n - m < 1$.`, r`Or $n - m$ est un entier : le seul entier de cet intervalle est $0$, donc $n = m$.`],
+      retenir: r`Pour prouver une unicité, on prend deux solutions et on montre qu'elles sont égales.`
+    })
+  ])();
+const groupeREL = () => {
+    const d1 = rnd(2, 9), d2 = rnd(2, 9), a = red(rnd(1, 12), d1), b = red(rnd(1, 12), d2), m = a[1] * b[1] / pgcd(a[1], b[1]), A = a[0] * m / a[1], B = b[0] * m / b[1], g = pgcd(A, B);
+    if (a[1] === 1 && b[1] === 1 || A === B) return groupeREL();
+    return exo({
+      title: 'Générateur d\'un sous-groupe de R', skill: 'Trouver le générateur d\'un sous-groupe de la forme aZ',
+      statement: r`Soit $G = \left\{${fr(...a)}u + ${fr(...b)}v \mid u, v \in \mathbb{Z}\right\}$ (forme $a\mathbb{Z} + b\mathbb{Z}$). C'est un sous-groupe de $(\mathbb{R}, +)$, égal à $c\mathbb{Z}$ avec $c > 0$.
+
+**Combien vaut $c$ ?**
+
+*Donner un entier ou une fraction irréductible.*`.replace(/\\\{1([uv])|\+ 1([uv])/g, (s) => s.replace('1', '')),
+      answer: ft(g, m), placeholder: 'Ex. : 1/6',
+      hint1: r`Écris les deux nombres avec le même dénominateur.`, hint2: r`$G$ devient $\dfrac{1}{${m}}(${A}\mathbb{Z} + ${B}\mathbb{Z})$. D'après le théorème de Bézout, $${A}\mathbb{Z} + ${B}\mathbb{Z}$ est l'ensemble des multiples du PGCD.`,
+      solution: r`$${fr(...a)} = \dfrac{${A}}{${m}}$ et $${fr(...b)} = \dfrac{${B}}{${m}}$. Donc $G = \dfrac{1}{${m}}(${A}\mathbb{Z} + ${B}\mathbb{Z})$.
+
+Le PGCD de $${A}$ et $${B}$ est $${g}$. D'après le théorème de Bézout, $${g}$ s'écrit $${A}u + ${B}v$ avec $u, v \in \mathbb{Z}$, et tout élément de $${A}\mathbb{Z} + ${B}\mathbb{Z}$ est un multiple de $${g}$. Donc $${A}\mathbb{Z} + ${B}\mathbb{Z} = ${g === 1 ? '' : g}\mathbb{Z}$.
+
+Ainsi $G = c\mathbb{Z}$ avec $c = ${fr(g, m)}$ : c'est le plus petit élément strictement positif de $G$.`
+    });
+  };
+const sommeREL = () => {
+    const m = rnd(3, 7), s = rnd(0, 2 * m), n = m * m + s; let v = 0; for (let k = 1; k <= n; k++) v += Math.floor(Math.sqrt(k));
+    const blocs = Array.from({ length: m - 1 }, (_, i) => `${i + 1} \\times ${2 * (i + 1) + 1}`).join(' + ');
+    return exo({
+      title: 'Somme de parties entières de racines', skill: 'Regrouper les termes d\'une somme de parties entières',
+      statement: r`**Calculer $S = \displaystyle\sum_{k=1}^{${n}} \left\lfloor \sqrt{k} \right\rfloor$.**
+
+*Donner un entier.*`,
+      answer: String(v), placeholder: 'Un entier',
+      hint1: r`Pour quels entiers $k$ a-t-on $\lfloor \sqrt{k} \rfloor = 1$ ? et $\lfloor \sqrt{k} \rfloor = 2$ ?`, hint2: r`$\lfloor \sqrt{k} \rfloor = j \iff j^2 \le k < (j + 1)^2$ : il y a $2j + 1$ entiers de ce type. Le dernier groupe peut être incomplet.`,
+      solution: r`$\lfloor \sqrt{k} \rfloor = j \iff j \le \sqrt{k} < j + 1 \iff j^2 \le k \le (j + 1)^2 - 1$. Il y a donc $2j + 1$ termes égaux à $j$.
+
+$${m}^2 = ${m * m} \le ${n} < ${(m + 1) ** 2}$ : les groupes $j = 1$ à $j = ${m - 1}$ sont complets, et le groupe $j = ${m}$ contient les entiers de $${m * m}$ à $${n}$, soit $${s + 1}$ terme${s ? 's' : ''}.
+
+$S = ${blocs} + ${m} \times ${s + 1} = ${v}$.`
+    });
+  };
+const xplancherREL = () => {
+    const n = rnd(2, 9), k = n * n + rnd(1, n - 1), neg = rnd(0, 1);
+    return exo({
+      title: 'Produit d\'un réel et de sa partie entière', skill: 'Résoudre une équation en raisonnant sur la partie entière',
+      statement: r`On cherche le réel $x > 0$ tel que $x \times \lfloor x \rfloor = ${k}$.
+
+**Combien vaut $x$ ?**
+
+*Donner une fraction irréductible.*`,
+      answer: ft(k, n), placeholder: 'Ex. : 7/2',
+      hint1: r`Pose $n = \lfloor x \rfloor$ et encadre $x \times n$ entre deux expressions de $n$.`, hint2: r`$n \le x < n + 1$ donne $n^2 \le ${k} < n(n + 1)$. Quels entiers $n$ conviennent ?`,
+      solution: r`On pose $n = \lfloor x \rfloor$. Comme $x > 0$ et $x \times n = ${k} > 0$, on a $n \ge 1$.
+
+$n \le x < n + 1$ donne, en multipliant par $n$ : $n^2 \le ${k} < n^2 + n$. Pour $n \le ${n - 1}$, $n^2 + n \le ${n * n - n} < ${k}$ ; pour $n \ge ${n + 1}$, $n^2 \ge ${(n + 1) ** 2} > ${k}$. Donc $n = ${n}$, et $${n * n} \le ${k} < ${n * n + n}$ est bien vrai.
+
+Alors $x = \dfrac{${k}}{${n}}$${pgcd(k, n) > 1 ? ` $= ${fr(k, n)}$` : ''}. **Contrôle.** $\left\lfloor ${fr(k, n)} \right\rfloor = ${n}$.`
+    });
+  };
+const parallelREL = () => {
+    const p = pick([2, 3, 5, 7]), a = rnd(1, 9), b = rnd(1, 6), u = rnd(-4, 5), v = rnd(-3, 3, [0]);
+    const c = a * u + v, d = b * u;
+    if (!u || !c) return parallelREL();
+    const R = r`\sqrt{${p}}`, coef = (x) => (Math.abs(x) === 1 ? '' : Math.abs(x));
+    return exo({
+      title: 'Égalité entre rationnels et irrationnels', skill: 'Identifier les coefficients d\'un irrationnel',
+      statement: r`$x$ et $y$ sont deux **rationnels** tels que $(${a} + ${coef(b)}${R})x + y = ${c} ${d < 0 ? '-' : '+'} ${coef(d)}${R}$. On rappelle que $${R}$ est irrationnel.
+
+**Donner le couple $(x, y)$.**
+
+*Écrire $(x ; y)$.*`,
+      answer: `(${u} ; ${v})`, placeholder: '(x ; y)',
+      hint1: r`Regroupe d'un côté les termes qui contiennent $${R}$.`, hint2: r`Si $\alpha + \beta${R} = 0$ avec $\alpha$ et $\beta$ rationnels, alors $\beta = 0$ : sinon $${R} = -\dfrac{\alpha}{\beta}$ serait rationnel.`,
+      solution: r`On regroupe : $(${lin([[a, 'x'], [1, 'y'], [-c, '']])}) + (${lin([[b, 'x'], [-d, '']])})${R} = 0$. Les deux parenthèses sont rationnelles.
+
+Si $${lin([[b, 'x'], [-d, '']])} \neq 0$, on pourrait isoler $${R}$, qui serait rationnel : c'est absurde. Donc $${lin([[b, 'x'], [-d, '']])} = 0$ et $x = ${u}$.
+
+Il reste $${lin([[a, 'x'], [1, 'y'], [-c, '']])} = 0$, donc $y = ${c} - ${par(a * u)} = ${v}$.`
+    });
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+'complement_L1-REL'(tier) {
+      return tire(tier, {
+        1: [absREL, planchersREL, topoREL, jugerREL],
+        2: [majorREL, denseREL, topoREL, ratREL, eqplancherREL, ordreREL, jugerREL],
+        3: [erreurREL, eqplancherREL, ratREL, parallelREL, ordreREL, jugerREL],
+        4: [groupeREL, sommeREL, xplancherREL, parallelREL, ordreREL]
+      });
+    }
+});
+const qa = (x, y) => red(x[0] * y[1] + y[0] * x[1], x[1] * y[1]), qm = (x, y) => red(x[0] * y[0], x[1] * y[1]);
+const D = r`\displaystyle\int`;
+const borne = (b) => (b === 1 ? r`{\,1}` : `{${b}}`);
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["L1-REL"] = "61e747";

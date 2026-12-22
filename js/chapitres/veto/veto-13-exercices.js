@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/vetoGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/vetoGenerators.js, js/complementsVeto.js, js/complementsVetoB.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 gen_capes_14(t) {
     if (this._cp_static()) return null;
@@ -342,7 +342,7 @@ _x2S1cls() {
       this._xd(m, 2),
       'Chaque classe est représentée par son centre.',
       `Le centre de $[${a0} ; ${a0 + h}[$ est $${this.dec(a0 + h / 2)}$ ; l'effectif total est $${N}$.`,
-      `$\\bar{x} = \\dfrac{${cen.map((c, i) => `${eff[i]} \\times ${this.dec(c)}`).join(' + ')}}{${N}} = \\dfrac{${this.dec(S)}}{${N}} ${exact ? '=' : '\\approx'} ${this.dec(m, 2)}$.`,
+      `On multiplie chaque centre par son effectif, puis on additionne.${this._xtab(['Centre', 'Effectif', 'Produit'], cen.map((c, i) => [`$${this.dec(c)}$`, `$${eff[i]}$`, `$${this.dec(c * eff[i])}$`]).concat([['Total', `$${N}$`, `$${this.dec(S)}$`]]))}$\\bar{x} = \\dfrac{${this.dec(S)}}{${N}} ${exact ? '=' : '\\approx'} ${this.dec(m, 2)}$.`,
       { instruction: exact ? 'Saisir la moyenne (entier ou décimal).' : 'Saisir la valeur arrondie au centième, par exemple 12,35.' });
   },
 _x2S1add() {
@@ -381,7 +381,7 @@ _x2S1var(tier) {
         ? 'Calcule d\'abord la moyenne $\\bar{x}$, puis la variance $V$ : l\'écart type est sa racine carrée.'
         : 'Calcule d\'abord la moyenne $\\bar{x}$, puis le carré de l\'écart de chaque valeur à $\\bar{x}$.',
       '$V$ est la moyenne des carrés des écarts à la moyenne, et $\\sigma = \\sqrt{V}$.',
-      `$\\bar{x} = \\dfrac{${S}}{${n}} = ${this.dec(m, 4)}$. $V = \\dfrac{${vals.map((x) => `(${x} - ${this.dec(m, 4)})^2`).join(' + ')}}{${n}} ${vEx ? '=' : '\\approx'} ${this.dec(V, 4)}$.${askSd ? ` Donc $\\sigma = \\sqrt{V} \\approx ${this.dec(sd, 2)}$.` : ''}`,
+      `**Moyenne.** $\\bar{x} = \\dfrac{${S}}{${n}} ${this.isDecimal(m, 4) ? '=' : '\\approx'} ${this.dec(m, 4)}$.\n\n**Carrés des écarts à la moyenne.**${this._xtab(['Valeur $x$', '$(x - \\bar{x})^2$'], vals.map((x) => [`$${x}$`, `$${this.isDecimal((x - m) ** 2, 4) ? '' : '\\approx '}${this.dec((x - m) ** 2, 4)}$`]))}**Variance.** $V$ est la moyenne de ces ${n} carrés : $V ${vEx ? '=' : '\\approx'} ${this.dec(V, 4)}$.${askSd ? ` Donc $\\sigma = \\sqrt{V} \\approx ${this.dec(sd, 2)}$.` : ''}`,
       { instruction: askSd ? 'Saisir la valeur arrondie au centième, par exemple 3,47.' : 'Saisir la valeur exacte (entier ou décimal).' });
   },
 _x2S1cm() {
@@ -900,7 +900,8 @@ Object.assign(DEDICATED, {
 'pass-01'(t, id) {
       const n = pick([5, 6, 8]);
       const m = pick([4, 5, 6, 10, 12]);
-      const half = Array.from({ length: n / 2 | 0 }, () => R(1, 4));
+      let half;
+      do { half = Array.from({ length: n / 2 | 0 }, () => R(1, 4)); } while (n === 6 && half.reduce((s, x) => s + x * x, 0) % 3);
       let devs = half.concat(half.map((x) => -x));
       if (n % 2) devs.push(0);
       devs = U.shuffleArray(devs);
@@ -953,7 +954,7 @@ Object.assign(DEDICATED, {
         `$${D(v, 4)}$`, [`$${D(v * n / (n - 1), 4)}$`, `$${D(Math.sqrt(v), 4)}$`, `$${D(v * n, 4)}$`],
         'Calculer chaque écart $x_i - \\bar x$, puis la moyenne de leurs carrés.',
         `Écarts : $${devs.join(' ; ')}$ ; somme des carrés : $${devs.reduce((s, d) => s + d * d, 0)}$.`,
-        `$V = \\dfrac{${devs.reduce((s, d) => s + d * d, 0)}}{${n}} = ${D(v, 4)}$ (jours$^2$). Attention : l'estimateur sans biais divise par $n - 1$.`, inp(v, 4));
+        `Écarts à la moyenne : $${devs.join(' ; ')}$. Leurs carrés : $${devs.map((d) => d * d).join(' ; ')}$, de somme $${devs.reduce((s, d) => s + d * d, 0)}$. Donc $V = \\dfrac{${devs.reduce((s, d) => s + d * d, 0)}}{${n}} = ${D(v, 4)}$ (en jours$^2$). Attention : pour estimer la variance d'une population, on divise par $n - 1$ et non par $n$.`, inp(v, 4));
     }
 });
 DEDICATED['pass-11'] = function (t, id) {
@@ -1073,7 +1074,9 @@ DEDICATED['pass-11'] = function (t, id) {
 const NB = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\\,');
 const distinct = (ans, list) => list.filter((v, i) => Number.isFinite(v) && Math.abs(v - ans) > 1e-9 && list.findIndex((w) => Math.abs(w - v) < 1e-9) === i);
 const THEMES = {};
-const LYC_EXCLUDE = {};
+const LYC_EXCLUDE = {
+'pass-01': /\.csv|athlètes|piste de ski|guichet|spectateurs|salariés|livreurs|livres|notes|la note|Quelle note|noté sur|élèves|machines|villes|colis|judo|sport|lycée|étiquette|pointure/
+};
 const LYC_ONLY = {};
 function lyceeDraw(chapterId, t, lycee) {
     const L = window.MathsLyceeGenerators, theme = L && THEMES[chapterId];
@@ -1141,8 +1144,28 @@ Object.assign(window.MathsGenerators, api);
 (function () {
 if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
 const U = window.MathsGenUtils;
+const R = (a, b) => U.randInt(a, b);
 const pick = (arr) => U.randChoice(arr);
-const DEDICATED = {};
+const rd = (x, d = 6) => U.round(x, d);
+const inp = (x, d = 6) => String(rd(x, d));
+const D = (x, d = 4) => U.dec(x, d);
+function Q(chapterId, tier, title, skill, statement, answer, distractors, h1, h2, sol, exact, instruction) {
+    const q = U.makeMcq(chapterId, tier, title, skill, statement, answer, distractors, h1, h2, sol);
+    if (exact === null) q.keepMcq = true;
+    else if (exact !== undefined) {
+      q.exactAnswer = exact;
+      if (instruction) q.exactInstruction = instruction;
+    }
+    return U.applyExactPolicy(q, tier);
+  }
+const DEDICATED = {
+'veto-13'(t, id) { return veto13Dedie(t, id); }
+};
+function remplacer(q, de, vers) {
+    ['statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { if (typeof q[k] === 'string') q[k] = q[k].replace(de, vers); });
+    ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map((o) => (typeof o === 'string' ? o.replace(de, vers) : o)); });
+    return q;
+  }
 const RETOUCHES = {};
 function sansChi(q) {
     const DET = '\\det(A - \\lambda I_2)';
@@ -1160,22 +1183,110 @@ function sansChi(q) {
       .replace(/polynôme caractéristique/g, `polynôme $${DET}$`));
     ['title', 'skill', 'statement', 'answer', 'hint1', 'hint2', 'solution'].forEach((k) => { q[k] = texte(q[k]); });
     ['options', 'choices'].forEach((k) => { if (Array.isArray(q[k])) q[k] = q[k].map(texte); });
+    remplacer(q, '(trace et déterminant)', `: ce sont les racines du polynôme $${DET}$`);
+    remplacer(q, /\\operatorname\{tr\}/g, '\\mathrm{Tr}');
+    ['hint1', 'hint2'].filter((k) => /\\mathrm\{Tr\}/.test(q[k])).slice(0, 1).forEach((k) => { q[k] += ' Ici, $\\mathrm{Tr}(A)$ désigne la somme des coefficients diagonaux de $A$.'; });
     if (!/\\det\(A - \\lambda I_2\)/.test(q.statement)) q.statement = `On rappelle que $\\lambda$ est valeur propre de $A$ si et seulement si $${DET} = 0$.\n` + q.statement;
     return q;
   }
 if (RETOUCHES['veto-09']) ['Polynôme caractéristique d\'une matrice 2x2', 'Polynôme caractéristique d\'une matrice 2×2', 'Valeurs propres d\'une matrice 2×2',
-    'Valeurs propres d\'une matrice 2x2', 'Valeurs propres et polynôme caractéristique 2x2', 'Spectre d\'un polynôme en A',
-    'Critère de diagonalisabilité', 'Trace d\'une puissance par diagonalisation'].forEach((t) => { RETOUCHES['veto-09'][t] = sansChi; });
+    'Valeurs propres d\'une matrice 2x2', 'Spectre d\'un polynôme en A',
+    'Critère de diagonalisabilité'].forEach((t) => { RETOUCHES['veto-09'][t] = sansChi; });
+function veto13Dedie(t, id) {
+    if (t === 4 && Math.random() < 0.5) return Math.random() < 0.5 ? veto13Allometrie(t, id) : veto13Exponentiel(t, id);
+    const [grandeur, base, L] = pick([['la masse (en g) de poussins', 30, 4], ['la longueur (en cm) de truites', 20, 5], ['la masse (en kg) de chèvres', 40, 10], ['la durée (en min) de consultations', 10, 5], ['la taille (en mm) de graines', 2, 2]]);
+    const QUANT = { 1: [['la médiane', 0.5]], 2: [['la médiane', 0.5], ['le premier quartile $Q_1$', 0.25], ['le troisième quartile $Q_3$', 0.75]], 3: [['le premier décile $D_1$', 0.1], ['le neuvième décile $D_9$', 0.9], ['le premier quartile $Q_1$', 0.25], ['le troisième quartile $Q_3$', 0.75]] };
+    const inverse = t === 3 && Math.random() < 0.35;
+    const [nom, p] = pick(QUANT[Math.min(t, 3)]);
+    let f, F, k, x;
+    for (;;) {
+      f = Array.from({ length: 4 }, () => R(2, 9));
+      if (f.reduce((s, v) => s + v, 0) !== 20) continue;
+      F = f.reduce((l, v) => l.concat(l[l.length - 1] + v), [0]).map((v) => rd(v / 20, 4));
+      k = F.findIndex((v, i) => i < 4 && v < p && F[i + 1] > p);
+      if (k < 0) continue;
+      x = rd(base + L * k + (p - F[k]) / (F[k + 1] - F[k]) * L, 6);
+      if (Math.abs(x * 10 - Math.round(x * 10)) < 1e-6) break;
+    }
+    const n = pick([20, 40, 60, 100, 200]), b = [0, 1, 2, 3, 4].map((i) => base + L * i);
+    const tab = `\n\n| Classe | ${f.map((_, i) => `$[${b[i]} ; ${b[i + 1]}[$`).join(' | ')} |\n| --- | --- | --- | --- | --- |\n| Effectif | ${f.map((v) => `$${v * n / 20}$`).join(' | ')} |\n\n`;
+    const cumul = `Fréquences cumulées aux bornes $${b.join('$, $')}$ : $${F.map((v) => D(v)).join('$ ; $')}$.`;
+    if (inverse) {
+      const i = R(0, 3), j = pick([1, 2, 3, 4].map((z) => z / (L === 2 ? 4 : 5))), v = rd(b[i] + j * L, 4), y = rd(F[i] + j * (F[i + 1] - F[i]), 4), pc = rd(100 * y, 4);
+      return Q(id, t, 'Part de la population sous une valeur donnée', 'Interpoler dans le polygone des fréquences cumulées',
+        `On a relevé ${grandeur} sur un échantillon de $${n}$ :${tab}En utilisant le polygone des fréquences cumulées, donner le pourcentage de valeurs inférieures à $${D(v)}$.`,
+        `$${D(pc)}\\,\\%$`, [rd(100 * F[i], 4), rd(100 * F[i + 1], 4), rd(100 - pc, 4), rd(pc / 2, 4)].filter((z) => Math.abs(z - pc) > 1e-6).map((z) => `$${D(z)}\\,\\%$`),
+        `Calcule les fréquences cumulées, puis repère la classe qui contient $${D(v)}$.`,
+        `Dans la classe $[${b[i]} ; ${b[i + 1]}[$, la fréquence cumulée passe de $${D(F[i])}$ à $${D(F[i + 1])}$ le long d'un segment.`,
+        `${cumul} $${D(v)}$ est dans la classe $[${b[i]} ; ${b[i + 1]}[$. Par interpolation : $${D(F[i])} + \\dfrac{${D(v)} - ${b[i]}}{${L}} \\times ${D(rd(F[i + 1] - F[i], 4))} = ${D(y)}$, soit $${D(pc)}\\,\\%$.`, inp(pc, 4), 'Saisir le pourcentage sans le signe %.');
+    }
+    return Q(id, t, p === 0.5 ? 'Médiane de données en classes' : p === 0.25 || p === 0.75 ? 'Quartile de données en classes' : 'Décile de données en classes', 'Calculer un quantile avec le polygone des fréquences cumulées',
+      `On a relevé ${grandeur} sur un échantillon de $${n}$ :${tab}Calculer ${nom} à l'aide du polygone des fréquences cumulées.`,
+      `$${D(x)}$`, [rd((b[k] + b[k + 1]) / 2), b[k], b[k + 1], rd(b[k] + p * L)].filter((z) => Math.abs(z - x) > 1e-6).map((z) => `$${D(z)}$`),
+      `Calcule les fréquences cumulées et repère la classe où elles franchissent $${D(p)}$.`,
+      `Dans la classe $[${b[k]} ; ${b[k + 1]}[$, la fréquence cumulée passe de $${D(F[k])}$ à $${D(F[k + 1])}$ : interpole le long du segment.`,
+      `${cumul} La valeur $${D(p)}$ est franchie dans la classe $[${b[k]} ; ${b[k + 1]}[$. Par proportionnalité le long du segment : $${b[k]} + \\dfrac{${D(p)} - ${D(F[k])}}{${D(F[k + 1])} - ${D(F[k])}} \\times ${L} = ${D(x)}$.`, inp(x, 4));
+  }
+function veto13Allometrie(t, id) {
+    const [a, num, den, bases] = pick([[0.75, 3, 4, [16, 81]], [0.5, 1, 2, [4, 9, 16, 25, 100]], [0.25, 1, 4, [16, 81]], [1.5, 3, 2, [4, 9, 16]]]);
+    const c = pick(bases), rac = Math.round(c ** (1 / den)), v = rac ** num, b = pick([0.8, 1.2, 2.1, 3.4]);
+    return Q(id, t, 'Relation d\'allométrie', 'Exploiter un ajustement de $\\ln y$ en fonction de $\\ln x$',
+      `Chez plusieurs espèces, on relève la masse $x$ et une grandeur physiologique $y$. L'ajustement affine de $\\ln y$ en fonction de $\\ln x$ donne $\\ln y = ${D(a)}\\ln x + ${D(b)}$. D'après ce modèle, par combien $y$ est-il multiplié quand la masse est multipliée par $${c}$ ?`,
+      `$${v}$`, [D(a * c), String(c), String(rac), String(v * 2)].filter((x) => x !== String(v)).map((x) => `$${x}$`),
+      'Applique l\'exponentielle pour exprimer $y$ en fonction de $x$.',
+      `On obtient $y = e^{${D(b)}}x^{${D(a)}}$ : remplace $x$ par $${c}x$.`,
+      `$y = e^{${D(b)}}x^{${D(a)}}$. Si $x$ est multiplié par $${c}$, alors $y$ est multiplié par $${c}^{${D(a)}} = ${num === 1 ? '' : '\\left('}${c}^{1/${den}}${num === 1 ? '' : `\\right)^{${num}}`} = ${num === 1 ? v : `${rac}^{${num}} = ${v}`}$.`, String(v));
+  }
+function veto13Exponentiel(t, id) {
+    const T = R(2, 6), N0 = pick([20, 50, 100, 200, 500]), m = R(2, 4), croit = Math.random() < 0.6;
+    const val = croit ? N0 * 2 ** m : N0 / 2 ** m;
+    const E = (x) => (x >= 10000 ? D(x).replace(/^\d+/, (d) => d.replace(/\B(?=(\d{3})+$)/g, '\\,')) : D(x));
+    return Q(id, t, 'Ajustement exponentiel', 'Revenir à la variable de départ après un ajustement de $\\ln N$',
+      `On suit ${croit ? 'l\'effectif $N$ d\'une culture de bactéries (en milliers)' : 'la quantité $N$ d\'un médicament dans le sang (en mg)'} en fonction du temps $t$ (en heures). La droite des moindres carrés de $z = \\ln N$ en $t$ a pour équation $z = ${croit ? '' : '-'}\\dfrac{\\ln 2}{${T}}\\,t + \\ln ${N0}$. Quelle valeur de $N$ ce modèle donne-t-il pour $t = ${T * m}$ ?`,
+      `$${E(val)}$`, [croit ? N0 / 2 ** m : N0 * 2 ** m, croit ? N0 * 2 * m : N0 / (2 * m), croit ? N0 * 2 ** (m + 1) : N0 / 2 ** (m + 1), croit ? N0 + 2 ** m : N0 - 2 ** m].filter((x) => x > 0 && Math.abs(x - val) > 1e-9).map((x) => `$${E(rd(x, 3))}$`),
+      'Écris $N = e^{z}$ et utilise les règles de calcul de l\'exponentielle.',
+      `$N = ${N0} \\times 2^{${croit ? '' : '-'}t/${T}}$ : ${croit ? 'l\'effectif est multiplié' : 'la quantité est divisée'} par $2$ toutes les $${T}$ heures.`,
+      `$N = e^{z} = e^{\\ln ${N0}} \\times e^{${croit ? '' : '-'}(\\ln 2)t/${T}} = ${N0} \\times 2^{${croit ? '' : '-'}t/${T}}$. Pour $t = ${T * m}$ : $N = ${N0} \\times 2^{${croit ? '' : '-'}${m}} = ${E(val)}$.`, inp(val, 5));
+  }
 const REMPLACES = {};
 const SOURCES = {
 'veto-13': { sup: ['capes-14'], lyc: ['2S1'], sante: ['pass-11', 'pass-01'] }
 };
 const EXCLUDED = {};
 const AUTORISES = {};
+const TITRES = {
+    'Valeurs propres d\'une matrice 2x2': 'Valeurs propres d\'une matrice 2×2',
+    'Valeur propre associée à un vecteur': 'Valeur propre associée à un vecteur propre',
+    'Dimension d\'un sous-espace de polynômes $\\mathbb{R}_n[X]$': 'Dimension d\'un sous-espace de polynômes',
+    'Application de dérivation concrète sur $\\mathbb{R}_2[X]$': 'Application de dérivation sur $\\mathbb{R}_2[X]$',
+    'Calcul concret de l\'image d\'un vecteur par une application linéaire': 'Image d\'un vecteur par une application linéaire',
+    'Détection concrète de non-linéarité': 'Reconnaître une application non linéaire',
+    'Théorème du rang appliqué à un exemple concret': 'Théorème du rang sur un exemple',
+    'Inverse d\'une matrice triangulaire unipotente 3x3': 'Inverse d\'une matrice triangulaire de diagonale 1',
+    'Puissance n-ième d\'une matrice triangulaire unipotente': 'Puissance n-ième d\'une matrice triangulaire',
+    'Théorème du cardinal : Famille de 4 vecteurs dans $\\mathbb{R}^3$': 'Famille de quatre vecteurs dans $\\mathbb{R}^3$'
+  };
+function harmoniser(q) {
+    q.title = (TITRES[q.title] || q.title).replace(/^Polynôme \$\\det\(A - \\lambda I_2\)\$ d'une matrice 2x2$/, 'Polynôme $\\det(A - \\lambda I_2)$ d\'une matrice 2×2')
+      .replace(/\b([23])x([23])\b/g, '$1×$2')
+      .replace(/^Caractérisation d'un SEV : (.)/, (m, c) => `Sous-espace vectoriel ou non : ${c.toLowerCase()}`);
+    remplacer(q, /\{\}\^t\s?([A-Z])(?![A-Za-z])/g, '$1^{T}');
+    remplacer(q, /(^|[^A-Za-zÀ-ÿ$\\{])(DOIT|TOUJOURS|JAMAIS|PAS|FINIE|FINI|UNIQUEMENT)(?![A-Za-zÀ-ÿ])/g, (m, a, w) => a + w.toLowerCase());
+    remplacer(q, ' stricte (nilpotente)', ', de diagonale nulle');
+    remplacer(q, ', d\'où la nilpotence', '');
+    remplacer(q, /la matrice est nilpotente d'indice \d+ et triangulaire supérieure stricte/, 'la matrice est triangulaire supérieure, de diagonale nulle');
+    remplacer(q, 'le noyau de la forme linéaire', 'le noyau de l\'application linéaire');
+    remplacer(q, ' (point d\'inflexion)', '');
+    if (typeof q.skill === 'string') q.skill = q.skill.replace('avec matrice nilpotente', 'où une puissance de $N$ est nulle').replace('Décomposer en éléments simples', 'Écrire le terme général comme une différence');
+    if (typeof q.solution === 'string') q.solution = q.solution.replace(/ Attention : (?:pour estimer la variance d'une population, on divise par \$n - 1\$ et non par \$n\$|l'estimateur sans biais divise par \$n - 1\$)\./, '');
+    return q;
+  }
 const AUTORISES_SET = {};
 Object.keys(AUTORISES).forEach((c) => { AUTORISES_SET[c] = new Set(AUTORISES[c]); });
 const DEDICATED_TIERS = {};
-const DED_WEIGHT = {};
+const DED_WEIGHT = {
+'veto-13': 1
+};
 const STATIC_SHARE = { 1: 0.15, 2: 0.2, 3: 0.35, 4: 0.5 };
 const api = {
     VETO_SOURCES: Object.assign({}, window.MathsGenerators.VETO_SOURCES, SOURCES),
@@ -1223,6 +1334,7 @@ const api = {
       if (!q) return null;
       const retouche = kind !== 'ded' && RETOUCHES[chapterId] && RETOUCHES[chapterId][q.title];
       if (retouche) q = retouche(q);
+      harmoniser(q);
       q.chapterId = chapterId;
       q.tier = t;
       q.id = `${chapterId}-${kind}-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
@@ -1236,4 +1348,328 @@ Object.keys(SOURCES).forEach((id) => {
   });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["veto-13"] = "9d702e";
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const r = String.raw;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const tire = (tier, familles) => (familles[tier] ? bornes(pick(familles[tier])(tier)) : null);
+const borne1 = (s) => (typeof s === 'string' ? s.replace(/(_(?:\{[^{}]*\}|\w))\^(?:\{1\}|1(?!\d))/g, '$1^{{1}}').replace(/\bC\^1\b/g, 'C^{{1}}') : s);
+const bornes = (q) => {
+    for (const k of ['statement', 'solution', 'hint1', 'hint2']) q[k] = borne1(q[k]);
+    if (q.options) q.options = q.options.map(borne1);
+    return q;
+  };
+const fr = (n, d) => G.formatFraction(n, d).replace('\\frac', '\\dfrac');
+const qa = (n, d) => G.fracAnswer(n, d);
+const nb = (v) => { const x = G.roundNum(v, 8); return Number.isInteger(x) ? G.formatThousands(x) : G.formatDecimal(x); };
+const txt = (x) => G.formatDecimal(G.roundNum(x, 8), { text: true });
+const par = (x) => (x < 0 ? `(${nb(x)})` : nb(x));
+const pm = (x) => (x < 0 ? `- ${nb(-x)}` : `+ ${nb(x)}`);
+const suite = (n, f = (i) => i) => [...Array(n).keys()].map(f);
+const total = (l) => G.roundNum(l.reduce((s, x) => s + x, 0), 8);
+const IRR = '\n\n*Écrire un entier ou une fraction irréductible, par exemple 3/4.*';
+const DEC = '\n\n*Écrire un nombre décimal, par exemple 0,25.*';
+const COUPLE = '\n\n*Écrire un couple, par exemple (3 ; -2).*';
+const code = (lignes) => '\n\n```python\n' + lignes.join('\n') + '\n```\n\n';
+const juger = (o) => {
+    const k = rnd(1, 3), carte = (v) => ([t, p]) => ({ t, v, p });
+    return G._multiQuestion({
+      titre: o.titre, competence: o.competence, sujet: o.sujet, indice: o.indice, indice2: o.indice2,
+      propositions: G.shuffle(o.vrais).slice(0, k).map(carte(true)).concat(G.shuffle(o.faux).slice(0, 4 - k).map(carte(false)))
+    });
+  };
+const preuve = (o) => G._orderQuestion(Object.assign({}, o, { titre: 'Ordonner une preuve : ' + o.titre }));
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--danger, #dc2626)';
+const R2 = (v) => Math.round(v * 100) / 100;
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${R2(w)} ${R2(h)}" width="${R2(w)}" height="${R2(h)}" style="width:100%; max-width:${R2(w)}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R2(x)}" y="${R2(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R2(x1)}" y1="${R2(y1)}" x2="${R2(x2)}" y2="${R2(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const dot = (x, y, c = INK, k = 4) => `<circle cx="${R2(x)}" cy="${R2(y)}" r="${k}" fill="${c}"/>`;
+const repere = (xmin, xmax, ymin, ymax, u = 34, v = u) => {
+    const X = (x) => 34 + (x - xmin) * u, Y = (y) => 16 + (ymax - y) * v, x0 = Math.min(Math.max(0, xmin), xmax), y0 = Math.min(Math.max(0, ymin), ymax);
+    let b = '';
+    for (let x = xmin; x <= xmax; x++) b += L(X(x), Y(ymin), X(x), Y(ymax), { c: SOFT, w: 0.5 }) + (x ? T(X(x), Y(y0) + 16, String(x).replace('-', '−'), { s: 12, w: 500, c: SOFT }) : '');
+    for (let y = ymin; y <= ymax; y++) b += L(X(xmin), Y(y), X(xmax), Y(y), { c: SOFT, w: 0.5 }) + (y ? T(X(x0) - 7, Y(y) + 4, String(y).replace('-', '−'), { s: 12, w: 500, c: SOFT, a: 'end' }) : '');
+    b += L(X(xmin), Y(y0), X(xmax), Y(y0), { w: 1.8 }) + L(X(x0), Y(ymin), X(x0), Y(ymax), { w: 1.8 });
+    return { X, Y, b, w: X(xmax) + 18, h: Y(ymin) + 26 };
+  };
+const liste13 = (l) => l.map(nb).join(r` \ ;\ `);
+const residu13 = () => {
+    const a = rnd(-15, 25, [0, 10, -10]) / 10, b = rnd(10, 90) / 10, x = rnd(2, 9), e = rnd(-12, 12, [0]) / 10, yc = G.roundNum(a * x + b, 6), y = G.roundNum(yc + e, 6), inv = Math.random() < 0.4;
+    if (yc < 1 || y < 0) return residu13();
+    const d = `y = ${nb(a)}x + ${nb(b)}`;
+    return exo({
+      title: 'Calculer un résidu', skill: 'Comparer une observation à la droite de régression',
+      statement: r`Pour des jeunes animaux, la droite des moindres carrés de la masse $y$ (en kg) en fonction de l'âge $x$ (en semaines) est $${d}$.
+
+${inv ? r`À $${x}$ semaines, un animal a un résidu de $${nb(e)}$ kg. **Quelle masse, en kg, a-t-on observée ?**` : r`À $${x}$ semaines, un animal pèse $${nb(y)}$ kg. **Calcule son résidu, en kg.**`}${DEC}`, answer: txt(inv ? y : e), placeholder: 'Un nombre décimal',
+      hint1: r`Calcule d'abord la masse donnée par la droite pour $x = ${x}$.`, hint2: r`Résidu : valeur observée moins valeur donnée par la droite. Il peut être négatif.`,
+      solution: r`La droite donne $${nb(a)} \times ${x} + ${nb(b)} = ${nb(yc)}$ kg.
+
+${inv ? r`Masse observée : $${nb(yc)} ${pm(e)} = ${nb(y)}$ kg.` : r`Résidu : $${nb(y)} - ${nb(yc)} = ${nb(e)}$ kg.`} Le point est ${e > 0 ? 'au-dessus' : 'au-dessous'} de la droite : l'animal est ${e > 0 ? 'plus lourd' : 'plus léger'} que ce que prévoit l'ajustement.`
+    });
+  };
+const ecartsNuls13 = () => {
+    const n = rnd(4, 6), e = suite(n - 1, () => rnd(-9, 9, [0])), d = -total(e), m = rnd(20, 60), v = Math.random() < 0.5; if (!d || Math.abs(d) > 15) return ecartsNuls13();
+    return exo({
+      title: 'Écarts à la moyenne', skill: 'Utiliser la somme nulle des écarts',
+      statement: r`Une série de $${n}$ masses, en kg, a pour moyenne $${m}$. Les écarts à la moyenne $x_i - \overline x$ des $${n - 1}$ premières valeurs sont : $${liste13(e)}$.
+
+**${v ? 'Quelle est la dernière valeur de la série ?' : 'Quel est l\'écart à la moyenne de la dernière valeur ?'}**`, answer: String(v ? m + d : d), placeholder: 'Un entier',
+      hint1: r`Que vaut la somme de tous les écarts à la moyenne ?`, hint2: r`$\sum(x_i - \overline x) = \sum x_i - n\overline x = 0$.`,
+      solution: r`La somme des écarts à la moyenne est toujours nulle, car $\sum x_i = n\overline x$.
+
+Les $${n - 1}$ premiers écarts ont pour somme $${-d}$ : le dernier est donc $${d}$.${v ? r` La valeur correspondante est $${m} ${pm(d)} = ${m + d}$ kg.` : ''}
+
+C'est pour cela que l'on mesure la dispersion avec les **carrés** des écarts : leur somme, elle, n'est pas nulle.`
+    });
+  };
+const nuage13 = (tier) => {
+    const n = tier === 1 ? 5 : 4; let x, y; do { x = G.shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, n).sort((a, b) => a - b); y = suite(n, () => rnd(0, 7)); } while (total(x) % n || total(y) % n || new Set(y).size < 3);
+    const mx = total(x) / n, my = total(y) / n, g = repere(0, 9, 0, 7, 34, 30), cov = total(x.map((a, i) => (a - mx) * (y[i] - my))) / n, un = tier === 1; if (!un && !cov) return nuage13(tier);
+    const fig = svg(g.w, g.h, `Nuage de ${n} points : ${x.map((a, i) => `(${a} ; ${y[i]})`).join(', ')}`, g.b + x.map((a, i) => dot(g.X(a), g.Y(y[i]), RED, 5.5)).join(''));
+    const t = x.map((a, i) => [a - mx, y[i] - my]).filter(([a, b]) => a * b);
+    return exo({
+      title: 'Lire un nuage de points', skill: 'Calculer à partir d\'un nuage',
+      statement: r`Chaque point du nuage représente un animal.${fig}${un ? r`**Donne les coordonnées $(\overline x ; \overline y)$ du point moyen.**${COUPLE}` : r`**Calcule la covariance $s_{xy}$.**${DEC}`}`, answer: un ? `(${mx} ; ${my})` : txt(cov), placeholder: un ? '(… ; …)' : 'Un nombre décimal',
+      hint1: r`Lis les coordonnées des $${n}$ points, de gauche à droite.`, hint2: un ? r`$\overline x$ est la moyenne des abscisses, $\overline y$ celle des ordonnées.` : r`Ici, les moyennes sont entières. $s_{xy} = \dfrac{1}{n}\sum(x_i - \overline x)(y_i - \overline y)$.`,
+      solution: r`Les points sont ${x.map((a, i) => `$(${a} ; ${y[i]})$`).join(', ')}.
+
+$\overline x = \dfrac{${total(x)}}{${n}} = ${mx}$ et $\overline y = \dfrac{${total(y)}}{${n}} = ${my}$.${un ? r`
+
+Le point moyen est $G(${mx} ; ${my})$. La droite des moindres carrés passe toujours par ce point.` : r`
+
+On calcule les produits des écarts, sans les produits nuls :
+
+$s_{xy} = \dfrac{1}{${n}}\big(${t.map(([a, b]) => r`${par(a)} \times ${par(b)}`).join(' + ')}\big) = \dfrac{${G.roundNum(cov * n, 4)}}{${n}} = ${nb(cov)}$.
+
+${cov > 0 ? 'La covariance est positive : le nuage est plutôt croissant.' : 'La covariance est négative : le nuage est plutôt décroissant.'}`}`
+    });
+  };
+const histo13 = (tier) => {
+    const l = pick([[1, 1, 2, 4], [2, 1, 1, 4], [1, 2, 2, 3], [2, 1, 2, 3], [1, 1, 3, 3], [3, 1, 2, 2]]), h = suite(4, () => rnd(2, 10)), b = [0]; l.forEach((x) => b.push(b[b.length - 1] + x)); const n = l.map((x, i) => x * h[i]), N = total(n); if (new Set(h).size < 3) return histo13(tier);
+    const u = 36, X = (t) => 52 + t * u, Y = (v) => 218 - v * 19; let s = '';
+    for (let k = 0; k <= 10; k += 2) s += L(X(0), Y(k), X(b[4]) + 14, Y(k), { c: SOFT, w: 0.5 }) + T(X(0) - 8, Y(k) + 4, String(k), { s: 12, w: 500, c: SOFT, a: 'end' });
+    h.forEach((v, i) => { s += `<rect x="${X(b[i])}" y="${Y(v)}" width="${l[i] * u}" height="${v * 19}" fill="${BLUE}" fill-opacity="0.18" stroke="${BLUE}" stroke-width="2"/>` + T((X(b[i]) + X(b[i + 1])) / 2, Y(v) + 16, String(v), { s: 13, c: BLUE }); });
+    b.forEach((v) => { s += T(X(v), Y(0) + 18, String(v), { s: 13, w: 500, c: SOFT }); }); s += L(X(0), Y(0), X(b[4]) + 14, Y(0), { w: 1.8 });
+    const i = pick([0, 1, 2, 3].filter((k) => l[k] > 1)), un = tier === 1, m = un ? n[i] : N;
+    return exo({
+      title: 'Histogramme à classes inégales', skill: 'Lire un effectif comme une aire',
+      statement: r`L'histogramme montre l'âge, en années, des chiens d'un refuge. Les classes n'ont pas toutes la même largeur : la hauteur est l'effectif divisé par la largeur de la classe.${svg(X(b[4]) + 28, Y(0) + 30, `Histogramme. ${h.map((v, k) => `De ${b[k]} à ${b[k + 1]} ans : hauteur ${v}`).join('. ')}`, s)}**Combien de chiens ${un ? `ont entre $${b[i]}$ et $${b[i + 1]}$ ans` : 'compte ce refuge'} ?**`, answer: String(m), placeholder: 'Un entier',
+      hint1: r`Dans un histogramme, c'est l'aire du rectangle qui compte, pas sa hauteur.`, hint2: r`Effectif d'une classe : hauteur $\times$ largeur.${un ? '' : ' Calcule celui de chaque classe, puis additionne.'}`,
+      solution: un ? r`La classe a pour largeur $${b[i + 1]} - ${b[i]} = ${l[i]}$ et pour hauteur $${h[i]}$. L'effectif est $${h[i]} \times ${l[i]} = ${m}$ chiens.
+
+La hauteur $${h[i]}$ seule est le nombre de chiens **par année d'âge** dans cette classe.` : r`On calcule l'aire de chaque rectangle :
+
+${h.map((v, k) => r`• de $${b[k]}$ à $${b[k + 1]}$ ans : $${v} \times ${l[k]} = ${n[k]}$`).join(' ;\n')}.
+
+Le total est $${n.join(' + ')} = ${N}$ chiens. Additionner les hauteurs donnerait $${total(h)}$, ce qui est faux car les classes n'ont pas la même largeur.`
+    });
+  };
+const triInsertion13 = () => {
+    const n = rnd(5, 6), L0 = G.shuffle(suite(14, (i) => i + 2)).slice(0, n), T0 = L0.slice(), dep = suite(n - 1, (i) => T0.slice(0, i + 1).filter((v) => v > T0[i + 1]).length), c = total(dep); if (!c || c > 9) return triInsertion13();
+    return exo({
+      title: 'Programme : compter les décalages d\'un tri', skill: 'Suivre un tri par insertion',
+      statement: `On ajoute un compteur c au tri par insertion.${code(['def decalages(L):', '    T = L[:]', '    c = 0', '    for i in range(1, len(T)):', '        x = T[i]', '        j = i', '        while j > 0 and T[j - 1] > x:', '            T[j] = T[j - 1]', '            j = j - 1', '            c = c + 1', '        T[j] = x', '    return c'])}**Que renvoie \`decalages([${L0.join(', ')}])\` ?**`, answer: String(c), placeholder: 'Un entier',
+      hint1: r`À chaque tour, la valeur x passe devant toutes les valeurs déjà rangées qui sont plus grandes qu'elle.`, hint2: r`Pour chaque valeur de la liste, compte combien de valeurs situées **avant** elle sont plus grandes. Additionne.`,
+      solution: r`Pour chaque valeur, on compte les valeurs plus grandes placées avant elle :
+
+${dep.map((d, i) => r`• insertion de $${L0[i + 1]}$ : $${d}$ décalage${d > 1 ? 's' : ''}`).join(' ;\n')}.
+
+Le programme renvoie $${c}$. Une liste déjà triée donnerait $0$, et une liste rangée à l'envers donnerait le maximum, $\dfrac{${n} \times ${n - 1}}{2} = ${n * (n - 1) / 2}$.`
+    });
+  };
+const mystere13 = () => {
+    const n = rnd(6, 7), l = suite(n, () => rnd(1, 15)), m = total(l) / n, cas = pick([
+      { nom: 'f', c: ['def f(L):', '    s = 0', '    for i in range(1, len(L) - 1):', '        if L[i] > L[i - 1] and L[i] > L[i + 1]:', '            s = s + 1', '    return s'], v: suite(n).filter((i) => i > 0 && i < n - 1 && l[i] > l[i - 1] && l[i] > l[i + 1]).length, e: (v) => r`La fonction compte les **pics** : les valeurs plus grandes que leurs deux voisines. ${v ? r`Il s'agit de ${suite(n).filter((i) => i > 0 && i < n - 1 && l[i] > l[i - 1] && l[i] > l[i + 1]).map((i) => `$${l[i]}$`).join(', ')} : elle renvoie $${v}$.` : 'Il n\'y en a aucun : elle renvoie $0$.'} La première et la dernière valeur ne sont jamais testées.` },
+      { nom: 'g', c: ['def g(L):', '    d = 0', '    for i in range(1, len(L)):', '        e = abs(L[i] - L[i - 1])', '        if e > d:', '            d = e', '    return d'], v: Math.max(...suite(n - 1).map((i) => Math.abs(l[i + 1] - l[i]))), e: (v) => r`La fonction cherche le plus grand écart entre deux mesures **successives**. Les écarts sont $${suite(n - 1).map((i) => Math.abs(l[i + 1] - l[i])).join('$, $')}$ : elle renvoie $${v}$. Ce n'est pas l'étendue de la série, qui vaut $${Math.max(...l) - Math.min(...l)}$.` },
+      { nom: 'h', c: ['def h(L):', '    m = sum(L) / len(L)', '    c = 0', '    for x in L:', '        if x > m:', '            c = c + 1', '    return c'], v: l.filter((x) => x > m).length, ok: Number.isInteger(m), e: (v) => r`La fonction compte les valeurs strictement supérieures à la moyenne. Ici, la moyenne est $\dfrac{${total(l)}}{${n}} = ${nb(m)}$, et les valeurs ${l.filter((x) => x > m).map((x) => `$${x}$`).join(', ')} la dépassent : elle renvoie $${v}$. Ce n'est pas toujours la moitié des valeurs : cela, c'est la médiane.` }
+    ]);
+    if (cas.ok === false || (cas.nom === 'f' && !cas.v)) return mystere13();
+    return exo({
+      title: 'Programme : que mesure cette fonction ?', skill: 'Reconnaître ce que calcule un programme',
+      statement: `La liste L contient des mesures relevées heure par heure.${code(cas.c)}**Que renvoie \`${cas.nom}([${l.join(', ')}])\` ?**`, answer: String(cas.v), placeholder: 'Un entier',
+      hint1: 'Avant de calculer, décris en une phrase ce que fait la boucle.', hint2: { f: 'La condition compare une valeur à ses deux voisines.', g: 'La variable e contient l\'écart entre deux valeurs voisines, et d garde le plus grand.', h: 'La variable m est la moyenne de la liste. Le compteur augmente quand la valeur la dépasse.' }[cas.nom],
+      solution: cas.e(cas.v)
+    });
+  };
+const dichotomie13 = (tier) => {
+    const src = ['def tours(T, x):', '    g = 0', '    d = len(T) - 1', '    c = 0', '    while g <= d:', '        c = c + 1', '        m = (g + d) // 2', '        if T[m] == x:', '            return c', '        if T[m] < x:', '            g = m + 1', '        else:', '            d = m - 1', '    return c'];
+    if (tier === 3) {
+      const n = pick([20, 30, 50, 60, 100, 120, 200, 250, 300, 500, 600, 1000, 2000, 5000]), k = Math.floor(Math.log2(n)) + 1;
+      return exo({
+        title: 'Programme : recherche dans une liste triée', skill: 'Évaluer le nombre d\'étapes d\'un algorithme',
+        statement: `La fonction compte les tours de boucle d'une recherche dans une liste triée T.${code(src)}${r`La liste contient $${nb(n)}$ masses différentes. **Quel est le plus grand nombre de tours possible ?**`}`, answer: String(k), placeholder: 'Un entier',
+        hint1: r`À chaque tour, combien de valeurs reste-t-il au plus à examiner ?`, hint2: r`On passe de $n$ valeurs à au plus $\dfrac{n}{2}$ (partie entière). Compte les divisions jusqu'à ce qu'il n'en reste aucune, ou encadre $n$ par deux puissances de $2$.`,
+        solution: r`À chaque tour, on retire la valeur du milieu et on garde au plus la moitié des autres : il reste au plus $\lfloor n/2 \rfloor$ valeurs.
+
+$${suite(k + 1, (i) => nb(Math.floor(n / 2 ** i))).join(r` \to `)}$ : au plus $${k}$ tours. Dans le pire des cas, ce nombre est atteint.
+
+**Contrôle.** $2^{${k - 1}} = ${nb(2 ** (k - 1))} \le ${nb(n)} < 2^{${k}} = ${nb(2 ** k)}$. En parcourant la liste du début à la fin, il faudrait jusqu'à $${nb(n)}$ tours.`
+      });
+    }
+    const n = rnd(9, 13), l = G.shuffle(suite(40, (i) => i + 3)).slice(0, n).sort((a, b) => a - b), x = Math.random() < 0.7 ? pick(l) : pick(suite(30, (i) => i + 5).filter((t) => !l.includes(t))), et = []; let g = 0, d = n - 1, f = false;
+    while (g <= d && !f) { const m = Math.floor((g + d) / 2); et.push([m, l[m]]); if (l[m] === x) f = true; else if (l[m] < x) g = m + 1; else d = m - 1; }
+    return exo({
+      title: 'Programme : recherche dans une liste triée', skill: 'Suivre une recherche par dichotomie',
+      statement: `La fonction compte les tours de boucle d'une recherche dans une liste triée T.${code(src)}**Que renvoie \`tours([${l.join(', ')}], ${x})\` ?**`, answer: String(et.length), placeholder: 'Un entier',
+      hint1: 'Numérote les valeurs à partir de 0, puis suis les valeurs de g, d et m.', hint2: 'À chaque tour, on compare x à la valeur du milieu T[m], puis on ne garde que la moitié qui peut contenir x.',
+      solution: r`${et.map(([m, v], i) => r`• Tour ${i + 1} : m = ${m}, et on compare $${x}$ à $${v}$`).join(' ;\n')}.
+
+${f ? r`La valeur est trouvée au tour ${et.length}` : r`Il ne reste plus de valeur à examiner : $${x}$ n'est pas dans la liste`}. Le programme renvoie $${et.length}$.`
+    });
+  };
+const sommeResidus13 = () => {
+    const R = pick([0.5, 0.6, 0.7, 0.8, 0.9, 0.4]) * pick([1, -1]), n = pick([10, 20, 25, 40, 50]), v = pick([2, 3, 4, 5, 6, 8, 10, 12]), s = G.roundNum(n * v * (1 - R * R), 6), inv = Math.random() < 0.3;
+    if (inv) return exo({
+      title: 'Somme des carrés des résidus', skill: 'Relier r et la qualité d\'un ajustement',
+      statement: r`Sur $${n}$ animaux, la variance de $y$ est $s_y^2 = ${v}$. Pour la droite des moindres carrés, la somme des carrés des résidus vaut $${nb(s)}$, et cette somme est égale à $ns_y^2(1 - r^2)$. La droite est ${R > 0 ? 'croissante' : 'décroissante'}.
+
+**Calcule le coefficient de corrélation $r$.**${DEC}`, answer: txt(R), placeholder: 'Un nombre décimal',
+      hint1: r`Calcule d'abord $1 - r^2$.`, hint2: r`$r$ a le même signe que la pente de la droite.`,
+      solution: r`$1 - r^2 = \dfrac{${nb(s)}}{${n} \times ${v}} = ${nb(1 - R * R)}$, donc $r^2 = ${nb(R * R)}$ et $r = \pm ${nb(Math.abs(R))}$.
+
+La pente $\dfrac{s_{xy}}{s_x^2}$ a le signe de $s_{xy}$, donc celui de $r$. La droite est ${R > 0 ? 'croissante' : 'décroissante'} : $r = ${nb(R)}$.`
+    });
+    return exo({
+      title: 'Somme des carrés des résidus', skill: 'Relier r et la qualité d\'un ajustement',
+      statement: r`Sur $${n}$ animaux, la variance de $y$ est $s_y^2 = ${v}$ et le coefficient de corrélation entre $x$ et $y$ est $r = ${nb(R)}$. On admet que la plus petite valeur de $\sum_{i=1}^{n}(y_i - ax_i - b)^2$ est $ns_y^2(1 - r^2)$.
+
+**Calcule cette plus petite valeur.**${DEC}`, answer: txt(s), placeholder: 'Un nombre décimal',
+      hint1: r`Calcule $r^2$, puis $1 - r^2$.`, hint2: r`Remplace $n$ par $${n}$ et $s_y^2$ par $${v}$, qui est déjà la variance : ne l'élève pas au carré.`,
+      solution: r`$r^2 = ${nb(R * R)}$, donc $1 - r^2 = ${nb(1 - R * R)}$. La somme minimale est $${n} \times ${v} \times ${nb(1 - R * R)} = ${nb(s)}$.
+
+**Interprétation.** Avec une droite horizontale, la somme serait $ns_y^2 = ${n * v}$. L'ajustement en supprime une part égale à $r^2$, soit $${nb(100 * R * R)}\,\%$. Si $|r| = 1$, la somme est nulle : les points sont alignés.`
+    });
+  };
+const lineweaver13 = () => {
+    const V = pick([2, 4, 5, 10, 20, 25, 40, 50]), K = pick([1, 2, 3, 4, 5, 6, 8, 10, 12, 15]), a = G.roundNum(K / V, 6), b = G.roundNum(1 / V, 6);
+    return exo({
+      title: 'Linéariser un modèle d\'enzyme', skill: 'Changer de variable pour obtenir une droite',
+      statement: r`La vitesse $v$ d'une réaction enzymatique dépend de la concentration $s$ du substrat : $v = \dfrac{V s}{K + s}$, avec $V > 0$ et $K > 0$. On pose $x = \dfrac{1}{s}$ et $y = \dfrac{1}{v}$. Les points $(x_i, y_i)$ sont presque alignés, et la droite des moindres carrés est $y = ${a === 1 ? '' : nb(a)}x + ${nb(b)}$.
+
+**Donne le couple $(V ; K)$.**${COUPLE}`, answer: `(${V} ; ${K})`, placeholder: '(V ; K)',
+      hint1: r`Écris $\dfrac{1}{v}$ en fonction de $\dfrac{1}{s}$.`, hint2: r`$\dfrac{1}{v} = \dfrac{K + s}{Vs} = \dfrac{K}{V} \times \dfrac{1}{s} + \dfrac{1}{V}$. L'ordonnée à l'origine donne $V$.`,
+      solution: r`$\dfrac{1}{v} = \dfrac{K + s}{Vs} = \dfrac{K}{V} \times \dfrac{1}{s} + \dfrac{1}{V}$ : $y$ est bien une fonction affine de $x$.
+
+• Ordonnée à l'origine : $\dfrac{1}{V} = ${nb(b)}$, donc $V = ${V}$.
+• Pente : $\dfrac{K}{V} = ${nb(a)}$, donc $K = ${nb(a)} \times ${V} = ${K}$.
+
+$V$ est la vitesse maximale, et $K$ est la concentration qui donne la moitié de cette vitesse.`
+    });
+  };
+const deuxValeurs13 = () => {
+    const l = suite(5, () => rnd(1, 14)).sort((a, b) => a - b), [i, j] = G.shuffle([0, 1, 2, 3, 4]).slice(0, 2).sort(), a = l[i], b = l[j], S = total(l), Q = total(l.map((x) => x * x)); if (S % 5 || a === b) return deuxValeurs13();
+    const m = S / 5, V = Q / 5 - m * m, c = l.filter((_, k) => k !== i && k !== j), s = a + b, q = a * a + b * b, p = a * b;
+    return exo({
+      title: 'Retrouver deux valeurs effacées', skill: 'Utiliser la moyenne et la variance à l\'envers',
+      statement: r`Cinq portées ont donné ces nombres de petits : $${liste13(c)}$, et deux nombres effacés, $a$ et $b$, avec $a < b$. La moyenne des cinq valeurs est $${m}$ et leur variance est $${nb(V)}$.
+
+**Donne le couple $(a ; b)$.**${COUPLE}`, answer: `(${a} ; ${b})`, placeholder: '(a ; b)',
+      hint1: r`La moyenne donne $a + b$. La variance donne $a^2 + b^2$.`, hint2: r`$\sum x_i^2 = n(s_x^2 + \overline x^2)$. Ensuite, $2ab = (a + b)^2 - (a^2 + b^2)$, et tu connais la somme et le produit.`,
+      solution: r`**Somme.** $5 \times ${m} = ${S}$, donc $a + b = ${S} - ${c.join(' - ')} = ${s}$.
+
+**Somme des carrés.** $\sum x_i^2 = 5\left(${nb(V)} + ${m}^2\right) = ${Q}$, donc $a^2 + b^2 = ${Q} - ${c.map((x) => x * x).join(' - ')} = ${q}$.
+
+**Produit.** $2ab = ${s}^2 - ${q} = ${2 * p}$, donc $ab = ${p}$.
+
+$a$ et $b$ sont les solutions de $x^2 - ${s}x + ${p} = 0$, de discriminant $${s * s - 4 * p} = ${b - a}^2$. On trouve $a = ${a}$ et $b = ${b}$.`
+    });
+  };
+const ajoutMoyen13 = () => {
+    const n = rnd(4, 19), k = rnd(1, 9), V = pick([(n + 1) * k, (n + 1) * k, n * k + 1]), q = pick([0, 0, 1]);
+    if (V > 120) return ajoutMoyen13();
+    return exo({
+      title: 'Ajouter une observation égale à la moyenne', skill: 'Suivre l\'effet d\'une nouvelle donnée',
+      statement: r`Une série de $${n}$ mesures a pour ${q ? r`covariance avec une seconde série $s_{xy} = ${V}$. On ajoute à ces $${n}$ points le point moyen $G(\overline x, \overline y)$ lui-même` : r`moyenne $\overline x$ et pour variance $${V}$. On ajoute une mesure égale à $\overline x$`}.
+
+**Quelle est la nouvelle ${q ? 'covariance' : 'variance'} ?**${IRR}`, answer: qa(n * V, n + 1), placeholder: 'Fraction irréductible',
+      hint1: r`La moyenne change-t-elle ? Combien vaut le nouvel écart à la moyenne ?`, hint2: q ? r`La somme des produits $(x_i - \overline x)(y_i - \overline y)$ ne change pas, mais on divise maintenant par $${n + 1}$.` : r`La somme des carrés des écarts ne change pas, mais on divise maintenant par $${n + 1}$.`,
+      solution: r`La nouvelle mesure est égale à la moyenne : la moyenne ne change pas, et l'écart ajouté est nul.
+
+La somme des ${q ? 'produits des écarts' : 'carrés des écarts'} reste $${n} \times ${V} = ${n * V}$. On la divise par $${n + 1}$ au lieu de $${n}$ :
+
+$\dfrac{${n * V}}{${n + 1}}${fr(n * V, n + 1) === `\\dfrac{${n * V}}{${n + 1}}` ? '' : ` = ${fr(n * V, n + 1)}`}$.
+
+${q ? r`La variance de $x$ est multipliée par le même nombre $${fr(n, n + 1)}$ : la pente $\dfrac{s_{xy}}{s_x^2}$ de la droite des moindres carrés ne change donc pas.` : 'La série paraît moins dispersée, car une valeur de plus est placée au centre.'}`
+    });
+  };
+const VRAI13 = [
+    [r`La somme des écarts à la moyenne, $\sum(x_i - \overline x)$, est toujours nulle.`, r`$\sum x_i - n\overline x = 0$ par définition de la moyenne.`],
+    [r`Si on ajoute $5$ à toutes les valeurs, la variance ne change pas.`, r`Les écarts à la moyenne restent les mêmes.`],
+    [r`La droite des moindres carrés passe toujours par le point moyen.`, r`$b = \overline y - a\overline x$, donc $\overline y = a\overline x + b$.`],
+    [r`Si $s_x = 0$, toutes les valeurs de la série sont égales.`, r`Une somme de carrés est nulle seulement si chaque terme est nul.`],
+    [r`Le coefficient de corrélation ne change pas si on mesure les masses en grammes au lieu de kilogrammes.`, r`La covariance et l'écart-type sont multipliés par le même nombre positif.`],
+    [r`Si on remplace la plus grande valeur d'une série de $9$ valeurs différentes par une valeur encore plus grande, la médiane ne change pas.`, r`La valeur centrale reste la même. La moyenne, elle, augmente.`]
+  ];
+const FAUX13 = [
+    [r`Si $r = 0$, il n'y a aucun lien entre les deux grandeurs.`, r`Il n'y a pas de lien **affine**. Des points placés symétriquement sur une parabole peuvent donner $r = 0$.`],
+    [r`Si on multiplie toutes les valeurs par $3$, la variance est multipliée par $3$.`, r`Elle est multipliée par $9$. C'est l'écart-type qui est multiplié par $3$.`],
+    [r`Si $r = 0{,}95$, l'une des deux grandeurs est la cause de l'autre.`, r`Une troisième grandeur, comme l'âge, peut faire varier les deux à la fois.`],
+    [r`La moyenne et la médiane d'une série sont toujours proches.`, r`Une seule valeur très grande déplace la moyenne, mais pas la médiane.`],
+    [r`Pour prévoir $x$ à partir de $y$, on résout l'équation de la droite de $y$ en $x$.`, r`On utilise la droite de $x$ en $y$, qui est différente si $|r| \neq 1$.`],
+    [r`Dans un histogramme dont les classes ont des largeurs différentes, le rectangle le plus haut est celui de la classe qui a le plus grand effectif.`, r`L'effectif est l'aire du rectangle. Le plus haut peut être très étroit.`]
+  ];
+const juger13 = () => juger({
+    titre: 'Statistique descriptive : juger des affirmations', competence: 'Interpréter les indicateurs d\'une série', sujet: r`On considère des séries statistiques, simples ou doubles.`,
+    vrais: VRAI13, faux: FAUX13, indice: 'Teste chaque affirmation sur une petite série de trois ou quatre valeurs.', indice2: r`$s_x^2 = \dfrac{1}{n}\sum(x_i - \overline x)^2$ et $r = \dfrac{s_{xy}}{s_xs_y}$.`
+  });
+const ordre13 = () => pick([
+    () => preuve({
+      titre: 'moyenne et variance après un changement d\'unité', sujet: r`On pose $y_i = \alpha x_i + \beta$ pour $1 \le i \le n$. On veut démontrer que $s_y = |\alpha|s_x$.`,
+      etapes: [
+        r`On calcule la moyenne : $\overline y = \dfrac{1}{n}\sum(\alpha x_i + \beta) = \alpha\overline x + \beta$.`,
+        r`On en déduit chaque écart à cette moyenne : $y_i - \overline y = \alpha(x_i - \overline x)$. Le nombre $\beta$ a disparu.`,
+        r`On élève ces écarts au carré, puis on fait la moyenne : $s_y^2 = \dfrac{1}{n}\sum\alpha^2(x_i - \overline x)^2$.`,
+        r`Le facteur $\alpha^2$ sort de la somme : $s_y^2 = \alpha^2s_x^2$.`,
+        r`On prend la racine carrée de cette égalité. Comme $\sqrt{\alpha^2} = |\alpha|$, on obtient $s_y = |\alpha|s_x$.`
+      ],
+      retenir: r`Une translation ne change pas la dispersion. La valeur absolue est nécessaire si $\alpha < 0$.`
+    }),
+    () => preuve({
+      titre: 'la seconde formule de la covariance', sujet: r`On veut démontrer que $s_{xy} = \dfrac{1}{n}\sum x_iy_i - \overline x\,\overline y$, à partir de la définition de la covariance.`,
+      etapes: [
+        r`On part de la définition : $s_{xy} = \dfrac{1}{n}\sum(x_i - \overline x)(y_i - \overline y)$.`,
+        r`On développe le produit dans la somme : $(x_i - \overline x)(y_i - \overline y) = x_iy_i - \overline y\,x_i - \overline x\,y_i + \overline x\,\overline y$.`,
+        r`On fait la moyenne des quatre termes obtenus : $s_{xy} = \dfrac{1}{n}\sum x_iy_i - \overline y \times \dfrac{1}{n}\sum x_i - \overline x \times \dfrac{1}{n}\sum y_i + \overline x\,\overline y$.`,
+        r`On reconnaît deux moyennes dans les termes du milieu : chacun vaut $-\overline x\,\overline y$.`,
+        r`Il reste $s_{xy} = \dfrac{1}{n}\sum x_iy_i - 2\overline x\,\overline y + \overline x\,\overline y$, ce qui donne la formule.`
+      ],
+      retenir: r`Les moyennes sont des constantes : elles sortent des sommes. Avec $y = x$, on retrouve la formule de König-Huygens.`
+    }),
+    () => preuve({
+      titre: 'le coefficient de corrélation est entre −1 et 1', sujet: r`On suppose $s_x > 0$ et $s_y > 0$. On veut démontrer que $|r| \le 1$, avec l'inégalité de Cauchy-Schwarz dans $\mathbb{R}^n$.`,
+      etapes: [
+        r`On pose $u = (x_1 - \overline x, \dots, x_n - \overline x)$ et $v = (y_1 - \overline y, \dots, y_n - \overline y)$, deux vecteurs de $\mathbb{R}^n$.`,
+        r`On traduit les indicateurs avec ces vecteurs : $\langle u, v\rangle = ns_{xy}$, $\|u\| = \sqrt n\,s_x$ et $\|v\| = \sqrt n\,s_y$.`,
+        r`On applique l'inégalité $|\langle u, v\rangle| \le \|u\|\,\|v\|$ : elle devient $n|s_{xy}| \le n s_xs_y$.`,
+        r`On divise cette dernière inégalité par $ns_xs_y$, qui est strictement positif : $\dfrac{|s_{xy}|}{s_xs_y} \le 1$.`,
+        r`Le membre de gauche est $|r|$, par définition de $r$ : on a bien $-1 \le r \le 1$.`
+      ],
+      retenir: r`La corrélation est un produit scalaire divisé par des normes, comme le cosinus d'un angle.`
+    })
+  ])();
+const erreurDroite13 = () => {
+    const n = 4; let x, y; do { x = G.shuffle([0, 1, 2, 3, 4, 5, 6, 7]).slice(0, n).sort((a, b) => a - b); y = suite(n, () => rnd(1, 12)); } while (total(x) % n || total(y) % n);
+    const mx = total(x) / n, my = total(y) / n, P = total(x.map((a, i) => a * y[i])) / n, c = P - mx * my, vx = total(x.map((a) => a * a)) / n - mx * mx, a = c / vx, faux = pick([1, 2, 3, 4]); if (!c || !Number.isInteger(G.roundNum(a * 100, 6)) || !mx || !Number.isInteger(vx * 100)) return erreurDroite13();
+    const P1 = faux === 1 ? pick([P * n, P + pick([-1, 1, 0.5])]) : P, c1 = faux === 2 ? pick([P1, P1 + mx * my]) : P1 - mx * my, a1 = faux === 3 ? pick([c1 * vx, vx / c1]) : c1 / vx, b1 = faux === 4 ? pick([my + a1 * mx, mx - a1 * my, my]) : my - a1 * mx;
+    const ok = (t) => Number.isInteger(G.roundNum(t * 1000, 6)); if (!ok(a1) || !ok(b1) || !b1 || Math.abs(a1) > 200 || (faux === 3 && Math.abs(a1 - c1 / vx) < 1e-9) || (faux === 4 && Math.abs(b1 - my + a1 * mx) < 1e-9) || (faux === 2 && Math.abs(c1 - P1 + mx * my) < 1e-9)) return erreurDroite13();
+    return G._errorQuestion({
+      sujet: 'la droite des moindres carrés', competence: 'Contrôler le calcul d\'une droite de régression',
+      intro: r`Pour les points ${x.map((v, i) => `$(${v} ; ${y[i]})$`).join(', ')}, on a $\overline x = ${mx}$, $\overline y = ${my}$ et $s_x^2 = ${nb(vx)}$. Un étudiant cherche la droite de $y$ en $x$.`,
+      lignes: [r`$\dfrac{1}{4}\sum x_iy_i = ${nb(P1)}$`, r`$s_{xy} = ${nb(c1)}$`, r`$a = ${nb(a1)}$`, r`$b = ${nb(b1)}$`],
+      fausse: faux, pourquoi: { 1: r`$\sum x_iy_i = ${x.map((v, i) => (v ? r`${v} \times ${y[i]}` : null)).filter(Boolean).join(' + ')} = ${P * n}$, donc la moyenne des produits est $${nb(P)}$.`, 2: r`$s_{xy} = \dfrac{1}{4}\sum x_iy_i - \overline x\,\overline y = ${nb(P)} - ${mx * my} = ${nb(c)}$.`, 3: r`$a = \dfrac{s_{xy}}{s_x^2} = \dfrac{${nb(c)}}{${nb(vx)}} = ${nb(a)}$ : on divise la covariance par la variance de $x$.`, 4: r`$b = \overline y - a\overline x = ${my} - ${par(a)} \times ${mx} = ${nb(my - a * mx)}$ : la droite passe par le point moyen.` }[faux],
+      correction: r`La moyenne des produits est $${nb(P)}$, $s_{xy} = ${nb(c)}$, $a = ${nb(a)}$ et $b = ${nb(my - a * mx)}$.`,
+      indice: r`Refais chaque calcul dans l'ordre, puis vérifie que la droite passe par le point moyen.`, indice2: r`$s_{xy} = \dfrac{1}{n}\sum x_iy_i - \overline x\,\overline y$, $a = \dfrac{s_{xy}}{s_x^2}$ et $b = \overline y - a\overline x$.`
+    }, 'veto-13', 3);
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+'complement_veto-13'(tier) {
+      return tire(tier, { 1: [residu13, ecartsNuls13, nuage13, histo13], 2: [nuage13, histo13, triInsertion13, mystere13, dichotomie13, juger13], 3: [sommeResidus13, dichotomie13, lineweaver13, juger13, ordre13, erreurDroite13], 4: [deuxValeurs13, ajoutMoyen13, lineweaver13, ordre13] });
+    }
+});
+})();
+(window.MathsChapitres = window.MathsChapitres || {})["veto-13"] = "7f5dd9";

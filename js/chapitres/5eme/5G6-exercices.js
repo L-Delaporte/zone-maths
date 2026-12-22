@@ -510,7 +510,7 @@ _h5_gen5G6(t, fam) {
         statement: `En perspective cavalière :\n**${x[0]}**`,
         hint1: 'Rappelle-toi les règles du dessin : face avant, fuyantes, arêtes cachées.',
         hint2: x[3],
-        solution: `En perspective cavalière, ${x[4]}.\n**Réponse** : ${x[1]}.`,
+        solution: `${/^la perspective/.test(x[4]) ? `L${x[4].slice(1)}` : `En perspective cavalière, ${x[4]}`}.\n**Réponse** : ${x[1]}.`,
         _v: { k: '5G6.pQ', i }
       }, x[1], x[2]);
     }
@@ -817,7 +817,7 @@ _h5_gen5G6(t, fam) {
         answer: this._h5_a(Math.round(tps * 10) / 10),
         hint1: 'Calcule le volume en cm³, convertis-le en litres, puis cherche combien de minutes il faut au débit donné.',
         hint2: "**Conversions** : $1\\,000\\text{ cm}^3 = 1\\text{ dm}^3 = 1\\text{ L}$. Durée de remplissage $=$ volume $\\div$ débit.",
-        solution: `**Étape 1** : $V = ${L} \\times ${l} \\times ${h} = ${N(V * 1000)}$ cm³ $= ${N(V)}$ L.\n**Étape 2** : durée $= ${N(V)} \\div ${deb} ${Math.abs(tps * 10 - Math.round(tps * 10)) < 1e-9 ? '=' : '\\approx'} ${N(Math.round(tps * 10) / 10)}$ min.\n**Conclusion** : il faut environ $${N(Math.round(tps * 10) / 10)}$ minutes.`,
+        solution: `**Étape 1** : $V = ${L} \\times ${l} \\times ${h} = ${N(V * 1000)}$ cm³ $= ${N(V)}$ L.\n**Étape 2** : durée $= ${N(V)} \\div ${deb} ${Math.abs(tps * 10 - Math.round(tps * 10)) < 1e-9 ? '=' : '\\approx'} ${N(Math.round(tps * 10) / 10)}$ min.\n**Conclusion** : il faut ${Math.abs(tps * 10 - Math.round(tps * 10)) < 1e-9 ? '' : 'environ '}$${N(Math.round(tps * 10) / 10)}$ minutes.`,
         _v: { k: '5G6.fill', L, l, h, deb }
       });
     }

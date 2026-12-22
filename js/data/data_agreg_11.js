@@ -8,14 +8,23 @@
   const r = String.raw;
   const id = 'agreg-11';
 
-  const FIG_CONVEXE = '<svg viewBox="0 0 320 210" width="320" height="210" style="max-width:360px; width:100%; height:auto;" role="img" aria-label="Courbe d\'une fonction convexe : la corde entre deux points A et B est au-dessus de l\'arc, la tangente au point C est au-dessous de la courbe." xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor"><path d="M20 103.9 Q160 258.2 300 52.4" stroke-width="2.5"/><line x1="60" y1="140.6" x2="260" y2="103.9" stroke-width="1.5"/><line x1="40" y1="153.5" x2="280" y2="197.6" stroke-width="1.5" stroke-dasharray="6 4"/><g fill="currentColor" stroke="none" font-size="14" font-family="sans-serif"><circle cx="60" cy="140.6" r="3.5"/><circle cx="260" cy="103.9" r="3.5"/><circle cx="120" cy="168.2" r="3.5"/><text x="62" y="129">A</text><text x="266" y="118">B</text><text x="114" y="188">C</text><text x="140" y="116">corde</text><text x="176" y="205">tangente</text></g></svg>';
+  const FIG_CONVEXE = '<svg class="geo-svg-figure" viewBox="0 0 320 210" width="320" height="210" style="width:100%; max-width:320px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Courbe d\'une fonction convexe : la corde entre deux points A et B est au-dessus de l\'arc, la tangente au point C est au-dessous de la courbe." xmlns="http://www.w3.org/2000/svg" fill="none" stroke="var(--fig-bleu, #2563eb)"><path d="M20 103.9 Q160 258.2 300 52.4" stroke-width="2.5"/><line x1="60" y1="140.6" x2="260" y2="103.9" stroke="var(--fig-rouge, #dc2626)" stroke-width="1.8"/><line x1="40" y1="153.5" x2="280" y2="197.6" stroke="var(--fig-vert, #047857)" stroke-width="1.8" stroke-dasharray="6 4"/><g fill="var(--text-main, #0f172a)" stroke="none" font-size="14" font-family="system-ui, sans-serif"><circle cx="60" cy="140.6" r="3.5"/><circle cx="260" cy="103.9" r="3.5"/><circle cx="120" cy="168.2" r="3.5"/><text x="62" y="129">A</text><text x="266" y="118">B</text><text x="114" y="188">C</text><text x="140" y="116">corde</text><text x="176" y="205">tangente</text></g></svg>';
 
-  const FIG_NEWTON = '<svg viewBox="0 0 320 185" width="320" height="185" style="max-width:360px; width:100%; height:auto;" role="img" aria-label="Méthode de Newton pour une fonction croissante et convexe : les tangentes aux points d\'abscisses x0 puis x1 coupent l\'axe en x1 puis x2, qui décroissent vers le zéro l." xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor"><line x1="10" y1="150" x2="312" y2="150" stroke-width="1"/><path d="M30 163.5 Q160 150.5 290 24.8" stroke-width="2.5"/><line x1="280" y1="34.3" x2="156.1" y2="150" stroke-width="1.5"/><line x1="156.1" y1="124.4" x2="106.8" y2="150" stroke-width="1.5"/><g stroke-width="1" stroke-dasharray="4 4"><line x1="280" y1="34.3" x2="280" y2="150"/><line x1="156.1" y1="124.4" x2="156.1" y2="150"/></g><g fill="currentColor" stroke="none" font-size="14" font-family="sans-serif"><circle cx="280" cy="34.3" r="3.5"/><circle cx="156.1" cy="124.4" r="3.5"/><circle cx="94.9" cy="150" r="3.5"/><text x="272" y="170">x0</text><text x="149" y="170">x1</text><text x="106" y="170">x2</text><text x="88" y="142">l</text></g></svg>';
+  const FIG_NEWTON = '<svg class="geo-svg-figure" viewBox="0 0 320 185" width="320" height="185" style="width:100%; max-width:320px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Méthode de Newton pour une fonction croissante et convexe : les tangentes aux points d\'abscisses x0 puis x1 coupent l\'axe en x1 puis x2, qui décroissent vers le zéro l." xmlns="http://www.w3.org/2000/svg" fill="none" stroke="var(--text-main, #0f172a)"><line x1="10" y1="150" x2="312" y2="150" stroke-width="1"/><path d="M30 163.5 Q160 150.5 290 24.8" stroke="var(--fig-bleu, #2563eb)" stroke-width="2.5"/><g stroke="var(--fig-rouge, #dc2626)" stroke-width="1.8"><line x1="280" y1="34.3" x2="156.1" y2="150"/><line x1="156.1" y1="124.4" x2="106.8" y2="150"/></g><g stroke-width="1" stroke-dasharray="4 4"><line x1="280" y1="34.3" x2="280" y2="150"/><line x1="156.1" y1="124.4" x2="156.1" y2="150"/></g><g fill="var(--text-main, #0f172a)" stroke="none" font-size="14" font-family="system-ui, sans-serif"><circle cx="280" cy="34.3" r="3.5"/><circle cx="156.1" cy="124.4" r="3.5"/><circle cx="94.9" cy="150" r="3.5"/><text x="272" y="170">x0</text><text x="149" y="170">x1</text><text x="106" y="170">x2</text><text x="88" y="142">l</text></g></svg>';
 
   const COURSE = {
     title: 'AG-11 : Fonctions d\'une variable réelle : dérivation, formules de Taylor, convexité, intégration',
     domain: 'Analyse',
     scope: 'both',
+    intro: r`La fonction $x \mapsto x^2\sin\frac1x$, prolongée par $0$, est dérivable partout, et pourtant sa dérivée n'est pas continue en $0$. Une fonction convexe, au contraire, est automatiquement continue, et même dérivable sauf en un ensemble dénombrable de points, sans qu'on l'ait demandé.
+
+**La question du chapitre :** que peut-on conclure d'une hypothèse de régularité, ni plus ni moins, et comment passer d'une information **locale** (une dérivée en un point) à une information **globale** (une inégalité sur un intervalle) ?`,
+    prerequis: [
+      { id: 'L1-CNT', pour: r`continuité, dérivation, théorème de Rolle` },
+      { id: 'L1-TAY', pour: r`formules de Taylor, développements limités` },
+      { id: 'L1-INT', pour: r`intégrale sur un segment` },
+      { id: 'L2-ING', pour: r`intégrales généralisées` }
+    ],
     objectives: [
       r`Exploiter la continuité et la dérivabilité sur un intervalle : valeurs intermédiaires, accroissements finis, théorème de Darboux.`,
       r`Choisir entre les trois formules de Taylor selon la question posée.`,
@@ -25,114 +34,284 @@
     ],
     keyPoints: [
       {
-        title: '1. Continuité sur un intervalle',
-        content: r`• **Valeurs intermédiaires.** L'image d'un intervalle par une fonction réelle continue est un intervalle.
-• **Segment.** L'image d'un segment par une fonction réelle continue est un segment : la fonction est bornée et atteint ses bornes.
-• **Théorème de Heine.** Une fonction continue sur un segment y est uniformément continue. C'est faux sur un intervalle quelconque : $x \mapsto x^2$ sur $\mathbb{R}$, $x \mapsto \frac1x$ sur $]0 ; 1]$.
-• **Injectivité.** Une fonction continue et injective sur un intervalle est strictement monotone.
-• **Réciproque.** Si $f$ est continue et strictement monotone sur un intervalle $I$, elle réalise une bijection de $I$ sur l'intervalle $f(I)$, et $f^{-1}$ est continue, de même sens de variation. Si de plus $f$ est dérivable en $a$ avec $f'(a) \neq 0$, alors $f^{-1}$ est dérivable en $f(a)$ et $(f^{-1})'(f(a)) = \frac{1}{f'(a)}$.
+        title: r`1. Continuité sur un intervalle`,
+        content: r`:::theoreme Trois théorèmes globaux
+• **Valeurs intermédiaires** : l'image d'un **intervalle** par une fonction réelle continue est un intervalle.
+• **Segment** : l'image d'un **segment** par une fonction réelle continue est un segment ; la fonction est bornée et atteint ses bornes.
+• **Heine** : une fonction continue sur un **segment** y est uniformément continue.
+:::
 
-**Approximation.** Sur un segment, une fonction continue est limite uniforme de fonctions en escalier, de fonctions continues affines par morceaux et de polynômes (théorème de Weierstrass, démontré au chapitre 14).
+:::contre-exemple Heine hors d'un segment
+$x \mapsto x^2$ sur $\mathbb{R}$ et $x \mapsto \frac1x$ sur $]0 ; 1]$ sont continues, mais pas uniformément continues.
+:::
 
-La propriété des valeurs intermédiaires ne caractérise pas la continuité : la fonction égale à $\sin\frac1x$ pour $x \neq 0$ et à $0$ en $0$ la possède sans être continue en $0$.`
+:::exemple
+Toute fonction continue $f : [0 ; 1] \to [0 ; 1]$ a un point fixe : $g(x) = f(x) - x$ vérifie $g(0) \geq 0 \geq g(1)$, donc $g$ s'annule.
+:::
+
+:::theoreme Injectivité et réciproque
+Soit $f$ continue sur un intervalle $I$.
+• Si $f$ est injective, elle est strictement monotone.
+• Si $f$ est strictement monotone, elle réalise une bijection de $I$ sur l'intervalle $f(I)$, et $f^{-1}$ est continue, de même sens de variation.
+• Si de plus $f$ est dérivable en $a$ avec $f'(a) \neq 0$, alors $f^{-1}$ est dérivable en $f(a)$ et $(f^{-1})'(f(a)) = \frac{1}{f'(a)}$.
+:::
+
+:::contre-exemple Valeurs intermédiaires sans continuité
+La fonction égale à $\sin\frac1x$ pour $x \neq 0$ et à $0$ en $0$ a la propriété des valeurs intermédiaires sur tout intervalle, mais elle n'est pas continue en $0$.
+:::
+
+:::propriete Approximation
+Sur un segment, une fonction continue est limite uniforme de fonctions en escalier, de fonctions continues affines par morceaux et de polynômes (théorème de Weierstrass, démontré au chapitre 14).
+:::`
       },
       {
-        title: '2. Fonctions monotones',
+        title: r`2. Fonctions monotones`,
         scope: 'externe',
-        content: r`Soit $f$ croissante sur un intervalle ouvert $I$. En tout point $a$ de $I$, $f$ a une limite finie à gauche et une limite finie à droite, et
-$$f(a^-) = \sup_{x < a} f(x) \leq f(a) \leq \inf_{x > a} f(x) = f(a^+).$$
-• $f$ est continue sur $I$ si et seulement si $f(I)$ est un intervalle.
-• **L'ensemble des points de discontinuité de $f$ est fini ou dénombrable.** Les intervalles $]f(a^-) ; f(a^+)[$ associés aux points de discontinuité sont non vides et deux à deux disjoints ; chacun contient un rationnel.
-• Réciproquement, toute partie dénombrable $\{r_1, r_2, \dots\}$ de $\mathbb{R}$ est l'ensemble des points de discontinuité d'une fonction croissante : $x \mapsto \sum_{r_n \leq x} 2^{-n}$.
-• **Théorème de Lebesgue (admis).** Une fonction monotone est dérivable presque partout. Sa dérivée peut pourtant être nulle presque partout sans que la fonction soit constante, même si elle est continue : c'est le cas de l'escalier de Cantor.
+        content: r`Soit $f$ croissante sur un intervalle ouvert $I$.
 
-**Exemple probabiliste.** Une fonction de répartition est croissante, continue à droite, de limites $0$ et $1$ en $\mp\infty$. Ses points de discontinuité sont les réels $x$ tels que $P(X = x) > 0$ : ils sont en quantité au plus dénombrable.`
+:::theoreme Limites à gauche et à droite
+En tout point $a$ de $I$, $f$ a une limite finie de chaque côté, et
+$$f(a^-) = \sup_{x < a} f(x) \leq f(a) \leq \inf_{x > a} f(x) = f(a^+).$$
+$f$ est continue sur $I$ si et seulement si $f(I)$ est un intervalle.
+:::
+
+:::theoreme Points de discontinuité
+L'ensemble des points de discontinuité de $f$ est fini ou dénombrable.
+:::
+
+:::demonstration
+1. Si $a$ est un point de discontinuité, l'intervalle $J_a = {]f(a^-) ; f(a^+)[}$ n'est pas vide.
+2. Si $a < b$, $f(a^+) \leq f(b^-)$ : les intervalles $J_a$ et $J_b$ sont disjoints.
+3. On choisit un rationnel dans chaque $J_a$ : on obtient une injection dans $\mathbb{Q}$.
+:::
+
+:::exemple Réciproquement
+Toute partie dénombrable $\{r_1, r_2, \dots\}$ de $\mathbb{R}$ est l'ensemble des points de discontinuité d'une fonction croissante : $x \mapsto \displaystyle\sum_{r_n \leq x} 2^{-n}$.
+:::
+
+:::exemple Fonctions de répartition
+Une fonction de répartition est croissante, continue à droite, de limites $0$ en $-\infty$ et $1$ en $+\infty$. Ses points de discontinuité sont les réels $x$ tels que $P(X = x) > 0$ : ils sont en quantité au plus dénombrable.
+:::
+
+:::theoreme Lebesgue (admis)
+Une fonction monotone est dérivable presque partout.
+:::
+
+:::contre-exemple L'escalier de Cantor
+Il est croissant, continu, non constant, et sa dérivée est nulle presque partout. On ne retrouve donc pas $f(b) - f(a)$ en intégrant $f'$.
+:::`
       },
       {
-        title: '3. Dérivabilité et accroissements finis',
-        content: r`**Théorème de Rolle.** Si $f : [a ; b] \to \mathbb{R}$ est continue sur $[a ; b]$, dérivable sur $]a ; b[$, avec $f(a) = f(b)$ et $a < b$, il existe $c \in {]a ; b[}$ tel que $f'(c) = 0$.
-**Égalité des accroissements finis.** Sans l'hypothèse $f(a) = f(b)$, il existe $c \in {]a ; b[}$ tel que $f(b) - f(a) = (b - a)f'(c)$.
-**Inégalité des accroissements finis.** Si $|f'| \leq k$ sur $]a ; b[$, alors $|f(b) - f(a)| \leq k(b - a)$. Elle reste vraie pour $f$ à valeurs complexes, contrairement à l'égalité : $t \mapsto e^{it}$ prend la même valeur en $0$ et en $2\pi$, et sa dérivée ne s'annule pas.
+        title: r`3. Dérivabilité et accroissements finis`,
+        content: r`:::theoreme Rolle
+Soit $a < b$ et $f : [a ; b] \to \mathbb{R}$ continue sur $[a ; b]$, dérivable sur $]a ; b[$, avec $f(a) = f(b)$. Il existe $c \in {]a ; b[}$ tel que $f'(c) = 0$.
+:::
+
+:::theoreme Accroissements finis
+• **Égalité** (fonctions réelles) : sans l'hypothèse $f(a) = f(b)$, il existe $c \in {]a ; b[}$ tel que $f(b) - f(a) = (b - a)f'(c)$.
+• **Inégalité** (fonctions à valeurs réelles ou complexes) : si $|f'| \leq k$ sur $]a ; b[$, alors $|f(b) - f(a)| \leq k(b - a)$.
+:::
+
+:::contre-exemple Pas d'égalité dans $\mathbb{C}$
+$t \mapsto e^{it}$ prend la même valeur en $0$ et en $2\pi$, et sa dérivée ne s'annule pas.
+:::
 
 **Conséquences sur un intervalle $I$.**
-• $f$ est croissante si et seulement si $f' \geq 0$. Elle est strictement croissante si et seulement si, de plus, $f'$ n'est identiquement nulle sur aucun intervalle non réduit à un point.
-• **Limite de la dérivée.** Si $f$ est continue sur $I$, dérivable sur $I \setminus \{a\}$ et si $f'(x) \to \ell \in \mathbb{R}$ quand $x \to a$, alors $f$ est dérivable en $a$ et $f'(a) = \ell$. La réciproque est fausse : $x^2\sin\frac1x$, prolongée par $0$, est dérivable en $0$ et sa dérivée n'a pas de limite en $0$.
-• **Théorème de Darboux.** Si $f$ est dérivable sur $I$, alors $f'(I)$ est un intervalle, **même si $f'$ n'est pas continue**. Une dérivée ne peut donc pas avoir de discontinuité par saut.`
+
+:::propriete Variations
+$f$ dérivable est croissante si et seulement si $f' \geq 0$. Elle est strictement croissante si et seulement si, de plus, $f'$ n'est identiquement nulle sur aucun intervalle non réduit à un point.
+:::
+
+:::theoreme Limite de la dérivée
+Si $f$ est **continue** sur $I$, dérivable sur $I \setminus \{a\}$ et si $f'(x) \to \ell \in \mathbb{R}$ quand $x \to a$, alors $f$ est dérivable en $a$ et $f'(a) = \ell$.
+:::
+
+:::contre-exemple La réciproque est fausse
+$x^2\sin\frac1x$, prolongée par $0$, est dérivable en $0$, de dérivée nulle, mais sa dérivée $2x\sin\frac 1x - \cos\frac 1x$ n'a pas de limite en $0$.
+:::
+
+:::theoreme Darboux
+Si $f$ est dérivable sur $I$, alors $f'(I)$ est un intervalle, **même si $f'$ n'est pas continue**. Une dérivée ne peut donc pas avoir de discontinuité par saut.
+:::
+
+:::demonstration
+1. Soit $a < b$ dans $I$ et $m$ strictement compris entre $f'(a)$ et $f'(b)$, par exemple $f'(a) < m < f'(b)$. On pose $g(x) = f(x) - mx$.
+2. $g$ est continue sur $[a ; b]$ : elle y atteint un minimum en un point $c$.
+3. $g'(a) < 0$ : $g$ prend, près de $a$, des valeurs inférieures à $g(a)$, donc $c \neq a$. De même $g'(b) > 0$ donne $c \neq b$.
+4. $c$ est un minimum intérieur : $g'(c) = 0$, soit $f'(c) = m$.
+:::
+
+:::question La fonction valant $0$ sur $]-\infty ; 0]$ et $1$ sur $]0 ; +\infty[$ a-t-elle une primitive sur $\mathbb{R}$ ?
+Non. Ce serait une dérivée, donc elle aurait la propriété des valeurs intermédiaires (théorème de Darboux). Or elle ne prend que les valeurs $0$ et $1$.
+:::`
       },
       {
-        title: '4. Les trois formules de Taylor',
-        content: r`**Taylor-Young (locale).** Si $f$ est $n$ fois dérivable **en $a$** ($n \geq 1$), alors, quand $h \to 0$,
+        title: r`4. Les trois formules de Taylor`,
+        content: r`:::theoreme Taylor-Young (locale)
+Si $f$ est $n$ fois dérivable **en $a$** ($n \geq 1$), alors, quand $h \to 0$,
 $$f(a + h) = \sum_{k=0}^n\frac{f^{(k)}(a)}{k!}h^k + o(h^n).$$
-**Taylor-Lagrange (globale, fonctions réelles).** Si $f : [a ; b] \to \mathbb{R}$ est de classe $\mathcal{C}^n$ sur $[a ; b]$ et $n + 1$ fois dérivable sur $]a ; b[$, il existe $c \in {]a ; b[}$ tel que
+:::
+
+:::theoreme Taylor-Lagrange (globale, fonctions réelles)
+Si $f : [a ; b] \to \mathbb{R}$ est de classe $\mathcal{C}^n$ sur $[a ; b]$ et $n + 1$ fois dérivable sur $]a ; b[$, il existe $c \in {]a ; b[}$ tel que
 $$f(b) = \sum_{k=0}^n\frac{f^{(k)}(a)}{k!}(b - a)^k + \frac{f^{(n+1)}(c)}{(n+1)!}(b - a)^{n+1}.$$
-**Taylor avec reste intégral (globale, à valeurs complexes ou vectorielles).** Si $f$ est de classe $\mathcal{C}^{n+1}$ sur $[a ; b]$, alors
+:::
+
+:::theoreme Taylor avec reste intégral (globale, à valeurs complexes ou vectorielles)
+Si $f$ est de classe $\mathcal{C}^{n+1}$ sur $[a ; b]$, alors
 $$f(b) = \sum_{k=0}^n\frac{f^{(k)}(a)}{k!}(b - a)^k + \int_a^b\frac{(b - t)^n}{n!}f^{(n+1)}(t)\,dt.$$
-On en déduit l'**inégalité de Taylor-Lagrange** : le reste est majoré en module par $\frac{(b-a)^{n+1}}{(n+1)!}\sup_{[a ; b]}|f^{(n+1)}|$.
+Le reste est donc majoré en module par $\frac{(b-a)^{n+1}}{(n+1)!}\displaystyle\sup_{[a ; b]}|f^{(n+1)}|$ (**inégalité de Taylor-Lagrange**).
+:::
 
-**Laquelle choisir ?**
-• Une limite, un équivalent, la position locale par rapport à une tangente : Taylor-Young.
-• Une inégalité valable sur tout un intervalle, une majoration d'erreur : Taylor-Lagrange.
-• Un reste à estimer finement, une fonction non réelle, un développement en série entière, une régularité à transmettre : le reste intégral.`
+:::methode Laquelle choisir ?
+| Question posée | Formule |
+|:---|:---|
+| une limite, un équivalent, la position locale par rapport à une tangente | Taylor-Young |
+| une inégalité sur tout un intervalle, une majoration d'erreur | Taylor-Lagrange |
+| un reste à estimer finement, une fonction non réelle, une série entière, une régularité à transmettre | reste intégral |
+:::
+
+:::exemple
+Pour tout $x \in \mathbb{R}$, $\left|\cos x - 1 + \frac{x^2}{2}\right| \leq \frac{x^4}{24}$ : c'est l'inégalité de Taylor-Lagrange à l'ordre $3$, car $\cos^{(4)} = \cos$ est bornée par $1$ et le terme de degré $3$ est nul.
+:::`
       },
       {
-        title: '5. Développements limités et dérivabilité',
-        content: r`Un développement limité à l'ordre $n$ est unique. L'existence d'un développement à l'ordre $0$ équivaut à la continuité (après prolongement), et à l'ordre $1$ à la dérivabilité.
-**À partir de l'ordre $2$, l'équivalence cesse.** La fonction $f(x) = x^3\sin\frac1x$, prolongée par $f(0) = 0$, vérifie $f(x) = o(x^2)$, mais elle n'est pas deux fois dérivable en $0$ : $\frac{f'(x)}{x} = 3x\sin\frac1x - \cos\frac1x$ n'a pas de limite en $0$.
+        title: r`5. Développements limités et dérivabilité`,
+        content: r`:::propriete
+Un développement limité à l'ordre $n$ est unique. En avoir un à l'ordre $0$ équivaut à la continuité (après prolongement), à l'ordre $1$ à la dérivabilité.
+:::
 
-• **Primitivation.** Si $f$ est dérivable au voisinage de $a$ et si $f'$ a un développement limité à l'ordre $n$ en $a$, alors $f$ en a un à l'ordre $n + 1$, obtenu en intégrant terme à terme.
-• **Dérivation.** On ne dérive pas un développement limité, sauf si l'on sait que $f'$ en a un, par exemple lorsque $f$ est de classe $\mathcal{C}^\infty$.
+:::contre-exemple À partir de l'ordre $2$, l'équivalence cesse
+$f(x) = x^3\sin\frac1x$, prolongée par $f(0) = 0$, vérifie $f(x) = o(x^2)$, mais elle n'est pas deux fois dérivable en $0$ : $\frac{f'(x)}{x} = 3x\sin\frac1x - \cos\frac1x$ n'a pas de limite en $0$.
+:::
 
-**Fonctions plates.** La fonction égale à $e^{-1/x^2}$ pour $x \neq 0$ et à $0$ en $0$ est de classe $\mathcal{C}^\infty$ et toutes ses dérivées en $0$ sont nulles. Sa série de Taylor en $0$ est nulle : elle converge partout, mais pas vers $f$.
+:::propriete Intégrer, dériver
+• **On peut intégrer.** Si $f$ est dérivable au voisinage de $a$ et si $f'$ a un développement limité à l'ordre $n$ en $a$, $f$ en a un à l'ordre $n + 1$, obtenu en intégrant terme à terme.
+• **On ne dérive pas**, sauf si l'on sait que $f'$ a un développement limité, par exemple lorsque $f$ est de classe $\mathcal{C}^\infty$.
+:::
 
-**Extremums.** Soit $f$ une fonction $p$ fois dérivable en $a$, point intérieur, avec $f'(a) = \dots = f^{(p-1)}(a) = 0$ et $f^{(p)}(a) \neq 0$, $p \geq 2$. Alors $f$ a un extremum local en $a$ si et seulement si $p$ est pair ; c'est un minimum strict si $f^{(p)}(a) > 0$.`
+:::contre-exemple Une fonction plate
+La fonction égale à $e^{-1/x^2}$ pour $x \neq 0$ et à $0$ en $0$ est de classe $\mathcal{C}^\infty$, et toutes ses dérivées en $0$ sont nulles. Sa série de Taylor en $0$ converge partout, mais pas vers $f$.
+:::
+
+:::propriete Extremums
+Soit $f$ une fonction $p$ fois dérivable en $a$, point intérieur, avec $p \geq 2$, $f'(a) = \dots = f^{(p-1)}(a) = 0$ et $f^{(p)}(a) \neq 0$. Alors $f$ a un extremum local en $a$ si et seulement si $p$ est **pair** ; c'est un minimum strict si $f^{(p)}(a) > 0$.
+:::`
       },
       {
-        title: '6. Fonctions convexes : caractérisations',
-        content: [r`Une fonction $f : I \to \mathbb{R}$ est **convexe** si, pour tous $x, y \in I$ et $t \in [0 ; 1]$, $f((1 - t)x + ty) \leq (1 - t)f(x) + tf(y)$. Il revient au même de dire :
-• que son **épigraphe** $\{(x, y) : x \in I,\ y \geq f(x)\}$ est une partie convexe du plan ;
-• que, pour tout $a \in I$, la **pente** $x \mapsto \frac{f(x) - f(a)}{x - a}$ est croissante sur $I \setminus \{a\}$.
+        title: r`6. Fonctions convexes : caractérisations`,
+        content: r`:::definition
+$f : I \to \mathbb{R}$ est **convexe** si, pour tous $x, y \in I$ et $t \in [0 ; 1]$, $f((1 - t)x + ty) \leq (1 - t)f(x) + tf(y)$.
+:::
 
-**Inégalité des trois pentes.** Pour $x < y < z$ dans $I$ :
+:::theoreme Deux reformulations, sans régularité
+• L'**épigraphe** $\{(x, y) : x \in I,\ y \geq f(x)\}$ est une partie convexe du plan.
+• Pour tout $a \in I$, la **pente** $x \mapsto \frac{f(x) - f(a)}{x - a}$ est croissante sur $I \setminus \{a\}$.
+:::
+
+:::propriete Inégalité des trois pentes
+Pour $x < y < z$ dans $I$ :
 $$\frac{f(y) - f(x)}{y - x} \leq \frac{f(z) - f(x)}{z - x} \leq \frac{f(z) - f(y)}{z - y}.$$
+:::
 
-**Fonctions régulières.** Si $f$ est dérivable sur $I$, sont équivalents : $f$ convexe ; $f'$ croissante ; la courbe de $f$ est au-dessus de chacune de ses tangentes. Si $f$ est deux fois dérivable, $f$ est convexe si et seulement si $f'' \geq 0$. Si $f'' > 0$, elle est strictement convexe ; la réciproque est fausse ($x \mapsto x^4$).
+${FIG_CONVEXE}
 
-**Minimum.** Pour une fonction convexe, un minimum local est global. Si elle est dérivable, tout point critique est un minimum global. Si elle est strictement convexe, elle a au plus un point de minimum.`, FIG_CONVEXE].join('\n\n')
+:::theoreme Fonctions régulières
+• Si $f$ est dérivable sur $I$, sont équivalents : $f$ convexe ; $f'$ croissante ; la courbe de $f$ est au-dessus de chacune de ses tangentes.
+• Si $f$ est deux fois dérivable, $f$ est convexe si et seulement si $f'' \geq 0$. Si $f'' > 0$, elle est strictement convexe.
+:::
+
+:::contre-exemple
+$x \mapsto x^4$ est strictement convexe, alors que sa dérivée seconde s'annule en $0$.
+:::
+
+:::theoreme Minimum d'une fonction convexe
+• Un minimum **local** est **global**.
+• Si $f$ est dérivable, tout point critique est un minimum global.
+• Si $f$ est strictement convexe, elle a au plus un point de minimum.
+:::`
       },
       {
-        title: '7. Inégalités de convexité',
-        content: r`**Inégalité de Jensen.** Si $f$ est convexe sur $I$, $x_1, \dots, x_n \in I$, et si $\lambda_1, \dots, \lambda_n \geq 0$ ont pour somme $1$, alors $f\big(\sum\lambda_ix_i\big) \leq \sum\lambda_if(x_i)$.
-**Version intégrale.** Si $g : [a ; b] \to I$ est continue et si $f$ est continue et convexe sur $I$, alors $f\Big(\frac{1}{b-a}\int_a^bg\Big) \leq \frac{1}{b-a}\int_a^bf \circ g$.
+        title: r`7. Inégalités de convexité`,
+        content: r`:::theoreme Jensen
+Si $f$ est convexe sur $I$, $x_1, \dots, x_n \in I$, et si $\lambda_1, \dots, \lambda_n \geq 0$ ont pour somme $1$, alors $f\big(\sum\lambda_ix_i\big) \leq \sum\lambda_if(x_i)$.
 
-**Applications.** On fixe $p, q > 1$ tels que $\frac1p + \frac1q = 1$.
-• **Moyennes** : pour $x_i > 0$, $\sqrt[n]{x_1\cdots x_n} \leq \frac{x_1 + \dots + x_n}{n}$, avec égalité si et seulement si les $x_i$ sont égaux (stricte concavité de $\ln$).
+**Version intégrale.** Si $g : [a ; b] \to I$ est continue et si $f$ est continue et convexe sur $I$, alors $f\Big(\frac{1}{b-a}\int_a^bg\Big) \leq \frac{1}{b-a}\int_a^bf \circ g$.
+:::
+
+:::exemple Moyennes
+Pour $x_i > 0$, $\sqrt[n]{x_1\cdots x_n} \leq \frac{x_1 + \dots + x_n}{n}$, avec égalité si et seulement si les $x_i$ sont égaux. C'est l'inégalité de Jensen pour $-\ln$, strictement convexe.
+:::
+
+**Trois inégalités en chaîne.** On fixe $p, q > 1$ tels que $\frac1p + \frac1q = 1$.
+
+:::theoreme
 • **Young** : pour $a, b \geq 0$, $ab \leq \frac{a^p}{p} + \frac{b^q}{q}$.
 • **Hölder** : $\sum|x_iy_i| \leq \big(\sum|x_i|^p\big)^{1/p}\big(\sum|y_i|^q\big)^{1/q}$. Pour $p = 2$, c'est l'inégalité de Cauchy-Schwarz.
 • **Minkowski** : pour $p \geq 1$, $\|x + y\|_p \leq \|x\|_p + \|y\|_p$.
-• **Hermite-Hadamard** : si $f$ est continue et convexe sur $[a ; b]$, alors $f\big(\frac{a+b}{2}\big) \leq \frac{1}{b-a}\int_a^bf \leq \frac{f(a) + f(b)}{2}$.
-• **Encadrements usuels** : $e^x \geq 1 + x$ sur $\mathbb{R}$, $\ln x \leq x - 1$ sur $]0 ; +\infty[$, $\frac{2}{\pi}x \leq \sin x \leq x$ sur $[0 ; \frac\pi2]$.`
+:::
+
+:::demonstration
+1. **Young.** Si $a, b > 0$, la concavité de $\ln$ donne $\ln\big(\frac{a^p}{p} + \frac{b^q}{q}\big) \geq \frac{1}{p}\ln a^p + \frac 1q\ln b^q = \ln(ab)$.
+2. **Hölder.** On se ramène par homogénéité à $\|x\|_p = \|y\|_q = 1$, puis on somme $|x_iy_i| \leq \frac{|x_i|^p}{p} + \frac{|y_i|^q}{q}$ : le total est $\frac 1p + \frac 1q = 1$.
+3. **Minkowski**, pour $p > 1$. On écrit $\sum|x_i + y_i|^p \leq \sum|x_i||x_i + y_i|^{p-1} + \sum|y_i||x_i + y_i|^{p-1}$, et on applique Hölder à chaque somme, avec $(p-1)q = p$.
+:::
+
+:::propriete Hermite-Hadamard
+Si $f$ est continue et convexe sur $[a ; b]$, alors $f\big(\frac{a+b}{2}\big) \leq \frac{1}{b-a}\displaystyle\int_a^bf \leq \frac{f(a) + f(b)}{2}$.
+:::
+
+:::exemple Encadrements usuels
+$e^x \geq 1 + x$ sur $\mathbb{R}$ ; $\ln x \leq x - 1$ sur $]0 ; +\infty[$ ; $\frac{2}{\pi}x \leq \sin x \leq x$ sur $[0 ; \frac\pi2]$. Les deux premiers comparent une courbe à une tangente, le troisième la compare à une corde et à une tangente.
+:::`
       },
       {
-        title: '8. Régularité des fonctions convexes',
+        title: r`8. Régularité des fonctions convexes`,
         scope: 'externe',
-        content: r`Aucune régularité n'est supposée dans la définition, mais elle en découle à l'intérieur de l'intervalle. Soit $f$ convexe sur un intervalle **ouvert** $I$.
-• $f$ a en tout point une dérivée à gauche $f'_g$ et une dérivée à droite $f'_d$, finies. Elles sont croissantes et, pour $x < y$, $f'_g(x) \leq f'_d(x) \leq f'_g(y) \leq f'_d(y)$.
+        content: r`Aucune régularité n'est supposée dans la définition, mais elle en découle à l'intérieur de l'intervalle.
+
+:::theoreme
+Soit $f$ convexe sur un intervalle **ouvert** $I$.
+• $f$ a en tout point une dérivée à gauche $f'_g$ et une dérivée à droite $f'_d$, finies. Pour $x < y$, $f'_g(x) \leq f'_d(x) \leq f'_g(y) \leq f'_d(y)$.
 • $f$ est donc continue sur $I$, et lipschitzienne sur tout segment contenu dans $I$.
 • L'ensemble des points où $f$ n'est pas dérivable est fini ou dénombrable.
+:::
+
+:::corollaire
 • Si $f$ est dérivable sur $I$, elle est de classe $\mathcal{C}^1$ : sa dérivée est croissante et a la propriété des valeurs intermédiaires.
 • $f$ est le maximum de ses minorantes affines : $f(x) = \max\{\varphi(x) : \varphi \text{ affine}, \varphi \leq f\}$.
+:::
 
-**Au bord**, tout peut arriver : la fonction nulle sur $]0 ; 1]$ et égale à $1$ en $0$ est convexe sur $[0 ; 1]$, mais n'y est pas continue.
-**Comportement global.** Une fonction convexe et majorée sur $\mathbb{R}$ est constante.
-**Convexité au point milieu.** Si $f$ est continue et vérifie $f\big(\frac{x+y}{2}\big) \leq \frac{f(x) + f(y)}{2}$ pour tous $x, y$, alors $f$ est convexe. La continuité ne peut pas être supprimée.`
+:::contre-exemple Au bord, tout peut arriver
+La fonction nulle sur $]0 ; 1]$ et égale à $1$ en $0$ est convexe sur $[0 ; 1]$, mais n'y est pas continue.
+:::
+
+:::propriete Deux compléments
+• Une fonction convexe et majorée sur $\mathbb{R}$ est constante.
+• Si $f$ est **continue** et vérifie $f\big(\frac{x+y}{2}\big) \leq \frac{f(x) + f(y)}{2}$ pour tous $x, y$, alors $f$ est convexe. La continuité ne peut pas être supprimée.
+:::`
       },
       {
-        title: '9. Intégrale sur un segment et sommes de Riemann',
-        content: r`**Théorème fondamental.** Si $f$ est continue sur l'intervalle $I$ et $a \in I$, alors $x \mapsto \int_a^xf$ est l'unique primitive de $f$ sur $I$ qui s'annule en $a$.
-**Changement de variable.** Si $\varphi : [\alpha ; \beta] \to I$ est de classe $\mathcal{C}^1$ et $f$ continue sur $I$, alors $\int_{\varphi(\alpha)}^{\varphi(\beta)}f(x)\,dx = \int_\alpha^\beta f(\varphi(t))\varphi'(t)\,dt$. On ne demande pas que $\varphi$ soit monotone.
-**Première formule de la moyenne.** Si $f$ est continue et $g$ continue par morceaux et positive sur $[a ; b]$, il existe $c \in [a ; b]$ tel que $\int_a^bfg = f(c)\int_a^bg$.
+        title: r`9. Intégrale sur un segment et sommes de Riemann`,
+        content: r`:::theoreme Théorème fondamental
+Si $f$ est **continue** sur l'intervalle $I$ et $a \in I$, alors $x \mapsto \int_a^xf$ est l'unique primitive de $f$ sur $I$ qui s'annule en $a$.
+:::
 
-**Sommes de Riemann.** Si $f$ est continue par morceaux sur $[a ; b]$, alors $\frac{b-a}{n}\sum_{k=1}^nf\big(a + k\frac{b-a}{n}\big) \to \int_a^bf$.
+:::theoreme Changement de variable
+Si $\varphi : [\alpha ; \beta] \to I$ est de classe $\mathcal{C}^1$ et $f$ continue sur $I$, alors $\displaystyle\int_{\varphi(\alpha)}^{\varphi(\beta)}f(x)\,dx = \int_\alpha^\beta f(\varphi(t))\varphi'(t)\,dt$. On ne demande pas que $\varphi$ soit monotone.
+:::
+
+:::propriete Première formule de la moyenne
+Si $f$ est continue et $g$ continue par morceaux et **positive** sur $[a ; b]$, il existe $c \in [a ; b]$ tel que $\int_a^bfg = f(c)\int_a^bg$.
+:::
+
+:::theoreme Sommes de Riemann
+Si $f$ est continue par morceaux sur $[a ; b]$, alors $\displaystyle\frac{b-a}{n}\sum_{k=1}^nf\Big(a + k\frac{b-a}{n}\Big) \to \int_a^bf$.
+:::
+
+:::exemple
+$\displaystyle\sum_{k=1}^n\frac{1}{n + k} = \frac 1n\sum_{k=1}^n\frac{1}{1 + \frac kn} \to \int_0^1\frac{dx}{1 + x} = \ln 2$.
+:::
 
 **Erreurs**, avec $n$ sous-intervalles et $M_j = \sup_{[a ; b]}|f^{(j)}|$, pour $f$ assez régulière :
 
@@ -146,19 +325,46 @@ $$\frac{f(y) - f(x)}{y - x} \leq \frac{f(z) - f(x)}{z - x} \leq \frac{f(z) - f(y
 Pour $f$ de classe $\mathcal{C}^1$ sur $[0 ; 1]$, l'erreur des rectangles à droite est équivalente à $\frac{f(1) - f(0)}{2n}$ dès que $f(1) \neq f(0)$.`
       },
       {
-        title: '10. Intégrales généralisées',
-        content: r`Soit $f$ continue par morceaux sur $[a ; +\infty[$. L'intégrale $\int_a^{+\infty}f$ **converge** si $\int_a^xf$ a une limite finie quand $x \to +\infty$ ; elle converge **absolument** si $\int_a^{+\infty}|f|$ converge, ce qui entraîne la convergence.
-• **Références.** $\int_1^{+\infty}\frac{dt}{t^\alpha}$ converge si et seulement si $\alpha > 1$ ; $\int_0^1\frac{dt}{t^\alpha}$ converge si et seulement si $\alpha < 1$.
-• **Comparaison.** Si $g \geq 0$ et $f = O(g)$, la convergence de $\int g$ entraîne la convergence absolue de $\int f$. Si $f \sim g$ avec $g \geq 0$, les deux intégrales ont la même nature. Les relations $O$, $o$ et $\sim$ s'intègrent comme pour les séries : sur les restes en cas de convergence, sur les intégrales partielles en cas de divergence.
-• **Semi-convergence.** $\int_1^{+\infty}\frac{\sin t}{t^\alpha}\,dt$ converge absolument pour $\alpha > 1$, est semi-convergente pour $0 < \alpha \leq 1$ et diverge pour $\alpha \leq 0$.
-• **Critère d'Abel.** Si $f$ est de classe $\mathcal{C}^1$, décroît vers $0$, et si $g$ est continue avec $x \mapsto \int_a^xg$ bornée, alors $\int_a^{+\infty}fg$ converge (intégration par parties).
+        title: r`10. Intégrales généralisées`,
+        content: r`:::definition
+Soit $f$ continue par morceaux sur $[a ; +\infty[$. L'intégrale $\int_a^{+\infty}f$ **converge** si $\int_a^xf$ a une limite finie quand $x \to +\infty$. Elle converge **absolument** si $\int_a^{+\infty}|f|$ converge, ce qui entraîne la convergence.
+:::
 
-**La limite en l'infini.** La convergence de $\int_a^{+\infty}f$ n'entraîne pas $f(t) \to 0$, même si $f$ est continue et positive (pics de hauteur $1$ et de largeur $2^{-n}$). Elle l'entraîne si $f$ est uniformément continue, ou si l'on sait déjà que $f$ a une limite.`
+:::propriete Références
+$\int_1^{+\infty}\frac{dt}{t^\alpha}$ converge si et seulement si $\alpha > 1$ ; $\int_0^1\frac{dt}{t^\alpha}$ converge si et seulement si $\alpha < 1$.
+:::
+
+:::theoreme Comparaison
+Soit $g \geq 0$.
+• Si $f = O(g)$, la convergence de $\int g$ entraîne la convergence absolue de $\int f$.
+• Si $f \sim g$, les deux intégrales ont la même nature.
+• Les relations $O$, $o$ et $\sim$ s'intègrent comme pour les séries : sur les restes en cas de convergence, sur les intégrales partielles en cas de divergence.
+:::
+
+:::theoreme Critère d'Abel
+Si $f$ est de classe $\mathcal{C}^1$, décroît vers $0$, et si $g$ est continue avec $x \mapsto \int_a^xg$ bornée, alors $\int_a^{+\infty}fg$ converge (intégration par parties).
+:::
+
+:::exemple
+$\int_1^{+\infty}\frac{\sin t}{t^\alpha}\,dt$ converge absolument pour $\alpha > 1$, est semi-convergente pour $0 < \alpha \leq 1$ et diverge pour $\alpha \leq 0$.
+:::
+
+:::contre-exemple Convergence de l'intégrale et limite en l'infini
+$\int_a^{+\infty}f$ peut converger sans que $f(t) \to 0$, même si $f$ est continue et positive : il suffit de pics de hauteur $1$, centrés en chaque entier $n$, de largeur $2^{-n}$.
+:::
+
+:::propriete Quand peut-on conclure que $f(t) \to 0$ ?
+Si $\int_a^{+\infty}f$ converge et si $f$ est uniformément continue, ou si l'on sait déjà que $f$ a une limite.
+:::
+
+:::question Si $f$ est positive, décroissante et si $\int_1^{+\infty}f$ converge, que peut-on dire de $xf(x)$ ?
+Il tend vers $0$. Par décroissance, $\frac x2f(x) \leq \int_{x/2}^xf(t)\,dt$, et ce membre de droite tend vers $0$, comme différence de deux intégrales partielles.
+:::`
       }
     ],
     methods: [
       {
-        title: 'Choisir la bonne formule de Taylor',
+        title: 'Méthode : Choisir la bonne formule de Taylor',
         example: r`Trois questions : une limite, une inégalité, une série.`,
         steps: [
           r`**1. Une limite : Taylor-Young.** $\displaystyle\lim_{x \to 0}\frac{\tan x - x}{x - \sin x}$. On a $\tan x - x \sim \frac{x^3}{3}$ et $x - \sin x \sim \frac{x^3}{6}$ : la limite vaut $2$. L'information utile est locale, un reste en $o(x^3)$ suffit.`,
@@ -169,7 +375,7 @@ Pour $f$ de classe $\mathcal{C}^1$ sur $[0 ; 1]$, l'erreur des rectangles à dro
         ]
       },
       {
-        title: 'Démontrer une inégalité par convexité',
+        title: 'Méthode : Démontrer une inégalité par convexité',
         example: r`Si $x_1, \dots, x_n > 0$ ont pour somme $1$, montrer que $\displaystyle\sum_{i=1}^n\Big(x_i + \frac{1}{x_i}\Big)^2 \geq \frac{(n^2 + 1)^2}{n}$.`,
         steps: [
           r`**1. Reconnaître la structure.** Le membre de gauche est une somme $\sum f(x_i)$, avec une contrainte sur $\sum x_i$ : c'est le cadre de l'inégalité de Jensen à poids égaux.`,
@@ -180,7 +386,7 @@ Pour $f$ de classe $\mathcal{C}^1$ sur $[0 ; 1]$, l'erreur des rectangles à dro
         ]
       },
       {
-        title: r`Étudier une intégrale généralisée oscillante`,
+        title: r`Méthode : Étudier une intégrale généralisée oscillante`,
         example: r`$\displaystyle\int_0^{+\infty}\frac{\sin t}{\sqrt t + \sin t}\,dt$`,
         steps: [
           r`**1. Domaine.** Pour $0 < t \leq 1$, $\sin t > 0$ ; pour $t > 1$, $\sqrt t > 1 \geq -\sin t$. Le dénominateur est strictement positif sur $]0 ; +\infty[$ et la fonction $f$ est continue. En $0$, $f(t) \sim \frac{t}{\sqrt t} = \sqrt t \to 0$ : pas de difficulté.`,
@@ -200,21 +406,31 @@ Pour $f$ de classe $\mathcal{C}^1$ sur $[0 ; 1]$, l'erreur des rectangles à dro
 **1.** $f$ a en tout point de $I$ une dérivée à gauche et une dérivée à droite, finies ; pour $x < y$ dans $I$, $f'_g(x) \leq f'_d(x) \leq f'_g(y) \leq f'_d(y)$. En particulier, $f$ est continue.
 **2.** L'ensemble des points où $f$ n'est pas dérivable est fini ou dénombrable.
 **3.** Si $c \in I$ et $m \in [f'_g(c) ; f'_d(c)]$, alors $f(x) \geq f(c) + m(x - c)$ pour tout $x \in I$. En particulier, $c$ est un point de minimum de $f$ si et seulement si $f'_g(c) \leq 0 \leq f'_d(c)$.`,
-        proof: r`Pour $x \neq y$ dans $I$, notons $\tau(x, y) = \dfrac{f(y) - f(x)}{y - x} = \tau(y, x)$.
+        proof: r`:::idee
+Toute la preuve tient dans l'inégalité des trois pentes. Une pente croissante a des limites à gauche et à droite : ce sont les dérivées cherchées.
+:::
 
-**Préliminaire : inégalité des pentes.** Soit $x < y < z$ dans $I$. On écrit $y = (1 - t)x + tz$ avec $t = \frac{y - x}{z - x} \in {]0 ; 1[}$. La convexité donne $f(y) - f(x) \leq t\,(f(z) - f(x))$, c'est-à-dire $\tau(x, y) \leq \tau(x, z)$. Elle donne aussi $f(z) - f(y) \geq (1 - t)(f(z) - f(x))$, avec $1 - t = \frac{z - y}{z - x}$, c'est-à-dire $\tau(x, z) \leq \tau(y, z)$. Ainsi
+Pour $x \neq y$ dans $I$, notons $\tau(x, y) = \dfrac{f(y) - f(x)}{y - x} = \tau(y, x)$.
+
+**Étape 1 : inégalité des pentes.** Soit $x < y < z$ dans $I$. On écrit $y = (1 - t)x + tz$ avec $t = \frac{y - x}{z - x} \in {]0 ; 1[}$. La convexité donne $f(y) - f(x) \leq t\,(f(z) - f(x))$, c'est-à-dire $\tau(x, y) \leq \tau(x, z)$.
+
+Elle donne aussi $f(z) - f(y) \geq (1 - t)(f(z) - f(x))$, avec $1 - t = \frac{z - y}{z - x}$, c'est-à-dire $\tau(x, z) \leq \tau(y, z)$. Ainsi
 $$\tau(x, y) \leq \tau(x, z) \leq \tau(y, z).$$
 Ces inégalités, appliquées aux trois positions possibles de $c$, montrent que, pour $c \in I$ fixé, la fonction $x \mapsto \tau(c, x)$ est croissante sur $I \setminus \{c\}$.
 
-**1.** Soit $c \in I$. Comme $I$ est ouvert, il existe $y_0 < c < z_0$ dans $I$. La fonction croissante $z \mapsto \tau(c, z)$ est minorée sur $I \cap {]c ; +\infty[}$ par $\tau(c, y_0)$ : elle a donc une limite finie en $c^+$, qui est
+**Étape 2 : dérivées à gauche et à droite (point 1).** Soit $c \in I$. **Comme $I$ est ouvert**, il existe $y_0 < c < z_0$ dans $I$. La fonction croissante $z \mapsto \tau(c, z)$ est minorée sur $I \cap {]c ; +\infty[}$ par $\tau(c, y_0)$ : elle a donc une limite finie en $c^+$, qui est
 $$f'_d(c) = \inf_{z > c}\tau(c, z).$$
 De même $f'_g(c) = \sup_{y < c}\tau(c, y)$ existe et est finie. Comme $\tau(c, y) \leq \tau(c, z)$ dès que $y < c < z$, on obtient $f'_g(c) \leq f'_d(c)$. Une fonction dérivable à gauche et à droite en $c$ y est continue à gauche et à droite, donc continue.
 Soit enfin $x < y$ dans $I$. Par définition des bornes, $f'_d(x) \leq \tau(x, y) = \tau(y, x) \leq f'_g(y)$. D'où les inégalités annoncées.
 
-**2.** Soit $D$ l'ensemble des points où $f$ n'est pas dérivable. D'après le premier point, $x \in D$ si et seulement si $f'_g(x) < f'_d(x)$, c'est-à-dire si l'intervalle ouvert $J_x = {]f'_g(x) ; f'_d(x)[}$ est non vide. Pour $x < y$ dans $D$, on a $f'_d(x) \leq f'_g(y)$, donc $J_x \cap J_y = \varnothing$. Choisissons un rationnel $q_x$ dans chaque $J_x$ : l'application $x \mapsto q_x$ est injective de $D$ dans $\mathbb{Q}$. Donc $D$ est fini ou dénombrable.
+**Étape 3 : points de non-dérivabilité (point 2).** Soit $D$ l'ensemble des points où $f$ n'est pas dérivable. D'après le premier point, $x \in D$ si et seulement si $f'_g(x) < f'_d(x)$, c'est-à-dire si l'intervalle ouvert $J_x = {]f'_g(x) ; f'_d(x)[}$ est non vide. Pour $x < y$ dans $D$, on a $f'_d(x) \leq f'_g(y)$, donc $J_x \cap J_y = \varnothing$.
 
-**3.** Soit $m \in [f'_g(c) ; f'_d(c)]$ et $x \in I$. Si $x > c$, alors $\tau(c, x) \geq f'_d(c) \geq m$, donc $f(x) - f(c) \geq m(x - c)$. Si $x < c$, alors $\tau(c, x) \leq f'_g(c) \leq m$ et, en multipliant par $x - c < 0$, on obtient encore $f(x) - f(c) \geq m(x - c)$. Le cas $x = c$ est évident.
-Si $f'_g(c) \leq 0 \leq f'_d(c)$, on prend $m = 0$ : $f(x) \geq f(c)$ pour tout $x$. Réciproquement, si $c$ est un point de minimum, alors $\tau(c, z) \geq 0$ pour $z > c$ et $\tau(c, y) \leq 0$ pour $y < c$, d'où $f'_g(c) \leq 0 \leq f'_d(c)$ par passage à la limite. $\blacksquare$
+Choisissons un rationnel $q_x$ dans chaque $J_x$ : l'application $x \mapsto q_x$ est injective de $D$ dans $\mathbb{Q}$. Donc $D$ est fini ou dénombrable.
+
+**Étape 4 : droites d'appui (point 3).** Soit $m \in [f'_g(c) ; f'_d(c)]$ et $x \in I$. Si $x > c$, alors $\tau(c, x) \geq f'_d(c) \geq m$, donc $f(x) - f(c) \geq m(x - c)$. Si $x < c$, alors $\tau(c, x) \leq f'_g(c) \leq m$ et, en multipliant par $x - c < 0$, on obtient encore $f(x) - f(c) \geq m(x - c)$. Le cas $x = c$ est évident.
+Si $f'_g(c) \leq 0 \leq f'_d(c)$, on prend $m = 0$ : $f(x) \geq f(c)$ pour tout $x$.
+
+Réciproquement, si $c$ est un point de minimum, alors $\tau(c, z) \geq 0$ pour $z > c$ et $\tau(c, y) \leq 0$ pour $y < c$, d'où $f'_g(c) \leq 0 \leq f'_d(c)$ par passage à la limite. $\blacksquare$
 
 **Application.** Le troisième point démontre l'inégalité de Jensen sans régularité. Si $X$ est une variable aléatoire intégrable à valeurs dans $I$ telle que $f(X)$ soit intégrable, alors $c = E(X) \in I$ et, en prenant l'espérance dans $f(X) \geq f(c) + m(X - c)$, on trouve $E(f(X)) \geq f(E(X))$.`,
         tips: [
@@ -230,18 +446,22 @@ Si $f'_g(c) \leq 0 \leq f'_d(c)$, on prend $m = 0$ : $f(x) \geq f(c)$ pour tout 
 **1.** $f$ a un unique zéro $\ell \in {]a ; b[}$. Pour tout $x_0 \in [\ell ; b]$, la suite $x_{n+1} = x_n - \dfrac{f(x_n)}{f'(x_n)}$ est bien définie, décroissante, et converge vers $\ell$.
 **2.** Pour tout $n$, $0 \leq x_{n+1} - \ell \leq K(x_n - \ell)^2$, donc $K(x_n - \ell) \leq \big(K(x_0 - \ell)\big)^{2^n}$.
 **3.** Si $x_0 > \ell$, alors $x_{n+1} - \ell \sim \dfrac{f''(\ell)}{2f'(\ell)}(x_n - \ell)^2$ : la convergence est exactement quadratique.`,
-        proof: [FIG_NEWTON, r`**Préliminaire.** Les fonctions $f'$ et $f''$ sont continues sur un segment, donc $m > 0$ et $M$ est fini. La fonction $f$ est continue et strictement croissante, avec $f(a) < 0 < f(b)$ : elle a un unique zéro $\ell \in {]a ; b[}$. Posons $\varphi(x) = x - \dfrac{f(x)}{f'(x)}$ sur $[a ; b]$.
+        proof: [FIG_NEWTON, r`**Étape 1 : préliminaire.** Les fonctions $f'$ et $f''$ sont continues sur un segment, donc $m > 0$ et $M$ est fini. La fonction $f$ est continue et strictement croissante, avec $f(a) < 0 < f(b)$ : elle a un unique zéro $\ell \in {]a ; b[}$. Posons $\varphi(x) = x - \dfrac{f(x)}{f'(x)}$ sur $[a ; b]$.
 
-**Formule de l'erreur.** Soit $x \in [\ell ; b]$. La formule de Taylor-Lagrange à l'ordre $1$ entre $x$ et $\ell$ fournit $c_x \in [\ell ; x]$ tel que
+**Étape 2 : formule de l'erreur.** Soit $x \in [\ell ; b]$. La formule de Taylor-Lagrange à l'ordre $1$ entre $x$ et $\ell$ fournit $c_x \in [\ell ; x]$ tel que
 $$0 = f(\ell) = f(x) + (\ell - x)f'(x) + \frac{(\ell - x)^2}{2}f''(c_x).$$
 En divisant par $f'(x) > 0$, on obtient $\dfrac{f(x)}{f'(x)} = (x - \ell) - \dfrac{f''(c_x)}{2f'(x)}(x - \ell)^2$, donc
 $$\varphi(x) - \ell = \frac{f''(c_x)}{2f'(x)}(x - \ell)^2. \qquad (\ast)$$
 
-**1.** Soit $x \in [\ell ; b]$. Comme $f'' > 0$, la formule $(\ast)$ donne $\varphi(x) \geq \ell$. Géométriquement, la tangente est sous la courbe, donc elle coupe l'axe à droite de $\ell$. Comme $f(x) \geq 0$ et $f'(x) > 0$, on a aussi $\varphi(x) \leq x$. Ainsi $\ell \leq \varphi(x) \leq x \leq b$ : l'intervalle $[\ell ; b]$ est stable par $\varphi$, la suite est bien définie, décroissante et minorée par $\ell$. Elle converge vers un réel $\ell' \in [\ell ; b]$. La fonction $\varphi$ est continue, donc $\varphi(\ell') = \ell'$, c'est-à-dire $f(\ell') = 0$, et $\ell' = \ell$.
+**Étape 3 : monotonie et convergence (point 1).** Soit $x \in [\ell ; b]$. **Comme $f'' > 0$**, la formule $(\ast)$ donne $\varphi(x) \geq \ell$.
 
-**2.** Dans $(\ast)$, on majore $f''(c_x)$ par $M$ et on minore $f'(x)$ par $m$ : $0 \leq x_{n+1} - \ell \leq K(x_n - \ell)^2$. Posons $\delta_n = K(x_n - \ell) \geq 0$. Alors $\delta_{n+1} \leq \delta_n^2$, et une récurrence immédiate donne $\delta_n \leq \delta_0^{2^n}$.
+Géométriquement, la tangente est sous la courbe, donc elle coupe l'axe à droite de $\ell$. Comme $f(x) \geq 0$ et $f'(x) > 0$, on a aussi $\varphi(x) \leq x$.
 
-**3.** Si $x_0 > \ell$, la formule $(\ast)$ et l'hypothèse $f'' > 0$ montrent que $x_n > \ell$ pour tout $n$. On peut donc écrire
+Ainsi $\ell \leq \varphi(x) \leq x \leq b$ : l'intervalle $[\ell ; b]$ est stable par $\varphi$, la suite est bien définie, décroissante et minorée par $\ell$. Elle converge vers un réel $\ell' \in [\ell ; b]$. La fonction $\varphi$ est continue, donc $\varphi(\ell') = \ell'$, c'est-à-dire $f(\ell') = 0$, et $\ell' = \ell$.
+
+**Étape 4 : vitesse (point 2).** Dans $(\ast)$, on majore $f''(c_x)$ par $M$ et on minore $f'(x)$ par $m$ : $0 \leq x_{n+1} - \ell \leq K(x_n - \ell)^2$. Posons $\delta_n = K(x_n - \ell) \geq 0$. Alors $\delta_{n+1} \leq \delta_n^2$, et une récurrence immédiate donne $\delta_n \leq \delta_0^{2^n}$.
+
+**Étape 5 : équivalent (point 3).** Si $x_0 > \ell$, la formule $(\ast)$ et l'hypothèse $f'' > 0$ montrent que $x_n > \ell$ pour tout $n$. On peut donc écrire
 $$\frac{x_{n+1} - \ell}{(x_n - \ell)^2} = \frac{f''(c_n)}{2f'(x_n)}, \qquad c_n \in [\ell ; x_n].$$
 Comme $x_n \to \ell$, on a aussi $c_n \to \ell$ et, par continuité de $f'$ et $f''$, le quotient tend vers $\dfrac{f''(\ell)}{2f'(\ell)} \neq 0$. $\blacksquare$
 
@@ -258,9 +478,15 @@ Comme $x_n \to \ell$, on a aussi $c_n \to \ell$ et, par continuité de $f'$ et $
         statement: r`Soit $n \geq 2$ et $f : \mathbb{R} \to \mathbb{R}$ de classe $\mathcal{C}^n$, telle que $f$ et $f^{(n)}$ soient bornées. Alors toutes les dérivées $f^{(k)}$, $0 \leq k \leq n$, sont bornées et, en notant $M_k = \sup_{\mathbb{R}}|f^{(k)}|$,
 $$M_k \leq 2^{k(n-k)/2}\,M_0^{1 - k/n}\,M_n^{k/n} \qquad (1 \leq k \leq n - 1).$$
 Pour $n = 2$ : $M_1 \leq \sqrt{2M_0M_2}$.`,
-        proof: r`**Étape 1 : les dérivées intermédiaires sont bornées.** Soit $x \in \mathbb{R}$ et $j \in \{1, \dots, n - 1\}$. La formule de Taylor-Lagrange entre $x$ et $x + j$ donne un réel $\xi_j$ tel que
+        proof: r`:::idee
+La formule de Taylor écrite au point $x_n$ donne une expression exacte de l'erreur suivante. Son signe donne la monotonie, sa taille donne la vitesse quadratique.
+:::
+
+**Étape 1 : les dérivées intermédiaires sont bornées.** Soit $x \in \mathbb{R}$ et $j \in \{1, \dots, n - 1\}$. La formule de Taylor-Lagrange entre $x$ et $x + j$ donne un réel $\xi_j$ tel que
 $$\sum_{k=1}^{n-1}\frac{j^k}{k!}f^{(k)}(x) = f(x + j) - f(x) - \frac{j^n}{n!}f^{(n)}(\xi_j).$$
-Le second membre est majoré en valeur absolue par $2M_0 + \frac{n^n}{n!}M_n$, indépendamment de $x$. Le premier membre est la $j$-ième coordonnée de $V\,\big(f'(x), \dots, f^{(n-1)}(x)\big)^{\mathsf T}$, où $V = \big(\frac{j^k}{k!}\big)_{1 \leq j, k \leq n-1}$. Cette matrice est inversible : à des facteurs non nuls près sur les lignes et les colonnes, c'est la matrice de Vandermonde des réels distincts $1, 2, \dots, n - 1$. En multipliant par $V^{-1}$, qui ne dépend pas de $x$, on voit que $f', \dots, f^{(n-1)}$ sont bornées.
+Le second membre est majoré en valeur absolue par $2M_0 + \frac{n^n}{n!}M_n$, indépendamment de $x$. Le premier membre est la $j$-ième coordonnée de $V\,\big(f'(x), \dots, f^{(n-1)}(x)\big)^{\mathsf T}$, où $V = \big(\frac{j^k}{k!}\big)_{1 \leq j, k \leq n-1}$. Cette matrice est inversible : à des facteurs non nuls près sur les lignes et les colonnes, c'est la matrice de Vandermonde des réels distincts $1, 2, \dots, n - 1$.
+
+En multipliant par $V^{-1}$, qui ne dépend pas de $x$, on voit que $f', \dots, f^{(n-1)}$ sont bornées.
 
 **Étape 2 : cas $n = 2$.** Soit $x \in \mathbb{R}$ et $h > 0$. La formule de Taylor-Lagrange à l'ordre $1$ donne
 $$f(x + h) = f(x) + hf'(x) + \frac{h^2}{2}f''(\xi), \qquad f(x - h) = f(x) - hf'(x) + \frac{h^2}{2}f''(\eta).$$
@@ -290,7 +516,11 @@ On remplace : $\ln M_k \leq \big(1 - \frac kn\big)\ln M_0 + \frac kn\ln M_n + \f
         statement: r`Soit $a < c < b$, $\varphi : [a ; b] \to \mathbb{R}$ de classe $\mathcal{C}^2$ telle que $\varphi(x) > \varphi(c)$ pour tout $x \neq c$ et $\varphi''(c) > 0$. Soit $g : [a ; b] \to \mathbb{R}$ continue avec $g(c) \neq 0$. Alors, quand $n \to +\infty$,
 $$\int_a^bg(x)\,e^{-n\varphi(x)}\,dx \sim g(c)\sqrt{\frac{2\pi}{n\varphi''(c)}}\;e^{-n\varphi(c)}.$$
 **Application.** $\displaystyle\sum_{k=0}^{+\infty}\frac{(n/2)^{2k}}{(k!)^2} = \frac{1}{2\pi}\int_{-\pi}^\pi e^{n\cos\theta}\,d\theta \sim \frac{e^n}{\sqrt{2\pi n}}$.`,
-        proof: r`En remplaçant $\varphi$ par $\varphi - \varphi(c)$, ce qui multiplie l'intégrale par $e^{n\varphi(c)}$, on se ramène au cas $\varphi(c) = 0$. Alors $\varphi(x) > 0$ pour $x \neq c$. Comme $c$ est un minimum intérieur, $\varphi'(c) = 0$.
+        proof: r`:::idee
+On démontre d'abord le cas $n = 2$ en comparant $f(x + h)$ et $f(x - h)$, puis on choisit le meilleur $h$. Le cas général s'en déduit par un argument de convexité sur les logarithmes des $M_k$.
+:::
+
+En remplaçant $\varphi$ par $\varphi - \varphi(c)$, ce qui multiplie l'intégrale par $e^{n\varphi(c)}$, on se ramène au cas $\varphi(c) = 0$. Alors $\varphi(x) > 0$ pour $x \neq c$. Comme $c$ est un minimum intérieur, $\varphi'(c) = 0$.
 
 **Étape 1 : une minoration quadratique.** Montrons qu'il existe $\mu > 0$ tel que $\varphi(x) \geq \mu(x - c)^2$ pour tout $x \in [a ; b]$. La fonction
 $$\psi(x) = \frac{\varphi(x)}{(x - c)^2} \quad (x \neq c), \qquad \psi(c) = \frac{\varphi''(c)}{2}$$
@@ -310,7 +540,9 @@ en utilisant l'intégrale de Gauss $\int_{\mathbb{R}}e^{-s^2}\,ds = \sqrt\pi$. L
 
 **Application.** On développe l'exponentielle. Pour $n$ fixé, la série $\sum_j\frac{n^j\cos^j\theta}{j!}$ converge normalement en $\theta$ sur $[-\pi ; \pi]$, donc
 $$\frac{1}{2\pi}\int_{-\pi}^\pi e^{n\cos\theta}\,d\theta = \sum_{j=0}^{+\infty}\frac{n^j}{j!}\cdot\frac{1}{2\pi}\int_{-\pi}^\pi\cos^j\theta\,d\theta.$$
-Avec $\cos\theta = \frac{e^{i\theta} + e^{-i\theta}}{2}$, l'intégrale moyenne de $\cos^j$ est nulle pour $j$ impair et vaut $\frac{1}{4^k}\binom{2k}{k}$ pour $j = 2k$. Le terme d'indice $2k$ est donc $\frac{n^{2k}}{(2k)!}\cdot\frac{(2k)!}{4^k(k!)^2} = \frac{(n/2)^{2k}}{(k!)^2}$, d'où l'égalité.
+Avec $\cos\theta = \frac{e^{i\theta} + e^{-i\theta}}{2}$, l'intégrale moyenne de $\cos^j$ est nulle pour $j$ impair et vaut $\frac{1}{4^k}\binom{2k}{k}$ pour $j = 2k$.
+
+Le terme d'indice $2k$ est donc $\frac{n^{2k}}{(2k)!}\cdot\frac{(2k)!}{4^k(k!)^2} = \frac{(n/2)^{2k}}{(k!)^2}$, d'où l'égalité.
 La fonction $\varphi(\theta) = -\cos\theta$ a sur $[-\pi ; \pi]$ un unique minimum, atteint en $0$, avec $\varphi(0) = -1$ et $\varphi''(0) = 1$. Le théorème, avec $g = 1$, donne $\int_{-\pi}^\pi e^{n\cos\theta}\,d\theta \sim \sqrt{\frac{2\pi}{n}}\,e^n$, puis l'équivalent annoncé. $\blacksquare$`,
         tips: [
           r`La minoration $\varphi(x) \geq \mu(x - c)^2$ évite de découper l'intégrale : bien justifier la continuité de $\psi$ en $c$.`,
@@ -328,18 +560,22 @@ La fonction $\varphi(\theta) = -\cos\theta$ a sur $[-\pi ; \pi]$ un unique minim
 (b) L'ensemble $J = f(I)$ est un intervalle, et la réciproque $g : J \to I$ est continue.
 
 (c) On suppose $f$ dérivable en $x_0 \in I$. Alors $g$ est dérivable en $y_0 = f(x_0)$ si et seulement si $f'(x_0) \neq 0$, et dans ce cas $g'(y_0) = \dfrac{1}{f'(x_0)}$.`,
-        proof: r`**(a)** Il s'agit de montrer que $f(b) - f(a)$ a le même signe pour tous les couples $a < b$ de $I$. Soit $a < b$ et $c < d$ dans $I$. Pour $t \in [0 ; 1]$, posons
+        proof: r`:::idee
+Quand $n$ est grand, l'exponentielle écrase tout sauf un voisinage de $c$, de largeur $\frac{1}{\sqrt n}$. On change d'échelle pour voir ce voisinage, et on reconnaît une intégrale de Gauss.
+:::
+
+**Étape 1 : monotonie (a).** Il s'agit de montrer que $f(b) - f(a)$ a le même signe pour tous les couples $a < b$ de $I$. Soit $a < b$ et $c < d$ dans $I$. Pour $t \in [0 ; 1]$, posons
 $$a_t = (1 - t)a + tc, \qquad b_t = (1 - t)b + td, \qquad h(t) = f(b_t) - f(a_t).$$
 Comme $I$ est un intervalle, $a_t$ et $b_t$ sont dans $I$. De plus $b_t - a_t = (1 - t)(b - a) + t(d - c) > 0$, donc $a_t \neq b_t$ et, par injectivité, $h(t) \neq 0$. La fonction $h$ est continue sur $[0 ; 1]$ et ne s'annule pas : d'après le théorème des valeurs intermédiaires, $h(0) = f(b) - f(a)$ et $h(1) = f(d) - f(c)$ sont de même signe.
 
-**(b)** L'image d'un intervalle par une fonction continue est un intervalle, encore par le théorème des valeurs intermédiaires. Quitte à remplacer $f$ par $-f$, on suppose $f$ strictement croissante ; $g$ l'est aussi. Soit $y_0 = f(x_0) \in J$ et $\varepsilon > 0$. Montrons que $g$ est continue à droite en $y_0$.
+**Étape 2 : continuité de la réciproque (b).** L'image d'un intervalle par une fonction continue est un intervalle, encore par le théorème des valeurs intermédiaires. Quitte à remplacer $f$ par $-f$, on suppose $f$ strictement croissante ; $g$ l'est aussi. Soit $y_0 = f(x_0) \in J$ et $\varepsilon > 0$. Montrons que $g$ est continue à droite en $y_0$.
 
 • Si $x_0$ est le plus grand élément de $I$, alors $y_0$ est le plus grand élément de $J$ : il n'y a rien à montrer.
 • Sinon, il existe $x_1 \in I$ tel que $x_0 < x_1 \leq x_0 + \varepsilon$. Posons $y_1 = f(x_1) > y_0$. Pour tout $y \in J \cap [y_0 ; y_1]$, la croissance de $g$ donne $x_0 \leq g(y) \leq x_1 \leq x_0 + \varepsilon$.
 
 On raisonne de même à gauche : $g$ est continue en $y_0$.
 
-**(c)** Soit $y \in J$, $y \neq y_0$, et $x = g(y)$. Alors $x \neq x_0$, $f(x) \neq f(x_0)$ et
+**Étape 3 : dérivabilité de la réciproque (c).** Soit $y \in J$, $y \neq y_0$, et $x = g(y)$. Alors $x \neq x_0$, $f(x) \neq f(x_0)$ et
 $$\frac{g(y) - g(y_0)}{y - y_0} = \frac{x - x_0}{f(x) - f(x_0)} = \left(\frac{f(x) - f(x_0)}{x - x_0}\right)^{-1}.$$
 Quand $y$ tend vers $y_0$, $x = g(y)$ tend vers $x_0$ par continuité de $g$, donc le taux d'accroissement entre parenthèses tend vers $f'(x_0)$.
 
@@ -375,6 +611,17 @@ Quand $y$ tend vers $y_0$, $x = g(y)$ tend vers $x_0$ par continuité de $g$, do
       { q: r`Peut-on utiliser des sommes de Riemann pour une intégrale généralisée ?`, a: r`Pas en général. Mais si $f$ est continue et monotone sur $]0 ; 1]$ avec $\int_0^1f$ convergente, alors $\frac1n\sum_{k=1}^nf\big(\frac kn\big) \to \int_0^1f$, par encadrement. Pour $f = \ln$, on retrouve $\frac{\sqrt[n]{n!}}{n} \to \frac1e$.` },
       { q: r`Que dire d'une fonction convexe sur $\mathbb{R}$ dont la limite en $-\infty$ et en $+\infty$ est $0$ ? (externe)`, a: r`Elle est bornée au voisinage de $\pm\infty$ et continue, donc majorée sur $\mathbb{R}$ : elle est constante, donc nulle.` },
       { q: r`Comment montrer que $x \mapsto e^{-1/x^2}$, prolongée par $0$, est de classe $\mathcal{C}^\infty$ ?`, a: r`Par récurrence, pour $x \neq 0$, $f^{(n)}(x) = P_n\big(\frac1x\big)e^{-1/x^2}$ avec $P_n$ polynomiale. Par croissances comparées, cette expression tend vers $0$ en $0$. Le théorème de limite de la dérivée, appliqué successivement à $f, f', \dots$, montre que chaque $f^{(n)}(0)$ existe et vaut $0$.` }
+    ],
+    recap: [
+      r`Valeurs intermédiaires : intervalle. Bornes atteintes et continuité uniforme : segment.`,
+      r`L'égalité des accroissements finis est réservée aux fonctions **réelles** ; l'inégalité vaut dans $\mathbb{C}$.`,
+      r`Une dérivée a la propriété des valeurs intermédiaires, même si elle n'est pas continue (Darboux).`,
+      r`Local : Taylor-Young. Global et réel : Taylor-Lagrange. Estimation fine, valeurs complexes : reste intégral.`,
+      r`Un développement limité s'intègre, il ne se dérive pas sans hypothèse.`,
+      r`Convexe : cordes au-dessus, tangentes au-dessous, pentes croissantes ; un minimum local est global.`,
+      r`Jensen, puis Young, Hölder, Minkowski.`,
+      r`Erreur : $\frac 1n$ pour les rectangles, $\frac{1}{n^2}$ pour les trapèzes, $\frac{1}{n^4}$ pour Simpson.`,
+      r`Une intégrale peut converger sans que la fonction tende vers $0$.`
     ],
     flashcards: [
       { q: r`Hypothèses de la formule de Taylor-Young à l'ordre $n$ en $a$ ?`, a: r`$f$ est $n$ fois dérivable **au point** $a$. C'est tout : aucune hypothèse sur la dérivée $n$-ième ailleurs.` },

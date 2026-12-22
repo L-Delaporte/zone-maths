@@ -11285,7 +11285,8 @@ html:not([data-simple]) .lac-hero .lac-title { max-width: calc(100% - 330px); }
 .course-needs-title { margin: 0.8rem 0 0.3rem; }
 .course-intro .math-list a { color: var(--primary-text); font-weight: 600; }
 .course-recap { border-left: 4px solid var(--success); }
-.course-card svg { max-width: 100%; height: auto; }
+/* Figures seulement : les radicaux de KaTeX sont aussi des svg, leur hauteur ne doit pas changer */
+.course-card svg.geo-svg-figure, .course-card svg[role="img"] { max-width: 100%; height: auto; }
 @media (max-width: 600px) { .cb { padding: 0.7rem 0.8rem; } .cb.course-details { padding: 0; } }
 @media print {
   .cb { padding: 4px 8px; margin: 5px 0; background: transparent; break-inside: avoid; }
