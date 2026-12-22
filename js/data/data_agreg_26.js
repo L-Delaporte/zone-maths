@@ -42,7 +42,7 @@ Une question de cours reçoit la même attention qu'une question difficile : c'e
       {
         title: '3. Quantificateurs et logique',
         content: r`• L'ordre des quantificateurs change le sens. « $\forall x\ \exists y$ » laisse $y$ dépendre de $x$ ; « $\exists y\ \forall x$ » donne un même $y$ pour tous. C'est la différence entre continuité et continuité uniforme, entre convergence simple et convergence uniforme.
-• La négation de « $\forall x,\ P(x) \Rightarrow Q(x)$ » est « $\exists x,\ P(x)$ et non $Q(x)$ ». Une négation ne contient donc pas de « $\Rightarrow$ ».
+• La négation de « $\forall x,\ P(x) \Rightarrow Q(x)$ » est « $\exists x,\ P(x)$ et non $Q(x)$ ». La négation d'une implication n'est donc pas une implication.
 • Une implication, sa **réciproque** et sa **contraposée** sont trois énoncés différents ; seule la contraposée équivaut à l'implication de départ.
 • Un raisonnement par **analyse et synthèse** comporte deux parties : les candidats possibles, puis la vérification. Oublier la synthèse, c'est n'avoir démontré que l'unicité.
 • Les symboles $\forall$, $\exists$, $\Rightarrow$ et $\Leftrightarrow$ ne sont pas des abréviations. Dans une phrase en français, on écrit « pour tout », « il existe », « donc ».
@@ -52,15 +52,15 @@ Une question de cours reçoit la même attention qu'une question difficile : c'e
         title: '4. Les hypothèses que l\'on oublie le plus',
         content: r`| Résultat | À vérifier |
 | --- | --- |
-| Intégration par parties | $u$ et $v$ de classe $\mathcal{C}^1$ sur le segment ; sur un intervalle quelconque, existence des limites |
+| Intégration par parties | $u$ et $v$ de classe $\mathcal{C}^1$ sur le segment ; sur un intervalle quelconque, limites de $uv$ aux bornes et convergence de l'une des deux intégrales |
 | Changement de variable | classe $\mathcal{C}^1$, bornes, et bijectivité pour une intégrale généralisée |
 | Théorème spectral | matrice **réelle** symétrique ou complexe hermitienne |
 | Équivalents | on ne les additionne pas, on ne les compose pas |
 | Comparaison de séries par équivalents | termes de signe constant à partir d'un certain rang |
 | Convergence dominée | fonction dominante intégrable et **indépendante de $n$** |
 | Fermé borné donc compact | dimension **finie** |
-| Point fixe de Banach | partie complète, **stable**, rapport strictement inférieur à $1$ |
-| $\mathbb{E}(XY) = \mathbb{E}(X)\,\mathbb{E}(Y)$ | indépendance, ou absence de corrélation |
+| Point fixe de Banach | partie non vide, complète, **stable**, rapport strictement inférieur à $1$ |
+| $\mathbb{E}(XY) = \mathbb{E}(X)\,\mathbb{E}(Y)$ | variables intégrables et indépendantes (ou non corrélées) |
 | Division par $x$, par $\lambda$, par $f(x)$ | la quantité n'est pas nulle |
 | $F \oplus G = E$ | intersection nulle **et** dimensions |`
       },
@@ -124,10 +124,10 @@ Mieux vaut une moitié de sujet traitée proprement que des bribes partout : les
       }
     ],
     trueFalse: [
-      { q: r`Pour réfuter « toute matrice de $\mathcal{M}_n(\mathbb{R})$ inversible est diagonalisable », il suffit d'exhiber une matrice.`, v: true, a: r`L'affirmation est universelle : un contre-exemple suffit. $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ est inversible, a $1$ pour seule valeur propre et n'est pas $I_2$ : elle n'est pas diagonalisable.` },
+      { q: r`Pour réfuter « pour tout $n \geq 1$, toute matrice inversible de $\mathcal{M}_n(\mathbb{R})$ est diagonalisable », il suffit d'exhiber une matrice.`, v: true, a: r`L'affirmation est universelle : un contre-exemple suffit. $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ est inversible, a $1$ pour seule valeur propre et n'est pas $I_2$ : elle n'est pas diagonalisable.` },
       { q: r`La négation de « $f$ est croissante sur $\mathbb{R}$ » est « $f$ est décroissante sur $\mathbb{R}$ ».`, v: false, a: r`La négation est : il existe $x < y$ tels que $f(x) > f(y)$. La fonction $\sin$ n'est ni croissante ni décroissante sur $\mathbb{R}$.` },
       { q: r`Si $u_n \sim v_n$, alors $e^{u_n} \sim e^{v_n}$.`, v: false, a: r`$u_n = n + 1$ et $v_n = n$ sont équivalentes, mais $\frac{e^{u_n}}{e^{v_n}} = e$. Il faut et il suffit que $u_n - v_n \to 0$.` },
-      { q: r`Pour montrer que $F$ est un sous-espace vectoriel, il suffit de montrer qu'il est stable par combinaisons linéaires.`, v: false, a: r`Il faut aussi qu'il soit **non vide** : l'ensemble vide est stable par combinaisons linéaires de deux de ses éléments. En pratique, on vérifie que $0 \in F$.` },
+      { q: r`Pour montrer que $F$ est un sous-espace vectoriel, il suffit de montrer que $\lambda x + \mu y \in F$ pour tous $x, y \in F$ et tous scalaires $\lambda, \mu$.`, v: false, a: r`Il faut aussi qu'il soit **non vide** : l'ensemble vide vérifie cette propriété. En pratique, on vérifie que $0 \in F$.` },
       { q: r`Si une question commence par « montrer que » et qu'on ne sait pas la traiter, on peut utiliser son résultat dans la suite en l'admettant.`, v: true, a: r`À condition de l'écrire clairement (« on admet le résultat de la question 3 »). C'est l'intérêt des énoncés qui donnent le résultat à démontrer.` },
       { q: r`Si $f$ est continue sur $[0 ; 1]$ et si $\int_0^1 f = 0$, alors $f$ est nulle.`, v: false, a: r`$f(x) = x - \frac{1}{2}$ donne un contre-exemple. Il manque l'hypothèse « $f$ de signe constant ». Alors, si $f(a) \neq 0$, la continuité donne un intervalle de longueur non nulle où $|f| \geq \frac{|f(a)|}{2}$, et l'intégrale n'est pas nulle.` },
       { q: r`Dans un raisonnement par analyse et synthèse, l'analyse suffit à prouver l'existence.`, v: false, a: r`L'analyse montre que, **si** une solution existe, elle a telle forme : c'est l'unicité. La synthèse vérifie que l'objet trouvé convient : c'est l'existence.` }
@@ -149,7 +149,7 @@ Mieux vaut une moitié de sujet traitée proprement que des bribes partout : les
       { q: r`Négation de « pour tout $\varepsilon > 0$, il existe $N$ tel que, pour tout $n \geq N$, $|u_n - \ell| \leq \varepsilon$ » ?`, a: r`Il existe $\varepsilon > 0$ tel que, pour tout $N$, il existe $n \geq N$ avec $|u_n - \ell| > \varepsilon$.` },
       { q: r`Hypothèse de signe dans la comparaison de deux séries par équivalents ?`, a: r`Les termes gardent un signe constant à partir d'un certain rang.` },
       { q: r`Que doit vérifier la fonction dominante du théorème de convergence dominée ?`, a: r`Être intégrable et majorer $|f_n|$ pour tout $n$, **sans dépendre de $n$**.` },
-      { q: r`Un contre-exemple à « fermé et borné entraîne compact » ?`, a: r`La boule unité fermée de tout espace normé de dimension infinie (théorème de Riesz).` },
+      { q: r`Un contre-exemple à « fermé et borné entraîne compact » ?`, a: r`La boule unité fermée de tout espace normé de dimension infinie (théorème de Riesz, au programme de l'externe).` },
       { q: r`Une fonction dérivable de dérivée non continue ?`, a: r`$f(x) = x^2\sin\frac{1}{x}$ pour $x \neq 0$ et $f(0) = 0$.` },
       { q: r`Une suite telle que $u_{n+1} - u_n \to 0$ et qui diverge ?`, a: r`$u_n = \ln n$, ou les sommes partielles de la série harmonique.` },
       { q: r`Réciproque du théorème de Lagrange ?`, a: r`Fausse : le groupe alterné $\mathfrak{A}_4$, d'ordre $12$, n'a pas de sous-groupe d'ordre $6$.` },
@@ -184,7 +184,7 @@ Mieux vaut une moitié de sujet traitée proprement que des bribes partout : les
       [r`$u_n = \dfrac{2 + (-1)^n}{n}$`, r`$u_n = \dfrac{(-1)^n}{n}$`, r`$u_n = \dfrac{1}{n^2}$`, r`$u_n = 2 + \dfrac{(-1)^n}{n}$`], 0,
       r`Le contre-exemple doit vérifier **toutes** les hypothèses.`,
       r`Éliminez les suites qui prennent des valeurs négatives et celles qui ne tendent pas vers $0$.`,
-      r`$u_n = \frac{2 + (-1)^n}{n}$ est strictement positive, majorée par $\frac{3}{n}$, donc tend vers $0$. Pour $n$ impair, $u_n = \frac{1}{n}$ et $u_{n+1} = \frac{3}{n+1} > \frac{1}{n}$ : elle n'est jamais décroissante à partir d'un certain rang. Les autres suites ne vérifient pas une hypothèse, ou bien sont décroissantes.`),
+      r`$u_n = \frac{2 + (-1)^n}{n}$ est strictement positive, majorée par $\frac{3}{n}$, donc tend vers $0$. Pour $n$ impair, $u_n = \frac{1}{n}$ et $u_{n+1} = \frac{3}{n+1} > \frac{1}{n}$ : elle n'est décroissante à partir d'aucun rang. Les autres suites ne vérifient pas une hypothèse, ou bien sont décroissantes.`),
     Q(4, 1, 'Hypothèses d\'une intégration par parties', HYP,
       r`Quelle hypothèse suffit pour écrire $\displaystyle\int_a^b u'(t)v(t)\,\mathrm{d}t = \big[u(t)v(t)\big]_a^b - \int_a^b u(t)v'(t)\,\mathrm{d}t$ dans le cadre de l'intégrale des fonctions continues ?`,
       [r`$u$ et $v$ sont de classe $\mathcal{C}^1$ sur $[a ; b]$`, r`$u$ et $v$ sont continues sur $[a ; b]$`, r`$u$ et $v$ sont dérivables sur $]a ; b[$`, r`$u$ est de classe $\mathcal{C}^1$ et $v$ est continue sur $[a ; b]$`], 0,
@@ -226,7 +226,7 @@ Mieux vaut une moitié de sujet traitée proprement que des bribes partout : les
       [r`$\mathcal{M}_n(\mathbb{R})$ muni de n'importe quelle norme`, r`$\mathcal{C}([0 ; 1], \mathbb{R})$ muni de la norme infinie`, r`$\ell^2(\mathbb{N})$ muni de sa norme hilbertienne`, r`$\mathbb{R}[X]$ muni du maximum des valeurs absolues des coefficients`], 0,
       r`Le passage de « fermée et bornée » à « compacte » demande une propriété de l'espace.`,
       r`Lequel de ces espaces est de dimension finie ?`,
-      r`En dimension finie, les compacts sont les fermés bornés, quelle que soit la norme. Dans un espace normé de dimension infinie, la boule unité fermée n'est jamais compacte (théorème de Riesz). Seul $\mathcal{M}_n(\mathbb{R})$ est de dimension finie, $n^2$.`),
+      r`En dimension finie, les compacts sont les fermés bornés, quelle que soit la norme. Dans un espace normé de dimension infinie, la boule unité fermée n'est jamais compacte (théorème de Riesz, au programme de l'externe). Seul $\mathcal{M}_n(\mathbb{R})$ est de dimension finie, $n^2$.`),
     Q(11, 2, 'Limite simple et intégrale', CEX,
       r`Quelle suite de fonctions continues sur $[0 ; 1]$ converge simplement vers la fonction nulle, sans que $\displaystyle\int_0^1 f_n$ tende vers $0$ ?`,
       [r`$f_n(x) = n^2x^n(1 - x)$`, r`$f_n(x) = nx^n(1 - x)$`, r`$f_n(x) = \dfrac{\sin(nx)}{n}$`, r`$f_n(x) = x^n$`], 0,

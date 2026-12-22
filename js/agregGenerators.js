@@ -44,6 +44,14 @@
     'agreg-27': []
   };
 
+  /** Familles d'exercices hors du programme de l'interne, dans les chapitres communs : la mention est ajoutée à l'énoncé */
+  const EXTERNE = new Set([
+    'Valeur d\'un polynôme cyclotomique', 'Nombre de facteurs irréductibles sur les rationnels', 'Nombre premier du critère d\'Eisenstein', 'Calcul d\'un résultant',
+    'Composantes connexes d\'une partie de la droite', 'Convolution de deux fonctions en escalier', 'Exposants de convergence dans Lᵖ',
+    'Localiser un spectre avec les disques', 'Conditionnement pour la norme infinie', 'Dernier pivot d\'une factorisation LU',
+    'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale'
+  ]);
+
   /** Probabilité de servir un exercice de la banque rédigée, par palier */
   const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
   /** Part des générateurs dédiés quand une source de Licence existe aussi */
@@ -67,6 +75,7 @@
         q = null;
       }
       if (!q || !q.statement) return null;
+      if (EXTERNE.has(q.title)) q.statement = `(Programme de l'externe.) ${q.statement}`;
       q.chapterId = chapterId;
       q.tier = t;
       q.id = `${chapterId}-${useDed ? 'ded' : 'lic'}-gen-${Date.now()}-${Math.floor(Math.random() * 10000)}`;

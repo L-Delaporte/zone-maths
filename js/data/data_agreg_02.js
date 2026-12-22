@@ -307,7 +307,7 @@ Alors $A_k \to A$ par continuité du produit matriciel. Les valeurs propres de $
       r`Combien y a-t-il de matrices diagonalisables dans $\mathcal{M}_2(\mathbb{F}_3)$ ?`, '39',
       r`Séparez les matrices scalaires des matrices à deux valeurs propres distinctes.`,
       r`Une matrice à deux valeurs propres distinctes est déterminée par ses deux valeurs propres et la droite propre associée à chacune.`,
-      r`Matrices scalaires : $3$. Sinon, on choisit les deux valeurs propres distinctes ($\binom{3}{2} = 3$ paires), puis la droite propre de la plus petite ($4$ droites dans $\mathbb{F}_3^2$), puis celle de l'autre, différente ($3$ choix) : $3 \times 4 \times 3 = 36$ matrices. Au total : $3 + 36 =$ **39**.`)
+      r`Matrices scalaires : $3$. Sinon, on choisit les deux valeurs propres distinctes ($\binom{3}{2} = 3$ paires), puis la droite propre associée à l'une, fixée à l'avance ($4$ droites dans $\mathbb{F}_3^2$), puis celle associée à l'autre, différente ($3$ choix) : $3 \times 4 \times 3 = 36$ matrices. Au total : $3 + 36 =$ **39**.`)
   ];
 
   // ----- Sujets d'entraînement (type écrit) -----

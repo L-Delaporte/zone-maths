@@ -11,13 +11,11 @@
   /** Développements du site rangés par leçon officielle */
   function lessonIndex() {
     const courses = window.MATHS_COURSES || {};
-    const meta = {};
-    (window.MATHS_CHAPTERS || []).forEach((c) => { meta[c.id] = c; });
     const by = { externe: {}, interne: {} };
     Object.keys(courses).filter((k) => /^agreg-\d+$/.test(k)).sort().forEach((k) => {
       (courses[k].developments || []).forEach((d) => {
         ['externe', 'interne'].forEach((voie) => ((d.lessons && d.lessons[voie]) || []).forEach((l) => {
-          (by[voie][l.n] = by[voie][l.n] || []).push({ id: k, num: (meta[k] || {}).num || k, title: d.title });
+          (by[voie][l.n] = by[voie][l.n] || []).push({ id: k, num: k.replace('agreg', 'AG'), title: d.title });
         }));
       });
     });
@@ -76,7 +74,7 @@ Un plan modeste entièrement maîtrisé vaut mieux qu'un plan ambitieux que l'on
       },
       {
         title: '4. Réussir un développement',
-        content: r`• **Le tenir sans notes.** À l'externe, les notes manuscrites de la préparation ne sont pas autorisées pendant le développement.
+        content: r`• **Le tenir sans notes.** À l'externe, les notes manuscrites de la préparation ne sont pas autorisées pendant le développement. À l'interne, il se fait aussi sans notes ; le jury peut accepter une consultation ponctuelle.
 • **Commencer par l'énoncé complet**, puis annoncer les étapes : « On montre d'abord l'existence, puis l'unicité. »
 • **Écrire peu, dire beaucoup.** Au tableau : les étapes, les formules clés, les hypothèses utilisées. À l'oral : les raisons.
 • **Désigner l'idée centrale**, celle que l'on voudrait que l'auditoire retienne.
@@ -161,7 +159,7 @@ Les chapitres AG-23, AG-24 et AG-25 préparent chacune des options.`
       { q: r`À l'externe, il suffit de préparer un seul développement par leçon.`, v: false, a: r`Le jury choisit parmi les développements proposés : il en faut au moins deux par leçon le jour de l'épreuve.` },
       { q: r`On peut utiliser les notes de sa préparation pendant la présentation du plan, à l'externe.`, v: true, a: r`Oui pendant la présentation du plan, mais pas pendant le développement.` },
       { q: r`Un plan qui se limite au programme officiel ne permet pas d'obtenir une très bonne note.`, v: false, a: r`Le jury de l'externe écrit le contraire : le premier niveau de ses commentaires, strictement dans le programme, permet d'obtenir une très bonne note. La maîtrise compte davantage que l'ambition.` },
-      { q: r`En modélisation, l'illustration informatique peut être présentée pendant les questions.`, v: false, a: r`Elle doit figurer dans l'exposé, et non dans le temps d'échange. Il faut donc lui réserver un moment du plan.` },
+      { q: r`En modélisation (externe), l'illustration informatique peut être présentée pendant les questions.`, v: false, a: r`Elle doit figurer dans l'exposé, et non dans le temps d'échange. Il faut donc lui réserver un moment du plan.` },
       { q: r`Le même développement peut servir dans plusieurs leçons.`, v: true, a: r`C'est même nécessaire pour couvrir toute la liste. La condition est qu'il porte vraiment sur le titre de la leçon ; un résultat amené de force est sanctionné.` },
       { q: r`À l'interne, l'épreuve d'exemples et exercices consiste à présenter une séance de classe.`, v: false, a: r`Elle ne reproduit pas une séance : des objectifs plus ambitieux et un rythme plus soutenu y sont attendus. Le regard d'enseignant porte sur le choix des énoncés, leurs objectifs et leurs difficultés.` }
     ],
@@ -186,7 +184,7 @@ Les chapitres AG-23, AG-24 et AG-25 préparent chacune des options.`
       { q: r`Que faire quand on ne sait pas répondre ?`, a: r`Reformuler, tester un cas simple, penser à voix haute, et le dire franchement si rien ne vient.` },
       { q: r`Un espace connexe non connexe par arcs ?`, a: r`L'adhérence dans $\mathbb{R}^2$ du graphe de $x \mapsto \sin\frac{1}{x}$ sur $]0 ; 1]$.` },
       { q: r`Un espace normé non complet ?`, a: r`$\mathcal{C}([0 ; 1])$ muni de $\|f\|_1 = \int_0^1|f|$.` },
-      { q: r`Un anneau intègre non factoriel ?`, a: r`$\mathbb{Z}[i\sqrt5]$ : $6 = 2 \times 3 = (1 + i\sqrt5)(1 - i\sqrt5)$.` },
+      { q: r`Un anneau intègre non factoriel ? (externe)`, a: r`$\mathbb{Z}[i\sqrt5]$ : $6 = 2 \times 3 = (1 + i\sqrt5)(1 - i\sqrt5)$.` },
       { q: r`Une fonction $\mathcal{C}^\infty$ non développable en série entière en $0$ ?`, a: r`$f(x) = e^{-1/x^2}$ pour $x \neq 0$, $f(0) = 0$ : toutes ses dérivées en $0$ sont nulles.` }
     ]
   };
@@ -235,11 +233,11 @@ Les chapitres AG-23, AG-24 et AG-25 préparent chacune des options.`
       r`Le rayon est la borne supérieure des $\rho \geq 0$ tels que $(a_n\rho^n)$ soit bornée.`,
       r`$a_n = 4^n$ si $n$ est pair et $2^n$ si $n$ est impair. La suite $(a_n\rho^n)$ est bornée si et seulement si $4\rho \leq 1$. Le rayon vaut **1/4**.`),
     // ----- Palier 2 -----
-    X(7, 2, 'Sous-groupes d\'ordre 5', CAL,
-      r`Combien le groupe symétrique $\mathfrak{S}_5$ possède-t-il de sous-groupes d'ordre $5$ ?`, '6',
-      r`Un groupe d'ordre premier est cyclique : comptez d'abord les éléments d'ordre $5$.`,
-      r`Chaque sous-groupe d'ordre $5$ contient $4$ éléments d'ordre $5$, et deux de ces sous-groupes distincts ne se coupent qu'en l'identité.`,
-      r`Les éléments d'ordre $5$ sont les $5$-cycles : il y en a $4! = 24$. Chaque sous-groupe d'ordre $5$ en contient $4$. Il y a donc $\frac{24}{4} =$ **6** sous-groupes.`),
+    X(7, 2, 'Compter des involutions', CAL,
+      r`Combien le groupe symétrique $\mathfrak{S}_5$ contient-il d'éléments d'ordre $2$ ?`, '25',
+      r`Quels types de décomposition en cycles disjoints donnent un élément d'ordre $2$ ?`,
+      r`Il y a deux types : les transpositions et les produits de deux transpositions à supports disjoints.`,
+      r`Transpositions : $\binom{5}{2} = 10$. Produits de deux transpositions disjointes : on choisit le point fixe ($5$ choix), puis on répartit les quatre autres points en deux paires ($3$ façons), soit $15$. Au total, $10 + 15 =$ **25** éléments.`),
     Q(8, 2, 'Lisse mais non analytique', CEX,
       r`« Une fonction de classe $\mathcal{C}^\infty$ sur $\mathbb{R}$ est la somme de sa série de Taylor au voisinage de $0$. » Quelle fonction, prolongée par continuité en $0$, réfute cette affirmation ?`,
       [r`$x \mapsto e^{-1/x^2}$`, r`$x \mapsto \dfrac{\sin x}{x}$`, r`$x \mapsto \dfrac{1}{1+x^2}$`, r`$x \mapsto |x|^3$`], 0,
@@ -257,14 +255,14 @@ Les chapitres AG-23, AG-24 et AG-25 préparent chacune des options.`
       r`Cherchez une suite de fonctions continues qui « voudrait » converger vers une fonction discontinue.`,
       r`Prenez $f_n$ nulle sur $\left[0 ; \frac{1}{2}\right]$, égale à $1$ sur $\left[\frac{1}{2} + \frac{1}{n} ; 1\right]$, affine entre les deux.`,
       r`La suite $(f_n)$ de l'indice est de Cauchy pour $\|\cdot\|_1$. Une limite continue $f$ serait nulle sur $\left[0 ; \frac{1}{2}\right]$ et égale à $1$ sur $\left]\frac{1}{2} ; 1\right]$ : impossible. Les trois autres espaces sont complets.`),
-    X(11, 2, 'Une somme télescopique', CAL,
-      r`Calculez $\displaystyle\sum_{n=1}^{+\infty}\frac{1}{n(n+2)}$. Donnez une fraction.`, '3/4',
-      r`Décomposez le terme général en éléments simples.`,
-      r`$\frac{1}{n(n+2)} = \frac{1}{2}\left(\frac{1}{n} - \frac{1}{n+2}\right)$ : quels termes restent après simplification ?`,
-      r`$\sum_{n=1}^{N}\frac{1}{n(n+2)} = \frac{1}{2}\left(1 + \frac{1}{2} - \frac{1}{N+1} - \frac{1}{N+2}\right) \to \frac{1}{2}\cdot\frac{3}{2} =$ **3/4**.`),
-    Q(12, 2, 'Un anneau non factoriel', CEX,
+    X(11, 2, 'Une intégrale sur une demi-droite', CAL,
+      r`Calculez $\displaystyle\int_0^{+\infty} t^2e^{-2t}\,dt$. Donnez une fraction.`, '1/4',
+      r`Quel changement de variable fait apparaître $\int_0^{+\infty} u^2e^{-u}\,du$ ?`,
+      r`On a $\int_0^{+\infty} u^ne^{-u}\,du = n!$ pour tout entier naturel $n$.`,
+      r`Avec $u = 2t$, l'intégrale vaut $\frac{1}{2^3}\int_0^{+\infty} u^2e^{-u}\,du = \frac{2!}{8} =$ **1/4**. Au tableau, dites pourquoi l'intégrale converge : $t^2e^{-2t} = o(e^{-t})$ en $+\infty$.`),
+    Q(12, 2, 'Un anneau non factoriel (externe)', CEX,
       r`Quel anneau intègre n'est **pas** factoriel ?`,
-      [r`$\mathbb{Z}[i\sqrt5]$`, r`$\mathbb{Z}[i]$`, r`$\mathbb{Q}[X, Y]$`, r`$\mathbb{Z}[X]$`], 0,
+      [r`$\mathbb{Z}[i\sqrt5]$`, r`$\mathbb{Z}[i]$`, r`$\mathbb{Q}[X ; Y]$`, r`$\mathbb{Z}[X]$`], 0,
       r`Cherchez un nombre qui se décompose de deux façons réellement différentes.`,
       r`Dans l'un de ces anneaux, factorisez $6$ de deux manières, puis utilisez la norme $N(a + ib\sqrt5) = a^2 + 5b^2$.`,
       r`$6 = 2 \times 3 = (1 + i\sqrt5)(1 - i\sqrt5)$. Les quatre facteurs sont irréductibles : leurs normes sont $4, 9, 6, 6$, et aucune norme ne vaut $2$ ni $3$. $2$ n'est associé à aucun des deux facteurs $1 \pm i\sqrt5$, puisque les inversibles sont $\pm1$. $\mathbb{Z}[i]$ est euclidien, et l'anneau des polynômes sur un anneau factoriel est factoriel.`),
