@@ -250,6 +250,14 @@ window.MathsStorage = {
     }
 
     if (isObj(data.lacunes)) out.lacunes = this._normalizeLacunes(data.lacunes);
+    if (isObj(data.mix)) {
+      const mix = { chapters: {}, sessions: isCount(data.mix.sessions) ? Math.floor(data.mix.sessions) : 0 };
+      if (isDay(data.mix.last)) mix.last = data.mix.last;
+      Object.entries(isObj(data.mix.chapters) ? data.mix.chapters : {}).forEach(([level, ids]) => {
+        if (/^[a-zA-Z0-9]{2,10}$/.test(level) && Array.isArray(ids)) mix.chapters[level] = [...new Set(ids.filter(isId))].slice(0, 60);
+      });
+      out.mix = mix;
+    }
     return this.migrate(out, Number(data.version) || 1);
   },
 
@@ -461,6 +469,19 @@ window.MathsStorage = {
     updateFn(data.lacunes);
     this.save(data);
     return data.lacunes;
+  },
+
+  /** Séance mélangée (js/mixUi.js) : chapitres choisis par classe, nombre de séances finies, jour de la dernière. */
+  getMix() {
+    return this.load().mix || { chapters: {}, sessions: 0 };
+  },
+
+  updateMix(updateFn) {
+    const data = this.load();
+    if (!data.mix) data.mix = { chapters: {}, sessions: 0 };
+    updateFn(data.mix);
+    this.save(data);
+    return data.mix;
   },
 
   countSolvedDefis() {

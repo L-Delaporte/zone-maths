@@ -303,6 +303,18 @@ Object.assign(window.MathsApp, {
       giveUpBtn.textContent = 'Je ne sais pas, voir la correction';
       hint1Btn.parentNode.appendChild(giveUpBtn);
     }
+    // Exemple résolu : même type d'exercice, autres nombres. Pas au palier de fête ni pour les études de cas
+    let exampleBtn = document.getElementById('btn-example');
+    if (!exampleBtn && hint1Btn && hint1Btn.parentNode) {
+      exampleBtn = document.createElement('button');
+      exampleBtn.id = 'btn-example';
+      exampleBtn.type = 'button';
+      exampleBtn.className = 'btn-secondary btn-example';
+      exampleBtn.textContent = '🧩 Voir un exemple résolu';
+      hint1Btn.parentNode.insertBefore(exampleBtn, giveUpBtn);
+      exampleBtn.addEventListener('click', () => this.showExample());
+    }
+    if (exampleBtn) exampleBtn.style.display = exercise.type === 'case3' || exercise.seasonEvent || !/-dyn-/.test(exercise.id || '') ? 'none' : '';
     if (giveUpBtn) {
       giveUpBtn.style.display = exercise.type === 'case3' ? 'none' : '';
       giveUpBtn.onclick = () => this.giveUpCurrentExercise();
@@ -974,7 +986,7 @@ Object.assign(window.MathsApp, {
   /** Une fois la correction affichée, les aides n'ont plus d'objet (y compris la touche H). */
   closeHelpButtons() {
     this.helpClosed = true;
-    ['btn-hint-1', 'btn-hint-2', 'btn-give-up'].forEach((id) => {
+    ['btn-hint-1', 'btn-hint-2', 'btn-example', 'btn-give-up'].forEach((id) => {
       const btn = document.getElementById(id);
       if (btn) btn.style.display = 'none';
     });
@@ -1203,6 +1215,7 @@ Object.assign(window.MathsApp, {
         if (validateBtn) validateBtn.style.display = 'none';
         if (nextBtn) nextBtn.style.display = 'inline-flex';
         this.closeHelpButtons();
+        this.offerTwin(feedbackContainer, exercise);
       }
       window.MathsRenderer.renderElement(feedbackContainer);
     }
@@ -1241,6 +1254,46 @@ Object.assign(window.MathsApp, {
         : '';
     }
     return exercise._caseHint;
+  },
+
+  /** Exemple résolu à côté de la question : l'élève suit les étapes, puis les refait avec ses propres nombres. */
+  showExample() {
+    if (this.helpClosed) return;
+    const example = window.MathsAdaptiveEngine.requestExample();
+    if (!example) {
+      // Question sans variante : le rappel de cours prend le relais
+      document.getElementById('btn-example').style.display = 'none';
+      this.showHint(2);
+      return;
+    }
+    if (window.MathsAudio) window.MathsAudio.playHint();
+    const box = document.getElementById('exercise-feedback-zone');
+    const html = (text) => window.MathsRenderer.markdownToHtml(text);
+    box.style.display = 'block';
+    box.className = 'feedback-card feedback-info';
+    box.innerHTML = `
+      <div class="feedback-header"><span class="feedback-icon">🧩</span><h4>Exemple résolu : même type d'exercice, autres données</h4></div>
+      <div class="exo-body example-statement">${html(example.statement)}</div>
+      <div class="feedback-solution">
+        <div class="feedback-solution-title">Solution de l'exemple</div>
+        <div class="feedback-solution-body">${example.answer ? `<p class="math-p">Bonne réponse : <strong>${this.optionHtml(example.answer)}</strong></p>` : ''}${html(example.solution)}</div>
+      </div>
+      <p class="retry-text">Explique-toi chaque étape de l'exemple, puis fais de même avec ta question. L'exemple compte comme un indice.</p>`;
+    window.MathsRenderer.renderElement(box);
+    this.announceFeedback(box);
+  },
+
+  /** Après la correction d'une question ratée : proposer tout de suite un exercice du même type. */
+  offerTwin(box, exercise) {
+    if (exercise.seasonEvent || exercise.type === 'case3' || !/-dyn-/.test(exercise.id || '')) return;
+    const row = document.createElement('div');
+    row.className = 'twin-box';
+    row.innerHTML = '<p>Refais cette correction sur ta feuille, puis vérifie que tu as compris.</p><button type="button" class="btn-secondary btn-sm">🔁 Refaire un exercice du même type</button>';
+    row.querySelector('button').addEventListener('click', () => {
+      if (!window.MathsAdaptiveEngine.nextTwin()) window.MathsAdaptiveEngine.nextExercise();
+      this.renderTrainingView();
+    });
+    box.appendChild(row);
   },
 
   showHint(num) {

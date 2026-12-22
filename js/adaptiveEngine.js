@@ -669,7 +669,8 @@ window.MathsAdaptiveEngine = {
     });
   },
 
-  nextExercise() {
+  /** Question suivante ; twin : exercice déjà tiré à poser tel quel (voir nextTwin). */
+  nextExercise(twin = null) {
     if (!this.state.chapterId && window.MathsApp && window.MathsApp.currentChapterId) {
       this.state.chapterId = window.MathsApp.currentChapterId;
     }
@@ -707,6 +708,11 @@ window.MathsAdaptiveEngine = {
       }
     }
     this.state.skipReviewOnce = false;
+    // « Refaire un exercice du même type » : mêmes titre et palier que la question ratée, autre énoncé
+    if (twin) {
+      genTier = twin.tier;
+      isReview = twin.tier < this.state.currentTier;
+    }
 
     let candidate = null;
     const chapterId = this.state.chapterId;
@@ -716,9 +722,9 @@ window.MathsAdaptiveEngine = {
     // 1. Génération procédurale (nouvelles valeurs à chaque tirage), avec anti-répétition
     //    sur l'historique récent du chapitre et non plus seulement sur la question précédente.
     if (window.MathsGenerators && typeof window.MathsGenerators.generateForChapter === 'function') {
-      let randExo = null;
+      let randExo = twin;
       let isRepeat = false;
-      for (let attempt = 0; attempt < 8; attempt++) {
+      for (let attempt = 0; attempt < 8 && !twin; attempt++) {
         const candidateExo = window.MathsGenerators.generateForChapter(chapterId, genTier, mastery);
         if (!candidateExo) break;
         randExo = candidateExo;
@@ -731,7 +737,7 @@ window.MathsAdaptiveEngine = {
         candidate = randExo;
       }
       // Générateur à court d'énoncés nouveaux (ou mélange occasionnel) : puiser dans la banque statique
-      if (candidate && (isRepeat || Math.random() < this.STATIC_MIX_RATE)) {
+      if (candidate && !twin && (isRepeat || Math.random() < this.STATIC_MIX_RATE)) {
         candidate = staticPick(true) || candidate;
       }
     }
@@ -2264,9 +2270,52 @@ window.MathsAdaptiveEngine = {
     return exo;
   },
 
+  /** Exercice du même type que la question en cours, ou null (palier de fête, question sans variante). */
+  _twinOfCurrent() {
+    const exercise = this.state.currentExercise;
+    const G = window.MathsGenerators;
+    if (!exercise || this.state.seasonEvent || !G || typeof G.drawTwin !== 'function') return null;
+    return G.drawTwin(exercise, this.state.chapterId);
+  },
+
+  /** Après une erreur : une question du même type. false si le générateur n'en propose pas d'autre. */
+  nextTwin() {
+    const twin = this._twinOfCurrent();
+    if (!twin) return false;
+    this.nextExercise(twin);
+    return true;
+  },
+
+  /**
+   * Exemple résolu : un exercice du même type, corrigé. Compte comme un indice.
+   * Le même exemple est rendu si l'élève le redemande ; null si le générateur n'a pas d'autre énoncé.
+   */
+  requestExample() {
+    const exercise = this.state.currentExercise;
+    if (!exercise) return null;
+    if (this.state.example && this.state.example.of === exercise.id) return this.state.example;
+    const twin = this._twinOfCurrent();
+    if (!twin) return null;
+    this._countHint();
+    // Le corrigé d'un QCM peut supposer les choix visibles : la bonne réponse est rappelée
+    const answer = Array.isArray(twin.options || twin.choices) ? (twin.options || twin.choices)[twin.correctIndex] : null;
+    this.state.example = { of: exercise.id, statement: twin.statement, answer, solution: this.formatSolutionWithInitialExpr(twin.statement, twin.solution) };
+    return this.state.example;
+  },
+
   requestHint(hintNumber) {
     const exercise = this.state.currentExercise;
     if (!exercise) return null;
+    this._countHint();
+    if (hintNumber === 1) {
+      if (exercise.hint1 && exercise.hint1.trim()) return exercise.hint1;
+      return "Observe bien les données de l'énoncé, repère les mots-clés et commence par appliquer les règles opératoires prioritaires.";
+    }
+    if (hintNumber === 2) return this._secondHint(exercise);
+    return exercise.hint1;
+  },
+
+  _countHint() {
     this.state.usedHintsCount++;
     // Un indice fait perdre le trophée Grand Maître (sans erreur ni indice), même si la question est ensuite passée
     if (this.state.chapterId && window.MathsStorage) {
@@ -2276,12 +2325,6 @@ window.MathsAdaptiveEngine = {
         return p;
       });
     }
-    if (hintNumber === 1) {
-      if (exercise.hint1 && exercise.hint1.trim()) return exercise.hint1;
-      return "Observe bien les données de l'énoncé, repère les mots-clés et commence par appliquer les règles opératoires prioritaires.";
-    }
-    if (hintNumber === 2) return this._secondHint(exercise);
-    return exercise.hint1;
   },
 
   /** Indice 2 : celui de l'exercice, sinon un rappel tiré du cours du chapitre. */

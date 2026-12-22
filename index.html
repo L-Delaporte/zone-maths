@@ -482,7 +482,7 @@
 
       <!-- Section Outils Pédagogiques -->
       <div class="home-section-header">
-        <h3 class="home-section-title"><span aria-hidden="true" class="home-desktop-only">⚡</span> <span class="home-desktop-only">Les 4 modes d'apprentissage</span><span class="home-mobile-only">S'entraîner autrement</span></h3>
+        <h3 class="home-section-title"><span aria-hidden="true" class="home-desktop-only">⚡</span> <span class="home-desktop-only">Les 5 modes d'apprentissage</span><span class="home-mobile-only">S'entraîner autrement</span></h3>
         <span class="home-section-subtitle">Outils intégrés pour s'entraîner, mémoriser et s'évaluer</span>
       </div>
       <div class="home-tools-grid">
@@ -490,6 +490,12 @@
           <div class="home-tool-icon">🎯</div>
           <div class="home-tool-title"><span class="home-desktop-only">Entraînement Adaptatif</span><span class="home-mobile-only">Entraînement</span></div>
           <div class="home-tool-desc">4 paliers de difficulté pour progresser sans blocage et monter de niveau.</div>
+          <span class="home-tool-action-hint">💡 Voir le principe & un exemple</span>
+        </div>
+        <div class="home-tool-card is-new" data-click="MathsApp.showModeExplainer" data-args='["mix"]' role="button" tabindex="0" title="Découvrir la Séance mélangée">
+          <div class="home-tool-icon">🔀</div>
+          <div class="home-tool-title">Séance mélangée</div>
+          <div class="home-tool-desc">Dix questions de plusieurs chapitres : à toi de reconnaître la méthode.</div>
           <span class="home-tool-action-hint">💡 Voir le principe & un exemple</span>
         </div>
         <div class="home-tool-card" data-click="MathsApp.showModeExplainer" data-args='["rituel"]' role="button" tabindex="0" title="Découvrir le mode Rituels Flash">
@@ -1062,6 +1068,16 @@
     </div>
   </div>
 
+  <div id="mix-modal" class="modal-overlay" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="mix-modal-title">
+    <div class="modal-box lac-box">
+      <div class="modal-header">
+        <h2 id="mix-modal-title"><span aria-hidden="true">🔀</span> Séance mélangée</h2>
+        <button type="button" aria-label="Fermer" class="modal-close-btn" data-click="MathsMixUi.close">✕</button>
+      </div>
+      <div id="mix-body" class="lac-body"></div>
+    </div>
+  </div>
+
   <div id="flashcards-modal" class="modal-overlay" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="fc-modal-title">
     <div class="modal-box flashcards-box">
       
@@ -1530,7 +1546,8 @@
     "MathsFlashcards": "js/flashcardsEngine.js?v=93fdef9569",
     "MathVisualizer": "js/mathVisualizer.js?v=6127e4f45b",
     "ProofEngine": "js/proofEngine.js?v=4b12396949",
-    "MathsLacunesUi": ["js/data/lacunes.js?v=48ba5f71ee", "js/data/lacunes_lycee.js?v=dc482be5bc", "js/data/lacunes_licence.js?v=6f05e50404", "js/lacunesEngine.js?v=26da614eee", "js/lacunesUi.js?v=b9270873ee"]
+    "MathsLacunesUi": ["js/data/lacunes.js?v=48ba5f71ee", "js/data/lacunes_lycee.js?v=dc482be5bc", "js/data/lacunes_licence.js?v=6f05e50404", "js/lacunesEngine.js?v=26da614eee", "js/lacunesUi.js?v=b9270873ee"],
+    "MathsMixUi": ["js/lacunesEngine.js?v=26da614eee", "js/lacunesUi.js?v=b9270873ee", "js/mixUi.js"]
   }
   </script>
 

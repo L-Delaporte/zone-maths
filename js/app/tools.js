@@ -150,6 +150,11 @@ Object.assign(window.MathsApp, {
     this.whenToolReady('MathsLacunesUi', () => window.MathsLacunesUi.open());
   },
 
+  /** Séance mélangée (js/mixUi.js) : questions de plusieurs chapitres de la classe ouverte. */
+  openMix() {
+    this.whenToolReady('MathsMixUi', () => window.MathsMixUi.open());
+  },
+
   openFlashcardsModal(chapterId = null) {
     if (!window.MathsFlashcards) return this.whenToolReady('MathsFlashcards', () => { if (window.MathsFlashcards) this.openFlashcardsModal(chapterId); });
     // Le compte des cartes porte sur toute la classe : cours de tous ses chapitres

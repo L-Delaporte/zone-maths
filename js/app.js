@@ -208,6 +208,7 @@ window.MathsApp = {
       this._urlSyncReady = true;
       // Cet outil s'ouvre par-dessus l'accueil : aucun chapitre à charger
       if (tool === 'lacunes') this.openLacunes();
+      if (tool === 'melange') this.openMix();
       this.preloadResumeLevel();
       this.applyParentsLanding(false);
     }

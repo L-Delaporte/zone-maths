@@ -673,6 +673,25 @@ window.MathsGenerators = {
   },
 
   /**
+   * Exercice du même type (même titre, même palier) que celui donné, avec un autre énoncé ; null si le générateur n'en a pas.
+   * Sert à l'exemple résolu et à « Refaire un exercice du même type ». L'historique des énoncés n'est pas modifié.
+   */
+  drawTwin(exercise, chapterId, { tries = 400, maxMs = 300 } = {}) {
+    const tier = parseInt(exercise.tier, 10) || 1;
+    const end = Date.now() + maxMs; // banques figées du supérieur et du CRPE : ne pas figer l'écran
+    const prev = this._noRecentSave;
+    this._noRecentSave = true;
+    try {
+      for (let k = 0; k < tries && Date.now() < end; k++) {
+        let q = null;
+        try { q = this.generateForChapter(chapterId, tier); } catch (e) { q = null; }
+        if (q && q.title === exercise.title && q.solution && q.statement && q.statement !== exercise.statement) return Object.assign(q, { tier });
+      }
+    } finally { this._noRecentSave = prev; }
+    return null;
+  },
+
+  /**
    * QCM dont la bonne réponse est une valeur exacte courte (√3/2, 5π/6, −1/2, 0) : la même question, réponse à saisir.
    * note remplace la consigne de saisie, identique pour toutes les valeurs : elle ne doit pas trahir la forme de la réponse.
    */

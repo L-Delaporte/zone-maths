@@ -8,6 +8,10 @@
  * Champ et clavier propres à l'outil : ceux de l'entraînement valideraient l'exercice du chapitre ouvert derrière.
  */
 window.MathsLacunesUi = {
+  // Repris par js/mixUi.js (séance mélangée), qui a sa propre fenêtre
+  name: 'MathsLacunesUi',
+  modalId: 'lacunes-modal',
+  bodyId: 'lacunes-body',
   _run: 0,          // un écran demandé entre-temps annule l'affichage d'un chargement plus ancien
   _keyboard: false, // clavier mathématique ouvert, gardé d'une question à l'autre
   _recent: {},      // derniers titres posés, par compétence : évite deux fois de suite le même exercice
@@ -17,7 +21,7 @@ window.MathsLacunesUi = {
   // ------------------------------------------------------------------ Accès
   get L() { return window.MathsLacunes; },
   get app() { return window.MathsApp; },
-  get body() { return document.getElementById('lacunes-body'); },
+  get body() { return document.getElementById(this.bodyId); },
 
   today() { return window.MathsBadges.dayKey(window.MathsSeason ? window.MathsSeason.now() : new Date()); },
   book() { return window.MathsStorage.getLacunes(); },
@@ -33,7 +37,7 @@ window.MathsLacunesUi = {
   label(id) { return this.app.frPunctuation(this.esc(this.L.skill(id).label)); },
 
   btn(text, action, args = [], cls = 'btn-primary') {
-    return `<button type="button" class="${cls}" data-click="MathsLacunesUi.${action}" data-args="${this.esc(JSON.stringify(args))}">${text}</button>`;
+    return `<button type="button" class="${cls}" data-click="${this.name}.${action}" data-args="${this.esc(JSON.stringify(args))}">${text}</button>`;
   },
 
   // ------------------------------------------------------------------ Ouverture, fermeture, affichage
@@ -41,14 +45,15 @@ window.MathsLacunesUi = {
     const book = this.book();
     const current = this.app.currentLevel;
     this._level = [book.level, current].find((l) => this.L.classes().includes(l)) || null;
-    document.getElementById('lacunes-modal').style.display = 'flex';
+    document.getElementById(this.modalId).style.display = 'flex';
     this.home();
   },
 
   close() {
     this._run++;
     this._q = null;
-    document.getElementById('lacunes-modal').style.display = 'none';
+    document.getElementById(this.modalId).style.display = 'none';
+    this.body.innerHTML = ''; // les deux fenêtres partagent les identifiants de l'écran de question
     const app = this.app;
     const engine = window.MathsAdaptiveEngine;
     // Le chapitre ouvert derrière a reçu des réponses : sa question en cours repart de zéro

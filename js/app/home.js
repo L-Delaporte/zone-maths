@@ -183,6 +183,54 @@ Object.assign(window.MathsApp, {
       `
     },
 
+    mix: {
+      icon: '🔀',
+      title: "Séance mélangée",
+      subtitle: "Reconnaître la méthode, comme le jour du contrôle",
+      actionLabel: "Commencer une séance 🔀",
+      contentHtml: `
+        <div class="mode-explainer-concept">
+          Dans un chapitre, tu sais déjà quel outil prendre : c'est écrit dans le titre. Ici, dix questions viennent de <strong>plusieurs chapitres</strong> et rien ne dit lesquels. Tu dois d'abord <strong>reconnaître la méthode</strong>.
+        </div>
+
+        <div class="mode-explainer-example-card">
+          <div class="mode-explainer-example-header">
+            <span>Trois énoncés qui se ressemblent</span>
+            <span class="mode-explainer-example-badge">Quelle méthode ?</span>
+          </div>
+          <div class="mode-explainer-tiers-list">
+            <div class="mode-explainer-tier-item tier-1">
+              <div class="mode-explainer-tier-head"><span>Deux côtés connus, on cherche le troisième</span><span class="mode-explainer-tier-tag">Pythagore</span></div>
+              <div class="mode-explainer-tier-math">$ABC$ est rectangle en $A$, $AB = 6$ cm et $AC = 8$ cm. Calculer $BC$.</div>
+            </div>
+            <div class="mode-explainer-tier-item tier-2">
+              <div class="mode-explainer-tier-head"><span>Un côté et un angle connus</span><span class="mode-explainer-tier-tag">Trigonométrie</span></div>
+              <div class="mode-explainer-tier-math">$ABC$ est rectangle en $A$, $BC = 10$ cm et $\\widehat{ABC} = 35^\\circ$. Calculer $AB$.</div>
+            </div>
+            <div class="mode-explainer-tier-item tier-3">
+              <div class="mode-explainer-tier-head"><span>Deux droites parallèles</span><span class="mode-explainer-tier-tag">Thalès</span></div>
+              <div class="mode-explainer-tier-math">$M \\in [AB]$, $N \\in [AC]$ et $(MN) \\parallel (BC)$. Calculer $MN$.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mode-explainer-benefits-grid">
+          <div class="mode-explainer-benefit-pill">
+            <span>🧭</span>
+            <div><strong>Choisir la méthode :</strong> c'est la première difficulté d'un contrôle, et on ne s'y entraîne presque jamais.</div>
+          </div>
+          <div class="mode-explainer-benefit-pill">
+            <span>🧠</span>
+            <div><strong>Retenir plus longtemps :</strong> dans une étude menée dans 54 classes, les élèves qui mélangeaient les types d'exercices réussissaient bien mieux un mois plus tard.</div>
+          </div>
+          <div class="mode-explainer-benefit-pill">
+            <span>🎯</span>
+            <div><strong>Adaptée à toi :</strong> les chapitres travaillés il y a longtemps reviennent en premier, à un palier que tu connais.</div>
+          </div>
+        </div>
+      `
+    },
+
     flashcards: {
       icon: '🗂️',
       title: "Boîte de Leitner (Flashcards)",
@@ -685,6 +733,8 @@ Object.assign(window.MathsApp, {
       this.openDiaporamaModal();
     } else if (mode === 'quiz') {
       this.openQuizModal();
+    } else if (mode === 'mix') {
+      this.openMix();
     } else if (mode === 'flashcards') {
       this.openFlashcardsModal();
     }
