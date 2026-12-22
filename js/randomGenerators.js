@@ -20712,7 +20712,7 @@
           tier: 2,
           title: "Sens de variation d'une fonction affine",
           h2: `Ici, le nombre qui multiplie $x$ est $${this.formatDecimal(a)}$. Est-il positif ou négatif ?`,
-          statement: `On considère la fonction affine $f$ définie par $f(x) = ${expr}$.\nQuel est son sens de variation ?`,
+          statement: `**Pour aller plus loin** (étudié en Seconde).\n\nOn considère la fonction affine $f$ définie par $f(x) = ${expr}$.\nQuel est son sens de variation ?`,
           type: "mcq",
           options: [
             correct,

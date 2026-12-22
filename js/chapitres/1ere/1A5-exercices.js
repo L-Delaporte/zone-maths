@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/lyceeFigures2nde.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/lyceeFigures2nde.js, js/complementsLycee.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _x1A5rang(tier) {
     const a = this.randInt(2, 7) * this.randChoice([-1, 1]); const b = this.randInt(-20, 20); const n = this.randInt(5, 40);
@@ -392,6 +392,129 @@ erreur_1A5() {
         demande: 'Combien vaut $u_1 - u_0$ ?', reponse: a, cible: String(a),
         indice: 'Calcule $u_0$ et $u_1$, puis compare avec la dernière ligne.', indice2: 'Le « $+1$ » est-il dans l\'indice ou à côté ?'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const R = (v) => Math.round(v * 100) / 100;
+const nb = (v) => { const x = G.roundNum(v, 8); return Number.isInteger(x) ? G.formatThousands(x) : G.formatDecimal(x); };
+const suite = (n, f = (i) => i) => [...Array(n).keys()].map(f);
+const ligne = (list) => list.map((x) => `$${nb(x)}$`).join(' ; ');
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])() : null);
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--danger, #dc2626)';
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${R(w)} ${R(h)}" width="${R(w)}" height="${R(h)}" style="width:100%; max-width:${R(w)}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R(x)}" y="${R(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R(x1)}" y1="${R(y1)}" x2="${R(x2)}" y2="${R(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const dot = (x, y, r = 3.6, c = INK) => `<circle cx="${R(x)}" cy="${R(y)}" r="${r}" fill="${c}"/>`;
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+complement_1A5(tier) {
+      const pts = (liste) => liste.map(([x, y]) => dot(x, y, 4)).join('');
+      const traits = (liste) => liste.map(([a, b, c, d]) => L(a, b, c, d, { w: 2.6 })).join('') + liste.map(([a, b, c, d]) => dot(a, b, 2.2, RED) + dot(c, d, 2.2, RED)).join('');
+      const E = 15;
+      const lineaires = () => {
+        const b = rnd(3, 6);
+        return [
+          { u: 'allumettes', q: [0, 3, 1], quoi: 'des carrés accolés en ligne', w: (n) => 26 * n, dessin: (n, x, y) => traits(suite(n + 1, (i) => [x + 26 * i, y, x + 26 * i, y - 26]).concat(suite(n, (i) => [x + 26 * i, y, x + 26 * i + 26, y]), suite(n, (i) => [x + 26 * i, y - 26, x + 26 * i + 26, y - 26]))) },
+          { u: 'allumettes', q: [0, 2, 1], quoi: 'des triangles accolés en ligne', w: (n) => 15 * (n + 1), dessin: (n, x, y) => { const S = suite(n + 2, (i) => [x + 15 * i, i % 2 ? y - 26 : y]); return traits(suite(n + 1, (i) => [...S[i], ...S[i + 1]]).concat(suite(n, (i) => [...S[i], ...S[i + 2]]))); } },
+          { u: 'allumettes', q: [0, 5, 1], quoi: 'des hexagones accolés en ligne', w: (n) => 26 * n, dessin: (n, x, y) => traits(suite(n, (i) => { const g = x + 26 * i, d = g + 26, m = g + 13; return [[g, y - 7.5, g, y - 22.5], [g, y - 7.5, m, y], [m, y, d, y - 7.5], [g, y - 22.5, m, y - 30], [m, y - 30, d, y - 22.5]]; }).flat().concat([[x + 26 * n, y - 7.5, x + 26 * n, y - 22.5]])) },
+          { u: 'points', q: [0, b, 1], quoi: `une étoile à ${b} branches autour d'un point central`, w: (n) => 2 * 13 * n, dessin: (n, x, y) => pts([[x + 13 * n, y - 13 * n]].concat(suite(b, (k) => suite(n, (i) => { const t = 2 * Math.PI * k / b; return [x + 13 * n + 13 * (i + 1) * Math.sin(t), y - 13 * n - 13 * (i + 1) * Math.cos(t)]; })).flat())) },
+          { u: 'points', q: [0, 4, 0], quoi: 'le contour d\'un carré', w: (n) => E * n, dessin: (n, x, y) => pts(suite(n + 1, (i) => suite(n + 1, (j) => [i, j])).flat().filter(([i, j]) => i % n === 0 || j % n === 0).map(([i, j]) => [x + E * i, y - E * j])) }
+        ];
+      };
+      const quadratiques = [
+        { u: 'points', q: [0.5, 0.5, 0], quoi: 'un triangle, avec une rangée de plus à chaque étape', w: (n) => E * (n - 1), dessin: (n, x, y) => pts(suite(n, (i) => suite(i + 1, (j) => [x + E * j, y - E * (n - 1 - i)])).flat()), pas: 'On ajoute une rangée, qui compte un point de plus que la précédente : l\'étape $n + 1$ a une rangée de $n + 1$ points de plus.', d: [1, 1] },
+        { u: 'points', q: [1, 1, 0], quoi: 'un rectangle qui compte une colonne de plus que de lignes', w: (n) => E * n, dessin: (n, x, y) => pts(suite(n, (i) => suite(n + 1, (j) => [x + E * j, y - E * i])).flat()), lignes: 'L\'étape $n$ est un rectangle de $n$ lignes et $n + 1$ colonnes', produit: 'n(n + 1)', pas: 'Pour passer à l\'étape $n + 1$, on ajoute une colonne de $n$ points, puis une ligne de $n + 2$ points.', d: [2, 2] },
+        { u: 'points', q: [1, 2, 0], quoi: 'un rectangle qui compte deux colonnes de plus que de lignes', w: (n) => E * (n + 1), dessin: (n, x, y) => pts(suite(n, (i) => suite(n + 2, (j) => [x + E * j, y - E * i])).flat()), lignes: 'L\'étape $n$ est un rectangle de $n$ lignes et $n + 2$ colonnes', produit: 'n(n + 2)', pas: 'Pour passer à l\'étape $n + 1$, on ajoute une colonne de $n$ points, puis une ligne de $n + 3$ points.', d: [2, 3] }
+      ];
+      const de = (m) => (m.u === 'points' ? 'de points' : 'd\'allumettes'), combien = (m, n) => `${U(m, n)} ${U(m, n) > 1 ? m.u : 'point'}`;
+      const U = (m, n) => m.q[0] * n * n + m.q[1] * n + m.q[2];
+      const expr = (c) => G.formatPoly(c).replace(/x/g, 'n');
+      const pose = (m) => {
+        const base = 92; let x = 24, body = '';
+        [1, 2, 3].forEach((n) => { const w = Math.max(m.w(n), 48); body += m.dessin(n, x + (w - m.w(n)) / 2, base) + T(x + w / 2, base + 26, `Étape ${n}`, { s: 12.5 }); x += w + 34; });
+        return `On construit un motif avec des ${m.u}. Voici les trois premières étapes ; la construction se poursuit de la même façon.${svg(x - 10, 128, `Motif formé ${de(m)} : ${m.quoi}. Étape 1 : ${combien(m, 1)} ; étape 2 : ${combien(m, 2)} ; étape 3 : ${combien(m, 3)}.`, body)}On note $u_n$ le nombre ${de(m)} de l'étape $n$, pour tout entier $n \\geqslant 1$.`;
+      };
+      const debut = (m) => `On compte $u_1 = ${U(m, 1)}$, $u_2 = ${U(m, 2)}$ et $u_3 = ${U(m, 3)}$.`;
+      const terme = () => {
+        const lin = Math.random() < 0.6, m = pick(lin ? lineaires() : quadratiques), k = lin ? rnd(5, 9) : rnd(4, 6);
+        return exo({
+          title: 'Suite issue d\'un motif : calculer un terme', skill: 'Modéliser un motif géométrique par une suite', statement: `${pose(m)}\n\nCalculer $u_{${k}}$.`, answer: String(U(m, k)),
+          hint1: `Combien ${de(m)} ajoute-t-on pour passer d'une étape à la suivante ?`, hint2: `Continue les ajouts, étape après étape, jusqu'à l'étape $${k}$.`,
+          solution: `${debut(m)}\n\n${lin ? `À chaque étape, on ajoute $${m.q[1]}$ ${m.u}. De l'étape $3$ à l'étape $${k}$, on fait $${k - 3}$ ajouts : $${U(m, 3)} + ${k - 3} \\times ${m.q[1]} = ${U(m, k)}$.`
+            : `${m.pas}\n\n${suite(k - 3, (i) => `$${U(m, i + 3)} + ${U(m, i + 4) - U(m, i + 3)} = ${U(m, i + 4)}$ à l'étape $${i + 4}$`).join(', puis ')}.`}\n\nDonc $u_{${k}} = ${U(m, k)}$.`
+        });
+      };
+      const raison = () => {
+        const m = pick(lineaires());
+        return exo({
+          title: 'Suite issue d\'un motif : relation de récurrence', skill: 'Établir une relation de récurrence à partir d\'un motif', statement: `${pose(m)}\n\nLa suite $(u_n)$ vérifie une relation de récurrence de la forme $u_{n+1} = u_n + r$. Quelle est la valeur de $r$ ?`, answer: String(m.q[1]),
+          hint1: 'Compare l\'étape $1$ et l\'étape $2$ : que faut-il ajouter ?', hint2: 'Vérifie que l\'ajout est le même entre l\'étape $2$ et l\'étape $3$.',
+          solution: `${debut(m)}\n\n$${U(m, 2)} - ${U(m, 1)} = ${m.q[1]}$ et $${U(m, 3)} - ${U(m, 2)} = ${m.q[1]}$ : on ajoute toujours $${m.q[1]}$ ${m.u}.\n\nLa relation est $u_{n+1} = u_n + ${m.q[1]}$, donc $r = ${m.q[1]}$.`
+        });
+      };
+      const ajout = () => {
+        const m = pick(quadratiques), k = rnd(4, 12), a = U(m, k + 1) - U(m, k);
+        return exo({
+          title: 'Suite issue d\'un motif : relation de récurrence', skill: 'Établir une relation de récurrence à partir d\'un motif', statement: `${pose(m)}\n\nCombien de points faut-il ajouter pour passer de l'étape $${k}$ à l'étape $${k + 1}$ ?`, answer: String(a),
+          hint1: 'Le nombre de points ajoutés change à chaque étape. Regarde où se placent les nouveaux points.', hint2: 'Compte les ajouts entre les étapes dessinées, puis exprime-les en fonction du numéro de l\'étape.',
+          solution: `${m.pas} On ajoute donc $${expr(m.d)}$ points.\n\nPour $n = ${k}$, on ajoute $${m.d[0] === 1 ? `${k} + ${m.d[1]}` : `2 \\times ${k} + ${m.d[1]}`} = ${a}$ points.`
+        });
+      };
+      const recurrence = () => {
+        const m = pick(quadratiques);
+        return exo({
+          title: 'Suite issue d\'un motif : relation de récurrence', skill: 'Établir une relation de récurrence à partir d\'un motif', answerType: 'developpement', statement: `${pose(m)}\n\nPour tout entier $n \\geqslant 1$, on a $u_{n+1} = u_n + f(n)$. Exprimer $f(n)$ en fonction de $n$.\n\n*Écrire une expression développée et réduite.*`, answer: expr(m.d),
+          hint1: 'Le nombre de points ajoutés change à chaque étape. Regarde où se placent les nouveaux points.', hint2: 'Exprime en fonction de $n$ le nombre de points ajoutés pour passer de l\'étape $n$ à l\'étape $n + 1$, puis contrôle avec $n = 1$.',
+          solution: `${m.pas}\n\nOn ajoute donc $${expr(m.d)}$ points : $u_{n+1} = u_n + ${expr(m.d)}$.\n\nContrôle avec la figure. ${debut(m)} De l'étape $1$ à l'étape $2$, on ajoute $${U(m, 2)} - ${U(m, 1)} = ${m.d[0] + m.d[1]}$ points, ce qui correspond à $n = 1$.`
+        });
+      };
+      const explicite = () => {
+        const quad = tier === 4, m = quad ? pick(quadratiques.slice(1)) : pick(lineaires()), r = m.q[1], reste = m.q[2];
+        return exo({
+          title: 'Suite issue d\'un motif : formule explicite', skill: 'Trouver une formule explicite à partir d\'un motif', answerType: 'developpement', statement: `${pose(m)}\n\nExprimer $u_n$ en fonction de $n$.\n\n*Écrire une expression développée et réduite.*`, answer: expr(m.q),
+          hint1: quad ? 'Compte les lignes et les colonnes de points à l\'étape $n$.' : `Combien ${de(m)} ajoute-t-on à chaque étape ? Ce nombre est le coefficient de $n$.`, hint2: 'Contrôle la formule avec les trois étapes dessinées.',
+          solution: quad ? `${m.lignes} : $u_n = ${m.produit} = ${expr(m.q)}$.\n\nContrôle : pour $n = 3$, on obtient $3 \\times ${3 + m.q[1]} = ${U(m, 3)}$, ce qui correspond à l'étape $3$.`
+            : `${debut(m)} À chaque étape, on ajoute $${r}$ ${m.u}.\n\nDe l'étape $1$ à l'étape $n$, on fait $n - 1$ ajouts : $u_n = ${U(m, 1)} + ${r}(n - 1) = ${expr(m.q)}$.\n\nContrôle : pour $n = 3$, on obtient $${r} \\times 3${reste ? ` + ${reste}` : ''} = ${U(m, 3)}$.`
+        });
+      };
+      const plusGrande = () => {
+        const m = pick(lineaires()), n = rnd(12, 40), r = m.q[1], c = m.q[2], N = U(m, n) + rnd(1, r - 1);
+        return exo({
+          title: 'Suite issue d\'un motif : plus grande étape', skill: 'Utiliser une formule explicite pour chercher un rang', statement: `${pose(m)}\n\nOn dispose de $${N}$ ${m.u}. Quel est le numéro de la plus grande étape que l'on peut construire ?`, answer: String(n),
+          hint1: 'Exprime d\'abord $u_n$ en fonction de $n$.', hint2: `Cherche le plus grand entier $n$ tel que $u_n \\leqslant ${N}$.`,
+          solution: `${debut(m)} À chaque étape, on ajoute $${r}$ ${m.u}, donc $u_n = ${expr(m.q)}$.\n\nOn résout $${expr(m.q)} \\leqslant ${N}$, soit ${c ? `$${r}n \\leqslant ${N - c}$, c'est-à-dire ` : ''}$n \\leqslant \\dfrac{${N - c}}{${r}}$, et $\\dfrac{${N - c}}{${r}} \\approx ${nb(Math.round((N - c) / r * 10) / 10)}$.\n\nLe plus grand entier qui convient est $${n}$ : l'étape $${n}$ demande $${U(m, n)}$ ${m.u}, et l'étape $${n + 1}$ en demanderait $${U(m, n + 1)}$.`
+        });
+      };
+      const PAIRES = [
+        ['Dans une réunion, chaque personne serre une fois la main de chacune des autres.', 'poignées de main', 'personnes', 'personne', 'serre la main de'],
+        ['Dans un tournoi, chaque équipe rencontre une fois chacune des autres.', 'matchs', 'équipes', 'équipe', 'rencontre'],
+        ['Dans un tournoi d\'échecs, chaque joueur affronte une fois chacun des autres.', 'parties', 'joueurs', 'joueur', 'affronte']
+      ];
+      const paires = () => {
+        const [cadre, quoi, qui, un, fait] = pick(PAIRES), k = rnd(5, 15), masculin = un === 'joueur', p = k * (k - 1) / 2;
+        const pas = `Quand ${masculin ? 'un nouveau' : 'une nouvelle'} ${un} s'ajoute à $n$ ${qui}, ${masculin ? 'il' : 'elle'} ${fait} chacun${masculin ? '' : 'e'} des $n$ autres : $p_{n+1} = p_n + n$, avec $p_1 = 0$.`;
+        if (tier === 2) return exo({
+          title: 'Suite issue d\'un dénombrement', skill: 'Établir une relation de récurrence par un dénombrement', statement: `${cadre} On note $p_n$ le nombre de ${quoi} pour $n$ ${qui}.\n\nCombien de ${quoi} y a-t-il de plus avec $${k + 1}$ ${qui} qu'avec $${k}$ ${qui} ?`, answer: String(k),
+          hint1: `Imagine ${masculin ? 'un nouveau' : 'une nouvelle'} ${un} qui arrive dans le groupe.`, hint2: `Compte seulement les ${quoi} qui concernent ${masculin ? 'ce nouveau' : 'cette nouvelle'} ${un}.`,
+          solution: `${pas}\n\nIci, $n = ${k}$ : il y a $${k}$ ${quoi} de plus.`
+        });
+        if (tier === 4) return exo({
+          title: 'Suite issue d\'un dénombrement', skill: 'Utiliser une formule explicite obtenue par un dénombrement', statement: `${cadre} On note $p_n$ le nombre de ${quoi} pour $n$ ${qui}. On compte en tout $${p}$ ${quoi}.\n\nCombien y a-t-il d${/^[ée]/.test(qui) ? '\'' : 'e '}${qui} ?`, answer: String(k),
+          hint1: `Avec combien d'autres ${qui} chaque ${un} est-${masculin ? 'il' : 'elle'} en relation ? Chaque paire est comptée une seule fois.`, hint2: 'Exprime $p_n$ en fonction de $n$, puis résous une équation du second degré, ou procède par essais.',
+          solution: `Chaque ${un} est en relation avec $n - 1$ autres, et chaque paire est comptée deux fois : $p_n = \\dfrac{n(n - 1)}{2}$.\n\nOn cherche $n$ tel que $n(n - 1) = 2 \\times ${p} = ${2 * p}$. Or $${k} \\times ${k - 1} = ${2 * p}$, et $n^2 - n - ${2 * p} = 0$ a une seule solution positive.\n\nIl y a donc $${k}$ ${qui}.`
+        });
+        return exo({
+          title: 'Suite issue d\'un dénombrement', skill: 'Calculer un terme d\'une suite définie par un dénombrement', statement: `${cadre} On note $p_n$ le nombre de ${quoi} pour $n$ ${qui}.\n\nCalculer $p_{${k}}$.`, answer: String(p),
+          hint1: `Commence par de petits nombres : $2$ ${qui}, puis $3$ ${qui}…`, hint2: `Quand ${masculin ? 'un nouveau' : 'une nouvelle'} ${un} s'ajoute à $n$ ${qui}, il y a $n$ ${quoi} de plus.`,
+          solution: `${pas}\n\nOn additionne les ajouts : $${suite(k - 1, (i) => i + 1).join(' + ')} = ${p}$.\n\nOn retrouve la formule explicite $p_n = \\dfrac{n(n - 1)}{2}$ : pour $n = ${k}$, $\\dfrac{${k} \\times ${k - 1}}{2} = ${p}$.`
+        });
+      };
+      return tire(tier, { 1: [terme], 2: [raison, ajout, paires], 3: [recurrence, explicite, explicite, paires], 4: [explicite, plusGrande, plusGrande, paires] });
     }
 });
 })();

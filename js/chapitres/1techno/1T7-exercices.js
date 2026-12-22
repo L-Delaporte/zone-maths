@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js, js/erreursLycee.js, js/schemas.js, js/methodes.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/generators1T8.js, js/complementsLycee.js : ne pas modifier.
 window.MathsPremiereVoiesGenerators = Object.assign(window.MathsPremiereVoiesGenerators || {}, {
 _1T7_CTX: [
     { intro: 'Une usine fabrique des pièces sur deux machines. On prélève une pièce au hasard.', A: 'la pièce provient de la machine 1', nA: 'la pièce provient de la machine 2', B: 'la pièce est défectueuse', pA: [0.3, 0.4, 0.45, 0.55, 0.6, 0.7], q: [0.02, 0.03, 0.04, 0.05, 0.06] },
@@ -320,6 +320,78 @@ const arbreEffectifs = (chapitre, palier) => {
   };
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 schema_1T7(tier) { return tier > 3 ? null : arbreEffectifs('1T7', tier); }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const melange = (list) => G.shuffle(list);
+const R = (v) => Math.round(v * 100) / 100;
+const nb = (v) => { const x = G.roundNum(v, 8); return Number.isInteger(x) ? G.formatThousands(x) : G.formatDecimal(x); };
+const txt = (x) => G.formatDecimal(G.roundNum(x, 8), { text: true });
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const total = (t) => G.roundNum(t.reduce((s, v) => s + v, 0), 8);
+const suite = (n, f = (i) => i) => [...Array(n).keys()].map(f);
+const ligne = (list) => list.map((x) => `$${nb(x)}$`).join(' ; ');
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])() : null);
+const code = (lignes) => `\n\n\`\`\`python\n${lignes.join('\n')}\n\`\`\`\n\n`;
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--danger, #dc2626)';
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R(x1)}" y1="${R(y1)}" x2="${R(x2)}" y2="${R(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+complement_1T7(tier) {
+      const p = rnd(4, 16) / 20, INT = '$[p - 2s ; p + 2s]$', s = pick([0.02, 0.03, 0.04, 0.05, 0.015, 0.025]), a = G.roundNum(p - 2 * s, 4), b = G.roundNum(p + 2 * s, 4), N = pick([100, 200, 400, 500, 1000]);
+      const calcul = `$p - 2s = ${nb(p)} - 2 \\times ${nb(s)} = ${nb(a)}$ et $p + 2s = ${nb(p)} + 2 \\times ${nb(s)} = ${nb(b)}$`;
+      const lire = () => {
+        const n = pick([25, 50, 80, 100, 150, 200]), M = pick([300, 400, 500, 1000, 2000]);
+        const [q, r, h, sol] = pick([
+          ['Combien d\'échantillons ce programme simule-t-il ?', M, 'Combien de fois la fonction `frequence` est-elle appelée ?', `La dernière ligne appelle la fonction \`frequence\` pour \`k\` allant de $0$ à $${M - 1}$, donc $${nb(M)}$ fois. Chaque appel simule un échantillon : il y en a $${nb(M)}$.`],
+          ['Quelle est la taille de chaque échantillon simulé ?', n, 'Quelle valeur le paramètre `n` prend-il à chaque appel de la fonction ?', `Chaque appel est \`frequence(${n})\` : la boucle répète $${n}$ fois l'épreuve de Bernoulli. Les échantillons sont de taille $${n}$.`],
+          ['Combien d\'épreuves de Bernoulli ce programme simule-t-il en tout ?', M * n, 'Combien d\'échantillons sont simulés, et combien d\'épreuves contient chacun d\'eux ?', `Le programme simule $${nb(M)}$ échantillons, qui comptent chacun $${n}$ épreuves : $${nb(M)} \\times ${n} = ${nb(M * n)}$.`]
+        ]);
+        return exo({
+          title: 'Lire un programme qui simule des échantillons', skill: 'Lire un programme de simulation en Python',
+          statement: `Voici un programme qui simule des échantillons d'une épreuve de Bernoulli de paramètre $p = ${nb(p)}$ :${code(['from random import random', '', 'def frequence(n):', '    c = 0', '    for i in range(n):', `        if random() < ${p}:`, '            c = c + 1', '    return c / n', '', `F = [frequence(${n}) for k in range(${M})]`])}${q}`, answer: String(r),
+          hint1: h, hint2: 'La liste `F` contient une fréquence par échantillon ; chaque fréquence est calculée par une boucle.', solution: sol
+        });
+      };
+      const bornes = () => exo({
+        title: 'Calculer l\'intervalle $[p - 2s ; p + 2s]$', skill: 'Étudier la fluctuation d\'échantillonnage', answerType: 'intervalle',
+        statement: `On simule $N = ${nb(N)}$ échantillons d'une épreuve de Bernoulli de paramètre $p = ${nb(p)}$. L'écart type des fréquences obtenues est $s = ${nb(s)}$.\n\nCalculer l'intervalle ${INT}.\n\n*Écrire les bornes sous forme décimale.*`, answer: `[${txt(a)};${txt(b)}]`,
+        hint1: 'L\'intervalle est centré en $p$. Commence par calculer $2s$.', hint2: 'Retire $2s$ à $p$ pour la première borne, ajoute $2s$ à $p$ pour la seconde.',
+        solution: `${calcul}.\n\nL'intervalle est $[${nb(a)} ; ${nb(b)}]$. Il contient environ $95\\,\\%$ des fréquences simulées.`
+      });
+      const attendus = () => exo({
+        title: 'Nombre d\'échantillons attendus dans $[p - 2s ; p + 2s]$', skill: 'Étudier la fluctuation d\'échantillonnage',
+        statement: `On simule $N = ${nb(N)}$ échantillons d'une épreuve de Bernoulli de paramètre $p = ${nb(p)}$ et l'on calcule la fréquence de succès de chacun. L'écart type de ces fréquences est $s = ${nb(s)}$.\n\nD'après le cours, environ combien d'échantillons ont une fréquence dans ${INT} ?`, answer: String(N * 0.95),
+        hint1: 'Quel pourcentage des fréquences cet intervalle contient-il environ ?', hint2: 'Applique ce pourcentage au nombre d\'échantillons.',
+        solution: `L'intervalle ${INT} contient environ $95\\,\\%$ des fréquences simulées.\n\n$0{,}95 \\times ${nb(N)} = ${nb(0.95 * N)}$ : environ $${nb(0.95 * N)}$ échantillons sont concernés.`
+      });
+      const compter = () => {
+        const k = 10, bons = rnd(6, 9), v = melange(suite(k, (i) => G.roundNum(p + (Math.random() < 0.5 ? -1 : 1) * 2 * s * (i < bons ? rnd(0, 9) / 10 : rnd(12, 16) / 10), 3))), dans = v.filter((x) => x >= a && x <= b), prop = Math.random() < 0.5;
+        return exo({
+          title: 'Compter les fréquences dans $[p - 2s ; p + 2s]$', skill: 'Lire un programme qui compte des fréquences',
+          statement: `On a simulé de nombreux échantillons d'une épreuve de Bernoulli de paramètre $p = ${nb(p)}$. L'écart type des fréquences obtenues est $s = ${nb(s)}$. La liste \`F\` contient $${k}$ de ces fréquences.${code([`F = [${v.join(', ')}]`, `p, s = ${p}, ${s}`, 'c = 0', 'for f in F:', '    if p - 2 * s <= f <= p + 2 * s:', '        c = c + 1', prop ? 'print(c / len(F))' : 'print(c)'])}Quel nombre ce programme affiche-t-il ?`, answer: txt(prop ? dans.length / k : dans.length),
+          hint1: 'Calcule les deux bornes de l\'intervalle avant de lire la liste.', hint2: prop ? 'Le programme n\'affiche pas `c`, mais une proportion : regarde bien la dernière ligne.' : 'La variable `c` compte les fréquences situées entre les deux bornes.',
+          solution: `${calcul}.\n\nLes fréquences situées dans l'intervalle sont ${ligne(dans)} : il y en a $${dans.length}$.\n\n${prop ? `Le programme affiche la proportion $\\dfrac{${dans.length}}{${k}} = ${nb(dans.length / k)}$.` : `Le programme affiche $${dans.length}$.`}`
+        });
+      };
+      const repartition = () => {
+        const S = pick([0.02, 0.03, 0.04]), M = pick([100, 200]), v = [-3, -2, -1, 0, 1, 2, 3].map((i) => G.roundNum(p + i * S * 0.9, 3)), f = M / 100;
+        let eff, m, ec;
+        do { eff = [rnd(1, 3), rnd(5, 8), rnd(20, 25), 0, rnd(20, 25), rnd(5, 8), rnd(1, 3)].map((x) => x * f); eff[3] = M - total(eff); m = total(eff.map((x, i) => x * v[i])) / M; ec = Math.sqrt(eff.reduce((t, x, i) => t + x * (v[i] - m) ** 2, 0) / M); } while (Math.abs(ec - S) > 0.0045);
+        const dedans = M - eff[0] - eff[6], lo = G.roundNum(p - 2 * S, 4), hi = G.roundNum(p + 2 * S, 4), pc = 100 * dedans / M;
+        return exo({
+          title: 'Compter les fréquences dans $[p - 2s ; p + 2s]$', skill: 'Étudier la répartition de fréquences simulées',
+          statement: `On simule $N = ${M}$ échantillons d'une épreuve de Bernoulli de paramètre $p = ${nb(p)}$. Les fréquences obtenues, dont l'écart type arrondi au centième est $s = ${nb(S)}$, sont regroupées dans ce tableau :\n\n| Fréquence | ${v.map((x) => `$${nb(x)}$`).join(' | ')} |\n|:---:|${':---:|'.repeat(7)}\n| Nombre d'échantillons | ${eff.map((x) => `$${x}$`).join(' | ')} |\n\nQuel est le pourcentage d'échantillons dont la fréquence appartient à ${INT} ?`, answer: txt(pc), acceptedAnswers: [`${txt(pc)} %`],
+          hint1: 'Calcule les bornes de l\'intervalle, puis repère les colonnes du tableau qui conviennent.', hint2: 'Il est plus rapide de compter les échantillons situés hors de l\'intervalle.',
+          solution: `$p - 2s = ${nb(p)} - 2 \\times ${nb(S)} = ${nb(lo)}$ et $p + 2s = ${nb(p)} + 2 \\times ${nb(S)} = ${nb(hi)}$.\n\nSeules les fréquences $${nb(v[0])}$ et $${nb(v[6])}$ sont hors de l'intervalle, soit $${eff[0]} + ${eff[6]} = ${eff[0] + eff[6]}$ échantillons.\n\nIl en reste $${M} - ${eff[0] + eff[6]} = ${dedans}$, soit $${fr(dedans, M)} = ${nb(pc / 100)}$, c'est-à-dire $${nb(pc)}\\,\\%$. C'est proche de $95\\,\\%$.`
+        });
+      };
+      return tire(tier, { 1: [lire], 2: [bornes, attendus], 3: [compter], 4: [repartition] });
+    }
 });
 })();
 (window.MathsChapitres = window.MathsChapitres || {})["1T7"] = "02a3f9";

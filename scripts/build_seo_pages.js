@@ -168,8 +168,8 @@ const LEVELS = [
     intro: "Les mathématiques du tronc commun de première générale, pour les élèves qui ne suivent pas la spécialité : automatismes, proportions et évolutions, information chiffrée, probabilités conditionnelles, croissance linéaire, modèles quadratiques et croissance exponentielle, avec la préparation de l'épreuve anticipée." },
   { code: '1techno', slug: 'premiere-technologique', titleTag: 'Maths en première techno : cours et exercices corrigés', label: 'Première technologique', de: 'de première technologique', cycle: 'lycee', app: '1techno', edu: 'Lycée — première technologique, enseignement commun de mathématiques',
     intro: "Les mathématiques de première technologique : automatismes, ensembles et logique, algorithmique en Python, suites, fonctions et second degré, dérivation, statistiques à deux variables et probabilités, avec la préparation de l'épreuve anticipée." },
-  { code: 'tale', slug: 'terminale', label: 'Terminale', de: 'de terminale', cycle: 'lycee', app: 'tale', edu: 'Lycée — terminale, spécialité mathématiques et mathématiques expertes',
-    intro: "La spécialité mathématiques de terminale et l'option mathématiques expertes : limites, continuité, logarithme, intégration, géométrie dans l'espace, lois de probabilité, arithmétique, complexes et matrices." },
+  { code: 'tale', slug: 'terminale', label: 'Terminale', de: 'de terminale', cycle: 'lycee', app: 'tale', edu: 'Lycée — terminale, spécialité mathématiques, mathématiques expertes et complémentaires',
+    intro: "La spécialité mathématiques de terminale et les options mathématiques expertes et complémentaires : limites, continuité, logarithme, intégration, géométrie dans l'espace, lois de probabilité, arithmétique, complexes, matrices et statistiques à deux variables." },
   { code: 'L1', slug: 'l1', label: 'Licence 1', de: 'de L1', cycle: 'licence', app: 'L1', edu: 'Université — licence de mathématiques, 1re année (L1)',
     intro: "Première année de licence de mathématiques : logique et ensembles, nombres complexes, algèbre linéaire, suites et fonctions réelles, développements limités, intégration et démonstrations fondamentales." },
   { code: 'L2', slug: 'l2', label: 'Licence 2', de: 'de L2', cycle: 'licence', app: 'L2', edu: 'Université — licence de mathématiques, 2e année (L2)',
@@ -755,6 +755,8 @@ const SEO_TITLES = {
   TX3: 'Arithmétique dans Z et congruences : cours de maths expertes',
   TX4: 'Théorèmes de Bézout et de Gauss : cours de maths expertes',
   TX5: 'Matrices, graphes, chaînes de Markov : cours de maths expertes',
+  TC1: 'Lois à densité et loi géométrique : maths complémentaires',
+  TC2: 'Statistiques à deux variables : maths complémentaires',
   'L1-CMP': 'Nombres complexes et polynômes en L1 : cours et exercices',
   'L1-MAT': 'Matrices, systèmes linéaires, pivot de Gauss en L1 : cours',
   'L1-APP': 'Applications linéaires et théorème du rang en L1 : cours',
@@ -1088,7 +1090,7 @@ function main() {
         ? `<span class="cours-title-kicker">Oral 2 du CAPES, toutes disciplines${NB}:</span> ${esc(frTypo(title))}`
         : lvl.code === 'capes'
         ? `<span class="cours-title-kicker">${ch.complement ? 'Complément disciplinaire (niveau licence)' : "Leçon d'oral du CAPES"}${NB}:</span> ${esc(frTypo(title))}`
-        : `<span class="cours-title-kicker">Cours et exercices corrigés ${ch.domainName === 'Mathématiques Expertes' ? 'de maths expertes (terminale)' : esc(lvl.de)}${NB}:</span> ${esc(frTypo(title))}`;
+        : `<span class="cours-title-kicker">Cours et exercices corrigés ${ch.domainName === 'Mathématiques Expertes' ? 'de maths expertes (terminale)' : ch.domainName === 'Mathématiques Complémentaires' ? 'de terminale' : esc(lvl.de)}${NB}:</span> ${esc(frTypo(title))}`;
       const titleTag = chapterTitleTag(ch, lvl);
       const desc = chapterDescription(ch, lvl, course, capes);
       it.titleTag = titleTag; it.desc = desc; it.url = url;
@@ -1803,7 +1805,7 @@ ${h.ctas.slice(0, 2).map((c, i) => `        <a class="${i === 0 ? 'btn-primary c
         { q: 'Qui passe l’épreuve anticipée de maths ?', a: 'Les élèves de première des voies générale et technologique, depuis juin 2026. Elle a lieu en fin de première.' },
         { q: 'La calculatrice est-elle autorisée à l’épreuve anticipée ?', a: 'Non : l’épreuve de 2 heures se passe sans calculatrice. Les automatismes et les calculs des exercices se travaillent donc à la main.' },
         { q: 'Combien de points valent les automatismes ?', a: '6 points sur 20, en questions à réponses courtes à partir de l’épreuve de juin 2027 (session 2028 du baccalauréat) : il n’y a plus de QCM. Les 14 autres points portent sur des exercices propres au programme suivi.' },
-        { q: 'Le site prépare-t-il les élèves sans spécialité ou de la voie technologique ?', a: 'Pour l’épreuve, oui : le générateur propose un sujet blanc corrigé pour chaque parcours, et cette page liste les notions à réviser. Il n’y a pas encore de chapitres de cours dédiés à ces deux parcours.' },
+        { q: 'Le site prépare-t-il les élèves sans spécialité ou de la voie technologique ?', a: 'Pour l’épreuve, oui : le générateur propose un sujet blanc corrigé pour chaque parcours, et cette page liste les notions à réviser. Des chapitres de cours et d’exercices sont aussi dédiés à chacun de ces deux parcours.' },
         { q: 'Les sujets blancs du site sont-ils des sujets officiels ?', a: 'Non : ils sont générés aléatoirement à partir des contenus du site, sur le format de l’épreuve. Ils servent à s’entraîner dans les conditions de temps, sans calculatrice.' }
       ],
       boxTitle: 'Teste-toi sur un sujet blanc',
@@ -1814,7 +1816,6 @@ ${h.ctas.slice(0, 2).map((c, i) => `        <a class="${i === 0 ? 'btn-primary c
 
   // ---- 9.3 ter Maths complémentaires : le programme officiel, notion par notion -----------
   {
-    const NON_TRAITE = 'Pas de chapitre de lycée sur le site';
     const programme = [
       ['Suites', 'Limite d’une suite, opérations sur les limites, théorème des gendarmes, limite d’une suite géométrique de raison positive', link('TA2', 'limites de suites')],
       ['Suites', 'Somme des termes d’une suite géométrique et sa limite (raison positive strictement inférieure à 1)', `${link('1A6', 'suites arithmétiques et géométriques')} pour la somme, ${link('TA2', 'limites de suites')} pour sa limite (méthode du cours)`],
@@ -1825,10 +1826,11 @@ ${h.ctas.slice(0, 2).map((c, i) => `        <a class="${i === 0 ? 'btn-primary c
       ['Primitives', 'Primitives, équation y′' + NB + '=' + NB + 'f, formes usuelles, équation y′' + NB + '=' + NB + 'ay' + NB + '+' + NB + 'b', link('TA6', 'primitives et équations différentielles')],
       ['Convexité', 'Fonctions convexes, point d’inflexion', link('TA4', 'convexité')],
       ['Intégration', 'Intégrale, aire sous une courbe, primitives', link('TA7', 'calcul intégral')],
-      ['Probabilités', 'Lois discrètes uniforme, de Bernoulli et binomiale', `${link('1S2', 'variables aléatoires')} (la loi uniforme n’y est pas nommée, elle s’y traite comme toute loi discrète), ${link('TS1', 'loi binomiale')}`],
-      ['Probabilités', 'Loi géométrique et absence de mémoire', NON_TRAITE],
-      ['Probabilités', 'Lois à densité (uniforme, exponentielle)', NON_TRAITE],
-      ['Statistiques', 'Deux variables quantitatives' + NB + ': point moyen, droite des moindres carrés, corrélation, changement de variable, interpolation et extrapolation', `${NON_TRAITE} (le nuage de points est abordé en ${link('2S1', 'seconde')})`],
+      ['Probabilités', 'Lois discrètes uniforme, de Bernoulli et binomiale', `${link('1S2', 'variables aléatoires')} pour les variables aléatoires, ${link('TC1', 'lois uniformes')}, ${link('TS1', 'loi binomiale')}`],
+      ['Probabilités', 'Loi géométrique et absence de mémoire', link('TC1', 'loi géométrique et lois à densité')],
+      ['Probabilités', 'Lois à densité (uniforme, exponentielle)', link('TC1', 'loi géométrique et lois à densité')],
+      ['Statistiques', 'Deux variables quantitatives' + NB + ': point moyen, droite des moindres carrés, corrélation, changement de variable, interpolation et extrapolation', link('TC2', 'statistiques à deux variables')],
+      ['Statistiques', 'Courbe de Lorenz et indice de Gini', link('TC2', 'inégalités de répartition')],
       ['Algorithmique', 'Programmation en Python', `${link('1S3', 'algorithmique de première')}, ${link('TS4', 'algorithmique de terminale')}`]
     ];
     const themes = ['Modèles définis par une fonction', 'Modèles d’évolution', 'Approche historique du logarithme', 'Calculs d’aires', 'Répartition des richesses, courbe de Lorenz, indice de Gini', 'Inférence bayésienne', 'Répétition d’expériences, échantillonnage', 'Temps d’attente', 'Corrélation et causalité'];
@@ -1837,25 +1839,25 @@ ${h.ctas.slice(0, 2).map((c, i) => `        <a class="${i === 0 ? 'btn-primary c
     writeHub({
       key: 'complementaires', dir: HUBS.complementaires.dir, crumb: 'Maths complémentaires', tag: 'Terminale',
       title: frTypo('Maths complémentaires : programme et chapitres du site'),
-      desc: frTypo('Maths complémentaires en terminale : le programme officiel notion par notion, les chapitres du site à utiliser et ce qui n’est pas couvert.'),
+      desc: frTypo('Maths complémentaires en terminale : le programme officiel notion par notion, les chapitres du site à utiliser et ceux écrits pour l’option.'),
       kicker: '🧭 Terminale · mathématiques complémentaires',
       h1: 'Maths complémentaires : le programme et les chapitres à utiliser',
-      lead: `Le site n'a pas de parcours dédié aux mathématiques complémentaires. Cette page suit le programme officiel de l'option${NB}: pour chaque contenu, elle indique le chapitre de spécialité à utiliser, ou signale qu'il n'est pas traité.`,
+      lead: `Deux chapitres sont écrits pour l'option${NB}: les lois à densité et la loi géométrique, puis les statistiques à deux variables. Pour le reste, il n'y a pas de parcours dédié${NB}: cette page suit le programme officiel et indique, pour chaque contenu, le chapitre de spécialité à utiliser.`,
       ctas: [['📚 Cours de terminale', '../cours/terminale/'], ['🎯 S’entraîner en terminale', '../index.html?level=tale']],
       sections: [
         { id: 'a-savoir', title: 'À savoir avant de commencer', html: `      <div class="hub-grid">
         ${card('Le texte de référence', `<ul class="cours-list"><li>En 2026-2027${NB}: <a href="${TEXTE_2019}" rel="noopener">programme publié par l'arrêté du 19 juillet 2019</a>.</li><li>À partir de la rentrée 2027${NB}: <a href="${TEXTE_2026}" rel="noopener">arrêté du 26 février 2026</a>, aux contenus très proches, avec au moins six thèmes d'étude à traiter au lieu de la totalité.</li></ul>`)}
-        ${card('Ce que cette page propose', `<ul class="cours-list"><li>Les contenus du programme, avec pour chacun le chapitre du site à utiliser.</li><li>Une indication claire de ce qui n'est pas traité.</li></ul>`)}
-        ${card('Ce qu’elle ne propose pas', `<ul class="cours-list"><li>Pas de cours écrit pour cette option${NB}: les chapitres sont ceux de la spécialité, et certains passages vont plus loin.</li><li>Ton professeur reste la référence sur ce qui est attendu.</li></ul>`)}
+        ${card('Ce que cette page propose', `<ul class="cours-list"><li>Les contenus du programme, avec pour chacun le chapitre du site à utiliser.</li><li>Deux chapitres propres à l'option, avec cours, exercices et devoirs.</li></ul>`)}
+        ${card('Ce qu’elle ne propose pas', `<ul class="cours-list"><li>Pas de cours séparé pour l'analyse${NB}: ces chapitres sont ceux de la spécialité, et certains passages vont plus loin.</li><li>Ton professeur reste la référence sur ce qui est attendu.</li></ul>`)}
       </div>` },
         { id: 'chapitres', title: 'Le programme, contenu par contenu', html: `      ${table(['Domaine', 'Contenu du programme', 'Sur le site'], programme, 'Contenus du programme de mathématiques complémentaires et chapitres correspondants')}` },
         { id: 'themes', title: 'Les thèmes d’étude', html: `      <p>Le programme s'organise autour de neuf thèmes d'étude, qui donnent leur sens aux notions. Le site ne les traite pas en tant que tels${NB}:</p>
       <ol class="cours-list">${themes.map((t) => `<li>${t}</li>`).join('')}</ol>` },
-        { id: 'non-couvert', title: 'Ce qui n’est pas couvert', html: `      <p>Le site n'a pas de chapitre de lycée sur la loi géométrique, les lois à densité ni les statistiques à deux variables quantitatives (droite des moindres carrés, corrélation), et il ne propose pas les thèmes d'étude propres à cet enseignement.</p>
+        { id: 'non-couvert', title: 'Ce qui n’est pas couvert', html: `      <p>Le site ne propose pas de travail complet sur chacun des thèmes d'étude propres à cet enseignement, à l'exception de la répartition des richesses, des temps d'attente et de la corrélation, abordés dans les deux chapitres de l'option.</p>
       <p class="cours-note">Les sujets type bac du site suivent l'épreuve de spécialité${NB}: ils ne correspondent pas à cette option, évaluée en contrôle continu.</p>` }
       ],
       faqs: [
-        { q: 'Le site propose-t-il un cours de maths complémentaires ?', a: 'Non : il n’y a pas de parcours dédié. Cette page suit le programme officiel et indique, pour chaque contenu, le chapitre de spécialité à utiliser ou l’absence de chapitre.' },
+        { q: 'Le site propose-t-il un cours de maths complémentaires ?', a: 'Deux chapitres sont propres à l’option : lois à densité et loi géométrique, statistiques à deux variables. Pour les suites, les fonctions et le calcul intégral, cette page indique le chapitre de spécialité à utiliser.' },
         { q: 'Comment sont évaluées les maths complémentaires ?', a: 'En contrôle continu, comme les mathématiques expertes.' },
         { q: 'Les sujets type bac du site conviennent-ils en maths complémentaires ?', a: 'Non : ils suivent l’épreuve écrite de spécialité. Les exercices des chapitres listés ici sont plus adaptés, à condition de choisir ceux qui portent sur des notions vues en classe.' }
       ],

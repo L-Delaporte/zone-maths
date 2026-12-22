@@ -578,7 +578,7 @@ const MATHS_CHAPTERS_LYCEE = [
     "icon": "anchor",
     "badge": "Pont de Continuité",
     "color": "#075985",
-    "description": "Limites aux bornes, asymptotes horizontales, verticales et obliques, notion de continuité, Théorème des Valeurs Intermédiaires (TVI), y compris pour une fonction strictement monotone.",
+    "description": "Limites aux bornes, asymptotes horizontales et verticales (obliques en approfondissement), notion de continuité, Théorème des Valeurs Intermédiaires (TVI), y compris pour une fonction strictement monotone.",
     "skills": [
       "Déterminer les asymptotes à la courbe d'une fonction",
       "Démontrer qu'une fonction est continue sur un intervalle",
@@ -711,7 +711,7 @@ const MATHS_CHAPTERS_LYCEE = [
     "icon": "box",
     "badge": "Architecte Spatial",
     "color": "#d97706",
-    "description": "Bases et repères dans l'espace à 3 dimensions, colinéarité, vecteurs coplanaires, représentation paramétrique d'une droite et d'un plan.",
+    "description": "Bases et repères dans l'espace à 3 dimensions, colinéarité, vecteurs coplanaires, représentation paramétrique d'une droite (et d'un plan en approfondissement).",
     "skills": [
       "Déterminer si trois vecteurs sont coplanaires",
       "Écrire la représentation paramétrique d'une droite de l'espace",
@@ -909,6 +909,44 @@ const MATHS_CHAPTERS_LYCEE = [
     ]
   },
   {
+    "id": "TC1",
+    "level": "tale",
+    "domain": "algo",
+    "domainName": "Mathématiques Complémentaires",
+    "folder": "TC1_Lois_a_densite_loi_geometrique",
+    "num": "TC1",
+    "title": "Lois à densité, loi uniforme, loi exponentielle et loi géométrique (maths complémentaires)",
+    "shortTitle": "Lois à densité (complémentaires)",
+    "icon": "hourglass",
+    "badge": "Maître de l'Attente",
+    "color": "#0f766e",
+    "description": "Option maths complémentaires : loi uniforme sur {1 ; … ; n}, loi géométrique, lois à densité, loi uniforme sur [a ; b], loi exponentielle, espérance, variance, fonction de répartition et absence de mémoire.",
+    "skills": [
+      "Calculer des probabilités avec une loi géométrique et utiliser l'absence de mémoire",
+      "Déterminer si une fonction est une densité et calculer une probabilité ou une espérance par une intégrale",
+      "Modéliser une durée par une loi uniforme ou une loi exponentielle"
+    ]
+  },
+  {
+    "id": "TC2",
+    "level": "tale",
+    "domain": "algo",
+    "domainName": "Mathématiques Complémentaires",
+    "folder": "TC2_Statistiques_deux_variables_inegalites",
+    "num": "TC2",
+    "title": "Statistiques à deux variables et inégalités de répartition (maths complémentaires)",
+    "shortTitle": "Stats à deux variables (complémentaires)",
+    "icon": "chart-scatter",
+    "badge": "Analyste des Tendances",
+    "color": "#b45309",
+    "description": "Option maths complémentaires : nuage de points, point moyen, droite des moindres carrés, corrélation et causalité, changement de variable, interpolation et extrapolation, courbe de Lorenz et indice de Gini.",
+    "skills": [
+      "Déterminer une droite des moindres carrés et interpréter un coefficient de corrélation",
+      "Utiliser un ajustement, avec ou sans changement de variable, pour interpoler ou extrapoler",
+      "Lire une courbe de Lorenz et calculer un indice de Gini avec une intégrale"
+    ]
+  },
+  {
     "id": "1TC1",
     "level": "1tc",
     "domain": "nombres",
@@ -1091,7 +1129,7 @@ const MATHS_CHAPTERS_LYCEE = [
     "icon": "sliders",
     "badge": "Dompteur de Courbes",
     "color": "#b45309",
-    "description": "Taux de variation entre deux valeurs, fonctions de référence, fonctions polynômes du second degré, parabole, racine évidente et factorisation a(x − x₁)(x − x₂), signe et extremum, fonctions polynômes de degré 3 de la forme a(x − x₁)(x − x₂)(x − x₃).",
+    "description": "Taux de variation entre deux valeurs, fonctions de référence, fonctions polynômes du second degré, parabole, racine évidente et factorisation a(x − x₁)(x − x₂), signe et extremum.",
     "skills": [
       "Calculer un taux de variation et l'interpréter",
       "Factoriser un trinôme connaissant une racine et étudier son signe",
@@ -1153,6 +1191,25 @@ const MATHS_CHAPTERS_LYCEE = [
       "Calculer une probabilité conditionnelle et utiliser un arbre pondéré",
       "Déterminer la loi d'une variable aléatoire et calculer son espérance",
       "Modéliser une épreuve de Bernoulli, sa répétition et simuler un échantillon"
+    ]
+  },
+  {
+    "id": "1T8",
+    "level": "1techno",
+    "domain": "geometrie",
+    "domainName": "Géométrie",
+    "folder": "1T8_Geometrie_arts_appliques",
+    "num": "1T8",
+    "title": "Géométrie et arts appliqués (série STD2A)",
+    "shortTitle": "Géométrie & Arts appliqués",
+    "icon": "shapes",
+    "badge": "Maître des Formes",
+    "color": "#0d9488",
+    "description": "Activités géométriques de la série STD2A : polygones réguliers, frises et pavages, tangente et raccordements, repérage dans l'espace, perspective cavalière, sections planes du cube et du cylindre, ellipses.",
+    "skills": [
+      "Analyser et construire des polygones réguliers, des frises et des pavages",
+      "Représenter des objets en perspective cavalière et calculer des distances dans l'espace",
+      "Construire des sections planes de cubes et de cylindres, et l'image d'un cercle"
     ]
   }
 ];

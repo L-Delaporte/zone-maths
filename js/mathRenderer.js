@@ -201,6 +201,11 @@ window.MathsRenderer = {
     return html;
   },
 
+  /** Même rendu pour un texte d'une ligne (objectif, titre) : sans le paragraphe qui l'entoure */
+  inlineHtml(text) {
+    return this.markdownToHtml(text).replace(/^<p class="math-p">([\s\S]*)<\/p>$/, '$1');
+  },
+
   /**
    * Génère la prévisualisation LaTeX d'une réponse utilisateur (ex: "7/12" -> "\frac{7}{12}")
    */

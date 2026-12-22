@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js, js/erreursLycee.js, js/schemas.js, js/methodes.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/complementsLycee.js : ne pas modifier.
 window.MathsPremiereVoiesGenerators = Object.assign(window.MathsPremiereVoiesGenerators || {}, {
 _PC: 'Saisir le pourcentage sans le symbole % (par exemple 12,5).',
 _1TC1_CTX: [
@@ -218,6 +218,142 @@ erreur_1TC1() {
         demande: 'De quel pourcentage le prix doit-il baisser ?', reponse: txt(b), cible: 't',
         indice: 'De combien d\'euros le prix doit-il baisser, et par rapport à quel prix ?', indice2: 'Le coefficient réciproque est l\'inverse du coefficient multiplicateur.'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const R = (v) => Math.round(v * 100) / 100;
+const nb = (v) => { const x = G.roundNum(v, 8); return Number.isInteger(x) ? G.formatThousands(x) : G.formatDecimal(x); };
+const ent = (x) => (x < 0 ? `(${nb(x)})` : nb(x));
+const sg = (x) => (x < 0 ? `- ${nb(-x)}` : `+ ${nb(x)}`);
+const ff = (n, d) => G.formatFraction(n, d);
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const suite = (n, f = (i) => i) => [...Array(n).keys()].map(f);
+const ligne = (list) => list.map((x) => `$${nb(x)}$`).join(' ; ');
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const qcm = (o) => Object.assign({ type: 'mcq', correctIndex: 0, answer: o.options[0] }, o);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])() : null);
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--danger, #dc2626)';
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${R(w)} ${R(h)}" width="${R(w)}" height="${R(h)}" style="width:100%; max-width:${R(w)}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R(x)}" y="${R(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R(x1)}" y1="${R(y1)}" x2="${R(x2)}" y2="${R(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const rect = (x, y, w, h, fill, f) => `<rect x="${R(x)}" y="${R(y)}" width="${R(w)}" height="${R(h)}" fill="${fill}" fill-opacity="${f}" stroke="${INK}" stroke-width="1.4"/>`;
+const dot = (x, y, r = 3.6, c = INK) => `<circle cx="${R(x)}" cy="${R(y)}" r="${r}" fill="${c}"/>`;
+const repere = (xmin, xmax, ymin, ymax, u) => {
+    const X = (x) => 26 + (x - xmin) * u, Y = (y) => 14 + (ymax - y) * u;
+    let body = '';
+    for (let x = xmin; x <= xmax; x++) body += L(X(x), Y(ymin), X(x), Y(ymax), { c: SOFT, w: 0.5 });
+    for (let y = ymin; y <= ymax; y++) body += L(X(xmin), Y(y), X(xmax), Y(y), { c: SOFT, w: 0.5 });
+    body += L(X(xmin), Y(0), X(xmax), Y(0), { w: 1.6 }) + L(X(0), Y(ymin), X(0), Y(ymax), { w: 1.6 });
+    for (let x = xmin; x <= xmax; x++) if (x) body += T(X(x), Y(0) + 14, String(x), { s: 11, w: 500 });
+    for (let y = ymin; y <= ymax; y++) if (y) body += T(X(0) - 5, Y(y) + 4, String(y), { a: 'end', s: 11, w: 500 });
+    return { X, Y, body: body + T(X(0) - 6, Y(0) + 14, '0', { s: 11, w: 500 }), w: 44 + (xmax - xmin) * u, h: 32 + (ymax - ymin) * u };
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+complement_1TC1(tier) {
+      const ordre = () => {
+        const proche = (A, i) => G.roundNum(A * 10 ** i + pick([-3, -2, -1, 1, 2, 3]) * 10 ** (i - 2), 6), A = rnd(2, 6), B = rnd(2, 5), i = rnd(0, 3), j = rnd(1, 3), fois = Math.random() < 0.6;
+        const [x, y, r] = fois ? [proche(A, i), proche(B, j), A * B * 10 ** (i + j)] : [proche(A * B, i + 1), proche(B, j - 1), A * 10 ** (i + 2 - j)];
+        const [x0, y0] = fois ? [A * 10 ** i, B * 10 ** j] : [A * B * 10 ** (i + 1), B * 10 ** (j - 1)], op = fois ? '\\times' : '\\div';
+        return qcm({
+          title: 'Ordre de grandeur d\'un résultat', skill: 'Estimer un ordre de grandeur', statement: `Sans poser l'opération, quel est un ordre de grandeur de $${nb(x)} ${op} ${nb(y)}$ ?`,
+          options: [r, r * 10, r / 10, r * 100].map((v) => `$${nb(v)}$`), hint1: 'Remplace chaque nombre par un nombre proche avec lequel on calcule de tête.', hint2: 'Garde un seul chiffre significatif dans chaque nombre, ou deux si le calcul reste simple, puis compte les zéros avec soin.',
+          solution: `$${nb(x)}$ est proche de $${nb(x0)}$ et $${nb(y)}$ est proche de $${nb(y0)}$.\n\n$${nb(x0)} ${op} ${nb(y0)} = ${nb(r)}$ : c'est un ordre de grandeur du résultat.`
+        });
+      };
+      const courbe = () => {
+        let y = [rnd(1, 7)]; while (y.length < 9) { const v = y[y.length - 1] + pick([-2, -1, 1, 2]); if (v >= 0 && v <= 7) y.push(v); }
+        const P = repere(0, 8, 0, 7, 26);
+        return { y, fig: svg(P.w, P.h, `Courbe d'une fonction f définie sur [0 ; 8], formée de segments, dans un repère gradué de 1 en 1. Elle passe par les points ${y.map((v, i) => `(${i} ; ${v})`).join(', ')}.`, P.body + suite(8, (i) => L(P.X(i), P.Y(y[i]), P.X(i + 1), P.Y(y[i + 1]), { c: BLUE, w: 2.8 })).join('')) };
+      };
+      const image = () => {
+        const { y, fig } = courbe(), a = rnd(1, 8);
+        return exo({
+          title: 'Lecture graphique d\'une image', skill: 'Lire une image sur une courbe', statement: `Voici la courbe d'une fonction $f$ définie sur $[0 ; 8]$ :${fig}Lire $f(${a})$.`, answer: String(y[a]),
+          hint1: `Le nombre $${a}$ se place sur l'axe des abscisses, l'axe horizontal.`, hint2: 'Rejoins la courbe verticalement, puis lis la valeur sur l\'axe des ordonnées.',
+          solution: `Le point de la courbe d'abscisse $${a}$ a pour ordonnée $${y[a]}$ : $f(${a}) = ${y[a]}$.`
+        });
+      };
+      const antecedents = () => {
+        let c, k, S;
+        do { c = courbe(); k = rnd(1, 6); S = c.y.map((v, i) => (v === k ? i : i < 8 && (v - k) * (c.y[i + 1] - k) < 0 ? i + (k - v) / (c.y[i + 1] - v) : null)).filter((x) => x !== null); } while (S.length < 2);
+        return exo({
+          title: 'Lecture graphique : nombre de solutions d\'une équation', skill: 'Résoudre graphiquement une équation', statement: `Voici la courbe d'une fonction $f$ définie sur $[0 ; 8]$ :${c.fig}Combien l'équation $f(x) = ${k}$ a-t-elle de solutions ?`, answer: String(S.length),
+          hint1: `On cherche les points de la courbe dont l'ordonnée est égale à $${k}$.`, hint2: `Imagine la droite horizontale d'équation $y = ${k}$ : combien de fois rencontre-t-elle la courbe ?`,
+          solution: `La droite d'équation $y = ${k}$ coupe la courbe aux points d'abscisses ${ligne(S)}.\n\nL'équation $f(x) = ${k}$ a donc $${S.length}$ solutions.`
+        });
+      };
+      const boite = () => {
+        const [quoi, pas, dep, unite] = pick([['les notes d\'une classe à un contrôle', 1, 2, 'points'], ['les durées, en minutes, des trajets des employés d\'une entreprise', 5, 5, 'minutes'], ['les masses, en kilogrammes, des colis d\'une livraison', 1, 1, 'kilogrammes'], ['les âges des adhérents d\'un club', 5, 10, 'ans']]);
+        const g = [0]; while (g.length < 5) g.push(g[g.length - 1] + rnd(1, 4)); const debut = rnd(0, 2), v = g.map((x) => dep + pas * (x + debut)), nom = ['minimum', 'premier quartile', 'médiane', 'troisième quartile', 'maximum'];
+        const u = 19, X = (x) => 26 + (x - dep) / pas * u, fin = 18, axe = 92, y = 42;
+        let body = L(X(dep), axe, X(dep + pas * fin), axe, { w: 1.6 });
+        for (let k = 0; k <= fin; k++) body += L(X(dep + pas * k), axe - 4, X(dep + pas * k), axe + 4, { w: 1.2 }) + T(X(dep + pas * k), axe + 18, String(dep + pas * k), { s: 10.5, w: 500 }) + L(X(dep + pas * k), 14, X(dep + pas * k), axe - 4, { c: SOFT, w: 0.4 });
+        body += L(X(v[0]), y, X(v[1]), y) + L(X(v[3]), y, X(v[4]), y) + L(X(v[0]), y - 10, X(v[0]), y + 10) + L(X(v[4]), y - 10, X(v[4]), y + 10) + rect(X(v[1]), y - 18, X(v[3]) - X(v[1]), 36, BLUE, 0.25) + L(X(v[2]), y - 18, X(v[2]), y + 18, { c: RED, w: 3 });
+        const intro = `Le diagramme en boîte (ou boîte à moustaches) ci-dessous résume ${quoi} :${svg(26 + fin * u + 24, 118, `Diagramme en boîte sur un axe gradué de ${pas} en ${pas}. ${nom.map((x, i) => `${x} : ${v[i]}`).join(' ; ')}.`, body)}`;
+        const commun = { title: 'Lire un diagramme en boîte', skill: 'Lire les indicateurs d\'une série sur un diagramme en boîte' };
+        const lu = `On lit : ${nom.map((x, i) => `${x} $${v[i]}$`).join(', ')}.`;
+        if (tier === 1) {
+          const [q, r, h, s] = pick([['la médiane', v[2], 'La médiane est représentée par le trait placé à l\'intérieur de la boîte.', `La médiane est $${v[2]}$.`], ['le premier quartile', v[1], 'Les quartiles sont les deux bords de la boîte.', `Le bord gauche de la boîte donne le premier quartile : $${v[1]}$.`], ['le troisième quartile', v[3], 'Les quartiles sont les deux bords de la boîte.', `Le bord droit de la boîte donne le troisième quartile : $${v[3]}$.`], ['l\'étendue', v[4] - v[0], 'L\'étendue est la différence entre la plus grande valeur et la plus petite.', `L'étendue est $${v[4]} - ${v[0]} = ${v[4] - v[0]}$.`]]);
+          return exo(Object.assign({}, commun, { statement: `${intro}Quel${/^l[a']/.test(q) ? 'le' : ''} est ${q} de cette série ?`, answer: String(r), hint1: h, hint2: 'Descends verticalement jusqu\'à l\'axe et regarde bien sa graduation.', solution: `${lu}\n\n${s}` }));
+        }
+        if (Math.random() < 0.5) return exo(Object.assign({}, commun, {
+          statement: `${intro}Quel est l'écart interquartile de cette série ?`, answer: String(v[3] - v[1]), hint1: 'L\'écart interquartile est la longueur de la boîte.', hint2: 'C\'est la différence entre le troisième et le premier quartile.',
+          solution: `${lu}\n\nL'écart interquartile est $${v[3]} - ${v[1]} = ${v[3] - v[1]}$.`
+        }));
+        const k = rnd(1, 3), sup = Math.random() < 0.5, pc = sup ? 100 - 25 * k : 25 * k;
+        return exo(Object.assign({}, commun, {
+          statement: `${intro}Environ quel pourcentage des valeurs de la série sont ${sup ? 'supérieures' : 'inférieures'} ou égales à $${v[k]}$ ${unite} ?`, answer: String(pc), acceptedAnswers: [`${pc} %`], hint1: `À quel indicateur correspond la valeur $${v[k]}$ sur le diagramme ?`, hint2: 'Les quartiles et la médiane partagent la série rangée en quatre parties qui contiennent chacune environ un quart des valeurs.',
+          solution: `La valeur $${v[k]}$ est ${['', 'le premier quartile', 'la médiane', 'le troisième quartile'][k]}.\n\nLes trois indicateurs partagent la série en quatre quarts : environ $${pc}\\,\\%$ des valeurs sont ${sup ? 'supérieures' : 'inférieures'} ou égales à $${v[k]}$.`
+        }));
+      };
+      const droite = () => {
+        const lue = tier === 2;
+        const [n, d] = pick(lue ? [[1, 1], [2, 1], [3, 1], [-1, 1], [-2, 1], [1, 2], [-1, 2]] : [[2, 1], [3, 1], [4, 1], [5, 1], [-2, 1], [-3, 1], [-4, 1], [1, 2], [3, 2], [-1, 2], [-3, 2]]);
+        const p = lue ? rnd(-2, n > 2 ? 2 : 3) : rnd(-8, 9), f = (x) => n * x / d + p, eq = `${d === 1 ? G.formatCoef(n) : `${n < 0 ? '-' : ''}\\dfrac{${Math.abs(n)}}{${d}}`}x${p ? ` ${sg(p)}` : ''}`, rep = `y=${d === 1 ? G.formatCoef(n) : `${n}/${d}`}x${p ? (p > 0 ? `+${p}` : p) : ''}`;
+        const xa = lue ? 0 : d * rnd(-3, 2, [0]), xb = xa + d * (lue ? 1 : rnd(1, 3)), A = [xa, f(xa)], B = [xb, f(xb)];
+        const pente = `$\\dfrac{y_B - y_A}{x_B - x_A} = \\dfrac{${B[1]} - ${ent(A[1])}}{${B[0]} - ${ent(A[0])}} = ${B[0] - A[0] === 1 ? n : fr(B[1] - A[1], B[0] - A[0])}${B[0] - A[0] > 1 && (d === 1 || G.gcd(B[1] - A[1], B[0] - A[0]) > 1) ? ` = ${ff(n, d)}` : ''}$`;
+        const CONS = '\n\n*Écrire l\'équation réduite sous la forme y = mx + p.*';
+        if (lue) {
+          const P = repere(-4, 4, -4, 5, 26), xs = suite(801, (i) => -4 + i / 100).filter((x) => f(x) >= -4 && f(x) <= 5), [a, b] = [xs[0], xs[xs.length - 1]];
+          const fig = svg(P.w, P.h, `Droite d tracée dans un repère gradué de 1 en 1. Elle passe par les points A(${A.join(' ; ')}) et B(${B.join(' ; ')}).`, P.body + L(P.X(a), P.Y(f(a)), P.X(b), P.Y(f(b)), { c: BLUE, w: 2.6 }) + dot(P.X(A[0]), P.Y(A[1])) + dot(P.X(B[0]), P.Y(B[1])) + T(P.X(A[0]) + 12, P.Y(A[1]) + (n > 0 ? 15 : -6), 'A') + T(P.X(B[0]) + 12, P.Y(B[1]) + (n > 0 ? 15 : -6), 'B'));
+          return exo({
+            title: 'Équation d\'une droite', skill: 'Lire l\'équation réduite d\'une droite', answerType: 'equationDroite', statement: `Déterminer l'équation réduite de la droite $d$ qui passe par les points $A$ et $B$ :${fig}${CONS.trim()}`, answer: rep,
+            hint1: 'L\'ordonnée à l\'origine se lit sur l\'axe vertical, là où la droite le coupe.', hint2: 'Le coefficient directeur est la variation de $y$ divisée par la variation de $x$ entre $A$ et $B$.',
+            solution: `On lit $A(${A.join(' ; ')})$ et $B(${B.join(' ; ')})$. L'ordonnée à l'origine est $${p}$.\n\nLe coefficient directeur est ${pente}.\n\nL'équation réduite est $y = ${eq}$.`
+          });
+        }
+        return exo({
+          title: 'Équation d\'une droite', skill: 'Déterminer l\'équation réduite d\'une droite passant par deux points', answerType: 'equationDroite', statement: `Dans un repère, une droite passe par les points $A(${A.join(' ; ')})$ et $B(${B.join(' ; ')})$. Déterminer son équation réduite.${CONS}`, answer: rep,
+          hint1: 'Commence par le coefficient directeur : variation des ordonnées divisée par variation des abscisses.', hint2: 'Remplace ensuite $x$ et $y$ par les coordonnées de $A$ pour trouver $p$.',
+          solution: `Le coefficient directeur est ${pente}.\n\nLe point $A$ est sur la droite : $${A[1]} = ${ff(n, d)} \\times ${ent(A[0])} + p$, donc $p = ${A[1]} - ${ent(n * A[0] / d)} = ${p}$.\n\nL'équation réduite est $y = ${eq}$.`
+        });
+      };
+      const isoler = () => {
+        const a = pick([2, 3, 4, 5, 6, 8]), b = rnd(2, 15);
+        const [cadre, formule, x, etapes, ...reponses] = pick(tier === 2 ? [
+          ['La vitesse $v$, la distance $d$ et la durée $t$ sont liées par la formule', 'v = \\dfrac{d}{t}', 't', 'On multiplie les deux membres par $t$ : $v \\times t = d$. On divise ensuite par $v$.', '\\dfrac{d}{v}', '\\dfrac{v}{d}', 'v \\times d', 'd - v'],
+          ['La tension $U$, la résistance $R$ et l\'intensité $I$ sont liées par la formule', 'U = R \\times I', 'I', 'On divise les deux membres par $R$.', '\\dfrac{U}{R}', '\\dfrac{R}{U}', 'U \\times R', 'U - R'],
+          ['La masse volumique $r$, la masse $m$ et le volume $V$ sont liés par la formule', 'r = \\dfrac{m}{V}', 'V', 'On multiplie les deux membres par $V$ : $r \\times V = m$. On divise ensuite par $r$.', '\\dfrac{m}{r}', '\\dfrac{r}{m}', 'r \\times m', 'm - r'],
+          ['L\'aire $A$ d\'un triangle de base $b$ et de hauteur $h$ est donnée par la formule', 'A = \\dfrac{b \\times h}{2}', 'h', 'On multiplie les deux membres par $2$ : $2A = b \\times h$. On divise ensuite par $b$.', '\\dfrac{2 \\times A}{b}', '\\dfrac{A}{2 \\times b}', '2 \\times A - b', '\\dfrac{A \\times b}{2}'],
+          ['Le prix $P$ de $n$ articles vendus $u$ euros chacun est donné par la formule', 'P = n \\times u', 'u', 'On divise les deux membres par $n$.', '\\dfrac{P}{n}', '\\dfrac{n}{P}', 'P \\times n', 'P - n']
+        ] : [
+          ['Le périmètre $P$ d\'un rectangle de longueur $L$ et de largeur $a$ est donné par la formule', 'P = 2 \\times (L + a)', 'L', 'On divise les deux membres par $2$ : $\\dfrac{P}{2} = L + a$. On retire ensuite $a$.', '\\dfrac{P}{2} - a', '\\dfrac{P - a}{2}', '\\dfrac{P}{2} + a', 'P - 2 \\times a - 2'],
+          ['La vitesse $v$ d\'un mobile après une durée $t$ est donnée, avec $a$ et $u$ constants, par la formule', 'v = a \\times t + u', 't', 'On retire $u$ aux deux membres : $v - u = a \\times t$. On divise ensuite par $a$.', '\\dfrac{v - u}{a}', '\\dfrac{v}{a} - u', '\\dfrac{v + u}{a}', 'a \\times (v - u)'],
+          [`Le coût $C$ de fabrication de $n$ objets est donné, en euros, par la formule`, `C = ${a} \\times n + ${b}`, 'n', `On retire $${b}$ aux deux membres : $C - ${b} = ${a} \\times n$. On divise ensuite par $${a}$.`, `\\dfrac{C - ${b}}{${a}}`, `\\dfrac{C}{${a}} - ${b}`, `\\dfrac{C + ${b}}{${a}}`, `${a} \\times (C - ${b})`],
+          ['La température $F$ en degrés Fahrenheit et la température $C$ en degrés Celsius sont liées par la formule', 'F = 1{,}8 \\times C + 32', 'C', 'On retire $32$ aux deux membres : $F - 32 = 1{,}8 \\times C$. On divise ensuite par $1{,}8$.', '\\dfrac{F - 32}{1{,}8}', '\\dfrac{F}{1{,}8} - 32', '\\dfrac{F + 32}{1{,}8}', '1{,}8 \\times (F - 32)'],
+          ['Le volume $V$ d\'une pyramide dont la base a pour aire $B$ et de hauteur $h$ est donné par la formule', 'V = \\dfrac{B \\times h}{3}', 'h', 'On multiplie les deux membres par $3$ : $3V = B \\times h$. On divise ensuite par $B$.', '\\dfrac{3 \\times V}{B}', '\\dfrac{V}{3 \\times B}', '3 \\times V - B', '\\dfrac{V \\times B}{3}']
+        ]);
+        return qcm({
+          title: 'Isoler une variable dans une formule', skill: 'Exprimer une variable en fonction des autres', statement: `${cadre} $${formule}$.\n\nExprimer $${x}$ en fonction des autres variables.`, options: reponses.map((r) => `$${x} = ${r}$`),
+          hint1: `On traite la formule comme une équation d'inconnue $${x}$ : on fait la même opération sur les deux membres.`, hint2: 'Contrôle ensuite avec des valeurs simples que la formule de départ reste vraie.', solution: `${etapes}\n\nOn obtient $${x} = ${reponses[0]}$.`
+        });
+      };
+      return tire(tier, { 1: [ordre, image, boite], 2: [antecedents, boite, droite, isoler], 3: [droite, isoler] });
     }
 });
 })();

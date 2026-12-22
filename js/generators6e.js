@@ -1949,7 +1949,7 @@
         const d = this.randInt(2, 12), a = this.randInt(1, d), k = this.randInt(2, 6), c = this.randInt(1, 2 * d);
         return mk({
           title: 'Défi : priorités avec des fractions',
-          statement: `Calculer :\n$$${k} \\times ${F(a, d)} + ${F(c, d)}$$\n${irr}`,
+          statement: `**Pour aller plus loin** (les priorités sont étudiées en 5e).\n\nCalculer :\n$$${k} \\times ${F(a, d)} + ${F(c, d)}$$\n${irr}`,
           type: 'exact', answer: this._6fracAns(k * a + c, d),
           hint1: 'La multiplication est prioritaire sur l\'addition.',
           hint2: 'Rappel : pour multiplier une fraction par un entier, on multiplie le numérateur par cet entier et on garde le dénominateur.',

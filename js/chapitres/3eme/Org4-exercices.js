@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js, js/complementsCollege.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generateOrg4(tier = 1, mastery = 0) {
     return this._h3a_run('Org4', tier, mastery, {
@@ -591,10 +591,10 @@ erreur_Org4() {
       return {
         type: 'relations', sujet: 'deux tirages successifs', intro: `Une urne contient $${n}$ boules, dont $${r}$ ${r > 1 ? 'rouges' : 'rouge'}. On tire une boule, on la remet, puis on en tire une autre. ${nom()} cherche la probabilité d'obtenir deux fois une rouge.`, fausse: 2, v: { p: r * r / n / n },
         lignes: [{ t: `À chaque tirage, la probabilité d'obtenir une rouge est $${fr(r, n)}$.`, c: `${r}/${n} = ${r}/${n}` }, { t: `Pour deux tirages, on ajoute : $p = ${fr(r, n)} + ${fr(r, n)}$.`, c: `p = ${r}/${n}+${r}/${n}` }, `$p = ${G.formatFraction(2 * r, n)}$`],
-        pourquoi: 'Obtenir une rouge **et encore** une rouge est plus rare qu\'en obtenir une seule : le long d\'une branche de l\'arbre, les probabilités se multiplient.',
+        pourquoi: `Obtenir une rouge **et encore** une rouge est plus rare qu'en obtenir une seule. Un tableau à double entrée a $${n} \\times ${n} = ${n * n}$ cases équiprobables, dont $${r} \\times ${r} = ${r * r}$ pour « rouge, rouge ».`,
         correction: `$p = ${fr(r, n)} \\times ${fr(r, n)} = ${G.formatFraction(r * r, n * n)}$.`,
         demande: 'Quelle est cette probabilité ?\n\n*Écrire une fraction irréductible, par exemple 3/4.*', reponse: qa(r * r, n * n), cible: 'p',
-        indice: 'Le résultat doit-il être plus grand ou plus petit que la probabilité d\'un seul succès ?', indice2: 'Dessine un arbre et suis la branche rouge, rouge.'
+        indice: 'Le résultat doit-il être plus grand ou plus petit que la probabilité d\'un seul succès ?', indice2: 'Imagine un tableau à double entrée : combien de cases en tout, et combien pour « rouge, rouge » ?'
       };
     }
 });

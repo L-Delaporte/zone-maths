@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures2nde.js, js/erreursLycee.js, js/schemas.js, js/methodes.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures2nde.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/complementsLycee.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _2nd_factorTex(n) {
     const parts = [];
@@ -706,6 +706,151 @@ methode_2N1(tier) {
         indice: 'Une démonstration par l\'absurde commence par supposer le contraire de ce que l\'on veut démontrer.',
         retenir: 'La contradiction porte sur le mot « irréductible » : sans lui, la démonstration ne prouve rien.'
       });
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const melange = (list) => G.shuffle(list);
+const R = (v) => Math.round(v * 100) / 100;
+const nb = (v) => { const x = G.roundNum(v, 8); return Number.isInteger(x) ? G.formatThousands(x) : G.formatDecimal(x); };
+const txt = (x) => G.formatDecimal(G.roundNum(x, 8), { text: true });
+const suite = (n, f = (i) => i) => [...Array(n).keys()].map(f);
+const ligne = (list) => list.map((x) => `$${nb(x)}$`).join(' ; ');
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const qcm = (o) => Object.assign({ type: 'mcq', correctIndex: 0, answer: o.options[0] }, o);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])() : null);
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--danger, #dc2626)';
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R(x1)}" y1="${R(y1)}" x2="${R(x2)}" y2="${R(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+complement_2N1(tier) {
+      const contreMultiples = () => {
+        const a = pick([2, 3, 4, 5, 6, 7]), m = pick([2, 3, 4]), b = a * m, k = pick([5, 7, 11, 13]), c = a * k;
+        const bons = melange([2, 3, 4, 5, 6].map((j) => b * j)).slice(0, 2), hors = pick(suite(60, (x) => x + 9).filter((x) => x % a));
+        return exo({
+          title: 'Trouver un contre-exemple', skill: 'Montrer qu\'une affirmation générale est fausse',
+          statement: `On considère l'affirmation : « Tout multiple de $${a}$ est un multiple de $${b}$. »\n\nParmi les entiers ${ligne(melange([c, ...bons, hors]))}, un seul est un contre-exemple. Lequel ?`, answer: String(c),
+          hint1: `Un contre-exemple vérifie la condition « être un multiple de $${a}$ », mais pas la conclusion.`, hint2: `Écarte les nombres qui ne sont pas des multiples de $${a}$, puis ceux qui sont des multiples de $${b}$.`,
+          solution: `$${c} = ${a} \\times ${k}$ est un multiple de $${a}$, mais $${c} = ${b} \\times ${Math.floor(c / b)} + ${c % b}$ n'est pas un multiple de $${b}$ : c'est le contre-exemple, et l'affirmation est fausse.\n\n$${bons[0]}$ et $${bons[1]}$ sont des multiples de $${b}$ : ils sont d'accord avec l'affirmation. $${hors}$ n'est pas un multiple de $${a}$ : l'affirmation ne dit rien de lui.`
+        });
+      };
+      const contreReels = () => {
+        const k = rnd(2, 6), j = rnd(1, 5), m = rnd(2, 6), d = rnd(1, 9) / 10;
+        const cas = pick([
+          { p: 'Pour tout réel $x$, $x^2 \\geqslant x$.', c: d, a: [-rnd(1, 5), pick([0, 1]), rnd(2, 6)], s: `Pour $x = ${nb(d)}$ : $x^2 = ${nb(d * d)}$, qui est strictement inférieur à $${nb(d)}$.` },
+          { p: `Pour tout réel $x$, si $x^2 > ${k * k}$, alors $x > ${k}$.`, c: -(k + j), a: [k + rnd(1, 5), rnd(1, k - 1), -rnd(1, k - 1)], s: `Pour $x = ${-(k + j)}$ : $x^2 = ${(k + j) ** 2}$ est bien strictement supérieur à $${k * k}$, mais $${-(k + j)}$ n'est pas supérieur à $${k}$.` },
+          { p: `Pour tout réel $x$, si $x < ${k}$, alors $x^2 < ${k * k}$.`, c: -(k + j), a: [k + rnd(1, 5), rnd(1, k - 1), -rnd(1, k - 1)], s: `Pour $x = ${-(k + j)}$ : on a bien $${-(k + j)} < ${k}$, mais $x^2 = ${(k + j) ** 2}$ n'est pas inférieur à $${k * k}$.` },
+          { p: `Pour tout réel $x$, $${m}x \\geqslant x$.`, c: -j, a: [0, rnd(1, 4), rnd(5, 9)], s: `Pour $x = ${-j}$ : $${m}x = ${-m * j}$, qui est strictement inférieur à $${-j}$.` }
+        ]);
+        return exo({
+          title: 'Trouver un contre-exemple', skill: 'Montrer qu\'une affirmation générale est fausse',
+          statement: `On considère l'affirmation : « ${cas.p} »\n\nParmi les réels ${ligne(melange([cas.c, ...cas.a]))}, un seul est un contre-exemple. Lequel ?`, answer: txt(cas.c),
+          hint1: / si /.test(cas.p) ? 'Un contre-exemple vérifie la condition placée après « si », mais pas la conclusion placée après « alors ».' : 'Un contre-exemple est une valeur de $x$ pour laquelle l\'inégalité est fausse.', hint2: 'Teste les quatre nombres un par un, en faisant attention aux signes.',
+          solution: `${cas.s} C'est le contre-exemple, et l'affirmation est fausse.\n\nLes trois autres nombres ne la contredisent pas.`
+        });
+      };
+      const contrePremier = () => {
+        const premier = (n) => suite(Math.floor(Math.sqrt(n)) - 1, (i) => i + 2).every((f) => n % f);
+        let a, b, n;
+        do { a = 2 * rnd(2, 15); b = pick([3, 5, 7, 11, 13, 17, 19, 23]); n = 0; while (premier(a * n + b)) n++; } while (G.gcd(a, b) > 1 || n < 2 || n > 5);
+        const v = a * n + b; let f = 2; while (v % f) f++;
+        return exo({
+          title: 'Plus petit contre-exemple', skill: 'Infirmer une conjecture par un contre-exemple',
+          statement: `On considère la conjecture : « Pour tout entier naturel $n$, le nombre $${a}n + ${b}$ est un nombre premier. »\n\nQuel est le plus petit entier naturel $n$ qui est un contre-exemple ?`, answer: String(n),
+          hint1: 'Calcule les premières valeurs, à partir de $n = 0$, et teste si chacune est un nombre premier.', hint2: 'Pour chaque valeur, cherche un diviseur parmi $3$, $5$, $7$, $11$…',
+          solution: `${suite(n, (i) => `Pour $n = ${i}$ : on obtient $${a * i + b}$, qui est premier.`).join('\n\n')}\n\nPour $n = ${n}$ : on obtient $${v} = ${f} \\times ${v / f}$, qui n'est pas premier.\n\nLe plus petit contre-exemple est donc $n = ${n}$, et la conjecture est fausse.`
+        });
+      };
+      const NON = { '<': '\\geqslant', '>': '\\leqslant', '\\leqslant': '>', '\\geqslant': '<' }, FAUX = { '<': '>', '>': '<', '\\leqslant': '\\geqslant', '\\geqslant': '\\leqslant' };
+      const negationSimple = () => {
+        const op = pick(Object.keys(NON)), a = rnd(-9, 9, [0]), large = /slant/.test(op);
+        return qcm({
+          title: 'Négation d\'une proposition', skill: 'Formuler la négation d\'une proposition simple',
+          statement: `Soit $x$ un réel. Quelle est la négation de la proposition « $x ${op} ${a}$ » ?`,
+          options: [`$x ${NON[op]} ${a}$`, `$x ${FAUX[op]} ${a}$`, `$x ${op} ${-a}$`, `$x = ${a}$`],
+          hint1: 'La négation est vraie exactement quand la proposition est fausse.', hint2: `Regarde le cas $x = ${a}$ : la proposition est-elle vraie ou fausse pour cette valeur ?`,
+          solution: `La proposition est fausse exactement lorsque $x ${NON[op]} ${a}$ : c'est sa négation.\n\nLe nombre $${a}$ lui-même rend la proposition « $x ${op} ${a}$ » ${large ? 'vraie' : 'fausse'} : il ${large ? 'ne vérifie donc pas' : 'vérifie donc'} la négation.`
+        });
+      };
+      const negationDouble = () => {
+        const a = rnd(-6, 3), b = a + rnd(3, 8), et = Math.random() < 0.5;
+        const [o1, o2] = et ? [pick(['>', '\\geqslant']), pick(['<', '\\leqslant'])] : [pick(['<', '\\leqslant']), pick(['>', '\\geqslant'])], [m, w] = et ? ['et', 'ou'] : ['ou', 'et'];
+        return qcm({
+          title: 'Négation d\'une proposition', skill: 'Formuler la négation de « A et B » ou de « A ou B »',
+          statement: `Soit $x$ un réel. Quelle est la négation de la proposition « $x ${o1} ${a}$ ${m} $x ${o2} ${b}$ » ?`,
+          options: [`$x ${NON[o1]} ${a}$ ${w} $x ${NON[o2]} ${b}$`, `$x ${NON[o1]} ${a}$ ${m} $x ${NON[o2]} ${b}$`, `$x ${FAUX[o1]} ${a}$ ${w} $x ${FAUX[o2]} ${b}$`, `$x ${NON[o1]} ${a}$ ${w} $x ${o2} ${b}$`],
+          hint1: `Que devient le mot « ${m} » dans la négation d'une proposition de la forme « $A$ ${m} $B$ » ?`, hint2: 'Prends ensuite la négation de chacune des deux inégalités, en distinguant inégalité large et inégalité stricte.',
+          solution: `La négation de « $A$ ${m} $B$ » est « non $A$ ${w} non $B$ ».\n\nLa négation de « $x ${o1} ${a}$ » est « $x ${NON[o1]} ${a}$ », et celle de « $x ${o2} ${b}$ » est « $x ${NON[o2]} ${b}$ ».\n\nLa négation cherchée est donc « $x ${NON[o1]} ${a}$ ${w} $x ${NON[o2]} ${b}$ ».`
+        });
+      };
+      const reciproque = () => {
+        const k = rnd(2, 12), j = rnd(2, 9), m = pick([2, 3, 5]), RE = 'Soit $x$ un réel. ';
+        const [cadre, P, Q, vraie, raison] = pick([
+          [RE, `$x = ${k}$`, `$x^2 = ${k * k}$`, false, `le nombre $${-k}$ a pour carré $${k * k}$, mais il est différent de $${k}$`],
+          [RE, `$x > ${k + j}$`, `$x > ${k}$`, false, `le nombre $${k + 1}$ est strictement supérieur à $${k}$, mais pas à $${k + j}$`],
+          [RE, `$x < ${k}$`, `$x < ${k + j}$`, false, `le nombre $${k}$ est strictement inférieur à $${k + j}$, mais pas à $${k}$`],
+          [RE, `$x = ${k}$`, `$x + ${j} = ${k + j}$`, true, `si $x + ${j} = ${k + j}$, on retire $${j}$ aux deux membres et l'on trouve $x = ${k}$`],
+          [RE, `$x > ${k}$`, `$${j}x > ${k * j}$`, true, `si $${j}x > ${k * j}$, on divise les deux membres par $${j}$, qui est strictement positif, et l'on trouve $x > ${k}$`],
+          ['Soit $n$ un entier. ', `$n$ est un multiple de $${j * m}$`, `$n$ est un multiple de $${m}$`, false, `le nombre $${m}$ est un multiple de $${m}$, mais pas de $${j * m}$`],
+          ['Soit $ABCD$ un quadrilatère. ', '$ABCD$ est un carré', '$ABCD$ est un rectangle', false, 'un rectangle de longueur $3$ cm et de largeur $2$ cm n\'est pas un carré'],
+          ['Soit $ABCD$ un quadrilatère. ', '$ABCD$ est un losange', '$ABCD$ est un parallélogramme', false, 'un parallélogramme dont deux côtés consécutifs mesurent $2$ cm et $3$ cm n\'est pas un losange'],
+          ['Soient $A$, $B$ et $I$ trois points, avec $A$ et $B$ distincts. ', '$I$ est le milieu de $[AB]$', '$IA = IB$', false, 'si $IAB$ est un triangle équilatéral, on a $IA = IB$, mais $I$ n\'est pas le milieu de $[AB]$'],
+          ['Soit $ABC$ un triangle. ', '$ABC$ est rectangle en $A$', '$BC^2 = AB^2 + AC^2$', true, 'c\'est la réciproque du théorème de Pythagore']
+        ]);
+        const rec = `si ${Q}, alors ${P}`;
+        return qcm({
+          title: 'Réciproque d\'une implication', skill: 'Énoncer une réciproque et dire si elle est vraie',
+          statement: `${cadre}L'implication « si ${P}, alors ${Q} » est vraie.\n\nQue peut-on dire de sa réciproque ?`,
+          options: [`La réciproque est « ${rec} » ; elle est ${vraie ? 'vraie' : 'fausse'}.`, `La réciproque est « ${rec} » ; elle est ${vraie ? 'fausse' : 'vraie'}.`,
+            `La réciproque est « si on n'a pas (${Q}), alors on n'a pas (${P}) » ; elle est vraie.`, `La réciproque est « si on n'a pas (${P}), alors on n'a pas (${Q}) » ; elle est ${vraie ? 'fausse' : 'vraie'}.`],
+          hint1: 'La réciproque de « si $P$, alors $Q$ » s\'obtient en échangeant $P$ et $Q$.', hint2: 'Pour savoir si la réciproque est vraie, cherche d\'abord un contre-exemple.',
+          solution: `La réciproque est « ${rec} ».\n\nElle est ${vraie ? 'vraie' : 'fausse'} : ${raison}.\n\nQuand une implication est vraie, sa réciproque peut être vraie ou fausse : il faut l'étudier à part.`
+        });
+      };
+      const convertir = () => {
+        const [de, vers, f, fait] = pick([['m²', 'cm²', 10000, '$1$ m² vaut $10\\,000$ cm²'], ['cm²', 'm²', 1 / 10000, '$1$ m² vaut $10\\,000$ cm²'], ['cm³', 'L', 1 / 1000, '$1$ L, c\'est-à-dire $1$ dm³, vaut $1\\,000$ cm³'], ['L', 'cm³', 1000, '$1$ L, c\'est-à-dire $1$ dm³, vaut $1\\,000$ cm³'], ['m³', 'L', 1000, '$1$ m³ vaut $1\\,000$ L'], ['L', 'm³', 1 / 1000, '$1$ m³ vaut $1\\,000$ L']]);
+        const x = f > 1 ? pick([rnd(2, 40) / 10, rnd(2, 95) / 100]) : (f === 1 / 10000 ? rnd(2, 95) * 100 : rnd(2, 95) * 50), y = G.roundNum(x * f, 6), k = f > 1 ? f : Math.round(1 / f);
+        return exo({
+          title: 'Convertir une unité d\'aire ou de volume', skill: 'Convertir des unités d\'aire et de volume',
+          statement: `Convertir $${nb(x)}$ ${de} en ${vers}.`, answer: txt(y),
+          hint1: /²/.test(de) ? 'Un carré de $1$ m de côté est un carré de $100$ cm de côté : combien contient-il de carrés de $1$ cm de côté ?' : /m³/.test(de + vers) && !/cm³/.test(de + vers) ? 'Un litre est le volume d\'un cube de $1$ dm de côté. Combien faut-il de ces cubes pour remplir un cube de $1$ m de côté ?' : 'Un litre est le volume d\'un cube de $1$ dm de côté, c\'est-à-dire de $10$ cm de côté.',
+          hint2: `L'unité « ${vers} » est plus ${f > 1 ? 'petite' : 'grande'} que l'unité « ${de} » : le nombre cherché est plus ${f > 1 ? 'grand' : 'petit'}.`,
+          solution: `On sait que ${fait}. On ${f > 1 ? 'multiplie' : 'divise'} donc par $${nb(k)}$.\n\n$${nb(x)} ${f > 1 ? '\\times' : '\\div'} ${nb(k)} = ${nb(y)}$ : on trouve $${nb(y)}$ ${vers}.`
+        });
+      };
+      const vitesse = () => {
+        const v = pick([2.5, 5, 7.5, 10, 12.5, 15, 20, 25, 30, 35, 40, 50, 60, 70]), h = v * 3.6, versMs = Math.random() < 0.5;
+        const qui = v <= 5 ? 'Un coureur' : v <= 12.5 ? 'Un cycliste' : v <= 35 ? 'Une voiture' : 'Un train';
+        return exo({
+          title: 'Convertir une vitesse', skill: 'Passer des km/h aux m/s et inversement',
+          statement: `${qui} se déplace à la vitesse de $${nb(versMs ? h : v)}$ ${versMs ? 'km/h' : 'm/s'}. Quelle est cette vitesse, en ${versMs ? 'm/s' : 'km/h'} ?`, answer: txt(versMs ? v : h),
+          hint1: versMs ? 'Quelle distance, en mètres, est parcourue en une heure ? Combien y a-t-il de secondes dans une heure ?' : 'Quelle distance, en mètres, est parcourue en une heure, c\'est-à-dire en $3\\,600$ secondes ?', hint2: versMs ? 'Divise le nombre de mètres par $3\\,600$.' : 'Convertis ensuite cette distance en kilomètres.',
+          solution: versMs ? `En une heure, c'est-à-dire en $3\\,600$ s, la distance parcourue est $${nb(h)}$ km, soit $${nb(h * 1000)}$ m.\n\n$${nb(h * 1000)} \\div 3\\,600 = ${nb(v)}$ : la vitesse est $${nb(v)}$ m/s.`
+            : `En une heure, c'est-à-dire en $3\\,600$ s, la distance parcourue en mètres est $${nb(v)} \\times 3\\,600 = ${nb(v * 3600)}$, soit $${nb(h)}$ km.\n\nLa vitesse est donc $${nb(h)}$ km/h.`
+        });
+      };
+      const probleme = () => {
+        if (Math.random() < 0.5) {
+          const v = pick([5, 7.5, 10, 15, 20, 25, 30]), t = rnd(2, 12) * 4;
+          return exo({
+            title: 'Problème de conversion', skill: 'Résoudre un problème avec des conversions d\'unités',
+            statement: `Un véhicule roule à la vitesse constante de $${nb(v * 3.6)}$ km/h. Quelle distance, en mètres, parcourt-il en $${t}$ secondes ?`, answer: txt(v * t),
+            hint1: 'La durée est en secondes et la distance demandée en mètres : dans quelle unité faut-il exprimer la vitesse ?', hint2: 'Pour passer des km/h aux m/s, on divise par $3{,}6$.',
+            solution: `On convertit la vitesse : $${nb(v * 3.6)} \\div 3{,}6 = ${nb(v)}$, soit $${nb(v)}$ m/s.\n\nEn $${t}$ s, le véhicule parcourt en mètres $${nb(v)} \\times ${t} = ${nb(v * t)}$.`
+          });
+        }
+        const a = rnd(5, 9) * 10, b = rnd(2, 4) * 10, h = rnd(2, 5) * 10, V = a * b * h;
+        return exo({
+          title: 'Problème de conversion', skill: 'Résoudre un problème avec des conversions d\'unités',
+          statement: `Un aquarium a la forme d'un pavé droit de dimensions $${a}$ cm, $${b}$ cm et $${h}$ cm. Quelle est sa contenance, en litres ?`, answer: txt(V / 1000),
+          hint1: 'Calcule d\'abord le volume du pavé droit, dans l\'unité donnée par les dimensions.', hint2: 'Convertis ensuite : un litre est le volume d\'un cube de $10$ cm de côté.',
+          solution: `Le volume, en cm³, est $${a} \\times ${b} \\times ${h} = ${nb(V)}$.\n\nOr $1$ L vaut $1\\,000$ cm³ : $${nb(V)} \\div 1\\,000 = ${nb(V / 1000)}$. La contenance est $${nb(V / 1000)}$ L.`
+        });
+      };
+      return tire(tier, { 1: [contreMultiples, convertir], 2: [contreReels, negationSimple, vitesse], 3: [negationDouble, reciproque, probleme], 4: [contrePremier] });
     }
 });
 })();

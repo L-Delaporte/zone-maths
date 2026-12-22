@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js, js/erreursLycee.js, js/schemas.js, js/methodes.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/complementsLycee.js : ne pas modifier.
 window.MathsPremiereVoiesGenerators = Object.assign(window.MathsPremiereVoiesGenerators || {}, {
 _1TC2_TAB: [
     { pop: 'salariés d\'une entreprise', u: 'salariés', one: 'un salarié', rows: ['Cadres', 'Non-cadres'], cols: ['Télétravail', 'Pas de télétravail'], r: ['cadres', 'non-cadres'], c: ['salariés en télétravail', 'salariés sans télétravail'] },
@@ -449,6 +449,82 @@ const arbreEffectifs = (chapitre, palier) => {
   };
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 schema_1TC3(tier) { return tier > 3 ? null : arbreEffectifs('1TC3', tier); }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const R = (v) => Math.round(v * 100) / 100;
+const nb = (v) => { const x = G.roundNum(v, 8); return Number.isInteger(x) ? G.formatThousands(x) : G.formatDecimal(x); };
+const txt = (x) => G.formatDecimal(G.roundNum(x, 8), { text: true });
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const suite = (n, f = (i) => i) => [...Array(n).keys()].map(f);
+const ligne = (list) => list.map((x) => `$${nb(x)}$`).join(' ; ');
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const qcm = (o) => Object.assign({ type: 'mcq', correctIndex: 0, answer: o.options[0] }, o);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])() : null);
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--danger, #dc2626)';
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R(x1)}" y1="${R(y1)}" x2="${R(x2)}" y2="${R(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+complement_1TC3(tier) {
+      const EXP = [['lancers d\'un dé équilibré', 'le résultat est $6$', 1 / 6], ['lancers d\'une pièce équilibrée', 'on obtient « pile »', 0.5], ['tirages dans une urne', 'la boule tirée est rouge', 0.3], ['tirs au but', 'le but est marqué', 0.75], ['passages à un carrefour', 'le feu est vert', 0.4]];
+      const frequence = () => {
+        const [quoi, ev, p] = pick(EXP), n = pick([50, 200, 500, 1000, 2000]), k = Math.round(n * p + (Math.random() - 0.5) * 2.4 * Math.sqrt(n * p * (1 - p))), retour = Math.random() < 0.4;
+        const c = { title: 'Fréquence observée dans une simulation', skill: 'Calculer et utiliser une fréquence observée' };
+        if (retour) return exo(Object.assign(c, {
+          statement: `On simule $${nb(n)}$ ${quoi}. La fréquence observée de l'événement « ${ev} » est $${nb(k / n)}$.\n\nCombien de fois cet événement a-t-il été réalisé ?`, answer: String(k),
+          hint1: 'La fréquence observée est le quotient du nombre de réalisations par le nombre d\'essais.', hint2: 'Multiplie la fréquence par le nombre d\'essais.', solution: `$${nb(k / n)} \\times ${nb(n)} = ${nb(k)}$ : l'événement a été réalisé $${nb(k)}$ fois.`
+        }));
+        return exo(Object.assign(c, {
+          statement: `On simule $${nb(n)}$ ${quoi}. L'événement « ${ev} » est réalisé $${nb(k)}$ fois.\n\nQuelle est la fréquence observée de cet événement ?\n\n*Donner un nombre décimal.*`, answer: txt(k / n),
+          hint1: 'La fréquence observée est comprise entre $0$ et $1$.', hint2: 'Divise le nombre de réalisations par le nombre d\'essais.', solution: `$f = \\dfrac{${nb(k)}}{${nb(n)}} = ${nb(k / n)}$.\n\nUne autre simulation donnerait une fréquence un peu différente : c'est la fluctuation d'échantillonnage.`
+        }));
+      };
+      const urne = () => {
+        const M = pick([10, 20]), r = rnd(1, M - 1), n = pick([10000, 20000, 50000]), k = Math.round(n * r / M + (Math.random() - 0.5) * 2 * Math.sqrt(n * r / M * (1 - r / M))), c = pick(['rouge', 'bleue', 'verte']);
+        return exo({
+          title: 'Estimer une composition par la fréquence', skill: 'Utiliser la loi des grands nombres pour estimer une probabilité',
+          statement: `Une urne contient $${M}$ boules indiscernables au toucher, de plusieurs couleurs. On tire une boule au hasard, on note sa couleur et on la remet dans l'urne. On répète l'expérience $${nb(n)}$ fois : une boule ${c} est obtenue $${nb(k)}$ fois.\n\nCombien l'urne contient-elle de boules ${c}s, selon toute vraisemblance ?`, answer: String(r),
+          hint1: 'Le nombre de tirages est très grand : la fréquence observée est proche de la probabilité.', hint2: `Si l'urne contient $r$ boules ${c}s, la probabilité d'en tirer une est $\\dfrac{r}{${M}}$.`,
+          solution: `La fréquence observée est $\\dfrac{${nb(k)}}{${nb(n)}} = ${nb(k / n)}$.\n\nD'après la loi des grands nombres, elle est proche de la probabilité $\\dfrac{r}{${M}}$ de tirer une boule ${c}. On calcule $${M} \\times ${nb(k / n)} = ${nb(M * k / n)}$ : l'entier le plus proche est $${r}$.\n\nL'urne contient donc très vraisemblablement $${r}$ boule${r > 1 ? 's' : ''} ${c}${r > 1 ? 's' : ''}.`
+        });
+      };
+      const interpreter = () => {
+        const p = rnd(3, 17) / 20, F = [0.08, 0.021, 0.004, 0.0013].map((e, i) => G.roundNum(p + pick([-1, 1]) * e * (0.6 + 0.4 * Math.random()), i < 2 ? i + 2 : i + 2)), n = [100, 1000, 10000, 100000];
+        F.forEach((f, i) => { F[i] = G.roundNum(f, i + 2); });
+        return qcm({
+          title: 'Interpréter les fréquences d\'une simulation', skill: 'Interpréter la fluctuation et la loi des grands nombres',
+          statement: `On simule la même expérience aléatoire avec des nombres d'essais de plus en plus grands. Voici les fréquences observées d'un événement $A$ :\n\n| Nombre d'essais | ${n.map((x) => `$${nb(x)}$`).join(' | ')} |\n|:---:|:---:|:---:|:---:|:---:|\n| Fréquence de $A$ | ${F.map((f) => `$${nb(f)}$`).join(' | ')} |\n\nQuelle conclusion est correcte ?`,
+          options: [`La probabilité de $A$ est sans doute voisine de $${nb(p)}$ ; les écarts entre les fréquences viennent de la fluctuation.`, 'La probabilité de $A$ change lorsque le nombre d\'essais augmente.', `La probabilité de $A$ est exactement égale à $${nb(F[3])}$, car le nombre d'essais est très grand.`, `La probabilité de $A$ est sans doute voisine de $${nb(F[0])}$ : la première simulation donne la valeur à retenir.`],
+          hint1: 'Quand le nombre d\'essais est petit, la fréquence observée peut s\'éloigner nettement de la probabilité.', hint2: 'À quelle fréquence peut-on se fier le plus ? Donne-t-elle une valeur exacte ou une estimation ?',
+          solution: `La probabilité de $A$ ne dépend pas du nombre d'essais. Ce sont les fréquences observées qui varient : c'est la fluctuation d'échantillonnage.\n\nD'après la loi des grands nombres, la fréquence obtenue avec $${nb(100000)}$ essais est, sauf exception, proche de la probabilité. Elle vaut $${nb(F[3])}$ : la probabilité est voisine de $${nb(p)}$.\n\nCe n'est qu'une estimation : une nouvelle simulation donnerait une fréquence légèrement différente.`
+        });
+      };
+      const tailles = () => {
+        const p = rnd(4, 16) / 20, serie = (e, d) => { let t; do { t = suite(6, () => G.roundNum(p + (Math.random() - 0.5) * 2 * e, d)); } while (Math.max(...t) - Math.min(...t) < e); return t; };
+        const petite = serie(0.13, 2), grande = serie(0.02, 3), gA = Math.random() < 0.5, [A, B] = gA ? [grande, petite] : [petite, grande], [b, m] = gA ? ['A', 'B'] : ['B', 'A'], [n1, n2] = pick([[50, 2000], [40, 2500], [60, 3000]]);
+        const et = (t) => `$${nb(Math.min(...t))}$ et $${nb(Math.max(...t))}$`;
+        return qcm({
+          title: 'Fluctuation et taille des échantillons', skill: 'Relier la fluctuation à la taille des échantillons',
+          statement: `On simule six échantillons d'une même expérience et l'on relève la fréquence observée d'un événement dans chacun. On le fait une fois avec des échantillons de taille $${n1}$, une fois avec des échantillons de taille $${nb(n2)}$. Les deux séries ont été mélangées :\n\n- Série A : ${ligne(A)}\n- Série B : ${ligne(B)}\n\nQuelle série correspond aux échantillons de taille $${nb(n2)}$ ?`,
+          options: [`La série ${b}, car ses fréquences sont moins dispersées.`, `La série ${m}, car ses fréquences sont plus dispersées.`, `La série ${m}, car elle contient la plus grande fréquence.`, 'On ne peut pas savoir : la fluctuation ne dépend pas de la taille des échantillons.'],
+          hint1: 'Compare l\'étendue des deux séries de fréquences.', hint2: 'Comment évolue en général la fluctuation quand la taille des échantillons augmente ?',
+          solution: `Les fréquences de la série A sont comprises entre ${et(A)} ; celles de la série B entre ${et(B)}.\n\nPlus les échantillons sont grands, plus la fluctuation est faible en général. La série ${b}, la moins dispersée, correspond donc aux échantillons de taille $${nb(n2)}$.`
+        });
+      };
+      const utiliser = () => {
+        const p = rnd(1, 12) / 100, n = 100000, k = Math.round(n * p + pick([-1, 1]) * rnd(5, 45)), m = rnd(2, 30) * 100, [q, d] = pick([['pièces', 'défectueuses'], ['graines', 'qui ne germent pas'], ['colis', 'livrés en retard']]);
+        return exo({
+          title: 'Utiliser une probabilité estimée par simulation', skill: 'Exploiter une estimation obtenue par simulation',
+          statement: `Une simulation portant sur $${nb(n)}$ ${q} en donne $${nb(k)}$ ${d}. On arrondit la fréquence observée au centième pour estimer la probabilité.\n\nAvec cette estimation, combien de ${q} ${d} peut-on prévoir en moyenne sur $${nb(m)}$ ?`, answer: String(Math.round(m * p)),
+          hint1: 'Calcule d\'abord la fréquence observée, arrondie au centième.', hint2: `Applique ensuite cette proportion aux $${nb(m)}$ ${q}.`,
+          solution: `La fréquence observée est $\\dfrac{${nb(k)}}{${nb(n)}} = ${nb(k / n)}$, soit environ $${nb(p)}$.\n\n$${nb(p)} \\times ${nb(m)} = ${nb(m * p)}$ : on peut prévoir en moyenne $${nb(m * p)}$ ${q} ${d}.\n\nLe nombre réel sera sans doute un peu différent, à cause de la fluctuation.`
+        });
+      };
+      return tire(tier, { 1: [frequence], 2: [urne, interpreter], 3: [tailles, utiliser] });
+    }
 });
 })();
 (window.MathsChapitres = window.MathsChapitres || {})["1TC3"] = "311812";

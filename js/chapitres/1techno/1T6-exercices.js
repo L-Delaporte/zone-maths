@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js, js/erreursLycee.js, js/schemas.js, js/methodes.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/generators1T8.js, js/complementsLycee.js : ne pas modifier.
 window.MathsPremiereVoiesGenerators = Object.assign(window.MathsPremiereVoiesGenerators || {}, {
 _1T5_px(cs, v = 'x') {
     const n = cs.length - 1; const out = [];
@@ -447,6 +447,118 @@ erreur_1T6() {
         demande: 'Combien vaut $b$ ?', reponse: b, cible: 'b',
         indice: 'Remplace $b$ par le résultat final dans la première ligne.', indice2: 'L\'ordonnée à l\'origine est la valeur de $y$ quand $x = 0$ : est-elle plus grande ou plus petite que celle de $G$ ?'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const R = (v) => Math.round(v * 100) / 100;
+const nb = (v) => { const x = G.roundNum(v, 8); return Number.isInteger(x) ? G.formatThousands(x) : G.formatDecimal(x); };
+const txt = (x) => G.formatDecimal(G.roundNum(x, 8), { text: true });
+const ent = (x) => (x < 0 ? `(${nb(x)})` : nb(x));
+const sg = (x) => (x < 0 ? `- ${nb(-x)}` : `+ ${nb(x)}`);
+const poly = (...c) => G.formatPoly(c);
+const total = (t) => G.roundNum(t.reduce((s, v) => s + v, 0), 8);
+const suite = (n, f = (i) => i) => [...Array(n).keys()].map(f);
+const ligne = (list) => list.map((x) => `$${nb(x)}$`).join(' ; ');
+const somme = (t) => t.map((v, i) => (i ? sg(v) : nb(v))).join(' ');
+const COUPLE = '\n\n*Écrire un couple, par exemple (3 ; -2).*';
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const qcm = (o) => Object.assign({ type: 'mcq', correctIndex: 0, answer: o.options[0] }, o);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])() : null);
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--danger, #dc2626)';
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R(x1)}" y1="${R(y1)}" x2="${R(x2)}" y2="${R(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const MAYER = [
+    { x: 'le rang de l\'année', y: 'le nombre d\'adhérents d\'un club, en dizaines', a: [1.5, 2, 3], b: [12, 30] },
+    { x: 'le rang du jour', y: 'le nombre de glaces vendues, en dizaines', a: [2, 2.5, 3, 4], b: [5, 20] },
+    { x: 'le rang du mois', y: 'la production d\'un atelier, en tonnes', a: [1.5, 2, 2.5, 4], b: [15, 40] },
+    { x: 'le prix de vente d\'un article, en euros', y: 'la demande, en centaines d\'articles', a: [-1.5, -2, -3], b: [40, 60] },
+    { x: 'le rang du trimestre', y: 'le stock d\'un magasin, en centaines de pièces', a: [-1.5, -2, -2.5], b: [35, 60] }
+  ];
+const mayer = () => {
+    const c = pick(MAYER), m = pick([3, 4]), a = pick(c.a), b = rnd(...c.b), xs = suite(2 * m, (i) => i + 1);
+    const ecarts = () => pick(m === 3 ? [[1, -1, 0], [-1, 1, 0], [0, 1, -1], [1, 0, -1], [-1, 2, -1], [1, -2, 1]] : [[1, -1, 0, 0], [-1, 1, 1, -1], [1, 0, -2, 1], [0, 1, -1, 0], [1, -1, -1, 1], [-1, 2, 0, -1]]);
+    const e = [...ecarts(), ...ecarts()], ys = xs.map((x, i) => a * x + b + e[i]);
+    const moitie = (t, k) => t.slice(k * m, k * m + m), P = [0, 1].map((k) => [total(moitie(xs, k)) / m, total(moitie(ys, k)) / m]), mots = { 3: 'trois', 4: 'quatre' }[m];
+    const table = `\n\n| $x$ | ${xs.map((x) => `$${x}$`).join(' | ')} |\n|:---:|${':---:|'.repeat(2 * m)}\n| $y$ | ${ys.map((y) => `$${nb(y)}$`).join(' | ')} |\n\n`;
+    const calc = (k) => `$\\dfrac{${somme(moitie(xs, k))}}{${m}} = ${nb(P[k][0])}$ et $\\dfrac{${somme(moitie(ys, k))}}{${m}} = ${nb(P[k][1])}$, donc $G_${k + 1}(${nb(P[k][0])} ; ${nb(P[k][1])})$`;
+    return {
+      m, a, b, P, mots, calc,
+      intro: `On relève $x$, ${c.x}, et $y$, ${c.y} :${table}On partage le nuage en deux moitiés : les ${mots} premiers points, de point moyen $G_1$, et les ${mots} derniers, de point moyen $G_2$. La droite $(G_1G_2)$ est la **droite de Mayer**.`,
+      equation: `Premier demi-nuage : ${calc(0)}.\n\nSecond demi-nuage : ${calc(1)}.\n\nCoefficient directeur : $a = \\dfrac{${nb(P[1][1])} - ${ent(P[0][1])}}{${nb(P[1][0])} - ${ent(P[0][0])}} = ${nb(a)}$.\n\nLa droite passe par $G_1$ : $${nb(P[0][1])} = ${nb(a)} \\times ${ent(P[0][0])} + b$, donc $b = ${nb(b)}$.\n\nLa droite de Mayer a pour équation $y = ${poly(a, b)}$.`
+    };
+  };
+const mayerPoints = () => {
+    const d = mayer(), k = rnd(0, 1), quels = k ? 'derniers' : 'premiers';
+    return exo({
+      title: 'Droite de Mayer : point moyen d\'un demi-nuage', skill: 'Calculer les points moyens des deux moitiés d\'un nuage',
+      statement: `${d.intro}\n\nQuelles sont les coordonnées de $G_${k + 1}$ ?${COUPLE}`, answer: `(${txt(d.P[k][0])} ; ${txt(d.P[k][1])})`,
+      hint1: `Le point $G_${k + 1}$ se calcule avec les ${d.mots} ${quels} points seulement.`, hint2: 'L\'abscisse du point moyen est la moyenne des $x$, son ordonnée est la moyenne des $y$.',
+      solution: `On garde les ${d.mots} ${quels} points : ${d.calc(k)}.`
+    });
+  };
+const mayerEquation = () => {
+    const d = mayer();
+    return exo({
+      title: 'Équation de la droite de Mayer', skill: 'Déterminer la droite passant par les points moyens de deux demi-nuages', answerType: 'equationDroite',
+      statement: `${d.intro}\n\nDéterminer l'équation réduite de cette droite.\n\n*Écrire l'équation sous la forme y = ax + b.*`, answer: `y=${poly(d.a, d.b).replace('.', ',')}`,
+      hint1: 'Calcule d\'abord les coordonnées de $G_1$ et de $G_2$, une moitié du tableau à la fois.', hint2: 'Le coefficient directeur est la différence des ordonnées de $G_2$ et $G_1$, divisée par la différence de leurs abscisses.',
+      solution: d.equation
+    });
+  };
+const mayerEstimation = () => {
+    const d = mayer(), x = 2 * d.m + rnd(1, 4), y = d.a * x + d.b;
+    return exo({
+      title: 'Estimer une valeur avec la droite de Mayer', skill: 'Utiliser la droite de Mayer pour faire une prévision',
+      statement: `${d.intro}\n\nÀ l'aide de cette droite, estimer $y$ pour $x = ${x}$.`, answer: txt(y),
+      hint1: 'Il faut d\'abord l\'équation de la droite $(G_1G_2)$ : calcule les deux points moyens.', hint2: `Remplace ensuite $x$ par $${x}$ dans l'équation.`,
+      solution: `${d.equation}\n\nPour $x = ${x}$ : $${nb(d.a)} \\times ${x} ${sg(d.b)} = ${nb(y)}$. On estime donc $y$ à $${nb(y)}$. C'est une extrapolation : les données s'arrêtent à $x = ${2 * d.m}$.`
+    });
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+complement_1T6(tier) {
+      const ecart = () => {
+        const a = pick([1.5, 2, 2.5, 3, -1.5, -2]), b = rnd(20, 40), x = rnd(2, 9), e = rnd(-4, 4, [0]), y = a * x + b + e;
+        return exo({
+          title: 'Écart entre un point et une droite d\'ajustement', skill: 'Calculer un écart à une droite d\'ajustement',
+          statement: `Un nuage de points est ajusté par la droite d'équation $y = ${poly(a, b)}$. Le point $M(${x} ; ${nb(y)})$ appartient au nuage.\n\nCalculer l'écart au point $M$ : ordonnée du point moins valeur donnée par la droite.`, answer: txt(e),
+          hint1: `Quelle valeur la droite donne-t-elle pour $x = ${x}$ ?`, hint2: 'L\'écart peut être négatif : il l\'est quand le point est au-dessous de la droite.',
+          solution: `Pour $x = ${x}$, la droite donne $${nb(a)} \\times ${x} + ${b} = ${nb(a * x + b)}$.\n\nL'écart est $${nb(y)} - ${ent(a * x + b)} = ${e}$. Le point est ${e > 0 ? 'au-dessus' : 'au-dessous'} de la droite.`
+        });
+      };
+      const carres = () => {
+        const xs = [1, 2, 3, 4], nuage = (a, b) => xs.map((x) => a * x + b + pick([-2, -1, -1, 0, 0, 1, 1, 2]));
+        const S = (ys, a, b) => { const v = xs.map((x) => a * x + b), e = ys.map((y, i) => y - v[i]); return { v, e, s: total(e.map((t) => t * t)) }; };
+        const detail = (ys, r, nom) => `La droite ${nom ? `$${nom}$ ` : ''}donne ${ligne(r.v)}. Les écarts sont ${ys.map((y, i) => `$${y} - ${ent(r.v[i])} = ${r.e[i]}$`).join(', ')}.\n\nLa somme des carrés des écarts est $${r.e.map((t) => `${ent(t)}^2`).join(' + ')} = ${r.s}$`;
+        const montre = (ys) => xs.map((x, i) => `$(${x} ; ${ys[i]})$`).join(', ').replace(/, ([^,]*)$/, ' et $1');
+        return { nuage, S, detail, montre };
+      };
+      const sommeCarres = () => {
+        const { nuage, S, detail, montre } = carres(), a = pick([1, 2, 3, -1, -2]), b = rnd(8, 15); let ys, r;
+        do { ys = nuage(a, b); r = S(ys, a, b); } while (r.s < 2);
+        return exo({
+          title: 'Somme des carrés des écarts', skill: 'Appliquer le principe des moindres carrés',
+          statement: `Un nuage est formé des points ${montre(ys)}. On l'ajuste par la droite d'équation $y = ${poly(a, b)}$.\n\nCalculer la somme des carrés des écarts entre les ordonnées des points et les valeurs données par la droite.`, answer: String(r.s),
+          hint1: 'Pour chaque point, calcule l\'ordonnée observée moins la valeur donnée par la droite.', hint2: 'Élève chaque écart au carré avant d\'additionner : un carré n\'est jamais négatif.', solution: `${detail(ys, r)}.`
+        });
+      };
+      const comparer = () => {
+        const { nuage, S, detail, montre } = carres(); let a, b, a2, b2, ys, r1, r2;
+        do { a = pick([1, 2, 3, -1, -2]); b = rnd(8, 14); ys = nuage(a, b); a2 = a + pick([-1, 1]); b2 = b + rnd(-3, 3); r1 = S(ys, a, b); r2 = S(ys, a2, b2); } while (r1.s === r2.s || r1.s < 1 || r2.s < 1 || r2.s > 40 || !a2);
+        if (Math.random() < 0.5) [a, b, r1, a2, b2, r2] = [a2, b2, r2, a, b, r1];
+        const un = r1.s < r2.s, m = un ? 'd_1' : 'd_2', p = un ? 'd_2' : 'd_1';
+        return qcm({
+          title: 'Comparer deux droites par les moindres carrés', skill: 'Appliquer le principe des moindres carrés',
+          statement: `Un nuage est formé des points ${montre(ys)}. On hésite entre deux droites d'ajustement : $d_1$ d'équation $y = ${poly(a, b)}$ et $d_2$ d'équation $y = ${poly(a2, b2)}$. On note $S_1$ et $S_2$ les sommes des carrés des écarts correspondantes.\n\nLaquelle des deux droites ajuste le mieux le nuage, d'après le principe des moindres carrés ?`,
+          options: [`$${m}$, car $S_1 = ${r1.s}$ et $S_2 = ${r2.s}$`, `$${p}$, car $S_1 = ${r1.s}$ et $S_2 = ${r2.s}$`, `$${p}$, car $S_1 = ${r2.s}$ et $S_2 = ${r1.s}$`, `$${m}$, car $S_1 = ${r1.s + 2}$ et $S_2 = ${r2.s + 3}$`],
+          hint1: 'Pour chaque droite, calcule les quatre écarts, puis la somme de leurs carrés.', hint2: 'La meilleure droite est celle pour laquelle cette somme est la plus petite.',
+          solution: `${detail(ys, r1, 'd_1')} : $S_1 = ${r1.s}$.\n\n${detail(ys, r2, 'd_2')} : $S_2 = ${r2.s}$.\n\nComme $${Math.min(r1.s, r2.s)} < ${Math.max(r1.s, r2.s)}$, la droite $${m}$ ajuste mieux le nuage que la droite $${p}$.`
+        });
+      };
+      return tire(tier, { 1: [ecart], 2: [mayerPoints, sommeCarres], 3: [mayerEquation, sommeCarres], 4: [mayerEstimation, comparer] });
     }
 });
 })();

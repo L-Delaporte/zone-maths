@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js, js/erreursCollege.js, js/schemas.js, js/methodes.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js, js/erreursCollege.js, js/schemas.js, js/methodes.js, js/complementsCollege.js : ne pas modifier.
 (function () {
 'use strict';
 if (typeof window === 'undefined' || !window.MathsGenerators) return;
@@ -505,7 +505,7 @@ erreur_6M2() {
       if (a * b === 2 * (a + b)) return this.erreur_6M2();
       if (Math.random() < 0.5) {
         return {
-          type: 'relations', sujet: 'aire d\'un triangle rectangle', intro: `Les côtés de l'angle droit d'un triangle rectangle mesurent $${a}$ cm et $${b}$ cm. ${nom()} calcule son aire.`, fausse: 2,
+          type: 'relations', sujet: 'aire d\'un triangle rectangle', intro: `**Pour aller plus loin** (non exigible en 6e).\n\nLes côtés de l'angle droit d'un triangle rectangle mesurent $${a}$ cm et $${b}$ cm. ${nom()} calcule son aire.`, fausse: 2,
           lignes: [{ t: `Le rectangle de côtés $${a}$ cm et $${b}$ cm a pour aire $${a} \\times ${b} = ${a * b}$ cm².`, c: `${a}*${b} = ${a * b}` }, { t: `Le triangle a la même aire que ce rectangle : $${a * b}$ cm².`, c: `${a * b} = ${a * b / 2}` }],
           pourquoi: 'La diagonale partage le rectangle en **deux** triangles superposables : le triangle en est la moitié.',
           correction: `$${a * b} \\div 2 = ${a * b / 2}$ cm².`,

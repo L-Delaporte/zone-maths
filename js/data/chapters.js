@@ -776,7 +776,7 @@ window.MATHS_CHAPTERS = [
     "icon": "fraction",
     "badge": "Virtuose des Quotients",
     "color": "#3b82f6",
-    "description": "Nombres rationnels relatifs, multiplication de fractions, définition de l'inverse d'un nombre non nul, division de fractions, simplification.",
+    "description": "Nombres rationnels relatifs, multiplication de fractions, définition de l'inverse d'un nombre non nul, division de fractions, simplification, nombres premiers et décomposition en produit de facteurs premiers.",
     "skills": [
       "Calculer le produit de fractions de relatifs",
       "Déterminer l'inverse d'une fraction",
@@ -871,12 +871,13 @@ window.MATHS_CHAPTERS = [
     "icon": "circle",
     "badge": "Théoricien du Cercle",
     "color": "#10b981",
-    "description": "Caractérisation du triangle rectangle inscrit dans un demi-cercle, théorèmes de la droite des milieux dans un triangle quelconque, théorème de Thalès et sa réciproque dans les triangles emboîtés.",
+    "description": "Caractérisation du triangle rectangle inscrit dans un demi-cercle, théorèmes de la droite des milieux dans un triangle quelconque, théorème de Thalès et sa réciproque dans les triangles emboîtés, cas d'égalité des triangles, cosinus d'un angle aigu.",
     "skills": [
       "Utiliser le cercle circonscrit à un triangle rectangle",
       "Appliquer les théorèmes de la droite des milieux",
       "Utiliser le théorème de Thalès et sa réciproque (triangles emboîtés)",
-      "Démontrer un parallélisme ou calculer une longueur"
+      "Démontrer un parallélisme ou calculer une longueur",
+      "Reconnaître des triangles égaux et utiliser le cosinus d'un angle aigu"
     ]
   },
   {
@@ -911,7 +912,7 @@ window.MATHS_CHAPTERS = [
     "icon": "pyramid",
     "badge": "Géomètre de l'Espace",
     "color": "#065f46",
-    "description": "Pyramides régulières et cônes de révolution, représentations en perspective cavalière, patrons, calcul du volume V = (1/3) × Base × h.",
+    "description": "Pyramides régulières et cônes de révolution, représentations en perspective cavalière, patrons, calcul du volume V = (1/3) × Base × h, agrandissement et réduction, repérage dans un pavé droit.",
     "skills": [
       "Reconnaître et tracer les patrons de solides",
       "Calculer le volume d'une pyramide",

@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures2nde.js, js/erreursLycee.js, js/schemas.js, js/methodes.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures2nde.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/complementsLycee.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _2nd_sqrtParts(n) {
     let a = 1;
@@ -472,6 +472,114 @@ erreur_2G1() {
         demande: 'Combien vaut $AB$ ?', reponse: c, cible: 'AB',
         indice: 'Refais chaque soustraction en plaçant les abscisses sur une droite graduée.', indice2: 'Attention aux signes : $a - (-b) = a + b$.'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const R = (v) => Math.round(v * 100) / 100;
+const nb = (v) => { const x = G.roundNum(v, 8); return Number.isInteger(x) ? G.formatThousands(x) : G.formatDecimal(x); };
+const txt = (x) => G.formatDecimal(G.roundNum(x, 8), { text: true });
+const ff = (n, d) => G.formatFraction(n, d);
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const qa = (n, d) => G.fracAnswer(n, d);
+const IRR = '\n\n*Écrire une fraction irréductible, par exemple 3/4.*';
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])() : null);
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--danger, #dc2626)';
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${R(w)} ${R(h)}" width="${R(w)}" height="${R(h)}" style="width:100%; max-width:${R(w)}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R(x)}" y="${R(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R(x1)}" y1="${R(y1)}" x2="${R(x2)}" y2="${R(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+complement_2G1(tier) {
+      const figThales = svg(280, 200, 'Triangle ABC ; M est sur le segment [AB], N est sur le segment [AC], les droites (MN) et (BC) sont parallèles. Figure non à l\'échelle.',
+        L(110, 22, 30, 176) + L(110, 22, 250, 176) + L(30, 176, 250, 176, { c: BLUE, w: 2.4 }) + L(62, 114.4, 194, 114.4, { c: BLUE, w: 2.4 })
+        + T(110, 16, 'A') + T(18, 186, 'B') + T(264, 186, 'C') + T(48, 114, 'M') + T(208, 114, 'N'));
+      const figRectangle = svg(260, 180, 'Triangle ABC rectangle en A. Figure non à l\'échelle.',
+        L(40, 150, 220, 150) + L(40, 150, 40, 30) + L(40, 30, 220, 150, { c: BLUE, w: 2.4 }) + L(54, 150, 54, 136, { c: RED }) + L(40, 136, 54, 136, { c: RED }) + T(28, 162, 'A') + T(234, 160, 'B') + T(30, 24, 'C'));
+      const NOM = { cos: 'le cosinus', sin: 'le sinus', tan: 'la tangente' };
+      const cotes = (s) => (s === 'B' ? ['AB', 'AC'] : ['AC', 'AB']);
+      const quotient = (s, f) => { const [adj, opp] = cotes(s); return { cos: [adj, 'BC'], sin: [opp, 'BC'], tan: [opp, adj] }[f]; };
+      const rad = (t) => t * Math.PI / 180;
+      const net = (x, d) => Math.abs(x * 10 ** d % 1 - 0.5) > 0.04;
+      const thales = () => {
+        const [p, q] = pick([[1, 2], [2, 3], [3, 4], [2, 5], [3, 5], [4, 5], [1, 4]]), c = rnd(2, 5), AM = p * c, AB = q * c, donneMB = tier === 2;
+        const [petit, grand] = pick([['AN', 'AC'], ['MN', 'BC']]), s = rnd(2, 7, [c]), u = p * s, v = q * s, versGrand = Math.random() < 0.5, x = versGrand ? v : u;
+        return exo({
+          title: 'Calculer une longueur avec le théorème de Thalès', skill: 'Réinvestir le théorème de Thalès',
+          statement: `${figThales}Dans le triangle $ABC$, $M \\in [AB]$, $N \\in [AC]$ et $(MN) \\parallel (BC)$. On donne $AM = ${AM}$ cm, $${donneMB ? 'MB' : 'AB'} = ${donneMB ? AB - AM : AB}$ cm et $${versGrand ? petit : grand} = ${versGrand ? u : v}$ cm.\n\nCalculer $${versGrand ? grand : petit}$, en cm.`, answer: String(x),
+          hint1: donneMB ? 'Attention : la longueur $MB$ ne figure pas dans les rapports de Thalès. Calcule d\'abord $AB$.' : 'Écris les trois rapports égaux du théorème de Thalès.', hint2: 'Dans chaque rapport, le numérateur est un côté du triangle $AMN$ et le dénominateur est le côté correspondant du triangle $ABC$.',
+          solution: `${donneMB ? `$M$ est sur le segment $[AB]$ : $AB = AM + MB = ${AM} + ${AB - AM} = ${AB}$ cm.\n\n` : ''}Les droites $(MN)$ et $(BC)$ sont parallèles : d'après le théorème de Thalès, $\\dfrac{AM}{AB} = \\dfrac{${petit}}{${grand}}$, soit $${fr(AM, AB)} = ${versGrand ? fr(u, grand) : fr(petit, v)}$.\n\nDonc $${versGrand ? grand : petit} = ${versGrand ? fr(`${u} \\times ${AB}`, AM) : fr(`${v} \\times ${AM}`, AB)} = ${x}$ cm.`
+        });
+      };
+      const rapport = () => {
+        const [s1, s2, h] = pick([[3, 4, 5], [4, 3, 5], [5, 12, 13], [12, 5, 13], [8, 15, 17], [15, 8, 17]]), k = h > 5 ? 1 : rnd(1, 4), l = { AB: s1 * k, AC: s2 * k, BC: h * k };
+        const s = pick(['B', 'C']), f = pick(['cos', 'sin', 'tan']), [adj, opp] = cotes(s), [n, d] = quotient(s, f);
+        return exo({
+          title: 'Cosinus, sinus ou tangente d\'un angle aigu', skill: 'Écrire un rapport trigonométrique dans un triangle rectangle',
+          statement: `${figRectangle}Le triangle $ABC$ est rectangle en $A$, avec $AB = ${l.AB}$ cm, $AC = ${l.AC}$ cm et $BC = ${l.BC}$ cm.\n\nCalculer $\\${f} \\widehat{${s}}$.${IRR}`, answer: qa(l[n], l[d]),
+          hint1: `Repère l'hypoténuse, puis le côté opposé et le côté adjacent à l'angle $\\widehat{${s}}$.`, hint2: { cos: 'Le cosinus est le quotient du côté adjacent par l\'hypoténuse.', sin: 'Le sinus est le quotient du côté opposé par l\'hypoténuse.', tan: 'La tangente est le quotient du côté opposé par le côté adjacent.' }[f],
+          solution: `L'hypoténuse est $[BC]$. Pour l'angle $\\widehat{${s}}$, le côté adjacent est $[${adj}]$ et le côté opposé est $[${opp}]$.\n\n$\\${f} \\widehat{${s}} = ${fr(n, d)} = ${fr(l[n], l[d])}${G.gcd(l[n], l[d]) > 1 ? ` = ${ff(l[n], l[d])}` : ''}$.`
+        });
+      };
+      const cote = () => {
+        const s = pick(['B', 'C']), f = pick(['cos', 'sin', 'tan']), [n, d] = quotient(s, f), diviser = tier > 2, [connu, cherche] = diviser ? [n, d] : [d, n];
+        let t, c, x;
+        do { t = rnd(20, 70, [30, 45, 60]); c = rnd(4, 15); x = diviser ? c / Math[f](rad(t)) : c * Math[f](rad(t)); } while (!net(x, 1) || Number.isInteger(+x.toFixed(1)));
+        return exo({
+          title: 'Calculer une longueur par la trigonométrie', skill: 'Réinvestir la trigonométrie du triangle rectangle',
+          statement: `${figRectangle}Le triangle $ABC$ est rectangle en $A$, avec $${connu} = ${c}$ cm et $\\widehat{${s}} = ${t}^\\circ$.\n\nCalculer $${cherche}$, en cm. Arrondir au dixième.`, answer: txt(+x.toFixed(1)),
+          hint1: `Par rapport à l'angle $\\widehat{${s}}$, quel est le rôle du côté connu et celui du côté cherché : adjacent, opposé ou hypoténuse ?`, hint2: `Le rapport qui relie ces deux côtés est ${NOM[f]}. Vérifie que la calculatrice est en degrés.`,
+          solution: `Dans le triangle $ABC$ rectangle en $A$ : $\\${f} \\widehat{${s}} = ${fr(n, d)}$.\n\nDonc $${cherche} = ${diviser ? `\\dfrac{${connu}}{\\${f} \\widehat{${s}}} = \\dfrac{${c}}{\\${f} ${t}^\\circ}` : `${connu} \\times \\${f} \\widehat{${s}} = ${c} \\times \\${f} ${t}^\\circ`} \\approx ${nb(+x.toFixed(1))}$ cm.`
+        });
+      };
+      const angle = () => {
+        const s = pick(['B', 'C']), f = pick(['cos', 'sin', 'tan']), [n, d] = quotient(s, f);
+        let a, b, x;
+        do { a = rnd(3, 12); b = f === 'tan' ? rnd(3, 12, [a]) : a + rnd(1, 9); x = { cos: Math.acos, sin: Math.asin, tan: Math.atan }[f](a / b) * 180 / Math.PI; } while (!net(x, 0) || Math.abs(x - Math.round(x)) < 1e-6);
+        return exo({
+          title: 'Calculer un angle par la trigonométrie', skill: 'Réinvestir la trigonométrie du triangle rectangle',
+          statement: `${figRectangle}Le triangle $ABC$ est rectangle en $A$, avec $${n} = ${a}$ cm et $${d} = ${b}$ cm.\n\nCalculer la mesure de l'angle $\\widehat{${s}}$, en degrés. Arrondir au degré.`, answer: String(Math.round(x)),
+          hint1: `Par rapport à l'angle $\\widehat{${s}}$, quels sont les deux côtés connus : adjacent, opposé, hypoténuse ?`, hint2: `Écris ${NOM[f]} de l'angle, puis utilise la touche inverse de la calculatrice, réglée en degrés.`,
+          solution: `$\\${f} \\widehat{${s}} = ${fr(n, d)} = ${fr(a, b)}$.\n\nÀ la calculatrice, on obtient $\\widehat{${s}} \\approx ${Math.round(x)}^\\circ$.`
+        });
+      };
+      const volume = () => {
+        const r = rnd(2, 6), h = rnd(3, 12), H = 3 * rnd(1, 5), s = 3 * rnd(1, 4);
+        const [de, donnees, k, formule, indice] = pick([
+          ['du cylindre', `Un cylindre a pour rayon $${r}$ cm et pour hauteur $${h}$ cm.`, r * r * h, `\\pi r^2 h = \\pi \\times ${r}^2 \\times ${h}`, 'Le volume d\'un cylindre est le produit de l\'aire de sa base par sa hauteur.'],
+          ['du cône', `Un cône de révolution a pour rayon $${r}$ cm et pour hauteur $${H}$ cm.`, r * r * H / 3, `\\dfrac{1}{3}\\pi r^2 h = \\dfrac{1}{3} \\times \\pi \\times ${r}^2 \\times ${H}`, 'Un cône occupe le tiers du cylindre de même base et de même hauteur.'],
+          ['de la boule', `Une boule a pour rayon $${s}$ cm.`, 4 * s ** 3 / 3, `\\dfrac{4}{3}\\pi r^3 = \\dfrac{4}{3} \\times \\pi \\times ${s}^3`, 'Le volume d\'une boule dépend du cube de son rayon.']
+        ]);
+        return exo({
+          title: 'Volume d\'un solide usuel', skill: 'Calculer le volume d\'un cylindre, d\'un cône ou d\'une boule', statement: `${donnees} Donner la valeur exacte de son volume, en cm³, en fonction de $\\pi$.\n\n*Par exemple : 5π.*`, answer: `${k}π`,
+          hint1: indice, hint2: `Écris la formule du volume ${de}, remplace les lettres par les longueurs et garde $\\pi$ dans le résultat.`,
+          solution: `Le volume ${de}, en cm³, est $\\mathcal{V} = ${formule} = ${k}\\pi$.`
+        });
+      };
+      const agrandir = () => {
+        const [k, z] = pick([[2, 1], [3, 1], [5, 1], [10, 1], [1.5, 8], [0.5, 8], [0.1, 1000]]), aire = Math.random() < 0.5, x = z === 1 ? rnd(4, 30) : z === 8 ? 8 * rnd(2, 15) : 1000 * rnd(2, 9), e = aire ? 2 : 3, y = x * k ** e, u = aire ? 'cm²' : 'cm³';
+        return exo({
+          title: 'Effet d\'un agrandissement ou d\'une réduction', skill: 'Connaître l\'effet d\'un agrandissement sur les aires et les volumes',
+          statement: `Un solide a ${aire ? 'une aire totale' : 'un volume'} de $${nb(x)}$ ${u}. On en fabrique ${k > 1 ? 'un agrandissement' : 'une réduction'} de rapport $${nb(k)}$.\n\nCalculer ${aire ? 'l\'aire totale' : 'le volume'} du nouveau solide, en ${u}.`, answer: txt(y),
+          hint1: `Le rapport $${nb(k)}$ multiplie les longueurs. ${aire ? 'Une aire s\'obtient en multipliant deux longueurs.' : 'Un volume s\'obtient en multipliant trois longueurs.'}`, hint2: `Dans un agrandissement ou une réduction de rapport $k$, ${aire ? 'les aires sont multipliées par $k^2$' : 'les volumes sont multipliés par $k^3$'}.`,
+          solution: `Dans un agrandissement ou une réduction de rapport $k$, ${aire ? 'les aires sont multipliées par $k^2$' : 'les volumes sont multipliés par $k^3$'}.\n\nIci, $${nb(k)}^${e} = ${nb(k ** e)}$, puis $${nb(x)} \\times ${nb(k ** e)} = ${nb(y)}$. On trouve $${nb(y)}$ ${u}.`
+        });
+      };
+      const retrouver = () => {
+        const k = pick([2, 3, 4, 5]), S = rnd(3, 20) * 5, V = rnd(2, 12) * 5, versAire = Math.random() < 0.5;
+        const [x1, u1, x2, u2, e1, e2] = versAire ? [V, 'cm³', S, 'cm²', 3, 2] : [S, 'cm²', V, 'cm³', 2, 3];
+        return exo({
+          title: 'Effet d\'un agrandissement ou d\'une réduction', skill: 'Relier l\'effet d\'un agrandissement sur les aires et sur les volumes',
+          statement: `Un solide a ${versAire ? 'un volume' : 'une aire totale'} de $${x1}$ ${u1}. Un agrandissement de ce solide a ${versAire ? 'un volume' : 'une aire totale'} de $${nb(x1 * k ** e1)}$ ${u1}.\n\n${versAire ? 'L\'aire totale' : 'Le volume'} du solide de départ est $${x2}$ ${u2}. Calculer ${versAire ? 'l\'aire totale' : 'le volume'} de l'agrandissement, en ${u2}.`, answer: String(x2 * k ** e2),
+          hint1: `Par quel nombre ${versAire ? 'le volume a-t-il été multiplié' : 'l\'aire a-t-elle été multipliée'} ? Déduis-en d'abord le rapport $k$ de l'agrandissement.`, hint2: 'Les longueurs sont multipliées par $k$, les aires par $k^2$ et les volumes par $k^3$.',
+          solution: `${versAire ? 'Le volume a été multiplié' : 'L\'aire a été multipliée'} par $${nb(x1 * k ** e1)} \\div ${x1} = ${k ** e1}$. Or $${k}^${e1} = ${k ** e1}$ : le rapport de l'agrandissement est donc $${k}$.\n\n${versAire ? 'L\'aire est multipliée' : 'Le volume est multiplié'} par $${k}^${e2} = ${k ** e2}$, et $${x2} \\times ${k ** e2} = ${nb(x2 * k ** e2)}$. On trouve $${nb(x2 * k ** e2)}$ ${u2}.`
+        });
+      };
+      return tire(tier, { 1: [thales, rapport], 2: [thales, cote, volume], 3: [cote, angle, agrandir], 4: [retrouver] });
     }
 });
 })();

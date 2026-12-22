@@ -194,7 +194,7 @@
       if (a * b === 2 * (a + b)) return this.erreur_6M2();
       if (Math.random() < 0.5) {
         return {
-          type: 'relations', sujet: 'aire d\'un triangle rectangle', intro: `Les côtés de l'angle droit d'un triangle rectangle mesurent $${a}$ cm et $${b}$ cm. ${nom()} calcule son aire.`, fausse: 2,
+          type: 'relations', sujet: 'aire d\'un triangle rectangle', intro: `**Pour aller plus loin** (non exigible en 6e).\n\nLes côtés de l'angle droit d'un triangle rectangle mesurent $${a}$ cm et $${b}$ cm. ${nom()} calcule son aire.`, fausse: 2,
           lignes: [{ t: `Le rectangle de côtés $${a}$ cm et $${b}$ cm a pour aire $${a} \\times ${b} = ${a * b}$ cm².`, c: `${a}*${b} = ${a * b}` }, { t: `Le triangle a la même aire que ce rectangle : $${a * b}$ cm².`, c: `${a * b} = ${a * b / 2}` }],
           pourquoi: 'La diagonale partage le rectangle en **deux** triangles superposables : le triangle en est la moitié.',
           correction: `$${a * b} \\div 2 = ${a * b / 2}$ cm².`,
@@ -575,12 +575,12 @@
     erreur_5D2() {
       const r = rnd(2, 6), b = rnd(3, 9, [r]), t = r + b;
       return {
-        type: 'relations', sujet: 'événement contraire', intro: `Une urne contient $${r}$ boules rouges et $${b}$ boules vertes. On en tire une au hasard. ${nom()} cherche la probabilité de **ne pas** obtenir une rouge.`, fausse: 3,
-        lignes: [{ t: `Il y a $${r} + ${b} = ${t}$ boules.`, c: `${r}+${b} = ${t}` }, { t: `La probabilité d'obtenir une rouge est $${fr(r, t)}$.`, c: `${r}/${t} = ${r}/${t}` }, { t: `La probabilité de ne pas obtenir une rouge est donc $${fr(r, b)}$.`, c: `${r}/${b} = ${b}/${t}` }],
-        pourquoi: `Les deux probabilités ont pour somme $1$ : $1 - ${fr(r, t)} = ${fr(b, t)}$.`,
-        correction: `Il y a $${b}$ boules vertes sur $${t}$ : la probabilité est $${fr(b, t)}$.`,
-        demande: 'Quelle est la probabilité de ne pas obtenir une rouge ?\n\n*Écrire une fraction irréductible, par exemple 3/4.*', reponse: qa(b, t), cible: `${b}/${t}`,
-        indice: 'Que valent ensemble les probabilités d\'un événement et de son contraire ?', indice2: 'Compte les boules qui conviennent, puis toutes les boules.'
+        type: 'relations', sujet: 'issues possibles', intro: `Une urne contient $${r}$ boules rouges et $${b}$ boules vertes. On en tire une au hasard. ${nom()} cherche la probabilité d'obtenir une rouge.`, fausse: 2,
+        lignes: [{ t: `Il y a $${r}$ boules rouges, donc $${r}$ issues favorables.`, c: `${r} = ${r}` }, { t: `Il y a $${b}$ autres boules, donc $${b}$ issues possibles.`, c: `${b} = ${t}` }, { t: `La probabilité d'obtenir une rouge est $${fr(r, b)}$.`, c: `${r}/${b} = ${r}/${t}` }],
+        pourquoi: `Les boules rouges font aussi partie des issues possibles : $${r} + ${b} = ${t}$.`,
+        correction: `Il y a $${r}$ issues favorables sur $${t}$ issues possibles : la probabilité est $${fr(r, t)}$.`,
+        demande: 'Quelle est la probabilité d\'obtenir une rouge ?\n\n*Écrire une fraction irréductible, par exemple 3/4.*', reponse: qa(r, t), cible: `${r}/${t}`,
+        indice: 'Imagine que tu tires une boule : lesquelles peux-tu obtenir ?', indice2: 'Compte les boules qui conviennent, puis toutes les boules.'
       };
     },
 
@@ -731,7 +731,7 @@
       const m = rnd(3, 9), h = 2 * m;
       if (Math.random() < 0.5) {
         return {
-          type: 'relations', sujet: 'droite des milieux', intro: `Dans un triangle $ABC$, $M$ est le milieu de $[AB]$, $N$ celui de $[AC]$, et $MN = ${m}$ cm. ${nom()} cherche $BC$.`, fausse: 2, v: { MN: m, BC: h },
+          type: 'relations', sujet: 'droite des milieux', intro: `**Pour aller plus loin** (non exigible en 4e).\n\nDans un triangle $ABC$, $M$ est le milieu de $[AB]$, $N$ celui de $[AC]$, et $MN = ${m}$ cm. ${nom()} cherche $BC$.`, fausse: 2, v: { MN: m, BC: h },
           lignes: [{ t: '$M$ et $N$ sont les milieux de deux côtés, donc $(MN)$ est parallèle à $(BC)$.', c: null }, { t: 'La droite des milieux donne $BC = MN \\div 2$.', c: `BC = MN/2` }, `$BC = ${dec(m / 2)}$`],
           pourquoi: 'C\'est $MN$ qui vaut la moitié de $BC$ : le petit segment est le segment des milieux.',
           correction: `$BC = 2 \\times ${m} = ${h}$ cm.`,
@@ -740,7 +740,7 @@
         };
       }
       return {
-        type: 'relations', sujet: 'cercle circonscrit', intro: `Le triangle $ABC$ est rectangle en $A$ et $BC = ${h}$ cm. $O$ est le centre de son cercle circonscrit. ${nom()} cherche $OA$.`, fausse: 2, v: { BC: h, OA: m, OB: m },
+        type: 'relations', sujet: 'cercle circonscrit', intro: `**Pour aller plus loin** (non exigible en 4e).\n\nLe triangle $ABC$ est rectangle en $A$ et $BC = ${h}$ cm. $O$ est le centre de son cercle circonscrit. ${nom()} cherche $OA$.`, fausse: 2, v: { BC: h, OA: m, OB: m },
         lignes: [{ t: '$O$ est le milieu de l\'hypoténuse $[BC]$ : $OB = BC \\div 2$.', c: 'OB = BC/2' }, { t: '$[OA]$ est un diamètre du cercle : $OA = BC$.', c: 'OA = BC' }, `$OA = ${h}$`],
         pourquoi: '$O$ est le centre et $A$ est un point du cercle : $[OA]$ est un **rayon**.',
         correction: `$OA = OB = ${h} \\div 2 = ${m}$ cm.`,
@@ -1111,10 +1111,10 @@
       return {
         type: 'relations', sujet: 'deux tirages successifs', intro: `Une urne contient $${n}$ boules, dont $${r}$ ${r > 1 ? 'rouges' : 'rouge'}. On tire une boule, on la remet, puis on en tire une autre. ${nom()} cherche la probabilité d'obtenir deux fois une rouge.`, fausse: 2, v: { p: r * r / n / n },
         lignes: [{ t: `À chaque tirage, la probabilité d'obtenir une rouge est $${fr(r, n)}$.`, c: `${r}/${n} = ${r}/${n}` }, { t: `Pour deux tirages, on ajoute : $p = ${fr(r, n)} + ${fr(r, n)}$.`, c: `p = ${r}/${n}+${r}/${n}` }, `$p = ${G.formatFraction(2 * r, n)}$`],
-        pourquoi: 'Obtenir une rouge **et encore** une rouge est plus rare qu\'en obtenir une seule : le long d\'une branche de l\'arbre, les probabilités se multiplient.',
+        pourquoi: `Obtenir une rouge **et encore** une rouge est plus rare qu'en obtenir une seule. Un tableau à double entrée a $${n} \\times ${n} = ${n * n}$ cases équiprobables, dont $${r} \\times ${r} = ${r * r}$ pour « rouge, rouge ».`,
         correction: `$p = ${fr(r, n)} \\times ${fr(r, n)} = ${G.formatFraction(r * r, n * n)}$.`,
         demande: 'Quelle est cette probabilité ?\n\n*Écrire une fraction irréductible, par exemple 3/4.*', reponse: qa(r * r, n * n), cible: 'p',
-        indice: 'Le résultat doit-il être plus grand ou plus petit que la probabilité d\'un seul succès ?', indice2: 'Dessine un arbre et suis la branche rouge, rouge.'
+        indice: 'Le résultat doit-il être plus grand ou plus petit que la probabilité d\'un seul succès ?', indice2: 'Imagine un tableau à double entrée : combien de cases en tout, et combien pour « rouge, rouge » ?'
       };
     },
 

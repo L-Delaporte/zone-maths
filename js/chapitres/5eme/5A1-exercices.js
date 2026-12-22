@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js, js/complementsCollege.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate5A1(tier = 1, mastery = 0) {
     return this._h5_run('5A1', tier, mastery);
@@ -471,6 +471,59 @@ erreur_5A1() {
         demande: 'Combien vaut x à la fin ?', reponse: d + n * p, cible: `${d}+${n}*${p}`,
         indice: 'Fais un tableau : une ligne par tour.', indice2: 'Qu\'est-ce qui est répété, et qu\'est-ce qui ne l\'est pas ?'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const R = (v) => Math.round(v * 100) / 100;
+const INK = 'var(--text-main, #0f172a)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--danger, #dc2626)';
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const code = (lignes) => `\n\n\`\`\`text\n${lignes.join('\n')}\n\`\`\`\n\n`;
+const L = (x1, y1, x2, y2, c = INK, w = 2) => `<line x1="${R(x1)}" y1="${R(y1)}" x2="${R(x2)}" y2="${R(y2)}" stroke="${c}" stroke-width="${w}"/>`;
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+complement_5A1(tier) {
+      const m = rnd(2, 9), a = rnd(1, 15), x = rnd(2, 12);
+      if (tier === 1) {
+        return exo({
+          title: 'Sortie d\'un programme', skill: 'Distinguer l\'entrée et la sortie d\'un programme',
+          statement: `Voici un programme Scratch. Son **entrée** est le nombre saisi ; sa **sortie** est ce que dit le lutin.${code(['quand le drapeau vert est cliqué', 'demander [Choisis un nombre] et attendre', `dire (((réponse) * ${m}) + ${a})`])}Quelle est la sortie si l'entrée est $${x}$ ?`, answer: String(m * x + a),
+          hint1: 'Remplace le bloc « réponse » par le nombre saisi.', hint2: 'Le bloc le plus à l\'intérieur est calculé en premier.',
+          solution: `L'entrée est $${x}$ : le programme calcule $${x} \\times ${m} + ${a} = ${m * x} + ${a} = ${m * x + a}$. La sortie est $${m * x + a}$.`
+        });
+      }
+      if (tier === 2) {
+        return exo({
+          title: 'Retrouver l\'entrée d\'un programme', skill: 'Distinguer l\'entrée et la sortie d\'un programme',
+          statement: `Voici un programme Scratch.${code(['quand le drapeau vert est cliqué', 'demander [Choisis un nombre] et attendre', `dire (((réponse) + ${a}) * ${m})`])}La **sortie** est $${(x + a) * m}$. Quelle était l'**entrée** ?`, answer: String(x),
+          hint1: 'Remonte le programme : pars du résultat et fais les opérations inverses.', hint2: `La dernière opération est une multiplication par $${m}$ : commence par diviser.`,
+          solution: `On remonte : $${(x + a) * m} \\div ${m} = ${x + a}$, puis $${x + a} - ${a} = ${x}$. L'entrée était $${x}$.\n\nVérification : $(${x} + ${a}) \\times ${m} = ${(x + a) * m}$.`
+        });
+      }
+      const n = pick([3, 4, 5, 6, 8, 9, 10, 12]), c = pick([20, 30, 40, 50]), n2 = pick([3, 4, 5, 6, 8, 9, 10, 12].filter((k) => k !== n));
+      if (tier === 3) {
+        return pick([() => exo({
+          title: 'Modifier un paramètre : l\'angle', skill: 'Modifier les paramètres d\'un programme',
+          statement: `Ce script trace un polygone régulier à $${n}$ côtés.${code([`répéter (${n}) fois`, `    avancer de (${c}) pas`, `    tourner à droite de (${360 / n}) degrés`])}On remplace le nombre de répétitions par $${n2}$. Par quel nombre faut-il remplacer $${360 / n}$ pour tracer un polygone régulier à $${n2}$ côtés ?`, answer: String(360 / n2),
+          hint1: 'Au total, le lutin fait un tour complet.', hint2: 'Un tour complet mesure $360^\\circ$, partagé en rotations égales.',
+          solution: `Le lutin tourne $${n2}$ fois du même angle et fait un tour complet : $360 \\div ${n2} = ${360 / n2}$. Il faut écrire $${360 / n2}$ degrés.`
+        }), () => exo({
+          title: 'Modifier un paramètre : la longueur', skill: 'Modifier les paramètres d\'un programme',
+          statement: `Ce script trace un polygone régulier à $${n}$ côtés.${code([`répéter (${n}) fois`, `    avancer de (${c}) pas`, `    tourner à droite de (${360 / n}) degrés`])}On veut que son périmètre soit de $${n * (c + 10)}$ pas. Par quel nombre faut-il remplacer $${c}$ ?`, answer: String(c + 10),
+          hint1: 'Le périmètre est la longueur totale parcourue par le lutin.', hint2: `Le lutin avance $${n}$ fois de la même longueur.`,
+          solution: `Le lutin avance $${n}$ fois : $${n * (c + 10)} \\div ${n} = ${c + 10}$. Il faut écrire $${c + 10}$ pas.`
+        })])();
+      }
+      const m2 = rnd(2, 9, [m]), e = rnd(2, 9);
+      return exo({
+        title: 'Défi : régler un programme', skill: 'Modifier les paramètres d\'un programme',
+        statement: `Voici un programme Scratch.${code(['quand le drapeau vert est cliqué', 'demander [Choisis un nombre] et attendre', `dire (((réponse) * ${m}) + ${a})`])}On veut que l'entrée $${e}$ donne la sortie $${m2 * e + a}$, en changeant **seulement** le nombre $${m}$. Par quel nombre faut-il le remplacer ?`, answer: String(m2),
+        hint1: 'Appelle « $?$ » le nombre à trouver et écris le calcul fait par le programme.', hint2: `Commence par retirer $${a}$ à la sortie voulue.`,
+        solution: `Le programme doit calculer $${e} \\times ? + ${a} = ${m2 * e + a}$. Donc $${e} \\times ? = ${m2 * e + a} - ${a} = ${m2 * e}$, et le nombre cherché est $${m2 * e} \\div ${e} = ${m2}$.`
+      });
     }
 });
 })();

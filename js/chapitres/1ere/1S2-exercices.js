@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/lyceeFigures2nde.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/lyceeFigures2nde.js, js/complementsLycee.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _xtab(head, rows) {
     const line = (r) => `| ${r.join(' | ')} |`;
@@ -301,6 +301,90 @@ schema_1S2(tier) {
         hint1: 'Lis la probabilité de chaque valeur : la somme doit être égale à $1$.', hint2: 'Multiplie chaque valeur par sa probabilité, puis ajoute les produits.',
         solution: `$E(X) = ${xs.map((x, i) => `${x < 0 && i ? `(${x})` : x} \\times 0{,}${p[i]}`).join(' + ')} = ${G.formatDecimal(E / 10)}$.`
       });
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const melange = (list) => G.shuffle(list);
+const R = (v) => Math.round(v * 100) / 100;
+const nb = (v) => { const x = G.roundNum(v, 8); return Number.isInteger(x) ? G.formatThousands(x) : G.formatDecimal(x); };
+const txt = (x) => G.formatDecimal(G.roundNum(x, 8), { text: true });
+const total = (t) => G.roundNum(t.reduce((s, v) => s + v, 0), 8);
+const suite = (n, f = (i) => i) => [...Array(n).keys()].map(f);
+const ligne = (list) => list.map((x) => `$${nb(x)}$`).join(' ; ');
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const qcm = (o) => Object.assign({ type: 'mcq', correctIndex: 0, answer: o.options[0] }, o);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])() : null);
+const code = (lignes) => `\n\n\`\`\`python\n${lignes.join('\n')}\n\`\`\`\n\n`;
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--danger, #dc2626)';
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R(x1)}" y1="${R(y1)}" x2="${R(x2)}" y2="${R(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+complement_1S2(tier) {
+      const X = pick(['le gain, en euros, à un jeu', 'la durée, en minutes, d\'un trajet', 'la masse, en grammes, d\'une pomme', 'le nombre de points marqués en une partie']);
+      const mu = rnd(5, 40) * (/masse/.test(X) ? 5 : 1), rac = pick([5, 10, 20]), n = rac * rac, sigma = pick([1, 1.5, 2, 2.5, 3, 4, 5]) * (/masse/.test(X) ? 5 : 1), e = G.roundNum(2 * sigma / rac, 6), N = pick([200, 500, 1000, 2000]);
+      const pose = `Soit $X$ ${X}. Son espérance est $\\mu = ${nb(mu)}$ et son écart-type est $\\sigma = ${nb(sigma)}$.`;
+      const calcul = `$\\dfrac{2\\sigma}{\\sqrt{n}} = \\dfrac{2 \\times ${nb(sigma)}}{\\sqrt{${n}}} = \\dfrac{${nb(2 * sigma)}}{${rac}} = ${nb(e)}$`;
+      const ecart = () => exo({
+        title: 'Moyenne d\'un échantillon : calculer l\'écart $\\frac{2\\sigma}{\\sqrt{n}}$', skill: 'Comparer la moyenne d\'un échantillon à l\'espérance',
+        statement: `${pose} On simule des échantillons de taille $n = ${n}$ de $X$.\n\nCalculer $\\dfrac{2\\sigma}{\\sqrt{n}}$.\n\n*Donner un nombre décimal.*`, answer: txt(e),
+        hint1: 'Remplace $\\sigma$ et $n$ par leurs valeurs, en commençant par la racine carrée.', hint2: `Quel nombre positif a pour carré $${n}$ ?`,
+        solution: `${calcul}.\n\nLa moyenne d'un échantillon de cette taille est le plus souvent à une distance d'au plus $${nb(e)}$ de l'espérance.`
+      });
+      const proportion = () => {
+        const c = Math.round(N * (0.94 + rnd(0, 25) / 1000)), dehors = tier === 2;
+        return exo({
+          title: 'Proportion d\'échantillons proches de l\'espérance', skill: 'Interpréter une simulation de N échantillons',
+          statement: `${pose} On simule $N = ${nb(N)}$ échantillons de taille $n = ${n}$ de $X$ et l'on calcule la moyenne $m$ de chacun. ${dehors ? `Pour $${N - c}$ échantillons, la moyenne $m$ est à une distance strictement supérieure à $\\dfrac{2\\sigma}{\\sqrt{n}}$ de $\\mu$.` : `Pour $${nb(c)}$ d'entre eux, la moyenne $m$ est à une distance d'au plus $\\dfrac{2\\sigma}{\\sqrt{n}}$ de $\\mu$.`}\n\nQuelle est la proportion d'échantillons pour lesquels $|m - \\mu| \\leqslant \\dfrac{2\\sigma}{\\sqrt{n}}$ ?\n\n*Donner un nombre décimal.*`, answer: txt(c / N),
+          hint1: 'On compte des échantillons : l\'effectif total est le nombre $N$ d\'échantillons, pas leur taille $n$.', hint2: dehors ? 'Cherche d\'abord combien d\'échantillons vérifient la condition.' : 'Une proportion est le quotient d\'un effectif par l\'effectif total.',
+          solution: `${dehors ? `Le nombre d'échantillons qui vérifient la condition est $${nb(N)} - ${N - c} = ${nb(c)}$.\n\n` : ''}La proportion est $\\dfrac{${nb(c)}}{${nb(N)}} = ${nb(c / N)}$.\n\nElle est proche de $0{,}95$, comme c'est le cas en général pour ce type de simulation.`
+        });
+      };
+      const bornes = () => exo({
+        title: 'Moyenne d\'un échantillon : intervalle autour de l\'espérance', skill: 'Déterminer l\'intervalle des moyennes proches de l\'espérance', answerType: 'intervalle',
+        statement: `${pose} On note $m$ la moyenne d'un échantillon de taille $n = ${n}$ de $X$.\n\nLa condition $|m - \\mu| \\leqslant \\dfrac{2\\sigma}{\\sqrt{n}}$ signifie que $m$ appartient à un intervalle. Lequel ?\n\n*Écrire les bornes sous forme décimale.*`, answer: `[${txt(mu - e)};${txt(mu + e)}]`,
+        hint1: 'L\'intervalle est centré en $\\mu$. Calcule d\'abord $\\dfrac{2\\sigma}{\\sqrt{n}}$.', hint2: 'La distance entre $m$ et $\\mu$ peut être égale à la valeur maximale : dans quel sens faut-il mettre les crochets ?',
+        solution: `${calcul}.\n\nLa distance entre $m$ et $${nb(mu)}$ est au plus $${nb(e)}$ : $${nb(mu)} - ${nb(e)} = ${nb(mu - e)}$ et $${nb(mu)} + ${nb(e)} = ${nb(mu + e)}$.\n\nDonc $m \\in [${nb(mu - e)} ; ${nb(mu + e)}]$.`
+      });
+      const programme = () => {
+        const k = 10, bons = rnd(6, 9), pas = e / 10, dedans = (i) => i < bons;
+        const v = melange(suite(k, (i) => G.roundNum(mu + (Math.random() < 0.5 ? -1 : 1) * pas * (dedans(i) ? rnd(0, 9) : rnd(12, 19)), 4)));
+        return exo({
+          title: 'Lire un programme sur les moyennes d\'échantillons', skill: 'Lire un programme de simulation en Python',
+          statement: `${pose} La liste \`moyennes\` contient les moyennes de $${k}$ échantillons de taille $n = ${n}$ de $X$.${code(['from math import sqrt', '', `moyennes = [${v.join(', ')}]`, `mu, sigma, n = ${mu}, ${sigma}, ${n}`, 'c = 0', 'for m in moyennes:', '    if abs(m - mu) <= 2 * sigma / sqrt(n):', '        c = c + 1', 'print(c / len(moyennes))'])}Quel nombre ce programme affiche-t-il ?`, answer: txt(bons / k),
+          hint1: 'La variable `c` compte les moyennes qui vérifient la condition du test.', hint2: 'Calcule la valeur de `2 * sigma / sqrt(n)`, puis l\'intervalle dans lequel la moyenne doit se trouver.',
+          solution: `${calcul} : le programme compte les moyennes comprises entre $${nb(mu - e)}$ et $${nb(mu + e)}$.\n\nCelles qui conviennent sont ${ligne(v.filter((x) => Math.abs(x - mu) <= e))} : il y en a $${bons}$.\n\nLe programme affiche la proportion $\\dfrac{${bons}}{${k}} = ${nb(bons / k)}$.`
+        });
+      };
+      const completer = () => qcm({
+        title: 'Compléter un programme sur les moyennes d\'échantillons', skill: 'Compléter un programme de simulation en Python',
+        statement: `${pose} La fonction \`moyenne(n)\` simule un échantillon de taille \`n\` de $X$ et renvoie sa moyenne. On veut afficher la proportion d'échantillons de taille $${n}$ dont la moyenne est à une distance d'au plus $\\dfrac{2\\sigma}{\\sqrt{n}}$ de $\\mu$.${code(['c = 0', `for j in range(${N}):`, `    m = moyenne(${n})`, '    if ___:', '        c = c + 1', `print(c / ${N})`])}Par quoi faut-il remplacer \`___\` ?`,
+        options: [`\`abs(m - ${mu}) <= 2 * ${sigma} / sqrt(${n})\``, `\`abs(m - ${mu}) >= 2 * ${sigma} / sqrt(${n})\``, `\`m - ${mu} <= 2 * ${sigma} / sqrt(${n})\``, `\`abs(m - ${mu}) <= 2 * ${sigma} / ${n}\``],
+        hint1: 'La distance entre deux nombres est la valeur absolue de leur différence.', hint2: 'Le compteur doit augmenter lorsque la moyenne est proche de l\'espérance, que ce soit au-dessus ou au-dessous.',
+        solution: `La distance entre $m$ et $\\mu$ se calcule par \`abs(m - ${mu})\`. Elle doit être inférieure ou égale à $\\dfrac{2\\sigma}{\\sqrt{n}}$, qui s'écrit \`2 * ${sigma} / sqrt(${n})\`.\n\nSans la valeur absolue, on compterait aussi des moyennes beaucoup trop petites. Avec \`>=\`, on compterait les échantillons éloignés de l'espérance.`
+      });
+      const taille = () => {
+        const k = rnd(4, 20), d = pick([0.1, 0.2, 0.5, 1]), s = G.roundNum(k * d / 2, 6);
+        return exo({
+          title: 'Moyenne d\'un échantillon : choisir la taille', skill: 'Relier la taille d\'un échantillon et l\'écart à l\'espérance',
+          statement: `Une variable aléatoire $X$ a pour écart-type $\\sigma = ${nb(s)}$. On simule des échantillons de taille $n$ de $X$.\n\nQuelle est la plus petite taille $n$ pour laquelle $\\dfrac{2\\sigma}{\\sqrt{n}} \\leqslant ${nb(d)}$ ?`, answer: String(k * k),
+          hint1: 'Isole d\'abord $\\sqrt{n}$ dans l\'inéquation. Les deux membres sont strictement positifs.', hint2: 'Élève ensuite les deux membres au carré.',
+          solution: `$\\dfrac{2 \\times ${nb(s)}}{\\sqrt{n}} \\leqslant ${nb(d)}$ équivaut à $\\sqrt{n} \\geqslant \\dfrac{${nb(2 * s)}}{${nb(d)}}$, soit $\\sqrt{n} \\geqslant ${k}$.\n\nCela équivaut à $n \\geqslant ${k}^2$. La plus petite taille est $${k}^2 = ${k * k}$.`
+        });
+      };
+      const diviser = () => {
+        const k = rnd(2, 6), n0 = pick([25, 50, 100, 200, 400]);
+        return exo({
+          title: 'Moyenne d\'un échantillon : choisir la taille', skill: 'Relier la taille d\'un échantillon et l\'écart à l\'espérance',
+          statement: `Une variable aléatoire $X$ a pour écart-type $\\sigma$. Pour des échantillons de taille $${n0}$, on calcule $\\dfrac{2\\sigma}{\\sqrt{n}}$.\n\nQuelle taille d'échantillon faut-il choisir pour que ce nombre soit $${k}$ fois plus petit ?`, answer: String(n0 * k * k),
+          hint1: `Par combien faut-il multiplier $\\sqrt{n}$ pour que le quotient soit $${k}$ fois plus petit ?`, hint2: 'Si l\'on multiplie $n$ par un nombre $a$ strictement positif, $\\sqrt{n}$ est multiplié par $\\sqrt{a}$.',
+          solution: `Il faut multiplier $\\sqrt{n}$ par $${k}$, donc multiplier $n$ par $${k}^2 = ${k * k}$.\n\n$${n0} \\times ${k * k} = ${n0 * k * k}$ : il faut des échantillons de taille $${nb(n0 * k * k)}$.`
+        });
+      };
+      return tire(tier, { 1: [ecart, proportion], 2: [bornes, proportion], 3: [programme, completer], 4: [taille, diviser] });
     }
 });
 })();

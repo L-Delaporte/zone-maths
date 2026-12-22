@@ -57,6 +57,9 @@
  "1T7": [
   "premiere-technologique/probabilites-conditionnement-variables-aleatoires.html"
  ],
+ "1T8": [
+  "premiere-technologique/geometrie-et-arts-appliques.html"
+ ],
  "1TC1": [
   "premiere-tronc-commun/automatismes-proportions-pourcentages-et-evolutions.html"
  ],
@@ -500,6 +503,12 @@
  ],
  "TA9": [
   "terminale/fonctions-sinus-et-cosinus.html"
+ ],
+ "TC1": [
+  "terminale/lois-a-densite.html"
+ ],
+ "TC2": [
+  "terminale/statistiques-a-deux-variables-et-inegalites.html"
  ],
  "TG1": [
   "terminale/vecteurs-droites-et-plans-dans-l-espace.html"

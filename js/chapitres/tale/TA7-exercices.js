@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js, js/methodes.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/complementairesGenerators.js, js/complementsLycee.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 gen_TA7(tier) {
     const xq = this._lyX('TA7', tier, [2, 3, 2, 2][tier - 1]); if (xq) return xq;
@@ -514,6 +514,97 @@ erreur_TA7() {
         demande: 'Combien vaut $I$ ?', reponse: Fb - Fa, cible: 'I',
         indice: 'Écris la formule avec des parenthèses avant de remplacer.', indice2: 'Que devient $- F(-' + a + ')$ quand $F(-' + a + ')$ est négatif ?'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const nb = (v) => { const x = G.roundNum(v, 8); return Number.isInteger(x) ? G.formatThousands(x) : G.formatDecimal(x); };
+const ff = (n, d) => G.formatFraction(n, d);
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const qa = (n, d) => G.fracAnswer(n, d);
+const suite = (n, f = (i) => i) => [...Array(n).keys()].map(f);
+const IRR = '\n\n*Écrire une fraction irréductible, par exemple 3/4.*';
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const qcm = (o) => Object.assign({ type: 'mcq', correctIndex: 0, answer: o.options[0] }, o);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])() : null);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+complement_TA7(tier) {
+      const COUPLE_FRAC = '\n\n*Écrire un couple de fractions irréductibles, par exemple (1/3 ; 1/2).*';
+      const f2 = (n, d) => { const s = ff(n, d); return `${fr(n, d)}${G.gcd(n, d) > 1 ? ` = ${s}` : ''}`; };
+      const encadrer = () => {
+        const a = rnd(0, 2), l = rnd(1, 3), b = a + l, k = rnd(1, 6), carre = Math.random() < 0.5, c = rnd(1, 5), D = (x) => (carre ? x * x : x) + c;
+        const den = carre ? `x^2 + ${c}` : `x + ${c}`, fx = `\\dfrac{${k}}{${den}}`, bas = [k, D(b)], haut = [k, D(a)], t = ([n, d]) => ff(n, d);
+        return exo({
+          title: 'Encadrer une intégrale par comparaison', skill: 'Encadrer une intégrale à partir d\'un encadrement de la fonction',
+          statement: `La fonction $f : x \\mapsto ${fx}$ est décroissante sur $[${a} ; ${b}]$. On note $I = \\displaystyle\\int_{${a}}^{${b}} f(x)\\,dx$.\n\nEn encadrant $f$ par son minimum et son maximum sur $[${a} ; ${b}]$, on obtient un encadrement $m' \\leqslant I \\leqslant M'$. Donner le couple $(m' ; M')$.${COUPLE_FRAC}`, answer: `(${qa(k * l, D(b))} ; ${qa(k * l, D(a))})`,
+          hint1: `La fonction est décroissante : en quelle borne de l'intervalle atteint-elle son maximum ? son minimum ?`, hint2: 'N\'oublie pas de tenir compte de la longueur de l\'intervalle : l\'intégrale d\'une constante est l\'aire d\'un rectangle.',
+          solution: `La fonction $f$ est décroissante sur $[${a} ; ${b}]$ : pour tout $x$ de cet intervalle, $f(${b}) \\leqslant f(x) \\leqslant f(${a})$, avec $f(${b}) = ${t(bas)}$ et $f(${a}) = ${t(haut)}$.\n\nPar croissance de l'intégrale, ${l > 1 ? `comme l'intervalle a pour longueur $${l}$, ` : `comme l'intervalle a pour longueur $1$, `}$${l} \\times ${t(bas)} \\leqslant I \\leqslant ${l} \\times ${t(haut)}$.\n\nDonc $${ff(k * l, D(b))} \\leqslant I \\leqslant ${ff(k * l, D(a))}$.`
+        });
+      };
+      const variation = () => {
+        const c = rnd(1, 6), g = pick([[`\\dfrac{x^n}{x + ${c}}`, `x + ${c} > 0`, 'x'], [`\\dfrac{x^n}{x^2 + ${c}}`, `x^2 + ${c} > 0`, 'x'], [`x^n e^{${c > 1 ? c : ''}x}`, `e^{${c > 1 ? c : ''}x} > 0`, 'x'], [`x^n e^{-${c > 1 ? c : ''}x}`, `e^{-${c > 1 ? c : ''}x} > 0`, 'x']]);
+        const [A, B, dec, puiss, expr, pos] = pick([['0', '1', true, 'x', g[0], g[1]], ['0', '1', true, 'x', g[0], g[1]], ['1', String(rnd(2, 4)), false, 'x', g[0], g[1]], ['1', 'e', true, '(\\ln x)', c > 1 ? `x^${c}(\\ln x)^n` : 'x(\\ln x)^n', c > 1 ? `x^${c} > 0` : 'x > 0']]);
+        const base = puiss === 'x' ? 'x' : '\\ln x', op = dec ? '\\leqslant' : '\\geqslant', non = dec ? '\\geqslant' : '\\leqslant', [oui, faux] = dec ? ['décroissante', 'croissante'] : ['croissante', 'décroissante'];
+        return qcm({
+          title: 'Sens de variation d\'une suite d\'intégrales', skill: 'Comparer deux intégrales par comparaison de fonctions',
+          statement: `Pour tout entier $n \\geqslant 1$, on pose $I_n = \\displaystyle\\int_{${A}}^{${B}} ${expr}\\,dx$. Quel est le sens de variation de la suite $(I_n)$ ?`,
+          options: [`Elle est ${oui}, car $${puiss}^{n+1} ${op} ${puiss}^n$ sur $[${A} ; ${B}]$.`, `Elle est ${faux}, car $${puiss}^{n+1} ${non} ${puiss}^n$ sur $[${A} ; ${B}]$.`, `Elle est ${dec ? 'croissante, car on intègre une fonction positive' : 'décroissante, car on intègre une fonction positive'}.`, 'On ne peut pas conclure sans calculer $I_n$ en fonction de $n$.'],
+          hint1: `Compare les fonctions intégrées aux rangs $n$ et $n + 1$ sur $[${A} ; ${B}]$.`, hint2: `Sur cet intervalle, compare $${base}$ avec $1$, puis multiplie par une quantité positive.`,
+          solution: `Sur $[${A} ; ${B}]$, on a $${dec ? `0 \\leqslant ${base} \\leqslant 1` : `${base} \\geqslant 1`}$. En multipliant par $${puiss}^n$, qui est positif, on obtient $${puiss}^{n+1} ${op} ${puiss}^n$.\n\nDe plus, $${pos}$ sur cet intervalle : l'inégalité est conservée pour les fonctions intégrées.\n\nPar croissance de l'intégrale, $I_{n+1} ${op} I_n$ : la suite est ${oui}. Il n'est pas nécessaire de calculer $I_n$.`
+        });
+      };
+      const relation = () => {
+        const a = rnd(2, 6), k = rnd(1, 9);
+        return exo({
+          title: 'Suite d\'intégrales : relation de récurrence', skill: 'Établir une relation de récurrence par linéarité',
+          statement: `Pour tout entier naturel $n$, on pose $I_n = \\displaystyle\\int_0^1 \\dfrac{x^n}{x + ${a}}\\,dx$.\n\nCalculer $I_{${k + 1}} + ${a}I_{${k}}$.${IRR}`, answer: qa(1, k + 1),
+          hint1: 'Regroupe les deux intégrales en une seule, par linéarité.', hint2: `Au numérateur, mets $x^{${k}}$ en facteur : une simplification apparaît.`,
+          solution: `Par linéarité, $I_{${k + 1}} + ${a}I_{${k}} = \\displaystyle\\int_0^1 \\dfrac{x^{${k + 1}} + ${a}x^{${k}}}{x + ${a}}\\,dx = \\int_0^1 \\dfrac{x^{${k}}(x + ${a})}{x + ${a}}\\,dx = \\int_0^1 x^{${k}}\\,dx$.\n\nOr $\\displaystyle\\int_0^1 x^{${k}}\\,dx = \\left[\\dfrac{x^{${k + 1}}}{${k + 1}}\\right]_0^1 = \\dfrac{1}{${k + 1}}$.\n\nLe même calcul donne, pour tout $n$, la relation $I_{n+1} + ${a}I_n = \\dfrac{1}{n + 1}$.`
+        });
+      };
+      const encadrerSuite = () => {
+        const a = rnd(1, 6), k = rnd(2, 9);
+        return exo({
+          title: 'Encadrer le terme d\'une suite d\'intégrales', skill: 'Encadrer une intégrale par comparaison de fonctions',
+          statement: `Pour tout entier naturel $n$, on pose $I_n = \\displaystyle\\int_0^1 \\dfrac{x^n}{x + ${a}}\\,dx$.\n\nEn encadrant $\\dfrac{1}{x + ${a}}$ par son minimum et son maximum sur $[0 ; 1]$, puis en multipliant par $x^{${k}}$, on obtient un encadrement $m' \\leqslant I_{${k}} \\leqslant M'$. Donner le couple $(m' ; M')$.${COUPLE_FRAC}`, answer: `(${qa(1, (a + 1) * (k + 1))} ; ${qa(1, a * (k + 1))})`,
+          hint1: `Sur $[0 ; 1]$, entre quelles valeurs $x + ${a}$ est-il compris ? Passe ensuite à l'inverse.`, hint2: `Il reste à calculer l'intégrale de $x^{${k}}$ sur $[0 ; 1]$.`,
+          solution: `Sur $[0 ; 1]$, $${a} \\leqslant x + ${a} \\leqslant ${a + 1}$, donc $\\dfrac{1}{${a + 1}} \\leqslant \\dfrac{1}{x + ${a}} \\leqslant ${ff(1, a)}$.\n\nOn multiplie par $x^{${k}}$, qui est positif, puis on intègre. Par croissance de l'intégrale : $\\dfrac{1}{${a + 1}} \\displaystyle\\int_0^1 x^{${k}}\\,dx \\leqslant I_{${k}} \\leqslant ${a > 1 ? `\\dfrac{1}{${a}} ` : ''}\\int_0^1 x^{${k}}\\,dx$, avec $\\displaystyle\\int_0^1 x^{${k}}\\,dx = \\dfrac{1}{${k + 1}}$.\n\nDonc $\\dfrac{1}{${(a + 1) * (k + 1)}} \\leqslant I_{${k}} \\leqslant \\dfrac{1}{${a * (k + 1)}}$.`
+        });
+      };
+      const parParties = () => {
+        const k = rnd(1, 6);
+        if (Math.random() < 0.5) {
+          const m = rnd(1, 5), xm = m > 1 ? `x^${m}` : 'x', F = `\\dfrac{x^${m + 1}}{${m + 1}}`;
+          return exo({
+            title: 'Suite d\'intégrales et intégration par parties', skill: 'Établir une relation de récurrence par intégration par parties',
+            statement: `Pour tout entier $n \\geqslant 1$, on pose $I_n = \\displaystyle\\int_1^e ${xm}(\\ln x)^n\\,dx$.\n\nÀ l'aide d'une intégration par parties, trouver le réel $c$ tel que $I_{${k + 1}} = \\dfrac{e^${m + 1}}{${m + 1}} + c\\,I_{${k}}$.${IRR}`, answer: qa(-(k + 1), m + 1),
+            hint1: `Dérive la puissance du logarithme et prends une primitive de $${xm}$.`, hint2: `La dérivée de $(\\ln x)^{${k + 1}}$ se calcule avec la formule $(u^n)' = n\\,u'\\,u^{n-1}$.`,
+            solution: `On pose $u'(x) = ${xm}$ et $v(x) = (\\ln x)^{${k + 1}}$, donc $u(x) = ${F}$ et $v'(x) = \\dfrac{${k + 1}}{x}${k > 1 ? `(\\ln x)^{${k}}` : '\\ln x'}$.\n\n$I_{${k + 1}} = \\left[${F}(\\ln x)^{${k + 1}}\\right]_1^e - \\displaystyle\\int_1^e ${F} \\times \\dfrac{${k + 1}}{x}(\\ln x)^{${k}}\\,dx$.\n\nLe crochet vaut $\\dfrac{e^${m + 1}}{${m + 1}}$, car $\\ln e = 1$ et $\\ln 1 = 0$. Dans l'intégrale, $\\dfrac{x^${m + 1}}{x} = ${xm}$.\n\nDonc $I_{${k + 1}} = \\dfrac{e^${m + 1}}{${m + 1}} - ${fr(k + 1, m + 1)}I_{${k}}$ : on trouve $c = ${G.gcd(k + 1, m + 1) > 1 ? `-${fr(k + 1, m + 1)} = ` : ''}${ff(-(k + 1), m + 1)}$.`
+          });
+        }
+        const a = rnd(2, 6);
+        return exo({
+          title: 'Suite d\'intégrales et intégration par parties', skill: 'Établir une relation de récurrence par intégration par parties',
+          statement: `Pour tout entier $n \\geqslant 1$, on pose $I_n = \\displaystyle\\int_0^1 x^n e^{${a}x}\\,dx$.\n\nÀ l'aide d'une intégration par parties, trouver le réel $c$ tel que $I_{${k + 1}} = \\dfrac{e^${a}}{${a}} + c\\,I_{${k}}$.${IRR}`, answer: qa(-(k + 1), a),
+          hint1: 'Dérive la puissance de $x$ et prends une primitive de l\'exponentielle.', hint2: `Une primitive de $x \\mapsto e^{ax}$ est $x \\mapsto \\dfrac{e^{ax}}{a}$, pour $a$ non nul.`,
+          solution: `On pose $u'(x) = e^{${a}x}$ et $v(x) = x^{${k + 1}}$, donc $u(x) = \\dfrac{e^{${a}x}}{${a}}$ et $v'(x) = ${k + 1}x^{${k}}$.\n\n$I_{${k + 1}} = \\left[\\dfrac{e^{${a}x}}{${a}}x^{${k + 1}}\\right]_0^1 - \\displaystyle\\int_0^1 \\dfrac{e^{${a}x}}{${a}} \\times ${k + 1}x^{${k}}\\,dx$.\n\nLe crochet vaut $\\dfrac{e^${a}}{${a}}$.\n\nDonc $I_{${k + 1}} = \\dfrac{e^${a}}{${a}} - ${fr(k + 1, a)}I_{${k}}$ : on trouve $c = ${G.gcd(k + 1, a) > 1 ? `-${fr(k + 1, a)} = ` : ''}${ff(-(k + 1), a)}$.`
+        });
+      };
+      const majoration = () => {
+        const a = pick([1, 2, 4, 5]), p = pick([10, 20, 50, 100, 200, 500, 1000]), N = p / a;
+        if (!Number.isInteger(N) || N < 3) return majoration();
+        return exo({
+          title: 'Majorer une suite d\'intégrales', skill: 'Majorer une intégrale et utiliser la majoration',
+          statement: `Pour tout entier naturel $n$, on pose $I_n = \\displaystyle\\int_0^1 \\dfrac{x^n}{x + ${a}}\\,dx$. En minorant $x + ${a}$ par $${a}$ sur $[0 ; 1]$, on obtient une majoration $I_n \\leqslant M_n$, où $M_n$ s'exprime simplement en fonction de $n$.\n\nQuel est le plus petit entier $n$ tel que $M_n \\leqslant ${nb(1 / p)}$ ?`, answer: String(N - 1),
+          hint1: `Majore $\\dfrac{x^n}{x + ${a}}$ par une fonction dont tu connais une primitive.`, hint2: 'Exprime $M_n$ en fonction de $n$, puis résous l\'inéquation en passant à l\'inverse : les deux membres sont strictement positifs.',
+          solution: `Sur $[0 ; 1]$, $x + ${a} \\geqslant ${a}$, donc $\\dfrac{x^n}{x + ${a}} \\leqslant ${a > 1 ? `\\dfrac{x^n}{${a}}` : 'x^n'}$.\n\nPar croissance de l'intégrale, $I_n \\leqslant ${a > 1 ? `\\dfrac{1}{${a}}` : ''}\\displaystyle\\int_0^1 x^n\\,dx = ${a > 1 ? `\\dfrac{1}{${a}(n + 1)}` : '\\dfrac{1}{n + 1}'}$ : c'est $M_n$.\n\n$M_n \\leqslant ${nb(1 / p)}$ équivaut à $${a > 1 ? `${a}(n + 1)` : 'n + 1'} \\geqslant ${nb(p)}$, soit $n \\geqslant ${nb(N - 1)}$. Le plus petit entier est $${nb(N - 1)}$.`
+        });
+      };
+      return tire(tier, { 2: [encadrer, variation], 3: [relation, encadrerSuite], 4: [parParties, majoration] });
     }
 });
 })();

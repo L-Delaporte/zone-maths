@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js, js/methodes.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/complementairesGenerators.js, js/complementsLycee.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _TGSX_cplx(a, b) {
     return this.poly([[a, ''], [b, 'i']]);
@@ -197,6 +197,89 @@ erreur_TX1() {
         demande: 'Combien vaut $z\\overline{z}$ ?', reponse: a * a + b * b, cible: 'N',
         indice: 'Que vaut $i^2$ ?', indice2: '$z\\overline{z}$ est le carré du module : peut-il être négatif ?'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const melange = (list) => G.shuffle(list);
+const R = (v) => Math.round(v * 100) / 100;
+const nb = (v) => { const x = G.roundNum(v, 8); return Number.isInteger(x) ? G.formatThousands(x) : G.formatDecimal(x); };
+const ent = (x) => (x < 0 ? `(${nb(x)})` : nb(x));
+const sg = (x) => (x < 0 ? `- ${nb(-x)}` : `+ ${nb(x)}`);
+const poly = (...c) => G.formatPoly(c);
+const suite = (n, f = (i) => i) => [...Array(n).keys()].map(f);
+const ligne = (list) => list.map((x) => `$${nb(x)}$`).join(' ; ');
+const somme = (t) => t.map((v, i) => (i ? sg(v) : nb(v))).join(' ');
+const COUPLE = '\n\n*Écrire un couple, par exemple (3 ; -2).*';
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])() : null);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+complement_TX1(tier) {
+      const P = (...c) => poly(...c).replace(/x/g, 'z'), M = (a) => (a === 0 ? 'z' : `(z ${sg(-a)})`), dans = (Q, z) => Q.reduce((s, c) => s * z + c, 0);
+      const im = (b) => (b === 1 ? 'i' : b === -1 ? '-i' : `${b}i`), alg = (a, b) => (b === 0 ? String(a) : a === 0 ? im(b) : `${a} ${b < 0 ? '-' : '+'} ${im(Math.abs(b))}`);
+      const racine = () => {
+        const a = rnd(-3, 3, [0]), p = rnd(-4, 4), q = rnd(1, 9), c = [1, p - a, q - a * p, -a * q], autres = melange([-3, -2, -1, 1, 2, 3].filter((x) => x !== a && dans(c, x) !== 0)).slice(0, 3);
+        if (autres.length < 3) return racine();
+        const terme = (k, e) => `${ent(a)}${e > 1 ? `^${e}` : ''}`;
+        const lignes = [c[0], c[1], c[2]].map((k, i) => (k === 0 ? '' : `${i ? `${k < 0 ? '-' : '+'} ${Math.abs(k) === 1 ? '' : `${Math.abs(k)} \\times `}` : ''}${terme(k, 3 - i)}`)).filter(Boolean).join(' ');
+        return exo({
+          title: 'Reconnaître une racine d\'un polynôme de degré 3', skill: 'Vérifier qu\'un nombre est racine d\'un polynôme',
+          statement: `On considère le polynôme $P(z) = ${P(...c)}$.\n\nParmi les nombres ${ligne(melange([a, ...autres]))}, un seul est une racine de $P$. Lequel ?`, answer: String(a),
+          hint1: 'Un nombre $a$ est une racine de $P$ lorsque $P(a) = 0$.', hint2: 'Remplace $z$ par chacun des nombres proposés, en mettant les nombres négatifs entre parenthèses.',
+          solution: `$P(${a}) = ${lignes} ${sg(c[3])} = ${dans(c, a)}$ : $${a}$ est une racine de $P$.\n\nPour les autres nombres : ${autres.map((x) => `$P(${x}) = ${dans(c, x)}$`).join(' ; ')}.\n\nLe polynôme $P$ peut donc se factoriser par $${M(a)}$.`
+        });
+      };
+      const cube = () => {
+        const a = rnd(-3, 3, [0]), b = rnd(-3, 3, [0]), re = a ** 3 - 3 * a * b * b, i = 3 * a * a * b - b ** 3, bi = b === 1 ? 'i' : `(${im(b)})`, A = ent(a);
+        return exo({
+          title: 'Puissance d\'un complexe par la formule du binôme', skill: 'Appliquer la formule du binôme de Newton dans $\\mathbb{C}$',
+          statement: `Développer $(${alg(a, b)})^3$ avec la formule du binôme de Newton. On écrit le résultat sous forme algébrique $x + iy$.\n\nDonner le couple $(x ; y)$.${COUPLE}`, answer: `(${re} ; ${i})`,
+          hint1: 'Les coefficients se lisent dans le triangle de Pascal, sur la ligne de la puissance $3$.', hint2: 'Remplace ensuite $i^2$ et $i^3$ par leurs valeurs, puis regroupe les réels et les imaginaires purs.',
+          solution: `$(a + b)^3 = a^3 + 3a^2b + 3ab^2 + b^3$, avec $a = ${a}$ et $b = ${im(b)}$.\n\nLes quatre termes sont $a^3 = ${a ** 3}$ ; $3a^2b = 3 \\times ${a * a} \\times ${bi} = ${im(3 * a * a * b)}$ ; $3ab^2 = 3 \\times ${A} \\times (${-b * b}) = ${-3 * a * b * b}$ ; $b^3 = ${im(-(b ** 3))}$.\n\nOn regroupe : $${a ** 3} ${sg(-3 * a * b * b)} = ${re}$ pour la partie réelle, et $${3 * a * a * b} ${sg(-(b ** 3))} = ${i}$ pour la partie imaginaire.\n\nDonc $(${alg(a, b)})^3 = ${alg(re, i)}$ : le couple est $(${re} ; ${i})$.`
+        });
+      };
+      const quatre = () => {
+        const a = rnd(-3, 3, [0]), b = rnd(-3, 3, [0]), t = [a ** 4, 4 * a ** 3 * b, -6 * a * a * b * b, -4 * a * b ** 3, b ** 4], re = t[0] + t[2] + t[4], i = t[1] + t[3];
+        return exo({
+          title: 'Puissance d\'un complexe par la formule du binôme', skill: 'Appliquer la formule du binôme de Newton dans $\\mathbb{C}$',
+          statement: `Développer $(${alg(a, b)})^4$ avec la formule du binôme de Newton. On écrit le résultat sous forme algébrique $x + iy$.\n\nDonner le couple $(x ; y)$.${COUPLE}`, answer: `(${re} ; ${i})`,
+          hint1: 'Écris la ligne du triangle de Pascal qui correspond à la puissance $4$.', hint2: 'Les puissances de $i$ sont périodiques : calcule $i^2$, $i^3$ et $i^4$ avant de regrouper.',
+          solution: `$(a + b)^4 = a^4 + 4a^3b + 6a^2b^2 + 4ab^3 + b^4$, avec $a = ${a}$ et $b = ${im(b)}$.\n\nLes cinq termes sont, dans l'ordre, $${t[0]}$ ; $${im(t[1])}$ ; $${t[2]}$ ; $${im(t[3])}$ ; $${t[4]}$.\n\nPartie réelle : $${t[0]} ${sg(t[2])} ${sg(t[4])} = ${re}$. Partie imaginaire : $${t[1]} ${sg(t[3])} = ${i}$.\n\nDonc $(${alg(a, b)})^4 = ${alg(re, i)}$ : le couple est $(${re} ; ${i})$.`
+        });
+      };
+      const identification = (a, b, c) => `On développe : $${M(a)}(z^2 + bz + c) = z^3 + (b ${sg(-a)})z^2 + (c ${a === 1 ? '- b' : a === -1 ? '+ b' : `${sg(-a)}b`})z ${a === 1 ? '- c' : a === -1 ? '+ c' : `${sg(-a)}c`}$.\n\nPar identification, $b ${sg(-a)} = ${b - a}$, donc $b = ${b}$ ; puis $${Math.abs(a) === 1 ? (a === 1 ? '-c' : 'c') : `${-a}c`} = ${-a * c}$, donc $c = ${c}$.`;
+      const factoriser = () => {
+        const a = rnd(-4, 4, [0]), b = rnd(-5, 5), c = rnd(-6, 9, [0]), Q = [1, b - a, c - a * b, -a * c];
+        return exo({
+          title: 'Factoriser un polynôme de degré 3 par z − a', skill: 'Factoriser un polynôme dont on connaît une racine',
+          statement: `On considère le polynôme $P(z) = ${P(...Q)}$. Le nombre $${a}$ est une racine de $P$.\n\nDéterminer les réels $b$ et $c$ tels que, pour tout complexe $z$, $P(z) = ${M(a)}(z^2 + bz + c)$. Donner le couple $(b ; c)$.${COUPLE}`, answer: `(${b} ; ${c})`,
+          hint1: 'Développe le membre de droite et range les termes par puissances décroissantes de $z$.', hint2: 'Deux polynômes égaux pour tout $z$ ont les mêmes coefficients : compare d\'abord les termes en $z^2$, puis les constantes.',
+          solution: `${identification(a, b, c)}\n\nContrôle avec le coefficient de $z$ : $${c} - ${ent(a)} \\times ${ent(b)} = ${c - a * b}$.\n\nLe polynôme se factorise donc en $${M(a)}(${P(1, b, c)})$ : le couple est $(${b} ; ${c})$.`
+        });
+      };
+      const resoudre = () => {
+        const a = rnd(-4, 4, [0]), p = rnd(-4, 4), q = rnd(1, 5), b = -2 * p, c = p * p + q * q, Q = [1, b - a, c - a * b, -a * c], D = b * b - 4 * c;
+        return exo({
+          title: 'Résoudre une équation de degré 3 dans ℂ', skill: 'Factoriser pour résoudre une équation dans $\\mathbb{C}$',
+          statement: `On considère dans $\\mathbb{C}$ l'équation $${P(...Q)} = 0$, dont $${a}$ est une solution.\n\nUne seule de ses solutions a une partie imaginaire strictement positive. On l'écrit $x + iy$, avec $x$ et $y$ réels. Donner le couple $(x ; y)$.${COUPLE}`, answer: `(${p} ; ${q})`,
+          hint1: `Factorise le premier membre par $${M(a)}$.`, hint2: 'Il reste une équation du second degré à coefficients réels : que donne le signe de son discriminant ?',
+          solution: `On cherche $b$ et $c$ tels que le premier membre soit égal à $${M(a)}(z^2 + bz + c)$.\n\n${identification(a, b, c)}\n\nL'équation s'écrit $${M(a)}(${P(1, b, c)}) = 0$. Pour le second facteur, $\\Delta = ${ent(b)}^2 - 4 \\times ${c} = ${D}$ : les solutions sont $\\dfrac{${-b} \\pm i\\sqrt{${-D}}}{2}$, soit $${alg(p, q)}$ et $${alg(p, -q)}$.\n\nCelle dont la partie imaginaire est strictement positive est $${alg(p, q)}$ : le couple est $(${p} ; ${q})$.`
+        });
+      };
+      const coefficient = () => {
+        const n = rnd(4, 7), m = pick([2, 4].filter((x) => x < n)), a = rnd(1, 3), k = n - m, C = G.binomial ? G.binomial(n, k) : suite(m, (i) => (n - i) / (i + 1)).reduce((x, y) => x * y, 1), v = Math.round(C) * a ** m * (m === 2 ? -1 : 1), s = Math.random() < 0.5 ? 1 : -1;
+        return exo({
+          title: 'Coefficient dans un développement par le binôme', skill: 'Utiliser la formule du binôme de Newton dans $\\mathbb{C}$',
+          statement: `On développe $(z ${s > 0 ? '+' : '-'} ${im(a)})^${n}$ avec la formule du binôme de Newton.\n\nQuel est le coefficient de $z^${k}$ ?`, answer: String(v),
+          hint1: `Écris le terme général de la formule du binôme et cherche celui qui contient $z^${k}$.`, hint2: `Les exposants de $z$ et de l'autre terme ont pour somme $${n}$. Pense aux puissances de $i$.`,
+          solution: `Le terme en $z^${k}$ est $\\dbinom{${n}}{${k}} z^${k} (${im(s * a)})^${m}$.\n\n$\\dbinom{${n}}{${k}} = ${Math.round(C)}$ et $(${im(s * a)})^${m} = ${a > 1 ? `${ent(s * a)}^${m} \\times i^${m} = ${a ** m} \\times ${m === 2 ? '(-1)' : '1'} = ` : ''}${a ** m * (m === 2 ? -1 : 1)}$.\n\nLe coefficient est $${Math.round(C)} \\times ${ent(a ** m * (m === 2 ? -1 : 1))} = ${v}$.`
+        });
+      };
+      return tire(tier, { 1: [racine], 2: [cube], 3: [factoriser, quatre], 4: [resoudre, coefficient] });
     }
 });
 })();

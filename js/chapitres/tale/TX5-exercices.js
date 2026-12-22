@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js, js/methodes.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/complementairesGenerators.js, js/complementsLycee.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _xTX5adj(tier) {
     const s = this.randInt(4, 5); let M; let E;
@@ -284,6 +284,154 @@ erreur_TX5() {
         demande: 'Quel est le coefficient de $AB$ situé ligne $1$, colonne $2$ ?', reponse: a * f + b * h, cible: `${a}*${f}+${b}*${h}`,
         indice: 'Compare les méthodes employées aux deux lignes.', indice2: 'Pose la première ligne de $A$ à côté de la seconde colonne de $B$.'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const melange = (list) => G.shuffle(list);
+const R = (v) => Math.round(v * 100) / 100;
+const nb = (v) => { const x = G.roundNum(v, 8); return Number.isInteger(x) ? G.formatThousands(x) : G.formatDecimal(x); };
+const ent = (x) => (x < 0 ? `(${nb(x)})` : nb(x));
+const sg = (x) => (x < 0 ? `- ${nb(-x)}` : `+ ${nb(x)}`);
+const total = (t) => G.roundNum(t.reduce((s, v) => s + v, 0), 8);
+const suite = (n, f = (i) => i) => [...Array(n).keys()].map(f);
+const ligne = (list) => list.map((x) => `$${nb(x)}$`).join(' ; ');
+const somme = (t) => t.map((v, i) => (i ? sg(v) : nb(v))).join(' ');
+const COUPLE = '\n\n*Écrire un couple, par exemple (3 ; -2).*';
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const qcm = (o) => Object.assign({ type: 'mcq', correctIndex: 0, answer: o.options[0] }, o);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])() : null);
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--danger, #dc2626)';
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${R(w)} ${R(h)}" width="${R(w)}" height="${R(h)}" style="width:100%; max-width:${R(w)}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R(x)}" y="${R(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R(x1)}" y1="${R(y1)}" x2="${R(x2)}" y2="${R(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const dot = (x, y, r = 3.6, c = INK) => `<circle cx="${R(x)}" cy="${R(y)}" r="${r}" fill="${c}"/>`;
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+complement_TX5(tier) {
+      const mat = (A) => `\\begin{pmatrix} ${A.map((l) => l.join(' & ')).join(' \\\\ ')} \\end{pmatrix}`, NOMS = 'ABCDEFGH';
+      const produit = (A, B) => A.map((l) => B[0].map((_, j) => total(l.map((v, k) => v * B[k][j]))));
+      const dessiner = (n, aretes) => {
+        const c = [130, 112], r = 82, S = suite(n, (k) => { const t = 2 * Math.PI * k / n + (n % 2 ? 0 : Math.PI / n); return [c[0] + r * Math.sin(t), c[1] - r * Math.cos(t), Math.sin(t), Math.cos(t)]; });
+        return svg(260, 224, `Graphe non orienté. Sommets : ${NOMS.slice(0, n).split('').join(', ')}. Arêtes : ${aretes.map(([i, j]) => NOMS[i] + NOMS[j]).join(', ')}.`,
+          aretes.map(([i, j]) => L(S[i][0], S[i][1], S[j][0], S[j][1], { c: BLUE, w: 2.4 })).join('') + S.map(([x, y, u, v], k) => dot(x, y, 5) + T(x + 17 * u, y - 17 * v + 5, NOMS[k])).join(''));
+      };
+      const composantes = (n, E) => { const c = suite(n); let bouge = true; while (bouge) { bouge = false; E.forEach(([i, j]) => { if (c[i] !== c[j]) { const m = Math.min(c[i], c[j]); c[i] = c[j] = m; bouge = true; } }); } return suite(Math.max(...c) + 1).map((k) => suite(n).filter((i) => c[i] === k)).filter((x) => x.length); };
+      const graphe = (n, m) => { const T0 = suite(n, (i) => suite(n - i - 1, (j) => [i, i + j + 1])).flat(); let E; do { E = melange(T0).slice(0, m).sort((a, b) => a[0] - b[0] || a[1] - b[1]); } while (composantes(n, E).length > 1); return E; };
+      const adj = (n, E) => suite(n, (i) => suite(n, (j) => (E.some(([a, b]) => (a === i && b === j) || (a === j && b === i)) ? 1 : 0)));
+      const voisins = (A, i) => suite(A.length).filter((j) => A[i][j]).map((j) => `$${NOMS[j]}$`);
+      const enum1 = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} et ${l[l.length - 1]}` : l[0]);
+      const degre = () => {
+        const n = rnd(4, 6), E = graphe(n, rnd(n, n + 2)), A = adj(n, E), ordre = Math.random() < 0.3, i = rnd(0, n - 1), V = voisins(A, i);
+        return exo({
+          title: 'Ordre d\'un graphe, degré d\'un sommet', skill: 'Lire l\'ordre d\'un graphe et le degré d\'un sommet',
+          statement: `Voici un graphe non orienté :${dessiner(n, E)}${ordre ? 'Quel est l\'ordre de ce graphe ?' : `Quel est le degré du sommet $${NOMS[i]}$ ?`}`, answer: String(ordre ? n : V.length),
+          hint1: ordre ? 'L\'ordre d\'un graphe ne dépend pas du nombre d\'arêtes.' : 'Le degré se compte en arêtes.', hint2: ordre ? 'L\'ordre est le nombre de sommets.' : `Compte les arêtes dont $${NOMS[i]}$ est une extrémité.`,
+          solution: ordre ? `L'ordre est le nombre de sommets. Le graphe a pour sommets ${enum1(suite(n, (k) => `$${NOMS[k]}$`))} : son ordre est $${n}$.` : `Le sommet $${NOMS[i]}$ est relié ${V.length > 1 ? 'aux sommets' : 'au sommet'} ${enum1(V)} : son degré est $${V.length}$.`
+        });
+      };
+      const aretes = () => {
+        const n = rnd(4, 7), E = graphe(n, rnd(n, Math.min(n + 4, n * (n - 1) / 2))), d = adj(n, E).map(total), s = total(d);
+        return exo({
+          title: 'Degrés et nombre d\'arêtes', skill: 'Relier la somme des degrés et le nombre d\'arêtes',
+          statement: `Un graphe non orienté d'ordre $${n}$ a des sommets de degrés ${ligne(d)}.\n\nCombien ce graphe a-t-il d'arêtes ?`, answer: String(s / 2),
+          hint1: 'Additionne les degrés de tous les sommets.', hint2: 'Une arête a deux extrémités : combien de fois est-elle comptée dans cette somme ?',
+          solution: `La somme des degrés est $${d.join(' + ')} = ${s}$.\n\nChaque arête a deux extrémités : elle est comptée deux fois. Le graphe a donc $${s} \\div 2 = ${s / 2}$ arêtes.`
+        });
+      };
+      const ligneAdj = () => {
+        const n = 4, E = graphe(n, rnd(3, 5)), A = adj(n, E), i = rnd(0, 3), V = voisins(A, i);
+        return exo({
+          title: 'Matrice d\'adjacence d\'un graphe', skill: 'Écrire une ligne de la matrice d\'adjacence',
+          statement: `Voici un graphe non orienté :${dessiner(n, E)}On note $M$ sa matrice d'adjacence, les sommets étant rangés dans l'ordre alphabétique. Donner la ligne de $M$ qui correspond au sommet $${NOMS[i]}$.\n\n*Écrire les quatre coefficients entre parenthèses, par exemple (1 ; 1 ; 0 ; 0).*`, answer: `(${A[i].join(' ; ')})`,
+          hint1: 'Chaque coefficient est le nombre d\'arêtes entre le sommet de la ligne et celui de la colonne.', hint2: 'Les colonnes correspondent, dans l\'ordre, aux sommets $A$, $B$, $C$ et $D$. Un sommet qui n\'est pas relié à lui-même donne un $0$.',
+          solution: `Le sommet $${NOMS[i]}$ est relié ${V.length > 1 ? 'aux sommets' : 'au sommet'} ${enum1(V)}, et à aucun autre.\n\nOn écrit $1$ dans ${V.length > 1 ? 'ces colonnes' : 'cette colonne'} et $0$ ailleurs. La ligne est $(${A[i].join(' ; ')})$.`
+        });
+      };
+      const complet = () => {
+        const n = rnd(4, 6), max = n * (n - 1) / 2, E = graphe(n, rnd(n, max - 1)), m = E.length;
+        return exo({
+          title: 'Rendre un graphe complet', skill: 'Utiliser la définition d\'un graphe complet',
+          statement: `Voici un graphe non orienté :${dessiner(n, E)}Combien d'arêtes faut-il ajouter pour que ce graphe soit complet ?`, answer: String(max - m),
+          hint1: 'Dans un graphe complet, les sommets sont adjacents deux à deux.', hint2: 'Compte les paires de sommets, puis les arêtes déjà tracées.',
+          solution: `Le graphe a $${n}$ sommets. S'il est complet, chaque sommet est relié aux $${n - 1}$ autres, et il y a $\\dfrac{${n} \\times ${n - 1}}{2} = ${max}$ arêtes.\n\nOn en compte déjà $${m}$ : il en manque $${max} - ${m} = ${max - m}$.`
+        });
+      };
+      const connexe = () => {
+        const n = rnd(6, 7); let E, C;
+        do { E = melange(suite(n, (i) => suite(n - i - 1, (j) => [i, i + j + 1])).flat()).slice(0, rnd(3, 6)).sort((a, b) => a[0] - b[0] || a[1] - b[1]); C = composantes(n, E); } while (C.length < 2 || C.length > 4);
+        return exo({
+          title: 'Rendre un graphe connexe', skill: 'Utiliser la définition d\'un graphe connexe',
+          statement: `Voici un graphe non orienté :${dessiner(n, E)}Quel est le nombre minimal d'arêtes à ajouter pour que ce graphe soit connexe ?`, answer: String(C.length - 1),
+          hint1: 'Dans un graphe connexe, deux sommets quelconques sont reliés par une chaîne.', hint2: 'Regroupe les sommets que l\'on peut relier par une chaîne. Une arête ajoutée permet de réunir deux groupes.',
+          solution: `On regroupe les sommets reliés par une chaîne : ${C.map((g) => `$\\{${g.map((i) => NOMS[i]).join(' ; ')}\\}$`).join(', ')}. Il y a $${C.length}$ groupes, sans arête de l'un à l'autre : le graphe n'est pas connexe.\n\nUne arête ajoutée réunit au plus deux groupes. Il faut donc $${C.length} - 1 = ${C.length - 1}$ ${C.length > 2 ? 'arêtes' : 'arête'} au minimum, et c'est suffisant.`
+        });
+      };
+      const chaines = () => {
+        const l = tier === 4 ? 3 : 2; let n, E, A, A2, An, i, j;
+        do { n = l === 3 ? 4 : 5; E = graphe(n, l === 3 ? rnd(4, 5) : rnd(6, 8)); A = adj(n, E); A2 = produit(A, A); An = l === 3 ? produit(A2, A) : A2; [i, j] = melange(suite(n)).slice(0, 2).sort(); } while (An[i][j] < 1);
+        const chemins = l === 2 ? suite(n).filter((k) => A[i][k] && A[k][j]).map((k) => [i, k, j]) : suite(n, (k) => suite(n, (m) => [i, k, m, j])).flat().filter((c) => A[c[0]][c[1]] && A[c[1]][c[2]] && A[c[2]][c[3]]);
+        const X = NOMS[i], Y = NOMS[j], r = An[i][j];
+        return exo({
+          title: 'Compter des chaînes dans un graphe', skill: 'Compter des chaînes avec la matrice d\'adjacence',
+          statement: `Voici un graphe non orienté :${dessiner(n, E)}Combien y a-t-il de chaînes de longueur $${l}$ entre les sommets $${X}$ et $${Y}$ ? Une chaîne peut passer plusieurs fois par le même sommet.`, answer: String(r),
+          hint1: `La longueur d'une chaîne est son nombre d'arêtes : une chaîne de longueur $${l}$ passe par ${l === 2 ? 'un seul sommet intermédiaire' : 'deux sommets intermédiaires'}.`, hint2: `On peut aussi lire ce nombre dans la puissance $${l}$ de la matrice d'adjacence.`,
+          solution: `Avec les sommets dans l'ordre alphabétique, la matrice d'adjacence est $M = ${mat(A)}$.\n\n${l === 3 ? `On calcule $M^2 = ${mat(A2)}$, puis $M^3 = ${mat(An)}$.` : `On calcule $M^2 = ${mat(A2)}$.`}\n\nLe coefficient de $M^${l}$ situé sur la ligne de $${X}$ et dans la colonne de $${Y}$ est $${r}$ : il y a $${r}$ ${r > 1 ? 'chaînes' : 'chaîne'} de longueur $${l}$.\n\n${r > 1 ? 'Ce sont' : 'C\'est'} ${enum1(chemins.map((c) => `$${c.map((k) => NOMS[k]).join('$–$')}$`))}.`
+        });
+      };
+      const REP = 'Le plan est muni d\'un repère orthonormé d\'origine $O$. ', ANG = [[1, 2], [1, 3], [1, 4], [1, 6]];
+      const image = () => {
+        const A = suite(2, () => suite(2, () => rnd(-4, 5))), x = rnd(-5, 5, [0]), y = rnd(-5, 5, [0]), r = A.map((l) => l[0] * x + l[1] * y);
+        return exo({
+          title: 'Image d\'un point par une matrice', skill: 'Calculer l\'image d\'un point par une transformation du plan',
+          statement: `${REP}Une transformation du plan est représentée par la matrice $A = ${mat(A)}$.\n\nQuelles sont les coordonnées de l'image du point $M(${x} ; ${y})$ ?${COUPLE}`, answer: `(${r.join(' ; ')})`,
+          hint1: 'Multiplie la matrice $A$ par la matrice colonne formée des coordonnées de $M$.', hint2: 'Chaque coordonnée de l\'image est le produit d\'une ligne de $A$ par cette colonne.',
+          solution: `Le calcul est $${mat(A)}${mat([[x], [y]])}$.\n\nAbscisse : $${ent(A[0][0])} \\times ${ent(x)} + ${ent(A[0][1])} \\times ${ent(y)} = ${r[0]}$. Ordonnée : $${ent(A[1][0])} \\times ${ent(x)} + ${ent(A[1][1])} \\times ${ent(y)} = ${r[1]}$.\n\nL'image de $M$ a pour coordonnées $(${r.join(' ; ')})$.`
+        });
+      };
+      const reconnaitre = () => {
+        const k = pick([-4, -3, -2, 2, 3, 4, 5]), CS = { 2: ['0', '1'], 3: ['\\frac{1}{2}', '\\frac{\\sqrt{3}}{2}'], 4: ['\\frac{\\sqrt{2}}{2}', '\\frac{\\sqrt{2}}{2}'], 6: ['\\frac{\\sqrt{3}}{2}', '\\frac{1}{2}'] }, d = pick([2, 3, 4, 6]), s = pick([1, -1]), [c, si] = CS[d];
+        const neg = (v) => (v === '0' ? '0' : `-${v}`), rot = (t, q) => `la rotation de centre $O$ et d'angle $${t < 0 ? '-' : ''}\\frac{\\pi}{${q}}$`, hom = (r) => `l'homothétie de centre $O$ et de rapport $${r}$`, SX = 'la symétrie par rapport à l\'axe des abscisses', SY = 'la symétrie par rapport à l\'axe des ordonnées';
+        const [M, juste, faux, sol] = pick([
+          [[[c, s > 0 ? neg(si) : si], [s > 0 ? si : neg(si), c]], rot(s, d), [rot(-s, d), d === 4 ? rot(s, 3) : rot(s, { 2: 4, 3: 6, 6: 3 }[d]), SX], `On reconnaît la forme $${mat([['\\cos\\theta', '-\\sin\\theta'], ['\\sin\\theta', '\\cos\\theta']])}$, avec $\\cos\\theta = ${c}$ et $\\sin\\theta = ${s > 0 ? si : neg(si)}$ : $\\theta = ${s < 0 ? '-' : ''}\\frac{\\pi}{${d}}$ convient.`],
+          [[[k, 0], [0, k]], hom(k), [hom(-k), rot(1, 2), SX], `Le point $(x ; y)$ a pour image $(${k}x ; ${k}y)$ : chaque coordonnée est multipliée par $${k}$.`],
+          [[[1, 0], [0, -1]], SX, [SY, hom(-1), rot(1, 2)], 'Le point $(x ; y)$ a pour image $(x ; -y)$ : l\'abscisse est conservée, l\'ordonnée change de signe.'],
+          [[[-1, 0], [0, 1]], SY, [SX, hom(-1), rot(1, 2)], 'Le point $(x ; y)$ a pour image $(-x ; y)$ : l\'ordonnée est conservée, l\'abscisse change de signe.']
+        ].flatMap((x, i) => (i === 0 ? [x, x, x] : i === 1 ? [x, x] : [x])));
+        const maj = (t) => t[0].toUpperCase() + t.slice(1);
+        return qcm({
+          title: 'Reconnaître une transformation du plan', skill: 'Associer une matrice à une transformation du plan', statement: `${REP}Quelle transformation du plan est représentée par la matrice $A = ${mat(M)}$ ?`, options: [juste, ...faux].map(maj),
+          hint1: 'Calcule l\'image d\'un point quelconque $(x ; y)$, ou celles des points $(1 ; 0)$ et $(0 ; 1)$.', hint2: 'Compare la première colonne de la matrice avec $(\\cos\\theta ; \\sin\\theta)$, au cas où il s\'agirait d\'une rotation.', solution: `${sol}\n\nLa transformation est ${juste}.`
+        });
+      };
+      const rotation = () => {
+        const [, d] = pick(ANG.slice(1)), k = rnd(1, 6) * 2, s = pick([1, -1]), axe = pick(['x', 'y']);
+        const V = { 3: [[1, 1], [1, 3]], 4: [[1, 2], [1, 2]], 6: [[1, 3], [1, 1]] }[d], [cc, ss] = V, m = k / 2;
+        const t = (sig, [, r]) => (r === 1 ? String(sig * m) : `${sig * m === 1 ? '' : sig * m === -1 ? '-' : sig * m}√${r}`), lt = (x) => x.replace(/√(\d)/, '\\sqrt{$1}');
+        const [x, y] = axe === 'x' ? [t(1, cc), t(s, ss)] : [t(-s, ss), t(1, cc)], P = axe === 'x' ? [k, 0] : [0, k], tc = (sig, [, r]) => `${sig < 0 ? '-' : ''}${r === 1 ? '\\frac{1}{2}' : `\\frac{\\sqrt{${r}}}{2}`}`;
+        return exo({
+          title: 'Image d\'un point par une rotation', skill: 'Utiliser la matrice d\'une rotation de centre $O$',
+          statement: `${REP}On considère la rotation de centre $O$ et d'angle $${s < 0 ? '-' : ''}\\dfrac{\\pi}{${d}}$.\n\nQuelles sont les coordonnées exactes de l'image du point $M(${P.join(' ; ')})$ ?\n\n*Écrire un couple, par exemple (2 ; -5√7).*`, answer: `(${x} ; ${y})`,
+          hint1: 'Écris la matrice de la rotation avec les valeurs exactes du cosinus et du sinus de l\'angle.', hint2: `Multiplie cette matrice par la colonne des coordonnées de $M$ : comme l'une d'elles est nulle, une seule colonne de la matrice intervient.`,
+          solution: `La matrice de la rotation est $A = ${mat([[tc(1, cc), tc(-s, ss)], [tc(s, ss), tc(1, cc)]])}$.\n\nLe point $M$ a une ${axe === 'x' ? 'ordonnée' : 'abscisse'} nulle : on multiplie par $${k}$ la ${axe === 'x' ? 'première' : 'seconde'} colonne de $A$.\n\nL'image de $M$ a pour coordonnées $(${lt(x)} ; ${lt(y)})$.`
+        });
+      };
+      const composer = () => {
+        const k = pick([-3, -2, 2, 3]), F = melange([
+          ['la rotation de centre $O$ et d\'angle $\\dfrac{\\pi}{2}$', [[0, -1], [1, 0]]], ['la rotation de centre $O$ et d\'angle $-\\dfrac{\\pi}{2}$', [[0, 1], [-1, 0]]],
+          ['la symétrie par rapport à l\'axe des abscisses', [[1, 0], [0, -1]]], [`l'homothétie de centre $O$ et de rapport $${k}$`, [[k, 0], [0, k]]]
+        ]).slice(0, 2), [[n1, A], [n2, B]] = F, C = produit(B, A), x = rnd(-6, 6, [0]), y = rnd(-6, 6, [0, x, -x]), z = (v) => (Object.is(v, -0) ? 0 : v), C0 = C.map((l) => l.map(z)), r = C0.map((l) => z(l[0] * x + l[1] * y)), p = A.map((l) => z(l[0] * x + l[1] * y));
+        return exo({
+          title: 'Appliquer deux transformations successives', skill: 'Composer deux transformations du plan à l\'aide de matrices',
+          statement: `${REP}On applique au point $M(${x} ; ${y})$ ${n1}, puis on applique au point obtenu ${n2}.\n\nQuelles sont les coordonnées du point final ?${COUPLE}`, answer: `(${r.join(' ; ')})`,
+          hint1: 'Écris la matrice de chacune des deux transformations.', hint2: 'Appliquer la transformation de matrice $A$, puis celle de matrice $B$, revient à appliquer celle de matrice $BA$. On peut aussi calculer les deux images l\'une après l\'autre.',
+          solution: `La première transformation a pour matrice $A = ${mat(A)}$ et la seconde $B = ${mat(B)}$.\n\nOn applique $A$, puis $B$ : la matrice à utiliser est $BA = ${mat(C0)}$.\n\nLe point final a pour coordonnées $(${r.join(' ; ')})$.\n\nContrôle : l'image de $M$ par la première transformation est $(${p.join(' ; ')})$, qui a bien pour image $(${r.join(' ; ')})$ par la seconde.`
+        });
+      };
+      return tire(tier, { 1: [degre, aretes], 2: [ligneAdj, complet, connexe, image], 3: [chaines, reconnaitre, rotation], 4: [chaines, composer] });
     }
 });
 })();

@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/lyceeFigures2nde.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/lyceeFigures2nde.js, js/complementsLycee.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _x1A3nd(tier) {
     const kind = this.randInt(0, 3);
@@ -490,6 +490,71 @@ erreur_1A3() {
         demande: 'Quelle est l\'expression juste de $f\'(x)$, développée et réduite ?', reponse: poly(2 * a * c, a * d + b * c), cible: "f'(x)", plus: { answerType: 'developpement', placeholder: 'Par exemple 6x + 5' },
         indice: 'Développe $f(x)$ : quel est son degré ? Et celui de sa dérivée ?', indice2: 'La formule contient deux termes, un par facteur dérivé.'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const R = (v) => Math.round(v * 100) / 100;
+const nb = (v) => { const x = G.roundNum(v, 8); return Number.isInteger(x) ? G.formatThousands(x) : G.formatDecimal(x); };
+const sg = (x) => (x < 0 ? `- ${nb(-x)}` : `+ ${nb(x)}`);
+const suite = (n, f = (i) => i) => [...Array(n).keys()].map(f);
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])() : null);
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--danger, #dc2626)';
+const T = (x, y, s, o = {}) => `<text x="${R(x)}" y="${R(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+complement_1A3(tier) {
+      const CONSIGNE = '\n\n*Écrire un intervalle ou une réunion d\'intervalles.*', INF = '+∞';
+      const dessus = Math.random() < 0.5, mot = dessus ? 'au-dessus' : 'au-dessous', signe = dessus ? '>' : '<', nature = dessus ? 'strictement positive' : 'strictement négative';
+      const brut = (I) => I.map(([a, b]) => `]${a};${b}[`).join('∪'), tex = (I) => I.map(([a, b]) => `]${String(a).replace('∞', '\\infty')} ; ${String(b).replace('∞', '\\infty')}[`).join(' \\cup ');
+      const facteur = (r) => (r === 0 ? 'x' : `(x ${sg(-r)})`), produit = (a, ...r) => `${a === 1 ? '' : a === -1 ? '-' : a}${r.map(facteur).join('')}`;
+      const question = `Sur quel ensemble la courbe $\\mathcal{C}_f$ est-elle strictement ${mot} de la courbe $\\mathcal{C}_g$ ?${CONSIGNE}`;
+      const pose = (f, g) => `On considère les fonctions $f$ et $g$ définies sur $\\mathbb{R}$ par $f(x) = ${G.formatPoly(f)}$ et $g(x) = ${G.formatPoly(g)}$. ${question}`;
+      const plus = (u, v) => { const n = Math.max(u.length, v.length), z = (w) => suite(n - w.length, () => 0).concat(w); return z(u).map((c, i) => c + z(v)[i]); };
+      const commun = {
+        title: 'Position relative de deux courbes', skill: 'Étudier le signe de f(x) − g(x)', answerType: 'intervalle',
+        hint1: 'La position relative des deux courbes est donnée par le signe de la différence $f(x) - g(x)$.'
+      };
+      const affine = () => {
+        const a = pick([1, 2, -1, 3]), m = pick([1, 2, 3, 4, -1, -2, -3, -4]), r = rnd(-6, 6, [0]), g = [a, rnd(-5, 5), rnd(-6, 6)], d = [m, -m * r], f = plus(g, d);
+        const droite = (m > 0) === dessus, I = [droite ? [r, INF] : ['-∞', r]];
+        return exo(Object.assign({}, commun, {
+          statement: pose(f, g), answer: brut(I), hint2: 'Réduis la différence : les termes en $x^2$ s\'éliminent, et il reste une inéquation du premier degré.',
+          solution: `$f(x) - g(x) = ${G.formatPoly(d)}$ : les termes en $x^2$ s'éliminent.\n\nLa courbe $\\mathcal{C}_f$ est strictement ${mot} de $\\mathcal{C}_g$ lorsque $${G.formatPoly(d)} ${signe} 0$, soit $${G.formatPoly([m, 0])} ${signe} ${m * r}$, c'est-à-dire $x ${droite ? '>' : '<'} ${r}$${m < 0 ? ` (on divise par $${m}$, qui est strictement négatif : le sens de l'inégalité change)` : ''}.\n\nL'ensemble cherché est $${tex(I)}$. Les courbes se coupent au point d'abscisse $${r}$.`
+        }));
+      };
+      const trinome = () => {
+        const a = tier === 2 ? pick([1, -1]) : pick([1, -1, 2, -2]), r = rnd(-5, 2), s = r + rnd(2, 6), d = [a, -a * (r + s), a * r * s];
+        let g; do { g = tier === 2 ? [0, rnd(-5, 5, [0]), rnd(-6, 6)] : [rnd(-3, 3, [0]), rnd(-5, 5), rnd(-6, 6)]; } while (g[0] + a === 0);
+        const f = plus(g, d), dehors = (a > 0) === dessus, I = dehors ? [['-∞', r], [s, INF]] : [[r, s]];
+        return exo(Object.assign({}, commun, {
+          statement: pose(f, tier === 2 ? g.slice(1) : g), answer: brut(I), hint2: 'La différence est un trinôme du second degré : cherche ses racines, puis applique la règle du signe.',
+          solution: `$f(x) - g(x) = ${G.formatPoly(d)} = ${produit(a, r, s)}$ : ce trinôme a pour racines $${r}$ et $${s}$.\n\nLe coefficient de $x^2$ est ${a > 0 ? 'strictement positif' : 'strictement négatif'} : la différence est ${a > 0 ? 'strictement négative' : 'strictement positive'} entre les racines et ${a > 0 ? 'strictement positive' : 'strictement négative'} à l'extérieur.\n\nLa courbe $\\mathcal{C}_f$ est strictement ${mot} de $\\mathcal{C}_g$ lorsque la différence est ${nature}, c'est-à-dire sur $${tex(I)}$.`
+        }));
+      };
+      const cubique = () => {
+        const p = rnd(-4, 3, [0]), q = rnd(p + 1, 5, [0]), d = [1, -(p + q), p * q, 0], g = [rnd(-2, 2), rnd(-4, 4), rnd(-5, 5)], f = plus(g, d), [a, b, c] = [0, p, q].sort((x, y) => x - y);
+        const I = dessus ? [[a, b], [c, INF]] : [['-∞', a], [b, c]], P = [[a, b], [c, INF]], N = [['-∞', a], [b, c]];
+        return exo(Object.assign({}, commun, {
+          statement: pose(f, G.formatPoly(g) === '0' ? [0] : g), answer: brut(I), hint2: 'Dans la différence, $x$ est en facteur. Factorise, puis dresse un tableau de signes.',
+          solution: `$f(x) - g(x) = ${G.formatPoly(d)} = x(${G.formatPoly(d.slice(0, 3))})$.\n\nLe trinôme $${G.formatPoly(d.slice(0, 3))}$ a pour racines $${p}$ et $${q}$ : la différence est égale à $x${facteur(p)}${facteur(q)}$.\n\nUn tableau de signes montre qu'elle est strictement négative sur $${tex(N)}$ et strictement positive sur $${tex(P)}$.\n\nLa courbe $\\mathcal{C}_f$ est donc strictement ${mot} de $\\mathcal{C}_g$ sur $${tex(I)}$.`
+        }));
+      };
+      const tangente = () => {
+        const a = pick([-2, -1, 1, 2]), s = rnd(-4, 4, [a]), b = -s - 2 * a, c = rnd(-4, 4), e = rnd(-5, 5), f = [1, b, c, e], F = (x) => x ** 3 + b * x * x + c * x + e, m = 3 * a * a + 2 * b * a + c, t = [m, F(a) - m * a];
+        const d = plus(f, t.map((x) => -x)), I = dessus ? (s < a ? [[s, a], [a, INF]] : [[s, INF]]) : (s < a ? [['-∞', s]] : [['-∞', a], [a, s]]);
+        return exo({
+          title: 'Position relative d\'une courbe et d\'une tangente', skill: 'Étudier la position d\'une courbe par rapport à une tangente', answerType: 'intervalle',
+          statement: `On considère la fonction $f$ définie sur $\\mathbb{R}$ par $f(x) = ${G.formatPoly(f)}$, et la tangente $\\mathcal{T}$ à la courbe $\\mathcal{C}_f$ au point d'abscisse $${a}$. Sur quel ensemble la courbe $\\mathcal{C}_f$ est-elle strictement ${mot} de $\\mathcal{T}$ ?${CONSIGNE}`, answer: brut(I),
+          hint1: 'Détermine l\'équation réduite de la tangente, puis étudie le signe de la différence entre $f(x)$ et l\'expression obtenue.', hint2: `La différence s'annule en $${a}$, et même deux fois : elle se factorise par $${facteur(a)}^2$.`,
+          solution: `$f'(x) = ${G.formatPoly([3, 2 * b, c])}$, donc $f'(${a}) = ${m}$. De plus, $f(${a}) = ${F(a)}$.\n\nLa tangente a pour équation $y = ${G.formatPoly(t)}$.\n\nLa différence est $d(x) = f(x) - (${G.formatPoly(t)}) = ${G.formatPoly(d)} = ${facteur(a)}^2${facteur(s)}$ (on le vérifie en développant).\n\nOn a $${facteur(a)}^2 > 0$ pour $x \\neq ${a}$, donc $d(x)$ est du signe de $${G.formatPoly([1, -s])}$ et s'annule en $${a}$ et en $${s}$.\n\nLa courbe $\\mathcal{C}_f$ est strictement ${mot} de $\\mathcal{T}$ sur $${tex(I)}$.`
+        });
+      };
+      return tire(tier, { 1: [affine], 2: [trinome], 3: [trinome, cubique], 4: [tangente] });
     }
 });
 })();

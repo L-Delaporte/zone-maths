@@ -421,6 +421,8 @@ window.MathsGenerators = {
   SCHEMA_RATE: 0.18,
   /** Part des questions « Comparer deux méthodes » et « Remettre dans l'ordre » aux paliers 1 à 3, dans les chapitres qui en ont. */
   METHODE_RATE: 0.1,
+  /** Part des questions sur des points du programme ajoutés en 2026 (js/complementsCollege.js, js/complementsLycee.js), à tous les paliers prévus. */
+  COMPLEMENT_RATE: 0.18,
 
   /**
    * Question « Trouver l'erreur » ou « Corriger l'erreur » à partir du travail d'un élève fictif.
@@ -493,6 +495,12 @@ window.MathsGenerators = {
       q = this._polishQuestion(schemaGen.call(this, resolvedTier));
     } else if (typeof methodeGen === 'function' && resolvedTier < 4 && draw >= this.ERROR_RATE && draw < this.ERROR_RATE + this.METHODE_RATE) {
       q = methodeGen.call(this, resolvedTier);
+      if (q) q = this._polishQuestion(q);
+    }
+    // Points du programme absents des générateurs du chapitre (js/complementsCollege.js, js/complementsLycee.js)
+    const complementGen = this['complement_' + chapterId];
+    if (!q && typeof complementGen === 'function' && Math.random() < this.COMPLEMENT_RATE) {
+      q = complementGen.call(this, resolvedTier);
       if (q) q = this._polishQuestion(q);
     }
     switch (q ? 'done' : typeof collegeGen === 'function' ? 'college' : 'other') {

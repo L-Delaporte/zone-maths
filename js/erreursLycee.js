@@ -668,6 +668,55 @@
       };
     },
 
+    // ===================================================================== Maths complémentaires
+    erreur_TC1() {
+      if (Math.random() < 0.5) {
+        const n = pick([3, 4, 5, 6, 10]), p = fr(1, n), q = fr(n - 1, n), N = (n - 1) ** 2, D = n ** 3;
+        return {
+          type: 'relations', sujet: 'loi géométrique', intro: `À chaque essai, on réussit avec la probabilité $${p}$, indépendamment des autres. $X$ est le rang du premier succès. ${nom()} calcule $P(X = 3)$.`, fausse: 3,
+          lignes: [{ t: `La probabilité d'un échec est $1 - ${p} = ${q}$.`, c: `1-1/${n} = ${n - 1}/${n}` }, { t: `Deux échecs puis un succès ont pour probabilité $${q} \\times ${q} \\times ${p} = ${fr(N, D)}$.`, c: `${n - 1}/${n}*${n - 1}/${n}*1/${n} = ${N}/${D}` }, { t: `Le succès peut occuper trois places, donc $P(X = 3) = 3 \\times ${fr(N, D)}$.`, c: `3*${N}/${D} = ${N}/${D}` }],
+          pourquoi: 'Le **premier** succès a lieu au troisième essai : il n\'a qu\'une place possible. Le facteur $3$ servirait à compter un succès parmi trois essais, avec une loi binomiale.',
+          correction: `$P(X = 3) = ${fr(N, D)}$.`,
+          demande: 'Combien vaut $P(X = 3)$ ?' + FRACTION, reponse: qa(N, D), cible: `${N}/${D}`,
+          indice: 'Que s\'est-il passé aux deux premiers essais ?', indice2: 'Écris la suite des résultats avec E pour échec et S pour succès.'
+        };
+      }
+      const a = rnd(1, 6), l = pick([4, 5, 8, 10]), b = a + l, c = rnd(a + 1, b - 2), d = rnd(c + 1, b - 1);
+      return {
+        type: 'relations', sujet: 'loi uniforme sur un intervalle', intro: `$X$ suit la loi uniforme sur $[${a} ; ${b}]$. ${nom()} calcule $P(${c} \\leqslant X \\leqslant ${d})$.`, fausse: 2,
+        lignes: [{ t: `L'intervalle $[${c} ; ${d}]$ a pour longueur $${d} - ${c} = ${d - c}$.`, c: `${d}-${c} = ${d - c}` }, { t: `La densité est constante, égale à $${fr(1, b)}$ sur $[${a} ; ${b}]$.`, c: `1/${b} = 1/${l}` }, { t: `La probabilité est l'aire d'un rectangle : $${d - c} \\times ${fr(1, b)} = ${fr(d - c, b)}$.`, c: `${d - c}*1/${b} = ${d - c}/${b}` }],
+        pourquoi: `L'aire totale sous la densité doit être égale à $1$. L'intervalle $[${a} ; ${b}]$ a pour longueur $${b} - ${a} = ${l}$, donc la densité est $${fr(1, l)}$.`,
+        correction: `$P(${c} \\leqslant X \\leqslant ${d}) = ${d - c} \\times ${fr(1, l)} = ${ff(d - c, l)}$.`,
+        demande: `Combien vaut $P(${c} \\leqslant X \\leqslant ${d})$ ?` + FRACTION, reponse: qa(d - c, l), cible: `${d - c}/${l}`,
+        indice: 'Calcule l\'aire totale sous la densité choisie.', indice2: `Quelle est la longueur de l'intervalle $[${a} ; ${b}]$ ?`
+      };
+    },
+
+    erreur_TC2() {
+      const k = rnd(-6, 6, [0, 1, -1]), C = 2 * k, Vy = 2 * k * k + rnd(1, 4);
+      return {
+        type: 'relations', sujet: 'droite des moindres carrés', intro: `Une série a pour valeurs $x$ : $1$ ; $2$ ; $3$ ; $4$ ; $5$. On donne $\\text{cov}(x ; y) = ${C}$ et $V(y) = ${Vy}$. ${nom()} calcule le coefficient directeur $a$ de la droite d'ajustement de $y$ en $x$ par la méthode des moindres carrés.`, fausse: 3,
+        lignes: [{ t: 'La moyenne de $x$ est $\\dfrac{1 + 2 + 3 + 4 + 5}{5} = 3$.', c: '(1+2+3+4+5)/5 = 3' }, { t: 'La variance de $x$ est $\\dfrac{4 + 1 + 0 + 1 + 4}{5} = 2$.', c: '(4+1+0+1+4)/5 = 2' }, { t: `On divise la covariance par la variance de $y$ : $a = ${fr(C, Vy)}$.`, c: `${par(C)}/${Vy} = ${k}` }],
+        pourquoi: 'Pour la droite de $y$ **en** $x$, on divise la covariance par la variance de $x$. Diviser par $V(y)$ donne la droite de $x$ en $y$.',
+        correction: `$a = ${fr('\\text{cov}(x ; y)', 'V(x)')} = ${fr(C, 2)} = ${k}$.`,
+        demande: 'Combien vaut $a$ ?', reponse: k, cible: String(k),
+        indice: 'À quoi sert la variance calculée à la deuxième ligne ?', indice2: 'De combien $y$ varie-t-il en moyenne quand $x$ augmente de $1$ ? Cherche un nombre « par unité de $x$ ».'
+      };
+    },
+
+    // ===================================================================== Première, série STD2A
+    erreur_1T8() {
+      const n = pick([5, 6, 8, 9, 10, 12]), c = 360 / n, b = (180 - c) / 2, N = { 5: 'pentagone', 6: 'hexagone', 8: 'octogone', 9: 'ennéagone', 10: 'décagone', 12: 'dodécagone' }[n];
+      return {
+        type: 'relations', sujet: 'angle d\'un polygone régulier', intro: `$A$ et $B$ sont deux sommets consécutifs d'un ${N} régulier ($${n}$ côtés) de centre $O$. ${nom()} cherche la mesure des angles de ce polygone.`, fausse: 3,
+        lignes: [{ t: `L'angle au centre est $\\widehat{AOB} = 360^\\circ \\div ${n} = ${c}^\\circ$.`, c: `360/${n} = ${c}` }, { t: `Le triangle $OAB$ est isocèle en $O$ : $\\widehat{OAB} = (180^\\circ - ${c}^\\circ) \\div 2 = ${b}^\\circ$.`, c: `(180-${c})/2 = ${b}` }, { t: `L'angle du polygone au sommet $A$ mesure donc $${b}^\\circ$.`, c: `${b} = 2*${b}` }],
+        pourquoi: 'Au sommet $A$, deux triangles isocèles identiques se touchent : le rayon $[OA]$ partage l\'angle du polygone en deux angles égaux.',
+        correction: `L'angle du polygone mesure $2 \\times ${b}^\\circ = ${2 * b}^\\circ$.`,
+        demande: 'Combien mesure un angle de ce polygone, en degrés ?', reponse: 2 * b, cible: `180-360/${n}`,
+        indice: 'Dessine le polygone et les triangles voisins qui se touchent au sommet $A$.', indice2: 'Vérifie avec un hexagone régulier, dont les angles mesurent $120^\\circ$.'
+      };
+    },
+
     // ===================================================================== Première, tronc commun
     erreur_1TC1() {
       const [h, b] = pick([[25, 20], [100, 50], [60, 37.5], [300, 75], [150, 60]]), P = pick([40, 80, 120, 200]);

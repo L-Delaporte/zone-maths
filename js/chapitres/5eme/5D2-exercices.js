@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js, js/complementsCollege.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate5D2(tier = 1, mastery = 0) {
     return this._h5_run('5D2', tier, mastery);
@@ -476,17 +476,16 @@ const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
 const qa = (n, d) => G.fracAnswer(n, d);
 const par = (n) => (n < 0 ? `(${n})` : String(n));
 const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
-const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
 window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
 erreur_5D2() {
       const r = rnd(2, 6), b = rnd(3, 9, [r]), t = r + b;
       return {
-        type: 'relations', sujet: 'événement contraire', intro: `Une urne contient $${r}$ boules rouges et $${b}$ boules vertes. On en tire une au hasard. ${nom()} cherche la probabilité de **ne pas** obtenir une rouge.`, fausse: 3,
-        lignes: [{ t: `Il y a $${r} + ${b} = ${t}$ boules.`, c: `${r}+${b} = ${t}` }, { t: `La probabilité d'obtenir une rouge est $${fr(r, t)}$.`, c: `${r}/${t} = ${r}/${t}` }, { t: `La probabilité de ne pas obtenir une rouge est donc $${fr(r, b)}$.`, c: `${r}/${b} = ${b}/${t}` }],
-        pourquoi: `Les deux probabilités ont pour somme $1$ : $1 - ${fr(r, t)} = ${fr(b, t)}$.`,
-        correction: `Il y a $${b}$ boules vertes sur $${t}$ : la probabilité est $${fr(b, t)}$.`,
-        demande: 'Quelle est la probabilité de ne pas obtenir une rouge ?\n\n*Écrire une fraction irréductible, par exemple 3/4.*', reponse: qa(b, t), cible: `${b}/${t}`,
-        indice: 'Que valent ensemble les probabilités d\'un événement et de son contraire ?', indice2: 'Compte les boules qui conviennent, puis toutes les boules.'
+        type: 'relations', sujet: 'issues possibles', intro: `Une urne contient $${r}$ boules rouges et $${b}$ boules vertes. On en tire une au hasard. ${nom()} cherche la probabilité d'obtenir une rouge.`, fausse: 2,
+        lignes: [{ t: `Il y a $${r}$ boules rouges, donc $${r}$ issues favorables.`, c: `${r} = ${r}` }, { t: `Il y a $${b}$ autres boules, donc $${b}$ issues possibles.`, c: `${b} = ${t}` }, { t: `La probabilité d'obtenir une rouge est $${fr(r, b)}$.`, c: `${r}/${b} = ${r}/${t}` }],
+        pourquoi: `Les boules rouges font aussi partie des issues possibles : $${r} + ${b} = ${t}$.`,
+        correction: `Il y a $${r}$ issues favorables sur $${t}$ issues possibles : la probabilité est $${fr(r, t)}$.`,
+        demande: 'Quelle est la probabilité d\'obtenir une rouge ?\n\n*Écrire une fraction irréductible, par exemple 3/4.*', reponse: qa(r, t), cible: `${r}/${t}`,
+        indice: 'Imagine que tu tires une boule : lesquelles peux-tu obtenir ?', indice2: 'Compte les boules qui conviennent, puis toutes les boules.'
       };
     }
 });
@@ -528,6 +527,58 @@ schema_5D2(tier) {
         statement: `${svg(220, 205, `Roue partagée en ${n} secteurs égaux : ${Array.from({ length: n }, (_, i) => (set.includes(i) ? 'G' : 'P')).join(' ')}.`, body + `<polygon points="110,8 103,-4 117,-4" fill="${RED}"/>`)}On fait tourner cette roue : tous les secteurs sont égaux. $G$ signifie « gagné » et $P$ « perdu ». Quelle est la probabilité de ${non ? 'perdre' : 'gagner'} ?${FRACTION}`, answer: qa(f, n),
         hint1: 'Compte les secteurs qui conviennent, puis tous les secteurs.', hint2: 'Les secteurs ont tous la même probabilité : le nombre total va au dénominateur.',
         solution: `Il y a $${n}$ secteurs égaux, dont $${f}$ secteurs $${non ? 'P' : 'G'}$. La probabilité est $${fr(f, n)}$${G.gcd(f, n) > 1 ? ` $= ${ff(f, n)}$` : ''}.`
+      });
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const dec = (x) => G.formatDecimal(x);
+const txt = (x) => G.formatDecimal(x, { text: true });
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const somme = (n) => String(n).split('').reduce((s, c) => s + +c, 0);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+complement_5D2(tier) {
+      const N = pick([20, 25, 40, 50, 100, 200]), gros = tier > 1 ? pick([200, 400, 500, 1000]) : N;
+      if (tier === 1) {
+        const n = rnd(Math.round(N * 0.2), Math.round(N * 0.7)), o = pick([['une punaise', 'elle est tombée'], ['un bouchon', 'il est tombé'], ['un gobelet en carton', 'il est tombé']]);
+        return exo({
+          title: 'Fréquence dans une expérience répétée', skill: 'Calculer une fréquence observée',
+          statement: `On lance $${N}$ fois ${o[0]}. Sur ces lancers, ${o[1]} $${n}$ fois sur le côté. Quelle est la **fréquence** de cette issue ?\n\n*Écrire un nombre décimal.*`,
+          answer: txt(n / N), hint1: 'La fréquence compare l\'effectif d\'une issue au nombre total de lancers.', hint2: `Calcule $${n} \\div ${N}$.`,
+          solution: `Fréquence $= \\dfrac{\\text{effectif}}{\\text{effectif total}} = \\dfrac{${n}}{${N}} = ${dec(n / N)}$.\n\nCette fréquence peut changer si l'on recommence $${N}$ lancers : le hasard n'est pas prévisible.`
+        });
+      }
+      if (tier === 2) {
+        const c = [['rouge', rnd(5, 12)], ['bleu', rnd(5, 12)], ['vert', 0]], t = pick([40, 50]); c[2][1] = t - c[0][1] - c[1][1];
+        const i = rnd(0, 2);
+        return exo({
+          title: 'Compléter un tableau d\'effectifs', skill: 'Organiser les résultats d\'une expérience',
+          statement: `On fait tourner une roue $${t}$ fois et on note la couleur obtenue. Un effectif a été effacé.\n\n| Couleur | ${c.map((x) => x[0]).join(' | ')} |\n|---|---|---|---|\n| Effectif | ${c.map((x, j) => (j === i ? '?' : `$${x[1]}$`)).join(' | ')} |\n\nQuelle est la fréquence de la couleur ${c[i][0]} ?\n\n*Écrire un nombre décimal.*`, answer: txt(c[i][1] / t),
+          hint1: 'Retrouve d\'abord l\'effectif effacé.', hint2: `La somme des trois effectifs est $${t}$.`,
+          solution: `Effectif effacé : $${t} - ${c.filter((x, j) => j !== i).map((x) => x[1]).join(' - ')} = ${c[i][1]}$.\n\nFréquence : $\\dfrac{${c[i][1]}}{${t}} = ${dec(c[i][1] / t)}$.`
+        });
+      }
+      const s = pick([[4, 1], [5, 1], [5, 2], [10, 3], [8, 3], [4, 3], [10, 1]]), n = gros, prevu = n * s[1] / s[0];
+      if (!Number.isInteger(prevu)) return this.complement_5D2(tier);
+      if (tier === 3) {
+        return exo({
+          title: 'Prévoir un effectif à partir d\'une probabilité', skill: 'Relier fréquence et probabilité',
+          statement: `Une roue équilibrée a $${s[0]}$ secteurs identiques, dont $${s[1]}$ ${s[1] > 1 ? 'gagnants' : 'gagnant'}. On la fait tourner $${n}$ fois. Environ combien de fois peut-on s'attendre à gagner ?`, answer: String(prevu),
+          hint1: 'Sur un grand nombre d\'essais, la fréquence est proche de la probabilité.', hint2: `La probabilité de gagner est $\\dfrac{${s[1]}}{${s[0]}}$.`,
+          solution: `La probabilité de gagner est $\\dfrac{${s[1]}}{${s[0]}}$. Sur $${n}$ essais, on s'attend à environ $\\dfrac{${s[1]}}{${s[0]}} \\times ${n} = ${prevu}$ gains.\n\nLe nombre réel sera proche de $${prevu}$, rarement égal.`
+        });
+      }
+      const total = pick([10, 12, 20]), g = rnd(2, total - 3), freq = (n / total) * g, ecart = pick([-2, -1, 1, 2]) * (n / 100);
+      const obs = Math.round(freq + ecart);
+      return exo({
+        title: 'Défi : estimer le contenu d\'une urne', skill: 'Relier fréquence et probabilité',
+        statement: `Une urne contient $${total}$ boules, rouges ou noires. On tire une boule au hasard, on note sa couleur et on la remet. Après $${n}$ tirages, on a obtenu $${obs}$ fois une rouge. Quel est le nombre de boules rouges le plus vraisemblable ?`, answer: String(Math.round(obs * total / n)),
+        hint1: 'Compare la fréquence observée à la proportion de boules rouges.', hint2: `Calcule $\\dfrac{${obs}}{${n}} \\times ${total}$, puis prends l'entier le plus proche.`,
+        solution: `La fréquence observée est $\\dfrac{${obs}}{${n}}$. Sur un grand nombre de tirages, elle est proche de la proportion de rouges dans l'urne.\n\n$${obs} \\times ${total} \\div ${n} \\approx ${dec(Math.round(obs * total / n * 100) / 100)}$ : l'entier le plus proche est $${Math.round(obs * total / n)}$.\n\nC'est une estimation, pas une certitude.`
       });
     }
 });

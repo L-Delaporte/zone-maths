@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js, js/methodes.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/complementairesGenerators.js, js/complementsLycee.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _xTX2arg(k, m) {
     let kk = ((k % (2 * m)) + 2 * m) % (2 * m);
@@ -396,6 +396,112 @@ schema_TX2(tier) {
         hint1: 'Multiplier par $i$ fait tourner $M$ d\'un quart de tour autour de $O$, dans le sens direct.', hint2: 'Lis $z = a + ib$, puis développe $i(a + ib)$ avec $i^2 = -1$.',
         solution: `On lit $z = ${x} ${y < 0 ? '-' : '+'} ${Math.abs(y)}i$.\n\n$iz = ${x}i ${y < 0 ? '-' : '+'} ${Math.abs(y)}i^2 = ${-y} ${x < 0 ? '-' : '+'} ${Math.abs(x)}i$ : la partie ${im ? 'imaginaire' : 'réelle'} est $${im ? x : -y}$.\n\nSur la figure, l'image de $M$ s'obtient par un quart de tour autour de $O$.`
       });
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const R = (v) => Math.round(v * 100) / 100;
+const nb = (v) => { const x = G.roundNum(v, 8); return Number.isInteger(x) ? G.formatThousands(x) : G.formatDecimal(x); };
+const sg = (x) => (x < 0 ? `- ${nb(-x)}` : `+ ${nb(x)}`);
+const ff = (n, d) => G.formatFraction(n, d);
+const qa = (n, d) => G.fracAnswer(n, d);
+const suite = (n, f = (i) => i) => [...Array(n).keys()].map(f);
+const somme = (t) => t.map((v, i) => (i ? sg(v) : nb(v))).join(' ');
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])() : null);
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--danger, #dc2626)';
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${R(w)} ${R(h)}" width="${R(w)}" height="${R(h)}" style="width:100%; max-width:${R(w)}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R(x)}" y="${R(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R(x1)}" y1="${R(y1)}" x2="${R(x2)}" y2="${R(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const dot = (x, y, r = 3.6, c = INK) => `<circle cx="${R(x)}" cy="${R(y)}" r="${r}" fill="${c}"/>`;
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+complement_TX2(tier) {
+      const piT = (n, d) => { const g = G.gcd(n, d), a = Math.abs(n / g), b = d / g, s = n < 0 ? '-' : ''; return n === 0 ? '0' : b === 1 ? `${s}${a === 1 ? '' : a}\\pi` : `${s}\\dfrac{${a === 1 ? '' : a}\\pi}{${b}}`; };
+      const piA = (n, d) => { const g = G.gcd(n, d), a = Math.abs(n / g), b = d / g; return n === 0 ? '0' : `${n < 0 ? '-' : ''}${a === 1 ? '' : a}π${b === 1 ? '' : `/${b}`}`; };
+      const OM = (n) => `Soit $\\omega = e^{\\frac{2i\\pi}{${n}}}$.`, cn = (k, u, v = 'x') => `\\${u}${k === 1 ? ` ${v}` : `(${k}${v})`}`;
+      const polygone = () => {
+        const n = pick([3, 4, 5, 6, 8, 9, 10, 12]), r = 84, c = 112, S = suite(n, (k) => [c + r * Math.cos(2 * Math.PI * k / n), c - r * Math.sin(2 * Math.PI * k / n)]);
+        const fig = svg(224, 224, `Cercle trigonométrique et polygone régulier inscrit. Ses sommets correspondent aux angles, en degrés : ${suite(n, (k) => 360 * k / n).join(' ; ')}.`,
+          L(8, c, 216, c, { c: SOFT, w: 1 }) + L(c, 8, c, 216, { c: SOFT, w: 1 }) + `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${SOFT}" stroke-width="1.6"/>` + S.map(([x, y], k) => L(x, y, ...S[(k + 1) % n], { c: BLUE, w: 2.4 })).join('') + S.map(([x, y]) => dot(x, y, 4, RED)).join('') + T(c - 9, c + 15, 'O', { s: 13 }) + T(c + r + 11, c - 6, '1', { s: 13 }));
+        return exo({
+          title: 'Racines de l\'unité et polygone régulier', skill: 'Interpréter géométriquement les racines $n$-ièmes de l\'unité',
+          statement: `Les sommets du polygone régulier ci-dessous sont les images des solutions, dans $\\mathbb{C}$, de l'équation $z^n = 1$ :${fig}Quelle est la valeur de $n$ ?`, answer: String(n),
+          hint1: 'Combien de solutions l\'équation $z^n = 1$ a-t-elle dans $\\mathbb{C}$ ?', hint2: 'Compte les sommets du polygone, sans oublier l\'image du nombre $1$.',
+          solution: `L'équation $z^n = 1$ a exactement $n$ solutions dans $\\mathbb{C}$ : les racines $n$-ièmes de l'unité. Leurs images sont les sommets d'un polygone régulier à $n$ côtés.\n\nLa figure compte $${n}$ sommets, donc $n = ${n}$.`
+        });
+      };
+      const nonReelles = () => {
+        const n = rnd(5, 40), pair = n % 2 === 0, r = pair ? n - 2 : n - 1;
+        return exo({
+          title: 'Nombre de racines de l\'unité', skill: 'Connaître les racines $n$-ièmes de l\'unité',
+          statement: `Combien l'équation $z^{${n}} = 1$ a-t-elle de solutions non réelles dans $\\mathbb{C}$ ?`, answer: String(r),
+          hint1: `Compte d'abord toutes les solutions dans $\\mathbb{C}$, puis les solutions réelles.`, hint2: `Les solutions réelles sont à chercher parmi $1$ et $-1$ : l'exposant est ${pair ? 'pair' : 'impair'}.`,
+          solution: `L'équation a $${n}$ solutions dans $\\mathbb{C}$, toutes de module $1$. Les seuls réels de module $1$ sont $1$ et $-1$.\n\n$1^{${n}} = 1$ et $(-1)^{${n}} = ${pair ? 1 : -1}$ : ${pair ? 'il y a deux solutions réelles, $1$ et $-1$' : 'la seule solution réelle est $1$'}.\n\n$${n} - ${pair ? 2 : 1} = ${r}$ : il y a $${r}$ solutions non réelles.`
+        });
+      };
+      const somme0 = () => {
+        const n = rnd(3, 12), c = rnd(-9, 9, [1, 0]), k = pick([1, 1, 2, 3]);
+        const s = suite(n - 1, (i) => (i ? `\\omega^${i + 1 > 9 ? `{${i + 1}}` : i + 1}` : '\\omega')), mont = n <= 5 ? s.join(' + ') : `${s[0]} + ${s[1]} + \\dots + ${s[n - 2]}`, v = c - k;
+        return exo({
+          title: 'Somme des racines de l\'unité', skill: 'Utiliser la somme des racines $n$-ièmes de l\'unité',
+          statement: `${OM(n)} Calculer $${c} + ${k === 1 ? mont : `${k}(${mont})`}$.`, answer: String(v),
+          hint1: `Les nombres $1$, $\\omega$, $\\omega^2$… sont les racines $${n}$-ièmes de l'unité. Que vaut leur somme ?`, hint2: 'Le nombre $1$ ne figure pas dans la somme de l\'énoncé : isole la somme des autres racines.',
+          solution: `Les racines $${n}$-ièmes de l'unité sont $1$ et les puissances de $\\omega$ de l'énoncé. Leur somme est nulle : $1 + ${mont} = 0$, donc $${mont} = -1$.\n\nLe nombre cherché est $${c} + ${k === 1 ? '' : `${k} \\times `}(-1) = ${v}$.`
+        });
+      };
+      const argument = () => {
+        const n = tier === 2 ? pick([5, 6, 7, 8, 9, 10, 12]) : rnd(7, 15), sup = tier === 3, k = sup ? rnd(Math.floor(n / 2) + 1, n - 1) : rnd(2, Math.floor((n - 1) / 2)), num = sup ? 2 * (k - n) : 2 * k;
+        return exo({
+          title: 'Argument d\'une racine de l\'unité', skill: 'Placer une racine $n$-ième de l\'unité sur le cercle trigonométrique',
+          statement: `${OM(n)} Donner l'argument de $\\omega^{${k}}$ qui appartient à $${sup ? ']-\\pi ; \\pi]' : '[0 ; \\pi]'}$.\n\n*Écrire une fraction de $\\pi$ simplifiée, par exemple 3π/4.*`, answer: piA(num, n),
+          hint1: 'Quand on élève un nombre complexe à une puissance entière, son argument est multiplié par l\'exposant.', hint2: sup ? 'Le résultat obtenu est trop grand : on peut retirer $2\\pi$ sans changer le nombre complexe.' : 'Simplifie la fraction obtenue.',
+          solution: `$\\omega^{${k}} = e^{i\\frac{${2 * k}\\pi}{${n}}}$ : un argument est $${`\\dfrac{${2 * k}\\pi}{${n}}`}${G.gcd(2 * k, n) > 1 ? ` = ${piT(2 * k, n)}` : ''}$.\n\n${sup ? `Il est strictement supérieur à $\\pi$. On retire $2\\pi$ : $\\dfrac{${2 * k}\\pi}{${n}} - \\dfrac{${2 * n}\\pi}{${n}} = ${num % n === 0 || G.gcd(num, n) > 1 ? `-\\dfrac{${-num}\\pi}{${n}} = ` : ''}${piT(num, n)}$, qui appartient à $]-\\pi ; \\pi]$.` : 'Il appartient à $[0 ; \\pi]$.'}`
+        });
+      };
+      const EU = { cos: '\\cos x = \\dfrac{e^{ix} + e^{-ix}}{2}', sin: '\\sin x = \\dfrac{e^{ix} - e^{-ix}}{2i}' };
+      const FRACS = (n) => `\n\n*Écrire un ${n === 2 ? 'couple' : 'triplet'} de fractions irréductibles ou d'entiers, par exemple ${n === 2 ? '(1/3 ; -2)' : '(1/3 ; -2 ; 5/4)'}.*`;
+      const lin2 = () => {
+        const u = pick(['cos', 'sin']), m = pick([1, 2, 3, 4, 5, 6, 8, 10]), p = rnd(1, 3), e = u === 'cos' ? 1 : -1, X = p === 1 ? 'x' : `${p}x`;
+        return exo({
+          title: 'Linéariser un carré de cosinus ou de sinus', skill: 'Linéariser avec les formules d\'Euler',
+          statement: `À l'aide des formules d'Euler, linéariser l'expression $${m === 1 ? '' : m}\\${u}^2${p === 1 ? ' x' : `(${p}x)`}$ : déterminer les réels $a$ et $b$ tels que, pour tout réel $x$, elle soit égale à $a + b\\cos(${2 * p}x)$.\n\nDonner le couple $(a ; b)$.${FRACS(2)}`, answer: `(${qa(m, 2)} ; ${qa(e * m, 2)})`,
+          hint1: `Écris $${cn(p, u)}$ avec des exponentielles, puis développe le carré.`, hint2: `Regroupe ensuite $e^{${2 * p}ix}$ et $e^{-${2 * p}ix}$.${u === 'sin' ? ' Attention au carré de $2i$.' : ''}`,
+          solution: `D'après la formule d'Euler, $\\${u}^2${p === 1 ? ' x' : `(${X})`} = \\left(\\dfrac{e^{${p === 1 ? '' : p}ix} ${e > 0 ? '+' : '-'} e^{-${p === 1 ? '' : p}ix}}{${e > 0 ? '2' : '2i'}}\\right)^2 = \\dfrac{e^{${2 * p}ix} ${e > 0 ? '+' : '-'} 2 + e^{-${2 * p}ix}}{${e > 0 ? 4 : -4}}$.\n\nOr $e^{${2 * p}ix} + e^{-${2 * p}ix} = 2\\cos(${2 * p}x)$, donc $\\${u}^2${p === 1 ? ' x' : `(${X})`} = \\dfrac{1 ${e > 0 ? '+' : '-'} \\cos(${2 * p}x)}{2}$.${m > 1 ? `\n\nOn multiplie par $${m}$ : on obtient $${ff(m, 2)} ${e > 0 ? '+' : '-'} ${m === 2 ? '' : ff(m, 2)}\\cos(${2 * p}x)$.` : ''}\n\nLe couple est $\\left(${ff(m, 2)} ; ${ff(e * m, 2)}\\right)$.`
+        });
+      };
+      const lin3 = () => {
+        const u = pick(['cos', 'sin']), m = pick([1, 2, 3, 4, 5, 6, 8, 12]), e = u === 'cos' ? 1 : -1;
+        const dev = e > 0 ? 'e^{3ix} + 3e^{ix} + 3e^{-ix} + e^{-3ix}' : 'e^{3ix} - 3e^{ix} + 3e^{-ix} - e^{-3ix}';
+        return exo({
+          title: 'Linéariser un cube de cosinus ou de sinus', skill: 'Linéariser avec les formules d\'Euler et le binôme de Newton',
+          statement: `À l'aide des formules d'Euler, linéariser l'expression $${m === 1 ? '' : m}\\${u}^3 x$ : déterminer les réels $a$ et $b$ tels que, pour tout réel $x$, elle soit égale à $a\\${u}(3x) + b\\${u} x$.\n\nDonner le couple $(a ; b)$.${FRACS(2)}`, answer: `(${qa(e * m, 4)} ; ${qa(3 * m, 4)})`,
+          hint1: `Écris $\\${u} x$ avec des exponentielles, puis développe le cube avec la formule du binôme de Newton.`, hint2: `Regroupe les exponentielles deux par deux : celles d'exposants opposés donnent un ${u === 'cos' ? 'cosinus' : 'sinus'}.${u === 'sin' ? ' Attention au cube de $2i$.' : ''}`,
+          solution: `D'après la formule d'Euler, $${EU[u]}$.\n\nLa formule du binôme donne $(e^{ix} ${e > 0 ? '+' : '-'} e^{-ix})^3 = ${dev}$.\n\n${e > 0 ? 'On regroupe : cette somme vaut $2\\cos(3x) + 6\\cos x$. On divise par $2^3 = 8$ : $\\cos^3 x = \\dfrac{1}{4}\\cos(3x) + \\dfrac{3}{4}\\cos x$.' : 'On regroupe : cette somme vaut $2i\\sin(3x) - 6i\\sin x$. On divise par $(2i)^3 = -8i$ : $\\sin^3 x = -\\dfrac{1}{4}\\sin(3x) + \\dfrac{3}{4}\\sin x$.'}${m > 1 ? `\n\nOn multiplie les deux coefficients par $${m}$.` : ''}\n\nLe couple est $\\left(${ff(e * m, 4)} ; ${ff(3 * m, 4)}\\right)$.`
+        });
+      };
+      const lin4 = () => {
+        const u = pick(['cos', 'sin']), m = pick([1, 2, 3, 4, 5, 6, 8, 16]), e = u === 'cos' ? 1 : -1, s = e > 0 ? '+' : '-';
+        return exo({
+          title: 'Linéariser une puissance quatrième', skill: 'Linéariser avec les formules d\'Euler et le binôme de Newton',
+          statement: `À l'aide des formules d'Euler, linéariser l'expression $${m === 1 ? '' : m}\\${u}^4 x$ : déterminer les réels $a$, $b$ et $c$ tels que, pour tout réel $x$, elle soit égale à $a\\cos(4x) + b\\cos(2x) + c$.\n\nDonner le triplet $(a ; b ; c)$.${FRACS(3)}`, answer: `(${qa(m, 8)} ; ${qa(e * m, 2)} ; ${qa(3 * m, 8)})`,
+          hint1: `Écris $\\${u} x$ avec des exponentielles, puis développe la puissance quatrième avec le triangle de Pascal.`, hint2: 'Regroupe les exponentielles d\'exposants opposés. Le terme du milieu est une constante.',
+          solution: `D'après la formule d'Euler, $${EU[u]}$, et ${e > 0 ? '$2^4 = 16$' : '$(2i)^4 = 16$'}.\n\nLa formule du binôme donne $(e^{ix} ${s} e^{-ix})^4 = e^{4ix} ${s} 4e^{2ix} + 6 ${s} 4e^{-2ix} + e^{-4ix}$.\n\nOn regroupe : cette somme vaut $2\\cos(4x) ${s} 8\\cos(2x) + 6$. On divise par $16$ : $\\${u}^4 x = \\dfrac{1}{8}\\cos(4x) ${s} \\dfrac{1}{2}\\cos(2x) + \\dfrac{3}{8}$.${m > 1 ? `\n\nOn multiplie les trois coefficients par $${m}$.` : ''}\n\nLe triplet est $\\left(${ff(m, 8)} ; ${ff(e * m, 2)} ; ${ff(3 * m, 8)}\\right)$.`
+        });
+      };
+      const communes = () => {
+        const g = rnd(2, 6), [p, q] = pick([[2, 3], [3, 4], [2, 5], [3, 5], [4, 5], [1, 2], [1, 3]]), a = g * p, b = g * q;
+        return exo({
+          title: 'Racines de l\'unité communes à deux équations', skill: 'Relier racines de l\'unité et diviseurs',
+          statement: `Combien de nombres complexes sont solutions à la fois de $z^{${a}} = 1$ et de $z^{${b}} = 1$ ?`, answer: String(g),
+          hint1: `Écris une solution de la première équation sous la forme $e^{\\frac{2ik\\pi}{${a}}}$. À quelle condition sur $k$ est-elle solution de la seconde ?`, hint2: `Le plus grand diviseur commun à $${a}$ et $${b}$ joue un rôle important.`,
+          solution: `Le plus grand diviseur commun à $${a}$ et $${b}$ est $${g}$ : $${a} = ${g} \\times ${p}$ et $${b} = ${g} \\times ${q}$.\n\nSi $z^{${g}} = 1$, alors $z^{${a}} = (z^{${g}})^{${p}} = 1$ et $z^{${b}} = (z^{${g}})^{${q}} = 1$.\n\nRéciproquement, d'après l'identité de Bézout, il existe des entiers $u$ et $v$ tels que $${a}u + ${b}v = ${g}$. Si $z$ vérifie les deux équations, alors $z^{${g}} = (z^{${a}})^u \\times (z^{${b}})^v = 1$.\n\nLes solutions communes sont donc les racines $${g}$-ièmes de l'unité : il y en a $${g}$.`
+        });
+      };
+      return tire(tier, { 1: [polygone, nonReelles], 2: [somme0, argument, lin2], 3: [argument, lin3], 4: [lin4, communes] });
     }
 });
 })();

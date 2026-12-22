@@ -145,7 +145,7 @@ window.MATHS_COURSES_1TECHNO = {
       },
       {
         "title": "2. Listes",
-        "content": "• En extension : `L = [4, 7, 1]` ; `len(L)` vaut $3$.\n• Les **indices** commencent à $0$ : `L[0]` vaut $4$, `L[2]` vaut $1$ ; `L[-1]` est le dernier élément.\n• Par ajouts successifs : on part de `L = []` et on écrit `L.append(x)` dans une boucle.\n• En compréhension : `[k**2 for k in range(5)]` donne `[0, 1, 4, 9, 16]` et `[x for x in L if x > 3]` ne garde que les éléments supérieurs à $3$."
+        "content": "• En extension : `L = [4, 7, 1]` ; `len(L)` vaut $3$.\n• Les **indices** commencent à $0$ : `L[0]` vaut $4$, `L[2]` vaut $1$ ; `L[-1]` est le dernier élément.\n• Par ajouts successifs : on part de `L = []` et on écrit `L.append(x)` dans une boucle.\n• En compréhension : `[k**2 for k in range(5)]` donne `[0, 1, 4, 9, 16]` et `[x for x in L if x > 3]` ne garde que les éléments supérieurs à $3$.\n• `L.pop(i)` supprime l'élément d'indice `i` ; `L.insert(i, x)` place `x` à l'indice `i` et décale les suivants. Avec `L = [5, 8, 2]`, `L.insert(1, 9)` donne `[5, 9, 8, 2]`, puis `L.pop(0)` donne `[9, 8, 2]`."
       },
       {
         "title": "3. Boucles",
@@ -620,6 +620,14 @@ window.MATHS_COURSES_1TECHNO = {
       {
         "title": "5. Rappels et prudence",
         "content": "• Dans un tableau croisé, fréquence marginale $= \\frac{\\text{effectif marginal}}{\\text{effectif total}}$ ; fréquence conditionnelle de $B$ parmi $A$ $= \\frac{\\text{effectif de } A \\cap B}{\\text{effectif de } A}$.\n• Une liaison entre deux variables (corrélation) ne prouve pas que l'une est la **cause** de l'autre."
+      },
+      {
+        "title": "6. Droite de Mayer",
+        "content": "• On range les points par abscisses croissantes et l'on partage le nuage en deux moitiés (deux **demi-nuages**).\n• On calcule le point moyen de chaque moitié : $G_1$ et $G_2$. La **droite de Mayer** est la droite $(G_1G_2)$.\n• Son équation s'obtient comme pour deux points quelconques : $a = \\frac{y_{G_2} - y_{G_1}}{x_{G_2} - x_{G_1}}$, puis $b = y_{G_1} - a x_{G_1}$.\n• Si les deux moitiés ont le même nombre de points, le point moyen $G$ de tout le nuage est le milieu de $[G_1G_2]$ : la droite de Mayer passe donc par $G$."
+      },
+      {
+        "title": "7. Principe des moindres carrés",
+        "content": "Pour comparer deux droites d'ajustement, on mesure à quel point chacune s'éloigne du nuage.\n• Pour la droite $y = ax + b$, l'**écart** au point $(x_i ; y_i)$ est $y_i - (ax_i + b)$ : valeur observée moins valeur donnée par la droite.\n• On calcule la **somme des carrés des écarts** : $S = \\big(y_1 - (ax_1 + b)\\big)^2 + \\big(y_2 - (ax_2 + b)\\big)^2 + \\dots$ On élève au carré pour que des écarts positifs et négatifs ne se compensent pas.\n• Plus $S$ est petite, mieux la droite ajuste le nuage. La **droite des moindres carrés** est celle qui rend $S$ minimale : c'est la droite que donnent la calculatrice et le tableur, et elle passe par le point moyen $G$."
       }
     ],
     "methods": [
@@ -657,6 +665,25 @@ window.MATHS_COURSES_1TECHNO = {
           "**Étape 1** : $a = \\frac{22 - 10}{6 - 2} = \\frac{12}{4} = 3$.",
           "**Étape 2** : $b = 10 - 3 \\times 2 = 4$.",
           "**Conclusion** : la droite a pour équation $y = 3x + 4$ (on vérifie : $3 \\times 6 + 4 = 22$)."
+        ]
+      },
+      {
+        "title": "Méthode : Déterminer la droite de Mayer",
+        "example": "Un nuage est formé des points $(0 ; 14)$, $(1 ; 18)$, $(2 ; 19)$, $(3 ; 22)$, $(4 ; 27)$ et $(5 ; 29)$. Déterminer l'équation de la droite de Mayer.",
+        "steps": [
+          "**Étape 1 (Premier demi-nuage)** : $\\frac{0 + 1 + 2}{3} = 1$ et $\\frac{14 + 18 + 19}{3} = 17$, donc $G_1(1 ; 17)$.",
+          "**Étape 2 (Second demi-nuage)** : $\\frac{3 + 4 + 5}{3} = 4$ et $\\frac{22 + 27 + 29}{3} = 26$, donc $G_2(4 ; 26)$.",
+          "**Étape 3 (Équation)** : $a = \\frac{26 - 17}{4 - 1} = 3$ et $b = 17 - 3 \\times 1 = 14$.",
+          "**Conclusion** : la droite de Mayer a pour équation $y = 3x + 14$ (on vérifie avec $G_2$ : $3 \\times 4 + 14 = 26$)."
+        ]
+      },
+      {
+        "title": "Méthode : Comparer deux droites par les moindres carrés",
+        "example": "Un nuage est formé des points $(1 ; 3)$, $(2 ; 4)$ et $(3 ; 8)$. Laquelle des droites $d_1 : y = 2x + 1$ et $d_2 : y = x + 3$ ajuste le mieux ce nuage ?",
+        "steps": [
+          "**Étape 1 (Écarts pour $d_1$)** : la droite donne $3$, $5$ et $7$. Les écarts sont $3 - 3 = 0$, $4 - 5 = -1$ et $8 - 7 = 1$, donc $S_1 = 0^2 + (-1)^2 + 1^2 = 2$.",
+          "**Étape 2 (Écarts pour $d_2$)** : la droite donne $4$, $5$ et $6$. Les écarts sont $3 - 4 = -1$, $4 - 5 = -1$ et $8 - 6 = 2$, donc $S_2 = (-1)^2 + (-1)^2 + 2^2 = 6$.",
+          "**Conclusion** : $S_1 < S_2$, donc $d_1$ ajuste mieux le nuage que $d_2$ au sens des moindres carrés."
         ]
       }
     ],

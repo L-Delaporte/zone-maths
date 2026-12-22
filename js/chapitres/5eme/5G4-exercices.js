@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js, js/complementsCollege.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate5G4(tier = 1, mastery = 0) {
     return this._h5_run('5G4', tier, mastery);
@@ -797,6 +797,59 @@ methode_5G4(tier) {
         etapes: ['Dans un triangle, la somme des mesures des angles est égale à $180^\\circ$.', `On applique cette propriété au triangle $ABC$ : $${a} + ${b} + \\widehat{C} = 180$.`, `En ajoutant les deux angles connus, l'égalité devient $${a + b} + \\widehat{C} = 180$.`, `On retire $${a + b}$ aux deux membres : $\\widehat{C} = 180 - ${a + b}$.`, `L'angle $\\widehat{C}$ mesure donc $${180 - a - b}^\\circ$.`],
         retenir: 'On cite la propriété, on l\'applique à la figure, on calcule, puis on conclut par une phrase.'
       });
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const dec = (x) => G.formatDecimal(x);
+const txt = (x) => G.formatDecimal(x, { text: true });
+const R = (v) => Math.round(v * 100) / 100;
+const INK = 'var(--text-main, #0f172a)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--danger, #dc2626)';
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="width:100%; max-width:${w}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, c = INK, size = 14) => `<text x="${R(x)}" y="${R(y)}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="${size}" font-weight="700" fill="${c}">${s}</text>`;
+const L = (x1, y1, x2, y2, c = INK, w = 2) => `<line x1="${R(x1)}" y1="${R(y1)}" x2="${R(x2)}" y2="${R(y2)}" stroke="${c}" stroke-width="${w}"/>`;
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+complement_5G4(tier) {
+      if (tier > 3) return null;
+      const h = 110, d = 60, fig = (label, plus) => svg(240, 165, label, `<polygon points="120,25 ${120 - d},${25 + h} ${120 + d},${25 + h}" fill="${BLUE}" fill-opacity="0.08" stroke="${INK}" stroke-width="2"/>` + L(120, 25, 120, 25 + h, RED) + `<path d="M 120 ${25 + h - 10} h 10 v 10" fill="none" stroke="${INK}" stroke-width="1.6"/>` + L(84, 78, 96, 84, RED) + L(144, 84, 156, 78, RED) + T(120, 18, 'A') + T(120 - d - 11, 25 + h + 6, 'B') + T(120 + d + 11, 25 + h + 6, 'C') + T(120, 25 + h + 20, 'H') + (plus || ''));
+      if (tier === 1) {
+        const b = 2 * rnd(2, 12) + (Math.random() < 0.3 ? 1 : 0);
+        return exo({
+          title: 'Hauteur d\'un triangle isocèle', skill: 'Utiliser les droites remarquables d\'un triangle particulier',
+          statement: `${fig(`Triangle ABC isocèle en A. La hauteur issue de A coupe le côté BC en H. BC = ${b} cm.`)}$ABC$ est isocèle en $A$ et $BC = ${b}$ cm. La hauteur issue de $A$ coupe $[BC]$ en $H$. Quelle est la longueur $BH$, en cm ?`, answer: txt(b / 2),
+          hint1: 'Dans un triangle isocèle, l\'axe de symétrie passe par le sommet principal.', hint2: 'La hauteur issue de $A$ est aussi la médiatrice de $[BC]$.',
+          solution: `Dans un triangle isocèle en $A$, la hauteur issue de $A$ est aussi la médiane et la médiatrice de $[BC]$ : $H$ est le milieu de $[BC]$.\n\n$BH = ${b} \\div 2 = ${dec(b / 2)}$ cm.`
+        });
+      }
+      if (tier === 2) {
+        const A = 2 * rnd(12, 55);
+        return exo({
+          title: 'Bissectrice d\'un triangle isocèle', skill: 'Utiliser les droites remarquables d\'un triangle particulier',
+          statement: `${fig(`Triangle ABC isocèle en A. La médiane issue de A coupe le côté BC en H. Angle BAC : ${A} degrés.`)}$ABC$ est isocèle en $A$ et $\\widehat{BAC} = ${A}^\\circ$. La médiane issue de $A$ coupe $[BC]$ en $H$. Combien mesure l'angle $\\widehat{ABH}$, en degrés ?`, answer: String(90 - A / 2),
+          hint1: 'La médiane issue de $A$ est portée par l\'axe de symétrie du triangle.', hint2: 'Le triangle $ABH$ est rectangle en $H$ ; que vaut l\'angle $\\widehat{BAH}$ ?',
+          solution: `La médiane issue de $A$ est l'axe de symétrie du triangle isocèle : elle est aussi la hauteur et la bissectrice issues de $A$.\n\nDonc $\\widehat{BAH} = ${A} \\div 2 = ${A / 2}^\\circ$ et $\\widehat{AHB} = 90^\\circ$. Ainsi $\\widehat{ABH} = 180 - 90 - ${A / 2} = ${90 - A / 2}^\\circ$.`
+        });
+      }
+      const c = 2 * rnd(2, 12);
+      return pick([() => exo({
+        title: 'Droites remarquables d\'un triangle équilatéral', skill: 'Utiliser les droites remarquables d\'un triangle particulier',
+        statement: `$ABC$ est un triangle équilatéral de côté $${c}$ cm. La hauteur issue de $A$ coupe $[BC]$ en $H$. Une fourmi part de $B$, suit $[BA]$, puis $[AC]$, puis $[CB]$, et s'arrête en $H$. Quelle distance parcourt-elle, en cm ?`, answer: String(3 * c - c / 2),
+        hint1: 'Un triangle équilatéral est isocèle en chacun de ses sommets.', hint2: '$H$ est le milieu de $[BC]$.',
+        solution: `Dans un triangle équilatéral, chaque hauteur est aussi une médiane, une médiatrice et une bissectrice : $CH = ${c} \\div 2 = ${c / 2}$ cm.\n\nLa fourmi parcourt $BA + AC + CH = ${c} + ${c} + ${c / 2} = ${2 * c + c / 2}$ cm.`
+      }), () => {
+        const a = rnd(20, 70, [45]);
+        return exo({
+          title: 'Médiane ou hauteur : reconnaître un triangle isocèle', skill: 'Utiliser les droites remarquables d\'un triangle particulier',
+          statement: `Dans le triangle $ABC$, la hauteur issue de $A$ passe par le milieu de $[BC]$. On sait que $\\widehat{ABC} = ${a}^\\circ$. Combien mesure l'angle $\\widehat{BAC}$, en degrés ?`, answer: String(180 - 2 * a),
+          hint1: 'Cette hauteur est perpendiculaire à $[BC]$ en son milieu : quelle droite remarquable est-ce aussi ?', hint2: '$A$ est sur la médiatrice de $[BC]$ : compare $AB$ et $AC$.',
+          solution: `La hauteur issue de $A$ est perpendiculaire à $[BC]$ et passe par son milieu : c'est la médiatrice de $[BC]$. Le point $A$ est donc à égale distance de $B$ et de $C$ : $ABC$ est isocèle en $A$.\n\nSes angles à la base sont égaux : $\\widehat{BAC} = 180 - 2 \\times ${a} = ${180 - 2 * a}^\\circ$.`
+        });
+      }])();
     }
 });
 })();

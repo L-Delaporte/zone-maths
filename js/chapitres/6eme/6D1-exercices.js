@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js, js/erreursCollege.js, js/schemas.js, js/methodes.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js, js/erreursCollege.js, js/schemas.js, js/methodes.js, js/complementsCollege.js : ne pas modifier.
 (function () {
 'use strict';
 if (typeof window === 'undefined' || !window.MathsGenerators) return;
@@ -764,6 +764,47 @@ erreur_6D1() {
         demande: 'Combien de garçons ne sont pas externes ?', reponse: g - eg, cible: String(g - eg),
         indice: 'Range les nombres dans un tableau : filles, garçons, externes, non externes, totaux.', indice2: 'Pour chaque nombre utilisé, dis ce qu\'il compte.'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const R = (v) => Math.round(v * 100) / 100;
+const INK = 'var(--text-main, #0f172a)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--danger, #dc2626)';
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const L = (x1, y1, x2, y2, c = INK, w = 2) => `<line x1="${R(x1)}" y1="${R(y1)}" x2="${R(x2)}" y2="${R(y2)}" stroke="${c}" stroke-width="${w}"/>`;
+const somme = (n) => String(n).split('').reduce((s, c) => s + +c, 0);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+complement_6D1(tier) {
+      if (tier > 3) return null;
+      const lieux = pick([['CO₂ mesuré dans une classe (en ppm)', ['8 h', '9 h', '10 h', '11 h'], () => 10 * rnd(45, 145), 'ppm'], ['Déchets jetés par une cantine (en kg)', ['lundi', 'mardi', 'jeudi', 'vendredi'], () => rnd(18, 65), 'kg'], ['Pluie tombée dans une station (en mm)', ['mars', 'avril', 'mai', 'juin'], () => rnd(25, 98), 'mm'], ['Espèces d\'oiseaux observées dans un parc', ['hiver', 'printemps', 'été', 'automne'], () => rnd(9, 48), 'espèces']]);
+      const v = []; while (v.length < 4) { const x = lieux[2](); if (!v.includes(x)) v.push(x); }
+      const tab = `**${lieux[0]}** (données inventées pour l'exercice)\n\n| | ${lieux[1].join(' | ')} |\n|---|---|---|---|---|\n| Valeur | ${v.map((x) => `$${x}$`).join(' | ')} |`;
+      const M = Math.max(...v), m = Math.min(...v), S = v.reduce((s, x) => s + x, 0);
+      if (tier === 1) {
+        return exo({
+          title: 'Lire un relevé sur l\'environnement', skill: 'Lire un tableau', statement: `${tab}\n\nQuel est l'écart entre la plus grande et la plus petite valeur ?`, answer: String(M - m),
+          hint1: 'Repère d\'abord la plus grande valeur, puis la plus petite.', hint2: 'Un écart se calcule avec une soustraction.', solution: `La plus grande valeur est $${M}$, la plus petite est $${m}$ : $${M} - ${m} = ${M - m}$. L'écart est de $${M - m}$ ${lieux[3]}.`
+        });
+      }
+      if (tier === 2) {
+        const i = rnd(0, 3);
+        return exo({
+          title: 'Compléter un relevé sur l\'environnement', skill: 'Compléter un tableau',
+          statement: `${tab.replace(new RegExp(`(Valeur(?: \\| [^|]+){${i}} \\| )[^|]+`), (m0, x) => `${x}? `)}\n\nLa somme des quatre valeurs est $${S}$. Quelle valeur manque ?`, answer: String(v[i]),
+          hint1: 'Additionne les trois valeurs connues.', hint2: `Compare ta somme à $${S}$.`, solution: `$${v.filter((x, j) => j !== i).join(' + ')} = ${S - v[i]}$, puis $${S} - ${S - v[i]} = ${v[i]}$. La valeur manquante est $${v[i]}$.`
+        });
+      }
+      const k = pick([2, 5, 10]), g = rnd(2, 9), ec = rnd(2, 7), jours = pick([30, 40, 50]);
+      return exo({
+        title: 'Exploiter un relevé sur l\'environnement', skill: 'Résoudre un problème avec des données',
+        statement: `Dans un diagramme en bâtons sur la consommation d'eau d'un collège, $1$ carreau représente $${k}$ m³. Le bâton de novembre mesure $${g + ec}$ carreaux et celui de décembre $${g}$ carreaux. Combien de m³ d'eau le collège a-t-il utilisés en moins en décembre ? (données inventées, relevé sur $${jours}$ jours)`, answer: String(ec * k),
+        hint1: 'Compare d\'abord les hauteurs en carreaux.', hint2: `Chaque carreau vaut $${k}$ m³. Une donnée de l'énoncé est inutile.`,
+        solution: `Écart en carreaux : $${g + ec} - ${g} = ${ec}$. En m³ : $${ec} \\times ${k} = ${ec * k}$.\n\nLe nombre de jours ne sert pas ici.`
+      });
     }
 });
 })();

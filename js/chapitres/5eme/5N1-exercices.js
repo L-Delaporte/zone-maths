@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js, js/complementsCollege.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate5N1(tier = 1, mastery = 0) {
     return this._h5_run('5N1', tier, mastery);
@@ -730,6 +730,90 @@ methode_5N1(tier) {
         solution: `$${a[0]} + ${a[1]} = 100$, donc le calcul est égal à $${k} \\times 100 = ${k * 100}$.`,
         choix: 'Quand un même facteur apparaît dans les deux produits, regarde d\'abord la somme des autres facteurs : si elle est simple, factoriser évite deux multiplications.'
       });
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const R = (v) => Math.round(v * 100) / 100;
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const somme = (n) => String(n).split('').reduce((s, c) => s + +c, 0);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+complement_5N1(tier) {
+      const b = rnd(tier === 1 ? 3 : 6, tier === 1 ? 9 : 15, [10]), q = rnd(6, tier === 1 ? 15 : 40), r = rnd(1, b - 1), a = b * q + r;
+      if (tier === 1) {
+        return pick([() => exo({
+          title: 'Reste d\'une division euclidienne', skill: 'Effectuer une division euclidienne',
+          statement: `On effectue la division euclidienne de $${a}$ par $${b}$. Quel est le **reste** ?`, answer: String(r),
+          hint1: `Cherche le plus grand multiple de $${b}$ qui ne dépasse pas $${a}$.`, hint2: `Le reste est toujours plus petit que $${b}$.`,
+          solution: `$${b} \\times ${q} = ${b * q}$ et $${b} \\times ${q + 1} = ${b * (q + 1)}$, qui dépasse $${a}$.\n\n$${a} = ${b} \\times ${q} + ${r}$ avec $${r} < ${b}$ : le reste est $${r}$.`
+        }), () => {
+          const d = pick([3, 9]), l = [];
+          while (l.length < 4) { const n = rnd(101, 999), ok = n % d === 0; if (!l.includes(n) && ok === (l.length === 0)) l.push(n); }
+          const list = G.shuffle ? G.shuffle(l.slice()) : l.slice().sort(() => Math.random() - 0.5);
+          return exo({
+            title: 'Critère de divisibilité par 3 ou par 9', skill: 'Utiliser un critère de divisibilité',
+            statement: `Parmi les nombres suivants, un seul est divisible par $${d}$. Lequel ?\n\n$$${list.join(' \\qquad ')}$$`, answer: String(l[0]),
+            hint1: 'Regarde la somme des chiffres de chaque nombre.', hint2: `Un nombre est divisible par $${d}$ si la somme de ses chiffres est divisible par $${d}$.`,
+            solution: `On calcule la somme des chiffres de chaque nombre : ${list.map((n) => `$${n}$ donne $${somme(n)}$`).join(' ; ')}.\n\nSeule la somme $${somme(l[0])}$ est divisible par $${d}$ : c'est donc $${l[0]}$.`
+          });
+        }])();
+      }
+      if (tier === 2) {
+        return pick([() => {
+          const c = pick(['élèves|minibus|places|minibus', 'œufs|boîtes|œufs|boîte', 'photos|pages|photos|page', 'livres|cartons|livres|carton']).split('|');
+          return exo({
+            title: 'Division euclidienne en situation', skill: 'Résoudre un problème avec une division euclidienne',
+            statement: `On veut répartir $${a}$ ${c[0]} dans des ${c[1]} de $${b}$ ${c[2]}. Combien faut-il de ${c[1]} pour tout répartir ?`, answer: String(q + 1),
+            hint1: `Effectue la division euclidienne de $${a}$ par $${b}$.`, hint2: 'Que faire du reste ?',
+            solution: `$${a} = ${b} \\times ${q} + ${r}$ : on remplit $${q}$ ${c[1]}, et il reste $${r}$ ${c[0]}.\n\nIl faut ${/boîte|page/.test(c[3]) ? 'une' : 'un'} ${c[3]} de plus pour le reste, donc $${q} + 1 = ${q + 1}$ ${c[1]}.`
+          });
+        }, () => {
+          const d = pick([3, 9]), x = rnd(1, 9), z = rnd(0, 9), s = x + z, m = (d - (s % d)) % d;
+          return exo({
+            title: 'Chiffre manquant et divisibilité', skill: 'Utiliser un critère de divisibilité',
+            statement: `Le chiffre des dizaines d'un nombre de trois chiffres est effacé : $${x}\\,\\square\\,${z}$. Quel est le **plus petit** chiffre possible pour que ce nombre soit divisible par $${d}$ ?`, answer: String(m),
+            hint1: `Quelle doit être la somme des chiffres d'un nombre divisible par $${d}$ ?`, hint2: `Les deux chiffres connus ont pour somme $${s}$.`,
+            solution: `La somme des chiffres connus est $${x} + ${z} = ${s}$. Il faut obtenir un multiple de $${d}$ : le plus petit possible est $${s + m}$, avec le chiffre $${m}$.\n\nLe nombre est $${x}${m}${z}$, et $${x}${m}${z} = ${d} \\times ${(100 * x + 10 * m + z) / d}$.`
+          });
+        }])();
+      }
+      if (tier === 3) {
+        return pick([() => exo({
+          title: 'Retrouver le dividende', skill: 'Utiliser l\'égalité de la division euclidienne',
+          statement: `Dans la division euclidienne d'un nombre par $${b}$, le quotient est $${q}$ et le reste est $${r}$. Quel est ce nombre ?`, answer: String(a),
+          hint1: 'Écris l\'égalité $a = b \\times q + r$ de la division euclidienne.', hint2: `Calcule d'abord $${b} \\times ${q}$.`,
+          solution: `$a = b \\times q + r = ${b} \\times ${q} + ${r} = ${b * q} + ${r} = ${a}$. On vérifie que $${r} < ${b}$.`
+        }), () => {
+          const n = pick([18, 20, 24, 28, 30, 32, 36, 40, 42, 45, 48, 50, 54, 60]), D = [];
+          for (let i = 1; i <= n; i++) if (n % i === 0) D.push(i);
+          const paires = D.filter((i) => i * i <= n).map((i) => `$${i} \\times ${n / i}$`);
+          return exo({
+            title: 'Compter les diviseurs', skill: 'Trouver tous les diviseurs d\'un nombre',
+            statement: `Combien le nombre $${n}$ a-t-il de diviseurs, en comptant $1$ et lui-même ?`, answer: String(D.length),
+            hint1: `Écris $${n}$ comme un produit de deux entiers, de toutes les façons possibles.`, hint2: 'Commence par $1$, puis $2$, puis $3$… et arrête-toi quand les facteurs se croisent.',
+            solution: `$${n}$ s'écrit : ${paires.join(' ; ')}.\n\nSes diviseurs sont : $${D.join('$ ; $')}$. Il y en a $${D.length}$.`
+          });
+        }])();
+      }
+      const u = pick([[4, 6, 12], [6, 8, 24], [6, 9, 18], [8, 12, 24], [10, 15, 30], [9, 12, 36], [4, 10, 20]]), k = rnd(2, 5), p = rnd(1, Math.min(u[0], u[1]) - 1), N = u[2] * k + p;
+      return pick([() => exo({
+        title: 'Défi : même reste dans deux divisions', skill: 'Raisonner sur les multiples',
+        statement: `Un nombre compris entre $${u[2] * k}$ et $${u[2] * (k + 1)}$ a pour reste $${p}$ quand on le divise par $${u[0]}$, et aussi quand on le divise par $${u[1]}$. Quel est ce nombre ?`, answer: String(N),
+        hint1: `Si on enlève $${p}$ à ce nombre, que devient-il par rapport à $${u[0]}$ et à $${u[1]}$ ?`, hint2: `Cherche les multiples communs à $${u[0]}$ et $${u[1]}$.`,
+        solution: `En enlevant $${p}$, on obtient un multiple commun de $${u[0]}$ et de $${u[1]}$. Le plus petit multiple commun non nul est $${u[2]}$, et les autres sont ses multiples.\n\nLe seul qui convient est $${u[2]} \\times ${k} = ${u[2] * k}$, donc le nombre est $${u[2] * k} + ${p} = ${N}$.`
+      }), () => {
+        const lo = rnd(20, 60), hi = lo + rnd(40, 90), first = Math.ceil(lo / b), last = Math.floor(hi / b);
+        return exo({
+          title: 'Défi : compter des multiples', skill: 'Raisonner sur les multiples',
+          statement: `Combien y a-t-il de multiples de $${b}$ entre $${lo}$ et $${hi}$ (bornes comprises) ?`, answer: String(last - first + 1),
+          hint1: `Cherche le premier et le dernier multiple de $${b}$ dans cet intervalle.`, hint2: `Écris-les sous la forme $${b} \\times \\dots$`,
+          solution: `Le premier est $${b} \\times ${first} = ${b * first}$ et le dernier est $${b} \\times ${last} = ${b * last}$.\n\nLe second facteur prend toutes les valeurs de $${first}$ à $${last}$ : $${last} - ${first} + 1 = ${last - first + 1}$ multiples.`
+        });
+      }])();
     }
 });
 })();

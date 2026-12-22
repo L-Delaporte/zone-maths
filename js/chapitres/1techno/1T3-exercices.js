@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js, js/erreursLycee.js, js/schemas.js, js/methodes.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/generators1T8.js, js/complementsLycee.js : ne pas modifier.
 window.MathsPremiereVoiesGenerators = Object.assign(window.MathsPremiereVoiesGenerators || {}, {
 _pct(x, d = 2) { return `${this.dec(x, d)}\\,\\%`; },
 _1T3_sub(a, b, c, k) {
@@ -295,7 +295,7 @@ gen_1T3(tier) {
       const S = n * (u1 + un) / 2;
       return this._xa([String(S), VAL], T, 4, 'Somme de termes d\'une suite arithmétique',
         'Calculer une somme de termes consécutifs',
-        `Pour économiser, Léa dépose $${u1}$ € le premier mois sur un compte, puis chaque mois $${r}$ € de plus que le mois précédent. On note $u_1$, $u_2$, … les dépôts mensuels. Quel montant total, en euros, aura-t-elle déposé au bout de $${n}$ mois ?`,
+        `**Pour aller plus loin** (non exigible).\n\nPour économiser, Léa dépose $${u1}$ € le premier mois sur un compte, puis chaque mois $${r}$ € de plus que le mois précédent. On note $u_1$, $u_2$, … les dépôts mensuels. Quel montant total, en euros, aura-t-elle déposé au bout de $${n}$ mois ?`,
         `$${I(S)}$`,
         [`$${I(un)}$`, `$${I(n * u1)}$`, `$${I(S - un)}$`],
         'Les dépôts forment une suite arithmétique : écris-les mois par mois, puis additionne-les (un tableur ou une boucle Python avec un accumulateur fait ce calcul).',
@@ -309,7 +309,7 @@ gen_1T3(tier) {
     const S = u0 * (q ** n - 1) / (q - 1);
     return this._xa([String(S), VAL], T, 4, 'Somme de termes d\'une suite géométrique',
       'Calculer une somme de termes consécutifs',
-      `Dans un jeu, on gagne $${u0}$ point${u0 > 1 ? 's' : ''} au premier niveau, puis à chaque niveau ${q === 2 ? 'le double' : 'le triple'} des points du niveau précédent. On note $u_0 = ${u0}$, $u_1$, … les points gagnés à chaque niveau. Quel est le total des points après les $${n}$ premiers niveaux, c'est-à-dire $u_0 + u_1 + \\dots + u_{${n - 1}}$ ?`,
+      `**Pour aller plus loin** (non exigible).\n\nDans un jeu, on gagne $${u0}$ point${u0 > 1 ? 's' : ''} au premier niveau, puis à chaque niveau ${q === 2 ? 'le double' : 'le triple'} des points du niveau précédent. On note $u_0 = ${u0}$, $u_1$, … les points gagnés à chaque niveau. Quel est le total des points après les $${n}$ premiers niveaux, c'est-à-dire $u_0 + u_1 + \\dots + u_{${n - 1}}$ ?`,
       `$${I(S)}$`,
       [`$${I(u0 * q ** (n - 1))}$`, `$${I(u0 * q ** n)}$`, `$${I(S - u0 * q ** (n - 1))}$`],
       'Les points forment une suite géométrique : écris tous les termes, puis additionne-les (un tableur ou une boucle Python avec un accumulateur fait ce calcul).',

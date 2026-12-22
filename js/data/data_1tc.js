@@ -35,6 +35,10 @@ window.MATHS_COURSES_1TC = {
       {
         "title": "5. Évolution réciproque",
         "content": "L'évolution **réciproque** d'une évolution de coefficient $CM$ (celle qui ramène à la valeur initiale) a pour coefficient $\\frac{1}{CM}$.\n• Après une hausse de $25\\,\\%$ ($CM = 1{,}25$), il faut une baisse de coefficient $\\frac{1}{1{,}25} = 0{,}8$, soit $-20\\,\\%$.\n• Après une baisse de $50\\,\\%$ ($CM = 0{,}5$), il faut doubler : $\\frac{1}{0{,}5} = 2$, soit $+100\\,\\%$."
+      },
+      {
+        "title": "6. Automatismes : lire, estimer, isoler",
+        "content": "• **Ordre de grandeur** : on arrondit chaque nombre avant de calculer. $11\\,980 \\div 19{,}9 \\approx 12\\,000 \\div 20 = 600$.\n• **Lecture graphique** : l'image de $a$ est l'ordonnée du point de la courbe d'abscisse $a$ ; les solutions de $f(x) = k$ sont les abscisses des points de la courbe d'ordonnée $k$.\n• **Diagramme en boîte** : la boîte va du premier quartile $Q_1$ au troisième quartile $Q_3$, le trait intérieur marque la médiane, et les extrémités des moustaches marquent ici le minimum et le maximum.\n• **Équation d'une droite** passant par $A$ et $B$ (avec $x_A \\neq x_B$) : $y = mx + p$ avec $m = \\frac{y_B - y_A}{x_B - x_A}$ et $p = y_A - m x_A$. Pour $A(1 ; 5)$ et $B(3 ; 9)$ : $m = \\frac{4}{2} = 2$ et $p = 5 - 2 \\times 1 = 3$, donc $y = 2x + 3$.\n• **Isoler une variable** : on fait la même opération dans les deux membres. De $U = R \\times I$, avec $R \\neq 0$, on tire $I = \\frac{U}{R}$."
       }
     ],
     "methods": [
@@ -146,6 +150,10 @@ window.MATHS_COURSES_1TC = {
       {
         "title": "5. Interpolation, extrapolation et pertinence",
         "content": "• **Interpolation** : estimation pour une valeur de $x$ située dans la plage des données.\n• **Extrapolation** : prévision hors de cette plage ; elle suppose que la tendance se maintient et doit être interprétée avec prudence (une droite décroissante finit par donner des valeurs négatives).\n• Pour juger un modèle, on compare prévision et observation, par exemple avec l'écart relatif $\\frac{y_{\\text{modèle}} - y_{\\text{observé}}}{y_{\\text{observé}}}$.\n• Une corrélation entre deux variables ne prouve pas que l'une est la cause de l'autre."
+      },
+      {
+        "title": "6. Ajuster au jugé : la droite de Mayer",
+        "content": "Quand la droite n'est pas donnée par un tableur, on peut la tracer **au jugé** : au plus près des points, avec à peu près autant de points au-dessus qu'au-dessous. Aucune théorie n'est exigible : l'énoncé rappelle toujours la marche à suivre.\n• **Droite de Mayer** : on range les points par abscisses croissantes, on partage le nuage en deux moitiés (deux **demi-nuages**) et l'on calcule le point moyen de chacune, $G_1$ et $G_2$. La droite de Mayer est la droite $(G_1G_2)$.\n• Son coefficient directeur est $a = \\frac{y_{G_2} - y_{G_1}}{x_{G_2} - x_{G_1}}$ ; on trouve ensuite $b$ en écrivant que la droite passe par $G_1$.\n• Si les deux moitiés ont le même nombre de points, cette droite passe aussi par le point moyen $G$ de tout le nuage, qui est le milieu de $[G_1G_2]$."
       }
     ],
     "methods": [
@@ -175,6 +183,16 @@ window.MATHS_COURSES_1TC = {
           "**Étape 2 (Rang)** : 2026 correspond au rang $x = 6$.",
           "**Étape 3 (Calcul)** : $y = 2{,}5 \\times 6 + 40 = 55$.",
           "**Conclusion** : le modèle prévoit $55$ en 2026 ; c'est une extrapolation si les données s'arrêtent avant 2026."
+        ]
+      },
+      {
+        "title": "Méthode : Déterminer la droite de Mayer",
+        "example": "Un nuage est formé des points $(1 ; 4)$, $(2 ; 7)$, $(3 ; 7)$, $(4 ; 10)$, $(5 ; 13)$ et $(6 ; 13)$. Déterminer l'équation de la droite de Mayer, puis estimer $y$ pour $x = 8$.",
+        "steps": [
+          "**Étape 1 (Premier demi-nuage)** : pour les trois premiers points, $\\bar{x} = \\frac{1 + 2 + 3}{3} = 2$ et $\\bar{y} = \\frac{4 + 7 + 7}{3} = 6$, donc $G_1(2 ; 6)$.",
+          "**Étape 2 (Second demi-nuage)** : pour les trois derniers, $\\bar{x} = \\frac{4 + 5 + 6}{3} = 5$ et $\\bar{y} = \\frac{10 + 13 + 13}{3} = 12$, donc $G_2(5 ; 12)$.",
+          "**Étape 3 (Équation)** : $a = \\frac{12 - 6}{5 - 2} = 2$, puis $6 = 2 \\times 2 + b$ donne $b = 2$. La droite a pour équation $y = 2x + 2$.",
+          "**Conclusion** : pour $x = 8$, on estime $y = 2 \\times 8 + 2 = 18$ ; c'est une extrapolation, car les données s'arrêtent à $x = 6$."
         ]
       }
     ],
@@ -244,7 +262,7 @@ window.MATHS_COURSES_1TC = {
       },
       {
         "title": "2. Arbre pondéré et probabilités totales",
-        "content": "• Sur un arbre pondéré, la somme des probabilités des branches issues d'un même nœud vaut $1$ ; les branches du second niveau portent des probabilités conditionnelles.\n• La probabilité d'un chemin est le **produit** des probabilités de ses branches : $P(A \\cap B) = P(A) \\times P_A(B)$.\n• **Probabilités totales** : $P(B) = P(A \\cap B) + P(\\overline{A} \\cap B) = P(A) P_A(B) + P(\\overline{A}) P_{\\overline{A}}(B)$.\n• **Retourner l'arbre** : $P_B(A) = \\frac{P(A \\cap B)}{P(B)}$, où $P(B)$ s'obtient par les probabilités totales."
+        "content": "• Sur un arbre pondéré, la somme des probabilités des branches issues d'un même nœud vaut $1$ ; les branches du second niveau portent des probabilités conditionnelles.\n• La probabilité d'un chemin est le **produit** des probabilités de ses branches : $P(A \\cap B) = P(A) \\times P_A(B)$.\n• **Probabilités totales** : $P(B) = P(A \\cap B) + P(\\overline{A} \\cap B) = P(A) P_A(B) + P(\\overline{A}) P_{\\overline{A}}(B)$. Le nom de cette formule n'est pas à retenir : il suffit d'additionner, sur l'arbre, les chemins qui mènent à $B$.\n• **Retourner l'arbre** : $P_B(A) = \\frac{P(A \\cap B)}{P(B)}$, où $P(B)$ s'obtient par les probabilités totales."
       },
       {
         "title": "3. Indépendance",
@@ -257,6 +275,10 @@ window.MATHS_COURSES_1TC = {
       {
         "title": "5. Tests de dépistage",
         "content": "Pour un test, on note $M$ « être malade » et $T$ « le test est positif ».\n• **Sensibilité** : $P_M(T)$ ; **spécificité** : $P_{\\overline{M}}(\\overline{T})$.\n• **Faux positif** : test positif chez une personne non malade ; **faux négatif** : test négatif chez une personne malade.\n• La probabilité d'être malade sachant que le test est positif, $P_T(M)$, se calcule en retournant l'arbre ; lorsque la maladie est rare, elle peut être faible même pour un très bon test. Raisonner sur une population fictive de $10\\,000$ personnes aide à le voir."
+      },
+      {
+        "title": "6. Simulation, fluctuation et loi des grands nombres",
+        "content": "On répète (ou l'on simule) $n$ fois la même expérience aléatoire. La **fréquence observée** d'un événement est $f = \\frac{\\text{nombre de réalisations}}{n}$. Aucune théorie n'est exigible : on observe et on interprète.\n• D'une série d'essais à l'autre, la fréquence observée change : c'est la **fluctuation d'échantillonnage**. Elle est en général plus faible quand $n$ est grand.\n• **Loi des grands nombres** (version vulgarisée) : lorsque $n$ est grand, sauf exception, la fréquence observée est proche de la probabilité de l'événement. Une simulation avec beaucoup d'essais permet donc d'**estimer** une probabilité.\n• Cette loi ne dit rien du prochain essai : après cinq « pile » de suite, une pièce équilibrée donne encore « pile » avec la probabilité $0{,}5$."
       }
     ],
     "methods": [
@@ -285,6 +307,15 @@ window.MATHS_COURSES_1TC = {
           "**Étape 1 (Chemins)** : les chemins favorables sont $SS\\overline{S}$, $S\\overline{S}S$ et $\\overline{S}SS$, soit $3$ chemins.",
           "**Étape 2 (Probabilité d'un chemin)** : $0{,}8 \\times 0{,}8 \\times 0{,}2 = 0{,}128$.",
           "**Conclusion** : $P = 3 \\times 0{,}128 = 0{,}384$."
+        ]
+      },
+      {
+        "title": "Méthode : Estimer une probabilité à partir de simulations",
+        "example": "On simule l'ouverture de paquets de cartes dont certains contiennent une carte rare. Sur $100$ paquets simulés, $27$ ont une carte rare ; sur $10\\,000$ paquets simulés, il y en a $2\\,013$. Estimer la probabilité d'obtenir une carte rare.",
+        "steps": [
+          "**Étape 1 (Fréquences)** : $\\frac{27}{100} = 0{,}27$ et $\\frac{2\\,013}{10\\,000} = 0{,}2013$.",
+          "**Étape 2 (Choix de la simulation)** : les deux fréquences diffèrent à cause de la fluctuation. On se fie à la simulation qui compte le plus d'essais, ici $10\\,000$.",
+          "**Conclusion** : la probabilité est voisine de $0{,}2$. C'est une estimation : une nouvelle simulation donnerait une fréquence un peu différente."
         ]
       }
     ],

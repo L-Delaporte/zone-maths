@@ -148,6 +148,7 @@ Aux exercices de chaque générateur s'ajoutent des formes choisies pour leur ef
 | « Trouver l'erreur », « Corriger l'erreur » (paliers 2 et 3, `ERROR_RATE`) | `js/erreursCollege.js`, `js/erreursLycee.js` : une méthode `erreur_<chapitre>(palier)` par chapitre, qui décrit un travail d'élève et sa ligne fausse | `test_erreurs.js` recalcule la première ligne fausse, le résultat juste et le travail corrigé |
 | Lecture d'un schéma (paliers 1 à 3, `SCHEMA_RATE`) : bandes, aires, roues, arbres d'effectifs, cube | `js/schemas.js` : `schema_<chapitre>(palier)` | `test_schemas.js` recalcule la réponse d'après l'`aria-label` de la figure |
 | « Comparer deux méthodes » (paliers 1 à 3) et « Remettre dans l'ordre » une démonstration, une rédaction ou un programme (paliers 2 et 3), `METHODE_RATE` | `js/methodes.js` : `methode_<chapitre>(palier)` | `test_methodes.js` recalcule la valeur cachée d'après l'énoncé, retrouve l'ordre et exécute les programmes |
+| Points du programme absents des générateurs du chapitre (`COMPLEMENT_RATE`, tous paliers) : division euclidienne, motifs, fréquences, grandeurs composées, etc. | `js/complementsCollege.js`, `js/complementsLycee.js` : `complement_<chapitre>(palier)`, ou `null` si le palier n'est pas prévu | `test_complements_college.js`, `test_complements_lycee.js` recalculent chaque réponse d'après l'énoncé |
 | « Voir un exemple résolu » (compte comme un indice), « Refaire un exercice du même type » | `drawTwin` : même titre, même palier, autre énoncé | `test_mix.js` |
 | « Séance mélangée » (`?mode=melange`) : dix questions de plusieurs chapitres, sans dire lesquels | `js/mixUi.js` (`MathsMixRules`, `MathsMixUi`), `data.mix` | `test_mix.js` |
 
@@ -179,7 +180,9 @@ Les identifiants de chapitre figurent dans les liens, les QR codes imprimés et 
 | 3e | `3eme` | historiques : `N1`, `N2bis`, `G0`, `Org1`, `Algo`… ; nouveaux : `3N1`… | `courses`, `exercises`, `worksheets`, `brevet_problems`, `ds_bank_3eme` | `3e` |
 | Seconde | `2nde` | `2N1`, `2A1`… | `data_2nde`, `flashcards_2nde`, `ds_bank_2nde` | `seconde` |
 | Première | `1ere` | `1A1`, `1G1`… | `data_1ere`, `flashcards_1ere`, `ds_bank_1ere` | `premiere` |
-| Terminale | `tale` | `TA1`, `TG1`… | `data_terminale`, `flashcards_tale`, `ds_bank_tale` | `terminale` |
+| Première, maths hors spécialité | `1tc` | `1TC1`… | `data_1tc`, `ds_bank_1tc` | `premiere-tronc-commun` |
+| Première technologique | `1techno` | `1T1`… ; `1T8` : série STD2A | `data_1techno`, `ds_bank_1techno`, `data_1T8` | `premiere-technologique` |
+| Terminale | `tale` | `TA1`, `TG1`… ; `TX` : maths expertes ; `TC` : maths complémentaires | `data_terminale`, `flashcards_tale`, `ds_bank_tale`, `data_complementaires` | `terminale` |
 | Licence 1 à 3 | `L1`, `L2`, `L3` | `L1-LOG`, `L2-DET`… | `data_l1`, `ds_bank_l1`, `data_proofs`… | `l1`, `l2`, `l3` |
 | CAPES | `capes` | `capes-01`, `capes-oral2`, `capes-oral2-cas` | `data_capes`, `ds_bank_capes`, `data_proofs` | `capes` |
 | Agrégation | `agreg` | `agreg-01`… | `chapters_agreg`, `data_agreg_01` à `_27`, `agreg_lecons` | `agregation` |

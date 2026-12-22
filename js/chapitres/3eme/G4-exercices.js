@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js, js/complementsCollege.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generateG4(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
@@ -315,6 +315,45 @@ erreur_G4() {
         demande: 'Le volume exact s\'écrit $k\\pi$ cm³. Combien vaut $k$ ?', reponse: k, cible: `4*${r}^3/3`,
         indice: 'Que veut dire l\'exposant $3$ ?', indice2: 'Calcule le cube du rayon avant de multiplier par $\\frac{4}{3}$.'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const dec = (x) => G.formatDecimal(x);
+const txt = (x) => G.formatDecimal(x, { text: true });
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+complement_G4(tier) {
+      const mat = pick([['en acier', 7.8], ['en aluminium', 2.7], ['en cuivre', 8.9], ['en or', 19.3], ['en verre', 2.5], ['en chêne', 0.7]]), V = 10 * rnd(1, 20), m = Math.round(mat[1] * V * 10) / 10;
+      if (tier === 1) {
+        return exo({
+          title: 'Masse volumique : calculer une masse', skill: 'Utiliser une masse volumique', statement: `Un objet plein ${mat[0]} a un volume de $${V}$ cm³. La masse volumique du matériau est $${dec(mat[1])}$ g/cm³. Quelle est la masse de l'objet, en grammes ?`, answer: txt(m),
+          hint1: `Que signifie « $${dec(mat[1])}$ g/cm³ » pour $1$ cm³ de matière ?`, hint2: 'La masse est proportionnelle au volume.', solution: `$1$ cm³ pèse $${dec(mat[1])}$ g, donc $${V}$ cm³ pèsent $${V} \\times ${dec(mat[1])} = ${dec(m)}$ g.`
+        });
+      }
+      if (tier === 2) {
+        return exo({
+          title: 'Masse volumique : retrouver un volume', skill: 'Utiliser une masse volumique', statement: `Un objet plein ${mat[0]} pèse $${dec(m)}$ g. La masse volumique du matériau est $${dec(mat[1])}$ g/cm³. Quel est son volume, en cm³ ?`, answer: String(V),
+          hint1: 'Le volume et la masse sont proportionnels.', hint2: `Combien de fois $${dec(mat[1])}$ g y a-t-il dans $${dec(m)}$ g ?`, solution: `$${dec(m)} \\div ${dec(mat[1])} = ${V}$ : le volume est $${V}$ cm³.`
+        });
+      }
+      const r = rnd(2, 9), vol = 4 / 3 * Math.PI * r ** 3, masse = Math.round(vol * mat[1]);
+      if (tier === 3) {
+        return exo({
+          title: 'Masse d\'une boule', skill: 'Utiliser une masse volumique', statement: `Une boule pleine ${mat[0]} a pour rayon $${r}$ cm. La masse volumique du matériau est $${dec(mat[1])}$ g/cm³. Quelle est sa masse, arrondie au gramme ?`, answer: String(masse),
+          hint1: 'Calcule d\'abord le volume de la boule, sans l\'arrondir.', hint2: 'Le volume d\'une boule de rayon $r$ est $\\dfrac{4}{3}\\pi r^3$.', solution: `Volume : $\\dfrac{4}{3} \\times \\pi \\times ${r}^3$ cm³, soit environ $${dec(Math.round(vol * 100) / 100)}$ cm³.\n\nMasse : on multiplie la valeur exacte du volume par $${dec(mat[1])}$ et on obtient environ $${masse}$ g.`
+        });
+      }
+      const k = pick([2, 3]);
+      return exo({
+        title: 'Défi : masses de deux boules du même matériau', skill: 'Raisonner sur une masse volumique', statement: `Une boule pleine pèse $${10 * r}$ g. Une seconde boule pleine, du même matériau, a un rayon $${k}$ fois plus grand. Combien pèse-t-elle, en grammes ?`, answer: String(10 * r * k ** 3),
+        hint1: 'Par combien le volume est-il multiplié quand le rayon est multiplié par ce nombre ?', hint2: 'À matériau égal, la masse est proportionnelle au volume.',
+        solution: `Le volume d'une boule est $\\dfrac{4}{3}\\pi r^3$. Si le rayon est multiplié par $${k}$, le volume est multiplié par $${k}^3 = ${k ** 3}$, et la masse aussi.\n\n$${10 * r} \\times ${k ** 3} = ${10 * r * k ** 3}$ g.`
+      });
     }
 });
 })();

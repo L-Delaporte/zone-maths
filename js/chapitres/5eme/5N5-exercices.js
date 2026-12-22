@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js, js/complementsCollege.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate5N5(tier = 1, mastery = 0) {
     return this._h5_run('5N5', tier, mastery);
@@ -987,6 +987,66 @@ erreur_5N5() {
         pourquoi: `$${a + c}x$ et $${a * b}$ ne sont pas de même nature : on ne peut pas les regrouper.`,
         correction: `Le calcul s'arrête à $${a + c}x + ${a * b}$.`,
         indice: 'Teste les lignes avec $x = 0$, puis avec $x = 1$.', indice2: 'On ne regroupe que des termes qui contiennent la même lettre, ou des nombres seuls.'
+      });
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const R = (v) => Math.round(v * 100) / 100;
+const INK = 'var(--text-main, #0f172a)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--danger, #dc2626)';
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="width:100%; max-width:${w}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, c = INK, size = 14) => `<text x="${R(x)}" y="${R(y)}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="${size}" font-weight="700" fill="${c}">${s}</text>`;
+const somme = (n) => String(n).split('').reduce((s, c) => s + +c, 0);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+complement_5N5(tier) {
+      const a = rnd(2, 6), b = rnd(1, 7), n = rnd(8, 30);
+      const motif = (k) => { const cells = []; for (let i = 0; i < k; i++) for (let j = 0; j < a; j++) cells.push([b + i, j]); return cells; };
+      const dessin = (() => {
+        let body = '', x0 = 10; const s = 13;
+        for (let k = 1; k <= 3; k++) {
+          for (let i = 0; i < b; i++) body += `<rect x="${x0 + i * s}" y="${20 + (a - 1) * s}" width="${s}" height="${s}" fill="${RED}" fill-opacity="0.35" stroke="${INK}" stroke-width="1"/>`;
+          motif(k).forEach(([i, j]) => { body += `<rect x="${x0 + i * s}" y="${20 + (a - 1 - j) * s}" width="${s}" height="${s}" fill="${BLUE}" fill-opacity="0.35" stroke="${INK}" stroke-width="1"/>`; });
+          body += T(x0 + (b + k) * s / 2, 20 + a * s + 18, `étape ${k}`, INK, 12); x0 += (b + k) * s + 34;
+        }
+        return svg(x0, 50 + a * s, `Motif évolutif. Étape 1 : ${a + b} carrés ; étape 2 : ${2 * a + b} carrés ; étape 3 : ${3 * a + b} carrés.`, body);
+      })();
+      const suite = `Chaque étape ajoute une colonne de $${a}$ carrés bleus ; les carrés rouges ne changent pas.`;
+      if (tier === 1) {
+        const e = pick([4, 5, 6, 7]);
+        return exo({
+          title: 'Motif évolutif : une étape plus loin', skill: 'Prolonger un motif',
+          statement: `${dessin}Le motif continue de la même façon. Combien de carrés y aura-t-il à l'étape $${e}$ ?`, answer: String(a * e + b),
+          hint1: 'Combien de carrés ajoute-t-on d\'une étape à la suivante ?', hint2: suite,
+          solution: `${suite}\n\nÀ l'étape $3$, il y a $${3 * a + b}$ carrés. On ajoute encore $${e - 3}$ fois $${a}$ carrés : $${3 * a + b} + ${e - 3} \\times ${a} = ${a * e + b}$.`
+        });
+      }
+      if (tier === 2) {
+        const f = pick([['le successeur du double de $n$', '2n + 1', `$2n$ est le double de $n$. Le successeur d'un entier est l'entier qui le suit : on ajoute $1$.`], ['le prédécesseur du triple de $n$', '3n - 1', `$3n$ est le triple de $n$. Le prédécesseur d'un entier est l'entier qui le précède : on retire $1$.`], ['la somme de $n$ et de son successeur', '2n + 1', `Le successeur de $n$ est $n + 1$ : la somme est $n + n + 1$.`], ['le double du successeur de $n$', '2n + 2', `Le successeur de $n$ est $n + 1$ : son double est $2(n + 1) = 2n + 2$.`], ['la somme de $n$ et de son prédécesseur', '2n - 1', `Le prédécesseur de $n$ est $n - 1$ : la somme est $n + n - 1$.`], ['le triple du successeur de $n$', '3n + 3', `Le successeur de $n$ est $n + 1$ : son triple est $3(n + 1) = 3n + 3$.`], ['le successeur du quadruple de $n$', '4n + 1', `$4n$ est le quadruple de $n$. Pour obtenir le successeur, on ajoute $1$.`], ['la somme de $n$, de son successeur et de $5$', '2n + 6', `Le successeur de $n$ est $n + 1$ : la somme est $n + n + 1 + 5$.`], ['le double du prédécesseur de $n$', '2n - 2', `Le prédécesseur de $n$ est $n - 1$ : son double est $2(n - 1) = 2n - 2$.`], ['le prédécesseur du double de $n$', '2n - 1', `$2n$ est le double de $n$. Pour obtenir le prédécesseur, on retire $1$.`], ['le triple du prédécesseur de $n$', '3n - 3', `Le prédécesseur de $n$ est $n - 1$ : son triple est $3(n - 1) = 3n - 3$.`], ['le successeur du triple de $n$', '3n + 1', `$3n$ est le triple de $n$. Pour obtenir le successeur, on ajoute $1$.`]]);
+        return exo({
+          title: 'Successeur, prédécesseur, double', skill: 'Produire une expression littérale', answerType: 'developpement', placeholder: 'Par exemple 5n + 4',
+          statement: `$n$ désigne un entier supérieur ou égal à $1$. Écrire, en fonction de $n$ et sous forme développée et réduite : ${f[0]}.`, answer: f[1],
+          hint1: 'Le successeur d\'un entier est celui qui vient juste après ; le prédécesseur, celui qui vient juste avant.', hint2: 'Essaie d\'abord avec un nombre, par exemple $n = 10$, puis remplace $10$ par $n$.',
+          solution: `${f[2]}\n\nL'expression est $${f[1]}$. Avec $n = 10$, on obtient $${f[1].replace(/(\d)n/, '$1 \\times 10')} = ${+f[1].split('n')[0] * 10 + +f[1].split('n')[1].replace(/ /g, '')}$.`
+        });
+      }
+      if (tier === 3) {
+        return exo({
+          title: 'Motif évolutif : écrire une formule', skill: 'Produire une expression littérale', answerType: 'developpement', placeholder: 'Par exemple 5n + 4',
+          statement: `${dessin}Le motif continue de la même façon. Écrire le nombre de carrés de l'étape $n$ en fonction de $n$.`, answer: `${a}n + ${b}`,
+          hint1: 'Quels carrés ne changent pas ? Combien en ajoute-t-on à chaque étape ?', hint2: `À l'étape $n$, il y a $n$ colonnes bleues de $${a}$ carrés.`,
+          solution: `${suite}\n\nÀ l'étape $n$, il y a $n$ colonnes de $${a}$ carrés bleus et $${b}$ ${b > 1 ? 'carrés rouges' : 'carré rouge'} : $${a}n + ${b}$ carrés.\n\nVérification à l'étape $3$ : $${a} \\times 3 + ${b} = ${3 * a + b}$.`
+        });
+      }
+      return exo({
+        title: 'Défi : retrouver l\'étape d\'un motif', skill: 'Utiliser une formule « à l\'envers »',
+        statement: `${dessin}Le motif continue de la même façon. À quelle étape y a-t-il exactement $${a * n + b}$ carrés ?`, answer: String(n),
+        hint1: 'Mets à part les carrés qui ne changent pas.', hint2: `Combien de colonnes de $${a}$ carrés peut-on former avec les carrés bleus ?`,
+        solution: `On retire les carrés rouges : $${a * n + b} - ${b} = ${a * n}$ carrés bleus, rangés en colonnes de $${a}$.\n\n$${a * n} \\div ${a} = ${n}$ : c'est l'étape $${n}$.`
       });
     }
 });

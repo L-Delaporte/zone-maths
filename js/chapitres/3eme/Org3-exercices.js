@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js, js/complementsCollege.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generateOrg3(tier = 1, mastery = 0) {
     return this._h3a_run('Org3', tier, mastery, {
@@ -540,7 +540,7 @@ _h3a_origOrg3(tier = 1, mastery = 0) {
           tier: 2,
           title: "Sens de variation d'une fonction affine",
           h2: `Ici, le nombre qui multiplie $x$ est $${this.formatDecimal(a)}$. Est-il positif ou négatif ?`,
-          statement: `On considère la fonction affine $f$ définie par $f(x) = ${expr}$.\nQuel est son sens de variation ?`,
+          statement: `**Pour aller plus loin** (étudié en Seconde).\n\nOn considère la fonction affine $f$ définie par $f(x) = ${expr}$.\nQuel est son sens de variation ?`,
           type: "mcq",
           options: [
             correct,
@@ -621,6 +621,57 @@ erreur_Org3() {
         demande: 'Combien vaut $b$ ?', reponse: b, cible: 'b',
         indice: 'Remplace $b$ par la valeur trouvée dans la première ligne.', indice2: 'Le contraire d\'ajouter est soustraire.'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const dec = (x) => G.formatDecimal(x);
+const txt = (x) => G.formatDecimal(x, { text: true });
+const R = (v) => Math.round(v * 100) / 100;
+const INK = 'var(--text-main, #0f172a)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--danger, #dc2626)';
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const L = (x1, y1, x2, y2, c = INK, w = 2) => `<line x1="${R(x1)}" y1="${R(y1)}" x2="${R(x2)}" y2="${R(y2)}" stroke="${c}" stroke-width="${w}"/>`;
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+complement_Org3(tier) {
+      if (tier === 1) {
+        const k = rnd(1, 30), versKm = Math.random() < 0.5, ms = 5 * rnd(1, 12), kmh = ms * 3.6;
+        return versKm ? exo({
+          title: 'Convertir une vitesse en km/h', skill: 'Convertir une grandeur composée', statement: `Un ${pick(['cycliste', 'train', 'guépard', 'scooter'])} avance à $${ms}$ m/s. Quelle est sa vitesse en km/h ?`.replace(/Un \S+/, ms > 30 ? 'Un train' : ms > 15 ? 'Un guépard' : 'Un cycliste'), answer: txt(kmh),
+          hint1: 'Combien de mètres parcourt-il en une heure ?', hint2: 'Une heure compte $3\\,600$ secondes ; un kilomètre, $1\\,000$ mètres.',
+          solution: `En $1$ h, soit $3\\,600$ s, il parcourt $${ms} \\times 3600 = ${ms * 3600}$ m, c'est-à-dire $${dec(kmh)}$ km. Sa vitesse est $${dec(kmh)}$ km/h.`
+        }) : exo({
+          title: 'Convertir une vitesse en m/s', skill: 'Convertir une grandeur composée', statement: `Une voiture roule à $${18 * (k % 7 + 1)}$ km/h. Quelle est sa vitesse en m/s ?`, answer: String(5 * (k % 7 + 1)),
+          hint1: 'Convertis les kilomètres en mètres et les heures en secondes.', hint2: 'En une heure, elle parcourt cette distance en $3\\,600$ secondes.',
+          solution: `En $3\\,600$ s, elle parcourt $${18 * (k % 7 + 1)}$ km, soit $${18000 * (k % 7 + 1)}$ m. $${18000 * (k % 7 + 1)} \\div 3600 = ${5 * (k % 7 + 1)}$ : sa vitesse est $${5 * (k % 7 + 1)}$ m/s.`
+        });
+      }
+      const v = pick([60, 80, 90, 100, 120]), min = pick([15, 30, 45, 75, 90, 105, 12, 20, 40].filter((t) => (v * t) % 6 === 0));
+      if (tier === 2) {
+        const dist = v * min / 60;
+        return exo({
+          title: 'Distance, durée et vitesse', skill: 'Utiliser une grandeur composée', statement: `Une voiture roule à la vitesse constante de $${v}$ km/h pendant $${min}$ minutes. Quelle distance parcourt-elle, en km ?`, answer: txt(dist),
+          hint1: 'La distance est proportionnelle à la durée.', hint2: 'Convertis la durée en heures, ou cherche la distance parcourue en une minute.',
+          solution: `En $60$ minutes, elle parcourt $${v}$ km. En $${min}$ minutes : $\\dfrac{${v} \\times ${min}}{60} = ${dec(dist)}$ km.\n\nLa fonction qui donne la distance en fonction de la durée est linéaire.`
+        });
+      }
+      if (tier === 3) {
+        const q = pick([6, 8, 9, 12, 15, 18, 20]), h = rnd(2, 9), V = q * 60 * h / 1000;
+        return exo({
+          title: 'Débit d\'un robinet', skill: 'Utiliser une grandeur composée', statement: `Un robinet a un débit de $${q}$ litres par minute. Quel volume d'eau s'écoule en $${h}$ heures, en m³ ?`, answer: txt(V),
+          hint1: 'Calcule d\'abord le volume en litres.', hint2: `$1$ m³ $= 1\\,000$ L et $${h}$ h $= ${60 * h}$ min.`,
+          solution: `$${h}$ h $= ${60 * h}$ min. Volume : $${q} \\times ${60 * h} = ${q * 60 * h}$ L. Comme $1$ m³ $= 1\\,000$ L, on obtient $${q * 60 * h} \\div 1000 = ${dec(V)}$ m³.`
+        });
+      }
+      const p = pick([[60, 30], [60, 20], [90, 45], [120, 60], [120, 40], [80, 20], [60, 40], [100, 25], [120, 80], [90, 60]]), D = pick([60, 120, 180, 240, 360].filter((x) => x % p[0] === 0 && x % p[1] === 0).concat(p[0] * p[1] / 10)), t = D / p[0] + D / p[1], moy = 2 * D / t;
+      return exo({
+        title: 'Défi : vitesse moyenne d\'un aller-retour', skill: 'Raisonner sur une grandeur composée', statement: `Un trajet de $${dec(D)}$ km est parcouru à $${p[0]}$ km/h à l'aller, puis à $${p[1]}$ km/h au retour. Quelle est la vitesse moyenne sur l'ensemble, en km/h ?`, answer: txt(moy),
+        hint1: 'La vitesse moyenne est la distance totale divisée par la durée totale : ce n\'est pas la moyenne des deux vitesses.', hint2: 'Calcule la durée de l\'aller, puis celle du retour.',
+        solution: `Aller : $${dec(D)} \\div ${p[0]} = ${dec(D / p[0])}$ h. Retour : $${dec(D)} \\div ${p[1]} = ${dec(D / p[1])}$ h. Durée totale : $${dec(t)}$ h pour $${dec(2 * D)}$ km.\n\nVitesse moyenne : $${dec(2 * D)} \\div ${dec(t)} = ${dec(moy)}$ km/h. Le trajet lent dure plus longtemps, donc il compte davantage.`
+      });
     }
 });
 })();

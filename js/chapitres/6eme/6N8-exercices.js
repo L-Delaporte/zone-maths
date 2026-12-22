@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js, js/erreursCollege.js, js/schemas.js, js/methodes.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js, js/erreursCollege.js, js/schemas.js, js/methodes.js, js/complementsCollege.js : ne pas modifier.
 (function () {
 'use strict';
 if (typeof window === 'undefined' || !window.MathsGenerators) return;
@@ -475,6 +475,34 @@ erreur_6N8() {
         demande: 'Quel est ce nombre $n$ ?', reponse: n, cible: 'n',
         indice: 'Essaie la réponse finale dans l\'énoncé : que trouves-tu ?', indice2: 'Remonte le programme en partant de la fin, avec les opérations inverses.'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+complement_6N8(tier) {
+      if (tier > 3) return null;
+      const u = rnd(1, 20), r = rnd(2, 9), n = tier === 1 ? rnd(4, 6) : rnd(8, 15);
+      if (tier < 3) {
+        return exo({
+          title: 'Suite de nombres au tableur', skill: 'Comprendre une formule recopiée',
+          statement: `Dans un tableur, la cellule **A1** contient $${u}$. Dans **A2**, on écrit la formule \`=A1+${r}\`, puis on la recopie vers le bas : chaque cellule ajoute $${r}$ à celle du dessus. Quel nombre s'affiche dans la cellule **A${n}** ?`, answer: String(u + (n - 1) * r),
+          hint1: 'Écris les premières valeurs : A1, A2, A3…', hint2: `Combien de fois ajoute-t-on $${r}$ pour passer de A1 à A${n} ?`,
+          solution: `De A1 à A${n}, on ajoute $${n - 1}$ fois $${r}$ : $${u} + ${n - 1} \\times ${r} = ${u} + ${(n - 1) * r} = ${u + (n - 1) * r}$.`
+        });
+      }
+      const k = pick([2, 3]), d = rnd(1, 6), t = [d, d * k, d * k * k, d * k ** 3];
+      return exo({
+        title: 'Retrouver la règle d\'une suite au tableur', skill: 'Trouver une régularité',
+        statement: `Dans un tableur, une formule a été recopiée vers le bas à partir de **A2**. On lit : A1 : $${t[0]}$ ; A2 : $${t[1]}$ ; A3 : $${t[2]}$ ; A4 : $${t[3]}$. Quel nombre s'affiche dans **A5** ?`, answer: String(d * k ** 4),
+        hint1: 'Compare chaque nombre au précédent : ajoute-t-on toujours la même quantité ?', hint2: 'Cherche par quel nombre on multiplie à chaque étape.',
+        solution: `$${t[1]} \\div ${t[0]} = ${k}$, $${t[2]} \\div ${t[1]} = ${k}$ et $${t[3]} \\div ${t[2]} = ${k}$ : chaque cellule est égale à $${k}$ fois celle du dessus.\n\nDans A5 : $${t[3]} \\times ${k} = ${d * k ** 4}$.`
+      });
     }
 });
 })();

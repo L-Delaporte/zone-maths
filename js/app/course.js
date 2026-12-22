@@ -162,7 +162,7 @@ Object.assign(window.MathsApp, {
         <div class="course-card course-objectives">
           <h3><span aria-hidden="true">🎯</span> Attendus de fin de cycle & Objectifs ${lvlLabel}</h3>
           <ul class="math-list">
-            ${course.objectives.map(o => `<li>${o}</li>`).join('')}
+            ${course.objectives.map(o => `<li>${window.MathsRenderer.inlineHtml(o)}</li>`).join('')}
           </ul>
         </div>
       `;
@@ -173,7 +173,7 @@ Object.assign(window.MathsApp, {
       course.keyPoints.forEach(kp => {
         html += `
           <div class="course-card">
-            <h3>${kp.title}${this.courseScopePill(kp.scope)}</h3>
+            <h3>${window.MathsRenderer.inlineHtml(kp.title)}${this.courseScopePill(kp.scope)}</h3>
             <div class="course-card-body">${window.MathsRenderer.markdownToHtml(kp.content)}</div>
           </div>
         `;
@@ -185,7 +185,7 @@ Object.assign(window.MathsApp, {
       course.methods.forEach(m => {
         html += `
           <div class="course-card course-method">
-            <h3><span aria-hidden="true">⚡</span> ${m.title}</h3>
+            <h3><span aria-hidden="true">⚡</span> ${window.MathsRenderer.inlineHtml(m.title)}</h3>
             <div class="method-example"><strong>Exemple :</strong> ${window.MathsRenderer.markdownToHtml(m.example)}</div>
             <div class="method-steps">
               ${m.steps.map(s => `<div class="method-step-item">${window.MathsRenderer.markdownToHtml(s)}</div>`).join('')}

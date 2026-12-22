@@ -15044,7 +15044,7 @@ window.MathsLyceeGenerators = {
       const ai2s = this.isDecimal(ai2) ? this.dec(ai2) : this.frac(2 * (AB * AB + AC * AC) - BC * BC, 4);
       return this.makeMcq('1G3', 4, 'Théorème de la médiane',
         "Utiliser $AB^2 + AC^2 = 2AI^2 + \\frac{BC^2}{2}$",
-        `Dans un triangle $ABC$, $AB = ${AB}$, $AC = ${AC}$ et $BC = ${BC}$. On note $I$ le milieu de $[BC]$. On rappelle le théorème de la médiane : $AB^2 + AC^2 = 2AI^2 + \\frac{BC^2}{2}$. Calculer $AI^2$.`,
+        `**Pour aller plus loin** (non exigible).\n\nDans un triangle $ABC$, $AB = ${AB}$, $AC = ${AC}$ et $BC = ${BC}$. On note $I$ le milieu de $[BC]$. On rappelle le théorème de la médiane : $AB^2 + AC^2 = 2AI^2 + \\frac{BC^2}{2}$. Calculer $AI^2$.`,
         `$AI^2 = ${ai2s}$`,
         [`$AI^2 = ${this.dec((AB * AB + AC * AC) / 2 + BC * BC / 4)}$`, `$AI^2 = ${this.dec(AB * AB + AC * AC - BC * BC / 2)}$`, `$AI^2 = ${this.dec((AB * AB + AC * AC - BC * BC) / 2)}$`, `$AI^2 = ${this.dec(ai2 + 1)}$`],
         "Isole $AI^2$ dans la formule rappelée : $2AI^2 = AB^2 + AC^2 - \\frac{BC^2}{2}$.",

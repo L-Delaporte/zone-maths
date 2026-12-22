@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js, js/erreursLycee.js, js/schemas.js, js/methodes.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/generators1T8.js, js/complementsLycee.js : ne pas modifier.
 window.MathsPremiereVoiesGenerators = Object.assign(window.MathsPremiereVoiesGenerators || {}, {
 _1T2_py(lines) { return '\n```python\n' + lines.join('\n') + '\n```\n'; },
 _1T2_c(s) { return '`' + s + '`'; },
@@ -395,6 +395,83 @@ erreur_1T2() {
         demande: 'Quel nombre le programme affiche-t-il ?', reponse: s, cible: `${d}+${L.join('+')}`,
         indice: 'Fais un tableau avec une ligne par tour et une colonne pour s.', indice2: 'La ligne « s = » placée avant la boucle n\'est exécutée qu\'une fois.'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const melange = (list) => G.shuffle(list);
+const R = (v) => Math.round(v * 100) / 100;
+const nb = (v) => { const x = G.roundNum(v, 8); return Number.isInteger(x) ? G.formatThousands(x) : G.formatDecimal(x); };
+const txt = (x) => G.formatDecimal(G.roundNum(x, 8), { text: true });
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const total = (t) => G.roundNum(t.reduce((s, v) => s + v, 0), 8);
+const suite = (n, f = (i) => i) => [...Array(n).keys()].map(f);
+const ligne = (list) => list.map((x) => `$${nb(x)}$`).join(' ; ');
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])() : null);
+const code = (lignes) => `\n\n\`\`\`python\n${lignes.join('\n')}\n\`\`\`\n\n`;
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--danger, #dc2626)';
+const T = (x, y, s, o = {}) => `<text x="${R(x)}" y="${R(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R(x1)}" y1="${R(y1)}" x2="${R(x2)}" y2="${R(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+complement_1T2(tier) {
+      const POP = '`L.pop(i)` supprime l\'élément d\'indice `i` de la liste `L`', INS = '`L.insert(i, x)` insère la valeur `x` à l\'indice `i` et décale les éléments suivants', liste = (t) => `[${t.join(', ')}]`;
+      const nombres = (n) => melange(suite(28, (i) => i + 2)).slice(0, n);
+      const modifier = () => {
+        const L0 = nombres(tier === 1 ? 5 : 6), L1 = [...L0], lignes = [`L = ${liste(L0)}`], etapes = [];
+        const pop = () => { const i = rnd(0, L1.length - 3), v = L1[i]; L1.splice(i, 1); lignes.push(`L.pop(${i})`); etapes.push(`\`L.pop(${i})\` supprime $${v}$, l'élément d'indice $${i}$ : \`L\` devient \`${liste(L1)}\`.`); return i; };
+        const inserer = () => { const i = rnd(0, L1.length - 2), v = rnd(31, 60); L1.splice(i, 0, v); lignes.push(`L.insert(${i}, ${v})`); etapes.push(`\`L.insert(${i}, ${v})\` place $${v}$ à l'indice $${i}$ : \`L\` devient \`${liste(L1)}\`.`); return i; };
+        const deux = tier === 2, quoi = deux ? 'deux' : pick(['pop', 'insert']);
+        const i = quoi === 'pop' ? pop() : quoi === 'insert' ? inserer() : (pop(), inserer()), j = rnd(i, L1.length - 1, quoi === 'pop' ? [] : [i]);
+        return exo({
+          title: 'Supprimer ou insérer un élément dans une liste', skill: 'Modifier une liste en Python',
+          statement: `En Python, ${quoi === 'pop' ? POP : quoi === 'insert' ? INS : `${POP} ; ${INS}`}.${code([...lignes, `print(L[${j}])`])}Quel nombre ce programme affiche-t-il ?`, answer: String(L1[j]),
+          hint1: 'Écris la liste après chaque instruction. Les indices commencent à $0$.', hint2: 'Une suppression ou une insertion change l\'indice des éléments placés après.',
+          solution: `${etapes.join('\n\n')}\n\nL'élément d'indice $${j}$ est alors $${L1[j]}$ : c'est le nombre affiché.`
+        });
+      };
+      const filtrer = () => {
+        const n = rnd(8, 10), s = rnd(8, 14); let L0; do { L0 = suite(n, () => rnd(2, 20)); } while (new Set(L0).size < 6 || L0.filter((x) => x >= s).length < 3 || L0.filter((x) => x >= s).length > n - 2);
+        const M = L0.filter((x) => x >= s), i = rnd(0, 1), v = rnd(2, 20), j = rnd(i + 1, M.length), M2 = [...M]; M2.splice(i, 0, v);
+        return exo({
+          title: 'Supprimer ou insérer un élément dans une liste', skill: 'Modifier une liste en Python',
+          statement: `En Python, ${INS}.${code([`L = ${liste(L0)}`, `L = [x for x in L if x >= ${s}]`, `L.insert(${i}, ${v})`, `print(L[${j}])`])}Quel nombre ce programme affiche-t-il ?`, answer: String(M2[j]),
+          hint1: `La deuxième ligne ne garde que les éléments supérieurs ou égaux à $${s}$ : les autres sont supprimés.`, hint2: 'Écris la liste après chaque ligne, puis compte les indices à partir de $0$.',
+          solution: `La deuxième ligne donne \`${liste(M)}\`.\n\nL'insertion de $${v}$ à l'indice $${i}$ donne \`${liste(M2)}\`.\n\nL'élément d'indice $${j}$ est $${M2[j]}$ : c'est le nombre affiché.`
+        });
+      };
+      const TAB = [['les élèves d\'un club selon leur classe (une ligne par classe : Seconde, puis Première)', 'leur activité (une colonne par activité : judo, danse, tennis)', ['de Seconde', 'de Première'], ['qui font du judo', 'qui font de la danse', 'qui font du tennis'], 'd\'élèves'], ['les ventes d\'un magasin selon le jour (une ligne par jour : samedi, puis dimanche)', 'le rayon (une colonne par rayon : livres, disques, jeux)', ['du samedi', 'du dimanche'], ['du rayon livres', 'du rayon disques', 'du rayon jeux'], 'de ventes']];
+      const tableau = () => {
+        const [a, b, l, c, n] = pick(TAB), M = suite(2, () => suite(3, () => rnd(4, 30))), parLigne = Math.random() < 0.5, i = rnd(0, 1), j = rnd(0, 2), t = parLigne ? M[i] : M.map((r) => r[j]);
+        return exo({
+          title: 'Compter dans un tableau croisé en Python', skill: 'Lire un tableau croisé représenté par une liste de listes',
+          statement: `Le tableau croisé \`T\` répartit ${a} et ${b}. L'écriture \`T[i][j]\` désigne la case de la ligne d'indice \`i\` et de la colonne d'indice \`j\`.${code([`T = [${M.map(liste).join(', ')}]`, 's = 0', ...(parLigne ? ['for j in range(3):', `    s = s + T[${i}][j]`] : ['for i in range(2):', `    s = s + T[i][${j}]`]), 'print(s)'])}Quel nombre ce programme affiche-t-il ?`, answer: String(total(t)),
+          hint1: 'Quel indice change dans la boucle : celui de la ligne ou celui de la colonne ?', hint2: 'Écris le tableau sur ton brouillon, une ligne sous l\'autre, et repère les cases parcourues.',
+          solution: `L'indice de ${parLigne ? `ligne reste égal à $${i}$` : `colonne reste égal à $${j}$`} : le programme additionne les cases de cette ${parLigne ? 'ligne' : 'colonne'}.\n\n$${t.join(' + ')} = ${total(t)}$ : c'est le nombre total ${n} ${parLigne ? l[i] : c[j]}.`
+        });
+      };
+      const deuxListes = () => {
+        const n = rnd(8, 10), [A, B, va, vb, qui] = pick([['classe', 'langue', ['2nde', '1re'], ['anglais', 'espagnol'], 'élèves'], ['age', 'moyen', ['jeune', 'adulte'], ['bus', 'vélo'], 'personnes'], ['taille', 'couleur', ['petit', 'grand'], ['noir', 'blanc'], 'sacs']]);
+        let a, b, u, v, c, d;
+        do { a = suite(n, () => pick(va)); b = suite(n, () => pick(vb)); u = pick(va); v = pick(vb); c = a.filter((x, i) => x === u && b[i] === v).length; d = a.filter((x) => x === u).length; } while (c < 1 || c === d || d < 4 || d === n || (tier === 4 && ![4, 5, 8].includes(d)));
+        const txtL = (t) => `[${t.map((x) => `"${x}"`).join(', ')}]`, rangs = a.map((x, i) => (x === u && b[i] === v ? i : -1)).filter((i) => i >= 0), rangsD = a.map((x, i) => (x === u ? i : -1)).filter((i) => i >= 0);
+        const intro = `Les listes \`${A}\` et \`${B}\` décrivent $${n}$ ${qui} : les éléments de même indice concernent ${qui === 'sacs' ? 'le même sac' : qui === 'élèves' ? 'le même élève' : 'la même personne'}.`, tete = [`${A} = ${txtL(a)}`, `${B} = ${txtL(b)}`];
+        if (tier === 4) return exo({
+          title: 'Compter dans un tableau croisé en Python', skill: 'Calculer une fréquence conditionnelle en Python', statement: `${intro}${code([...tete, 'c = 0', 'd = 0', `for i in range(${n}):`, `    if ${A}[i] == "${u}":`, '        d = d + 1', `        if ${B}[i] == "${v}":`, '            c = c + 1', 'print(c / d)'])}Quel nombre ce programme affiche-t-il ?\n\n*Donner un nombre décimal.*`, answer: txt(c / d),
+          hint1: 'Le programme a deux compteurs. Quelle condition fait augmenter chacun d\'eux ?', hint2: `Le compteur \`c\` n'augmente que si les deux conditions sont vraies, car le second test est à l'intérieur du premier.`,
+          solution: `Le compteur \`d\` compte les « ${u} » : indices ${ligne(rangsD)}, donc $d = ${d}$.\n\nParmi eux, le compteur \`c\` compte les « ${v} » : ${rangs.length > 1 ? 'indices' : 'indice'} ${ligne(rangs)}, donc $c = ${c}$.\n\nLe programme affiche $\\dfrac{${c}}{${d}} = ${nb(c / d)}$ : c'est la fréquence conditionnelle de « ${v} » parmi les « ${u} ».`
+        });
+        return exo({
+          title: 'Compter dans un tableau croisé en Python', skill: 'Compter les individus qui vérifient deux critères', statement: `${intro}${code([...tete, 'c = 0', `for i in range(${n}):`, `    if ${A}[i] == "${u}" and ${B}[i] == "${v}":`, '        c = c + 1', 'print(c)'])}Quel nombre ce programme affiche-t-il ?`, answer: String(c),
+          hint1: 'Le mot `and` signifie que les deux conditions doivent être vraies pour le même indice.', hint2: `Repère d'abord les indices où la première liste contient « ${u} », puis regarde la seconde liste.`,
+          solution: `Le compteur augmente quand les deux conditions sont vraies pour le même indice.\n\nC'est le cas pour ${rangs.length > 1 ? 'les indices' : 'l\'indice'} ${ligne(rangs)} : le programme affiche $${c}$. C'est la case « ${u} » et « ${v} » du tableau croisé.`
+        });
+      };
+      return tire(tier, { 1: [modifier], 2: [modifier, tableau], 3: [filtrer, deuxListes], 4: [deuxListes] });
     }
 });
 })();

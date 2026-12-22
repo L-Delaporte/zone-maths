@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures2nde.js, js/erreursLycee.js, js/schemas.js, js/methodes.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures2nde.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/complementsLycee.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 gen_2S1(tier) {
     const xq = this._lyX('2S1', tier, [2, 2, 2, 3][tier - 1]);
@@ -684,6 +684,126 @@ erreur_2S1() {
         demande: 'Combien vaut $Q_1$ ?', reponse: s[k - 1], cible: 'Q_1',
         indice: `Quel pourcentage de $${n}$ valeurs représentent les $${k - 1}$ premières ?`, indice2: 'Relis la définition : « au moins $25\\,\\%$ des valeurs ».'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const R = (v) => Math.round(v * 100) / 100;
+const nb = (v) => { const x = G.roundNum(v, 8); return Number.isInteger(x) ? G.formatThousands(x) : G.formatDecimal(x); };
+const txt = (x) => G.formatDecimal(G.roundNum(x, 8), { text: true });
+const sg = (x) => (x < 0 ? `- ${nb(-x)}` : `+ ${nb(x)}`);
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const total = (t) => G.roundNum(t.reduce((s, v) => s + v, 0), 8);
+const ligne = (list) => list.map((x) => `$${nb(x)}$`).join(' ; ');
+const somme = (t) => t.map((v, i) => (i ? sg(v) : nb(v))).join(' ');
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])() : null);
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--danger, #dc2626)';
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${R(w)} ${R(h)}" width="${R(w)}" height="${R(h)}" style="width:100%; max-width:${R(w)}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R(x)}" y="${R(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R(x1)}" y1="${R(y1)}" x2="${R(x2)}" y2="${R(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const rect = (x, y, w, h, fill, f) => `<rect x="${R(x)}" y="${R(y)}" width="${R(w)}" height="${R(h)}" fill="${fill}" fill-opacity="${f}" stroke="${INK}" stroke-width="1.4"/>`;
+const axeEffectifs = (max, pas, largeur) => {
+    const u = 22, bas = 20 + max / pas * u, Y = (v) => bas - v / pas * u;
+    let body = '';
+    for (let v = 0; v <= max; v += pas) body += L(40, Y(v), largeur, Y(v), { c: v ? SOFT : INK, w: v ? 0.7 : 1.8 }) + T(34, Y(v) + 4.5, String(v), { a: 'end', s: 12.5, w: 500 });
+    return { Y, bas, body: body + L(40, 12, 40, bas, { w: 1.8 }) };
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+complement_2S1(tier) {
+      const THEMES = [
+        { q: 'On a demandé à des élèves leur moyen de transport principal', v: ['Bus', 'Vélo', 'Marche', 'Voiture'], u: 'élèves', de: 'd\'élèves', qui: 'qui ont répondu' },
+        { q: 'On a demandé à des lycéens leur sport préféré', v: ['Football', 'Natation', 'Tennis', 'Danse'], u: 'lycéens', de: 'de lycéens', qui: 'qui ont répondu' },
+        { q: 'On a relevé le genre des films empruntés dans une médiathèque', v: ['Comédie', 'Policier', 'Animation', 'Aventure'], u: 'films', de: 'de films', qui: 'du genre' },
+        { q: 'On a relevé les desserts choisis dans un restaurant scolaire', v: ['Fruit', 'Yaourt', 'Gâteau', 'Glace'], u: 'desserts', de: 'de desserts', qui: 'de la catégorie' }
+      ];
+      const de = (t, i) => `${t.de} ${t.qui} « ${t.v[i]} »`, des = (t, i) => `des ${t.u} ${t.qui} « ${t.v[i]} »`;
+      const parts = () => { let p; do { p = [rnd(2, 9), rnd(2, 8), rnd(2, 7)]; p.push(20 - total(p)); } while (p[3] < 2 || p[3] > 9 || new Set(p).size < 4); return p.map((x) => 5 * x); };
+      const barres = (noms, val, pas, axe) => {
+        const w = 64 * noms.length + 56, A = axeEffectifs(Math.max(...val) + pas, pas, w - 6);
+        return svg(w, A.bas + (axe ? 40 : 24), `Diagramme en barres${axe ? `, en abscisse : ${axe.toLowerCase()}` : ''}. Axe des effectifs gradué de ${pas} en ${pas}. Effectifs : ${noms.map((n, i) => `${n} : ${val[i]}`).join(' ; ')}.`,
+          A.body + noms.map((n, i) => rect(56 + 64 * i, A.Y(val[i]), 38, A.bas - A.Y(val[i]), BLUE, 0.35) + T(75 + 64 * i, A.bas + 16, n, { s: 12.5 })).join('') + (axe ? T(w / 2 + 16, A.bas + 34, axe, { s: 12, w: 500 }) : ''));
+      };
+      const disque = (noms, deg, demi) => {
+        const r = 95, cx = 180, cy = 118, P = (t, k) => [cx + k * r * Math.sin(t * Math.PI / 180), cy - k * r * Math.cos(t * Math.PI / 180)];
+        let a = demi ? -90 : 0;
+        const body = noms.map((n, i) => {
+          const b = a + deg[i], [x1, y1] = P(a, 1), [x2, y2] = P(b, 1), [tx, ty] = P((a + b) / 2, 0.72), [nx, ny] = P((a + b) / 2, 1.1);
+          a = b;
+          return `<path d="M ${cx} ${cy} L ${R(x1)} ${R(y1)} A ${r} ${r} 0 0 1 ${R(x2)} ${R(y2)} Z" fill="${[BLUE, RED, SOFT, BLUE][i]}" fill-opacity="${[0.32, 0.24, 0.2, 0.08][i]}" stroke="${INK}" stroke-width="1.6"/>`
+            + T(tx, ty + 4, `${deg[i]}°`, { s: 12.5, w: 500 }) + T(nx, ny + 4, n, { s: 13, a: nx > cx + 12 ? 'start' : nx < cx - 12 ? 'end' : 'middle' });
+        }).join('');
+        return svg(360, demi ? 128 : 236, `Diagramme ${demi ? 'semi-circulaire' : 'circulaire'}. Angles des secteurs : ${noms.map((n, i) => `${n} : ${deg[i]}°`).join(' ; ')}.`, body);
+      };
+      const enBarres = (question) => {
+        const t = pick(THEMES), N = pick([20, 40, 100, 200]), p = parts(), val = p.map((x) => x * N / 100), i = rnd(0, 3);
+        const intro = `${t.q}. Voici les résultats :${barres(t.v, val, N / 20)}`;
+        if (question === 'total') return exo({
+          title: 'Lire un diagramme en barres', skill: 'Lire des effectifs sur un diagramme en barres', statement: `${intro}Quel est l'effectif total de cette série ?`, answer: String(N),
+          hint1: 'Repère d\'abord la graduation de l\'axe vertical : que vaut un intervalle entre deux lignes ?', hint2: 'L\'effectif total est la somme des hauteurs de toutes les barres.',
+          solution: `Une graduation vaut $${N / 20}$. On lit les effectifs : ${t.v.map((v, k) => `$${val[k]}$ (${v})`).join(' ; ')}.\n\nL'effectif total est $${val.join(' + ')} = ${N}$.`
+        });
+        return exo({
+          title: 'Fréquence lue sur un diagramme en barres', skill: 'Calculer une fréquence à partir d\'un diagramme en barres', statement: `${intro}Quelle est la fréquence ${des(t, i)}, en pourcentage ?`, answer: String(p[i]), acceptedAnswers: [`${p[i]} %`],
+          hint1: 'Une fréquence compare un effectif à l\'effectif total : lis toutes les barres.', hint2: 'Divise l\'effectif de la catégorie par l\'effectif total, puis écris le résultat en pourcentage.',
+          solution: `L'effectif total est $${val.join(' + ')} = ${N}$ et l'effectif de la catégorie « ${t.v[i]} » est $${val[i]}$.\n\nLa fréquence est $${fr(val[i], N)} = ${nb(p[i] / 100)}$, soit $${p[i]}\\,\\%$.`
+        });
+      };
+      const NUM = ['Nombre de frères et sœurs', 'Nombre de livres lus', 'Nombre de buts marqués', 'Nombre de sorties au cinéma'], VAL = ['0', '1', '2', '3', '4'];
+      const moyenne = () => {
+        const axe = pick(NUM), N = 20;
+        let e; do { e = [rnd(1, 7), rnd(2, 8), rnd(2, 8), rnd(1, 6)]; e.push(N - total(e)); } while (e[4] < 1 || e[4] > 6);
+        const S = total(e.map((v, i) => v * i));
+        return exo({
+          title: 'Moyenne lue sur un diagramme en barres', skill: 'Calculer une moyenne pondérée à partir d\'un graphique',
+          statement: `Le diagramme en barres ci-dessous représente une série statistique.${barres(VAL, e, 1, axe)}Calculer la moyenne de cette série.\n\n*Donner un nombre décimal.*`, answer: txt(S / N),
+          hint1: 'La hauteur d\'une barre est l\'effectif, c\'est-à-dire le nombre de fois où la valeur apparaît.', hint2: 'Multiplie chaque valeur par son effectif, additionne, puis divise par l\'effectif total.',
+          solution: `On multiplie chaque effectif par la valeur correspondante : $${e.map((v, i) => `${v} \\times ${i}`).join(' + ')} = ${S}$.\n\nL'effectif total est $${e.join(' + ')} = ${N}$. La moyenne est $${fr(S, N)} = ${nb(S / N)}$.`
+        });
+      };
+      const mediane = () => {
+        const axe = pick(NUM);
+        let e, N; do { e = VAL.map(() => rnd(1, 8)); N = total(e); } while (N % 2 === 0);
+        const r = (N + 1) / 2, cum = e.map((v, i) => total(e.slice(0, i + 1))), m = cum.findIndex((c) => c >= r);
+        return exo({
+          title: 'Médiane lue sur un diagramme en barres', skill: 'Déterminer une médiane à partir d\'un graphique',
+          statement: `Le diagramme en barres ci-dessous représente une série statistique.${barres(VAL, e, 1, axe)}Quelle est la médiane de cette série ?`, answer: String(m),
+          hint1: 'La médiane partage la série rangée en deux moitiés. Combien y a-t-il de valeurs en tout ?', hint2: 'Additionne les effectifs de gauche à droite jusqu\'à dépasser la moitié de l\'effectif total.',
+          solution: `L'effectif total est $${e.join(' + ')} = ${N}$, un nombre impair. La médiane est la valeur du milieu de la série rangée, c'est-à-dire celle de rang $${r}$.\n\nEffectifs cumulés croissants : ${ligne(cum)}. La valeur de rang $${r}$ est $${m}$ : c'est la médiane.`
+        });
+      };
+      const secteur = (demi) => {
+        const t = pick(THEMES), p = parts(), tour = demi ? 180 : 360, angles = p.map((x) => x * tour / 100), i = rnd(0, 3);
+        return exo({
+          title: demi ? 'Lire un diagramme semi-circulaire' : 'Lire un diagramme circulaire', skill: 'Passer d\'un angle à un pourcentage',
+          statement: `${t.q}. Voici les résultats :${disque(t.v, angles, demi)}Quel est le pourcentage ${de(t, i)} ?`, answer: String(p[i]), acceptedAnswers: [`${p[i]} %`],
+          hint1: `Les angles sont proportionnels aux effectifs. Quel angle représente $100\\,\\%$ dans ce diagramme ${demi ? 'semi-circulaire' : 'circulaire'} ?`, hint2: 'Divise l\'angle du secteur par l\'angle du diagramme entier.',
+          solution: `Le diagramme entier mesure $${tour}^\\circ$ et représente $100\\,\\%$. Le secteur « ${t.v[i]} » mesure $${angles[i]}^\\circ$.\n\n$${fr(angles[i], tour)} = ${nb(p[i] / 100)}$ : le pourcentage est $${p[i]}\\,\\%$.`
+        });
+      };
+      const effectif = () => {
+        const t = pick(THEMES), p = parts(), angles = p.map((x) => x * 18 / 5), N = 20 * rnd(2, 15), i = rnd(0, 3);
+        return exo({
+          title: 'Effectif lu sur un diagramme circulaire', skill: 'Passer d\'un angle à un effectif',
+          statement: `${t.q}. Il y a $${N}$ ${t.u} au total.${disque(t.v, angles)}Quel est le nombre ${de(t, i)} ?`, answer: String(p[i] * N / 100),
+          hint1: 'Les angles sont proportionnels aux effectifs : le disque entier représente l\'effectif total.', hint2: 'Quelle fraction du disque le secteur occupe-t-il ? Prends la même fraction de l\'effectif total.',
+          solution: `Le secteur « ${t.v[i]} » mesure $${angles[i]}^\\circ$ et le disque entier $360^\\circ$. Le secteur représente $${fr(angles[i], 360)} = ${nb(p[i] / 100)}$ de l'effectif total.\n\n$${nb(p[i] / 100)} \\times ${N} = ${p[i] * N / 100}$ : l'effectif cherché est $${p[i] * N / 100}$.`
+        });
+      };
+      const deuxSecteurs = () => {
+        const t = pick(THEMES), p = parts(), angles = p.map((x) => x * 18 / 5), N = 20 * rnd(2, 15), i = rnd(0, 3), j = rnd(0, 3, [i]), e = p.map((x) => x * N / 100);
+        return exo({
+          title: 'Effectif lu sur un diagramme circulaire', skill: 'Utiliser la proportionnalité entre angles et effectifs',
+          statement: `${t.q}. Voici les résultats :${disque(t.v, angles)}Le nombre ${de(t, i)} est $${e[i]}$. Quel est le nombre ${de(t, j)} ?`, answer: String(e[j]),
+          hint1: 'L\'effectif total n\'est pas donné, mais les angles sont proportionnels aux effectifs.', hint2: `Un angle de $${angles[i]}^\\circ$ correspond à $${e[i]}$ ${t.u}. Fais un tableau de proportionnalité.`,
+          solution: `Les effectifs sont proportionnels aux angles : $${angles[i]}^\\circ$ correspondent à $${e[i]}$ ${t.u}, et l'on cherche l'effectif qui correspond à $${angles[j]}^\\circ$.\n\n$${fr(`${e[i]} \\times ${angles[j]}`, angles[i])} = ${e[j]}$ : l'effectif cherché est $${e[j]}$.`
+        });
+      };
+      return tire(tier, { 1: [() => enBarres('total'), () => secteur(false)], 2: [() => enBarres('frequence'), effectif, () => secteur(true)], 3: [moyenne, mediane], 4: [deuxSecteurs] });
     }
 });
 })();

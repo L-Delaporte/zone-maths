@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js, js/erreursLycee.js, js/schemas.js, js/methodes.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/complementsLycee.js : ne pas modifier.
 window.MathsPremiereVoiesGenerators = Object.assign(window.MathsPremiereVoiesGenerators || {}, {
 _PC: 'Saisir le pourcentage sans le symbole % (par exemple 12,5).',
 _1TC2_TAB: [
@@ -499,6 +499,163 @@ erreur_1TC2() {
         demande: 'Quelle est la valeur de $x$ ?', reponse: x, cible: 'x',
         indice: 'Remplace $x$ par le résultat final dans l\'équation de la droite.', indice2: 'L\'opération inverse de l\'addition est la soustraction.'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const R = (v) => Math.round(v * 100) / 100;
+const nb = (v) => { const x = G.roundNum(v, 8); return Number.isInteger(x) ? G.formatThousands(x) : G.formatDecimal(x); };
+const txt = (x) => G.formatDecimal(G.roundNum(x, 8), { text: true });
+const ent = (x) => (x < 0 ? `(${nb(x)})` : nb(x));
+const sg = (x) => (x < 0 ? `- ${nb(-x)}` : `+ ${nb(x)}`);
+const ff = (n, d) => G.formatFraction(n, d);
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const qa = (n, d) => G.fracAnswer(n, d);
+const poly = (...c) => G.formatPoly(c);
+const total = (t) => G.roundNum(t.reduce((s, v) => s + v, 0), 8);
+const suite = (n, f = (i) => i) => [...Array(n).keys()].map(f);
+const somme = (t) => t.map((v, i) => (i ? sg(v) : nb(v))).join(' ');
+const IRR = '\n\n*Écrire une fraction irréductible, par exemple 3/4.*';
+const COUPLE = '\n\n*Écrire un couple, par exemple (3 ; -2).*';
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const qcm = (o) => Object.assign({ type: 'mcq', correctIndex: 0, answer: o.options[0] }, o);
+const tire = (tier, familles) => (familles[tier] ? pick(familles[tier])() : null);
+const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--danger, #dc2626)';
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${R(w)} ${R(h)}" width="${R(w)}" height="${R(h)}" style="width:100%; max-width:${R(w)}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R(x)}" y="${R(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R(x1)}" y1="${R(y1)}" x2="${R(x2)}" y2="${R(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const rect = (x, y, w, h, fill, f) => `<rect x="${R(x)}" y="${R(y)}" width="${R(w)}" height="${R(h)}" fill="${fill}" fill-opacity="${f}" stroke="${INK}" stroke-width="1.4"/>`;
+const dot = (x, y, r = 3.6, c = INK) => `<circle cx="${R(x)}" cy="${R(y)}" r="${r}" fill="${c}"/>`;
+const axeEffectifs = (max, pas, largeur) => {
+    const u = 22, bas = 20 + max / pas * u, Y = (v) => bas - v / pas * u;
+    let body = '';
+    for (let v = 0; v <= max; v += pas) body += L(40, Y(v), largeur, Y(v), { c: v ? SOFT : INK, w: v ? 0.7 : 1.8 }) + T(34, Y(v) + 4.5, String(v), { a: 'end', s: 12.5, w: 500 });
+    return { Y, bas, body: body + L(40, 12, 40, bas, { w: 1.8 }) };
+  };
+const repere = (xmin, xmax, ymin, ymax, u) => {
+    const X = (x) => 26 + (x - xmin) * u, Y = (y) => 14 + (ymax - y) * u;
+    let body = '';
+    for (let x = xmin; x <= xmax; x++) body += L(X(x), Y(ymin), X(x), Y(ymax), { c: SOFT, w: 0.5 });
+    for (let y = ymin; y <= ymax; y++) body += L(X(xmin), Y(y), X(xmax), Y(y), { c: SOFT, w: 0.5 });
+    body += L(X(xmin), Y(0), X(xmax), Y(0), { w: 1.6 }) + L(X(0), Y(ymin), X(0), Y(ymax), { w: 1.6 });
+    for (let x = xmin; x <= xmax; x++) if (x) body += T(X(x), Y(0) + 14, String(x), { s: 11, w: 500 });
+    for (let y = ymin; y <= ymax; y++) if (y) body += T(X(0) - 5, Y(y) + 4, String(y), { a: 'end', s: 11, w: 500 });
+    return { X, Y, body: body + T(X(0) - 6, Y(0) + 14, '0', { s: 11, w: 500 }), w: 44 + (xmax - xmin) * u, h: 32 + (ymax - ymin) * u };
+  };
+const MAYER = [
+    { x: 'le rang de l\'année', y: 'le nombre d\'adhérents d\'un club, en dizaines', a: [1.5, 2, 3], b: [12, 30] },
+    { x: 'le rang du jour', y: 'le nombre de glaces vendues, en dizaines', a: [2, 2.5, 3, 4], b: [5, 20] },
+    { x: 'le rang du mois', y: 'la production d\'un atelier, en tonnes', a: [1.5, 2, 2.5, 4], b: [15, 40] },
+    { x: 'le prix de vente d\'un article, en euros', y: 'la demande, en centaines d\'articles', a: [-1.5, -2, -3], b: [40, 60] },
+    { x: 'le rang du trimestre', y: 'le stock d\'un magasin, en centaines de pièces', a: [-1.5, -2, -2.5], b: [35, 60] }
+  ];
+const mayer = () => {
+    const c = pick(MAYER), m = pick([3, 4]), a = pick(c.a), b = rnd(...c.b), xs = suite(2 * m, (i) => i + 1);
+    const ecarts = () => pick(m === 3 ? [[1, -1, 0], [-1, 1, 0], [0, 1, -1], [1, 0, -1], [-1, 2, -1], [1, -2, 1]] : [[1, -1, 0, 0], [-1, 1, 1, -1], [1, 0, -2, 1], [0, 1, -1, 0], [1, -1, -1, 1], [-1, 2, 0, -1]]);
+    const e = [...ecarts(), ...ecarts()], ys = xs.map((x, i) => a * x + b + e[i]);
+    const moitie = (t, k) => t.slice(k * m, k * m + m), P = [0, 1].map((k) => [total(moitie(xs, k)) / m, total(moitie(ys, k)) / m]), mots = { 3: 'trois', 4: 'quatre' }[m];
+    const table = `\n\n| $x$ | ${xs.map((x) => `$${x}$`).join(' | ')} |\n|:---:|${':---:|'.repeat(2 * m)}\n| $y$ | ${ys.map((y) => `$${nb(y)}$`).join(' | ')} |\n\n`;
+    const calc = (k) => `$\\dfrac{${somme(moitie(xs, k))}}{${m}} = ${nb(P[k][0])}$ et $\\dfrac{${somme(moitie(ys, k))}}{${m}} = ${nb(P[k][1])}$, donc $G_${k + 1}(${nb(P[k][0])} ; ${nb(P[k][1])})$`;
+    return {
+      m, a, b, P, mots, calc,
+      intro: `On relève $x$, ${c.x}, et $y$, ${c.y} :${table}On partage le nuage en deux moitiés : les ${mots} premiers points, de point moyen $G_1$, et les ${mots} derniers, de point moyen $G_2$. La droite $(G_1G_2)$ est la **droite de Mayer**.`,
+      equation: `Premier demi-nuage : ${calc(0)}.\n\nSecond demi-nuage : ${calc(1)}.\n\nCoefficient directeur : $a = \\dfrac{${nb(P[1][1])} - ${ent(P[0][1])}}{${nb(P[1][0])} - ${ent(P[0][0])}} = ${nb(a)}$.\n\nLa droite passe par $G_1$ : $${nb(P[0][1])} = ${nb(a)} \\times ${ent(P[0][0])} + b$, donc $b = ${nb(b)}$.\n\nLa droite de Mayer a pour équation $y = ${poly(a, b)}$.`
+    };
+  };
+const mayerPoints = () => {
+    const d = mayer(), k = rnd(0, 1), quels = k ? 'derniers' : 'premiers';
+    return exo({
+      title: 'Droite de Mayer : point moyen d\'un demi-nuage', skill: 'Calculer les points moyens des deux moitiés d\'un nuage',
+      statement: `${d.intro}\n\nQuelles sont les coordonnées de $G_${k + 1}$ ?${COUPLE}`, answer: `(${txt(d.P[k][0])} ; ${txt(d.P[k][1])})`,
+      hint1: `Le point $G_${k + 1}$ se calcule avec les ${d.mots} ${quels} points seulement.`, hint2: 'L\'abscisse du point moyen est la moyenne des $x$, son ordonnée est la moyenne des $y$.',
+      solution: `On garde les ${d.mots} ${quels} points : ${d.calc(k)}.`
+    });
+  };
+const mayerEquation = () => {
+    const d = mayer();
+    return exo({
+      title: 'Équation de la droite de Mayer', skill: 'Déterminer la droite passant par les points moyens de deux demi-nuages', answerType: 'equationDroite',
+      statement: `${d.intro}\n\nDéterminer l'équation réduite de cette droite.\n\n*Écrire l'équation sous la forme y = ax + b.*`, answer: `y=${poly(d.a, d.b).replace('.', ',')}`,
+      hint1: 'Calcule d\'abord les coordonnées de $G_1$ et de $G_2$, une moitié du tableau à la fois.', hint2: 'Le coefficient directeur est la différence des ordonnées de $G_2$ et $G_1$, divisée par la différence de leurs abscisses.',
+      solution: d.equation
+    });
+  };
+const mayerEstimation = () => {
+    const d = mayer(), x = 2 * d.m + rnd(1, 4), y = d.a * x + d.b;
+    return exo({
+      title: 'Estimer une valeur avec la droite de Mayer', skill: 'Utiliser la droite de Mayer pour faire une prévision',
+      statement: `${d.intro}\n\nÀ l'aide de cette droite, estimer $y$ pour $x = ${x}$.`, answer: txt(y),
+      hint1: 'Il faut d\'abord l\'équation de la droite $(G_1G_2)$ : calcule les deux points moyens.', hint2: `Remplace ensuite $x$ par $${x}$ dans l'équation.`,
+      solution: `${d.equation}\n\nPour $x = ${x}$ : $${nb(d.a)} \\times ${x} ${sg(d.b)} = ${nb(y)}$. On estime donc $y$ à $${nb(y)}$. C'est une extrapolation : les données s'arrêtent à $x = ${2 * d.m}$.`
+    });
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+complement_1TC2(tier) {
+      const C = [
+        { pop: 'des élèves d\'un lycée selon leur niveau et leur régime', g: ['Seconde', 'Première', 'Terminale'], gd: ['d\'élèves de Seconde', 'd\'élèves de Première', 'd\'élèves de Terminale'], gq: ['les élèves de Seconde', 'les élèves de Première', 'les élèves de Terminale'], s: ['Externes', 'Demi-pensionnaires'], sd: ['d\'externes', 'de demi-pensionnaires'], sq: ['les externes', 'les demi-pensionnaires'] },
+        { pop: 'des voyages étudiés dans une enquête, selon le moyen de transport et le motif', g: ['Train', 'Avion', 'Voiture'], gd: ['de voyages en train', 'de voyages en avion', 'de voyages en voiture'], gq: ['les voyages en train', 'les voyages en avion', 'les voyages en voiture'], s: ['Loisirs', 'Travail'], sd: ['de voyages de loisirs', 'de voyages de travail'], sq: ['les voyages de loisirs', 'les voyages de travail'] },
+        { pop: 'des adhérents d\'une association selon leur activité et leur âge', g: ['Théâtre', 'Danse', 'Musique'], gd: ['d\'adhérents au théâtre', 'd\'adhérents à la danse', 'd\'adhérents à la musique'], gq: ['les adhérents au théâtre', 'les adhérents à la danse', 'les adhérents à la musique'], s: ['Mineurs', 'Majeurs'], sd: ['de mineurs', 'de majeurs'], sq: ['les mineurs', 'les majeurs'] }
+      ];
+      const croise = () => {
+        const c = pick(C), pas = pick([2, 5, 10]), E = c.g.map(() => { const n = pick([5, 10, 10]), k = n === 5 ? rnd(1, 4) : rnd(2, 8); return [k * pas, (n - k) * pas]; });
+        const A = axeEffectifs(Math.max(...E.flat()) + pas, pas, 332), y = A.bas + 44, body = A.body + c.g.map((g, i) => rect(56 + 94 * i, A.Y(E[i][0]), 34, A.bas - A.Y(E[i][0]), BLUE, 0.5) + rect(90 + 94 * i, A.Y(E[i][1]), 34, A.bas - A.Y(E[i][1]), RED, 0.15) + T(90 + 94 * i, A.bas + 16, g, { s: 12.5 })).join('')
+          + rect(50, y - 11, 14, 14, BLUE, 0.5) + T(70, y, c.s[0], { a: 'start', s: 12.5, w: 500 }) + rect(170, y - 11, 14, 14, RED, 0.15) + T(190, y, c.s[1], { a: 'start', s: 12.5, w: 500 });
+        return { c, E, intro: `Le diagramme ci-dessous donne la répartition ${c.pop}.${svg(340, y + 12, `Diagramme en barres croisant deux caractères. Axe des effectifs gradué de ${pas} en ${pas}. ${c.g.map((g, i) => `${g} : ${c.s[0]} ${E[i][0]}, ${c.s[1]} ${E[i][1]}`).join(' ; ')}.`, body)}` };
+      };
+      const lecture = () => {
+        const { c, E, intro } = croise(), parGroupe = Math.random() < 0.5, i = rnd(0, 2), j = rnd(0, 1), termes = parGroupe ? E[i] : E.map((e) => e[j]);
+        return exo({
+          title: 'Diagramme croisant deux caractères : lire un effectif', skill: 'Lire un diagramme croisant deux caractères', statement: `${intro}Combien y a-t-il ${parGroupe ? c.gd[i] : c.sd[j]} en tout ?`, answer: String(total(termes)),
+          hint1: 'La légende indique à quelle modalité correspond chacune des deux barres d\'un groupe.', hint2: parGroupe ? `Additionne les deux barres du groupe « ${c.g[i]} ».` : `Additionne les trois barres « ${c.s[j]} », une par groupe.`,
+          solution: `On lit ${parGroupe ? `les deux barres du groupe « ${c.g[i]} »` : `les trois barres « ${c.s[j]} »`} et l'on additionne : $${termes.join(' + ')} = ${total(termes)}$.`
+        });
+      };
+      const conditionnelle = () => {
+        const { c, E, intro } = croise(), i = rnd(0, 2), j = rnd(0, 1), n = total(E[i]), pc = 100 * E[i][j] / n;
+        return exo({
+          title: 'Diagramme croisant deux caractères : fréquence conditionnelle', skill: 'Calculer une fréquence conditionnelle à partir d\'un diagramme', statement: `${intro}Parmi ${c.gq[i]}, quel est le pourcentage ${c.sd[j]} ?`, answer: String(pc), acceptedAnswers: [`${pc} %`],
+          hint1: `« Parmi ${c.gq[i]} » désigne la population de référence : seules les deux barres de ce groupe comptent.`, hint2: 'Divise l\'effectif concerné par l\'effectif du groupe, puis écris le résultat en pourcentage.',
+          solution: `La population de référence a pour effectif $${E[i][0]} + ${E[i][1]} = ${n}$.\n\nDans ce groupe, la barre « ${c.s[j]} » donne $${E[i][j]}$.\n\n$${fr(E[i][j], n)} = ${nb(pc / 100)}$, soit $${pc}\\,\\%$.`
+        });
+      };
+      const inverse = () => {
+        const { c, E, intro } = croise(), i = rnd(0, 2), j = rnd(0, 1), t = E.map((e) => e[j]), n = total(t);
+        return exo({
+          title: 'Diagramme croisant deux caractères : fréquence conditionnelle', skill: 'Calculer une fréquence conditionnelle à partir d\'un diagramme', statement: `${intro}Parmi ${c.sq[j]}, quelle est la fréquence ${c.gd[i]} ?${IRR}`, answer: qa(E[i][j], n),
+          hint1: `La population de référence est formée par ${c.sq[j]}, pris dans les trois groupes.`, hint2: `Le dénominateur est la somme des trois barres « ${c.s[j]} ».`,
+          solution: `Les trois barres « ${c.s[j]} » donnent l'effectif de la population de référence : $${t.join(' + ')} = ${n}$.\n\nCelle du groupe « ${c.g[i]} » vaut $${E[i][j]}$. La fréquence est $${fr(E[i][j], n)}${G.gcd(E[i][j], n) > 1 ? ` = ${ff(E[i][j], n)}` : ''}$.`
+        });
+      };
+      const nuage = (a) => {
+        const xs = [1, 2, 3, 4, 5, 6, 7]; let b, ys, e;
+        do { b = a > 0 ? rnd(1, 3) : rnd(9, 11); ys = xs.map((x) => Math.round(a * x + b + pick([-0.8, 0, 0.8]))); e = ys.map((y, i) => y - a * xs[i] - b); } while (ys.some((y) => y < 0 || y > 12) || Math.abs(total(e)) > 1 || Math.abs(total(e.map((t, i) => t * (i - 3)))) > 3 || Math.min(...e) >= 0 || Math.max(...e) <= 0);
+        const P = repere(0, 8, 0, 12, 22);
+        return { xs, ys, b, P, points: xs.map((x, i) => dot(P.X(x), P.Y(ys[i]), 4, RED)).join(''), dits: xs.map((x, i) => `(${x} ; ${ys[i]})`).join(', ') };
+      };
+      const auJuge = () => {
+        const a = pick([1, 0.5, -0.5, -1]), S = (n, m, p) => total(n.xs.map((x, i) => (n.ys[i] - m * x - p) ** 2));
+        let n, autres;
+        do { n = nuage(a); const y4 = a * 4 + n.b; autres = [[a, n.b + (a > 0 ? 5 : -5)], [-a, y4 + 4 * a], [2 * a, a > 0 ? n.b + 1 : n.b]]; } while (autres.some(([m, p]) => S(n, m, p) < 4 * S(n, a, n.b) + 4));
+        return qcm({
+          title: 'Ajustement affine au jugé : choisir une droite', skill: 'Choisir au jugé une droite d\'ajustement', statement: `Voici un nuage de points :${svg(n.P.w, n.P.h, `Nuage de points dans un repère gradué de 1 en 1 : ${n.dits}.`, n.P.body + n.points)}Laquelle de ces droites passe au plus près des points du nuage ?`,
+          options: [[a, n.b], ...autres].map(([m, p]) => `$y = ${poly(m, p)}$`), hint1: 'Le nuage monte-t-il ou descend-il ? Le signe du coefficient directeur doit correspondre.', hint2: 'Pour chaque équation, calcule $y$ pour $x = 1$ et pour $x = 7$, puis compare avec les points du nuage.',
+          solution: `Le nuage ${a > 0 ? 'monte' : 'descend'} : le coefficient directeur doit être ${a > 0 ? 'positif' : 'négatif'}.\n\nLa droite d'équation $y = ${poly(a, n.b)}$ donne $${nb(a + n.b)}$ pour $x = 1$ et $${nb(7 * a + n.b)}$ pour $x = 7$ ; les points du nuage ont pour ordonnées $${n.ys[0]}$ et $${n.ys[6]}$. Elle passe entre les points, au plus près.\n\nLes autres droites s'en éloignent nettement à une extrémité au moins.`
+        });
+      };
+      const prevision = () => {
+        const a = pick([1, 0.5, -0.5]), n = nuage(a), xa = pick([0, 2]), xb = pick([4, 6]), f = (x) => a * x + n.b, x = pick(a > 0 ? [9, 10, 11, 12, 13, 14] : [9, 10, 11, 12]);
+        return exo({
+          title: 'Ajustement affine au jugé : prévoir une valeur', skill: 'Utiliser une droite tracée au jugé pour faire une prévision',
+          statement: `On a tracé au jugé une droite d'ajustement d'un nuage de points. Elle passe par $A(${xa} ; ${f(xa)})$ et $B(${xb} ; ${f(xb)})$ :${svg(n.P.w, n.P.h, `Nuage de points dans un repère gradué de 1 en 1 : ${n.dits}. Droite d'ajustement passant par A(${xa} ; ${f(xa)}) et B(${xb} ; ${f(xb)}).`, n.P.body + n.points + L(n.P.X(0), n.P.Y(f(0)), n.P.X(8), n.P.Y(f(8)), { c: BLUE, w: 2.4 }) + dot(n.P.X(xa), n.P.Y(f(xa)), 3.4) + dot(n.P.X(xb), n.P.Y(f(xb)), 3.4) + T(n.P.X(xa) + 9, n.P.Y(f(xa)) - 9, 'A') + T(n.P.X(xb) + 9, n.P.Y(f(xb)) - 9, 'B'))}À l'aide de cette droite, estimer $y$ pour $x = ${x}$.`, answer: txt(f(x)),
+          hint1: 'La valeur demandée est hors de la figure : il faut l\'équation de la droite $(AB)$.', hint2: 'Calcule le coefficient directeur avec les coordonnées de $A$ et de $B$, puis l\'ordonnée à l\'origine.',
+          solution: `Coefficient directeur : $\\dfrac{${f(xb)} - ${f(xa)}}{${xb} - ${xa}} = ${nb(a)}$.\n\n${xa ? `La droite passe par $A$ : $${f(xa)} = ${nb(a)} \\times ${xa} + b$, donc $b = ${n.b}$.` : `Le point $A$ est sur l'axe des ordonnées : l'ordonnée à l'origine est $${n.b}$.`} L'équation est $y = ${poly(a, n.b)}$.\n\nPour $x = ${x}$ : $${nb(a)} \\times ${x} + ${n.b} = ${nb(f(x))}$. C'est une extrapolation, à interpréter avec prudence.`
+        });
+      };
+      return tire(tier, { 1: [lecture, auJuge], 2: [conditionnelle, prevision, mayerPoints], 3: [inverse, mayerEquation], 4: [mayerEstimation] });
     }
 });
 })();
