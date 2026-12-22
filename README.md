@@ -35,7 +35,7 @@ Les fichiers de chaque niveau sont chargés à la demande par `js/dataLoader.js`
 
 ### Chargement par chapitre
 
-Ouvrir un chapitre ne télécharge que ce chapitre (15 à 70 Ko, 60 à 190 Ko au CRPE). `scripts/build_chapters.js` découpe les fichiers de `level-bundles` (générateurs et données), sans toucher aux sources, et écrit le bloc `<script id="chapter-packs">` d'`index.html`. Retour arrière : un niveau retiré de ce bloc est chargé en entier d'après `level-bundles`.
+Ouvrir un chapitre ne télécharge que ce chapitre (15 à 75 Ko, 60 à 190 Ko au CRPE). `scripts/build_chapters.js` découpe les fichiers de `level-bundles` (générateurs et données), sans toucher aux sources, et écrit le bloc `<script id="chapter-packs">` d'`index.html`. Retour arrière : un niveau retiré de ce bloc est chargé en entier d'après `level-bundles`.
 
 | Morceau | Contenu | Chargé |
 | --- | --- | --- |
