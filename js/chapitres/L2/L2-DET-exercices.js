@@ -242,4 +242,4 @@ _L2DET_cramer3() {
     );
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L2-DET"] = "a38f78";
+(window.MathsChapitres = window.MathsChapitres || {})["L2-DET"] = "7aed09";

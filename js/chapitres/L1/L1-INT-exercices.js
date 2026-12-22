@@ -272,4 +272,4 @@ _PSA_intAbs() {
       { instruction: 'Saisir la valeur exacte, sous forme de fraction irréductible si besoin.' });
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L1-INT"] = "b74c2e";
+(window.MathsChapitres = window.MathsChapitres || {})["L1-INT"] = "0e51bd";

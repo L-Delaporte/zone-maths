@@ -222,4 +222,4 @@ _L2SER_n2q() {
     );
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L2-SER"] = "a38f78";
+(window.MathsChapitres = window.MathsChapitres || {})["L2-SER"] = "7aed09";

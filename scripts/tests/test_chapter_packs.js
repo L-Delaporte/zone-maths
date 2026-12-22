@@ -122,7 +122,7 @@ for (const [level, pack] of Object.entries(packs)) {
 
 // --- Élève qui passe d'un niveau à l'autre : les morceaux se cumulent sans se gêner ---
 {
-  const tour = ['6D1', '2S2', 'sante-06', 'pass-11', '1A3', 'veto-13', 'veto-04', 'TA8', '1TC2', '1T5', 'L1-LOG', 'capes-12', 'crpe-07', '6D1', '2S1'];
+  const tour = ['6D1', '2S2', 'sante-06', 'pass-11', '1A3', 'veto-13', 'agreg-02', 'veto-04', 'TA8', '1TC2', '1T5', 'L1-LOG', 'capes-12', 'crpe-07', '6D1', '2S1'];
   const visited = newSite([...new Set(tour.flatMap(id => filesFor(id, PARTS)))]);
   for (const id of new Set(tour)) {
     const level = urlsOf.chapterLevel(id);

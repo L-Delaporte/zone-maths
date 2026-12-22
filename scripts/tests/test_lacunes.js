@@ -213,7 +213,7 @@ if (!errors.length) {
 // --------------------------------------------------------------------------- Classes, cycles et option
 if (!errors.length) {
   const top = (level) => Math.max(...L.pastSkills(level).map((s) => rank(s.level)));
-  [['crpe', '3eme'], ['1ere', '2nde'], ['1tc', '2nde'], ['1techno', '2nde'], ['tale', '1ere'], ['sante', 'tale'], ['pass', 'tale'], ['veto', 'tale'], ['L1', 'tale'], ['L2', 'L1'], ['L3', 'L2'], ['capes', 'L2']]
+  [['crpe', '3eme'], ['1ere', '2nde'], ['1tc', '2nde'], ['1techno', '2nde'], ['tale', '1ere'], ['sante', 'tale'], ['pass', 'tale'], ['veto', 'tale'], ['L1', 'tale'], ['L2', 'L1'], ['L3', 'L2'], ['capes', 'L2'], ['agreg', 'L2']]
     .forEach(([level, last]) => check(top(level) === rank(last), `${level} : doit revoir jusqu'à ${last}`));
   ['sante', 'pass', 'veto', 'tale'].forEach((level) => check(!L.domainsFor(level).includes('expertes'), `${level} : option proposée`));
   check(L.domainsFor('L1').includes('expertes'), 'L1 : option absente');

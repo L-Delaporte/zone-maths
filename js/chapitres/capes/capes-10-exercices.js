@@ -133,4 +133,4 @@ gen_capes_10(t) {
       { instruction: 'Saisir un nombre entier.' });
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["capes-10"] = "263852";
+(window.MathsChapitres = window.MathsChapitres || {})["capes-10"] = "faebec";

@@ -200,7 +200,7 @@ const CHAPTER_ID_RULES = {
   '2nde': /^2[A-Z]\d+$/, '1ere': /^1[A-Z]\d+$/, tale: /^T[A-Z]\d+$/,
   '1tc': /^1TC\d+$/, '1techno': /^1T\d+$/,
   L1: /^L1-[A-Z]+\d*$/, L2: /^L2-[A-Z]+\d*$/, L3: /^L3-[A-Z]+\d*$/,
-  capes: /^capes-(\d{2}|oral2(-cas)?)$/, crpe: /^crpe-\d{2}$/, sante: /^sante-\d{2}$/, pass: /^pass-\d{2}$/, veto: /^veto-\d{2}$/
+  capes: /^capes-(\d{2}|oral2(-cas)?)$/, crpe: /^crpe-\d{2}$/, sante: /^sante-\d{2}$/, pass: /^pass-\d{2}$/, veto: /^veto-\d{2}$/, agreg: /^agreg-\d{2}$/
 };
 for (const { id, level } of chapters) {
   if (level === '3eme' && LEGACY_3E_IDS.has(id)) continue;

@@ -369,4 +369,4 @@ gen_1TC3(tier) {
     );
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["1TC3"] = "e33b7e";
+(window.MathsChapitres = window.MathsChapitres || {})["1TC3"] = "311812";

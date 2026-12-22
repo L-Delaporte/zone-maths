@@ -217,7 +217,7 @@ const U = {
     },
     EXACT_RATE: { 1: 0.8, 2: 0.8, 3: 0.75, 4: 0.55 },
     EXACT_RATE_SUP: { 1: 0.8, 2: 0.8, 3: 0.9, 4: 0.95 },
-    SUP_CHAPTER_RE: /^(L[123]|sante|pass|veto)-/,
+    SUP_CHAPTER_RE: /^(L[123]|sante|pass|veto|agreg)-/,
     EXACT_RATE_LYCEE: { 1: 0.8, 2: 0.8, 3: 0.9, 4: 0.95 },
     LYCEE_CHAPTER_RE: /^(?:[12][NAGS]|1TC?|T[AGSX])\d$/,
     forceMode: null,
@@ -526,4 +526,4 @@ window.MathsLyceeGenerators._LYX = Object.assign({
     return window.MathsGenUtils[name](...args);
   };
 });
-(window.MathsCommuns = window.MathsCommuns || {})["sante"] = "f5caba";
+(window.MathsCommuns = window.MathsCommuns || {})["sante"] = "01936e";

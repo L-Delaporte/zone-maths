@@ -427,4 +427,4 @@ gen_1T1(tier) {
     );
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["1T1"] = "5e6478";
+(window.MathsChapitres = window.MathsChapitres || {})["1T1"] = "02a3f9";

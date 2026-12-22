@@ -475,6 +475,14 @@ Object.assign(window.MathsApp, {
         4: "Palier 4 : Interpréter"
       };
       return labels[t] || `Palier ${t}`;
+    } else if (lvl === 'agreg') {
+      const labels = {
+        1: "Palier 1 : Socle",
+        2: "Palier 2 : Méthodes",
+        3: "Palier 3 : Écrit",
+        4: "Palier 4 : Oral"
+      };
+      return labels[t] || `Palier ${t}`;
     } else if (lvl === 'veto') {
       const labels = {
         1: "Palier 1 : Socle",
@@ -585,6 +593,14 @@ Object.assign(window.MathsApp, {
         2: "Entraînement & Méthodes",
         3: lvl === 'pass' ? "Niveau Partiels (Épreuve)" : "Objectif Études de santé",
         4: "Problèmes & Interprétation"
+      };
+      return names[t] || `Niveau ${t}`;
+    } else if (lvl === 'agreg') {
+      const names = {
+        1: "Socle & Réflexes",
+        2: "Entraînement & Méthodes",
+        3: "Niveau Écrit",
+        4: "Niveau Oral & Rigueur"
       };
       return names[t] || `Niveau ${t}`;
     } else if (lvl === 'veto') {

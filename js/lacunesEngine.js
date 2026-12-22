@@ -23,9 +23,9 @@ window.MathsLacunes = {
   CLASSES: {
     college: ['6eme', '5eme', '4eme', '3eme'],
     lycee: ['2nde', '1ere', '1tc', '1techno', 'tale'],
-    superieur: ['L1', 'L2', 'L3', 'capes', 'crpe', 'sante', 'pass', 'veto']
+    superieur: ['L1', 'L2', 'L3', 'capes', 'agreg', 'crpe', 'sante', 'pass', 'veto']
   },
-  AS: { '1tc': '1ere', '1techno': '1ere', crpe: '2nde', sante: 'L1', pass: 'L1', veto: 'L1', capes: 'L3' },
+  AS: { '1tc': '1ere', '1techno': '1ere', crpe: '2nde', sante: 'L1', pass: 'L1', veto: 'L1', capes: 'L3', agreg: 'L3' },
   MAX_DOMAIN: 15,
   MAX_ALL: 25,
   /** Plafond d'un domaine après « Continuer ». */

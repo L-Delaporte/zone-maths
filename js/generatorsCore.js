@@ -496,7 +496,7 @@ window.MathsGenerators = {
           }
         } else {
           // Si c'est un chapitre de CAPES, de Preuves ou d'études supérieures, ne JAMAIS tomber dans generateN1 (calculs de 5e) !
-          if (chapterId.startsWith('capes-') || chapterId.includes('-PRF') || chapterId.startsWith('L1-') || chapterId.startsWith('L2-') || chapterId.startsWith('L3-')) {
+          if (chapterId.startsWith('capes-') || chapterId.startsWith('agreg-') || chapterId.includes('-PRF') || chapterId.startsWith('L1-') || chapterId.startsWith('L2-') || chapterId.startsWith('L3-')) {
             const prefix = chapterId.split('-')[0];
             const allExosObj = Object.assign({}, (typeof window !== 'undefined' && window.MATHS_EXERCISES) || {}, (typeof window !== 'undefined' && window.CAPES_EXERCISES) || {}, (typeof window !== 'undefined' && window.PROOF_EXERCISES) || {});
             const fallbackKey = Object.keys(allExosObj).find(k => k.startsWith(prefix) && allExosObj[k].length > 0);

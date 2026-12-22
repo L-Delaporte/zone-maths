@@ -421,4 +421,4 @@ Object.keys(SOURCES).forEach((id) => {
   });
 Object.assign(window.MathsGenerators, api);
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["sante-04"] = "f5caba";
+(window.MathsChapitres = window.MathsChapitres || {})["sante-04"] = "01936e";

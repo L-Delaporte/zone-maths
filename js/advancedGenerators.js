@@ -317,7 +317,7 @@
      * comme au collège (QCM pour les automatismes, réponse à construire aux paliers 3 et 4).
      */
     EXACT_RATE_SUP: { 1: 0.8, 2: 0.8, 3: 0.9, 4: 0.95 },
-    SUP_CHAPTER_RE: /^(L[123]|sante|pass|veto)-/,
+    SUP_CHAPTER_RE: /^(L[123]|sante|pass|veto|agreg)-/,
     /** Lycée (2nde, 1re, Terminale) : même progression que le supérieur (audit transversal du 09/11/2026) */
     EXACT_RATE_LYCEE: { 1: 0.8, 2: 0.8, 3: 0.9, 4: 0.95 },
     LYCEE_CHAPTER_RE: /^(?:[12][NAGS]|1TC?|T[AGSX])\d$/,

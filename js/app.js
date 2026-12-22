@@ -19,12 +19,12 @@ window.MathsApp = {
     college: { id: 'college', name: 'Collège', defaultLevel: '3eme', levels: ['6eme', '5eme', '4eme', '3eme'] },
     lycee: { id: 'lycee', name: 'Lycée', defaultLevel: '2nde', levels: ['2nde', '1ere', '1tc', '1techno', 'tale'] },
     licence: { id: 'licence', name: 'Licence', defaultLevel: 'L1', levels: ['L1', 'L2', 'L3'] },
-    // Concours : CAPES, professeur des écoles (CRPE), études de santé (prépa santé, PASS / L.AS) ;
+    // Concours : CAPES, agrégation, professeur des écoles (CRPE), études de santé (prépa santé, PASS / L.AS) ;
     // le concours vétérinaire pourra s'y ajouter
-    concours: { id: 'concours', name: 'Concours', defaultLevel: 'capes', levels: ['capes', 'crpe', 'sante', 'pass', 'veto'] }
+    concours: { id: 'concours', name: 'Concours', defaultLevel: 'capes', levels: ['capes', 'agreg', 'crpe', 'sante', 'pass', 'veto'] }
   },
 
-  VALID_LEVELS: ['6eme', '5eme', '4eme', '3eme', '2nde', '1ere', '1tc', '1techno', 'tale', 'L1', 'L2', 'L3', 'capes', 'crpe', 'sante', 'pass', 'veto'],
+  VALID_LEVELS: ['6eme', '5eme', '4eme', '3eme', '2nde', '1ere', '1tc', '1techno', 'tale', 'L1', 'L2', 'L3', 'capes', 'agreg', 'crpe', 'sante', 'pass', 'veto'],
 
   LEVEL_LABELS: {
     '6eme': '6ème',
@@ -40,6 +40,7 @@ window.MathsApp = {
     'L2': 'Licence 2 (L2)',
     'L3': 'Licence 3 (L3)',
     'capes': 'CAPES',
+    'agreg': 'Agrégation de mathématiques',
     'crpe': 'Professeur des écoles (CRPE)',
     'sante': 'Prépa santé (terminale)',
     'pass': 'Médecine : PASS / L.AS',
@@ -49,7 +50,7 @@ window.MathsApp = {
   // Formes courtes pour le titre de l'onglet du navigateur
   LEVEL_SHORT_LABELS: {
     '6eme': '6e', '5eme': '5e', '4eme': '4e', '3eme': '3e', '2nde': '2de', '1ere': '1re', '1tc': '1re tronc commun', '1techno': '1re techno', 'tale': 'Terminale',
-    'L1': 'L1', 'L2': 'L2', 'L3': 'L3', 'capes': 'CAPES', 'crpe': 'CRPE', 'sante': 'Prépa santé', 'pass': 'PASS / L.AS', 'veto': 'Véto'
+    'L1': 'L1', 'L2': 'L2', 'L3': 'L3', 'capes': 'CAPES', 'agreg': 'Agrégation', 'crpe': 'CRPE', 'sante': 'Prépa santé', 'pass': 'PASS / L.AS', 'veto': 'Véto'
   },
 
   TAB_LABELS: { train: 'Entraînement', course: 'Cours', sheets: 'Fiches', stats: 'Bilan' },
@@ -512,6 +513,7 @@ window.MathsApp = {
 
   /** Voie et épreuves visées, affichées sous la mention des concours (#concours-exam-notice) */
   CONCOURS_EXAM_NOTES: {
+    agreg: 'Repères de la session 2027. Agrégation externe : deux épreuves écrites de 6 h, puis deux oraux de leçon et un oral de modélisation (options A, B ou C). Agrégation interne : deux épreuves écrites de 6 h, puis deux oraux. Les chapitres et les parties marqués « Externe » ne concernent que le concours externe ; tout le reste est commun aux deux. Vérifiez toujours le programme et le rapport du jury de votre session sur les sites officiels.',
     sante: 'Repère de novembre 2026 : en 2026-2027, l’accès aux études de santé se fait par le PASS ou par une L.AS, et chaque université fixe ses enseignements et ses épreuves. Le décret n° 2026-988 du 23 octobre 2026 crée une licence portail santé à partir de la rentrée 2027 ; les parcours actuels sont maintenus à titre transitoire jusqu’à la fin de l’année 2028-2029. Ces chapitres revoient les mathématiques de terminale utiles en première année : vérifiez les modalités auprès de l’université visée.',
     pass: 'Repère de novembre 2026 : en 2026-2027, l’accès aux études de santé se fait par le PASS ou par une L.AS, et chaque université fixe ses enseignements et ses épreuves. Le décret n° 2026-988 du 23 octobre 2026 crée une licence portail santé à partir de la rentrée 2027 ; les parcours actuels sont maintenus à titre transitoire jusqu’à la fin de l’année 2028-2029. Ces chapitres couvrent les biostatistiques et la biophysique usuelles de première année, sans suivre le programme d’une université précise : vérifiez les modalités auprès de la vôtre.',
     crpe: 'Voie visée : ces chapitres préparent la partie mathématiques de la première épreuve écrite d’admissibilité du concours bac+3 (épreuve de 4 h en deux parties indépendantes, français et mathématiques, notées chacune sur 10 ; une note inférieure ou égale à 2,5 à l’une des parties est éliminatoire), sur le programme de mathématiques du cycle 4 en vigueur à la rentrée 2026. La première épreuve orale d’admission porte, au choix fait à l’inscription, sur une notion de français ou de mathématiques, à partir de documents fournis par le jury (1 h de préparation, 45 min d’épreuve). Concours bac+5 : écrit de mathématiques de 3 h (note inférieure ou égale à 5 éliminatoire), dont le programme ajoute la partie « Nombres et calculs, algèbre » de seconde, dont les compléments sont signalés « Voie bac+5 » dans les chapitres de nombres et de calcul, ainsi que la didactique.',
@@ -1419,6 +1421,15 @@ window.MathsApp = {
         { domain: 'inference', label: '🔬 Estimation & tests' },
         { domain: 'analyse', label: '📈 Outils d\'analyse' }
       ];
+    } else if (this.currentLevel === 'agreg') {
+      filters = [
+        { domain: 'all', label: 'Tous' },
+        { domain: 'algebre', label: '🧮 Algèbre & géométrie' },
+        { domain: 'analyse', label: '📈 Analyse' },
+        { domain: 'probas', label: '🎲 Probabilités & numérique' },
+        { domain: 'modelisation', label: '💻 Modélisation' },
+        { domain: 'epreuves', label: '🎓 Épreuves' }
+      ];
     } else if (this.currentLevel === 'veto') {
       filters = [
         { domain: 'all', label: 'Tous' },
@@ -1475,6 +1486,9 @@ window.MathsApp = {
             if (this.currentFilterDomain === 'oral2') return c.id === 'capes-oral2' || c.domain === 'oral2';
           }
           if (c.domain === this.currentFilterDomain) return true;
+          if (this.currentLevel === 'agreg') {
+            return (this.currentFilterDomain === 'algebre' && c.domain === 'geometrie') || (this.currentFilterDomain === 'probas' && c.domain === 'numerique');
+          }
           if (this.currentFilterDomain === 'nombres' && (c.domain === 'algebre' || c.domain === 'arithmetique')) return true;
           if (this.currentFilterDomain === 'geometrie' && (c.domain === 'espace' || c.domain === 'vecteurs' || c.domain === 'trigo')) return true;
           if (this.currentFilterDomain === 'fonctions' && (c.domain === 'gestion' || c.domain === 'analyse' || c.domain === 'suites' || c.domain === 'calcul')) return true;

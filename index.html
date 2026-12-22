@@ -75,7 +75,7 @@
   <link rel="stylesheet" href="vendor/katex/katex.min.css?v=1be2fd298c" />
   
   <!-- Feuilles de style de l'application -->
-  <link rel="stylesheet" href="css/style.css?v=9d3be5d9c3" />
+  <link rel="stylesheet" href="css/style.css?v=7a9230f594" />
   <!-- media="print" : ne bloque pas le premier affichage ; js/app.js passe cette feuille en media="all" au démarrage -->
   <link rel="stylesheet" href="css/sheets.css?v=1f1346a799" id="sheets-css" media="print" />
   <!-- Synchrone (pas de clignotement du thème), mais après les feuilles de style pour ne pas retarder leur découverte -->
@@ -125,6 +125,7 @@
           </optgroup>
           <optgroup label="Concours">
             <option value="capes">CAPES</option>
+            <option value="agreg">Agrégation</option>
             <option value="crpe">Professeur des écoles</option>
             <option value="sante">Prépa santé</option>
             <option value="pass">PASS / L.AS</option>
@@ -173,9 +174,10 @@
             <button class="level-pill" id="level-btn-L2" data-level="L2" data-click="MathsApp.switchLevel" data-args='["L2"]'>L2 (S3/S4)</button>
             <button class="level-pill" id="level-btn-L3" data-level="L3" data-click="MathsApp.switchLevel" data-args='["L3"]'>L3 (S5/S6)</button>
           </div>
-          <!-- Concours (CAPES, professeur des écoles, études de santé, écoles vétérinaires) -->
+          <!-- Concours (CAPES, agrégation, professeur des écoles, études de santé, écoles vétérinaires) -->
           <div class="cycle-levels-group" id="levels-group-concours" style="display:none;">
             <button class="level-pill" id="level-btn-capes" data-level="capes" data-click="MathsApp.switchLevel" data-args='["capes"]'>CAPES</button>
+            <button class="level-pill" id="level-btn-agreg" data-level="agreg" data-click="MathsApp.switchLevel" data-args='["agreg"]'>Agrégation</button>
             <button class="level-pill" id="level-btn-crpe" data-level="crpe" data-click="MathsApp.switchLevel" data-args='["crpe"]'>Professeur des écoles</button>
             <button class="level-pill" id="level-btn-sante" data-level="sante" data-click="MathsApp.switchLevel" data-args='["sante"]'>Prépa santé</button>
             <button class="level-pill" id="level-btn-pass" data-level="pass" data-click="MathsApp.switchLevel" data-args='["pass"]'>PASS / L.AS</button>
@@ -331,6 +333,7 @@
               <button type="button" class="level-pill-mini" data-click="MathsApp.switchLevel" data-args='["L2"]'>L2</button>
               <button type="button" class="level-pill-mini" data-click="MathsApp.switchLevel" data-args='["L3"]'>L3</button>
               <button type="button" class="level-pill-mini" data-click="MathsApp.switchLevel" data-args='["capes"]'>CAPES</button>
+              <button type="button" class="level-pill-mini" data-click="MathsApp.switchLevel" data-args='["agreg"]'>Agrégation</button>
               <button type="button" class="level-pill-mini" data-click="MathsApp.switchLevel" data-args='["crpe"]'>Professeur des écoles</button>
               <button type="button" class="level-pill-mini" data-click="MathsApp.switchLevel" data-args='["sante"]'>Prépa santé</button>
               <button type="button" class="level-pill-mini" data-click="MathsApp.switchLevel" data-args='["pass"]'>PASS / L.AS</button>
@@ -464,9 +467,10 @@
             <span class="home-cycle-status-badge badge-open">Libre Accès</span>
           </div>
           <div class="home-cycle-name">Concours</div>
-          <div class="home-cycle-desc">Professorat • CAPES, professeur des écoles. Études de santé • prépa santé, PASS / L.AS. Écoles vétérinaires • prépa BCPST</div>
+          <div class="home-cycle-desc">Professorat • CAPES, agrégation, professeur des écoles. Études de santé • prépa santé, PASS / L.AS. Écoles vétérinaires • prépa BCPST</div>
           <div class="home-cycle-levels">
             <button class="level-pill-mini" data-click="MathsApp.switchLevel" data-args='["capes"]' data-stop>CAPES</button>
+            <button class="level-pill-mini" data-click="MathsApp.switchLevel" data-args='["agreg"]' data-stop>Agrégation</button>
             <button class="level-pill-mini" data-click="MathsApp.switchLevel" data-args='["crpe"]' data-stop>Professeur des écoles</button>
             <button class="level-pill-mini" data-click="MathsApp.switchLevel" data-args='["sante"]' data-stop>Prépa santé</button>
             <button class="level-pill-mini" data-click="MathsApp.switchLevel" data-args='["pass"]' data-stop>PASS / L.AS</button>
@@ -1510,6 +1514,7 @@
   <script defer src="js/data/chapters.js?v=6f9e2c9d75"></script>
   <script defer src="js/data/chapters_lycee.js?v=912f2746ac"></script>
   <script defer src="js/data/chapters_licence.js?v=d178882706"></script>
+  <script defer src="js/data/chapters_agreg.js?v=df611acec3"></script>
   <script defer src="js/data/chapters_crpe.js?v=14446a775d"></script>
   <script defer src="js/data/chapters_sante.js?v=ce4408e4c2"></script>
   <script defer src="js/data/chapters_veto.js?v=8c3a9da22c"></script>
@@ -1525,7 +1530,7 @@
     "MathsFlashcards": "js/flashcardsEngine.js?v=93fdef9569",
     "MathVisualizer": "js/mathVisualizer.js?v=6127e4f45b",
     "ProofEngine": "js/proofEngine.js?v=4b12396949",
-    "MathsLacunesUi": ["js/data/lacunes.js?v=48ba5f71ee", "js/data/lacunes_lycee.js?v=dc482be5bc", "js/data/lacunes_licence.js?v=6f05e50404", "js/lacunesEngine.js?v=0d66483ec5", "js/lacunesUi.js?v=b9270873ee"]
+    "MathsLacunesUi": ["js/data/lacunes.js?v=48ba5f71ee", "js/data/lacunes_lycee.js?v=dc482be5bc", "js/data/lacunes_licence.js?v=6f05e50404", "js/lacunesEngine.js?v=26da614eee", "js/lacunesUi.js?v=b9270873ee"]
   }
   </script>
 
@@ -1539,19 +1544,20 @@
     "5eme": ["js/data/data_5eme.js?v=ce09b27dd7", "js/data/flashcards_5e_4e.js?v=dccbbc8566", "js/data/ds_bank_5eme.js?v=2cac2f4484", "js/randomGenerators.js?v=317ae84e75"],
     "4eme": ["js/data/data_4eme.js?v=62a0206ab4", "js/data/flashcards_5e_4e.js?v=dccbbc8566", "js/data/ds_bank_4eme.js?v=e52c2503d9", "js/randomGenerators.js?v=317ae84e75"],
     "3eme": ["js/data/courses.js?v=d2a598d727", "js/data/exercises.js?v=5d4df11615", "js/data/worksheets.js?v=0560ed2c6b", "js/data/brevet_problems.js?v=b6e0906091", "js/data/ds_bank_3eme.js?v=7df41a1bc6", "js/randomGenerators.js?v=317ae84e75"],
-    "2nde": ["js/data/data_2nde.js?v=4351ad1b8d", "js/data/flashcards_2nde.js?v=29f82e3599", "js/data/ds_bank_2nde.js?v=1c17dd9205", "js/advancedGenerators.js?v=d9eb30c32c", "js/lyceeGenerators.js?v=eb087febb8", "js/lyceeFigures2nde.js?v=39b1857cc0"],
-    "1ere": ["js/data/data_1ere.js?v=6d39b1ca65", "js/data/flashcards_1ere.js?v=d8b3d07ccd", "js/data/ds_bank_1ere.js?v=4eb6e6127a", "js/advancedGenerators.js?v=d9eb30c32c", "js/lyceeGenerators.js?v=eb087febb8", "js/lyceeFigures1ere.js?v=564736dffb", "js/lyceeFigures2nde.js?v=39b1857cc0", "js/eaGenerators.js?v=bf71cd61b4"],
-    "1tc": ["js/data/data_1tc.js?v=ce1dab0fe0", "js/data/ds_bank_1tc.js?v=c0294e76a0", "js/advancedGenerators.js?v=d9eb30c32c", "js/lyceeGenerators.js?v=eb087febb8", "js/premiereVoiesGenerators.js?v=8cb1eed5e5", "js/eaGenerators.js?v=bf71cd61b4"],
-    "1techno": ["js/data/data_1techno.js?v=92ead9093b", "js/data/ds_bank_1techno.js?v=69d994e37f", "js/advancedGenerators.js?v=d9eb30c32c", "js/lyceeGenerators.js?v=eb087febb8", "js/premiereVoiesGenerators.js?v=8cb1eed5e5", "js/eaGenerators.js?v=bf71cd61b4"],
-    "tale": ["js/data/data_terminale.js?v=eafd917ce2", "js/data/flashcards_tale.js?v=cf84ca9a06", "js/data/ds_bank_tale.js?v=758b77982a", "js/advancedGenerators.js?v=d9eb30c32c", "js/lyceeGenerators.js?v=eb087febb8", "js/lyceeFiguresTale.js?v=a33c2c505a"],
-    "L1": ["js/data/data_l1.js?v=e3f3a30598", "js/data/ds_bank_l1.js?v=08c296aec3", "js/data/data_proofs.js?v=e9b4373c86", "js/advancedGenerators.js?v=d9eb30c32c"],
-    "L2": ["js/data/data_l2.js?v=53390a11c8", "js/data/ds_bank_l2.js?v=0352e79f78", "js/data/data_proofs.js?v=e9b4373c86", "js/advancedGenerators.js?v=d9eb30c32c"],
-    "L3": ["js/data/data_l3.js?v=748150daf9", "js/data/ds_bank_l3.js?v=621b23020b", "js/data/data_proofs.js?v=e9b4373c86", "js/advancedGenerators.js?v=d9eb30c32c"],
-    "capes": ["js/data/data_capes.js?v=d01f711539", "js/data/ds_bank_capes.js?v=b8d4ac25de", "js/data/data_proofs.js?v=e9b4373c86", "js/advancedGenerators.js?v=d9eb30c32c"],
+    "2nde": ["js/data/data_2nde.js?v=4351ad1b8d", "js/data/flashcards_2nde.js?v=29f82e3599", "js/data/ds_bank_2nde.js?v=1c17dd9205", "js/advancedGenerators.js?v=3d1d9ce87b", "js/lyceeGenerators.js?v=eb087febb8", "js/lyceeFigures2nde.js?v=39b1857cc0"],
+    "1ere": ["js/data/data_1ere.js?v=6d39b1ca65", "js/data/flashcards_1ere.js?v=d8b3d07ccd", "js/data/ds_bank_1ere.js?v=4eb6e6127a", "js/advancedGenerators.js?v=3d1d9ce87b", "js/lyceeGenerators.js?v=eb087febb8", "js/lyceeFigures1ere.js?v=564736dffb", "js/lyceeFigures2nde.js?v=39b1857cc0", "js/eaGenerators.js?v=bf71cd61b4"],
+    "1tc": ["js/data/data_1tc.js?v=ce1dab0fe0", "js/data/ds_bank_1tc.js?v=c0294e76a0", "js/advancedGenerators.js?v=3d1d9ce87b", "js/lyceeGenerators.js?v=eb087febb8", "js/premiereVoiesGenerators.js?v=8cb1eed5e5", "js/eaGenerators.js?v=bf71cd61b4"],
+    "1techno": ["js/data/data_1techno.js?v=92ead9093b", "js/data/ds_bank_1techno.js?v=69d994e37f", "js/advancedGenerators.js?v=3d1d9ce87b", "js/lyceeGenerators.js?v=eb087febb8", "js/premiereVoiesGenerators.js?v=8cb1eed5e5", "js/eaGenerators.js?v=bf71cd61b4"],
+    "tale": ["js/data/data_terminale.js?v=eafd917ce2", "js/data/flashcards_tale.js?v=cf84ca9a06", "js/data/ds_bank_tale.js?v=758b77982a", "js/advancedGenerators.js?v=3d1d9ce87b", "js/lyceeGenerators.js?v=eb087febb8", "js/lyceeFiguresTale.js?v=a33c2c505a"],
+    "L1": ["js/data/data_l1.js?v=e3f3a30598", "js/data/ds_bank_l1.js?v=08c296aec3", "js/data/data_proofs.js?v=e9b4373c86", "js/advancedGenerators.js?v=3d1d9ce87b"],
+    "L2": ["js/data/data_l2.js?v=53390a11c8", "js/data/ds_bank_l2.js?v=0352e79f78", "js/data/data_proofs.js?v=e9b4373c86", "js/advancedGenerators.js?v=3d1d9ce87b"],
+    "L3": ["js/data/data_l3.js?v=748150daf9", "js/data/ds_bank_l3.js?v=621b23020b", "js/data/data_proofs.js?v=e9b4373c86", "js/advancedGenerators.js?v=3d1d9ce87b"],
+    "capes": ["js/data/data_capes.js?v=d01f711539", "js/data/ds_bank_capes.js?v=b8d4ac25de", "js/data/data_proofs.js?v=e9b4373c86", "js/advancedGenerators.js?v=3d1d9ce87b"],
     "crpe": ["js/data/data_crpe.js?v=67de94bd9a", "js/data/exercises_crpe.js?v=a9a7b060c7", "js/randomGenerators.js?v=317ae84e75", "js/generators6e.js?v=50a8b3713d", "js/crpeGenerators.js?v=710e3b90ef"],
-    "sante": ["js/data/data_sante.js?v=e89f78d442", "js/data/exercises_sante.js?v=e71f7f2540", "js/advancedGenerators.js?v=d9eb30c32c", "js/lyceeGenerators.js?v=eb087febb8", "js/santeGenerators.js?v=17201e3421"],
-    "pass": ["js/data/data_pass.js?v=7d3d88f3f4", "js/data/exercises_pass.js?v=b0ee958726", "js/advancedGenerators.js?v=d9eb30c32c", "js/lyceeGenerators.js?v=eb087febb8", "js/santeGenerators.js?v=17201e3421"],
-    "veto": ["js/data/data_veto.js?v=2d661248b0", "js/data/exercises_veto.js?v=95beabe329", "js/data/exercises_veto_b.js?v=0fda70c3aa", "js/advancedGenerators.js?v=d9eb30c32c", "js/lyceeGenerators.js?v=eb087febb8", "js/santeGenerators.js?v=17201e3421", "js/vetoGenerators.js?v=c0ac4b536c"]
+    "sante": ["js/data/data_sante.js?v=e89f78d442", "js/data/exercises_sante.js?v=e71f7f2540", "js/advancedGenerators.js?v=3d1d9ce87b", "js/lyceeGenerators.js?v=eb087febb8", "js/santeGenerators.js?v=17201e3421"],
+    "pass": ["js/data/data_pass.js?v=7d3d88f3f4", "js/data/exercises_pass.js?v=b0ee958726", "js/advancedGenerators.js?v=3d1d9ce87b", "js/lyceeGenerators.js?v=eb087febb8", "js/santeGenerators.js?v=17201e3421"],
+    "agreg": ["js/data/agreg_lecons.js", "js/data/data_agreg_01.js", "js/data/data_agreg_02.js", "js/data/data_agreg_03.js", "js/data/data_agreg_04.js", "js/data/data_agreg_05.js", "js/data/data_agreg_06.js", "js/data/data_agreg_07.js", "js/data/data_agreg_08.js", "js/data/data_agreg_09.js", "js/data/data_agreg_10.js", "js/data/data_agreg_11.js", "js/data/data_agreg_12.js", "js/data/data_agreg_13.js", "js/data/data_agreg_14.js", "js/data/data_agreg_15.js", "js/data/data_agreg_16.js", "js/data/data_agreg_17.js", "js/data/data_agreg_18.js", "js/data/data_agreg_19.js", "js/data/data_agreg_20.js", "js/data/data_agreg_21.js", "js/data/data_agreg_22.js", "js/data/data_agreg_23.js", "js/data/data_agreg_24.js", "js/data/data_agreg_25.js", "js/data/data_agreg_26.js", "js/data/data_agreg_27.js", "js/advancedGenerators.js", "js/agregGenAlgebre.js", "js/agregGenGroupes.js", "js/agregGenArithmetique.js", "js/agregGenGeometrie.js", "js/agregGenSeries.js", "js/agregGenEspaces.js", "js/agregGenAnalyse.js", "js/agregGenProbas.js", "js/agregGenNumerique.js", "js/agregGenEpreuves.js", "js/agregGenerators.js"],
+    "veto": ["js/data/data_veto.js?v=2d661248b0", "js/data/exercises_veto.js?v=95beabe329", "js/data/exercises_veto_b.js?v=0fda70c3aa", "js/advancedGenerators.js?v=3d1d9ce87b", "js/lyceeGenerators.js?v=eb087febb8", "js/santeGenerators.js?v=17201e3421", "js/vetoGenerators.js?v=c0ac4b536c"]
   }
   </script>
 
@@ -1566,19 +1572,20 @@
     "5eme": {"commun":"047ea9","chapitres":{"5N1":["1bff38","5ea2bd","87905a"],"5N2":["791797","9ea114","913bef"],"5N3":["5b2033","d00339","a021b8"],"5N4":["fae955","1d6d23","a91a7f"],"5N5":["f0a468","48d6dd","802f48"],"5G1":["a926af","67d710","7a3f82"],"5G2":["74d6ff","c76bbe","e3e2d3"],"5G3":["f7acff","f0f3c1","93ea75"],"5G4":["14a9f9","b26ce0","b74a94"],"5G5":["26f3c4","1f110b","2a23ea"],"5G7":["4fcab3","36dbaa","731ece"],"5G6":["6cfd24","4fb2e6","a1c57e"],"5D1":["bdc9ed","505037","9cb480"],"5D2":["082869","af8341","b932cf"],"5P1":["75b837","342530","9387d8"],"5P2":["52fbf7","d8c6db","e83f64"],"5A1":["1ee2ec","296a96","dc158c"]},"extras":[]},
     "4eme": {"commun":"9efa26","chapitres":{"4N1":["f5a891","58ccba","548557"],"4N2":["4f5f0f","8b3632","a38d56"],"4N3":["573cd6","495236","a4e800"],"4N4":["e1ece3","856a99","24c48b"],"4N5":["502849","77d574","ca8b2b"],"4G1":["17cca7","608925","0bc12a"],"4G2":["9321e4","c5490c","c3fa27"],"4G3":["ee496a","99740f","56d181"],"4G4":["a79575","61ae38","71e92a"],"4D1":["5430b5","2476d6","63c78e"],"4D2":["c7dade","2bc8ba","59e7b7"],"4P1":["ff8eb5","38cac8","f01a99"],"4P2":["90eac6","ef86c4","c7fc51"],"4A1":["af1fc1","45c245","bc6274"]},"extras":[]},
     "3eme": {"commun":"80108d","chapitres":{"N1":["a1edba","6a0473","b40456"],"N2":["b1f68e","cedc53","8fb8a3"],"N2bis":["39750b","dc7419","0e0d4e"],"N3":["c4119c","b02ec6","f8f2a8"],"N4":["2b0879","4b8d16","12c5b0"],"N5":["c1358e","0455df","a04288"],"G0":["8342c6","3bdc3d","617099"],"G1":["3eea3b","7e1870","91b520"],"G2":["3860fb","28691c","ed1d91"],"G2bis":["824fd6","e9e52e","b7643a"],"G3":["6b6e44","70c0f0","f3555b"],"G4":["5bdc34","3571a5","0a724f"],"G5":["1cc0cc","b45555","5518dd"],"G6":["e26b3c","4aaa66","acc202"],"G7":["01b4b0","222a05","030d0c"],"Org1":["082596","a4948a","abf6af"],"Org2":["a00c66","d8e670","602fcc"],"Org3":["22774c","c1127a","0c5f68"],"Org4":["2919dc","ae1ded","5bdba9"],"Algo":["d2db56","979b09","0fb990"],"3T1":["b0cbfc","533354","baf7b1"]},"extras":["js/data/brevet_problems.js?v=b6e0906091"]},
-    "2nde": {"commun":"07c4e2","chapitres":{"2N1":["fc068b","12d97b","b9795c"],"2N2":["ab953f","df0925","0990d3"],"2N3":["bd3ef1","9b2e3d","ed4363"],"2N4":["3dfdda","d8a4e1","0a8322"],"2N5":["b23b6d","f2abe0","f54631"],"2A1":["0a2209","a71d11","752fd2"],"2A2":["479dd2","9d4cd9","94f842"],"2A3":["fe8977","9ae3df","fabad0"],"2G1":["580c19","cd054e","a40820"],"2G2":["83b8d1","d82175","5a80c8"],"2G3":["21c0e3","2e8b34","d0b29f"],"2S1":["34f4a6","988ec5","9a8415"],"2S2":["fe60b1","f3d3ab","4ed18b"],"2S3":["6bba3c","d08c21","be0aa8"],"2S4":["ef0f81","ff2779","0ec2fc"]},"extras":[]},
-    "1ere": {"commun":"6d6099","chapitres":{"1A1":["e7252d","ceac7e","d93e33"],"1A2":["2f04e2","d58ea7","01ac5d"],"1A3":["a18ba0","83ec35","c882bc"],"1A4":["241b65","05ea57","531015"],"1A5":["cd8685","ba6af3","c43f50"],"1A6":["989c5a","b7713f","66688a"],"1G1":["4cc445","fc76e8","ddf32e"],"1G2":["6114d0","a12a80","04cbcc"],"1G3":["09300d","7261f0","d73b63"],"1S1":["7a86a0","f9c57e","7a27bc"],"1S2":["4d4c01","09700e","c59c6f"],"1S3":["5e4e35","c6c33d","4cecdb"]},"extras":["js/eaGenerators.js?v=bf71cd61b4"]},
-    "1tc": {"commun":"1a840f","chapitres":{"1TC1":["7ba367","9e1952","9e87a5"],"1TC2":["c222c0","4a00d0","a54551"],"1TC3":["f519d3","29a6bc","4ed931"],"1TC4":["14a05b","c1452f","073ce9"],"1TC5":["1ed3b5","1cfa72","6d5295"],"1TC6":["e33f0b","c262bf","d977a3"]},"extras":["js/eaGenerators.js?v=bf71cd61b4"]},
-    "1techno": {"commun":"fa53cc","chapitres":{"1T1":["c95178","d19fb0","0dfbc5"],"1T2":["7237eb","175c6f","d4b3f2"],"1T3":["07297b","7a1070","adf8c5"],"1T4":["13d9fe","919ba4","9fb26a"],"1T5":["7a41de","85c742","cacd4c"],"1T6":["ef660f","c0dce7","9d523e"],"1T7":["0f1ddf","56b965","025e09"]},"extras":["js/eaGenerators.js?v=bf71cd61b4"]},
-    "tale": {"commun":"2aca12","chapitres":{"TA1":["e7b8b1","c7fdd3","173e5e"],"TA2":["60db6d","372b40","f8bda7"],"TA3":["09fc62","723323","4decc2"],"TA4":["f53034","ad0210","0b74e6"],"TA5":["2a449d","4e092f","f72c36"],"TA6":["e5f217","ecc6ba","8112f6"],"TA7":["26f126","936587","809e1a"],"TA8":["fcd875","e7f909","7624df"],"TA9":["664987","8c205f","91c8b0"],"TG1":["8fb59e","853508","819259"],"TG2":["47db09","55eaf1","e3d4a6"],"TS1":["c4849a","c3f130","778b22"],"TS2":["355915","a30227","600f49"],"TS3":["949a3a","4571c4","ae7d95"],"TS4":["92ffbc","69a5c8","4f4d33"],"TX1":["8f54d9","127dd6","2da473"],"TX2":["98a9f5","465b08","2d57cc"],"TX3":["915133","f05468","129d52"],"TX4":["d6993d","42e54b","d8b0a5"],"TX5":["741345","a72d37","1406b7"]},"extras":[]},
-    "L1": {"commun":"5235d8","chapitres":{"L1-LOG":["a4fd5d","816e03","32dbd9"],"L1-CMP":["013f2f","25fa1d","aeb89b"],"L1-MAT":["69c5c1","51b48d","a2e966"],"L1-EV1":["7e455b","605b74","0c53fb"],"L1-APP":["758ab2","51d9ba","a62285"],"L1-REL":["82506c","28ef3d","199778"],"L1-SUI":["42d050","7fe80a","67a1ea"],"L1-CNT":["1d311a","88c675","70e3c7"],"L1-TAY":["09d69d","09f196","64fe6d"],"L1-INT":["98038d","f656a6","dece1f"],"L1-GEO":["e76e64","612119","b0b3fa"],"L1-PRF":["12b2d1","65d4dc","fcc33c"]},"extras":[]},
-    "L2": {"commun":"ff4572","chapitres":{"L2-DET":["d40839","18e440","db2d19"],"L2-RED1":["f2ee99","d5485b","d332e3"],"L2-RED2":["0e241b","32f2cf","96ec49"],"L2-DUA":["b23336","8aeb45","c9050d"],"L2-PRE":["7ce6d7","8420c7","fa5c0b"],"L2-SYM":["f3a20c","35cb7a","22894f"],"L2-SER":["8b2322","9bf317","c55d6a"],"L2-RIE":["8f1695","790cae","604e1e"],"L2-ING":["02e682","81ac13","e1fe38"],"L2-EDO":["2a3c44","c0aed8","824845"],"L2-PAR":["d4140e","cbc9a8","432194"],"L2-MUL":["0a1e99","6fda2d","bce697"],"L2-CRB":["342db1","cc4c6a","d170ad"],"L2-PRB":["2aec8f","1e138d","6be37b"],"L2-CAL":["30a353","492d9f","c4c773"],"L2-PRF":["d7163e","da69d8","ea111c"]},"extras":[]},
-    "L3": {"commun":"3978fa","chapitres":{"L3-GRP1":["9a9e5e","17fd87","37d555"],"L3-GRP2":["77715a","3f0a9f","1af92c"],"L3-ANN":["ff23cc","0f7e3a","f15e96"],"L3-MET":["a52c6a","fabc84","5ced05"],"L3-BAN":["da448a","c0e74a","ce6b3f"],"L3-CMP":["da808c","8d42ac","ed83f5"],"L3-SDF":["384922","76a1a0","39e7ef"],"L3-SER":["266e87","fe2b22","5bc295"],"L3-FOU":["312535","f1f81f","30b4d1"],"L3-GPR":["fda83e","d90ad3","a89046"],"L3-GDF":["c39c16","f75cb6","ca0daf"],"L3-NUM":["4198e6","c34b9c","e0aaf0"],"L3-PROG":["e88fc9","19a83a","ecdfa8"],"L3-MES":["d4f80e","55d86f","febf4b"],"L3-PRC":["818186","7011e2","bc19ab"],"L3-PRF":["a1526b","68060b","ebf543"]},"extras":[]},
-    "capes": {"commun":"153500","chapitres":{"capes-01":["fb0206","504126","f73486"],"capes-02":["b06381","21972e","853260"],"capes-03":["3127ee","1f1592","6332d4"],"capes-04":["811e1b","5f346b","079c37"],"capes-05":["87e5b7","cb069d","433309"],"capes-06":["db1d22","9abc22","af87df"],"capes-07":["4ee84f","cb9222","4543c6"],"capes-08":["49d3ad","4820f6","5e78bb"],"capes-09":["f8cfd1","e4496a","5bde1d"],"capes-10":["2e6d2b","4af092","352094"],"capes-11":["692fa0","af1af6","94fac9"],"capes-12":["52c1fa","c8590c","e00e0d"],"capes-13":["7b23ab","d10399","21026e"],"capes-14":["76a15a","13a872","048d88"],"capes-15":["44df30","1eb18b","6a7500"],"capes-oral2":["9e1783","c75d08","8a7d9d"],"capes-oral2-cas":["ac9729","a88c39","82bd1f"]},"extras":[]},
+    "2nde": {"commun":"6f2f81","chapitres":{"2N1":["fc068b","4c0e1c","b9795c"],"2N2":["ab953f","aafe74","0990d3"],"2N3":["bd3ef1","e8825c","ed4363"],"2N4":["3dfdda","1843cb","0a8322"],"2N5":["b23b6d","524aa0","f54631"],"2A1":["0a2209","6e241a","752fd2"],"2A2":["479dd2","761d43","94f842"],"2A3":["fe8977","11303c","fabad0"],"2G1":["580c19","a56278","a40820"],"2G2":["83b8d1","fae3c8","5a80c8"],"2G3":["21c0e3","00f3f7","d0b29f"],"2S1":["34f4a6","20c8d0","9a8415"],"2S2":["fe60b1","0144d8","4ed18b"],"2S3":["6bba3c","b5f46b","be0aa8"],"2S4":["ef0f81","3ff479","0ec2fc"]},"extras":[]},
+    "1ere": {"commun":"a929d4","chapitres":{"1A1":["e7252d","8381d7","d93e33"],"1A2":["2f04e2","d16d18","01ac5d"],"1A3":["a18ba0","2f8e2d","c882bc"],"1A4":["241b65","02a0df","531015"],"1A5":["cd8685","6bb13f","c43f50"],"1A6":["989c5a","68fadb","66688a"],"1G1":["4cc445","6df78a","ddf32e"],"1G2":["6114d0","cadb28","04cbcc"],"1G3":["09300d","f340c9","d73b63"],"1S1":["7a86a0","42485c","7a27bc"],"1S2":["4d4c01","6b0e78","c59c6f"],"1S3":["5e4e35","c82368","4cecdb"]},"extras":["js/eaGenerators.js?v=bf71cd61b4"]},
+    "1tc": {"commun":"1bfe60","chapitres":{"1TC1":["7ba367","bea656","9e87a5"],"1TC2":["c222c0","dbb8ea","a54551"],"1TC3":["f519d3","f100dc","4ed931"],"1TC4":["14a05b","6aa7e4","073ce9"],"1TC5":["1ed3b5","c777d1","6d5295"],"1TC6":["e33f0b","43962a","d977a3"]},"extras":["js/eaGenerators.js?v=bf71cd61b4"]},
+    "1techno": {"commun":"9f83d8","chapitres":{"1T1":["c95178","ffc20d","0dfbc5"],"1T2":["7237eb","dd3bfb","d4b3f2"],"1T3":["07297b","ccf25f","adf8c5"],"1T4":["13d9fe","1b4c5e","9fb26a"],"1T5":["7a41de","070403","cacd4c"],"1T6":["ef660f","444b9b","9d523e"],"1T7":["0f1ddf","fdcab3","025e09"]},"extras":["js/eaGenerators.js?v=bf71cd61b4"]},
+    "tale": {"commun":"b5ff5b","chapitres":{"TA1":["e7b8b1","36f125","173e5e"],"TA2":["60db6d","08f73a","f8bda7"],"TA3":["09fc62","e31185","4decc2"],"TA4":["f53034","75f70a","0b74e6"],"TA5":["2a449d","96c2e4","f72c36"],"TA6":["e5f217","a1f138","8112f6"],"TA7":["26f126","dc131f","809e1a"],"TA8":["fcd875","ad2045","7624df"],"TA9":["664987","3084c2","91c8b0"],"TG1":["8fb59e","8931ae","819259"],"TG2":["47db09","be306a","e3d4a6"],"TS1":["c4849a","4457a5","778b22"],"TS2":["355915","cc6758","600f49"],"TS3":["949a3a","f2744c","ae7d95"],"TS4":["92ffbc","ea7219","4f4d33"],"TX1":["8f54d9","dd7ac8","2da473"],"TX2":["98a9f5","c94057","2d57cc"],"TX3":["915133","47d40c","129d52"],"TX4":["d6993d","855ca1","d8b0a5"],"TX5":["741345","aa0c99","1406b7"]},"extras":[]},
+    "L1": {"commun":"7fb870","chapitres":{"L1-LOG":["a4fd5d","ff219a","32dbd9"],"L1-CMP":["013f2f","f79c03","aeb89b"],"L1-MAT":["69c5c1","9d6c3b","a2e966"],"L1-EV1":["7e455b","12e181","0c53fb"],"L1-APP":["758ab2","d03715","a62285"],"L1-REL":["82506c","52f845","199778"],"L1-SUI":["42d050","043e3b","67a1ea"],"L1-CNT":["1d311a","15b6ad","70e3c7"],"L1-TAY":["09d69d","80f92f","64fe6d"],"L1-INT":["98038d","7e9418","dece1f"],"L1-GEO":["e76e64","2babb0","b0b3fa"],"L1-PRF":["12b2d1","a9e9c0","fcc33c"]},"extras":[]},
+    "L2": {"commun":"16c2d4","chapitres":{"L2-DET":["d40839","597de8","db2d19"],"L2-RED1":["f2ee99","c05350","d332e3"],"L2-RED2":["0e241b","801833","96ec49"],"L2-DUA":["b23336","a9af29","c9050d"],"L2-PRE":["7ce6d7","237384","fa5c0b"],"L2-SYM":["f3a20c","a84d33","22894f"],"L2-SER":["8b2322","49ef66","c55d6a"],"L2-RIE":["8f1695","a20cc7","604e1e"],"L2-ING":["02e682","c6cc7a","e1fe38"],"L2-EDO":["2a3c44","b84702","824845"],"L2-PAR":["d4140e","6f50dc","432194"],"L2-MUL":["0a1e99","8d358d","bce697"],"L2-CRB":["342db1","444db1","d170ad"],"L2-PRB":["2aec8f","10047b","6be37b"],"L2-CAL":["30a353","700496","c4c773"],"L2-PRF":["d7163e","f5d86f","ea111c"]},"extras":[]},
+    "L3": {"commun":"a317dd","chapitres":{"L3-GRP1":["9a9e5e","a56666","37d555"],"L3-GRP2":["77715a","e2527e","1af92c"],"L3-ANN":["ff23cc","592913","f15e96"],"L3-MET":["a52c6a","305090","5ced05"],"L3-BAN":["da448a","342fb3","ce6b3f"],"L3-CMP":["da808c","c75afe","ed83f5"],"L3-SDF":["384922","0d1c57","39e7ef"],"L3-SER":["266e87","892b71","5bc295"],"L3-FOU":["312535","bfebd5","30b4d1"],"L3-GPR":["fda83e","40da30","a89046"],"L3-GDF":["c39c16","f5ac86","ca0daf"],"L3-NUM":["4198e6","6d3b5e","e0aaf0"],"L3-PROG":["e88fc9","8277a0","ecdfa8"],"L3-MES":["d4f80e","7c4730","febf4b"],"L3-PRC":["818186","0e634f","bc19ab"],"L3-PRF":["a1526b","a2fa3f","ebf543"]},"extras":[]},
+    "capes": {"commun":"812890","chapitres":{"capes-01":["fb0206","7541cf","f73486"],"capes-02":["b06381","51ed1c","853260"],"capes-03":["3127ee","2cc5ab","6332d4"],"capes-04":["811e1b","795f17","079c37"],"capes-05":["87e5b7","7d3122","433309"],"capes-06":["db1d22","51d27f","af87df"],"capes-07":["4ee84f","eceb79","4543c6"],"capes-08":["49d3ad","18b9e5","5e78bb"],"capes-09":["f8cfd1","d08c6b","5bde1d"],"capes-10":["2e6d2b","7c0be9","352094"],"capes-11":["692fa0","1f6974","94fac9"],"capes-12":["52c1fa","c995a9","e00e0d"],"capes-13":["7b23ab","79ab49","21026e"],"capes-14":["76a15a","e86e79","048d88"],"capes-15":["44df30","ca1fa7","6a7500"],"capes-oral2":["9e1783","a20b37","8a7d9d"],"capes-oral2-cas":["ac9729","cd2be8","82bd1f"]},"extras":[]},
     "crpe": {"commun":"336f8e","chapitres":{"crpe-01":["50c971","6412a1","1bb3bb"],"crpe-02":["6fade1","5bb7f8","1bb3bb"],"crpe-03":["3e0fbd","65ed30","1bb3bb"],"crpe-04":["46bd92","7a5518","1bb3bb"],"crpe-05":["529c4f","5ed21c","1bb3bb"],"crpe-06":["7fac86","5c0b3b","1bb3bb"],"crpe-07":["4a1bbf","4a4f2b","1bb3bb"],"crpe-08":["0763bc","93026a","1bb3bb"],"crpe-09":["7ef495","52fb22","1bb3bb"],"crpe-10":["f18983","e39c4d","1bb3bb"],"crpe-11":["57f29d","110471","1bb3bb"]},"extras":[],"besoins":{"crpe-01":["6N5","N5","6N1"],"crpe-02":["6N2","6N6","6N7","5N3","4N2","N1"],"crpe-03":["5N1","5N2","4N1","4N3","4N4","N3"],"crpe-04":["5N5","4N5","N2","N2bis","N4"],"crpe-05":["6P1","5P1","4P1"],"crpe-06":["5P2","4P2","Org1","Org3"],"crpe-07":["6D1","5D1","4D1","Org2","5D2","4D2","Org4"],"crpe-08":["6M1","6M2","6M3","6M4","5G6","4G4"],"crpe-09":["6G3","6G4","5G3","4G2","G0","G1","G2","G2bis","G7","4G1"],"crpe-10":["6G2","5G2","5G5","6G5","4G3","G3","G6","G4","G5"],"crpe-11":["6A1","5A1","4A1","Algo"]},"sansBanque":true},
-    "sante": {"commun":"8d8ee6","chapitres":{"sante-01":["2d3631","207ce8","5b5790"],"sante-02":["4e7986","173a8a","5b5790"],"sante-03":["710920","4cbab8","5b5790"],"sante-04":["738bb3","1c9f29","5b5790"],"sante-05":["704dda","4c8de9","5b5790"],"sante-06":["34feb1","cae672","5b5790"],"sante-07":["0d5bca","c7b5b3","5b5790"],"sante-08":["6f4eb5","fb9553","5b5790"],"sante-09":["a9d201","a06bfd","5b5790"],"sante-10":["b686a8","f83362","5b5790"],"sante-11":["f8e936","84347e","5b5790"]},"extras":[],"sansBanque":true},
-    "pass": {"commun":"1008d9","chapitres":{"pass-01":["cbe88f","df4271","aa3b14"],"pass-02":["1d0aee","b35817","aa3b14"],"pass-03":["bde4f6","59774f","aa3b14"],"pass-04":["10345a","62b69c","aa3b14"],"pass-05":["e5d707","85d4b2","aa3b14"],"pass-06":["f292f5","6585bc","aa3b14"],"pass-07":["757e95","6e6e76","aa3b14"],"pass-08":["c72684","c34aa3","aa3b14"],"pass-09":["03a610","25ebbf","aa3b14"],"pass-10":["788217","53b326","aa3b14"],"pass-11":["0ca75d","459041","aa3b14"]},"extras":[],"sansBanque":true},
-    "veto": {"commun":"60284d","chapitres":{"veto-01":["3dea07","49e142","85a247"],"veto-02":["ea1039","8cf5bb","85a247"],"veto-03":["fd9151","bdd2a5","85a247"],"veto-04":["466407","a1b4a8","85a247"],"veto-05":["a1b028","847275","85a247"],"veto-06":["558c9f","0c66f3","85a247"],"veto-07":["e37c54","429f35","85a247"],"veto-08":["a67374","5e4eef","85a247"],"veto-09":["3c14f1","61c65c","85a247"],"veto-10":["4e9438","e961f6","85a247"],"veto-11":["b042cc","546a62","85a247"],"veto-12":["7f5156","844de9","85a247"],"veto-13":["846fba","7a7156","85a247"]},"extras":[],"sansBanque":true}
+    "sante": {"commun":"5029ac","chapitres":{"sante-01":["2d3631","f97d4d","5b5790"],"sante-02":["4e7986","6eaf26","5b5790"],"sante-03":["710920","db1e3a","5b5790"],"sante-04":["738bb3","8826f8","5b5790"],"sante-05":["704dda","0012ca","5b5790"],"sante-06":["34feb1","7c933b","5b5790"],"sante-07":["0d5bca","890b5b","5b5790"],"sante-08":["6f4eb5","a96191","5b5790"],"sante-09":["a9d201","cbd6f8","5b5790"],"sante-10":["b686a8","5b4084","5b5790"],"sante-11":["f8e936","de7b52","5b5790"]},"extras":[],"sansBanque":true},
+    "pass": {"commun":"346ffc","chapitres":{"pass-01":["cbe88f","60a846","aa3b14"],"pass-02":["1d0aee","f1d3d1","aa3b14"],"pass-03":["bde4f6","1d35ef","aa3b14"],"pass-04":["10345a","80e78e","aa3b14"],"pass-05":["e5d707","b4ab71","aa3b14"],"pass-06":["f292f5","41dd88","aa3b14"],"pass-07":["757e95","33ba99","aa3b14"],"pass-08":["c72684","b0ccea","aa3b14"],"pass-09":["03a610","5457ac","aa3b14"],"pass-10":["788217","028e45","aa3b14"],"pass-11":["0ca75d","45ae61","aa3b14"]},"extras":[],"sansBanque":true},
+    "agreg": {"commun":"9351c1","chapitres":{"agreg-01":["80ef87","157293","80ef87"],"agreg-02":["b0b40b","a3db90","161e77"],"agreg-03":["80ef87","79fdbb","80ef87"],"agreg-04":["80ef87","2f1940","80ef87"],"agreg-05":["80ef87","5db52e","80ef87"],"agreg-06":["80ef87","fa4af5","80ef87"],"agreg-07":["80ef87","1e0daa","80ef87"],"agreg-08":["80ef87","d6d9b6","80ef87"],"agreg-09":["80ef87","74749a","80ef87"],"agreg-10":["80ef87","ea1578","80ef87"],"agreg-11":["80ef87","5de0f0","80ef87"],"agreg-12":["80ef87","521d6b","80ef87"],"agreg-13":["80ef87","716b68","80ef87"],"agreg-14":["80ef87","abe3ee","80ef87"],"agreg-15":["80ef87","2e4b96","80ef87"],"agreg-16":["80ef87","7c1f09","80ef87"],"agreg-17":["80ef87","aa56f6","80ef87"],"agreg-18":["80ef87","2a21e9","80ef87"],"agreg-19":["80ef87","391efa","80ef87"],"agreg-20":["80ef87","c14ddb","80ef87"],"agreg-21":["80ef87","6e09ef","80ef87"],"agreg-22":["80ef87","06011b","80ef87"],"agreg-23":["80ef87","2f5805","80ef87"],"agreg-24":["80ef87","26c634","80ef87"],"agreg-25":["80ef87","e6a783","80ef87"],"agreg-26":["80ef87","29eb17","80ef87"],"agreg-27":["80ef87","51c1b6","80ef87"]},"extras":[]},
+    "veto": {"commun":"f98272","chapitres":{"veto-01":["3dea07","92b608","85a247"],"veto-02":["ea1039","5dfd02","85a247"],"veto-03":["fd9151","1dd224","85a247"],"veto-04":["466407","a4e62e","85a247"],"veto-05":["a1b028","a51ca4","85a247"],"veto-06":["558c9f","e7aed6","85a247"],"veto-07":["e37c54","f2ad35","85a247"],"veto-08":["a67374","59824f","85a247"],"veto-09":["3c14f1","898682","85a247"],"veto-10":["4e9438","2f079b","85a247"],"veto-11":["b042cc","1e91e2","85a247"],"veto-12":["7f5156","cac208","85a247"],"veto-13":["846fba","5f18f8","85a247"]},"extras":[],"sansBanque":true}
   }
   </script>
 
@@ -1595,23 +1602,23 @@
   <!-- Modules applicatifs -->
   <script defer src="js/data/defis.js?v=3bb2c75031"></script>
   <script defer src="js/events.js?v=a378e9e310"></script>
-  <script defer src="js/badges.js?v=ed22422b79"></script>
-  <script defer src="js/storage.js?v=bdcbdbbaf0"></script>
+  <script defer src="js/badges.js?v=09b1df6485"></script>
+  <script defer src="js/storage.js?v=5bee9c82ca"></script>
   <script defer src="js/audioEffects.js?v=6a42222dc7"></script>
   <script defer src="js/confetti.js?v=6e227f818d"></script>
   <script defer src="js/seasonSnow.js?v=a142c5f9f1"></script>
   <script defer src="js/mathRenderer.js?v=d5ac96b9ad"></script>
   <script defer src="js/geometryFigures.js?v=d069af3233"></script>
   <script defer src="js/scratchRenderer.js?v=8224bc1173"></script>
-  <script defer src="js/adaptiveEngine.js?v=7419ae2bd0"></script>
-  <script defer src="js/generatorsCore.js?v=6ff031d307"></script>
+  <script defer src="js/adaptiveEngine.js?v=dd479d5bf7"></script>
+  <script defer src="js/generatorsCore.js?v=71ac458601"></script>
   <script defer src="js/dataLoader.js?v=55da5133c7"></script>
-  <script defer src="js/app.js?v=9d7f13877c"></script>
+  <script defer src="js/app.js?v=5303fa4c8c"></script>
   <script defer src="js/app/home.js?v=e9cee44a58"></script>
   <script defer src="js/app/tools.js?v=07db847d4a"></script>
-  <script defer src="js/app/training.js?v=00b2820df3"></script>
-  <script defer src="js/app/course.js?v=90808334bd"></script>
-  <script defer src="js/app/sheets.js?v=943b4b3587"></script>
+  <script defer src="js/app/training.js?v=86510f639a"></script>
+  <script defer src="js/app/course.js?v=b505500b17"></script>
+  <script defer src="js/app/sheets.js?v=c63badaaed"></script>
   <script defer src="js/app/defi.js?v=d2a632015d"></script>
   <script defer src="js/app/stats.js?v=4b4f121d83"></script>
   <script defer src="js/app/events.js?v=f8308b3e2d"></script>

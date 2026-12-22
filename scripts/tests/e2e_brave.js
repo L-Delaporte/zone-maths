@@ -640,7 +640,7 @@ async function step(label, fn) {
     return '5P2 et le rituel ouverts sans réseau';
   });
 
-  for (const level of ['6eme', '5eme', '4eme', '3eme', '2nde', '1ere', '1tc', '1techno', 'tale', 'L1', 'L2', 'L3', 'capes', 'crpe', 'sante', 'pass', 'veto']) {
+  for (const level of ['6eme', '5eme', '4eme', '3eme', '2nde', '1ere', '1tc', '1techno', 'tale', 'L1', 'L2', 'L3', 'capes', 'agreg', 'crpe', 'sante', 'pass', 'veto']) {
     await step(`Niveau ${level} : chargement + chapitre + exercice`, async () => {
       await evaluate(`window.MathsApp.switchLevel('${level}', true)`);
       await waitFor(`${ready(level)} && window.MathsApp.currentLevel === '${level}'`);

@@ -233,7 +233,7 @@
       const byLevel = {};
       chapters.forEach(c => window.MathsChapterLevels.of(c).forEach(l => { (byLevel[l] = byLevel[l] || []).push(c); }));
       Object.keys(byLevel).forEach(level => {
-        if (['capes', 'crpe', 'sante', 'pass', 'veto'].includes(level) || /capes/i.test(level)) return;
+        if (['capes', 'agreg', 'crpe', 'sante', 'pass', 'veto'].includes(level) || /capes/i.test(level)) return;
         const list = byLevel[level];
         const minRank = arr => arr.reduce((m, c) => Math.min(m, this.chapterRank(data, c)), 5);
         const lname = this.levelName(level);

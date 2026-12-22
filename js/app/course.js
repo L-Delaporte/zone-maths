@@ -99,7 +99,7 @@ Object.assign(window.MathsApp, {
     if (!course) {
       const chMeta = (window.MATHS_CHAPTERS || []).find(c => c.id === this.currentChapterId);
       if (chMeta) {
-        const isUniversity = ['L1', 'L2', 'L3', 'capes'].includes(this.currentLevel);
+        const isUniversity = ['L1', 'L2', 'L3', 'capes', 'agreg'].includes(this.currentLevel);
         const resourceCallout = !isUniversity ? '' : `
           <div class="callout callout-info" style="margin-top: 1.25rem; padding: 0.9rem; border-radius: 8px; background: var(--bg-hover, #f1f5f9); border-left: 4px solid var(--primary, #2563eb);">
             🎓 <strong>Ressources universitaires (${cycleInfo.name}) :</strong> Définitions formelles, théorèmes fondamentaux et méthodologie d'après les enseignements magistraux et TD de Licence de Mathématiques.
@@ -147,7 +147,7 @@ Object.assign(window.MathsApp, {
     let html = `
       <div class="course-sheet-header">
         <div class="course-header-titles">
-          <h3 class="course-sheet-title">${course.title}</h3>
+          <h3 class="course-sheet-title">${course.title}${this.courseScopePill(course.scope)}</h3>
         </div>
         <div class="course-header-actions">
           <button class="btn-secondary no-print course-print-btn" data-click="print" title="Imprimer le cours"><span style="margin-right: 0.35rem;" aria-hidden="true">🖨️</span>Imprimer le cours</button>
@@ -173,7 +173,7 @@ Object.assign(window.MathsApp, {
       course.keyPoints.forEach(kp => {
         html += `
           <div class="course-card">
-            <h3>${kp.title}</h3>
+            <h3>${kp.title}${this.courseScopePill(kp.scope)}</h3>
             <div class="course-card-body">${window.MathsRenderer.markdownToHtml(kp.content)}</div>
           </div>
         `;
@@ -194,6 +194,8 @@ Object.assign(window.MathsApp, {
         `;
       });
     }
+
+    html += this.renderContestSections(course);
 
     // Pièges à éviter
     if (course.traps && course.traps.length) {
@@ -253,6 +255,72 @@ Object.assign(window.MathsApp, {
     container.innerHTML = html;
     window.MathsRenderer.renderElement(container);
     this.watchFormulaOverflow(container);
+  },
+
+  /** Mention d'un chapitre ou d'une partie propre à l'agrégation externe (champ scope) */
+  courseScopePill(scope) {
+    return scope === 'externe' ? ' <span class="course-scope-pill">Externe</span>' : '';
+  },
+
+  /**
+   * Agrégation : développements démontrés, affirmations vraies ou fausses et questions du jury
+   * (course.developments, trueFalse, juryQuestions). Preuves et réponses sont repliées, puis dépliées à l'impression.
+   */
+  renderContestSections(course) {
+    const md = (s) => window.MathsRenderer.markdownToHtml(s);
+    const lessonList = (label, list) => (!list || !list.length ? '' : `<li><strong>${label} :</strong> ${list.map((l) => `<span class="course-lesson-ref">${l.n}. ${l.t}</span>`).join(' ; ')}</li>`);
+    const lookup = (course.lessonIndex || []).map((g) => `
+      <div class="course-card course-lesson-index">
+        <h3><span aria-hidden="true">🧭</span> ${g.title}</h3>
+        ${g.intro ? md(g.intro) : ''}
+        ${g.lessons.map((l) => `
+          <details class="course-details">
+            <summary>${l.n}. ${l.t}</summary>
+            <div class="course-details-body"><ul>${l.items.map((d) => `<li><a href="?chapitre=${d.id}&amp;onglet=cours">${d.num}</a> : ${d.title}</li>`).join('')}</ul></div>
+          </details>`).join('')}
+      </div>`).join('');
+    const devs = (course.developments || []).map((d, i) => `
+      <div class="course-card course-development">
+        <h3><span aria-hidden="true">🎓</span> Développement ${i + 1} : ${d.title}${this.courseScopePill(d.scope)}</h3>
+        <div class="course-card-body">${md(d.statement)}</div>
+        <details class="course-details">
+          <summary>Démonstration rédigée</summary>
+          <div class="course-details-body">${md(d.proof)}</div>
+        </details>
+        ${d.tips && d.tips.length ? `<details class="course-details"><summary>Conseils pour l'oral</summary><div class="course-details-body"><ul>${d.tips.map((t) => `<li>${md(t)}</li>`).join('')}</ul></div></details>` : ''}
+        ${d.lessons ? `<details class="course-details"><summary>Leçons où le proposer</summary><div class="course-details-body"><ul>${lessonList('Externe 2027', d.lessons.externe)}${lessonList('Interne', d.lessons.interne)}</ul></div></details>` : ''}
+      </div>`).join('');
+    const tf = (course.trueFalse || []).length ? `
+      <div class="course-card course-truefalse">
+        <h3><span aria-hidden="true">⚖️</span> Vrai ou faux ? Décidez, justifiez, puis vérifiez</h3>
+        ${course.trueFalse.map((x) => `
+          <details class="course-details">
+            <summary>${x.q}</summary>
+            <div class="course-details-body"><p class="math-p"><strong>${x.v ? 'Vrai.' : 'Faux.'}</strong></p>${md(x.a)}</div>
+          </details>`).join('')}
+      </div>` : '';
+    const jury = (course.juryQuestions || []).length ? `
+      <div class="course-card course-jury">
+        <h3><span aria-hidden="true">💬</span> Questions que le jury peut poser</h3>
+        ${course.juryQuestions.map((x) => `
+          <details class="course-details">
+            <summary>${x.q}</summary>
+            <div class="course-details-body">${md(x.a)}</div>
+          </details>`).join('')}
+      </div>` : '';
+    if ((devs || tf || jury) && !this._detailsPrintReady) {
+      this._detailsPrintReady = true;
+      let opened = [];
+      window.addEventListener('beforeprint', () => {
+        opened = Array.from(document.querySelectorAll('details.course-details:not([open])'));
+        opened.forEach((d) => { d.open = true; });
+      });
+      window.addEventListener('afterprint', () => {
+        opened.forEach((d) => { d.open = false; });
+        opened = [];
+      });
+    }
+    return lookup + devs + tf + jury;
   },
 
   /** Fondu au bord des formules plus larges que l'écran : il signale qu'il reste à faire défiler. */

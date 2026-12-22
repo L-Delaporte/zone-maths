@@ -178,6 +178,8 @@ const LEVELS = [
     intro: "Troisième année de licence : théorie des groupes, anneaux, topologie des espaces métriques, espaces de Banach, séries de Fourier, théorie de la mesure, probabilités et analyse numérique." },
   { code: 'capes', slug: 'capes', label: 'CAPES', de: 'CAPES', cycle: 'concours', app: 'capes', edu: 'Concours — CAPES de mathématiques',
     intro: "Préparation aux oraux du CAPES de mathématiques : leçons d'oral avec plan (sur les grands thèmes du secondaire : géométrie vectorielle, nombres complexes, probabilités, statistique, dénombrement), compléments disciplinaires de niveau licence, théorème clé démontré, développements possibles, remarques du jury, et épreuve d'entretien." },
+  { code: 'agreg', slug: 'agregation', titleTag: 'Agrégation de maths : cours, développements, exercices', label: 'Agrégation', de: 'd’agrégation', cycle: 'concours', app: 'agreg', edu: 'Concours — agrégation externe et interne de mathématiques',
+    intro: "Préparation à l'agrégation de mathématiques, externe et interne : algèbre et géométrie, analyse, probabilités, méthodes numériques et modélisation (options A, B et C), avec développements entièrement démontrés, vrai ou faux corrigés, questions de jury et problèmes d'écrit." },
   { code: 'crpe', slug: 'professeur-des-ecoles', label: 'Professeur des écoles', de: 'du CRPE', cycle: 'concours', app: 'crpe', edu: 'Concours — concours de recrutement de professeurs des écoles (CRPE)',
     intro: "Les mathématiques du concours de professeur des écoles (programme du cycle 4) : nombres et calculs, proportionnalité et fonctions, statistiques et probabilités, grandeurs et mesures, géométrie, algorithmique, avec analyses d'erreurs d'élèves." },
   { code: 'sante', slug: 'prepa-sante', label: 'Prépa santé', de: 'de prépa santé', cycle: 'concours', app: 'sante', edu: 'Lycée — terminale, préparation aux études de santé (PASS, L.AS)',
@@ -189,9 +191,10 @@ const LEVELS = [
 ];
 /** Libellé court du niveau dans les titres (« Pythagore en 4e », « Maths en terminale »). */
 const SHORT = { '6eme': '6e', '5eme': '5e', '4eme': '4e', '3eme': '3e', '2nde': 'seconde', '1ere': 'première', '1tc': 'première (tronc commun)', '1techno': 'première technologique', tale: 'terminale',
-  L1: 'L1', L2: 'L2', L3: 'L3', capes: 'CAPES', crpe: 'CRPE', sante: 'prépa santé', pass: 'PASS / L.AS', veto: 'prépa BCPST' };
+  L1: 'L1', L2: 'L2', L3: 'L3', capes: 'CAPES', agreg: 'agrégation', crpe: 'CRPE', sante: 'prépa santé', pass: 'PASS / L.AS', veto: 'prépa BCPST' };
 for (const l of LEVELS) { l.short = SHORT[l.code]; l.en = `en ${l.short}`; }
 LEVELS.find((l) => l.code === 'crpe').en = 'pour le CRPE';
+LEVELS.find((l) => l.code === 'agreg').en = 'pour l’agrégation';
 const SCHOOL_ORDER = ['6eme', '5eme', '4eme', '3eme', '2nde', '1ere', 'tale'];
 /** Niveaux scolaires (collège, lycée), y compris les voies de première hors spécialité. */
 const SCHOOL_LEVELS = [...SCHOOL_ORDER, '1tc', '1techno'];
@@ -200,6 +203,7 @@ function tierNames(code) {
   const base = ['Socle et automatismes', 'Entraînement guidé'];
   if (code === 'sante') return ['Socle et automatismes', 'Entraînement et méthodes', 'Objectif études de santé', 'Problèmes et interprétation'];
   if (code === 'pass') return ['Socle et automatismes', 'Entraînement et méthodes', 'Niveau partiels (épreuve)', 'Problèmes et interprétation'];
+  if (code === 'agreg') return ['Socle et réflexes', 'Entraînement et méthodes', 'Niveau écrit', 'Niveau oral et rigueur'];
   if (code === 'veto') return ['Socle et automatismes', 'Entraînement et méthodes', 'Niveau concours (écrit)', 'Problèmes et démonstrations'];
   if (code === 'crpe') return ['Socle et automatismes', 'Entraînement et méthodes', 'Niveau concours (écrit)', 'Problèmes, justifications et erreurs d\u2019élèves'];
   if (['L1', 'L2', 'L3'].includes(code)) return ['Socle et définitions', 'Entraînement et méthodes', 'Niveau examen', 'Démonstrations et rigueur'];
@@ -567,6 +571,9 @@ ${inner}
     </section>`;
 }
 
+/** Mention d'une partie propre à l'agrégation externe. */
+const scopePill = (scope) => (scope === 'externe' ? ' <span class="cours-scope">Externe</span>' : '');
+
 function courseSections(ch, course, capes) {
   const out = []; // {id, title, html}
   if (capes) {
@@ -597,11 +604,24 @@ function courseSections(ch, course, capes) {
     html: `<ul class="cours-list">${objectives.map((o) => `<li>${inline(o)}</li>`).join('')}</ul>` });
   const kp = course.keyPoints || course.sections || [];
   if (kp.length) out.push({ id: 'cours', title: 'Le cours',
-    html: kp.map((k) => `<article class="cours-card"><h3>${inline(k.title)}</h3>${rich(k.content)}</article>`).join('\n') });
+    html: kp.map((k) => `<article class="cours-card"><h3>${inline(k.title)}${scopePill(k.scope)}</h3>${rich(k.content)}</article>`).join('\n') });
   if ((course.methods || []).length) out.push({ id: 'methodes', title: 'Méthodes et exemples rédigés',
     html: course.methods.map((m) => `<article class="cours-card cours-method"><h3>${inline(m.title)}</h3>
 ${m.example ? `<div class="cours-example"><p class="cours-example-label">Exemple</p>${rich(m.example)}</div>` : ''}
 ${(m.steps || []).length ? `<ol class="cours-steps">${m.steps.map((s) => `<li>${rich(s)}</li>`).join('')}</ol>` : ''}</article>`).join('\n') });
+  // Agrégation : développements démontrés, vrai ou faux, questions du jury
+  (course.lessonIndex || []).forEach((g, i) => out.push({ id: `lecons-${i + 1}`, title: inline(g.title),
+    html: `${g.intro ? rich(g.intro) : ''}\n${g.lessons.map((l) => `<details class="cours-flash"><summary>${l.n}. ${inline(l.t)}</summary><div class="cours-flash-a"><ul class="cours-list">${l.items.map((d) => `<li>${esc(d.num)}${NB}: ${inline(d.title)}</li>`).join('')}</ul></div></details>`).join('\n')}` }));
+  if ((course.developments || []).length) out.push({ id: 'developpements', title: 'Développements rédigés pour l\u2019oral',
+    html: course.developments.map((d) => `<article class="cours-card cours-theorem"><h3>${inline(d.title)}${scopePill(d.scope)}</h3>${rich(d.statement)}
+<details class="cours-solution"><summary>Démonstration</summary><div>${rich(d.proof)}</div></details>
+${(d.tips || []).length ? `<details><summary>Conseils pour l\u2019oral</summary><div><ul class="cours-list">${d.tips.map((t) => `<li>${inline(t)}</li>`).join('')}</ul></div></details>` : ''}
+${d.lessons ? `<details><summary>Leçons où le proposer</summary><div>${[['Externe 2027', d.lessons.externe], ['Interne', d.lessons.interne]].filter(([, l]) => l && l.length).map(([name, l]) => `<p><strong>${name}${NB}:</strong></p><ul class="cours-list">${l.map((x) => `<li>${x.n}. ${inline(x.t)}</li>`).join('')}</ul>`).join('')}</div></details>` : ''}</article>`).join('\n') });
+  if ((course.trueFalse || []).length) out.push({ id: 'vrai-faux', title: 'Vrai ou faux\u00a0?',
+    html: `<p class="cours-note">Décidez, justifiez par une preuve ou un contre-exemple, puis vérifiez.</p>
+<div class="cours-flashcards">${course.trueFalse.map((x) => `<details class="cours-flash"><summary>${inline(x.q)}</summary><div class="cours-flash-a"><p><strong>${x.v ? 'Vrai.' : 'Faux.'}</strong></p>${rich(x.a)}</div></details>`).join('\n')}</div>` });
+  if ((course.juryQuestions || []).length) out.push({ id: 'jury', title: 'Questions que le jury peut poser',
+    html: `<div class="cours-flashcards">${course.juryQuestions.map((x) => `<details class="cours-flash"><summary>${inline(x.q)}</summary><div class="cours-flash-a">${rich(x.a)}</div></details>`).join('\n')}</div>` });
   if ((course.traps || []).length) out.push({ id: 'pieges', title: 'Pièges fréquents',
     html: `<ul class="cours-list cours-traps">${course.traps.map((t) => `<li>${inline(t.replace(/^\s*⚠️\s*/, ''))}</li>`).join('')}</ul>` });
   if ((course.flashcards || []).length) out.push({ id: 'revision', title: 'Questions de révision',
@@ -773,7 +793,7 @@ function chapterTitleTag(ch, lvl) {
     .filter((x, i, arr) => x && !x.includes(':') && arr.indexOf(x) === i);
   const cands = [];
   const suffixes = [' : cours et exercices corrigés', ' : cours et exercices', ' : cours'];
-  if (['crpe', 'sante', 'pass', 'veto'].includes(lvl.code) && ch.shortTitle) {
+  if (['crpe', 'sante', 'pass', 'veto', 'agreg'].includes(lvl.code) && ch.shortTitle) {
     // Libellé « pour le CRPE » plus long : le titre court du chapitre passe avant les têtes tronquées.
     const short = plain(ch.shortTitle).replace(/\s*&\s*/g, ' et ').replace(/\btrigo\b/, 'trigonométrie');
     for (const subj of [tt, short]) for (const suffix of suffixes) cands.push(`${subj} ${lvl.en}${suffix}`);
@@ -903,6 +923,13 @@ function levelFaqs(lvl, items, groups) {
       a: `Il n'existe pas de programme national commun : chaque université fixe le contenu et les épreuves de ses unités d'enseignement. ${pass ? 'On y retrouve presque toujours la biostatistique (probabilités, lois, estimation, tests) et des outils d\u2019analyse.' : 'Les notions de terminale les plus utilisées sont les calculs de dosage, l\u2019exponentielle et le logarithme, les probabilités conditionnelles et la loi binomiale.'} Le site les couvre en ${items.length} chapitres : ${groups.map((g) => plain(g.name).toLowerCase()).join(', ')}.` });
     faqs.push({ q: pass ? 'Comment s\u2019entraîner en biostatistique ?' : 'Comment s\u2019entraîner pour les études de santé ?', a: `Choisissez un chapitre puis « S'entraîner » : exercices générés à chaque tirage et problèmes en contexte médical, corrigés immédiatement, en quatre paliers (${tierNames(lvl.code).map((n, i) => `${i + 1}. ${n}`).join(', ')}).` });
     faqs.push({ q: 'Les études de santé changent-elles en 2027 ?', a: 'Oui (repère de novembre 2026). En 2026-2027, l’accès se fait encore par le PASS ou par une L.AS. Le décret n° 2026-988 du 23 octobre 2026 crée une licence portail santé à partir de la rentrée 2027, dont la première année est organisée par chaque université ; les parcours actuels sont maintenus à titre transitoire jusqu’à la fin de l’année 2028-2029. Les mathématiques travaillées ici restent utiles, mais vérifiez les modalités auprès de l’université visée.' });
+    faqs.push({ q: 'Ces contenus sont-ils gratuits ?', a: 'Oui, comme tout le site : sans inscription, sans publicité, sous licence libre CC BY-NC-SA.' });
+    return faqs;
+  }
+  if (lvl.code === 'agreg') {
+    faqs.push({ q: 'Ces chapitres préparent-ils l\u2019agrégation externe ou interne ?', a: `Les deux. Les ${items.length} chapitres suivent les programmes de la session 2027 : ${groups.map((g) => lcFirst(plain(g.name))).join(', ')}. Les chapitres et les parties propres au concours externe portent la mention « Externe ».` });
+    faqs.push({ q: 'Que contient chaque chapitre ?', a: 'Une synthèse du cours, des méthodes, des développements entièrement démontrés avec les leçons où les proposer, des affirmations vraies ou fausses à justifier, des questions de jury avec leur réponse, des exercices en quatre paliers et des problèmes d’écrit corrigés.' });
+    faqs.push({ q: 'Ces contenus remplacent-ils les rapports du jury ?', a: 'Non. Le programme et le rapport du jury de votre session, publiés sur les sites officiels, restent la référence. Les plans de leçon ne sont pas fournis tout faits : le jury attend un choix personnel que l’on sait défendre.' });
     faqs.push({ q: 'Ces contenus sont-ils gratuits ?', a: 'Oui, comme tout le site : sans inscription, sans publicité, sous licence libre CC BY-NC-SA.' });
     return faqs;
   }

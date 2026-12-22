@@ -569,3 +569,16 @@
   .cours-faq-item > div { display: block; }
 }
 .hub-chapters + .cours-note, .hub-grid + .cours-note { margin-top: 0.85rem; }
+
+/* Agrégation : partie propre au concours externe */
+.cours-scope {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--primary-border);
+  background: var(--primary-subtle);
+  color: var(--primary-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  vertical-align: middle;
+}

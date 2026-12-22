@@ -11194,3 +11194,47 @@ html:not([data-simple]) .lac-hero .lac-title { max-width: calc(100% - 330px); }
   .lac-next > button { width: 100%; justify-content: center; }
   .lac-actions > button:not(.lac-pause) { flex: 1 1 100%; justify-content: center; }
 }
+
+/* =========================================================================
+   Agrégation : mention « Externe », développements, vrai ou faux, questions du jury
+   ========================================================================= */
+.course-scope-pill {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--primary-border);
+  background: var(--primary-subtle);
+  color: var(--primary-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+.course-development { border-left: 4px solid var(--tier-4-strong, #7c3aed); }
+.course-details {
+  margin-top: 0.6rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+.course-details > summary {
+  cursor: pointer;
+  padding: 0.65rem 0.9rem;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--text-main);
+}
+.course-details[open] > summary { border-bottom: 1px solid var(--border-color); }
+.course-details-body {
+  padding: 0.75rem 1rem;
+  line-height: 1.8;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.course-details-body ul { padding-left: 1.25rem; }
+.course-details-body li > .math-p { margin: 0.2rem 0; }
+@media print {
+  .course-details { border: none; background: transparent; margin-top: 4px; }
+  .course-details > summary { list-style: none; padding: 2px 0; }
+  .course-details-body { padding: 2px 0 4px 8px; font-size: 9pt; line-height: 1.4; }
+}

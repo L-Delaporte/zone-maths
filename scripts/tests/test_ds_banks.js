@@ -103,7 +103,9 @@ let total = 0;
 for (const [chapterId, list] of Object.entries(bank)) {
   if (!chapterIds.has(chapterId)) fail(`MATHS_DS_BANK : chapitre inconnu ${chapterId}`);
   if (!Array.isArray(list)) { fail(`MATHS_DS_BANK[${chapterId}] n'est pas une liste`); continue; }
-  const minHere = SECONDAIRE.includes(LEVEL_OF[chapterId]) ? Math.max(MIN_SECONDAIRE, MIN_PER_CHAPTER) : MIN_PER_CHAPTER;
+  // Agrégation : trois longs problèmes par chapitre, servis ensemble (épreuve d'écrit)
+  const contest = LEVEL_OF[chapterId] === 'agreg';
+  const minHere = contest ? 3 : SECONDAIRE.includes(LEVEL_OF[chapterId]) ? Math.max(MIN_SECONDAIRE, MIN_PER_CHAPTER) : MIN_PER_CHAPTER;
   if (list.length < minHere) fail(`${chapterId} : ${list.length} exercice(s) < ${minHere}`);
   const diffs = new Set(list.map(e => e && e.difficulty));
   if (list.length >= 4 && diffs.size < 3) fail(`${chapterId} : difficultés trop peu variées`);
@@ -122,7 +124,7 @@ for (const [chapterId, list] of Object.entries(bank)) {
   // au moins 3 exercices possibles, pour que deux DS successifs n'aient aucun exercice commun.
   const lvl = LEVEL_OF[chapterId];
   const plan = ['L1', 'L2', 'L3', 'capes'].includes(lvl) || !lvl ? [[1, 2], [3], [4, 3]] : [[1], [2], [3], [4, 3]];
-  if (MIN_PER_CHAPTER >= 12) {
+  if (MIN_PER_CHAPTER >= 12 && !contest) {
     plan.forEach(diffs => {
       const n = list.filter(e => e && diffs.includes(e.difficulty)).length;
       const need = diffs.length > 1 ? 3 + (diffs.includes(3) && plan.some(d => d.length === 1 && d[0] === 3) ? 3 : 0) : 3;

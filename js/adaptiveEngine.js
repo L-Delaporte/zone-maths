@@ -102,6 +102,14 @@ window.MathsAdaptiveEngine = {
         4: "Palier 4 : Problèmes & Interprétation"
       };
       return names[t] || `Palier ${t}`;
+    } else if (lvl === 'agreg') {
+      const names = {
+        1: "Palier 1 : Socle & Réflexes",
+        2: "Palier 2 : Entraînement & Méthodes",
+        3: "Palier 3 : Niveau Écrit",
+        4: "Palier 4 : Niveau Oral & Rigueur"
+      };
+      return names[t] || `Palier ${t}`;
     } else if (lvl === 'veto') {
       const names = {
         1: "Palier 1 : Socle & Automatismes",
@@ -2449,6 +2457,9 @@ window.MathsAdaptiveEngine = {
       } else if (lvl === 'sante' || lvl === 'pass') {
         tier4Title = lvl === 'pass' ? 'Prêt pour les partiels de santé' : 'Prêt pour les études de santé';
         tier4Desc = 'Avoir débloqué le palier 4 (Problèmes & Interprétation).';
+      } else if (lvl === 'agreg') {
+        tier4Title = 'En route vers l’oral de l’agrégation';
+        tier4Desc = 'Avoir débloqué le palier 4 (Niveau Oral & Rigueur).';
       } else if (lvl === 'veto') {
         tier4Title = 'Prêt pour le concours véto';
         tier4Desc = 'Avoir débloqué le palier 4 (Problèmes & Démonstrations).';

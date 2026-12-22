@@ -51,6 +51,7 @@ Object.assign(window.MathsApp, {
     if (level === 'sante') return '1 h';
     if (level === 'pass') return '1 h 30';
     if (level === 'veto') return '2 h';
+    if (level === 'agreg') return '3 h';
     return level === 'capes' ? '2 h' : '1 h 30';
   },
 
@@ -58,6 +59,7 @@ Object.assign(window.MathsApp, {
   getDsExamLabel(level = this.currentLevel) {
     if (level === 'crpe') return 'Épreuve visée : partie mathématiques de l’écrit bac+3 (épreuve de 4 h partagée avec le français, soit environ 2 h pour les mathématiques ; l’écrit bac+5 de mathématiques dure 3 h)';
     if (level === 'veto') return 'Épreuve visée : « Méthodes de calcul et raisonnement » (2 h, sans calculatrice)';
+    if (level === 'agreg') return 'Entraînement aux écrits (épreuves de 6 h) : trois problèmes de difficulté croissante sur le thème du chapitre';
     return '';
   },
 
@@ -138,7 +140,7 @@ Object.assign(window.MathsApp, {
         statement = statement.slice(0, m.index);
       }
     }
-    const type = sheet.type || (/^L\d|^capes/.test(chapterId) ? 'td' : 'devoir_entrainement');
+    const type = sheet.type || (/^L\d|^capes|^agreg/.test(chapterId) ? 'td' : 'devoir_entrainement');
     return {
       id: sheet.id || `${chapterId}-fiche-${index}`,
       chapterId,

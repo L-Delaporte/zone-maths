@@ -369,4 +369,4 @@ _L2EDO_reson() {
     );
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L2-EDO"] = "a38f78";
+(window.MathsChapitres = window.MathsChapitres || {})["L2-EDO"] = "7aed09";

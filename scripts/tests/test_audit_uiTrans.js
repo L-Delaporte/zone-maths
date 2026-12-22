@@ -44,7 +44,7 @@ for (const level of ['L1', 'L2', 'L3', 'capes']) {
 for (const level of ['L1', 'L2', 'L3']) {
   expect(!files(level).includes('js/data/data_capes.js'), `data_capes.js ne doit pas figurer dans le lot ${level}`);
 }
-for (const level of ['2nde', '1ere', '1tc', '1techno', 'tale', 'sante', 'pass', 'veto']) {
+for (const level of ['2nde', '1ere', '1tc', '1techno', 'tale', 'sante', 'pass', 'veto', 'agreg']) {
   expect(files(level).includes('js/lyceeGenerators.js'), `lyceeGenerators.js doit rester dans le lot ${level}`);
 }
 

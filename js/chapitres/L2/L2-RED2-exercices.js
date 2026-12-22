@@ -232,4 +232,4 @@ _L2RED2_mult() {
     );
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L2-RED2"] = "a38f78";
+(window.MathsChapitres = window.MathsChapitres || {})["L2-RED2"] = "7aed09";

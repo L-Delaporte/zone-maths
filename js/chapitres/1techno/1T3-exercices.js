@@ -318,4 +318,4 @@ gen_1T3(tier) {
     );
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["1T3"] = "5e6478";
+(window.MathsChapitres = window.MathsChapitres || {})["1T3"] = "02a3f9";

@@ -94,7 +94,7 @@ for (const [letter, count] of Object.entries(letters)) {
 // Concours : mention « aide complémentaire, sans garantie » sur chaque page, et plus d'agrégation dans les libellés
 {
   const NOTICE = 'ne garantit pas la réussite au concours';
-  const concoursDirs = ['capes', 'professeur-des-ecoles', 'prepa-sante', 'pass-las', 'veto-bcpst'];
+  const concoursDirs = ['capes', 'agregation', 'professeur-des-ecoles', 'prepa-sante', 'pass-las', 'veto-bcpst'];
   const concoursPages = ['cours/index.html', 'epreuve-d-entretien-capes/index.html'];
   for (const d of concoursDirs) {
     for (const f of fs.readdirSync(path.join(ROOT, 'cours', d))) if (f.endsWith('.html')) concoursPages.push(`cours/${d}/${f}`);

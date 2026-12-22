@@ -310,4 +310,4 @@ _L2CRB_torsion() {
     );
   }
 });
-(window.MathsChapitres = window.MathsChapitres || {})["L2-CRB"] = "a38f78";
+(window.MathsChapitres = window.MathsChapitres || {})["L2-CRB"] = "7aed09";
