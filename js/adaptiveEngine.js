@@ -1495,6 +1495,13 @@ window.MathsAdaptiveEngine = {
     return result.correct && this._wrongUnit(cleanUser, cleanExpected, exercise) ? { correct: false, advice: 'unit' } : result;
   },
 
+  /** Propositions choisies par leurs lettres (answerType 'lettres') : « ACD », « a, c et d », « D A C » ; l'ordre ne compte pas. */
+  checkLettres(userAnswer, expected) {
+    const lire = (s) => [...new Set(String(s).toUpperCase().replace(/\b(?:ET|AUCUNE)\b/g, ' ').match(/[A-Z]/g) || [])].sort().join('');
+    if (/^\s*(?:aucune|0)\s*$/i.test(expected)) return { correct: /^\s*(?:aucune|0)\s*$/i.test(userAnswer) };
+    return { correct: lire(userAnswer) === lire(expected) && lire(userAnswer) !== '' };
+  },
+
   /**
    * Analyse complète d'une saisie exacte : { correct, advice }.
    * advice n'est renseigné que si la réponse est refusée mais mérite un conseil sans pénalité.
@@ -1506,6 +1513,7 @@ window.MathsAdaptiveEngine = {
     if (exercise.answerType === 'developpement') return this.checkDeveloppement(userAnswer, exercise.answer);
     if (exercise.answerType === 'equationDroite') return this.checkEquationDroite(userAnswer, exercise.answer);
     if (exercise.answerType === 'canonique') return this.checkCanonique(userAnswer, exercise.answer);
+    if (exercise.answerType === 'lettres') return this.checkLettres(userAnswer, exercise.answer);
     const expectedList = [exercise.answer].concat(Array.isArray(exercise.acceptedAnswers) ? exercise.acceptedAnswers : []);
     if (exercise.answerType === 'intervalle') {
       let adv = null;
@@ -2333,6 +2341,7 @@ window.MathsAdaptiveEngine = {
     // Fallback 1: Si le cours du chapitre existe dans window.MATHS_COURSES
     const course = (window.MATHS_COURSES || {})[this.state.chapterId];
     if (course) {
+      if (course.recap && course.recap.length) return `**À retenir du cours :**\n${course.recap.slice(0, 3).map((r) => `• ${r}`).join('\n')}`;
       if (course.traps && course.traps.length > 0) {
         const trap = course.traps[0];
         const kp = (course.keyPoints && course.keyPoints[0]) ? `\n\n**Règle clé :**\n${course.keyPoints[0].content}` : '';

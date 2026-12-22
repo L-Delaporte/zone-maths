@@ -415,6 +415,42 @@ window.MathsGenerators = {
     return this.generateForChapter(chapterId, tier);
   },
 
+  /**
+   * Étapes à remettre dans l'ordre : démonstration, rédaction (redaction: true) ou programme (code: true). o.etapes est donné dans le bon ordre,
+   * 4 à 6 étapes, chacune s'appuyant sur la précédente pour qu'un seul ordre soit possible.
+   * o : { sujet, etapes, retenir, indice?, titre?, competence?, redaction?, code? }. Même forme que js/methodes.js.
+   */
+  _orderQuestion(o) {
+    const n = o.etapes.length, place = [...Array(n).keys()];
+    do { for (let i = n - 1; i > 0; i--) { const j = this.randInt(0, i); [place[i], place[j]] = [place[j], place[i]]; } } while (place.every((x, i) => x === i));
+    const L = 'ABCDEF', rep = o.etapes.map((e, i) => L[place.indexOf(i)]);
+    const bloc = (e) => (o.code ? `\`${e.replace(/^ +/, (s) => '····'.repeat(s.length / 4))}\`` : e);
+    return {
+      type: 'exact', title: o.titre || (o.code ? 'Remettre un programme dans l\'ordre' : `Remettre ${o.redaction ? 'une rédaction' : 'une démonstration'} dans l'ordre`),
+      skill: o.competence || (o.code ? 'Reconstituer un algorithme' : 'Organiser un raisonnement'),
+      statement: `${o.sujet}\n\n${place.map((e, i) => `**${L[i]}.** ${bloc(o.etapes[e])}`).join('\n\n')}\n\n${o.code ? 'Les points au début d\'une ligne marquent son décalage vers la droite. ' : ''}**Dans quel ordre faut-il placer ces ${n} étapes ?**\n\n*Écrire les ${n} lettres dans l'ordre, par exemple ${L.slice(0, n).split('').reverse().join('')}.*`,
+      answer: rep.join(''), acceptedAnswers: [' ', ', ', ',', '-', ' - ', ';', ' ; '].map((s) => rep.join(s)), placeholder: `${n} lettres`,
+      hint1: o.indice || 'Cherche d\'abord l\'étape qui ne s\'appuie sur aucune autre : c\'est le point de départ.',
+      hint2: `L'étape **${rep[0]}** vient en premier et l'étape **${rep[n - 1]}** en dernier.`,
+      solution: `L'ordre est **${rep.join('')}**.\n\n${o.etapes.map((e, i) => `**${rep[i]}.** ${bloc(e)}`).join('\n\n')}\n\n**À retenir.** ${o.retenir}`
+    };
+  },
+
+  /**
+   * QCM à plusieurs bonnes réponses : 4 ou 5 propositions, de 1 à toutes justes, saisies par leurs lettres (answerType 'lettres').
+   * o : { titre, sujet, propositions: [{ t: texte, v: vrai ou faux, p: justification }], competence?, indice, indice2? }. Les propositions sont mélangées.
+   */
+  _multiQuestion(o) {
+    const list = this.shuffle(o.propositions.slice()), L = 'ABCDE';
+    const rep = list.map((x, i) => (x.v ? L[i] : '')).join('');
+    return {
+      type: 'exact', answerType: 'lettres', title: o.titre, skill: o.competence || 'Juger chaque proposition',
+      statement: `${o.sujet}\n\n${list.map((x, i) => `**${L[i]}.** ${x.t}`).join('\n\n')}\n\n**Quelles sont les propositions justes ?**\n\n*Il peut y en avoir une ou plusieurs. Écrire leurs lettres, par exemple ACD.*`,
+      answer: rep, placeholder: 'Ex. : ACD', hint1: o.indice, hint2: o.indice2 || `Il y a ${rep.length} proposition${rep.length > 1 ? 's justes' : ' juste'}.`,
+      solution: `Réponse : **${rep}**.\n\n${list.map((x, i) => `**${L[i]}. ${x.v ? 'Juste' : 'Faux'}.** ${x.p}`).join('\n\n')}`
+    };
+  },
+
   /** Part des questions « Trouver l'erreur » aux paliers 2 et 3. */
   ERROR_RATE: 0.12,
   /** Part des questions à lire sur un schéma aux paliers 1 à 3, dans les chapitres qui en ont. */
@@ -423,6 +459,8 @@ window.MathsGenerators = {
   METHODE_RATE: 0.1,
   /** Part des questions sur des points du programme ajoutés en 2026 (js/complementsCollege.js, js/complementsLycee.js), à tous les paliers prévus. */
   COMPLEMENT_RATE: 0.18,
+  /** Même part dans le supérieur, où js/complementsSup*.js apporte une grande partie des types de questions. */
+  COMPLEMENT_RATE_SUP: 0.45,
 
   /**
    * Question « Trouver l'erreur » ou « Corriger l'erreur » à partir du travail d'un élève fictif.
@@ -499,7 +537,7 @@ window.MathsGenerators = {
     }
     // Points du programme absents des générateurs du chapitre (js/complementsCollege.js, js/complementsLycee.js)
     const complementGen = this['complement_' + chapterId];
-    if (!q && typeof complementGen === 'function' && Math.random() < this.COMPLEMENT_RATE) {
+    if (!q && typeof complementGen === 'function' && Math.random() < (/^(?:L[123]|capes|agreg|crpe|sante|pass|veto)-/.test(chapterId) ? this.COMPLEMENT_RATE_SUP : this.COMPLEMENT_RATE)) {
       q = complementGen.call(this, resolvedTier);
       if (q) q = this._polishQuestion(q);
     }

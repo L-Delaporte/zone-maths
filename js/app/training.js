@@ -72,6 +72,9 @@ Object.assign(window.MathsApp, {
     } else if (exercise.answerType === 'intervalle') {
       safePlaceholder = 'Ex. : ]-∞;-7]U[12;+∞[';
       inputTip = '💡 Écris un intervalle avec ses crochets, par exemple <code>[-7;12[</code> ; réunion : <code>U</code> ou <code>∪</code>, par exemple <code>]-∞;-7]U[12;+∞[</code> ; infini : <code>inf</code> ou <code>∞</code> ; π : <code>pi</code> ou la touche π ; ensemble vide : <code>aucune</code>.';
+    } else if (exercise.answerType === 'lettres') {
+      safePlaceholder = 'Ex. : ACD';
+      inputTip = '💡 Écris les lettres des propositions justes, par exemple <code>ACD</code> ; l\'ordre ne compte pas.';
     } else if (exercise.answerType === 'canonique') {
       safePlaceholder = 'Ex. : 2(x-3)^2-5';
       inputTip = '💡 Écris la forme <code>a(x-α)^2+β</code>, par exemple <code>2(x-3)^2-5</code> ou <code>-(x+1)^2+4</code>.';

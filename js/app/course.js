@@ -41,10 +41,12 @@ Object.assign(window.MathsApp, {
         <div class="course-card course-objectives">
           <h3>${isOral2 ? '🎯 1. Textes Officiels & Cadre Institutionnel' : '🎯 1. Pré-requis & Cadre Mathématique Formel'}</h3>
           <ul class="math-list">
-            ${(capesLesson.prerequisites || []).map(p => `<li>${p}</li>`).join('')}
+            ${(capesLesson.prerequisites || []).map(p => `<li>${window.MathsRenderer.inlineHtml(p)}</li>`).join('')}
           </ul>
           ${isOral2 ? '' : '<p class="math-p no-print"><a href="preparer-le-capes-de-maths/">Comparer les voies et les épreuves du CAPES de maths</a></p>'}
         </div>
+
+        ${this.renderCourseIntro(capesLesson)}
 
         <div class="course-card">
           <h3>${isOral2 ? '📋 2. Proposition de Plan & Synthèse Thématique' : '📋 2. Proposition de Plan en 3 Parties (Exposé au tableau)'}</h3>
@@ -52,7 +54,7 @@ Object.assign(window.MathsApp, {
             ${(capesLesson.plan || []).map(p => `
               <div style="background:var(--bg-subtle, #f8fafc); border-left:4px solid ${themeColor}; padding:0.9rem 1.1rem; border-radius:0 8px 8px 0;">
                 <h4 style="margin:0 0 0.4rem 0; color:${themeColor}; font-size:1.02rem;">${p.part}</h4>
-                <p class="math-p" style="margin:0;">${p.content}</p>
+                ${window.MathsRenderer.markdownToHtml(p.content)}
               </div>
             `).join('')}
           </div>
@@ -63,7 +65,7 @@ Object.assign(window.MathsApp, {
           <div class="course-card-body">
             <div class="callout callout-info" style="margin-bottom:1rem; border-left:4px solid ${themeColor};">
               <strong style="color:${themeColor};">${capesLesson.keyTheorem.title} :</strong>
-              <p class="math-p" style="margin-top:0.4rem;">${capesLesson.keyTheorem.statement}</p>
+              ${window.MathsRenderer.markdownToHtml(capesLesson.keyTheorem.statement)}
             </div>
             <h5 style="margin:0.75rem 0 0.5rem 0; font-size:0.95rem; font-weight:700; color:var(--text-main);">${isOral2 ? 'Jurisprudences & fondements juridiques :' : 'Démonstration rigoureuse :'}</h5>
             <div style="background:var(--bg-surface); padding:0.85rem 1rem; border:1px solid var(--border-color); border-radius:6px; font-size:0.95rem; line-height:1.6;">
@@ -75,16 +77,18 @@ Object.assign(window.MathsApp, {
         <div class="course-card course-method">
           <h3>${isOral2 ? '⏱️ 4. Focus Thématiques & Études de Cas Juridiques' : '⏱️ 4. Développements Types pour l\'Oral (15 minutes)'}</h3>
           <ul class="math-list">
-            ${(capesLesson.developments || []).map(d => `<li>${d}</li>`).join('')}
+            ${(capesLesson.developments || []).map(d => `<li>${window.MathsRenderer.inlineHtml(d)}</li>`).join('')}
           </ul>
         </div>
 
         <div class="course-card" style="border-left: 4px solid #ef4444;">
           <h3>${isOral2 ? '⚠️ 5. Questions Pièges du Jury & Posture Déontologique' : '⚠️ 5. Questions Pièges Classiques & Remarques du Jury'}</h3>
           <ul class="math-list" style="color:var(--text-main);">
-            ${(capesLesson.juryTips || []).map(tip => `<li><strong>Attention :</strong> ${tip}</li>`).join('')}
+            ${(capesLesson.juryTips || []).map(tip => `<li><strong>Attention :</strong> ${window.MathsRenderer.inlineHtml(tip)}</li>`).join('')}
           </ul>
         </div>
+
+        ${this.renderCourseRecap(capesLesson)}
 
         <div class="course-print-footer print-only">
           <span>L'Établi des Maths — Fiche ${isOral2 ? 'Oral 2' : capesLesson.complement ? 'de complément disciplinaire' : 'de Leçon Concours'} CAPES</span>
@@ -93,6 +97,7 @@ Object.assign(window.MathsApp, {
       `;
       window.MathsRenderer.renderElement(container);
       this.watchFormulaOverflow(container);
+      this.openDetailsForPrint();
       return;
     }
 
@@ -156,11 +161,13 @@ Object.assign(window.MathsApp, {
       </div>
     `;
 
+    html += this.renderCourseIntro(course);
+
     // Objectifs
     if (course.objectives && course.objectives.length) {
       html += `
         <div class="course-card course-objectives">
-          <h3><span aria-hidden="true">🎯</span> Attendus de fin de cycle & Objectifs ${lvlLabel}</h3>
+          <h3><span aria-hidden="true">🎯</span> ${course.intro ? 'Objectifs' : `Attendus de fin de cycle & Objectifs ${lvlLabel}`}</h3>
           <ul class="math-list">
             ${course.objectives.map(o => `<li>${window.MathsRenderer.inlineHtml(o)}</li>`).join('')}
           </ul>
@@ -170,9 +177,17 @@ Object.assign(window.MathsApp, {
 
     // Notions et Propriétés
     if (course.keyPoints && course.keyPoints.length) {
-      course.keyPoints.forEach(kp => {
+      if (course.intro && course.keyPoints.length > 3) {
         html += `
-          <div class="course-card">
+          <nav class="course-card course-toc no-print" aria-label="Plan du cours">
+            <h3><span aria-hidden="true">🗺️</span> Plan du cours</h3>
+            <div class="course-toc-links">${course.keyPoints.map((kp, i) => `<button type="button" data-click="MathsApp.scrollToCourseSection" data-args='["kp-${i}"]'>${window.MathsRenderer.inlineHtml(kp.title)}</button>`).join('')}${(course.methods || []).length ? '<button type="button" data-click="MathsApp.scrollToCourseSection" data-args=\'["methodes"]\'>Méthodes</button>' : ''}${(course.recap || []).length ? '<button type="button" data-click="MathsApp.scrollToCourseSection" data-args=\'["retenir"]\'>À retenir</button>' : ''}</div>
+          </nav>
+        `;
+      }
+      course.keyPoints.forEach((kp, i) => {
+        html += `
+          <div class="course-card" id="course-kp-${i}">
             <h3>${window.MathsRenderer.inlineHtml(kp.title)}${this.courseScopePill(kp.scope)}</h3>
             <div class="course-card-body">${window.MathsRenderer.markdownToHtml(kp.content)}</div>
           </div>
@@ -182,9 +197,9 @@ Object.assign(window.MathsApp, {
 
     // Méthodes pas-à-pas
     if (course.methods && course.methods.length) {
-      course.methods.forEach(m => {
+      course.methods.forEach((m, i) => {
         html += `
-          <div class="course-card course-method">
+          <div class="course-card course-method"${i ? '' : ' id="course-methodes"'}>
             <h3><span aria-hidden="true">⚡</span> ${window.MathsRenderer.inlineHtml(m.title)}</h3>
             <div class="method-example"><strong>Exemple :</strong> ${window.MathsRenderer.markdownToHtml(m.example)}</div>
             <div class="method-steps">
@@ -208,6 +223,8 @@ Object.assign(window.MathsApp, {
         </div>
       `;
     }
+
+    html += this.renderCourseRecap(course);
 
     // Mode Cartes Flash / Mémorisation active
     if (course.flashcards && course.flashcards.length) {
@@ -255,6 +272,7 @@ Object.assign(window.MathsApp, {
     container.innerHTML = html;
     window.MathsRenderer.renderElement(container);
     this.watchFormulaOverflow(container);
+    this.openDetailsForPrint();
   },
 
   /** Mention d'un chapitre ou d'une partie propre à l'agrégation externe (champ scope) */
@@ -308,7 +326,12 @@ Object.assign(window.MathsApp, {
             <div class="course-details-body">${md(x.a)}</div>
           </details>`).join('')}
       </div>` : '';
-    if ((devs || tf || jury) && !this._detailsPrintReady) {
+    return lookup + devs + tf + jury;
+  },
+
+  /** À l'impression, toutes les parties repliées du cours (démonstrations, questions) sont dépliées. */
+  openDetailsForPrint() {
+    if (!this._detailsPrintReady) {
       this._detailsPrintReady = true;
       let opened = [];
       window.addEventListener('beforeprint', () => {
@@ -320,7 +343,39 @@ Object.assign(window.MathsApp, {
         opened = [];
       });
     }
-    return lookup + devs + tf + jury;
+  },
+
+  /** « En bref » : la question du chapitre (course.intro) et les chapitres utiles (course.prerequis : [{ id, pour }]) */
+  renderCourseIntro(course) {
+    if (!course.intro) return '';
+    const chapters = window.MATHS_CHAPTERS || [];
+    const needs = (course.prerequis || []).map((p) => {
+      const ch = chapters.find((c) => c.id === p.id);
+      return `<li>${ch ? `<a href="?chapitre=${p.id}&amp;onglet=cours">${ch.shortTitle || ch.title}</a>${p.pour ? ' : ' : ''}` : ''}${p.pour ? window.MathsRenderer.inlineHtml(p.pour) : ''}</li>`;
+    }).join('');
+    return `
+      <div class="course-card course-intro">
+        <h3><span aria-hidden="true">💡</span> En bref</h3>
+        <div class="course-card-body">${window.MathsRenderer.markdownToHtml(course.intro)}${needs ? `<p class="course-needs-title"><strong>À savoir avant de commencer</strong></p><ul class="math-list">${needs}</ul>` : ''}</div>
+      </div>
+    `;
+  },
+
+  /** « À retenir » : l'essentiel du chapitre en quelques lignes (course.recap) */
+  renderCourseRecap(course) {
+    if (!course.recap || !course.recap.length) return '';
+    return `
+      <div class="course-card course-recap" id="course-retenir">
+        <h3><span aria-hidden="true">📌</span> À retenir</h3>
+        <ul class="math-list">${course.recap.map((r) => `<li>${window.MathsRenderer.inlineHtml(r)}</li>`).join('')}</ul>
+      </div>
+    `;
+  },
+
+  /** Plan du cours : défilement jusqu'à une partie */
+  scrollToCourseSection(name) {
+    const target = document.getElementById(`course-${name}`);
+    if (target) target.scrollIntoView({ behavior: this.scrollBehavior(), block: 'start' });
   },
 
   /** Fondu au bord des formules plus larges que l'écran : il signale qu'il reste à faire défiler. */

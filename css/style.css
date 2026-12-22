@@ -11257,3 +11257,37 @@ html:not([data-simple]) .lac-hero .lac-title { max-width: calc(100% - 330px); }
 .mix-chapter input { flex: 0 0 auto; width: 1.15rem; height: 1.15rem; accent-color: var(--primary); }
 .mix-review-title { margin: 0 0 0.3rem; font-size: 0.95rem; color: var(--text-main); }
 @media (max-width: 1024px) { .home-tools-grid .home-tool-card:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+
+/* Couleurs des figures et des encadrés de cours : fixes, un thème saisonnier change --primary */
+:root { --fig-bleu: #2563eb; --fig-rouge: #dc2626; --fig-vert: #047857; --fig-violet: #7c3aed; --fig-orange: #b45309; }
+[data-theme="dark"] { --fig-bleu: #60a5fa; --fig-rouge: #f87171; --fig-vert: #34d399; --fig-violet: #a78bfa; --fig-orange: #fbbf24; }
+/* Encadrés de cours (::: dans les contenus, js/mathRenderer.js), communs à l'application et aux pages de cours */
+.cb { margin: 1rem 0; padding: 0.8rem 1.1rem; border: 1px solid var(--border-color); border-left: 4px solid var(--cb, var(--primary)); border-radius: 0 var(--radius-md) var(--radius-md) 0; background: var(--cb-bg, var(--bg-subtle)); min-width: 0; overflow-wrap: break-word; }
+.cb > :last-child { margin-bottom: 0; }
+.cb-head { margin: 0 0 0.45rem; line-height: 1.5; }
+.cb-label { font-weight: 800; color: var(--cb-text, var(--primary-text)); }
+.cb-title { font-weight: 600; color: var(--text-main); }
+.cb-title::before { content: '· '; }
+.cb-definition { --cb: var(--fig-bleu); --cb-bg: color-mix(in srgb, var(--fig-bleu) 9%, var(--bg-surface)); --cb-text: var(--fig-bleu); }
+.cb-theoreme, .cb-propriete, .cb-corollaire, .cb-lemme { --cb: var(--fig-violet); --cb-bg: color-mix(in srgb, var(--fig-violet) 9%, var(--bg-surface)); --cb-text: var(--fig-violet); }
+.cb-exemple, .cb-contre-exemple { --cb: var(--success); --cb-bg: var(--bg-surface); --cb-text: var(--success-text); }
+.cb-methode { --cb: #0d9488; --cb-bg: color-mix(in srgb, #0d9488 9%, var(--bg-surface)); --cb-text: #0f766e; }
+[data-theme="dark"] .cb-methode { --cb-text: #5eead4; }
+.cb-idee, .cb-remarque { --cb: var(--text-subtle); --cb-bg: var(--bg-subtle); --cb-text: var(--text-muted); }
+.cb-attention { --cb: var(--warning); --cb-bg: var(--warning-bg); --cb-text: var(--warning-text); }
+.cb.course-details { padding: 0; }
+.cb-demonstration { --cb: var(--text-subtle); --cb-bg: var(--bg-surface); --cb-text: var(--text-main); }
+.cb-question { --cb: var(--fig-bleu); --cb-bg: var(--bg-surface); --cb-text: var(--fig-bleu); }
+.course-card-body > .math-p:last-child { margin-bottom: 0; }
+.course-toc-links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.course-toc-links button { min-height: 44px; padding: 0.45rem 0.9rem; border: 1px solid var(--primary-border); border-radius: var(--radius-md); background: var(--primary-subtle); color: var(--primary-text); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.course-toc-links button:hover, .course-toc-links button:focus-visible { border-color: var(--primary); }
+.course-needs-title { margin: 0.8rem 0 0.3rem; }
+.course-intro .math-list a { color: var(--primary-text); font-weight: 600; }
+.course-recap { border-left: 4px solid var(--success); }
+.course-card svg { max-width: 100%; height: auto; }
+@media (max-width: 600px) { .cb { padding: 0.7rem 0.8rem; } .cb.course-details { padding: 0; } }
+@media print {
+  .cb { padding: 4px 8px; margin: 5px 0; background: transparent; break-inside: avoid; }
+  .cb-demonstration { break-inside: auto; }
+}

@@ -39,6 +39,14 @@ window.MathsRenderer = {
     return this.renderElement(domElement);
   },
 
+  /** Encadrés de cours : nom écrit après « ::: », libellé affiché. Les types repliables se déplient au clic (et à l'impression). */
+  COURSE_BOXES: {
+    definition: 'Définition', theoreme: 'Théorème', propriete: 'Propriété', corollaire: 'Corollaire', lemme: 'Lemme',
+    exemple: 'Exemple', 'contre-exemple': 'Contre-exemple', methode: 'Méthode', idee: 'L\'idée', remarque: 'Remarque', attention: 'Attention',
+    demonstration: 'Démonstration', question: 'À toi'
+  },
+  FOLDED_BOXES: ['demonstration', 'question'],
+
   /**
    * Convertit un texte markdown contenant du LaTeX en HTML enrichi
    */
@@ -46,6 +54,19 @@ window.MathsRenderer = {
     if (!text) return '';
 
     let html = text.replace(/\r\n/g, '\n');
+
+    // 0. Encadrés de cours, sans imbrication : « :::theoreme Titre facultatif », contenu, puis « ::: » seul sur sa ligne
+    const boxes = [];
+    html = html.replace(/^:::([a-z-]+)(?:[ \t]+(.+))?\n([\s\S]*?)\n:::[ \t]*$/gm, (match, type, title, body) => {
+      const label = this.COURSE_BOXES[type];
+      if (!label) return match;
+      const head = `<span class="cb-label">${label}</span>${title ? ` <span class="cb-title">${this.inlineHtml(title.trim())}</span>` : ''}`;
+      const inner = this.markdownToHtml(body);
+      boxes.push(this.FOLDED_BOXES.includes(type)
+        ? `<details class="course-details cb cb-${type}"><summary>${head}</summary><div class="course-details-body">${inner}</div></details>`
+        : `<div class="cb cb-${type}"><p class="cb-head">${head}</p>${inner}</div>`);
+      return `\n\n%%%MATH_CODE_BLOCK_B${boxes.length - 1}%%%\n\n`;
+    });
 
     // 1. Blocs de code préformatés ```lang ... ```
     const codeBlocks = [];
@@ -191,12 +212,14 @@ window.MathsRenderer = {
       ) {
         return b;
       }
-      return `<p class="math-p">${b.replace(/\n/g, '<br/>')}</p>`;
+      // Une formule centrée occupe déjà sa propre ligne : pas de saut de ligne en plus
+      return `<p class="math-p">${b.replace(/\n?(\$\$[^$]+\$\$)\n?/g, ' $1 ').trim().replace(/\n/g, '<br/>')}</p>`;
     }).filter(Boolean).join('\n');
 
     // Restaurer les blocs SVG intacts
     html = html.replace(/%%%MATH_SVG_BLOCK_(\d+)%%%/g, (_, idx) => svgBlocks[Number(idx)]);
     html = html.replace(/%%%MATH_CODE_BLOCK_(\d+)%%%/g, (_, idx) => codeBlocks[Number(idx)]);
+    html = html.replace(/%%%MATH_CODE_BLOCK_B(\d+)%%%/g, (_, idx) => boxes[Number(idx)]);
 
     return html;
   },

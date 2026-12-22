@@ -356,7 +356,7 @@ function texToText(tex) {
 function plain(s) {
   if (!s) return '';
   let t = String(s);
-  t = t.replace(/<svg[\s\S]*?<\/svg>/gi, ' ');
+  t = t.replace(/<svg[\s\S]*?<\/svg>/gi, ' ').replace(/^:::[a-z-]*[ \t]*/gm, '');
   t = t.replace(/\$\$([\s\S]+?)\$\$/g, (m, x) => ' ' + texToText(x) + ' ');
   t = t.replace(/\$([^$]+?)\$/g, (m, x) => texToText(x));
   t = t.replace(/\\\(([\s\S]+?)\\\)/g, (m, x) => texToText(x));
@@ -408,6 +408,7 @@ function extractMath(text) {
 }
 function restoreMath(html, store, svgs) {
   return html
+    .replace(/(?:<br ?\/>)?@@KX(\d+)@@(?:<br ?\/>)?/g, (m, i) => (store[+i].startsWith('<span class="katex-display"') ? store[+i] : m))
     .replace(/\u0003(\d+)\u0003/g, (m, i) => svgs[+i])
     .replace(/@@KX(\d+)@@/g, (m, i) => store[+i]);
 }
@@ -571,6 +572,17 @@ ${inner}
     </section>`;
 }
 
+let CHAPTERS = []; // window.MATHS_CHAPTERS
+/** « En bref » et « À retenir », comme dans l'application (js/app/course.js) */
+function introSection(course) {
+  const needs = (course.prerequis || []).map((p) => {
+    const ch = CHAPTERS.find((c) => c.id === p.id);
+    return `<li>${ch ? `<strong>${esc(ch.shortTitle || ch.title)}</strong>${p.pour ? `${NB}: ` : ''}` : ''}${p.pour ? inline(p.pour) : ''}</li>`;
+  });
+  return { id: 'en-bref', title: 'En bref', html: `<article class="cours-card">${rich(course.intro)}${needs.length ? `<p class="math-p"><strong>À savoir avant de commencer</strong></p><ul class="math-list">${needs.join('')}</ul>` : ''}</article>` };
+}
+const recapSection = (course) => ({ id: 'retenir', title: 'À retenir', html: `<ul class="cours-list cours-recap">${course.recap.map((r) => `<li>${inline(r)}</li>`).join('')}</ul>` });
+
 /** Mention d'une partie propre à l'agrégation externe. */
 const scopePill = (scope) => (scope === 'externe' ? ' <span class="cours-scope">Externe</span>' : '');
 
@@ -578,6 +590,7 @@ function courseSections(ch, course, capes) {
   const out = []; // {id, title, html}
   if (capes) {
     const oral2 = capes.id === ORAL2_ID || /Éthique/.test(capes.domain || '');
+    if (capes.intro) out.push(introSection(capes));
     out.push({ id: 'objectifs', title: oral2 ? 'Textes officiels et cadre institutionnel' : 'Prérequis',
       html: `<ul class="cours-list">${(capes.prerequisites || []).map((p) => `<li>${inline(p)}</li>`).join('')}</ul>` });
     out.push({ id: 'cours', title: oral2 ? 'Plan et synthèse thématique' : 'Proposition de plan en trois parties',
@@ -592,6 +605,7 @@ function courseSections(ch, course, capes) {
       html: `<ul class="cours-list">${capes.developments.map((d) => `<li>${inline(d)}</li>`).join('')}</ul>` });
     if ((capes.juryTips || []).length) out.push({ id: 'pieges', title: capes.complement ? 'Points de vigilance' : 'Remarques et questions du jury',
       html: `<ul class="cours-list cours-traps">${capes.juryTips.map((d) => `<li>${inline(d)}</li>`).join('')}</ul>` });
+    if ((capes.recap || []).length) out.push(recapSection(capes));
     return out;
   }
   if (!course) {
@@ -599,6 +613,7 @@ function courseSections(ch, course, capes) {
     out.push({ id: 'cours', title: 'Notions clés', html: `<article class="cours-card">${rich(ch.description)}</article>` });
     return out;
   }
+  if (course.intro) out.push(introSection(course));
   const objectives = course.objectives && course.objectives.length ? course.objectives : ch.skills;
   if (objectives && objectives.length) out.push({ id: 'objectifs', title: 'Objectifs du chapitre',
     html: `<ul class="cours-list">${objectives.map((o) => `<li>${inline(o)}</li>`).join('')}</ul>` });
@@ -624,6 +639,7 @@ ${d.lessons ? `<details><summary>Leçons où le proposer</summary><div>${[['Exte
     html: `<div class="cours-flashcards">${course.juryQuestions.map((x) => `<details class="cours-flash"><summary>${inline(x.q)}</summary><div class="cours-flash-a">${rich(x.a)}</div></details>`).join('\n')}</div>` });
   if ((course.traps || []).length) out.push({ id: 'pieges', title: 'Pièges fréquents',
     html: `<ul class="cours-list cours-traps">${course.traps.map((t) => `<li>${inline(t.replace(/^\s*⚠️\s*/, ''))}</li>`).join('')}</ul>` });
+  if ((course.recap || []).length) out.push(recapSection(course));
   if ((course.flashcards || []).length) out.push({ id: 'revision', title: 'Questions de révision',
     html: `<p class="cours-note">Essaie de répondre de tête avant d'afficher la réponse.</p>
 <div class="cours-flashcards">${course.flashcards.map((f) => `<details class="cours-flash"><summary>${inline(f.q)}</summary><div class="cours-flash-a">${rich(f.a)}</div></details>`).join('\n')}</div>` });
@@ -1044,6 +1060,7 @@ function registryRedirects(currentPaths) {
 
 function main() {
   const win = loadData();
+  CHAPTERS = win.MATHS_CHAPTERS || [];
   MD = win.MathsRenderer.markdownToHtml.bind(win.MathsRenderer);
   const CH = win.MATHS_CHAPTERS || [];
   const COURSES = win.MATHS_COURSES || {};
