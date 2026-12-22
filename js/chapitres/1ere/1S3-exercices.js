@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/erreursLycee.js, js/schemas.js, js/lyceeFigures2nde.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/lyceeFigures2nde.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _1S3_py(lines) {
     return '\n```python\n' + lines.join('\n') + '\n```\n';
@@ -629,6 +629,38 @@ erreur_1S3() {
         demande: 'Quel nombre le programme affiche-t-il ?', reponse: L[k] + 1, cible: `${L[k]}+1`,
         indice: 'Écris l\'indice de chaque élément sous la liste.', indice2: 'En Python, le premier indice n\'est pas $1$.'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const ordre = (o) => {
+    const n = o.etapes.length, place = [...Array(n).keys()];
+    do { for (let i = n - 1; i > 0; i--) { const j = rnd(0, i); [place[i], place[j]] = [place[j], place[i]]; } } while (place.every((x, i) => x === i));
+    const L = 'ABCDEF', rep = o.etapes.map((e, i) => L[place.indexOf(i)]);
+    const bloc = (e) => (o.code ? `\`${e.replace(/^ +/, (s) => '····'.repeat(s.length / 4))}\`` : e);
+    return {
+      type: 'exact', title: o.code ? 'Remettre un programme dans l\'ordre' : `Remettre ${o.redaction ? 'une rédaction' : 'une démonstration'} dans l'ordre`,
+      skill: o.code ? 'Reconstituer un algorithme' : 'Organiser un raisonnement',
+      statement: `${o.sujet}\n\n${place.map((e, i) => `**${L[i]}.** ${bloc(o.etapes[e])}`).join('\n\n')}\n\n${o.code ? 'Les points au début d\'une ligne marquent son décalage vers la droite. ' : ''}**Dans quel ordre faut-il placer ces ${n} ${o.code ? 'lignes' : 'étapes'} ?**\n\n*Écrire les ${n} lettres à la suite, par exemple ${L.slice(0, n).split('').reverse().join('')}.*`,
+      answer: rep.join(''), acceptedAnswers: [' ', ', ', ',', '-', ' - ', ';', ' ; '].map((s) => rep.join(s)), placeholder: `${n} lettres`,
+      hint1: o.indice || 'Cherche d\'abord l\'étape qui ne s\'appuie sur aucune autre : c\'est le point de départ.',
+      hint2: `L'étape **${rep[0]}** vient en premier et l'étape **${rep[n - 1]}** en dernier.`,
+      solution: `L'ordre est **${rep.join('')}**.\n\n${o.etapes.map((e, i) => `**${rep[i]}.** ${bloc(e)}`).join('\n\n')}\n\n**À retenir.** ${o.retenir}`
+    };
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+methode_1S3(tier) {
+      if (tier < 2 || tier > 3) return null;
+      const u = rnd(2, 9), q = rnd(2, 4), c = rnd(1, 9), n = rnd(5, 12);
+      return ordre({
+        code: true, sujet: `La suite $(u_n)$ vérifie $u_0 = ${u}$ et $u_{n+1} = ${q}u_n + ${c}$. On veut afficher la liste des termes de $u_0$ à $u_{${n}}$. Les lignes du programme Python sont mélangées.`,
+        etapes: [`u = ${u}`, 'termes = [u]', `for i in range(${n}):`, `    u = ${q} * u + ${c}`, '    termes.append(u)', 'print(termes)'],
+        indice: 'La liste contient déjà le premier terme avant la boucle.',
+        retenir: `La boucle calcule un nouveau terme avant de l'ajouter. Elle fait ${n} tours : la liste contient alors ${n + 1} termes, avec celui de rang $0$.`
+      });
     }
 });
 })();

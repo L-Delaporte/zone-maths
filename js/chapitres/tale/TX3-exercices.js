@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js, js/methodes.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _xTX3quo(tier) {
     const b = this.randInt(3, 12); const a = this.randChoice([-1, -1, 1]) * this.randInt(20, 250);
@@ -229,6 +229,37 @@ erreur_TX3() {
         demande: `Quel est le reste de la division de $${a}^{${n}}$ par $${p}$ ?`, reponse: mod(n), cible: `mod(${a}^${n};${p})`,
         indice: 'Calcule les restes des premières puissances : que remarques-tu ?', indice2: 'Avec quelle période ces restes se répètent-ils ?'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const ordre = (o) => {
+    const n = o.etapes.length, place = [...Array(n).keys()];
+    do { for (let i = n - 1; i > 0; i--) { const j = rnd(0, i); [place[i], place[j]] = [place[j], place[i]]; } } while (place.every((x, i) => x === i));
+    const L = 'ABCDEF', rep = o.etapes.map((e, i) => L[place.indexOf(i)]);
+    const bloc = (e) => (o.code ? `\`${e.replace(/^ +/, (s) => '····'.repeat(s.length / 4))}\`` : e);
+    return {
+      type: 'exact', title: o.code ? 'Remettre un programme dans l\'ordre' : `Remettre ${o.redaction ? 'une rédaction' : 'une démonstration'} dans l'ordre`,
+      skill: o.code ? 'Reconstituer un algorithme' : 'Organiser un raisonnement',
+      statement: `${o.sujet}\n\n${place.map((e, i) => `**${L[i]}.** ${bloc(o.etapes[e])}`).join('\n\n')}\n\n${o.code ? 'Les points au début d\'une ligne marquent son décalage vers la droite. ' : ''}**Dans quel ordre faut-il placer ces ${n} ${o.code ? 'lignes' : 'étapes'} ?**\n\n*Écrire les ${n} lettres à la suite, par exemple ${L.slice(0, n).split('').reverse().join('')}.*`,
+      answer: rep.join(''), acceptedAnswers: [' ', ', ', ',', '-', ' - ', ';', ' ; '].map((s) => rep.join(s)), placeholder: `${n} lettres`,
+      hint1: o.indice || 'Cherche d\'abord l\'étape qui ne s\'appuie sur aucune autre : c\'est le point de départ.',
+      hint2: `L'étape **${rep[0]}** vient en premier et l'étape **${rep[n - 1]}** en dernier.`,
+      solution: `L'ordre est **${rep.join('')}**.\n\n${o.etapes.map((e, i) => `**${rep[i]}.** ${bloc(e)}`).join('\n\n')}\n\n**À retenir.** ${o.retenir}`
+    };
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+methode_TX3(tier) {
+      if (tier < 2 || tier > 3) return null;
+      const u = rnd(2, 5), v = rnd(2, 5, [u]);
+      return ordre({
+        sujet: `Soit $a$, $b$, $c$ des entiers, avec $a \\neq 0$. On veut démontrer que si $a$ divise $b$ et $c$, alors $a$ divise $${u}b - ${v}c$. Les étapes sont mélangées.`,
+        etapes: ['On suppose que $a$ divise $b$ et que $a$ divise $c$.', 'Par définition, il existe alors des entiers $k$ et $\\ell$ tels que $b = ka$ et $c = \\ell a$.', `On remplace $b$ et $c$ : $${u}b - ${v}c = ${u}ka - ${v}\\ell a$.`, `On met $a$ en facteur dans ce résultat : on obtient $(${u}k - ${v}\\ell)a$.`, `$${u}k - ${v}\\ell$ est un entier, donc $a$ divise $${u}b - ${v}c$.`],
+        retenir: 'On traduit chaque divisibilité par une égalité avec un entier, on calcule, puis on revient à la définition.'
+      });
     }
 });
 })();

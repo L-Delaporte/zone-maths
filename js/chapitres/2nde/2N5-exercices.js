@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures2nde.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures2nde.js, js/erreursLycee.js, js/schemas.js, js/methodes.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _2N5_pct(x, d = 2) {
     return `${this.dec(x, d)}\\,\\%`;
@@ -299,6 +299,32 @@ erreur_2N5() {
         demande: 'Combien vaut $k$ ?', reponse: txt(k), cible: 'k',
         indice: 'Essaie avec un prix de départ de $100$ €.', indice2: 'Sur quel prix la baisse est-elle calculée ?'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const pick = (list) => G.randChoice(list);
+const dec = (x) => G.formatDecimal(x);
+const comparer = (o) => ({
+    type: 'exact', title: 'Comparer deux méthodes', skill: 'Choisir une méthode adaptée',
+    statement: `${o.sujet} Léa et Tom trouvent le même résultat par deux méthodes justes.\n\n**Méthode de Léa.** ${o.lea}\n\n**Méthode de Tom.** ${o.tom}\n\n**Quel nombre se cache derrière $\\square$ ?**${o.format ? `\n\n*${o.format}*` : ''}`,
+    answer: o.answer, hint1: o.indice1, hint2: o.indice2,
+    solution: `${o.solution}\n\n**Quelle méthode choisir ?** ${o.choix}`
+  });
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+methode_2N5(tier) {
+      if (tier > 3) return null;
+      const h = pick([10, 20, 25, 30, 50]), b = pick([10, 20, 30, 40]), prix = pick([100, 200, 400, 500]), i = prix * (100 + h) / 100, c = (100 + h) * (100 - b) / 10000, f = prix * (100 + h) * (100 - b) / 10000;
+      return comparer({
+        sujet: `Un prix de $${prix}$ € augmente de $${h}\\,\\%$, puis baisse de $${b}\\,\\%$.`,
+        lea: `Elle calcule le prix après la hausse, $${dec(i)}$ €, puis après la baisse, $${dec(f)}$ €.`,
+        tom: `Il calcule le coefficient multiplicateur global, $${dec((100 + h) / 100)} \\times ${dec((100 - b) / 100)} = \\square$, puis il multiplie $${prix}$ par ce nombre.`,
+        answer: G.formatDecimal(c, { text: true }), format: 'Donner un nombre décimal.', indice1: 'Deux évolutions successives reviennent à multiplier par le produit des deux coefficients.', indice2: `Calcule $${dec((100 + h) / 100)} \\times ${dec((100 - b) / 100)}$.`,
+        solution: `$${dec((100 + h) / 100)} \\times ${dec((100 - b) / 100)} = ${dec(c)}$, puis $${prix} \\times ${dec(c)} = ${dec(f)}$.`,
+        choix: `Le coefficient global ne dépend pas du prix de départ : il donne l'évolution totale en une seule fois. Les pourcentages, eux, ne s'ajoutent pas : $+${h}\\,\\%$ puis $-${b}\\,\\%$ ne donne pas ${h === b ? 'une évolution nulle' : `$${h > b ? '+' : ''}${h - b}\\,\\%$`}.`
+      });
     }
 });
 })();

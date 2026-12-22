@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate4P1(tier = 1, mastery = 0) {
     return this._h4_run('4P1', tier, mastery);
@@ -736,6 +736,33 @@ erreur_4P1() {
         demande: 'Quel est le nouveau prix, en euros ?', reponse: txt(P * (1 + p / 100)), cible: 'N',
         indice: `Combien représentent $${p}$ € par rapport au prix de départ ?`, indice2: 'Un pourcentage est une proportion : il faut dire « de quoi ».'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const pick = (list) => G.randChoice(list);
+const dec = (x) => G.formatDecimal(x);
+const comparer = (o) => ({
+    type: 'exact', title: 'Comparer deux méthodes', skill: 'Choisir une méthode adaptée',
+    statement: `${o.sujet} Léa et Tom trouvent le même résultat par deux méthodes justes.\n\n**Méthode de Léa.** ${o.lea}\n\n**Méthode de Tom.** ${o.tom}\n\n**Quel nombre se cache derrière $\\square$ ?**${o.format ? `\n\n*${o.format}*` : ''}`,
+    answer: o.answer, hint1: o.indice1, hint2: o.indice2,
+    solution: `${o.solution}\n\n**Quelle méthode choisir ?** ${o.choix}`
+  });
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+methode_4P1(tier) {
+      if (tier > 3) return null;
+      const t = pick([10, 20, 25, 30, 40, 5, 15]), prix = pick([40, 60, 80, 120, 200, 160]), baisse = Math.random() < 0.5, pct = baisse ? 100 - t : 100 + t, d = prix * t / 100, fin = baisse ? prix - d : prix + d;
+      return comparer({
+        sujet: `Un article à $${prix}$ € ${baisse ? 'baisse' : 'augmente'} de $${t}\\,\\%$.`,
+        lea: `Elle calcule $${t}\\,\\%$ de $${prix}$, soit $${dec(d)}$, puis $${prix} ${baisse ? '-' : '+'} ${dec(d)} = ${dec(fin)}$. Le nouveau prix est $${dec(fin)}$ €.`,
+        tom: `Il multiplie $${prix}$ par $\\square$ et trouve directement $${dec(fin)}$ €.`,
+        answer: G.formatDecimal(pct / 100, { text: true }), format: 'Donner un nombre décimal.',
+        indice1: `Après ${baisse ? 'la baisse' : 'la hausse'}, quel pourcentage de l'ancien prix paie-t-on ?`, indice2: `On paie $${pct}\\,\\%$ de l'ancien prix.`,
+        solution: `Le nouveau prix représente $100\\,\\% ${baisse ? '-' : '+'} ${t}\\,\\% = ${pct}\\,\\%$ de l'ancien. On multiplie donc par $${dec(pct / 100)}$ : $${prix} \\times ${dec(pct / 100)} = ${dec(fin)}$.`,
+        choix: 'Pour une seule évolution, les deux conviennent. Le coefficient multiplicateur devient plus rapide pour plusieurs évolutions de suite, ou pour retrouver l\'ancien prix.'
+      });
     }
 });
 })();

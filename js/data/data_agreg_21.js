@@ -314,7 +314,7 @@ La longueur de l'intervalle est $M_n(\alpha^{-1/n} - 1) \sim \theta\frac{\ln(1/\
       },
       {
         title: 'De la loi binomiale à la loi normale : théorème de Moivre-Laplace',
-        lessons: agregLecons([224, 261, 262, 264], [232, 428]),
+        lessons: agregLecons([224, 261, 262, 264], [231, 232, 428]),
         statement: r`Soit $p \in \,]0 ; 1[$, $q = 1 - p$ et $S_n$ une variable aléatoire de loi binomiale $\mathcal{B}(n, p)$. On pose $\sigma_n = \sqrt{npq}$, $x_{n, k} = \dfrac{k - np}{\sigma_n}$ et $\varphi(x) = \dfrac{1}{\sqrt{2\pi}}e^{-x^2/2}$.
 
 (a) **Version locale.** Pour tout $A > 0$,

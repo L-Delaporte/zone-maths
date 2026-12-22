@@ -311,7 +311,7 @@ Les $n + 2$ points $y_0 > y_1 > \cdots > y_{n+1}$ donnent donc $n + 1$ changemen
       },
       {
         title: 'Méthode des trapèzes : erreur exacte, équivalent et accélération',
-        lessons: agregLecons([218, 224, 236], [214, 416]),
+        lessons: agregLecons([224, 236], [204, 214, 416]),
         statement: r`Soit $f : [a ; b] \to \mathbb{R}$ de classe $\mathcal{C}^2$ et $I = \int_a^b f(x)\,dx$. Pour $n \geq 1$, on pose $h = \frac{b - a}{n}$, $x_k = a + kh$ et
 $$T_n = h\left(\frac{f(a) + f(b)}{2} + \sum_{k = 1}^{n - 1} f(x_k)\right).$$
 

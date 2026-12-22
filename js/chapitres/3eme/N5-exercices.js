@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generateN5(tier = 1, mastery = 0) {
     return this._h3a_run('N5', tier, mastery, {
@@ -449,6 +449,41 @@ erreur_N5() {
         demande: `Quel est le plus grand facteur premier de $${N}$ ?`, reponse: q, cible: `grandPremier(${N})`,
         indice: 'Essaie les divisions par $3$, par $7$, par $11$…', indice2: 'Critère : un nombre est divisible par $3$ si la somme de ses chiffres l\'est.'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const p = (n) => (n < 0 ? `(${n})` : `${n}`);
+const ordre = (o) => {
+    const n = o.etapes.length, place = [...Array(n).keys()];
+    do { for (let i = n - 1; i > 0; i--) { const j = rnd(0, i); [place[i], place[j]] = [place[j], place[i]]; } } while (place.every((x, i) => x === i));
+    const L = 'ABCDEF', rep = o.etapes.map((e, i) => L[place.indexOf(i)]);
+    const bloc = (e) => (o.code ? `\`${e.replace(/^ +/, (s) => '····'.repeat(s.length / 4))}\`` : e);
+    return {
+      type: 'exact', title: o.code ? 'Remettre un programme dans l\'ordre' : `Remettre ${o.redaction ? 'une rédaction' : 'une démonstration'} dans l'ordre`,
+      skill: o.code ? 'Reconstituer un algorithme' : 'Organiser un raisonnement',
+      statement: `${o.sujet}\n\n${place.map((e, i) => `**${L[i]}.** ${bloc(o.etapes[e])}`).join('\n\n')}\n\n${o.code ? 'Les points au début d\'une ligne marquent son décalage vers la droite. ' : ''}**Dans quel ordre faut-il placer ces ${n} ${o.code ? 'lignes' : 'étapes'} ?**\n\n*Écrire les ${n} lettres à la suite, par exemple ${L.slice(0, n).split('').reverse().join('')}.*`,
+      answer: rep.join(''), acceptedAnswers: [' ', ', ', ',', '-', ' - ', ';', ' ; '].map((s) => rep.join(s)), placeholder: `${n} lettres`,
+      hint1: o.indice || 'Cherche d\'abord l\'étape qui ne s\'appuie sur aucune autre : c\'est le point de départ.',
+      hint2: `L'étape **${rep[0]}** vient en premier et l'étape **${rep[n - 1]}** en dernier.`,
+      solution: `L'ordre est **${rep.join('')}**.\n\n${o.etapes.map((e, i) => `**${rep[i]}.** ${bloc(e)}`).join('\n\n')}\n\n**À retenir.** ${o.retenir}`
+    };
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+methode_N5(tier) {
+      if (tier < 2 || tier > 3) return null;
+      return tier === 2 ? ordre({
+        sujet: 'On veut démontrer que la somme de trois entiers consécutifs est toujours un multiple de $3$. Les étapes sont mélangées.',
+        etapes: ['On note $n$ le plus petit des trois entiers.', 'Les deux entiers suivants sont alors $n + 1$ et $n + 2$.', 'La somme des trois entiers est $n + (n + 1) + (n + 2) = 3n + 3$.', 'On factorise ce résultat par $3$ : on obtient $3(n + 1)$.', '$n + 1$ est un entier, donc la somme est bien un multiple de $3$.'],
+        retenir: 'Pour démontrer qu\'un nombre est un multiple de $3$, on l\'écrit sous la forme $3 \\times$ (un entier).'
+      }) : ordre({
+        sujet: 'On veut démontrer que la somme de deux nombres impairs est toujours paire. Les étapes sont mélangées.',
+        etapes: ['On choisit deux nombres impairs quelconques.', 'Comme ils sont impairs, ils s\'écrivent $2n + 1$ et $2p + 1$, où $n$ et $p$ sont des entiers.', 'Leur somme est $(2n + 1) + (2p + 1) = 2n + 2p + 2$.', 'On factorise cette somme par $2$ : on obtient $2(n + p + 1)$.', '$n + p + 1$ est un entier, donc la somme est un multiple de $2$ : elle est paire.'],
+        retenir: 'Des exemples ne suffisent pas : le calcul littéral traite tous les nombres impairs à la fois. On prend deux lettres, car les deux nombres peuvent être différents.'
+      });
     }
 });
 })();

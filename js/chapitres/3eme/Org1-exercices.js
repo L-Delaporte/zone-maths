@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generateOrg1(tier = 1, mastery = 0) {
     return this._h3a_run('Org1', tier, mastery, {

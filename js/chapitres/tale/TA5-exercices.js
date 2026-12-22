@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js, js/methodes.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 gen_TA5(tier) {
     const xq = this._lyX('TA5', tier, [2, 2, 3, 3][tier - 1]); if (xq) return xq;
@@ -356,6 +356,36 @@ erreur_TA5() {
         demande: 'Le résultat s\'écrit $\\ln(k)$. Combien vaut $k$ ?', reponse: a * b / c, cible: `${a}*${b}/${c}`,
         indice: 'Vérifie chaque ligne à la calculatrice.', indice2: 'Une somme de logarithmes est le logarithme d\'un produit.'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const ordre = (o) => {
+    const n = o.etapes.length, place = [...Array(n).keys()];
+    do { for (let i = n - 1; i > 0; i--) { const j = rnd(0, i); [place[i], place[j]] = [place[j], place[i]]; } } while (place.every((x, i) => x === i));
+    const L = 'ABCDEF', rep = o.etapes.map((e, i) => L[place.indexOf(i)]);
+    const bloc = (e) => (o.code ? `\`${e.replace(/^ +/, (s) => '····'.repeat(s.length / 4))}\`` : e);
+    return {
+      type: 'exact', title: o.code ? 'Remettre un programme dans l\'ordre' : `Remettre ${o.redaction ? 'une rédaction' : 'une démonstration'} dans l'ordre`,
+      skill: o.code ? 'Reconstituer un algorithme' : 'Organiser un raisonnement',
+      statement: `${o.sujet}\n\n${place.map((e, i) => `**${L[i]}.** ${bloc(o.etapes[e])}`).join('\n\n')}\n\n${o.code ? 'Les points au début d\'une ligne marquent son décalage vers la droite. ' : ''}**Dans quel ordre faut-il placer ces ${n} ${o.code ? 'lignes' : 'étapes'} ?**\n\n*Écrire les ${n} lettres à la suite, par exemple ${L.slice(0, n).split('').reverse().join('')}.*`,
+      answer: rep.join(''), acceptedAnswers: [' ', ', ', ',', '-', ' - ', ';', ' ; '].map((s) => rep.join(s)), placeholder: `${n} lettres`,
+      hint1: o.indice || 'Cherche d\'abord l\'étape qui ne s\'appuie sur aucune autre : c\'est le point de départ.',
+      hint2: `L'étape **${rep[0]}** vient en premier et l'étape **${rep[n - 1]}** en dernier.`,
+      solution: `L'ordre est **${rep.join('')}**.\n\n${o.etapes.map((e, i) => `**${rep[i]}.** ${bloc(e)}`).join('\n\n')}\n\n**À retenir.** ${o.retenir}`
+    };
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+methode_TA5(tier) {
+      if (tier < 2 || tier > 3) return null;
+      return ordre({
+        sujet: 'Soit $a$ et $b$ deux réels strictement positifs. On veut démontrer que $\\ln(ab) = \\ln(a) + \\ln(b)$ à partir des propriétés de l\'exponentielle. Les étapes sont mélangées.',
+        etapes: ['On calcule d\'abord l\'exponentielle du second membre : $e^{\\ln(a) + \\ln(b)} = e^{\\ln(a)} \\times e^{\\ln(b)}$.', 'Comme $e^{\\ln(a)} = a$ et $e^{\\ln(b)} = b$, ce produit est égal à $ab$.', 'Or $ab > 0$, donc on a aussi $e^{\\ln(ab)} = ab$ : les nombres $\\ln(ab)$ et $\\ln(a) + \\ln(b)$ ont la même exponentielle.', 'La fonction exponentielle est strictement croissante : deux nombres qui ont la même exponentielle sont égaux, d\'où la formule.'],
+        retenir: 'Pour démontrer une propriété du logarithme, on passe souvent à l\'exponentielle, puis on utilise le fait qu\'elle ne prend jamais deux fois la même valeur.'
+      });
     }
 });
 })();

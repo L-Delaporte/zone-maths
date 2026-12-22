@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate5G4(tier = 1, mastery = 0) {
     return this._h5_run('5G4', tier, mastery);
@@ -766,6 +766,37 @@ erreur_5G4() {
         demande: 'Combien mesure $\\widehat{C}$, en degrés ?', reponse: B, cible: 'C',
         indice: 'Vérifie que la somme des trois angles fait bien $180^\\circ$.', indice2: 'Deux angles égaux se partagent leur somme.'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const ordre = (o) => {
+    const n = o.etapes.length, place = [...Array(n).keys()];
+    do { for (let i = n - 1; i > 0; i--) { const j = rnd(0, i); [place[i], place[j]] = [place[j], place[i]]; } } while (place.every((x, i) => x === i));
+    const L = 'ABCDEF', rep = o.etapes.map((e, i) => L[place.indexOf(i)]);
+    const bloc = (e) => (o.code ? `\`${e.replace(/^ +/, (s) => '····'.repeat(s.length / 4))}\`` : e);
+    return {
+      type: 'exact', title: o.code ? 'Remettre un programme dans l\'ordre' : `Remettre ${o.redaction ? 'une rédaction' : 'une démonstration'} dans l'ordre`,
+      skill: o.code ? 'Reconstituer un algorithme' : 'Organiser un raisonnement',
+      statement: `${o.sujet}\n\n${place.map((e, i) => `**${L[i]}.** ${bloc(o.etapes[e])}`).join('\n\n')}\n\n${o.code ? 'Les points au début d\'une ligne marquent son décalage vers la droite. ' : ''}**Dans quel ordre faut-il placer ces ${n} ${o.code ? 'lignes' : 'étapes'} ?**\n\n*Écrire les ${n} lettres à la suite, par exemple ${L.slice(0, n).split('').reverse().join('')}.*`,
+      answer: rep.join(''), acceptedAnswers: [' ', ', ', ',', '-', ' - ', ';', ' ; '].map((s) => rep.join(s)), placeholder: `${n} lettres`,
+      hint1: o.indice || 'Cherche d\'abord l\'étape qui ne s\'appuie sur aucune autre : c\'est le point de départ.',
+      hint2: `L'étape **${rep[0]}** vient en premier et l'étape **${rep[n - 1]}** en dernier.`,
+      solution: `L'ordre est **${rep.join('')}**.\n\n${o.etapes.map((e, i) => `**${rep[i]}.** ${bloc(e)}`).join('\n\n')}\n\n**À retenir.** ${o.retenir}`
+    };
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+methode_5G4(tier) {
+      if (tier < 2 || tier > 3) return null;
+      const a = rnd(35, 80), b = rnd(35, 80, [a]);
+      return ordre({
+        redaction: true, sujet: `$ABC$ est un triangle avec $\\widehat{A} = ${a}^\\circ$ et $\\widehat{B} = ${b}^\\circ$. On veut calculer $\\widehat{C}$. Les étapes sont mélangées.`,
+        etapes: ['Dans un triangle, la somme des mesures des angles est égale à $180^\\circ$.', `On applique cette propriété au triangle $ABC$ : $${a} + ${b} + \\widehat{C} = 180$.`, `En ajoutant les deux angles connus, l'égalité devient $${a + b} + \\widehat{C} = 180$.`, `On retire $${a + b}$ aux deux membres : $\\widehat{C} = 180 - ${a + b}$.`, `L'angle $\\widehat{C}$ mesure donc $${180 - a - b}^\\circ$.`],
+        retenir: 'On cite la propriété, on l\'applique à la figure, on calcule, puis on conclut par une phrase.'
+      });
     }
 });
 })();

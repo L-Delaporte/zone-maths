@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures2nde.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures2nde.js, js/erreursLycee.js, js/schemas.js, js/methodes.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _2N4_chain(...p) {
     return p.filter((s, i) => i === 0 || s !== p[i - 1]).join(' \\iff ');
@@ -359,6 +359,33 @@ erreur_2N4() {
         demande: 'Combien de solutions l\'équation a-t-elle ?', reponse: 2, cible: '2',
         indice: 'Teste $x = 0$ dans chaque ligne.', indice2: 'Pour résoudre $x^2 = kx$, rassemble tout dans un membre et factorise.'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const sg = (n) => (n < 0 ? `- ${-n}` : `+ ${n}`);
+const comparer = (o) => ({
+    type: 'exact', title: 'Comparer deux méthodes', skill: 'Choisir une méthode adaptée',
+    statement: `${o.sujet} Léa et Tom trouvent le même résultat par deux méthodes justes.\n\n**Méthode de Léa.** ${o.lea}\n\n**Méthode de Tom.** ${o.tom}\n\n**Quel nombre se cache derrière $\\square$ ?**${o.format ? `\n\n*${o.format}*` : ''}`,
+    answer: o.answer, hint1: o.indice1, hint2: o.indice2,
+    solution: `${o.solution}\n\n**Quelle méthode choisir ?** ${o.choix}`
+  });
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+methode_2N4(tier) {
+      if (tier > 3) return null;
+      const x = rnd(1, 6), y = rnd(1, 6, [x]), a = rnd(2, 5), b = rnd(2, 5), c = rnd(2, 5, [a]);
+      const s = a * x + b * y, t = c * x - b * y;
+      return comparer({
+        sujet: `On cherche le couple $(x ; y)$ tel que $${a}x + ${b}y = ${s}$ et $${c}x - ${b}y = ${t}$.`,
+        lea: `Elle isole $y$ dans la première équation, le remplace dans la seconde, puis résout. Elle trouve $x = ${x}$ et $y = ${y}$.`,
+        tom: `Il ajoute les deux équations membre à membre : $${a + c}x = \\square$. Il trouve $x = ${x}$, puis $y = ${y}$.`,
+        answer: String(s + t), indice1: `Que deviennent $${b}y$ et $-${b}y$ quand on ajoute les deux équations ?`, indice2: `Ajoute les seconds membres : $${s} ${sg(t)}$.`,
+        solution: `Les termes en $y$ s'annulent : $(${a}x + ${b}y) + (${c}x - ${b}y) = ${a + c}x$. Le second membre est $${s} ${sg(t)} = ${s + t}$. En divisant par $${a + c}$, on trouve bien $${x}$ pour la première inconnue.`,
+        choix: 'Les coefficients de $y$ sont opposés : la combinaison est immédiate et sans fraction. La substitution est préférable quand une inconnue a pour coefficient $1$ ou $-1$.'
+      });
     }
 });
 })();

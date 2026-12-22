@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate5N1(tier = 1, mastery = 0) {
     return this._h5_run('5N1', tier, mastery);
@@ -704,6 +704,32 @@ erreur_5N1() {
         demande: NOMBRE, reponse: s - b + 2 * c,
         indice: 'Que fait-on vraiment du dernier nombre : l\'ajouter ou l\'enlever ?', indice2: 'Sans parenthèses, additions et soustractions se font dans l\'ordre de lecture.'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const comparer = (o) => ({
+    type: 'exact', title: 'Comparer deux méthodes', skill: 'Choisir une méthode adaptée',
+    statement: `${o.sujet} Léa et Tom trouvent le même résultat par deux méthodes justes.\n\n**Méthode de Léa.** ${o.lea}\n\n**Méthode de Tom.** ${o.tom}\n\n**Quel nombre se cache derrière $\\square$ ?**${o.format ? `\n\n*${o.format}*` : ''}`,
+    answer: o.answer, hint1: o.indice1, hint2: o.indice2,
+    solution: `${o.solution}\n\n**Quelle méthode choisir ?** ${o.choix}`
+  });
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+methode_5N1(tier) {
+      if (tier > 3) return null;
+      const k = tier === 1 ? rnd(3, 9) : rnd(12, 38), a = pick([[98, 2], [97, 3], [95, 5], [99, 1]]);
+      return comparer({
+        sujet: `On calcule $${k} \\times ${a[0]} + ${k} \\times ${a[1]}$.`,
+        lea: `Elle fait les deux multiplications, puis l'addition : $${k * a[0]} + ${k * a[1]} = ${k * 100}$.`,
+        tom: `Il écrit $${k} \\times (${a[0]} + ${a[1]}) = ${k} \\times \\square = ${k * 100}$.`,
+        answer: '100', indice1: `Le facteur $${k}$ apparaît dans les deux produits.`, indice2: `Calcule la somme entre parenthèses : $${a[0]} + ${a[1]}$.`,
+        solution: `$${a[0]} + ${a[1]} = 100$, donc le calcul est égal à $${k} \\times 100 = ${k * 100}$.`,
+        choix: 'Quand un même facteur apparaît dans les deux produits, regarde d\'abord la somme des autres facteurs : si elle est simple, factoriser évite deux multiplications.'
+      });
     }
 });
 })();

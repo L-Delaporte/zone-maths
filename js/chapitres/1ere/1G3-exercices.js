@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/erreursLycee.js, js/schemas.js, js/lyceeFigures2nde.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/lyceeFigures2nde.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _1re_rad(n) {
     let k = 1;
@@ -270,6 +270,36 @@ schema_1G3(tier) {
         statement: `${fig}Calculer $BC^2$.`, answer: String(S),
         hint1: 'Quels côtés encadrent l\'angle donné ?', hint2: `$BC^2 = AB^2 + AC^2 - 2 \\times AB \\times AC \\times \\cos(\\widehat{A})$, avec $\\cos(${t}^\\circ) = ${obtus ? '-0{,}5' : '0{,}5'}$.`,
         solution: `$BC^2 = ${c}^2 + ${b}^2 - 2 \\times ${c} \\times ${b} \\times ${obtus ? '(-0{,}5)' : '0{,}5'} = ${b * b + c * c} ${obtus ? '+' : '-'} ${b * c} = ${S}$.${obtus ? ' L\'angle est obtus : $BC$ est plus long que dans un triangle rectangle.' : ''}`
+      });
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const ordre = (o) => {
+    const n = o.etapes.length, place = [...Array(n).keys()];
+    do { for (let i = n - 1; i > 0; i--) { const j = rnd(0, i); [place[i], place[j]] = [place[j], place[i]]; } } while (place.every((x, i) => x === i));
+    const L = 'ABCDEF', rep = o.etapes.map((e, i) => L[place.indexOf(i)]);
+    const bloc = (e) => (o.code ? `\`${e.replace(/^ +/, (s) => '····'.repeat(s.length / 4))}\`` : e);
+    return {
+      type: 'exact', title: o.code ? 'Remettre un programme dans l\'ordre' : `Remettre ${o.redaction ? 'une rédaction' : 'une démonstration'} dans l'ordre`,
+      skill: o.code ? 'Reconstituer un algorithme' : 'Organiser un raisonnement',
+      statement: `${o.sujet}\n\n${place.map((e, i) => `**${L[i]}.** ${bloc(o.etapes[e])}`).join('\n\n')}\n\n${o.code ? 'Les points au début d\'une ligne marquent son décalage vers la droite. ' : ''}**Dans quel ordre faut-il placer ces ${n} ${o.code ? 'lignes' : 'étapes'} ?**\n\n*Écrire les ${n} lettres à la suite, par exemple ${L.slice(0, n).split('').reverse().join('')}.*`,
+      answer: rep.join(''), acceptedAnswers: [' ', ', ', ',', '-', ' - ', ';', ' ; '].map((s) => rep.join(s)), placeholder: `${n} lettres`,
+      hint1: o.indice || 'Cherche d\'abord l\'étape qui ne s\'appuie sur aucune autre : c\'est le point de départ.',
+      hint2: `L'étape **${rep[0]}** vient en premier et l'étape **${rep[n - 1]}** en dernier.`,
+      solution: `L'ordre est **${rep.join('')}**.\n\n${o.etapes.map((e, i) => `**${rep[i]}.** ${bloc(e)}`).join('\n\n')}\n\n**À retenir.** ${o.retenir}`
+    };
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+methode_1G3(tier) {
+      if (tier < 2 || tier > 3) return null;
+      return ordre({
+        sujet: 'On veut démontrer la formule d\'Al-Kashi dans un triangle $ABC$ : $BC^2 = AB^2 + AC^2 - 2\\,AB \\times AC \\times \\cos(\\widehat{A})$. Les étapes sont mélangées.',
+        etapes: ['On décompose le vecteur $\\overrightarrow{BC}$ avec la relation de Chasles : $\\overrightarrow{BC} = \\overrightarrow{AC} - \\overrightarrow{AB}$.', 'On prend le carré scalaire de cette différence : $BC^2 = \\left(\\overrightarrow{AC} - \\overrightarrow{AB}\\right)^2$.', 'On développe ce carré : $BC^2 = AC^2 - 2\\,\\overrightarrow{AC} \\cdot \\overrightarrow{AB} + AB^2$.', 'On remplace enfin le produit scalaire obtenu par $AB \\times AC \\times \\cos(\\widehat{A})$, ce qui donne la formule.'],
+        retenir: 'Al-Kashi est le développement d\'un carré scalaire. Si l\'angle $\\widehat{A}$ est droit, on retrouve le théorème de Pythagore.'
       });
     }
 });

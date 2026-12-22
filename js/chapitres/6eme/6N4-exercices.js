@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js, js/erreursCollege.js, js/schemas.js, js/methodes.js : ne pas modifier.
 (function () {
 'use strict';
 if (typeof window === 'undefined' || !window.MathsGenerators) return;
@@ -484,6 +484,47 @@ erreur_6N4() {
         demande: NOMBRE, reponse: txt(c * a * b / 100), cible: `${c}*0.${a}*0.${b}`,
         indice: 'Remplace les décimaux par des fractions décimales.', indice2: '$\\frac{1}{10} \\times \\frac{1}{10} = \\frac{1}{100}$.'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const ordre = (o) => {
+    const n = o.etapes.length, place = [...Array(n).keys()];
+    do { for (let i = n - 1; i > 0; i--) { const j = rnd(0, i); [place[i], place[j]] = [place[j], place[i]]; } } while (place.every((x, i) => x === i));
+    const L = 'ABCDEF', rep = o.etapes.map((e, i) => L[place.indexOf(i)]);
+    const bloc = (e) => (o.code ? `\`${e.replace(/^ +/, (s) => '····'.repeat(s.length / 4))}\`` : e);
+    return {
+      type: 'exact', title: o.code ? 'Remettre un programme dans l\'ordre' : `Remettre ${o.redaction ? 'une rédaction' : 'une démonstration'} dans l'ordre`,
+      skill: o.code ? 'Reconstituer un algorithme' : 'Organiser un raisonnement',
+      statement: `${o.sujet}\n\n${place.map((e, i) => `**${L[i]}.** ${bloc(o.etapes[e])}`).join('\n\n')}\n\n${o.code ? 'Les points au début d\'une ligne marquent son décalage vers la droite. ' : ''}**Dans quel ordre faut-il placer ces ${n} ${o.code ? 'lignes' : 'étapes'} ?**\n\n*Écrire les ${n} lettres à la suite, par exemple ${L.slice(0, n).split('').reverse().join('')}.*`,
+      answer: rep.join(''), acceptedAnswers: [' ', ', ', ',', '-', ' - ', ';', ' ; '].map((s) => rep.join(s)), placeholder: `${n} lettres`,
+      hint1: o.indice || 'Cherche d\'abord l\'étape qui ne s\'appuie sur aucune autre : c\'est le point de départ.',
+      hint2: `L'étape **${rep[0]}** vient en premier et l'étape **${rep[n - 1]}** en dernier.`,
+      solution: `L'ordre est **${rep.join('')}**.\n\n${o.etapes.map((e, i) => `**${rep[i]}.** ${bloc(e)}`).join('\n\n')}\n\n**À retenir.** ${o.retenir}`
+    };
+  };
+const comparer = (o) => ({
+    type: 'exact', title: 'Comparer deux méthodes', skill: 'Choisir une méthode adaptée',
+    statement: `${o.sujet} Léa et Tom trouvent le même résultat par deux méthodes justes.\n\n**Méthode de Léa.** ${o.lea}\n\n**Méthode de Tom.** ${o.tom}\n\n**Quel nombre se cache derrière $\\square$ ?**${o.format ? `\n\n*${o.format}*` : ''}`,
+    answer: o.answer, hint1: o.indice1, hint2: o.indice2,
+    solution: `${o.solution}\n\n**Quelle méthode choisir ?** ${o.choix}`
+  });
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+methode_6N4(tier) {
+      if (tier > 3) return null;
+      const [a, b, d] = pick([[25, 4, 100], [5, 2, 10], [50, 2, 100], [20, 5, 100]]), k = tier === 1 ? rnd(3, 9) : rnd(12, 48, [20, 25, 30, 40]);
+      return comparer({
+        sujet: `On calcule $${a} \\times ${k} \\times ${b}$.`,
+        lea: `Elle calcule de gauche à droite : $${a} \\times ${k} = ${a * k}$, puis $${a * k} \\times ${b} = ${a * k * b}$.`,
+        tom: `Il change l'ordre des facteurs : $${a} \\times ${b} = \\square$, puis il multiplie ce résultat par $${k}$ et trouve $${a * k * b}$.`,
+        answer: String(d), indice1: 'Dans une multiplication, on peut changer l\'ordre des facteurs.', indice2: `Calcule seulement $${a} \\times ${b}$.`,
+        solution: `$${a} \\times ${b} = ${d}$, puis $${d} \\times ${k} = ${d * k}$.`,
+        choix: 'Quand deux facteurs donnent $10$ ou $100$, on les regroupe d\'abord : le calcul se fait de tête. Sinon, on calcule dans l\'ordre.'
+      });
     }
 });
 })();

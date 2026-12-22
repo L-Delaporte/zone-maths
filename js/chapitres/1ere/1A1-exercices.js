@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/erreursLycee.js, js/schemas.js, js/lyceeFigures2nde.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/lyceeFigures2nde.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _2nd_lin(a, b, v = 'x') {
     return `(${this.poly([[a, v], [b, '']])})`;
@@ -663,6 +663,36 @@ erreur_1A1() {
         demande: 'Combien vaut $\\Delta$ ?', reponse: b * b + 4 * a * c, cible: '\\Delta',
         indice: 'Compte les facteurs négatifs du second terme.', indice2: 'Quand $a$ et $c$ sont de signes contraires, quel est le signe de $\\Delta$ ?'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const p = (n) => (n < 0 ? `(${n})` : `${n}`);
+const sg = (n) => (n < 0 ? `- ${-n}` : `+ ${n}`);
+const comparer = (o) => ({
+    type: 'exact', title: 'Comparer deux méthodes', skill: 'Choisir une méthode adaptée',
+    statement: `${o.sujet} Léa et Tom trouvent le même résultat par deux méthodes justes.\n\n**Méthode de Léa.** ${o.lea}\n\n**Méthode de Tom.** ${o.tom}\n\n**Quel nombre se cache derrière $\\square$ ?**${o.format ? `\n\n*${o.format}*` : ''}`,
+    answer: o.answer, hint1: o.indice1, hint2: o.indice2,
+    solution: `${o.solution}\n\n**Quelle méthode choisir ?** ${o.choix}`
+  });
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+methode_1A1(tier) {
+      if (tier > 3) return null;
+      const u = tier === 1 ? 1 : pick([1, -1, 2]), v = rnd(2, 9, [u]) * (tier === 3 ? pick([1, -1]) : 1), S = u + v, P = u * v;
+      if (S === 0) return this.methode_1A1(tier);
+      const co = Math.abs(S) === 1 ? '' : Math.abs(S);
+      return comparer({
+        sujet: `On cherche les racines de $f(x) = x^2 ${S > 0 ? '-' : '+'} ${co}x ${sg(P)}$.`,
+        lea: `Elle calcule le discriminant, $\\Delta = ${S * S - 4 * P}$, puis les deux racines avec les formules.`,
+        tom: `Il remarque que $f(${u}) = 0$. Le produit des racines est égal à $${P}$, donc l'autre racine est $\\square$.`,
+        answer: String(v), indice1: 'Quand un trinôme $ax^2 + bx + c$ a deux racines, leur produit est égal à $\\frac{c}{a}$.', indice2: `Quel nombre, multiplié par $${u}$, donne $${P}$ ?`,
+        solution: `$${p(u)} \\times ${p(v)} = ${P}$, donc l'autre racine est $${v}$. On contrôle avec la somme des racines : $${u} ${sg(v)} = ${S}$, l'opposé du coefficient de $x$.`,
+        choix: 'On teste d\'abord $1$, $-1$ et $2$ : si l\'un d\'eux est racine, le produit donne l\'autre sans discriminant. Sinon, le discriminant marche toujours, et il dit aussi s\'il n\'y a pas de racine.'
+      });
     }
 });
 })();

@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js, js/methodes.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _xTS4moy(tier) {
     const n = this.randChoice([10, 20, 30, 40, 50, 100]); const p = this.randChoice([0.1, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 0.75, 0.8]);
@@ -360,6 +360,39 @@ erreur_TS4() {
         demande: `Combien vaut $h$ ?${FRACTION}`, reponse: `1/${2 ** n}`, cible: 'h',
         indice: 'Calcule l\'amplitude après deux étapes, puis trois.', indice2: 'Les amplitudes forment une suite géométrique.'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const ordre = (o) => {
+    const n = o.etapes.length, place = [...Array(n).keys()];
+    do { for (let i = n - 1; i > 0; i--) { const j = rnd(0, i); [place[i], place[j]] = [place[j], place[i]]; } } while (place.every((x, i) => x === i));
+    const L = 'ABCDEF', rep = o.etapes.map((e, i) => L[place.indexOf(i)]);
+    const bloc = (e) => (o.code ? `\`${e.replace(/^ +/, (s) => '····'.repeat(s.length / 4))}\`` : e);
+    return {
+      type: 'exact', title: o.code ? 'Remettre un programme dans l\'ordre' : `Remettre ${o.redaction ? 'une rédaction' : 'une démonstration'} dans l'ordre`,
+      skill: o.code ? 'Reconstituer un algorithme' : 'Organiser un raisonnement',
+      statement: `${o.sujet}\n\n${place.map((e, i) => `**${L[i]}.** ${bloc(o.etapes[e])}`).join('\n\n')}\n\n${o.code ? 'Les points au début d\'une ligne marquent son décalage vers la droite. ' : ''}**Dans quel ordre faut-il placer ces ${n} ${o.code ? 'lignes' : 'étapes'} ?**\n\n*Écrire les ${n} lettres à la suite, par exemple ${L.slice(0, n).split('').reverse().join('')}.*`,
+      answer: rep.join(''), acceptedAnswers: [' ', ', ', ',', '-', ' - ', ';', ' ; '].map((s) => rep.join(s)), placeholder: `${n} lettres`,
+      hint1: o.indice || 'Cherche d\'abord l\'étape qui ne s\'appuie sur aucune autre : c\'est le point de départ.',
+      hint2: `L'étape **${rep[0]}** vient en premier et l'étape **${rep[n - 1]}** en dernier.`,
+      solution: `L'ordre est **${rep.join('')}**.\n\n${o.etapes.map((e, i) => `**${rep[i]}.** ${bloc(e)}`).join('\n\n')}\n\n**À retenir.** ${o.retenir}`
+    };
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+methode_TS4(tier) {
+      if (tier < 2 || tier > 3) return null;
+      const m = rnd(2, 15, [4, 9]), a = Math.floor(Math.sqrt(m)), e = pick(['0.1', '0.01', '0.001']);
+      return ordre({
+        code: true, sujet: `La fonction $f$ définie par $f(x) = x^2 - ${m}$ est croissante sur $[${a} ; ${a + 1}]$ et s'y annule une fois. On cherche un encadrement de cette solution par dichotomie, d'amplitude au plus $${e.replace('.', '{,}')}$. Les lignes du programme Python sont mélangées.`,
+        etapes: [`a, b = ${a}, ${a + 1}`, `while b - a > ${e}:`, '    m = (a + b) / 2', `    if m * m - ${m} < 0: a = m`, '    else: b = m', 'print(a, b)'],
+        indice: 'Le milieu doit être calculé avant d\'être comparé.',
+        retenir: 'À chaque tour, on garde la moitié de l\'intervalle où la fonction change de signe : l\'amplitude est divisée par $2$.'
+      });
     }
 });
 })();

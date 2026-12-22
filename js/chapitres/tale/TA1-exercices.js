@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js, js/methodes.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 gen_TA1(tier) {
     const xq = this._lyX('TA1', tier, 2); if (xq) return xq;
@@ -249,6 +249,39 @@ erreur_TA1() {
         demande: `On écrit $u_{n+1} = ${c} \\times ${a}^{n+1} + d$. Combien vaut $d$ ?`, reponse: -k, cible: String(-k),
         indice: 'Écris d\'abord ce que l\'on veut obtenir au rang $n + 1$, puis compare.', indice2: 'Développe en distribuant à chaque terme.'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const ordre = (o) => {
+    const n = o.etapes.length, place = [...Array(n).keys()];
+    do { for (let i = n - 1; i > 0; i--) { const j = rnd(0, i); [place[i], place[j]] = [place[j], place[i]]; } } while (place.every((x, i) => x === i));
+    const L = 'ABCDEF', rep = o.etapes.map((e, i) => L[place.indexOf(i)]);
+    const bloc = (e) => (o.code ? `\`${e.replace(/^ +/, (s) => '····'.repeat(s.length / 4))}\`` : e);
+    return {
+      type: 'exact', title: o.code ? 'Remettre un programme dans l\'ordre' : `Remettre ${o.redaction ? 'une rédaction' : 'une démonstration'} dans l'ordre`,
+      skill: o.code ? 'Reconstituer un algorithme' : 'Organiser un raisonnement',
+      statement: `${o.sujet}\n\n${place.map((e, i) => `**${L[i]}.** ${bloc(o.etapes[e])}`).join('\n\n')}\n\n${o.code ? 'Les points au début d\'une ligne marquent son décalage vers la droite. ' : ''}**Dans quel ordre faut-il placer ces ${n} ${o.code ? 'lignes' : 'étapes'} ?**\n\n*Écrire les ${n} lettres à la suite, par exemple ${L.slice(0, n).split('').reverse().join('')}.*`,
+      answer: rep.join(''), acceptedAnswers: [' ', ', ', ',', '-', ' - ', ';', ' ; '].map((s) => rep.join(s)), placeholder: `${n} lettres`,
+      hint1: o.indice || 'Cherche d\'abord l\'étape qui ne s\'appuie sur aucune autre : c\'est le point de départ.',
+      hint2: `L'étape **${rep[0]}** vient en premier et l'étape **${rep[n - 1]}** en dernier.`,
+      solution: `L'ordre est **${rep.join('')}**.\n\n${o.etapes.map((e, i) => `**${rep[i]}.** ${bloc(e)}`).join('\n\n')}\n\n**À retenir.** ${o.retenir}`
+    };
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+methode_TA1(tier) {
+      if (tier < 2 || tier > 3) return null;
+      const u = rnd(1, 3), q = pick([2, 3]), c = rnd(1, 5);
+      return ordre({
+        sujet: `La suite $(u_n)$ vérifie $u_0 = ${u}$ et $u_{n+1} = ${q}u_n + ${c}$. On veut démontrer par récurrence que $u_n \\geqslant ${u}$ pour tout entier naturel $n$. Les étapes sont mélangées.`,
+        etapes: [`**Initialisation.** $u_0 = ${u}$, donc la propriété est vraie au rang $0$.`, `**Hérédité.** On suppose que $u_k \\geqslant ${u}$ pour un entier naturel $k$ fixé.`, `On multiplie cette inégalité par $${q}$, qui est positif : $${q}u_k \\geqslant ${q * u}$.`, `On ajoute ensuite $${c}$ aux deux membres : $u_{k+1} \\geqslant ${q * u + c}$, et $${q * u + c} \\geqslant ${u}$. La propriété est vraie au rang $k + 1$.`, '**Conclusion.** La propriété est vraie au rang $0$ et héréditaire : elle est vraie pour tout entier naturel $n$.'],
+        indice: 'Une récurrence se rédige en trois temps : initialisation, hérédité, conclusion.',
+        retenir: 'Dans l\'hérédité, on part de l\'hypothèse au rang $k$ et on construit $u_{k+1}$ pas à pas, avec les mêmes opérations que dans la définition de la suite.'
+      });
     }
 });
 })();

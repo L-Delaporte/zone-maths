@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js, js/erreursCollege.js, js/schemas.js, js/methodes.js : ne pas modifier.
 (function () {
 'use strict';
 if (typeof window === 'undefined' || !window.MathsGenerators) return;
@@ -544,6 +544,33 @@ erreur_6P1() {
         demande: `Combien coûtent $${b}$ ${obj}, en euros ?`, reponse: b * p, cible: `${b}*${p}`,
         indice: 'Combien coûte une seule unité ?', indice2: 'Dans une situation de proportionnalité, on passe d\'une ligne à l\'autre en multipliant.'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const euro = (x) => (Number.isInteger(x) ? String(x) : x.toFixed(2).replace('.', '{,}'));
+const comparer = (o) => ({
+    type: 'exact', title: 'Comparer deux méthodes', skill: 'Choisir une méthode adaptée',
+    statement: `${o.sujet} Léa et Tom trouvent le même résultat par deux méthodes justes.\n\n**Méthode de Léa.** ${o.lea}\n\n**Méthode de Tom.** ${o.tom}\n\n**Quel nombre se cache derrière $\\square$ ?**${o.format ? `\n\n*${o.format}*` : ''}`,
+    answer: o.answer, hint1: o.indice1, hint2: o.indice2,
+    solution: `${o.solution}\n\n**Quelle méthode choisir ?** ${o.choix}`
+  });
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+methode_6P1(tier) {
+      if (tier > 3) return null;
+      const n = rnd(2, 6), k = rnd(2, 5), u = tier === 1 ? rnd(2, 9) : pick([1.5, 2.5, 3.5, 4.5]), P = n * u;
+      return comparer({
+        sujet: `$${n}$ cahiers identiques coûtent $${euro(P)}$ €. On cherche le prix de $${n * k}$ cahiers.`,
+        lea: `Elle calcule le prix d'un cahier : $${euro(P)} \\div ${n} = ${euro(u)}$, puis $${n * k} \\times ${euro(u)} = ${euro(P * k)}$. Le prix est $${euro(P * k)}$ €.`,
+        tom: `Il remarque que $${n * k} = ${n} \\times \\square$. Il multiplie donc $${euro(P)}$ par ce nombre et trouve $${euro(P * k)}$ €.`,
+        answer: String(k), indice1: `Combien de fois $${n}$ cahiers y a-t-il dans $${n * k}$ cahiers ?`, indice2: `Calcule $${n * k} \\div ${n}$.`,
+        solution: `$${n * k} \\div ${n} = ${k}$ : il y a $${k}$ fois plus de cahiers, donc le prix est $${k}$ fois plus grand. $${euro(P)} \\times ${k} = ${euro(P * k)}$.`,
+        choix: 'Si l\'on passe d\'une quantité à l\'autre par un nombre entier simple, on multiplie directement. Sinon, le retour à l\'unité marche toujours.'
+      });
     }
 });
 })();

@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 getPythagoreanTriple(allowDecimals = true) {
     const primitiveTriples = [
@@ -713,6 +713,46 @@ erreur_4G1() {
         demande: 'Combien mesure $BC$, en centimètres ?', reponse: c, cible: 'BC',
         indice: 'Compare le résultat final avec les deux autres côtés.', indice2: 'Quel nombre positif, multiplié par lui-même, donne ce carré ?'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const ordre = (o) => {
+    const n = o.etapes.length, place = [...Array(n).keys()];
+    do { for (let i = n - 1; i > 0; i--) { const j = rnd(0, i); [place[i], place[j]] = [place[j], place[i]]; } } while (place.every((x, i) => x === i));
+    const L = 'ABCDEF', rep = o.etapes.map((e, i) => L[place.indexOf(i)]);
+    const bloc = (e) => (o.code ? `\`${e.replace(/^ +/, (s) => '····'.repeat(s.length / 4))}\`` : e);
+    return {
+      type: 'exact', title: o.code ? 'Remettre un programme dans l\'ordre' : `Remettre ${o.redaction ? 'une rédaction' : 'une démonstration'} dans l'ordre`,
+      skill: o.code ? 'Reconstituer un algorithme' : 'Organiser un raisonnement',
+      statement: `${o.sujet}\n\n${place.map((e, i) => `**${L[i]}.** ${bloc(o.etapes[e])}`).join('\n\n')}\n\n${o.code ? 'Les points au début d\'une ligne marquent son décalage vers la droite. ' : ''}**Dans quel ordre faut-il placer ces ${n} ${o.code ? 'lignes' : 'étapes'} ?**\n\n*Écrire les ${n} lettres à la suite, par exemple ${L.slice(0, n).split('').reverse().join('')}.*`,
+      answer: rep.join(''), acceptedAnswers: [' ', ', ', ',', '-', ' - ', ';', ' ; '].map((s) => rep.join(s)), placeholder: `${n} lettres`,
+      hint1: o.indice || 'Cherche d\'abord l\'étape qui ne s\'appuie sur aucune autre : c\'est le point de départ.',
+      hint2: `L'étape **${rep[0]}** vient en premier et l'étape **${rep[n - 1]}** en dernier.`,
+      solution: `L'ordre est **${rep.join('')}**.\n\n${o.etapes.map((e, i) => `**${rep[i]}.** ${bloc(e)}`).join('\n\n')}\n\n**À retenir.** ${o.retenir}`
+    };
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+methode_4G1(tier) {
+      if (tier < 2 || tier > 3) return null;
+      const [x, y, z] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20]]);
+      if (tier === 2) {
+        return ordre({
+          redaction: true, sujet: `$ABC$ est rectangle en $A$, avec $AB = ${x}$ cm et $AC = ${y}$ cm. On veut calculer $BC$. Les étapes sont mélangées.`,
+          etapes: ['Le triangle $ABC$ est rectangle en $A$, donc son hypoténuse est $[BC]$.', 'D\'après le théorème de Pythagore, le carré de cette hypoténuse vérifie $BC^2 = AB^2 + AC^2$.', `On remplace les longueurs connues : $BC^2 = ${x}^2 + ${y}^2$.`, `On calcule les carrés et leur somme : $BC^2 = ${z * z}$.`, `Une longueur est positive, donc $BC = \\sqrt{${z * z}} = ${z}$ cm.`],
+          retenir: 'Avant d\'écrire l\'égalité de Pythagore, on dit que le triangle est rectangle et on repère l\'hypoténuse.'
+        });
+      }
+      const rect = Math.random() < 0.5, h = rect ? z : z + 1, s = x * x + y * y;
+      return ordre({
+        sujet: `On donne $AB = ${x}$ cm, $AC = ${y}$ cm et $BC = ${h}$ cm. Le triangle $ABC$ est-il rectangle ? Les étapes sont mélangées.`,
+        etapes: ['On repère le plus grand côté : c\'est $[BC]$.', `On calcule d'abord le carré de ce plus grand côté : $BC^2 = ${h}^2 = ${h * h}$.`, `On calcule ensuite, séparément, la somme des carrés des deux autres côtés : $AB^2 + AC^2 = ${x * x} + ${y * y} = ${s}$.`, `On compare les deux résultats : $BC^2 ${rect ? '=' : '\\neq'} AB^2 + AC^2$.`, rect ? 'D\'après la réciproque du théorème de Pythagore, le triangle $ABC$ est rectangle en $A$.' : 'D\'après la contraposée du théorème de Pythagore, le triangle $ABC$ n\'est pas rectangle.'],
+        retenir: 'Les deux membres se calculent séparément : écrire l\'égalité avant de l\'avoir vérifiée serait supposer ce que l\'on veut démontrer.'
+      });
     }
 });
 })();

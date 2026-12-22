@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generateN4(tier = 1, mastery = 0) {
     return this._h3a_run('N4', tier, mastery, {
@@ -514,6 +514,32 @@ erreur_N4() {
         demande: 'Quelle est la solution de l\'équation ?', reponse: n, cible: 'x',
         indice: 'Que fait-on aux deux membres à chaque ligne ?', indice2: 'Un terme ajouté se supprime par une soustraction.'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const sg = (n) => (n < 0 ? `- ${-n}` : `+ ${n}`);
+const comparer = (o) => ({
+    type: 'exact', title: 'Comparer deux méthodes', skill: 'Choisir une méthode adaptée',
+    statement: `${o.sujet} Léa et Tom trouvent le même résultat par deux méthodes justes.\n\n**Méthode de Léa.** ${o.lea}\n\n**Méthode de Tom.** ${o.tom}\n\n**Quel nombre se cache derrière $\\square$ ?**${o.format ? `\n\n*${o.format}*` : ''}`,
+    answer: o.answer, hint1: o.indice1, hint2: o.indice2,
+    solution: `${o.solution}\n\n**Quelle méthode choisir ?** ${o.choix}`
+  });
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+methode_N4(tier) {
+      if (tier > 3) return null;
+      const a = rnd(1, 9), b = rnd(1, 9, [a]), u = a + b, v = a - b;
+      return comparer({
+        sujet: `On résout l'équation $(x - ${a})^2 = ${b * b}$.`,
+        lea: `Elle écrit $(x - ${a})^2 - ${b}^2 = 0$ et factorise : $(x - ${u})(x ${sg(-v)}) = 0$. Les solutions sont $${v}$ et $${u}$.`,
+        tom: `Il cherche les nombres dont le carré est $${b * b}$ : $x - ${a} = \\square$ ou $x - ${a} = ${b}$. Il trouve les mêmes solutions.`,
+        answer: String(-b), indice1: `Deux nombres ont pour carré $${b * b}$ : lesquels ?`, indice2: 'Un nombre et son opposé ont le même carré.',
+        solution: `$${b}^2 = ${b * b}$ et $(${-b})^2 = ${b * b}$ : le nombre caché est $${-b}$. On obtient $${a} - ${b} = ${v}$ et $${a} + ${b} = ${u}$.`,
+        choix: 'La méthode de Tom est plus courte, mais on y oublie souvent la solution qui vient du nombre négatif. La factorisation fait apparaître les deux solutions sans risque d\'oubli.'
+      });
     }
 });
 })();

@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate4N5(tier = 1, mastery = 0) {
     return this._h4_run('4N5', tier, mastery);
@@ -848,6 +848,46 @@ schema_4N5(tier) {
         statement: `${svg(300, 140, `Rectangle de largeur ${k} partagé en deux rectangles de longueurs x et ${a}.`, body)}Ce rectangle a pour aire $${k}(x + ${a})$. Écrire cette aire sous forme développée.`, answer: `${k}x + ${k * a}`,
         hint1: 'Calcule l\'aire de chacun des deux petits rectangles.', hint2: `Le premier a pour côtés $${k}$ et $x$. Et le second ?`,
         solution: `Aire du premier rectangle : $${k} \\times x = ${k}x$. Aire du second : $${k} \\times ${a} = ${k * a}$.\n\nDonc $${k}(x + ${a}) = ${k}x + ${k * a}$ : $${k}$ multiplie les **deux** termes.`
+      });
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const sg = (n) => (n < 0 ? `- ${-n}` : `+ ${n}`);
+const comparer = (o) => ({
+    type: 'exact', title: 'Comparer deux méthodes', skill: 'Choisir une méthode adaptée',
+    statement: `${o.sujet} Léa et Tom trouvent le même résultat par deux méthodes justes.\n\n**Méthode de Léa.** ${o.lea}\n\n**Méthode de Tom.** ${o.tom}\n\n**Quel nombre se cache derrière $\\square$ ?**${o.format ? `\n\n*${o.format}*` : ''}`,
+    answer: o.answer, hint1: o.indice1, hint2: o.indice2,
+    solution: `${o.solution}\n\n**Quelle méthode choisir ?** ${o.choix}`
+  });
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+methode_4N5(tier) {
+      if (tier > 3) return null;
+      const divise = tier === 1 || Math.random() < 0.5, k = rnd(2, 9), a = rnd(2, 9), x = rnd(2, 9) * (tier === 3 ? pick([1, -1]) : 1), S = x + a;
+      if (divise) {
+        if (S === 0) return this.methode_4N5(tier);
+        return comparer({
+          sujet: `On résout l'équation $${k}(x + ${a}) = ${k * S}$.`,
+          lea: `Elle développe : $${k}x + ${k * a} = ${k * S}$, puis $${k}x = ${k * x}$, et enfin $x = ${x}$.`,
+          tom: `Il divise d'abord les deux membres par $${k}$ : $x + ${a} = \\square$, puis il trouve $x = ${x}$.`,
+          answer: String(S), indice1: 'Diviser les deux membres d\'une équation par un même nombre non nul ne change pas ses solutions.', indice2: `Calcule $${k * S} \\div ${k}$.`,
+          solution: `$${k * S} \\div ${k} = ${S}$, donc $x + ${a} = ${S}$. On retire $${a}$ aux deux membres : la solution est $${x}$.`,
+          choix: `Le second membre $${k * S}$ est un multiple de $${k}$ : diviser d'abord est plus court. Si la division ne tombait pas juste, développer éviterait des fractions.`
+        });
+      }
+      const m = rnd(2, 6), n = m + rnd(1, 5), b = rnd(1, 9), c = (n - m) * x + b;
+      if (c === 0) return this.methode_4N5(tier);
+      return comparer({
+        sujet: `On résout l'équation $${n}x + ${b} = ${m}x ${sg(c)}$.`,
+        lea: `Elle retire $${m}x$ aux deux membres : $${n - m === 1 ? '' : n - m}x + ${b} = ${c}$, puis elle trouve $x = ${x}$.`,
+        tom: `Il retire $${n}x$ aux deux membres : $${b} = \\square x ${sg(c)}$, puis il trouve lui aussi $x = ${x}$.`,
+        answer: String(m - n), indice1: `Que reste-t-il de $${m}x$ quand on retire $${n}x$ ?`, indice2: `Calcule $${m} - ${n}$.`,
+        solution: `$${m}x - ${n}x = ${m - n === -1 ? '-' : m - n}x$ : le nombre caché est $${m - n}$.`,
+        choix: 'Les deux marchent. Léa retire le plus petit des deux termes en $x$ : elle garde un coefficient positif, ce qui évite des erreurs de signe.'
       });
     }
 });

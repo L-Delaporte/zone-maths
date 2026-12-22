@@ -147,6 +147,7 @@ Aux exercices de chaque générateur s'ajoutent des formes choisies pour leur ef
 | --- | --- | --- |
 | « Trouver l'erreur », « Corriger l'erreur » (paliers 2 et 3, `ERROR_RATE`) | `js/erreursCollege.js`, `js/erreursLycee.js` : une méthode `erreur_<chapitre>(palier)` par chapitre, qui décrit un travail d'élève et sa ligne fausse | `test_erreurs.js` recalcule la première ligne fausse, le résultat juste et le travail corrigé |
 | Lecture d'un schéma (paliers 1 à 3, `SCHEMA_RATE`) : bandes, aires, roues, arbres d'effectifs, cube | `js/schemas.js` : `schema_<chapitre>(palier)` | `test_schemas.js` recalcule la réponse d'après l'`aria-label` de la figure |
+| « Comparer deux méthodes » (paliers 1 à 3) et « Remettre dans l'ordre » une démonstration, une rédaction ou un programme (paliers 2 et 3), `METHODE_RATE` | `js/methodes.js` : `methode_<chapitre>(palier)` | `test_methodes.js` recalcule la valeur cachée d'après l'énoncé, retrouve l'ordre et exécute les programmes |
 | « Voir un exemple résolu » (compte comme un indice), « Refaire un exercice du même type » | `drawTwin` : même titre, même palier, autre énoncé | `test_mix.js` |
 | « Séance mélangée » (`?mode=melange`) : dix questions de plusieurs chapitres, sans dire lesquels | `js/mixUi.js` (`MathsMixRules`, `MathsMixUi`), `data.mix` | `test_mix.js` |
 

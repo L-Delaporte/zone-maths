@@ -302,7 +302,7 @@ ce qui est l'égalité annoncée avec $z = e^{it}$. Réciproquement, ces formule
       },
       {
         title: 'Comportement en temps long des solutions de x′ = Ax',
-        lessons: agregLecons([153, 155, 221], [218, 422]),
+        lessons: agregLecons([153, 155, 221], [218, 422, 423]),
         statement: r`Soit $A \in \mathcal{M}_n(\mathbb{C})$. On considère le système $x' = Ax$ sur $[0 ; +\infty[$.
 
 (a) Toutes les solutions tendent vers $0$ en $+\infty$ si et seulement si toutes les valeurs propres de $A$ ont une partie réelle strictement négative. Dans ce cas, il existe $C, \beta > 0$ tels que $\|x(t)\| \leq C\,e^{-\beta t}\,\|x(0)\|$ pour toute solution $x$ et tout $t \geq 0$.

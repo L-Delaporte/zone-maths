@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures2nde.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures2nde.js, js/erreursLycee.js, js/schemas.js, js/methodes.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _2nd_factorTex(n) {
     const parts = [];
@@ -667,6 +667,45 @@ erreur_2N1() {
         correction: `$${fr(n, 3)} \\approx ${q}{,}${ch}$. Ce nombre est rationnel, mais il n'est pas décimal : son écriture décimale ne s'arrête jamais.`,
         indice: 'Multiplie chaque résultat par $3$.', indice2: 'Distingue le signe $=$ et le signe $\\approx$.'
       };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const p = (n) => (n < 0 ? `(${n})` : `${n}`);
+const ordre = (o) => {
+    const n = o.etapes.length, place = [...Array(n).keys()];
+    do { for (let i = n - 1; i > 0; i--) { const j = rnd(0, i); [place[i], place[j]] = [place[j], place[i]]; } } while (place.every((x, i) => x === i));
+    const L = 'ABCDEF', rep = o.etapes.map((e, i) => L[place.indexOf(i)]);
+    const bloc = (e) => (o.code ? `\`${e.replace(/^ +/, (s) => '····'.repeat(s.length / 4))}\`` : e);
+    return {
+      type: 'exact', title: o.code ? 'Remettre un programme dans l\'ordre' : `Remettre ${o.redaction ? 'une rédaction' : 'une démonstration'} dans l'ordre`,
+      skill: o.code ? 'Reconstituer un algorithme' : 'Organiser un raisonnement',
+      statement: `${o.sujet}\n\n${place.map((e, i) => `**${L[i]}.** ${bloc(o.etapes[e])}`).join('\n\n')}\n\n${o.code ? 'Les points au début d\'une ligne marquent son décalage vers la droite. ' : ''}**Dans quel ordre faut-il placer ces ${n} ${o.code ? 'lignes' : 'étapes'} ?**\n\n*Écrire les ${n} lettres à la suite, par exemple ${L.slice(0, n).split('').reverse().join('')}.*`,
+      answer: rep.join(''), acceptedAnswers: [' ', ', ', ',', '-', ' - ', ';', ' ; '].map((s) => rep.join(s)), placeholder: `${n} lettres`,
+      hint1: o.indice || 'Cherche d\'abord l\'étape qui ne s\'appuie sur aucune autre : c\'est le point de départ.',
+      hint2: `L'étape **${rep[0]}** vient en premier et l'étape **${rep[n - 1]}** en dernier.`,
+      solution: `L'ordre est **${rep.join('')}**.\n\n${o.etapes.map((e, i) => `**${rep[i]}.** ${bloc(e)}`).join('\n\n')}\n\n**À retenir.** ${o.retenir}`
+    };
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+methode_2N1(tier) {
+      if (tier < 2 || tier > 3) return null;
+      if (tier === 2) {
+        return ordre({
+          sujet: 'On veut démontrer que le carré d\'un entier impair est impair. Les étapes sont mélangées.',
+          etapes: ['Soit $n$ un entier impair.', 'Par définition, il existe un entier $k$ tel que $n = 2k + 1$.', 'On élève au carré : $n^2 = (2k + 1)^2 = 4k^2 + 4k + 1$.', 'On met $2$ en facteur dans les deux premiers termes : $n^2 = 2(2k^2 + 2k) + 1$.', '$2k^2 + 2k$ est un entier, donc $n^2$ est impair.'],
+          retenir: 'On traduit la définition par une égalité, on calcule, puis on reconnaît la définition dans le résultat.'
+        });
+      }
+      return ordre({
+        sujet: 'On veut démontrer par l\'absurde que $\\sqrt{2}$ est irrationnel. Les étapes sont mélangées.',
+        etapes: ['On suppose que $\\sqrt{2} = \\frac{p}{q}$, où $\\frac{p}{q}$ est une fraction irréductible d\'entiers positifs.', 'En élevant au carré, on obtient $p^2 = 2q^2$ : $p^2$ est pair.', 'Le carré de $p$ est pair, donc $p$ est pair : $p = 2k$ avec $k$ entier.', 'On remplace $p$ par $2k$ : $4k^2 = 2q^2$, donc $q^2 = 2k^2$.', '$q^2$ est donc pair, et $q$ est pair lui aussi.', '$p$ et $q$ sont tous deux pairs : la fraction n\'est pas irréductible, ce qui est contradictoire.'],
+        indice: 'Une démonstration par l\'absurde commence par supposer le contraire de ce que l\'on veut démontrer.',
+        retenir: 'La contradiction porte sur le mot « irréductible » : sans lui, la démonstration ne prouve rien.'
+      });
     }
 });
 })();

@@ -2588,7 +2588,8 @@ window.MathsAdaptiveEngine = {
   formatSolutionWithInitialExpr(statement, solution) {
     if (!statement || !solution || typeof solution !== 'string') return solution;
     // « Trouver l'erreur » : l'énoncé contient des lignes fausses, rien n'en est repris dans le corrigé
-    if (solution.includes('**Travail corrigé.**')) return solution;
+    // étapes à remettre dans l'ordre : le corrigé les reprend telles quelles
+    if (solution.includes('**Travail corrigé.**') || solution.startsWith('L\'ordre est **')) return solution;
 
     // 1. Nettoyer les doublons stricts en chaîne d'égalités (ex: "= \frac{10}{7} = \frac{10}{7}" ou "= 5 = 5")
     let cleanedSol = solution;

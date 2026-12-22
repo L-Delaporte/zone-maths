@@ -419,6 +419,8 @@ window.MathsGenerators = {
   ERROR_RATE: 0.12,
   /** Part des questions à lire sur un schéma aux paliers 1 à 3, dans les chapitres qui en ont. */
   SCHEMA_RATE: 0.18,
+  /** Part des questions « Comparer deux méthodes » et « Remettre dans l'ordre » aux paliers 1 à 3, dans les chapitres qui en ont. */
+  METHODE_RATE: 0.1,
 
   /**
    * Question « Trouver l'erreur » ou « Corriger l'erreur » à partir du travail d'un élève fictif.
@@ -483,12 +485,15 @@ window.MathsGenerators = {
       return null;
     }
     // Aux paliers 2 et 3, « Trouver l'erreur » (js/erreursCollege.js, js/erreursLycee.js) ; aux paliers 1 à 3, lecture d'un
-    // schéma (js/schemas.js). Le reste vient des générateurs du chapitre.
-    const errorGen = this['erreur_' + chapterId], schemaGen = this['schema_' + chapterId], draw = Math.random();
+    // schéma (js/schemas.js), comparaison de méthodes ou étapes à remettre dans l'ordre (js/methodes.js). Le reste vient des générateurs du chapitre.
+    const errorGen = this['erreur_' + chapterId], schemaGen = this['schema_' + chapterId], methodeGen = this['methode_' + chapterId], draw = Math.random();
     if (typeof errorGen === 'function' && (resolvedTier === 2 || resolvedTier === 3) && draw < this.ERROR_RATE) {
       q = this._polishQuestion(this._errorQuestion(errorGen.call(this, resolvedTier), chapterId, resolvedTier));
     } else if (typeof schemaGen === 'function' && resolvedTier < 4 && draw > 1 - this.SCHEMA_RATE) {
       q = this._polishQuestion(schemaGen.call(this, resolvedTier));
+    } else if (typeof methodeGen === 'function' && resolvedTier < 4 && draw >= this.ERROR_RATE && draw < this.ERROR_RATE + this.METHODE_RATE) {
+      q = methodeGen.call(this, resolvedTier);
+      if (q) q = this._polishQuestion(q);
     }
     switch (q ? 'done' : typeof collegeGen === 'function' ? 'college' : 'other') {
       case 'done': break;
