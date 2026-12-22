@@ -2587,6 +2587,8 @@ window.MathsAdaptiveEngine = {
    */
   formatSolutionWithInitialExpr(statement, solution) {
     if (!statement || !solution || typeof solution !== 'string') return solution;
+    // « Trouver l'erreur » : l'énoncé contient des lignes fausses, rien n'en est repris dans le corrigé
+    if (solution.includes('**Travail corrigé.**')) return solution;
 
     // 1. Nettoyer les doublons stricts en chaîne d'égalités (ex: "= \frac{10}{7} = \frac{10}{7}" ou "= 5 = 5")
     let cleanedSol = solution;
@@ -2628,7 +2630,11 @@ window.MathsAdaptiveEngine = {
           const normFirst = firstTerm.replace(/\s+/g, '');
 
           // Si le premier terme de la solution ne commence pas déjà par l'expression initiale
-          if (!normFirst.startsWith(normInitial) && !normInitial.startsWith(normFirst)) {
+          // Une donnée de l'énoncé (« x = 5 », « AB = 12 cm ») n'est pas une expression à recopier ; deux nombres différents non plus
+          const number = (t) => { const m = /^(-?)(?:\\d?frac\{(\d+)\}\{(\d+)\}|(\d+(?:(?:\{,\}|[.,])\d+)?))$/.exec(t); return m ? (m[1] ? -1 : 1) * (m[2] ? m[2] / m[3] : parseFloat(m[4].replace('{,}', '.').replace(',', '.'))) : null; };
+          const [given, first] = [number(normInitial), number(normFirst)];
+          const isDatum = /^-?\d+(?:(?:\{,\}|[.,])\d+)?(?:\\text\{[^{}]*\})?$/.test(normInitial) || (given !== null && first !== null && Math.abs(given - first) > 1e-9);
+          if (!isDatum && !normFirst.startsWith(normInitial) && !normInitial.startsWith(normFirst)) {
             cleanedSol = cleanedSol.replace(fullMatch, () => {
               const delim = prefix.startsWith('$$') ? '$$' : '$';
               return `${delim}${varName} = ${initialRHS} = ${firstTerm}`;

@@ -415,6 +415,38 @@ window.MathsGenerators = {
     return this.generateForChapter(chapterId, tier);
   },
 
+  /** Part des questions « Trouver l'erreur » aux paliers 2 et 3. */
+  ERROR_RATE: 0.12,
+  /** Part des questions à lire sur un schéma aux paliers 1 à 3, dans les chapitres qui en ont. */
+  SCHEMA_RATE: 0.18,
+
+  /**
+   * Question « Trouver l'erreur » ou « Corriger l'erreur » à partir du travail d'un élève fictif.
+   * spec : { sujet, intro, lignes: [texte, ou { t: texte affiché, c: relation à vérifier }], fausse: rang de la première ligne fausse (à partir de 1), pourquoi, correction,
+   *   type: 'calcul' (lignes égales entre elles) | 'relations' (chaque ligne est vraie ou fausse, avec les valeurs v)
+   *   | 'equivalence' (mêmes solutions que la première ligne),
+   *   demande?, reponse?, plus?: { champs de l'exercice } : seconde forme, qui demande le résultat juste ;
+   *   indice, indice2, competence?, v?, cible?: relation qui redonne la réponse, arrondi? }
+   * Contrôle : scripts/tests/test_erreurs.js relit les lignes affichées et recalcule le rang de l'erreur.
+   */
+  _errorQuestion(spec, chapterId, tier) {
+    if (!spec) return null;
+    const fix = spec.reponse !== undefined && Math.random() < 0.5;
+    const work = spec.lignes.map((l, i) => `**Ligne ${i + 1}** : ${l.t || l}`).join('\n\n');
+    const ask = fix ? `Ce travail contient une erreur. ${spec.demande}`
+      : 'Ce travail contient une erreur. Quelle est la **première ligne fausse** ?\n\n*Écrire seulement son numéro.*';
+    return Object.assign({
+      chapterId, tier, type: 'exact',
+      title: `${fix ? 'Corriger' : 'Trouver'} l'erreur : ${spec.sujet}`,
+      skill: spec.competence || 'Repérer et corriger une erreur',
+      statement: `${spec.intro}\n\n${work}\n\n${ask}`,
+      hint1: spec.indice, hint2: spec.indice2,
+      solution: `La première ligne fausse est la **ligne ${spec.fausse}**. ${spec.pourquoi}\n\n**Travail corrigé.** ${spec.correction}`,
+      _erreur: { type: spec.type, lignes: spec.lignes, fausse: spec.fausse, corriger: fix, reponse: spec.reponse, v: spec.v, cible: spec.cible, arrondi: spec.arrondi }
+    }, fix ? Object.assign({ answer: String(spec.reponse), placeholder: 'Le résultat juste' }, spec.plus)
+      : { answer: String(spec.fausse), acceptedAnswers: [`ligne ${spec.fausse}`], placeholder: 'Numéro de la ligne' });
+  },
+
   generateForChapter(chapterId, tier = null, mastery = null, _variationAttempt = 0) {
     // Résolution du palier cible
     let resolvedTier = 1;
@@ -450,7 +482,16 @@ window.MathsGenerators = {
       console.error(`[Générateurs] Chapitre ${chapterId} non chargé`);
       return null;
     }
-    switch (typeof collegeGen === 'function' ? 'college' : 'other') {
+    // Aux paliers 2 et 3, « Trouver l'erreur » (js/erreursCollege.js, js/erreursLycee.js) ; aux paliers 1 à 3, lecture d'un
+    // schéma (js/schemas.js). Le reste vient des générateurs du chapitre.
+    const errorGen = this['erreur_' + chapterId], schemaGen = this['schema_' + chapterId], draw = Math.random();
+    if (typeof errorGen === 'function' && (resolvedTier === 2 || resolvedTier === 3) && draw < this.ERROR_RATE) {
+      q = this._polishQuestion(this._errorQuestion(errorGen.call(this, resolvedTier), chapterId, resolvedTier));
+    } else if (typeof schemaGen === 'function' && resolvedTier < 4 && draw > 1 - this.SCHEMA_RATE) {
+      q = this._polishQuestion(schemaGen.call(this, resolvedTier));
+    }
+    switch (q ? 'done' : typeof collegeGen === 'function' ? 'college' : 'other') {
+      case 'done': break;
       case 'college': q = collegeGen.call(this, resolvedTier, mastery); break;
 
       default: {

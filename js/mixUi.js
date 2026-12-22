@@ -86,9 +86,9 @@ window.MathsMixUi = Object.create(window.MathsLacunesUi, Object.getOwnPropertyDe
   _chapter(id) { return (window.MATHS_CHAPTERS || []).find((c) => c.id === id) || { id, title: id }; },
   _title(id) { const c = this._chapter(id); return this.app.frPunctuation(this.esc(c.shortTitle || c.title)); },
   _progress(id) { return (window.MathsStorage.load().chapters || {})[id] || null; },
-  /** Chapitres de la classe ouverte qui ont des exercices à réponse saisie. */
+  /** Chapitres de la classe ouverte qui ont des exercices à réponse saisie (G2bis, « quel outil ? », n'a que des choix aux deux premiers paliers). */
   _chapters() {
-    return (window.MATHS_CHAPTERS || []).filter((c) => this.app.chapterInLevel(c, this._level) && !/oral|cas$/.test(c.id));
+    return (window.MATHS_CHAPTERS || []).filter((c) => this.app.chapterInLevel(c, this._level) && !/oral|cas$|^G2bis$/.test(c.id));
   },
   _started(id) { const p = this._progress(id); return !!p && (p.attempts || 0) > 0; },
 
