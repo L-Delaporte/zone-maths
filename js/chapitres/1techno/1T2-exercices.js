@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsPremiereVoiesGenerators = Object.assign(window.MathsPremiereVoiesGenerators || {}, {
 _1T2_py(lines) { return '\n```python\n' + lines.join('\n') + '\n```\n'; },
 _1T2_c(s) { return '`' + s + '`'; },
@@ -375,4 +375,27 @@ gen_1T2(tier) {
     );
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+const python = (lines) => '\n\n```python\n' + lines.join('\n') + '\n```\n\n';
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_1T2() {
+      const L = [rnd(2, 9), rnd(2, 9), rnd(2, 9)], d = rnd(0, 5), s = L[0] + L[1] + L[2] + d;
+      return {
+        type: 'relations', sujet: 'accumulateur', intro: `Voici un programme.${python([`s = ${d}`, `for x in [${L.join(', ')}]:`, '    s = s + x', 'print(s)'])}${nom()} suit la valeur de s.`, fausse: 2,
+        lignes: [{ t: `Après le premier tour, s vaut $${d} + ${L[0]} = ${d + L[0]}$.`, c: `${d}+${L[0]} = ${d + L[0]}` }, { t: `Après le deuxième tour, s vaut $${d} + ${L[1]} = ${d + L[1]}$.`, c: `${d + L[1]} = ${d + L[0] + L[1]}` }, { t: `Après le troisième tour, s vaut $${d} + ${L[2]} = ${d + L[2]}$.`, c: `${d + L[2]} = ${s}` }],
+        pourquoi: `s garde sa valeur d'un tour à l'autre : au deuxième tour, on ajoute $${L[1]}$ à $${d + L[0]}$, et non à $${d}$.`,
+        correction: `Deuxième tour : $${d + L[0]} + ${L[1]} = ${d + L[0] + L[1]}$. Troisième tour : $${d + L[0] + L[1]} + ${L[2]} = ${s}$.`,
+        demande: 'Quel nombre le programme affiche-t-il ?', reponse: s, cible: `${d}+${L.join('+')}`,
+        indice: 'Fais un tableau avec une ligne par tour et une colonne pour s.', indice2: 'La ligne « s = » placée avant la boucle n\'est exécutée qu\'une fois.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["1T2"] = "02a3f9";

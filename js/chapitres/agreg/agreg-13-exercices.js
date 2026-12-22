@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenGroupes.js, js/agregGenArithmetique.js, js/agregGenGeometrie.js, js/agregGenSeries.js, js/agregGenEspaces.js, js/agregGenAnalyse.js, js/agregGenProbas.js, js/agregGenNumerique.js, js/agregGenerators.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL3_BAN(tier) {
     const more = this._L23_more('L3BAN', tier);
@@ -238,10 +238,174 @@ _L3BAN_post() {
 });
 (function () {
 if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
+const U = window.MathsGenUtils;
+const r = String.raw;
+const R = (a, b) => U.randInt(a, b);
+const NZ = (a, b) => U.randNonZero(a, b);
+const pick = (arr) => U.randChoice(arr);
+const mat = (rows) => r`\begin{pmatrix} ${rows.map((l) => l.join(' & ')).join(r` \\ `)} \end{pmatrix}`;
+const inp = (n, d) => {
+    if (d < 0) { n = -n; d = -d; }
+    const g = U.gcd(n, d);
+    return d / g === 1 ? String(n / g) : `${n / g}/${d / g}`;
+  };
+const F = (n, d) => `$${U.frac(n, d)}$`;
+const sup = (e) => (e === 1 ? '' : `^{${e}}`);
+function ask(id, t, title, skill, statement, answer, distractors, h1, h2, sol, exact, instruction) {
+    const q = U.makeMcq(id, t, title, skill, statement, answer, distractors, h1, h2, sol);
+    if (exact === null) q.keepMcq = true;
+    else if (exact !== undefined) {
+      q.exactAnswer = String(exact);
+      if (instruction) q.exactInstruction = instruction;
+    }
+    return U.applyExactPolicy(q, t);
+  }
+const NORMS = {
+    1: { tex: r`\|\cdot\|_1`, dual: (a) => Math.max(...a.map(Math.abs)), why: r`\max_i |a_i|` },
+    2: { tex: r`\|\cdot\|_2`, dual: (a) => Math.round(Math.sqrt(a.reduce((s, x) => s + x * x, 0))), why: r`\sqrt{a_1^2 + a_2^2 + a_3^2}` },
+    3: { tex: r`\|\cdot\|_\infty`, dual: (a) => a.reduce((s, x) => s + Math.abs(x), 0), why: r`|a_1| + |a_2| + |a_3|` }
+  };
+const QUADS = [[1, 2, 2], [2, 3, 6], [1, 4, 8], [4, 4, 7], [2, 6, 9], [6, 6, 7], [3, 4, 12], [2, 4, 4]];
+const vector = (p) => (p === 2 ? U.shuffleArray(pick(QUADS)).map((x) => pick([-1, 1]) * x) : [NZ(-6, 6), NZ(-6, 6), NZ(-6, 6)]);
+const form = (a) => U.poly(a.map((c, i) => [c, `x_${i + 1}`]));
+const DEDICATED = {
+'agreg-13'(t, id) {
+      const fam = {
+        forme() {
+          const p = pick([1, 2, 3]), a = vector(p), N = NORMS[p], v = N.dual(a);
+          const abs = a.map(Math.abs);
+          const all = [NORMS[1].dual(a), NORMS[3].dual(a), Math.abs(a[0] + a[1] + a[2])];
+          return ask(id, t, 'Norme d\'une forme linéaire en dimension finie', 'Calculer une norme subordonnée',
+            r`$\mathbb{R}^3$ est muni de la norme $${N.tex}$. Quelle est la norme de la forme linéaire $\varphi(x) = ${form(a)}$ ?`,
+            `$${v}$`, all.concat([v + 1, Math.min(...abs)]).map((x) => `$${x}$`),
+            r`Majorez $|\varphi(x)|$ en fonction de $\|x\|$, puis cherchez un vecteur qui réalise l'égalité.`,
+            p === 2 ? r`Utilisez l'inégalité de Cauchy-Schwarz et son cas d'égalité.` : p === 1 ? r`La boule unité de $\|\cdot\|_1$ a pour sommets les vecteurs $\pm e_i$ : que valent $|\varphi(e_i)|$ ?` : r`La boule unité de $\|\cdot\|_\infty$ a pour sommets les vecteurs à coordonnées $\pm 1$.`,
+            r`Pour $\varphi(x) = a_1x_1 + a_2x_2 + a_3x_3$, on a $\|\varphi\| = ${N.why}$, soit $${v}$ ici. ${p === 2 ? r`C'est l'inégalité de Cauchy-Schwarz, avec égalité pour $x = a$.` : p === 1 ? r`En effet $|\varphi(x)| \leq \max|a_i| \sum|x_i|$, avec égalité pour le vecteur de base $e_i$ où $|a_i|$ est maximal.` : r`En effet $|\varphi(x)| \leq \left(\sum|a_i|\right)\|x\|_\infty$, avec égalité pour le vecteur dont les coordonnées sont les signes des $a_i$.`}`, v);
+        },
+        matrice() {
+          const n = R(2, 3), m = R(2, 3), inf = Math.random() < 0.5;
+          const A = Array.from({ length: n }, () => Array.from({ length: m }, () => R(-6, 6)));
+          const rows = A.map((l) => l.reduce((s, x) => s + Math.abs(x), 0));
+          const cols = A[0].map((_, j) => A.reduce((s, l) => s + Math.abs(l[j]), 0));
+          const v = inf ? Math.max(...rows) : Math.max(...cols);
+          if (v === 0) return fam.matrice();
+          const s = inf ? r`\|\cdot\|_\infty` : r`\|\cdot\|_1`;
+          return ask(id, t, 'Norme subordonnée d\'une matrice', 'Calculer une norme subordonnée',
+            r`$\mathbb{R}^{${m}}$ et $\mathbb{R}^{${n}}$ sont munis de la norme $${s}$. Quelle est la norme subordonnée de $A = ${mat(A)}$ ?`,
+            `$${v}$`, [Math.max(...rows), Math.max(...cols), Math.max(...A.flat().map(Math.abs)), v + 1, A.flat().reduce((x, y) => x + Math.abs(y), 0)].map((x) => `$${x}$`),
+            r`Pour cette norme, faut-il sommer les valeurs absolues par lignes ou par colonnes ?`,
+            inf ? r`$|(Ax)_i| \leq \sum_j |a_{ij}|\,\|x\|_\infty$ : c'est la plus grande somme par ligne.` : r`$\|Ax\|_1 \leq \sum_j |x_j|\,\|C_j\|_1$, où $C_j$ est la $j$-ième colonne.`,
+            inf ? r`La norme subordonnée à $\|\cdot\|_\infty$ est le maximum des sommes de valeurs absolues par **ligne** : ces sommes sont $${rows.join(' ; ')}$, donc $\|A\| = ${v}$. Elle est atteinte sur un vecteur de coordonnées $\pm 1$ choisies selon les signes de la ligne correspondante.` : r`La norme subordonnée à $\|\cdot\|_1$ est le maximum des sommes de valeurs absolues par **colonne** : ces sommes sont $${cols.join(' ; ')}$, donc $\|A\| = ${v}$. Elle est atteinte sur le vecteur de base correspondant.`, v);
+        },
+        poids() {
+          const m = R(1, 5), L = R(1, 3), n = R(1, Math.max(1, m * L - 1));
+          if (n >= m * L) return fam.poids();
+          const g = U.polyX([m, -n], 't'), un = Math.random() < 0.35;
+          if (un) {
+            const v = Math.max(n, m * L - n);
+            return ask(id, t, 'Norme d\'une forme linéaire définie par un poids', 'Calculer une norme subordonnée',
+              r`Sur $\mathcal{C}([0 ; ${L}], \mathbb{R})$ muni de la norme $\|f\|_1 = \int_0^{${L}} |f(t)|\,dt$, soit $\varphi(f) = \displaystyle\int_0^{${L}} (${g})f(t)\,dt$. Quelle est la norme de $\varphi$ ?`,
+              `$${v}$`, [F(n * n + (m * L - n) * (m * L - n), 2 * m), F(Math.abs(m * L * L - 2 * n * L), 2), `$${m * L}$`, `$${v + 1}$`],
+              r`Pour la norme $\|\cdot\|_1$, comparez $|\varphi(f)|$ à $\max|g| \times \|f\|_1$, où $g$ est le poids.`,
+              r`Testez $\varphi$ sur des fonctions positives d'intégrale $1$ concentrées près d'un point où $|g|$ est maximal.`,
+              r`$|\varphi(f)| \leq \max_{[0 ; ${L}]}|g|\,\|f\|_1$ avec $g(t) = ${g}$. Des fonctions continues positives, d'intégrale $1$, concentrées près d'un point où $|g|$ est maximal montrent que cette constante est optimale. Comme $g$ est affine, avec $g(0) = ${-n}$ et $g(${L}) = ${m * L - n}$, la norme vaut $${v}$.`, v);
+          }
+          const N = n * n + (m * L - n) * (m * L - n);
+          return ask(id, t, 'Norme d\'une forme linéaire définie par un poids', 'Calculer une norme subordonnée',
+            r`Sur $\mathcal{C}([0 ; ${L}], \mathbb{R})$ muni de la norme uniforme, soit $\varphi(f) = \displaystyle\int_0^{${L}} (${g})f(t)\,dt$. Quelle est la norme de $\varphi$ ?`,
+            F(N, 2 * m), [F(Math.abs(m * L * L - 2 * n * L), 2), `$${Math.max(n, m * L - n)}$`, F(m * L * L + 2 * n * L, 2), `$${m * L}$`],
+            r`La norme est $\int_0^{${L}} |${g}|\,dt$ : où le poids change-t-il de signe ?`,
+            r`Le poids s'annule en $t = ${U.frac(n, m)}$ : calculez l'aire de deux triangles.`,
+            r`$\|\varphi\| = \int_0^{${L}} |${g}|\,dt$ : on approche le signe du poids par des fonctions continues. Le poids s'annule en $${U.frac(n, m)}$. Les deux triangles ont pour aires $\frac12 \times ${U.frac(n, m)} \times ${n} = ${U.frac(n * n, 2 * m)}$ et $\frac12 \times ${U.frac(m * L - n, m)} \times ${m * L - n} = ${U.frac((m * L - n) * (m * L - n), 2 * m)}$. La norme vaut $${U.frac(N, 2 * m)}$ ; elle n'est pas atteinte.`, inp(N, 2 * m));
+        },
+        constantes() {
+          const a = R(-2, 2), L = R(1, 4), p = NZ(-5, 5), q = R(-6, 6);
+          const N = p * p * L * L * L;
+          return ask(id, t, 'Distance quadratique aux constantes', 'Calculer une distance par projection orthogonale',
+            r`Calculez $\displaystyle\min_{b \in \mathbb{R}} \int_{${a}}^{${a + L}} (${U.polyX([p, q], 't')} - b)^2\,dt$.`,
+            F(N, 12), [F(N, 3), F(N, 4), F(N * L, 12), F(p * p * L * L, 12)],
+            r`C'est le carré d'une distance à la droite des fonctions constantes, pour le produit scalaire $\int fg$.`,
+            r`La meilleure constante est la valeur moyenne de la fonction sur l'intervalle.`,
+            r`Le projeté de $f(t) = ${U.polyX([p, q], 't')}$ sur les constantes est sa valeur moyenne, égale à $f(c)$ où $c = ${U.frac(2 * a + L, 2)}$ est le milieu de l'intervalle. Alors $f(t) - f(c) = ${U.coefStr(p, 2 * a + L === 0 ? 't' : `(t ${2 * a + L < 0 ? '+' : '-'} ${U.frac(Math.abs(2 * a + L), 2)})`)}$, et l'intégrale de son carré est $${p * p} \times \frac{${L}^3}{12} = ${U.frac(N, 12)}$.`, inp(N, 12));
+        },
+        affines() {
+          const u = R(-2, 1), L = R(1, 3), p = NZ(-6, 6), q = R(-5, 5), s = R(-5, 5);
+          const N = p * p * Math.pow(L, 5);
+          return ask(id, t, 'Distance quadratique aux fonctions affines', 'Calculer une distance par projection orthogonale',
+            r`Calculez $\displaystyle\min_{(a, b) \in \mathbb{R}^2} \int_{${u}}^{${u + L}} (${U.polyX([p, q, s], 't')} - at - b)^2\,dt$.`,
+            F(N, 180), [F(N, 80), F(N, 45), F(p * p * L * L * L, 12), F(N, 5)],
+            r`Les termes de degré au plus $1$ sont absorbés par $at + b$ : seule la partie en $t^2$ compte.`,
+            r`Centrez l'intervalle : avec $h$ la demi-longueur, le polynôme unitaire de degré $2$ orthogonal aux fonctions affines sur $[-h ; h]$ est $x^2 - \frac{h^2}{3}$.`,
+            r`La distance au carré est $${p * p}$ fois celle de $t^2$ aux fonctions affines. Avec $x = t - c$, où $c$ est le milieu et $h = ${U.frac(L, 2)}$ la demi-longueur, l'écart minimal est $x^2 - \frac{h^2}{3}$, et $\int_{-h}^{h}\left(x^2 - \frac{h^2}{3}\right)^2dx = \frac{2h^5}{5} - \frac{4h^5}{9} + \frac{2h^5}{9} = \frac{8h^5}{45}$. Le minimum vaut $${p * p} \times \frac{8}{45} \times ${L === 2 ? '1' : r`\left(${U.frac(L, 2)}\right)^5`} = ${U.frac(N, 180)}$.`, inp(N, 180));
+        },
+        hyperplan() {
+          const p = pick([1, 2, 3]), a = vector(p), N = NORMS[p], x = [R(-4, 4), R(-4, 4), R(-4, 4)];
+          const c = R(-9, 9), num = Math.abs(a[0] * x[0] + a[1] * x[1] + a[2] * x[2] - c), v = N.dual(a);
+          if (num === 0) return fam.hyperplan();
+          return ask(id, t, 'Distance à un hyperplan', 'Relier norme d\'une forme linéaire et distance',
+            r`$\mathbb{R}^3$ est muni de la norme $${N.tex}$. Quelle est la distance du point $M = (${x.join(' ; ')})$ au plan d'équation $${form(a)} = ${c}$ ?`,
+            F(num, v), [F(num, NORMS[1].dual(a)), F(num, NORMS[3].dual(a)), `$${num}$`, F(num, v + 1)],
+            r`Si $\varphi$ est une forme linéaire continue non nulle, la distance de $M$ à $\{\varphi = c\}$ est $\frac{|\varphi(M) - c|}{\|\varphi\|}$.`,
+            r`La norme de $\varphi$ dépend de la norme choisie sur $\mathbb{R}^3$ : ici, $\|\varphi\| = ${N.why}$.`,
+            r`Notons $\varphi(x) = ${form(a)}$. On a $|\varphi(M) - c| = ${num}$ et, pour cette norme, $\|\varphi\| = ${N.why} = ${v}$. Si $\varphi(h) = c - \varphi(M)$, alors $\|h\| \geq \frac{${num}}{${v}}$, avec égalité pour un $h$ bien choisi, car $\|\varphi\|$ est atteinte en dimension finie. La distance est $${U.frac(num, v)}$.`, inp(num, v));
+        },
+        orthogonal() {
+          const L = R(1, 4), w = Math.random() < 0.5, c = R(-3, 4);
+          if (w) {
+            const N = 10 * c * c - 12 * L * c + 3 * L * L;
+            return ask(id, t, 'Polynôme orthogonal de degré 2', 'Construire des polynômes orthogonaux',
+              r`$\mathbb{R}[X]$ est muni du produit scalaire $\langle P, Q\rangle = \displaystyle\int_0^{${L}} P(t)Q(t)\,t\,dt$. Soit $P_2$ le polynôme unitaire de degré $2$ orthogonal à $\mathbb{R}_1[X]$. Calculez $P_2(${c})$.`,
+              F(N, 10), [F(6 * c * c - 6 * L * c + L * L, 6), F(N + 10, 10), F(-N, 10), F(10 * c * c - 12 * L * c - 3 * L * L, 10)],
+              r`Cherchez $P_2 = X^2 + aX + b$ en écrivant deux conditions d'orthogonalité, à $1$ et à $X$.`,
+              r`Les moments sont $\int_0^{${L}} t^k \cdot t\,dt = \frac{${L}^{k+2}}{k + 2}$ : n'oubliez pas le poids $t$.`,
+              r`On écrit $P_2 = X^2 + aX + b$. L'orthogonalité à $1$ et à $X$ donne $\frac{${L}^4}{4} + a\frac{${L}^3}{3} + b\frac{${L}^2}{2} = 0$ et $\frac{${L}^5}{5} + a\frac{${L}^4}{4} + b\frac{${L}^3}{3} = 0$. On trouve $a = ${U.frac(-6 * L, 5)}$ et $b = ${U.frac(3 * L * L, 10)}$, d'où $P_2(${c}) = ${U.frac(N, 10)}$.`, inp(N, 10));
+          }
+          const u = R(-2, 2), M = 2 * u + L;
+          const N = 3 * (2 * c - M) * (2 * c - M) - L * L;
+          return ask(id, t, 'Polynôme orthogonal de degré 2', 'Construire des polynômes orthogonaux',
+            r`$\mathbb{R}[X]$ est muni du produit scalaire $\langle P, Q\rangle = \displaystyle\int_{${u}}^{${u + L}} P(t)Q(t)\,dt$. Soit $P_2$ le polynôme unitaire de degré $2$ orthogonal à $\mathbb{R}_1[X]$. Calculez $P_2(${c})$.`,
+            F(N, 12), [F(N + 2 * L * L, 12), F((2 * c - M) * (2 * c - M), 4), F(-N, 12), F(3 * c * c - 1, 3)],
+            r`Centrez l'intervalle : posez $x = t - m$, où $m$ est le milieu.`,
+            r`Sur $[-h ; h]$, le polynôme cherché est $x^2 - \frac{h^2}{3}$ : il est pair, donc orthogonal à $x$.`,
+            r`Soit $m = ${U.frac(M, 2)}$ le milieu et $h = ${U.frac(L, 2)}$ la demi-longueur. Le polynôme $(X - m)^2 - \beta$ est orthogonal à $X - m$ par parité, et à $1$ si $\beta = \frac{1}{2h}\int_{-h}^h x^2\,dx = \frac{h^2}{3} = ${U.frac(L * L, 12)}$. Donc $P_2(${c}) = \left(${U.frac(2 * c - M, 2)}\right)^2 - ${U.frac(L * L, 12)} = ${U.frac(N, 12)}$.`, inp(N, 12));
+        },
+        diagonal() {
+          const a = NZ(-6, 6), b = NZ(-9, 9), c = R(1, 4), d = R(1, 5);
+          const first = Math.abs(b) / d, lim = Math.abs(a) / c;
+          if (a * d === b * c) return fam.diagonal();
+          const top = first >= lim, N = top ? Math.abs(b) : Math.abs(a), D = top ? d : c;
+          return ask(id, t, 'Norme d\'un opérateur diagonal', 'Calculer une norme subordonnée',
+            r`Sur $\ell^2(\mathbb{N})$, soit $u$ l'opérateur défini par $(u(x))_n = \lambda_n x_n$, avec $\lambda_n = \dfrac{${U.polyX([a, b], 'n')}}{${U.polyX([c, d], 'n')}}$ pour $n \in \mathbb{N}$. Quelle est la norme de $u$ ?`,
+            F(N, D), [top ? F(Math.abs(a), c) : F(Math.abs(b), d), F(Math.abs(a) + Math.abs(b), c + d), F(N * 2, D), F(N + D, D)],
+            r`La norme d'un opérateur diagonal est la borne supérieure des modules de ses coefficients.`,
+            r`La suite $(\lambda_n)$ est monotone : comparez $|\lambda_0|$ et la limite de $|\lambda_n|$.`,
+            r`$\|u\| = \sup_n|\lambda_n|$ : majoration immédiate, et $\|u(e_n)\| = |\lambda_n|$. La suite $(\lambda_n)$ est monotone, comprise entre $\lambda_0 = ${U.frac(b, d)}$ et sa limite $${U.frac(a, c)}$. La borne supérieure de $|\lambda_n|$ est donc le plus grand des modules de ces deux nombres : $\|u\| = ${U.frac(N, D)}$. ${top ? r`Elle est atteinte sur $e_0$.` : r`C'est la limite de $|\lambda_n|$ : elle n'est pas atteinte.`}`, inp(N, D));
+        }
+      };
+      const byTier = {
+        1: ['forme', 'matrice', 'diagonal'],
+        2: ['matrice', 'poids', 'hyperplan', 'constantes'],
+        3: ['poids', 'affines', 'hyperplan', 'orthogonal'],
+        4: ['orthogonal', 'affines', 'poids', 'diagonal']
+      };
+      return fam[pick(byTier[t])]();
+    }
+};
+const api = { AGREG_DEDICATED: Object.assign({}, window.MathsGenerators.AGREG_DEDICATED, DEDICATED) };
+Object.assign(window.MathsGenerators, api);
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
 const pick = (arr) => window.MathsGenUtils.randChoice(arr);
 const SOURCES = {
 'agreg-13': ['L3-BAN']
 };
+const EXTERNE = new Set([
+    'Valeur d\'un polynôme cyclotomique', 'Nombre de facteurs irréductibles sur les rationnels', 'Nombre premier du critère d\'Eisenstein', 'Calcul d\'un résultant',
+    'Composantes connexes d\'une partie de la droite', 'Convolution de deux fonctions en escalier', 'Exposants de convergence dans Lᵖ',
+    'Localiser un spectre avec les disques', 'Conditionnement pour la norme infinie', 'Dernier pivot d\'une factorisation LU',
+    'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale'
+  ]);
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
 const DEDICATED_SHARE = 0.7;
 const api = {
@@ -260,6 +424,7 @@ const api = {
         q = null;
       }
       if (!q || !q.statement) return null;
+      if (EXTERNE.has(q.title)) q.statement = `(Programme de l'externe.) ${q.statement}`;
       q.chapterId = chapterId;
       q.tier = t;
       q.id = `${chapterId}-${useDed ? 'ded' : 'lic'}-gen-${Date.now()}-${Math.floor(Math.random() * 10000)}`;

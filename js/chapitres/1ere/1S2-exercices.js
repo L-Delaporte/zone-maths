@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/lyceeFigures2nde.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/erreursLycee.js, js/schemas.js, js/lyceeFigures2nde.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _xtab(head, rows) {
     const line = (r) => `| ${r.join(' | ')} |`;
@@ -234,4 +234,74 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 '1S2': { 1: ['_x1S2cum', '_x1S2urne'], 2: ['_x1S2jeu', '_x1S2espm'], 3: ['_x1S2kh'], 4: ['_x1S2sd', '_x1S2equi'] }
 }, window.MathsLyceeGenerators._LYX);
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const dec = (x) => G.formatDecimal(x);
+const txt = (x) => G.formatDecimal(x, { text: true });
+const r4 = (x) => Math.round(x * 1e4) / 1e4;
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_1S2() {
+      const x1 = -rnd(1, 4), x2 = rnd(1, 4), x3 = rnd(5, 12), [p1, p2, p3] = pick([[0.5, 0.3, 0.2], [0.6, 0.3, 0.1], [0.4, 0.4, 0.2], [0.7, 0.2, 0.1]]);
+      const S = r4(x1 * p1 + x2 * p2 + x3 * p3);
+      if (S === 0) return this.erreur_1S2();
+      return {
+        type: 'relations', sujet: 'espérance', intro: `$X$ prend les valeurs $${x1}$, $${x2}$ et $${x3}$ avec les probabilités $${dec(p1)}$, $${dec(p2)}$ et $${dec(p3)}$. ${nom()} calcule son espérance.`, fausse: 3, v: { 'E(X)': S },
+        lignes: [`$${dec(p1)} + ${dec(p2)} + ${dec(p3)} = 1$`, `$${x1} \\times ${dec(p1)} + ${x2} \\times ${dec(p2)} + ${x3} \\times ${dec(p3)} = ${dec(S)}$`, { t: `Il y a trois valeurs, donc $E(X) = ${fr(dec(S), 3)}$.`, c: `E(X) = ${S}/3` }],
+        pourquoi: 'Les probabilités jouent déjà le rôle des poids, et leur somme vaut $1$ : il n\'y a plus rien à diviser.',
+        correction: `$E(X) = ${dec(S)}$.`,
+        demande: 'Combien vaut $E(X)$ ?', reponse: txt(S), cible: 'E(X)',
+        indice: 'Dans une moyenne pondérée, par quoi divise-t-on ?', indice2: 'La somme des poids est ici la somme des probabilités.'
+      };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const pick = (list) => G.randChoice(list);
+const R = (v) => Math.round(v * 100) / 100;
+const INK = 'var(--text-main, #0f172a)';
+const SOFT = 'var(--text-muted, #64748b)';
+const BLUE = 'var(--primary, #2563eb)';
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="width:100%; max-width:${w}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R(x)}" y="${R(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R(x1)}" y1="${R(y1)}" x2="${R(x2)}" y2="${R(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const rect = (x, y, w, h, fill = 'none', o = {}) => `<rect x="${R(x)}" y="${R(y)}" width="${R(w)}" height="${R(h)}" fill="${fill}" fill-opacity="${o.f || 0.18}" stroke="${o.c || INK}" stroke-width="${o.w || 1.6}"/>`;
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const un = { personnes: 'une personne', messages: 'un message', pièces: 'une pièce' };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+schema_1S2(tier) {
+      if (tier > 3) return null;
+      const xs = tier === 1 ? [0, 1, 2, 3] : [-2, 0, 1, 5], p = pick([[1, 2, 3, 4], [2, 3, 4, 1], [4, 3, 2, 1], [3, 3, 2, 2], [1, 4, 3, 2], [5, 2, 2, 1]]);
+      const E = xs.reduce((s, x, i) => s + x * p[i], 0), t = tier === 3 ? pick([1, 2]) : null;
+      const X = (i) => 70 + 58 * i, Y = (v) => 160 - 24 * v;
+      let body = '';
+      for (let v = 0; v <= 5; v++) body += L(40, Y(v), 280, Y(v), { c: SOFT, w: 0.6 }) + T(32, Y(v) + 4, v === 0 ? '0' : `0,${v}`, { s: 12, w: 500, a: 'end' });
+      xs.forEach((x, i) => { body += rect(X(i) - 8, Y(p[i]), 16, 24 * p[i], BLUE, { f: 0.5 }) + T(X(i), 178, String(x), { s: 13 }); });
+      body += L(40, Y(0), 280, Y(0)) + L(40, Y(0), 40, Y(5.4));
+      const fig = svg(300, 188, `Diagramme en bâtons d'une loi. ${xs.map((x, i) => `P(X = ${x}) = 0,${p[i]}`).join(' ; ')}.`, body);
+      const cumul = p.reduce((s, q, i) => s + (xs[i] >= t ? q : 0), 0);
+      if (tier === 3) {
+        return exo({
+          title: 'Probabilité lue sur un diagramme en bâtons', skill: 'Lire une loi de probabilité sur un diagramme',
+          statement: `${fig}Ce diagramme donne la loi d'une variable aléatoire $X$. Calculer $P(X \\geqslant ${t})$, en écriture décimale.`, answer: G.formatDecimal(cumul / 10, { text: true }),
+          hint1: `Quelles valeurs de $X$ sont supérieures ou égales à $${t}$ ?`, hint2: 'Additionne les hauteurs des bâtons qui conviennent.',
+          solution: `$P(X \\geqslant ${t}) = ${xs.map((x, i) => [x, p[i]]).filter(([x]) => x >= t).map(([, q]) => `0{,}${q}`).join(' + ')} = ${G.formatDecimal(cumul / 10)}$.`
+        });
+      }
+      return exo({
+        title: 'Espérance lue sur un diagramme en bâtons', skill: 'Calculer une espérance à partir d\'un diagramme',
+        statement: `${fig}Ce diagramme donne la loi d'une variable aléatoire $X$. Calculer $E(X)$, en écriture décimale.`, answer: G.formatDecimal(E / 10, { text: true }),
+        hint1: 'Lis la probabilité de chaque valeur : la somme doit être égale à $1$.', hint2: 'Multiplie chaque valeur par sa probabilité, puis ajoute les produits.',
+        solution: `$E(X) = ${xs.map((x, i) => `${x < 0 && i ? `(${x})` : x} \\times 0{,}${p[i]}`).join(' + ')} = ${G.formatDecimal(E / 10)}$.`
+      });
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["1S2"] = "d1ac43";

@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 (function () {
 'use strict';
 if (typeof window === 'undefined' || !window.MathsGenerators) return;
@@ -431,5 +431,27 @@ G._6X_add('6M4', 4, function () {
       _v: { k: '6M4.frach', f1, f2 }
     }, 'Calculer');
   });
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_6M4() {
+      const h1 = rnd(1, 3), h2 = rnd(1, 3), m1 = rnd(7, 11) * 5, m2 = rnd(7, 11) * 5, m = m1 + m2, faux = m - 40;
+      const total = (h1 + h2) * 60 + m;
+      return {
+        type: 'relations', sujet: 'ajouter des durées', intro: `Un trajet dure $${h1}$ h $${m1}$ min, puis un autre $${h2}$ h $${m2}$ min. ${nom()} calcule la durée totale.`, fausse: 2,
+        lignes: [{ t: `$${h1}$ h $${m1}$ min $+ ${h2}$ h $${m2}$ min $= ${h1 + h2}$ h $${m}$ min`, c: `${h1 * 60 + m1}+${h2 * 60 + m2} = ${total}` }, { t: `$${m}$ min $= 1$ h $${faux}$ min`, c: `${m} = ${60 + faux}` }, { t: `La durée totale est $${h1 + h2 + 1}$ h $${faux}$ min.`, c: `${total} = ${(h1 + h2 + 1) * 60 + faux}` }],
+        pourquoi: `Une heure compte $60$ minutes, et non $100$ : $${m} - 60 = ${m - 60}$, donc $${m}$ min $= 1$ h $${m - 60 < 10 ? '0' : ''}${m - 60}$ min.`,
+        correction: `La durée totale est $${h1 + h2 + 1}$ h $${m - 60 < 10 ? '0' : ''}${m - 60}$ min, soit $${total}$ min.`,
+        demande: 'Quelle est la durée totale, en minutes ?', reponse: total, cible: String(total),
+        indice: 'Combien de minutes faut-il pour faire une heure ?', indice2: 'Convertis les deux durées en minutes, puis ajoute-les.'
+      };
+    }
+});
 })();
 (window.MathsChapitres = window.MathsChapitres || {})["6M4"] = "e3afbc";

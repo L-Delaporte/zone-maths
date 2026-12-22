@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/lyceeFigures2nde.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/erreursLycee.js, js/schemas.js, js/lyceeFigures2nde.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _1re_iv(lo, hi, loClosed, hiClosed) {
     const L = lo === null ? ']-\\infty' : (loClosed ? '[' : ']') + lo;
@@ -255,4 +255,26 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 '1A4': { 2: ['_x1A4dec'], 3: ['_x1A4mod'], 4: ['_x1A4ext'] }
 }, window.MathsLyceeGenerators._LYX);
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+const XS = [-3, -1.5, 0.5, 1, 2, 4];
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_1A4() {
+      const a = rnd(2, 5), b = rnd(2, 4, a === 2 ? [2] : []), c = rnd(1, 5);
+      return {
+        type: 'calcul', sujet: 'propriétés de l\'exponentielle', intro: `Voici la simplification ${de(nom())}.`, fausse: 2, v: { xs: XS },
+        lignes: [`$\\left(e^{${a}x}\\right)^{${b}} \\times e^{${c === 1 ? '' : c}x}$`, `$= e^{${a + b}x} \\times e^{${c === 1 ? '' : c}x}$`, `$= e^{${a + b + c}x}$`],
+        pourquoi: `$\\left(e^{${a}x}\\right)^{${b}}$ est le produit de $${b}$ facteurs $e^{${a}x}$ : on **multiplie** les exposants.`,
+        correction: `$e^{${a * b}x} \\times e^{${c === 1 ? '' : c}x} = e^{${a * b + c}x}$.`,
+        demande: 'L\'expression est égale à $e^{kx}$. Combien vaut $k$ ?', reponse: a * b + c, cible: `${a}*${b}+${c}`,
+        indice: 'Les règles sont les mêmes qu\'avec les puissances de $10$.', indice2: 'Produit : les exposants s\'ajoutent. Puissance de puissance : ils se multiplient.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["1A4"] = "d1ac43";

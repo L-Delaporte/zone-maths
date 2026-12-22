@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenGroupes.js, js/agregGenArithmetique.js, js/agregGenGeometrie.js, js/agregGenSeries.js, js/agregGenEspaces.js, js/agregGenAnalyse.js, js/agregGenProbas.js, js/agregGenNumerique.js, js/agregGenerators.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL3_PRC(tier) {
     const more = this._L23_more('L3PRC', tier);
@@ -305,10 +305,172 @@ _L3PRC_tclParams() {
 });
 (function () {
 if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
+const U = window.MathsGenUtils;
+const r = String.raw;
+const R = (a, b) => U.randInt(a, b);
+const pick = (arr) => U.randChoice(arr);
+function ask(id, t, title, skill, statement, answer, distractors, h1, h2, sol, exact, instruction) {
+    const q = U.makeMcq(id, t, title, skill, statement, answer, distractors, h1, h2, sol);
+    if (exact === null) q.keepMcq = true;
+    else if (exact !== undefined) {
+      q.exactAnswer = String(exact);
+      if (instruction) q.exactInstruction = instruction;
+    }
+    return U.applyExactPolicy(q, t);
+  }
+function Q(n, d) {
+    if (d < 0) { n = -n; d = -d; }
+    const g = U.gcd(n, d);
+    n /= g; d /= g;
+    return { n, d, tex: U.frac(n, d), txt: d === 1 ? String(n) : `${n}/${d}` };
+  }
+const add = (x, y) => Q(x.n * y.d + y.n * x.d, x.d * y.d);
+const mul = (x, y) => Q(x.n * y.n, x.d * y.d);
+const div = (x, y) => Q(x.n * y.d, x.d * y.n);
+const $ = (x) => `$${x.tex}$`;
+const wrong = (list, lo, hi) => list.filter((x) => (lo === undefined || x.n / x.d > lo) && (hi === undefined || x.n / x.d < hi)).map($);
+const sum = (l) => l.reduce((x, y) => x + y, 0);
+const DEDICATED = {
+'agreg-21'(t, id) {
+      const fam = {
+        tchebychev() {
+          const f = R(3, 12), eps = pick([[1, 2], [1, 1], [1, 4]]);
+          const vx = Q(f * f - 1, 12);
+          let n, v, i = 0;
+          do {
+            n = pick([50, 60, 80, 100, 120, 150, 200, 250, 300, 400, 500, 600, 1000]) * (eps[1] === 4 ? 10 : 1);
+            v = Q(vx.n * eps[1] ** 2, vx.d * n * eps[0] ** 2);
+            i++;
+          } while (v.n >= v.d && i < 50);
+          const e = U.frac(eps[0], eps[1]);
+          return ask(id, t, 'Majoration d\'un écart à la moyenne', 'Appliquer l\'inégalité de Bienaymé-Tchebychev',
+            r`On lance $${n}$ fois un dé équilibré à $${f}$ faces, numérotées de $1$ à $${f}$. Soit $\overline{X}$ la moyenne des résultats et $m$ l'espérance d'un lancer. Quelle majoration de $\mathbb{P}\big(|\overline{X} - m| \geq ${e}\big)$ l'inégalité de Bienaymé-Tchebychev fournit-elle ?`,
+            $(v), wrong([mul(v, Q(eps[0], eps[1])), mul(v, Q(1, 2)), Q(eps[1] ** 2, n), Q(v.n + 1, v.d + 1), mul(v, Q(2, 1))], 0),
+            r`Il faut la variance d'un seul lancer, puis celle de la moyenne.`,
+            r`La variance de la loi uniforme sur $\{1, \dots, f\}$ est $\frac{f^2-1}{12}$ ; celle de la moyenne est $n$ fois plus petite.`,
+            r`$\operatorname{Var}(X_1) = \frac{${f}^2 - 1}{12} = ${vx.tex}$, donc $\operatorname{Var}(\overline{X}) = \frac{1}{${n}} \times ${vx.tex}$ par indépendance. On divise par $\varepsilon^2 = ${U.frac(eps[0] ** 2, eps[1] ** 2)}$ : la majoration est $${v.tex}$.`, v.txt);
+        },
+        taille() {
+          const s = R(1, 12), e = pick([10, 20, 25, 40, 50, 80]);
+          const num = (196 * s) ** 2, den = e * e;
+          const v = Math.ceil(num / den - 1e-12);
+          const ed = U.dec(e / 100);
+          return ask(id, t, 'Taille minimale d\'un échantillon', 'Dimensionner un échantillon',
+            r`On observe un échantillon d'une loi d'écart type connu $\sigma = ${s}$ et d'espérance inconnue $m$. Quelle est la plus petite taille $n$ pour laquelle l'intervalle de confiance asymptotique $\Big[\overline{X}_n \pm 1{,}96\,\frac{\sigma}{\sqrt{n}}\Big]$ a une demi-largeur au plus égale à $${ed}$ ?`,
+            `$${v}$`, [`$${Math.ceil(196 * s / e)}$`, `$${Math.max(1, v - 1)}$`, `$${Math.ceil(num * s / den) + 1}$`, `$${4 * v}$`],
+            r`Écrivez l'inégalité que doit vérifier $\sqrt{n}$.`,
+            r`Il faut $n \geq \Big(\frac{1{,}96 \times ${s}}{${ed}}\Big)^2$, et $n$ est entier.`,
+            r`$1{,}96\frac{${s}}{\sqrt{n}} \leq ${ed}$ équivaut à $n \geq \Big(\frac{1{,}96 \times ${s}}{${ed}}\Big)^2 ${U.isDecimal(num / den, 2) ? '=' : r`\approx`} ${U.dec(num / den, 2)}$. Le plus petit entier convenable est $${v}$.`, v);
+        },
+        regression() {
+          const x0 = R(0, 3), xs = pick([[0, 1, 2, 3], [0, 1, 2, 5], [0, 2, 3, 3], [0, 1, 3, 4], [0, 2, 4, 6]]).map((x) => x + x0);
+          const s = pick([-2, -1, 1, 2, 3]), k = R(0, 9);
+          const ys = xs.map((x) => s * x + k + R(-2, 2));
+          const n = 4, sx = sum(xs), sy = sum(ys), sxy = sum(xs.map((x, i) => x * ys[i])), sxx = sum(xs.map((x) => x * x)), syy = sum(ys.map((y) => y * y));
+          const v = Q(n * sxy - sx * sy, n * sxx - sx * sx);
+          const vyy = n * syy - sy * sy;
+          return ask(id, t, 'Pente d\'une droite de régression', 'Calculer une droite de régression',
+            r`On observe les points $${xs.map((x, i) => `(${x} ; ${ys[i]})`).join('$, $')}$. Calculez le coefficient directeur de la droite de régression de $y$ en $x$ (méthode des moindres carrés).`,
+            $(v), [$(Q(ys[3] - ys[0], xs[3] - xs[0])), vyy ? $(Q(n * sxy - sx * sy, vyy)) : '', sx ? $(Q(sy, sx)) : '', $(Q(v.n + v.d, v.d))],
+            r`Calculez les moyennes $\bar{x}$ et $\bar{y}$, puis la covariance des deux séries.`,
+            r`Le coefficient directeur est $\frac{\sum(x_i - \bar{x})(y_i - \bar{y})}{\sum(x_i - \bar{x})^2}$.`,
+            r`$\bar{x} = ${U.frac(sx, n)}$ et $\bar{y} = ${U.frac(sy, n)}$. $\sum(x_i - \bar{x})(y_i - \bar{y}) = ${sxy} - 4\bar{x}\bar{y} = ${U.frac(n * sxy - sx * sy, n)}$ et $\sum(x_i - \bar{x})^2 = ${sxx} - 4\bar{x}^2 = ${U.frac(n * sxx - sx * sx, n)}$. Le quotient vaut $${v.tex}$.`, v.txt);
+        },
+        minimum() {
+          const a = R(1, 6), b = R(0, 6), c = R(b === 0 ? 1 : 0, 6);
+          const v = Q(6 * a, 6 * a + 3 * b + 2 * c);
+          const poly = U.poly([[a, ''], [b, 'x'], [c, 'x^2']]);
+          return ask(id, t, 'Loi limite d\'un minimum', 'Étudier une convergence en loi',
+            r`Soit $X_1, X_2, \dots$ des variables indépendantes de même densité $f(x) = \kappa(${poly})$ sur $[0 ; 1]$ (nulle ailleurs), où $\kappa$ est la constante qui convient. La suite $n\min(X_1, \dots, X_n)$ converge en loi vers une loi exponentielle. Quel est son paramètre ?`,
+            $(v), wrong([Q(a, 1), Q(v.d, v.n), Q(a + b + c, 1), Q(6 * (a + b + c), 6 * a + 3 * b + 2 * c), Q(1, a + b + c)], 0),
+            r`Calculez $\mathbb{P}(n\min(X_1, \dots, X_n) > u)$ pour $u > 0$ fixé.`,
+            r`Cette probabilité est $\big(1 - F\big(\frac{u}{n}\big)\big)^n$ : quel est le développement limité de $F$ en $0^+$ ?`,
+            r`$\mathbb{P}(n\min X_i > u) = \big(1 - F\big(\frac{u}{n}\big)\big)^n$ et $F\big(\frac{u}{n}\big) = \frac{f(0)u}{n} + o\big(\frac{1}{n}\big)$ : la limite est $e^{-f(0)u}$. Or $\frac{1}{\kappa} = \int_0^1(${poly})\,dx = ${U.frac(6 * a + 3 * b + 2 * c, 6)}$, donc le paramètre est $f(0) = ${a === 1 ? '' : a}\kappa = ${v.tex}$.`, v.txt);
+        },
+        delta() {
+          const law = pick(['P', 'E', 'B']);
+          let m, s2, txt;
+          if (law === 'P') { const l = R(1, 6); m = Q(l, 1); s2 = Q(l, 1); txt = r`de Poisson de paramètre $${l}$`; }
+          if (law === 'E') { const l = R(1, 4); m = Q(1, l); s2 = Q(1, l * l); txt = r`exponentielle de paramètre $${l}$`; }
+          if (law === 'B') { const [a, b] = pick([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4]]); m = Q(a, b); s2 = Q(a * (b - a), b * b); txt = r`de Bernoulli de paramètre $\frac{${a}}{${b}}$`; }
+          const [g, gp, gpt] = pick([
+            ['x^2', mul(Q(2, 1), m), '2x'],
+            ['x^3', mul(Q(3, 1), mul(m, m)), '3x^2'],
+            [r`\frac{1}{x}`, div(Q(-1, 1), mul(m, m)), r`-\frac{1}{x^2}`]
+          ]);
+          const v = mul(mul(gp, gp), s2);
+          return ask(id, t, 'Variance asymptotique d\'une fonction de la moyenne', 'Utiliser la méthode delta',
+            r`(Externe.) Soit $\overline{X}_n$ la moyenne empirique d'un $n$-échantillon de la loi ${txt}, d'espérance $m$, et $g(x) = ${g}$${/frac/.test(g) ? ', avec une valeur arbitraire en 0' : ''}. La suite $\sqrt{n}\,\big(g(\overline{X}_n) - g(m)\big)$ converge en loi vers une loi normale centrée. Quelle est la variance de cette loi ?`,
+            $(v), wrong([s2, mul(Q(Math.abs(gp.n), gp.d), s2), mul(gp, gp), add(v, s2)], 0),
+            r`Le théorème central limite donne la limite en loi de $\sqrt{n}(\overline{X}_n - m)$ : avec quelle variance ?`,
+            r`On écrit $g(\overline{X}_n) - g(m) \approx g'(m)(\overline{X}_n - m)$, ce que justifie le lemme de Slutsky.`,
+            r`Ici $m = ${m.tex}$ et $\sigma^2 = ${s2.tex}$. Avec $g'(x) = ${gpt}$, $g'(m) = ${gp.tex}$. Par la méthode delta, la variance limite est $g'(m)^2\sigma^2 = ${mul(gp, gp).tex} \times ${s2.tex} = ${v.tex}$.`, v.txt);
+        },
+        risque() {
+          const n = R(3, 12), a = R(1, 3), b = 2 * a, [pn, pd] = pick([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5]]);
+          const p = Q(pn, pd);
+          const vr = Q(n * pn * (pd - pn), pd * pd * (n + b) ** 2);
+          const bi = Q(a * pd - b * pn, pd * (n + b));
+          const v = add(vr, mul(bi, bi));
+          return ask(id, t, 'Risque quadratique d\'un estimateur', 'Calculer un risque quadratique',
+            r`Soit $X_1, \dots, X_{${n}}$ un échantillon de la loi de Bernoulli de paramètre $p$, $S = X_1 + \dots + X_{${n}}$, et $T = \dfrac{S + ${a}}{${n + b}}$, estimateur de $p$. Calculez le risque quadratique $\mathbb{E}\big((T - p)^2\big)$ lorsque $p = ${p.tex}$.`,
+            $(v), wrong([vr, Q(pn * (pd - pn), pd * pd * n), add(vr, Q(Math.abs(bi.n), bi.d)), add(v, vr)], 0),
+            r`Décomposez le risque en variance et carré du biais.`,
+            r`$\mathbb{E}(S) = ${n}p$ et $\operatorname{Var}(S) = ${n}p(1-p)$. Attention : une constante ajoutée ne change pas la variance, mais le facteur $\frac{1}{${n + b}}$ la divise par son carré.`,
+            r`Biais : $\frac{${n}p + ${a}}{${n + b}} - p = \frac{${a} - ${b}p}{${n + b}} = ${bi.tex}$. Variance : $\frac{${n}p(1-p)}{${n + b}^2} = ${vr.tex}$. Risque : $${vr.tex} + \big(${bi.tex}\big)^2 = ${v.tex}$.`, v.txt);
+        },
+        exposants() {
+          let u, w, be, v;
+          do {
+            [u, w] = pick([[1, 2], [1, 3], [1, 4], [1, 5], [2, 3], [2, 5], [3, 4], [1, 1], [2, 7], [3, 5]]);
+            be = R(1, 5);
+            v = Math.ceil((be * w) / u - 1e-9) - 1;
+          } while (v < 1);
+          const al = u === w ? '' : `^{${u}/${w}}`;
+          const bt = be === 1 ? 'n' : `n^{${be}}`;
+          return ask(id, t, 'Exposants de convergence dans Lᵖ', 'Comparer les modes de convergence',
+            r`Pour $n \geq 2$, soit $X_n$ une variable telle que $\mathbb{P}(X_n = n${al}) = \frac{1}{${bt}}$ et $\mathbb{P}(X_n = 0) = 1 - \frac{1}{${bt}}$. Combien y a-t-il d'entiers $p \geq 1$ tels que $X_n$ tende vers $0$ dans $L^p$ ?`,
+            `$${v}$`, [`$${v + 1}$`, `$${v + 2}$`, `$${Math.max(0, v - 1)}$`, `$${be}$`],
+            r`Calculez $\mathbb{E}(|X_n|^p)$ : c'est une puissance de $n$.`,
+            r`Cette puissance doit avoir un exposant **strictement** négatif.`,
+            r`$\mathbb{E}(|X_n|^p) = n^{${u === w ? 'p' : r`\frac{${u === 1 ? '' : u}p}{${w}}`} - ${be}}$ tend vers $0$ si et seulement si $p < ${U.frac(be * w, u)}$. Il y a donc $${v}$ entier${v > 1 ? 's' : ''} $p \geq 1$ convenable${v > 1 ? 's' : ''}. La convergence en probabilité, elle, a toujours lieu.`, v);
+        },
+        quotient() {
+          const b = R(1, 6), a = b + R(1, 6), k = R(1, 3);
+          const v = Q(k * (b + 1), a + 1);
+          const pw = (i, e) => (e === 1 ? `x_${i}` : `x_${i}^{${e}}`);
+          return ask(id, t, 'Limite d\'une intégrale sur un cube', 'Utiliser la loi des grands nombres en analyse',
+            r`Calculez $$\lim_{n \to +\infty}\int_{[0 ; 1]^n}\frac{${k === 1 ? '' : `${k}(`}${pw(1, a)} + \dots + ${pw('n', a)}${k === 1 ? '' : ')'}}{${pw(1, b)} + \dots + ${pw('n', b)}}\,dx_1 \cdots dx_n.$$`,
+            $(v), wrong([Q(k * b, a), Q(k, a - b + 1), Q(a + 1, b + 1), Q(k, a + 1), Q(k * (b + 1), a + 2)], 0),
+            r`Écrivez cette intégrale comme l'espérance d'un quotient de moyennes empiriques de variables uniformes.`,
+            r`La loi forte des grands nombres donne la limite du quotient ; comme $x^{${a}} \leq x^{${b}}$ sur $[0 ; 1]$, il est borné.`,
+            r`Avec $U_1, U_2, \dots$ indépendantes uniformes sur $[0 ; 1]$, l'intégrale est l'espérance de $R_n = ${k === 1 ? '' : r`${k}\,`}\frac{\frac{1}{n}\sum U_i^{${a}}}{\frac{1}{n}\sum U_i${b === 1 ? '' : `^{${b}}`}}$. Presque sûrement, $R_n \to ${k === 1 ? '' : r`${k} \times `}\frac{1/${a + 1}}{1/${b + 1}} = ${v.tex}$. Comme $0 \leq R_n \leq ${k}$, la convergence dominée donne la limite $${v.tex}$.`, v.txt);
+        }
+      };
+      const byTier = {
+        1: ['tchebychev', 'taille', 'regression'],
+        2: ['taille', 'regression', 'risque', 'exposants'],
+        3: ['minimum', 'delta', 'quotient', 'exposants'],
+        4: ['minimum', 'delta', 'quotient', 'risque']
+      };
+      return fam[pick(byTier[t])]();
+    }
+};
+const api = { AGREG_DEDICATED: Object.assign({}, window.MathsGenerators.AGREG_DEDICATED, DEDICATED) };
+Object.assign(window.MathsGenerators, api);
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
 const pick = (arr) => window.MathsGenUtils.randChoice(arr);
 const SOURCES = {
 'agreg-21': ['L3-PRC']
 };
+const EXTERNE = new Set([
+    'Valeur d\'un polynôme cyclotomique', 'Nombre de facteurs irréductibles sur les rationnels', 'Nombre premier du critère d\'Eisenstein', 'Calcul d\'un résultant',
+    'Composantes connexes d\'une partie de la droite', 'Convolution de deux fonctions en escalier', 'Exposants de convergence dans Lᵖ',
+    'Localiser un spectre avec les disques', 'Conditionnement pour la norme infinie', 'Dernier pivot d\'une factorisation LU',
+    'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale'
+  ]);
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
 const DEDICATED_SHARE = 0.7;
 const api = {
@@ -327,6 +489,7 @@ const api = {
         q = null;
       }
       if (!q || !q.statement) return null;
+      if (EXTERNE.has(q.title)) q.statement = `(Programme de l'externe.) ${q.statement}`;
       q.chapterId = chapterId;
       q.tier = t;
       q.id = `${chapterId}-${useDed ? 'ded' : 'lic'}-gen-${Date.now()}-${Math.floor(Math.random() * 10000)}`;

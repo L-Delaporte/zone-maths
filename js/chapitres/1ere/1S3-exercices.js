@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/lyceeFigures2nde.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/erreursLycee.js, js/schemas.js, js/lyceeFigures2nde.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _1S3_py(lines) {
     return '\n```python\n' + lines.join('\n') + '\n```\n';
@@ -608,4 +608,28 @@ gen_1S3(tier) {
     );
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+const python = (lines) => '\n\n```python\n' + lines.join('\n') + '\n```\n\n';
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_1S3() {
+      const L = Array.from({ length: 5 }, () => 0); let z = rnd(2, 5);
+      L.forEach((_, i) => { L[i] = z; z += rnd(2, 5); });
+      const k = rnd(1, 3);
+      return {
+        type: 'relations', sujet: 'indices d\'une liste', intro: `Voici un programme.${python([`L = [${L.join(', ')}]`, `L.append(L[${k}] + 1)`, 'print(L[-1])'])}${nom()} cherche ce qu'il affiche.`, fausse: 2,
+        lignes: [{ t: `La liste contient d'abord $5$ éléments.`, c: '5 = 5' }, { t: `L[${k}] est le ${k === 1 ? '1er' : `${k}e`} élément : il vaut $${L[k - 1]}$.`, c: `${L[k - 1]} = ${L[k]}` }, { t: `On ajoute $${L[k - 1]} + 1 = ${L[k - 1] + 1}$ à la fin de la liste, et L[-1] vaut $${L[k - 1] + 1}$.`, c: `${L[k - 1] + 1} = ${L[k] + 1}` }],
+        pourquoi: `Les indices commencent à $0$ : L[0] est le premier élément, et L[${k}] est le ${k + 1}e.`,
+        correction: `L[${k}] vaut $${L[k]}$, et le programme affiche $${L[k]} + 1 = ${L[k] + 1}$.`,
+        demande: 'Quel nombre le programme affiche-t-il ?', reponse: L[k] + 1, cible: `${L[k]}+1`,
+        indice: 'Écris l\'indice de chaque élément sous la liste.', indice2: 'En Python, le premier indice n\'est pas $1$.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["1S3"] = "d1ac43";

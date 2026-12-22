@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 gen_TA5(tier) {
     const xq = this._lyX('TA5', tier, [2, 2, 3, 3][tier - 1]); if (xq) return xq;
@@ -335,5 +335,28 @@ reg('TA5', 1, '_g3TA5ab');
 reg('TA5', 2, '_g3TA5ab');
 reg('TA5', 3, '_g3TA5res');
 reg('TA5', 4, '_g3TA5res');
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const ff = (n, d) => G.formatFraction(n, d);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_TA5() {
+      const c = rnd(2, 5), a = c * rnd(2, 4), b = rnd(2, 7);
+      if (a + b === a * b) return this.erreur_TA5();
+      return {
+        type: 'calcul', sujet: 'propriétés du logarithme', intro: `Voici le calcul ${de(nom())}.`, fausse: 2,
+        lignes: [`$\\ln(${a}) + \\ln(${b}) - \\ln(${c})$`, `$= \\ln(${a + b}) - \\ln(${c})$`, `$= \\ln\\left(${ff(a + b, c)}\\right)$`],
+        pourquoi: 'Le logarithme transforme un **produit** en somme : $\\ln(a) + \\ln(b) = \\ln(ab)$.',
+        correction: `$\\ln(${a * b}) - \\ln(${c}) = \\ln(${a * b / c})$.`,
+        demande: 'Le résultat s\'écrit $\\ln(k)$. Combien vaut $k$ ?', reponse: a * b / c, cible: `${a}*${b}/${c}`,
+        indice: 'Vérifie chaque ligne à la calculatrice.', indice2: 'Une somme de logarithmes est le logarithme d\'un produit.'
+      };
+    }
+});
 })();
 (window.MathsChapitres = window.MathsChapitres || {})["TA5"] = "b826ea";

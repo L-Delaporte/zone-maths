@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 gen_TA7(tier) {
     const xq = this._lyX('TA7', tier, [2, 3, 2, 2][tier - 1]); if (xq) return xq;
@@ -495,5 +495,26 @@ reg('TA7', 1, '_g3TA7aire');
 reg('TA7', 2, '_g3TA7sig');
 reg('TA7', 3, '_g3TA7moy');
 reg('TA7', 4, '_g3TA7deux');
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_TA7() {
+      const a = rnd(1, 4), c = a + rnd(1, 4), b = rnd(1, 4), Fb = b * b + c * b, Fa = a * a - c * a;
+      return {
+        type: 'relations', sujet: 'calculer une intégrale', intro: `${nom()} calcule $I = \\displaystyle\\int_{-${a}}^{${b}} (2x + ${c})\\,dx$ avec la primitive $F(x) = x^2 + ${c}x$.`, fausse: 3, v: { F: (x) => x * x + c * x, I: Fb - Fa },
+        lignes: [`$F(${b}) = ${Fb}$`, `$F(-${a}) = ${a * a} - ${a * c} = ${Fa}$`, `$I = ${Fb} - ${-Fa}$`, `$I = ${Fb + Fa}$`],
+        pourquoi: `$I = F(${b}) - F(-${a}) = ${Fb} - (${Fa})$ : soustraire un nombre négatif revient à ajouter son opposé.`,
+        correction: `$I = ${Fb} + ${-Fa} = ${Fb - Fa}$.`,
+        demande: 'Combien vaut $I$ ?', reponse: Fb - Fa, cible: 'I',
+        indice: 'Écris la formule avec des parenthèses avant de remplacer.', indice2: 'Que devient $- F(-' + a + ')$ quand $F(-' + a + ')$ est négatif ?'
+      };
+    }
+});
 })();
 (window.MathsChapitres = window.MathsChapitres || {})["TA7"] = "b826ea";

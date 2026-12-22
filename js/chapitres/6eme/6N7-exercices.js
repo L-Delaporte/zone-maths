@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 (function () {
 'use strict';
 if (typeof window === 'undefined' || !window.MathsGenerators) return;
@@ -446,5 +446,32 @@ G._6X_add('6N7', 4, function () {
       _v: { k: '6N7.tank', a, b, V }
     });
   });
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const qa = (n, d) => G.fracAnswer(n, d);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+const calculDe = () => `Voici le calcul ${de(nom())}.`;
+const FRACTION = 'Quel est le résultat juste ?\n\n*Écrire une fraction irréductible, par exemple 3/4.*';
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_6N7() {
+      const d = pick([7, 9, 11, 13]), a = rnd(1, 3), b = rnd(1, 3), c = rnd(1, d - a - b - 1);
+      const s = a + b + c;
+      return {
+        type: 'calcul', sujet: 'additionner des fractions', intro: calculDe(), fausse: 3,
+        lignes: [`$${fr(a, d)} + ${fr(b, d)} + ${fr(c, d)}$`, `$= ${fr(a + b, d)} + ${fr(c, d)}$`, `$= ${fr(s, 2 * d)}$`],
+        pourquoi: 'Le dénominateur dit en combien de parts l\'unité est partagée : il ne s\'additionne pas.',
+        correction: `$${fr(a + b, d)} + ${fr(c, d)} = ${fr(s, d)}$.`,
+        demande: FRACTION, reponse: qa(s, d),
+        indice: 'Imagine des parts de gâteau, toutes de la même taille.', indice2: `Des ${{ 7: 'septièmes', 9: 'neuvièmes', 11: 'onzièmes', 13: 'treizièmes' }[d]} ajoutés à des ${{ 7: 'septièmes', 9: 'neuvièmes', 11: 'onzièmes', 13: 'treizièmes' }[d]} donnent quoi ?`
+      };
+    }
+});
 })();
 (window.MathsChapitres = window.MathsChapitres || {})["6N7"] = "e3afbc";

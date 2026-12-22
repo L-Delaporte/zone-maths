@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/lyceeFigures2nde.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/erreursLycee.js, js/schemas.js, js/lyceeFigures2nde.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _x1A6gen() {
     const geo = Math.random() < 0.5;
@@ -368,5 +368,29 @@ function fig(self, vals, step) { return self._g1Nuage(vals, step); }
 reg('1A6', 1, '_g1A6lec');
 reg('1A6', 2, '_g1A6nat');
 reg('1A6', 3, '_g1A6ter');
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const dec = (x) => G.formatDecimal(x);
+const txt = (x) => G.formatDecimal(x, { text: true });
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_1A6() {
+      const u0 = rnd(1, 9), r = rnd(2, 5), n = pick([10, 20, 30, 12, 14]), un = u0 + n * r;
+      return {
+        type: 'relations', sujet: 'nombre de termes d\'une somme', intro: `$(u_n)$ est arithmétique, de premier terme $u_0 = ${u0}$ et de raison $${r}$. ${nom()} calcule $S = u_0 + u_1 + \\dots + u_{${n}}$.`, fausse: 2, v: { S: (n + 1) * (u0 + un) / 2, [`u_{${n}}`]: un },
+        lignes: [`$u_{${n}} = ${u0} + ${n} \\times ${r} = ${un}$`, { t: `La somme contient $${n}$ termes.`, c: `${n} = ${n + 1}` }, `$S = ${n} \\times ${fr(`${u0} + ${un}`, 2)} = ${dec(n * (u0 + un) / 2)}$`],
+        pourquoi: `De $u_0$ à $u_{${n}}$, il y a $${n} + 1 = ${n + 1}$ termes, car on compte aussi $u_0$.`,
+        correction: `$S = ${n + 1} \\times ${fr(`${u0} + ${un}`, 2)} = ${dec((n + 1) * (u0 + un) / 2)}$.`,
+        demande: 'Combien vaut $S$ ?', reponse: txt((n + 1) * (u0 + un) / 2), cible: 'S',
+        indice: 'Combien de termes y a-t-il de $u_0$ à $u_2$ ?', indice2: 'De $u_p$ à $u_n$, il y a $n - p + 1$ termes.'
+      };
+    }
+});
 })();
 (window.MathsChapitres = window.MathsChapitres || {})["1A6"] = "d1ac43";

@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 (function () {
 'use strict';
 if (typeof window === 'undefined' || !window.MathsGenerators) return;

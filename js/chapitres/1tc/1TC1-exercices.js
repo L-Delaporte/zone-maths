@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsPremiereVoiesGenerators = Object.assign(window.MathsPremiereVoiesGenerators || {}, {
 _PC: 'Saisir le pourcentage sans le symbole % (par exemple 12,5).',
 _1TC1_CTX: [
@@ -196,4 +196,29 @@ gen_1TC1(tier) {
     );
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const pick = (list) => G.randChoice(list);
+const dec = (x) => G.formatDecimal(x);
+const txt = (x) => G.formatDecimal(x, { text: true });
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_1TC1() {
+      const [h, b] = pick([[25, 20], [100, 50], [60, 37.5], [300, 75], [150, 60]]), P = pick([40, 80, 120, 200]);
+      const Q = P * (1 + h / 100), faux = Q * (1 - Math.min(h, 100) / 100);
+      return {
+        type: 'relations', sujet: 'évolution réciproque', intro: `Un prix de $${P}$ € augmente de $${h}\\,\\%$. ${nom()} cherche la baisse qui ramène au prix de départ.`, fausse: 2, v: { t: b },
+        lignes: [{ t: `Le nouveau prix est $${P} \\times ${dec(1 + h / 100)} = ${dec(Q)}$ €.`, c: `${P}*${1 + h / 100} = ${Q}` }, { t: `Pour revenir en arrière, il faut une baisse de $${h}\\,\\%$.`, c: `t = ${h}` }],
+        pourquoi: `Une baisse de $${h}\\,\\%$ s'appliquerait à $${dec(Q)}$ € et non à $${P}$ € : elle serait trop forte${h < 100 ? `, on arriverait à $${dec(faux)}$ €` : ''}.`,
+        correction: `Le coefficient réciproque est $${fr(1, dec(1 + h / 100))} = ${dec(1 - b / 100)}$ : c'est une baisse de $${dec(b)}\\,\\%$.`,
+        demande: 'De quel pourcentage le prix doit-il baisser ?', reponse: txt(b), cible: 't',
+        indice: 'De combien d\'euros le prix doit-il baisser, et par rapport à quel prix ?', indice2: 'Le coefficient réciproque est l\'inverse du coefficient multiplicateur.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["1TC1"] = "311812";

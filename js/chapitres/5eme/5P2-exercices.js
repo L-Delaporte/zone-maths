@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate5P2(tier = 1, mastery = 0) {
     return this._h5_run('5P2', tier, mastery);
@@ -452,4 +452,24 @@ _h5_gen5P2(t, fam) {
     });
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_5P2() {
+      const a = rnd(2, 6), b = rnd(2, 9), c = rnd(2, 9);
+      return {
+        type: 'relations', sujet: 'remplacer une lettre', intro: `Le prix $P$ d'une location, en euros, dépend du nombre $h$ d'heures : $P = ${a}h + ${b}$. ${nom()} calcule $P$ pour $h = ${c}$.`, fausse: 2, v: { P: a * c + b, h: c },
+        lignes: [`$P = ${a}h + ${b}$`, `$P = ${a}${c} + ${b}$`, `$P = ${a * 10 + c + b}$`],
+        pourquoi: `$${a}h$ veut dire $${a} \\times h$ : il faut écrire $${a} \\times ${c}$.`,
+        correction: `$P = ${a} \\times ${c} + ${b} = ${a * c} + ${b} = ${a * c + b}$.`,
+        demande: 'Combien vaut $P$, en euros ?', reponse: a * c + b, cible: 'P',
+        indice: 'Quel signe est sous-entendu entre un nombre et une lettre ?', indice2: 'Réécris la formule avec tous les signes $\\times$.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["5P2"] = "4b2ba2";

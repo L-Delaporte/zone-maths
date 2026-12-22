@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate4G3(tier = 1, mastery = 0) {
     return this._h4_run('4G3', tier, mastery);
@@ -709,4 +709,26 @@ _h5_n(x) {
     return (neg ? '-' : '') + ip.replace(/\B(?=(\d{3})+(?!\d))/g, '\\,') + (dp ? `{,}${dp}` : '');
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_4G3() {
+      const P = rnd(10, 24), S = rnd(6, 20, [P]), t = rnd(2, 9);
+      return {
+        type: 'relations', sujet: 'translation', intro: `Un triangle a un périmètre de $${P}$ cm et une aire de $${S}$ cm². On le déplace par une translation de $${t}$ cm. ${nom()} décrit le triangle obtenu.`, fausse: 2,
+        lignes: [{ t: `Une translation conserve les longueurs : le périmètre est $${P}$ cm.`, c: `${P} = ${P}` }, { t: `Le triangle a glissé de $${t}$ cm, donc son aire est $${S} + ${t} = ${S + t}$ cm².`, c: `${S + t} = ${S}` }, { t: `Les angles sont les mêmes que ceux du triangle de départ.`, c: null }],
+        pourquoi: 'La figure glisse sans se déformer : l\'aire est conservée, elle aussi.',
+        correction: `L'aire est toujours $${S}$ cm².`,
+        demande: 'Quelle est l\'aire du triangle obtenu, en cm² ?', reponse: S, cible: String(S),
+        indice: 'Découpe la figure dans du papier et fais-la glisser : qu\'est-ce qui change ?', indice2: 'Une translation conserve longueurs, angles, périmètres et aires.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["4G3"] = "004ebf";

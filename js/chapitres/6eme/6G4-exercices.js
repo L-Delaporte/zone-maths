@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 (function () {
 'use strict';
 if (typeof window === 'undefined' || !window.MathsGenerators) return;
@@ -384,5 +384,64 @@ G._6X_add('6G4', 4, function () {
       _v: { k: '6G4.entiers', a, b, ask }
     });
   });
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_6G4() {
+      const a = rnd(5, 12), b = rnd(3, 2 * a - 2, [a]);
+      return {
+        type: 'relations', sujet: 'triangle isocèle', intro: `Le triangle $ABC$ est isocèle en $A$, avec $AB = ${a}$ cm et $BC = ${b}$ cm. ${nom()} calcule son périmètre.`, fausse: 1, v: { AB: a, AC: a, BC: b },
+        lignes: [{ t: '$ABC$ est isocèle en $A$, donc $AC = BC$.', c: 'AC = BC' }, `$AC = ${b}$`, { t: `Le périmètre est $${a} + ${b} + ${b} = ${a + 2 * b}$ cm.`, c: `AB+BC+AC = ${a + 2 * b}` }],
+        pourquoi: 'Isocèle en $A$ : les deux côtés égaux sont ceux qui **partent de $A$**, donc $AB = AC$.',
+        correction: `$AC = AB = ${a}$ cm, et le périmètre est $${a} + ${a} + ${b} = ${2 * a + b}$ cm.`,
+        demande: 'Quel est le périmètre du triangle, en centimètres ?', reponse: 2 * a + b, cible: 'AB+BC+AC',
+        indice: 'Dessine le triangle et code les côtés égaux.', indice2: 'Le sommet principal est le point commun aux deux côtés de même longueur.'
+      };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const R = (v) => Math.round(v * 100) / 100;
+const INK = 'var(--text-main, #0f172a)';
+const BLUE = 'var(--primary, #2563eb)';
+const RED = 'var(--danger, #dc2626)';
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="width:100%; max-width:${w}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R(x)}" y="${R(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R(x1)}" y1="${R(y1)}" x2="${R(x2)}" y2="${R(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const tick = (x1, y1, x2, y2) => {
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, l = Math.hypot(x2 - x1, y2 - y1), u = (y2 - y1) / l * 6, v = -(x2 - x1) / l * 6;
+    return L(mx - u, my - v, mx + u, my + v, { c: RED });
+  };
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const un = { personnes: 'une personne', messages: 'un message', pièces: 'une pièce' };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+schema_6G4(tier) {
+      if (tier > 3) return null;
+      const A = 2 * rnd(15, 50, [30]), B = (180 - A) / 2;
+      const demi = Math.min(95, 105 * Math.tan(A * Math.PI / 360)), h = demi / Math.tan(A * Math.PI / 360);
+      const S = [130, 25], P = [130 - demi, 25 + h], Q = [130 + demi, 25 + h], ask = tier === 1 ? 'A' : pick(['A', 'B']);
+      const H = Math.round(25 + h + 34);
+      const fig = svg(260, H, `Triangle ABC. AB = AC. ${ask === 'B' ? `Angle A : ${A} degrés` : `Angle B : ${B} degrés`}.`,
+        `<polygon points="${S} ${P.map(R)} ${Q.map(R)}" fill="${BLUE}" fill-opacity="0.08" stroke="${INK}" stroke-width="2"/>` + tick(...S, ...P) + tick(...S, ...Q)
+        + T(130, 17, 'A') + T(P[0] - 12, P[1] + 8, 'B') + T(Q[0] + 12, Q[1] + 8, 'C') + (ask === 'B' ? T(130, 25 + h + 28, `angle A : ${A}°`, { s: 13, c: RED }) : T(130, 25 + h + 28, `angle B : ${B}°`, { s: 13, c: RED })));
+      return exo({
+        title: 'Angles d\'un triangle isocèle codé', skill: 'Lire un codage et calculer un angle',
+        statement: `${fig}Les traits rouges indiquent deux côtés de même longueur. Combien mesure l'angle $\\widehat{${ask === 'B' ? 'C' : 'A'}}$, en degrés ?`, answer: String(ask === 'B' ? B : A),
+        hint1: 'Quels sont les deux angles égaux ? Sers-toi du codage.', hint2: 'La somme des trois angles d\'un triangle est $180^\\circ$.',
+        solution: ask === 'B' ? `$AB = AC$ : le triangle est isocèle en $A$, donc $\\widehat{B} = \\widehat{C}$.\n\n$\\widehat{B} + \\widehat{C} = 180 - ${A} = ${180 - A}$, donc $\\widehat{C} = ${180 - A} \\div 2 = ${B}^\\circ$.`
+          : `$AB = AC$ : le triangle est isocèle en $A$, donc $\\widehat{C} = \\widehat{B} = ${B}^\\circ$.\n\n$\\widehat{A} = 180 - ${B} - ${B} = ${A}^\\circ$.`
+      });
+    }
+});
 })();
 (window.MathsChapitres = window.MathsChapitres || {})["6G4"] = "e3afbc";

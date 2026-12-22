@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _TGSX_cplx(a, b) {
     return this.poly([[a, ''], [b, 'i']]);
@@ -179,4 +179,25 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 TX1: { 3: ['_xTX1cond'], 4: ['_xTX1poly'] }
 }, window.MathsLyceeGenerators._LYX);
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_TX1() {
+      const a = rnd(1, 7), b = rnd(1, 7, [a]);
+      return {
+        type: 'relations', sujet: 'produit par le conjugué', intro: `Soit $z = ${a} + ${b === 1 ? '' : b}i$. ${nom()} calcule $z\\overline{z}$.`, fausse: 2, v: { N: a * a + b * b },
+        lignes: [{ t: `$z\\overline{z} = ${a}^2 - (${b === 1 ? '' : b}i)^2$`, c: `N = ${a}^2-(-(${b}^2))` }, { t: `$z\\overline{z} = ${a * a} - ${b * b}$`, c: `N = ${a * a}-${b * b}` }, { t: `$z\\overline{z} = ${a * a - b * b}$`, c: `N = ${a * a - b * b}` }],
+        pourquoi: `$i^2 = -1$, donc $(${b === 1 ? '' : b}i)^2 = -${b * b}$, et $-(-${b * b}) = +${b * b}$.`,
+        correction: `$z\\overline{z} = ${a * a} + ${b * b} = ${a * a + b * b}$.`,
+        demande: 'Combien vaut $z\\overline{z}$ ?', reponse: a * a + b * b, cible: 'N',
+        indice: 'Que vaut $i^2$ ?', indice2: '$z\\overline{z}$ est le carré du module : peut-il être négatif ?'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["TX1"] = "b826ea";

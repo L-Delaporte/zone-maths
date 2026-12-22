@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/lyceeFigures2nde.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/erreursLycee.js, js/schemas.js, js/lyceeFigures2nde.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _1re_rad(n) {
     let k = 1;
@@ -222,4 +222,56 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 '1G3': { 1: ['_x1G3cos'], 4: ['_x1G3proj'] }
 }, window.MathsLyceeGenerators._LYX);
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const dec = (x) => G.formatDecimal(x);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_1G3() {
+      const b = rnd(2, 8), c = rnd(2, 8, [b]), R = b * b + c * c - b * c;
+      return {
+        type: 'relations', sujet: 'formule d\'Al-Kashi', intro: `Dans un triangle $ABC$, $AB = ${c}$, $AC = ${b}$ et $\\widehat{BAC} = 60^\\circ$. ${nom()} calcule $BC^2$.`, fausse: 3, v: { BC: Math.sqrt(R), AB: c, AC: b, BAC: 60 },
+        lignes: ['$BC^2 = AB^2 + AC^2 - 2 \\times AB \\times AC \\times \\cos(\\widehat{BAC})$', `$BC^2 = ${c * c} + ${b * b} - ${2 * b * c} \\times 0{,}5$`, `$BC^2 = ${b * b + c * c - 2 * b * c} \\times 0{,}5$`, `$BC^2 = ${dec((b * b + c * c - 2 * b * c) / 2)}$`],
+        pourquoi: `La multiplication est prioritaire : $0{,}5$ ne multiplie que $${2 * b * c}$.`,
+        correction: `$BC^2 = ${b * b + c * c} - ${b * c} = ${R}$.`,
+        demande: 'Combien vaut $BC^2$ ?', reponse: R, cible: 'BC^2',
+        indice: 'Dans quel ordre fait-on les opérations ?', indice2: 'Calcule d\'abord tout le produit $2 \\times AB \\times AC \\times \\cos$.'
+      };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const R = (v) => Math.round(v * 100) / 100;
+const INK = 'var(--text-main, #0f172a)';
+const BLUE = 'var(--primary, #2563eb)';
+const RED = 'var(--danger, #dc2626)';
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="width:100%; max-width:${w}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R(x)}" y="${R(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R(x1)}" y1="${R(y1)}" x2="${R(x2)}" y2="${R(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const un = { personnes: 'une personne', messages: 'un message', pièces: 'une pièce' };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+schema_1G3(tier) {
+      if (tier > 3) return null;
+      const obtus = tier > 1 && Math.random() < 0.6, t = obtus ? 120 : 60, b = rnd(2, 9), c = rnd(3, 9, [b]), S = b * b + c * c + (obtus ? b * c : -b * c);
+      const m = 120 / Math.max(b, c), dx = c * m, ax = obtus ? 90 : 45, ay = 150, cx = ax + b * m * Math.cos(t * Math.PI / 180), cy = ay - b * m * Math.sin(t * Math.PI / 180);
+      const nb = Math.hypot(cy - ay, cx - ax);
+      const fig = svg(280, 196, `Triangle ABC. AB = ${c}, AC = ${b}, angle A : ${t} degrés.`, `<polygon points="${R(ax)},${ay} ${R(ax + dx)},${ay} ${R(cx)},${R(cy)}" fill="${BLUE}" fill-opacity="0.08" stroke="${INK}" stroke-width="2"/>`
+        + `<path d="M ${R(ax + 22)} ${ay} A 22 22 0 0 0 ${R(ax + 22 * (cx - ax) / nb)} ${R(ay + 22 * (cy - ay) / nb)}" fill="none" stroke="${RED}" stroke-width="2"/>`
+        + T(ax - 12, ay + 10, 'A') + T(ax + dx + 12, ay + 10, 'B') + T(cx, cy - 9, 'C') + T(ax + dx / 2, ay + 19, String(c)) + T((ax + cx) / 2 - 13, (ay + cy) / 2 + (obtus ? 12 : -2), String(b)) + (obtus || dx < 75 ? T(ax + dx / 2, ay + 38, `angle A : ${t}°`, { s: 13, c: RED }) : T(ax + 40, ay - 12, `${t}°`, { s: 13, c: RED })));
+      return exo({
+        title: 'Al-Kashi sur une figure', skill: 'Appliquer la formule d\'Al-Kashi à partir d\'une figure',
+        statement: `${fig}Calculer $BC^2$.`, answer: String(S),
+        hint1: 'Quels côtés encadrent l\'angle donné ?', hint2: `$BC^2 = AB^2 + AC^2 - 2 \\times AB \\times AC \\times \\cos(\\widehat{A})$, avec $\\cos(${t}^\\circ) = ${obtus ? '-0{,}5' : '0{,}5'}$.`,
+        solution: `$BC^2 = ${c}^2 + ${b}^2 - 2 \\times ${c} \\times ${b} \\times ${obtus ? '(-0{,}5)' : '0{,}5'} = ${b * b + c * c} ${obtus ? '+' : '-'} ${b * c} = ${S}$.${obtus ? ' L\'angle est obtus : $BC$ est plus long que dans un triangle rectangle.' : ''}`
+      });
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["1G3"] = "d1ac43";

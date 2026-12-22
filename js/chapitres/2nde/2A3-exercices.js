@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures2nde.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures2nde.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _2nd_sqrtParts(n) {
     let a = 1;
@@ -489,4 +489,37 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 '2A3': { 1: ['_x2A3abs', '_x2A3gid', '_x2A3gsol'], 2: ['_x2A3gine', '_x2A3gfg'], 3: ['_x2A3sq', '_x2A3abs'], 4: ['_x2A3sqrt', '_x2A3sq', '_x2A3abs'] }
 }, window.MathsLyceeGenerators._LYX);
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+const essais = (...s) => Array.from({ length: 121 }, (_, i) => i / 2 - 30).concat(s);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_2A3() {
+      const r = rnd(2, 9), b = rnd(1, 9);
+      if (Math.random() < 0.5) {
+        return {
+          type: 'equivalence', sujet: 'inéquation avec un carré', intro: `${nom()} résout l'inéquation $x^2 + ${b} \\leqslant ${r * r + b}$.`, fausse: 3, v: { xs: essais(r, -r) },
+          lignes: [`$x^2 + ${b} \\leqslant ${r * r + b}$`, `$x^2 \\leqslant ${r * r}$`, `$x \\leqslant ${r}$`],
+          pourquoi: `$-${r + 1}$ est inférieur à $${r}$, mais son carré dépasse $${r * r}$ : la fonction carré n'est pas croissante sur $\\mathbb{R}$.`,
+          correction: `L'ensemble des solutions est $[-${r} ; ${r}]$.`,
+          demande: 'L\'ensemble des solutions est un intervalle $[\\alpha ; ' + r + ']$. Combien vaut $\\alpha$ ?', reponse: -r, cible: String(-r),
+          indice: 'Trace la parabole et la droite horizontale.', indice2: 'Teste un nombre négatif très éloigné de $0$.'
+        };
+      }
+      const p = rnd(2, 5), q = p + rnd(1, 5);
+      return {
+        type: 'relations', sujet: 'comparer des inverses', intro: `${nom()} compare $A = ${fr(1, p)} + 1$ et $B = ${fr(1, q)} + 1$.`, fausse: 2, v: { A: 1 / p + 1, B: 1 / q + 1 },
+        lignes: [`$0 < ${p} < ${q}$`, `$${fr(1, p)} < ${fr(1, q)}$`, '$A < B$'],
+        pourquoi: 'La fonction inverse est **décroissante** sur $]0 ; +\\infty[$ : l\'ordre s\'inverse.',
+        correction: `$${fr(1, p)} > ${fr(1, q)}$, donc $A > B$.`,
+        indice: 'Compare une part de gâteau partagé en $' + p + '$ et une part de gâteau partagé en $' + q + '$.', indice2: 'Quel est le sens de variation de la fonction inverse ?'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["2A3"] = "bd01ca";

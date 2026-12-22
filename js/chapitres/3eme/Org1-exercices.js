@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generateOrg1(tier = 1, mastery = 0) {
     return this._h3a_run('Org1', tier, mastery, {
@@ -393,4 +393,26 @@ _h3a_origOrg1(tier = 1, mastery = 0) {
     }
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_Org1() {
+      const a = rnd(2, 5), x = -rnd(2, 5), b = rnd(1, 9), y = a * x * x - b;
+      return {
+        type: 'relations', sujet: 'calculer une image', intro: `Soit $f(x) = ${a}x^2 - ${b}$. ${nom()} calcule l'image de $${x}$.`, fausse: 2,
+        lignes: [`$f(${x}) = ${a} \\times (${x})^2 - ${b}$`, `$f(${x}) = (${a * x})^2 - ${b}$`, `$f(${x}) = ${a * a * x * x - b}$`], v: { f: (t) => a * t * t - b },
+        pourquoi: `Le carré ne porte que sur $${x}$ : on calcule $(${x})^2 = ${x * x}$, puis on multiplie par $${a}$.`,
+        correction: `$f(${x}) = ${a} \\times ${x * x} - ${b} = ${y}$.`,
+        demande: `Quelle est l'image de $${x}$ par $f$ ?`, reponse: y, cible: String(y),
+        indice: 'Dans $' + a + 'x^2$, sur quoi porte l\'exposant ?', indice2: 'Les puissances sont prioritaires sur la multiplication.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["Org1"] = "16bca6";

@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures2nde.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures2nde.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 gen_2S1(tier) {
     const xq = this._lyX('2S1', tier, [2, 2, 2, 3][tier - 1]);
@@ -663,4 +663,28 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 '2S1': { 1: ['_x2S1typ', '_x2S1hist'], 2: ['_x2S1cls', '_x2S1add', '_x2S1hist', '_x2S1poly'], 3: ['_x2S1var', '_x2S1cm', '_x2S1fc', '_x2S1poly', '_x2S1cmp', '_x2S1csv'], 4: ['_x2S1need', '_x2S1var', '_x2S1fc', '_x2S1poly', '_x2S1cmp', '_x2S1csv'] }
 }, window.MathsLyceeGenerators._LYX);
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const dec = (x) => G.formatDecimal(x);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_2S1() {
+      const n = pick([10, 14, 18]), k = Math.ceil(n / 4);
+      const s = [rnd(1, 4)];
+      while (s.length < n) s.push(s[s.length - 1] + rnd(1, 3));
+      return {
+        type: 'relations', sujet: 'premier quartile', intro: `Voici une série ordonnée de $${n}$ valeurs : $${s.join('$ ; $')}$. ${nom()} cherche le premier quartile $Q_1$.`, fausse: 2, v: { Q_1: s[k - 1] },
+        lignes: [`$${n} \\div 4 = ${dec(n / 4)}$`, { t: `On garde la partie entière : $Q_1$ est la ${k - 1}e valeur.`, c: `${k - 1} \\geqslant ${n / 4}` }, `$Q_1 = ${s[k - 2]}$`],
+        pourquoi: `Au moins un quart des valeurs doivent être inférieures ou égales à $Q_1$ : avec $${k - 1}$ valeurs sur $${n}$, on n'y est pas. On prend l'entier **supérieur**, $${k}$.`,
+        correction: `$Q_1$ est la ${k}e valeur : $Q_1 = ${s[k - 1]}$.`,
+        demande: 'Combien vaut $Q_1$ ?', reponse: s[k - 1], cible: 'Q_1',
+        indice: `Quel pourcentage de $${n}$ valeurs représentent les $${k - 1}$ premières ?`, indice2: 'Relis la définition : « au moins $25\\,\\%$ des valeurs ».'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["2S1"] = "bd01ca";

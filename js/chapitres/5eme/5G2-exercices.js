@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate5G2(tier = 1, mastery = 0) {
     return this._h5_run('5G2', tier, mastery);
@@ -306,4 +306,26 @@ _h5_gen5G2(t, fam) {
     });
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_5G2() {
+      const OA = rnd(2, 9), AB = rnd(3, 12, [OA, 2 * OA]);
+      return {
+        type: 'relations', sujet: 'symétrie centrale', intro: `$A'$ et $B'$ sont les symétriques de $A$ et $B$ par rapport au point $O$. On sait que $OA = ${OA}$ cm et $AB = ${AB}$ cm. Voici le travail ${de(nom())}.`, fausse: 3, v: { "A'B'": AB, "OA'": OA, "AA'": 2 * OA, OA, AB },
+        lignes: [{ t: `La symétrie conserve les longueurs : $A'B' = ${AB}$ cm.`, c: `A'B' = ${AB}` }, { t: `$O$ est le milieu de $[AA']$ : $OA' = ${OA}$ cm.`, c: `OA' = ${OA}` }, { t: `Donc $AA' = ${OA}$ cm.`, c: `AA' = ${OA}` }],
+        pourquoi: '$AA\'$ est la longueur du segment entier, qui contient **deux** fois $OA$.',
+        correction: `$AA' = 2 \\times ${OA} = ${2 * OA}$ cm.`,
+        demande: 'Combien mesure $AA\'$, en centimètres ?', reponse: 2 * OA, cible: "AA'",
+        indice: 'Fais une figure : où est $O$ par rapport à $A$ et $A\'$ ?', indice2: 'Le milieu partage un segment en deux longueurs égales.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["5G2"] = "4b2ba2";

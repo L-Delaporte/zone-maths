@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _xTS1esp(tier) {
     const n = this.randChoice([10, 12, 20, 25, 40, 50, 60, 100, 200]); const p = this.randChoice([0.1, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.75, 0.8, 0.9]);
@@ -255,4 +255,29 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 TS1: { 1: ['_xTS1esp'], 2: ['_xTS1zero', '_xTS1pascal'], 3: ['_xTS1sig'] }
 }, window.MathsLyceeGenerators._LYX);
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_TS1() {
+      const n = rnd(4, 7), k = rnd(2, n - 1), p = rnd(1, 4);
+      const bin = [1]; for (let i = 1; i <= k; i++) bin.push(bin[i - 1] * (n - i + 1) / i);
+      const C = Math.round(bin[k]);
+      if (C === n * k) return this.erreur_TS1();
+      return {
+        type: 'relations', sujet: 'coefficient binomial', intro: `$X$ suit la loi binomiale $\\mathcal{B}(${n} ; 0{,}${p})$. ${nom()} calcule $P(X = ${k})$.`, fausse: 2, v: { p: C * (p / 10) ** k * (1 - p / 10) ** (n - k) },
+        lignes: [`$P(X = ${k}) = \\binom{${n}}{${k}} \\times 0{,}${p}^{${k}} \\times 0{,}${10 - p}^{${n - k}}$`, `$\\binom{${n}}{${k}} = ${n} \\times ${k} = ${n * k}$`, `$P(X = ${k}) = ${n * k} \\times 0{,}${p}^{${k}} \\times 0{,}${10 - p}^{${n - k}}$`].map((t, i) => (i === 1 ? t : { t, c: `p = ${i ? n * k : `binom(${n};${k})`}*0.${p}^${k}*0.${10 - p}^${n - k}` })),
+        pourquoi: `$\\binom{${n}}{${k}}$ compte les chemins de l'arbre qui ont $${k}$ succès : ce n'est pas un produit de $${n}$ par $${k}$.`,
+        correction: `$\\binom{${n}}{${k}} = ${C}$, donc $P(X = ${k}) = ${C} \\times 0{,}${p}^{${k}} \\times 0{,}${10 - p}^{${n - k}}$.`,
+        demande: `Combien vaut $\\binom{${n}}{${k}}$ ?`, reponse: C, cible: `binom(${n};${k})`,
+        indice: 'Retrouve ce coefficient dans le triangle de Pascal.', indice2: `De combien de façons peut-on placer $${k}$ succès parmi $${n}$ épreuves ?`
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["TS1"] = "b826ea";

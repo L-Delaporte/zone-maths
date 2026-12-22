@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 (function () {
 'use strict';
 if (typeof window === 'undefined' || !window.MathsGenerators) return;
@@ -745,5 +745,26 @@ G._6X_add('6D1', 3, function () {
       solution: `${retenus} : ${fmt(sel)}.\nCela fait ${nbJours(sel.length)}.`
     }));
   });
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_6D1() {
+      const f = rnd(10, 15), g = rnd(10, 15, [f]), ef = rnd(3, 6), eg = rnd(2, 7);
+      return {
+        type: 'relations', sujet: 'tableau à double entrée', intro: `Une classe compte $${f + g}$ élèves, dont $${f}$ filles. Parmi eux, $${ef + eg}$ élèves sont externes, dont $${ef}$ filles. ${nom()} cherche combien de garçons ne sont pas externes.`, fausse: 3,
+        lignes: [{ t: `Il y a $${f + g} - ${f} = ${g}$ garçons.`, c: `${f + g}-${f} = ${g}` }, { t: `Il y a $${ef + eg} - ${ef} = ${eg}$ garçons externes.`, c: `${ef + eg}-${ef} = ${eg}` }, { t: `Il reste $${f} - ${eg} = ${f - eg}$ garçons non externes.`, c: `${f - eg} = ${g - eg}` }],
+        pourquoi: `$${f}$ est le nombre de **filles**. Il faut partir du nombre de garçons, $${g}$.`,
+        correction: `$${g} - ${eg} = ${g - eg}$ garçons ne sont pas externes.`,
+        demande: 'Combien de garçons ne sont pas externes ?', reponse: g - eg, cible: String(g - eg),
+        indice: 'Range les nombres dans un tableau : filles, garçons, externes, non externes, totaux.', indice2: 'Pour chaque nombre utilisé, dis ce qu\'il compte.'
+      };
+    }
+});
 })();
 (window.MathsChapitres = window.MathsChapitres || {})["6D1"] = "e3afbc";

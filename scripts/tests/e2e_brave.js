@@ -606,6 +606,67 @@ async function step(label, fn) {
     return 'sans débordement';
   });
 
+  await step('Séance mélangée : dix questions, bilan, chapitres comptés, téléphone', async () => {
+    await send('Emulation.setDeviceMetricsOverride', { width: 360, height: 740, deviceScaleFactor: 1, mobile: true });
+    await goto(BASE);
+    await evaluate('localStorage.clear(); true');
+    await goto(BASE + '?mode=melange');
+    await waitFor("!!document.querySelector('#mix-body .mix-chapter')");
+    await evaluate("(() => { const b = [...document.querySelectorAll('.mix-chapter input')]; b.forEach((x, i) => { x.checked = i < 3; }); return true; })()");
+    await shot('melange-tel-choix', 360, 740, true);
+    await evaluate('MathsMixUi.start(); true');
+    const wide = [];
+    for (let k = 0; k < 10; k++) {
+      await waitFor('!!(window.MathsMixUi && MathsMixUi._q)');
+      wide.push(await evaluate("document.documentElement.scrollWidth - innerWidth + Math.max(0, document.getElementById('mix-body').scrollWidth - document.getElementById('mix-body').clientWidth)"));
+      if (k === 0) await shot('melange-tel-question', 360, 740, true);
+      await evaluate("(() => { const m = document.getElementById('mix-body'); const i = m.querySelector('#lac-input'); i.value = " + (k === 4 ? "'987654321'" : 'String(MathsMixUi._q.q.answer)') + "; m.querySelector('.lac-form').requestSubmit(); return true; })()");
+      await waitFor("!!document.getElementById('lac-next')");
+      await evaluate("document.getElementById('lac-next').click(); true");
+    }
+    await waitFor("/Séance terminée/i.test(document.getElementById('mix-body').innerText)");
+    await sleep(300);
+    await evaluate("(() => { const b = [...document.querySelectorAll('button')].find((x) => /^Continuer/.test(x.textContent.trim()) && x.offsetParent); if (b) b.click(); return true; })()");
+    await shot('melange-tel-bilan', 360, 740, true);
+    const end = await evaluate("({ text: document.getElementById('mix-body').innerText, n: Object.values(MathsStorage.load().chapters).reduce((s, c) => s + (c.attempts || 0), 0), mix: MathsStorage.getMix() })");
+    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    if (Math.max(...wide) > 0) throw new Error('débordement : ' + wide.join());
+    if (!/9 bonnes réponses sur 10/.test(end.text) || /undefined|NaN/.test(end.text)) throw new Error('bilan : ' + end.text.slice(0, 200));
+    if (end.n !== 10 || end.mix.sessions !== 1) throw new Error('réponses comptées : ' + JSON.stringify(end));
+    return '9 sur 10, trois chapitres';
+  });
+
+  await step('Entraînement : exemple résolu, exercice du même type, « Trouver l’erreur » et schéma', async () => {
+    const place = (test) => evaluate("(() => { const E = MathsAdaptiveEngine, G = MathsGenerators; let q = null; for (let k = 0; k < 3000; k++) { const x = G.generateForChapter(MathsApp.currentChapterId, 2); if (x && (" + test + ")) { q = Object.assign(x, { tier: 2 }); break; } } if (!q) return null; E.state.manualTierSelected = true; E.nextExercise(q); MathsApp.renderTrainingView(); return E.state.currentExercise.title; })()");
+    await goto(BASE + '?chapitre=4N5&onglet=entrainement');
+    await waitFor("window.MathsApp && MathsApp.currentChapterId === '4N5' && !!document.querySelector('#exercise-input-zone')");
+    await evaluate("MathsApp.switchTab('train'); true");
+    const names = [];
+    for (const [test, name] of [["/^Trouver l'erreur/.test(x.title)", 'erreur'], ['/rectangle partagé/.test(x.title)', 'schema']]) {
+      const title = await place(test);
+      if (!title) throw new Error(name + ' : exercice jamais tiré');
+      await waitFor("!!document.getElementById('btn-example')");
+      await shot('entrainement-' + name);
+      await evaluate("document.getElementById('btn-example').click(); true");
+      await waitFor("/Exemple résolu/.test(document.getElementById('exercise-feedback-zone').innerText)");
+      await evaluate("document.getElementById('exercise-feedback-zone').scrollIntoView({ block: 'center', behavior: 'instant' }); true");
+      await shot('entrainement-' + name + '-exemple');
+      if (await evaluate("document.querySelectorAll('.katex-error').length")) throw new Error(name + ' : formule illisible');
+      const input = "document.querySelector('#exercise-input-zone input')";
+      for (let k = 0; k < 3 && !(await evaluate("!!document.querySelector('.twin-box button')")); k++) {
+        await evaluate(input + ".value = '99'; MathsApp.submitCurrentAnswer(); true");
+        await sleep(400);
+      }
+      if (!(await evaluate("!!document.querySelector('.twin-box button')"))) throw new Error(name + ' : pas de second exercice proposé');
+      await evaluate("document.querySelector('.twin-box button').click(); true");
+      await sleep(300);
+      const again = await evaluate('MathsAdaptiveEngine.state.currentExercise.title');
+      if (again !== title) throw new Error(name + ' : « ' + title + ' » suivi de « ' + again + ' »');
+      names.push(title);
+    }
+    return names.join(' ; ');
+  });
+
   await step('CAPES : description de la leçon dans l’en-tête et dans la recherche', async () => {
     await goto(BASE + 'index.html?chapitre=capes-07');
     await waitFor(`${statementOf}.length > 5`);

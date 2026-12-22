@@ -91,7 +91,7 @@ for (const [letter, count] of Object.entries(letters)) {
   if (count / qcm > LETTER_SHARE_MAX) fail(`lettre ${letter} correcte dans ${count} QCM sur ${qcm}`);
 }
 
-// Concours : mention « aide complémentaire, sans garantie » sur chaque page, et plus d'agrégation dans les libellés
+// Concours : mention « aide complémentaire, sans garantie » sur chaque page ; hors du niveau Agrégation, ce concours n'est cité que dans un lien
 {
   const NOTICE = 'ne garantit pas la réussite au concours';
   const concoursDirs = ['capes', 'agregation', 'professeur-des-ecoles', 'prepa-sante', 'pass-las', 'veto-bcpst'];
@@ -103,7 +103,7 @@ for (const [letter, count] of Object.entries(letters)) {
     checks += 1;
     const html = fs.readFileSync(path.join(ROOT, rel), 'utf8');
     if (!html.includes(NOTICE)) fail(`${rel} : mention des concours absente`);
-    if (/agrégation/i.test(html)) fail(`${rel} : mention de l'agrégation`);
+    if (!rel.startsWith('cours/agregation/') && rel !== 'cours/index.html' && /agrégation/i.test(html.replace(/<a [^>]*agregation\/[^>]*>[\s\S]*?<\/a>/g, ''))) fail(`${rel} : mention de l'agrégation`);
   }
   checks += 1;
   if (fs.readFileSync(path.join(ROOT, 'cours/3e/index.html'), 'utf8').includes(NOTICE)) fail('cours/3e : mention des concours hors concours');

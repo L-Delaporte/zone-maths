@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsPremiereVoiesGenerators = Object.assign(window.MathsPremiereVoiesGenerators || {}, {
 _pct(x, d = 2) { return `${this.dec(x, d)}\\,\\%`; },
 _1T3_sub(a, b, c, k) {
@@ -318,4 +318,26 @@ gen_1T3(tier) {
     );
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_1T3() {
+      const u0 = rnd(2, 9), q = rnd(2, 4), n = rnd(3, 5);
+      return {
+        type: 'relations', sujet: 'terme d\'une suite géométrique', intro: `$(u_n)$ est géométrique, de premier terme $u_0 = ${u0}$ et de raison $${q}$. ${nom()} calcule $u_{${n}}$.`, fausse: 2, v: { u_1: u0 * q, [`u_{${n}}`]: u0 * q ** n },
+        lignes: [`$u_1 = ${u0} \\times ${q} = ${u0 * q}$`, `$u_{${n}} = ${u0} \\times ${q} \\times ${n}$`, `$u_{${n}} = ${u0 * q * n}$`],
+        pourquoi: `On multiplie $${n}$ fois de suite par $${q}$ : cela fait $${q}^{${n}}$, et non $${q} \\times ${n}$.`,
+        correction: `$u_{${n}} = ${u0} \\times ${q}^{${n}} = ${u0} \\times ${q ** n} = ${u0 * q ** n}$.`,
+        demande: `Combien vaut $u_{${n}}$ ?`, reponse: u0 * q ** n, cible: `u_{${n}}`,
+        indice: 'Calcule les termes un par un.', indice2: '$u_n = u_0 \\times q^n$.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["1T3"] = "02a3f9";

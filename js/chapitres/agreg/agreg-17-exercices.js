@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenGroupes.js, js/agregGenArithmetique.js, js/agregGenGeometrie.js, js/agregGenSeries.js, js/agregGenEspaces.js, js/agregGenAnalyse.js, js/agregGenProbas.js, js/agregGenNumerique.js, js/agregGenerators.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL2_PAR(tier) {
     const more = this._L23_more('L2PAR', tier);
@@ -442,10 +442,164 @@ _L2MUL_gauss2() {
 });
 (function () {
 if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
+const U = window.MathsGenUtils;
+const r = String.raw;
+const R = (a, b) => U.randInt(a, b);
+const NZ = (a, b) => U.randNonZero(a, b);
+const pick = (arr) => U.randChoice(arr);
+const mat = (rows) => r`\begin{pmatrix} ${rows.map((l) => l.join(' & ')).join(r` \\ `)} \end{pmatrix}`;
+const fact = (n) => { let v = 1; for (let i = 2; i <= n; i++) v *= i; return v; };
+const inp = (n, d) => {
+    if (d < 0) { n = -n; d = -d; }
+    const g = U.gcd(n, d);
+    return d / g === 1 ? String(n / g) : `${n / g}/${d / g}`;
+  };
+const F = (n, d) => `$${U.frac(n, d)}$`;
+const sup = (e) => (e === 1 ? '' : `^{${e}}`);
+function ask(id, t, title, skill, statement, answer, distractors, h1, h2, sol, exact, instruction) {
+    const q = U.makeMcq(id, t, title, skill, statement, answer, distractors, h1, h2, sol);
+    if (exact === null) q.keepMcq = true;
+    else if (exact !== undefined) {
+      q.exactAnswer = String(exact);
+      if (instruction) q.exactInstruction = instruction;
+    }
+    return U.applyExactPolicy(q, t);
+  }
+const DEDICATED = {
+'agreg-17'(t, id) {
+      const pw = (v, e) => (e === 0 ? '' : e === 1 ? v : `${v}^{${e}}`);
+      const co = (a, v) => (a === 1 ? v : `${a}${v}`);
+      const fam = {
+        dominee() {
+          const k = R(0, 4), a = R(1, 3), plus = Math.random() < 0.5;
+          const b = plus ? a + R(1, 3) : R(0, 3), s = plus ? b - a : a + b;
+          const E = b === 0 ? '' : `e^{-${co(b, 't')}}`;
+          const N = fact(k), D = Math.pow(s, k + 1);
+          const up = plus ? r`+\infty` : a === 1 ? 'n' : `n/${a}`;
+          const wrong = plus ? a + b : Math.abs(b - a) || b + a + 1;
+          return ask(id, t, 'Limite par convergence dominée', 'Justifier une interversion de limite et d\'intégrale',
+            r`Calculez $\displaystyle\lim_{n \to +\infty} \int_0^{${up}} \left(1 ${plus ? '+' : '-'} \frac{${co(a, 't')}}{n}\right)^n ${pw('t', k)}${E}\,dt$.`,
+            F(N, D), [F(N, Math.pow(wrong, k + 1)), F(N, Math.pow(s, Math.max(1, k))), F(N * (k + 1), D), F(1, D), F(N * s, D)].filter((x) => x !== F(N, D)),
+            r`À $t$ fixé, quelle est la limite de $\left(1 ${plus ? '+' : '-'} \frac{${co(a, 't')}}{n}\right)^n$ ?`,
+            plus ? r`L'inégalité $\ln(1 + u) \leq u$ donne $\left(1 + \frac{${co(a, 't')}}{n}\right)^n \leq e^{${co(a, 't')}}$, indépendant de $n$.` : r`Prolongez l'intégrande par $0$ au-delà de la borne ; l'inégalité $\ln(1 - u) \leq -u$ donne la domination par $e^{-${co(a, 't')}}$.`,
+            r`${plus ? '' : r`On prolonge l'intégrande par $0$ au-delà de la borne supérieure. `}À $t$ fixé, $\left(1 ${plus ? '+' : '-'} \frac{${co(a, 't')}}{n}\right)^n \to e^{${plus ? '' : '-'}${co(a, 't')}}$, et cette puissance est majorée par sa limite, car $\ln(1 + u) \leq u$. L'intégrande est donc dominé par la fonction $${pw('t', k)}e^{-${co(s, 't')}}$, intégrable sur $[0 ; +\infty[$ et indépendante de $n$. La limite est $\int_0^{+\infty} ${pw('t', k)}e^{-${co(s, 't')}}\,dt = \frac{${k}!}{${s}^{${k + 1}}} = ${U.frac(N, D)}$.`, inp(N, D));
+        },
+        gammaDemi() {
+          const s = R(1, 3), m = R(0, 5 - s), carre =Math.random() < 0.5;
+          let N = fact(2 * m), D = Math.pow(4, m) * fact(m) * Math.pow(s, 2 * m + 1);
+          if (carre) D *= 2;
+          const e2 = s === 1 ? '' : s * s;
+          const integ = carre ? r`${pw('t', 2 * m)}e^{-${e2}t^2}` : r`t^{${2 * m - 1 < 0 ? '-1/2' : `${2 * m - 1}/2`}}e^{-${e2}t}`;
+          return ask(id, t, 'Intégrale eulérienne demi-entière', 'Calculer avec la fonction Gamma',
+            r`L'intégrale $\displaystyle\int_0^{+\infty} ${integ}\,dt$ est égale à $k\sqrt{\pi}$. Donnez $k$.`,
+            F(N, D), [F(N * 2, D), F(N, D * 2), F(N * s, D), F(N * (2 * m + 1), 2 * D), F(fact(m), Math.pow(s, 2 * m + 1))],
+            carre ? r`Ramenez-vous à la fonction $\Gamma$ par le changement de variable $u = ${e2}t^2$, ou intégrez par parties.` : s === 1 ? r`C'est une valeur de $\Gamma(x) = \int_0^{+\infty} t^{x-1}e^{-t}\,dt$ : laquelle ?` : r`Ramenez-vous à la fonction $\Gamma$ par un changement de variable linéaire.`,
+            r`$\Gamma\left(\frac12\right) = \sqrt\pi$ et $\Gamma(x + 1) = x\Gamma(x)$.`,
+            r`${carre ? r`Avec $u = ${e2}t^2$, l'intégrale vaut $${U.frac(1, 2 * Math.pow(s, 2 * m + 1))}\,\Gamma\left(\frac{${2 * m + 1}}{2}\right)$.` : s === 1 ? r`L'intégrale est égale à $\Gamma\left(\frac{${2 * m + 1}}{2}\right)$.` : r`Avec $u = ${e2}t$, l'intégrale vaut $\frac{1}{${s * s}^{${2 * m + 1}/2}}\Gamma\left(\frac{${2 * m + 1}}{2}\right)$, et $${s * s}^{${2 * m + 1}/2} = ${Math.pow(s, 2 * m + 1)}$.`} Or $\Gamma\left(\frac{${2 * m + 1}}{2}\right) = ${U.frac(fact(2 * m), Math.pow(4, m) * fact(m)) === '1' ? '' : U.frac(fact(2 * m), Math.pow(4, m) * fact(m))}\sqrt\pi$. Donc $k = ${U.frac(N, D)}$.`, inp(N, D));
+        },
+        triangle() {
+          const a = R(1, 3), b = R(1, 3), p = R(0, 3), q = R(p === 0 ? 1 : 0, 3);
+          const N = Math.pow(a, p + 1) * Math.pow(b, q + 1) * fact(p) * fact(q), D = fact(p + q + 2);
+          return ask(id, t, 'Intégrale sur un triangle', 'Calculer une intégrale multiple',
+            r`Soit $T$ le triangle de sommets $(0 ; 0)$, $(${a} ; 0)$ et $(0 ; ${b})$. Calculez $\displaystyle\iint_T ${pw('x', p)}${pw('y', q)}\,dx\,dy$.`,
+            F(N, D), [F(Math.pow(a, p + 1) * Math.pow(b, q + 1), (p + 1) * (q + 1)), F(Math.pow(a, p + 1) * Math.pow(b, q + 1), 2 * (p + 1) * (q + 1)), F(N, fact(p + q + 1)), F(N * 2, D), F(N, 2 * D)],
+            r`À $x$ fixé dans $[0 ; ${a}]$, entre quelles valeurs $y$ varie-t-il ?`,
+            r`Le changement de variables $x = ${co(a, 'u')}$, $y = ${co(b, 'v')}$ ramène au triangle $u, v \geq 0$, $u + v \leq 1$.`,
+            r`Avec $x = ${co(a, 'u')}$ et $y = ${co(b, 'v')}$, l'intégrale vaut $${a}^{${p + 1}} \times ${b}^{${q + 1}}\iint_{u + v \leq 1} ${pw('u', p)}${pw('v', q)}\,du\,dv$. En intégrant d'abord en $v$ de $0$ à $1 - u$, on obtient $\int_0^1 ${pw('u', p)}\frac{(1 - u)^{${q + 1}}}{${q + 1}}\,du = \frac{${p}!\,${q}!}{${p + q + 2}!}$ (fonction bêta). Le résultat est $${U.frac(N, D)}$.`, inp(N, D));
+        },
+        couronne() {
+          const r1 = R(0, 2), r2 = r1 + R(1, 2);
+          const P = (e) => Math.pow(r2, e) - Math.pow(r1, e);
+          const kind = pick(['pow', 'pow', 'x2', 'y2', 'xy']);
+          let f, N, D, ang, e;
+          if (kind === 'pow') { const k = R(1, 3); f = k === 1 ? '(x^2 + y^2)' : `(x^2 + y^2)^{${k}}`; e = 2 * k + 2; N = P(e); D = k + 1; ang = r`2\pi`; }
+          else if (kind === 'xy') { f = 'x^2y^2'; e = 6; N = P(6); D = 24; ang = r`\int_0^{2\pi} \cos^2\theta\sin^2\theta\,d\theta = \frac{\pi}{4}`; }
+          else { f = kind === 'x2' ? 'x^2' : 'y^2'; e = 4; N = P(4); D = 4; ang = r`\int_0^{2\pi} ${kind === 'x2' ? r`\cos` : r`\sin`}^2\theta\,d\theta = \pi`; }
+          const dom = r1 === 0 ? `x^2 + y^2 \\leq ${r2 * r2}` : `${r1 * r1} \\leq x^2 + y^2 \\leq ${r2 * r2}`;
+          return ask(id, t, 'Intégrale en coordonnées polaires', 'Calculer une intégrale multiple',
+            r`Soit $D = \{(x, y) \in \mathbb{R}^2 : ${dom}\}$. L'intégrale $\displaystyle\iint_D ${f}\,dx\,dy$ est égale à $k\pi$. Donnez $k$.`,
+            F(N, D), [F(N * 2, D), F(N, 2 * D), F(P(e - 1) * e, D * (e - 1)), F(N, D * 2 + 1)],
+            r`Passez en coordonnées polaires, sans oublier le facteur $r$ du jacobien.`,
+            r`L'intégrale en $r$ est $\int_{${r1}}^{${r2}} r^{${e - 1}}\,dr$.`,
+            r`En coordonnées polaires, $dx\,dy = r\,dr\,d\theta$. L'intégrale est le produit de l'intégrale en $\theta$, soit $${ang}$, par $\int_{${r1}}^{${r2}} r^{${e - 1}}\,dr = ${U.frac(N, e)}$. Donc $k = ${U.frac(N, D)}$.`, inp(N, D));
+        },
+        derivee() {
+          const a = R(1, 4), x = R(1, 5), kind = pick(['cos', 'sin', 'exp', 'frullani']);
+          const ea = `e^{-${co(a, 't')}}`;
+          let f, N, D, d, val;
+          if (kind === 'cos') { f = r`\frac{1 - \cos(xt)}{t}${ea}`; d = r`\sin(xt)${ea}`; N = x; D = x * x + a * a; val = r`\frac{x}{x^2 + ${a * a}}`; }
+          else if (kind === 'sin') { f = r`\frac{\sin(xt)}{t}${ea}`; d = r`\cos(xt)${ea}`; N = a; D = x * x + a * a; val = r`\frac{${a}}{x^2 + ${a * a}}`; }
+          else if (kind === 'exp') { f = r`\frac{1 - e^{-xt}}{t}${ea}`; d = r`e^{-(x + ${a})t}`; N = 1; D = x + a; val = r`\frac{1}{x + ${a}}`; }
+          else { f = r`\frac{${ea} - e^{-xt}}{t}`; d = r`e^{-xt}`; N = 1; D = x; val = r`\frac{1}{x}`; }
+          return ask(id, t, 'Dérivée d\'une intégrale à paramètre', 'Étudier une fonction définie par une intégrale',
+            r`Pour $x > 0$, soit $F(x) = \displaystyle\int_0^{+\infty} ${f}\,dt$. Calculez $F'(${x})$.`,
+            F(N, D), [F(N + 1, D), F(N, D + 1), F(kind === 'cos' ? a : x, D), F(-N, D), F(N, D * D)],
+            r`Dérivez l'intégrande par rapport à $x$ : le facteur $\frac1t$ disparaît.`,
+            r`Dominez la dérivée partielle au voisinage de $x = ${x}$, puis calculez $\int_0^{+\infty} ${d}\,dt$.`,
+            r`La dérivée partielle de l'intégrande est $${d}$, dominée ${kind === 'frullani' ? r`pour $x \geq c > 0$ par la fonction $e^{-ct}$` : `par la fonction $${ea}$`}, intégrable et indépendante de $x$. Donc $F'(x) = \int_0^{+\infty} ${d}\,dt = ${val}$ et $F'(${x}) = ${U.frac(N, D)}$.`, inp(N, D));
+        },
+        exposants() {
+          const fr = [[1, 6], [1, 5], [1, 4], [1, 3], [2, 5], [1, 2], [3, 5], [2, 3], [3, 4], [4, 5], [5, 6], [1, 1]];
+          const i = R(0, fr.length - 2), j = R(i + 1, fr.length - 1);
+          const [a, b] = fr[i], [c, d] = fr[j], haut = Math.random() < 0.5;
+          const ex = (u, v) => (v === 1 ? 'x' : `x^{${u}/${v}}`);
+          const N = haut ? b : d, D = haut ? a : c;
+          return ask(id, t, 'Exposants d\'intégrabilité', 'Déterminer l\'appartenance à un espace de puissances intégrables',
+            r`Soit $f(x) = \dfrac{1}{${ex(a, b)} + ${ex(c, d)}}$ pour $x > 0$. L'ensemble des réels $p > 0$ tels que $f^p$ soit intégrable sur $]0 ; +\infty[$ est un intervalle ouvert. Quelle est sa borne ${haut ? 'supérieure' : 'inférieure'} ?`,
+            F(N, D), [F(D, N), haut ? F(d, c) : F(b, a), F(b * d, a * d + b * c), F(N + D, D)],
+            r`Cherchez un équivalent de $f$ en $0$ et un autre en $+\infty$ : le terme dominant n'est pas le même.`,
+            r`$x^{-s}$ est intégrable près de $0$ si et seulement si $s < 1$, et près de $+\infty$ si et seulement si $s > 1$.`,
+            r`En $0$, la plus petite puissance domine : $f(x)^p \sim x^{-${a === 1 && b === 1 ? '' : `${U.frac(a, b)}`}p}$, intégrable si et seulement si $p < ${U.frac(b, a)}$. En $+\infty$, la plus grande domine : $f(x)^p \sim x^{-${c === 1 && d === 1 ? '' : `${U.frac(c, d)}`}p}$, intégrable si et seulement si $p > ${U.frac(d, c)}$. L'ensemble cherché est $\left]${U.frac(d, c)} ; ${U.frac(b, a)}\right[$, de borne ${haut ? 'supérieure' : 'inférieure'} $${U.frac(N, D)}$.`, inp(N, D));
+        },
+        convolution() {
+          const a = R(-3, 1), b = a + R(1, 4), c = R(-3, 1), d = c + R(1, 4), h = R(1, 4), g = R(1, 3);
+          const x2 = R(2 * (a + c) + 1, 2 * (b + d) - 1);
+          const lo = Math.max(2 * a, x2 - 2 * d), hi = Math.min(2 * b, x2 - 2 * c), N = h * g * (hi - lo);
+          const ind = (k, u, v) => r`${k === 1 ? '' : k}\mathbf{1}_{[${u} ; ${v}]}`;
+          const x = U.frac(x2, 2);
+          return ask(id, t, 'Convolution de deux fonctions en escalier', 'Calculer un produit de convolution',
+            r`Soit $f = ${ind(h, a, b)}$ et $g = ${ind(g, c, d)}$ sur $\mathbb{R}$. Calculez $(f * g)\left(${x}\right)$.`,
+            F(N, 2), [F(h * g * 2 * (b - a), 2), F(h * g * 2 * (d - c), 2), F(hi - lo, 2), F(N + 1, 2), F(h * g * (b - a) * (d - c), 1)],
+            r`$(f * g)(x) = \int_{\mathbb{R}} f(y)g(x - y)\,dy$ : pour quels $y$ l'intégrande est-il non nul ?`,
+            r`$g(x - y) \neq 0$ équivaut à $${U.poly([[1, 'x'], [-d, '']])} \leq y \leq ${U.poly([[1, 'x'], [-c, '']])}$. Intersectez avec $[${a} ; ${b}]$.`,
+            r`$f(y)g\left(${x} - y\right)$ vaut $${h * g}$ si $y \in [${a} ; ${b}] \cap \left[${U.frac(x2 - 2 * d, 2)} ; ${U.frac(x2 - 2 * c, 2)}\right]$, et $0$ sinon. Cette intersection est $\left[${U.frac(lo, 2)} ; ${U.frac(hi, 2)}\right]$, de longueur $${U.frac(hi - lo, 2)}$. Donc $(f * g)\left(${x}\right) = ${U.frac(N, 2)}$.`, inp(N, 2));
+        },
+        gauss() {
+          let a, b, c, D, s;
+          do { a = R(1, 6); c = R(1, 6); b = NZ(-4, 4); D = a * c - b * b; s = Math.round(Math.sqrt(D)); } while (D <= 0 || s * s !== D);
+          const Qf = U.poly([[a, 'x^2'], [2 * b, 'xy'], [c, 'y^2']]);
+          return ask(id, t, 'Intégrale gaussienne du plan', 'Calculer une intégrale multiple',
+            r`L'intégrale $\displaystyle\iint_{\mathbb{R}^2} e^{-(${Qf})}\,dx\,dy$ est égale à $k\pi$. Donnez $k$.`,
+            F(1, s), [F(1, D), `$${s}$`, F(1, a * c), F(1, a + c), F(2, s)],
+            r`Écrivez la forme quadratique avec une matrice symétrique $S$ : l'intégrale ne dépend que de $\det S$.`,
+            r`Mettez la forme quadratique en somme de carrés, ou diagonalisez $S$ dans une base orthonormée. Le coefficient de $xy$ vaut $2s_{12}$.`,
+            r`La forme quadratique a pour matrice $S = ${mat([[a, b], [b, c]])}$, de déterminant $${D} > 0$ et de trace strictement positive : elle est définie positive. Dans une base orthonormée de vecteurs propres, l'intégrale devient $\int_{\mathbb{R}} e^{-\lambda u^2}\,du \int_{\mathbb{R}} e^{-\mu v^2}\,dv = \frac{\pi}{\sqrt{\lambda\mu}} = \frac{\pi}{\sqrt{\det S}}$. Donc $k = \frac{1}{\sqrt{${D}}} = ${U.frac(1, s)}$.`, inp(1, s));
+        }
+      };
+      const byTier = {
+        1: ['gammaDemi', 'convolution', 'triangle', 'couronne'],
+        2: ['dominee', 'triangle', 'couronne', 'derivee'],
+        3: ['dominee', 'derivee', 'exposants', 'gauss'],
+        4: ['exposants', 'gauss', 'derivee', 'dominee']
+      };
+      return fam[pick(byTier[t])]();
+    }
+};
+const api = { AGREG_DEDICATED: Object.assign({}, window.MathsGenerators.AGREG_DEDICATED, DEDICATED) };
+Object.assign(window.MathsGenerators, api);
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
 const pick = (arr) => window.MathsGenUtils.randChoice(arr);
 const SOURCES = {
 'agreg-17': ['L2-PAR', 'L2-MUL']
 };
+const EXTERNE = new Set([
+    'Valeur d\'un polynôme cyclotomique', 'Nombre de facteurs irréductibles sur les rationnels', 'Nombre premier du critère d\'Eisenstein', 'Calcul d\'un résultant',
+    'Composantes connexes d\'une partie de la droite', 'Convolution de deux fonctions en escalier', 'Exposants de convergence dans Lᵖ',
+    'Localiser un spectre avec les disques', 'Conditionnement pour la norme infinie', 'Dernier pivot d\'une factorisation LU',
+    'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale'
+  ]);
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
 const DEDICATED_SHARE = 0.7;
 const api = {
@@ -464,6 +618,7 @@ const api = {
         q = null;
       }
       if (!q || !q.statement) return null;
+      if (EXTERNE.has(q.title)) q.statement = `(Programme de l'externe.) ${q.statement}`;
       q.chapterId = chapterId;
       q.tier = t;
       q.id = `${chapterId}-${useDed ? 'ded' : 'lic'}-gen-${Date.now()}-${Math.floor(Math.random() * 10000)}`;

@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generateG7(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
@@ -243,4 +243,29 @@ _h3b_figSim(n1, n2, k, s1 = {}, s2 = {}, flip = false) {
     return this._h3b_svg(330, 190, s, 330);
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const dec = (x) => G.formatDecimal(x);
+const txt = (x) => G.formatDecimal(x, { text: true });
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_G7() {
+      const k = pick([1.5, 2.5, 2]), a = 2 * rnd(2, 5), b = a + 2 * rnd(1, 4), A = a * k, d = A - a;
+      if (b + d === b * k) return this.erreur_G7();
+      return {
+        type: 'relations', sujet: 'triangles semblables', intro: `Deux triangles sont semblables. Le côté de $${a}$ cm du premier correspond au côté de $${dec(A)}$ cm du second. ${nom()} cherche le côté du second qui correspond au côté de $${b}$ cm du premier.`, fausse: 2, v: { x: b * k },
+        lignes: [`$${dec(A)} - ${a} = ${dec(d)}$`, { t: `Chaque côté du second triangle mesure $${dec(d)}$ cm de plus que son correspondant.`, c: `x = ${b}+${d}` }, `$x = ${b} + ${dec(d)} = ${dec(b + d)}$`],
+        pourquoi: 'Les longueurs de deux triangles semblables sont **proportionnelles** : on multiplie, on n\'ajoute pas.',
+        correction: `Le coefficient est $${dec(A)} \\div ${a} = ${dec(k)}$, et $x = ${b} \\times ${dec(k)} = ${dec(b * k)}$ cm.`,
+        demande: 'Combien mesure le côté cherché, en centimètres ?', reponse: txt(b * k), cible: 'x',
+        indice: 'Dans un agrandissement, un grand côté et un petit côté augmentent-ils du même nombre de centimètres ?', indice2: 'Cherche par quel nombre on multiplie $' + a + '$ pour obtenir $' + dec(A) + '$.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["G7"] = "16bca6";

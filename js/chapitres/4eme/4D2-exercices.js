@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate4D2(tier = 1, mastery = 0) {
     return this._h4_run('4D2', tier, mastery);
@@ -583,4 +583,70 @@ _h5_pval(s) {
     return a / (b || 1);
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const dec = (x) => G.formatDecimal(x);
+const txt = (x) => G.formatDecimal(x, { text: true });
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_4D2() {
+      const a = rnd(12, 38), b = rnd(1, 4), faux = Math.round((a + b)) / 100, juste = Math.round(a + 10 * b) / 100;
+      return {
+        type: 'relations', sujet: 'somme des probabilités', intro: `Une roue a trois couleurs. La probabilité d'obtenir rouge est $0{,}${a}$ et celle d'obtenir bleu est $0{,}${b}$. ${nom()} cherche celle d'obtenir vert.`, fausse: 2, v: { p: Math.round((1 - juste) * 100) / 100 },
+        lignes: [{ t: 'La somme des trois probabilités est égale à $1$.', c: '1 = 1' }, `$0{,}${a} + 0{,}${b} = ${dec(faux)}$`, { t: `La probabilité d'obtenir vert est $1 - ${dec(faux)} = ${dec(1 - faux)}$.`, c: `p = ${Math.round((1 - faux) * 100) / 100}` }],
+        pourquoi: `$0{,}${b} = 0{,}${b}0$ : on ajoute $${b}0$ centièmes, et non $${b}$.`,
+        correction: `$0{,}${a} + 0{,}${b}0 = ${dec(juste)}$, donc la probabilité cherchée est $1 - ${dec(juste)} = ${dec(1 - juste)}$.`,
+        demande: 'Quelle est la probabilité d\'obtenir vert ?', reponse: txt(Math.round((1 - juste) * 100) / 100), cible: 'p',
+        indice: 'Vérifie chaque calcul sur les décimaux.', indice2: 'Écris les probabilités avec le même nombre de chiffres après la virgule.'
+      };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const pick = (list) => G.randChoice(list);
+const R = (v) => Math.round(v * 100) / 100;
+const ff = (n, d) => G.formatFraction(n, d);
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const qa = (n, d) => G.fracAnswer(n, d);
+const INK = 'var(--text-main, #0f172a)';
+const BLUE = 'var(--primary, #2563eb)';
+const RED = 'var(--danger, #dc2626)';
+const FRACTION = '\n\n*Écrire une fraction irréductible, par exemple 3/4.*';
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="width:100%; max-width:${w}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R(x)}" y="${R(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R(x1)}" y1="${R(y1)}" x2="${R(x2)}" y2="${R(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const sector = (cx, cy, r, a, b, fill, f) => {
+    const P = (t) => `${R(cx + r * Math.sin(t * Math.PI / 180))} ${R(cy - r * Math.cos(t * Math.PI / 180))}`;
+    return `<path d="M ${cx} ${cy} L ${P(a)} A ${r} ${r} 0 ${b - a > 180 ? 1 : 0} 1 ${P(b)} Z" fill="${fill}" fill-opacity="${f}" stroke="${INK}" stroke-width="1.6"/>`;
+  };
+const polar = (cx, cy, r, t) => [cx + r * Math.sin(t * Math.PI / 180), cy - r * Math.cos(t * Math.PI / 180)];
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const un = { personnes: 'une personne', messages: 'un message', pièces: 'une pièce' };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+schema_4D2(tier) {
+      if (tier > 3) return null;
+      const [a, b] = pick([[90, 120], [60, 120], [90, 180], [45, 135], [60, 90], [72, 108], [120, 150], [40, 140], [80, 100], [30, 150]]), c = 360 - a - b;
+      const parts = [['rouge', a], ['bleu', b], ['vert', c]], cache = tier === 1 ? '' : 'vert', q = tier === 1 ? pick(['rouge', 'bleu', 'vert']) : 'vert';
+      let t = 0, body = '';
+      parts.forEach(([name, w], i) => {
+        const [x, y] = polar(120, 105, 58, t + w / 2);
+        body += sector(120, 105, 90, t, t + w, [RED, BLUE, 'var(--success, #16a34a)'][i], 0.3) + T(x, y, name, { s: 13 }) + T(x, y + 15, name === cache ? '?' : `${w}°`, { s: 13 });
+        t += w;
+      });
+      const val = { rouge: a, bleu: b, vert: c }[q];
+      return exo({
+        title: 'Roue à secteurs inégaux : lire les angles', skill: 'Relier l\'angle d\'un secteur et une probabilité',
+        statement: `${svg(240, 205, `Roue à trois secteurs. rouge : ${a} degrés ; bleu : ${b} degrés ; vert : ${cache ? '?' : `${c} degrés`}.`, body)}La probabilité d'obtenir une couleur est proportionnelle à l'angle de son secteur. Quelle est la probabilité d'obtenir ${q} ?${FRACTION}`, answer: qa(val, 360),
+        hint1: 'Quelle fraction du disque ce secteur occupe-t-il ?', hint2: 'Un tour complet mesure $360^\\circ$.',
+        solution: `${cache ? `Le secteur vert mesure $360 - ${a} - ${b} = ${c}^\\circ$.\n\n` : ''}Le secteur ${q} occupe $${val}^\\circ$ sur $360^\\circ$ : la probabilité est $${fr(val, 360)} = ${ff(val, 360)}$.`
+      });
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["4D2"] = "004ebf";

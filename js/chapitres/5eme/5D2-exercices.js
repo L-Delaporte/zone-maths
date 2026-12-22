@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate5D2(tier = 1, mastery = 0) {
     return this._h5_run('5D2', tier, mastery);
@@ -467,4 +467,69 @@ _h5_gen5D2(t, fam) {
     });
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const qa = (n, d) => G.fracAnswer(n, d);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_5D2() {
+      const r = rnd(2, 6), b = rnd(3, 9, [r]), t = r + b;
+      return {
+        type: 'relations', sujet: 'événement contraire', intro: `Une urne contient $${r}$ boules rouges et $${b}$ boules vertes. On en tire une au hasard. ${nom()} cherche la probabilité de **ne pas** obtenir une rouge.`, fausse: 3,
+        lignes: [{ t: `Il y a $${r} + ${b} = ${t}$ boules.`, c: `${r}+${b} = ${t}` }, { t: `La probabilité d'obtenir une rouge est $${fr(r, t)}$.`, c: `${r}/${t} = ${r}/${t}` }, { t: `La probabilité de ne pas obtenir une rouge est donc $${fr(r, b)}$.`, c: `${r}/${b} = ${b}/${t}` }],
+        pourquoi: `Les deux probabilités ont pour somme $1$ : $1 - ${fr(r, t)} = ${fr(b, t)}$.`,
+        correction: `Il y a $${b}$ boules vertes sur $${t}$ : la probabilité est $${fr(b, t)}$.`,
+        demande: 'Quelle est la probabilité de ne pas obtenir une rouge ?\n\n*Écrire une fraction irréductible, par exemple 3/4.*', reponse: qa(b, t), cible: `${b}/${t}`,
+        indice: 'Que valent ensemble les probabilités d\'un événement et de son contraire ?', indice2: 'Compte les boules qui conviennent, puis toutes les boules.'
+      };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const R = (v) => Math.round(v * 100) / 100;
+const ff = (n, d) => G.formatFraction(n, d);
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const qa = (n, d) => G.fracAnswer(n, d);
+const INK = 'var(--text-main, #0f172a)';
+const BLUE = 'var(--primary, #2563eb)';
+const RED = 'var(--danger, #dc2626)';
+const FRACTION = '\n\n*Écrire une fraction irréductible, par exemple 3/4.*';
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="width:100%; max-width:${w}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R(x)}" y="${R(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R(x1)}" y1="${R(y1)}" x2="${R(x2)}" y2="${R(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const sector = (cx, cy, r, a, b, fill, f) => {
+    const P = (t) => `${R(cx + r * Math.sin(t * Math.PI / 180))} ${R(cy - r * Math.cos(t * Math.PI / 180))}`;
+    return `<path d="M ${cx} ${cy} L ${P(a)} A ${r} ${r} 0 ${b - a > 180 ? 1 : 0} 1 ${P(b)} Z" fill="${fill}" fill-opacity="${f}" stroke="${INK}" stroke-width="1.6"/>`;
+  };
+const polar = (cx, cy, r, t) => [cx + r * Math.sin(t * Math.PI / 180), cy - r * Math.cos(t * Math.PI / 180)];
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+schema_5D2(tier) {
+      if (tier > 2) return null;
+      const n = pick([6, 8, 10, 12]), k = rnd(2, n - 2), set = G.shuffle(Array.from({ length: n }, (_, i) => i)).slice(0, k);
+      let body = '';
+      for (let i = 0; i < n; i++) {
+        const g = set.includes(i), [x, y] = polar(110, 100, 60, 360 * (i + 0.5) / n);
+        body += sector(110, 100, 85, 360 * i / n, 360 * (i + 1) / n, g ? BLUE : 'none', g ? 0.4 : 0) + T(x, y + 5, g ? 'G' : 'P', { s: 14 });
+      }
+      const non = tier === 2, f = non ? n - k : k;
+      return exo({
+        title: non ? 'Roue équilibrée : probabilité de perdre' : 'Roue équilibrée : probabilité de gagner', skill: 'Calculer une probabilité en comptant des secteurs',
+        statement: `${svg(220, 205, `Roue partagée en ${n} secteurs égaux : ${Array.from({ length: n }, (_, i) => (set.includes(i) ? 'G' : 'P')).join(' ')}.`, body + `<polygon points="110,8 103,-4 117,-4" fill="${RED}"/>`)}On fait tourner cette roue : tous les secteurs sont égaux. $G$ signifie « gagné » et $P$ « perdu ». Quelle est la probabilité de ${non ? 'perdre' : 'gagner'} ?${FRACTION}`, answer: qa(f, n),
+        hint1: 'Compte les secteurs qui conviennent, puis tous les secteurs.', hint2: 'Les secteurs ont tous la même probabilité : le nombre total va au dénominateur.',
+        solution: `Il y a $${n}$ secteurs égaux, dont $${f}$ secteurs $${non ? 'P' : 'G'}$. La probabilité est $${fr(f, n)}$${G.gcd(f, n) > 1 ? ` $= ${ff(f, n)}$` : ''}.`
+      });
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["5D2"] = "4b2ba2";

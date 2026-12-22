@@ -1494,6 +1494,7 @@ html[data-deep-link] .app-footer { display: none; }
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
+  min-width: 0; /* un tableau large défile dans son cadre, sans élargir la page */
 }
 
 /* Hero Bannière du Chapitre */
@@ -11232,6 +11233,11 @@ html:not([data-simple]) .lac-hero .lac-title { max-width: calc(100% - 330px); }
   overflow-wrap: break-word;
 }
 .course-details-body ul { padding-left: 1.25rem; }
+/* Formule plus large que la carte (ordinateur, colonne étroite) : elle défile dans la carte */
+@media screen and (min-width: 769px) {
+  .main-workspace .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 0.2rem 0; }
+}
+.course-details-body a { color: var(--primary); font-weight: 700; }
 .course-details-body li > .math-p { margin: 0.2rem 0; }
 @media print {
   .course-details { border: none; background: transparent; margin-top: 4px; }

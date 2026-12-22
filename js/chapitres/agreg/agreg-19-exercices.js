@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenGroupes.js, js/agregGenArithmetique.js, js/agregGenGeometrie.js, js/agregGenSeries.js, js/agregGenEspaces.js, js/agregGenAnalyse.js, js/agregGenProbas.js, js/agregGenNumerique.js, js/agregGenerators.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL3_FOU(tier) {
     const more = this._L23_more('L3FOU', tier);
@@ -302,10 +302,163 @@ _L3FOU_deriv() {
 });
 (function () {
 if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
+const U = window.MathsGenUtils;
+const r = String.raw;
+const R = (a, b) => U.randInt(a, b);
+const NZ = (a, b) => U.randNonZero(a, b);
+const pick = (arr) => U.randChoice(arr);
+const inp = (n, d) => { if (d < 0) { n = -n; d = -d; } const g = U.gcd(n, d); return d / g === 1 ? String(n / g) : `${n / g}/${d / g}`; };
+const F = (n, d) => U.frac(n, d);
+const P = (n, d = 1, m = r`\pi`) => U.poly([[F(n, d), m]]);
+const sum = (list) => { let n = 0, d = 1; list.forEach(([a, b]) => { n = n * b + a * d; d *= b; const g = U.gcd(n, d); n /= g; d /= g; }); return d < 0 ? [-n, -d] : [n, d]; };
+function ask(id, t, title, skill, statement, answer, distractors, h1, h2, sol, exact, instruction) {
+    const q = U.makeMcq(id, t, title, skill, statement, answer, distractors, h1, h2, sol);
+    if (exact === null) q.keepMcq = true;
+    else if (exact !== undefined) {
+      q.exactAnswer = String(exact);
+      if (instruction) q.exactInstruction = instruction;
+    }
+    return U.applyExactPolicy(q, t);
+  }
+const DEDICATED = {
+'agreg-19'(t, id) {
+      const c = (k, f = r`\cos`) => (k === 1 ? `${f} x` : `${f}(${k}x)`);
+      const fam = {
+        coefficient() {
+          const q = R(1, 4), p = q + R(1, 4), A = NZ(-6, 6), C = NZ(-5, 5), s = R(1, 9);
+          const n = pick([p + q, p - q, s]);
+          const parts = [];
+          if (n === p + q || n === p - q) parts.push([A, 4]);
+          if (n === s) parts.push([C, 2]);
+          const [u, d] = sum(parts);
+          return ask(id, t, 'Coefficient de Fourier d\'un produit de cosinus', 'Calculer un coefficient de Fourier',
+            r`Soit $f(x) = ${U.poly([[A, c(p) + r`\,` + c(q)], [C, c(s)]])}$. Calculez le coefficient de Fourier $c_{${n}}(f) = \dfrac{1}{2\pi}\displaystyle\int_{-\pi}^{\pi}f(x)e^{-${n === 1 ? '' : n}ix}\,dx$.`,
+            `$${F(u, d)}$`, [`$${F(2 * u, d)}$`, `$${F(u, 2 * d)}$`, `$${F(A, 2)}$`, `$${F(C, 1)}$`, `$${F(A + C, 2)}$`],
+            r`Linéarisez le produit : aucune intégrale n'est nécessaire.`,
+            r`$\cos a\cos b = \frac{1}{2}\big(\cos(a + b) + \cos(a - b)\big)$, et $\cos(kx) = \frac{1}{2}(e^{ikx} + e^{-ikx})$.`,
+            r`$${c(p)}\,${c(q)} = \frac{1}{2}\big(${c(p + q)} + ${c(p - q)}\big)$ : ce produit contribue pour $\frac{1}{4}$ aux coefficients d'indices $\pm${p + q}$ et $\pm${p - q}$. Le terme $${c(s)}$ contribue pour $\frac{1}{2}$ aux indices $\pm${s}$. Donc $c_{${n}}(f) = ${parts.map(([a, b]) => r`\frac{${a}}{${b}}`).join(' + ')}${parts.length === 1 && F(parts[0][0], parts[0][1]) === r`\frac{${parts[0][0]}}{${parts[0][1]}}` ? '' : ` = ${F(u, d)}`}$.`, inp(u, d));
+        },
+        parseval() {
+          const [m, n] = U.pickDistinct([1, 2, 3, 4, 5, 6], 2), k = R(1, 6);
+          const a0 = NZ(-4, 4), a = NZ(-5, 5), b = NZ(-5, 5), e = t === 1 ? 0 : NZ(-5, 5);
+          const num = 2 * a0 * a0 + a * a + b * b + e * e;
+          const f = U.poly([[a0, ''], [a, c(m)], [e, c(n)], [b, c(k, r`\sin`)]]);
+          return ask(id, t, 'Moyenne quadratique d\'un polynôme trigonométrique', 'Appliquer l\'égalité de Parseval',
+            r`Soit $f(x) = ${f}$. Calculez $\dfrac{1}{2\pi}\displaystyle\int_{-\pi}^{\pi}f(x)^2\,dx$.`,
+            `$${F(num, 2)}$`, [`$${a0 * a0 + a * a + b * b + e * e}$`, `$${F(num - a0 * a0, 2)}$`, `$${a0 * a0}$`, `$${F(num + 1, 2)}$`],
+            r`Les fonctions $1$, $\cos(kx)$ et $\sin(kx)$ sont deux à deux orthogonales : ne développez pas le carré.`,
+            r`La moyenne de $\cos^2(kx)$ et celle de $\sin^2(kx)$ valent $\frac{1}{2}$ pour $k \geq 1$ ; celle de la constante $1$ vaut $1$.`,
+            r`Par orthogonalité, la moyenne de $f^2$ est $${U.paren(a0)}^2 + \frac{1}{2}\left(${[a, e, b].filter((x) => x).map((x) => `${U.paren(x)}^2`).join(' + ')}\right) = ${a0 * a0} + ${F(a * a + b * b + e * e, 2)} = ${F(num, 2)}$.`, inp(num, 2));
+        },
+        saut() {
+          let al, be, de;
+          do { al = R(-6, 6); be = NZ(-5, 5); de = R(-5, 5); } while (al === de || al === be + de);
+          const at0 = Math.random() < 0.5;
+          const right = at0 ? de : al, left = at0 ? al : be + de;
+          const u = right + left;
+          const expr = U.poly([[be < 0 ? '-' : 1, r`\frac{${U.coefStr(Math.abs(be), 'x')}}{\pi}`], [de, '']]);
+          return ask(id, t, 'Valeur de la série de Fourier en un point de discontinuité', 'Appliquer le théorème de Dirichlet',
+            r`Soit $f$ une fonction $2\pi$-périodique telle que $f(x) = ${al}$ sur $]-\pi ; 0[$ et $f(x) = ${expr}$ sur $]0 ; \pi[$. Vers quelle valeur sa série de Fourier converge-t-elle au point $${at0 ? '0' : r`\pi`}$ ?`,
+            `$${F(u, 2)}$`, [`$${left}$`, `$${right}$`, `$${u}$`, `$${F(at0 ? al + be + de : al + de, 2)}$`],
+            r`$f$ est de classe $\mathcal{C}^1$ par morceaux : la valeur éventuelle de $f$ au point considéré n'intervient pas.`,
+            at0 ? r`Calculez les limites à gauche et à droite en $0$.` : r`Par périodicité, la limite à droite en $\pi$ est la limite à droite en $-\pi$.`,
+            r`D'après le théorème de Dirichlet, la somme est la demi-somme des limites à gauche et à droite. ${at0 ? r`En $0$ : $f(0^-) = ${left}$ et $f(0^+) = ${right}$` : r`En $\pi$ : $f(\pi^-) = ${left}$ et $f(\pi^+) = f((-\pi)^+) = ${right}$`}. La limite est $\frac{${left} ${U.formatSign(right)}}{2} = ${F(u, 2)}$.`, inp(u, 2));
+        },
+        trinome() {
+          const a = NZ(-5, 5), b = NZ(-5, 5), k = R(-4, 4), n = R(2, 7), even = Math.random() < 0.6;
+          const sg = n % 2 ? -1 : 1;
+          const u = even ? 4 * a * sg : -2 * b * sg, d = even ? n * n : n;
+          return ask(id, t, 'Coefficient de Fourier d\'un trinôme', 'Calculer un coefficient de Fourier',
+            r`Soit $f$ la fonction $2\pi$-périodique telle que $f(x) = ${U.polyX([a, b, k])}$ sur $]-\pi ; \pi]$. Calculez $${even ? 'a' : 'b'}_{${n}}(f) = \dfrac{1}{\pi}\displaystyle\int_{-\pi}^{\pi}f(x)${even ? r`\cos` : r`\sin`}(${n}x)\,dx$.`,
+            `$${F(u, d)}$`, [`$${F(-u, d)}$`, `$${F(u, 2 * d)}$`, `$${F(even ? -2 * b * sg : 4 * a * sg, even ? n : n * n)}$`, `$${F(2 * u, d)}$`],
+            even ? r`Seule la partie paire de $f$ contribue aux coefficients $a_n$.` : r`Seule la partie impaire de $f$ contribue aux coefficients $b_n$.`,
+            even ? r`Il reste $\frac{2}{\pi}\int_0^\pi ${U.coefStr(a, 'x^2')}\cos(${n}x)\,dx$ : intégrez deux fois par parties.` : r`Il reste $\frac{2}{\pi}\int_0^\pi ${U.coefStr(b, 'x')}\sin(${n}x)\,dx$ : intégrez par parties.`,
+            even ? r`Les termes $${U.coefStr(b, 'x')}$ et constant ne contribuent pas à $a_{${n}}$ (imparité pour l'un, orthogonalité pour l'autre). Deux intégrations par parties donnent $\frac{2}{\pi}\int_0^\pi x^2\cos(nx)\,dx = \frac{4(-1)^n}{n^2}$. Donc $a_{${n}}(f) = ${a} \times \frac{4 \times ${U.paren(sg)}}{${n * n}} = ${F(u, d)}$.`
+              : r`Les termes pairs ne contribuent pas à $b_{${n}}$. Une intégration par parties donne $\frac{2}{\pi}\int_0^\pi x\sin(nx)\,dx = \frac{2(-1)^{n+1}}{n}$. Donc $b_{${n}}(f) = ${b} \times \frac{2 \times ${U.paren(-sg)}}{${n}} = ${F(u, d)}$.`, inp(u, d));
+        },
+        creneau() {
+          let p, q;
+          do { q = R(2, 12); p = R(1, q - 1); } while (U.gcd(p, q) !== 1);
+          const u = p * (q - p), d = 2 * q * q;
+          const ang = r`\frac{${p === 1 ? '' : p}\pi}{${q}}`, nang = r`\frac{${p === 1 ? '' : p}n\pi}{${q}}`;
+          return ask(id, t, 'Somme tirée de Parseval pour un créneau', 'Déduire une somme d\'une série de Fourier',
+            r`En appliquant l'égalité de Parseval à la fonction $2\pi$-périodique qui vaut $1$ sur $\left[-${ang} ; ${ang}\right]$ et $0$ sur le reste de $[-\pi ; \pi]$, on obtient $\displaystyle\sum_{n \geq 1}\frac{\sin^2\left(${nang}\right)}{n^2} = k\pi^2$. Donnez $k$.`,
+            `$${F(u, d)}$`, [`$${F(2 * u, d)}$`, `$${F(p, 2 * q)}$`, `$${F(p * p, q * q)}$`, `$${F(u, 2 * d)}$`],
+            r`Notez $a = ${ang}$ et calculez $c_0$, puis $c_n$ pour $n \neq 0$.`,
+            r`$c_0 = \dfrac{a}{\pi}$ et $c_n = \dfrac{\sin(na)}{\pi n}$ ; la moyenne de $f^2$ est $\dfrac{a}{\pi}$.`,
+            r`Avec $a = ${ang}$ : $c_0 = \frac{a}{\pi}$, $c_n = \frac{\sin(na)}{\pi n}$, et Parseval donne $\frac{a}{\pi} = \frac{a^2}{\pi^2} + \frac{2}{\pi^2}\sum_{n \geq 1}\frac{\sin^2(na)}{n^2}$. Donc la somme vaut $\frac{a(\pi - a)}{2} = \frac{1}{2} \times ${F(p, q)} \times ${F(q - p, q)}\,\pi^2 = ${P(u, d, r`\pi^2`)}$.`, inp(u, d));
+        },
+        plancherel() {
+          const four = Math.random() < 0.35;
+          if (four) {
+            const a = R(1, 6), k = R(1, 5), u = 2 * k * a * a * a;
+            return ask(id, t, 'Intégrale par Plancherel (externe)', 'Appliquer le théorème de Plancherel',
+              r`On écrit $\displaystyle\int_{\mathbb{R}}${k === 1 ? '' : k}\left(\frac{${a === 1 ? r`\sin x` : r`\sin(${a}x)`}}{x}\right)^4dx = \lambda\pi$. Donnez $\lambda$.`,
+              `$${F(u, 3)}$`, [`$${k * a}$`, `$${F(u, 6)}$`, `$${F(2 * k * a, 3)}$`, `$${F(u + 3, 3)}$`],
+              r`Le carré du sinus cardinal est, à une constante près, la transformée de Fourier d'une fonction « triangle ».`,
+              r`Si $\chi$ est l'indicatrice de $[-${a} ; ${a}]$, alors $\chi * \chi$ a pour transformée $\left(\frac{2${a === 1 ? r`\sin\xi` : r`\sin(${a}\xi)`}}{\xi}\right)^2$.`,
+              r`$(\chi * \chi)(x) = \max(${2 * a} - |x|, 0)$. Par Plancherel, $\int_{\mathbb{R}}\frac{16\sin^4(a\xi)}{\xi^4}\,d\xi = 2\pi\int_{-2a}^{2a}(2a - |x|)^2\,dx = 2\pi \times \frac{16a^3}{3}$, donc $\int_{\mathbb{R}}\left(\frac{\sin(ax)}{x}\right)^4dx = \frac{2\pi a^3}{3}$. Avec $a = ${a}$${k === 1 ? '' : r` et le facteur $${k}$`} : $\lambda = ${F(u, 3)}$.`, inp(u, 3));
+          }
+          const a = R(1, 9), b = R(1, 9), k = R(1, 6), v = k * Math.min(a, b);
+          const s = (m) => (m === 1 ? r`\sin x` : r`\sin(${m}x)`);
+          return ask(id, t, 'Intégrale par Plancherel (externe)', 'Appliquer le théorème de Plancherel',
+            r`On écrit $\displaystyle\int_{\mathbb{R}}\frac{${k === 1 ? '' : k}${a === b ? (a === 1 ? r`\sin^2x` : r`\sin^2(${a}x)`) : `${s(a)}\\,${s(b)}`}}{x^2}\,dx = \lambda\pi$. Donnez $\lambda$.`,
+            `$${v}$`, [`$${k * Math.max(a, b)}$`, `$${k * a * b}$`, `$${F(k * (a + b), 2)}$`, `$${2 * v}$`, `$${v + 1}$`],
+            r`$\frac{\sin(a\xi)}{\xi}$ est, à une constante près, la transformée de Fourier d'une fonction très simple.`,
+            r`La transformée de l'indicatrice de $[-a ; a]$ est $\frac{2\sin(a\xi)}{\xi}$. Écrivez Plancherel pour deux indicatrices.`,
+            r`Pour les indicatrices $\chi_a$ et $\chi_b$ de $[-a ; a]$ et $[-b ; b]$, Plancherel donne $\int_{\mathbb{R}}\frac{4\sin(a\xi)\sin(b\xi)}{\xi^2}\,d\xi = 2\pi\int_{\mathbb{R}}\chi_a\chi_b = 4\pi\min(a, b)$. L'intégrale sans facteur vaut donc $\pi\min(a, b) = ${P(Math.min(a, b))}$, et $\lambda = ${v}$.`, v);
+        },
+        periodique() {
+          const w = pick([-3, -2, -1, 2, 3, 5, 6, 7, 8, 10]);
+          const [n, m] = U.pickDistinct([1, 2, 3, 4], 2).sort((x, y) => x - y);
+          const A = NZ(-6, 6), B = NZ(-6, 6);
+          const [u, d] = sum([[A, w - n * n], [B, w - m * m]]);
+          const ct = (k) => (k === 1 ? r`\cos t` : r`\cos(${k}t)`);
+          return ask(id, t, 'Solution périodique d\'une équation différentielle', 'Utiliser coefficients et dérivation',
+            r`L'équation $x'' ${w < 0 ? '-' : '+'} ${Math.abs(w) === 1 ? '' : Math.abs(w)}x = ${U.poly([[A, ct(n)], [B, ct(m)]])}$ a une unique solution $2\pi$-périodique $x$. Calculez $x(0)$.`,
+            `$${F(u, d)}$`, [`$${F(A + B, w)}$`, `$${F(u + d, d)}$`, `$${F(-u, d)}$`, `$${A + B}$`],
+            r`Cherchez $x$ coefficient de Fourier par coefficient de Fourier.`,
+            r`$c_k(x'') = -k^2c_k(x)$ : l'équation devient $(${w} - k^2)c_k(x) = c_k(f)$, où $f$ est le second membre.`,
+            r`Pour tout $k \in \mathbb{Z}$, $(${w} - k^2)c_k(x) = c_k(f)$, et $${w}$ n'est pas le carré d'un entier : d'où l'unicité. On obtient $x(t) = ${U.poly([[F(A, w - n * n), ct(n)], [F(B, w - m * m), ct(m)]])}$, donc $x(0) = ${F(u, d)}$.`, inp(u, d));
+        },
+        theta() {
+          let a, b;
+          do { a = R(1, 6); b = R(1, 9); } while (U.gcd(a, b) !== 1);
+          const k = NZ(-5, 5), u = k * b, d = a;
+          const co = a === 1 && b === 1 ? '' : b === 1 ? `${a * a}` : '';
+          const ex = b === 1 ? r`-${co}\pi n^2t` : r`-\frac{${a === 1 ? '' : a * a}\pi n^2t}{${b * b}}`;
+          return ask(id, t, 'Équivalent d\'une série gaussienne (externe)', 'Appliquer la formule de Poisson',
+            r`Calculez $\displaystyle\lim_{t \to 0^+}${k === 1 ? '' : k === -1 ? '-' : k}\sqrt{t}\sum_{n \in \mathbb{Z}}\exp\left(${ex}\right)$.`,
+            `$${F(u, d)}$`, [`$${F(k * a, b)}$`, `$${k}$`, `$${F(k * b * b, a * a)}$`, `$${F(2 * u, d)}$`, `$${F(u + d, d)}$`],
+            r`La fonction $\theta(s) = \sum_{n \in \mathbb{Z}}e^{-\pi n^2s}$ tend vers $1$ en $+\infty$. Quelle formule relie son comportement en $0$ à son comportement en $+\infty$ ?`,
+            r`La formule de Poisson donne $\theta(s) = \frac{1}{\sqrt{s}}\,\theta\left(\frac{1}{s}\right)$, donc $\theta(s) \sim \frac{1}{\sqrt{s}}$ quand $s \to 0^+$.`,
+            r`La somme est $\theta(s)$ avec $s = ${F(a * a, b * b) === '1' ? '' : F(a * a, b * b)}t$. Comme $\theta(s) = \frac{1}{\sqrt{s}}\,\theta\left(\frac{1}{s}\right)$ et $\theta\left(\frac{1}{s}\right) \to 1$ quand $s \to 0^+$, on a $\sqrt{t}\,\theta(s) \to ${F(b, a)}$. ${k === 1 ? '' : r`Avec le facteur $${k}$, la`}${k === 1 ? 'La' : ''} limite est $${F(u, d)}$.`, inp(u, d));
+        }
+      };
+      const byTier = {
+        1: ['coefficient', 'parseval', 'saut'],
+        2: ['trinome', 'parseval', 'periodique', 'saut'],
+        3: ['trinome', 'creneau', 'periodique', 'plancherel'],
+        4: ['creneau', 'plancherel', 'theta']
+      };
+      return fam[pick(byTier[t])]();
+    }
+};
+const api = { AGREG_DEDICATED: Object.assign({}, window.MathsGenerators.AGREG_DEDICATED, DEDICATED) };
+Object.assign(window.MathsGenerators, api);
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
 const pick = (arr) => window.MathsGenUtils.randChoice(arr);
 const SOURCES = {
 'agreg-19': ['L3-FOU']
 };
+const EXTERNE = new Set([
+    'Valeur d\'un polynôme cyclotomique', 'Nombre de facteurs irréductibles sur les rationnels', 'Nombre premier du critère d\'Eisenstein', 'Calcul d\'un résultant',
+    'Composantes connexes d\'une partie de la droite', 'Convolution de deux fonctions en escalier', 'Exposants de convergence dans Lᵖ',
+    'Localiser un spectre avec les disques', 'Conditionnement pour la norme infinie', 'Dernier pivot d\'une factorisation LU',
+    'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale'
+  ]);
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
 const DEDICATED_SHARE = 0.7;
 const api = {
@@ -324,6 +477,7 @@ const api = {
         q = null;
       }
       if (!q || !q.statement) return null;
+      if (EXTERNE.has(q.title)) q.statement = `(Programme de l'externe.) ${q.statement}`;
       q.chapterId = chapterId;
       q.tier = t;
       q.id = `${chapterId}-${useDed ? 'ded' : 'lic'}-gen-${Date.now()}-${Math.floor(Math.random() * 10000)}`;

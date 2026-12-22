@@ -1,6 +1,6 @@
 # L'Établi des Maths
 
-Site de mathématiques gratuit et sans compte, de la 6e au CAPES : <https://etabli-des-maths.fr>.
+Site de mathématiques gratuit et sans compte, de la 6e à l'agrégation : <https://etabli-des-maths.fr>.
 HTML, CSS et JavaScript sans étape de compilation ni dépendance npm, publié par GitHub Pages depuis `main`.
 Les scripts du dépôt n'ont besoin que de Node (version 22 ou plus).
 
@@ -139,6 +139,29 @@ L'élève (de la 5e à la L3, aux concours et aux prépas) donne sa classe, le s
 - **Bilan imprimé** (`printReport`, `reportHtml`) : bouton de la carte des acquis, pour le domaine ou le bilan affiché. La feuille `#lac-print` n'existe que pendant l'impression ; nom, prénom et classe s'écrivent à la main, rien n'est enregistré.
 - **Seuils** (`MAX_DOMAIN`, `MAX_MORE`, `MAX_ALL`, `NEEDED`, `WINDOW`, `DELAYS`) : en tête de `js/lacunesEngine.js`.
 
+## Aides à l'apprentissage dans l'entraînement
+
+Aux exercices de chaque générateur s'ajoutent des formes choisies pour leur effet sur l'apprentissage. Le générateur commun (`generateForChapter`, `js/generatorsCore.js`) les tire au sort ; elles comptent comme les autres questions.
+
+| Forme | Emplacement | Test |
+| --- | --- | --- |
+| « Trouver l'erreur », « Corriger l'erreur » (paliers 2 et 3, `ERROR_RATE`) | `js/erreursCollege.js`, `js/erreursLycee.js` : une méthode `erreur_<chapitre>(palier)` par chapitre, qui décrit un travail d'élève et sa ligne fausse | `test_erreurs.js` recalcule la première ligne fausse, le résultat juste et le travail corrigé |
+| Lecture d'un schéma (paliers 1 à 3, `SCHEMA_RATE`) : bandes, aires, roues, arbres d'effectifs, cube | `js/schemas.js` : `schema_<chapitre>(palier)` | `test_schemas.js` recalcule la réponse d'après l'`aria-label` de la figure |
+| « Voir un exemple résolu » (compte comme un indice), « Refaire un exercice du même type » | `drawTwin` : même titre, même palier, autre énoncé | `test_mix.js` |
+| « Séance mélangée » (`?mode=melange`) : dix questions de plusieurs chapitres, sans dire lesquels | `js/mixUi.js` (`MathsMixRules`, `MathsMixUi`), `data.mix` | `test_mix.js` |
+
+- Ajouter une famille : écrire la méthode dans le fichier du niveau, puis relancer `build_chapters.js`. Le test refuse un chapitre inconnu ou, pour un schéma, sans vérificateur indépendant.
+- Le corrigé affiché peut reprendre l'expression de l'énoncé (`formatSolutionWithInitialExpr`, `js/adaptiveEngine.js`) : jamais une donnée, ni une ligne d'un travail faux.
+
+## Agrégation
+
+Le niveau `agreg` prépare les deux concours. Un chapitre a `scope: 'both'` ou `'externe'` ; dans un chapitre commun, ce qui est propre à l'externe porte aussi `scope: 'externe'` ou la mention « (externe) ». Les familles d'exercices hors du programme de l'interne sont listées dans `EXTERNE` (`js/agregGenerators.js`), qui ajoute la mention à l'énoncé.
+
+- `js/data/agreg_lecons.js` : intitulés des leçons de l'externe (session 2027) et des sujets de l'interne (liste de 2024), à mettre à jour chaque année. Un développement les cite par `agregLecons([externe], [interne])` ; un numéro inconnu fait échouer le chargement.
+- L'index « leçon → développements » du chapitre `agreg-27` est calculé : son fichier est chargé après ceux des autres chapitres.
+- `js/agregGen*.js` : générateurs dédiés (`AGREG_DEDICATED`), avec un recalcul indépendant par famille dans `scripts/tests/agreg_verify_*.js`. Un seul chapitre : `node scripts/tests/test_agreg_generators.js --only=agreg-05 --n=200`.
+- Les exercices rédigés peuvent être des QCM ; les sujets (`MATHS_DS_BANK`) n'en contiennent pas.
+
 ## Médailles des badges
 
 Les badges permanents, les rangs de chapitre et les trophées de régularité ont une médaille illustrée (`assets/badges/*.webp`, 192 px, fond transparent). `js/badges.js` associe chaque badge à son image (`ART`, `RANK_ART`, `STREAK_ART`) ; un badge sans image, ou une image indisponible hors connexion, garde son émoji. Les images ne se chargent qu'à l'affichage. `test_events.js` vérifie qu'aucune ne manque.
@@ -158,6 +181,7 @@ Les identifiants de chapitre figurent dans les liens, les QR codes imprimés et 
 | Terminale | `tale` | `TA1`, `TG1`… | `data_terminale`, `flashcards_tale`, `ds_bank_tale` | `terminale` |
 | Licence 1 à 3 | `L1`, `L2`, `L3` | `L1-LOG`, `L2-DET`… | `data_l1`, `ds_bank_l1`, `data_proofs`… | `l1`, `l2`, `l3` |
 | CAPES | `capes` | `capes-01`, `capes-oral2`, `capes-oral2-cas` | `data_capes`, `ds_bank_capes`, `data_proofs` | `capes` |
+| Agrégation | `agreg` | `agreg-01`… | `chapters_agreg`, `data_agreg_01` à `_27`, `agreg_lecons` | `agregation` |
 | CRPE | `crpe` | `crpe-01`… | `chapters_crpe`, `data_crpe`, `exercises_crpe` | `professeur-des-ecoles` |
 | Prépa santé | `sante` | `sante-01`… | `chapters_sante`, `data_sante`, `exercises_sante` | `prepa-sante` |
 | PASS / L.AS | `pass` | `pass-01`… | `chapters_sante`, `data_pass`, `exercises_pass` | `pass-las` |
@@ -170,7 +194,7 @@ Des littéraux JavaScript assignés à des variables globales, sans compilation.
 | Objet | Champs |
 | --- | --- |
 | Chapitre (`MATHS_CHAPTERS`) | `id`, `level`, `domain`, `domainName`, `folder`, `num`, `title`, `shortTitle`, `icon`, `badge`, `color`, `description`, `skills`, `complement?` |
-| Cours (`MATHS_COURSES`) | `title`, `objectives`, `keyPoints[{title, content}]`, `methods[{title, example, steps}]`, `traps`, `flashcards[{q, a}]`, `domain?`, `level?` |
+| Cours (`MATHS_COURSES`) | `title`, `objectives`, `keyPoints[{title, content}]`, `methods[{title, example, steps}]`, `traps`, `flashcards[{q, a}]`, `domain?`, `level?` ; agrégation : `scope?`, `developments?[{title, lessons, statement, proof, tips}]`, `trueFalse?`, `juryQuestions?`, `lessonIndex?` |
 | Exercice (`MATHS_EXERCISES`) | `id`, `tier`, `title`, `statement`, `type`, `hint1`, `solution`, `answer?`, `hint2?`, `skill?`, `chapterId?`, `options?`, `correctIndex?`, `placeholder?`, `explanations?`, `acceptedAnswers?`, `answerType?`, `steps?` |
 | Fiche (`MATHS_WORKSHEETS`) | `id`, `filename`, `title`, `statement`, `solution`, `type?` |
 | Leçon de CAPES (`CAPES_LESSONS`) | `id`, `num`, `title`, `domain`, `level`, `prerequisites`, `plan[{part, content}]`, `keyTheorem{title, statement, proof}`, `developments`, `juryTips`, `complement?` |

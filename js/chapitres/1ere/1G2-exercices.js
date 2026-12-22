@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/lyceeFigures2nde.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/erreursLycee.js, js/schemas.js, js/lyceeFigures2nde.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _xpi(k) {
     const m = String(k).match(/^(-?)(\d+)(?:\/(\d+))?$/);
@@ -291,4 +291,71 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 '1G2': { 1: ['_x1G2col'], 2: ['_x1G2pol'] }
 }, window.MathsLyceeGenerators._LYX);
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_1G2() {
+      const a = rnd(2, 7), b = rnd(1, 6), c = rnd(2, 7), d = rnd(1, 6);
+      return {
+        type: 'relations', sujet: 'produit scalaire en coordonnées', intro: `Dans un repère orthonormé, $\\vec{u}(${a} ; -${b})$ et $\\vec{v}(${c} ; ${d})$. ${nom()} calcule leur produit scalaire.`, fausse: 2, v: { S: a * c - b * d },
+        lignes: [[`${a} \\times ${c} + (-${b}) \\times ${d}`], [`${a * c} + ${b * d}`], [`${a * c + b * d}`]].map(([e]) => ({ t: `$\\vec{u} \\cdot \\vec{v} = ${e}$`, c: `S = ${e}` })),
+        pourquoi: `$(-${b}) \\times ${d} = -${b * d}$ : le produit de deux nombres de signes contraires est négatif.`,
+        correction: `$\\vec{u} \\cdot \\vec{v} = ${a * c} - ${b * d} = ${a * c - b * d}$${a * c === b * d ? ' : les vecteurs sont orthogonaux' : ''}.`,
+        demande: 'Combien vaut $\\vec{u} \\cdot \\vec{v}$ ?', reponse: a * c - b * d, cible: 'S',
+        indice: 'Refais chaque produit en faisant attention à son signe.', indice2: '$\\vec{u} \\cdot \\vec{v} = xx\' + yy\'$, avec les signes des coordonnées.'
+      };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const R = (v) => Math.round(v * 100) / 100;
+const INK = 'var(--text-main, #0f172a)';
+const SOFT = 'var(--text-muted, #64748b)';
+const BLUE = 'var(--primary, #2563eb)';
+const RED = 'var(--danger, #dc2626)';
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="width:100%; max-width:${w}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R(x)}" y="${R(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R(x1)}" y1="${R(y1)}" x2="${R(x2)}" y2="${R(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const arrow = (x1, y1, x2, y2, c) => {
+    const a = Math.atan2(y2 - y1, x2 - x1), p = (t) => `${R(x2 - 11 * Math.cos(a + t))},${R(y2 - 11 * Math.sin(a + t))}`;
+    return `${L(x1, y1, x2, y2, { c, w: 2.6 })}<polygon points="${R(x2)},${R(y2)} ${p(0.4)} ${p(-0.4)}" fill="${c}"/>`;
+  };
+const plane = (xmin, xmax, ymin, ymax, u, origine = '0') => {
+    const X = (x) => 16 + (x - xmin) * u, Y = (y) => 12 + (ymax - y) * u;
+    let body = '';
+    for (let x = xmin; x <= xmax; x++) body += L(X(x), Y(ymin), X(x), Y(ymax), { c: SOFT, w: 0.5 });
+    for (let y = ymin; y <= ymax; y++) body += L(X(xmin), Y(y), X(xmax), Y(y), { c: SOFT, w: 0.5 });
+    body += L(X(xmin), Y(0), X(xmax), Y(0), { w: 1.6 }) + L(X(0), Y(ymin), X(0), Y(ymax), { w: 1.6 });
+    body += T(X(0) - 8, Y(0) + 15, origine, { s: 12 }) + T(X(1), Y(0) + 15, '1', { s: 12 }) + T(X(0) - 9, Y(1) + 4, '1', { s: 12 });
+    return { X, Y, body, w: 32 + (xmax - xmin) * u, h: 24 + (ymax - ymin) * u };
+  };
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const un = { personnes: 'une personne', messages: 'un message', pièces: 'une pièce' };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+schema_1G2(tier) {
+      if (tier > 3) return null;
+      const horizontal = tier === 1;
+      const u = horizontal ? [rnd(2, 5), 0] : [rnd(1, 5), rnd(-2, 3, [0])], v = [rnd(-3, 5, [0]), rnd(1, 4)];
+      if (u[0] * v[1] === u[1] * v[0]) return this.schema_1G2(tier);
+      const { X, Y, body, w, h } = plane(-4, 6, -3, 5, 26, 'A'), s = u[0] * v[0] + u[1] * v[1];
+      const lab = ([x, y], n) => { const l = Math.hypot(x, y); return T(X(x + 0.45 * x / l) + 4, Y(y + 0.45 * y / l) + (y ? 5 : -7), n); };
+      const fig = svg(w, h, `Repère orthonormé quadrillé. A(0 ; 0), B(${u.join(' ; ')}), C(${v.join(' ; ')}). Vecteurs AB et AC.`, body + arrow(X(0), Y(0), X(u[0]), Y(u[1]), BLUE) + arrow(X(0), Y(0), X(v[0]), Y(v[1]), RED) + lab(u, 'B') + lab(v, 'C'));
+      return exo({
+        title: horizontal ? 'Produit scalaire par projection sur un quadrillage' : 'Produit scalaire lu sur un quadrillage', skill: 'Calculer un produit scalaire à partir d\'une figure',
+        statement: `${fig}Le repère est orthonormé et les points sont sur des nœuds du quadrillage. Calculer $\\overrightarrow{AB} \\cdot \\overrightarrow{AC}$.`, answer: String(s),
+        hint1: horizontal ? 'Projette $C$ sur la droite $(AB)$ : où tombe le projeté $H$ ?' : 'Lis les coordonnées des deux vecteurs.', hint2: horizontal ? '$\\overrightarrow{AB} \\cdot \\overrightarrow{AC} = \\overrightarrow{AB} \\cdot \\overrightarrow{AH}$ : le signe dépend du sens des deux vecteurs.' : 'Dans un repère orthonormé, $\\vec{u} \\cdot \\vec{v} = xx\' + yy\'$.',
+        solution: horizontal ? `Le projeté orthogonal de $C$ sur $(AB)$ est $H(${v[0]} ; 0)$, et $\\overrightarrow{AH}$ est ${v[0] > 0 ? 'de même sens que' : 'de sens contraire à'} $\\overrightarrow{AB}$.\n\n$\\overrightarrow{AB} \\cdot \\overrightarrow{AC} = ${v[0] < 0 ? '-' : ''}${u[0]} \\times ${Math.abs(v[0])} = ${s}$.`
+          : `On lit $\\overrightarrow{AB}(${u.join(' ; ')})$ et $\\overrightarrow{AC}(${v.join(' ; ')})$.\n\n$\\overrightarrow{AB} \\cdot \\overrightarrow{AC} = ${u[0]} \\times ${v[0] < 0 ? `(${v[0]})` : v[0]} + ${u[1] < 0 ? `(${u[1]})` : u[1]} \\times ${v[1]} = ${s}$.${s === 0 ? ' Les vecteurs sont orthogonaux.' : ''}`
+      });
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["1G2"] = "d1ac43";

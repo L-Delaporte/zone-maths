@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 (function () {
 'use strict';
 if (typeof window === 'undefined' || !window.MathsGenerators) return;
@@ -491,5 +491,37 @@ G._6X_add('6M2', 3, function () {
     }, 'Modéliser');
   });
 const Hr = m => G._6mHour(m), D = m => G._6mDur(m);
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_6M2() {
+      const a = rnd(3, 9), b = 2 * rnd(2, 6);
+      if (a * b === 2 * (a + b)) return this.erreur_6M2();
+      if (Math.random() < 0.5) {
+        return {
+          type: 'relations', sujet: 'aire d\'un triangle rectangle', intro: `Les côtés de l'angle droit d'un triangle rectangle mesurent $${a}$ cm et $${b}$ cm. ${nom()} calcule son aire.`, fausse: 2,
+          lignes: [{ t: `Le rectangle de côtés $${a}$ cm et $${b}$ cm a pour aire $${a} \\times ${b} = ${a * b}$ cm².`, c: `${a}*${b} = ${a * b}` }, { t: `Le triangle a la même aire que ce rectangle : $${a * b}$ cm².`, c: `${a * b} = ${a * b / 2}` }],
+          pourquoi: 'La diagonale partage le rectangle en **deux** triangles superposables : le triangle en est la moitié.',
+          correction: `$${a * b} \\div 2 = ${a * b / 2}$ cm².`,
+          demande: 'Quelle est l\'aire du triangle, en cm² ?', reponse: a * b / 2, cible: `${a}*${b}/2`,
+          indice: 'Dessine le rectangle et trace une diagonale.', indice2: 'Combien de triangles rectangles identiques forment le rectangle ?'
+        };
+      }
+      return {
+        type: 'relations', sujet: 'aire ou périmètre', intro: `Un rectangle mesure $${a}$ cm sur $${b}$ cm. ${nom()} calcule son périmètre, puis son aire.`, fausse: 3,
+        lignes: [`$${a} + ${b} = ${a + b}$`, { t: `Le périmètre est $2 \\times ${a + b} = ${2 * (a + b)}$ cm.`, c: `2*(${a}+${b}) = ${2 * (a + b)}` }, { t: `L'aire est donc $${2 * (a + b)}$ cm².`, c: `${2 * (a + b)} = ${a * b}` }],
+        pourquoi: 'Le périmètre mesure le tour, l\'aire mesure la surface : l\'un ne donne pas l\'autre.',
+        correction: `L'aire est $${a} \\times ${b} = ${a * b}$ cm².`,
+        demande: 'Quelle est l\'aire du rectangle, en cm² ?', reponse: a * b, cible: `${a}*${b}`,
+        indice: 'Quelle grandeur mesure-t-on avec des carreaux ?', indice2: 'Compte les carreaux de $1$ cm de côté dans une rangée, puis le nombre de rangées.'
+      };
+    }
+});
 })();
 (window.MathsChapitres = window.MathsChapitres || {})["6M2"] = "e3afbc";

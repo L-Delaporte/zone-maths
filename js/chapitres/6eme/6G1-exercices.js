@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 (function () {
 'use strict';
 if (typeof window === 'undefined' || !window.MathsGenerators) return;
@@ -407,5 +407,71 @@ G._6X_add('6G1', 4, function () {
       _v: { k: '6G1.cercledroite', r, h }
     });
   });
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_6G1() {
+      const r = rnd(2, 9), D = 2 * r;
+      return {
+        type: 'relations', sujet: 'rayon et diamètre', intro: `$[AB]$ est un diamètre d'un cercle de centre $O$, et $AB = ${D}$ cm. $M$ est un point du cercle. ${nom()} cherche $OM$.`, fausse: 2,
+        lignes: [{ t: `$[OM]$ est un rayon du cercle, comme $[OA]$ : $OM = OA$.`, c: 'OM = OA' }, { t: `Le rayon est le double du diamètre : $OA = 2 \\times ${D} = ${2 * D}$ cm.`, c: `OA = ${2 * D}` }, `$OM = ${2 * D}$`], v: { OM: r, OA: r, AB: D },
+        pourquoi: 'C\'est l\'inverse : le **diamètre** est le double du rayon.',
+        correction: `$OM = OA = ${D} \\div 2 = ${r}$ cm.`,
+        demande: 'Combien mesure $OM$, en centimètres ?', reponse: r, cible: 'OM',
+        indice: 'Fais un dessin et repasse $[AB]$, puis $[OM]$.', indice2: 'Le centre est le milieu de chaque diamètre.'
+      };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const R = (v) => Math.round(v * 100) / 100;
+const INK = 'var(--text-main, #0f172a)';
+const BLUE = 'var(--primary, #2563eb)';
+const RED = 'var(--danger, #dc2626)';
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="width:100%; max-width:${w}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R(x)}" y="${R(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R(x1)}" y1="${R(y1)}" x2="${R(x2)}" y2="${R(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const dot = (x, y) => `<circle cx="${R(x)}" cy="${R(y)}" r="3.4" fill="${INK}"/>`;
+const polar = (cx, cy, r, t) => [cx + r * Math.sin(t * Math.PI / 180), cy - r * Math.cos(t * Math.PI / 180)];
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const un = { personnes: 'une personne', messages: 'un message', pièces: 'une pièce' };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+schema_6G1(tier) {
+      if (tier > 2) return null;
+      const r = rnd(2, 9), cx = 120, cy = 95, k = 72;
+      if (tier === 1) {
+        const versD = Math.random() < 0.5, [mx, my] = polar(cx, cy, k, 35);
+        const fig = svg(240, 190, `Cercle de centre O. [AB] est un diamètre, M est un point du cercle. ${versD ? `OM = ${r} cm` : `AB = ${2 * r} cm`}.`,
+          `<circle cx="${cx}" cy="${cy}" r="${k}" fill="none" stroke="${BLUE}" stroke-width="2.2"/>` + L(cx - k, cy, cx + k, cy) + L(cx, cy, mx, my, { c: RED }) + dot(cx, cy) + dot(cx - k, cy) + dot(cx + k, cy) + dot(mx, my)
+          + T(cx - 4, cy + 18, 'O') + T(cx - k - 13, cy + 5, 'A') + T(cx + k + 13, cy + 5, 'B') + T(mx + 12, my - 4, 'M')
+          + (versD ? T((cx + mx) / 2 - 24, (cy + my) / 2, `${r} cm`, { s: 13, c: RED }) : T(cx, 184, `AB = ${2 * r} cm`, { s: 13 })));
+        return exo({
+          title: versD ? 'Lire un diamètre sur une figure' : 'Lire un rayon sur une figure', skill: 'Relier rayon et diamètre d\'un cercle',
+          statement: `${fig}$[AB]$ est un diamètre du cercle de centre $O$, et $M$ est un point du cercle. Combien mesure $${versD ? 'AB' : 'OM'}$, en centimètres ?`, answer: String(versD ? 2 * r : r),
+          hint1: 'Repère le centre : quel segment est un rayon, quel segment est un diamètre ?', hint2: 'Le centre est le milieu de chaque diamètre.',
+          solution: versD ? `$[OM]$ est un rayon et $[AB]$ est un diamètre : $AB = 2 \\times ${r} = ${2 * r}$ cm.` : `$[OM]$ est un rayon et $[AB]$ est un diamètre : $OM = ${2 * r} \\div 2 = ${r}$ cm.`
+        });
+      }
+      const e = rnd(1, 7), nx = cx + 60 + 55, c0 = 80;
+      const fig = svg(240, 170, `Cercle de centre O passant par A et M. M est sur le segment [ON]. OA = ${r} cm et ON = ${r + e} cm.`,
+        `<circle cx="${c0}" cy="80" r="60" fill="none" stroke="${BLUE}" stroke-width="2.2"/>` + L(c0, 80, nx - 15, 80) + L(c0, 80, c0 - 42.4, 80 - 42.4, { c: RED }) + dot(c0, 80) + dot(c0 + 60, 80) + dot(nx - 15, 80) + dot(c0 - 42.4, 37.6)
+        + T(c0, 98, 'O') + T(c0 + 70, 72, 'M') + T(nx, 85, 'N') + T(c0 - 53, 32, 'A') + T(c0 - 8, 50, `${r} cm`, { s: 13, c: RED, a: 'start' }) + T(130, 160, `ON = ${r + e} cm`, { s: 13 }));
+      return exo({
+        title: 'Distance d\'un point extérieur au cercle', skill: 'Utiliser l\'égalité des rayons d\'un cercle',
+        statement: `${fig}$A$ et $M$ sont sur le cercle de centre $O$, et $M$ est sur le segment $[ON]$. Combien mesure $MN$, en centimètres ?`, answer: String(e),
+        hint1: 'Que peut-on dire des longueurs $OA$ et $OM$ ?', hint2: 'Le segment $[ON]$ est partagé en deux morceaux par $M$.',
+        solution: `$A$ et $M$ sont sur le même cercle de centre $O$ : $OM = OA = ${r}$ cm.\n\n$M$ est sur $[ON]$, donc $MN = ${r + e} - ${r} = ${e}$ cm.`
+      });
+    }
+});
 })();
 (window.MathsChapitres = window.MathsChapitres || {})["6G1"] = "e3afbc";

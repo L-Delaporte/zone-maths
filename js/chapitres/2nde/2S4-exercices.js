@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures2nde.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures2nde.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _2S4_py(lines) {
     return '\n```python\n' + lines.join('\n') + '\n```\n';
@@ -1045,4 +1045,27 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 '2S4': { 1: ['_x2S4type', '_x2S4aff', '_x2S4err1', '_x2S4expr'], 2: ['_x2S4rng', '_x2S4cnd', '_x2S4acc', '_x2S4err2'], 3: ['_x2S4sl', '_x2S4upd', '_x2S4boucle', '_x2S4err3'], 4: ['_x2S4ret', '_x2S4bl', '_x2S4tar', '_x2S4err4'] }
 }, window.MathsLyceeGenerators._LYX);
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+const python = (lines) => '\n\n```python\n' + lines.join('\n') + '\n```\n\n';
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_2S4() {
+      const d = rnd(0, 9), n = rnd(4, 6), t = n * (n - 1) / 2;
+      return {
+        type: 'relations', sujet: 'valeurs d\'un range', intro: `Voici un programme.${python([`s = ${d}`, `for i in range(${n}):`, '    s = s + i', 'print(s)'])}${nom()} cherche ce qu'il affiche.`, fausse: 2,
+        lignes: [{ t: `Au départ, s vaut $${d}$.`, c: `${d} = ${d}` }, { t: `i prend les valeurs entières de $1$ à $${n}$.`, c: `${n} = ${n - 1}` }, { t: `s vaut à la fin $${d} + ${Array.from({ length: n }, (_, i) => i + 1).join(' + ')} = ${d + t + n}$.`, c: `${d + t + n} = ${d + t}` }],
+        pourquoi: `range(${n}) donne $${n}$ valeurs en partant de $0$ : de $0$ à $${n - 1}$.`,
+        correction: `s vaut à la fin $${d} + ${Array.from({ length: n }, (_, i) => i).join(' + ')} = ${d + t}$.`,
+        demande: 'Quel nombre le programme affiche-t-il ?', reponse: d + t, cible: `${d}+${n}*(${n}-1)/2`,
+        indice: 'Écris la liste des valeurs de i, une par tour.', indice2: 'Quelle est la première valeur donnée par range ?'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["2S4"] = "bd01ca";

@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _xprod(k, facs) {
     const fs = [];
@@ -339,4 +339,26 @@ window.MathsPremiereVoiesGenerators = window.MathsPremiereVoiesGenerators || {};
 window.MathsPremiereVoiesGenerators._G4X = Object.assign({
 '1T4': { 1: ['_g4ParTaux'], 2: ['_g4ParIneq'], 3: ['_g4ParFac'] }
 }, window.MathsPremiereVoiesGenerators._G4X);
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_1T4() {
+      const a = rnd(1, 4), b = a + rnd(1, 5), c = rnd(1, 9);
+      return {
+        type: 'relations', sujet: 'taux de variation', intro: `Soit $f(x) = x^2 + ${c}$. ${nom()} calcule le taux de variation $T$ de $f$ entre $-${a}$ et $${b}$.`, fausse: 3, v: { f: (x) => x * x + c, T: b - a },
+        lignes: [`$f(-${a}) = ${a * a + c}$`, `$f(${b}) = ${b * b + c}$`, `$T = ${fr(`${b * b + c} - ${a * a + c}`, `${b} - ${a}`)}$`, `$T = ${fr(b * b - a * a, b - a)} = ${a + b}$`],
+        pourquoi: `Le dénominateur est $${b} - (-${a}) = ${b} + ${a}$ : on soustrait un nombre négatif.`,
+        correction: `$T = ${fr(b * b - a * a, a + b)} = ${b - a}$.`,
+        demande: 'Combien vaut $T$ ?', reponse: b - a, cible: 'T',
+        indice: 'Quelle distance sépare les deux abscisses sur la droite graduée ?', indice2: 'Garde les parenthèses autour de $-' + a + '$.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["1T4"] = "02a3f9";

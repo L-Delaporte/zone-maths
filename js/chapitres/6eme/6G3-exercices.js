@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 (function () {
 'use strict';
 if (typeof window === 'undefined' || !window.MathsGenerators) return;
@@ -457,5 +457,26 @@ G._6X_add('6G3', 4, function () {
       _v: { k: '6G3.tour', n, m: k }
     });
   });
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_6G3() {
+      const a = rnd(4, 8) * 5, b = rnd(3, 7) * 5, x = 180 - a - b;
+      return {
+        type: 'relations', sujet: 'angle plat', intro: `Trois angles de même sommet, posés côte à côte, forment un angle plat. Deux d'entre eux mesurent $${a}^\\circ$ et $${b}^\\circ$. ${nom()} cherche le troisième.`, fausse: 2,
+        lignes: [`$${a} + ${b} = ${a + b}$`, { t: 'Un angle plat mesure $90^\\circ$.', c: '90 = 180' }, { t: `Le troisième angle mesure $90 - ${a + b} = ${90 - a - b}^\\circ$.`, c: `${90 - a - b} = ${x}` }],
+        pourquoi: 'Un angle de $90^\\circ$ est un angle **droit**. Un angle plat mesure $180^\\circ$.',
+        correction: `$180 - ${a + b} = ${x}$ : le troisième angle mesure $${x}^\\circ$.`,
+        demande: 'Combien mesure le troisième angle, en degrés ?', reponse: x, cible: String(x),
+        indice: 'Dessine un angle plat, puis un angle droit.', indice2: 'Un angle plat contient deux angles droits.'
+      };
+    }
+});
 })();
 (window.MathsChapitres = window.MathsChapitres || {})["6G3"] = "e3afbc";

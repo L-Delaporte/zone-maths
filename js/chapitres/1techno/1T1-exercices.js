@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsPremiereVoiesGenerators = Object.assign(window.MathsPremiereVoiesGenerators || {}, {
 _TX: 'Saisir le taux en pourcentage, sans le symbole %, précédé du signe « - » pour une baisse (par exemple -12,5).',
 _PC: 'Saisir le pourcentage sans le symbole % (par exemple 12,5).',
@@ -427,4 +427,30 @@ gen_1T1(tier) {
     );
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const ff = (n, d) => G.formatFraction(n, d);
+const qa = (n, d) => G.fracAnswer(n, d);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+const FRACTION = '\n\n*Écrire un entier ou une fraction irréductible, par exemple 3/4.*';
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_1T1() {
+      const a = rnd(2, 6), b = a + rnd(1, 5);
+      return {
+        type: 'calcul', sujet: 'différence de fractions', intro: `Voici le calcul ${de(nom())}.`, fausse: 2,
+        lignes: [`$${fr(1, a)} - ${fr(1, b)} + 1$`, `$= ${fr(1, b - a)} + 1$`.replace(fr(1, 1), '1'), `$= ${ff(1 + b - a, b - a)}$`],
+        pourquoi: 'On ne soustrait pas les dénominateurs : il faut d\'abord réduire au même dénominateur.',
+        correction: `$${fr(1, a)} - ${fr(1, b)} = ${fr(`${b} - ${a}`, a * b)} = ${fr(b - a, a * b)}$, donc le résultat est $${ff(b - a + a * b, a * b)}$.`,
+        demande: `Quel est le résultat juste ?${FRACTION}`, reponse: qa(b - a + a * b, a * b),
+        indice: `Compare $${fr(1, a)}$ avec la différence proposée.`, indice2: `Un dénominateur commun est $${a} \\times ${b}$.`
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["1T1"] = "02a3f9";

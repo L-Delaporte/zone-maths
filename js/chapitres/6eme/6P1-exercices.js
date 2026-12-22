@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 (function () {
 'use strict';
 if (typeof window === 'undefined' || !window.MathsGenerators) return;
@@ -524,5 +524,27 @@ G._6X_add('6P1', 4, function () {
       _v: { k: '6P1.pctcmp', a1, n1, a2, n2 }
     });
   });
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_6P1() {
+      const p = rnd(2, 7), a = rnd(2, 5), k = rnd(1, 4, [p]), b = a + k;
+      const [obj, unit] = pick([['cahiers', '€'], ['croissants', '€'], ['mètres de ruban', '€']]);
+      return {
+        type: 'relations', sujet: 'proportionnalité', intro: `$${a}$ ${obj} coûtent $${a * p}$ ${unit}, et le prix est proportionnel à la quantité. ${nom()} cherche le prix de $${b}$ ${obj}.`, fausse: 2,
+        lignes: [`$${b} = ${a} + ${k}$`, { t: `Il y a $${k}$ ${k > 1 ? obj : obj.replace(/s( |$)/, '$1')} de plus, donc le prix augmente de $${k}$ ${unit}.`, c: `${k} = ${k * p}` }, { t: `$${b}$ ${obj} coûtent $${a * p} + ${k} = ${a * p + k}$ ${unit}.`, c: `${a * p + k} = ${b * p}` }],
+        pourquoi: `Chaque unité en plus ajoute le **prix d'une unité**, ici $${a * p} \\div ${a} = ${p}$ ${unit}, et non $1$ ${unit}.`,
+        correction: `$${a * p} \\div ${a} = ${p}$, puis $${b} \\times ${p} = ${b * p}$ ${unit}.`,
+        demande: `Combien coûtent $${b}$ ${obj}, en euros ?`, reponse: b * p, cible: `${b}*${p}`,
+        indice: 'Combien coûte une seule unité ?', indice2: 'Dans une situation de proportionnalité, on passe d\'une ligne à l\'autre en multipliant.'
+      };
+    }
+});
 })();
 (window.MathsChapitres = window.MathsChapitres || {})["6P1"] = "e3afbc";

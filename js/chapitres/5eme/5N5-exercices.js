@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate5N5(tier = 1, mastery = 0) {
     return this._h5_run('5N5', tier, mastery);
@@ -957,4 +957,38 @@ _h5_gen5N5(t, fam) {
     });
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+const calculDe = () => `Voici le calcul ${de(nom())}.`;
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_5N5() {
+      const a = rnd(2, 6), b = rnd(2, 9), c = rnd(2, 7);
+      const juste = `${a + c}x+${a * b}`;
+      const commun = {
+        type: 'calcul', intro: calculDe(), demande: 'Quelle est l\'expression juste, développée et réduite ?', reponse: juste, plus: { answerType: 'developpement', placeholder: 'Par exemple 5x + 8' }
+      };
+      if (Math.random() < 0.5) {
+        return Object.assign(commun, {
+          sujet: 'distributivité', fausse: 2,
+          lignes: [`$${a}(x + ${b}) + ${c}x$`, `$= ${a}x + ${b} + ${c}x$`, `$= ${a + c}x + ${b}$`],
+          pourquoi: `$${a}$ multiplie **toute** la parenthèse : $x$ et aussi $${b}$.`,
+          correction: `$${a}x + ${a * b} + ${c}x = ${a + c}x + ${a * b}$.`,
+          indice: 'Teste les lignes avec $x = 1$ : donnent-elles le même nombre ?', indice2: '$k(a + b) = k \\times a + k \\times b$.'
+        });
+      }
+      return Object.assign(commun, {
+        sujet: 'réduire une expression', fausse: 4,
+        lignes: [`$${a}(x + ${b}) + ${c}x$`, `$= ${a}x + ${a * b} + ${c}x$`, `$= ${a + c}x + ${a * b}$`, `$= ${a + c + a * b}x$`],
+        pourquoi: `$${a + c}x$ et $${a * b}$ ne sont pas de même nature : on ne peut pas les regrouper.`,
+        correction: `Le calcul s'arrête à $${a + c}x + ${a * b}$.`,
+        indice: 'Teste les lignes avec $x = 0$, puis avec $x = 1$.', indice2: 'On ne regroupe que des termes qui contiennent la même lettre, ou des nombres seuls.'
+      });
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["5N5"] = "4b2ba2";

@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures2nde.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures2nde.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 gen_2A1(tier) {
     const xq = this._lyX('2A1', tier, [2, 2, 3, 1][tier - 1]);
@@ -456,4 +456,26 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 '2A1': { 1: ['_x2A1gimg', '_x2A1gant'], 2: ['_x2A1pt', '_x2A1gant'], 3: ['_x2A1int', '_x2A1vi', '_x2A1gres', '_x2A1gfg'], 4: ['_x2A1mod', '_x2A1gfg'] }
 }, window.MathsLyceeGenerators._LYX);
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+const essais = (...s) => Array.from({ length: 121 }, (_, i) => i / 2 - 30).concat(s);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_2A1() {
+      const r = rnd(2, 9), b = rnd(1, 9), c = r * r + b;
+      return {
+        type: 'equivalence', sujet: 'chercher des antécédents', intro: `Soit $f(x) = x^2 + ${b}$. ${nom()} cherche les antécédents de $${c}$.`, fausse: 3, v: { xs: essais(r, -r) },
+        lignes: [`$x^2 + ${b} = ${c}$`, `$x^2 = ${r * r}$`, `$x = \\sqrt{${r * r}}$`, `$x = ${r}$`],
+        pourquoi: `Deux nombres ont pour carré $${r * r}$ : $${r}$ et son opposé $-${r}$.`,
+        correction: `$x = ${r}$ ou $x = -${r}$ : $${c}$ a deux antécédents.`,
+        demande: `Quel antécédent de $${c}$ manque-t-il ?`, reponse: -r, cible: String(-r),
+        indice: 'Calcule $f$ pour des nombres négatifs aussi.', indice2: 'Combien de fois une droite horizontale coupe-t-elle la parabole ?'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["2A1"] = "bd01ca";

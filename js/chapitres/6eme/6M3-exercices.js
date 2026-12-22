@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 (function () {
 'use strict';
 if (typeof window === 'undefined' || !window.MathsGenerators) return;
@@ -618,5 +618,26 @@ G._6X_add('6M3', 4, function () {
       _v: { k: '6M3.immersion', a, L, l }
     }, 'Modéliser');
   });
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_6M3() {
+      const a = rnd(3, 8), b = rnd(2, 6), c = rnd(2, 5), V = a * b * c;
+      return {
+        type: 'relations', sujet: 'volume et contenance', intro: `Un aquarium a la forme d'un pavé droit de $${a}$ dm sur $${b}$ dm sur $${c}$ dm. ${nom()} cherche sa contenance en litres.`, fausse: 3,
+        lignes: [`$${a} \\times ${b} = ${a * b}$`, { t: `Le volume est $${a * b} \\times ${c} = ${V}$ dm³.`, c: `${a * b}*${c} = ${V}` }, { t: `$1$ dm³ $= 10$ L, donc la contenance est $${V * 10}$ L.`, c: `${V * 10} = ${V}` }],
+        pourquoi: 'Un cube de $1$ dm de côté contient exactement **un** litre : $1$ dm³ $= 1$ L.',
+        correction: `$${V}$ dm³ $= ${V}$ L.`,
+        demande: 'Quelle est la contenance, en litres ?', reponse: V, cible: `${a}*${b}*${c}`,
+        indice: 'Vérifie la correspondance entre les unités de volume et de contenance.', indice2: 'Pense à une brique de lait : elle tient dans un cube de $10$ cm de côté environ.'
+      };
+    }
+});
 })();
 (window.MathsChapitres = window.MathsChapitres || {})["6M3"] = "e3afbc";

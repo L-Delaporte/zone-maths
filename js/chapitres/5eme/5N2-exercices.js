@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate5N2(tier = 1, mastery = 0) {
     return this._h5_run('5N2', tier, mastery);
@@ -469,4 +469,38 @@ _h5_gen5N2(t, fam) {
     });
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+const calculDe = () => `Voici le calcul ${de(nom())}.`;
+const NOMBRE = 'Quel est le résultat juste ?';
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_5N2() {
+      const a = rnd(6, 15), b = rnd(2, 5), c = rnd(3, 9);
+      if (Math.random() < 0.5) {
+        return {
+          type: 'calcul', sujet: 'additionner des relatifs', intro: calculDe(), fausse: 3,
+          lignes: [`$-${a} + ${b} - (-${c})$`, `$= -${a} + ${b} + ${c}$`, `$= -${a + b} + ${c}$`, `$= ${c - a - b}$`],
+          pourquoi: `Les signes de $-${a}$ et de $+${b}$ sont contraires : on soustrait les distances à zéro, $-${a} + ${b} = -${a - b}$.`,
+          correction: `$-${a - b} + ${c} = ${c - a + b}$.`,
+          demande: NOMBRE, reponse: c - a + b,
+          indice: 'Place chaque étape sur une droite graduée.', indice2: 'Partir de $-' + a + '$ et avancer vers la droite : le résultat est-il plus grand ou plus petit ?'
+        };
+      }
+      return {
+        type: 'calcul', sujet: 'soustraire un relatif', intro: calculDe(), fausse: 2,
+        lignes: [`$${b} - (-${c}) - ${a}$`, `$= ${b} - ${c} - ${a}$`, `$= ${b - c} - ${a}$`, `$= ${b - c - a}$`],
+        pourquoi: `Soustraire $-${c}$, c'est ajouter son opposé : $- (-${c}) = + ${c}$.`,
+        correction: `$${b} + ${c} - ${a} = ${b + c - a}$.`,
+        demande: NOMBRE, reponse: b + c - a,
+        indice: 'Que devient une soustraction quand on la remplace par une addition ?', indice2: 'Soustraire un nombre revient à ajouter son opposé.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["5N2"] = "4b2ba2";

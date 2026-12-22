@@ -1276,7 +1276,7 @@ ${LEVELS.filter((l) => levelsData.some((d) => d.lvl === l)).map((l) => `      <a
     const nSchool = school.reduce((n, d) => n + d.items.length, 0);
     const url = `${SITE}/cours/`;
     const titleTag = frTypo('Cours de maths gratuits en ligne, de la 6e à la licence');
-    const desc = frTypo(`${total} cours de maths gratuits, du collège au lycée, à la licence et au CAPES : leçons complètes, méthodes rédigées et exercices corrigés.`);
+    const desc = frTypo(`${total} cours de maths gratuits, du collège au lycée, à la licence, au CAPES et à l’agrégation : leçons complètes, méthodes rédigées et exercices corrigés.`);
     const crumbs = [{ name: 'Accueil', href: '../', url: `${SITE}/` }, { name: 'Cours', url }];
     const faqs = [
       { q: 'Les cours de maths sont-ils vraiment gratuits ?', a: `Oui. Les ${total} cours, les exercices corrigés et l'application d'entraînement sont gratuits, sans publicité et sans inscription. Ils sont conçus par un professeur de mathématiques et publiés sous licence libre CC BY-NC-SA.` },

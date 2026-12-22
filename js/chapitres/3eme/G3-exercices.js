@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generateG3(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
@@ -302,4 +302,26 @@ _h3b_figHomo(k) {
     return this._h3b_svg(300, 200, s, 300);
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_G3() {
+      const k = rnd(2, 5), P = rnd(8, 20), S = rnd(3, 15);
+      return {
+        type: 'relations', sujet: 'homothétie et aire', intro: `Une figure a un périmètre de $${P}$ cm et une aire de $${S}$ cm². On lui applique une homothétie de rapport $${k}$. Voici les calculs ${de(nom())}.`, fausse: 2,
+        lignes: [{ t: `Le nouveau périmètre est $${k} \\times ${P} = ${k * P}$ cm.`, c: `${k}*${P} = ${k * P}` }, { t: `La nouvelle aire est $${k} \\times ${S} = ${k * S}$ cm².`, c: `${k * S} = ${k * k * S}` }],
+        pourquoi: `La longueur **et** la largeur sont multipliées par $${k}$ : l'aire est multipliée par $${k}^2 = ${k * k}$.`,
+        correction: `La nouvelle aire est $${k * k} \\times ${S} = ${k * k * S}$ cm².`,
+        demande: 'Quelle est la nouvelle aire, en cm² ?', reponse: k * k * S, cible: `${k}^2*${S}`,
+        indice: 'Dessine un petit carré, puis le même agrandi ' + k + ' fois : combien de petits carrés contient-il ?', indice2: 'Dans un agrandissement de rapport $k$, les aires sont multipliées par $k^2$.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["G3"] = "16bca6";

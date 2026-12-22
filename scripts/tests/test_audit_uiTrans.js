@@ -38,13 +38,13 @@ const bundles = block ? JSON.parse(block[1]) : {};
 const files = level => (bundles[level] || []).map(url => String(url).split('?')[0]);
 
 expect(files('capes')[0] === 'js/data/data_capes.js', 'data_capes.js doit ouvrir le lot capes');
-for (const level of ['L1', 'L2', 'L3', 'capes']) {
+for (const level of ['L1', 'L2', 'L3', 'capes', 'agreg']) {
   expect(!files(level).includes('js/lyceeGenerators.js'), `lyceeGenerators.js ne doit pas figurer dans le lot ${level}`);
 }
 for (const level of ['L1', 'L2', 'L3']) {
   expect(!files(level).includes('js/data/data_capes.js'), `data_capes.js ne doit pas figurer dans le lot ${level}`);
 }
-for (const level of ['2nde', '1ere', '1tc', '1techno', 'tale', 'sante', 'pass', 'veto', 'agreg']) {
+for (const level of ['2nde', '1ere', '1tc', '1techno', 'tale', 'sante', 'pass', 'veto']) {
   expect(files(level).includes('js/lyceeGenerators.js'), `lyceeGenerators.js doit rester dans le lot ${level}`);
 }
 

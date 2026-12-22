@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _XDER(k) { return `Écrire $f${"'".repeat(k)}(x)$ sous forme développée et réduite.`; },
 _XDROITE: 'Écrire l\'équation réduite sous la forme $y = mx + p$.',
@@ -423,4 +423,26 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 TA4: { 1: ['_xTA4gf', '_xTA4gs1'], 2: ['_xTA4gd1p', '_xTA4gs2', '_xTA4cub'], 3: ['_xTA4gd1c', '_xTA4gtab'], 4: ['_xTA4gs3', '_xTA4gtab', '_xTA4conv4'] }
 }, window.MathsLyceeGenerators._LYX);
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+const XS = [-3, -1.5, 0.5, 1, 2, 4];
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_TA4() {
+      const a = rnd(1, 6), b = rnd(1, 9);
+      return {
+        type: 'relations', sujet: 'point d\'inflexion', intro: `Soit $f(x) = x^3 - ${3 * a}x^2 + ${b}$. ${nom()} cherche l'abscisse $x_0$ du point d'inflexion de sa courbe.`, fausse: 3, v: { xs: XS, "f''": (x) => 6 * x - 6 * a, "f'": (x) => 3 * x * x - 6 * a * x, x_0: a },
+        lignes: [`$f'(x) = 3x^2 - ${6 * a}x$`, `$f''(x) = 6x - ${6 * a}$`, { t: `$f'(x)$ s'annule en changeant de signe en $${2 * a}$, donc $x_0 = ${2 * a}$.`, c: `x_0 = ${2 * a}` }],
+        pourquoi: 'Un point d\'inflexion se lit sur le signe de $f\'\'$, et non de $f\'$ : là où $f\'$ change de signe, il y a un extremum.',
+        correction: `$f''(x)$ s'annule en changeant de signe en $${a}$, donc $x_0 = ${a}$.`,
+        demande: 'Combien vaut $x_0$ ?', reponse: a, cible: 'x_0',
+        indice: 'Quelle dérivée renseigne sur la convexité ?', indice2: 'La courbe traverse sa tangente là où la convexité change.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["TA4"] = "b826ea";

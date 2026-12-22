@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _xTX5adj(tier) {
     const s = this.randInt(4, 5); let M; let E;
@@ -264,4 +264,27 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 TX5: { 1: ['_xTX5adj'], 3: ['_xTX5rec'], 4: ['_xTX5p2', '_xTX5traj'] }
 }, window.MathsLyceeGenerators._LYX);
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_TX5() {
+      const [a, b, c, d, e, f, g, h] = Array.from({ length: 8 }, () => rnd(1, 5));
+      if (a * f + b * h === b * f) return this.erreur_TX5();
+      const mat = (p, q, r, s) => `\\begin{pmatrix} ${p} & ${q} \\\\ ${r} & ${s} \\end{pmatrix}`;
+      return {
+        type: 'relations', sujet: 'produit de deux matrices', intro: `Soit $A = ${mat(a, b, c, d)}$ et $B = ${mat(e, f, g, h)}$. ${nom()} calcule la première ligne de $AB$.`, fausse: 2,
+        lignes: [{ t: `Ligne $1$, colonne $1$ : $${a} \\times ${e} + ${b} \\times ${g} = ${a * e + b * g}$.`, c: `${a}*${e}+${b}*${g} = ${a * e + b * g}` }, { t: `Ligne $1$, colonne $2$ : on multiplie les deux coefficients placés au même endroit, $${b} \\times ${f} = ${b * f}$.`, c: `${b * f} = ${a * f + b * h}` }],
+        pourquoi: 'Chaque coefficient de $AB$ s\'obtient avec une **ligne** entière de $A$ et une **colonne** entière de $B$.',
+        correction: `Ligne $1$, colonne $2$ : $${a} \\times ${f} + ${b} \\times ${h} = ${a * f + b * h}$.`,
+        demande: 'Quel est le coefficient de $AB$ situé ligne $1$, colonne $2$ ?', reponse: a * f + b * h, cible: `${a}*${f}+${b}*${h}`,
+        indice: 'Compare les méthodes employées aux deux lignes.', indice2: 'Pose la première ligne de $A$ à côté de la seconde colonne de $B$.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["TX5"] = "b826ea";

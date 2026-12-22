@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/lyceeFigures2nde.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/erreursLycee.js, js/schemas.js, js/lyceeFigures2nde.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _2nd_lin(a, b, v = 'x') {
     return `(${this.poly([[a, v], [b, '']])})`;
@@ -642,4 +642,28 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 '1A1': { 1: ['_x1A1rac', '_x1A1gsom', '_x1A1grac'], 2: ['_x1A1fac', '_x1A1inc', '_x1A1gcan', '_x1A1gfac'], 3: ['_x1A1det', '_x1A1sgn', '_x1A1cp', '_x1A1geq', '_x1A1gdel'], 4: ['_x1A1evid', '_x1A1sp', '_x1A1cp', '_x1A1gine', '_x1A1gdro'] }
 }, window.MathsLyceeGenerators._LYX);
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const poly = (...c) => G.formatPoly(c);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_1A1() {
+      const a = rnd(1, 4), b = rnd(-7, 7, [0]), c = rnd(1, 6);
+      if (b * b === 4 * a * c) return this.erreur_1A1();
+      return {
+        type: 'relations', sujet: 'calculer un discriminant', intro: `${nom()} calcule le discriminant de $${poly(a, b, -c)}$.`, fausse: 2, v: { '\\Delta': b * b + 4 * a * c },
+        lignes: [`$\\Delta = ${par(b)}^2 - 4 \\times ${a} \\times (-${c})$`, `$\\Delta = ${b * b} - ${4 * a * c}$`, `$\\Delta = ${b * b - 4 * a * c}$`],
+        pourquoi: `$-4 \\times ${a} \\times (-${c}) = +${4 * a * c}$ : le produit de deux nombres négatifs est positif.`,
+        correction: `$\\Delta = ${b * b} + ${4 * a * c} = ${b * b + 4 * a * c}$.`,
+        demande: 'Combien vaut $\\Delta$ ?', reponse: b * b + 4 * a * c, cible: '\\Delta',
+        indice: 'Compte les facteurs négatifs du second terme.', indice2: 'Quand $a$ et $c$ sont de signes contraires, quel est le signe de $\\Delta$ ?'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["1A1"] = "d1ac43";

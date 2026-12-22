@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate5N4(tier = 1, mastery = 0) {
     return this._h5_run('5N4', tier, mastery);
@@ -818,4 +818,37 @@ _h5_gen5N4(t, fam) {
     });
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+const calculDe = () => `Voici le calcul ${de(nom())}.`;
+const NOMBRE = 'Quel est le résultat juste ?';
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_5N4() {
+      const a = rnd(2, 9), b = rnd(3, 9);
+      if (Math.random() < 0.5) {
+        return {
+          type: 'calcul', sujet: 'carré d\'un nombre', intro: calculDe(), fausse: 2,
+          lignes: [`$${a} + ${b}^2$`, `$= ${a} + ${2 * b}$`, `$= ${a + 2 * b}$`],
+          pourquoi: `$${b}^2$ signifie $${b} \\times ${b}$, et non $${b} \\times 2$.`,
+          correction: `$${a} + ${b * b} = ${a + b * b}$.`,
+          demande: NOMBRE, reponse: a + b * b,
+          indice: 'Que veut dire le petit $2$ ?', indice2: 'Pense à l\'aire d\'un carré.'
+        };
+      }
+      return {
+        type: 'calcul', sujet: 'carré et priorité', intro: calculDe(), fausse: 2,
+        lignes: [`$${a} \\times ${b}^2$`, `$= ${a * b}^2$`, `$= ${a * b * a * b}$`],
+        pourquoi: `Le carré ne porte que sur $${b}$ : la puissance est prioritaire sur la multiplication.`,
+        correction: `$${a} \\times ${b * b} = ${a * b * b}$.`,
+        demande: NOMBRE, reponse: a * b * b,
+        indice: 'Sur quel nombre l\'exposant porte-t-il ?', indice2: 'Écris la puissance comme un produit avant de calculer.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["5N4"] = "4b2ba2";

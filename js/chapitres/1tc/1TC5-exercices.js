@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _xprod(k, facs) {
     const fs = [];
@@ -404,4 +404,26 @@ window.MathsPremiereVoiesGenerators = window.MathsPremiereVoiesGenerators || {};
 window.MathsPremiereVoiesGenerators._G4X = Object.assign({
 '1TC5': { 1: ['_g4ParSom'], 2: ['_g4ParIneq'], 3: ['_g4ParFac'] }
 }, window.MathsPremiereVoiesGenerators._G4X);
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const essais = (...s) => Array.from({ length: 121 }, (_, i) => i / 2 - 30).concat(s);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_1TC5() {
+      const a = rnd(2, 5), r = rnd(1, 8), s = rnd(1, 8, [r]);
+      return {
+        type: 'equivalence', sujet: 'lire les racines', intro: `Soit $f(x) = ${a}(x - ${r})(x + ${s})$. ${nom()} résout l'équation $f(x) = 0$.`, fausse: 3, v: { xs: essais(r, -s, s) },
+        lignes: [`$${a}(x - ${r})(x + ${s}) = 0$`, `$x - ${r} = 0$ ou $x + ${s} = 0$`, `$x = ${r}$ ou $x = ${s}$`],
+        pourquoi: `$x + ${s} = 0$ donne $x = -${s}$ : la racine est l'opposé du nombre ajouté à $x$.`,
+        correction: `Les racines sont $${r}$ et $-${s}$.`,
+        demande: `Une racine est $${r}$. Quelle est l'autre ?`, reponse: -s, cible: String(-s),
+        indice: 'Calcule $f$ pour chacune des racines annoncées.', indice2: 'Résous séparément chaque petite équation.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["1TC5"] = "311812";

@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenGroupes.js, js/agregGenArithmetique.js, js/agregGenGeometrie.js, js/agregGenSeries.js, js/agregGenEspaces.js, js/agregGenAnalyse.js, js/agregGenProbas.js, js/agregGenNumerique.js, js/agregGenerators.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL3_NUM(tier) {
     const more = this._L23_more('L3NUM', tier);
@@ -428,10 +428,186 @@ _L3NUM_gsRho() {
 });
 (function () {
 if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
+const U = window.MathsGenUtils;
+const r = String.raw;
+const R = (a, b) => U.randInt(a, b);
+const NZ = (a, b) => U.randNonZero(a, b);
+const pick = (arr) => U.randChoice(arr);
+const mat = (rows) => r`\begin{pmatrix} ${rows.map((l) => l.join(' & ')).join(r` \\ `)} \end{pmatrix}`;
+const sum = (l) => l.reduce((x, y) => x + y, 0);
+const $ = (x) => `$${x}$`;
+const txt = (n, d) => {
+    if (d < 0) { n = -n; d = -d; }
+    const g = U.gcd(n, d);
+    return d / g === 1 ? String(n / g) : `${n / g}/${d / g}`;
+  };
+function ask(id, t, title, skill, statement, answer, distractors, h1, h2, sol, exact, instruction) {
+    const q = U.makeMcq(id, t, title, skill, statement, answer, distractors, h1, h2, sol);
+    if (exact === null) q.keepMcq = true;
+    else if (exact !== undefined) {
+      q.exactAnswer = String(exact);
+      if (instruction) q.exactInstruction = instruction;
+    }
+    return U.applyExactPolicy(q, t);
+  }
+const FRAC = 'Donnez un entier ou une fraction irréductible.';
+const askFrac = (id, t, title, skill, statement, n, d, distractors, h1, h2, sol) =>
+    ask(id, t, title, skill, statement, $(U.frac(n, d)), distractors.map((x) => $(Array.isArray(x) ? U.frac(x[0], x[1]) : x)), h1, h2, sol, txt(n, d), FRAC);
+const DEDICATED = {
+'agreg-22'(t, id) {
+      const fam = {
+        norme() {
+          const A = [0, 1, 2].map(() => [0, 1, 2].map(() => R(-6, 6)));
+          const inf = Math.random() < 0.5;
+          const rows = A.map((l) => sum(l.map(Math.abs)));
+          const cols = [0, 1, 2].map((j) => sum(A.map((l) => Math.abs(l[j]))));
+          const v = Math.max(...(inf ? rows : cols));
+          return ask(id, t, 'Norme subordonnée d\'une matrice', 'Calculer une norme matricielle',
+            r`Soit $A = ${mat(A)}$. Calculez $\|A\|_{${inf ? r`\infty` : '1'}}$, norme subordonnée à la norme $\|\cdot\|_{${inf ? r`\infty` : '1'}}$ de $\mathbb{R}^3$.`,
+            $(v), [$(Math.max(...(inf ? cols : rows))), $(Math.max(...A.flat().map(Math.abs))), $(sum(rows)), $(v + 1)],
+            r`Il s'agit d'un maximum de sommes de valeurs absolues : sur les lignes ou sur les colonnes ?`,
+            inf ? r`$\|A\|_\infty = \max_i\sum_j|a_{ij}|$ : on additionne sur chaque ligne.` : r`$\|A\|_1 = \max_j\sum_i|a_{ij}|$ : on additionne sur chaque colonne.`,
+            r`Les sommes des valeurs absolues sur les ${inf ? 'lignes' : 'colonnes'} sont $${(inf ? rows : cols).join(', ')}$. Le maximum est $${v}$.`, v);
+        },
+        dichotomie() {
+          const a = R(-4, 6), L = R(1, 12), k = R(2, 8);
+          let n = 0;
+          while (L * 10 ** k > 2 ** n) n++;
+          return ask(id, t, 'Nombre d\'étapes d\'une dichotomie', 'Prévoir le coût d\'une méthode itérative',
+            r`Une fonction continue change de signe sur $[${a} ; ${a + L}]$. On applique la méthode de dichotomie. Quel est le plus petit nombre d'étapes $n$ qui garantit un encadrement d'une racine de longueur au plus $10^{-${k}}$ ?`,
+            $(n), [$(n - 1), $(n + 1), $(k), $(2 * n)],
+            r`Que devient la longueur de l'intervalle à chaque étape ?`,
+            r`Après $n$ étapes, la longueur est $\frac{${L}}{2^n}$. Résolvez $2^n \geq ${L === 1 ? '' : r`${L} \times `}10^{${k}}$.`,
+            r`Il faut $\frac{${L}}{2^n} \leq 10^{-${k}}$, soit $n \geq \log_2(${L === 1 ? '' : r`${L} \times `}10^{${k}}) \approx ${U.dec(Math.log2(L * 10 ** k), 2)}$. Le plus petit entier est $n = ${n}$.`, n);
+        },
+        disques() {
+          const A = [0, 1, 2].map((i) => [0, 1, 2].map((j) => (i === j ? R(5, 14) : R(-4, 4))));
+          const lows = A.map((l, i) => l[i] - sum(l.map((x, j) => (i === j ? 0 : Math.abs(x)))));
+          const m = Math.min(...lows);
+          return ask(id, t, 'Localiser un spectre avec les disques', 'Localiser les valeurs propres',
+            r`Soit $A = ${mat(A)}$. Quelle est la meilleure minoration $m$ de la partie réelle des valeurs propres de $A$ que donnent les disques de Gershgorin associés aux **lignes** de $A$ ?`,
+            $(m), [$(Math.max(...lows)), $(Math.min(...A.map((l, i) => l[i]))), $(m - 1), $(m + 2)],
+            r`Le disque numéro $i$ a pour centre le coefficient diagonal $a_{ii}$.`,
+            r`Le rayon du disque $i$ est $\sum_{j \neq i}|a_{ij}|$ ; cherchez le point le plus à gauche des trois disques.`,
+            r`Toute valeur propre est dans l'un des disques. Le point le plus à gauche du disque $i$ est $a_{ii} - \sum_{j \neq i}|a_{ij}|$, ce qui donne $${lows.join(', ')}$. Le minimum est $m = ${m}$.${m > 0 ? r` En particulier, $A$ est inversible.` : ''}`, m);
+        },
+        pivot() {
+          const L = [[1, 0, 0], [NZ(-3, 3), 1, 0], [R(-3, 3), NZ(-3, 3), 1]];
+          const V = [[NZ(-3, 4), R(-4, 4), R(-4, 4)], [0, NZ(-4, 4), R(-4, 4)], [0, 0, NZ(-6, 6)]];
+          const A = L.map((l) => [0, 1, 2].map((j) => sum(l.map((x, k) => x * V[k][j]))));
+          const u = V[2][2];
+          const l2 = [0, 1, 2].map((j) => A[1][j] - L[1][0] * A[0][j]), l3 = [0, 1, 2].map((j) => A[2][j] - L[2][0] * A[0][j]);
+          return ask(id, t, 'Dernier pivot d\'une factorisation LU', 'Factoriser une matrice',
+            r`Soit $A = ${mat(A)} = LU$, avec $L$ triangulaire inférieure à diagonale unité et $U$ triangulaire supérieure. Calculez $u_{33}$.`,
+            $(u), [$(A[2][2]), $(-u), $(u + 2), $(l3[2])],
+            r`Appliquez l'élimination de Gauss sans échange de lignes.`,
+            r`On peut aussi remarquer que $u_{33}$ est le quotient de $\det A$ par le mineur principal d'ordre $2$.`,
+            r`On retranche à la ligne $2$ la ligne $1$ multipliée par $${L[1][0]}$, et à la ligne $3$ la ligne $1$ multipliée par $${L[2][0]}$ : on obtient $(${l2.join(' ; ')})$ et $(${l3.join(' ; ')})$. On retranche enfin à la troisième la deuxième multipliée par $${L[2][1]}$ : il reste $(0 ; 0 ; ${u})$, donc $u_{33} = ${u}$.`, u);
+        },
+        cond() {
+          let a, b, c, d, D;
+          do { a = R(-6, 6); b = R(-6, 6); c = R(-6, 6); d = R(-6, 6); D = a * d - b * c; } while (D === 0 || Math.abs(D) > 12 || !a || !d || (!b && !c));
+          const na = Math.max(Math.abs(a) + Math.abs(b), Math.abs(c) + Math.abs(d));
+          const ni = Math.max(Math.abs(d) + Math.abs(b), Math.abs(c) + Math.abs(a));
+          const AD = Math.abs(D);
+          return askFrac(id, t, 'Conditionnement pour la norme infinie', 'Mesurer la sensibilité d\'un système linéaire',
+            r`Soit $A = ${mat([[a, b], [c, d]])}$. Calculez son conditionnement $\operatorname{cond}_\infty(A) = \|A\|_\infty\|A^{-1}\|_\infty$.`,
+            na * ni, AD, [[na * ni, 1], [na, 1], [na * na, AD], [ni, AD]],
+            r`Il faut l'inverse de $A$ : quel est son déterminant ?`,
+            r`$\det A = ${D}$ et $\|M\|_\infty$ est la plus grande somme de valeurs absolues sur une ligne.`,
+            r`$\|A\|_\infty = ${na}$. $A^{-1} = ${D === 1 ? '' : D === -1 ? '-' : U.frac(1, D)}${mat([[d, -b], [-c, a]])}$, donc $\|A^{-1}\|_\infty = ${U.frac(ni, AD)}$. Le conditionnement est $${na} \times ${U.frac(ni, AD)} = ${U.frac(na * ni, AD)}$.`);
+        },
+        interpolation() {
+          const X = pick([[0, 1, 2], [-1, 0, 1], [0, 1, 3], [-1, 0, 2], [0, 2, 3]]);
+          const Y = [0, 1, 2].map(() => R(-6, 9));
+          let x = R(-3, 6);
+          while (X.includes(x)) x = R(-3, 6);
+          const d1 = [Y[1] - Y[0], X[1] - X[0]], d2 = [Y[2] - Y[1], X[2] - X[1]];
+          const nn = d2[0] * d1[1] - d1[0] * d2[1], dd = d1[1] * d2[1] * (X[2] - X[0]);
+          const D = d1[1] * dd;
+          const N = Y[0] * D + d1[0] * dd * (x - X[0]) + nn * d1[1] * (x - X[0]) * (x - X[1]);
+          return askFrac(id, t, 'Extrapoler avec trois mesures', 'Interpoler une fonction',
+            r`On a mesuré $f(${X[0]}) = ${Y[0]}$, $f(${X[1]}) = ${Y[1]}$ et $f(${X[2]}) = ${Y[2]}$. Soit $P$ le polynôme de degré au plus $2$ qui interpole ces valeurs. Calculez $P(${x})$.`,
+            N, D, [[N + D, D], [N - 2 * D, D], [Y[0] * d1[1] + d1[0] * (x - X[0]), d1[1]], [-N, D]],
+            r`Écrivez $P$ dans la base de Newton : $P = \alpha + \beta(X ${U.formatSign(-X[0])}) + \gamma(X ${U.formatSign(-X[0])})(X ${U.formatSign(-X[1])})$.`.replace(/\(X \+ 0\)/g, ' X'),
+            r`$\alpha = ${Y[0]}$ et $\beta = ${U.frac(...d1)}$. La troisième mesure donne $\gamma$.`,
+            r`Avec les différences divisées : $\alpha = ${Y[0]}$, $\beta = ${U.frac(...d1)}$ et $\gamma = ${U.frac(nn, dd)}$. Donc $P(${x}) = ${Y[0]} + ${U.paren(U.frac(...d1))} \times ${U.paren(x - X[0])} + ${U.paren(U.frac(nn, dd))} \times ${U.paren(x - X[0])} \times ${U.paren(x - X[1])} = ${U.frac(N, D)}$.`);
+        },
+        puissanceInverse() {
+          let L, m, d;
+          do {
+            L = U.pickDistinct([-9, -7, -6, -4, -3, -1, 1, 2, 4, 5, 7, 8, 10, 12], 3).sort((x, y) => x - y);
+            m = R(-8, 11);
+            d = L.map((l) => Math.abs(l - m)).sort((x, y) => x - y);
+          } while (d[0] === 0 || d[0] === d[1]);
+          const near = L.find((l) => Math.abs(l - m) === d[0]);
+          return askFrac(id, t, 'Facteur de convergence de la puissance inverse', 'Approcher une valeur propre',
+            r`Une matrice symétrique réelle $A$ de taille $3$ a pour valeurs propres $${L.join(', ')}$. On itère $x_{n+1} = \frac{(A - \mu I_3)^{-1}x_n}{\|(A - \mu I_3)^{-1}x_n\|}$ avec $\mu = ${m}$ et un vecteur $x_0$ ayant une composante non nulle sur chaque direction propre. Par quel facteur l'écart entre la droite $\mathbb{R}x_n$ et la droite propre limite est-il asymptotiquement multiplié à chaque étape ?`,
+            d[0], d[1], [[d[0], d[2]], [d[1], d[2]], [1, d[0] * d[1] + 1], [d[0] + d[1], d[0] + d[1] + d[2]]],
+            r`Quelles sont les valeurs propres de $(A - \mu I_3)^{-1}$ ?`,
+            r`C'est la méthode de la puissance pour $(A - \mu I_3)^{-1}$ : le facteur est le quotient des deux plus grandes valeurs propres en module.`,
+            r`Les valeurs propres de $(A - \mu I_3)^{-1}$ sont les $\frac{1}{\lambda - \mu}$. Les distances de $\mu = ${m}$ aux valeurs propres sont, dans l'ordre, $${d.join(', ')}$. La droite limite est celle de $\lambda = ${near}$, la plus proche de $\mu$, et le facteur est $\frac{1/${d[1]}}{1/${d[0]}} = ${U.frac(d[0], d[1])}$.`);
+        },
+        gaussSeidel() {
+          let a, b, N, D;
+          do {
+            a = [R(3, 9), R(5, 12), R(3, 9)];
+            b = [NZ(-3, 3), NZ(-3, 3), NZ(-3, 3), NZ(-3, 3)];
+            D = a[0] * a[1] * a[2];
+            N = b[0] * b[1] * a[2] + b[2] * b[3] * a[0];
+          } while (N === 0 || Math.abs(N) >= D);
+          const s = [[a[0], b[0], 0], [b[1], a[1], b[2]], [0, b[3], a[2]]];
+          return askFrac(id, t, 'Gauss-Seidel pour une matrice tridiagonale', 'Étudier une méthode itérative',
+            r`Quel est le rayon spectral de la matrice d'itération de la méthode de Gauss-Seidel pour $A = ${mat(s)}$ ?`,
+            Math.abs(N), D, [[Math.abs(N) + 1, D], [Math.abs(b[0] * b[1]), a[0] * a[1]], [Math.abs(b[2] * b[3]), a[1] * a[2]], [Math.abs(N), 2 * D]],
+            r`La matrice est tridiagonale : comparez avec la méthode de Jacobi.`,
+            r`$\rho(\mathcal{L}_1) = \rho(J)^2$, et le polynôme caractéristique de $J$ est $X^3 - \Big(\frac{a_{12}a_{21}}{a_{11}a_{22}} + \frac{a_{23}a_{32}}{a_{22}a_{33}}\Big)X$.`,
+            r`Le polynôme caractéristique de la matrice de Jacobi est $X(X^2 - s)$, avec $s = \frac{a_{12}a_{21}}{a_{11}a_{22}} + \frac{a_{23}a_{32}}{a_{22}a_{33}} = ${U.frac(b[0] * b[1], a[0] * a[1])} + ${U.paren(U.frac(b[2] * b[3], a[1] * a[2]))} = ${U.frac(N, D)}$. Comme $A$ est tridiagonale, les valeurs propres non nulles de Gauss-Seidel sont les carrés de celles de Jacobi : $\rho = |s| = ${U.frac(Math.abs(N), D)}$.`);
+        },
+        richardson() {
+          const b = R(1, 6), a = R(b + 1, b + 9);
+          return askFrac(id, t, 'Meilleur facteur de contraction', 'Étudier une méthode itérative',
+            r`Pour résoudre $Ax = c$ avec $A = ${mat([[a, b, b], [b, a, b], [b, b, a]])}$, on itère $x_{n+1} = x_n - \alpha(Ax_n - c)$, avec $\alpha > 0$. Quelle est la plus petite valeur possible du rayon spectral de $I_3 - \alpha A$ quand $\alpha$ varie ?`,
+            3 * b, 2 * a + b, [[2, 2 * a + b], [a - b, a + 2 * b], [3 * b, a + 2 * b], [b, a]],
+            r`Déterminez les valeurs propres de $A = ${a - b}I_3 + ${b === 1 ? '' : b}J$, où $J$ est la matrice dont tous les coefficients valent $1$.`,
+            r`Les valeurs propres de $A$ sont $${a - b}$ et $${a + 2 * b}$. Minimisez $\max(|1 - ${a - b === 1 ? '' : a - b}\alpha|, |1 - ${a + 2 * b}\alpha|)$.`,
+            r`Les valeurs propres de $A$ sont $\lambda = ${a - b}$ (double) et $\Lambda = ${a + 2 * b}$. Le maximum de $|1 - \alpha\lambda|$ et $|1 - \alpha\Lambda|$ est minimal quand $1 - \alpha\lambda = \alpha\Lambda - 1$, soit $\alpha = \frac{2}{\lambda + \Lambda} = ${U.frac(2, 2 * a + b)}$. Il vaut alors $\frac{\Lambda - \lambda}{\Lambda + \lambda} = ${U.frac(3 * b, 2 * a + b)}$.`);
+        },
+        acceleration() {
+          const m = R(1, 3), s = R(-6, 4), g = s + R(2, 8);
+          const f = U.polyX([m, -m * (g + s), m * g * s]);
+          return askFrac(id, t, 'Régler une itération pour la rendre quadratique', 'Résoudre une équation numérique',
+            r`Soit $f(x) = ${f}$ et $x_*$ sa **plus grande** racine. Pour quelle valeur de $\lambda$ l'itération $x_{n+1} = x_n - \lambda f(x_n)$ converge-t-elle au moins quadratiquement vers $x_*$, si $x_0$ est assez proche de $x_*$ ?`,
+            1, m * (g - s), [[-1, m * (g - s)], [1, m * (g - s) + 1], [2, m * (g - s)], [1, 2 * m * (g - s)]],
+            r`Posez $g(x) = x - \lambda f(x)$. Quelle condition sur $g'(x_*)$ donne une convergence quadratique ?`,
+            r`Il faut $1 - \lambda f'(x_*) = 0$. Ici $x_* = ${g}$.`,
+            r`Les racines de $f$ sont $${s}$ et $x_* = ${g}$. La convergence est au moins quadratique si $g'(x_*) = 1 - \lambda f'(x_*) = 0$. Or $f'(x_*) = ${m === 1 ? '' : r`${m} \times `}(${g} - ${U.paren(s)}) = ${m * (g - s)}$, donc $\lambda = ${U.frac(1, m * (g - s))}$. La méthode de Newton fait ce réglage automatiquement, à chaque étape.`);
+        }
+      };
+      const byTier = {
+        1: ['norme', 'dichotomie', 'disques'],
+        2: ['pivot', 'cond', 'interpolation'],
+        3: ['puissanceInverse', 'gaussSeidel', 'interpolation'],
+        4: ['richardson', 'acceleration', 'gaussSeidel']
+      };
+      return fam[pick(byTier[t])]();
+    }
+};
+const api = { AGREG_DEDICATED: Object.assign({}, window.MathsGenerators.AGREG_DEDICATED, DEDICATED) };
+Object.assign(window.MathsGenerators, api);
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
 const pick = (arr) => window.MathsGenUtils.randChoice(arr);
 const SOURCES = {
 'agreg-22': ['L3-NUM']
 };
+const EXTERNE = new Set([
+    'Valeur d\'un polynôme cyclotomique', 'Nombre de facteurs irréductibles sur les rationnels', 'Nombre premier du critère d\'Eisenstein', 'Calcul d\'un résultant',
+    'Composantes connexes d\'une partie de la droite', 'Convolution de deux fonctions en escalier', 'Exposants de convergence dans Lᵖ',
+    'Localiser un spectre avec les disques', 'Conditionnement pour la norme infinie', 'Dernier pivot d\'une factorisation LU',
+    'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale'
+  ]);
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
 const DEDICATED_SHARE = 0.7;
 const api = {
@@ -450,6 +626,7 @@ const api = {
         q = null;
       }
       if (!q || !q.statement) return null;
+      if (EXTERNE.has(q.title)) q.statement = `(Programme de l'externe.) ${q.statement}`;
       q.chapterId = chapterId;
       q.tier = t;
       q.id = `${chapterId}-${useDed ? 'ded' : 'lic'}-gen-${Date.now()}-${Math.floor(Math.random() * 10000)}`;

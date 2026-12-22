@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate5G1(tier = 1, mastery = 0) {
     return this._h5_run('5G1', tier, mastery);
@@ -332,4 +332,25 @@ _h5_gen5G1(t, fam) {
     });
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_5G1() {
+      const a = rnd(2, 9), b = rnd(2, 9, [a]);
+      return {
+        type: 'relations', sujet: 'distance sur une droite graduée', intro: `Sur une droite graduée, $A$ a pour abscisse $-${a}$ et $B$ a pour abscisse $${b}$. ${nom()} calcule la distance $AB$.`, fausse: 2, v: { AB: a + b },
+        lignes: [`$AB = ${b} - (-${a})$`, b > a ? `$AB = ${b} - ${a}$` : `$AB = ${a} - ${b}$`, `$AB = ${Math.abs(b - a)}$`],
+        pourquoi: `Soustraire $-${a}$ revient à ajouter $${a}$. Et zéro est entre $A$ et $B$ : les deux distances à zéro s'ajoutent.`,
+        correction: `$AB = ${b} + ${a} = ${a + b}$.`,
+        demande: 'Quelle est la distance $AB$ ?', reponse: a + b, cible: 'AB',
+        indice: 'Trace la droite graduée et compte les unités de $A$ à $B$.', indice2: 'De quel côté de zéro se trouve chaque point ?'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["5G1"] = "4b2ba2";

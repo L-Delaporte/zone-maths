@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 renderTrigFigure(opts = {}) {
     const gf = (typeof window !== 'undefined' && window.GeometryFigures) || (typeof GeometryFigures !== 'undefined' ? GeometryFigures : null);
@@ -428,4 +428,29 @@ _h3b_legacyG2(tier = 1, mastery = 0) {
     }
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const dec = (x) => G.formatDecimal(x);
+const txt = (x) => G.formatDecimal(x, { text: true });
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_G2() {
+      const B = rnd(25, 65, [45]), BC = rnd(6, 15), r1 = (x) => Math.round(x * 10) / 10;
+      const AB = BC * Math.cos(B * Math.PI / 180), AC = BC * Math.sin(B * Math.PI / 180);
+      const v = { AB, AC, BC, ABC: B };
+      return {
+        type: 'relations', sujet: 'choisir cosinus ou sinus', intro: `Le triangle $ABC$ est rectangle en $A$, avec $BC = ${BC}$ cm et $\\widehat{ABC} = ${B}^\\circ$. ${nom()} calcule $AC$, arrondi au dixième.`, fausse: 1, v,
+        lignes: [`$\\cos(\\widehat{ABC}) = \\dfrac{AC}{BC}$`, `$\\cos(${B}^\\circ) = ${fr('AC', BC)}$`, `$AC = ${BC} \\times \\cos(${B}^\\circ) \\approx ${dec(r1(AB))}$`],
+        pourquoi: '$[AC]$ est le côté **opposé** à l\'angle $\\widehat{ABC}$ : le rapport « opposé sur hypoténuse » est le sinus.',
+        correction: `$\\sin(${B}^\\circ) = ${fr('AC', BC)}$, donc $AC = ${BC} \\times \\sin(${B}^\\circ) \\approx ${dec(r1(AC))}$ cm.`,
+        demande: 'Combien mesure $AC$, en centimètres ?\n\n*Arrondir au dixième.*', reponse: txt(r1(AC)), cible: 'AC', arrondi: 0.05,
+        indice: 'Sur une figure, repère l\'hypoténuse, le côté adjacent et le côté opposé à l\'angle donné.', indice2: 'Le cosinus utilise le côté adjacent, le sinus utilise le côté opposé.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["G2"] = "16bca6";

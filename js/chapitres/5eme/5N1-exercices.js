@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate5N1(tier = 1, mastery = 0) {
     return this._h5_run('5N1', tier, mastery);
@@ -671,4 +671,40 @@ _h5_gen5N1(t, fam) {
     }, `$${texK}$`, forms.filter((f, i) => i !== k).map(f => `$${f(a, b, c, d)[0]}$`));
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+const calculDe = () => `Voici le calcul ${de(nom())}.`;
+const NOMBRE = 'Quel est le résultat juste ?';
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_5N1() {
+      const a = rnd(3, 12), b = rnd(2, 9), c = rnd(3, 9);
+      if (Math.random() < 0.5) {
+        const d = rnd(2, 9);
+        return {
+          type: 'calcul', sujet: 'priorités opératoires', intro: calculDe(), fausse: 2,
+          lignes: [`$${a} + ${b} \\times ${c} - ${d}$`, `$= ${a + b} \\times ${c} - ${d}$`, `$= ${(a + b) * c} - ${d}$`, `$= ${(a + b) * c - d}$`],
+          pourquoi: 'La multiplication est prioritaire : on ne peut pas commencer par l\'addition.',
+          correction: `$${a} + ${b} \\times ${c} - ${d} = ${a} + ${b * c} - ${d} = ${a + b * c - d}$.`,
+          demande: NOMBRE, reponse: a + b * c - d,
+          indice: 'Quelle opération doit-on faire en premier ?', indice2: 'Souligne la multiplication avant tout autre calcul.'
+        };
+      }
+      const s = a + b + c + rnd(2, 12);
+      return {
+        type: 'calcul', sujet: 'calculer de gauche à droite', intro: calculDe(), fausse: 3,
+        lignes: [`$${s} - ${b} + 2 \\times ${c}$`, `$= ${s} - ${b} + ${2 * c}$`, `$= ${s} - ${b + 2 * c}$`, `$= ${s - b - 2 * c}$`],
+        pourquoi: `Entre additions et soustractions, on calcule de gauche à droite : ici on enlève $${b}$, puis on **ajoute** $${2 * c}$.`,
+        correction: `$${s} - ${b} + ${2 * c} = ${s - b} + ${2 * c} = ${s - b + 2 * c}$.`,
+        demande: NOMBRE, reponse: s - b + 2 * c,
+        indice: 'Que fait-on vraiment du dernier nombre : l\'ajouter ou l\'enlever ?', indice2: 'Sans parenthèses, additions et soustractions se font dans l\'ordre de lecture.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["5N1"] = "4b2ba2";

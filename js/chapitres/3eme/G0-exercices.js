@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 getPythagoreanTriple(allowDecimals = true) {
     const primitiveTriples = [
@@ -628,4 +628,25 @@ _h3b_triples(maxC = 60, half = true) {
     return out;
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const pick = (list) => G.randChoice(list);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_G0() {
+      const [a, b, c] = pick([[6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [7, 24, 25]]);
+      return {
+        type: 'relations', sujet: 'différence de carrés', intro: `Le triangle $ABC$ est rectangle en $A$, avec $BC = ${c}$ cm et $AB = ${a}$ cm. ${nom()} calcule $AC$.`, fausse: 3, v: { BC: c, AB: a, AC: b },
+        lignes: ['$BC^2 = AB^2 + AC^2$', `$AC^2 = ${c}^2 - ${a}^2$`, `$AC^2 = ${c - a}^2$`, `$AC = ${c - a}$`],
+        pourquoi: `On calcule chaque carré avant de soustraire : $${c}^2 - ${a}^2$ n'est pas $(${c} - ${a})^2$.`,
+        correction: `$AC^2 = ${c * c} - ${a * a} = ${b * b}$, donc $AC = ${b}$ cm.`,
+        demande: 'Combien mesure $AC$, en centimètres ?', reponse: b, cible: 'AC',
+        indice: 'Remplace chaque carré par sa valeur.', indice2: 'Les puissances sont prioritaires sur la soustraction.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["G0"] = "16bca6";

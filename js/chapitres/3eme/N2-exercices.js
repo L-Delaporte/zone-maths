@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generateN2(tier = 1, mastery = 0) {
     return this._h3a_run('N2', tier, mastery, {
@@ -582,4 +582,68 @@ _h3a_origN2(tier = 1, mastery = 0) {
     }
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+const calculDe = () => `Voici le calcul ${de(nom())}.`;
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_N2() {
+      const a = rnd(2, 9), k = rnd(1, 3), c = rnd(2, 5);
+      const T = k === 1 ? 'x' : `${k}x`;
+      const juste = [k * k, 2 * k * a + c, a * a], faux = [k * k, c, a * a];
+      return {
+        type: 'calcul', sujet: 'carré d\'une somme', intro: calculDe(), fausse: 2,
+        lignes: [`$(${T} + ${a})^2 + ${c}x$`, `$= ${G.formatPoly(k * k, 0, a * a)} + ${c}x$`, `$= ${G.formatPoly(faux)}$`],
+        pourquoi: `Il manque le double produit : $(${T} + ${a})^2 = (${T} + ${a})(${T} + ${a})$ contient deux fois $${T} \\times ${a}$.`,
+        correction: `$(${T} + ${a})^2 = ${G.formatPoly(k * k, 2 * k * a, a * a)}$, donc l'expression est égale à $${G.formatPoly(juste)}$.`,
+        demande: 'Quelle est l\'expression juste, développée et réduite ?', reponse: G.formatPoly(juste), plus: { answerType: 'developpement', placeholder: 'Par exemple x^2 + 5x + 4' },
+        indice: 'Teste les lignes avec $x = 1$.', indice2: 'Écris le carré comme un produit de deux parenthèses et compte les quatre produits.'
+      };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const R = (v) => Math.round(v * 100) / 100;
+const INK = 'var(--text-main, #0f172a)';
+const SOFT = 'var(--text-muted, #64748b)';
+const BLUE = 'var(--primary, #2563eb)';
+const RED = 'var(--danger, #dc2626)';
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="width:100%; max-width:${w}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R(x)}" y="${R(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R(x1)}" y1="${R(y1)}" x2="${R(x2)}" y2="${R(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const rect = (x, y, w, h, fill = 'none', o = {}) => `<rect x="${R(x)}" y="${R(y)}" width="${R(w)}" height="${R(h)}" fill="${fill}" fill-opacity="${o.f || 0.18}" stroke="${o.c || INK}" stroke-width="${o.w || 1.6}"/>`;
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const un = { personnes: 'une personne', messages: 'un message', pièces: 'une pièce' };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+schema_N2(tier) {
+      if (tier > 3) return null;
+      const a = rnd(2, 9), b = tier === 3 ? a : rnd(2, 9, [a]);
+      const body = (vals) => rect(50, 34, 120, 90, BLUE) + rect(170, 34, 80, 90, RED) + rect(50, 124, 120, 60, RED) + rect(170, 124, 80, 60, SOFT)
+        + T(110, 26, 'x') + T(210, 26, String(a)) + T(36, 84, 'x') + T(36, 159, String(b)) + T(110, 84, vals[0]) + T(210, 84, vals[1]) + T(110, 159, vals[2]) + T(210, 159, vals[3]);
+      const label = `Rectangle de côtés x + ${a} et x + ${b}, partagé en quatre rectangles.`;
+      if (tier === 1) {
+        const i = rnd(1, 3), v = ['x²', `${a}x`, `${b}x`, String(a * b)], ans = v[i], shown = v.map((e, j) => (j === i ? '?' : e));
+        return exo({
+          title: 'Aire manquante dans un produit de sommes', skill: 'Relier double distributivité et aires',
+          statement: `${svg(280, 200, `${label} Aires : ${shown.join(' ; ')}.`, body(shown))}Le grand rectangle a pour aire $(x + ${a})(x + ${b})$. Quelle est l'aire marquée d'un point d'interrogation ?`, answer: ans, answerType: i === 3 ? undefined : 'developpement', placeholder: i === 3 ? 'Un nombre' : 'Par exemple 5x',
+          hint1: 'Lis les deux côtés de ce petit rectangle.', hint2: 'L\'aire est le produit de la longueur indiquée en haut par celle indiquée à gauche.',
+          solution: `Ce rectangle a pour côtés $${i === 2 ? 'x' : a}$ et $${i === 1 ? 'x' : b}$ : son aire est $${ans}$.\n\nEn ajoutant les quatre aires : $(x + ${a})(x + ${b}) = x^2 + ${a}x + ${b}x + ${a * b} = x^2 + ${a + b}x + ${a * b}$.`
+        });
+      }
+      return exo({
+        title: tier === 3 ? 'Le carré d\'une somme sur une figure' : 'Développer deux parenthèses avec une figure', skill: 'Relier double distributivité et aires', answerType: 'developpement', placeholder: 'Par exemple x^2 + 5x + 6',
+        statement: `${svg(280, 200, label, body(['', '', '', '']))}${tier === 3 ? `Ce carré a pour côté $x + ${a}$, donc pour aire $(x + ${a})^2$.` : `Ce rectangle a pour aire $(x + ${a})(x + ${b})$.`} Écrire cette aire sous forme développée et réduite.`, answer: `x^2 + ${a + b}x + ${a * b}`,
+        hint1: 'Calcule l\'aire de chacune des quatre parties.', hint2: 'Deux des quatre parties ont une aire de la forme « nombre fois $x$ » : on peut les réunir.',
+        solution: `Les quatre aires sont $x^2$, $${a}x$, $${b}x$ et $${a * b}$.\n\nLeur somme est $x^2 + ${a + b}x + ${a * b}$.${tier === 3 ? ` Les deux rectangles de même aire $${a}x$ donnent le **double produit** $2 \\times ${a} \\times x$.` : ''}`
+      });
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["N2"] = "16bca6";

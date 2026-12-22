@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenGroupes.js, js/agregGenArithmetique.js, js/agregGenGeometrie.js, js/agregGenSeries.js, js/agregGenEspaces.js, js/agregGenAnalyse.js, js/agregGenProbas.js, js/agregGenNumerique.js, js/agregGenerators.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL3_GRP1(tier) {
     const more = this._L23_more('L3GRP1', tier);
@@ -422,10 +422,215 @@ _L3GRP2_sylElts() {
 });
 (function () {
 if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
+const U = window.MathsGenUtils;
+const r = String.raw;
+const R = (a, b) => U.randInt(a, b);
+const pick = (arr) => U.randChoice(arr);
+const sum = (l) => l.reduce((x, y) => x + y, 0);
+const prod = (l) => l.reduce((x, y) => x * y, 1);
+const divisors = (n) => Array.from({ length: n }, (_, i) => i + 1).filter((d) => n % d === 0);
+const phi = (n) => Array.from({ length: n }, (_, i) => i + 1).filter((k) => U.gcd(k, n) === 1).length;
+const fact = (n) => (n < 2 ? 1 : n * fact(n - 1));
+function ask(id, t, title, skill, statement, answer, distractors, h1, h2, sol, exact, instruction) {
+    const q = U.makeMcq(id, t, title, skill, statement, answer, distractors, h1, h2, sol);
+    if (exact === null) q.keepMcq = true;
+    else if (exact !== undefined) {
+      q.exactAnswer = String(exact);
+      if (instruction || /\bprès/.test(statement)) q.exactInstruction = instruction || 'Saisir un nombre entier.';
+    }
+    return U.applyExactPolicy(q, t);
+  }
+function cyclesOf(img) {
+    const seen = new Set(), out = [];
+    for (let i = 1; i < img.length; i++) {
+      if (seen.has(i)) continue;
+      const c = [];
+      for (let j = i; !seen.has(j); j = img[j]) { seen.add(j); c.push(j); }
+      out.push(c);
+    }
+    return out;
+  }
+const cycTex = (cs) => cs.filter((c) => c.length > 1).map((c) => `(${c.join(r`\;`)})`).join('') || r`\mathrm{id}`;
+const lcmAll = (l) => l.reduce((x, y) => U.lcm(x, y), 1);
+const partitions = (n, max) => (n === 0 ? [[]] : Array.from({ length: Math.min(n, max || n) }, (_, i) => i + 1)
+    .flatMap((k) => partitions(n - k, k).map((p) => [k, ...p])));
+const DEDICATED = {
+'agreg-03'(t, id) {
+      const randCycle = (n, len) => U.pickDistinct(Array.from({ length: n }, (_, i) => i + 1), len);
+      const randPerm = (n) => { let p; do p = [0, ...U.shuffleArray(Array.from({ length: n }, (_, i) => i + 1))]; while (p.every((x, i) => x === i)); return p; };
+      const ofType = (type) => {
+        const pts = U.shuffleArray(Array.from({ length: sum(type) }, (_, i) => i + 1));
+        const cs = [];
+        type.forEach((l) => cs.push(pts.splice(0, l)));
+        return cs;
+      };
+      const centralizer = (type) => prod([...new Set(type)].map((k) => { const m = type.filter((x) => x === k).length; return k ** m * fact(m); }));
+      const centTex = (type) => [...new Set(type)].map((k) => { const m = type.filter((x) => x === k).length; return `(${k}^{${m}} \\times ${m}!)`; }).join(r` \times `);
+      const NECK = [[3, 5], [3, 6], [4, 5], [5, 5], [3, 4], [4, 4], [5, 4], [6, 4], [7, 4], [3, 3], [4, 3], [5, 3], [6, 3], [7, 3], [8, 3], [9, 3], [4, 2], [5, 2], [6, 2], [7, 2], [8, 2], [9, 2], [10, 2], [11, 2], [12, 2]];
+      const fam = {
+        ordre() {
+          const n = R(6, 9);
+          let cs;
+          if (t === 1) {
+            const l1 = R(2, 5), l2 = R(2, Math.min(5, n - l1));
+            const pts = randCycle(n, l1 + l2);
+            cs = [pts.slice(0, l1), pts.slice(l1)];
+          } else cs = [randCycle(n, R(3, 5)), randCycle(n, R(2, 5))];
+          const img = Array.from({ length: n + 1 }, (_, i) => i);
+          for (let i = 1; i <= n; i++) {
+            let x = i;
+            [...cs].reverse().forEach((c) => { const k = c.indexOf(x); if (k >= 0) x = c[(k + 1) % c.length]; });
+            img[i] = x;
+          }
+          const dec = cyclesOf(img), ls = dec.map((c) => c.length), o = lcmAll(ls);
+          return ask(id, t, 'Ordre d\'un produit de cycles', 'Décomposer une permutation',
+            r`Quel est l'ordre de $\sigma = ${cycTex(cs)}$ dans $\mathfrak{S}_{${n}}$ ? (On compose de droite à gauche.)`,
+            `$${o}$`, [`$${cs[0].length * cs[1].length}$`, `$${U.lcm(cs[0].length, cs[1].length)}$`, `$${cs[0].length + cs[1].length}$`, `$${2 * o}$`, `$${o + 1}$`],
+            t === 1 ? r`Les supports sont-ils disjoints ?` : r`Vérifiez d'abord si les supports sont disjoints ; sinon, calculez les images une à une.`,
+            r`Une fois $\sigma$ écrite en cycles à supports disjoints, son ordre est le ppcm des longueurs.`,
+            o === 1 ? r`On vérifie que $\sigma = \mathrm{id}$, d'ordre $1$.`
+              : r`La décomposition de $\sigma$ en cycles à supports disjoints est $${cycTex(dec)}$. Les longueurs sont $${ls.filter((l) => l > 1).join(', ')}$, de ppcm $${o}$ : c'est l'ordre de $\sigma$.`, o);
+        },
+        puissance() {
+          const n = R(7, 9), img = randPerm(n), N = R(50, 2030);
+          const dec = cyclesOf(img), big = dec.reduce((x, y) => (y.length > x.length ? y : x));
+          const a = pick(big), l = big.length, res = N % l, i = big.indexOf(a), v = big[(i + res) % l];
+          return ask(id, t, 'Image par une puissance de permutation', 'Décomposer une permutation',
+            r`Soit $\sigma \in \mathfrak{S}_{${n}}$ la permutation dont les images successives $\sigma(1), \dots, \sigma(${n})$ sont $${img.slice(1).join(' ; ')}$. Calculez $\sigma^{${N}}(${a})$.`,
+            `$${v}$`, big.filter((x) => x !== v).map((x) => `$${x}$`).concat(dec.flat().filter((x) => x !== v).map((x) => `$${x}$`)).slice(0, 4),
+            r`Quelle est l'orbite de $${a}$ sous l'action de $\langle \sigma \rangle$ ?`,
+            r`$${a}$ appartient à un cycle de longueur $${l}$ : réduisez l'exposant modulo $${l}$.`,
+            r`Le cycle de $\sigma$ contenant $${a}$ est $${cycTex([big])}$, de longueur $${l}$. Or $${N} = ${l} \times ${(N - res) / l} + ${res}$, donc $\sigma^{${N}}(${a}) = \sigma^{${res}}(${a}) = ${v}$.`, v);
+        },
+        transpositions() {
+          const n = R(6, 7), img = randPerm(n), dec = cyclesOf(img), v = n - dec.length;
+          return ask(id, t, 'Nombre minimal de transpositions', 'Utiliser les générateurs du groupe symétrique',
+            r`Soit $\sigma \in \mathfrak{S}_{${n}}$ la permutation dont les images successives $\sigma(1), \dots, \sigma(${n})$ sont $${img.slice(1).join(' ; ')}$. Quel est le plus petit nombre de transpositions dont $\sigma$ est le produit ?`,
+            `$${v}$`, [`$${v + 1}$`, `$${dec.length}$`, `$${v + 2}$`, `$${n - 1}$`, `$${n}$`],
+            r`Décomposez $\sigma$ en cycles à supports disjoints, sans oublier les points fixes.`,
+            r`Multiplier par une transposition change le nombre d'orbites de $\pm 1$ exactement.`,
+            r`$\sigma = ${cycTex(dec)}$ a $${dec.length}$ orbite${dec.length > 1 ? 's, points fixes compris' : ''}. L'identité en a $${n}$, et chaque multiplication par une transposition modifie ce nombre de $1$ : il faut au moins $${n} - ${dec.length} = ${v}$ transpositions. Ce nombre suffit, car un cycle de longueur $k$ est un produit de $k - 1$ transpositions.`, v);
+        },
+        morphismes() {
+          const a = R(4, 30), b = R(4, 30);
+          if (t >= 2 && Math.random() < 0.5) {
+            const c = R(2, 12), v = U.gcd(a, b) * U.gcd(c, b);
+            return ask(id, t, 'Morphismes entre groupes cycliques', 'Utiliser une partie génératrice',
+              r`Combien y a-t-il de morphismes de groupes de $\mathbb{Z}/${a}\mathbb{Z} \times \mathbb{Z}/${c}\mathbb{Z}$ dans $\mathbb{Z}/${b}\mathbb{Z}$ ?`,
+              `$${v}$`, [`$${U.gcd(a * c, b)}$`, `$${U.gcd(a, b) + U.gcd(c, b)}$`, `$${b}$`, `$${v + 1}$`],
+              r`Un morphisme est déterminé par les images de $(\bar 1, \bar 0)$ et de $(\bar 0, \bar 1)$.`,
+              r`L'image de $(\bar 1, \bar 0)$ doit être un élément $x$ tel que $${a}x = 0$ dans $\mathbb{Z}/${b}\mathbb{Z}$.`,
+              r`On choisit $x$ et $y$ dans $\mathbb{Z}/${b}\mathbb{Z}$ tels que $${a}x = 0$ et $${c}y = 0$ ; ce groupe étant abélien, tout tel couple convient. Le nombre de choix est $\operatorname{pgcd}(${a}, ${b}) = ${U.gcd(a, b)}$ pour $x$ et $\operatorname{pgcd}(${c}, ${b}) = ${U.gcd(c, b)}$ pour $y$. Le nombre de morphismes est donc $${U.gcd(a, b)} \times ${U.gcd(c, b)} = ${v}$.`, v);
+          }
+          const v = U.gcd(a, b);
+          return ask(id, t, 'Morphismes entre groupes cycliques', 'Utiliser une partie génératrice',
+            r`Combien y a-t-il de morphismes de groupes de $\mathbb{Z}/${a}\mathbb{Z}$ dans $\mathbb{Z}/${b}\mathbb{Z}$ ?`,
+            `$${v}$`, [`$${a}$`, `$${b}$`, `$${U.lcm(a, b)}$`, `$${phi(b)}$`, '$1$'],
+            r`Un morphisme est déterminé par l'image de $\bar 1$.`,
+            r`L'image $x$ de $\bar 1$ doit vérifier $${a}x = 0$ dans $\mathbb{Z}/${b}\mathbb{Z}$.`,
+            r`Un morphisme est déterminé par l'image $x$ de $\bar 1$, qui peut être n'importe quel élément de $\mathbb{Z}/${b}\mathbb{Z}$ tel que $${a}x = 0$. Ces éléments forment l'unique sous-groupe d'ordre $\operatorname{pgcd}(${a}, ${b}) = ${v}$. ${v === 1 ? 'Le seul morphisme est le morphisme nul.' : r`Il y a donc $${v}$ morphismes.`}`, v);
+        },
+        classe() {
+          const n = R(5, 7);
+          const type = pick(partitions(n).filter((p) => p[0] > 1));
+          const c = centralizer(type), v = fact(n) / c;
+          return ask(id, t, 'Cardinal d\'une classe de conjugaison', 'Décrire une classe de conjugaison',
+            r`Combien $\mathfrak{S}_{${n}}$ contient-il de permutations dont les cycles, points fixes compris, ont pour longueurs $${type.join(', ')}$ ?`,
+            `$${v}$`, [`$${c}$`, `$${fact(n) / prod(type)}$`, `$${2 * v}$`, `$${v + n}$`],
+            r`Ces permutations forment une classe de conjugaison : reliez son cardinal à celui d'un centralisateur.`,
+            r`Écrivez les $${n}$ éléments dans des parenthèses de longueurs imposées, puis demandez-vous combien d'écritures donnent la même permutation.`,
+            r`Le centralisateur d'une telle permutation est de cardinal $${centTex(type)} = ${c}$ (rotation de chaque cycle, échange des cycles de même longueur). La classe a donc $\frac{${n}!}{${c}} = ${v}$ éléments.`, v);
+        },
+        centralisateur() {
+          const n = R(5, 7);
+          const type = pick(partitions(n).filter((p) => p[0] > 1));
+          const c = centralizer(type), cs = ofType(type);
+          return ask(id, t, 'Cardinal d\'un centralisateur', 'Déterminer un centralisateur',
+            r`Combien d'éléments de $\mathfrak{S}_{${n}}$ commutent avec $\sigma = ${cycTex(cs)}$ ?`,
+            `$${c}$`, [`$${prod(type)}$`, `$${fact(n) / c}$`, `$${lcmAll(type)}$`, `$${2 * c}$`],
+            r`$g$ commute avec $\sigma$ si et seulement si $g\sigma g^{-1} = \sigma$. Comment agit la conjugaison sur les cycles ?`,
+            r`$g$ permute les cycles de même longueur de $\sigma$, points fixes compris, et fait « tourner » chacun d'eux.`,
+            r`Les cycles de $\sigma$, points fixes compris, ont pour longueurs $${type.join(', ')}$. S'il y a $m_k$ cycles de longueur $k$, il y a $k^{m_k}m_k!$ façons de les envoyer les uns sur les autres. Le centralisateur est de cardinal $${centTex(type)} = ${c}$.`, c);
+        },
+        ordreProduit() {
+          const a = R(4, 24), b = R(4, 24);
+          const h = (m) => U.gcd(m, a) * U.gcd(m, b);
+          const d = pick(divisors(U.lcm(a, b)).filter((x) => x > 1));
+          let v = 0;
+          for (let x = 1; x <= a; x++) for (let y = 1; y <= b; y++) if (U.lcm(a / U.gcd(x, a), b / U.gcd(y, b)) === d) v++;
+          return ask(id, t, 'Éléments d\'ordre donné dans un produit', 'Calculer des ordres dans un produit',
+            r`Combien le groupe $\mathbb{Z}/${a}\mathbb{Z} \times \mathbb{Z}/${b}\mathbb{Z}$ a-t-il d'éléments d'ordre $${d}$ ?`,
+            `$${v}$`, [`$${phi(d)}$`, `$${h(d)}$`, `$${2 * v}$`, `$${v + 1}$`, `$${d}$`],
+            r`L'ordre de $(x, y)$ est le ppcm des ordres de $x$ et de $y$.`,
+            r`Dans $\mathbb{Z}/n\mathbb{Z}$, il y a $\varphi(k)$ éléments d'ordre $k$ pour chaque diviseur $k$ de $n$.`,
+            r`On somme $\varphi(k)\varphi(l)$ sur les couples $(k, l)$ tels que $k \mid ${a}$, $l \mid ${b}$ et $\operatorname{ppcm}(k, l) = ${d}$ : ${divisors(a).flatMap((k) => divisors(b).filter((l) => U.lcm(k, l) === d).map((l) => `(${k}, ${l})`)).map((x) => `$${x}$`).join(', ')}. On obtient $${v}$ éléments.`, v);
+        },
+        pointsFixes() {
+          const p = pick([2, 3, 5, 7]), e = R(1, p === 2 ? 4 : 3), N = R(10, 60), v = N % p;
+          return ask(id, t, 'Points fixes d\'un p-groupe', 'Utiliser la formule des classes',
+            r`Un groupe $G$ d'ordre $${p ** e}$ agit sur un ensemble $X$ à $${N}$ éléments. Quel est le plus petit nombre possible de points de $X$ fixes par tous les éléments de $G$, quand on considère toutes les actions possibles ?`,
+            `$${v}$`, [`$${N % (p ** e) === v ? v + p : N % (p ** e)}$`, `$${p - v}$`, `$${v + 1}$`, `$${v + p}$`],
+            r`Le cardinal de chaque orbite divise $${p ** e}$.`,
+            r`Les orbites non réduites à un point ont un cardinal multiple de $${p}$ : que vaut $|X|$ modulo $${p}$ ?`,
+            r`Les orbites qui ne sont pas réduites à un point ont pour cardinal une puissance de $${p}$ autre que $1$. Donc le nombre $f$ de points fixes vérifie $f \equiv ${N} \equiv ${v} \pmod{${p}}$, et $f \geq ${v}$. Cette valeur est atteinte : $G$ a un sous-groupe d'indice $${p}$, donc agit transitivement sur un ensemble à $${p}$ éléments, et l'on obtient $X$ avec $${N} = ${(N - v) / p} \times ${p} ${U.formatSign(v)}$ : des orbites à $${p}$ éléments${v ? r` et $${v}$ point${v > 1 ? 's' : ''} fixe${v > 1 ? 's' : ''}` : ''}.`, v);
+        },
+        colliers() {
+          const [n, k] = pick(NECK);
+          const ds = divisors(n), v = sum(ds.map((d) => phi(d) * k ** (n / d))) / n;
+          return ask(id, t, 'Colliers à rotation près', 'Appliquer la formule de Burnside',
+            r`On place $${n}$ perles régulièrement sur un cercle, chacune étant d'une couleur choisie parmi $${k}$. Combien de colliers différents obtient-on, si l'on identifie deux colliers qui se déduisent l'un de l'autre par une **rotation** (et seulement par une rotation) ?`,
+            `$${v}$`, [`$${Math.floor(k ** n / n)}$`, `$${v + 1}$`, `$${v - 1}$`, `$${k ** n}$`],
+            r`Faites agir $\mathbb{Z}/${n}\mathbb{Z}$ sur les $${k}^{${n}}$ coloriages.`,
+            r`Une rotation d'ordre $d$ a $\frac{${n}}{d}$ cycles sur les perles, et il y a $\varphi(d)$ rotations d'ordre $d$.`,
+            r`D'après la formule de Burnside, le nombre cherché est $\frac{1}{${n}}\big(${ds.map((d) => `${phi(d)} \\times ${k}^{${n / d}}`).join(' + ')}\big) = \frac{${v * n}}{${n}} = ${v}$.`, v);
+        },
+        bracelets() {
+          const [n, k] = pick(NECK);
+          const ds = divisors(n), rot = sum(ds.map((d) => phi(d) * k ** (n / d)));
+          const ref = n % 2 ? n * k ** ((n + 1) / 2) : (n / 2) * (k ** (n / 2 + 1) + k ** (n / 2));
+          const v = (rot + ref) / (2 * n);
+          return ask(id, t, 'Bracelets que l\'on peut retourner', 'Appliquer la formule de Burnside',
+            r`On colorie les sommets d'un polygone régulier à $${n}$ côtés avec $${k}$ couleurs (toutes ne sont pas forcément utilisées). Combien y a-t-il de coloriages différents, à isométrie du polygone près ?`,
+            `$${v}$`, [`$${rot / n}$`, `$${v + 1}$`, `$${v - 1}$`, `$${Math.floor(k ** n / (2 * n))}$`],
+            r`Le groupe qui agit est $D_{${n}}$, d'ordre $${2 * n}$ : n'oubliez pas les réflexions.`,
+            n % 2 ? r`Chaque axe de réflexion passe par un seul sommet : combien de cycles a une réflexion ?` : r`Il y a deux sortes de réflexions, selon que l'axe passe ou non par des sommets.`,
+            r`Rotations : la somme des $${k}^{c(g)}$ vaut $${ds.map((d) => `${phi(d)} \\times ${k}^{${n / d}}`).join(' + ')} = ${rot}$. Réflexions : ${n % 2 ? `$${n} \\times ${k}^{${(n + 1) / 2}} = ${ref}$` : `$${n / 2} \\times ${k}^{${n / 2 + 1}} + ${n / 2} \\times ${k}^{${n / 2}} = ${ref}$`}. Le nombre cherché est $\frac{${rot} + ${ref}}{${2 * n}} = ${v}$.`, v);
+        },
+        abeliens() {
+          const e = [[2, R(2, 6)], [3, R(0, 4)], [5, R(0, 2)], [7, R(0, 2)]].filter(([, a]) => a > 0);
+          const N = prod(e.map(([p, a]) => p ** a)), P = e.map(([, a]) => partitions(a).length), v = prod(P);
+          return ask(id, t, 'Groupes abéliens finis à isomorphisme près', 'Appliquer le théorème de structure',
+            r`(Programme de l'externe.) Combien y a-t-il, à isomorphisme près, de groupes abéliens d'ordre $${e.map(([p, a]) => (a > 1 ? `${p}^{${a}}` : p)).join(r` \times `)} = ${N}$ ?`,
+            `$${v}$`, [`$${sum(P)}$`, `$${prod(e.map(([, a]) => a))}$`, `$${prod(e.map(([, a]) => a + 1))}$`, `$${v + 1}$`, `$${2 * v}$`],
+            r`Un groupe abélien fini est le produit de ses composantes associées aux différents nombres premiers.`,
+            r`Le nombre de groupes abéliens d'ordre $p^a$ est le nombre de partitions de l'entier $a$.`,
+            r`Un groupe abélien d'ordre $p^a$ est isomorphe à un unique produit $\mathbb{Z}/p^{a_1}\mathbb{Z} \times \dots \times \mathbb{Z}/p^{a_s}\mathbb{Z}$ avec $a_1 \geq \dots \geq a_s \geq 1$ et $a_1 + \dots + a_s = a$. Il suffit de compter les partitions des exposants : ${e.map(([p, a], i) => `$${P[i]}$ pour $${p}$ (exposant $${a}$)`).join(', ')}. Le nombre cherché est $${P.length > 1 ? `${P.join(r` \times `)} = ${v}` : v}$.`, v);
+        }
+      };
+      const byTier = {
+        1: ['ordre', 'puissance', 'morphismes'],
+        2: ['ordre', 'transpositions', 'classe', 'morphismes', 'pointsFixes'],
+        3: ['centralisateur', 'colliers', 'ordreProduit', 'pointsFixes', 'abeliens'],
+        4: ['bracelets', 'abeliens', 'centralisateur', 'ordreProduit']
+      };
+      return fam[pick(byTier[t])]();
+    }
+};
+const api = { AGREG_DEDICATED: Object.assign({}, window.MathsGenerators.AGREG_DEDICATED, DEDICATED) };
+Object.assign(window.MathsGenerators, api);
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
 const pick = (arr) => window.MathsGenUtils.randChoice(arr);
 const SOURCES = {
 'agreg-03': ['L3-GRP1', 'L3-GRP2']
 };
+const EXTERNE = new Set([
+    'Valeur d\'un polynôme cyclotomique', 'Nombre de facteurs irréductibles sur les rationnels', 'Nombre premier du critère d\'Eisenstein', 'Calcul d\'un résultant',
+    'Composantes connexes d\'une partie de la droite', 'Convolution de deux fonctions en escalier', 'Exposants de convergence dans Lᵖ',
+    'Localiser un spectre avec les disques', 'Conditionnement pour la norme infinie', 'Dernier pivot d\'une factorisation LU',
+    'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale'
+  ]);
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
 const DEDICATED_SHARE = 0.7;
 const api = {
@@ -444,6 +649,7 @@ const api = {
         q = null;
       }
       if (!q || !q.statement) return null;
+      if (EXTERNE.has(q.title)) q.statement = `(Programme de l'externe.) ${q.statement}`;
       q.chapterId = chapterId;
       q.tier = t;
       q.id = `${chapterId}-${useDed ? 'ded' : 'lic'}-gen-${Date.now()}-${Math.floor(Math.random() * 10000)}`;

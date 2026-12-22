@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _xTX4ppd(tier) {
     const P = [7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47];
@@ -227,4 +227,25 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 TX4: { 1: ['_xTX4ppd', '_xTX4ndc'], 2: ['_xTX4gau', '_xTX4pgn'], 3: ['_xTX4car'], 4: ['_xTX4inv'] }
 }, window.MathsLyceeGenerators._LYX);
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_TX4() {
+      const a = 2 * rnd(4, 40) + 1, h = pick([2, 4, 8]), b = a + h;
+      return {
+        type: 'relations', sujet: 'théorème de Bézout', intro: `${nom()} cherche le PGCD de $${a}$ et de $${b}$.`, fausse: 2,
+        lignes: [`$${b} \\times 1 + ${a} \\times (-1) = ${h}$`, { t: `D'après le théorème de Bézout, le PGCD est donc $${h}$.`, c: `pgcd(${a};${b}) = ${h}` }],
+        pourquoi: `Si $au + bv = ${h}$, le PGCD **divise** $${h}$, mais il ne lui est pas forcément égal. On ne conclut directement que lorsque $au + bv = 1$.`,
+        correction: `Le PGCD divise $${h}$ et divise $${a}$, qui est impair : il vaut $1$.`,
+        demande: 'Quel est ce PGCD ?', reponse: 1, cible: `pgcd(${a};${b})`,
+        indice: `$${h}$ divise-t-il $${a}$ ?`, indice2: 'Que dit exactement le théorème de Bézout, et dans quel sens ?'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["TX4"] = "b826ea";

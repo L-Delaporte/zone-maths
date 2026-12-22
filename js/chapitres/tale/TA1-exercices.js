@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 gen_TA1(tier) {
     const xq = this._lyX('TA1', tier, 2); if (xq) return xq;
@@ -229,4 +229,27 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 TA1: { 1: ['_xTA1init'], 2: ['_xTA1somh'], 3: ['_xTA1maj'], 4: ['_xTA1quo'] }
 }, window.MathsLyceeGenerators._LYX);
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const pm = (n) => (n < 0 ? `- ${-n}` : `+ ${n}`);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_TA1() {
+      const a = rnd(2, 5), k = rnd(1, 6), c = rnd(2, 6), b = k * (a - 1);
+      return {
+        type: 'relations', sujet: 'hérédité d\'une récurrence', intro: `$u_0 = ${c - k}$ et $u_{n+1} = ${a}u_n + ${b}$. ${nom()} veut montrer par récurrence que $u_n = ${c} \\times ${a}^n - ${k}$ et suppose cette égalité vraie au rang $n$.`, fausse: 2,
+        v: { xs: [0, 1, 2, 3, 5], lettre: 'n', dyn: (n) => ({ u_n: c * a ** n - k, 'u_{n+1}': c * a ** (n + 1) - k }) },
+        lignes: [`$u_{n+1} = ${a}\\left(${c} \\times ${a}^n - ${k}\\right) + ${b}$`, `$u_{n+1} = ${c} \\times ${a}^{n+1} - ${k} + ${b}$`, `$u_{n+1} = ${c} \\times ${a}^{n+1} ${b - k === 0 ? '' : pm(b - k)}$`],
+        pourquoi: `$${a}$ multiplie toute la parenthèse : aussi $-${k}$.`,
+        correction: `$u_{n+1} = ${c} \\times ${a}^{n+1} - ${a * k} + ${b} = ${c} \\times ${a}^{n+1} - ${k}$ : la propriété est vraie au rang $n + 1$.`,
+        demande: `On écrit $u_{n+1} = ${c} \\times ${a}^{n+1} + d$. Combien vaut $d$ ?`, reponse: -k, cible: String(-k),
+        indice: 'Écris d\'abord ce que l\'on veut obtenir au rang $n + 1$, puis compare.', indice2: 'Développe en distribuant à chaque terme.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["TA1"] = "b826ea";

@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenGroupes.js, js/agregGenArithmetique.js, js/agregGenGeometrie.js, js/agregGenSeries.js, js/agregGenEspaces.js, js/agregGenAnalyse.js, js/agregGenProbas.js, js/agregGenNumerique.js, js/agregGenerators.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL2_CAL(tier) {
     const more = this._L23_more('L2CAL', tier);
@@ -249,10 +249,178 @@ _L2CAL_lagrange() {
 });
 (function () {
 if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
+const U = window.MathsGenUtils;
+const r = String.raw;
+const R = (a, b) => U.randInt(a, b);
+const NZ = (a, b) => U.randNonZero(a, b);
+const pick = (arr) => U.randChoice(arr);
+const mat = (rows) => r`\begin{pmatrix} ${rows.map((l) => l.join(' & ')).join(r` \\ `)} \end{pmatrix}`;
+const pt = (v) => `(${v.join(' ; ')})`;
+const F = (n, d) => U.frac(n, d);
+const E = (n, d) => {
+    if (d < 0) { n = -n; d = -d; }
+    const g = U.gcd(n, d);
+    return d / g === 1 ? String(n / g) : `${n / g}/${d / g}`;
+  };
+const dot = (u, v) => u.reduce((s, x, i) => s + x * v[i], 0);
+const isSquare = (n) => n >= 0 && Number.isInteger(Math.sqrt(n));
+const quad = (c) => U.poly([[c.xx || 0, 'x^2'], [c.yy || 0, 'y^2'], [c.zz || 0, 'z^2'], [c.xy || 0, 'xy'], [c.xz || 0, 'xz'], [c.yz || 0, 'yz'],
+    [c.x || 0, 'x'], [c.y || 0, 'y'], [c.z || 0, 'z'], [c.k || 0, '']]);
+const lin = (l) => U.poly([[l[0], 'x'], [l[1], 'y'], [l[2] || 0, 'z'], [l[3] || 0, '']]);
+function ask(id, t, title, skill, statement, answer, distractors, h1, h2, sol, exact, instruction) {
+    const q = U.makeMcq(id, t, title, skill, statement, answer, distractors, h1, h2, sol);
+    if (exact === null) q.keepMcq = true;
+    else if (exact !== undefined) {
+      q.exactAnswer = String(exact);
+      if (instruction) q.exactInstruction = instruction;
+    }
+    return U.applyExactPolicy(q, t);
+  }
+const DEDICATED = {
+'agreg-15'(t, id) {
+      const fam = {
+        directionnelle() {
+          const c = [NZ(-3, 3), NZ(-3, 3), NZ(-3, 3), R(-4, 4)], a = [R(-2, 3), R(-2, 3)], v = [NZ(-3, 3), NZ(-3, 3)];
+          const type = R(0, 1);
+          const f = type ? [[c[0], 'x^2y'], [c[1], 'xy'], [c[2], 'y^2'], [c[3], 'x']] : [[c[0], 'x^3'], [c[1], 'xy^2'], [c[2], 'xy'], [c[3], 'y']];
+          const [x, y] = a;
+          const gx = type ? 2 * c[0] * x * y + c[1] * y + c[3] : 3 * c[0] * x * x + c[1] * y * y + c[2] * y;
+          const gy = type ? c[0] * x * x + c[1] * x + 2 * c[2] * y : 2 * c[1] * x * y + c[2] * x + c[3];
+          const w = gx * v[0] + gy * v[1];
+          return ask(id, t, 'Dérivée selon un vecteur', 'Calculer une différentielle',
+            r`Soit $f(x, y) = ${U.poly(f)}$ sur $\mathbb{R}^2$. Calculez $\mathrm{d}f_a(v)$ pour $a = ${pt(a)}$ et $v = ${pt(v)}$.`,
+            `$${w}$`, [`$${gx + gy}$`, `$${gx * v[1] + gy * v[0]}$`, `$${gx * v[0] - gy * v[1]}$`, `$${w + 1}$`],
+            r`Calculez les deux dérivées partielles de $f$, puis évaluez-les en $a$.`,
+            r`$\mathrm{d}f_a(v) = \frac{\partial f}{\partial x}(a)\,v_1 + \frac{\partial f}{\partial y}(a)\,v_2$.`,
+            r`$\frac{\partial f}{\partial x}(a) = ${gx}$ et $\frac{\partial f}{\partial y}(a) = ${gy}$. Donc $\mathrm{d}f_a(v) = ${U.paren(gx)} \times ${U.paren(v[0])} + ${U.paren(gy)} \times ${U.paren(v[1])} = ${w}$.`, w);
+        },
+        nature() {
+          let a = NZ(-4, 4), b = R(-4, 4), c = NZ(-4, 4);
+          if (Math.random() < 0.2) { const m = NZ(-2, 2), n = NZ(-2, 2), e = pick([1, -1]); a = e * m * m; c = e * n * n; b = e * m * n; }
+          const D = a * c - b * b, k = [R(-3, 3), NZ(-3, 3), R(-3, 3)], cst = R(-5, 5);
+          const OPT = ['Un minimum local strict', 'Un maximum local strict', 'Un point col : ce n\'est pas un extremum local', 'La hessienne en ce point ne permet pas de conclure'];
+          const i = D === 0 ? 3 : D < 0 ? 2 : a > 0 ? 0 : 1;
+          return ask(id, t, 'Nature d\'un point critique', 'Étudier un extremum',
+            r`Soit $f(x, y) = ${U.poly([[a, 'x^2'], [2 * b, 'xy'], [c, 'y^2'], [k[0], 'x^3'], [k[1], 'xy^2'], [k[2], 'y^3'], [cst, '']])}$. Le point $(0 ; 0)$ est un point critique de $f$. Quelle est sa nature ?`,
+            OPT[i], OPT.filter((x, j) => j !== i),
+            r`Calculez les dérivées partielles secondes de $f$ en $(0 ; 0)$ ; les termes de degré $3$ n'y contribuent pas.`,
+            r`Avec $r = ${2 * a}$, $s = ${2 * b}$ et $t = ${2 * c}$, étudiez le signe de $rt - s^2$.`,
+            r`La hessienne en $(0 ; 0)$ est $${mat([[2 * a, 2 * b], [2 * b, 2 * c]])}$, de déterminant $${4 * D}$. ${i === 3 ? 'Elle est dégénérée et semi-définie : la condition du second ordre ne permet pas de conclure. Il faudrait étudier les termes de degré supérieur.' : i === 2 ? 'Le déterminant est strictement négatif : les valeurs propres sont de signes contraires, c\'est un point col.' : `Le déterminant est strictement positif et $r = ${2 * a}$ est strictement ${a > 0 ? 'positif : la hessienne est définie positive, c\'est un minimum local strict.' : 'négatif : la hessienne est définie négative, c\'est un maximum local strict.'}`}`, null);
+        },
+        planTangent() {
+          let c, m, g;
+          do {
+            c = { xx: NZ(-3, 3), yy: NZ(-3, 3), zz: R(-2, 2), xy: R(-3, 3), z: R(-3, 3) };
+            m = [NZ(-2, 2), NZ(-2, 2), NZ(-2, 2)];
+            g = [2 * c.xx * m[0] + c.xy * m[1], 2 * c.yy * m[1] + c.xy * m[0], 2 * c.zz * m[2] + c.z];
+          } while (g[2] === 0 || (g[0] === 0 && g[1] === 0));
+          const k = c.xx * m[0] ** 2 + c.yy * m[1] ** 2 + c.zz * m[2] ** 2 + c.xy * m[0] * m[1] + c.z * m[2];
+          const num = dot(g, m);
+          return ask(id, t, 'Plan tangent à une surface', 'Déterminer un plan tangent',
+            r`Dans l'espace, soit $\Sigma$ la surface d'équation $${quad(c)} = ${k}$ et $A${pt(m)}$, qui appartient à $\Sigma$. Le plan tangent à $\Sigma$ en $A$ coupe l'axe des cotes (axe $Oz$) au point $(0 ; 0 ; h)$. Calculez $h$.`,
+            `$${F(num, g[2])}$`, [`$${F(-num, g[2])}$`, `$${F(num - g[2] * m[2], g[2])}$`, `$${F(k, g[2])}$`, `$${num}$`],
+            r`Le gradient de la fonction qui définit $\Sigma$ est normal au plan tangent.`,
+            r`Le plan tangent a pour équation $\langle \nabla F(A), M - A \rangle = 0$, avec $\nabla F(A) = ${pt(g)}$.`,
+            r`Avec $F(x, y, z) = ${quad(c)}$, $\nabla F(A) = ${pt(g)}$. Le plan tangent a pour équation $${U.poly([[g[0], 'x'], [g[1], 'y'], [g[2], 'z']])} = ${num}$. Pour $x = y = 0$, on obtient $h = ${F(num, g[2])}$.`, E(num, g[2]));
+        },
+        diffMatrice() {
+          const A = [[R(-3, 3), R(-3, 3)], [R(-3, 3), R(-3, 3)]], H = [[R(-3, 3), R(-3, 3)], [R(-3, 3), NZ(-3, 3)]];
+          const mul = (P, Q) => P.map((l) => [0, 1].map((j) => l[0] * Q[0][j] + l[1] * Q[1][j]));
+          const tr = (P) => P[0][0] + P[1][1];
+          const kind = R(0, 3);
+          const trAH = tr(mul(A, H)), trA2H = tr(mul(mul(A, A), H)), dDet = A[1][1] * H[0][0] - A[0][1] * H[1][0] - A[1][0] * H[0][1] + A[0][0] * H[1][1];
+          const det = A[0][0] * A[1][1] - A[0][1] * A[1][0];
+          const T = [
+            [r`\operatorname{tr}(M^2)`, 2 * trAH, trAH, r`$\operatorname{tr}\big((A + H)^2\big) = \operatorname{tr}(A^2) + 2\operatorname{tr}(AH) + \operatorname{tr}(H^2)$, donc $\mathrm{d}f_A(H) = 2\operatorname{tr}(AH) = 2 \times ${U.paren(trAH)} = ${2 * trAH}$.`],
+            [r`\operatorname{tr}(M^3)`, 3 * trA2H, trA2H, r`Les termes de $(A + H)^3$ de degré $1$ en $H$ sont $A^2H + AHA + HA^2$, tous de même trace. Donc $\mathrm{d}f_A(H) = 3\operatorname{tr}(A^2H) = 3 \times ${U.paren(trA2H)} = ${3 * trA2H}$.`],
+            [r`\det(M)`, dDet, -dDet, r`$\mathrm{d}f_A(H) = \operatorname{tr}(\operatorname{com}(A)^{\mathsf T}H)$, avec $\operatorname{com}(A)^{\mathsf T} = ${mat([[A[1][1], -A[0][1]], [-A[1][0], A[0][0]]])}$. On obtient $${dDet}$.`],
+            [r`\det(M)^2`, 2 * det * dDet, dDet * dDet, r`Par composition avec $u \mapsto u^2$, $\mathrm{d}f_A(H) = 2\det(A)\operatorname{tr}(\operatorname{com}(A)^{\mathsf T}H) = 2 \times ${U.paren(det)} \times ${U.paren(dDet)} = ${2 * det * dDet}$.`]
+          ][kind];
+          return ask(id, t, 'Différentielle d\'une fonction de matrice', 'Calculer une différentielle',
+            r`Soit $f : \mathcal{M}_2(\mathbb{R}) \to \mathbb{R}$ définie par $f(M) = ${T[0]}$. Calculez $\mathrm{d}f_A(H)$ pour $A = ${mat(A)}$ et $H = ${mat(H)}$.`,
+            `$${T[1]}$`, [`$${T[2]}$`, `$${-T[1]}$`, `$${T[1] + 2}$`, `$${T[1] + tr(H)}$`],
+            r`Développez $f(A + H)$ et ne gardez que les termes de degré $1$ en $H$.`,
+            kind < 2 ? r`Pour la trace, $\operatorname{tr}(XY) = \operatorname{tr}(YX)$, même si $X$ et $Y$ ne commutent pas.` : r`En dimension $2$, le terme de degré $1$ de $\det(A + H)$ est $a_{11}h_{22} + a_{22}h_{11} - a_{12}h_{21} - a_{21}h_{12}$.`,
+            T[3], T[1]);
+        },
+        implicite1() {
+          let a, b, c, x, y, Fx, Fy;
+          do { a = NZ(-4, 4); b = R(-3, 3); c = R(-5, 5); x = R(-2, 3); y = NZ(-2, 2); Fy = 3 * y * y + a * x; Fx = a * y + 2 * b * x + c; } while (Fy === 0 || Fx === 0);
+          const K = y ** 3 + a * x * y + b * x * x + c * x;
+          return ask(id, t, 'Dérivée d\'une fonction implicite', 'Appliquer le théorème des fonctions implicites',
+            r`Au voisinage de $(${x} ; ${y})$, l'équation $${U.poly([[1, 'y^3'], [a, 'xy'], [b, 'x^2'], [c, 'x']])} = ${K}$ définit $y$ comme une fonction $\varphi$ de $x$, avec $\varphi(${x}) = ${y}$. Calculez $\varphi'(${x})$.`,
+            `$${F(-Fx, Fy)}$`, [`$${F(Fx, Fy)}$`, `$${F(-Fy, Fx)}$`, `$${F(Fy, Fx)}$`, `$${-Fx}$`],
+            r`Dérivez par rapport à $x$ l'identité obtenue en remplaçant $y$ par $\varphi(x)$.`,
+            r`$\varphi'(x_0) = -\dfrac{\partial_xF(x_0, y_0)}{\partial_yF(x_0, y_0)}$.`,
+            r`Avec $F(x, y) = ${U.poly([[1, 'y^3'], [a, 'xy'], [b, 'x^2'], [c, 'x']])}$ : $\partial_yF(${x}, ${y}) = ${Fy} \neq 0$, donc le théorème s'applique, et $\partial_xF(${x}, ${y}) = ${Fx}$. Donc $\varphi'(${x}) = -\frac{\partial_xF}{\partial_yF}(${x}, ${y}) = ${F(-Fx, Fy)}$.`, E(-Fx, Fy));
+        },
+        implicite2() {
+          let a, b, c, x, y, Fx, Fy;
+          do { a = NZ(-4, 4); b = R(-3, 3); c = R(-6, 6); x = R(-2, 3); y = NZ(-2, 2); Fy = 3 * y * y + a * x; Fx = a * y + 2 * b * x + c; } while (Fy === 0 || Fx % Fy !== 0 || Math.abs(Fx / Fy) > 3);
+          const K = y ** 3 + a * x * y + b * x * x + c * x, p = Fx === 0 ? 0 : -Fx / Fy;
+          const num = -(2 * b + 2 * a * p + 6 * y * p * p);
+          return ask(id, t, 'Dérivée seconde d\'une fonction implicite', 'Appliquer le théorème des fonctions implicites',
+            r`Au voisinage de $(${x} ; ${y})$, l'équation $${U.poly([[1, 'y^3'], [a, 'xy'], [b, 'x^2'], [c, 'x']])} = ${K}$ définit $y$ comme une fonction $\varphi$ de $x$, avec $\varphi(${x}) = ${y}$. Calculez $\varphi''(${x})$.`,
+            `$${F(num, Fy)}$`, [`$${F(-num, Fy)}$`, `$${F(-2 * b, Fy)}$`, `$${F(num, 2 * Fy)}$`, `$${F(num + 2 * a * p, Fy)}$`, `$${p}$`],
+            r`Dérivez deux fois l'identité $F(x, \varphi(x)) = 0$.`,
+            r`La première dérivation donne $\varphi'(${x}) = ${p}$. Dérivez encore, sans oublier que $\varphi'$ dépend de $x$.`,
+            r`En dérivant une fois : $${U.poly([[3, r`\varphi^2\varphi'`], [a, r`(\varphi + x\varphi')`], [2 * b, 'x'], [c, '']])} = 0$, d'où $\varphi'(${x}) = ${p}$. En dérivant encore : $${U.poly([[1, r`\big(${U.poly([[3, r`\varphi^2`], [a, 'x']])}\big)\varphi''`], [6, r`\varphi\varphi'^2`], [2 * a, r`\varphi'`], [2 * b, '']])} = 0$. En $x = ${x}$ : $${U.poly([[Fy, r`\varphi''(${x})`]])} = ${num}$, donc $\varphi''(${x}) = ${F(num, Fy)}$.`, E(num, Fy));
+        },
+        lagrange() {
+          const n = t >= 4 ? 3 : 2;
+          let l, p, k, S, den;
+          do {
+            l = Array.from({ length: n }, () => NZ(-6, 6)); p = Array.from({ length: n }, () => R(1, 4)); k = R(1, 24);
+            den = p.reduce((x, y) => x * y, 1);
+            S = k * l.reduce((s, x, i) => s + (x * x * den) / p[i], 0);
+          } while (S % den !== 0 || !isSquare(S / den) || p.every((x) => x === 1));
+          const v = Math.sqrt(S / den), X = ['x', 'y', 'z'], j = p.findIndex((x) => x !== 1);
+          const f = U.poly(l.map((x, i) => [x, X[i]])), g = U.poly(p.map((x, i) => [x, `${X[i]}^2`]));
+          return ask(id, t, 'Maximum d\'une forme linéaire sous contrainte', 'Résoudre un problème d\'extrema liés',
+            r`Quel est le maximum de $f(${X.slice(0, n).join(', ')}) = ${f}$ lorsque $${g} = ${k}$ ?`,
+            `$${v}$`, [`$${v * v}$`, `$${l.reduce((s, x) => s + Math.abs(x), 0)}$`, `$${v + 1}$`, `$${v - 1}$`],
+            r`L'ensemble défini par la contrainte est compact. Écrivez que les gradients de $f$ et de la contrainte sont colinéaires.`,
+            r`On peut aussi appliquer l'inégalité de Cauchy-Schwarz après avoir écrit $${U.poly([[l[j], X[j]]])} = \dfrac{${l[j]}}{\sqrt{${p[j]}}} \times \sqrt{${p[j]}}\,${X[j]}$ (de même pour les autres termes).`,
+            r`La contrainte définit un ensemble compact, donc le maximum existe. Par les extrema liés, chaque coordonnée est proportionnelle au quotient du coefficient dans $f$ par le coefficient dans la contrainte. L'inégalité de Cauchy-Schwarz donne de même $f^2 \leq ${k}\left(${l.map((x, i) => (p[i] === 1 ? x * x : r`\frac{${x * x}}{${p[i]}}`)).join(' + ')}\right) = ${v * v}$, avec égalité atteinte. Le maximum est $${v}$.`, v);
+        },
+        minQuad() {
+          const l = [NZ(-3, 3), NZ(-3, 3), NZ(-3, 3)], p = [R(1, 4), R(1, 4), R(1, 4)], d = NZ(-6, 6);
+          const den = p[0] * p[1] * p[2];
+          const s = l.reduce((x, y, i) => x + (y * y * den) / p[i], 0);
+          const num = d * d * den;
+          const mu = (i) => (l[i] % p[i] === 0 ? U.poly([[l[i] / p[i], r`\mu`]]) : r`${F(l[i], p[i])}\mu`);
+          return ask(id, t, 'Minimum quadratique sous contrainte affine', 'Résoudre un problème d\'extrema liés',
+            r`Quel est le minimum de $f(x, y, z) = ${U.poly([[p[0], 'x^2'], [p[1], 'y^2'], [p[2], 'z^2']])}$ sur le plan d'équation $${lin(l)} = ${d}$ ?`,
+            `$${F(num, s)}$`, [`$${F(d * d, dot(l, l))}$`, `$${F(s, num)}$`, `$${F(2 * num, s)}$`, `$${F(num, 2 * s)}$`],
+            r`$f(M) \to +\infty$ quand $M$ s'éloigne dans le plan : le minimum existe. Écrivez que le gradient de $f$ est normal au plan.`,
+            r`En posant $(${2 * p[0]}x ; ${2 * p[1]}y ; ${2 * p[2]}z) = 2\mu\,${pt(l)}$, on exprime $x$, $y$ et $z$ en fonction de $\mu$ ; la contrainte donne $\mu$.`,
+            r`$f$ est convexe et tend vers $+\infty$ à l'infini : le minimum existe. Au point cherché, $x = ${mu(0)}$, $y = ${mu(1)}$ et $z = ${mu(2)}$. La contrainte donne $\mu \times ${F(s, den)} = ${d}$, donc $\mu = ${F(d * den, s)}$. La valeur de $f$ est alors $\mu^2 \times ${F(s, den)} = ${U.paren(d)}\mu = ${F(num, s)}$.`, E(num, s));
+        }
+      };
+      const byTier = {
+        1: ['directionnelle', 'nature', 'planTangent', 'diffMatrice'],
+        2: ['implicite1', 'diffMatrice', 'planTangent', 'nature'],
+        3: ['implicite2', 'lagrange', 'minQuad', 'implicite1'],
+        4: ['implicite2', 'lagrange', 'minQuad']
+      };
+      return fam[pick(byTier[t])]();
+    }
+};
+const api = { AGREG_DEDICATED: Object.assign({}, window.MathsGenerators.AGREG_DEDICATED, DEDICATED) };
+Object.assign(window.MathsGenerators, api);
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
 const pick = (arr) => window.MathsGenUtils.randChoice(arr);
 const SOURCES = {
 'agreg-15': ['L2-CAL']
 };
+const EXTERNE = new Set([
+    'Valeur d\'un polynôme cyclotomique', 'Nombre de facteurs irréductibles sur les rationnels', 'Nombre premier du critère d\'Eisenstein', 'Calcul d\'un résultant',
+    'Composantes connexes d\'une partie de la droite', 'Convolution de deux fonctions en escalier', 'Exposants de convergence dans Lᵖ',
+    'Localiser un spectre avec les disques', 'Conditionnement pour la norme infinie', 'Dernier pivot d\'une factorisation LU',
+    'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale'
+  ]);
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
 const DEDICATED_SHARE = 0.7;
 const api = {
@@ -271,6 +439,7 @@ const api = {
         q = null;
       }
       if (!q || !q.statement) return null;
+      if (EXTERNE.has(q.title)) q.statement = `(Programme de l'externe.) ${q.statement}`;
       q.chapterId = chapterId;
       q.tier = t;
       q.id = `${chapterId}-${useDed ? 'ded' : 'lic'}-gen-${Date.now()}-${Math.floor(Math.random() * 10000)}`;

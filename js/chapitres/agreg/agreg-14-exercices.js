@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenGroupes.js, js/agregGenArithmetique.js, js/agregGenGeometrie.js, js/agregGenSeries.js, js/agregGenEspaces.js, js/agregGenAnalyse.js, js/agregGenProbas.js, js/agregGenNumerique.js, js/agregGenerators.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL3_SDF(tier) {
     const more = this._L23_more('L3SDF', tier);
@@ -479,10 +479,205 @@ _L3SER_binom() {
 });
 (function () {
 if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
+const U = window.MathsGenUtils;
+const r = String.raw;
+const R = (a, b) => U.randInt(a, b);
+const NZ = (a, b) => U.randNonZero(a, b);
+const pick = (arr) => U.randChoice(arr);
+const factorial = (n) => { let v = 1; for (let i = 2; i <= n; i++) v *= i; return v; };
+const binomial = (n, k) => { let v = 1; for (let i = 1; i <= k; i++) v = (v * (n - k + i)) / i; return Math.round(v); };
+function rat(n, d) {
+    if (d < 0) { n = -n; d = -d; }
+    const g = U.gcd(n, d);
+    n /= g; d /= g;
+    return { n, d, tex: U.frac(n, d), input: d === 1 ? String(n) : `${n}/${d}` };
+  }
+function ask(id, t, title, skill, statement, answer, distractors, h1, h2, sol, exact, instruction) {
+    const q = U.makeMcq(id, t, title, skill, statement, answer, distractors, h1, h2, sol);
+    if (exact === null) q.keepMcq = true;
+    else if (exact !== undefined) {
+      q.exactAnswer = String(exact);
+      if (instruction) q.exactInstruction = instruction;
+    }
+    return U.applyExactPolicy(q, t);
+  }
+const DEDICATED = {
+'agreg-14'(t, id) {
+      const fam = {
+        rayon() {
+          const kind = R(1, 4);
+          let a, v, sol;
+          const F = (k) => (k === 1 ? 'n!' : `(${k}n)!`);
+          if (kind === 1) {
+            const m = R(2, 5), b = R(1, m - 1), c = m - b;
+            a = b === c ? r`\frac{${F(m)}}{(${F(b)})^2}` : r`\frac{${F(m)}}{${F(b)}\,${F(c)}}`;
+            v = rat(b ** b * c ** c, m ** m);
+            const pr = (k) => (k === 1 ? '' : `${k}^${k}`);
+            sol = r`Le quotient de deux coefficients consécutifs est une fraction rationnelle en $n$ qui tend vers $\frac{${m}^${m}}{${b === 1 && c === 1 ? '1' : [pr(b), pr(c)].filter(Boolean).join(r` \times `)}}$`;
+          } else if (kind === 2) {
+            const [x, y] = U.pickDistinct([2, 3, 4, 5, 6, 7], 2), k = R(1, 4);
+            a = r`\frac{${x}^n + ${y}^n}{n^${k} + 1}`.replace('n^1 ', 'n ');
+            v = rat(1, Math.max(x, y));
+            sol = r`Le coefficient est équivalent à $\frac{${Math.max(x, y)}^n}{n^${k}}$, et le quotient de deux coefficients consécutifs tend vers $${Math.max(x, y)}$`.replace('n^1}', 'n}');
+          } else if (kind === 3) {
+            const [x, y] = U.pickDistinct([2, 3, 4, 5, 6, 7], 2);
+            let c = R(2, 7);
+            while (c === Math.max(x, y)) c = R(2, 7);
+            a = r`\frac{${c}^n}{${x}^n + ${y}^n}`;
+            v = rat(Math.max(x, y), c);
+            sol = r`Le coefficient est équivalent à $\big(\frac{${c}}{${Math.max(x, y)}}\big)^n$`;
+          } else {
+            const c = R(2, 9);
+            a = r`\frac{${c}^n(n!)^2}{(2n)!}`;
+            v = rat(4, c);
+            sol = r`Le quotient de deux coefficients consécutifs vaut $\frac{${c}(n+1)^2}{(2n+1)(2n+2)}$, qui tend vers $${U.frac(c, 4)}$`;
+          }
+          return ask(id, t, 'Rayon de convergence d\'une série entière', 'Calculer un rayon de convergence',
+            r`Quel est le rayon de convergence de $\displaystyle\sum_{n \geq 0}${a}\,z^n$ ?`,
+            `$${v.tex}$`, [`$${U.frac(v.d, v.n)}$`, '$1$', `$${U.frac(v.n, v.d * 2)}$`, `$${U.frac(v.n * 2, v.d)}$`],
+            r`Les coefficients sont strictement positifs : cherchez la limite du quotient $\frac{a_{n+1}}{a_n}$.`,
+            r`Si $\frac{a_{n+1}}{a_n} \to \lambda$, alors $R = \frac1\lambda$. Un équivalent du coefficient suffit aussi.`,
+            r`${sol}. Donc $R = ${v.tex}$.`, v.input);
+        },
+        sommeQuadratique() {
+          const [p, q] = pick([[1, 2], [-1, 2], [1, 3], [-1, 3], [2, 3], [1, 4], [-1, 4], [3, 4], [1, 5], [-1, 5]]);
+          const al = R(0, 3), be = al === 0 ? NZ(-4, 4) : R(-4, 4), ga = R(-3, 4);
+          const D = q - p;
+          const v = rat(al * p * (q + p) * q + be * p * q * D + ga * q * D * D, D ** 3);
+          const P = U.poly([[al, 'n^2'], [be, 'n'], [ga, '']]);
+          const x = U.frac(p, q);
+          return ask(id, t, 'Somme d\'une série numérique par dérivation', 'Calculer la somme d\'une série',
+            r`Calculez $\displaystyle\sum_{n=0}^{+\infty}(${P})\Big(${x}\Big)^n$.`,
+            `$${v.tex}$`, [`$${U.frac(v.n + v.d, v.d)}$`, `$${U.frac(-v.n, v.d)}$`, `$${U.frac(ga * q, D)}$`, `$${U.frac(2 * v.n, v.d)}$`],
+            r`Reconnaissez la valeur en $x = ${x}$ de la somme d'une série entière.`,
+            r`Pour $|x| < 1$ : $\sum x^n = \frac{1}{1-x}$, $\sum nx^n = \frac{x}{(1-x)^2}$ et $\sum n^2x^n = \frac{x(1+x)}{(1-x)^3}$.`,
+            r`En $x = ${x}$ : $\sum x^n = ${U.frac(q, D)}$, $\sum nx^n = ${U.frac(p * q, D * D)}$${al ? ` et $\\sum n^2x^n = ${U.frac(p * (q + p) * q, D ** 3)}$` : ''}. Par combinaison linéaire de séries convergentes, la somme vaut $${v.tex}$.`, v.input);
+        },
+        coefficient() {
+          const [p, q] = U.pickDistinct([-3, -2, -1, 1, 2, 3], 2), al = R(-4, 4), be = NZ(-4, 4), n = R(3, 6);
+          const h = (k) => (p ** (k + 1) - q ** (k + 1)) / (p - q);
+          const v = be * h(n) + al * h(n - 1);
+          const f = (k) => `(${U.poly([[1, ''], [-k, 'x']])})`;
+          return ask(id, t, 'Coefficient du développement d\'une fraction', 'Développer en série entière',
+            r`On développe $f(x) = \dfrac{${U.poly([[al, 'x'], [be, '']])}}{${f(p)}${f(q)}}$ en série entière au voisinage de $0$ : $f(x) = \displaystyle\sum_{n \geq 0}a_nx^n$. Calculez $a_{${n}}$.`,
+            `$${v}$`, [`$${be * h(n)}$`, `$${-v}$`, `$${be * h(n - 1) + al * h(n - 2)}$`, `$${v + al + be}$`],
+            r`Décomposez $f$ en éléments simples, ou trouvez une relation de récurrence entre les coefficients.`,
+            r`Le dénominateur vaut $${U.poly([[1, ''], [-(p + q), 'x'], [p * q, 'x^2']])}$ : en multipliant, $a_n = ${U.poly([[p + q, 'a_{n-1}'], [-p * q, 'a_{n-2}']])}$ pour $n \geq 2$.`,
+            r`On a $a_0 = ${be}$, $a_1 = ${al + be * (p + q)}$ et, pour $n \geq 2$, $a_n = ${U.poly([[p + q, 'a_{n-1}'], [-p * q, 'a_{n-2}']])}$. De proche en proche, $a_{${n}} = ${v}$.`, v);
+        },
+        sommeFactorielles() {
+          const x = pick([-3, -2, -1, 1, 2, 3]), al = t >= 3 ? 1 : 0;
+          const b2 = al ? R(-3, 3) : NZ(-3, 3), b1 = R(-4, 4), b0 = R(-5, 5);
+          const v = al * (x ** 3 + 3 * x * x + x) + b2 * (x * x + x) + b1 * x + b0;
+          const P = U.poly([[al, 'n^3'], [b2, 'n^2'], [b1, 'n'], [b0, '']]);
+          const pow = x === 1 ? '' : r`${x < 0 ? `(${x})` : x}^n`;
+          return ask(id, t, 'Somme d\'une série avec des factorielles', 'Calculer la somme d\'une série',
+            r`On écrit $\displaystyle\sum_{n=0}^{+\infty}\frac{${pow ? `(${P})${/^\d/.test(pow) ? r` \times ` : ''}${pow}` : P}}{n!} = c\,e${x === 1 ? '' : `^{${x}}`}$. Calculez $c$.`,
+            `$${v}$`, [`$${-v}$`, `$${al * x ** 3 + b2 * x * x + b1 * x + b0}$`, `$${v + x}$`, `$${v - 1}$`],
+            r`Écrivez le polynôme en $n$ sur la base $1, n, n(n-1), n(n-1)(n-2)$.`,
+            r`$\sum_{n}\frac{n(n-1)\cdots(n-k+1)}{n!}x^n = x^ke^x$, et $n^2 = n(n-1) + n$${al ? r`, $n^3 = n(n-1)(n-2) + 3n(n-1) + n$` : ''}.`,
+            r`Pour tout $x$ : $\sum\frac{n}{n!}x^n = xe^x$, $\sum\frac{n^2}{n!}x^n = (x^2 + x)e^x$${al ? r`, $\sum\frac{n^3}{n!}x^n = (x^3 + 3x^2 + x)e^x$` : ''}. En $x = ${x}$, ces facteurs valent $${x}$${al ? `, $${x * x + x}$ et $${x ** 3 + 3 * x * x + x}$` : ` et $${x * x + x}$`}. Donc $c = ${v}$.`, v);
+        },
+        normeUniforme() {
+          const [a, b] = pick([[1, 1], [2, 1], [1, 2], [3, 1], [1, 3], [2, 2], [3, 2], [2, 3]]), c = R(1, 12);
+          const v = rat(c * a ** a * b ** b, (a + b) ** (a + b));
+          return ask(id, t, 'Norme uniforme d\'une suite de fonctions', 'Distinguer les modes de convergence',
+            r`Pour $n \geq 1$ et $x \in [0 ; 1]$, soit $f_n(x) = ${c === 1 ? '' : c}x^{${a === 1 ? '' : a}n}(1 - x^n)${b > 1 ? `^${b}` : ''}$. Calculez $\displaystyle\lim_{n \to +\infty}\|f_n\|_\infty$, où $\|f_n\|_\infty = \displaystyle\sup_{[0 ; 1]}|f_n|$.`,
+            `$${v.tex}$`, ['$0$', `$${c}$`, `$${U.frac(c, 4)}$`, `$${U.frac(c * a, a + b)}$`, `$${U.frac(v.n * 2, v.d)}$`],
+            r`La suite converge simplement vers $0$, mais cela ne donne pas la limite de $\|f_n\|_\infty$.`,
+            r`Posez $u = x^n$ : quand $x$ décrit $[0 ; 1]$, $u$ décrit $[0 ; 1]$, et la norme ne dépend plus de $n$.`,
+            r`Avec $u = x^n$, $\|f_n\|_\infty = \sup_{u \in [0 ; 1]}${c === 1 ? '' : c}u${a > 1 ? `^${a}` : ''}(1 - u)${b > 1 ? `^${b}` : ''}$. La dérivée s'annule en $u = ${U.frac(a, a + b)}$, et le maximum vaut $${v.tex}$ pour tout $n$. La convergence simple vers $0$ n'est donc pas uniforme.`, v.input);
+        },
+        solutionsEntieres() {
+          let parts, n, counts, v;
+          do {
+            parts = U.pickDistinct([1, 2, 3, 4, 5, 6, 7], 3).sort((x, y) => x - y);
+            n = R(10, 28);
+            counts = [];
+            for (let z = 0; parts[2] * z <= n; z++) {
+              const m = n - parts[2] * z;
+              let c = 0;
+              for (let y = 0; parts[1] * y <= m; y++) if ((m - parts[1] * y) % parts[0] === 0) c++;
+              counts.push(c);
+            }
+            v = counts.reduce((x, y) => x + y, 0);
+          } while (v < 3);
+          const fac = parts.map((p) => `(1 - t${p > 1 ? `^${p}` : ''})`).join('');
+          const E = U.poly([[parts[0], 'x'], [parts[1], 'y'], [parts[2], 'z']]);
+          return ask(id, t, 'Nombre de solutions d\'une équation linéaire', 'Dénombrer avec une série génératrice',
+            r`Combien l'équation $${E} = ${n}$ a-t-elle de solutions $(x, y, z) \in \mathbb{N}^3$ ?`,
+            `$${v}$`, [`$${v + 1}$`, `$${v + 2}$`, `$${Math.max(0, v - 1)}$`, `$${v + 4}$`],
+            r`Fixez la valeur de $z$, puis comptez les couples $(x, y)$.`,
+            r`Le nombre cherché est aussi le coefficient de $t^{${n}}$ dans $\frac{1}{${fac}}$.`,
+            r`Le nombre cherché est le coefficient de $t^{${n}}$ dans $\frac{1}{${fac}}$, produit de trois séries géométriques. Autre voie : pour $z$ allant de $0$ à $${counts.length - 1}$, le nombre de couples $(x, y)$ est successivement $${counts.join(', ')}$. Le total est $${v}$.`, v, 'Saisir un nombre entier.');
+        },
+        equivalentSolutions() {
+          const k = R(2, 4);
+          let parts;
+          do parts = U.pickDistinct([1, 2, 3, 4, 5, 6, 7, 8, 9], k).sort((x, y) => x - y); while (parts.reduce((g, x) => U.gcd(g, x)) !== 1);
+          const prod = parts.reduce((x, y) => x * y, 1), v = rat(1, factorial(k - 1) * prod);
+          const E = U.poly(parts.map((p, i) => [p, `x_${i + 1}`]));
+          const fac = parts.map((p) => `(1 - t${p > 1 ? `^${p}` : ''})`).join('');
+          return ask(id, t, 'Équivalent d\'un nombre de solutions', 'Exploiter les pôles d\'une série génératrice',
+            r`Soit $a_n$ le nombre de solutions $(${parts.map((_, i) => `x_${i + 1}`).join(', ')}) \in \mathbb{N}^${k}$ de $${E} = n$. Calculez $\displaystyle\lim_{n \to +\infty}\frac{a_n}{${k === 2 ? 'n' : `n^${k - 1}`}}$.`,
+            `$${v.tex}$`, [`$${U.frac(1, prod)}$`, `$${U.frac(1, factorial(k) * prod)}$`, '$0$', `$${U.frac(1, parts.reduce((x, y) => x + y, 0))}$`, `$${U.frac(1, prod * factorial(k - 1) + 1)}$`],
+            r`Écrivez la série génératrice de $(a_n)$ : quel est son pôle d'ordre maximal ?`,
+            r`Près de $1$, $1 - t^p \sim p(1 - t)$. De plus, $\frac{1}{(1-t)^${k}} = \sum_n${k === 2 ? '(n+1)' : r`\binom{n+${k - 1}}{${k - 1}}`}t^n$.`,
+            r`$\sum a_nt^n = \frac{1}{${fac}}$. Les entiers $${parts.join(', ')}$ ont pour pgcd $1$, donc $1$ est la seule racine commune à tous les facteurs : c'est l'unique pôle d'ordre $${k}$, les autres ont un ordre inférieur et le même module. En $1$, la fraction est équivalente à $\frac{1}{${prod}(1-t)^${k}}$, donc $a_n \sim \frac{1}{${prod}} \times ${k === 2 ? 'n' : r`\frac{n^${k - 1}}{${k - 1}!}`}$. La limite est $${v.tex}$.`, v.input);
+        },
+        exposantCritique() {
+          const be = R(1, 9), k = R(1, 4), integ = Math.random() < 0.5;
+          const top = integ ? be + 1 : be;
+          const v = Math.ceil(top / k) - 1;
+          const xb = be === 1 ? 'x' : `x^${be}`, xk = k === 1 ? 'x' : `x^${k}`;
+          const lim = U.frac(top, k);
+          return ask(id, t, 'Exposant critique et mode de convergence', 'Distinguer les modes de convergence',
+            r`Pour $\alpha \in \mathbb{Z}$, $n \geq 1$ et $x \in [0 ; 1]$, soit $f_n(x) = n^\alpha ${xb}(1 - ${xk})^n$. Quel est le plus grand entier $\alpha$ pour lequel ${integ ? r`$\displaystyle\int_0^1f_n(x)\,dx \to 0$` : r`$(f_n)$ converge uniformément vers $0$ sur $[0 ; 1]$`} ?`,
+            `$${v}$`, [`$${v + 1}$`, `$${v + 2}$`, `$${v - 1}$`, `$${be}$`, `$${k}$`],
+            r`À quelle échelle en $n$ la fonction $x \mapsto ${xb}(1 - ${xk})^n$ se concentre-t-elle ?`,
+            r`Posez $x = ${k === 1 ? r`\frac sn` : r`\frac{s}{n^{1/${k}}}`}$ : alors $(1 - ${xk})^n \to e^{-s${k === 1 ? '' : `^${k}`}}$.`,
+            integ
+              ? r`Le changement de variable $x = ${k === 1 ? r`\frac sn` : r`s\,n^{-1/${k}}`}$ et la convergence dominée (car $(1 - u)^n \leq e^{-nu}$) donnent $\int_0^1f_n \sim C\,n^{\alpha - ${lim}}$ avec $C > 0$. La limite est nulle si et seulement si $\alpha < ${lim}$ : le plus grand entier est $${v}$.`
+              : r`Le maximum de $${xb}(1 - ${xk})^n$ est atteint pour $${xk} = \frac{${be}}{${be} + ${k === 1 ? '' : k}n}$, donc $\|f_n\|_\infty \sim C\,n^{\alpha - ${lim}}$ avec $C > 0$. La convergence est uniforme si et seulement si $\alpha < ${lim}$ : le plus grand entier est $${v}$.`,
+            v, 'Saisir un nombre entier.');
+        },
+        pointsFixes() {
+          const n = R(4, 8), k = R(1, n - 2);
+          const D = [1, 0];
+          for (let i = 2; i <= n; i++) D.push((i - 1) * (D[i - 1] + D[i - 2]));
+          const v = binomial(n, k) * D[n - k];
+          return ask(id, t, 'Permutations à nombre de points fixes donné', 'Dénombrer avec une série génératrice',
+            r`Combien le groupe symétrique $S_${n}$ contient-il de permutations ayant exactement $${k}$ ${k > 1 ? 'points fixes' : 'point fixe'} ?`,
+            `$${v}$`, [`$${binomial(n, k) * factorial(n - k)}$`, `$${binomial(n, k)}$`, `$${D[n - k] === v ? v + n : D[n - k]}$`, `$${v + n}$`, `$${factorial(n - k)}$`],
+            r`Choisissez d'abord les points fixes ; que doit faire la permutation sur les autres éléments ?`,
+            r`Le nombre $D_m$ de permutations sans point fixe de $m$ éléments vérifie $D_m = m!\sum_{j=0}^m\frac{(-1)^j}{j!}$.`,
+            r`On choisit les points fixes ($\binom{${n}}{${k}} = ${binomial(n, k)}$ choix), puis un dérangement des $${n - k}$ autres éléments ($D_${n - k} = ${D[n - k]}$ choix). La réponse est $${v}$. La série génératrice exponentielle de $(D_m)$ est $\frac{e^{-x}}{1 - x}$.`, v);
+        }
+      };
+      const byTier = {
+        1: ['rayon', 'sommeQuadratique', 'coefficient'],
+        2: ['rayon', 'normeUniforme', 'sommeFactorielles', 'solutionsEntieres'],
+        3: ['exposantCritique', 'pointsFixes', 'solutionsEntieres', 'normeUniforme'],
+        4: ['equivalentSolutions', 'exposantCritique', 'pointsFixes', 'sommeFactorielles']
+      };
+      return fam[pick(byTier[t])]();
+    }
+};
+const api = { AGREG_DEDICATED: Object.assign({}, window.MathsGenerators.AGREG_DEDICATED, DEDICATED) };
+Object.assign(window.MathsGenerators, api);
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
 const pick = (arr) => window.MathsGenUtils.randChoice(arr);
 const SOURCES = {
 'agreg-14': ['L3-SDF', 'L3-SER']
 };
+const EXTERNE = new Set([
+    'Valeur d\'un polynôme cyclotomique', 'Nombre de facteurs irréductibles sur les rationnels', 'Nombre premier du critère d\'Eisenstein', 'Calcul d\'un résultant',
+    'Composantes connexes d\'une partie de la droite', 'Convolution de deux fonctions en escalier', 'Exposants de convergence dans Lᵖ',
+    'Localiser un spectre avec les disques', 'Conditionnement pour la norme infinie', 'Dernier pivot d\'une factorisation LU',
+    'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale'
+  ]);
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
 const DEDICATED_SHARE = 0.7;
 const api = {
@@ -501,6 +696,7 @@ const api = {
         q = null;
       }
       if (!q || !q.statement) return null;
+      if (EXTERNE.has(q.title)) q.statement = `(Programme de l'externe.) ${q.statement}`;
       q.chapterId = chapterId;
       q.tier = t;
       q.id = `${chapterId}-${useDed ? 'ded' : 'lic'}-gen-${Date.now()}-${Math.floor(Math.random() * 10000)}`;

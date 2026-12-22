@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generateOrg3(tier = 1, mastery = 0) {
     return this._h3a_run('Org3', tier, mastery, {
@@ -591,4 +591,37 @@ _h3a_origOrg3(tier = 1, mastery = 0) {
     }
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_Org3() {
+      const a = rnd(2, 5), b = rnd(-6, 6, [0]), x1 = rnd(1, 3), x2 = x1 + rnd(2, 4), y1 = a * x1 + b, y2 = a * x2 + b;
+      if (Math.random() < 0.5) {
+        return {
+          type: 'relations', sujet: 'coefficient directeur', intro: `Une droite d'équation $y = ax + b$ passe par $A(${x1} ; ${y1})$ et $B(${x2} ; ${y2})$. ${nom()} cherche $a$.`, fausse: 3, v: { a, b },
+          lignes: [{ t: `Les abscisses augmentent de $${x2} - ${x1} = ${x2 - x1}$.`, c: `${x2}-${x1} = ${x2 - x1}` }, { t: `Les ordonnées augmentent de $${y2} - ${par(y1)} = ${y2 - y1}$.`, c: `${y2}-(${y1}) = ${y2 - y1}` }, `$a = ${fr(x2 - x1, y2 - y1)} = ${G.formatFraction(x2 - x1, y2 - y1)}$`],
+          pourquoi: 'Le coefficient directeur dit de combien $y$ augmente quand $x$ augmente de $1$ : c\'est la différence des **ordonnées** divisée par celle des abscisses.',
+          correction: `$a = ${fr(y2 - y1, x2 - x1)} = ${a}$.`,
+          demande: 'Combien vaut $a$ ?', reponse: a, cible: 'a',
+          indice: 'Teste la valeur trouvée : en avançant de $1$ vers la droite, de combien monte-t-on ?', indice2: '$a = \\frac{y_B - y_A}{x_B - x_A}$.'
+        };
+      }
+      return {
+        type: 'relations', sujet: 'ordonnée à l\'origine', intro: `Une droite d'équation $y = ${a}x + b$ passe par $A(${x1} ; ${y1})$. ${nom()} cherche $b$.`, fausse: 2, v: { b },
+        lignes: [`$${y1} = ${a} \\times ${x1} + b$`, `$b = ${y1} + ${a * x1}$`, `$b = ${y1 + a * x1}$`],
+        pourquoi: `Pour isoler $b$, on **soustrait** $${a * x1}$ aux deux membres.`,
+        correction: `$b = ${y1} - ${a * x1} = ${b}$.`,
+        demande: 'Combien vaut $b$ ?', reponse: b, cible: 'b',
+        indice: 'Remplace $b$ par la valeur trouvée dans la première ligne.', indice2: 'Le contraire d\'ajouter est soustraire.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["Org3"] = "16bca6";

@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generateN1(tier = 1, mastery = 0) {
     return this._h3a_run('N1', tier, mastery, {
@@ -799,4 +799,30 @@ _h3a_origN1(tier = 1, mastery = 0) {
     }
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const qa = (n, d) => G.fracAnswer(n, d);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+const calculDe = () => `Voici le calcul ${de(nom())}.`;
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_N1() {
+      const [a, b] = pick([[1, 2], [2, 3], [3, 4], [1, 4], [2, 5]]), d = pick([3, 5, 7].filter((k) => k !== b)), c = rnd(1, 5, [d]);
+      const [n, m] = [a * b * d + a * c, b * b * d];
+      return {
+        type: 'calcul', sujet: 'fractions et priorités', intro: calculDe(), fausse: 2,
+        lignes: [`$${fr(a, b)} + ${fr(a, b)} \\times ${fr(c, d)}$`, `$= ${fr(2 * a, b)} \\times ${fr(c, d)}$`, `$= ${fr(2 * a * c, b * d)}$`],
+        pourquoi: 'La multiplication est prioritaire, avec des fractions comme avec des entiers.',
+        correction: `$${fr(a, b)} + ${fr(a * c, b * d)} = ${fr(a * d, b * d)} + ${fr(a * c, b * d)} = ${fr(a * d + a * c, b * d)}$${G.gcd(a * d + a * c, b * d) > 1 ? ` $= ${G.formatFraction(n, m)}$` : ''}.`.replace(/(\$= )(\d+\$)/, '$1$2'),
+        demande: 'Quel est le résultat juste ?\n\n*Écrire un entier ou une fraction irréductible, par exemple 3/4.*', reponse: qa(a * d + a * c, b * d),
+        indice: 'Quelle opération doit être faite en premier ?', indice2: 'Calcule le produit, puis réduis au même dénominateur.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["N1"] = "16bca6";

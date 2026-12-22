@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate4D1(tier = 1, mastery = 0) {
     return this._h4_run('4D1', tier, mastery);
@@ -575,4 +575,42 @@ _h5_ln(x1, y1, x2, y2, o = {}) {
     return `<line x1="${(+x1).toFixed(1)}" y1="${(+y1).toFixed(1)}" x2="${(+x2).toFixed(1)}" y2="${(+y2).toFixed(1)}" stroke="${o.stroke || 'var(--text-main, #334155)'}" stroke-width="${o.w || 1.6}"${o.dash ? ` stroke-dasharray="${o.dash}"` : ''}/>`;
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const dec = (x) => G.formatDecimal(x);
+const txt = (x) => G.formatDecimal(x, { text: true });
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_4D1() {
+      if (Math.random() < 0.5) {
+        const n1 = rnd(2, 6), n2 = rnd(1, 4, [n1]), a = rnd(4, 9), b = a + (n1 + n2) * rnd(1, 2);
+        const S = n1 * a + n2 * b, N = n1 + n2;
+        return {
+          type: 'relations', sujet: 'moyenne pondérée', intro: `$${n1}$ élèves ont eu $${a}$ et $${n2}$ ${n2 > 1 ? 'élèves ont' : 'élève a'} eu $${b}$. ${nom()} calcule la moyenne.`, fausse: 2,
+          lignes: [`$${n1} \\times ${a} + ${n2} \\times ${b} = ${S}$`, { t: 'Il y a deux notes différentes, donc on divise par $2$.', c: `2 = ${N}` }, { t: `La moyenne est $${S} \\div 2 = ${dec(S / 2)}$.`, c: `${S / 2} = ${S / N}` }],
+          pourquoi: `On divise par l'effectif **total** : il y a $${n1} + ${n2} = ${N}$ élèves.`,
+          correction: `La moyenne est $${S} \\div ${N} = ${dec(S / N)}$.`,
+          demande: 'Quelle est la moyenne ?', reponse: txt(S / N), cible: `${S}/${N}`,
+          indice: 'Le résultat final est-il compris entre les deux notes ?', indice2: 'Combien d\'élèves ont composé ?'
+        };
+      }
+      const s = G.shuffle([rnd(3, 6), rnd(7, 9), rnd(10, 12), rnd(13, 15), rnd(16, 19)]);
+      const tri = [...s].sort((x, y) => x - y);
+      if (s[2] === tri[2]) [s[2], s[0]] = [s[0], s[2]];
+      return {
+        type: 'relations', sujet: 'médiane', intro: `Voici cinq valeurs : $${s.join('$ ; $')}$. ${nom()} cherche la médiane.`, fausse: 2, v: { m: tri[2] },
+        lignes: [{ t: 'Il y a $5$ valeurs, la médiane est la troisième de la série ordonnée.', c: '5 = 2*2+1' }, { t: `La valeur du milieu est $${s[2]}$, donc la médiane est $${s[2]}$.`, c: `m = ${s[2]}` }],
+        pourquoi: 'La série doit d\'abord être rangée dans l\'ordre croissant.',
+        correction: `Dans l'ordre : $${tri.join('$ ; $')}$. La médiane est $${tri[2]}$.`,
+        demande: 'Quelle est la médiane ?', reponse: tri[2], cible: 'm',
+        indice: 'Combien de valeurs sont plus petites que la réponse proposée ? Et plus grandes ?', indice2: 'Range les valeurs avant de chercher celle du milieu.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["4D1"] = "004ebf";

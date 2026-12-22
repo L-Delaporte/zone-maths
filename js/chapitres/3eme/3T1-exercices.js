@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate3T1(tier = 1, mastery = 0) {
     return this._h3a_run('3T1', tier, mastery, {
@@ -453,4 +453,26 @@ _h3a_3T1_moyp4(t) {
     };
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_3T1() {
+      const a = rnd(2, 12), b = rnd(2, 9), k = rnd(2, 5);
+      return {
+        type: 'relations', sujet: 'formule de tableur', intro: `Dans un tableur, A2 contient $${a}$, B2 contient $${b}$ et C2 contient la formule **=A2+B2*${k}**. Voici le raisonnement ${de(nom())}.`, fausse: 2,
+        lignes: [{ t: `Le tableur calcule $${a} + ${b} \\times ${k}$.`, c: `${a}+${b}*${k} = ${a + b * k}` }, { t: `Il commence par $${a} + ${b} = ${a + b}$.`, c: `(${a}+${b})*${k} = ${a + b * k}` }, { t: `C2 affiche $${a + b} \\times ${k} = ${(a + b) * k}$.`, c: `${(a + b) * k} = ${a + b * k}` }],
+        pourquoi: 'Un tableur respecte les priorités opératoires : il effectue d\'abord la multiplication.',
+        correction: `$${a} + ${b * k} = ${a + b * k}$. Pour additionner d'abord, il faudrait écrire =(A2+B2)*${k}.`,
+        demande: 'Quel nombre s\'affiche dans C2 ?', reponse: a + b * k, cible: `${a}+${b}*${k}`,
+        indice: 'Dans quel ordre fait-on ces deux opérations ?', indice2: 'L\'étoile représente la multiplication.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["3T1"] = "16bca6";

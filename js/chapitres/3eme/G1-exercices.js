@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 buildThalesEmboiteSvg({
     A = "A", B = "B", C = "C", M = "M", N = "N",
@@ -758,4 +758,27 @@ _h3b_thRatio() {
     return { p, q };
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_G1() {
+      const AM = rnd(2, 5), MB = rnd(2, 6, [AM]), k = rnd(1, 3), AB = AM + MB, BC = AB * k, MN = AM * k;
+      return {
+        type: 'relations', sujet: 'théorème de Thalès', intro: `$M$ est sur $[AB]$, $N$ est sur $[AC]$ et $(MN)$ est parallèle à $(BC)$. On sait que $AM = ${AM}$ cm, $MB = ${MB}$ cm et $BC = ${BC}$ cm. ${nom()} calcule $MN$.`, fausse: 2, v: { AM, MB, AB, BC, MN },
+        lignes: ['$\\dfrac{AM}{AB} = \\dfrac{MN}{BC}$', `$${fr(AM, MB)} = ${fr('MN', BC)}$`, `$MN = ${G.formatFraction(AM * BC, MB)}$`],
+        pourquoi: `Le rapport utilise le côté entier : $AB = ${AM} + ${MB} = ${AB}$ cm, et non $MB$.`,
+        correction: `$${fr(AM, AB)} = ${fr('MN', BC)}$, donc $MN = ${fr(`${AM} \\times ${BC}`, AB)} = ${MN}$ cm.`,
+        demande: 'Combien mesure $MN$, en centimètres ?', reponse: MN, cible: 'MN',
+        indice: 'Vérifie que chaque lettre a été remplacée par la bonne longueur.', indice2: 'Les longueurs du triangle $ABC$ partent du sommet commun $A$.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["G1"] = "16bca6";

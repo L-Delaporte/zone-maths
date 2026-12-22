@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _xf(n, d = 1) {
     if (d < 0) { n = -n; d = -d; }
@@ -418,4 +418,27 @@ window.MathsPremiereVoiesGenerators = window.MathsPremiereVoiesGenerators || {};
 window.MathsPremiereVoiesGenerators._G4X = Object.assign({
 '1T5': { 1: ['_g4TanNb'], 2: ['_g4TanEq'], 3: ['_g4DerSig'] }
 }, window.MathsPremiereVoiesGenerators._G4X);
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const poly = (...c) => G.formatPoly(c);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+const XS = [-3, -1.5, 0.5, 1, 2, 4];
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_1T5() {
+      const a = rnd(1, 4), b = rnd(2, 9), c = rnd(1, 9);
+      return {
+        type: 'relations', sujet: 'dériver un polynôme', intro: `Soit $f(x) = ${poly(a, 0, b, c)}$. ${nom()} calcule $f'(x)$.`, fausse: 3, v: { xs: XS, "f'": (x) => 3 * a * x * x + b },
+        lignes: [{ t: `La dérivée de $${a === 1 ? '' : a}x^3$ est $${3 * a}x^2$.`, c: `3*${a} = ${3 * a}` }, { t: `La dérivée de $${b}x$ est $${b}$.`, c: `${b} = ${b}` }, { t: `La dérivée de $${c}$ est $${c}$.`, c: `${c} = 0` }, `$f'(x) = ${3 * a}x^2 + ${b} + ${c}$`],
+        pourquoi: 'Une fonction constante ne varie pas : sa dérivée est **nulle**.',
+        correction: `$f'(x) = ${3 * a}x^2 + ${b}$.`,
+        demande: 'Quelle est l\'expression juste de $f\'(x)$ ?', reponse: poly(3 * a, 0, b), cible: "f'(x)", plus: { answerType: 'developpement', placeholder: 'Par exemple 6x^2 + 5' },
+        indice: 'Quelle est la pente de la courbe d\'une fonction constante ?', indice2: 'Vérifie les dérivées terme à terme.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["1T5"] = "02a3f9";

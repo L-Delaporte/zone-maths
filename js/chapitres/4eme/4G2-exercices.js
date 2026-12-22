@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 buildSvgPill(x, y, text, isUnknown = false) {
     if (text === null || text === undefined || text === '') return '';
@@ -966,4 +966,36 @@ _h4_fams4G2b(t) {
     return T[t];
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const dec = (x) => G.formatDecimal(x);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_4G2() {
+      const m = rnd(3, 9), h = 2 * m;
+      if (Math.random() < 0.5) {
+        return {
+          type: 'relations', sujet: 'droite des milieux', intro: `Dans un triangle $ABC$, $M$ est le milieu de $[AB]$, $N$ celui de $[AC]$, et $MN = ${m}$ cm. ${nom()} cherche $BC$.`, fausse: 2, v: { MN: m, BC: h },
+          lignes: [{ t: '$M$ et $N$ sont les milieux de deux côtés, donc $(MN)$ est parallèle à $(BC)$.', c: null }, { t: 'La droite des milieux donne $BC = MN \\div 2$.', c: `BC = MN/2` }, `$BC = ${dec(m / 2)}$`],
+          pourquoi: 'C\'est $MN$ qui vaut la moitié de $BC$ : le petit segment est le segment des milieux.',
+          correction: `$BC = 2 \\times ${m} = ${h}$ cm.`,
+          demande: 'Combien mesure $BC$, en centimètres ?', reponse: h, cible: 'BC',
+          indice: 'Sur une figure, lequel des deux segments est le plus long ?', indice2: 'Le segment qui joint deux milieux mesure la moitié du troisième côté.'
+        };
+      }
+      return {
+        type: 'relations', sujet: 'cercle circonscrit', intro: `Le triangle $ABC$ est rectangle en $A$ et $BC = ${h}$ cm. $O$ est le centre de son cercle circonscrit. ${nom()} cherche $OA$.`, fausse: 2, v: { BC: h, OA: m, OB: m },
+        lignes: [{ t: '$O$ est le milieu de l\'hypoténuse $[BC]$ : $OB = BC \\div 2$.', c: 'OB = BC/2' }, { t: '$[OA]$ est un diamètre du cercle : $OA = BC$.', c: 'OA = BC' }, `$OA = ${h}$`],
+        pourquoi: '$O$ est le centre et $A$ est un point du cercle : $[OA]$ est un **rayon**.',
+        correction: `$OA = OB = ${h} \\div 2 = ${m}$ cm.`,
+        demande: 'Combien mesure $OA$, en centimètres ?', reponse: m, cible: 'OA',
+        indice: 'Trace le cercle : quel segment est un diamètre ?', indice2: 'Un rayon relie le centre à un point du cercle.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["4G2"] = "004ebf";

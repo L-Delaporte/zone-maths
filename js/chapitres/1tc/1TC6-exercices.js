@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsPremiereVoiesGenerators = Object.assign(window.MathsPremiereVoiesGenerators || {}, {
 _1TC6_CTX: [
     { s: 1, txt: (t) => `Le nombre d'abonnés d'une médiathèque augmente de $${t}\\,\\%$ par an.`, g: 'le nombre d\'abonnés', per: 'an' },
@@ -376,4 +376,28 @@ window.MathsPremiereVoiesGenerators = window.MathsPremiereVoiesGenerators || {};
 window.MathsPremiereVoiesGenerators._G4X = Object.assign({
 '1TC6': { 1: ['_g4Nature'], 2: ['_g4GeoNext'] }
 }, window.MathsPremiereVoiesGenerators._G4X);
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const pick = (list) => G.randChoice(list);
+const dec = (x) => G.formatDecimal(x);
+const r4 = (x) => Math.round(x * 1e4) / 1e4;
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_1TC6() {
+      const t = pick([10, 20, 30, 40, 50]), k = r4((1 + t / 100) ** 2), T = r4((k - 1) * 100);
+      return {
+        type: 'relations', sujet: 'taux d\'évolution moyen', intro: `Une population augmente de $${dec(T)}\\,\\%$ en deux ans. ${nom()} cherche le taux annuel moyen $t$, en pourcentage.`, fausse: 2, v: { t },
+        lignes: [{ t: `Le coefficient global est $1 + ${fr(dec(T), 100)} = ${dec(k)}$.`, c: `1+${T}/100 = ${k}` }, { t: `Il y a deux ans, donc $t = ${dec(T)} \\div 2$.`, c: `t = ${T}/2` }, `$t = ${dec(T / 2)}$`],
+        pourquoi: 'Les hausses se **multiplient** d\'une année sur l\'autre : on ne partage pas le pourcentage en deux.',
+        correction: `Le coefficient annuel est $\\sqrt{${dec(k)}} = ${dec(1 + t / 100)}$, donc $t = ${t}$.`,
+        demande: 'Combien vaut $t$ ?', reponse: t, cible: 't',
+        indice: 'Applique deux fois de suite le taux trouvé à $100$ habitants.', indice2: 'Quel nombre, multiplié par lui-même, donne le coefficient global ?'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["1TC6"] = "311812";

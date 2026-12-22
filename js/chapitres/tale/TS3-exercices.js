@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _TS3_fact(n) { let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; },
 _TS3_A(n, k) { let r = 1; for (let i = 0; i < k; i++) r *= n - i; return r; },
@@ -265,4 +265,25 @@ gen_TS3(tier) {
       `$N = 2^{${n}} - 1 - ${n} = ${N(pw(2, n))} - ${n + 1} = ${N(val)}$.`);
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_TS3() {
+      const n = rnd(5, 10), A = n * (n - 1) * (n - 2);
+      return {
+        type: 'relations', sujet: 'l\'ordre compte-t-il ?', intro: `On choisit $3$ délégués parmi $${n}$ élèves, sans ordre. ${nom()} compte les choix possibles.`, fausse: 2,
+        lignes: [{ t: `En tenant compte de l'ordre, il y a $${n} \\times ${n - 1} \\times ${n - 2} = ${A}$ choix.`, c: `${n}*${n - 1}*${n - 2} = ${A}` }, { t: 'Chaque groupe de $3$ élèves est ainsi compté $3$ fois.', c: '3 = 3*2*1' }, { t: `Il y a donc $${A} \\div 3 = ${A / 3}$ choix.`, c: `${A}/3 = binom(${n};3)` }],
+        pourquoi: '$3$ élèves peuvent être rangés de $3! = 3 \\times 2 \\times 1 = 6$ façons : chaque groupe est compté $6$ fois.',
+        correction: `$${A} \\div 6 = ${A / 6}$ choix.`,
+        demande: 'Combien y a-t-il de choix possibles ?', reponse: A / 6, cible: `binom(${n};3)`,
+        indice: 'Écris toutes les façons de ranger Ana, Bob et Cléo.', indice2: '$\\binom{n}{k} = \\frac{n!}{k!(n-k)!}$.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["TS3"] = "b826ea";

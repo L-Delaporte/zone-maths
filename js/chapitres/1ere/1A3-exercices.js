@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/lyceeFigures2nde.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/erreursLycee.js, js/schemas.js, js/lyceeFigures2nde.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _x1A3nd(tier) {
     const kind = this.randInt(0, 3);
@@ -466,5 +466,31 @@ reg('1A3', 1, '_g1A3var');
 reg('1A3', 2, '_g1A3zer');
 reg('1A3', 3, '_g1A3sgn');
 reg('1A3', 4, '_g1A3der');
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const poly = (...c) => G.formatPoly(c);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+const XS = [-3, -1.5, 0.5, 1, 2, 4];
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_1A3() {
+      const a = rnd(2, 5), b = rnd(1, 7), c = rnd(2, 5), d = rnd(-7, 7, [0]);
+      if (a * d + b * c === 0) return this.erreur_1A3();
+      return {
+        type: 'relations', sujet: 'dérivée d\'un produit', intro: `Soit $f(x) = (${poly(a, b)})(${poly(c, d)})$. ${nom()} calcule $f'(x)$, avec $u(x) = ${poly(a, b)}$ et $v(x) = ${poly(c, d)}$.`, fausse: 3,
+        v: { xs: XS, "u'": () => a, "v'": () => c, "f'": (x) => 2 * a * c * x + a * d + b * c },
+        lignes: [`$u'(x) = ${a}$`, `$v'(x) = ${c}$`, `$f'(x) = ${a} \\times ${c}$`, `$f'(x) = ${a * c}$`],
+        pourquoi: 'La dérivée d\'un produit n\'est pas le produit des dérivées : $(uv)\' = u\'v + uv\'$.',
+        correction: `$f'(x) = ${a}(${poly(c, d)}) + ${c}(${poly(a, b)}) = ${poly(2 * a * c, a * d + b * c)}$.`,
+        demande: 'Quelle est l\'expression juste de $f\'(x)$, développée et réduite ?', reponse: poly(2 * a * c, a * d + b * c), cible: "f'(x)", plus: { answerType: 'developpement', placeholder: 'Par exemple 6x + 5' },
+        indice: 'Développe $f(x)$ : quel est son degré ? Et celui de sa dérivée ?', indice2: 'La formule contient deux termes, un par facteur dérivé.'
+      };
+    }
+});
 })();
 (window.MathsChapitres = window.MathsChapitres || {})["1A3"] = "d1ac43";

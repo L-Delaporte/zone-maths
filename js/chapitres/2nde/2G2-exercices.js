@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures2nde.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures2nde.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 gen_2G2(tier) {
     const xq = this._lyX('2G2', tier, [1, 1, 1, 1][tier - 1]);
@@ -516,4 +516,27 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 '2G2': { 1: ['_x2G2B', '_x2G2rep', '_x2G2lec', '_x2G2chas'], 2: ['_x2G2det', '_x2G2norm', '_x2G2chas', '_x2G2para', '_x2G2klec', '_x2G2sfig'], 3: ['_x2G2k', '_x2G2mil', '_x2G2paraD'], 4: ['_x2G2al', '_x2G2decomp'] }
 }, window.MathsLyceeGenerators._LYX);
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_2G2() {
+      const a = rnd(2, 6), b = rnd(1, 5), c = rnd(2, 6), d = rnd(1, 5);
+      if (a * d === b * c) return this.erreur_2G2();
+      return {
+        type: 'relations', sujet: 'déterminant de deux vecteurs', intro: `On donne $\\vec{u}(${a} ; -${b})$ et $\\vec{v}(${c} ; ${d})$. ${nom()} calcule leur déterminant $D$.`, fausse: 2, v: { D: a * d + b * c },
+        lignes: [`$D = ${a} \\times ${d} - (-${b}) \\times ${c}$`, `$D = ${a * d} - ${b * c}$`, `$D = ${a * d - b * c}$`],
+        pourquoi: `$-(-${b}) \\times ${c} = +${b * c}$ : les deux signes $-$ se compensent.`,
+        correction: `$D = ${a * d} + ${b * c} = ${a * d + b * c}$. Il n'est pas nul : les vecteurs ne sont pas colinéaires.`,
+        demande: 'Combien vaut $D$ ?', reponse: a * d + b * c, cible: 'D',
+        indice: 'Calcule séparément $(-' + b + ') \\times ' + c + '$, puis soustrais.', indice2: 'Garde les parenthèses autour du nombre négatif jusqu\'au bout.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["2G2"] = "bd01ca";

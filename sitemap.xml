@@ -3,71 +3,71 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://etabli-des-maths.fr/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/exercices-de-maths/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/reviser-le-brevet-de-maths/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/reussir-le-bac-de-maths/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/epreuve-anticipee-de-maths/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/maths-complementaires/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/entrainement-maths/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/preparer-le-capes-de-maths/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/epreuve-d-entretien-capes/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/rituels.html</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/brevet.html</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/bac.html</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/enseignants.html</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/parents.html</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/a-propos.html</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/mentions-legales.html</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/cours/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/cours/6e/nombres-entiers-et-decimaux.html</loc>
@@ -846,6 +846,114 @@
     <lastmod>2026-11-14</lastmod>
   </url>
   <url>
+    <loc>https://etabli-des-maths.fr/cours/agregation/dualite-determinants-operations-elementaires.html</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://etabli-des-maths.fr/cours/agregation/reduction-des-endomorphismes.html</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://etabli-des-maths.fr/cours/agregation/groupes-quotients-actions-groupes-finis-et-groupe.html</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://etabli-des-maths.fr/cours/agregation/groupes-et-geometrie.html</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://etabli-des-maths.fr/cours/agregation/anneaux-ideaux-arithmetique-et-anneau-n.html</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://etabli-des-maths.fr/cours/agregation/polynomes-et-fractions-rationnelles.html</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://etabli-des-maths.fr/cours/agregation/extensions-de-corps-et-corps-finis.html</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://etabli-des-maths.fr/cours/agregation/formes-quadratiques.html</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://etabli-des-maths.fr/cours/agregation/geometrie-affine.html</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://etabli-des-maths.fr/cours/agregation/suites-series-numeriques-et-developpements.html</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://etabli-des-maths.fr/cours/agregation/fonctions-d-une-variable-reelle.html</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://etabli-des-maths.fr/cours/agregation/espaces-metriques.html</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://etabli-des-maths.fr/cours/agregation/espaces-vectoriels-normes.html</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://etabli-des-maths.fr/cours/agregation/suites-et-series-de-fonctions.html</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://etabli-des-maths.fr/cours/agregation/calcul-differentiel.html</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://etabli-des-maths.fr/cours/agregation/equations-differentielles.html</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://etabli-des-maths.fr/cours/agregation/integration-theoremes-de-convergence-integrales.html</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://etabli-des-maths.fr/cours/agregation/fonctions-holomorphes-et-meromorphes.html</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://etabli-des-maths.fr/cours/agregation/series-de-fourier-et-transformation-de-fourier.html</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://etabli-des-maths.fr/cours/agregation/probabilites-lois-independance-fonctions-generatrices.html</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://etabli-des-maths.fr/cours/agregation/convergences-de-variables-aleatoires.html</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://etabli-des-maths.fr/cours/agregation/methodes-numeriques.html</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://etabli-des-maths.fr/cours/agregation/modelisation-option-a-probabilites-et-statistiques.html</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://etabli-des-maths.fr/cours/agregation/modelisation-option-b-calcul-scientifique.html</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://etabli-des-maths.fr/cours/agregation/modelisation-option-c-algebre-et-calcul-formel.html</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://etabli-des-maths.fr/cours/agregation/reussir-les-epreuves-ecrites.html</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://etabli-des-maths.fr/cours/agregation/reussir-les-epreuves-orales.html</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
     <loc>https://etabli-des-maths.fr/cours/professeur-des-ecoles/nombres-entiers.html</loc>
     <lastmod>2026-11-14</lastmod>
   </url>
@@ -1031,70 +1139,74 @@
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/cours/6e/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/cours/5e/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/cours/4e/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/cours/3e/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/cours/seconde/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/cours/premiere/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/cours/premiere-tronc-commun/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/cours/premiere-technologique/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/cours/terminale/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/cours/l1/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/cours/l2/</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/cours/l3/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/cours/capes/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://etabli-des-maths.fr/cours/agregation/</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/cours/professeur-des-ecoles/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/cours/prepa-sante/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/cours/pass-las/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://etabli-des-maths.fr/cours/veto-bcpst/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
 </urlset>

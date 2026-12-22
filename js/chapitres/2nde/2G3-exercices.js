@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures2nde.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures2nde.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 gen_2G3(tier) {
     const xq = this._lyX('2G3', tier, [1, 1, 2, 1][tier - 1]);
@@ -475,5 +475,31 @@ reg('2G3', 1, '_g2G3lec');
 reg('2G3', 2, '_g2G3eq');
 reg('2G3', 3, '_g2G3asso');
 reg('2G3', 4, '_g2G3inter');
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const ff = (n, d) => G.formatFraction(n, d);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const poly = (...c) => G.formatPoly(c);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_2G3() {
+      const p = rnd(2, 5), q = p * rnd(2, 4), m = q / p, x = rnd(1, 4), y = rnd(-5, 9);
+      const b = y - m * x;
+      return {
+        type: 'relations', sujet: 'pente d\'une droite', intro: `Une droite passe par $A(${x} ; ${y})$ et a pour vecteur directeur $\\vec{u}(${p} ; ${q})$. ${nom()} cherche son équation réduite $y = mx + p$.`, fausse: 2, v: { m },
+        lignes: [{ t: `$\\vec{u}(${p} ; ${q})$ : quand $x$ augmente de $${p}$, $y$ augmente de $${q}$.`, c: `${p}*m = ${q}` }, `$m = ${fr(p, q)} = ${ff(p, q)}$`, { t: `L'équation est $y = ${ff(p, q)}x + p$, avec $${y} = ${ff(p, q)} \\times ${x} + p$.`, c: `m = ${p}/${q}` }],
+        pourquoi: 'Le coefficient directeur est l\'augmentation de $y$ quand $x$ augmente de $1$ : l\'**ordonnée** du vecteur divisée par son abscisse.',
+        correction: `$m = ${fr(q, p)} = ${m}$, et l'équation réduite est $y = ${poly(m, b)}$.`,
+        demande: 'Combien vaut $m$ ?', reponse: m, cible: 'm',
+        indice: 'Trace le vecteur à partir de $A$ : la droite est-elle très pentue ou peu pentue ?', indice2: 'Si $\\vec{u}(a ; b)$ dirige la droite, avec $a \\neq 0$, alors $m = \\frac{b}{a}$.'
+      };
+    }
+});
 })();
 (window.MathsChapitres = window.MathsChapitres || {})["2G3"] = "bd01ca";

@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsPremiereVoiesGenerators = Object.assign(window.MathsPremiereVoiesGenerators || {}, {
 _1T5_px(cs, v = 'x') {
     const n = cs.length - 1; const out = [];
@@ -428,4 +428,26 @@ window.MathsPremiereVoiesGenerators = window.MathsPremiereVoiesGenerators || {};
 window.MathsPremiereVoiesGenerators._G4X = Object.assign({
 '1T6': { 1: ['_g4NuaG'], 2: ['_g4AjEst'], 3: ['_g4AjEq'] }
 }, window.MathsPremiereVoiesGenerators._G4X);
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_1T6() {
+      const a = rnd(2, 6), X = rnd(3, 9), b = rnd(2, 30), Y = a * X + b;
+      return {
+        type: 'relations', sujet: 'droite passant par le point moyen', intro: `Une droite d'ajustement de coefficient directeur $${a}$ passe par le point moyen $G(${X} ; ${Y})$ d'un nuage. ${nom()} cherche son équation $y = ${a}x + b$.`, fausse: 2, v: { b },
+        lignes: [{ t: `$G$ est sur la droite : $${Y} = ${a} \\times ${X} + b$.`, c: `${Y} = ${a}*${X}+b` }, `$b = ${Y} + ${a * X}$`, `$b = ${Y + a * X}$`],
+        pourquoi: `$${a * X}$ est ajouté à $b$ : pour isoler $b$, on le **soustrait** aux deux membres.`,
+        correction: `$b = ${Y} - ${a * X} = ${b}$ : la droite a pour équation $y = ${a}x + ${b}$.`,
+        demande: 'Combien vaut $b$ ?', reponse: b, cible: 'b',
+        indice: 'Remplace $b$ par le résultat final dans la première ligne.', indice2: 'L\'ordonnée à l\'origine est la valeur de $y$ quand $x = 0$ : est-elle plus grande ou plus petite que celle de $G$ ?'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["1T6"] = "02a3f9";

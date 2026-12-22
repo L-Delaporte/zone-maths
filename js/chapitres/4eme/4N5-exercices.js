@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate4N5(tier = 1, mastery = 0) {
     return this._h4_run('4N5', tier, mastery);
@@ -782,4 +782,74 @@ _h4_fams4N5(t) {
     return T[t];
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+const calculDe = () => `Voici le calcul ${de(nom())}.`;
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_4N5() {
+      if (Math.random() < 0.5) {
+        const a = rnd(2, 6), b = rnd(2, 9), c = rnd(a + 1, 12);
+        return {
+          type: 'calcul', sujet: 'développer avec un signe moins', intro: calculDe(), fausse: 2,
+          lignes: [`$${c}x - ${a}(x - ${b})$`, `$= ${c}x - ${a}x - ${a * b}$`, `$= ${G.formatPoly(c - a, -a * b)}$`],
+          pourquoi: `$-${a}$ multiplie aussi $-${b}$, et le produit de deux nombres négatifs est positif : $-${a} \\times (-${b}) = +${a * b}$.`,
+          correction: `$${c}x - ${a}x + ${a * b} = ${G.formatPoly(c - a, a * b)}$.`,
+          demande: 'Quelle est l\'expression juste, développée et réduite ?', reponse: G.formatPoly(c - a, a * b), plus: { answerType: 'developpement', placeholder: 'Par exemple 5x + 8' },
+          indice: 'Teste les lignes avec $x = 0$.', indice2: 'Entoure le signe avec le nombre placé devant la parenthèse, puis distribue.'
+        };
+      }
+      const x = rnd(2, 9), c = rnd(2, 4), k = rnd(2, 5), a = c + k, b = rnd(1, 9), d = k * x + b;
+      return {
+        type: 'relations', sujet: 'résoudre une équation', intro: `${nom()} résout l'équation $${a}x + ${b} = ${c}x + ${d}$.`, fausse: 2, v: { x },
+        lignes: [`$${a}x + ${b} = ${c}x + ${d}$`, `$${a + c}x + ${b} = ${d}$`, `$${a + c}x = ${d - b}$`, `$x = ${G.formatFraction(d - b, a + c)}$`],
+        pourquoi: `Pour faire disparaître $${c}x$ à droite, on **soustrait** $${c}x$ aux deux membres : à gauche, il reste $${k}x$.`,
+        correction: `$${G.formatPoly(k, b)} = ${d}$, puis $${G.formatPoly(k, 0)} = ${d - b}$ et $x = ${x}$.`,
+        demande: 'Quelle est la solution de l\'équation ?', reponse: x, cible: 'x',
+        indice: 'Que fait-on aux deux membres à chaque ligne ?', indice2: 'Remplace $x$ par la solution trouvée dans l\'équation de départ.'
+      };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const R = (v) => Math.round(v * 100) / 100;
+const INK = 'var(--text-main, #0f172a)';
+const BLUE = 'var(--primary, #2563eb)';
+const RED = 'var(--danger, #dc2626)';
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="width:100%; max-width:${w}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R(x)}" y="${R(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R(x1)}" y1="${R(y1)}" x2="${R(x2)}" y2="${R(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const rect = (x, y, w, h, fill = 'none', o = {}) => `<rect x="${R(x)}" y="${R(y)}" width="${R(w)}" height="${R(h)}" fill="${fill}" fill-opacity="${o.f || 0.18}" stroke="${o.c || INK}" stroke-width="${o.w || 1.6}"/>`;
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const un = { personnes: 'une personne', messages: 'un message', pièces: 'une pièce' };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+schema_4N5(tier) {
+      if (tier > 3) return null;
+      const k = rnd(2, 9), a = rnd(2, 9), x = rnd(2, 9), S = k * (x + a);
+      const body = rect(50, 34, 130, 90, BLUE) + rect(180, 34, 90, 90, RED) + T(115, 26, 'x') + T(225, 26, String(a)) + T(36, 84, String(k));
+      if (tier === 3) {
+        return exo({
+          title: 'Trouver x à partir d\'une aire', skill: 'Mettre en équation à l\'aide d\'une figure',
+          statement: `${svg(300, 150, `Rectangle de largeur ${k} partagé en deux rectangles de longueurs x et ${a}. Aire totale ${S}.`, body + T(160, 144, `aire totale : ${S}`, { s: 13 }))}L'aire totale de ce rectangle est $${S}$. Combien vaut $x$ ?`, answer: String(x),
+          hint1: 'Écris l\'aire totale en fonction de $x$.', hint2: `La longueur totale est $x + ${a}$, la largeur est $${k}$.`,
+          solution: `$${k}(x + ${a}) = ${S}$, donc $x + ${a} = ${S} \\div ${k} = ${S / k}$ et $x = ${S / k} - ${a} = ${x}$.\n\nOn peut aussi développer : $${k}x + ${k * a} = ${S}$.`
+        });
+      }
+      return exo({
+        title: 'Développer avec un rectangle partagé', skill: 'Développer un produit à l\'aide d\'une aire', answerType: 'developpement', placeholder: 'Par exemple 3x + 12',
+        statement: `${svg(300, 140, `Rectangle de largeur ${k} partagé en deux rectangles de longueurs x et ${a}.`, body)}Ce rectangle a pour aire $${k}(x + ${a})$. Écrire cette aire sous forme développée.`, answer: `${k}x + ${k * a}`,
+        hint1: 'Calcule l\'aire de chacun des deux petits rectangles.', hint2: `Le premier a pour côtés $${k}$ et $x$. Et le second ?`,
+        solution: `Aire du premier rectangle : $${k} \\times x = ${k}x$. Aire du second : $${k} \\times ${a} = ${k * a}$.\n\nDonc $${k}(x + ${a}) = ${k}x + ${k * a}$ : $${k}$ multiplie les **deux** termes.`
+      });
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["4N5"] = "004ebf";

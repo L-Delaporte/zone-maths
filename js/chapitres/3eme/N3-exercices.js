@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generateN3(tier = 1, mastery = 0) {
     return this._h3a_run('N3', tier, mastery, {
@@ -548,4 +548,38 @@ _h3a_origN3(tier = 1, mastery = 0) {
     }
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const dec = (x) => G.formatDecimal(x);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_N3() {
+      const a = rnd(2, 5), b = rnd(2, 4, a === 2 ? [2] : []), m = pick([12, 15, 24, 35, 48, 56]);
+      if (Math.random() < 0.5) {
+        return {
+          type: 'relations', sujet: 'puissance de puissance', intro: `${nom()} écrit $A = (10^{${a}})^{${b}} \\times 10^{2}$ sous la forme d'une puissance de $10$.`, fausse: 2, v: { A: 10 ** (a * b + 2) },
+          lignes: [`$A = (10^{${a}})^{${b}} \\times 10^{2}$`, `$A = 10^{${a + b}} \\times 10^{2}$`, `$A = 10^{${a + b + 2}}$`],
+          pourquoi: `$(10^{${a}})^{${b}}$ est un produit de $${b}$ facteurs égaux à $10^{${a}}$ : les exposants se **multiplient**.`,
+          correction: `$A = 10^{${a * b}} \\times 10^{2} = 10^{${a * b + 2}}$.`,
+          demande: 'On écrit $A = 10^n$. Combien vaut $n$ ?', reponse: a * b + 2, cible: `${a}*${b}+2`,
+          indice: 'Écris la puissance de puissance comme un produit.', indice2: 'Combien de fois écrit-on le facteur $10$ en tout ?'
+        };
+      }
+      const e = rnd(3, 7);
+      return {
+        type: 'relations', sujet: 'écriture scientifique', intro: `${nom()} cherche l'écriture scientifique de $A = ${m} \\times 10^{${e}}$.`, fausse: 2, v: { A: m * 10 ** e },
+        lignes: [`$${m} = ${dec(m / 10)} \\times 10$`, `$A = ${dec(m / 10)} \\times 10^{${e - 1}}$`],
+        pourquoi: `On a divisé $${m}$ par $10$ : pour garder le même nombre, l'exposant doit **augmenter** de $1$.`,
+        correction: `$A = ${dec(m / 10)} \\times 10 \\times 10^{${e}} = ${dec(m / 10)} \\times 10^{${e + 1}}$.`,
+        demande: `L'écriture scientifique est $A = ${dec(m / 10)} \\times 10^n$. Combien vaut $n$ ?`, reponse: e + 1, cible: `${e}+1`,
+        indice: 'Compare les deux écritures en revenant à l\'écriture décimale.', indice2: '$10 \\times 10^{n} = 10^{n+1}$.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["N3"] = "16bca6";

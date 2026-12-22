@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsPremiereVoiesGenerators = Object.assign(window.MathsPremiereVoiesGenerators || {}, {
 _1TC4_sum(a, b) { return `${this._int(a)} ${b < 0 ? '-' : '+'} ${this._int(Math.abs(b))}`; },
 _1TC4_pr(x) { return x < 0 ? `(${this._int(x)})` : this._int(x); },
@@ -355,4 +355,26 @@ window.MathsPremiereVoiesGenerators = window.MathsPremiereVoiesGenerators || {};
 window.MathsPremiereVoiesGenerators._G4X = Object.assign({
 '1TC4': { 1: ['_g4LinR'], 2: ['_g4LinTerme'] }
 }, window.MathsPremiereVoiesGenerators._G4X);
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_1TC4() {
+      const a = rnd(2, 9), b = rnd(1, 20), x1 = rnd(1, 4), h = rnd(2, 5), x2 = x1 + h, y1 = a * x1 + b, y2 = a * x2 + b;
+      return {
+        type: 'relations', sujet: 'pente d\'une fonction affine', intro: `Une grandeur suit une croissance linéaire : $f(${x1}) = ${y1}$ et $f(${x2}) = ${y2}$. ${nom()} cherche $a$ dans $f(x) = ax + b$.`, fausse: 2, v: { a },
+        lignes: [{ t: `De $${x1}$ à $${x2}$, $f$ augmente de $${y2} - ${y1} = ${y2 - y1}$.`, c: `${y2}-${y1} = ${y2 - y1}` }, `$a = ${y2 - y1}$`],
+        pourquoi: `Cette augmentation correspond à $${h}$ unités : $a$ est l'augmentation pour **une** unité.`,
+        correction: `$a = ${fr(y2 - y1, `${x2} - ${x1}`)} = ${fr(y2 - y1, h)} = ${a}$.`,
+        demande: 'Combien vaut $a$ ?', reponse: a, cible: 'a',
+        indice: 'De combien $x$ a-t-il augmenté ?', indice2: '$a = \\frac{f(x_2) - f(x_1)}{x_2 - x_1}$.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["1TC4"] = "311812";

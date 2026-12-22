@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate5G7(tier = 1, mastery = 0) {
     return this._h5_run('5G7', tier, mastery);
@@ -325,4 +325,39 @@ _h5_gen5G7(t, fam) {
     });
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const dec = (x) => G.formatDecimal(x);
+const txt = (x) => G.formatDecimal(x, { text: true });
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_5G7() {
+      const b = rnd(5, 12), h = rnd(2, 6), c = h + rnd(1, 3);
+      if (Math.random() < 0.5) {
+        return {
+          type: 'relations', sujet: 'aire d\'un parallélogramme', intro: `Un parallélogramme a un côté de $${b}$ cm, un autre de $${c}$ cm, et la hauteur relative au côté de $${b}$ cm mesure $${h}$ cm. ${nom()} calcule son aire.`, fausse: 1,
+          lignes: [{ t: `L'aire est le produit de deux côtés : $\\mathcal{A} = ${b} \\times ${c}$.`, c: `${b}*${c} = ${b * h}` }, { t: `$\\mathcal{A} = ${b * c}$ cm²`, c: `${b * c} = ${b * h}` }],
+          pourquoi: 'L\'aire d\'un parallélogramme est le produit d\'un côté par la **hauteur** qui lui correspond.',
+          correction: `$\\mathcal{A} = ${b} \\times ${h} = ${b * h}$ cm².`,
+          demande: 'Quelle est l\'aire, en cm² ?', reponse: b * h, cible: `${b}*${h}`,
+          indice: 'Découpe un triangle d\'un côté et recolle-le de l\'autre : quel rectangle obtiens-tu ?', indice2: 'La hauteur est perpendiculaire au côté choisi.'
+        };
+      }
+      const S = b * h;
+      return {
+        type: 'relations', sujet: 'convertir une aire', intro: `Un rectangle mesure $${b}$ cm sur $${h}$ cm. ${nom()} donne son aire en dm².`, fausse: 2,
+        lignes: [{ t: `$${b} \\times ${h} = ${S}$ : l'aire est $${S}$ cm².`, c: `${b}*${h} = ${S}` }, { t: `$1$ dm $= 10$ cm, donc $${S}$ cm² $= ${dec(S / 10)}$ dm².`, c: `${S / 10} = ${S / 100}` }],
+        pourquoi: 'Un carré de $1$ dm de côté contient $10 \\times 10 = 100$ carrés de $1$ cm de côté : $1$ dm² $= 100$ cm².',
+        correction: `$${S}$ cm² $= ${dec(S / 100)}$ dm².`,
+        demande: 'Quelle est l\'aire, en dm² ?', reponse: txt(S / 100), cible: `${S}/100`,
+        indice: 'Dessine un carré de $1$ dm de côté et quadrille-le en centimètres.', indice2: 'Combien de cm² y a-t-il dans $1$ dm² ?'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["5G7"] = "4b2ba2";

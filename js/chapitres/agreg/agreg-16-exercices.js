@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenGroupes.js, js/agregGenArithmetique.js, js/agregGenGeometrie.js, js/agregGenSeries.js, js/agregGenEspaces.js, js/agregGenAnalyse.js, js/agregGenProbas.js, js/agregGenNumerique.js, js/agregGenerators.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL2_EDO(tier) {
     const more = this._L23_more('L2EDO', tier);
@@ -379,10 +379,174 @@ _L2EDO_reson() {
 });
 (function () {
 if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
+const U = window.MathsGenUtils;
+const r = String.raw;
+const R = (a, b) => U.randInt(a, b);
+const NZ = (a, b) => U.randNonZero(a, b);
+const pick = (arr) => U.randChoice(arr);
+const mat = (rows) => r`\begin{pmatrix} ${rows.map((l) => l.join(' & ')).join(r` \\ `)} \end{pmatrix}`;
+const inp = (n, d) => { if (d < 0) { n = -n; d = -d; } const g = U.gcd(n, d); return d / g === 1 ? String(n / g) : `${n / g}/${d / g}`; };
+const F = (n, d) => U.frac(n, d);
+const sum = (list) => { let n = 0, d = 1; list.forEach(([a, b]) => { n = n * b + a * d; d *= b; const g = U.gcd(n, d); n /= g; d /= g; }); return d < 0 ? [-n, -d] : [n, d]; };
+function ask(id, t, title, skill, statement, answer, distractors, h1, h2, sol, exact, instruction) {
+    const q = U.makeMcq(id, t, title, skill, statement, answer, distractors, h1, h2, sol);
+    if (exact === null) q.keepMcq = true;
+    else if (exact !== undefined) {
+      q.exactAnswer = String(exact);
+      if (instruction) q.exactInstruction = instruction;
+    }
+    return U.applyExactPolicy(q, t);
+  }
+const DEDICATED = {
+'agreg-16'(t, id) {
+      const fam = {
+        explosion() {
+          const p = R(2, 4), a = R(1, 5), m = R(1, 4), inv = Math.random() < 0.6;
+          const mp = Math.pow(m, p - 1);
+          const n = inv ? mp : 1, d = (p - 1) * a * (inv ? 1 : mp);
+          const x0 = inv ? F(1, m) : String(m);
+          const ax = a === 1 ? '' : a;
+          const c0 = inv ? String(mp) : F(1, mp);
+          return ask(id, t, 'Temps d\'explosion', 'Reconnaître une explosion en temps fini',
+            r`La solution maximale de $x' = ${ax}x^${p}$, $x(0) = ${x0}$ est définie sur un intervalle $]-\infty ; T[$. Que vaut $T$ ?`,
+            `$${F(n, d)}$`, [`$${F(n, a)}$`, `$${F(d, n)}$`, `$${F(n * (p - 1), a)}$`, `$${F(n, d * p)}$`],
+            r`La solution ne s'annule jamais, par unicité : on peut séparer les variables.`,
+            p === 2 ? r`Calculez la dérivée de $\dfrac{1}{x}$.` : r`Calculez la dérivée de $\dfrac{1}{x^{${p - 1}}}$.`,
+            r`Par unicité, $x > 0$ sur son intervalle de définition. La dérivée de $x^{-${p - 1}}$ est $-${p - 1 === 1 ? '' : p - 1}x'x^{-${p}} = -${(p - 1) * a}$, donc $x(t)^{-${p - 1}} = ${c0} - ${(p - 1) * a === 1 ? '' : (p - 1) * a}t$. Cette quantité doit rester strictement positive : $T = ${F(n, d)}$, et $x(t) \to +\infty$ en $T$.`, inp(n, d));
+        },
+        wronskien() {
+          const k = NZ(-4, 3), w = NZ(-5, 5), s = R(2, 3);
+          const tk = k === -1 ? 't' : `t^{${-k}}`;
+          const b = pick(['t^2', '(1 + t^2)', r`(2 + \cos t)`, r`(1 + \sin t)`]);
+          const n = k < 0 ? w * Math.pow(s, -k) : w, d = k < 0 ? 1 : Math.pow(s, k);
+          return ask(id, t, 'Wronskien d\'une équation singulière en 0', 'Utiliser le wronskien',
+            r`Soit $y_1$ et $y_2$ deux solutions sur $]0 ; +\infty[$ de $y'' ${k < 0 ? '-' : '+'} \dfrac{${Math.abs(k)}}{t}y' + ${b}y = 0$, et $W = y_1y_2' - y_1'y_2$. On suppose $W(1) = ${w}$. Calculez $W(${s})$.`,
+            `$${F(n, d)}$`, [`$${F(w * d, Math.abs(k < 0 ? Math.pow(s, -k) : 1))}$`, `$${w}$`, `$${F(-n, d)}$`, `$${w * k * s}$`],
+            r`Le coefficient de $y$ ne joue aucun rôle : dérivez $W$ et utilisez l'équation.`,
+            r`$W$ vérifie une équation linéaire du premier ordre : $W' = ${k < 0 ? '' : '-'}\dfrac{${Math.abs(k)}}{t}W$.`,
+            r`$W' = y_1y_2'' - y_1''y_2 = ${k < 0 ? '' : '-'}\frac{${Math.abs(k)}}{t}W$, donc $W(t) = W(1)\,${tk} = ${U.coefStr(w, tk)}$. D'où $W(${s}) = ${F(n, d)}$.`, inp(n, d));
+        },
+        nature() {
+          const names = ['Un col', 'Un nœud stable', 'Un nœud instable', 'Un foyer stable', 'Un foyer instable', 'Un centre'];
+          const type = (a, b, c, d) => {
+            const tr = a + d, de = a * d - b * c, D = tr * tr - 4 * de;
+            if (de < 0) return 0;
+            if (D > 0) return tr < 0 ? 1 : 2;
+            if (D < 0) return tr < 0 ? 3 : tr > 0 ? 4 : 5;
+            return -1;
+          };
+          const goal = R(0, 5);
+          let a, b, c, d;
+          do { a = R(-4, 4); b = NZ(-5, 5); c = NZ(-5, 5); d = goal === 5 ? -a : R(-4, 4); } while (a * d - b * c === 0 || type(a, b, c, d) !== goal);
+          const tr = a + d, de = a * d - b * c, D = tr * tr - 4 * de;
+          const why = de < 0 ? r`Le déterminant est le produit des valeurs propres : elles sont réelles et de signes opposés.`
+            : D > 0 ? r`Le discriminant $\tau^2 - 4\delta = ${D}$ est strictement positif : les valeurs propres sont réelles, distinctes et de même signe, celui de la trace.`
+              : tr === 0 ? r`Les valeurs propres sont imaginaires pures : les solutions sont périodiques.`
+                : r`Le discriminant $\tau^2 - 4\delta = ${D}$ est strictement négatif : les valeurs propres sont conjuguées, de partie réelle $${F(tr, 2)}$.`;
+          return ask(id, t, 'Nature de l\'origine', 'Lire un portrait de phase',
+            r`On considère le système $X' = AX$ avec $A = ${mat([[a, b], [c, d]])}$. Quelle est la nature de l'origine ?`,
+            names[goal], names.filter((_, i) => i !== goal),
+            r`La trace et le déterminant de $A$ suffisent : inutile de calculer les solutions.`,
+            r`Regardez d'abord le signe de $\det A$, puis celui de $(\operatorname{tr}A)^2 - 4\det A$.`,
+            r`$\tau = \operatorname{tr}A = ${tr}$ et $\delta = \det A = ${de}$. ${why} L'origine est ${names[goal].replace('Un', 'un')}.`, null);
+        },
+        double() {
+          const l = NZ(-3, 3), a = NZ(-2, 2), b = NZ(-2, 2), T = R(2, 5);
+          const N = [[a * b, -a * a], [b * b, -a * b]];
+          let x0, y0;
+          do { x0 = R(-4, 4); y0 = R(-4, 4); } while (N[0][0] * x0 + N[0][1] * y0 === 0);
+          const nx = N[0][0] * x0 + N[0][1] * y0, v = x0 + T * nx;
+          const ex = (s) => (s === 1 ? 'e' : `e^{${s}}`);
+          const lI = `${l < 0 ? '+' : '-'} ${Math.abs(l) === 1 ? '' : Math.abs(l)}I_2`;
+          return ask(id, t, 'Système à valeur propre double', 'Résoudre un système différentiel linéaire',
+            r`Soit $A = ${mat([[l + N[0][0], N[0][1]], [N[1][0], l + N[1][1]]])}$ et $X = (x, y)$ la solution de $X' = AX$ telle que $X(0) = (${x0}, ${y0})$. Calculez $${ex(-l * T)}\,x(${T})$.`,
+            `$${v}$`, [`$${x0}$`, `$${nx}$`, `$${x0 + nx}$`, `$${x0 - T * nx}$`],
+            r`Le polynôme caractéristique de $A$ a une racine double $\lambda$ : que vaut $(A - \lambda I_2)^2$ ?`,
+            r`$e^{tA} = e^{${l === 1 ? '' : l === -1 ? '-' : l}t}(I_2 + tN)$ avec $N = A ${lI}$.`,
+            r`$\operatorname{tr}A = ${2 * l}$ et $\det A = ${l * l}$ : $\chi_A = (X ${U.formatSign(-l)})^2$. Donc $N = A ${lI} = ${mat(N)}$ vérifie $N^2 = 0$, et $X(t) = e^{${l === 1 ? '' : l === -1 ? '-' : l}t}(X(0) + tNX(0))$. La première composante de $NX(0)$ est $${nx}$, d'où $${ex(-l * T)}\,x(${T}) = ${x0} + ${T} \times ${U.paren(nx)} = ${v}$.`, v);
+        },
+        bornees() {
+          const blocks = [];
+          const nb = R(3, 4);
+          for (let i = 0; i < nb; i++) {
+            const kind = pick(['z', 'r', 'n', 'p', 'z', 'n']);
+            if (kind === 'r') blocks.push({ tex: r`$R_{${R(1, 5)}}$`, size: 2, dim: 2, why: 'rotations, toutes bornées' });
+            else {
+              const k = R(1, 3), l = kind === 'z' ? 0 : kind === 'n' ? -R(1, 4) : R(1, 4);
+              blocks.push({ tex: `$J_{${k}}(${l})$`, size: k, dim: l < 0 ? k : l === 0 ? 1 : 0 });
+            }
+          }
+          const v = blocks.reduce((s, b) => s + b.dim, 0), n = blocks.reduce((s, b) => s + b.size, 0);
+          return ask(id, t, 'Solutions bornées en temps positif', 'Relier réduction et comportement asymptotique',
+            r`On note $J_k(\lambda)$ le bloc de Jordan de taille $k$ associé à $\lambda$ et $R_\omega = \begin{pmatrix} 0 & -\omega \\ \omega & 0 \end{pmatrix}$. Une matrice réelle $A$ est diagonale par blocs, de blocs ${blocks.map((b) => b.tex).join(', ')}. Quelle est la dimension de l'espace des solutions réelles de $X' = AX$ bornées sur $[0 ; +\infty[$ ?`,
+            `$${v}$`, [`$${n}$`, `$${Math.max(0, v - 1)}$`, `$${v + 1}$`, `$${n - v}$`],
+            r`Le système se découpe selon les blocs : traitez-les un par un.`,
+            r`Pour $J_k(\lambda)$, les solutions font intervenir $e^{\lambda t}, te^{\lambda t}, \dots, t^{k-1}e^{\lambda t}$ : lesquelles restent bornées en $+\infty$ ?`,
+            r`Contribution de $J_k(\lambda)$ : $k$ si $\lambda < 0$ (l'exponentielle l'emporte), $1$ si $\lambda = 0$ (seul un vecteur propre donne une solution bornée), $0$ si $\lambda > 0$. Contribution de $R_\omega$ : $2$. Dans l'ordre des blocs, on obtient $${blocks.map((b) => b.dim).join(' + ')} = ${v}$.`, v);
+        },
+        limites() {
+          const L = R(1, 4), M = R(8, 90), mixed = Math.random() < 0.5;
+          let v = 0;
+          if (mixed) while ((2 * v + 1) * (2 * v + 1) <= 4 * L * L * M) v++;
+          else while ((v + 1) * (v + 1) <= L * L * M) v++;
+          const Lp = L === 1 ? r`\pi` : `${L}` + r`\pi`;
+          const om = mixed ? (L === 1 ? r`k + \frac{1}{2}` : r`\frac{2k + 1}{${2 * L}}`) : (L === 1 ? 'k' : r`\frac{k}{${L}}`);
+          return ask(id, t, 'Valeurs propres d\'un problème aux limites', 'Étudier un problème aux limites',
+            r`Pour combien de réels $\lambda \in ]0 ; ${M}]$ le problème $y'' + \lambda y = 0$, $y(0) = 0$, $${mixed ? `y'(${Lp})` : `y(${Lp})`} = 0$ a-t-il une solution non nulle sur $[0 ; ${Lp}]$ ?`,
+            `$${v}$`, [`$${v + 1}$`, `$${Math.max(0, v - 1)}$`, `$${2 * v + 1}$`, `$${Math.floor(Math.sqrt(M)) + 7}$`],
+            r`Posez $\lambda = \omega^2$ avec $\omega > 0$ et écrivez toutes les solutions nulles en $0$.`,
+            mixed ? r`Il reste à résoudre $\cos(\omega \times ${Lp}) = 0$.` : r`Il reste à résoudre $\sin(\omega \times ${Lp}) = 0$.`,
+            r`Avec $\lambda = \omega^2$, $\omega > 0$, la condition en $0$ donne $y = C\sin(\omega t)$. La seconde condition équivaut à $\omega = ${om}$, avec $k ${mixed ? r`\geq 0` : r`\geq 1`}$ entier. Il reste à imposer $\omega^2 \leq ${M}$ : on trouve $${v}$ valeurs de $k$${v > 0 ? `, de $${mixed ? 0 : 1}$ à $${mixed ? v - 1 : v}$` : ''}.`, v);
+        },
+        zeros() {
+          const m = R(2, 7), T = R(2, 12), v = m * T;
+          return ask(id, t, 'Nombre minimal de zéros', 'Étudier les zéros des solutions',
+            r`Soit $q$ une fonction continue sur $[0 ; ${T}\pi]$ telle que $q(t) > ${m * m}$ pour tout $t$, et $y$ une solution non nulle de $y'' + q(t)y = 0$. Quel est le plus grand entier $N$ tel que l'on puisse affirmer que $y$ s'annule au moins $N$ fois sur $]0 ; ${T}\pi[$ ?`,
+            `$${v}$`, [`$${v - 1}$`, `$${v + 1}$`, `$${T}$`, `$${m * m * T}$`],
+            r`Comparez avec une équation à coefficient constant dont vous connaissez les zéros des solutions.`,
+            r`$\sin(${m}t)$ vérifie $z'' + ${m * m}z = 0$ : en combien d'intervalles ses zéros découpent-ils $[0 ; ${T}\pi]$ ?`,
+            r`$z(t) = \sin(${m}t)$ est solution de $z'' + ${m * m}z = 0$ et s'annule en $\frac{k\pi}{${m}}$. Ces points découpent $[0 ; ${T}\pi]$ en $${T} \times ${m} = ${v}$ intervalles. Comme $q > ${m * m}$, le théorème de comparaison de Sturm donne un zéro de $y$ à l'intérieur de chacun. On ne peut pas affirmer mieux : prendre $q$ constante, à peine supérieure à $${m * m}$, et une phase convenable. Donc $N = ${v}$.`, v);
+        },
+        ordre2() {
+          const s = R(2, 3);
+          const [a, b] = U.pickDistinct(s === 2 ? [-2, -1, 1, 2, 3] : [-1, 1, 2], 2);
+          let al, be;
+          do { al = NZ(-4, 4); be = NZ(-4, 4); } while (al + be === 0);
+          const [n, d] = sum([a, b].map((e, i) => { const c = i ? be : al; return e < 0 ? [c, Math.pow(s, -e)] : [c * Math.pow(s, e), 1]; }));
+          const y1 = al * a + be * b;
+          const ex = (e) => `e^{${e === 1 ? '' : e === -1 ? '-' : e}t}`;
+          return ask(id, t, 'Équation d\'ordre deux et conditions initiales', 'Résoudre une équation linéaire',
+            r`Soit $y$ la solution de $${U.poly([[1, "y''"], [-(a + b), "y'"], [a * b, 'y']])} = 0$ telle que $y(0) = ${al + be}$ et $y'(0) = ${y1}$. Calculez $y(\ln ${s})$.`,
+            `$${F(n, d)}$`, [`$${F(n + d, d)}$`, `$${F(n - 2 * d, d)}$`, `$${F(-n, d)}$`, `$${al + be}$`],
+            r`Cherchez les racines du polynôme caractéristique : elles sont entières.`,
+            r`$y(t) = \alpha\,${ex(a)} + \beta\,${ex(b)}$, avec $\alpha + \beta = ${al + be}$ et $${U.poly([[a, r`\alpha`], [b, r`\beta`]])} = ${y1}$.`,
+            r`Les racines caractéristiques sont $${a}$ et $${b}$. Les conditions initiales donnent $y(t) = ${U.poly([[al, ex(a)], [be, ex(b)]])}$. Comme $e^{\ln ${s}} = ${s}$, $y(\ln ${s}) = ${al} \times ${a === 1 ? s : `${s}^{${a}}`} ${be < 0 ? '-' : '+'} ${Math.abs(be)} \times ${b === 1 ? s : `${s}^{${b}}`} = ${F(n, d)}$.`, inp(n, d));
+        }
+      };
+      const byTier = {
+        1: ['explosion', 'wronskien', 'ordre2'],
+        2: ['double', 'ordre2', 'nature', 'wronskien'],
+        3: ['bornees', 'zeros', 'nature', 'double'],
+        4: ['bornees', 'limites', 'zeros']
+      };
+      return fam[pick(byTier[t])]();
+    }
+};
+const api = { AGREG_DEDICATED: Object.assign({}, window.MathsGenerators.AGREG_DEDICATED, DEDICATED) };
+Object.assign(window.MathsGenerators, api);
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
 const pick = (arr) => window.MathsGenUtils.randChoice(arr);
 const SOURCES = {
 'agreg-16': ['L2-EDO']
 };
+const EXTERNE = new Set([
+    'Valeur d\'un polynôme cyclotomique', 'Nombre de facteurs irréductibles sur les rationnels', 'Nombre premier du critère d\'Eisenstein', 'Calcul d\'un résultant',
+    'Composantes connexes d\'une partie de la droite', 'Convolution de deux fonctions en escalier', 'Exposants de convergence dans Lᵖ',
+    'Localiser un spectre avec les disques', 'Conditionnement pour la norme infinie', 'Dernier pivot d\'une factorisation LU',
+    'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale'
+  ]);
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
 const DEDICATED_SHARE = 0.7;
 const api = {
@@ -401,6 +565,7 @@ const api = {
         q = null;
       }
       if (!q || !q.statement) return null;
+      if (EXTERNE.has(q.title)) q.statement = `(Programme de l'externe.) ${q.statement}`;
       q.chapterId = chapterId;
       q.tier = t;
       q.id = `${chapterId}-${useDed ? 'ded' : 'lic'}-gen-${Date.now()}-${Math.floor(Math.random() * 10000)}`;

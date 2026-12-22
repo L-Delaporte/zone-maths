@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate5G3(tier = 1, mastery = 0) {
     return this._h5_run('5G3', tier, mastery);
@@ -344,4 +344,26 @@ _h5_gen5G3(t, fam) {
     });
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_5G3() {
+      const a = rnd(35, 80), autre = pick(['alternes-internes', 'correspondants']);
+      return {
+        type: 'relations', sujet: 'angles et parallèles', intro: `Deux droites parallèles sont coupées par une sécante. $x$ et un angle de $${a}^\\circ$ sont ${autre} ; $x$ et $y$ sont côte à côte et forment un angle plat. ${nom()} cherche $y$.`, fausse: 2, v: { x: a, y: 180 - a },
+        lignes: [{ t: `Les droites sont parallèles et les angles sont ${autre}, donc $x = ${a}^\\circ$.`, c: `x = ${a}` }, { t: '$x$ et $y$ forment un angle plat, donc $x + y = 90^\\circ$.', c: 'x + y = 90' }, `$y = ${90 - a}^\\circ$`],
+        pourquoi: 'Un angle plat mesure $180^\\circ$ : $x + y = 180^\\circ$.',
+        correction: `$y = 180 - ${a} = ${180 - a}^\\circ$.`,
+        demande: 'Combien mesure $y$, en degrés ?', reponse: 180 - a, cible: 'y',
+        indice: 'Vérifie séparément chaque propriété citée.', indice2: 'Droit, plat, plein : quelles sont les mesures ?'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["5G3"] = "4b2ba2";

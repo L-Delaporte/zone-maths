@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generateG6(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
@@ -422,4 +422,25 @@ _h3b_figPolyReg(n, names) {
     return this._h3b_svg(300, 210, defs + s, 280);
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_G6() {
+      const [n, nomPoly] = pick([[5, 'pentagone'], [6, 'hexagone'], [8, 'octogone'], [9, 'ennéagone'], [10, 'décagone']]), a = 360 / n, s = rnd(2, 3);
+      return {
+        type: 'relations', sujet: 'rotation et polygone régulier', intro: `Un ${nomPoly} régulier de centre $O$ a ses sommets sur un cercle. ${nom()} cherche l'angle de la rotation de centre $O$ qui avance chaque sommet de $${s}$ rangs.`, fausse: 2,
+        lignes: [{ t: `Avancer d'un rang, c'est tourner de $360 \\div ${n} = ${a}^\\circ$.`, c: `360/${n} = ${a}` }, { t: `Avancer de $${s}$ rangs, c'est tourner de $${a} + ${s} = ${a + s}^\\circ$.`, c: `${a + s} = ${a * s}` }],
+        pourquoi: `Chaque rang ajoute un angle de $${a}^\\circ$ : on répète $${s}$ fois la même rotation.`,
+        correction: `$${s} \\times ${a} = ${s * a}^\\circ$.`,
+        demande: 'Quel est l\'angle de cette rotation, en degrés ?', reponse: s * a, cible: `${s}*360/${n}`,
+        indice: 'Fais une figure et avance d\'un sommet à la fois.', indice2: 'Les angles au centre qui séparent deux sommets voisins sont tous égaux.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["G6"] = "16bca6";

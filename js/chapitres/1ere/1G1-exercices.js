@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/lyceeFigures2nde.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/erreursLycee.js, js/schemas.js, js/lyceeFigures2nde.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _XDEC: 'Saisir la valeur exacte (nombre décimal), par exemple 0,35.',
 _x1G1tour(tier) {
@@ -407,5 +407,28 @@ function fig(self, vals, step) { return self._g1Nuage(vals, step); }
 reg('1G1', 1, '_g1G1lec');
 reg('1G1', 2, '_g1G1cs');
 reg('1G1', 3, '_g1G1pt');
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const pick = (list) => G.randChoice(list);
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+const FRACTION = '\n\n*Écrire un entier ou une fraction irréductible, par exemple 3/4.*';
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_1G1() {
+      const [a, b, c] = pick([[3, 4, 5], [4, 3, 5], [5, 12, 13], [12, 5, 13], [8, 15, 17], [15, 8, 17]]);
+      return {
+        type: 'relations', sujet: 'signe d\'un sinus', intro: `Un réel $x$ de $[-\\pi ; 0]$ vérifie $\\cos(x) = ${fr(a, c)}$. ${nom()} calcule $\\sin(x)$.`, fausse: 3, v: { x: -Math.acos(a / c), radians: true },
+        lignes: ['$\\cos^2(x) + \\sin^2(x) = 1$', `$\\sin^2(x) = 1 - ${fr(a * a, c * c)} = ${fr(b * b, c * c)}$`, `$\\sin(x) = \\sqrt{${fr(b * b, c * c)}} = ${fr(b, c)}$`],
+        pourquoi: 'Sur $[-\\pi ; 0]$, le point du cercle est dans la moitié **inférieure** : son sinus est négatif.',
+        correction: `$\\sin(x) = -${fr(b, c)}$.`,
+        demande: `Combien vaut $\\sin(x)$ ?${FRACTION}`, reponse: `-${b}/${c}`, cible: `-${b}/${c}`,
+        indice: 'Place l\'intervalle donné sur le cercle trigonométrique.', indice2: 'Deux nombres ont le même carré : lequel convient ?'
+      };
+    }
+});
 })();
 (window.MathsChapitres = window.MathsChapitres || {})["1G1"] = "d1ac43";

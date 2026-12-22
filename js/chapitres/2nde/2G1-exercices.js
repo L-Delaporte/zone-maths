@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures2nde.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures2nde.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _2nd_sqrtParts(n) {
     let a = 1;
@@ -440,5 +440,39 @@ reg('2G1', 1, '_g2G1lec');
 reg('2G1', 2, '_g2G1mil');
 reg('2G1', 3, '_g2G1dist');
 reg('2G1', 4, '_g2G1quad');
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_2G1() {
+      const [a, b, c] = pick([[3, 4, 5], [4, 3, 5], [6, 8, 10], [5, 12, 13], [8, 6, 10], [12, 5, 13]]);
+      const x1 = -rnd(1, 5), y1 = rnd(-4, 5), x2 = x1 + a, y2 = y1 + b;
+      if (x2 === 0) return this.erreur_2G1();
+      const v = { AB: c };
+      if (Math.random() < 0.5) {
+        return {
+          type: 'relations', sujet: 'distance entre deux points', intro: `Dans un repère orthonormé, $A(${x1} ; ${y1})$ et $B(${x2} ; ${y2})$. ${nom()} calcule $AB$.`, fausse: 3, v,
+          lignes: [`$AB = \\sqrt{(${x2} - ${par(x1)})^2 + (${y2} - ${par(y1)})^2}$`, `$AB = \\sqrt{${a}^2 + ${b}^2}$`, `$AB = ${a} + ${b}$`, `$AB = ${a + b}$`],
+          pourquoi: 'La racine carrée d\'une somme n\'est pas la somme des racines carrées.',
+          correction: `$AB = \\sqrt{${a * a} + ${b * b}} = \\sqrt{${c * c}} = ${c}$.`,
+          demande: 'Combien vaut $AB$ ?', reponse: c, cible: 'AB',
+          indice: 'Calcule ce qui est sous la racine avant tout.', indice2: 'Dans un triangle rectangle, l\'hypoténuse est-elle égale à la somme des deux autres côtés ?'
+        };
+      }
+      return {
+        type: 'relations', sujet: 'soustraire une coordonnée négative', intro: `Dans un repère orthonormé, $A(${x1} ; ${y1})$ et $B(${x2} ; ${y2})$. ${nom()} calcule $AB$.`, fausse: 2, v,
+        lignes: [`$AB^2 = (${x2} - ${par(x1)})^2 + (${y2} - ${par(y1)})^2$`, `$AB^2 = ${par(x2 + x1)}^2 + ${b}^2$`, `$AB^2 = ${(x2 + x1) ** 2 + b * b}$`],
+        pourquoi: `$${x2} - ${par(x1)} = ${x2} + ${-x1} = ${a}$ : soustraire un nombre négatif, c'est ajouter son opposé.`,
+        correction: `$AB^2 = ${a}^2 + ${b}^2 = ${c * c}$, donc $AB = ${c}$.`,
+        demande: 'Combien vaut $AB$ ?', reponse: c, cible: 'AB',
+        indice: 'Refais chaque soustraction en plaçant les abscisses sur une droite graduée.', indice2: 'Attention aux signes : $a - (-b) = a + b$.'
+      };
+    }
+});
 })();
 (window.MathsChapitres = window.MathsChapitres || {})["2G1"] = "bd01ca";

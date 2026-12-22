@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate4N3(tier = 1, mastery = 0) {
     return this._h4_run('4N3', tier, mastery);
@@ -524,4 +524,26 @@ _h4_fams4N3(t) {
     return T[t];
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_4N3() {
+      const a = rnd(2, 5), b = rnd(3, 6), c = rnd(2, a + b - 1);
+      return {
+        type: 'relations', sujet: 'produit de puissances', intro: `${nom()} écrit $A = ${fr(`10^{${a}} \\times 10^{${b}}`, `10^{${c}}`)}$ sous la forme d'une puissance de $10$.`, fausse: 2, v: { A: 10 ** (a + b - c) },
+        lignes: [`$A = ${fr(`10^{${a}} \\times 10^{${b}}`, `10^{${c}}`)}$`, `$A = ${fr(`10^{${a * b}}`, `10^{${c}}`)}$`, `$A = 10^{${a * b - c}}$`],
+        pourquoi: `$10^{${a}} \\times 10^{${b}}$ est un produit de $${a} + ${b}$ facteurs égaux à $10$ : les exposants s'**ajoutent**.`,
+        correction: `$A = ${fr(`10^{${a + b}}`, `10^{${c}}`)} = 10^{${a + b - c}}$.`,
+        demande: 'On écrit $A = 10^n$. Combien vaut $n$ ?', reponse: a + b - c, cible: `${a}+${b}-${c}`,
+        indice: 'Écris les puissances comme des produits de facteurs $10$.', indice2: 'Compte les facteurs $10$ du numérateur.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["4N3"] = "004ebf";

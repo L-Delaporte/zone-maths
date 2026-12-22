@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/premiereVoiesGenerators.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsPremiereVoiesGenerators = Object.assign(window.MathsPremiereVoiesGenerators || {}, {
 _PC: 'Saisir le pourcentage sans le symbole % (par exemple 12,5).',
 _1TC2_TAB: [
@@ -479,4 +479,27 @@ window.MathsPremiereVoiesGenerators = window.MathsPremiereVoiesGenerators || {};
 window.MathsPremiereVoiesGenerators._G4X = Object.assign({
 '1TC2': { 1: ['_g4NuaG'], 2: ['_g4AjEst'], 3: ['_g4AjEq'] }
 }, window.MathsPremiereVoiesGenerators._G4X);
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const ff = (n, d) => G.formatFraction(n, d);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_1TC2() {
+      const a = rnd(2, 9), x = rnd(4, 15), b = rnd(3, 40), y = a * x + b;
+      return {
+        type: 'relations', sujet: 'utiliser un ajustement affine', intro: `Un nuage de points est ajusté par la droite d'équation $y = ${a}x + ${b}$. ${nom()} cherche pour quelle valeur de $x$ on peut prévoir $y = ${y}$.`, fausse: 2, v: { x },
+        lignes: [`$${a}x + ${b} = ${y}$`, `$${a}x = ${y} + ${b}$`, `$x = ${ff(y + b, a)}$`],
+        pourquoi: `Pour isoler $${a}x$, on **soustrait** $${b}$ aux deux membres.`,
+        correction: `$${a}x = ${y} - ${b} = ${a * x}$, donc $x = ${x}$.`,
+        demande: 'Quelle est la valeur de $x$ ?', reponse: x, cible: 'x',
+        indice: 'Remplace $x$ par le résultat final dans l\'équation de la droite.', indice2: 'L\'opération inverse de l\'addition est la soustraction.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["1TC2"] = "311812";

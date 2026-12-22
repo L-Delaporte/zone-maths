@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generateN2bis(tier = 1, mastery = 0) {
     return this._h3a_run('N2bis', tier, mastery, {
@@ -698,4 +698,27 @@ _h3a_origN2bis(tier = 1, mastery = 0) {
     }
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const pm = (n) => (n < 0 ? `- ${-n}` : `+ ${n}`);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_N2bis() {
+      const a = rnd(1, 7), b = rnd(3, 9), c = rnd(1, 9, [b, b - a]);
+      const k = b - c;
+      return {
+        type: 'calcul', sujet: 'factoriser avec un signe moins', intro: `Voici la factorisation ${de(nom())}.`, fausse: 3,
+        lignes: [`$(x + ${a})(2x + ${b}) - (x + ${a})(x + ${c})$`, `$= (x + ${a})\\big[(2x + ${b}) - (x + ${c})\\big]$`, `$= (x + ${a})(2x + ${b} - x + ${c})$`, `$= (x + ${a})(x + ${b + c})$`],
+        pourquoi: `Le signe $-$ change **tous** les signes de la parenthèse : $-(x + ${c}) = -x - ${c}$.`,
+        correction: `$(x + ${a})(2x + ${b} - x - ${c}) = (x + ${a})(x ${pm(k)})$.`,
+        demande: 'Quelle est la forme factorisée juste ?', reponse: `(x+${a})(x${k < 0 ? '-' : '+'}${Math.abs(k)})`, plus: { answerType: 'factorisation', placeholder: 'Par exemple (x + 2)(x - 5)' },
+        indice: 'Teste les lignes avec $x = 0$.', indice2: 'Soustraire une somme, c\'est soustraire chacun de ses termes.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["N2bis"] = "16bca6";

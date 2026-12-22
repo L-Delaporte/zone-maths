@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate5N3(tier = 1, mastery = 0) {
     return this._h5_run('5N3', tier, mastery);
@@ -699,4 +699,79 @@ _h5_gen5N3(t, fam) {
     });
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const qa = (n, d) => G.fracAnswer(n, d);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+const calculDe = () => `Voici le calcul ${de(nom())}.`;
+const FRACTION = 'Quel est le résultat juste ?\n\n*Écrire une fraction irréductible, par exemple 3/4.*';
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_5N3() {
+      const d = pick([3, 4, 5, 7]), k = rnd(2, 4), a = rnd(1, d - 1), c = rnd(1, k * d - 1);
+      if (Math.random() < 0.5) {
+        return {
+          type: 'calcul', sujet: 'réduire au même dénominateur', intro: calculDe(), fausse: 2,
+          lignes: [`$${fr(a, d)} + ${fr(c, k * d)}$`, `$= ${fr(a, k * d)} + ${fr(c, k * d)}$`, `$= ${fr(a + c, k * d)}$`],
+          pourquoi: `Quand on multiplie le dénominateur par $${k}$, il faut aussi multiplier le numérateur par $${k}$.`,
+          correction: `$${fr(a * k, k * d)} + ${fr(c, k * d)} = ${fr(a * k + c, k * d)}$${G.gcd(a * k + c, k * d) > 1 ? ` $= ${G.formatFraction(a * k + c, k * d)}$` : ''}.`,
+          demande: FRACTION, reponse: qa(a * k + c, k * d),
+          indice: 'Vérifie que chaque fraction transformée est égale à celle de départ.', indice2: 'Une fraction ne change pas quand on multiplie ses deux termes par le même nombre.'
+        };
+      }
+      return {
+        type: 'calcul', sujet: 'additionner des fractions', intro: calculDe(), fausse: 3,
+        lignes: [`$${fr(a, d)} + ${fr(c, k * d)}$`, `$= ${fr(a * k, k * d)} + ${fr(c, k * d)}$`, `$= ${fr(a * k + c, 2 * k * d)}$`],
+        pourquoi: 'Les deux fractions ont le même dénominateur : on additionne les numérateurs et on **garde** le dénominateur.',
+        correction: `$${fr(a * k + c, k * d)}$${G.gcd(a * k + c, k * d) > 1 ? ` $= ${G.formatFraction(a * k + c, k * d)}$` : ''}.`,
+        demande: FRACTION, reponse: qa(a * k + c, k * d),
+        indice: 'Le résultat est-il plus grand que chacune des deux fractions ?', indice2: 'Le dénominateur donne la taille des parts : elle ne change pas quand on en ajoute.'
+      };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const R = (v) => Math.round(v * 100) / 100;
+const ff = (n, d) => G.formatFraction(n, d);
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const qa = (n, d) => G.fracAnswer(n, d);
+const INK = 'var(--text-main, #0f172a)';
+const SOFT = 'var(--text-muted, #64748b)';
+const BLUE = 'var(--primary, #2563eb)';
+const RED = 'var(--danger, #dc2626)';
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="width:100%; max-width:${w}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R(x)}" y="${R(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const rect = (x, y, w, h, fill = 'none', o = {}) => `<rect x="${R(x)}" y="${R(y)}" width="${R(w)}" height="${R(h)}" fill="${fill}" fill-opacity="${o.f || 0.18}" stroke="${o.c || INK}" stroke-width="${o.w || 1.6}"/>`;
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const un = { personnes: 'une personne', messages: 'un message', pièces: 'une pièce' };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+_schemaBande(x, y, w, h, n, k, color) {
+      let s = '';
+      for (let i = 0; i < n; i++) s += rect(x + w * i / n, y, w / n, h, i < k ? color : 'none', { f: 0.45 });
+      return s;
+    },
+schema_5N3(tier) {
+      if (tier === 1 || tier > 3) return null;
+      const d = pick([2, 3, 4, 5]), k = pick([2, 3, 4].filter((m) => m * d <= 12)), n = k * d, a = rnd(1, d - 1), c = rnd(1, n - 1, [a * k]);
+      const plus = tier === 2 || a * k < c, s = plus ? a * k + c : a * k - c;
+      const fig = svg(340, 130, `Deux bandes de même longueur. Bande 1 : ${a} parts coloriées sur ${d}. Bande 2 : ${c} parts coloriées sur ${n}.`,
+        this._schemaBande(20, 16, 300, 34, d, a, BLUE) + this._schemaBande(20, 74, 300, 34, n, c, RED) + T(170, 66, 'même unité', { s: 12, w: 500, c: SOFT }));
+      return exo({
+        title: plus ? 'Additionner deux bandes coloriées' : 'Comparer deux bandes coloriées', skill: 'Additionner ou soustraire des fractions à l\'aide d\'un schéma',
+        statement: `${fig}Les deux bandes ont la même longueur : elle représente $1$. ${plus ? 'Quelle fraction obtient-on en ajoutant les deux parties coloriées ?' : 'De quelle fraction la partie coloriée de la première bande dépasse-t-elle celle de la seconde ?'}\n\n*Écrire un entier ou une fraction irréductible, par exemple 3/4.*`, answer: qa(s, n),
+        hint1: 'Écris la fraction coloriée de chaque bande.', hint2: `Une part de la première bande est aussi longue que combien de parts de la seconde ?`,
+        solution: `Première bande : $${fr(a, d)}$. Seconde bande : $${fr(c, n)}$.\n\nUne part de la première vaut $${k}$ parts de la seconde : $${fr(a, d)} = ${fr(a * k, n)}$.\n\n$${fr(a * k, n)} ${plus ? '+' : '-'} ${fr(c, n)} = ${fr(s, n)}$${G.gcd(s, n) > 1 ? ` $= ${ff(s, n)}$` : ''}.`
+      });
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["5N3"] = "4b2ba2";

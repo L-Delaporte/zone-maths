@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generateG4(tier = 1, mastery = 0) {
     const t = this.resolveTier(tier);
@@ -296,4 +296,26 @@ _h3b_figSphere(lab) {
     return this._h3b_svg(300, 210, s, 280);
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_G4() {
+      const r = 3 * rnd(1, 4), k = 4 * r ** 3 / 3;
+      return {
+        type: 'relations', sujet: 'volume d\'une boule', intro: `Une boule a un diamètre de $${2 * r}$ cm. ${nom()} calcule son volume.`, fausse: 3, v: { r, V: k * Math.PI },
+        lignes: [`$r = ${2 * r} \\div 2 = ${r}$`, `$V = \\dfrac{4}{3} \\times \\pi \\times ${r}^3$`, `$V = \\dfrac{4}{3} \\times \\pi \\times ${3 * r}$`, `$V = ${4 * r}\\pi$`],
+        pourquoi: `$${r}^3 = ${r} \\times ${r} \\times ${r} = ${r ** 3}$, et non $${r} \\times 3$.`,
+        correction: `$V = \\dfrac{4}{3} \\times \\pi \\times ${r ** 3} = ${k}\\pi$ cm³.`,
+        demande: 'Le volume exact s\'écrit $k\\pi$ cm³. Combien vaut $k$ ?', reponse: k, cible: `4*${r}^3/3`,
+        indice: 'Que veut dire l\'exposant $3$ ?', indice2: 'Calcule le cube du rayon avant de multiplier par $\\frac{4}{3}$.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["G4"] = "16bca6";

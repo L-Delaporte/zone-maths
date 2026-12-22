@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate5A1(tier = 1, mastery = 0) {
     return this._h5_run('5A1', tier, mastery);
@@ -452,4 +452,26 @@ _h5_gen5A1(t, fam) {
     });
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_5A1() {
+      const d = rnd(2, 9), p = rnd(2, 6), n = rnd(3, 5);
+      return {
+        type: 'relations', sujet: 'boucle', intro: `La variable x vaut $${d}$ au départ. Le script répète $${n}$ fois : « ajouter $${p}$ à x ». Voici le raisonnement ${de(nom())}.`, fausse: 3,
+        lignes: [{ t: `Au départ, x vaut $${d}$.`, c: `${d} = ${d}` }, { t: `Après un tour, x vaut $${d} + ${p} = ${d + p}$.`, c: `${d}+${p} = ${d + p}` }, { t: `Après $${n}$ tours, x vaut $${n} \\times ${d + p} = ${n * (d + p)}$.`, c: `${n * (d + p)} = ${d + n * p}` }],
+        pourquoi: `À chaque tour, seul $${p}$ est ajouté : la valeur de départ $${d}$ n'est comptée qu'une fois.`,
+        correction: `x vaut $${d} + ${n} \\times ${p} = ${d + n * p}$.`,
+        demande: 'Combien vaut x à la fin ?', reponse: d + n * p, cible: `${d}+${n}*${p}`,
+        indice: 'Fais un tableau : une ligne par tour.', indice2: 'Qu\'est-ce qui est répété, et qu\'est-ce qui ne l\'est pas ?'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["5A1"] = "4b2ba2";

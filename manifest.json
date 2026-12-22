@@ -1,7 +1,7 @@
 {
   "name": "L'Établi des Maths — Plateforme d'Apprentissage Mathématique",
   "short_name": "ÉtabliMaths",
-  "description": "Plateforme pédagogique complète de mathématiques : Collège (6e, 5e, 4e, 3e), Lycée (2nde, 1ère, Terminale) et Université (L1, L2, L3, CAPES). Exercices adaptatifs, devoirs blancs, fiches de cours et rituels.",
+  "description": "Plateforme pédagogique complète de mathématiques : Collège (6e, 5e, 4e, 3e), Lycée (2nde, 1ère, Terminale) et Université (L1, L2, L3, CAPES, agrégation). Exercices adaptatifs, devoirs blancs, fiches de cours et rituels.",
   "id": "/",
   "start_url": "./",
   "scope": "./",

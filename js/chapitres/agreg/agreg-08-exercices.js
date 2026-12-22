@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenGroupes.js, js/agregGenArithmetique.js, js/agregGenGeometrie.js, js/agregGenSeries.js, js/agregGenEspaces.js, js/agregGenAnalyse.js, js/agregGenProbas.js, js/agregGenNumerique.js, js/agregGenerators.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL2_SYM(tier) {
     const more = this._L23_more('L2SYM', tier);
@@ -292,10 +292,190 @@ _L2SYM_minSphere3() {
 });
 (function () {
 if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
+const U = window.MathsGenUtils;
+const r = String.raw;
+const R = (a, b) => U.randInt(a, b);
+const NZ = (a, b) => U.randNonZero(a, b);
+const pick = (arr) => U.randChoice(arr);
+const mat = (rows) => r`\begin{pmatrix} ${rows.map((l) => l.join(' & ')).join(r` \\ `)} \end{pmatrix}`;
+const pt = (v) => `(${v.join(' ; ')})`;
+const F = (n, d) => U.frac(n, d);
+const E = (n, d) => {
+    if (d < 0) { n = -n; d = -d; }
+    const g = U.gcd(n, d);
+    return d / g === 1 ? String(n / g) : `${n / g}/${d / g}`;
+  };
+const dot = (u, v) => u.reduce((s, x, i) => s + x * v[i], 0);
+const isSquare = (n) => n >= 0 && Number.isInteger(Math.sqrt(n));
+const quad = (c) => U.poly([[c.xx || 0, 'x^2'], [c.yy || 0, 'y^2'], [c.zz || 0, 'z^2'], [c.xy || 0, 'xy'], [c.xz || 0, 'xz'], [c.yz || 0, 'yz'],
+    [c.x || 0, 'x'], [c.y || 0, 'y'], [c.z || 0, 'z'], [c.k || 0, '']]);
+const addSquare = (c, d, l) => {
+    const [a, b, e, k] = [l[0], l[1], l[2] || 0, l[3] || 0];
+    const add = (key, v) => { c[key] = (c[key] || 0) + d * v; };
+    add('xx', a * a); add('yy', b * b); add('zz', e * e);
+    add('xy', 2 * a * b); add('xz', 2 * a * e); add('yz', 2 * b * e);
+    add('x', 2 * a * k); add('y', 2 * b * k); add('z', 2 * e * k); add('k', k * k);
+    return c;
+  };
+const lin = (l) => U.poly([[l[0], 'x'], [l[1], 'y'], [l[2] || 0, 'z'], [l[3] || 0, '']]);
+const squares = (terms) => U.poly(terms.map(([d, l]) => {
+    const s = lin(l);
+    return [d, /^[xyz]$/.test(s) ? `${s}^2` : `(${s})^2`];
+  }));
+function ask(id, t, title, skill, statement, answer, distractors, h1, h2, sol, exact, instruction) {
+    const q = U.makeMcq(id, t, title, skill, statement, answer, distractors, h1, h2, sol);
+    if (exact === null) q.keepMcq = true;
+    else if (exact !== undefined) {
+      q.exactAnswer = String(exact);
+      if (instruction) q.exactInstruction = instruction;
+    }
+    return U.applyExactPolicy(q, t);
+  }
+const DEDICATED = {
+'agreg-08'(t, id) {
+      const fam = {
+        polaire() {
+          const a = NZ(-4, 4), b = NZ(-5, 5), c = NZ(-4, 4);
+          const u = [NZ(-3, 3), R(-3, 3)], v = [R(-3, 3), NZ(-3, 3)];
+          const n2 = 2 * a * u[0] * v[0] + b * (u[0] * v[1] + u[1] * v[0]) + 2 * c * u[1] * v[1];
+          return ask(id, t, 'Valeur de la forme polaire', 'Manipuler une forme quadratique',
+            r`Sur $\mathbb{R}^2$, on considère la forme quadratique $q(x, y) = ${U.poly([[a, 'x^2'], [b, 'xy'], [c, 'y^2']])}$, de forme polaire $\varphi$. Calculez $\varphi(u, v)$ pour $u = ${pt(u)}$ et $v = ${pt(v)}$.`,
+            `$${F(n2, 2)}$`, [`$${n2}$`, `$${F(n2 + b * (u[0] * v[1] + u[1] * v[0]), 2)}$`, `$${F(-n2, 2)}$`, `$${F(n2 + 2, 2)}$`],
+            r`Écrivez d'abord la matrice de $q$ dans la base canonique.`,
+            r`Le coefficient de $xy$ se partage en deux : hors de la diagonale, la matrice contient $${F(b, 2)}$.`,
+            r`$2\varphi(u, v) = ${U.poly([[2 * a, 'x_ux_v'], [b, '(x_uy_v + y_ux_v)'], [2 * c, 'y_uy_v']])}$. Ici $x_ux_v = ${u[0] * v[0]}$, $x_uy_v + y_ux_v = ${u[0] * v[1] + u[1] * v[0]}$ et $y_uy_v = ${u[1] * v[1]}$, d'où $\varphi(u, v) = ${F(n2, 2)}$. On peut contrôler avec $\frac{1}{2}\big(q(u + v) - q(u) - q(v)\big)$.`, E(n2, 2));
+        },
+        reflexion() {
+          let n;
+          do { n = [NZ(-2, 2), R(-2, 2), R(-2, 2)]; } while (n[1] === 0 && n[2] === 0);
+          const x = [R(-4, 4), R(-4, 4), R(-4, 4)];
+          if (dot(x, n) === 0) x[0] += 1;
+          const N = dot(n, n), s = dot(x, n);
+          const num = x[0] * N - 2 * s * n[0];
+          return ask(id, t, 'Image d\'un vecteur par une réflexion', 'Utiliser une réflexion orthogonale',
+            r`Dans $\mathbb{R}^3$ euclidien usuel, soit $s$ la réflexion par rapport au plan d'équation $${lin(n)} = 0$. Calculez la première coordonnée de $s(u)$ pour $u = ${pt(x)}$.`,
+            `$${F(num, N)}$`, [`$${F(x[0] * N - s * n[0], N)}$`, `$${F(-num, N)}$`, `$${F(x[0] * N + 2 * s * n[0], N)}$`, `$${-x[0]}$`],
+            r`Décomposez $u$ en une partie normale au plan et une partie dans le plan.`,
+            r`Avec $a = ${pt(n)}$ normal au plan, $s(u) = u - 2\dfrac{\langle u, a \rangle}{\|a\|^2}a$.`,
+            r`$a = ${pt(n)}$, $\|a\|^2 = ${N}$ et $\langle u, a \rangle = ${s}$. La première coordonnée de $s(u) = u - 2\frac{\langle u, a \rangle}{\|a\|^2}a$ est $${x[0]} - \frac{2 \times ${U.paren(s)}}{${N}} \times ${U.paren(n[0])} = ${F(num, N)}$.`, E(num, N));
+        },
+        distance() {
+          const k = t === 1 ? 1 : 2, n = t === 1 ? 3 : 4;
+          let v, x, G, H;
+          do {
+            v = Array.from({ length: k }, () => Array.from({ length: n }, () => R(-2, 2)));
+            x = Array.from({ length: n }, () => R(-3, 3));
+            const w = v.concat([x]);
+            const g = w.map((p) => w.map((q) => dot(p, q)));
+            G = k === 1 ? g[0][0] : g[0][0] * g[1][1] - g[0][1] ** 2;
+            H = k === 1 ? g[0][0] * g[1][1] - g[0][1] ** 2
+              : g[0][0] * (g[1][1] * g[2][2] - g[1][2] ** 2) - g[0][1] * (g[0][1] * g[2][2] - g[1][2] * g[0][2]) + g[0][2] * (g[0][1] * g[1][2] - g[1][1] * g[0][2]);
+          } while (G === 0 || H === 0 || G > 60);
+          const nom = k === 1 ? r`la droite $F$ engendrée par $v = ${pt(v[0])}$` : r`le plan $F$ engendré par $v = ${pt(v[0])}$ et $w = ${pt(v[1])}$`;
+          return ask(id, t, 'Carré de la distance à un sous-espace', 'Calculer une distance à un sous-espace',
+            r`Dans $\mathbb{R}^${n}$ euclidien usuel, soit ${nom}. Calculez $d(u, F)^2$ pour $u = ${pt(x)}$.`,
+            `$${F(H, G)}$`, [`$${dot(x, x)}$`, `$${F(dot(x, x) * G - H, G)}$`, `$${F(H, G * 2)}$`, `$${H}$`],
+            r`La distance est atteinte au projeté orthogonal de $u$ sur $F$.`,
+            k === 1 ? r`$d(u, F)^2 = \|u\|^2 - \dfrac{\langle u, v \rangle^2}{\|v\|^2}$.` : r`Utilisez le quotient des déterminants de Gram $\dfrac{G(v, w, u)}{G(v, w)}$, ou calculez le projeté.`,
+            k === 1 ? r`$\|u\|^2 = ${dot(x, x)}$, $\langle u, v \rangle = ${dot(x, v[0])}$ et $\|v\|^2 = ${G}$, donc $d(u, F)^2 = ${dot(x, x)} - \frac{${dot(x, v[0]) ** 2}}{${G}} = ${F(H, G)}$.`
+              : r`$G(v, w) = \|v\|^2\|w\|^2 - \langle v, w \rangle^2 = ${G}$. Le déterminant de Gram de $(v, w, u)$ est $${mat([[dot(v[0], v[0]), dot(v[0], v[1]), dot(v[0], x)], [dot(v[0], v[1]), dot(v[1], v[1]), dot(v[1], x)], [dot(v[0], x), dot(v[1], x), dot(x, x)]]).replace(/pmatrix/g, 'vmatrix')} = ${H}$. Donc $d(u, F)^2 = ${G === 1 ? H : r`\frac{${H}}{${G}}${U.gcd(H, G) > 1 ? ` = ${F(H, G)}` : ''}`}$.`, E(H, G));
+        },
+        signature() {
+          const d = [NZ(-3, 3), NZ(-3, 3), pick([-3, -2, -1, 0, 1, 2, 3])];
+          const l = [[1, NZ(-2, 2), R(-2, 2)], [0, 1, NZ(-2, 2)], [0, 0, 1]];
+          const c = {};
+          d.forEach((x, i) => addSquare(c, x, l[i]));
+          const p = d.filter((x) => x > 0).length, s = d.filter((x) => x < 0).length;
+          const couples = [];
+          for (let i = 0; i <= 3; i++) for (let j = 0; i + j <= 3; j++) if (i + j >= 2 && (i !== p || j !== s)) couples.push(`$(${i} ; ${j})$`);
+          return ask(id, t, 'Signature d\'une forme quadratique', 'Déterminer une signature',
+            r`Quelle est la signature $(p ; s)$ de la forme quadratique définie sur $\mathbb{R}^3$ par $q(x, y, z) = ${quad(c)}$ ?`,
+            `$(${p} ; ${s})$`, U.shuffleArray(couples),
+            r`Appliquez la méthode de Gauss en commençant par regrouper tous les termes en $x$.`,
+            r`Le premier carré est $${squares([[d[0], l[0]]])}$. Développez-le et retranchez-le de $q$.`,
+            r`La méthode de Gauss donne $q(x, y, z) = ${squares(d.map((x, i) => [x, l[i]]))}$. Les formes linéaires sont indépendantes : la signature se lit sur les signes des coefficients. Elle est égale à $(${p} ; ${s})$${p + s < 3 ? r`, et $q$ est dégénérée, de rang $${p + s}$` : ''}.`, null);
+        },
+        parametre() {
+          let a, b, c, D;
+          do { a = R(1, 4); c = R(1, 6); b = R(-3, 3); D = a * c - b * b; } while (D <= 0);
+          let v;
+          do { v = [R(-3, 3), R(-3, 3)]; } while (v[0] === 0 && v[1] === 0);
+          const num = c * v[0] * v[0] - 2 * b * v[0] * v[1] + a * v[1] * v[1];
+          return ask(id, t, 'Seuil de définie positivité', 'Reconnaître une matrice symétrique définie positive',
+            r`Pour $m$ réel, soit $A_m = ${mat([[a, b, v[0]], [b, c, v[1]], [v[0], v[1], 'm']])}$. Il existe un réel $m_0$ tel que $A_m$ soit définie positive si et seulement si $m > m_0$. Donnez $m_0$.`,
+            `$${F(num, D)}$`, [`$${F(num, a * c)}$`, `$${num}$`, `$${F(-num, D)}$`, `$${v[0] * v[0] + v[1] * v[1]}$`],
+            r`Utilisez le critère des mineurs principaux dominants.`,
+            r`Les deux premiers mineurs valent $${a}$ et $${D}$ ; le troisième est une fonction affine de $m$.`,
+            r`Les mineurs dominants d'ordre $1$ et $2$ valent $${a} > 0$ et $${D} > 0$. En développant selon la dernière ligne, $\det A_m = ${U.poly([[D, 'm'], [-num, '']])}$. La matrice est définie positive si et seulement si ce déterminant est strictement positif, soit $m > ${F(num, D)}$.`, E(num, D));
+        },
+        simultanee() {
+          let P;
+          do { P = [[R(-2, 2), R(-2, 2)], [R(-2, 2), R(-2, 2)]]; } while (Math.abs(P[0][0] * P[1][1] - P[0][1] * P[1][0]) !== 1 || dot(P[0], P[1]) === 0);
+          let l1, l2;
+          do { l1 = R(-6, 9); l2 = R(-6, 9); } while (l1 === l2);
+          const A = {}, B = {};
+          addSquare(A, 1, P[0]); addSquare(A, 1, P[1]);
+          addSquare(B, l1, P[0]); addSquare(B, l2, P[1]);
+          const max = Math.random() < 0.5, v = max ? Math.max(l1, l2) : Math.min(l1, l2), w = l1 + l2 - v;
+          return ask(id, t, 'Extremum d\'un quotient de formes quadratiques', 'Appliquer la réduction simultanée',
+            r`Soit $q_1(x, y) = ${quad(A)}$ et $q_2(x, y) = ${quad(B)}$. La forme $q_1$ est définie positive. Quel est le **${max ? 'maximum' : 'minimum'}** de $\dfrac{q_2(x, y)}{q_1(x, y)}$ lorsque $(x, y)$ décrit $\mathbb{R}^2 \setminus \{(0, 0)\}$ ?`,
+            `$${v}$`, [`$${w}$`, `$${l1 + l2}$`, `$${v + 1}$`, `$${l1 * l2}$`],
+            r`Réduisez simultanément les deux formes.`,
+            r`Si $A$ et $B$ sont les matrices de $q_1$ et de $q_2$, les extrema sont les racines de $\det(B - \lambda A)$.`,
+            r`Avec $A = ${mat([[A.xx, A.xy / 2], [A.xy / 2, A.yy]])}$ et $B = ${mat([[B.xx, B.xy / 2], [B.xy / 2, B.yy]])}$, $\det(B - \lambda A) = ${U.poly([[1, r`\lambda^2`], [-(l1 + l2), r`\lambda`], [l1 * l2, '']])}$, de racines $${l1}$ et $${l2}$. Il existe une base orthonormée pour $q_1$ dans laquelle $q_2(X, Y) = ${U.poly([[l1, 'X^2'], [l2, 'Y^2']])}$ et $q_1(X, Y) = X^2 + Y^2$. Le ${max ? 'maximum' : 'minimum'} du quotient est $${v}$.`, v);
+        },
+        norme() {
+          let a, b, c, d, s, D, q;
+          do {
+            a = R(-5, 5); b = R(-5, 5); c = R(-5, 5); d = R(-5, 5);
+            s = a * a + b * b + c * c + d * d; D = a * d - b * c; q = s * s - 4 * D * D;
+          } while (D === 0 || q <= 0 || !isSquare(q) || [a, b, c, d].filter((x) => x === 0).length > 1);
+          const root = Math.sqrt(q), v = (s + root) / 2, w = (s - root) / 2;
+          return ask(id, t, 'Carré d\'une norme subordonnée', 'Calculer une norme par les valeurs singulières',
+            r`On munit $\mathbb{R}^2$ de la norme euclidienne et $\mathcal{M}_2(\mathbb{R})$ de la norme subordonnée, notée $\|\cdot\|$. Calculez $\|A\|^2$ pour $A = ${mat([[a, b], [c, d]])}$.`,
+            `$${v}$`, [`$${s}$`, `$${w}$`, `$${D * D}$`, `$${Math.max(a * a + c * c, b * b + d * d)}$`],
+            r`$\|Ax\|^2 = \langle A^{\mathsf T}Ax, x \rangle$ : reliez la norme aux valeurs propres d'une matrice symétrique.`,
+            r`$\|A\|^2$ est la plus grande valeur propre de $A^{\mathsf T}A$, dont la trace est $${s}$ et le déterminant $${D * D}$.`,
+            r`$A^{\mathsf T}A = ${mat([[a * a + c * c, a * b + c * d], [a * b + c * d, b * b + d * d]])}$ a pour polynôme caractéristique $X^2 - ${s}X + ${D * D} = (X - ${v})(X - ${w})$. La plus grande valeur propre est $${v}$ : $\|A\|^2 = ${v}$.`, v);
+        },
+        traceForme() {
+          const n = R(2, 5), k = pick([-3, -2, -1, 1, 2, 3]);
+          const pos = Math.random() < 0.5;
+          const sym = (n * (n + 1)) / 2, anti = (n * (n - 1)) / 2;
+          const p = sym - (k < 0 ? 1 : 0), s = anti + (k < 0 ? 1 : 0);
+          const v = pos ? p : s;
+          return ask(id, t, 'Signature d\'une forme sur un espace de matrices', 'Déterminer une signature',
+            r`Sur $\mathcal{M}_{${n}}(\mathbb{R})$, on considère la forme quadratique $q(M) = ${U.poly([[1, r`\operatorname{tr}(M^2)`], [k, r`\operatorname{tr}(M)^2`]])}$, de signature $(p ; s)$. Donnez l'entier $${pos ? 'p' : 's'}$.`,
+            `$${v}$`, [`$${pos ? s : p}$`, `$${pos ? sym - (k < 0 ? 0 : 1) : anti + (k < 0 ? 0 : 1)}$`, `$${n * n}$`, `$${v + 2}$`],
+            r`Décomposez $M$ en matrices scalaire, symétrique de trace nulle et antisymétrique.`,
+            r`Ces trois sous-espaces sont deux à deux orthogonaux pour $q$. Étudiez le signe de $q$ sur chacun.`,
+            r`Pour $M$ antisymétrique non nulle, $q(M) = \operatorname{tr}(M^2) = -\operatorname{tr}(M^{\mathsf T}M) < 0$ (dimension $${anti}$). Pour $M$ symétrique non nulle de trace nulle, $q(M) = \operatorname{tr}(M^{\mathsf T}M) > 0$ (dimension $${sym - 1}$). Enfin $q(I_{${n}}) = ${n} ${U.formatSign(k * n * n)} = ${n + k * n * n}$, strictement ${k < 0 ? 'négatif' : 'positif'}. Ces sous-espaces sont orthogonaux pour $q$ et de somme $\mathcal{M}_{${n}}(\mathbb{R})$ : la signature est $(${p} ; ${s})$, donc la réponse est $${v}$.`, v);
+        }
+      };
+      const byTier = {
+        1: ['polaire', 'reflexion', 'distance'],
+        2: ['signature', 'parametre', 'distance', 'reflexion'],
+        3: ['signature', 'simultanee', 'norme', 'parametre'],
+        4: ['traceForme', 'simultanee', 'norme']
+      };
+      return fam[pick(byTier[t])]();
+    }
+};
+const api = { AGREG_DEDICATED: Object.assign({}, window.MathsGenerators.AGREG_DEDICATED, DEDICATED) };
+Object.assign(window.MathsGenerators, api);
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
 const pick = (arr) => window.MathsGenUtils.randChoice(arr);
 const SOURCES = {
 'agreg-08': ['L2-SYM']
 };
+const EXTERNE = new Set([
+    'Valeur d\'un polynôme cyclotomique', 'Nombre de facteurs irréductibles sur les rationnels', 'Nombre premier du critère d\'Eisenstein', 'Calcul d\'un résultant',
+    'Composantes connexes d\'une partie de la droite', 'Convolution de deux fonctions en escalier', 'Exposants de convergence dans Lᵖ',
+    'Localiser un spectre avec les disques', 'Conditionnement pour la norme infinie', 'Dernier pivot d\'une factorisation LU',
+    'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale'
+  ]);
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
 const DEDICATED_SHARE = 0.7;
 const api = {
@@ -314,6 +494,7 @@ const api = {
         q = null;
       }
       if (!q || !q.statement) return null;
+      if (EXTERNE.has(q.title)) q.statement = `(Programme de l'externe.) ${q.statement}`;
       q.chapterId = chapterId;
       q.tier = t;
       q.id = `${chapterId}-${useDed ? 'ded' : 'lic'}-gen-${Date.now()}-${Math.floor(Math.random() * 10000)}`;

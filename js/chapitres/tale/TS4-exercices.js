@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _xTS4moy(tier) {
     const n = this.randChoice([10, 20, 30, 40, 50, 100]); const p = this.randChoice([0.1, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 0.75, 0.8]);
@@ -339,4 +339,28 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 TS4: { 4: ['_xTS4moy', '_xTS4galton', '_xTS4mc'] }
 }, window.MathsLyceeGenerators._LYX);
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+const FRACTION = '\n\n*Écrire un entier ou une fraction irréductible, par exemple 3/4.*';
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_TS4() {
+      const n = rnd(3, 6), a = rnd(0, 5);
+      return {
+        type: 'relations', sujet: 'précision d\'une dichotomie', intro: `Une équation a une solution dans $[${a} ; ${a + 1}]$. ${nom()} cherche l'amplitude $h$ de l'intervalle obtenu après $${n}$ étapes de dichotomie.`, fausse: 3, v: { h: 1 / 2 ** n },
+        lignes: [{ t: 'L\'intervalle de départ a pour amplitude $1$.', c: `${a + 1}-${a} = 1` }, { t: 'Après une étape, l\'amplitude est $\\dfrac{1}{2}$.', c: '1/2 = 0.5' }, { t: `Après $${n}$ étapes, $h = ${fr(1, `2 \\times ${n}`)} = ${fr(1, 2 * n)}$.`, c: `h = 1/${2 * n}` }],
+        pourquoi: `Chaque étape divise l'amplitude par $2$ : on divise $${n}$ fois de suite, donc par $2^{${n}}$.`,
+        correction: `$h = ${fr(1, `2^{${n}}`)} = ${fr(1, 2 ** n)}$.`,
+        demande: `Combien vaut $h$ ?${FRACTION}`, reponse: `1/${2 ** n}`, cible: 'h',
+        indice: 'Calcule l\'amplitude après deux étapes, puis trois.', indice2: 'Les amplitudes forment une suite géométrique.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["TS4"] = "b826ea";

@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate4A1(tier = 1, mastery = 0) {
     return this._h4_run('4A1', tier, mastery);
@@ -515,4 +515,26 @@ _h4_fams4A1(t) {
     return T[t];
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_4A1() {
+      const d = rnd(2, 5), p = rnd(1, 4), t1 = 2 * d + p, t2 = 2 * t1 + p;
+      return {
+        type: 'relations', sujet: 'boucle avec calcul', intro: `La variable n vaut $${d}$. Le script répète $2$ fois : « mettre n à $2 \\times n + ${p}$ ». Voici le raisonnement ${de(nom())}.`, fausse: 2,
+        lignes: [{ t: `Premier tour : n vaut $2 \\times ${d} + ${p} = ${t1}$.`, c: `2*${d}+${p} = ${t1}` }, { t: `Second tour : n vaut $2 \\times ${t1 + p} = ${2 * (t1 + p)}$.`, c: `${2 * (t1 + p)} = ${t2}` }, { t: `À la fin, n vaut $${2 * (t1 + p)}$.`, c: `${2 * (t1 + p)} = ${t2}` }],
+        pourquoi: `Le script multiplie d'abord n par $2$, **puis** ajoute $${p}$ : $2 \\times ${t1} + ${p}$.`,
+        correction: `Second tour : $2 \\times ${t1} + ${p} = ${t2}$.`,
+        demande: 'Combien vaut n à la fin ?', reponse: t2, cible: `2*(2*${d}+${p})+${p}`,
+        indice: 'Applique exactement la même instruction aux deux tours.', indice2: 'Remplace n par sa valeur actuelle dans $2 \\times n + ' + p + '$.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["4A1"] = "004ebf";

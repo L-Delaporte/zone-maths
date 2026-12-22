@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenGroupes.js, js/agregGenArithmetique.js, js/agregGenGeometrie.js, js/agregGenSeries.js, js/agregGenEspaces.js, js/agregGenAnalyse.js, js/agregGenProbas.js, js/agregGenNumerique.js, js/agregGenerators.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL2_PRB(tier) {
     const more = this._L23_more('L2PRB', tier);
@@ -237,10 +237,165 @@ _L2PRB_poisCond() {
 });
 (function () {
 if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
+const U = window.MathsGenUtils;
+const r = String.raw;
+const R = (a, b) => U.randInt(a, b);
+const NZ = (a, b) => U.randNonZero(a, b);
+const pick = (arr) => U.randChoice(arr);
+function ask(id, t, title, skill, statement, answer, distractors, h1, h2, sol, exact, instruction) {
+    const q = U.makeMcq(id, t, title, skill, statement, answer, distractors, h1, h2, sol);
+    if (exact === null) q.keepMcq = true;
+    else if (exact !== undefined) {
+      q.exactAnswer = String(exact);
+      if (instruction) q.exactInstruction = instruction;
+    }
+    return U.applyExactPolicy(q, t);
+  }
+function Q(n, d) {
+    if (d < 0) { n = -n; d = -d; }
+    const g = U.gcd(n, d);
+    n /= g; d /= g;
+    return { n, d, tex: U.frac(n, d), txt: d === 1 ? String(n) : `${n}/${d}` };
+  }
+const add = (x, y) => Q(x.n * y.d + y.n * x.d, x.d * y.d);
+const sub = (x, y) => Q(x.n * y.d - y.n * x.d, x.d * y.d);
+const mul = (x, y) => Q(x.n * y.n, x.d * y.d);
+const $ = (x) => `$${x.tex}$`;
+const wrong = (list, lo, hi) => list.filter((x) => (lo === undefined || x.n / x.d > lo) && (hi === undefined || x.n / x.d < hi)).map($);
+const fact = (n) => (n <= 1 ? 1 : n * fact(n - 1));
+const bin = (n, k) => fact(n) / (fact(k) * fact(n - k));
+const sum = (l) => l.reduce((x, y) => x + y, 0);
+const DEDICATED = {
+'agreg-20'(t, id) {
+      const fam = {
+        bayes() {
+          const p1 = R(2, 6), p2 = R(1, 8 - p1), p3 = 10 - p1 - p2;
+          const p = [p1, p2, p3], d = [R(1, 8), R(1, 8), R(1, 8)], j = R(0, 2);
+          const S = p[0] * d[0] + p[1] * d[1] + p[2] * d[2];
+          const v = Q(p[j] * d[j], S);
+          return ask(id, t, 'Origine d\'une pièce défectueuse', 'Appliquer la formule de Bayes',
+            r`Trois machines $M_1$, $M_2$, $M_3$ assurent respectivement $${p1}0\,\%$, $${p2}0\,\%$ et $${p3}0\,\%$ de la production. Leurs taux de pièces défectueuses sont respectivement $${d[0]}\,\%$, $${d[1]}\,\%$ et $${d[2]}\,\%$. Une pièce prise au hasard est défectueuse. Quelle est la probabilité qu'elle provienne de $M_${j + 1}$ ?`,
+            $(v), wrong([Q(p[j], 10), Q(d[j], sum(d)), Q(S - p[j] * d[j], S), Q(p[j] * d[j], S + 1)], 0, 1),
+            r`Quel est le système complet d'événements ? Quelles probabilités conditionnelles l'énoncé donne-t-il ?`,
+            r`Calculez d'abord la probabilité qu'une pièce soit défectueuse, par la formule des probabilités totales.`,
+            r`Probabilités totales : $\mathbb{P}(D) = \frac{${p[0]} \times ${d[0]} + ${p[1]} \times ${d[1]} + ${p[2]} \times ${d[2]}}{1000} = \frac{${S}}{1000}$. Formule de Bayes : $\mathbb{P}(M_${j + 1} \mid D) = \frac{${p[j]} \times ${d[j]}}{${S}} = ${v.tex}$.`, v.txt);
+        },
+        moments() {
+          const forms = [[1, 1], [1, 2], [2, 1], [1, 3], [3, 1], [2, 3], [3, 2], [3, 4], [4, 1], [1, 4]];
+          const [[a, b], [c, d]] = U.pickDistinct(forms, 2);
+          const m = R(2, 4), n = R(1, 3), varq = t >= 2;
+          const lin = (x, y) => `${x} + ${y === 1 ? '' : y}s`;
+          const E = add(Q(m * b, a + b), Q(n * d, c + d));
+          const V = add(Q(m * a * b, (a + b) ** 2), Q(n * c * d, (c + d) ** 2));
+          const v = varq ? V : E;
+          return ask(id, t, 'Moments par une fonction génératrice', 'Utiliser une fonction génératrice',
+            r`Une variable $X$ à valeurs dans $\mathbb{N}$ a pour fonction génératrice $$G_X(s) = \Big(\frac{${lin(a, b)}}{${a + b}}\Big)^{${m}}\Big(\frac{${lin(c, d)}}{${c + d}}\Big)^{${n}}.$$ Calculez ${varq ? 'la variance' : 'l\'espérance'} de $X$.`,
+            $(v), wrong([varq ? E : V, Q(m + n, 2), add(v, Q(1, a + b)), Q(v.n + v.d, v.d)], 0),
+            r`Un produit de fonctions génératrices : que peut-on dire d'une variable ayant cette loi ?`,
+            r`$X$ a la loi d'une somme de deux variables binomiales indépendantes : identifiez leurs paramètres.`,
+            r`$X$ a la loi de $Y + Z$ avec $Y \sim \mathcal{B}\big(${m}, ${U.frac(b, a + b)}\big)$ et $Z \sim \mathcal{B}\big(${n}, ${U.frac(d, c + d)}\big)$ indépendantes. ${varq
+              ? r`Donc $\operatorname{Var}(X) = ${m} \times ${U.frac(b, a + b)} \times ${U.frac(a, a + b)} + ${n} \times ${U.frac(d, c + d)} \times ${U.frac(c, c + d)} = ${v.tex}$.`
+              : r`Donc $\mathbb{E}(X) = ${m} \times ${U.frac(b, a + b)} + ${n} \times ${U.frac(d, c + d)} = ${v.tex}$.`}`, v.txt);
+        },
+        densite() {
+          const a = R(0, 5), b = R(a === 0 ? 1 : 0, 4);
+          const al = a + 1, be = b + 1, s = al + be, varq = t >= 2;
+          const E = Q(al, s), V = Q(al * be, s * s * (s + 1)), v = varq ? V : E;
+          const mono = [U.pow('x', a), b === 0 ? '1' : b === 1 ? '(1 - x)' : `(1 - x)^{${b}}`].filter((x) => x !== '1').join('');
+          return ask(id, t, 'Moment d\'une densité polynomiale', 'Calculer avec une loi à densité',
+            r`Soit $X$ une variable de densité $f(x) = c\,${mono}$ sur $[0 ; 1]$ (nulle ailleurs), où $c$ est la constante qui convient. Calculez ${varq ? 'la variance' : 'l\'espérance'} de $X$.`,
+            $(v), wrong([varq ? E : V, Q(1, 2), Q(be, s), Q(al, s + 1), Q(1, 12)], 0, 1),
+            r`Commencez par déterminer $c$, en écrivant que l'intégrale de $f$ vaut $1$.`,
+            r`On a $\int_0^1x^p(1-x)^q\,dx = \frac{p!\,q!}{(p+q+1)!}$ pour $p, q$ entiers naturels.`,
+            r`$\int_0^1x^{${a}}(1-x)^{${b}}\,dx = \frac{${a}!\,${b}!}{${a + b + 1}!}$, donc $c = ${fact(a + b + 1) / (fact(a) * fact(b))}$. Alors $\mathbb{E}(X) = c\,\frac{${a + 1}!\,${b}!}{${a + b + 2}!} = ${E.tex}$${varq ? r`, $\mathbb{E}(X^2) = c\,\frac{${a + 2}!\,${b}!}{${a + b + 3}!} = ${U.frac(al * (al + 1), s * (s + 1))}$ et $\operatorname{Var}(X) = ${U.frac(al * (al + 1), s * (s + 1))} - \big(${E.tex}\big)^2 = ${V.tex}$` : ''}.`, v.txt);
+        },
+        covariance() {
+          const n = R(4, 12), [pn, pd] = pick([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5]]), l = R(1, 5);
+          const a = NZ(-3, 3), b = NZ(-3, 3), c = NZ(-3, 3), d = NZ(-3, 3);
+          const vx = Q(n * pn * (pd - pn), pd * pd);
+          const v = add(mul(Q(a * c, 1), vx), Q(b * d * l, 1));
+          const comb = (x, y) => U.poly([[x, 'X'], [y, 'Y']]);
+          return ask(id, t, 'Covariance de deux combinaisons linéaires', 'Calculer une covariance',
+            r`$X$ et $Y$ sont indépendantes, $X \sim \mathcal{B}\big(${n}, \frac{${pn}}{${pd}}\big)$ et $Y \sim \mathcal{P}(${l})$. Calculez $\operatorname{Cov}(${comb(a, b)}, ${comb(c, d)})$.`,
+            $(v), ['$0$', $(Q(-v.n, v.d)), $(add(v, Q((a * d + b * c), 1))), $(add(mul(Q(a * c, 1), Q(n * pn, pd)), Q(b * d * l, 1)))],
+            r`Développez par bilinéarité. Que vaut $\operatorname{Cov}(X, Y)$ ?`,
+            r`Il ne reste que les termes en $\operatorname{Var}(X)$ et $\operatorname{Var}(Y)$ : donnez leurs valeurs.`,
+            r`Par bilinéarité et comme $\operatorname{Cov}(X, Y) = 0$, la covariance vaut $${U.paren(a)} \times ${U.paren(c)} \times \operatorname{Var}(X) + ${U.paren(b)} \times ${U.paren(d)} \times \operatorname{Var}(Y)$, avec $\operatorname{Var}(X) = ${n} \times \frac{${pn}}{${pd}} \times \frac{${pd - pn}}{${pd}} = ${vx.tex}$ et $\operatorname{Var}(Y) = ${l}$. On obtient $${v.tex}$.`, v.txt);
+        },
+        boites() {
+          const m = R(3, 7), n = R(2, m > 5 ? 4 : 5);
+          const v = Q((m - 1) ** n, m ** (n - 1));
+          return ask(id, t, 'Nombre moyen de boîtes vides', 'Utiliser la linéarité de l\'espérance',
+            r`On range $${n}$ boules dans $${m}$ boîtes, chaque boule étant placée au hasard, uniformément et indépendamment des autres. Quelle est l'espérance du nombre de boîtes vides ?`,
+            $(v), wrong([Q((m - 1) ** n, m ** n), Q(m - n, 1), sub(Q(m, 1), v), Q((m - 1) ** (n - 1), m ** (n - 2) || 1)], 0),
+            r`Écrivez le nombre de boîtes vides comme une somme d'indicatrices.`,
+            r`Ces indicatrices ne sont pas indépendantes, mais l'espérance est linéaire. Quelle est la probabilité qu'une boîte donnée soit vide ?`,
+            r`Une boîte donnée est vide avec la probabilité $\big(\frac{${m - 1}}{${m}}\big)^{${n}}$. Par linéarité de l'espérance (sans indépendance des indicatrices), le nombre moyen de boîtes vides est $${m}\big(\frac{${m - 1}}{${m}}\big)^{${n}} = ${v.tex}$.`, v.txt);
+        },
+        pointsFixes() {
+          const n = R(4, 7), k = R(0, 3);
+          const der = (j) => (j === 0 ? 1 : j === 1 ? 0 : (j - 1) * (der(j - 1) + der(j - 2)));
+          const m = n - k;
+          if (m === 1) return fam.pointsFixes();
+          const v = Q(der(m), fact(k) * fact(m));
+          return ask(id, t, 'Loi du nombre de points fixes', 'Dénombrer dans le groupe symétrique',
+            r`On tire une permutation au hasard, uniformément, dans $\mathfrak{S}_{${n}}$. Quelle est la probabilité qu'elle ait exactement $${k}$ point${k > 1 ? 's' : ''} fixe${k > 1 ? 's' : ''} ?`,
+            $(v), wrong([Q(1, fact(k + 1)), Q(der(m), fact(n)), Q(bin(n, k) * fact(m), fact(n)), Q(der(m) + 1, fact(k) * fact(m)), Q(1, n)], 0, 1),
+            r`Choisissez les points fixes, puis comptez les permutations sans point fixe des éléments restants.`,
+            r`Le nombre $d_m$ de permutations sans point fixe de $m$ éléments vérifie $d_m = (m-1)(d_{m-1} + d_{m-2})$, avec $d_0 = 1$ et $d_1 = 0$.`,
+            r`${k === 0 ? 'Aucun point fixe à choisir' : `On choisit ${k === 1 ? 'le point fixe' : `les $${k}$ points fixes`}`} ($\binom{${n}}{${k}} = ${bin(n, k)}$), puis une permutation sans point fixe des $${m}$ ${k === 0 ? '' : 'autres '}éléments : il y en a $d_{${m}} = ${der(m)}$. La probabilité est $\frac{${bin(n, k)} \times ${der(m)}}{${n}!} = ${v.tex}$.`, v.txt);
+        },
+        extinction() {
+          let w0 = R(1, 5), w2 = R(1, 6);
+          if (w0 === w2) w2++;
+          if (w0 > w2 && Math.random() < 0.75) [w0, w2] = [w2, w0];
+          const w1 = R(1, 4), W = w0 + w1 + w2, z = R(1, 3), surv = w0 < w2;
+          const q = surv ? Q(w0, w2) : Q(1, 1), v = Q(q.n ** z, q.d ** z);
+          const mm = Q(w1 + 2 * w2, W);
+          return ask(id, t, 'Extinction d\'une population', 'Étudier un processus de branchement',
+            r`Dans un processus de Galton-Watson, chaque individu a $0$, $1$ ou $2$ descendants avec les probabilités respectives $\frac{${w0}}{${W}}$, $\frac{${w1}}{${W}}$ et $\frac{${w2}}{${W}}$. La population initiale compte $${z}$ individu${z > 1 ? 's' : ''}. Quelle est la probabilité d'extinction ?`,
+            $(v), wrong([Q(w0, W), Q(w0 ** z, W ** z), Q(1, 1), Q(w2 > w0 ? w2 - w0 : w0 - w2, W), Q(1, 2)], 0, 1.01),
+            r`Comparez d'abord à $1$ le nombre moyen de descendants d'un individu.`,
+            r`La probabilité d'extinction depuis un individu est le plus petit point fixe dans $[0 ; 1]$ de la fonction génératrice ; les lignées sont indépendantes.`,
+            r`Le nombre moyen de descendants est $${mm.tex}$${surv ? r` $> 1$. L'équation $G(s) = s$ s'écrit $${w2}s^2 - ${w0 + w2}s + ${w0} = 0$, de racines $1$ et $${q.tex}$ : la probabilité d'extinction depuis un individu est $${q.tex}$. ${z > 1 ? `Les $${z}$ lignées sont indépendantes : la réponse est $\\big(${q.tex}\\big)^{${z}} = ${v.tex}$.` : ''}`
+              : r` $< 1$ : chaque lignée s'éteint presque sûrement. La probabilité d'extinction vaut $1$ (l'autre point fixe de $G$, $${U.frac(w0, w2)}$, est supérieur à $1$).`}`, v.txt);
+        },
+        pannes() {
+          const [a, b, c] = [R(1, 6), R(1, 6), R(1, 6)];
+          const s = a + b + c;
+          const v = Q(a * b, s * (b + c));
+          return ask(id, t, 'Ordre des pannes de trois composants', 'Utiliser des lois exponentielles indépendantes',
+            r`Trois composants ont des durées de vie indépendantes $X$, $Y$, $Z$ de lois exponentielles de paramètres respectifs $${a}$, $${b}$ et $${c}$. Quelle est la probabilité $\mathbb{P}(X < Y < Z)$ ?`,
+            $(v), wrong([Q(1, 6), Q(a, s), Q(a * b, s * s), Q(c * b, s * (a + b)), Q(b, b + c)], 0, 1),
+            r`Quelle est la probabilité que le premier composant en panne soit celui de durée $X$ ?`,
+            r`Après la première panne, l'absence de mémoire permet de recommencer avec les deux composants restants.`,
+            r`Le minimum est atteint par $X$ avec la probabilité $\frac{${a}}{${a} + ${b} + ${c}} = ${U.frac(a, s)}$. Par absence de mémoire, les deux durées restantes sont encore exponentielles et indépendantes : $Y < Z$ avec la probabilité $\frac{${b}}{${b} + ${c}} = ${U.frac(b, b + c)}$. Le produit vaut $${v.tex}$.`, v.txt);
+        }
+      };
+      const byTier = {
+        1: ['bayes', 'moments', 'densite'],
+        2: ['bayes', 'moments', 'covariance', 'boites', 'densite'],
+        3: ['extinction', 'pointsFixes', 'pannes', 'covariance', 'boites'],
+        4: ['extinction', 'pointsFixes', 'pannes']
+      };
+      return fam[pick(byTier[t])]();
+    }
+};
+const api = { AGREG_DEDICATED: Object.assign({}, window.MathsGenerators.AGREG_DEDICATED, DEDICATED) };
+Object.assign(window.MathsGenerators, api);
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
 const pick = (arr) => window.MathsGenUtils.randChoice(arr);
 const SOURCES = {
 'agreg-20': ['L2-PRB']
 };
+const EXTERNE = new Set([
+    'Valeur d\'un polynôme cyclotomique', 'Nombre de facteurs irréductibles sur les rationnels', 'Nombre premier du critère d\'Eisenstein', 'Calcul d\'un résultant',
+    'Composantes connexes d\'une partie de la droite', 'Convolution de deux fonctions en escalier', 'Exposants de convergence dans Lᵖ',
+    'Localiser un spectre avec les disques', 'Conditionnement pour la norme infinie', 'Dernier pivot d\'une factorisation LU',
+    'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale'
+  ]);
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
 const DEDICATED_SHARE = 0.7;
 const api = {
@@ -259,6 +414,7 @@ const api = {
         q = null;
       }
       if (!q || !q.statement) return null;
+      if (EXTERNE.has(q.title)) q.statement = `(Programme de l'externe.) ${q.statement}`;
       q.chapterId = chapterId;
       q.tier = t;
       q.id = `${chapterId}-${useDed ? 'ded' : 'lic'}-gen-${Date.now()}-${Math.floor(Math.random() * 10000)}`;

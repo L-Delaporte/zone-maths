@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenGroupes.js, js/agregGenArithmetique.js, js/agregGenGeometrie.js, js/agregGenSeries.js, js/agregGenEspaces.js, js/agregGenAnalyse.js, js/agregGenProbas.js, js/agregGenNumerique.js, js/agregGenerators.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL2_SER(tier) {
     const more = this._L23_more('L2SER', tier);
@@ -224,10 +224,186 @@ _L2SER_n2q() {
 });
 (function () {
 if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
+const U = window.MathsGenUtils;
+const r = String.raw;
+const R = (a, b) => U.randInt(a, b);
+const NZ = (a, b) => U.randNonZero(a, b);
+const pick = (arr) => U.randChoice(arr);
+function rat(n, d) {
+    if (d < 0) { n = -n; d = -d; }
+    const g = U.gcd(n, d);
+    n /= g; d /= g;
+    return { n, d, tex: U.frac(n, d), input: d === 1 ? String(n) : `${n}/${d}` };
+  }
+function ask(id, t, title, skill, statement, answer, distractors, h1, h2, sol, exact, instruction) {
+    const q = U.makeMcq(id, t, title, skill, statement, answer, distractors, h1, h2, sol);
+    if (exact === null) q.keepMcq = true;
+    else if (exact !== undefined) {
+      q.exactAnswer = String(exact);
+      if (instruction) q.exactInstruction = instruction;
+    }
+    return U.applyExactPolicy(q, t);
+  }
+const DEDICATED = {
+'agreg-10'(t, id) {
+      const fam = {
+        telescopique() {
+          const a = R(0, 4), d = R(1, 3), c = R(1, 6);
+          const f = (k) => (k === 0 ? 'n' : `(n + ${k})`);
+          let num = 0, den = 1;
+          for (let j = 1; j <= d; j++) { num = num * (a + j) + den; den *= a + j; }
+          const v = rat(c * num, d * den);
+          const list = Array.from({ length: d }, (_, j) => (a + j + 1 === 1 ? '1' : r`\frac{1}{${a + j + 1}}`)).join(' + ');
+          return ask(id, t, 'Somme d\'une série télescopique', 'Calculer la somme d\'une série',
+            r`Calculez $\displaystyle\sum_{n=1}^{+\infty}\frac{${c}}{${f(a)}${f(a + d)}}$.`,
+            `$${v.tex}$`, [`$${U.frac(c, a + 1)}$`, `$${U.frac(c * num, den)}$`, `$${U.frac(c, d)}$`, `$${U.frac(c * num + d * den, d * den)}$`],
+            r`Décomposez le terme général en éléments simples.`,
+            r`${d === 1 ? 'La somme partielle est télescopique : seuls le premier et le dernier terme subsistent.' : `Dans la somme partielle, il reste les $${d}$ premiers termes d'une suite et les $${d}$ derniers de l'autre.`}`,
+            r`$\frac{${c}}{${f(a)}${f(a + d)}} = ${d === 1 ? (c === 1 ? '' : c) : U.frac(c, d) === '1' ? '' : U.frac(c, d)}\Big(\frac{1}{n${a ? ` + ${a}` : ''}} - \frac{1}{n + ${a + d}}\Big)$. Par télescopage, la somme vaut $${U.frac(c, d) === '1' ? '' : `${U.frac(c, d)}`}\Big(${list}\Big) = ${v.tex}$.`, v.input);
+        },
+        adherence() {
+          const q = R(2, 9);
+          let p = R(1, 7);
+          while (U.gcd(p, q) !== 1) p = R(1, 7);
+          const trig = pick(['cos', 'sin']), b = NZ(-5, 5);
+          const N = p % 2 === 0 ? q : 2 * q;
+          const v = trig === 'cos' ? Math.floor(N / 2) + 1 : N % 2 === 1 ? N : N % 4 === 0 ? N / 2 + 1 : N / 2;
+          const arg = r`\frac{${p === 1 ? '' : p}n\pi}{${q}}`;
+          return ask(id, t, 'Nombre de valeurs d\'adhérence', 'Déterminer des valeurs d\'adhérence',
+            r`Pour $n \geq 1$, soit $u_n = ${`\\${trig}`}\Big(${arg}\Big) ${b < 0 ? '-' : '+'} \frac{${Math.abs(b)}}{n}$. Combien la suite $(u_n)$ a-t-elle de valeurs d'adhérence ?`,
+            `$${v}$`, [`$${N}$`, `$${v + 1}$`, `$${Math.max(1, v - 1)}$`, `$${q}$`, `$${2 * q}$`],
+            r`Le second terme tend vers $0$ : il ne change pas les valeurs d'adhérence.`,
+            r`La suite $${`\\${trig}`}\big(${arg}\big)$ est périodique, de période $${N}$ : comptez ses valeurs distinctes, sans oublier les symétries.`,
+            r`La suite $v_n = ${`\\${trig}`}\big(${arg}\big)$ est périodique de période $${N}$, et $u_n - v_n \to 0$ : les valeurs d'adhérence de $(u_n)$ sont les valeurs prises par $(v_n)$. Quand $n$ varie, $${arg}$ parcourt, à $2\pi$ près, les angles $\frac{2k\pi}{${N}}$ pour $0 \leq k < ${N}$. ${trig === 'cos' ? r`Deux angles opposés ont le même cosinus, et ce sont les seules coïncidences` : r`Deux angles de somme $\pi$ ont le même sinus, et ce sont les seules coïncidences`} : il y a $${v}$ valeurs distinctes.`, v);
+        },
+        recurrenceLineaire() {
+          const [a, b] = pick([[1, 2], [-1, 2], [1, 3], [-1, 3], [2, 3], [-2, 3], [1, 4], [-1, 4], [3, 4], [-3, 4], [1, 5], [2, 5]]);
+          const u0 = R(-5, 5);
+          let u1 = R(-5, 5);
+          while (u1 === u0) u1 = R(-5, 5);
+          const v = rat(b * u1 - a * u0, b - a);
+          const rel = U.poly([[U.frac(a + b, b), 'u_{n+1}'], [U.frac(-a, b), 'u_n']]);
+          return ask(id, t, 'Limite d\'une récurrence linéaire d\'ordre deux', 'Étudier une suite récurrente',
+            r`Soit $(u_n)$ définie par $u_0 = ${u0}$, $u_1 = ${u1}$ et $u_{n+2} = ${rel}$ pour tout $n \in \mathbb{N}$. Calculez la limite de $(u_n)$.`,
+            `$${v.tex}$`, [`$${U.frac(b * u1 + a * u0, b + a || 1)}$`, `$${U.frac(u0 + u1, 2)}$`, `$${U.frac(b * u0 - a * u1, b - a)}$`, `$${u1}$`],
+            r`Écrivez l'équation caractéristique : l'une de ses racines est évidente.`,
+            r`Les racines sont $1$ et $${U.frac(a, b)}$, donc $u_n = \alpha + \beta\big(${U.frac(a, b)}\big)^n$ : la limite est $\alpha$.`,
+            r`Le polynôme caractéristique a pour racines $1$ et $${U.frac(a, b)}$, donc $u_n = \alpha + \beta\big(${U.frac(a, b)}\big)^n$ et $u_n \to \alpha$. La quantité $u_{n+1} ${a > 0 ? '-' : '+'} ${U.frac(Math.abs(a), b)}u_n$ est constante : elle vaut $${U.frac(b * u1 - a * u0, b)}$ pour $n = 0$ et tend vers $${U.frac(b - a, b)}\alpha$. Donc $\alpha = ${v.tex}$.`, v.input);
+        },
+        richardson() {
+          const p = R(1, 3), N = pick([5, 10, 20, 50]);
+          const l = R(-40, 60) / 10, e = NZ(-9, 9) / 100, m = 2 ** p;
+          const x1 = l + m * e, x2 = l + e;
+          const D = (x) => U.dec(x, 4);
+          return ask(id, t, 'Extrapolation de Richardson', 'Accélérer une convergence',
+            r`Une suite vérifie $x_n = \ell + \dfrac{a}{${p === 1 ? 'n' : `n^${p}`}} + o\Big(\dfrac{1}{${p === 1 ? 'n' : `n^${p}`}}\Big)$, avec $a$ et $\ell$ inconnus. On a calculé $x_{${N}} = ${D(x1)}$ et $x_{${2 * N}} = ${D(x2)}$. Quelle valeur approchée de $\ell$ obtient-on par la combinaison de $x_{${N}}$ et $x_{${2 * N}}$ qui élimine le terme en $a$ ?`,
+            `$${D(l)}$`, [`$${D(2 * x2 - x1 === l ? l + 0.1 : 2 * x2 - x1)}$`, `$${D((x1 + x2) / 2)}$`, `$${D(l - e)}$`, `$${D(l + 0.1)}$`],
+            r`Quand on double $n$, par combien le terme $\frac{a}{${p === 1 ? 'n' : `n^${p}`}}$ est-il divisé ?`,
+            r`Formez $${m}x_{2n} - x_n$, puis divisez par le bon entier.`,
+            r`${m === 2 ? r`$2x_{2n} - x_n = \ell + o\big(\frac1n\big)$` : r`$${m}x_{2n} - x_n = ${m - 1}\ell + o\big(\frac{1}{n^${p}}\big)$`}, donc on calcule $${m === 2 ? r`2 \times ${U.paren(D(x2))} - ${U.paren(D(x1))}` : r`\frac{${m} \times ${U.paren(D(x2))} - ${U.paren(D(x1))}}{${m - 1}}`} = ${D(l)}$.`,
+            U.decText(l, 4), 'Saisir un entier ou un nombre décimal (virgule décimale).');
+        },
+        puissance() {
+          const a = NZ(-3, 3), b = R(1, 4), d = R(-3, 4);
+          const v = rat(2 * a * d - a * a * b, 2);
+          const ex = U.poly([[b, 'n'], [d, '']]);
+          return ask(id, t, 'Développement asymptotique d\'une puissance', 'Obtenir un développement asymptotique',
+            r`On écrit $\Big(1 ${a < 0 ? '-' : '+'} \dfrac{${Math.abs(a)}}{n}\Big)^{${ex}} = e^{${a * b}}\Big(1 + \dfrac cn + o\Big(\dfrac1n\Big)\Big)$ quand $n \to +\infty$. Calculez $c$.`,
+            `$${v.tex}$`, [`$${U.frac(-a * a * b, 2)}$`, `$${U.frac(2 * a * d + a * a * b, 2)}$`, `$${a * d}$`, `$${U.frac(-v.n, v.d)}$`],
+            r`Prenez le logarithme et développez-le jusqu'au terme en $\frac1n$ inclus.`,
+            r`$\ln\big(1 ${a < 0 ? '-' : '+'} \frac{${Math.abs(a)}}{n}\big) = ${a < 0 ? '-' : ''}\frac{${Math.abs(a)}}{n} - \frac{${a * a}}{2n^2} + o\big(\frac{1}{n^2}\big)$ : multipliez par $${ex}$.`,
+            r`Le logarithme vaut $(${ex})\Big(${a < 0 ? '-' : ''}\frac{${Math.abs(a)}}{n} - \frac{${a * a}}{2n^2} + o\big(\frac{1}{n^2}\big)\Big) = ${a * b} + \frac cn + o\big(\frac1n\big)$, avec $c = ${d} \times ${U.paren(a)} - ${b} \times \frac{${a * a}}{2} = ${v.tex}$. On prend l'exponentielle : $e^{c/n + o(1/n)} = 1 + \frac cn + o\big(\frac1n\big)$.`, v.input);
+        },
+        equivalentRecurrence() {
+          const c = R(2, 6), k = R(2, 4);
+          const T = pick([
+            { f: r`\sin(u_n)`, a: [1, 6], p: 2 }, { f: r`\ln(1 + u_n)`, a: [1, 2], p: 1 }, { f: r`1 - e^{-u_n}`, a: [1, 2], p: 1 },
+            { f: r`u_n e^{-${c}u_n}`, a: [c, 1], p: 1 }, { f: r`u_n e^{-${c}u_n^2}`, a: [c, 1], p: 2 },
+            { f: r`\frac{u_n}{\sqrt{1 + ${c}u_n^2}}`, a: [c, 2], p: 2 }, { f: r`u_n\cos(${c}u_n)`, a: [c * c, 2], p: 2 },
+            { f: r`u_n - ${c}u_n^{${k}}`, a: [c, 1], p: k - 1 }, { f: r`\frac{1}{${c}}\ln(1 + ${c}u_n)`, a: [c, 2], p: 1 },
+            { f: r`\frac{1}{${c}}\sin(${c}u_n)`, a: [c * c, 6], p: 2 }, { f: r`\frac{1}{${c}}\arctan(${c}u_n)`, a: [c * c, 3], p: 2 }
+          ]);
+          const [n, d] = T.a, p = T.p, v = rat(d, n * p);
+          const pw = p === 1 ? 'u_n' : `u_n^${p}`;
+          const A = U.frac(n, d);
+          return ask(id, t, 'Équivalent d\'une suite récurrente', 'Étudier une suite récurrente à convergence lente',
+            r`Soit $u_{n+1} = ${T.f}$, avec $u_0 > 0$ assez petit pour que la suite reste strictement positive et tende vers $0$. Calculez $\displaystyle\lim_{n \to +\infty}n\,${pw}$.`,
+            `$${v.tex}$`, [`$${U.frac(d, n)}$`, `$${U.frac(n * p, d)}$`, `$${U.frac(n, d)}$`, `$${U.frac(d, n * (p + 1))}$`],
+            r`Développez $u_{n+1}$ en fonction de $u_n$ jusqu'au premier terme non linéaire.`,
+            r`Étudiez $\frac{1}{u_{n+1}${p > 1 ? `^${p}` : ''}} - \frac{1}{${pw}}$ : cette différence a une limite finie non nulle.`,
+            r`On a $u_{n+1} = u_n - ${A === '1' ? '' : A}u_n^${p + 1} + o(u_n^${p + 1})$. Donc $\frac{1}{u_{n+1}${p > 1 ? `^${p}` : ''}} - \frac{1}{${pw}} \to ${p === 1 ? A : r`${p} \times ${A} = ${U.frac(n * p, d)}`}$. D'après le théorème de Cesàro, $\frac{1}{${pw}} \sim ${U.frac(n * p, d) === '1' ? '' : U.frac(n * p, d)}n$, et la limite cherchée est $${v.tex}$.`, v.input);
+        },
+        reste() {
+          const al = R(1, 6), be = R(1, 5), ga = R(1, 5), de = R(1, 5);
+          if (Math.random() < 0.5) {
+            const deg = R(3, 5), e = deg - 2, v = rat(al, ga * e);
+            return ask(id, t, 'Équivalent d\'un reste ou d\'une somme partielle', 'Sommer des relations de comparaison',
+              r`Calculez $\displaystyle\lim_{n \to +\infty}${e === 1 ? 'n' : `n^${e}`}\sum_{k=n+1}^{+\infty}\frac{${U.poly([[al, 'k'], [be, '']])}}{${U.poly([[ga, `k^${deg}`], [de, '']])}}$.`,
+              `$${v.tex}$`, [`$${U.frac(al, ga)}$`, `$${U.frac(al, ga * (e + 1))}$`, `$${U.frac(al * e, ga)}$`, '$0$'],
+              r`Trouvez un équivalent simple du terme général, puis sommez les équivalents.`,
+              r`Pour $s > 1$, $\sum_{k > n}\frac{1}{k^s} \sim \frac{1}{(s - 1)n^{s-1}}$.`,
+              r`Le terme général est positif et équivalent à $${U.frac(al, ga) === '1' ? '' : `${U.frac(al, ga)} \\times `}\frac{1}{k^${deg - 1}}$, terme général d'une série convergente : les restes sont équivalents. Or $\sum_{k > n}\frac{1}{k^${deg - 1}} \sim \frac{1}{${e === 1 ? 'n' : `${e}n^${e}`}}$. La limite est $${v.tex}$.`, v.input);
+          }
+          const m = R(1, 3), v = rat(al, ga * (m + 1));
+          return ask(id, t, 'Équivalent d\'un reste ou d\'une somme partielle', 'Sommer des relations de comparaison',
+            r`Calculez $\displaystyle\lim_{n \to +\infty}\frac{1}{n^${m + 1}}\sum_{k=1}^n\frac{${U.poly([[al, `k^${m + 1}`], [be, '']])}}{${U.poly([[ga, 'k'], [de, '']])}}$.`,
+            `$${v.tex}$`, [`$${U.frac(al, ga)}$`, `$${U.frac(al, ga * (m + 2))}$`, `$${U.frac(al * (m + 1), ga)}$`, '$0$'],
+            r`Trouvez un équivalent simple du terme général, puis sommez les équivalents.`,
+            r`$\sum_{k=1}^nk^{${m}} \sim \frac{n^${m + 1}}{${m + 1}}$, par comparaison à une intégrale.`,
+            r`Le terme général est positif et équivalent à $${U.frac(al, ga) === '1' ? '' : U.frac(al, ga)}k${m > 1 ? `^${m}` : ''}$, terme général d'une série divergente : les sommes partielles sont équivalentes. Or $\sum_{k=1}^nk${m > 1 ? `^${m}` : ''} \sim \frac{n^${m + 1}}{${m + 1}}$. La limite est $${v.tex}$.`, v.input);
+        },
+        implicite() {
+          const m = t >= 4 ? R(3, 4) : R(2, 3), a = NZ(-6, 6), b = t >= 4 || m === 2 ? R(-6, 6) : 0;
+          const v = rat(a * a * (m - 1) - 2 * m * b, 2 * m * m);
+          const mon = (k) => (k === 0 ? '' : k === 1 ? 'x' : `x^${k}`);
+          const P = U.poly([[1, mon(m)], [a, mon(m - 1)], [b, mon(m - 2)]]);
+          const s = U.frac(-a, m);
+          const coef = m === 2 ? 'le terme constant' : `le coefficient de $${m === 3 ? 'n' : `n^${m - 2}`}$`;
+          const start = `n ${a > 0 ? '-' : '+'} ${U.frac(Math.abs(a), m)}`;
+          return ask(id, t, 'Développement d\'une suite définie implicitement', 'Étudier une suite implicite',
+            r`Pour $n$ assez grand, soit $x_n$ la plus grande solution réelle de l'équation $${P} = n^${m}$. On montre que $x_n = ${start} + \dfrac cn + o\Big(\dfrac1n\Big)$. Calculez $c$.`,
+            `$${v.tex}$`, [`$${U.frac(-v.n, v.d)}$`, `$${U.frac(a * a, m * m)}$`, `$${U.frac(-b, m)}$`, `$${U.frac(v.n + v.d, v.d)}$`],
+            r`Remplacez $x$ par $${start} + \frac cn$ dans l'équation et identifiez.`,
+            r`Posez $s = ${s}$. Les termes en $n^${m}$ et en $${m === 2 ? 'n' : `n^${m - 1}`}$ se compensent ; écrivez que ${coef} est nul.`,
+            r`Avec $s = ${s}$ et $x_n = n + s + \frac cn + o\big(\frac1n\big)$, ${coef} dans $${P}$ est $${m}c + \binom{${m}}{2}s^2 ${a > 0 ? '+' : '-'} ${m - 1 === 1 ? Math.abs(a) : `${m - 1} \\times ${Math.abs(a)}`}s${b ? ` ${U.formatSign(b)}` : ''}$, et il doit être nul. Donc $c = ${v.tex}$.`, v.input);
+        },
+        rearrangement() {
+          const p = R(1, 7);
+          let q = R(1, 7);
+          while (q === p) q = R(1, 7);
+          const v = rat(4 * p, q);
+          return ask(id, t, 'Série harmonique alternée réarrangée', 'Étudier une série semi-convergente',
+            r`On réordonne la série $\displaystyle\sum_{n \geq 1}\frac{(-1)^{n-1}}{n}$ en prenant alternativement $${p}$ ${p > 1 ? 'termes positifs' : 'terme positif'}, puis $${q}$ ${q > 1 ? 'termes négatifs' : 'terme négatif'}, dans leur ordre naturel. La série obtenue converge et sa somme s'écrit $\dfrac12\ln a$. Calculez $a$.`,
+            `$${v.tex}$`, [`$${U.frac(4 * q, p)}$`, `$${U.frac(2 * p, q)}$`, `$${U.frac(p, q)}$`, '$4$', `$${U.frac(16 * p, q)}$`],
+            r`Exprimez la somme des $${p + q}N$ premiers termes avec $H_n = \sum_{k=1}^n\frac1k$.`,
+            r`$\sum_{k=1}^m\frac{1}{2k-1} = H_{2m} - \frac12H_m$ et $H_n = \ln n + \gamma + o(1)$.`,
+            r`La somme des $${p + q}N$ premiers termes est $H_{${2 * p}N} - \frac12H_{${p === 1 ? '' : p}N} - \frac12H_{${q === 1 ? '' : q}N}$, qui tend vers $\ln ${2 * p} - \frac12\ln ${p} - \frac12\ln ${q} = \frac12\ln\frac{${2 * p}^2}{${p} \times ${q}}$. Donc $a = ${v.tex}$. Le terme général tend vers $0$, donc toute la suite des sommes partielles a cette limite.`, v.input);
+        }
+      };
+      const byTier = {
+        1: ['telescopique', 'adherence', 'recurrenceLineaire', 'richardson'],
+        2: ['puissance', 'equivalentRecurrence', 'reste', 'richardson', 'recurrenceLineaire'],
+        3: ['implicite', 'equivalentRecurrence', 'reste', 'rearrangement'],
+        4: ['implicite', 'rearrangement', 'equivalentRecurrence', 'puissance']
+      };
+      return fam[pick(byTier[t])]();
+    }
+};
+const api = { AGREG_DEDICATED: Object.assign({}, window.MathsGenerators.AGREG_DEDICATED, DEDICATED) };
+Object.assign(window.MathsGenerators, api);
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
 const pick = (arr) => window.MathsGenUtils.randChoice(arr);
 const SOURCES = {
 'agreg-10': ['L2-SER']
 };
+const EXTERNE = new Set([
+    'Valeur d\'un polynôme cyclotomique', 'Nombre de facteurs irréductibles sur les rationnels', 'Nombre premier du critère d\'Eisenstein', 'Calcul d\'un résultant',
+    'Composantes connexes d\'une partie de la droite', 'Convolution de deux fonctions en escalier', 'Exposants de convergence dans Lᵖ',
+    'Localiser un spectre avec les disques', 'Conditionnement pour la norme infinie', 'Dernier pivot d\'une factorisation LU',
+    'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale'
+  ]);
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
 const DEDICATED_SHARE = 0.7;
 const api = {
@@ -246,6 +422,7 @@ const api = {
         q = null;
       }
       if (!q || !q.statement) return null;
+      if (EXTERNE.has(q.title)) q.statement = `(Programme de l'externe.) ${q.statement}`;
       q.chapterId = chapterId;
       q.tier = t;
       q.id = `${chapterId}-${useDed ? 'ded' : 'lic'}-gen-${Date.now()}-${Math.floor(Math.random() * 10000)}`;

@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures2nde.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures2nde.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 gen_2S3(tier) {
     const T = '2S3';
@@ -196,4 +196,30 @@ _2S4_py(lines) {
     return '\n```python\n' + lines.join('\n') + '\n```\n';
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const dec = (x) => G.formatDecimal(x);
+const txt = (x) => G.formatDecimal(x, { text: true });
+const r4 = (x) => Math.round(x * 1e4) / 1e4;
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_2S3() {
+      const n1 = pick([100, 200]), n2 = n1 * pick([3, 4]), f1 = rnd(30, 60), f2 = f1 + pick([-20, -15, -10, 10, 15, 20]);
+      const k1 = n1 * f1 / 100, k2 = n2 * f2 / 100, F = r4((k1 + k2) / (n1 + n2)), faux = r4((f1 + f2) / 200);
+      return {
+        type: 'relations', sujet: 'réunir deux échantillons', intro: `Un programme simule $${n1}$ lancers d'une punaise, puis $${n2}$ autres. Elle tombe sur la tête $${k1}$ fois, puis $${k2}$ fois. ${nom()} cherche la fréquence $f$ sur l'ensemble des lancers.`, fausse: 3, v: { f: F },
+        lignes: [`$${fr(k1, n1)} = ${dec(f1 / 100)}$`, `$${fr(k2, n2)} = ${dec(f2 / 100)}$`, `$f = ${fr(`${dec(f1 / 100)} + ${dec(f2 / 100)}`, 2)} = ${dec(faux)}$`],
+        pourquoi: 'Les deux échantillons n\'ont pas la même taille : le plus grand doit peser davantage.',
+        correction: `$f = ${fr(`${k1} + ${k2}`, `${n1} + ${n2}`)} = ${fr(k1 + k2, n1 + n2)} = ${dec(F)}$.`,
+        demande: 'Combien vaut $f$, en écriture décimale ?', reponse: txt(F), cible: 'f',
+        indice: 'Combien de lancers y a-t-il en tout, et combien de fois la tête ?', indice2: 'La moyenne de deux fréquences ne convient que si les effectifs sont égaux.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["2S3"] = "bd01ca";

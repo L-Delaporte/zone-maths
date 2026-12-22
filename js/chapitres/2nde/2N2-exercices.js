@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures2nde.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures2nde.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 gen_2N2(tier) {
     const xq = this._lyX('2N2', tier, [1, 2, 1, 2][tier - 1]);
@@ -276,4 +276,39 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 '2N2': { 1: ['_x2N2dev'], 2: ['_x2N2fac'], 3: ['_x2N2den', '_x2N2car'], 4: ['_x2N2form', '_x2N2dcar'] }
 }, window.MathsLyceeGenerators._LYX);
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const poly = (...c) => G.formatPoly(c);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_2N2() {
+      const a = rnd(2, 5), b = rnd(2, 7), c = rnd(2, 9);
+      if (Math.random() < 0.6) {
+        return {
+          type: 'calcul', sujet: 'carré d\'une différence', intro: `Voici le développement ${de(nom())}.`, fausse: 2,
+          lignes: [`$(${a}x - ${b})^2 + ${c}x$`, `$= ${a * a}x^2 - ${b * b} + ${c}x$`, `$= ${poly(a * a, c, -b * b)}$`],
+          pourquoi: `$(a - b)^2 = a^2 - 2ab + b^2$ : il manque le double produit, et le carré de $${b}$ est précédé du signe $+$.`,
+          correction: `$(${a}x - ${b})^2 = ${poly(a * a, -2 * a * b, b * b)}$, donc l'expression est égale à $${poly(a * a, c - 2 * a * b, b * b)}$.`,
+          demande: 'Quelle est l\'expression juste, développée et réduite ?', reponse: poly(a * a, c - 2 * a * b, b * b), plus: { answerType: 'developpement', placeholder: 'Par exemple x^2 - 5x + 4' },
+          indice: 'Teste les lignes avec $x = 0$.', indice2: 'Écris le carré comme un produit de deux parenthèses.'
+        };
+      }
+      const k = rnd(2, 9), m = k * rnd(2, 5);
+      return {
+        type: 'calcul', sujet: 'simplifier un quotient', intro: `Voici la simplification ${de(nom())}.`, fausse: 2,
+        lignes: [`$${fr(`${k}x + ${m}`, k)}$`, `$= x + ${m}$`],
+        pourquoi: `On ne peut simplifier que par un **facteur** du numérateur entier : $${k}x + ${m} = ${k}(x + ${m / k})$.`,
+        correction: `$${fr(`${k}(x + ${m / k})`, k)} = x + ${m / k}$.`,
+        demande: 'Quelle est l\'expression simplifiée juste ?', reponse: `x + ${m / k}`, plus: { answerType: 'developpement', placeholder: 'Par exemple x + 8' },
+        indice: 'Teste les deux lignes avec $x = 0$.', indice2: 'Factorise le numérateur avant de simplifier.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["2N2"] = "bd01ca";

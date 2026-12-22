@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenGroupes.js, js/agregGenArithmetique.js, js/agregGenGeometrie.js, js/agregGenSeries.js, js/agregGenEspaces.js, js/agregGenAnalyse.js, js/agregGenProbas.js, js/agregGenNumerique.js, js/agregGenerators.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL3_ANN(tier) {
     const more = this._L23_more('L3ANN', tier);
@@ -245,10 +245,196 @@ _L3ANN_quotUnits() {
 });
 (function () {
 if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
+const U = window.MathsGenUtils;
+const r = String.raw;
+const R = (a, b) => U.randInt(a, b);
+const pick = (arr) => U.randChoice(arr);
+const mod = (a, n) => ((a % n) + n) % n;
+const powmod = (a, k, n) => { let v = 1 % n; for (let i = 0; i < k; i++) v = (v * a) % n; return v; };
+const invmod = (a, n) => { for (let x = 1; x < n; x++) if (mod(a * x, n) === 1) return x; return 0; };
+const factorize = (n) => {
+    const out = [];
+    for (let p = 2; p * p <= n; p++) {
+      let v = 0;
+      while (n % p === 0) { n /= p; v++; }
+      if (v) out.push([p, v]);
+    }
+    if (n > 1) out.push([n, 1]);
+    return out;
+  };
+const texFactors = (f) => f.map(([p, v]) => (v > 1 ? `${p}^{${v}}` : `${p}`)).join(r` \times `);
+const phi = (n) => factorize(n).reduce((x, [p, v]) => x * Math.pow(p, v - 1) * (p - 1), 1);
+const divisors = (n) => { const out = []; for (let d = 1; d <= n; d++) if (n % d === 0) out.push(d); return out; };
+const order = (a, n) => { let v = mod(a, n), k = 1; while (v !== 1) { v = (v * a) % n; k++; } return k; };
+const lin = (a) => (a === 0 ? 'X' : `(X ${U.formatSign(-a)})`);
+function ask(id, t, title, skill, statement, answer, distractors, h1, h2, sol, exact, instruction) {
+    const q = U.makeMcq(id, t, title, skill, statement, answer, distractors, h1, h2, sol);
+    if (exact === null) q.keepMcq = true;
+    else if (exact !== undefined) {
+      q.exactAnswer = String(exact);
+      if (instruction) q.exactInstruction = instruction;
+      else if (typeof exact === 'number') q.exactInstruction = 'Saisir un nombre entier.';
+    }
+    return U.applyExactPolicy(q, t);
+  }
+const DEDICATED = {
+'agreg-05'(t, id) {
+      const fam = {
+        congruences() {
+          let m, n, d;
+          do { m = R(5, 16); n = R(5, 16); d = U.gcd(m, n); } while (m === n || m % n === 0 || n % m === 0 || (t === 1) !== (d === 1));
+          const l = (m * n) / d;
+          const x = R(Math.max(m, n) + 1, l - 1);
+          const a = x % m, b = x % n;
+          const k0 = (x - a) / m, c = mod(b - a, n);
+          return ask(id, t, 'Deux congruences simultanées', 'Résoudre un système de congruences',
+            r`Quel est le plus petit entier naturel $x$ tel que $x \equiv ${a} \pmod{${m}}$ et $x \equiv ${b} \pmod{${n}}$ ?`,
+            `$${x}$`, [`$${x + l}$`, `$${mod(x + m, l)}$`, `$${mod(x + n, l)}$`, `$${mod(l - x, l)}$`],
+            r`Écrivez $x = ${a} + ${m}k$ et traduisez la seconde congruence.`,
+            r`On doit résoudre $${m}k \equiv ${c} \pmod{${n}}$${d > 1 ? r`, puis diviser par $${d}$ **y compris le module**` : ''}.`,
+            r`${d > 1 ? r`$${m} \wedge ${n} = ${d}$ divise $${b} - ${a} = ${b - a}$ : le système a des solutions` : r`$${m}$ et $${n}$ sont premiers entre eux : le système a des solutions`}, uniques modulo $${m} \vee ${n} = ${l}$. Avec $x = ${a} + ${m}k$, on obtient $${m}k \equiv ${c} \pmod{${n}}$${d > 1 ? r`, soit $${m / d}k \equiv ${c / d} \pmod{${n / d}}$` : ''}, donc $k \equiv ${k0} \pmod{${n / d}}$. La plus petite solution est $${a} + ${m} \times ${k0} = ${x}$.`, x);
+        },
+        equationLineaire() {
+          const d = R(2, 6), n = d * R(3, 12);
+          const a = d * R(1, n / d - 1);
+          const g = U.gcd(a, n);
+          const b = Math.random() < 0.75 ? g * R(1, n / g - 1) : R(1, n - 1);
+          const v = b % g === 0 ? g : 0;
+          return ask(id, t, r`Équation linéaire modulo n`, 'Calculer dans Z/nZ',
+            r`Combien l'équation $${a}x = ${b}$ a-t-elle de solutions dans $\mathbb{Z}/${n}\mathbb{Z}$ ?`,
+            `$${v}$`, [`$${v ? 0 : g}$`, '$1$', `$${n / g}$`, `$${g + 1}$`],
+            r`Comparez $${b}$ au PGCD de $${a}$ et de $${n}$.`,
+            r`$${a} \wedge ${n} = ${g}$. L'équation a des solutions si et seulement si ce nombre divise $${b}$.`,
+            v ? r`$${a} \wedge ${n} = ${g}$ divise $${b}$. L'équation équivaut à $${a === g ? 'x' : `${a / g}x`} \equiv ${b / g} \pmod{${n / g}}$${a === g ? '' : r`, où $${a / g}$ est inversible`} : une seule classe modulo $${n / g}$, qui se relève en $${g}$ classes modulo $${n}$. Il y a $${g}$ solutions.`
+              : r`$${a} \wedge ${n} = ${g}$ ne divise pas $${b}$, alors qu'il divise $${a}x$ et $${n}$ : l'équation n'a aucune solution. La réponse est $0$.`, v);
+        },
+        inverse() {
+          let n, a;
+          do { n = R(20, 97); a = R(5, n - 2); } while (U.gcd(a, n) !== 1);
+          const v = invmod(a, n);
+          return ask(id, t, 'Inverse modulo n', 'Utiliser l\'algorithme d\'Euclide étendu',
+            r`Quel est l'entier $u \in \{1, \dots, ${n - 1}\}$ tel que $${a}u \equiv 1 \pmod{${n}}$ ?`,
+            `$${v}$`, [`$${n - v}$`, `$${mod(v + 1, n) || 2}$`, `$${n - a}$`],
+            r`Cherchez une relation de Bézout entre $${a}$ et $${n}$.`,
+            r`Effectuez l'algorithme d'Euclide étendu, puis réduisez le coefficient de $${a}$ modulo $${n}$.`,
+            r`L'algorithme d'Euclide étendu fournit $${a} \times ${v} - ${n} \times ${(a * v - 1) / n} = 1$. L'inverse de $${a}$ modulo $${n}$ est donc $${v}$.`, v);
+        },
+        morphismes() {
+          const d = R(2, 9), n = d * R(2, 7), m = d * R(2, 7), v = U.gcd(n, m);
+          return ask(id, t, 'Morphismes entre groupes cycliques', 'Étudier les morphismes de Z/nZ',
+            r`Combien y a-t-il de morphismes de **groupes** de $(\mathbb{Z}/${n}\mathbb{Z}, +)$ dans $(\mathbb{Z}/${m}\mathbb{Z}, +)$ ?`,
+            `$${v}$`, [`$${m}$`, `$${n}$`, '$1$', `$${(n * m) / v}$`],
+            r`Un tel morphisme est déterminé par l'image de $\bar 1$.`,
+            r`L'image $y$ de $\bar 1$ doit vérifier $${n}y = 0$ dans $\mathbb{Z}/${m}\mathbb{Z}$.`,
+            r`Un morphisme est déterminé par l'image $y$ de $\bar 1$, avec la seule condition $${n}y = 0$ dans $\mathbb{Z}/${m}\mathbb{Z}$. Cette équation a $${n} \wedge ${m} = ${v}$ solutions : il y a $${v}$ morphismes.`, v);
+        },
+        ordre() {
+          let n, a, k;
+          do { n = R(11, 65); a = R(2, n - 2); k = U.gcd(a, n) === 1 ? order(a, n) : 0; } while (k < 3);
+          const f = phi(n);
+          const checks = factorize(k).map(([p]) => (k === p ? r`$${a} \not\equiv 1$` : r`$${a}^{${k / p}} \equiv ${powmod(a, k / p, n)}$`)).join(' et ');
+          return ask(id, t, 'Ordre d\'un élément inversible', 'Déterminer la structure du groupe des inversibles',
+            r`Quel est l'ordre de $\overline{${a}}$ dans le groupe multiplicatif $(\mathbb{Z}/${n}\mathbb{Z})^\times$ ?`,
+            `$${k}$`, [`$${f}$`, `$${n - 1}$`, `$${k * 2}$`, `$${k % 2 ? k + 1 : k / 2}$`],
+            r`L'ordre divise le cardinal du groupe.`,
+            r`$\varphi(${n}) = ${f}$ : il suffit d'essayer les diviseurs de $${f}$.`,
+            r`$\varphi(${n}) = ${f}$, donc l'ordre divise $${f}$. On calcule $${a}^{${k}} \equiv 1 \pmod{${n}}$, alors que ${checks} modulo $${n}$ : aucun diviseur strict de $${k}$ ne convient. L'ordre est $${k}$.`, k);
+        },
+        racinesUnite() {
+          const e2 = R(0, 5), odd = U.pickDistinct([3, 5, 7, 9, 11, 13, 25], R(1, 3)).filter((x, i, l) => !(x === 9 && l.includes(3)) && !(x === 25 && l.includes(5)));
+          const n = odd.reduce((x, y) => x * y, 1) * Math.pow(2, e2);
+          const c2 = e2 <= 1 ? 1 : e2 === 2 ? 2 : 4;
+          const v = c2 * Math.pow(2, odd.length);
+          return ask(id, t, 'Solutions d\'une équation quadratique modulo n', 'Utiliser le théorème chinois',
+            r`Combien l'équation $x^2 = 1$ a-t-elle de solutions dans $\mathbb{Z}/${n}\mathbb{Z}$ ?`,
+            `$${v}$`, ['$2$', `$${v * 2}$`, `$${v / 2}$`, `$${factorize(n).length}$`],
+            r`Décomposez $${n}$ en produit de puissances de nombres premiers.`,
+            r`Modulo $p^\alpha$ avec $p$ impair, il y a deux solutions. Le cas des puissances de $2$ est particulier.`,
+            r`$${n} = ${texFactors(factorize(n))}$. Modulo chaque puissance d'un nombre premier impair, l'équation a $2$ solutions${e2 ? r` ; modulo $${Math.pow(2, e2)}$, elle en a ${c2 === 1 ? 'une seule' : `$${c2}$`}` : ''}. Le théorème chinois donne $${c2 > 1 ? r`${c2} \times ` : ''}${odd.length > 1 ? `2^{${odd.length}} = ${v}` : c2 > 1 ? `2 = ${v}` : '2'}$ solutions.`, v);
+        },
+        rsa() {
+          let p, q, e, f;
+          do { p = pick([3, 5, 7, 11, 13]); q = pick([5, 7, 11, 13, 17, 19]); e = pick([3, 5, 7, 11]); f = (p - 1) * (q - 1); } while (p >= q || U.gcd(e, f) !== 1 || p * q > 150 || e >= f || (e - 1) % U.lcm(p - 1, q - 1) === 0);
+          const n = p * q, d = invmod(e, f);
+          let m, c;
+          do { m = R(2, n - 2); c = powmod(m, e, n); } while (c === m);
+          return ask(id, t, 'Déchiffrer un message RSA', 'Appliquer le chiffrement RSA',
+            r`On utilise le chiffrement RSA avec la clé publique $(n, e) = (${n} ; ${e})$. Quel est le message $m \in \{0, \dots, ${n - 1}\}$ dont le chiffré, $m^{${e}} \bmod ${n}$, est $${c}$ ?`,
+            `$${m}$`, [`$${n - m}$`, `$${mod(c * d, n)}$`, `$${powmod(c, e, n)}$`, `$${mod(m + 1, n)}$`],
+            r`Factorisez $${n}$, puis calculez $\varphi(${n})$.`,
+            r`$${n} = ${p} \times ${q}$ et $\varphi(${n}) = ${f}$. Cherchez l'inverse de $${e}$ modulo $${f}$.`,
+            r`$${n} = ${p} \times ${q}$, donc $\varphi(${n}) = ${p - 1} \times ${q - 1} = ${f}$. L'inverse de $${e}$ modulo $${f}$ est $d = ${d}$, car $${e} \times ${d} = ${e * d} = ${(e * d - 1) / f} \times ${f} + 1$. On déchiffre : $m \equiv ${c}^{${d}} \equiv ${m} \pmod{${n}}$. Le calcul se fait modulo $${p}$ et modulo $${q}$, puis par le théorème chinois.`, m);
+        },
+        exposant() {
+          const parts = U.pickDistinct([[8, 2], [16, 4], [3, 2], [5, 4], [7, 6], [9, 6], [11, 10], [13, 12], [17, 16], [19, 18], [25, 20], [31, 30]], R(2, 3))
+            .filter(([x], i, l) => !l.slice(0, i).some(([y]) => U.gcd(x, y) > 1)).sort((x, y) => x[0] - y[0]);
+          const n = parts.reduce((x, [y]) => x * y, 1), v = parts.reduce((x, [, y]) => U.lcm(x, y), 1), f = phi(n);
+          return ask(id, t, 'Exposant du groupe des inversibles', 'Déterminer la structure du groupe des inversibles',
+            r`Quel est le plus petit entier $k \geq 1$ tel que $a^k \equiv 1 \pmod{${n}}$ pour **tout** entier $a$ premier avec $${n}$ ?`,
+            `$${v}$`, [`$${f}$`, `$${v * 2}$`, `$${n - 1}$`, `$${v / 2}$`],
+            r`Décrivez $(\mathbb{Z}/${n}\mathbb{Z})^\times$ à l'aide du théorème chinois.`,
+            r`L'exposant d'un produit de groupes est le PPCM des exposants. Attention aux puissances de $2$ : $(\mathbb{Z}/2^\alpha\mathbb{Z})^\times$ est d'exposant $2^{\alpha-2}$ pour $\alpha \geq 3$.`,
+            r`$${n} = ${texFactors(factorize(n))}$. ${parts.map(([x, y]) => r`$(\mathbb{Z}/${x}\mathbb{Z})^\times$ est d'exposant $${y}$`).join(' ; ')}. ${parts.length > 1 ? r`Le PPCM est $${v}$` : r`L'exposant cherché est $${v}$`}, alors que $\varphi(${n}) = ${f}$.`, v);
+        },
+        deuxCarres() {
+          const base = U.pickDistinct([5, 13, 17, 29, 37], R(1, 2));
+          const f = base.map((p) => [p, p === 5 ? R(1, 3) : p === 13 ? R(1, 2) : 1]);
+          let n = f.reduce((x, [p, v]) => x * Math.pow(p, v), 1);
+          n *= pick([1, 1, 2, 4, 8]);
+          const extra = pick([1, 1, 9, 9, 3, 7]);
+          if (n * extra <= 6000) n *= extra;
+          const fac = factorize(n);
+          const bad = fac.find(([p, v]) => p % 4 === 3 && v % 2);
+          const ones = fac.filter(([p]) => p % 4 === 1);
+          const v = bad ? 0 : 4 * ones.reduce((x, [, y]) => x * (y + 1), 1);
+          return ask(id, t, 'Représentations par une somme de deux carrés', 'Exploiter les entiers de Gauss',
+            r`Combien y a-t-il de couples $(a, b) \in \mathbb{Z}^2$ tels que $a^2 + b^2 = ${n}$ ?`,
+            `$${v}$`, [`$${bad ? 8 : 0}$`, `$${v / 4 || 4}$`, `$${v * 2 || 12}$`, `$${v / 2 || 2}$`],
+            r`Décomposez $${n}$ en facteurs premiers et regardez leurs classes modulo $4$.`,
+            r`Il s'agit de compter les entiers de Gauss de norme $${n}$, à l'aide de la factorialité de $\mathbb{Z}[i]$.`,
+            r`$${n} = ${texFactors(fac)}$. ${bad ? r`Le nombre premier $${bad[0]} \equiv 3 \pmod 4$ y figure avec un exposant impair : $${n}$ n'est pas somme de deux carrés. La réponse est $0$.`
+              : r`Les facteurs premiers congrus à $3$ modulo $4$ ont un exposant pair, donc $${n}$ est somme de deux carrés. Un entier de Gauss de norme $${n}$ est déterminé par un inversible ($4$ choix) et, pour chaque $p \equiv 1 \pmod 4$, par la répartition de $v_p(${n})$ facteurs entre deux irréductibles conjugués. On obtient $4 \times ${ones.map(([, y]) => `(${y} + 1)`).join(r` \times `)} = ${v}$.`}`, v);
+        },
+        idealsGauss() {
+          const n = pick([2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 17, 18, 20, 21, 24, 25, 26, 28, 29, 30, 34, 35, 36, 39, 40, 45, 50, 52, 60, 65]);
+          const fac = factorize(n);
+          const cnt = ([p, v]) => (p === 2 ? 2 * v + 1 : p % 4 === 1 ? (v + 1) * (v + 1) : v + 1);
+          const v = fac.reduce((x, y) => x * cnt(y), 1);
+          const why = ([p, e]) => (p === 2 ? r`$2 = -i(1+i)^2$, donc l'exposant de $1 + i$ dans $${n}$ est $${2 * e}$ : $${2 * e + 1}$ choix`
+            : p % 4 === 1 ? r`$${p}$ est le produit de deux irréductibles conjugués non associés, d'exposant $${e}$ chacun : $${(e + 1) * (e + 1)}$ choix`
+              : r`$${p}$ est irréductible, d'exposant $${e}$ : $${e + 1}$ choix`);
+          return ask(id, t, 'Compter les idéaux d\'un quotient', 'Exploiter les entiers de Gauss',
+            r`Combien l'anneau $\mathbb{Z}[i]/(${n})$ a-t-il d'idéaux ?`,
+            `$${v}$`, [`$${divisors(n).length}$`, `$${v + 1}$`, `$${n * n}$`, `$${fac.length + 1}$`],
+            r`$\mathbb{Z}[i]$ est principal : les idéaux du quotient correspondent aux diviseurs de $${n}$ dans $\mathbb{Z}[i]$, à un inversible près.`,
+            r`Décomposez chaque facteur premier de $${n} = ${texFactors(fac)}$ dans $\mathbb{Z}[i]$.`,
+            r`On compte les diviseurs de $${n} = ${texFactors(fac)}$ dans $\mathbb{Z}[i]$, à un inversible près. ${fac.map(why).join(' ; ')}. ${fac.length > 1 ? r`Au total, $${fac.map(cnt).join(r` \times `)} = ${v}$ idéaux.` : r`Il y a donc $${v}$ idéaux.`}`, v);
+        }
+      };
+      const byTier = {
+        1: ['congruences', 'equationLineaire', 'inverse', 'morphismes'],
+        2: ['congruences', 'ordre', 'racinesUnite', 'rsa'],
+        3: ['exposant', 'deuxCarres', 'ordre', 'rsa'],
+        4: ['idealsGauss', 'deuxCarres', 'exposant']
+      };
+      return fam[pick(byTier[t])]();
+    }
+};
+const api = { AGREG_DEDICATED: Object.assign({}, window.MathsGenerators.AGREG_DEDICATED, DEDICATED) };
+Object.assign(window.MathsGenerators, api);
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
 const pick = (arr) => window.MathsGenUtils.randChoice(arr);
 const SOURCES = {
 'agreg-05': ['L3-ANN']
 };
+const EXTERNE = new Set([
+    'Valeur d\'un polynôme cyclotomique', 'Nombre de facteurs irréductibles sur les rationnels', 'Nombre premier du critère d\'Eisenstein', 'Calcul d\'un résultant',
+    'Composantes connexes d\'une partie de la droite', 'Convolution de deux fonctions en escalier', 'Exposants de convergence dans Lᵖ',
+    'Localiser un spectre avec les disques', 'Conditionnement pour la norme infinie', 'Dernier pivot d\'une factorisation LU',
+    'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale'
+  ]);
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
 const DEDICATED_SHARE = 0.7;
 const api = {
@@ -267,6 +453,7 @@ const api = {
         q = null;
       }
       if (!q || !q.statement) return null;
+      if (EXTERNE.has(q.title)) q.statement = `(Programme de l'externe.) ${q.statement}`;
       q.chapterId = chapterId;
       q.tier = t;
       q.id = `${chapterId}-${useDed ? 'ded' : 'lic'}-gen-${Date.now()}-${Math.floor(Math.random() * 10000)}`;

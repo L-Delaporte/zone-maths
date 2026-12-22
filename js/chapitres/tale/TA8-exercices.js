@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _XDROITE: 'Écrire l\'équation réduite sous la forme $y = mx + p$.',
 _xeq(m, p) {
@@ -427,5 +427,27 @@ reg('TA8', 1, '_g3TA8fp');
 reg('TA8', 2, '_g3TA8u');
 reg('TA8', 3, '_g3TA8u');
 reg('TA8', 4, '_g3TA8fp');
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+const XS = [-3, -1.5, 0.5, 1, 2, 4];
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_TA8() {
+      const a = rnd(2, 6), b = rnd(1, 9), n = rnd(3, 5);
+      return {
+        type: 'relations', sujet: 'dérivée d\'une composée', intro: `Soit $f(x) = (${a}x + ${b})^${n}$. ${nom()} calcule $f'(x)$, avec $u(x) = ${a}x + ${b}$.`, fausse: 3, v: { xs: XS, "f'": (x) => n * a * (a * x + b) ** (n - 1), "u'": () => a, f: (x) => (a * x + b) ** n, u: (x) => a * x + b },
+        lignes: [`$f(x) = (u(x))^${n}$`, `$u'(x) = ${a}$`, `$f'(x) = ${n}(${a}x + ${b})^${n - 1}$`],
+        pourquoi: `Il manque le facteur $u'(x)$ : la dérivée de $u^${n}$ est $${n}u'u^{${n - 1}}$.`,
+        correction: `$f'(x) = ${n} \\times ${a} \\times (${a}x + ${b})^${n - 1} = ${n * a}(${a}x + ${b})^${n - 1}$.`,
+        demande: `On écrit $f'(x) = k(${a}x + ${b})^${n - 1}$. Combien vaut $k$ ?`, reponse: n * a, cible: `${n}*${a}`,
+        indice: 'Que fait-on de $u\'(x)$, calculé à la ligne 2 ?', indice2: '$(g \\circ u)\' = u\' \\times (g\' \\circ u)$.'
+      };
+    }
+});
 })();
 (window.MathsChapitres = window.MathsChapitres || {})["TA8"] = "b826ea";

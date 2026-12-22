@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Content-Security-Policy : voir scripts/csp.js (style-src 'unsafe-inline' requis par les attributs style de KaTeX) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://etabli-des-maths.goatcounter.com; font-src 'self' data:; connect-src 'self' https://etabli-des-maths.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Agrégation de maths : cours, développements, exercices</title>
+  <meta name="description" content="Maths pour l’agrégation : 27 chapitres de cours avec méthodes et exercices corrigés, gratuits et sans inscription. Notamment : algèbre et géométrie." />
+  <meta name="author" content="Loïc Delaporte, professeur de mathématiques" />
+  <link rel="canonical" href="https://etabli-des-maths.fr/cours/agregation/" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Agrégation de maths : cours, développements, exercices" />
+  <meta property="og:description" content="Maths pour l’agrégation : 27 chapitres de cours avec méthodes et exercices corrigés, gratuits et sans inscription. Notamment : algèbre et géométrie." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://etabli-des-maths.fr/cours/agregation/" />
+  <meta property="og:image" content="https://etabli-des-maths.fr/assets/logo.jpg" />
+  <meta property="og:image:alt" content="Logo de L'Établi des Maths" />
+  <meta name="twitter:card" content="summary" />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="og:site_name" content="L'Établi des Maths" />
+
+  <link rel="stylesheet" href="../../css/style.css?v=af33cea288" />
+  <link rel="stylesheet" href="../../css/landing.css?v=9c24ff37f8" />
+  <link rel="stylesheet" href="../../vendor/katex/katex.min.css?v=1be2fd298c" />
+  <link rel="stylesheet" href="../../css/cours.css?v=42dfdd5020" />
+  <!-- Après les feuilles de style : la CSP en meta désactive le préchargement, et ce script s'exécute quand même avant le premier rendu -->
+  <script src="../../js/themeInit.js?v=2ec116dc54"></script>
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32x32.png" />
+  <link rel="apple-touch-icon" href="../../assets/favicon.png" />
+  <link rel="manifest" href="../../manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "Cours et exercices de maths pour l’agrégation, gratuits et corrigés",
+    "description": "Maths pour l’agrégation : 27 chapitres de cours avec méthodes et exercices corrigés, gratuits et sans inscription. Notamment : algèbre et géométrie.",
+    "url": "https://etabli-des-maths.fr/cours/agregation/",
+    "inLanguage": "fr",
+    "educationalLevel": "Concours — agrégation externe et interne de mathématiques",
+    "isAccessibleForFree": true,
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "L'Établi des Maths",
+      "url": "https://etabli-des-maths.fr/"
+    },
+    "mainEntity": {
+      "@type": "ItemList",
+      "numberOfItems": 27,
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Dualité, déterminants, opérations élémentaires et groupe linéaire",
+          "url": "https://etabli-des-maths.fr/cours/agregation/dualite-determinants-operations-elementaires.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Réduction des endomorphismes, décomposition de Dunford et exponentielle de matrices",
+          "url": "https://etabli-des-maths.fr/cours/agregation/reduction-des-endomorphismes.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Groupes : quotients, actions, groupes finis et groupe symétrique",
+          "url": "https://etabli-des-maths.fr/cours/agregation/groupes-quotients-actions-groupes-finis-et-groupe.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Groupes et géométrie : isométries, polygones et polyèdres réguliers",
+          "url": "https://etabli-des-maths.fr/cours/agregation/groupes-et-geometrie.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "name": "Anneaux, idéaux, arithmétique et anneau ℤ/nℤ",
+          "url": "https://etabli-des-maths.fr/cours/agregation/anneaux-ideaux-arithmetique-et-anneau-n.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 6,
+          "name": "Polynômes et fractions rationnelles : racines, irréductibilité, polynômes symétriques",
+          "url": "https://etabli-des-maths.fr/cours/agregation/polynomes-et-fractions-rationnelles.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 7,
+          "name": "Extensions de corps et corps finis",
+          "url": "https://etabli-des-maths.fr/cours/agregation/extensions-de-corps-et-corps-finis.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 8,
+          "name": "Formes quadratiques, espaces euclidiens et hermitiens",
+          "url": "https://etabli-des-maths.fr/cours/agregation/formes-quadratiques.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 9,
+          "name": "Géométrie affine, convexité, angles, coniques et quadriques",
+          "url": "https://etabli-des-maths.fr/cours/agregation/geometrie-affine.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 10,
+          "name": "Suites, séries numériques et développements asymptotiques",
+          "url": "https://etabli-des-maths.fr/cours/agregation/suites-series-numeriques-et-developpements.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 11,
+          "name": "Fonctions d'une variable réelle : dérivation, formules de Taylor, convexité, intégration",
+          "url": "https://etabli-des-maths.fr/cours/agregation/fonctions-d-une-variable-reelle.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 12,
+          "name": "Espaces métriques : compacité, connexité, complétude",
+          "url": "https://etabli-des-maths.fr/cours/agregation/espaces-metriques.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 13,
+          "name": "Espaces vectoriels normés, espaces de Banach et de Hilbert",
+          "url": "https://etabli-des-maths.fr/cours/agregation/espaces-vectoriels-normes.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 14,
+          "name": "Suites et séries de fonctions, séries entières",
+          "url": "https://etabli-des-maths.fr/cours/agregation/suites-et-series-de-fonctions.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 15,
+          "name": "Calcul différentiel, extrema et sous-variétés",
+          "url": "https://etabli-des-maths.fr/cours/agregation/calcul-differentiel.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 16,
+          "name": "Équations différentielles : existence, systèmes linéaires, étude qualitative",
+          "url": "https://etabli-des-maths.fr/cours/agregation/equations-differentielles.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 17,
+          "name": "Intégration : théorèmes de convergence, intégrales à paramètre, espaces Lp",
+          "url": "https://etabli-des-maths.fr/cours/agregation/integration-theoremes-de-convergence-integrales.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 18,
+          "name": "Fonctions holomorphes et méromorphes",
+          "url": "https://etabli-des-maths.fr/cours/agregation/fonctions-holomorphes-et-meromorphes.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 19,
+          "name": "Séries de Fourier et transformation de Fourier",
+          "url": "https://etabli-des-maths.fr/cours/agregation/series-de-fourier-et-transformation-de-fourier.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 20,
+          "name": "Probabilités : lois, indépendance, fonctions génératrices et caractéristiques",
+          "url": "https://etabli-des-maths.fr/cours/agregation/probabilites-lois-independance-fonctions-generatrices.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 21,
+          "name": "Convergences de variables aléatoires, théorèmes limites et estimation",
+          "url": "https://etabli-des-maths.fr/cours/agregation/convergences-de-variables-aleatoires.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 22,
+          "name": "Méthodes numériques",
+          "url": "https://etabli-des-maths.fr/cours/agregation/methodes-numeriques.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 23,
+          "name": "Modélisation, option A : probabilités et statistiques",
+          "url": "https://etabli-des-maths.fr/cours/agregation/modelisation-option-a-probabilites-et-statistiques.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 24,
+          "name": "Modélisation, option B : calcul scientifique",
+          "url": "https://etabli-des-maths.fr/cours/agregation/modelisation-option-b-calcul-scientifique.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 25,
+          "name": "Modélisation, option C : algèbre et calcul formel",
+          "url": "https://etabli-des-maths.fr/cours/agregation/modelisation-option-c-algebre-et-calcul-formel.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 26,
+          "name": "Réussir les épreuves écrites : rédaction, stratégie et entraînement",
+          "url": "https://etabli-des-maths.fr/cours/agregation/reussir-les-epreuves-ecrites.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 27,
+          "name": "Réussir les épreuves orales : plan, développement, questions du jury",
+          "url": "https://etabli-des-maths.fr/cours/agregation/reussir-les-epreuves-orales.html"
+        }
+      ]
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Ces chapitres préparent-ils l’agrégation externe ou interne ?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Les deux. Les 27 chapitres suivent les programmes de la session 2027 : algèbre et géométrie, analyse, probabilités et méthodes numériques, modélisation, épreuves. Les chapitres et les parties propres au concours externe portent la mention « Externe »."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Que contient chaque chapitre ?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Une synthèse du cours, des méthodes, des développements entièrement démontrés avec les leçons où les proposer, des affirmations vraies ou fausses à justifier, des questions de jury avec leur réponse, des exercices en quatre paliers et des problèmes d’écrit corrigés."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Ces contenus remplacent-ils les rapports du jury ?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Non. Le programme et le rapport du jury de votre session, publiés sur les sites officiels, restent la référence. Les plans de leçon ne sont pas fournis tout faits : le jury attend un choix personnel que l’on sait défendre."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Ces contenus sont-ils gratuits ?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Oui, comme tout le site : sans inscription, sans publicité, sous licence libre CC BY-NC-SA."
+        }
+      }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Accueil",
+        "item": "https://etabli-des-maths.fr/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Cours",
+        "item": "https://etabli-des-maths.fr/cours/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Agrégation",
+        "item": "https://etabli-des-maths.fr/cours/agregation/"
+      }
+    ]
+  }
+  </script>
+</head>
+<body class="cours-page">
+  <a class="cours-skip" href="#contenu">Aller au contenu</a>
+
+  <!-- Header Uniformisé -->
+  <header class="app-header">
+    <div class="header-inner">
+      <a href="../../" class="brand-container">
+        <img src="../../assets/logo-96.png" alt="" class="brand-logo-img" width="44" height="44" />
+        <div class="brand-text">
+          <p class="brand-title">L'Établi des Maths <span class="brand-level-tag">Cours</span></p>
+          <span class="brand-tagline">Outils pour apprendre et pratiquer</span>
+        </div>
+      </a>
+
+      <!-- Navigation entre Portails -->
+      <nav class="nav-portal-links" aria-label="Portails thématiques">
+        <a href="../../" class="nav-portal-btn">🏠 Accueil</a>
+        <a href="../../cours/" class="nav-portal-btn active" aria-current="true">📚 Cours</a>
+        <a href="../../exercices-de-maths/" class="nav-portal-btn">✏️ Exercices</a>
+        <a href="../../rituels.html" class="nav-portal-btn">⏱️ Rituels</a>
+        <a href="../../reviser-le-brevet-de-maths/" class="nav-portal-btn">📝 Brevet</a>
+        <a href="../../reussir-le-bac-de-maths/" class="nav-portal-btn">🎓 Bac</a>
+        <a href="../../enseignants.html" class="nav-portal-btn">👨‍🏫 Enseignants</a>
+        <a href="../../parents.html" class="nav-portal-btn">👪 Parents</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="landing-wrapper cours-wrapper" id="contenu" tabindex="-1">
+    <nav class="cours-breadcrumb" aria-label="Fil d'Ariane">
+      <ol>
+        <li><a href="../../">Accueil</a></li>
+        <li><a href="../">Cours</a></li>
+        <li><span aria-current="page">Agrégation</span></li>
+      </ol>
+    </nav>
+
+    <header class="cours-hero">
+      <p class="landing-tag">Concours · Agrégation · 27 chapitres</p>
+      <h1 class="cours-title">Cours et exercices de maths pour l’agrégation, gratuits et corrigés</h1>
+      <p class="cours-lead">Préparation à l'agrégation de mathématiques, externe et interne : algèbre et géométrie, analyse, probabilités, méthodes numériques et modélisation (options A, B et C), avec développements entièrement démontrés, vrai ou faux corrigés, questions de jury et problèmes d'écrit. Chaque chapitre contient le cours complet, des méthodes rédigées et des exercices corrigés, puis renvoie vers des exercices générés à l'infini pour s'entraîner.</p>
+      <div class="cours-cta">
+        <a class="btn-primary cours-cta-main" href="../../index.html?level=agreg">🎯 S'entraîner pour l’agrégation</a>
+      </div>
+      <p class="cours-note concours-notice" role="note">L'Établi des Maths est une aide complémentaire à la préparation et ne garantit pas la réussite au concours : les programmes et les attendus varient d'une université ou d'une formation à l'autre. Le programme officiel de chaque formation fait foi.</p>
+    </header>
+
+    <section class="cours-section" id="domaine-1" aria-labelledby="domaine-1-titre">
+      <h2 id="domaine-1-titre">Algèbre et géométrie</h2>
+      <ul class="cours-chapter-grid">
+        <li><a class="cours-chapter-card" href="dualite-determinants-operations-elementaires.html">
+          <span class="topic-num">AG-01</span>
+          <span class="cours-chapter-text"><strong>Dualité, déterminants, opérations élémentaires et groupe linéaire</strong><span>Espaces quotients, rang, formes linéaires et bases duales, orthogonalité, transposée, déterminant, opérations élémentaires, transvections…</span></span>
+        </a></li>
+        <li><a class="cours-chapter-card" href="reduction-des-endomorphismes.html">
+          <span class="topic-num">AG-02</span>
+          <span class="cours-chapter-text"><strong>Réduction des endomorphismes, décomposition de Dunford et exponentielle de matrices</strong><span>Polynômes d'endomorphismes, lemme des noyaux, polynôme minimal, théorème de Cayley-Hamilton, diagonalisation, trigonalisation, réduction simultanée…</span></span>
+        </a></li>
+        <li><a class="cours-chapter-card" href="groupes-quotients-actions-groupes-finis-et-groupe.html">
+          <span class="topic-num">AG-03</span>
+          <span class="cours-chapter-text"><strong>Groupes : quotients, actions, groupes finis et groupe symétrique</strong><span>Sous-groupes distingués et quotients, théorème de Lagrange, actions de groupes, formule des classes, formule de Burnside, groupes cycliques, groupes…</span></span>
+        </a></li>
+        <li><a class="cours-chapter-card" href="groupes-et-geometrie.html">
+          <span class="topic-num">AG-04</span>
+          <span class="cours-chapter-text"><strong>Groupes et géométrie : isométries, polygones et polyèdres réguliers</strong><span>Groupes orthogonaux en dimension 2 et 3, isométries affines et leur classification, groupes diédraux, groupes d'isométries du tétraèdre et du cube…</span></span>
+        </a></li>
+        <li><a class="cours-chapter-card" href="anneaux-ideaux-arithmetique-et-anneau-n.html">
+          <span class="topic-num">AG-05</span>
+          <span class="cours-chapter-text"><strong>Anneaux, idéaux, arithmétique et anneau ℤ/nℤ</strong><span>Idéaux premiers et maximaux, anneaux quotients, théorème chinois, anneaux euclidiens, principaux et factoriels, entiers de Gauss, éléments…</span></span>
+        </a></li>
+        <li><a class="cours-chapter-card" href="polynomes-et-fractions-rationnelles.html">
+          <span class="topic-num">AG-06</span>
+          <span class="cours-chapter-text"><strong>Polynômes et fractions rationnelles : racines, irréductibilité, polynômes symétriques</strong><span>Arithmétique de K[X], racines et multiplicité, relations entre coefficients et racines, sommes de Newton, polynômes symétriques, critères…</span></span>
+        </a></li>
+        <li><a class="cours-chapter-card" href="extensions-de-corps-et-corps-finis.html">
+          <span class="topic-num">AG-07</span>
+          <span class="cours-chapter-text"><strong>Extensions de corps et corps finis</strong><span>Degré d'une extension, éléments algébriques et transcendants, polynôme minimal, corps de rupture et de décomposition, corps algébriquement clos…</span></span>
+        </a></li>
+        <li><a class="cours-chapter-card" href="formes-quadratiques.html">
+          <span class="topic-num">AG-08</span>
+          <span class="cours-chapter-text"><strong>Formes quadratiques, espaces euclidiens et hermitiens</strong><span>Formes bilinéaires et quadratiques, méthode de Gauss, loi d'inertie de Sylvester, adjoint, théorème spectral, réduction simultanée, endomorphismes…</span></span>
+        </a></li>
+        <li><a class="cours-chapter-card" href="geometrie-affine.html">
+          <span class="topic-num">AG-09</span>
+          <span class="cours-chapter-text"><strong>Géométrie affine, convexité, angles, coniques et quadriques</strong><span>Espaces affines, barycentres, applications affines, convexité, théorème de Carathéodory, points extrémaux, angle inscrit et cocyclicité, nombres…</span></span>
+        </a></li>
+      </ul>
+    </section>
+
+    <section class="cours-section" id="domaine-2" aria-labelledby="domaine-2-titre">
+      <h2 id="domaine-2-titre">Analyse</h2>
+      <ul class="cours-chapter-grid">
+        <li><a class="cours-chapter-card" href="suites-series-numeriques-et-developpements.html">
+          <span class="topic-num">AG-10</span>
+          <span class="cours-chapter-text"><strong>Suites, séries numériques et développements asymptotiques</strong><span>Propriétés de ℝ, valeurs d'adhérence, limites supérieure et inférieure, suites récurrentes, séries à termes positifs, sommation des relations…</span></span>
+        </a></li>
+        <li><a class="cours-chapter-card" href="fonctions-d-une-variable-reelle.html">
+          <span class="topic-num">AG-11</span>
+          <span class="cours-chapter-text"><strong>Fonctions d'une variable réelle : dérivation, formules de Taylor, convexité, intégration</strong><span>Continuité et monotonie, théorème de Darboux, accroissements finis, trois formules de Taylor, fonctions convexes et inégalités de convexité…</span></span>
+        </a></li>
+        <li><a class="cours-chapter-card" href="espaces-metriques.html">
+          <span class="topic-num">AG-12</span>
+          <span class="cours-chapter-text"><strong>Espaces métriques : compacité, connexité, complétude</strong><span>Topologie des espaces métriques, continuité, compacité au sens des suites et des recouvrements, théorème de Heine, connexité et connexité par arcs…</span></span>
+        </a></li>
+        <li><a class="cours-chapter-card" href="espaces-vectoriels-normes.html">
+          <span class="topic-num">AG-13</span>
+          <span class="cours-chapter-text"><strong>Espaces vectoriels normés, espaces de Banach et de Hilbert</strong><span>Équivalence des normes en dimension finie, applications linéaires continues et norme subordonnée, espaces de Banach, théorèmes de Riesz et d'Ascoli…</span></span>
+        </a></li>
+        <li><a class="cours-chapter-card" href="suites-et-series-de-fonctions.html">
+          <span class="topic-num">AG-14</span>
+          <span class="cours-chapter-text"><strong>Suites et séries de fonctions, séries entières</strong><span>Convergences simple, uniforme et normale, théorèmes de continuité et de dérivation, théorème de Weierstrass, rayon de convergence, propriétés…</span></span>
+        </a></li>
+        <li><a class="cours-chapter-card" href="calcul-differentiel.html">
+          <span class="topic-num">AG-15</span>
+          <span class="cours-chapter-text"><strong>Calcul différentiel, extrema et sous-variétés</strong><span>Différentielle, dérivées partielles, théorème de Schwarz, inégalité des accroissements finis, formules de Taylor, extrema locaux et convexité…</span></span>
+        </a></li>
+        <li><a class="cours-chapter-card" href="equations-differentielles.html">
+          <span class="topic-num">AG-16</span>
+          <span class="cours-chapter-text"><strong>Équations différentielles : existence, systèmes linéaires, étude qualitative</strong><span>Théorème de Cauchy-Lipschitz, solutions maximales, lemme de Grönwall, sortie de tout compact, systèmes linéaires, formule de Duhamel, équations…</span></span>
+        </a></li>
+        <li><a class="cours-chapter-card" href="integration-theoremes-de-convergence-integrales.html">
+          <span class="topic-num">AG-17</span>
+          <span class="cours-chapter-text"><strong>Intégration : théorèmes de convergence, intégrales à paramètre, espaces Lp</strong><span>Mesure et intégrale de Lebesgue, convergence monotone, lemme de Fatou, convergence dominée, continuité et dérivation sous le signe intégral, fonction…</span></span>
+        </a></li>
+        <li><a class="cours-chapter-card" href="fonctions-holomorphes-et-meromorphes.html">
+          <span class="topic-num">AG-18</span>
+          <span class="cours-chapter-text"><strong>Fonctions holomorphes et méromorphes</strong><span>Conditions de Cauchy-Riemann, intégrale le long d'un chemin, indice, formules de Cauchy, analyticité, zéros isolés, prolongement analytique, principe…</span></span>
+        </a></li>
+        <li><a class="cours-chapter-card" href="series-de-fourier-et-transformation-de-fourier.html">
+          <span class="topic-num">AG-19</span>
+          <span class="cours-chapter-text"><strong>Séries de Fourier et transformation de Fourier</strong><span>Coefficients de Fourier, lemme de Riemann-Lebesgue, théorèmes de Dirichlet, de Fejér et de Parseval, transformation de Fourier sur L¹ et L², espace…</span></span>
+        </a></li>
+      </ul>
+    </section>
+
+    <section class="cours-section" id="domaine-3" aria-labelledby="domaine-3-titre">
+      <h2 id="domaine-3-titre">Probabilités et méthodes numériques</h2>
+      <ul class="cours-chapter-grid">
+        <li><a class="cours-chapter-card" href="probabilites-lois-independance-fonctions-generatrices.html">
+          <span class="topic-num">AG-20</span>
+          <span class="cours-chapter-text"><strong>Probabilités : lois, indépendance, fonctions génératrices et caractéristiques</strong><span>Espaces probabilisés, probabilités conditionnelles, indépendance, lemmes de Borel-Cantelli, loi du 0-1, lois discrètes et à densité, espérance…</span></span>
+        </a></li>
+        <li><a class="cours-chapter-card" href="convergences-de-variables-aleatoires.html">
+          <span class="topic-num">AG-21</span>
+          <span class="cours-chapter-text"><strong>Convergences de variables aléatoires, théorèmes limites et estimation</strong><span>Convergences en probabilité, presque sûre, dans Lp et en loi, inégalités de Markov et de Bienaymé-Tchebychev, lois des grands nombres, théorème…</span></span>
+        </a></li>
+        <li><a class="cours-chapter-card" href="methodes-numeriques.html">
+          <span class="topic-num">AG-22</span>
+          <span class="cours-chapter-text"><strong>Méthodes numériques</strong><span>Conditionnement, théorème de Gershgorin-Hadamard, décomposition LU, méthodes de Jacobi et de Gauss-Seidel, méthode de la puissance, gradient à pas…</span></span>
+        </a></li>
+      </ul>
+    </section>
+
+    <section class="cours-section" id="domaine-4" aria-labelledby="domaine-4-titre">
+      <h2 id="domaine-4-titre">Modélisation</h2>
+      <ul class="cours-chapter-grid">
+        <li><a class="cours-chapter-card" href="modelisation-option-a-probabilites-et-statistiques.html">
+          <span class="topic-num">AG-23</span>
+          <span class="cours-chapter-text"><strong>Modélisation, option A : probabilités et statistiques</strong><span>Simulation de variables aléatoires, chaînes de Markov, processus de Poisson, espérance conditionnelle, martingales à temps discret, maximum…</span></span>
+        </a></li>
+        <li><a class="cours-chapter-card" href="modelisation-option-b-calcul-scientifique.html">
+          <span class="topic-num">AG-24</span>
+          <span class="cours-chapter-text"><strong>Modélisation, option B : calcul scientifique</strong><span>Coût des méthodes directes, méthodes itératives, schémas d'Euler explicite et implicite, équations de transport, de la chaleur et des ondes…</span></span>
+        </a></li>
+        <li><a class="cours-chapter-card" href="modelisation-option-c-algebre-et-calcul-formel.html">
+          <span class="topic-num">AG-25</span>
+          <span class="cours-chapter-text"><strong>Modélisation, option C : algèbre et calcul formel</strong><span>Coût des opérations sur les entiers et les polynômes, exponentiation rapide, algorithme d'Euclide étendu, test de Fermat et chiffrement RSA, calcul…</span></span>
+        </a></li>
+      </ul>
+    </section>
+
+    <section class="cours-section" id="domaine-5" aria-labelledby="domaine-5-titre">
+      <h2 id="domaine-5-titre">Épreuves</h2>
+      <ul class="cours-chapter-grid">
+        <li><a class="cours-chapter-card" href="reussir-les-epreuves-ecrites.html">
+          <span class="topic-num">AG-26</span>
+          <span class="cours-chapter-text"><strong>Réussir les épreuves écrites : rédaction, stratégie et entraînement</strong><span>Déroulement des épreuves écrites de l'interne et de l'externe, règles de rédaction, quantificateurs et hypothèses, gestion des six heures, vrai ou…</span></span>
+        </a></li>
+        <li><a class="cours-chapter-card" href="reussir-les-epreuves-orales.html">
+          <span class="topic-num">AG-27</span>
+          <span class="cours-chapter-text"><strong>Réussir les épreuves orales : plan, développement, questions du jury</strong><span>Déroulement des oraux de l'externe et de l'interne, construction d'un plan personnel, choix et entraînement des développements, dialogue…</span></span>
+        </a></li>
+      </ul>
+    </section>
+
+    <section class="cours-section " id="methode" aria-labelledby="methode-titre">
+      <h2 id="methode-titre">Comment travailler les maths pour l’agrégation ?</h2>
+      <ol class="cours-list">
+        <li><strong>Lire le cours du chapitre</strong> et refaire seul les exemples rédigés de la partie « Méthodes ».</li>
+        <li><strong>Chercher les exercices corrigés</strong> de la page avant d'ouvrir la correction, puis comparer la rédaction.</li>
+        <li><strong>S'entraîner par paliers</strong> dans l'application : palier 1 « Socle et réflexes », palier 2 « Entraînement et méthodes », palier 3 « Niveau écrit », palier 4 « Niveau oral et rigueur ». Les exercices changent à chaque tirage.</li>
+        <li><strong>Mémoriser</strong> les définitions et formules avec les flashcards, quelques minutes par jour.</li>
+      </ol>
+    </section>
+
+    <section class="cours-section " id="faq" aria-labelledby="faq-titre">
+      <h2 id="faq-titre">Questions fréquentes sur les maths pour l’agrégation</h2>
+      <div class="cours-faq">
+        <details class="cours-faq-item"><summary><h3>Ces chapitres préparent-ils l’agrégation externe ou interne ?</h3></summary><div><p>Les deux. Les 27 chapitres suivent les programmes de la session 2027 : algèbre et géométrie, analyse, probabilités et méthodes numériques, modélisation, épreuves. Les chapitres et les parties propres au concours externe portent la mention « Externe ».</p></div></details>
+        <details class="cours-faq-item"><summary><h3>Que contient chaque chapitre ?</h3></summary><div><p>Une synthèse du cours, des méthodes, des développements entièrement démontrés avec les leçons où les proposer, des affirmations vraies ou fausses à justifier, des questions de jury avec leur réponse, des exercices en quatre paliers et des problèmes d’écrit corrigés.</p></div></details>
+        <details class="cours-faq-item"><summary><h3>Ces contenus remplacent-ils les rapports du jury ?</h3></summary><div><p>Non. Le programme et le rapport du jury de votre session, publiés sur les sites officiels, restent la référence. Les plans de leçon ne sont pas fournis tout faits : le jury attend un choix personnel que l’on sait défendre.</p></div></details>
+        <details class="cours-faq-item"><summary><h3>Ces contenus sont-ils gratuits ?</h3></summary><div><p>Oui, comme tout le site : sans inscription, sans publicité, sous licence libre CC BY-NC-SA.</p></div></details>
+      </div>
+    </section>
+
+    <nav class="cours-related" aria-label="Autres ressources">
+      <div><p class="cours-related-title">Autres classes</p><ul><li><a href="../">Tous les cours de maths</a></li></ul></div>
+      <div><p class="cours-related-title">Pages utiles</p><ul><li><a href="../../exercices-de-maths/">Exercices de maths corrigés</a>, tous niveaux</li><li><a href="../../entrainement-maths/">Entraînement en ligne</a> : paliers, rituels, flashcards</li></ul></div>
+    </nav>
+
+    <nav class="cours-pager" aria-label="Autres niveaux">
+      <a class="nav-portal-btn" href="../6e/">6e</a>
+      <a class="nav-portal-btn" href="../5e/">5e</a>
+      <a class="nav-portal-btn" href="../4e/">4e</a>
+      <a class="nav-portal-btn" href="../3e/">3e</a>
+      <a class="nav-portal-btn" href="../seconde/">Seconde</a>
+      <a class="nav-portal-btn" href="../premiere/">Première</a>
+      <a class="nav-portal-btn" href="../premiere-tronc-commun/">Première (tronc commun)</a>
+      <a class="nav-portal-btn" href="../premiere-technologique/">Première technologique</a>
+      <a class="nav-portal-btn" href="../terminale/">Terminale</a>
+      <a class="nav-portal-btn" href="../l1/">Licence 1</a>
+      <a class="nav-portal-btn" href="../l2/">Licence 2</a>
+      <a class="nav-portal-btn" href="../l3/">Licence 3</a>
+      <a class="nav-portal-btn" href="../capes/">CAPES</a>
+      <a class="nav-portal-btn active" href="../agregation/" aria-current="page">Agrégation</a>
+      <a class="nav-portal-btn" href="../professeur-des-ecoles/">Professeur des écoles</a>
+      <a class="nav-portal-btn" href="../prepa-sante/">Prépa santé</a>
+      <a class="nav-portal-btn" href="../pass-las/">PASS / L.AS</a>
+      <a class="nav-portal-btn" href="../veto-bcpst/">Véto (BCPST)</a>
+    </nav>
+  </main>
+
+  <footer class="cours-footer">
+    <p>L'Établi des Maths — Conçu par Loïc Delaporte, professeur de mathématiques • 100 % gratuit, conforme aux programmes</p>
+    <p><a href="../../cours/">Cours de maths</a> · <a href="../../exercices-de-maths/">Exercices corrigés</a> · <a href="../../entrainement-maths/">Entraînement en ligne</a> · <a href="../../reviser-le-brevet-de-maths/">Réviser le brevet</a> · <a href="../../reussir-le-bac-de-maths/">Réussir le bac</a> · <a href="../../epreuve-d-entretien-capes/">Oral 2 du CAPES</a></p>
+    <p><a href="../../">Ouvrir l'application</a> · <a href="../../rituels.html">Rituels</a> · <a href="../../brevet.html">Brevet blanc</a> · <a href="../../bac.html">Devoir type bac</a> · <a href="../../a-propos.html">Qui suis-je&#8239;?</a> · <a href="../../mentions-legales.html">Mentions légales</a> · <a href="mailto:delaporte@etabli-des-maths.fr">Contact</a></p>
+    <p>Contenus sous licence <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" rel="license noopener">CC BY-NC-SA 4.0</a></p>
+  </footer>
+  <!-- Statistiques d'audience anonymes et conformes RGPD (GoatCounter) -->
+  <script data-goatcounter="https://etabli-des-maths.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

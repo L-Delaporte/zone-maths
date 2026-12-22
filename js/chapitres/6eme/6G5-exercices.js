@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 (function () {
 'use strict';
 if (typeof window === 'undefined' || !window.MathsGenerators) return;
@@ -639,5 +639,27 @@ G._6X_add('6G5', 4, function () {
       _v: { k: '6G5.visibles', n, kind }
     });
   });
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_6G5() {
+      const a = rnd(3, 12);
+      const [n, objet] = pick([[8, 'sommets'], [6, 'faces']]);
+      return {
+        type: 'relations', sujet: 'arêtes d\'un cube', intro: `${nom()} construit en fil de fer un cube d'arête $${a}$ cm et cherche la longueur de fil nécessaire.`, fausse: 1,
+        lignes: [{ t: `Un cube a $${n}$ arêtes.`, c: `${n} = 12` }, { t: `Chaque arête mesure $${a}$ cm.`, c: `${a} = ${a}` }, { t: `Il faut $${n} \\times ${a} = ${n * a}$ cm de fil.`, c: `${n * a} = ${12 * a}` }],
+        pourquoi: `$${n}$, c'est le nombre de ${objet}. Un cube a $12$ arêtes : $4$ en haut, $4$ en bas et $4$ verticales.`,
+        correction: `$12 \\times ${a} = ${12 * a}$ cm de fil.`,
+        demande: 'Quelle longueur de fil faut-il, en centimètres ?', reponse: 12 * a, cible: `12*${a}`,
+        indice: 'Distingue faces, arêtes et sommets.', indice2: 'Compte les arêtes du dessus, celles du dessous, puis celles qui les relient.'
+      };
+    }
+});
 })();
 (window.MathsChapitres = window.MathsChapitres || {})["6G5"] = "e3afbc";

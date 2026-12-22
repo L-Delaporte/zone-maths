@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate5D1(tier = 1, mastery = 0) {
     return this._h5_run('5D1', tier, mastery);
@@ -615,4 +615,28 @@ _h5_gen5D1(t, fam) {
     });
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_5D1() {
+      const M = 3 * rnd(2, 4), S = 4 * M;
+      const a = rnd(4, S / 3 | 0), b = rnd(4, S / 3 | 0), c = S - a - b;
+      if (c > 20 || c < 1) return this.erreur_5D1();
+      return {
+        type: 'relations', sujet: 'moyenne avec un zéro', intro: `Quatre notes sur $20$ : $${a}$ ; $0$ ; $${b}$ et $${c}$. ${nom()} calcule leur moyenne.`, fausse: 2,
+        lignes: [`$${a} + 0 + ${b} + ${c} = ${S}$`, { t: 'Zéro ne change pas la somme, donc on divise par $3$.', c: '3 = 4' }, { t: `La moyenne est $${S} \\div 3 = ${S / 3}$.`, c: `${S / 3} = ${M}` }],
+        pourquoi: 'Le zéro ne change pas la somme, mais c\'est une note : il compte dans l\'**effectif**, qui est $4$.',
+        correction: `La moyenne est $${S} \\div 4 = ${M}$.`,
+        demande: 'Quelle est la moyenne ?', reponse: M, cible: `${S}/4`,
+        indice: 'Combien y a-t-il de notes ?', indice2: 'La moyenne est la note qu\'on aurait si toutes étaient égales, avec le même total et le même nombre de notes.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["5D1"] = "4b2ba2";

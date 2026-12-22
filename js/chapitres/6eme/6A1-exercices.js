@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/generators6e.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 (function () {
 'use strict';
 if (typeof window === 'undefined' || !window.MathsGenerators) return;
@@ -533,5 +533,27 @@ G._6X_add('6A1', 4, function () {
       _v: { k: '6A1.inverse', ops: pool, res }
     });
   });
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_6A1() {
+      const n = rnd(2, 9), a = rnd(2, 9), m = rnd(2, 5);
+      return {
+        type: 'relations', sujet: 'suivre un programme', intro: `Programme : choisir un nombre ; ajouter $${a}$ ; multiplier le résultat par $${m}$. ${nom()} choisit $${n}$.`, fausse: 2,
+        lignes: [{ t: `On ajoute $${a}$ : $${n} + ${a} = ${n + a}$.`, c: `${n}+${a} = ${n + a}` }, { t: `On multiplie par $${m}$ : $${n} \\times ${m} = ${n * m}$.`, c: `${n * m} = ${(n + a) * m}` }, { t: `Le programme donne $${n * m}$.`, c: `${n * m} = ${(n + a) * m}` }],
+        pourquoi: `Le programme demande de multiplier **le résultat**, c'est-à-dire $${n + a}$, et non le nombre de départ.`,
+        correction: `$${n + a} \\times ${m} = ${(n + a) * m}$.`,
+        demande: 'Quel nombre le programme donne-t-il ?', reponse: (n + a) * m, cible: `(${n}+${a})*${m}`,
+        indice: 'Refais le programme pas à pas, en notant chaque résultat.', indice2: 'Chaque instruction s\'applique au dernier nombre obtenu.'
+      };
+    }
+});
 })();
 (window.MathsChapitres = window.MathsChapitres || {})["6A1"] = "e3afbc";

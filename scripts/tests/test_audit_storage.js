@@ -334,7 +334,7 @@ clearAll();
 
 // Garde-fou : un nouveau champ écrit dans la progression doit être ajouté à normalize()
 const knownUser = new Set(['xp', 'level', 'streak', 'bestStreak', 'currentCycle', 'currentLevel', 'lastActive', 'lastActiveChapter', 'lastActiveTier', 'favoriteBadge', 'lastPracticeDate', 'lastExportAt', 'lastExportXp', 'persistAskedAt', 'ornament']);
-const knownRoot = new Set(['user', 'chapters', 'defis', 'badges', 'badgeLevels', 'stats', 'theme', 'soundEnabled', 'version', 'events', 'lacunes']);
+const knownRoot = new Set(['user', 'chapters', 'defis', 'badges', 'badgeLevels', 'stats', 'theme', 'soundEnabled', 'version', 'events', 'lacunes', 'mix']);
 const sources = ['js/storage.js', 'js/badges.js', 'js/app.js', 'js/app/stats.js', 'js/app/home.js', 'js/app/training.js', 'js/adaptiveEngine.js', 'js/events.js']
   .concat(fs.readdirSync(path.join(ROOT, 'js/app')).map(f => 'js/app/' + f))
   .filter((f, i, a) => a.indexOf(f) === i);

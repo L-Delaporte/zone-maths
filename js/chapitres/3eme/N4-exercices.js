@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generateN4(tier = 1, mastery = 0) {
     return this._h3a_run('N4', tier, mastery, {
@@ -481,4 +481,40 @@ _h3a_origN4(tier = 1, mastery = 0) {
     }
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const pm = (n) => (n < 0 ? `- ${-n}` : `+ ${n}`);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_N4() {
+      const x = rnd(2, 9), k = rnd(2, 6), b = rnd(2, 9), d = b - k * x;
+      if (Math.random() < 0.5) {
+        return {
+          type: 'relations', sujet: 'dernière étape d\'une équation', intro: `${nom()} résout l'équation $-${k}x + ${b} = ${d}$.`, fausse: 3, v: { x },
+          lignes: [`$-${k}x + ${b} = ${d}$`, `$-${k}x = ${d - b}$`, `$x = ${d - b} + ${k}$`, `$x = ${d - b + k}$`],
+          pourquoi: `$-${k}x$ est un **produit** : on divise les deux membres par $-${k}$.`,
+          correction: `$x = ${fr(d - b, -k)} = ${x}$.`,
+          demande: 'Quelle est la solution de l\'équation ?', reponse: x, cible: 'x',
+          indice: 'Quelle opération relie $-' + k + '$ et $x$ ?', indice2: 'Vérifie la solution trouvée dans l\'équation de départ.'
+        };
+      }
+      const c = rnd(2, 5), n = -x, s = k * n + b, dd = s + c * n;
+      if (s === 0) return this.erreur_N4();
+      return {
+        type: 'relations', sujet: 'équation avec parenthèses', intro: `${nom()} résout l'équation $${k + c}x + ${b} = ${c}x ${pm(dd - c * n)}$.`, fausse: 2, v: { x: n },
+        lignes: [`$${k + c}x + ${b} = ${c}x ${pm(dd - c * n)}$`, `$${G.formatPoly(k, 0)} = ${dd - c * n} + ${b}$`, `$${G.formatPoly(k, 0)} = ${dd - c * n + b}$`],
+        pourquoi: `Pour faire disparaître $+${b}$ à gauche, on **soustrait** $${b}$ aux deux membres.`,
+        correction: `$${G.formatPoly(k, 0)} = ${dd - c * n} - ${b} = ${dd - c * n - b}$, donc $x = ${n}$.`,
+        demande: 'Quelle est la solution de l\'équation ?', reponse: n, cible: 'x',
+        indice: 'Que fait-on aux deux membres à chaque ligne ?', indice2: 'Un terme ajouté se supprime par une soustraction.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["N4"] = "16bca6";

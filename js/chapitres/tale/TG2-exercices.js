@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _TGSX_vec(v) {
     return `(${v.join(' ; ')})`;
@@ -387,4 +387,75 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 TG2: { 3: ['_xTG2int'], 4: ['_xTG2projd'] }
 }, window.MathsLyceeGenerators._LYX);
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const pm = (n) => (n < 0 ? `- ${-n}` : `+ ${n}`);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_TG2() {
+      const n = [rnd(1, 4), rnd(-4, 4, [0]), rnd(1, 4)], p = [rnd(1, 5), rnd(1, 4), rnd(-3, 5, [0])], S = n[0] * p[0] + n[1] * p[1] + n[2] * p[2];
+      if (S === 0) return this.erreur_TG2();
+      const tete = (n[0] === 1 ? 'x' : `${n[0]}x`) + ` ${G.formatSignedTerm(n[1], 'y')} ${G.formatSignedTerm(n[2], 'z')}`;
+      return {
+        type: 'relations', sujet: 'équation d\'un plan', intro: `Un plan a pour vecteur normal $\\vec{n}(${n.join(' ; ')})$ et passe par $A(${p.join(' ; ')})$. ${nom()} cherche son équation $${tete} + d = 0$.`, fausse: 3, v: { d: -S },
+        lignes: [`$${n[0]} \\times ${p[0]} ${n[1] < 0 ? '-' : '+'} ${Math.abs(n[1])} \\times ${p[1]} + ${n[2]} \\times ${par(p[2])} + d = 0$`, `$${S} + d = 0$`, `$d = ${S}$`],
+        pourquoi: `Pour isoler $d$, on soustrait $${S}$ aux deux membres : $d$ est l'**opposé** de $${S}$.`,
+        correction: `$d = ${-S}$, et le plan a pour équation $${tete} ${pm(-S)} = 0$.`,
+        demande: 'Combien vaut $d$ ?', reponse: -S, cible: 'd',
+        indice: 'Vérifie que les coordonnées de $A$ satisfont l\'équation obtenue.', indice2: 'Deux nombres dont la somme est nulle sont opposés.'
+      };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const R = (v) => Math.round(v * 100) / 100;
+const INK = 'var(--text-main, #0f172a)';
+const SOFT = 'var(--text-muted, #64748b)';
+const BLUE = 'var(--primary, #2563eb)';
+const RED = 'var(--danger, #dc2626)';
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="width:100%; max-width:${w}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R(x)}" y="${R(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R(x1)}" y1="${R(y1)}" x2="${R(x2)}" y2="${R(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const arrow = (x1, y1, x2, y2, c) => {
+    const a = Math.atan2(y2 - y1, x2 - x1), p = (t) => `${R(x2 - 11 * Math.cos(a + t))},${R(y2 - 11 * Math.sin(a + t))}`;
+    return `${L(x1, y1, x2, y2, { c, w: 2.6 })}<polygon points="${R(x2)},${R(y2)} ${p(0.4)} ${p(-0.4)}" fill="${c}"/>`;
+  };
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const un = { personnes: 'une personne', messages: 'un message', pièces: 'une pièce' };
+const CUBE = { A: [0, 0, 0], B: [1, 0, 0], C: [1, 1, 0], D: [0, 1, 0], E: [0, 0, 1], F: [1, 0, 1], G: [1, 1, 1], H: [0, 1, 1] };
+const pos = ([x, y, z]) => [40 + 130 * x + 62 * y, 206 - 130 * z - 46 * y];
+const cube = (label, plus = '') => {
+    const e = (p, q, d) => { const [a, b] = pos(CUBE[p]), [c, f] = pos(CUBE[q]); return L(a, b, c, f, d ? { d: '5 4', c: SOFT, w: 1.6 } : {}); };
+    const dec = { A: [-12, 14], B: [6, 17], C: [14, 6], D: [-10, -6], E: [-13, 0], F: [-10, -8], G: [12, -4], H: [-6, -9] };
+    return svg(260, 232, label, [['A', 'B'], ['B', 'C'], ['A', 'E'], ['B', 'F'], ['C', 'G'], ['E', 'F'], ['F', 'G'], ['G', 'H'], ['H', 'E']].map(([p, q]) => e(p, q)).join('')
+      + [['A', 'D'], ['D', 'C'], ['D', 'H']].map(([p, q]) => e(p, q, true)).join('') + plus
+      + Object.keys(CUBE).map((k) => { const [x, y] = pos(CUBE[k]); return T(x + dec[k][0], y + dec[k][1], k); }).join(''));
+  };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+schema_TG2(tier) {
+      if (tier > 3) return null;
+      const a = rnd(2, 6), sub = (p, q) => CUBE[q].map((v, i) => v - CUBE[p][i]), K = Object.keys(CUBE);
+      const o = pick(K), p = pick(K.filter((k) => k !== o)), q = pick(K.filter((k) => k !== o && k !== p)), u = sub(o, p), v = sub(o, q), d = u.reduce((s, x, i) => s + x * v[i], 0);
+      const lu = u.reduce((s, x) => s + x * x, 0), lv = v.reduce((s, x) => s + x * x, 0);
+      if ((tier === 1 && lu + lv > 3) || (tier > 1 && lu + lv < 3)) return this.schema_TG2(tier);
+      const [ox, oy] = pos(CUBE[o]), [px, py] = pos(CUBE[p]), [qx, qy] = pos(CUBE[q]);
+      const fig = cube(`Cube ABCDEFGH d'arête ${a}. Vecteurs ${o}${p} et ${o}${q}.`, arrow(ox, oy, px, py, BLUE) + arrow(ox, oy, qx, qy, RED));
+      return exo({
+        title: 'Produit scalaire dans un cube', skill: 'Calculer un produit scalaire dans l\'espace à partir d\'une figure',
+        statement: `${fig}$ABCDEFGH$ est un cube d'arête $${a}$. Calculer $\\overrightarrow{${o}${p}} \\cdot \\overrightarrow{${o}${q}}$.`, answer: String(d * a * a),
+        hint1: 'Décompose chaque vecteur le long des arêtes du cube, avec la relation de Chasles.', hint2: 'Deux arêtes perpendiculaires ont un produit scalaire nul ; une arête par elle-même donne le carré de sa longueur.',
+        solution: `Dans le repère orthonormé porté par les arêtes issues de $A$, l'unité étant $1$ : $\\overrightarrow{${o}${p}}(${u.map((x) => x * a).join(' ; ')})$ et $\\overrightarrow{${o}${q}}(${v.map((x) => x * a).join(' ; ')})$.\n\nLe produit scalaire est $${u.map((x, i) => `${x * a < 0 ? `(${x * a})` : x * a} \\times ${v[i] * a < 0 ? `(${v[i] * a})` : v[i] * a}`).join(' + ')} = ${d * a * a}$.${d === 0 ? ' Les vecteurs sont orthogonaux.' : ''}`
+      });
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["TG2"] = "b826ea";

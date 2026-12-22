@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenGroupes.js, js/agregGenArithmetique.js, js/agregGenGeometrie.js, js/agregGenSeries.js, js/agregGenEspaces.js, js/agregGenAnalyse.js, js/agregGenProbas.js, js/agregGenNumerique.js, js/agregGenerators.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL2_DET(tier) {
     const more = this._L23_more('L2DET', tier);
@@ -505,10 +505,222 @@ _L2DUA_antedual() {
 });
 (function () {
 if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
+const U = window.MathsGenUtils;
+const r = String.raw;
+const R = (a, b) => U.randInt(a, b);
+const NZ = (a, b) => U.randNonZero(a, b);
+const pick = (arr) => U.randChoice(arr);
+const sum = (l) => l.reduce((x, y) => x + y, 0);
+const plain = (n, d) => {
+    if (d < 0) { n = -n; d = -d; }
+    const g = U.gcd(n, d);
+    return d / g === 1 ? String(n / g) : `${n / g}/${d / g}`;
+  };
+const vec = (l) => `(${l.join(' ; ')})`;
+function ask(id, t, title, skill, statement, answer, distractors, h1, h2, sol, exact, instruction) {
+    const q = U.makeMcq(id, t, title, skill, statement, answer, distractors, h1, h2, sol);
+    if (exact === null) q.keepMcq = true;
+    else if (exact !== undefined) {
+      q.exactAnswer = String(exact);
+      if (instruction || /\bprès/.test(statement)) q.exactInstruction = instruction || 'Saisir un nombre entier.';
+    }
+    return U.applyExactPolicy(q, t);
+  }
+function rank(rows) {
+    const M = rows.map((l) => l.slice());
+    let rk = 0;
+    for (let c = 0; c < M[0].length && rk < M.length; c++) {
+      const p = M.findIndex((l, i) => i >= rk && l[c] !== 0);
+      if (p < 0) continue;
+      [M[rk], M[p]] = [M[p], M[rk]];
+      for (let i = rk + 1; i < M.length; i++) {
+        const f = M[i][c];
+        if (f) M[i] = M[i].map((x, j) => x * M[rk][c] - f * M[rk][j]);
+      }
+      rk++;
+    }
+    return rk;
+  }
+const DEDICATED = {
+'agreg-01'(t, id) {
+      const fam = {
+        regles() {
+          const n = R(2, 5), a = pick([2, 3, -2, -3, 4, 5]), b = pick([2, -2, 3, 5, -5]), l = pick([2, -2, 3, -1]);
+          const s = r`Soit $A$ et $B$ dans $\mathcal{M}_{${n}}(\mathbb{R})$ telles que $\det A = ${a}$ et $\det B = ${b}$. `;
+          const ln = Math.pow(l, n);
+          const v = pick([
+            { e: r`\det(${l === -1 ? '-' : l}AB^{-1})`, num: ln * a, den: b, why: r`$\det(${l === -1 ? '-' : l}AB^{-1}) = ${U.paren(l)}^{${n}} \det(A) \det(B)^{-1}$` },
+            { e: r`\det(${l === -1 ? '-' : l}A^{\mathsf T}A)`, num: ln * a * a, den: 1, why: r`$\det(A^{\mathsf T}) = \det(A)$, donc $\det(${l === -1 ? '-' : l}A^{\mathsf T}A) = ${U.paren(l)}^{${n}} \det(A)^2$` },
+            { e: r`\det(\operatorname{com}(A))`, num: Math.pow(a, n - 1), den: 1, why: r`$A\operatorname{com}(A)^{\mathsf T} = \det(A) I_{${n}}$, donc $\det(A)\det(\operatorname{com}(A)) = \det(A)^{${n}}$ et $\det(\operatorname{com}(A)) = \det(A)^{${n - 1}}$` },
+            { e: r`\det(B^{-1}A^2B^2)`, num: a * a * b, den: 1, why: r`$\det(B^{-1}A^2B^2) = \det(B)^{-1}\det(A)^2\det(B)^2 = \det(A)^2\det(B)$` }
+          ]);
+          return ask(id, t, 'Règles de calcul sur les déterminants', 'Appliquer les propriétés du déterminant',
+            s + r`Calculez $${v.e}$.`,
+            `$${U.frac(v.num, v.den)}$`, [`$${U.frac(-v.num, v.den)}$`, `$${U.frac(l * a, b)}$`, `$${a * b}$`, `$${U.frac(v.num * 2, v.den)}$`, `$${a}$`],
+            r`Le déterminant est multiplicatif, mais il n'est pas linéaire.`,
+            r`Pour $M \in \mathcal{M}_{${n}}(\mathbb{R})$, $\det(\lambda M) = \lambda^{${n}}\det M$.`,
+            r`${v.why}. Avec $\det A = ${a}$ et $\det B = ${b}$, on trouve $${U.frac(v.num, v.den)}$.`, plain(v.num, v.den));
+        },
+        coordDuale() {
+          let P, d;
+          const det3 = (m) => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+          do {
+            P = [0, 1, 2].map(() => [R(-1, 2), R(-1, 2), R(-1, 2)]);
+            d = det3(P);
+          } while (Math.abs(d) < 1 || Math.abs(d) > 3 || sum(P.flat().map((x) => (x ? 1 : 0))) < 5);
+          const c = [R(-4, 4), R(-4, 4), R(-4, 4)], k = R(0, 2);
+          const v = [0, 1, 2].map((j) => c[0] * P[0][j] + c[1] * P[1][j] + c[2] * P[2][j]);
+          return ask(id, t, 'Forme coordonnée d\'une base', 'Déterminer une base duale',
+            r`Dans $\mathbb{R}^3$, on considère la base $e_1 = ${vec(P[0])}$, $e_2 = ${vec(P[1])}$, $e_3 = ${vec(P[2])}$ et sa base duale $(e_1^*, e_2^*, e_3^*)$. Calculez $e_${k + 1}^*(v)$ pour $v = ${vec(v)}$.`,
+            `$${c[k]}$`, [`$${c[(k + 1) % 3]}$`, `$${c[(k + 2) % 3]}$`, `$${v[k]}$`, `$${-c[k]}$`, `$${sum(v.map((x, j) => x * P[k][j]))}$`],
+            r`$e_${k + 1}^*(v)$ n'est pas un produit scalaire avec $e_${k + 1}$ : c'est une coordonnée de $v$.`,
+            r`Résolvez $v = ae_1 + be_2 + ce_3$ : la valeur cherchée est ${['$a$', '$b$', '$c$'][k]}.`,
+            r`On résout $v = ae_1 + be_2 + ce_3$, système de déterminant $${d}$ (non nul). On trouve $(a, b, c) = ${vec(c)}$, ce que l'on vérifie en recalculant $v$. Donc $e_${k + 1}^*(v) = ${c[k]}$.`, c[k]);
+        },
+        perturbation() {
+          const f = [NZ(-3, 3), NZ(-3, 3), R(-3, 3)], a = [R(-3, 3), NZ(-3, 3), NZ(-3, 3)];
+          const fa = sum(f.map((x, i) => x * a[i]));
+          const F = U.poly([[f[0], 'x'], [f[1], 'y'], [f[2], 'z']]);
+          const nat = fa === 0 ? 'C\'est une transvection.' : fa === -1 ? 'L\'application n\'est pas inversible.' : r`C'est une dilatation de rapport $${1 + fa}$.`;
+          return ask(id, t, 'Déterminant d\'une perturbation de rang 1', 'Distinguer transvections et dilatations',
+            r`Dans $\mathbb{R}^3$, soit $f$ la forme linéaire $(x, y, z) \mapsto ${F}$ et $a = ${vec(a)}$. Calculez le déterminant de l'endomorphisme $u : v \mapsto v + f(v)a$.`,
+            `$${1 + fa}$`, [`$${fa}$`, `$${1 - fa}$`, '$1$', `$${2 + fa}$`],
+            r`$u$ fixe tous les vecteurs du plan $\ker f$ : choisissez une base adaptée.`,
+            r`Dans une base dont les deux premiers vecteurs sont dans $\ker f$, la matrice de $u$ est triangulaire. Que vaut son dernier coefficient diagonal ?`,
+            r`Soit $e$ tel que $f(e) = 1$ et $(e_1, e_2)$ une base de $\ker f$. Alors $u(e) = e + a$ et $a - f(a)e \in \ker f$ : dans la base $(e_1, e_2, e)$, la matrice de $u$ est triangulaire, de coefficients diagonaux $1, 1, 1 + f(a)$. Ici $f(a) = ${f.map((x, i) => `${i ? U.paren(x) : x} \\times ${U.paren(a[i])}`).join(' + ')} = ${fa}$, donc $\det u = ${1 + fa}$. ${nat}`, 1 + fa);
+        },
+        deuxCoefficients() {
+          const n = R(3, 6), b = NZ(-3, 3);
+          let a = R(-4, 5);
+          while (a === b) a = R(-4, 5);
+          const v = Math.pow(a - b, n - 1) * (a + (n - 1) * b);
+          return ask(id, t, 'Déterminant d\'une matrice à deux coefficients', 'Calculer un déterminant par opérations élémentaires',
+            r`Soit $A \in \mathcal{M}_{${n}}(\mathbb{R})$ la matrice dont tous les coefficients diagonaux valent $${a}$ et tous les autres $${b}$. Calculez $\det A$.`,
+            `$${v}$`, [`$${Math.pow(a - b, n)}$`, `$${Math.pow(a - b, n - 1) * (a + n * b)}$`, `$${-v}$`, `$${Math.pow(a, n) - Math.pow(b, n)}$`],
+            r`Ajoutez toutes les colonnes à la première : que remarquez-vous ?`,
+            r`Après $C_1 \leftarrow C_1 + \dots + C_{${n}}$, la première colonne est constante ; retranchez ensuite la première ligne aux autres.`,
+            r`Après $C_1 \leftarrow C_1 + \dots + C_{${n}}$, la première colonne a tous ses coefficients égaux à $${a} ${U.formatSign((n - 1) * b)} = ${a + (n - 1) * b}$. Les opérations $L_i \leftarrow L_i - L_1$ donnent une matrice triangulaire, dont les autres coefficients diagonaux valent $${a} ${U.formatSign(-b)} = ${a - b}$. Donc $\det A = ${U.paren(a + (n - 1) * b)} \times ${U.paren(a - b)}^{${n - 1}} = ${v}$.`, v);
+        },
+        noyaux() {
+          const n = R(4, 6), p = R(3, 4);
+          const form = () => { let f; do f = Array.from({ length: n }, () => pick([-2, -1, 0, 0, 1, 1, 2])); while (f.filter((x) => x).length < 2); return f; };
+          const fs = [form(), form()];
+          while (fs.length < p) {
+            if (Math.random() < 0.6) {
+              const a = pick([1, -1, 2]), b = pick([1, -1, 1, -2]);
+              const g = fs[0].map((x, i) => a * x + b * fs[1][i]);
+              if (g.some((x) => x)) fs.push(g);
+            } else fs.push(form());
+          }
+          const rk = rank(fs);
+          const list = fs.map((f, i) => r`$\varphi_${i + 1} = ${U.poly(f.map((c, j) => [c, `x_${j + 1}`]))}$`).join(', ');
+          return ask(id, t, 'Dimension d\'une intersection de noyaux', 'Utiliser l\'orthogonalité',
+            r`Sur $\mathbb{R}^{${n}}$, on considère les formes linéaires ${list}. Quelle est la dimension de l'intersection de leurs noyaux ?`,
+            `$${n - rk}$`, [`$${n - p}$`, `$${rk}$`, `$${n - rk + 1}$`, `$${n - 1}$`, `$${n - rk - 1}$`],
+            r`Le nombre de formes ne suffit pas : il faut leur rang.`,
+            r`Échelonnez la matrice dont les lignes sont les coefficients des ${p} formes.`,
+            r`La matrice des coefficients (une ligne par forme) est de rang $${rk}$${rk < p ? r` : les formes sont liées` : ''}. La dimension de l'intersection des noyaux est $${n} - ${rk} = ${n - rk}$.`, n - rk);
+        },
+        tridiagonal() {
+          const n = R(4, 6), a = R(1, 4), b = pick([-2, -1, 1, 2]), c = pick([-2, -1, 1, 2, 3]);
+          const D = [1, a];
+          for (let k = 2; k <= n; k++) D.push(a * D[k - 1] - b * c * D[k - 2]);
+          const rec = U.poly([[a, 'D_{k-1}'], [-b * c, 'D_{k-2}']]);
+          return ask(id, t, 'Déterminant tridiagonal', 'Calculer un déterminant par récurrence',
+            r`Soit $D_n$ le déterminant de la matrice de taille $n$ dont les coefficients diagonaux valent $${a}$, ceux juste au-dessus de la diagonale $${b}$, ceux juste au-dessous $${c}$, et tous les autres $0$. Calculez $D_{${n}}$.`,
+            `$${D[n]}$`, [`$${Math.pow(a, n)}$`, `$${D[n - 1]}$`, `$${-D[n]}$`, `$${a * D[n - 1] + b * c * D[n - 2]}$`],
+            r`Développez selon la dernière ligne : quelle relation lie $D_k$, $D_{k-1}$ et $D_{k-2}$ ?`,
+            r`La relation est $D_k = ${rec}$, avec $D_1 = ${a}$ et $D_2 = ${D[2]}$.`,
+            r`En développant selon la dernière ligne, puis selon la dernière colonne du second mineur, $D_k = ${rec}$. À partir de $D_1 = ${a}$ et $D_2 = ${D[2]}$, on obtient $${D.slice(3).map((x, i) => `D_{${i + 3}} = ${x}`).join('$, $')}$.`, D[n]);
+        },
+        quadrature() {
+          const x = U.pickDistinct([-2, -1, 0, 1, 2, 3], 3).sort((u, v) => u - v);
+          const [A, B] = pick([[0, 1], [-1, 1], [0, 2], [-1, 2], [1, 2]]);
+          const i = R(0, 2), [p, q] = x.filter((_, j) => j !== i);
+          const num = 2 * (B ** 3 - A ** 3) - 3 * (p + q) * (B * B - A * A) + 6 * p * q * (B - A);
+          const den = 6 * (x[i] - p) * (x[i] - q);
+          const lag = `\\frac{${[p, q].map((v) => (v === 0 ? 'X' : `(X ${U.formatSign(-v)})`)).join('')}}{${(x[i] - p) * (x[i] - q)}}`;
+          const wrong = (k) => `$${U.frac(num + k * den / Math.abs(den), den)}$`;
+          return ask(id, t, 'Coefficient d\'une formule de quadrature', 'Exploiter une base du dual',
+            r`Il existe des réels uniques $\alpha, \beta, \gamma$ tels que, pour tout $P \in \mathbb{R}_2[X]$, $\displaystyle\int_{${A}}^{${B}} P(t)\,\mathrm{d}t = \alpha P(${x[0]}) + \beta P(${x[1]}) + \gamma P(${x[2]})$. Calculez $${['\\alpha', '\\beta', '\\gamma'][i]}$.`,
+            `$${U.frac(num, den)}$`, [wrong(6), wrong(-6), `$${U.frac(-num, den)}$`, `$${U.frac(B - A, 3)}$`, wrong(12)],
+            r`Les trois évaluations forment une base du dual de $\mathbb{R}_2[X]$. Quelle est sa base antéduale ?`,
+            r`Appliquez la formule au polynôme de degré $2$ qui vaut $1$ en $${x[i]}$ et s'annule en $${p}$ et en $${q}$.`,
+            r`Le polynôme $L = ${lag}$ vaut $1$ en $${x[i]}$ et s'annule en $${p}$ et $${q}$. En appliquant la formule à $L$, le coefficient cherché est $\displaystyle\int_{${A}}^{${B}} L(t)\,\mathrm{d}t = ${U.frac(num, den)}$.`, plain(num, den));
+        },
+        corpsFini() {
+          const [m, n, q] = pick([[2, 2, 2], [2, 2, 3], [2, 2, 5], [2, 2, 7], [2, 3, 2], [2, 3, 3], [2, 3, 5], [3, 2, 3], [3, 2, 2], [3, 3, 2], [3, 3, 3], [2, 4, 2], [2, 4, 3], [4, 2, 2], [3, 4, 2]]);
+          const cnt = (k) => {
+            let N = 1, Dn = 1;
+            for (let i = 0; i < k; i++) { N *= (q ** m - q ** i) * (q ** n - q ** i); Dn *= q ** k - q ** i; }
+            return N / Dn;
+          };
+          if (m === n && q > 2 && Math.random() < 0.4) {
+            const g = cnt(n), s = g / (q - 1);
+            return ask(id, t, 'Dénombrer des matrices sur un corps fini', 'Dénombrer en algèbre linéaire',
+              r`Combien y a-t-il de matrices de déterminant $1$ dans $\mathcal{M}_{${n}}(\mathbb{F}_{${q}})$ ?`,
+              `$${s}$`, [`$${g}$`, `$${q ** (n * n - 1)}$`, `$${s + q}$`, `$${s * q}$`],
+              r`Comptez d'abord les matrices inversibles, colonne par colonne.`,
+              r`Le déterminant est un morphisme surjectif de $GL_{${n}}(\mathbb{F}_{${q}})$ sur $\mathbb{F}_{${q}}^*$, qui a $${q - 1}$ éléments.`,
+              r`$|GL_{${n}}(\mathbb{F}_{${q}})| = ${Array.from({ length: n }, (_, i) => `(${q ** n} - ${q ** i})`).join('')} = ${g}$. $SL_{${n}}(\mathbb{F}_{${q}})$ est le noyau du déterminant, surjectif sur $\mathbb{F}_{${q}}^*$ : son ordre est $\frac{${g}}{${q - 1}} = ${s}$.`, s);
+          }
+          const k = R(1, Math.min(m, n)), v = cnt(k);
+          return ask(id, t, 'Dénombrer des matrices sur un corps fini', 'Dénombrer en algèbre linéaire',
+            r`Combien y a-t-il de matrices de rang $${k}$ dans $\mathcal{M}_{${m},${n}}(\mathbb{F}_{${q}})$ ?`,
+            `$${v}$`, [`$${v * (q === 2 ? 2 : q - 1)}$`, `$${q ** (m * n) - v}$`, `$${v + q}$`, `$${q ** (m * n) - 1}$`],
+            r`Une matrice de rang $${k}$ est déterminée par son image, sous-espace de dimension $${k}$ de $\mathbb{F}_{${q}}^{${m}}$, et par une application surjective sur cette image.`,
+            k === 1 ? r`Une matrice de rang $1$ s'écrit $XY^{\mathsf T}$ avec deux colonnes non nulles : quels couples $(X, Y)$ donnent la même matrice ?`
+              : r`Le nombre de familles libres de $${k}$ vecteurs dans $\mathbb{F}_q^N$ est $${Array.from({ length: k }, (_, i) => `(q^N - ${['1', 'q', 'q^2'][i]})`).join('')}$.`,
+            k === 1 ? r`Une matrice de rang $1$ s'écrit $XY^{\mathsf T}$ avec $X$ et $Y$ non nuls, et les couples qui donnent la même matrice sont les $(\lambda X, \lambda^{-1}Y)$, $\lambda \in \mathbb{F}_{${q}}^*$. Il y a donc $\frac{(${q}^{${m}} - 1)(${q}^{${n}} - 1)}{${q} - 1} = ${v}$ matrices de rang $1$.` : r`Notons $\ell(N)$ le nombre de familles libres de $${k}$ vecteurs de $\mathbb{F}_{${q}}^N$. Il y a $\frac{\ell(${m})}{\ell(${k})}$ sous-espaces de dimension $${k}$ dans $\mathbb{F}_{${q}}^{${m}}$, et $\ell(${n})$ applications linéaires surjectives de $\mathbb{F}_{${q}}^{${n}}$ sur un espace de dimension $${k}$ (matrices $${k} \times ${n}$ de rang $${k}$). Le nombre cherché est $\frac{\ell(${m})\,\ell(${n})}{\ell(${k})} = ${v}$.`, v);
+        },
+        equationsMatricielles() {
+          const n = R(4, 7), a = R(1, n - 1), b = R(1, n - 1);
+          const both = Math.random() < 0.5;
+          const v = both ? (n - a) * (n - b) : n * n - a * b;
+          return ask(id, t, 'Dimension d\'un espace de matrices défini par des équations', 'Utiliser le rang d\'une matrice',
+            r`Soit $A, B \in \mathcal{M}_{${n}}(\mathbb{R})$ telles que $\operatorname{rg} A = ${a}$ et $\operatorname{rg} B = ${b}$. Quelle est la dimension de l'espace des matrices $M \in \mathcal{M}_{${n}}(\mathbb{R})$ telles que ${both ? '$AM = 0$ et $MB = 0$' : '$AMB = 0$'} ?`,
+            `$${v}$`, [`$${both ? n * n - a * b : (n - a) * (n - b)}$`, `$${a * b}$`, `$${n * n - a - b}$`, `$${v + 1}$`, `$${n * (n - a)}$`],
+            both ? r`Traduisez les deux conditions en termes d'image et de noyau de $M$.` : r`Remplacez $A$ et $B$ par des matrices équivalentes simples.`,
+            both ? r`$\operatorname{Im} M \subset \ker A$ et $\operatorname{Im} B \subset \ker M$ : $M$ induit une application de $\mathbb{R}^{${n}}/\operatorname{Im} B$ dans $\ker A$.` : r`Avec $A = PJ_{${a}}Q$ et $B = P'J_{${b}}Q'$, la condition porte sur un bloc de la matrice $QMP'$.`,
+            both ? r`Les conditions équivalent à $\operatorname{Im} M \subset \ker A$ et $\operatorname{Im} B \subset \ker M$. L'espace cherché est isomorphe à $\mathcal{L}(\mathbb{R}^{${n}}/\operatorname{Im} B, \ker A)$, de dimension $(${n} - ${b})(${n} - ${a}) = ${v}$.`
+              : r`On écrit $A = PJ_{${a}}Q$ et $B = P'J_{${b}}Q'$. La condition équivaut à $J_{${a}}NJ_{${b}} = 0$ avec $N = QMP'$ : le bloc $${a} \times ${b}$ en haut à gauche de $N$ est nul. La dimension est $${n}^2 - ${a} \times ${b} = ${v}$.`, v);
+        },
+        parametre() {
+          const f = [NZ(-4, 4), NZ(-4, 4), NZ(-4, 4)], p = NZ(-4, 4), q = R(-4, 4);
+          const num = -(f[0] * p + f[1] * q), den = f[2];
+          const F = U.poly([[f[0], 'x'], [f[1], 'y'], [f[2], 'z']]);
+          return ask(id, t, 'Paramètre d\'une transvection', 'Distinguer transvections et dilatations',
+            r`Dans $\mathbb{R}^3$, soit $f : (x, y, z) \mapsto ${F}$ et $a = (${p} ; ${q} ; m)$. Pour quelle valeur du réel $m$ l'endomorphisme $v \mapsto v + f(v)a$ est-il une transvection ?`,
+            `$${U.frac(num, den)}$`, [`$${U.frac(-num, den)}$`, `$${U.frac(num - 1, den)}$`, `$${U.frac(num + 1, den)}$`, `$${U.frac(num + 2, den)}$`],
+            r`Une transvection et une dilatation fixent toutes deux un hyperplan : comment les distinguer ?`,
+            r`Le déterminant de $v \mapsto v + f(v)a$ vaut $1 + f(a)$.`,
+            r`L'endomorphisme fixe $\ker f$ et son déterminant est $1 + f(a)$. Comme $f \neq 0$ et $a \neq 0$, c'est une transvection si et seulement si $f(a) = 0$, c'est-à-dire $${U.poly([[f[0] * p + f[1] * q, ''], [f[2], 'm']])} = 0$, soit $m = ${U.frac(num, den)}$.`, plain(num, den));
+        }
+      };
+      const byTier = {
+        1: ['regles', 'coordDuale', 'perturbation'],
+        2: ['noyaux', 'coordDuale', 'deuxCoefficients', 'tridiagonal'],
+        3: ['quadrature', 'corpsFini', 'equationsMatricielles', 'tridiagonal'],
+        4: ['corpsFini', 'equationsMatricielles', 'quadrature', 'parametre']
+      };
+      return fam[pick(byTier[t])]();
+    }
+};
+const api = { AGREG_DEDICATED: Object.assign({}, window.MathsGenerators.AGREG_DEDICATED, DEDICATED) };
+Object.assign(window.MathsGenerators, api);
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
 const pick = (arr) => window.MathsGenUtils.randChoice(arr);
 const SOURCES = {
 'agreg-01': ['L2-DET', 'L2-DUA']
 };
+const EXTERNE = new Set([
+    'Valeur d\'un polynôme cyclotomique', 'Nombre de facteurs irréductibles sur les rationnels', 'Nombre premier du critère d\'Eisenstein', 'Calcul d\'un résultant',
+    'Composantes connexes d\'une partie de la droite', 'Convolution de deux fonctions en escalier', 'Exposants de convergence dans Lᵖ',
+    'Localiser un spectre avec les disques', 'Conditionnement pour la norme infinie', 'Dernier pivot d\'une factorisation LU',
+    'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale'
+  ]);
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
 const DEDICATED_SHARE = 0.7;
 const api = {
@@ -527,6 +739,7 @@ const api = {
         q = null;
       }
       if (!q || !q.statement) return null;
+      if (EXTERNE.has(q.title)) q.statement = `(Programme de l'externe.) ${q.statement}`;
       q.chapterId = chapterId;
       q.tier = t;
       q.id = `${chapterId}-${useDed ? 'ded' : 'lic'}-gen-${Date.now()}-${Math.floor(Math.random() * 10000)}`;

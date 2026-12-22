@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _TGSX_noInt(arr) {
     return arr.filter((x) => !/^\$-?\d+\$$/.test(x));
@@ -188,4 +188,27 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 TS2: { 1: ['_xTS2esum'], 2: ['_xTS2sig'], 3: ['_xTS2delta'], 4: ['_xTS2conc'] }
 }, window.MathsLyceeGenerators._LYX);
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_TS2() {
+      const n = pick([4, 5, 10, 20]), w = rnd(1, 6), V = n * w;
+      return {
+        type: 'relations', sujet: 'variance d\'une moyenne', intro: `$X_1$, …, $X_{${n}}$ sont indépendantes, de même variance $${V}$. On note $S$ leur somme et $M = ${fr('S', n)}$ leur moyenne. ${nom()} calcule $V(M)$.`, fausse: 2, v: { 'V(S)': n * V, 'V(M)': w },
+        lignes: [`$V(S) = ${n} \\times ${V} = ${n * V}$`, `$V(M) = ${fr('V(S)', n)}$`, `$V(M) = ${V}$`],
+        pourquoi: `$V(aX) = a^2V(X)$ : diviser par $${n}$ divise la variance par $${n}^2 = ${n * n}$.`,
+        correction: `$V(M) = ${fr(n * V, n * n)} = ${w}$.`,
+        demande: 'Combien vaut $V(M)$ ?', reponse: w, cible: 'V(M)',
+        indice: 'Une moyenne varie-t-elle autant qu\'une seule valeur ?', indice2: 'L\'écart type se comporte comme une longueur, la variance comme un carré.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["TS2"] = "b826ea";

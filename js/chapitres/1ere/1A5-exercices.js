@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/lyceeFigures2nde.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/erreursLycee.js, js/schemas.js, js/lyceeFigures2nde.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _x1A5rang(tier) {
     const a = this.randInt(2, 7) * this.randChoice([-1, 1]); const b = this.randInt(-20, 20); const n = this.randInt(5, 40);
@@ -371,5 +371,28 @@ _g1A5sens() {
 function fig(self, vals, step) { return self._g1Nuage(vals, step); }
 reg('1A5', 1, '_g1A5lec');
 reg('1A5', 3, '_g1A5sens');
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_1A5() {
+      const a = rnd(2, 6), b = rnd(1, 9);
+      return {
+        type: 'relations', sujet: 'terme suivant d\'une suite', intro: `Soit $u_n = ${a}n^2 + ${b}$ pour tout entier naturel $n$. ${nom()} étudie le sens de variation de la suite.`, fausse: 2,
+        v: { xs: [0, 1, 2, 3, 7], lettre: 'n', dyn: (n) => ({ u_n: a * n * n + b, 'u_{n+1}': a * (n + 1) ** 2 + b }) },
+        lignes: [`$u_n = ${a}n^2 + ${b}$`, `$u_{n+1} = ${a}n^2 + ${b} + 1$`, `$u_{n+1} - u_n = 1$`],
+        pourquoi: '$u_{n+1}$ est le terme de rang $n + 1$ : on remplace $n$ par $n + 1$ **dans la formule**. Ce n\'est pas $u_n + 1$.',
+        correction: `$u_{n+1} = ${a}(n + 1)^2 + ${b}$ et $u_{n+1} - u_n = ${2 * a}n + ${a}$, qui est positif : la suite est croissante.`,
+        demande: 'Combien vaut $u_1 - u_0$ ?', reponse: a, cible: String(a),
+        indice: 'Calcule $u_0$ et $u_1$, puis compare avec la dernière ligne.', indice2: 'Le « $+1$ » est-il dans l\'indice ou à côté ?'
+      };
+    }
+});
 })();
 (window.MathsChapitres = window.MathsChapitres || {})["1A5"] = "d1ac43";

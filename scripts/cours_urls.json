@@ -534,6 +534,87 @@
  "TX5": [
   "terminale/calcul-matriciel.html"
  ],
+ "agreg-01": [
+  "agregation/dualite-determinants-operations-elementaires.html"
+ ],
+ "agreg-02": [
+  "agregation/reduction-des-endomorphismes.html"
+ ],
+ "agreg-03": [
+  "agregation/groupes-quotients-actions-groupes-finis-et-groupe.html"
+ ],
+ "agreg-04": [
+  "agregation/groupes-et-geometrie.html"
+ ],
+ "agreg-05": [
+  "agregation/anneaux-ideaux-arithmetique-et-anneau-n.html"
+ ],
+ "agreg-06": [
+  "agregation/polynomes-et-fractions-rationnelles.html"
+ ],
+ "agreg-07": [
+  "agregation/extensions-de-corps-et-corps-finis.html"
+ ],
+ "agreg-08": [
+  "agregation/formes-quadratiques.html"
+ ],
+ "agreg-09": [
+  "agregation/geometrie-affine.html"
+ ],
+ "agreg-10": [
+  "agregation/suites-series-numeriques-et-developpements.html"
+ ],
+ "agreg-11": [
+  "agregation/fonctions-d-une-variable-reelle.html"
+ ],
+ "agreg-12": [
+  "agregation/espaces-metriques.html"
+ ],
+ "agreg-13": [
+  "agregation/espaces-vectoriels-normes.html"
+ ],
+ "agreg-14": [
+  "agregation/suites-et-series-de-fonctions.html"
+ ],
+ "agreg-15": [
+  "agregation/calcul-differentiel.html"
+ ],
+ "agreg-16": [
+  "agregation/equations-differentielles.html"
+ ],
+ "agreg-17": [
+  "agregation/integration-theoremes-de-convergence-integrales.html"
+ ],
+ "agreg-18": [
+  "agregation/fonctions-holomorphes-et-meromorphes.html"
+ ],
+ "agreg-19": [
+  "agregation/series-de-fourier-et-transformation-de-fourier.html"
+ ],
+ "agreg-20": [
+  "agregation/probabilites-lois-independance-fonctions-generatrices.html"
+ ],
+ "agreg-21": [
+  "agregation/convergences-de-variables-aleatoires.html"
+ ],
+ "agreg-22": [
+  "agregation/methodes-numeriques.html"
+ ],
+ "agreg-23": [
+  "agregation/modelisation-option-a-probabilites-et-statistiques.html"
+ ],
+ "agreg-24": [
+  "agregation/modelisation-option-b-calcul-scientifique.html"
+ ],
+ "agreg-25": [
+  "agregation/modelisation-option-c-algebre-et-calcul-formel.html"
+ ],
+ "agreg-26": [
+  "agregation/reussir-les-epreuves-ecrites.html"
+ ],
+ "agreg-27": [
+  "agregation/reussir-les-epreuves-orales.html"
+ ],
  "capes-01": [
   "capes/equations-differentielles-lineaires.html"
  ],

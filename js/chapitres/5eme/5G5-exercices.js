@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate5G5(tier = 1, mastery = 0) {
     return this._h5_run('5G5', tier, mastery);
@@ -379,4 +379,69 @@ _h5_gen5G5(t, fam) {
     });
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_5G5() {
+      const a = rnd(3, 9), b = rnd(3, 9, [a]);
+      return {
+        type: 'relations', sujet: 'diagonales d\'un parallélogramme', intro: `$ABCD$ est un parallélogramme de centre $O$, avec $AC = ${2 * a}$ cm et $BD = ${2 * b}$ cm. ${nom()} cherche $OB$.`, fausse: 2, v: { OA: a, OC: a, OB: b, OD: b, AC: 2 * a, BD: 2 * b },
+        lignes: [{ t: `$O$ est le milieu de $[AC]$, donc $OA = ${a}$ cm.`, c: `OA = ${a}` }, { t: 'Les diagonales d\'un parallélogramme ont la même longueur, donc $OB = OA$.', c: 'OB = OA' }, `$OB = ${a}$`],
+        pourquoi: 'Les diagonales d\'un parallélogramme se coupent en leur milieu, mais elles n\'ont la même longueur que si c\'est un rectangle.',
+        correction: `$O$ est aussi le milieu de $[BD]$ : $OB = ${2 * b} \\div 2 = ${b}$ cm.`,
+        demande: 'Combien mesure $OB$, en centimètres ?', reponse: b, cible: 'OB',
+        indice: 'Compare les données $AC$ et $BD$ avec ce qui est affirmé.', indice2: 'Quelle propriété des diagonales est vraie pour tous les parallélogrammes ?'
+      };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const R = (v) => Math.round(v * 100) / 100;
+const INK = 'var(--text-main, #0f172a)';
+const BLUE = 'var(--primary, #2563eb)';
+const RED = 'var(--danger, #dc2626)';
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="width:100%; max-width:${w}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R(x)}" y="${R(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R(x1)}" y1="${R(y1)}" x2="${R(x2)}" y2="${R(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const dot = (x, y) => `<circle cx="${R(x)}" cy="${R(y)}" r="3.4" fill="${INK}"/>`;
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const un = { personnes: 'une personne', messages: 'un message', pièces: 'une pièce' };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+schema_5G5(tier) {
+      if (tier > 2) return null;
+      const a = rnd(3, 9), b = rnd(2, 8, [a]);
+      const P = { A: [35, 135], B: [185, 135], C: [245, 35], D: [95, 35] }, O = [140, 85];
+      const base = `<polygon points="${P.A} ${P.B} ${P.C} ${P.D}" fill="${BLUE}" fill-opacity="0.08" stroke="${INK}" stroke-width="2"/>`
+        + T(24, 146, 'A') + T(196, 146, 'B') + T(256, 32, 'C') + T(84, 30, 'D');
+      if (tier === 1) {
+        const versMoitie = Math.random() < 0.5, d = pick(['AC', 'BD']), m = d[0], L1 = d === 'AC' ? a : b;
+        const fig = svg(280, 160, `Parallélogramme ABCD de centre O. ${versMoitie ? `${d} = ${2 * L1} cm` : `O${m} = ${L1} cm`}.`, base + L(...P.A, ...P.C, { c: d === 'AC' ? RED : INK }) + L(...P.B, ...P.D, { c: d === 'BD' ? RED : INK }) + dot(...O) + T(140, 108, 'O')
+          + T(140, 155, versMoitie ? `${d} = ${2 * L1} cm` : `O${m} = ${L1} cm`, { s: 13, c: RED }));
+        return exo({
+          title: 'Diagonales d\'un parallélogramme sur une figure', skill: 'Utiliser le centre d\'un parallélogramme',
+          statement: `${fig}$ABCD$ est un parallélogramme de centre $O$. Combien mesure $${versMoitie ? `O${m}` : d}$, en centimètres ?`, answer: String(versMoitie ? L1 : 2 * L1),
+          hint1: 'Que représente le point $O$ pour chaque diagonale ?', hint2: 'Les diagonales d\'un parallélogramme se coupent en leur milieu.',
+          solution: versMoitie ? `$O$ est le milieu de $[${d}]$ : $O${m} = ${2 * L1} \\div 2 = ${L1}$ cm.` : `$O$ est le milieu de $[${d}]$ : $${d} = 2 \\times ${L1} = ${2 * L1}$ cm.`
+        });
+      }
+      const x = rnd(48, 72), v = pick(['B', 'C', 'D']);
+      const fig = svg(280, 160, `Parallélogramme ABCD. Angle A : ${x} degrés.`, base + `<path d="M 65 135 A 30 30 0 0 0 ${R(35 + 30 * Math.cos(Math.atan2(100, 60)))} ${R(135 - 30 * Math.sin(Math.atan2(100, 60)))}" fill="none" stroke="${RED}" stroke-width="2"/>` + T(84, 122, `${x}°`, { s: 13, c: RED }));
+      return exo({
+        title: 'Angles d\'un parallélogramme sur une figure', skill: 'Calculer les angles d\'un parallélogramme',
+        statement: `${fig}$ABCD$ est un parallélogramme (la figure n'est pas à l'échelle). Combien mesure l'angle de sommet $${v}$, en degrés ?`, answer: String(v === 'C' ? x : 180 - x),
+        hint1: `L'angle de sommet $${v}$ est-il opposé à celui de sommet $A$, ou voisin ?`, hint2: 'Deux angles opposés sont égaux ; deux angles qui se suivent ont pour somme $180^\\circ$.',
+        solution: v === 'C' ? `$C$ est le sommet opposé à $A$ : les deux angles sont égaux, et l'angle mesure $${x}^\\circ$.` : `$A$ et $${v}$ sont deux sommets qui se suivent : la somme des angles est $180^\\circ$, et $180 - ${x} = ${180 - x}^\\circ$.`
+      });
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["5G5"] = "4b2ba2";

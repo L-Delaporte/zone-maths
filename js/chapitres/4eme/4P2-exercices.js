@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate4P2(tier = 1, mastery = 0) {
     return this._h4_run('4P2', tier, mastery);
@@ -575,4 +575,27 @@ _h3a_m(k, xs, lead = true) {
     return `${this.formatDecimal(k)} \\times ${xs}`;
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_4P2() {
+      const x = -rnd(2, 6), b = rnd(2, 6);
+      const A = x * x + b * x;
+      return {
+        type: 'relations', sujet: 'remplacer par un nombre négatif', intro: `${nom()} calcule $A = x^2 + ${b}x$ pour $x = ${x}$.`, fausse: 2, v: { x, A },
+        lignes: [`$A = (${x})^2 + ${b} \\times (${x})$`, `$A = -${x * x} - ${-b * x}$`, `$A = ${-x * x + b * x}$`],
+        pourquoi: `$(${x})^2 = (${x}) \\times (${x}) = ${x * x}$ : le carré d'un nombre négatif est positif.`,
+        correction: `$A = ${x * x} - ${-b * x} = ${A}$.`,
+        demande: 'Combien vaut $A$ ?', reponse: A, cible: 'A',
+        indice: 'Écris le carré comme un produit.', indice2: 'Combien de facteurs négatifs y a-t-il dans $(' + x + ') \\times (' + x + ')$ ?'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["4P2"] = "004ebf";

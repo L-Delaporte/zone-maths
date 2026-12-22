@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures2nde.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures2nde.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _2N4_chain(...p) {
     return p.filter((s, i) => i === 0 || s !== p[i - 1]).join(' \\iff ');
@@ -329,4 +329,37 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 '2N4': { 1: ['_x2N4lin', '_x2N4sq', '_x2N4inv'], 2: ['_x2N4quo', '_x2N4ent', '_x2N4iso'], 3: ['_x2N4cnt', '_x2N4quo'], 4: ['_x2N4mod', '_x2N4qcnt'] }
 }, window.MathsLyceeGenerators._LYX);
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+const essais = (...s) => Array.from({ length: 121 }, (_, i) => i / 2 - 30).concat(s);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_2N4() {
+      const k = rnd(2, 6), x0 = rnd(-6, 6, [0]), b = rnd(1, 9), d = b - k * x0;
+      if (Math.random() < 0.6 && d !== 0) {
+        return {
+          type: 'equivalence', sujet: 'diviser une inéquation', intro: `${nom()} résout l'inéquation $-${k}x + ${b} \\leqslant ${d}$.`, fausse: 3, v: { xs: essais(x0) },
+          lignes: [`$-${k}x + ${b} \\leqslant ${d}$`, `$-${k}x \\leqslant ${d - b}$`, `$x \\leqslant ${x0}$`],
+          pourquoi: `On a divisé par $-${k}$, un nombre **négatif** : l'ordre s'inverse.`,
+          correction: `$x \\geqslant ${x0}$ : l'ensemble des solutions est $[${x0} ; +\\infty[$.`,
+          indice: 'Choisis un nombre qui vérifie la dernière ligne et teste-le dans la première.', indice2: 'Dans quel cas change-t-on le sens d\'une inégalité ?'
+        };
+      }
+      const m = rnd(2, 9), c = rnd(1, 9);
+      return {
+        type: 'equivalence', sujet: 'perdre une solution', intro: `${nom()} résout l'équation $x^2 + ${c} = ${m}x + ${c}$.`, fausse: 3, v: { xs: essais(0, m) },
+        lignes: [`$x^2 + ${c} = ${m}x + ${c}$`, `$x^2 = ${m}x$`, `$x = ${m}$`],
+        pourquoi: 'On a divisé par $x$, qui peut être **nul** : la solution $0$ a disparu.',
+        correction: `$x^2 - ${m}x = 0$ équivaut à $x(x - ${m}) = 0$ : les solutions sont $0$ et $${m}$.`,
+        demande: 'Combien de solutions l\'équation a-t-elle ?', reponse: 2, cible: '2',
+        indice: 'Teste $x = 0$ dans chaque ligne.', indice2: 'Pour résoudre $x^2 = kx$, rassemble tout dans un membre et factorise.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["2N4"] = "bd01ca";

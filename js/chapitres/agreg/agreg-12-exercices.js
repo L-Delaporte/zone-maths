@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/agregGenAlgebre.js, js/agregGenGroupes.js, js/agregGenArithmetique.js, js/agregGenGeometrie.js, js/agregGenSeries.js, js/agregGenEspaces.js, js/agregGenAnalyse.js, js/agregGenProbas.js, js/agregGenNumerique.js, js/agregGenerators.js : ne pas modifier.
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 generateL3_CMP(tier) {
     const more = this._L23_more('L3CMP', tier);
@@ -374,10 +374,190 @@ _L3CMP_square() {
 });
 (function () {
 if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
+const U = window.MathsGenUtils;
+const r = String.raw;
+const R = (a, b) => U.randInt(a, b);
+const NZ = (a, b) => U.randNonZero(a, b);
+const pick = (arr) => U.randChoice(arr);
+const inp = (n, d) => {
+    if (d < 0) { n = -n; d = -d; }
+    const g = U.gcd(n, d);
+    return d / g === 1 ? String(n / g) : `${n / g}/${d / g}`;
+  };
+const F = (n, d) => `$${U.frac(n, d)}$`;
+const sup = (e) => (e === 1 ? '' : `^{${e}}`);
+function ask(id, t, title, skill, statement, answer, distractors, h1, h2, sol, exact, instruction) {
+    const q = U.makeMcq(id, t, title, skill, statement, answer, distractors, h1, h2, sol);
+    if (exact === null) q.keepMcq = true;
+    else if (exact !== undefined) {
+      q.exactAnswer = String(exact);
+      if (instruction) q.exactInstruction = instruction;
+    }
+    return U.applyExactPolicy(q, t);
+  }
+const DEDICATED = {
+'agreg-12'(t, id) {
+      const fam = {
+        lipschitz() {
+          const a = R(0, 3), b = a + R(1, 4);
+          if (Math.random() < 0.5) {
+            const p = R(1, 6), q = R(1, 4), s = a + q;
+            return ask(id, t, 'Constante de Lipschitz sur un segment', 'Montrer qu\'une application est lipschitzienne',
+              r`Quelle est la plus petite constante $k$ telle que la fonction $f : x \mapsto \dfrac{${p}}{x + ${q}}$ soit $k$-lipschitzienne sur $[${a} ; ${b}]$ ?`,
+              F(p, s * s), [F(p, (b + q) * (b + q)), F(p, s), F(p, q * q), F(p, s * (b + q))],
+              r`Pour une fonction de classe $\mathcal{C}^1$ sur un segment, cette constante est le maximum de $|f'|$.`,
+              r`$|f'(x)| = \frac{${p}}{(x + ${q})^2}$ est décroissante sur $[${a} ; ${b}]$.`,
+              r`$|f'(x)| = \frac{${p}}{(x + ${q})^2}$ est maximale en $x = ${a}$, où elle vaut $\frac{${p}}{${s}^2} = ${U.frac(p, s * s)}$. L'inégalité des accroissements finis montre que cette constante convient ; le taux d'accroissement en $${a}$ tend vers $f'(${a})$, donc aucune constante plus petite ne convient.`, inp(p, s * s));
+          }
+          const m = NZ(-4, 4), n = NZ(-9, 9);
+          const da = 2 * m * a + n, db = 2 * m * b + n, v = Math.max(Math.abs(da), Math.abs(db));
+          return ask(id, t, 'Constante de Lipschitz sur un segment', 'Montrer qu\'une application est lipschitzienne',
+            r`Quelle est la plus petite constante $k$ telle que la fonction $f : x \mapsto ${U.polyX([m, n, 0])}$ soit $k$-lipschitzienne sur $[${a} ; ${b}]$ ?`,
+            `$${v}$`, [`$${Math.min(Math.abs(da), Math.abs(db))}$`, `$${Math.abs(m * (a + b) + n)}$`, `$${2 * Math.abs(m) * b + Math.abs(n)}$`, `$${v + 1}$`],
+            r`Pour une fonction de classe $\mathcal{C}^1$ sur un segment, cette constante est le maximum de $|f'|$.`,
+            r`$f'$ est affine : $|f'|$ atteint son maximum en une extrémité du segment.`,
+            r`$f'(x) = ${U.polyX([2 * m, n])}$ est affine, donc $|f'|$ est maximale en une extrémité. $f'(${a}) = ${da}$ et $f'(${b}) = ${db}$ : la meilleure constante est $${v}$.`, v);
+        },
+        iterations() {
+          const [a, b] = pick([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [7, 10], [9, 10]]);
+          const d = pick([1, 2, 3, 4, 5]), p = R(2, 6);
+          const k = a / b;
+          const n = Math.ceil(Math.log(Math.pow(10, -p) * (1 - k) / d) / Math.log(k) - 1e-12);
+          const naive = Math.ceil(Math.log(Math.pow(10, -p) / d) / Math.log(k) - 1e-12);
+          return ask(id, t, 'Nombre d\'itérations garanti', 'Estimer l\'erreur dans une méthode de point fixe',
+            r`Soit $f$ une contraction de rapport $\frac{${a}}{${b}}$ d'un espace métrique complet, $x_{n+1} = f(x_n)$ et $\ell$ son point fixe. On sait que $d(x_0, x_1) = ${d}$. Quel est le plus petit entier $n$ pour lequel l'estimation a priori garantit que $d(x_n, \ell) \leq 10^{-${p}}$ ?`,
+            `$${n}$`, [`$${n - 1}$`, `$${n + 1}$`, `$${naive === n ? n + 3 : naive}$`, `$${n + 2}$`],
+            r`L'estimation a priori est $d(x_n, \ell) \leq \frac{k^n}{1-k}\,d(x_0, x_1)$.`,
+            r`Il faut résoudre $\left(\frac{${a}}{${b}}\right)^n \times ${U.frac(b * d, b - a)} \leq 10^{-${p}}$ ; prenez le logarithme, en faisant attention au signe de $\ln\frac{${a}}{${b}}$.`,
+            r`On cherche le plus petit $n$ tel que $\frac{k^n}{1-k} \times ${d} \leq 10^{-${p}}$ avec $k = \frac{${a}}{${b}}$, c'est-à-dire $k^n \leq ${U.frac(b - a, b * d)} \times 10^{-${p}}$. Comme $\ln k < 0$, cela équivaut à $n \geq \frac{\ln\left(${U.frac(b - a, b * d)} \times 10^{-${p}}\right)}{\ln\frac{${a}}{${b}}} \approx ${U.dec(Math.log(Math.pow(10, -p) * (1 - k) / d) / Math.log(k), 2)}$. Donc $n = ${n}$.`, n);
+        },
+        affine() {
+          const m = R(3, 7);
+          const row = () => { let u, v; do { u = NZ(-4, 4); v = NZ(-4, 4); } while (Math.abs(u) + Math.abs(v) >= m); return [u, v]; };
+          const [a, b] = row(), [c, d] = row();
+          const X = NZ(-5, 5), Y = NZ(-5, 5);
+          const E = m * X - a * X - b * Y, G = m * Y - c * X - d * Y;
+          const k = Math.max(Math.abs(a) + Math.abs(b), Math.abs(c) + Math.abs(d));
+          return ask(id, t, 'Limite d\'une suite récurrente affine du plan', 'Appliquer le théorème du point fixe',
+            r`Soit $(x_0, y_0) \in \mathbb{R}^2$ et, pour tout $n \in \mathbb{N}$,
+$$x_{n+1} = \frac{1}{${m}}\left(${U.poly([[a, 'x_n'], [b, 'y_n'], [E, '']])}\right), \qquad y_{n+1} = \frac{1}{${m}}\left(${U.poly([[c, 'x_n'], [d, 'y_n'], [G, '']])}\right).$$
+Quelle est la limite de la suite $(x_n)$ ?`,
+            `$${X}$`, [`$${Y === X ? X + 2 : Y}$`, `$${-X}$`, `$${X + 1}$`, `$${E === X ? X - 2 : E}$`],
+            r`Montrez que l'application affine associée est contractante pour la norme $\|\cdot\|_\infty$.`,
+            r`La limite est le point fixe $(x, y)$ : résolvez le système linéaire de deux équations obtenu en supprimant les indices.`,
+            r`Pour $\|\cdot\|_\infty$, l'application est lipschitzienne de rapport $\frac{${k}}{${m}} < 1$ et $\mathbb{R}^2$ est complet : la suite converge vers l'unique point fixe, pour tout $(x_0, y_0)$. Ce point vérifie $${U.poly([[m - a, 'x'], [-b, 'y']])} = ${E}$ et $${U.poly([[-c, 'x'], [m - d, 'y']])} = ${G}$, dont l'unique solution est $(x, y) = (${X} ; ${Y})$. Donc $x_n \to ${X}$.`, X);
+        },
+        composantes() {
+          const s = R(3, 5);
+          const roots = U.pickDistinct([-4, -3, -2, -1, 0, 1, 2, 3, 4], s).sort((x, y) => x - y);
+          const mult = roots.map(() => pick([1, 1, 2, 3]));
+          const sg = pick([1, -1]), large = Math.random() < 0.5;
+          const sign = Array(s + 1);
+          sign[s] = sg;
+          for (let i = s - 1; i >= 0; i--) sign[i] = mult[i] % 2 ? -sign[i + 1] : sign[i + 1];
+          const pos = sign.filter((x) => x > 0).length;
+          let v;
+          if (!large) v = pos;
+          else {
+            const glued = roots.filter((_, i) => sign[i] > 0 && sign[i + 1] > 0).length;
+            const isolated = roots.filter((_, i) => sign[i] < 0 && sign[i + 1] < 0).length;
+            v = pos - glued + isolated;
+          }
+          if (v === 0) return fam.composantes();
+          const P = (sg < 0 ? '-' : '') + roots.map((x, i) => `${x === 0 ? 'x' : `(x ${U.formatSign(-x)})`}${sup(mult[i])}`).join('');
+          const ends = [r`-\infty`, ...roots.map(String), r`+\infty`];
+          const list = sign.map((x, i) => (x > 0 ? `$]${ends[i]} ; ${ends[i + 1]}[$` : null)).filter(Boolean).join(', ') || 'aucun';
+          return ask(id, t, 'Composantes connexes d\'une partie de la droite', 'Compter des composantes connexes',
+            r`Soit $P(x) = ${P}$. Combien de composantes connexes a l'ensemble $\{x \in \mathbb{R} : P(x) ${large ? r`\geq` : '>'} 0\}$ ?`,
+            `$${v}$`, [`$${v + 1}$`, `$${Math.max(1, v - 1) === v ? v + 2 : v - 1}$`, `$${s + 1}$`, `$${pos}$`],
+            r`Faites un tableau de signes : une racine de multiplicité paire ne change pas le signe.`,
+            large ? r`Les racines appartiennent à l'ensemble : elles peuvent relier deux intervalles, ou former des points isolés.` : r`Les racines n'appartiennent pas à l'ensemble : deux intervalles voisins où $P > 0$ restent séparés.`,
+            r`$P > 0$ exactement sur les intervalles suivants : ${list}. ${large ? r`On ajoute les racines : celles qui séparent deux intervalles où $P > 0$ les relient ; celles qui sont entourées de deux intervalles où $P < 0$ forment des singletons.` : r`Les racines sont exclues, donc ces intervalles sont les composantes connexes.`} Le nombre de composantes connexes est $${v}$.`, v);
+        },
+        droites() {
+          const L = R(3, 6), lines = [];
+          while (lines.length < L) {
+            const l = [pick(['v', 'h', 'p', 'm']), R(-3, 3)];
+            if (!lines.some((x) => x[0] === l[0] && x[1] === l[1])) lines.push(l);
+          }
+          lines.sort((x, y) => 'vhpm'.indexOf(x[0]) - 'vhpm'.indexOf(y[0]) || x[1] - y[1]);
+          const co = { v: [1, 0], h: [0, 1], p: [-1, 1], m: [1, 1] };
+          const pts = {};
+          for (let i = 0; i < L; i++) for (let j = i + 1; j < L; j++) {
+            const [a, b] = co[lines[i][0]], [c, d] = co[lines[j][0]], e = lines[i][1], f = lines[j][1], D = a * d - b * c;
+            if (D === 0) continue;
+            const key = `${2 * (e * d - b * f) / D};${2 * (a * f - e * c) / D}`.replace(/-0(?!\d)/g, '0');
+            (pts[key] = pts[key] || new Set()).add(i).add(j);
+          }
+          const mu = Object.values(pts).map((s) => s.size);
+          const v = 1 + L + mu.reduce((s, x) => s + x - 1, 0);
+          const eq = { v: (c) => `x = ${c}`, h: (c) => `y = ${c}`, p: (c) => `y = ${U.poly([[1, 'x'], [c, '']])}`, m: (c) => `y = ${U.poly([[-1, 'x'], [c, '']])}` };
+          const list = lines.map((l) => `$${eq[l[0]](l[1])}$`).join(' ; ');
+          const multi = mu.filter((x) => x > 2).length;
+          return ask(id, t, 'Régions découpées par des droites', 'Compter des composantes connexes',
+            r`Combien de composantes connexes a le complémentaire dans $\mathbb{R}^2$ de la réunion des $${L}$ droites d'équations ${list} ?`,
+            `$${v}$`, [`$${1 + L + L * (L - 1) / 2}$`, `$${v - 1}$`, `$${v + 1}$`, `$${2 * L}$`, `$${Math.pow(2, L)}$`],
+            r`Ajoutez les droites une par une : une nouvelle droite crée autant de régions qu'elle a de tronçons.`,
+            r`Une droite coupée en $j$ points distincts par les précédentes a $j + 1$ tronçons. Attention aux droites parallèles et aux points communs à plus de deux droites.`,
+            r`Chaque région est une intersection de demi-plans ouverts, donc convexe, donc connexe : il suffit de compter les régions. Ajouter une droite qui coupe les précédentes en $j$ points distincts crée $j + 1$ régions. Au total, le nombre de régions est $1 + ${L} + \sum_M (\mu(M) - 1)$, où $\mu(M)$ est le nombre de droites passant par le point d'intersection $M$. Il y a ici $${mu.length}$ point${mu.length > 1 ? 's' : ''} d'intersection, ${multi ? `dont $${multi}$ où passent au moins trois droites` : 'tous communs à deux droites seulement'}, et la somme vaut $${v - 1 - L}$. Le nombre de composantes connexes est $${v}$.`, v);
+        },
+        adherence() {
+          const a = NZ(-4, 4), b = NZ(-4, 4), c = NZ(-3, 3);
+          const T = pick([
+            [r`\cos\left(\frac{n\pi}{2}\right)`, [2, 0, -2, 0]], [r`\sin\left(\frac{n\pi}{2}\right)`, [0, 2, 0, -2]],
+            [r`\cos\left(\frac{2n\pi}{3}\right)`, [2, -1, -1]], [r`\cos\left(\frac{n\pi}{3}\right)`, [2, 1, -1, -2, -1, 1]]
+          ]);
+          const per = T[1].length % 2 ? 2 * T[1].length : T[1].length;
+          const vals = [];
+          for (let n = 0; n < per; n++) vals.push(2 * a * (n % 2 ? -1 : 1) + b * T[1][n % T[1].length]);
+          const uniq = [...new Set(vals)].sort((x, y) => x - y);
+          const v = uniq.length;
+          return ask(id, t, 'Nombre de valeurs d\'adhérence', 'Déterminer des valeurs d\'adhérence',
+            r`Combien de valeurs d'adhérence a la suite de terme général $u_n = ${U.poly([[a, '(-1)^n'], [b, T[0]]])} ${c < 0 ? '-' : '+'} \dfrac{${Math.abs(c)}}{n + 1}$ ?`,
+            `$${v}$`, [`$${per}$`, `$${v + 1}$`, `$${v - 1}$`, `$${T[1].length}$`],
+            r`Le dernier terme tend vers $0$ : il ne change pas les valeurs d'adhérence.`,
+            r`Le reste est périodique, de période $${per}$ : calculez ses valeurs sur une période et retirez les répétitions.`,
+            r`Une suite périodique a pour valeurs d'adhérence les valeurs qu'elle prend, et ajouter une suite de limite nulle ne change rien. Sur une période, pour $n = 0, \dots, ${per - 1}$, les valeurs sont $${vals.map((x) => U.frac(x, 2)).join(' ; ')}$. Les valeurs distinctes sont $${uniq.map((x) => U.frac(x, 2)).join(' ; ')}$ : il y en a $${v}$.`, v);
+        },
+        boules() {
+          const n = t >= 4 ? 3 : 2;
+          const L = Array.from({ length: n }, () => R(1, 6));
+          const [p, q] = pick([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 1], [3, 5], [2, 5], [5, 4], [4, 5]]);
+          const parts = L.map((x) => Math.ceil(x * q / (2 * p) - 1e-9));
+          const v = parts.reduce((x, y) => x * y, 1);
+          const pave = L.map((x) => `[0 ; ${x}]`).join(r` \times `);
+          return ask(id, t, 'Recouvrement d\'un pavé par des boules', 'Utiliser la précompacité',
+            r`$\mathbb{R}^{${n}}$ est muni de la norme $\|\cdot\|_\infty$. Quel est le nombre minimal de boules **fermées** de rayon $${U.frac(p, q)}$ nécessaires pour recouvrir le pavé $${pave}$ ?`,
+            `$${v}$`, [`$${L.map((x) => Math.ceil(x * q / p - 1e-9)).reduce((x, y) => x * y, 1)}$`, `$${parts.reduce((x, y) => x + y, 0)}$`, `$${v + 1}$`, `$${L.map((x) => Math.floor(x * q / (2 * p) + 1e-9) + 1).reduce((x, y) => x * y, 1)}$`],
+            r`À quoi ressemble une boule fermée pour la norme $\|\cdot\|_\infty$ ? Quelle est la longueur de son côté ?`,
+            r`Une boule a pour côté $${U.frac(2 * p, q)}$. Traitez chaque direction séparément ; pour la minoration, cherchez des points deux à deux distants de plus de $${U.frac(2 * p, q)}$.`,
+            r`Une boule fermée est un pavé de côté $${U.frac(2 * p, q)}$. Il faut $${parts.join(' ; ')}$ intervalles de cette longueur pour recouvrir les côtés de longueurs $${L.join(' ; ')}$ : $${parts.join(r` \times `)} = ${v}$ boules suffisent. Ce nombre est minimal : si un côté de longueur $L$ exige $m$ intervalles, on peut y placer $m$ points deux à deux distants de plus de $${U.frac(2 * p, q)}$ ; le produit de ces familles donne $${v}$ points dont deux quelconques ne sont jamais dans une même boule.`, v);
+        }
+      };
+      const byTier = {
+        1: ['lipschitz', 'adherence', 'composantes'],
+        2: ['lipschitz', 'affine', 'iterations', 'composantes'],
+        3: ['iterations', 'affine', 'droites', 'boules'],
+        4: ['droites', 'boules', 'iterations', 'adherence']
+      };
+      return fam[pick(byTier[t])]();
+    }
+};
+const api = { AGREG_DEDICATED: Object.assign({}, window.MathsGenerators.AGREG_DEDICATED, DEDICATED) };
+Object.assign(window.MathsGenerators, api);
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators || !window.MathsGenUtils) return;
 const pick = (arr) => window.MathsGenUtils.randChoice(arr);
 const SOURCES = {
 'agreg-12': ['L3-CMP']
 };
+const EXTERNE = new Set([
+    'Valeur d\'un polynôme cyclotomique', 'Nombre de facteurs irréductibles sur les rationnels', 'Nombre premier du critère d\'Eisenstein', 'Calcul d\'un résultant',
+    'Composantes connexes d\'une partie de la droite', 'Convolution de deux fonctions en escalier', 'Exposants de convergence dans Lᵖ',
+    'Localiser un spectre avec les disques', 'Conditionnement pour la norme infinie', 'Dernier pivot d\'une factorisation LU',
+    'Facteur de convergence de la puissance inverse', 'Gauss-Seidel pour une matrice tridiagonale'
+  ]);
 const STATIC_SHARE = { 1: 0.35, 2: 0.35, 3: 0.45, 4: 0.6 };
 const DEDICATED_SHARE = 0.7;
 const api = {
@@ -396,6 +576,7 @@ const api = {
         q = null;
       }
       if (!q || !q.statement) return null;
+      if (EXTERNE.has(q.title)) q.statement = `(Programme de l'externe.) ${q.statement}`;
       q.chapterId = chapterId;
       q.tier = t;
       q.id = `${chapterId}-${useDed ? 'ded' : 'lic'}-gen-${Date.now()}-${Math.floor(Math.random() * 10000)}`;

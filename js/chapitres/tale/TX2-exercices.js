@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFiguresTale.js, js/erreursLycee.js, js/schemas.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _xTX2arg(k, m) {
     let kk = ((k % (2 * m)) + 2 * m) % (2 * m);
@@ -330,4 +330,73 @@ window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
 TX2: { 1: ['_xTX2argz'], 2: ['_xTX2conj'], 4: ['_xTX2angle'] }
 }, window.MathsLyceeGenerators._LYX);
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const par = (n) => (n < 0 ? `(${n})` : String(n));
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_TX2() {
+      const r = rnd(2, 4), n = rnd(3, 4), k = pick([5, 7, 9]);
+      return {
+        type: 'relations', sujet: 'puissance d\'un complexe', intro: `Soit $z = ${r}e^{i\\frac{\\pi}{${k}}}$. ${nom()} écrit $z^{${n}}$ sous forme exponentielle.`, fausse: 2,
+        lignes: [{ t: `Un argument de $z^{${n}}$ est $${n} \\times \\dfrac{\\pi}{${k}} = \\dfrac{${n}\\pi}{${k}}$.`, c: `${n}*pi/${k} = ${n}*pi/${k}` }, { t: `Le module de $z^{${n}}$ est $${n} \\times ${r} = ${n * r}$.`, c: `${n * r} = ${r}^${n}` }, { t: `$z^{${n}} = ${n * r}e^{i\\frac{${n}\\pi}{${k}}}$`, c: `${n * r} = ${r}^${n}` }],
+        pourquoi: 'Les arguments s\'ajoutent, mais les modules se **multiplient** : le module d\'une puissance est la puissance du module.',
+        correction: `Le module est $${r}^{${n}} = ${r ** n}$, donc $z^{${n}} = ${r ** n}e^{i\\frac{${n}\\pi}{${k}}}$.`,
+        demande: `Quel est le module de $z^{${n}}$ ?`, reponse: r ** n, cible: `${r}^${n}`,
+        indice: 'Commence par calculer $z^2 = z \\times z$.', indice2: '$|zz\'| = |z| \\times |z\'|$ et $\\arg(zz\') = \\arg(z) + \\arg(z\')$.'
+      };
+    }
+});
+})();
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const pick = (list) => G.randChoice(list);
+const R = (v) => Math.round(v * 100) / 100;
+const INK = 'var(--text-main, #0f172a)';
+const SOFT = 'var(--text-muted, #64748b)';
+const BLUE = 'var(--primary, #2563eb)';
+const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="width:100%; max-width:${w}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
+const T = (x, y, s, o = {}) => `<text x="${R(x)}" y="${R(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
+const L = (x1, y1, x2, y2, o = {}) => `<line x1="${R(x1)}" y1="${R(y1)}" x2="${R(x2)}" y2="${R(y2)}" stroke="${o.c || INK}" stroke-width="${o.w || 2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const dot = (x, y) => `<circle cx="${R(x)}" cy="${R(y)}" r="3.4" fill="${INK}"/>`;
+const plane = (xmin, xmax, ymin, ymax, u, origine = '0') => {
+    const X = (x) => 16 + (x - xmin) * u, Y = (y) => 12 + (ymax - y) * u;
+    let body = '';
+    for (let x = xmin; x <= xmax; x++) body += L(X(x), Y(ymin), X(x), Y(ymax), { c: SOFT, w: 0.5 });
+    for (let y = ymin; y <= ymax; y++) body += L(X(xmin), Y(y), X(xmax), Y(y), { c: SOFT, w: 0.5 });
+    body += L(X(xmin), Y(0), X(xmax), Y(0), { w: 1.6 }) + L(X(0), Y(ymin), X(0), Y(ymax), { w: 1.6 });
+    body += T(X(0) - 8, Y(0) + 15, origine, { s: 12 }) + T(X(1), Y(0) + 15, '1', { s: 12 }) + T(X(0) - 9, Y(1) + 4, '1', { s: 12 });
+    return { X, Y, body, w: 32 + (xmax - xmin) * u, h: 24 + (ymax - ymin) * u };
+  };
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const un = { personnes: 'une personne', messages: 'un message', pièces: 'une pièce' };
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+schema_TX2(tier) {
+      if (tier > 2) return null;
+      const [x, y] = pick([[3, 4], [4, 3], [-3, 4], [-4, 3], [3, -4], [-4, -3], [-3, -4], [4, -3]]);
+      const { X, Y, body, w, h } = plane(-5, 5, -5, 5, 24);
+      const fig = svg(w, h, `Plan complexe quadrillé. Point M(${x} ; ${y}).`, body + L(X(0), Y(0), X(x), Y(y), { c: BLUE }) + L(X(x), Y(0), X(x), Y(y), { d: '4 4', c: SOFT, w: 1.4 }) + L(X(0), Y(y), X(x), Y(y), { d: '4 4', c: SOFT, w: 1.4 }) + dot(X(x), Y(y)) + T(X(x) + (x > 0 ? 12 : -12), Y(y) + (y > 0 ? -5 : 14), 'M'));
+      if (tier === 1) {
+        return exo({
+          title: 'Module lu dans le plan complexe', skill: 'Interpréter géométriquement un module',
+          statement: `${fig}Le point $M$ a pour affixe $z$. Calculer $|z|$.`, answer: '5',
+          hint1: 'Quelle distance le module de $z$ mesure-t-il ?', hint2: 'Lis les coordonnées de $M$, puis utilise le théorème de Pythagore.',
+          solution: `On lit $z = ${x} ${y < 0 ? '-' : '+'} ${Math.abs(y)}i$.\n\n$|z| = OM = \\sqrt{${x < 0 ? `(${x})` : x}^2 + ${y < 0 ? `(${y})` : y}^2} = \\sqrt{25} = 5$.`
+        });
+      }
+      const im = Math.random() < 0.5;
+      return exo({
+        title: 'Multiplier par i dans le plan complexe', skill: 'Interpréter géométriquement la multiplication par i',
+        statement: `${fig}Le point $M$ a pour affixe $z$. Quelle est la partie ${im ? 'imaginaire' : 'réelle'} de $iz$ ?`, answer: String(im ? x : -y),
+        hint1: 'Multiplier par $i$ fait tourner $M$ d\'un quart de tour autour de $O$, dans le sens direct.', hint2: 'Lis $z = a + ib$, puis développe $i(a + ib)$ avec $i^2 = -1$.',
+        solution: `On lit $z = ${x} ${y < 0 ? '-' : '+'} ${Math.abs(y)}i$.\n\n$iz = ${x}i ${y < 0 ? '-' : '+'} ${Math.abs(y)}i^2 = ${-y} ${x < 0 ? '-' : '+'} ${Math.abs(x)}i$ : la partie ${im ? 'imaginaire' : 'réelle'} est $${im ? x : -y}$.\n\nSur la figure, l'image de $M$ s'obtient par un quart de tour autour de $O$.`
+      });
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["TX2"] = "b826ea";

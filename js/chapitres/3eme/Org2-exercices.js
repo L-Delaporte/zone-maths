@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/randomGenerators.js, js/erreursCollege.js, js/schemas.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generateOrg2(tier = 1, mastery = 0) {
     return this._h3a_run('Org2', tier, mastery, {
@@ -607,4 +607,28 @@ _h3a_origOrg2(tier = 1, mastery = 0) {
     }
   }
 });
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, not = []) => G.randInt(a, b, not);
+const pick = (list) => G.randChoice(list);
+const dec = (x) => G.formatDecimal(x);
+const txt = (x) => G.formatDecimal(x, { text: true });
+const nom = () => pick(['Lina', 'Sami', 'Inès', 'Hugo', 'Jade', 'Nolan', 'Maya', 'Yanis', 'Rose', 'Adam', 'Zoé', 'Malo']);
+const de = (n) => (/^[AEIOUHÉ]/.test(n) ? `d'${n}` : `de ${n}`);
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+erreur_Org2() {
+      const s = [rnd(2, 5), rnd(6, 8), rnd(9, 10), rnd(12, 14), rnd(15, 16), rnd(17, 20)];
+      const m = (s[2] + s[3]) / 2;
+      return {
+        type: 'relations', sujet: 'médiane d\'une série paire', intro: `Voici une série ordonnée de six valeurs : $${s.join('$ ; $')}$. ${nom()} cherche la médiane.`, fausse: 2, v: { m },
+        lignes: [{ t: 'Il y a $6$ valeurs, et $6 \\div 2 = 3$.', c: '6/2 = 3' }, { t: `La médiane est la troisième valeur : $${s[2]}$.`, c: `m = ${s[2]}` }],
+        pourquoi: `Avec $${s[2]}$, il y aurait deux valeurs avant et trois après. La série se partage **entre** la 3e et la 4e valeur.`,
+        correction: `On prend le milieu de $${s[2]}$ et de $${s[3]}$ : $(${s[2]} + ${s[3]}) \\div 2 = ${dec(m)}$.`,
+        demande: 'Quelle médiane obtient-on en prenant le milieu des deux valeurs centrales ?', reponse: txt(m), cible: 'm',
+        indice: 'Combien de valeurs y a-t-il de chaque côté de la réponse proposée ?', indice2: 'Quand l\'effectif est pair, la médiane se place entre les deux valeurs centrales.'
+      };
+    }
+});
+})();
 (window.MathsChapitres = window.MathsChapitres || {})["Org2"] = "16bca6";
