@@ -178,7 +178,13 @@
       'Déroulement des oraux de l\'externe et de l\'interne, construction d\'un plan personnel, choix et entraînement des développements, dialogue avec le jury, épreuve de modélisation, et tableau des développements du site rangés par leçon.',
       ['Construire un plan et le présenter en six minutes',
         'Tenir un développement de quinze minutes sans notes',
-        'Relier chaque développement à plusieurs leçons'])
+        'Relier chaque développement à plusieurs leçons']),
+    C('agreg-28', 'AG-28', 'both', 'epreuves', CON,
+      'Oral de l\'interne : dix planches d\'exercices corrigées', 'Planches de l\'oral interne', 'list-checks', 'Bâtisseur de Planches', '#0f172a',
+      'Dix planches pour l\'épreuve « exemples et exercices » de l\'agrégation interne : algèbre, géométrie, analyse et probabilités. Pour chacune : fil conducteur, quatre énoncés gradués, un corrigé complet, le schéma des autres, la défense du choix et les questions du jury.',
+      ['Choisir des exercices variés autour d\'un fil conducteur',
+        'Présenter un corrigé complet au tableau',
+        'Défendre ses choix et répondre au jury'])
   ];
 
   if (!window.MATHS_CHAPTERS) window.MATHS_CHAPTERS = [];

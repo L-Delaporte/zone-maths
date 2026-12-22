@@ -521,6 +521,12 @@ Object.assign(window.MathsApp, {
   // =========================================================================
   // ESPACE FICHES & DS (ÉCRAN + IMPRESSION)
   // =========================================================================
+  /** Lien vers les sujets complets (pages générées sujets-de-concours/), pour les niveaux qui en ont. */
+  renderExamSubjectsLink(level = this.currentLevel) {
+    const anchor = { crpe: 'crpe', capes: 'capes', agreg: 'agregation', veto: 'veto', sante: 'prepa-sante', pass: 'pass' }[level];
+    return anchor ? `<p class="ws-notice no-print">📄 S'entraîner en conditions réelles : <a href="sujets-de-concours/#${anchor}">sujets complets corrigés</a>, avec la durée de l'épreuve et un barème par question.</p>` : '';
+  },
+
   renderSheetsView() {
     const container = document.getElementById('sheets-content-container');
     if (!container) return;
@@ -562,6 +568,7 @@ Object.assign(window.MathsApp, {
         </div>
       </div>
       ${notice ? `<p class="ws-notice no-print" role="status">${notice}</p>` : ''}
+      ${this.renderExamSubjectsLink()}
       <article class="ws-sheet ws-type-${sheet.type}">
         <div class="ws-page ws-subject">
           ${this.renderSheetHeader(sheet)}

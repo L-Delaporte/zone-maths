@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Content-Security-Policy : voir scripts/csp.js (style-src 'unsafe-inline' requis par les attributs style de KaTeX) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://etabli-des-maths.goatcounter.com; font-src 'self' data:; connect-src 'self' https://etabli-des-maths.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Calculer en L1 : cours et exercices corrigés</title>
+  <meta name="description" content="Calculer en licence : sommes, binôme, trigonométrie et inégalités en L1. Cours, méthodes et exercices corrigés gratuits." />
+  <meta name="author" content="Loïc Delaporte, professeur de mathématiques" />
+  <link rel="canonical" href="https://etabli-des-maths.fr/cours/l1/calculer-en-licence.html" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Calculer en L1 : cours et exercices corrigés" />
+  <meta property="og:description" content="Calculer en licence : sommes, binôme, trigonométrie et inégalités en L1. Cours, méthodes et exercices corrigés gratuits." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://etabli-des-maths.fr/cours/l1/calculer-en-licence.html" />
+  <meta property="og:image" content="https://etabli-des-maths.fr/assets/og/l1.png" />
+  <meta property="og:image:alt" content="L'Établi des Maths — Licence 1" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="og:site_name" content="L'Établi des Maths" />
+
+  <link rel="stylesheet" href="../../css/style.css?v=7ea37c3de0" />
+  <link rel="stylesheet" href="../../css/landing.css?v=9c24ff37f8" />
+  <link rel="stylesheet" href="../../vendor/katex/katex.min.css?v=1be2fd298c" />
+  <link rel="stylesheet" href="../../css/cours.css?v=0c6ee6829a" />
+  <!-- Après les feuilles de style : la CSP en meta désactive le préchargement, et ce script s'exécute quand même avant le premier rendu -->
+  <script src="../../js/themeInit.js?v=2ec116dc54"></script>
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32x32.png" />
+  <link rel="apple-touch-icon" href="../../assets/favicon.png" />
+  <link rel="manifest" href="../../manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "LearningResource",
+    "name": "Calculer en licence : sommes, binôme, trigonométrie et inégalités — cours et exercices corrigés de L1",
+    "headline": "Calculer en licence : sommes, binôme, trigonométrie et inégalités",
+    "description": "Calculer en licence : sommes, binôme, trigonométrie et inégalités en L1. Cours, méthodes et exercices corrigés gratuits.",
+    "url": "https://etabli-des-maths.fr/cours/l1/calculer-en-licence.html",
+    "inLanguage": "fr",
+    "educationalLevel": "Université — licence de mathématiques, 1re année (L1)",
+    "learningResourceType": [
+      "Cours",
+      "Exercices corrigés"
+    ],
+    "teaches": [
+      "Transformer une somme : changement d'indice, télescopage, somme double",
+      "Développer et exploiter la formule du binôme de Newton",
+      "Démontrer une inégalité et résoudre une équation trigonométrique"
+    ],
+    "about": {
+      "@type": "Thing",
+      "name": "Outils de Calcul"
+    },
+    "isAccessibleForFree": true,
+    "dateModified": "2026-12-22",
+    "author": {
+      "@type": "Person",
+      "@id": "https://etabli-des-maths.fr/a-propos.html#auteur",
+      "name": "Loïc Delaporte",
+      "jobTitle": "Professeur de mathématiques",
+      "url": "https://etabli-des-maths.fr/a-propos.html"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "@id": "https://etabli-des-maths.fr/#organisation",
+      "name": "L'Établi des Maths",
+      "url": "https://etabli-des-maths.fr/",
+      "logo": "https://etabli-des-maths.fr/assets/logo-192.png"
+    },
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "L'Établi des Maths",
+      "url": "https://etabli-des-maths.fr/"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Accueil",
+        "item": "https://etabli-des-maths.fr/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Cours",
+        "item": "https://etabli-des-maths.fr/cours/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Licence 1",
+        "item": "https://etabli-des-maths.fr/cours/l1/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 4,
+        "name": "Sommes, Binôme & Inégalités",
+        "item": "https://etabli-des-maths.fr/cours/l1/calculer-en-licence.html"
+      }
+    ]
+  }
+  </script>
+</head>
+<body class="cours-page">
+  <a class="cours-skip" href="#contenu">Aller au contenu</a>
+
+  <!-- Header Uniformisé -->
+  <header class="app-header">
+    <div class="header-inner">
+      <a href="../../" class="brand-container">
+        <img src="../../assets/logo-96.png" alt="" class="brand-logo-img" width="44" height="44" />
+        <div class="brand-text">
+          <p class="brand-title">L'Établi des Maths <span class="brand-level-tag">Cours</span></p>
+          <span class="brand-tagline">Outils pour apprendre et pratiquer</span>
+        </div>
+      </a>
+
+      <!-- Navigation entre Portails -->
+      <nav class="nav-portal-links" aria-label="Portails thématiques">
+        <a href="../../" class="nav-portal-btn">🏠 Accueil</a>
+        <a href="../../cours/" class="nav-portal-btn active" aria-current="true">📚 Cours</a>
+        <a href="../../exercices-de-maths/" class="nav-portal-btn">✏️ Exercices</a>
+        <a href="../../rituels.html" class="nav-portal-btn">⏱️ Rituels</a>
+        <a href="../../reviser-le-brevet-de-maths/" class="nav-portal-btn">📝 Brevet</a>
+        <a href="../../reussir-le-bac-de-maths/" class="nav-portal-btn">🎓 Bac</a>
+        <a href="../../enseignants.html" class="nav-portal-btn">👨‍🏫 Enseignants</a>
+        <a href="../../parents.html" class="nav-portal-btn">👪 Parents</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="landing-wrapper cours-wrapper" id="contenu" tabindex="-1">
+    <nav class="cours-breadcrumb" aria-label="Fil d'Ariane">
+      <ol>
+        <li><a href="../../">Accueil</a></li>
+        <li><a href="../">Cours</a></li>
+        <li><a href="./">Licence 1</a></li>
+        <li><span aria-current="page">Sommes, Binôme &amp; Inégalités</span></li>
+      </ol>
+    </nav>
+
+    <header class="cours-hero">
+      <p class="landing-tag">Licence 1 · Outils de Calcul · L1-00</p>
+      <h1 class="cours-title"><span class="cours-title-kicker">Cours et exercices corrigés de L1 :</span> Calculer en licence : sommes, binôme, trigonométrie et inégalités</h1>
+      <p class="cours-byline">Par <a href="../../a-propos.html">Loïc Delaporte</a>, professeur de mathématiques · mis à jour le <time datetime="2026-12-22">22/12/2026</time></p>
+      <p class="cours-lead">Symboles Σ et Π, changement d'indice, télescopage, sommes usuelles, sommes doubles, coefficients binomiaux et formule du binôme, formules de trigonométrie, linéarisation, équations et inéquations, valeur absolue, inégalités usuelles.</p>
+      <div class="cours-cta">
+        <a class="btn-primary cours-cta-main" href="../../index.html?chapitre=L1-CAL">🎯 S'entraîner sur ce chapitre</a>
+      </div>
+    </header>
+
+    <nav class="cours-toc" aria-label="Sommaire du chapitre">
+      <p class="cours-toc-title">Sommaire</p>
+      <ol><li><a href="#objectifs">Objectifs du chapitre</a></li><li><a href="#cours">Notions clés</a></li></ol>
+    </nav>
+
+    <section class="cours-section " id="objectifs" aria-labelledby="objectifs-titre">
+      <h2 id="objectifs-titre">Objectifs du chapitre</h2>
+<ul class="cours-list"><li>Transformer une somme : changement d'indice, télescopage, somme double</li><li>Développer et exploiter la formule du binôme de Newton</li><li>Démontrer une inégalité et résoudre une équation trigonométrique</li></ul>
+    </section>
+
+    <section class="cours-section " id="cours" aria-labelledby="cours-titre">
+      <h2 id="cours-titre">Notions clés</h2>
+<article class="cours-card"><p class="math-p">Symboles Σ et Π, changement d'indice, télescopage, sommes usuelles, sommes doubles, coefficients binomiaux et formule du binôme, formules de trigonométrie, linéarisation, équations et inéquations, valeur absolue, inégalités usuelles.</p></article>
+    </section>
+
+    <aside class="cours-cta-box" aria-label="Entraînement">
+      <p class="cours-cta-box-title">Prêt à t'entraîner ?</p>
+      <p>Exercices générés à l'infini, corrigés pas à pas et classés en quatre paliers de difficulté, gratuitement et sans inscription.</p>
+      <div class="cours-cta">
+        <a class="btn-primary cours-cta-main" href="../../index.html?chapitre=L1-CAL">🎯 S'entraîner sur ce chapitre</a>
+      </div>
+    </aside>
+
+    <nav class="cours-related" aria-label="Chapitres liés">
+      <div><p class="cours-related-title">Pour aller plus loin</p><ul><li><a href="../../exercices-de-maths/">Exercices de maths corrigés, tous niveaux</a></li><li><a href="../../entrainement-maths/">S'entraîner en ligne par paliers</a></li><li><a href="./">Tous les chapitres en L1</a></li></ul></div>
+    </nav>
+
+    <nav class="cours-pager" aria-label="Chapitres voisins">
+      <span></span>
+      <a class="cours-pager-link cours-pager-up" href="./"><span>Tous les chapitres</span><strong>Licence 1</strong></a>
+      <a class="cours-pager-link cours-pager-next" href="logique-mathematique.html" rel="next"><span>Chapitre suivant →</span><strong>Logique mathématique, quantificateurs et théorie des ensembles</strong></a>
+    </nav>
+  </main>
+
+  <footer class="cours-footer">
+    <p>L'Établi des Maths — Conçu par Loïc Delaporte, professeur de mathématiques • 100 % gratuit, conforme aux programmes</p>
+    <p><a href="../../cours/">Cours de maths</a> · <a href="../../exercices-de-maths/">Exercices corrigés</a> · <a href="../../entrainement-maths/">Entraînement en ligne</a> · <a href="../../reviser-le-brevet-de-maths/">Réviser le brevet</a> · <a href="../../reussir-le-bac-de-maths/">Réussir le bac</a> · <a href="../../epreuve-d-entretien-capes/">Oral 2 du CAPES</a> · <a href="../../sujets-de-concours/">Sujets de concours</a></p>
+    <p><a href="../../">Ouvrir l'application</a> · <a href="../../rituels.html">Rituels</a> · <a href="../../brevet.html">Brevet blanc</a> · <a href="../../bac.html">Devoir type bac</a> · <a href="../../a-propos.html">Qui suis-je&#8239;?</a> · <a href="../../mentions-legales.html">Mentions légales</a> · <a href="mailto:delaporte@etabli-des-maths.fr">Contact</a></p>
+    <p>Contenus sous licence <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" rel="license noopener">CC BY-NC-SA 4.0</a></p>
+  </footer>
+  <!-- Statistiques d'audience anonymes et conformes RGPD (GoatCounter) -->
+  <script data-goatcounter="https://etabli-des-maths.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

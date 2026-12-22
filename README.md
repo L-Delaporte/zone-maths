@@ -16,7 +16,7 @@ Publier (`git push` sur `main`) met le site en ligne pour les élèves : c'est t
 | `js/generatorsCore.js`, `js/*Generators*.js`, `js/generators6e.js` | exercices générés ; aiguillage dans `generateForChapter` |
 | `js/adaptiveEngine.js` | correction des réponses (`validateAnswer`, analyseur sans `eval`) |
 | `js/chapitres/` | morceaux par chapitre de tous les niveaux, **générés** par `scripts/build_chapters.js` : ne pas les modifier à la main |
-| `cours/`, `sitemap.xml`, pages piliers | pages statiques **générées** : ne pas les modifier à la main |
+| `cours/`, `sujets-de-concours/`, `sitemap.xml`, pages piliers | pages statiques **générées** : ne pas les modifier à la main |
 | `sw.js` | service worker ; sa liste de pré-cache est générée |
 | `scripts/` | génération et tests |
 | `scripts/legacy/` | anciens scripts : **ne jamais les lancer**, ils écraseraient `js/data/*.js` |
@@ -172,6 +172,14 @@ De la L1 à l'agrégation, CRPE, santé, PASS et véto compris, tous les cours s
 - **Figures** : couleurs `var(--fig-bleu)`, `--fig-rouge`, `--fig-vert`, `--fig-violet`, `--fig-orange`, qui ne changent pas avec les thèmes saisonniers ; classe `geo-svg-figure` et `aria-label` complet.
 - **Formes communes** (`js/generatorsCore.js`) : `_orderQuestion` (étapes à remettre dans l'ordre) et `_multiQuestion` (plusieurs propositions justes, réponse en lettres, `answerType: 'lettres'`).
 - **QCM** : les choix sont mélangés à l'affichage. Un corrigé, un indice ou une explication reprend le contenu d'un choix, jamais son rang (« la deuxième est fausse »).
+
+## Sujets complets de concours
+
+Des sujets originaux au format et à la durée des épreuves (CRPE, CAPES, agrégation, agro-véto, prépa santé, PASS), avec corrigé et barème par question.
+
+- Source : `js/data/sujets/<nom>.js`, qui ajoute à `window.MATHS_SUJETS`. Ces fichiers ne sont **pas chargés par l’application** : `scripts/sujets_pages.js`, appelé par `build_seo_pages.js`, en fait des pages imprimables dans `sujets-de-concours/`. L’onglet « Fiches » des niveaux de concours y renvoie.
+- Champs : `id` (définitif, il fait l’adresse), `level`, `concours`, `epreuve`, `titre`, `titreTag`, `description`, `duree`, `points`, `calculatrice`, `noteCalculatrice?`, `intro`, `chapitres`, `parties[{titre, points, duree?, chapitres?, enonce, corrige, bareme, conseils?}]`.
+- `scripts/tests/test_sujets.js` (`--only=<début d’id>`) contrôle le format, le total des points, les formules et la présence d’un corrigé pour chaque question numérotée, puis lance les recalculs indépendants `sujets_verify_*.js`.
 
 ## Agrégation
 

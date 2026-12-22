@@ -76,6 +76,17 @@ $P \implies Q$ est fausse dans un seul cas : $P$ vraie et $Q$ fausse. Elle a le 
 Sa négation est donc « $P$ **et** $(\text{non } Q)$ ».
 :::
 
+Une **table de vérité** donne tous les cas possibles, un par ligne (V : vrai, F : faux).
+
+| $P$ | $Q$ | $P$ et $Q$ | $P$ ou $Q$ | $P \implies Q$ | $(\text{non } P)$ ou $Q$ |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| V | V | V | V | V | V |
+| V | F | F | V | **F** | **F** |
+| F | V | F | V | V | V |
+| F | F | F | F | V | V |
+
+Les deux dernières colonnes sont identiques : les deux propositions sont **équivalentes**. C'est ainsi que l'on prouve une équivalence logique par une table.
+
 À partir de $P \implies Q$, on forme deux autres implications. Il ne faut pas les confondre.
 
 | Nom | Écriture | Équivalente ? |

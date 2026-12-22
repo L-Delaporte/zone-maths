@@ -40,6 +40,7 @@ const vm = require('vm');
 const crypto = require('crypto');
 const { CSP_META } = require('./csp.js');
 const { loadSiteData } = require('./tests/load_site.js');
+const { buildSujets, loadSujets, RUBRIQUES } = require('./sujets_pages.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'cours');
@@ -97,6 +98,7 @@ function snapshotPrevious() {
     }
   };
   walk(OUT);
+  walk(path.join(ROOT, HUBS.sujets.dir));
   const sm = path.join(ROOT, 'sitemap.xml');
   if (fs.existsSync(sm)) {
     const re = /<loc>([^<]+)<\/loc>\s*<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/g;
@@ -222,8 +224,12 @@ const HUBS = {
   complementaires: { dir: 'maths-complementaires', name: 'Maths complémentaires : les chapitres utiles' },
   entrainement: { dir: 'entrainement-maths', name: 'Entraînement maths en ligne' },
   oral2: { dir: 'epreuve-d-entretien-capes', name: 'Épreuve d’entretien du CAPES (oral 2)' },
-  preparer: { dir: 'preparer-le-capes-de-maths', name: 'Préparer le CAPES de maths : voies et épreuves' }
+  preparer: { dir: 'preparer-le-capes-de-maths', name: 'Préparer le CAPES de maths : voies et épreuves' },
+  sujets: { dir: 'sujets-de-concours', name: 'Sujets de concours de maths corrigés' }
 };
+/** Niveaux qui ont au moins un sujet complet (js/data/sujets/). */
+const SUJET_LEVELS = new Set(loadSujets().map((s) => s.level));
+const SUJET_ANCHOR = Object.fromEntries(RUBRIQUES.map((r) => [r.level, r.id]));
 /** Fiche de l'oral 2 du CAPES : épreuve commune à toutes les disciplines, titre et résumé dédiés. */
 const ORAL2_ID = 'capes-oral2';
 const ORAL2_CAS_ID = 'capes-oral2-cas';
@@ -530,7 +536,7 @@ ${frTypoHtml(body)}
 
   <footer class="cours-footer">
     <p>${esc(BRAND)} — Conçu par ${AUTHOR}, professeur de mathématiques • 100${NNB}% gratuit, conforme aux programmes</p>
-    <p><a href="${up}cours/">Cours de maths</a> · <a href="${up}${HUBS.exercices.dir}/">Exercices corrigés</a> · <a href="${up}${HUBS.entrainement.dir}/">Entraînement en ligne</a> · <a href="${up}${HUBS.brevet.dir}/">Réviser le brevet</a> · <a href="${up}${HUBS.bac.dir}/">Réussir le bac</a> · <a href="${up}${HUBS.oral2.dir}/">Oral 2 du CAPES</a></p>
+    <p><a href="${up}cours/">Cours de maths</a> · <a href="${up}${HUBS.exercices.dir}/">Exercices corrigés</a> · <a href="${up}${HUBS.entrainement.dir}/">Entraînement en ligne</a> · <a href="${up}${HUBS.brevet.dir}/">Réviser le brevet</a> · <a href="${up}${HUBS.bac.dir}/">Réussir le bac</a> · <a href="${up}${HUBS.oral2.dir}/">Oral 2 du CAPES</a> · <a href="${up}${HUBS.sujets.dir}/">Sujets de concours</a></p>
     <p><a href="${up}">Ouvrir l'application</a> · <a href="${up}rituels.html">Rituels</a> · <a href="${up}brevet.html">Brevet blanc</a> · <a href="${up}bac.html">Devoir type bac</a> · <a href="${up}a-propos.html">Qui suis-je&#8239;?</a> · <a href="${up}mentions-legales.html">Mentions légales</a> · <a href="mailto:delaporte@etabli-des-maths.fr">Contact</a></p>
     <p>Contenus sous licence <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" rel="license noopener">CC BY-NC-SA 4.0</a></p>
   </footer>
@@ -946,6 +952,7 @@ function levelFaqs(lvl, items, groups) {
   }
   if (lvl.code === 'agreg') {
     faqs.push({ q: 'Ces chapitres préparent-ils l\u2019agrégation externe ou interne ?', a: `Les deux. Les ${items.length} chapitres suivent les programmes de la session 2027 : ${groups.map((g) => lcFirst(plain(g.name))).join(', ')}. Les chapitres et les parties propres au concours externe portent la mention « Externe ».` });
+    faqs.push({ q: 'Quand ont lieu les écrits de l’agrégation de mathématiques en 2027 ?', a: 'D’après le calendrier officiel consulté en décembre 2026 : les 27 et 28 janvier 2027 pour l’interne, les 4 et 5 mars 2027 pour l’externe (mathématiques générales, puis analyse et probabilités), chaque fois de 9 h à 15 h. La convocation fait foi.' });
     faqs.push({ q: 'Que contient chaque chapitre ?', a: 'Une synthèse du cours, des méthodes, des développements entièrement démontrés avec les leçons où les proposer, des affirmations vraies ou fausses à justifier, des questions de jury avec leur réponse, des exercices en quatre paliers et des problèmes d’écrit corrigés.' });
     faqs.push({ q: 'Ces contenus remplacent-ils les rapports du jury ?', a: 'Non. Le programme et le rapport du jury de votre session, publiés sur les sites officiels, restent la référence. Les plans de leçon ne sont pas fournis tout faits : le jury attend un choix personnel que l’on sait défendre.' });
     faqs.push({ q: 'Ces contenus sont-ils gratuits ?', a: 'Oui, comme tout le site : sans inscription, sans publicité, sous licence libre CC BY-NC-SA.' });
@@ -1016,6 +1023,7 @@ function relatedHtml(it, lvl, items, levelsData) {
   if (lvl.code === '1ere' || lvl.code === 'tale') hubs.unshift(`<li><a href="../../${HUBS.bac.dir}/">Réussir le bac de maths</a></li>`);
   if (['1ere', '1tc', '1techno'].includes(lvl.code)) hubs.unshift(`<li><a href="../../${HUBS.ea.dir}/">Préparer l'épreuve anticipée de maths</a></li>`);
   if (lvl.code === 'capes') hubs.unshift(`<li><a href="../../${HUBS.preparer.dir}/">${esc(HUBS.preparer.name)}</a></li>`, `<li><a href="../../${HUBS.oral2.dir}/">${esc(HUBS.oral2.name)}${NB}: déroulé, attentes du jury, méthode</a></li>`);
+  if (SUJET_LEVELS.has(lvl.code)) hubs.unshift(`<li><a href="../../${HUBS.sujets.dir}/#${SUJET_ANCHOR[lvl.code]}">Sujets complets corrigés</a></li>`);
   const li = (x, l) => `<li><a href="${l === lvl ? '' : `../${l.slug}/`}${x.slug}.html">${esc(frTypo(x.title))}</a>${l === lvl ? '' : ` <span class="cours-related-lvl">${esc(l.label)}</span>`}</li>`;
   const cols = [];
   if (same.length) cols.push(`<div><p class="cours-related-title">Même thème ${esc(lvl.en)}</p><ul>${same.map((x) => li(x, lvl)).join('')}</ul></div>`);
@@ -1072,6 +1080,7 @@ function main() {
   snapshotPrevious();
   if (!CHECK_ONLY) {
     fs.rmSync(OUT, { recursive: true, force: true });
+    fs.rmSync(path.join(ROOT, HUBS.sujets.dir), { recursive: true, force: true });
     fs.mkdirSync(OUT, { recursive: true });
   }
 
@@ -1261,7 +1270,7 @@ ${section('faq', `Questions fréquentes sur les maths ${esc(lvl.en)}`, faqHtml(f
 
     <nav class="cours-related" aria-label="Autres ressources">
       <div><p class="cours-related-title">Autres classes</p><ul>${prevL ? `<li><a href="../${prevL.lvl.slug}/">Cours et exercices ${esc(prevL.lvl.en)}</a> (classe précédente)</li>` : ''}${nextL ? `<li><a href="../${nextL.lvl.slug}/">Cours et exercices ${esc(nextL.lvl.en)}</a> (classe suivante)</li>` : ''}<li><a href="../">Tous les cours de maths</a></li></ul></div>
-      <div><p class="cours-related-title">Pages utiles</p><ul>${examLink}<li><a href="../../${HUBS.exercices.dir}/">Exercices de maths corrigés</a>, tous niveaux</li><li><a href="../../${HUBS.entrainement.dir}/">Entraînement en ligne</a> : paliers, rituels, flashcards</li></ul></div>
+      <div><p class="cours-related-title">Pages utiles</p><ul>${SUJET_LEVELS.has(lvl.code) ? `<li><a href="../../${HUBS.sujets.dir}/#${SUJET_ANCHOR[lvl.code]}">Sujets complets corrigés</a> : durée réelle et barème par question</li>` : ''}${examLink}<li><a href="../../${HUBS.exercices.dir}/">Exercices de maths corrigés</a>, tous niveaux</li><li><a href="../../${HUBS.entrainement.dir}/">Entraînement en ligne</a> : paliers, rituels, flashcards</li></ul></div>
     </nav>
 
     <nav class="cours-pager" aria-label="Autres niveaux">
@@ -1352,7 +1361,7 @@ ${section('aussi', 'Réviser un examen, s’entraîner', `      <ul class="cours
         <li><a href="../${HUBS.entrainement.dir}/">Entraînement maths en ligne</a> : paliers de difficulté, questions flash et flashcards.</li>
         <li><a href="../${HUBS.preparer.dir}/">${esc(HUBS.preparer.name)}</a> : les épreuves de chaque voie, le rôle de chaque fiche et la méthode des épreuves propres aux maths.</li>
         <li><a href="../${HUBS.oral2.dir}/">${esc(HUBS.oral2.name)}</a> : l'oral commun à toutes les disciplines, laïcité, valeurs de la République et mises en situation.</li>
-      </ul>`)}
+${SUJET_LEVELS.size ? `        <li><a href="../${HUBS.sujets.dir}/">${esc(HUBS.sujets.name)}</a> : des sujets complets au format des épreuves, avec un barème par question.</li>\n` : ''}      </ul>`)}
 
 ${section('faq', 'Questions fréquentes', faqHtml(faqs))}`;
     const ld = {
@@ -1953,10 +1962,11 @@ ${h.ctas.slice(0, 2).map((c, i) => `        <a class="${i === 0 ? 'btn-primary c
         ['Second écrit', '4 h, coefficient 2 : analyse de plusieurs documents, à critiquer ou compléter, questions et exercices', '5 h, coefficient 2 : épreuve disciplinaire appliquée (dossier, productions d’élèves, séquence)'],
         ['Premier oral', '2 h 30 de préparation, 1 h (exposé 20 min, échange 40 min), coefficient 5 : résolution d’un exercice, puis notion en jeu et notions connexes, avec le choix entre deux sujets', '2 h 30 de préparation, 1 h (plan 20 min, développement 10 min, entretien 30 min), coefficient 5 : leçon'],
         ['Second oral', 'Entretien de 35 min (15 + 20), coefficient 3', 'Entretien de 35 min (15 + 20), coefficient 3'],
+        ['Dates des écrits 2027', '16 et 17 mars, de 9 h à 13 h', '16 et 17 mars, de 9 h à 14 h'],
         ['Notes éliminatoires', '5 ou moins à un écrit, 0 à un oral', '5 ou moins à un écrit, 0 à un oral']
       ], 'Épreuves du CAPES externe de mathématiques selon la voie')}
       <p>Le <strong>troisième concours</strong> comprend un écrit commun à la première épreuve du concours externe (4 h, coefficient 5), une leçon au même format que celle de la voie ${bac5} (coefficient 5) et l'entretien commun (coefficient 3).</p>
-      <p class="cours-note">Les programmes et les modalités sont fixés par arrêté et publiés pour chaque session. Vérifie la voie et la session qui te concernent dans les textes officiels avant de bâtir ton planning.</p>` },
+      <p class="cours-note">Les programmes et les modalités sont fixés par arrêté et publiés pour chaque session. Les dates sont celles du <a href="https://www.devenirenseignant.gouv.fr/le-calendrier-des-concours-de-recrutement-d-enseignants-du-second-degre-de-la-session-2027-1562">calendrier officiel</a> consulté en décembre 2026${NB}; la convocation fait foi. Vérifie la voie et la session qui te concernent dans les textes officiels avant de bâtir ton planning.</p>` },
         { id: 'fiches', title: 'À quoi sert chaque fiche', html: `      ${table(['Fiches', 'Voie ' + bac3, 'Voie ' + bac5, 'Troisième concours'], [
         ['Compléments 01 à 10 (niveau licence)', 'Premier écrit, et premier oral : l’exercice peut porter sur le programme des écrits', 'Épreuve disciplinaire, et recul sur les notions de la leçon', 'Écrit de 4 h commun au concours externe, et recul sur les notions de la leçon'],
         ['Leçons 11 à 15', 'Premier oral : suivre dans chaque fiche la variante « exercice puis notion » ; le plan sert à organiser la notion en jeu', 'Leçon : plan, théorème clé, développements et questions du jury', 'Leçon, au même format qu’en voie ' + bac5 + ' : plan, théorème clé, développements et questions du jury'],
@@ -2103,6 +2113,9 @@ ${h.ctas.slice(0, 2).map((c, i) => `        <a class="${i === 0 ? 'btn-primary c
         audience: { '@type': 'EducationalAudience', educationalRole: 'Candidat aux concours de l’enseignement' }, learningResourceType: 'Méthode et mises en situation' }
     });
   }
+  // ---- 9.6 Sujets complets de concours --------------------------------------------------------
+  written.push(...buildSujets({ ROOT, SITE, HUB: HUBS.sujets, BRAND, NOTICE: CONCOURS_NOTICE_HTML, AUTHOR_LD, PUBLISHER_LD, DATE_TOKEN,
+    esc, frTypo, inline, rich, section, layout, breadcrumbHtml, breadcrumbLd, trackMeta, writeStable, writeHub, link, setPage: (p) => { currentPage = p; } }));
   return written;
 }
 

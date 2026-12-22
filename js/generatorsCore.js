@@ -461,7 +461,7 @@ window.MathsGenerators = {
   /** Part des questions sur des points du programme ajoutés en 2026 (js/complementsCollege.js, js/complementsLycee.js), à tous les paliers prévus. */
   COMPLEMENT_RATE: 0.18,
   /** Même part dans le supérieur, où js/complementsSup*.js apporte une grande partie des types de questions. */
-  COMPLEMENT_RATE_SUP: 0.45, // 0,85 en L2-PRF et L3-PRF, dont les générateurs d'origine donnent surtout des calculs
+  COMPLEMENT_RATE_SUP: 0.45, // 0,85 en L2-PRF et L3-PRF, dont les générateurs d'origine donnent surtout des calculs, et dans les chapitres qui n'ont pas d'autre générateur
   /** Taux forcé pendant une recherche par titre dans le supérieur : 0 ou 1, un titre ne venant que d'une des deux sources. */
   _complementRate: undefined,
 
@@ -540,7 +540,7 @@ window.MathsGenerators = {
     }
     // Points du programme absents des générateurs du chapitre (js/complementsCollege.js, js/complementsLycee.js)
     const complementGen = this['complement_' + chapterId];
-    if (!q && typeof complementGen === 'function' && Math.random() < (!/^(?:L[123]|capes|agreg|crpe|sante|pass|veto)-/.test(chapterId) ? this.COMPLEMENT_RATE : this._complementRate !== undefined ? this._complementRate : /^L[23]-PRF$/.test(chapterId) ? 0.85 : this.COMPLEMENT_RATE_SUP)) {
+    if (!q && typeof complementGen === 'function' && Math.random() < (!/^(?:L[123]|capes|agreg|crpe|sante|pass|veto)-/.test(chapterId) ? this.COMPLEMENT_RATE : this._complementRate !== undefined ? this._complementRate : /^(?:L[23]-PRF|L1-CAL|L3-HOL|L3-EDQ|pass-12|agreg-28)$/.test(chapterId) ? 0.85 : this.COMPLEMENT_RATE_SUP)) {
       q = complementGen.call(this, resolvedTier);
       if (q) q = this._polishQuestion(q);
     }

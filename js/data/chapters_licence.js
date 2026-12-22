@@ -1,12 +1,31 @@
 /**
- * Métadonnées des 44 modules de Licence de Mathématiques (L1, L2, L3)
+ * Métadonnées des 47 modules de Licence de Mathématiques (L1, L2, L3)
  * Conçu fidèlement d'après les enseignements magistraux et syllabus des archives universitaires
  */
 
 const MATHS_CHAPTERS_LICENCE = [
   // =========================================================================
-  // LICENCE 1 — FONDEMENTS ALGÉBRIQUES ET ANALYTIQUES (12 modules)
+  // LICENCE 1 — FONDEMENTS ALGÉBRIQUES ET ANALYTIQUES (13 modules)
   // =========================================================================
+  {
+    "id": "L1-CAL",
+    "level": "L1",
+    "domain": "fonctions",
+    "domainName": "Outils de Calcul",
+    "folder": "L1_CAL_Calcul",
+    "num": "L1-00",
+    "title": "Calculer en licence : sommes, binôme, trigonométrie et inégalités",
+    "shortTitle": "Sommes, Binôme & Inégalités",
+    "icon": "sliders",
+    "badge": "Calculateur Agile",
+    "color": "#0891b2",
+    "description": "Symboles Σ et Π, changement d'indice, télescopage, sommes usuelles, sommes doubles, coefficients binomiaux et formule du binôme, formules de trigonométrie, linéarisation, équations et inéquations, valeur absolue, inégalités usuelles.",
+    "skills": [
+      "Transformer une somme : changement d'indice, télescopage, somme double",
+      "Développer et exploiter la formule du binôme de Newton",
+      "Démontrer une inégalité et résoudre une équation trigonométrique"
+    ]
+  },
   {
     "id": "L1-LOG",
     "level": "L1",
@@ -858,6 +877,44 @@ const MATHS_CHAPTERS_LICENCE = [
       "Appliquer et démontrer le lemme de Baire et le principe de borne uniforme (Banach-Steinhaus)",
       "Démontrer le Théorème d'Inversion Locale par le point fixe de Banach (Picard)",
       "Prouver l'existence des p-sous-groupes de Sylow par action de groupe"
+    ]
+  },
+  {
+    "id": "L3-HOL",
+    "level": "L3",
+    "domain": "fonctions",
+    "domainName": "Analyse Complexe",
+    "folder": "L3_HOL_Fonctions_holomorphes",
+    "num": "L3-17",
+    "title": "Fonctions holomorphes : formule de Cauchy et théorème des résidus",
+    "shortTitle": "Holomorphes & Résidus",
+    "icon": "circle",
+    "badge": "Explorateur du Plan Complexe",
+    "color": "#0d9488",
+    "description": "Dérivabilité au sens complexe, conditions de Cauchy-Riemann, exponentielle et logarithme complexes, intégrales curvilignes, théorème et formule de Cauchy, analyticité, zéros isolés, principe du maximum, théorème de Liouville, singularités, séries de Laurent, théorème des résidus et calcul d'intégrales réelles.",
+    "skills": [
+      "Reconnaître une fonction holomorphe et utiliser les conditions de Cauchy-Riemann",
+      "Utiliser la formule de Cauchy et ses conséquences",
+      "Calculer une intégrale à l'aide du théorème des résidus"
+    ]
+  },
+  {
+    "id": "L3-EDQ",
+    "level": "L3",
+    "domain": "fonctions",
+    "domainName": "Équations Différentielles",
+    "folder": "L3_EDQ_Equations_differentielles",
+    "num": "L3-18",
+    "title": "Équations différentielles : Cauchy-Lipschitz, étude qualitative et stabilité",
+    "shortTitle": "EDO : Étude Qualitative",
+    "icon": "trending-up",
+    "badge": "Dynamicien Qualitatif",
+    "color": "#be185d",
+    "description": "Problème de Cauchy, théorème de Cauchy-Lipschitz, solutions maximales, explosion en temps fini, lemme de Gronwall, systèmes linéaires et exponentielle de matrice, équations autonomes, équilibres, portraits de phase, stabilité, linéarisation, intégrales premières, modèles de populations.",
+    "skills": [
+      "Justifier l'existence, l'unicité et la durée de vie d'une solution",
+      "Tracer et interpréter un portrait de phase",
+      "Étudier la stabilité d'un équilibre"
     ]
   }
 ];

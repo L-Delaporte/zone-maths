@@ -227,6 +227,13 @@ for (const u of ['(-5, 3)', '(3, 5)', '3, 5', '3', '35', '(3 ; -5 ; 1)']) {
   const r = E.analyzeAnswer(u, { type: 'exact', answer: '(3;-5)' });
   check(`coordonnées fausses ${JSON.stringify(u)}`, r.correct || !!r.advice, false);
 }
+// Écritures courantes : « et », « ou », nom de la grandeur, infini en « oo », pourcentage, encadrement
+for (const [u, a, attendu] of [['2 et 3', '2 ; 3', true], ['x = 2 ou x = 3', '2 ; 3', true], ['π/6 et 5π/6', 'π/6 ; 5π/6', true], ['2, 3 et 4', '2 ; 3 ; 4', true], ['0,5 et 3', '0,5 ; 3', true], ['2 et 4', '2 ; 3', false],
+  ['NNT = 20', '20', true], ['HR=0,6', '0,6', true], ['NNT = 21', '20', false]]) check(`écriture ${u} pour ${a}`, E.validateAnswer(u, { type: 'exact', answer: a }), attendu);
+check('intervalle avec oo', E.validateAnswer(']-oo ; 3]', { type: 'exact', answerType: 'intervalle', answer: ']-∞ ; 3]' }), true);
+check('encadrement : conseil', E.analyzeAnswer('-1 ≤ x ≤ 5', { type: 'exact', answerType: 'intervalle', answer: '[-1 ; 5]' }).advice, 'interval');
+check('pourcentage égal : conseil', E.analyzeAnswer('87,5 %', { type: 'exact', answer: '0,875', statement: 'Quelle est la probabilité ?' }).advice, 'percent');
+check('0,65 % pour 0,65 : toujours refusé', E.validateAnswer('0,65 %', { type: 'exact', answer: '0,65', statement: 'Quelle est la probabilité ?' }), false);
 // Séparation illisible : conseil sans pénalité, que les valeurs soient justes ou non
 for (const u of ['(3 -5)', '3,-5', '(3 ; -5', '(3 7)', '8,2', '(0,5,3)']) {
   const r = E.analyzeAnswer(u, { type: 'exact', answer: '(3;-5)' });

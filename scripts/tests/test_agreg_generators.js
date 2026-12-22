@@ -72,7 +72,7 @@ const walk = (x, where) => {
 };
 
 // ----- Contenu -----
-const PRACTICE = new Set(['agreg-26', 'agreg-27']); // chapitres de méthode : autre composition
+const PRACTICE = new Set(['agreg-26', 'agreg-27', 'agreg-28']); // chapitres de méthode : autre composition
 const byLesson = {};
 for (const ch of chapters) {
   const c = win.MATHS_COURSES[ch.id], ex = win.MATHS_EXERCISES[ch.id] || [], ds = win.MATHS_DS_BANK[ch.id] || [];

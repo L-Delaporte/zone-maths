@@ -198,6 +198,14 @@
         'Calculer une covariance et un coefficient de corrélation',
         'Déterminer la droite de régression et faire une prédiction',
         'Interpréter un coefficient de détermination sans confondre corrélation et causalité'
+      ]),
+    P('pass-12', 'PA-12', 'inference', 'Estimation et tests',
+      'Analyse de survie et essais cliniques', 'Survie & essais cliniques', 'activity', 'Méthodologiste d\'Essai', '#155e75',
+      'Données censurées, fonction de survie, méthode de Kaplan-Meier, médiane de survie, risque instantané et hazard ratio, test du log-rank, essai contrôlé randomisé, double aveugle, intention de traiter, critère principal, réduction du risque et nombre de sujets à traiter.',
+      [
+        'Construire et lire une courbe de survie de Kaplan-Meier',
+        'Interpréter un hazard ratio, une réduction de risque et un nombre de sujets à traiter',
+        'Juger la méthode et les conclusions d\'un essai clinique'
       ])
   ];
 

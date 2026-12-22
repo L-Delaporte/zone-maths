@@ -41,7 +41,8 @@
     'agreg-24': [],
     'agreg-25': [],
     'agreg-26': [],
-    'agreg-27': []
+    'agreg-27': [],
+    'agreg-28': []
   };
 
   /** Familles d'exercices hors du programme de l'interne, dans les chapitres communs : la mention est ajoutée à l'énoncé */

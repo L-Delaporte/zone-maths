@@ -150,10 +150,10 @@ $X$ est le nombre de petits dans une portée, avec $P(X = 1) = 0{,}2$, $P(X = 2)
 :::
 
 :::definition Indicatrice
-L'indicatrice de l'événement $A$, notée $\mathbb{1}_A$, vaut $1$ si $A$ est réalisé et $0$ sinon.
+L'indicatrice de l'événement $A$, notée $\mathbf{1}_A$, vaut $1$ si $A$ est réalisé et $0$ sinon.
 :::
 
-Les indicatrices servent à **compter** : le nombre d'événements réalisés parmi $A_1, \dots, A_n$ est la somme $\mathbb{1}_{A_1} + \dots + \mathbb{1}_{A_n}$. De plus $\mathbb{1}_{A \cap B} = \mathbb{1}_A\mathbb{1}_B$ et $\mathbb{1}_{\overline A} = 1 - \mathbb{1}_A$.
+Les indicatrices servent à **compter** : le nombre d'événements réalisés parmi $A_1, \dots, A_n$ est la somme $\mathbf{1}_{A_1} + \dots + \mathbf{1}_{A_n}$. De plus $\mathbf{1}_{A \cap B} = \mathbf{1}_A\mathbf{1}_B$ et $\mathbf{1}_{\overline A} = 1 - \mathbf{1}_A$.
 
 :::question Peut-on avoir P(X = k) = c/k pour tout entier k ≥ 1 ?
 Non : la somme de ces nombres devrait valoir $1$, or la série harmonique $\sum\dfrac{1}{k}$ diverge.
@@ -169,7 +169,7 @@ $E(X) = \sum_x xP(X = x)$, si cette série converge absolument. C'est la moyenne
 • **Linéarité** : $E(aX + bY) = aE(X) + bE(Y)$, même si $X$ et $Y$ ne sont pas indépendantes.
 • **Croissance** : si $X \le Y$, alors $E(X) \le E(Y)$.
 • **Transfert** : $E(u(X)) = \sum_x u(x)P(X = x)$. Pas besoin de la loi de $u(X)$.
-• $E(\mathbb{1}_A) = P(A)$.
+• $E(\mathbf{1}_A) = P(A)$.
 :::
 
 :::definition Variance et écart-type
@@ -192,7 +192,7 @@ $E(X) = 0{,}2 + 2 \times 0{,}5 + 3 \times 0{,}3 = 2{,}1$ et $E(X^2) = 0{,}2 + 4 
 :::
 
 :::demonstration
-1. **Markov.** On a toujours $X \ge a\mathbb{1}_{(X \ge a)}$ : si $X \ge a$, c'est clair ; sinon, le membre de droite est nul. Par croissance, $E(X) \ge aP(X \ge a)$.
+1. **Markov.** On a toujours $X \ge a\mathbf{1}_{(X \ge a)}$ : si $X \ge a$, c'est clair ; sinon, le membre de droite est nul. Par croissance, $E(X) \ge aP(X \ge a)$.
 2. **Bienaymé-Tchebychev.** On applique Markov à $(X - E(X))^2 \ge 0$ avec $a = \varepsilon^2$.
 :::
 
@@ -471,7 +471,7 @@ Parce qu'il faut un nouveau tirage à chaque épreuve. Un seul tirage répété 
       { q: r`Espérance et variance de $\mathcal{P}(\lambda)$ ?`, a: r`$E = V = \lambda$.` },
       { q: r`Loi géométrique $\mathcal{G}(p)$ : $P(X = k)$ et $P(X > k)$ ?`, a: r`$(1-p)^{k-1}p$ pour $k \ge 1$, et $(1-p)^k$.` },
       { q: r`Formule de König-Huygens ?`, a: r`$V(X) = E(X^2) - E(X)^2$.` },
-      { q: r`Que vaut $E(\mathbb{1}_A)$ ?`, a: r`$P(A)$.` },
+      { q: r`Que vaut $E(\mathbf{1}_A)$ ?`, a: r`$P(A)$.` },
       { q: r`Variable centrée réduite $X^*$ ?`, a: r`$X^* = \dfrac{X - E(X)}{\sigma(X)}$, si $V(X) > 0$.` },
       { q: r`Inégalité de Markov ?`, a: r`Si $X \ge 0$ a une espérance et $a > 0$ : $P(X \ge a) \le \dfrac{E(X)}{a}$.` },
       { q: r`Formule de $V(X + Y)$ ?`, a: r`$V(X) + V(Y) + 2\,\text{Cov}(X, Y)$.` },

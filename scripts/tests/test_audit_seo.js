@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DIRS = ['cours', 'exercices-de-maths', 'reviser-le-brevet-de-maths', 'reussir-le-bac-de-maths', 'entrainement-maths', 'epreuve-d-entretien-capes', 'epreuve-anticipee-de-maths', 'maths-complementaires'];
+const DIRS = ['cours', 'exercices-de-maths', 'reviser-le-brevet-de-maths', 'reussir-le-bac-de-maths', 'entrainement-maths', 'epreuve-d-entretien-capes', 'epreuve-anticipee-de-maths', 'maths-complementaires', 'sujets-de-concours'];
 const TITLE_MAX = 62;
 const DESC_MIN = 120;
 const DESC_MAX = 155;

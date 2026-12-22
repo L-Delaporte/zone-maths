@@ -582,3 +582,12 @@
   font-weight: 700;
   vertical-align: middle;
 }
+
+/* Sujets de concours : points et durée de chaque partie */
+.hub-facts + .cours-note { margin-top: 0.85rem; }
+.sujet-points { display: inline-block; margin-left: 0.4rem; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
+@media print {
+  .sujet-partie, .sujet-corrige { break-inside: auto; }
+  .cours-page details.sujet-corrige:not([open]), #sujet-corrige:not(:has(details[open])), .hub-facts + .cours-note, #sujet-chapitres { display: none; }
+  .cours-page details.sujet-corrige:not([open])::details-content { display: none; }
+}

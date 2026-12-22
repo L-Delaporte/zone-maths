@@ -26,7 +26,7 @@ if (fs.existsSync(DIR)) for (const f of fs.readdirSync(DIR)) if (f.endsWith('.js
 
 const errors = [];
 const SUP = /^(?:L[123]|capes|agreg|crpe|sante|pass|veto)-/;
-const SPECIAL = new Set(['capes-oral2', 'capes-oral2-cas', 'agreg-26', 'agreg-27', 'L1-PRF', 'L2-PRF', 'L3-PRF']); // méthode, entretien, démonstrations : nombre de parties et d'exemples libre
+const SPECIAL = new Set(['capes-oral2', 'capes-oral2-cas', 'agreg-26', 'agreg-27', 'agreg-28', 'L1-PRF', 'L2-PRF', 'L3-PRF']); // méthode, entretien, démonstrations : nombre de parties et d'exemples libre
 const BOXES = Object.keys(win.MathsRenderer.COURSE_BOXES);
 
 const noSvg = (s) => s.replace(/<svg[\s\S]*?<\/svg>/g, '');

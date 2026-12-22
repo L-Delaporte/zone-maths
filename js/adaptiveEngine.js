@@ -1017,11 +1017,11 @@ window.MathsAdaptiveEngine = {
     return asked.length > 0 && !asked.some((t) => t.symbol === unit.symbol);
   },
 
-  /** Retire « x = », « 5 = x », « S = { … } », accolades et unités usuelles en fin de saisie */
+  /** Retire « x = », « NNT = », « 5 = x », « S = { … } », accolades et unités usuelles en fin de saisie */
   _stripDecorations(clean) {
     const s = clean
       .replace(/^s=\s*\{/i, '').replace(/[{}]/g, '')
-      .replace(/^[a-zα-ω]=\s*/i, '')
+      .replace(/^(?:[a-zα-ω]|[a-z]{2,5})=\s*/i, '')
       .replace(/^((?:[^=a-z]|sqrt|pi)+)=[a-zα-ω]$/i, '$1');
     const unit = this._splitUnit(s);
     return unit ? unit.body : s;
@@ -1117,7 +1117,8 @@ window.MathsAdaptiveEngine = {
    * « (9,5, 4,5) » = « 9,5 , 4,5 » = (9,5 ; 4,5), avec ou sans parenthèses.
    */
   _readUserTuple(str, n) {
-    const s = String(str);
+    // « 2 et 3 », « x = 2 ou x = 3 » : le mot sépare comme une virgule entourée d'espaces
+    const s = String(str).replace(/\s+(?:et|ou)\s+/gi, ' , ');
     if (!s.includes(';')) {
       const spaced = this._splitTuple(s.trim().replace(/\s+,\s*|,\s+/g, ';'), false);
       if (spaced && spaced.length === n) return spaced;
@@ -1506,6 +1507,8 @@ window.MathsAdaptiveEngine = {
     const u = this._stripDecorations(cleanUser);
     const e = this._stripDecorations(cleanExpected);
     const result = u === e && u !== '' ? { correct: true } : this._compareExpressions(u, e, exercise);
+    // « 87,5 % » pour 0,875 : même nombre, mais l'énoncé attend l'écriture sans %
+    if (!result.correct && !expectedUnit && /%$/.test(cleanUser) && /^-?\d*\.?\d+$/.test(u) && /^-?\d*\.?\d+$/.test(e) && this._closeEnough(+u / 100, +e)) return { correct: false, advice: 'percent' };
     return result.correct && this._wrongUnit(cleanUser, cleanExpected, exercise) ? { correct: false, advice: 'unit' } : result;
   },
 
@@ -1777,7 +1780,7 @@ window.MathsAdaptiveEngine = {
    */
   _parseIntervals(str) {
     const s = String(str == null ? '' : str).replace(/\$/g, '').replace(/\\left|\\right/g, '').replace(/[−–—]/g, '-')
-      .replace(/\\cup/g, '∪').replace(/\\infty|infinity|infini|inf/gi, '∞').replace(/\\pi/g, 'π')
+      .replace(/\\cup/g, '∪').replace(/\\infty|infinity|infini|inf/gi, '∞').replace(/([-+;\s\]\[])oo/gi, '$1∞').replace(/\\pi/g, 'π')
       .replace(/^\s*(?:S\s*=|x\s*(?:∈|\\in)\s*)/i, '').trim();
     if (!s) return null;
     if (/^(?:∅|\\emptyset|\\varnothing|\{\s*\}|aucune?(?:\s+solution)?|ensemble vide|vide)$/i.test(s)) return [];
@@ -1808,6 +1811,8 @@ window.MathsAdaptiveEngine = {
   checkIntervalle(userAnswer, expected, exercise) {
     const E = this._parseIntervals(expected);
     const U = this._parseIntervals(userAnswer);
+    // Encadrement ou inégalité (« −1 ≤ x ≤ 5 ») : on demande un intervalle, sans compter d'erreur
+    if (E && !U && /[<>≤≥]/.test(String(userAnswer))) return { correct: false, advice: 'interval' };
     if (!E || !U || U.length !== E.length) return { correct: false };
     const inf = (t) => { const c = String(t).replace(/\s/g, ''); return /^\+?∞$/.test(c) ? 1 : c === '-∞' ? -1 : 0; };
     const val = (t) => { const i = inf(t); if (i) return i * Infinity; const p = this.parseMathExpression(t); return p ? p.value : NaN; };
@@ -1905,6 +1910,10 @@ window.MathsAdaptiveEngine = {
       'La forme canonique s\'écrit $a(x - \\alpha)^2 + \\beta$, par exemple $2(x - 3)^2 - 5$ : un seul carré, dont la parenthèse est $x - \\alpha$, et un nombre.'],
     tuple: ['Je n\'arrive pas à séparer tes nombres !',
       'Mets un point-virgule entre eux, par exemple (3 ; 5) ou (1,5 ; -2). Les espaces sont facultatifs.'],
+    percent: ['C\'est le bon nombre, mais on l\'attend sans le signe % !',
+      'Écris-le sous forme décimale : par exemple $35\\,\\% = 0{,}35$.'],
+    interval: ['On attend un intervalle !',
+      'Traduis ton inégalité avec des crochets : par exemple $-1 \\leq x < 5$ s\'écrit $[-1 ; 5[$, et $x \\leq 3$ s\'écrit $]-\\infty ; 3]$ (saisie ]-inf ; 3]).'],
     oneNumber: ['On attend un seul nombre !',
       'Relis la question : elle demande une seule valeur (par exemple seulement l\'abscisse, ou seulement l\'ordonnée), pas toutes les coordonnées.'],
     onlyValue: ['On attend seulement la valeur demandée, pas une expression !',

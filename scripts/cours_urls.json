@@ -318,6 +318,9 @@
  "L1-APP": [
   "l1/applications-lineaires.html"
  ],
+ "L1-CAL": [
+  "l1/calculer-en-licence.html"
+ ],
  "L1-CMP": [
   "l1/nombres-complexes-et-arithmetique-des-polynomes.html"
  ],
@@ -408,6 +411,9 @@
  "L3-CMP": [
   "l3/compacite-connexite-et-theoreme-de-heine.html"
  ],
+ "L3-EDQ": [
+  "l3/equations-differentielles.html"
+ ],
  "L3-FOU": [
   "l3/series-de-fourier.html"
  ],
@@ -422,6 +428,9 @@
  ],
  "L3-GRP2": [
   "l3/theorie-des-groupes-ii.html"
+ ],
+ "L3-HOL": [
+  "l3/fonctions-holomorphes.html"
  ],
  "L3-MES": [
   "l3/theorie-de-la-mesure-et-integration-de-lebesgue.html"
@@ -624,6 +633,9 @@
  "agreg-27": [
   "agregation/reussir-les-epreuves-orales.html"
  ],
+ "agreg-28": [
+  "agregation/oral-de-l-interne.html"
+ ],
  "capes-01": [
   "capes/equations-differentielles-lineaires.html"
  ],
@@ -740,6 +752,9 @@
  ],
  "pass-11": [
   "pass-las/correlation-et-regression-lineaire.html"
+ ],
+ "pass-12": [
+  "pass-las/analyse-de-survie-et-essais-cliniques.html"
  ],
  "sante-01": [
   "prepa-sante/puissances-de-10.html"

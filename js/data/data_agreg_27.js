@@ -24,6 +24,7 @@
     add(205, 'agreg-05', 'cours, « Écriture décimale des rationnels » (pas encore de développement adapté)');
     add(412, 'agreg-15', 'cours, « Inégalité des accroissements finis » (plusieurs variables)');
     [304, 318, 402, 417, 428].forEach((n) => add(n, id, 'planche d\'exercices'));
+    [302, 305, 313, 321, 325, 404, 415, 416, 421, 425].forEach((n) => add(n, 'agreg-28', 'planche d\'exercices'));
     const group = (voie, title, intro) => ({
       title, intro,
       lessons: Object.keys((window.AGREG_LECONS || {})[voie] || {}).map(Number).sort((a, b) => a - b)
@@ -41,7 +42,7 @@
     scope: 'both',
     intro: r`À l'oral, le jury ne cherche pas à savoir si vous avez lu beaucoup de livres : il veut entendre quelqu'un qui **comprend ce qu'il écrit**, choisit, explique et répond.
 
-Ce chapitre donne une méthode pour bâtir un plan personnel, tenir un développement de quinze minutes et dialoguer. Il propose aussi de l'entraînement : un plan à critiquer, des questions enchaînées, cinq planches d'exercices pour la seconde épreuve de l'interne, et l'index des développements du site rangés par leçon.`,
+Ce chapitre donne une méthode pour bâtir un plan personnel, tenir un développement de quinze minutes et dialoguer. Il propose aussi de l'entraînement : un plan à critiquer, des questions enchaînées, cinq planches d'exercices pour la seconde épreuve de l'interne (dix autres sont dans le chapitre AG-28, « Oral de l'interne »), et l'index des développements du site rangés par leçon.`,
     prerequis: [
       { id: 'agreg-26', pour: r`rédaction, quantificateurs, ordre de travail pour l'interne` },
       { id: 'agreg-22', pour: r`algorithmes et programmes courts, utiles aux sujets d'algorithmique` },
