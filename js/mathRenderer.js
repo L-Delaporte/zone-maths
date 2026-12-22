@@ -176,10 +176,11 @@ window.MathsRenderer = {
     html = html.replace(/^---$/gim, '<hr class="math-divider" />');
 
     // 6. Citations / Encadrés >
-    html = html.replace(/^>\s?(.*$)/gim, '<blockquote class="math-callout">$1</blockquote>');
+    html = html.replace(/^>[ \t]?(.*$)/gim, '<blockquote class="math-callout">$1</blockquote>');
     html = html.replace(/(<blockquote class="math-callout">.*?<\/blockquote>\s*)+/gs, (m) => {
-      const textOnly = m.replace(/<\/?blockquote[^>]*>/g, ' ').trim();
-      return `<blockquote class="math-callout">${textOnly}</blockquote>`;
+      // Une ligne « > » seule sépare deux paragraphes de la citation
+      const textOnly = m.replace(/<blockquote[^>]*>\s*<\/blockquote>/g, '<br/><br/>').replace(/<\/?blockquote[^>]*>/g, ' ').trim().replace(/^(?:<br\/>|\s)+|(?:<br\/>|\s)+$/g, '');
+      return `<blockquote class="math-callout">${textOnly}</blockquote>\n\n`;
     });
 
     // 7. Listes à puces • ou -

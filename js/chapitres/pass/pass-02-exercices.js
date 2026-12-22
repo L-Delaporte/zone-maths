@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/complementsSanteB.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/santeGenerators.js, js/complementsSanteB.js, js/complementsSanteC.js : ne pas modifier.
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 gen_2S2(tier) {
     const xq = this._lyX('2S2', tier, [2, 2, 2, 1][tier - 1]);

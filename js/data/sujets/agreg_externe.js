@@ -20,11 +20,11 @@
     titreTag: 'Agrégation externe : sujet corrigé de maths générales',
     description: 'Sujet original de mathématiques générales pour l’agrégation externe : corps finis, formes bilinéaires, groupe fini, invariants. Corrigé et barème.',
     intro: r`Deux exercices de cours, puis un problème en cinq parties qui part de l'algèbre linéaire sur $\mathbb{F}_2$ et arrive au théorème de Gleason et au code de Golay. Il fait travailler ensemble corps finis, dualité, groupes finis, trace et polynômes.`,
-    chapitres: ['agreg-01', 'agreg-02', 'agreg-03', 'agreg-05', 'agreg-06', 'agreg-07', 'agreg-08', 'agreg-25', 'agreg-26'],
+    chapitres: ['agreg-01', 'agreg-02', 'agreg-03', 'agreg-04', 'agreg-05', 'agreg-06', 'agreg-07', 'agreg-08', 'agreg-25', 'agreg-26'],
     parties: [
       {
         titre: 'Exercice 1 : une matrice d’ordre 24', points: 2, duree: '30 min', chapitres: ['agreg-02', 'agreg-04'],
-        enonce: r`Le sujet comprend deux exercices et un problème. Les questions sont numérotées de 1 à 30, sans interruption. L'exercice 1 sert dans les parties III et IV du problème, l'exercice 2 dans les parties I et V. Tout résultat de l'énoncé peut être admis pour traiter la suite, à condition de citer le numéro de la question.
+        enonce: r`Le sujet comprend deux exercices et un problème. Les questions sont numérotées de 1 à 30, sans interruption. L'exercice 1 sert dans les parties III et IV du problème, l'exercice 2 dans la partie I. Tout résultat de l'énoncé peut être admis pour traiter la suite, à condition de citer le numéro de la question.
 
 Les réponses doivent être justifiées. La précision des hypothèses et la clarté de la rédaction entrent dans l'appréciation de la copie.
 
@@ -77,7 +77,7 @@ Donc $\Delta^3 = \zeta I_2$, et $M^3 = P(\zeta I_2)P^{-1} = \zeta I_2$.
 
 **3.** Soit $k \geqslant 1$ tel que $N^k = I_2$. Le polynôme $X^k - 1$ annule $N$. Sur $\mathbb{C}$, il est scindé à racines simples, car il est premier avec sa dérivée $kX^{k-1}$ (la seule racine de celle-ci, $0$, n'est pas racine de $X^k - 1$). Donc $N$ est diagonalisable, et ses valeurs propres, racines de $X^k - 1$, sont des racines de l'unité.
 
-En caractéristique $2$, l'argument tombe quand $k$ est pair, et le résultat est faux. La matrice $N = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ vérifie $N^2 = \begin{pmatrix} 1 & 2 \\ 0 & 1 \end{pmatrix} = I_2$. Sa seule valeur propre est $1$ ; si elle était diagonalisable, elle serait égale à $I_2$, ce qui n'est pas le cas.`,
+En caractéristique $2$, l'argument tombe quand $k$ est pair, et le résultat est faux. La matrice $N = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ vérifie $N^2 = \begin{pmatrix} 1 & 2 \\ 0 & 1 \end{pmatrix} = I_2$. Sa seule valeur propre est $1$ ; si elle était diagonalisable, elle serait égale à $I_2$, ce qui n'est pas le cas. Seule la diagonalisabilité est en défaut : les valeurs propres, racines de $X^k - 1$, restent des racines de l'unité.`,
         bareme: ['Question 1 : 0,5 point, dont la moitié pour les éléments géométriques', 'Question 2 : 1 point, dont 0,5 pour l’ordre exact', 'Question 3 : 0,5 point, contre-exemple compris'],
         conseils: r`Cet exercice doit rapporter tous ses points. Pour l'ordre de $M$, montrer que $M^{24} = I_2$ ne suffit pas : il faut aussi exclure les diviseurs stricts de $24$. À la question 1, invoquer le théorème spectral est correct, à condition de citer ses hypothèses : matrice symétrique et **réelle**. À la question 3, le mot « simples » est décisif, et c'est lui qui explique l'échec en caractéristique $2$.`
       },
@@ -102,7 +102,7 @@ $$\pi_1 = X^3 + X + 1, \qquad \pi_2 = X^3 + X^2 + 1.$$
 **6. b)** Soit $P \in \mathbb{F}_2[X]$ un polynôme de degré au plus $6$, divisible par $\pi_1$ et par $\pi_2$. Montrer que $P = 0$ ou $P = 1 + X + X^2 + X^3 + X^4 + X^5 + X^6$.`,
         corrige: r`**4.** Un polynôme de degré $3$ sur un corps est irréductible si et seulement s'il n'a pas de racine dans ce corps : une factorisation non triviale contient un facteur de degré $1$. Soit $P = X^3 + aX^2 + bX + c$ dans $\mathbb{F}_2[X]$ (le coefficient dominant, non nul, vaut $1$). On a $P(0) = c$ et $P(1) = 1 + a + b + c$. Donc $P$ est irréductible si et seulement si $c = 1$ et $a + b = 1$, ce qui laisse exactement deux polynômes :
 
-$$\pi_1 = X^3 + X + 1 \quad\text{et}\quad \pi_2 = X^3 + X^2 + 1.$$
+$$\pi_1 = X^3 + X + 1, \quad \pi_2 = X^3 + X^2 + 1.$$
 
 **5. a)** L'anneau $\mathbb{F}_2[X]$ est principal et $\pi_1$ y est irréductible, donc l'idéal $(\pi_1)$ est maximal et $K$ est un corps. Par division euclidienne, $(1, \alpha, \alpha^2)$ est une base du $\mathbb{F}_2$-espace vectoriel $K$, donc $|K| = 2^3 = 8$.
 
@@ -116,13 +116,13 @@ $$\alpha^{-1} = \alpha^6, \qquad \alpha^{-2} = \alpha^5, \qquad \alpha^{-4} = \a
 
 **6. a)** Tout $x \in K^\times$ vérifie $x^7 = 1$ d'après le théorème de Lagrange. Le polynôme unitaire $X^7 - 1$, de degré $7$, a donc pour racines les $7$ éléments de $K^\times = \{1, \alpha, \dots, \alpha^6\}$, toutes simples. D'après la question 5, en regroupant les facteurs dans $K[X]$ :
 
-$$X^7 - 1 = (X - 1)\prod_{j \in \{1, 2, 4\}}(X - \alpha^j)\prod_{j \in \{3, 5, 6\}}(X - \alpha^j) = (X-1)\,\pi_1\,\pi_2.$$
+$$\begin{aligned} X^7 - 1 &= (X - 1) \times \prod_{j \in \{1, 2, 4\}}(X - \alpha^j) \\ &\quad \times \prod_{j \in \{3, 5, 6\}}(X - \alpha^j) \\ &=(X-1)\,\pi_1\,\pi_2. \end{aligned}$$
 
 Les deux membres sont dans $\mathbb{F}_2[X]$ : l'égalité y est vraie.
 
 **6. b)** Les polynômes $\pi_1$ et $\pi_2$ sont irréductibles, unitaires et distincts, donc premiers entre eux. D'après le théorème de Gauss, $P$ est divisible par leur produit, qui est
 
-$$\pi_1\pi_2 = \frac{X^7 - 1}{X - 1} = 1 + X + X^2 + X^3 + X^4 + X^5 + X^6.$$
+$$\begin{aligned} \pi_1\pi_2 &= \frac{X^7 - 1}{X - 1} \\ &= 1 + X + X^2 + X^3 \\ &\quad + X^4 + X^5 + X^6. \end{aligned}$$
 
 Comme $\deg P \leqslant 6$, le quotient est une constante de $\mathbb{F}_2$, donc $0$ ou $1$. D'où le résultat.`,
         bareme: ['Question 4 : 0,5 point', 'Question 5 : 1 point, dont 0,5 pour la question c)', 'Question 6 : 0,5 point'],
@@ -134,7 +134,7 @@ Comme $\deg P \leqslant 6$, le quotient est une constante de $\mathbb{F}_2$, don
 
 Un code binaire est un sous-espace vectoriel de $\mathbb{F}_2^n$. À chaque code, on associe un polynôme qui compte ses éléments selon leur poids. Pour une classe de codes très symétriques, ce polynôme est invariant sous l'action d'un groupe fini de matrices. On détermine tous les polynômes invariants par ce groupe (**théorème de Gleason**, parties III et IV), puis on en tire l'existence et les propriétés d'un code remarquable de longueur $24$ (partie V).
 
-La partie II ne dépend que des questions 7 et 8, sauf la question 16. b), qui utilise le code des questions 11 et 12.
+La partie II n'utilise, de la partie I, que la question 7, sauf la question 16. b), qui porte sur le code des questions 11 et 12. La partie III utilise les parties I et II ainsi que l'exercice 1. La partie IV utilise la question 3, l'expression de $W_H$ (question 16) et la partie III. La partie V utilise la partie I, la question 18 et le théorème de Gleason.
 
 ### Notations du problème
 
@@ -170,7 +170,7 @@ Le code $C$ est dit **autodual** si $C = C^\perp$. Il est dit **doublement pair*
 
 **11.** On indexe les coordonnées de $\mathbb{F}_2^8$ par $0, 1, \dots, 7$. Pour $x = (x_0, \dots, x_7) \in \mathbb{F}_2^8$, on pose $P_x = \sum_{j=0}^6 x_jX^j \in \mathbb{F}_2[X]$. Avec les polynômes $\pi_1$ et $\pi_2$ de l'exercice 2, on définit
 
-$$H = \{x \in \mathbb{F}_2^8 : \pi_1 \text{ divise } P_x \text{ et } x_7 = x_0 + x_1 + \dots + x_6\},$$
+$$\begin{aligned} H = \big\{ & x \in \mathbb{F}_2^8 : \pi_1 \text{ divise } P_x \\ & \text{et } x_7 = x_0 + x_1 + \dots + x_6\big\}, \end{aligned}$$
 
 et on définit $H'$ de la même façon, en remplaçant $\pi_1$ par $\pi_2$.
 
@@ -193,7 +193,7 @@ $$\Phi : \mathbb{F}_2^n \to C^*, \qquad x \mapsto (c \mapsto x \cdot c).$$
 
 Son noyau est $C^\perp$. Montrons qu'elle est surjective. Soit $\ell \in C^*$. On prolonge $\ell$ en une forme linéaire $L$ sur $\mathbb{F}_2^n$, par exemple par $0$ sur un supplémentaire de $C$. En posant $x_j = L(e_j)$, où $(e_j)$ est la base canonique, on a $L(y) = x \cdot y$ pour tout $y$, donc $\Phi(x) = \ell$. Le théorème du rang donne
 
-$$n = \dim C^\perp + \dim C^* = \dim C^\perp + \dim C.$$
+$$\begin{aligned} n &= \dim C^\perp + \dim C^* \\ &= \dim C^\perp + \dim C. \end{aligned}$$
 
 Tout mot de $C$ est orthogonal à tous les mots de $C^\perp$, donc $C \subset (C^\perp)^\perp$. En appliquant deux fois la formule, $\dim(C^\perp)^\perp = n - \dim C^\perp = \dim C$. L'inclusion est donc une égalité.
 
@@ -238,7 +238,7 @@ Une base de ce sous-espace est $(\pi_1, X\pi_1, X^2\pi_1, X^3\pi_1)$. Chacun de 
 
 Le **polynôme énumérateur des poids** d'un code $C$ de longueur $n$ est le polynôme homogène de degré $n$
 
-$$W_C(X, Y) = \sum_{c \in C}X^{n - w(c)}Y^{w(c)} = \sum_{j=0}^n A_j\,X^{n-j}Y^j \in \mathbb{C}[X, Y],$$
+$$\begin{aligned} W_C(X, Y) &= \sum_{c \in C}X^{n - w(c)}Y^{w(c)} \\ &= \sum_{j=0}^n A_j\,X^{n-j}Y^j \in \mathbb{C}[X, Y], \end{aligned}$$
 
 où $A_j$ est le nombre de mots de $C$ de poids $j$.
 
@@ -263,7 +263,7 @@ $$W_{C^\perp}(X, Y) = \frac{1}{|C|}\,W_C(X + Y, X - Y).$$
 **16. b)** Écrire $W_H$, où $H$ est le code de la question 11, et vérifier par un calcul direct que $W_H(X+Y, X-Y) = 16\,W_H(X, Y)$.`,
         corrige: r`**13.** Si $u \in C^\perp$, tous les termes valent $1$ et la somme vaut $|C|$. Sinon, il existe $c_0 \in C$ tel que $u \cdot c_0 = 1$. L'application $c \mapsto c + c_0$ est une bijection de $C$ sur $C$. En notant $S$ la somme,
 
-$$S = \sum_{c \in C}(-1)^{u \cdot (c + c_0)} = (-1)^{u \cdot c_0}\sum_{c \in C}(-1)^{u \cdot c} = -S,$$
+$$\begin{aligned} S &= \sum_{c \in C}(-1)^{u \cdot (c + c_0)} \\ &= (-1)^{u \cdot c_0}\sum_{c \in C}(-1)^{u \cdot c} \\ &= -S, \end{aligned}$$
 
 donc $S = 0$.
 
@@ -271,7 +271,7 @@ donc $S = 0$.
 
 $$\begin{aligned} \sum_{u \in C}\widehat F(u) &= \sum_{u \in C}\sum_{v \in \mathbb{F}_2^n}(-1)^{u \cdot v}F(v) \\ &= \sum_{v \in \mathbb{F}_2^n}\Big(\sum_{u \in C}(-1)^{v \cdot u}\Big)F(v) \\ &= |C|\sum_{v \in C^\perp}F(v). \end{aligned}$$
 
-**15. a)** Pour $a \in \mathbb{F}_2$, posons $f(0) = X$ et $f(1) = Y$. Alors $F(v) = \prod_{j=1}^n f(v_j)$. En développant un produit de $n$ sommes,
+**15. a)** Posons $f(0) = X$ et $f(1) = Y$. Alors $F(v) = \prod_{j=1}^n f(v_j)$. En développant un produit de $n$ sommes,
 
 $$\begin{aligned} \widehat F(u) &= \sum_{(v_1, \dots, v_n) \in \mathbb{F}_2^n}\ \prod_{j=1}^n(-1)^{u_jv_j}f(v_j) \\ &= \prod_{j=1}^n\ \sum_{a \in \mathbb{F}_2}(-1)^{u_ja}f(a). \end{aligned}$$
 
@@ -279,21 +279,21 @@ Le facteur d'indice $j$ vaut $X + Y$ si $u_j = 0$, et $X - Y$ si $u_j = 1$. Le p
 
 **15. b)** On applique la question 14 à cette fonction $F$, avec $V = \mathbb{C}[X, Y]$. Le membre de gauche est $W_{C^\perp}(X, Y)$. Le membre de droite est
 
-$$\frac{1}{|C|}\sum_{u \in C}(X + Y)^{n - w(u)}(X - Y)^{w(u)} = \frac{1}{|C|}W_C(X+Y, X-Y).$$
+$$\begin{aligned} & \frac{1}{|C|}\sum_{u \in C}(X + Y)^{n - w(u)}(X - Y)^{w(u)} \\ &= \frac{1}{|C|}W_C(X+Y, X-Y). \end{aligned}$$
 
 **16. a)** Un mot $x$ est orthogonal à $\mathbf{1}_n$ si et seulement si $\sum x_j = 0$ : $C^\perp$ est l'ensemble des mots de poids pair. Il a donc $\binom nj$ mots de poids $j$ si $j$ est pair, et aucun sinon.
 
 Par ailleurs $W_C = X^n + Y^n$, et l'identité de MacWilliams donne
 
-$$W_{C^\perp} = \frac12\big((X+Y)^n + (X-Y)^n\big) = \sum_{j=0}^n\binom nj\frac{1 + (-1)^j}{2}X^{n-j}Y^j.$$
+$$\begin{aligned} W_{C^\perp} &= \frac12\big((X+Y)^n + (X-Y)^n\big) \\ &= \sum_{j=0}^n\binom nj\frac{1 + (-1)^j}{2}X^{n-j}Y^j. \end{aligned}$$
 
 Le coefficient vaut $\binom nj$ si $j$ est pair et $0$ sinon : c'est bien le même résultat.
 
 **16. b)** D'après la question 12, $W_H = X^8 + 14X^4Y^4 + Y^8$. Calculons séparément :
 
-$$(X+Y)^8 + (X-Y)^8 = 2X^8 + 56X^6Y^2 + 140X^4Y^4 + 56X^2Y^6 + 2Y^8,$$
+$$\begin{aligned} & (X+Y)^8 + (X-Y)^8 \\ &= 2X^8 + 56X^6Y^2 + 140X^4Y^4 \\ &\quad + 56X^2Y^6 + 2Y^8, \end{aligned}$$
 
-$$\begin{aligned} 14(X+Y)^4(X-Y)^4 &= 14(X^2 - Y^2)^4 \\ &= 14X^8 - 56X^6Y^2 + 84X^4Y^4 - 56X^2Y^6 + 14Y^8. \end{aligned}$$
+$$\begin{aligned} & 14(X+Y)^4(X-Y)^4 = 14(X^2 - Y^2)^4 \\ &= 14X^8 - 56X^6Y^2 + 84X^4Y^4 \\ &\quad - 56X^2Y^6 + 14Y^8. \end{aligned}$$
 
 La somme est $16X^8 + 224X^4Y^4 + 16Y^8 = 16\,W_H(X, Y)$. C'est l'identité de MacWilliams pour $H = H^\perp$, avec $|H| = 16$.`,
         bareme: ['Question 13 : 0,5 point', 'Question 14 : 0,5 point', 'Question 15 : 1 point, dont 0,5 pour la factorisation de la somme', 'Question 16 : 0,5 point'],
@@ -334,7 +334,7 @@ $$\begin{aligned} \text{(i)}\quad & \zeta^k\begin{pmatrix} 1 & 0 \\ 0 & i^m \end
 **19. d)** En déduire que $G = \Gamma$. Le groupe $G$ a donc $192$ éléments.`,
         corrige: r`**17. a)** Écrivons $M = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$ et $N = \begin{pmatrix} a' & b' \\ c' & d' \end{pmatrix}$. On obtient $(P^M)^N$ en remplaçant, dans $P(aX + bY, cX + dY)$, $X$ par $a'X + b'Y$ et $Y$ par $c'X + d'Y$. La première variable de $P$ devient
 
-$$a(a'X + b'Y) + b(c'X + d'Y) = (aa' + bc')X + (ab' + bd')Y,$$
+$$\begin{aligned}  &a(a'X + b'Y) + b(c'X + d'Y) \\ &= (aa' + bc')X + (ab' + bd')Y, \end{aligned}$$
 
 et la seconde $(ca' + dc')X + (cb' + dd')Y$. Les coefficients sont ceux de $MN$, donc $(P^M)^N = P^{MN}$.
 
@@ -350,11 +350,11 @@ L'ensemble des matrices laissant $W_C$ invariant est un sous-groupe qui contient
 
 **18. a)** On a $w((x \mid y)) = w(x) + w(y)$, somme de deux multiples de $4$ : le code $C_1 \oplus C_2$ est doublement pair. Il est isomorphe à $C_1 \times C_2$, donc sa dimension est $\frac{n_1}{2} + \frac{n_2}{2}$, la moitié de sa longueur. D'après la question 10. c), il est autodual. Enfin
 
-$$\begin{aligned} W_{C_1 \oplus C_2} &= \sum_{x \in C_1}\sum_{y \in C_2}X^{n_1 - w(x)}Y^{w(x)}\,X^{n_2 - w(y)}Y^{w(y)} \\ &= W_{C_1}W_{C_2}. \end{aligned}$$
+$$\begin{aligned} & W_{C_1 \oplus C_2} \\ &= \sum_{x \in C_1}\sum_{y \in C_2}X^{n_1 - w(x)}Y^{w(x)}\,X^{n_2 - w(y)}Y^{w(y)} \\ &= W_{C_1}W_{C_2}. \end{aligned}$$
 
 **18. b)** *Condition nécessaire.* Soit $C$ un tel code, de longueur $n$. D'après la question 2, $\zeta I_2 = (AD)^3 \in G$. La question 17 donne $W_C^{\zeta I_2} = W_C$. Or $W_C$ est homogène de degré $n$, donc
 
-$$W_C^{\zeta I_2}(X, Y) = W_C(\zeta X, \zeta Y) = \zeta^nW_C(X, Y).$$
+$$\begin{aligned} W_C^{\zeta I_2}(X, Y) &= W_C(\zeta X, \zeta Y) \\ &= \zeta^nW_C(X, Y). \end{aligned}$$
 
 Comme $W_C \neq 0$ (le coefficient de $X^n$ vaut $1$), on obtient $\zeta^n = 1$. L'élément $\zeta$ est d'ordre $8$, donc $8$ divise $n$.
 
@@ -362,11 +362,11 @@ Comme $W_C \neq 0$ (le coefficient de $X^n$ vaut $1$), on obtient $\zeta^n = 1$.
 
 **19. a)** Les trois formes sont disjointes : une matrice (i) a ses coefficients non diagonaux nuls, une matrice (ii) ses coefficients diagonaux nuls, une matrice (iii) n'a aucun coefficient nul. Dans la forme (i), le coefficient $(1, 1)$ est $\zeta^k$ : il détermine $k \in \{0, \dots, 7\}$, puis le coefficient $(2, 2)$ détermine $i^m$, donc $m$. De même pour la forme (ii), avec les coefficients $(1, 2)$ et $(2, 1)$. Dans la forme (iii), le coefficient $(1, 1)$ détermine $k$, puis les coefficients $(1, 2)$ et $(2, 1)$ déterminent $b$ et $a$. Le nombre d'éléments est donc
 
-$$8 \times 4 + 8 \times 4 + 8 \times 4 \times 4 = 32 + 32 + 128 = 192.$$
+$$\begin{aligned}  &8 \times 4 + 8 \times 4 + 8 \times 4 \times 4 \\ &= 32 + 32 + 128 = 192. \end{aligned}$$
 
 **19. b)** Comme $D^2 = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$,
 
-$$AD^2A = \frac12\begin{pmatrix} 1 & -1 \\ 1 & 1 \end{pmatrix}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix} = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}.$$
+$$\begin{aligned} AD^2A &= \frac12\begin{pmatrix} 1 & -1 \\ 1 & 1 \end{pmatrix}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix} \\ &= \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}. \end{aligned}$$
 
 Notons $S$ cette matrice, qui appartient à $G$. On sait aussi que $\zeta I_2 = (AD)^3 \in G$, donc $\zeta^kI_2 \in G$. Les matrices de $\Gamma$ s'écrivent alors :
 
@@ -386,11 +386,11 @@ $$A\begin{pmatrix} 1 & 0 \\ 0 & i^m \end{pmatrix} = \frac{1}{\sqrt2}\begin{pmatr
 
 de la forme (iii) avec $a = 0$ et $b = m$. Pour la forme (ii),
 
-$$A\begin{pmatrix} 0 & 1 \\ i^m & 0 \end{pmatrix} = \frac{1}{\sqrt2}\begin{pmatrix} i^m & 1 \\ -i^m & 1 \end{pmatrix} = \frac{\zeta^{2m}}{\sqrt2}\begin{pmatrix} 1 & i^{-m} \\ i^2 & -i^{2-m} \end{pmatrix},$$
+$$\begin{aligned} A\begin{pmatrix} 0 & 1 \\ i^m & 0 \end{pmatrix} &= \frac{1}{\sqrt2}\begin{pmatrix} i^m & 1 \\ -i^m & 1 \end{pmatrix} \\ &= \frac{\zeta^{2m}}{\sqrt2}\begin{pmatrix} 1 & i^{-m} \\ i^2 & -i^{2-m} \end{pmatrix}, \end{aligned}$$
 
 de la forme (iii) avec $a = 2$ et $b = -m$. Pour la forme (iii),
 
-$$A \cdot \frac{1}{\sqrt2}\begin{pmatrix} 1 & i^b \\ i^a & -i^{a+b} \end{pmatrix} = \frac12\begin{pmatrix} 1 + i^a & i^b(1 - i^a) \\ 1 - i^a & i^b(1 + i^a) \end{pmatrix}.$$
+$$\begin{aligned}  &A \cdot \frac{1}{\sqrt2}\begin{pmatrix} 1 & i^b \\ i^a & -i^{a+b} \end{pmatrix} \\ &= \frac12\begin{pmatrix} 1 + i^a & i^b(1 - i^a) \\ 1 - i^a & i^b(1 + i^a) \end{pmatrix}. \end{aligned}$$
 
 On distingue selon $a$ :
 
@@ -458,7 +458,7 @@ Montrer de plus que $c_0 = 1$ et que tous les $c_b$ sont des entiers relatifs.`,
 
 *Son image est contenue dans $R_d^G$.* Soit $P \in R_d$ et $N \in G$. D'après la question 17,
 
-$$p_d(P)^N = \frac{1}{192}\sum_{M \in G}(P^M)^N = \frac{1}{192}\sum_{M \in G}P^{MN} = p_d(P),$$
+$$\begin{aligned} p_d(P)^N &= \frac{1}{192}\sum_{M \in G}(P^M)^N \\ &= \frac{1}{192}\sum_{M \in G}P^{MN} = p_d(P), \end{aligned}$$
 
 car $M \mapsto MN$ est une bijection de $G$ sur $G$.
 
@@ -480,21 +480,23 @@ Dans cette base, $\rho_d(M)$ est diagonale, et sa trace est la somme annoncée. 
 
 **22. b)** D'après la question 19, toute matrice de $G$ s'écrit de façon unique $\zeta^kM$ avec $k \in \{0, \dots, 7\}$ et $M \in \Gamma_0$. Pour $P \in R_{8m}$, on a $P^{\zeta^kM} = (P^{\zeta^kI_2})^M = \zeta^{8mk}P^M = P^M$. Donc $\rho_{8m}(\zeta^kM) = \rho_{8m}(M)$. En regroupant les $192$ termes de la question 20 par paquets de $8$,
 
-$$\dim R_{8m}^G = \frac{8}{192}\sum_{M \in \Gamma_0}\operatorname{tr}\rho_{8m}(M) = \frac{1}{24}\sum_{M \in \Gamma_0}\operatorname{tr}\rho_{8m}(M).$$
+$$\begin{aligned} \dim R_{8m}^G &= \frac{8}{192}\sum_{M \in \Gamma_0}\operatorname{tr}\rho_{8m}(M) \\ &= \frac{1}{24}\sum_{M \in \Gamma_0}\operatorname{tr}\rho_{8m}(M). \end{aligned}$$
 
 **23. a)** Posons $q = \mu/\lambda$. On a $q \neq 1$ et $q^8 = 1$. La question 21 donne
 
-$$\operatorname{tr}\rho_{8m}(M) = \lambda^{8m}\sum_{j=0}^{8m}q^j = 1 \times \frac{q^{8m+1} - 1}{q - 1} = \frac{q - 1}{q - 1} = 1.$$
+$$\begin{aligned} \operatorname{tr}\rho_{8m}(M) &= \lambda^{8m}\sum_{j=0}^{8m}q^j \\ &= 1 \times \frac{q^{8m+1} - 1}{q - 1} = \frac{q - 1}{q - 1} = 1. \end{aligned}$$
 
 **23. b)** Avec $q = \mu/\lambda = e^{-2i\pi/3} \neq 1$ et $\omega^{8m} = 1$,
 
-$$\begin{aligned} \operatorname{tr}\rho_{8m}(M) &= e^{8im\pi/3}\,\frac{1 - e^{-2i(8m+1)\pi/3}}{1 - e^{-2i\pi/3}} \\ &= e^{8im\pi/3}\,\frac{e^{-i(8m+1)\pi/3}}{e^{-i\pi/3}}\,\frac{\sin\big((8m+1)\frac\pi3\big)}{\sin\frac\pi3} \\ &= \varepsilon_m. \end{aligned}$$
+$$\begin{aligned} & \operatorname{tr}\rho_{8m}(M) \\ &= e^{8im\pi/3}\,\frac{1 - e^{-2i(8m+1)\pi/3}}{1 - e^{-2i\pi/3}} \\ &= e^{8im\pi/3}\,\frac{e^{-i(8m+1)\pi/3}}{e^{-i\pi/3}}\,\frac{\sin\big((8m+1)\frac\pi3\big)}{\sin\frac\pi3} \\ &= \varepsilon_m. \end{aligned}$$
 
 Si l'on augmente $m$ de $3$, l'angle $(8m+1)\frac\pi3$ augmente de $8\pi$ : $\varepsilon_m$ ne dépend que de $m$ modulo $3$. Enfin $\varepsilon_0 = 1$, $\varepsilon_1 = \dfrac{\sin 3\pi}{\sin(\pi/3)} = 0$ et $\varepsilon_2 = \dfrac{\sin(17\pi/3)}{\sin(\pi/3)} = \dfrac{\sin(-\pi/3)}{\sin(\pi/3)} = -1$.
 
-**23. c)** *Forme (i).* Les valeurs propres sont $1$ et $i^m$. Pour $m = 0$, c'est l'identité. Pour $m \in \{1, 2, 3\}$, elles sont distinctes et de puissance huitième égale à $1$ : trois matrices du cas a).
+**23. c)** Dans les formes (i) et (ii), notons $h \in \{0, 1, 2, 3\}$ l'exposant de $i$, appelé $m$ à la question 19, car $m$ désigne ici un autre entier.
 
-*Forme (ii).* La trace est nulle et le déterminant est $-i^m$ : les valeurs propres sont $s$ et $-s$, avec $s^2 = i^m$. Elles sont distinctes, et $s^8 = (i^m)^4 = 1$ : quatre matrices du cas a).
+*Forme (i).* Les valeurs propres sont $1$ et $i^h$. Pour $h = 0$, c'est l'identité. Pour $h \in \{1, 2, 3\}$, elles sont distinctes et de puissance huitième égale à $1$ : trois matrices du cas a).
+
+*Forme (ii).* La trace est nulle et le déterminant est $-i^h$ : les valeurs propres sont $s$ et $-s$, avec $s^2 = i^h$. Elles sont distinctes, et $s^8 = (i^h)^4 = 1$ : quatre matrices du cas a).
 
 *Forme (iii).* Posons $c = a + b$. La trace vaut $\dfrac{1 - i^c}{\sqrt2}$ et le déterminant $\dfrac12(-i^c - i^c) = -i^c$. Pour chaque classe de $c$ modulo $4$, il y a quatre couples $(a, b)$.
 
@@ -509,7 +511,7 @@ Dans chaque ligne, la somme et le produit des valeurs propres proposées sont bi
 
 **23. d)** Pour l'identité, $\operatorname{tr}\rho_{8m}(I_2) = \dim R_{8m} = 8m + 1$. Donc
 
-$$\dim R_{8m}^G = \frac{(8m + 1) + 15 + 8\varepsilon_m}{24} = \frac{m + 2 + \varepsilon_m}{3}.$$
+$$\begin{aligned} \dim R_{8m}^G &= \frac{(8m + 1) + 15 + 8\varepsilon_m}{24} \\ &= \frac{m + 2 + \varepsilon_m}{3}. \end{aligned}$$
 
 - Si $m = 3q$ : $\dfrac{3q + 3}{3} = q + 1$.
 - Si $m = 3q + 1$ : $\dfrac{3q + 3 + 0}{3} = q + 1$.
@@ -531,7 +533,9 @@ Le produit donne $\psi^A = \frac12(X^2 - Y^2) \times 2XY \times (X^2 + Y^2) = \p
 
 *Liberté.* Le polynôme $\theta$ contient le terme $X^8$, et $\varphi = X^{20}Y^4 + {}$ des termes de degré strictement supérieur à $4$ en $Y$. Donc
 
-$$\theta^{m-3b}\varphi^b = X^{8m-4b}Y^{4b} + (\text{termes de degré en } Y \text{ strictement supérieur à } 4b).$$
+$$\theta^{m-3b}\varphi^b = X^{8m-4b}Y^{4b} + E_b,$$
+
+où $E_b$ ne contient que des termes de degré en $Y$ strictement supérieur à $4b$.
 
 Les plus petits exposants de $Y$ sont deux à deux distincts quand $b$ varie. Dans une combinaison linéaire nulle à coefficients non tous nuls, le plus petit $b$ dont le coefficient est non nul fournirait un terme en $X^{8m-4b}Y^{4b}$ que rien ne compense : la famille est libre.
 
@@ -571,7 +575,7 @@ En particulier, les $\left\lfloor\frac m3\right\rfloor$ nombres $A_4, A_8, \dots
 
 **28.** *Un code sans mot de poids $4$.* On reprend les codes $H$ et $H'$ de la question 11, et on pose
 
-$$\mathcal{G} = \{(a + x \mid b + x \mid a + b + x) : a \in H,\ b \in H,\ x \in H'\} \subset \mathbb{F}_2^{24}.$$
+$$\begin{aligned} \mathcal{G} = \big\{ & (a + x \mid b + x \mid a + b + x) : \\ & a \in H,\ b \in H,\ x \in H'\big\} \subset \mathbb{F}_2^{24}. \end{aligned}$$
 
 **28. a)** Montrer que $\mathcal{G}$ est un code de dimension $12$, autodual et doublement pair. *On pourra utiliser les mots $(a \mid 0 \mid a)$, $(0 \mid b \mid b)$ et $(x \mid x \mid x)$.*
 
@@ -584,7 +588,7 @@ $$\mathcal{G} = \{(a + x \mid b + x \mid a + b + x) : a \in H,\ b \in H,\ x \in 
 **30.** Soit $\mathcal{G}'$ l'ensemble des mots de longueur $23$ obtenus en supprimant la dernière coordonnée des mots de $\mathcal{G}$. Montrer que, pour tout $y \in \mathbb{F}_2^{23}$, il existe un unique mot $c \in \mathcal{G}'$ tel que $w(y - c) \leqslant 3$.`,
         corrige: r`**26. a)** Ici $m = 2$ et $\left\lfloor\frac23\right\rfloor = 0$ : le théorème de Gleason donne $W_C = \theta^2$. Or
 
-$$\begin{aligned} \theta^2 &= (X^8 + 14X^4Y^4 + Y^8)^2 \\ &= X^{16} + 28X^{12}Y^4 + 198X^8Y^8 + 28X^4Y^{12} + Y^{16}. \end{aligned}$$
+$$\begin{aligned} \theta^2 &= (X^8 + 14X^4Y^4 + Y^8)^2 \\ &= X^{16} + 28X^{12}Y^4 + 198X^8Y^8 \\ &\quad + 28X^4Y^{12} + Y^{16}. \end{aligned}$$
 
 Le code a donc $28$ mots de poids $4$ et $196 + 2 = 198$ mots de poids $8$. (Contrôle : $1 + 28 + 198 + 28 + 1 = 256 = 2^8$.)
 
@@ -605,11 +609,11 @@ Les deux codes ne sont pas équivalents.
 
 **27. b)** Posons $x = X^4$ et $y = Y^4$, pour alléger. Alors
 
-$$\begin{aligned} \theta^3 &= (x^2 + 14xy + y^2)^3 \\ &= x^6 + 42x^5y + 591x^4y^2 + 2828x^3y^3 + 591x^2y^4 + 42xy^5 + y^6. \end{aligned}$$
+$$\begin{aligned} \theta^3 &= (x^2 + 14xy + y^2)^3 \\ &= x^6 + 42x^5y + 591x^4y^2 \\ &\quad + 2828x^3y^3 + 591x^2y^4 \\ &\quad + 42xy^5 + y^6. \end{aligned}$$
 
 En effet, le coefficient de $x^4y^2$ est $3 \times 14^2 + 3 = 591$, et celui de $x^3y^3$ est $14^3 + 6 \times 14 = 2828$. De plus
 
-$$\begin{aligned} \varphi &= xy(x - y)^4 \\ &= x^5y - 4x^4y^2 + 6x^3y^3 - 4x^2y^4 + xy^5. \end{aligned}$$
+$$\begin{aligned} \varphi &= xy(x - y)^4 \\ &= x^5y - 4x^4y^2 + 6x^3y^3 \\ &\quad - 4x^2y^4 + xy^5. \end{aligned}$$
 
 Si $A_4 = 0$, alors $W_C = \theta^3 - 42\varphi$, d'où
 
@@ -651,7 +655,7 @@ $$759 \times 56 = 42\,504$$
 
 parties à $5$ éléments. Or le nombre total de parties à $5$ éléments de $\{1, \dots, 24\}$ est
 
-$$\binom{24}{5} = \frac{24 \times 23 \times 22 \times 21 \times 20}{120} = 42\,504.$$
+$$\begin{aligned} \binom{24}{5} &= \frac{24 \times 23 \times 22 \times 21 \times 20}{120} \\ &= 42\,504. \end{aligned}$$
 
 Elles sont donc toutes atteintes.
 
@@ -659,16 +663,16 @@ Elles sont donc toutes atteintes.
 
 Pour $c \in \mathbb{F}_2^{23}$, notons $B(c)$ l'ensemble des $y \in \mathbb{F}_2^{23}$ tels que $w(y - c) \leqslant 3$. Son cardinal est
 
-$$\binom{23}{0} + \binom{23}{1} + \binom{23}{2} + \binom{23}{3} = 1 + 23 + 253 + 1771 = 2048 = 2^{11}.$$
+$$\begin{aligned} & \binom{23}{0} + \binom{23}{1} + \binom{23}{2} + \binom{23}{3} \\ &= 1 + 23 + 253 + 1771 = 2048 = 2^{11}. \end{aligned}$$
 
 *Unicité.* Si $y \in B(c) \cap B(c')$ avec $c, c' \in \mathcal{G}'$, alors, d'après la question 7, $w(c - c') \leqslant w(y - c) + w(y - c') \leqslant 6 < 7$, donc $c = c'$. Les ensembles $B(c)$, pour $c \in \mathcal{G}'$, sont ainsi deux à deux disjoints.
 
 *Existence.* Leur réunion a $2^{12} \times 2^{11} = 2^{23}$ éléments : c'est $\mathbb{F}_2^{23}$ tout entier.
 
 :::remarque Ce que démontre ce problème
-Les polynômes énumérateurs des codes autoduaux et doublement pairs sont des polynômes en $\theta$ et $\varphi$ (**théorème de Gleason**). En longueur $24$, cette contrainte algébrique suffit à compter les mots d'un code avant même de le construire. Le code $\mathcal{G}$ est le **code de Golay étendu**. Les questions 29 et 30 disent que ses octades forment un système de Steiner $S(5, 8, 24)$, et que le code raccourci $\mathcal{G}'$ corrige trois erreurs sans gaspiller un seul mot : c'est un **code parfait**.
+Les polynômes énumérateurs des codes autoduaux et doublement pairs sont des polynômes en $\theta$ et $\varphi$ (**théorème de Gleason**). En longueur $24$, cette contrainte algébrique suffit à compter les mots d'un code avant même de le construire. Le code $\mathcal{G}$ est le **code de Golay étendu**. Les questions 29 et 30 disent que ses octades forment un système de Steiner $S(5, 8, 24)$, et que le code poinçonné $\mathcal{G}'$ (une coordonnée supprimée) corrige trois erreurs sans gaspiller un seul mot : c'est un **code parfait**.
 :::`,
-        bareme: ['Question 26 : 1 point, dont 0,5 pour la non-équivalence', 'Question 27 : 0,5 point', 'Question 28 : 0,5 point', 'Question 29 : 0,5 point', 'Question 30 : 0,5 point'],
+        bareme: ['Question 26 : 0,5 point, dont la moitié pour la non-équivalence', 'Question 27 : 0,5 point', 'Question 28 : 1 point, dont 0,5 pour la question c)', 'Question 29 : 0,5 point', 'Question 30 : 0,5 point'],
         conseils: r`Cette partie récompense les candidats qui ont lu tout le sujet : les questions 26 à 30 se traitent en admettant le théorème de Gleason. Les questions 29 et 30 ont la même structure, « au plus un, puis on compte, donc exactement un » : annoncer ce plan avant de calculer. À la question 26. c), pour montrer que deux objets ne sont pas équivalents, il faut un **invariant** ; comparer deux bases ne prouve rien. Contrôler les totaux, $256$ et $4096$, prend dix secondes et évite les fautes de calcul.`
       }
     ]
@@ -687,11 +691,11 @@ Les polynômes énumérateurs des codes autoduaux et doublement pairs sont des p
     titreTag: 'Agrégation externe : sujet corrigé, analyse et probabilités',
     description: 'Sujet original d’analyse et probabilités pour l’agrégation externe : fonctions caractéristiques, holomorphie, théorème de Cramér. Corrigé, barème.',
     intro: r`Deux exercices, puis un problème en cinq parties : si une somme de deux variables aléatoires indépendantes suit une loi normale, les deux variables suivent-elles une loi normale ? La réponse passe par les fonctions entières, les fonctions caractéristiques et le théorème d'Ascoli.`,
-    chapitres: ['agreg-12', 'agreg-13', 'agreg-16', 'agreg-17', 'agreg-18', 'agreg-19', 'agreg-20', 'agreg-21', 'agreg-26'],
+    chapitres: ['agreg-06', 'agreg-08', 'agreg-12', 'agreg-13', 'agreg-14', 'agreg-16', 'agreg-17', 'agreg-18', 'agreg-19', 'agreg-20', 'agreg-21', 'agreg-26'],
     parties: [
       {
         titre: 'Exercice 1 : la loi uniforme se décompose', points: 2, duree: '35 min', chapitres: ['agreg-20', 'agreg-21'],
-        enonce: r`Le sujet comprend deux exercices et un problème. Les questions sont numérotées de 1 à 30, sans interruption. L'exercice 2 sert dans les parties III et IV du problème ; l'exercice 1 est indépendant du reste. Tout résultat de l'énoncé peut être admis pour traiter la suite, à condition de citer le numéro de la question.
+        enonce: r`Le sujet comprend deux exercices et un problème. Les questions sont numérotées de 1 à 30, sans interruption. L'exercice 2 sert dans les parties III et IV du problème ; l'exercice 1 n'est utilisé qu'à la question 25. c). Tout résultat de l'énoncé peut être admis pour traiter la suite, à condition de citer le numéro de la question.
 
 ### Conventions, valables dans tout le sujet
 
@@ -719,7 +723,7 @@ $$2^n\sin\Big(\frac{t}{2^n}\Big)\,\varphi_{S_n}(t) = \sin t.$$
 **3.** On pose $S' = \displaystyle\sum_{j=1}^{+\infty}\frac{\varepsilon_{2j}}{4^j}$ et $S'' = \displaystyle\sum_{j=1}^{+\infty}\frac{\varepsilon_{2j-1}}{2^{2j-1}}$. Montrer que $S'$ et $S''$ sont indépendantes, que $|S'| \geqslant \frac16$, et qu'aucune des deux ne suit une loi uniforme sur un intervalle. Conclure : la loi uniforme sur $[-1 ; 1]$ est la loi d'une somme de deux variables indépendantes dont aucune ne suit une loi uniforme sur un intervalle.`,
         corrige: r`**1.** On a $\varphi_U(0) = 1$. Pour $t \neq 0$, le théorème de transfert donne
 
-$$\varphi_U(t) = \frac12\int_{-1}^1e^{itx}\,dx = \frac{e^{it} - e^{-it}}{2it} = \frac{\sin t}{t}.$$
+$$\begin{aligned} \varphi_U(t) &= \frac12\int_{-1}^1e^{itx}\,dx = \frac{e^{it} - e^{-it}}{2it} \\ &= \frac{\sin t}{t}. \end{aligned}$$
 
 **2. a)** Pour tout $\omega$, $\left|\dfrac{\varepsilon_k(\omega)}{2^k}\right| = \dfrac{1}{2^k}$, terme général d'une série convergente. La série $\sum\frac{\varepsilon_k(\omega)}{2^k}$ converge donc absolument. Sa somme $S$ est mesurable, comme limite simple de variables aléatoires.
 
@@ -727,7 +731,7 @@ $$\varphi_U(t) = \frac12\int_{-1}^1e^{itx}\,dx = \frac{e^{it} - e^{-it}}{2it} = 
 
 Montrons la formule par récurrence sur $n$. Pour $n = 1$, $2\sin\frac t2\cos\frac t2 = \sin t$. Supposons-la vraie au rang $n$. Comme $2\sin\frac{t}{2^{n+1}}\cos\frac{t}{2^{n+1}} = \sin\frac{t}{2^n}$,
 
-$$\begin{aligned} 2^{n+1}\sin\Big(\frac{t}{2^{n+1}}\Big)\varphi_{S_{n+1}}(t) &= 2^{n+1}\sin\Big(\frac{t}{2^{n+1}}\Big)\cos\Big(\frac{t}{2^{n+1}}\Big)\varphi_{S_n}(t) \\ &= 2^n\sin\Big(\frac{t}{2^n}\Big)\varphi_{S_n}(t) = \sin t. \end{aligned}$$
+$$\begin{aligned} & 2^{n+1}\sin\Big(\frac{t}{2^{n+1}}\Big)\varphi_{S_{n+1}}(t) \\ &= 2^{n+1}\sin\Big(\frac{t}{2^{n+1}}\Big)\cos\Big(\frac{t}{2^{n+1}}\Big)\varphi_{S_n}(t) \\ &= 2^n\sin\Big(\frac{t}{2^n}\Big)\varphi_{S_n}(t) = \sin t. \end{aligned}$$
 
 **2. c)** Soit $t \neq 0$. Quand $n \to +\infty$, $2^n\sin\frac{t}{2^n} \to t \neq 0$. Pour $n$ assez grand, on peut donc diviser, et $\varphi_{S_n}(t) \to \frac{\sin t}{t}$. Par ailleurs $S_n \to S$ en tout point et $|e^{itS_n}| = 1$ : le théorème de convergence dominée donne $\varphi_{S_n}(t) \to \varphi_S(t)$. Donc $\varphi_S(t) = \frac{\sin t}{t} = \varphi_U(t)$ pour $t \neq 0$, et aussi pour $t = 0$. La fonction caractéristique caractérise la loi : $S$ suit la loi uniforme sur $[-1 ; 1]$.
 
@@ -735,7 +739,7 @@ $$\begin{aligned} 2^{n+1}\sin\Big(\frac{t}{2^{n+1}}\Big)\varphi_{S_{n+1}}(t) &= 
 
 L'inégalité triangulaire donne
 
-$$|S'| \geqslant \frac14 - \sum_{j=2}^{+\infty}\frac{1}{4^j} = \frac14 - \frac{1/16}{1 - 1/4} = \frac14 - \frac{1}{12} = \frac16.$$
+$$\begin{aligned} |S'| &\geqslant \frac14 - \sum_{j=2}^{+\infty}\frac{1}{4^j} \\ &= \frac14 - \frac{1/16}{1 - 1/4} = \frac14 - \frac{1}{12} = \frac16. \end{aligned}$$
 
 Supposons que $S'$ suive la loi uniforme sur un intervalle d'extrémités $a < b$. Les suites $(\varepsilon_k)$ et $(-\varepsilon_k)$ ont la même loi, donc $S'$ et $-S'$ aussi ; comme $S'$ est bornée, $\mathbb{E}(S') = 0$, d'où $a = -b$. Alors $\mathbb{P}\big(|S'| < \frac16\big) = \min\big(1, \frac{1}{6b}\big) > 0$, ce qui contredit $|S'| \geqslant \frac16$.
 
@@ -768,7 +772,7 @@ et que $2\operatorname{Re}a_0 = \dfrac1\pi\displaystyle\int_0^{2\pi}u(re^{i\thet
 **7. b)** Montrer, par un exemple non polynomial, que la conclusion est fausse si l'on ne suppose pas que $F$ ne s'annule pas.`,
         corrige: r`**4. a)** Fixons $r > 0$. La série entière converge normalement sur le cercle $|z| = r$, car son rayon de convergence est infini. On peut donc intégrer terme à terme
 
-$$2u(re^{i\theta}) = h(re^{i\theta}) + \overline{h(re^{i\theta})} = \sum_{k \geqslant 0}a_kr^ke^{ik\theta} + \sum_{k \geqslant 0}\overline{a_k}r^ke^{-ik\theta},$$
+$$\begin{aligned} 2u(re^{i\theta}) &= h(re^{i\theta}) + \overline{h(re^{i\theta})} \\ &= \sum_{k \geqslant 0}a_kr^ke^{ik\theta} + \sum_{k \geqslant 0}\overline{a_k}r^ke^{-ik\theta}, \end{aligned}$$
 
 après multiplication par $e^{-in\theta}$. Comme $\int_0^{2\pi}e^{ij\theta}\,d\theta$ vaut $2\pi$ si $j = 0$ et $0$ si $j \in \mathbb{Z}^*$ :
 
@@ -779,7 +783,7 @@ Ce sont les deux formules demandées.
 
 **4. b)** Pour $n \geqslant 1$, la première formule donne $|a_n|r^n \leqslant \frac1\pi\int_0^{2\pi}|u(re^{i\theta})|\,d\theta$. En ajoutant la seconde,
 
-$$\begin{aligned} |a_n|r^n + 2\operatorname{Re}a_0 &\leqslant \frac1\pi\int_0^{2\pi}\big(|u| + u\big)(re^{i\theta})\,d\theta \\ &= \frac2\pi\int_0^{2\pi}\max\big(u(re^{i\theta}), 0\big)\,d\theta \\ &\leqslant \frac2\pi \times 2\pi\max(M(r), 0). \end{aligned}$$
+$$\begin{aligned} & |a_n|r^n + 2\operatorname{Re}a_0 \\ &\leqslant \frac1\pi\int_0^{2\pi}\big(|u| + u\big)(re^{i\theta})\,d\theta \\ &= \frac2\pi\int_0^{2\pi}\max\big(u(re^{i\theta}), 0\big)\,d\theta \\ &\leqslant \frac2\pi \times 2\pi\max(M(r), 0). \end{aligned}$$
 
 **5.** Soit $n > p$. L'hypothèse donne $\max(M(r), 0) \leqslant A + Br^p$. La question 4 donne donc, pour tout $r > 0$,
 
@@ -795,7 +799,7 @@ Comme $\mathbb{C}$ est connexe, $Fe^{-h_0}$ est une constante $\kappa$, non null
 
 **7. a)** Soit $h$ une fonction entière telle que $F = e^h$ (question 6). On a $|F| = e^{\operatorname{Re}h}$, donc
 
-$$\operatorname{Re}h(z) = \ln|F(z)| \leqslant \ln K + B|z|^p \leqslant \max(\ln K, 0) + B|z|^p.$$
+$$\begin{aligned} \operatorname{Re}h(z) &= \ln|F(z)| \\ &\leqslant \ln K + B|z|^p \\ &\leqslant \max(\ln K, 0) + B|z|^p. \end{aligned}$$
 
 La question 5, avec $A = \max(\ln K, 0)$, montre que $h$ est un polynôme de degré au plus $p$.
 
@@ -813,7 +817,7 @@ L'exercice 1 montre que les termes d'une somme de variables indépendantes peuve
 - **théorème de Cramér** (partie IV) : si la somme de deux variables indépendantes suit une loi normale, chacune suit une loi normale ;
 - **stabilité** (partie V) : si la somme est *presque* de loi normale, chacune l'est aussi.
 
-La partie II donne une autre caractérisation de la loi normale. Les parties II et III sont indépendantes. La partie IV utilise l'exercice 2 et la question 9 ; la partie V utilise les questions 8 et 10 et le théorème de Cramér, que l'on pourra admettre.
+La partie II donne une autre caractérisation de la loi normale ; elle utilise les questions 8 et 9. La partie III n'utilise que l'exercice 2. La partie IV utilise l'exercice 2 et la question 9 ; la partie V utilise les questions 8, 9 et 10 et le théorème de Cramér, que l'on pourra admettre.
 
 **Convention.** Pour $m \in \mathbb{R}$ et $\sigma \geqslant 0$, on note $\mathcal{N}(m, \sigma^2)$ la loi normale d'espérance $m$ et de variance $\sigma^2$. Si $\sigma = 0$, c'est par convention la loi d'une variable presque sûrement égale à $m$. De même, $\mathcal{P}(0)$ désigne la loi d'une variable presque sûrement nulle.
 
@@ -840,7 +844,7 @@ Donc $|\varphi'| \leqslant \mathbb{E}(|X|)$ sur $\mathbb{R}$, et l'inégalité d
 
 **9.** La variable $Z$ est intégrable, donc la question 8 s'applique. Une intégration par parties donne
 
-$$\begin{aligned} \varphi_Z'(t) &= \frac{i}{\sqrt{2\pi}}\int_{\mathbb{R}}xe^{-x^2/2}e^{itx}\,dx \\ &= \frac{i}{\sqrt{2\pi}}\left(\Big[-e^{-x^2/2}e^{itx}\Big]_{-\infty}^{+\infty} + it\int_{\mathbb{R}}e^{-x^2/2}e^{itx}\,dx\right) \\ &= -t\,\varphi_Z(t). \end{aligned}$$
+$$\begin{aligned} \varphi_Z'(t) &= \frac{i}{\sqrt{2\pi}}\int_{\mathbb{R}}xe^{-x^2/2}e^{itx}\,dx \\ &= \frac{i}{\sqrt{2\pi}}\Big[-e^{-x^2/2}e^{itx}\Big]_{-\infty}^{+\infty} \\ &\quad + \frac{i \times it}{\sqrt{2\pi}}\int_{\mathbb{R}}e^{-x^2/2}e^{itx}\,dx \\ &= -t\,\varphi_Z(t). \end{aligned}$$
 
 Le crochet est nul, car $|e^{-x^2/2}e^{itx}| = e^{-x^2/2}$ tend vers $0$ à l'infini. Avec $\varphi_Z(0) = 1$, l'unique solution est $\varphi_Z(t) = e^{-t^2/2}$.
 
@@ -850,7 +854,7 @@ $$t \mapsto e^{imt}\varphi_Z(\sigma t) = \exp\Big(imt - \frac{\sigma^2t^2}{2}\Bi
 
 **10. a)** Pour tout réel $v$, $1 - \cos v \leqslant \frac{v^2}{2}$, car $1 - \cos v = 2\sin^2\frac v2$ et $|\sin\frac v2| \leqslant \frac{|v|}{2}$. Avec $v = sX$ et par croissance de l'espérance,
 
-$$1 - \operatorname{Re}\varphi(s) = \mathbb{E}\big(1 - \cos(sX)\big) \leqslant \frac{s^2}{2}\mathbb{E}(X^2).$$
+$$\begin{aligned} 1 - \operatorname{Re}\varphi(s) &= \mathbb{E}\big(1 - \cos(sX)\big) \\ &\leqslant \frac{s^2}{2}\mathbb{E}(X^2). \end{aligned}$$
 
 **10. b)** Pour $k \geqslant 1$, posons $s_k = \frac1k$ et $T_k = \dfrac{2(1 - \cos(s_kX))}{s_k^2} \geqslant 0$. Comme $1 - \cos v \sim \frac{v^2}{2}$ en $0$, on a $T_k(\omega) \to X(\omega)^2$ pour tout $\omega$. Le lemme de Fatou, applicable car les $T_k$ sont positives, donne
 
@@ -862,7 +866,7 @@ $$\begin{aligned} \mathbb{E}(X^2) &= \mathbb{E}\Big(\liminf_{k \to +\infty}T_k\B
         titre: 'Problème, partie II : moyenne et variance empiriques', points: 3.5, duree: '1 h', chapitres: ['agreg-08', 'agreg-16', 'agreg-20', 'agreg-21'],
         enonce: r`Soit $n \geqslant 2$ un entier et $X_1, \dots, X_n$ des variables aléatoires indépendantes et de même loi, telles que $\mathbb{E}(X_1^2) < +\infty$. On note $m$ leur espérance, $\sigma^2$ leur variance, supposée **strictement positive**, et $\varphi$ leur fonction caractéristique. On pose
 
-$$S = \sum_{j=1}^nX_j, \qquad \overline X = \frac Sn, \qquad V = \frac1n\sum_{j=1}^n\big(X_j - \overline X\big)^2.$$
+$$\begin{aligned} & S = \sum_{j=1}^nX_j, \qquad \overline X = \frac Sn, \\ & V = \frac1n\sum_{j=1}^n\big(X_j - \overline X\big)^2. \end{aligned}$$
 
 On se propose de démontrer que $\overline X$ et $V$ sont indépendantes **si et seulement si** la loi commune des $X_j$ est une loi normale.
 
@@ -870,7 +874,7 @@ On se propose de démontrer que $\overline X$ et $V$ sont indépendantes **si et
 
 **12.** Montrer que, pour tout $t \in \mathbb{R}$,
 
-$$\mathbb{E}\big(Ve^{itS}\big) = \frac{n-1}{n}\,\varphi(t)^{n-2}\Big(\varphi'(t)^2 - \varphi''(t)\varphi(t)\Big),$$
+$$\begin{aligned} & \mathbb{E}\big(Ve^{itS}\big) \\ &= \frac{n-1}{n}\,\varphi(t)^{n-2}\Big(\varphi'(t)^2 - \varphi''(t)\varphi(t)\Big), \end{aligned}$$
 
 avec la convention $\varphi(t)^0 = 1$.
 
@@ -887,7 +891,7 @@ $$\varphi''(t)\varphi(t) - \varphi'(t)^2 = -\sigma^2\varphi(t)^2.$$
 **15.** Réciproquement, on suppose que les $X_j$ suivent la loi $\mathcal{N}(m, \sigma^2)$. Montrer que $\overline X$ et $V$ sont indépendantes. *On pourra écrire $X_j = m + \sigma Z_j$ et transformer le vecteur $(Z_1, \dots, Z_n)$ par une matrice orthogonale dont la première ligne est $\big(\frac{1}{\sqrt n}, \dots, \frac{1}{\sqrt n}\big)$.*`,
         corrige: r`**11.** En développant,
 
-$$V = \frac1n\sum_{j=1}^nX_j^2 - \frac2n\overline X\sum_{j=1}^nX_j + \overline X^2 = \frac1n\sum_{j=1}^nX_j^2 - \overline X^2.$$
+$$\begin{aligned} V &= \frac1n\sum_{j=1}^nX_j^2 - \frac2n\overline X\sum_{j=1}^nX_j + \overline X^2 \\ &= \frac1n\sum_{j=1}^nX_j^2 - \overline X^2. \end{aligned}$$
 
 On a $\mathbb{E}(X_j^2) = \sigma^2 + m^2$. Par indépendance, $\operatorname{Var}(\overline X) = \frac{\sigma^2}{n}$, donc $\mathbb{E}(\overline X^2) = \frac{\sigma^2}{n} + m^2$. Par différence, $\mathbb{E}(V) = \sigma^2 - \frac{\sigma^2}{n} = \frac{n-1}{n}\sigma^2$.
 
@@ -898,11 +902,11 @@ On a $\mathbb{E}(X_j^2) = \sigma^2 + m^2$. Par indépendance, $\operatorname{Var
 
 En développant $\overline X^2 = \frac{1}{n^2}\Big(\sum_jX_j^2 + \sum_{j \neq k}X_jX_k\Big)$, où la seconde somme a $n(n-1)$ termes,
 
-$$\mathbb{E}(\overline X^2e^{itS}) = -\frac1n\varphi''(t)\varphi(t)^{n-1} - \frac{n-1}{n}\varphi'(t)^2\varphi(t)^{n-2}.$$
+$$\begin{aligned} \mathbb{E}(\overline X^2e^{itS}) &= -\frac1n\varphi''(t)\varphi(t)^{n-1} \\ &\quad - \frac{n-1}{n}\varphi'(t)^2\varphi(t)^{n-2}. \end{aligned}$$
 
 La question 11 donne alors
 
-$$\begin{aligned} \mathbb{E}(Ve^{itS}) &= -\varphi''(t)\varphi(t)^{n-1} + \frac1n\varphi''(t)\varphi(t)^{n-1} + \frac{n-1}{n}\varphi'(t)^2\varphi(t)^{n-2} \\ &= \frac{n-1}{n}\varphi(t)^{n-2}\big(\varphi'(t)^2 - \varphi''(t)\varphi(t)\big). \end{aligned}$$
+$$\begin{aligned} & \mathbb{E}(Ve^{itS}) \\ &= -\varphi''(t)\varphi(t)^{n-1} + \frac1n\varphi''(t)\varphi(t)^{n-1} \\ &\quad + \frac{n-1}{n}\varphi'(t)^2\varphi(t)^{n-2} \\ &= \frac{n-1}{n}\varphi(t)^{n-2}\big(\varphi'(t)^2 - \varphi''(t)\varphi(t)\big). \end{aligned}$$
 
 **13.** La variable $V$ est intégrable, et $e^{itS} = e^{itn\overline X}$ est une fonction bornée de $\overline X$. Par indépendance,
 
@@ -920,7 +924,7 @@ $$\psi' = \frac{\varphi''\varphi - \varphi'^2}{\varphi^2} = -\sigma^2.$$
 
 De plus $\psi(0) = \varphi'(0) = i\,\mathbb{E}(X_1) = im$. Comme $J$ est un intervalle, $\psi(t) = im - \sigma^2t$ sur $J$. Ainsi $\varphi$ est solution sur $J$ de l'équation différentielle linéaire $y' = (im - \sigma^2t)y$ avec $y(0) = 1$, d'où $\varphi(t) = \exp\big(imt - \frac{\sigma^2t^2}{2}\big)$.
 
-**14. b)** Supposons que $\varphi$ s'annule. L'ensemble $\{|t| : \varphi(t) = 0\}$ est non vide, et fermé car $\varphi$ est continue. Il a donc un plus petit élément $\tau$, et $\tau > 0$ car $\varphi(0) = 1$. Quitte à échanger, $\varphi(\tau) = 0$ ou $\varphi(-\tau) = 0$ ; ces deux conditions sont équivalentes, car $\varphi(-\tau) = \overline{\varphi(\tau)}$. Sur $J = {]-\tau ; \tau[}$, $\varphi$ ne s'annule pas, donc la question a) donne $|\varphi(t)| = e^{-\sigma^2t^2/2}$. Par continuité en $\tau$, $|\varphi(\tau)| = e^{-\sigma^2\tau^2/2} > 0$ : contradiction.
+**14. b)** Supposons que $\varphi$ s'annule. L'ensemble $\{|t| : \varphi(t) = 0\}$ est non vide, et fermé car $\varphi$ est continue. Il a donc un plus petit élément $\tau$, et $\tau > 0$ car $\varphi(0) = 1$. On a $\varphi(\tau) = 0$ ou $\varphi(-\tau) = 0$, et ces deux conditions sont équivalentes, car $\varphi(-\tau) = \overline{\varphi(\tau)}$. Sur $J = {]-\tau ; \tau[}$, $\varphi$ ne s'annule pas, donc la question a) donne $|\varphi(t)| = e^{-\sigma^2t^2/2}$. Par continuité en $\tau$, $|\varphi(\tau)| = e^{-\sigma^2\tau^2/2} > 0$ : contradiction.
 
 Donc $\varphi$ ne s'annule pas, et l'on peut prendre $J = \mathbb{R}$. D'après la question 9, $\varphi$ est la fonction caractéristique de la loi $\mathcal{N}(m, \sigma^2)$, qui est donc la loi commune des $X_j$.
 
@@ -930,7 +934,7 @@ Le vecteur $\big(\frac{1}{\sqrt n}, \dots, \frac{1}{\sqrt n}\big)$ est de norme 
 
 On a $Y_1 = \frac{1}{\sqrt n}\sum_jZ_j = \sqrt n\,\overline Z$, donc $\overline X = m + \sigma\overline Z = m + \frac{\sigma}{\sqrt n}Y_1$. Par ailleurs $X_j - \overline X = \sigma(Z_j - \overline Z)$, et la question 11 appliquée aux $Z_j$ donne
 
-$$V = \frac{\sigma^2}{n}\Big(\sum_{j=1}^nZ_j^2 - n\overline Z^2\Big) = \frac{\sigma^2}{n}\Big(\sum_{j=1}^nY_j^2 - Y_1^2\Big) = \frac{\sigma^2}{n}\sum_{j=2}^nY_j^2.$$
+$$\begin{aligned} V &= \frac{\sigma^2}{n}\Big(\sum_{j=1}^nZ_j^2 - n\overline Z^2\Big) \\ &= \frac{\sigma^2}{n}\Big(\sum_{j=1}^nY_j^2 - Y_1^2\Big) \\ &= \frac{\sigma^2}{n}\sum_{j=2}^nY_j^2. \end{aligned}$$
 
 Ainsi $\overline X$ ne dépend que de $Y_1$ et $V$ que de $(Y_2, \dots, Y_n)$ : elles sont indépendantes.`,
         bareme: ['Question 11 : 0,5 point', 'Question 12 : 1 point', 'Question 13 : 0,5 point', 'Question 14 : 1 point, dont 0,5 pour le passage à la droite réelle entière', 'Question 15 : 0,5 point'],
@@ -963,9 +967,9 @@ et on divise par $q_0 > 0$.
 
 **17. a)** Pour tout $z \in \mathbb{C}$, $\displaystyle\sum_{k \geqslant 0}p_k|z|^k \leqslant \frac{e^{-\lambda}}{q_0}\sum_{k \geqslant 0}\frac{(\lambda|z|)^k}{k!} = \frac{e^{-\lambda}}{q_0}e^{\lambda|z|} < +\infty$. Le rayon de convergence de $G_X$ est donc infini : $G_X$ est une fonction entière, et la majoration annoncée résulte de l'inégalité triangulaire.
 
-**17. b)** Par symétrie, $G_Y$ est aussi une fonction entière. Les deux séries convergent absolument en tout $z \in \mathbb{C}$, et leur produit de Cauchy a pour coefficients
+**17. b)** Par symétrie, $G_Y$ est aussi une fonction entière. Les deux séries convergent absolument en tout $z \in \mathbb{C}$. Par indépendance de $X$ et $Y$, leur produit de Cauchy a pour coefficients
 
-$$\sum_{j=0}^kp_jq_{k-j} = \sum_{j=0}^k\mathbb{P}(X = j, Y = k - j) = \mathbb{P}(X + Y = k).$$
+$$\begin{aligned} \sum_{j=0}^kp_jq_{k-j} &= \sum_{j=0}^k\mathbb{P}(X = j, Y = k - j) \\ &= \mathbb{P}(X + Y = k). \end{aligned}$$
 
 Donc $G_X(z)G_Y(z) = \displaystyle\sum_{k \geqslant 0}e^{-\lambda}\frac{\lambda^k}{k!}z^k = e^{\lambda(z-1)}$.
 
@@ -979,7 +983,7 @@ Alors $G_Y(z) = \dfrac{e^{\lambda(z-1)}}{e^{\mu(z-1)}} = e^{(\lambda - \mu)(z-1)
 
 **19.** Comme à la question 16, $p_0q_0 = \mathbb{P}(X + Y = 0) = (1-p)^n > 0$, donc $q_0 > 0$. Pour $k > n$, $p_kq_0 \leqslant \mathbb{P}(X + Y = k) = 0$, donc $p_k = 0$. Ainsi $G_X$ est un polynôme, et de même $G_Y$. Leur produit est
 
-$$G_X(z)G_Y(z) = \sum_{k=0}^n\binom nkp^k(1-p)^{n-k}z^k = (1 - p + pz)^n.$$
+$$\begin{aligned} G_X(z)G_Y(z) &= \sum_{k=0}^n\binom nkp^k(1-p)^{n-k}z^k \\ &= (1 - p + pz)^n. \end{aligned}$$
 
 L'anneau $\mathbb{C}[z]$ est factoriel et $1 - p + pz$, de degré $1$, y est irréductible. Le diviseur $G_X$ de $(1 - p + pz)^n$ est donc de la forme $c(1 - p + pz)^k$, avec $c \in \mathbb{C}^*$ et $0 \leqslant k \leqslant n$. Comme $G_X(1) = 1$, on a $c = 1$ : $G_X$ est la série génératrice de la loi $\mathcal{B}(k, p)$, et $X$ suit cette loi. En simplifiant, $G_Y(z) = (1 - p + pz)^{n-k}$ : $Y$ suit la loi $\mathcal{B}(n-k, p)$.
 
@@ -1030,7 +1034,7 @@ $$\mathbb{P}(Z > t) \leqslant \mathbb{P}\big(e^{tZ} \geqslant e^{t^2}\big) \leqs
 
 Or, en écrivant $tx - \frac{x^2}{2} = \frac{t^2}{2} - \frac{(x-t)^2}{2}$,
 
-$$\mathbb{E}(e^{tZ}) = \frac{1}{\sqrt{2\pi}}\int_{\mathbb{R}}e^{tx - x^2/2}\,dx = e^{t^2/2}\,\frac{1}{\sqrt{2\pi}}\int_{\mathbb{R}}e^{-(x-t)^2/2}\,dx = e^{t^2/2}.$$
+$$\begin{aligned} \mathbb{E}(e^{tZ}) &= \frac{1}{\sqrt{2\pi}}\int_{\mathbb{R}}e^{tx - x^2/2}\,dx \\ &= e^{t^2/2}\,\frac{1}{\sqrt{2\pi}}\int_{\mathbb{R}}e^{-(x-t)^2/2}\,dx \\ &= e^{t^2/2}. \end{aligned}$$
 
 Donc $\mathbb{P}(Z > t) \leqslant e^{-t^2/2}$. Comme $-Z$ a la même loi que $Z$, $\mathbb{P}(|Z| > t) = \mathbb{P}(Z > t) + \mathbb{P}(-Z > t) \leqslant 2e^{-t^2/2}$.
 
@@ -1046,7 +1050,7 @@ la dernière inégalité venant de la question 21, car $t - M \geqslant 0$.
 
 Sur $[0 ; M]$, l'intégrande est majorée par $\frac M2e^{M^2/4}$. Pour $t \geqslant M$, elle est majorée, d'après b), par
 
-$$2t\exp\Big(\frac{t^2}{4} - \frac{(t-M)^2}{2}\Big) = 2t\exp\Big(-\frac{t^2}{4} + Mt - \frac{M^2}{2}\Big),$$
+$$\begin{aligned} & 2t\exp\Big(\frac{t^2}{4} - \frac{(t-M)^2}{2}\Big) \\ &= 2t\exp\Big(-\frac{t^2}{4} + Mt - \frac{M^2}{2}\Big), \end{aligned}$$
 
 qui est intégrable sur $[M ; +\infty[$, car négligeable devant $\frac{1}{t^2}$ à l'infini. L'espérance est donc finie.
 
@@ -1068,7 +1072,7 @@ Donc $F_X$ est holomorphe sur $\mathbb{C}$. En prenant l'espérance dans la majo
 
 **24. b)** Pour $t$ réel, $\varphi_X(-t) = \overline{\varphi_X(t)}$ s'écrit $e^{-\alpha t + \beta t^2} = e^{\overline\alpha t + \overline\beta t^2}$. La fonction
 
-$$t \mapsto (-\alpha t + \beta t^2) - (\overline\alpha t + \overline\beta t^2) = -2\operatorname{Re}(\alpha)\,t + 2i\operatorname{Im}(\beta)\,t^2$$
+$$\begin{aligned} t \mapsto {} & (-\alpha t + \beta t^2) - (\overline\alpha t + \overline\beta t^2) \\ &= -2\operatorname{Re}(\alpha)\,t + 2i\operatorname{Im}(\beta)\,t^2 \end{aligned}$$
 
 est donc à valeurs dans $2i\pi\mathbb{Z}$. Elle est continue sur $\mathbb{R}$, connexe, et $2i\pi\mathbb{Z}$ est discret : elle est constante, égale à sa valeur $0$ en $0$. Donc $\operatorname{Re}\alpha = 0$ et $\operatorname{Im}\beta = 0$. Enfin $|\varphi_X(t)| = e^{\beta t^2} \leqslant 1$ pour tout $t$, donc $\beta \leqslant 0$.
 
@@ -1076,9 +1080,9 @@ est donc à valeurs dans $2i\pi\mathbb{Z}$. Elle est continue sur $\mathbb{R}$, 
 
 **25. a)** Soit $j \in \{1, \dots, n\}$. Les variables $X_j$ et $\sum_{k \neq j}X_k$ sont indépendantes (regroupement de familles disjointes), et leur somme suit une loi normale de variance non nulle. Le théorème de Cramér montre que $X_j$ suit une loi normale.
 
-**25. b)** Soit $Z$ de loi $\mathcal{N}(0, 1)$. Posons $X = |Z|$ et $Y = Z - |Z|$, de sorte que $X + Y = Z$. La variable $X$ est positive et n'est pas presque sûrement constante. Or une loi normale de variance non nulle charge $]-\infty ; 0[$, et une loi normale de variance nulle est constante : $X$ ne suit pas une loi normale. De même $Y \leqslant 0$ et $Y$ n'est pas presque sûrement constante ($Y = 0$ si $Z \geqslant 0$, et $Y = 2Z$ si $Z < 0$) : $Y$ ne suit pas une loi normale.
+**25. b)** Soit $Z$ de loi $\mathcal{N}(0, 1)$. Posons $X = |Z|$ et $Y = Z - |Z|$, de sorte que $X + Y = Z$. La variable $X$ est positive et n'est pas presque sûrement constante. Or une loi normale de variance non nulle charge $]-\infty ; 0[$ et $]0 ; +\infty[$, et une loi normale de variance nulle est constante : $X$ ne suit pas une loi normale. De même $Y \leqslant 0$ et $Y$ n'est pas presque sûrement constante ($Y = 0$ si $Z \geqslant 0$, et $Y = 2Z$ si $Z < 0$) : $Y$ ne suit pas une loi normale.
 
-**25. c)** Les questions 21 à 23 s'adaptent : si $X + Y$ est bornée, $X$ et $Y$ ont des queues encore plus légères, et $F_X$, $F_Y$ sont entières. Mais on a alors $F_X(z)F_Y(z) = \frac{\sin z}{z}$, qui **s'annule** en $k\pi$, $k \in \mathbb{Z}^*$. On ne peut plus affirmer que $F_X$ est sans zéro, ni donc écrire $F_X = e^Q$ : la question 24. a) tombe en défaut. L'exercice 1 montre d'ailleurs que la conclusion est fausse.`,
+**25. c)** Les questions 22 et 23 s'adaptent. Comme $|X + Y| \leqslant 1$ presque sûrement, le raisonnement de la question 22. b) donne $\mathbb{P}(|X| > t) = 0$ dès que $t \geqslant M + 1$ : $X$ est presque sûrement bornée, et $Y$ aussi par symétrie. Donc $F_X$ et $F_Y$ sont entières et vérifient la majoration de la question 23. a). Mais on a alors $F_X(z)F_Y(z) = \frac{\sin z}{z}$, qui **s'annule** en $k\pi$, $k \in \mathbb{Z}^*$. On ne peut plus affirmer que $F_X$ est sans zéro, ni donc écrire $F_X = e^Q$ : la question 24. a) tombe en défaut. L'exercice 1 montre d'ailleurs que la conclusion est fausse.`,
         bareme: ['Question 21 : 0,5 point', 'Question 22 : 1 point, dont 0,5 pour l’espérance finie', 'Question 23 : 1 point, dont 0,5 pour le prolongement analytique', 'Question 24 : 1 point, dont 0,5 pour la conclusion b)', 'Question 25 : 0,5 point'],
         conseils: r`C'est le cœur du sujet. L'idée tient en une phrase : une fonction caractéristique qui se prolonge en une fonction entière **sans zéro**, de croissance au plus quadratique dans l'exponentielle, est celle d'une loi normale. Écrire cette phrase avant de se lancer aide le correcteur. Points surveillés : la domination uniforme sur les compacts à la question 23, le recours au principe des zéros isolés pour passer de $\mathbb{R}$ à $\mathbb{C}$, et l'argument de connexité à la question 24. b), sans lequel les conditions sur $\alpha$ et $\beta$ ne sont vraies que modulo $2i\pi$.`
       },
@@ -1104,12 +1108,12 @@ Dans les questions 27 et 28, on fixe une telle suite $(n_k)$, et on note $f$ et 
 
 **29.** Démontrer que $X_n$ converge en loi vers $\mathcal{N}(0, \sigma^2)$ et $Y_n$ vers $\mathcal{N}(0, 1 - \sigma^2)$.
 
-**30.** *Application.* Soit $(\xi_k)_{k \geqslant 1}$ une suite de variables aléatoires indépendantes, centrées, de variance $1$, **pas nécessairement de même loi**, et $\Sigma_n = \xi_1 + \dots + \xi_n$. Soit $(N_j)$ une suite strictement croissante d'entiers **pairs**. On suppose que $\dfrac{\Sigma_{N_j}}{\sqrt{N_j}}$ converge en loi vers $\mathcal{N}(0, 1)$ quand $j \to +\infty$. Montrer que, si $M_j = \frac{N_j}{2}$, alors $\dfrac{\Sigma_{M_j}}{\sqrt{M_j}}$ converge aussi en loi vers $\mathcal{N}(0, 1)$.`,
+**30.** *Application.* Soit $(\xi_k)_{k \geqslant 1}$ une suite de variables aléatoires indépendantes, centrées, de variance $1$, **pas nécessairement de même loi**, et $\Sigma_n = \xi_1 + \dots + \xi_n$. Soit $(N_j)$ une suite strictement croissante d'entiers **pairs** strictement positifs. On suppose que $\dfrac{\Sigma_{N_j}}{\sqrt{N_j}}$ converge en loi vers $\mathcal{N}(0, 1)$ quand $j \to +\infty$. Montrer que, si $M_j = \frac{N_j}{2}$, alors $\dfrac{\Sigma_{M_j}}{\sqrt{M_j}}$ converge aussi en loi vers $\mathcal{N}(0, 1)$.`,
         corrige: r`**26. a)** L'inégalité de Cauchy-Schwarz donne $\mathbb{E}(|X_n|) \leqslant \sqrt{\mathbb{E}(X_n^2)} = \sigma \leqslant 1$. D'après la question 8, $f_n$ est donc $1$-lipschitzienne. De même $\mathbb{E}(|Y_n|) \leqslant \sqrt{1 - \sigma^2} \leqslant 1$, et $g_n$ est $1$-lipschitzienne.
 
 **26. b)** Soit $N \in \mathbb{N}^*$. Les restrictions des $f_n$ au segment $[-N ; N]$ forment une partie de $C([-N ; N], \mathbb{C})$ qui est bornée en tout point, car $|f_n| \leqslant 1$, et équicontinue, car les $f_n$ sont $1$-lipschitziennes. D'après le théorème d'Ascoli, elle est relativement compacte pour la norme de la convergence uniforme. De toute suite d'indices, on peut donc extraire une suite le long de laquelle $(f_n)$ converge uniformément sur $[-N ; N]$. Il en est de même pour $(g_n)$, par une seconde extraction.
 
-*Procédé diagonal.* Partons d'une suite strictement croissante d'entiers. On construit par récurrence des extractions successives : la suite $(n^{(N)}_k)_k$ est extraite de $(n^{(N-1)}_k)_k$, et le long de cette suite $(f_n)$ et $(g_n)$ convergent uniformément sur $[-N ; N]$. Posons $n_k = n^{(k)}_k$. La suite $(n_k)$ est strictement croissante, et pour tout $N$, $(n_k)_{k \geqslant N}$ est extraite de $(n^{(N)}_k)_k$. Donc $(f_{n_k})$ et $(g_{n_k})$ convergent uniformément sur chaque $[-N ; N]$, et ainsi sur tout segment.
+*Procédé diagonal.* Partons d'une suite strictement croissante d'entiers, notée $(n^{(0)}_k)_k$. On construit par récurrence des extractions successives : la suite $(n^{(N)}_k)_k$ est extraite de $(n^{(N-1)}_k)_k$, et le long de cette suite $(f_n)$ et $(g_n)$ convergent uniformément sur $[-N ; N]$. Posons $n_k = n^{(k)}_k$. La suite $(n_k)$ est strictement croissante, et pour tout $N$, $(n_k)_{k \geqslant N}$ est extraite de $(n^{(N)}_k)_k$. Donc $(f_{n_k})$ et $(g_{n_k})$ convergent uniformément sur chaque $[-N ; N]$, et ainsi sur tout segment.
 
 **27.** La fonction $f$ est continue sur $\mathbb{R}$, comme limite uniforme sur tout segment de fonctions continues. En particulier elle est continue en $0$, et $f_{n_k} \to f$ simplement. Le théorème de Lévy montre que $f$ est la fonction caractéristique d'une loi de probabilité $\mu$ sur $\mathbb{R}$. De même, $g$ est celle d'une loi $\nu$.
 

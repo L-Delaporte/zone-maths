@@ -168,6 +168,14 @@ Pour chaque seuil, on place le point d'abscisse $1 - Sp$ (faux positifs) et d'or
 • L'**aire sous la courbe** (AUC) résume la qualité du test, de $0{,}5$ (inutile) à $1$ (parfait). C'est la probabilité qu'un malade pris au hasard ait une valeur plus élevée qu'un non-malade pris au hasard.
 :::
 
+:::exemple Estimer l'AUC par des trapèzes
+On relie les points du tableau, avec $(0 ; 0)$ et $(1 ; 1)$ aux extrémités. Entre deux points voisins, l'aire est celle d'un trapèze : largeur $\times$ moyenne des deux hauteurs.
+• De $0$ à $0{,}02$ : $0{,}02 \times \dfrac{0 + 0{,}50}{2} = 0{,}005$.
+• De $0{,}02$ à $0{,}07$ : $0{,}05 \times \dfrac{0{,}50 + 0{,}69}{2} \approx 0{,}030$.
+
+Les quatre autres trapèzes valent environ $0{,}069$, $0{,}133$, $0{,}181$ et $0{,}495$. Au total, $AUC \approx 0{,}91$. C'est un peu moins que l'aire exacte, $0{,}92$ : les segments passent sous la courbe.
+:::
+
 :::definition Indice de Youden
 $J = Se + Sp - 1$. Le seuil qui rend $J$ maximal est un compromis souvent proposé.
 :::

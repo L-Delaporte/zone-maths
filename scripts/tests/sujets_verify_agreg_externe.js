@@ -8,6 +8,7 @@
 'use strict';
 const { loadSujets } = require('../sujets_pages.js');
 
+const r = String.raw;
 let controles = 0;
 const defauts = [];
 const ok = (nom, cond) => { controles++; if (!cond) defauts.push(nom); };
@@ -235,6 +236,11 @@ for (const P of [theta, phi]) { const n = P.length - 1; ok('invariance par A', w
   for (const c of G23) for (const e of err) vu[c ^ e]++;
   ok('chaque mot de longueur 23 est à distance ≤ 3 d’un unique mot du code', vu.every((x) => x === 1));
   ['42\\,504', '759 \\times 56', '$759$ mots de poids $8$', '2828', '591 + 168 = 759', '2828 - 252 = 2576'].forEach((t) => dit(mg, t));
+// Résultats recalculés plus haut, tels qu'ils sont écrits dans le sujet : une faute dans le texte seul est vue
+[r`\zeta^{-1}e^{i\pi/3}$ et $\zeta^{-1}e^{-i\pi/3}`, r`L'ordre de $M$ est $24$`, r`$\{0, 1, 3, 7\}$`, r`$\{1, 2, 4, 7\}$`, r`$\{2, 3, 5, 7\}$`, r`$\{3, 4, 6, 7\}$`,
+  r`il reste $14$ mots`, r`W_H = X^8 + 14X^4Y^4 + Y^8`, r`32 + 32 + 128 = 192`, r`$3 + 4 + 4 + 4 = 15$`, r`$4 + 4 = 8$`, r`\frac{m + 2 + \varepsilon_m}{3}`,
+  r`\left\lfloor\dfrac m3\right\rfloor + 1`, r`28X^{12}Y^4 + 198X^8Y^8`, r`1 + 28 + 198 + 28 + 1 = 256`, r`x^6 + 42x^5y + 591x^4y^2`, r`x^5y - 4x^4y^2 + 6x^3y^3`,
+  r`1 + 759 + 2576 + 759 + 1 = 4096`, r`1 + 23 + 253 + 1771 = 2048 = 2^{11}`].forEach((t) => dit(mg, t));
 }
 
 // ===========================================================================
@@ -365,6 +371,8 @@ const queue = (t) => 2 * integ(gauss, t, t + 12, 6000);
   }
 }
 ['\\frac14 - \\frac{1}{12} = \\frac16', 'e^{iat', '\\frac{\\sin z}{z}'].forEach((t) => dit(ap, t.replace('e^{iat', '\\exp\\big(iat')));
+[r`|S'| \geqslant \frac16`, r`4\max(M(r), 0) - 2\operatorname{Re}a_0`, r`\mathbb{E}(V) = \dfrac{n-1}{n}\sigma^2`, r`\frac{n-1}{n}\,\varphi(t)^{n-2}\Big(\varphi'(t)^2 - \varphi''(t)\varphi(t)\Big)`,
+  r`\leqslant 2e^{-t^2/2}`, r`\leqslant 4e^{-(t - M)^2/2}`, r`\frac t2\,e^{t^2/4}\,\mathbb{P}(|X| > t)`, r`\leqslant K\,e^{|z|^2}`].forEach((t) => dit(ap, t));
 
 if (defauts.length) {
   console.error(`✖ sujets_verify_agreg_externe : ${defauts.length} défaut(s) sur ${controles} contrôles`);

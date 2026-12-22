@@ -11292,3 +11292,5 @@ html:not([data-simple]) .lac-hero .lac-title { max-width: calc(100% - 330px); }
   .cb { padding: 4px 8px; margin: 5px 0; background: transparent; break-inside: avoid; }
   .cb-demonstration { break-inside: auto; }
 }
+/* important : à l'impression, le passage au thème clair (js/themeInit.js) est immédiat */
+@media print { *, *::before, *::after { transition: none !important; } }

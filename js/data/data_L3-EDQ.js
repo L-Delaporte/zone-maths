@@ -241,7 +241,7 @@ Pour $t \ge 0$, on remplace $1 + e^{-t}$ par sa borne inférieure, puis par sa b
 
 L'encadrement est $(a ; b) = \left(\frac{1}{4} ; \frac{1}{2}\right)$.
 
-**Contrôle.** Ici, on peut calculer : $\frac{1}{x(t)} = \frac{1}{2} - t - 1 + e^{-t}$ s'annule pour $T + 1 - e^{-T} = \frac{1}{2}$, soit $T \approx 0{,}26$.`
+**Contrôle.** Ici, on peut calculer : $\frac{1}{x(t)} = \frac{1}{2} - t - 1 + e^{-t}$ s'annule pour $T + 1 - e^{-T} = \frac{1}{2}$, soit $T \approx 0{,}27$.`
     },
     {
       id: 'L3-EDQ-14', tier: 4, type: 'exact', title: 'L\'effet paradoxal de la pêche',
@@ -517,7 +517,7 @@ On ne peut pas conclure à la stabilité asymptotique avec ce théorème, car $\
 a) Montrer que $V$ est strictement positive sur $Q$, sauf en $(1 ; 2)$ où elle est nulle.
 b) Soit $\dot{V}$ la dérivée de $V$ le long des solutions. Montrer que $\dot{V} = -2X^2 - 2XY - 2Y^2$, avec $X = x - 1$ et $Y = y - 2$.
 c) En déduire que toute solution issue de $Q$ tend vers $(1 ; 2)$. On admettra que, pour tout $h$, l'ensemble des points de $Q$ où $V \le h$ est compact.`,
-      solution: r`**1.** Si $x(0) = 0$, soit $y$ la solution de $y' = y(5 - 2y)$ de même valeur initiale. Le couple formé de la fonction nulle et de $y$ est solution du système. Par unicité, c'est la solution : elle reste sur l'axe $x = 0$. De même pour l'axe $y = 0$. Une solution partie de $Q$ ne peut donc pas rencontrer un axe : elle coïnciderait avec une solution contenue dans cet axe. Par continuité, elle reste dans $Q$.
+      solution: r`**1.** Si $x(0) = 0$, soit $y$ la solution maximale de $y' = y(5 - 2y)$ de même valeur initiale. Le couple formé de la fonction nulle et de $y$ est solution du système. Par unicité, c'est la solution maximale : elle reste sur l'axe $x = 0$. De même pour l'axe $y = 0$. Une solution partie de $Q$ ne peut donc pas rencontrer un axe : elle coïnciderait avec une solution contenue dans cet axe. Par continuité, elle reste dans $Q$.
 
 **2.** Dans $Q$, si $x \ge 2$, alors $4 - 2x - y \le -y < 0$, donc $x' < 0$. Ainsi $x(t) \le \max(x(0), 2)$ pour $t \in [0 ; T_+[$. De même, si $y \ge \frac{5}{2}$, $y' < 0$, donc $y(t) \le \max\left(y(0), \frac{5}{2}\right)$. La solution est bornée, donc $T_+ = +\infty$.
 
@@ -578,7 +578,7 @@ La dérivée du second membre est $1 - 2x$. Elle vaut $\sqrt{1 - 4h} > 0$ en $x_
 
 **2.** Pour $h = \frac{1}{4}$, $x(1 - x) - \frac{1}{4} = -\left(x - \frac{1}{2}\right)^2$ : le seul équilibre est $\frac{1}{2}$, et $x' < 0$ partout ailleurs.
 - Si $x(0) > \frac{1}{2}$, la solution décroît, minorée par $\frac{1}{2}$ : elle tend vers $\frac{1}{2}$.
-- Si $x(0) < \frac{1}{2}$, elle décroît et aucun équilibre ne l'arrête : la population atteint $0$ en temps fini.
+- Si $x(0) < \frac{1}{2}$, elle décroît, donc $x(t) \le x(0) < \frac{1}{2}$ et $x' = -\left(x - \frac{1}{2}\right)^2 \le -\left(x(0) - \frac{1}{2}\right)^2$. La vitesse reste inférieure à un nombre strictement négatif : la population atteint $0$ en temps fini.
 
 La dérivée du second membre en $\frac{1}{2}$ est $1 - 2 \times \frac{1}{2} = 0$ : elle ne permet pas de conclure. L'étude du signe montre que l'équilibre est instable.
 

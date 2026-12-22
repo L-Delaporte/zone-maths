@@ -255,7 +255,7 @@ ${REEL}`,
       answer: qa(t0 * den + 1, den), placeholder: 'Ex. : 5/4',
       hint1: m ? r`Pose $u = ${lin([1, -m], ['x', ''])}$ : quelle équation $u$ vérifie-t-elle ?` : r`Pourquoi a-t-on le droit de diviser par $x^${q}$ ?`,
       hint2: r`Calcule la dérivée de $\dfrac{1}{${pw(m ? 'u' : 'x', q - 1)}}$ : c'est une constante.`,
-      solution: r`${m ? r`On pose $u = ${lin([1, -m], ['x', ''])}$. Alors $u' = ${lin([k], [`u^${q}`])}$ et $u(${t0}) = ${c}$.` : r`On note $u = x$ : $u' = ${lin([k], [`u^${q}`])}$ et $u(${t0}) = ${c}$.`} La fonction nulle est solution, donc $u$ ne s'annule jamais : elle reste strictement positive.
+      solution: r`${m ? r`On pose $u = ${lin([1, -m], ['x', ''])}$. Alors $u' = ${lin([k], [`u^${q}`])}$ et $u(${t0}) = ${c}$.` : r`On note $u = x$ : $u' = ${lin([k], [`u^${q}`])}$ et $u(${t0}) = ${c}$.`} La fonction nulle est solution de cette équation, donc $u$ ne s'annule jamais : elle reste strictement positive.
 
 $\left(\dfrac{1}{${pw('u', q - 1)}}\right)' = -\dfrac{${q === 2 ? "u'" : "2u'"}}{u^${q}} = -${kk}$, donc $\dfrac{1}{${pw('u', q - 1)}} = ${ff(1, c ** (q - 1))} - ${kk === 1 ? '' : kk}${t0 ? `(t - ${t0})` : 't'}$.
 
@@ -547,7 +547,7 @@ ${REEL}`,
 
 Les termes mixtes donnent $(${2 * al} - ${2 * q * ga}m)\,x${pw('y', 2 * q - 1)}$. Ils disparaissent pour $m = \dfrac{${2 * al}}{${2 * q * ga}} = ${ff(al, q * ga)}$.
 
-Il reste $\dot{V} = -${2 * a}x^${o1 + 1} - ${ff(2 * al * b, ga)}\,y^${2 * q - 1 + o2}$, strictement négative en dehors de l'origine. Comme $V$ est strictement positive en dehors de l'origine, où elle est nulle, l'origine est asymptotiquement stable.`
+Il reste $\dot{V} = -${2 * a}x^${o1 + 1} - ${ff(2 * al * b, ga)}\,y^{${2 * q - 1 + o2}}$, strictement négative en dehors de l'origine. Comme $V$ est strictement positive en dehors de l'origine, où elle est nulle, l'origine est asymptotiquement stable.`
     });
   };
 
@@ -651,7 +651,7 @@ L'ensemble cherché est $${haut ? r`\left]-\infty ; ${ff(b * b, 4 * k)}\right[` 
       propo(r`$0$ est un équilibre asymptotiquement stable de $x' = -x^3$, bien que la dérivée du second membre y soit nulle.`, 1, r`Le second membre est positif avant $0$ et négatif après : les solutions s'approchent de $0$ des deux côtés.`),
       propo(r`Si $V$ est nulle en $X^*$, strictement positive autour, et si $\dot{V} \le 0$, alors $X^*$ est stable.`, 1, r`C'est le théorème de Liapounov. Pour la stabilité asymptotique, il suffit que $\dot{V} < 0$ autour de $X^*$.`),
       propo(r`Si une valeur propre de $J$ a une partie réelle strictement positive, $X^*$ est instable.`, 1, r`C'est la seconde partie du théorème de linéarisation : une seule suffit.`),
-      propo(r`Si $v'(t) \ge f(t, v(t))$ pour $t \ge 0$ et si $v(0) \ge x(0)$, la solution $x$ de $x' = f(t, x)$ reste au-dessous de $v$ pour $t \ge 0$, tant que les deux sont définies.`, 1, r`$v$ est une barrière supérieure : la solution ne peut pas la traverser vers le haut.`),
+      propo(r`Soit $v$ de classe C¹. Si $v'(t) \ge f(t, v(t))$ pour $t \ge 0$ et si $v(0) \ge x(0)$, la solution $x$ de $x' = f(t, x)$ reste au-dessous de $v$ (au sens large) pour $t \ge 0$, tant que les deux sont définies.`, 1, r`$v$ est une barrière supérieure : la solution ne peut pas la traverser vers le haut.`),
       propo(r`L'origine est asymptotiquement stable pour $x' = y - x^3$, $y' = -x - y^3$.`, 1, r`Avec $V = x^2 + y^2$, $\dot{V} = -2x^4 - 2y^4 < 0$ en dehors de l'origine. La linéarisation ne permettait pas de conclure.`)
     ],
     faux: [
@@ -674,7 +674,7 @@ L'ensemble cherché est $${haut ? r`\left]-\infty ; ${ff(b * b, 4 * k)}\right[` 
     ], r`On ne peut pas dériver une inégalité. On la fait donc porter sur une intégrale, qui est dérivable.`),
     () => preuve('théorème de Cauchy-Lipschitz par point fixe', r`La fonction $f$ est continue sur un ouvert de $\mathbb{R} \times \mathbb{R}^n$, et localement lipschitzienne en $x$. On veut montrer que $x' = f(t, x)$, $x(t_0) = x_0$ a une unique solution à valeurs dans une boule $B$ de centre $x_0$, sur un intervalle $[t_0 - \eta ; t_0 + \eta]$ assez petit.`, [
       r`On écrit le problème sous la forme $x = \Phi(x)$, avec $\Phi(x)(t) = x_0 + \displaystyle\int_{t_0}^t f(s, x(s))\,ds$.`,
-      r`Pour contrôler cette application $\Phi$, on choisit une boule fermée $B$ de centre $x_0$ et de rayon $\rho$, telle que $\|f\| \le M$ et que $f$ soit $k$-lipschitzienne en $x$ quand $|t - t_0| \le \eta_0$ et $x \in B$.`,
+      r`Pour contrôler cette application $\Phi$, on choisit une boule fermée $B$ de centre $x_0$ et de rayon $\rho$, et $\eta_0 > 0$, tels que $[t_0 - \eta_0 ; t_0 + \eta_0] \times B$ soit dans l'ouvert, avec $\|f\| \le M$ et $f$ $k$-lipschitzienne en $x$ sur ce compact.`,
       r`On prend $\eta \le \eta_0$ tel que $M\eta \le \rho$ et $k\eta < 1$. Alors $\Phi$ envoie l'espace $E$ des fonctions continues de $[t_0 - \eta ; t_0 + \eta]$ dans $B$ dans lui-même, et elle est contractante.`,
       r`Cet espace $E$ est complet pour la norme uniforme : le théorème du point fixe donne une unique fonction de $E$ égale à son image.`,
       r`Ce point fixe est exactement la solution cherchée, d'après l'équivalence avec l'équation intégrale.`
@@ -877,10 +877,10 @@ Pour une amplitude plus grande, la période change : la linéarisation ne donne 
   });
 
   const ordre4 = () => pick([
-    () => preuve('théorème de stabilité de Liapounov', r`L'origine est un équilibre. $V$ est continue près de l'origine, nulle en $0$ et strictement positive ailleurs, et décroissante le long des solutions. On veut montrer que l'origine est stable.`, [
+    () => preuve('théorème de stabilité de Liapounov', r`L'origine est un équilibre. $V$ est continue sur un voisinage de l'origine, nulle en $0$ et strictement positive ailleurs. Elle décroît le long des solutions tant qu'elles restent dans ce voisinage. On veut montrer que l'origine est stable.`, [
       r`Soit $\varepsilon > 0$ assez petit. Sur la sphère de rayon $\varepsilon$, qui est compacte, $V$ a un minimum $\mu > 0$.`,
       r`Comme $V$ est continue et $V(0) = 0$, il existe $\alpha \in {]0 ; \varepsilon[}$ tel que $V < \mu$ sur la boule de rayon $\alpha$.`,
-      r`Une solution partie de cette petite boule vérifie $V(X(t)) \le V(X(0)) < \mu$ pour $t \ge 0$, car $V$ décroît le long des solutions.`,
+      r`Une solution partie de cette petite boule vérifie $V(X(t)) \le V(X(0)) < \mu$ tant qu'elle reste à distance au plus $\varepsilon$ de l'origine, car $V$ décroît le long des solutions.`,
       r`Elle ne peut donc jamais toucher la sphère de rayon $\varepsilon$, où $V \ge \mu$.`,
       r`Elle reste ainsi dans la boule de rayon $\varepsilon$. Elle est donc définie pour tout $t \ge 0$, et l'origine est stable.`
     ], r`La sphère joue le rôle d'un rebord : une solution partie avec trop peu d'énergie ne peut pas le franchir.`),

@@ -240,10 +240,10 @@ Comme $5\,e^{-0{,}5t} > 0$, $C'(t)$ est du signe de $2 - t$.
         '2,5 points, dont 1 pour a), 1 pour b), 0,5 pour c)'),
         redige(6, r`**6.** Le produit est actif lorsque sa concentration est supérieure ou égale à $5$ mg/L.
 
-**a)** Démontrer que l'équation $C(t) = 5$ a une unique solution dans l'intervalle $[2 ; +\infty[$. Dans la suite, on admet qu'elle en a aussi une seule dans $[0 ; 2]$.
+**a)** On rappelle qu'une fonction $f$ continue et strictement décroissante sur $[a ; +\infty[$ prend une seule fois chaque valeur strictement comprise entre sa limite en $+\infty$ et $f(a)$. Démontrer que l'équation $C(t) = 5$ a une unique solution dans l'intervalle $[2 ; +\infty[$. Dans la suite, on admet qu'elle en a aussi une seule dans $[0 ; 2]$.
 
 **b)** Lire sur le graphique une valeur approchée des deux solutions. En déduire la durée d'action, à une demi-heure près.`,
-        r`**6. a)** Sur $[2 ; +\infty[$, la fonction $C$ est continue et strictement décroissante. De plus $C(2) \approx 7{,}4 > 5$ et $\lim\limits_{t \to +\infty} C(t) = 0 < 5$. D'après le corollaire du théorème des valeurs intermédiaires, l'équation $C(t) = 5$ a une unique solution dans cet intervalle.
+        r`**6. a)** Sur $[2 ; +\infty[$, la fonction $C$ est continue et strictement décroissante. De plus $C(2) \approx 7{,}4 > 5$ et $\lim\limits_{t \to +\infty} C(t) = 0 < 5$. D'après la propriété rappelée (c'est un corollaire du théorème des valeurs intermédiaires), l'équation $C(t) = 5$ a une unique solution dans cet intervalle.
 
 **b)** La droite d'ordonnée $5$ coupe la courbe aux abscisses $0{,}7$ et $4{,}3$ environ. Comme $C$ croît puis décroît, la concentration dépasse $5$ mg/L entre ces deux instants. Le produit agit pendant environ $4{,}3 - 0{,}7 = 3{,}6$ h, soit $3$ h $30$ min à une demi-heure près.`,
         '1,5 point, dont 1 pour a) (continuité, stricte monotonie, valeurs) et 0,5 pour b)'),
@@ -383,7 +383,7 @@ Il faut traiter au moins $44$ patients.`,
           [V, r`Avec la même hausse en pourcentage de 2025 à 2030, on compterait $900$ cas en 2030.`, r`$600 \times 1{,}5 = 900$. L'augmentation est de $300$ cas, et non de $200$.`],
           [F, r`En base $100$ en 2020, l'indice de 2025 est $200$.`, r`$\dfrac{600}{400} \times 100 = 150$. $200$ est la hausse en nombre de cas.`]])
       ], r`• Question 1 : garder les mg et les mL jusqu'au bout, et ne convertir le temps qu'à la fin.
-• Question 3 : pour un taux moyen, on prend une racine du coefficient global ; diviser le pourcentage est toujours faux.`),
+• Question 3 : pour un taux moyen, on prend une racine du coefficient global ; on ne divise pas le pourcentage par le nombre d'années.`),
 
       partie('Partie 2 : prises répétées, croissance et élimination', 5.5, '25 min', ['sante-04', 'sante-05', 'sante-07'], [
         redige(4, r`**4.** Un patient prend une dose d'une molécule fictive chaque matin. On note $u_n$ la quantité présente dans l'organisme, en mg, juste après la prise du jour $n$. Au jour $0$, $u_0 = 40$. En $24$ h, l'organisme élimine $40$ % de la quantité présente, puis la prise suivante ajoute $40$ mg.
@@ -505,7 +505,7 @@ $P(X = 7) = 8 \times 0{,}85^{7} \times 0{,}15 \approx 0{,}385$, donc $P(X \geq 7
           [F, r`On lit sur le diagramme que la moyenne du groupe A est $76$.`, r`$76$ est la **médiane**. Un diagramme en boîte ne donne pas la moyenne.`],
           [V, r`Au moins la moitié des patients du groupe B ont une fréquence supérieure ou égale à $80$.`, r`C'est la définition de la médiane, égale à $80$ dans le groupe B.`],
           [V, r`Au moins trois quarts des patients du groupe A ont une fréquence inférieure ou égale à $84$.`, r`$84$ est le troisième quartile du groupe A.`]]),
-        qcm(12, r`On a mesuré cinq fois un taux, en mg/L : $4$ ; $6$ ; $6$ ; $8$ ; $11$.`, [
+        qcm(12, r`On a mesuré cinq fois un taux, en mg/L : $4$ ; $6$ ; $6$ ; $8$ ; $11$. La variance est ici la moyenne des carrés des écarts à la moyenne (on divise par l'effectif).`, [
           [F, r`La moyenne vaut $6$.`, r`$\dfrac{4 + 6 + 6 + 8 + 11}{5} = \dfrac{35}{5} = 7$. C'est la médiane qui vaut $6$.`],
           [F, r`La médiane vaut $7$.`, r`Dans la série rangée, la valeur centrale (la troisième) est $6$. $7$ est la moyenne.`],
           [V, r`La variance vaut $5{,}6$.`, r`Écarts à la moyenne : $-3$, $-1$, $-1$, $1$, $4$. Somme des carrés : $9 + 1 + 1 + 1 + 16 = 28$, et $\dfrac{28}{5} = 5{,}6$.`],
@@ -610,14 +610,14 @@ Le premier quartile $Q_1$ (le troisième quartile $Q_3$) est la plus petite vale
       partie('Partie 3 : lire un essai comparatif', 4, '12 min', ['pass-06', 'pass-07', 'pass-08', 'pass-12'], [
         r`**Document 4.** Extrait du résumé d'un article fictif.
 
-*Méthodes.* $400$ patients ont été répartis par tirage au sort en deux groupes de $200$, en double aveugle. Le critère principal était l'amélioration des symptômes à trois mois. L'analyse a été faite en intention de traiter, avec un test bilatéral au risque $5$ %.
+*Méthodes.* $400$ patients ont été répartis par tirage au sort en deux groupes de $200$ (traitement étudié ou placebo), en double aveugle. Le critère principal était l'amélioration des symptômes à trois mois. L'analyse a été faite en intention de traiter, avec un test bilatéral au risque $5$ %.
 
 *Résultats.* À trois mois, $120$ patients du groupe traité et $100$ patients du groupe témoin étaient améliorés ($p = 0{,}04$).`,
         qcm(9, r`On s'intéresse d'abord à la proportion de patients améliorés dans le groupe traité.`, [
           [V, r`Son erreur standard est d'environ $0{,}035$.`, r`$\sqrt{\dfrac{0{,}6 \times 0{,}4}{200}} \approx 0{,}0346$.`],
           [V, r`Son intervalle de confiance à $95$ % est environ $[53{,}2\ \% ; 66{,}8\ \%]$.`, r`$0{,}6 \pm 1{,}96 \times 0{,}0346 = 0{,}6 \pm 0{,}068$.`],
           [F, r`Son intervalle de confiance à $99$ % serait plus étroit.`, r`Pour être plus sûr de contenir la vraie valeur, l'intervalle doit être plus large : on remplace $1{,}96$ par $2{,}58$.`],
-          [F, r`Cet intervalle à $95$ % signifie que $95$ % des patients traités sont améliorés dans $53{,}2$ % à $66{,}8$ % des cas.`, r`L'intervalle concerne la proportion inconnue dans la population, pas les patients. Avec cette méthode, $95$ % des intervalles construits contiennent la vraie proportion.`],
+          [F, r`Cet intervalle à $95$ % signifie que $95$ % des patients traités ont entre $53{,}2$ % et $66{,}8$ % de chances d'être améliorés.`, r`L'intervalle concerne la proportion inconnue dans la population, pas les patients. Avec cette méthode, $95$ % des intervalles construits contiennent la vraie proportion.`],
           [V, r`Avec $800$ patients traités et la même proportion observée, l'intervalle serait deux fois moins large.`, r`L'erreur standard est divisée par $\sqrt{4} = 2$ quand l'effectif est multiplié par $4$.`]]),
         qcm(10, r`On compare les deux groupes à l'aide de la proportion commune d'améliorés, $\hat{p} = 0{,}55$.`, [
           [V, r`L'hypothèse nulle est l'égalité des proportions d'améliorés dans les deux populations dont proviennent les groupes.`, r`Un test porte sur les populations. Dans les échantillons, les proportions observées ($60$ % et $50$ %) sont évidemment différentes.`],
@@ -628,9 +628,9 @@ Le premier quartile $Q_1$ (le troisième quartile $Q_3$) est la plus petite vale
         qcm(11, r`Comment interpréter ce résultat ?`, [
           [F, r`Il y a $4$ % de chances que l'hypothèse nulle soit vraie.`, r`La valeur $p$ est calculée **en supposant** l'hypothèse nulle vraie : elle ne donne pas sa probabilité.`],
           [F, r`La puissance de ce test est $95$ %, puisque $\alpha = 5$ %.`, r`La puissance est $1 - \beta$, et non $1 - \alpha$. Elle dépend de l'effectif et de l'écart réel.`],
-          [V, r`Si les deux traitements avaient la même efficacité, un écart au moins aussi grand que celui observé aurait une probabilité d'environ $4$ %.`, r`C'est la définition de la valeur $p$, pour un test bilatéral.`],
+          [V, r`Si le traitement et le placebo avaient la même efficacité, un écart au moins aussi grand que celui observé, dans un sens ou dans l'autre, aurait une probabilité d'environ $4$ %.`, r`C'est la définition de la valeur $p$, pour un test bilatéral.`],
           [F, r`Puisque la différence est significative, elle est importante pour les patients.`, r`La significativité dit que l'écart s'explique mal par le hasard. Son importance clinique se juge sur sa taille et son intervalle de confiance.`],
-          [F, r`Un résultat non significatif aurait démontré l'équivalence des deux traitements.`, r`Ne pas rejeter l'hypothèse nulle n'est pas la démontrer : l'essai peut manquer de puissance.`]]),
+          [F, r`Un résultat non significatif aurait démontré que le traitement et le placebo sont équivalents.`, r`Ne pas rejeter l'hypothèse nulle n'est pas la démontrer : l'essai peut manquer de puissance.`]]),
         qcm(12, r`On mesure maintenant la taille de l'effet, toujours d'après le document 4.`, [
           [F, r`L'odds ratio d'amélioration est $1{,}2$.`, r`$\dfrac{120 \times 100}{80 \times 100} = 1{,}5$. C'est le rapport des proportions, $\dfrac{0{,}6}{0{,}5}$, qui vaut $1{,}2$.`],
           [V, r`La différence absolue des proportions d'améliorés est de $10$ points de pourcentage.`, r`$60\ \% - 50\ \% = 10$ points.`],
@@ -641,7 +641,7 @@ Le premier quartile $Q_1$ (le troisième quartile $Q_3$) est la plus petite vale
 • Un résultat « significatif » appelle deux autres questions : l'effet est-il grand ? l'essai est-il bien conduit ?`),
 
       partie('Partie 4 : survie et épidémiologie', 4, '12 min', ['pass-08', 'pass-12'], [
-        r`**Document 5.** Suivi de $10$ patients après un diagnostic, en mois. Le signe $+$ indique une donnée censurée (patient vivant aux dernières nouvelles).
+        r`**Document 5.** Suivi de $10$ patients après un diagnostic, en mois. Le signe $+$ indique une donnée censurée (patient vivant aux dernières nouvelles) ; sans ce signe, le patient est décédé au temps indiqué.
 
 $2$ ; $4^{+}$ ; $6$ ; $6$ ; $9^{+}$ ; $12$ ; $15^{+}$ ; $18$ ; $24^{+}$ ; $24^{+}$
 
@@ -699,7 +699,7 @@ L'intervalle de confiance à $95$ % du risque relatif est $[1{,}7 ; 5{,}3]$.`,
           [V, r`La concentration tend vers un plateau de $20$ mg/L.`, r`$C_{ss} = \dfrac{80}{4} = 20$ mg/L.`],
           [F, r`Doubler le débit permettrait d'atteindre deux fois plus vite la moitié du plateau correspondant.`, r`Le plateau double, mais le délai pour en atteindre la moitié est toujours une demi-vie : il ne dépend que de $k = \dfrac{Cl}{V}$.`],
           [F, r`La moitié du plateau est atteinte au bout de $5$ h.`, r`$k = \dfrac{4}{20} = 0{,}2$ h$^{-1}$, donc la demi-vie est $\dfrac{0{,}693}{0{,}2} \approx 3{,}5$ h. À $5$ h $= \dfrac{1}{k}$, on est déjà à $63$ % du plateau.`],
-          [V, r`Au début de la perfusion, la concentration augmente de $4$ mg/L par heure.`, r`$C'(0) = \dfrac{80}{20} - 0 = 4$ mg/L par heure.`]]),
+          [V, r`À l'instant initial, la concentration augmente à la vitesse de $4$ mg/L par heure.`, r`$C'(0) = \dfrac{80}{20} - 0 = 4$ mg/L par heure.`]]),
         r`**Document 7.** Un patient reçoit $400$ mg d'une molécule en une injection intraveineuse. Le graphique donne sa concentration ; l'axe des ordonnées est logarithmique. Un autre jour, la même dose par voie orale donne une aire sous la courbe de $34{,}6$ mg·h/L.` + figureSemiLog(),
         qcm(20, r`D'après le document 7, avec un modèle à un compartiment :`, [
           [V, r`Le volume de distribution est $40$ L.`, r`On lit $C_0 = 10$ mg/L, donc $V = \dfrac{400}{10} = 40$ L.`],
@@ -760,7 +760,7 @@ Les points de la courbe ROC sont reliés par des segments.` + figureRoc(),
           [F, r`Il y a $720$ groupes de $3$ patients possibles.`, r`L'ordre ne compte pas dans un groupe : $\dbinom{10}{3} = \dfrac{10 \times 9 \times 8}{6} = 120$.`],
           [V, r`La probabilité de ne tirer aucun homme est $\dfrac{1}{6}$.`, r`$\dfrac{\binom{6}{3}}{\binom{10}{3}} = \dfrac{20}{120}$.`],
           [V, r`La probabilité de tirer au moins un homme est $\dfrac{5}{6}$.`, r`C'est l'événement contraire de « aucun homme » : $1 - \dfrac{1}{6}$.`],
-          [V, r`S'il faut leur attribuer trois rôles différents, il y a $720$ façons de le faire.`, r`L'ordre compte : $10 \times 9 \times 8 = 720$ arrangements.`],
+          [V, r`Si l'on confie trois rôles différents à trois des dix patients, il y a $720$ attributions possibles.`, r`On choisit qui tient chaque rôle, donc l'ordre compte : $10 \times 9 \times 8 = 720$ arrangements.`],
           [F, r`La probabilité de tirer exactement deux femmes est $\dfrac{1}{3}$.`, r`$\dfrac{\binom{6}{2} \times \binom{4}{1}}{\binom{10}{3}} = \dfrac{15 \times 4}{120} = \dfrac{1}{2}$.`]])
       ], r`• Dans une étude où l'on choisit le nombre de malades, on ne lit pas de valeur prédictive.
 • Cote et probabilité se confondent souvent : passer par la cote pour multiplier, puis revenir à la probabilité.`),
@@ -855,7 +855,7 @@ Intervalle de confiance à $95$ % de l'odds ratio : $[1{,}5 ; 3{,}4]$.`,
           [F, r`La prévalence au $1$ᵉʳ janvier est $2{,}98$ %.`, r`$2{,}98$ % compte aussi les $98$ nouveaux cas de l'année. Au $1$ᵉʳ janvier : $\dfrac{200}{10\,000} = 2$ %.`],
           [V, r`L'incidence cumulée sur l'année est $1$ %.`, r`On divise par les personnes indemnes au départ : $\dfrac{98}{9\,800} = 0{,}01$.`],
           [V, r`Un traitement qui prolonge la vie des malades sans les guérir ferait augmenter la prévalence.`, r`Les malades restent plus longtemps dans la population, à nombre de nouveaux cas égal. La prévalence augmente avec la durée de la maladie.`],
-          [V, r`Une campagne de prévention efficace ferait d'abord baisser l'incidence.`, r`Elle évite de nouveaux cas. La prévalence ne baisse qu'ensuite, à mesure que les anciens cas disparaissent.`]]),
+          [V, r`Une campagne qui évite de nouveaux cas ferait baisser l'incidence plus vite que la prévalence.`, r`L'incidence baisse dès que des cas sont évités. La maladie est chronique : la prévalence ne baisse que peu à peu, à mesure que les anciens cas disparaissent.`]]),
         r`**Document 6.** Quatre essais fictifs ont comparé un même traitement à un placebo. Pour chacun, la figure donne le hazard ratio de décès (carré) et son intervalle de confiance à $95$ %.
 
 | Essai | Hazard ratio | Intervalle à $95$ % |

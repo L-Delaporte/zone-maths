@@ -151,6 +151,15 @@ Deux contributions de $3$ et de $4$ (en mg).
 • Si ce sont des écarts types de mesures indépendantes, l'écart type du total est $\sqrt{9 + 16} = 5$ mg.
 :::
 
+:::propriete Produit ou quotient de mesures indépendantes
+Ce sont les écarts types **relatifs** qui se combinent par la racine de la somme des carrés. Pour $Q = xy$ ou $Q = \dfrac{x}{y}$, si les erreurs sont petites :
+$$\frac{\sigma_Q}{|Q|} \approx \sqrt{\left(\frac{\sigma_x}{x}\right)^{2} + \left(\frac{\sigma_y}{y}\right)^{2}}.$$
+:::
+
+:::exemple
+Une dose est connue à $3$ % près et un volume à $4$ % près, en écart type. La concentration $\dfrac{D}{V}$ est connue à $\sqrt{3^{2} + 4^{2}} = 5$ % près. L'incertitude maximale donnerait $3 + 4 = 7$ %.
+:::
+
 :::question Pourquoi la seconde valeur est-elle plus petite ?
 Il est rare que deux erreurs indépendantes soient toutes les deux grandes et de même sens : elles se compensent en partie. L'incertitude maximale, elle, envisage ce cas extrême.
 :::`

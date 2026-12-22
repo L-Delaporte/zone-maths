@@ -209,12 +209,12 @@ Les identifiants de chapitre figurent dans les liens, les QR codes imprimés et 
 | Première, maths hors spécialité | `1tc` | `1TC1`… | `data_1tc`, `ds_bank_1tc` | `premiere-tronc-commun` |
 | Première technologique | `1techno` | `1T1`… ; `1T8` : série STD2A | `data_1techno`, `ds_bank_1techno`, `data_1T8` | `premiere-technologique` |
 | Terminale | `tale` | `TA1`, `TG1`… ; `TX` : maths expertes ; `TC` : maths complémentaires | `data_terminale`, `flashcards_tale`, `ds_bank_tale`, `data_complementaires` | `terminale` |
-| Licence 1 à 3 | `L1`, `L2`, `L3` | `L1-LOG`, `L2-DET`… | `cours/L1-LOG`…, `data_l1` (exercices, fiches), `ds_bank_l1`, `data_proofs`… | `l1`, `l2`, `l3` |
+| Licence 1 à 3 | `L1`, `L2`, `L3` | `L1-LOG`, `L2-DET`… | `cours/L1-LOG`…, `data_l1` (exercices, fiches), `ds_bank_l1`, `data_L1-CAL`, `data_L3-HOL`, `data_L3-EDQ` (tout le chapitre sauf le cours), `data_proofs`… | `l1`, `l2`, `l3` |
 | CAPES | `capes` | `capes-01`, `capes-oral2`, `capes-oral2-cas` | `data_capes`, `ds_bank_capes`, `data_proofs` | `capes` |
-| Agrégation | `agreg` | `agreg-01`… | `chapters_agreg`, `data_agreg_01` à `_27`, `agreg_lecons` | `agregation` |
+| Agrégation | `agreg` | `agreg-01`… | `chapters_agreg`, `data_agreg_01` à `_28`, `agreg_lecons` | `agregation` |
 | CRPE | `crpe` | `crpe-01`… | `chapters_crpe`, `cours/crpe-XX`, `exercises_crpe`, `ds_bank_crpe` | `professeur-des-ecoles` |
 | Prépa santé | `sante` | `sante-01`… | `chapters_sante`, `cours/sante-XX`, `exercises_sante`, `ds_bank_sante` | `prepa-sante` |
-| PASS / L.AS | `pass` | `pass-01`… | `chapters_sante`, `cours/pass-XX`, `exercises_pass`, `ds_bank_pass` | `pass-las` |
+| PASS / L.AS | `pass` | `pass-01`… | `chapters_sante`, `cours/pass-XX`, `exercises_pass`, `ds_bank_pass`, `data_pass-12` | `pass-las` |
 | Véto (BCPST) | `veto` | `veto-01`… | `chapters_veto`, `cours/veto-XX`, `exercises_veto`, `exercises_veto_b`, `ds_bank_veto` | `veto-bcpst` |
 
 ## Format des données

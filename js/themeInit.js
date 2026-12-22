@@ -110,3 +110,16 @@ try {
 try {
   if (localStorage.getItem('etabli_police_dys') === '1') document.documentElement.setAttribute('data-dys', '');
 } catch (e) { /* stockage indisponible : police par défaut */ }
+// Impression : toujours en thème clair (tableaux et titres du thème sombre seraient illisibles sur papier), puis retour au thème de l'élève.
+if (window.addEventListener) (function () {
+  var root = document.documentElement, before = null;
+  window.addEventListener('beforeprint', function () {
+    if (root.getAttribute('data-theme') !== 'dark') return;
+    before = 'dark';
+    root.setAttribute('data-theme', 'light');
+  });
+  window.addEventListener('afterprint', function () {
+    if (before) root.setAttribute('data-theme', before);
+    before = null;
+  });
+})();

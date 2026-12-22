@@ -85,7 +85,7 @@ ${section('sujet-corrige', 'Corrigé et barème', `<p class="cours-note">Compose
 ${section('sujet-chapitres', 'Chapitres à travailler', `<ul class="cours-list">${(s.chapitres || []).map((id) => `<li>${link(id)} · <a href="../index.html?chapitre=${encodeURIComponent(id)}">s'entraîner</a></li>`).join('')}</ul>`)}
 
     <nav class="cours-related" aria-label="Autres sujets">
-      <div><p class="cours-related-title">${freres.length ? 'Du même concours' : 'Autres sujets'}</p><ul>${freres.map((o) => `<li><a href="${o.id}.html">${esc(frTypo(o.titre))}</a>, ${esc(o.concours.replace(/^[^,]*,\s*/, ''))}</li>`).join('')}<li><a href="./">Tous les sujets de concours</a></li></ul></div>
+      <div><p class="cours-related-title">${!freres.length ? 'Autres sujets' : ['sante', 'pass'].includes(s.level) ? 'De la même année' : 'Du même concours'}</p><ul>${freres.map((o) => `<li><a href="${o.id}.html">${esc(frTypo(o.titre))}</a>, ${esc(o.concours.replace(/^[^,]*,\s*/, ''))}</li>`).join('')}<li><a href="./">Tous les sujets de concours</a></li></ul></div>
     </nav>`;
     const ld = {
       '@context': 'https://schema.org', '@type': 'LearningResource', name: s.titre, description: desc, url, inLanguage: 'fr', isAccessibleForFree: true,

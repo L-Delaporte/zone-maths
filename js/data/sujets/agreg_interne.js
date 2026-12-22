@@ -26,9 +26,9 @@
         titre: 'Préliminaires : vrai ou faux et questions de cours', points: 3.5, duree: '45 min', chapitres: ['agreg-02', 'agreg-03', 'agreg-05', 'agreg-09'],
         enonce: r`### Objectif et organisation du sujet
 
-Le problème étudie l'application linéaire qui décale les coordonnées d'un vecteur. La **partie I** décrit l'algèbre qu'elle engendre. Les **parties II à IV** en tirent des résultats sur les polygones du plan, jusqu'à un théorème qui transforme tout polygone en polygone régulier. La **partie V** travaille modulo $2$ et décide pour quelles longueurs un jeu très simple sur les entiers se termine toujours.
+Le problème étudie l'application linéaire qui décale les coordonnées d'un vecteur. La **partie I** décrit l'algèbre qu'elle engendre. Les **parties II à IV** en tirent des résultats sur les polygones du plan, jusqu'à un théorème qui transforme tout polygone en polygone régulier (ou, exceptionnellement, en un point). La **partie V** travaille modulo $2$ et décide pour quelles longueurs un jeu très simple sur les entiers se termine toujours.
 
-Les parties II, III et IV utilisent la partie I ; la partie III utilise la partie II ; la partie IV est indépendante de la partie III. La partie V n'utilise que les questions 6, 8 et 9 : elle est indépendante des parties II à IV. Un résultat de l'énoncé peut être admis pour traiter la suite.
+Les parties II, III et IV utilisent la partie I ; les parties III et IV utilisent la partie II ; la partie IV est indépendante de la partie III. La partie V n'utilise que les questions 6, 8 et 9 : elle est indépendante des parties II à IV, sauf la question 32, qui fait la synthèse du problème. Un résultat de l'énoncé peut être admis pour traiter la suite.
 
 ### Notations
 
@@ -75,9 +75,9 @@ $$(a_1 + \cdots + a_m)^{p^r} = a_1^{p^r} + \cdots + a_m^{p^r}.$$
 **7. b)** Soit $j$ un entier premier avec $n$. Montrer que les nombres $\omega^{jk}$, pour $0 \leqslant k \leqslant n - 1$, sont les $n$ racines $n$-ièmes de l'unité, chacune obtenue une seule fois.`,
         corrige: r`**1.** **Fausse.** Pour $n = 2$, prenons
 
-$$A = \begin{pmatrix} 0 & 1 \\ 0 & 1 \end{pmatrix}, \quad B = \begin{pmatrix} 0 & 0 \\ 0 & -1 \end{pmatrix}, \quad A + B = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}.$$
+$$\begin{gathered} A = \begin{pmatrix} 0 & 1 \\ 0 & 1 \end{pmatrix}, \quad B = \begin{pmatrix} 0 & 0 \\ 0 & -1 \end{pmatrix}, \\[1mm] A + B = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}. \end{gathered}$$
 
-$A$ est triangulaire de valeurs propres $0$ et $1$, distinctes : elle est diagonalisable. $B$ est diagonale. Mais $A + B$ n'a que la valeur propre $0$ et n'est pas nulle ; diagonalisable, elle serait semblable à la matrice nulle, donc nulle. Elle n'est pas diagonalisable. *(Le résultat devient vrai si $A$ et $B$ commutent.)*
+$A$ est triangulaire de valeurs propres $0$ et $1$, distinctes : elle est diagonalisable. $B$ est diagonale. Mais $A + B$ n'a que la valeur propre $0$ et n'est pas nulle ; diagonalisable, elle serait semblable à la matrice nulle, donc nulle. Elle n'est pas diagonalisable. Pour $n > 2$, on complète $A$ et $B$ par des lignes et des colonnes de zéros : on a encore $A^2 = A$, donc $A$, matrice d'un projecteur, est diagonalisable ; $B$ reste diagonale, et $A + B$ est encore non nulle, de seule valeur propre $0$. *(Le résultat devient vrai si $A$ et $B$ commutent.)*
 
 **2.** **Vraie.** Soient $G$ l'isobarycentre de $A_1, \ldots, A_m$ et $\varphi$ l'application linéaire associée à $f$. Par définition, $\sum_{i=1}^m \overrightarrow{GA_i} = \vec{0}$. Comme $\overrightarrow{f(G)f(A_i)} = \varphi\left(\overrightarrow{GA_i}\right)$, la linéarité de $\varphi$ donne
 
@@ -126,7 +126,7 @@ L'application $\Phi : a \mapsto a^p$ est ainsi additive ; par récurrence sur $m
         titre: 'Partie I : l’algèbre des matrices circulantes', points: 4, duree: '1 h 05', chapitres: ['agreg-02', 'agreg-06', 'agreg-08', 'agreg-05'],
         enonce: r`Soit $K$ un corps. On note $S$ la matrice de $\mathcal{M}_n(K)$ qui **décale les coordonnées** : pour tout $x \in K^n$ et tout $k$,
 
-$$(Sx)_k = x_{k+1}, \quad \text{c'est-à-dire} \quad Sx = (x_1, x_2, \ldots, x_{n-1}, x_0).$$
+$$\begin{gathered} (Sx)_k = x_{k+1}, \quad \text{c'est-à-dire} \\[1mm] Sx = (x_1, x_2, \ldots, x_{n-1}, x_0). \end{gathered}$$
 
 On dit qu'une matrice est **circulante** si elle est de la forme $a_0 I_n + a_1 S + \cdots + a_{n-1}S^{n-1}$ avec $a_0, \ldots, a_{n-1} \in K$. On note $\mathcal{C}_n(K)$ l'ensemble de ces matrices.
 
@@ -154,11 +154,11 @@ $$v_j = \left(1, \omega^j, \omega^{2j}, \ldots, \omega^{(n-1)j}\right) \in \math
 
 **13. a)** Soient $a, b, c \in \mathbb{C}$ et $j = e^{2i\pi/3}$. Calculer de deux façons un déterminant circulant de taille $3$ et en déduire que
 
-$$a^3 + b^3 + c^3 - 3abc = (a + b + c)(a + jb + j^2c)(a + j^2b + jc).$$
+$$\begin{gathered} a^3 + b^3 + c^3 - 3abc = \\[1mm] (a + b + c)(a + jb + j^2c)(a + j^2b + jc). \end{gathered}$$
 
 **13. b)** Soient $a, b \in \mathbb{C}$. Calculer, à l'aide de la question 12, le déterminant de la matrice de $\mathcal{M}_n(\mathbb{C})$ dont les coefficients diagonaux valent $a$ et tous les autres $b$.
 
-**14.** Soient $p$ un nombre premier et $a_0, \ldots, a_{p-1}$ des entiers relatifs. On prend $n = p$ et on pose $C = a_0 I_p + a_1 S + \cdots + a_{p-1}S^{p-1}$, matrice à coefficients entiers. Montrer que
+**14.** Soient $p$ un nombre premier et $a_0, \ldots, a_{p-1}$ des entiers relatifs. On prend $n = p$, $K = \mathbb{Q}$, et on pose $C = a_0 I_p + a_1 S + \cdots + a_{p-1}S^{p-1}$, matrice à coefficients entiers. Montrer que
 
 $$\det C \equiv a_0 + a_1 + \cdots + a_{p-1} \pmod p.$$
 
@@ -209,7 +209,7 @@ La matrice $U$ ne dépend pas de $C$.
 
 **13. a)** Prenons $n = 3$, donc $\omega = j$, et $P = a + bX + cX^2$. D'une part, en développant selon la première ligne,
 
-$$\begin{aligned} \begin{vmatrix} a & b & c \\ c & a & b \\ b & c & a \end{vmatrix} &= a(a^2 - bc) - b(ca - b^2) + c(c^2 - ab) \\ &= a^3 + b^3 + c^3 - 3abc. \end{aligned}$$
+$$\begin{aligned} &\begin{vmatrix} a & b & c \\ c & a & b \\ b & c & a \end{vmatrix} \\ &= a(a^2 - bc) - b(ca - b^2) + c(c^2 - ab) \\ &= a^3 + b^3 + c^3 - 3abc. \end{aligned}$$
 
 D'autre part, d'après 12. b), ce déterminant vaut $P(1)P(j)P(j^2)$, avec $P(1) = a + b + c$, $P(j) = a + jb + j^2c$ et $P(j^2) = a + j^2b + j^4c = a + j^2b + jc$. D'où l'égalité.
 
@@ -221,7 +221,7 @@ $$(a - b)^{n-1}\left(a + (n-1)b\right).$$
 
 L'anneau $\mathcal{C}_p(\mathbb{F}_p)$ est commutatif (question 9) et $p \cdot I_p = 0$ dans cet anneau. D'après la question 6. b) avec $r = 1$, puis le petit théorème de Fermat et $S^p = I_p$ :
 
-$$\overline{C}^{\,p} = \sum_{j=0}^{p-1} \overline{a_j}^{\,p}\,S^{jp} = \sum_{j=0}^{p-1} \overline{a_j}\,I_p = \overline{s}\,I_p, \quad \text{où } s = a_0 + \cdots + a_{p-1}.$$
+$$\begin{aligned} \overline{C}^{\,p} &= \sum_{j=0}^{p-1} \overline{a_j}^{\,p}\,S^{jp} = \sum_{j=0}^{p-1} \overline{a_j}\,I_p \\ &= \overline{s}\,I_p, \quad \text{où } s = a_0 + \cdots + a_{p-1}. \end{aligned}$$
 
 En prenant les déterminants : $\left(\det\overline{C}\right)^p = \overline{s}^{\,p}$. Or $y^p = y$ pour tout $y \in \mathbb{F}_p$. Donc $\det\overline{C} = \overline{s}$, ce qui est la congruence demandée.
 
@@ -282,7 +282,7 @@ Les sommets de $\mathcal{P}$ voisins de $\omega^{jk}$ sont $\omega^{jk+1}$ et $\
 
 <svg class="geo-svg-figure" viewBox="0 0 360 205" width="360" height="205" style="width:100%; max-width:360px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Deux polygones réguliers à cinq sommets inscrits dans un cercle. À gauche, v₁ : les sommets z₀ à z₄ sont voisins et forment le pentagone convexe. À droite, v₂ : les mêmes points sont reliés de deux en deux et forment le pentagone étoilé." xmlns="http://www.w3.org/2000/svg"><circle cx="95" cy="95" r="62" fill="none" stroke="var(--text-muted, #64748b)" stroke-dasharray="3 4"/><polygon points="157,95 114.2,36 44.8,58.6 44.8,131.4 114.2,154" fill="none" stroke="var(--fig-bleu, #2563eb)" stroke-width="2" /><circle cx="157" cy="95" r="3" fill="var(--fig-bleu, #2563eb)"/><text x="171.9" y="100" fill="var(--text-main, #0f172a)" font-size="14" text-anchor="middle">z₀</text><circle cx="114.2" cy="36" r="3" fill="var(--fig-bleu, #2563eb)"/><text x="118.8" y="26.9" fill="var(--text-main, #0f172a)" font-size="14" text-anchor="middle">z₁</text><circle cx="44.8" cy="58.6" r="3" fill="var(--fig-bleu, #2563eb)"/><text x="32.8" y="54.8" fill="var(--text-main, #0f172a)" font-size="14" text-anchor="middle">z₂</text><circle cx="44.8" cy="131.4" r="3" fill="var(--fig-bleu, #2563eb)"/><text x="32.8" y="145.2" fill="var(--text-main, #0f172a)" font-size="14" text-anchor="middle">z₃</text><circle cx="114.2" cy="154" r="3" fill="var(--fig-bleu, #2563eb)"/><text x="118.8" y="173.1" fill="var(--text-main, #0f172a)" font-size="14" text-anchor="middle">z₄</text><text x="95" y="195" fill="var(--fig-bleu, #2563eb)" font-size="14" text-anchor="middle">v₁ : convexe</text><circle cx="265" cy="95" r="62" fill="none" stroke="var(--text-muted, #64748b)" stroke-dasharray="3 4"/><polygon points="327,95 214.8,58.6 284.2,154 284.2,36 214.8,131.4" fill="none" stroke="var(--fig-rouge, #dc2626)" stroke-width="2" /><circle cx="327" cy="95" r="3" fill="var(--fig-rouge, #dc2626)"/><text x="341.9" y="100" fill="var(--text-main, #0f172a)" font-size="14" text-anchor="middle">z₀</text><circle cx="214.8" cy="58.6" r="3" fill="var(--fig-rouge, #dc2626)"/><text x="202.8" y="54.8" fill="var(--text-main, #0f172a)" font-size="14" text-anchor="middle">z₁</text><circle cx="284.2" cy="154" r="3" fill="var(--fig-rouge, #dc2626)"/><text x="288.8" y="173.1" fill="var(--text-main, #0f172a)" font-size="14" text-anchor="middle">z₂</text><circle cx="284.2" cy="36" r="3" fill="var(--fig-rouge, #dc2626)"/><text x="288.8" y="26.9" fill="var(--text-main, #0f172a)" font-size="14" text-anchor="middle">z₃</text><circle cx="214.8" cy="131.4" r="3" fill="var(--fig-rouge, #dc2626)"/><text x="202.8" y="145.2" fill="var(--text-main, #0f172a)" font-size="14" text-anchor="middle">z₄</text><text x="265" y="195" fill="var(--fig-rouge, #dc2626)" font-size="14" text-anchor="middle">v₂ : étoilé</text></svg>
 
-Pour $n = 6$ : $\omega^2 = j$, donc $v_2 = (1, j, j^2, 1, j, j^2)$ est un triangle équilatéral parcouru deux fois. Et $\omega^3 = -1$, donc $v_3 = (1, -1, 1, -1, 1, -1)$ est un segment parcouru six fois.
+Pour $n = 6$, notons $\zeta = \omega^2 = e^{2i\pi/3}$ : $v_2 = (1, \zeta, \zeta^2, 1, \zeta, \zeta^2)$ est un triangle équilatéral parcouru deux fois. Et $\omega^3 = -1$, donc $v_3 = (1, -1, 1, -1, 1, -1)$ est un segment parcouru six fois.
 
 **17.** Ici $\omega = i$ et $\omega^{-2k} = (-1)^k$, donc $\widehat{z}_2 = \frac{1}{4}(z_0 - z_1 + z_2 - z_3)$. Le quadrilatère est un parallélogramme, éventuellement aplati, si et seulement si $\overrightarrow{z_0z_1} = \overrightarrow{z_3z_2}$, c'est-à-dire $z_1 - z_0 = z_2 - z_3$, ce qui s'écrit $\widehat{z}_2 = 0$.
 
@@ -313,7 +313,7 @@ Pour $n = 3$, il n'y a aucune condition : tout triangle est l'image affine d'un 
         titre: 'Partie III : prendre les milieux, encore et encore', points: 3, duree: '1 h', chapitres: ['agreg-02', 'agreg-08', 'agreg-09'],
         enonce: r`Le **polygone des milieux** d'un polygone $z$ est le polygone $z'$ dont les sommets sont les milieux des côtés de $z$ :
 
-$$z'_k = \frac{z_k + z_{k+1}}{2} \quad (0 \leqslant k \leqslant n - 1), \quad \text{c'est-à-dire} \quad z' = Mz \text{ avec } M = \frac{1}{2}(I_n + S).$$
+$$\begin{gathered} z'_k = \frac{z_k + z_{k+1}}{2} \quad (0 \leqslant k \leqslant n - 1), \\[1mm] \text{c'est-à-dire } z' = Mz, \text{ avec } M = \frac{1}{2}(I_n + S). \end{gathered}$$
 
 On pose $\rho = \cos\frac{\pi}{n}$. Pour $m \in \mathbb{N}$, on note $z^{(m)} = M^m z$ : c'est le polygone obtenu en répétant $m$ fois la construction. On note $g = \widehat{z}_0$ l'affixe de l'isobarycentre de $z$.
 
@@ -333,7 +333,7 @@ et en déduire la limite de $z^{(m)}$ quand $m$ tend vers $+\infty$.
 
 **21.** Les polygones $z^{(m)}$ se resserrent autour de $g$. On cherche maintenant leur **forme limite**, en les agrandissant dans le rapport $\rho^{-m}$. On suppose $n \geqslant 4$ et on pose
 
-$$q = \frac{\cos(2\pi/n)}{\cos(\pi/n)}, \qquad u^{(m)} = \widehat{z}_1\,e^{i\pi m/n}\,v_1 + \widehat{z}_{n-1}\,e^{-i\pi m/n}\,v_{n-1}.$$
+$$\begin{gathered} q = \frac{\cos(2\pi/n)}{\cos(\pi/n)}, \\[1mm] u^{(m)} = \widehat{z}_1\,e^{i\pi m/n}\,v_1 + \widehat{z}_{n-1}\,e^{-i\pi m/n}\,v_{n-1}. \end{gathered}$$
 
 **21. a)** Vérifier que $0 \leqslant q < 1$ et que $|\mu_j| \leqslant q\rho$ pour $2 \leqslant j \leqslant n - 2$.
 
@@ -344,13 +344,13 @@ $$q = \frac{\cos(2\pi/n)}{\cos(\pi/n)}, \qquad u^{(m)} = \widehat{z}_1\,e^{i\pi 
 **21. d)** Que dire de $u^{(m+2)}$ par rapport à $u^{(m)}$ ? Résumer en une ou deux phrases ce que devient, vu à la loupe, un polygone dont on prend indéfiniment les milieux.`,
         corrige: r`**19. a)** Comme $Sv_j = \omega^j v_j$, on a $Mv_j = \frac{1}{2}(1 + \omega^j)v_j$. En factorisant par l'angle moitié :
 
-$$\frac{1 + e^{2i\pi j/n}}{2} = e^{i\pi j/n}\,\frac{e^{-i\pi j/n} + e^{i\pi j/n}}{2} = \cos\left(\frac{\pi j}{n}\right)e^{i\pi j/n}.$$
+$$\begin{aligned} \frac{1 + e^{2i\pi j/n}}{2} &= e^{i\pi j/n}\,\frac{e^{-i\pi j/n} + e^{i\pi j/n}}{2} \\ &= \cos\left(\frac{\pi j}{n}\right)e^{i\pi j/n}. \end{aligned}$$
 
 **19. b)** $M$ est diagonalisable de valeurs propres $\mu_0, \ldots, \mu_{n-1}$ (question 12. b). Pour $0 \leqslant j \leqslant n - 1$, on a $0 \leqslant \frac{\pi j}{n} < \pi$, donc $\mu_j = 0$ si et seulement si $\frac{\pi j}{n} = \frac{\pi}{2}$, c'est-à-dire $n = 2j$. Un tel $j$ existe si et seulement si $n$ est pair. Donc $0$ n'est pas valeur propre, c'est-à-dire que $M$ est inversible, si et seulement si $n$ est impair.
 
 **19. c)** Comme $M$ est inversible, il existe un unique polygone $z$ tel que $Mz = w$ : on peut le retrouver. De plus, la somme alternée se télescope :
 
-$$\sum_{k=0}^{n-1} (-1)^k w_k = \frac{1}{2}\sum_{k=0}^{n-1} \left((-1)^k z_k - (-1)^{k+1}z_{k+1}\right) = \frac{z_0 - (-1)^n z_n}{2} = z_0,$$
+$$\begin{aligned} \sum_{k=0}^{n-1} (-1)^k w_k &= \sum_{k=0}^{n-1} \frac{(-1)^k z_k - (-1)^{k+1}z_{k+1}}{2} \\ &= \frac{z_0 - (-1)^n z_n}{2} = z_0, \end{aligned}$$
 
 car $n$ est impair et $z_n = z_0$. Donc $z_0 = w_0 - w_1 + w_2 - \cdots + w_{n-1}$. *(Les autres sommets s'obtiennent ensuite de proche en proche, par $z_{k+1} = 2w_k - z_k$.)*
 
@@ -366,7 +366,7 @@ $$\begin{aligned} \left\|z^{(m)} - g\,v_0\right\|^2 &= n\sum_{j=1}^{n-1} |\mu_j|
 
 On prend la racine carrée. Comme $n \geqslant 3$, $0 < \frac{\pi}{n} \leqslant \frac{\pi}{3}$, donc $\frac{1}{2} \leqslant \rho < 1$ et $\rho^m \to 0$ : $z^{(m)}$ tend vers $g\,v_0$. Tous les sommets convergent vers l'isobarycentre de $z$.
 
-<svg class="geo-svg-figure" viewBox="0 0 340 220" width="340" height="220" style="width:100%; max-width:340px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Un hexagone irrégulier non convexe et ses cinq polygones de milieux successifs, emboîtés les uns dans les autres. Ils deviennent de plus en plus réguliers et se resserrent autour de l’isobarycentre, marqué par un point." xmlns="http://www.w3.org/2000/svg"><polygon points="20,150 150,205 318,120 205,95 262,18 70,40" fill="none" stroke="var(--text-main, #0f172a)" stroke-width="2" /><polygon points="85,177.5 234,162.5 261.5,107.5 233.5,56.5 166,29 45,95" fill="none" stroke="var(--fig-bleu, #2563eb)" stroke-width="2" stroke-opacity="0.9"/><polygon points="159.5,170 247.8,135 247.5,82 199.8,42.8 105.5,62 65,136.3" fill="none" stroke="var(--fig-vert, #047857)" stroke-width="2" stroke-opacity="0.9"/><polygon points="203.6,152.5 247.6,108.5 223.6,62.4 152.6,52.4 85.3,99.1 112.3,153.1" fill="none" stroke="var(--fig-violet, #7c3aed)" stroke-width="2" stroke-opacity="0.9"/><polygon points="225.6,130.5 235.6,85.4 188.1,57.4 118.9,75.8 98.8,126.1 157.9,152.8" fill="none" stroke="var(--fig-orange, #b45309)" stroke-width="2" stroke-opacity="0.9"/><polygon points="230.6,108 211.9,71.4 153.5,66.6 108.8,100.9 128.3,139.5 191.8,141.7" fill="none" stroke="var(--fig-rouge, #dc2626)" stroke-width="2" stroke-opacity="0.9"/><circle cx="170.8" cy="104.7" r="3" fill="var(--fig-rouge, #dc2626)"/></svg>
+<svg class="geo-svg-figure" viewBox="0 0 340 220" width="340" height="220" style="width:100%; max-width:340px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Un hexagone irrégulier non convexe et ses cinq polygones de milieux successifs. Ils deviennent de plus en plus réguliers et se resserrent autour de l’isobarycentre, marqué par un point." xmlns="http://www.w3.org/2000/svg"><polygon points="20,150 150,205 318,120 205,95 262,18 70,40" fill="none" stroke="var(--text-main, #0f172a)" stroke-width="2" /><polygon points="85,177.5 234,162.5 261.5,107.5 233.5,56.5 166,29 45,95" fill="none" stroke="var(--fig-bleu, #2563eb)" stroke-width="2" stroke-opacity="0.9"/><polygon points="159.5,170 247.8,135 247.5,82 199.8,42.8 105.5,62 65,136.3" fill="none" stroke="var(--fig-vert, #047857)" stroke-width="2" stroke-opacity="0.9"/><polygon points="203.6,152.5 247.6,108.5 223.6,62.4 152.6,52.4 85.3,99.1 112.3,153.1" fill="none" stroke="var(--fig-violet, #7c3aed)" stroke-width="2" stroke-opacity="0.9"/><polygon points="225.6,130.5 235.6,85.4 188.1,57.4 118.9,75.8 98.8,126.1 157.9,152.8" fill="none" stroke="var(--fig-orange, #b45309)" stroke-width="2" stroke-opacity="0.9"/><polygon points="230.6,108 211.9,71.4 153.5,66.6 108.8,100.9 128.3,139.5 191.8,141.7" fill="none" stroke="var(--fig-rouge, #dc2626)" stroke-width="2" stroke-opacity="0.9"/><circle cx="170.8" cy="104.7" r="3" fill="var(--fig-rouge, #dc2626)"/></svg>
 
 **21. a)** Comme $n \geqslant 4$, $0 < \frac{\pi}{n} < \frac{2\pi}{n} \leqslant \frac{\pi}{2}$. Le cosinus étant strictement décroissant sur $\left[0 ; \frac{\pi}{2}\right]$, $0 \leqslant \cos\frac{2\pi}{n} < \cos\frac{\pi}{n}$, d'où $0 \leqslant q < 1$.
 
@@ -374,15 +374,15 @@ Pour $2 \leqslant j \leqslant n - 2$, $\frac{\pi j}{n} \in \left[\frac{2\pi}{n} 
 
 **21. b)** On a $\mu_1 = \rho\,e^{i\pi/n}$. De plus
 
-$$\mu_{n-1} = \cos\left(\pi - \frac{\pi}{n}\right)e^{i(\pi - \pi/n)} = (-\rho)\left(-e^{-i\pi/n}\right) = \rho\,e^{-i\pi/n}.$$
+$$\begin{aligned} \mu_{n-1} &= \cos\left(\pi - \frac{\pi}{n}\right)e^{i(\pi - \pi/n)} \\ &= (-\rho)\left(-e^{-i\pi/n}\right) = \rho\,e^{-i\pi/n}. \end{aligned}$$
 
 Ainsi, dans $\rho^{-m}(z^{(m)} - g\,v_0) = \sum_{j=1}^{n-1} (\mu_j/\rho)^m\,\widehat{z}_j\,v_j$, les termes d'indices $1$ et $n - 1$ ont pour somme $u^{(m)}$. Il reste, avec 15. a) et la question précédente :
 
-$$\left\|\rho^{-m}\left(z^{(m)} - g\,v_0\right) - u^{(m)}\right\|^2 = n\sum_{j=2}^{n-2} \left|\frac{\mu_j}{\rho}\right|^{2m} |\widehat{z}_j|^2 \leqslant q^{2m}\,n\sum_{j=0}^{n-1} |\widehat{z}_j|^2 = q^{2m}\|z\|^2.$$
+$$\begin{aligned} &\left\|\rho^{-m}\left(z^{(m)} - g\,v_0\right) - u^{(m)}\right\|^2 \\ &\quad = n\sum_{j=2}^{n-2} \left|\frac{\mu_j}{\rho}\right|^{2m} |\widehat{z}_j|^2 \\ &\quad \leqslant q^{2m}\,n\sum_{j=0}^{n-1} |\widehat{z}_j|^2 = q^{2m}\|z\|^2. \end{aligned}$$
 
 **21. c)** Posons $r = |\widehat{z}_1|$ et $s = |\widehat{z}_{n-1}|$. Le sommet d'indice $k$ de $u^{(m)}$ a pour affixe
 
-$$u^{(m)}_k = r\,e^{ia}e^{i\theta} + s\,e^{ib}e^{-i\theta}, \quad \text{avec } \theta = \frac{\pi m}{n} + \frac{2\pi k}{n}.$$
+$$\begin{gathered} u^{(m)}_k = r\,e^{ia}e^{i\theta} + s\,e^{ib}e^{-i\theta}, \\[1mm] \text{avec } \theta = \frac{\pi m}{n} + \frac{2\pi k}{n}. \end{gathered}$$
 
 Mettons $e^{i(a+b)/2}$ en facteur et posons $\psi = \theta + \frac{a - b}{2}$ :
 
@@ -430,7 +430,7 @@ En déduire que $T_j z$ a le même isobarycentre que $z$, et que $T_j v_l = 0$ s
 
 **24. c)** Conclure : énoncer un théorème sur la nature de $z^*$, sur son centre et sur le rayon de son cercle circonscrit.
 
-**24. d)** Soit $J$ une partie de $\{2, \ldots, n - 1\}$, distincte de $\{2, \ldots, n-1\}$. Montrer qu'il existe un polygone $z$ dont l'image par le produit des $T_j$, $j \in J$, n'est ni régulière (au sens de la question 16), ni réduite à un point.
+**24. d)** Soit $J$ une partie de $\{2, \ldots, n - 1\}$, distincte de $\{2, \ldots, n-1\}$. Montrer qu'il existe un polygone $z$ dont l'image par le produit des $T_j$, $j \in J$ (l'identité si $J$ est vide), n'est ni régulière (au sens de la question 16), ni réduite à un point.
 
 **25.** *(Cas $n = 3$.)* Soit $ABC$ un triangle non aplati, dont les sommets $A$, $B$, $C$ sont parcourus dans le sens direct. On construit, à l'extérieur du triangle, un triangle équilatéral sur chacun des côtés. Montrer que les centres de ces trois triangles forment un triangle équilatéral de même centre de gravité que $ABC$.
 
@@ -439,7 +439,9 @@ En déduire que $T_j z$ a le même isobarycentre que $z$, et que $T_j v_l = 0$ s
 
 *(Si $z_k \neq z_{k+1}$ et $n \neq 2j$, le triangle $w_k z_k z_{k+1}$ est isocèle en $w_k$, et les vecteurs $\overrightarrow{w_kz_k}$ et $\overrightarrow{w_kz_{k+1}}$ font l'angle orienté $\frac{2\pi j}{n}$.)*
 
-**22. b)** • Si $n = 2j$, $\omega^j = -1$ et $w_k = \frac{z_k + z_{k+1}}{2}$ : c'est le milieu du côté.
+**22. b)** Si $z_k = z_{k+1}$, alors $w_k = z_k$. Supposons désormais $z_k \neq z_{k+1}$.
+
+• Si $n = 2j$, $\omega^j = -1$ et $w_k = \frac{z_k + z_{k+1}}{2}$ : c'est le milieu du côté.
 
 • Si $n = 3$, l'angle est $\pm\frac{2\pi}{3}$ modulo $2\pi$. La rotation d'angle $\pm\frac{2\pi}{3}$ autour du centre d'un triangle équilatéral permute ses sommets : par unicité, $w_k$ est le centre d'un des deux triangles équilatéraux de côté $[z_k\,z_{k+1}]$.
 
@@ -453,7 +455,7 @@ Pour $l = 0$ : $T_j v_0 = v_0$. En écrivant $z = \sum_l \widehat{z}_l v_l$, la 
 
 **24. b)** Posons $\Pi = \prod_{i=1}^{n-1}(1 - \omega^i)$, qui n'est pas nul. D'une part $\prod_{j=2}^{n-1}(1 - \omega^j) = \dfrac{\Pi}{1 - \omega}$. D'autre part, en mettant $\omega$ en facteur dans chacun des $n - 2$ termes et en posant $i = j - 1$ :
 
-$$\prod_{j=2}^{n-1}(\omega - \omega^j) = \omega^{n-2}\prod_{i=1}^{n-2}(1 - \omega^i) = \frac{\omega^{n-2}\,\Pi}{1 - \omega^{n-1}} = \frac{\omega^{-2}\,\Pi}{1 - \omega^{-1}}.$$
+$$\begin{aligned} \prod_{j=2}^{n-1}(\omega - \omega^j) &= \omega^{n-2}\prod_{i=1}^{n-2}(1 - \omega^i) \\ &= \frac{\omega^{n-2}\,\Pi}{1 - \omega^{n-1}} = \frac{\omega^{-2}\,\Pi}{1 - \omega^{-1}}. \end{aligned}$$
 
 Le quotient vaut $\omega^{-2} \times \dfrac{1 - \omega}{1 - \omega^{-1}}$. Or $1 - \omega = -\omega(1 - \omega^{-1})$. Il vaut donc $\omega^{-2} \times (-\omega) = -\omega^{-1}$, et $c = -\omega^{-1}\,\widehat{z}_1$.
 
@@ -471,7 +473,7 @@ car ni $1$ ni $l$ n'est dans $J$. Ses coordonnées sur $v_1$ et $v_l$ sont toute
 
 La rotation de centre $w_k$ associée à $T_2$ a pour angle $\frac{4\pi}{3}$, c'est-à-dire $-\frac{2\pi}{3}$ modulo $2\pi$. Vu de $w_k$, on va de $z_k$ à $z_{k+1}$ en tournant dans le sens indirect : $w_k$ est à droite du côté orienté, donc à l'extérieur du triangle. D'après 22. b), $T_2 z$ est ainsi formé des centres des triangles équilatéraux extérieurs.
 
-Pour $n = 3$, la liste $T_2, \ldots, T_{n-1}$ se réduit à $T_2$. D'après 24, $T_2 z$ est un triangle équilatéral de même isobarycentre que $ABC$, sauf si $\widehat{z}_1 = 0$. Ce cas est exclu : on aurait $z = \widehat{z}_0v_0 + \widehat{z}_2v_2$, donc $ABC$ réduit à un point ou équilatéral indirect, puisque $v_2 = (1, j^2, j)$ est parcouru dans le sens indirect. C'est le théorème de Napoléon.
+Pour $n = 3$, la liste $T_2, \ldots, T_{n-1}$ se réduit à $T_2$. D'après 24, $T_2 z$ est un triangle équilatéral de même isobarycentre que $ABC$, sauf si $\widehat{z}_1 = 0$. Ce cas est exclu : on aurait $z = \widehat{z}_0v_0 + \widehat{z}_2v_2$, donc $ABC$ réduit à un point ou équilatéral indirect, puisque $v_2 = (1, \omega^2, \omega)$ est parcouru dans le sens indirect. C'est le théorème de Napoléon.
 
 **26.** Pour $n = 4$, la liste est $T_2, T_3$ et $T_2 w = T_2T_3z = z^*$ : d'après 24, c'est un polygone régulier convexe d'indice $1$, c'est-à-dire un carré, ou un point.
 
@@ -479,7 +481,7 @@ Posons $y = T_2 w = \widehat{z}_0 v_0 + c\,v_1$. Ici $\omega = i$ et $y_{k+1} - 
 
 $$y_1 - y_0 = \frac{w_2 - w_0}{2} \quad \text{et} \quad y_2 - y_1 = \frac{w_3 - w_1}{2},$$
 
-d'où $w_3 - w_1 = i\,(w_2 - w_0)$. En prenant les modules, $w_1w_3 = w_0w_2$ ; si cette longueur n'est pas nulle, le vecteur $\overrightarrow{w_1w_3}$ se déduit de $\overrightarrow{w_0w_2}$ par une rotation d'un quart de tour : les segments sont perpendiculaires.
+d'où $w_3 - w_1 = i\,(w_2 - w_0)$. En prenant les modules, $|w_3 - w_1| = |w_2 - w_0|$ ; si cette longueur n'est pas nulle, le vecteur $\overrightarrow{w_1w_3}$ se déduit de $\overrightarrow{w_0w_2}$ par une rotation d'un quart de tour : les segments sont perpendiculaires.
 
 <svg class="geo-svg-figure" viewBox="0 0 428 428" width="428" height="428" style="width:100%; max-width:428px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Un quadrilatère convexe z₀z₁z₂z₃ et les carrés construits à l’extérieur sur ses quatre côtés, de centres w₀, w₁, w₂ et w₃. Les segments qui joignent les centres opposés, w₀w₂ et w₁w₃, ont la même longueur et se coupent à angle droit." xmlns="http://www.w3.org/2000/svg"><g transform="translate(24 45)"><polygon points="110,215 244.4,240.2 219.2,374.6 84.8,349.4" fill="none" stroke="var(--text-muted, #64748b)" stroke-width="2" stroke-dasharray="4 4"/><polygon points="244.4,240.2 278,122.6 395.6,156.2 362,273.8" fill="none" stroke="var(--text-muted, #64748b)" stroke-width="2" stroke-dasharray="4 4"/><polygon points="278,122.6 152,89 185.6,-37 311.6,-3.4" fill="none" stroke="var(--text-muted, #64748b)" stroke-width="2" stroke-dasharray="4 4"/><polygon points="152,89 110,215 -16,173 26,47" fill="none" stroke="var(--text-muted, #64748b)" stroke-width="2" stroke-dasharray="4 4"/><polygon points="110,215 244.4,240.2 278,122.6 152,89" fill="none" stroke="var(--text-main, #0f172a)" stroke-width="2" /><line x1="164.6" y1="294.8" x2="231.8" y2="42.8" stroke="var(--fig-bleu, #2563eb)" stroke-width="2.5" /><line x1="320" y1="198.2" x2="68" y2="131" stroke="var(--fig-rouge, #dc2626)" stroke-width="2.5" /><circle cx="110" cy="215" r="3" fill="var(--text-main, #0f172a)"/><text x="123" y="208" fill="var(--text-main, #0f172a)" font-size="14" text-anchor="middle">z₀</text><circle cx="244.4" cy="240.2" r="3" fill="var(--text-main, #0f172a)"/><text x="230.4" y="233.2" fill="var(--text-main, #0f172a)" font-size="14" text-anchor="middle">z₁</text><circle cx="278" cy="122.6" r="3" fill="var(--text-main, #0f172a)"/><text x="262" y="138.6" fill="var(--text-main, #0f172a)" font-size="14" text-anchor="middle">z₂</text><circle cx="152" cy="89" r="3" fill="var(--text-main, #0f172a)"/><text x="168" y="107" fill="var(--text-main, #0f172a)" font-size="14" text-anchor="middle">z₃</text><circle cx="164.6" cy="294.8" r="4" fill="var(--fig-bleu, #2563eb)"/><text x="164.6" y="313.8" fill="var(--fig-bleu, #2563eb)" font-size="14" text-anchor="middle">w₀</text><circle cx="320" cy="198.2" r="4" fill="var(--fig-rouge, #dc2626)"/><text x="334" y="203.2" fill="var(--fig-rouge, #dc2626)" font-size="14" text-anchor="middle">w₁</text><circle cx="231.8" cy="42.8" r="4" fill="var(--fig-bleu, #2563eb)"/><text x="231.8" y="33.8" fill="var(--fig-bleu, #2563eb)" font-size="14" text-anchor="middle">w₂</text><circle cx="68" cy="131" r="4" fill="var(--fig-rouge, #dc2626)"/><text x="54" y="136" fill="var(--fig-rouge, #dc2626)" font-size="14" text-anchor="middle">w₃</text></g></svg>
 
@@ -499,7 +501,7 @@ d'où $w_3 - w_1 = i\,(w_2 - w_0)$. En prenant les modules, $w_1w_3 = w_0w_2$ ; 
         titre: 'Partie V : le jeu des différences', points: 4, duree: '1 h 20', chapitres: ['agreg-05', 'agreg-06', 'agreg-02'],
         enonce: r`Dans cette partie, $n \geqslant 2$. Le **jeu des différences** consiste à disposer $n$ entiers naturels en cercle, puis à remplacer chacun par l'écart (positif) avec son voisin suivant, et à recommencer. On étudie donc l'application $D : \mathbb{N}^n \to \mathbb{N}^n$ définie par
 
-$$D(x)_k = |x_{k+1} - x_k| \quad (0 \leqslant k \leqslant n - 1), \quad \text{avec } x_n = x_0.$$
+$$\begin{gathered} D(x)_k = |x_{k+1} - x_k| \quad (0 \leqslant k \leqslant n - 1), \\[1mm] \text{avec } x_n = x_0. \end{gathered}$$
 
 On note $D^m$ l'application $D$ itérée $m$ fois et $\max x$ le plus grand des entiers $x_k$. On dit que le jeu **s'arrête** en partant de $x$ s'il existe $m$ tel que $D^m(x) = (0, \ldots, 0)$.
 
@@ -536,7 +538,7 @@ On note $D^m$ l'application $D$ itérée $m$ fois et $\max x$ le plus grand des 
 **32.** *(Synthèse.)* On prend $n = 2^r$ avec $r \geqslant 2$. Décomposer $X^n - 1$ en facteurs irréductibles dans $\mathbb{C}[X]$, puis dans $\mathbb{F}_2[X]$. Expliquer en quelques lignes comment ces deux décompositions, pour une même matrice de décalage, conduisent d'un côté à la géométrie des parties II à IV et de l'autre à l'arrêt du jeu.`,
         corrige: r`**27. a)** On obtient successivement, sans oublier l'écart entre le dernier nombre et le premier :
 
-$$\begin{aligned} (0, 1, 3, 7) &\to (1, 2, 4, 7) \to (1, 2, 3, 6) \to (1, 1, 3, 5) \\ &\to (0, 2, 2, 4) \to (2, 0, 2, 4) \to (2, 2, 2, 2) \\ &\to (0, 0, 0, 0). \end{aligned}$$
+$$\begin{aligned} (0, 1, 3, 7) &\to (1, 2, 4, 7) \to (1, 2, 3, 6) \\ &\to (1, 1, 3, 5) \to (0, 2, 2, 4) \\ &\to (2, 0, 2, 4) \to (2, 2, 2, 2) \\ &\to (0, 0, 0, 0). \end{aligned}$$
 
 Le jeu s'arrête en $7$ étapes.
 
@@ -582,7 +584,7 @@ Soit $x \in \{0, 1\}^n$. D'après 28, tous les $D^m(x)$ sont dans $\{0, 1\}^n$, 
 
 $$\overline{D^{2^s}(x)} = (I_n + S)^{2^s}\,\overline{x} = (I_n + S)\,\overline{x} = \overline{D(x)}.$$
 
-Donc $D^{2^s}(x) = D(x)$. En appliquant $D^{i}$, on a $D^{m + 2^s - 1}(x) = D^m(x)$ pour tout $m \geqslant 1$ : la suite est périodique dès le rang $1$ et $2^s - 1$ est une période. Soit $t$ la plus petite période. La division euclidienne $2^s - 1 = tq + t'$, avec $0 \leqslant t' < t$, montre que $t'$ est nul, sinon ce serait une période plus petite. Donc $t$ divise $2^s - 1$.
+Donc $D^{2^s}(x) = D(x)$. En appliquant $D$ encore $m - 1$ fois, on a $D^{m + 2^s - 1}(x) = D^m(x)$ pour tout $m \geqslant 1$ : la suite est périodique dès le rang $1$ et $2^s - 1$ est une période. Soit $t$ la plus petite période. La division euclidienne $2^s - 1 = tq + t'$, avec $0 \leqslant t' < t$, montre que $t'$ est nul, sinon ce serait une période plus petite. Donc $t$ divise $2^s - 1$.
 
 **31. b)** Modulo $7$ : $2^1 = 2$, $2^2 = 4$, $2^3 = 8 \equiv 1$. Donc $s = 3$, et la période divise $2^3 - 1 = 7$, qui est premier : elle vaut $1$ ou $7$.
 
@@ -592,7 +594,7 @@ Si elle valait $1$, le vecteur $y = D(x)$ vérifierait $D(y) = y$, donc $(I_7 + 
 
 *Dans $\mathbb{F}_2[X]$* : comme $n = 2^r$, la question 6. b) dans l'anneau $\mathbb{F}_2[X]$ donne $X^n - 1 = X^n + 1 = (X + 1)^n$ : un **seul** facteur irréductible, avec la multiplicité $n$.
 
-*Conséquences.* Dans les deux cas, $X^n - 1$ est le polynôme minimal de $S$. Sur $\mathbb{C}$, il est scindé à racines simples : $S$ est diagonalisable, $\mathbb{C}^n$ se décompose en $n$ droites stables, et chaque polygone est une somme de polygones réguliers que les matrices circulantes étirent ou suppriment séparément. C'est ce qui donne les milieux, la forme limite et le polygone régulier de la partie IV.
+*Conséquences.* Dans les deux cas, $X^n - 1$ est le polynôme minimal de $S$. Sur $\mathbb{C}$, il est scindé à racines simples : $S$ est diagonalisable, $\mathbb{C}^n$ se décompose en $n$ droites stables, et chaque polygone est la somme d'un polygone réduit à un point et de polygones réguliers, que les matrices circulantes étirent ou suppriment séparément. C'est ce qui donne les milieux, la forme limite et le polygone régulier de la partie IV.
 
 Sur $\mathbb{F}_2$, il n'y a qu'une racine : $S$ n'est pas diagonalisable, mais $I_n + S$ est nilpotente. En itérant, tout disparaît modulo $2$, puis modulo $4$, etc. : le jeu s'arrête.`,
         bareme: [
@@ -634,7 +636,7 @@ $$m(x) = 2x + \frac{2}{3} + h(x),$$
 
 où $h(x)$ tend vers $0$ à une vitesse exponentielle.
 
-La **partie I** traite le cas $x \leqslant 1$. La **partie II** établit une équation vérifiée par $m$ et calcule $m$ exactement. La **partie III**, cœur du sujet, démontre le résultat asymptotique. La **partie IV** étudie la loi de $N_x$ ; elle n'utilise que les questions 6, 8 et 9. La **partie V** retrouve le résultat par une transformée de Laplace. Un résultat de l'énoncé peut être admis pour traiter la suite.
+La **partie I** traite le cas $x \leqslant 1$. La **partie II** établit une équation vérifiée par $m$ et calcule $m$ exactement. La **partie III**, cœur du sujet, démontre le résultat asymptotique. La **partie IV** étudie la loi de $N_x$ ; elle n'utilise que les questions 6, 8 et 9. La **partie V** retrouve la constante $\frac{2}{3}$ par une transformée de Laplace ; elle utilise les questions 15 et 22. Un résultat de l'énoncé peut être admis pour traiter la suite.
 
 Toutes les variables aléatoires sont définies sur un même espace probabilisé $(\Omega, \mathcal{F}, \mathbb{P})$. L'espérance et la variance d'une variable $X$ sont notées $\mathbb{E}(X)$ et $\mathbb{V}(X)$.
 
@@ -656,7 +658,7 @@ Dire si chacune des affirmations suivantes est vraie ou fausse, en justifiant so
 
 **5. a)** Montrer que, pour tout $K \in \mathbb{N}^*$,
 
-$$\sum_{k=0}^{K} G(k)\,\mathbb{P}(X = k) = \sum_{k=0}^{K-1} \left(G(k+1) - G(k)\right)\mathbb{P}(X > k) - G(K)\,\mathbb{P}(X > K).$$
+$$\begin{aligned} &\sum_{k=0}^{K} G(k)\,\mathbb{P}(X = k) \\ &\ = \sum_{k=0}^{K-1} \left(G(k+1) - G(k)\right)\mathbb{P}(X > k) \\ &\qquad - G(K)\,\mathbb{P}(X > K). \end{aligned}$$
 
 **5. b)** En déduire que si la série $\sum \left(G(k+1) - G(k)\right)\mathbb{P}(X > k)$ converge, alors $G(X)$ admet une espérance, égale à la somme de cette série. Écrire ce résultat pour $\mathbb{E}(X)$ et pour $\mathbb{E}(X^2)$.
 
@@ -664,7 +666,7 @@ $$\sum_{k=0}^{K} G(k)\,\mathbb{P}(X = k) = \sum_{k=0}^{K-1} \left(G(k+1) - G(k)\
 
 **7.** Soient $a \in \mathbb{R}$ et $g : [a - 1 ; +\infty[ \to \mathbb{R}$ une fonction continue. Pour $x \geqslant a$, on pose
 
-$$F(x) = \int_{x-1}^{x} g(t)\,dt \quad \text{et} \quad J(x) = \int_{x-1}^{x} (t - x + 1)\,g(t)\,dt.$$
+$$\begin{gathered} F(x) = \int_{x-1}^{x} g(t)\,dt, \\[1mm] J(x) = \int_{x-1}^{x} (t - x + 1)\,g(t)\,dt. \end{gathered}$$
 
 Montrer que $F$ et $J$ sont de classe $\mathcal{C}^1$ sur $[a ; +\infty[$, que $F'(x) = g(x) - g(x - 1)$ et que $J'(x) = g(x) - F(x)$.
 
@@ -691,7 +693,7 @@ Les variables sont indépendantes. *(C'est faux en général : les variables de 
 
 **5. a)** Pour $k \geqslant 1$, $\mathbb{P}(X = k) = \mathbb{P}(X > k - 1) - \mathbb{P}(X > k)$. Comme $G(0) = 0$,
 
-$$\begin{aligned} \sum_{k=0}^{K} G(k)\,\mathbb{P}(X = k) &= \sum_{k=1}^{K} G(k)\,\mathbb{P}(X > k - 1) - \sum_{k=1}^{K} G(k)\,\mathbb{P}(X > k) \\ &= \sum_{k=0}^{K-1} G(k + 1)\,\mathbb{P}(X > k) - \sum_{k=0}^{K} G(k)\,\mathbb{P}(X > k), \end{aligned}$$
+$$\begin{aligned} &\sum_{k=0}^{K} G(k)\,\mathbb{P}(X = k) \\ &\ = \sum_{k=1}^{K} G(k)\,\mathbb{P}(X > k - 1) - \sum_{k=1}^{K} G(k)\,\mathbb{P}(X > k) \\ &\ = \sum_{k=0}^{K-1} G(k + 1)\,\mathbb{P}(X > k) - \sum_{k=0}^{K} G(k)\,\mathbb{P}(X > k), \end{aligned}$$
 
 ce qui donne l'égalité en isolant le terme $k = K$ de la seconde somme.
 
@@ -699,13 +701,13 @@ ce qui donne l'égalité en isolant le terme $k = K$ de la seconde somme.
 
 Reste à voir que le terme $G(K)\,\mathbb{P}(X > K)$ tend vers $0$. Par croissance de $G$,
 
-$$0 \leqslant G(K)\,\mathbb{P}(X > K) = \sum_{k > K} G(K)\,\mathbb{P}(X = k) \leqslant \sum_{k > K} G(k)\,\mathbb{P}(X = k),$$
+$$\begin{aligned} 0 \leqslant G(K)\,\mathbb{P}(X > K) &= \sum_{k > K} G(K)\,\mathbb{P}(X = k) \\ &\leqslant \sum_{k > K} G(k)\,\mathbb{P}(X = k), \end{aligned}$$
 
 reste d'une série convergente. En faisant tendre $K$ vers $+\infty$ dans a), $\mathbb{E}(G(X)) = \sigma$.
 
 Avec $G(k) = k$, puis $G(k) = k^2$, sous réserve de convergence :
 
-$$\mathbb{E}(X) = \sum_{k=0}^{+\infty} \mathbb{P}(X > k), \qquad \mathbb{E}(X^2) = \sum_{k=0}^{+\infty} (2k + 1)\,\mathbb{P}(X > k).$$
+$$\begin{gathered} \mathbb{E}(X) = \sum_{k=0}^{+\infty} \mathbb{P}(X > k), \\[1mm] \mathbb{E}(X^2) = \sum_{k=0}^{+\infty} (2k + 1)\,\mathbb{P}(X > k). \end{gathered}$$
 
 **6.** *Énoncé.* Si $X$ admet une variance, alors pour tout $\varepsilon > 0$, $\mathbb{P}\left(|X - \mathbb{E}(X)| \geqslant \varepsilon\right) \leqslant \dfrac{\mathbb{V}(X)}{\varepsilon^2}$.
 
@@ -717,11 +719,11 @@ $$\mathbb{E}(X) = \sum_{k=0}^{+\infty} \mathbb{P}(X > k), \qquad \mathbb{E}(X^2)
 
 Pour $J$, la fonction intégrée dépend de $x$ : on **développe** d'abord, par linéarité :
 
-$$J(x) = \int_{x-1}^{x} t\,g(t)\,dt - (x - 1)\int_{x-1}^{x} g(t)\,dt = \Gamma_1(x) - \Gamma_1(x - 1) - (x - 1)F(x).$$
+$$\begin{aligned} J(x) &= \int_{x-1}^{x} t\,g(t)\,dt - (x - 1)\int_{x-1}^{x} g(t)\,dt \\ &= \Gamma_1(x) - \Gamma_1(x - 1) - (x - 1)F(x). \end{aligned}$$
 
 Donc $J$ est de classe $\mathcal{C}^1$ et
 
-$$\begin{aligned} J'(x) &= x\,g(x) - (x - 1)g(x - 1) - F(x) - (x - 1)\left(g(x) - g(x - 1)\right) \\ &= g(x) - F(x). \end{aligned}$$
+$$\begin{aligned} J'(x) = {}&x\,g(x) - (x - 1)g(x - 1) - F(x) \\ &- (x - 1)\left(g(x) - g(x - 1)\right) \\ = {}&g(x) - F(x). \end{aligned}$$
 
 **8.** Soit $\varepsilon > 0$. Par continuité de $\Phi$ en $y$, il existe $\eta > 0$ tel que $\Phi(y + \eta) \leqslant \Phi(y) + \varepsilon$ et $\Phi(y - \eta) \geqslant \Phi(y) - \varepsilon$. À partir d'un certain rang, $y - \eta \leqslant y_n \leqslant y + \eta$, donc
 
@@ -743,7 +745,7 @@ Les deux membres extrêmes tendent vers $\Phi(y - \eta)$ et $\Phi(y + \eta)$, ca
         titre: 'Partie I : dépasser 1', points: 3.5, duree: '1 h', chapitres: ['agreg-20', 'agreg-21', 'agreg-17'],
         enonce: r`Dans toute la suite, $(U_k)_{k \geqslant 1}$ est une suite de variables aléatoires indépendantes, de loi uniforme sur $[0 ; 1]$. On pose $S_0 = 0$ et, pour $k \geqslant 1$, $S_k = U_1 + \cdots + U_k$. Pour tout réel $x \geqslant 0$, on note
 
-$$N_x = \min\{k \geqslant 1,\ S_k > x\}, \quad \text{avec } N_x = +\infty \text{ si cet ensemble est vide.}$$
+$$\begin{gathered} N_x = \min\{k \geqslant 1,\ S_k > x\}, \\[1mm] \text{avec } N_x = +\infty \text{ si cet ensemble est vide.} \end{gathered}$$
 
 On admet que $N_x$ est une variable aléatoire. Pour $k \in \mathbb{N}$ et $x \in \mathbb{R}$, on pose $F_k(x) = \mathbb{P}(S_k \leqslant x)$. Ainsi $F_0(x) = 1$ si $x \geqslant 0$, et $F_k(x) = 0$ pour tout $k$ si $x < 0$.
 
@@ -757,7 +759,7 @@ $$F_{k+1}(x) = \int_0^1 F_k(x - u)\,du = \int_{x-1}^{x} F_k(t)\,dt.$$
 
 **11. a)** Montrer que $\mathbb{P}(N_1 = +\infty) = 0$, puis déterminer la loi de $N_1$.
 
-**11. b)** Montrer que $\mathbb{E}(N_1) = e$ et que $\mathbb{V}(N_1) = 3e - e^2$. *(Sur l'événement $\{N_1 = +\infty\}$, de probabilité nulle, on donne à $N_1$ la valeur $0$, ce qui ne change rien à la suite.)*
+**11. b)** Montrer que $\mathbb{E}(N_1) = e$ et que $\mathbb{V}(N_1) = 3e - e^2$. *(Sur l'événement $\{N_1 = +\infty\}$, de probabilité nulle, on donne à $N_1$ la valeur $0$, ce qui ne change rien à la suite. On fera de même pour $N_x$.)*
 
 **12.** On peut donc estimer $e$ en ne tirant que des nombres au hasard. On suppose que `+ '`random()`' + r` renvoie un nombre choisi au hasard, uniformément, dans $[0 ; 1[$.
 
@@ -774,9 +776,9 @@ $$F_{k+1}(x) = \int_0^1 F_k(x - u)\,du = \int_{x-1}^{x} F_k(t)\,dt.$$
 
 **10. a)** *Cas $k = 0$.* $F_1(x) = \mathbb{P}(U_1 \leqslant x)$ est la longueur de $\{u \in [0 ; 1],\ u \leqslant x\}$, c'est-à-dire $\int_0^1 F_0(x - u)\,du$, puisque $F_0(x - u)$ vaut $1$ si $u \leqslant x$ et $0$ sinon.
 
-*Cas $k \geqslant 1$.* Les variables $U_1, \ldots, U_{k+1}$ sont indépendantes : le vecteur $(U_1, \ldots, U_{k+1})$ a pour densité l'indicatrice du cube $[0 ; 1]^{k+1}$. En intégrant d'abord par rapport aux $k$ premières variables (théorème de Fubini pour une fonction positive) :
+*Cas $k \geqslant 1$.* Les variables $U_1, \ldots, U_{k+1}$ sont indépendantes : le vecteur $(U_1, \ldots, U_{k+1})$ a pour densité l'indicatrice du cube $[0 ; 1]^{k+1}$. En intégrant d'abord par rapport aux $k$ premières variables (théorème de Fubini-Tonelli, la fonction intégrée étant positive) :
 
-$$F_{k+1}(x) = \int_0^1 \left(\int_{[0 ; 1]^k} \mathbf{1}_{\{u_1 + \cdots + u_k \leqslant x - u\}}\,du_1 \cdots du_k\right)du = \int_0^1 F_k(x - u)\,du.$$
+$$\begin{aligned} F_{k+1}(x) &= \int_0^1 \left(\int_{[0 ; 1]^k} \mathbf{1}_{\{u_1 + \cdots + u_k \leqslant x - u\}}\,du_1 \cdots du_k\right)du \\ &= \int_0^1 F_k(x - u)\,du. \end{aligned}$$
 
 Le changement de variable affine $t = x - u$ donne la seconde écriture.
 
@@ -788,13 +790,13 @@ Pour $k = 3$ et $x = 1$ : le tétraèdre $\{(u_1, u_2, u_3) \in [0 ; 1]^3,\ u_1 
 
 **11. a)** Pour tout $k$, $\mathbb{P}(N_1 = +\infty) \leqslant \mathbb{P}(N_1 > k) = \frac{1}{k!}$, qui tend vers $0$. Donc $\mathbb{P}(N_1 = +\infty) = 0$. Pour tout $k \geqslant 1$,
 
-$$\mathbb{P}(N_1 = k) = \mathbb{P}(N_1 > k - 1) - \mathbb{P}(N_1 > k) = \frac{1}{(k-1)!} - \frac{1}{k!} = \frac{k - 1}{k!}.$$
+$$\begin{aligned} \mathbb{P}(N_1 = k) &= \mathbb{P}(N_1 > k - 1) - \mathbb{P}(N_1 > k) \\ &= \frac{1}{(k-1)!} - \frac{1}{k!} = \frac{k - 1}{k!}. \end{aligned}$$
 
 En particulier $\mathbb{P}(N_1 = 1) = 0$ : il faut presque sûrement au moins deux nombres.
 
 **11. b)** On applique la question 5. La série $\sum \frac{1}{k!}$ converge, donc $\mathbb{E}(N_1) = \sum_{k=0}^{+\infty} \frac{1}{k!} = e$. La série $\sum \frac{2k + 1}{k!}$ converge aussi, et
 
-$$\mathbb{E}(N_1^2) = 2\sum_{k=1}^{+\infty} \frac{1}{(k-1)!} + \sum_{k=0}^{+\infty} \frac{1}{k!} = 2e + e = 3e.$$
+$$\begin{aligned} \mathbb{E}(N_1^2) &= 2\sum_{k=1}^{+\infty} \frac{1}{(k-1)!} + \sum_{k=0}^{+\infty} \frac{1}{k!} \\ &= 2e + e = 3e. \end{aligned}$$
 
 Donc $\mathbb{V}(N_1) = 3e - e^2$.
 
@@ -827,7 +829,7 @@ Ce majorant est inférieur ou égal à $0{,}05$ dès que $M \geqslant \frac{7\,7
 
 **13. b)** D'après le théorème central limite, pour $M$ grand, $\sqrt{M}\,\dfrac{\overline{N}_M - e}{\sigma}$ suit approximativement la loi normale centrée réduite, avec $\sigma^2 = \mathbb{V}(N_1) \leqslant 0{,}77$. L'erreur est donc inférieure à $\frac{1{,}96\,\sigma}{\sqrt{M}}$ avec une probabilité voisine de $0{,}95$. Il suffit que $\frac{1{,}96\,\sigma}{\sqrt{M}} \leqslant 0{,}01$, ce que garantit
 
-$$M \geqslant 1{,}96^2 \times 0{,}77 \times 10^4 \approx 3{,}84 \times 7\,700 \approx 29\,600.$$
+$$\begin{aligned} M &\geqslant 1{,}96^2 \times 0{,}77 \times 10^4 \\ &\approx 3{,}84 \times 7\,700 \approx 29\,600. \end{aligned}$$
 
 C'est environ cinq fois moins. L'inégalité de Bienaymé-Tchebychev est une **garantie**, valable pour toute loi, donc pessimiste. Le théorème central limite donne une **approximation**, bien plus fine, mais sans majoration de l'erreur commise pour un $M$ donné.`,
         bareme: [
@@ -839,7 +841,7 @@ C'est environ cinq fois moins. L'inégalité de Bienaymé-Tchebychev est une **g
         ],
         conseils: r`**Ce que le jury valorise.** Dire où sert l'**indépendance** : c'est elle qui donne la densité du vecteur à la question 10. a) et la variance de la moyenne à la question 12. b). À la question 13, distinguer une majoration démontrée et une approximation.
 
-**Erreurs fréquentes.** Écrire que la densité de $S_2$ est la somme des densités. Oublier d'exclure le cas $N_1 = +\infty$. Dans le programme, tester `+ '`somme < x`' + r` ou initialiser le compteur à $1$, ce qui décale le résultat.`
+**Erreurs fréquentes.** Écrire que la densité de $S_2$ est la somme des densités. Oublier d'exclure le cas $N_1 = +\infty$. Dans le programme, initialiser le compteur à $1$, ce qui décale le résultat, ou tester `+ '`somme < x`' + r` : presque sûrement sans effet si $x > 0$, mais la fonction renvoie alors $0$ au lieu de $1$ pour $x = 0$.`
       },
       {
         titre: 'Partie II : une équation différentielle à retard', points: 3.5, duree: '1 h 05', chapitres: ['agreg-14', 'agreg-16', 'agreg-11'],
@@ -875,12 +877,12 @@ le terme d'indice $j = 0$ étant égal à $e^x$.
 
 **18. b)** Exprimer $m(3)$ et $m(4)$ à l'aide de $e$. On donne les valeurs approchées
 
-$$m(1) \approx 2{,}718\,28, \quad m(2) \approx 4{,}670\,77, \quad m(3) \approx 6{,}666\,57, \quad m(4) \approx 8{,}666\,60.$$
+$$\begin{gathered} m(1) \approx 2{,}718\,28, \quad m(2) \approx 4{,}670\,77, \\[1mm] m(3) \approx 6{,}666\,57, \quad m(4) \approx 8{,}666\,60. \end{gathered}$$
 
 Quelle conjecture peut-on faire sur $m(x) - 2x$ ?`,
         corrige: r`**14. a)** Par récurrence sur $k$. Pour $k = 0$, $F_0(x) = 1 = \frac{x^0}{0!}$. Supposons l'inégalité vraie au rang $k$ et soit $x \geqslant 0$. La fonction $F_k$ est positive, et nulle sur $]-\infty ; 0[$, donc
 
-$$F_{k+1}(x) = \int_{x-1}^{x} F_k(t)\,dt \leqslant \int_0^x F_k(t)\,dt \leqslant \int_0^x \frac{t^k}{k!}\,dt = \frac{x^{k+1}}{(k+1)!}.$$
+$$\begin{aligned} F_{k+1}(x) &= \int_{x-1}^{x} F_k(t)\,dt \leqslant \int_0^x F_k(t)\,dt \\ &\leqslant \int_0^x \frac{t^k}{k!}\,dt = \frac{x^{k+1}}{(k+1)!}. \end{aligned}$$
 
 La première inégalité est une égalité si $x \leqslant 1$ ; si $x > 1$, on agrandit l'intervalle d'intégration d'une fonction positive.
 
@@ -888,7 +890,7 @@ La première inégalité est une égalité si $x \leqslant 1$ ; si $x > 1$, on a
 
 **15. a)** $F_0$ est constante sur $[0 ; +\infty[$, donc continue. Soit $k \geqslant 1$. La fonction $F_{k-1}$ est continue par morceaux (elle est en escalier si $k = 1$, continue sur $[0 ; +\infty[$ et nulle avant $0$ sinon, par récurrence) et à valeurs dans $[0 ; 1]$. Pour tous $x, y \in \mathbb{R}$, la relation de Chasles donne
 
-$$|F_k(x) - F_k(y)| = \left|\int_y^x F_{k-1}(t)\,dt - \int_{y-1}^{x-1} F_{k-1}(t)\,dt\right| \leqslant 2|x - y|.$$
+$$\begin{aligned} &|F_k(x) - F_k(y)| \\ &\quad = \left|\int_y^x F_{k-1}(t)\,dt - \int_{y-1}^{x-1} F_{k-1}(t)\,dt\right| \\ &\quad \leqslant 2|x - y|. \end{aligned}$$
 
 Donc $F_k$ est lipschitzienne, et continue sur $\mathbb{R}$.
 
@@ -896,7 +898,7 @@ Soit $A > 0$. Pour $x \in [0 ; A]$, $0 \leqslant F_k(x) \leqslant \frac{A^k}{k!}
 
 **15. b)** Soit $x \geqslant 0$. En isolant le terme $F_0(x) = 1$ et en utilisant 10. a) :
 
-$$m(x) = 1 + \sum_{k=0}^{+\infty} F_{k+1}(x) = 1 + \sum_{k=0}^{+\infty} \int_{x-1}^{x} F_k(t)\,dt.$$
+$$\begin{aligned} m(x) &= 1 + \sum_{k=0}^{+\infty} F_{k+1}(x) \\ &= 1 + \sum_{k=0}^{+\infty} \int_{x-1}^{x} F_k(t)\,dt. \end{aligned}$$
 
 La série $\sum F_k$ converge normalement sur $[0 ; x]$ d'après a) (avec $A = x$, le cas $x = 0$ étant immédiat), et tous ses termes sont nuls sur $]-\infty ; 0[$ : elle converge normalement sur le segment $[x - 1 ; x]$, vers la fonction $m$ prolongée, qui est continue par morceaux. On peut intégrer terme à terme sur ce segment, d'où $(E)$.
 
@@ -908,7 +910,7 @@ En $1$, la dérivée à gauche vaut $e^1 = e$ d'après a), et la dérivée à dr
 
 **17.** Pour $x \in [1 ; 2]$, $x - 1 \in [0 ; 1]$ et $(E')$ s'écrit $m'(x) - m(x) = -e^{x-1}$. On multiplie par $e^{-x}$ : la dérivée de $x \mapsto m(x)e^{-x}$ sur $[1 ; 2]$ est la constante $-e^{-1}$. Donc
 
-$$m(x)e^{-x} = m(1)e^{-1} - (x - 1)e^{-1} = 1 - (x - 1)e^{-1},$$
+$$\begin{aligned} m(x)e^{-x} &= m(1)e^{-1} - (x - 1)e^{-1} \\ &= 1 - (x - 1)e^{-1}, \end{aligned}$$
 
 car $m(1) = e$. D'où $m(x) = e^x - (x - 1)e^{x - 1}$.
 
@@ -918,7 +920,7 @@ Pour dépasser $2$, il faut en moyenne $m(2) = e^2 - e \approx 4{,}67$ nombres.
 
 *Calcul préalable.* On a $a_0' = a_0$. Pour $j \geqslant 1$, en dérivant un produit :
 
-$$a_j'(x) = (-1)^j\,\frac{(x - j)^{j-1}}{(j-1)!}\,e^{x - j} + a_j(x) = -a_{j-1}(x - 1) + a_j(x),$$
+$$\begin{aligned} a_j'(x) &= (-1)^j\,\frac{(x - j)^{j-1}}{(j-1)!}\,e^{x - j} + a_j(x) \\ &= -a_{j-1}(x - 1) + a_j(x), \end{aligned}$$
 
 car $a_{j-1}(x - 1) = (-1)^{j-1}\,\frac{(x - 1 - (j - 1))^{j-1}}{(j-1)!}\,e^{x - 1 - (j - 1)}$. En sommant, pour $p \geqslant 1$ : $A_p'(x) = A_p(x) - A_{p-1}(x - 1)$.
 
@@ -930,7 +932,7 @@ Elles prennent la même valeur en $p$ : comme $a_p(p) = 0$, $A_p(p) = A_{p-1}(p)
 
 **18. b)** Avec $p = 2$, puis $p = 3$ :
 
-$$\begin{aligned} m(3) &= e^3 - 2e^2 + \frac{e}{2}, \\ m(4) &= e^4 - 3e^3 + \frac{2^2}{2}e^2 - \frac{1}{6}e = e^4 - 3e^3 + 2e^2 - \frac{e}{6}. \end{aligned}$$
+$$\begin{aligned} m(3) &= e^3 - 2e^2 + \frac{e}{2}, \\ m(4) &= e^4 - 3e^3 + \frac{2^2}{2}e^2 - \frac{1}{6}e \\ &= e^4 - 3e^3 + 2e^2 - \frac{e}{6}. \end{aligned}$$
 
 *(Avec $p = 3$, la formule appliquée en $x = 3$ donne le même résultat, puisque $a_3(3) = 0$.)*
 
@@ -958,7 +960,7 @@ On pose désormais $h(x) = g(x) - \dfrac{2}{3} = m(x) - 2x - \dfrac{2}{3}$, pour
 
 **21. a)** Montrer que, pour tout $x \geqslant 1$,
 
-$$h(x) = \int_{x-1}^{x} h(t)\,dt \quad \text{et} \quad \int_{x-1}^{x} (t - x + 1)\,h(t)\,dt = 0.$$
+$$\begin{gathered} h(x) = \int_{x-1}^{x} h(t)\,dt, \\[1mm] \int_{x-1}^{x} (t - x + 1)\,h(t)\,dt = 0. \end{gathered}$$
 
 **21. b)** En déduire que, pour tout $x \geqslant 1$, $h(x) = \displaystyle\int_{x-1}^{x} (x - t)\,h(t)\,dt$, puis que
 
@@ -985,7 +987,7 @@ $$\left|m(x) - 2x - \frac{2}{3}\right| \leqslant \frac{1}{3 \times 2^{\lfloor x 
 **24. c)** Déterminer la limite de $\mathbb{E}(R_x)$ quand $x$ tend vers $+\infty$, puis commenter : on aurait pu s'attendre à $\frac{1}{4}$, la moitié de la longueur moyenne d'un pas.`,
         corrige: r`**19.** Soit $x \geqslant 1$. L'intervalle $[x - 1 ; x]$ est inclus dans $[0 ; +\infty[$, et $\int_{x-1}^{x} 2t\,dt = x^2 - (x - 1)^2 = 2x - 1$. D'après $(E)$,
 
-$$\int_{x-1}^{x} g(t)\,dt = \left(m(x) - 1\right) - (2x - 1) = m(x) - 2x = g(x).$$
+$$\begin{aligned} \int_{x-1}^{x} g(t)\,dt &= \left(m(x) - 1\right) - (2x - 1) \\ &= m(x) - 2x = g(x). \end{aligned}$$
 
 *Interprétation :* la valeur de $g$ en $x$ est sa valeur moyenne sur l'intervalle de longueur $1$ qui précède.
 
@@ -997,11 +999,11 @@ $$J(1) = \int_0^1 t\,e^t\,dt - 2\int_0^1 t^2\,dt = 1 - \frac{2}{3} = \frac{1}{3}
 
 **21. a)** Soit $x \geqslant 1$. L'intervalle $[x - 1 ; x]$ est de longueur $1$, donc
 
-$$\int_{x-1}^{x} h(t)\,dt = \int_{x-1}^{x} g(t)\,dt - \frac{2}{3} = g(x) - \frac{2}{3} = h(x).$$
+$$\begin{aligned} \int_{x-1}^{x} h(t)\,dt &= \int_{x-1}^{x} g(t)\,dt - \frac{2}{3} \\ &= g(x) - \frac{2}{3} = h(x). \end{aligned}$$
 
 D'autre part, avec $s = t - x + 1$, $\int_{x-1}^{x} (t - x + 1)\,dt = \int_0^1 s\,ds = \frac{1}{2}$, donc
 
-$$\int_{x-1}^{x} (t - x + 1)\,h(t)\,dt = J(x) - \frac{2}{3} \times \frac{1}{2} = \frac{1}{3} - \frac{1}{3} = 0.$$
+$$\begin{aligned} \int_{x-1}^{x} (t - x + 1)\,h(t)\,dt &= J(x) - \frac{2}{3} \times \frac{1}{2} \\ &= \frac{1}{3} - \frac{1}{3} = 0. \end{aligned}$$
 
 *(C'est ce qui explique le nombre $\frac{2}{3}$ : c'est la seule constante qu'on puisse retrancher à $g$ pour annuler cette seconde intégrale.)*
 
@@ -1029,7 +1031,7 @@ D'après les données, $h(\ln 2) > \frac{4}{3} - 1{,}4 = -\frac{1}{15}$ et $0 < 
 
 **23.** Soit $x \geqslant 1$. On retranche à la première égalité de 21. a) la seconde multipliée par $\lambda$ : c'est l'égalité demandée. En posant $s = t - x + 1$, on obtient
 
-$$|h(x)| \leqslant I(\lambda)\max_{[x-1 ; x]} |h|, \quad \text{avec } I(\lambda) = \int_0^1 |1 - \lambda s|\,ds.$$
+$$\begin{gathered} |h(x)| \leqslant I(\lambda)\max_{[x-1 ; x]} |h|, \\[1mm] \text{avec } I(\lambda) = \int_0^1 |1 - \lambda s|\,ds. \end{gathered}$$
 
 Pour $\lambda \geqslant 1$, $\frac{1}{\lambda} \in \,]0 ; 1]$ et $1 - \lambda s$ change de signe en $\frac{1}{\lambda}$. L'aire cherchée est celle de deux triangles rectangles, de bases $\frac{1}{\lambda}$ et $1 - \frac{1}{\lambda}$, de hauteurs $1$ et $\lambda - 1$ :
 
@@ -1039,11 +1041,11 @@ D'après l'inégalité arithmético-géométrique, $\frac{\lambda}{2} + \frac{1}
 
 Posons $\theta = \sqrt{2} - 1 < 1$. Le raisonnement de 22. a) s'applique mot pour mot avec $\theta$ à la place de $\frac{1}{2}$ : $H_{k+1} \leqslant \theta\max(H_k, H_{k+1})$, donc $H_{k+1} \leqslant H_k$ puis $H_{k+1} \leqslant \theta H_k$.
 
-**24. a)** L'événement $\{N_x \geqslant k\} = \{N_x > k - 1\}$ coïncide, à un événement de probabilité nulle près, avec $\{S_{k-1} \leqslant x\}$ (question 9). Il ne dépend que de $U_1, \ldots, U_{k-1}$, donc il est indépendant de $U_k$ (pour $k = 1$, il est certain). L'espérance du produit est ainsi le produit des espérances : $\mathbb{E}(U_k)\,\mathbb{P}(N_x \geqslant k) = \frac{1}{2}\,\mathbb{P}(N_x \geqslant k)$.
+**24. a)** L'événement $\{N_x \geqslant k\} = \{N_x > k - 1\}$ coïncide, à un événement de probabilité nulle près, avec $\{S_{k-1} \leqslant x\}$ (question 9). Il ne dépend que de $U_1, \ldots, U_{k-1}$, donc il est indépendant de $U_k$ (pour $k = 1$, il est certain). L'espérance du produit est ainsi le produit des espérances : $\mathbb{E}(U_k)\,\mathbb{P}(N_x \geqslant k) = \frac{1}{2}\,\mathbb{P}(N_x \geqslant k)$. *(On peut aussi le calculer, pour $k \geqslant 2$, avec la densité de $(U_1, \ldots, U_k)$ : l'intégrale de $u_k\,\mathbf{1}_{\{u_1 + \cdots + u_{k-1} \leqslant x\}}$ sur le cube $[0 ; 1]^k$ vaut $\frac{1}{2}F_{k-1}(x)$, d'après le théorème de Fubini-Tonelli.)*
 
 **24. b)** La variable $U_k$ figure dans la somme $S_{N_x \wedge K}$ si et seulement si $k \leqslant K$ et $k \leqslant N_x$. Donc $S_{N_x \wedge K} = \sum_{k=1}^{K} U_k\,\mathbf{1}_{\{N_x \geqslant k\}}$, et par linéarité
 
-$$\mathbb{E}(S_{N_x \wedge K}) = \frac{1}{2}\sum_{k=1}^{K} \mathbb{P}(N_x > k - 1) = \frac{1}{2}\sum_{k=0}^{K-1} F_k(x),$$
+$$\begin{aligned} \mathbb{E}(S_{N_x \wedge K}) &= \frac{1}{2}\sum_{k=1}^{K} \mathbb{P}(N_x > k - 1) \\ &= \frac{1}{2}\sum_{k=0}^{K-1} F_k(x), \end{aligned}$$
 
 qui tend vers $\frac{1}{2}m(x)$ quand $K$ tend vers $+\infty$ (question 14. b).
 
@@ -1103,7 +1105,7 @@ car $k \leqslant (2 + \varepsilon)x$. Ce majorant tend vers $0$ quand $x$ tend v
 
 **25. c)** Soit $x \geqslant \frac{2}{\varepsilon}$ et $k = \lceil (2 - \varepsilon)x \rceil$, le plus petit entier supérieur ou égal à $(2 - \varepsilon)x$ ; $k \geqslant 1$. Alors $k < (2 - \varepsilon)x + 1$, donc $x - \frac{k}{2} > \frac{\varepsilon x - 1}{2} \geqslant \frac{\varepsilon x}{4}$. Si $N_x < (2 - \varepsilon)x$, alors $N_x \leqslant k$. D'après 9,
 
-$$\mathbb{P}(N_x \leqslant k) = \mathbb{P}(S_k > x) \leqslant \mathbb{P}\left(\left|S_k - \frac{k}{2}\right| \geqslant \frac{\varepsilon x}{4}\right) \leqslant \frac{k}{12} \times \frac{16}{\varepsilon^2 x^2},$$
+$$\begin{aligned} \mathbb{P}(N_x \leqslant k) &= \mathbb{P}(S_k > x) \\ &\leqslant \mathbb{P}\left(\left|S_k - \frac{k}{2}\right| \geqslant \frac{\varepsilon x}{4}\right) \\ &\leqslant \frac{k}{12} \times \frac{16}{\varepsilon^2 x^2}, \end{aligned}$$
 
 et $k \leqslant 2x + 1$ : ce majorant tend vers $0$.
 
@@ -1119,7 +1121,7 @@ $$y_x = \frac{-t\sqrt{x/6} + O(1)}{\sqrt{x/6}\,(1 + o(1))} \xrightarrow[x \to +\
 
 **26. b)** $N_x$ est à valeurs entières, donc $N_x \leqslant 2x + t\sqrt{\frac{2x}{3}}$ équivaut à $N_x \leqslant k_x$. D'après 9, pour $x$ assez grand pour que $k_x \geqslant 1$,
 
-$$\mathbb{P}(N_x \leqslant k_x) = 1 - \mathbb{P}(S_{k_x} \leqslant x) = 1 - \mathbb{P}\left(S^*_{k_x} \leqslant y_x\right), \quad \text{où } S^*_k = \frac{S_k - k/2}{\sqrt{k/12}}.$$
+$$\begin{aligned} \mathbb{P}(N_x \leqslant k_x) &= 1 - \mathbb{P}(S_{k_x} \leqslant x) \\ &= 1 - \mathbb{P}\left(S^*_{k_x} \leqslant y_x\right), \quad \text{où } S^*_k = \frac{S_k - k/2}{\sqrt{k/12}}. \end{aligned}$$
 
 Les $U_i$ sont indépendantes, de même loi, de variance $\frac{1}{12}$ non nulle : d'après le théorème central limite, $S^*_k$ converge en loi vers la loi normale centrée réduite quand $k$ tend vers $+\infty$.
 
@@ -1168,15 +1170,15 @@ $$\int_0^{+\infty} \left(m(x) - 2x - \frac{2}{3}\right)dx.$$
 **31. c)** Un candidat affirme : « Le développement de la question 30 suffit à prouver que $m(x) - 2x$ tend vers $\frac{2}{3}$ ; la partie III est inutile. » Qu'en pensez-vous ? *On pourra calculer $\displaystyle\int_0^{+\infty} e^{-sx}\cos x\,dx$ et sa limite quand $s$ tend vers $0^+$.*`,
         corrige: r`**28.** D'après 22. c), $m(x) \leqslant 2x + \frac{2}{3} + \frac{1}{3} = 2x + 1$. Soit $s > 0$. La fonction $x \mapsto e^{-sx}m(x)$ est continue sur $[0 ; +\infty[$, et $0 \leqslant e^{-sx}m(x) \leqslant (2x + 1)e^{-sx}$. Ce majorant est intégrable, car il est négligeable devant $\frac{1}{x^2}$ en $+\infty$. Donc $L(s)$ est bien défini.
 
-**29. a)** Soit $s > 0$. La fonction $(x, t) \mapsto e^{-sx}m(t)$ est positive, et on l'intègre sur le domaine défini par $t \geqslant 0$ et $t \leqslant x \leqslant t + 1$ : comme $m$ est nulle sur $]-\infty ; 0[$, c'est bien ce que donnent $x \geqslant 0$ et $x - 1 \leqslant t \leqslant x$. D'après le théorème de Fubini-Tonelli, on peut intégrer d'abord par rapport à $x$ :
+**29. a)** Soit $s > 0$. Comme $m$ est nulle sur $]-\infty ; 0[$, le membre de gauche est l'intégrale de $(x, t) \mapsto e^{-sx}m(t)$ sur la bande $\{(x, t),\ t \geqslant 0,\ t \leqslant x \leqslant t + 1\}$. On intègre donc sur $[0 ; +\infty[^2$ le produit d'une fonction continue positive par l'indicatrice de cette bande. D'après le théorème de Fubini-Tonelli, on peut intégrer d'abord par rapport à $x$ :
 
-$$\begin{aligned} \int_0^{+\infty} e^{-sx}\left(\int_{x-1}^{x} m(t)\,dt\right)dx &= \int_0^{+\infty} m(t)\left(\int_t^{t+1} e^{-sx}\,dx\right)dt \\ &= \int_0^{+\infty} m(t)\,\frac{e^{-st} - e^{-s(t+1)}}{s}\,dt \\ &= \frac{1 - e^{-s}}{s}\,L(s). \end{aligned}$$
+$$\begin{aligned} &\int_0^{+\infty} e^{-sx}\left(\int_{x-1}^{x} m(t)\,dt\right)dx \\ &\quad = \int_0^{+\infty} m(t)\left(\int_t^{t+1} e^{-sx}\,dx\right)dt \\ &\quad = \int_0^{+\infty} m(t)\,\frac{e^{-st} - e^{-s(t+1)}}{s}\,dt \\ &\quad = \frac{1 - e^{-s}}{s}\,L(s). \end{aligned}$$
 
 **29. b)** Soit $\delta(s) = s - 1 + e^{-s}$. On a $\delta(0) = 0$ et $\delta'(s) = 1 - e^{-s} > 0$ pour $s > 0$ : $\delta$ est strictement croissante sur $[0 ; +\infty[$, donc $\delta(s) > 0$ pour $s > 0$.
 
 On multiplie $(E)$ par $e^{-sx}$ et on intègre sur $[0 ; +\infty[$ ; toutes les intégrales convergent. Comme $\int_0^{+\infty} e^{-sx}\,dx = \frac{1}{s}$, on obtient
 
-$$L(s) = \frac{1}{s} + \frac{1 - e^{-s}}{s}\,L(s), \quad \text{soit} \quad \left(s - 1 + e^{-s}\right)L(s) = 1.$$
+$$\begin{gathered} L(s) = \frac{1}{s} + \frac{1 - e^{-s}}{s}\,L(s), \\[1mm] \text{soit } \left(s - 1 + e^{-s}\right)L(s) = 1. \end{gathered}$$
 
 **30.** Quand $s \to 0$, $e^{-s} = 1 - s + \frac{s^2}{2} - \frac{s^3}{6} + \frac{s^4}{24} + o(s^4)$, donc
 
@@ -1198,7 +1200,7 @@ Soit $(s_n)$ une suite de réels strictement positifs, de limite $0$. Pour tout 
 
 **31. b)** Pour $s > 0$, la définition de $h$ et la question 30 donnent
 
-$$\int_0^{+\infty} e^{-sx}\,h(x)\,dx = L(s) - \frac{2}{s^2} - \frac{2}{3s} \xrightarrow[s \to 0^+]{} \frac{1}{18}.$$
+$$\begin{aligned} \int_0^{+\infty} e^{-sx}\,h(x)\,dx &= L(s) - \frac{2}{s^2} - \frac{2}{3s} \\ &\xrightarrow[s \to 0^+]{} \frac{1}{18}. \end{aligned}$$
 
 Par unicité de la limite,
 
@@ -1217,7 +1219,7 @@ Si on ajoutait $\cos x$ à $m(x)$, le développement obtenu à la question 30 se
           'Question 30 : 0,5 point',
           'Question 31 : 1 point (0,5 pour a et b ; 0,5 pour c)'
         ],
-        conseils: r`**Ce que le jury valorise.** La domination par une fonction intégrable **indépendante du paramètre**, écrite noir sur blanc ; le dessin ou la description du domaine avant d'utiliser Fubini. La question 31. c) évalue le recul : une réponse courte et argumentée suffit.
+        conseils: r`**Ce que le jury valorise.** La domination par une fonction intégrable **indépendante du paramètre**, écrite noir sur blanc ; le dessin ou la description du domaine avant d'utiliser le théorème de Fubini-Tonelli, et la positivité de la fonction, qui en est l'hypothèse. La question 31. c) évalue le recul : une réponse courte et argumentée suffit.
 
 **Erreurs fréquentes.** S'arrêter trop tôt dans le développement limité de $e^{-s}$ : il faut l'ordre $4$ pour obtenir le terme $\frac{1}{18}$, car on divise par $s^2$. Multiplier l'équation $(E)$ par $e^{-sx}$ et simplifier par $L(s)$ avant d'avoir montré que $L(s)$ est fini.
 

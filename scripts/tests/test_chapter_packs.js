@@ -25,8 +25,8 @@ const { DATA, PARTS, OUT_DIR } = require('../build_chapters');
 
 const DRAWS = parseInt(process.argv[2], 10) || 25;
 const BUDGET_KB = 60;
-/** Un chapitre du CRPE puise dans plusieurs chapitres du collège. */
-const BUDGETS_KB = { crpe: 200, veto: 80, capes: 80 };
+/** Un chapitre du CRPE puise dans plusieurs chapitres du collège ; en L3, les cours d'holomorphie et d'équations différentielles ont beaucoup de figures. */
+const BUDGETS_KB = { crpe: 200, veto: 80, capes: 80, L3: 75 };
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const failures = [];
 const expect = (cond, label) => { if (!cond) failures.push(label); };

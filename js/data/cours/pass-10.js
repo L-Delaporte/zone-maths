@@ -101,6 +101,13 @@ Si la concentration passe de $C_1$ à $C_2$ en une durée $\Delta t$ :
 $$k = \frac{\ln(C_1/C_2)}{\Delta t}.$$
 :::
 
+:::propriete Lire un graphique à axe logarithmique
+On place souvent $C$ sur un axe où **multiplier par $10$** correspond toujours à la même distance. Comme $\ln C(t) = \ln C_0 - kt$, la courbe devient une **droite descendante**.
+• Une même distance vers le bas correspond à une même division : la demi-vie se lit n'importe où sur la droite.
+• Les graduations ne sont pas régulières : le milieu entre $1$ et $10$ est $\sqrt{10} \approx 3{,}2$, et non $5{,}5$.
+• La valeur $0$ n'y figure jamais.
+:::
+
 :::attention
 $V$ est un volume **apparent**. Un médicament qui se fixe dans les tissus laisse peu de concentration dans le sang : son $V$ peut dépasser largement le volume du corps.
 :::

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Content-Security-Policy : voir scripts/csp.js (style-src 'unsafe-inline' requis par les attributs style de KaTeX) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://etabli-des-maths.goatcounter.com; font-src 'self' data:; connect-src 'self' https://etabli-des-maths.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Sujets de maths corrigés : CRPE, CAPES, agrégation</title>
+  <meta name="description" content="21 sujets de maths originaux et corrigés, au format des épreuves : CRPE, CAPES, agrégation, agro-véto, prépa santé et PASS. Barème par question." />
+  <meta name="author" content="Loïc Delaporte, professeur de mathématiques" />
+  <link rel="canonical" href="https://etabli-des-maths.fr/sujets-de-concours/" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Sujets de maths corrigés : CRPE, CAPES, agrégation" />
+  <meta property="og:description" content="21 sujets de maths originaux et corrigés, au format des épreuves : CRPE, CAPES, agrégation, agro-véto, prépa santé et PASS. Barème par question." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://etabli-des-maths.fr/sujets-de-concours/" />
+  <meta property="og:image" content="https://etabli-des-maths.fr/assets/logo.jpg" />
+  <meta property="og:image:alt" content="Logo de L'Établi des Maths" />
+  <meta name="twitter:card" content="summary" />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="og:site_name" content="L'Établi des Maths" />
+
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="../vendor/katex/fonts/KaTeX_Main-Regular.woff2" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="../vendor/katex/fonts/KaTeX_Math-Italic.woff2" />
+  <link rel="stylesheet" href="../css/style.css?v=74c6d29b69" />
+  <link rel="stylesheet" href="../css/landing.css?v=9c24ff37f8" />
+  <link rel="stylesheet" href="../vendor/katex/katex.min.css?v=1be2fd298c" />
+  <link rel="stylesheet" href="../css/cours.css?v=0c6ee6829a" />
+  <!-- Après les feuilles de style : la CSP en meta désactive le préchargement, et ce script s'exécute quand même avant le premier rendu -->
+  <script src="../js/themeInit.js?v=874c09fa94"></script>
+  <link rel="icon" href="../favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32x32.png" />
+  <link rel="apple-touch-icon" href="../assets/favicon.png" />
+  <link rel="manifest" href="../manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "Sujets de concours de maths corrigés",
+    "description": "21 sujets de maths originaux et corrigés, au format des épreuves : CRPE, CAPES, agrégation, agro-véto, prépa santé et PASS. Barème par question.",
+    "url": "https://etabli-des-maths.fr/sujets-de-concours/",
+    "inLanguage": "fr",
+    "isAccessibleForFree": true,
+    "dateModified": "2026-12-22",
+    "author": {
+      "@type": "Person",
+      "@id": "https://etabli-des-maths.fr/a-propos.html#auteur",
+      "name": "Loïc Delaporte",
+      "jobTitle": "Professeur de mathématiques",
+      "url": "https://etabli-des-maths.fr/a-propos.html"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "@id": "https://etabli-des-maths.fr/#organisation",
+      "name": "L'Établi des Maths",
+      "url": "https://etabli-des-maths.fr/",
+      "logo": "https://etabli-des-maths.fr/assets/logo-192.png"
+    },
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "L'Établi des Maths",
+      "url": "https://etabli-des-maths.fr/"
+    },
+    "audience": {
+      "@type": "EducationalAudience",
+      "educationalRole": "Candidat à un concours"
+    },
+    "learningResourceType": "Sujets corrigés"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Ces sujets sont-ils des annales officielles ?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Non. Ce sont des sujets originaux, écrits pour ce site dans le format des épreuves. Les annales et les rapports de jury publiés par les ministères et les concours restent la référence."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Peut-on imprimer un sujet ?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Oui. Avec les corrigés repliés, seul l’énoncé s’imprime. Un corrigé déplié s’imprime à la suite de l’énoncé."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Le barème est-il celui du concours ?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Non, il est indicatif. Il montre surtout où sont les points : la justification compte autant que le résultat."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Que faire après un sujet mal réussi ?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Reprendre les chapitres indiqués sous chaque corrigé, s’entraîner sur leurs exercices générés, puis refaire les questions manquées une semaine plus tard."
+        }
+      }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Accueil",
+        "item": "https://etabli-des-maths.fr/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Sujets de concours",
+        "item": "https://etabli-des-maths.fr/sujets-de-concours/"
+      }
+    ]
+  }
+  </script>
+</head>
+<body class="cours-page">
+  <a class="cours-skip" href="#contenu">Aller au contenu</a>
+
+  <!-- Header Uniformisé -->
+  <header class="app-header">
+    <div class="header-inner">
+      <a href="../" class="brand-container">
+        <img src="../assets/logo-96.png" alt="" class="brand-logo-img" width="44" height="44" />
+        <div class="brand-text">
+          <p class="brand-title">L'Établi des Maths <span class="brand-level-tag">Concours</span></p>
+          <span class="brand-tagline">Outils pour apprendre et pratiquer</span>
+        </div>
+      </a>
+
+      <!-- Navigation entre Portails -->
+      <nav class="nav-portal-links" aria-label="Portails thématiques">
+        <a href="../" class="nav-portal-btn">🏠 Accueil</a>
+        <a href="../cours/" class="nav-portal-btn">📚 Cours</a>
+        <a href="../exercices-de-maths/" class="nav-portal-btn">✏️ Exercices</a>
+        <a href="../rituels.html" class="nav-portal-btn">⏱️ Rituels</a>
+        <a href="../reviser-le-brevet-de-maths/" class="nav-portal-btn">📝 Brevet</a>
+        <a href="../reussir-le-bac-de-maths/" class="nav-portal-btn">🎓 Bac</a>
+        <a href="../enseignants.html" class="nav-portal-btn">👨‍🏫 Enseignants</a>
+        <a href="../parents.html" class="nav-portal-btn">👪 Parents</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="landing-wrapper cours-wrapper" id="contenu" tabindex="-1">
+    <nav class="cours-breadcrumb" aria-label="Fil d'Ariane">
+      <ol>
+        <li><a href="../">Accueil</a></li>
+        <li><span aria-current="page">Sujets de concours</span></li>
+      </ol>
+    </nav>
+
+    <header class="cours-hero hub-hero">
+      <p class="landing-tag">📄 21 sujets complets · corrigés</p>
+      <h1 class="cours-title">Sujets de concours de maths corrigés</h1>
+      <p class="cours-lead">Des sujets complets, au format et à la durée des épreuves, avec un corrigé rédigé et un barème par question. Ils sont originaux : ils complètent les annales officielles, sans les remplacer.</p>
+      <div class="cours-cta">
+        <a class="btn-primary cours-cta-main" href="#crpe">Professeur des écoles (CRPE)</a>
+        <a class="btn-secondary cours-cta-alt" href="#capes">CAPES de mathématiques</a>
+        <a class="btn-secondary cours-cta-alt" href="../cours/#concours">📚 Les cours</a>
+      </div>
+      <ul class="hub-facts"><li><strong>21</strong><span>sujets complets</span></li><li><strong>6</strong><span>concours ou examens</span></li><li><strong>0 €</strong><span>sans compte ni pub</span></li></ul>
+      <p class="cours-note concours-notice" role="note">L'Établi des Maths est une aide complémentaire à la préparation et ne garantit pas la réussite au concours : les programmes et les attendus varient d'une université ou d'une formation à l'autre. Le programme officiel de chaque formation fait foi.</p>
+    </header>
+
+    <nav class="cours-toc" aria-label="Sommaire de la page">
+      <p class="cours-toc-title">Sommaire</p>
+      <ol><li><a href="#crpe">Professeur des écoles (CRPE)</a></li><li><a href="#capes">CAPES de mathématiques</a></li><li><a href="#agregation">Agrégation de mathématiques</a></li><li><a href="#veto">Concours agro-véto (BCPST)</a></li><li><a href="#prepa-sante">Prépa santé</a></li><li><a href="#pass">PASS et L.AS</a></li><li><a href="#methode">Comment travailler un sujet complet</a></li><li><a href="#faq">Questions fréquentes</a></li></ol>
+    </nav>
+
+    <section class="cours-section " id="crpe" aria-labelledby="crpe-titre">
+      <h2 id="crpe-titre">Professeur des écoles (CRPE)</h2>
+      <div class="hub-grid"><article class="cours-card"><h3><a href="crpe-bac3-1.html">Sujet 1 : paniers de légumes, motif évolutif, rampe d’accès, Scratch</a></h3><p>Cinq exercices indépendants pour s'entraîner à l'écrit du concours externe bac+3, sur le programme de cycle 4. Ils travaillent la résolution de problèmes, la généralisation d'un motif, la géométrie du triangle et la lecture d'un script.</p><p class="cours-note">concours externe bac+3 : Partie mathématiques de la première épreuve écrite. 2 h, 10 points. Calculatrice autorisée.</p></article><article class="cours-card"><h3><a href="crpe-bac3-2.html">Sujet 2 : contrats d’électricité, jeu de jetons, construction, recette de pain</a></h3><p>Cinq exercices indépendants au format du concours externe bac+3, sur le programme de cycle 4. Ils travaillent la lecture graphique, les expériences à deux épreuves, la construction à la règle et au compas et la proportionnalité.</p><p class="cours-note">concours externe bac+3 : Partie mathématiques de la première épreuve écrite. 2 h, 10 points. Calculatrice autorisée.</p></article><article class="cours-card"><h3><a href="crpe-bac3-3.html">Sujet 3 : QCM, citerne d’eau, plants de haricots, calendrier, rivière</a></h3><p>Cinq exercices indépendants au format du concours externe bac+3, sur le programme de cycle 4. Ils travaillent les grandeurs et mesures, les statistiques avec un tableur, la preuve d'une conjecture et les homothéties.</p><p class="cours-note">concours externe bac+3 : Partie mathématiques de la première épreuve écrite. 2 h, 10 points. Calculatrice autorisée.</p></article><article class="cours-card"><h3><a href="crpe-bac5-1.html">Sujet 1 : panneaux solaires, format A4, jeu de cartes, Scratch</a></h3><p>Un problème en trois parties et quatre exercices indépendants, au format de l'épreuve de trois heures du concours externe bac+5. Le sujet porte sur le programme de cycle 4 et sur la partie « Nombres et calculs, algèbre » de seconde.</p><p class="cours-note">concours externe bac+5 : Épreuve écrite disciplinaire de mathématiques. 3 h, 20 points. Calculatrice autorisée.</p></article><article class="cours-card"><h3><a href="crpe-bac5-2.html">Sujet 2 : atelier de jus de pommes, losange, programmes de calcul, simulation</a></h3><p>Un problème en trois parties et quatre exercices indépendants, au format de l'épreuve de trois heures du concours externe bac+5. Il croise volumes, arithmétique, fonctions, géométrie démontrée, algèbre de seconde et simulation au tableur.</p><p class="cours-note">concours externe bac+5 : Épreuve écrite disciplinaire de mathématiques. 3 h, 20 points. Calculatrice autorisée.</p></article></div>
+    </section>
+
+    <section class="cours-section " id="capes" aria-labelledby="capes-titre">
+      <h2 id="capes-titre">CAPES de mathématiques</h2>
+      <div class="hub-grid"><article class="cours-card"><h3><a href="capes-bac3-ecrit1-1.html">Sujet 1 : involutions et série entière, réduction, durées de vie</a></h3><p>Quatre exercices indépendants sur le programme de licence : un vrai ou faux à justifier, un problème qui va du dénombrement aux séries entières, une étude de matrices et un exercice de probabilités. Tout se traite sans calculatrice.</p><p class="cours-note">voie bac+3 : Première épreuve écrite. 4 h, 20 points. Sans calculatrice.</p></article><article class="cours-card"><h3><a href="capes-bac3-ecrit1-2.html">Sujet 2 : équation fonctionnelle, périodes décimales, courbe et triangle</a></h3><p>Quatre exercices indépendants, complémentaires de ceux du sujet 1 : un vrai ou faux, une équation fonctionnelle résolue par une série de fonctions, l'arithmétique des développements décimaux et un exercice de géométrie. Tout se traite sans calculatrice.</p><p class="cours-note">voie bac+3 : Première épreuve écrite. 4 h, 20 points. Sans calculatrice.</p></article><article class="cours-card"><h3><a href="capes-bac3-ecrit2-1.html">Sujet 3 : solutions à critiquer, convergence uniforme, orthocentre et cercle</a></h3><p>Trois parties indépendantes, comme dans l'épreuve : des solutions fausses à critiquer puis à réécrire, des questions sur un extrait de cours de licence, des questions sur un extrait de manuel. Tous les documents ont été écrits pour ce sujet. Tout se traite sans calculatrice.</p><p class="cours-note">voie bac+3 : Seconde épreuve écrite, analyse de documents. 4 h, 20 points. Sans calculatrice.</p></article><article class="cours-card"><h3><a href="capes-bac3-ecrit2-2.html">Sujet 4 : solutions à critiquer, projections orthogonales, ajustement affine</a></h3><p>Trois parties indépendantes, au format de l'épreuve d'analyse de documents : trois solutions fausses, un extrait de cours sur les espaces euclidiens et une page de manuel sur l'ajustement affine. Tous les documents ont été écrits pour ce sujet. Tout se traite sans calculatrice.</p><p class="cours-note">voie bac+3 : Seconde épreuve écrite, analyse de documents. 4 h, 20 points. Sans calculatrice.</p></article></div>
+    </section>
+
+    <section class="cours-section " id="agregation" aria-labelledby="agregation-titre">
+      <h2 id="agregation-titre">Agrégation de mathématiques</h2>
+      <div class="hub-grid"><article class="cours-card"><h3><a href="agreg-externe-mg-1.html">Sujet 1 : codes autoduaux, groupe fini et polynômes invariants</a></h3><p>Deux exercices de cours, puis un problème en cinq parties qui part de l'algèbre linéaire sur <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="double-struck">F</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\mathbb{F}_2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbb">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> et arrive au théorème de Gleason et au code de Golay. Il fait travailler ensemble corps finis, dualité, groupes finis, trace et polynômes.</p><p class="cours-note">concours standard : Composition de mathématiques générales. 6 h, 20 points. Sans calculatrice.</p></article><article class="cours-card"><h3><a href="agreg-externe-ap-1.html">Sujet 1 : décomposer une loi, théorèmes de Raïkov et de Cramér</a></h3><p>Deux exercices, puis un problème en cinq parties : si une somme de deux variables aléatoires indépendantes suit une loi normale, les deux variables suivent-elles une loi normale ? La réponse passe par les fonctions entières, les fonctions caractéristiques et le théorème d'Ascoli.</p><p class="cours-note">concours standard : Composition d’analyse et probabilités. 6 h, 20 points. Sans calculatrice.</p></article><article class="cours-card"><h3><a href="agreg-interne-1.html">Sujet 1 : matrices circulantes, polygones et jeu des différences</a></h3><p>Un seul endomorphisme, celui qui décale d'un cran les coordonnées, sert de fil conducteur : il relie la réduction des matrices, la géométrie des polygones et un jeu sur les entiers. Le sujet s'adresse aux candidats à l'agrégation interne et au CAERPA ; il se traite sans calculatrice et reste dans le programme de l'interne.</p><p class="cours-note">concours interne et CAERPA : Première épreuve écrite (dominante algèbre et géométrie). 6 h, 20 points. Sans calculatrice.</p></article><article class="cours-card"><h3><a href="agreg-interne-2.html">Sujet 2 : sommes de nombres au hasard, équation à retard et transformée de Laplace</a></h3><p>Combien de nombres tirés au hasard entre <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn></mrow><annotation encoding="application/x-tex">0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> et <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn></mrow><annotation encoding="application/x-tex">1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> faut-il additionner pour dépasser <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn></mrow><annotation encoding="application/x-tex">1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> ? pour dépasser <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> ? La première réponse est <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi></mrow><annotation encoding="application/x-tex">e</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">e</span></span></span></span> ; la seconde conduit des séries de fonctions à une équation différentielle à retard, puis à un résultat asymptotique étonnamment précis. Le sujet s'adresse aux candidats à l'agrégation interne et au CAERPA, se traite sans calculatrice et reste dans le programme de l'interne.</p><p class="cours-note">concours interne et CAERPA : Seconde épreuve écrite (dominante analyse et probabilités). 6 h, 20 points. Sans calculatrice.</p></article></div>
+    </section>
+
+    <section class="cours-section " id="veto" aria-labelledby="veto-titre">
+      <h2 id="veto-titre">Concours agro-véto (BCPST)</h2>
+      <div class="hub-grid"><article class="cours-card"><h3><a href="veto-calcul-1.html">Sujet 1 : fonction et série, matrices, maximum de lois exponentielles</a></h3><p>Un sujet au format de l'épreuve « Méthodes de calcul et raisonnement » : trois parties indépendantes, une par grand domaine du programme. Il fait travailler la justification des convergences, les développements limités et la rédaction en algèbre linéaire.</p><p class="cours-note">voie BCPST : Méthodes de calcul et raisonnement. 2 h, 20 points. Sans calculatrice.</p></article><article class="cours-card"><h3><a href="veto-calcul-2.html">Sujet 2 : équation différentielle, matrice à paramètre, lois géométriques</a></h3><p>Un second sujet au format de l'épreuve « Méthodes de calcul et raisonnement », avec trois parties indépendantes. Il fait travailler les équations différentielles, la diagonalisation selon un paramètre et les couples de variables discrètes.</p><p class="cours-note">voie BCPST : Méthodes de calcul et raisonnement. 2 h, 20 points. Sans calculatrice.</p></article><article class="cours-card"><h3><a href="veto-modelisation-1.html">Sujet 3 : une maladie contagieuse dans un élevage</a></h3><p>Un problème au format de l'épreuve « Modélisation mathématique et informatique » : trois modèles d'une même maladie, l'un pour le troupeau, l'autre pour un animal, le dernier pour le dépistage. On y fait de l'analyse, de l'algèbre linéaire, des probabilités et du Python.</p><p class="cours-note">voie BCPST : Modélisation mathématique et informatique. 3 h, 20 points. Sans calculatrice.</p></article><article class="cours-card"><h3><a href="veto-modelisation-2.html">Sujet 4 : comment évolue la fréquence d’un allèle</a></h3><p>Un problème de génétique des populations au format de l'épreuve « Modélisation mathématique et informatique ». Suites, probabilités, matrices, estimation et régression y expliquent pourquoi un allèle se répand, se maintient ou disparaît.</p><p class="cours-note">voie BCPST : Modélisation mathématique et informatique. 3 h, 20 points. Sans calculatrice.</p></article></div>
+    </section>
+
+    <section class="cours-section " id="prepa-sante" aria-labelledby="prepa-sante-titre">
+      <h2 id="prepa-sante-titre">Prépa santé</h2>
+      <div class="hub-grid"><article class="cours-card"><h3><a href="sante-blanche-1.html">Sujet 1 : dilutions, concentration maximale et dépistage</a></h3><p>Sept questions rédigées et six questions à propositions multiples, pour préparer en terminale l'entrée dans les études de santé. Ces épreuves n'ont pas de programme national : questions, durée et barème changent d'une université à l'autre. Ici, tout se calcule à la main.</p><p class="cours-note">niveau terminale : Épreuve blanche de mathématiques. 1 h 30, 20 points. Sans calculatrice.</p></article><article class="cours-card"><h3><a href="sante-blanche-2.html">Sujet 2 : doses répétées, dérivée, intégrale et statistiques</a></h3><p>Six questions rédigées et six questions à propositions multiples, de niveau terminale : pourcentages, suites, exponentielle, intégrale, probabilités et statistiques. Le format de ces épreuves change d'une université à l'autre ; ici, une calculatrice scientifique est utile, mais chaque résultat se justifie.</p><p class="cours-note">niveau terminale : Épreuve blanche de mathématiques. 1 h 30, 20 points. Calculatrice autorisée.</p></article></div>
+    </section>
+
+    <section class="cours-section " id="pass" aria-labelledby="pass-titre">
+      <h2 id="pass-titre">PASS et L.AS</h2>
+      <div class="hub-grid"><article class="cours-card"><h3><a href="pass-blanche-1.html">Sujet 1 : 20 QCM de biostatistique et de pharmacocinétique</a></h3><p>Vingt questions à cinq propositions, dont une ou plusieurs sont justes, qui parcourent la biostatistique et les outils mathématiques de première année. Le nombre de questions, la durée, le barème et le modèle de calculatrice admis changent d'une université à l'autre. Une calculatrice de type collège suffit ici : les logarithmes et les exponentielles utiles sont donnés.</p><p class="cours-note">première année : Épreuve blanche de maths et biostatistique. 1 h, 20 points. Calculatrice autorisée.</p></article><article class="cours-card"><h3><a href="pass-blanche-2.html">Sujet 2 : 20 QCM, courbe ROC, tests et prises répétées</a></h3><p>Une deuxième épreuve de vingt questions à cinq propositions, dont une ou plusieurs sont justes, un peu plus exigeante que la première. Le nombre de questions, la durée, le barème et le modèle de calculatrice admis changent d'une université à l'autre. Une calculatrice de type collège suffit : les valeurs des fonctions <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ln</mi><mo>⁡</mo></mrow><annotation encoding="application/x-tex">\ln</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mop">ln</span></span></span></span>, exponentielle et <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Φ</mi></mrow><annotation encoding="application/x-tex">\Phi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">Φ</span></span></span></span> sont fournies.</p><p class="cours-note">première année : Épreuve blanche de maths et biostatistique. 1 h, 20 points. Calculatrice autorisée.</p></article></div>
+    </section>
+
+    <section class="cours-section " id="methode" aria-labelledby="methode-titre">
+      <h2 id="methode-titre">Comment travailler un sujet complet</h2>
+      <ol class="hub-steps">
+        <li><strong>Se mettre en conditions.</strong> Téléphone rangé, durée réelle, une seule séance si possible.</li>
+        <li><strong>Lire tout l'énoncé</strong> pendant cinq à dix minutes, et repérer les parties indépendantes.</li>
+        <li><strong>Commencer par ce que l'on sait faire</strong>, sans sauter la justification : une réponse juste mais non justifiée perd des points.</li>
+        <li><strong>Admettre un résultat</strong> que l'on n'a pas su démontrer, le dire clairement, et poursuivre.</li>
+        <li><strong>Corriger avec le barème</strong>, noter les erreurs récurrentes, puis revoir les chapitres indiqués sous chaque corrigé.</li>
+        <li><strong>Refaire à froid</strong>, une semaine plus tard, les questions manquées.</li>
+      </ol>
+    </section>
+
+    <section class="cours-section " id="faq" aria-labelledby="faq-titre">
+      <h2 id="faq-titre">Questions fréquentes</h2>
+      <div class="cours-faq">
+        <details class="cours-faq-item"><summary><h3>Ces sujets sont-ils des annales officielles ?</h3></summary><div><p>Non. Ce sont des sujets originaux, écrits pour ce site dans le format des épreuves. Les annales et les rapports de jury publiés par les ministères et les concours restent la référence.</p></div></details>
+        <details class="cours-faq-item"><summary><h3>Peut-on imprimer un sujet ?</h3></summary><div><p>Oui. Avec les corrigés repliés, seul l’énoncé s’imprime. Un corrigé déplié s’imprime à la suite de l’énoncé.</p></div></details>
+        <details class="cours-faq-item"><summary><h3>Le barème est-il celui du concours ?</h3></summary><div><p>Non, il est indicatif. Il montre surtout où sont les points : la justification compte autant que le résultat.</p></div></details>
+        <details class="cours-faq-item"><summary><h3>Que faire après un sujet mal réussi ?</h3></summary><div><p>Reprendre les chapitres indiqués sous chaque corrigé, s’entraîner sur leurs exercices générés, puis refaire les questions manquées une semaine plus tard.</p></div></details>
+      </div>
+    </section>
+
+    <aside class="cours-cta-box" aria-label="Commencer">
+      <p class="cours-cta-box-title">Revoir un chapitre avant de composer</p>
+      <p>Cours, exercices générés et devoirs corrigés pour chaque concours. Gratuit et sans inscription.</p>
+      <div class="cours-cta">
+        <a class="btn-primary cours-cta-main" href="#crpe">Professeur des écoles (CRPE)</a>
+        <a class="btn-secondary cours-cta-alt" href="#capes">CAPES de mathématiques</a>
+      </div>
+    </aside>
+
+    <nav class="cours-related" aria-label="Autres pages">
+      <div><p class="cours-related-title">Les autres pages</p><ul><li><a href="../exercices-de-maths/">Exercices de maths corrigés</a></li><li><a href="../reviser-le-brevet-de-maths/">Réviser le brevet de maths</a></li><li><a href="../reussir-le-bac-de-maths/">Réussir le bac de maths</a></li><li><a href="../epreuve-anticipee-de-maths/">Épreuve anticipée de maths (1re)</a></li><li><a href="../maths-complementaires/">Maths complémentaires : les chapitres utiles</a></li><li><a href="../entrainement-maths/">Entraînement maths en ligne</a></li><li><a href="../epreuve-d-entretien-capes/">Épreuve d’entretien du CAPES (oral 2)</a></li><li><a href="../preparer-le-capes-de-maths/">Préparer le CAPES de maths : voies et épreuves</a></li><li><a href="../cours/">Cours de maths, de la 6e à la licence</a></li></ul></div>
+      <div><p class="cours-related-title">Par classe</p><ul class="hub-inline"><li><a href="../cours/6e/">6e</a></li><li><a href="../cours/5e/">5e</a></li><li><a href="../cours/4e/">4e</a></li><li><a href="../cours/3e/">3e</a></li><li><a href="../cours/seconde/">Seconde</a></li><li><a href="../cours/premiere/">Première</a></li><li><a href="../cours/premiere-tronc-commun/">Première (tronc commun)</a></li><li><a href="../cours/premiere-technologique/">Première technologique</a></li><li><a href="../cours/terminale/">Terminale</a></li><li><a href="../cours/l1/">Licence 1</a></li><li><a href="../cours/l2/">Licence 2</a></li><li><a href="../cours/l3/">Licence 3</a></li><li><a href="../cours/capes/">CAPES</a></li><li><a href="../cours/agregation/">Agrégation</a></li><li><a href="../cours/professeur-des-ecoles/">Professeur des écoles</a></li><li><a href="../cours/prepa-sante/">Prépa santé</a></li><li><a href="../cours/pass-las/">PASS / L.AS</a></li><li><a href="../cours/veto-bcpst/">Véto (BCPST)</a></li></ul></div>
+    </nav>
+  </main>
+
+  <footer class="cours-footer">
+    <p>L'Établi des Maths — Conçu par Loïc Delaporte, professeur de mathématiques • 100 % gratuit, conforme aux programmes</p>
+    <p><a href="../cours/">Cours de maths</a> · <a href="../exercices-de-maths/">Exercices corrigés</a> · <a href="../entrainement-maths/">Entraînement en ligne</a> · <a href="../reviser-le-brevet-de-maths/">Réviser le brevet</a> · <a href="../reussir-le-bac-de-maths/">Réussir le bac</a> · <a href="../epreuve-d-entretien-capes/">Oral 2 du CAPES</a> · <a href="../sujets-de-concours/">Sujets de concours</a></p>
+    <p><a href="../">Ouvrir l'application</a> · <a href="../rituels.html">Rituels</a> · <a href="../brevet.html">Brevet blanc</a> · <a href="../bac.html">Devoir type bac</a> · <a href="../a-propos.html">Qui suis-je&#8239;?</a> · <a href="../mentions-legales.html">Mentions légales</a> · <a href="mailto:delaporte@etabli-des-maths.fr">Contact</a></p>
+    <p>Contenus sous licence <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" rel="license noopener">CC BY-NC-SA 4.0</a></p>
+  </footer>
+  <!-- Statistiques d'audience anonymes et conformes RGPD (GoatCounter) -->
+  <script data-goatcounter="https://etabli-des-maths.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
