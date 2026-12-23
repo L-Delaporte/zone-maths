@@ -25,15 +25,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        # Date réelle, puis événement saisonnier (date simulée, voir js/themeInit.js), en parallèle
+        date: ['', '2026-12-10']
     env:
       CHROME_BIN: google-chrome
+      E2E_DATE: ${{ matrix.date }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: node scripts/tests/e2e_brave.js
-      # Même parcours pendant un événement saisonnier (date simulée, voir js/themeInit.js)
-      - run: node scripts/tests/e2e_brave.js
-        env:
-          E2E_DATE: '2026-12-10'
