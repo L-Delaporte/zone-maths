@@ -1246,7 +1246,7 @@ ${relatedHtml(it, lvl, items, levelsData)}
       <p class="cours-lead">${esc(frTypo(lvl.intro))} Chaque chapitre contient le cours complet, des méthodes rédigées et des exercices corrigés${isCapes ? '' : `, puis renvoie vers des exercices générés à l'infini pour s'entraîner`}.</p>
       <div class="cours-cta">
         <a class="btn-primary cours-cta-main" href="../../index.html?level=${encodeURIComponent(lvl.app)}">🎯 S'entraîner ${isCapes ? 'pour le CAPES' : esc(lvl.en)}</a>
-${lvl.cycle === 'college' || lvl.cycle === 'lycee' ? `        <a class="btn-secondary cours-cta-alt" href="../../index.html?mode=rituel&amp;level=${encodeURIComponent(lvl.app)}">⏱️ Questions flash</a>\n` : ''}      </div>
+${lvl.cycle === 'college' || lvl.cycle === 'lycee' ? `        <a class="btn-secondary cours-cta-alt" href="../../index.html?mode=rituel&amp;level=${encodeURIComponent(lvl.app)}">⏱️ Questions flash</a>\n` : ''}${lvl.app !== '6eme' ? `        <a class="btn-secondary cours-cta-alt" href="../../index.html?mode=lacunes">🧱 Trouver ${lvl.cycle === 'concours' ? 'ses' : 'mes'} lacunes</a>\n` : ''}      </div>
 ${lvl.cycle === 'concours' ? `      ${CONCOURS_NOTICE_HTML}\n` : ''}    </header>
 
 ${groups.map((g, gi) => `    <section class="cours-section" id="domaine-${gi + 1}" aria-labelledby="domaine-${gi + 1}-titre">
@@ -1647,7 +1647,7 @@ ${h.ctas.slice(0, 2).map((c, i) => `        <a class="${i === 0 ? 'btn-primary c
       kicker: '📝 Brevet des collèges · 3e',
       h1: 'Réviser le brevet de maths : méthode, programme et planning',
       lead: `Comment se passe l'épreuve de mathématiques du brevet, quels automatismes travailler, quels chapitres reviennent le plus souvent, et comment organiser ses révisions semaine après semaine. Chaque notion renvoie vers son cours, des exercices corrigés et un entraînement en ligne.`,
-      ctas: [['📝 Faire un brevet blanc', '../brevet.html'], ['🎯 S’entraîner sur la 3e', '../index.html?level=3eme'], ['🗂️ Flashcards de 3e', '../index.html?mode=flashcards&amp;level=3eme']],
+      ctas: [['📝 Faire un brevet blanc', '../brevet.html'], ['🎯 S’entraîner sur la 3e', '../index.html?level=3eme'], ['🗂️ Flashcards de 3e', '../index.html?mode=flashcards&amp;level=3eme'], ['🧱 Trouver ses lacunes', '../index.html?mode=lacunes']],
       facts: [['2' + NB + 'h', 'd’épreuve'], ['6' + NB + 'pts', 'automatismes, sans calculatrice'], ['14' + NB + 'pts', 'problèmes, avec calculatrice'], ['6', 'semaines de planning']],
       sections: [
         { id: 'epreuve', title: 'Comment se passe l’épreuve de maths du brevet', html: `      <p>Depuis la session 2026, l'épreuve écrite de mathématiques dure <strong>2 heures</strong> et est notée sur <strong>20 points</strong>, en deux parties${NB}:</p>
@@ -1712,7 +1712,7 @@ ${h.ctas.slice(0, 2).map((c, i) => `        <a class="${i === 0 ? 'btn-primary c
       kicker: '🎓 Baccalauréat · première et terminale',
       h1: 'Réussir le bac de maths : spécialité et épreuve anticipée',
       lead: `Les épreuves de mathématiques du baccalauréat général, les chapitres à maîtriser en première et en terminale, une méthode de révision et des exercices type bac corrigés. Chaque notion renvoie vers son cours complet et vers un entraînement en ligne par paliers.`,
-      ctas: [['🎓 Faire un sujet type bac', '../bac.html'], ['🎯 S’entraîner en terminale', '../index.html?level=tale'], ['🗂️ Flashcards de terminale', '../index.html?mode=flashcards&amp;level=tale']],
+      ctas: [['🎓 Faire un sujet type bac', '../bac.html'], ['🎯 S’entraîner en terminale', '../index.html?level=tale'], ['🗂️ Flashcards de terminale', '../index.html?mode=flashcards&amp;level=tale'], ['🧱 Trouver ses lacunes', '../index.html?mode=lacunes']],
       facts: [['4' + NB + 'h', 'écrit de spécialité'], ['coef.' + NB + '16', 'spécialité maths'], ['2' + NB + 'h', 'épreuve anticipée de 1re'], [String(tale.items.length), 'chapitres de terminale']],
       sections: [
         { id: 'epreuves', title: 'Les épreuves de maths au bac', html: `      <div class="hub-grid">
@@ -1903,7 +1903,7 @@ ${h.ctas.slice(0, 2).map((c, i) => `        <a class="${i === 0 ? 'btn-primary c
       kicker: '🎯 Gratuit · sans compte · de la 6e à la licence',
       h1: 'Entraînement maths en ligne, gratuit et par paliers',
       lead: `Des exercices de mathématiques qui se renouvellent à chaque tirage, corrigés immédiatement et rangés en quatre paliers de difficulté. On choisit sa classe et son chapitre, on progresse à son rythme${NB}: pas d'inscription, pas de publicité, la progression reste sur l'appareil.`,
-      ctas: [['🎯 Commencer l’entraînement', '../'], ['⏱️ Questions flash', '../rituels.html'], ['✏️ Exercices corrigés', `../${HUBS.exercices.dir}/`]],
+      ctas: [['🎯 Commencer l’entraînement', '../'], ['⏱️ Questions flash', '../rituels.html'], ['✏️ Exercices corrigés', `../${HUBS.exercices.dir}/`], ['🧱 Trouver ses lacunes', '../index.html?mode=lacunes']],
       facts: [['4', 'paliers par chapitre'], ['∞', 'exercices renouvelés'], [String(levelsData.reduce((n, d) => n + d.items.length, 0)), 'chapitres'], ['0', 'compte à créer']],
       sections: [
         { id: 'fonctionnement', title: 'Comment fonctionne l’entraînement', html: `      <ol class="hub-steps">
