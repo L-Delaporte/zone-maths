@@ -368,64 +368,7 @@ window.MATHS_COURSES_6E = {
       { "q": "Quelle condition doit vérifier le reste $r$ dans une division par $b$ ?", "a": "$r < b$ (le reste est strictement inférieur au diviseur)." }
     ]
   },
-  "6N6": {
-    "title": "6N6 : Fractions : quotient, repérage, égalité et comparaison",
-    "domain": "Nombres et Calculs",
-    "objectives": [
-      "Comprendre qu'une fraction $\\frac{a}{b}$ est le quotient de $a$ par $b$ : le nombre qui, multiplié par $b$, donne $a$.",
-      "Repérer et placer une fraction sur une demi-droite graduée, graduer un segment en partageant l'unité.",
-      "Reconnaître qu'une fraction peut être un nombre entier, un nombre décimal ou un nombre qui n'est pas décimal.",
-      "Produire des fractions égales, simplifier une fraction et écrire une fraction sous la forme d'un nombre mixte.",
-      "Comparer, encadrer entre deux entiers et ranger des fractions."
-    ],
-    "keyPoints": [
-      {
-        "title": "1. La fraction, un quotient",
-        "content": "• Dans la fraction $\\frac{a}{b}$ ($b \\neq 0$), $a$ est le **numérateur** et $b$ le **dénominateur**. Si $b = 1$, la fraction est égale à son numérateur : $\\frac{7}{1} = 7$.\n• $\\frac{a}{b}$ est le **quotient** de $a$ par $b$ : c'est le nombre qui, multiplié par $b$, donne $a$.\n$$7 \\times \\frac{3}{7} = 3 \\qquad \\text{et} \\qquad \\frac{3}{4} = 3 \\div 4 = 0{,}75$$\n• Une fraction peut être :\n  – un **nombre entier** : $\\frac{12}{4} = 3$ ;\n  – un **nombre décimal non entier** : $\\frac{3}{4} = 0{,}75$ ;\n  – un nombre **qui n'est pas décimal** : $\\frac{1}{3} = 0{,}333\\ldots$ (la division ne s'arrête jamais).\n• Pour un nombre qui n'est pas décimal, on peut donner un **arrondi** : $\\frac{1}{3} \\approx 0{,}33$ et $\\frac{2}{3} \\approx 0{,}67$ au centième. C'est une valeur approchée : on écrit $\\approx$ et non $=$."
-      },
-      {
-        "title": "2. Repérer une fraction sur une demi-droite graduée",
-        "content": "Pour placer $\\frac{a}{b}$ sur une demi-droite graduée d'origine $0$ :\n• on partage **l'unité** (le segment de $0$ à $1$) en $b$ parts égales ;\n• on reporte $a$ de ces parts à partir de l'origine.\nExemple : pour $\\frac{7}{4}$, l'unité est partagée en $4$ et on compte $7$ quarts : le point est situé entre $1$ et $2$, car $\\frac{4}{4} = 1$ et $\\frac{8}{4} = 2$.\n<div class=\"geo-figure-wrapper\" style=\"text-align:center; margin:1rem auto;\">\n<svg class=\"geo-svg-figure\" viewBox=\"0 0 380 90\" width=\"380\" height=\"90\" style=\"max-width:380px; width:100%; height:auto;\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Demi-droite graduée de 0 à 2, unité partagée en 4 ; le point A est placé à sept quarts\">\n<line x1=\"30\" y1=\"48\" x2=\"372\" y2=\"48\" stroke=\"var(--text-main, #334155)\" stroke-width=\"2\"/>\n<path d=\"M 372 48 l -9 -5 v 10 z\" fill=\"var(--text-main, #334155)\"/>\n<line x1=\"30.0\" y1=\"40\" x2=\"30.0\" y2=\"56\" stroke=\"var(--text-main, #334155)\" stroke-width=\"2\"/>\n<text x=\"30.0\" y=\"74\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">0</text>\n<line x1=\"68.3\" y1=\"43\" x2=\"68.3\" y2=\"53\" stroke=\"var(--text-main, #334155)\" stroke-width=\"1.2\"/>\n<line x1=\"106.5\" y1=\"43\" x2=\"106.5\" y2=\"53\" stroke=\"var(--text-main, #334155)\" stroke-width=\"1.2\"/>\n<line x1=\"144.8\" y1=\"43\" x2=\"144.8\" y2=\"53\" stroke=\"var(--text-main, #334155)\" stroke-width=\"1.2\"/>\n<line x1=\"183.0\" y1=\"40\" x2=\"183.0\" y2=\"56\" stroke=\"var(--text-main, #334155)\" stroke-width=\"2\"/>\n<text x=\"183.0\" y=\"74\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">1</text>\n<line x1=\"221.3\" y1=\"43\" x2=\"221.3\" y2=\"53\" stroke=\"var(--text-main, #334155)\" stroke-width=\"1.2\"/>\n<line x1=\"259.5\" y1=\"43\" x2=\"259.5\" y2=\"53\" stroke=\"var(--text-main, #334155)\" stroke-width=\"1.2\"/>\n<line x1=\"297.8\" y1=\"43\" x2=\"297.8\" y2=\"53\" stroke=\"var(--text-main, #334155)\" stroke-width=\"1.2\"/>\n<line x1=\"336.0\" y1=\"40\" x2=\"336.0\" y2=\"56\" stroke=\"var(--text-main, #334155)\" stroke-width=\"2\"/>\n<text x=\"336.0\" y=\"74\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">2</text>\n<circle cx=\"297.8\" cy=\"48\" r=\"4.5\" fill=\"#dc2626\"/>\n<text x=\"297.8\" y=\"32\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#dc2626\">A</text>\n<circle cx=\"68.3\" cy=\"48\" r=\"4.5\" fill=\"#059669\"/>\n<text x=\"68.3\" y=\"32\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#059669\">1/4</text>\n</svg>\n</div>\n**Partager l'unité sans calcul : le guide-âne.** On pose le segment sur des lignes parallèles régulièrement espacées (les lignes d'un cahier). Pour le partager en $5$ parts égales, on place une extrémité sur une ligne et l'autre sur la cinquième ligne suivante : les lignes intermédiaires découpent le segment en $5$ parts égales."
-      },
-      {
-        "title": "3. Fractions égales et nombres mixtes",
-        "content": "• On obtient une fraction égale en **multipliant ou en divisant** le numérateur et le dénominateur **par un même nombre non nul** :\n$$\\frac{3}{5} = \\frac{3 \\times 4}{5 \\times 4} = \\frac{12}{20} \\qquad \\frac{18}{24} = \\frac{18 \\div 6}{24 \\div 6} = \\frac{3}{4}$$\n• **Simplifier** une fraction, c'est écrire une fraction égale avec des nombres plus petits (on utilise les tables et les critères de divisibilité). **Simplifier au maximum**, c'est continuer jusqu'à ce que le numérateur et le dénominateur n'aient plus de diviseur commun autre que $1$ : par exemple, $\\frac{18}{24}$ se simplifie au maximum en $\\frac{3}{4}$.\n• **Nombre mixte** : une fraction plus grande que $1$ s'écrit comme la somme d'un entier et d'une fraction plus petite que $1$. Comme $17 = 3 \\times 5 + 2$ :\n$$\\frac{17}{5} = 3 + \\frac{2}{5}$$"
-      },
-      {
-        "title": "4. Comparer et encadrer des fractions",
-        "content": "• **Même dénominateur** : la plus grande fraction est celle qui a le plus grand numérateur : $\\frac{7}{9} > \\frac{4}{9}$.\n• **Comparaison à 1** : si le numérateur est plus grand que le dénominateur, la fraction est plus grande que $1$ : $\\frac{8}{5} > 1 > \\frac{4}{5}$.\n• **Comparaison à $\\frac{1}{2}$** : on compare le double du numérateur au dénominateur : $\\frac{4}{9} < \\frac{1}{2}$ car $2 \\times 4 = 8$ est plus petit que $9$, et $\\frac{5}{8} > \\frac{1}{2}$ car $2 \\times 5 = 10$ est plus grand que $8$.\n• **Dénominateurs multiples l'un de l'autre** : on transforme une fraction pour obtenir le même dénominateur : $\\frac{2}{3} = \\frac{8}{12}$ donc $\\frac{2}{3} > \\frac{7}{12}$.\n• **Encadrer entre deux entiers consécutifs** : $\\frac{23}{6}$ est entre $\\frac{18}{6} = 3$ et $\\frac{24}{6} = 4$, donc $3 < \\frac{23}{6} < 4$."
-      },
-      {
-        "title": "À retenir",
-        "content": "• $\\frac{a}{b}$ est le nombre qui, multiplié par $b$, donne $a$.\n• Fractions égales : on multiplie ou on divise **numérateur et dénominateur** par un même nombre.\n• Même dénominateur : on compare les numérateurs."
-      }
-    ],
-    "methods": [
-      {
-        "title": "Méthode : Placer une fraction sur une demi-droite graduée",
-        "example": "Placer le point $A$ d'abscisse $\\frac{7}{4}$.",
-        "steps": [
-          "**Étape 1** : Le dénominateur est $4$ : on partage chaque unité en $4$ parts égales (des quarts).",
-          "**Étape 2** : On compte $7$ quarts à partir de $0$ : $4$ quarts pour arriver à $1$, puis encore $3$ quarts.",
-          "**Étape 3** : On place $A$ et on vérifie : $\\frac{7}{4} = 1 + \\frac{3}{4}$, le point est bien entre $1$ et $2$."
-        ]
-      },
-      {
-        "title": "Méthode : Comparer deux fractions dont les dénominateurs sont multiples",
-        "example": "Comparer $\\frac{2}{3}$ et $\\frac{7}{12}$.",
-        "steps": [
-          "**Étape 1** : $12 = 3 \\times 4$ : on écrit $\\frac{2}{3}$ avec le dénominateur $12$ : $\\frac{2}{3} = \\frac{2 \\times 4}{3 \\times 4} = \\frac{8}{12}$.",
-          "**Étape 2** : Les deux fractions ont le même dénominateur, on compare les numérateurs : $8 > 7$.",
-          "**Conclusion** : $\\frac{8}{12} > \\frac{7}{12}$, donc $\\frac{2}{3} > \\frac{7}{12}$."
-        ]
-      }
-    ],
-    "traps": [
-      "⚠️ $\\frac{2}{3}$ n'est pas égal à $2{,}3$ : c'est le quotient $2 \\div 3 = 0{,}666\\ldots$",
-      "⚠️ Pour obtenir une fraction égale, on multiplie le numérateur **et** le dénominateur par le même nombre : $\\frac{3}{5} \\neq \\frac{6}{5}$.",
-      "⚠️ Avec un même numérateur, le plus grand dénominateur donne la plus **petite** fraction : $\\frac{1}{5} < \\frac{1}{3}$ (un cinquième de gâteau est plus petit qu'un tiers).",
-      "⚠️ Sur une demi-droite graduée, on partage **l'unité** en $b$ parts, pas le segment entier dessiné."
-    ],
+  "6N6": { // cours : js/data/cours/6N6.js
     "flashcards": [
       { "q": "Que signifie $\\frac{5}{8}$ comme quotient ?", "a": "C'est le nombre qui, multiplié par $8$, donne $5$ : $8 \\times \\frac{5}{8} = 5$. On a aussi $\\frac{5}{8} = 5 \\div 8 = 0{,}625$." },
       { "q": "Quel nombre manque : $9 \\times \\ldots = 4$ ?", "a": "$\\frac{4}{9}$, car $9 \\times \\frac{4}{9} = 4$." },

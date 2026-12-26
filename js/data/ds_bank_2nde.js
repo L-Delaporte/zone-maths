@@ -1247,11 +1247,11 @@ $-3x + 12 = 0 \\iff x = 4$ ; le coefficient de $x$ est $-3 < 0$, donc $-3x + 12 
 
 **2.** On applique la règle des signes dans chaque colonne :
 
-| $x$ | $-\\infty$ … $3$ | $3$ … $4$ | $4$ … $+\\infty$ |
-|---|---|---|---|
-| $2x - 6$ | $-$ | $+$ | $+$ |
-| $-3x + 12$ | $+$ | $+$ | $-$ |
-| $P(x)$ | $-$ | $+$ | $-$ |
+| $x$ | $-\\infty$ | | $3$ | | $4$ | | $+\\infty$ |
+|---|---|---|---|---|---|---|---|
+| $2x - 6$ |  | $-$ | $0$ | $+$ |  | $+$ |  |
+| $-3x + 12$ |  | $+$ |  | $+$ | $0$ | $-$ |  |
+| $P(x)$ |  | $-$ | $0$ | $+$ | $0$ | $-$ |  |
 
 $P(x)$ s'annule en $3$ et en $4$.
 
@@ -1273,11 +1273,11 @@ $P(x) \\leqslant 0 \\iff x \\in \\,]-\\infty ; 3] \\cup [4 ; +\\infty[$ (les val
 
 **2.** $x + 2$ s'annule en $-2$ (coefficient $1 > 0$ : négatif puis positif) ; $3 - x$ s'annule en $3$ (coefficient $-1 < 0$ : positif puis négatif).
 
-| $x$ | $-\\infty$ … $-2$ | $-2$ … $3$ | $3$ … $+\\infty$ |
-|---|---|---|---|
-| $x + 2$ | $-$ | $+$ | $+$ |
-| $3 - x$ | $+$ | $+$ | $-$ |
-| quotient | $-$ | $+$ | $-$ |
+| $x$ | $-\\infty$ | | $-2$ | | $3$ | | $+\\infty$ |
+|---|---|---|---|---|---|---|---|
+| $x + 2$ |  | $-$ | $0$ | $+$ |  | $+$ |  |
+| $3 - x$ |  | $+$ |  | $+$ | $0$ | $-$ |  |
+| quotient |  | $-$ | $0$ | $+$ | $\\Vert$ | $-$ |  |
 
 Le quotient vaut $0$ en $-2$ et n'est pas défini en $3$ (double barre dans le tableau).
 
@@ -1301,11 +1301,11 @@ Le quotient vaut $0$ en $-2$ et n'est pas défini en $3$ (double barre dans le t
 
 **c)**
 
-| $x$ | $-\\infty$ … $-3$ | $-3$ … $5$ | $5$ … $+\\infty$ |
-|---|---|---|---|
-| $x + 3$ | $-$ | $+$ | $+$ |
-| $x - 5$ | $-$ | $-$ | $+$ |
-| $A(x)$ | $+$ | $-$ | $+$ |
+| $x$ | $-\\infty$ | | $-3$ | | $5$ | | $+\\infty$ |
+|---|---|---|---|---|---|---|---|
+| $x + 3$ |  | $-$ | $0$ | $+$ |  | $+$ |  |
+| $x - 5$ |  | $-$ |  | $-$ | $0$ | $+$ |  |
+| $A(x)$ |  | $+$ | $0$ | $-$ | $0$ | $+$ |  |
 
 $A(x) < 0 \\iff x \\in \\,]-3 ; 5[$.
 
@@ -1334,11 +1334,11 @@ $$\\frac{1}{x - 2} \\geqslant 3 \\iff \\frac{1}{x - 2} - 3 \\geqslant 0 \\iff \\
 
 **b)** $7 - 3x$ s'annule en $\\frac{7}{3}$ (positif avant, négatif après) ; $x - 2$ s'annule en $2$ (négatif avant, positif après). Comme $2 < \\frac{7}{3}$ :
 
-| $x$ | $-\\infty$ … $2$ | $2$ … $\\frac{7}{3}$ | $\\frac{7}{3}$ … $+\\infty$ |
-|---|---|---|---|
-| $7 - 3x$ | $+$ | $+$ | $-$ |
-| $x - 2$ | $-$ | $+$ | $+$ |
-| quotient | $-$ | $+$ | $-$ |
+| $x$ | $-\\infty$ | | $2$ | | $\\frac{7}{3}$ | | $+\\infty$ |
+|---|---|---|---|---|---|---|---|
+| $7 - 3x$ |  | $+$ |  | $+$ | $0$ | $-$ |  |
+| $x - 2$ |  | $-$ | $0$ | $+$ |  | $+$ |  |
+| quotient |  | $-$ | $\\Vert$ | $+$ | $0$ | $-$ |  |
 
 $\\mathcal{S} = \\left]2 ; \\frac{7}{3}\\right]$.
 
@@ -1365,11 +1365,11 @@ $\\mathcal{S} = \\left]2 ; \\frac{7}{3}\\right]$.
 
 **4.** $-x - 2$ s'annule en $-2$ (coefficient $-1$ : positif puis négatif) ; $x + 1$ s'annule en $-1$.
 
-| $x$ | $-\\infty$ … $-2$ | $-2$ … $-1$ | $-1$ … $+\\infty$ |
-|---|---|---|---|
-| $-x - 2$ | $+$ | $-$ | $-$ |
-| $x + 1$ | $-$ | $-$ | $+$ |
-| quotient | $-$ | $+$ | $-$ |
+| $x$ | $-\\infty$ | | $-2$ | | $-1$ | | $+\\infty$ |
+|---|---|---|---|---|---|---|---|
+| $-x - 2$ |  | $+$ | $0$ | $-$ |  | $-$ |  |
+| $x + 1$ |  | $-$ |  | $-$ | $0$ | $+$ |  |
+| quotient |  | $-$ | $0$ | $+$ | $\\Vert$ | $-$ |  |
 
 $\\mathcal{S} = \\,]-\\infty ; -2[\\, \\cup \\,]-1 ; +\\infty[$.
 *Contrôle :* $x = -3$ donne $\\frac{-3}{-2} = 1{,}5 < 2$ : c'est vrai, alors que l'élève avait exclu cette valeur.`
@@ -1862,7 +1862,7 @@ Les prix auront doublé au bout de **$11$ ans**.`
 
 1. Donner les coefficients multiplicateurs associés à chacune des trois évolutions.
 2. Calculer le chiffre d'affaires de 2025.
-3. Déterminer le taux d'évolution global entre 2022 et 2025. Est-il égal à $12 - 5 + 8 = 15\\,\\%$ ?
+3. Déterminer le taux d'évolution global entre 2022 et 2025. Est-il égal à $12\\,\\% - 5\\,\\% + 8\\,\\% = 15\\,\\%$ ?
 4. L'entreprise vise une hausse globale de $20\\,\\%$ entre 2022 et 2026. Quel taux d'évolution doit-elle réaliser en 2026 ? Arrondir à $0{,}01\\,\\%$.`,
       solution: `**1.** Hausse de $12\\,\\%$ : $1{,}12$ ; baisse de $5\\,\\%$ : $0{,}95$ ; hausse de $8\\,\\%$ : $1{,}08$.
 
@@ -1961,7 +1961,7 @@ $0{,}2$ et $0{,}8$ sont les proportions de cas simples et de cas difficiles parm
       title: "Indices de fréquentation d'un musée",
       difficulty: 2,
       points: 5,
-      statement: `Le tableau suivant donne la fréquentation d'un musée (données fictives), avec un indice base $100$ en 2020.
+      statement: `Le tableau suivant donne la fréquentation d'un musée (données fictives), avec son indice base $100$ en 2020 : l'indice est proportionnel au nombre de visiteurs et vaut $100$ en 2020.
 
 | Année | 2020 | 2021 | 2022 | 2023 |
 |---|---|---|---|---|
@@ -3203,12 +3203,12 @@ Points d'intersection : $\\left(\\frac{1}{2} ; 2\\right)$ et $\\left(2 ; \\frac{
 
 **4.** On étudie le signe de $\\frac{(2x - 1)(x - 2)}{2x}$ :
 
-| $x$ | $-\\infty$ … $0$ | $0$ … $\\frac{1}{2}$ | $\\frac{1}{2}$ … $2$ | $2$ … $+\\infty$ |
-|---|---|---|---|---|
-| $2x - 1$ | $-$ | $-$ | $+$ | $+$ |
-| $x - 2$ | $-$ | $-$ | $-$ | $+$ |
-| $2x$ | $-$ | $+$ | $+$ | $+$ |
-| différence | $-$ | $+$ | $-$ | $+$ |
+| $x$ | $-\\infty$ | | $0$ | | $\\frac{1}{2}$ | | $2$ | | $+\\infty$ |
+|---|---|---|---|---|---|---|---|---|---|
+| $2x - 1$ |  | $-$ |  | $-$ | $0$ | $+$ |  | $+$ |  |
+| $x - 2$ |  | $-$ |  | $-$ |  | $-$ | $0$ | $+$ |  |
+| $2x$ |  | $-$ | $0$ | $+$ |  | $+$ |  | $+$ |  |
+| différence |  | $-$ | $\\Vert$ | $+$ | $0$ | $-$ | $0$ | $+$ |  |
 
 - $\\mathcal{H}$ est **au-dessus** de $\\mathcal{D}$ sur $\\left]0 ; \\frac{1}{2}\\right[$ et sur $]2 ; +\\infty[$ ;
 - $\\mathcal{H}$ est **en dessous** de $\\mathcal{D}$ sur $]-\\infty ; 0[$ et sur $\\left]\\frac{1}{2} ; 2\\right[$.
@@ -5097,7 +5097,7 @@ Les classes n'ont pas toutes la même amplitude : avec l'effectif comme hauteur,
 5. Un élève chaussant du $45$ arrive dans la classe. La médiane change-t-elle ? Et la moyenne ?`,
       solution: `**1.** La pointure la plus fréquente est $38$ (effectif $8$).
 
-**2.** $\\bar{x} = \\frac{36 \\times 3 + 37 \\times 5 + 38 \\times 8 + 39 \\times 6 + 40 \\times 2 + 41 \\times 1}{25} = \\frac{108 + 185 + 304 + 234 + 80 + 41}{25} = \\frac{952}{25} = 38{,}08$.
+**2.** $36 \\times 3 + 37 \\times 5 + 38 \\times 8 + 39 \\times 6 + 40 \\times 2 + 41 \\times 1 = 952$, donc $\\bar{x} = \\frac{952}{25} = 38{,}08$.
 
 **3.** Effectifs cumulés croissants : $3$ ; $8$ ; $16$ ; $22$ ; $24$ ; $25$.
 
@@ -5231,7 +5231,8 @@ On rappelle que l'écart type $s$ d'une série de $N$ valeurs de moyenne $\\bar{
 **3.** Les abscisses sont les bornes supérieures des classes, en partant de la borne inférieure de la première classe : $(0 ; 0)$, $(4 ; 8)$, $(8 ; 32)$, $(12 ; 68)$, $(16 ; 88)$, $(20 ; 100)$. On relie ces points par des segments.
 
 **4.** Les centres des classes sont $2$, $6$, $10$, $14$ et $18$. Donc
-$$\\bar{x} \\approx \\frac{4 \\times 2 + 12 \\times 6 + 18 \\times 10 + 10 \\times 14 + 6 \\times 18}{50} = \\frac{8 + 72 + 180 + 140 + 108}{50} = \\frac{508}{50} = 10{,}16 \\text{ min.}$$
+$$4 \\times 2 + 12 \\times 6 + 18 \\times 10 + 10 \\times 14 + 6 \\times 18 = 508$$
+$$\\bar{x} \\approx \\frac{508}{50} = 10{,}16 \\text{ min.}$$
 
 **5. a)** On a $\\frac{N}{2} = 25$. Les effectifs cumulés sont $4$, $16$, $34$, $44$, $50$ : la valeur $25$ est atteinte dans la classe $[8 ; 12[$, qui est la classe médiane.
 

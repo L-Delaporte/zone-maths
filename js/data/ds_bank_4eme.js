@@ -3445,7 +3445,7 @@ $V = \\dfrac{1}{3} \\times 9\\pi \\times 7 = 21\\pi$ cm³ (valeur exacte) $\\app
 3. Calculer la longueur de la génératrice du cône (distance entre le sommet et un point du cercle de base), arrondie au millimètre.`,
       solution: `**1.** $V = \\dfrac{1}{3} \\times \\pi \\times 2{,}5^2 \\times 12 = \\dfrac{1}{3} \\times 6{,}25 \\times 12 \\times \\pi = 25\\pi$ cm³ $\\approx 78{,}5$ cm³.
 
-**2.** $1$ L $= 1\\,000$ cm³. $1\\,000 \\div 25\\pi \\approx 12{,}7$. On peut remplir entièrement **$12$ cornets**.
+**2.** $1$ L $= 1\\,000$ cm³. $1\\,000 \\div (25\\pi) \\approx 12{,}7$. On peut remplir entièrement **$12$ cornets**.
 
 **3.** Le sommet $S$, le centre $O$ de la base et un point $M$ du cercle de base forment un triangle $SOM$ rectangle en $O$ (la hauteur est perpendiculaire à la base). D'après le théorème de Pythagore :
 $SM^2 = SO^2 + OM^2 = 144 + 6{,}25 = 150{,}25$, donc $SM = \\sqrt{150{,}25} \\approx 12{,}3$ cm.`
@@ -3919,7 +3919,8 @@ L'effectif est $7$ (impair) : la médiane est la $4^\\text{e}$ valeur, soit **$1
 2. Calculer la moyenne des quatre notes sans tenir compte des coefficients.
 3. Expliquer pourquoi les deux moyennes sont différentes.`,
       solution: `**1.** On multiplie chaque note par son coefficient, puis on divise par la somme des coefficients :
-$$\\frac{14 \\times 2 + 11 \\times 1 + 9 \\times 2 + 17 \\times 3}{2 + 1 + 2 + 3} = \\frac{28 + 11 + 18 + 51}{8} = \\frac{108}{8} = 13{,}5.$$
+$$14 \\times 2 + 11 \\times 1 + 9 \\times 2 + 17 \\times 3 = 108$$
+$$\\frac{108}{8} = 13{,}5$$
 La moyenne d'Emma est $13{,}5$.
 
 **2.** $\\dfrac{14 + 11 + 9 + 17}{4} = \\dfrac{51}{4} = 12{,}75$.
@@ -3942,7 +3943,8 @@ La moyenne d'Emma est $13{,}5$.
 3. **Pour aller plus loin** (notion étudiée en 3e). Calculer l'étendue de la série.
 4. Quel pourcentage des élèves chaussent du $39$ ou plus ?`,
       solution: `**1.** Moyenne pondérée par les effectifs :
-$$\\frac{36 \\times 2 + 37 \\times 5 + 38 \\times 7 + 39 \\times 6 + 40 \\times 3 + 41 \\times 2}{25} = \\frac{72 + 185 + 266 + 234 + 120 + 82}{25} = \\frac{959}{25} = 38{,}36.$$
+$$36 \\times 2 + 37 \\times 5 + 38 \\times 7 + 39 \\times 6 + 40 \\times 3 + 41 \\times 2 = 959$$
+$$\\frac{959}{25} = 38{,}36$$
 
 **2.** L'effectif total est $25$ (impair) : la médiane est la $13^\\text{e}$ valeur de la série rangée. Effectifs cumulés : $2$ ; $7$ ; $14$ ; … La $13^\\text{e}$ valeur est donc $38$ (les valeurs de rang $8$ à $14$ valent $38$). La médiane est **$38$**.
 
@@ -4009,7 +4011,8 @@ $$\\frac{36 \\times 2 + 37 \\times 5 + 38 \\times 7 + 39 \\times 6 + 40 \\times 
       solution: `**1.** $8 + 12 = 20$ élèves sur $30$ : $\\dfrac{20}{30} \\approx 0{,}67$, soit environ $67\\,\\%$.
 
 **2.** Centres des classes : $5$ ; $15$ ; $25$ ; $35$.
-$$\\frac{5 \\times 8 + 15 \\times 12 + 25 \\times 6 + 35 \\times 4}{30} = \\frac{40 + 180 + 150 + 140}{30} = \\frac{510}{30} = 17.$$
+$$5 \\times 8 + 15 \\times 12 + 25 \\times 6 + 35 \\times 4 = 510$$
+$$\\frac{510}{30} = 17$$
 La durée moyenne est d'environ $17$ minutes.
 
 **3.** L'effectif est $30$ : la médiane est la moyenne des $15^\\text{e}$ et $16^\\text{e}$ valeurs. Les $8$ premières valeurs sont dans $[0 ; 10[$, les valeurs de rang $9$ à $20$ dans $[10 ; 20[$. La médiane est donc dans la classe **$[10 ; 20[$**.
@@ -4103,7 +4106,7 @@ Interprétation : pendant la moitié des mois, il est tombé au plus $58{,}5$ mm
       solution: `**1.** $2 + 5 + 8 + 6 + 3 + 1 = 25$.
 
 **2.** On calcule une moyenne pondérée par les effectifs :
-$\\dfrac{0 \\times 2 + 1 \\times 5 + 2 \\times 8 + 3 \\times 6 + 4 \\times 3 + 5 \\times 1}{25} = \\dfrac{0 + 5 + 16 + 18 + 12 + 5}{25} = \\dfrac{56}{25} = 2{,}24$ h.
+$0 \\times 2 + 1 \\times 5 + 2 \\times 8 + 3 \\times 6 + 4 \\times 3 + 5 \\times 1 = 56$, puis $\\dfrac{56}{25} = 2{,}24$ h.
 Le temps d'écran moyen est de $2{,}24$ h, soit environ $2$ h $14$ min ($0{,}24 \\times 60 = 14{,}4$).
 
 **3.** L'effectif est impair ($25$) : la médiane est la $13^\\text{e}$ valeur de la série rangée dans l'ordre croissant.
@@ -4189,7 +4192,7 @@ Série : $7 ; 8 ; 14 ; 14 ; 17$. Vérification : somme $60$, moyenne $12$ ; méd
       solution: `**1.** $3 + 5 + 8 + 6 + 2 + 1 = 25$ élèves.
 
 **2.** On calcule la moyenne pondérée par les effectifs :
-$\\dfrac{0 \\times 3 + 1 \\times 5 + 2 \\times 8 + 3 \\times 6 + 4 \\times 2 + 5 \\times 1}{25} = \\dfrac{0 + 5 + 16 + 18 + 8 + 5}{25} = \\dfrac{52}{25} = 2{,}08$.
+$0 \\times 3 + 1 \\times 5 + 2 \\times 8 + 3 \\times 6 + 4 \\times 2 + 5 \\times 1 = 52$, puis $\\dfrac{52}{25} = 2{,}08$.
 En moyenne, un élève a lu $2{,}08$ livres.
 
 **3.** L'effectif $25$ est impair : la médiane est la $13^\\text{e}$ valeur de la série rangée dans l'ordre croissant.
@@ -4226,7 +4229,7 @@ Effectifs cumulés : $3$ élèves ont lu $0$ livre, $3 + 5 = 8$ en ont lu au plu
 
 **2.** $4 + 6 + 7 + 5 + 3 = 25$ membres.
 
-**3.** Moyenne pondérée : $\\dfrac{11 \\times 4 + 12 \\times 6 + 13 \\times 7 + 14 \\times 5 + 15 \\times 3}{25} = \\dfrac{44 + 72 + 91 + 70 + 45}{25} = \\dfrac{322}{25} = 12{,}88$ ans.
+**3.** Moyenne pondérée : $11 \\times 4 + 12 \\times 6 + 13 \\times 7 + 14 \\times 5 + 15 \\times 3 = 322$, puis $\\dfrac{322}{25} = 12{,}88$ ans.
 
 **4.** L'effectif $25$ est impair : la médiane est la $13^\\text{e}$ valeur de la série rangée. Effectifs cumulés : $4$ ; $10$ ; $17$ ; … Les valeurs de rang $11$ à $17$ valent $13$ : l'âge médian est **$13$ ans**.
 (Pour aller plus loin.) Étendue : $15 - 11 = 4$ ans.
@@ -4257,7 +4260,7 @@ Effectifs cumulés : $3$ élèves ont lu $0$ livre, $3 + 5 = 8$ en ont lu au plu
 - $3$ animaux : $0{,}10 \\times 200 = 20$ foyers.
 (Vérification : $80 + 70 + 30 + 20 = 200$.)
 
-**2. a)** $\\dfrac{0 \\times 80 + 1 \\times 70 + 2 \\times 30 + 3 \\times 20}{200} = \\dfrac{0 + 70 + 60 + 60}{200} = \\dfrac{190}{200} = 0{,}95$ animal par foyer.
+**2. a)** $0 \\times 80 + 1 \\times 70 + 2 \\times 30 + 3 \\times 20 = 190$, puis $\\dfrac{190}{200} = 0{,}95$ animal par foyer.
 
 **b)** $0 \\times 0{,}40 + 1 \\times 0{,}35 + 2 \\times 0{,}15 + 3 \\times 0{,}10 = 0 + 0{,}35 + 0{,}30 + 0{,}30 = 0{,}95$.
 On obtient le même résultat car $\\dfrac{1 \\times 70}{200} = 1 \\times \\dfrac{70}{200} = 1 \\times 0{,}35$, et de même pour chaque terme : diviser la somme par $200$ revient à multiplier chaque valeur par sa fréquence.
@@ -4265,7 +4268,7 @@ On obtient le même résultat car $\\dfrac{1 \\times 70}{200} = 1 \\times \\dfra
 **3.** L'effectif $200$ est pair : la médiane est la moyenne des $100^\\text{e}$ et $101^\\text{e}$ valeurs de la série rangée.
 Les $80$ premières valeurs valent $0$, les valeurs de rang $81$ à $150$ valent $1$. Les $100^\\text{e}$ et $101^\\text{e}$ valeurs valent donc $1$ : la médiane est **$1$ animal**.
 
-**4.** Les foyers ayant au moins un animal représentent $35 + 15 + 10 = 60\\,\\%$ des foyers (ou $100 - 40 = 60\\,\\%$). C'est plus de la moitié : le journaliste a raison. On le retrouve avec la médiane : comme elle vaut $1$, au moins la moitié des foyers ont au moins un animal.`
+**4.** Les foyers ayant au moins un animal représentent $60\\,\\%$ des foyers ($35 + 15 + 10 = 60$, ou $100 - 40 = 60$). C'est plus de la moitié : le journaliste a raison. On le retrouve avec la médiane : comme elle vaut $1$, au moins la moitié des foyers ont au moins un animal.`
     },
     {
       id: "4D1-ds-16",

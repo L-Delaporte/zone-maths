@@ -1,558 +1,656 @@
-// Fichier généré par scripts/build_chapters.js d'après js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/lyceeFigures2nde.js, js/complementsLycee.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/advancedGenerators.js, js/lyceeGenerators.js, js/lyceeFigures1ere.js, js/erreursLycee.js, js/schemas.js, js/methodes.js, js/lyceeFigures2nde.js, js/complementsLycee.js, js/familles/1A2.js : ne pas modifier.
+(function () {
+if (typeof window === 'undefined' || !window.MathsGenerators) return;
+const G = window.MathsGenerators;
+const rnd = (a, b, sauf = []) => G.randInt(a, b, sauf);
+const pick = (liste) => G.randChoice(liste);
+const melange = (liste) => G.shuffle(liste.slice());
+const tire = (liste, n) => melange(liste).slice(0, n);
+const cherche = (tirage, convient) => {
+for (let i = 0; i < 3000; i++) { const x = tirage(); if (convient(x)) return x; }
+throw new Error('cherche : aucun tirage ne convient');
+};
+const PRENOMS = ['Lina:elle', 'Adam:il', 'Inès:elle', 'Sami:il', 'Jade:elle', 'Tom:il', 'Nour:elle', 'Malo:il', 'Alice:elle', 'Yanis:il', 'Zoé:elle', 'Rayan:il', 'Chloé:elle', 'Noé:il', 'Emma:elle', 'Paul:il'];
+const prenoms = (n) => tire(PRENOMS, n).map((s) => {
+const [nom, il] = s.split(':'), voyelle = /^[AEIOUYÉÈ]/.test(nom) && !/^Y[aeo]/.test(nom);
+return { nom, il, e: il === 'elle' ? 'e' : '', de: voyelle ? `d'${nom}` : `de ${nom}`, que: voyelle ? `qu'${nom}` : `que ${nom}` };
+});
+const prenom = () => prenoms(1)[0];
+const milliers = (s, sep) => s.replace(/^(-?)(\d{4,})/, (m, a, b) => a + b.replace(/\B(?=(\d{3})+$)/g, sep));
+const nb = (x) => milliers(G.formatDecimal(x), '\\,');
+const txt = (x) => milliers(G.formatDecimal(x, { text: true }), '\u202f').replace('-', '\u2212');
+const fr = (n, d = 1) => {
+const [a, b] = G.simplifyFraction(n, d);
+return b === 1 ? nb(a) : `${a < 0 ? '-' : ''}\\dfrac{${nb(Math.abs(a))}}{${nb(b)}}`;
+};
+const frac = (n, d) => `${n * d < 0 ? '-' : ''}\\dfrac{${nb(Math.abs(n))}}{${nb(Math.abs(d))}}`;
+const neg = (x) => (typeof x === 'string' ? /^\s*-/.test(x) : x < 0);
+const abs = (x) => (typeof x === 'string' ? x.replace(/^\s*-\s*/, '') : nb(Math.abs(x)));
+const par = (x) => (neg(x) ? (/frac/.test(x) ? `\\left(-${abs(x)}\\right)` : `(-${abs(x)})`) : abs(x));
+const plus = (x) => `${neg(x) ? '-' : '+'} ${abs(x)}`;
+const poly = (c, x = 'x') => {
+let s = '';
+c.forEach((a, i) => {
+const k = c.length - 1 - i, v = abs(a);
+if (v === '0') return;
+const m = k ? `${v === '1' ? '' : v}${x}${k > 1 ? `^${k > 9 ? `{${k}}` : k}` : ''}` : v;
+s += s ? ` ${neg(a) ? '-' : '+'} ${m}` : (neg(a) ? '-' : '') + m;
+});
+return s || '0';
+};
+const liste = (l, mot = 'et') => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} ${mot} ${l[l.length - 1]}`);
+const pl = (n, un, des) => (Math.abs(n) >= 2 ? des || `${un}s` : un);
+const rep = (n, d) => (d === undefined ? G.formatDecimal(n, { text: true }) : G.fracAnswer(n, d));
+const repPoly = (c, x = 'x') => poly(c, x).replace(/\\,|\s/g, '').replace(/\{,\}/g, ',').replace(/\\dfrac\{(\d+)\}\{(\d+)\}/g, '$1/$2');
+const IRR = '\n\n*Écrire une fraction irréductible, par exemple 3/4.*';
+const exo = (o) => Object.assign({ type: 'exact' }, o);
+const qcm = (o) => {
+const vus = new Set([o.bon]), faux = o.faux.filter(([t]) => !vus.has(t) && vus.add(t)).slice(0, 3);
+if (faux.length < 2) throw new Error('qcm : moins de trois choix différents');
+const q = Object.assign({ type: 'mcq' }, o, { options: [o.bon, ...faux.map((f) => f[0])], explanations: ['', ...faux.map((f) => f[1])], correctIndex: 0, answer: o.bon });
+delete q.bon; delete q.faux;
+return q;
+};
+const ordre = (o) => G._orderQuestion(o);
+const multi = (o) => G._multiQuestion(o);
+const tableau = (lignes) => `\n\n${[lignes[0], lignes[0].map(() => ':---:'), ...lignes.slice(1)].map((l) => `| ${l.join(' | ')} |`).join('\n')}\n\n`;
+const programme = (lignes, langage = 'text') => `\n\n\`\`\`${langage}\n${lignes.join('\n')}\n\`\`\`\n\n`;
+const C = {
+encre: 'var(--text-main, #0f172a)', gris: 'var(--text-muted, #64748b)', fond: 'var(--bg-surface, #ffffff)',
+bleu: 'var(--fig-bleu, #2563eb)', rouge: 'var(--fig-rouge, #dc2626)', vert: 'var(--fig-vert, #047857)', violet: 'var(--fig-violet, #7c3aed)', orange: 'var(--fig-orange, #b45309)'
+};
+const R = (v) => Math.round(v * 10) / 10;
+const moins = (s) => String(s).replace(/-(?=[\d∞])/g, '\u2212');
+const T = (x, y, s, o = {}) => `<text x="${R(x)}" y="${R(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.t || 14}" font-weight="${o.g || 600}" fill="${o.c || C.encre}"${o.h ? ` stroke="${C.fond}" stroke-width="5" stroke-linejoin="round" paint-order="stroke"` : ''}>${moins(s)}</text>`;
+const plein = (o) => `fill="${o.fond || 'none'}" fill-opacity="${o.fond ? o.f || 0.18 : 0}" stroke="${o.c || C.encre}" stroke-width="${o.w === undefined ? 2 : o.w}"${o.d ? ` stroke-dasharray="${o.d}"` : ''} stroke-linejoin="round"`;
+const rect = (x, y, w, h, o = {}) => `<rect x="${R(x)}" y="${R(y)}" width="${R(w)}" height="${R(h)}" ${plein(o)}/>`;
+const ellipse = (x, y, rx, ry, o = {}) => `<ellipse cx="${R(x)}" cy="${R(y)}" rx="${R(rx)}" ry="${R(ry)}" ${plein(o)}/>`;
+const vers = (A, B, d) => { const l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1; return [A[0] + (B[0] - A[0]) * d / l, A[1] + (B[1] - A[1]) * d / l]; };
+const long = (s, t = 14) => String(s).replace(/<[^>]*>/g, '').length * t * 0.56;
+const nom = (P, s, centre, o = {}) => { const Q = vers(P, centre, -14); return T(Q[0], Q[1] + 5, s, Object.assign({ g: 700, h: 1 }, o)); };
+const cadre = (dessin) => {
+const X = [], Y = [], add = (x, y) => { X.push(x); Y.push(y); };
+for (const m of dessin.matchAll(/<(line|rect|polygon|polyline|circle|ellipse|text|path)\b([^>]*)>([^<]*)/g)) {
+const v = (k) => Number((m[2].match(new RegExp(`(?:^|\\s)${k}="([^"]*)"`)) || [])[1] || 0);
+if (m[1] === 'line') { add(v('x1'), v('y1')); add(v('x2'), v('y2')); }
+if (m[1] === 'rect') { add(v('x'), v('y')); add(v('x') + v('width'), v('y') + v('height')); }
+if (m[1] === 'circle') { add(v('cx') - v('r'), v('cy') - v('r')); add(v('cx') + v('r'), v('cy') + v('r')); }
+if (m[1] === 'ellipse') { add(v('cx') - v('rx'), v('cy') - v('ry')); add(v('cx') + v('rx'), v('cy') + v('ry')); }
+if (m[1] === 'polygon' || m[1] === 'polyline') for (const p of m[2].match(/points="([^"]*)"/)[1].split(' ')) { const [x, y] = p.split(',').map(Number); add(x, y); }
+if (m[1] === 'path') for (const p of m[2].matchAll(/[MLQTC ,]\s*(-?[\d.]+)[ ,](-?[\d.]+)/g)) add(+p[1], +p[2]);
+if (m[1] === 'text') {
+const l = long(m[3], v('font-size')), a = (m[2].match(/text-anchor="(\w+)"/) || [])[1], x = v('x') - (a === 'end' ? l : a === 'start' ? 0 : l / 2);
+add(x, v('y') - v('font-size') * 0.85); add(x + l, v('y') + v('font-size') * 0.3);
+}
+}
+return [Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)];
+};
+const fig = (description, dessin, marge = 6) => {
+const [x0, y0, x1, y1] = cadre(dessin), w = Math.ceil(x1 - x0 + 2 * marge), h = Math.ceil(y1 - y0 + 2 * marge);
+return `\n\n<svg class="geo-svg-figure" viewBox="${Math.floor(x0 - marge)} ${Math.floor(y0 - marge)} ${w + 1} ${h + 1}" width="${w + 1}" height="${h + 1}" style="width:100%; max-width:${w + 1}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${moins(description).replace(/"/g, '&quot;').replace(/\s+/g, ' ').trim()}" xmlns="http://www.w3.org/2000/svg">${dessin}</svg>\n\n`;
+};
+window.MathsGenerators = Object.assign(window.MathsGenerators || {}, {
+atelier: { rnd, pick, melange, tire, cherche, prenom, prenoms, nb, txt, fr, frac, par, plus, poly, liste, pl, rep, repPoly, IRR, exo, qcm, ordre, multi, tableau, programme }
+});
+})();
 (function () {
 const U = {
-    randInt(min, max) {
-      return Math.floor(Math.random() * (max - min + 1)) + min;
-    },
-    randNonZero(min, max) {
-      let v = 0;
-      while (v === 0) v = U.randInt(min, max);
-      return v;
-    },
-    randChoice(arr) {
-      if (!arr || !arr.length) return null;
-      return arr[Math.floor(Math.random() * arr.length)];
-    },
-    shuffleArray(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    },
-    pickDistinct(arr, k) {
-      return U.shuffleArray(arr).slice(0, k);
-    },
-    gcd(a, b) {
-      a = Math.abs(a);
-      b = Math.abs(b);
-      while (b) {
-        const t = b;
-        b = a % b;
-        a = t;
-      }
-      return a || 1;
-    },
-    lcm(a, b) {
-      return Math.abs(a * b) / U.gcd(a, b);
-    },
-    frac(num, den, opts) {
-      if (den === 0) throw new Error('frac: dénominateur nul');
-      if (den < 0) { num = -num; den = -den; }
-      if (num === 0) return '0';
-      const g = U.gcd(num, den);
-      num /= g;
-      den /= g;
-      if (den === 1) return String(num);
-      const cmd = opts && opts.d ? '\\dfrac' : '\\frac';
-      return (num < 0 ? '-' : '') + `${cmd}{${Math.abs(num)}}{${den}}`;
-    },
-    simplifyFrac(num, den) {
-      return U.frac(num, den);
-    },
-    round(x, digits = 0) {
-      const s = 10 ** digits, v = x * s;
-      if (!Number.isFinite(v) || Math.abs(v) >= 1e15) return x;
-      const f = Math.floor(v), tol = Math.max(1e-9, Math.abs(v) * 1e-14);
-      return (Math.abs(v - f - 0.5) <= tol ? f + 1 : Math.round(v)) / s;
-    },
-    dec(x, digits = 4) {
-      let s = U.round(x, digits).toFixed(digits);
-      if (s.includes('.')) s = s.replace(/0+$/, '').replace(/\.$/, '');
-      if (s === '-0') s = '0';
-      return s.replace('.', '{,}');
-    },
-    decText(x, digits = 4) {
-      return U.dec(x, digits).replace('{,}', ',');
-    },
-    isDecimal(x, digits = 4) {
-      return Math.abs(Math.round(x * 10 ** digits) - x * 10 ** digits) < 1e-7;
-    },
-    formatSign(val, withSpace = true) {
-      if (val >= 0) return withSpace ? `+ ${val}` : `+${val}`;
-      return withSpace ? `- ${Math.abs(val)}` : `-${Math.abs(val)}`;
-    },
-    paren(v) {
-      return (typeof v === 'number' ? v < 0 : /^-/.test(String(v))) ? `(${v})` : String(v);
-    },
-    poly(terms) {
-      let out = '';
-      for (const [c, m] of terms) {
-        if (c === 0 || c === '0') continue;
-        let neg, abs;
-        if (typeof c === 'number') { neg = c < 0; abs = Math.abs(c); }
-        else { neg = /^-/.test(c); abs = c.replace(/^-/, ''); }
-        let body;
-        if (m && (abs === 1 || abs === '1')) body = m;
-        else body = `${abs}${m || ''}`;
-        if (!out) out = (neg ? '-' : '') + body;
-        else out += (neg ? ' - ' : ' + ') + body;
-      }
-      return out || '0';
-    },
-    polyX(coeffs, v = 'x') {
-      const n = coeffs.length - 1;
-      return U.poly(coeffs.map((c, i) => {
-        const d = n - i;
-        return [c, d === 0 ? '' : d === 1 ? v : `${v}^{${d}}`];
-      }).map(([c, m]) => [c, m.replace(/\^\{(\d)\}$/, '^$1')]));
-    },
-    polyPlain(coeffs, v = 'x') {
-      const n = coeffs.length - 1;
-      let out = '';
-      coeffs.forEach((c, i) => {
-        let [a, b] = Array.isArray(c) ? c : [c, 1];
-        if (b < 0) { a = -a; b = -b; }
-        const g = U.gcd(Math.abs(a), b) || 1;
-        a /= g; b /= g;
-        if (a === 0) return;
-        const d = n - i;
-        const m = d === 0 ? '' : d === 1 ? v : `${v}^${d}`;
-        const abs = Math.abs(a);
-        const coef = b !== 1 ? `${abs}/${b}` : m && abs === 1 ? '' : String(abs);
-        out += (a < 0 ? '-' : out ? '+' : '') + coef + m;
-      });
-      return out || '0';
-    },
-    coefStr(c, m) {
-      return U.poly([[c, m]]);
-    },
-    pow(base, e) {
-      if (e === 0 || e === '0') return '1';
-      if (e === 1 || e === '1') return base;
-      return `${base}^{${e}}`;
-    },
-    numValue(s) {
-      s = String(s).trim().replace(/^\$+|\$+$/g, '').trim();
-      s = s.replace(/^[A-Za-z_\\{}'()0-9]*\s*(=|\\approx)\s*/, '').trim();
-      let m;
-      if ((m = s.match(/^(-?)\\[dt]?frac\{(-?\d+)\}\{(-?\d+)\}$/))) return (m[1] ? -1 : 1) * m[2] / m[3];
-      if (/^-?\d+(\{,\}|[.,])?\d*$/.test(s)) return parseFloat(s.replace('{,}', '.').replace(',', '.'));
-      return null;
-    },
-    normOption(s) {
-      return String(s).replace(/\s+/g, '').replace(/\\[,;!:]/g, '');
-    },
-    makeMcq(chapterId, tier, title, skill, statement, correctAnswer, distractors, hint1, hint2, solution) {
-      const seen = new Set([U.normOption(correctAnswer)]);
-      const cVal = U.numValue(correctAnswer);
-      const ok = (d) => {
-        if (d === null || d === undefined || d === '') return false;
-        const n = U.normOption(d);
-        if (seen.has(n)) return false;
-        const v = U.numValue(d);
-        if (cVal !== null && v !== null && Math.abs(v - cVal) < 1e-9) return false;
-        return true;
-      };
-      const unique = [];
-      for (const d of distractors || []) {
-        if (ok(d)) { unique.push(d); seen.add(U.normOption(d)); }
-      }
-      let offset = 1;
-      const ans = String(correctAnswer);
-      const allNums = [];
-      const numRe = /-?\\[dt]?frac\{(-?\d+)\}\{(\d+)\}|-?\d+(?:\{,\}\d+|[.,]\d+)?(?![\d]*\}\{)/g;
-      for (let m; (m = numRe.exec(ans));) {
-        if (m[1] === undefined && m.index > 0 && /[_\d]/.test(ans[m.index - 1])) { numRe.lastIndex = m.index + 1; continue; }
-        if (!/_\{?$/.test(ans.slice(0, m.index))) allNums.push(m);
-      }
-      const numMatch = allNums.length ? allNums[allNums.length - 1] : null;
-      while (unique.length < 3 && numMatch && offset <= 12) {
-        const raw = numMatch[0];
-        const delta = offset % 2 === 1 ? Math.ceil(offset / 2) : -Math.ceil(offset / 2);
-        let nvStr;
-        if (numMatch[1] !== undefined) {
-          const sgn = raw.startsWith('-') ? -1 : 1;
-          const n = sgn * +numMatch[1]; const d = +numMatch[2];
-          nvStr = U.frac(n + delta * d, d);
-        } else {
-          const val = parseFloat(raw.replace('{,}', '.').replace(',', '.'));
-          const nv = val + delta;
-          nvStr = raw.includes('{,}') ? U.dec(nv) : raw.includes(',') ? U.decText(nv) : String(Math.round(nv * 1e6) / 1e6);
-        }
-        let synthetic = ans.slice(0, numMatch.index) + nvStr + ans.slice(numMatch.index + raw.length);
-        synthetic = synthetic.replace(/\+\s*-/g, '- ').replace(/-\s*-/g, '+ ');
-        const ugly = /\\sqrt\{[01]\}|[+-]\s*0(?![\d{,.])|\^\{?[01](?![\d{,.])|(^|[^\d.,}])[01]\s?[a-zA-Z(]/.test(synthetic.replace(/\\[a-zA-Z]+/g, ' '));
-        if (!ugly && ok(synthetic)) { unique.push(synthetic); seen.add(U.normOption(synthetic)); }
-        offset++;
-      }
-      const picked = U.shuffleArray(unique).slice(0, 3);
-      const allOptions = U.shuffleArray([correctAnswer, ...picked]);
-      return {
-        id: `${chapterId}-gen-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
-        chapterId,
-        tier,
-        type: 'mcq',
-        title,
-        skill,
-        statement,
-        options: allOptions,
-        choices: allOptions,
-        correctIndex: allOptions.indexOf(correctAnswer),
-        answer: correctAnswer,
-        hint1,
-        hint2,
-        solution
-      };
-    },
-    makeExact(chapterId, tier, title, skill, statement, answer, hint1, hint2, solution, opts) {
-      const o = opts || {};
-      const instr = o.instruction === false ? '' : (o.instruction || U.exactInstruction(String(answer), statement));
-      const q = {
-        id: `${chapterId}-gen-x-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
-        chapterId,
-        tier,
-        type: 'exact',
-        title,
-        skill,
-        statement: instr ? `${statement}\n\n*${instr}*` : statement,
-        answer: String(answer),
-        hint1,
-        hint2,
-        solution
-      };
-      if (o.answerTex) q.answerTex = o.answerTex;
-      return q;
-    },
-    EXACT_RATE: { 1: 0.8, 2: 0.8, 3: 0.75, 4: 0.55 },
-    EXACT_RATE_SUP: { 1: 0.8, 2: 0.8, 3: 0.9, 4: 0.95 },
-    SUP_CHAPTER_RE: /^(L[123]|sante|pass|veto|agreg)-/,
-    EXACT_RATE_LYCEE: { 1: 0.8, 2: 0.8, 3: 0.9, 4: 0.95 },
-    LYCEE_CHAPTER_RE: /^(?:[12][NAGS]|1TC?|T[AGSX])\d$/,
-    forceMode: null,
-    CONCEPTUAL_RE: /parmi|laquelle|lequel|lesquel|proposition|affirmation|ci-dessous|quelle (écriture|expression|égalité|relation|forme|méthode|formule|est la bonne)|\bvraie?s?\b|\bfau(x|sses?)\b|cocher|choisir|correcte?s?\b|exacte?s?\s*\?/i,
-    texToInput(tex) {
-      let s = String(tex).trim();
-      if (!/^\$[^$]+\$$/.test(s)) return null;
-      s = s.slice(1, -1).replace(/\\[dt]frac/g, '\\frac').replace(/\\left|\\right/g, '').replace(/\\[,;!: ]|~/g, ' ').replace(/\s+/g, ' ').trim();
-      const parts = s.split(/\s*(?:=|\\approx)\s*/);
-      const approx = /\\approx/.test(s);
-      let r = parts[parts.length - 1].trim();
-      const topLevelOp = (t) => {
-        let depth = 0;
-        for (let i = 0; i < t.length; i++) {
-          const c = t[i];
-          if ('({['.includes(c)) depth++;
-          else if (')}]'.includes(c)) depth--;
-          else if (depth === 0 && (c === '+' || c === '-') && i > 0 && /\S/.test(t.slice(0, i))) return true;
-        }
-        return false;
-      };
-      if (parts.slice(0, -1).some((p) => topLevelOp(p.trim()) || /[<>]|\\[lg]e/.test(p))) return null;
-      if (parts.length > 1 && /^[yz]$/.test(parts[0].trim())) return null;
-      const num = (t) => {
-        t = t.trim();
-        let m;
-        if ((m = t.match(/^([+-]?)\s*\\frac\{(\d+)\}\{(\d+)\}$/))) return `${m[1] === '-' ? '-' : ''}${m[2]}/${m[3]}`;
-        if ((m = t.match(/^\\frac\{(-\d+)\}\{(\d+)\}$/))) return `${m[1]}/${m[2]}`;
-        if ((m = t.match(/^([+-]?)\s*(\d+(?:\s\d{3})*)(?:\{,\}|,)?(\d*)$/))) {
-          const ip = m[2].replace(/\s/g, '');
-          return `${m[1] === '-' ? '-' : ''}${ip}${m[3] ? ',' + m[3] : ''}`;
-        }
-        return null;
-      };
-      let out = null;
-      let m;
-      if ((m = r.match(/^(?:[A-Za-z](?:_\{?\w+\}?)?'*|\\vec\{?\w+\}?|\\overrightarrow\{\w+\})?\s*\((.*)\)$/)) && m[1].includes(';')) {
-        const comps = m[1].split(';').map(num);
-        if (comps.length >= 2 && comps.length <= 4 && comps.every((c) => c !== null)) out = `(${comps.join(';')})`;
-      } else if ((m = r.match(/^(.*?)\s*\\times\s*10\^\{?(-?\d+)\}?$/))) {
-        const mant = num(m[1]);
-        if (mant !== null && !mant.includes('/')) out = `${mant}×10^${m[2]}`;
-      } else {
-        out = num(r);
-      }
-      if (out === null) return null;
-      return { input: out, approx };
-    },
-    exactInstruction(input, statement) {
-      const s = String(input);
-      if (/^\(.*;.*\)$/.test(s)) {
-        const n = s.split(';').length;
-        const letters = ['a', 'b', 'c', 'd'].slice(0, n).join(' ; ');
-        return `Saisir la réponse sous la forme (${letters}), par exemple (${['2', '-1/3', '0', '5'].slice(0, n).join(';')}).`;
-      }
-      if (/×10\^/.test(s)) return 'Saisir le résultat en écriture scientifique, par exemple 3,2×10^-4 ou 3,2*10^-4.';
-      if (/arrondi|\bprès|approch|décimale/i.test(statement || '')) return 'Saisir la valeur arrondie demandée (virgule décimale), par exemple 3,14.';
-      if (/^-?\d+$/.test(s) && /combien|nombre de|nombre \$[A-Za-z]\$ d[e']|nombre (?:minimal|maximal)|chiffre des unités|\bpgcd|\bppcm|dimension|rang|ordre|degré|cardinal|plus (?:petit|grand) (?:entier|\$n\$)/i.test(statement || '')) return 'Saisir un nombre entier.';
-      return 'Saisir la valeur exacte : entier, décimal ou fraction irréductible (par exemple -7/3).';
-    },
-    toExact(q, input, instruction, explicit) {
-      const ex = Object.assign({}, q);
-      ['options', 'choices', 'correctIndex', 'exactAnswer', 'keepMcq', 'exactInstruction', 'exactAnswerType'].forEach((k) => delete ex[k]);
-      ex.type = 'exact';
-      if (q.exactAnswerType) ex.answerType = q.exactAnswerType;
-      ex.mcq = { statement: q.statement, answer: q.answer, options: q.options };
-      if (explicit) ex.mcq.explicit = true;
-      ex.answerTex = q.answer;
-      ex.answer = String(input);
-      ex.id = String(q.id || `${q.chapterId}-gen-${Date.now()}`).replace('-gen-', '-gen-x-');
-      const instr = instruction || U.exactInstruction(ex.answer, q.statement);
-      ex.statement = q.exactAnswerType ? `${q.statement}\n**${instr}**` : `${q.statement}\n\n*${instr}*`;
-      return ex;
-    },
-    applyExactPolicy(q, tier) {
-      if (!q || q.type !== 'mcq') return q;
-      const clean = (x) => { ['exactAnswer', 'keepMcq', 'exactInstruction', 'acceptedAnswers', 'exactAnswerType'].forEach((k) => delete x[k]); return x; };
-      if (q.keepMcq || U.forceMode === 'mcq') return clean(q);
-      let input = null;
-      const explicit = q.exactAnswer !== undefined && q.exactAnswer !== null;
-      if (q.exactAnswer !== undefined && q.exactAnswer !== null) {
-        input = String(q.exactAnswer);
-      } else {
-        if (U.CONCEPTUAL_RE.test(String(q.statement).replace(/\$[^$]*\$/g, ' '))) return clean(q);
-        const r = U.texToInput(q.answer);
-        if (!r) return clean(q);
-        if (r.approx && !/arrondi|\bprès|approch|décimale/i.test(q.statement)) return clean(q);
-        input = r.input;
-        const val = (t) => { const m = String(t).match(/^(-?\d+)\/(\d+)$/); return m ? +m[1] / +m[2] : parseFloat(String(t).replace(',', '.')); };
-        const v0 = val(input);
-        if (Number.isFinite(v0) && (Math.abs(v0) < 1e-3 && v0 !== 0)) return clean(q);
-        if (Number.isFinite(v0) && (q.options || []).some((o) => {
-          if (o === q.answer) return false;
-          const ro = U.texToInput(o);
-          const vo = ro ? val(ro.input) : NaN;
-          return Number.isFinite(vo) && Math.abs(vo - v0) < 1e-4;
-        })) return clean(q);
-      }
-      const cid = String(q.chapterId || '');
-      const rates = U.SUP_CHAPTER_RE.test(cid) ? U.EXACT_RATE_SUP : U.LYCEE_CHAPTER_RE.test(cid) ? U.EXACT_RATE_LYCEE : U.EXACT_RATE;
-      const rate = rates[tier] !== undefined ? rates[tier] : 0.6;
-      if (U.forceMode !== 'exact' && Math.random() >= rate) return clean(q);
-      return U.toExact(q, input, q.exactInstruction, explicit);
-    }
-  };
+randInt(min, max) {
+return Math.floor(Math.random() * (max - min + 1)) + min;
+},
+randNonZero(min, max) {
+let v = 0;
+while (v === 0) v = U.randInt(min, max);
+return v;
+},
+randChoice(arr) {
+if (!arr || !arr.length) return null;
+return arr[Math.floor(Math.random() * arr.length)];
+},
+shuffleArray(arr) {
+const copy = [...arr];
+for (let i = copy.length - 1; i > 0; i--) {
+const j = Math.floor(Math.random() * (i + 1));
+[copy[i], copy[j]] = [copy[j], copy[i]];
+}
+return copy;
+},
+pickDistinct(arr, k) {
+return U.shuffleArray(arr).slice(0, k);
+},
+gcd(a, b) {
+a = Math.abs(a);
+b = Math.abs(b);
+while (b) {
+const t = b;
+b = a % b;
+a = t;
+}
+return a || 1;
+},
+lcm(a, b) {
+return Math.abs(a * b) / U.gcd(a, b);
+},
+frac(num, den, opts) {
+if (den === 0) throw new Error('frac: dénominateur nul');
+if (den < 0) { num = -num; den = -den; }
+if (num === 0) return '0';
+const g = U.gcd(num, den);
+num /= g;
+den /= g;
+if (den === 1) return String(num);
+const cmd = opts && opts.d ? '\\dfrac' : '\\frac';
+return (num < 0 ? '-' : '') + `${cmd}{${Math.abs(num)}}{${den}}`;
+},
+simplifyFrac(num, den) {
+return U.frac(num, den);
+},
+round(x, digits = 0) {
+const s = 10 ** digits, v = x * s;
+if (!Number.isFinite(v) || Math.abs(v) >= 1e15) return x;
+const f = Math.floor(v), tol = Math.max(1e-9, Math.abs(v) * 1e-14);
+return (Math.abs(v - f - 0.5) <= tol ? f + 1 : Math.round(v)) / s;
+},
+dec(x, digits = 4) {
+let s = U.round(x, digits).toFixed(digits);
+if (s.includes('.')) s = s.replace(/0+$/, '').replace(/\.$/, '');
+if (s === '-0') s = '0';
+return s.replace('.', '{,}');
+},
+decText(x, digits = 4) {
+return U.dec(x, digits).replace('{,}', ',');
+},
+isDecimal(x, digits = 4) {
+return Math.abs(Math.round(x * 10 ** digits) - x * 10 ** digits) < 1e-7;
+},
+formatSign(val, withSpace = true) {
+if (val >= 0) return withSpace ? `+ ${val}` : `+${val}`;
+return withSpace ? `- ${Math.abs(val)}` : `-${Math.abs(val)}`;
+},
+paren(v) {
+return (typeof v === 'number' ? v < 0 : /^-/.test(String(v))) ? `(${v})` : String(v);
+},
+poly(terms) {
+let out = '';
+for (const [c, m] of terms) {
+if (c === 0 || c === '0') continue;
+let neg, abs;
+if (typeof c === 'number') { neg = c < 0; abs = Math.abs(c); }
+else { neg = /^-/.test(c); abs = c.replace(/^-/, ''); }
+let body;
+if (m && (abs === 1 || abs === '1')) body = m;
+else body = `${abs}${m || ''}`;
+if (!out) out = (neg ? '-' : '') + body;
+else out += (neg ? ' - ' : ' + ') + body;
+}
+return out || '0';
+},
+polyX(coeffs, v = 'x') {
+const n = coeffs.length - 1;
+return U.poly(coeffs.map((c, i) => {
+const d = n - i;
+return [c, d === 0 ? '' : d === 1 ? v : `${v}^{${d}}`];
+}).map(([c, m]) => [c, m.replace(/\^\{(\d)\}$/, '^$1')]));
+},
+polyPlain(coeffs, v = 'x') {
+const n = coeffs.length - 1;
+let out = '';
+coeffs.forEach((c, i) => {
+let [a, b] = Array.isArray(c) ? c : [c, 1];
+if (b < 0) { a = -a; b = -b; }
+const g = U.gcd(Math.abs(a), b) || 1;
+a /= g; b /= g;
+if (a === 0) return;
+const d = n - i;
+const m = d === 0 ? '' : d === 1 ? v : `${v}^${d}`;
+const abs = Math.abs(a);
+const coef = b !== 1 ? `${abs}/${b}` : m && abs === 1 ? '' : String(abs);
+out += (a < 0 ? '-' : out ? '+' : '') + coef + m;
+});
+return out || '0';
+},
+coefStr(c, m) {
+return U.poly([[c, m]]);
+},
+pow(base, e) {
+if (e === 0 || e === '0') return '1';
+if (e === 1 || e === '1') return base;
+return `${base}^{${e}}`;
+},
+numValue(s) {
+s = String(s).trim().replace(/^\$+|\$+$/g, '').trim();
+s = s.replace(/^[A-Za-z_\\{}'()0-9]*\s*(=|\\approx)\s*/, '').trim();
+let m;
+if ((m = s.match(/^(-?)\\[dt]?frac\{(-?\d+)\}\{(-?\d+)\}$/))) return (m[1] ? -1 : 1) * m[2] / m[3];
+if (/^-?\d+(\{,\}|[.,])?\d*$/.test(s)) return parseFloat(s.replace('{,}', '.').replace(',', '.'));
+return null;
+},
+normOption(s) {
+return String(s).replace(/\s+/g, '').replace(/\\[,;!:]/g, '');
+},
+makeMcq(chapterId, tier, title, skill, statement, correctAnswer, distractors, hint1, hint2, solution) {
+const seen = new Set([U.normOption(correctAnswer)]);
+const cVal = U.numValue(correctAnswer);
+const ok = (d) => {
+if (d === null || d === undefined || d === '') return false;
+const n = U.normOption(d);
+if (seen.has(n)) return false;
+const v = U.numValue(d);
+if (cVal !== null && v !== null && Math.abs(v - cVal) < 1e-9) return false;
+return true;
+};
+const unique = [];
+for (const d of distractors || []) {
+if (ok(d)) { unique.push(d); seen.add(U.normOption(d)); }
+}
+let offset = 1;
+const ans = String(correctAnswer);
+const allNums = [];
+const numRe = /-?\\[dt]?frac\{(-?\d+)\}\{(\d+)\}|-?\d+(?:\{,\}\d+|[.,]\d+)?(?![\d]*\}\{)/g;
+for (let m; (m = numRe.exec(ans));) {
+if (m[1] === undefined && m.index > 0 && /[_\d]/.test(ans[m.index - 1])) { numRe.lastIndex = m.index + 1; continue; }
+if (!/_\{?$/.test(ans.slice(0, m.index))) allNums.push(m);
+}
+const numMatch = allNums.length ? allNums[allNums.length - 1] : null;
+while (unique.length < 3 && numMatch && offset <= 12) {
+const raw = numMatch[0];
+const delta = offset % 2 === 1 ? Math.ceil(offset / 2) : -Math.ceil(offset / 2);
+let nvStr;
+if (numMatch[1] !== undefined) {
+const sgn = raw.startsWith('-') ? -1 : 1;
+const n = sgn * +numMatch[1]; const d = +numMatch[2];
+nvStr = U.frac(n + delta * d, d);
+} else {
+const val = parseFloat(raw.replace('{,}', '.').replace(',', '.'));
+const nv = val + delta;
+nvStr = raw.includes('{,}') ? U.dec(nv) : raw.includes(',') ? U.decText(nv) : String(Math.round(nv * 1e6) / 1e6);
+}
+let synthetic = ans.slice(0, numMatch.index) + nvStr + ans.slice(numMatch.index + raw.length);
+synthetic = synthetic.replace(/\+\s*-/g, '- ').replace(/-\s*-/g, '+ ');
+const ugly = /\\sqrt\{[01]\}|[+-]\s*0(?![\d{,.])|\^\{?[01](?![\d{,.])|(^|[^\d.,}])[01]\s?[a-zA-Z(]/.test(synthetic.replace(/\\[a-zA-Z]+/g, ' '));
+if (!ugly && ok(synthetic)) { unique.push(synthetic); seen.add(U.normOption(synthetic)); }
+offset++;
+}
+const picked = U.shuffleArray(unique).slice(0, 3);
+const allOptions = U.shuffleArray([correctAnswer, ...picked]);
+return {
+id: `${chapterId}-gen-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
+chapterId,
+tier,
+type: 'mcq',
+title,
+skill,
+statement,
+options: allOptions,
+choices: allOptions,
+correctIndex: allOptions.indexOf(correctAnswer),
+answer: correctAnswer,
+hint1,
+hint2,
+solution
+};
+},
+makeExact(chapterId, tier, title, skill, statement, answer, hint1, hint2, solution, opts) {
+const o = opts || {};
+const instr = o.instruction === false ? '' : (o.instruction || U.exactInstruction(String(answer), statement));
+const q = {
+id: `${chapterId}-gen-x-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
+chapterId,
+tier,
+type: 'exact',
+title,
+skill,
+statement: instr ? `${statement}\n\n*${instr}*` : statement,
+answer: String(answer),
+hint1,
+hint2,
+solution
+};
+if (o.answerTex) q.answerTex = o.answerTex;
+return q;
+},
+EXACT_RATE: { 1: 0.8, 2: 0.8, 3: 0.75, 4: 0.55 },
+EXACT_RATE_SUP: { 1: 0.8, 2: 0.8, 3: 0.9, 4: 0.95 },
+SUP_CHAPTER_RE: /^(L[123]|sante|pass|veto|agreg)-/,
+EXACT_RATE_LYCEE: { 1: 0.8, 2: 0.8, 3: 0.9, 4: 0.95 },
+LYCEE_CHAPTER_RE: /^(?:[12][NAGS]|1TC?|T[AGSX])\d$/,
+forceMode: null,
+CONCEPTUAL_RE: /parmi|laquelle|lequel|lesquel|proposition|affirmation|ci-dessous|quelle (écriture|expression|égalité|relation|forme|méthode|formule|est la bonne)|\bvraie?s?\b|\bfau(x|sses?)\b|cocher|choisir|correcte?s?\b|exacte?s?\s*\?/i,
+texToInput(tex) {
+let s = String(tex).trim();
+if (!/^\$[^$]+\$$/.test(s)) return null;
+s = s.slice(1, -1).replace(/\\[dt]frac/g, '\\frac').replace(/\\left|\\right/g, '').replace(/\\[,;!: ]|~/g, ' ').replace(/\s+/g, ' ').trim();
+const parts = s.split(/\s*(?:=|\\approx)\s*/);
+const approx = /\\approx/.test(s);
+let r = parts[parts.length - 1].trim();
+const topLevelOp = (t) => {
+let depth = 0;
+for (let i = 0; i < t.length; i++) {
+const c = t[i];
+if ('({['.includes(c)) depth++;
+else if (')}]'.includes(c)) depth--;
+else if (depth === 0 && (c === '+' || c === '-') && i > 0 && /\S/.test(t.slice(0, i))) return true;
+}
+return false;
+};
+if (parts.slice(0, -1).some((p) => topLevelOp(p.trim()) || /[<>]|\\[lg]e/.test(p))) return null;
+if (parts.length > 1 && /^[yz]$/.test(parts[0].trim())) return null;
+const num = (t) => {
+t = t.trim();
+let m;
+if ((m = t.match(/^([+-]?)\s*\\frac\{(\d+)\}\{(\d+)\}$/))) return `${m[1] === '-' ? '-' : ''}${m[2]}/${m[3]}`;
+if ((m = t.match(/^\\frac\{(-\d+)\}\{(\d+)\}$/))) return `${m[1]}/${m[2]}`;
+if ((m = t.match(/^([+-]?)\s*(\d+(?:\s\d{3})*)(?:\{,\}|,)?(\d*)$/))) {
+const ip = m[2].replace(/\s/g, '');
+return `${m[1] === '-' ? '-' : ''}${ip}${m[3] ? ',' + m[3] : ''}`;
+}
+return null;
+};
+let out = null;
+let m;
+if ((m = r.match(/^(?:[A-Za-z](?:_\{?\w+\}?)?'*|\\vec\{?\w+\}?|\\overrightarrow\{\w+\})?\s*\((.*)\)$/)) && m[1].includes(';')) {
+const comps = m[1].split(';').map(num);
+if (comps.length >= 2 && comps.length <= 4 && comps.every((c) => c !== null)) out = `(${comps.join(';')})`;
+} else if ((m = r.match(/^(.*?)\s*\\times\s*10\^\{?(-?\d+)\}?$/))) {
+const mant = num(m[1]);
+if (mant !== null && !mant.includes('/')) out = `${mant}×10^${m[2]}`;
+} else {
+out = num(r);
+}
+if (out === null) return null;
+return { input: out, approx };
+},
+exactInstruction(input, statement) {
+const s = String(input);
+if (/^\(.*;.*\)$/.test(s)) {
+const n = s.split(';').length;
+const letters = ['a', 'b', 'c', 'd'].slice(0, n).join(' ; ');
+return `Saisir la réponse sous la forme (${letters}), par exemple (${['2', '-1/3', '0', '5'].slice(0, n).join(';')}).`;
+}
+if (/×10\^/.test(s)) return 'Saisir le résultat en écriture scientifique, par exemple 3,2×10^-4 ou 3,2*10^-4.';
+if (/arrondi|\bprès|approch|décimale/i.test(statement || '')) return 'Saisir la valeur arrondie demandée (virgule décimale), par exemple 3,14.';
+if (/^-?\d+$/.test(s) && /combien|nombre de|nombre \$[A-Za-z]\$ d[e']|nombre (?:minimal|maximal)|chiffre des unités|\bpgcd|\bppcm|dimension|rang|ordre|degré|cardinal|plus (?:petit|grand) (?:entier|\$n\$)/i.test(statement || '')) return 'Saisir un nombre entier.';
+return 'Saisir la valeur exacte : entier, décimal ou fraction irréductible (par exemple -7/3).';
+},
+toExact(q, input, instruction, explicit) {
+const ex = Object.assign({}, q);
+['options', 'choices', 'correctIndex', 'exactAnswer', 'keepMcq', 'exactInstruction', 'exactAnswerType'].forEach((k) => delete ex[k]);
+ex.type = 'exact';
+if (q.exactAnswerType) ex.answerType = q.exactAnswerType;
+ex.mcq = { statement: q.statement, answer: q.answer, options: q.options };
+if (explicit) ex.mcq.explicit = true;
+ex.answerTex = q.answer;
+ex.answer = String(input);
+ex.id = String(q.id || `${q.chapterId}-gen-${Date.now()}`).replace('-gen-', '-gen-x-');
+const instr = instruction || U.exactInstruction(ex.answer, q.statement);
+ex.statement = q.exactAnswerType ? `${q.statement}\n**${instr}**` : `${q.statement}\n\n*${instr}*`;
+return ex;
+},
+applyExactPolicy(q, tier) {
+if (!q || q.type !== 'mcq') return q;
+const clean = (x) => { ['exactAnswer', 'keepMcq', 'exactInstruction', 'acceptedAnswers', 'exactAnswerType'].forEach((k) => delete x[k]); return x; };
+if (q.keepMcq || U.forceMode === 'mcq') return clean(q);
+let input = null;
+const explicit = q.exactAnswer !== undefined && q.exactAnswer !== null;
+if (q.exactAnswer !== undefined && q.exactAnswer !== null) {
+input = String(q.exactAnswer);
+} else {
+if (U.CONCEPTUAL_RE.test(String(q.statement).replace(/\$[^$]*\$/g, ' '))) return clean(q);
+const r = U.texToInput(q.answer);
+if (!r) return clean(q);
+if (r.approx && !/arrondi|\bprès|approch|décimale/i.test(q.statement)) return clean(q);
+input = r.input;
+const val = (t) => { const m = String(t).match(/^(-?\d+)\/(\d+)$/); return m ? +m[1] / +m[2] : parseFloat(String(t).replace(',', '.')); };
+const v0 = val(input);
+if (Number.isFinite(v0) && (Math.abs(v0) < 1e-3 && v0 !== 0)) return clean(q);
+if (Number.isFinite(v0) && (q.options || []).some((o) => {
+if (o === q.answer) return false;
+const ro = U.texToInput(o);
+const vo = ro ? val(ro.input) : NaN;
+return Number.isFinite(vo) && Math.abs(vo - v0) < 1e-4;
+})) return clean(q);
+}
+const cid = String(q.chapterId || '');
+const rates = U.SUP_CHAPTER_RE.test(cid) ? U.EXACT_RATE_SUP : U.LYCEE_CHAPTER_RE.test(cid) ? U.EXACT_RATE_LYCEE : U.EXACT_RATE;
+const rate = rates[tier] !== undefined ? rates[tier] : 0.6;
+if (U.forceMode !== 'exact' && Math.random() >= rate) return clean(q);
+return U.toExact(q, input, q.exactInstruction, explicit);
+}
+};
 window.MathsGenUtils = U;
 })();
 window.MathsAdvancedGenerators = Object.assign(window.MathsAdvancedGenerators || {}, {
 ...window.MathsGenUtils,
 generate(chapterId, tier = 1) {
-    const t = (tier >= 1 && tier <= 4) ? parseInt(tier, 10) : 1;
-    return this.applyExactPolicy(this._generateRaw(chapterId, t), t);
-  },
+const t = (tier >= 1 && tier <= 4) ? parseInt(tier, 10) : 1;
+return this.applyExactPolicy(this._generateRaw(chapterId, t), t);
+},
 _generateRaw(chapterId, t) {
-    if (/^capes-/.test(chapterId)) {
-      const fn = this['gen_' + chapterId.replace(/-/g, '_')];
-      return typeof fn === 'function' ? fn.call(this, t) : null;
-    }
-    switch (chapterId) {
-      case 'L1-LOG': return this.generateL1_LOG(t);
-      case 'L1-CMP': return this.generateL1_CMP(t);
-      case 'L1-MAT': return this.generateL1_MAT(t);
-      case 'L1-EV1': return this.generateL1_EV1(t);
-      case 'L1-APP': return this.generateL1_APP(t);
-      case 'L1-REL': return this.generateL1_REL(t);
-      case 'L1-SUI': return this.generateL1_SUI(t);
-      case 'L1-CNT': return this.generateL1_CNT(t);
-      case 'L1-TAY': return this.generateL1_TAY(t);
-      case 'L1-INT': return this.generateL1_INT(t);
-      case 'L1-GEO': return this.generateL1_GEO(t);
-      case 'L1-PRF': return this.generateL1_PRF(t);
-      case 'L2-RED1': return this.generateL2_RED1(t);
-      case 'L2-PRE':  return this.generateL2_PRE(t);
-      case 'L2-SER':  return this.generateL2_SER(t);
-      case 'L2-CAL':  return this.generateL2_CAL(t);
-      case 'L2-DET':  return this.generateL2_DET(t);
-      case 'L2-RED2': return this.generateL2_RED2(t);
-      case 'L2-DUA':  return this.generateL2_DUA(t);
-      case 'L2-SYM':  return this.generateL2_SYM(t);
-      case 'L2-RIE':  return this.generateL2_RIE(t);
-      case 'L2-ING':  return this.generateL2_ING(t);
-      case 'L2-EDO':  return this.generateL2_EDO(t);
-      case 'L2-PAR':  return this.generateL2_PAR(t);
-      case 'L2-MUL':  return this.generateL2_MUL(t);
-      case 'L2-CRB':  return this.generateL2_CRB(t);
-      case 'L2-PRB':  return this.generateL2_PRB(t);
-      case 'L2-PRF':  return this.generateL2_PRF(t);
-      case 'L3-GRP1': return this.generateL3_GRP1(t);
-      case 'L3-MET':  return this.generateL3_MET(t);
-      case 'L3-CMP':  return this.generateL3_CMP(t);
-      case 'L3-MES':  return this.generateL3_MES(t);
-      case 'L3-GRP2': return this.generateL3_GRP2(t);
-      case 'L3-ANN':  return this.generateL3_ANN(t);
-      case 'L3-BAN':  return this.generateL3_BAN(t);
-      case 'L3-SDF':  return this.generateL3_SDF(t);
-      case 'L3-SER':  return this.generateL3_SER(t);
-      case 'L3-FOU':  return this.generateL3_FOU(t);
-      case 'L3-GPR':  return this.generateL3_GPR(t);
-      case 'L3-GDF':  return this.generateL3_GDF(t);
-      case 'L3-NUM':  return this.generateL3_NUM(t);
-      case 'L3-PROG': return this.generateL3_PROG(t);
-      case 'L3-PRC':  return this.generateL3_PRC(t);
-      case 'L3-PRF':  return this.generateL3_PRF(t);
-      default:
-        if (/^(2[NAGS]|1[AGS]|1TC?|T[AGSX])\d/.test(chapterId)) {
-          return this.generateLycee(chapterId, t);
-        }
-        return null;
-    }
-  },
+if (/^capes-/.test(chapterId)) {
+const fn = this['gen_' + chapterId.replace(/-/g, '_')];
+return typeof fn === 'function' ? fn.call(this, t) : null;
+}
+switch (chapterId) {
+case 'L1-LOG': return this.generateL1_LOG(t);
+case 'L1-CMP': return this.generateL1_CMP(t);
+case 'L1-MAT': return this.generateL1_MAT(t);
+case 'L1-EV1': return this.generateL1_EV1(t);
+case 'L1-APP': return this.generateL1_APP(t);
+case 'L1-REL': return this.generateL1_REL(t);
+case 'L1-SUI': return this.generateL1_SUI(t);
+case 'L1-CNT': return this.generateL1_CNT(t);
+case 'L1-TAY': return this.generateL1_TAY(t);
+case 'L1-INT': return this.generateL1_INT(t);
+case 'L1-GEO': return this.generateL1_GEO(t);
+case 'L1-PRF': return this.generateL1_PRF(t);
+case 'L2-RED1': return this.generateL2_RED1(t);
+case 'L2-PRE': return this.generateL2_PRE(t);
+case 'L2-SER': return this.generateL2_SER(t);
+case 'L2-CAL': return this.generateL2_CAL(t);
+case 'L2-DET': return this.generateL2_DET(t);
+case 'L2-RED2': return this.generateL2_RED2(t);
+case 'L2-DUA': return this.generateL2_DUA(t);
+case 'L2-SYM': return this.generateL2_SYM(t);
+case 'L2-RIE': return this.generateL2_RIE(t);
+case 'L2-ING': return this.generateL2_ING(t);
+case 'L2-EDO': return this.generateL2_EDO(t);
+case 'L2-PAR': return this.generateL2_PAR(t);
+case 'L2-MUL': return this.generateL2_MUL(t);
+case 'L2-CRB': return this.generateL2_CRB(t);
+case 'L2-PRB': return this.generateL2_PRB(t);
+case 'L2-PRF': return this.generateL2_PRF(t);
+case 'L3-GRP1': return this.generateL3_GRP1(t);
+case 'L3-MET': return this.generateL3_MET(t);
+case 'L3-CMP': return this.generateL3_CMP(t);
+case 'L3-MES': return this.generateL3_MES(t);
+case 'L3-GRP2': return this.generateL3_GRP2(t);
+case 'L3-ANN': return this.generateL3_ANN(t);
+case 'L3-BAN': return this.generateL3_BAN(t);
+case 'L3-SDF': return this.generateL3_SDF(t);
+case 'L3-SER': return this.generateL3_SER(t);
+case 'L3-FOU': return this.generateL3_FOU(t);
+case 'L3-GPR': return this.generateL3_GPR(t);
+case 'L3-GDF': return this.generateL3_GDF(t);
+case 'L3-NUM': return this.generateL3_NUM(t);
+case 'L3-PROG': return this.generateL3_PROG(t);
+case 'L3-PRC': return this.generateL3_PRC(t);
+case 'L3-PRF': return this.generateL3_PRF(t);
+default:
+if (/^(2[NAGS]|1[AGS]|1TC?|T[AGSX])\d/.test(chapterId)) {
+return this.generateLycee(chapterId, t);
+}
+return null;
+}
+},
 generateLycee(chapterId, tier) {
-    if (typeof window !== 'undefined' && window.MathsLyceeGenerators) {
-      return window.MathsLyceeGenerators.generate(chapterId, tier);
-    }
-    return null;
-  },
+if (typeof window !== 'undefined' && window.MathsLyceeGenerators) {
+return window.MathsLyceeGenerators.generate(chapterId, tier);
+}
+return null;
+},
 mutateExercise(base, tier) {
-    if (!base) return null;
-    const exo = JSON.parse(JSON.stringify(base));
-    if (exo.variants && Array.isArray(exo.variants) && exo.variants.length > 0) {
-      const allChoices = [exo, ...exo.variants];
-      const selected = this.randChoice(allChoices);
-      Object.assign(exo, selected);
-    }
-    exo.id = `${exo.id || 'exo'}-dyn-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
-    exo.tier = tier || exo.tier || 1;
-    if (exo.type === 'mcq' && Array.isArray(exo.options) && exo.options.length > 1) {
-      const correctIdx = exo.correctIndex !== undefined ? exo.correctIndex : (exo.answer ? exo.options.indexOf(exo.answer) : 0);
-      if (correctIdx < 0 || correctIdx >= exo.options.length) {
-        console.error('QCM non mélangé (bonne réponse introuvable) :', exo.id);
-        return exo;
-      }
-      const order = this.shuffleArray(exo.options.map((_, i) => i));
-      const options = order.map((i) => exo.options[i]);
-      if (Array.isArray(exo.explanations)) exo.explanations = order.map((i) => exo.explanations[i]);
-      exo.options = options;
-      exo.choices = options;
-      exo.correctIndex = order.indexOf(correctIdx);
-      exo.answer = options[exo.correctIndex];
-    }
-    return exo;
-  }
+if (!base) return null;
+const exo = JSON.parse(JSON.stringify(base));
+if (exo.variants && Array.isArray(exo.variants) && exo.variants.length > 0) {
+const allChoices = [exo, ...exo.variants];
+const selected = this.randChoice(allChoices);
+Object.assign(exo, selected);
+}
+exo.id = `${exo.id || 'exo'}-dyn-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+exo.tier = tier || exo.tier || 1;
+if (exo.type === 'mcq' && Array.isArray(exo.options) && exo.options.length > 1) {
+const correctIdx = exo.correctIndex !== undefined ? exo.correctIndex : (exo.answer ? exo.options.indexOf(exo.answer) : 0);
+if (correctIdx < 0 || correctIdx >= exo.options.length) {
+console.error('QCM non mélangé (bonne réponse introuvable) :', exo.id);
+return exo;
+}
+const order = this.shuffleArray(exo.options.map((_, i) => i));
+const options = order.map((i) => exo.options[i]);
+if (Array.isArray(exo.explanations)) exo.explanations = order.map((i) => exo.explanations[i]);
+exo.options = options;
+exo.choices = options;
+exo.correctIndex = order.indexOf(correctIdx);
+exo.answer = options[exo.correctIndex];
+}
+return exo;
+}
 });
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 generate(chapterId, tier = 1) {
-    const t = (tier >= 1 && tier <= 4) ? parseInt(tier, 10) : 1;
-    const fn = this['gen_' + chapterId];
-    if (typeof fn === 'function') return this._lyIv(fn.call(this, t), t);
-    const alt = window.MathsPremiereVoiesGenerators;
-    const altFn = alt && alt['gen_' + chapterId];
-    if (typeof altFn === 'function') return this._lyIv(altFn.call(alt, t), t);
-    return null;
-  },
+const t = (tier >= 1 && tier <= 4) ? parseInt(tier, 10) : 1;
+const fn = this['gen_' + chapterId];
+if (typeof fn === 'function') return this._lyIv(fn.call(this, t), t);
+const alt = window.MathsPremiereVoiesGenerators;
+const altFn = alt && alt['gen_' + chapterId];
+if (typeof altFn === 'function') return this._lyIv(altFn.call(alt, t), t);
+return null;
+},
 _XIV: 'Écrire l\'ensemble sous forme d\'intervalle ou de réunion d\'intervalles, avec des bornes exactes (fractions irréductibles).',
 _xIv(tex) {
-    let s = String(tex == null ? '' : tex).trim();
-    if (!/^\$[^$]*\$$/.test(s)) return null;
-    s = s.slice(1, -1).replace(/^\s*S\s*=\s*/, '').replace(/\\left|\\right/g, '').trim();
-    if (/^\\(?:emptyset|varnothing)$/.test(s)) return '∅';
-    if (/^\\mathbb\{R\}$/.test(s)) return ']-∞;+∞[';
-    s = s.replace(/\\sqrt\{(\d+)\}/g, '√$1');
-    let bad = false;
-    s = s.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, (m, n, d) => {
-      if (!/^\d+$/.test(d.trim())) bad = true;
-      return `${/[+-]/.test(n.trim().replace(/^-/, '')) ? `(${n.trim()})` : n.trim()}/${d.trim()}`;
-    });
-    if (bad) return null;
-    s = s.replace(/\\pi/g, 'π').replace(/\\infty/g, '∞').replace(/\\cup/g, '∪').replace(/\{,\}/g, ',').replace(/\s+/g, '');
-    if (/[\\{}a-zA-Z]/.test(s)) return null;
-    const one = '[[\\]][^;[\\]∪]+;[^;[\\]∪]+[[\\]]';
-    return new RegExp(`^${one}(?:∪${one})*$`).test(s) ? s : null;
-  },
+let s = String(tex == null ? '' : tex).trim();
+if (!/^\$[^$]*\$$/.test(s)) return null;
+s = s.slice(1, -1).replace(/^\s*S\s*=\s*/, '').replace(/\\left|\\right/g, '').trim();
+if (/^\\(?:emptyset|varnothing)$/.test(s)) return '∅';
+if (/^\\mathbb\{R\}$/.test(s)) return ']-∞;+∞[';
+s = s.replace(/\\sqrt\{(\d+)\}/g, '√$1');
+let bad = false;
+s = s.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, (m, n, d) => {
+if (!/^\d+$/.test(d.trim())) bad = true;
+return `${/[+-]/.test(n.trim().replace(/^-/, '')) ? `(${n.trim()})` : n.trim()}/${d.trim()}`;
+});
+if (bad) return null;
+s = s.replace(/\\pi/g, 'π').replace(/\\infty/g, '∞').replace(/\\cup/g, '∪').replace(/\{,\}/g, ',').replace(/\s+/g, '');
+if (/[\\{}a-zA-Z]/.test(s)) return null;
+const one = '[[\\]][^;[\\]∪]+;[^;[\\]∪]+[[\\]]';
+return new RegExp(`^${one}(?:∪${one})*$`).test(s) ? s : null;
+},
 _lyIv(q, tier) {
-    if (!q || tier < 3 || q.type !== 'mcq' || q.keepMcq || (q.exactAnswer !== undefined && q.exactAnswer !== null)) return q;
-    if (/parmi|affirmation|proposition|ci-dessous|\bvraie?s?\b|\bfau(?:x|sses?)\b|cocher|choisir|correcte?s?\b|exacte?s?\s*\?/i.test(String(q.statement).replace(/\$[^$]*\$/g, ' '))) return q;
-    const ans = this._xIv(q.answer);
-    if (!ans || !(q.options || []).every((o) => this._xIv(o) !== null)) return q;
-    const st = String(q.statement).replace(/\$[^$]*\$/g, ' ');
-    const ins = /sur quel intervalle/i.test(st) && !/plus grand/i.test(st)
-      ? 'Donner le plus grand intervalle qui convient (bornes incluses lorsqu\'elles conviennent), avec des bornes exactes (fractions irréductibles).'
-      : this._XIV;
-    return this._Tx(q, ans, ins, null, 'intervalle');
-  },
+if (!q || tier < 3 || q.type !== 'mcq' || q.keepMcq || (q.exactAnswer !== undefined && q.exactAnswer !== null)) return q;
+if (/parmi|affirmation|proposition|ci-dessous|\bvraie?s?\b|\bfau(?:x|sses?)\b|cocher|choisir|correcte?s?\b|exacte?s?\s*\?/i.test(String(q.statement).replace(/\$[^$]*\$/g, ' '))) return q;
+const ans = this._xIv(q.answer);
+if (!ans || !(q.options || []).every((o) => this._xIv(o) !== null)) return q;
+const st = String(q.statement).replace(/\$[^$]*\$/g, ' ');
+const ins = /sur quel intervalle/i.test(st) && !/plus grand/i.test(st)
+? 'Donner le plus grand intervalle qui convient (bornes incluses lorsqu\'elles conviennent), avec des bornes exactes (fractions irréductibles).'
+: this._XIV;
+return this._Tx(q, ans, ins, null, 'intervalle');
+},
 _lyX(ch, tier, nOld) {
-    const names = ((this._LYX || {})[ch] || {})[tier];
-    if (!names || !names.length) return null;
-    if (nOld > 0 && Math.random() >= names.length / (names.length + nOld)) return null;
-    return this[this.randChoice(names)](tier);
-  },
+const names = ((this._LYX || {})[ch] || {})[tier];
+if (!names || !names.length) return null;
+if (nOld > 0 && Math.random() >= names.length / (names.length + nOld)) return null;
+return this[this.randChoice(names)](tier);
+},
 _xa(ex, ...args) {
-    const q = this.makeMcq(...args);
-    if (ex === 'keep') q.keepMcq = true;
-    else if (ex) {
-      const v = this.numValue(`$${String(ex[0]).replace(/^(-?\d+)\/(\d+)$/, '\\frac{$1}{$2}').replace(',', '{,}')}$`);
-      const clash = v !== null && (q.options || []).some((o) => {
-        if (o === q.answer) return false;
-        const r = window.MathsGenUtils.texToInput(o);
-        const ov = r ? this.numValue(`$${r.input.replace(/^(-?\d+)\/(\d+)$/, '\\frac{$1}{$2}').replace(',', '{,}')}$`) : null;
-        return ov !== null && Math.abs(ov - v) < 1e-4;
-      });
-      if (!clash || ex[3]) {
-        q.exactAnswer = ex[0];
-        if (ex[1]) q.exactInstruction = ex[1];
-        if (ex[2] && ex[2].length) q.acceptedAnswers = ex[2];
-        if (ex[3]) q.exactAnswerType = ex[3];
-      }
-    }
-    return q;
-  },
+const q = this.makeMcq(...args);
+if (ex === 'keep') q.keepMcq = true;
+else if (ex) {
+const v = this.numValue(`$${String(ex[0]).replace(/^(-?\d+)\/(\d+)$/, '\\frac{$1}{$2}').replace(',', '{,}')}$`);
+const clash = v !== null && (q.options || []).some((o) => {
+if (o === q.answer) return false;
+const r = window.MathsGenUtils.texToInput(o);
+const ov = r ? this.numValue(`$${r.input.replace(/^(-?\d+)\/(\d+)$/, '\\frac{$1}{$2}').replace(',', '{,}')}$`) : null;
+return ov !== null && Math.abs(ov - v) < 1e-4;
+});
+if (!clash || ex[3]) {
+q.exactAnswer = ex[0];
+if (ex[1]) q.exactInstruction = ex[1];
+if (ex[2] && ex[2].length) q.acceptedAnswers = ex[2];
+if (ex[3]) q.exactAnswerType = ex[3];
+}
+}
+return q;
+},
 _XQ: 'Saisir la valeur exacte (entier ou fraction irréductible).',
 _iffChain(...steps) {
-    const key = s => String(s).replace(/\s+/g, '');
-    return steps.filter((s, i) => s !== '' && s != null && (i === 0 || key(s) !== key(steps[i - 1]))).join(' \\iff ');
-  },
+const key = s => String(s).replace(/\s+/g, '');
+return steps.filter((s, i) => s !== '' && s != null && (i === 0 || key(s) !== key(steps[i - 1]))).join(' \\iff ');
+},
 _xf(n, d = 1) {
-    if (d < 0) { n = -n; d = -d; }
-    const g = this.gcd(Math.abs(n), d) || 1;
-    n /= g; d /= g;
-    return d === 1 ? String(n) : `${n}/${d}`;
-  },
+if (d < 0) { n = -n; d = -d; }
+const g = this.gcd(Math.abs(n), d) || 1;
+n /= g; d /= g;
+return d === 1 ? String(n) : `${n}/${d}`;
+},
 _xd(x, k = 4) {
-    return this.decText(x, k);
-  },
+return this.decText(x, k);
+},
 _FIG_INK: 'var(--text-main, #334155)',
 _FIG_GRID: 'var(--border-color, #cbd5e1)',
 _figNum(x) { return String(x).replace('-', '−'); },
 _figWrap(w, h, inner, label, maxW = 340) {
-    return `<div class="geo-figure-wrapper" style="text-align:center; margin:0.6rem auto;"><svg class="geo-svg-figure" role="img" aria-label="${label}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="max-width:${maxW}px; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg">${inner}</svg></div>\n`;
-  },
+return `<div class="geo-figure-wrapper" style="text-align:center; margin:0.6rem auto;"><svg class="geo-svg-figure" role="img" aria-label="${label}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="max-width:${maxW}px; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg">${inner}</svg></div>\n`;
+},
 _figT(x, y, s, o = {}) {
-    return `<text x="${x}" y="${y}" text-anchor="${o.anchor || 'middle'}" font-size="${o.size || 12}"${o.weight ? ` font-weight="${o.weight}"` : ''} fill="${o.fill || this._FIG_INK}">${s}</text>`;
-  },
+return `<text x="${x}" y="${y}" text-anchor="${o.anchor || 'middle'}" font-size="${o.size || 12}"${o.weight ? ` font-weight="${o.weight}"` : ''} fill="${o.fill || this._FIG_INK}">${s}</text>`;
+},
 _figL(x1, y1, x2, y2, stroke = this._FIG_INK, w = 1) {
-    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${w}"/>`;
-  },
+return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${w}"/>`;
+},
 _figTip(x, y, angle) {
-    return `<polygon points="0,0 -8,-3.5 -8,3.5" transform="translate(${x} ${y}) rotate(${angle})" fill="${this._FIG_INK}"/>`;
-  },
+return `<polygon points="0,0 -8,-3.5 -8,3.5" transform="translate(${x} ${y}) rotate(${angle})" fill="${this._FIG_INK}"/>`;
+},
 _figPlane({ xmin, xmax, ymin, ymax, label }, draw) {
-    const u = 24;
-    const m = 18;
-    const X = (x) => m + (x - xmin) * u;
-    const Y = (y) => m + (ymax - y) * u;
-    let s = '';
-    for (let x = xmin; x <= xmax; x++) s += this._figL(X(x), Y(ymin), X(x), Y(ymax), this._FIG_GRID);
-    for (let y = ymin; y <= ymax; y++) s += this._figL(X(xmin), Y(y), X(xmax), Y(y), this._FIG_GRID);
-    s += this._figL(X(xmin), Y(0), X(xmax) + 10, Y(0), this._FIG_INK, 1.5) + this._figTip(X(xmax) + 12, Y(0), 0);
-    s += this._figL(X(0), Y(ymin), X(0), Y(ymax) - 10, this._FIG_INK, 1.5) + this._figTip(X(0), Y(ymax) - 12, -90);
-    for (let x = xmin; x <= xmax; x++) if (x) s += this._figT(X(x), Y(0) + 13, this._figNum(x), { size: 10 });
-    for (let y = ymin; y <= ymax; y++) if (y) s += this._figT(X(0) - 5, Y(y) + 3.5, this._figNum(y), { size: 10, anchor: 'end' });
-    s += this._figT(X(0) - 6, Y(0) + 13, '0', { size: 10, anchor: 'end' });
-    s += draw(X, Y);
-    return this._figWrap((xmax - xmin) * u + 2 * m, (ymax - ymin) * u + 2 * m, s, label, 330);
-  },
+const u = 24;
+const m = 18;
+const X = (x) => m + (x - xmin) * u;
+const Y = (y) => m + (ymax - y) * u;
+const drawn = draw(X, Y);
+const box = (x, y, text, size, anchor, em = 0.62) => { const w = text.length * size * em, l = x - (anchor === 'end' ? w : anchor === 'start' ? 0 : w / 2); return [l, y - size * 0.75, l + w, y]; };
+const names = [...drawn.matchAll(/<text x="([-\d.]+)" y="([-\d.]+)"([^>]*)>([\s\S]*?)<\/text>/g)].map((t) => box(+t[1], +t[2], t[4].replace(/<[^>]*>/g, ''), parseFloat((/font-size="([\d.]+)/.exec(t[3]) || [0, 13])[1]), (/text-anchor="(\w+)/.exec(t[3]) || [0, 'start'])[1], 0.75));
+const free = (b) => !names.some((n) => b[0] < n[2] + 1 && n[0] < b[2] + 1 && b[1] < n[3] + 1 && n[1] < b[3] + 1);
+const mark = (text, here, there) => { const [x, y, anchor] = free(box(here[0], here[1], text, 12, here[2])) || !free(box(there[0], there[1], text, 12, there[2])) ? here : there; return this._figT(x, y, text, { size: 12, anchor }); };
+let s = '';
+for (let x = xmin; x <= xmax; x++) s += this._figL(X(x), Y(ymin), X(x), Y(ymax), this._FIG_GRID);
+for (let y = ymin; y <= ymax; y++) s += this._figL(X(xmin), Y(y), X(xmax), Y(y), this._FIG_GRID);
+s += this._figL(X(xmin), Y(0), X(xmax) + 10, Y(0), this._FIG_INK, 1.5) + this._figTip(X(xmax) + 12, Y(0), 0);
+s += this._figL(X(0), Y(ymin), X(0), Y(ymax) - 10, this._FIG_INK, 1.5) + this._figTip(X(0), Y(ymax) - 12, -90);
+for (let x = xmin; x <= xmax; x++) if (x) s += mark(this._figNum(x), [X(x), Y(0) + 14.5, 'middle'], [X(x), Y(0) - 6, 'middle']);
+for (let y = ymin; y <= ymax; y++) if (y) s += mark(this._figNum(y), [X(0) - 5, Y(y) + 4, 'end'], [X(0) + 6, Y(y) + 4, 'start']);
+s += mark('0', [X(0) - 4, Y(0) + 14.5, 'end'], [X(0) + 5, Y(0) + 14.5, 'start']);
+s += drawn;
+return this._figWrap((xmax - xmin) * u + 2 * m, (ymax - ymin) * u + 2 * m, s, label, 330);
+},
 _1re_sg(v) {
-    return v === 0 ? '' : ' ' + this.formatSign(v);
-  },
+return v === 0 ? '' : ' ' + this.formatSign(v);
+},
 _Tx(q, ans, instruction, accepted, answerType) {
-    q.exactAnswer = Array.isArray(ans) ? `(${ans.join(';')})` : String(ans);
-    if (instruction) q.exactInstruction = instruction;
-    if (accepted && accepted.length) q.acceptedAnswers = accepted;
-    if (answerType) q.exactAnswerType = answerType;
-    return q;
-  }
+q.exactAnswer = Array.isArray(ans) ? `(${ans.join(';')})` : String(ans);
+if (instruction) q.exactInstruction = instruction;
+if (accepted && accepted.length) q.acceptedAnswers = accepted;
+if (answerType) q.exactAnswerType = answerType;
+return q;
+}
 });
 window.MathsLyceeGenerators = window.MathsLyceeGenerators || {};
 window.MathsLyceeGenerators._LYX = Object.assign({
-
 }, window.MathsLyceeGenerators._LYX);
 ['randInt', 'randNonZero', 'randChoice', 'shuffleArray', 'pickDistinct', 'gcd', 'lcm', 'frac', 'simplifyFrac',
-  'dec', 'decText', 'isDecimal', 'formatSign', 'paren', 'poly', 'polyX', 'polyPlain', 'coefStr', 'pow', 'numValue',
-  'normOption', 'makeMcq', 'makeExact'].forEach((name) => {
-  window.MathsLyceeGenerators[name] = function (...args) {
-    return window.MathsGenUtils[name](...args);
-  };
+'dec', 'decText', 'isDecimal', 'formatSign', 'paren', 'poly', 'polyX', 'polyPlain', 'coefStr', 'pow', 'numValue',
+'normOption', 'makeMcq', 'makeExact'].forEach((name) => {
+window.MathsLyceeGenerators[name] = function (...args) {
+return window.MathsGenUtils[name](...args);
+};
 });
 (function () {
 'use strict';
@@ -562,35 +660,35 @@ const COL = 'var(--primary, #2563eb)';
 const pt = (x, y) => `(${x} ; ${y})`;
 window.MathsLyceeGenerators = Object.assign(window.MathsLyceeGenerators || {}, {
 _g1Nuage(vals, step, name = 'u') {
-      const N = vals.length;
-      const ks = vals.map((v) => Math.round(v / step));
-      const minK = Math.min(0, ...ks);
-      const lo = minK < 0 ? minK - 1 : 0;
-      const hi = Math.max(0, ...ks) + 1;
-      const lines = hi - lo;
-      const uy = Math.max(15, Math.min(24, Math.floor(250 / lines)));
-      const ux = Math.max(26, Math.min(36, Math.floor(270 / (N + 1))));
-      const ml = 38;
-      const mt = 22;
-      const X = (n) => ml + n * ux;
-      const Y = (k) => mt + (hi - k) * uy;
-      const W = X(N) + 22;
-      const H = Y(lo) + 24;
-      const every = uy >= 15 ? 1 : 2;
-      let s = '';
-      for (let n = 0; n <= N; n++) s += this._figL(X(n), Y(lo), X(n), Y(hi), this._FIG_GRID);
-      for (let k = lo; k <= hi; k++) s += this._figL(X(0), Y(k), X(N), Y(k), this._FIG_GRID);
-      s += this._figL(X(0), Y(0), X(N) + 12, Y(0), this._FIG_INK, 1.5) + this._figTip(X(N) + 14, Y(0), 0);
-      s += this._figL(X(0), Y(lo), X(0), Y(hi) - 10, this._FIG_INK, 1.5) + this._figTip(X(0), Y(hi) - 12, -90);
-      for (let n = 0; n < N; n++) s += this._figT(X(n) + (n === 0 ? 7 : 0), ks[n] === -1 ? Y(0) - 5 : Y(0) + 13, String(n), { size: 10 });
-      for (let k = lo; k <= hi; k++) if (k !== 0 && k % every === 0) s += this._figT(X(0) - 5, Y(k) + 3.5, this._figNum(k * step), { size: 10, anchor: 'end' });
-      s += this._figT(X(0) - 5, Y(0) + 3.5, '0', { size: 10, anchor: 'end' });
-      s += this._figT(X(N) + 12, Y(0) - 7, 'n', { size: 12, weight: 700, anchor: 'end' });
-      s += this._figT(X(0) + 8, Y(hi) - 4, `${name}<tspan dy="3" font-size="9">n</tspan>`, { size: 12, weight: 700, anchor: 'start' });
-      ks.forEach((k, n) => { s += `<circle cx="${X(n)}" cy="${Y(k)}" r="3.8" fill="${COL}"/>`; });
-      const label = `Nuage de points des premiers termes de la suite (${name}_n) : ${vals.map((v, n) => pt(n, v)).join(', ')}. Axe des ordonnées gradué de ${step} en ${step}.`;
-      return this._figWrap(W, H, s, label, 340);
-    }
+const N = vals.length;
+const ks = vals.map((v) => Math.round(v / step));
+const minK = Math.min(0, ...ks);
+const lo = minK < 0 ? minK - 1 : 0;
+const hi = Math.max(0, ...ks) + 1;
+const lines = hi - lo;
+const uy = Math.max(15, Math.min(24, Math.floor(250 / lines)));
+const ux = Math.max(26, Math.min(36, Math.floor(270 / (N + 1))));
+const ml = 38;
+const mt = 22;
+const X = (n) => ml + n * ux;
+const Y = (k) => mt + (hi - k) * uy;
+const W = X(N) + 22;
+const H = Y(lo) + 24;
+const every = uy >= 15 ? 1 : 2;
+let s = '';
+for (let n = 0; n <= N; n++) s += this._figL(X(n), Y(lo), X(n), Y(hi), this._FIG_GRID);
+for (let k = lo; k <= hi; k++) s += this._figL(X(0), Y(k), X(N), Y(k), this._FIG_GRID);
+s += this._figL(X(0), Y(0), X(N) + 12, Y(0), this._FIG_INK, 1.5) + this._figTip(X(N) + 14, Y(0), 0);
+s += this._figL(X(0), Y(lo), X(0), Y(hi) - 10, this._FIG_INK, 1.5) + this._figTip(X(0), Y(hi) - 12, -90);
+for (let n = 0; n < N; n++) s += this._figT(X(n) + (n === 0 ? 7 : 0), ks[n] === -1 ? Y(0) - 5 : Y(0) + 13, String(n), { size: 10 });
+for (let k = lo; k <= hi; k++) if (k !== 0 && k % every === 0) s += this._figT(X(0) - 5, Y(k) + 3.5, this._figNum(k * step), { size: 10, anchor: 'end' });
+s += this._figT(X(0) - 5, Y(0) + 3.5, '0', { size: 10, anchor: 'end' });
+s += this._figT(X(N) + 12, Y(0) - 7, 'n', { size: 12, weight: 700, anchor: 'end' });
+s += this._figT(X(0) + 8, Y(hi) - 4, `${name}<tspan dy="3" font-size="9">n</tspan>`, { size: 12, weight: 700, anchor: 'start' });
+ks.forEach((k, n) => { s += `<circle cx="${X(n)}" cy="${Y(k)}" r="3.8" fill="${COL}"/>`; });
+const label = `Nuage de points des premiers termes de la suite (${name}_n) : ${vals.map((v, n) => pt(n, v)).join(', ')}. Axe des ordonnées gradué de ${step} en ${step}.`;
+return this._figWrap(W, H, s, label, 340);
+}
 });
 })();
-(window.MathsCommuns = window.MathsCommuns || {})["1ere"] = "52ebe8";
+(window.MathsCommuns = window.MathsCommuns || {})["1ere"] = "c5c064";

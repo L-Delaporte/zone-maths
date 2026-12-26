@@ -3,7 +3,9 @@
  * Service worker et PWA : exécute sw.js dans un environnement simulé (caches, réseau) et vérifie
  *   - l'installation : ressource critique manquante = refus, aucune activation automatique ;
  *   - le hors-ligne : page déjà vue servie, page jamais vue = message (jamais l'accueil) ;
- *   - la mise à jour : pages et données de niveau conservées, une seule version par fichier ;
+ *   - la mise à jour : pages et données de niveau conservées, une seule version par fichier ; la page telle qu'elle
+ *     est publiée est reconnue à jour, et rien n'est annoncé à la toute première visite ;
+ *   - le réseau trop lent : la copie enregistrée s'affiche passé un délai, sans copie on attend le réseau ;
  *   - le plafond du cache des pages ;
  * puis, sans exécution, le manifeste et les polices déclarées par KaTeX.
  *
@@ -40,7 +42,14 @@ class FakeCache {
 }
 
 function loadWorker(stores = new Map(), cacheName = 'etabli-des-maths-test') {
-  const net = { online: true, missing: new Set(), bodies: new Map(), calls: [] };
+  const net = { online: true, missing: new Set(), bodies: new Map(), calls: [], held: null };
+  // Horloge simulée : elapse() fait sonner les minuteries en attente
+  const timers = new Map();
+  const clock = {
+    setTimeout: (f, ms) => { const id = timers.size + 1; timers.set(id, { f, ms }); return id; },
+    clearTimeout: (id) => { if (timers.has(id)) timers.set(id, null); },
+    elapse: (ms) => { for (const [id, t] of timers) if (t && t.ms <= ms) { timers.set(id, null); t.f(); } },
+  };
   const caches = {
     open: async (n) => { if (!stores.has(n)) stores.set(n, new FakeCache()); return stores.get(n); },
     keys: async () => [...stores.keys()],
@@ -57,6 +66,7 @@ function loadWorker(stores = new Map(), cacheName = 'etabli-des-maths-test') {
   const fetch = async (req) => {
     const url = abs(req);
     net.calls.push(url);
+    if (net.held) await net.held;
     if (!net.online) throw new TypeError('Failed to fetch');
     const html = !/\.(js|css|png|svg|json|woff2)(\?|$)/.test(url);
     const missing = net.missing.has(noSearch(url));
@@ -77,7 +87,7 @@ function loadWorker(stores = new Map(), cacheName = 'etabli-des-maths-test') {
     clients: { claim: async () => {} },
   };
   const source = read('sw.js').replace(/const CACHE_NAME = '[^']*'/, `const CACHE_NAME = '${cacheName}'`);
-  vm.runInNewContext(source, { self, caches, fetch, URL, Response, console: { warn() {}, log() {} } });
+  vm.runInNewContext(source, { self, caches, fetch, URL, Response, setTimeout: clock.setTimeout, clearTimeout: clock.clearTimeout, console: { warn() {}, log() {} } });
 
   async function lifecycle(type) {
     const pending = [];
@@ -92,10 +102,23 @@ function loadWorker(stores = new Map(), cacheName = 'etabli-des-maths-test') {
     await Promise.all(pending);
     return res;
   }
+  /** Requête dont on n'attend pas la fin des écritures : { response } reste vide tant que la page n'a rien reçu. */
+  function start(url, mode) {
+    const seen = { response: null, pending: [] };
+    listeners.fetch({
+      request: { url: abs(url), method: 'GET', mode },
+      respondWith: (p) => { p.then((r) => { seen.response = r; }); },
+      waitUntil: (p) => seen.pending.push(p)
+    });
+    return seen;
+  }
   const message = (data, ports = []) => listeners.message({ data, ports });
-  return Object.assign(worker, { stores, net, caches, lifecycle, request, message, navigate: (u) => request(u, 'navigate') });
+  const isCurrent = (urls) => { let answer; message({ type: 'is-current', urls }, [{ postMessage: (v) => { answer = v; } }]); return answer; };
+  return Object.assign(worker, { stores, net, clock, caches, lifecycle, request, start, message, isCurrent, navigate: (u) => request(u, 'navigate') });
 }
 
+/** Laisse passer les promesses en attente. */
+const settle = () => new Promise((r) => setImmediate(() => setImmediate(r)));
 const urlsOf = async (cache) => (await cache.keys()).map((k) => k.url.replace(ORIGIN, ''));
 const isOfflineNotice = async (res) => res.status === 503 && (await res.clone().text()).includes("n'est pas disponible hors connexion");
 const PAGES = 'etabli-des-maths-pages';
@@ -111,7 +134,7 @@ async function run() {
   check('le message « activate » active la nouvelle version', w.skipped === 1);
 
   w = loadWorker();
-  w.net.missing.add(`${ORIGIN}/js/app.js`);
+  w.net.missing.add(`${ORIGIN}/js/min/app.js`);
   check('installation refusée sans fichier critique', await w.lifecycle('install').then(() => false, () => true));
 
   w = loadWorker();
@@ -203,18 +226,80 @@ async function run() {
   check('cache des pages plafonné', kept.length === maxPages);
   check('les pages les plus anciennes partent en premier', !kept.includes('/cours/p0.html') && kept[kept.length - 1] === '/cours/6e/derniere.html');
 
-  // Annonce des mises à jour : installation commencée avant que la page n'écoute
+  // Réseau trop lent (Wi-Fi saturé) : la copie enregistrée passé le délai, sinon on attend
   {
-    const silent = () => {};
+    const delay = Number(/const SLOW_NETWORK_MS = (\d+)/.exec(read('sw.js'))[1]);
+    check('réseau lent : délai raisonnable', delay >= 1500 && delay <= 4000);
+    const s = loadWorker();
+    await s.lifecycle('install');
+    await s.lifecycle('activate');
+    await s.navigate('/cours/6e/lu.html');
+    await s.request('/assets/logo-96.png');
+    const cases = [['application', '/?chapitre=4N5', 'navigate', true], ['page déjà vue', '/cours/6e/lu.html', 'navigate', true],
+      ['image déjà vue', '/assets/logo-96.png', 'no-cors', true], ['page jamais vue', '/cours/6e/jamais-vu.html', 'navigate', false]];
+    for (const [label, url, mode, saved] of cases) {
+      let release;
+      s.net.held = new Promise((r) => { release = r; });
+      const seen = s.start(url, mode);
+      s.clock.elapse(delay - 1);
+      await settle();
+      check(`réseau lent, ${label} : le réseau garde sa chance avant le délai`, seen.response === null);
+      s.clock.elapse(delay);
+      await settle();
+      check(`réseau lent, ${label} : ${saved ? 'copie enregistrée servie' : 'ni accueil ni message hors connexion, on attend'}`, saved ? seen.response && seen.response.status === 200 : seen.response === null);
+      release();
+      s.net.held = null;
+      await Promise.all(seen.pending);
+      await settle();
+      check(`réseau lent, ${label} : la page finit par s'afficher`, seen.response && seen.response.status === 200);
+    }
+    check('réseau lent : la réponse tardive met la copie à jour', (await urlsOf(s.stores.get(PAGES))).includes('/cours/6e/jamais-vu.html'));
+    // Réseau normal : la page du réseau, jamais la copie
+    s.net.bodies.set(`${ORIGIN}/cours/6e/lu.html`, '<title>nouvelle version</title>');
+    const fresh = s.start('/cours/6e/lu.html', 'navigate');
+    await settle();
+    check('réseau normal : la page du réseau', fresh.response && (await fresh.response.text()).includes('nouvelle version'));
+  }
+
+  // Version de la page : balises de l'index publié, telles que js/pwaManager.js les relève au chargement
+  {
+    const v = loadWorker();
+    const page = read('index.html').replace(/<!--[\s\S]*?-->/g, '');
+    const tags = [...page.matchAll(/<script[^>]+src="([^"]+)"/g), ...page.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((m) => new URL(m[1], `${ORIGIN}/`).href);
+    check("balises de l'index relevées", tags.length > 25);
+    check("la page publiée est reconnue à jour (sinon « Nouvelle version » s'affiche à tort)", v.isCurrent(tags) === true);
+    check('un outil déjà ouvert ne change rien', v.isCurrent([...tags, /'([^']*lacunesUi\.js[^']*)'/.exec(read('sw.js'))[1].replace('./', `${ORIGIN}/`)]) === true);
+    check('fichier hors pré-cache ou externe ignoré', v.isCurrent([...tags, `${ORIGIN}${BUNDLE}?v=ancien`, 'https://ailleurs.test/js/app.js?v=1']) === true);
+    check('un fichier plus ancien est signalé', v.isCurrent(tags.map((u) => u.replace(/(\/js\/min\/app\.js\?v=)\w+/, '$1ancien'))) === false);
+  }
+
+  // Annonce des mises à jour
+  const silent = () => {};
+  const loadPwa = (controller) => {
     const sandbox = {
       window: { addEventListener: silent, matchMedia: () => ({ matches: false }) },
       document: { readyState: 'loading', addEventListener: silent },
-      navigator: { serviceWorker: Object.assign(new EventTarget(), { controller: {} }) },
+      navigator: { serviceWorker: Object.assign(new EventTarget(), { controller }) },
     };
     vm.runInNewContext(read('js/pwaManager.js'), sandbox);
     const pwa = sandbox.window.MathsPwa;
     const offered = [];
     pwa.offerUpdate = (worker) => offered.push(worker);
+    return { pwa, offered, container: sandbox.navigator.serviceWorker };
+  };
+  // Toute première visite : rien à annoncer ; la version suivante, elle, l'est
+  {
+    const { pwa, offered, container } = loadPwa(null);
+    pwa.watchUpdates(Object.assign(new EventTarget(), { installing: null, waiting: null }));
+    const take = (worker) => { container.controller = worker; container.dispatchEvent(new Event('controllerchange')); };
+    take({ version: 1 });
+    check('première visite : aucune annonce', offered.length === 0);
+    take({ version: 2 });
+    check('version suivante : annoncée', offered.length === 1 && offered[0].version === 2);
+  }
+  // Installation commencée avant que la page n'écoute
+  {
+    const { pwa, offered } = loadPwa({});
     const installing = Object.assign(new EventTarget(), { state: 'installing' });
     const reg = Object.assign(new EventTarget(), { installing, waiting: null });
     pwa.watchUpdates(reg);

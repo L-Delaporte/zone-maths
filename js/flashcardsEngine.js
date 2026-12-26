@@ -645,7 +645,7 @@
 
       container.innerHTML = `
         <div class="fc-summary-header">
-          <div class="fc-summary-badge">🎯 ${pctFirstTry}% de réussite au 1er essai</div>
+          <div class="fc-summary-badge">🎯 ${pctFirstTry} % de réussite au 1er essai</div>
           <p class="fc-summary-motivation">${motivationalMsg}</p>
         </div>
 

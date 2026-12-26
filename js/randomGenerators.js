@@ -109,6 +109,13 @@
       o1 = o2;
       o2 = tmp;
     }
+    // Le côté horizontal est dessiné plus long que le vertical : on y place le plus grand côté de l'angle droit
+    const lu = (x) => (x === null || x === undefined ? NaN : parseFloat(String(x).replace(',', '.')));
+    const [n1, n2, nh] = [lu(lenS1), lu(lenS2), lu(lenHyp)], v1 = isNaN(n1) ? Math.sqrt(nh * nh - n2 * n2) : n1, v2 = isNaN(n2) ? Math.sqrt(nh * nh - n1 * n1) : n2;
+    if (v1 < v2) {
+      [o1, o2] = [o2, o1]; [s1, s2] = [s2, s1]; [lenS1, lenS2] = [lenS2, lenS1];
+      if (unknown === 's1' || unknown === 's2') unknown = unknown === 's1' ? 's2' : 's1';
+    }
 
     const w = 270;
     const h = 175;
@@ -191,8 +198,11 @@
       highlightPath = `<line x1="${rPt.x}" y1="${rPt.y}" x2="${o2Pt.x}" y2="${o2Pt.y}" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round" />`;
     }
 
+    // Description pour un lecteur d'écran : seulement ce que la figure montre
+    const ecrit = [[s1, textS1], [s2, textS2], [hyp, textHyp]].filter((x) => x[1]).map(([n, t]) => `${n} ${t.startsWith('?') ? 'à trouver' : `= ${t.replace('.', ',')}`}`).join(' ; ');
+    const desc = `Triangle ${name}${showRightAngle ? `, angle droit en ${right}` : ''}.${ecrit ? ` Longueurs écrites : ${ecrit}.` : ''}`;
     return `<div class="geo-figure-wrapper" style="text-align:center; margin:12px 0;">\n` +
-      `<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="max-width:270px; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg">\n` +
+      `<svg class="geo-svg-figure" role="img" aria-label="${desc}" viewBox="-8 0 ${w + 16} ${h}" width="${w + 16}" height="${h}" style="max-width:286px; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg">\n` +
       `  <polygon points="${rPt.x},${rPt.y} ${o1Pt.x},${o1Pt.y} ${o2Pt.x},${o2Pt.y}" fill="rgba(59, 130, 246, 0.05)" stroke="var(--text-main, #334155)" stroke-width="2" stroke-linejoin="round" />\n` +
       (highlightPath ? `  ${highlightPath}\n` : '') +
       (showRightAngle ? `  <path d="${raSquare}" fill="rgba(37, 99, 235, 0.15)" stroke="var(--primary, #2563eb)" stroke-width="1.8" />\n` : '') +
@@ -269,8 +279,12 @@
       pills.push(this.buildSvgPill(145, pB.y + 17, fmt(lengths.BC), isUnk(lengths.BC)));
     }
 
+    // Description pour un lecteur d'écran : les points, puis les longueurs écrites. Elle ne dit pas si les droites sont parallèles.
+    const nom = k => [...k].map(l => ({ A, B, C, M, N })[l]).join('');
+    const dit = Object.keys(lengths).filter(k => lengths[k] !== undefined && lengths[k] !== null).map(k => `${nom(k)} ${String(lengths[k]).startsWith('?') ? 'à trouver' : `= ${fmt(lengths[k]).replace('.', ',')}`}`).join(' ; ');
+    const desc = `Triangle ${A}${B}${C}. ${M} est sur [${A}${B}], ${N} est sur [${A}${C}] et le segment [${M}${N}] est tracé.${dit ? ` Longueurs écrites : ${dit}.` : ''}`;
     return `<div class="geo-figure-wrapper" style="text-align:center; margin:12px 0;">\n` +
-      `<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="max-width:280px; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg">\n` +
+      `<svg class="geo-svg-figure" role="img" aria-label="${desc}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="max-width:280px; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg">\n` +
       `  <polygon points="${pA.x},${pA.y} ${pB.x},${pB.y} ${pC.x},${pC.y}" fill="rgba(59, 130, 246, 0.04)" stroke="var(--text-main, #334155)" stroke-width="2" stroke-linejoin="round" />\n` +
       `  <line x1="${pM.x}" y1="${pM.y}" x2="${pN.x}" y2="${pN.y}" stroke="var(--primary, #2563eb)" stroke-width="2.2" stroke-linecap="round" />\n` +
       `  <circle cx="${pA.x}" cy="${pA.y}" r="3" fill="var(--primary, #2563eb)" />\n` +
@@ -356,8 +370,12 @@
       pills.push(this.buildSvgPill(145, 172, fmt(lengths[par2]), isUnk(lengths[par2])));
     }
 
+    // Description pour un lecteur d'écran : les points, puis les longueurs écrites. Elle ne dit pas si les droites sont parallèles.
+    const nom = k => [...k].map(l => ({ O, A, B, C, D })[l]).join('');
+    const dit = Object.keys(lengths).filter(k => lengths[k] !== undefined && lengths[k] !== null).map(k => `${nom(k)} ${String(lengths[k]).startsWith('?') ? 'à trouver' : `= ${fmt(lengths[k]).replace('.', ',')}`}`).join(' ; ');
+    const desc = `Les segments [${A}${B}] et [${C}${D}] se coupent en ${O}. Les segments [${labelTopLeft}${labelTopRight}] et [${labelBottomRight}${labelBottomLeft}] sont tracés.${dit ? ` Longueurs écrites : ${dit}.` : ''}`;
     return `<div class="geo-figure-wrapper" style="text-align:center; margin:12px 0;">\n` +
-      `<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="max-width:280px; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg">\n` +
+      `<svg class="geo-svg-figure" role="img" aria-label="${desc}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="max-width:280px; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg">\n` +
       `  <line x1="${pTopLeft.x}" y1="${pTopLeft.y}" x2="${pBottomRight.x}" y2="${pBottomRight.y}" stroke="var(--text-main, #334155)" stroke-width="1.8" />\n` +
       `  <line x1="${pTopRight.x}" y1="${pTopRight.y}" x2="${pBottomLeft.x}" y2="${pBottomLeft.y}" stroke="var(--text-main, #334155)" stroke-width="1.8" />\n` +
       `  <line x1="${pTopLeft.x}" y1="${pTopLeft.y}" x2="${pTopRight.x}" y2="${pTopRight.y}" stroke="var(--primary, #2563eb)" stroke-width="2.2" stroke-linecap="round" />\n` +
@@ -406,8 +424,9 @@
       rungs.push(`<line x1="${Math.round(rx - nx)}" y1="${Math.round(ry - ny)}" x2="${Math.round(rx + nx)}" y2="${Math.round(ry + ny)}" stroke="${rungColor}" stroke-width="1.8" />`);
     }
 
+    const desc = `Échelle posée contre un mur vertical, le pied sur le sol horizontal. L, longueur de l'échelle ; d, distance du pied au mur ; h, hauteur atteinte. Longueurs écrites : ${[strL, strD, strH].map((t) => t.replace('.', ',').replace('= ? m', 'à trouver')).join(' ; ')}.`;
     return `<div class="geo-figure-wrapper" style="text-align:center; margin:12px 0;">\n` +
-      `<svg class="geo-svg-figure" viewBox="0 0 ${w} ${height}" width="${w}" height="${height}" style="max-width:270px; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg">\n` +
+      `<svg class="geo-svg-figure" role="img" aria-label="${desc}" viewBox="0 0 ${w} ${height}" width="${w}" height="${height}" style="max-width:270px; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg">\n` +
       `  <line x1="20" y1="145" x2="265" y2="145" stroke="var(--text-main, #334155)" stroke-width="2.5" />\n` +
       `  <path d="M 30,145 L 20,155 M 70,145 L 60,155 M 110,145 L 100,155 M 150,145 L 140,155 M 190,145 L 180,155 M 230,145 L 220,155" stroke="#94a3b8" stroke-width="1.2" />\n` +
       `  <line x1="210" y1="20" x2="210" y2="145" stroke="#64748b" stroke-width="4" stroke-linecap="round" />\n` +
@@ -421,7 +440,7 @@
   },
 
   buildBoxSvg({ L = 12, l = 4, h = 3, D = '?' }) {
-    const w = 280;
+    const w = 310;
     const height = 180;
 
     const A = { x: 50, y: 140 };
@@ -435,7 +454,7 @@
     const H = { x: 100, y: 40 };
 
     return `<div class="geo-figure-wrapper" style="text-align:center; margin:12px 0;">\n` +
-      `<svg class="geo-svg-figure" viewBox="0 0 ${w} ${height}" width="${w}" height="${height}" style="max-width:270px; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg">\n` +
+      `<svg class="geo-svg-figure" role="img" aria-label="Pavé droit de base ABCD, avec G au-dessus de C. La diagonale [AG] est en pointillés. Longueurs écrites : L = ${L} cm sur [AB] ; l = ${l} cm sur [BC] ; h = ${h} cm sur [CG] ; AG à trouver." viewBox="0 0 ${w} ${height}" width="${w}" height="${height}" style="max-width:300px; width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg">\n` +
       `  <line x1="${A.x}" y1="${A.y}" x2="${D_pt.x}" y2="${D_pt.y}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,3" />\n` +
       `  <line x1="${D_pt.x}" y1="${D_pt.y}" x2="${C.x}" y2="${C.y}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,3" />\n` +
       `  <line x1="${D_pt.x}" y1="${D_pt.y}" x2="${H.x}" y2="${H.y}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,3" />\n` +
@@ -448,9 +467,9 @@
       `  <text x="${C.x + 8}" y="${C.y + 4}" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="var(--text-main, #0f172a)">C</text>\n` +
       `  <text x="${G.x + 8}" y="${G.y}" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="var(--text-main, #0f172a)">G</text>\n` +
       `  ${this.buildSvgPill(110, 155, `L = ${L} cm`, false)}\n` +
-      `  ${this.buildSvgPill(206, 135, `l = ${l} cm`, false)}\n` +
-      `  ${this.buildSvgPill(202, 75, `h = ${h} cm`, false)}\n` +
-      `  ${this.buildSvgPill(130, 95, `AG = ?`, true)}\n` +
+      `  ${this.buildSvgPill(241, 137, `l = ${l} cm`, false)}\n` +
+      `  ${this.buildSvgPill(265, 76, `h = ${h} cm`, false)}\n` +
+      `  ${this.buildSvgPill(124, 95, `AG = ?`, true)}\n` +
       `</svg>\n</div>\n\n`;
   },
 
@@ -574,7 +593,7 @@
         const c2 = a * a + b * b; const c = Math.sqrt(c2);
         return this._h3b_mk({
           title: "Calculer l'hypoténuse (valeur arrondie)",
-          statement: `${this._h3b_rtFig(R, X, Y, a + ' cm', b + ' cm', '?', 'hyp')}Le triangle $${R}${X}${Y}$ est rectangle en $${R}$ avec $${R}${X} = ${a}\\text{ cm}$ et $${R}${Y} = ${b}\\text{ cm}$.\n**Calculer $${X}${Y}$, en cm, arrondie au dixième.**`,
+          statement: `${this._h3b_rtFig(R, X, Y, a + ' cm', b + ' cm', '?', 'hyp')}Le triangle $${R}${X}${Y}$ est rectangle en $${R}$ avec $${R}${X} = ${a}\\text{ cm}$ et $${R}${Y} = ${b}\\text{ cm}$.\n**Calculer $${X}${Y}$, en cm. Arrondir au dixième.**`,
           answer: this._h3b_num(c, 1),
           hint1: `$[${X}${Y}]$ est l'hypoténuse : calcule $${X}${Y}^2$ comme une somme de deux carrés, puis prends la racine carrée à la calculatrice.`,
           hint2: H2P,
@@ -587,7 +606,7 @@
       if (Number.isInteger(x)) return arrondi('hyp')();
       return this._h3b_mk({
         title: "Calculer un côté de l'angle droit (valeur arrondie)",
-        statement: `${this._h3b_rtFig(R, X, Y, l + ' cm', '?', c + ' cm', 's2')}Le triangle $${R}${X}${Y}$ est rectangle en $${R}$ avec $${X}${Y} = ${c}\\text{ cm}$ et $${R}${X} = ${l}\\text{ cm}$.\n**Calculer $${R}${Y}$, en cm, arrondie au dixième.**`,
+        statement: `${this._h3b_rtFig(R, X, Y, l + ' cm', '?', c + ' cm', 's2')}Le triangle $${R}${X}${Y}$ est rectangle en $${R}$ avec $${X}${Y} = ${c}\\text{ cm}$ et $${R}${X} = ${l}\\text{ cm}$.\n**Calculer $${R}${Y}$, en cm. Arrondir au dixième.**`,
         answer: this._h3b_num(x, 1),
         hint1: `Écris l'égalité de Pythagore avec l'hypoténuse $[${X}${Y}]$, puis isole $${R}${Y}^2$ : c'est une **différence** de deux carrés.`,
         hint2: H2P,
@@ -601,7 +620,7 @@
       const V = this._h3b_names3();
       const tr = this.randChoice(this._h3b_triples(dec ? 30 : 60, dec)).slice();
       const isR = Math.random() < 0.55;
-      if (!isR) tr[2] = +(tr[2] + this.randChoice(dec ? [-0.5, 0.5, 1] : [-1, 1, 2])).toFixed(2);
+      if (!isR) tr[2] = +(tr[2] + this.randChoice((dec ? [-0.5, 0.5, 1] : [-1, 1, 2]).filter((d) => tr[2] + d > tr[1] && tr[2] + d < tr[0] + tr[1]))).toFixed(2); // il reste le plus grand côté, et le triangle existe
       // côtés : le plus grand est opposé au sommet V[0]
       const sides = {}; sides[V[1] + V[2]] = tr[2]; sides[V[0] + V[1]] = tr[0]; sides[V[0] + V[2]] = tr[1];
       const order = this.shuffle(Object.keys(sides));
@@ -609,7 +628,7 @@
       const c2 = sq(tr[2]), a2 = sq(tr[0]), b2 = sq(tr[1]), sum = +(a2 + b2).toFixed(4);
       const opts = [`Oui, il est rectangle en $${V[0]}$`, `Oui, il est rectangle en $${V[1]}$`, `Oui, il est rectangle en $${V[2]}$`, `Non, il n'est pas rectangle`];
       const good = isR ? opts[0] : opts[3];
-      const ctx = dec ? this.randChoice(['Un menuisier découpe une équerre en bois', "Une architecte dessine le plan d'un toit", 'Un élève trace un triangle']) : 'On considère un triangle';
+      const ctx = dec ? this.randChoice(['Un menuisier découpe un panneau triangulaire', "Une architecte dessine le plan d'un toit", 'Un élève trace un triangle']) : 'On considère un triangle';
       return this._h3b_mk({
         title: dec ? "Démontrer qu'un triangle est rectangle ou non (décimaux)" : "Le triangle est-il rectangle ? En quel sommet ?",
         type: 'mcq',
@@ -626,7 +645,7 @@
 
     // --- Contexte : échelle contre un mur
     const ladder = () => {
-      const tr = this.randChoice(this._h3b_triples(13, true).filter(x => x[2] >= 2.5));
+      const tr = this.randChoice([[0.7, 2.4, 2.5], [1.6, 6.3, 6.5], [1, 2.4, 2.6], [1.8, 2.4, 3], [1.6, 3, 3.4], [1.2, 3.5, 3.7], [1.5, 3.6, 3.9], [2.4, 3.2, 4], [0.9, 4, 4.1], [1.4, 4.8, 5], [3, 4, 5], [2.4, 4.5, 5.1], [2, 4.8, 5.2], [3.6, 4.8, 6], [2.5, 6, 6.5], [2.4, 7, 7.4], [2.1, 7.2, 7.5], [3, 7.2, 7.8], [1.8, 8, 8.2], [2.8, 9.6, 10]]); // [pied, hauteur, échelle] en mètres
       const L = tr[2], d = tr[0], h = tr[1];
       return this._h3b_mk({
         title: "Problème : l'échelle contre le mur",
@@ -641,7 +660,7 @@
 
     // --- Diagonale d'un rectangle (contexte)
     const diagRect = () => {
-      const ctx = this.randChoice([['un écran rectangulaire', 'cm'], ['un portail rectangulaire', 'cm'], ['un terrain de sport rectangulaire', 'm'], ['une plaque de verre rectangulaire', 'cm']]);
+      const ctx = this.randChoice([['un écran rectangulaire', 'cm'], ['une photo rectangulaire', 'cm'], ['un terrain de sport rectangulaire', 'm'], ['une plaque de verre rectangulaire', 'cm']]);
       const L = this.randInt(8, 40), l = this.randInt(5, L - 1);
       const d2 = L * L + l * l, d = Math.sqrt(d2), dr = +d.toFixed(1);
       const exact = Number.isInteger(d);
@@ -658,20 +677,23 @@
 
     // --- Hauteur d'un triangle : BC = BH + HC
     const hauteur = () => {
-      const [A, B, C] = this._h3b_names3(); const H = 'H';
-      const tr = this.randChoice(this._h3b_triples(40, false)); const sw = Math.random() < 0.5;
-      const AH = sw ? tr[0] : tr[1], BH = sw ? tr[1] : tr[0], AB = tr[2];
-      const HC = this.randInt(2, 15);
+      let A, B, C; do { [A, B, C] = this._h3b_names3(); } while ([A, B, C].includes('H')); const H = 'H';
+      // Longueurs tirées de nouveau tant que les étiquettes de la figure n'ont pas la place (sc : pixels par centimètre, voir _h3b_fit)
+      let AH, BH, AB, HC, sc;
+      do {
+        const tr = this.randChoice(this._h3b_triples(40, false)), sw = Math.random() < 0.5;
+        AH = sw ? tr[0] : tr[1]; BH = sw ? tr[1] : tr[0]; AB = tr[2]; HC = this.randInt(2, 28); sc = Math.min(222 / (BH + HC), 112 / AH);
+      } while (HC === BH || AH * sc < 60 || HC * sc < 54 || Math.max(BH, HC) * sc < 92);
       const pts = [{ x: -BH, y: 0 }, { x: 0, y: AH }, { x: HC, y: 0 }, { x: 0, y: 0 }];
       const fit = this._h3b_fit(pts, 290, 180, 34); const P = pts.map(p => fit(p.x, p.y));
       const G = { x: (P[0].x + P[1].x + P[2].x) / 3, y: (P[0].y + P[1].y + P[2].y) / 3 };
       let s = this._h3b_pg([P[0], P[1], P[2]]) + this._h3b_ln(P[1], P[3], { dash: '5,3', c: 'var(--primary, #2563eb)' }) + this._h3b_ra(P[3], P[2], P[1]);
       s += this._h3b_lbl(P[0], G, B) + this._h3b_lbl(P[1], G, A) + this._h3b_lbl(P[2], G, C) + this._h3b_tx(P[3].x, P[3].y + 18, H);
-      s += this._h3b_side(P[0], P[1], G, AB + ' cm') + this._h3b_side(P[3], P[2], { x: G.x, y: G.y - 40 }, HC + ' cm') + this.buildSvgPill(P[3].x + 26, (P[1].y + P[3].y) / 2, AH + ' cm');
+      s += this._h3b_side(P[0], P[1], G, AB + ' cm') + this.buildSvgPill(Math.round((P[3].x + P[2].x) / 2) + 8, Math.round(P[3].y) + 14, HC + ' cm') + this.buildSvgPill(Math.round(P[3].x) + (BH > HC ? -28 : 28), Math.round(P[3].y - (BH > HC ? 0.25 : 0.4) * (P[3].y - P[1].y)), AH + ' cm');
       const BC = BH + HC;
       return this._h3b_mk({
         title: 'Pythagore dans un triangle quelconque (hauteur)',
-        statement: `${this._h3b_svg(290, 180, s)}Dans le triangle $${A}${B}${C}$, le point $${H}$ est le pied de la hauteur issue de $${A}$ : $${H} \\in [${B}${C}]$ et $(${A}${H}) \\perp (${B}${C})$.\nOn donne $${A}${B} = ${AB}\\text{ cm}$, $${A}${H} = ${AH}\\text{ cm}$ et $${H}${C} = ${HC}\\text{ cm}$.\n**Calculer la longueur $${B}${C}$ en cm.**`,
+        statement: `${this._h3b_svg(290, 180, s).replace('<svg ', `<svg role="img" aria-label="Triangle ${A}${B}${C} et sa hauteur [${A}${H}], avec ${H} sur [${B}${C}]. Longueurs écrites : ${A}${B} = ${AB} cm ; ${A}${H} = ${AH} cm ; ${H}${C} = ${HC} cm." `)}Dans le triangle $${A}${B}${C}$, le point $${H}$ est le pied de la hauteur issue de $${A}$ : $${H} \\in [${B}${C}]$ et $(${A}${H}) \\perp (${B}${C})$.\nOn donne $${A}${B} = ${AB}\\text{ cm}$, $${A}${H} = ${AH}\\text{ cm}$ et $${H}${C} = ${HC}\\text{ cm}$.\n**Calculer la longueur $${B}${C}$ en cm.**`,
         answer: String(BC),
         hint1: `$${B}${C} = ${B}${H} + ${H}${C}$ : il manque $${B}${H}$, que l'on calcule dans le triangle $${A}${B}${H}$, rectangle en $${H}$.`,
         hint2: H2P,
@@ -750,7 +772,7 @@
     // --- P4 : démontrer rectangle puis aire
     const recipAire = () => {
       const V = this._h3b_names3();
-      const tr = this.randChoice(this._h3b_triples(40, true));
+      const tr = this.randChoice(this._h3b_triples(40, true).filter(x => x[0] >= 5));
       const sides = {}; sides[V[1] + V[2]] = tr[2]; sides[V[0] + V[1]] = tr[0]; sides[V[0] + V[2]] = tr[1];
       const order = this.shuffle(Object.keys(sides));
       const A = +(tr[0] * tr[1] / 2).toFixed(4);
@@ -769,10 +791,13 @@
     const chaine = () => {
       const T = this._h3b_triples(60, false);
       const pairs = [];
-      for (const t1 of T) for (const t2 of T) if ((t2[0] === t1[2] || t2[1] === t1[2]) && t2[2] <= 60) pairs.push([t1, t2]);
+      for (const t1 of T) for (const t2 of T) if (t2[0] === t1[2] || t2[1] === t1[2]) for (const u of [t1, [t1[1], t1[0], t1[2]]]) {
+        const cd = t2[0] === u[2] ? t2[1] : t2[0], sc = Math.min(240 / (u[1] + cd * u[0] / u[2]), 140 / Math.max(u[0], cd * u[1] / u[2])); // pixels par centimètre, voir _h3b_fit
+        if (u[0] * sc >= 56 && u[1] * sc >= 66 && cd * sc >= 46) pairs.push([u, t2]); // place pour les étiquettes
+      }
       const [t1, t2] = this.randChoice(pairs);
       const AB = t1[0], BC = t1[1], AC = t1[2]; const CD = t2[0] === AC ? t2[1] : t2[0];
-      const isR = Math.random() < 0.6; let AD = isR ? t2[2] : t2[2] + this.randChoice([-1, 1]); if (AD <= Math.max(AC, CD)) AD = t2[2] + 1;
+      const isR = Math.random() < 0.5; let AD = isR ? t2[2] : t2[2] + this.randChoice([-1, 1]); if (AD <= Math.max(AC, CD)) AD = t2[2] + 1;
       const pts = [{ x: 0, y: AB }, { x: 0, y: 0 }, { x: BC, y: 0 }];
       const ux = (BC - 0) / AC, uy = (0 - AB) / AC; // vecteur A->C unitaire
       const D = { x: BC + CD * (-uy) * 1, y: 0 + CD * ux };
@@ -787,7 +812,7 @@
       const AD2 = AD * AD, S = AC * AC + CD * CD;
       return this._h3b_mk({
         title: 'Problème type brevet : Pythagore puis sa réciproque', type: 'mcq',
-        statement: `${this._h3b_svg(300, 200, s)}Sur la figure (qui n'est pas en vraie grandeur), le triangle $ABC$ est rectangle en $B$, avec $AB = ${AB}\\text{ cm}$ et $BC = ${BC}\\text{ cm}$. De plus $CD = ${CD}\\text{ cm}$ et $AD = ${AD}\\text{ cm}$.\n**Le triangle $ACD$ est-il rectangle ? Si oui, en quel sommet ?**`,
+        statement: `${this._h3b_svg(300, 200, s).replace('<svg ', `<svg role="img" aria-label="Quadrilatère ABCD, avec un angle droit en B et la diagonale [AC] en pointillés. Longueurs écrites : AB = ${AB} cm ; BC = ${BC} cm ; CD = ${CD} cm ; DA = ${AD} cm." `)}Sur la figure (qui n'est pas en vraie grandeur), le triangle $ABC$ est rectangle en $B$, avec $AB = ${AB}\\text{ cm}$ et $BC = ${BC}\\text{ cm}$. De plus $CD = ${CD}\\text{ cm}$ et $AD = ${AD}\\text{ cm}$.\n**Le triangle $ACD$ est-il rectangle ? Si oui, en quel sommet ?**`,
         options: [good, ...opts.filter(o => o !== good)],
         hint1: "Calcule d'abord $AC$ dans le triangle $ABC$ (théorème de Pythagore), puis étudie le triangle $ACD$ avec son plus grand côté.",
         hint2: H2P + ' ' + H2R,
@@ -965,14 +990,14 @@
     const ombre = () => {
       const b = this.randChoice([1, 1.2, 1.5, 2]); const s = this.randChoice([0.8, 1.2, 1.5, 2, 2.5, 3]);
       const k = this.randChoice([4, 5, 6, 8, 10, 12]); const S = +(s * k).toFixed(2); const h = +(b * k).toFixed(2);
-      const obj = this.randChoice(['un arbre', 'un lampadaire', 'un mât', 'un immeuble']);
+      const [obj, de] = this.randChoice(h > 10 ? [['un arbre', "de l'arbre"], ['un immeuble', "de l'immeuble"], ['un clocher', 'du clocher']] : [['un arbre', "de l'arbre"], ['un lampadaire', 'du lampadaire'], ['un mât', 'du mât']]);
       return this._h3b_mk({
         title: "Problème : mesurer une hauteur grâce à l'ombre",
-        statement: `Au même instant, un bâton vertical de $${f(b)}\\text{ m}$ a une ombre de $${f(s)}\\text{ m}$, et ${obj} vertical a une ombre de $${f(S)}\\text{ m}$. Le sol est horizontal et les rayons du soleil sont parallèles : on admet que la hauteur d'un objet vertical est proportionnelle à la longueur de son ombre (configuration de Thalès).\n**Quelle est la hauteur de ${obj}, en m ?**`,
+        statement: `Au même instant, un bâton vertical de $${f(b)}\\text{ m}$ a une ombre de $${f(s)}\\text{ m}$, et ${obj} vertical a une ombre de $${f(S)}\\text{ m}$. Le sol est horizontal et les rayons du soleil sont parallèles : on admet que la hauteur d'un objet vertical est proportionnelle à la longueur de son ombre (configuration de Thalès).\n**Quelle est la hauteur ${de}, en m ?**`,
         answer: this._h3b_num(h, 2),
         hint1: "Les deux triangles (objet, ombre, rayon) forment une configuration de Thalès : la hauteur est proportionnelle à la longueur de l'ombre.",
         hint2: H2Tg,
-        solution: `Les rayons sont parallèles et les objets sont verticaux : d'après le théorème de Thalès, les longueurs sont proportionnelles :\n$$\\frac{h}{${f(b)}} = \\frac{${f(S)}}{${f(s)}}$$\n$$h = \\frac{${f(b)} \\times ${f(S)}}{${f(s)}} = ${f(h)}$$\nLa hauteur de ${obj} est $${f(h)}\\text{ m}$.`,
+        solution: `Les rayons sont parallèles et les objets sont verticaux : d'après le théorème de Thalès, les longueurs sont proportionnelles :\n$$\\frac{h}{${f(b)}} = \\frac{${f(S)}}{${f(s)}}$$\n$$h = \\frac{${f(b)} \\times ${f(S)}}{${f(s)}} = ${f(h)}$$\nLa hauteur ${de} est $${f(h)}\\text{ m}$.`,
         _v: { k: 'G1.ombre', b, s, S }
       });
     };
@@ -1043,7 +1068,7 @@
       if (this._h3b_edge(BD, 1)) return riviere();
       return this._h3b_mk({
         title: "Problème type brevet : largeur d'une rivière",
-        statement: `${this.buildThalesPapillonSvg({ lengths: { OA, OB, AC: ft(AC), BD: '?' }, unit: 'm' })}Pour mesurer la largeur $BD$ d'une rivière sans la traverser, Nora plante des piquets $A$, $C$ et $O$ sur sa rive, de sorte que les points $A, O, B$ soient alignés, ainsi que $C, O, D$, et que $(AC) \\parallel (BD)$. Elle mesure $OA = ${OA}\\text{ m}$, $OB = ${OB}\\text{ m}$ et $AC = ${f(AC)}\\text{ m}$.\n**Calculer la largeur $BD$ de la rivière, en m, arrondie au dixième si nécessaire.**`,
+        statement: `${this.buildThalesPapillonSvg({ lengths: { OA, OB, AC: ft(AC), BD: '?' }, unit: 'm' })}Nora veut mesurer la largeur $BD$ d'une rivière sans la traverser. Le point $B$ est sur sa rive et $D$, juste en face, est sur l'autre rive. Elle plante des piquets $A$, $C$ et $O$ sur sa rive, de sorte que les points $A, O, B$ soient alignés, ainsi que $C, O, D$, et que $(AC) \\parallel (BD)$. Elle mesure $OA = ${OA}\\text{ m}$, $OB = ${OB}\\text{ m}$ et $AC = ${f(AC)}\\text{ m}$.\n**Calculer la largeur $BD$ de la rivière, en m, arrondie au dixième si nécessaire.**`,
         answer: this._h3b_num(BD, 1),
         hint1: "Repère la configuration papillon de centre $O$ : quels triangles sont associés ? Écris l'égalité des rapports qui contient $BD$.",
         hint2: H2Pap,
@@ -1146,7 +1171,7 @@
       const fig = this._h3b_trigFig(V, A, {}, '', '', this.randInt(0, 3));
       return this._h3b_mk({
         title: 'Identifier côté opposé, côté adjacent, hypoténuse', type: 'mcq',
-        statement: `${fig}Le triangle $${R}${A}${T}$ est rectangle en $${R}$. On s'intéresse à l'angle $\\widehat{${R}${A}${T}}$ (marqué sur la figure).\n**Quel segment est ${nom} l'angle $\\widehat{${R}${A}${T}}$ ?**`,
+        statement: `${fig}Le triangle $${R}${A}${T}$ est rectangle en $${R}$. On s'intéresse à l'angle $\\widehat{${R}${A}${T}}$ (marqué sur la figure).\n**Quel segment est ${role === 'hyp' ? "l'hypoténuse du triangle" : `${nom} l'angle $\\widehat{${R}${A}${T}}$`} ?**`,
         options: [sides[role], ...['opp', 'adj', 'hyp'].filter(x => x !== role).map(x => sides[x]), `$[${R}${A}]$ ou $[${R}${T}]$, au choix`].slice(0, 4),
         hint1: `Repère d'abord l'angle droit (en $${R}$), puis les deux côtés qui « forment » l'angle marqué en $${A}$.`,
         hint2: "Rappel : l'hypoténuse est opposée à l'angle droit ; le côté adjacent à un angle aigu est le côté de l'angle droit qui touche cet angle ; le côté opposé est celui qui ne le touche pas.",
@@ -1158,7 +1183,7 @@
     // --- Calculer la valeur d'un rapport trigonométrique
     const rapportVal = () => {
       const { R, A, T, V } = tri();
-      const tr = this.randChoice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [12, 16, 20], [7, 24, 25]]);
+      const tr = this.randChoice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [20, 21, 29], [12, 35, 37], [7, 24, 25]]);
       const sw = Math.random() < 0.5; const adj = sw ? tr[0] : tr[1], opp = sw ? tr[1] : tr[0], hyp = tr[2];
       const fn = this.randChoice(['cos', 'sin', 'tan']);
       const num = fn === 'cos' ? adj : opp, den = fn === 'tan' ? adj : hyp;
@@ -1651,7 +1676,7 @@
       const V = this._h3b_names3();
       const tr = this.randChoice(this._h3b_triples(30, true)).slice();
       const isR = Math.random() < 0.55;
-      if (!isR) tr[2] = +(tr[2] + this.randChoice([-0.5, 0.5, 1])).toFixed(2);
+      if (!isR) tr[2] = +(tr[2] + this.randChoice([-0.5, 0.5, 1].filter((d) => tr[2] + d > tr[1] && tr[2] + d < tr[0] + tr[1]))).toFixed(2); // il reste le plus grand côté, et le triangle existe
       const sides = {}; sides[V[1] + V[2]] = tr[2]; sides[V[0] + V[1]] = tr[0]; sides[V[0] + V[2]] = tr[1];
       const order = this.shuffle(Object.keys(sides));
       const big = V[1] + V[2], s1 = V[0] + V[1], s2 = V[0] + V[2];
@@ -1669,7 +1694,7 @@
       });
     };
     const e3RecipT = () => {
-      const { p, q } = this._h3b_thRatio(); const u = this.randInt(1, 3), w = this.randInt(2, 5);
+      const { p, q } = this._h3b_thRatio(); const u = this.randInt(1, 3), w = this.randInt(2, 5, [u]); // deux quotients écrits avec des nombres différents
       const AM = p * u, AB = q * u, AC = q * w; const isP = Math.random() < 0.5;
       let AN = p * w; if (!isP) AN += AN > 1 ? this.randChoice([-1, 1]) : 1;
       const yes = 'Oui, $(MN)$ et $(BC)$ sont parallèles', no = 'Non, $(MN)$ et $(BC)$ ne sont pas parallèles';
@@ -1766,7 +1791,7 @@
 
     // --- Longueur de l'image (k > 0)
     const longImg = () => {
-      const k = this.randChoice([2, 3, 4, 5, 1.5, 2.5, 0.5, 0.25, 0.2, 0.75]); const AB = this.randChoice([2, 3, 4, 6, 8, 10, 12, 5]);
+      const k = this.randChoice([2, 3, 4, 5, 1.5, 2.5, 0.5, 0.25, 0.2, 0.75]); const AB = this.randChoice([2, 3, 4, 6, 8, 10, 12, 5].filter(x => Math.abs(k * x - k - x) > 1e-9)); // jamais k + AB = k × AB (2 et 2 ; 1,5 et 3)
       const r = k * AB;
       return this._h3b_mk({
         title: "Longueur de l'image d'un segment",
@@ -1790,17 +1815,17 @@
         statement: `On applique à ${fig} l'homothétie de centre $O$ et de rapport $k = ${f(k)}$.\n**Qu'obtient-on ?**`,
         options: [good, ...opts.filter(o => o !== good)],
         hint1: "Ce n'est pas le signe de $k$ qui décide de l'agrandissement : compare la valeur absolue $|k|$ à 1.",
-        hint2: "Rappel : si $|k| > 1$, l'homothétie est un agrandissement ; si $0 < |k| < 1$, c'est une réduction ; si $k = -1$, c'est la symétrie centrale de centre $O$ ; un rapport négatif « retourne » la figure de l'autre côté de $O$.",
-        solution: `Ici $|k| = ${f(Math.abs(k))}$.\n` + (k === -1 ? `Le rapport $-1$ envoie chaque point $M$ sur le point $M'$ tel que $O$ soit le milieu de $[MM']$ : c'est la **symétrie centrale de centre $O$**.` : Math.abs(k) > 1 ? `$|k| > 1$ : les longueurs sont multipliées par $${f(Math.abs(k))}$, c'est un **agrandissement**${k < 0 ? " (la figure est de plus « retournée » de l'autre côté de $O$, car $k < 0$)" : ''}.` : `$|k| < 1$ : les longueurs sont multipliées par $${f(Math.abs(k))}$, c'est une **réduction**${k < 0 ? ' (la figure est de plus de l\'autre côté de $O$, car $k < 0$)' : ''}.`),
+        hint2: "Rappel : si $|k| > 1$, l'homothétie est un agrandissement ; si $0 < |k| < 1$, c'est une réduction ; si $k = -1$, c'est la symétrie centrale de centre $O$ ; avec un rapport négatif, la figure fait un demi-tour et passe de l'autre côté de $O$.",
+        solution: `Ici $|k| = ${f(Math.abs(k))}$.\n` + (k === -1 ? `Le rapport $-1$ envoie chaque point $M$ sur le point $M'$ tel que $O$ soit le milieu de $[MM']$ : c'est la **symétrie centrale de centre $O$**.` : Math.abs(k) > 1 ? `$|k| > 1$ : les longueurs sont multipliées par $${f(Math.abs(k))}$, c'est un **agrandissement**${k < 0 ? " (la figure a aussi fait un demi-tour : elle est de l'autre côté de $O$, car $k < 0$)" : ''}.` : `$|k| < 1$ : les longueurs sont multipliées par $${f(Math.abs(k))}$, c'est une **réduction**${k < 0 ? ' (la figure est de plus de l\'autre côté de $O$, car $k < 0$)' : ''}.`),
         _v: { k: 'G3.natureK', kk: k }
       });
     };
 
     // --- Lire le rapport sur une figure (points alignés)
     const lireK = (neg) => () => {
-      const OA = this.randChoice([1, 2, 3, 4]); const m = this.randChoice(neg ? [-3, -2, -1.5, -0.5, 2, 3] : [2, 3, 1.5, 0.5, 2.5]);
+      const m = this.randChoice(neg ? [-3, -2, -1.5, -0.5, 2, 3] : [2, 3, 1.5, 0.5, 2.5]); const OA = this.randChoice([2, 3, 4, 5].filter(x => x * (Math.abs(m) - 1) !== Math.abs(m))); // ni OA = 1 (OA' serait la réponse), ni un écart OA' - OA égal au rapport
       const OA2 = Math.abs(m) * OA;
-      const fig = this._h3b_figLine([{ x: 0, l: 'O', c: '#0f172a' }, { x: OA, l: 'A' }, { x: m * OA, l: "A'", c: '#e11d48' }],
+      const fig = this._h3b_figLine([{ x: 0, l: 'O', c: 'var(--text-main, #0f172a)' }, { x: OA, l: 'A' }, { x: m * OA, l: "A'", c: '#e11d48' }],
         [{ a: 0, b: OA, t: OA + ' cm' }, { a: 0, b: m * OA, t: ft(OA2) + ' cm', lv: m > 0 ? 1 : 0 }]);
       return this._h3b_mk({
         title: neg ? 'Rapport d\'une homothétie (signe et valeur)' : 'Lire le rapport d\'une homothétie',
@@ -1815,7 +1840,7 @@
 
     // --- Distance au centre avec rapport négatif
     const distNeg = () => {
-      const k = this.randChoice([-2, -3, -0.5, -1.5, -4, -2.5]); const OM = this.randChoice([2, 3, 4, 5, 6, 8]);
+      const k = this.randChoice([-2, -3, -0.5, -1.5, -4, -2.5]); const OM = this.randChoice([4, 5, 6, 8, 10, 12]); // ni 2 ni 3 : 2 + 2 = 2 × 2 et 1,5 + 3 = 1,5 × 3
       return this._h3b_mk({
         title: 'Rapport négatif : distance au centre',
         statement: `Une homothétie a pour centre $O$ et pour rapport $k = ${f(k)}$. Le point $M$ est à $${OM}\\text{ cm}$ de $O$ et $M'$ est son image.\n**À quelle distance de $O$ se trouve $M'$, en cm ?**`,
@@ -1829,7 +1854,7 @@
 
     // --- Abscisse de l'image sur une droite graduée
     const abscisse = () => {
-      const o = this.randInt(-3, 3), a = this.randInt(-4, 6, [o]); const k = this.randChoice([-2, -1, -0.5, 2, 3, -3, 0.5]);
+      const o = this.randInt(-3, 3, [0]), a = this.randInt(-4, 6, [o]); const k = this.randChoice([-2, -1, -0.5, 2, 3, -3, 0.5]); // centre jamais à l'origine : multiplier l'abscisse de A donnerait la réponse
       const r = o + k * (a - o);
       return this._h3b_mk({
         title: "Homothétie sur une droite graduée",
@@ -1844,7 +1869,7 @@
 
     // --- Effet sur les aires
     const aireK = (hard) => () => {
-      const k = hard ? this.randChoice([-2, -3, 1.5, -0.5, 2.5, 0.4, -1.5]) : this.randChoice([2, 3, 4, 0.5]);
+      const k = hard ? this.randChoice([-4, -3, 1.5, -0.5, 2.5, 0.4, -1.5]) : this.randChoice([3, 4, 5, 0.5]); // jamais 2 : 2² = 2 × 2
       const back = hard && Math.random() < 0.4;
       const A0 = this.randChoice([2, 3, 4, 5, 8]);
       const A = back ? +(A0 * k * k).toFixed(4) : (hard ? this.randChoice([4, 8, 12, 20, 6, 10]) : this.randChoice([3, 5, 6, 7, 10, 12]));
@@ -1883,11 +1908,11 @@
 
     // --- Retrouver le rapport à partir des aires
     const kFromArea = () => {
-      const m = this.randChoice([2, 3, 4, 5, 0.5]); const neg = Math.random() < 0.5; const A = this.randChoice([2, 3, 4, 5, 6]);
+      const m = this.randChoice([1.5, 3, 4, 5, 0.5]); const neg = Math.random() < 0.5; const A = this.randChoice([2, 3, 4, 5, 6]); // jamais 2 : 4 ÷ 2 = √4
       const A2 = A * m * m; const k = neg ? -m : m;
       return this._h3b_mk({
         title: "Retrouver le rapport d'une homothétie",
-        statement: `Une figure d'aire $${A}\\text{ cm}^2$ a pour image, par une homothétie de centre $O$, une figure d'aire $${f(A2)}\\text{ cm}^2$. L'image est située ${neg ? 'de l\'autre côté du centre $O$ (figure « retournée »)' : 'du même côté que la figure de départ par rapport à $O$'}.\n**Quel est le rapport $k$ de l'homothétie ?**`,
+        statement: `Une figure d'aire $${A}\\text{ cm}^2$ a pour image, par une homothétie de centre $O$, une figure d'aire $${f(A2)}\\text{ cm}^2$. L'image est située ${neg ? 'de l\'autre côté du centre $O$ (la figure a fait un demi-tour)' : 'du même côté que la figure de départ par rapport à $O$'}.\n**Quel est le rapport $k$ de l'homothétie ?**`,
         answer: this._h3b_num(k, 4),
         hint1: "Calcule par combien l'aire a été multipliée : ce nombre est le carré du rapport. Le signe se lit avec la position de l'image.",
         hint2: H2E + " Le signe de $k$ : si $k > 0$, l'image est du même côté du centre que la figure de départ ; si $k < 0$, elle est de l'autre côté.",
@@ -1898,7 +1923,7 @@
 
     // --- Coordonnées de l'image (centre à l'origine ou quelconque)
     const coord = (centre) => () => {
-      const xo = centre ? this.randInt(-2, 2) : 0, yo = centre ? this.randInt(-2, 2) : 0;
+      const xo = centre ? this.randInt(-2, 2) : 0, yo = centre ? this.randInt(-2, 2, xo ? [] : [0]) : 0; // Ω n'est jamais l'origine
       const k = this.randChoice(centre ? [-2, -1, 2, -0.5, 3] : [2, -1, -2, 3, 0.5, -0.5]);
       let xa, ya, X, Y;
       for (let i = 0; i < 50; i++) {
@@ -1909,7 +1934,7 @@
       if (!(Number.isInteger(X) && Number.isInteger(Y) && Math.abs(X) <= 6 && Math.abs(Y) <= 6 && (xa !== xo || ya !== yo))) { xa = xo + 1; ya = yo + 1; X = xo + k; Y = yo + k; if (!Number.isInteger(X)) return coord(centre)(); }
       const lim = (v) => Math.max(...v.map(Math.abs)) + 1;
       const R = Math.min(7, Math.max(4, lim([xa, ya, X, Y, xo, yo])));
-      const fig = this._h3b_grid({ xmin: -R, xmax: R, ymin: -R, ymax: R, u: R > 5 ? 17 : 21, pts: [{ x: xa, y: ya, l: 'A' }, ...(centre ? [{ x: xo, y: yo, l: 'Ω', c: '#0f172a' }] : [])] });
+      const fig = this._h3b_grid({ xmin: -R, xmax: R, ymin: -R, ymax: R, u: R > 5 ? 17 : 21, pts: [{ x: xa, y: ya, l: 'A' }, ...(centre ? [{ x: xo, y: yo, l: 'Ω', c: 'var(--text-main, #0f172a)' }] : [])] }).replace('<svg ', `<svg role="img" aria-label="Repère, avec un quadrillage d'une unité. Point A de coordonnées (${xa} ; ${ya})${centre ? `, centre Ω de coordonnées (${xo} ; ${yo})` : ''}." `);
       const nm = centre ? '\\Omega' : 'O';
       return this._h3b_mk({
         title: centre ? 'Problème type brevet : image par une homothétie (repère)' : "Coordonnées de l'image par une homothétie de centre O",
@@ -1927,9 +1952,9 @@
     // --- Position relative : retrouver k (O, A, A' alignés)
     const posK = () => {
       const OA = this.randChoice([2, 3, 4, 5]); const beyond = Math.random() < 0.5;
-      const AA = beyond ? OA * this.randChoice([1, 2, 3, 0.5]) : OA * this.randChoice([2, 3, 4, 1.5]);
+      const AA = beyond ? OA * this.randChoice([1, 2, 3, 0.5]) : OA * this.randChoice([2.5, 3, 4, 1.5]); // jamais OA' = OA : le quotient à l'envers donnerait la réponse
       const k = beyond ? (OA + AA) / OA : -(AA - OA) / OA;
-      const fig = this._h3b_figLine([{ x: 0, l: 'O', c: '#0f172a' }, { x: OA, l: 'A' }, { x: beyond ? OA + AA : OA - AA, l: "A'", c: '#e11d48' }],
+      const fig = this._h3b_figLine([{ x: 0, l: 'O', c: 'var(--text-main, #0f172a)' }, { x: OA, l: 'A' }, { x: beyond ? OA + AA : OA - AA, l: "A'", c: '#e11d48' }],
         [{ a: 0, b: OA, t: OA + ' cm' }, { a: OA, b: beyond ? OA + AA : OA - AA, t: ft(AA) + ' cm', lv: 1 }]);
       return this._h3b_mk({
         title: "Retrouver le rapport à partir d'une figure",
@@ -1960,17 +1985,17 @@
 
     // --- P4 : maquette à l'échelle
     const maquette = () => {
-      const n = this.randChoice([20, 25, 50, 100]); const mode = this.randChoice(['vol', 'aire']);
+      const mode = this.randChoice(['vol', 'aire']); const n = this.randChoice(mode === 'vol' ? [20, 25, 50] : [20, 25, 50, 200]); // jamais 1/100 : 1 m³ y devient 1 cm³ (et 1 m², 1 cm²), la réponse serait écrite dans l'énoncé
       if (mode === 'vol') {
-        const v = n === 25 ? this.randChoice([64, 128, 256]) : this.randChoice([40, 64, 80, 120, 200, 250]); // cm³ de la maquette
+        const v = 30 * this.randInt(4, 15) * 1e6 / n ** 3; // cm³ de la maquette, pour un bâtiment de 120 à 450 m³
         const Vr = v * n ** 3 / 1e6; // m³
         return this._h3b_mk({
           title: "Problème type brevet : maquette et volume réel",
-          statement: `La maquette d'un bâtiment est réalisée à l'échelle $\\frac{1}{${n}}$. Le volume intérieur de la maquette est $${v}\\text{ cm}^3$.\n**Quel est le volume intérieur du bâtiment réel, en $\\text{m}^3$ ?** (rappel : $1\\text{ m}^3 = 1\\,000\\,000\\text{ cm}^3$)`,
+          statement: `La maquette d'un bâtiment est réalisée à l'échelle $\\frac{1}{${n}}$. Le volume intérieur de la maquette est $${this.formatThousands(v)}\\text{ cm}^3$.\n**Quel est le volume intérieur du bâtiment réel, en $\\text{m}^3$ ?** (rappel : $1\\text{ m}^3 = 1\\,000\\,000\\text{ cm}^3$)`,
           answer: this._h3b_num(Vr, 4),
           hint1: "Le bâtiment réel est un agrandissement de la maquette : quel est le coefficient ? Applique-le à un volume, puis convertis les $\\text{cm}^3$ en $\\text{m}^3$.",
           hint2: H2E,
-          solution: `Étape 1 : le réel est un agrandissement de rapport $${n}$ de la maquette ; les volumes sont multipliés par $${n}^3 = ${this.formatThousands(n ** 3)}$.\nÉtape 2 : $${v} \\times ${this.formatThousands(n ** 3)} = ${this.formatThousands(v * n ** 3)}\\text{ cm}^3$.\nÉtape 3 : on divise par $1\\,000\\,000$ : $${f(Vr)}\\text{ m}^3$.\nLe volume réel est $${f(Vr)}\\text{ m}^3$.`,
+          solution: `Étape 1 : le réel est un agrandissement de rapport $${n}$ de la maquette ; les volumes sont multipliés par $${n}^3 = ${this.formatThousands(n ** 3)}$.\nÉtape 2 : $${this.formatThousands(v)} \\times ${this.formatThousands(n ** 3)} = ${this.formatThousands(v * n ** 3)}\\text{ cm}^3$.\nÉtape 3 : on divise par $1\\,000\\,000$ : $${f(Vr)}\\text{ m}^3$.\nLe volume réel est $${f(Vr)}\\text{ m}^3$.`,
           _v: { k: 'G3.maqVol', n, v }
         });
       }
@@ -1989,7 +2014,7 @@
 
     // --- P4 : deux homothéties successives
     const chain = () => {
-      const k1 = this.randChoice([2, -2, 3, -0.5, 0.5]); const k2 = this.randChoice([-1, 1.5, -2, 0.5, 3, -3]);
+      const k1 = this.randChoice([2, -2, 4, -0.5, 0.5]); const k2 = this.randChoice([1.5, -1.5, 3, -3, 2.5]); // produit jamais égal à 1, 2, -1 ou -2, ni à la somme des rapports
       const A = this.randChoice([2, 3, 4, 5]); const k = k1 * k2; const r = A * k * k;
       return this._h3b_mk({
         title: 'Défi : deux homothéties successives',
@@ -2004,7 +2029,7 @@
 
     // --- Lien avec Thalès : emboîtés (k > 0) ou papillon (k < 0)
     const thalesK = () => {
-      const k = this.randChoice([1.5, 2, 2.5, 3, 4]); const OA = this.randChoice([2, 3, 4, 5, 6]); const AB = this.randChoice([1.5, 2, 2.5, 3, 3.5, 4]);
+      const k = this.randChoice([1.5, 2, 2.5, 3, 4]); const OA = this.randChoice([2, 3, 4, 5, 6].filter(x => x * (k - 1) !== k)); const AB = this.randChoice([1.5, 2, 2.5, 3, 3.5, 4].filter(x => x !== OA)); // un écart ne donne jamais la réponse
       const same = Math.random() < 0.5; const OA2 = k * OA; const r = k * AB; const askLong = Math.random() < 0.5;
       const conf = same ? "$A$ appartient au segment $[OA']$ et $B$ au segment $[OB']$" : "$O$ appartient aux segments $[AA']$ et $[BB']$";
       const intro = `Les droites $(AA')$ et $(BB')$ sont sécantes en $O$ ; ${conf}. Les droites $(AB)$ et $(A'B')$ sont parallèles. On passe du triangle $OAB$ au triangle $OA'B'$ par une homothétie de centre $O$. On donne $OA = ${f(OA)}\\text{ cm}$ et $OA' = ${f(OA2)}\\text{ cm}$`;
@@ -2649,7 +2674,7 @@
         answer: this._h3b_num(p, 1),
         hint1: "Le cône d'eau est une réduction du cône du verre : quel est le rapport de réduction ? Quel est l'effet d'une réduction sur un volume ?",
         hint2: H2S,
-        solution: `Étape 1 : le cône d'eau est une réduction du verre de rapport $k = ${f(kk)}$ (rapport des hauteurs).\nÉtape 2 : les volumes sont multipliés par $k^3 = ${f(kk)}^3 = ${f(kk ** 3)}$.\nÉtape 3 : $${f(kk ** 3)} = ${f(+p.toFixed(1))}\\,\\%$ environ.\nL'eau occupe environ ${this.formatDecimal(+p.toFixed(1), { text: true })} % du volume du verre (et non ${pc} % !).`,
+        solution: `Étape 1 : le cône d'eau est une réduction du verre de rapport $k = ${f(kk)}$ (rapport des hauteurs).\nÉtape 2 : les volumes sont multipliés par $k^3 = ${f(kk)}^3 = ${f(kk ** 3)}$.\nÉtape 3 : $${f(kk ** 3)} \\approx ${f(+p.toFixed(1))}\\,\\%$.\nL'eau occupe environ ${this.formatDecimal(+p.toFixed(1), { text: true })} % du volume du verre (et non ${pc} % !).`,
         _v: { k: 'G5.verre', kk }
       });
     };
@@ -4111,7 +4136,8 @@
         { L: 3, l: 6, h: 6, D: 9 },
         { L: 6, l: 12, h: 12, D: 18 }
       ];
-      const box = this.randChoice(boxes);
+      const box = Object.assign({}, this.randChoice(boxes));
+      if (box.l > box.L) [box.L, box.l] = [box.l, box.L]; // la longueur est le plus grand côté de la base
       const dBaseSq = box.L * box.L + box.l * box.l;
       const figSvg = this.buildBoxSvg({
         L: box.L,
@@ -4128,7 +4154,7 @@
         type: 'exact',
         answer: String(box.D),
         hint1: `Étape 1 : Calcule la diagonale de la base $AC$ avec Pythagore dans le triangle $ABC$ : $AC^2 = L^2 + l^2$.\nÉtape 2 : Calcule $AG$ avec Pythagore dans le triangle rectangle $ACG$ : $AG^2 = AC^2 + CG^2$.`,
-        solution: `1. Dans le triangle $ABC$ rectangle en $B$ (base) :\n$$AC^2 = AB^2 + BC^2 = ${box.L}^2 + ${box.l}^2 = ${box.L*box.L} + ${box.l*box.l} = ${dBaseSq}$$\n2. L'arête $[CG]$ est perpendiculaire à la base, donc le triangle $ACG$ est rectangle en $C$ :\n$$AG^2 = AC^2 + CG^2 = ${dBaseSq} + ${box.h}^2 = ${dBaseSq} + ${box.h*box.h} = ${box.D*box.D}$$\n$$AG = \\sqrt{${box.D*box.D}} = ${box.D}\\text{ cm}$$\n*(Formule directe de Seconde : $AG = \\sqrt{L^2 + l^2 + h^2} = \\sqrt{${box.D*box.D}} = ${box.D}\\text{ cm}$)*`
+        solution: `1. Dans le triangle $ABC$ rectangle en $B$ (base) :\n$$AC^2 = AB^2 + BC^2 = ${box.L}^2 + ${box.l}^2 = ${box.L*box.L} + ${box.l*box.l} = ${dBaseSq}$$\n2. L'arête $[CG]$ est perpendiculaire à la base, donc le triangle $ACG$ est rectangle en $C$ :\n$$AG^2 = AC^2 + CG^2 = ${dBaseSq} + ${box.h}^2 = ${dBaseSq} + ${box.h*box.h} = ${box.D*box.D}$$\n$$AG = \\sqrt{${box.D*box.D}} = ${box.D}\\text{ cm}$$\n*(Formule directe : $AG = \\sqrt{L^2 + l^2 + h^2} = \\sqrt{${box.D*box.D}} = ${box.D}\\text{ cm}$)*`
       };
     }
   },
@@ -4532,7 +4558,7 @@
         chapterId: 'G2',
         tier: 1,
         title: "Écrire un rapport trigonométrique",
-        statement: `Le triangle $${tri}$ est rectangle en $${R}$.\n**Quelle égalité donne ${it.art} ${it.fn} de l'angle $${angle}$ ?**\n$$${it.cmd}(${angle}) = \\, ?$$`,
+        statement: `Le triangle $${tri}$ est rectangle en $${R}$.\n**Quel quotient est égal ${it.art === 'la' ? 'à la' : 'au'} ${it.fn} de l'angle $${angle}$ ?**\n$$${it.cmd}(${angle}) = \\, ?$$`,
         type: 'mcq',
         options: opts,
         answer: good,
@@ -4718,7 +4744,10 @@
       s += this._h3b_ln({ x: a, y: y + dy }, { x: b, y: y + dy }, { c: 'var(--primary, #2563eb)', w: 1.2, dash: '2,2' }) + this.buildSvgPill(Math.round((a + b) / 2), y + dy + 12, pl.t, !!pl.unk);
     }
     for (const p of pts) s += this._h3b_dot({ x: X(p.x), y }, { c: p.c || 'var(--primary, #2563eb)', r: 3.5 }) + this._h3b_tx(X(p.x), y - 12, p.l, { c: p.c });
-    return this._h3b_svg(W, Hh, s, 300);
+    // Description pour un lecteur d'écran : l'ordre des points, puis les longueurs écrites
+    const nom = x => pts.find(p => p.x === x).l;
+    const dit = `Points alignés, de gauche à droite : ${[...pts].sort((p, q) => p.x - q.x).map(p => p.l).join(', ')}. Longueurs écrites : ${pills.map(q => `${nom(q.a)}${nom(q.b)} = ${q.t}`).join(' ; ')}.`;
+    return this._h3b_svg(W, Hh, s, 300).replace('<svg ', `<svg role="img" aria-label="${dit}" `);
   },
 
   _h3b_figHomo(k) {
@@ -4731,9 +4760,10 @@
     for (let i = 0; i < 3; i++) s += this._h3b_ln(Q[i], P[i], { c: '#cbd5e1', w: 1, dash: '3,3' }) + this._h3b_ln(O, P[i], { c: '#cbd5e1', w: 1, dash: '3,3' });
     s += this._h3b_pg(P, { fill: 'rgba(37, 99, 235, 0.12)' }) + this._h3b_pg(Q, { c: '#e11d48', fill: 'rgba(225, 29, 72, 0.10)' });
     const gP = { x: (P[0].x + P[1].x + P[2].x) / 3, y: (P[0].y + P[1].y + P[2].y) / 3 }, gQ = { x: (Q[0].x + Q[1].x + Q[2].x) / 3, y: (Q[0].y + Q[1].y + Q[2].y) / 3 };
-    ['A', 'B', 'C'].forEach((l, i) => { s += this._h3b_lbl(P[i], gP, l, { fs: 12 }) + this._h3b_lbl(Q[i], gQ, l + "'", { fs: 12, c: '#e11d48' }); });
-    s += this._h3b_dot(O, { c: '#0f172a', r: 3.5 }) + this._h3b_tx(O.x - 10, O.y + 16, 'O');
-    return this._h3b_svg(300, 200, s, 300);
+    const pres = (p, g) => Math.max(Math.abs(k), 1 / Math.abs(k)) > 3.5 ? { x: p.x, y: p.y - 10 } : g; // petit triangle tout près de O : nom de A sous le point
+    ['A', 'B', 'C'].forEach((l, i) => { s += this._h3b_lbl(P[i], i || Math.abs(k) < 1 ? gP : pres(P[i], gP), l, { fs: 12 }) + this._h3b_lbl(Q[i], i || Math.abs(k) > 1 ? gQ : pres(Q[i], gQ), l + "'", { fs: 12, c: '#e11d48' }); });
+    s += this._h3b_dot(O, { c: 'var(--text-main, #0f172a)', r: 3.5 }) + this._h3b_tx(O.x - 10, O.y + 16, 'O');
+    return this._h3b_svg(300, 200, s, 300).replace('<svg ', `<svg role="img" aria-label="Triangle ABC et son image A'B'C', plus ${Math.abs(k) > 1 ? 'grande' : 'petite'} et ${k > 0 ? 'du même côté' : 'de l\'autre côté'} du point O. Le point O est aligné avec A et A', avec B et B', avec C et C'." `);
   },
 
   _h3b_figPlani(lat, lon, label = 'M') {
@@ -10628,7 +10658,7 @@
           const s = this.randInt(1, 3) === 1 ? -1 : 1;
           if (this.randChoice([true, false])) {
             const d = this.randInt(3, 13);
-            let a, c; do { a = this.randInt(1, 2 * d); c = this.randInt(1, 2 * d); } while (a === c);
+            let a, c; do { a = this.randInt(1, 2 * d); c = this.randInt(1, 2 * d); } while (a === c || a % d === 0 || c % d === 0);
             return comparer(s * a, d, s * c, d);
           }
           const b = this.randInt(2, 8), k = this.randInt(2, 5);
@@ -13037,7 +13067,7 @@
           type: "exact",
           answer: String(pct),
           hint1: `Formule : $\\frac{${count}}{${total}} \\times 100$.`,
-          solution: `$$\\text{Pourcentage} = \\frac{${count}}{${total}} \\times 100 = ${pct}\\%$$`
+          solution: `$$\\frac{${count}}{${total}} \\times 100 = ${pct}$$\nIl y a donc $${pct}\\,\\%$ d'élèves demi-pensionnaires.`
         };
       }
     } else if (t === 3) {
@@ -14249,8 +14279,10 @@
         [/./, "Rappel : on ne change pas les solutions d'une équation en ajoutant (ou soustrayant) un même nombre aux deux membres, ni en les multipliant (ou divisant) par un même nombre non nul."]
       ],
       N5: [
+        [/irréductible/i, "Un facteur premier présent en haut et en bas se simplifie : on divise les deux nombres par lui. Compte les répétitions : $2^3$, c'est trois facteurs $2$."],
+        [/dalle/i, "Divise chaque dimension par le côté d'une dalle. Multiplie ensuite le nombre de rangées par le nombre de dalles d'une rangée."],
         [/premier|composé/i, "Rappel : un nombre premier est un entier qui a exactement deux diviseurs : 1 et lui-même (1 n'est donc pas premier)."],
-        [/divisible|critère/i, "Rappel des critères : divisible par 2 si le chiffre des unités est pair ; par 5 s'il finit par 0 ou 5 ; par 3 (ou 9) si la somme des chiffres est divisible par 3 (ou 9)."],
+        [/divisible|critère/i, "Rappel des critères : divisible par 2 si le chiffre des unités est pair ; par 5 s'il finit par 0 ou 5 ; par 10 s'il finit par 0 ; par 3 (ou 9) si la somme des chiffres est divisible par 3 (ou 9) ; par 4 si ses deux derniers chiffres forment un multiple de 4."],
         [/décomposition|irréductible/i, "Rappel : tout entier supérieur ou égal à 2 se décompose de façon unique en produit de facteurs premiers ; pour rendre une fraction irréductible, on supprime les facteurs premiers communs."],
         [/./, "Rappel : pour répartir sans reste deux quantités en groupes identiques, le nombre de groupes doit être un diviseur commun des deux quantités ; le plus grand possible est leur plus grand diviseur commun."]
       ],
@@ -14412,7 +14444,15 @@
       g += `<circle cx="${X(x)}" cy="${Y(y)}" r="3.2" fill="${ax}"/>`;
       if (n) g += `<text x="${X(x) + 6}" y="${Y(y) - 6}" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="${ax}">${n}</text>`;
     });
-    return this._h3a_svgWrap(W, H, g, 360);
+    // Description pour un lecteur d'écran : le repère, puis des points à placer mentalement
+    const n = v => this.formatDecimal(v, { text: true }).replace('-', '−'), liste = l => l.map(([x, y, nom]) => `${nom || ''}(${n(x)} ; ${n(y)})`).join(', ');
+    const entiers = Array.from({ length: xmax - xmin + 1 }, (_, i) => xmin + i);
+    const dit = [`Repère gradué de 1 en 1, x de ${n(xmin)} à ${n(xmax)}, y de ${n(ymin)} à ${n(ymax)}`, ...curves.map(c => `Courbe formée de segments qui relient les points ${liste(c)}`),
+      ...lines.map(([a, b], i) => {
+        const nom = (labels.find(l => l[3] === i) || [])[2];
+        return `Droite ${nom ? nom + ' ' : ''}passant par les points ${liste(entiers.map(x => [x, +(a * x + b).toFixed(9)]).filter(([, y]) => Number.isInteger(y) && y >= ymin && y <= ymax))}`;
+      }), ...(pts.length ? [`Points marqués : ${liste(pts)}`] : [])];
+    return this._h3a_svgWrap(W, H, g, 360).replace('<svg ', () => `<svg role="img" aria-label="${dit.join('. ')}." `);
   },
 
   _h3a_barSvg(labels, values, unitLabel = 'Effectif') {
@@ -14435,7 +14475,8 @@
     });
     g += `<line x1="${left}" y1="${bottom}" x2="${W - 5}" y2="${bottom}" stroke="${ax}" stroke-width="1.3"/><line x1="${left}" y1="${bottom}" x2="${left}" y2="${hTop - 8}" stroke="${ax}" stroke-width="1.3"/>`;
     g += `<text x="${left + 4}" y="${hTop - 10}" font-family="system-ui, sans-serif" font-size="10" fill="${ax}">${unitLabel}</text>`;
-    return this._h3a_svgWrap(W, H, g, 380);
+    const dit = `Diagramme en barres. ${unitLabel} de chaque valeur : ${labels.map((l, i) => `${values[i]} pour ${l}`).join(', ')}.`;
+    return this._h3a_svgWrap(W, H, g, 380).replace('<svg ', () => `<svg role="img" aria-label="${dit}" `);
   },
 
   // Histogramme à classes de même amplitude : b = bornes [b0, …, bk], effs = effectifs des k classes ; hide = rang d'un rectangle effacé.
@@ -14470,7 +14511,8 @@
     g += `<line x1="${left}" y1="${bottom}" x2="${W - 8}" y2="${bottom}" stroke="${ax}" stroke-width="1.3"/><line x1="${left}" y1="${bottom}" x2="${left}" y2="${hTop - 8}" stroke="${ax}" stroke-width="1.3"/>`;
     g += `<text x="${left + 4}" y="${hTop - 10}" ${font} font-size="10" fill="${ax}">Effectif</text>`;
     g += `<text x="${X(k / 2)}" y="${bottom + 36}" text-anchor="middle" ${font} font-size="11" fill="${ax}">${xLabel}</text>`;
-    return this._h3a_svgWrap(W, H, g, 400);
+    const dit = `Histogramme. ${xLabel}. ${effs.map((e, i) => `De ${b[i]} à ${b[i + 1]} : ${i === hide ? 'rectangle effacé' : `effectif ${e}`}`).join('. ')}.`;
+    return this._h3a_svgWrap(W, H, g, 400).replace('<svg ', () => `<svg role="img" aria-label="${dit}" `);
   },
 
   _h3a_treeSvg(l1, l2) {
@@ -14496,7 +14538,9 @@
       });
       k += l2[i].length;
     });
-    return this._h3a_svgWrap(W, H, g, 340);
+    const dit = s => s.normalize('NFD').replace(/^(\w)\u0304$/, 'non $1'), suite = l => l.map(([nom, p]) => `${dit(nom)}, ${p}`).join(' ; ');
+    const texte = `Arbre de probabilités. Au départ : ${suite(l1)}. ${l1.map(([nom], i) => `Après ${dit(nom)} : ${suite(l2[i])}.`).join(' ')}`;
+    return this._h3a_svgWrap(W, H, g, 340).replace('<svg ', () => `<svg role="img" aria-label="${texte}" `);
   },
 
   _h3a_sheet(cols, rows) {
@@ -14608,7 +14652,7 @@
       ],
       N5: [
         [/Fraction irréductible via décomposition/, "Décompose le numérateur et le dénominateur en produits de facteurs premiers, puis supprime les facteurs premiers communs."],
-        [/Pavage/, "Le côté des dalles doit diviser les deux dimensions de la pièce : prends le plus grand diviseur commun, puis compte les dalles en longueur et en largeur."]
+        [/Pavage/, "Combien de dalles tiennent dans la longueur du rectangle ? Et dans la largeur ?"]
       ]
     };
     for (const [re, h] of (MAP[chap] || [])) if (re.test(title)) { q.hint1 = h; break; }
@@ -15234,7 +15278,7 @@
       `<text x="${ox + s / 2}" y="${oy - 6}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="var(--text-main, #334155)">x</text>`);
     return {
       title: 'Défi : aire et développement',
-      statement: `Un carré de côté $x$ cm est agrandi en un rectangle : on ajoute ${a} cm à sa longueur et ${b} cm à sa largeur (voir figure).${fig}**Pour quelle valeur de $x$ l'aire augmente-t-elle de $${S}$ cm² ?** (réponse en cm)`,
+      statement: `Un carré de côté $x$ cm est agrandi en un rectangle : on ajoute ${a} cm à sa longueur et ${b} cm à sa largeur (voir figure).${fig.replace('<svg ', `<svg role="img" aria-label="Carré de côté x, prolongé de ${a} vers la droite et de ${b} vers le bas : on obtient un rectangle." `)}**Pour quelle valeur de $x$ l'aire augmente-t-elle de $${S}$ cm² ?** (réponse en cm)`,
       answer: `${x0}`,
       hint1: 'Exprime l\'aire du rectangle en fonction de $x$, développe-la, puis soustrais l\'aire du carré : tu obtiens une expression du premier degré.',
       hint2: "Rappel : $(x + a)(x + b) = x^2 + (a + b)x + ab$ ; l'aire d'un carré de côté $x$ est $x^2$.",
@@ -15254,7 +15298,7 @@
       answer: `${k}(${R})`.replace(/\s+/g, ''),
       answerType: 'factorisation',
       hint1: `Écris chaque terme comme un produit $${k} \\times \\ldots$ : divise chacun des deux termes par $${k}$${k < 0 ? ', en faisant attention aux signes' : ''}.`,
-      hint2: "Rappel : factoriser, c'est utiliser $ka + kb = k(a + b)$ « de droite à gauche ». Le signe de chaque terme fait partie de ce qu'on met dans la parenthèse.",
+      hint2: "Rappel : factoriser, c'est utiliser $k(a + b) = ka + kb$ « de droite à gauche ». Le signe de chaque terme fait partie de ce qu'on met dans la parenthèse.",
       solution: `$${this.formatCoef(k * a)}x = ${this._h3a_p(k)} \\times ${this.formatCoef(a)}x$ et $${k * b} = ${this._h3a_p(k)} \\times ${this._h3a_p(b)}$, donc $$${E} = ${k}(${R})$$\n**Vérification** : en développant $${k}(${R})$ on retrouve l'expression de départ.`,
       _v: { k: '3N2bis.fill1', k2: k, a, b }
     };
@@ -15487,7 +15531,7 @@
       placeholder: 'Ex : -3/4',
       hint1: `$E$ est de la forme $A^2 - B^2$ avec $A = ${this.formatPoly([a, b])}$ et $B = ${this.formatPoly([c, d])}$ : factorise, réduis chaque crochet, puis applique la propriété du produit nul.`,
       hint2: `Avec $A^2 - B^2 = (A - B)(A + B)$ : $E = \\left[(${this.formatPoly([a, b])}) - (${this.formatPoly([c, d])})\\right]\\left[(${this.formatPoly([a, b])}) + (${this.formatPoly([c, d])})\\right]$. Réduis chaque crochet (attention au signe $-$ devant la deuxième parenthèse), puis écris que l'un des deux facteurs est nul.`,
-      solution: `**Étape 1 — Factorisation** : $$E = \\left[(${this.formatPoly([a, b])}) - (${this.formatPoly([c, d])})\\right]\\left[(${this.formatPoly([a, b])}) + (${this.formatPoly([c, d])})\\right] = (${this.formatPoly([a - c, b - d])})(${this.formatPoly([a + c, b + d])})$$\n**Étape 2 — Produit nul** : $${this.formatPoly([a - c, b - d])} = 0$ ou $${this.formatPoly([a + c, b + d])} = 0$, soit $x = ${this._h3a_fr(s1[0], s1[1])}$ ou $x = ${this._h3a_fr(s2[0], s2[1])}$.\n**Conclusion** : la plus grande solution est $${this._h3a_fr(big[0], big[1])}$ (l'autre est $${this._h3a_fr(small[0], small[1])}$).`,
+      solution: `**Étape 1 — Factorisation** : $$E = \\left[(${this.formatPoly([a, b])}) - (${this.formatPoly([c, d])})\\right]\\left[(${this.formatPoly([a, b])}) + (${this.formatPoly([c, d])})\\right] = (${this.formatPoly([a - c, b - d])})(${this.formatPoly([a + c, b + d])})$$\n${[[a - c, b - d], [a + c, b + d]].some(([u, v]) => this.gcd(Math.abs(u), Math.abs(v)) > 1) ? "On pourrait encore mettre un nombre en facteur. Ce n'est pas utile pour résoudre l'équation : ce nombre n'est pas nul.\n" : ''}**Étape 2 — Produit nul** : $${this.formatPoly([a - c, b - d])} = 0$ ou $${this.formatPoly([a + c, b + d])} = 0$, soit $x = ${this._h3a_fr(s1[0], s1[1])}$ ou $x = ${this._h3a_fr(s2[0], s2[1])}$.\n**Conclusion** : la plus grande solution est $${this._h3a_fr(big[0], big[1])}$ (l'autre est $${this._h3a_fr(small[0], small[1])}$).`,
       _v: { k: '3N2bis.solve4', a, b, c, d }
     };
   },
@@ -15640,9 +15684,10 @@
 
   _h3a_N3_pref2(t) {
     const P = [['giga', 'G', 9], ['méga', 'M', 6], ['kilo', 'k', 3], ['milli', 'm', -3], ['micro', 'µ', -6], ['nano', 'n', -9]];
-    const U = [['mètre', 'm'], ['gramme', 'g'], ['watt', 'W'], ['octet', 'o'], ['hertz', 'Hz'], ['seconde', 's']];
+    // Unité, symbole, plus petit et plus grand exposant courants : ni nano-octet, ni gigaseconde
+    const U = [['mètre', 'm', -9, 3], ['gramme', 'g', -9, 3], ['watt', 'W', -3, 9], ['octet', 'o', 3, 9], ['hertz', 'Hz', 3, 9], ['seconde', 's', -9, -3]];
     const [pn, ps, pe] = this.randChoice(P);
-    const [un, us] = this.randChoice(U);
+    const [un, us] = this.randChoice(U.filter((u) => pe >= u[2] && pe <= u[3]));
     const m = this.randChoice([2.5, 4.7, 3, 1.8, 6.2, 7.5, 9]);
     const s = this._h3a_N3_sci(m, pe);
     return {
@@ -15659,7 +15704,8 @@
 
   _h3a_N3_rules2(t) {
     const a = this.randChoice([2, 3, 5, 7]);
-    const n = this.randInt(2, 5), m = this.randInt(2, 3), p = this.randInt(-4, 6, [0, 1]), q = this.randInt(-3, 7, [0, 1]);
+    // (2 ; 2) écarté : 2 + 2 = 2 × 2, ajouter les exposants tomberait juste
+    const n = this.randInt(2, 5), m = this.randInt(2, 3, n === 2 ? [2] : []), p = this.randInt(-4, 6, [0, 1]), q = this.randInt(-3, 7, [0, 1]);
     const k = n * m + p - q;
     return {
       title: "Puissances d'un même nombre",
@@ -15736,7 +15782,7 @@
   _h3a_N3_mixb3(t) {
     const C = this.randChoice([[2, 4, 2], [2, 8, 3], [3, 9, 2], [5, 25, 2], [2, 16, 4], [3, 27, 3]]);
     const [a, B, r] = C;
-    const n = this.randInt(2, 6), m = this.randInt(2, 5);
+    const n = this.randInt(2, 6), m = this.randInt(2, 5, r === 2 ? [2] : []); // (2 ; 2) écarté : 2 + 2 = 2 × 2, ajouter les exposants tomberait juste
     const op = this.randChoice(['mul', 'div']);
     const k = op === 'mul' ? n + r * m : n - r * m;
     return {
@@ -15895,7 +15941,7 @@
       answer: `${x0}`,
       hint1: `Regroupe les termes en $x$ dans un membre (en soustrayant $${this.formatCoef(c)}x$ aux deux membres) et les nombres dans l'autre.`,
       hint2: "Rappel : on obtient une équation équivalente en ajoutant ou soustrayant un même terme aux deux membres, ou en divisant les deux membres par un même nombre non nul.",
-      solution: `**Étape 1** : $${this.formatPoly([a, 0])} - ${this._h3a_p(c)}x = ${d} - ${this._h3a_p(b)}$, soit $${this.formatPoly([a - c, 0])} = ${d - b}$.${a - c === 1 ? '' : `\n**Étape 2** : $x = \\dfrac{${d - b}}{${a - c}} = ${x0}$.`}\n**Conclusion** : la solution est $${x0}$.`,
+      solution: `**Étape 1** : $${this.formatPoly([a, 0])} - ${c < 0 ? `(${this.formatPoly([c, 0])})` : this.formatPoly([c, 0])} = ${d} - ${this._h3a_p(b)}$, soit $${this.formatPoly([a - c, 0])} = ${d - b}$.${a - c === 1 ? '' : `\n**Étape 2** : $x = \\dfrac{${d - b}}{${a - c}} = ${x0}$.`}\n**Conclusion** : la solution est $${x0}$.`,
       _v: { k: '3N4.lin', a, b, c, d }
     };
   },
@@ -15908,7 +15954,7 @@
       statement: `Résoudre l'équation $$(${this.formatPoly([1, -p])})(${this.formatPoly([1, -q])}) = 0$$ **Donner les deux solutions sous la forme $(x_1 ; x_2)$ avec $x_1 < x_2$.**`,
       answer: `(${lo};${hi})`,
       placeholder: 'Ex : (-3;5)',
-      hint1: 'Un produit est nul quand l\'un de ses facteurs est nul : écris deux petites équations, une pour chaque parenthèse.',
+      hint1: 'Un produit n\'est nul que si l\'un de ses facteurs est nul : écris deux petites équations, une pour chaque parenthèse.',
       hint2: "Rappel : $A \\times B = 0 \\iff A = 0$ ou $B = 0$.",
       solution: `$${this.formatPoly([1, -p])} = 0$ ou $${this.formatPoly([1, -q])} = 0$, soit $x = ${p}$ ou $x = ${q}$.\n**Conclusion** : les solutions sont $${lo}$ et $${hi}$.`,
       _v: { k: '3N4.pn', r: [[p, 1], [q, 1]], ask: 'both' }
@@ -15929,7 +15975,7 @@
         _v: { k: '3N4.lin', a: 4, b: 2 * a, c: 0, d: P }
       };
     }
-    const y = this.randInt(5, 15), a = this.randInt(2, 30);
+    const y = this.randInt(5, 15), a = this.randInt(22, 38);
     const S = 2 * y + a;
     return {
       title: 'Mettre en équation : âges',
@@ -16129,7 +16175,7 @@
   },
 
   _h3a_N5_euclid2(t) {
-    const ctx = this.randChoice([['œufs', 'boîtes', 6], ['œufs', 'boîtes', 12], ['élèves', 'tables', 4], ['bouteilles', 'packs', 6], ['crayons', 'pochettes', 8], ['livres', 'cartons', 15]]);
+    const ctx = this.randChoice([['œufs', 'boîtes', 6], ['œufs', 'boîtes', 12], ['élèves', 'cabines', 4], ['bouteilles', 'caisses', 6], ['crayons', 'pochettes', 8], ['livres', 'caisses', 15]]);
     const b = ctx[2], q = this.randInt(8, 60), r = this.randInt(1, b - 1);
     const a = b * q + r;
     const ask = this.randChoice(['q', 'r']);
@@ -16188,7 +16234,7 @@
     const ctx = this.randChoice([['Deux bus', 'partent ensemble d\'un même arrêt', 'part', 'minutes'], ['Deux phares', 's\'allument en même temps', 's\'allume', 'secondes'], ['Deux coureurs tournent sur une piste ; ils', 'passent ensemble sur la ligne de départ', 'repasse sur cette ligne', 'minutes']]);
     return {
       title: 'Problème de multiples communs',
-      statement: `${ctx[0]} ${ctx[1]} à l'instant 0. Ensuite, le premier ${ctx[2]} toutes les ${a} ${ctx[3]} et le second toutes les ${b} ${ctx[3]}.\n**Au bout de combien de ${ctx[3]} cela se reproduira-t-il de nouveau simultanément pour la première fois ?**`,
+      statement: `${ctx[0]} ${ctx[1]} à l'instant 0. Ensuite, le premier ${ctx[2]} toutes les ${a} ${ctx[3]} et le second toutes les ${b} ${ctx[3]}.\n**Au bout de combien de ${ctx[3]} cela se reproduira-t-il pour la première fois ?**`,
       answer: `${L}`,
       hint1: `Écris la liste des premiers multiples de ${a} et celle des premiers multiples de ${b}, et cherche le plus petit nombre commun (non nul).`,
       hint2: "Rappel : on cherche le plus petit multiple commun non nul ; avec les décompositions en facteurs premiers, on prend chaque facteur premier avec le plus grand exposant.",
@@ -16287,6 +16333,7 @@
     const xs = [-3, -2, -1, 0, 1, 2, 3];
     const ys = xs.map(() => this.randInt(-9, 12));
     const i = this.randInt(0, 6);
+    if (ys[xs.indexOf(ys[i])] === xs[i]) return this._h3a_Org1_tab1(t); // l'élève qui lit un antécédent ne tombe pas juste
     return {
       title: 'Lire une image dans un tableau de valeurs',
       statement: `Voici un tableau de valeurs d'une fonction $f$ :\n${this._h3a_Org1_tabTex(xs, ys)}\n**Quelle est l'image de $${xs[i]}$ par la fonction $f$ ?**`,
@@ -16299,11 +16346,15 @@
   },
 
   _h3a_Org1_graph1(t) {
-    const pts = this._h3a_Org1_walk(false);
-    const [x0, y0] = this.randChoice(pts.slice(1, -1));
+    let pts, choix;
+    do { // l'élève qui lit un antécédent de ce nombre ne tombe pas juste
+      pts = this._h3a_Org1_walk(false);
+      choix = pts.slice(1, -1).filter(([x, y]) => !pts.some(([u, v]) => u === y && v === x));
+    } while (!choix.length);
+    const [x0, y0] = this.randChoice(choix);
     return {
       title: 'Lire une image sur un graphique',
-      statement: `On a tracé ci-dessous la courbe représentative d'une fonction $f$ définie sur l'intervalle $[-4 ; 4]$.${this._h3a_graphSvg({ xmin: -4, xmax: 4, ymin: -3, ymax: 5, curves: [pts] })}**Lire graphiquement l'image de $${x0}$ par $f$.**`,
+      statement: `On a tracé ci-dessous la courbe représentative d'une fonction $f$, pour $x$ compris entre $-4$ et $4$.${this._h3a_graphSvg({ xmin: -4, xmax: 4, ymin: -3, ymax: 5, curves: [pts] })}**Lire graphiquement l'image de $${x0}$ par $f$.**`,
       answer: `${y0}`,
       hint1: `Place-toi sur l'axe des abscisses en $${x0}$, monte (ou descends) verticalement jusqu'à la courbe, puis lis l'ordonnée du point atteint.`,
       hint2: "Rappel : l'image de $a$ par $f$ est l'ordonnée du point de la courbe d'abscisse $a$. On part donc toujours de l'axe horizontal.",
@@ -16338,7 +16389,7 @@
     const i = this.randInt(0, 6);
     for (let j = 0; j < 7; j++) if (j !== i && ys[j] === ys[i]) ys[j] = ys[i] + this.randChoice([1, -1]) * this.randInt(1, 4);
     // garantir l'unicité de la valeur cherchée
-    if (ys.filter(v => v === ys[i]).length !== 1) return this._h3a_Org1_tabant2(t);
+    if (ys.filter(v => v === ys[i]).length !== 1 || ys[xs.indexOf(ys[i])] === xs[i]) return this._h3a_Org1_tabant2(t); // l'élève qui lit l'image ne tombe pas juste
     return {
       title: 'Lire un antécédent dans un tableau de valeurs',
       statement: `Voici un tableau de valeurs d'une fonction $f$ :\n${this._h3a_Org1_tabTex(xs, ys)}\n**D'après ce tableau, quel est l'antécédent de $${ys[i]}$ par $f$ ?**`,
@@ -16351,11 +16402,16 @@
   },
 
   _h3a_Org1_graphant2(t) {
-    const pts = this._h3a_Org1_walk(true);
-    const [x0, y0] = this.randChoice(pts.slice(1, -1));
+    // Courbe quelconque, mais nombre atteint une seule fois. Strictement monotone sur ces neuf points, elle serait toujours x + 1 ou 1 - x. L'élève qui lit l'image de ce nombre ne tombe pas juste
+    let pts, seuls;
+    do {
+      pts = this._h3a_Org1_walk(false);
+      seuls = pts.slice(1, -1).filter(([x, y]) => pts.every(([u, v], i) => !(u === y && v === x) && (u === x || (v !== y && (i === 0 || pts[i - 1][0] === x || (pts[i - 1][1] - y) * (v - y) > 0)))));
+    } while (!seuls.length);
+    const [x0, y0] = this.randChoice(seuls);
     return {
       title: 'Lire un antécédent sur un graphique',
-      statement: `On a tracé la courbe représentative d'une fonction $f$ définie sur $[-4 ; 4]$.${this._h3a_graphSvg({ xmin: -4, xmax: 4, ymin: -3, ymax: 5, curves: [pts] })}**Lire graphiquement l'antécédent de $${y0}$ par $f$.**`,
+      statement: `On a tracé la courbe représentative d'une fonction $f$, pour $x$ compris entre $-4$ et $4$.${this._h3a_graphSvg({ xmin: -4, xmax: 4, ymin: -3, ymax: 5, curves: [pts] })}**Lire graphiquement l'antécédent de $${y0}$ par $f$.**`,
       answer: `${x0}`,
       hint1: `Place-toi sur l'axe des ordonnées en $${y0}$, trace mentalement une droite horizontale jusqu'à la courbe, puis lis l'abscisse du point d'intersection.`,
       hint2: "Rappel : un antécédent de $b$ est l'abscisse d'un point de la courbe d'ordonnée $b$. On part donc de l'axe vertical.",
@@ -16383,17 +16439,22 @@
   _h3a_Org1_count3(t) {
     const pts = this._h3a_Org1_walk(false);
     const ys = pts.map(p => p[1]);
-    const k = this.randInt(Math.min(...ys), Math.max(...ys) - 1) + 0.5;
+    // Le nombre d'antécédents est choisi d'abord, zéro compris (un peu moins souvent)
+    const hauteurs = [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5, 3.5, 4.5].map(h => [h, ys.filter((y, i) => i && (ys[i - 1] - h) * (y - h) < 0).length]);
+    const voulu = this.randChoice([...new Set(hauteurs.map(h => h[1]))].filter(v => v || this.randInt(0, 1)));
+    const k = this.randChoice(hauteurs.filter(h => h[1] === voulu))[0];
     let n = 0;
     for (let i = 0; i < pts.length - 1; i++) if ((pts[i][1] - k) * (pts[i + 1][1] - k) < 0) n++;
     const ks = this.formatDecimal(k);
     return {
       title: "Nombre d'antécédents lu sur un graphique",
-      statement: `On a tracé la courbe représentative d'une fonction $f$ définie sur $[-4 ; 4]$.${this._h3a_graphSvg({ xmin: -4, xmax: 4, ymin: -3, ymax: 5, curves: [pts] })}**Combien le nombre $${ks}$ a-t-il d'antécédents par $f$ ?** (autrement dit : combien de solutions l'équation $f(x) = ${ks}$ a-t-elle ?)`,
+      statement: `On a tracé la courbe représentative d'une fonction $f$, pour $x$ compris entre $-4$ et $4$.${this._h3a_graphSvg({ xmin: -4, xmax: 4, ymin: -3, ymax: 5, curves: [pts] })}**Combien le nombre $${ks}$ a-t-il d'antécédents par $f$ ?** (autrement dit : combien de solutions l'équation $f(x) = ${ks}$ a-t-elle ?)`,
       answer: `${n}`,
       hint1: `Trace (au crayon) la droite horizontale d'ordonnée $${ks}$ et compte ses points d'intersection avec la courbe.`,
-      hint2: "Rappel : les antécédents de $k$ sont les abscisses des points d'intersection de la courbe avec la droite horizontale d'équation $y = k$ ; un nombre peut avoir zéro, un ou plusieurs antécédents.",
-      solution: `La droite d'équation $y = ${ks}$ coupe la courbe en ${n} point${n > 1 ? 's' : ''}.\n**Conclusion** : $${ks}$ a ${n} antécédent${n > 1 ? 's' : ''} par $f$.`,
+      hint2: "Rappel : les antécédents de $k$ sont les abscisses des points d'intersection de la courbe avec la droite horizontale qui passe par $k$ sur l'axe des ordonnées ; un nombre peut avoir zéro, un ou plusieurs antécédents.",
+      solution: n
+        ? `La droite horizontale d'ordonnée $${ks}$ coupe la courbe en ${n} point${n > 1 ? 's' : ''}.\n**Conclusion** : $${ks}$ a ${n} antécédent${n > 1 ? 's' : ''} par $f$.`
+        : `La droite horizontale d'ordonnée $${ks}$ ne rencontre pas la courbe.\n**Conclusion** : $${ks}$ n'a aucun antécédent par $f$ : la réponse est $0$.`,
       _v: { k: '3Org1.count', pts, kk: k }
     };
   },
@@ -16421,6 +16482,8 @@
   _h3a_Org1_prog3(t) {
     const m = this.randInt(-5, 5, [0, 1, -1]), a = this.randInt(-9, 9, [0]), x = this.randInt(-6, 6, [0]);
     const mid = m * x + a, v = mid * mid;
+    // 0² = 0, 1² = 1 et 2² = 2 × 2 : une étape oubliée, un double ou un carré fait trop tôt donnerait la bonne réponse
+    if ((mid >= 0 && mid <= 2) || v === (m * x) ** 2 + a) return this._h3a_Org1_prog3(t);
     return {
       title: 'Programme de calcul et fonction',
       statement: `On considère le programme de calcul :\n- Choisir un nombre.\n- Le multiplier par $${m}$.\n- ${a > 0 ? `Ajouter $${a}$` : `Soustraire $${-a}$`} au résultat.\n- Élever le résultat au carré.\n\nOn note $f(x)$ le résultat obtenu à partir du nombre $x$. **Calculer $f(${x})$.**`,
@@ -16436,7 +16499,7 @@
     const a = this.randInt(1, 5), b = this.randInt(-9, 9, [0]), c = this.randInt(-9, 9, [0]);
     const r1 = [-b, a], r2 = [c, 1];
     const small = r1[0] / r1[1] < c ? r1 : r2;
-    if (r1[0] === c * a) return this._h3a_Org1_ant4(t);
+    if (r1[0] === c * a || -b * c * small[1] === small[0]) return this._h3a_Org1_ant4(t); // deux antécédents distincts, et f(0) n'est pas la réponse
     return {
       title: 'Défi : antécédents de 0',
       statement: `Soit $f$ la fonction définie par $f(x) = (${this.formatPoly([a, b])})(${this.formatPoly([1, -c])})$.\n**Déterminer le plus petit antécédent de 0 par $f$** (entier ou fraction irréductible).`,
@@ -16457,11 +16520,12 @@
       if (!cand.length) continue;
       [x0, y1] = this.randChoice(cand);
       y2 = pts.find(p => p[0] === y1)[1];
+      if (y2 === y1 || y2 === 2 * y1 || pts.some(([x, y]) => x === y2 && y === y1)) continue; // l'élève qui s'arrête à la première lecture, qui la double, ou qui lit ensuite un antécédent, ne tombe pas juste
       break;
     }
     return {
       title: 'Défi : lire deux fois sur un graphique',
-      statement: `On a tracé la courbe représentative d'une fonction $f$ définie sur $[-4 ; 4]$.${this._h3a_graphSvg({ xmin: -4, xmax: 4, ymin: -3, ymax: 5, curves: [pts] })}**Lire $f(${x0})$, puis en déduire la valeur de $f\\big(f(${x0})\\big)$.**`,
+      statement: `On a tracé la courbe représentative d'une fonction $f$, pour $x$ compris entre $-4$ et $4$.${this._h3a_graphSvg({ xmin: -4, xmax: 4, ymin: -3, ymax: 5, curves: [pts] })}**Lire $f(${x0})$, puis en déduire la valeur de $f\\big(f(${x0})\\big)$.**`,
       answer: `${y2}`,
       hint1: `Commence par lire l'image de $${x0}$. Ce nombre devient ensuite le nouveau nombre de départ : lis son image à son tour.`,
       hint2: "Rappel : pour lire une image sur un graphique, on part de l'abscisse sur l'axe horizontal, on rejoint la courbe, puis on lit l'ordonnée.",
@@ -16501,7 +16565,7 @@
     do { effs = []; let r = N; for (let i = 0; i < k - 1; i++) { const e = this.randInt(1, Math.max(1, Math.floor(r / 2))); effs.push(e); r -= e; } effs.push(r); } while (effs.some(e => e <= 0));
     const i = this.randInt(0, k - 1);
     const pct = effs[i] * 100 / N;
-    const ctx = typeof vals[0] === 'string' ? 'Groupe sanguin (simplifié)' : 'Nombre de frères et sœurs';
+    const ctx = typeof vals[0] === 'string' ? 'Réponse choisie' : vals[0] ? 'Note donnée au film' : 'Livres lus ce mois-ci';
     const shown = typeof vals[0] === 'string' ? vals.map(v => `\\text{${v}}`) : vals;
     return {
       title: 'Calculer une fréquence en pourcentage',
@@ -16509,7 +16573,7 @@
       answer: `${this.roundNum(pct)}`,
       hint1: `Divise l'effectif de la valeur « ${vals[i]} » par l'effectif total ${N}, puis multiplie par 100.`,
       hint2: `Le quotient à calculer est $\\dfrac{${effs[i]}}{${N}}$ : écris-le sous forme décimale, puis multiplie par 100.`,
-      solution: `$$\\dfrac{${effs[i]}}{${N}} \\times 100 = ${this.formatDecimal(pct)}$$\n**Conclusion** : la fréquence est de ${this.formatDecimal(pct, { text: true })} %.`,
+      solution: `On divise l'effectif de la valeur « ${vals[i]} » par l'effectif total, puis on multiplie par $100$ :\n$$\\dfrac{${effs[i]}}{${N}} \\times 100 = ${this.formatDecimal(pct)}$$\n**Conclusion** : la fréquence est de ${this.formatDecimal(pct, { text: true })} %.`,
       _v: { k: '3Org2.freq', e: effs[i], N }
     };
   },
@@ -16520,7 +16584,7 @@
     const effs = labels.map(() => this.randInt(1, 9));
     const ask = this.randChoice(['N', 'mode']);
     const mx = Math.max(...effs);
-    if (ask === 'mode' && effs.filter(e => e === mx).length > 1) return this._h3a_Org2_bar1(t);
+    if (ask === 'mode' && (effs.filter(e => e === mx).length > 1 || effs[5] === mx || labels[effs.indexOf(mx)] === mx)) return this._h3a_Org2_bar1(t); // ni la plus grande note, ni la hauteur de la barre
     const N = effs.reduce((a, b) => a + b, 0);
     const mode = labels[effs.indexOf(mx)];
     return {
@@ -16536,12 +16600,12 @@
 
   _h3a_Org2_med1(t) {
     const n = this.randChoice([5, 7, 9]);
-    const L = []; for (let i = 0; i < n; i++) L.push(this.randInt(2, 30));
+    let L; do { L = Array.from({ length: n }, () => this.randInt(2, 30)); } while (L[(n - 1) / 2] === this._h3a_Org2_median([...L].sort((a, b) => a - b))); // il faut vraiment ranger
     const S = [...L].sort((a, b) => a - b);
     const med = this._h3a_Org2_median(S);
     return {
       title: 'Médiane d\'une série non rangée (effectif impair)',
-      statement: `Voici les distances (en km) parcourues à vélo par ${n} élèves pour venir au collège : $${L.join(' ~;~ ')}$.\n**Déterminer la médiane de cette série.**`,
+      statement: `Voici les distances (en km) parcourues à vélo par ${n} élèves pendant un week-end : $${L.join(' ~;~ ')}$.\n**Déterminer la médiane de cette série.**`,
       answer: `${med}`,
       hint1: 'Commence par ranger les valeurs dans l\'ordre croissant : la médiane ne se lit jamais sur une série non rangée.',
       hint2: `L'effectif est $${n}$ : la médiane est la valeur de rang $\\dfrac{${n} + 1}{2} = ${(n + 1) / 2}$. Compte ${(n + 1) / 2} valeurs depuis le début de la série rangée.`,
@@ -16557,7 +16621,7 @@
       vals = [v0, v0 + 1, v0 + 2, v0 + 3, v0 + 4];
       effs = vals.map(() => this.randInt(1, 8));
       N = effs.reduce((a, b) => a + b, 0); S = vals.reduce((a, v, i) => a + v * effs[i], 0);
-    } while (!Number.isInteger(S * 100 / N));
+    } while (!Number.isInteger(S * 100 / N) || S === vals[2] * N); // la moyenne sans les effectifs ne tombe pas juste
     const m = this.roundNum(S / N);
     return {
       title: 'Moyenne pondérée par les effectifs',
@@ -16577,7 +16641,7 @@
       vals = [v0, v0 + 1, v0 + 2, v0 + 3, v0 + 4, v0 + 5];
       effs = vals.map(() => this.randInt(1, 9));
       N = effs.reduce((a, b) => a + b, 0);
-    } while ((N % 2 === 0) !== even);
+    } while ((N % 2 === 0) !== even || [vals[effs.indexOf(Math.max(...effs))], vals[0] + 2.5].includes(this._h3a_Org2_median(vals.flatMap((v, i) => Array(effs[i]).fill(v))))); // ni la valeur la plus fréquente, ni le milieu de la première ligne
     const S = []; vals.forEach((v, i) => { for (let k = 0; k < effs[i]; k++) S.push(v); });
     const med = this._h3a_Org2_median(S);
     const cum = []; effs.reduce((a, e) => { cum.push(a + e); return a + e; }, 0);
@@ -16597,7 +16661,7 @@
 
   _h3a_Org2_even2(t) {
     const n = this.randChoice([6, 8, 10]);
-    const L = []; for (let i = 0; i < n; i++) L.push(this.randInt(5, 40));
+    let L, R; do { L = Array.from({ length: n }, () => this.randInt(5, 40)); R = [...L].sort((a, b) => a - b); } while (R[n / 2 - 1] === R[n / 2] || L[n / 2 - 1] + L[n / 2] === R[n / 2 - 1] + R[n / 2]); // il faut ranger, et utiliser les deux valeurs centrales
     const S = [...L].sort((a, b) => a - b);
     const med = this._h3a_Org2_median(S);
     return {
@@ -16633,7 +16697,8 @@
 
   _h3a_Org2_interp3(t) {
     let L, mean;
-    do { L = []; for (let i = 0; i < 10; i++) L.push(this.randInt(8, 24)); mean = L.reduce((a, b) => a + b, 0) / 10; } while (!Number.isInteger(mean * 10) || L.includes(mean));
+    const froid = this.randChoice([0.2, 0.3, 0.7, 0.8]); // part des jours froids : la moyenne ne coupe pas la série en deux moitiés
+    do { L = []; for (let i = 0; i < 10; i++) L.push(Math.random() < froid ? this.randInt(8, 14) : this.randInt(15, 24)); mean = L.reduce((a, b) => a + b, 0) / 10; } while (L.includes(mean) || L.filter(v => v > mean).length === 5);
     const above = L.filter(v => v > mean).length;
     return {
       title: 'Interpréter une série : comparaison à la moyenne',
@@ -16653,7 +16718,7 @@
     m = this.roundNum(m);
     return {
       title: 'Défi : moyenne de deux groupes réunis',
-      statement: `Au brevet blanc, les ${a} élèves de 3e A ont obtenu une moyenne de $${this.formatDecimal(ma)}$ sur 20 et les ${b} élèves de 3e B une moyenne de $${this.formatDecimal(mb)}$ sur 20.\n**Quelle est la moyenne de l'ensemble des élèves des deux classes ?** (valeur exacte)`,
+      statement: `Au brevet blanc, les ${a} élèves de 3e A ont obtenu une moyenne de $${this.formatDecimal(ma)}$ sur 20 et les ${b} élèves de 3e B une moyenne de $${this.formatDecimal(mb)}$ sur 20.\n**Quelle est la moyenne de l'ensemble des élèves des deux classes ?** (ne pas arrondir)`,
       answer: `${m}`,
       hint1: 'Attention, ce n\'est pas la moyenne des deux moyennes : les classes n\'ont pas le même effectif. Calcule le total des points de chaque classe.',
       hint2: "Rappel : somme des notes $=$ moyenne $\\times$ effectif ; moyenne globale $= \\dfrac{\\text{total des points}}{\\text{effectif total}}$.",
@@ -16688,9 +16753,9 @@
     const C = this.randChoice([
       { who: 'élèves', cb: "d'élèves", grp: "d'un groupe d'élèves", gr: 'une taille', gn: 'la taille', f: 'e', unit: 'cm', en: 'en cm', xL: 'Taille (en cm)', starts: [145, 150, 155], amps: [5] },
       { who: 'élèves', cb: "d'élèves", grp: "d'un groupe d'élèves", gr: 'un temps de trajet', gn: 'le temps de trajet', f: '', unit: 'min', en: 'en minutes', xL: 'Temps de trajet (en min)', starts: [0, 5, 10], amps: [5, 10] },
-      { who: 'coureurs', cb: 'de coureurs', grp: 'd\'un groupe de coureurs', gr: 'un temps de course', gn: 'le temps de course', f: '', unit: 'min', en: 'en minutes', xL: 'Temps de course (en min)', starts: [20, 25, 30], amps: [5, 10] },
+      { who: 'coureurs', cb: 'de coureurs', grp: 'd\'un groupe de coureurs', gr: 'un temps de course', gn: 'le temps de course', f: '', unit: 'min', en: 'en minutes', xL: 'Temps de course (en min)', starts: [20, 25, 30], amps: [5, 10, 15] },
       { who: 'adhérents', cb: "d'adhérents", grp: "d'un groupe d'adhérents", gr: 'un âge', gn: "l'âge", f: '', unit: 'ans', en: 'en années', xL: 'Âge (en années)', starts: [10, 20], amps: [10] },
-      { who: 'colis', cb: 'de colis', grp: "d'un lot de colis", gr: 'une masse', gn: 'la masse', f: 'e', unit: 'kg', en: 'en kg', xL: 'Masse (en kg)', starts: [0, 5, 10], amps: [5] }
+      { who: 'colis', cb: 'de colis', grp: "d'un lot de colis", gr: 'une masse', gn: 'la masse', f: 'e', unit: 'kg', en: 'en kg', xL: 'Masse (en kg)', starts: [0, 5, 10], amps: [2, 4, 5] }
     ]);
     const amp = this.randChoice(C.amps);
     const starts = noZero ? C.starts.filter(s => s > 0) : C.starts;
@@ -16767,7 +16832,8 @@
     const ask = this.randChoice(['N', 'pct', 'low', 'high']);
     const cl = j => `$${this._h3a_Org2_classTex(b, j)}$`;
     const fig = this._h3a_histSvg(b, effs, C.xL);
-    if (ask === 'N') {
+    if (ask === 'N') { // ici, n'importe quel effectif total
+      const effs = b.slice(1).map(() => this.randInt(2, 12)), N = effs.reduce((x, y) => x + y, 0), fig = this._h3a_histSvg(b, effs, C.xL);
       return {
         title: 'Lire un histogramme : effectif total',
         statement: `L'histogramme ci-dessous donne la répartition ${C.grp} selon ${C.gn}.${fig}**Combien ${C.cb} sont représentés ?**`,
@@ -16915,7 +16981,11 @@
       ['La moyenne d\'une série est toujours l\'une des valeurs de la série.', false, "Contre-exemple : la série 1 ; 2 a pour moyenne 1,5, qui n'est pas une valeur de la série."],
       ['Au moins la moitié des valeurs d\'une série sont inférieures ou égales à sa médiane.', true, "C'est la définition de la médiane : elle partage la série rangée en deux groupes de même effectif."],
       [`Si on multiplie toutes les valeurs d'une série par ${k}, la moyenne est multipliée par ${k}.`, true, `La somme des valeurs est multipliée par ${k} et l'effectif ne change pas, donc la moyenne est multipliée par ${k}.`],
-      ['Deux séries qui ont la même moyenne ont forcément la même médiane.', false, "Contre-exemple : 1 ; 2 ; 9 (moyenne 4, médiane 2) et 3 ; 4 ; 5 (moyenne 4, médiane 4)."]
+      ['Deux séries qui ont la même moyenne ont forcément la même médiane.', false, "Contre-exemple : 1 ; 2 ; 9 (moyenne 4, médiane 2) et 3 ; 4 ; 5 (moyenne 4, médiane 4)."],
+      [`Si on ajoute ${k} points à toutes les notes d'une série, la médiane augmente de ${k} points.`, true, `Toutes les notes augmentent de ${k}, donc leur ordre ne change pas : les notes du milieu restent au milieu, avec ${k} points de plus.`],
+      [`Si on multiplie toutes les valeurs d'une série par ${k}, l'étendue est multipliée par ${k}.`, true, `La plus grande et la plus petite valeur sont toutes les deux multipliées par ${k} : leur différence (l'étendue) l'est aussi.`],
+      ['La moyenne d\'une série est toujours comprise entre sa plus petite et sa plus grande valeur.', true, "Si on remplace chaque valeur par la plus grande, la somme ne diminue pas : la moyenne ne dépasse donc pas la plus grande valeur. De même, elle n'est pas au-dessous de la plus petite."],
+      ['Dans toute série, la moitié des valeurs sont au-dessus de la moyenne.', false, "Contre-exemple : la série 1 ; 2 ; 9 a pour moyenne 4, et une seule de ses trois valeurs est au-dessus. C'est la médiane, et non la moyenne, qui est au milieu de la série rangée."]
     ];
     const i = this.randInt(0, L.length - 1);
     const [aff, truth, why] = L[i];
@@ -17414,7 +17484,7 @@
     const kind = this.randChoice(['dé', 'pièce', 'roue']);
     const n = kind === 'dé' ? 6 : kind === 'pièce' ? 2 : this.randChoice([4, 5, 8]);
     const N = n * this.randInt(20, 150);
-    const lab = kind === 'dé' ? 'obtenir un 6 avec un dé équilibré' : kind === 'pièce' ? 'obtenir « pile » avec une pièce équilibrée' : `obtenir le secteur n° 1 d'une roue équilibrée à ${n} secteurs`;
+    const lab = kind === 'dé' ? 'obtenir un 6 avec un dé équilibré' : kind === 'pièce' ? 'obtenir pile avec une pièce équilibrée' : `obtenir le secteur n° 1 d'une roue équilibrée à ${n} secteurs`;
     return {
       title: 'Probabilité et fréquence : prévoir un résultat',
       statement: `On répète $${this.formatThousands(N)}$ fois l'expérience : « ${lab} ».\n**Combien de succès peut-on s'attendre à obtenir environ ?**`,
@@ -17559,26 +17629,31 @@
   },
 
   _h3a_Org4_dice3(t) {
-    const s = this.randInt(3, 11);
-    const ev = this.randChoice(['eq', 'eq', 'double']);
+    // Dés à n faces, de 4 à 20 ; sorte : un double, un double de nombres pairs, ou pas de double
+    const ev = this.randChoice(['eq', 'eq', 'double']), n = this.randChoice(ev === 'eq' ? [4, 6, 6, 8] : [4, 6, 8, 10, 12, 20]);
+    const s = this.randInt(3, 2 * n - 1), sorte = this.randChoice(['un', 'pair', 'aucun']), D = n * n;
     let fav = 0; const L = [];
-    for (let i = 1; i <= 6; i++) for (let j = 1; j <= 6; j++) {
-      if (ev === 'eq' ? i + j === s : i === j) { fav++; L.push(`(${i} ; ${j})`); }
+    for (let i = 1; i <= n; i++) for (let j = 1; j <= n; j++) {
+      if (ev === 'eq' ? i + j === s : sorte === 'aucun' ? i !== j : i === j && (sorte === 'un' || i % 2 === 0)) { fav++; L.push(`(${i} ; ${j})`); }
     }
+    const favorables = ev === 'eq' ? `Issues favorables (rouge ; bleu) : ${L.join(', ')}, soit ${fav} issues.`
+      : sorte === 'un' ? `Les doubles sont sur la diagonale du tableau, un par ligne : ${fav} cases.`
+        : sorte === 'pair' ? `Les doubles de nombres pairs sont ${fav > 4 ? `${L.slice(0, 2).join(', ')}, …, ${L[fav - 1]}` : L.join(', ')} : ${fav} cases.`
+          : `Les doubles sont sur la diagonale du tableau, un par ligne : $${n}$ cases. Toutes les autres conviennent : $${D} - ${n} = ${fav}$ cases.`;
     return {
       title: ev === 'eq' ? 'Deux dés : probabilité d\'une somme' : 'Deux dés : obtenir un double',
-      statement: `On lance deux dés équilibrés à 6 faces, un rouge et un bleu.\n**Quelle est la probabilité ${ev === 'eq' ? `que la somme des deux faces soit égale à ${s}` : 'd\'obtenir un double (deux faces identiques)'} ?** (fraction irréductible)`,
-      answer: this.fracAnswer(fav, 36),
+      statement: `On lance deux dés équilibrés à ${n} faces numérotées de 1 à ${n}, un rouge et un bleu.\n**Quelle est la probabilité ${ev === 'eq' ? `que la somme des deux nombres obtenus soit égale à ${s}` : sorte === 'un' ? 'd\'obtenir un double (deux nombres identiques)' : sorte === 'pair' ? 'd\'obtenir un double de nombres pairs' : 'de ne pas obtenir de double (deux nombres différents)'} ?** (fraction irréductible)`,
+      answer: this.fracAnswer(fav, D),
       placeholder: 'Ex : 1/9',
-      hint1: 'Construis un tableau à double entrée (dé rouge en ligne, dé bleu en colonne) : il contient toutes les issues équiprobables. Compte celles qui conviennent.',
-      hint2: "Rappel : avec deux dés distincts, il y a $6 \\times 6$ issues équiprobables (couples) ; $P = \\dfrac{\\text{issues favorables}}{\\text{issues possibles}}$.",
-      solution: `Issues favorables (rouge ; bleu) : ${L.join(', ')}, soit ${fav} issues sur 36.\n$$P = \\dfrac{${fav}}{36}${this.gcd(fav, 36) > 1 ? ` = ${this._h3a_fr(fav, 36)}` : ''}$$\n**Conclusion** : $P = ${this._h3a_fr(fav, 36)}$.`,
-      _v: { k: '3Org4.dice', s, ev }
+      hint1: 'Imagine un tableau à double entrée : une ligne par face du dé rouge, une colonne par face du dé bleu. Ses cases sont toutes équiprobables. Où sont celles qui conviennent ?',
+      hint2: `Le tableau compte $${n} \\times ${n}$ cases. ${ev === 'eq' ? `Prends les faces du dé rouge une par une : quel nombre du dé bleu complète la somme à ${s} ?` : 'Prends les lignes une par une : combien de doubles y a-t-il dans chacune ?'}`,
+      solution: `Le tableau à double entrée compte $${n} \\times ${n} = ${D}$ cases équiprobables.\n${favorables}\n$$P = \\dfrac{${fav}}{${D}}${this.gcd(fav, D) > 1 ? ` = ${this._h3a_fr(fav, D)}` : ''}$$\n**Conclusion** : $P = ${this._h3a_fr(fav, D)}$.`,
+      _v: { k: '3Org4.dice', s, ev, n, sorte }
     };
   },
 
   _h3a_Org4_indep3(t) {
-    const ev = this.randChoice([['un nombre pair', [2, 4, 6]], ['un 6', [6]], ['un nombre supérieur ou égal à 5', [5, 6]], ['un multiple de 3', [3, 6]], ['un nombre inférieur ou égal à 4', [1, 2, 3, 4]]]);
+    const ev = this.randChoice([['un nombre pair', [2, 4, 6]], ['un 6', [6]], ['un nombre supérieur ou égal à 5', [5, 6]], ['un multiple de 3', [3, 6]], ['un nombre inférieur ou égal à 4', [1, 2, 3, 4]], ['un nombre premier', [2, 3, 5]], ['un diviseur de 6', [1, 2, 3, 6]], ['un nombre strictement inférieur à 6', [1, 2, 3, 4, 5]], ['un nombre différent de 3', [1, 2, 4, 5, 6]]]);
     const coin = this.randChoice(['pile', 'face']);
     const N = ev[1].length, D = 12;
     return {
@@ -17595,16 +17670,16 @@
 
   _h3a_Org4_atleast4(t) {
     if (Math.random() < 0.5) {
-      const n = this.randInt(2, 4);
+      const n = this.randInt(2, 6), [voulu, autre] = this.randChoice([['pile', 'face'], ['face', 'pile']]);
       const N = Math.pow(2, n) - 1, D = Math.pow(2, n);
       return {
         title: 'Défi : « au moins une fois »',
-        statement: `On lance ${n} fois de suite une pièce équilibrée.\n**Quelle est la probabilité d'obtenir au moins une fois « pile » ?** (fraction irréductible)`,
+        statement: `On lance ${n} fois de suite une pièce équilibrée.\n**Quelle est la probabilité d'obtenir au moins une fois « ${voulu} » ?** (fraction irréductible)`,
         answer: this.fracAnswer(N, D),
         placeholder: 'Ex : 3/4',
-        hint1: 'Plutôt que de lister tous les cas favorables, pense à l\'événement contraire de « au moins une fois pile ».',
-        hint2: `Il y a $${Array(n).fill('2').join(' \\times ')}$ suites de ${n} résultats équiprobables : combien d'entre elles ne contiennent aucun « pile » ?`,
-        solution: `Chaque lancer a 2 résultats possibles : il y a $${Array(n).fill('2').join(' \\times ')} = ${D}$ suites équiprobables.\nLe contraire de « au moins un pile » est « aucun pile » : une seule suite convient (« face » à chacun des ${n} lancers), donc $P(\\text{aucun pile}) = \\dfrac{1}{${D}}$.\n$$P(\\text{au moins un pile}) = 1 - \\dfrac{1}{${D}} = \\dfrac{${N}}{${D}}$$\n**Conclusion** : $P = \\dfrac{${N}}{${D}}$.`,
+        hint1: `Plutôt que de lister tous les cas favorables, pense à l'événement contraire de « au moins une fois ${voulu} ».`,
+        hint2: `Il y a $${Array(n).fill('2').join(' \\times ')}$ suites de ${n} résultats équiprobables : combien d'entre elles ne contiennent aucun « ${voulu} » ?`,
+        solution: `Chaque lancer a 2 résultats possibles : il y a $${Array(n).fill('2').join(' \\times ')} = ${D}$ suites équiprobables.\nLe contraire de « au moins un ${voulu} » est « aucun ${voulu} » : une seule suite convient (« ${autre} » à chacun des ${n} lancers), donc $P(\\text{aucun ${voulu}}) = \\dfrac{1}{${D}}$.\n$$P(\\text{au moins un ${voulu}}) = 1 - \\dfrac{1}{${D}} = \\dfrac{${N}}{${D}}$$\n**Conclusion** : $P = \\dfrac{${N}}{${D}}$.`,
         _v: { k: '3Org4.atleast', p: [1, 2], n }
       };
     }
@@ -17694,9 +17769,9 @@
   },
 
   _h3a_Algo_poly2(t) {
-    const n = this.randChoice([3, 4, 5, 6, 8, 9, 10, 12]);
-    const names = { 3: 'un triangle équilatéral', 4: 'un carré', 5: 'un pentagone régulier', 6: 'un hexagone régulier', 8: 'un octogone régulier', 9: 'un ennéagone régulier', 10: 'un décagone régulier', 12: 'un dodécagone régulier' };
-    const lines = ['quand drapeau vert pressé', `répéter ${n} fois`, '    avancer de 50', '    tourner de ? degrés'];
+    const n = this.randChoice([3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20]);
+    const names = { 3: 'un triangle équilatéral', 4: 'un carré', 5: 'un pentagone régulier', 6: 'un hexagone régulier', 8: 'un octogone régulier', 9: 'un ennéagone régulier', 10: 'un décagone régulier', 12: 'un dodécagone régulier', 15: 'un polygone régulier à $15$ côtés', 18: 'un polygone régulier à $18$ côtés', 20: 'un polygone régulier à $20$ côtés' };
+    const lines = ['quand drapeau vert pressé', `répéter ${n} fois`, `    avancer de ${this.randChoice([20, 30, 40, 50])}`, '    tourner de ? degrés'];
     return {
       title: 'Scratch : tracer un polygone régulier',
       statement: `On veut que le lutin trace ${names[n]} à l'aide du script ci-dessous (le stylo est en position d'écriture).\n${this.renderScratch(lines)}\n**Par quel nombre de degrés faut-il remplacer le point d'interrogation ?**`,
@@ -18785,8 +18860,8 @@
           explanations: [
             `Exact ! $${k} \\times ${a}x = ${resA}x$ et $${k} \\times (${bVal}) = ${resConst}$.`,
             `Attention, tu as oublié de distribuer le ${k} sur le second terme.`,
-            `Attention, on multiplie ($${k} \\times ${a} = ${resA}$) et non on n'additionne pas.`,
-            `Il n'y a pas de terme au carré $x^2$ ici.`
+            `Le facteur $${k}$ multiplie $${a}x$ : pour le coefficient de $x$, calcule le produit de $${k}$ par $${a}$.`,
+            `Un nombre multiplié par un terme en $x$ donne un terme en $x$, pas en $x^2$.`
           ],
           hint1: `Distribue le facteur $${k}$ sur chacun des deux termes dans la parenthèse.`,
           solution: `$$A = ${k} \\times ${a}x + ${k} \\times (${bVal}) = ${this.formatPoly([resA, resConst])}$$`
@@ -18816,8 +18891,8 @@
           explanations: [
             `Bravo ! $(-${k}) \\times ${a}x = ${resA}x$ et $(-${k}) \\times (${bVal}) = ${resConst}$.`,
             `N'oublie pas de multiplier le second terme par $-${k}$.`,
-            `Attention à la règle des signes : $(-k) \\times positive = négatif$.`,
-            `Pas de $x^2$ ici.`
+            `Les deux signes sont inversés. Le facteur $-${k}$ est négatif : applique la règle des signes à chacun des deux produits.`,
+            `Un nombre multiplié par un terme en $x$ donne un terme en $x$, pas en $x^2$.`
           ],
           hint1: `Distribue le nombre négatif $-${k}$ sur chaque terme en faisant attention aux signes.`,
           solution: `$$B = (-${k}) \\times ${a}x + (-${k}) \\times (${bVal}) = ${this.formatPoly([resA, resConst])}$$`
@@ -19082,7 +19157,7 @@
         chapterId: 'N2',
         tier: 4,
         title: "Défi Seconde : Différence de deux carrés $(ax+b)^2 - (cx+d)^2$",
-        statement: `Développer et réduire l'expression complexe suivante :\n$$F = (${a}x + ${b})^2 - (${c}x + ${d})^2$$`,
+        statement: `Développer et réduire l'expression suivante :\n$$F = (${a}x + ${b})^2 - (${c}x + ${d})^2$$`,
         type: 'mcq',
         options: [
           correctStr,
@@ -19542,7 +19617,7 @@
             `Ce n'est pas un carré parfait.`,
             `Attention, $(u-v)(u+v)$ ne se résume pas à soustraire les termes au carré sans double produit.`
           ],
-          hint1: "Applique $u^2 - v^2 = (u - v)(u + v)$ avec $u = ($ premier terme $)$ et $v = ($ second terme $)$.",
+          hint1: `Applique $u^2 - v^2 = (u - v)(u + v)$ avec $u = ${a}x ${signB} ${b}$ et $v = ${c === 1 ? '' : c}x ${signD} ${d}$.`,
           hint2: "Fais très attention aux parenthèses dans les crochets : $[ u - v ][ u + v ]$.",
           solution: `1. Formule : $u^2 - v^2 = (u - v)(u + v)$.\n2. Mise en crochets :\n$$L = [ (${a}x ${signB} ${b}) - (${c === 1 ? '' : c}x ${signD} ${d}) ][ (${a}x ${signB} ${b}) + (${c === 1 ? '' : c}x ${signD} ${d}) ]$$\n3. Suppression des parenthèses intérieures :\n$$L = (${a}x ${signB} ${b} - ${c === 1 ? '' : c}x ${signD === '+' ? '-' : '+'} ${d})(${a}x ${signB} ${b} + ${c === 1 ? '' : c}x ${signD} ${d})$$\n4. Réduction finale :\n$$L = (${part1Str})(${part2Str})$$`
         };
@@ -19559,7 +19634,7 @@
 
       if (subType === 'prod_10') {
         const n = this.randInt(2, 7);
-        const m = this.randInt(2, 6);
+        const m = this.randInt(2, 6, n === 2 ? [2] : []); // (2 ; 2) écarté : 2 + 2 = 2 × 2, multiplier les exposants tomberait juste
         const sum = n + m;
         return {
           chapterId: 'N3',
@@ -19588,8 +19663,8 @@
           solution: `On simplifie ${m} facteurs $10$, il en reste $${n} - ${m} = ${diff}$ :\n$$Q = 10^{${n} - ${m}} = 10^{${diff}}$$`
         };
       } else if (subType === 'pow_pow_10') {
-        const n = this.randInt(2, 5);
-        const m = this.randInt(2, 4);
+        const n = this.randInt(2, 6);
+        const m = this.randInt(2, 4, n === 2 ? [2] : []); // (2 ; 2) écarté : 2 + 2 = 2 × 2, ajouter les exposants tomberait juste
         const prod = n * m;
         return {
           chapterId: 'N3',
@@ -19603,26 +19678,17 @@
           solution: `$$P = ${Array(m).fill(`10^{${n}}`).join(' \\times ')} = 10^{${prod}}$$\nIl y a $${n} \\times ${m} = ${prod}$ facteurs $10$.`
         };
       } else if (subType === 'small_base') {
-        const cases = [
-          { a: 2, n: 3, ans: 8 },
-          { a: 2, n: 4, ans: 16 },
-          { a: 3, n: 2, ans: 9 },
-          { a: 3, n: 3, ans: 27 },
-          { a: 4, n: 2, ans: 16 },
-          { a: 5, n: 2, ans: 25 },
-          { a: -2, n: 3, ans: -8 },
-          { a: -3, n: 2, ans: 9 }
-        ];
-        const c = this.randChoice(cases);
+        const [a, n] = this.randChoice([[2, 4], [2, 5], [2, 6], [3, 3], [3, 4], [5, 3], [7, 2], [9, 2], [-1, 5], [-1, 8], [-2, 2], [-2, 3], [-2, 4], [-2, 5], [-2, 6], [-3, 2], [-3, 3], [-3, 4], [-4, 2], [-4, 3], [-5, 2], [-5, 3], [-6, 2], [-7, 2], [-9, 2]]);
+        const base = a < 0 ? `(${a})` : `${a}`;
         return {
           chapterId: 'N3',
           tier: 1,
           title: "Puissance d'un nombre relatif",
-          statement: `Calculer la valeur exacte du nombre :\n$$N = (${c.a})^{${c.n}}$$`,
+          statement: `Calculer :\n$$N = ${base}^{${n}}$$`,
           type: 'exact',
-          answer: String(c.ans),
-          hint1: `Élève $${c.a}$ à la puissance ${c.n} ($${c.n}$ facteurs égaux à $${c.a}$).`,
-          solution: `$$(${c.a})^{${c.n}} = ${c.ans}$$`
+          answer: String(a ** n),
+          hint1: `L'exposant $${n}$ indique un produit de ${n} facteurs égaux à $${a}$. Écris ce produit.`,
+          solution: `$$${base}^{${n}} = ${Array(n).fill(base).join(' \\times ')} = ${a ** n}$$\n${a < 0 ? `Il y a ${n} facteurs négatifs. Ce nombre est ${n % 2 ? 'impair : le produit est négatif' : 'pair : le produit est positif'}.` : `L'exposant compte les facteurs : on ne calcule pas $${a} \\times ${n}$.`}`
         };
       } else {
         const prefixes = [
@@ -19636,7 +19702,8 @@
         const p = this.randChoice(prefixes);
         if (this.randInt(0, 1)) {
           // Variante : conversion d'une mesure vers l'unité de base (distracteurs : erreur de signe, préfixe voisin)
-          const [u, nom] = this.randChoice([['m', 'mètres'], ['g', 'grammes'], ['W', 'watts'], ['s', 'secondes'], ['Hz', 'hertz'], ['o', 'octets']]);
+          // Unité, nom, plus petit et plus grand exposant courants : ni nano-octet, ni gigaseconde
+          const [u, nom] = this.randChoice([['m', 'mètres', -9, 3], ['g', 'grammes', -9, 3], ['W', 'watts', -3, 9], ['s', 'secondes', -9, -3], ['Hz', 'hertz', 3, 9], ['o', 'octets', 3, 9]].filter((x) => p.e >= x[2] && p.e <= x[3]));
           const a = this.randInt(2, 9); const sym = p.name.match(/\((.+)\)/)[1];
           const tx = e => `$${a} \\times 10^{${e}}$ ${u}`;
           const good = tx(p.e);
@@ -19685,7 +19752,7 @@
           chapterId: 'N3',
           tier: 2,
           title: "Quotient de puissances de 10 avec exposants relatifs",
-          statement: `Écrire sous la forme $10^k$ :\n$$B = \\frac{10^{${n}}}{10^{${m}}}$$`,
+          statement: `Écrire sous la forme $10^k$ :\n$$B = \\dfrac{10^{${n}}}{10^{${m}}}$$`,
           type: 'exact',
           answer: `10^${diff}`,
           placeholder: "Ex: 10^3",
@@ -19702,7 +19769,7 @@
           chapterId: 'N3',
           tier: 2,
           title: "Produit et quotient combinés de puissances de 10",
-          statement: `Écrire sous la forme d'une seule puissance de 10 : $10^n$ :\n$$E = \\frac{10^{${a}} \\times 10^{${b}}}{10^{${c}}}$$`,
+          statement: `Écrire sous la forme d'une seule puissance de 10 : $10^n$ :\n$$E = \\dfrac{10^{${a}} \\times 10^{${b}}}{10^{${c}}}$$`,
           type: 'exact',
           answer: `10^${ansExp}`,
           hint1: "Compte les facteurs $10$ : un exposant négatif place les facteurs de l'autre côté de la fraction ($10^{-3} = \\dfrac{1}{10^{3}}$). Simplifie ensuite les facteurs communs au numérateur et au dénominateur.",
@@ -19710,14 +19777,14 @@
         };
       } else if (subType === 'pow_pow_quot') {
         const a = this.randInt(2, 4);
-        const b = this.randInt(2, 3);
+        const b = this.randInt(2, 3, a === 2 ? [2] : []); // (2 ; 2) écarté : 2 + 2 = 2 × 2, ajouter les exposants tomberait juste
         const c = this.randInt(1, 5);
         const ansExp = a * b - c;
         return {
           chapterId: 'N3',
           tier: 2,
           title: "Puissance de puissance et quotient",
-          statement: `Écrire sous la forme $10^k$ :\n$$F = \\frac{(10^{${a}})^{${b}}}{10^{${c}}}$$`,
+          statement: `Écrire sous la forme $10^k$ :\n$$F = \\dfrac{(10^{${a}})^{${b}}}{10^{${c}}}$$`,
           type: 'exact',
           answer: `10^${ansExp}`,
           hint1: `$(10^{${a}})^{${b}}$ est le produit de ${b} puissances égales à $10^{${a}}$ : compte ses facteurs $10$, puis simplifie ceux du dénominateur.`,
@@ -19726,7 +19793,7 @@
       } else {
         const base = this.randChoice([2, 3, 5, 7]);
         const a = this.randInt(2, 6);
-        const b = this.randInt(2, 5);
+        const b = this.randInt(2, 5, a === 2 ? [2] : []); // (2 ; 2) écarté : 2 + 2 = 2 × 2, multiplier les exposants tomberait juste
         const sum = a + b;
         return {
           chapterId: 'N3',
@@ -19777,7 +19844,7 @@
     } else {
       // Palier 4 : DÉFI SECONDE / DIFFICULTÉ MAXIMALE (Puissances de puissances imbriquées et exposants négatifs)
       const p = this.randInt(2, 4);
-      const q = this.randInt(2, 3);
+      const q = this.randInt(2, 3, p === 2 ? [2] : []); // (2 ; 2) écarté : 2 + 2 = 2 × 2, ajouter les exposants tomberait juste
       const r = this.randInt(-6, -2);
       const s = this.randInt(-4, 3, [0]);
       // (10^p)^q * 10^r / 10^s = 10^(p*q + r - s)
@@ -19792,7 +19859,7 @@
         chapterId: 'N3',
         tier: 4,
         title: "Défi Seconde : Puissances imbriquées et exposants négatifs",
-        statement: `Simplifier sous la forme d'une seule puissance de 10 :\n$$D = \\frac{(10^{${p}})^{${q}} \\times 10^{${r}}}{10^{${s}}}$$`,
+        statement: `Simplifier sous la forme d'une seule puissance de 10 :\n$$D = \\dfrac{(10^{${p}})^{${q}} \\times 10^{${r}}}{10^{${s}}}$$`,
         type: 'exact',
         answer: `10^${finalExp}`,
         placeholder: "Ex: 10^5 ou 10^-3",
@@ -19980,12 +20047,12 @@
           ],
           correctIndex: 0,
           explanations: [
-            `Exact ! Un produit de facteurs est nul si au moins un des facteurs est nul.`,
+            `Exact ! Un produit est nul si et seulement si l'un au moins de ses facteurs est nul.`,
             `Attention aux signes : pour résoudre $x - ${u} = 0$, on ajoute $${u}$ aux deux membres.`,
-            `$x + ${v} = 0 \\implies x = -${v}$.`,
-            `Une équation produit nul a deux solutions.`
+            `Vérifie avec le second facteur : que vaut $x + ${v}$ quand on remplace $x$ par $${v}$ ? Il faut trouver $0$.`,
+            `Il y a un second facteur, $x + ${v}$ : il peut lui aussi être nul.`
           ],
-          hint1: "Résous séparément $x - a = 0$ et $x + b = 0$.",
+          hint1: `Résous séparément $x - ${u} = 0$ et $x + ${v} = 0$.`,
           solution: `$$x - ${u} = 0 \\implies x = ${u} \\quad \\text{ou} \\quad x + ${v} = 0 \\implies x = -${v}$$`
         };
       } else if (subType === 'prod_nul_coeff') {
@@ -20083,11 +20150,11 @@
         correctIndex: 0,
         explanations: [
           `Magistral ! On factorise d'abord par le facteur commun $(${a}x+${b})$, ce qui donne une équation produit-nul à deux solutions.`,
-          `Attention au signe : $${a}x + ${b} = 0 \\implies x = -\\frac{${b}}{${a}}$.`,
-          `Une équation de degré 2 factorisable admet deux solutions.`,
-          `$x = 0$ n'est pas solution ici.`
+          `Attention au signe : que vaut $${a}x + ${b}$ quand on remplace $x$ par $${this.formatFraction(b, a)}$ ? Il faut trouver $0$.`,
+          `Après la factorisation, il y a un second facteur : il peut lui aussi être nul.`,
+          `Remplace $x$ par $0$ dans l'équation de départ : les deux membres sont-ils égaux ?`
         ],
-        hint1: "Ne développe surtout pas ! Factorise par le facteur commun $(ax + b)$ pour te ramener à une équation produit nul.",
+        hint1: `Ne développe surtout pas ! Factorise par le facteur commun $(${a}x + ${b})$ pour te ramener à une équation produit nul.`,
         solution: `1. Factorisation par $(${a}x + ${b})$ :\n$$(${a}x + ${b})[(${c}x + ${d}) - (${e}x + ${f})] = 0$$\n$$(${a}x + ${b})[${this.formatPoly([c - e, d - f])}] = 0$$\n2. Résolution du produit nul :\n$$${a}x + ${b} = 0 \\implies x = ${sol1Str} \\quad \\text{ou} \\quad ${this.formatPoly([c - e, d - f])} = 0 \\implies x = ${sol2Str}$$`
       };
     }
@@ -20115,7 +20182,7 @@
           options: allOpts,
           answer: correct,
           correctIndex: allOpts.indexOf(correct),
-          hint1: "Un nombre premier n'a exactement que deux diviseurs distincts : 1 et lui-même (attention, 1 n'est pas premier).",
+          hint1: "Un nombre premier a exactement deux diviseurs : 1 et lui-même (attention, 1 n'est pas premier).",
           solution: `Le nombre **$${p}$** n'admet que deux diviseurs (1 et lui-même), c'est un nombre premier.\nLes autres ne le sont pas : $1$ n'a qu'un seul diviseur, ${shuffledComps.map(c => `$${c} = ${spf(c)} \\times ${c / spf(c)}$`).join(' et ')}.`
         };
       } else if (vtype === 'not_prime') {
@@ -20265,7 +20332,7 @@
         answer: `${sN}/${sD}`,
         placeholder: "Ex: 2/3",
         hint1: `Décompose ${num} et ${den} en facteurs premiers puis simplifie les facteurs communs (ou divise par leur plus grand diviseur commun, ${pgcd}).`,
-        solution: `Le plus grand diviseur commun de $${num}$ et $${den}$ est $${pgcd}$.\n$$F = \\frac{${num} \\div ${pgcd}}{${den} \\div ${pgcd}} = \\frac{${sN}}{${sD}}$$`
+        solution: `$${num} = ${this._h3a_factTex(num)}$ et $${den} = ${this._h3a_factTex(den)}$.\nLe produit des facteurs premiers communs est $${this._h3a_factTex(pgcd)} = ${pgcd}$ : c'est le plus grand diviseur commun.\n$$F = \\frac{${num} \\div ${pgcd}}{${den} \\div ${pgcd}} = \\frac{${sN}}{${sD}}$$`
       };
     } else {
       const vtype = this.randChoice(['pavage', 'fleuriste']);
@@ -20282,7 +20349,7 @@
           chapterId: 'N5',
           tier: 4,
           title: "Défi Seconde : Pavage d'un rectangle par des dalles maximales",
-          statement: `Une pièce rectangulaire de dimensions $L = ${Math.max(L, l)}\\text{ cm}$ et $l = ${Math.min(L, l)}\\text{ cm}$ doit être pavée entièrement avec des dalles carrées identiques les plus grandes possibles, sans découpe.\nLe côté maximal d'une dalle est le plus grand diviseur commun de $${Math.max(L, l)}$ et $${Math.min(L, l)}$, soit $${g}\\text{ cm}$.\n**Question : Combien de dalles faudra-t-il au total pour couvrir toute la pièce ?**`,
+          statement: `Un panneau rectangulaire de dimensions $L = ${Math.max(L, l)}\\text{ cm}$ et $l = ${Math.min(L, l)}\\text{ cm}$ doit être recouvert entièrement de dalles carrées identiques, les plus grandes possibles, sans découpe.\nLe côté maximal d'une dalle est le plus grand diviseur commun de $${Math.max(L, l)}$ et $${Math.min(L, l)}$, soit $${g}\\text{ cm}$.\n**Combien de dalles faudra-t-il au total pour couvrir tout le panneau ?**`,
           type: 'exact',
           answer: String(tilesCount),
           hint1: `En longueur, on place $\\frac{${Math.max(L, l)}}{${g}} = ${Math.max(a, b)}$ dalles. En largeur, on place $\\frac{${Math.min(L, l)}}{${g}} = ${Math.min(a, b)}$ dalles. Multiplie les deux.`,
@@ -20320,7 +20387,7 @@
         const b = this.randInt(1, 9);
         const sign = this.randChoice(['+', '-']);
         const bVal = sign === '+' ? b : -b;
-        const x = this.randInt(1, 6);
+        const x = this.randInt(1, 6, [a === 2 ? 2 : 0, -bVal / (a - 1)]); // ni 2 + 2 pour 2 × 2, ni un nombre égal à son image
         const img = a * x + bVal;
 
         return {
@@ -20350,7 +20417,7 @@
       } else {
         const a = this.randInt(2, 5);
         const b = this.randInt(3, 9);
-        const x = -this.randInt(1, 4);
+        const x = -this.randInt(1, 4, [b / (a - 1)]); // jamais un nombre égal à son image
         const img = a * x + b;
         return {
           chapterId: 'Org1',
@@ -20370,7 +20437,7 @@
         const b = this.randInt(1, 9);
         const sign = this.randChoice(['+', '-']);
         const bVal = sign === '+' ? b : -b;
-        const x = this.randInt(-4, 5);
+        const x = this.randInt(-4, 5, [-bVal / (a - 1)]); // jamais un nombre égal à son image
         const y = a * x + bVal;
 
         return {
@@ -20394,7 +20461,7 @@
           statement: `Soit la fonction $f$ définie par $f(x) = ${a}x - ${b}$.\n**Quel est l'antécédent de $0$ par la fonction $f$ ?**`,
           type: 'exact',
           answer: String(x),
-          hint1: `Résous l'équation $f(x) = 0 \\iff ${a}x - ${b} = 0$.`,
+          hint1: `Un antécédent de $0$ est un nombre dont l'image est $0$ : résous l'équation $${a}x - ${b} = 0$.`,
           solution: `$$${a}x - ${b} = 0 \\iff ${a}x = ${b} \\iff x = \\frac{${b}}{${a}} = ${x}$$`
         };
       }
@@ -20403,7 +20470,7 @@
       if (vtype === 'point_courbe') {
         const a = this.randChoice([2, 3, 4, 5, -2, -3]);
         const b = this.randInt(-9, 9, [0]);
-        const x0 = this.randInt(-4, 4, [0]);
+        const x0 = this.randInt(-4, 4, [0, 1, 2]); // 2² = 2 × 2 et 1² = 1 : l'élève qui se trompe sur le carré tomberait juste
         const t0 = a * x0 * x0 + b;
         const bTxt = `${b > 0 ? '+' : '-'} ${Math.abs(b)}`;
         return {
@@ -20419,7 +20486,7 @@
       } else {
         const a = this.randInt(2, 5);
         const b = this.randInt(-8, 8, [0]);
-        const x1 = this.randInt(1, 5);
+        const x1 = this.randInt(1, 5, [a === 2 ? 2 : 0, -b / (a - 1)]); // ni 2 + 2 pour 2 × 2, ni un nombre égal à son image
         const y1 = a * x1 + b;
         return {
           chapterId: 'Org1',
@@ -20436,7 +20503,7 @@
       const xInt = this.randInt(-4, 5, [0]);
       const a1 = this.randInt(2, 5);
       const a2 = this.randInt(-4, -1);
-      const b1 = this.randInt(-5, 5);
+      const b1 = this.randInt(-5, 5, [xInt - a1 * xInt]); // jamais une abscisse égale à l'ordonnée
       const yInt = a1 * xInt + b1;
       const b2 = yInt - a2 * xInt;
 
@@ -20448,7 +20515,7 @@
         type: 'exact',
         answer: String(xInt),
         hint1: `Au point d'intersection, les deux fonctions ont la même valeur : $f(x) = g(x)$.\nRésous l'équation : $${this.formatPoly([a1, b1])} = ${this.formatPoly([a2, b2])}$.`,
-        solution: `Au point d'intersection $K$, $f(x) = g(x)$ :\n$$${this.formatPoly([a1, b1])} = ${this.formatPoly([a2, b2])}$$\n$$${a1}x - (${a2}x) = ${b1 === 0 ? b2 : `${b2} - (${b1})`}$$\n$$${a1 - a2}x = ${b2 - b1}$$${a1 - a2 === 1 ? '' : `\n$$x = \\frac{${b2 - b1}}{${a1 - a2}} = ${xInt}$$`}\n*(L'ordonnée vaut alors $y = f(${xInt}) = ${yInt}$, donc $K(${xInt} ; ${yInt})$)*`
+        solution: `Au point d'intersection $K$, $f(x) = g(x)$ :\n$$${this.formatPoly([a1, b1])} = ${this.formatPoly([a2, b2])}$$\n$$${a1}x - (${a2 === -1 ? '-' : a2}x) = ${b1 === 0 ? b2 : `${b2} - ${this._h3a_p(b1)}`}$$\n$$${a1 - a2}x = ${b2 - b1}$$${a1 - a2 === 1 ? '' : `\n$$x = \\frac{${b2 - b1}}{${a1 - a2}} = ${xInt}$$`}\n*(L'ordonnée vaut alors $y = f(${xInt}) = ${yInt}$, donc $K(${xInt} ; ${yInt})$)*`
       };
     }
   },
@@ -20459,11 +20526,9 @@
     if (t === 1) {
       const vtype = this.randChoice(['moyenne', 'etendue']);
       if (vtype === 'moyenne') {
-        const target = this.randInt(11, 16);
-        const d1 = this.randInt(-3, 3);
-        const d2 = this.randInt(-3, 3);
-        const d3 = this.randInt(-3, 3);
-        const d4 = -(d1 + d2 + d3);
+        const target = this.randInt(9, 16);
+        let d1, d2, d3, d4, e; // notes de 1 à 20 ; ni la médiane, ni le milieu des extrêmes ne donnent la moyenne
+        do { [d1, d2, d3] = [0, 0, 0].map(() => this.randInt(-4, 4)); d4 = -(d1 + d2 + d3); e = [d1, d2, d3, d4].sort((a, b) => a - b); } while (target + e[3] > 20 || target + e[0] < 1 || e[0] + e[3] === 0);
         const v1 = target + d1;
         const v2 = target + d2;
         const v3 = target + d3;
@@ -20487,14 +20552,14 @@
         const mid1 = this.randInt(minVal + 1, maxVal - 1);
         const mid2 = this.randInt(minVal + 1, maxVal - 1);
         const mid3 = this.randInt(minVal + 1, maxVal - 1);
-        const vals = this.shuffle([minVal, mid1, mid2, mid3, maxVal]);
+        let vals; do { vals = this.shuffle([minVal, mid1, mid2, mid3, maxVal]); } while (Math.abs(vals[4] - vals[0]) === maxVal - minVal); // la dernière moins la première ne donne pas l'étendue
         const etendue = maxVal - minVal;
         return {
           chapterId: 'Org2',
           tier: 1,
           title: "Étendue d'une série statistique",
           h2: `La plus petite température relevée est $${minVal}^\\circ\\text{C}$. Repère la plus grande, puis calcule leur différence.`,
-          statement: `Voici les températures relevées au cours d'une semaine : $${vals.join('^\\circ\\text{C}~;~')}^\\circ\\text{C}$.\n**Quelle est l'étendue de cette série statistique ?**`,
+          statement: `Voici les températures relevées pendant cinq jours : $${vals.join('^\\circ\\text{C}~;~')}^\\circ\\text{C}$.\n**Quelle est l'étendue de cette série statistique ?**`,
           type: 'exact',
           answer: String(etendue),
           hint1: "L'étendue est la différence entre la plus grande valeur et la plus petite valeur de la série.",
@@ -20512,7 +20577,8 @@
       ]);
       const p = x => (x < 0 ? `(${x})` : x);
       const sorted = Array.from({ length: N }, () => this.randInt(lo, hi)).sort((a, b) => a - b);
-      const rang = this.randInt(0, 1) === 1; const shown = rang ? sorted : this.shuffle([...sorted]);
+      const rang = this.randInt(0, 1) === 1, centre = l => l[Math.floor((N - 1) / 2)] + l[Math.floor(N / 2)];
+      let shown = sorted; if (!rang) for (let k = 0; k < 30 && centre(shown) === centre(sorted); k++) shown = this.shuffle([...sorted]); // il faut vraiment ranger
       const odd = N % 2 === 1; const m = Math.floor(N / 2);
       const med = odd ? sorted[m] : (sorted[m - 1] + sorted[m]) / 2;
       const ord = rang ? '' : `Étape 1 : on range les valeurs dans l'ordre croissant :\n$$${sorted.join(' \\le ')}$$\n`;
@@ -20537,7 +20603,7 @@
         n3 = this.randInt(6, 20);
         totalCoeff = c1 + c2 + c3;
         actualSum = n1 * c1 + n2 * c2 + n3 * c3;
-      } while ((actualSum * 10) % totalCoeff !== 0 || actualSum === totalCoeff * totalCoeff || actualSum === n1 * c1 * totalCoeff); // moyenne ≠ somme des coefficients et ≠ premier produit (cités dans l'indice 2)
+      } while ((actualSum * 10) % totalCoeff !== 0 || actualSum === totalCoeff * totalCoeff || 3 * actualSum === (n1 + n2 + n3) * totalCoeff || actualSum === n1 * c1 * totalCoeff); // moyenne ≠ moyenne sans coefficients, ≠ somme des coefficients et ≠ premier produit (cités dans l'indice 2)
       const moy = this.roundNum(actualSum / totalCoeff);
       const moyTex = this.formatDecimal(moy);
 
@@ -20566,7 +20632,7 @@
         totalCoeff = c1 + c2 + c3 + cx;
         currentPoints = n1 * c1 + n2 * c2 + n3 * c3;
         targetPoints = currentPoints + xVal * cx;
-      } while ((targetPoints * 10) % totalCoeff !== 0);
+      } while ((targetPoints * 10) % totalCoeff !== 0 || targetPoints === xVal * totalCoeff || 4 * targetPoints === (n1 + n2 + n3 + xVal) * totalCoeff); // note ≠ moyenne visée ; sans les coefficients, on ne tombe pas juste
       const target = this.roundNum(targetPoints / totalCoeff);
       const targetTex = this.formatDecimal(target);
 
@@ -20790,7 +20856,7 @@
             answer: sD === 1 ? String(sN) : `${sN}/${sD}`,
             placeholder: "Ex: 1/2",
             hint1: `Le nombre d'issues favorables est $${count}$ (les nombres de 1 à $${target}$). Total d'issues : 6. Forme la fraction $${count}/6$ et simplifie.`,
-            solution: `$$P = \\frac{\\text{Issues favorables}}{\\text{Total issues}} = \\frac{${count}}{6} = ${this.formatFraction(count, 6)}$$`
+            solution: `${count > 1 ? `Les faces de $1$ à $${target}$ conviennent : $${count}$ issues favorables` : 'Une seule face convient, le $1$ : une issue favorable'} sur $6$ au total.\n$$P = \\frac{${count}}{6} = ${this.formatFraction(count, 6)}$$`
           };
         } else if (mode === 'geq') {
           const target = this.randInt(2, 6);
@@ -20805,7 +20871,7 @@
             answer: sD === 1 ? String(sN) : `${sN}/${sD}`,
             placeholder: "Ex: 1/2",
             hint1: `Les issues favorables sont les nombres de $${target}$ à 6, soit $${count}$ issue(s). Total : 6.`,
-            solution: `$$P = \\frac{${count}}{6} = ${this.formatFraction(count, 6)}$$`
+            solution: `${count > 1 ? `Les faces de $${target}$ à $6$ conviennent, y compris le $${target}$ : $${count}$ issues favorables` : 'Une seule face convient, le $6$ : une issue favorable'} sur $6$ au total.\n$$P = \\frac{${count}}{6} = ${this.formatFraction(count, 6)}$$`
           };
         } else {
           const target = this.randInt(1, 5);
@@ -20820,38 +20886,33 @@
             answer: sD === 1 ? String(sN) : `${sN}/${sD}`,
             placeholder: "Ex: 1/3",
             hint1: `Les issues strictement supérieures à $${target}$ sont au nombre de $${count}$ sur 6.`,
-            solution: `$$P = \\frac{${count}}{6} = ${this.formatFraction(count, 6)}$$`
+            solution: `${count > 1 ? `Les faces de $${target + 1}$ à $6$ conviennent, mais pas le $${target}$ : $${count}$ issues favorables` : 'Une seule face convient, le $6$ : une issue favorable'} sur $6$ au total.\n$$P = \\frac{${count}}{6} = ${this.formatFraction(count, 6)}$$`
           };
         }
       } else if (subType === 'die_condition') {
-        const condType = this.randChoice(['pair', 'impair', 'multiple3', 'premier']);
-        let count = 3;
-        let condText = "un nombre pair";
-        let issuesList = "2, 4, 6";
-        if (condType === 'impair') {
-          count = 3;
-          condText = "un nombre impair";
-          issuesList = "1, 3, 5";
-        } else if (condType === 'multiple3') {
-          count = 2;
-          condText = "un multiple de 3";
-          issuesList = "3, 6";
-        } else if (condType === 'premier') {
-          count = 3;
-          condText = "un nombre premier";
-          issuesList = "2, 3, 5";
-        }
+        // [événement, faces qui conviennent] : toutes les réponses de 1/6 à 5/6
+        const autre = this.randInt(1, 6);
+        const [condText, issuesList] = this.randChoice([
+          ['un nombre pair', '2, 4, 6'], ['un nombre impair', '1, 3, 5'], ['un nombre premier', '2, 3, 5'],
+          ['un multiple de 3', '3, 6'], ['un diviseur de 5', '1, 5'],
+          ['un multiple de 4', '4'], ['un multiple de 5', '5'],
+          ['un diviseur de 6', '1, 2, 3, 6'], ["un nombre qui n'est pas un multiple de 3", '1, 2, 4, 5'],
+          ["un nombre qui n'est pas un multiple de 5", '1, 2, 3, 4, 6'], [`un nombre différent de ${autre}`, [1, 2, 3, 4, 5, 6].filter(i => i !== autre).join(', ')]
+        ]);
+        const count = issuesList.split(', ').length;
         const [sN, sD] = this.simplifyFraction(count, 6);
         return {
           chapterId: 'Org4',
           tier: 1,
           title: "Probabilité d'un événement au dé à 6 faces",
-          statement: `On lance un dé équilibré standard à 6 faces numérotées de 1 à 6.\n**Quelle est la probabilité d'obtenir ${condText} ?**\n*(Fraction irréductible)*`,
+          statement: `On lance un dé équilibré à 6 faces numérotées de 1 à 6.\n**Quelle est la probabilité d'obtenir ${condText} ?**\n*(Fraction irréductible)*`,
           type: 'exact',
-          answer: sD === 1 ? String(sN) : `${sN}/${sD}`,
+          answer: `${sN}/${sD}`,
           placeholder: "Ex: 1/2",
-          hint1: `Identifie les faces qui conviennent : ${issuesList}. Il y en a $${count}$ sur 6 faces.`,
-          solution: `Les issues favorables sont $\\{${issuesList.replace(/, /g, '~;~')}\\}$${condType === 'premier' ? " (1 n'est pas premier)" : ''}, soit $${count}$ issues sur 6 au total :\n$$P = \\frac{${count}}{6} = ${this.formatFraction(count, 6)}$$`
+          hint1: 'Fais la liste des faces qui conviennent. Puis compare leur nombre au nombre total de faces.',
+          solution: count === 1
+            ? `Une seule issue est favorable : $${issuesList}$. Le dé a $6$ faces, qui ont toutes la même chance :\n$$P = \\frac{1}{6}$$`
+            : `Les issues favorables sont $\\{${issuesList.replace(/, /g, '~;~')}\\}$${condText === 'un nombre premier' ? " (1 n'est pas premier)" : ''}, soit $${count}$ issues sur 6 au total :\n$$P = \\frac{${count}}{6} = ${this.formatFraction(count, 6)}$$`
         };
       } else {
         const colors = [
@@ -20942,7 +21003,7 @@
           chapterId: 'Org4',
           tier: 3,
           title: "Deux tirages avec remise : deux couleurs différentes",
-          statement: `Un sac contient $${r}$ billes rouges et $${v}$ billes vertes (soit $${tot}$ billes au total).\nOn tire une bille avec remise, puis une seconde.\n\n**Quelle est la probabilité d'obtenir deux billes de couleurs différentes (une rouge et une verte, peu importe l'ordre) ?**\n*(Fraction irréductible)*`,
+          statement: `Un sac contient $${r}$ billes rouges et $${v}$ billes vertes (soit $${tot}$ billes au total).\nOn tire une bille, on note sa couleur, on la **remet** dans le sac, puis on tire une seconde bille.\n\n**Quelle est la probabilité d'obtenir deux billes de couleurs différentes (une rouge et une verte, peu importe l'ordre) ?**\n*(Fraction irréductible)*`,
           type: 'exact',
           answer: `${sN}/${sD}`,
           placeholder: "Ex: 12/25",
@@ -21052,7 +21113,7 @@
         statement: `On considère le script suivant :\n${scratchHtml}\n**Quelle sera la valeur finale de la variable $X$ à la fin du script ?**`,
         type: 'exact',
         answer: String(total),
-        hint1: `La variable $X$ part de 0 et on lui ajoute $${step}$ un nombre de $${n}$ fois : $X = ${n} \\times ${step}$.`,
+        hint1: `La variable $X$ part de $0$. À chaque passage dans la boucle, elle augmente de $${step}$. Combien y a-t-il de passages ?`,
         h2: `Après le 1er passage, $X = ${step}$ ; après le 2e, $X = ${2 * step}$. Le bloc est exécuté ${n} fois au total.`,
         solution: `$$X = ${n} \\times ${step} = ${total}$$`
       };
@@ -21080,7 +21141,7 @@
           answer: String(res),
           hint1: `Calcule d'abord l'opération $(x - ${a})$ avec $x = ${x}$, puis multiplie le résultat par $${b}$.`,
           h2: `Après le premier bloc de calcul, $x$ vaut $${x} - ${a} = ${x - a}$. Applique maintenant le bloc suivant, en faisant attention à la règle des signes.`,
-          solution: `$$(${x} - ${a}) \\times ${b} = (${x - a}) \\times ${b} = ${res}$$`
+          solution: `$$(${x} - ${a}) \\times ${b} = ${x - a < 0 ? `(${x - a})` : x - a} \\times ${b} = ${res}$$`
         };
       }
       // Palier 2 : Guidé (Instruction conditionnelle Si / Alors / Sinon)
@@ -21128,8 +21189,7 @@
         };
       }
       // Palier 3 : Brevet (Accumulateur multiplicatif ou additif)
-      const mult = this.randChoice([2, 3]);
-      const iters = this.randChoice([3, 4]);
+      const [mult, iters] = this.randChoice([[2, 3], [2, 4], [2, 5], [2, 6], [2, 7], [3, 3], [3, 4], [4, 3], [4, 4], [5, 3], [6, 3], [10, 3], [10, 4]]);
       let val = 1;
       for (let i = 0; i < iters; i++) {
         val = val * mult;
@@ -21142,7 +21202,7 @@
         statement: `On exécute le script suivant :\n${this.renderScratch(['quand drapeau vert pressé', 'mettre [x] à 1', `répéter ${iters} fois`, `    mettre [x] à (x * ${mult})`, 'dire (x)'])}\n**Quel nombre le lutin dit-il à la fin ?**`,
         type: 'exact',
         answer: String(val),
-        hint1: `La boucle s'exécute $${iters}$ fois. À chaque passage, la variable $x$ est multipliée par $${mult}$. C'est le calcul de $${mult}^{${iters}}$.`,
+        hint1: `La boucle s'exécute $${iters}$ fois. À chaque passage, la variable $x$ est multipliée par $${mult}$. Écris ses valeurs l'une après l'autre, à partir de $1$.`,
         h2: `Après le 1er passage, $x = 1 \\times ${mult} = ${mult}$ ; après le 2e, $x = ${mult} \\times ${mult} = ${mult * mult}$. La boucle compte ${iters} passages.`,
         solution: `La variable $x$ est initialisée à 1, puis multipliée $${iters}$ fois par $${mult}$ :\n$$x = 1 \\times \\underbrace{${mult} \\times \\dots \\times ${mult}}_{${iters}\\text{ fois}} = ${mult}^{${iters}} = ${val}$$`
       };
@@ -21173,7 +21233,7 @@
       // Palier 4 : Défi Seconde (Boucle conditionnelle Tant que avec 2 variables)
       const startA = this.randInt(2, 5);
       const multA = 2;
-      const target = this.randChoice([50, 100, 120]);
+      const target = this.randChoice([20, 50, 100, 150, 300, 500]);
       let aCur = startA;
       let bCur = 0;
       while (!(aCur > target)) {
@@ -21649,13 +21709,14 @@
       s += this._h5_ln(c - m * u, c + k * u, c + m * u, c + k * u, { stroke: 'var(--border-color, #cbd5e1)', w: 0.7 });
     }
     s += this._h5_ln(c - m * u - 8, c, c + m * u + 10, c, { w: 1.8 }) + this._h5_ln(c, c + m * u + 8, c, c - m * u - 10, { w: 1.8 });
-    s += this._h5_tx(c - 8, c + 14, '0', { size: 11 }) + this._h5_tx(c + u, c + 14, '1', { size: 11 }) + this._h5_tx(c - 9, c - u + 4, '1', { size: 11 });
-    s += this._h5_tx(c + m * u + 16, c + 4, 'x', { size: 11 }) + this._h5_tx(c + 10, c - m * u - 12, 'y', { size: 11 });
+    s += this._h5_tx(c - 8, c + 15, '0', { size: 13 }) + this._h5_tx(c + u, c + 15, '1', { size: 13 }) + this._h5_tx(c - 9, c - u + 5, '1', { size: 13 });
+    s += this._h5_tx(c + m * u + 17, c + 4, 'x', { size: 13 }) + this._h5_tx(c + 11, c - m * u - 12, 'y', { size: 13 });
     for (const p of pts) {
       const X = c + p.x * u, Y = c - p.y * u;
       s += `<circle cx="${X}" cy="${Y}" r="3.5" fill="#dc2626"/>` + this._h5_tx(X + 9, Y - 7, p.name, { fill: '#dc2626', size: 13 });
     }
-    return this._h5_svg(W, W, s, 300);
+    const pas = (n, plus, moins) => (n ? `${String(Math.abs(n)).replace('.', ',')} vers ${n > 0 ? plus : moins}` : ''), lieu = (p) => [pas(p.x, 'la droite', 'la gauche'), pas(p.y, 'le haut', 'le bas')].filter(Boolean).join(' et ') || 'à l\'origine';
+    return this._h5_svg(W, W, s, 300).replace('<svg ', `<svg role="img" aria-label="Repère gradué de 1 en 1. Graduations comptées à partir de l'origine : ${pts.map((p) => `point ${p.name}, ${lieu(p)}`).join(' ; ')}." `);
   },
 
   /** Diagramme en barres : cats = [libellé], vals = [effectif], graduation tous les `g`, axe vertical partant de y0 (0 par défaut). */
@@ -21718,10 +21779,15 @@
     s += this._h5_tx(326, A[1] + 4, '(d)', { anchor: 'start', size: 11 }) + this._h5_tx(326, B[1] - (320 - B[0]) * tl + 4, "(d')", { anchor: 'start', size: 11 });
     const ext = 45;
     s += this._h5_ln(A[0] + ext * Math.cos(theta * r), A[1] - ext * Math.sin(theta * r), B[0] - ext * Math.cos(theta * r), B[1] + ext * Math.sin(theta * r), { w: 1.8, stroke: '#7c3aed' });
-    s += this._h5_tx(A[0] - 12, A[1] - 6, 'A', { size: 12 }) + this._h5_tx(B[0] + 14, B[1] + 16, 'B', { size: 12 });
+    const secteurs = (at) => { const base = at === 'A' ? 0 : tilt; return [base, theta, 180 + base, 180 + theta, 360 + base]; };
+    // Nom du point : dans le plus large des angles non marqués, sans toucher les droites
+    for (const [n, P, libre] of [['A', A, [2, 1, 3, 4]], ['B', B, [4, 3, 1, 2]]]) {
+      const d = secteurs(n), large = (q) => d[q] - d[q - 1], q = libre.filter((k) => !marks.some((m) => m.at === n && m.q === k)).sort((a, b) => large(b) - large(a))[0];
+      const mid = (d[q - 1] + d[q]) / 2, loin = 10.5 / Math.sin(large(q) * r / 2);
+      s += this._h5_tx(P[0] + loin * Math.cos(mid * r), P[1] - loin * Math.sin(mid * r) + 4, n, { size: 12 });
+    }
     for (const m of marks) {
-      const P = m.at === 'A' ? A : B, base = m.at === 'A' ? 0 : tilt;
-      const dirs = [base, theta, 180 + base, 180 + theta, 360 + base];
+      const P = m.at === 'A' ? A : B, dirs = secteurs(m.at);
       const a0 = dirs[m.q - 1], a1 = dirs[m.q], mid = (a0 + a1) / 2, rr = 16;
       const p0 = [P[0] + rr * Math.cos(a0 * r), P[1] - rr * Math.sin(a0 * r)], p1 = [P[0] + rr * Math.cos(a1 * r), P[1] - rr * Math.sin(a1 * r)];
       s += `<path d="M ${p0[0].toFixed(1)} ${p0[1].toFixed(1)} A ${rr} ${rr} 0 0 0 ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}" fill="none" stroke="#dc2626" stroke-width="1.6"/>`;
@@ -23966,6 +24032,24 @@
           `Une extrémité du segment ${seg}`,
           `Un point du segment ${seg} plus proche de ${tri.orig} que de ${tri.img}`
         ]);
+        if (this.randInt(0, 1)) {
+          // Sens inverse : on connaît le milieu, on cherche quel point est le symétrique de quel autre. Ni A, ni B, ni C, ni D : ce sont les lettres des boutons
+          const [r, s, m] = this.shuffle('EFGHIJKLMNPRSTUVZ'.split('')).slice(0, 3), dit = (x, y, z) => `Le point ${x} est le symétrique du point ${y} par rapport à ${z}`;
+          const juste = dit(s, r, m), choix = this.shuffle([juste, dit(m, r, s), dit(s, m, r), dit(r, m, s)]);
+          return {
+            chapterId: '5G2',
+            tier: 1,
+            title: "Définition de la symétrie centrale (5ème)",
+            statement: `Le point $${m}$ est le milieu du segment $[${r}${s}]$. **Quelle phrase est juste ?**`,
+            type: "mcq",
+            options: choix,
+            answer: juste,
+            correctIndex: choix.indexOf(juste),
+            hint1: "Un point et son image sont de part et d'autre du centre de la symétrie, à la même distance de lui.",
+            hint2: "Dans chaque phrase, le centre de la symétrie est le dernier point cité. Est-il au milieu des deux autres ?",
+            solution: `$${m}$ est le milieu de $[${r}${s}]$ : un demi-tour autour de $${m}$ amène $${r}$ sur $${s}$. Le point $${s}$ est donc le symétrique du point $${r}$ par rapport à $${m}$.\nDans les autres phrases, le centre serait $${r}$ ou $${s}$ : c'est une extrémité du segment, pas son milieu.`
+          };
+        }
         const v = this.randInt(0, 2);
         return {
           chapterId: '5G2',
@@ -23984,21 +24068,35 @@
           solution: `Par définition, le centre de symétrie $${tri.ctr}$ est le milieu du segment $${seg}$ qui relie le point à son image : $${tri.ctr}$ est sur $${seg}$ et $${tri.ctr}${tri.orig} = ${tri.ctr}${tri.img}$.\nAttention : un point de la médiatrice de $${seg}$ est à égale distance de $${tri.orig}$ et de $${tri.img}$, mais n'est pas forcément sur le segment ; c'est la symétrie **axiale** qui fait intervenir la médiatrice.`
         };
       } else if (subType === 'demi_tour') {
+        // La réponse change : l'angle d'une symétrie, ce qu'il reste à tourner, ou deux symétries de suite
         const [c, f, g, h] = this.shuffle('ABCDEFGHIJKLMNPRSTUVZ'.split('')).slice(0, 4);
-        const fig = this.randChoice([`du triangle $${f}${g}${h}$`, `du segment $[${f}${g}]$`, `du point $${f}$`, 'du drapeau dessiné sur la feuille']);
-        const opts = this.shuffle(["180°", "90°", "360°", this.randChoice(["45°", "270°"])]);
-        return {
-          chapterId: '5G2',
-          tier: 1,
-          title: "Angle du demi-tour en symétrie centrale",
-          statement: `On construit l'image ${fig} par la symétrie de centre $${c}$.\n**Cette symétrie fait tourner la figure autour de $${c}$ d'un angle de :**`,
-          type: "mcq",
-          options: opts,
-          answer: "180°",
-          correctIndex: opts.indexOf("180°"),
-          hint1: "Une symétrie centrale est un demi-tour : quelle fraction d'un tour complet est-ce ?",
-          solution: `La symétrie de centre $${c}$ est un **demi-tour** autour de $${c}$ : la figure tourne de **180°** (un quart de tour correspondrait à 90°, un tour complet à 360° et ramènerait la figure à sa place).`
-        };
+        const [fig, obtenu] = this.randChoice([[`du triangle $${f}${g}${h}$`, 'le triangle obtenu'], [`du segment $[${f}${g}]$`, 'le segment obtenu'], ['du drapeau dessiné sur la feuille', 'le drapeau obtenu']]);
+        const cas = this.randChoice(['une', 'une', 'reste', 'reste', 'reste', 'deux']), x = this.randChoice([20, 30, 40, 45, 50, 60, 70, 80, 100, 110, 120, 130, 135, 140, 150, 160]);
+        const q = {
+          une: {
+            statement: `On construit l'image ${fig} par la symétrie de centre $${c}$.\n**De quel angle la figure tourne-t-elle autour de $${c}$ ?**`,
+            options: ["180°", "90°", "360°", this.randChoice(["45°", "270°"])],
+            hint1: "Une symétrie centrale est un demi-tour : quelle fraction d'un tour complet est-ce ?",
+            hint2: "Un tour complet mesure $360^\\circ$ : combien de degrés mesure la moitié d'un tour ?",
+            solution: `La symétrie de centre $${c}$ est un **demi-tour** autour de $${c}$. Un tour complet mesure $360^\\circ$ : la figure tourne donc de $360^\\circ \\div 2 = 180^\\circ$.\n\nUn quart de tour mesure $90^\\circ$, et un tour complet ramène la figure à sa place de départ.`
+          },
+          reste: {
+            statement: `Avec un calque, on construit l'image ${fig} par la symétrie de centre $${c}$. On a déjà tourné le calque de $${x}^\\circ$ autour de $${c}$.\n**De quel angle faut-il encore le tourner, dans le même sens ?**`,
+            options: [`${180 - x}°`, `${360 - x}°`, `${x}°`, "180°"],
+            hint1: "Une symétrie centrale est un demi-tour : de combien de degrés faut-il tourner le calque en tout ?",
+            hint2: `Un demi-tour mesure $180^\\circ$, et on a déjà tourné le calque de $${x}^\\circ$ : que reste-t-il ?`,
+            solution: `La symétrie de centre $${c}$ est un **demi-tour** : il faut tourner le calque de $180^\\circ$ en tout.\n\nOn l'a déjà tourné de $${x}^\\circ$. Il reste $180^\\circ - ${x}^\\circ = ${180 - x}^\\circ$.`
+          },
+          deux: {
+            statement: `On construit l'image ${fig} par la symétrie de centre $${c}$. On recommence avec ${obtenu}, autour du même centre et dans le même sens.\n**De quel angle la figure a-t-elle tourné en tout ?**`,
+            options: ["360°", "180°", "90°", "270°"],
+            hint1: "Chaque symétrie centrale est un demi-tour. Combien de demi-tours a-t-on faits ?",
+            hint2: "Un demi-tour mesure $180^\\circ$. Ajoute les angles des deux demi-tours.",
+            solution: `Chaque symétrie est un **demi-tour**, de $180^\\circ$. En tout, la figure a tourné de $2 \\times 180^\\circ = 360^\\circ$.\n\nC'est un tour complet : elle est revenue exactement à sa place de départ.`
+          }
+        }[cas];
+        const answer = q.options[0], options = this.shuffle(q.options.slice());
+        return Object.assign(q, { chapterId: '5G2', tier: 1, title: "Angle du demi-tour en symétrie centrale", type: "mcq", options, answer, correctIndex: options.indexOf(answer) });
       } else {
         const L = this.randInt(5, 12);
         return {
@@ -24029,9 +24127,8 @@
           solution: `La symétrie centrale conserve les longueurs, donc $A'B' = AB = ${L}\\text{ cm}$.`
         };
       } else if (subType === 'triangle_perim') {
-        const a = this.randInt(3, 7);
-        const b = this.randInt(4, 8);
-        const c = this.randInt(5, 9);
+        let a, b, c; // trois longueurs qui forment vraiment un triangle
+        do { a = this.randInt(3, 7); b = this.randInt(4, 8); c = this.randInt(5, 9); } while (a + b <= c || a + c <= b);
         const perim = a + b + c;
         return {
           chapterId: '5G2',
@@ -24094,16 +24191,33 @@
         };
       }
     } else {
-      const aire = this.randInt(15, 45);
+      // Deux triangles symétriques qui se recouvrent : aires égales, partie commune comptée une seule fois. Figure à l'échelle : la partie commune est un parallélogramme de centre O.
+      const S = this.randInt(24, 60), inverse = this.randInt(0, 1), m = this.randChoice([1, -1]);
+      let c; do { c = this.randInt(Math.ceil(S / 4), Math.floor(2 * S / 5)); } while (3 * c === S);
+      const tout = 2 * S - c, k = Math.sqrt(c / S / 2), [B, C] = this.randChoice([[[-178, 52], [-118, -84]], [[-184, -34], [-132, 88]], [[-150, 92], [-180, -26]]]).map(([x, y]) => [m * x, y]);
+      const bleu = [[0, 0], B, C], D = [k * (B[0] + C[0]), k * (B[1] + C[1])], rouge = bleu.map(([x, y]) => [D[0] - x, D[1] - y]), violet = [[0, 0], [k * B[0], k * B[1]], D, [k * C[0], k * C[1]]];
+      const pts = bleu.concat(rouge), bord = (i, f) => f(...pts.map((P) => P[i])), x0 = bord(0, Math.min) - 6, y0 = bord(1, Math.min) - 6, w = Math.ceil(bord(0, Math.max) - x0 + 6), h = Math.ceil(bord(1, Math.max) - y0 + 6);
+      const forme = (L, nom, clair, f) => `<polygon points="${L.map(([x, y]) => `${(x - x0).toFixed(1)},${(y - y0).toFixed(1)}`).join(' ')}" fill="var(--fig-${nom}, ${clair})" fill-opacity="${f}" stroke="var(--fig-${nom}, ${clair})" stroke-width="2" stroke-linejoin="round"/>`;
+      const ox = D[0] / 2 - x0, oy = D[1] / 2 - y0;
+      const fig = this._h5_svg(w, h, forme(bleu, 'bleu', '#2563eb', 0.2) + forme(rouge, 'rouge', '#dc2626', 0.2) + forme(violet, 'violet', '#7c3aed', 0.45) + `<circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="3.6" fill="var(--text-main, #0f172a)"/>` + this._h5_tx(ox, oy - 8, 'O', { size: 14, weight: 700 }), w)
+        .replace('<svg ', '<svg role="img" aria-label="Un triangle bleu et un triangle rouge, symétriques par rapport au point O. Ils se recouvrent en partie : la partie commune, au milieu, est coloriée en violet." ');
+      const debut = `Le triangle rouge est le symétrique du triangle bleu par rapport au point $O$. Leur partie commune est en violet.\n${fig}`;
       return {
         chapterId: '5G2',
         tier: 4,
         title: "Défi : Conservation de l'aire (5ème)",
-        statement: `Un polygone a une aire de $${aire}\\text{ cm}^2$. Quelle est l'aire de son symétrique par rapport à un point $O$ en $\\text{cm}^2$ ?`,
+        statement: inverse
+          ? `${debut}Toute la surface coloriée a une aire de $${tout}$ cm². La partie violette a une aire de $${c}$ cm².\n\n**Quelle est l'aire du triangle bleu, partie violette comprise, en cm² ?**`
+          : `${debut}Le triangle bleu, partie violette comprise, a une aire de $${S}$ cm². La partie violette a une aire de $${c}$ cm².\n\n**Quelle est l'aire de toute la surface coloriée, en cm² ?**`,
         type: "exact",
-        answer: String(aire),
-        hint1: "La symétrie centrale conserve les aires (les figures sont superposables).",
-        solution: `La symétrie centrale conserve les aires : l'aire de la figure image est de $${aire}\\text{ cm}^2$.`
+        answer: String(inverse ? S : tout),
+        hint1: "La figure image est superposable à la figure de départ : que peut-on dire de leurs aires ?",
+        hint2: inverse
+          ? `Imagine que tu additionnes les aires des deux triangles : la partie violette est comptée deux fois. Tu trouves donc $${tout} + ${c}$.`
+          : `Les deux triangles ont la même aire. Mais si tu calcules $${S} + ${S}$, combien de fois comptes-tu la partie violette ?`,
+        solution: inverse
+          ? `Si on additionne les aires des deux triangles, on compte la partie violette deux fois : on trouve $${tout} + ${c} = ${2 * S}$ cm².\n\nUne symétrie centrale conserve les aires : les deux triangles ont la même aire. L'aire du triangle bleu est donc $${2 * S} \\div 2 = ${S}$ cm².`
+          : `Une symétrie centrale conserve les aires : le triangle rouge a aussi une aire de $${S}$ cm².\n\nOn additionne : $${S} + ${S} = ${2 * S}$ cm². La partie violette est dans les deux triangles : on l'a comptée deux fois, on la retire une fois.\n\nLa surface coloriée a une aire de $${2 * S} - ${c} = ${tout}$ cm².`
       };
     }
   },
@@ -25140,7 +25254,7 @@
           type: "exact",
           answer: String(pct),
           hint1: `Calcule $\\frac{${eff}}{${total}} \\times 100$.`,
-          solution: `$$\\text{Fréquence} = \\frac{${eff}}{${total}} \\times 100 = ${pct}\\%$$`
+          solution: `$$\\frac{${eff}}{${total}} \\times 100 = ${pct}$$\n$${pct}\\,\\%$ des élèves portent des lunettes.`
         };
       } else {
         const p1 = this.randChoice([25, 30, 40]);
@@ -25150,7 +25264,7 @@
           chapterId: '5D1',
           tier: 3,
           title: "Pourcentage complémentaire d'une série",
-          statement: `Dans une enquête, les personnes interrogées ont voté pour trois options :\n- Option A : $${p1}\\%$\n- Option B : $${p2}\\%$\n- Option C : le reste\n\n**Quel est le pourcentage de personnes ayant choisi l'option C ?** (Saisir uniquement le nombre, par exemple ${p3})`,
+          statement: `Dans une enquête, les personnes interrogées ont voté pour trois options :\n- Option A : $${p1}\\%$\n- Option B : $${p2}\\%$\n- Option C : le reste\n\n**Quel est le pourcentage de personnes ayant choisi l'option C ?** (Saisir uniquement le nombre, par exemple 12)`,
           type: "exact",
           answer: String(p3),
           hint1: `La somme de tous les pourcentages d'une population vaut toujours $100\\%$. Soustrais $${p1}$ et $${p2}$ à 100.`,
@@ -25610,7 +25724,7 @@
           answer: String(item.pct),
           hint1: "Calcule la proportion (effectif concerné divisé par l'effectif total), puis exprime-la en pourcentage, c'est-à-dire sur 100.",
           hint2: `Ici, la proportion est $\\frac{${item.num}}{${item.total}}$ ; cherche une fraction égale de dénominateur $100$.`,
-          solution: `$$\\text{Pourcentage} = \\frac{${item.num}}{${item.total}} \\times 100 = ${item.pct}\\%$$`
+          solution: `$$\\frac{${item.num}}{${item.total}} \\times 100 = ${item.pct}$$\n$${item.pct}\\,\\%$ des adhérents pratiquent l'athlétisme.`
         };
       } else {
         const p = this.randChoice([10, 20, 50]);
@@ -27257,7 +27371,7 @@
     const EQ = "**Trouver une inconnue** : on utilise l'opération inverse. Si $x + b = c$, alors $x = c - b$ ; si $a \\times x = c$, alors $x = c \\div a$ ; puis on vérifie en remplaçant.";
     const EQ2 = "**Pour aller plus loin** : on peut ajouter (ou soustraire) un même nombre aux deux membres d'une égalité, et les multiplier (ou diviser) par un même nombre non nul.";
     const APL = '**Pour aller plus loin** (notion étudiée en 4e).';
-    const FAC = "**Factoriser** : on utilise $ka + kb = k(a + b)$ et $ka - kb = k(a - b)$ de droite à gauche, en repérant un facteur commun à tous les termes.";
+    const FAC = "**Factoriser** : on utilise $k(a + b) = ka + kb$ et $k(a - b) = ka - kb$ de droite à gauche, en repérant un facteur commun à tous les termes.";
     if (fam === 'plus_loin') fam = this.randChoice(['pense_nombre', 'ax_b_cx_d', 'plus_loin_axb']);
     if (fam === 'somme_ou_produit') {
       // Nature d'une expression : nom de la dernière opération effectuée (prolonge la méthode vue sur les expressions numériques).
@@ -28045,14 +28159,17 @@
     }
     if (fam === 'retrouver_centre') {
       let a, b, x, y; do { a = R(-4, 4); b = R(-4, 4); x = R(-6, 6); y = R(-6, 6); } while ((x === a && y === b) || Math.abs(2 * a - x) > 6 || Math.abs(2 * b - y) > 6);
+      // À mi-chemin, comme dans le cours : la moitié d'un écart positif. Diviser un nombre négatif n'est au programme qu'en 4e.
+      const x2 = 2 * a - x, y2 = 2 * b - y;
+      const moitie = (mot, u, m) => (u === m ? `${mot} est la même pour $M$ et pour $M'$ : $${u}$. C'est aussi celle de $I$.` : `de $M$ à $M'$, ${mot} ${m > u ? 'augmente' : 'diminue'} de $${2 * Math.abs(m - u)}$. À mi-chemin, elle ${m > u ? 'augmente' : 'diminue'} de $${Math.abs(m - u)}$ : $${u} ${m > u ? '+' : '-'} ${Math.abs(m - u)} = ${m}$.`);
       return this._h5_q({
         title: 'Retrouver le centre de symétrie',
-        statement: `Dans un repère, $M'(${2 * a - x} ; ${2 * b - y})$ est le symétrique de $M(${x} ; ${y})$ par rapport à un point $I$.\n**Quelles sont les coordonnées de $I$ ?** (sous la forme $(x;y)$)`,
+        statement: `Dans un repère, $M'(${x2} ; ${y2})$ est le symétrique de $M(${x} ; ${y})$ par rapport à un point $I$.\n**Quelles sont les coordonnées de $I$ ?** (sous la forme $(x;y)$)`,
         answer: `(${a};${b})`,
         hint1: "Le centre de symétrie est le milieu du segment $[MM']$ : cherche le point situé « à mi-chemin » horizontalement et verticalement.",
-        hint2: DEF + " L'abscisse du milieu est la moyenne des abscisses, l'ordonnée du milieu la moyenne des ordonnées.",
-        solution: `**Étape 1** : abscisse de $I$ : $\\frac{${x} + ${P(2 * a - x)}}{2} = \\frac{${2 * a}}{2} = ${a}$.\n**Étape 2** : ordonnée de $I$ : $\\frac{${y} + ${P(2 * b - y)}}{2} = \\frac{${2 * b}}{2} = ${b}$.\n**Conclusion** : $I(${a} ; ${b})$.`,
-        _v: { k: '5G2.mid', x, y, x2: 2 * a - x, y2: 2 * b - y }
+        hint2: x === a ? `De $M$ à $M'$, l'ordonnée passe de $${y}$ à $${y2}$. Quel nombre est à mi-chemin ?` : `De $M$ à $M'$, l'abscisse passe de $${x}$ à $${x2}$. Quel nombre est à mi-chemin ? Fais de même pour les ordonnées.`,
+        solution: `Le centre $I$ est le milieu de $[MM']$ : il est à mi-chemin entre $M$ et $M'$.\n**Étape 1** : ${moitie('l\'abscisse', x, a)}\n**Étape 2** : ${moitie('l\'ordonnée', y, b)}\n**Conclusion** : $I(${a} ; ${b})$.`,
+        _v: { k: '5G2.mid', x, y, x2, y2 }
       });
     }
     if (fam === 'angle_image') {
@@ -28220,7 +28337,7 @@
     const triFig = (al, ga, labA1, labC, labA2) => {
       const h = 130, r = Math.PI / 180, dB = h / Math.tan(al * r), dC = h / Math.tan(ga * r), xA = 30 + dB + (300 - dB - dC) / 2;
       const A = [xA, 40], B = [xA - dB, 170], C = [xA + dC, 170];
-      let s = this._h5_ln(10, 40, 340, 40, { w: 2 }) + this._h5_ln(10, 170, 340, 170, { w: 2 }) + this._h5_tx(345, 44, '(d)', { anchor: 'end', size: 11 }) + this._h5_tx(345, 165, "(d')", { anchor: 'end', size: 11 });
+      let s = this._h5_ln(10, 40, 340, 40, { w: 2 }) + this._h5_ln(10, 170, 340, 170, { w: 2 }) + this._h5_tx(345, 33, '(d)', { anchor: 'end', size: 11 }) + this._h5_tx(345, 163, "(d')", { anchor: 'end', size: 11 });
       s += `<polygon points="${A.join(',')} ${B.join(',')} ${C.join(',')}" fill="rgba(124,58,237,0.08)" stroke="#7c3aed" stroke-width="1.8"/>`;
       s += this._h5_tx(A[0], A[1] - 8, 'A') + this._h5_tx(B[0] - 4, B[1] + 18, 'B') + this._h5_tx(C[0] + 4, C[1] + 18, 'C');
       const dirAB = 180 + al, dirAC = 360 - ga;
@@ -28276,7 +28393,7 @@
     const TROIS = "**Trois longueurs ne suffisent pas toujours** : on trace la plus grande, puis deux arcs de cercle à ses extrémités. Si les deux petites longueurs mises bout à bout sont trop courtes, les arcs ne se coupent pas et le triangle est impossible ; si elles ont exactement la longueur de la plus grande, les trois points sont alignés.";
     const PERI = "**Périmètre d'un triangle** : c'est la somme des longueurs de ses trois côtés.";
     const DR = "**Droites remarquables** : la **médiatrice** d'un segment est la droite perpendiculaire à ce segment en son milieu ; la **hauteur** issue d'un sommet passe par ce sommet et est perpendiculaire au côté opposé ; la **médiane** issue d'un sommet passe par ce sommet et par le milieu du côté opposé.";
-    const AIR = "**Aire d'un triangle** : $\\mathcal{A} = \\dfrac{\\text{base} \\times \\text{hauteur relative à cette base}}{2}$.";
+    const AIR = "**Aire d'un triangle** : $\\mathcal{A} = \\dfrac{\\text{base} \\times \\text{hauteur}}{2}$, avec la hauteur relative à cette base.";
     return {
       // Palier 2 : les six définitions figées de l'ancien générateur sont remplacées par la famille droites_vocab
       old: [2, 0, 2, 1],
@@ -28372,7 +28489,7 @@
 
   _h5_gen5G4(t, fam) {
     const R = (a, b, ex) => this.randInt(a, b, ex), N = x => this._h5_n(x);
-    const AIR = "**Aire d'un triangle** : $\\mathcal{A} = \\dfrac{\\text{base} \\times \\text{hauteur relative à cette base}}{2}$.";
+    const AIR = "**Aire d'un triangle** : $\\mathcal{A} = \\dfrac{\\text{base} \\times \\text{hauteur}}{2}$, avec la hauteur relative à cette base.";
     const INEG = "**Inégalité triangulaire** : dans un triangle, la longueur de chaque côté est **strictement inférieure** à la somme des longueurs des deux autres côtés.";
     const DRT = "**Droites remarquables** : la **médiatrice** d'un segment est la droite perpendiculaire à ce segment en son milieu ; la **hauteur** issue d'un sommet passe par ce sommet et est perpendiculaire au côté opposé ; la **médiane** issue d'un sommet passe par ce sommet et par le milieu du côté opposé.";
     // Noms de points tirés au hasard (lettres distinctes, sans O réservé aux centres)
@@ -28774,7 +28891,7 @@
 
   _h5_cfg5G5() {
     const PARA = "**Parallélogramme** : ses côtés opposés sont parallèles et de même longueur, ses angles opposés ont la même mesure, deux angles consécutifs sont supplémentaires, et ses diagonales se coupent en leur milieu.";
-    const AIRE = "**Aire du parallélogramme** : $\\mathcal{A} = \\text{base} \\times \\text{hauteur relative à cette base}$.";
+    const AIRE = "**Aire du parallélogramme** : $\\mathcal{A} = \\text{base} \\times \\text{hauteur}$, avec la hauteur relative à cette base.";
     const QP = "**Quadrilatères particuliers** : un parallélogramme qui a un angle droit ou des diagonales de même longueur est un **rectangle** ; deux côtés consécutifs de même longueur ou des diagonales perpendiculaires, c'est un **losange** ; à la fois rectangle et losange, c'est un **carré**.";
     return {
       old: [3, 2, 1, 2],
@@ -28820,7 +28937,7 @@
   _h5_gen5G5(t, fam) {
     const R = (a, b, ex) => this.randInt(a, b, ex), N = x => this._h5_n(x);
     const PARA = "**Parallélogramme** : ses diagonales se coupent en leur **milieu** ; ses côtés opposés sont de même longueur ; ses angles opposés sont égaux et deux angles consécutifs sont supplémentaires.";
-    const AIRE = "**Aire du parallélogramme** : $\\mathcal{A} = \\text{base} \\times \\text{hauteur relative à cette base}$ (la hauteur est perpendiculaire à la base).";
+    const AIRE = "**Aire du parallélogramme** : $\\mathcal{A} = \\text{base} \\times \\text{hauteur}$ (la hauteur est perpendiculaire à la base).";
     const QP = "**Quadrilatères particuliers** : un parallélogramme qui a un angle droit ou des diagonales de même longueur est un **rectangle** ; deux côtés consécutifs de même longueur ou des diagonales perpendiculaires, c'est un **losange** ; à la fois rectangle et losange, c'est un **carré**.";
     if (fam === 'conv_aire') {
       // Palier 1 : unités voisines ; palier 2 : aussi deux rangs d'écart. n / 10 est la valeur dans la grande unité.
@@ -29136,7 +29253,7 @@
       const c = R(1, l - 2 > 1 ? l - 2 : 1) , res = L * l - c * c;
       const W = 200, H = 200 * l / L, cs = 200 * c / L, x0 = 70, y0 = 20;
       let s = `<rect x="${x0}" y="${y0}" width="${W}" height="${H.toFixed(1)}" fill="rgba(14,116,144,0.1)" stroke="#0e7490" stroke-width="1.8"/>`;
-      s += `<rect x="${(x0 + W / 2 - cs / 2).toFixed(1)}" y="${(y0 + H / 2 - cs / 2).toFixed(1)}" width="${cs.toFixed(1)}" height="${cs.toFixed(1)}" fill="var(--bg-main, #ffffff)" stroke="#c2410c" stroke-width="1.6"/>`;
+      s += `<rect x="${(x0 + W / 2 - cs / 2).toFixed(1)}" y="${(y0 + H / 2 - cs / 2).toFixed(1)}" width="${cs.toFixed(1)}" height="${cs.toFixed(1)}" fill="var(--bg-surface, #ffffff)" stroke="#c2410c" stroke-width="1.6"/>`;
       s += this._h5_tx(x0 + W / 2, y0 + H + 16, `${L} m`, { fill: '#0e7490' }) + this._h5_tx(x0 + W + 8, y0 + H / 2 + 4, `${l} m`, { anchor: 'start', fill: '#0e7490' }) + this._h5_tx(x0 + W / 2, y0 + H / 2 - cs / 2 - 6, `${c} m`, { fill: '#c2410c' });
       return this._h5_q({
         title: 'Aire d\'une figure composée (partie retirée)',
@@ -29215,9 +29332,9 @@
       const c = R(6, 16), d = 2 * R(1, Math.floor((c - 2) / 2)), r = d / 2, res = Math.round((c * c - Math.PI * r * r) * 10) / 10;
       const W = 150, x0 = 95, y0 = 15, rr = W * r / c;
       let s = `<rect x="${x0}" y="${y0}" width="${W}" height="${W}" fill="rgba(14,116,144,0.1)" stroke="#0e7490" stroke-width="1.8"/>`;
-      s += `<circle cx="${x0 + W / 2}" cy="${y0 + W / 2}" r="${rr.toFixed(1)}" fill="var(--bg-main, #ffffff)" stroke="#c2410c" stroke-width="1.6"/>`;
+      s += `<circle cx="${x0 + W / 2}" cy="${y0 + W / 2}" r="${rr.toFixed(1)}" fill="var(--bg-surface, #ffffff)" stroke="#c2410c" stroke-width="1.6"/>`;
       s += this._h5_ln(x0 + W / 2 - rr, y0 + W / 2, x0 + W / 2 + rr, y0 + W / 2, { stroke: '#c2410c', w: 1.2 });
-      s += this._h5_tx(x0 + W / 2, y0 + W / 2 - 6, `${d} cm`, { fill: '#c2410c', size: 11 }) + this._h5_tx(x0 + W / 2, y0 + W + 16, `${c} cm`, { fill: '#0e7490' });
+      s += this._h5_tx(x0 + W / 2, y0 + W / 2 - (rr < 24 ? rr : 0) - 6, `${d} cm`, { fill: '#c2410c', size: 11 }) + this._h5_tx(x0 + W / 2, y0 + W + 16, `${c} cm`, { fill: '#0e7490' });
       return this._h5_q({
         title: 'Aire d\'une figure composée (carré percé)',
         statement: `Une plaque carrée de $${c}$ cm de côté est percée en son centre d'un trou rond de $${d}$ cm de diamètre (figure qui n'est pas en vraie grandeur).\n**Quelle est l'aire de la plaque, en cm², arrondie au dixième ?**\n${this._h5_svg(340, y0 + W + 26, s)}`,

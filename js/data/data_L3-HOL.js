@@ -251,7 +251,7 @@ $$f(i) = \frac{2 + i}{3 - i} = \frac{(2 + i)(3 + i)}{10} = \frac{1}{2} + \frac{i
 
 **Bords.** Sur l'axe réel, on obtient $\displaystyle\int_0^R \frac{dx}{1 + x^6}$. Sur le bord oblique, $z = e^{i\pi/3}x$ et $z^6 = x^6$, parcouru de $R$ à $0$ : on obtient $-e^{i\pi/3}\displaystyle\int_0^R \frac{dx}{1 + x^6}$.
 
-**Arc.** Son intégrale est majorée par $\dfrac{\pi R}{3(R^6 - 1)}$, qui tend vers $0$.
+**Arc.** Sa longueur est $\dfrac{\pi R}{3}$, et $|1 + z^6| \ge R^6 - 1$ pour $R > 1$. L'intégrale y est donc majorée par $\dfrac{\pi R}{3(R^6 - 1)}$, qui tend vers $0$.
 
 **Conclusion.** À la limite, $(1 - e^{i\pi/3})I = -\dfrac{2i\pi}{6}e^{i\pi/6}$. On factorise par l'angle moitié : $1 - e^{i\pi/3} = -2i\sin\left(\dfrac{\pi}{6}\right)e^{i\pi/6} = -ie^{i\pi/6}$. Donc
 $$I = \frac{2i\pi}{6i} = \frac{\pi}{3}.$$`
@@ -601,11 +601,11 @@ En multipliant par $2i\pi$, on obtient la formule. L'hypothèse sur les degrés 
 4. On veut calculer $J = \displaystyle\int_{-\infty}^{+\infty} \frac{\sin x}{x(x^2 + 1)}\,dx$.
 a) Justifier la convergence de $J$.
 b) Soit $f(z) = \dfrac{e^{iz}}{z(z^2 + 1)}$. Décrire un contour qui évite le pôle $0$, puis montrer que $J = \pi\left(1 - \dfrac{1}{e}\right)$.`,
-      solution: r`**1.** Si $\lambda > 0$ et si le maximum de $|f|$ sur $C_R$ tend vers $0$ quand $R \to +\infty$, alors $\displaystyle\int_{C_R} f(z)e^{i\lambda z}\,dz \to 0$.
+      solution: r`**1.** Soit $\lambda > 0$ et $f$ continue sur le demi-plan supérieur fermé, sauf peut-être en un nombre fini de points. Si le maximum de $|f|$ sur $C_R$ tend vers $0$ quand $R \to +\infty$, alors $\displaystyle\int_{C_R} f(z)e^{i\lambda z}\,dz \to 0$.
 
 La preuve utilise $|e^{i\lambda z}| = e^{-\lambda\operatorname{Im}(z)} \le 1$ dans le demi-plan supérieur. Mais $\cos z = \frac{e^{iz} + e^{-iz}}{2}$ contient $e^{-iz}$, de module $e^{\operatorname{Im}(z)}$ : cette fonction n'est pas bornée sur les demi-cercles.
 
-**2.** Soit $\lambda \ge 0$ et $g(z) = \dfrac{e^{i\lambda z}}{z^2 + 1}$. Le seul pôle du demi-plan supérieur est $i$, de résidu $\dfrac{e^{-\lambda}}{2i}$. Sur $C_R$, $|g(z)| \le \dfrac{1}{R^2 - 1}$, donc l'intégrale sur le demi-cercle est majorée par $\dfrac{\pi R}{R^2 - 1}$, qui tend vers $0$. Ainsi $F(\lambda) = 2i\pi \times \dfrac{e^{-\lambda}}{2i} = \pi e^{-\lambda}$.
+**2.** Soit $\lambda \ge 0$ et $g(z) = \dfrac{e^{i\lambda z}}{z^2 + 1}$. Le seul pôle du demi-plan supérieur est $i$, de résidu $\dfrac{e^{-\lambda}}{2i}$. Sur $C_R$, avec $R > 1$, $|e^{i\lambda z}| \le 1$ et $|z^2 + 1| \ge R^2 - 1$, donc $|g(z)| \le \dfrac{1}{R^2 - 1}$. L'intégrale sur le demi-cercle est majorée par $\dfrac{\pi R}{R^2 - 1}$, qui tend vers $0$. Ainsi $F(\lambda) = 2i\pi \times \dfrac{e^{-\lambda}}{2i} = \pi e^{-\lambda}$.
 
 Si $\lambda < 0$, le changement de variable $x \mapsto -x$ donne $F(\lambda) = F(-\lambda) = \pi e^{\lambda}$. Dans tous les cas, $F(\lambda) = \pi e^{-|\lambda|}$.
 
@@ -613,14 +613,14 @@ Si $\lambda < 0$, le changement de variable $x \mapsto -x$ donne $F(\lambda) = F
 $$u'(z) = e^{iz}\left(\frac{i}{(z + i)^2} - \frac{2}{(z + i)^3}\right).$$
 En $i$ : $(2i)^2 = -4$ et $(2i)^3 = -8i$, donc $u'(i) = e^{-1}\left(-\dfrac{i}{4} + \dfrac{1}{4i}\right) = e^{-1}\left(-\dfrac{i}{4} - \dfrac{i}{4}\right) = -\dfrac{i}{2e}$.
 
-Sur $C_R$, $|g| \le \frac{1}{(R^2 - 1)^2}$ : l'arc disparaît. L'intégrale de $g$ sur $\mathbb{R}$ vaut $2i\pi \times \left(-\dfrac{i}{2e}\right) = \dfrac{\pi}{e}$. Sa partie réelle est l'intégrale cherchée : $\dfrac{\pi}{e}$.
+Sur $C_R$, $|g| \le \frac{1}{(R^2 - 1)^2}$ : l'intégrale y est majorée par $\frac{\pi R}{(R^2 - 1)^2}$, qui tend vers $0$. L'intégrale de $g$ sur $\mathbb{R}$ vaut $2i\pi \times \left(-\dfrac{i}{2e}\right) = \dfrac{\pi}{e}$. Sa partie réelle est l'intégrale cherchée : $\dfrac{\pi}{e}$.
 
 **4. a)** En $0$, $\dfrac{\sin x}{x} \to 1$ : la fonction se prolonge par continuité. À l'infini, elle est majorée en valeur absolue par $\dfrac{1}{|x|^3}$. L'intégrale converge absolument.
 
 **b)** Contour : le segment de $-R$ à $-\varepsilon$, le demi-cercle supérieur de rayon $\varepsilon$ parcouru dans le sens **indirect**, le segment de $\varepsilon$ à $R$, puis $C_R$. Pour $\varepsilon < 1 < R$, le seul pôle à l'intérieur est $i$.
 
 • Résidu en $i$ : $\dfrac{e^{-1}}{i \times 2i} = -\dfrac{1}{2e}$. L'intégrale sur le contour vaut donc $-\dfrac{i\pi}{e}$.
-• Sur $C_R$ : $|f(z)| \le \dfrac{1}{R(R^2 - 1)}$, donc la contribution tend vers $0$.
+• Sur $C_R$ : $|f(z)| \le \dfrac{1}{R(R^2 - 1)}$, donc la contribution, majorée par $\dfrac{\pi}{R^2 - 1}$, tend vers $0$.
 • En $0$, $f$ a un pôle simple de résidu $\dfrac{1}{1} = 1$. Le petit demi-cercle, parcouru dans le sens indirect, contribue pour $-i\pi$ à la limite.
 
 À la limite, $\displaystyle\lim_{\varepsilon \to 0}\int_{|x| > \varepsilon} f(x)\,dx - i\pi = -\frac{i\pi}{e}$. Cette limite vaut donc $i\pi\left(1 - \dfrac{1}{e}\right)$. Sa partie imaginaire est $J = \pi\left(1 - \dfrac{1}{e}\right)$.`

@@ -35,11 +35,14 @@ Cette fonction est définie sur $\mathbb{R}$ : c'est bien la solution maximale. 
       answer: '1', placeholder: 'Un entier',
       hint1: r`Les équilibres sont les zéros du second membre. Étudie le signe de $f(x)$ de part et d'autre de chacun.`,
       hint2: r`Un équilibre est stable si $f$ passe du signe $+$ au signe $-$ quand $x$ augmente.`,
-      solution: r`Les équilibres sont $-2$, $1$ et $3$. Le signe de $f(x) = (x - 1)(x - 3)(x + 2)$ est :
+      solution: r`Les équilibres sont $-2$, $1$ et $3$. Le signe de $f(x) = (x - 1)(x - 3)(x + 2)$ donne le sens de variation des solutions :
 
-| $x$ | $x < -2$ | $-2 < x < 1$ | $1 < x < 3$ | $x > 3$ |
-|:---:|:---:|:---:|:---:|:---:|
-| $f(x)$ | $-$ | $+$ | $-$ | $+$ |
+| Zone | Signe de $f$ | Solution |
+|:---:|:---:|:---:|
+| $x < -2$ | $-$ | décroît |
+| $-2 < x < 1$ | $+$ | croît |
+| $1 < x < 3$ | $-$ | décroît |
+| $x > 3$ | $+$ | croît |
 
 Les flèches pointent vers $1$ des deux côtés : $1$ est stable. Elles s'éloignent de $-2$ et de $3$.
 
@@ -89,7 +92,9 @@ Donc $\varphi_2(1) = 3 + \frac{1}{6} = \frac{19}{6} \approx 3{,}17$.
       hint1: r`Pourquoi $x$ reste-t-elle strictement positive ? Tu peux alors séparer les variables.`,
       hint2: r`$\frac{1}{x^2 + x} = \frac{1}{x} - \frac{1}{x + 1}$.`,
       solution: r`La fonction nulle est solution, donc $x > 0$ par unicité. On sépare :
-$$\frac{x'}{x} - \frac{x'}{x + 1} = 1, \quad \text{d'où } \ln\frac{x}{x + 1} = t + \ln\frac{1}{2}.$$
+$$\frac{x'}{x} - \frac{x'}{x + 1} = 1.$$
+On intègre entre $0$ et $t$, avec $x(0) = 1$ :
+$$\ln\frac{x(t)}{x(t) + 1} = t + \ln\frac{1}{2}.$$
 
 Ainsi $\frac{x}{x + 1} = \frac{e^t}{2}$, puis $x(t) = \dfrac{e^t}{2 - e^t}$.
 
@@ -464,7 +469,7 @@ De plus, $\cos x(t) = \cos\alpha + \frac{x'(t)^2}{2} \ge \cos\alpha$. Si $|x|$ d
 **3.** $u'' + u = -\sin x + y + x - y = x - \sin x = g(t)$. D'après les questions 1 et 2, $|g(t)| \le \frac{|x(t)|^3}{6} \le \frac{\alpha^3}{6}$.
 
 **4.** $u(0) = u'(0) = 0$, donc $u(t) = \int_0^t u'(s)\,ds$ et $u'(t) = \int_0^t \big(g(s) - u(s)\big)\,ds$. En additionnant les majorations, pour $t \in [0 ; T]$ :
-$$\begin{aligned}N(t) &\le \int_0^t \big(|u'(s)| + |u(s)|\big)\,ds + \int_0^t |g(s)|\,ds \\ &\le \int_0^t N(s)\,ds + \frac{\alpha^3T}{6}.\end{aligned}$$
+$$\begin{aligned}N(t) &\le \int_0^t \big(|u'(s)| + |u(s)|\big)\,ds \\ &\quad + \int_0^t |g(s)|\,ds \\ &\le \int_0^t N(s)\,ds + \frac{\alpha^3T}{6}.\end{aligned}$$
 Le lemme de Gronwall donne $N(t) \le \frac{\alpha^3T}{6}\,e^{t}$, donc $|u(t)| \le \frac{\alpha^3T}{6}\,e^T$ sur $[0 ; T]$.
 
 **5.** Soit $w(t) = \int_0^t \sin(t - s)g(s)\,ds = \sin t\int_0^t \cos s\,g(s)\,ds - \cos t\int_0^t \sin s\,g(s)\,ds$.
@@ -496,7 +501,7 @@ Toutes les solutions tendent vers $0$ si et seulement si $\tau < 0$ et $\delta >
 **3.** Au point $(1 ; 0)$, la vitesse est $(0 ; -1)$, dirigée vers le bas : on tourne dans le sens horaire.
 
 **4.** $A = \begin{pmatrix} 0 & 1 \\ -1 & -2 \end{pmatrix}$ a pour polynôme caractéristique $(\lambda + 1)^2$. On pose $N = A + I_2 = \begin{pmatrix} 1 & 1 \\ -1 & -1 \end{pmatrix}$, et $N^2 = 0$. Comme $-I_2$ et $N$ commutent,
-$$e^{tA} = e^{-t}(I_2 + tN) = e^{-t}\begin{pmatrix} 1 + t & t \\ -t & 1 - t \end{pmatrix}.$$
+$$\begin{aligned}e^{tA} &= e^{-t}(I_2 + tN) \\ &= e^{-t}\begin{pmatrix} 1 + t & t \\ -t & 1 - t \end{pmatrix}.\end{aligned}$$
 Avec $X(0) = \begin{pmatrix} 1 \\ 0 \end{pmatrix}$, on lit $x(t) = (1 + t)e^{-t}$. Contrôle : $x'(t) = -te^{-t}$, c'est bien la seconde coordonnée.
 
 **5.** $\lambda^2 + \frac{5}{2}\lambda + 1 = \left(\lambda + \frac{1}{2}\right)(\lambda + 2)$ : valeurs propres $-\frac{1}{2}$ et $-2$. Un vecteur propre vérifie $y = \lambda x$. Les droites propres sont donc $y = -\frac{x}{2}$ (pour $-\frac{1}{2}$) et $y = -2x$ (pour $-2$).
@@ -607,12 +612,12 @@ Pour $T > 0$ et $n \ge 1$, on pose $h = \frac{T}{n}$ et $t_j = jh$. La méthode 
 $$|x(t_{j+1}) - x(t_j) - h\,x'(t_j)| \le \frac{h^2}{2}\sup|x''| \le \frac{kMh^2}{2}.$$
 
 **3.** On écrit
-$$\begin{aligned}x(t_{j+1}) - x_{j+1} = {}& \big[x(t_{j+1}) - x(t_j) - h\,f(x(t_j))\big] \\ & + \big[x(t_j) - x_j\big] + h\big[f(x(t_j)) - f(x_j)\big].\end{aligned}$$
+$$\begin{aligned}& x(t_{j+1}) - x_{j+1} \\ &= \big[x(t_{j+1}) - x(t_j) - h\,f(x(t_j))\big] \\ &\quad + \big[x(t_j) - x_j\big] \\ &\quad + h\big[f(x(t_j)) - f(x_j)\big].\end{aligned}$$
 Comme $|f'| \le k$, $f$ est $k$-lipschitzienne : le dernier terme est majoré par $kh\,e_j$. Donc $e_{j+1} \le \frac{kMh^2}{2} + e_j + kh\,e_j$.
 
 **4.** Pour $j = 0$, $e_0 = 0$ : l'inégalité est vraie. Si elle est vraie au rang $j$, alors
-$$\begin{aligned}e_{j+1} &\le (1 + kh)\,\frac{Mh}{2}\big((1 + kh)^j - 1\big) + \frac{kMh^2}{2} \\ &= \frac{Mh}{2}\big((1 + kh)^{j+1} - 1 - kh + kh\big),\end{aligned}$$
-ce qui est l'inégalité au rang $j + 1$.
+$$\begin{aligned}e_{j+1} &\le (1 + kh)\,\frac{Mh}{2}\big((1 + kh)^j - 1\big) \\ &\quad + \frac{Mh}{2} \times kh \\ &= \frac{Mh}{2}\big((1 + kh)^{j+1} - 1\big),\end{aligned}$$
+car $-(1 + kh) + kh = -1$. C'est l'inégalité au rang $j + 1$.
 Comme $1 + kh \le e^{kh}$, $(1 + kh)^j \le e^{kjh} \le e^{kT}$ pour $j \le n$. D'où $e_j \le \frac{Mh}{2}\left(e^{kT} - 1\right)$.
 Le majorant ne dépend pas de $j$ et tend vers $0$ avec $h$ : l'erreur maximale est en $O(h)$, la méthode converge et elle est d'ordre $1$ au moins.
 

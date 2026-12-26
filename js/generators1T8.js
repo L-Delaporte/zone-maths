@@ -20,7 +20,7 @@
   const INK = 'var(--text-main, #0f172a)';
   const SOFT = 'var(--text-muted, #64748b)';
   const BLUE = 'var(--primary, #2563eb)';
-  const RED = 'var(--danger, #dc2626)';
+  const RED = 'var(--fig-rouge, #dc2626)';
   const EX_RAC = '\n\n*Donner la valeur exacte, par exemple 11√5 ou 11sqrt(5).*';
   const EX_SOMME = '\n\n*Donner la valeur exacte, par exemple 11√5 + 7.*';
   const EX_PI = '\n\n*Donner la valeur exacte, par exemple 11π ou 11pi.*';

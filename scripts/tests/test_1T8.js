@@ -12,7 +12,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { ROOT, dataFilesFromIndex, createSandbox } = require('./load_site');
+const { ROOT, courseFiles, dataFilesFromIndex, createSandbox } = require('./load_site');
 const { hintIssues, hintTemplate } = require('./hint_checks');
 
 const args = process.argv.slice(2);
@@ -23,7 +23,7 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const sandbox = createSandbox();
 const files = dataFilesFromIndex().filter((f) => /js\/data\/chapters/.test(f) || /data_1T8/.test(f)).concat('js/generatorsCore.js', 'js/adaptiveEngine.js', 'js/generators1T8.js');
 if (!files.includes('js/data/data_1T8.js')) files.push('js/data/data_1T8.js');
-files.forEach((f) => vm.runInContext(read(f), sandbox, { filename: f }));
+[...files, ...courseFiles((c) => c.id === ID).filter((f) => !files.includes(f))].forEach((f) => vm.runInContext(read(f), sandbox, { filename: f }));
 const W = sandbox.window, GEN = W.MathsGenerators, ENGINE = W.MathsAdaptiveEngine;
 const kCtx = {};
 vm.runInNewContext(read('vendor/katex/katex.min.js'), kCtx);
@@ -180,7 +180,7 @@ const V = {
   'Grand axe d\'une section de cylindre': (t, d) => { const r = num(d, /rayon (\d+)/), [z1, z2] = [num(d, /hauteur (\d+) cm\. Q/), num(d, /à la hauteur (\d+) cm\.$/)], P = (a) => [r * Math.cos(a), r * Math.sin(a), (z1 + z2) / 2 + (z2 - z1) / 2 * Math.cos(a)]; let m = 0; for (let i = 0; i < 360; i++) m = Math.max(m, dist(P(rad(i / 2)), P(rad(i / 2 + 180)))); return Math.round(m * 1e9) / 1e9; },
   'Raccorder un segment à un cercle': (t, d) => { const r = num(d, /OT = (\d+)/); return /OM =/.test(d) ? r * Math.tan(Math.acos(r / num(d, /OM = (\d+)/))) : r / Math.cos(Math.atan(num(d, /MT = (\d+)/) / r)); },
   'Distance entre deux points d\'un cube': (t, d, svg) => { const a = num(d, /arête (\d+)/), M = milieu(/M est le milieu de \[(\w\w)\]/.exec(d)[1], a), n = /N est le milieu de \[(\w\w)\]/.exec(d); const P = n ? milieu(n[1], a) : sommet(/segment \[M(\w)\]/.exec(d)[1], a), vu = [[0, a], [1, 0], [2, a]].some(([i, v]) => M[i] === v && P[i] === v); // face de droite, avant ou dessus
-    if (/<line[^>]*danger[^>]*dasharray/.test(svg) === vu) throw new Error('trait plein ou tirets'); return dist(M, P); },
+    if (/<line[^>]*fig-rouge[^>]*dasharray/.test(svg) === vu) throw new Error('trait plein ou tirets'); return dist(M, P); },
   'Longueur d\'une frise d\'arcs': (t, d, svg) => { const n = num(t, /formée de \$(\d+)\$/), r = num(t, /diamètre \$(\d+)\$/) / 2, vus = (svg.match(/ A /g) || []).length; if (vus !== num(d, /montre (\d+)/) || (vus < n) !== /ne montre que les/.test(t)) throw new Error('nombre de demi-cercles dessinés'); return n * Math.PI * r; },
 
   'Section hexagonale du cube': (t, d) => {

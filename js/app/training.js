@@ -44,57 +44,99 @@ Object.assign(window.MathsApp, {
     this.setExerciseFocus(!document.body.classList.contains('exo-focus'));
   },
 
-  /** Aide à la saisie d'une réponse : exemple dans le champ vide (jamais la réponse) et rappel d'écriture en dessous. */
+  /**
+   * Aide à la saisie : exemple dans le champ vide et rappel d'écriture en dessous. Une ligne, selon la forme attendue
+   * (nombre, coordonnées, intervalle…), sans rien dire de la réponse : ni sa valeur, ni qu'il n'y a « aucune » solution.
+   */
   answerFieldHelp(exercise, level) {
-    // Placeholder neutre qui ne donne JAMAIS la réponse aux élèves
-    let safePlaceholder = 'Ta réponse…';
-    const ansStr = String(exercise.answer || '').trim();
-    const allAnswers = [ansStr].concat(Array.isArray(exercise.acceptedAnswers) ? exercise.acceptedAnswers.map(String) : []).join(' ');
-    // Rappel de saisie des racines et de π : dès la 4e, ou si la réponse attendue en contient
-    const showSqrtPi = /[√π]/.test(allAnswers) || !['6eme', '5eme'].includes(level);
-    let inputTip = showSqrtPi
-      ? '💡 Fraction : <code>13/7</code> · racine : <code>3√2</code> ou <code>3sqrt(2)</code> · π : <code>3π/4</code> ou <code>3pi/4</code> (touches √ et π du clavier mathématique ci-dessous).'
-      : '💡 Pour une fraction, écris par exemple <code>13/7</code> ou utilise le clavier virtuel ci-dessous.';
-    if (exercise.answerType === 'factorisation') {
-      safePlaceholder = 'Ex. : 3(x-2)(2x+5)';
-      inputTip = '💡 Écris un produit : <code>3(x-2)(2x+5)</code> ; un carré s\'écrit <code>(x+1)^2</code> ; le signe × est facultatif.';
-    } else if (exercise.answerType === 'developpement') {
-      // Variable de l'expression attendue (x, n pour une suite, X pour un polynôme formel)
-      const v = /n/.test(ansStr) ? 'n' : /X/.test(ansStr) ? 'X' : 'x';
-      const ex = { x: '6x^2+11x-4', n: '3n^2-2n+5', X: 'X^2-3X+2' }[v];
-      const withFrac = ansStr.includes('/') || !['6eme', '5eme', '4eme', '3eme'].includes(level);
-      safePlaceholder = `Ex. : ${ex}`;
-      inputTip = `💡 Écris l'expression sans parenthèses : <code>${ex}</code> ; un carré s'écrit <code>${v}^2</code>.`
-        + (withFrac ? ` Coefficient fractionnaire : <code>2/3${v}</code> ou <code>(2/3)${v}</code>.` : '');
-    } else if (exercise.answerType === 'equationDroite') {
-      safePlaceholder = 'Ex. : y=-2/3x+5';
-      inputTip = '💡 Écris l\'équation sous la forme <code>y=3x-2</code> ou <code>y=-2/3x+5</code> (fraction irréductible) ; le « y = » est facultatif.';
-    } else if (exercise.answerType === 'intervalle') {
-      safePlaceholder = 'Ex. : ]-∞;-7]U[12;+∞[';
-      inputTip = '💡 Écris un intervalle avec ses crochets, par exemple <code>[-7;12[</code> ; réunion : <code>U</code> ou <code>∪</code>, par exemple <code>]-∞;-7]U[12;+∞[</code> ; infini : <code>inf</code> ou <code>∞</code> ; π : <code>pi</code> ou la touche π ; ensemble vide : <code>aucune</code>.';
-    } else if (exercise.answerType === 'lettres') {
-      safePlaceholder = 'Ex. : ACD';
-      inputTip = '💡 Écris les lettres des propositions justes, par exemple <code>ACD</code> ; l\'ordre ne compte pas.';
-    } else if (exercise.answerType === 'canonique') {
-      safePlaceholder = 'Ex. : 2(x-3)^2-5';
-      inputTip = '💡 Écris la forme <code>a(x-α)^2+β</code>, par exemple <code>2(x-3)^2-5</code> ou <code>-(x+1)^2+4</code>.';
-    } else if (ansStr.includes(';') || (ansStr.startsWith('(') && ansStr.endsWith(')'))) {
-      safePlaceholder = 'Ex. : (3;5)';
-      inputTip = '💡 Écris les coordonnées sous la forme <code>(x;y)</code> ou <code>x;y</code> (espaces facultatifs).' + (showSqrtPi ? ' Racine : <code>√</code> ou <code>sqrt</code> ; π : <code>π</code> ou <code>pi</code>.' : '');
-    } else if (/[√π]/.test(ansStr)) {
-      safePlaceholder = 'Ex. : 3√2 ou 3π/4';
-    } else if (ansStr.includes('/')) {
-      safePlaceholder = 'Ex. : 3/4';
-      // « Irréductible » relève du cycle 4 : en 6e, on parle de fraction simplifiée au maximum
-      if (!exercise.acceptUnreduced) inputTip += level === '6eme' ? ' Simplifie la fraction au maximum.' : ' Donne la fraction irréductible.';
-    } else if (ansStr.includes('^')) {
-      safePlaceholder = 'Ex. : 10^3';
-    } else if (!isNaN(parseFloat(ansStr))) {
-      safePlaceholder = 'Ex. : 12 ou -4';
-    } else if (/^[a-zà-ÿ' -]{2,}$/i.test(ansStr)) {
-      safePlaceholder = 'En toutes lettres';
+    const answer = String(exercise.answer || '').trim();
+    const statement = String(exercise.statement || '').replace(/<svg[\s\S]*?<\/svg>/g, '');
+    const vous = ['capes', 'crpe', 'agreg'].includes(level); // les pages de concours vouvoient
+    const write = vous ? 'Écrivez' : 'Écris';
+    const accepted = [answer].concat(Array.isArray(exercise.acceptedAnswers) ? exercise.acceptedAnswers.map(String) : []).join(' ');
+    // Consigne de saisie déjà écrite en italique dans l'énoncé (« Saisir un nombre entier. ») : l'aide ne la répète pas
+    const order = (statement.match(/(?:^|[^*])\*((?:Saisir|Écrire|Donner) [^*]+)\*(?!\*)/) || [])[1] || '';
+    const told = /entier|décimal|fraction|exemple|arrondi|numéro|sans unité|sous la forme|nombre seul|symbole|couple|\(/i.test(order);
+    // √ et π ne sont rappelés que si l'énoncé en parle ou si la réponse en contient
+    const pi = /π/.test(accepted) || (!told && /\\pi\b|π|radian/i.test(statement));
+    const root = /√/.test(accepted) || (!told && /\\sqrt|√|valeur exacte|racine carrée/i.test(statement));
+    // Exemples montrés : toujours les mêmes pour un énoncé, jamais une bonne réponse
+    const right = (x) => window.MathsAdaptiveEngine.validateAnswer(x, exercise);
+    let rank = 0;
+    for (let i = 0; i < statement.length; i++) rank = (rank * 31 + statement.charCodeAt(i)) % 9973;
+    const sample = (...list) => { const s = list[rank % list.length]; return right(s) ? list.find((x) => !right(x)) || s : s; };
+    const fixed = (...list) => list.find((x) => !right(x)) || list[0]; // le premier, sauf s'il est la réponse
+    const inRoot = sample('3√2', '2√5'), inPi = sample('3π/4', '2π/5', '5π/3');
+    const sqrtPi = (root ? ` Racine : <code>${inRoot}</code> ou <code>${inRoot.replace(/√(.)/, 'sqrt($1)')}</code>.` : '') + (pi ? ` π : <code>${inPi}</code> ou <code>${inPi.replace('π', 'pi')}</code>.` : '');
+    const own = this._ownPlaceholder(exercise.placeholder, vous);
+    const help = (placeholder, tip) => ({ placeholder: own || placeholder, tip: tip ? `💡 ${tip}` : '' });
+    const signs = told && /√|sqrt|π/.test(order) ? '' : sqrtPi.trim(); // √ et π, seule précision utile quand la consigne est déjà donnée
+    const neutral = vous ? 'Votre réponse…' : 'Ta réponse…';
+    const int = () => sample('12', '15', '24'), dec = () => sample('2,5', '1,8', '0,6'), quo = () => sample('3/4', '5/8', '7/3'), pair = () => sample('(3;5)', '(4;7)', '(2;9)');
+
+    switch (exercise.answerType) {
+      case 'factorisation': {
+        const v = window.MathsAdaptiveEngine.exprLetter(answer) || 'x', ex = fixed(`3(${v}-2)(2${v}+5)`, `5(${v}+1)(3${v}-4)`);
+        return help(`Ex. : ${ex}`, `${write} un produit : <code>${ex}</code> ; un carré s'écrit <code>${fixed(`(${v}+1)^2`, `(${v}-4)^2`)}</code> ; le signe × est facultatif.`);
+      }
+      case 'developpement': {
+        // Lettre de l'expression attendue (x, n pour une suite, X pour un polynôme formel, ou une autre)
+        const v = window.MathsAdaptiveEngine.exprLetter(answer) || (/n/.test(answer) ? 'n' : /X/.test(answer) ? 'X' : 'x');
+        const ex = fixed({ n: '3n^2-2n+5', X: 'X^2-3X+2' }[v] || `6${v}^2+11${v}-4`, `2${v}^2-5${v}+3`);
+        const withFrac = answer.includes('/') || !['6eme', '5eme', '4eme', '3eme'].includes(level);
+        return help(`Ex. : ${ex}`, `${write} l'expression sans parenthèses : <code>${ex}</code> ; un carré s'écrit <code>${v}^2</code>.`
+          + (withFrac ? ` Coefficient fractionnaire : <code>2/3${v}</code> ou <code>(2/3)${v}</code>.` : ''));
+      }
+      case 'equationDroite': {
+        const ex = fixed('y=-2/3x+5', 'y=-3/4x+2');
+        return help(`Ex. : ${ex}`, `${write} l'équation sous la forme <code>${fixed('y=3x-2', 'y=4x+1')}</code> ou <code>${ex}</code> (fraction irréductible) ; le « y = » est facultatif.`);
+      }
+      case 'intervalle':
+        return help(`Ex. : ${fixed(']-∞;-7]U[12;+∞[', ']-∞;-8]U[11;+∞[')}`, `${write} les crochets : <code>${fixed('[-7;12[', '[-8;11[')}</code> ; réunion : <code>U</code> ; infini : <code>inf</code> ou <code>∞</code> ; ensemble vide : <code>aucune</code>.${pi ? ' π : <code>pi</code>.' : ''}`);
+      case 'lettres': {
+        const given = (statement.match(/Écrire leurs lettres, par exemple ([A-H]+)/) || [])[1]; // consigne déjà dans l'énoncé
+        if (given) return help(`Ex. : ${given}`, 'L\'ordre des lettres ne compte pas.');
+        const ex = sample('ACD', 'BD', 'AB');
+        return help(`Ex. : ${ex}`, `${write} toutes les lettres qui conviennent, par exemple <code>${ex}</code> ; l'ordre ne compte pas.`);
+      }
+      case 'canonique':
+        return help(`Ex. : ${fixed('2(x-3)^2-5', '3(x-4)^2-7')}`, `${write} la forme <code>a(x-α)^2+β</code>, par exemple <code>${fixed('2(x-3)^2-5', '3(x-4)^2-7')}</code> ou <code>${fixed('-(x+1)^2+4', '-(x+2)^2+6')}</code>.`);
+      default:
     }
-    return { placeholder: safePlaceholder, tip: inputTip };
+    // « Aucune » est une réponse possible : même aide quelle que soit la réponse, l'énoncé dit comment l'écrire
+    if (/aucune?\b/i.test(answer) || /[«"“]\s*aucune?\s*[»"”]/i.test(statement)) return help(neutral, order ? signs : `${write} la réponse sous la forme demandée dans l'énoncé.${sqrtPi}`);
+    if (/^(vrai|faux)$/i.test(answer)) return help('vrai ou faux', `${write} <code>vrai</code> ou <code>faux</code>.`);
+    if (/^(oui|non)$/i.test(answer)) return help('oui ou non', `${write} <code>oui</code> ou <code>non</code>.`);
+    if (/^[A-H]{3,}$/.test(answer) && /ordre/i.test(statement)) {
+      const ex = sample('BDAC', 'CADB', 'DBCA');
+      return help(`Ex. : ${ex}`, told ? '' : `${write} les lettres dans l'ordre, par exemple <code>${ex}</code>.`);
+    }
+    if (/^[a-zà-ÿ' -]{2,}$/i.test(answer)) return help('En toutes lettres', `${write} la réponse en toutes lettres.`);
+    if (answer.includes(';') || (answer.startsWith('(') && answer.endsWith(')'))) {
+      if (told && /\(/.test(order)) return help(`Ex. : ${pair()}`, signs);
+      return /coordonn|image d|milieu|sommet/i.test(statement)
+        ? help(`Ex. : ${pair()}`, `${write} les coordonnées entre parenthèses, séparées par un point-virgule : <code>${pair()}</code>.${sqrtPi}`)
+        : help(`Ex. : ${pair()}`, `${write} les valeurs ${/ordre ne compte pas|n'importe quel ordre|peu importe l'ordre/i.test(statement) ? 'dans n\'importe quel ordre' : 'dans l\'ordre demandé'}, séparées par un point-virgule : <code>${pair()}</code>.${sqrtPi}`);
+    }
+    if (/10\^/.test(answer)) return help(`Ex. : ${/\*/.test(answer) ? sample('4,2*10^5', '3,6*10^4') : sample('10^3', '10^7')}`, `L'exposant s'écrit après <code>^</code> : <code>${sample('10^-3', '10^-5')}</code> ; le signe × : <code>*</code> ou <code>x</code>.`);
+    if (/^[-−+]?\d/.test(answer) || /[√π]/.test(answer)) {
+      const shape = `Ex. : ${/[√π]/.test(answer) ? `${inRoot} ou ${inPi}` : answer.includes('/') ? quo() : /[.,]/.test(answer) ? dec() : int()}`;
+      if (told) return help(shape, signs);
+      const negative = sample('-4', '-7');
+      if (/entier/i.test(own) && !/fraction/i.test(own)) return help(own, `${write} un nombre entier, par exemple <code>${int()}</code>${level === '6eme' ? '' : ` ou <code>${negative}</code>`}.`);
+      const samples = level === '6eme' ? `<code>${int()}</code>, <code>${dec()}</code> ou <code>${quo()}</code>` : `<code>${int()}</code>, <code>${negative}</code>, <code>${dec()}</code> ou <code>${sample('13/7', '11/6')}</code>`;
+      // « Irréductible » relève du cycle 4 : en 6e, on parle de fraction simplifiée au maximum
+      const reduced = !answer.includes('/') || exercise.acceptUnreduced ? '' : level === '6eme' ? ' Simplifie la fraction au maximum.' : ` ${vous ? 'Donnez' : 'Donne'} la fraction irréductible.`;
+      return help(shape, `${write} un nombre : ${samples}.${reduced}${sqrtPi}`);
+    }
+    return help(neutral, order ? signs : `${write} la réponse sous la forme demandée dans l'énoncé.${sqrtPi}`);
+  },
+
+  /** Texte du champ vide choisi par l'exercice (« Numéro de la ligne », « (a ; b) ») ; un exemple chiffré est ignoré : il pourrait être la réponse. */
+  _ownPlaceholder(text, vous) {
+    const t = String(text || '').trim();
+    if (!t || (/\d/.test(t) && !/^\d+ lettres$/.test(t)) || /^(Ex\b|Ta réponse|Votre réponse|La réponse$)/i.test(t)) return '';
+    return vous ? t : t.replace(/^Votre\b/, 'Ta');
   },
 
   renderTrainingView() {
@@ -102,7 +144,7 @@ Object.assign(window.MathsApp, {
     const activeChapLevel = this.getCurrentChapterLevel();
     const exercise = engine ? engine.state.currentExercise : null;
     const focused = document.activeElement;
-    const focusInFeedback = !!focused && (['btn-next-exercise', 'exercise-feedback-zone'].includes(focused.id) || !!focused.closest('#exercise-input-zone'));
+    const focusInFeedback = !!focused && (focused.id === 'btn-next-exercise' || !!focused.closest('#exercise-input-zone, #exercise-feedback-zone'));
 
     // 1. Mise à jour de la jauge ZPD, des paliers et de la maîtrise
     this.renderZpdGauge();
@@ -133,6 +175,8 @@ Object.assign(window.MathsApp, {
       return;
     }
 
+    this._shownExercise = { exercise, chapterId: this.currentChapterId };
+
     // Énoncé
     if (container) {
       // Cadre de fête autour des questions du palier saisonnier (houx, voir css/style.css)
@@ -142,18 +186,20 @@ Object.assign(window.MathsApp, {
         <div class="exo-header-bar">
           ${exercise.seasonEvent && window.MathsEvents && window.MathsEvents.get(exercise.seasonEvent)
             ? `<span class="exo-tier-tag tier-season">${(p => `${p.icon} ${this.escapeHtml(p.label)}`)(window.MathsEvents.get(exercise.seasonEvent).palier)}</span>`
-            : `<span class="exo-tier-tag tier-${exercise.tier}">${exercise.isReview ? '🔁 Rappel · ' : ''}<span class="tier-tag-long">Palier ${exercise.tier} : ${this.getTierName(exercise.tier, activeChapLevel)}</span><span class="tier-tag-short">${this.getTierButtonLabel(exercise.tier, activeChapLevel)}</span></span>`}
+            : `<span class="exo-tier-tag tier-${exercise.tier}${exercise.isReview ? ' is-review' : ''}">${exercise.isReview ? '🔁 Rappel · ' : ''}<span class="tier-tag-long">Palier ${exercise.tier} : ${this.getTierName(exercise.tier, activeChapLevel)}</span><span class="tier-tag-short">${this.getTierButtonLabel(exercise.tier, activeChapLevel)}</span></span>`}
           ${exercise.sharedRank ? `<span class="exo-skill-tag">👥 Série commune · question ${exercise.sharedRank}</span>` : ''}
-          <span class="exo-header-right"><span class="exo-skill-tag">${exercise.skill || 'Mathématiques'}</span>${this._exoFocusButton()}</span>
+          <h3 class="exo-title">${this.frPunctuation(String(exercise.title || ''))}</h3>
+          <span class="exo-header-right">${exercise.skill ? `<span class="exo-skill-tag">${exercise.skill}</span>` : ''}${this._exoFocusButton()}</span>
         </div>
-        <h3 class="exo-title">${exercise.title}</h3>
         <div class="exo-body">${window.MathsRenderer.markdownToHtml(exercise.statement)}</div>
       `;
       window.MathsRenderer.renderElement(container);
+      this.prepareMistakeNotes();
     }
 
     // Zone de saisie / Interaction
     if (interactionContainer) {
+      this.dockAnswerControls(null);
       interactionContainer.innerHTML = '';
       this.case3State = null;
       this.orderState = null;
@@ -212,7 +258,7 @@ Object.assign(window.MathsApp, {
         if (this.shortcutsEnabled()) {
           const kbdHint = document.createElement('div');
           kbdHint.className = 'kbd-hint';
-          kbdHint.innerHTML = `<span><span aria-hidden="true">⌨️</span> Raccourcis :</span> <kbd class="kbd-badge">A</kbd> <kbd class="kbd-badge">B</kbd> <kbd class="kbd-badge">C</kbd> <kbd class="kbd-badge">D</kbd> pour choisir, <kbd class="kbd-badge">Entrée</kbd> pour valider, <kbd class="kbd-badge">H</kbd> pour indice`;
+          kbdHint.innerHTML = `<kbd class="kbd-badge">A</kbd> à <kbd class="kbd-badge">${String.fromCharCode(64 + Math.max(2, exercise.options.length))}</kbd> pour choisir, <kbd class="kbd-badge">Entrée</kbd> pour valider, <kbd class="kbd-badge">H</kbd> pour un indice`;
           mcqBox.appendChild(kbdHint);
         }
 
@@ -233,12 +279,13 @@ Object.assign(window.MathsApp, {
             <input type="text" id="math-user-input" class="math-text-input" placeholder="${safePlaceholder}" autocomplete="off" aria-describedby="exercise-statement-box" />
             <div id="math-preview-badge" class="math-preview-badge" style="display:none;"></div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.4rem;">
-            <p class="input-tip" style="margin:0;">${inputTip}</p>
-            ${this.shortcutsEnabled() ? `<div class="kbd-hint" style="margin:0;"><span aria-hidden="true">⌨️</span> <kbd class="kbd-badge">Entrée</kbd> pour valider, <kbd class="kbd-badge">H</kbd> pour indice</div>` : ''}
+          <div class="input-tip-row">
+            ${inputTip ? `<p class="input-tip">${inputTip}</p>` : ''}
+            ${this.shortcutsEnabled() ? `<div class="kbd-hint"><kbd class="kbd-badge">Entrée</kbd> pour valider, <kbd class="kbd-badge">H</kbd> pour un indice</div>` : ''}
           </div>
         `;
         interactionContainer.appendChild(inputWrapper);
+        this.dockAnswerControls(inputWrapper);
 
         const inputField = inputWrapper.querySelector('#math-user-input');
         this.applyMathKeyboardMode(inputField);
@@ -287,13 +334,13 @@ Object.assign(window.MathsApp, {
       validateBtn.onclick = () => this.submitCurrentAnswer();
     }
     if (hint1Btn) {
-      hint1Btn.textContent = exercise.type === 'case3' ? '💡 Indice pour cette étape' : '💡 Coup de pouce (Indice 1)';
+      hint1Btn.innerHTML = exercise.type === 'case3' ? '💡 Indice pour cette étape' : '💡 Coup de pouce<span class="label-more"> (indice 1)</span>';
       hint1Btn.style.display = '';
     }
     if (hint2Btn) {
       // Cas pratique : le second bouton ne sert que si le cas propose une piste générale
       const caseHint = exercise.type === 'case3' ? this.caseLevelHint(exercise) : '';
-      hint2Btn.textContent = caseHint ? '🧭 Piste pour ce cas' : '📖 Rappel de cours (Indice 2)';
+      hint2Btn.innerHTML = caseHint ? '🧭 Piste pour ce cas' : '📖 Rappel de cours<span class="label-more"> (indice 2)</span>';
       hint2Btn.style.display = exercise.type === 'case3' && !caseHint ? 'none' : '';
     }
     this.helpClosed = false;
@@ -303,7 +350,7 @@ Object.assign(window.MathsApp, {
       giveUpBtn.id = 'btn-give-up';
       giveUpBtn.type = 'button';
       giveUpBtn.className = 'btn-text-sm btn-give-up';
-      giveUpBtn.textContent = 'Je ne sais pas, voir la correction';
+      giveUpBtn.innerHTML = 'Je ne sais pas<span class="label-more">, voir la correction</span>';
       hint1Btn.parentNode.appendChild(giveUpBtn);
     }
     // Exemple résolu : même type d'exercice, autres nombres. Pas au palier de fête ni pour les études de cas
@@ -343,6 +390,25 @@ Object.assign(window.MathsApp, {
   },
 
   /**
+   * Question à réponse saisie : « Valider » se range à droite du champ, le bouton du clavier mathématique et le retour
+   * (indice, correction) sous le champ, toujours à la même place, clavier ouvert ou non. wrapper null : ils reviennent
+   * à leur emplacement d'origine (à faire avant de vider la zone de réponse, qui les effacerait).
+   */
+  dockAnswerControls(wrapper) {
+    const box = document.querySelector('.exercise-workspace-box');
+    if (!box) return;
+    box.classList.toggle('is-typed', !!wrapper);
+    box.classList.remove('is-answered');
+    const feedback = document.getElementById('exercise-feedback-zone');
+    if (feedback) box.insertBefore(feedback, wrapper ? box.querySelector('.virtual-keyboard-section') : null);
+    [['.submit-buttons-group', '.input-row', '.exo-actions-bar'], ['#btn-toggle-math-keyboard', '.input-tip-row', '.keyboard-toggle-bar']].forEach(([control, near, home]) => {
+      const el = document.querySelector(`.exercise-workspace-box ${control}`);
+      const place = wrapper ? wrapper.querySelector(near) : document.querySelector(`.exercise-workspace-box ${home}`);
+      if (el && place) place.appendChild(el);
+    });
+  },
+
+  /**
    * Bandeau de progression du palier en cours : objectif explicite, pastilles des 8 dernières
    * questions et nombre de bonnes réponses restantes avant le déblocage du palier suivant.
    */
@@ -355,7 +421,6 @@ Object.assign(window.MathsApp, {
       panel = document.createElement('div');
       panel.id = 'tier-progress-panel';
       panel.className = 'tier-progress-panel';
-      panel.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:0.4rem 0.9rem;padding:0.55rem 0.8rem;margin:0 0 0.8rem;border-radius:10px;border:1px solid rgba(37,99,235,0.25);background:rgba(37,99,235,0.06);font-size:0.92rem;line-height:1.35;';
       statementBox.parentNode.insertBefore(panel, statementBox);
     }
     const exercise = engine.state.currentExercise;
@@ -397,12 +462,12 @@ Object.assign(window.MathsApp, {
       sayCount(counts.e, 'sans réponse', 'sans réponse')
     ].filter(Boolean).join(', ');
     const reviewNote = exercise && exercise.isReview
-      ? `<span style="flex-basis:100%;color:var(--text-muted,#64748b);">🔁 Question de rappel du Palier ${exercise.tier} (révision espacée) : elle ne compte pas dans l'objectif du palier en cours.</span>`
+      ? `<span class="tier-progress-note">🔁 Question de rappel du Palier ${exercise.tier} (révision espacée) : elle ne compte pas dans l'objectif du palier en cours.</span>`
       : '';
     panel.innerHTML = `
-      <span><strong>🎯 ${st.objective}</strong></span>
+      <span title="${st.objective}"><strong><span aria-hidden="true">🎯</span> ${st.shortObjective}</strong></span>
       <span class="tier-dots" role="img" aria-label="Tes ${W} dernières questions du palier : ${dotsLabel}">${dots.join('')}</span>
-      <span>${st.message}</span>
+      <span>${st.shortMessage}</span>
       ${reviewNote}
     `;
   },
@@ -832,7 +897,7 @@ Object.assign(window.MathsApp, {
       if (this.shortcutsEnabled()) {
         const kbdHint = document.createElement('div');
         kbdHint.className = 'kbd-hint';
-        kbdHint.innerHTML = `<span><span aria-hidden="true">⌨️</span> Raccourcis :</span> <kbd class="kbd-badge">A</kbd> <kbd class="kbd-badge">B</kbd> <kbd class="kbd-badge">C</kbd> <kbd class="kbd-badge">D</kbd> pour choisir, <kbd class="kbd-badge">Entrée</kbd> pour valider l'étape, <kbd class="kbd-badge">H</kbd> pour un indice`;
+        kbdHint.innerHTML = `<kbd class="kbd-badge">A</kbd> à <kbd class="kbd-badge">D</kbd> pour choisir, <kbd class="kbd-badge">Entrée</kbd> pour valider l'étape, <kbd class="kbd-badge">H</kbd> pour un indice`;
         box.appendChild(kbdHint);
       }
       // Indice de l'étape active (bouton « Indice pour cette étape » et touche H)
@@ -916,7 +981,8 @@ Object.assign(window.MathsApp, {
   submitCurrentAnswer() {
     const engine = window.MathsAdaptiveEngine;
     const exercise = engine.state.currentExercise;
-    if (!exercise) return;
+    if (!exercise || this.isDoubleClick(this._submittedAt)) return; // sinon un double clic compterait deux essais
+    this._submittedAt = Date.now();
 
     let userAnswer = null;
     if (exercise.type === 'case3') {
@@ -989,9 +1055,25 @@ Object.assign(window.MathsApp, {
   /** Une fois la correction affichée, les aides n'ont plus d'objet (y compris la touche H). */
   closeHelpButtons() {
     this.helpClosed = true;
+    // La correction prend la place du conseil de saisie, du clavier et des aides (css/style.css)
+    const box = document.querySelector('.exercise-workspace-box');
+    if (box) box.classList.add('is-answered');
     ['btn-hint-1', 'btn-hint-2', 'btn-example', 'btn-give-up'].forEach((id) => {
       const btn = document.getElementById(id);
       if (btn) btn.style.display = 'none';
+    });
+  },
+
+  /** QCM corrigé : la bonne réponse et, s'il est faux, le choix de l'élève se lisent dans la liste (signe et couleur). */
+  markMcqOptions(exercise) {
+    if (!exercise || exercise.type !== 'mcq') return;
+    document.querySelectorAll('#exercise-input-zone .mcq-opt-btn').forEach((btn, i) => {
+      const good = i === exercise.correctIndex;
+      const wrong = !good && btn.classList.contains('selected');
+      btn.classList.toggle('is-good', good);
+      btn.classList.toggle('is-wrong', wrong);
+      btn.disabled = true;
+      if (good || wrong) btn.setAttribute('aria-label', `${btn.getAttribute('aria-label')} (${good ? 'bonne réponse' : 'ton choix, faux'})`);
     });
   },
 
@@ -1039,8 +1121,7 @@ Object.assign(window.MathsApp, {
   /** Après « Exercice suivant » : l'énoncé revient en vue ; au clavier, le focus quitte le bouton qui vient d'être masqué. */
   bringStatementIntoView(box, focusInFeedback) {
     if (!box || !box.getClientRects().length) return;
-    const header = document.querySelector('.app-header');
-    const topLimit = header && getComputedStyle(header).position === 'sticky' ? header.getBoundingClientRect().bottom : 0;
+    const topLimit = this.stickyBottom();
     const top = box.getBoundingClientRect().top;
     if (top < topLimit) window.scrollBy(0, top - topLimit - 8);
     if (focusInFeedback && (!document.getElementById('math-user-input') || this.isCoarsePointer())) {
@@ -1049,7 +1130,13 @@ Object.assign(window.MathsApp, {
     }
   },
 
+  /** Le geste suit-il de moins de 0,4 s un premier clic ? Trop tôt pour avoir lu ce qui vient de s'afficher. */
+  isDoubleClick(since) {
+    return !!since && Math.abs(Date.now() - since) < 400;
+  },
+
   displayAnswerFeedback(result, exercise) {
+    this._feedbackAt = Date.now();
     const engine = window.MathsAdaptiveEngine;
     if (exercise && exercise.type === 'case3' && this.case3State && Array.isArray(exercise.steps)) {
       const good = this.case3State.picks.filter((pk, i) => exercise.steps[i] && pk === exercise.steps[i].correctIndex).length;
@@ -1084,12 +1171,13 @@ Object.assign(window.MathsApp, {
         </div>
       `;
       window.MathsRenderer.renderElement(feedbackContainer);
+      this.revealFeedback(feedbackContainer);
       this.announceFeedback(feedbackContainer);
       if (validateBtn) validateBtn.style.display = 'inline-flex';
       if (nextBtn) nextBtn.style.display = 'none';
       const input = document.getElementById('math-user-input');
       if (input) {
-        input.focus();
+        input.focus({ preventScroll: true });
         input.select();
       }
       return;
@@ -1126,6 +1214,7 @@ Object.assign(window.MathsApp, {
 
       if (validateBtn) validateBtn.style.display = 'none';
       this.closeHelpButtons();
+      this.markMcqOptions(exercise);
       if (nextBtn) {
         nextBtn.style.display = 'inline-flex';
         // Si un palier vient d'être validé, inciter au passage au palier supérieur
@@ -1163,6 +1252,8 @@ Object.assign(window.MathsApp, {
 
       // ERREUR AVEC ÉTAYAGE BIENVEILLANT
       feedbackContainer.className = 'feedback-card feedback-warning';
+      const vous = ['capes', 'crpe', 'agreg'].includes(this.getCurrentChapterLevel());
+      const mistakeNote = result.mistake ? `<div class="mistake-note"><strong>🔎 Dans ${vous ? 'votre' : 'ta'} réponse</strong>${window.MathsRenderer.markdownToHtml(result.mistake)}</div>` : '';
 
       if (result.stage === 'hint1') {
         feedbackContainer.innerHTML = `
@@ -1170,8 +1261,9 @@ Object.assign(window.MathsApp, {
             <span class="feedback-icon">💡</span>
             <h4>${result.message}</h4>
           </div>
+          ${mistakeNote}
           <div class="hint-content">${window.MathsRenderer.markdownToHtml(result.hint)}</div>
-          <p class="retry-text">Tu peux modifier ta réponse et retenter ta chance !${exercise && exercise.type !== 'mcq' ? ' Une réponse corrigée compte encore en partie pour ton objectif.' : ''}</p>
+          <p class="retry-text">${vous ? 'Vous pouvez modifier votre réponse et réessayer.' : 'Tu peux modifier ta réponse et réessayer.'}${exercise && exercise.type !== 'mcq' ? ' Une réponse corrigée compte encore en partie pour l\'objectif.' : ''}</p>
           ${result.supportMessage ? `<p class="progress-message" style="margin:0.4rem 0;">🤝 ${result.supportMessage}</p>` : ''}
         `;
       } else if (result.stage === 'hint2') {
@@ -1180,6 +1272,7 @@ Object.assign(window.MathsApp, {
             <span class="feedback-icon">📖</span>
             <h4>${result.message}</h4>
           </div>
+          ${mistakeNote}
           <div class="hint-content">${window.MathsRenderer.markdownToHtml(result.hint)}</div>
           <p class="retry-text">Dernière tentative avant la correction complète.</p>
         `;
@@ -1191,6 +1284,7 @@ Object.assign(window.MathsApp, {
             <span class="feedback-icon">📝</span>
             <h4>${result.message}</h4>
           </div>
+          ${mistakeNote}
           ${result.solution ? `
           <div class="feedback-solution">
             <div class="feedback-solution-title">Explication / Solution détaillée :</div>
@@ -1218,11 +1312,14 @@ Object.assign(window.MathsApp, {
         if (validateBtn) validateBtn.style.display = 'none';
         if (nextBtn) nextBtn.style.display = 'inline-flex';
         this.closeHelpButtons();
+        this.markMcqOptions(exercise);
         this.offerTwin(feedbackContainer, exercise);
       }
       window.MathsRenderer.renderElement(feedbackContainer);
     }
 
+    this.addNextBelow(feedbackContainer, nextBtn);
+    this.revealFeedback(feedbackContainer);
     if (!nextBtn || nextBtn.style.display === 'none') {
       // Indice : l'élève reste sur sa réponse, on lui lit le coup de pouce
       this.announceFeedback(feedbackContainer);
@@ -1232,9 +1329,55 @@ Object.assign(window.MathsApp, {
     } else {
       // Correction affichée : le focus passe sur le retour, lu à son rythme, et non sur « Exercice suivant »
       // (l'élève doit avoir le temps de lire ; Entrée y passe quand même à la suite). Pas d'annonce en plus : elle doublerait la lecture.
-      // Sans preventScroll : si la correction est sous le bas de l'écran, le navigateur l'y amène
-      this.focusFeedback(feedbackContainer);
+      this.focusFeedback(feedbackContainer, { preventScroll: true });
     }
+  },
+
+  /** Remarques sur l'erreur commise (js/fautes.js) : chargées une fois l'exercice affiché, sans le retarder ; sans elles, l'indice seul. */
+  prepareMistakeNotes() {
+    const loader = window.MathsDataLoader;
+    if (window.MathsFautes || this._mistakeNotesAsked || !loader || typeof loader.ensureTool !== 'function') return;
+    this._mistakeNotesAsked = true;
+    const load = () => loader.ensureTool('MathsFautes').catch(() => { this._mistakeNotesAsked = false; });
+    if (window.requestIdleCallback) window.requestIdleCallback(load, { timeout: 3000 });
+    else setTimeout(load, 800);
+  },
+
+  /** Longue correction : « Exercice suivant » aussi à la fin, pour ne pas remonter jusqu'au champ. */
+  addNextBelow(box, nextBtn) {
+    if (!nextBtn || nextBtn.style.display === 'none' || box.offsetHeight < window.innerHeight * 0.75) return;
+    const again = document.createElement('button');
+    again.type = 'button';
+    again.className = 'btn-primary feedback-next';
+    again.innerHTML = nextBtn.innerHTML;
+    again.addEventListener('click', () => nextBtn.click());
+    box.appendChild(again);
+  },
+
+  /**
+   * Amène le retour (indice, exemple, correction) à l'écran s'il est plus bas : en entier si possible, sinon son début.
+   * Le champ de réponse reste visible tant que les premières lignes du retour le sont aussi.
+   */
+  revealFeedback(box) {
+    if (!box || !box.getClientRects().length) return;
+    const tabs = document.querySelector('.tabs-navigation-bar');
+    const bottom = tabs && getComputedStyle(tabs).position === 'fixed' ? tabs.getBoundingClientRect().top : window.innerHeight;
+    const top = this.stickyBottom();
+    const r = box.getBoundingClientRect();
+    const zone = document.getElementById('exercise-input-zone');
+    const keepAnswer = zone ? zone.getBoundingClientRect().top - top - 8 : 0;
+    const all = r.bottom + 12 - bottom;
+    const start = r.top + Math.min(r.height, 180) + 12 - bottom;
+    const delta = Math.min(all, Math.max(start, keepAnswer), r.top - top - 12);
+    if (delta > 0) window.scrollBy({ top: delta, behavior: this.scrollBehavior() });
+  },
+
+  /** Bas des éléments collés en haut de l'écran : en-tête, puis barre du chapitre (téléphone, tablette). */
+  stickyBottom() {
+    return ['.app-header', '#mobile-chapter-trigger-bar'].reduce((max, s) => {
+      const el = document.querySelector(s);
+      return el && el.getClientRects().length && getComputedStyle(el).position === 'sticky' ? Math.max(max, el.getBoundingClientRect().bottom) : max;
+    }, 0);
   },
 
   /** Donne le focus au bloc de correction, annoncé comme un groupe titré par son en-tête. */
@@ -1283,6 +1426,7 @@ Object.assign(window.MathsApp, {
       </div>
       <p class="retry-text">Explique-toi chaque étape de l'exemple, puis fais de même avec ta question. L'exemple compte comme un indice.</p>`;
     window.MathsRenderer.renderElement(box);
+    this.revealFeedback(box);
     this.announceFeedback(box);
   },
 
@@ -1325,6 +1469,7 @@ Object.assign(window.MathsApp, {
       ` : ''}
     `;
     window.MathsRenderer.renderElement(feedbackContainer);
+    this.revealFeedback(feedbackContainer);
     this.announceFeedback(feedbackContainer);
   },
 
@@ -1698,6 +1843,7 @@ Object.assign(window.MathsApp, {
       toggleBtn.addEventListener('click', () => {
         const isHidden = keyboard.style.display === 'none' || !keyboard.style.display;
         keyboard.style.display = isHidden ? 'grid' : 'none';
+        keyboard.parentNode.classList.toggle('is-open', isHidden);
         toggleBtn.classList.toggle('active', isHidden);
         toggleBtn.setAttribute('aria-expanded', String(isHidden));
         const input = document.getElementById('math-user-input');
@@ -1765,9 +1911,11 @@ Object.assign(window.MathsApp, {
       if (!seed) return nextExercise.call(engine);
       const tier = engine.isTierUnlocked(chapterId, engine.state.currentTier) ? engine.state.currentTier : engine.getHighestUnlockedTier(chapterId);
       const series = this._sharedSeries || (this._sharedSeries = {});
-      const run = series[tier] || (series[tier] = { rank: 0, recent: [] });
+      const run = series[tier] || (series[tier] = { rank: 0, recent: [], titles: [] });
       const personal = engine.getRecentStatements(chapterId);
+      const personalTitles = engine.getRecentTitles(chapterId);
       engine._recentStatements[chapterId] = run.recent;
+      engine._recentTitles[chapterId] = run.titles;
       gen._sharedHistory = run.recent.map(s => gen._statementKey(s));
       engine.pickStaticExercise = (c, t, p, r, f) => pickStaticExercise.call(engine, c, t, null, r, f);
       engine.state.skipReviewOnce = true;
@@ -1776,7 +1924,9 @@ Object.assign(window.MathsApp, {
         exercise = gen.withSeed(`${seed}|${chapterId}|${tier}|${run.rank}`, () => nextExercise.call(engine));
       } finally {
         run.recent = engine._recentStatements[chapterId];
+        run.titles = engine._recentTitles[chapterId];
         engine._recentStatements[chapterId] = personal;
+        engine._recentTitles[chapterId] = personalTitles;
         engine.pickStaticExercise = pickStaticExercise;
         gen._sharedHistory = null;
       }
@@ -1841,7 +1991,7 @@ Object.assign(window.MathsApp, {
           <button type="button" class="btn-primary" data-copy="url">Copier le lien</button>
         </div>
         <label class="share-class-label" for="share-class-msg">Message pour l'ENT ou Pronote</label>
-        <textarea id="share-class-msg" class="form-input" rows="2" readonly>${esc(messageFor(1))}</textarea>
+        <textarea id="share-class-msg" class="form-input" rows="3" readonly>${esc(messageFor(1))}</textarea>
         <div class="share-class-actions">
           ${canShare ? '<button type="button" class="btn-secondary" data-action="native-share">📤 Partager…</button>' : ''}
           <button type="button" class="btn-secondary" data-copy="msg">Copier le message</button>
@@ -2022,7 +2172,7 @@ Object.assign(window.MathsApp, {
     if (hasNewRank && hasNewTier) {
       const topRank = rankBadges[rankBadges.length - 1];
       const topTier = newValidatedTiers.length > 0 ? Math.max(...newValidatedTiers) : (tierUnlocked || topRank.tier || 1);
-      const nextTierName = topTier < 4 ? this.getTierName(topTier + 1, lvl) : 'Maîtrise totale';
+      const nextTierName = `Palier ${topTier + 1}`; // dans une phrase : « au Palier 2 », « le Palier 3 »
       const isMaster = topRank.tier === 4 || topTier >= 4 || result.mastery >= 100;
 
       this.showUnlockPopup({
@@ -2031,15 +2181,16 @@ Object.assign(window.MathsApp, {
         title: topRank.title,
         chapterTitle: chapter ? `${chapter.num} — ${chapter.shortTitle || chapter.title}` : '',
         description: isMaster
-          ? `Exceptionnel ! Tu as atteint <strong>100% de maîtrise</strong> sur <em>${chapter ? (chapter.shortTitle || chapter.title) : 'ce chapitre'}</em> et débloqué le titre suprême de <strong>${topRank.title}</strong> !`
-          : `Félicitations pour tes efforts ! Tu as validé le <strong>Palier ${topTier}</strong> et conquis le rang honorifique de <strong>${topRank.title}</strong>.<br>${topTier < 4 ? `Le <strong>${nextTierName}</strong> est désormais accessible !` : 'Tous les paliers de ce chapitre sont conquis !'}`,
+          ? `Exceptionnel ! Tu as atteint <strong>100 % de maîtrise</strong> sur <em>${chapter ? (chapter.shortTitle || chapter.title) : 'ce chapitre'}</em> et débloqué le titre suprême de <strong>${topRank.title}</strong> !`
+          : `Félicitations pour tes efforts ! Tu as validé le <strong>Palier ${topTier}</strong> et conquis le rang honorifique de <strong>${topRank.title}</strong>.<br>${topTier < 4 ? `Le <strong>${nextTierName}</strong> est maintenant ouvert !` : 'Tous les paliers de ce chapitre sont conquis !'}`,
         perks: [
           `🎖️ Titre ${topRank.title}`,
-          topTier < 4 ? `🚀 ${nextTierName} débloqué` : `💎 100% de réussite`,
+          topTier < 4 ? `🚀 ${nextTierName} débloqué` : `💎 100 % de réussite`,
           `🏅 Trophée ajouté à ton passeport`
         ],
         isMaster,
-        actionLabel: topTier < 4 ? `Passer au ${nextTierName}` : `Continuer l'entraînement`
+        actionLabel: topTier < 4 ? `Passer au ${nextTierName}` : `Continuer l'entraînement`,
+        advanceOnAction: topTier < 4
       });
       return true;
     }
@@ -2068,7 +2219,7 @@ Object.assign(window.MathsApp, {
     // 3. Uniquement un Palier débloqué / validé
     if (hasNewTier) {
       const validatedTier = newValidatedTiers.length > 0 ? Math.max(...newValidatedTiers) : tierUnlocked;
-      const tierTitle = this.getTierName(validatedTier, lvl);
+      const nextTierName = `Palier ${validatedTier + 1}`;
       const nextTierTitle = validatedTier < 4 ? this.getTierName(validatedTier + 1, lvl) : 'Maîtrise totale';
       const isMax = validatedTier >= 4;
 
@@ -2078,15 +2229,15 @@ Object.assign(window.MathsApp, {
         title: !isMax ? nextTierTitle : 'Maîtrise totale',
         chapterTitle: chapter ? `${chapter.num} — ${chapter.shortTitle || chapter.title}` : '',
         description: !isMax
-          ? `Bravo ! Tu as validé le <strong>${tierTitle}</strong> avec <strong>${result.mastery}% de maîtrise</strong>.<br>Le <strong>${nextTierTitle}</strong> est désormais déverrouillé !`
-          : `Exceptionnel ! Tu as validé tous les paliers de ce chapitre avec <strong>100% de maîtrise</strong> !`,
+          ? `Bravo ! Tu as validé le <strong>Palier ${validatedTier}</strong> avec <strong>${result.mastery} % de maîtrise</strong>.<br>Le <strong>${nextTierName}</strong> est maintenant ouvert !`
+          : `Exceptionnel ! Tu as validé tous les paliers de ce chapitre avec <strong>100 % de maîtrise</strong> !`,
         perks: [
-          !isMax ? `🎯 Accès aux exercices du ${nextTierTitle}` : `👑 Tous les paliers conquis`,
-          `📈 Maîtrise en hausse : ${result.mastery}%`,
+          !isMax ? `🎯 Accès aux exercices du ${nextTierName}` : `👑 Tous les paliers conquis`,
+          `📈 Maîtrise en hausse : ${result.mastery} %`,
           `⚡ +${result.xpEarned} XP gagnés`
         ],
         isMaster: isMax,
-        actionLabel: !isMax ? `Passer au ${nextTierTitle}` : `Continuer l'entraînement`,
+        actionLabel: !isMax ? `Passer au ${nextTierName}` : `Continuer l'entraînement`,
         advanceOnAction: !isMax
       });
       return true;

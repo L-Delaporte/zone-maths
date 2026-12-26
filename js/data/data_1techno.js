@@ -128,73 +128,7 @@ window.MATHS_COURSES_1TECHNO = {
       }
     ]
   },
-  "1T2": {
-    "title": "1T2 : Algorithmique Python : listes, compteurs et accumulateurs",
-    "domain": "Algorithmique et Programmation",
-    "objectives": [
-      "Utiliser des variables et des affectations successives ; écrire et appeler une fonction.",
-      "Créer une liste en extension, par ajouts successifs ou en compréhension ; accéder à un élément par son indice.",
-      "Parcourir une liste avec une boucle `for` ; utiliser une boucle `while` pour déterminer un seuil.",
-      "Programmer un compteur et un accumulateur (somme, produit, moyenne).",
-      "Simuler une expérience de Bernoulli et sélectionner des données selon un critère."
-    ],
-    "keyPoints": [
-      {
-        "title": "1. Variables, affectations, fonctions",
-        "content": "• L'instruction `a = a + 3` calcule d'abord `a + 3` avec l'ancienne valeur, puis range le résultat dans `a` : le signe `=` est une **affectation**, le test d'égalité s'écrit `==`.\n• Une **fonction** reçoit des paramètres et renvoie un résultat avec `return` :\n```python\ndef prix_ttc(ht):\n    return ht * 1.2\n```\nL'appel `prix_ttc(50)` renvoie `60.0`."
-      },
-      {
-        "title": "2. Listes",
-        "content": "• En extension : `L = [4, 7, 1]` ; `len(L)` vaut $3$.\n• Les **indices** commencent à $0$ : `L[0]` vaut $4$, `L[2]` vaut $1$ ; `L[-1]` est le dernier élément.\n• Par ajouts successifs : on part de `L = []` et on écrit `L.append(x)` dans une boucle.\n• En compréhension : `[k**2 for k in range(5)]` donne `[0, 1, 4, 9, 16]` et `[x for x in L if x > 3]` ne garde que les éléments supérieurs à $3$.\n• `L.pop(i)` supprime l'élément d'indice `i` ; `L.insert(i, x)` place `x` à l'indice `i` et décale les suivants. Avec `L = [5, 8, 2]`, `L.insert(1, 9)` donne `[5, 9, 8, 2]`, puis `L.pop(0)` donne `[9, 8, 2]`."
-      },
-      {
-        "title": "3. Boucles",
-        "content": "• `for k in range(n)` fait prendre à `k` les valeurs $0$, $1$, …, $n - 1$ ; `range(1, n + 1)` va de $1$ à $n$.\n• `for x in L` parcourt directement les éléments de la liste ; `for i in range(len(L))` parcourt ses indices.\n• `while condition:` répète tant que la condition est vraie : on l'utilise lorsque le nombre de tours n'est pas connu à l'avance (recherche d'un seuil)."
-      },
-      {
-        "title": "4. Compteurs et accumulateurs",
-        "content": "• Un **compteur** est initialisé à $0$ et augmenté de $1$ chaque fois qu'une condition est réalisée.\n• Un **accumulateur** de somme est initialisé à $0$ ; un accumulateur de **produit** est initialisé à $1$.\n```python\ns = 0\nc = 0\nfor x in L:\n    s = s + x\n    if x >= 10:\n        c = c + 1\nmoyenne = s / len(L)\n```"
-      },
-      {
-        "title": "5. Hasard et simulation",
-        "content": "• `from random import random, randint` : `random()` renvoie un nombre décimal au hasard dans $[0 ; 1[$ et `randint(a, b)` un entier au hasard entre $a$ et $b$ inclus.\n• Le test `random() < p` est vrai avec la probabilité $p$ : il simule une **épreuve de Bernoulli** de paramètre $p$.\n• En répétant l'épreuve un grand nombre de fois avec un compteur, la **fréquence** des succès est en général proche de $p$."
-      }
-    ],
-    "methods": [
-      {
-        "title": "Méthode : Suivre l'exécution d'une boucle",
-        "example": "Que vaut `p` après l'exécution du programme ?\n```python\np = 1\nfor k in range(1, 5):\n    p = p * k\n```",
-        "steps": [
-          "**Étape 1 (initialisation)** : `p` vaut $1$ (accumulateur de produit).",
-          "**Étape 2 (tableau de suivi)** : $k = 1$ : $p = 1$ ; $k = 2$ : $p = 2$ ; $k = 3$ : $p = 6$ ; $k = 4$ : $p = 24$.",
-          "**Conclusion** : la boucle s'arrête avant $5$, donc `p` vaut $24 = 1 \\times 2 \\times 3 \\times 4$."
-        ]
-      },
-      {
-        "title": "Méthode : Compter les éléments qui vérifient une condition",
-        "example": "Écrire une fonction qui compte les notes supérieures ou égales à $10$ dans une liste.",
-        "steps": [
-          "**Étape 1** : initialiser un compteur `c = 0`.",
-          "**Étape 2** : parcourir la liste avec `for x in notes:` et ajouter $1$ lorsque `x >= 10`.",
-          "**Conclusion** :\n```python\ndef nb_admis(notes):\n    c = 0\n    for x in notes:\n        if x >= 10:\n            c = c + 1\n    return c\n```\nPour `[8, 12, 15, 9, 10]`, la fonction renvoie $3$."
-        ]
-      },
-      {
-        "title": "Méthode : Estimer une probabilité par simulation",
-        "example": "Un tireur atteint la cible avec la probabilité $0{,}7$. Estimer cette probabilité sur $1000$ tirs simulés.",
-        "steps": [
-          "**Étape 1** : une épreuve se simule par le test `random() < 0.7`.",
-          "**Étape 2** : un compteur ajoute $1$ à chaque succès, dans une boucle de $1000$ tours.",
-          "**Conclusion** :\n```python\nfrom random import random\nc = 0\nfor i in range(1000):\n    if random() < 0.7:\n        c = c + 1\nprint(c / 1000)\n```\nLa fréquence affichée change à chaque exécution, mais reste en général proche de $0{,}7$."
-        ]
-      }
-    ],
-    "traps": [
-      "⚠️ Le premier élément d'une liste a l'indice $0$ : dans `L = [5, 8, 2]`, `L[1]` vaut $8$ et `L[3]` provoque une erreur.",
-      "⚠️ `range(1, 5)` s'arrête à $4$ : la borne de droite est exclue.",
-      "⚠️ Un accumulateur de produit s'initialise à $1$, pas à $0$ (sinon le produit reste nul).",
-      "⚠️ `print` affiche une valeur, `return` la renvoie pour qu'elle soit réutilisée : une fonction de calcul doit se terminer par `return`."
-    ],
+  "1T2": { // cours : js/data/cours/1T2.js
     "flashcards": [
       {
         "q": "Indice du premier élément d'une liste ?",
@@ -527,7 +461,7 @@ window.MATHS_COURSES_1TECHNO = {
           "**Étape 1 (dérivée)** : $f'(x) = 3x^2 - 3$, et l'on vérifie en développant que $3x^2 - 3 = 3(x - 1)(x + 1)$.",
           "**Étape 2 (signe)** : le produit $3(x - 1)(x + 1)$ est positif sur $]-\\infty ; -1[$, négatif sur $]-1 ; 1[$, positif sur $]1 ; +\\infty[$.",
           "**Étape 3 (images)** : $f(-1) = -1 + 3 + 1 = 3$ et $f(1) = 1 - 3 + 1 = -1$.",
-          "**Conclusion** : $f$ est croissante sur $]-\\infty ; -1]$, décroissante sur $[-1 ; 1]$, croissante sur $[1 ; +\\infty[$ ; maximum local $3$ en $-1$, minimum local $-1$ en $1$."
+          "**Conclusion** : $f$ est croissante sur $]-\\infty ; -1]$, décroissante sur $[-1 ; 1]$, croissante sur $[1 ; +\\infty[$ ; maximum local $3$ en $-1$, minimum local $-1$ en $1$.\n\n| $x$ | $-\\infty$ |  | $-1$ |  | $1$ |  | $+\\infty$ |\n|---|---|---|---|---|---|---|---|\n| $f'(x)$ |  | $+$ | $0$ | $-$ | $0$ | $+$ |  |\n| $f(x)$ |  | ↗ | $3$ | ↘ | $-1$ | ↗ |  |"
         ]
       },
       {
@@ -1131,7 +1065,7 @@ window.MATHS_EXERCISES_1TECHNO = {
       "answer": "$32$",
       "hint1": "La boucle s'exécute autant de fois que l'indique `range` ; à chaque tour, l'accumulateur est multiplié par le même nombre.",
       "hint2": "Pour `n = 5`, la boucle fait $5$ tours et `p` part de $1$.",
-      "solution": "`p` est multiplié $5$ fois par $2$ : `p = 2^5 = 32`. La fonction renvoie $2^n$ ; ici `f(5)` vaut $32$."
+      "solution": "`p` est multiplié $5$ fois par $2$ : à la fin, `p` vaut $2^5 = 32$. La fonction renvoie $2^n$ ; ici, `f(5)` vaut $32$."
     },
     {
       "id": "1T2-7",

@@ -653,7 +653,7 @@
         return {
           title: 'Indice de Gini d\'une ligne polygonale', skill: 'Calculer un indice de Gini avec des trapèzes', statement: `Le tableau donne la part cumulée des ${q} détenue par les moins riches d'une population.${tableau('Population la moins riche', [20, 40, 60, 80, 100].map((v) => `${v}\\,\\%`), `Part des ${q}`, [...c.slice(1), 100].map((v) => `${v}\\,\\%`))}On relie le point $(0 ; 0)$ et ces cinq points par une ligne polygonale. Calculer l'indice de Gini correspondant.\n\n*Donner la valeur exacte, en écriture décimale.*`, answer: t(g),
           hint1: 'Découpe l\'aire sous la ligne polygonale en cinq trapèzes de même largeur (le premier est un triangle).', hint2: 'Un trapèze a pour aire $0{,}2 \\times \\frac{u + v}{2}$, où $u$ et $v$ sont ses hauteurs, écrites en décimal. Ensuite $G = 1 - 2 \\times \\text{aire}$.',
-          solution: `Les hauteurs successives sont $0$, ${c.slice(1).map((v) => `$${d(v / 100)}$`).join(', ')} et $1$.\n\nEn additionnant les cinq trapèzes, chaque hauteur intermédiaire compte deux fois avec le facteur $\\frac{1}{2}$ : l'aire est $0{,}2 \\times \\left(${c.slice(1).map((v) => d(v / 100)).join(' + ')} + \\frac{1}{2}\\right) = ${d(aire)}$.\n\n$G = 1 - 2 \\times ${d(aire)} = ${d(g)}$.`
+          solution: `Les hauteurs successives sont $0$, ${c.slice(1).map((v) => `$${d(v / 100)}$`).join(', ')} et $1$.\n\nEn additionnant les cinq trapèzes, chaque hauteur intermédiaire compte deux fois avec le facteur $\\frac{1}{2}$ : l'aire est $0{,}2 \\times \\bigl(${c.slice(1).map((v) => d(v / 100)).join(' + ')} + \\frac{1}{2}\\bigr) = ${d(aire)}$.\n\n$G = 1 - 2 \\times ${d(aire)} = ${d(g)}$.`
         };
       },
       () => {

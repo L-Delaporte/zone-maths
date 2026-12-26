@@ -69,12 +69,13 @@ Pas sans préciser à quelle date. Un patient suivi $10$ mois et un patient suiv
 
 :::definition Donnée censurée
 Un patient est **censuré à droite** au temps $c$ si l'on sait seulement que son événement ne s'est pas produit avant $c$. On note souvent sa durée avec un signe plus : $10^{+}$ se lit « au moins $10$ mois ».
+Pourquoi « à droite » ? Sur l'axe du temps, la partie inconnue est celle qui suit $c$.
 :::
 
 On rencontre surtout deux cas :
 
 • l'**exclu-vivant** : il n'a pas eu l'événement à la date de point ;
-• le **perdu de vue** : on n'a plus de ses nouvelles avant la date de point.
+• le **perdu de vue** : on a perdu sa trace avant la date de point.
 
 <svg class="geo-svg-figure" viewBox="0 0 440 290" width="440" height="290" style="width:100%; max-width:440px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Suivi de cinq patients. Le patient 1 est inclus au mois 0 et meurt au mois 4. Le patient 2 est inclus au mois 3 et meurt au mois 9. Le patient 3 est inclus au mois 5 et perdu de vue au mois 15. Le patient 4 est inclus au mois 10 et le patient 5 au mois 0 : tous deux sont vivants à la date de point, au mois 24. Les patients 3, 4 et 5 sont censurés." xmlns="http://www.w3.org/2000/svg"><line x1="392" y1="24" x2="392" y2="212" stroke="var(--fig-orange, #b45309)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="434" y="16" fill="var(--fig-orange, #b45309)" text-anchor="end" font-size="13" font-weight="700" font-family="system-ui, sans-serif">date de point : mois 24</text><text x="8" y="50.5" fill="var(--text-main, #0f172a)" text-anchor="start" font-size="13" font-family="system-ui, sans-serif">Patient 1</text><line x1="92" y1="46" x2="142" y2="46" stroke="var(--fig-bleu, #2563eb)" stroke-width="3"/><line x1="92" y1="39" x2="92" y2="53" stroke="var(--fig-bleu, #2563eb)" stroke-width="2"/><line x1="136" y1="40" x2="148" y2="52" stroke="var(--fig-rouge, #dc2626)" stroke-width="2.6"/><line x1="136" y1="52" x2="148" y2="40" stroke="var(--fig-rouge, #dc2626)" stroke-width="2.6"/><text x="8" y="84.5" fill="var(--text-main, #0f172a)" text-anchor="start" font-size="13" font-family="system-ui, sans-serif">Patient 2</text><line x1="129.5" y1="80" x2="204.5" y2="80" stroke="var(--fig-bleu, #2563eb)" stroke-width="3"/><line x1="129.5" y1="73" x2="129.5" y2="87" stroke="var(--fig-bleu, #2563eb)" stroke-width="2"/><line x1="198.5" y1="74" x2="210.5" y2="86" stroke="var(--fig-rouge, #dc2626)" stroke-width="2.6"/><line x1="198.5" y1="86" x2="210.5" y2="74" stroke="var(--fig-rouge, #dc2626)" stroke-width="2.6"/><text x="8" y="118.5" fill="var(--text-main, #0f172a)" text-anchor="start" font-size="13" font-family="system-ui, sans-serif">Patient 3</text><line x1="154.5" y1="114" x2="274" y2="114" stroke="var(--fig-bleu, #2563eb)" stroke-width="3"/><line x1="154.5" y1="107" x2="154.5" y2="121" stroke="var(--fig-bleu, #2563eb)" stroke-width="2"/><circle cx="279.5" cy="114" r="5.5" fill="none" stroke="var(--text-main, #0f172a)" stroke-width="2"/><text x="8" y="152.5" fill="var(--text-main, #0f172a)" text-anchor="start" font-size="13" font-family="system-ui, sans-serif">Patient 4</text><line x1="217" y1="148" x2="386.5" y2="148" stroke="var(--fig-bleu, #2563eb)" stroke-width="3"/><line x1="217" y1="141" x2="217" y2="155" stroke="var(--fig-bleu, #2563eb)" stroke-width="2"/><circle cx="392" cy="148" r="5.5" fill="none" stroke="var(--text-main, #0f172a)" stroke-width="2"/><text x="8" y="186.5" fill="var(--text-main, #0f172a)" text-anchor="start" font-size="13" font-family="system-ui, sans-serif">Patient 5</text><line x1="92" y1="182" x2="386.5" y2="182" stroke="var(--fig-bleu, #2563eb)" stroke-width="3"/><line x1="92" y1="175" x2="92" y2="189" stroke="var(--fig-bleu, #2563eb)" stroke-width="2"/><circle cx="392" cy="182" r="5.5" fill="none" stroke="var(--text-main, #0f172a)" stroke-width="2"/><line x1="92" y1="212" x2="392" y2="212" stroke="var(--text-main, #0f172a)" stroke-width="1.5"/><line x1="92" y1="212" x2="92" y2="217" stroke="var(--text-main, #0f172a)" stroke-width="1.5"/><text x="92" y="232" fill="var(--text-muted, #64748b)" text-anchor="middle" font-size="13" font-family="system-ui, sans-serif">0</text><line x1="167" y1="212" x2="167" y2="217" stroke="var(--text-main, #0f172a)" stroke-width="1.5"/><text x="167" y="232" fill="var(--text-muted, #64748b)" text-anchor="middle" font-size="13" font-family="system-ui, sans-serif">6</text><line x1="242" y1="212" x2="242" y2="217" stroke="var(--text-main, #0f172a)" stroke-width="1.5"/><text x="242" y="232" fill="var(--text-muted, #64748b)" text-anchor="middle" font-size="13" font-family="system-ui, sans-serif">12</text><line x1="317" y1="212" x2="317" y2="217" stroke="var(--text-main, #0f172a)" stroke-width="1.5"/><text x="317" y="232" fill="var(--text-muted, #64748b)" text-anchor="middle" font-size="13" font-family="system-ui, sans-serif">18</text><line x1="392" y1="212" x2="392" y2="217" stroke="var(--text-main, #0f172a)" stroke-width="1.5"/><text x="392" y="232" fill="var(--text-muted, #64748b)" text-anchor="middle" font-size="13" font-family="system-ui, sans-serif">24</text><text x="392" y="250" fill="var(--text-main, #0f172a)" text-anchor="end" font-size="13" font-family="system-ui, sans-serif">mois écoulés depuis le début de l'étude</text><line x1="12" y1="268" x2="24" y2="280" stroke="var(--fig-rouge, #dc2626)" stroke-width="2.6"/><line x1="12" y1="280" x2="24" y2="268" stroke="var(--fig-rouge, #dc2626)" stroke-width="2.6"/><text x="32" y="279" fill="var(--text-main, #0f172a)" text-anchor="start" font-size="13" font-family="system-ui, sans-serif">décès (événement)</text><circle cx="216" cy="274" r="5.5" fill="none" stroke="var(--text-main, #0f172a)" stroke-width="2"/><text x="230" y="279" fill="var(--text-main, #0f172a)" text-anchor="start" font-size="13" font-family="system-ui, sans-serif">donnée censurée</text></svg>
 
@@ -156,7 +157,7 @@ On part de $12$ mois et on monte jusqu'à la courbe. Une marche se trouve juste 
 :::
 
 :::definition Médiane de survie
-C'est le premier temps où $S(t) \leq 0{,}5$. La moitié des patients, selon l'estimation, ont eu l'événement à ce moment-là.
+C'est le premier temps où $S(t) \leq 0{,}5$. Selon l'estimation, au moins la moitié des patients ont eu l'événement à ce moment-là.
 :::
 
 :::exemple
@@ -181,9 +182,11 @@ Si le traitement ne changeait rien, les événements se répartiraient entre les
 
 :::propriete Hypothèses et effectifs attendus
 • $H_0$ : les deux fonctions de survie sont identiques dans la population.
-• À une date où $d$ événements ont lieu parmi $n$ sujets à risque, dont $n_1$ dans le groupe 1, l'effectif attendu dans ce groupe est
-$$e_1 = d \times \frac{n_1}{n}.$$
-On additionne ces effectifs sur toutes les dates : on obtient $E_1$.
+• À une date donnée, $d$ événements ont lieu parmi $n$ sujets à risque : $n_0$ dans le groupe témoin et $n_1$ dans le groupe traité. Les effectifs attendus sont
+$$e_0 = d \times \frac{n_0}{n} \quad \text{et} \quad e_1 = d \times \frac{n_1}{n}.$$
+On les additionne sur toutes les dates : on obtient $E_0$ et $E_1$, à comparer aux nombres d'événements **observés** $O_0$ et $O_1$.
+
+À chaque date, $e_0 + e_1 = d$. Donc $E_0 + E_1$ est le nombre total d'événements : il suffit de calculer $E_0$, on trouve $E_1$ par différence.
 :::
 
 :::exemple Nos deux groupes de dix patients
@@ -233,6 +236,15 @@ $$HR = \frac{h_1(t)}{h_0(t)},$$
 où $h_1$ concerne le groupe traité et $h_0$ le groupe témoin. S'il garde la même valeur pendant tout le suivi, les risques sont dits **proportionnels**.
 :::
 
+:::exemple Un mois de suivi
+Au début du septième mois, $40$ témoins et $50$ patients traités sont encore en vie. Pendant ce mois, $4$ témoins et $3$ patients traités meurent. On estime le risque instantané par la proportion de décès dans le mois :
+
+• témoins : $\dfrac{4}{40} = 0{,}10$ par mois ;
+• traités : $\dfrac{3}{50} = 0{,}06$ par mois.
+
+Leur rapport donne une estimation du $HR$ : $\dfrac{0{,}06}{0{,}10} = 0{,}6$. On divise par les patients **encore en vie** au début du mois, jamais par l'effectif de départ.
+:::
+
 :::exemple Lire $HR = 0{,}6$
 À chaque instant, parmi les patients encore sans événement, le risque instantané est réduit de $1 - 0{,}6 = 40$ % dans le groupe traité.
 
@@ -276,7 +288,7 @@ Le $HR$ ne change pas. Le risque relatif, lui, dépend de la date. Les deux sont
 :::attention Deux phrases à ne pas écrire
 Avec $HR = 0{,}5$ :
 
-• « les patients traités vivent deux fois plus longtemps » : un $HR$ n'est pas un rapport de médianes (la phrase ne serait juste que si le risque instantané était constant dans chaque groupe) ;
+• « les patients traités vivent deux fois plus longtemps » : un $HR$ n'est pas un rapport de médianes (la phrase serait juste, en moyenne, si le risque instantané était constant dans chaque groupe) ;
 • « deux fois moins de patients traités mourront » : un $HR$ n'est pas un rapport de risques cumulés.
 :::
 
@@ -331,7 +343,7 @@ La puissance dépend surtout du **nombre d'événements** observés, pas du nomb
 
 :::definition Les quatre phases du développement d'un médicament
 
-| Phase | Participants | Question posée |
+| Phase | Participants | Question |
 |:---:|:---|:---|
 | I | quelques dizaines, souvent volontaires sains | Est-il toléré ? À quelles doses ? |
 | II | quelques dizaines à quelques centaines de malades | Quelle dose retenir ? Y a-t-il des signes d'efficacité ? |
@@ -555,7 +567,7 @@ Quand des patients arrêtent leur traitement, les deux groupes finissent par se 
       { q: 'Qui sont les sujets à risque à une date donnée ?', a: 'Les patients encore suivis et sans événement juste avant cette date.' },
       { q: r`Par quoi multiplie-t-on $S$ à une date où $d$ événements ont lieu parmi $n$ sujets à risque ?`, a: r`Par $1 - \dfrac{d}{n}$.` },
       { q: 'Comment lit-on une médiane de survie ?', a: r`C'est le premier temps où $S(t) \leq 0{,}5$. Si la courbe reste au-dessus, la médiane n'est pas atteinte.` },
-      { q: 'Effectif attendu d\'un groupe à une date, dans le test du log-rank ?', a: r`$d \times \dfrac{n_1}{n}$ : les événements répartis en proportion des sujets à risque.` },
+      { q: 'Effectif attendu dans le groupe traité à une date, dans le test du log-rank ?', a: r`$d \times \dfrac{n_1}{n}$ : les $d$ événements de cette date sont répartis en proportion des sujets à risque, $n_1$ traités parmi $n$.` },
       { q: r`Que signifie $HR = 0{,}7$ ?`, a: r`À chaque instant, le risque instantané est réduit de $30$ % parmi les patients traités encore sans événement.` },
       { q: 'Quelle hypothèse faut-il pour résumer l\'effet par un seul HR ?', a: 'Les risques proportionnels : le rapport des risques instantanés reste constant pendant le suivi.' },
       { q: 'Différence entre intention de traiter et per protocole ?', a: 'Intention de traiter : tous les patients, dans leur groupe de tirage au sort. Per protocole : seulement ceux qui ont suivi le protocole.' },

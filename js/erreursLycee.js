@@ -32,12 +32,25 @@
   Object.assign(window.MathsGenerators, {
     // ===================================================================== Seconde
     erreur_2N1() {
+      if (Math.random() < 0.5) {
+        const c = pick([1, 3, 5, 7]), r = (c * c - 1) / 2, fin = r ? ` + ${r}` : '';
+        return {
+          type: 'relations', sujet: 'carré d\'un nombre impair', intro: `Soit $n$ un entier et $A = (2n + ${c})^2$, le carré d'un nombre impair. ${nom()} veut montrer que $A$ est impair.`, fausse: 2,
+          v: { xs: [-3, 1, 2, 5], lettre: 'n', dyn: (n) => ({ A: (2 * n + c) ** 2 }) },
+          lignes: [`$A = (2n + ${c})(2n + ${c})$`, `$A = 4n^2 + ${c * c}$`, { t: `$A = 2(2n^2${fin}) + 1$, donc $A$ est impair.`, c: `4n^2 + ${c * c} = 2(2n^2${fin}) + 1` }],
+          pourquoi: 'Le carré d\'une somme contient un double produit : $(a + b)^2 = a^2 + 2ab + b^2$. La conclusion est vraie, mais cette démonstration ne la prouve pas.',
+          correction: `$A = 4n^2 + ${4 * c}n + ${c * c} = 2(2n^2 + ${2 * c}n${fin}) + 1$ : ce nombre est bien impair.`,
+          demande: 'Quelle est l\'expression développée et réduite de $A$ ?', reponse: `4n^2 + ${4 * c}n + ${c * c}`, cible: 'A', plus: { answerType: 'developpement', placeholder: 'Par exemple 3n^2 + 7n + 2' },
+          indice: 'Teste chaque ligne avec $n = 1$.', indice2: 'Développe le produit de la première ligne : combien de termes obtiens-tu ?'
+        };
+      }
       const q = rnd(1, 9), r = rnd(1, 2), n = 3 * q + r, ch = r === 1 ? '33' : '67';
       return {
         type: 'relations', sujet: 'nombre rationnel ou décimal', intro: `${nom()} veut montrer que $${fr(n, 3)}$ est un nombre décimal.`, fausse: 3,
         lignes: [`$${n} = 3 \\times ${q} + ${r}$`, `$${fr(n, 3)} = ${q} + ${fr(r, 3)}$`, `$${fr(n, 3)} = ${q}{,}${ch}$`, { t: `$${q}{,}${ch} = ${fr(`${q}${ch}`, 100)}$, donc $${fr(n, 3)}$ est décimal.`, c: `${n}/3 = ${q}${ch}/100` }],
         pourquoi: `$${q}{,}${ch}$ est une valeur **approchée** : $3 \\times ${q}{,}${ch} = ${dec(3 * (q + +ch / 100))}$, et non $${n}$.`,
         correction: `$${fr(n, 3)} \\approx ${q}{,}${ch}$. Ce nombre est rationnel, mais il n'est pas décimal : son écriture décimale ne s'arrête jamais.`,
+        demande: `Pour la trouver, on vérifie la troisième ligne. Combien vaut $3 \\times ${q}{,}${ch}$ ?`, reponse: txt(r4(3 * (q + ch / 100))), cible: `3*${q}.${ch}`,
         indice: 'Multiplie chaque résultat par $3$.', indice2: 'Distingue le signe $=$ et le signe $\\approx$.'
       };
     },
@@ -85,6 +98,7 @@
           lignes: [`$-${k}x + ${b} \\leqslant ${d}$`, `$-${k}x \\leqslant ${d - b}$`, `$x \\leqslant ${x0}$`],
           pourquoi: `On a divisé par $-${k}$, un nombre **négatif** : l'ordre s'inverse.`,
           correction: `$x \\geqslant ${x0}$ : l'ensemble des solutions est $[${x0} ; +\\infty[$.`,
+          demande: 'Quel est l\'ensemble des solutions de l\'inéquation ?', reponse: `[${x0} ; +\\infty[`, plus: { answerType: 'intervalle', placeholder: 'Un intervalle, par exemple ]-∞ ; 12]' },
           indice: 'Choisis un nombre qui vérifie la dernière ligne et teste-le dans la première.', indice2: 'Dans quel cas change-t-on le sens d\'une inégalité ?'
         };
       }
@@ -104,7 +118,7 @@
       const s = a - b;
       return {
         type: 'relations', sujet: 'évolutions successives', intro: `Un prix augmente de $${a}\\,\\%$, puis baisse de $${b}\\,\\%$. ${nom()} cherche le coefficient multiplicateur global $k$.`, fausse: 3, v: { k },
-        lignes: [{ t: `La hausse correspond au coefficient $1 + ${fr(a, 100)} = ${dec(1 + a / 100)}$.`, c: `1+${a}/100 = ${1 + a / 100}` }, { t: `La baisse correspond au coefficient $1 - ${fr(b, 100)} = ${dec(1 - b / 100)}$.`, c: `1-${b}/100 = ${1 - b / 100}` }, { t: `Au total, l'évolution est de $${a} - ${b} = ${s}\\,\\%$, donc $k = ${dec(1 + s / 100)}$.`, c: `k = ${1 + s / 100}` }],
+        lignes: [{ t: `La hausse correspond au coefficient $1 + ${fr(a, 100)} = ${dec(1 + a / 100)}$.`, c: `1+${a}/100 = ${1 + a / 100}` }, { t: `La baisse correspond au coefficient $1 - ${fr(b, 100)} = ${dec(1 - b / 100)}$.`, c: `1-${b}/100 = ${1 - b / 100}` }, { t: `Au total, l'évolution est de $${a}\\,\\% - ${b}\\,\\% = ${s}\\,\\%$, donc $k = ${dec(1 + s / 100)}$.`, c: `k = ${1 + s / 100}` }],
         pourquoi: 'La baisse s\'applique au prix **déjà augmenté** : les pourcentages ne se soustraient pas, les coefficients se multiplient.',
         correction: `$k = ${dec(1 + a / 100)} \\times ${dec(1 - b / 100)} = ${dec(k)}$.`,
         demande: 'Combien vaut $k$ ?', reponse: txt(k), cible: 'k',
@@ -125,8 +139,31 @@
     },
 
     erreur_2A2() {
-      const a = rnd(-5, 0), b = a + rnd(6, 10), x1 = a + rnd(1, 2), x2 = b - rnd(1, 2);
+      if (Math.random() < 0.6) {
+        const p = rnd(-3, 4), bas = Math.random() < 0.4, M = bas ? rnd(-9, -4) : rnd(5, 12), a = p - rnd(2, 4), b = p + rnd(2, 4);
+        const quoi = bas ? 'minimum' : 'maximum', signe = bas ? '\\geqslant' : '\\leqslant';
+        return {
+          type: 'relations', sujet: `lire un ${quoi}`, fausse: 2, v: { f: bas ? (x) => M + (x - p) ** 2 : (x) => M - (x - p) ** 2 },
+          intro: `Une fonction $f$ est ${bas ? 'décroissante sur' : 'croissante sur'} $[${a} ; ${p}]$, puis ${bas ? 'croissante sur' : 'décroissante sur'} $[${p} ; ${b}]$, et $f(${p}) = ${M}$. ${nom()} cherche son ${quoi} sur $[${a} ; ${b}]$.`,
+          lignes: [{ t: `Le ${quoi} de $f$ est atteint pour $x = ${p}$.`, c: `f(${a}) ${bas ? '\\geqslant' : '\\leqslant'} f(${p})` }, { t: `Le ${quoi} de $f$ est donc $${p}$.`, c: `f(${p}) = ${p}` }, { t: `Pour tout $x$ de $[${a} ; ${b}]$, on a $f(x) ${signe} ${p}$.`, c: `f(${p}) ${signe} ${p}` }],
+          pourquoi: `Le ${quoi} est une **image** : c'est ${bas ? 'la plus petite' : 'la plus grande'} valeur de $f(x)$. Le nombre $${p}$ est celui pour lequel elle est atteinte.`,
+          correction: `Le ${quoi} de $f$ sur $[${a} ; ${b}]$ est $f(${p}) = ${M}$, atteint pour $x = ${p}$.`,
+          demande: `Quel est le ${quoi} de $f$ sur $[${a} ; ${b}]$ ?`, reponse: M, cible: `f(${p})`,
+          indice: `Sur une courbe, un ${quoi} se lit-il sur l'axe des abscisses ou sur l'axe des ordonnées ?`, indice2: `Que vaut $f(x)$ au point ${bas ? 'le plus bas' : 'le plus haut'} de la courbe ?`
+        };
+      }
       const cr = Math.random() < 0.5;
+      if (Math.random() < 0.5) {
+        const x1 = rnd(-8, -5), x2 = rnd(-4, -1), a = x1 - rnd(1, 2), b = x2 + rnd(1, 3);
+        return {
+          type: 'relations', sujet: 'comparer deux images', intro: `Une fonction $f$ est strictement ${cr ? 'croissante' : 'décroissante'} sur $[${a} ; ${b}]$. ${nom()} compare $f(${x1})$ et $f(${x2})$.`, fausse: 2, v: { f: cr ? (x) => x : (x) => -x },
+          lignes: [{ t: `$${x1}$ et $${x2}$ appartiennent à $[${a} ; ${b}]$.`, c: `${a} \\leqslant ${x1} < ${x2} \\leqslant ${b}` }, `$${x1} > ${x2}$`, { t: `$f$ est ${cr ? 'croissante' : 'décroissante'}, donc $f(${x1}) ${cr ? '>' : '<'} f(${x2})$.`, c: `f(${x1}) ${cr ? '>' : '<'} f(${x2})` }],
+          pourquoi: `Sur la droite graduée, $${x1}$ est à gauche de $${x2}$ : c'est le plus petit des deux.`,
+          correction: `$${x1} < ${x2}$ et $f$ est ${cr ? 'croissante' : 'décroissante'}, donc $f(${x1}) ${cr ? '<' : '>'} f(${x2})$.`,
+          indice: 'Place les deux nombres sur une droite graduée.', indice2: 'Vérifie chaque ligne, sans te fier à la précédente.'
+        };
+      }
+      const a = rnd(-5, 0), b = a + rnd(6, 10), x1 = a + rnd(1, 2), x2 = b - rnd(1, 2);
       return {
         type: 'relations', sujet: 'comparer deux images', intro: `Une fonction $f$ est strictement ${cr ? 'croissante' : 'décroissante'} sur $[${a} ; ${b}]$. ${nom()} compare $f(${x1})$ et $f(${x2})$.`, fausse: 3, v: { f: cr ? (x) => x : (x) => -x },
         lignes: [{ t: `$${x1}$ et $${x2}$ appartiennent à $[${a} ; ${b}]$.`, c: `${a} \\leqslant ${x1} < ${x2} \\leqslant ${b}` }, `$${x1} < ${x2}$`, { t: `$f$ est ${cr ? 'croissante' : 'décroissante'}, donc $f(${x1}) ${cr ? '>' : '<'} f(${x2})$.`, c: `f(${x1}) ${cr ? '>' : '<'} f(${x2})` }],
@@ -153,7 +190,8 @@
         type: 'relations', sujet: 'comparer des inverses', intro: `${nom()} compare $A = ${fr(1, p)} + 1$ et $B = ${fr(1, q)} + 1$.`, fausse: 2, v: { A: 1 / p + 1, B: 1 / q + 1 },
         lignes: [`$0 < ${p} < ${q}$`, `$${fr(1, p)} < ${fr(1, q)}$`, '$A < B$'],
         pourquoi: 'La fonction inverse est **décroissante** sur $]0 ; +\\infty[$ : l\'ordre s\'inverse.',
-        correction: `$${fr(1, p)} > ${fr(1, q)}$, donc $A > B$.`,
+        correction: `$${fr(1, p)} > ${fr(1, q)}$, donc $A > B$ : la différence $A - B = ${fr(1, p)} - ${fr(1, q)} = ${ff(q - p, p * q)}$ est positive.`,
+        demande: `Combien vaut la différence $A - B$ ?${FRACTION}`, reponse: qa(q - p, p * q), cible: 'A - B',
         indice: 'Compare une part de gâteau partagé en $' + p + '$ et une part de gâteau partagé en $' + q + '$.', indice2: 'Quel est le sens de variation de la fonction inverse ?'
       };
     },
@@ -441,6 +479,17 @@
     },
 
     erreur_TA3() {
+      if (Math.random() < 0.5) {
+        const m = rnd(1, 4), n = m + 1, f = (x) => x ** 3 - m * m * x, T = m === 1 ? 'x' : `${m * m}x`;
+        return {
+          type: 'relations', sujet: 'valeurs intermédiaires', intro: `Soit $f(x) = x^3 - ${T}$, continue sur $\\mathbb{R}$. ${nom()} étudie l'équation $f(x) = 0$ sur $[-${n} ; ${n}]$.`, fausse: 4, v: { f },
+          lignes: [`$f(-${n}) = ${f(-n)}$`, `$f(${n}) = ${f(n)}$`, { t: `$0$ est compris entre $f(-${n})$ et $f(${n})$.`, c: `f(-${n}) \\leqslant 0 \\leqslant f(${n})` }, { t: `$f$ est continue, donc l'équation $f(x) = 0$ a une unique solution dans $[-${n} ; ${n}]$.`, c: `f(${m}) \\neq 0` }],
+          pourquoi: 'La continuité donne **au moins** une solution. Pour qu\'elle soit unique, il faut aussi que $f$ soit strictement monotone, et ce n\'est pas le cas ici.',
+          correction: `$f(x) = x(x - ${m})(x + ${m})$ : l'équation a trois solutions dans $[-${n} ; ${n}]$, les nombres $-${m}$, $0$ et $${m}$.`,
+          demande: `Combien de solutions l'équation $f(x) = 0$ a-t-elle dans $[-${n} ; ${n}]$ ?`, reponse: 3, cible: '3',
+          indice: 'Factorise $f(x)$ par $x$.', indice2: 'Quelles sont les hypothèses qui permettent de conclure que la solution est unique ?'
+        };
+      }
       const p = rnd(1, 5), a = rnd(1, 3), b = a + 1, q = rnd(1, 9);
       const f = (x) => x ** 3 + p * x + q;
       const T = p === 1 ? 'x' : `${p}x`;
@@ -643,13 +692,13 @@
     },
 
     erreur_TX4() {
-      const a = 2 * rnd(4, 40) + 1, h = pick([2, 4, 8]), b = a + h;
+      const g = pick([1, 1, 2, 3, 4, 5, 6, 7]), e = pick([2, 3, 4, 5]), k = pick([7, 9, 11, 13, 14, 16, 17, 19].filter((x) => G.gcd(x, e) === 1)), a = g * k, h = g * e, b = a + h, debut = Math.random() < 0.5;
       return {
-        type: 'relations', sujet: 'théorème de Bézout', intro: `${nom()} cherche le PGCD de $${a}$ et de $${b}$.`, fausse: 2,
-        lignes: [`$${b} \\times 1 + ${a} \\times (-1) = ${h}$`, { t: `D'après le théorème de Bézout, le PGCD est donc $${h}$.`, c: `pgcd(${a};${b}) = ${h}` }],
+        type: 'relations', sujet: 'théorème de Bézout', intro: `${nom()} cherche le PGCD de $${a}$ et de $${b}$.`, fausse: debut ? 3 : 2,
+        lignes: [...(debut ? [`$${b} - ${a} = ${h}$`] : []), `$${b} \\times 1 + ${a} \\times (-1) = ${h}$`, { t: `D'après le théorème de Bézout, le PGCD est donc $${h}$.`, c: `pgcd(${a};${b}) = ${h}` }],
         pourquoi: `Si $au + bv = ${h}$, le PGCD **divise** $${h}$, mais il ne lui est pas forcément égal. On ne conclut directement que lorsque $au + bv = 1$.`,
-        correction: `Le PGCD divise $${h}$ et divise $${a}$, qui est impair : il vaut $1$.`,
-        demande: 'Quel est ce PGCD ?', reponse: 1, cible: `pgcd(${a};${b})`,
+        correction: `Le PGCD divise $${b} - ${a} = ${h}$ et divise $${a}$ : c'est le plus grand diviseur commun à $${h}$ et à $${a}$, soit $${g}$.`,
+        demande: 'Quel est ce PGCD ?', reponse: g, cible: `pgcd(${a};${b})`,
         indice: `$${h}$ divise-t-il $${a}$ ?`, indice2: 'Que dit exactement le théorème de Bézout, et dans quel sens ?'
       };
     },
@@ -804,15 +853,16 @@
       };
     },
 
+    // deux travaux : la valeur de départ oubliée (ligne 1 fausse), ou reprise à chaque tour (ligne 2 fausse)
     erreur_1T2() {
-      const L = [rnd(2, 9), rnd(2, 9), rnd(2, 9)], d = rnd(0, 5), s = L[0] + L[1] + L[2] + d;
+      const oubli = Math.random() < 0.5, L = [rnd(2, 9), rnd(2, 9), rnd(2, 9)], d = rnd(oubli ? 1 : 0, 5), S = [d + L[0], d + L[0] + L[1], d + L[0] + L[1] + L[2]], s = S[2], avant = oubli ? [0, L[0], L[0] + L[1]] : [d, d, d];
       return {
-        type: 'relations', sujet: 'accumulateur', intro: `Voici un programme.${python([`s = ${d}`, `for x in [${L.join(', ')}]:`, '    s = s + x', 'print(s)'])}${nom()} suit la valeur de s.`, fausse: 2,
-        lignes: [{ t: `Après le premier tour, s vaut $${d} + ${L[0]} = ${d + L[0]}$.`, c: `${d}+${L[0]} = ${d + L[0]}` }, { t: `Après le deuxième tour, s vaut $${d} + ${L[1]} = ${d + L[1]}$.`, c: `${d + L[1]} = ${d + L[0] + L[1]}` }, { t: `Après le troisième tour, s vaut $${d} + ${L[2]} = ${d + L[2]}$.`, c: `${d + L[2]} = ${s}` }],
-        pourquoi: `s garde sa valeur d'un tour à l'autre : au deuxième tour, on ajoute $${L[1]}$ à $${d + L[0]}$, et non à $${d}$.`,
-        correction: `Deuxième tour : $${d + L[0]} + ${L[1]} = ${d + L[0] + L[1]}$. Troisième tour : $${d + L[0] + L[1]} + ${L[2]} = ${s}$.`,
+        type: 'relations', sujet: 'accumulateur', intro: `Voici un programme.${python([`s = ${d}`, `for x in [${L.join(', ')}]:`, '    s = s + x', 'print(s)'])}${nom()} suit la valeur de s.`, fausse: oubli ? 1 : 2,
+        lignes: ['premier', 'deuxième', 'troisième'].map((t, i) => ({ t: `Après le ${t} tour, s vaut $${avant[i]} + ${L[i]} = ${avant[i] + L[i]}$.`, c: `${avant[i] + L[i]} = ${S[i]}` })),
+        pourquoi: oubli ? `s part de $${d}$, la valeur écrite avant la boucle, et non de $0$.` : `s garde sa valeur d'un tour à l'autre : au deuxième tour, on ajoute $${L[1]}$ à $${S[0]}$, et non à $${d}$.`,
+        correction: `${oubli ? `Premier tour : $${d} + ${L[0]} = ${S[0]}$. ` : ''}Deuxième tour : $${S[0]} + ${L[1]} = ${S[1]}$. Troisième tour : $${S[1]} + ${L[2]} = ${s}$.`,
         demande: 'Quel nombre le programme affiche-t-il ?', reponse: s, cible: `${d}+${L.join('+')}`,
-        indice: 'Fais un tableau avec une ligne par tour et une colonne pour s.', indice2: 'La ligne « s = » placée avant la boucle n\'est exécutée qu\'une fois.'
+        indice: 'Fais un tableau avec une ligne par tour et une colonne pour s.', indice2: 'La ligne « s = » placée avant la boucle donne la valeur de départ de s. Elle n\'est exécutée qu\'une fois.'
       };
     },
 

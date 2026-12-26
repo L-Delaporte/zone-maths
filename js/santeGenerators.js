@@ -389,7 +389,7 @@
     return { VP, FN, FP, VN };
   }
   const tabTex = (a, b, c, d, r1, r2, c1, c2) =>
-    `$$\\begin{array}{c|cc} & \\text{${c1}} & \\text{${c2}} \\\\ \\hline \\text{${r1}} & ${a} & ${b} \\\\ \\text{${r2}} & ${c} & ${d} \\end{array}$$`;
+    `$$\\begin{array}{c|c:c} & \\text{${c1}} & \\text{${c2}} \\\\ \\hline \\text{${r1}} & ${a} & ${b} \\\\ \\text{${r2}} & ${c} & ${d} \\end{array}$$`;
 
   /** Statistique descriptive (sante-10, pass-01) : changement d'unité °C → °F, transformation affine */
   function tempAffine(t, id) {
@@ -473,7 +473,7 @@
         } while (!Number.isInteger(rd(10 * Sp / Np, 6)) && essai < 300);
         const ans = rd(Sp / Np, 1);
         return Q(id, t, 'Moyenne pondérée', 'Calculer une moyenne à partir d\'un tableau d\'effectifs',
-          `Le tableau donne la durée d'hospitalisation (en jours) des patients d'un service : $$\\begin{array}{c|cccc} \\text{Durée (jours)} & ${vals.join(' & ')} \\\\ \\hline \\text{Effectif} & ${effs.join(' & ')} \\end{array}$$ Calculer la durée moyenne d'hospitalisation, arrondie au dixième si nécessaire.`,
+          `Le tableau donne la durée d'hospitalisation (en jours) des patients d'un service : $$\\begin{array}{c|c:c:c:c} \\text{Durée (jours)} & ${vals.join(' & ')} \\\\ \\hline \\text{Effectif} & ${effs.join(' & ')} \\end{array}$$ Calculer la durée moyenne d'hospitalisation, arrondie au dixième si nécessaire.`,
           `$${D(ans)}$`, distinct(ans, [rd(vals.reduce((s2, v) => s2 + v, 0) / 4, 2), rd(Sp / 4, 1), rd(Np / 4, 2)]).map((v) => `$${D(v)}$`),
           'Chaque durée compte autant de fois que son effectif : $\\bar x = \\dfrac{\\sum n_i x_i}{\\sum n_i}$.',
           `Effectif total : $${Np}$ ; somme des produits $n_i x_i$ : $${vals.map((v, i) => `${effs[i]} \\times ${v}`).join(' + ')} = ${Sp}$.`,
@@ -1070,7 +1070,7 @@
       if ((ys[0] + ys[4]) % 2) ys[4] += 1;
       const area = (ys[0] + ys[4]) / 2 + ys[1] + ys[2] + ys[3];
       return Q(id, t, 'Méthode des trapèzes', 'Estimer une aire sous la courbe par la méthode des trapèzes',
-        `On mesure la concentration d'un médicament (en mg/L) toutes les heures : $\\begin{array}{c|ccccc} t\\ (\\mathrm{h}) & 0 & 1 & 2 & 3 & 4 \\\\ \\hline C & ${ys.join(' & ')} \\end{array}$. Estimer l'aire sous la courbe entre $0$ et $4$ h par la méthode des trapèzes (en mg·h/L).`,
+        `On mesure la concentration d'un médicament (en mg/L) toutes les heures : $\\begin{array}{c|c:c:c:c:c} t\\ (\\mathrm{h}) & 0 & 1 & 2 & 3 & 4 \\\\ \\hline C & ${ys.join(' & ')} \\end{array}$. Estimer l'aire sous la courbe entre $0$ et $4$ h par la méthode des trapèzes (en mg·h/L).`,
         `$${D(area)}$`, [`$${ys.reduce((s, y) => s + y, 0)}$`, `$${ys[0] + ys[1] + ys[2] + ys[3]}$`, `$${D(area + (ys[0] + ys[4]) / 2)}$`],
         'Chaque trapèze a une largeur de 1 h et une aire égale à la moyenne de ses deux hauteurs.',
         'Les mesures extrêmes comptent pour moitié, les mesures intermédiaires en entier.',
@@ -1138,7 +1138,7 @@
       const xbm = x0 + 2 * dx;
       const sy = ys.reduce((s2, y) => s2 + y, 0);
       return Q(id, t, 'Point moyen', 'Calculer les coordonnées du point moyen d\'un nuage',
-        `On mesure la fréquence cardiaque $y$ (en battements par minute) d'un patient $x$ minutes après un effort : $$\\begin{array}{c|ccccc} x & ${xs.join(' & ')} \\\\ \\hline y & ${ys.join(' & ')} \\end{array}$$ Le point moyen du nuage est $G(\\bar x ; \\bar y)$, avec $\\bar x = ${xbm}$. Calculer $\\bar y$.`,
+        `On mesure la fréquence cardiaque $y$ (en battements par minute) d'un patient $x$ minutes après un effort : $$\\begin{array}{c|c:c:c:c:c} x & ${xs.join(' & ')} \\\\ \\hline y & ${ys.join(' & ')} \\end{array}$$ Le point moyen du nuage est $G(\\bar x ; \\bar y)$, avec $\\bar x = ${xbm}$. Calculer $\\bar y$.`,
         `$${ybm}$`, distinct(ybm, [ys[2], rd((Math.min(...ys) + Math.max(...ys)) / 2, 1), rd(sy / 4, 2), xbm]).slice(0, 3).map((v) => `$${D(v)}$`),
         'Le point moyen a pour coordonnées la moyenne des abscisses et la moyenne des ordonnées.',
         `Somme des ordonnées : $${ys.join(' + ')} = ${sy}$.`,
@@ -1218,7 +1218,7 @@
       const b = yb - 3 * a;
       const sxy = [1, 2, 3, 4, 5].reduce((acc, x, i) => acc + (x - 3) * (ys[i] - yb), 0);
       return Q(id, t, askB ? 'Droite des moindres carrés' : 'Pente à partir des données', 'Déterminer une droite de régression à partir des données',
-        `On relève la masse $y$ (en g) d'une culture au jour $x$ : $\\begin{array}{c|ccccc} x & 1 & 2 & 3 & 4 & 5 \\\\ \\hline y & ${ys.join(' & ')} \\end{array}$. Déterminer ${askB ? 'l\'ordonnée à l\'origine $b$' : 'la pente $a$'} de la droite des moindres carrés $y = ax + b$.`,
+        `On relève la masse $y$ (en g) d'une culture au jour $x$ : $\\begin{array}{c|c:c:c:c:c} x & 1 & 2 & 3 & 4 & 5 \\\\ \\hline y & ${ys.join(' & ')} \\end{array}$. Déterminer ${askB ? 'l\'ordonnée à l\'origine $b$' : 'la pente $a$'} de la droite des moindres carrés $y = ax + b$.`,
         askB ? `$${b}$` : `$${a}$`, askB ? [`$${yb}$`, `$${yb + 3 * a}$`, `$${ys[0]}$`] : [`$${D(sxy / 5)}$`, `$${ys[4] - ys[3]}$`, `$${-a}$`],
         'Calculer d\'abord les moyennes $\\bar x$ et $\\bar y$.',
         '$a = \\dfrac{\\sum (x_i - \\bar x)(y_i - \\bar y)}{\\sum (x_i - \\bar x)^2}$, puis $b = \\bar y - a\\bar x$.',

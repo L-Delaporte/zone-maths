@@ -45,7 +45,7 @@ const html = read('index.html');
 const dataFiles = new Set([...html.matchAll(/<script[^>]+src="(js\/data\/[^"?]+)/g)].map(m => m[1]));
 const bundles = JSON.parse(html.match(/<script[^>]*id="level-bundles"[^>]*>([\s\S]*?)<\/script>/)[1]);
 Object.values(bundles).flat().map(u => u.split('?')[0]).filter(f => f.startsWith('js/data/')).forEach(f => dataFiles.add(f));
-dataFiles.forEach(run);
+[...require('./load_site').DRAWING_FILES, ...dataFiles].forEach(run);
 ['js/mathRenderer.js', 'js/diaporamaEngine.js', 'js/proofEngine.js'].forEach(run);
 
 const katexCtx = {};
@@ -77,6 +77,50 @@ Object.entries(shownAs).forEach(([saisie, attendu]) => {
   const obtenu = D.formatAnswerForDisplay(saisie).replace(/<\/?[a-zA-Z][^>]*>/g, '').trim();
   expect(obtenu === attendu, `Affichage de « ${saisie} » : attendu ${attendu}, obtenu ${obtenu}`);
 });
+// Négatif, couple, intervalle, expression littérale : en écriture mathématique, sans espace après la virgule décimale
+Object.entries({
+  '-2': '$-2$', '(5;1)': '$(5;1)$', '12x-15': '$12x-15$', '4n + 3': '$4n + 3$', '16π-24√3': '$16π-24\\sqrt{3}$',
+  '(3,5;-2,25)': '$(3{,}5;-2{,}25)$', ']-6;6[': '$\\left]-6;6\\right[$', '[4;+∞[': '$\\left[4;+∞\\right[$',
+  '12': '12', '0,97': '0,97', '6 cm': '6 cm', 'BACD': 'BACD', 'aucune': 'aucune', '2 h 30 min': '2 h 30 min', 'A ; C': 'A ; C'
+}).forEach(([saisie, attendu]) => {
+  const obtenu = D.formatAnswerForDisplay(saisie).replace(/<\/?[a-zA-Z][^>]*>/g, '').replace(/[\u00a0\u202f]/g, ' ').trim();
+  expect(obtenu === attendu, `Affichage de « ${saisie} » : attendu ${attendu}, obtenu ${obtenu}`);
+});
+
+// --- Énoncé, choix et copie d'une question --------------------------------------------------------------
+Object.entries({
+  'Calculer $2+3$.\n\n*Saisir un nombre entier.*': 'Calculer $2+3$.\n\n*Donner un nombre entier.*',
+  'Calculer.\n\n*Saisir la valeur exacte : entier, décimal ou fraction irréductible (par exemple -7/3).*': 'Calculer.\n\n*Donner la valeur exacte : entier, décimal ou fraction irréductible.*',
+  'Calculer.\n\n*Saisir la réponse sous la forme (a ; b), par exemple (2;-1/3).*': 'Calculer.\n\n*Donner la réponse sous la forme (a ; b).*',
+  "Dériver.\n\n*On écrit $f'(x) = ke^{x}$ : saisir $k$.*": "Dériver.\n\n*On écrit $f'(x) = ke^{x}$ : donner $k$.*",
+  'Donner la valeur exacte de $\\sin x$.\n\n*Saisir la valeur exacte.*': 'Donner la valeur exacte de $\\sin x$.',
+  'Convertir.\n\n*(Saisir par exemple `7,8*10^5`.)*': 'Convertir.',
+  'Calculer.\n\n*Saisir le nombre seul, en mg.*': 'Calculer.\n\n*Donner le nombre seul, en mg.*',
+  '**Pour aller plus loin** : saisir la donnée.': '**Pour aller plus loin** : saisir la donnée.'
+}).forEach(([statement, attendu]) => {
+  const obtenu = D.statementOf({ statement });
+  expect(obtenu === attendu, `Consigne de rituel : attendu ${JSON.stringify(attendu)}, obtenu ${JSON.stringify(obtenu)}`);
+});
+const mcq = { type: 'mcq', statement: 'Laquelle de ces écritures est égale à $\\frac{1}{2}$ ?', options: ['$0{,}2$', '$\\frac{3}{6}$', '$x^2$'], correctIndex: 1 };
+for (const [où, rendu] of [['écran de question', D.questionHtml(mcq)], ['feuille', D.sheetQuestionHtml(mcq)]]) {
+  mcq.options.forEach((o, i) => expect(rendu.includes(o) && rendu.includes(`${'ABC'[i]}.`), `QCM du rituel : choix ${'ABC'[i]} absent (${où})`));
+}
+expect(D.sheetAnswerHtml(mcq).startsWith('B. '), 'QCM du rituel : le corrigé ne donne pas la lettre du bon choix');
+expect(D.plainQuestion(mcq) === 'Laquelle de ces écritures est égale à 1/2 ? (A. 0,2 ; B. 3/6 ; C. x²)', `Copie d'un QCM : ${D.plainQuestion(mcq)}`);
+const programme = 'Que fait ce programme ?\n\n```python\nfor i in range(3):\n    print(i)\n```';
+expect(/<pre[^>]*>[\s\S]*range\(3\):\n    print/.test(D.sheetQuestionHtml({ type: 'exact', statement: programme })), 'Feuille du rituel : un programme perd ses lignes');
+expect(!/\n/.test(D.compactStatement({ statement: 'Calculer\n$2+3$.' })), 'Feuille du rituel : un énoncé simple tient sur une ligne');
+Object.entries({
+  '$\\dfrac{-3}{4} \\times 10^{-2}$': '-3/4 × 10⁻²', '$\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}$': '[1 | 2 // 3 | 4]',
+  'Calculer.\n\n*Donner un entier.*': 'Calculer.\n\nDonner un entier.', '$30^\\circ$': '30°', '$\\sqrt{x+1} \\leqslant u_{n+1}$': '√(x+1) ≤ uₙ₊₁', '$\\left]-\\infty\\,;\\,2\\right]$': ']-∞ ; 2]', '$(AB) \\parallel (CD)$': '(AB) ∥ (CD)'
+}).forEach(([texte, attendu]) => expect(D.plainText(texte) === attendu, `Copie de ${texte} : attendu ${attendu}, obtenu ${D.plainText(texte)}`));
+
+// --- Classes de la feuille présentes dans la feuille de style ---------------------------------------------
+// Un nettoyage du 30 octobre 2026 en avait supprimé cinq : numéros isolés, zoom sans effet.
+const css = read('css/style.css');
+new Set([...read('js/diaporamaEngine.js').matchAll(/class="(diapo-[\w -]+)"/g)].flatMap(m => m[1].split(/\s+/)).filter(c => !['diapo-col-body'].includes(c)))
+  .forEach(c => expect(new RegExp(`\\.${c}(?![\\w-])`).test(css), `Classe .${c} du rituel absente de css/style.css`));
+
 const sentence = D.formatAnswerForDisplay('La valeur vaut sqrt(2)');
 expect(sentence.includes('sqrt(2)') && !sentence.includes('$'), 'Une phrase ne doit pas être réécrite');
 

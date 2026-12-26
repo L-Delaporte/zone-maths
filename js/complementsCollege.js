@@ -15,7 +15,7 @@
   const dec = (x) => G.formatDecimal(x);
   const txt = (x) => G.formatDecimal(x, { text: true });
   const R = (v) => Math.round(v * 100) / 100;
-  const INK = 'var(--text-main, #0f172a)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--danger, #dc2626)';
+  const INK = 'var(--text-main, #0f172a)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--fig-rouge, #dc2626)';
   const exo = (o) => Object.assign({ type: 'exact' }, o);
   const code = (lignes) => `\n\n\`\`\`text\n${lignes.join('\n')}\n\`\`\`\n\n`;
   const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="width:100%; max-width:${w}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
@@ -320,15 +320,15 @@
     // ------------------------------------------------------------------ 3e
     complement_Org3(tier) {
       if (tier === 1) {
-        const k = rnd(1, 30), versKm = Math.random() < 0.5, ms = 5 * rnd(1, 12), kmh = ms * 3.6;
+        const w = rnd(1, 10), versKm = Math.random() < 0.5, ms = 5 * rnd(1, 12), kmh = ms * 3.6, mil = (x) => String(x).replace(/\B(?=(\d{3})+$)/g, '\\,');
         return versKm ? exo({
           title: 'Convertir une vitesse en km/h', skill: 'Convertir une grandeur composée', statement: `Un ${pick(['cycliste', 'train', 'guépard', 'scooter'])} avance à $${ms}$ m/s. Quelle est sa vitesse en km/h ?`.replace(/Un \S+/, ms > 30 ? 'Un train' : ms > 15 ? 'Un guépard' : 'Un cycliste'), answer: txt(kmh),
           hint1: 'Combien de mètres parcourt-il en une heure ?', hint2: 'Une heure compte $3\\,600$ secondes ; un kilomètre, $1\\,000$ mètres.',
-          solution: `En $1$ h, soit $3\\,600$ s, il parcourt $${ms} \\times 3600 = ${ms * 3600}$ m, c'est-à-dire $${dec(kmh)}$ km. Sa vitesse est $${dec(kmh)}$ km/h.`
+          solution: `En $1$ h, soit $3\\,600$ s, il parcourt $${ms} \\times 3\\,600 = ${mil(ms * 3600)}$ m, c'est-à-dire $${dec(kmh)}$ km. Sa vitesse est $${dec(kmh)}$ km/h.`
         }) : exo({
-          title: 'Convertir une vitesse en m/s', skill: 'Convertir une grandeur composée', statement: `Une voiture roule à $${18 * (k % 7 + 1)}$ km/h. Quelle est sa vitesse en m/s ?`, answer: String(5 * (k % 7 + 1)),
-          hint1: 'Convertis les kilomètres en mètres et les heures en secondes.', hint2: 'En une heure, elle parcourt cette distance en $3\\,600$ secondes.',
-          solution: `En $3\\,600$ s, elle parcourt $${18 * (k % 7 + 1)}$ km, soit $${18000 * (k % 7 + 1)}$ m. $${18000 * (k % 7 + 1)} \\div 3600 = ${5 * (k % 7 + 1)}$ : sa vitesse est $${5 * (k % 7 + 1)}$ m/s.`
+          title: 'Convertir une vitesse en m/s', skill: 'Convertir une grandeur composée', statement: `${w > 7 ? 'Un train' : 'Une voiture'} roule à $${18 * w}$ km/h. Quelle est sa vitesse en m/s ?`, answer: String(5 * w),
+          hint1: 'Convertis les kilomètres en mètres et les heures en secondes.', hint2: `$${18 * w}$ km, c'est $${mil(18000 * w)}$ m, parcourus en $3\\,600$ secondes.`,
+          solution: `En $1$ h, soit $3\\,600$ s, on parcourt $${18 * w}$ km, soit $${mil(18000 * w)}$ m. $${mil(18000 * w)} \\div 3\\,600 = ${5 * w}$ : la vitesse est $${5 * w}$ m/s.`
         });
       }
       const v = pick([60, 80, 90, 100, 120]), min = pick([15, 30, 45, 75, 90, 105, 12, 20, 40].filter((t) => (v * t) % 6 === 0));

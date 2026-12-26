@@ -21,7 +21,7 @@
   const PLANCHES_ALGEBRE = [
     {
       title: '1. Comment se servir de ces planches',
-      content: r`Le jour de l'épreuve, vous remettez au jury une feuille de **trois à six énoncés**. Vous motivez vos choix pendant dix minutes au plus, puis vous résolvez **un** exercice au tableau en quinze minutes au plus. Le jury interroge ensuite sur toute la feuille.
+      content: r`Le jour de l'épreuve, vous remettez au jury une feuille de **trois à six énoncés**. Vous motivez vos choix pendant dix minutes au plus, puis vous résolvez **un** exercice au tableau en quinze minutes au plus. Le jury interroge ensuite sur toute la feuille, et peut aussi poser un exercice qui n'y figure pas.
 
 Chacune des dix planches suit cet ordre.
 
@@ -35,7 +35,7 @@ Chacune des dix planches suit cet ordre.
 :::methode Travailler une planche en quatre temps
 **1. Chercher** les quatre exercices, papier et crayon, sans ouvrir les corrigés.
 **2. Rédiger** la motivation en cinq phrases, puis la comparer à celle de la planche.
-**3. Refaire au tableau** l'exercice à présenter, sans notes, avec un chronomètre.
+**3. Refaire au tableau** l'exercice à présenter, sans notes, avec un chronomètre. Les corrigés sont plus détaillés qu'un exposé : décider d'avance ce que l'on écrit et ce que l'on dit seulement.
 **4. Modifier** la planche : retirer un exercice, en ajouter un des vôtres, et dire pourquoi.
 :::
 
@@ -89,16 +89,16 @@ Au jeu de taquin, quinze pièces numérotées occupent une grille $4 \times 4$ o
 :::methode Motiver ce choix devant le jury
 **Ordre.** L'exercice 1 installe l'outil. L'exercice 2 fait de l'ordre d'une permutation une vraie question et relie le sujet à l'arithmétique. L'exercice 3 passe d'une permutation à **toutes** les permutations. L'exercice 4 utilise la signature sans rien calculer.
 **Difficultés prévues.** Exercice 2 : trouver la formule unique $i \mapsto 2i$ modulo $2n - 1$. Exercice 3 : voir qu'un seul cycle peut être trop long. Exercice 4 : penser à la couleur de la case vide.
-**Aides.** Exercice 2 : faire suivre la carte $1$ d'un paquet de $8$. Exercice 3 : traiter $n = 2$ avec six jetons de papier.
+**Aides.** Exercice 2 : faire suivre la carte $1$ d'un paquet de $8$. Exercice 3 : traiter $n = 2$ avec quatre jetons de papier.
 :::
 
 :::demonstration Exercice 3, corrigé complet
 1. **Modèle.** Soit $\sigma(i)$ le numéro rangé dans le tiroir $i$. La répartition est une permutation $\sigma$ de $[\![1 ; 2n]\!]$, et les $(2n)!$ permutations sont équiprobables.
 2. **Ce que voit un joueur.** Le joueur $i$ ouvre les tiroirs $i, \sigma(i), \sigma^2(i), \dots$ et y lit $\sigma(i), \sigma^2(i), \sigma^3(i), \dots$ Il lit $i$ pour la première fois à la $\ell$-ième ouverture, où $\ell$ est la longueur du cycle de $\sigma$ qui contient $i$.
 3. **Condition de réussite.** Le joueur $i$ réussit si et seulement si $\ell \leq n$. L'équipe gagne donc si et seulement si $\sigma$ n'a **aucun cycle de longueur strictement supérieure à $n$**.
-4. **Au plus un cycle trop long.** La somme des longueurs des cycles vaut $2n$ : deux cycles de longueur supérieure à $n$ ne peuvent coexister. Les événements $A_k$ : « $\sigma$ a un cycle de longueur $k$ », pour $n + 1 \leq k \leq 2n$, sont donc deux à deux incompatibles.
+4. **Au plus un cycle trop long.** La somme des longueurs des cycles vaut $2n$ : deux cycles de longueur strictement supérieure à $n$ ne peuvent coexister. Les événements $A_k$ : « $\sigma$ a un cycle de longueur $k$ », pour $n + 1 \leq k \leq 2n$, sont donc deux à deux incompatibles.
 5. **Dénombrement de $A_k$.** On choisit le support du cycle : $\binom{2n}{k}$ façons. On choisit un cycle sur ce support : $(k-1)!$ façons. On permute librement le reste : $(2n-k)!$ façons. Chaque permutation de $A_k$ est obtenue une seule fois, car son cycle de longueur $k$ est unique. Donc
-$$\begin{aligned}\operatorname{card}A_k &= \frac{(2n)!}{k!\,(2n-k)!}\,(k-1)!\,(2n-k)! \\[6pt] &= \frac{(2n)!}{k}, \qquad \mathbb{P}(A_k) = \frac1k.\end{aligned}$$
+$$\begin{aligned}&\operatorname{card}A_k \\[4pt] &= \frac{(2n)!}{k!\,(2n-k)!}\,(k-1)!\,(2n-k)! \\[6pt] &= \frac{(2n)!}{k}, \qquad \mathbb{P}(A_k) = \frac1k.\end{aligned}$$
 6. **Probabilité de gagner.** $p_n = 1 - s_n$, avec $\displaystyle s_n = \sum_{k=n+1}^{2n}\frac1k$.
 7. **Limite.** $s_n = \frac1n\sum_{j=1}^n\frac{1}{1 + j/n}$ est une somme de Riemann de la fonction continue $x \mapsto \frac{1}{1+x}$ sur $[0 ; 1]$ : elle tend vers $\ln 2$. Donc $p_n \to 1 - \ln 2 \approx 0{,}307$.
 8. **Sens de variation.** $s_{n+1} - s_n = \frac{1}{2n+1} + \frac{1}{2n+2} - \frac{1}{n+1} = \frac{1}{2n+1} - \frac{1}{2n+2} > 0$. La suite $(p_n)$ décroît : on garde **plus de $30\,\%$** de chances, quel que soit le nombre de joueurs.
@@ -107,7 +107,7 @@ $$\begin{aligned}\operatorname{card}A_k &= \frac{(2n)!}{k!\,(2n-k)!}\,(k-1)!\,(2
 :::
 
 :::demonstration Exercice 1, solution
-$\sigma = (1\ 4\ 7\ 2)(3\ 9\ 5)(6\ 8)$. **Ordre** : $\operatorname{ppcm}(4, 3, 2) = 12$. **Signature** : $(-1) \times 1 \times (-1) = 1$.
+$\sigma = (1\ 4\ 7\ 2)(3\ 9\ 5)(6\ 8)$. **Ordre** : $\operatorname{ppcm}(4, 3, 2) = 12$. **Signature** : un cycle de longueur $\ell$ a pour signature $(-1)^{\ell-1}$, donc $\varepsilon(\sigma) = (-1) \times 1 \times (-1) = 1$.
 
 **Puissance.** $2027 = 12 \times 168 + 11$, donc $\sigma^{2027} = \sigma^{11} = \sigma^{-1} = (1\ 2\ 7\ 4)(3\ 5\ 9)(6\ 8)$.
 
@@ -117,7 +117,7 @@ $\sigma = (1\ 4\ 7\ 2)(3\ 9\ 5)(6\ 8)$. **Ordre** : $\operatorname{ppcm}(4, 3, 2
 :::demonstration Exercice 2, solution
 **1.** Une carte de la première moitié passe de la position $i$ à la position $2i$. Une carte de la seconde moitié, en position $n + j$, passe en $2j + 1 = 2(n + j) - (2n - 1)$. Dans les deux cas, la position est multipliée par $2$ modulo $2n - 1$ ; la dernière carte, en position $2n - 1$, ne bouge pas.
 
-**2.** Après $k$ mélanges, la carte $1$ est en position $2^k$ modulo $2n - 1$. Tout est rangé si et seulement si $2^k \equiv 1 \pmod{2n - 1}$ : le nombre cherché est l'**ordre de $2$ modulo $2n - 1$**. Pour $52$ cartes, $2^8 = 256 = 5 \times 51 + 1$ et $2^4 = 16 \not\equiv 1 \pmod{51}$ : l'ordre divise $8$ sans diviser $4$. Il faut $8$ mélanges.
+**2.** Après $k$ mélanges, la carte $i$, avec $0 \leq i \leq 2n - 2$, est en position $2^ki$ modulo $2n - 1$. Tout est rangé si et seulement si $2^k \equiv 1 \pmod{2n - 1}$ : la carte $1$ l'impose, et cela suffit pour toutes les autres. Le nombre cherché est l'**ordre de $2$ modulo $2n - 1$**. Pour $52$ cartes, $2^8 = 256 = 5 \times 51 + 1$ et $2^4 = 16 \not\equiv 1 \pmod{51}$ : l'ordre divise $8$ sans diviser $4$. Il faut $8$ mélanges.
 
 **3.** Le programme ne suppose rien : il compose la permutation avec elle-même.
 @PY302@
@@ -132,7 +132,7 @@ On colorie la grille en damier. À chaque coup, la case vide change de couleur. 
 
 **Prolongements**
 
-• Exercice 2 : si la carte du dessus passe en deuxième position, on multiplie par $2$ modulo $2n + 1$ ; un paquet de $52$ cartes demande alors $52$ mélanges.
+• Exercice 2 : si la carte du dessus passe en deuxième position, on numérote les positions de $1$ à $2n$ et l'on multiplie par $2$ modulo $2n + 1$ ; un paquet de $52$ cartes demande alors $52$ mélanges.
 • Exercice 3 : la longueur du cycle qui contient $1$ suit la loi uniforme sur $[\![1 ; 2n]\!]$. Le troisième sujet de ce chapitre étudie le nombre de cycles.
 • Exercice 4 : on peut montrer que toutes les dispositions paires sont accessibles, soit la moitié des $15!$ dispositions où la case vide est à sa place.
 
@@ -186,7 +186,7 @@ print([(n, ordre(melange(n))) for n in (8, 32, 52, 54, 64)])
 :::
 
 :::exemple Exercice 2 (application)
-Soit $P = X^5 - 5X^3 + 5X + 2$. Calculer le PGCD de $P$ et $P'$ par l'algorithme d'Euclide. En déduire la factorisation de $P$, puis la valeur exacte de $\cos\frac\pi5$. On pourra utiliser la formule $2\cos 5\theta = u^5 - 5u^3 + 5u$, où $u = 2\cos\theta$.
+Soit $P = X^5 - 5X^3 + 5X + 2$. Calculer le PGCD de $P$ et $P'$ par l'algorithme d'Euclide. En déduire la factorisation de $P$ dans $\mathbb{Q}[X]$, puis la valeur exacte de $\cos\frac\pi5$. On pourra utiliser la formule $2\cos 5\theta = u^5 - 5u^3 + 5u$, où $u = 2\cos\theta$.
 :::
 
 :::exemple Exercice 3 (recherche, à présenter, avec un programme)
@@ -203,7 +203,7 @@ Soit $m, n \geq 1$ et $d = m \wedge n$. Montrer que $(X^m - 1) \wedge (X^n - 1) 
 :::methode Motiver ce choix devant le jury
 **Ordre.** L'exercice 1 met les deux anneaux côte à côte. L'exercice 2 montre un PGCD **utile** : on factorise sans connaître une seule racine. L'exercice 3 demande un raisonnement complet à partir de Bézout. L'exercice 4 fait tourner Euclide sur des exposants et traite deux anneaux d'un coup.
 **Difficultés prévues.** Exercice 2 : des coefficients fractionnaires, que l'on évite en multipliant par une constante. Exercice 3 : choisir **une** écriture parmi une infinité.
-**Aide.** Exercice 3 : placer les entiers de $0$ à $27$ dans un tableau à $5$ colonnes et entourer les multiples de $8$.
+**Aide.** Exercice 3 : écrire les entiers de $0$ à $39$ dans un tableau à $5$ colonnes et entourer les multiples de $8$. Il y en a un par colonne, et l'on peut rendre tout ce qui est écrit au-dessous de lui.
 :::
 
 :::demonstration Exercice 3, corrigé complet
@@ -218,8 +218,8 @@ Il n'est pas réalisable, et tout entier strictement supérieur l'est.
 4. **Une symétrie.** Soit $n = ax + by$ l'écriture de référence de $n$. Alors
 $$N - n = a(b - 1 - x) + b(-1 - y),$$
 et $0 \leq b - 1 - x \leq b - 1$ : c'est l'écriture de référence de $N - n$. Or $-1 - y \geq 0$ équivaut à $y < 0$. Donc, parmi $n$ et $N - n$, **un et un seul** est réalisable.
-5. **Comptage.** Aucun entier strictement négatif n'est réalisable, et aucun entier strictement supérieur à $N$ n'est impossible. Les montants impossibles sont donc dans $[\![0 ; N]\!]$, qui compte $N + 1 = (a - 1)(b - 1)$ entiers. La symétrie $n \mapsto N - n$ échange les réalisables et les autres : il y a exactement
-$$\frac{(a - 1)(b - 1)}{2} \text{ montants impossibles.}$$
+5. **Comptage.** Aucun entier strictement négatif n'est réalisable, et aucun entier strictement supérieur à $N$ n'est impossible. Les montants impossibles sont donc dans $[\![0 ; N]\!]$, qui compte $N + 1 = (a - 1)(b - 1)$ entiers. La symétrie $n \mapsto N - n$ échange les réalisables et les autres : le nombre de montants impossibles est donc exactement
+$$\frac{(a - 1)(b - 1)}{2}.$$
 6. **Contrôle.** Pour $a = 5$ et $b = 8$, on attend $14$ montants impossibles, dont le plus grand est $27$. Le programme ci-dessous le confirme.
 @PY305@
 7. **Et si $a$ et $b$ ont un PGCD $d > 1$ ?** Seuls les multiples de $d$ peuvent être rendus : une infinité de montants sont impossibles. On divise tout par $d$ pour retrouver le cas étudié.
@@ -237,7 +237,7 @@ $P' = 5(X^4 - 3X^2 + 1)$. Une constante non nulle ne change pas le PGCD : on div
 • $A = X(X^3 - 2X - 1) - (X^2 - X - 1)$ ;
 • $X^3 - 2X - 1 = (X + 1)(X^2 - X - 1)$, reste nul.
 
-Donc $P \wedge P' = D = X^2 - X - 1$. Les racines de $D$, $\frac{1 \pm \sqrt5}{2}$, sont simples dans $D$, donc **doubles** dans $P$. Ainsi $P = D^2(X - c)$, et le terme constant donne $-c = 2$ : $P = (X^2 - X - 1)^2(X + 2)$.
+Donc $P \wedge P' = D = X^2 - X - 1$. Une racine de multiplicité $m$ de $P$ est de multiplicité $m - 1$ dans $P \wedge P'$. Les racines de $D$, $\frac{1 \pm \sqrt5}{2}$, sont simples dans $D$, donc **doubles** dans $P$. Ainsi $P = D^2(X - c)$, et le terme constant donne $-c = 2$ : $P = (X^2 - X - 1)^2(X + 2)$. Le facteur $X^2 - X - 1$ n'a pas de racine rationnelle : il est irréductible dans $\mathbb{Q}[X]$.
 
 **Application.** Pour $u = 2\cos\frac\pi5$, on a $P(u) = 2\cos\pi + 2 = 0$. Comme $u > 0$, et que $\frac{1 + \sqrt5}{2}$ est la seule racine positive de $P$, $\cos\frac\pi5 = \frac{1 + \sqrt5}{4}$.
 :::
@@ -314,14 +314,14 @@ Soit $E$ un espace vectoriel réel de dimension finie $n$.
 :::
 
 :::exemple Exercice 4 (modélisation, avec un programme)
-Un réseau a $n$ sommets et $m$ liaisons. On oriente arbitrairement chaque liaison. La matrice d'incidence $M \in \mathcal{M}_{m,n}(\mathbb{R})$ a une ligne par liaison : pour la liaison $i \to j$, cette ligne contient $-1$ en colonne $i$, $1$ en colonne $j$ et $0$ ailleurs.
+Un réseau a $n$ sommets et $m$ liaisons, chacune entre deux sommets distincts. On oriente arbitrairement chaque liaison. La matrice d'incidence $M \in \mathcal{M}_{m,n}(\mathbb{R})$ a une ligne par liaison : pour la liaison $i \to j$, cette ligne contient $-1$ en colonne $i$, $1$ en colonne $j$ et $0$ ailleurs.
 1. Montrer que $\operatorname{rg}(M) = n - c$, où $c$ est le nombre de composantes connexes du réseau.
 2. En déduire qu'un réseau connexe à $n$ sommets a au moins $n - 1$ liaisons.
 3. Écrire un programme qui calcule $c$ par des opérations élémentaires.
 :::
 
 :::methode Motiver ce choix devant le jury
-**Ordre.** Du calcul (1) à la structure (2 et 3), puis à un usage hors de l'algèbre (4). Chaque exercice regarde le rang autrement : nombre de pivots, factorisation, dimension d'une image, dimension d'un noyau.
+**Ordre.** Du calcul (1) à la structure (2 et 3), puis à un usage hors de l'algèbre (4). Chaque exercice regarde le rang autrement : mineurs non nuls, factorisation, dimension d'une image, dimension d'un noyau.
 **Difficultés prévues.** Exercice 1 : diviser par une quantité qui peut être nulle. Exercice 3 : ne pas supposer que les projecteurs commutent, puisque c'est ce que l'on démontre. Exercice 4 : préférer le noyau, plus facile à décrire que l'image.
 **Aide.** Exercice 3 : rappeler que la trace d'un projecteur est égale à son rang.
 :::
@@ -364,14 +364,16 @@ En développant, $\det A_m = -(m - 1)^2(m + 2)$.
 
 **2.** $M$ a $m$ lignes, donc $m \geq \operatorname{rg}M = n - c$. Pour $c = 1$, $m \geq n - 1$.
 
-**3.** On échelonne $M$ avec des fractions exactes. Avec des nombres à virgule flottante, un pivot nul pourrait devenir $10^{-17}$ et fausser le rang.
+**3.** On échelonne $M$ avec des fractions exactes : le calcul du rang vaut alors pour toute matrice à coefficients rationnels.
 @PY313@
 Les composantes sont ici $\{0, 1, 2\}$, $\{3, 4, 5\}$ et $\{6\}$.
+
+**Pourquoi des fractions ?** Avec des nombres à virgule flottante, un coefficient nul peut devenir $10^{-16}$ et fausser le rang d'une matrice quelconque. Une matrice d'incidence ne court pas ce risque. En effet, soustraire ou ajouter à une ligne la ligne du pivot donne encore une ligne nulle, ou formée d'un $1$, d'un $-1$ et de zéros : aucun arrondi n'a lieu.
 :::
 
 **Prolongements**
 
-• Exercice 2 : si $B$ est inversible et $A$ de rang $1$, on obtient l'inverse de $B + A$ sans tout recalculer, en écrivant $B + A = B(I_n + B^{-1}A)$.
+• Exercice 2 : si $B$ est inversible et $A$ de rang $1$, on écrit $B + A = B(I_n + B^{-1}A)$, où $B^{-1}A$ est de rang $1$. La question 2 dit alors quand $B + A$ est inversible, et donne son inverse sans tout recalculer.
 • Exercice 4 : $\dim\operatorname{Ker}M^{\mathsf T} = m - n + c$ est le nombre de cycles indépendants du réseau. C'est le nombre d'équations de mailles utiles dans un circuit électrique.
 
 **Questions probables du jury**
@@ -395,7 +397,7 @@ from fractions import Fraction
 
 def rang(M):
     M, r = [[Fraction(x) for x in ligne] for ligne in M], 0
-    for j in range(len(M[0])):
+    for j in range(len(M[0]) if M else 0):   # M vide : réseau sans liaison
         p = next((i for i in range(r, len(M)) if M[i][j] != 0), None)
         if p is None:
             continue                         # pas de pivot dans cette colonne
@@ -446,7 +448,7 @@ Soit $A \in \mathcal{M}_n(\mathbb{R})$ symétrique.
 
 :::exemple Exercice 4 (mécanique et optimisation)
 Soit $n \geq 2$. $n$ masses identiques sont reliées par des ressorts identiques, entre deux murs. Dans des unités convenables, leurs déplacements vérifient $x_i'' = x_{i-1} - 2x_i + x_{i+1}$ pour $1 \leq i \leq n$, avec $x_0 = x_{n+1} = 0$.
-1. Déterminer les pulsations propres du système. On cherchera des vecteurs propres de coordonnées $\sin(i\theta)$.
+1. Déterminer les pulsations propres du système, c'est-à-dire les réels $\omega > 0$ pour lesquels il existe un mouvement non nul de la forme $x_i(t) = v_i\cos(\omega t)$. On cherchera des vecteurs propres de coordonnées $\sin(i\theta)$.
 2. En déduire le maximum de $x_1x_2 + x_2x_3 + \dots + x_{n-1}x_n$ quand $x_1^2 + \dots + x_n^2 = 1$.
 :::
 
@@ -469,7 +471,7 @@ $$\begin{aligned}q(\nu) &= \lambda_1a^2 + \lambda_2b^2 \\[6pt] &= \lambda_2 + (\
 6. **Exemple.** $G = (3 ; 4)$ et les vecteurs $\overrightarrow{GM_i}$ sont $(-2, -3)$, $(0, -2)$, $(0, 2)$, $(2, 3)$. Donc
 $$\begin{aligned}&S = \begin{pmatrix} 8 & 12 \\ 12 & 26 \end{pmatrix}, \quad \\[6pt] &\operatorname{tr}S = 34, \quad \det S = 64, \\[6pt] &\lambda_1 = 32, \quad \lambda_2 = 2.\end{aligned}$$
 Un vecteur propre pour $32$ est $(1, 2)$. La droite est $y = 2x - 2$, et la somme des carrés des distances vaut $2$.
-7. **Comparaison.** La droite de régression de $y$ en $x$ minimise les écarts **verticaux**. Sa pente est $\frac{12}{8} = 1{,}5$ : c'est $y = 1{,}5x - 0{,}5$. Pour cette droite, la somme des carrés des distances vaut $\frac{32}{13} \approx 2{,}46$. Elle répond à une autre question : prévoir $y$ quand on connaît $x$.
+7. **Comparaison.** La droite de régression de $y$ en $x$ minimise la somme des carrés des écarts **verticaux**. Sa pente est $\frac{12}{8} = 1{,}5$ : c'est $y = 1{,}5x - 0{,}5$. Pour cette droite, la somme des carrés des distances vaut $\frac{32}{13} \approx 2{,}46$. Elle répond à une autre question : prévoir $y$ quand on connaît $x$.
 @FIG@
 Les segments rouges sont les distances à $D$ : ils lui sont perpendiculaires.
 :::
@@ -481,7 +483,7 @@ Dans ce repère orthonormé, l'équation devient $4X^2 + 9Y^2 = 36$, soit $\frac
 :::
 
 :::demonstration Exercice 3, solution
-**1.** $A = PDP^{-1}$ avec $D$ diagonale **réelle**. $A^k = I_n$ donne $\lambda^k = 1$ pour chaque valeur propre $\lambda$. Comme $\lambda$ est réelle, $\lambda = \pm1$. Donc $D^2 = I_n$ et $A^2 = I_n$ : $A$ est la matrice d'une symétrie, orthogonale car $P$ peut être choisie orthogonale.
+**1.** D'après le théorème spectral, $A = PDP^{-1}$ avec $D$ diagonale **réelle**. L'égalité $A^k = I_n$ donne $\lambda^k = 1$ pour chaque valeur propre $\lambda$. Comme $\lambda$ est réelle, $\lambda = \pm1$. Donc $D^2 = I_n$ et $A^2 = I_n$ : $A$ est la matrice d'une symétrie, orthogonale car $P$ peut être choisie orthogonale.
 
 **2.** De même, $\lambda^k = 0$ impose $\lambda = 0$, donc $D = 0$ et $A = 0$.
 
@@ -489,9 +491,11 @@ Dans ce repère orthonormé, l'équation devient $4X^2 + 9Y^2 = 36$, soit $\frac
 :::
 
 :::demonstration Exercice 4, solution
-**1.** Le système s'écrit $X'' = -AX$, où $A$ est symétrique, avec des $2$ sur la diagonale et des $-1$ juste au-dessus et au-dessous. Soit $\theta_k = \frac{k\pi}{n+1}$, $1 \leq k \leq n$, et $V_k = (\sin(i\theta_k))_{1 \leq i \leq n}$. On a
+**1.** Le système s'écrit $X'' = -AX$, où $A$ est symétrique, avec des $2$ sur la diagonale et des $-1$ juste au-dessus et au-dessous. Pour $V \neq 0$, $X(t) = \cos(\omega t)\,V$ est solution si et seulement si $AV = \omega^2V$ : les pulsations propres sont les racines carrées des valeurs propres strictement positives de $A$.
+
+Soit $\theta_k = \frac{k\pi}{n+1}$, $1 \leq k \leq n$, et $V_k = (\sin(i\theta_k))_{1 \leq i \leq n}$, non nul car $\sin\theta_k > 0$. On a
 $$\begin{aligned}&\sin((i-1)\theta) + \sin((i+1)\theta) \\[6pt] &\qquad = 2\cos\theta\,\sin(i\theta),\end{aligned}$$
-et $\sin(0) = \sin((n+1)\theta_k) = 0$ : les équations des deux bords sont aussi vérifiées. Donc $AV_k = \lambda_kV_k$ avec $\lambda_k = 2 - 2\cos\theta_k = 4\sin^2\frac{\theta_k}{2}$. Ces $n$ valeurs propres sont distinctes : ce sont toutes les valeurs propres. Les pulsations propres sont $\omega_k = 2\sin\frac{k\pi}{2(n+1)}$.
+et $\sin(0) = \sin((n+1)\theta_k) = 0$ : les équations des deux bords sont aussi vérifiées. Donc $AV_k = \lambda_kV_k$ avec $\lambda_k = 2 - 2\cos\theta_k = 4\sin^2\frac{\theta_k}{2} > 0$. Ces $n$ valeurs propres sont distinctes : ce sont toutes les valeurs propres. Les pulsations propres sont $\omega_k = 2\sin\frac{k\pi}{2(n+1)}$, pour $1 \leq k \leq n$.
 
 **2.** Si $\|X\| = 1$, $X^{\mathsf T}AX = 2 - 2\sum_{i=1}^{n-1}x_ix_{i+1}$. Or $X^{\mathsf T}AX \geq \lambda_1$, avec égalité pour $V_1$ normé. Donc $\sum x_ix_{i+1} \leq 1 - \frac{\lambda_1}{2}$ : le maximum est $\cos\frac{\pi}{n+1}$. Contrôle : pour $n = 2$, $x_1x_2 \leq \frac12$.
 :::
@@ -577,8 +581,8 @@ $D$ est le barycentre de $(B, 2)$ et $(C, 1)$. Un barycentre de $(A, \alpha)$, $
 
 En combinant deux conditions, les trois sommets ont pour masses $(1, 4, 2)$, $(2, 1, 4)$ et $(4, 2, 1)$, de somme $7$ chaque fois.
 
-L'application affine qui envoie $A, B, C$ sur ces trois points multiplie les aires par la valeur absolue de son déterminant, qui est celui des coordonnées barycentriques normalisées :
-$$\frac{1}{7^3}\begin{vmatrix} 1 & 4 & 2 \\ 2 & 1 & 4 \\ 4 & 2 & 1 \end{vmatrix} = \frac{49}{343} = \frac17.$$
+Soit $T$ la matrice dont les lignes sont $(1, x, y)$ pour chacun des points $A$, $B$, $C$ : l'aire de $ABC$ est $\frac12|\det T|$. Pour les trois sommets du petit triangle, la matrice analogue est $NT$, où les lignes de $N$ sont les masses divisées par $7$. Le rapport des aires est donc $|\det N|$ :
+$$\det N = \frac{1}{7^3}\begin{vmatrix} 1 & 4 & 2 \\ 2 & 1 & 4 \\ 4 & 2 & 1 \end{vmatrix} = \frac{49}{343} = \frac17.$$
 Le petit triangle a une aire **sept fois plus petite**, quelle que soit la forme de $ABC$.
 :::
 
@@ -603,7 +607,7 @@ Soit $A$ un point et $\Omega$ l'isobarycentre de la famille $(g(A))_{g \in \Gamm
 **Prolongements**
 
 • Exercice 1 : si les points divisent les côtés dans un autre rapport, la même méthode donne l'aire ; quand les trois droites sont concourantes, le déterminant s'annule et l'on retrouve le théorème de Ceva.
-• Exercice 3 : après agrandissement, un polygone quelconque prend la forme de l'image affine d'un polygone régulier. C'est l'objet du premier sujet de ce chapitre.
+• Exercice 3 : après agrandissement, un polygone pris au hasard ressemble de plus en plus à l'image d'un polygone régulier par une application affine. C'est l'objet du premier sujet de ce chapitre, qui précise l'hypothèse nécessaire.
 
 **Questions probables du jury**
 
@@ -670,18 +674,18 @@ Pour $s \geq 2$ entier, on pose $\zeta(s) = \sum_{k \geq 1}\frac{1}{k^s}$. Calcu
 :::methode Motiver ce choix devant le jury
 **Ordre.** Quatre exercices, quatre idées : télescopage, intégrale, encadrement, somme double. Le niveau monte par l'idée à trouver, pas par la longueur des calculs.
 **Pourquoi présenter l'exercice 3 ?** Il ne demande ni série de Fourier ni intégrale : il relie trigonométrie, polynômes et encadrement. Il prouve d'un seul coup la convergence et la valeur.
-**Difficultés prévues.** Exercice 2 : l'interversion au bord, en $t = 1$, où la série entière ne converge pas absolument. Exercice 4 : dire pourquoi l'on peut échanger les deux sommes.
+**Difficultés prévues.** Exercice 2 : l'interversion, car la série $\sum(-1)^nt^{3n}$ diverge en $t = 1$. Exercice 4 : dire pourquoi l'on peut échanger les deux sommes.
 **Aide.** Exercice 3 : écrire le cas $m = 1$, où $\cot^2\frac\pi3 = \frac13$.
 :::
 
 :::demonstration Exercice 3, corrigé complet
 1. **Une formule pour $\sin N\theta$.** Soit $\theta \in \big]0 ; \frac\pi2\big[$. On prend la partie imaginaire de $(\cos\theta + i\sin\theta)^N$, développée par la formule du binôme :
-$$\begin{aligned}&\sin N\theta = \\[6pt] &\sum_{j=0}^m(-1)^j\binom{N}{2j+1}\cos^{N-2j-1}\theta\,\sin^{2j+1}\theta.\end{aligned}$$
+$$\begin{aligned}&\sin N\theta = \\[6pt] &\sum_{j=0}^m(-1)^j\binom{N}{2j+1} \\[6pt] &\qquad \times \cos^{N-2j-1}\theta\,\sin^{2j+1}\theta.\end{aligned}$$
 Comme $N - 2j - 1 = 2(m - j)$, on met $\sin^N\theta \neq 0$ en facteur :
 $$\begin{aligned}&\sin N\theta = \sin^N\theta\;P(\cot^2\theta), \\[6pt] &\text{où } P = \sum_{j=0}^m(-1)^j\binom{N}{2j+1}X^{m-j}.\end{aligned}$$
 2. **Les racines de $P$.** Pour $1 \leq k \leq m$, soit $\theta_k = \frac{k\pi}{N} \in \big]0 ; \frac\pi2\big[$. Alors $\sin N\theta_k = 0$ et $\sin\theta_k \neq 0$, donc $P(\cot^2\theta_k) = 0$. La fonction $\cot^2$ est strictement décroissante sur $\big]0 ; \frac\pi2\big[$ : ces $m$ racines sont distinctes. $P$ est de degré $m$, de coefficient dominant $\binom N1 = N$ : on les a toutes, et elles sont simples.
 3. **Leur somme.** Les relations entre coefficients et racines donnent
-$$\begin{aligned}\sum_{k=1}^m\cot^2\theta_k &= \frac{\binom N3}{\binom N1} = \frac{(N-1)(N-2)}{6} \\[6pt] &= \frac{m(2m-1)}{3}.\end{aligned}$$
+$$\begin{aligned}\sum_{k=1}^m\cot^2\theta_k &= \frac{\binom N3}{\binom N1} \\[6pt] &= \frac{(N-1)(N-2)}{6} \\[6pt] &= \frac{m(2m-1)}{3}.\end{aligned}$$
 4. **Un encadrement.** Pour $\theta \in \big]0 ; \frac\pi2\big[$, $0 < \sin\theta < \theta < \tan\theta$. En passant aux inverses des carrés, et comme $\frac{1}{\sin^2\theta} = 1 + \cot^2\theta$,
 $$\cot^2\theta < \frac{1}{\theta^2} < 1 + \cot^2\theta.$$
 5. **Sommation.** On applique ceci aux $\theta_k$ et l'on ajoute. Comme $\frac{1}{\theta_k^2} = \frac{N^2}{\pi^2k^2}$,
@@ -699,7 +703,7 @@ $$\sum_{k=1}^{+\infty}\frac{1}{k^2} = \frac{\pi^2}{6}.$$
 
 :::demonstration Exercice 2, solution
 **Du fini à l'infini.** Pour $t \in [0 ; 1]$, $\sum_{n=0}^{N-1}(-t^3)^n = \frac{1 - (-t^3)^N}{1 + t^3}$. On intègre une somme **finie** :
-$$\begin{aligned}S_N &= \sum_{n=0}^{N-1}\frac{(-1)^n}{3n+1} \\[6pt] &= \int_0^1\frac{\mathrm{d}t}{1+t^3} - (-1)^N\int_0^1\frac{t^{3N}}{1+t^3}\,\mathrm{d}t.\end{aligned}$$
+$$\begin{aligned}S_N &= \sum_{n=0}^{N-1}\frac{(-1)^n}{3n+1} \\[6pt] &= \int_0^1\frac{\mathrm{d}t}{1+t^3} \\[6pt] &\quad - (-1)^N\int_0^1\frac{t^{3N}}{1+t^3}\,\mathrm{d}t.\end{aligned}$$
 La dernière intégrale est comprise entre $0$ et $\int_0^1t^{3N}\,\mathrm{d}t = \frac{1}{3N+1}$ : elle tend vers $0$.
 
 **Calcul.** $\frac{1}{1+t^3} = \frac13\cdot\frac{1}{1+t} + \frac13\cdot\frac{2-t}{t^2-t+1}$ et $2 - t = -\frac12(2t-1) + \frac32$. Le terme en $\ln(t^2-t+1)$ s'annule aux deux bornes. Il reste
@@ -714,7 +718,7 @@ $$\begin{aligned}&\frac{\ln 2}{3} + \frac12\int_0^1\frac{\mathrm{d}t}{\big(t-\fr
 $\zeta(s) - 1 = \sum_{k \geq 2}\frac{1}{k^s}$. La famille $\big(\frac{1}{k^s}\big)_{k \geq 2,\, s \geq 2}$ est à termes positifs : on peut sommer dans l'ordre que l'on veut. À $k$ fixé, c'est une série géométrique :
 $$\begin{aligned}\sum_{s \geq 2}(\zeta(s) - 1) &= \sum_{k \geq 2}\frac{1}{k^2}\cdot\frac{1}{1 - \frac1k} \\[6pt] &= \sum_{k \geq 2}\frac{1}{k(k-1)} = 1.\end{aligned}$$
 Ce calcul prouve aussi que la famille est sommable. Celle des $\frac{(-1)^s}{k^s}$ l'est donc également, et l'on peut encore intervertir :
-$$\begin{aligned}&\sum_{s \geq 2}(-1)^s(\zeta(s) - 1) = \sum_{k \geq 2}\frac{1}{k^2}\cdot\frac{1}{1 + \frac1k} \\[6pt] &\qquad = \sum_{k \geq 2}\frac{1}{k(k+1)} = \frac12.\end{aligned}$$
+$$\begin{aligned}&\sum_{s \geq 2}(-1)^s(\zeta(s) - 1) \\[6pt] &\quad = \sum_{k \geq 2}\frac{1}{k^2}\cdot\frac{1}{1 + \frac1k} \\[6pt] &\quad = \sum_{k \geq 2}\frac{1}{k(k+1)} = \frac12.\end{aligned}$$
 :::
 
 **Prolongements**
@@ -798,7 +802,7 @@ Soit $f(M) = MA + MB + MC$. C'est une fonction continue sur le plan euclidien.
 2. **Le gradient de la distance.** En un point $M \neq A$, $M \mapsto MA$ est différentiable et son gradient est $-\vec u_A$, où $\vec u_A = \frac{\overrightarrow{MA}}{MA}$ est le vecteur unitaire dirigé de $M$ vers $A$.
 3. **Le minimum n'est pas en un sommet.** Soit $\vec u = \frac{\overrightarrow{AB}}{AB}$ et $\vec v = \frac{\overrightarrow{AC}}{AC}$. Pour $\vec w$ unitaire et $t > 0$ petit,
 $$\begin{aligned}f(A + t\vec w) &= f(A) + o(t) \\[6pt] &\quad + t\big(1 - \langle\vec u + \vec v, \vec w\rangle\big).\end{aligned}$$
-Le terme $t$ vient de $MA$, les deux autres du point 2. Or $\|\vec u + \vec v\| = 2\cos\frac{\hat A}{2} > 1$, car $\hat A < 120°$. Dans la direction $\vec w = \frac{\vec u + \vec v}{\|\vec u + \vec v\|}$, le coefficient de $t$ vaut $1 - \|\vec u + \vec v\| < 0$ : $f$ prend des valeurs inférieures à $f(A)$. Le minimum n'est pas en $A$, et de même pas en $B$ ni en $C$.
+En effet, au point $M = A + t\vec w$, on a $MA = t$ et, d'après le point 2, $MB = AB - t\langle\vec u, \vec w\rangle + o(t)$ ; de même pour $MC$, avec $\vec v$. Or $\|\vec u + \vec v\| = 2\cos\frac{\hat A}{2} > 1$, car $\hat A < 120°$. Dans la direction $\vec w = \frac{\vec u + \vec v}{\|\vec u + \vec v\|}$, le coefficient de $t$ vaut $1 - \|\vec u + \vec v\| < 0$ : $f$ prend des valeurs inférieures à $f(A)$. Le minimum n'est pas en $A$, et de même pas en $B$ ni en $C$.
 4. **Point critique.** Au point $M$ où $f$ est minimale, $f$ est donc différentiable, et son gradient est nul :
 $$\vec u_A + \vec u_B + \vec u_C = \vec0.$$
 5. **Lecture des angles.** On a $\|\vec u_A + \vec u_B\|^2 = \|-\vec u_C\|^2 = 1$, donc $2 + 2\langle\vec u_A, \vec u_B\rangle = 1$ et $\cos\widehat{AMB} = -\frac12$. Ainsi $\widehat{AMB} = 120°$, et de même pour les deux autres : du point $M$, on voit **chaque côté sous un angle de $120°$**.
@@ -884,7 +888,7 @@ print(round(g, 2), round(T(g), 2))  # 43.02 28.44`))
 • Choisir un changement de variable qui exploite une symétrie.
 • Tirer d'une intégrale exacte un encadrement d'une constante.
 • Écrire un algorithme dont le résultat est accompagné d'un encadrement prouvé.
-• Comparer deux méthodes à nombre d'évaluations donné.
+• Comparer deux méthodes d'après leur erreur et leur nombre d'évaluations.
 
 **La feuille d'énoncés**
 
@@ -923,7 +927,7 @@ On pose $h = \frac{b-a}{n}$. Sur un intervalle de la subdivision, de milieu $c$,
 1. **Minoration.** Une fonction convexe dérivable est au-dessus de ses tangentes : $f(x) \geq f(c) + f'(c)(x - c)$ sur $J$. On intègre ; par symétrie autour de $c$, $\int_J(x - c)\,\mathrm{d}x = 0$, donc $\int_Jf \geq hf(c)$. En ajoutant sur les $n$ intervalles, $I \geq M_n$.
 2. **Majoration.** Sur $J$, $f$ est au-dessous de sa corde. L'intégrale de la corde est l'aire d'un trapèze : $\int_Jf \leq \frac h2\big(f(c - \frac h2) + f(c + \frac h2)\big)$. En ajoutant, $I \leq T_n$.
 3. **Doublement.** Les points de subdivision pour $2n$ intervalles sont ceux pour $n$ intervalles et leurs milieux. En séparant les deux familles,
-$$\begin{aligned}T_{2n} &= \frac{h}{2}\Big(\frac{f(a) + f(b)}{2} + \sum_{k=1}^{n-1}f(a + kh)\Big) \\[6pt] &\quad + \frac h2\sum_{\text{milieux } c}f(c) \\[6pt] &= \frac12T_n + \frac12M_n.\end{aligned}$$
+$$\begin{aligned}T_{2n} &= \frac h2 \times \frac{f(a) + f(b)}{2} \\[6pt] &\quad + \frac h2\sum_{k=1}^{n-1}f(a + kh) \\[6pt] &\quad + \frac h2\sum_{\text{milieux } c}f(c) \\[6pt] &= \frac12T_n + \frac12M_n.\end{aligned}$$
 4. **Convexité de l'exemple.** Pour $f(x) = e^{x^2}$, $f''(x) = (2 + 4x^2)e^{x^2} > 0$.
 5. **Algorithme.** On part de $n = 1$ et l'on double $n$ tant que $T_n - M_n > 10^{-6}$. À chaque étape, $T_{2n}$ se déduit de $T_n$ et $M_n$ sans nouvelle évaluation de $f$ ; seuls les $2n$ nouveaux milieux sont à calculer.
 @PY416@
@@ -943,7 +947,7 @@ Avec $t = \tan x$, on obtient aussi $\int_0^1\frac{\ln(1+t)}{1+t^2}\,\mathrm{d}t
 
 :::demonstration Exercice 2, solution
 La division euclidienne donne
-$$\begin{aligned}&x^4(1-x)^4 = \\[6pt] &(1 + x^2)(x^6 - 4x^5 + 5x^4 - 4x^2 + 4) - 4.\end{aligned}$$
+$$x^4(1-x)^4 = (1 + x^2)(x^6 - 4x^5 + 5x^4 - 4x^2 + 4) - 4.$$
 L'intégrale vaut donc $\frac17 - \frac46 + 1 - \frac43 + 4 - 4 \times \frac\pi4 = \frac{22}{7} - \pi$.
 
 Sur $[0 ; 1]$, $\frac12 \leq \frac{1}{1+x^2} \leq 1$. Or $\int_0^1x^4(1-x)^4\,\mathrm{d}x = \frac{4!\,4!}{9!} = \frac{1}{630}$, par quatre intégrations par parties. Donc $\frac{1}{1260} \leq \frac{22}{7} - \pi \leq \frac{1}{630}$, d'où l'encadrement : $3{,}1412 < \pi < 3{,}1421$.
@@ -966,7 +970,7 @@ Sur $[0 ; 1]$, $\frac12 \leq \frac{1}{1+x^2} \leq 1$. Or $\int_0^1x^4(1-x)^4\,\m
 **Questions probables du jury**
 
 :::question Que devient l'encadrement si $f$ est concave ? Si elle n'est ni convexe ni concave ?
-Pour $f$ concave, on applique le résultat à $-f$ : $T_n \leq I \leq M_n$. Sinon, on peut découper $[a ; b]$ aux points d'inflexion. On peut aussi ajouter à $f$ une fonction $x \mapsto \frac K2x^2$ dont l'intégrale est connue, avec $K$ assez grand pour que la somme soit convexe.
+Pour $f$ concave, on applique le résultat à $-f$ : $T_n \leq I \leq M_n$. Sinon, on peut découper $[a ; b]$ aux points d'inflexion. Si $f$ est de classe $\mathcal{C}^2$, on peut aussi lui ajouter la fonction $x \mapsto \frac K2x^2$, dont l'intégrale est connue, avec $K \geq \max|f''|$ : la somme est convexe.
 :::
 
 :::question Pourquoi ne pas chercher une primitive de $e^{x^2}$ ?
@@ -1045,9 +1049,9 @@ En intégrant de $a$ à $x$, et comme $y(a) > 0$, $x - a \leq \frac1a\Big(\arcta
 5. **Meilleur choix.** Cette majoration est minimale pour $a = \sqrt{\frac\pi2}$ et donne $T \leq 2\sqrt{\frac\pi2} = \sqrt{2\pi}$. En particulier, $T$ est fini.
 6. **Minoration de $T$.** Sur $[0 ; T[$, $y' \leq T^2 + y^2$. De même, $\frac1T\arctan\frac{y(x)}{T} \leq x < T$, donc $\arctan\frac{y(x)}{T} < T^2$. Si l'on avait $T^2 < \frac\pi2$, $y$ serait majorée par $T\tan(T^2)$ sur $[0 ; T[$. Or une solution maximale qui cesse d'exister en un $T$ fini n'est pas bornée au voisinage de $T$ : contradiction. Donc $T \geq \sqrt{\frac\pi2}$.
 7. **Bilan.** $1{,}25 < T < 2{,}51$, et $y(x) \to +\infty$ quand $x \to T$, car $y$ est croissante et non majorée.
-8. **Calcul approché.** Près de $T$, $y$ n'est pas bornée et un schéma perd toute précision. On change donc d'inconnue dès que $y$ est assez grande : $z = \frac1y$ vérifie
+8. **Calcul approché.** Près de $T$, $y$ n'est pas bornée et un schéma perd toute précision. On change donc d'inconnue avant d'y arriver. Sur $]0 ; T[$, $y > 0$ et $z = \frac1y$ vérifie
 $$z' = -\frac{y'}{y^2} = -1 - x^2z^2.$$
-Cette équation n'a rien de singulier, et $T$ est simplement le point où $z$ **s'annule**. On intègre $y$ sur $[0 ; 1]$, puis $z$ à partir de $1$. On utilise le schéma du point milieu, plus précis que celui d'Euler.
+Cette équation n'a rien de singulier en $T$, qui est simplement le point où $z$ **s'annule**. On intègre $y$ sur $[0 ; 1]$, ce qui est permis car $T > 1{,}25$, puis $z$ à partir de $1$. On utilise le schéma du point milieu, plus précis que celui d'Euler.
 @PY421@
 9. **Lecture.** On trouve $T \approx 2{,}003$, bien dans l'encadrement. Le résultat est donné au pas près, puisque l'on s'arrête au premier point où $z \leq 0$.
 :::
@@ -1190,7 +1194,7 @@ $$\begin{aligned}&\mathbb{P}(M \mid T_1 \cap T_2) = \\[6pt] &\frac{0{,}01 \times
 
 :::demonstration Exercice 2, solution
 On conditionne par l'état du bit après $n$ relais. S'il est correct, il le reste avec la probabilité $1 - p$ ; s'il est faux, il redevient correct avec la probabilité $p$ :
-$$\begin{aligned}u_{n+1} &= (1 - p)u_n + p(1 - u_n) \\[6pt] &= (1 - 2p)u_n + p, \qquad u_0 = 1.\end{aligned}$$
+$$\begin{aligned}u_{n+1} &= (1 - p)u_n + p(1 - u_n) \\[6pt] &= (1 - 2p)u_n + p, \\[6pt] u_0 &= 1.\end{aligned}$$
 Le point fixe est $\frac12$, d'où $u_n = \frac12 + \frac12(1 - 2p)^n$. Comme $|1 - 2p| < 1$, $u_n \to \frac12$ : après de nombreux relais, le bit reçu n'apporte plus aucune information.
 
 Pour $p = 0{,}01$, $u_n < 0{,}9$ équivaut à $0{,}98^n < 0{,}8$, soit $n > \frac{\ln 0{,}8}{\ln 0{,}98} \approx 11{,}05$ : à partir de $12$ relais.
@@ -1198,7 +1202,7 @@ Pour $p = 0{,}01$, $u_n < 0{,}9$ équivaut à $0{,}98^n < 0{,}8$, soit $n > \fra
 
 :::demonstration Exercice 4, solution
 Soit $p_i$ et $q_i$ les probabilités de la face $i$ pour chacun des dés. Si la somme était uniforme, l'indépendance donnerait $p_1q_1 = \mathbb{P}(\text{somme} = 2) = \frac{1}{11}$ et $p_6q_6 = \mathbb{P}(\text{somme} = 12) = \frac{1}{11}$. Alors, par l'inégalité arithmético-géométrique,
-$$\begin{aligned}\mathbb{P}(\text{somme} = 7) &\geq p_1q_6 + p_6q_1 \\[6pt] &\geq 2\sqrt{p_1q_6\,p_6q_1} \\[6pt] &= 2\sqrt{\tfrac{1}{11} \times \tfrac{1}{11}} = \frac{2}{11} > \frac{1}{11}.\end{aligned}$$
+$$\begin{aligned}\mathbb{P}(\text{somme} = 7) &\geq p_1q_6 + p_6q_1 \\[6pt] &\geq 2\sqrt{p_1q_6\,p_6q_1} \\[6pt] &= 2\sqrt{\tfrac{1}{11} \times \tfrac{1}{11}} \\[6pt] &= \frac{2}{11} > \frac{1}{11}.\end{aligned}$$
 Contradiction : c'est **impossible**.
 :::
 
@@ -1259,9 +1263,14 @@ Ce chapitre propose dix planches entières : cinq en algèbre et géométrie, ci
 À l'externe, cette épreuve n'existe pas ; les exercices y restent utiles comme exemples pour les leçons.`,
     prerequis: [
       { id: 'agreg-27', pour: r`le déroulement de l'épreuve et cinq autres planches` },
+      { id: 'agreg-03', pour: r`cycles, signature (sujet 302)` },
+      { id: 'agreg-05', pour: r`PGCD, algorithme d'Euclide (sujet 305)` },
+      { id: 'agreg-01', pour: r`rang, opérations sur les lignes (sujet 313)` },
       { id: 'agreg-08', pour: r`le théorème spectral (sujet 321)` },
       { id: 'agreg-09', pour: r`barycentres et applications affines (sujet 325)` },
+      { id: 'agreg-10', pour: r`séries numériques (sujet 404)` },
       { id: 'agreg-15', pour: r`différentielle, extremums (sujet 415)` },
+      { id: 'agreg-22', pour: r`intégration numérique (sujet 416)` },
       { id: 'agreg-16', pour: r`le théorème de Cauchy-Lipschitz (sujet 421)` },
       { id: 'agreg-20', pour: r`conditionnement et lois usuelles (sujet 425)` }
     ],
@@ -1331,7 +1340,7 @@ Un réemploi forcé se voit. Pour le sujet 423, l'équation $y' = x^2 + y^2$ con
         example: 'Sujet 404, calcul exact de la somme d\'une série (partie 7).',
         steps: [
           r`**1. Donner le fil conducteur.** « On ne sait calculer que très peu de sommes. Chaque exercice montre une façon d'y arriver. »`,
-          r`**2. Présenter chaque exercice en trois phrases** : l'objectif, l'idée, la difficulté. « L'exercice 2 passe par une intégrale. L'idée est de contrôler le reste. La difficulté est en $t = 1$, où la convergence absolue disparaît. »`,
+          r`**2. Présenter chaque exercice en trois phrases** : l'objectif, l'idée, la difficulté. « L'exercice 2 passe par une intégrale. L'idée est de contrôler le reste. La difficulté est en $t = 1$, où la série à intégrer diverge. »`,
           r`**3. Expliquer l'ordre.** « Le premier exercice se traite sans théorème ; le dernier demande une famille sommable. »`,
           r`**4. Dire comment aider** quelqu'un qui bloque : un cas particulier, un dessin, une valeur calculée à la machine.`,
           r`**5. Annoncer l'exercice présenté et la raison de ce choix**, puis s'arrêter. Finir en huit minutes vaut mieux que dépasser.`
@@ -1342,7 +1351,7 @@ Un réemploi forcé se voit. Pour le sujet 423, l'équation $y' = x^2 + y^2$ con
         example: 'Sujet 302, exercice 3 : les joueurs et les tiroirs (partie 2).',
         steps: [
           r`**1. Dire le plan en trente secondes.** « Je traduis la règle du jeu par des cycles, je dénombre, puis je passe à la limite. »`,
-          r`**2. Écrire le modèle et la clé** (4 min) : $\sigma$, la condition « aucun cycle de longueur supérieure à $n$ », un petit dessin pour $n = 2$.`,
+          r`**2. Écrire le modèle et la clé** (4 min) : $\sigma$, la condition « aucun cycle de longueur strictement supérieure à $n$ », un petit dessin pour $n = 2$.`,
           r`**3. Détailler le point délicat** (6 min) : un seul cycle peut être trop long, puis le dénombrement en trois choix.`,
           r`**4. Aller vite sur le calcul usuel** (3 min) : somme de Riemann, limite $\ln 2$.`,
           r`**5. Conclure par une interprétation** (1 min) : $30\,\%$ contre $2^{-100}$. Garder en réserve le sens de variation de $(p_n)$, que l'on ajoute ou non selon le temps.`
@@ -1377,7 +1386,7 @@ Un réemploi forcé se voit. Pour le sujet 423, l'équation $y' = x^2 + y^2$ con
       r`Oublier une hypothèse dans un énoncé : « premiers entre eux », « non aplati », « caractéristique nulle ».`
     ],
     juryQuestions: [
-      { q: r`Pourquoi cet ordre ? Aurait-on pu commencer par l'exercice 3 ?`, a: r`Dire ce que chaque exercice apporte au suivant. Exemple, sujet 325 : l'exercice 2 utilise les compositions de symétries, l'exercice 3 itère une transformation du même type. On peut commencer par le plus difficile s'il motive la suite, à condition de l'annoncer.` },
+      { q: r`Pourquoi cet ordre ? Aurait-on pu commencer par l'exercice 3 ?`, a: r`Dire ce que chaque exercice apporte au suivant. Exemple, sujet 325 : l'exercice 2 remonte des milieux aux sommets, l'exercice 3 fait le chemin inverse et le répète. On peut commencer par le plus difficile s'il motive la suite, à condition de l'annoncer.` },
       { q: r`Quel exercice retireriez-vous si vous n'en gardiez que trois ?`, a: r`Prévoir la réponse. En général, on retire l'exercice technique, dont l'idée revient dans les autres, jamais celui qui porte le fil conducteur.` },
       { q: r`Que devient l'exercice si l'on supprime cette hypothèse ?`, a: r`Avoir un contre-exemple par hypothèse. Sujet 305 : si $a$ et $b$ ne sont pas premiers entre eux, une infinité de montants sont impossibles. Sujet 415 : si un angle atteint $120°$, le minimum passe au sommet.` },
       { q: r`Voyez-vous une autre méthode ?`, a: r`En préparer une pour l'exercice présenté, même sans la détailler. Sujet 425 : pour l'attente de FF, on peut aussi écrire un système d'équations sur les espérances, selon le dernier lancer obtenu. Il faut alors savoir d'abord qu'elles sont finies.` },
@@ -1467,7 +1476,7 @@ Un réemploi forcé se voit. Pour le sujet 423, l'équation $y' = x^2 + y^2$ con
       r`Tout entier s'écrit $8x + 13y$ avec $0 \leq x \leq 12$ et $y \in \mathbb{Z}$. Il est réalisable si et seulement si $y \geq 0$.`,
       r`Le plus grand entier avec $y < 0$ s'obtient pour $x = 12$ et $y = -1$ : $96 - 13 =$ **83**, soit $ab - a - b$ avec $a = 8$ et $b = 13$.`),
     X(10, 2, 'Équations de mailles', ALG,
-      r`Un réseau a $10$ sommets, $12$ liaisons et $3$ composantes connexes. $M$ est sa matrice d'incidence, à $12$ lignes et $10$ colonnes. Quelle est la dimension de $\operatorname{Ker}M^{\mathsf T}$, c'est-à-dire le nombre de cycles indépendants ?`, '5',
+      r`Un réseau a $10$ sommets, $12$ liaisons et $3$ composantes connexes. Sa matrice d'incidence $M$ a $12$ lignes et $10$ colonnes : la ligne d'une liaison $i \to j$ contient $-1$ en colonne $i$, $1$ en colonne $j$ et $0$ ailleurs. Quelle est la dimension de $\operatorname{Ker}M^{\mathsf T}$, c'est-à-dire le nombre de cycles indépendants ?`, '5',
       r`Cherchez d'abord le rang de $M$ à partir de son noyau.`,
       r`$\operatorname{rg}M^{\mathsf T} = \operatorname{rg}M = 10 - 3$, et $M^{\mathsf T}$ a $12$ colonnes.`,
       r`$\operatorname{Ker}M$ est formé des colonnes constantes sur chaque composante : sa dimension est $3$ et $\operatorname{rg}M = 7$. Comme $M^{\mathsf T}$ a $12$ colonnes, $\dim\operatorname{Ker}M^{\mathsf T} = 12 - 7 =$ **5**.`),
@@ -1523,7 +1532,7 @@ Un réemploi forcé se voit. Pour le sujet 423, l'équation $y' = x^2 + y^2$ con
       r`Quel est le maximum de $xy + yz$ quand $x^2 + y^2 + z^2 = 1$ ? Donnez la valeur exacte.`, '√2/2',
       r`Écrivez $xy + yz$ sous la forme $X^{\mathsf T}AX$ avec $A$ symétrique.`,
       r`Le maximum est la plus grande valeur propre de $A = \frac12\begin{pmatrix} 0 & 1 & 0 \\ 1 & 0 & 1 \\ 0 & 1 & 0 \end{pmatrix}$.`,
-      r`Le polynôme caractéristique de $2A$ est $X^3 - 2X$ : ses racines sont $0$ et $\pm\sqrt2$. La plus grande valeur propre de $A$ est **√2/2**, atteinte en $\frac12(1, \sqrt2, 1)$. Contrôle : $\frac12 \times \frac{\sqrt2}{2} + \frac{\sqrt2}{2} \times \frac12 = \frac{\sqrt2}{2}$. C'est aussi $\cos\frac{\pi}{n+1}$ pour $n = 3$.`, { acceptedAnswers: ['1/√2'] }),
+      r`Le polynôme caractéristique de $2A$ est $X^3 - 2X$ : ses racines sont $0$ et $\pm\sqrt2$. La plus grande valeur propre de $A$ est **√2/2**, atteinte en $\frac12(1, \sqrt2, 1)$. Contrôle : $\frac12 \times \frac{\sqrt2}{2} + \frac{\sqrt2}{2} \times \frac12 = \frac{\sqrt2}{2}$. C'est aussi $\cos\frac{\pi}{n+1}$ pour $n = 3$.`, { acceptedAnswers: ['1/√2', '√(1/2)', 'cos(π/4)'] }),
     Q(21, 3, 'Symétrique, mais complexe', HYP,
       r`Quelle matrice symétrique complexe n'est **pas** diagonalisable ?`,
       [r`$\begin{pmatrix} 2 & i \\ i & 0 \end{pmatrix}$`, r`$\begin{pmatrix} 2 & i \\ i & 2 \end{pmatrix}$`, r`$\begin{pmatrix} 0 & i \\ i & 0 \end{pmatrix}$`, r`$\begin{pmatrix} 1 & i \\ i & 1 \end{pmatrix}$`], 0,
@@ -1588,7 +1597,7 @@ Un réemploi forcé se voit. Pour le sujet 423, l'équation $y' = x^2 + y^2$ con
 
 **Partie B. Retrouver un polygone à partir des milieux de ses côtés**
 
-On représente un polygone par la colonne $Z = (z_0, \dots, z_{n-1})^{\mathsf T}$ des affixes de ses sommets. Le polygone des milieux est représenté par $MZ$, où $M = \frac12(I_n + J)$.
+On représente un polygone par la colonne $Z = (z_0, \dots, z_{n-1})^{\mathsf T}$ des affixes de ses sommets. Le polygone des milieux est représenté par $MZ$, où $M = \frac12(I_n + J)$. Soit $W = (w_0, \dots, w_{n-1})^{\mathsf T} \in \mathbb{C}^n$ ; on étudie l'équation $MZ = W$, d'inconnue $Z$.
 
 4. Montrer que $\det(I_n + J) = 1 - (-1)^n$.
 5. On suppose $n$ impair. Montrer que $(I_n + J)^{-1} = \frac12\sum_{k=0}^{n-1}(-1)^kJ^k$. Que peut-on dire de l'équation $MZ = W$ ?
@@ -1606,7 +1615,7 @@ Pour $j \neq l$, $\langle V_j, V_l\rangle = \sum_{k=0}^{n-1}\overline{\omega^{kj
 **2.** $J^kV_j = \omega^{jk}V_j$, donc $C(a)V_j = P_a(\omega^j)V_j$. Dans la base $(V_j)$, $C(a)$ est diagonale, de coefficients $P_a(\omega^j)$ : son déterminant est leur produit.
 
 **3.** Ici $P_a(x) = \sum_{k=0}^{n-1}(k+1)x^k$ et $P_a(1) = \frac{n(n+1)}{2}$. Pour $x = \omega^j$ avec $1 \leq j \leq n - 1$,
-$$\begin{aligned}&(1 - x)P_a(x) = \sum_{k=0}^{n-1}x^k - nx^n = 0 - n, \\[6pt] &P_a(\omega^j) = \frac{-n}{1 - \omega^j}.\end{aligned}$$
+$$\begin{aligned}(1 - x)P_a(x) &= \sum_{k=0}^{n-1}x^k - nx^n \\[6pt] &= 0 - n, \\[6pt] P_a(\omega^j) &= \frac{-n}{1 - \omega^j}.\end{aligned}$$
 En évaluant en $1$ l'égalité $\prod_{j=1}^{n-1}(X - \omega^j) = 1 + X + \dots + X^{n-1}$, on trouve $\prod_{j=1}^{n-1}(1 - \omega^j) = n$. Donc
 $$\begin{aligned}\det C(a) &= \frac{n(n+1)}{2}\cdot\frac{(-n)^{n-1}}{n} \\[6pt] &= (-1)^{n-1}\frac{(n+1)\,n^{n-1}}{2}.\end{aligned}$$
 Contrôle pour $n = 3$ : $\frac{4 \times 9}{2} = 18$, et le calcul direct de $\begin{vmatrix} 1 & 2 & 3 \\ 3 & 1 & 2 \\ 2 & 3 & 1 \end{vmatrix}$ donne $-5 + 2 + 21 = 18$.
@@ -1619,10 +1628,10 @@ car $n$ est impair. D'où l'inverse annoncé. L'équation $MZ = W$ a donc une un
 
 **6.** Les valeurs propres de $M$ sont les $\frac{1 + \omega^j}{2}$. Pour $n$ pair, une seule est nulle, celle de $j = \frac n2$. Comme $M$ est diagonalisable, $\operatorname{Ker}M$ est la droite engendrée par $V_{n/2} = (1, -1, 1, \dots, -1)^{\mathsf T}$, et $\operatorname{rg}M = n - 1$.
 Soit $\varphi(W) = \sum(-1)^kw_k$. Comme $n$ est pair, $\varphi(JZ) = \sum(-1)^kz_{k+1} = -\varphi(Z)$, les indices étant pris modulo $n$. Donc $\varphi(MZ) = 0$ : $\operatorname{Im}M \subset \operatorname{Ker}\varphi$. Ces deux espaces ont la dimension $n - 1$ : ils sont égaux.
-Si $\varphi(W) = 0$, les solutions sont $Z_0 + \lambda V_{n/2}$, $\lambda \in \mathbb{C}$ : on peut placer **librement** un sommet, et tous les autres sont alors déterminés.
+Si $\varphi(W) = 0$, soit $Z'$ une solution particulière : l'ensemble des solutions est formé des $Z' + \lambda V_{n/2}$, $\lambda \in \mathbb{C}$. On peut placer **librement** un sommet, et tous les autres sont alors déterminés.
 
 **7.** $MV_j = \mu_jV_j$ avec $\mu_j = \frac{1 + \omega^j}{2} = \cos\frac{\pi j}{n}\,e^{i\pi j/n}$. En prenant le produit scalaire de $Z = \sum\zeta_jV_j$ avec $V_0$, on trouve $\sum z_k = n\zeta_0$, donc $\zeta_0 = g$. Comme $\mu_0 = 1$, $M^mZ - gV_0 = \sum_{j=1}^{n-1}\mu_j^m\zeta_jV_j$. Le théorème de Pythagore donne
-$$\begin{aligned}\|M^mZ - gV_0\|^2 &= n\sum_{j=1}^{n-1}\Big|\cos\frac{\pi j}{n}\Big|^{2m}|\zeta_j|^2 \\[6pt] &\leq \cos^{2m}\Big(\frac\pi n\Big)\,\|Z - gV_0\|^2,\end{aligned}$$
+$$\begin{aligned}&\|M^mZ - gV_0\|^2 \\[4pt] &\quad = n\sum_{j=1}^{n-1}\Big|\cos\frac{\pi j}{n}\Big|^{2m}|\zeta_j|^2 \\[6pt] &\quad \leq \cos^{2m}\Big(\frac\pi n\Big)\,\|Z - gV_0\|^2,\end{aligned}$$
 car $\big|\cos\frac{\pi j}{n}\big| \leq \cos\frac\pi n$ pour $1 \leq j \leq n - 1$. Tous les sommets tendent vers l'isobarycentre, à une vitesse géométrique de raison $\cos\frac\pi n$.
 
 **8.** $\mu_1 = \cos\frac\pi n\,e^{i\pi/n}$ et $\mu_{n-1} = \cos\frac\pi n\,e^{-i\pi/n}$, car $\omega^{n-1} = \overline\omega$. Si $n \geq 4$ et $2 \leq j \leq n - 2$, $\big|\cos\frac{\pi j}{n}\big| \leq \cos\frac{2\pi}{n} < \cos\frac\pi n$ : après division par $\cos^m\frac\pi n$, ces termes tendent vers $0$ et forment $\varepsilon_m$. Si $n = 3$, il n'y en a pas. Il reste
@@ -1657,7 +1666,7 @@ Soit $R_n = uX + v$ avec $u, v$ réels : $ui + v = (-4)^n$ impose $u = 0$ et $v 
 **b)** $X^4(1-X)^4 = X^8 - 4X^7 + 6X^6 - 4X^5 + X^4$. La division donne $Q_1 = X^6 - 4X^5 + 5X^4 - 4X^2 + 4$, de reste $-4$.
 
 **3.** $Q_n$ est à coefficients entiers, donc $q_n$ est rationnel, et $r_n$ aussi. En divisant l'égalité de la question 2 par $1 + x^2$ et en intégrant, $I_n = q_n + (-4)^n\frac\pi4$. On multiplie par $(-1)^{n+1}4^{1-n}$ :
-$$\begin{aligned}(-1)^{n+1}4^{1-n}I_n &= r_n + (-1)^{2n+1}4^{1-n}\,4^n\,\frac\pi4 \\[6pt] &= r_n - \pi.\end{aligned}$$
+$$\begin{aligned}&(-1)^{n+1}4^{1-n}I_n \\[4pt] &\quad = r_n + (-1)^{2n+1}4^{1-n}\,4^n\,\frac\pi4 \\[6pt] &\quad = r_n - \pi.\end{aligned}$$
 Avec la question 1, $|r_n - \pi| \leq 4^{1-n} \cdot \frac\pi4 \cdot 256^{-n} = \frac{\pi}{1024^n}$.
 
 **4.** $r_1 = q_1 = \frac17 - \frac46 + 1 - \frac43 + 4 = \frac{22}{7}$. D'après la question 3, $r_n - \pi$ a le signe de $(-1)^{n+1}$ : $r_1 > \pi$ et $r_2 < \pi$.

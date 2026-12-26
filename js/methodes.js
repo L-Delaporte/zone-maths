@@ -20,7 +20,7 @@
   /** Étapes données dans le bon ordre ; chacune doit s'appuyer sur la précédente, pour qu'un seul ordre soit possible. */
   const ordre = (o) => {
     const n = o.etapes.length, place = [...Array(n).keys()];
-    do { for (let i = n - 1; i > 0; i--) { const j = rnd(0, i); [place[i], place[j]] = [place[j], place[i]]; } } while (place.every((x, i) => x === i));
+    do { for (let i = n - 1; i > 0; i--) { const j = rnd(0, i); [place[i], place[j]] = [place[j], place[i]]; } } while (place.every((x, i) => x === i) || place.every((x, i) => x === n - 1 - i));
     const L = 'ABCDEF', rep = o.etapes.map((e, i) => L[place.indexOf(i)]);
     const bloc = (e) => (o.code ? `\`${e.replace(/^ +/, (s) => '····'.repeat(s.length / 4))}\`` : e);
     return {
@@ -45,14 +45,23 @@
     // ------------------------------------------------------------------ Collège : comparer deux méthodes
     methode_6N4(tier) {
       if (tier > 3) return null;
-      const [a, b, d] = pick([[25, 4, 100], [5, 2, 10], [50, 2, 100], [20, 5, 100]]), k = tier === 1 ? rnd(3, 9) : rnd(12, 48, [20, 25, 30, 40]);
+      const [a, b, d] = pick([[25, 4, 100], [5, 2, 10], [50, 2, 100], [20, 5, 100], [250, 4, 1000], [125, 8, 1000]]), k = tier === 1 || d === 1000 ? rnd(3, 9, [b]) : rnd(12, 48, [20, 25, 30, 40]);
+      const choix = 'Quand deux facteurs donnent $10$, $100$ ou $1\\,000$, on les regroupe d\'abord : le calcul se fait de tête. Sinon, on calcule dans l\'ordre.';
+      if (d < 1000 && Math.random() < 0.6) {
+        return comparer({
+          sujet: `On calcule $${a} \\times ${k} \\times ${b}$.`,
+          lea: `Elle calcule de gauche à droite : $${a} \\times ${k} = \\square$, puis elle multiplie ce résultat par $${b}$ et trouve $${a * k * b}$.`,
+          tom: `Il change l'ordre des facteurs : $${a} \\times ${b} = ${d}$, puis $${d} \\times ${k} = ${a * k * b}$.`,
+          answer: String(a * k), indice1: 'Quelle multiplication Léa fait-elle en premier ?', indice2: `Pose $${a} \\times ${k}$, ou divise le résultat final par $${b}$.`,
+          solution: `$${a} \\times ${k} = ${a * k}$, puis $${a * k} \\times ${b} = ${a * k * b}$.`, choix
+        });
+      }
       return comparer({
         sujet: `On calcule $${a} \\times ${k} \\times ${b}$.`,
         lea: `Elle calcule de gauche à droite : $${a} \\times ${k} = ${a * k}$, puis $${a * k} \\times ${b} = ${a * k * b}$.`,
         tom: `Il change l'ordre des facteurs : $${a} \\times ${b} = \\square$, puis il multiplie ce résultat par $${k}$ et trouve $${a * k * b}$.`,
         answer: String(d), indice1: 'Dans une multiplication, on peut changer l\'ordre des facteurs.', indice2: `Calcule seulement $${a} \\times ${b}$.`,
-        solution: `$${a} \\times ${b} = ${d}$, puis $${d} \\times ${k} = ${d * k}$.`,
-        choix: 'Quand deux facteurs donnent $10$ ou $100$, on les regroupe d\'abord : le calcul se fait de tête. Sinon, on calcule dans l\'ordre.'
+        solution: `$${a} \\times ${b} = ${d}$, puis $${d} \\times ${k} = ${d * k}$.`, choix
       });
     },
     methode_6P1(tier) {
@@ -69,14 +78,15 @@
     },
     methode_5N1(tier) {
       if (tier > 3) return null;
-      const k = tier === 1 ? rnd(3, 9) : rnd(12, 38), a = pick([[98, 2], [97, 3], [95, 5], [99, 1]]);
+      const k = tier === 1 ? rnd(3, 9) : rnd(12, 38), moins = tier > 1 && Math.random() < 0.5, S = pick(tier === 1 ? [10, 20, 30, 50, 100] : [20, 30, 40, 50, 100, 200]), b = rnd(1, 4), a = moins ? S + b : S - b;
+      const op = moins ? '-' : '+', quoi = moins ? 'différence' : 'somme';
       return comparer({
-        sujet: `On calcule $${k} \\times ${a[0]} + ${k} \\times ${a[1]}$.`,
-        lea: `Elle fait les deux multiplications, puis l'addition : $${k * a[0]} + ${k * a[1]} = ${k * 100}$.`,
-        tom: `Il écrit $${k} \\times (${a[0]} + ${a[1]}) = ${k} \\times \\square = ${k * 100}$.`,
-        answer: '100', indice1: `Le facteur $${k}$ apparaît dans les deux produits.`, indice2: `Calcule la somme entre parenthèses : $${a[0]} + ${a[1]}$.`,
-        solution: `$${a[0]} + ${a[1]} = 100$, donc le calcul est égal à $${k} \\times 100 = ${k * 100}$.`,
-        choix: 'Quand un même facteur apparaît dans les deux produits, regarde d\'abord la somme des autres facteurs : si elle est simple, factoriser évite deux multiplications.'
+        sujet: `On calcule $${k} \\times ${a} ${op} ${k} \\times ${b}$.`,
+        lea: `Elle fait les deux multiplications, puis ${moins ? 'la soustraction' : 'l\'addition'} : $${k * a} ${op} ${k * b} = ${k * S}$.`,
+        tom: `Il écrit $${k} \\times (${a} ${op} ${b}) = ${k} \\times \\square = ${k * S}$.`,
+        answer: String(S), indice1: `Le facteur $${k}$ apparaît dans les deux produits.`, indice2: `Calcule la ${quoi} entre parenthèses : $${a} ${op} ${b}$.`,
+        solution: `$${a} ${op} ${b} = ${S}$, donc le calcul est égal à $${k} \\times ${S} = ${k * S}$.`,
+        choix: `Quand un même facteur apparaît dans les deux produits, regarde d'abord la ${quoi} des autres facteurs : si elle est simple, factoriser évite deux multiplications.`
       });
     },
     methode_4N5(tier) {

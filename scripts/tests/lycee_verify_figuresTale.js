@@ -81,12 +81,12 @@ module.exports = (V) => {
   // ------------------------------------------------------------------ TA3
   const TA3 = {
     'Nombre de solutions lu sur un tableau de variations': (q) => {
-      const m = grab(labelOf(q), /Ligne des x : (.*?)\. Ligne de f\(x\) : (.*?)\. Flèches : (.*?)\./);
-      const val = (t) => (t === '-∞' ? -Infinity : t === '+∞' ? Infinity : +t);
-      const vs = m[2].split(', ').map(val);
-      const ar = m[3].split(', ');
-      if (ar.length !== vs.length - 1) return 'tableau incohérent';
-      for (let i = 0; i < ar.length; i++) if ((vs[i + 1] > vs[i]) !== (ar[i] === 'montante')) return `flèche ${i} incohérente`;
+      const ligne = (re) => grab(st(q), re)[1].split('|').map((c) => c.replace(/[$\s]/g, '').replace('\\infty', '∞'));
+      const x = ligne(/^\| \$x\$ \|(.*)\|$/m), f = ligne(/^\| \$f\(x\)\$ \|(.*)\|$/m);
+      const val = (t) => (t === '-∞' ? -Infinity : t === '+∞' ? Infinity : t === '' ? NaN : +t);
+      const vs = f.filter((_, i) => i % 2 === 0).map(val), ar = f.filter((_, i) => i % 2);
+      if (x.length !== f.length || vs.some(Number.isNaN) || ar.some((a, i) => !/^[↗↘]$/.test(a) || x[2 * i + 1] !== '')) return 'tableau incohérent';
+      for (let i = 0; i < ar.length; i++) if ((vs[i + 1] > vs[i]) !== (ar[i] === '↗')) return `flèche ${i} incohérente`;
       const k = +grab(st(q), /l'équation \$f\(x\) = (-?\d+)\$/)[1];
       if (vs.some((v) => v === k)) return 'k égal à une valeur du tableau';
       let n = 0;

@@ -342,6 +342,7 @@ Le système ${sysM(opp)} a les mêmes orbites, mais parcourues en sens inverse. 
   const gronwall = () => {
     const al = rnd(0, 4) / 10, be = rnd(al ? 0 : 1, 5) / 10, m = rnd(1, 3), T0 = rnd(2, 4), e = pick([1, 2, 3, 5]) / 100, x0 = rnd(0, 3), fn = pick([r`\sin`, r`\cos`]);
     const kt = lin([al, be], ['t', '']), k = al && be ? `(${kt})` : kt, add = pick(['t^2', 'e^{-t}', '4', '3t']), mx = m === 1 ? 'x' : `${m}x`;
+    const env = (v) => { const a = +v.toPrecision(3); return a < 10000 ? dec(a) : G.formatThousands(a); }; // trois chiffres significatifs
     const K = net(m * (al * T0 * T0 / 2 + be * T0)), L0 = lin([net(m * al), net(m * be)], ['t', '']), Lp = al && be ? `(${L0})` : L0;
     return exo({
       title: 'Dépendance au point de départ avec Gronwall', skill: 'Appliquer le lemme de Gronwall avec une constante qui dépend du temps',
@@ -359,7 +360,7 @@ On prend, à chaque instant $t \ge 0$, la plus petite constante de Lipschitz $k(
 
 **Intégrale.** $K = \displaystyle\int_0^{${T0}} ${Lp}\,dt = ${dec(K)}$.
 
-Donc $|x(${T0}) - y(${T0})| \le ${dec(e)}\,e^{${dec(K)}} \approx ${dec(Math.round(e * Math.exp(K) * 100) / 100)}$. L'écart réel peut être bien plus petit.`
+Donc $|x(${T0}) - y(${T0})| \le ${dec(e)}\,e^{${dec(K)}} \approx ${env(e * Math.exp(K))}$. L'écart réel peut être bien plus petit.`
     });
   };
 
@@ -702,7 +703,7 @@ L'ensemble cherché est $${haut ? r`\left]-\infty ; ${ff(b * b, 4 * k)}\right[` 
 ${REEL}`,
       answer: qa(n, 2), placeholder: 'Ex. : 27/2',
       hint1: r`On ne sait pas écrire $x(t)$ simplement. Multiplie l'équation par $x'$ : quelle quantité reste constante ?`,
-      hint2: r`$H = ${E}$ est constante. Égale sa valeur au départ et sa valeur en $x = ${B}$.`,
+      hint2: r`$H = ${E}$ est constante. Écris que sa valeur en $x = ${B}$ est la même qu'au départ.`,
       solution: r`On multiplie l'équation par $x'$ et on intègre : $H = ${E}$ est constante.
 
 • Au départ, $x = ${A}$ et $x' = 0$ : $H = ${ff(2 * al * A * A + be * A ** 4, 4)}$.
@@ -772,14 +773,14 @@ Si $v^2 = ${n * k}$ exactement, le pendule s'approche de la position haute sans 
     return exo({
       title: 'Retrouver une matrice à partir de deux solutions', skill: 'Passer des solutions rectilignes à la matrice',
       statement: r`Le système $X' = AX$, où $A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$, a pour solutions
-$$X_{1}(t) = ${ex(l1)}${col(u)} \quad \text{et} \quad X_2(t) = ${ex(l2)}${col(v)}.$$
+$$\begin{aligned}X_{1}(t) &= ${ex(l1)}${col(u)}, \\ X_2(t) &= ${ex(l2)}${col(v)}.\end{aligned}$$
 
 **Donner le quadruplet $(a ; b ; c ; d)$.**`,
       answer: rep(M.flat()), placeholder: '(a ; b ; c ; d)',
       hint1: r`Écris $X_{1}' = AX_{1}$ à l'instant $t = 0$, puis fais de même pour $X_2$.`,
       hint2: r`Tu obtiens $A${col(u)} = ${col(u.map((x) => l1 * x + 0))}$ et $A${col(v)} = ${col(v.map((x) => l2 * x + 0))}$ : quatre équations pour quatre inconnues.`,
       solution: r`En $t = 0$, $X_{1}'(0) = AX_{1}(0)$ et $X_2'(0) = AX_2(0)$ donnent
-$$A${col(u)} = ${col(u.map((x) => l1 * x + 0))} \quad \text{et} \quad A${col(v)} = ${col(v.map((x) => l2 * x + 0))}.$$
+$$\begin{aligned}A${col(u)} &= ${col(u.map((x) => l1 * x + 0))}, \\ A${col(v)} &= ${col(v.map((x) => l2 * x + 0))}.\end{aligned}$$
 
 • Première ligne : $${lin(u, ['a', 'b'])} = ${l1 * u[0]}$ et $${lin(v, ['a', 'b'])} = ${l2 * v[0]}$, donc $a = ${M[0][0]}$ et $b = ${M[0][1]}$.
 
@@ -805,7 +806,7 @@ $$\begin{cases} x' = x(${lin([a, -b, -c], ['', 'x', 'y'])}) \\ y' = y(${lin([d, 
 
 On ne garde que les équilibres tels que $x \ge 0$ et $y \ge 0$. **Donner le couple (nombre d'équilibres ; nombre d'équilibres asymptotiquement stables).**`,
       answer: rep([nb, st]), placeholder: '(équilibres ; stables)',
-      hint1: r`Un produit est nul si l'un de ses facteurs est nul : il y a quatre cas à examiner. Vérifie le signe des coordonnées.`,
+      hint1: r`Un produit n'est nul que si l'un de ses facteurs est nul : il y a quatre cas à examiner. Vérifie le signe des coordonnées.`,
       hint2: r`Sur un axe, la matrice jacobienne est triangulaire : ses valeurs propres sont sur la diagonale. À l'intérieur, calcule la trace et le déterminant.`,
       solution: r`**Équilibres.** On trouve $(0 ; 0)$, $\left(${ff(a, b)} ; 0\right)$, $\left(0 ; ${ff(d, f)}\right)$ et la solution de $${lin([b, c], ['x', 'y'])} = ${a}$, $${lin([e, f], ['x', 'y'])} = ${d}$, qui est $\left(${ff(s2, D)} ; ${ff(s1, D)}\right)$. ${int ? 'Ses coordonnées sont positives : on le garde.' : 'Une de ses coordonnées est négative : on ne le garde pas.'} Il y a $${nb}$ équilibres.
 
@@ -863,8 +864,8 @@ Pour une amplitude plus grande, la période change : la linéarisation ne donne 
       propo(r`Pour $x' = x(a - by)$, $y' = y(-c + dx)$ avec $a, b, c, d > 0$, la moyenne de $x$ sur une période ne dépend pas du point de départ dans le quart de plan $x > 0$, $y > 0$.`, 1, r`Elle vaut toujours $\frac{c}{d}$ : on le voit en intégrant $\frac{y'}{y}$ sur une période.`),
       propo(r`Une solution non constante d'une équation scalaire $x' = f(x)$ n'est jamais périodique.`, 1, r`Elle est strictement monotone.`),
       propo(r`Pour $x' = y$, $y' = -x$, la méthode d'Euler de pas $h$ donne des points qui s'éloignent de l'origine.`, 1, r`À chaque pas, la distance à l'origine est multipliée par $\sqrt{1 + h^2} > 1$, alors que les orbites exactes sont des cercles.`),
-      propo(r`La période des oscillations d'un pendule sans frottement augmente avec leur amplitude.`, 1, r`Elle tend même vers $+\infty$ quand l'amplitude tend vers $\pi$. Pour les petites amplitudes, elle est presque constante.`),
-      propo(r`Si $H$ est une intégrale première continue sur $\mathbb{R}^2$ et si toutes les solutions tendent vers un même équilibre, alors $H$ est constante.`, 1, r`$H$ est constante le long de chaque solution. Par continuité, cette constante est la valeur de $H$ à l'équilibre.`)
+      propo(r`La période des oscillations d'un pendule sans frottement augmente avec leur amplitude.`, 1, r`Pour $x'' = -\omega^2\sin x$ et l'amplitude $A$, l'énergie donne $T = \frac{4}{\omega}\int_0^{\pi/2} \frac{d\varphi}{\sqrt{1 - k^2\sin^2\varphi}}$ avec $k = \sin\frac{A}{2}$ : plus $A$ est grande, plus $T$ est grande. Elle tend vers $+\infty$ quand $A$ tend vers $\pi$.`),
+      propo(r`Si une fonction continue $H : \mathbb{R}^2 \to \mathbb{R}$ garde une valeur constante le long de chaque solution, et si toutes les solutions tendent vers un même équilibre en $+\infty$, alors $H$ est constante.`, 1, r`Le long d'une solution, $H$ garde sa valeur. Par continuité, c'est la valeur de $H$ à l'équilibre : elle est donc la même partout. Un tel système n'a pas d'intégrale première.`)
     ],
     faux: [
       propo(r`Un équilibre entouré d'orbites fermées est asymptotiquement stable.`, 0, r`Il est stable, mais les solutions tournent autour de lui sans s'en approcher.`),

@@ -361,7 +361,7 @@ window.MATHS_COURSES_5E = {
       },
       {
         "title": "4. Milieu d'un segment",
-        "content": "• Sur une droite graduée, l'abscisse du milieu $M$ de $[AB]$ est la **moyenne** des deux abscisses :\n$$x_M = \\frac{x_A + x_B}{2} \\qquad \\text{exemple : } A(-3) \\text{ et } B(5) \\text{ donnent } x_M = \\frac{-3 + 5}{2} = 1$$\n• **Pour aller plus loin** (formule étudiée au lycée, utile pour le défi) : dans un repère du plan, le milieu de $[AB]$ a pour coordonnées\n$$M\\left(\\frac{x_A + x_B}{2} ; \\frac{y_A + y_B}{2}\\right)$$"
+        "content": "• Sur une droite graduée, l'abscisse du milieu $M$ de $[AB]$ est la **moyenne** des deux abscisses :\n$$x_M = \\frac{x_A + x_B}{2}$$\n*Exemple* : pour $A(-3)$ et $B(5)$, on trouve $x_M = \\frac{-3 + 5}{2} = 1$.\n• **Pour aller plus loin** (formule étudiée au lycée, utile pour le défi) : dans un repère du plan, le milieu de $[AB]$ a pour coordonnées\n$$M\\left(\\frac{x_A + x_B}{2} ; \\frac{y_A + y_B}{2}\\right)$$"
       },
       {
         "title": "À retenir",
@@ -412,77 +412,7 @@ window.MATHS_COURSES_5E = {
       { "q": "Sur une droite graduée, quelle est la distance entre $A(-3)$ et $B(4)$ ?", "a": "$AB = 4 - (-3) = 7$ unités." }
     ]
   },
-  "5G2": {
-    "title": "5G2 : Symétrie centrale et demi-tour",
-    "domain": "Espace et Géométrie",
-    "objectives": [
-      "Comprendre la symétrie centrale comme un demi-tour autour d'un point.",
-      "Construire le symétrique d'un point, d'un segment, d'une droite et d'un cercle, sur papier blanc ou quadrillé.",
-      "Connaître et utiliser les propriétés de conservation (longueurs, angles, aires, alignement, parallélisme) : une droite et son image sont parallèles, et deux droites parallèles ont pour images deux droites parallèles.",
-      "Reconnaître le centre de symétrie d'une figure.",
-      "Utiliser le demi-tour pour construire une frise ou un pavage."
-    ],
-    "keyPoints": [
-      {
-        "title": "1. Définition",
-        "content": "Dire que $A'$ est le symétrique de $A$ par rapport à $O$ signifie que **$O$ est le milieu du segment $[AA']$**.\n\n<div class=\"geo-figure-wrapper\" style=\"text-align:center; margin:1rem 0;\">\n  <svg class=\"geo-svg-figure\" viewBox=\"0 0 280 120\" width=\"280\" height=\"120\" style=\"max-width:280px; width:100%; height:auto;\" xmlns=\"http://www.w3.org/2000/svg\">\n    <defs>\n      <marker id=\"arrow-turn\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\">\n        <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#8b5cf6\" />\n      </marker>\n    </defs>\n    <line x1=\"45\" y1=\"50\" x2=\"235\" y2=\"90\" stroke=\"var(--text-main, #334155)\" stroke-width=\"2\" />\n    <circle cx=\"45\" cy=\"50\" r=\"3.5\" fill=\"var(--primary, #2563eb)\" />\n    <circle cx=\"235\" cy=\"90\" r=\"3.5\" fill=\"#10b981\" />\n    <circle cx=\"140\" cy=\"70\" r=\"4\" fill=\"#dc2626\" />\n    <text x=\"32\" y=\"48\" font-family=\"system-ui, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"var(--primary, #2563eb)\">A</text>\n    <text x=\"245\" y=\"94\" font-family=\"system-ui, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#10b981\">A'</text>\n    <text x=\"136\" y=\"90\" font-family=\"system-ui, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#dc2626\">O</text>\n    <!-- Codage égalité OA = OA' -->\n    <line x1=\"89\" y1=\"55\" x2=\"95\" y2=\"65\" stroke=\"#dc2626\" stroke-width=\"1.8\" />\n    <line x1=\"93\" y1=\"55\" x2=\"99\" y2=\"65\" stroke=\"#dc2626\" stroke-width=\"1.8\" />\n    <line x1=\"184\" y1=\"75\" x2=\"190\" y2=\"85\" stroke=\"#dc2626\" stroke-width=\"1.8\" />\n    <line x1=\"188\" y1=\"75\" x2=\"194\" y2=\"85\" stroke=\"#dc2626\" stroke-width=\"1.8\" />\n    <!-- Arc de demi-tour -->\n    <path d=\"M 65 35 A 80 40 0 0 1 215 65\" fill=\"none\" stroke=\"#8b5cf6\" stroke-width=\"1.8\" stroke-dasharray=\"3 3\" marker-end=\"url(#arrow-turn)\" />\n    <text x=\"140\" y=\"28\" text-anchor=\"middle\" font-family=\"system-ui, sans-serif\" font-size=\"10\" font-weight=\"700\" fill=\"#8b5cf6\">Demi-tour de 180°</text>\n    <text x=\"140\" y=\"110\" text-anchor=\"middle\" font-family=\"system-ui, sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#dc2626\">O est le milieu de [AA']</text>\n  </svg>\n</div>\n\n• Faire la symétrie de centre $O$, c'est faire tourner la figure d'un **demi-tour** ($180^\\circ$) autour de $O$.\n• Le symétrique du centre $O$ est le point $O$ lui-même."
-      },
-      {
-        "title": "2. Images des figures et propriétés de conservation",
-        "content": "• L'image d'un **segment** est un segment de **même longueur**.\n• L'image d'une **droite** est une droite **parallèle** (confondue si la droite passe par $O$).\n• Deux droites **parallèles** ont pour images deux droites **parallèles**.\n• L'image d'un **cercle** de centre $C$ et de rayon $r$ est le cercle de centre $C'$ (symétrique de $C$) et de **même rayon**.\n• La symétrie centrale **conserve** les longueurs, les mesures d'angles, l'alignement, le parallélisme, les périmètres et les aires : la figure image est superposable à la figure de départ.\n\n<div class=\"geo-figure-wrapper\" style=\"text-align:center; margin:1rem 0;\">\n  <svg class=\"geo-svg-figure\" viewBox=\"0 0 300 170\" width=\"300\" height=\"170\" style=\"max-width:300px; width:100%; height:auto;\" xmlns=\"http://www.w3.org/2000/svg\">\n    <!-- Triangle ABC -->\n    <polygon points=\"55,35 25,95 85,95\" fill=\"rgba(37, 99, 235, 0.1)\" stroke=\"var(--primary, #2563eb)\" stroke-width=\"2\" stroke-linejoin=\"round\" />\n    <text x=\"52\" y=\"26\" font-family=\"system-ui, sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"var(--primary, #2563eb)\">A</text>\n    <text x=\"12\" y=\"102\" font-family=\"system-ui, sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"var(--primary, #2563eb)\">B</text>\n    <text x=\"90\" y=\"102\" font-family=\"system-ui, sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"var(--primary, #2563eb)\">C</text>\n    <!-- Centre O -->\n    <circle cx=\"150\" cy=\"85\" r=\"4\" fill=\"#dc2626\" />\n    <text x=\"146\" y=\"102\" font-family=\"system-ui, sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#dc2626\">O</text>\n    <!-- Lignes de symétrie passant par O -->\n    <line x1=\"55\" y1=\"35\" x2=\"245\" y2=\"135\" stroke=\"var(--text-muted, #64748b)\" stroke-width=\"1.2\" stroke-dasharray=\"3 3\" />\n    <line x1=\"25\" y1=\"95\" x2=\"275\" y2=\"75\" stroke=\"var(--text-muted, #64748b)\" stroke-width=\"1.2\" stroke-dasharray=\"3 3\" />\n    <line x1=\"85\" y1=\"95\" x2=\"215\" y2=\"75\" stroke=\"var(--text-muted, #64748b)\" stroke-width=\"1.2\" stroke-dasharray=\"3 3\" />\n    <!-- Triangle A'B'C' (inversé) -->\n    <polygon points=\"245,135 275,75 215,75\" fill=\"rgba(16, 185, 129, 0.1)\" stroke=\"#10b981\" stroke-width=\"2\" stroke-linejoin=\"round\" />\n    <text x=\"245\" y=\"150\" font-family=\"system-ui, sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#10b981\">A'</text>\n    <text x=\"280\" y=\"75\" font-family=\"system-ui, sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#10b981\">B'</text>\n    <text x=\"200\" y=\"75\" font-family=\"system-ui, sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#10b981\">C'</text>\n    <text x=\"150\" y=\"160\" text-anchor=\"middle\" font-family=\"system-ui, sans-serif\" font-size=\"10\" font-weight=\"700\" fill=\"var(--text-muted, #64748b)\">(AB) // (A'B') et AB = A'B'</text>\n  </svg>\n</div>"
-      },
-      {
-        "title": "3. Centre de symétrie d'une figure",
-        "content": "Un point $O$ est **centre de symétrie** d'une figure si le symétrique de cette figure par rapport à $O$ est **la figure elle-même** (après un demi-tour, elle se superpose à elle-même).\n• Le **cercle** : son centre. Le **segment** : son milieu.\n• Le **parallélogramme**, le rectangle, le losange et le carré : le point d'intersection de leurs diagonales.\n• Les lettres N, S, Z, H, O, X ont un centre de symétrie.\n• Un **triangle** n'a jamais de centre de symétrie."
-      },
-      {
-        "title": "4. Symétrie axiale ou symétrie centrale ?",
-        "content": "| | Symétrie axiale | Symétrie centrale |\n|:---|:---:|:---:|\n| Élément de référence | une droite $(d)$ | un point $O$ |\n| Mouvement | pliage (retournement) | demi-tour |\n| Un point $A$ et son image $A'$ | $(d)$ est la médiatrice de $[AA']$ | $O$ est le milieu de $[AA']$ |\n| Image d'une droite | une droite (pas forcément parallèle) | une droite parallèle |\nLes deux symétries conservent les longueurs, les angles et les aires."
-      },
-      {
-        "title": "5. Frises, pavages et rosaces",
-        "content": "En répétant un **motif** par demi-tours, on construit des figures régulières. Le demi-tour conserve les longueurs, les angles et les aires : tous les motifs obtenus sont **superposables** au motif de départ.\n• **Frise** : bande obtenue en répétant un motif dans une direction. Le demi-tour de centre le milieu d'un côté d'un triangle donne un triangle qui s'accole à ce côté ; les deux forment un parallélogramme. Sur la figure, le demi-tour de centre $I$ donne le 2e triangle, celui de centre $J$ le 3e et celui de centre $K$ le 4e.\n• **Pavage** : recouvrement du plan par des motifs, sans trou ni chevauchement. En recommençant avec les milieux des autres côtés, on peut paver le plan avec n'importe quel triangle.\n• **Rosace** : figure formée d'un motif répété autour d'un point. Un motif et son image par un demi-tour de centre $O$ forment une figure qui a $O$ pour centre de symétrie.\n\n<div class=\"geo-figure-wrapper\" style=\"text-align:center; margin:1rem 0;\">\n  <svg class=\"geo-svg-figure\" viewBox=\"0 0 300 150\" width=\"300\" height=\"150\" style=\"max-width:300px; width:100%; height:auto;\" xmlns=\"http://www.w3.org/2000/svg\">\n    <polygon points=\"18,110 138,110 48,20\" fill=\"rgba(37, 99, 235, 0.18)\" stroke=\"var(--primary, #2563eb)\" stroke-width=\"1.8\" stroke-linejoin=\"round\" />\n    <polygon points=\"138,110 168,20 48,20\" fill=\"rgba(16, 185, 129, 0.18)\" stroke=\"#10b981\" stroke-width=\"1.8\" stroke-linejoin=\"round\" />\n    <polygon points=\"138,110 258,110 168,20\" fill=\"rgba(37, 99, 235, 0.18)\" stroke=\"var(--primary, #2563eb)\" stroke-width=\"1.8\" stroke-linejoin=\"round\" />\n    <polygon points=\"168,20 258,110 288,20\" fill=\"rgba(16, 185, 129, 0.18)\" stroke=\"#10b981\" stroke-width=\"1.8\" stroke-linejoin=\"round\" />\n    <circle cx=\"93\" cy=\"65\" r=\"3\" fill=\"#dc2626\" />\n    <text x=\"99\" y=\"62\" font-family=\"system-ui, sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#dc2626\">I</text>\n    <circle cx=\"153\" cy=\"65\" r=\"3\" fill=\"#dc2626\" />\n    <text x=\"159\" y=\"62\" font-family=\"system-ui, sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#dc2626\">J</text>\n    <circle cx=\"213\" cy=\"65\" r=\"3\" fill=\"#dc2626\" />\n    <text x=\"219\" y=\"62\" font-family=\"system-ui, sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#dc2626\">K</text>\n    <text x=\"78\" y=\"125\" text-anchor=\"middle\" font-family=\"system-ui, sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"var(--primary, #2563eb)\">motif</text>\n    <text x=\"150\" y=\"142\" text-anchor=\"middle\" font-family=\"system-ui, sans-serif\" font-size=\"10\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">Chaque triangle est l'image du précédent par un demi-tour</text>\n  </svg>\n</div>"
-      },
-      {
-        "title": "À retenir",
-        "content": "• $A'$ symétrique de $A$ par rapport à $O$ $\\Longleftrightarrow$ $O$ est le **milieu** de $[AA']$.\n• Une droite et son image sont **parallèles** ; deux droites parallèles ont pour images deux droites parallèles.\n• Longueurs, angles et aires sont conservés."
-      }
-    ],
-    "methods": [
-      {
-        "title": "Méthode : Construire le symétrique d'un point A",
-        "example": "Construire A' symétrique de A par rapport à O.\n\n<div class=\"geo-figure-wrapper\" style=\"text-align:center; margin:0.8rem 0;\">\n  <svg class=\"geo-svg-figure\" viewBox=\"0 0 270 100\" width=\"270\" height=\"100\" style=\"max-width:270px; width:100%; height:auto;\" xmlns=\"http://www.w3.org/2000/svg\">\n    <!-- Demi-droite [AO) prolongée au-delà de A' -->\n    <line x1=\"35\" y1=\"50\" x2=\"130\" y2=\"50\" stroke=\"var(--text-main, #334155)\" stroke-width=\"2\" />\n    <line x1=\"130\" y1=\"50\" x2=\"250\" y2=\"50\" stroke=\"var(--text-main, #334155)\" stroke-width=\"1.8\" stroke-dasharray=\"4 3\" />\n    <!-- Points A et O -->\n    <circle cx=\"40\" cy=\"50\" r=\"3.5\" fill=\"var(--primary, #2563eb)\" />\n    <circle cx=\"130\" cy=\"50\" r=\"3.5\" fill=\"#dc2626\" />\n    <!-- Arc de compas centré en O de rayon OA = 90 coupant exactement en A'(220, 50) -->\n    <path d=\"M 218 31 A 90 90 0 0 1 218 69\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"2.2\" />\n    <!-- Point A' à l'intersection exacte -->\n    <circle cx=\"220\" cy=\"50\" r=\"3.5\" fill=\"#10b981\" />\n    <!-- Labels -->\n    <text x=\"26\" y=\"54\" font-family=\"system-ui, sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"var(--primary, #2563eb)\">A</text>\n    <text x=\"126\" y=\"70\" font-family=\"system-ui, sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#dc2626\">O</text>\n    <text x=\"228\" y=\"44\" font-family=\"system-ui, sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#10b981\">A'</text>\n    <!-- Codage égalité OA = OA' -->\n    <line x1=\"83\" y1=\"44\" x2=\"87\" y2=\"56\" stroke=\"#dc2626\" stroke-width=\"1.8\" />\n    <line x1=\"173\" y1=\"44\" x2=\"177\" y2=\"56\" stroke=\"#dc2626\" stroke-width=\"1.8\" />\n    <text x=\"130\" y=\"24\" text-anchor=\"middle\" font-family=\"system-ui, sans-serif\" font-size=\"10\" fill=\"var(--text-muted, #64748b)\">Report au compas : OA = OA'</text>\n  </svg>\n</div>",
-        "steps": [
-          "**Étape 1** : Tracer la demi-droite $[AO)$ : le point $A'$ sera de l'autre côté de $O$.",
-          "**Étape 2** : Avec le compas, reporter la longueur $OA$ à partir de $O$ sur cette demi-droite : on obtient $A'$ avec $OA' = OA$.",
-          "**Étape 3** : Coder les longueurs égales $OA = OA'$ : $O$ est le milieu de $[AA']$."
-        ]
-      },
-      {
-        "title": "Méthode : Construire un symétrique sur quadrillage",
-        "example": "Sur un quadrillage, le point $A$ est situé $3$ carreaux à droite et $2$ carreaux au-dessus du centre $O$. Placer son symétrique $A'$.",
-        "steps": [
-          "**Étape 1** : On décrit le trajet de $O$ vers $A$ : $3$ carreaux vers la droite, $2$ carreaux vers le haut.",
-          "**Étape 2** : On fait le trajet **inverse** à partir de $O$ : $3$ carreaux vers la gauche, $2$ carreaux vers le bas. On place $A'$.",
-          "**Vérification** : $A$, $O$ et $A'$ sont alignés et $O$ est le milieu de $[AA']$."
-        ]
-      },
-      {
-        "title": "Méthode : Construire le symétrique d'un cercle",
-        "example": "Construire le symétrique, par rapport au point $O$, du cercle $\\mathcal{C}$ de centre $C$ et de rayon $2\\text{ cm}$.",
-        "steps": [
-          "**Étape 1** : Il suffit de construire le symétrique du **centre** : on place $C'$ tel que $O$ soit le milieu de $[CC']$.",
-          "**Étape 2** : La symétrie conserve les longueurs, donc le rayon reste $2\\text{ cm}$.",
-          "**Étape 3** : On trace le cercle de centre $C'$ et de rayon $2\\text{ cm}$."
-        ]
-      }
-    ],
-    "traps": [
-      "⚠️ Ne pas confondre la symétrie axiale (pliage) et la symétrie centrale (demi-tour).",
-      "⚠️ Le symétrique d'un point se trouve **de l'autre côté** du centre, à la même distance : on ne s'arrête pas au point $O$.",
-      "⚠️ Sur quadrillage, on inverse **les deux** déplacements (horizontal et vertical), pas un seul.",
-      "⚠️ Un triangle n'a pas de centre de symétrie, même s'il est équilatéral (il a seulement des axes de symétrie)."
-    ],
+  "5G2": { // cours : js/data/cours/5G2.js
     "flashcards": [
       { "q": "Si $A'$ est le symétrique de $A$ par rapport à $O$, que vaut la distance $OA'$ ?", "a": "$OA' = OA$ car $O$ est le milieu de $[AA']$." },
       { "q": "Quel rôle joue le centre de symétrie $O$ pour tout point $M$ et son symétrique $M'$ ?", "a": "Le point $O$ est le **milieu du segment $[MM']$**." },
@@ -1428,7 +1358,7 @@ window.MATHS_COURSES_5E = {
       },
       {
         "title": "Pour aller plus loin : moyenne à partir d'un tableau d'effectifs",
-        "content": "**Cette partie dépasse le programme de 5e : la moyenne pondérée est étudiée en 4e.**\nDans un tableau d'effectifs, chaque valeur compte autant de fois que son effectif. Dans l'exemple des frères et sœurs :\n$$\\frac{0 \\times 6 + 1 \\times 10 + 2 \\times 5 + 3 \\times 3 + 4 \\times 1}{25} = \\frac{33}{25} = 1{,}32$$\nEn moyenne, un élève de cette classe a $1{,}32$ frère ou sœur."
+        "content": "**Cette partie dépasse le programme de 5e : la moyenne pondérée est étudiée en 4e.**\nDans un tableau d'effectifs, chaque valeur compte autant de fois que son effectif. Dans l'exemple des frères et sœurs :\n$$0 \\times 6 + 1 \\times 10 + 2 \\times 5 + 3 \\times 3 + 4 \\times 1 = 33$$\nOn divise ce total par l'effectif de la classe :\n$$\\frac{33}{25} = 1{,}32$$\nEn moyenne, un élève de cette classe a $1{,}32$ frère ou sœur."
       },
       {
         "title": "À retenir",
@@ -1465,11 +1395,11 @@ window.MATHS_COURSES_5E = {
       },
       {
         "title": "Méthode : Lire un graphique cartésien",
-        "example": "Sur le graphique des températures du cours, quelle température lit-on à $12$ h ? De combien la température monte-t-elle entre $8$ h et $14$ h ?",
+        "example": "Ce graphique donne la hauteur d'eau dans une citerne au cours d'une journée. Quelle hauteur lit-on à $12$ h ? De combien cette hauteur baisse-t-elle entre $12$ h et $18$ h ?\n\n<div class=\"geo-figure-wrapper\" style=\"text-align:center; margin:0.8rem auto; max-width:356px;\"><svg class=\"geo-svg-figure\" viewBox=\"0 0 356 240\" width=\"356\" height=\"240\" style=\"width:100%; max-width:356px; height:auto; display:block; margin:0 auto; color:var(--text-main, #1e293b);\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Graphique de la hauteur d'eau en centimètres selon l'heure. 8 h : 30 ; 10 h : 50 ; 12 h : 80 ; 14 h : 70 ; 16 h : 60 ; 18 h : 40. Des pointillés relient 12 h au point, puis à la graduation 80.\"><path d=\"M62,196H338M62,176H338M62,156H338M62,136H338M62,116H338M62,96H338M62,76H338M62,56H338M62,36H338M85,216V28M131,216V28M177,216V28M223,216V28M269,216V28M315,216V28\" stroke=\"currentColor\" stroke-opacity=\"0.18\" stroke-width=\"1\" fill=\"none\" /><line x1=\"62\" y1=\"216\" x2=\"346\" y2=\"216\" stroke=\"currentColor\" stroke-width=\"1.6\" /><line x1=\"62\" y1=\"216\" x2=\"62\" y2=\"22\" stroke=\"currentColor\" stroke-width=\"1.6\" /><text x=\"56\" y=\"220\" font-family=\"system-ui, sans-serif\" font-size=\"12\" fill=\"currentColor\" text-anchor=\"end\">0</text><text x=\"56\" y=\"200\" font-family=\"system-ui, sans-serif\" font-size=\"12\" fill=\"currentColor\" text-anchor=\"end\">10</text><text x=\"56\" y=\"180\" font-family=\"system-ui, sans-serif\" font-size=\"12\" fill=\"currentColor\" text-anchor=\"end\">20</text><text x=\"56\" y=\"160\" font-family=\"system-ui, sans-serif\" font-size=\"12\" fill=\"currentColor\" text-anchor=\"end\">30</text><text x=\"56\" y=\"140\" font-family=\"system-ui, sans-serif\" font-size=\"12\" fill=\"currentColor\" text-anchor=\"end\">40</text><text x=\"56\" y=\"120\" font-family=\"system-ui, sans-serif\" font-size=\"12\" fill=\"currentColor\" text-anchor=\"end\">50</text><text x=\"56\" y=\"100\" font-family=\"system-ui, sans-serif\" font-size=\"12\" fill=\"currentColor\" text-anchor=\"end\">60</text><text x=\"56\" y=\"80\" font-family=\"system-ui, sans-serif\" font-size=\"12\" fill=\"currentColor\" text-anchor=\"end\">70</text><text x=\"56\" y=\"60\" font-family=\"system-ui, sans-serif\" font-size=\"12\" fill=\"currentColor\" text-anchor=\"end\">80</text><text x=\"56\" y=\"40\" font-family=\"system-ui, sans-serif\" font-size=\"12\" fill=\"currentColor\" text-anchor=\"end\">90</text><text x=\"85\" y=\"233\" font-family=\"system-ui, sans-serif\" font-size=\"12\" fill=\"currentColor\" text-anchor=\"middle\">8 h</text><text x=\"131\" y=\"233\" font-family=\"system-ui, sans-serif\" font-size=\"12\" fill=\"currentColor\" text-anchor=\"middle\">10 h</text><text x=\"177\" y=\"233\" font-family=\"system-ui, sans-serif\" font-size=\"12\" fill=\"currentColor\" text-anchor=\"middle\">12 h</text><text x=\"223\" y=\"233\" font-family=\"system-ui, sans-serif\" font-size=\"12\" fill=\"currentColor\" text-anchor=\"middle\">14 h</text><text x=\"269\" y=\"233\" font-family=\"system-ui, sans-serif\" font-size=\"12\" fill=\"currentColor\" text-anchor=\"middle\">16 h</text><text x=\"315\" y=\"233\" font-family=\"system-ui, sans-serif\" font-size=\"12\" fill=\"currentColor\" text-anchor=\"middle\">18 h</text><text x=\"68\" y=\"24\" font-family=\"system-ui, sans-serif\" font-size=\"12\" fill=\"currentColor\" text-anchor=\"start\">Hauteur d'eau (en cm)</text><line x1=\"177\" y1=\"216\" x2=\"177\" y2=\"56\" stroke=\"var(--fig-rouge, #dc2626)\" stroke-width=\"1.8\" stroke-dasharray=\"5 4\" /><line x1=\"177\" y1=\"56\" x2=\"62\" y2=\"56\" stroke=\"var(--fig-rouge, #dc2626)\" stroke-width=\"1.8\" stroke-dasharray=\"5 4\" /><polyline points=\"85,156 131,116 177,56 223,76 269,96 315,136\" fill=\"none\" stroke=\"var(--fig-bleu, #2563eb)\" stroke-width=\"2.4\" stroke-linejoin=\"round\" /><circle cx=\"85\" cy=\"156\" r=\"3.8\" fill=\"var(--fig-bleu, #2563eb)\" /><circle cx=\"131\" cy=\"116\" r=\"3.8\" fill=\"var(--fig-bleu, #2563eb)\" /><circle cx=\"177\" cy=\"56\" r=\"3.8\" fill=\"var(--fig-bleu, #2563eb)\" /><circle cx=\"223\" cy=\"76\" r=\"3.8\" fill=\"var(--fig-bleu, #2563eb)\" /><circle cx=\"269\" cy=\"96\" r=\"3.8\" fill=\"var(--fig-bleu, #2563eb)\" /><circle cx=\"315\" cy=\"136\" r=\"3.8\" fill=\"var(--fig-bleu, #2563eb)\" /></svg></div>",
         "steps": [
-          "**Étape 1** : On repère les axes et leurs graduations : les heures sur l'axe horizontal, la température (en °C) sur l'axe vertical, avec une graduation pour $2$ °C.",
-          "**Étape 2** : On part de $12$ h sur l'axe horizontal, on monte jusqu'au point, puis on se déplace horizontalement jusqu'à l'axe vertical : on lit $14$ °C.",
-          "**Étape 3** : On lit $6$ °C à $8$ h et $18$ °C à $14$ h. La température monte de $18 - 6 = 12$ °C."
+          "**Étape 1** : On repère les axes et leurs graduations : les heures sur l'axe horizontal, la hauteur d'eau (en cm) sur l'axe vertical, avec une graduation tous les $10$ cm.",
+          "**Étape 2** : On part de $12$ h sur l'axe horizontal, on monte jusqu'au point, puis on se déplace horizontalement jusqu'à l'axe vertical (pointillés rouges) : on lit $80$ cm.",
+          "**Étape 3** : On lit $80$ cm à $12$ h et $40$ cm à $18$ h. La hauteur d'eau baisse de $80 - 40 = 40$ cm."
         ]
       },
       {
@@ -1529,7 +1459,7 @@ window.MATHS_COURSES_5E = {
       "⚠️ Dans un tableur, `=A1+B1/2` ne calcule pas la moyenne de `A1` et `B1` : la division passe avant l'addition. Il faut écrire `=(A1+B1)/2` ou `=MOYENNE(A1:B1)`."
     ],
     "flashcards": [
-      { "q": "Comment convertir une fréquence de 0,35 en pourcentage ?", "a": "$0{,}35 \\times 100 = 35\\,\\%$." },
+      { "q": "Comment convertir une fréquence de 0,35 en pourcentage ?", "a": "On multiplie par $100$ : $0{,}35 \\times 100 = 35$, donc $0{,}35 = 35\\,\\%$." },
       { "q": "Quel angle représente 25% dans un diagramme circulaire ?", "a": "$25\\,\\% \\times 360^\\circ = 90^\\circ$ (un quart de cercle)." },
       { "q": "Comment calcule-t-on la fréquence d'une valeur en statistique ?", "a": "$$\\text{Fréquence} = \\frac{\\text{Effectif de la valeur}}{\\text{Effectif total}}$$" },
       { "q": "Que vaut la somme de toutes les fréquences en pourcentage d'une série ?", "a": "Elle est **toujours égale à 100 %** (ou 1 sous forme décimale)." },
@@ -2040,7 +1970,7 @@ window.MATHS_EXERCISES_5E = {
       "answer": "76",
       "hint1": "Rappel des priorités : parenthèses, puis carrés et cubes, puis multiplications, enfin soustraction.",
       "hint2": "$(2 + 3)^2 = 5^2 = 25$ et $2^3 = 8$. Il reste $4 \\times 25 - 3 \\times 8$, à calculer en commençant par les multiplications.",
-      "solution": "1. Parenthèses : $(2 + 3) = 5$.\n2. Carré et cube : $5^2 = 25$ et $2^3 = 8$.\n3. Multiplications : $4 \\times 25 = 100$ et $3 \\times 8 = 24$.\n4. Soustraction : $$A = 100 - 24 = 76$$.",
+      "solution": "1. Parenthèses : $(2 + 3) = 5$.\n2. Carré et cube : $5^2 = 25$ et $2^3 = 8$.\n3. Multiplications : $4 \\times 25 = 100$ et $3 \\times 8 = 24$.\n4. Soustraction : $$A = 100 - 24 = 76$$",
       "skill": "Calculer"
     },
     {
@@ -2439,7 +2369,7 @@ window.MATHS_EXERCISES_5E = {
       "answer": "28",
       "hint1": "Pour obtenir un pourcentage, calcule la fréquence puis multiplie-la par 100.",
       "hint2": "$\\frac{7}{25} \\times 100$ : remarque que $100 = 25 \\times 4$, donc il reste à calculer $7 \\times 4$.",
-      "solution": "$$\\frac{7}{25} \\times 100 = 28\\%$$",
+      "solution": "$$\\frac{7}{25} \\times 100 = 28$$\n$28\\,\\%$ des élèves portent des lunettes.",
       "skill": "Calculer"
     },
     {
@@ -2804,7 +2734,7 @@ window.MATHS_EXERCISES_5E = {
     "correctIndex": 0,
     "explanations": [
       "Exact : par définition de la symétrie de centre O, O est le milieu du segment formé par le point et son image.",
-      "Faux, c'est O qui est au milieu.",
+      "Après un demi-tour autour de O, le point A arrive de l'autre côté de O. Le point A n'est donc pas entre O et B.",
       "Faux, les points A, O et B sont alignés.",
       "Faux, AB mesure le double de OA."
     ],
@@ -2831,7 +2761,7 @@ window.MATHS_EXERCISES_5E = {
     "chapterId": "5G2",
     "tier": 3,
     "title": "Conservation des angles et des aires",
-    "statement": "Un triangle a une aire de $18\\text{ cm}^2$ et possède un angle de $52^\\circ$. Quelles sont l'aire et la mesure de l'angle homologue dans le triangle symétrique ?",
+    "statement": "Un triangle a une aire de $18\\text{ cm}^2$ et un angle de $52^\\circ$. On construit son symétrique par rapport à un point. Quelle est l'aire du triangle image, et combien mesure l'image de cet angle ?",
     "type": "mcq",
     "options": [
       "Aire = 18 cm² et angle = 52°",
@@ -2856,24 +2786,24 @@ window.MATHS_EXERCISES_5E = {
     "chapterId": "5G2",
     "tier": 4,
     "title": "Défi : Centre de symétrie d'un quadrilatère",
-    "statement": "Un quadrilatère possède un centre de symétrie qui est le point d'intersection de ses diagonales. Il s'agit obligatoirement d'un...",
+    "statement": "Un quadrilatère a un centre de symétrie : le point d'intersection de ses diagonales. Quelle est sa nature, dans tous les cas ?",
     "type": "mcq",
     "options": [
       "Parallélogramme",
       "Trapèze quelconque",
       "Cerf-volant",
-      "Triangle"
+      "Rectangle"
     ],
     "correctIndex": 0,
     "explanations": [
       "Exact : tout quadrilatère ayant un centre de symétrie est un parallélogramme.",
       "Un trapèze n'a pas de centre de symétrie en général.",
-      "Un cerf-volant a un axe de symétrie mais pas de centre.",
-      "Un triangle n'a pas 4 côtés."
+      "Un cerf-volant a un axe de symétrie mais, en général, pas de centre.",
+      "Un rectangle a bien un centre de symétrie, mais un parallélogramme sans angle droit en a un aussi."
     ],
     "hint1": "Un centre de symétrie échange les côtés opposés : qu'en déduis-tu sur ces côtés ?",
-    "hint2": "Ces côtés opposés sont donc parallèles et de même longueur : quel quadrilatère a cette propriété ?",
-    "solution": "Un quadrilatère qui admet un centre de symétrie est un parallélogramme.",
+    "hint2": "Ces côtés opposés sont donc parallèles et de même longueur. Mais on ne sait rien sur les angles : quel nom convient dans tous les cas ?",
+    "solution": "La symétrie échange les côtés opposés. Or, un segment et son image sont parallèles et de même longueur. Un quadrilatère qui a un centre de symétrie est donc toujours un parallélogramme.",
     "skill": "Raisonner"
   },
   {

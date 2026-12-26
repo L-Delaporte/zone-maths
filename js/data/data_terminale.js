@@ -192,6 +192,7 @@ window.MATHS_COURSES_TALE = {
         "steps": [
           "**Étape 1 (Limite en 3)** : le numérateur tend vers $2 \\times 3 + 1 = 7 > 0$. Le dénominateur tend vers $0$ : il est positif si $x > 3$ et négatif si $x < 3$.\nDonc $\\lim\\limits_{x \\to 3^+} f(x) = +\\infty$ et $\\lim\\limits_{x \\to 3^-} f(x) = -\\infty$.",
           "**Étape 2 (Limites en l'infini)** : pour $x \\ne 0$, $f(x) = \\dfrac{2 + \\frac{1}{x}}{1 - \\frac{3}{x}} \\to \\dfrac{2}{1} = 2$ en $+\\infty$ et en $-\\infty$.",
+          "**Étape 3 (Tableau de variations)** : $f'(x) = \\dfrac{2(x - 3) - (2x + 1)}{(x - 3)^2} = \\dfrac{-7}{(x - 3)^2} < 0$, donc $f$ est décroissante sur chacun des deux intervalles. La double barre rappelle que $f$ n'est pas définie en $3$.\n\n| $x$ | $-\\infty$ |  | $3$ |  | $+\\infty$ |\n|---|---|---|---|---|---|\n| $f'(x)$ |  | $-$ | $\\Vert$ | $-$ |  |\n| $f(x)$ | $2$ | ↘ | $-\\infty \\Vert +\\infty$ | ↘ | $2$ |",
           "**Conclusion** : la courbe admet une asymptote verticale d'équation $x = 3$ et une asymptote horizontale d'équation $y = 2$ en $+\\infty$ et en $-\\infty$."
         ]
       },
@@ -510,7 +511,7 @@ window.MATHS_COURSES_TALE = {
     "keyPoints": [
       {
         "title": "1. Produit scalaire dans l'espace : définitions et propriétés",
-        "content": "• Deux vecteurs de l'espace sont toujours coplanaires : on définit $\\vec{u} \\cdot \\vec{v} = \\|\\vec{u}\\| \\times \\|\\vec{v}\\| \\times \\cos(\\widehat{\\vec{u}, \\vec{v}})$ comme dans le plan qui les contient.\n• En **repère orthonormé**, pour $\\vec{u}(x ; y ; z)$ et $\\vec{v}(x' ; y' ; z')$ : $\\vec{u} \\cdot \\vec{v} = xx' + yy' + zz'$ et $\\|\\vec{u}\\| = \\sqrt{x^2 + y^2 + z^2}$.\n• Le produit scalaire est **symétrique** et **bilinéaire** : $\\vec{u} \\cdot (\\vec{v} + k\\vec{w}) = \\vec{u} \\cdot \\vec{v} + k\\,\\vec{u} \\cdot \\vec{w}$.\n• $\\vec{u} \\perp \\vec{v} \\iff \\vec{u} \\cdot \\vec{v} = 0$.\n• Développement : $\\|\\vec{u} + \\vec{v}\\|^2 = \\|\\vec{u}\\|^2 + 2\\,\\vec{u} \\cdot \\vec{v} + \\|\\vec{v}\\|^2$ et $\\|\\vec{u} - \\vec{v}\\|^2 = \\|\\vec{u}\\|^2 - 2\\,\\vec{u} \\cdot \\vec{v} + \\|\\vec{v}\\|^2$.\n• **Formules de polarisation** (on les déduit des deux développements précédents) : $\\vec{u} \\cdot \\vec{v} = \\frac{1}{2}\\left(\\|\\vec{u} + \\vec{v}\\|^2 - \\|\\vec{u}\\|^2 - \\|\\vec{v}\\|^2\\right)$, $\\vec{u} \\cdot \\vec{v} = \\frac{1}{2}\\left(\\|\\vec{u}\\|^2 + \\|\\vec{v}\\|^2 - \\|\\vec{u} - \\vec{v}\\|^2\\right)$ et $\\vec{u} \\cdot \\vec{v} = \\frac{1}{4}\\left(\\|\\vec{u} + \\vec{v}\\|^2 - \\|\\vec{u} - \\vec{v}\\|^2\\right)$.\n• Distance entre deux points en repère orthonormé : $AB = \\sqrt{(x_B - x_A)^2 + (y_B - y_A)^2 + (z_B - z_A)^2}$."
+        "content": "• Deux vecteurs de l'espace sont toujours coplanaires : on définit $\\vec{u} \\cdot \\vec{v} = \\|\\vec{u}\\| \\times \\|\\vec{v}\\| \\times \\cos(\\widehat{\\vec{u}, \\vec{v}})$ comme dans le plan qui les contient.\n• En **repère orthonormé**, pour $\\vec{u}(x ; y ; z)$ et $\\vec{v}(x' ; y' ; z')$ : $\\vec{u} \\cdot \\vec{v} = xx' + yy' + zz'$ et $\\|\\vec{u}\\| = \\sqrt{x^2 + y^2 + z^2}$.\n• Le produit scalaire est **symétrique** et **bilinéaire** : $\\vec{u} \\cdot (\\vec{v} + k\\vec{w}) = \\vec{u} \\cdot \\vec{v} + k\\,\\vec{u} \\cdot \\vec{w}$.\n• $\\vec{u} \\perp \\vec{v} \\iff \\vec{u} \\cdot \\vec{v} = 0$.\n• Développement : $\\|\\vec{u} + \\vec{v}\\|^2 = \\|\\vec{u}\\|^2 + 2\\,\\vec{u} \\cdot \\vec{v} + \\|\\vec{v}\\|^2$ et $\\|\\vec{u} - \\vec{v}\\|^2 = \\|\\vec{u}\\|^2 - 2\\,\\vec{u} \\cdot \\vec{v} + \\|\\vec{v}\\|^2$.\n• **Formules de polarisation** (on les déduit des deux développements précédents) : $\\vec{u} \\cdot \\vec{v} = \\frac{1}{2}\\left(\\|\\vec{u} + \\vec{v}\\|^2 - \\|\\vec{u}\\|^2 - \\|\\vec{v}\\|^2\\right)$, $\\vec{u} \\cdot \\vec{v} = \\frac{1}{2}\\left(\\|\\vec{u}\\|^2 + \\|\\vec{v}\\|^2 - \\|\\vec{u} - \\vec{v}\\|^2\\right)$ et $\\vec{u} \\cdot \\vec{v} = \\frac{1}{4}\\left(\\|\\vec{u} + \\vec{v}\\|^2 - \\|\\vec{u} - \\vec{v}\\|^2\\right)$.\n• Distance entre deux points en repère orthonormé :\n$$\\small AB = \\sqrt{(x_B - x_A)^2 + (y_B - y_A)^2 + (z_B - z_A)^2}$$"
       },
       {
         "title": "2. Vecteur normal et équation de plan dans l'espace",
@@ -1142,100 +1143,7 @@ window.MATHS_COURSES_TALE = {
       }
     ]
   },
-  "TA6": {
-    "title": "TA6 : Primitives et équations différentielles linéaires",
-    "domain": "Analyse et Fonctions",
-    "objectives": [
-      "Reconnaître et déterminer les primitives de fonctions usuelles et composées.",
-      "Résoudre l'équation différentielle $y' = ay$ et $y' = ay + b$ ($a \\ne 0$).",
-      "Déterminer l'unique solution vérifiant une condition initiale fixée $y(x_0) = y_0$.",
-      "Résoudre une équation $y' = ay + f$ à l'aide d'une solution particulière.",
-      "Modéliser une situation d'évolution (refroidissement, population) par une équation différentielle.",
-      "Démontrer que deux primitives diffèrent d'une constante et résoudre $y' = ay$ ; programmer la méthode d'Euler."
-    ],
-    "keyPoints": [
-      {
-        "title": "1. Primitives : définition et propriétés",
-        "content": "• $F$ est une **primitive** de $f$ sur l'intervalle $I$ si $F$ est dérivable sur $I$ et $F' = f$.\n• **Théorème (admis)** : toute fonction **continue** sur un intervalle admet des primitives sur cet intervalle.\n• Si $F$ est une primitive de $f$, les primitives de $f$ sont les fonctions $x \\mapsto F(x) + C$, $C \\in \\mathbb{R}$ : deux primitives diffèrent d'une constante.\n• Pour $x_0 \\in I$ et $y_0 \\in \\mathbb{R}$, il existe une **unique** primitive $F$ telle que $F(x_0) = y_0$.\n• Une équation différentielle $y' = f$ a pour solutions exactement les primitives de $f$."
-      },
-      {
-        "title": "2. Primitives usuelles",
-        "content": "• $x^n$ ($n \\in \\mathbb{N}$) a pour primitives $\\dfrac{x^{n+1}}{n+1} + C$ sur $\\mathbb{R}$.\n• $\\dfrac{1}{x^n}$ ($n \\ge 2$ entier) a pour primitives $-\\dfrac{1}{(n-1)x^{n-1}} + C$ sur $]0 ; +\\infty[$ (ou $]-\\infty ; 0[$).\n• $\\dfrac{1}{x^2}$ a pour primitives $-\\dfrac{1}{x} + C$ sur $]0 ; +\\infty[$ (ou $]-\\infty ; 0[$).\n• $\\dfrac{1}{x}$ a pour primitives $\\ln(x) + C$ sur $]0 ; +\\infty[$.\n• $\\dfrac{1}{\\sqrt{x}}$ a pour primitives $2\\sqrt{x} + C$ sur $]0 ; +\\infty[$.\n• $e^x$ a pour primitives $e^x + C$ ; $e^{ax+b}$ ($a \\ne 0$) a pour primitives $\\dfrac{1}{a}e^{ax+b} + C$.\n• $\\cos(x)$ a pour primitives $\\sin(x) + C$ ; $\\sin(x)$ a pour primitives $-\\cos(x) + C$ (car $\\sin' = \\cos$ et $\\cos' = -\\sin$, dérivées étudiées au chapitre TA9)."
-      },
-      {
-        "title": "3. Primitives de formes composées usuelles",
-        "content": "Soit $u$ une fonction dérivable sur un intervalle $I$, de dérivée $u'$ continue. Une primitive sur $I$ de :\n• $u' u^n$ est $\\dfrac{u^{n+1}}{n+1}$ pour $n \\in \\mathbb{N}$ (et pour $n$ entier $\\le -2$ si $u$ ne s'annule pas sur $I$) ;\n• $\\dfrac{u'}{u}$ est $\\ln(u)$ si $u > 0$ sur $I$ (plus généralement $\\ln(|u|)$ si $u$ ne s'annule pas sur $I$) ;\n• $u' e^u$ est $e^u$ ;\n• $\\dfrac{u'}{\\sqrt{u}}$ est $2\\sqrt{u}$ si $u > 0$ sur $I$.\nLes autres primitives s'obtiennent en ajoutant une constante $C$. Toutes ces formules découlent de la dérivée d'une composée $(v \\circ u)' = (v' \\circ u) \\times u'$ (voir chapitre TA8, points 2 et 3)."
-      },
-      {
-        "title": "4. Résolution des équations différentielles linéaires",
-        "content": "• Pour $y' = ay$ ($a \\in \\mathbb{R}$) : les solutions sont les fonctions $y(x) = C e^{ax}$ ($C \\in \\mathbb{R}$).\n• Pour $y' = ay + b$ ($a \\neq 0$) : les solutions sont les fonctions $y(x) = C e^{ax} - \\frac{b}{a}$ ($C \\in \\mathbb{R}$).\n• Pour toute condition initiale $(x_0, y_0)$, il existe **une unique solution** vérifiant $y(x_0) = y_0$."
-      },
-      {
-        "title": "5. Équation $y' = ay + f$ : structure des solutions",
-        "content": "Soit $a \\ne 0$ un réel et $f$ une fonction définie sur $I$. Si $g$ est **une** solution particulière de $(E) : y' = ay + f$, alors les solutions de $(E)$ sont les fonctions :\n$$y(x) = Ce^{ax} + g(x), \\quad C \\in \\mathbb{R}$$\n**Solution générale = solutions de $y' = ay$ + une solution particulière.**\nExemple de modélisation (loi de Newton) : la température $\\theta(t)$ d'un café dans une pièce à $20$ °C vérifie $\\theta' = -k(\\theta - 20)$ avec $k > 0$, soit $\\theta' = -k\\theta + 20k$ ; les solutions sont $\\theta(t) = Ce^{-kt} + 20$, qui tendent vers $20$ quand $t \\to +\\infty$."
-      },
-      {
-        "title": "6. Démonstration : deux primitives d'une même fonction diffèrent d'une constante",
-        "content": "Soient $F$ et $G$ deux primitives d'une même fonction $f$ continue sur un **intervalle** $I$.\n• La fonction $H = G - F$ est dérivable sur $I$ et $H' = G' - F' = f - f = 0$.\n• Une fonction de dérivée nulle sur un intervalle est constante : il existe un réel $C$ tel que $H(x) = C$ pour tout $x \\in I$.\n• Donc $G(x) = F(x) + C$ pour tout $x \\in I$. Réciproquement, $(F + C)' = F' = f$ : toute fonction $F + C$ est une primitive de $f$.\nL'hypothèse « intervalle » est essentielle : sur $]-\\infty ; 0[ \\cup ]0 ; +\\infty[$, on peut ajouter des constantes différentes de chaque côté de $0$."
-      },
-      {
-        "title": "7. Démonstration : résolution de $y' = ay$ et de $y' = ay + b$",
-        "content": "• **Les fonctions $x \\mapsto Ce^{ax}$ sont solutions** de $y' = ay$ : leur dérivée est $aCe^{ax} = a \\times Ce^{ax}$.\n• **Ce sont les seules** : soit $f$ une solution sur $\\mathbb{R}$. On pose $g(x) = f(x)e^{-ax}$. Alors\n$$g'(x) = f'(x)e^{-ax} - af(x)e^{-ax} = \\big(f'(x) - af(x)\\big)e^{-ax} = 0$$\ncar $f' = af$. Donc $g$ est constante sur $\\mathbb{R}$ : $g(x) = C$, soit $f(x) = Ce^{ax}$.\n• **Cas $y' = ay + b$ ($a \\ne 0$)** : la constante $y_p = -\\dfrac{b}{a}$ est solution, car $y_p' = 0$ et $ay_p + b = -b + b = 0$. Pour une fonction dérivable $f$ : $f' = af + b \\iff f' = a(f - y_p) \\iff (f - y_p)' = a(f - y_p)$. Donc $f$ est solution si et seulement si $f - y_p$ est solution de $y' = ay$, c'est-à-dire $f(x) = Ce^{ax} - \\dfrac{b}{a}$, $C \\in \\mathbb{R}$."
-      },
-      {
-        "title": "8. Méthode d'Euler en Python",
-        "content": "Pour approcher la solution de $y' = ay + b$ telle que $y(x_0) = y_0$, on remplace la courbe par sa tangente sur des intervalles de petite longueur $h$ :\n$$y(x + h) \\approx y(x) + h \\times y'(x) = y(x) + h\\big(ay(x) + b\\big)$$\n```python\ndef euler(a, b, x0, y0, h, n):\n    x, y = x0, y0\n    for i in range(n):\n        y = y + h * (a * y + b)\n        x = x + h\n    return x, y\n\nprint(euler(3, 6, 0, 5, 0.001, 1000))\n```\nPour $y' = 3y + 6$, $y(0) = 5$, on obtient $y(1) \\approx 137{,}97$, à comparer à la valeur exacte $7e^3 - 2 \\approx 138{,}60$ (voir la méthode « Résoudre $y' = ay + b$ avec condition initiale ») : plus le pas $h$ est petit, meilleure est l'approximation. La même boucle avec `y = y + h * f(x)` approche une primitive de $f$ (équation $y' = f$)."
-      }
-    ],
-    "methods": [
-      {
-        "title": "Méthode : Résoudre $y' = ay + b$ avec condition initiale",
-        "example": "Résoudre $y' - 3y = 6$ avec $y(0) = 5$.",
-        "steps": [
-          "**Étape 1 (Forme standard)** : $y' = 3y + 6$, d'où $a = 3$ et $b = 6$.",
-          "**Étape 2 (Solution générale)** : $y(x) = C e^{3x} - \\frac{6}{3} = C e^{3x} - 2$.",
-          "**Étape 3 (Condition initiale)** : $y(0) = 5 \\iff C e^0 - 2 = 5 \\iff C - 2 = 5 \\iff C = 7$.",
-          "**Conclusion** : L'unique solution est $y(x) = 7e^{3x} - 2$ pour tout $x \\in \\mathbb{R}$."
-        ]
-      },
-      {
-        "title": "Méthode : Trouver une primitive d'une forme composée",
-        "example": "Déterminer une primitive de $f(x) = \\dfrac{x}{x^2 + 1}$, de $g(x) = (2x + 1)e^{x^2 + x}$ et de $h(x) = 3x(x^2 + 1)^4$ sur $\\mathbb{R}$.",
-        "steps": [
-          "**Étape 1 ($f$, forme $\\frac{u'}{u}$)** : avec $u(x) = x^2 + 1 > 0$, $u'(x) = 2x$, donc $f = \\dfrac{1}{2} \\times \\dfrac{u'}{u}$. Une primitive est $F(x) = \\dfrac{1}{2}\\ln(x^2 + 1)$.",
-          "**Étape 2 ($g$, forme $u'e^u$)** : avec $u(x) = x^2 + x$, $u'(x) = 2x + 1$, donc $g = u'e^u$ et $G(x) = e^{x^2 + x}$.",
-          "**Étape 3 ($h$, forme $u'u^n$)** : avec $u(x) = x^2 + 1$, $h = \\dfrac{3}{2} \\times u'u^4$, donc $H(x) = \\dfrac{3}{2} \\times \\dfrac{(x^2 + 1)^5}{5} = \\dfrac{3(x^2 + 1)^5}{10}$.",
-          "**Conclusion (vérification)** : $H'(x) = \\dfrac{3 \\times 5 \\times 2x(x^2 + 1)^4}{10} = 3x(x^2 + 1)^4 = h(x)$. On vérifie toujours une primitive en la dérivant."
-        ]
-      },
-      {
-        "title": "Méthode : Résoudre $y' = ay + f$ avec une solution particulière affine",
-        "example": "Soit $(E) : y' = 2y - 4x$. Chercher une solution particulière affine, puis la solution de $(E)$ vérifiant $y(0) = 3$.",
-        "steps": [
-          "**Étape 1 (Solution particulière)** : on cherche $g(x) = mx + p$. Alors $g'(x) = m$ et $(E)$ donne $m = 2(mx + p) - 4x = (2m - 4)x + 2p$ pour tout $x$. Par identification : $2m - 4 = 0$ et $m = 2p$, d'où $m = 2$ et $p = 1$ : $g(x) = 2x + 1$.",
-          "**Étape 2 (Vérification)** : $g'(x) = 2$ et $2g(x) - 4x = 4x + 2 - 4x = 2$ : on retrouve bien $g'(x)$.",
-          "**Étape 3 (Solution générale)** : les solutions de $y' = 2y$ sont $Ce^{2x}$, donc celles de $(E)$ sont $y(x) = Ce^{2x} + 2x + 1$, $C \\in \\mathbb{R}$.",
-          "**Conclusion** : $y(0) = C + 1 = 3$ donne $C = 2$. L'unique solution est $y(x) = 2e^{2x} + 2x + 1$."
-        ]
-      },
-      {
-        "title": "Méthode : Modéliser un refroidissement par une équation différentielle",
-        "example": "Un café à $80$ °C est posé dans une pièce à $20$ °C. Sa température $\\theta(t)$ (en °C, $t$ en minutes) vérifie $\\theta' = -0{,}1(\\theta - 20)$. Au bout de combien de temps atteint-il $40$ °C ?",
-        "steps": [
-          "**Étape 1 (Forme $y' = ay + b$)** : $\\theta' = -0{,}1\\theta + 2$, avec $a = -0{,}1$ et $b = 2$ ; $-\\dfrac{b}{a} = 20$. Les solutions sont $\\theta(t) = Ce^{-0{,}1t} + 20$.",
-          "**Étape 2 (Condition initiale)** : $\\theta(0) = C + 20 = 80$, donc $C = 60$ et $\\theta(t) = 60e^{-0{,}1t} + 20$.",
-          "**Étape 3 (Équation)** : $\\theta(t) = 40 \\iff 60e^{-0{,}1t} = 20 \\iff e^{-0{,}1t} = \\dfrac{1}{3} \\iff -0{,}1t = -\\ln(3) \\iff t = 10\\ln(3) \\approx 10{,}99$.",
-          "**Conclusion** : le café atteint $40$ °C au bout d'environ $11$ minutes. Comme $\\lim\\limits_{t \\to +\\infty} \\theta(t) = 20$, sa température tend vers celle de la pièce."
-        ]
-      }
-    ],
-    "traps": [
-      "⚠️ La solution particulière constante de $y' = ay + b$ est $-\\frac{b}{a}$ et NON $+\\frac{b}{a}$ !",
-      "⚠️ Une primitive d'un produit n'est **pas** le produit des primitives : $x e^x$ n'a pas pour primitive $\\frac{x^2}{2}e^x$ (dériver pour s'en convaincre).",
-      "⚠️ La constante $C$ se détermine avec la condition initiale sur la solution **complète** $Ce^{ax} + g(x)$, jamais sur $Ce^{ax}$ seul.",
-      "⚠️ Une primitive de $e^{3x}$ est $\\frac{1}{3}e^{3x}$ et non $e^{3x}$ ni $3e^{3x}$.",
-      "⚠️ Les primitives se cherchent sur un **intervalle** : $\\ln(x)$ est une primitive de $\\frac{1}{x}$ sur $]0 ; +\\infty[$ seulement ; sur $]-\\infty ; 0[$, une primitive est $\\ln(-x)$."
-    ],
+  "TA6": { // cours : js/data/cours/TA6.js
     "flashcards": [
       {
         "q": "Quelles sont les solutions de $y' = 2y$ sur $\\mathbb{R}$ ?",
@@ -2077,7 +1985,7 @@ window.MATHS_COURSES_TALE = {
         "steps": [
           "**Étape 1 (Dérivée)** : $f = e^u$ avec $u(x) = -x^2 + 4x$, $u'(x) = -2x + 4$, donc $f'(x) = (-2x + 4)e^{-x^2 + 4x}$.",
           "**Étape 2 (Signe)** : $e^{-x^2 + 4x} > 0$, donc $f'(x)$ a le signe de $-2x + 4$ : positif pour $x < 2$, négatif pour $x > 2$.",
-          "**Étape 3 (Variations)** : $f$ est croissante sur $]-\\infty ; 2]$ et décroissante sur $[2 ; +\\infty[$.",
+          "**Étape 3 (Variations)** : $f$ est croissante sur $]-\\infty ; 2]$ et décroissante sur $[2 ; +\\infty[$.\n\n| $x$ | $-\\infty$ |  | $2$ |  | $+\\infty$ |\n|---|---|---|---|---|---|\n| $f'(x)$ |  | $+$ | $0$ | $-$ |  |\n| $f(x)$ |  | ↗ | $e^{4}$ | ↘ |  |",
           "**Conclusion** : $f$ admet un maximum en $2$, égal à $f(2) = e^{4}$."
         ]
       },
@@ -2158,7 +2066,7 @@ window.MATHS_COURSES_TALE = {
       },
       {
         "title": "3. Variations et courbes",
-        "content": "Sur $[0 ; \\pi]$ : $\\cos'(x) = -\\sin(x) \\le 0$ donc $\\cos$ est **décroissante** de $1$ à $-1$ ; $\\sin'(x) = \\cos(x)$ est positive sur $\\left[0 ; \\frac{\\pi}{2}\\right]$ et négative sur $\\left[\\frac{\\pi}{2} ; \\pi\\right]$, donc $\\sin$ croît de $0$ à $1$ puis décroît de $1$ à $0$.\n| $x$ | $-\\pi$ | $-\\frac{\\pi}{2}$ | $0$ | $\\frac{\\pi}{2}$ | $\\pi$ |\n|:---:|:---:|:---:|:---:|:---:|:---:|\n| $\\cos(x)$ | $-1$ ↗ | $0$ ↗ | $1$ ↘ | $0$ ↘ | $-1$ |\n| $\\sin(x)$ | $0$ ↘ | $-1$ ↗ | $0$ ↗ | $1$ ↘ | $0$ |\n• Les courbes de $\\sin$ et $\\cos$ sont des **sinusoïdes** ; la courbe de $\\cos$ se déduit de celle de $\\sin$ par une translation, car $\\cos(x) = \\sin\\left(x + \\frac{\\pi}{2}\\right)$.\n• La tangente à la courbe de $\\sin$ en $0$ a pour équation $y = x$.\n• **Lien entre le cercle et les courbes** : quand $x$ parcourt $[0 ; 2\\pi]$, le point $M$ associé fait un tour du cercle trigonométrique à partir de $I(1 ; 0)$. La courbe de $\\sin$, formée des points $(x ; \\sin(x))$, reporte en fonction de $x$ l'ordonnée de $M$ ; celle de $\\cos$ reporte son abscisse. Par exemple, quand $x$ va de $0$ à $\\frac{\\pi}{2}$, $M$ va de $I$ au point $J(0 ; 1)$ : son ordonnée croît de $0$ à $1$ et son abscisse décroît de $1$ à $0$, ce que montre le tableau ci-dessus. Les symétries du cercle se lisent sur les courbes : les points associés à $x$ et à $-x$ sont symétriques par rapport à l'axe des abscisses, d'où $\\cos(-x) = \\cos(x)$ et $\\sin(-x) = -\\sin(x)$."
+        "content": "Sur $[0 ; \\pi]$ : $\\cos'(x) = -\\sin(x) \\le 0$ donc $\\cos$ est **décroissante** de $1$ à $-1$ ; $\\sin'(x) = \\cos(x)$ est positive sur $\\left[0 ; \\frac{\\pi}{2}\\right]$ et négative sur $\\left[\\frac{\\pi}{2} ; \\pi\\right]$, donc $\\sin$ croît de $0$ à $1$ puis décroît de $1$ à $0$.\n| $x$ | $-\\pi$ |  | $-\\frac{\\pi}{2}$ |  | $0$ |  | $\\frac{\\pi}{2}$ |  | $\\pi$ |\n|---|---|---|---|---|---|---|---|---|---|\n| $\\cos(x)$ | $-1$ | ↗ | $0$ | ↗ | $1$ | ↘ | $0$ | ↘ | $-1$ |\n| $\\sin(x)$ | $0$ | ↘ | $-1$ | ↗ | $0$ | ↗ | $1$ | ↘ | $0$ |\n• Les courbes de $\\sin$ et $\\cos$ sont des **sinusoïdes** ; la courbe de $\\cos$ se déduit de celle de $\\sin$ par une translation, car $\\cos(x) = \\sin\\left(x + \\frac{\\pi}{2}\\right)$.\n• La tangente à la courbe de $\\sin$ en $0$ a pour équation $y = x$.\n• **Lien entre le cercle et les courbes** : quand $x$ parcourt $[0 ; 2\\pi]$, le point $M$ associé fait un tour du cercle trigonométrique à partir de $I(1 ; 0)$. La courbe de $\\sin$, formée des points $(x ; \\sin(x))$, reporte en fonction de $x$ l'ordonnée de $M$ ; celle de $\\cos$ reporte son abscisse. Par exemple, quand $x$ va de $0$ à $\\frac{\\pi}{2}$, $M$ va de $I$ au point $J(0 ; 1)$ : son ordonnée croît de $0$ à $1$ et son abscisse décroît de $1$ à $0$, ce que montre le tableau ci-dessus. Les symétries du cercle se lisent sur les courbes : les points associés à $x$ et à $-x$ sont symétriques par rapport à l'axe des abscisses, d'où $\\cos(-x) = \\cos(x)$ et $\\sin(-x) = -\\sin(x)$."
       },
       {
         "title": "4. Pour aller plus loin : une limite de référence",
@@ -3204,15 +3112,15 @@ window.MATHS_EXERCISES_TALE = {
       "type": "mcq",
       "title": "Équation différentielle linéaire y' = ay",
       "skill": "Résoudre une équation différentielle homogène",
-      "statement": "Quelles sont les solutions sur $\\mathbb{R}$ de l'équation différentielle $y' - 3y = 0$ ?",
+      "statement": "Quelles sont les solutions sur $\\mathbb{R}$ de l'équation différentielle $y' - 3y = 0$ ?\n\n($C$ désigne une constante réelle quelconque.)",
       "options": [
-        "$y(x) = C e^{3x}$ ($C \\in \\mathbb{R}$)",
+        "$y(x) = C e^{3x}$",
         "$y(x) = C e^{-3x}$",
         "$y(x) = 3e^x + C$",
         "$y(x) = e^{3x} + C$"
       ],
       "correctIndex": 0,
-      "answer": "$y(x) = C e^{3x}$ ($C \\in \\mathbb{R}$)",
+      "answer": "$y(x) = C e^{3x}$",
       "hint1": "L'équation s'écrit $y' = 3y$.",
       "hint2": "Les solutions de $y' = ay$ sont de la forme $C e^{ax}$.",
       "solution": "L'équation équivaut à $y' = 3y$. Les solutions générales sont $y(x) = C e^{3x}$ où $C$ est une constante réelle quelconque."
@@ -3993,7 +3901,7 @@ window.MATHS_EXERCISES_TALE = {
       "answer": "Il existe $(u, v) \\in \\mathbb{Z}^2$ tel que $au + bv = 1$",
       "hint1": "« Premiers entre eux » signifie que $\\text{PGCD}(a, b) = 1$.",
       "hint2": "Le théorème de Bézout caractérise cette situation par l'existence d'une combinaison linéaire $au + bv$ particulière, à coefficients entiers.",
-      "solution": "D'après le théorème de Bézout, $a$ et $b$ sont premiers entre eux si et seulement si il existe des entiers relatifs $u$ et $v$ tels que $au + bv = 1$."
+      "solution": "D'après le théorème de Bézout, $a$ et $b$ sont premiers entre eux si et seulement s'il existe des entiers relatifs $u$ et $v$ tels que $au + bv = 1$."
     },
     {
       "id": "TX4-2",

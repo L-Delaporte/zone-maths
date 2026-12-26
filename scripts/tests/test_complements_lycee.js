@@ -472,7 +472,7 @@ for (const level of ['2nde', '1ere', '1tc', '1techno', 'tale']) {
         if (svg) {
           if (!label || !/role="img"/.test(svg)) err(id, 'figure sans description', q);
           if (/\n\s*\n|\sid=|\son\w+=|<script/.test(svg)) err(id, 'figure : ligne vide, identifiant ou attribut interdit', q);
-          if (/(?:fill|stroke)="(?!none|var\(--(?:text-main|text-muted|primary|danger), #\w{6}\)")/.test(svg)) err(id, 'figure : couleur fixe', q);
+          if (/(?:fill|stroke)="(?!none|var\(--(?:text-main|text-muted|primary|fig-rouge), #\w{6}\)")/.test(svg)) err(id, 'figure : couleur fixe', q);
           const pb = dessin(svg, label); if (pb) err(id, `figure : ${pb}`, q);
         }
         // Réponse

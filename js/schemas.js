@@ -19,7 +19,7 @@
   const INK = 'var(--text-main, #0f172a)';
   const SOFT = 'var(--text-muted, #64748b)';
   const BLUE = 'var(--primary, #2563eb)';
-  const RED = 'var(--danger, #dc2626)';
+  const RED = 'var(--fig-rouge, #dc2626)';
   const FRACTION = '\n\n*Écrire une fraction irréductible, par exemple 3/4.*';
 
   // Briques SVG
@@ -257,7 +257,7 @@
 
     schema_N2(tier) {
       if (tier > 3) return null;
-      const a = rnd(2, 9), b = tier === 3 ? a : rnd(2, 9, [a]);
+      const a = rnd(2, tier === 3 ? 15 : 9), b = tier === 3 ? a : rnd(2, 9, [a]);
       const body = (vals) => rect(50, 34, 120, 90, BLUE) + rect(170, 34, 80, 90, RED) + rect(50, 124, 120, 60, RED) + rect(170, 124, 80, 60, SOFT)
         + T(110, 26, 'x') + T(210, 26, String(a)) + T(36, 84, 'x') + T(36, 159, String(b)) + T(110, 84, vals[0]) + T(210, 84, vals[1]) + T(110, 159, vals[2]) + T(210, 159, vals[3]);
       const label = `Rectangle de côtés x + ${a} et x + ${b}, partagé en quatre rectangles.`;

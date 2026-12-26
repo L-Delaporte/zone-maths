@@ -16,6 +16,7 @@ Publier (`git push` sur `main`) met le site en ligne pour les élèves : c'est t
 | `js/generatorsCore.js`, `js/*Generators*.js`, `js/generators6e.js` | exercices générés ; aiguillage dans `generateForChapter` |
 | `js/adaptiveEngine.js` | correction des réponses (`validateAnswer`, analyseur sans `eval`) |
 | `js/chapitres/` | morceaux par chapitre de tous les niveaux, **générés** par `scripts/build_chapters.js` : ne pas les modifier à la main |
+| `js/min/`, `css/min/` | copies sans commentaires ni indentation, **générées** par `scripts/build_versions.js` (`scripts/light.js`), que les pages appellent à la place de `js/` et `css/` : une modification n'est visible qu'après ce script |
 | `cours/`, `sujets-de-concours/`, `sitemap.xml`, pages piliers | pages statiques **générées** : ne pas les modifier à la main |
 | `sw.js` | service worker ; sa liste de pré-cache est générée |
 | `scripts/` | génération et tests |
@@ -35,7 +36,7 @@ Les fichiers de chaque niveau sont chargés à la demande par `js/dataLoader.js`
 
 ### Chargement par chapitre
 
-Ouvrir un chapitre ne télécharge que ce chapitre (15 à 75 Ko, 60 à 190 Ko au CRPE). `scripts/build_chapters.js` découpe les fichiers de `level-bundles` (générateurs et données), sans toucher aux sources, et écrit le bloc `<script id="chapter-packs">` d'`index.html`. Retour arrière : un niveau retiré de ce bloc est chargé en entier d'après `level-bundles`.
+Ouvrir un chapitre ne télécharge que ce chapitre (15 à 75 Ko, 75 à 155 Ko au CRPE). `scripts/build_chapters.js` découpe les fichiers de `level-bundles` (générateurs et données), sans toucher aux sources, et écrit le bloc `<script id="chapter-packs">` d'`index.html`. Retour arrière : un niveau retiré de ce bloc est chargé en entier d'après `level-bundles`.
 
 | Morceau | Contenu | Chargé |
 | --- | --- | --- |
@@ -49,7 +50,8 @@ Ouvrir un chapitre ne télécharge que ce chapitre (15 à 75 Ko, 60 à 190 Ko au
 - Un écran qui utilise les données d'un chapitre passe par `whenChaptersReady(ids, morceaux, fn)` (`js/app.js`).
 - Un chapitre reçoit tout le code que ses générateurs atteignent **par leur nom** ; ce qui sert à trois chapitres ou plus va dans `commun.js`. Un nom calculé doit commencer par un texte fixe suivi de l'identifiant (`this['gen_' + id]`), ou figurer en toutes lettres dans une liste de familles.
 - Dans un module, une table `{ '6N1': …, '6N2': … }` et un appel `reg('2G1', …)` sont répartis par chapitre. Le code de branchement d'un module doit donc accepter de s'exécuter plusieurs fois, avec une partie des chapitres seulement.
-- Les chapitres du CRPE déclarent les chapitres du collège où ils puisent (`SOURCES`) : ils chargent leurs exercices. Santé, PASS et véto embarquent ce qu'ils utilisent du lycée et de la licence.
+- Le CRPE (chapitres du collège déclarés dans `SOURCES`), la santé, le PASS et le véto embarquent ce qu'ils utilisent d'autres classes : les fichiers de ces générateurs figurent dans leur liste de `level-bundles`, sinon la construction échoue.
+- Les cours et les devoirs sont livrés en JSON, le code sans ses commentaires (`scripts/light.js`).
 - `test_chapter_packs.js` compare chaque chapitre chargé seul à la source complète, à graine égale.
 - GitHub Pages ignore `?v=` : après une mise en ligne, un élève peut recevoir des exercices plus récents que le `commun.js` gardé en cache. Les deux portent la même empreinte ; si elle diffère, `_checkPack` (`js/dataLoader.js`) les redemande.
 
@@ -58,7 +60,7 @@ Ouvrir un chapitre ne télécharge que ce chapitre (15 à 75 Ko, 60 à 190 Ko au
 ```sh
 python3 -m http.server 8765 --bind 127.0.0.1  # aperçu local (pas de file://)
 node scripts/build_chapters.js                # morceaux par chapitre (js/chapitres/), avant build_versions.js
-node scripts/build_versions.js                # empreintes ?v= et pré-cache du service worker
+node scripts/build_versions.js                # copies légères (js/min/, css/min/), empreintes ?v= et pré-cache du service worker
 node scripts/build_seo_pages.js               # cours/, sitemap.xml et pages piliers
 node scripts/tests/run.js                     # tous les tests ; --quick : moins de tirages par générateur
 node scripts/tests/e2e_brave.js [URL]         # parcours dans un navigateur
@@ -139,6 +141,21 @@ L'élève (de la 5e à la L3, aux concours et aux prépas) donne sa classe, le s
 - **Bilan imprimé** (`printReport`, `reportHtml`) : bouton de la carte des acquis, pour le domaine ou le bilan affiché. La feuille `#lac-print` n'existe que pendant l'impression ; nom, prénom et classe s'écrivent à la main, rien n'est enregistré.
 - **Seuils** (`MAX_DOMAIN`, `MAX_MORE`, `MAX_ALL`, `NEEDED`, `WINDOW`, `DELAYS`) : en tête de `js/lacunesEngine.js`.
 
+## Accueil, écran d'exercice et bilan
+
+| Ce que voit l'élève | Emplacement | Test |
+| --- | --- | --- |
+| « À travailler maintenant » : les chapitres conseillés, du plus urgent au moins urgent (quatre au plus, deux sur l'accueil) | `nextSteps`, `renderNextStepsHtml` (`js/app/stats.js`), repris par l'accueil (`renderHomeNext`, `js/app/home.js`) | `test_conseils.js` |
+| Exemple dans le champ vide et aide dessous | `answerFieldHelp` (`js/app/training.js`) : dépend de la forme de la réponse, ne la dévoile pas, ne répète pas une consigne en italique de l'énoncé (« *Saisir un nombre entier.* ») | `test_saisie.js` |
+| « 🔎 Dans ta réponse » après une réponse fausse | `js/fautes.js` : explication du choix d'un QCM, erreurs du chapitre (`fautes_<id>`), règles communes ; se tait dans le doute, ne donne jamais la réponse avant la correction | `test_fautes.js` |
+| Jamais deux fois de suite le même type d'exercice | `_drawVaried` (`js/adaptiveEngine.js`), champ `form` posé par `generateForChapter` | `test_variete.js` |
+
+- **Changer d'onglet** (`switchTab`, `js/app.js`) : chaque onglet s'ouvre en haut puis retrouve sa place ; l'exercice reste tel que l'élève l'a laissé (`isExerciseShown`). Le redessiner effacerait sa réponse, et permettrait de rejouer un exercice déjà réussi.
+- **Chargement** (`showLoadingWorkspace`) : le cadre a déjà sa taille finale, rien ne bouge quand l'exercice arrive.
+- **Remise à zéro** (« Tout à 0 % », « Réinitialiser ce chapitre ») : utilisée en salle informatique entre deux classes, à garder visible sans menu.
+- **Rituel et Devoir Flash** : les choix d'un QCM sont repris à l'écran, sur la feuille, à l'impression et dans la copie. Les réglages et la dernière sélection sont gardés dans `etabli_rituel`, un réglage de l'appareil et non de l'élève.
+- **Impression** : `@page { margin: 0 }` est voulu (ni adresse ni date du navigateur). Les marges viennent de `body`, répétées sur chaque feuille par `box-decoration-break: clone`.
+
 ## Aides à l'apprentissage dans l'entraînement
 
 Aux exercices de chaque générateur s'ajoutent des formes choisies pour leur effet sur l'apprentissage. Le générateur commun (`generateForChapter`, `js/generatorsCore.js`) les tire au sort ; elles comptent comme les autres questions.
@@ -148,16 +165,21 @@ Aux exercices de chaque générateur s'ajoutent des formes choisies pour leur ef
 | « Trouver l'erreur », « Corriger l'erreur » (paliers 2 et 3, `ERROR_RATE`) | `js/erreursCollege.js`, `js/erreursLycee.js` : une méthode `erreur_<chapitre>(palier)` par chapitre, qui décrit un travail d'élève et sa ligne fausse | `test_erreurs.js` recalcule la première ligne fausse, le résultat juste et le travail corrigé |
 | Lecture d'un schéma (paliers 1 à 3, `SCHEMA_RATE`) : bandes, aires, roues, arbres d'effectifs, cube | `js/schemas.js` : `schema_<chapitre>(palier)` | `test_schemas.js` recalcule la réponse d'après l'`aria-label` de la figure |
 | « Comparer deux méthodes » (paliers 1 à 3) et « Remettre dans l'ordre » une démonstration, une rédaction ou un programme (paliers 2 et 3), `METHODE_RATE` | `js/methodes.js` : `methode_<chapitre>(palier)` | `test_methodes.js` recalcule la valeur cachée d'après l'énoncé, retrouve l'ordre et exécute les programmes |
+| Types propres à un chapitre (`FAMILY_RATE` : 11 % des questions par type, la moitié au plus) : figures à lire, choix d'une méthode, problèmes, preuves | `js/familles/<id>.js` : `familles_<id>()` renvoie `{ palier: [une fonction par type] }`, et `fautes_<id>(exercice, outils)` les erreurs reconnues | `test_familles.js` (`--only=<id>`, `--samples`) recalcule chaque réponse avec `scripts/tests/familles/<id>.js`, une autre voie que le générateur ; `test_fautes.js` |
 | Points du programme absents des générateurs du chapitre (`COMPLEMENT_RATE`, tous paliers) : division euclidienne, motifs, fréquences, grandeurs composées, etc. | `js/complementsCollege.js`, `js/complementsLycee.js` : `complement_<chapitre>(palier)`, ou `null` si le palier n'est pas prévu | `test_complements_college.js`, `test_complements_lycee.js` recalculent chaque réponse d'après l'énoncé |
 | « Voir un exemple résolu » (compte comme un indice), « Refaire un exercice du même type » | `drawTwin` : même titre, même palier, autre énoncé | `test_mix.js` |
 | « Séance mélangée » (`?mode=melange`) : dix questions de plusieurs chapitres, sans dire lesquels | `js/mixUi.js` (`MathsMixRules`, `MathsMixUi`), `data.mix` | `test_mix.js` |
 
 - Ajouter une famille : écrire la méthode dans le fichier du niveau, puis relancer `build_chapters.js`. Le test refuse un chapitre inconnu ou, pour un schéma, sans vérificateur indépendant.
+- `js/atelier.js`, boîte à outils des chapitres (`G.atelier`, `atelierFigures`, `atelierTableaux`, `atelierSolides`) : hasard, écriture des nombres, formes de question, figures cadrées et décrites toutes seules. Déclarée en tête de chaque niveau ; `test_atelier.js`.
+- La réponse d'un type change d'un tirage à l'autre : une question qui a toujours la même réponse se devine.
+- `answerType` `developpement` et `factorisation` acceptent n'importe quelle lettre, une seule par expression (`exprLetter`).
+- `test_egalites.js` recalcule les égalités numériques des cours, des corrigés et des indices (`scripts/tests/egalites.js`).
 - Le corrigé affiché peut reprendre l'expression de l'énoncé (`formatSolutionWithInitialExpr`, `js/adaptiveEngine.js`) : jamais une donnée, ni une ligne d'un travail faux.
 
 ## Cours et exercices du supérieur
 
-De la L1 à l'agrégation, CRPE, santé, PASS et véto compris, tous les cours suivent le même modèle.
+De la L1 à l'agrégation, CRPE, santé, PASS et véto compris, tous les cours suivent le même modèle. Au collège et au lycée, les chapitres repris depuis décembre 2026 le suivent aussi, avec un fichier par chapitre (`js/data/cours/<id>.js`) ; le cours des autres est dans les données du niveau.
 
 | Élément | Emplacement |
 | --- | --- |
@@ -237,6 +259,7 @@ Une nouvelle banque de DS suit un format unique : un objet indenté par exercice
 ## Conventions
 
 - Français : virgule décimale `{,}` en mode math, intervalles `]a ; b[`, espace avant `;`, `:`, `?` et `!`.
+- Formules à l'écran (`prepareTex`, `formulaBlocks` et `gridTables`, `js/mathRenderer.js` ; mêmes règles dans les pages générées) : passage à la ligne entre deux membres, sinon deux termes, deux facteurs ou deux nombres d'une liste, jamais dans une parenthèse courte ; un tableau quadrillé `$$\begin{array}{|c|…` devient un vrai tableau. Pas de phrase dans `\text{…}` : elle ne passe pas à la ligne sur un téléphone. Tests : `test_formules_lignes.js`, `test_tableaux.js`, `test_audit_renderer.js`.
 - Contenus originaux, sans reprise ni mention de sites tiers.
 - Exercices en plein écran : classe `exo-focus` sur `<body>` (`setExerciseFocus`, `js/app/training.js`), doublée du plein écran du navigateur sauf sur iPad et iPhone.
 - Scratch seul au collège, Python au lycée. Pas de QCM dans les DS.

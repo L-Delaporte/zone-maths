@@ -503,6 +503,7 @@
         }
         let x = this.randInt(100, 99999);
         if (x % 100 === 50) x += 1;
+        if (x % 100 === 0) x += 7; // déjà entier : rien à arrondir
         const ans = Math.round(x / 100);
         return this._6A_q(id, t, 'Calculer', {
           title: 'Arrondir à l\'unité',
@@ -522,6 +523,8 @@
           let x = this.randInt(1001, 99999);
           if (prec === 1 && x % 100 === 50) x += 3;
           if (prec === 2 && x % 10 === 5) x += 1;
+          if (prec === 1 && x % 100 === 0) x += 7;
+          if (prec === 2 && x % 10 === 0) x += 3;
           const ans = Math.round(x / Math.pow(10, 3 - prec)) / Math.pow(10, prec);
           const nom = prec === 1 ? 'au dixième' : 'au centième';
           return this._6A_q(id, t, 'Calculer', {
@@ -671,7 +674,7 @@
         }
         const prec = this.randChoice([10, 100]);
         let x = this.randInt(1600, 99999);
-        if (x % (prec * 10) === prec * 5) x += 1;
+        if (x % (prec * 5) === 0) x += 1; // ni à égale distance des deux bornes, ni déjà arrondi
         const ans = Math.round(x / (prec * 10)) * prec;
         return this._6A_q(id, t, 'Calculer', {
           title: `Arrondir à la ${prec === 10 ? 'dizaine' : 'centaine'}`,
@@ -679,7 +682,7 @@
           type: 'exact', answer: String(ans), placeholder: PH_INT,
           hint1: `Encadre le nombre entre deux multiples de ${prec} consécutifs.`,
           hint2: 'Choisis la borne la plus proche du nombre.',
-          solution: `$${Math.floor(x / (prec * 10)) * prec} < ${tx(x / 10)} < ${Math.floor(x / (prec * 10)) * prec + prec}$ ; le plus proche est **${ans}**.`,
+          solution: `$${tx(Math.floor(x / (prec * 10)) * prec)} < ${tx(x / 10)} < ${tx(Math.floor(x / (prec * 10)) * prec + prec)}$ ; le plus proche est **$${tx(ans)}$**.`,
           _v: { k: '6N2.arrondi', x, scale: 10, prec: prec === 10 ? -1 : -2 }
         });
       }
@@ -1482,10 +1485,10 @@
           do { b = this.randInt(2, 12); a = this.randInt(1, 30); } while (a % b === 0 || this.gcd(a, b) !== 1);
           return mk({
             title: 'La fraction comme quotient',
-            statement: `Quel nombre faut-il multiplier par $${b}$ pour obtenir $${a}$ ?\n$$${b} \\times \\square = ${a}$$\nDonner la réponse sous forme de fraction.`,
+            statement: `Quel nombre faut-il multiplier par $${b}$ pour obtenir $${a}$ ?\n$$${b} \\times \\square = ${a}$$\nDonner la réponse sous la forme d'**une seule** fraction.`,
             type: 'exact', answer: this._6fracAns(a, b), placeholder: 'Ex : 3/4',
             hint1: `Par définition, le quotient de $${a}$ par $${b}$ est le nombre qui, multiplié par $${b}$, donne $${a}$.`,
-            hint2: 'Rappel : le quotient d\'un nombre entier par un autre (non nul) peut s\'écrire sous la forme d\'une fraction, avec le dividende au numérateur et le diviseur au dénominateur.',
+            hint2: 'Un quotient peut s\'écrire avec une barre de fraction : en haut le nombre que l\'on divise, en bas celui par lequel on divise.',
             solution: `Le nombre cherché est le quotient de $${a}$ par $${b}$ :\n$$${b} \\times ${F(a, b)} = ${a}$$\nLa réponse est $${F(a, b)}$.`,
             _v: { k: '6N6.quotient', a, b }
           });
@@ -1506,14 +1509,14 @@
           });
         }
         if (sub === 'part') {
-          const objs = [['une pizza', 'parts'], ['une tablette de chocolat', 'carrés'], ['une tarte', 'parts'], ['un ruban', 'morceaux'], ['un jardin', 'parcelles']];
-          const [obj, unit] = this.randChoice(objs);
+          const objs = [['une pizza', 'parts égales', 'de la pizza'], ['une tablette de chocolat', 'carrés égaux', 'de la tablette'], ['une tarte', 'parts égales', 'de la tarte'], ['un ruban', 'morceaux égaux', 'du ruban'], ['un jardin', 'parcelles égales', 'du jardin']];
+          const [obj, unit, de] = this.randChoice(objs);
           const name = this.randChoice(['Léa', 'Malo', 'Inès', 'Noé', 'Jade', 'Yanis', 'Lina', 'Hugo']);
           let a, b;
           do { b = this.randInt(3, 12); a = this.randInt(1, b - 1); } while (2 * a === b);
           const q = mk({
             title: 'Fraction d\'un partage',
-            statement: `On partage ${obj} en $${b}$ ${unit} égales. ${name} en prend $${a}$.\n**Quelle fraction de l'ensemble a été prise par ${name} ?**`,
+            statement: `On partage ${obj} en $${b}$ ${unit}. ${name} en prend $${a}$.\n**Quelle fraction ${de} cela représente-t-il ?**`,
             hint1: 'Le dénominateur indique en combien de parts égales on partage ; le numérateur, combien on en prend.',
             hint2: `Il y a $${b}$ parts au total et on en prend $${a}$.`,
             solution: `On partage l'unité en $${b}$ parts égales et on en prend $${a}$ : c'est $${F(a, b)}$.`,
@@ -1563,7 +1566,7 @@
           const fig = this._6numberLine({ start: 0, step: 1, nTicks: 3, sub: d, points: [{ label: L, value: n / d }], shown: [0, 1, 2, 3] });
           return mk({
             title: 'Repérer une fraction sur une demi-droite graduée',
-            statement: `Sur la demi-droite graduée ci-dessous, chaque unité est partagée en $${d}$ parts égales.\n${fig}**Quelle est l'abscisse du point ${L} ?** Donner la réponse sous forme de fraction.`,
+            statement: `Sur la demi-droite graduée ci-dessous, chaque unité est partagée en $${d}$ parts égales.\n${fig.replace('<svg ', `<svg role="img" aria-label="Demi-droite graduée avec les nombres 0, 1, 2 et 3. Chaque unité est partagée en ${d} parts égales. Le point ${L} est sur la ${n > 1 ? `${n}e` : '1re'} graduation après 0." `)}**Quelle est l'abscisse du point ${L} ?** Donner la réponse sous la forme d'**une seule** fraction.`,
             type: 'exact', answer: this._6fracAns(n, d), placeholder: 'Ex : 5/3',
             hint1: `Chaque unité est partagée en $${d}$ parts égales : repère ce que vaut une petite graduation.`,
             hint2: `Compte le nombre de graduations entre $0$ et le point ${L}.`,
@@ -1701,7 +1704,7 @@
           statement: `Quelle est la plus ${askMax ? 'grande' : 'petite'} des fractions suivantes ?\n$$${list.map(f => F(f[0], f[1])).join(' \\; ; \\; ')}$$`,
           hint1: `Écris toutes les fractions avec le dénominateur commun $${4 * b}$.`,
           hint2: 'Avec le même dénominateur, la plus grande fraction est celle qui a le plus grand numérateur.',
-          solution: `Avec le dénominateur $${4 * b}$ : $${list.map(f => `${F(f[0], f[1])} = ${F(f[0] * 4 * b / f[1], 4 * b)}`).join(' \\; ; \\; ')}$.\nLa plus ${askMax ? 'grande' : 'petite'} est $${F(best[0], best[1])}$.`,
+          solution: `Avec le dénominateur $${4 * b}$ : $${list.map(f => (f[1] === 4 * b ? F(f[0], f[1]) : `${F(f[0], f[1])} = ${F(f[0] * 4 * b / f[1], 4 * b)}`)).join(' \\; ; \\; ')}$.\nLa plus ${askMax ? 'grande' : 'petite'} est $${F(best[0], best[1])}$.`,
           skill: 'Comparer',
           _v: { k: '6N6.order', list, askMax }
         });
@@ -3064,13 +3067,14 @@
         const c = this.randChoice([2, 3, 4, 5]);
         const area = this._6r(W * H - w * h);
         const pots = Math.ceil(this._6r(area / c) - 1e-9);
+        const centieme = this._6r(Math.round(area / c * 100) / 100), quotient = Number.isInteger(centieme) ? this._6r(Math.round(area / c * 1000) / 1000) : centieme;
         return mk({
           title: 'Peindre un mur',
           statement: `Un mur rectangulaire mesure $${W}\\text{ m}$ sur $${H}\\text{ m}$. Il contient une fenêtre de $${T(w)}\\text{ m}$ sur $${T(h)}\\text{ m}$ qu'on ne peint pas. Un pot de peinture permet de couvrir $${c}\\text{ m}^2$.\n**Combien de pots faut-il acheter au minimum ?**`,
           type: 'exact', answer: String(pots),
           hint1: 'Calcule l\'aire à peindre : aire du mur moins aire de la fenêtre.',
           hint2: 'Aire d\'un rectangle : $L \\times \\ell$. On ne peut acheter qu\'un nombre entier de pots : on arrondit au nombre entier supérieur.',
-          solution: `Aire à peindre : $${W} \\times ${H} - ${T(w)} \\times ${T(h)} = ${W * H} - ${T(this._6r(w * h))} = ${T(area)}\\text{ m}^2$.\nNombre de pots : $${T(area)} \\div ${c} \\approx ${T(this._6r(Math.floor(area / c * 100) / 100))}$, donc il faut **${pots} pots**.`,
+          solution: `Aire à peindre : $${W} \\times ${H} - ${T(w)} \\times ${T(h)} = ${W * H} - ${T(this._6r(w * h))} = ${T(area)}\\text{ m}^2$.\nNombre de pots : $${T(area)} \\div ${c} ${Math.abs(area / c - quotient) < 1e-9 ? '=' : '\\approx'} ${T(quotient)}$, donc il faut **${pots} pots**.`,
           _v: { k: '6M2.paint', W, H, w, h, c }
         }, 'Modéliser');
       }
@@ -4882,7 +4886,7 @@
         return `<circle cx="${cx}" cy="${cy}" r="9" fill="${color}" fill-opacity="0.85"/>` + this._6svgText(cx, cy + 4, label, { size: 10, fill: '#ffffff', weight: '800' });
       };
       inner += cell(start, '#7c3aed', 'R');
-      if (target) inner += cell(target, '#16a34a', 'T');
+      if (target) inner += cell(target, '#15803d', 'T');
       return this._6svg(W, H, inner, 260);
     },
 
@@ -6508,7 +6512,7 @@
       const [x0, y0] = p(a0), [x1, y1] = p(a1);
       inner += `<path d="M${cx},${cy} L${x0},${y0} A${R},${R} 0 ${large} 1 ${x1},${y1} Z" fill="${WCOL[col]}" fill-opacity="0.8" stroke="#ffffff" stroke-width="2"/>`;
       const am = (a0 + a1) / 2;
-      inner += G0._6svgText((cx + 0.6 * R * Math.cos(am)).toFixed(1), (cy + 0.6 * R * Math.sin(am) + 4).toFixed(1), `${(360 * k) / n}°`, { size: 11, weight: '800', fill: '#0f172a' });
+      inner += G0._6svgText((cx + 0.6 * R * Math.cos(am)).toFixed(1), (cy + 0.6 * R * Math.sin(am) + 4).toFixed(1), `${(360 * k) / n}°`, { size: 11, weight: '800', fill: '#111827' });
       acc += k;
     }
     inner += `<polygon points="${cx - 7},8 ${cx + 7},8 ${cx},22" fill="var(--text-main, #334155)"/>`;
@@ -6780,7 +6784,7 @@
       const k = i * c + j;
       inner += `<rect x="${10 + j * s}" y="${10 + i * s}" width="${s}" height="${s}" fill="${set.has(k) ? 'rgba(59, 130, 246, 0.55)' : 'var(--bg-surface, #ffffff)'}" stroke="var(--text-main, #334155)" stroke-width="2"/>`;
     }
-    return g._6svg(20 + c * s, 20 + r * s, inner, 300);
+    return g._6svg(20 + c * s, 20 + r * s, inner, 300).replace('<svg ', `<svg role="img" aria-label="Rectangle partagé en ${r > 1 ? `${r} lignes de ${c}` : c} cases identiques, dont ${set.size} ${set.size > 1 ? 'coloriées' : 'coloriée'}." `);
   };
 
   // Motifs évolutifs dessinés (carreaux) : étape n -> liste de cases [x, y].
@@ -6826,7 +6830,7 @@
       type: 'exact', answer: this._6fracAns(a, n), placeholder: 'Ex : 3/8',
       hint1: 'Compte d\'abord le nombre total de parts égales, puis le nombre de parts coloriées.',
       hint2: 'Dans une fraction, le dénominateur indique en combien de parts égales on partage l\'unité ; le numérateur indique combien de parts on prend.',
-      solution: `Étape 1 : la figure est partagée en $${r} \\times ${c} = ${n}$ parts égales (c'est le dénominateur).\nÉtape 2 : $${a}$ parts sont coloriées (c'est le numérateur).\nLa partie coloriée représente $${F(a, n)}$ de la figure${simpTxt(this, a, n)}.`,
+      solution: `Étape 1 : la figure est partagée en $${r} \\times ${c} = ${n}$ parts égales (c'est le dénominateur).\nÉtape 2 : $${a}$ ${a > 1 ? 'parts sont coloriées' : 'part est coloriée'} (c'est le numérateur).\nLa partie coloriée représente $${F(a, n)}$ de la figure${simpTxt(this, a, n)}.`,
       skill: 'Représenter',
       _v: { k: '6N6.shaded', r, c, a }
     });
@@ -6925,7 +6929,7 @@
       type: 'exact', answer: this._6ans(r), placeholder: 'Ex : 2,3',
       hint1: `$${F(a, b)}$ est le quotient de $${a}$ par $${b}$ : pose la division décimale jusqu'au chiffre des centièmes.`,
       hint2: 'Pour arrondir au dixième, on regarde le chiffre des centièmes : de 0 à 4, on garde le chiffre des dixièmes ; de 5 à 9, on l\'augmente de 1.',
-      solution: `Étape 1 : la division de $${a}$ par $${b}$ donne $${F(a, b)} \\approx ${this._6tex(h)}\\dots$\nÉtape 2 : le chiffre des centièmes est $${cent}$, ${cent >= 5 ? 'on augmente donc le chiffre des dixièmes de 1' : 'on garde donc le chiffre des dixièmes'}.\nL'arrondi au dixième de $${F(a, b)}$ est $${this._6tex(r)}$.`,
+      solution: `Étape 1 : la division de $${a}$ par $${b}$ donne $${F(a, b)} = ${this._6tex(h)}\\ldots$\nÉtape 2 : le chiffre des centièmes est $${cent}$, ${cent >= 5 ? 'on augmente donc le chiffre des dixièmes de 1' : 'on garde donc le chiffre des dixièmes'}.\nL'arrondi au dixième de $${F(a, b)}$ est $${this._6tex(r)}$.`,
       skill: 'Calculer',
       _v: { k: '6N6.round10', a, b }
     });
@@ -7584,6 +7588,8 @@
     const Dm = this.randInt(2, 30) * 50;
     const tour = this._6r(3.14 * d);
     const nb = Math.floor(Dm * 100 / tour);
+    // arrondi au centième ; au millième s'il donnait un nombre entier de tours
+    const quotient = Number.isInteger(Math.round(Dm * 1e4 / tour) / 100) ? Math.round(Dm * 1e5 / tour) / 1000 : Math.round(Dm * 1e4 / tour) / 100;
     const T = x => this._6tex(x);
     return this._6mQ('6M1', 4, {
       title: 'Combien de tours de roue ?',
@@ -7593,7 +7599,7 @@
       hint2: "En un tour, la roue avance de son périmètre : $\\pi \\times d$. Et $1\\text{ m} = 100\\text{ cm}$.",
       solution: `**Étape 1 :** un tour de roue : $\\pi \\times ${d} \\approx 3{,}14 \\times ${d} = ${T(tour)}\\text{ cm}$.\n` +
         `**Étape 2 :** on convertit : $${T(Dm)}\\text{ m} = ${T(Dm * 100)}\\text{ cm}$.\n` +
-        `**Étape 3 :** $${T(Dm * 100)} \\div ${T(tour)} \\approx ${T(Math.floor(Dm * 100 / tour * 100) / 100)}$.\n` +
+        `**Étape 3 :** $${T(Dm * 100)} \\div ${T(tour)} \\approx ${T(quotient)}$.\n` +
         `La roue fait donc **${nb} tours complets** (le tour suivant n'est pas terminé).`,
       _v: { k: '6M1.tours', d, Dm }
     }, 'Modéliser');
@@ -8547,17 +8553,17 @@
   const protractor = (rays, double, labels) => {
     const cx = 160, cy = 160, R = 130;
     const pt = (deg, r) => [Math.round((cx + r * Math.cos(deg * Math.PI / 180)) * 10) / 10, Math.round((cy - r * Math.sin(deg * Math.PI / 180)) * 10) / 10];
-    let inner = `<path d="M ${cx - R} ${cy} A ${R} ${R} 0 0 1 ${cx + R} ${cy} Z" fill="#fef9c3" fill-opacity="0.55" stroke="#a16207" stroke-width="1.5"/>`;
+    let inner = `<path d="M ${cx - R} ${cy} A ${R} ${R} 0 0 1 ${cx + R} ${cy} Z" fill="#fef9c3" stroke="#a16207" stroke-width="1.5"/>`;
     for (let d = 0; d <= 180; d += 5) {
       const big = d % 10 === 0;
       const [x1, y1] = pt(d, R), [x2, y2] = pt(d, R - (big ? 10 : 5));
       inner += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#a16207" stroke-width="${big ? 1.3 : 0.8}"/>`;
       if (d % 20 === 0) {
         const [tx, ty] = pt(d, R - 20);
-        inner += G._6svgText(tx, ty + 4, String(d), { size: 9, fill: '#a16207', weight: '700' });
+        inner += G._6svgText(tx, ty + (d % 180 ? 4 : -3), String(d), { size: 10, fill: '#713f12', weight: '700' });
         if (double) {
-          const [ux, uy] = pt(d, R - 36);
-          inner += G._6svgText(ux, uy + 4, String(180 - d), { size: 8, fill: '#2563eb', weight: '600' });
+          const [ux, uy] = pt(d, R - 42);
+          inner += G._6svgText(ux, uy + (d % 180 ? 4 : -3), String(180 - d), { size: 9.5, fill: '#1e40af', weight: '600' });
         }
       }
     }

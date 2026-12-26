@@ -483,7 +483,7 @@ window.MathsLacunesUi = {
   _lessonHtml(id) {
     const m = this._lesson(id);
     return `<div class="method-example"><strong>Exemple :</strong> ${this.html(m.example)}</div>
-      <div class="method-steps">${m.steps.map((s) => `<div class="method-step-item">${this.html(s)}</div>`).join('')}</div>`;
+      ${window.MathsRenderer.stepsHtml(m.steps)}`;
   },
 
   _repairHead(id, n, name) {
@@ -673,7 +673,7 @@ window.MathsLacunesUi = {
           <input type="text" id="lac-input" class="math-text-input" placeholder="${placeholder}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="lac-statement lac-message" />
           <div id="lac-preview" class="math-preview-badge" style="display:none;"></div>
         </div>
-        <p class="input-tip">${tip}</p>
+        ${tip ? `<p class="input-tip">${tip}</p>` : ''}
         <div class="virtual-keyboard-section">
           <div class="keyboard-toggle-bar"><button type="button" class="btn-icon-text" id="lac-kb-toggle" aria-controls="lac-keyboard">⌨️ Clavier Mathématique</button></div>
           <div id="lac-keyboard" class="virtual-math-keyboard"></div>
@@ -765,7 +765,8 @@ window.MathsLacunesUi = {
     input.readOnly = true;
     document.getElementById('lac-answer-actions').remove();
     this.body.querySelector('.virtual-keyboard-section').remove();
-    this.body.querySelector('.lac-form .input-tip').remove();
+    const tip = this.body.querySelector('.lac-form .input-tip'); // absente quand l'énoncé dit déjà comment écrire la réponse
+    if (tip) tip.remove();
     if (window.MathsAudio) window.MathsAudio[ok ? 'playCorrect' : 'playIncorrect']();
     box.removeAttribute('aria-live'); // le focus y va : pas de double lecture
     box.innerHTML = `

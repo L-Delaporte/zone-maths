@@ -1104,7 +1104,7 @@ window.MATHS_CHAPTERS = [
     "icon": "equal",
     "badge": "Solveur d'équations",
     "color": "#1e40af",
-    "description": "Équations du 1er degré, équations produit-nul, équations x² = a et inéquations.",
+    "description": "Équations du 1er degré, équations produit nul, équations x² = a et mise en équation de problèmes.",
     "skills": [
       "Résoudre ax+b = cx+d",
       "Résoudre (ax+b)(cx+d) = 0",
@@ -1144,7 +1144,7 @@ window.MATHS_CHAPTERS = [
     "icon": "triangle",
     "badge": "Disciple de Samos",
     "color": "#059669",
-    "description": "Théorème direct pour calculer une longueur, réciproque et contraposée pour prouver l'orthogonalité.",
+    "description": "Théorème direct pour calculer une longueur, réciproque pour prouver qu'un triangle est rectangle, contraposée pour prouver qu'il ne l'est pas.",
     "skills": [
       "Calculer l'hypoténuse",
       "Calculer un côté de l'angle droit",

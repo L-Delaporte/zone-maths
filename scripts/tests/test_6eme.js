@@ -27,7 +27,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const { ROOT, courseFiles } = require('./load_site.js');
 const RUNS = parseInt(process.env.TEST6_RUNS || '300', 10);
 const MIN_DISTINCT = 30;
 const ONLY = (process.env.TEST6_ONLY || '').split(',').map(s => s.trim()).filter(Boolean);
@@ -74,9 +74,9 @@ const ORDER = [
   'js/data/chapters.js', 'js/data/chapters_lycee.js', 'js/data/chapters_licence.js',
   'js/data/courses.js', 'js/data/worksheets.js', 'js/data/exercises.js',
   'js/data/data_5eme.js', 'js/data/data_4eme.js',
-  'js/data/data_6eme.js',
+  'js/data/data_6eme.js', 'js/generatorsCore.js', 'js/atelier.js', ...courseFiles((c) => c.level === '6eme').filter((f) => f.startsWith('js/data/')),
   'js/storage.js', 'js/geometryFigures.js', 'js/scratchRenderer.js',
-  'js/generatorsCore.js', 'js/advancedGenerators.js', 'js/lyceeGenerators.js',
+  'js/advancedGenerators.js', 'js/lyceeGenerators.js',
   'js/generators6e.js'
 ];
 if (process.env.TEST6_DATA_FILE) ORDER[ORDER.indexOf('js/data/data_6eme.js')] = process.env.TEST6_DATA_FILE;
@@ -1317,7 +1317,7 @@ if (!GEN_ONLY) {
       if (ch[k] === undefined || ch[k] === '') fail(`meta.${ch.id}`, `champ ${k} manquant`);
     }
     if (!['nombres', 'geometrie', 'fonctions', 'algo'].includes(ch.domain)) fail(`meta.${ch.id}`, `domaine inconnu ${ch.domain}`);
-    const c = C6[ch.id];
+    const c = fs.existsSync(path.join(ROOT, `js/data/cours/${ch.id}.js`)) ? window.MATHS_COURSES[ch.id] : C6[ch.id];
     if (!c) { fail(`cours.${ch.id}`, 'cours absent'); continue; }
     if (window.MATHS_COURSES[ch.id] !== c) fail(`cours.${ch.id}`, 'non fusionné dans MATHS_COURSES');
     if (!c.title || !c.domain) fail(`cours.${ch.id}`, 'title/domain manquant');

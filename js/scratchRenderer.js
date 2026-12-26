@@ -410,7 +410,7 @@
       const flag = '<span style="display:inline-block; vertical-align:middle; width:15px; height:15px; background:#00b84c; border-radius:3px; clip-path: polygon(0 0, 100% 30%, 0 65%);"></span>';
       // Emplacement d'un groupe (…) : calculs et conditions en blocs emboîtés, comme dans les scripts générés
       const sr = (typeof window !== 'undefined' && window.ScratchRenderer) || null;
-      const slot = (inner) => (sr && typeof sr.formatValueSlot === 'function' && /[+\-*/×÷<>=]|modulo/.test(inner)
+      const slot = (inner) => (sr && typeof sr.formatValueSlot === 'function' && /[+\-*/×÷<>=]|modulo|^\s*r[ée]ponse\s*$/i.test(inner)
         ? sr.formatValueSlot(esc(inner).replace(/&lt;/g, ' < ').replace(/&gt;/g, ' > ')).replace(/\s*\n\s*/g, ' ')
         : `<span class="scratch-slot-str">${esc(inner)}</span>`);
       const fmt = (text) => {
@@ -458,6 +458,8 @@
               }
               out += html + '<div class="scratch-c-bottom"></div></div>';
             } else {
+              // Plusieurs scripts dans un même bloc : un espace avant chaque nouveau chapeau (quand…, définir…)
+              if (out && /^(quand|définir)\b/i.test(t)) out += '<div style="height:14px;"></div>';
               out += blockHtml(t);
               i++;
             }

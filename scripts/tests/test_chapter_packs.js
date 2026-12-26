@@ -24,9 +24,10 @@ const { ROOT, createSandbox } = require('./load_site');
 const { DATA, PARTS, OUT_DIR } = require('../build_chapters');
 
 const DRAWS = parseInt(process.argv[2], 10) || 25;
-const BUDGET_KB = 60;
-/** Un chapitre du CRPE puise dans plusieurs chapitres du collège ; en L3, les cours d'holomorphie et d'équations différentielles ont beaucoup de figures. */
-const BUDGETS_KB = { crpe: 200, veto: 80, capes: 80, L3: 75 };
+/** Cours avec ses figures, générateurs, types d’exercices et remarques sur les erreurs du chapitre. */
+const BUDGET_KB = 75;
+/** Un chapitre du CRPE embarque les générateurs des chapitres du collège où il puise (jusqu'à dix). */
+const BUDGETS_KB = { crpe: 160, veto: 80, capes: 80 };
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const failures = [];
 const expect = (cond, label) => { if (!cond) failures.push(label); };
@@ -84,7 +85,7 @@ const heaviest = {};
 for (const [level, pack] of Object.entries(packs)) {
   const files = bundles[level].map(u => u.split('?')[0]);
   const source = newSite(files);
-  const data = newSite(files.filter(f => f.startsWith('js/data/')));
+  const data = newSite(files.filter(f => f.startsWith('js/data/') || f === 'js/atelier.js'));
   const ids = Object.keys(pack.chapitres);
   expect(ids.join() === source.MATHS_CHAPTERS.filter(c => (c.level || '3eme') === level).map(c => c.id).join(), `${level} : chapitres du bloc chapter-packs`);
   expect(!pack.sansBanque === !!data.MATHS_DS_BANK, `${level} : sansBanque`);
@@ -96,6 +97,7 @@ for (const [level, pack] of Object.entries(packs)) {
     const diff = a.findIndex((q, i) => q !== b[i]);
     expect(diff < 0, `${id} : exercice différent de la source (palier ${1 + Math.floor(diff / DRAWS)}) : ${String(a[diff]).slice(0, 150)}`);
     expect(!a.includes('null'), `${id} : tirage vide`);
+    for (const name of ['familles_', 'fautes_']) expect(typeof alone.MathsGenerators[name + id] === typeof source.MathsGenerators[name + id], `${id} : ${name}${id} absent de son morceau`);
     expect(!alone.testErrors.length, `${id} : erreur en console : ${alone.testErrors[0]}`);
 
     const full = newSite(filesFor(id, PARTS));
@@ -219,7 +221,7 @@ function newLoader({ connection, installed = false, serve = null } = {}) {
   }
   {
     const { L, requested } = newLoader();
-    expect(L.chapterUrls('crpe-01', ['exercices']).map(u => u.replace(/\?.*|js\/chapitres\//g, '')).join() === 'crpe/commun.js,crpe/crpe-01-exercices.js,6eme/commun.js,6eme/6N5-exercices.js,3eme/commun.js,3eme/N5-exercices.js,6eme/6N1-exercices.js', 'CRPE : exercices du collège compris');
+    expect(L.chapterUrls('crpe-01', ['exercices']).map(u => u.replace(/\?.*|js\/chapitres\//g, '')).join() === 'crpe/commun.js,crpe/crpe-01-exercices.js', 'CRPE : les générateurs du collège sont dans ses propres morceaux');
     expect(['2nde', 'crpe', 'sante', 'pass', 'veto'].every(l => L.hasTests(l)), 'banque de DS présente');
     L._packs = {}; L._levelOf = {}; // retour arrière : bloc chapter-packs retiré
     await L.ensureChapters(['6N1'], ['exercices']);

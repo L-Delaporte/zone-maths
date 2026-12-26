@@ -443,7 +443,7 @@ window.MATHS_COURSES_2NDE = {
       },
       {
         "title": "2. Résolution d'inéquations produit ou quotient",
-        "content": "Pour résoudre $A(x)B(x) \\ge 0$ ou $\\frac{A(x)}{B(x)} \\le 0$ :\n1. On factorise pour se ramener à un produit ou quotient comparé à **0**.\n2. Pour un quotient, on détermine impérativement les **valeurs interdites** (dénominateur non nul, double barre dans le tableau).\n3. On étudie le signe de chaque facteur sur une ligne.\n4. On applique la règle des signes par colonne pour conclure."
+        "content": "Pour résoudre $A(x)B(x) \\ge 0$ ou $\\frac{A(x)}{B(x)} \\le 0$ :\n1. On factorise pour se ramener à un produit ou quotient comparé à **0**.\n2. Pour un quotient, on détermine impérativement les **valeurs interdites** (dénominateur non nul, double barre dans le tableau).\n3. On étudie le signe de chaque facteur sur une ligne.\n4. On applique la règle des signes par colonne pour conclure.\n\n**Exemple** : signe de $\\frac{x - 1}{x + 2}$, qui n'est pas défini en $-2$.\n\n| $x$ | $-\\infty$ | | $-2$ | | $1$ | | $+\\infty$ |\n|---|---|---|---|---|---|---|---|\n| $x - 1$ |  | $-$ |  | $-$ | $0$ | $+$ |  |\n| $x + 2$ |  | $-$ | $0$ | $+$ |  | $+$ |  |\n| quotient |  | $+$ | $\\Vert$ | $-$ | $0$ | $+$ |  |"
       },
       {
         "title": "3. Équations du premier degré, produit nul et quotient nul",
@@ -497,7 +497,7 @@ window.MATHS_COURSES_2NDE = {
         "steps": [
           "**Étape 1 (Zéros)** : $x + 3 = 0 \\iff x = -3$ et $4 - 2x = 0 \\iff x = 2$.",
           "**Étape 2 (Signes)** : $x + 3$ ($a = 1 > 0$) est négatif avant $-3$ et positif après. $4 - 2x$ ($a = -2 < 0$) est positif avant $2$ et négatif après.",
-          "**Étape 3 (Règle des signes)** : sur $]-\\infty ; -3[$ : $(-) \\times (+) = -$ ; sur $]-3 ; 2[$ : $(+) \\times (+) = +$ ; sur $]2 ; +\\infty[$ : $(+) \\times (-) = -$.",
+          "**Étape 3 (Règle des signes)** : sur $]-\\infty ; -3[$ : $(-) \\times (+) = -$ ; sur $]-3 ; 2[$ : $(+) \\times (+) = +$ ; sur $]2 ; +\\infty[$ : $(+) \\times (-) = -$.\n\n| $x$ | $-\\infty$ | | $-3$ | | $2$ | | $+\\infty$ |\n|---|---|---|---|---|---|---|---|\n| $x + 3$ |  | $-$ | $0$ | $+$ |  | $+$ |  |\n| $4 - 2x$ |  | $+$ |  | $+$ | $0$ | $-$ |  |\n| produit |  | $-$ | $0$ | $+$ | $0$ | $-$ |  |",
           "**Conclusion** : l'inégalité est stricte, les zéros sont exclus : $S = ]-\\infty ; -3[ \\cup ]2 ; +\\infty[$. Contrôle : pour $x = 3$, $6 \\times (-2) = -12 < 0$."
         ]
       },
@@ -706,7 +706,7 @@ window.MATHS_COURSES_2NDE = {
       },
       {
         "title": "3. Tableau de variations",
-        "content": "Une fonction est **monotone** sur un intervalle $I$ si elle est soit croissante, soit décroissante sur tout $I$.\nLe **tableau de variations** résume les intervalles de monotonie :\n• 1re ligne : les valeurs de $x$ (bornes de $\\mathcal{D}_f$ et abscisses où le sens de variation change) ;\n• 2e ligne : des flèches montantes (croissance) ou descendantes (décroissance), avec les images aux extrémités des flèches."
+        "content": "Une fonction est **monotone** sur un intervalle $I$ si elle est soit croissante, soit décroissante sur tout $I$.\nLe **tableau de variations** résume les intervalles de monotonie :\n• 1re ligne : les valeurs de $x$ (bornes de $\\mathcal{D}_f$ et abscisses où le sens de variation change) ;\n• 2e ligne : des flèches montantes (croissance) ou descendantes (décroissance), avec les images aux extrémités des flèches.\n\n**Exemple** : une fonction $f$ définie sur $[-2 ; 5]$, décroissante sur $[-2 ; 1]$, puis croissante sur $[1 ; 5]$.\n\n| $x$ | $-2$ |  | $1$ |  | $5$ |\n|---|---|---|---|---|---|\n| $f(x)$ | $4$ | ↘ | $-3$ | ↗ | $2$ |\n\nSon minimum est $-3$, atteint en $1$ ; son maximum est $4$, atteint en $-2$."
       },
       {
         "title": "4. Démonstration : sens de variation d'une fonction affine",
@@ -752,7 +752,7 @@ window.MATHS_COURSES_2NDE = {
           "**Étape 1 (ligne des $x$)** : on place les bornes de l'intervalle, $-3$ et $4$, ainsi que les abscisses où la courbe change de sens, $0$ et $3$.",
           "**Étape 2 (ligne de $f(x)$)** : on lit les ordonnées des points correspondants : $f(-3) = -2$, $f(0) = 3$, $f(3) = -1$ et $f(4) = 2$.",
           "**Étape 3 (flèches)** : de gauche à droite, la courbe monte sur $[-3 ; 0]$, descend sur $[0 ; 3]$ et remonte sur $[3 ; 4]$.",
-          "**Conclusion** : on obtient le tableau ci-dessous. Le maximum de $f$ est $3$, atteint en $x = 0$ ; le minimum est $-2$, atteint à la borne $x = -3$, car $f(-3) = -2 < f(3) = -1$.\n\n<div class=\"geo-figure-wrapper\" style=\"text-align:center; margin:0.6rem auto;\"><svg class=\"geo-svg-figure\" role=\"img\" aria-label=\"Tableau de variations de f. Ligne des x : -3, 0, 3, 4. Ligne de f(x) : -2, 3, -1, 2. Flèches : montante, descendante, montante.\" viewBox=\"0 0 370 118\" width=\"370\" height=\"118\" style=\"max-width:370px; width:100%; height:auto;\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"1\" y=\"1\" width=\"368\" height=\"116\" fill=\"none\" stroke=\"var(--text-main, #334155)\"/><line x1=\"1\" y1=\"30\" x2=\"369\" y2=\"30\" stroke=\"var(--text-main, #334155)\" stroke-width=\"1\"/><line x1=\"38\" y1=\"1\" x2=\"38\" y2=\"117\" stroke=\"var(--text-main, #334155)\" stroke-width=\"1\"/><text x=\"20\" y=\"21\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"var(--text-main, #334155)\">x</text><text x=\"20\" y=\"79\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"var(--text-main, #334155)\">f(x)</text><text x=\"62\" y=\"21\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--text-main, #334155)\">−3</text><text x=\"157.33\" y=\"21\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--text-main, #334155)\">0</text><text x=\"252.67\" y=\"21\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--text-main, #334155)\">3</text><text x=\"348\" y=\"21\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--text-main, #334155)\">4</text><text x=\"62\" y=\"108\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--text-main, #334155)\">−2</text><text x=\"157.33\" y=\"54\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--text-main, #334155)\">3</text><text x=\"252.67\" y=\"108\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--text-main, #334155)\">−1</text><text x=\"348\" y=\"54\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--text-main, #334155)\">2</text><line x1=\"75\" y1=\"95\" x2=\"144.33\" y2=\"55\" stroke=\"var(--text-main, #334155)\" stroke-width=\"1\"/><polygon points=\"0,0 -8,-3.5 -8,3.5\" transform=\"translate(144.33 55) rotate(-29.98)\" fill=\"var(--text-main, #334155)\"/><line x1=\"170.33\" y1=\"55\" x2=\"239.67\" y2=\"95\" stroke=\"var(--text-main, #334155)\" stroke-width=\"1\"/><polygon points=\"0,0 -8,-3.5 -8,3.5\" transform=\"translate(239.67 95) rotate(29.98)\" fill=\"var(--text-main, #334155)\"/><line x1=\"265.67\" y1=\"95\" x2=\"335\" y2=\"55\" stroke=\"var(--text-main, #334155)\" stroke-width=\"1\"/><polygon points=\"0,0 -8,-3.5 -8,3.5\" transform=\"translate(335 55) rotate(-29.98)\" fill=\"var(--text-main, #334155)\"/></svg></div>"
+          "**Conclusion** : on obtient le tableau ci-dessous. Le maximum de $f$ est $3$, atteint en $x = 0$ ; le minimum est $-2$, atteint à la borne $x = -3$, car $f(-3) = -2 < f(3) = -1$.\n\n| $x$ | $-3$ |  | $0$ |  | $3$ |  | $4$ |\n|---|---|---|---|---|---|---|---|\n| $f(x)$ | $-2$ | ↗ | $3$ | ↘ | $-1$ | ↗ | $2$ |"
         ]
       },
       {
@@ -1498,7 +1498,7 @@ window.MATHS_COURSES_2NDE = {
         "example": "Le polygone des fréquences cumulées croissantes des durées de trajet (en min) de $40$ élèves joint les points $(0 ; 0)$, $(10 ; 15)$, $(20 ; 40)$, $(30 ; 75)$, $(40 ; 95)$ et $(50 ; 100)$, les ordonnées étant en pourcentage. Quel pourcentage des élèves a un trajet strictement inférieur à $30$ min ? Combien d'élèves ont un trajet d'au moins $40$ min ? Estimer la médiane.",
         "steps": [
           "**Étape 1 (Lecture)** : le point d'abscisse $30$ a pour ordonnée $75$ : $75\\,\\%$ des élèves ont un trajet strictement inférieur à $30$ min.",
-          "**Étape 2 (Complément)** : le point d'abscisse $40$ a pour ordonnée $95$, donc $100 - 95 = 5\\,\\%$ des élèves ont un trajet d'au moins $40$ min, soit $0{,}05 \\times 40 = 2$ élèves.",
+          "**Étape 2 (Complément)** : le point d'abscisse $40$ a pour ordonnée $95$, et $100 - 95 = 5$ : $5\\,\\%$ des élèves ont un trajet d'au moins $40$ min, soit $0{,}05 \\times 40 = 2$ élèves.",
           "**Étape 3 (Segment utile)** : l'ordonnée $50$ est atteinte entre les points $(20 ; 40)$ et $(30 ; 75)$.",
           "**Conclusion (Proportionnalité)** : $Me \\approx 20 + 10 \\times \\frac{50 - 40}{75 - 40} = 20 + 10 \\times \\frac{10}{35} \\approx 22{,}9$ min."
         ]
@@ -1590,7 +1590,7 @@ window.MATHS_COURSES_2NDE = {
       },
       {
         "title": "4. Dénombrer avec un tableau ou un arbre",
-        "content": "• **Tableau à double entrée** : pour le lancer de deux dés équilibrés, on obtient $6 \\times 6 = 36$ couples équiprobables.\n*Exemple* : la somme vaut $7$ pour $(1;6), (2;5), (3;4), (4;3), (5;2), (6;1)$, donc $P(\\text{somme} = 7) = \\frac{6}{36} = \\frac{1}{6}$.\n• **Arbre** : pour des expériences successives, chaque chemin complet représente une issue. **Lorsque ces issues sont équiprobables** (pièce ou dé équilibrés, tirage au hasard de boules **numérotées**, une branche par boule…), on compte les chemins qui réalisent l'événement et on divise par le nombre total de chemins. Sinon, on utilise les probabilités portées par les branches (voir le paragraphe 6).\n⚠️ Dans un arbre dont les branches portent des **couleurs**, les chemins ne sont en général pas équiprobables : avec une urne de $3$ boules rouges et $2$ blanches et deux tirages sans remise, le chemin « rouge puis rouge » a pour probabilité $\\frac{3}{5} \\times \\frac{2}{4} = \\frac{3}{10}$ (produit des probabilités des branches, voir le paragraphe 6), et non $\\frac{1}{4}$."
+        "content": "• **Tableau à double entrée** : pour le lancer de deux dés équilibrés, on obtient $6 \\times 6 = 36$ couples équiprobables.\n*Exemple* : la somme vaut $7$ pour les six couples $(1 ; 6)$, $(2 ; 5)$, $(3 ; 4)$, $(4 ; 3)$, $(5 ; 2)$ et $(6 ; 1)$, donc $P(\\text{somme} = 7) = \\frac{6}{36} = \\frac{1}{6}$.\n• **Arbre** : pour des expériences successives, chaque chemin complet représente une issue. **Lorsque ces issues sont équiprobables** (pièce ou dé équilibrés, tirage au hasard de boules **numérotées**, une branche par boule…), on compte les chemins qui réalisent l'événement et on divise par le nombre total de chemins. Sinon, on utilise les probabilités portées par les branches (voir le paragraphe 6).\n⚠️ Dans un arbre dont les branches portent des **couleurs**, les chemins ne sont en général pas équiprobables : avec une urne de $3$ boules rouges et $2$ blanches et deux tirages sans remise, le chemin « rouge puis rouge » a pour probabilité $\\frac{3}{5} \\times \\frac{2}{4} = \\frac{3}{10}$ (produit des probabilités des branches, voir le paragraphe 6), et non $\\frac{1}{4}$."
       },
       {
         "title": "5. Probabilité conditionnelle",
@@ -1830,106 +1830,7 @@ window.MATHS_COURSES_2NDE = {
     ]
   },
 
-  "2N5": {
-    "title": "2N5 : Proportions, pourcentages et évolutions",
-    "domain": "Nombres et Calculs",
-    "objectives": [
-      "Calculer la proportion d'une sous-population dans une population, et l'exprimer sous forme décimale, fractionnaire ou en pourcentage.",
-      "Calculer un effectif connaissant une proportion, et une proportion de proportion : $p = p_1 \\times p_2$.",
-      "Calculer le taux d'évolution $t = \\frac{V_A - V_D}{V_D}$ entre une valeur de départ et une valeur d'arrivée.",
-      "Passer du taux d'évolution $t$ au coefficient multiplicateur $CM = 1 + t$, et inversement.",
-      "Calculer le coefficient multiplicateur global et le taux global d'évolutions successives.",
-      "Déterminer le taux d'évolution réciproque, qui permet de revenir à la valeur de départ.",
-      "Distinguer variation absolue (en points ou en unités) et variation relative (taux d'évolution)."
-    ],
-    "keyPoints": [
-      {
-        "title": "1. Proportion d'une sous-population",
-        "content": "Soit $E$ une population d'effectif $n_E$ et $A$ une sous-population de $E$ d'effectif $n_A$. La **proportion** (ou fréquence) de $A$ dans $E$ est :\n$$p = \\frac{n_A}{n_E}$$\n• On a toujours $0 \\le p \\le 1$ ; on l'exprime sous forme décimale, fractionnaire ou en pourcentage ($p = 0{,}35 = \\frac{35}{100} = 35\\,\\%$).\n• Réciproquement, connaissant $p$ et $n_E$, l'effectif de $A$ est $n_A = p \\times n_E$.\n**Exemple** : dans un lycée de $1\\,200$ élèves, $420$ sont internes : $p = \\frac{420}{1\\,200} = 0{,}35 = 35\\,\\%$."
-      },
-      {
-        "title": "2. Proportion de proportion",
-        "content": "Si $A \\subset B \\subset E$, que $A$ représente une proportion $p_1$ de $B$ et que $B$ représente une proportion $p_2$ de $E$, alors la proportion de $A$ dans $E$ est le **produit** :\n$$p = p_1 \\times p_2$$\n**Exemple** : $60\\,\\%$ des élèves d'un lycée sont en filière générale, et parmi eux $25\\,\\%$ suivent la spécialité mathématiques. La proportion d'élèves du lycée suivant cette spécialité est $0{,}25 \\times 0{,}6 = 0{,}15 = 15\\,\\%$.\n⚠️ On ne peut **pas** additionner deux pourcentages qui ne portent pas sur la même population de référence."
-      },
-      {
-        "title": "3. Taux d'évolution et coefficient multiplicateur",
-        "content": "Une grandeur passe d'une valeur de départ $V_D > 0$ à une valeur d'arrivée $V_A$.\n• Le **taux d'évolution** est $t = \\frac{V_A - V_D}{V_D}$ (souvent exprimé en pourcentage). Si $t > 0$ c'est une hausse, si $t < 0$ une baisse.\n• Le **coefficient multiplicateur** est $CM = \\frac{V_A}{V_D}$, et l'on a :\n$$CM = 1 + t \\qquad \\text{et} \\qquad V_A = V_D \\times (1 + t)$$\n• Augmenter de $t\\,\\%$ revient à multiplier par $1 + \\frac{t}{100}$ ; diminuer de $t\\,\\%$ revient à multiplier par $1 - \\frac{t}{100}$.\n**Exemples** : une hausse de $8\\,\\%$ correspond à $CM = 1{,}08$ ; une baisse de $15\\,\\%$ à $CM = 0{,}85$ ; un coefficient $CM = 2$ correspond à une hausse de $100\\,\\%$."
-      },
-      {
-        "title": "4. Évolutions successives",
-        "content": "Si une grandeur subit successivement des évolutions de coefficients multiplicateurs $CM_1$, $CM_2$, …, $CM_n$, le **coefficient multiplicateur global** est le produit :\n$$CM_{\\text{global}} = CM_1 \\times CM_2 \\times \\dots \\times CM_n$$\nLe taux global est $t_{\\text{global}} = CM_{\\text{global}} - 1$.\n**Exemple** : une hausse de $20\\,\\%$ suivie d'une baisse de $20\\,\\%$ donne $CM = 1{,}2 \\times 0{,}8 = 0{,}96$, soit une **baisse** globale de $4\\,\\%$ (et non une évolution nulle !).\n• $n$ hausses successives de $t\\,\\%$ correspondent à $CM = \\left(1 + \\frac{t}{100}\\right)^n$."
-      },
-      {
-        "title": "5. Évolution réciproque",
-        "content": "Si une grandeur passe de $V_D$ à $V_A$ avec le coefficient $CM$, l'évolution qui fait revenir de $V_A$ à $V_D$ est l'**évolution réciproque**, de coefficient :\n$$CM' = \\frac{1}{CM}$$\nSon taux est $t' = \\frac{1}{1 + t} - 1$.\n**Exemple** : après une hausse de $25\\,\\%$ ($CM = 1{,}25$), il faut une baisse de $20\\,\\%$ pour revenir au prix initial, car $\\frac{1}{1{,}25} = 0{,}8$.\n**Exemple** : après une baisse de $50\\,\\%$ ($CM = 0{,}5$), il faut une hausse de $100\\,\\%$ ($\\frac{1}{0{,}5} = 2$)."
-      },
-      {
-        "title": "6. Retrouver une valeur initiale et programmer un calcul d'évolutions",
-        "content": "• Si l'on connaît la valeur d'arrivée et le taux, on **divise** par le coefficient multiplicateur : $V_D = \\frac{V_A}{1 + t}$.\n**Exemple** : un article coûte $68$ € après une remise de $15\\,\\%$ : son prix initial était $\\frac{68}{0{,}85} = 80$ €.\n• En Python, on peut calculer le coefficient global de deux évolutions successives données en pourcentage :\n```python\ndef coefficient_global(t1, t2):\n    cm1 = 1 + t1 / 100\n    cm2 = 1 + t2 / 100\n    return cm1 * cm2\n\nprint(coefficient_global(20, -20))   # affiche 0.96 (aux arrondis près)\n```\nPour $n$ évolutions successives au même taux $t$, on répète la multiplication avec une boucle : `for k in range(n):` puis `cm = cm * (1 + t / 100)`, en partant de `cm = 1`."
-      },
-      {
-        "title": "7. Variation absolue, variation relative et points de pourcentage",
-        "content": "Une grandeur passe de $V_1$ à $V_2$ :\n• **variation absolue** (additive) : $V_2 - V_1$, dans l'unité de la grandeur ;\n• **coefficient multiplicateur** (variation multiplicative) : $\\frac{V_2}{V_1}$ ;\n• **variation relative** (taux d'évolution) : $\\frac{V_2 - V_1}{V_1}$.\n*Exemple* : un taux de chômage passe de $8\\,\\%$ à $7\\,\\%$. La variation absolue est de $-1$ **point** de pourcentage, mais le taux d'évolution est $\\frac{7 - 8}{8} = -0{,}125$, soit une **baisse de $12{,}5\\,\\%$**.\n• Un pourcentage peut exprimer une **proportion** (« $35\\,\\%$ des élèves sont internes ») ou une **évolution** (« le prix a augmenté de $35\\,\\%$ ») : il faut toujours identifier lequel."
-      },
-      {
-        "title": "8. Démonstration : coefficient multiplicateur global",
-        "content": "Une grandeur vaut $V_0$, subit une évolution de coefficient $CM_1$ puis une évolution de coefficient $CM_2$.\n• Après la première évolution : $V_1 = V_0 \\times CM_1$.\n• Après la seconde : $V_2 = V_1 \\times CM_2 = V_0 \\times CM_1 \\times CM_2$.\nDonc $\\frac{V_2}{V_0} = CM_1 \\times CM_2$ : le coefficient global est le **produit** des coefficients, et le taux global vaut $CM_1 \\times CM_2 - 1$.\n• **Évolution réciproque** : on cherche $CM'$ tel que $V_0 \\times CM \\times CM' = V_0$, soit $CM \\times CM' = 1$, d'où $CM' = \\frac{1}{CM}$ (le coefficient réciproque est l'**inverse**)."
-      },
-      {
-        "title": "9. Automatismes : proportions et évolutions",
-        "content": "• $30\\,\\%$ de $250$ : $0{,}3 \\times 250 = 75$.\n• **Le tout connaissant une partie** : si $18$ élèves représentent $40\\,\\%$ d'une classe, la classe compte $\\frac{18}{0{,}4} = 45$ élèves.\n• **Formulation multiplicative** : « augmenter de $5\\,\\%$ » revient à « multiplier par $1{,}05$ » ; « diminuer de $12\\,\\%$ » revient à « multiplier par $0{,}88$ » ; « multiplier par $1{,}2$ » revient à « augmenter de $20\\,\\%$ ».\n• Une proportion s'écrit indifféremment $\\frac{3}{5}$, $0{,}6$ ou $60\\,\\%$."
-      }
-    ],
-    "methods": [
-      {
-        "title": "Méthode : Calculer un taux d'évolution",
-        "example": "Le prix d'un abonnement passe de $40$ € à $46$ €. Calculer le taux d'évolution, puis le coefficient multiplicateur.",
-        "steps": [
-          "**Étape 1 (Identifier les valeurs)** : $V_D = 40$ et $V_A = 46$.",
-          "**Étape 2 (Taux)** : $t = \\frac{V_A - V_D}{V_D} = \\frac{46 - 40}{40} = \\frac{6}{40} = 0{,}15$.",
-          "**Étape 3 (Coefficient)** : $CM = 1 + t = 1{,}15$ ; on vérifie que $40 \\times 1{,}15 = 46$.",
-          "**Conclusion** : le prix a augmenté de $15\\,\\%$."
-        ]
-      },
-      {
-        "title": "Méthode : Calculer le taux global de deux évolutions successives",
-        "example": "Une action baisse de $10\\,\\%$ un jour, puis augmente de $15\\,\\%$ le lendemain. Quelle est l'évolution globale ?",
-        "steps": [
-          "**Étape 1 (Coefficients)** : baisse de $10\\,\\%$ : $CM_1 = 0{,}9$ ; hausse de $15\\,\\%$ : $CM_2 = 1{,}15$.",
-          "**Étape 2 (Produit)** : $CM = 0{,}9 \\times 1{,}15 = 1{,}035$.",
-          "**Étape 3 (Taux global)** : $t = CM - 1 = 0{,}035 = 3{,}5\\,\\%$.",
-          "**Conclusion** : l'action a globalement augmenté de $3{,}5\\,\\%$ (et non de $15 - 10 = 5\\,\\%$)."
-        ]
-      },
-      {
-        "title": "Méthode : Déterminer l'évolution réciproque",
-        "example": "Un loyer a augmenté de $60\\,\\%$ en dix ans. De quel pourcentage devrait-il baisser pour revenir à sa valeur initiale ?",
-        "steps": [
-          "**Étape 1 (Coefficient de l'évolution)** : $CM = 1 + 0{,}6 = 1{,}6$.",
-          "**Étape 2 (Coefficient réciproque)** : $CM' = \\frac{1}{1{,}6} = 0{,}625$.",
-          "**Étape 3 (Taux réciproque)** : $t' = 0{,}625 - 1 = -0{,}375$.",
-          "**Conclusion** : il faudrait une baisse de $37{,}5\\,\\%$ (et non de $60\\,\\%$)."
-        ]
-      },
-      {
-        "title": "Méthode : Calculer une proportion de proportion",
-        "example": "Dans une entreprise, $40\\,\\%$ des salariés sont cadres, et $35\\,\\%$ des cadres sont des femmes. Quelle proportion des salariés sont des femmes cadres ? Combien sont-elles sur $1\\,500$ salariés ?",
-        "steps": [
-          "**Étape 1 (Emboîtement)** : femmes cadres $\\subset$ cadres $\\subset$ salariés.",
-          "**Étape 2 (Produit)** : $p = 0{,}35 \\times 0{,}4 = 0{,}14 = 14\\,\\%$.",
-          "**Étape 3 (Effectif)** : $n = 0{,}14 \\times 1\\,500 = 210$.",
-          "**Conclusion** : $14\\,\\%$ des salariés sont des femmes cadres, soit $210$ personnes."
-        ]
-      }
-    ],
-    "traps": [
-      "⚠️ Des pourcentages d'évolutions successives ne s'additionnent pas : on **multiplie** les coefficients multiplicateurs ($+20\\,\\%$ puis $-20\\,\\%$ donne $-4\\,\\%$).",
-      "⚠️ L'évolution réciproque d'une hausse de $t\\,\\%$ n'est pas une baisse de $t\\,\\%$ : son coefficient est $\\frac{1}{1 + t}$.",
-      "⚠️ Le taux d'évolution se calcule en divisant par la valeur de **départ** $V_D$, pas par la valeur d'arrivée.",
-      "⚠️ Une baisse de $30\\,\\%$ correspond au coefficient $0{,}7$ et non $0{,}3$ ; une hausse de $5\\,\\%$ correspond à $1{,}05$ et non $1{,}5$.",
-      "⚠️ Pour retrouver un prix avant une remise de $15\\,\\%$, on divise par $0{,}85$ : on n'ajoute pas $15\\,\\%$ du prix remisé.",
-      "⚠️ Ne pas confondre points de pourcentage et pourcentage d'évolution : passer de $8\\,\\%$ à $7\\,\\%$, c'est perdre $1$ point, mais c'est une baisse de $12{,}5\\,\\%$."
-    ],
+  "2N5": { // cours : js/data/cours/2N5.js
     "flashcards": [
       {
         "q": "Quel coefficient multiplicateur correspond à une baisse de $12\\,\\%$ ?",
@@ -2973,7 +2874,7 @@ window.MATHS_EXERCISES_2NDE = {
       "answer": "16,5",
       "hint1": "Le centre d'une classe est la demi-somme de ses bornes. Calcule ensuite une moyenne pondérée par les effectifs.",
       "hint2": "Les centres sont $5$, $15$, $25$ et $35$. Le numérateur commence par $8 \\times 5 + 20 \\times 15$, et tu divises à la fin par l'effectif total.",
-      "solution": "Les centres des classes sont $5$, $15$, $25$ et $35$. La moyenne vaut\n$$\\overline{x} = \\frac{8 \\times 5 + 20 \\times 15 + 10 \\times 25 + 2 \\times 35}{40} = \\frac{40 + 300 + 250 + 70}{40} = \\frac{660}{40} = 16{,}5.$$\nLe temps de trajet moyen est estimé à $16{,}5$ minutes."
+      "solution": "Les centres des classes sont $5$, $15$, $25$ et $35$. La moyenne vaut\n$$8 \\times 5 + 20 \\times 15 + 10 \\times 25 + 2 \\times 35 = 660$$\n$$\\overline{x} = \\frac{660}{40} = 16{,}5$$\nLe temps de trajet moyen est estimé à $16{,}5$ minutes."
     },
     {
       "id": "2S1-6",
@@ -2985,7 +2886,7 @@ window.MATHS_EXERCISES_2NDE = {
       "answer": "2",
       "hint1": "Calcule d'abord la moyenne $\\overline{x}$, puis la variance $V$ : c'est la moyenne des carrés des écarts à la moyenne, pondérée par les effectifs. Enfin, $\\sigma = \\sqrt{V}$.",
       "hint2": "L'effectif total est $8$ et la moyenne vaut $\\frac{40}{8} = 5$. Le numérateur de la variance commence par $1 \\times (2 - 5)^2 + 3 \\times (4 - 5)^2$.",
-      "solution": "L'effectif total est $N = 8$. La moyenne vaut\n$$\\overline{x} = \\frac{1 \\times 2 + 3 \\times 4 + 2 \\times 5 + 1 \\times 7 + 1 \\times 9}{8} = \\frac{40}{8} = 5.$$\nLa variance vaut\n$$V = \\frac{1 \\times (-3)^2 + 3 \\times (-1)^2 + 2 \\times 0^2 + 1 \\times 2^2 + 1 \\times 4^2}{8} = \\frac{9 + 3 + 0 + 4 + 16}{8} = \\frac{32}{8} = 4.$$\nDonc $\\sigma = \\sqrt{4} = 2$. (Attention : $4$ est la variance, pas l'écart type.)"
+      "solution": "L'effectif total est $N = 8$. La moyenne vaut\n$$1 \\times 2 + 3 \\times 4 + 2 \\times 5 + 1 \\times 7 + 1 \\times 9 = 40$$\n$$\\overline{x} = \\frac{40}{8} = 5$$\nLa variance vaut\n$$V = \\frac{1 \\times (-3)^2 + 3 \\times (-1)^2 + 2 \\times 0^2 + 1 \\times 2^2 + 1 \\times 4^2}{8} = \\frac{9 + 3 + 0 + 4 + 16}{8} = \\frac{32}{8} = 4.$$\nDonc $\\sigma = \\sqrt{4} = 2$. (Attention : $4$ est la variance, pas l'écart type.)"
     },
     {
       "id": "2S1-7",

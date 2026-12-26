@@ -8,7 +8,7 @@ const STORAGE_KEY = 'maths_3e_progress_v1';
 window.MathsStorage = {
   FLASHCARDS_KEY: 'maths_flashcards_leitner_v1',
   /** Réglages de l'appareil, conservés par resetAll : ils ne font pas partie de la progression de l'élève. */
-  DEVICE_SETTINGS: ['maths_sound_muted', 'etabli_affichage_simple', 'etabli_police_dys', 'etabli_pwa_dismissed', 'etabli_pwa_installed', 'etabli_visits', 'etabli_sheet_options', 'etabli_raccourcis', 'etabli_decor_saison_off', 'etabli_annonce_saison'],
+  DEVICE_SETTINGS: ['maths_sound_muted', 'etabli_affichage_simple', 'etabli_police_dys', 'etabli_pwa_dismissed', 'etabli_pwa_installed', 'etabli_visits', 'etabli_sheet_options', 'etabli_rituel', 'etabli_raccourcis', 'etabli_decor_saison_off', 'etabli_annonce_saison'],
   MAX_IMPORT_LENGTH: 5000000,
   // getLevelFromXp avance niveau par niveau et load() l'appelle : un XP démesuré figerait la page à chaque ouverture.
   MAX_XP: 1e9,

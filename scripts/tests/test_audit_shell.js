@@ -28,10 +28,10 @@ const visible = html.replace(/<!--[\s\S]*?-->/g, '');
 const scripts = [...visible.matchAll(/<script\b([^>]*)>/g)].map(m => m[1]);
 const external = scripts.filter(a => /\bsrc=/.test(a));
 const blocking = external.filter(a => !/\bdefer\b/.test(a));
-check('index.html : seul themeInit.js est synchrone', blocking.length === 1 && blocking[0].includes('js/themeInit.js'));
+check('index.html : seul themeInit.js est synchrone', blocking.length === 1 && /js\/min\/themeInit\.js/.test(blocking[0]));
 check('index.html : aucun script inline exécutable', scripts.filter(a => !/\bsrc=/.test(a)).every(a => /type="application\/(ld\+)?json"/.test(a)));
 check('index.html : themeInit.js après la dernière feuille de style',
-  visible.indexOf('js/themeInit.js') > visible.lastIndexOf('rel="stylesheet"'));
+  visible.indexOf('js/min/themeInit.js') > visible.lastIndexOf('rel="stylesheet"'));
 
 const bundles = visible.match(/<script id="level-bundles" type="application\/json">([\s\S]*?)<\/script>/);
 let bundleKeys = 0;

@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { ROOT, dataFilesFromIndex } = require('./load_site.js');
+const { ROOT, DRAWING_FILES, dataFilesFromIndex } = require('./load_site.js');
 
 // Set up browser-like environment for Node
 global.window = global;
@@ -158,7 +158,7 @@ let totalErrors = 0;
 // Chargement des données dans l'ordre exact d'index.html (worksheets.js avant les
 // fichiers data_*.js, qui complètent les registres globaux sans les écraser).
 const dataFiles = dataFilesFromIndex();
-for (const df of dataFiles) {
+for (const df of [...DRAWING_FILES, ...dataFiles]) {
   try {
     require(path.join(ROOT, df));
   } catch (e) {

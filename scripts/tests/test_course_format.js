@@ -22,7 +22,7 @@ const run = (f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), 
 run('js/mathRenderer.js');
 // Fichiers de cours pas encore déclarés dans index.html : lus quand même
 const DIR = path.join(ROOT, 'js/data/cours');
-if (fs.existsSync(DIR)) for (const f of fs.readdirSync(DIR)) if (f.endsWith('.js')) run('js/data/cours/' + f);
+if (fs.existsSync(DIR)) for (const f of fs.readdirSync(DIR)) if (f.endsWith('.js') && (!ONLY.length || ONLY.includes(f.slice(0, -3)))) run('js/data/cours/' + f);
 
 const errors = [];
 const SUP = /^(?:L[123]|capes|agreg|crpe|sante|pass|veto)-/;
@@ -78,7 +78,9 @@ function course(id, c) {
   const err = (m) => errors.push(`${id} : ${m}`);
   common(id, c);
   const n = (k, min, max) => { const l = (c[k] || []).length; if (l < min || l > max) err(`${k} : ${l} (attendu ${min} à ${max})`); };
-  n('objectives', 3, 9); n('traps', 3, 10); n('flashcards', 6, 40);
+  n('objectives', 3, 9); n('traps', 3, 10);
+  const cards = (c.flashcards || []).length, extra = ((win.MATHS_EXTRA_FLASHCARDS || {})[id] || []).length; // collège et lycée : cartes supplémentaires dans un autre fichier
+  if (cards + extra < 6 || cards > 40) err(`flashcards : ${cards} dans le cours et ${extra} supplémentaires (6 au moins en tout)`);
   const libre = SPECIAL.has(id);
   n('keyPoints', libre ? 1 : 4, libre ? 30 : 12); n('methods', libre ? 0 : 3, 12);
   const kp = c.keyPoints || [], all = kp.map((k) => k.content).join('\n');

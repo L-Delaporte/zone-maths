@@ -171,28 +171,12 @@
     });
   }
 
-  /**
-   * Tableau de variations : `levels` place chaque valeur en haut ('h'), au milieu ('m') ou en bas ('l') ;
-   * une valeur null n'est pas écrite (bornes infinies).
-   */
+  /** Tableau de variations, dessiné par MathsRenderer.signTable : `levels` place chaque valeur en haut ('h'), au milieu ('m') ou en bas ('l') ; une valeur null n'est pas écrite */
   function varTable(xLabels, values, levels, name = 'f') {
-    const n = xLabels.length;
-    const W = 370, H = 118, left = 62, right = 22;
-    const cw = (W - left - right) / (n - 1);
-    const X = (i) => left + i * cw;
-    const Yl = { h: 50, m: 77, l: 104 };
-    let s = `<rect x="1" y="1" width="${W - 2}" height="${H - 2}" fill="none" stroke="${INK}"/>` + L(1, 30, W - 1, 30) + L(38, 1, 38, H - 1);
-    s += T(20, 21, 'x', { weight: 700 }) + T(20, 79, `${name}(x)`, { size: 11, weight: 700 });
-    xLabels.forEach((v, i) => { s += T(X(i), 21, v); });
-    values.forEach((v, i) => { if (v !== null) s += T(X(i), Yl[levels[i]] + 4, plain(v)); });
-    for (let i = 0; i < n - 1; i++) {
-      const x1 = X(i) + 13, x2 = X(i + 1) - 13;
-      const y1 = Yl[levels[i]] + (levels[i] === 'h' ? 5 : levels[i] === 'l' ? -9 : 0);
-      const y2 = Yl[levels[i + 1]] + (levels[i + 1] === 'h' ? 5 : levels[i + 1] === 'l' ? -9 : 0);
-      const angle = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
-      s += L(x1, y1, x2, y2) + tip(x2, y2, angle);
-    }
-    return figure(W, H, s, 'Tableau de variations', 370);
+    const c = (v) => (v === null ? '' : `$${String(v).replace(/\u2212/g, '-').replace('∞', '\\infty').replace(/(\d+)\/(\d+)/, '\\frac{$1}{$2}').replace(/[.,]/, '{,}')}$`), rang = { l: 0, m: 1, h: 2 };
+    const x = [], f = [];
+    xLabels.forEach((v, i) => { if (i) { x.push(''); f.push(rang[levels[i]] > rang[levels[i - 1]] ? '↗' : '↘'); } x.push(c(v)); f.push(c(values[i])); });
+    return `\n\n${[['$x$', ...x], ['---', ...x.map(() => '---')], [`$${name}(x)$`, ...f]].map((l) => `| ${l.join(' | ')} |`).join('\n')}\n\n`;
   }
 
   /** Diagramme en barres, ou histogramme à classes de même amplitude si `hist` */

@@ -327,7 +327,10 @@ window.MathsAdaptiveEngine = {
       complete: false, validatedCount: vc, tier, window: recent, marks, target, remaining, answered,
       mastery: this.computeMastery(p),
       objective: `Objectif du Palier ${tier} : ${target} bonnes réponses du premier coup sur les ${cfg.WINDOW} dernières questions${target > cfg.TARGET ? ' (une de plus, car un indice a été utilisé)' : ''}`,
-      message
+      message,
+      // Version courte, pour tenir sur une ligne à côté des pastilles
+      shortObjective: `Objectif du Palier ${tier} : ${target} réussites du premier coup sur ${cfg.WINDOW}${target > cfg.TARGET ? ' (une de plus : indice utilisé)' : ''}`,
+      shortMessage: `Encore ${Math.max(1, remaining)} pour ${goal}${remaining <= 1 ? ' !' : '.'}`
     };
   },
 
@@ -525,6 +528,53 @@ window.MathsAdaptiveEngine = {
     this._recentStatements[chapterId] = list.slice(-this.RECENT_STATEMENTS_MAX);
   },
 
+  /** Types d'exercice (titres) des dernières questions du chapitre, du plus ancien au plus récent. */
+  RECENT_TITLES_MAX: 6,
+  VARIED_TRIES: 10,
+  /** Préférer la même forme tant que son type n'est pas sorti aux trois dernières questions. */
+  OTHER_FORM_COST: 3,
+
+  getRecentTitles(chapterId) {
+    if (!this._recentTitles) this._recentTitles = {};
+    return this._recentTitles[chapterId] || [];
+  },
+
+  rememberTitle(chapterId, title) {
+    const list = this.getRecentTitles(chapterId).concat(String(title || ''));
+    this._recentTitles[chapterId] = list.slice(-this.RECENT_TITLES_MAX);
+  },
+
+  /**
+   * Exercice généré dont l'énoncé est nouveau et dont le type n'est pas sorti aux dernières questions ; si le palier a peu
+   * de types, celui qui est sorti il y a le plus longtemps. La forme du premier tirage (exercice du chapitre, erreur à trouver,
+   * schéma…) est gardée si possible : changer de type ne doit pas multiplier les « Trouver l'erreur ». Nombre d'essais fixe et sans horloge : une série commune
+   * (&seed=) reste la même pour tous. L'énoncé retenu entre dans l'historique du générateur à la fin de nextExercise.
+   */
+  _drawVaried(chapterId, tier, mastery, recent) {
+    const G = window.MathsGenerators;
+    const titles = this.getRecentTitles(chapterId);
+    const held = G._noRecentSave;
+    const last = titles.length ? titles[titles.length - 1] : null;
+    let best = null, bestScore = -Infinity, isRepeat = false, form = null;
+    G._noRecentSave = true;
+    try {
+      // Le même type que la question précédente : essais doublés avant de s'y résoudre
+      for (let i = 0; i < this.VARIED_TRIES * (best && String(best.title || '') === last ? 2 : 1); i++) {
+        const q = G.generateForChapter(chapterId, tier, mastery);
+        if (!q) break;
+        const seen = recent.includes(q.statement);
+        const at = titles.lastIndexOf(String(q.title || ''));
+        if (form === null) form = q.form;
+        const sameForm = q.form === form;
+        const age = at === -1 ? this.RECENT_TITLES_MAX : titles.length - 1 - at; // questions posées depuis ce type
+        const score = (seen ? -100 : 0) + (age || -50) - (sameForm ? 0 : this.OTHER_FORM_COST); // age 0 : le type qui vient de sortir
+        if (score > bestScore) { best = q; bestScore = score; isRepeat = seen; }
+        if (!seen && at === -1 && sameForm) break;
+      }
+    } finally { G._noRecentSave = held; }
+    return { exercise: best, isRepeat };
+  },
+
   /**
    * Tire un exercice de la banque statique du chapitre (de préférence du palier courant),
    * en évitant les énoncés récents puis les exercices déjà réussis.
@@ -599,7 +649,7 @@ window.MathsAdaptiveEngine = {
       if (!q || !recent.includes(q.statement)) break;
     }
     if (!q) { this.state.seasonEvent = null; return this.nextExercise(); }
-    q = JSON.parse(JSON.stringify(q));
+    q = this._copyExercise(q);
     q.id = `${chapterId}-gen-${ev.id}-${Date.now()}-${Math.floor(Math.random() * 100000)}`;
     q.chapterId = chapterId;
     q.tier = this.state.currentTier || 1;
@@ -656,10 +706,10 @@ window.MathsAdaptiveEngine = {
     this.state.consecutiveSuccesses = 0;
     const common = { isCorrect: false, seasonal: true, isReview: false, progressMessage, supportMessage: '' };
     if (this.state.mistakesOnCurrent === 1) {
-      return Object.assign(common, { stage: 'hint1', hint: exercise.hint1, message: 'Pas tout à fait ! Voici un coup de pouce pour réessayer :' });
+      return Object.assign(common, { stage: 'hint1', hint: exercise.hint1, message: 'Pas tout à fait ! Voici un coup de pouce :' });
     }
     if (this.state.mistakesOnCurrent === 2) {
-      return Object.assign(common, { stage: 'hint2', hint: this._secondHint(exercise), message: 'Toujours pas ! Voici un rappel pour débloquer la situation :' });
+      return Object.assign(common, { stage: 'hint2', hint: this._secondHint(exercise), message: 'Toujours pas ! Voici un rappel :' });
     }
     return Object.assign(common, {
       stage: 'solution',
@@ -719,18 +769,9 @@ window.MathsAdaptiveEngine = {
     const recent = this.getRecentStatements(chapterId);
     const staticPick = (freshOnly = false) => this.pickStaticExercise(chapterId, genTier, progress, recent, freshOnly);
 
-    // 1. Génération procédurale (nouvelles valeurs à chaque tirage), avec anti-répétition
-    //    sur l'historique récent du chapitre et non plus seulement sur la question précédente.
+    // 1. Génération procédurale (nouvelles valeurs à chaque tirage), sans revoir un énoncé récent ni, si possible, un type récent
     if (window.MathsGenerators && typeof window.MathsGenerators.generateForChapter === 'function') {
-      let randExo = twin;
-      let isRepeat = false;
-      for (let attempt = 0; attempt < 8 && !twin; attempt++) {
-        const candidateExo = window.MathsGenerators.generateForChapter(chapterId, genTier, mastery);
-        if (!candidateExo) break;
-        randExo = candidateExo;
-        isRepeat = recent.includes(candidateExo.statement);
-        if (!isRepeat) break;
-      }
+      const { exercise: randExo, isRepeat } = twin ? { exercise: twin, isRepeat: false } : this._drawVaried(chapterId, genTier, mastery, recent);
       if (randExo) {
         randExo.tier = genTier;
         randExo.id = `${chapterId}-dyn-t${genTier}-${Date.now()}-${Math.floor(Math.random() * 100000)}`;
@@ -738,7 +779,8 @@ window.MathsAdaptiveEngine = {
       }
       // Générateur à court d'énoncés nouveaux (ou mélange occasionnel) : puiser dans la banque statique
       if (candidate && !twin && (isRepeat || Math.random() < this.STATIC_MIX_RATE)) {
-        candidate = staticPick(true) || candidate;
+        const written = staticPick(true);
+        if (written && (isRepeat || !this.getRecentTitles(chapterId).includes(String(written.title || '')))) candidate = written;
       }
     }
 
@@ -754,11 +796,14 @@ window.MathsAdaptiveEngine = {
 
     if (candidate && candidate.statement) {
       this.rememberStatement(chapterId, candidate.statement);
+      this.rememberTitle(chapterId, candidate.title);
+      const G = window.MathsGenerators;
+      if (G && !G._noRecentSave && typeof G._saveRecentStatement === 'function') G._saveRecentStatement(chapterId, candidate.statement);
     }
 
     if (candidate) {
       // Cloner l'exercice pour isoler les options du catalogue
-      candidate = JSON.parse(JSON.stringify(candidate));
+      candidate = this._copyExercise(candidate);
       // Réponse binaire (vrai/faux, oui/non) : deux boutons plutôt qu'une saisie
       this.binaryToMcq(candidate);
       // Normaliser choices -> options si nécessaire et mélanger
@@ -898,8 +943,16 @@ window.MathsAdaptiveEngine = {
    *    grandeur que celles de l'énoncé, ou autre que celle demandée (« en cm² »), vaut un conseil.
    */
 
-  /** Égalité numérique « exacte » (1e-9 en relatif : erreurs d'arrondi machine seulement) */
+  /** Copie d'un exercice. Les erreurs prévues (fautes) sont reprises telles quelles : une copie JSON viderait leurs expressions régulières. */
+  _copyExercise(exercise) {
+    const copy = JSON.parse(JSON.stringify(exercise));
+    if (exercise.fautes) copy.fautes = exercise.fautes;
+    return copy;
+  },
+
+  /** Égalité numérique « exacte » : deux entiers doivent être égaux ; sinon 1e-9 en relatif (erreurs d'arrondi machine seulement) */
   _closeEnough(u, e) {
+    if (Number.isInteger(u) && Number.isInteger(e) && Math.abs(e) < 1e14) return u === e;
     return Math.abs(u - e) <= 1e-9 * Math.abs(e) + 1e-15;
   },
 
@@ -918,7 +971,7 @@ window.MathsAdaptiveEngine = {
       .replace(/[−–—]/g, '-')
       .replace(/[÷⁄∕]/g, '/')
       .replace(/\\?frac\{([^{}]+)\}\{([^{}]+)\}/g, '($1)/($2)')
-      .replace(/^(?:≈|≃|~|environ\b)\s*/, '')
+      .replace(/^(?:≈|≃|~|environ\b)\s*/, '').replace(/\s*\benviron\s*$/, '').replace(/º/g, '°')
       .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g, (m) => '^' + [...m].map((c) => this.SUPERSCRIPTS[c]).join(''))
       // Écritures scientifiques usuelles, avant que virgules et espaces ne les rendent ambiguës :
       // 2,7 x 10^5 ; 6,02.10^23 ; 2,7 10^5 ; 2,7e5
@@ -1021,7 +1074,9 @@ window.MathsAdaptiveEngine = {
   _stripDecorations(clean) {
     const s = clean
       .replace(/^s=\s*\{/i, '').replace(/[{}]/g, '')
-      .replace(/^(?:[a-zα-ω]|[a-z]{2,5})=\s*/i, '')
+      .replace(/^(?:[a-zα-ω]|[a-zà-ÿœ]{2,20}|[a-zα-ω]_?\d+|x\((?:-?\d+(?:[.,]\d+)?|[a-z])\)|(?!x)[a-zα-ω]['’]{0,2}(?:_[a-z])?\([^()]*\)|(?:cos|sin|tan|det|dim|card|rg|tr|var|cov)\([^()]*\))[=≈≃]\s*/i, '') // aussi « u_3 = », « f'(0,4) = », « P_A(B) = », « P(X = 0) = », « moyenne = », « t ≈ »
+      .replace(/^[a-zà-ÿœ]{3,20}:(?=[-+]?[\d(√π.])/i, '') // « moyenne : 10,1 »
+      .replace(/^\([a-z](?:[;.][a-z]){1,2}\)=(?=\()/i, '') // « (x ; y) = (3 ; 4) »
       .replace(/^((?:[^=a-z]|sqrt|pi)+)=[a-zα-ω]$/i, '$1');
     const unit = this._splitUnit(s);
     return unit ? unit.body : s;
@@ -1076,9 +1131,9 @@ window.MathsAdaptiveEngine = {
    * allowComma : « (a, b) » accepté s'il n'y a aucun « ; » (la virgule est sinon décimale).
    */
   _splitTuple(str, allowComma) {
-    let s = String(str).trim().replace(/[−–—]/g, '-');
-    s = s.replace(/^(s\s*=\s*)?[a-zA-Z]?['’]?\s*[:=]?\s*(?=[([{])/, '');
-    s = s.replace(/^[a-zA-Z]['’]?\s*[:=]\s*/, '').trim();
+    let s = String(str).trim().replace(/[−–—]/g, '-').replace(/^\(\s*[a-z]\w?(?:\s*[;,]\s*[a-z]\w?){1,2}\s*\)\s*=\s*(?=\()/i, ''); // « (x ; y) = (3 ; 4) »
+    s = s.replace(/^(s\s*=\s*)?(?:[a-zA-Z]|[A-Z]{2}|[a-z]{2}(?=\s*=))?['’]?\s*[:=]?\s*(?=[([{])/, ''); // « A(3 ; 4) », « AB = (3 ; 4) »
+    s = s.replace(/^(?:[a-zA-Z]|[A-Z]{2})['’]?\s*[:=]\s*/, '').trim();
     // parenthèses extérieures appariées : « (1+√5)/2 ; 3 » n'en a pas
     let hasParens = /^[([{].*[)\]}]$/.test(s);
     if (hasParens) {
@@ -1335,7 +1390,7 @@ window.MathsAdaptiveEngine = {
       n = strip(n);
       if (n.t === 'num' || pow10(n)) return true;
       if (n.t === 'neg') return plain(n.a);
-      if (n.t === 'div') return plainNum(n.a) && plainNum(n.b);
+      if (n.t === 'div') return plainNum(n.a) && plainNum(n.b) && Number.isInteger(ev(n.a)) && Number.isInteger(ev(n.b)); // « 8,4 ÷ 1,2 » reste à calculer
       if (n.t === 'mul' && !n.implicit) return plainNum(n.a) && pow10(n.b);
       return false;
     };
@@ -1424,11 +1479,19 @@ window.MathsAdaptiveEngine = {
     return { correct: true };
   },
 
+  /** Nombre de décimales demandé par l'énoncé (« arrondir au dixième », « à 0,01 près ») ; 0 s'il n'en dit rien. Le dernier rang cité compte. */
+  _askedDecimals(statement) {
+    if (/à l'(?:unité|entier)/i.test(statement)) return 0;
+    let d = 0;
+    for (const m of String(statement).matchAll(/(dixième|centième|millième)s?\b|\bà\s+\$?(?:0(?:\{,\}|[.,])(0*)1|10\^\{?-(\d)\}?)\$?[^.]{0,12}près/gi)) d = m[1] ? { d: 1, c: 2, m: 3 }[m[1][0].toLowerCase()] : m[3] ? +m[3] : m[2].length + 1;
+    return d;
+  },
+
   /**
    * Compare une saisie (nombre ou expression) à la réponse attendue.
    * Renvoie { correct, advice } ; advice (facultatif) : bonne valeur ou valeur proche mais forme à revoir
    * ('radical', 'denominator', 'fraction', 'fractionForm', 'decimalForm', 'scientific', 'power10', 'form',
-   * 'rounding', 'approx', 'exact').
+   * 'unfinished', 'rounding', 'approx', 'exact').
    */
   _compareExpressions(userStr, expectedStr, exercise) {
     const E = this.parseMathExpression(expectedStr);
@@ -1441,7 +1504,8 @@ window.MathsAdaptiveEngine = {
       // Écriture scientifique d'exposant 1 : 10^1 = 10, donc « 4,5 × 10 » vaut écriture scientifique de 45
       if (E.plain && E.sci && E.sci.k === 1 && !U.plain
         && /^\s*\$?\s*[-−]?\s*\d+(?:[.,]\d+|\{,\}\d+)?\s*(?:\*|×|·|\\times|\\cdot)\s*10\s*\$?\s*$/.test(String(userStr))) return { correct: true };
-      if (E.plain) return U.plain ? this._checkNumberForm(U, E, statement) : { correct: false };
+      // Calcul juste mais non terminé : « 12 - 3 » pour 9, « 1 + 3/4 » pour 7/4
+      if (E.plain) return U.plain ? this._checkNumberForm(U, E, statement) : { correct: false, advice: /10\s*\^/.test(expectedStr) ? (/^\s*-?\s*10/.test(expectedStr) ? 'power10' : 'scientific') : 'unfinished' };
       if ((U.sqrt > 0) !== (E.sqrt > 0) || (U.pi > 0) !== (E.pi > 0) || (U.pow > 0) !== (E.pow > 0)) {
         return { correct: false, advice: U.plain && U.decimals ? 'exact' : null };
       }
@@ -1453,13 +1517,16 @@ window.MathsAdaptiveEngine = {
     }
     // Valeur différente : saisie correcte mais non arrondie, ou approchée au lieu d'exacte ?
     if (E.plain && E.decimals !== null && (E.decimals > 0 || /arrondi|près|approch|décimale/i.test(statement))) {
-      const p = Math.pow(10, E.decimals);
+      const p = Math.pow(10, Math.max(E.decimals, this._askedDecimals(statement))); // « au dixième » et réponse 15 : 15,4 est faux, pas « à arrondir »
       if (this._closeEnough(Math.round(U.value * p) / p, E.value)) return { correct: false, advice: U.plain ? 'rounding' : 'approx' };
     }
     const terminating = (x) => Number.isFinite(x) && Math.abs(x * 1e6 - Math.round(x * 1e6)) < 1e-6;
     if (U.plain && U.decimals > 0 && (!E.plain || !terminating(E.value)) && Math.abs(U.value - E.value) <= Math.pow(10, -U.decimals)) {
       return { correct: false, advice: 'exact' };
     }
+    // Fraction attendue, valeur tapée arrondie au centième ou mieux : « 0,55 » pour 35/64 (0,546875)
+    const p = Math.pow(10, U.decimals || 0);
+    if (U.plain && U.decimals > 1 && E.frac && E.frac[1] > 1 && Math.abs(E.value * p - Math.round(E.value * p)) > 1e-6 && Math.abs(U.value - E.value) < 1 / p) return { correct: false, advice: 'exact' };
     return { correct: false };
   },
 
@@ -1481,12 +1548,19 @@ window.MathsAdaptiveEngine = {
       let advice = null;
       for (let k = 0; k < expTuple.length; k++) {
         const r = this._compareComponent(userTuple[k], expTuple[k], exercise);
-        if (!r.correct && !r.advice) return { correct: false };
+        if (!r.correct && !r.advice) return this._sameSetWrongOrder(userTuple, expTuple, exercise) ? { correct: false, advice: 'order' } : { correct: false };
         if (!r.correct) advice = advice || r.advice;
       }
       return advice ? { correct: false, advice } : { correct: true };
     }
     return this._compareComponent(userAnswer, expected, exercise);
+  },
+
+  /** Solutions toutes justes, données dans un autre ordre que l'ordre croissant demandé pour la saisie. « Ranger ces nombres » : là, l'ordre est la question. */
+  _sameSetWrongOrder(user, expected, exercise) {
+    if (!/(?:solutions?|racines|antécédents|valeurs propres|valeurs de|abscisses)\b[^.!?]{0,90}ordre croissant/i.test(String((exercise || {}).statement || ''))) return false;
+    const reste = expected.slice();
+    return user.every((u) => { const k = reste.findIndex((e) => this._compareComponent(u, e, exercise).correct); if (k < 0) return false; reste.splice(k, 1); return true; });
   },
 
   /** Somme de termes en x ou en n : l'ordre des termes et des parenthèses autour du tout ne changent pas la réponse (−1 + X vaut X − 1). */
@@ -1508,7 +1582,7 @@ window.MathsAdaptiveEngine = {
     const e = this._stripDecorations(cleanExpected);
     const result = u === e && u !== '' ? { correct: true } : this._compareExpressions(u, e, exercise);
     // « 87,5 % » pour 0,875 : même nombre, mais l'énoncé attend l'écriture sans %
-    if (!result.correct && !expectedUnit && /%$/.test(cleanUser) && /^-?\d*\.?\d+$/.test(u) && /^-?\d*\.?\d+$/.test(e) && this._closeEnough(+u / 100, +e)) return { correct: false, advice: 'percent' };
+    if (!result.correct && !expectedUnit && /%$/.test(cleanUser) && /^-?\d*\.?\d+$/.test(u) && /^-?\d*\.?\d+(?:\/\d+)?$/.test(e) && this._closeEnough(+u / 100, e.split('/').reduce((a, b) => a / b))) return { correct: false, advice: 'percent' };
     return result.correct && this._wrongUnit(cleanUser, cleanExpected, exercise) ? { correct: false, advice: 'unit' } : result;
   },
 
@@ -1519,13 +1593,50 @@ window.MathsAdaptiveEngine = {
     return { correct: lire(userAnswer) === lire(expected) && lire(userAnswer) !== '' };
   },
 
+  /** « 0,25 » ou « 1/4 » alors que l'énoncé demande un pourcentage, 25 : la proportion est juste, son écriture non. */
+  _proportionForPercent(userAnswer, exercise) {
+    if (!/pourcentage|(?:symbole|signe) %|\ben \\?%/i.test(String(exercise.statement || '').replace(/<svg[\s\S]*?<\/svg>/g, ''))) return false;
+    const u = this._stripDecorations(this._normalizeMath(userAnswer)), e = this._stripDecorations(this._normalizeMath(exercise.answer));
+    const f = u.match(/^(-?\d*\.\d+|-?\d+(?=\/))(?:\/(\d+))?$/);
+    return !!f && !/%/.test(userAnswer) && /^-?\d*\.?\d+$/.test(e) && +e !== 0 && this._closeEnough(100 * f[1] / (f[2] || 1), +e);
+  },
+
   /**
    * Analyse complète d'une saisie exacte : { correct, advice }.
    * advice n'est renseigné que si la réponse est refusée mais mérite un conseil sans pénalité.
    */
   analyzeAnswer(userAnswer, exercise) {
+    const r = this._analyze(userAnswer, exercise);
+    // « x2 + 3x » tapé pour « x^2 + 3x » : conseil, sans compter d'erreur
+    if (!r.correct && typeof userAnswer === 'string' && /[a-z]\d/i.test(userAnswer)) {
+      const s = userAnswer.replace(/([a-z])(\d)(?![\d.,])/gi, '$1^$2');
+      if (s !== userAnswer && this._analyze(s, exercise).correct) return { correct: false, advice: 'exponent' };
+    }
+    return r;
+  },
+
+  /** Saisie ramenée à une écriture courante, avant toute comparaison. */
+  _readTyped(userAnswer, exercise) {
+    if (typeof userAnswer !== 'string') return userAnswer;
+    const attendu = [exercise.answer].concat(exercise.acceptedAnswers || []).join(' ');
+    let s = userAnswer.replace(/^\s*=\s*/, ''); // « = 12 » vaut « 12 »
+    if (!/x/i.test(attendu)) s = s.replace(/([\dπ)])\s*x\s*(?=[\d(√π])/gi, '$1×'); // « 3 x √2 » : la lettre x tapée pour le signe ×
+    if (!attendu.includes(':')) s = s.replace(/^((?:\s*[a-z]\s*=)?\s*-?\d+(?:[.,]\d+)?)\s*:\s*(\d+(?:[.,]\d+)?\s*)$/i, '$1/$2'); // « 7 : 4 » vaut « 7/4 »
+    return /[a-z]/i.test(attendu) ? s : this._withoutCountedWord(s, exercise.statement);
+  },
+
+  /** « 5 pages » à la question « Combien de pages complètes… ? » : le mot compté est retiré ; un autre mot reste, et la réponse est refusée. */
+  _withoutCountedWord(typed, statement) {
+    const m = /^(\s*-?\d[\d\s.,/]*?)\s*([a-zà-ÿœ][a-zà-ÿœ'’ -]{2,40}?)\s*\.?\s*$/i.exec(typed);
+    if (!m) return typed;
+    const word = ` ${this._canonWords(m[2])} `;
+    const counted = [...String(statement || '').replace(/\*/g, '').matchAll(/(?:combien|nombre)\s+(?:de\s+|d['’]\s*)([^?.,;:!$(]{2,60})/gi)];
+    return counted.some((c) => ` ${this._canonWords(c[1]).split(' ').slice(0, 2).join(' ')} `.includes(word)) ? m[1] : typed;
+  },
+
+  _analyze(userAnswer, exercise) {
     if (!exercise || userAnswer === null || userAnswer === undefined || exercise.answer === undefined || exercise.answer === null) return { correct: false };
-    if (typeof userAnswer === 'string') userAnswer = userAnswer.replace(/^\s*=\s*/, ''); // « = 12 » vaut « 12 »
+    userAnswer = this._readTyped(userAnswer, exercise);
     if (exercise.answerType === 'factorisation') return this.checkFactorisation(userAnswer, exercise.answer);
     if (exercise.answerType === 'developpement') return this.checkDeveloppement(userAnswer, exercise.answer);
     if (exercise.answerType === 'equationDroite') return this.checkEquationDroite(userAnswer, exercise.answer);
@@ -1548,11 +1659,22 @@ window.MathsAdaptiveEngine = {
       if (r.correct) return { correct: true };
       advice = advice || r.advice || null;
     }
+    // Nombre mixte « 1 3/4 » ou « 1 et 3/4 », compris comme 1 + 3/4 (« 1 375/8 » est 1375/8)
+    const mixed = !advice && /^\s*(-?)\s*(\d+)(?:\s*et\s*|\s+)(\d{1,2})\s*\/\s*(\d+)\s*$/i.exec(String(userAnswer));
+    if (mixed) {
+      const sum = mixed[1] ? `-${mixed[2]}-${mixed[3]}/${mixed[4]}` : `${mixed[2]}+${mixed[3]}/${mixed[4]}`;
+      if (expectedList.some((e) => this._matchExpected(sum, String(e), exercise).advice === 'unfinished')) advice = 'unfinished';
+    }
     // Réponse attendue = un nombre, mais l'élève a saisi une expression en x (ex. toute la factorisation
-    // alors qu'on demande la valeur de m) : conseil sans pénalité.
-    if (!advice && /x/i.test(String(userAnswer)) && !expectedList.some((e) => /[a-z]/i.test(String(e)))) advice = 'onlyValue';
+    // alors qu'on demande la valeur de m) : conseil sans pénalité. « x = 4 », « P(X = 0) = 0,4 » : une valeur, juste ou fausse ; « x = 6/2 = 3 », « x = 3 et y = 5 » : conseil.
+    const value = this._stripDecorations(this._normalizeMath(userAnswer)), members = value.split(/[=≈≃]/);
+    if (!advice && /x/i.test(String(userAnswer)) && (/x/i.test(value) || members.length > 1) && !expectedList.some((e) => /[a-z]/i.test(String(e)))) advice = 'onlyValue';
+    // « 3 × 4 = 12 » ou « 12 = 3 × 4 » pour 12 : le résultat est juste, mais seul le nombre est attendu
+    if (!advice && members.length > 1 && !expectedList.some((e) => /[=≈≃a-z]/i.test(String(e)))
+      && [members[members.length - 1], /^-?[\d.]+$/.test(members[0]) ? members[0] : ''].some((m) => m && expectedList.some((e) => this._matchExpected(m, String(e), exercise).correct))) advice = 'onlyValue';
     // Réponse attendue = un nombre, mais l'élève a saisi un couple ou un triplet (toutes les coordonnées au lieu de l'abscisse)
     if (!advice && this._tupleForNumber(userAnswer, expectedList, exercise.statement)) advice = 'oneNumber';
+    if (!advice && this._proportionForPercent(userAnswer, exercise)) advice = 'toPercent';
     return { correct: false, advice };
   },
 
@@ -1571,16 +1693,17 @@ window.MathsAdaptiveEngine = {
    * null si l'écriture n'est pas reconnue (variable autre, division par une expression en x…).
    * Pas d'eval (CSP stricte) : analyseur descendant.
    */
-  parsePolyExpr(str) {
+  parsePolyExpr(str, letter) {
     let s = String(str).replace(/\\left|\\right|\\[,;!]/g, '').replace(/\\[dt]?frac\s*\{\s*(\d+)\s*\}\s*\{\s*(\d+)\s*\}/g, '($1/$2)')
       .replace(/\\[dt]?frac\s*\{\s*(\d*[A-Za-z](?:\^\d)?)\s*\}\s*\{\s*(\d+)\s*\}/g, '$1/$2')
       .replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '(($1)/($2))')
       .replace(/\\times|\\cdot|[×·]/g, '*').replace(/\\div|÷/g, '/').replace(/[−–]/g, '-').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (m) => '^' + [...m].map((c) => this.SUPERSCRIPTS[c]).join(''))
       .replace(/\{,\}/g, ',').replace(/[[{]/g, '(').replace(/[\]}]/g, ')').replace(/\s+|\$/g, '');
+    if (letter) s = s.replace(/[A-Za-z]/g, (c) => (c.toLowerCase() === letter.toLowerCase() ? letter : c)); // majuscule ajoutée par le clavier
     const letters = new Set(s.match(/[A-Za-z]/g) || []);
-    if ([...letters].some((c) => !'xXn'.includes(c)) || (letters.has('n') && letters.size > 1)) return null;
-    const variable = letters.has('n') ? 'n' : letters.has('x') ? 'x' : letters.has('X') ? 'X' : null;
-    s = s.replace(/[xXn]/g, 'x');
+    if ([...letters].some((c) => c !== letter && !'xXn'.includes(c)) || (letters.size > 1 && (letters.has('n') || letters.has(letter)))) return null;
+    const variable = letters.has(letter) ? letter : letters.has('n') ? 'n' : letters.has('x') ? 'x' : letters.has('X') ? 'X' : null;
+    s = s.replace(/[A-Za-z]/g, 'x');
     if (!s || /[^0-9x+\-*/^().,]/.test(s)) return null;
     let i = 0;
     let unsimplified = false;
@@ -1682,6 +1805,13 @@ window.MathsAdaptiveEngine = {
     return String(answer == null ? '' : answer).replace(new RegExp(`^\\s*${NAME}(?:\\s*[-+]\\s*${NAME})*\\s*=\\s*`), '');
   },
 
+  /** Lettre de l'expression attendue quand ce n'est ni x, ni X, ni n : « 3a+6 » donne a (sinon undefined) */
+  exprLetter(expected) {
+    const letters = new Set(this.stripExprName(expected).replace(/\\[A-Za-z]+/g, '').match(/[A-Za-z]/g) || []);
+    const [c] = letters;
+    return letters.size === 1 && !'xXn'.includes(c) ? c : undefined;
+  },
+
   /** Égalité exacte de deux polynômes à coefficients rationnels [num, den] */
   _polyEq(a, b) {
     return a.length === b.length && a.every((c, j) => c[0] === b[j][0] && c[1] === b[j][1]);
@@ -1693,7 +1823,8 @@ window.MathsAdaptiveEngine = {
    * syntaxAdvice : conseil si la saisie n'est pas reconnue.
    */
   _polyPrelude(userAnswer, expected, syntaxAdvice) {
-    const u = this.parsePolyExpr(this.stripExprName(userAnswer)), e = this.parsePolyExpr(this.stripExprName(expected));
+    const letter = this.exprLetter(expected), read = (s) => this.parsePolyExpr(this.stripExprName(s), letter);
+    const u = read(userAnswer), e = read(expected);
     if (!e) return { res: { correct: false } };
     if (!u) return { res: { correct: false, advice: syntaxAdvice } };
     const same = this._polyEq(u.rpoly, e.rpoly);
@@ -1744,7 +1875,7 @@ window.MathsAdaptiveEngine = {
   },
 
   /**
-   * Correction d'une expression développée et réduite (en x, X ou n). expected : forme attendue (même syntaxe).
+   * Correction d'une expression développée et réduite, en une seule lettre. expected : forme attendue (même syntaxe).
    * Juste : égale à l'attendue, sans parenthèses (sauf une fraction (a/b)), au plus un coefficient par terme,
    * un seul terme par puissance et aucun terme nul (l'ordre des termes est libre), fractions irréductibles.
    * Égale mais non réduite, fraction non simplifiée, autre variable : conseil sans pénalité.
@@ -1882,6 +2013,8 @@ window.MathsAdaptiveEngine = {
       'Relis l\'unité demandée dans l\'énoncé, ou saisis simplement le nombre, sans unité.'],
     form: ['C\'est la bonne valeur, mais l\'expression n\'est pas réduite !',
       'Regroupe les termes semblables : par exemple $\\pi + \\pi = 2\\pi$ et $\\sqrt{2} + \\sqrt{2} = 2\\sqrt{2}$.'],
+    unfinished: ['C\'est bien égal, mais le calcul n\'est pas terminé !',
+      'On attend un seul nombre, une fois le calcul fait : par exemple $3 + \\dfrac{2}{7} = \\dfrac{21}{7} + \\dfrac{2}{7} = \\dfrac{23}{7}$ (saisie 23/7).'],
     rounding: ['Ta valeur est juste, mais elle n\'est pas arrondie comme demandé !',
       'Relis la précision demandée dans l\'énoncé et arrondis ton résultat (même nombre de décimales).'],
     approx: ['On attend ici une valeur approchée !',
@@ -1899,9 +2032,13 @@ window.MathsAdaptiveEngine = {
     devFraction: ['C\'est bien égal, mais une fraction n\'est pas simplifiée !',
       'Écris chaque coefficient sous forme de fraction irréductible : par exemple $\\frac{4}{6}x$ s\'écrit $\\frac{2}{3}x$ (saisie 2/3x).'],
     exprSyntax: ['Écriture non reconnue : vérifie ta saisie.',
-      'Écris par exemple 6x^2+11x-4 : un carré s\'écrit x^2, une fraction 2/3x ou (2/3)x ; une seule variable ($x$, $n$ ou $X$ selon l\'énoncé).'],
+      'Écris par exemple 6x^2+11x-4 : un carré s\'écrit x^2, une fraction 2/3x ou (2/3)x ; une seule lettre, celle de l\'énoncé.'],
+    order: ['Les valeurs sont justes, mais pas dans l\'ordre demandé !',
+      'Écris-les dans l\'ordre croissant : la plus petite d\'abord. Avec deux nombres négatifs, le plus petit est le plus éloigné de zéro.'],
+    exponent: ['C\'est la bonne expression, mais l\'exposant n\'est pas reconnu !',
+      'Pour écrire $x^2$, tape x^2 ou x² (le clavier mathématique a la touche) : « x2 » se lit $x \\times 2$.'],
     exprVariable: ['C\'est bien la bonne expression, mais pas avec la bonne variable !',
-      'Écris l\'expression avec la variable de l\'énoncé : $n$ pour une suite, $X$ pour un polynôme, $x$ pour une fonction.'],
+      'Écris l\'expression avec la lettre de l\'énoncé : souvent $x$ pour une fonction, $n$ pour une suite, $X$ pour un polynôme.'],
     eqNotReduced: ['C\'est bien la bonne droite, mais l\'équation n\'est pas réduite !',
       'Développe et regroupe pour obtenir $y = mx + p$ : un seul terme en $x$ et un seul nombre, par exemple $y = -\\frac{2}{3}x + 5$.'],
     eqDroiteSyntax: ['Écriture non reconnue : vérifie ta saisie.',
@@ -1912,6 +2049,8 @@ window.MathsAdaptiveEngine = {
       'Mets un point-virgule entre eux, par exemple (3 ; 5) ou (1,5 ; -2). Les espaces sont facultatifs.'],
     percent: ['C\'est le bon nombre, mais on l\'attend sans le signe % !',
       'Écris-le sous forme décimale : par exemple $35\\,\\% = 0{,}35$.'],
+    toPercent: ['C\'est la bonne proportion, mais on l\'attend en pourcentage !',
+      'Multiplie par 100 : par exemple $0{,}35 = \\frac{35}{100} = 35\\,\\%$.'],
     interval: ['On attend un intervalle !',
       'Traduis ton inégalité avec des crochets : par exemple $-1 \\leq x < 5$ s\'écrit $[-1 ; 5[$, et $x \\leq 3$ s\'écrit $]-\\infty ; 3]$ (saisie ]-inf ; 3]).'],
     oneNumber: ['On attend un seul nombre !',
@@ -1930,7 +2069,7 @@ window.MathsAdaptiveEngine = {
     if (!exercise || exercise.type !== 'exact' || userAnswer === null || userAnswer === undefined) return null;
     // Chapitres où la forme irréductible n'est pas exigible (4N2 : notion de 3e) : toute fraction égale est acceptée
     if (exercise.acceptUnreduced) return null;
-    const cleanUser = this._stripDecorations(this._normalizeMath(userAnswer));
+    const cleanUser = this._stripDecorations(this._normalizeMath(this._readTyped(userAnswer, exercise)));
     const cleanExpected = this._stripDecorations(this._normalizeMath(exercise.answer));
 
     const fracMatch = cleanUser.match(/^(-?[0-9]+)\/(-?[0-9]+)$/);
@@ -2198,7 +2337,7 @@ window.MathsAdaptiveEngine = {
           window.MathsStorage.updateChapterProgress(this.state.chapterId, p => { p.currentTier = nextUnlocked; return p; });
           levelUpMessage = `🚀 Bravo ! Tu as validé le Palier ${maxValidated} et débloqué le ${this.getTierDisplayName(nextUnlocked)} !`;
         } else {
-          levelUpMessage = `👑 Félicitations ! Tu as validé tous les paliers et maîtrisé cette notion à 100% !`;
+          levelUpMessage = `👑 Félicitations ! Tu as validé tous les paliers et maîtrisé cette notion à 100 % !`;
         }
       } else if (!isReview && entryTier < frontierBefore && frontierBefore <= 4) {
         // Entraînement volontaire sur un palier déjà validé
@@ -2241,6 +2380,8 @@ window.MathsAdaptiveEngine = {
 
     // --- ERREUR / ÉCHAFAUDAGE BIENVEILLANT ---
     this.state.mistakesOnCurrent++;
+    // Ce qui a pu se passer dans cette réponse (js/fautes.js, s'il est chargé) ; si le texte donne la solution, il attend la correction
+    const found = window.MathsFautes ? window.MathsFautes.mistakeFor(userAnswer, exercise, exercise.chapterId || this.state.chapterId) : null;
     // Étude de cas : chaque étape n'a qu'un essai, la correction complète suit directement
     if (exercise.type === 'case3') this.state.mistakesOnCurrent = Math.max(3, this.state.mistakesOnCurrent);
     this.state.consecutiveSuccesses = 0;
@@ -2251,28 +2392,29 @@ window.MathsAdaptiveEngine = {
       isReview,
       progress: status,
       progressMessage,
-      supportMessage
+      supportMessage,
+      mistake: found && (this.state.mistakesOnCurrent >= 3 || !found.reveals) ? found.text : null
     };
 
     if (this.state.mistakesOnCurrent === 1) {
       return Object.assign(common, {
         stage: 'hint1',
         hint: exercise.hint1,
-        message: "Pas tout à fait ! Voici un coup de pouce méthodologique pour t'aider à réessayer :"
+        message: "Pas tout à fait ! Voici un coup de pouce :"
       });
     }
     if (this.state.mistakesOnCurrent === 2) {
       return Object.assign(common, {
         stage: 'hint2',
         hint: this._secondHint(exercise),
-        message: "Toujours pas ! Voici un rappel essentiel de cours ou de formule pour débloquer la situation :"
+        message: "Toujours pas ! Voici un rappel de cours :"
       });
     }
     const canStepDown = this.state.currentTier > 1;
     return Object.assign(common, {
       stage: 'solution',
       solution: this.formatSolutionWithInitialExpr(exercise.statement, exercise.solution),
-      message: "Voici la correction détaillée étape par étape pour bien comprendre le raisonnement.",
+      message: "Voici la correction, étape par étape.",
       canStepDown,
       stepDownMessage: canStepDown ? "Si cette notion te paraît difficile, tu peux revenir au palier précédent pour consolider tes bases en douceur." : null
     });
@@ -2569,7 +2711,7 @@ window.MathsAdaptiveEngine = {
         const title = this.getChapterRankTitle(chapter, t);
         const icon = { 1: '🥉', 2: '🥈', 3: '🥇', 4: '💎' }[t];
         const desc = t === 4 
-          ? `100% de maîtrise atteint sur ${chapter.shortTitle || chapter.title}`
+          ? `100 % de maîtrise atteint sur ${chapter.shortTitle || chapter.title}`
           : `Validation du Palier ${t} (${chapter.shortTitle || chapter.title})`;
 
         const newlyUnlocked = window.MathsStorage.unlockBadge(badgeId, title, desc, icon);
@@ -2614,6 +2756,40 @@ window.MathsAdaptiveEngine = {
   },
 
   /**
+   * L'expression de l'énoncé peut-elle précéder la première étape du corrigé : « A = départ = étape » ?
+   * Oui si les deux ont la même valeur (lettres remplacées par des nombres), ou si l'étape est le départ avec des nombres à la place des lettres.
+   * Équation « f(x) = départ = 0 » : juste aussi, si l'énoncé ne définit pas plusieurs fonctions de même nom (equation).
+   * Une expression qui ne se lit pas ici (intégrale, somme à points, fonction) est reprise, sauf si l'énoncé peut contenir une égalité fausse (doute).
+   */
+  _canPrefix(depart, etape, doute, equation) {
+    if (/\\approx|≈/.test(depart)) return false; // calcul déjà terminé
+    let niveau = 0;
+    for (let i = 0; i < depart.length; i++) { // liste de valeurs (« n = 1, 2, 3 ») : virgule ou point-virgule hors de toute parenthèse
+      const c = depart[i];
+      if ('([{'.includes(c)) niveau++; else if (')]}'.includes(c)) niveau--;
+      else if (niveau === 0 && (c === ';' || c === ',') && depart[i - 1] !== '\\') return false;
+    }
+    const prepare = (t) => t.split(/\\approx|≈|\\iff|\\implies|\\Rightarrow|\\quad/)[0].replace(/\\(?:left|right|displaystyle|[,;! ])/g, '').replace(/\{,\}/g, '.')
+      .replace(/\\[dt]frac/g, '\\frac').replace(/\\times|\\cdot/g, '*').replace(/\\pi(?![a-z])/g, 'π').replace(/\^\{?\\circ\}?/g, '').replace(/\s+/g, '').replace(/[.,]$/, '');
+    const a = prepare(depart), b = prepare(etape);
+    const valeur = (t, k) => {
+      if (/\\(?!frac|sqrt|div)|e\^|[_'…]|[oO]\(|[a-zA-Z]\([a-z0-9]\)/.test(t) || /i/.test(t.replace(/\\[a-z]+/g, ''))) return null; // i : nombre complexe
+      let s = t.replace(/\\[a-z]+|[a-zA-Z]/g, (m) => (m[0] === '\\' ? m : `(${(k ? 1.3 + (m.charCodeAt(0) % 17) * 0.37 : 7.9 - (m.charCodeAt(0) % 13) * 0.41).toFixed(2)})`));
+      for (let j = 0; j < 3; j++) s = s.replace(/\^\{([^{}]*)\}/g, '^($1)').replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '(($1)/($2))');
+      const e = this.parseMathExpression(this._normalizeMath(s));
+      return e && Number.isFinite(e.value) ? e.value : null;
+    };
+    const egales = [0, 1].map((k) => { const x = valeur(a, k), y = valeur(b, k); return x === null || y === null ? null : Math.abs(x - y) <= 1e-7 * Math.max(1, Math.abs(x), Math.abs(y)); });
+    if (egales.includes(null)) return !doute;
+    if (egales[0] && egales[1]) return true;
+    if (/[a-zA-Z]/.test(b.replace(/\\[a-z]+/g, ''))) return false;
+    if (equation && /^-?[\d.]+$/.test(b)) return true;
+    const nu = (t) => t.replace(/\\(frac|sqrt|div)/g, (m, c) => ({ frac: '§', sqrt: '√', div: '÷' })[c]).replace(/[()*{}]/g, '');
+    const motif = nu(a).replace(/[a-zA-Z]+|[^a-zA-Z]+/g, (m) => (/^[a-zA-Z]/.test(m) ? '-?\\d+(?:\\.\\d+)?' : m.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&')));
+    return /[a-zA-Z]/.test(a.replace(/\\[a-z]+/g, '')) && new RegExp(`^${motif}$`).test(nu(b));
+  },
+
+  /**
    * Garantit que l'explication / solution détaillée renote systématiquement l'expression de départ
    * au tout début de la chaîne de calculs (ex: E = 2 \times 5/7 = (2*5)/7 = 10/7)
    * et élimine les doublons stricts en fin d'égalités.
@@ -2629,8 +2805,14 @@ window.MathsAdaptiveEngine = {
     let prev;
     do {
       prev = cleanedSol;
-      cleanedSol = cleanedSol.replace(/=\s*(\\frac\{[^{}]+\}\{[^{}]+\}|-?\d+)\s*=\s*\1(?=[\s$])/g, "= $1");
+      cleanedSol = cleanedSol.replace(/=\s*(-?\d+)\s*=\s*\1(?=[\s$])/g, '= $1').replace(/=\s*(-?)(\\[dt]?frac)(\{[^{}]+\}\{[^{}]+\})\s*=\s*\1\\[dt]?frac\3(?=[\s$])/g, '= $1$2$3');
     } while (cleanedSol !== prev);
+
+    // Affirmations à juger, travail à corriger : l'énoncé peut contenir une égalité fausse
+    const doute = /vrai ou faux|affirmation|contient une erreur|lignes? fausses?|l'erreur d/i.test(statement) || /\*\*[A-H]\. (?:Vrai|Faux|Juste)/.test(solution);
+
+    // Même expression, aux espaces près et quelle que soit la taille des fractions
+    const plain = (tex) => tex.replace(/\s+/g, '').replace(/\\[dt]frac/g, '\\frac');
 
     // Fonction d'échappement pour regex
     const escapeRegex = (s) => s.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
@@ -2639,7 +2821,7 @@ window.MathsAdaptiveEngine = {
     const namedMatch = statement.match(/(?:\$\$|\$)\s*([A-Za-z](?:\([a-z]\))?|[A-Za-z]{1,3})\s*=\s*([^$\n=]+?)\s*(?:\$\$|\$)/);
     if (namedMatch) {
       const varName = namedMatch[1].trim();
-      const initialRHS = namedMatch[2].trim();
+      const initialRHS = namedMatch[2].trim().replace(/\s*[.,;]$/, ''); // ponctuation de la phrase
 
       // Pour une valeur numérique d'expression littérale, l'expression avec x
       // n'est pas égale à son calcul après remplacement de x. On rappelle donc
@@ -2660,14 +2842,14 @@ window.MathsAdaptiveEngine = {
           const fullMatch = match[0];
           const prefix = match[1];
           const firstTerm = match[2].trim();
-          const normInitial = initialRHS.replace(/\s+/g, '');
-          const normFirst = firstTerm.replace(/\s+/g, '');
+          const normInitial = plain(initialRHS);
+          const normFirst = plain(firstTerm);
 
           // Si le premier terme de la solution ne commence pas déjà par l'expression initiale
           // Une donnée de l'énoncé (« x = 5 », « AB = 12 cm ») n'est pas une expression à recopier ; deux nombres différents non plus
           const number = (t) => { const m = /^(-?)(?:\\d?frac\{(\d+)\}\{(\d+)\}|(\d+(?:(?:\{,\}|[.,])\d+)?))$/.exec(t); return m ? (m[1] ? -1 : 1) * (m[2] ? m[2] / m[3] : parseFloat(m[4].replace('{,}', '.').replace(',', '.'))) : null; };
           const [given, first] = [number(normInitial), number(normFirst)];
-          const isDatum = /^-?\d+(?:(?:\{,\}|[.,])\d+)?(?:\\text\{[^{}]*\})?$/.test(normInitial) || (given !== null && first !== null && Math.abs(given - first) > 1e-9);
+          const isDatum = /^-?\d+(?:(?:\{,\}|[.,])\d+)?(?:\\text\{[^{}]*\})?$/.test(normInitial) || (given !== null && first !== null && Math.abs(given - first) > 1e-9) || !this._canPrefix(initialRHS, firstTerm, doute, /\(/.test(varName) && !/^#/m.test(statement));
           if (!isDatum && !normFirst.startsWith(normInitial) && !normInitial.startsWith(normFirst)) {
             cleanedSol = cleanedSol.replace(fullMatch, () => {
               const delim = prefix.startsWith('$$') ? '$$' : '$';
@@ -2682,15 +2864,15 @@ window.MathsAdaptiveEngine = {
     // 3. Expression anonyme dans l'énoncé (sans nom de variable) : ex: "Calculer : $$2 + 3 \times 4$$"
     const anonMatch = statement.match(/\$\$\s*([^$\n=]+?)\s*\$\$/);
     if (anonMatch) {
-      const initialExpr = anonMatch[1].trim();
+      const initialExpr = anonMatch[1].trim().replace(/\s*[.,;]$/, '');
       if (/[\+\-\*\/\\^]/.test(initialExpr) && initialExpr.length > 2) {
         const solAnonRegex = /^(\s*\$\$\s*)([^$=]+?)(?=\s*=)/;
         const m = cleanedSol.match(solAnonRegex);
         if (m) {
           const firstTerm = m[2].trim();
-          const normInitial = initialExpr.replace(/\s+/g, '');
-          const normFirst = firstTerm.replace(/\s+/g, '');
-          if (!normFirst.startsWith(normInitial) && !normInitial.startsWith(normFirst)) {
+          const normInitial = plain(initialExpr);
+          const normFirst = plain(firstTerm);
+          if (!normFirst.startsWith(normInitial) && !normInitial.startsWith(normFirst) && this._canPrefix(initialExpr, firstTerm, doute)) {
             cleanedSol = cleanedSol.replace(solAnonRegex, () => `$$${initialExpr} = ${firstTerm}`);
           }
         }

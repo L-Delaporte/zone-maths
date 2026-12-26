@@ -143,6 +143,7 @@ expect(/\.math-text-input\s*\{[^}]*min-width:\s*0/.test(css), 'le champ de saisi
 expect(/\.math-preview-badge\s*\{[^}]*overflow-x:\s*auto/.test(css), "l'aperçu de la réponse peut de nouveau déborder");
 expect(/\.help-buttons-group\s*\{[^}]*flex-wrap:\s*wrap/.test(css), 'les boutons d\'aide ne passent plus à la ligne');
 expect(/\.tier-tag-short\s*\{\s*display:\s*none/.test(css), 'la version courte du palier doit être masquée hors mobile');
+expect(/body\s*\{\s*padding: 12mm 16mm 14mm 16mm;[^}]*\bbox-decoration-break:\s*clone/.test(css), 'page imprimée : marges non répétées sur chaque feuille');
 expect(/body\.diapo-modal-open #diaporama-modal \.modal-box\.diapo-box\s*\{[^}]*box-decoration-break:\s*clone/.test(css), 'récapitulatif imprimé : marges non répétées sur chaque page');
 expect(/\.diapo-mm-detail::details-content/.test(css), 'récapitulatif imprimé : détails de calcul repliés');
 expect(/\.katex-display\.scroll-more-left\.scroll-more-right\s*\{\s*-webkit-mask-image:\s*none/.test(css), "à l'impression, une formule à mi-défilement garde son fondu");
@@ -151,7 +152,7 @@ expect(!/\.home-hero-banner \.app-badge-zpd[^{]*\{\s*display:\s*none/.test(css),
 // --- Formules larges du cours ---
 expect(/watchFormulaOverflow\(container\) \{/.test(course), 'watchFormulaOverflow a disparu de course.js');
 expect(/typeof ResizeObserver === 'function'/.test(course), 'watchFormulaOverflow : ResizeObserver doit rester facultatif');
-expect(/closest\('#exercise-input-zone'\)/.test(training) && /getClientRects\(\)\.length/.test(training), "exercice suivant : garde de focus ou d'onglet masqué retirée");
+expect(/closest\('#exercise-input-zone, #exercise-feedback-zone'\)/.test(training) && /getClientRects\(\)\.length/.test(training), "exercice suivant : garde de focus ou d'onglet masqué retirée");
 expect((course.match(/this\.watchFormulaOverflow\(container\)/g) || []).length >= 3, 'une des vues du cours ne surveille plus ses formules larges');
 
 if (failures.length) {

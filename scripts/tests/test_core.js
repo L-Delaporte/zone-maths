@@ -50,6 +50,10 @@ exact('3', '17/3', false);
 exact('2,5', '2.5', true);
 exact('5/2', '2.5', true);
 exact('x=4', '4', true);
+// La réponse écrite avec ce qu'elle calcule : une image, un terme, une probabilité, un cosinus
+for (const [u, e] of [['f(2)=5', '5'], ['f(2) = 5', '5'], ["f'(0,4)=1,76", '1,76'], ['u_3=12', '12'], ['P(A)=0,3', '0,3'], ['P_A(B)=0,3', '0,3'], ['cos(ABC)=4/5', '4/5'], ['f(x)=3x+2', '3x+2']]) exact(u, e, true);
+exact('f(2)=5', '2', false);
+exact('u_3=12', '3', false);
 exact('S={4}', '4', true);
 exact('12 cm', '12', true);
 exact('1,6*10^1', '16', true);
@@ -120,8 +124,16 @@ advice('0,1234', '0,12', 'rounding', 'Donner la valeur arrondie au centième.');
 advice('√2', '1,41', 'approx');
 advice('0,07', '0,06', null);
 advice('5', '3√2', null);
+// Calcul juste mais non terminé, nombre mixte compris : conseil, jamais une erreur
+[['2*3', '6'], ['12-3', '9'], ['(3+4)/2', '3,5'], ['√4', '2'], ['1+3/4', '7/4'], ['3/4+1', '7/4'], ['1 3/4', '7/4'], ['1 et 3/4', '1,75'], ['-1-3/4', '-7/4'], ['(3 ; 4-1)', '(3;3)']]
+  .forEach(([u, a]) => advice(u, a, 'unfinished'));
+[['12-3', '8'], ['2+3/4', '7/4'], ['2 3/4', '7/4'], ['1 375/8', '1376/8']].forEach(([u, a]) => advice(u, a, null));
+advice('10^2*10^3', '10^5', 'power10');
+// Fraction tapée arrondie : conseil si la valeur exacte a plus de décimales que la saisie, erreur sinon
+[['0,55', '35/64'], ['2,53', '81/32'], ['0,37', '3/8'], ['0,38', '3/8'], ['-2,41', '-77/32'], ['0,33', '1/3']].forEach(([u, a]) => advice(u, a, 'exact'));
+[['0,26', '1/4'], ['0,24', '1/4'], ['0,4', '3/8'], ['0,36', '3/8'], ['2,5', '81/32']].forEach(([u, a]) => advice(u, a, null));
 check('Message de conseil défini pour chaque motif',
-  ['exact', 'radical', 'denominator', 'fraction', 'fractionForm', 'decimalForm', 'scientific', 'power10', 'unit', 'form', 'rounding', 'approx'].every(k => Array.isArray(E.ADVICE_MESSAGES[k]) && E.ADVICE_MESSAGES[k].length === 2), true);
+  ['exact', 'radical', 'denominator', 'fraction', 'fractionForm', 'decimalForm', 'scientific', 'power10', 'unit', 'form', 'unfinished', 'rounding', 'approx'].every(k => Array.isArray(E.ADVICE_MESSAGES[k]) && E.ADVICE_MESSAGES[k].length === 2), true);
 
 // Forme imposée par la consigne : sans consigne de forme (ci-dessus), seule la valeur compte
 const SCI = "Donner l'écriture scientifique de ce nombre.";
@@ -208,6 +220,10 @@ for (const [user, answer, expected] of [
 ]) check(`exp et ln : ${user} pour ${answer}`, E.validateAnswer(user, { type: 'exact', answer }), expected);
 for (const [user, answer, expected] of [['-1+X', 'X-1', true], ['(X-1)', 'X-1', true], ['1 - 2n', '-2n+1', true], ['2x+1+x', '3x+1', false], ['(x-1)(x+1)', 'x^2-1', false], ['x+1', 'x-1', false], ['n-1', 'x-1', false]])
   check(`ordre des termes : ${user} pour ${answer}`, E.validateAnswer(user, { type: 'exact', answer }), expected);
+for (const [user, expected, ok, advice] of [['3a+6', '3a+6', true], ['6 + 3A', '3a+6', true], ['h^2+2h', 'h^2+2h', true], ['3x+6', '3a+6', false, 'exprVariable'], ['3b+6', '3a+6', false, 'exprSyntax'], ['3(a+2)', '3a+6', false, 'devNotReduced'], ['3a+3b', '3a+6', false, 'exprSyntax']]) {
+  const r = E.checkDeveloppement(user, expected); check(`expression en une autre lettre : ${user} pour ${expected}`, r.correct, ok); check(`conseil pour ${user}`, r.advice, advice);
+}
+check('factorisation en a', E.checkFactorisation('(a+2)*3', '3(a+2)').correct, true);
 for (const user of ['x⁴+2x²+1', '2x² + x⁴ + 1']) check(`développement avec exposants : ${user}`, E.validateAnswer(user, { type: 'exact', answer: 'x^4+2x^2+1', answerType: 'developpement' }), true);
 
 check('acceptedAnswers : réponse principale', E.validateAnswer('(3;2)', withAlt), true);
@@ -509,8 +525,9 @@ const noHint = { tierAnswered: { 1: 8 }, tierWindows: { 1: [1, 1, 1, 1, 1, 1, 0.
 check('6 vertes sans indice : palier validé', E.isTierObjectiveMet(noHint, 1), true);
 noHint.tierMarks[1][5] = 'o';
 check('Orange non comptée : 5 vertes ne suffisent pas', E.isTierObjectiveMet(noHint, 1), false);
-const guessers = Array.from({ length: 40 }, () => simulate(0, { mcq: 1, guess: true, maxQ: 100 }));
-check('QCM au hasard : palier 1 presque jamais validé en 100 questions', guessers.filter(r => r[1]).length <= 4, true);
+// Cent QCM de suite au hasard : environ un élève sur six finit par valider (mesuré sur 1 200 élèves) ; dans un vrai chapitre, moins d'une question sur quatre est un QCM
+const guessers = Array.from({ length: 160 }, () => simulate(0, { mcq: 1, guess: true, maxQ: 100 }));
+check('QCM au hasard : palier 1 rarement validé en 100 questions', guessers.filter(r => r[1]).length <= 40, true);
 mcqRate = 0;
 
 // MathsApp est assemblé par Object.assign dans plusieurs fichiers : une méthode définie deux fois

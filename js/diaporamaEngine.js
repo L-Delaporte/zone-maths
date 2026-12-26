@@ -65,6 +65,7 @@ window.MathsDiaporama = {
           <span>${c.num} : ${c.shortTitle || c.title}</span>
         </label>
       `).join('');
+      this._restoreOptions(currentLevel, chapters.map(c => c.id));
     }
 
     // Afficher l'écran de configuration (à l'ouverture, le focus relève de la gestion commune des modales)
@@ -74,6 +75,40 @@ window.MathsDiaporama = {
   selectAllChapters(select = true) {
     const checkboxes = document.querySelectorAll('input[name="diapo-chap"]');
     checkboxes.forEach(cb => { cb.checked = !!select; });
+  },
+
+  // ------------------------------------------------------------------ dernier rituel lancé (réglages de l'appareil)
+  OPTIONS_KEY: 'etabli_rituel',
+
+  _lastOptions() {
+    try { return JSON.parse(localStorage.getItem(this.OPTIONS_KEY) || '{}') || {}; } catch (e) { return {}; }
+  },
+
+  _saveOptions(level, chapters) {
+    const value = id => { const el = document.getElementById(id); return el ? el.value : undefined; };
+    const last = this._lastOptions();
+    const options = { count: value('diapo-count-select'), time: value('diapo-time-select'), mode: value('diapo-mode-select'), chapters: Object.assign({}, last.chapters, { [level]: chapters }) };
+    try { localStorage.setItem(this.OPTIONS_KEY, JSON.stringify(options)); } catch (e) { /* stockage indisponible : les réglages ne sont pas retenus */ }
+  },
+
+  /** Nombre, durée et mode du dernier rituel ; ses chapitres se recochent d'un clic (openModal montre le bouton). */
+  _restoreOptions(level, chapterIds) {
+    const last = this._lastOptions();
+    [['diapo-count-select', last.count], ['diapo-time-select', last.time], ['diapo-mode-select', last.mode]].forEach(([id, value]) => {
+      const el = document.getElementById(id);
+      if (el && value !== undefined && [...el.options].some(o => o.value === value)) el.value = value;
+    });
+    const known = ((last.chapters || {})[level] || []).filter(id => chapterIds.includes(id));
+    const button = document.getElementById('diapo-last-selection');
+    if (button) {
+      button.hidden = known.length < 2;
+      button.textContent = `↺ Dernière sélection (${known.length})`;
+    }
+    this._lastSelection = known;
+  },
+
+  selectLast() {
+    document.querySelectorAll('input[name="diapo-chap"]').forEach(cb => { cb.checked = (this._lastSelection || []).includes(cb.value); });
   },
 
   closeModal() {
@@ -218,15 +253,15 @@ window.MathsDiaporama = {
   },
 
   /**
-   * Agrandi, un énoncé long doit encore tenir à l'écran : une télécommande ne fait pas défiler.
-   * --diapo-fit est le facteur de réduction lu par la feuille de style.
+   * Un énoncé long doit tenir à l'écran, boutons compris : une télécommande ne fait pas défiler.
+   * --diapo-fit est le facteur de réduction lu par la feuille de style. Sur téléphone, hors plein écran, l'énoncé défile.
    */
   fitStage() {
     const stage = document.querySelector('.diapo-main-stage');
     const modal = document.getElementById('diaporama-modal');
     if (!stage || !modal) return;
     stage.style.removeProperty('--diapo-fit');
-    if (!modal.classList.contains('diapo-fullscreen')) return;
+    if (!modal.classList.contains('diapo-fullscreen') && window.innerWidth <= 768) return;
     for (let fit = 0.9; fit >= 0.5 && stage.scrollHeight > stage.clientHeight; fit -= 0.1) {
       stage.style.setProperty('--diapo-fit', fit.toFixed(1));
     }
@@ -273,6 +308,7 @@ window.MathsDiaporama = {
     const modeSelect = document.getElementById('diapo-mode-select');
     const isDiff = modeSelect ? (modeSelect.value === 'differentiated') : false;
     this.state.isDifferentiated = isDiff;
+    this._saveOptions(currentLevel, chapters);
 
     // 2. Générer les questions à données aléatoires : automatismes sans calculatrice et énoncés courts
     //    (MathsGenerators.pickRitualQuestion), palier abaissé seulement si un chapitre n'offre rien de compatible
@@ -348,7 +384,7 @@ window.MathsDiaporama = {
                 <strong style="font-size:0.95rem; color:var(--text-main);">${q.socle.title || ''}</strong>
               </div>
               <div class="diapo-col-body" style="font-size:var(--diapo-col-font, 1.15rem); line-height:1.5;">
-                ${window.MathsRenderer.markdownToHtml(q.socle.statement)}
+                ${this.questionHtml(q.socle)}
               </div>
             </div>
             <div class="diapo-col-defi">
@@ -357,7 +393,7 @@ window.MathsDiaporama = {
                 <strong style="font-size:0.95rem; color:var(--text-main);">${q.defi.title || ''}</strong>
               </div>
               <div class="diapo-col-body" style="font-size:var(--diapo-col-font, 1.15rem); line-height:1.5;">
-                ${window.MathsRenderer.markdownToHtml(q.defi.statement)}
+                ${this.questionHtml(q.defi)}
               </div>
             </div>
           </div>
@@ -375,7 +411,7 @@ window.MathsDiaporama = {
       }
 
       if (bodyEl) {
-        bodyEl.innerHTML = window.MathsRenderer.markdownToHtml(q.statement);
+        bodyEl.innerHTML = this.questionHtml(q);
         window.MathsRenderer.renderElement(bodyEl);
       }
     }
@@ -488,6 +524,114 @@ window.MathsDiaporama = {
     }
   },
 
+  // ------------------------------------------------------------------ énoncé, choix et réponse d'une question
+  /**
+   * Énoncé pour l'ardoise : « Saisir » devient « Donner », sans touche ni exemple de frappe.
+   * La ligne reste : elle précise souvent l'unité ou la forme attendue ; elle ne disparaît que si elle ne dit plus rien.
+   */
+  statementOf(q) {
+    const statement = String((q && q.statement) || '');
+    const exact = /valeur exacte/i.test(statement.replace(/^[ \t]*\*.*$/gm, ''));
+    return statement.replace(/^[ \t]*\*(?!\*).*\bsaisir\b.*\*[ \t]*$/gim, line => {
+      const text = line.trim().slice(1, -1)
+        .replace(/\s*\((?:touche|on peut)[^()]*\)/gi, '')
+        .replace(/\s*\(par exemple (?:\([^()]*\)|[^()])*\)/gi, '')
+        .replace(/,? par exemple (?:\([^()]*\)|[^().])+/gi, '')
+        .replace(/\bSaisir\b/g, 'Donner').replace(/\bsaisir\b/g, 'donner').replace(/\s*[;,:]\s*donner(?=[.)]*$)/, '');
+      return /^\(?Donner\s*[.)]*$/.test(text) || (exact && /^Donner la valeur exacte\.?$/.test(text)) ? '' : `*${text}*`;
+    }).trim();
+  },
+
+  /** Choix d'un QCM : sans eux, « laquelle de ces écritures… » n'a pas de réponse. */
+  choicesOf(q) {
+    return q && q.type === 'mcq' && Array.isArray(q.options) ? q.options.map(String) : [];
+  },
+
+  /** Réponse attendue : lettre et contenu du bon choix, ou valeur. */
+  answerOf(q) {
+    const choices = this.choicesOf(q);
+    if (!choices.length) return { letter: '', value: (q && q.answer) || '' };
+    const i = q.correctIndex !== undefined ? q.correctIndex : 0;
+    return { letter: String.fromCharCode(65 + i), value: choices[i] };
+  },
+
+  choicesHtml(q, className) {
+    const choices = this.choicesOf(q);
+    return choices.length
+      ? `<ol class="${className}">${choices.map((c, i) => `<li><strong>${String.fromCharCode(65 + i)}.</strong> <span>${window.MathsRenderer.markdownToHtml(c)}</span></li>`).join('')}</ol>`
+      : '';
+  },
+
+  /** Question projetée : énoncé, puis choix ; à côté de la figure s'il y en a une, qui reste ainsi assez grande. */
+  questionHtml(q) {
+    const text = window.MathsRenderer.markdownToHtml(this.statementOf(q));
+    const choices = this.choicesHtml(q, 'diapo-choices');
+    return choices && text.includes('<svg') ? `<div class="diapo-with-figure"><div>${text}</div>${choices}</div>` : text + choices;
+  },
+
+  /** Énoncé de la feuille récapitulative : une seule ligne, sauf programme, liste ou tableau, qui gardent les leurs. */
+  compactStatement(q) {
+    const text = this.statementOf(q);
+    return /```|^\s*(?:[-*•]|\d+[.)])\s|^\s*\|/m.test(text) ? text : text.replace(/\r?\n+/g, ' ');
+  },
+
+  sheetQuestionHtml(q) {
+    return window.MathsRenderer.markdownToHtml(this.compactStatement(q)) + this.choicesHtml(q, 'diapo-mm-choices');
+  },
+
+  sheetAnswerHtml(q) {
+    const { letter, value } = this.answerOf(q);
+    return (letter ? `${letter}. ` : '') + this.formatAnswerForDisplay(value);
+  },
+
+  /** Formule écrite en caractères simples pour le presse-papier : \frac{3}{4} → 3/4, x^2 → x², \times → ×. */
+  plainTex(tex) {
+    const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', '-': '⁻', '+': '⁺', n: 'ⁿ' };
+    const SUB = { 0: '₀', 1: '₁', 2: '₂', 3: '₃', 4: '₄', 5: '₅', 6: '₆', 7: '₇', 8: '₈', 9: '₉', '+': '₊', '-': '₋', n: 'ₙ' };
+    const SIGNS = {
+      times: '×', cdot: '·', div: '÷', pm: '±', leqslant: '≤', leq: '≤', le: '≤', geqslant: '≥', geq: '≥', ge: '≥', neq: '≠', ne: '≠', approx: '≈', simeq: '≃', equiv: '≡',
+      infty: '∞', in: '∈', notin: '∉', subset: '⊂', cup: '∪', cap: '∩', emptyset: '∅', varnothing: '∅', forall: '∀', exists: '∃', to: '→', mapsto: '↦', rightarrow: '→', Rightarrow: '⇒', iff: '⇔', Leftrightarrow: '⇔', implies: '⇒',
+      perp: '⊥', parallel: '∥', angle: '∠', circ: '∘', degree: '°', partial: '∂', square: '□', nabla: '∇', otimes: '⊗', oplus: '⊕', ast: '*', star: '⋆', dots: '…', ldots: '…', cdots: '…', lvert: '|', rvert: '|', vert: '|', mid: '|', lVert: '‖', rVert: '‖', langle: '⟨', rangle: '⟩', setminus: '∖', ell: 'ℓ', prime: '′', int: '∫', sum: '∑', prod: '∏',
+      alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', Delta: 'Δ', varepsilon: 'ε', epsilon: 'ε', zeta: 'ζ', eta: 'η', theta: 'θ', kappa: 'κ', nu: 'ν', xi: 'ξ', chi: 'χ', psi: 'ψ', Gamma: 'Γ', Lambda: 'Λ', Theta: 'Θ', Psi: 'Ψ', lambda: 'λ', mu: 'μ', pi: 'π', rho: 'ρ', sigma: 'σ', Sigma: 'Σ', tau: 'τ', varphi: 'φ', phi: 'φ', Phi: 'Φ', omega: 'ω', Omega: 'Ω'
+    };
+    const script = (body, map, mark) => ([...body].every(c => map[c]) ? [...body].map(c => map[c]).join('') : mark + (body.length > 1 ? `(${body})` : body));
+    const group = (s, signed) => (/^[\w,.°√α-ωΔΣΦΩ¹²³⁰⁴-⁹ⁿ₀-₉ₙ]*$/.test(signed ? s.replace(/^-/, '') : s) ? s : `(${s})`);
+    let out = String(tex)
+      .replace(/\\begin\{(\w+)\*?\}(?:\{[^{}]*\})?([\s\S]*?)\\end\{\1\*?\}/g, (m, env, body) => `[${body.replace(/\\hline/g, '').split(/\\\\/).map(row => row.split('&').map(cell => cell.trim()).join(' | ')).filter(row => row.trim()).join(' // ')}]`)
+      .replace(/\{,\}/g, ',').replace(/\\(?:left|right|displaystyle|limits|big[lr]?|Big[lr]?)(?![a-zA-Z])/g, '').replace(/\\[,;:! ]|~/g, ' ').replace(/\\q?quad(?![a-zA-Z])/g, '  ')
+      .replace(/\^\s*(?:\{\s*\\circ\s*\}|\\circ(?![a-zA-Z]))/g, '°').replace(/\\mathbb\s*\{?([A-Z])\}?/g, (m, c) => ({ R: 'ℝ', N: 'ℕ', Z: 'ℤ', Q: 'ℚ', C: 'ℂ' })[c] || c)
+      .replace(/\\([a-zA-Z]+)/g, (m, name) => SIGNS[name] || m);
+    for (let i = 0; i < 6; i++) {
+      out = out
+        .replace(/\\(?:text\w*|math\w+|operatorname\*?|overrightarrow|vec|overline|bar|tilde|widetilde|widehat|hat|boxed)\s*\{([^{}]*)\}/g, '$1')
+        .replace(/\\sqrt\s*(?:\[([^\]]*)\])?\s*\{([^{}]*)\}/g, (m, n, a) => (n === '3' ? '∛' : '√') + group(a))
+        .replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, (m, a, b) => `${group(a, true)}/${group(b)}`)
+        .replace(/\\d?binom\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '($1 parmi $2)')
+        .replace(/\^\{([^{}]*)\}/g, (m, b) => script(b.trim(), SUP, '^')).replace(/_\{([^{}]*)\}/g, (m, b) => script(b.trim(), SUB, '_'));
+    }
+    return out.replace(/\^(\w)/g, (m, b) => script(b, SUP, '^')).replace(/_(\w)/g, (m, b) => script(b, SUB, '_'))
+      .replace(/\\([a-zA-Z]+)(?![a-zA-Z])/g, (m, name) => SIGNS[name] || name).replace(/\\([{}%$&#_|])/g, '$1');
+  },
+
+  /** Énoncé ou réponse pour le presse-papier : sans figure ni balise, formules en caractères simples. */
+  plainText(text) {
+    return String(text)
+      .replace(/<svg[\s\S]*?<\/svg>/gi, '[figure]')
+      .replace(/<\/?(?:div|span|p|br|strong|em|sub|sup|table|thead|tbody|tr|td|th|ul|ol|li|pre|code|figure|figcaption)\b[^>]*>/gi, ' ')
+      .replace(/\$\$([\s\S]+?)\$\$|\$([^$]+)\$|\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]/g, (m, a, b, c, d) => this.plainTex(a || b || c || d))
+      .replace(/```[a-z]*\n?/g, '').replace(/\*\*/g, '').replace(/(^|[\s(])\*([^*\s][^*\n]*)\*(?=$|[\s).,;:])/gm, '$1$2').replace(/`/g, '').replace(/[ \t]{2,}/g, m => (m.length > 3 ? m : ' ')).trim();
+  },
+
+  plainQuestion(q) {
+    const choices = this.choicesOf(q).map((c, i) => `${String.fromCharCode(65 + i)}. ${this.plainText(c)}`).join(' ; ');
+    return this.plainText(this.compactStatement(q)) + (choices ? ` (${choices})` : '');
+  },
+
+  plainAnswer(q) {
+    const { letter, value } = this.answerOf(q);
+    return (letter ? `${letter}. ` : '') + this.plainText(value);
+  },
+
   /**
    * Formate une réponse pour un affichage mathématique propre dans le corrigé
    */
@@ -495,7 +639,10 @@ window.MathsDiaporama = {
     if (ans === undefined || ans === null) return '';
     const str = String(ans).trim();
     const tex = this.plainAnswerToTex(str);
-    return window.MathsRenderer.markdownToHtml(this.isBareFormula(tex) ? `$${tex}$` : str);
+    if (!this.isBareFormula(tex)) return window.MathsRenderer.markdownToHtml(str);
+    // Virgule décimale sans espace ; crochets d'intervalle appariés, sinon le « - » de ]-6 ; 6[ se lit comme une soustraction
+    const shown = tex.replace(/(\d),(\d)/g, '$1{,}$2').replace(/^([[\]])([^[\]]+;[^[\]]+)([[\]])$/, '\\left$1$2\\right$3');
+    return window.MathsRenderer.markdownToHtml(`$${shown}$`);
   },
 
   /**
@@ -505,6 +652,7 @@ window.MathsDiaporama = {
   plainAnswerToTex(str) {
     return str
       .replace(/(\d)\.(\d)/g, '$1{,}$2')
+      .replace(/√(\d+)/g, '\\sqrt{$1}').replace(/√\(([^()]*)\)/g, '\\sqrt{$1}')
       .replace(/(^|[^\^_{])\*/g, '$1\\times ')
       .replace(/\^(-?\d+)/g, '^{$1}')
       .replace(/(^|[^\\a-zA-Z])pi(?![a-zA-Z])/g, '$1\\pi ')
@@ -518,6 +666,8 @@ window.MathsDiaporama = {
   isBareFormula(str) {
     // Nombre décimal seul : le mode math lui donne sa virgule et un vrai signe moins
     if (/^-?\d+\{,\}\d+$/.test(str)) return true;
+    // Négatif, couple, intervalle ou expression littérale (« -2 », « (5;1) », « ]-6;6[ », « 12x-15 ») : aucun mot de deux lettres
+    if (/^[-+\da-zA-Zπ∞²³{},;()[\] ]+$/.test(str) && /[-+;(]/.test(str) && /[\da-zπ∞]/.test(str) && !/[a-zA-Z]{2}|\d\s+[a-zA-Z]/.test(str)) return true;
     // Début par « = » : formule de tableur, à montrer telle quelle
     if (/^=|\$|`|\\\(|\\\[/.test(str) || !/\\[a-zA-Z]+|\^|_|\/|=|<|>/.test(str)) return false;
     // Une valeur suivie de son unité (« 2,5 mL/min ») reste du texte
@@ -534,29 +684,10 @@ window.MathsDiaporama = {
   copyQuestions() {
     const isSolutions = this.state.recapMode === 'solutions';
     const lines = this.state.questions.map((q, idx) => {
-      if (q.isDifferentiated) {
-        const s = q.socle;
-        const d = q.defi;
-        const sStmt = (s.statement || '').replace(/\$\$/g, '').replace(/\$/g, '').replace(/\r?\n+/g, ' ').trim();
-        const dStmt = (d.statement || '').replace(/\$\$/g, '').replace(/\$/g, '').replace(/\r?\n+/g, ' ').trim();
-        if (isSolutions) {
-          const sAns = String(s.options ? s.options[s.correctIndex !== undefined ? s.correctIndex : 0] : (s.answer || '')).replace(/\$\$/g, '').replace(/\$/g, '').trim();
-          const dAns = String(d.options ? d.options[d.correctIndex !== undefined ? d.correctIndex : 0] : (d.answer || '')).replace(/\$\$/g, '').replace(/\$/g, '').trim();
-          return `${idx + 1}) [Socle] ${sStmt} ➜ ${sAns}  |  [Défi] ${dStmt} ➜ ${dAns}`;
-        }
-        return `${idx + 1}) [Socle] ${sStmt}  |  [Défi] ${dStmt}`;
-      }
-      let cleanStmt = (q.statement || '')
-        .replace(/\$\$/g, '')
-        .replace(/\$/g, '')
-        .replace(/\r?\n+/g, ' ')
-        .trim();
-      if (isSolutions) {
-        const rawAns = q.options ? q.options[q.correctIndex !== undefined ? q.correctIndex : 0] : (q.answer || '');
-        const cleanAns = String(rawAns).replace(/\$\$/g, '').replace(/\$/g, '').trim();
-        return `${idx + 1}) ${cleanStmt}  ➜  ${cleanAns}`;
-      }
-      return `${idx + 1}) ${cleanStmt}`;
+      const line = one => this.plainQuestion(one) + (isSolutions ? ` ➜ ${this.plainAnswer(one)}` : '');
+      return q.isDifferentiated
+        ? `${idx + 1}) [Socle] ${line(q.socle)}  |  [Défi] ${line(q.defi)}`
+        : `${idx + 1}) ${line(q)}`;
     });
     const header = isSolutions ? "Corrigé du Rituel Flash" : "Énoncés du Rituel Flash";
     const textToCopy = `${header}\n\n${lines.join('\n')}\n\nL'Établi des Maths — Loïc Delaporte`;
@@ -603,17 +734,8 @@ window.MathsDiaporama = {
         const s = q.socle;
         const d = q.defi;
 
-        let sAnsHtml = '';
-        let dAnsHtml = '';
-        if (isSolutions) {
-          const sRaw = s.options ? s.options[s.correctIndex !== undefined ? s.correctIndex : 0] : (s.answer || '');
-          sAnsHtml = this.formatAnswerForDisplay(sRaw);
-          const dRaw = d.options ? d.options[d.correctIndex !== undefined ? d.correctIndex : 0] : (d.answer || '');
-          dAnsHtml = this.formatAnswerForDisplay(dRaw);
-        }
-
-        const sClean = (s.statement || '').replace(/\r?\n+/g, ' ');
-        const dClean = (d.statement || '').replace(/\r?\n+/g, ' ');
+        const sAnsHtml = isSolutions ? this.sheetAnswerHtml(s) : '';
+        const dAnsHtml = isSolutions ? this.sheetAnswerHtml(d) : '';
 
         return `
           <div class="diapo-recap-double">
@@ -622,7 +744,7 @@ window.MathsDiaporama = {
                 <span class="diapo-badge-socle">🟢 Socle ${idx + 1}</span>
                 <small style="color:var(--text-muted); font-weight:600;">${s.title || ''}</small>
               </div>
-              <div style="font-size:1.02rem;">${window.MathsRenderer.markdownToHtml(sClean)}</div>
+              <div class="diapo-recap-body">${this.sheetQuestionHtml(s)}</div>
               ${isSolutions ? `<div style="margin-top:0.5rem;"><span class="diapo-mm-ans-badge">➜ <strong>${sAnsHtml}</strong></span></div>` : ''}
             </div>
             <div class="diapo-col-defi" style="padding:0.85rem 1.1rem;">
@@ -630,7 +752,7 @@ window.MathsDiaporama = {
                 <span class="diapo-badge-defi">🟣 Défi ${idx + 1}</span>
                 <small style="color:var(--text-muted); font-weight:600;">${d.title || ''}</small>
               </div>
-              <div style="font-size:1.02rem;">${window.MathsRenderer.markdownToHtml(dClean)}</div>
+              <div class="diapo-recap-body">${this.sheetQuestionHtml(d)}</div>
               ${isSolutions ? `<div style="margin-top:0.5rem;"><span class="diapo-mm-ans-badge">➜ <strong>${dAnsHtml}</strong></span></div>` : ''}
             </div>
           </div>
@@ -646,20 +768,13 @@ window.MathsDiaporama = {
 
     // Rendu standard : une ligne compacte par question
     const itemsHtml = this.state.questions.map((q, idx) => {
-      const cleanStmt = (q.statement || '').replace(/\r?\n+/g, ' ');
-      const statementHtml = window.MathsRenderer.markdownToHtml(cleanStmt);
-
-      let ansHtml = '';
-      if (isSolutions) {
-        const rawAns = q.options ? q.options[q.correctIndex !== undefined ? q.correctIndex : 0] : (q.answer || '');
-        ansHtml = this.formatAnswerForDisplay(rawAns);
-      }
+      const ansHtml = isSolutions ? this.sheetAnswerHtml(q) : '';
 
       return `
-        <div class="diapo-mm-item">
+        <div class="diapo-mm-item${/^\s*<(?:div|svg|figure)\b/.test(this.compactStatement(q)) ? ' diapo-mm-item--figure' : ''}">
           <span class="diapo-mm-num">${idx + 1})</span>
           <div class="diapo-mm-content">
-            <span class="diapo-mm-statement">${statementHtml}</span>
+            ${this.sheetQuestionHtml(q)}
             ${isSolutions ? `
               <span class="diapo-mm-ans-badge">➜ <strong>${ansHtml}</strong></span>
               ${q.solution ? `

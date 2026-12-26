@@ -462,15 +462,25 @@
     },
 
     erreur_5G2() {
-      const OA = rnd(2, 9), AB = rnd(3, 12, [OA, 2 * OA]);
-      return {
-        type: 'relations', sujet: 'symétrie centrale', intro: `$A'$ et $B'$ sont les symétriques de $A$ et $B$ par rapport au point $O$. On sait que $OA = ${OA}$ cm et $AB = ${AB}$ cm. Voici le travail ${de(nom())}.`, fausse: 3, v: { "A'B'": AB, "OA'": OA, "AA'": 2 * OA, OA, AB },
-        lignes: [{ t: `La symétrie conserve les longueurs : $A'B' = ${AB}$ cm.`, c: `A'B' = ${AB}` }, { t: `$O$ est le milieu de $[AA']$ : $OA' = ${OA}$ cm.`, c: `OA' = ${OA}` }, { t: `Donc $AA' = ${OA}$ cm.`, c: `AA' = ${OA}` }],
-        pourquoi: '$AA\'$ est la longueur du segment entier, qui contient **deux** fois $OA$.',
-        correction: `$AA' = 2 \\times ${OA} = ${2 * OA}$ cm.`,
-        demande: 'Combien mesure $AA\'$, en centimètres ?', reponse: 2 * OA, cible: "AA'",
+      // Donnée : OA ou AA'. La ligne sur A'B' change de place : le rang de la ligne fausse n'est pas toujours le même
+      const OA = rnd(2, 9), AB = rnd(3, 12, [OA, 2 * OA]), D = 2 * OA, entier = Math.random() < 0.5, debut = Math.random() < 0.5;
+      const lignes = entier
+        ? [{ t: `$O$ est le milieu de $[AA']$ : $OA = ${D}$ cm.`, c: `OA = ${D}` }, { t: `$A$ et $A'$ sont à la même distance de $O$ : $OA' = ${D}$ cm.`, c: `OA' = ${D}` }]
+        : [{ t: `$O$ est le milieu de $[AA']$ : $OA' = ${OA}$ cm.`, c: `OA' = ${OA}` }, { t: `Donc $AA' = ${OA}$ cm.`, c: `AA' = ${OA}` }];
+      lignes.splice(debut ? 0 : entier ? 1 : 2, 0, { t: `La symétrie conserve les longueurs : $A'B' = ${AB}$ cm.`, c: `A'B' = ${AB}` });
+      return Object.assign({
+        type: 'relations', sujet: 'symétrie centrale', lignes, v: { "A'B'": AB, "OA'": OA, "AA'": D, OA, AB },
+        intro: `$A'$ et $B'$ sont les symétriques de $A$ et $B$ par rapport au point $O$. On sait que $${entier ? `AA' = ${D}` : `OA = ${OA}`}$ cm et $AB = ${AB}$ cm. Voici le travail ${de(nom())}.`,
         indice: 'Fais une figure : où est $O$ par rapport à $A$ et $A\'$ ?', indice2: 'Le milieu partage un segment en deux longueurs égales.'
-      };
+      }, entier ? {
+        fausse: debut ? 2 : 1, demande: 'Combien mesure $OA\'$, en centimètres ?', reponse: OA, cible: "OA'",
+        pourquoi: '$AA\'$ est la longueur du segment entier. Le point $O$ est au milieu : $OA$ est la **moitié** de $AA\'$.',
+        correction: `$OA = ${D} \\div 2 = ${OA}$ cm, donc $OA' = ${OA}$ cm.`
+      } : {
+        fausse: debut ? 3 : 2, demande: 'Combien mesure $AA\'$, en centimètres ?', reponse: D, cible: "AA'",
+        pourquoi: '$AA\'$ est la longueur du segment entier, qui contient **deux** fois $OA$.',
+        correction: `$AA' = 2 \\times ${OA} = ${D}$ cm.`
+      });
     },
 
     erreur_5G3() {
@@ -874,80 +884,140 @@
     },
 
     erreur_N2() {
-      const a = rnd(2, 9), k = rnd(1, 3), c = rnd(2, 5);
-      const T = k === 1 ? 'x' : `${k}x`;
-      const juste = [k * k, 2 * k * a + c, a * a], faux = [k * k, c, a * a];
+      // Trois travaux : carré mal développé (ligne 2), signe - mal distribué (ligne 3), un des deux produits du milieu oublié en réduisant (ligne 4)
+      const fausse = rnd(2, 4), moins = fausse === 3, a = rnd(2, 9), k = moins ? 1 : rnd(1, 3), c = moins ? rnd(2, 9, [2 * a]) : rnd(2, 5);
+      const T = k === 1 ? 'x' : `${k}x`, P = `(${T} + ${a})`, m = k * a, carre = G.formatPoly(k * k, 2 * m, a * a), quatre = `${G.formatPoly(k * k, m, 0)} + ${m}x + ${a * a} + ${c}x`;
+      const juste = G.formatPoly(moins ? [-1, c - 2 * a, -a * a] : [k * k, 2 * m + c, a * a]);
+      const lignes = {
+        2: [`${P}^2 + ${c}x`, `${G.formatPoly(k * k, 0, a * a)} + ${c}x`, G.formatPoly(k * k, c, a * a)],
+        3: [`${c}x - ${P}^2`, `${c}x - (${carre})`, `${c}x - x^2 + ${2 * a}x + ${a * a}`, G.formatPoly(-1, c + 2 * a, a * a)],
+        4: [`${P}^2 + ${c}x`, `${P}${P} + ${c}x`, quatre, G.formatPoly(k * k, m + c, a * a)]
+      }[fausse];
       return {
-        type: 'calcul', sujet: 'carré d\'une somme', intro: calculDe(), fausse: 2,
-        lignes: [`$(${T} + ${a})^2 + ${c}x$`, `$= ${G.formatPoly(k * k, 0, a * a)} + ${c}x$`, `$= ${G.formatPoly(faux)}$`],
-        pourquoi: `Il manque le double produit : $(${T} + ${a})^2 = (${T} + ${a})(${T} + ${a})$ contient deux fois $${T} \\times ${a}$.`,
-        correction: `$(${T} + ${a})^2 = ${G.formatPoly(k * k, 2 * k * a, a * a)}$, donc l'expression est égale à $${G.formatPoly(juste)}$.`,
-        demande: 'Quelle est l\'expression juste, développée et réduite ?', reponse: G.formatPoly(juste), plus: { answerType: 'developpement', placeholder: 'Par exemple x^2 + 5x + 4' },
-        indice: 'Teste les lignes avec $x = 1$.', indice2: 'Écris le carré comme un produit de deux parenthèses et compte les quatre produits.'
+        type: 'calcul', sujet: 'carré d\'une somme', intro: calculDe(), fausse,
+        lignes: lignes.map((l, i) => `$${i ? '= ' : ''}${l}$`),
+        pourquoi: {
+          2: `Il manque le double produit : $${P}^2 = ${P}${P}$ contient deux fois $${T} \\times ${a}$.`,
+          3: `Le signe $-$ change **tous** les signes de la parenthèse : $-(${carre}) = -x^2 - ${2 * a}x - ${a * a}$.`,
+          4: `Il y a deux termes $${m}x$, un pour chaque produit du milieu : $${m}x + ${m}x + ${c}x = ${2 * m + c}x$, et non $${m + c}x$.`
+        }[fausse],
+        correction: fausse === 2 ? `$${P}^2 = ${carre}$, donc l'expression est égale à $${juste}$.` : `$${moins ? `${c}x - x^2 - ${2 * a}x - ${a * a}` : quatre} = ${juste}$.`,
+        demande: 'Quelle est l\'expression juste, développée et réduite ?', reponse: juste, plus: { answerType: 'developpement', placeholder: 'Par exemple x^2 + 5x + 4' },
+        indice: 'Teste les lignes avec $x = 1$.',
+        indice2: { 2: 'Écris le carré comme un produit de deux parenthèses et compte les quatre produits.', 3: 'Que devient chaque signe quand on supprime une parenthèse précédée du signe $-$ ?', 4: 'Compte les termes en $x$ de chaque ligne.' }[fausse]
       };
     },
 
     erreur_N2bis() {
-      const a = rnd(1, 7), b = rnd(3, 9), c = rnd(1, 9, [b, b - a]);
-      const k = b - c;
+      // Trois travaux : le facteur commun, écrit tout seul, ne laisse rien (ligne 2) ; signe - mal distribué (ligne 3) ; 2x - x = 2 (ligne 4)
+      const fausse = rnd(2, 4), a = rnd(1, 7), b = fausse === 2 ? 2 * rnd(2, 4) : rnd(3, 9), c = rnd(1, 9, fausse === 4 ? [a - b] : [a, b, b - a]);
+      const F = `(x + ${a})`, D = `(2x + ${b})`, k = [b - 1, b - c, b + c][fausse - 2], juste = `${F}(${fausse === 2 ? 2 : ''}x ${pm(k)})`;
       return {
-        type: 'calcul', sujet: 'factoriser avec un signe moins', intro: `Voici la factorisation ${de(nom())}.`, fausse: 3,
-        lignes: [`$(x + ${a})(2x + ${b}) - (x + ${a})(x + ${c})$`, `$= (x + ${a})\\big[(2x + ${b}) - (x + ${c})\\big]$`, `$= (x + ${a})(2x + ${b} - x + ${c})$`, `$= (x + ${a})(x + ${b + c})$`],
-        pourquoi: `Le signe $-$ change **tous** les signes de la parenthèse : $-(x + ${c}) = -x - ${c}$.`,
-        correction: `$(x + ${a})(2x + ${b} - x - ${c}) = (x + ${a})(x ${pm(k)})$.`,
-        demande: 'Quelle est la forme factorisée juste ?', reponse: `(x+${a})(x${k < 0 ? '-' : '+'}${Math.abs(k)})`, plus: { answerType: 'factorisation', placeholder: 'Par exemple (x + 2)(x - 5)' },
-        indice: 'Teste les lignes avec $x = 0$.', indice2: 'Soustraire une somme, c\'est soustraire chacun de ses termes.'
+        type: 'calcul', sujet: 'factoriser avec un signe moins', intro: `Voici la factorisation ${de(nom())}.`, fausse,
+        lignes: {
+          2: [`$${F}${D} - ${F}$`, `$= ${F}\\big[${D} - 0\\big]$`, `$= ${F}${D}$`],
+          3: [`$${F}${D} - ${F}(x + ${c})$`, `$= ${F}\\big[${D} - (x + ${c})\\big]$`, `$= ${F}(2x + ${b} - x + ${c})$`, `$= ${F}(x + ${b + c})$`],
+          4: [`$${F}${D} - ${F}(x - ${c})$`, `$= ${F}\\big[${D} - (x - ${c})\\big]$`, `$= ${F}(2x + ${b} - x + ${c})$`, `$= ${F} \\times ${2 + b + c}$`]
+        }[fausse],
+        pourquoi: {
+          2: `Le second terme est $${F} \\times 1$. Quand on met $${F}$ devant le crochet, il reste $1$, et non $0$.`,
+          3: `Le signe $-$ change **tous** les signes de la parenthèse : $-(x + ${c}) = -x - ${c}$.`,
+          4: '$2x - x$ n\'est pas égal à $2$ : quand on enlève un $x$ à deux $x$, il reste un $x$.'
+        }[fausse],
+        correction: `$${{ 2: `${F}\\big[${D} - 1\\big]`, 3: `${F}(2x + ${b} - x - ${c})`, 4: `${F}(2x + ${b} - x + ${c})` }[fausse]} = ${juste}$.`,
+        demande: 'Quelle est la forme factorisée juste ?', reponse: juste.replace(/ /g, ''), plus: { answerType: 'factorisation', placeholder: 'Par exemple (x + 2)(x - 5)' },
+        indice: 'Teste les lignes avec $x = 0$.', indice2: 'Contrôle trois points : ce qui reste de chaque terme dans le crochet, les signes, puis la réduction.'
       };
     },
 
     erreur_N3() {
-      const a = rnd(2, 5), b = rnd(2, 4, a === 2 ? [2] : []), m = pick([12, 15, 24, 35, 48, 56]);
+      const dix = (n) => `10^{${n}}`, cas = rnd(1, 4);
       if (Math.random() < 0.5) {
+        // Lignes 1 et 2 : exposants ajoutés au lieu d'être multipliés ; lignes 3 et 4 : exposants multipliés dans un produit, ou signe - oublié
+        const a = rnd(2, 5), b = rnd(2, 4, a === 2 ? [2] : []), p = a * b, moins = cas > 2 && Math.random() < 0.5, c = moins ? -rnd(2, 3) : rnd(2, 4), E = `(${dix(a)})^{${b}}`, P = `\\times ${dix(c)}$`;
+        const debut = `$A = ${E} ${P}`, faux = `$A = ${dix(a + b)} ${P}`, juste = `$A = ${dix(p)} ${P}`, fin = `$A = ${dix(cas < 3 ? a + b + c : moins ? p - c : p * c)}$`;
         return {
-          type: 'relations', sujet: 'puissance de puissance', intro: `${nom()} écrit $A = (10^{${a}})^{${b}} \\times 10^{2}$ sous la forme d'une puissance de $10$.`, fausse: 2, v: { A: 10 ** (a * b + 2) },
-          lignes: [`$A = (10^{${a}})^{${b}} \\times 10^{2}$`, `$A = 10^{${a + b}} \\times 10^{2}$`, `$A = 10^{${a + b + 2}}$`],
-          pourquoi: `$(10^{${a}})^{${b}}$ est un produit de $${b}$ facteurs égaux à $10^{${a}}$ : les exposants se **multiplient**.`,
-          correction: `$A = 10^{${a * b}} \\times 10^{2} = 10^{${a * b + 2}}$.`,
-          demande: 'On écrit $A = 10^n$. Combien vaut $n$ ?', reponse: a * b + 2, cible: `${a}*${b}+2`,
-          indice: 'Écris la puissance de puissance comme un produit.', indice2: 'Combien de fois écrit-on le facteur $10$ en tout ?'
+          type: 'relations', sujet: 'puissance de puissance', intro: `${nom()} écrit ${debut} sous la forme d'une puissance de $10$.`, fausse: cas, v: { A: 10 ** (p + c) },
+          lignes: { 1: [`$${E} = ${dix(a + b)}$`, faux, fin], 2: [debut, faux, fin], 3: [`$${E} = ${dix(p)}$`, juste, fin], 4: [debut, `$A = ${Array(b).fill(dix(a)).join(' \\times ')} ${P}`, juste, fin] }[cas],
+          pourquoi: cas < 3 ? `$${E}$ est un produit de $${b}$ facteurs égaux à $${dix(a)}$ : il contient $${b} \\times ${a} = ${p}$ facteurs $10$, et non $${a + b}$.`
+            : moins ? `$${dix(c)}$ est l'inverse de $${dix(-c)}$ : multiplier par $${dix(c)}$, c'est diviser par $${dix(-c)}$. Il reste donc moins de facteurs $10$.`
+              : `$${dix(p)}$ contient $${p}$ facteurs $10$ et $${dix(c)}$ en contient $${c}$ : cela fait $${p} + ${c} = ${p + c}$ facteurs $10$, et non $${p * c}$.`,
+          correction: `$A = ${dix(p)} \\times ${dix(c)} = ${dix(p + c)}$.`,
+          demande: 'On écrit $A = 10^n$. Combien vaut $n$ ?', reponse: p + c, cible: `${a}*${b}+(${c})`,
+          indice: 'À chaque ligne, compte les facteurs $10$.', indice2: `Combien de facteurs $10$ y a-t-il dans $${E}$ ? Que fait-on quand on multiplie ensuite par $${dix(c)}$ ?`
         };
       }
-      const e = rnd(3, 7);
+      // Ligne 1 : 0,35 pris pour 3,5 × 10 ; ligne 2 : exposant diminué au lieu d'augmenter, ou signe - oublié dans un quotient ; ligne 3 : exposant diminué, après un produit
+      const [x, y] = pick([[3, 4], [3, 5], [4, 6], [5, 7], [6, 8], [7, 8]]), p = rnd(2, 4), q = rnd(2, 3), e = p + q, m = x * y, g = cas > 3 ? rnd(2, 4) : dec(m / 10), n = cas > 3 ? e + 3 : cas < 2 ? e - 1 : e + 1;
+      const fin = `$A = ${g} \\times ${dix(cas > 3 ? p + 3 - q : cas < 2 ? e + 1 : e - 1)}$`, dizaine = `On a divisé $${m}$ par $10$ : pour garder le même nombre, l'exposant doit **augmenter** de $1$.`;
+      const [A, valeur, lignes, pourquoi, suite, indice2] = {
+        1: [`0{,}${m} \\times ${dix(e)}`, m / 100 * 10 ** e, [`$0{,}${m} = ${g} \\times 10$`, fin], `$${g} \\times 10 = ${m}$, et non $0{,}${m}$. Le nombre $${g}$ est dix fois plus grand que $0{,}${m}$ : pour compenser, il faut diviser par $10$.`, `10^{-1} \\times ${dix(e)}`, `Par quel nombre faut-il multiplier $${g}$ pour obtenir $0{,}${m}$ ?`],
+        2: [`${m} \\times ${dix(e)}`, m * 10 ** e, [`$${m} = ${g} \\times 10$`, fin], dizaine, `10 \\times ${dix(e)}`, '$10 \\times 10^{n} = 10^{n+1}$.'],
+        3: [`(${x} \\times ${dix(p)}) \\times (${y} \\times ${dix(q)})`, m * 10 ** e, [`$A = ${x} \\times ${y} \\times ${dix(p)} \\times ${dix(q)}$`, `$A = ${m} \\times ${dix(e)}$`, fin], dizaine, `10 \\times ${dix(e)}`, '$10 \\times 10^{n} = 10^{n+1}$.'],
+        4: [`\\dfrac{${2 * g} \\times ${dix(p + 3)}}{2 \\times ${dix(-q)}}`, g * 10 ** n, [`$\\dfrac{${2 * g}}{2} = ${g}$`, `$\\dfrac{${dix(p + 3)}}{${dix(-q)}} = ${dix(p + 3 - q)}$`, fin], `Diviser par $${dix(-q)}$, c'est multiplier par son inverse, $${dix(q)}$ : le quotient contient plus de facteurs $10$, et non moins.`, `${dix(p + 3)} \\times ${dix(q)}`, `Quel est l'inverse de $${dix(-q)}$ ?`]
+      }[cas];
       return {
-        type: 'relations', sujet: 'écriture scientifique', intro: `${nom()} cherche l'écriture scientifique de $A = ${m} \\times 10^{${e}}$.`, fausse: 2, v: { A: m * 10 ** e },
-        lignes: [`$${m} = ${dec(m / 10)} \\times 10$`, `$A = ${dec(m / 10)} \\times 10^{${e - 1}}$`],
-        pourquoi: `On a divisé $${m}$ par $10$ : pour garder le même nombre, l'exposant doit **augmenter** de $1$.`,
-        correction: `$A = ${dec(m / 10)} \\times 10 \\times 10^{${e}} = ${dec(m / 10)} \\times 10^{${e + 1}}$.`,
-        demande: `L'écriture scientifique est $A = ${dec(m / 10)} \\times 10^n$. Combien vaut $n$ ?`, reponse: e + 1, cible: `${e}+1`,
-        indice: 'Compare les deux écritures en revenant à l\'écriture décimale.', indice2: '$10 \\times 10^{n} = 10^{n+1}$.'
+        type: 'relations', sujet: 'écriture scientifique', intro: `${nom()} cherche l'écriture scientifique de $A = ${A}$.`, fausse: cas > 3 ? 2 : cas, v: { A: valeur }, lignes, pourquoi,
+        correction: `$A = ${g} \\times ${suite} = ${g} \\times ${dix(n)}$.`,
+        demande: `L'écriture scientifique est $A = ${g} \\times 10^n$. Combien vaut $n$ ?`, reponse: n, cible: cas > 3 ? `${p + 3}+${q}` : `${e}${cas < 2 ? '-' : '+'}1`,
+        indice: 'Compare les deux membres de chaque égalité en revenant à l\'écriture décimale.', indice2
       };
     },
 
     erreur_N4() {
       const x = rnd(2, 9), k = rnd(2, 6), b = rnd(2, 9), d = b - k * x;
       if (Math.random() < 0.5) {
+        // la dernière étape est à la ligne 3, ou à la ligne 4 s'il y a aussi des x à droite
+        const c = rnd(2, 5), long = Math.random() < 0.5, eq = long ? `$${c}x + ${b} = ${G.formatPoly(c + k, d)}$` : `$-${k}x + ${b} = ${d}$`;
         return {
-          type: 'relations', sujet: 'dernière étape d\'une équation', intro: `${nom()} résout l'équation $-${k}x + ${b} = ${d}$.`, fausse: 3, v: { x },
-          lignes: [`$-${k}x + ${b} = ${d}$`, `$-${k}x = ${d - b}$`, `$x = ${d - b} + ${k}$`, `$x = ${d - b + k}$`],
+          type: 'relations', sujet: 'dernière étape d\'une équation', intro: `${nom()} résout l'équation ${eq}.`, fausse: long ? 4 : 3, v: { x },
+          lignes: [...(long ? [eq] : []), `$-${k}x + ${b} = ${d}$`, `$-${k}x = ${d - b}$`, `$x = ${d - b} + ${k}$`, `$x = ${d - b + k}$`],
           pourquoi: `$-${k}x$ est un **produit** : on divise les deux membres par $-${k}$.`,
           correction: `$x = ${fr(d - b, -k)} = ${x}$.`,
           demande: 'Quelle est la solution de l\'équation ?', reponse: x, cible: 'x',
           indice: 'Quelle opération relie $-' + k + '$ et $x$ ?', indice2: 'Vérifie la solution trouvée dans l\'équation de départ.'
         };
       }
-      const c = rnd(2, 5), n = -x, s = k * n + b, dd = s + c * n;
-      if (s === 0) return this.erreur_N4(); // (k + c)x + b' ...
+      // K(x + m) = cx + s, de solution n : la parenthèse mal développée (ligne 2), ou un terme changé de membre sans changer de signe (ligne 3)
+      const c = rnd(2, 5), m = rnd(2, 4), n = -x, K = k + c, B = K * m, s = k * n + B, kx = G.formatPoly(k, 0), dev = Math.random() < 0.5, p = dev ? m : B;
+      if (s === 0) return this.erreur_N4();
+      const eq = `$${K}(x + ${m}) = ${c}x ${pm(s)}$`;
       return {
-        type: 'relations', sujet: 'équation avec parenthèses', intro: `${nom()} résout l'équation $${k + c}x + ${b} = ${c}x ${pm(dd - c * n)}$.`, fausse: 2, v: { x: n },
-        lignes: [`$${k + c}x + ${b} = ${c}x ${pm(dd - c * n)}$`, `$${G.formatPoly(k, 0)} = ${dd - c * n} + ${b}$`, `$${G.formatPoly(k, 0)} = ${dd - c * n + b}$`],
-        pourquoi: `Pour faire disparaître $+${b}$ à gauche, on **soustrait** $${b}$ aux deux membres.`,
-        correction: `$${G.formatPoly(k, 0)} = ${dd - c * n} - ${b} = ${dd - c * n - b}$, donc $x = ${n}$.`,
+        type: 'relations', sujet: 'équation avec parenthèses', intro: `${nom()} résout l'équation ${eq}.`, fausse: dev ? 2 : 3, v: { x: n },
+        lignes: [eq, `$${K}x + ${p} = ${c}x ${pm(s)}$`, `$${kx} = ${s} ${dev ? '-' : '+'} ${p}$`, `$${kx} = ${dev ? s - p : s + p}$`],
+        pourquoi: dev ? `Le nombre $${K}$ multiplie **chaque** terme de la parenthèse : $${K}(x + ${m}) = ${K}x + ${B}$.` : `Pour faire disparaître $+${B}$ à gauche, on **soustrait** $${B}$ aux deux membres.`,
+        correction: `$${K}x + ${B} = ${c}x ${pm(s)}$, donc $${kx} = ${s} - ${B} = ${s - B}$ et $x = ${n}$.`,
         demande: 'Quelle est la solution de l\'équation ?', reponse: n, cible: 'x',
-        indice: 'Que fait-on aux deux membres à chaque ligne ?', indice2: 'Un terme ajouté se supprime par une soustraction.'
+        indice: 'Compare chaque ligne avec la précédente : un développement, puis une opération faite aux deux membres.', indice2: dev ? `Que donne $${K}(x + ${m})$ quand on développe ?` : 'Un terme ajouté se supprime par une soustraction.'
       };
     },
 
     erreur_N5() {
+      // La ligne fausse est la 1re (quotient faux), la 2e (nombre composé pris pour un nombre premier) ou la 3e (exposants multipliés)
+      const cas = rnd(1, 3), produit = (n) => { const l = []; for (let d = 2; n > 1; d++) { let j = 0; while (n % d === 0) { n /= d; j++; } if (j) l.push(j > 1 ? `${d}^${j}` : `${d}`); } return l.join(' \\times '); };
+      if (cas === 1) {
+        // Retenue oubliée dans la division par 2 : 114 = 2 × 57, et non 2 × 52
+        const n = pick([78, 98, 110, 114, 130, 138, 154, 170, 174, 190, 230, 290]), h = n / 2, f = h - 5;
+        return {
+          type: 'relations', sujet: 'décomposition en facteurs premiers', intro: `${nom()} décompose $${n}$ en produit de facteurs premiers.`, fausse: 1,
+          lignes: [`$${n} = 2 \\times ${f}$`, `$${f} = ${produit(f)}$`, `La décomposition est $${n} = ${produit(2 * f)}$.`],
+          pourquoi: `$2 \\times ${f} = ${2 * f}$, et non $${n}$ : une retenue a été oubliée dans la division par $2$.`,
+          correction: `$${n} = 2 \\times ${h} = ${produit(n)}$.`,
+          demande: `Quel est le plus grand facteur premier de $${n}$ ?`, reponse: parseInt(produit(n).split(' ').pop(), 10), cible: `grandPremier(${n})`,
+          indice: 'Vérifie chaque égalité : effectue le produit de droite.', indice2: `Combien font $2 \\times ${f}$ ?`
+        };
+      }
+      if (cas === 3) {
+        const [a, b, r] = pick([[2, 3, 3], [2, 3, 5], [2, 3, 7], [2, 3, 11], [3, 3, 3], [3, 3, 5], [2, 4, 3], [2, 4, 5]]), n = 2 ** (a + b) * r;
+        return {
+          type: 'relations', sujet: 'décomposition en facteurs premiers', intro: `${nom()} décompose $${n}$ en produit de facteurs premiers.`, fausse: 3,
+          lignes: [`$${n} = ${2 ** a} \\times ${2 ** b * r}$`, `$${n} = 2^${a} \\times 2^${b} \\times ${r}$`, `La décomposition est $${n} = 2^${a * b} \\times ${r}$.`],
+          pourquoi: `$2^${a} \\times 2^${b}$ contient $${a}$ facteurs $2$, puis encore $${b}$ : cela fait $${a + b}$ facteurs $2$, et non $${a * b}$.`,
+          correction: `$${n} = 2^${a + b} \\times ${r}$.`,
+          demande: `Quel est l'exposant du facteur premier $2$ dans la décomposition de $${n}$ ?`, reponse: a + b, cible: `${a} + ${b}`,
+          indice: 'Compte les facteurs $2$ un par un à chaque ligne.', indice2: `Combien de facteurs $2$ y a-t-il dans $2^${a}$ ? Et dans $2^${b}$ ?`
+        };
+      }
       const [m, p, q] = pick([[21, 3, 7], [51, 3, 17], [57, 3, 19], [39, 3, 13], [91, 7, 13], [49, 7, 7], [33, 3, 11], [87, 3, 29]]);
       const k = pick([2, 4, 8]), e = Math.log2(k), N = k * m;
       return {
@@ -961,52 +1031,65 @@
     },
 
     erreur_G0() {
-      const [a, b, c] = pick([[6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [7, 24, 25]]);
+      // Trois erreurs possibles : la ligne fausse est la 2e (carrés ajoutés), la 3e (carré de la différence) ou la 4e (moitié au lieu de la racine carrée)
+      const [a, b, c] = pick([[6, 8, 10], [8, 6, 10], [5, 12, 13], [12, 5, 13], [9, 12, 15], [12, 9, 15], [8, 15, 17], [15, 8, 17], [7, 24, 25]]), fausse = rnd(2, 4), k = fausse - 2;
+      const carre = [c * c + a * a, `${c - a}^2`, b * b][k], fin = [Math.round(Math.sqrt(c * c + a * a) * 10) / 10, c - a, b * b / 2][k];
       return {
-        type: 'relations', sujet: 'différence de carrés', intro: `Le triangle $ABC$ est rectangle en $A$, avec $BC = ${c}$ cm et $AB = ${a}$ cm. ${nom()} calcule $AC$.`, fausse: 3, v: { BC: c, AB: a, AC: b },
-        lignes: ['$BC^2 = AB^2 + AC^2$', `$AC^2 = ${c}^2 - ${a}^2$`, `$AC^2 = ${c - a}^2$`, `$AC = ${c - a}$`],
-        pourquoi: `On calcule chaque carré avant de soustraire : $${c}^2 - ${a}^2$ n'est pas $(${c} - ${a})^2$.`,
+        type: 'relations', sujet: 'différence de carrés', intro: `Le triangle $ABC$ est rectangle en $A$, avec $BC = ${c}$ cm et $AB = ${a}$ cm. ${nom()} calcule $AC$.`, fausse, v: { BC: c, AB: a, AC: b },
+        lignes: ['$BC^2 = AB^2 + AC^2$', `$AC^2 = ${c}^2 ${k ? '-' : '+'} ${a}^2$`, `$AC^2 = ${carre}$`, `$AC ${k ? '=' : '\\approx'} ${String(fin).replace('.', '{,}')}$`],
+        pourquoi: [`L'hypoténuse est $[BC]$ : le carré de $AC$ s'obtient par une soustraction, $AC^2 = BC^2 - AB^2$. Un côté de l'angle droit est d'ailleurs toujours plus court que l'hypoténuse.`, `On calcule chaque carré avant de soustraire : $${c}^2 - ${a}^2$ n'est pas $(${c} - ${a})^2$.`, `$AC$ est le nombre positif dont le carré est $${b * b}$, et non la moitié de $${b * b}$.`][k],
         correction: `$AC^2 = ${c * c} - ${a * a} = ${b * b}$, donc $AC = ${b}$ cm.`,
         demande: 'Combien mesure $AC$, en centimètres ?', reponse: b, cible: 'AC',
-        indice: 'Remplace chaque carré par sa valeur.', indice2: 'Les puissances sont prioritaires sur la soustraction.'
+        indice: 'Refais le calcul à partir de la ligne 1, en remplaçant chaque carré par sa valeur.', indice2: ['Compare le résultat de la copie avec $BC$ : quel côté doit être le plus long ?', 'Les puissances sont prioritaires sur la soustraction.', 'Contrôle la fin : quel nombre, multiplié par lui-même, donne $AC^2$ ?'][k]
       };
     },
 
     erreur_G1() {
-      const AM = rnd(2, 5), MB = rnd(2, 6, [AM]), k = rnd(1, 3), AB = AM + MB, BC = AB * k, MN = AM * k;
+      // Trois erreurs possibles : la ligne fausse est la 1re (côté mal choisi), la 2e (longueur mal lue) ou la 3e (calcul)
+      const AM = rnd(2, 5), MB = rnd(2, 6, [AM]), k = rnd(2, 3), AB = AM + MB, BC = AB * k, MN = AM * k, fausse = rnd(1, 3), D = fausse === 3 ? AB : MB;
       return {
-        type: 'relations', sujet: 'théorème de Thalès', intro: `$M$ est sur $[AB]$, $N$ est sur $[AC]$ et $(MN)$ est parallèle à $(BC)$. On sait que $AM = ${AM}$ cm, $MB = ${MB}$ cm et $BC = ${BC}$ cm. ${nom()} calcule $MN$.`, fausse: 2, v: { AM, MB, AB, BC, MN },
-        lignes: ['$\\dfrac{AM}{AB} = \\dfrac{MN}{BC}$', `$${fr(AM, MB)} = ${fr('MN', BC)}$`, `$MN = ${G.formatFraction(AM * BC, MB)}$`],
-        pourquoi: `Le rapport utilise le côté entier : $AB = ${AM} + ${MB} = ${AB}$ cm, et non $MB$.`,
+        type: 'relations', sujet: 'théorème de Thalès', intro: `$M$ est sur $[AB]$, $N$ est sur $[AC]$ et $(MN)$ est parallèle à $(BC)$. On sait que $AM = ${AM}$ cm, $MB = ${MB}$ cm et $BC = ${BC}$ cm. ${nom()} calcule $MN$.`, fausse, v: { AM, MB, AB, BC, MN },
+        lignes: [`$${fr('AM', fausse === 1 ? 'MB' : 'AB')} = ${fr('MN', 'BC')}$`, `$${fr(AM, D)} = ${fr('MN', BC)}$`, `$MN = ${fausse === 3 ? G.formatFraction(AB * BC, AM) : G.formatFraction(AM * BC, MB)}$`],
+        pourquoi: ['', `$[MB]$ n'est pas un côté du triangle $ABC$. Le côté qui correspond à $[AM]$ est $[AB]$, et $AB = ${AM} + ${MB} = ${AB}$ cm.`, `Le rapport utilise le côté entier : $AB = ${AM} + ${MB} = ${AB}$ cm, et non $MB$.`, `Le produit en croix donne $MN \\times ${AB} = ${AM} \\times ${BC}$. Il faut donc diviser par $${AB}$, et non par $${AM}$.`][fausse],
         correction: `$${fr(AM, AB)} = ${fr('MN', BC)}$, donc $MN = ${fr(`${AM} \\times ${BC}`, AB)} = ${MN}$ cm.`,
         demande: 'Combien mesure $MN$, en centimètres ?', reponse: MN, cible: 'MN',
-        indice: 'Vérifie que chaque lettre a été remplacée par la bonne longueur.', indice2: 'Les longueurs du triangle $ABC$ partent du sommet commun $A$.'
+        indice: 'Contrôle les côtés choisis, puis les longueurs, puis le calcul.', indice2: fausse === 3 ? 'Le triangle $AMN$ est à l\'intérieur du triangle $ABC$ : $MN$ est plus petit que $BC$.' : 'Les longueurs du triangle $ABC$ partent du sommet commun $A$.'
       };
     },
 
     erreur_G2() {
-      const B = rnd(25, 65, [45]), BC = rnd(6, 15), r1 = (x) => Math.round(x * 10) / 10;
+      // Trois travaux : mauvais quotient à la 1re ligne ou à la 2e, ou bon quotient mais mauvais angle à la 3e. On cherche AC ou AB
+      const B = rnd(25, 65, [45]), C = 90 - B, BC = rnd(6, 15), fausse = rnd(1, 3), opp = Math.random() < 0.5, r1 = (x) => Math.round(x * 10) / 10;
       const AB = BC * Math.cos(B * Math.PI / 180), AC = BC * Math.sin(B * Math.PI / 180);
-      const v = { AB, AC, BC, ABC: B };
+      const X = opp ? 'AC' : 'AB', [juste, copie] = opp ? [AC, AB] : [AB, AC], [bon, faux] = opp ? ['sin', 'cos'] : ['cos', 'sin'], cote = opp ? 'opposé' : 'adjacent';
+      const quotient = `$\\${faux}(\\widehat{ABC}) = \\dfrac{${X}}{BC}$`, calcul = `$${X} = ${BC} \\times \\${faux}(${B}^\\circ) \\approx ${dec(r1(copie))}$`;
       return {
-        type: 'relations', sujet: 'choisir cosinus ou sinus', intro: `Le triangle $ABC$ est rectangle en $A$, avec $BC = ${BC}$ cm et $\\widehat{ABC} = ${B}^\\circ$. ${nom()} calcule $AC$, arrondi au dixième.`, fausse: 1, v,
-        lignes: [`$\\cos(\\widehat{ABC}) = \\dfrac{AC}{BC}$`, `$\\cos(${B}^\\circ) = ${fr('AC', BC)}$`, `$AC = ${BC} \\times \\cos(${B}^\\circ) \\approx ${dec(r1(AB))}$`],
-        pourquoi: '$[AC]$ est le côté **opposé** à l\'angle $\\widehat{ABC}$ : le rapport « opposé sur hypoténuse » est le sinus.',
-        correction: `$\\sin(${B}^\\circ) = ${fr('AC', BC)}$, donc $AC = ${BC} \\times \\sin(${B}^\\circ) \\approx ${dec(r1(AC))}$ cm.`,
-        demande: 'Combien mesure $AC$, en centimètres ?\n\n*Arrondir au dixième.*', reponse: txt(r1(AC)), cible: 'AC', arrondi: 0.05,
-        indice: 'Sur une figure, repère l\'hypoténuse, le côté adjacent et le côté opposé à l\'angle donné.', indice2: 'Le cosinus utilise le côté adjacent, le sinus utilise le côté opposé.'
+        type: 'relations', sujet: 'choisir cosinus ou sinus', intro: `Le triangle $ABC$ est rectangle en $A$, avec $BC = ${BC}$ cm et $\\widehat{ABC} = ${B}^\\circ$. ${nom()} calcule $${X}$, arrondi au dixième.`, fausse, v: { AB, AC, BC, ABC: B, ACB: C },
+        lignes: fausse === 1 ? [quotient, `$\\${faux}(${B}^\\circ) = ${fr(X, BC)}$`, calcul]
+          : fausse === 2 ? [{ t: 'Le côté $[BC]$ est en face de l\'angle droit : c\'est l\'hypoténuse.', c: null }, quotient, calcul]
+            : [`$\\widehat{ACB} = 90 - ${B} = ${C}^\\circ$`, `$\\${faux}(\\widehat{ACB}) = \\dfrac{${X}}{BC}$`, calcul],
+        pourquoi: fausse === 3 ? `La ligne 2 utilise l'angle $\\widehat{ACB}$, qui mesure $${C}^\\circ$. La ligne 3 prend $${B}^\\circ$, la mesure de l'autre angle aigu.`
+          : `$[${X}]$ est le côté **${cote}** à l'angle $\\widehat{ABC}$ : le rapport « ${cote} sur hypoténuse » est le ${opp ? 'sinus' : 'cosinus'}.`,
+        correction: fausse === 3 ? `$${X} = ${BC} \\times \\${faux}(${C}^\\circ) \\approx ${dec(r1(juste))}$ cm.` : `$\\${bon}(${B}^\\circ) = ${fr(X, BC)}$, donc $${X} = ${BC} \\times \\${bon}(${B}^\\circ) \\approx ${dec(r1(juste))}$ cm.`,
+        demande: `Combien mesure $${X}$, en centimètres ?\n\n*Arrondir au dixième.*`, reponse: txt(r1(juste)), cible: X, arrondi: 0.05,
+        indice: fausse === 3 ? 'Fais une figure et écris la mesure des deux angles aigus. Quel angle chaque ligne utilise-t-elle ?' : 'Sur une figure, repère l\'hypoténuse, le côté adjacent et le côté opposé à l\'angle donné.', indice2: 'Le cosinus utilise le côté adjacent, le sinus utilise le côté opposé.'
       };
     },
 
     erreur_G3() {
-      const k = rnd(2, 5), P = rnd(8, 20), S = rnd(3, 15);
+      // Trois erreurs possibles : ajouter le rapport aux côtés (ligne 1), multiplier l'aire par k (ligne 2), lire k² comme 2 × k (ligne 3)
+      const a = rnd(2, 5), b = rnd(a + 1, 7), k = rnd(3, 5), S = a * b, i = rnd(0, 2), depart = `L'aire du rectangle est $${a} \\times ${b} = ${S}$ cm².`;
       return {
-        type: 'relations', sujet: 'homothétie et aire', intro: `Une figure a un périmètre de $${P}$ cm et une aire de $${S}$ cm². On lui applique une homothétie de rapport $${k}$. Voici les calculs ${de(nom())}.`, fausse: 2,
-        lignes: [{ t: `Le nouveau périmètre est $${k} \\times ${P} = ${k * P}$ cm.`, c: `${k}*${P} = ${k * P}` }, { t: `La nouvelle aire est $${k} \\times ${S} = ${k * S}$ cm².`, c: `${k * S} = ${k * k * S}` }],
-        pourquoi: `La longueur **et** la largeur sont multipliées par $${k}$ : l'aire est multipliée par $${k}^2 = ${k * k}$.`,
-        correction: `La nouvelle aire est $${k * k} \\times ${S} = ${k * k * S}$ cm².`,
-        demande: 'Quelle est la nouvelle aire, en cm² ?', reponse: k * k * S, cible: `${k}^2*${S}`,
-        indice: 'Dessine un petit carré, puis le même agrandi ' + k + ' fois : combien de petits carrés contient-il ?', indice2: 'Dans un agrandissement de rapport $k$, les aires sont multipliées par $k^2$.'
+        type: 'relations', sujet: 'homothétie et aire', intro: `Un rectangle a des côtés de $${a}$ cm et $${b}$ cm. On lui applique une homothétie de rapport $${k}$. ${nom()} cherche l'aire de l'image.`, fausse: i + 1,
+        lignes: [
+          [{ t: `Les côtés de l'image mesurent $${a} + ${k} = ${a + k}$ cm et $${b} + ${k} = ${b + k}$ cm.`, c: `${a} + ${k} = ${k}*${a}` }, { t: 'Les angles ne changent pas : l\'image est aussi un rectangle.', c: null }, `L'aire de l'image est $${a + k} \\times ${b + k} = ${(a + k) * (b + k)}$ cm².`],
+          [depart, { t: `Le rapport est $${k}$, donc l'aire est multipliée par $${k}$.`, c: `${k} = ${k}^2` }, `L'aire de l'image est $${k} \\times ${S} = ${k * S}$ cm².`],
+          [depart, { t: `L'aire est multipliée par le carré du rapport, $${k}^2$.`, c: null }, { t: `$${k}^2 = 2 \\times ${k} = ${2 * k}$, donc l'aire de l'image est $${2 * k} \\times ${S} = ${2 * k * S}$ cm².`, c: `${k}^2 = 2*${k}` }]
+        ][i],
+        pourquoi: [`Une homothétie de rapport $${k}$ **multiplie** chaque longueur par $${k}$ : on n'ajoute pas $${k}$ cm.`, `La longueur **et** la largeur sont multipliées par $${k}$ : l'aire est multipliée par $${k}^2$, et non par $${k}$.`, `$${k}^2$ veut dire $${k} \\times ${k}$, et non $2 \\times ${k}$.`][i],
+        correction: i ? `$${k}^2 = ${k * k}$, donc l'aire de l'image est $${k * k} \\times ${S} = ${k * k * S}$ cm².` : `Les côtés de l'image mesurent $${k} \\times ${a} = ${k * a}$ cm et $${k} \\times ${b} = ${k * b}$ cm. Son aire est $${k * a} \\times ${k * b} = ${k * k * S}$ cm².`,
+        demande: 'Quelle est l\'aire de l\'image, en cm² ?', reponse: k * k * S, cible: `${k}^2*${S}`,
+        indice: 'Fais un croquis du rectangle et de son image. Que deviennent les côtés ? Et l\'aire ?', indice2: `Cherche toi-même les deux côtés de l'image, puis son aire. Le rectangle de départ mesure $${a}$ cm sur $${b}$ cm, et le rapport est $${k}$. Compare ensuite avec chaque ligne.`
       };
     },
 
@@ -1060,72 +1143,145 @@
     },
 
     erreur_Org1() {
-      const a = rnd(2, 5), x = -rnd(2, 5), b = rnd(1, 9), y = a * x * x - b;
+      // Quatre erreurs possibles : la ligne fausse est la 1re (x mal remplacé), la 2e (carré mal calculé, deux façons) ou la 3e (priorité oubliée)
+      const x = -rnd(2, 5), c = x * x, a = rnd(2, 5), b = rnd(2, 9), k = a + rnd(2, 6), cas = pick([0, 0, 1, 2, 3, 3]);
+      const [formule, f, fausse, lignes, pourquoi, correction, indice, indice2] = [
+        () => [`x^2 + ${b}x`, (t) => t * t + b * t, 1, [`(${x})^2 + ${b} - ${-x}`, `${c} + ${b} - ${-x}`, `${c + b + x}`],
+          `$${b}x$ veut dire $${b} \\times x$ : on multiplie $${b}$ par $${x}$, écrit entre parenthèses.`, `(${x})^2 + ${b} \\times (${x}) = ${c} - ${-b * x}`,
+          'Remplace $x$ toi-même dans la formule : où faut-il des parenthèses ?', `Quelle opération y a-t-il entre $${b}$ et $x$ dans $${b}x$ ?`],
+        () => [`${a}x^2 - ${b}`, (t) => a * t * t - b, 2, [`${a} \\times (${x})^2 - ${b}`, `(${a * x})^2 - ${b}`, `${a * a * c - b}`],
+          `Le carré ne porte que sur $${x}$ : on calcule $(${x})^2 = ${c}$, puis on multiplie par $${a}$.`, `${a} \\times ${c} - ${b}`,
+          'Dans $' + a + 'x^2$, sur quoi porte l\'exposant ?', 'Les puissances sont prioritaires sur la multiplication.'],
+        () => [`${a}x^2 - ${b}`, (t) => a * t * t - b, 2, [`${a} \\times (${x})^2 - ${b}`, `${a} \\times (${-c}) - ${b}`, `${-a * c - b}`],
+          `$(${x})^2 = (${x}) \\times (${x}) = ${c}$ : le produit de deux nombres négatifs est positif.`, `${a} \\times ${c} - ${b}`,
+          'Contrôle le calcul du carré.', 'Le carré d\'un nombre, c\'est ce nombre multiplié par lui-même : pense à la règle des signes.'],
+        () => [`${k} - ${a}x^2`, (t) => k - a * t * t, 3, [`${k} - ${a} \\times (${x})^2`, `${k} - ${a} \\times ${c}`, `${k - a} \\times ${c} = ${(k - a) * c}`],
+          `La multiplication est prioritaire sur la soustraction : on calcule d'abord $${a} \\times ${c} = ${a * c}$.`, `${k} - ${a} \\times ${c} = ${k} - ${a * c}`,
+          'Contrôle chaque ligne en refaisant le calcul de la précédente.', 'Dans quel ordre fait-on une soustraction et une multiplication ?']
+      ][cas](), y = f(x);
       return {
-        type: 'relations', sujet: 'calculer une image', intro: `Soit $f(x) = ${a}x^2 - ${b}$. ${nom()} calcule l'image de $${x}$.`, fausse: 2,
-        lignes: [`$f(${x}) = ${a} \\times (${x})^2 - ${b}$`, `$f(${x}) = (${a * x})^2 - ${b}$`, `$f(${x}) = ${a * a * x * x - b}$`], v: { f: (t) => a * t * t - b },
-        pourquoi: `Le carré ne porte que sur $${x}$ : on calcule $(${x})^2 = ${x * x}$, puis on multiplie par $${a}$.`,
-        correction: `$f(${x}) = ${a} \\times ${x * x} - ${b} = ${y}$.`,
-        demande: `Quelle est l'image de $${x}$ par $f$ ?`, reponse: y, cible: String(y),
-        indice: 'Dans $' + a + 'x^2$, sur quoi porte l\'exposant ?', indice2: 'Les puissances sont prioritaires sur la multiplication.'
+        type: 'relations', sujet: 'calculer une image', intro: `Soit $f(x) = ${formule}$. ${nom()} calcule l'image de $${x}$.`, fausse, lignes: lignes.map((l) => `$f(${x}) = ${l}$`), v: { f },
+        pourquoi, correction: `$f(${x}) = ${correction} = ${y}$.`,
+        demande: `Quelle est l'image de $${x}$ par $f$ ?`, reponse: y, cible: String(y), indice, indice2
       };
     },
 
     erreur_Org2() {
-      const s = [rnd(2, 5), rnd(6, 8), rnd(9, 10), rnd(12, 14), rnd(15, 16), rnd(17, 20)];
-      const m = (s[2] + s[3]) / 2;
+      // 0 : valeur répétée écrite une seule fois ; 1 : série non rangée ; 2 : une seule des deux valeurs centrales ; 3 : division avant l'addition
+      const cas = pick([0, 0, 1, 2, 3, 3]);
+      let s, l, a, b, m;
+      do {
+        let x = rnd(2, 9);
+        s = [x, ...[1, 2, 3, 4, 5].map(() => (x += rnd(1, 4)))];
+        if (!cas) { const i = pick([0, 1, 3, 4]); s[i + 1] = s[i]; }
+        l = cas < 2 ? G.shuffle(s.slice()) : s;
+        [a, b] = [s[2], s[3]]; m = (a + b) / 2;
+      } while ((cas < 2 && [a, b, m].includes((l[2] + l[3]) / 2)) || (s[0] + s[5]) / 2 === m || s.reduce((p, q) => p + q) === 6 * m);
+      const u = s.filter((v, i) => v !== s[i - 1]), n = '$6$ valeurs', milieux = { t: `Les deux valeurs du milieu sont $${l[2]}$ et $${l[3]}$.`, c: `(${l[2]} + ${l[3]})/2 = m` };
       return {
-        type: 'relations', sujet: 'médiane d\'une série paire', intro: `Voici une série ordonnée de six valeurs : $${s.join('$ ; $')}$. ${nom()} cherche la médiane.`, fausse: 2, v: { m },
-        lignes: [{ t: 'Il y a $6$ valeurs, et $6 \\div 2 = 3$.', c: '6/2 = 3' }, { t: `La médiane est la troisième valeur : $${s[2]}$.`, c: `m = ${s[2]}` }],
-        pourquoi: `Avec $${s[2]}$, il y aurait deux valeurs avant et trois après. La série se partage **entre** la 3e et la 4e valeur.`,
-        correction: `On prend le milieu de $${s[2]}$ et de $${s[3]}$ : $(${s[2]} + ${s[3]}) \\div 2 = ${dec(m)}$.`,
-        demande: 'Quelle médiane obtient-on en prenant le milieu des deux valeurs centrales ?', reponse: txt(m), cible: 'm',
-        indice: 'Combien de valeurs y a-t-il de chaque côté de la réponse proposée ?', indice2: 'Quand l\'effectif est pair, la médiane se place entre les deux valeurs centrales.'
+        type: 'relations', sujet: 'médiane d\'une série paire', intro: `Voici une série de six valeurs : $${l.join('$ ; $')}$. ${nom()} cherche la médiane.`, fausse: [1, 2, 2, 3][cas], v: { m },
+        lignes: [
+          [{ t: `Dans l'ordre croissant : $${u.join('$ ; $')}$.`, c: `${u.length} = 6` }, { t: 'La valeur du milieu est la troisième.', c: null }, { t: `La médiane est $${u[2]}$.`, c: `m = ${u[2]}` }],
+          [{ t: `Il y a ${n}, et $6 \\div 2 = 3$.`, c: '6/2 = 3' }, milieux, `$(${l[2]} + ${l[3]}) \\div 2 = ${dec((l[2] + l[3]) / 2)}$`],
+          [{ t: `La série est rangée. Il y a ${n}, et $6 \\div 2 = 3$.`, c: '6/2 = 3' }, { t: `La médiane est la troisième valeur : $${a}$.`, c: `m = ${a}` }],
+          [{ t: `La série est rangée. Il y a ${n}, et $6 \\div 2 = 3$.`, c: '6/2 = 3' }, milieux, { t: `La médiane est $${a} + ${b} \\div 2 = ${dec(a + b / 2)}$.`, c: `m = ${a + b / 2}` }]
+        ][cas],
+        pourquoi: [
+          `Une valeur apparaît deux fois dans la série : il faut l'écrire deux fois. Il manque ici une valeur sur six.`,
+          `La liste n'est pas rangée. On cherche le milieu de la série **dans l'ordre croissant**.`,
+          `Avec $${a}$, il y aurait deux valeurs avant et trois après. La série se partage **entre** la 3e et la 4e valeur.`,
+          `Sans parenthèses, la division passe avant l'addition : seul $${b}$ a été divisé par $2$. La médiane doit être entre $${a}$ et $${b}$.`
+        ][cas],
+        correction: `${cas < 2 ? `Dans l'ordre croissant : $${s.join('$ ; $')}$. ` : ''}On prend le milieu de $${a}$ et de $${b}$ : $(${a} + ${b}) \\div 2 = ${dec(m)}$.`,
+        demande: 'Quelle est la médiane de cette série ?', reponse: txt(m), cible: 'm',
+        indice: 'Combien de valeurs de la série y a-t-il de chaque côté de la réponse proposée ?', indice2: 'Quand l\'effectif est pair, la médiane est au milieu des deux valeurs centrales de la série **rangée**.'
       };
     },
 
     erreur_Org3() {
-      const a = rnd(2, 5), b = rnd(-6, 6, [0]), x1 = rnd(1, 3), x2 = x1 + rnd(2, 4), y1 = a * x1 + b, y2 = a * x2 + b;
+      // Deux travaux, trois erreurs chacun : la ligne fausse est la 1re, la 2e ou la 3e
+      const fausse = rnd(1, 3);
       if (Math.random() < 0.5) {
+        // 1 et 2 : le signe - d'une coordonnée de A est oublié dans la soustraction ; 3 : quotient renversé. n et d : écarts écrits par l'élève
+        const a = rnd(2, 5); let h, x1, y1, n, d;
+        do {
+          h = rnd(2, fausse === 1 ? 8 : 4); x1 = fausse === 1 ? -rnd(1, 3) : rnd(1, 3); y1 = fausse === 2 ? -rnd(1, 8) : rnd(1, 9);
+          n = a * h + (fausse === 2 ? 2 * y1 : 0); d = h + (fausse === 1 ? 2 * x1 : 0);
+        } while (d < 2 || n < 1 || n % d);
+        const x2 = x1 + h, y2 = y1 + a * h;
         return {
-          type: 'relations', sujet: 'coefficient directeur', intro: `Une droite d'équation $y = ax + b$ passe par $A(${x1} ; ${y1})$ et $B(${x2} ; ${y2})$. ${nom()} cherche $a$.`, fausse: 3, v: { a, b },
-          lignes: [{ t: `Les abscisses augmentent de $${x2} - ${x1} = ${x2 - x1}$.`, c: `${x2}-${x1} = ${x2 - x1}` }, { t: `Les ordonnées augmentent de $${y2} - ${par(y1)} = ${y2 - y1}$.`, c: `${y2}-(${y1}) = ${y2 - y1}` }, `$a = ${fr(x2 - x1, y2 - y1)} = ${G.formatFraction(x2 - x1, y2 - y1)}$`],
-          pourquoi: 'Le coefficient directeur dit de combien $y$ augmente quand $x$ augmente de $1$ : c\'est la différence des **ordonnées** divisée par celle des abscisses.',
-          correction: `$a = ${fr(y2 - y1, x2 - x1)} = ${a}$.`,
+          type: 'relations', sujet: 'coefficient directeur', intro: `La droite de la fonction affine $f : x \\mapsto ax + b$ passe par $A(${x1} ; ${y1})$ et $B(${x2} ; ${y2})$. ${nom()} cherche $a$.`, fausse, v: { a },
+          lignes: [{ t: `Les abscisses augmentent de $${x2} - ${Math.abs(x1)} = ${d}$.`, c: `${x2}-(${x1}) = ${d}` }, { t: `Les ordonnées augmentent de $${y2} - ${Math.abs(y1)} = ${n}$.`, c: `${y2}-(${y1}) = ${n}` },
+            fausse === 3 ? `$a = ${fr(d, n)} = ${G.formatFraction(d, n)}$` : `$a = ${fr(n, d)} = ${n / d}$`],
+          pourquoi: {
+            1: `L'abscisse de $A$ est négative : de $${x1}$ à $${x2}$, on avance de $${x2} - ${par(x1)} = ${h}$.`,
+            2: `L'ordonnée de $A$ est négative : de $${y1}$ à $${y2}$, on monte de $${y2} - ${par(y1)} = ${a * h}$.`,
+            3: 'Le coefficient directeur dit de combien $f(x)$ augmente quand $x$ augmente de $1$ : c\'est la différence des **ordonnées** divisée par celle des abscisses.'
+          }[fausse],
+          correction: `$a = ${fr(a * h, h)} = ${a}$.`,
           demande: 'Combien vaut $a$ ?', reponse: a, cible: 'a',
-          indice: 'Teste la valeur trouvée : en avançant de $1$ vers la droite, de combien monte-t-on ?', indice2: '$a = \\frac{y_B - y_A}{x_B - x_A}$.'
+          indice: fausse === 3 ? 'Teste la valeur trouvée : en avançant de $1$ vers la droite, de combien monte-t-on ?' : 'Place $A$ et $B$ dans un repère. De combien avance-t-on ? De combien monte-t-on ?',
+          indice2: fausse === 3 ? '$a = \\frac{y_B - y_A}{x_B - x_A}$.' : 'Retirer un nombre négatif, c\'est ajouter son opposé.'
         };
       }
+      // 1 : coordonnées de A échangées ; 2 : opération contraire oubliée ; 3 : signe - oublié dans le résultat
+      const a = rnd(2, 5); let x1, p, b;
+      do { x1 = rnd(1, 3); p = a * x1; b = fausse === 3 ? -rnd(1, p - 1) : rnd(-6, 6, [0]); } while (p + b === x1 || (fausse === 1 && p + b < 1)); // coordonnées égales : les échanger ne changerait rien
+      const y1 = p + b, L1 = `$${y1} = ${a} \\times ${x1} + b$`;
       return {
-        type: 'relations', sujet: 'ordonnée à l\'origine', intro: `Une droite d'équation $y = ${a}x + b$ passe par $A(${x1} ; ${y1})$. ${nom()} cherche $b$.`, fausse: 2, v: { b },
-        lignes: [`$${y1} = ${a} \\times ${x1} + b$`, `$b = ${y1} + ${a * x1}$`, `$b = ${y1 + a * x1}$`],
-        pourquoi: `Pour isoler $b$, on **soustrait** $${a * x1}$ aux deux membres.`,
-        correction: `$b = ${y1} - ${a * x1} = ${b}$.`,
+        type: 'relations', sujet: 'ordonnée à l\'origine', intro: `La droite de la fonction affine $f : x \\mapsto ${a}x + b$ passe par $A(${x1} ; ${y1})$. ${nom()} cherche $b$.`, fausse, v: { b },
+        lignes: { 1: [`$${x1} = ${a} \\times ${y1} + b$`, `$b = ${x1} - ${a * y1}$`, `$b = ${x1 - a * y1}$`], 2: [L1, `$b = ${y1} + ${p}$`, `$b = ${y1 + p}$`], 3: [L1, `$b = ${y1} - ${p}$`, `$b = ${-b}$`] }[fausse],
+        pourquoi: {
+          1: `L'abscisse de $A$ est $${x1}$ et son image est l'ordonnée $${y1}$ : ces deux nombres ont été échangés.`,
+          2: `Pour isoler $b$, on **soustrait** $${p}$ aux deux membres.`,
+          3: `On retire $${p}$, qui est plus grand que $${y1}$ : le résultat est négatif.`
+        }[fausse],
+        correction: `${L1}, donc $b = ${y1} - ${p} = ${b}$.`,
         demande: 'Combien vaut $b$ ?', reponse: b, cible: 'b',
-        indice: 'Remplace $b$ par la valeur trouvée dans la première ligne.', indice2: 'Le contraire d\'ajouter est soustraire.'
+        indice: fausse === 1 ? `Dans $A(${x1} ; ${y1})$, quel nombre est l'abscisse ? Lequel est son image par $f$ ?` : 'Remplace $b$ par la valeur trouvée dans la première ligne.',
+        indice2: { 1: 'Remplace $x$ par l\'abscisse de $A$ : le résultat doit être son ordonnée.', 2: 'Le contraire d\'ajouter est soustraire.', 3: 'Refais la dernière soustraction : quel est le signe du résultat ?' }[fausse]
       };
     },
 
     erreur_Org4() {
-      const r = rnd(1, 4), n = rnd(r + 1, 9);
-      return {
-        type: 'relations', sujet: 'deux tirages successifs', intro: `Une urne contient $${n}$ boules, dont $${r}$ ${r > 1 ? 'rouges' : 'rouge'}. On tire une boule, on la remet, puis on en tire une autre. ${nom()} cherche la probabilité d'obtenir deux fois une rouge.`, fausse: 2, v: { p: r * r / n / n },
+      // 0 : le tableau aurait n + n cases ; 1 : probabilités ajoutées ; 2 : division par les cases défavorables. La ligne fausse est la 1re, la 2e ou la 3e.
+      const cas = rnd(0, 2);
+      let r, n;
+      do { r = rnd(1, 4); n = rnd(r + 1, 9); } while (!cas && (n < 3 || r * r >= 2 * n));
+      const N = n * n, R = r * r, simple = (a, b, g = G.gcd(a, b)) => (g > 1 ? ` = ${fr(a / g, b / g)}` : '');
+      const rouges = `« Rouge, rouge » occupe $${r} \\times ${r} = ${R}$ ${R > 1 ? 'cases' : 'case'}.`;
+      return Object.assign({
+        type: 'relations', sujet: 'deux tirages successifs', intro: `Une urne contient $${n}$ boules, dont $${r}$ ${r > 1 ? 'rouges' : 'rouge'}. On tire une boule, on la remet, puis on en tire une autre. ${nom()} cherche la probabilité d'obtenir deux fois une rouge.`, fausse: cas + 1, v: { p: R / N },
+        demande: 'Quelle est cette probabilité ?\n\n*Écrire une fraction irréductible, par exemple 3/4.*', reponse: qa(R, N), cible: 'p'
+      }, [{
+        lignes: [{ t: `On numérote les boules. Le tableau à double entrée des deux tirages a $${n} + ${n} = ${2 * n}$ cases.`, c: `${n}*${n} = ${2 * n}` }, rouges, `$p = ${fr(R, 2 * n)}${simple(R, 2 * n)}$`],
+        pourquoi: `Il y a une ligne par boule du premier tirage, une colonne par boule du second. Le tableau a donc $${n}$ lignes de $${n}$ cases : $${n} \\times ${n} = ${N}$ cases.`,
+        correction: `$p = ${fr(R, N)}${simple(R, N)}$.`,
+        indice: 'Refais chaque ligne à partir d\'un dessin du tableau à double entrée.', indice2: 'Combien de lignes, combien de colonnes ? Combien de cases en tout, et combien pour « rouge, rouge » ?'
+      }, {
         lignes: [{ t: `À chaque tirage, la probabilité d'obtenir une rouge est $${fr(r, n)}$.`, c: `${r}/${n} = ${r}/${n}` }, { t: `Pour deux tirages, on ajoute : $p = ${fr(r, n)} + ${fr(r, n)}$.`, c: `p = ${r}/${n}+${r}/${n}` }, `$p = ${G.formatFraction(2 * r, n)}$`],
-        pourquoi: `Obtenir une rouge **et encore** une rouge est plus rare qu'en obtenir une seule. Un tableau à double entrée a $${n} \\times ${n} = ${n * n}$ cases équiprobables, dont $${r} \\times ${r} = ${r * r}$ pour « rouge, rouge ».`,
-        correction: `$p = ${fr(r, n)} \\times ${fr(r, n)} = ${G.formatFraction(r * r, n * n)}$.`,
-        demande: 'Quelle est cette probabilité ?\n\n*Écrire une fraction irréductible, par exemple 3/4.*', reponse: qa(r * r, n * n), cible: 'p',
+        pourquoi: `Obtenir une rouge **et encore** une rouge est plus rare qu'en obtenir une seule. Un tableau à double entrée a $${n} \\times ${n} = ${N}$ cases équiprobables, dont $${r} \\times ${r} = ${R}$ pour « rouge, rouge ».`,
+        correction: `$p = ${fr(R, N)}${simple(R, N)}$.`,
         indice: 'Le résultat doit-il être plus grand ou plus petit que la probabilité d\'un seul succès ?', indice2: 'Imagine un tableau à double entrée : combien de cases en tout, et combien pour « rouge, rouge » ?'
-      };
+      }, {
+        lignes: [`On numérote les boules. Le tableau à double entrée des deux tirages a $${n} \\times ${n} = ${N}$ cases équiprobables.`, rouges, `$p = ${fr(R, N - R)}${simple(R, N - R)}$`],
+        pourquoi: `Une probabilité compare les cases qui conviennent à **toutes** les cases. Ici, on a divisé par les $${N - R}$ cases qui ne conviennent pas.`,
+        correction: `$p = ${fr(R, N)}${simple(R, N)}$.`,
+        indice: 'Fais un dessin du tableau à double entrée, puis vérifie chaque nombre de cases.', indice2: 'Dans une probabilité, qu\'écrit-on au numérateur ? Et au dénominateur ?'
+      }][cas]);
     },
 
     erreur_Algo() {
+      // Trois travaux possibles : la ligne fausse est la 1re (total des rotations), la 2e ou la 3e (angle entre deux côtés)
       const [n, nomPoly] = pick([[3, 'triangle équilatéral'], [5, 'pentagone régulier'], [6, 'hexagone régulier'], [8, 'octogone régulier'], [10, 'décagone régulier']]);
-      const i = 180 - 360 / n;
+      const i = 180 - 360 / n, S = 180 * (n - 2), fausse = rnd(1, 3);
+      const angle = [{ t: `Les angles de ce polygone mesurent $${i}^\\circ$.`, c: `180-360/${n} = ${i}` }, { t: `À chaque sommet, le lutin doit donc tourner de $${i}^\\circ$.`, c: `${i} = 360/${n}` }];
       return {
-        type: 'relations', sujet: 'tracer un polygone', intro: `${nom()} écrit un script Scratch pour tracer un ${nomPoly} : répéter $${n}$ fois « avancer de $50$ » et « tourner de … degrés ».`, fausse: 2,
-        lignes: [{ t: `Les angles de ce polygone mesurent $${i}^\\circ$.`, c: `180-360/${n} = ${i}` }, { t: `À chaque sommet, le lutin doit donc tourner de $${i}^\\circ$.`, c: `${i} = 360/${n}` }],
-        pourquoi: 'Le lutin tourne de l\'angle **extérieur** : celui dont il dévie par rapport à sa ligne droite.',
-        correction: `Il tourne de $180 - ${i} = ${360 / n}^\\circ$. On vérifie : après un tour complet, $${n} \\times ${360 / n} = 360^\\circ$.`,
+        type: 'relations', sujet: 'tracer un polygone', intro: `${nom()} écrit un script Scratch pour tracer un ${nomPoly} : répéter $${n}$ fois « avancer de $50$ » et « tourner de … degrés ».`, fausse,
+        lignes: fausse === 1 ? [{ t: `En tout, le lutin tourne de la somme des angles du polygone, soit $${S}^\\circ$.`, c: `${S} = 360` }, { t: `À chaque sommet, il doit donc tourner de $${S} \\div ${n} = ${i}^\\circ$.`, c: `${i} = 360/${n}` }]
+          : fausse === 2 ? angle : [{ t: `Le lutin tourne $${n}$ fois, toujours du même angle.`, c: `${n} = ${n}` }, ...angle],
+        pourquoi: fausse === 1 ? 'Quand le tracé se referme, le lutin a fait un seul tour complet : il a tourné de $360^\\circ$ en tout, quel que soit le polygone.' : 'Le lutin tourne de l\'angle **extérieur** : celui dont il dévie par rapport à sa ligne droite.',
+        correction: fausse === 1 ? `Le lutin tourne $${n}$ fois du même angle, et $360 \\div ${n} = ${360 / n}$. À chaque sommet, il tourne de $${360 / n}^\\circ$.` : `Il tourne de $180 - ${i} = ${360 / n}^\\circ$. On vérifie : après un tour complet, $${n} \\times ${360 / n} = 360^\\circ$.`,
         demande: 'De combien de degrés le lutin doit-il tourner à chaque sommet ?', reponse: 360 / n, cible: `360/${n}`,
         indice: 'Mets-toi à la place du lutin et marche le long du polygone.', indice2: 'Au bout d\'un tour complet, le lutin a tourné de $360^\\circ$ en tout.'
       };

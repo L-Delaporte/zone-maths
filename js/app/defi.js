@@ -35,9 +35,9 @@ Object.assign(window.MathsApp, {
     return this._defiCtx;
   },
 
-  /** Pas de coupure de ligne devant « : ; ! ? » (formules exclues), comme markdownToHtml pour les exercices. */
+  /** Pas de coupure de ligne devant « : ; ! ? » ni à l'intérieur des guillemets (formules exclues), comme markdownToHtml pour les exercices. */
   frPunctuation(text) {
-    return text.replace(/\$[^$]*\$|[ \u00a0]+([:;!?])/g, (m, mark) => (!mark ? m : (mark === ':' ? '\u00a0' : '\u202f') + mark));
+    return text.replace(/\$[^$]*\$|«[ \u00a0]+|[ \u00a0]+([:;!?»])/g, (m, mark) => (!mark ? (m[0] === '«' ? '«\u00a0' : m) : (/[:»]/.test(mark) ? '\u00a0' : '\u202f') + mark));
   },
 
   /** Mise en forme minimale d'un texte de défi : paragraphes, listes « - », gras « ** ». */

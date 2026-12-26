@@ -4,7 +4,8 @@
  *
  * - Ressources versionnées (`?v=empreinte`, générées par scripts/build_versions.js) :
  *   immuables, servies depuis le cache en priorité.
- * - Pages HTML et ressources non versionnées : réseau d'abord, cache en secours hors-ligne.
+ * - Pages HTML et ressources non versionnées : réseau d'abord, cache en secours hors-ligne, ou quand le
+ *   réseau tarde trop (SLOW_NETWORK_MS).
  * - Hors connexion, une page jamais visitée affiche un message clair (offlineResponse), pas l'accueil.
  *
  * Trois caches :
@@ -18,10 +19,12 @@
  * NE PAS éditer à la main la liste ci-dessous ni CACHE_NAME : lancer `node scripts/build_versions.js`.
  */
 
-const CACHE_NAME = 'etabli-des-maths-92f42511b4';
+const CACHE_NAME = 'etabli-des-maths-207635e55e';
 const RESOURCES_CACHE = 'etabli-des-maths-ressources';
 const PAGES_CACHE = 'etabli-des-maths-pages';
 const MAX_PAGES = 200;
+/** Wi-Fi saturé (une classe entière sur tablettes) : passé ce délai, ce qui est déjà sur l'appareil s'affiche sans attendre. */
+const SLOW_NETWORK_MS = 2500;
 
 // @precache-start
 const PRECACHE_URLS = [
@@ -31,55 +34,56 @@ const PRECACHE_URLS = [
   './assets/logo.svg',
   './assets/favicon-32x32.png',
   './assets/favicon-144x144.png',
-  './js/diaporamaEngine.js?v=44f28793a6',
-  './js/flashQuizGenerator.js?v=aea8db067f',
-  './js/flashcardsEngine.js?v=93fdef9569',
-  './js/mathVisualizer.js?v=6127e4f45b',
-  './js/proofEngine.js?v=4b12396949',
+  './js/min/fautes.js?v=2ed2b2ef73',
+  './js/min/diaporamaEngine.js?v=ec206d79f9',
+  './js/min/flashQuizGenerator.js?v=e8a1d0187c',
+  './js/min/flashcardsEngine.js?v=c45b81c256',
+  './js/min/mathVisualizer.js?v=0021905dd5',
+  './js/min/proofEngine.js?v=40adb53ebc',
   './js/data/lacunes.js?v=48ba5f71ee',
   './js/data/lacunes_lycee.js?v=dc482be5bc',
   './js/data/lacunes_licence.js?v=6f05e50404',
-  './js/lacunesEngine.js?v=26da614eee',
-  './js/lacunesUi.js?v=c72c7268ae',
-  './js/mixUi.js?v=6f0f2774f7',
-  './js/eventDelegation.js?v=0afb7c807d',
+  './js/min/lacunesEngine.js?v=82ded7e6dc',
+  './js/min/lacunesUi.js?v=9029d793ae',
+  './js/min/mixUi.js?v=44ff15612b',
+  './js/min/eventDelegation.js?v=573e437fb5',
   './vendor/katex/katex.min.css?v=1be2fd298c',
-  './css/style.css?v=74c6d29b69',
-  './css/sheets.css?v=1f1346a799',
-  './js/themeInit.js?v=874c09fa94',
+  './css/min/style.css?v=98ba2beef1',
+  './css/min/sheets.css?v=ed60b9a074',
+  './js/min/themeInit.js?v=fda5347a24',
   './vendor/katex/katex.min.js?v=6d481709e3',
   './vendor/katex/auto-render.min.js?v=82dca94048',
-  './js/data/chapters.js?v=246b983a4d',
-  './js/data/chapters_lycee.js?v=36cb16b0ef',
+  './js/data/chapters.js?v=d3a0e3d08d',
+  './js/data/chapters_lycee.js?v=c7239ca71c',
   './js/data/chapters_licence.js?v=f0ba0be16f',
   './js/data/chapters_agreg.js?v=b484831af4',
   './js/data/chapters_crpe.js?v=594e9449df',
   './js/data/chapters_sante.js?v=aa8cebe382',
   './js/data/chapters_veto.js?v=7e19a77ac1',
   './js/data/defis.js?v=3bb2c75031',
-  './js/events.js?v=a378e9e310',
-  './js/badges.js?v=09b1df6485',
-  './js/storage.js?v=6fac0853d1',
-  './js/audioEffects.js?v=6a42222dc7',
-  './js/confetti.js?v=6e227f818d',
-  './js/seasonSnow.js?v=a142c5f9f1',
-  './js/mathRenderer.js?v=56311e7e74',
-  './js/geometryFigures.js?v=d069af3233',
-  './js/scratchRenderer.js?v=8224bc1173',
-  './js/adaptiveEngine.js?v=82ae5e953b',
-  './js/generatorsCore.js?v=a13d9840d2',
-  './js/dataLoader.js?v=55da5133c7',
-  './js/app.js?v=9b08e929a4',
-  './js/app/home.js?v=4617f12fe0',
-  './js/app/tools.js?v=f00cae12e1',
-  './js/app/training.js?v=cf0334da26',
-  './js/app/course.js?v=9087bf0e6f',
-  './js/app/sheets.js?v=b94f64eb35',
-  './js/app/defi.js?v=d2a632015d',
-  './js/app/stats.js?v=4b4f121d83',
-  './js/app/events.js?v=f8308b3e2d',
-  './js/pwaManager.js?v=563fe7be63',
-  './js/analytics.js?v=e7d82b3bd0',
+  './js/min/events.js?v=3da7b1ee17',
+  './js/min/badges.js?v=ad10539cff',
+  './js/min/storage.js?v=c9adbc42dc',
+  './js/min/audioEffects.js?v=8af39d915f',
+  './js/min/confetti.js?v=98472b0a68',
+  './js/min/seasonSnow.js?v=16b1af0b17',
+  './js/min/mathRenderer.js?v=fb726fd63e',
+  './js/min/geometryFigures.js?v=50eb2eb5f1',
+  './js/min/scratchRenderer.js?v=4ced8ad485',
+  './js/min/adaptiveEngine.js?v=d61f0fbc59',
+  './js/min/generatorsCore.js?v=133cdde95f',
+  './js/min/dataLoader.js?v=a2468f008d',
+  './js/min/app.js?v=e26688f7fa',
+  './js/min/app/home.js?v=a2a8046af2',
+  './js/min/app/tools.js?v=6f0988bf8a',
+  './js/min/app/training.js?v=92ad7c683d',
+  './js/min/app/course.js?v=07c35455e7',
+  './js/min/app/sheets.js?v=509c359d79',
+  './js/min/app/defi.js?v=8dd6de8bcc',
+  './js/min/app/stats.js?v=fb94ce514c',
+  './js/min/app/events.js?v=53d9e24752',
+  './js/min/pwaManager.js?v=1f36e273b2',
+  './js/min/analytics.js?v=a6a655259a',
   './vendor/katex/fonts/KaTeX_AMS-Regular.woff2?v=3449474373',
   './vendor/katex/fonts/KaTeX_Caligraphic-Bold.woff2?v=5bfa49cac4',
   './vendor/katex/fonts/KaTeX_Caligraphic-Regular.woff2?v=9f8077e0b3',
@@ -178,9 +182,11 @@ self.addEventListener('message', (event) => {
   const { type, urls } = event.data || {};
   if (type === 'activate') self.skipWaiting();
   if (type === 'is-current' && event.ports[0]) {
-    // Les fichiers de niveau chargés par la page sont hors pré-cache : seul le noyau compte
-    const core = PRECACHE_URLS.filter((u) => /\.(js|css)\?v=/.test(u)).map((u) => new URL(u, self.location).href);
-    event.ports[0].postMessage(core.every((u) => urls.includes(u)));
+    // Page à jour : chacun de ses fichiers connus du pré-cache y figure dans la même version. Ne pas exiger l'inverse :
+    // les outils chargés à la demande sont au pré-cache sans être dans la page.
+    const versions = new Map(PRECACHE_URLS.map((u) => new URL(u, self.location)).map((u) => [u.origin + u.pathname, u.search]));
+    const page = urls.map((u) => new URL(u, self.location)).filter((u) => versions.has(u.origin + u.pathname));
+    event.ports[0].postMessage(page.every((u) => versions.get(u.origin + u.pathname) === u.search));
   }
 });
 
@@ -219,10 +225,19 @@ function cacheFirst(event, req, ignoreSearch) {
       .catch(() => anyVersion(req)));
 }
 
+/** Réponse du réseau ; s'il tarde, ce que saved() trouve sur l'appareil. Sans copie enregistrée, on attend le réseau. */
+function networkOrSaved(network, saved) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => saved().then((copy) => { if (copy) resolve(copy); }, () => {}), SLOW_NETWORK_MS);
+    network.then((res) => { clearTimeout(timer); resolve(res); }, (e) => { clearTimeout(timer); reject(e); });
+  });
+}
+
 function networkFirst(event, req) {
-  return fetch(req)
-    .then((res) => storeResource(event, req, res))
-    .catch(() => anyVersion(req));
+  const network = fetch(req).then((res) => storeResource(event, req, res));
+  // Réponse tardive : elle met tout de même la copie à jour
+  event.waitUntil(network.catch(() => {}));
+  return networkOrSaved(network, () => caches.match(req, { ignoreSearch: true })).catch(() => anyVersion(req));
 }
 
 function escapeAttr(text) {
@@ -275,14 +290,14 @@ ${list}
 function navigation(event, req, url) {
   const isApp = APP_PATHS.includes(url.pathname);
   const key = pageKey(url);
-  return fetch(req)
-    .then((res) => {
-      // L'application est dans le pré-cache, cohérente avec les fichiers de sa version
-      if (!isApp && canBeStored(res)) event.waitUntil(putPage(key, res.clone()));
-      return res;
-    })
-    .catch(() => caches.match(isApp ? './index.html' : key, { cacheName: isApp ? CACHE_NAME : PAGES_CACHE })
-      .then((cached) => cached || offlineResponse(req.url)));
+  const saved = () => caches.match(isApp ? './index.html' : key, { cacheName: isApp ? CACHE_NAME : PAGES_CACHE });
+  const network = fetch(req).then((res) => {
+    // L'application est dans le pré-cache, cohérente avec les fichiers de sa version
+    if (!isApp && canBeStored(res)) event.waitUntil(putPage(key, res.clone()));
+    return res;
+  });
+  event.waitUntil(network.catch(() => {}));
+  return networkOrSaved(network, saved).catch(() => saved().then((copy) => copy || offlineResponse(req.url)));
 }
 
 self.addEventListener('fetch', (event) => {

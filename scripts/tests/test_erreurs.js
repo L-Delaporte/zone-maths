@@ -139,7 +139,12 @@ function check(e) {
   });
   const rank = truth.indexOf(false) + 1;
   if (rank !== e.fausse) out.push(`première ligne fausse : ${rank} trouvé, ${e.fausse} annoncé [${truth}]`);
-  if (e.reponse !== undefined && !e.libre) {
+  const intervalle = /^([\[\]])(\S+) ; (\S+)([\[\]])$/.exec(String(e.reponse));
+  if (intervalle) {
+    const [, g, lo, hi, d] = intervalle, borne = (t) => (/infty/.test(t) ? (t[0] === '-' ? -Infinity : Infinity) : +t.replace(',', '.'));
+    const dedans = (x) => (g === '[' ? x >= borne(lo) : x > borne(lo)) && (d === ']' ? x <= borne(hi) : x < borne(hi));
+    if (!envs.every((env) => dedans(env[lettre]) === holds(rel(e.lignes[0]), env, rad))) out.push(`ensemble des solutions faux : ${e.reponse}`);
+  } else if (e.reponse !== undefined) {
     const ans = (x) => String(x).replace(/(\d),(\d)/g, '$1.$2');
     const target = e.cible !== undefined ? e.cible : (e.lignes[0].c || firstMath(e.lignes[0]));
     const tol = e.arrondi || 0;

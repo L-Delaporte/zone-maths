@@ -203,6 +203,22 @@ async function step(label, fn) {
     return `${a === 'before' ? 'avant' : 'pendant'} : « ${info.title.trim()} »`;
   });
 
+  await step('Épiphanie : la fève est visible et cliquable à toutes les largeurs', async () => {
+    for (const [w, h, mobile] of [[390, 844, true], [820, 1180, true], [1440, 900, false]]) {
+      await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile });
+      await goto(`${BASE}index.html?date=2027-01-06&chapitre=4N1&onglet=train`);
+      await waitFor('window.MathsApp && window.MathsEvents && MathsApp.currentChapterId === "4N1" && document.querySelector("#exercise-statement-box h3")', 15000);
+      await evaluate(`MathsApp.selectChapter(MathsEvents.feveChapter(MATHS_CHAPTERS.filter(c => MathsApp.chapterInLevel(c, MathsApp.currentLevel)).map(c => c.id), MathsApp.currentLevel)); true`);
+      await waitFor('document.getElementById("season-feve")', 8000);
+      await sleep(400);
+      const on = await evaluate(`(() => { const f = document.getElementById('season-feve'); const r = f.getClientRects()[0]; if (!r) return 'invisible'; const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return t && f.contains(t) ? 'ok' : 'recouverte'; })()`);
+      if (on !== 'ok') throw new Error(`fève ${on} à ${w} px`);
+    }
+    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    await goto(`${BASE}index.html?date=${E2E_DATE || ''}`);
+    await waitFor('!!window.MathsApp', 8000);
+  });
+
   await step('Accueil : chargement sans données de niveau superflues', async () => {
     await goto(BASE + 'index.html');
     await waitFor('window.MathsApp && document.getElementById("home-view").style.display !== "none"');
@@ -634,6 +650,75 @@ async function step(label, fn) {
     if (!/9 bonnes réponses sur 10/.test(end.text) || /undefined|NaN/.test(end.text)) throw new Error('bilan : ' + end.text.slice(0, 200));
     if (end.n !== 10 || end.mix.sessions !== 1) throw new Error('réponses comptées : ' + JSON.stringify(end));
     return '9 sur 10, trois chapitres';
+  });
+
+  await step('Séance mélangée en 2nde : une correction à chaque question, avec ou sans aide à la saisie', async () => {
+    await goto(BASE);
+    await evaluate('localStorage.clear(); true');
+    await goto(BASE + '?chapitre=2N1');
+    await waitFor("window.MathsApp && MathsApp.currentChapterId === '2N1' && !!MathsAdaptiveEngine.state.currentExercise");
+    await goto(BASE + '?mode=melange');
+    await waitFor("!!document.querySelector('#mix-body .mix-chapter')");
+    await evaluate("(() => { [...document.querySelectorAll('.mix-chapter input')].forEach((x, i) => { x.checked = i < 4; }); MathsMixUi.start(); return true; })()");
+    let bare = 0;
+    for (let k = 0; k < 10; k++) {
+      await waitFor('!!(window.MathsMixUi && MathsMixUi._q)');
+      bare += await evaluate("(() => { const m = document.getElementById('mix-body'), n = m.querySelector('.input-tip') ? 0 : 1; m.querySelector('#lac-input').value = String(MathsMixUi._q.q.answer); m.querySelector('.lac-form').requestSubmit(); return n; })()");
+      await waitFor("!!document.getElementById('lac-next')");
+      await evaluate("document.getElementById('lac-next').click(); true");
+    }
+    if (!bare) throw new Error('aucune question sans aide : le cas visé n’est pas essayé');
+    return `${bare} questions sur 10 sans aide`;
+  });
+
+  await step('Tableaux au téléphone : entiers si possible, sans mot coupé', async () => {
+    await send('Emulation.setDeviceMetricsOverride', { width: 360, height: 740, deviceScaleFactor: 1, mobile: true });
+    await goto(BASE + '?chapitre=N3&onglet=fiches');
+    await waitFor("window.MathsApp && MathsApp.currentChapterId === 'N3' && !!document.querySelector('.math-p')");
+    const seen = await evaluate(`(async () => {
+      const box = document.createElement('div'); document.querySelector('.math-p').parentElement.prepend(box);
+      const small = '| Planète | Mercure | Terre | Neptune |\\n|:---|:---:|:---:|:---:|\\n| Distance au Soleil (km) | $5{,}8 \\\\times 10^{7}$ | $1{,}5 \\\\times 10^{8}$ | $4{,}5 \\\\times 10^{9}$ |';
+      const large = '| Grandeur | Première | Deuxième | Troisième | Quatrième | Cinquième | Sixième | Septième |\\n|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|\\n| Température | $5{,}8 \\\\times 10^{7}$ | 1 | 2 | 3 | 4 | 5 | 6 |';
+      box.innerHTML = MathsRenderer.markdownToHtml(small) + MathsRenderer.markdownToHtml(large); MathsRenderer.renderElement(box);
+      await new Promise((r) => setTimeout(r, 400));
+      const cut = (cell) => { const r = document.createRange(); r.selectNodeContents(cell); return r.getClientRects().length; };
+      const out = [...box.querySelectorAll('.math-table-container')].map((t) => ({ hidden: t.scrollWidth - t.clientWidth, tight: t.classList.contains('is-tight'), firstHead: cut(t.querySelector('th')) }));
+      box.remove(); return out;
+    })()`);
+    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    if (seen.length !== 2 || seen[0].hidden > 1 || seen[1].hidden < 2 || seen[1].tight || seen.some((t) => t.firstHead !== 1)) throw new Error(JSON.stringify(seen));
+    return 'petit tableau entier, grand tableau qui défile';
+  });
+
+  await step('Double clic sur « Valider », cinquième choix au clavier, fiches indisponibles, liste des chapitres au téléphone', async () => {
+    await goto(BASE + '?chapitre=4N1&onglet=entrainement');
+    await waitFor("window.MathsApp && MathsApp.currentChapterId === '4N1' && !!MathsAdaptiveEngine.state.currentExercise && !!document.querySelector('#exercise-input-zone > *')");
+    const put = (q) => evaluate("(() => { MathsAdaptiveEngine.state.currentExercise = Object.assign({ id: 'essai', chapterId: '4N1', tier: 1, title: 'Essai', hint1: 'Indice.', hint2: 'Indice.', solution: 'Correction.' }, " + JSON.stringify(q) + "); MathsAdaptiveEngine.state.mistakesOnCurrent = 0; MathsApp.renderTrainingView(); return true; })()");
+    const shown = () => evaluate("({ statement: MathsAdaptiveEngine.state.currentExercise.statement, feedback: document.getElementById('exercise-feedback-zone').innerText, box: document.getElementById('exercise-statement-box').innerText })");
+    // Réponse juste, double clic : la correction reste à l'écran
+    await put({ type: 'exact', statement: 'Calculer $-3 + 10$.', answer: '7' });
+    const at = await evaluate("(() => { document.getElementById('math-user-input').value = '7'; const b = document.getElementById('btn-validate-answer'); b.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()");
+    for (const clickCount of [1, 2]) for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: at.x, y: at.y, button: 'left', clickCount });
+    const first = await shown();
+    if (!/Bravo/.test(first.feedback) || !/-3 \+ 10/.test(first.statement)) throw new Error('double clic : la correction est sautée (' + JSON.stringify(first).slice(0, 160) + ')');
+    // Un QCM à cinq choix se fait aussi au clavier
+    await evaluate("(() => { for (const id of ['reward-unlock-modal', 'unlock-modal']) { const m = document.getElementById(id); if (m) m.style.display = 'none'; } return true; })()");
+    await put({ type: 'mcq', statement: 'Quel est le cinquième choix ?', options: ['un', 'deux', 'trois', 'quatre', 'cinq'], correctIndex: 4, answer: 'cinq' });
+    await evaluate("(() => { if (document.activeElement) document.activeElement.blur(); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'e', bubbles: true })); return true; })()");
+    const picked = await evaluate("[...document.querySelectorAll('.mcq-opt-btn')].findIndex((b) => b.classList.contains('selected') || b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-checked') === 'true')");
+    if (picked !== 4) throw new Error('touche E : choix ' + (picked + 1) + ' au lieu de 5');
+    // Fiches indisponibles : l'exercice reste en place
+    await evaluate("(() => { MathsApp.showChapterFailure('4N1', 'sheets'); return true; })()");
+    if (!/cinquième choix/.test((await shown()).box)) throw new Error('fiches indisponibles : l’exercice a disparu');
+    // Accueil du téléphone : « Tous mes chapitres » ouvre la liste
+    await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    await goto(BASE);
+    const list = "[...document.querySelectorAll('#home-next button')].find((b) => /^Tous mes chapitres/.test(b.textContent.trim()) && b.getClientRects().length)";
+    await waitFor('!!' + list);
+    await evaluate(list + '.click(); true');
+    await waitFor("(() => { const c = document.querySelector('#sidebar-chapters.mobile-open .chapter-card'); return !!c && c.getClientRects().length > 0; })()");
+    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    return 'quatre gestes';
   });
 
   await step('Entraînement : exemple résolu, exercice du même type, « Trouver l’erreur » et schéma', async () => {
@@ -1328,10 +1413,13 @@ async function step(label, fn) {
         file = fs.readdirSync(dlDir).find(f => f.endsWith('.json'));
       }
       if (!file) throw new Error('sauvegarde non téléchargée');
+      // Fichier encore touché par le système juste après le téléchargement : le lire trop tôt échoue (NotReadableError)
+      const etat = () => { const s = fs.statSync(path.join(dlDir, file)); return `${s.size}|${s.mtimeMs}`; };
+      for (let i = 0, avant = ''; i < 20 && etat() !== avant; i++) { avant = etat(); await sleep(250); }
       const saved = JSON.parse(fs.readFileSync(path.join(dlDir, file), 'utf8'));
       if (saved.theme !== theme && (saved.user || {}).theme !== theme && JSON.stringify(saved).indexOf(theme) < 0) throw new Error('sauvegarde sans le thème');
       // Restauration : on modifie la progression, puis on recharge le fichier via le vrai sélecteur de fichier
-      await evaluate(`localStorage.setItem('maths_3e_progress_v1', JSON.stringify({ theme: 'light' })); window.confirm = () => true; true`);
+      await evaluate(`localStorage.setItem('maths_3e_progress_v1', JSON.stringify({ theme: '${theme === 'light' ? 'dark' : 'light'}' })); window.confirm = () => true; true`);
       await send('Page.setInterceptFileChooserDialog', { enabled: true });
       const chooser = new Promise(r => { fileChooserWaiter = r; });
       // userGesture : input.click() n'ouvre le sélecteur de fichier qu'avec une activation utilisateur

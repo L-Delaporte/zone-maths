@@ -137,7 +137,7 @@ window.MATHS_COURSES_1TC = {
       },
       {
         "title": "2. Construire un tableau à partir de pourcentages",
-        "content": "Quand l'énoncé donne des pourcentages, on reconstitue les effectifs (au besoin sur un effectif fictif, par exemple $1\\,000$) :\n• on calcule les effectifs marginaux, puis les cases à l'aide des fréquences conditionnelles ($\\text{case} = f \\times \\text{effectif de la population de référence}$) ;\n• on complète par différences, en vérifiant que chaque ligne et chaque colonne a le bon total.\nLes fréquences $f_A(B)$ et $f_B(A)$ sont en général **différentes** : leurs dénominateurs ne sont pas les mêmes."
+        "content": "Quand l'énoncé donne des pourcentages, on reconstitue les effectifs (au besoin sur un effectif fictif, par exemple $1\\,000$) :\n• on calcule les effectifs marginaux, puis les cases à l'aide des fréquences conditionnelles (une case s'obtient en multipliant la fréquence $f$ par l'effectif de la population de référence) ;\n• on complète par différences, en vérifiant que chaque ligne et chaque colonne a le bon total.\nLes fréquences $f_A(B)$ et $f_B(A)$ sont en général **différentes** : leurs dénominateurs ne sont pas les mêmes."
       },
       {
         "title": "3. Nuage de points et point moyen",

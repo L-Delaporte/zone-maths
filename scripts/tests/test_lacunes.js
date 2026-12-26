@@ -78,7 +78,11 @@ map.skills.forEach((s) => {
   if (s.method) {
     const [chapter, start] = s.method;
     const plain = (t) => t.replace(/^Méthode : /, '');
-    const found = ((courses[chapter] || {}).methods || []).some((m) => plain(m.title).startsWith(start));
+    const found = ((courses[chapter] || {}).methods || []).find((m) => plain(m.title).startsWith(start));
+    // Le rappel est montré seul : ni « graphique du cours », ni « tableau ci-dessus » sans figure dans la méthode
+    const alone = found ? [found.example, ...(found.steps || [])].join('\n') : '';
+    const elsewhere = /<svg|\|[^\n]*\|/.test(alone) ? null : alone.match(/(?:figure|graphique|tableau|courbe|schéma|droite)[^.\n]{0,40}(?:ci-dessus|ci-dessous|ci-contre|du cours)/i);
+    check(!elsewhere, `${s.id} : le rappel renvoie à quelque chose d'invisible (« ${elsewhere && elsewhere[0]} »)`);
     check(found, `${s.id} : méthode introuvable dans ${chapter} (« ${start} »)`);
     if (chapters[chapter]) check(rank(chapters[chapter].level) <= rank(s.level), `${s.id} : méthode d'une classe supérieure`);
   }

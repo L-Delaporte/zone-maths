@@ -52,6 +52,13 @@ const count = (s, needle) => s.split(needle).length - 1;
 // ---------------------------------------------------------------------------
 check('js/mathRenderer.js ne doit contenir aucun lookbehind (?<! ou (?<=', !/\(\?<[!=]/.test(source));
 
+// Ce qui reste sur la ligne d'une formule : ponctuation, unité, fin de mot
+for (const [after, kept] of [[' m\u00a0?', ' m\u00a0?'], [' cm², puis', ' cm²,'], [' € de', ' €'], ['\u00a0%.', '\u00a0%.'], [' km/h.', ' km/h.'], [' h 30', ' h'], ['-uplet', '-uplet'], [').', ').'],
+  [' heures', ''], [' année', ''], [' L\u2019aire', ''], [' et', ''], [' ; 5', ''], ['', '']]) {
+  const got = (after.match(rendererCtx.window.MathsRenderer.GLUE_AFTER) || [''])[0];
+  check(`collé à une formule : « ${after} »`, got === kept, `« ${got} » au lieu de « ${kept} »`);
+}
+
 // ---------------------------------------------------------------------------
 // 2. Code
 // ---------------------------------------------------------------------------
@@ -155,6 +162,8 @@ has('attributs des balises intacts', '<span title="a : b">c</span>', 'title="a :
   const out = md('Texte\n\n%%%MATH_SVG_BLOCK_S0%%%\n\nSuite');
   check('jeton SVG du build conservé hors paragraphe', out.includes('\n%%%MATH_SVG_BLOCK_S0%%%\n'), out);
 }
+has('puces en retrait sous une ligne numérotée', '1. Critères :\n  - par 2 ;\n  – par 3 ;\n\t* par 5.', '<ul class="math-list">', '<li class="math-bullet">par 2\u202f;</li>', '<li class="math-bullet">par 3\u202f;</li>', '<li class="math-bullet">par 5.</li>');
+has('ni trait de séparation ni italique changés en puces', 'a\n\n---\n\n*italique* et 2 * 3', '<hr class="math-divider" />', '<em>italique</em> et 2 * 3');
 has('jeton de formule du build', '**@@KX0@@** et *@@KX1@@*', '<strong>@@KX0@@</strong> et <em>@@KX1@@</em>');
 has('jeton de formule du build dans un tableau', '| @@KX0@@ | b |\n|---|---|\n| 1 | 2 |', '@@KX0@@</th>');
 
@@ -194,6 +203,8 @@ dataCtx.self = dataCtx;
 vm.createContext(dataCtx);
 const files = dataFiles();
 check('index.html : fichiers de données trouvés', files.length > 0);
+const load = (f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), dataCtx, { filename: f });
+require('./load_site').DRAWING_FILES.forEach(load);
 const globalsBefore = new Set(Object.keys(dataCtx));
 files.forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), dataCtx, { filename: f }));
 
@@ -220,8 +231,33 @@ for (const [text, where] of texts) {
   for (const m of plain.matchAll(FORMULA_RE)) check(`${where} : « < » brut dans une formule`, !m[0].includes('<'), m[0]);
 }
 
+// ---------------------------------------------------------------------------
+// 8. Écriture française des formules : crochets tournés vers l'extérieur, espace devant « ; », rien de perdu
+// ---------------------------------------------------------------------------
+const R = rendererCtx.window.MathsRenderer;
+for (const [tex, expected] of [
+  [']-\\infty ; 0[ \\cup ]0 ; +\\infty[', '\\mathopen{]}-\\infty\\,; 0\\mathclose{[} \\cup \\mathopen{]}0\\,; +\\infty\\mathclose{[}'],
+  ['x \\in ]0;1]', 'x \\in \\mathopen{]}0\\,;1]'], ['A(1 ; 3)', 'A(1\\,; 3)'], ['[0 ; 1]', '[0\\,; 1]'],
+  [']\\sqrt[3]{2} ; 5[', '\\mathopen{]}\\sqrt[3]{2}\\,; 5\\mathclose{[}'], ['\\left]-2 ; 5\\right[', '\\left]-2\\,; 5\\right['],
+  ['\\sqrt[3]{x} ; \\sqrt[3]{y}', '\\sqrt[3]{x}\\,; \\sqrt[3]{y}'], ['x &= 1 \\\\[4pt] y &= 2 ; 3 \\\\[4pt] z', 'x &= 1 \\\\[4pt] y &= 2\\,; 3 \\\\[4pt] z'],
+  ['a\\;b', 'a\\;b'], ['0\\,;\\,1', '0\\,;\\,1'], ['\\text{sur ]0 ; 1[}', '\\text{sur ]0 ; 1[}'], ['\\int_{[0 ; 1]} f', '\\int_{[0 ; 1]} f'], ['[AB] - 2', '[AB] - 2']
+]) check(`écriture française : ${tex}`, R.frenchTex(tex) === expected, R.frenchTex(tex));
+const katex = require(path.join(ROOT, 'vendor', 'katex', 'katex.min.js'));
+const drawn = (tex) => { const h = katex.renderToString(tex, { throwOnError: true, strict: 'ignore' }); return h.slice(h.indexOf('class="katex-html"')).replace(/^[^>]*>|<[^>]+>|[\s\u200b\u00a0]/g, ''); };
+const formulas = new Set();
+for (const text of texts.keys()) for (const m of text.replace(/```[\s\S]*?```|<svg[\s\S]*?<\/svg>/g, '').matchAll(/\$\$([\s\S]+?)\$\$|\$((?:\\\$|[^$])+?)\$/g)) if ((m[1] || m[2]).includes(';')) formulas.add(m[1] || m[2]);
+let french = 0;
+for (const tex of formulas) {
+  const out = R.frenchTex(tex);
+  if (out === tex) continue;
+  let before; try { before = drawn(tex); } catch (e) { continue; } // formule fausse : test_data_content.js s'en charge
+  try { check(`écriture française : signes perdus dans ${tex.slice(0, 90)}`, drawn(out) === before, out.slice(0, 120)); } catch (e) { check(`écriture française : ${tex.slice(0, 90)}`, false, e.message); }
+  french++;
+}
+check('écriture française : formules à crochets ou à « ; » trouvées', french > 2000, french);
+
 if (failures) {
   console.error(`\n✖ ${failures} problème(s) de rendu.`);
   process.exit(1);
 }
-console.log(`✔ Rendu Markdown : cas unitaires et ${texts.size} textes des données.`);
+console.log(`✔ Rendu Markdown : cas unitaires, ${texts.size} textes des données, ${french} formules écrites à la française.`);

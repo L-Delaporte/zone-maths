@@ -39,6 +39,7 @@ const path = require('path');
 const vm = require('vm');
 const crypto = require('crypto');
 const { CSP_META } = require('./csp.js');
+const { hasLight, lightPath } = require('./light.js');
 const { loadSiteData } = require('./tests/load_site.js');
 const { buildSujets, loadSujets, RUBRIQUES } = require('./sujets_pages.js');
 
@@ -68,9 +69,11 @@ function emit(file, content) {
   fs.writeFileSync(file, content);
 }
 
-// Même empreinte que scripts/build_versions.js : l'application et les cours partagent le cache du service worker.
+// Mêmes fichiers (copies allégées) et même empreinte que scripts/build_versions.js, à lancer avant : l'application et les cours
+// partagent le cache du service worker.
 const assetVersions = new Map();
-function versioned(rel) {
+function versioned(source) {
+  const rel = hasLight(source) ? lightPath(source) : source;
   if (!assetVersions.has(rel)) {
     assetVersions.set(rel, crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, rel))).digest('hex').slice(0, 10));
   }
@@ -385,10 +388,15 @@ const ucFirst = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 // ---------------------------------------------------------------------------
 const katexErrors = [];
 let currentPage = '';
+let RENDERER = null; // window.MathsRenderer (js/mathRenderer.js) : mêmes règles d'affichage que l'application
 
 function renderTex(tex, display) {
   try {
-    const out = katex.renderToString(tex, { displayMode: display, throwOnError: false, strict: 'ignore', output: 'htmlAndMathml' });
+    let out = katex.renderToString(RENDERER.prepareTex(tex), { displayMode: display, throwOnError: false, strict: 'ignore', output: 'htmlAndMathml' });
+    const drawn = display ? '' : out.slice(out.indexOf('class="katex-html"')).replace(/^[^>]*>|<[^>]+>/g, '');
+    const short = !display && RENDERER.isShortFormula(drawn);
+    if (!short || RENDERER.emWidth(drawn) > 8) out = RENDERER.foldFormula(out);
+    if (short) out = out.replace('<span class="katex">', '<span class="katex math-short">');
     if (out.includes('katex-error')) katexErrors.push({ page: currentPage, tex: tex.slice(0, 90) });
     return out;
   } catch (e) {
@@ -397,35 +405,46 @@ function renderTex(tex, display) {
   }
 }
 
-/** Remplace les formules par des jetons ; renvoie [texte, rendus]. Le contenu des blocs ``` est préservé. */
+/** Remplace les formules par des jetons ; renvoie le texte, les rendus et les formules (tex). Le contenu des blocs ``` est préservé. */
 function extractMath(text) {
-  const store = [];
+  const store = [], tex = [];
   const codeBlocks = [];
-  let t = String(text).replace(/```[\s\S]*?```/g, (m) => { codeBlocks.push(m); return `\u0002${codeBlocks.length - 1}\u0002`; });
+  let t = RENDERER.gridTables(String(text)).replace(/```[\s\S]*?```/g, (m) => { codeBlocks.push(m); return `\u0002${codeBlocks.length - 1}\u0002`; });
   const svgs = [];
   t = t.replace(/<svg[\s\S]*?<\/svg>/gi, (m) => { svgs.push(m); return `\u0003${svgs.length - 1}\u0003`; });
-  const put = (tex, display) => { store.push(renderTex(tex.trim(), display)); return `@@KX${store.length - 1}@@`; };
+  const put = (x, display) => { tex.push(x.trim()); store.push(renderTex(x.trim(), display)); return `@@KX${store.length - 1}@@`; };
   t = t.replace(/\$\$([\s\S]+?)\$\$/g, (m, x) => put(x, true));
   t = t.replace(/\\\[([\s\S]+?)\\\]/g, (m, x) => put(x, true));
   t = t.replace(/\\\(([\s\S]+?)\\\)/g, (m, x) => put(x, false));
   t = t.replace(/(^|[^\\])\$((?:\\\$|[^$])+?)\$/g, (m, pre, x) => (/\n\s*\n/.test(x) ? m : pre + put(x, false)));
   t = t.replace(/\u0002(\d+)\u0002/g, (m, i) => codeBlocks[+i]);
-  return { t, store, svgs };
+  return { t, store, svgs, tex };
 }
+/** Une règle de l'application (GLUE_BEFORE, GLUE_AFTER) relue avec les entités des espaces insécables. */
+const withEntities = (re) => re.source.replace(/^\^|\$$/g, '').split('[ \\u00a0\\u202f]').join('(?:[ \\u00a0\\u202f]|&nbsp;|&#8239;)').split('[\\u00a0\\u202f]').join('(?:[\\u00a0\\u202f]|&nbsp;|&#8239;)');
+let GLUE = null;
 function restoreMath(html, store, svgs) {
+  GLUE = GLUE || new RegExp(`((?:${withEntities(RENDERER.GLUE_BEFORE)})?)@@KX(\\d+)@@(${withEntities(RENDERER.GLUE_AFTER)})`, 'g');
   return html
     .replace(/(?:<br ?\/>)?@@KX(\d+)@@(?:<br ?\/>)?/g, (m, i) => (store[+i].startsWith('<span class="katex-display"') ? store[+i] : m))
     .replace(/\u0003(\d+)\u0003/g, (m, i) => svgs[+i])
-    .replace(/@@KX(\d+)@@/g, (m, i) => store[+i]);
+    // Une parenthèse, un point ou une unité ne passe pas seul à la ligne : même règle que glueFormulas (js/mathRenderer.js)
+    .replace(GLUE,
+      (m, before, i, after) => ((before || after) && !store[+i].startsWith('<span class="katex-display"') ? `<span class="math-glue">${before}${store[+i]}${after}</span>` : before + store[+i] + after));
 }
 
 let MD = null; // window.MathsRenderer.markdownToHtml
 /** Bloc riche : markdown de l'application + KaTeX. Les titres internes sont rétrogradés (h4+). */
 function rich(text) {
   if (!text) return '';
-  const { t, store, svgs } = extractMath(text);
+  const { t, store, svgs, tex } = extractMath(text);
+  RENDERER.mathTokens = {
+    read: (c) => c.replace(/@@KX(\d+)@@/g, (_, i) => `$${tex[+i]}$`),
+    keep: (f) => { tex.push(f.slice(1, -1)); store.push(renderTex(f.slice(1, -1), false)); return `@@KX${store.length - 1}@@`; }
+  };
   // SVG : jeton reconnu par markdownToHtml (pas de <p> autour) mais non restauré par lui.
   let html = MD(t.replace(/\u0003(\d+)\u0003/g, '%%%MATH_SVG_BLOCK_S$1%%%'));
+  RENDERER.mathTokens = null;
   html = html.replace(/%%%MATH_SVG_BLOCK_S(\d+)%%%/g, '\u0003$1\u0003');
   html = html.replace(/<(\/?)h([1-5])( class="math-h\d")?>/g, (m, close, n) => {
     const lvl = Math.min(6, Math.max(4, +n + 3));
@@ -619,17 +638,20 @@ function courseSections(ch, course, capes) {
     out.push({ id: 'cours', title: 'Notions clés', html: `<article class="cours-card">${rich(ch.description)}</article>` });
     return out;
   }
-  if (course.intro) out.push(introSection(course));
   const objectives = course.objectives && course.objectives.length ? course.objectives : ch.skills;
-  if (objectives && objectives.length) out.push({ id: 'objectifs', title: 'Objectifs du chapitre',
-    html: `<ul class="cours-list">${objectives.map((o) => `<li>${inline(o)}</li>`).join('')}</ul>` });
+  const goals = objectives && objectives.length ? `<ul class="cours-list">${objectives.map((o) => `<li>${inline(o)}</li>`).join('')}</ul>` : '';
+  if (course.intro) { // objectifs repliés à la suite : sur un téléphone, le cours commence un écran plus tôt
+    const short = introSection(course);
+    if (goals) short.html += `\n<details class="course-details" id="objectifs"><summary>Objectifs du chapitre</summary><div class="course-details-body">${goals}</div></details>`;
+    out.push(short);
+  } else if (goals) out.push({ id: 'objectifs', title: 'Objectifs du chapitre', html: goals });
   const kp = course.keyPoints || course.sections || [];
   if (kp.length) out.push({ id: 'cours', title: 'Le cours',
     html: kp.map((k) => `<article class="cours-card"><h3>${inline(k.title)}${scopePill(k.scope)}</h3>${rich(k.content)}</article>`).join('\n') });
   if ((course.methods || []).length) out.push({ id: 'methodes', title: 'Méthodes et exemples rédigés',
     html: course.methods.map((m) => `<article class="cours-card cours-method"><h3>${inline(m.title)}</h3>
 ${m.example ? `<div class="cours-example"><p class="cours-example-label">Exemple</p>${rich(m.example)}</div>` : ''}
-${(m.steps || []).length ? `<ol class="cours-steps">${m.steps.map((s) => `<li>${rich(s)}</li>`).join('')}</ol>` : ''}</article>`).join('\n') });
+${(m.steps || []).length ? `<ol class="cours-steps">${m.steps.map((s) => `<li>${RENDERER.stepHtml(s, rich)}</li>`).join('')}</ol>` : ''}</article>`).join('\n') });
   // Agrégation : développements démontrés, vrai ou faux, questions du jury
   (course.lessonIndex || []).forEach((g, i) => out.push({ id: `lecons-${i + 1}`, title: inline(g.title),
     html: `${g.intro ? rich(g.intro) : ''}\n${g.lessons.map((l) => `<details class="cours-flash"><summary>${l.n}. ${inline(l.t)}</summary><div class="cours-flash-a"><ul class="cours-list">${l.items.map((d) => `<li>${esc(d.num)}${NB}: ${inline(d.title)}</li>`).join('')}</ul></div></details>`).join('\n')}` }));
@@ -1071,7 +1093,8 @@ function registryRedirects(currentPaths) {
 function main() {
   const win = loadData();
   CHAPTERS = win.MATHS_CHAPTERS || [];
-  MD = win.MathsRenderer.markdownToHtml.bind(win.MathsRenderer);
+  RENDERER = win.MathsRenderer;
+  MD = RENDERER.markdownToHtml.bind(RENDERER);
   const CH = win.MATHS_CHAPTERS || [];
   const COURSES = win.MATHS_COURSES || {};
   const EXOS = win.MATHS_EXERCISES || {};

@@ -32,10 +32,10 @@
         content: r`Beaucoup de points se perdent en première année à cause d'une règle inventée. On commence donc par fixer celles qui sont sûres.
 
 :::propriete Puissances et racines
-Pour $a > 0$, $b > 0$ et $m, n$ entiers :
+Pour $a > 0$, $b > 0$ et $m, n$ entiers relatifs :
 • $a^m a^n = a^{m+n}$, $\dfrac{a^m}{a^n} = a^{m-n}$ et $(a^m)^n = a^{mn}$ ;
 • $(ab)^n = a^n b^n$ ;
-• $\sqrt{ab} = \sqrt{a}\,\sqrt{b}$ et $\sqrt{\dfrac{a}{b}} = \dfrac{\sqrt{a}}{\sqrt{b}}$.
+• $\sqrt{ab} = \sqrt{a}\,\sqrt{b}$ (même si $a$ ou $b$ est nul) et $\sqrt{\dfrac{a}{b}} = \dfrac{\sqrt{a}}{\sqrt{b}}$.
 
 Pour **tout** réel $x$ : $\sqrt{x^2} = |x|$. Par convention, $x^0 = 1$, même pour $x = 0$.
 :::
@@ -80,10 +80,12 @@ Soient $a \le b$ deux réels.
 • **Élever au carré** : si $0 \le a \le b$, alors $a^2 \le b^2$.
 :::
 
-:::exemple Encadrer une différence
+:::exemple Encadrer une différence, un quotient
 On sait que $1 \le x \le 3$ et $2 \le y \le 5$. On ne soustrait **jamais** deux encadrements. On écrit $x - y = x + (-y)$.
 
 En multipliant par $-1$ : $-5 \le -y \le -2$. On additionne : $-4 \le x - y \le 1$.
+
+On ne les divise pas non plus. On écrit $\dfrac{x}{y} = x \times \dfrac{1}{y}$, avec $\dfrac{1}{5} \le \dfrac{1}{y} \le \dfrac{1}{2}$. Tout est positif, donc on multiplie : $\dfrac{1}{5} \le \dfrac{x}{y} \le \dfrac{3}{2}$.
 :::
 
 :::question Si $x < 3$, a-t-on $x^2 < 9$ ?
@@ -143,7 +145,7 @@ $\displaystyle\sum_{k=1}^{2} k \times k = 1 + 4 = 5$, mais $\left(\displaystyle\
 :::
 
 :::question Combien vaut $\displaystyle\prod_{k=1}^{n} 2k$ ?
-$2^n \times (1 \times 2 \times \dots \times n) = 2^n\, n!$. Le facteur $2$ apparaît $n$ fois. Pour $n = 3$ : $2 \times 4 \times 6 = 48 = 2^3 \times 6$.
+Le facteur $2$ apparaît $n$ fois : on trouve $2^n \times (1 \times 2 \times \dots \times n)$. Le produit des entiers de $1$ à $n$ se note $n!$ et se lit « factorielle $n$ » (partie 6). La réponse est donc $2^n\, n!$. Pour $n = 3$ : $2 \times 4 \times 6 = 48 = 2^3 \times 6$.
 :::`
       },
       {
@@ -174,6 +176,8 @@ Le changement d'indice explique le calcul le plus utile du chapitre. Quand chaqu
 
 :::theoreme Somme télescopique
 $$\sum_{k=m}^{n} (a_{k+1} - a_k) = a_{n+1} - a_m.$$
+Avec la différence dans l'autre sens : $\displaystyle\sum_{k=m}^{n} (a_k - a_{k+1}) = a_m - a_{n+1}$.
+
 De même, si aucun $a_k$ n'est nul : $\displaystyle\prod_{k=m}^{n} \frac{a_{k+1}}{a_k} = \frac{a_{n+1}}{a_m}$.
 :::
 
@@ -181,7 +185,7 @@ De même, si aucun $a_k$ n'est nul : $\displaystyle\prod_{k=m}^{n} \frac{a_{k+1}
 1. Par linéarité, la somme vaut $\displaystyle\sum_{k=m}^{n} a_{k+1} - \sum_{k=m}^{n} a_k$.
 2. On pose $j = k + 1$ dans la première : elle devient $\displaystyle\sum_{j=m+1}^{n+1} a_j$.
 3. Les termes d'indices $m + 1$ à $n$ sont dans les deux sommes : ils s'annulent.
-4. Il reste $a_{n+1}$ dans la première et $a_m$ dans la seconde. Pour le produit, on simplifie de la même façon.
+4. Il reste $a_{n+1}$ dans la première et $a_m$ dans la seconde. En multipliant par $-1$, on obtient l'autre sens. Pour le produit, on simplifie de la même façon.
 :::
 
 :::exemple Une fraction coupée en deux
@@ -306,7 +310,7 @@ Pour écrire les bornes, on fixe l'indice extérieur et on demande : quelles val
 
 :::exemple Choisir le bon ordre
 Calculons $S_n = \displaystyle\sum_{1 \le i \le j \le n} \frac{i}{j}$. À $j$ fixé, $\dfrac{1}{j}$ est constant :
-$$\begin{aligned} S_n &= \sum_{j=1}^{n} \frac{1}{j} \sum_{i=1}^{j} i = \sum_{j=1}^{n} \frac{1}{j} \times \frac{j(j + 1)}{2} \\ &= \sum_{j=1}^{n} \frac{j + 1}{2} = \frac{n(n + 3)}{4}. \end{aligned}$$
+$$\begin{aligned} S_n &= \sum_{j=1}^{n} \frac{1}{j} \sum_{i=1}^{j} i \\ &= \sum_{j=1}^{n} \frac{1}{j} \times \frac{j(j + 1)}{2} \\ &= \sum_{j=1}^{n} \frac{j + 1}{2} = \frac{n(n + 3)}{4}. \end{aligned}$$
 Contrôle pour $n = 2$ : $1 + \dfrac{1}{2} + 1 = \dfrac{5}{2}$. Dans l'autre ordre, on tombe sur $\displaystyle\sum_{j=i}^{n} \frac{1}{j}$, qu'on ne sait pas simplifier.
 :::
 
@@ -430,6 +434,7 @@ Le terme en $x^2$ est $\displaystyle\binom{5}{2}(2x)^2 = 10 \times 4x^2 = 40x^2$
 • $\cos(\pi - x) = -\cos x$ et $\sin(\pi - x) = \sin x$.
 • $\cos(\pi + x) = -\cos x$ et $\sin(\pi + x) = -\sin x$.
 • $\cos\left(\frac{\pi}{2} - x\right) = \sin x$ et $\sin\left(\frac{\pi}{2} - x\right) = \cos x$.
+• $\cos\left(\frac{\pi}{2} + x\right) = -\sin x$ et $\sin\left(\frac{\pi}{2} + x\right) = \cos x$.
 :::
 
 :::theoreme Formules d'addition
@@ -469,7 +474,7 @@ $$\begin{aligned} \cos\frac{\pi}{12} &= \frac{1}{2} \times \frac{\sqrt{2}}{2} + 
 On prend maintenant $b = a = x$ dans les formules d'addition.
 
 :::corollaire Duplication
-$$\begin{aligned} \sin(2x) &= 2\sin x \cos x, \\ \cos(2x) &= \cos^2 x - \sin^2 x \\ &= 2\cos^2 x - 1 = 1 - 2\sin^2 x. \end{aligned}$$
+$$\begin{aligned} \sin(2x) &= 2\sin x \cos x, \\ \cos(2x) &= \cos^2 x - \sin^2 x \\ &= 2\cos^2 x - 1 \\ &= 1 - 2\sin^2 x. \end{aligned}$$
 À l'envers, ces formules font disparaître un carré :
 $$\begin{aligned} \cos^2 x &= \frac{1 + \cos(2x)}{2}, \\ \sin^2 x &= \frac{1 - \cos(2x)}{2}. \end{aligned}$$
 :::
@@ -496,11 +501,13 @@ Pour $\sin p - \sin q$, on remplace $q$ par $-q$ dans la deuxième formule.
 :::
 
 :::exemple Résoudre une équation avec un produit
-$\cos(3x) + \cos x = 0$ s'écrit $2\cos(2x)\cos x = 0$. Donc $\cos(2x) = 0$ ou $\cos x = 0$ : un produit est nul si l'un de ses facteurs est nul.
+$\cos(3x) + \cos x = 0$ s'écrit $2\cos(2x)\cos x = 0$. Un produit n'est nul que si l'un de ses facteurs est nul : $\cos(2x) = 0$ ou $\cos x = 0$.
+
+Donc $2x = \dfrac{\pi}{2} + k\pi$ ou $x = \dfrac{\pi}{2} + k\pi$. Les solutions sont les réels $\dfrac{\pi}{4} + \dfrac{k\pi}{2}$ et $\dfrac{\pi}{2} + k\pi$, avec $k \in \mathbb{Z}$.
 :::
 
 :::definition Linéariser
-Linéariser un produit ou une puissance de $\cos x$ et $\sin x$, c'est l'écrire comme une somme de termes en $\cos(kx)$ et $\sin(kx)$, sans aucun produit. On sait alors trouver une primitive terme à terme.
+Linéariser un produit ou une puissance de $\cos x$ et $\sin x$, c'est l'écrire comme une somme de termes en $\cos(kx)$ et $\sin(kx)$, sans puissance ni produit de cosinus et de sinus. On sait alors trouver une primitive terme à terme.
 :::
 
 :::exemple Linéariser $\cos^3 x$
@@ -534,7 +541,11 @@ Dans tout le tableau, $k$ parcourt $\mathbb{Z}$.
 | $\sin x = \sin a$ | $x = a + 2k\pi$ ou $x = \pi - a + 2k\pi$ |
 | $\tan x = \tan a$ | $x = a + k\pi$ |
 
-Pour la tangente, on suppose que $\tan a$ existe : $\cos a \neq 0$.
+Pour la tangente, on suppose que $\tan a$ existe : $\cos a \neq 0$. Par exemple, $\tan x = 1$ s'écrit $\tan x = \tan\frac{\pi}{4}$ : les solutions sont les réels $\frac{\pi}{4} + k\pi$.
+:::
+
+:::remarque La notation « modulo $2\pi$ »
+Au lieu de $x = a + 2k\pi$ avec $k \in \mathbb{Z}$, on écrit souvent $x \equiv a \ [2\pi]$, qui se lit « $x$ est congru à $a$ modulo $2\pi$ ».
 :::
 
 <svg class="geo-svg-figure" viewBox="0 0 350 255" width="350" height="255" style="width:100%; max-width:350px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Cercle trigonométrique. La droite verticale d’abscisse 1/2 le coupe en deux points, repérés par les angles π/3 et −π/3, ou 5π/3. L’arc situé à droite de cette droite, en vert, correspond à cos x supérieur ou égal à 1/2." xmlns="http://www.w3.org/2000/svg"><line x1="30" y1="130" x2="272" y2="130" stroke="var(--text-muted, #64748b)" stroke-width="1.5"/><line x1="150" y1="14" x2="150" y2="246" stroke="var(--text-muted, #64748b)" stroke-width="1.5"/><circle cx="150" cy="130" r="95" fill="none" stroke="var(--text-main, #0f172a)" stroke-width="1.6"/><path d="M197.5,47.73 A95,95 0 0 1 197.5,212.27" fill="none" stroke="var(--fig-vert, #047857)" stroke-width="5"/><line x1="197.5" y1="24" x2="197.5" y2="236" stroke="var(--fig-rouge, #dc2626)" stroke-width="1.6" stroke-dasharray="5 4"/><line x1="150" y1="130" x2="197.5" y2="47.73" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.6"/><line x1="150" y1="130" x2="197.5" y2="212.27" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.6"/><circle cx="197.5" cy="47.73" r="4.5" fill="var(--fig-bleu, #2563eb)"/><circle cx="197.5" cy="212.27" r="4.5" fill="var(--fig-bleu, #2563eb)"/><g font-family="system-ui, sans-serif" font-size="14"><text x="209.5" y="41.73" fill="var(--fig-bleu, #2563eb)" font-weight="700">π/3</text><text x="209.5" y="228.27" fill="var(--fig-bleu, #2563eb)" font-weight="700">−π/3, ou 5π/3</text><text x="202.5" y="123" fill="var(--fig-rouge, #dc2626)" font-weight="700">1/2</text><text x="251" y="148" fill="var(--text-main, #0f172a)">1</text><text x="144" y="147" text-anchor="end" fill="var(--text-main, #0f172a)">O</text><text x="255" y="82" fill="var(--fig-vert, #047857)" font-weight="700">cos x ≥ 1/2</text></g></svg>
@@ -708,7 +719,7 @@ Il y a égalité si et seulement si les listes $(x_k)$ et $(y_k)$ sont proportio
 :::
 
 :::exemple
-• Avec $y_k = 1$ pour tout $k$ : $\left(\displaystyle\sum_{k=1}^{n} x_k\right)^2 \le n\sum_{k=1}^{n} x_k^2$. Pour $1, 2, 3$ : $36 \le 3 \times 14 = 42$.
+• Avec $y_k = 1$ pour tout $k$ : $\displaystyle\left(\sum_{k=1}^{n} x_k\right)^2 \le n\sum_{k=1}^{n} x_k^2$. Pour $1, 2, 3$ : $36 \le 3 \times 14 = 42$.
 • Si $x^2 + y^2 = 1$, alors $(3x + 4y)^2 \le (9 + 16)(x^2 + y^2) = 25$, donc $3x + 4y \le 5$.
 :::
 
@@ -729,9 +740,10 @@ $1{,}01^{200} = (1 + 0{,}01)^{200} \ge 1 + 200 \times 0{,}01 = 3$, sans calculat
 
 Il reste l'outil le plus général : étudier une fonction.
 
-:::propriete Deux inégalités à connaître
+:::propriete Trois inégalités à connaître
 • Pour tout réel $x$ : $e^x \ge 1 + x$.
 • Pour tout $x > 0$ : $\ln x \le x - 1$.
+• Pour tout réel $x$ : $|\sin x| \le |x|$.
 :::
 
 <svg class="geo-svg-figure" viewBox="0 0 350 250" width="350" height="250" style="width:100%; max-width:350px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Courbe de la fonction exponentielle et droite d’équation y = 1 + x. La droite touche la courbe au point (0 ; 1) et reste en dessous partout ailleurs." xmlns="http://www.w3.org/2000/svg"><line x1="8" y1="180" x2="292" y2="180" stroke="var(--text-muted, #64748b)" stroke-width="1.5"/><line x1="150" y1="12" x2="150" y2="246" stroke="var(--text-muted, #64748b)" stroke-width="1.5"/><line x1="12.5" y1="243" x2="282" y2="37.2" stroke="var(--fig-rouge, #dc2626)" stroke-width="2"/><polyline points="12.5,176.55 15.15,176.38 17.79,176.2 20.44,176.02 23.09,175.82 25.73,175.61 28.38,175.4 31.03,175.17 33.67,174.93 36.32,174.68 38.97,174.42 41.62,174.15 44.26,173.86 46.91,173.56 49.56,173.24 52.2,172.9 54.85,172.55 57.5,172.19 60.14,171.8 62.79,171.4 65.44,170.97 68.08,170.53 70.73,170.06 73.38,169.57 76.03,169.06 78.67,168.52 81.32,167.95 83.97,167.36 86.61,166.73 89.26,166.08 91.91,165.39 94.55,164.67 97.2,163.92 99.85,163.13 102.49,162.29 105.14,161.42 107.79,160.5 110.43,159.54 113.08,158.54 115.73,157.48 118.38,156.37 121.02,155.2 123.67,153.98 126.32,152.7 128.96,151.35 131.61,149.94 134.26,148.45 136.9,146.9 139.55,145.27 142.2,143.56 144.84,141.76 147.49,139.87 150.14,137.89 152.78,135.82 155.43,133.64 158.08,131.36 160.72,128.96 163.37,126.44 166.02,123.8 168.67,121.03 171.31,118.12 173.96,115.07 176.61,111.87 179.25,108.51 181.9,104.99 184.55,101.29 187.19,97.41 189.84,93.34 192.49,89.06 195.13,84.58 197.78,79.87 200.43,74.94 203.07,69.76 205.72,64.32 208.37,58.62 211.02,52.64 213.66,46.36 216.31,39.77 218.96,32.85 221.6,25.6 224.25,17.99" fill="none" stroke="var(--fig-bleu, #2563eb)" stroke-width="2.4"/><circle cx="150" cy="138" r="4.5" fill="var(--text-main, #0f172a)"/><g font-family="system-ui, sans-serif" font-size="14"><text x="216.25" y="24.3" text-anchor="end" fill="var(--fig-bleu, #2563eb)" font-weight="700">y = eˣ</text><text x="264" y="83.2" fill="var(--fig-rouge, #dc2626)" font-weight="700">y = 1 + x</text><text x="159" y="153" fill="var(--text-main, #0f172a)">1</text><text x="144" y="197" text-anchor="end" fill="var(--text-main, #0f172a)">O</text></g></svg>
@@ -741,6 +753,8 @@ Il reste l'outil le plus général : étudier une fonction.
 2. $g'(x) < 0$ si $x < 0$ et $g'(x) > 0$ si $x > 0$ : $g$ décroît, puis croît.
 3. Son minimum est $g(0) = 0$. Donc $g(x) \ge 0$ pour tout $x$ : la première inégalité est démontrée.
 4. Pour $x > 0$, on l'applique au réel $\ln x$ : $x = e^{\ln x} \ge 1 + \ln x$.
+5. Pour le sinus, on pose $u(x) = x - \sin x$ et $v(x) = x + \sin x$ sur $[0 ; +\infty[$. Leurs dérivées $1 - \cos x$ et $1 + \cos x$ sont positives : $u$ et $v$ sont croissantes, et elles valent $0$ en $0$. Donc $u \ge 0$ et $v \ge 0$, c'est-à-dire $-x \le \sin x \le x$, ou encore $|\sin x| \le x$.
+6. Si $x < 0$, on applique ce résultat à $-x$ : $|\sin x| = |\sin(-x)| \le -x = |x|$.
 :::
 
 :::question On veut montrer que $\dfrac{x^2}{1 + x^4} \le \dfrac{1}{2}$ pour tout réel $x$. Que choisir ?
@@ -825,7 +839,7 @@ $$T_n = \frac{1}{2}\left(\frac{3}{2} - \frac{1}{n + 1} - \frac{1}{n + 2}\right).
           r`**Écarter les valeurs interdites.** Il faut $x \neq 1$.`,
           r`**Ne pas multiplier par $x - 1$.** Son signe n'est pas connu. On passe tout du même côté : $\dfrac{2x + 1}{x - 1} - 1 \ge 0$.`,
           r`**Réduire au même dénominateur.** $\dfrac{(2x + 1) - (x - 1)}{x - 1} = \dfrac{x + 2}{x - 1} \ge 0$.`,
-          r`**Étudier le signe.** Le numérateur s'annule en $-2$ et le dénominateur en $1$. Le quotient est positif si $x < -2$ ou $x > 1$, et nul si $x = -2$.`,
+          r`**Étudier le signe.** Le numérateur s'annule en $-2$ et le dénominateur en $1$. Le quotient est strictement positif si $x < -2$ ou $x > 1$, et nul si $x = -2$.`,
           r`**Conclure.** $]-\infty ; -2] \cup ]1 ; +\infty[$. Contrôle : $x = 0$ donne $-1 \ge 1$, qui est faux ; $x = 2$ donne $5 \ge 1$, qui est vrai.`
         ]
       },

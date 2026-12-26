@@ -892,7 +892,7 @@ window.MathsAdvancedGenerators = {
             `$AX = \\begin{pmatrix} ${a*x} & ${b*y} \\\\ ${c*x} & ${d*y} \\end{pmatrix}$`
           ],
           "Chaque ligne de $A$ est multipliée par le vecteur colonne $X$.",
-          `$(3 \\times 2) \\times (2 \\times 1) = (3 \\times 1)$.`,
+          `Une matrice $3 \\times 2$ multipliée par un vecteur $2 \\times 1$ donne un vecteur $3 \\times 1$ : il y a trois coordonnées à calculer.`,
           `On effectue le produit ligne par colonne : ligne 1 : $${this.paren(a)} \\times ${this.paren(x)} + ${this.paren(b)} \\times ${this.paren(y)} = ${r1}$, ligne 2 : $${this.paren(c)} \\times ${this.paren(x)} + ${this.paren(d)} \\times ${this.paren(y)} = ${r2}$, ligne 3 : $${this.paren(e)} \\times ${this.paren(x)} + ${this.paren(f)} \\times ${this.paren(y)} = ${r3}$. D'où $AX = \\begin{pmatrix} ${r1} \\\\ ${r2} \\\\ ${r3} \\end{pmatrix}$.`
         ), this._L1tup([r1, r2, r3]), 'Saisir les coordonnées (a ; b ; c) du vecteur colonne $AX$, de haut en bas, par exemple (3;-1;0).');
       }
@@ -2148,7 +2148,7 @@ window.MathsAdvancedGenerators = {
           c.distractors,
           `Le pôle $${c.poleDouble}$ est de multiplicité 2 (pôle double).`,
           "Chaque pôle multiple de multiplicité $m$ génère une somme de fractions $\\sum_{k=1}^m \\frac{\\alpha_k}{(X - a)^k}$.",
-          `Le dénominateur admet le pôle simple $${c.poleSimple}$ et le pôle double $${c.poleDouble}$. D'après le théorème fondamental de décomposition en éléments simples, le pôle double contribue par deux termes successifs. D'où la forme $${c.ans.replace(/\\$/g, '')}$.`
+          `Le dénominateur admet le pôle simple $${c.poleSimple}$ et le pôle double $${c.poleDouble}$. D'après le théorème fondamental de décomposition en éléments simples, le pôle double contribue par deux termes successifs. D'où la forme $${c.ans.replace(/\$/g, '')}$.`
         );
       }
     } else {
@@ -5082,7 +5082,7 @@ window.MathsAdvancedGenerators = {
       const ans = this.dec(e10 / 10);
       return this.makeMcq('L2-PRB', 1, 'Espérance d\'une variable aléatoire discrète',
         'Calculer $E(X) = \\sum x_i P(X = x_i)$',
-        `Une variable aléatoire $X$ suit la loi : $\\begin{array}{c|ccc} x_i & ${xs.join(' & ')} \\\\ \\hline P(X = x_i) & ${ps.map((p) => this.dec(p / 10)).join(' & ')} \\end{array}$. Calculer $E(X)$.`,
+        `Une variable aléatoire $X$ suit la loi : $\\begin{array}{c|c:c:c} x_i & ${xs.join(' & ')} \\\\ \\hline P(X = x_i) & ${ps.map((p) => this.dec(p / 10)).join(' & ')} \\end{array}$. Calculer $E(X)$.`,
         `$E(X) = ${ans}$`,
         [this.dec((xs[0] + xs[1] + xs[2]) / 3, 2), this.dec(e10), this.dec(-e10 / 10), this.dec((xs[0] * p3 + xs[1] * p2 + xs[2] * p1) / 10), this.dec(e10 / 10 + 1)].map((x) => `$E(X) = ${x}$`),
         '$E(X) = \\sum_i x_i \\, P(X = x_i)$.',
@@ -12301,7 +12301,7 @@ window.MathsAdvancedGenerators = {
         `Calculer $\\displaystyle \\sum_{n=${n0}}^{+\\infty} \\frac{${c}}{n(n + ${k})}$.`,
         this._cp_q(c * hn, k * hd),
         `Décompose en éléments simples : $\\frac{1}{n(n + ${k})} = ${k === 1 ? '' : this.frac(1, k)}\\left(\\frac{1}{n} - \\frac{1}{n + ${k}}\\right)$.`,
-        `Dans la somme partielle, seuls les $${k}$ premiers termes $\\frac{1}{n}$ (de $n = ${n0}$ à $n = ${n0 + k - 1}$) subsistent.`,
+        k === 1 ? `Dans la somme partielle, seul le premier terme $\\frac{1}{n}$ (pour $n = ${n0}$) subsiste.` : `Dans la somme partielle, seuls les $${k}$ premiers termes $\\frac{1}{n}$ (de $n = ${n0}$ à $n = ${n0 + k - 1}$) subsistent.`,
         `$\\sum_{n=${n0}}^{N} \\left(\\frac{1}{n} - \\frac{1}{n + ${k}}\\right) = ${hs} - \\sum_{n=N+1}^{N+${k}} \\frac{1}{n} \\to ${this.frac(hn, hd)}$. D'où la somme $${this.frac(c, k)} \\times ${this.frac(hn, hd)} = ${this.frac(c * hn, k * hd)}$.`);
     }
     if (t === 3 && this.randInt(0, 1)) {

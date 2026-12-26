@@ -11,7 +11,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { createSandbox, ROOT } = require('./load_site');
+const { courseFiles, createSandbox, ROOT } = require('./load_site');
 const { hintIssues, hintTemplate } = require('./hint_checks');
 
 const args = process.argv.slice(2);
@@ -21,7 +21,8 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 // --- Chargement : fichiers donnés explicitement, qu'ils soient déclarés ou non dans index.html ----------------------
 const sandbox = createSandbox();
-[...[...read('index.html').matchAll(/<script[^>]+src="(js\/data\/chapters[^"?]+)/g)].map((m) => m[1]), 'js/generatorsCore.js', 'js/adaptiveEngine.js', 'js/data/data_complementaires.js', 'js/complementairesGenerators.js']
+[...[...read('index.html').matchAll(/<script[^>]+src="(js\/data\/chapters[^"?]+)/g)].map((m) => m[1]), 'js/generatorsCore.js', 'js/adaptiveEngine.js', 'js/data/data_complementaires.js', 'js/complementairesGenerators.js', 'js/atelier.js',
+  ...courseFiles((c) => /^TC\d/.test(c.id)).filter((f) => f.startsWith('js/data/'))]
   .forEach((f) => vm.runInContext(read(f), sandbox, { filename: f }));
 const win = sandbox.window, G = win.MathsGenerators, ENGINE = win.MathsAdaptiveEngine, IDS = ['TC1', 'TC2'];
 const kCtx = {};

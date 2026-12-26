@@ -50,8 +50,7 @@ for (const [done, max] of [[[1], 1], [[1, 2], 2], [[1, 2, 3], 3], [[1, 2, 3, 4],
 // Chaque chapitre du collège et du lycée fournit des questions à écrire ; un exercice « du même type » garde le titre et le palier
 let twins = 0, asked = 0;
 const without = [];
-const EXCLUDED = ['G2bis']; // choix d'outil : écarté de la liste par MathsMixUi._chapters
-for (const c of win.MATHS_CHAPTERS.filter((x) => ['6eme', '5eme', '4eme', '3eme', '2nde', '1ere', 'tale'].includes(x.level || '3eme') && !EXCLUDED.includes(x.id))) {
+for (const c of win.MATHS_CHAPTERS.filter((x) => ['6eme', '5eme', '4eme', '3eme', '2nde', '1ere', 'tale'].includes(x.level || '3eme'))) {
   const seen = new Set();
   for (const tier of [1, 2, 3]) {
     const q = R.draw(c.id, tier, seen);

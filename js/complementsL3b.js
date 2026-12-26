@@ -1602,7 +1602,7 @@ L'erreur se comporte comme $C\,h^p$. **Quel est l'entier $p$, l'ordre de la mét
       hint1: r`Par combien l'erreur est-elle divisée quand $N$ est multiplié par $${q}$ ?`, hint2: r`Si l'erreur est $C\,h^p$, diviser $h$ par $${q}$ divise l'erreur par $${q}^p$.`,
       solution: r`Quand $N$ est multiplié par $${q}$, le pas $h$ est divisé par $${q}$.
 
-L'erreur est alors divisée par environ $\dfrac{${sci(e[0])}}{${sci(e[1])}} \approx ${mille(q ** p)}$, et le second quotient donne le même ordre de grandeur.
+Le quotient $\dfrac{${sci(e[0])}}{${sci(e[1])}}$ est proche de $${mille(q ** p)}$, et le second quotient aussi : l'erreur est divisée par environ $${mille(q ** p)}$.
 
 Or ${p === 1 ? r`$${q} = ${q}^p$ pour $p = 1$` : r`$${mille(q ** p)} = ${q}^{${p}}$`} : la méthode est d'ordre $p = ${p}$.
 

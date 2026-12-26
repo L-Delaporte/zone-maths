@@ -62,7 +62,7 @@ $$\begin{aligned} \sum_{k=1}^{42} 7k &= 7\sum_{k=1}^{42} k = 7 \times \frac{42 \
       hint2: r`Passe tout du même côté, puis factorise par $x$.`,
       solution: r`On ne divise pas par $x$, qui peut être nul. On passe tout du même côté et on factorise :
 $$x^3 - 4x = x(x^2 - 4) = x(x - 2)(x + 2).$$
-Un produit est nul quand l'un de ses facteurs est nul. Les solutions sont $-2$, $0$ et $2$.
+Un produit n'est nul que si l'un de ses facteurs est nul. Les solutions sont $-2$, $0$ et $2$.
 
 En divisant par $x$, on aurait obtenu $x^2 = 4$ et perdu la solution $0$.`
     },
@@ -220,7 +220,7 @@ On obtient $S = \dfrac{6\,561 + 1}{2} = 3\,281$.`
       hint2: r`La valeur $m$ apparaît dans $m^2 - (m - 1)^2 = 2m - 1$ cases.`,
       solution: r`On additionne par valeurs au lieu d'additionner par lignes. Les couples tels que $\max(i, j) \le m$ sont au nombre de $m^2$. La valeur $m$ apparaît donc dans $m^2 - (m - 1)^2 = 2m - 1$ cases.
 
-$$\begin{aligned} S &= \sum_{m=1}^{10} m(2m - 1) = 2\sum_{m=1}^{10} m^2 - \sum_{m=1}^{10} m \\ &= 2 \times 385 - 55 = 715. \end{aligned}$$`
+$$\begin{aligned} S &= \sum_{m=1}^{10} m(2m - 1) \\ &= 2\sum_{m=1}^{10} m^2 - \sum_{m=1}^{10} m \\ &= 2 \times 385 - 55 = 715. \end{aligned}$$`
     },
     {
       id: 'L1-CAL-4c', tier: 4, type: 'exact', title: 'La partie entière d\'une somme',
@@ -271,7 +271,7 @@ Le triplet $(2, 4, 4)$ convient : $2 + 8 + 8 = 18$ et $4 + 16 + 16 = 36$. Le min
 ### Exercice 1 : des calculs sûrs (3 points)
 1. Simplifier $A = \dfrac{2^7 \times 9^2}{6^4}$ et $B = \sqrt{50} - \sqrt{18} + \sqrt{8}$.
 2. Développer $(2 + \sqrt{3})^2$. En déduire une écriture plus simple de $\sqrt{7 + 4\sqrt{3}}$.
-3. L'égalité $\sqrt{x^2 + 9} = x + 3$ est-elle vraie pour tout $x \ge 0$ ? Pour quelles valeurs de $x$ l'est-elle ?
+3. L'égalité $\sqrt{x^2 + 9} = x + 3$ est-elle vraie pour tout $x \ge 0$ ? Pour quelles valeurs de $x \ge 0$ l'est-elle ?
 
 ### Exercice 2 : des encadrements (3 points)
 On suppose que $-1 \le x \le 2$ et $3 \le y \le 4$.
@@ -327,6 +327,7 @@ $B = 5\sqrt{2} - 3\sqrt{2} + 2\sqrt{2} = 4\sqrt{2}$.
 1. Par linéarité : $4 \times \dfrac{n(n + 1)}{2} - n = 2n(n + 1) - n = n(2n + 1)$.
 2. Il y a $2n - n + 1 = n + 1$ termes. On découpe :
 $$\begin{aligned} \sum_{k=n}^{2n} k &= \sum_{k=1}^{2n} k - \sum_{k=1}^{n-1} k \\ &= n(2n + 1) - \frac{n(n - 1)}{2} \\ &= \frac{3n(n + 1)}{2}. \end{aligned}$$
+Contrôle : c'est $n + 1$ fois $\dfrac{3n}{2}$, la moyenne du premier terme $n$ et du dernier terme $2n$.
 3. On développe, puis on factorise :
 $$\begin{aligned} &\sum_{k=1}^{n} (k^2 + k) \\ &= \frac{n(n + 1)(2n + 1)}{6} + \frac{n(n + 1)}{2} \\ &= \frac{n(n + 1)(2n + 4)}{6} \\ &= \frac{n(n + 1)(n + 2)}{3}. \end{aligned}$$
 4. $2^{2k-1} = 2 \times 4^{k-1}$ : c'est une somme géométrique de raison $4$, de premier terme $2$, avec $n$ termes. Elle vaut $2 \times \dfrac{4^n - 1}{4 - 1} = \dfrac{2(4^n - 1)}{3}$.
@@ -444,7 +445,7 @@ $$S_n = \frac{11}{6} - \frac{1}{n + 1} - \frac{1}{n + 2} - \frac{1}{n + 3}.$$
 3. Quel est le coefficient de $x^6$ dans le développement de $(x^2 + 3)^7$ ?
 4. a) Calculer la somme des trois premiers termes du développement de $(1 + 0{,}02)^5$, en commençant par $1$.
    b) Montrer que cette valeur approche $1{,}02^5$ avec une erreur inférieure à $10^{-4}$.`,
-      solution: r`**1.** La ligne $n = 4$ est $1, 4, 6, 4, 1$. La formule de Pascal $\displaystyle\binom{5}{k} = \binom{4}{k - 1} + \binom{4}{k}$ dit que chaque coefficient est la somme des deux qui sont au-dessus de lui. On obtient $1, 5, 10, 10, 5, 1$.
+      solution: r`**1.** La ligne $n = 4$ est $1, 4, 6, 4, 1$. Les deux coefficients du bord valent $1$. Pour $1 \le k \le 4$, la formule de Pascal $\displaystyle\binom{5}{k} = \binom{4}{k - 1} + \binom{4}{k}$ dit que chaque coefficient est la somme des deux qui sont au-dessus de lui. On obtient $1, 5, 10, 10, 5, 1$.
 
 **2.** On prend $a = x$ et $b = -2$. Les puissances de $-2$ sont $1, -2, 4, -8, 16, -32$, d'où
 $$\begin{aligned} (x - 2)^5 = {}&x^5 - 10x^4 + 40x^3 \\ &- 80x^2 + 80x - 32. \end{aligned}$$
@@ -646,7 +647,7 @@ Le membre de droite tend vers $1$. À gauche, $\ln(n + 1) \ge \ln n$, donc le qu
 1. On suppose que les $a_k$ ne sont pas tous nuls. En étudiant le trinôme $P(t) = \displaystyle\sum_{k=1}^{n} (a_k t + b_k)^2$, démontrer l'inégalité de Cauchy-Schwarz :
 $$\left(\sum_{k=1}^{n} a_k b_k\right)^2 \le \left(\sum_{k=1}^{n} a_k^2\right)\left(\sum_{k=1}^{n} b_k^2\right).$$
 Que se passe-t-il si tous les $a_k$ sont nuls ?
-2. En déduire que, pour tous réels $x_1, \dots, x_n$, $\left(\displaystyle\sum_{k=1}^{n} x_k\right)^2 \le n\sum_{k=1}^{n} x_k^2$.
+2. En déduire que, pour tous réels $x_1, \dots, x_n$, $\displaystyle\left(\sum_{k=1}^{n} x_k\right)^2 \le n\sum_{k=1}^{n} x_k^2$.
 3. Démontrer que $\displaystyle\sum_{k=1}^{n} \sqrt{k} \le n\sqrt{\frac{n + 1}{2}}$.
 4. On suppose que $x_k > 0$ pour tout $k$. Démontrer que
 $$\left(\sum_{k=1}^{n} x_k\right)\left(\sum_{k=1}^{n} \frac{1}{x_k}\right) \ge n^2.$$

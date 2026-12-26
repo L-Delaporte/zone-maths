@@ -508,12 +508,12 @@ $$${o.expr} = R\cos(x - \varphi), \quad R > 0, \quad \varphi \in\ ]-\pi ; \pi].$
   };
 
   const binSumCAL = () => {
-    const n = rnd(4, 9), a = rnd(2, 4), b = rnd(2, 3), [t, v, h, s] = pick([
+    const n = rnd(4, 9), a = rnd(2, 4), b = rnd(2, 3), [t, v, h, s, h1] = pick([
       () => { const N = a > 2 ? rnd(3, 5) : n > 7 ? 7 : n; return [som('k', 0, N, r`\binom{${N}}{k}\,${a}^k`), (1 + a) ** N, r`Compare avec $(a + b)^{${N}}$ pour $a = ${a}$ et $b = 1$.`, r`$1^{${N} - k} = 1$, donc on reconnaît la formule du binôme avec $a = ${a}$ et $b = 1$ : $S = (${a} + 1)^{${N}} = ${nb((1 + a) ** N)}$.`]; },
       () => { const N = rnd(4, 8), A = rnd(2, 4); return [som('k', 0, N, r`\binom{${N}}{k}\,(-1)^k\,${A}^k`), (1 - A) ** N, r`$(-1)^k \times ${A}^k = (-${A})^k$.`, r`$(-1)^k \times ${A}^k = (-${A})^k$. On reconnaît la formule du binôme avec $a = -${A}$ et $b = 1$ : $S = (1 - ${A})^{${N}} = ${nb((1 - A) ** N)}$.`]; },
       () => [som('k', 1, n, r`k\binom{${n}}{k}`), n * 2 ** (n - 1), r`$\displaystyle k\binom{n}{k} = n\binom{n - 1}{k - 1}$.`, r`$\displaystyle k\binom{${n}}{k} = ${n}\binom{${n - 1}}{k - 1}$, donc $S = ${n}\displaystyle\sum_{j=0}^{${n - 1}} \binom{${n - 1}}{j}$ avec $j = k - 1$. La somme restante vaut $2^{${n - 1}}$.
 
-$S = ${n} \times 2^{${n - 1}} = ${nb(n * 2 ** (n - 1))}$.`],
+$S = ${n} \times 2^{${n - 1}} = ${nb(n * 2 ** (n - 1))}$.`, r`Le facteur $k$ empêche d'appliquer tout de suite la formule du binôme. Quelle relation du cours permet de le remplacer par un nombre fixe ?`],
       () => { const N = a > 2 ? rnd(3, 4) : rnd(4, 6); return [som('k', 1, N, r`\binom{${N}}{k}\,${a}^k`), (1 + a) ** N - 1, r`La formule du binôme commence à $k = 0$ : quel terme manque ici ?`, r`La somme complète, de $0$ à $${N}$, vaut $(${a} + 1)^{${N}} = ${nb((1 + a) ** N)}$. Ici, le terme $k = 0$, qui vaut $1$, manque.
 
 $S = ${nb((1 + a) ** N)} - 1 = ${nb((1 + a) ** N - 1)}$.`]; },
@@ -525,7 +525,7 @@ $S = ${nb((1 + a) ** N)} - 1 = ${nb((1 + a) ** N - 1)}$.`]; },
 
 *Donner un entier.*`,
       answer: String(v), placeholder: 'Un entier',
-      hint1: r`Cherche deux nombres $a$ et $b$ pour lesquels cette somme ressemble au développement de $(a + b)^n$.`, hint2: h, solution: s
+      hint1: h1 || r`Cherche deux nombres $a$ et $b$ pour lesquels cette somme ressemble au développement de $(a + b)^n$.`, hint2: h, solution: s
     });
   };
 
@@ -765,14 +765,14 @@ Il est nul pour $k = ${k}$. Le terme constant vaut donc $\displaystyle\binom{${n
       () => { const m = rnd(3, 7), e = rnd(0, 2 * m), N = m * m + e, A = suite(1, m - 1, (i) => i * (2 * i + 1)), T = A.reduce((x, y) => x + y, 0); return [som('k', 1, N, r`\lfloor \sqrt{k} \rfloor`), T + m * (e + 1), r`$\lfloor \sqrt{k} \rfloor = i$ équivaut à $i^2 \le k < (i + 1)^2$ : il y a $2i + 1$ tels entiers.`, r`$\lfloor \sqrt{k} \rfloor = i$ équivaut à $i \le \sqrt{k} < i + 1$, soit $i^2 \le k \le (i + 1)^2 - 1$ : cela fait $2i + 1$ valeurs de $k$.
 
 • Pour $i$ de $1$ à $${m - 1}$, les paquets sont complets : $${A.map((x, i) => r`${i + 1} \times ${2 * i + 3}`).join(' + ')} = ${T}$.
-• Pour $i = ${m}$, $k$ va de $${m * m}$ à $${N}$ : $${e + 1}$ valeur${e ? 's' : ''}, soit $${m} \times ${e + 1} = ${m * (e + 1)}$.
+• Pour $i = ${m}$, ${e ? r`$k$ va de $${m * m}$ à $${N}$ : $${e + 1}$ valeurs` : r`il reste seulement $k = ${N}$`}, soit $${m} \times ${e + 1} = ${m * (e + 1)}$.
 
 Donc $S = ${T} + ${m * (e + 1)} = ${T + m * (e + 1)}$.`]; },
       () => { const d = rnd(3, 7), q = rnd(3, 8), e = rnd(0, d - 1), N = d * q + e, T = d * q * (q - 1) / 2; return [som('k', 1, N, r`\left\lfloor \frac{k}{${d}} \right\rfloor`), T + q * (e + 1), r`$\left\lfloor \dfrac{k}{${d}} \right\rfloor = i$ équivaut à $${d}i \le k < ${d}(i + 1)$ : il y a $${d}$ tels entiers.`, r`$\left\lfloor \dfrac{k}{${d}} \right\rfloor = i$ équivaut à $${d}i \le k \le ${d}i + ${d - 1}$ : cela fait $${d}$ valeurs de $k$.
 
 • Pour $i = 0$, les termes sont nuls.
 • Pour $i$ de $1$ à $${q - 1}$, les paquets sont complets : $${d}\displaystyle\sum_{i=1}^{${q - 1}} i = ${d} \times ${q * (q - 1) / 2} = ${T}$.
-• Pour $i = ${q}$, $k$ va de $${d * q}$ à $${N}$ : $${e + 1}$ valeur${e ? 's' : ''}, soit $${q * (e + 1)}$.
+• Pour $i = ${q}$, ${e ? r`$k$ va de $${d * q}$ à $${N}$ : $${e + 1}$ valeurs` : r`il reste seulement $k = ${N}$`}, soit $${q} \times ${e + 1} = ${q * (e + 1)}$.
 
 Donc $S = ${T} + ${q * (e + 1)} = ${T + q * (e + 1)}$.`]; }
     ])();
@@ -782,7 +782,7 @@ Donc $S = ${T} + ${q * (e + 1)} = ${T + q * (e + 1)}$.`]; }
 
 *Donner un entier.*`,
       answer: String(v), placeholder: 'Un entier',
-      hint1: r`Écris les dix premiers termes : beaucoup sont égaux. Regroupe-les.`, hint2: h, solution: s
+      hint1: r`Écris les premiers termes : beaucoup sont égaux. Regroupe-les.`, hint2: h, solution: s
     });
   };
 
@@ -840,7 +840,7 @@ Dans $[0 ; 2\pi[$, il reste $${angT(S[0])}$ et $${angT(S[1])}$.`
     carres: { sujet: r`On note $C = \displaystyle\sum_{k=1}^{n} k^2$. On démontre que $C = \dfrac{n(n + 1)(2n + 1)}{6}$.`, etapes: [r`En développant le cube, on a $(k + 1)^3 - k^3 = 3k^2 + 3k + 1$ pour tout $k$.`, r`On additionne cette égalité pour $k$ allant de $1$ à $n$. Le membre de gauche télescope : il vaut $(n + 1)^3 - 1$.`, r`Le membre de droite de la somme obtenue vaut $3C + \dfrac{3n(n + 1)}{2} + n$.`, r`En égalant les deux membres et en isolant $C$ : $3C = (n + 1)^3 - (n + 1) - \dfrac{3n(n + 1)}{2}$.`, r`On factorise par $n + 1$ : $3C = \dfrac{n(n + 1)(2n + 1)}{2}$, et il reste à diviser par $3$.`], retenir: r`Pour la somme des $k^2$, on télescope les cubes $k^3$ : on utilise toujours la puissance suivante.` },
     facteur: { sujet: r`On démontre que $a^n - b^n = (a - b)\displaystyle\sum_{k=0}^{n-1} a^{n-1-k}\,b^k$ pour $n \ge 1$.`, etapes: [r`On développe le membre de droite : c'est la somme, pour $k$ de $0$ à $n - 1$, des $(a - b)\,a^{n-1-k}\,b^k$.`, r`Chaque terme de cette somme s'écrit $a^{n-k}\,b^k - a^{n-(k+1)}\,b^{k+1}$.`, r`En posant $u_k = a^{n-k}\,b^k$, le terme devient $u_k - u_{k+1}$.`, r`La somme des $u_k - u_{k+1}$ télescope : elle vaut $u_0 - u_n$.`, r`Or $u_0 = a^n$ et $u_n = b^n$ : c'est le résultat annoncé.`], retenir: r`Nommer $u_k$ le bon terme rend le télescopage visible.` },
     sortirk: { sujet: r`Soit $n \ge 1$. On démontre que $\displaystyle\sum_{k=0}^{n} k\binom{n}{k} = n\,2^{n-1}$.`, etapes: [r`Le terme d'indice $0$ est nul : on peut faire commencer la somme à $k = 1$.`, r`Pour ces indices $k \ge 1$, on écrit $\displaystyle k\binom{n}{k} = n\binom{n - 1}{k - 1}$.`, r`On sort le facteur $n$, qui ne dépend pas de $k$ : la somme vaut $\displaystyle n\sum_{k=1}^{n} \binom{n - 1}{k - 1}$.`, r`On pose $j = k - 1$ dans cette dernière somme : elle devient $\displaystyle\sum_{j=0}^{n-1} \binom{n - 1}{j}$.`, r`D'après la formule du binôme, cette somme sur $j$ vaut $(1 + 1)^{n-1} = 2^{n-1}$, d'où le résultat.`], retenir: r`On ne peut sortir $k$ de la somme qu'après l'avoir remplacé par $n$, grâce à la relation sur les coefficients.` },
-    pascal: { sujet: r`Soit $1 \le k \le n$. On démontre que $\displaystyle\binom{n}{k - 1} + \binom{n}{k} = \binom{n + 1}{k}$.`, etapes: [r`On remplace chaque coefficient par sa définition : $\dfrac{n!}{(k - 1)!\,(n + 1 - k)!} + \dfrac{n!}{k!\,(n - k)!}$.`, r`On met ces deux fractions au dénominateur commun $k!\,(n + 1 - k)!$ : la première est multipliée par $k$, la seconde par $n + 1 - k$.`, r`Le numérateur total est alors $n!\,\big(k + (n + 1 - k)\big)$.`, r`La parenthèse se simplifie en $n + 1$, donc ce numérateur est $(n + 1)!$.`, r`La somme vaut $\dfrac{(n + 1)!}{k!\,(n + 1 - k)!}$ : c'est la définition de $\displaystyle\binom{n + 1}{k}$.`], retenir: r`$k! = k \times (k - 1)!$ et $(n + 1 - k)! = (n + 1 - k) \times (n - k)!$ donnent le dénominateur commun.` },
+    pascal: { sujet: r`Soit $1 \le k \le n$. On démontre que $\displaystyle\binom{n}{k - 1} + \binom{n}{k} = \binom{n + 1}{k}$.`, etapes: [r`On remplace chaque coefficient par sa définition : $\dfrac{n!}{(k - 1)!\,(n + 1 - k)!} + \dfrac{n!}{k!\,(n - k)!}$.`, r`On met ces deux fractions au dénominateur commun $k!\,(n + 1 - k)!$ : on multiplie en haut et en bas la première par $k$, la seconde par $n + 1 - k$.`, r`Le numérateur total est alors $n!\,\big(k + (n + 1 - k)\big)$.`, r`La parenthèse se simplifie en $n + 1$, donc ce numérateur est $(n + 1)!$.`, r`La somme vaut $\dfrac{(n + 1)!}{k!\,(n + 1 - k)!}$ : c'est la définition de $\displaystyle\binom{n + 1}{k}$.`], retenir: r`$k! = k \times (k - 1)!$ et $(n + 1 - k)! = (n + 1 - k) \times (n - k)!$ donnent le dénominateur commun.` },
     phase: { sujet: r`Soit $(a, b) \neq (0, 0)$ et $R = \sqrt{a^2 + b^2}$. On démontre que $a\cos x + b\sin x$ s'écrit $R\cos(x - \varphi)$.`, etapes: [r`On a $R > 0$, donc on peut considérer les nombres $\dfrac{a}{R}$ et $\dfrac{b}{R}$.`, r`La somme des carrés de ces deux nombres vaut $\dfrac{a^2 + b^2}{R^2} = 1$.`, r`Le point qui a ces deux nombres pour coordonnées est donc sur le cercle trigonométrique : il existe $\varphi$ tel que $\cos\varphi = \dfrac{a}{R}$ et $\sin\varphi = \dfrac{b}{R}$.`, r`Avec cet angle $\varphi$, on obtient $a\cos x + b\sin x = R(\cos\varphi\cos x + \sin\varphi\sin x)$.`, r`La parenthèse est égale à $\cos(x - \varphi)$ d'après la formule d'addition, ce qui termine la preuve.`], retenir: r`Diviser par $R$ place le point $(a, b)$ sur le cercle trigonométrique : c'est ce qui donne l'angle $\varphi$.` },
     cube: { sujet: r`On linéarise $\cos^3 x$.`, redaction: true, etapes: [r`On écrit $\cos^3 x = \cos x \times \cos^2 x$.`, r`On remplace le carré : $\cos^2 x = \dfrac{1 + \cos(2x)}{2}$.`, r`En développant, on obtient $\dfrac{\cos x}{2} + \dfrac{\cos x\cos(2x)}{2}$.`, r`Il reste un produit, qu'on transforme en somme : $\cos x\cos(2x) = \dfrac{\cos x + \cos(3x)}{2}$.`, r`On regroupe les termes en $\cos x$ : $\cos^3 x = \dfrac{3}{4}\cos x + \dfrac{1}{4}\cos(3x)$.`], retenir: r`On fait disparaître les carrés, puis les produits, jusqu'à n'avoir plus que des termes $\cos(kx)$.` },
     cauchy: { sujet: r`Soient $x_1, \dots, x_n, y_1, \dots, y_n$ des réels, les $x_k$ n'étant pas tous nuls. On démontre que $\left(\sum x_k y_k\right)^2 \le \sum x_k^2 \times \sum y_k^2$.`, etapes: [r`Pour tout réel $t$, on pose $P(t) = \displaystyle\sum_{k=1}^{n} (t x_k + y_k)^2$.`, r`On développe : $P(t) = At^2 + 2Bt + C$, avec $A = \sum x_k^2$, $B = \sum x_k y_k$ et $C = \sum y_k^2$.`, r`Comme $A > 0$, c'est un trinôme du second degré, et il est positif pour tout $t$ : c'est une somme de carrés.`, r`Un trinôme qui ne change pas de signe a un discriminant négatif ou nul : $4B^2 - 4AC \le 0$.`, r`On obtient $B^2 \le AC$, qui est l'inégalité cherchée.`], retenir: r`Une expression positive pour tout $t$ donne une information sur ses coefficients : c'est l'idée du discriminant.` },

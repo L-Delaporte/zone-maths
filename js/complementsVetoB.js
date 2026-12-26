@@ -52,7 +52,7 @@
   const preuve = (o) => G._orderQuestion(Object.assign({}, o, { titre: 'Ordonner une preuve : ' + o.titre }));
 
   // Briques SVG
-  const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--danger, #dc2626)';
+  const INK = 'var(--text-main, #0f172a)', SOFT = 'var(--text-muted, #64748b)', BLUE = 'var(--primary, #2563eb)', RED = 'var(--fig-rouge, #dc2626)';
   const R2 = (v) => Math.round(v * 100) / 100;
   const svg = (w, h, label, body) => `\n\n<svg class="geo-svg-figure" viewBox="0 0 ${R2(w)} ${R2(h)}" width="${R2(w)}" height="${R2(h)}" style="width:100%; max-width:${R2(w)}px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${body}</svg>\n\n`;
   const T = (x, y, s, o = {}) => `<text x="${R2(x)}" y="${R2(y)}" text-anchor="${o.a || 'middle'}" font-family="system-ui, sans-serif" font-size="${o.s || 14}" font-weight="${o.w || 700}" fill="${o.c || INK}">${s}</text>`;
@@ -848,7 +848,7 @@ Ce n'est pas la moyenne des trois quotients $\dfrac{y_i}{x_i}$ : les grandes val
   // ===================================================================== veto-11 : probabilités et variables discrètes
   /** k dixièmes strictement positifs, de somme 10 */
   const dixiemes11 = (k) => { let l; do { l = suite(k - 1, () => rnd(1, 6)); l.push(10 - total(l)); } while (l[k - 1] < 1); return G.shuffle(l); };
-  const tableau11 = (a, x, b, p) => r`$$\begin{array}{c|${'c'.repeat(x.length)}} ${a} & ${x.join(' & ')} \\ \hline ${b} & ${p.join(' & ')} \end{array}$$`;
+  const tableau11 = (a, x, b, p) => r`$$\begin{array}{c|${x.map(() => 'c').join(':')}} ${a} & ${x.join(' & ')} \\ \hline ${b} & ${p.join(' & ')} \end{array}$$`;
   const repartition11 = (tier) => {
     const n = rnd(3, 4), x = G.shuffle([0, 1, 2, 3, 4, 5]).slice(0, n).sort((a, b) => a - b), p = dixiemes11(n), F = p.map((_, i) => total(p.slice(0, i + 1))), u = 52, X = (t) => 60 + (t + 1) * u, Y = (v) => 262 - v * 23.5;
     let b = '';
@@ -948,7 +948,7 @@ Le programme renvoie $${k0}$. Il le fait pour tout $u$ entre $${nb(cum[k0 - 1])}
       title: 'Covariance à partir d\'une loi conjointe', skill: 'Exploiter un tableau à double entrée',
       statement: r`Pour un animal choisi au hasard, $X$ vaut $1$ s'il est traité et $0$ sinon ; $Y$ est le nombre de rechutes. La loi conjointe est :
 
-$$\begin{array}{c|ccc} & Y = 0 & Y = 1 & Y = 2 \\ \hline X = 0 & ${p[0].map(d).join(' & ')} \\ X = 1 & ${p[1].map(d).join(' & ')} \end{array}$$
+$$\begin{array}{c|c:c:c} & Y = 0 & Y = 1 & Y = 2 \\ \hline X = 0 & ${p[0].map(d).join(' & ')} \\ X = 1 & ${p[1].map(d).join(' & ')} \end{array}$$
 
 **Calcule $\text{Cov}(X, Y)$.**${DEC}`, answer: txt(v), placeholder: 'Un nombre décimal',
       hint1: r`Calcule d'abord les lois marginales en additionnant les lignes et les colonnes.`, hint2: r`$\text{Cov}(X, Y) = E(XY) - E(X)E(Y)$. Dans $E(XY)$, seules les cases avec $X = 1$ et $Y \ge 1$ comptent.`,

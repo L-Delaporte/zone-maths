@@ -842,7 +842,7 @@ $${cum[N - 2]}$ ne suffit pas, $${cum[N - 1]}$ suffit : il faut garder $${N}$ ha
     const D = pick([10, 20]), xs = [0, 1], ys = pick([[0, 1, 2], [-1, 0, 1], [0, 1, 3]]); let n;
     do n = xs.map(() => ys.map(() => rnd(1, D === 10 ? 3 : 6))); while (n.flat().reduce((a, b) => a + b) !== D);
     const S = (f) => xs.reduce((s, x, i) => s + ys.reduce((t, y, j) => t + f(x, y) * n[i][j], 0), 0);
-    const tab = r`\begin{array}{c|ccc} X \backslash Y & ${ys.join(' & ')} \\ \hline ${xs.map((x, i) => `${x} & ${n[i].map((k) => nb(k / D)).join(' & ')}`).join(r` \\ `)} \end{array}`;
+    const tab = r`\begin{array}{c|c:c:c} X \backslash Y & ${ys.join(' & ')} \\ \hline ${xs.map((x, i) => `${x} & ${n[i].map((k) => nb(k / D)).join(' & ')}`).join(r` \\ `)} \end{array}`;
     return { D, xs, ys, n, tab, ex: S((x) => x), ey: S((x, y) => y), exy: S((x, y) => x * y), ey2: S((x, y) => y * y) };
   };
 
@@ -867,7 +867,7 @@ $V(${lin([[a, 'X'], [b, 'Y']])}) = ${a * a} \times ${vx} + ${b * b} \times ${vy}
     return exo({
       title: 'Espérance d\'une fonction de X', skill: 'Appliquer le théorème de transfert',
       statement: r`La loi de $X$ est donnée par le tableau :
-$$\begin{array}{c|cccc} x & ${xs.join(' & ')} \\ \hline P(X = x) & ${n.map((i) => nb(i / 10)).join(' & ')} \end{array}$$
+$$\begin{array}{c|c:c:c:c} x & ${xs.join(' & ')} \\ \hline P(X = x) & ${n.map((i) => nb(i / 10)).join(' & ')} \end{array}$$
 
 **Calculer $E(${k[0]})$.**`,
       answer: vir(e), placeholder: 'Un nombre décimal',

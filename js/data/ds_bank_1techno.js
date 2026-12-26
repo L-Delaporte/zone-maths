@@ -97,7 +97,7 @@ Object.assign(window.MATHS_DS_BANK, {
 2. Combien de menus différents peut-on composer ?
 3. Le restaurant ajoute un choix parmi $4$ desserts. Combien de menus (entrée ; plat ; dessert) peut-on alors composer ?
 4. Le couple $(\\text{poisson} ; \\text{salade})$ appartient-il à $E \\times P$ ? Justifier.`,
-      solution: `**1.** $E \\times P = \\{(\\text{salade} ; \\text{poisson}) ; (\\text{salade} ; \\text{omelette}) ; (\\text{salade} ; \\text{gratin}) ; (\\text{soupe} ; \\text{poisson}) ; (\\text{soupe} ; \\text{omelette}) ; (\\text{soupe} ; \\text{gratin})\\}$.
+      solution: `**1.** $E \\times P = \\{$(salade ; poisson) ; (salade ; omelette) ; (salade ; gratin) ; (soupe ; poisson) ; (soupe ; omelette) ; (soupe ; gratin)$\\}$.
 
 **2.** $\\text{Card}(E \\times P) = \\text{Card}(E) \\times \\text{Card}(P) = 2 \\times 3 = 6$ menus.
 
@@ -258,7 +258,7 @@ b = a - b
 a = a - b
 \`\`\`
 
-1. Recopier et compléter un tableau donnant les valeurs de \`a\` et \`b\` après chaque ligne.
+1. Faire un tableau donnant les valeurs de \`a\` et \`b\` après chaque ligne.
 2. Que valent \`a\` et \`b\` à la fin ?
 3. Que fait ce programme ? Le vérifier avec \`a = 10\` et \`b = -2\` au départ.`,
       solution: `**1.** Ligne 1 : \`a = 3\`. Ligne 2 : \`b = 4\`. Ligne 3 : \`a = 3 + 4 = 7\`. Ligne 4 : \`b = 7 - 4 = 3\`. Ligne 5 : \`a = 7 - 3 = 4\`.
@@ -316,9 +316,9 @@ for k in range(1, 11):
 2. Que vaut \`s\` à la fin du programme ?
 3. Modifier une ligne pour calculer la somme des carrés des entiers de $1$ à $10$. Quel résultat obtient-on ?
 4. Écrire un programme qui calcule la moyenne de la liste \`notes = [12, 9, 15, 10, 14]\` et donner sa valeur.`,
-      solution: `**1.** \`s\` est un accumulateur : elle est initialisée à $0$ et on lui ajoute \`k\` à chaque tour.
+      solution: `**1.** \`s\` est un accumulateur : il part de $0$, et on lui ajoute \`k\` à chaque tour.
 
-**2.** $s = 1 + 2 + \\dots + 10 = \\frac{10 \\times 11}{2} = 55$.
+**2.** Tour après tour, \`s\` vaut $1$, $3$, $6$, $10$, $15$, $21$, $28$, $36$, $45$, puis $55$. À la fin, \`s\` contient la somme $1 + 2 + \\dots + 10 = 55$.
 
 **3.** On remplace la ligne \`s = s + k\` par \`s = s + k * k\`. On obtient $1 + 4 + 9 + 16 + 25 + 36 + 49 + 64 + 81 + 100 = 385$.
 
@@ -380,7 +380,7 @@ def produit(n):
 4. Écrire une fonction \`puissance(a, n)\` qui renvoie $a^n$ à l'aide d'une boucle, sans utiliser \`**\`.`,
       solution: `**1.** $p = 1$ ; $k = 1$ : $p = 1$ ; $k = 2$ : $p = 2$ ; $k = 3$ : $p = 6$ ; $k = 4$ : $p = 24$. \`produit(4)\` renvoie $24$.
 
-**2.** Si \`p\` valait $0$ au départ, tous les produits seraient nuls : $1$ est l'élément neutre de la multiplication.
+**2.** Si \`p\` valait $0$ au départ, tous les produits seraient nuls. Multiplier par $1$ ne change pas un nombre : en partant de $1$, on ne modifie pas le résultat.
 
 **3.** $1 \\times 2 \\times 3 \\times 4 \\times 5 \\times 6 = 720$.
 
@@ -405,7 +405,7 @@ print(n)
 \`\`\`
 
 1. Expliquer le rôle de chacune des variables \`u\` et \`n\`.
-2. Recopier et compléter le tableau des valeurs successives de \`u\`, arrondies au centime, jusqu'à l'arrêt de la boucle.
+2. Faire un tableau des valeurs successives de \`u\`, arrondies au centime, jusqu'à l'arrêt de la boucle.
 3. Qu'affiche le programme ? Interpréter.
 4. Quelle ligne faut-il modifier pour savoir au bout de combien d'années le capital dépasse $1500$ euros ?`,
       solution: `**1.** \`u\` est le capital (multiplié par $1{,}03$ chaque année) et \`n\` compte les années écoulées.
@@ -456,7 +456,7 @@ def piece():
 
 1. Quelles valeurs peut renvoyer \`piece()\` ? Avec quelle probabilité renvoie-t-elle \`True\` ?
 2. Écrire une fonction \`nb_defauts(n)\` qui simule la production de \`n\` pièces et renvoie le nombre de pièces défectueuses.
-3. Vers quelle valeur le résultat de \`nb_defauts(5000)\` est-il en général proche ?
+3. De quelle valeur le résultat de \`nb_defauts(5000)\` est-il en général proche ?
 4. Deux exécutions de \`nb_defauts(5000)\` donnent $193$ et $211$. Est-ce anormal ?`,
       solution: `**1.** \`piece()\` renvoie \`True\` (pièce défectueuse) ou \`False\`. Comme \`random()\` est un nombre au hasard de $[0 ; 1[$, le test est vrai avec la probabilité $0{,}04$.
 
@@ -487,12 +487,12 @@ def v(n):
 \`\`\`
 
 1. Calculer \`u(4)\` et \`v(3)\`.
-2. Exprimer \`v(n)\` en fonction de \`n\`.
+2. Que fait la fonction \`v\` à chaque tour de boucle ? En déduire $v(n + 1)$ en fonction de $v(n)$, puis la nature de la suite des valeurs \`v(n)\`.
 3. Quelle liste obtient-on avec \`[u(n) for n in range(5)]\` ? Quelle est la nature de la suite des valeurs \`u(n)\` ?
 4. Écrire une boucle qui calcule la somme $v(0) + v(1) + \\dots + v(4)$, puis donner sa valeur.`,
       solution: `**1.** \`u(4)\` $= 5 + 12 = 17$. Pour \`v(3)\`, \`p\` vaut $2$, puis $6$, $18$, $54$ : \`v(3)\` vaut $54$.
 
-**2.** On multiplie $n$ fois $2$ par $3$ : $v(n) = 2 \\times 3^n$.
+**2.** À chaque tour, \`p\` est multiplié par $3$. L'appel \`v(n + 1)\` fait un tour de plus que \`v(n)\` : $v(n + 1) = 3 \\times v(n)$. La suite est géométrique, de raison $3$ et de premier terme $v(0) = 2$.
 
 **3.** \`[5, 8, 11, 14, 17]\` : on ajoute $3$ à chaque fois, la suite est arithmétique de raison $3$ et de premier terme $5$.
 
@@ -554,17 +554,17 @@ while b <= a:
 print(n)
 \`\`\`
 
-1. Exprimer $a(n)$ et $b(n)$ en fonction de $n$.
+1. Exprimer $a(n + 1)$ en fonction de $a(n)$, puis $b(n + 1)$ en fonction de $b(n)$. Donner la nature et la raison de chacune des deux suites.
 2. Calculer $a(1)$, $b(1)$, $a(2)$ et $b(2)$. Quelle formule est la plus avantageuse au début ?
 3. Que permet de déterminer ce programme ?
 4. À l'aide de la calculatrice, on obtient $b(11) \\approx 3078{,}91$ et $b(12) \\approx 3202{,}06$. Qu'affiche le programme ?`,
-      solution: `**1.** $a(n) = 2000 + 100n$ (croissance linéaire) et $b(n) = 2000 \\times 1{,}04^n$ (croissance exponentielle).
+      solution: `**1.** Avec la formule A, on ajoute $100$ euros par an : $a(n + 1) = a(n) + 100$. La suite est arithmétique, de raison $100$ (croissance linéaire). Avec la formule B, augmenter de $4\\,\\%$ revient à multiplier par $1{,}04$ : $b(n + 1) = 1{,}04 \\times b(n)$. La suite est géométrique, de raison $1{,}04$ (croissance exponentielle).
 
 **2.** $a(1) = 2100$ et $b(1) = 2000 \\times 1{,}04 = 2080$ ; $a(2) = 2200$ et $b(2) = 2080 \\times 1{,}04 = 2163{,}20$. Au début, la formule A est plus avantageuse.
 
 **3.** La boucle continue tant que $b \\leqslant a$ : le programme affiche le premier nombre d'années au bout duquel la formule B devient strictement plus avantageuse.
 
-**4.** $a(11) = 3100 > 3078{,}91$ mais $a(12) = 3200 < 3202{,}06$ : le programme affiche $12$.` },
+**4.** En $11$ ans, la formule A ajoute $11 \\times 100 = 1100$ euros : $a(11) = 3100 > 3078{,}91$, elle est encore devant. Un an plus tard, $a(12) = 3200 < 3202{,}06$ : la boucle s'arrête et le programme affiche $12$.` },
     { id: "1T2-ds-15", title: "Simulation d'un dé", difficulty: 4, points: 7,
       statement: `On simule des lancers d'un dé équilibré à six faces. On rappelle que \`randint(1, 6)\` renvoie un entier au hasard entre $1$ et $6$ inclus.
 

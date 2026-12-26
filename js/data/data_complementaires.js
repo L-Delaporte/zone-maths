@@ -1164,7 +1164,7 @@ Une somme de carrés est positive ou nulle, donc $1 - r^2 \ge 0$ : on a bien $-1
         example: r`Dans une ville, les $25\,\%$, $50\,\%$ et $75\,\%$ des ménages les moins riches reçoivent respectivement $10\,\%$, $28\,\%$ et $54\,\%$ des revenus. Calculer l'indice de Gini de la ligne polygonale.`,
         steps: [
           r`**Étape 1 (Points)** : $(0 ; 0)$, $(0{,}25 ; 0{,}1)$, $(0{,}5 ; 0{,}28)$, $(0{,}75 ; 0{,}54)$ et $(1 ; 1)$.`,
-          r`**Étape 2 (Trapèzes)** : chaque trapèze a pour largeur $0{,}25$. L'aire sous la ligne est $0{,}25 \times \left(\frac{0 + 0{,}1}{2} + \frac{0{,}1 + 0{,}28}{2} + \frac{0{,}28 + 0{,}54}{2} + \frac{0{,}54 + 1}{2}\right) = 0{,}25 \times 1{,}42 = 0{,}355$.`,
+          r`**Étape 2 (Trapèzes)** : chaque trapèze a pour largeur $0{,}25$. L'aire sous la ligne est $0{,}25 \times \bigl(\frac{0 + 0{,}1}{2} + \frac{0{,}1 + 0{,}28}{2} + \frac{0{,}28 + 0{,}54}{2} + \frac{0{,}54 + 1}{2}\bigr) = 0{,}25 \times 1{,}42 = 0{,}355$.`,
           r`**Étape 3 (Indice)** : $G = 1 - 2 \times 0{,}355 = 0{,}29$.`,
           r`**Contrôle** : la vraie courbe est convexe, donc un peu en dessous de la ligne polygonale. L'indice réel est donc un peu supérieur à $0{,}29$.`
         ]
@@ -1349,7 +1349,7 @@ $R = \frac{14{,}17}{0{,}3} \approx 47{,}2$ ohms.`
       hint2: r`Un trapèze de largeur $0{,}2$ et de hauteurs $u$ et $v$ a pour aire $0{,}2 \times \frac{u + v}{2}$. Et $G = 1 - 2 \times \text{aire}$.`,
       solution: r`L'aire sous la ligne est la somme des aires de cinq trapèzes de largeur $0{,}2$ :
 
-$0{,}2 \times \left(\frac{0 + 0{,}06}{2} + \frac{0{,}06 + 0{,}18}{2} + \frac{0{,}18 + 0{,}36}{2} + \frac{0{,}36 + 0{,}6}{2} + \frac{0{,}6 + 1}{2}\right) = 0{,}2 \times 1{,}7 = 0{,}34$.
+$0{,}2 \times \bigl(\frac{0 + 0{,}06}{2} + \frac{0{,}06 + 0{,}18}{2} + \frac{0{,}18 + 0{,}36}{2} + \frac{0{,}36 + 0{,}6}{2} + \frac{0{,}6 + 1}{2}\bigr) = 0{,}2 \times 1{,}7 = 0{,}34$.
 
 $G = 1 - 2 \times 0{,}34 = 0{,}32$.`
     },
@@ -1747,7 +1747,7 @@ On modélise chaque courbe de Lorenz par la ligne polygonale qui relie le point 
       solution: r`**1.** La ligne de 2020 est en dessous de celle de 2000, donc plus loin de la bissectrice : on conjecture que les inégalités ont augmenté.
 
 **2.** Cinq trapèzes de largeur $0{,}2$ :
-$0{,}2 \times \left(\frac{0 + 0{,}08}{2} + \frac{0{,}08 + 0{,}21}{2} + \frac{0{,}21 + 0{,}39}{2} + \frac{0{,}39 + 0{,}62}{2} + \frac{0{,}62 + 1}{2}\right) = 0{,}2 \times 1{,}8 = 0{,}36$.
+$0{,}2 \times \bigl(\frac{0 + 0{,}08}{2} + \frac{0{,}08 + 0{,}21}{2} + \frac{0{,}21 + 0{,}39}{2} + \frac{0{,}39 + 0{,}62}{2} + \frac{0{,}62 + 1}{2}\bigr) = 0{,}2 \times 1{,}8 = 0{,}36$.
 
 **3.** $G_{2000} = 1 - 2 \times 0{,}36 = 0{,}28$.
 

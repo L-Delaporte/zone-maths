@@ -76,7 +76,7 @@ Comme $|j| = |j^2| = 1$, on obtient $|a - b| = |b - c| = |a - c|$, c'est-à-dire
 
 **7.** **Fausse.** La série $0 ; 2$ a pour moyenne $1$ et pour variance $\frac{(0-1)^2 + (2-1)^2}{2} = 1$. La série $0 ; 1 ; 2$ a encore pour moyenne $1$, mais pour variance $\frac{1 + 0 + 1}{3} = \frac{2}{3}$. L'écart type passe de $1$ à $\sqrt{2/3} < 1$.
 
-En général, la somme des carrés des écarts à la moyenne ne change pas, mais on la divise par $n + 1$ au lieu de $n$ : l'écart type diminue, sauf s'il était nul.
+En général, soit une série de $n$ valeurs. Quand on lui ajoute une valeur égale à sa moyenne, la moyenne ne change pas, et la somme des carrés des écarts à la moyenne non plus ; mais on divise cette somme par $n + 1$ au lieu de $n$ : l'écart type diminue, sauf s'il était nul.
 
 **8.** **Vraie.** L'équation caractéristique $r^2 + 4 = 0$ a pour racines $2i$ et $-2i$. Les solutions sur $\mathbb{R}$ sont donc les fonctions $y : x \mapsto \lambda\cos(2x) + \mu\sin(2x)$, avec $(\lambda, \mu) \in \mathbb{R}^2$. Comme $2(x + \pi) = 2x + 2\pi$, on a $y(x + \pi) = y(x)$ pour tout réel $x$.`,
         bareme: ['Questions 1 à 8 : 0,5 point chacune, soit 4 points. Aucun point pour « vrai » ou « faux » sans justification ; un contre-exemple doit être vérifié'],
@@ -141,7 +141,7 @@ $\mathfrak{S}_3$ contient $6$ éléments : l'identité, les trois transpositions
 
 • **Premier cas :** $\sigma(n+1) = n+1$. Alors $\sigma$ induit une permutation de $\{1, \ldots, n\}$, qui est une involution. Réciproquement, toute involution de $\{1, \ldots, n\}$ se prolonge d'une seule façon en fixant $n+1$. Il y a $I_n$ involutions de ce type.
 
-• **Second cas :** $\sigma(n+1) = k$ avec $k \in \{1, \ldots, n\}$. Comme $\sigma \circ \sigma = \mathrm{id}$, on a $\sigma(k) = n+1$. Donc $\sigma$ échange $k$ et $n+1$, et induit une involution de l'ensemble des $n - 1$ autres éléments. Il y a $n$ choix pour $k$, puis $I_{n-1}$ choix pour l'involution induite (un seul si $n = 1$, d'où la convention $I_0 = 1$).
+• **Second cas :** $\sigma(n+1) = k$ avec $k \in \{1, \ldots, n\}$. Comme $\sigma \circ \sigma = \mathrm{id}$, on a $\sigma(k) = n+1$. Donc $\sigma$ échange $k$ et $n+1$, et induit une involution de l'ensemble des $n - 1$ autres éléments. Réciproquement, $k$ étant choisi, toute involution de ces $n - 1$ éléments se prolonge d'une seule façon en une involution qui échange $k$ et $n+1$. Il y a $n$ choix pour $k$, puis $I_{n-1}$ choix pour l'involution induite (un seul si $n = 1$, d'où la convention $I_0 = 1$).
 
 En additionnant : $I_{n+1} = I_n + n\,I_{n-1}$.
 
@@ -329,7 +329,7 @@ $$\begin{cases} x(t) = e^t - te^{2t} \\ y(t) = e^t - e^{2t} \\ z(t) = -te^{2t}. 
 
 **5. a)** D'après 1. a), les deux matrices ont le même polynôme caractéristique, donc la même trace ($5$) et le même déterminant ($4$). Pourtant, elles **ne sont pas semblables** : $A_0$ est diagonalisable, et toute matrice semblable à une matrice diagonalisable l'est aussi ; or $A_1$ ne l'est pas.
 
-Le polynôme caractéristique est donc un invariant de similitude, mais il ne suffit pas à caractériser une classe de similitude.
+Deux matrices semblables ont le même polynôme caractéristique, mais la réciproque est fausse : cet exemple le montre.
 
 **5. b)** Notons $E_1 = \ker(A_0 - I_3)$ et $E_2 = \ker(A_0 - 2I_3)$. Comme $A_0$ est diagonalisable, $\mathbb{R}^3 = E_1 \oplus E_2$.
 
@@ -337,7 +337,7 @@ Le polynôme caractéristique est donc un invariant de similitude, mais il ne su
 
 *Réciproque.* Supposons $E_1$ et $E_2$ stables par $M$. Si $X \in E_i$, alors $MX \in E_i$, donc $A_0MX = i\,MX = M(iX) = MA_0X$. Les matrices $A_0M$ et $MA_0$ coïncident sur $E_1$ et sur $E_2$, donc sur leur somme $\mathbb{R}^3$ : elles sont égales.
 
-*Dimension.* La base $(u, v, w)$ est adaptée à $\mathbb{R}^3 = E_1 \oplus E_2$ : $u$ engendre $E_1$ et $(v, w)$ est une base de $E_2$. D'après ce qui précède, $M$ commute avec $A_0$ si, et seulement si, $P^{-1}MP$ est de la forme
+*Dimension.* La base $(u, v, w)$ est adaptée à $\mathbb{R}^3 = E_1 \oplus E_2$ : $u$ engendre $E_1$ et $(v, w)$ est une base de $E_2$. Soit $P$ la matrice de colonnes $u$, $v$, $w$, comme à la question 4. D'après ce qui précède, $M$ commute avec $A_0$ si, et seulement si, $P^{-1}MP$ est de la forme
 
 $$\begin{pmatrix} a & 0 & 0 \\ 0 & b & c \\ 0 & d & e \end{pmatrix}, \qquad (a, b, c, d, e) \in \mathbb{R}^5.$$
 
@@ -355,7 +355,7 @@ Ces matrices forment un sous-espace vectoriel de dimension $5$. L'application $N
         titre: 'Exercice 4 : durées de vie, du continu au discret', points: 5, duree: '1 h 05', chapitres: ['L2-PRB', 'L3-PRC', 'L2-SER', 'capes-04', 'capes-13'],
         enonce: r`Toutes les variables aléatoires sont définies sur un même espace probabilisé. Soit $\lambda$ un réel strictement positif. La durée de vie d'une ampoule, en jours, est modélisée par une variable aléatoire $T$ qui suit la loi exponentielle de paramètre $\lambda$. Une densité de $T$ est donc nulle sur $]-\infty ; 0[$ et vaut $\lambda e^{-\lambda t}$ pour $t \geqslant 0$.
 
-On rappelle qu'une variable aléatoire suit la loi géométrique de paramètre $p \in {]0 ; 1[}$ si elle prend ses valeurs dans $\mathbb{N}^*$ avec les probabilités $p(1-p)^{k-1}$, et qu'alors sa variance vaut $\dfrac{1-p}{p^2}$.
+On rappelle qu'une variable aléatoire $X$ suit la loi géométrique de paramètre $p \in {]0 ; 1[}$ si elle prend ses valeurs dans $\mathbb{N}^*$ et si $P(X = k) = p(1-p)^{k-1}$ pour tout $k \in \mathbb{N}^*$. Sa variance vaut alors $\dfrac{1-p}{p^2}$.
 
 **1. a)** Démontrez que $P(T > t) = e^{-\lambda t}$ pour tout $t \geqslant 0$, puis que $P(T > s + t \mid T > s) = P(T > t)$ pour tous réels positifs $s$ et $t$. Interprétez.
 
@@ -666,7 +666,7 @@ Donc $R(x) = o\left(\frac{1}{x^2}\right)$. De plus $\frac{1}{4x(x+1)} \sim \frac
           'Question 6 : 0,5 point pour les quatre valeurs',
           'Question 7 : 1 point, dont 0,5 pour la majoration du dernier terme'
         ],
-        conseils: r`Ce problème montre l'intérêt d'un résultat d'**unicité** : pour prouver que $J = S$, on ne calcule rien, on vérifie que $J$ remplit les conditions. À la question 3, ne concluez pas à la convergence uniforme à partir de la convergence normale : ici, elle est fausse.`
+        conseils: r`Ce problème montre l'intérêt d'un résultat d'**unicité** : pour prouver que $J = S$, on ne calcule rien, on vérifie que $J$ remplit les conditions. À la question 3, la convergence uniforme ne peut pas se déduire d'une convergence normale, qui n'a pas lieu ici : il faut majorer le reste.`
       },
       {
         titre: 'Exercice 3 : la période d’un développement décimal', points: 5, duree: '1 h 05', chapitres: ['capes-10', 'L3-GRP1', 'L3-GRP2', 'L3-ANN', 'L2-SER'],
@@ -761,7 +761,7 @@ La somme des deux moitiés ne s'écrit qu'avec des $9$. Pour $p = 7$ : $m = 3$, 
 
 **5. c)** $21 = 3 \times 7$ donc $\omega(21) = \mathrm{ppcm}(1, 6) = 6$. On calcule $\frac{999\,999}{21} = 47\,619$ : la période est $047\,619$. Or $47 + 619 = 666 \neq 999$. Le résultat est **faux en général** si $p$ n'est pas premier.
 
-L'argument qui tombe est le lemme d'Euclide : $21$ divise $(10^3 - 1)(10^3 + 1)$ sans diviser aucun des deux facteurs, puisque $3$ divise le premier et $7$ le second.
+L'argument qui tombe est le lemme d'Euclide : $21$ divise le produit $(10^3 - 1)(10^3 + 1)$ sans diviser aucun des deux facteurs. En effet, $7$ ne divise pas $10^3 - 1 = 999 = 3^3 \times 37$, et $3$ ne divise pas $10^3 + 1 = 1001 = 7 \times 11 \times 13$.
 
 **6. a)** D'après 1. b), $H$ est d'ordre $6$ et, en calculant les puissances de $10$ modulo $13$, $H = \{\overline{1}, \overline{10}, \overline{9}, \overline{12}, \overline{3}, \overline{4}\}$. C'est l'orbite de $\overline{1}$.
 
@@ -1195,7 +1195,7 @@ n'est pas une fonction bornée sur $\mathbb{R}$, quel que soit $n$. Le produit $
 
 **12.** Comme $x^2 = |x|^2$,
 
-$$\begin{aligned} |x| - p_{n+1}(x) ={}& |x| - p_n(x) \\ &- \frac{\big(|x| - p_n(x)\big)\big(|x| + p_n(x)\big)}{2}, \end{aligned}$$
+$$\begin{aligned} |x| &- p_{n+1}(x) \\ &= |x| - p_n(x) \\ &\quad - \frac{\big(|x| - p_n(x)\big)\big(|x| + p_n(x)\big)}{2}, \end{aligned}$$
 
 et l'on factorise par $|x| - p_n(x)$ : c'est l'identité annoncée.
 
@@ -1237,7 +1237,7 @@ On en déduit même que $(p_n')$ **ne converge pas uniformément** sur $[-1 ; 1]
         conseils: r`Appuyez-vous sur le document : citez les résultats par leur numéro (« d'après le théorème 1 »), et ne redémontrez pas ce qui précède la question. À la question 4, l'ordre des choix est l'essentiel : d'abord $\varepsilon$, puis $n$, puis $\eta$. Si vous manquez de temps, les questions 7, 8, 10 et 11 demandent peu de rédaction.`
       },
       {
-        titre: 'Partie 3 : questions sur un extrait de manuel', points: 5, duree: '1 h', chapitres: ['L1-GEO', 'capes-11', 'capes-12'],
+        titre: 'Partie 3 : questions sur un extrait de manuel', points: 5, duree: '1 h', chapitres: ['L1-GEO', 'capes-11', 'L3-GPR'],
         enonce: r`Le document 2 a la forme d'une page de manuel de lycée. Il a été écrit pour ce sujet. Toutes les réponses doivent être justifiées ; une figure peut guider une démonstration, elle ne la remplace pas.
 
 ### Document 2 : angles et cercles
@@ -1287,11 +1287,11 @@ Dans la suite, $ABC$ est un triangle quelconque, $O$ est le centre de son cercle
 
 Par symétrie des rôles de $A$ et $B$, le résultat vaut aussi si $O \in [MA]$.
 
-**1. b)** On suppose $O$ à l'intérieur du triangle $AMB$. Soit $N$ le point du cercle diamétralement opposé à $M$. La demi-droite $[MO)$ coupe le segment $[AB]$ en un point intérieur à ce segment. Les points $A$ et $B$ sont donc de part et d'autre de la droite $(MN)$, et la demi-droite $[MN)$ partage l'angle $\widehat{AMB}$ :
+**1. b)** On suppose $O$ à l'intérieur du triangle $AMB$. Soit $N$ le point du cercle diamétralement opposé à $M$. La demi-droite $[MO)$ coupe le segment $[AB]$ en un point $J$ intérieur à ce segment, et $O$ est entre $M$ et $J$. Les points $A$ et $B$ sont donc de part et d'autre de la droite $(MN)$, et la demi-droite $[MN)$ partage l'angle $\widehat{AMB}$ :
 
 $$\widehat{AMB} = \widehat{AMN} + \widehat{NMB}.$$
 
-De même, la demi-droite $[ON)$ coupe $[AB]$, donc elle est à l'intérieur de l'angle $\widehat{AOB}$, et $\widehat{AOB} = \widehat{AON} + \widehat{NOB}$. Le point $O$ appartient à $[MN]$ : on applique le cas a) aux points $A$ et $N$, puis aux points $B$ et $N$ :
+De même, comme $O$ est entre $M$ et $J$, le point $J$ est sur la demi-droite $[ON)$. Cette demi-droite est donc à l'intérieur de l'angle $\widehat{AOB}$, et $\widehat{AOB} = \widehat{AON} + \widehat{NOB}$. Le point $O$ appartient à $[MN]$ : on applique le cas a) aux points $A$ et $N$, puis aux points $B$ et $N$ :
 
 $$\widehat{AOB} = 2\,\widehat{AMN} + 2\,\widehat{NMB} = 2\,\widehat{AMB}.$$
 
@@ -1467,7 +1467,7 @@ Les solutions sont exactement ces fonctions. Elles forment un espace vectoriel d
           'Question 2 : 2 points, dont 1 pour la critique avec un contre-exemple et 1 pour la démonstration et le cas de la dimension infinie',
           'Question 3 : 2 points, dont 1 pour la critique (divisions par x et par y, deux constantes) et 1 pour l’analyse et la synthèse'
         ],
-        conseils: r`Avant de critiquer, refaites l'exercice de votre côté : vous saurez si le résultat est juste. À l'exercice 2, chercher un endomorphisme de $\mathbb{R}^2$ de carré nul suffit à réfuter trois phrases d'un coup. À l'exercice 3, n'oubliez pas la synthèse : la dérivabilité en $0$ fait partie de la réponse.`
+        conseils: r`Avant de critiquer, refaites l'exercice de votre côté : vous saurez si le résultat est juste. À l'exercice 2, un endomorphisme non nul de $\mathbb{R}^2$, mais de carré nul, suffit à réfuter trois phrases d'un coup. À l'exercice 3, n'oubliez pas la synthèse : la dérivabilité en $0$ fait partie de la réponse.`
       },
       {
         titre: 'Partie 2 : questions sur un extrait de cours de licence', points: 9, duree: '2 h', chapitres: ['L2-PRE', 'L2-SYM', 'L2-RED1', 'capes-05', 'L1-MAT'],
@@ -1781,7 +1781,7 @@ $$\mathcal{H} = 2\begin{pmatrix} \sum x_i^2 & \sum x_i \\ \sum x_i & n \end{pmat
 
 $$\begin{aligned} \det \mathcal{H} &= 4\left(n\sum x_i^2 - \left(\sum x_i\right)^2\right) \\ &= 4n^2V(x) > 0. \end{aligned}$$
 
-Sa trace est strictement positive aussi. Ses deux valeurs propres sont donc strictement positives : au point critique, $S$ a un **minimum local** strict. Pour conclure à un minimum global, il faut un argument de plus.
+Cette matrice est symétrique, donc ses deux valeurs propres sont réelles. Leur produit, $\det \mathcal{H}$, et leur somme, la trace, sont strictement positifs : elles sont donc strictement positives. Au point critique, $S$ a un **minimum local** strict. Pour conclure à un minimum global, il faut un argument de plus.
 
 **2. c)** On écrit $y_i - ax_i - b = \big((y_i - \bar{y}) - a(x_i - \bar{x})\big) + c$, avec $c = \bar{y} - a\bar{x} - b$, qui ne dépend pas de $i$. On élève au carré et on somme. Le double produit est nul, car $\sum(y_i - \bar{y}) = \sum(x_i - \bar{x}) = 0$. Donc
 
@@ -1853,7 +1853,7 @@ Pourtant les cinq points sont exactement sur la parabole d'équation $y = x^2$. 
           'Question 6 : 0,5 point',
           'Question 7 : 0,5 point pour les deux commentaires argumentés'
         ],
-        conseils: r`À la question 2, la hessienne ne donne qu'un minimum local : c'est la forme canonique qui permet de conclure. À la question 6, l'erreur classique consiste à croire que la pente de la seconde droite est l'inverse de celle de la première. Dans les commentaires, citez l'intervalle des données : c'est lui qui distingue interpolation et extrapolation.`
+        conseils: r`À la question 2, la hessienne ne donne qu'un minimum local : c'est la forme canonique qui permet de conclure. À la question 6, l'erreur classique consiste à croire que $a' = \frac{1}{a}$ : c'est faux dès que les points ne sont pas alignés. Dans les commentaires, citez l'intervalle des données : c'est lui qui distingue interpolation et extrapolation.`
       }
     ]
   });

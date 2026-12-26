@@ -8,7 +8,7 @@
   window.MATHS_COURSES['L3-HOL'] = {
     title: r`L3-HOL : Fonctions holomorphes : formule de Cauchy et théorème des résidus`,
     domain: 'Analyse Complexe',
-    intro: r`Une fonction de variable réelle peut être dérivable une fois, et pas deux. En variable complexe, c'est impossible : **une fonction dérivable une fois l'est une infinité de fois**, et elle est même somme d'une série entière autour de chaque point.
+    intro: r`Une fonction de variable réelle peut être dérivable une fois, et pas deux. En variable complexe, c'est impossible : **une fonction dérivable une fois sur un ouvert l'est une infinité de fois**, et elle est même somme d'une série entière autour de chaque point.
 
 **La question du chapitre :** pourquoi la dérivabilité complexe est-elle si forte ? La réponse tient en une formule, celle de Cauchy : les valeurs de la fonction sur un cercle déterminent toutes ses valeurs à l'intérieur.
 
@@ -63,7 +63,7 @@ Deux directions donnent deux limites différentes : il n'y a pas de limite. La f
 
 :::propriete Mêmes règles de calcul que sur $\mathbb{R}$
 • Une fonction dérivable en un point y est continue.
-• Somme, produit, quotient et composée de fonctions holomorphes sont holomorphes, avec les formules habituelles de dérivation.
+• Somme, produit et composée de fonctions holomorphes sont holomorphes, avec les formules habituelles de dérivation. Un quotient l'est aussi, partout où son dénominateur ne s'annule pas.
 • Donc un polynôme en $z$ est une fonction entière, et une fraction rationnelle est holomorphe en dehors des racines de son dénominateur.
 • La somme d'une série entière est holomorphe sur son disque ouvert de convergence, et se dérive terme à terme (chapitre L3-SER).
 :::
@@ -133,7 +133,7 @@ Soit $f$ holomorphe sur un ouvert **connexe** $\Omega$.
 :::
 
 :::question La fonction $P(x, y) = x^2$ peut-elle être la partie réelle d'une fonction holomorphe ?
-Non. Il faudrait $\frac{\partial Q}{\partial x} = -\frac{\partial P}{\partial y} = 0$ : $Q$ ne dépendrait que de $y$. Il faudrait aussi $\frac{\partial Q}{\partial y} = \frac{\partial P}{\partial x} = 2x$, qui dépend de $x$. C'est contradictoire.
+Non. Il faudrait $\frac{\partial Q}{\partial x} = -\frac{\partial P}{\partial y} = 0$ : sur un petit disque, $Q$ ne dépendrait que de $y$, et $\frac{\partial Q}{\partial y}$ aussi. Mais il faudrait $\frac{\partial Q}{\partial y} = \frac{\partial P}{\partial x} = 2x$, qui dépend de $x$. C'est contradictoire.
 :::`
       },
       {
@@ -175,11 +175,11 @@ $$\operatorname{Log}(1 + z) = \sum_{n \ge 1} \frac{(-1)^{n-1}}{n}z^n.$$
 :::
 
 :::demonstration
-1. **Continuité.** Pour $z = x + iy$ hors de $\mathbb{R}_-$, $\theta = 2\arctan\dfrac{y}{x + |z|}$, car $\dfrac{\sin\theta}{1 + \cos\theta} = \tan\dfrac{\theta}{2}$. Donc $\theta$ dépend continûment de $z$, et $\operatorname{Log}$ est continue.
+1. **Continuité.** Soit $z = x + iy = re^{i\theta}$ hors de $\mathbb{R}_-$, avec $\theta \in {]-\pi ; \pi[}$. Alors $\dfrac{y}{r + x} = \dfrac{\sin\theta}{1 + \cos\theta} = \tan\dfrac{\theta}{2}$, et $\frac{\theta}{2}$ est dans $\left]-\frac{\pi}{2} ; \frac{\pi}{2}\right[$. Donc $\theta = 2\arctan\dfrac{y}{r + x}$, avec $r = |z|$ : $\theta$ dépend continûment de $z$, et $\operatorname{Log}$ est continue.
 2. **Dérivée.** Soit $w = \operatorname{Log}(z)$ et $w_0 = \operatorname{Log}(z_0)$, avec $z \neq z_0$. Alors $e^w = z \neq z_0 = e^{w_0}$, donc $w \neq w_0$, et
 $$\frac{\operatorname{Log}(z) - \operatorname{Log}(z_0)}{z - z_0} = \frac{w - w_0}{e^w - e^{w_0}}.$$
 3. Quand $z \to z_0$, $w \to w_0$ par continuité. Le quotient tend donc vers $\dfrac{1}{e^{w_0}} = \dfrac{1}{z_0}$.
-4. **Développement.** Sur le disque $D(0, 1)$, les deux membres ont la même dérivée $\dfrac{1}{1 + z}$ et valent $0$ en $0$. Leur différence est constante, donc nulle.
+4. **Développement.** Si $|z| < 1$, $\operatorname{Re}(1 + z) > 0$ : $1 + z$ n'est pas sur la coupure. Sur le disque $D(0, 1)$, qui est connexe, les deux membres ont la même dérivée $\dfrac{1}{1 + z}$ et valent $0$ en $0$. Leur différence est constante, donc nulle.
 :::
 
 :::attention La formule $\operatorname{Log}(zz') = \operatorname{Log}(z) + \operatorname{Log}(z')$ peut être fausse
@@ -192,8 +192,14 @@ Sur $\mathbb{C} \setminus \mathbb{R}_-$, on pose $\sqrt{z} = \exp\left(\frac{1}{
 
 Cette fonction est holomorphe, vérifie $(\sqrt{z})^2 = z$, et sa partie réelle est strictement positive. Par exemple, $\sqrt{i} = e^{i\pi/4} = \dfrac{1 + i}{\sqrt{2}}$.
 
+:::remarque Choisir une autre coupure
+On peut retirer une autre demi-droite issue de $0$. Par exemple, hors de $[0 ; +\infty[$, on prend $\theta \in {]0 ; 2\pi[}$ : $\ln r + i\theta$ est alors égal à $\operatorname{Log}(-z) + i\pi$, donc c'est encore une fonction holomorphe de $z$, de dérivée $\frac{1}{z}$.
+
+Une fonction continue $L$ telle que $e^{L(z)} = z$ s'appelle une **détermination** du logarithme. Sur un même ouvert **connexe**, deux déterminations diffèrent d'une constante $2ik\pi$, avec $k \in \mathbb{Z}$ : leur différence est continue et ne prend que de telles valeurs.
+:::
+
 :::question A-t-on $\operatorname{Log}(e^z) = z$ pour tout $z$ ?
-Non. Pour $z = 2i\pi$, $e^z = 1$ et $\operatorname{Log}(1) = 0 \neq 2i\pi$. L'égalité est vraie si et seulement si la partie imaginaire de $z$ est dans $]-\pi ; \pi[$ (sinon, on obtient un autre logarithme, ou on tombe sur la coupure). En revanche, $e^{\operatorname{Log}(z)} = z$ est toujours vrai.
+Non. Pour $z = 2i\pi$, $e^z = 1$ et $\operatorname{Log}(1) = 0 \neq 2i\pi$. L'égalité est vraie si et seulement si la partie imaginaire de $z$ est dans $]-\pi ; \pi[$ (sinon, on obtient un autre logarithme, ou on tombe sur la coupure). En revanche, $e^{\operatorname{Log}(z)} = z$ est vrai pour tout $z \in \mathbb{C} \setminus \mathbb{R}_-$.
 :::`
       },
       {
@@ -374,7 +380,10 @@ En revanche, $\displaystyle\int_{C(0, 1/2)} \frac{e^w}{w - 1}\,dw = 0$ : la fonc
 :::
 
 :::remarque Pour aller plus loin
-Ces deux théorèmes restent vrais sur un ouvert connexe « sans trou », dit **simplement connexe**. On l'admet ici. Les ouverts étoilés suffisent pour tous les calculs du chapitre.
+Les ouverts étoilés suffisent pour tous les calculs du chapitre. On admet ici deux résultats plus généraux.
+
+• **Déformer un lacet.** Si $f$ est holomorphe sur $\Omega$, son intégrale sur un lacet ne change pas quand on le déforme continûment, en restant parmi les lacets de $\Omega$. Les deux lacets sont dits **homotopes** dans $\Omega$.
+• **Ouvert « sans trou ».** Un ouvert connexe est **simplement connexe** si tout lacet s'y déforme en un point. Le théorème et la formule de Cauchy y restent vrais.
 :::
 
 :::question $f$ est entière et nulle en tout point du cercle $C(0, 1)$. Que vaut $f(0)$ ?
@@ -428,9 +437,9 @@ Sur $\mathbb{R}$, c'est faux : $\sqrt{x^2 + \frac{1}{n}}$ converge uniformément
 
 | Affirmation | Sur $\mathbb{R}$ | Sur $\mathbb{C}$ |
 |:---|:---|:---|
-| Dérivable une fois donc $\mathcal{C}^\infty$ | Faux : $x\lvert x \rvert$ | Vrai |
-| $\mathcal{C}^\infty$ donc somme de sa série de Taylor | Faux : $e^{-1/x^2}$ | Vrai |
-| Dérivable partout et bornée donc constante | Faux : $\sin$ | Vrai |
+| Dérivable en tout point, donc indéfiniment dérivable | Faux : $x\lvert x \rvert$ | Vrai |
+| Indéfiniment dérivable, donc somme de sa série de Taylor près de chaque point | Faux : $e^{-1/x^2}$, prolongée par $0$ en $0$ | Vrai |
+| Dérivable en tout point et bornée, donc constante | Faux : $\sin$ | Vrai |
 
 :::propriete Inégalités de Cauchy
 Si $\overline{D}(a, r) \subset \Omega$ et si $|f| \le M$ sur le cercle $C(a, r)$, alors
@@ -475,7 +484,7 @@ Soit $\Omega$ un ouvert **connexe** et $f$ holomorphe sur $\Omega$, non identiqu
 :::
 
 :::demonstration
-1. On développe $f(z) = \sum a_n(z - a)^n$ sur un disque de centre $a$. Si un des $a_n$ est non nul, soit $a_m$ le premier. On factorise : $f(z) = (z - a)^m g(z)$, où $g$ est somme d'une série entière et $g(a) = a_m \neq 0$. Par continuité, $g$ ne s'annule pas près de $a$.
+1. On développe $f(z) = \sum a_n(z - a)^n$ sur un disque de centre $a$. Si un des $a_n$ est non nul, soit $a_m$ le premier. On a $m \ge 1$, car $a_0 = f(a) = 0$. On factorise : $f(z) = (z - a)^m g(z)$, où $g$ est somme d'une série entière et $g(a) = a_m \neq 0$. Par continuité, $g$ ne s'annule pas près de $a$.
 2. Si tous les $a_n$ étaient nuls, $f$ serait nulle sur un disque. L'ensemble $A$ des points au voisinage desquels $f$ est nulle serait un ouvert non vide.
 3. $A$ est aussi fermé dans $\Omega$ : en un point limite de $A$ situé dans $\Omega$, toutes les dérivées de $f$ sont nulles par continuité, donc le développement de $f$ aussi.
 4. $\Omega$ est connexe, donc $A = \Omega$ : $f$ serait identiquement nulle, ce qui est exclu.
@@ -485,7 +494,9 @@ Soit $\Omega$ un ouvert **connexe** et $f$ holomorphe sur $\Omega$, non identiqu
 Soit $f$ et $g$ holomorphes sur $\Omega$ **connexe**. Si $f = g$ sur un ensemble qui a un point d'accumulation **dans $\Omega$**, alors $f = g$ sur $\Omega$ tout entier.
 :::
 
-Un **point d'accumulation** d'un ensemble est une limite de points de cet ensemble différents d'elle-même. Par exemple, $0$ est un point d'accumulation de $\left\{\frac{1}{n}\right\}$, et tout point de $\mathbb{R}$ en est un de $\mathbb{R}$. La démonstration est courte : par continuité, $f - g$ s'annule aussi au point d'accumulation. Ce zéro n'est pas isolé, donc $f - g$ est nulle.
+Un point $p$ est un **point d'accumulation** d'un ensemble $E$ s'il est la limite d'une suite de points de $E$, tous différents de $p$. Par exemple, $0$ est un point d'accumulation de $\left\{\frac{1}{n}\right\}$, et tout point de $\mathbb{R}$ est un point d'accumulation de $\mathbb{R}$.
+
+La démonstration du corollaire est courte : par continuité, $f - g$ s'annule aussi au point d'accumulation. Ce zéro n'est pas isolé, donc $f - g$ est nulle.
 
 :::exemple Étendre une formule de $\mathbb{R}$ à $\mathbb{C}$
 $\cos^2 z + \sin^2 z$ et la constante $1$ sont deux fonctions entières, égales sur $\mathbb{R}$. Elles sont donc égales sur $\mathbb{C}$ : $\cos^2 z + \sin^2 z = 1$ pour tout $z \in \mathbb{C}$, sans aucun calcul.
@@ -501,7 +512,7 @@ Passons au maximum. La formule de Cauchy au centre du cercle s'écrit, avec $w =
 Si $\overline{D}(a, r) \subset \Omega$ : $\quad f(a) = \displaystyle\frac{1}{2\pi}\int_0^{2\pi} f(a + re^{i\theta})\,d\theta.$
 :::
 
-La valeur au centre est la moyenne des valeurs sur le cercle. Elle ne peut donc pas les dépasser toutes.
+La valeur au centre est la moyenne des valeurs sur le cercle. Son module ne peut donc pas dépasser **tous** les modules pris sur le cercle.
 
 :::theoreme Principe du maximum
 Soit $f$ holomorphe sur un ouvert **connexe** $\Omega$.
@@ -574,7 +585,7 @@ Ce tableau résulte des deux théorèmes qui terminent cette partie.
 $a$ est un pôle d'ordre $m$ de $f$ si et seulement si $f(z) = \dfrac{g(z)}{(z - a)^m}$ près de $a$, avec $g$ holomorphe en $a$ et $g(a) \neq 0$.
 :::
 
-Soit $u$ et $v$ holomorphes près de $a$, et non identiquement nulles. Pour le quotient $\frac{u}{v}$, on compare les ordres des zéros en $a$. Si $u$ y a un zéro d'ordre $p$ et $v$ un zéro d'ordre $q$, avec $q > p$, alors $a$ est un pôle d'ordre $q - p$. Si $q \le p$, la singularité est effaçable.
+Soit $u$ et $v$ holomorphes près de $a$, et non identiquement nulles. Pour le quotient $\frac{u}{v}$, on compare l'ordre $p$ du zéro de $u$ en $a$ et l'ordre $q$ du zéro de $v$ en $a$. L'ordre est $0$ si la fonction ne s'annule pas en $a$. Si $q > p$, alors $a$ est un pôle d'ordre $q - p$. Si $q \le p$, la singularité est effaçable.
 
 :::theoreme Théorème de Riemann
 Si $f$ est **bornée** près de $a$, la singularité $a$ est effaçable.
@@ -588,7 +599,7 @@ Si $f$ est **bornée** près de $a$, la singularité $a$ est effaçable.
 :::
 
 :::theoreme Théorème de Casorati-Weierstrass
-Si $a$ est une singularité **essentielle**, alors, aussi près que l'on veut de $a$, $f$ prend des valeurs aussi proches que l'on veut de n'importe quel nombre complexe.
+Si $a$ est une singularité **essentielle**, alors, aussi près que l'on veut de $a$, $f$ prend des valeurs aussi proches que l'on veut de n'importe quel nombre complexe. Autrement dit, pour tout $r > 0$ tel que $D(a, r) \subset \Omega$, l'ensemble $f\left(D(a, r) \setminus \{a\}\right)$ est dense dans $\mathbb{C}$.
 :::
 
 :::demonstration
@@ -614,12 +625,12 @@ Soit $\Omega$ un ouvert **étoilé**, $S = \{s_1, \dots, s_k\}$ une partie finie
 $$\int_\gamma f(z)\,dz = 2i\pi\sum_{j=1}^{k} \operatorname{Ind}_\gamma(s_j)\operatorname{Res}(f, s_j).$$
 :::
 
-<svg class="geo-svg-figure" viewBox="0 0 400 205" width="400" height="205" style="width:100%; max-width:400px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Un contour bleu γ entoure deux points a1 et a2 ; un troisième point a3 est à l'extérieur. Autour de a1 et de a2, deux petits cercles verts tournent dans le même sens que γ." xmlns="http://www.w3.org/2000/svg"><path d="M305 105 L304.6 97.8 L303.3 90.7 L301.1 83.6 L298.1 76.8 L294.3 70.1 L289.7 63.8 L284.4 57.8 L278.3 52.1 L271.5 46.9 L264 42.1 L255.9 37.8 L247.3 34 L238.1 30.7 L228.6 28 L218.6 25.8 L208.3 24.1 L197.7 23 L186.9 22.5 L176 22.5 L165 23 L154 24 L143.1 25.5 L132.3 27.5 L121.7 29.9 L111.4 32.7 L101.4 35.9 L91.9 39.5 L82.7 43.3 L74.1 47.5 L66 51.9 L58.5 56.6 L51.7 61.5 L45.6 66.5 L40.3 71.8 L35.7 77.1 L31.9 82.6 L28.9 88.1 L26.7 93.7 L25.4 99.3 L25 105 L25.4 110.7 L26.7 116.3 L28.9 121.9 L31.9 127.4 L35.7 132.9 L40.3 138.2 L45.6 143.5 L51.7 148.5 L58.5 153.4 L66 158.1 L74.1 162.5 L82.7 166.7 L91.9 170.5 L101.4 174.1 L111.4 177.3 L121.7 180.1 L132.3 182.5 L143.1 184.5 L154 186 L165 187 L176 187.5 L186.9 187.5 L197.7 187 L208.3 185.9 L218.6 184.2 L228.6 182 L238.1 179.3 L247.3 176 L255.9 172.2 L264 167.9 L271.5 163.1 L278.3 157.9 L284.4 152.2 L289.7 146.2 L294.3 139.9 L298.1 133.2 L301.1 126.4 L303.3 119.3 L304.6 112.2 L305 105" fill="none" stroke="var(--fig-bleu, #2563eb)" stroke-width="2.6" stroke-linejoin="round"/><polygon points="223.5,26.9 233.5,35.3 236.2,24.3" fill="var(--fig-bleu, #2563eb)"/><circle cx="110" cy="90" r="26" fill="none" stroke="var(--fig-vert, #047857)" stroke-width="2"/><polygon points="104,64.4 114,69 113.8,59.4" fill="var(--fig-vert, #047857)"/><line x1="105.5" y1="85.5" x2="114.5" y2="94.5" stroke="var(--fig-rouge, #dc2626)" stroke-width="2.4"/><line x1="105.5" y1="94.5" x2="114.5" y2="85.5" stroke="var(--fig-rouge, #dc2626)" stroke-width="2.4"/><text x="148" y="76" font-family="system-ui, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="var(--text-main, #0f172a)">a₁</text><circle cx="215" cy="120" r="26" fill="none" stroke="var(--fig-vert, #047857)" stroke-width="2"/><polygon points="209,94.4 219,99 218.8,89.4" fill="var(--fig-vert, #047857)"/><line x1="210.5" y1="115.5" x2="219.5" y2="124.5" stroke="var(--fig-rouge, #dc2626)" stroke-width="2.4"/><line x1="210.5" y1="124.5" x2="219.5" y2="115.5" stroke="var(--fig-rouge, #dc2626)" stroke-width="2.4"/><text x="253" y="106" font-family="system-ui, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="var(--text-main, #0f172a)">a₂</text><line x1="350.5" y1="65.5" x2="359.5" y2="74.5" stroke="var(--fig-rouge, #dc2626)" stroke-width="2.4"/><line x1="350.5" y1="74.5" x2="359.5" y2="65.5" stroke="var(--fig-rouge, #dc2626)" stroke-width="2.4"/><text x="355" y="56" font-family="system-ui, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="var(--text-main, #0f172a)">a₃</text><text x="58" y="30" font-family="system-ui, sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="var(--fig-bleu, #2563eb)">γ</text></svg>
+<svg class="geo-svg-figure" viewBox="0 0 400 205" width="400" height="205" style="width:100%; max-width:400px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Un contour bleu γ entoure deux points s1 et s2 ; un troisième point s3 est à l'extérieur. Autour de s1 et de s2, deux petits cercles verts tournent dans le même sens que γ." xmlns="http://www.w3.org/2000/svg"><path d="M305 105 L304.6 97.8 L303.3 90.7 L301.1 83.6 L298.1 76.8 L294.3 70.1 L289.7 63.8 L284.4 57.8 L278.3 52.1 L271.5 46.9 L264 42.1 L255.9 37.8 L247.3 34 L238.1 30.7 L228.6 28 L218.6 25.8 L208.3 24.1 L197.7 23 L186.9 22.5 L176 22.5 L165 23 L154 24 L143.1 25.5 L132.3 27.5 L121.7 29.9 L111.4 32.7 L101.4 35.9 L91.9 39.5 L82.7 43.3 L74.1 47.5 L66 51.9 L58.5 56.6 L51.7 61.5 L45.6 66.5 L40.3 71.8 L35.7 77.1 L31.9 82.6 L28.9 88.1 L26.7 93.7 L25.4 99.3 L25 105 L25.4 110.7 L26.7 116.3 L28.9 121.9 L31.9 127.4 L35.7 132.9 L40.3 138.2 L45.6 143.5 L51.7 148.5 L58.5 153.4 L66 158.1 L74.1 162.5 L82.7 166.7 L91.9 170.5 L101.4 174.1 L111.4 177.3 L121.7 180.1 L132.3 182.5 L143.1 184.5 L154 186 L165 187 L176 187.5 L186.9 187.5 L197.7 187 L208.3 185.9 L218.6 184.2 L228.6 182 L238.1 179.3 L247.3 176 L255.9 172.2 L264 167.9 L271.5 163.1 L278.3 157.9 L284.4 152.2 L289.7 146.2 L294.3 139.9 L298.1 133.2 L301.1 126.4 L303.3 119.3 L304.6 112.2 L305 105" fill="none" stroke="var(--fig-bleu, #2563eb)" stroke-width="2.6" stroke-linejoin="round"/><polygon points="223.5,26.9 233.5,35.3 236.2,24.3" fill="var(--fig-bleu, #2563eb)"/><circle cx="110" cy="90" r="26" fill="none" stroke="var(--fig-vert, #047857)" stroke-width="2"/><polygon points="104,64.4 114,69 113.8,59.4" fill="var(--fig-vert, #047857)"/><line x1="105.5" y1="85.5" x2="114.5" y2="94.5" stroke="var(--fig-rouge, #dc2626)" stroke-width="2.4"/><line x1="105.5" y1="94.5" x2="114.5" y2="85.5" stroke="var(--fig-rouge, #dc2626)" stroke-width="2.4"/><text x="148" y="76" font-family="system-ui, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="var(--text-main, #0f172a)">s₁</text><circle cx="215" cy="120" r="26" fill="none" stroke="var(--fig-vert, #047857)" stroke-width="2"/><polygon points="209,94.4 219,99 218.8,89.4" fill="var(--fig-vert, #047857)"/><line x1="210.5" y1="115.5" x2="219.5" y2="124.5" stroke="var(--fig-rouge, #dc2626)" stroke-width="2.4"/><line x1="210.5" y1="124.5" x2="219.5" y2="115.5" stroke="var(--fig-rouge, #dc2626)" stroke-width="2.4"/><text x="253" y="106" font-family="system-ui, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="var(--text-main, #0f172a)">s₂</text><line x1="350.5" y1="65.5" x2="359.5" y2="74.5" stroke="var(--fig-rouge, #dc2626)" stroke-width="2.4"/><line x1="350.5" y1="74.5" x2="359.5" y2="65.5" stroke="var(--fig-rouge, #dc2626)" stroke-width="2.4"/><text x="355" y="56" font-family="system-ui, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="var(--text-main, #0f172a)">s₃</text><text x="58" y="30" font-family="system-ui, sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="var(--fig-bleu, #2563eb)">γ</text></svg>
 
-Sur la figure, l'intégrale de $f$ sur $\gamma$ est la somme des intégrales sur les deux petits cercles : $2i\pi\left(\operatorname{Res}(f, a_1) + \operatorname{Res}(f, a_2)\right)$. Le point $a_3$, à l'extérieur, ne compte pas.
+Sur la figure, l'intégrale de $f$ sur $\gamma$ est la somme des intégrales sur les deux petits cercles : $2i\pi\left(\operatorname{Res}(f, s_1) + \operatorname{Res}(f, s_2)\right)$. Le point $s_3$, à l'extérieur, ne compte pas.
 
 :::demonstration
-1. Soit $p_j(z) = \sum\limits_{n \ge 1} \dfrac{c_{j,n}}{(z - s_j)^n}$ la partie principale de $f$ en $s_j$. C'est une série entière en $\dfrac{1}{z - s_j}$ : elle converge pour tout $z \neq s_j$, normalement dès que $|z - s_j| \ge \rho > 0$. Donc $p_j$ est holomorphe hors de $s_j$.
+1. Soit $p_j(z) = \sum\limits_{n \ge 1} \dfrac{c_{j,n}}{(z - s_j)^n}$ la partie principale de $f$ en $s_j$. C'est une série entière en $\dfrac{1}{z - s_j}$. Elle converge pour $z$ aussi proche de $s_j$ qu'on veut, donc son rayon de convergence est infini. Elle converge ainsi pour tout $z \neq s_j$, normalement dès que $|z - s_j| \ge \rho > 0$. Donc $p_j$ est holomorphe hors de $s_j$.
 2. Soit $h = f - p_1 - \dots - p_k$. Près de $s_j$, on a retiré la partie principale de $f$, et les autres $p_i$ sont holomorphes : $h$ n'a plus que des singularités effaçables. Elle se prolonge en une fonction holomorphe sur $\Omega$, qui est étoilé. Le théorème de Cauchy donne $\displaystyle\int_\gamma h(z)\,dz = 0$.
 3. Donc $\displaystyle\int_\gamma f(z)\,dz = \sum_{j=1}^k \int_\gamma p_j(z)\,dz$.
 4. $\gamma$ reste à une distance strictement positive de $s_j$. On intègre donc $p_j$ terme à terme.
@@ -628,8 +639,8 @@ Sur la figure, l'intégrale de $f$ sur $\gamma$ est la somme des intégrales sur
 
 :::propriete Calculer un résidu
 • **Pôle simple** : $\operatorname{Res}(f, a) = \lim\limits_{z \to a}(z - a)f(z)$.
-• **Quotient** $f = \dfrac{u}{v}$ avec $v(a) = 0$ et $v'(a) \neq 0$ : $\operatorname{Res}(f, a) = \dfrac{u(a)}{v'(a)}$.
-• **Pôle d'ordre $m$** : on pose $g(z) = (z - a)^mf(z)$. Alors $\operatorname{Res}(f, a) = \dfrac{g^{(m-1)}(a)}{(m - 1)!}$.
+• **Quotient** $f = \dfrac{u}{v}$, avec $u$ et $v$ holomorphes près de $a$, $v(a) = 0$ et $v'(a) \neq 0$ : $\operatorname{Res}(f, a) = \dfrac{u(a)}{v'(a)}$.
+• **Pôle d'ordre $m$** : on pose $g(z) = (z - a)^mf(z)$, prolongée en $a$. Alors $\operatorname{Res}(f, a) = \dfrac{g^{(m-1)}(a)}{(m - 1)!}$.
 • **Singularité essentielle** : on lit le coefficient dans le développement de Laurent.
 :::
 
@@ -695,7 +706,7 @@ $$\int_{C_R} f(z)e^{i\lambda z}\,dz \to 0.$$
 :::demonstration
 1. Pour $z = Re^{i\theta}$, $|e^{i\lambda z}| = e^{-\lambda R\sin\theta}$. L'intégrale est donc majorée par $M(R)\,R\displaystyle\int_0^\pi e^{-\lambda R\sin\theta}\,d\theta$.
 2. Par symétrie, $\displaystyle\int_0^\pi e^{-\lambda R\sin\theta}\,d\theta = 2\int_0^{\pi/2} e^{-\lambda R\sin\theta}\,d\theta$.
-3. Sur $\left[0 ; \frac{\pi}{2}\right]$, $\sin$ est concave, donc $\sin\theta \ge \dfrac{2\theta}{\pi}$. Ainsi $2\displaystyle\int_0^{\pi/2} e^{-2\lambda R\theta/\pi}\,d\theta \le \dfrac{\pi}{\lambda R}$.
+3. Sur $\left[0 ; \frac{\pi}{2}\right]$, $\sin$ est concave : sa courbe est au-dessus de sa corde, donc $\sin\theta \ge \dfrac{2\theta}{\pi}$. L'intégrale de l'étape 2 est donc au plus $2\displaystyle\int_0^{\pi/2} e^{-2\lambda R\theta/\pi}\,d\theta = \dfrac{\pi}{\lambda R}\left(1 - e^{-\lambda R}\right) \le \dfrac{\pi}{\lambda R}$.
 4. L'intégrale est majorée par $\dfrac{\pi}{\lambda}M(R)$, qui tend vers $0$.
 :::
 
@@ -709,7 +720,7 @@ Le lemme de Jordan s'applique, donc $\displaystyle\lim_{R \to +\infty}\int_{-R}^
 **Pourquoi $I$ converge-t-elle ?** La fonction $\frac{x\sin x}{x^2 + 1}$ est continue et **paire** : son intégrale sur $[-R ; R]$ est le double de celle sur $[0 ; R]$. Puisque la première a une limite, la seconde aussi.
 :::
 
-**Fonctions de $\cos\theta$ et $\sin\theta$ sur $[0 ; 2\pi]$.** On pose $z = e^{i\theta}$, qui parcourt le cercle unité :
+**Fractions rationnelles en $\cos\theta$ et $\sin\theta$ sur $[0 ; 2\pi]$**, dont le dénominateur ne s'annule pas. On pose $z = e^{i\theta}$, qui parcourt le cercle unité :
 $$\begin{aligned} \cos\theta &= \frac{1}{2}\left(z + \frac{1}{z}\right), \\ \sin\theta &= \frac{1}{2i}\left(z - \frac{1}{z}\right), \quad d\theta = \frac{dz}{iz}. \end{aligned}$$
 Il ne reste qu'à trouver les résidus dans le disque unité.
 
@@ -735,13 +746,21 @@ La fonction $\frac{\sin x}{x}$ se prolonge par continuité en $0$, et elle est p
 |:---|:---|:---|
 | $\int_{\mathbb{R}} \frac{A(x)}{B(x)}\,dx$ | demi-cercle | $\deg B \ge \deg A + 2$ |
 | $\int_{\mathbb{R}} \frac{A(x)}{B(x)}\,e^{i\lambda x}\,dx$, $\lambda > 0$ | demi-cercle supérieur | lemme de Jordan |
-| la même, avec $\lambda < 0$ | demi-cercle inférieur | lemme de Jordan |
+| la même, avec $\lambda < 0$ | demi-cercle inférieur (contour d'indice $-1$) | lemme de Jordan, en posant $w = -z$ |
 | $\int_0^{2\pi} F(\cos\theta, \sin\theta)\,d\theta$ | cercle unité | il n'y a pas d'arc à ajouter |
 | $\int_0^{+\infty} \frac{dx}{1 + x^n}$ | secteur d'angle $\frac{2\pi}{n}$ | $n \ge 2$ |
 | pôle simple réel | demi-cercle évitant le pôle | selon le cas |
 
-:::question Pourquoi le demi-cercle ne convient-il pas pour $\int_0^{+\infty} \frac{dx}{1 + x^3}$ ? Quel contour prendre ?
+:::question Pourquoi le demi-cercle ne convient-il pas pour $\int_0^{+\infty} \frac{dx}{1 + x^3}$ ? Quel contour prendre, et que trouve-t-on ?
 La fonction n'est pas paire, et elle a un pôle réel en $-1$. On remarque que $(e^{2i\pi/3}x)^3 = x^3$ : la fonction reprend les mêmes valeurs sur la demi-droite d'angle $\frac{2\pi}{3}$. On prend donc le secteur d'angle $\frac{2\pi}{3}$ : les deux bords donnent la même intégrale, à un facteur près.
+
+**Le calcul.** On note $I$ l'intégrale cherchée et $f(z) = \frac{1}{1 + z^3}$.
+
+• **Arc.** Sa longueur est $\frac{2\pi R}{3}$, et $|1 + z^3| \ge R^3 - 1$ pour $R > 1$. L'intégrale y est donc majorée par $\frac{2\pi R}{3(R^3 - 1)}$, qui tend vers $0$.
+• **Retour vers $0$.** $z = e^{2i\pi/3}x$ et $dz = e^{2i\pi/3}\,dx$, où $x$ décroît de $R$ à $0$ : l'intégrale tend vers $-e^{2i\pi/3}I$.
+• **Résidu.** Le seul pôle dans le secteur est $a = e^{i\pi/3}$. Comme $a^3 = -1$, son résidu est $\frac{1}{3a^2} = \frac{a}{3a^3} = -\frac{a}{3}$.
+
+Le théorème des résidus donne, à la limite : $\left(1 - e^{2i\pi/3}\right)I = 2i\pi \times \left(-\frac{a}{3}\right) = -\frac{2i\pi}{3}e^{i\pi/3}$. Or $1 - e^{2i\pi/3} = e^{i\pi/3}\left(e^{-i\pi/3} - e^{i\pi/3}\right) = -2i\sin\left(\frac{\pi}{3}\right)e^{i\pi/3}$. On simplifie : $I = \frac{\pi}{3\sin(\pi/3)} = \frac{2\pi\sqrt{3}}{9}$.
 :::`
       }
     ],
@@ -765,7 +784,7 @@ La fonction n'est pas paire, et elle a un pôle réel en $-1$. On remarque que $
           r`**Isoler la partie holomorphe.** On pose $f(z) = \dfrac{\cos(\pi z)}{z + 3}$, holomorphe sur $D(0, 3)$, qui contient le disque fermé. Alors $I = \displaystyle\int_{C(0, 2)} \frac{f(z)}{(z - 1)^2}\,dz$.`,
           r`**Reconnaître la formule.** L'exposant est $n + 1 = 2$, donc $n = 1$ et $I = 2i\pi f'(1)$.`,
           r`**Dériver.** $f'(z) = \dfrac{-\pi\sin(\pi z)(z + 3) - \cos(\pi z)}{(z + 3)^2}$, donc $f'(1) = \dfrac{0 + 1}{16} = \dfrac{1}{16}$.`,
-          r`**Conclusion.** $I = \dfrac{2i\pi}{16} = \dfrac{i\pi}{8}$. Contrôle de l'ordre de grandeur : $|I| \approx 0{,}4$, bien inférieur à la longueur du cercle fois le maximum de la fonction.`
+          r`**Conclusion.** $I = \dfrac{2i\pi}{16} = \dfrac{i\pi}{8}$. Contrôle de $f'(1)$ : on dérive l'égalité $(z + 3)f(z) = \cos(\pi z)$, puis on prend $z = 1$. On obtient $4f'(1) + f(1) = 0$, avec $f(1) = -\dfrac{1}{4}$ : c'est bien $f'(1) = \dfrac{1}{16}$.`
         ]
       },
       {
@@ -840,15 +859,15 @@ La fonction n'est pas paire, et elle a un pôle réel en $-1$. On remarque que $
       r`Avec le demi-cercle inférieur, le contour est parcouru dans le sens indirect : l'indice est $-1$, et il faut un signe moins devant $2i\pi$.`
     ],
     recap: [
-      r`$f = P + iQ$ est holomorphe si et seulement si $P$ et $Q$ sont différentiables avec $\frac{\partial P}{\partial x} = \frac{\partial Q}{\partial y}$ et $\frac{\partial P}{\partial y} = -\frac{\partial Q}{\partial x}$.`,
+      r`$f = P + iQ$ est holomorphe sur $\Omega$ si et seulement si, en tout point de $\Omega$, $P$ et $Q$ sont différentiables avec $\frac{\partial P}{\partial x} = \frac{\partial Q}{\partial y}$ et $\frac{\partial P}{\partial y} = -\frac{\partial Q}{\partial x}$.`,
       r`$\operatorname{Log}(re^{i\theta}) = \ln r + i\theta$ avec $\theta \in {]-\pi ; \pi[}$ : holomorphe sur $\mathbb{C} \setminus \mathbb{R}_-$, de dérivée $\frac{1}{z}$.`,
       r`$\left|\int_\gamma f\right| \le$ longueur de $\gamma$ $\times \max_\gamma|f|$, et $\int_{C(a, r)} (z - a)^n\,dz = 2i\pi$ si $n = -1$, $0$ sinon.`,
       r`Théorème de Cauchy : sur un ouvert étoilé, l'intégrale d'une fonction holomorphe sur un lacet est nulle.`,
-      r`Formule de Cauchy : $\int_{C(a, r)} \frac{f(w)}{(w - z)^{n+1}}\,dw = 2i\pi\frac{f^{(n)}(z)}{n!}$ pour $z \in D(a, r)$. Donc holomorphe équivaut à analytique.`,
+      r`Formule de Cauchy : si $f$ est holomorphe sur un ouvert qui contient $\overline{D}(a, r)$, $\int_{C(a, r)} \frac{f(w)}{(w - z)^{n+1}}\,dw = 2i\pi\frac{f^{(n)}(z)}{n!}$ pour $z \in D(a, r)$. Donc holomorphe équivaut à analytique.`,
       r`Liouville : entière et bornée donc constante. Maximum : $|f|$ n'a pas de maximum local, sauf si $f$ est constante (ouvert connexe).`,
       r`Sur un ouvert connexe, deux fonctions holomorphes égales sur un ensemble qui a un point d'accumulation dans l'ouvert sont égales partout.`,
-      r`Résidu : coefficient de $\frac{1}{z - a}$. Pôle simple : $\frac{u(a)}{v'(a)}$. Pôle d'ordre $m$ : $\frac{g^{(m-1)}(a)}{(m-1)!}$ avec $g(z) = (z - a)^mf(z)$.`,
-      r`Théorème des résidus : $\int_\gamma f = 2i\pi\sum \operatorname{Ind}_\gamma(a)\operatorname{Res}(f, a)$.`
+      r`Résidu : coefficient de $\frac{1}{z - a}$. Pôle simple de $\frac{u}{v}$ : $\frac{u(a)}{v'(a)}$. Pôle d'ordre $m$ : $\frac{g^{(m-1)}(a)}{(m-1)!}$ avec $g(z) = (z - a)^mf(z)$.`,
+      r`Théorème des résidus : si $f$ est holomorphe sur un ouvert étoilé privé d'un nombre fini de points $a$, et si le lacet $\gamma$ évite ces points, $\int_\gamma f = 2i\pi\sum_a \operatorname{Ind}_\gamma(a)\operatorname{Res}(f, a)$.`
     ],
     flashcards: [
       { q: r`Quelle est la définition d'une fonction holomorphe sur un ouvert $\Omega$ ?`, a: r`Pour tout $z_0 \in \Omega$, le quotient $\frac{f(z_0 + h) - f(z_0)}{h}$ a une limite quand $h \to 0$ dans $\mathbb{C}^*$.` },
@@ -856,14 +875,14 @@ La fonction n'est pas paire, et elle a un pôle réel en $-1$. On remarque que $
       { q: r`Pourquoi $z \mapsto \overline{z}$ n'est-elle dérivable en aucun point ?`, a: r`Le quotient $\frac{\overline{h}}{h}$ vaut $1$ pour $h$ réel et $-1$ pour $h$ imaginaire pur.` },
       { q: r`Que vaut $\int_{C(a, r)} \frac{dz}{(z - a)^n}$ pour $n \in \mathbb{Z}$ ?`, a: r`$2i\pi$ si $n = 1$, et $0$ sinon.` },
       { q: r`Énoncer le théorème de Cauchy.`, a: r`Si $f$ est holomorphe sur un ouvert étoilé $\Omega$, son intégrale sur tout lacet de $\Omega$ est nulle, et $f$ a une primitive.` },
-      { q: r`Énoncer la formule de Cauchy sur un cercle.`, a: r`Si $\overline{D}(a, r) \subset \Omega$ et $|z - a| < r$ : $f(z) = \frac{1}{2i\pi}\int_{C(a, r)} \frac{f(w)}{w - z}\,dw$.` },
-      { q: r`Énoncer les inégalités de Cauchy.`, a: r`Si $|f| \le M$ sur $C(a, r)$, alors $\frac{|f^{(n)}(a)|}{n!} \le \frac{M}{r^n}$.` },
+      { q: r`Énoncer la formule de Cauchy sur un cercle.`, a: r`Si $f$ est holomorphe sur $\Omega$, si $\overline{D}(a, r) \subset \Omega$ et si $|z - a| < r$ : $f(z) = \frac{1}{2i\pi}\int_{C(a, r)} \frac{f(w)}{w - z}\,dw$.` },
+      { q: r`Énoncer les inégalités de Cauchy.`, a: r`Si $f$ est holomorphe sur un ouvert qui contient $\overline{D}(a, r)$, et si $|f| \le M$ sur $C(a, r)$, alors $\frac{|f^{(n)}(a)|}{n!} \le \frac{M}{r^n}$.` },
       { q: r`Énoncer le théorème de Liouville.`, a: r`Une fonction entière et bornée sur $\mathbb{C}$ est constante.` },
       { q: r`Énoncer le principe du prolongement analytique.`, a: r`Deux fonctions holomorphes sur un ouvert connexe $\Omega$, égales sur un ensemble qui a un point d'accumulation dans $\Omega$, sont égales sur $\Omega$.` },
       { q: r`Quelles sont les trois sortes de singularités isolées ?`, a: r`Effaçable : $f$ est bornée près du point. Pôle : $|f| \to +\infty$. Essentielle : ni l'un, ni l'autre.` },
       { q: r`Quel est le résidu de $\frac{u}{v}$ en un zéro simple $a$ de $v$ ?`, a: r`$\frac{u(a)}{v'(a)}$, où $u$ et $v$ sont holomorphes près de $a$.` },
-      { q: r`Énoncer le théorème des résidus.`, a: r`$\int_\gamma f(z)\,dz = 2i\pi\sum_a \operatorname{Ind}_\gamma(a)\operatorname{Res}(f, a)$, pour $f$ holomorphe sur un ouvert étoilé privé d'un nombre fini de points.` },
-      { q: r`À quoi sert le lemme de Jordan ?`, a: r`À montrer que $\int_{C_R} f(z)e^{i\lambda z}\,dz \to 0$ quand $\lambda > 0$, dès que $f$ tend vers $0$ à l'infini dans le demi-plan supérieur.` },
+      { q: r`Énoncer le théorème des résidus.`, a: r`$\int_\gamma f(z)\,dz = 2i\pi\sum_a \operatorname{Ind}_\gamma(a)\operatorname{Res}(f, a)$, pour $f$ holomorphe sur un ouvert étoilé $\Omega$ privé d'un nombre fini de points $a$, et $\gamma$ un lacet de $\Omega$ qui évite ces points.` },
+      { q: r`À quoi sert le lemme de Jordan ?`, a: r`À montrer que, pour $\lambda > 0$, $\int_{C_R} f(z)e^{i\lambda z}\,dz \to 0$ quand $R \to +\infty$, dès que $f$ tend vers $0$ à l'infini dans le demi-plan supérieur. $C_R$ est le demi-cercle supérieur de centre $0$ et de rayon $R$.` },
       { q: r`Quel changement de variable utiliser pour $\int_0^{2\pi} F(\cos\theta, \sin\theta)\,d\theta$ ?`, a: r`$z = e^{i\theta}$, $\cos\theta = \frac{1}{2}\left(z + \frac{1}{z}\right)$ et $d\theta = \frac{dz}{iz}$.` }
     ]
   };

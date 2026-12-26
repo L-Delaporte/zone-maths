@@ -21,9 +21,9 @@ const virgule = (x) => String(Math.round(x * 1e8) / 1e8).replace('.', ',');
 const lire = (s, re) => { const k = re.exec(s); if (!k) throw new Error('énoncé non lu : ' + re); return k.slice(1).map(num); };
 
 const COMPARER = {
-  '6N4': (s) => { const [a, , b] = lire(s, /calcule \$(\d+) \\times (\d+) \\times (\d+)\$/); return a * b; },
+  '6N4': (s) => { const [a, k, b] = lire(s, /calcule \$(\d+) \\times (\d+) \\times (\d+)\$/); return /gauche à droite : \$\d+ \\times \d+ = \\square/.test(s) ? a * k : a * b; },
   '6P1': (s) => { const [n] = lire(s, /^\$(\d+)\$ cahiers/), [q] = lire(s, /prix de \$(\d+)\$/); return q / n; },
-  '5N1': (s) => { const [, a, , b] = lire(s, /calcule \$(\d+) \\times (\d+) \+ (\d+) \\times (\d+)\$/); return a + b; },
+  '5N1': (s) => { const [k, a, h, b] = lire(s, /calcule \$(\d+) \\times (\d+) [+-] (\d+) \\times (\d+)\$/); return (/calcule \$[^$]+ - /.test(s) ? k * a - h * b : k * a + h * b) / k; },
   '4N5': (s) => {
     if (/équation \$\d+\(x/.test(s)) { const [k, , S] = lire(s, /équation \$(\d+)\(x \+ (\d+)\) = (-?\d+)\$/); return S / k; }
     const [n, , k] = lire(s, /équation \$(\d+)x ([+-] \d+) = (\d+)x/); return k - n;

@@ -1108,7 +1108,7 @@ $b(22) \\approx 3\\,092$ € et $a(22) = 3\\,100$ € ; $b(23) \\approx 3\\,154$
 
 **3.** Le taux moyen $t$ vérifie $(1 + t)^3 = 1{,}35$, donc $1 + t = 1{,}35^{\\frac{1}{3}} \\approx 1{,}105$ : environ $10{,}5\\,\\%$ par an.
 
-**4.** La moyenne des taux vaut $\\frac{25 - 20 + 35}{3} = \\frac{40}{3} \\approx 13{,}3\\,\\%$. Elle ne convient pas : trois hausses de $13{,}3\\,\\%$ donneraient un coefficient d'environ $1{,}45$, supérieur à $1{,}35$. Les taux se composent par produits de coefficients, pas par sommes.` },
+**4.** La moyenne des taux vaut $\\frac{25 - 20 + 35}{3} = \\frac{40}{3} \\approx 13{,}3$, soit $13{,}3\\,\\%$. Elle ne convient pas : trois hausses de $13{,}3\\,\\%$ donneraient un coefficient d'environ $1{,}45$, supérieur à $1{,}35$. Les taux se composent par produits de coefficients, pas par sommes.` },
     { id: "1TC6-ds-16", title: "Médicament dans le sang", difficulty: 4, points: 8,
       statement: `On injecte $50$ mg d'un médicament. Chaque heure, la quantité présente dans le sang diminue de $30\\,\\%$. On note $u(n)$ la quantité, en mg, au bout de $n$ heures.
 

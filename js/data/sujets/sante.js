@@ -116,7 +116,7 @@
     const P = [[0, 0], [0.01, 0.3], [0.05, 0.6], [0.2, 0.85], [0.5, 0.95], [1, 1]];
     return svg(330, 300, 'Courbe ROC formée de segments. Points des seuils : seuil 40, abscisse 0,01 et ordonnée 0,30 ; seuil 30, 0,05 et 0,60 ; seuil 20, 0,20 et 0,85 ; seuil 10, 0,50 et 0,95. La diagonale est tracée en pointillés.',
       g + axes(48, 256, X(1), Y(1)) + mot(44, 273, '0') + trait(X(0), Y(0), X(1), Y(1), GRIS, 1.4, TIRETS) + ligne(P.map(([x, y]) => [X(x), Y(y)]), BLEU) + P.slice(1, 5).map(([x, y]) => rond(X(x), Y(y), ROUGE, 4)).join('')
-      + mot(X(0.01) + 10, Y(0.28), 'seuil 40', ROUGE, 13, 'start') + mot(X(0.05) + 10, Y(0.57), 'seuil 30', ROUGE, 13, 'start') + mot(X(0.2) + 8, Y(0.79), 'seuil 20', ROUGE, 13, 'start') + mot(X(0.5), Y(0.88), 'seuil 10', ROUGE, 13, 'start') + mot(168, 292, 'abscisse x') + mot(X(0.97), Y(0.06), 'ordonnée y : sensibilité', GRIS, 13, 'end'));
+      + mot(X(0.01) + 10, Y(0.28), 'seuil 40', ROUGE, 13, 'start') + mot(X(0.05) + 10, Y(0.54), 'seuil 30', ROUGE, 13, 'start') + mot(X(0.2) + 8, Y(0.74), 'seuil 20', ROUGE, 13, 'start') + mot(X(0.5), Y(0.88), 'seuil 10', ROUGE, 13, 'start') + mot(168, 292, 'abscisse x') + mot(X(0.97), Y(0.06), 'ordonnée y : sensibilité', GRIS, 13, 'end'));
   };
 
   /** Deux densités normales : sains N(50 ; 5), malades N(65 ; 5), seuil 58. */
@@ -231,10 +231,10 @@ $$\begin{aligned} C'(t) &= 10\,e^{-0{,}5t} - 5t\,e^{-0{,}5t} \\ &= 5(2 - t)\,e^{
 
 Comme $5\,e^{-0{,}5t} > 0$, $C'(t)$ est du signe de $2 - t$.
 
-| $t$ | $0$ | de $0$ à $2$ | $2$ | après $2$ | $+\infty$ |
+| $t$ | $0$ | | $2$ | | $+\infty$ |
 |---|---|---|---|---|---|
 | $C'(t)$ | | $+$ | $0$ | $-$ | |
-| $C(t)$ | $0$ | croît | $20\,e^{-1}$ | décroît | tend vers $0$ |
+| $C(t)$ | $0$ | ↗ | $20\,e^{-1}$ | ↘ | $0$ |
 
 **c)** La concentration est maximale au bout de $2$ h, et $C(2) = 20\,e^{-1} \approx 20 \times 0{,}37 = 7{,}4$ mg/L.`,
         '2,5 points, dont 1 pour a), 1 pour b), 0,5 pour c)'),
@@ -245,7 +245,7 @@ Comme $5\,e^{-0{,}5t} > 0$, $C'(t)$ est du signe de $2 - t$.
 **b)** Lire sur le graphique une valeur approchée des deux solutions. En déduire la durée d'action, à une demi-heure près.`,
         r`**6. a)** Sur $[2 ; +\infty[$, la fonction $C$ est continue et strictement décroissante. De plus $C(2) \approx 7{,}4 > 5$ et $\lim\limits_{t \to +\infty} C(t) = 0 < 5$. D'après la propriété rappelée (c'est un corollaire du théorème des valeurs intermédiaires), l'équation $C(t) = 5$ a une unique solution dans cet intervalle.
 
-**b)** La droite d'ordonnée $5$ coupe la courbe aux abscisses $0{,}7$ et $4{,}3$ environ. Comme $C$ croît puis décroît, la concentration dépasse $5$ mg/L entre ces deux instants. Le produit agit pendant environ $4{,}3 - 0{,}7 = 3{,}6$ h, soit $3$ h $30$ min à une demi-heure près.`,
+**b)** La droite d'équation $y = 5$ coupe la courbe aux abscisses $0{,}7$ et $4{,}3$ environ. Comme $C$ croît puis décroît, la concentration dépasse $5$ mg/L entre ces deux instants. Le produit agit pendant environ $4{,}3 - 0{,}7 = 3{,}6$ h, soit $3$ h $30$ min à une demi-heure près.`,
         '1,5 point, dont 1 pour a) (continuité, stricte monotonie, valeurs) et 0,5 pour b)'),
         redige(7, r`**7. a)** Vérifier que la fonction $G$ définie par $G(t) = -20(t + 2)\,e^{-0{,}5t}$ est une primitive de $C$ sur $[0 ; +\infty[$.
 
@@ -268,7 +268,7 @@ Valeur approchée : $40 - 200 \times 0{,}018 = 36{,}4$, soit $36$ à l'unité.
           [F, r`Au bout de $6$ h, la molécule est totalement éliminée.`, r`Après deux demi-vies, il reste le quart : $\dfrac{16}{4} = 4$ mg/L. Une exponentielle ne s'annule jamais.`],
           [V, r`Pour tout $t \geq 0$, $C(t) = 16 \times 2^{-t/3}$.`, r`$e^{-kt} = e^{-\frac{t}{3}\ln 2} = 2^{-t/3}$.`],
           [F, r`À l'instant $t = 0$, la concentration diminue à la vitesse de $16$ mg/L par heure.`, r`$C'(0) = -16k \approx -3{,}7$ : elle diminue de $3{,}7$ mg/L par heure à cet instant. $16$ est la concentration initiale, pas la vitesse.`]]),
-        qcm(9, r`Pour les solutions acides étudiées ici, $\text{pH} = -\log c$, où $c$ est la concentration en ions H₃O⁺, en mol/L. On étudie une solution S de pH $4$.`, [
+        qcm(9, r`Pour les solutions d'acide fort étudiées ici, $\text{pH} = -\log c$, où $c$ est la concentration en ions H₃O⁺, en mol/L. On étudie une solution S de pH $4$.`, [
           [F, r`Diluée $10$ fois, la solution S a un pH de $3$.`, r`La concentration est divisée par $10$ : $c = 10^{-5}$ mol/L et le pH **augmente** à $5$. Une solution diluée est moins acide.`],
           [F, r`Une solution deux fois plus concentrée que S en ions H₃O⁺ a un pH de $8$.`, r`$\text{pH} = -\log(2 \times 10^{-4}) = 4 - \log 2 \approx 3{,}7$. Doubler la concentration ne double pas le pH, elle le fait baisser de $0{,}3$.`],
           [V, r`Dans la solution S, $c = 10^{-4}$ mol/L.`, r`$-\log c = 4$ équivaut à $c = 10^{-4}$.`],
@@ -622,7 +622,7 @@ Le premier quartile $Q_1$ (le troisième quartile $Q_3$) est la plus petite vale
         qcm(10, r`On compare les deux groupes à l'aide de la proportion commune d'améliorés, $\hat{p} = 0{,}55$.`, [
           [V, r`L'hypothèse nulle est l'égalité des proportions d'améliorés dans les deux populations dont proviennent les groupes.`, r`Un test porte sur les populations. Dans les échantillons, les proportions observées ($60$ % et $50$ %) sont évidemment différentes.`],
           [F, r`Au risque $1$ %, on rejette aussi l'hypothèse nulle.`, r`La statistique, environ $2{,}01$, est inférieure à $2{,}58$ ; et $p = 0{,}04 > 0{,}01$.`],
-          [V, r`La statistique de l'écart réduit vaut environ $2{,}01$.`, r`$\dfrac{0{,}6 - 0{,}5}{\sqrt{0{,}55 \times 0{,}45 \times \left(\frac{1}{200} + \frac{1}{200}\right)}} \approx \dfrac{0{,}1}{0{,}0497} \approx 2{,}01$.`],
+          [V, r`La statistique $z$ (écart réduit) vaut environ $2{,}01$.`, r`$\dfrac{0{,}6 - 0{,}5}{\sqrt{0{,}55 \times 0{,}45 \times \left(\frac{1}{200} + \frac{1}{200}\right)}} \approx \dfrac{0{,}1}{0{,}0497} \approx 2{,}01$.`],
           [V, r`Au risque $5$ %, on rejette l'hypothèse nulle.`, r`$2{,}01 > 1{,}96$, ce que confirme $p = 0{,}04 < 0{,}05$.`],
           [V, r`Un test du khi-deux sans correction, à $1$ degré de liberté, donnerait environ $4{,}04$ et la même conclusion.`, r`Pour un tableau à deux lignes et deux colonnes, le khi-deux est le carré de l'écart réduit : $2{,}01^{2} \approx 4{,}04 > 3{,}84$.`]]),
         qcm(11, r`Comment interpréter ce résultat ?`, [

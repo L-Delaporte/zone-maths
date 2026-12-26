@@ -717,8 +717,8 @@ $f'(x)$ a le signe de $1 - \\ln x$ : strictement positif sur $]0 ; e[$, nul en $
 
 | $x$ | $0$ | | $e$ | | $+\\infty$ |
 |:---:|:---:|:---:|:---:|:---:|:---:|
-| $f'(x)$ | | $+$ | $0$ | $-$ | |
-| $f(x)$ | $-\\infty$ | $\\nearrow$ | $\\dfrac1e$ | $\\searrow$ | $0$ |
+| $f'(x)$ | $\\Vert$ | $+$ | $0$ | $-$ | |
+| $f(x)$ | $\\Vert -\\infty$ | $\\nearrow$ | $\\dfrac1e$ | $\\searrow$ | $0$ |
 
 **3.** Pour $x > 0$, $\\ln x = mx \\iff f(x) = m$. La fonction $f$ est continue et strictement monotone sur chacun des intervalles $]0 ; e]$ et $[e ; +\\infty[$. D'après le théorème de la bijection, elle réalise une bijection de $]0 ; e]$ sur $\\left]-\\infty ; \\dfrac1e\\right]$, et de $[e ; +\\infty[$ sur $\\left]0 ; \\dfrac1e\\right]$. Donc :
 

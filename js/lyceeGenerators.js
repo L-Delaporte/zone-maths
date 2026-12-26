@@ -2227,7 +2227,7 @@ window.MathsLyceeGenerators = {
     { s: 'Le nombre d\'adhérents d\'un club sportif', u: '', q: '', vd: [40, 50, 60, 80, 120, 150, 200, 240, 250, 300, 400], down: 40, up: 60 },
     { s: 'La production annuelle d\'une usine', f: true, u: ' tonnes', q: ' (en tonnes)', vd: [200, 400, 500, 800, 1200, 2000, 2500, 4000], down: 40, up: 40 },
     { s: 'Le chiffre d\'affaires mensuel d\'une boutique', u: ' €', q: ' (en euros)', vd: [5000, 8000, 12000, 20000, 25000, 40000, 50000], down: 40, up: 60 },
-    { s: 'Le cours d\'une action', u: ' €', q: ' (en euros)', vd: [20, 25, 40, 50, 60, 80, 120, 150, 250], down: 95, up: 200 },
+    { s: 'Le cours d\'une action', u: ' €', q: ' (en euros)', vd: [20, 25, 40, 50, 60, 80, 120, 150, 250], down: 50, up: 60 },
     { s: 'Le nombre d\'abonnés d\'une chaîne vidéo', u: '', q: '', vd: [400, 500, 800, 1200, 2000, 4000, 5000, 8000], down: 60, up: 200 },
     { s: 'Le nombre de téléchargements mensuels d\'une application', u: '', q: '', vd: [800, 1200, 2000, 4000, 5000, 8000, 12000, 20000], down: 95, up: 200 },
     { s: 'Le nombre de visiteurs mensuels d\'un site internet', u: '', q: '', vd: [1200, 2000, 4000, 5000, 8000, 12000, 20000, 40000], down: 95, up: 200 }
@@ -2235,9 +2235,9 @@ window.MathsLyceeGenerators = {
 
   /** Contextes « proportion d'une sous-population » (palier 1) : [population, caractère]. Remplaçables (thème santé, js/santeGenerators.js). */
   _2N5_PROP: [
-    ['élèves d\'un lycée', 'sont internes'], ['adhérents d\'une association sportive', 'pratiquent la natation'],
-    ['salariés d\'une entreprise', 'travaillent à temps partiel'], ['spectateurs d\'un festival', 'ont moins de 25 ans'],
-    ['habitants d\'un village', 'utilisent les transports en commun']],
+    ['élèves d\'un lycée', 'ont participé au cross'], ['adhérents d\'une association sportive', 'pratiquent la natation'],
+    ['salariés d\'une entreprise', 'viennent travailler en voiture'], ['spectateurs d\'un festival', 'ont moins de 25 ans'],
+    ['habitants d\'un village', 'ont répondu à une enquête']],
 
   /** Contextes « proportion de proportion » (palier 3) : [première proportion, seconde proportion, population visée]. Remplaçables. */
   _2N5_PP: [
@@ -2276,7 +2276,7 @@ window.MathsLyceeGenerators = {
           'Associer un taux d\'évolution à son coefficient multiplicateur',
           `${what} ${this._2N5_verb(s)} en un an. Par quel nombre cette grandeur est-elle multipliée ?`,
           `$${this.dec(cm)}$`,
-          [`$${this.dec(t / 100)}$`, `$${this.dec(1 - s / 100)}$`, `$${this.dec(1 + s / 1000)}$`, `$${this.dec(t)}$`],
+          [`$${this.dec(t / 100)}$`, `$${this.dec(1 - s / 100)}$`, `$${this.dec(t < 10 ? 1 + s / 10 : 1 + s / 1000)}$`, `$${this.dec(t)}$`],
           up ? 'Une hausse de $p\\,\\%$ revient à multiplier par $1 + \\frac{p}{100}$.' : 'Une baisse de $p\\,\\%$ revient à multiplier par $1 - \\frac{p}{100}$.',
           `Écris $${P(t)}$ en écriture décimale, puis ${up ? 'ajoute ce nombre à' : 'retranche ce nombre de'} $1$.`,
           `$${t} \\div 100 = ${this.dec(t / 100)}$ : le taux d'évolution vaut $t = ${this.dec(s / 100)}$, donc le coefficient multiplicateur est $CM = 1 + t = 1 ${up ? '+' : '-'} ${this.dec(t / 100)} = ${this.dec(cm)}$.`
@@ -2291,7 +2291,7 @@ window.MathsLyceeGenerators = {
           'Retrouver le taux d\'évolution à partir du coefficient multiplicateur',
           `En un an, ${c.s.charAt(0).toLowerCase() + c.s.slice(1)} a été multiplié${c.f ? 'e' : ''} par $${this.dec(cm)}$. Quelle évolution cette grandeur a-t-elle subie ?`,
           EV(s),
-          [EV(-s), EV(100 * cm), EV(-100 * cm), EV(s > 0 ? -(100 - s) : 100 + s)],
+          [s > 100 ? '' : EV(-s), EV(100 * cm), EV(Math.abs(s) < 10 ? 10 * s : s / 10), EV(s > 0 ? s - 100 : -100 * cm)],
           'Le coefficient multiplicateur vaut $CM = 1 + t$.',
           `Calcule $t = CM - 1 = ${this.dec(cm)} - 1$.`,
           `$t = CM - 1 = ${this.dec(cm)} - 1 = ${this.dec(s / 100)}$, soit ${s > 0 ? 'une hausse' : 'une baisse'} de $${P(Math.abs(s))}$.`
@@ -2316,8 +2316,8 @@ window.MathsLyceeGenerators = {
       return this.makeMcq(T, 1, 'Effectif à partir d\'une proportion',
         'Calculer un effectif connaissant une proportion',
         `Parmi les $${I(N)}$ ${ctx[0]}, $${P(k)}$ ${ctx[1]}. Combien sont-ils ?`,
-        `$${D(nA)}$`,
-        [`$${D(N - nA)}$`, `$${D(N / k)}$`, `$${D(N + nA)}$`, `$${D(k * N / 1000)}$`],
+        `$${I(nA)}$`,
+        [`$${I(N - nA)}$`, `$${I(N / k)}$`, `$${I(N + nA)}$`, `$${I(k * N / 1000)}$`],
         'L\'effectif est $n_A = p \\times n_E$.',
         `Calcule $${this.dec(k / 100)} \\times ${I(N)}$.`,
         `$n_A = ${this.dec(k / 100)} \\times ${I(N)} = ${I(nA)}$.`
@@ -2337,7 +2337,7 @@ window.MathsLyceeGenerators = {
           'Calculer un taux d\'évolution entre deux valeurs',
           `${what} passe de $${I(VD)}$ à $${I(VA)}$${c.u} en un an. Quel est le taux d'évolution ?`,
           `$${sg(t)}$`,
-          [`$${sg(-t)}$`, `$${sg(Math.round(((VA - VD) / VA) * 10000) / 100)}$`, `$${sg(Math.abs(VA - VD) <= 300 ? VA - VD : t / 2)}$`, `$${sg(100 + t)}$`],
+          [`$${sg(-t)}$`, `$${sg(Math.round(((VA - VD) / VA) * 10000) / 100)}$`, `$${sg(VA - VD >= -100 && VA - VD <= 300 ? VA - VD : t / 10)}$`, `$${sg(100 + t)}$`],
           'Le taux d\'évolution est $t = \\frac{V_A - V_D}{V_D}$.',
           `Ici $V_D = ${I(VD)}$ et $V_A - V_D = ${I(VA - VD)}$.`,
           `$t = \\frac{${I(VA)} - ${I(VD)}}{${I(VD)}} = \\frac{${I(VA - VD)}}{${I(VD)}} = ${this.dec(t / 100)}$, soit $${sg(t)}$ : ${t > 0 ? 'une hausse' : 'une baisse'} de $${P(Math.abs(t))}$.`
@@ -2380,14 +2380,14 @@ window.MathsLyceeGenerators = {
           'Calculer le taux global de deux évolutions successives',
           `${what} ${this._2N5_verb(t1)} une première année, puis ${this._2N5_verb(t2)} l'année suivante. Quelle est l'évolution globale sur les deux années ?`,
           EV(tg),
-          [EV(t1 + t2), EV(-tg), EV(t1 + t2 - (t1 * t2) / 100), EV(t1 * t2 / 100)],
+          [EV(t1 + t2), EV(tg > 100 ? 100 + tg : -tg), EV(t1 + t2 - (t1 * t2) / 100), EV(t1 + t2 ? t1 * t2 / 100 : t1)],
           'On multiplie les coefficients multiplicateurs (les pourcentages ne s\'additionnent pas).',
           `$CM_1 = ${cm1}$ et $CM_2 = ${cm2}$.`,
           `$CM = ${cm1} \\times ${cm2} = ${this.dec(1 + tg / 100, 6)}$, donc $t = CM - 1 = ${this.dec(tg / 100, 6)}$ : ${tg > 0 ? 'une hausse' : 'une baisse'} globale de $${P(Math.abs(tg))}$.`
         );
       }
-      const p1 = this.randInt(2, 19) * 5;
-      const p2 = this.randInt(1, 19) * 5;
+      const p1 = this.randInt(6, 16) * 5;
+      const p2 = this.randInt(1, 10) * 5;
       const ctx = this.randChoice(this._2N5_PP);
       const p = (p1 * p2) / 100;
       return this._xa([R2(p), PC], T, 3, 'Proportion de proportion',
@@ -2412,7 +2412,7 @@ window.MathsLyceeGenerators = {
         'Déterminer le taux d\'évolution réciproque',
         `${what} ${this._2N5_verb(t)} en un an. Quelle évolution permettrait de revenir à la valeur initiale${exact ? '' : ' (taux arrondi à $0{,}01\\,\\%$ près)'} ?`,
         EV(tr),
-        [EV(-t), EV(-tr), EV(t === 100 ? -t / 4 : (-t / (100 - t)) * 100), EV(tr * 2)],
+        [t > 100 ? '' : EV(-t), EV(tr >= 100 ? 100 + t : -tr), EV(t >= 50 ? 100 - t : (-t / (100 - t)) * 100), EV(100 + tr)],
         'Le coefficient réciproque est l\'inverse du coefficient multiplicateur.',
         `$CM = ${this.dec(1 + t / 100)}$, donc $CM' = \\frac{1}{${this.dec(1 + t / 100)}}$.`,
         `$CM' = \\frac{1}{${this.dec(1 + t / 100)}} ${exact ? '=' : '\\approx'} ${this.dec(1 + tr / 100, 6)}$, donc $t' = CM' - 1 ${exact ? '=' : '\\approx'} ${this.dec(tr / 100, 6)}$ : ${tr > 0 ? 'une hausse' : 'une baisse'} de $${P(Math.abs(tr))}$${exact ? '' : ' environ'}.`
@@ -2430,7 +2430,7 @@ window.MathsLyceeGenerators = {
         'Calculer le taux global de plusieurs évolutions identiques',
         `${what} ${this._2N5_verb(t)} chaque année pendant $${n}$ ans. Quelle est l'évolution globale sur ces $${n}$ années (taux arrondi à $0{,}01\\,\\%$ près) ?`,
         EV(tg),
-        [EV(n * t), EV((cm ** (n - 1) - 1) * 100), EV((cm ** (n + 1) - 1) * 100), EV(-tg)],
+        [EV(n * t), EV((cm ** (n - 1) - 1) * 100), EV((cm ** (n + 1) - 1) * 100), tg > 100 ? '' : EV(-tg)],
         `$${n}$ évolutions de même coefficient $CM$ donnent le coefficient global $CM^{${n}}$.`,
         `$CM = ${this.dec(cm)}$ ; calcule $${this.dec(cm)}^{${n}}$.`,
         `$CM_{\\text{global}} = ${this.dec(cm)}^{${n}} ${ex ? '=' : '\\approx'} ${this.dec(cm ** n, 6)}$, donc $t ${ex ? '=' : '\\approx'} ${this.dec(tg / 100, 6)}$ : ${tg > 0 ? 'une hausse' : 'une baisse'} ${ex ? 'de' : 'd\'environ'} $${P(Math.abs(tg))}$ (et non $${P(Math.abs(n * t))}$).`
@@ -5248,21 +5248,26 @@ window.MathsLyceeGenerators = {
     return `<polygon points="0,0 -8,-3.5 -8,3.5" transform="translate(${x} ${y}) rotate(${angle})" fill="${this._FIG_INK}"/>`;
   },
 
-  /** Repère quadrillé gradué de 1 en 1 ; draw(X, Y) ajoute les tracés */
+  /** Repère quadrillé gradué de 1 en 1 ; draw(X, Y) ajoute les tracés. Une graduation touchée par le nom d'un point ou d'une courbe passe de l'autre côté de l'axe. */
   _figPlane({ xmin, xmax, ymin, ymax, label }, draw) {
     const u = 24;
     const m = 18;
     const X = (x) => m + (x - xmin) * u;
     const Y = (y) => m + (ymax - y) * u;
+    const drawn = draw(X, Y);
+    const box = (x, y, text, size, anchor, em = 0.62) => { const w = text.length * size * em, l = x - (anchor === 'end' ? w : anchor === 'start' ? 0 : w / 2); return [l, y - size * 0.75, l + w, y]; };
+    const names = [...drawn.matchAll(/<text x="([-\d.]+)" y="([-\d.]+)"([^>]*)>([\s\S]*?)<\/text>/g)].map((t) => box(+t[1], +t[2], t[4].replace(/<[^>]*>/g, ''), parseFloat((/font-size="([\d.]+)/.exec(t[3]) || [0, 13])[1]), (/text-anchor="(\w+)/.exec(t[3]) || [0, 'start'])[1], 0.75));
+    const free = (b) => !names.some((n) => b[0] < n[2] + 1 && n[0] < b[2] + 1 && b[1] < n[3] + 1 && n[1] < b[3] + 1);
+    const mark = (text, here, there) => { const [x, y, anchor] = free(box(here[0], here[1], text, 12, here[2])) || !free(box(there[0], there[1], text, 12, there[2])) ? here : there; return this._figT(x, y, text, { size: 12, anchor }); };
     let s = '';
     for (let x = xmin; x <= xmax; x++) s += this._figL(X(x), Y(ymin), X(x), Y(ymax), this._FIG_GRID);
     for (let y = ymin; y <= ymax; y++) s += this._figL(X(xmin), Y(y), X(xmax), Y(y), this._FIG_GRID);
     s += this._figL(X(xmin), Y(0), X(xmax) + 10, Y(0), this._FIG_INK, 1.5) + this._figTip(X(xmax) + 12, Y(0), 0);
     s += this._figL(X(0), Y(ymin), X(0), Y(ymax) - 10, this._FIG_INK, 1.5) + this._figTip(X(0), Y(ymax) - 12, -90);
-    for (let x = xmin; x <= xmax; x++) if (x) s += this._figT(X(x), Y(0) + 13, this._figNum(x), { size: 10 });
-    for (let y = ymin; y <= ymax; y++) if (y) s += this._figT(X(0) - 5, Y(y) + 3.5, this._figNum(y), { size: 10, anchor: 'end' });
-    s += this._figT(X(0) - 6, Y(0) + 13, '0', { size: 10, anchor: 'end' });
-    s += draw(X, Y);
+    for (let x = xmin; x <= xmax; x++) if (x) s += mark(this._figNum(x), [X(x), Y(0) + 14.5, 'middle'], [X(x), Y(0) - 6, 'middle']);
+    for (let y = ymin; y <= ymax; y++) if (y) s += mark(this._figNum(y), [X(0) - 5, Y(y) + 4, 'end'], [X(0) + 6, Y(y) + 4, 'start']);
+    s += mark('0', [X(0) - 4, Y(0) + 14.5, 'end'], [X(0) + 5, Y(0) + 14.5, 'start']);
+    s += drawn;
     return this._figWrap((xmax - xmin) * u + 2 * m, (ymax - ymin) * u + 2 * m, s, label, 330);
   },
 
@@ -5411,32 +5416,12 @@ window.MathsLyceeGenerators = {
     return s.length < 2 ? s.join('') : `${s.slice(0, -1).join(', ')} puis ${s[s.length - 1]}`;
   },
 
-  /** Tableau de variations ; levels : 'h' ou 'l' ; la valeur '?' marque une case à retrouver */
+  /** Tableau de variations, dessiné par MathsRenderer.signTable ; levels : 'h' ou 'l' ; '?' marque une case à retrouver */
   _figVarTable(xLabels, vals, levels) {
-    const n = xLabels.length;
-    const W = 370;
-    const H = 118;
-    const left = 62;
-    const cw = (W - left - 22) / (n - 1);
-    const r = (v) => Math.round(v * 100) / 100;
-    const X = (i) => r(left + i * cw);
-    const Yl = { h: 50, l: 104 };
-    const cell = (v, x, y) => (v === '?' ? this._figT(x, y, '?', { size: 15, weight: 700, fill: '#dc2626' }) : this._figT(x, y, this._figNum(v)));
-    const off = (l) => Yl[l] + (l === 'h' ? 5 : -9);
-    let s = `<rect x="1" y="1" width="${W - 2}" height="${H - 2}" fill="none" stroke="${this._FIG_INK}"/>` + this._figL(1, 30, W - 1, 30) + this._figL(38, 1, 38, H - 1);
-    s += this._figT(20, 21, 'x', { weight: 700 }) + this._figT(20, 79, 'f(x)', { size: 11, weight: 700 });
-    xLabels.forEach((v, i) => { s += cell(v, X(i), 21); });
-    vals.forEach((v, i) => { s += cell(v, X(i), Yl[levels[i]] + 4); });
-    const arrows = [];
-    for (let i = 0; i < n - 1; i++) {
-      const x1 = r(X(i) + 13);
-      const x2 = r(X(i + 1) - 13);
-      const y1 = off(levels[i]);
-      const y2 = off(levels[i + 1]);
-      s += this._figL(x1, y1, x2, y2) + this._figTip(x2, y2, r((Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI));
-      arrows.push(y2 < y1 ? 'montante' : 'descendante');
-    }
-    return this._figWrap(W, H, s, `Tableau de variations de f. Ligne des x : ${xLabels.join(', ')}. Ligne de f(x) : ${vals.join(', ')}. Flèches : ${arrows.join(', ')}.`, 370);
+    const c = (v) => (v === '?' ? '**?**' : `$${String(v).replace('\u2212', '-').replace('∞', '\\infty').replace('.', '{,}')}$`), ligne = (l) => `| ${l.join(' | ')} |`;
+    const x = [], f = [];
+    xLabels.forEach((v, i) => { if (i) { x.push(''); f.push(levels[i] === 'h' ? '↗' : '↘'); } x.push(c(v)); f.push(c(vals[i])); });
+    return `\n\n${[ligne(['$x$', ...x]), ligne(['---', ...x.map(() => '---')]), ligne(['$f(x)$', ...f])].join('\n')}\n\n`;
   },
 
   // ---- 2A1 ----
@@ -7000,7 +6985,7 @@ window.MathsLyceeGenerators = {
       this._xd(m, 2),
       'Remplace chaque classe par son centre, puis calcule une moyenne pondérée par les effectifs lus sur l\'histogramme.',
       `Le centre de la première classe est $${this.dec(cen[0])}$ et son effectif $${eff[0]}$.`,
-      `$\\bar{x} = \\dfrac{${cen.map((x, i) => `${eff[i]} \\times ${this.dec(x)}`).join(' + ')}}{${N}} = \\dfrac{${this.dec(S)}}{${N}} ${exact ? '=' : '\\approx'} ${this.dec(m, 2)}$.`,
+      `$${cen.map((x, i) => `${eff[i]} \\times ${this.dec(x)}`).join(' + ')} = ${this.dec(S)}$, donc $\\bar{x} = \\dfrac{${this.dec(S)}}{${N}} ${exact ? '=' : '\\approx'} ${this.dec(m, 2)}$.`,
       { instruction: exact ? 'Saisir la moyenne (entier ou décimal).' : 'Saisir la valeur arrondie au centième, par exemple 12,35.' });
   },
 
@@ -7040,7 +7025,7 @@ window.MathsLyceeGenerators = {
       return this.makeExact('2S1', tier, T, SK, `${intro}Quel pourcentage des valeurs est supérieur ou égal à $${b}$ ?`, String(100 - v),
         'Le polygone donne le pourcentage de valeurs strictement inférieures à une borne ; le reste des valeurs est supérieur ou égal à cette borne.',
         `Lis d'abord l'ordonnée du point d'abscisse $${b}$.`,
-        `Le point d'abscisse $${b}$ a pour ordonnée $${v}\\,\\%$, donc $100 - ${v} = ${100 - v}\\,\\%$ des valeurs sont supérieures ou égales à $${b}$.`, PCT);
+        `Le point d'abscisse $${b}$ a pour ordonnée $${v}\\,\\%$. Or $100 - ${v} = ${100 - v}$ : $${100 - v}\\,\\%$ des valeurs sont supérieures ou égales à $${b}$.`, PCT);
     }
     if (ask === 'entre') {
       const j = this.randInt(i + 1, k);
@@ -7048,7 +7033,7 @@ window.MathsLyceeGenerators = {
       return this.makeExact('2S1', tier, T, SK, `${intro}Quel pourcentage des valeurs appartient à l'intervalle $[${b} ; ${B(j)}[$ ?`, String(w - v),
         'Le pourcentage de valeurs dans un intervalle est la différence des ordonnées lues à ses deux bornes.',
         `Lis l'ordonnée du point d'abscisse $${b}$.`,
-        `Ordonnées lues : $${v}\\,\\%$ en $${b}$ et $${w}\\,\\%$ en $${B(j)}$. Donc $${w} - ${v} = ${w - v}\\,\\%$ des valeurs appartiennent à l'intervalle.`, PCT);
+        `Ordonnées lues : $${v}\\,\\%$ en $${b}$ et $${w}\\,\\%$ en $${B(j)}$. Or $${w} - ${v} = ${w - v}$ : $${w - v}\\,\\%$ des valeurs appartiennent à l'intervalle.`, PCT);
     }
     if (ask === 'effinf') {
       const e = (N * v) / 100;
@@ -7086,7 +7071,7 @@ window.MathsLyceeGenerators = {
     return this.makeExact('2S1', tier, T, SK, `${intro}Combien de valeurs de la série sont supérieures ou égales à $${b}$ ?`, String(e),
       'Le polygone donne le pourcentage de valeurs strictement inférieures à une borne : on en déduit le pourcentage complémentaire, puis un effectif.',
       `Lis d'abord l'ordonnée du point d'abscisse $${b}$.`,
-      `L'ordonnée du point d'abscisse $${b}$ est $${v}\\,\\%$ : $100 - ${v} = ${100 - v}\\,\\%$ des valeurs sont supérieures ou égales à $${b}$ ; $${100 - v}\\,\\%$ de $${N}$ donne $${e}$ valeurs.`, INT);
+      `L'ordonnée du point d'abscisse $${b}$ est $${v}\\,\\%$. Or $100 - ${v} = ${100 - v}$ : $${100 - v}\\,\\%$ des valeurs sont supérieures ou égales à $${b}$ ; $${100 - v}\\,\\%$ de $${N}$ donne $${e}$ valeurs.`, INT);
   },
 
   _x2S1cmp(tier) {
@@ -11283,7 +11268,7 @@ window.MathsLyceeGenerators = {
         `$AB = ${pAB}$`, cands,
         "Le coefficient $(AB)_{i,j}$ est le produit de la ligne $i$ de $A$ par la colonne $j$ de $B$.",
         "Attention : en général $AB \\neq BA$.",
-        `$(AB)_{1,1} = ${this._TGSX_sp([[A[0][0], B[0][0]], [A[0][1], B[1][0]]]) === '0' ? '0 \\text{ (chacun des deux produits contient un facteur nul)}' : `${this._TGSX_sp([[A[0][0], B[0][0]], [A[0][1], B[1][0]]])} = ${AB[0][0]}`}$, et de même pour les autres coefficients : $AB = ${pAB}$.`
+        `$(AB)_{1,1} = ${this._TGSX_sp([[A[0][0], B[0][0]], [A[0][1], B[1][0]]]) === '0' ? '0' : `${this._TGSX_sp([[A[0][0], B[0][0]], [A[0][1], B[1][0]]])} = ${AB[0][0]}`}$${this._TGSX_sp([[A[0][0], B[0][0]], [A[0][1], B[1][0]]]) === '0' ? ' (chacun des deux produits contient un facteur nul)' : ''}, et de même pour les autres coefficients : $AB = ${pAB}$.`
       ), [AB[0][0], AB[0][1], AB[1][0], AB[1][1]], MI);
     }
     if (tier === 2) {
@@ -11887,7 +11872,7 @@ window.MathsLyceeGenerators = {
           [N(n - 1), N(n + 1), N(Math.round(w / e))],
           'À chaque tour, la longueur de l\'intervalle $[a ; b]$ est divisée par 2.',
           `Après $n$ tours, $b - a = \\frac{${w}}{2^n}$ : cherche le premier $n$ tel que $\\frac{${w}}{2^n} \\le ${this.dec(e)}$.`,
-          `Après $n$ tours, $b - a = \\frac{${w}}{2^n}$. Or $\\frac{${w}}{2^{${n - 1}}} = ${this.dec(w / 2 ** (n - 1), 6)} > ${this.dec(e)}$ et $\\frac{${w}}{2^{${n}}} = ${this.dec(w / 2 ** n, 6)} \\le ${this.dec(e)}$. Le programme affiche ${N(n)}.`
+          `Après $n$ tours, $b - a = \\frac{${w}}{2^n}$. Or $\\frac{${w}}{2^{${n - 1}}} ${n - 1 > 6 ? '\\approx' : '='} ${this.dec(w / 2 ** (n - 1), 6)} > ${this.dec(e)}$ et $\\frac{${w}}{2^{${n}}} ${n > 6 ? '\\approx' : '='} ${this.dec(w / 2 ** n, 6)} \\le ${this.dec(e)}$. Le programme affiche ${N(n)}.`
         );
       }
       const Nst = this.randInt(3, 6);
@@ -12144,7 +12129,7 @@ window.MathsLyceeGenerators = {
   _x1A2lim() {
     const c = this.randNonZero(-4, 4);
     const d = this.randInt(-6, 6);
-    const a = this.randInt(-3, 4);
+    const a = this.randNonZero(-3, 4);
     return this.makeExact('1A2', 3, 'Nombre dérivé comme limite',
       'Calculer un taux de variation et déterminer le nombre dérivé comme limite',
       `Soit $f(x) = ${this.polyX([c, d, 0])}$ et $h \\neq 0$. Le taux de variation $\\dfrac{f(${a} + h) - f(${a})}{h}$ s'écrit $\\alpha h + \\beta$, avec $\\alpha$ et $\\beta$ réels. Déterminer $\\alpha$ et $\\beta$ (on en déduit $f'(${a})$ en faisant tendre $h$ vers $0$).`,
@@ -12319,7 +12304,7 @@ window.MathsLyceeGenerators = {
       `(${this._xd(v0)};${this._xd(q)})`,
       '$v_n = v_0 \\times q^n$.',
       `Calcule $v_0 = \\dfrac{v_{${p}}}{${this.pow('q', p)}}$.`,
-      `$v_0 = ${this.dec(vp)} \\div ${p === 1 ? this.paren(this.dec(q)) : `${this.paren(this.dec(q))}^{${p}} = ${this.dec(vp)} \\div ${this.paren(this.dec(q ** p))}`} = ${this.dec(v0)}$, donc $v_n = ${this.dec(v0)} \\times ${this.paren(this.dec(q))}^n$.`,
+      `$v_0 = ${this.dec(vp)} \\div ${p === 1 ? this.paren(this.dec(q)) : `${this.paren(this.dec(q))}^{${p}} = ${this.dec(vp)} \\div ${this.paren(this.dec(q ** p, 8))}`} = ${this.dec(v0)}$, donc $v_n = ${this.dec(v0)} \\times ${this.paren(this.dec(q))}^n$.`,
       { instruction: 'Saisir (a ; b), par exemple (3;2) ou (4;0,5).' });
   },
 
@@ -16165,7 +16150,7 @@ window.MathsLyceeGenerators = {
       `(${k};${-k * m})`,
       'Calcule $f\'(x)$, puis exprime-la en fonction de $f(x)$.',
       `$f'(x) = ${this.coefStr(C * k, ex)}$.`,
-      `$f'(x) = ${this.coefStr(C * k, ex)} = ${this.paren(k)}\\left(${f}\\right) - ${this.paren(k)} \\times ${this.paren(m)} = ${this.coefStr(k, 'f(x)')} ${-k * m < 0 ? '-' : '+'} ${Math.abs(k * m)}$. Donc $a = ${k}$ et $b = ${-k * m}$ (identification unique, car $e^{${this.coefStr(k, 'x')}}$ n'est pas constante).`,
+      `$f'(x) = ${this.coefStr(C * k, ex)} = ${this.coefStr(k, `\\left(${f}\\right)`)} - ${this.paren(k)} \\times ${this.paren(m)} = ${this.coefStr(k, 'f(x)')} ${-k * m < 0 ? '-' : '+'} ${Math.abs(k * m)}$. Donc $a = ${k}$ et $b = ${-k * m}$ (identification unique, car $e^{${this.coefStr(k, 'x')}}$ n'est pas constante).`,
       { instruction: 'Saisir la réponse sous la forme (a;b), par exemple (2;-6).' });
   },
 

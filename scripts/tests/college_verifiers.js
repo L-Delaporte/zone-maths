@@ -985,7 +985,7 @@ V['3Org2.addval'] = v => `${v.m2 * (v.n + 1) - v.n * v.m}`;
 V['3Org2.interp'] = v => { const m = v.L.reduce((a, b) => a + b, 0) / v.L.length; return `${100 * v.L.filter(x => x > m).length / v.L.length}`; };
 V['3Org2.merge'] = v => `${r10((v.a * v.ma + v.b * v.mb) / (v.a + v.b))}`;
 V['3Org2.missing'] = v => { let S = 0, N = 0; v.vals.forEach((x, i) => { if (i !== v.j) { S += x * v.effs[i]; N += v.effs[i]; } }); return `${Math.round((v.m * N - S) / (v.vals[v.j] - v.m))}`; };
-V['3Org2.vf'] = v => ([0, 4, 5].includes(v.i) ? 'vrai' : 'faux');
+V['3Org2.vf'] = v => ([0, 4, 5, 7, 8, 9].includes(v.i) ? 'vrai' : 'faux');
 V['3Org2.hist'] = v => {
   const sum = a => a.reduce((x, y) => x + y, 0);
   if (v.ask === 'amp') return `${v.b[1] - v.b[0]}`;
@@ -1035,7 +1035,7 @@ V['3Org4.number'] = v => `${v.N * v.p / v.q}`;
 V['3Org4.freq'] = v => `${v.N / v.n}`;
 V['3Org4.tree'] = v => `${r10(v.ask === 'AB' ? v.pA * v.pB_A : v.pA * v.pB_A + (1 - v.pA) * v.pB_nA)}`;
 V['3Org4.table'] = v => { let c = 0; for (const a of v.A) for (const b of v.B) { const x = v.op === 'somme' ? a + b : a * b; if (v.ev === 'eq' ? x === v.s : v.ev === 'ge' ? x >= v.s : x % 2 === 0) c++; } return F(c, v.A.length * v.B.length); };
-V['3Org4.dice'] = v => { let c = 0; for (let i = 1; i <= 6; i++) for (let j = 1; j <= 6; j++) if (v.ev === 'eq' ? i + j === v.s : i === j) c++; return F(c, 36); };
+V['3Org4.dice'] = v => { const n = v.n || 6; let c = 0; for (let i = 1; i <= n; i++) for (let j = 1; j <= n; j++) if (v.ev === 'eq' ? i + j === v.s : v.sorte === 'aucun' ? i !== j : i === j && (v.sorte !== 'pair' || i % 2 === 0)) c++; return F(c, n * n); };
 V['3Org4.indep'] = v => F(v.fav, 12);
 // Simulations : fréquence observée = effectif / nombre d'essais ; probabilité par dénombrement des faces
 V['3Org4.simul2'] = v => `${+(v.m / v.N).toFixed(4)}`;

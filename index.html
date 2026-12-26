@@ -69,17 +69,17 @@
   </script>
 
   <!-- Délégation d'événements (data-click…) -->
-  <script defer src="js/eventDelegation.js?v=0afb7c807d"></script>
+  <script defer src="js/min/eventDelegation.js?v=573e437fb5"></script>
 
   <!-- KaTeX pour le rendu des formules mathématiques -->
   <link rel="stylesheet" href="vendor/katex/katex.min.css?v=1be2fd298c" />
   
   <!-- Feuilles de style de l'application -->
-  <link rel="stylesheet" href="css/style.css?v=74c6d29b69" />
+  <link rel="stylesheet" href="css/min/style.css?v=98ba2beef1" />
   <!-- media="print" : ne bloque pas le premier affichage ; js/app.js passe cette feuille en media="all" au démarrage -->
-  <link rel="stylesheet" href="css/sheets.css?v=1f1346a799" id="sheets-css" media="print" />
+  <link rel="stylesheet" href="css/min/sheets.css?v=ed60b9a074" id="sheets-css" media="print" />
   <!-- Synchrone (pas de clignotement du thème), mais après les feuilles de style pour ne pas retarder leur découverte -->
-  <script src="js/themeInit.js?v=874c09fa94"></script>
+  <script src="js/min/themeInit.js?v=fda5347a24"></script>
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48x48.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png" />
@@ -92,7 +92,7 @@
   <div id="sr-live-region" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <!-- En-tête de l'application -->
-  <header class="app-header">
+  <header class="app-header app-header-tools">
     <div class="header-inner">
       <a class="brand-container" id="brand-home-link" href="./" data-click="MathsApp.showHomeView" data-prevent title="Retourner à la page d'accueil">
         <img src="assets/logo-96.png" alt="" class="brand-logo-img" width="44" height="44" />
@@ -260,7 +260,7 @@
         <span id="mobile-chapter-label" class="m-chap-title">Chargement...</span>
       </div>
       <div class="m-chap-right">
-        <span id="mobile-chapter-mastery-tag" class="m-chap-mastery-pill">0%</span>
+        <span id="mobile-chapter-mastery-tag" class="m-chap-mastery-pill">0&nbsp;%</span>
         <span class="m-chap-arrow" id="mobile-chapter-arrow">▾</span>
       </div>
     </button>
@@ -346,7 +346,6 @@
           </div>
         </div>
 
-        <h3 class="home-today-title home-mobile-only">Aujourd'hui</h3>
         <div class="home-warmup-card" data-click="MathsApp.openDiaporamaModal" title="Lancer une session d'échauffement de calcul mental">
           <div class="home-warmup-info">
             <div class="home-warmup-tag">⚡ Échauffement du jour</div>
@@ -358,6 +357,10 @@
           </button>
         </div>
       </div>
+
+      <!-- Élève qui revient : ce qu'il a à faire ensuite et les chapitres de sa classe (renderHomeNext, js/app/home.js) -->
+      <section class="home-next" id="home-next" aria-labelledby="home-next-title" hidden></section>
+      <h3 class="home-today-title home-mobile-only">Aujourd'hui</h3>
 
       <!-- Destructeur de lacunes : carte sur ordinateur et tablette (ligne « home-row-lacunes » sur téléphone) -->
       <section class="home-lacunes home-desktop-only" aria-labelledby="home-lacunes-title">
@@ -553,9 +556,9 @@
       <div class="sidebar-title-row">
         <h2>Progression 3ème</h2>
         <div class="sidebar-header-actions" style="display: flex; align-items: center; gap: 0.35rem;">
-          <span class="chapters-count">18 chapitres</span>
-          <button id="btn-reset-all-mastery" class="btn-reset-all" title="Remettre à zéro (0%) la maîtrise de TOUS les chapitres">
-            🔄 Tout à 0%
+          <span class="chapters-count">21<span class="sr-only"> chapitres</span></span>
+          <button id="btn-reset-all-mastery" class="btn-reset-all" title="Remettre à zéro (0&nbsp;%) la maîtrise de TOUS les chapitres">
+            🔄 Tout à 0&nbsp;%
           </button>
         </div>
       </div>
@@ -587,10 +590,10 @@
 
       <!-- Voie de Première (visible en Première seulement) : spécialité, tronc commun, technologique -->
       <div id="premiere-voie-switch" class="voie-switch" role="radiogroup" aria-labelledby="premiere-voie-label" hidden>
-        <span id="premiere-voie-label" class="voie-switch-label">Ta voie en 1ère&#8239;:</span>
-        <button type="button" role="radio" class="voie-option" data-voie="1ere" aria-checked="false" tabindex="-1" data-click="MathsApp.choosePremiereVoie" data-args='["1ere"]'>Spécialité maths</button>
-        <button type="button" role="radio" class="voie-option" data-voie="1tc" aria-checked="false" tabindex="-1" data-click="MathsApp.choosePremiereVoie" data-args='["1tc"]'>Générale sans spé</button>
-        <button type="button" role="radio" class="voie-option" data-voie="1techno" aria-checked="false" tabindex="-1" data-click="MathsApp.choosePremiereVoie" data-args='["1techno"]'>Technologique</button>
+        <span id="premiere-voie-label" class="voie-switch-label">Ta voie<span class="voie-long"> en 1ère</span>&#8239;:</span>
+        <button type="button" role="radio" class="voie-option" data-voie="1ere" aria-checked="false" tabindex="-1" data-click="MathsApp.choosePremiereVoie" data-args='["1ere"]'>Spé<span class="voie-long">cialité</span> maths</button>
+        <button type="button" role="radio" class="voie-option" data-voie="1tc" aria-checked="false" tabindex="-1" data-click="MathsApp.choosePremiereVoie" data-args='["1tc"]'><span class="voie-long">Générale sans</span><span class="voie-short">Sans</span> spé</button>
+        <button type="button" role="radio" class="voie-option" data-voie="1techno" aria-checked="false" tabindex="-1" data-click="MathsApp.choosePremiereVoie" data-args='["1techno"]'>Techno<span class="voie-long">logique</span></button>
       </div>
 
       <!-- Hero Bannière du Chapitre Sélectionné -->
@@ -604,35 +607,40 @@
         </div>
 
         <div class="hero-mastery-gauge">
-          <div class="gauge-header">Maîtrise Chapitre</div>
-          <div id="chapter-hero-mastery" class="gauge-value">0%</div>
+          <div class="gauge-header">Maîtrise</div>
+          <div id="chapter-hero-mastery" class="gauge-value">0&nbsp;%</div>
           <div class="gauge-track">
             <div id="chapter-hero-mastery-fill" class="gauge-bar-fill" style="width: 0%;"></div>
           </div>
-          <button id="btn-reset-chapter-mastery" class="btn-reset-chapter" title="Remettre la maîtrise de ce chapitre à 0%">
-            🔄 Réinitialiser ce chapitre (0%)
-          </button>
         </div>
       </div>
 
-      <!-- Mention affichée sur tous les niveaux du cycle Concours (voir renderLevelFrame) -->
-      <p id="concours-notice" class="concours-notice no-print" role="note" hidden>L'Établi des Maths est une aide complémentaire à la préparation et ne garantit pas la réussite au concours&nbsp;: les programmes et les attendus varient d'une université ou d'une formation à l'autre. Le programme officiel de chaque formation fait foi.</p>
-      <!-- Voie et épreuves visées, pour les niveaux de concours qui en ont plusieurs (texte : CONCOURS_EXAM_NOTES dans js/app.js) -->
-      <p id="concours-exam-notice" class="concours-notice no-print" role="note" hidden></p>
+      <!-- Mention affichée sur tous les niveaux du cycle Concours (voir renderLevelFrame) : l'essentiel sur une ligne, le détail à l'ouverture -->
+      <details id="concours-notice" class="concours-notice no-print" hidden>
+        <summary>Aide complémentaire à la préparation, sans garantie de réussite au concours. <span class="concours-more">Lire les repères</span></summary>
+        <p>L'Établi des Maths est une aide complémentaire à la préparation et ne garantit pas la réussite au concours&nbsp;: les programmes et les attendus varient d'une université ou d'une formation à l'autre. Le programme officiel de chaque formation fait foi.</p>
+        <!-- Voie et épreuves visées, pour les niveaux de concours qui en ont plusieurs (texte : CONCOURS_EXAM_NOTES dans js/app.js) -->
+        <p id="concours-exam-notice" hidden></p>
+      </details>
 
-      <!-- Barre d'onglets du Chapitre -->
-      <div class="tabs-navigation-bar no-print" role="tablist" aria-label="Rubriques du chapitre">
-        <button type="button" class="tab-btn active" data-tab="train" role="tab" id="tab-btn-train" aria-selected="true" aria-controls="tab-pane-train">
-          <span class="tab-icon" aria-hidden="true">🎯</span> <span class="tab-label">Entraînement</span>
-        </button>
-        <button type="button" class="tab-btn" data-tab="course" role="tab" id="tab-btn-course" aria-selected="false" aria-controls="tab-pane-course" tabindex="-1">
-          <span class="tab-icon" aria-hidden="true">📖</span> <span class="tab-label">Cours</span>
-        </button>
-        <button type="button" class="tab-btn" data-tab="sheets" role="tab" id="tab-btn-sheets" aria-selected="false" aria-controls="tab-pane-sheets" tabindex="-1">
-          <span class="tab-icon" aria-hidden="true">📄</span> <span class="tab-label">Fiches & DS</span>
-        </button>
-        <button type="button" class="tab-btn" data-tab="stats" role="tab" id="tab-btn-stats" aria-selected="false" aria-controls="tab-pane-stats" tabindex="-1">
-          <span class="tab-icon" aria-hidden="true">📊</span> <span class="tab-label">Bilan</span>
+      <!-- Onglets du chapitre et remise à zéro (utilisée en classe : à garder facile à atteindre) -->
+      <div class="chapter-tabs-row no-print">
+        <div class="tabs-navigation-bar no-print" role="tablist" aria-label="Rubriques du chapitre">
+          <button type="button" class="tab-btn active" data-tab="train" role="tab" id="tab-btn-train" aria-selected="true" aria-controls="tab-pane-train">
+            <span class="tab-icon" aria-hidden="true">🎯</span> <span class="tab-label">Entraînement</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="course" role="tab" id="tab-btn-course" aria-selected="false" aria-controls="tab-pane-course" tabindex="-1">
+            <span class="tab-icon" aria-hidden="true">📖</span> <span class="tab-label">Cours</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="sheets" role="tab" id="tab-btn-sheets" aria-selected="false" aria-controls="tab-pane-sheets" tabindex="-1">
+            <span class="tab-icon" aria-hidden="true">📄</span> <span class="tab-label">Fiches & DS</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="stats" role="tab" id="tab-btn-stats" aria-selected="false" aria-controls="tab-pane-stats" tabindex="-1">
+            <span class="tab-icon" aria-hidden="true">📊</span> <span class="tab-label">Bilan</span>
+          </button>
+        </div>
+        <button type="button" id="btn-reset-chapter-mastery" class="btn-reset-chapter" title="Remettre la maîtrise de ce chapitre à 0&nbsp;%">
+          🔄 Réinitialiser<span class="label-more"> ce chapitre</span> (0&nbsp;%)
         </button>
       </div>
 
@@ -650,21 +658,6 @@
                 <button class="tier-pill-btn" data-tier="3">Palier 3&nbsp;: Brevet / Bac / Examen</button>
                 <button class="tier-pill-btn" data-tier="4">Palier 4&nbsp;: Défi & Approfondissement</button>
               </div>
-            </div>
-            
-            <div class="tier-right-actions">
-              <button id="btn-open-visualizer" class="btn-secondary btn-sm" type="button" data-click="MathsApp.openVisualizerModal" style="display:none;" title="Laboratoire interactif 2D/3D (Tore, EDO, Fourier)">
-                🔬 Labo 2D/3D
-              </button>
-              <button id="btn-share-training" class="btn-secondary btn-sm" type="button" title="Lien, QR code à projeter et message ENT pour ce chapitre">
-                📣 Partager à ma classe
-              </button>
-              <button id="btn-random-exercise" class="btn-secondary btn-sm" type="button" title="Générer une nouvelle question à données aléatoires">
-                🎲 Question Aléatoire
-              </button>
-              <button id="btn-launch-diapo-quick" class="btn-secondary btn-sm" type="button" title="Lancer un rituel chronométré sur ce chapitre">
-                ⏱️ Rituel Chrono
-              </button>
             </div>
           </div>
         </div>
@@ -728,10 +721,10 @@
           <div class="exo-actions-bar">
             <div class="help-buttons-group">
               <button id="btn-hint-1" class="btn-secondary" type="button">
-                💡 Coup de pouce (Indice 1)
+                💡 Coup de pouce<span class="label-more"> (indice 1)</span>
               </button>
               <button id="btn-hint-2" class="btn-secondary" type="button">
-                📖 Rappel de cours (Indice 2)
+                📖 Rappel de cours<span class="label-more"> (indice 2)</span>
               </button>
             </div>
 
@@ -749,6 +742,22 @@
           <div id="exercise-feedback-zone" style="display: none;">
             <!-- Message de réussite, indice ou correction détaillée -->
           </div>
+        </div>
+
+        <!-- Autres actions, après l'exercice -->
+        <div class="exo-more-actions no-print" role="group" aria-label="Autres actions sur ce chapitre">
+          <button id="btn-open-visualizer" class="btn-secondary btn-sm" type="button" data-click="MathsApp.openVisualizerModal" style="display:none;" title="Laboratoire interactif 2D/3D (Tore, EDO, Fourier)">
+            🔬 Labo 2D/3D
+          </button>
+          <button id="btn-share-training" class="btn-secondary btn-sm" type="button" title="Lien, QR code à projeter et message ENT pour ce chapitre">
+            📣 Partager à ma classe
+          </button>
+          <button id="btn-random-exercise" class="btn-secondary btn-sm" type="button" title="Générer une nouvelle question à données aléatoires">
+            🎲 Question Aléatoire
+          </button>
+          <button id="btn-launch-diapo-quick" class="btn-secondary btn-sm" type="button" title="Lancer un rituel chronométré sur ce chapitre">
+            ⏱️ Rituel Chrono
+          </button>
         </div>
 
       </section>
@@ -852,6 +861,7 @@
         <fieldset class="diapo-chapters-select-section">
           <legend>Chapitres à inclure dans le rituel&nbsp;:</legend>
           <div class="diapo-chapters-actions">
+            <button type="button" id="diapo-last-selection" class="btn-secondary btn-sm" data-click="MathsDiaporama.selectLast" style="padding: 0.25rem 0.6rem; font-size: 0.8rem; cursor: pointer;" hidden></button>
             <button type="button" class="btn-secondary btn-sm" data-click="MathsDiaporama.selectAllChapters" data-args='[true]' style="padding: 0.25rem 0.6rem; font-size: 0.8rem; cursor: pointer;">✅ Tout cocher</button>
             <button type="button" class="btn-secondary btn-sm" data-click="MathsDiaporama.selectAllChapters" data-args='[false]' style="padding: 0.25rem 0.6rem; font-size: 0.8rem; cursor: pointer;">❌ Tout décocher</button>
           </div>
@@ -1184,7 +1194,7 @@
           <!-- Avant révélation : bouton révéler -->
           <div id="fc-pre-reveal-actions" class="fc-action-group">
             <button class="btn-primary btn-reveal-big" data-click="MathsFlashcards.revealAnswer">
-              👁️ Révéler la réponse (Espace)
+              👁️ Révéler la réponse<span class="key-hint">(Espace)</span>
             </button>
           </div>
 
@@ -1527,8 +1537,8 @@
   <script defer src="vendor/katex/auto-render.min.js?v=82dca94048"></script>
 
   <!-- Données communes : la liste des chapitres de tous les niveaux (navigation, recherche, bilan) -->
-  <script defer src="js/data/chapters.js?v=246b983a4d"></script>
-  <script defer src="js/data/chapters_lycee.js?v=36cb16b0ef"></script>
+  <script defer src="js/data/chapters.js?v=d3a0e3d08d"></script>
+  <script defer src="js/data/chapters_lycee.js?v=c7239ca71c"></script>
   <script defer src="js/data/chapters_licence.js?v=f0ba0be16f"></script>
   <script defer src="js/data/chapters_agreg.js?v=b484831af4"></script>
   <script defer src="js/data/chapters_crpe.js?v=594e9449df"></script>
@@ -1541,13 +1551,14 @@
   -->
   <script id="tool-scripts" type="application/json">
   {
-    "MathsDiaporama": "js/diaporamaEngine.js?v=44f28793a6",
-    "MathsQuizGenerator": "js/flashQuizGenerator.js?v=aea8db067f",
-    "MathsFlashcards": "js/flashcardsEngine.js?v=93fdef9569",
-    "MathVisualizer": "js/mathVisualizer.js?v=6127e4f45b",
-    "ProofEngine": "js/proofEngine.js?v=4b12396949",
-    "MathsLacunesUi": ["js/data/lacunes.js?v=48ba5f71ee", "js/data/lacunes_lycee.js?v=dc482be5bc", "js/data/lacunes_licence.js?v=6f05e50404", "js/lacunesEngine.js?v=26da614eee", "js/lacunesUi.js?v=c72c7268ae"],
-    "MathsMixUi": ["js/lacunesEngine.js?v=26da614eee", "js/lacunesUi.js?v=c72c7268ae", "js/mixUi.js?v=6f0f2774f7"]
+    "MathsFautes": "js/min/fautes.js?v=2ed2b2ef73",
+    "MathsDiaporama": "js/min/diaporamaEngine.js?v=ec206d79f9",
+    "MathsQuizGenerator": "js/min/flashQuizGenerator.js?v=e8a1d0187c",
+    "MathsFlashcards": "js/min/flashcardsEngine.js?v=c45b81c256",
+    "MathVisualizer": "js/min/mathVisualizer.js?v=0021905dd5",
+    "ProofEngine": "js/min/proofEngine.js?v=40adb53ebc",
+    "MathsLacunesUi": ["js/data/lacunes.js?v=48ba5f71ee", "js/data/lacunes_lycee.js?v=dc482be5bc", "js/data/lacunes_licence.js?v=6f05e50404", "js/min/lacunesEngine.js?v=82ded7e6dc", "js/min/lacunesUi.js?v=9029d793ae"],
+    "MathsMixUi": ["js/min/lacunesEngine.js?v=82ded7e6dc", "js/min/lacunesUi.js?v=9029d793ae", "js/min/mixUi.js?v=44ff15612b"]
   }
   </script>
 
@@ -1557,24 +1568,24 @@
   -->
   <script id="level-bundles" type="application/json">
   {
-    "6eme": ["js/data/data_6eme.js?v=d6379dad5f", "js/data/flashcards_6eme.js?v=39f0000cbb", "js/generators6e.js?v=f698329b3a", "js/erreursCollege.js?v=ce0bd4d66b", "js/schemas.js?v=30fa32c0ac", "js/methodes.js?v=59f4774b67", "js/complementsCollege.js?v=e11e324dc8", "js/data/ds_bank_6eme.js?v=53bd1a7289"],
-    "5eme": ["js/data/data_5eme.js?v=e28fab97ba", "js/data/flashcards_5e_4e.js?v=dccbbc8566", "js/data/ds_bank_5eme.js?v=2cac2f4484", "js/randomGenerators.js?v=79a9f5e8db", "js/erreursCollege.js?v=ce0bd4d66b", "js/schemas.js?v=30fa32c0ac", "js/methodes.js?v=59f4774b67", "js/complementsCollege.js?v=e11e324dc8"],
-    "4eme": ["js/data/data_4eme.js?v=62a0206ab4", "js/data/flashcards_5e_4e.js?v=dccbbc8566", "js/data/ds_bank_4eme.js?v=e52c2503d9", "js/randomGenerators.js?v=79a9f5e8db", "js/erreursCollege.js?v=ce0bd4d66b", "js/schemas.js?v=30fa32c0ac", "js/methodes.js?v=59f4774b67", "js/complementsCollege.js?v=e11e324dc8"],
-    "3eme": ["js/data/courses.js?v=d2a598d727", "js/data/exercises.js?v=624f08e43b", "js/data/worksheets.js?v=0b7389b3d2", "js/data/brevet_problems.js?v=b6e0906091", "js/data/ds_bank_3eme.js?v=7df41a1bc6", "js/randomGenerators.js?v=79a9f5e8db", "js/erreursCollege.js?v=ce0bd4d66b", "js/schemas.js?v=30fa32c0ac", "js/methodes.js?v=59f4774b67", "js/complementsCollege.js?v=e11e324dc8"],
-    "2nde": ["js/data/data_2nde.js?v=f9b3e6d60b", "js/data/flashcards_2nde.js?v=29f82e3599", "js/data/ds_bank_2nde.js?v=1c17dd9205", "js/advancedGenerators.js?v=f21784b31a", "js/lyceeGenerators.js?v=4d845ccac4", "js/lyceeFigures2nde.js?v=39b1857cc0", "js/erreursLycee.js?v=be94c192b5", "js/schemas.js?v=30fa32c0ac", "js/methodes.js?v=59f4774b67", "js/complementsLycee.js?v=99b7cb229e"],
-    "1ere": ["js/data/data_1ere.js?v=64f563e043", "js/data/flashcards_1ere.js?v=d8b3d07ccd", "js/data/ds_bank_1ere.js?v=4eb6e6127a", "js/advancedGenerators.js?v=f21784b31a", "js/lyceeGenerators.js?v=4d845ccac4", "js/lyceeFigures1ere.js?v=564736dffb", "js/erreursLycee.js?v=be94c192b5", "js/schemas.js?v=30fa32c0ac", "js/methodes.js?v=59f4774b67", "js/lyceeFigures2nde.js?v=39b1857cc0", "js/eaGenerators.js?v=bf71cd61b4", "js/complementsLycee.js?v=99b7cb229e"],
-    "1tc": ["js/data/data_1tc.js?v=9fc8fb113d", "js/data/ds_bank_1tc.js?v=c0294e76a0", "js/advancedGenerators.js?v=f21784b31a", "js/lyceeGenerators.js?v=4d845ccac4", "js/premiereVoiesGenerators.js?v=f6b874efdf", "js/erreursLycee.js?v=be94c192b5", "js/schemas.js?v=30fa32c0ac", "js/methodes.js?v=59f4774b67", "js/eaGenerators.js?v=bf71cd61b4", "js/complementsLycee.js?v=99b7cb229e"],
-    "1techno": ["js/data/data_1techno.js?v=e5e0b88f27", "js/data/ds_bank_1techno.js?v=69d994e37f", "js/advancedGenerators.js?v=f21784b31a", "js/lyceeGenerators.js?v=4d845ccac4", "js/premiereVoiesGenerators.js?v=f6b874efdf", "js/erreursLycee.js?v=be94c192b5", "js/schemas.js?v=30fa32c0ac", "js/methodes.js?v=59f4774b67", "js/eaGenerators.js?v=bf71cd61b4", "js/data/data_1T8.js?v=9b2131ba50", "js/generators1T8.js?v=bb666ed254", "js/complementsLycee.js?v=99b7cb229e"],
-    "tale": ["js/data/data_terminale.js?v=5231ea7b0d", "js/data/flashcards_tale.js?v=cf84ca9a06", "js/data/ds_bank_tale.js?v=758b77982a", "js/data/data_complementaires.js?v=4a5ca0be60", "js/advancedGenerators.js?v=f21784b31a", "js/lyceeGenerators.js?v=4d845ccac4", "js/lyceeFiguresTale.js?v=a33c2c505a", "js/erreursLycee.js?v=be94c192b5", "js/schemas.js?v=30fa32c0ac", "js/methodes.js?v=59f4774b67", "js/complementairesGenerators.js?v=568dc0b818", "js/complementsLycee.js?v=99b7cb229e"],
-    "L1": ["js/data/data_l1.js?v=c13c57070a", "js/data/ds_bank_l1.js?v=3609125492", "js/data/data_proofs.js?v=639c5bcb82", "js/data/data_L1-CAL.js?v=08bf97370b", "js/data/cours/L1-APP.js?v=ad1f6b0479", "js/data/cours/L1-CMP.js?v=589613e935", "js/data/cours/L1-CNT.js?v=7f548d7e9b", "js/data/cours/L1-EV1.js?v=d076e1f311", "js/data/cours/L1-GEO.js?v=2b7f295698", "js/data/cours/L1-INT.js?v=35efcf3f26", "js/data/cours/L1-LOG.js?v=fb141fef93", "js/data/cours/L1-MAT.js?v=08ec314d09", "js/data/cours/L1-PRF.js?v=3701f14da4", "js/data/cours/L1-REL.js?v=8f2c0a19a8", "js/data/cours/L1-SUI.js?v=eccf033e32", "js/data/cours/L1-TAY.js?v=06281735e6", "js/data/cours/L1-CAL.js?v=b7873a3363", "js/advancedGenerators.js?v=f21784b31a", "js/complementsL1.js?v=b122a0d17f", "js/complementsL1b.js?v=4e35044b8b", "js/complementsL1c.js?v=05302ff285"],
-    "L2": ["js/data/data_l2.js?v=8db4a65d39", "js/data/ds_bank_l2.js?v=07d8085e97", "js/data/data_proofs.js?v=639c5bcb82", "js/data/cours/L2-RED1.js?v=1e72466547", "js/data/cours/L2-CAL.js?v=3c2c5efe19", "js/data/cours/L2-CRB.js?v=480f2509f7", "js/data/cours/L2-DET.js?v=f21eb9aef0", "js/data/cours/L2-DUA.js?v=2f6105ece6", "js/data/cours/L2-EDO.js?v=821a6f67d7", "js/data/cours/L2-ING.js?v=9de3d11ea2", "js/data/cours/L2-MUL.js?v=5791a43d26", "js/data/cours/L2-PAR.js?v=8035847e1d", "js/data/cours/L2-PRB.js?v=1f4510d5b0", "js/data/cours/L2-PRE.js?v=f0cd174a55", "js/data/cours/L2-PRF.js?v=bdf8ec669d", "js/data/cours/L2-RED2.js?v=c6faa75a60", "js/data/cours/L2-RIE.js?v=649e0ec756", "js/data/cours/L2-SER.js?v=07c6dda3d8", "js/data/cours/L2-SYM.js?v=4ea1d90794", "js/advancedGenerators.js?v=f21784b31a", "js/complementsL2.js?v=0eff1f48d9", "js/complementsL2b.js?v=cf758ba0de"],
-    "L3": ["js/data/data_l3.js?v=9f623fbcc4", "js/data/ds_bank_l3.js?v=ac9b993590", "js/data/data_proofs.js?v=639c5bcb82", "js/data/data_L3-HOL.js?v=9a80b73f23", "js/data/data_L3-EDQ.js?v=d47f5da16d", "js/data/cours/L3-ANN.js?v=2f6bbb4c21", "js/data/cours/L3-BAN.js?v=83a3d9451e", "js/data/cours/L3-CMP.js?v=986af63d42", "js/data/cours/L3-FOU.js?v=91aa539b47", "js/data/cours/L3-GDF.js?v=3ee6db36d1", "js/data/cours/L3-GPR.js?v=0461cb2896", "js/data/cours/L3-GRP1.js?v=554e9c781d", "js/data/cours/L3-GRP2.js?v=6ba690dec8", "js/data/cours/L3-MES.js?v=d8c73727f7", "js/data/cours/L3-MET.js?v=2d8a979f7e", "js/data/cours/L3-NUM.js?v=f91dbd9d2c", "js/data/cours/L3-PRC.js?v=d59cc1e87b", "js/data/cours/L3-PRF.js?v=4fdcdb7392", "js/data/cours/L3-PROG.js?v=293cf86a18", "js/data/cours/L3-SDF.js?v=b5f8921274", "js/data/cours/L3-SER.js?v=c88b6acc2d", "js/data/cours/L3-HOL.js?v=8809183514", "js/data/cours/L3-EDQ.js?v=b46ae9ec23", "js/advancedGenerators.js?v=f21784b31a", "js/complementsL3.js?v=0b888ce0ff", "js/complementsL3b.js?v=17399d40f1", "js/complementsL3c.js?v=15b6c93b5a", "js/complementsL3d.js?v=48367b6717"],
-    "capes": ["js/data/data_capes.js?v=f7881a587f", "js/data/ds_bank_capes.js?v=501e77f6e8", "js/data/data_proofs.js?v=639c5bcb82", "js/advancedGenerators.js?v=f21784b31a", "js/complementsCapes.js?v=dd5b3b93a9", "js/complementsCapesB.js?v=651d3beb97"],
-    "crpe": ["js/data/exercises_crpe.js?v=e2f912a308", "js/data/ds_bank_crpe.js?v=8ced80309f", "js/data/cours/crpe-01.js?v=3ba916e653", "js/data/cours/crpe-02.js?v=a0307e229d", "js/data/cours/crpe-03.js?v=0aa43bf9c6", "js/data/cours/crpe-04.js?v=0ac43c875a", "js/data/cours/crpe-05.js?v=3dd2081b0a", "js/data/cours/crpe-06.js?v=b7a0569e8a", "js/data/cours/crpe-07.js?v=d2d5db0442", "js/data/cours/crpe-08.js?v=c7aa818686", "js/data/cours/crpe-09.js?v=ecb1da9c69", "js/data/cours/crpe-10.js?v=0186a6d2ed", "js/data/cours/crpe-11.js?v=81069dabc0", "js/randomGenerators.js?v=79a9f5e8db", "js/generators6e.js?v=f698329b3a", "js/crpeGenerators.js?v=0e9b33b7e0", "js/complementsCrpe.js?v=0e7545e75e", "js/complementsCrpeB.js?v=78e30e263e"],
-    "sante": ["js/data/exercises_sante.js?v=548dea870e", "js/data/ds_bank_sante.js?v=a270d60f16", "js/data/cours/sante-08.js?v=7465fea970", "js/data/cours/sante-01.js?v=2e086b7a4b", "js/data/cours/sante-02.js?v=4426f87b53", "js/data/cours/sante-03.js?v=e5c2e04411", "js/data/cours/sante-04.js?v=1313282b71", "js/data/cours/sante-05.js?v=c2c602baec", "js/data/cours/sante-06.js?v=5bd186f98a", "js/data/cours/sante-07.js?v=710b7ed579", "js/data/cours/sante-09.js?v=9fdc74ffe5", "js/data/cours/sante-10.js?v=eb4a72f5f3", "js/data/cours/sante-11.js?v=ca56800ceb", "js/advancedGenerators.js?v=f21784b31a", "js/lyceeGenerators.js?v=4d845ccac4", "js/santeGenerators.js?v=82fe931071", "js/complementsSante.js?v=261ba79d1d"],
-    "pass": ["js/data/exercises_pass.js?v=0fbce04e99", "js/data/ds_bank_pass.js?v=8f7edb7235", "js/data/data_pass-12.js?v=ea7ac07e1c", "js/data/cours/pass-01.js?v=12e8e2c39e", "js/data/cours/pass-02.js?v=fd57dbcb3e", "js/data/cours/pass-03.js?v=dfb6d1a738", "js/data/cours/pass-04.js?v=9b72b9d8fd", "js/data/cours/pass-05.js?v=9cd227e9a0", "js/data/cours/pass-06.js?v=df7f971f00", "js/data/cours/pass-07.js?v=4390e7ccaa", "js/data/cours/pass-08.js?v=803f3b7980", "js/data/cours/pass-09.js?v=f3bc6a5354", "js/data/cours/pass-10.js?v=2160333204", "js/data/cours/pass-11.js?v=b16e46c1d5", "js/data/cours/pass-12.js?v=bcb1eda180", "js/advancedGenerators.js?v=f21784b31a", "js/lyceeGenerators.js?v=4d845ccac4", "js/santeGenerators.js?v=82fe931071", "js/complementsSanteB.js?v=103bfbde4c", "js/complementsSanteC.js?v=6cb106c56a"],
-    "agreg": ["js/data/agreg_lecons.js?v=10e4b440f6", "js/data/data_agreg_01.js?v=7bb16307e8", "js/data/data_agreg_02.js?v=c371ea3b96", "js/data/data_agreg_03.js?v=c1257fc353", "js/data/data_agreg_04.js?v=f1eeb02e2d", "js/data/data_agreg_05.js?v=d425ac88a6", "js/data/data_agreg_06.js?v=34e09c1b1c", "js/data/data_agreg_07.js?v=fc23914276", "js/data/data_agreg_08.js?v=c2d605b9ef", "js/data/data_agreg_09.js?v=6dfa554045", "js/data/data_agreg_10.js?v=8dcb3a59d6", "js/data/data_agreg_11.js?v=2b66fc4e45", "js/data/data_agreg_12.js?v=77d1fbf144", "js/data/data_agreg_13.js?v=8309e326e7", "js/data/data_agreg_14.js?v=7a1deb5b2e", "js/data/data_agreg_15.js?v=05e857f60e", "js/data/data_agreg_16.js?v=f87ffd5302", "js/data/data_agreg_17.js?v=6a06fb81c5", "js/data/data_agreg_18.js?v=f7614209e5", "js/data/data_agreg_19.js?v=a951260890", "js/data/data_agreg_20.js?v=86b8a80991", "js/data/data_agreg_21.js?v=d2a612f3ae", "js/data/data_agreg_22.js?v=84110d99b6", "js/data/data_agreg_23.js?v=fba143cb57", "js/data/data_agreg_24.js?v=a3cbded299", "js/data/data_agreg_25.js?v=e2f4f27d9d", "js/data/data_agreg_26.js?v=e7ac5443bc", "js/data/data_agreg_28.js?v=7efc4d1575", "js/data/data_agreg_27.js?v=ab9812e123", "js/advancedGenerators.js?v=f21784b31a", "js/agregGenAlgebre.js?v=c7bf7d8382", "js/agregGenGroupes.js?v=d5f660acd8", "js/agregGenArithmetique.js?v=ec7cea9892", "js/agregGenGeometrie.js?v=a427ebfd92", "js/agregGenSeries.js?v=0add49f87a", "js/agregGenEspaces.js?v=592fa786c4", "js/agregGenAnalyse.js?v=3232586484", "js/agregGenProbas.js?v=1444d05ccd", "js/agregGenNumerique.js?v=0545e1eb66", "js/agregGenerators.js?v=8c5342df75"],
-    "veto": ["js/data/exercises_veto.js?v=01919a8cc9", "js/data/exercises_veto_b.js?v=39c48a6893", "js/data/ds_bank_veto.js?v=a7f3d74ba8", "js/data/cours/veto-01.js?v=9536adcd0f", "js/data/cours/veto-02.js?v=ac1f6aa7c4", "js/data/cours/veto-03.js?v=0346ca4abc", "js/data/cours/veto-04.js?v=2592c3396f", "js/data/cours/veto-05.js?v=97f6f57640", "js/data/cours/veto-06.js?v=be12ae3d22", "js/data/cours/veto-07.js?v=46f769cd71", "js/data/cours/veto-08.js?v=6e051caa02", "js/data/cours/veto-09.js?v=af58367a14", "js/data/cours/veto-10.js?v=61e5868257", "js/data/cours/veto-11.js?v=f7eb0f4fa5", "js/data/cours/veto-12.js?v=557d701fca", "js/data/cours/veto-13.js?v=e24e53b72d", "js/advancedGenerators.js?v=f21784b31a", "js/lyceeGenerators.js?v=4d845ccac4", "js/santeGenerators.js?v=82fe931071", "js/vetoGenerators.js?v=b96e899732", "js/complementsVeto.js?v=e6f4fa2fc0", "js/complementsVetoB.js?v=e9f9359301"]
+    "6eme": ["js/atelier.js?v=a0b348d279", "js/data/data_6eme.js?v=512f9f34a0", "js/data/flashcards_6eme.js?v=39f0000cbb", "js/generators6e.js?v=32ddde3f6f", "js/erreursCollege.js?v=0ed6ff0b35", "js/schemas.js?v=5d85807e04", "js/methodes.js?v=23b40c50d7", "js/complementsCollege.js?v=d5d1ef1e7d", "js/data/ds_bank_6eme.js?v=a45064e57a", "js/data/cours/6N6.js?v=28ece4bbbe", "js/familles/6N6.js?v=fe9b02bf88"],
+    "5eme": ["js/atelier.js?v=a0b348d279", "js/data/data_5eme.js?v=e742b866b0", "js/data/flashcards_5e_4e.js?v=dccbbc8566", "js/data/ds_bank_5eme.js?v=ea75ad40c0", "js/randomGenerators.js?v=7a54487390", "js/erreursCollege.js?v=0ed6ff0b35", "js/schemas.js?v=5d85807e04", "js/methodes.js?v=23b40c50d7", "js/complementsCollege.js?v=d5d1ef1e7d", "js/data/cours/5G2.js?v=33d99fca59", "js/familles/5G2.js?v=5d5e67fd8c"],
+    "4eme": ["js/atelier.js?v=a0b348d279", "js/data/data_4eme.js?v=1e6bceb83a", "js/data/flashcards_5e_4e.js?v=dccbbc8566", "js/data/ds_bank_4eme.js?v=d81ae8962e", "js/randomGenerators.js?v=7a54487390", "js/erreursCollege.js?v=0ed6ff0b35", "js/schemas.js?v=5d85807e04", "js/methodes.js?v=23b40c50d7", "js/complementsCollege.js?v=d5d1ef1e7d", "js/data/cours/4N2.js?v=09190eb1fe", "js/familles/4N2.js?v=e50dc566ea"],
+    "3eme": ["js/atelier.js?v=a0b348d279", "js/data/courses.js?v=0f6fdd7781", "js/data/exercises.js?v=3b44b6f2da", "js/data/worksheets.js?v=d45f7d8534", "js/data/brevet_problems.js?v=b6e0906091", "js/data/ds_bank_3eme.js?v=602625d3a2", "js/randomGenerators.js?v=7a54487390", "js/erreursCollege.js?v=0ed6ff0b35", "js/schemas.js?v=5d85807e04", "js/methodes.js?v=23b40c50d7", "js/complementsCollege.js?v=d5d1ef1e7d", "js/data/cours/N2.js?v=0202bd090c", "js/familles/N2.js?v=3c8bd6b07e", "js/data/cours/N2bis.js?v=f72036f289", "js/familles/N2bis.js?v=ee95c56d90", "js/data/cours/N3.js?v=d45643d545", "js/familles/N3.js?v=0dfb698021", "js/data/cours/N4.js?v=7546359c04", "js/familles/N4.js?v=e43b3b3e10", "js/data/cours/N5.js?v=6cfdaff355", "js/familles/N5.js?v=12cacb994b", "js/data/cours/G0.js?v=9b6afa9ea3", "js/familles/G0.js?v=3c52a15bf8", "js/data/cours/G1.js?v=74c87aee6d", "js/familles/G1.js?v=6b1c6d3b3c", "js/data/cours/G2.js?v=dd8abcc62c", "js/familles/G2.js?v=f863ed23d6", "js/data/cours/G2bis.js?v=44328c8f36", "js/familles/G2bis.js?v=e4ebfc8ef5", "js/data/cours/G3.js?v=c358d3207a", "js/familles/G3.js?v=ea1e3d3a2c", "js/data/cours/Org1.js?v=0e29cfb110", "js/familles/Org1.js?v=fcd34352b6", "js/data/cours/Org2.js?v=f62846ed0f", "js/familles/Org2.js?v=153f605589", "js/data/cours/Org3.js?v=62461e1a3e", "js/familles/Org3.js?v=8035452cd5", "js/data/cours/Org4.js?v=6d183df312", "js/familles/Org4.js?v=d43aa11270", "js/data/cours/Algo.js?v=be3a7622d6", "js/familles/Algo.js?v=c4327f3384"],
+    "2nde": ["js/atelier.js?v=a0b348d279", "js/data/data_2nde.js?v=2f63d0d1bd", "js/data/flashcards_2nde.js?v=29f82e3599", "js/data/ds_bank_2nde.js?v=519383e5c0", "js/advancedGenerators.js?v=20a37241a9", "js/lyceeGenerators.js?v=3056a8a081", "js/lyceeFigures2nde.js?v=fed7254802", "js/erreursLycee.js?v=9c22d3743e", "js/schemas.js?v=5d85807e04", "js/methodes.js?v=23b40c50d7", "js/complementsLycee.js?v=12b5b0b6c8", "js/data/cours/2N5.js?v=9479a04099", "js/familles/2N5.js?v=1d36ce5311"],
+    "1ere": ["js/atelier.js?v=a0b348d279", "js/data/data_1ere.js?v=3fdfbcc61b", "js/data/flashcards_1ere.js?v=d8b3d07ccd", "js/data/ds_bank_1ere.js?v=a9cebba6cc", "js/advancedGenerators.js?v=20a37241a9", "js/lyceeGenerators.js?v=3056a8a081", "js/lyceeFigures1ere.js?v=23def00236", "js/erreursLycee.js?v=9c22d3743e", "js/schemas.js?v=5d85807e04", "js/methodes.js?v=23b40c50d7", "js/lyceeFigures2nde.js?v=fed7254802", "js/eaGenerators.js?v=97ce7c8320", "js/complementsLycee.js?v=12b5b0b6c8", "js/data/cours/1A2.js?v=b7793b2bf5", "js/familles/1A2.js?v=eaf0a454d0"],
+    "1tc": ["js/data/data_1tc.js?v=ff275ac54c", "js/data/ds_bank_1tc.js?v=46c539723a", "js/advancedGenerators.js?v=20a37241a9", "js/lyceeGenerators.js?v=3056a8a081", "js/premiereVoiesGenerators.js?v=f273a0fa55", "js/erreursLycee.js?v=9c22d3743e", "js/schemas.js?v=5d85807e04", "js/methodes.js?v=23b40c50d7", "js/eaGenerators.js?v=97ce7c8320", "js/complementsLycee.js?v=12b5b0b6c8"],
+    "1techno": ["js/atelier.js?v=a0b348d279", "js/data/data_1techno.js?v=5c5a2e9a98", "js/data/ds_bank_1techno.js?v=ca60c4a88f", "js/advancedGenerators.js?v=20a37241a9", "js/lyceeGenerators.js?v=3056a8a081", "js/premiereVoiesGenerators.js?v=f273a0fa55", "js/erreursLycee.js?v=9c22d3743e", "js/schemas.js?v=5d85807e04", "js/methodes.js?v=23b40c50d7", "js/eaGenerators.js?v=97ce7c8320", "js/data/data_1T8.js?v=08adfdbeb4", "js/generators1T8.js?v=86857da005", "js/complementsLycee.js?v=12b5b0b6c8", "js/data/cours/1T2.js?v=cebb7e1e72", "js/familles/1T2.js?v=bf7b314a0f"],
+    "tale": ["js/atelier.js?v=a0b348d279", "js/data/data_terminale.js?v=bfc6286a64", "js/data/flashcards_tale.js?v=cf84ca9a06", "js/data/ds_bank_tale.js?v=758b77982a", "js/data/data_complementaires.js?v=1fa0310067", "js/advancedGenerators.js?v=20a37241a9", "js/lyceeGenerators.js?v=3056a8a081", "js/lyceeFiguresTale.js?v=86a0857989", "js/erreursLycee.js?v=9c22d3743e", "js/schemas.js?v=5d85807e04", "js/methodes.js?v=23b40c50d7", "js/complementairesGenerators.js?v=ac9f17c1a5", "js/complementsLycee.js?v=12b5b0b6c8", "js/data/cours/TA6.js?v=362b487585", "js/familles/TA6.js?v=ff918c5db6"],
+    "L1": ["js/data/data_l1.js?v=c13c57070a", "js/data/ds_bank_l1.js?v=3609125492", "js/data/data_proofs.js?v=639c5bcb82", "js/data/data_L1-CAL.js?v=709aa742bf", "js/data/cours/L1-APP.js?v=ad1f6b0479", "js/data/cours/L1-CMP.js?v=589613e935", "js/data/cours/L1-CNT.js?v=7f548d7e9b", "js/data/cours/L1-EV1.js?v=d076e1f311", "js/data/cours/L1-GEO.js?v=2b7f295698", "js/data/cours/L1-INT.js?v=35efcf3f26", "js/data/cours/L1-LOG.js?v=fb141fef93", "js/data/cours/L1-MAT.js?v=08ec314d09", "js/data/cours/L1-PRF.js?v=3701f14da4", "js/data/cours/L1-REL.js?v=8f2c0a19a8", "js/data/cours/L1-SUI.js?v=eccf033e32", "js/data/cours/L1-TAY.js?v=06281735e6", "js/data/cours/L1-CAL.js?v=437b308131", "js/advancedGenerators.js?v=20a37241a9", "js/complementsL1.js?v=b122a0d17f", "js/complementsL1b.js?v=ab1b02f100", "js/complementsL1c.js?v=696d3652b5"],
+    "L2": ["js/data/data_l2.js?v=8db4a65d39", "js/data/ds_bank_l2.js?v=07d8085e97", "js/data/data_proofs.js?v=639c5bcb82", "js/data/cours/L2-RED1.js?v=1e72466547", "js/data/cours/L2-CAL.js?v=3c2c5efe19", "js/data/cours/L2-CRB.js?v=480f2509f7", "js/data/cours/L2-DET.js?v=f21eb9aef0", "js/data/cours/L2-DUA.js?v=2f6105ece6", "js/data/cours/L2-EDO.js?v=821a6f67d7", "js/data/cours/L2-ING.js?v=9de3d11ea2", "js/data/cours/L2-MUL.js?v=5791a43d26", "js/data/cours/L2-PAR.js?v=8035847e1d", "js/data/cours/L2-PRB.js?v=1f4510d5b0", "js/data/cours/L2-PRE.js?v=f0cd174a55", "js/data/cours/L2-PRF.js?v=bdf8ec669d", "js/data/cours/L2-RED2.js?v=c6faa75a60", "js/data/cours/L2-RIE.js?v=649e0ec756", "js/data/cours/L2-SER.js?v=07c6dda3d8", "js/data/cours/L2-SYM.js?v=4ea1d90794", "js/advancedGenerators.js?v=20a37241a9", "js/complementsL2.js?v=0eff1f48d9", "js/complementsL2b.js?v=cf758ba0de"],
+    "L3": ["js/data/data_l3.js?v=9f623fbcc4", "js/data/ds_bank_l3.js?v=ac9b993590", "js/data/data_proofs.js?v=639c5bcb82", "js/data/data_L3-HOL.js?v=916a047fb1", "js/data/data_L3-EDQ.js?v=6b9dceb1a2", "js/data/cours/L3-ANN.js?v=2f6bbb4c21", "js/data/cours/L3-BAN.js?v=83a3d9451e", "js/data/cours/L3-CMP.js?v=986af63d42", "js/data/cours/L3-FOU.js?v=91aa539b47", "js/data/cours/L3-GDF.js?v=3ee6db36d1", "js/data/cours/L3-GPR.js?v=0461cb2896", "js/data/cours/L3-GRP1.js?v=554e9c781d", "js/data/cours/L3-GRP2.js?v=6ba690dec8", "js/data/cours/L3-MES.js?v=d8c73727f7", "js/data/cours/L3-MET.js?v=2d8a979f7e", "js/data/cours/L3-NUM.js?v=f91dbd9d2c", "js/data/cours/L3-PRC.js?v=d59cc1e87b", "js/data/cours/L3-PRF.js?v=4fdcdb7392", "js/data/cours/L3-PROG.js?v=293cf86a18", "js/data/cours/L3-SDF.js?v=b5f8921274", "js/data/cours/L3-SER.js?v=c88b6acc2d", "js/data/cours/L3-HOL.js?v=6b2f4520c5", "js/data/cours/L3-EDQ.js?v=74f6ce902d", "js/advancedGenerators.js?v=20a37241a9", "js/complementsL3.js?v=0b888ce0ff", "js/complementsL3b.js?v=8e6f1e8b65", "js/complementsL3c.js?v=7803ee8f26", "js/complementsL3d.js?v=88e6aa344b"],
+    "capes": ["js/data/data_capes.js?v=f7881a587f", "js/data/ds_bank_capes.js?v=501e77f6e8", "js/data/data_proofs.js?v=639c5bcb82", "js/advancedGenerators.js?v=20a37241a9", "js/complementsCapes.js?v=e06b15956b", "js/complementsCapesB.js?v=651d3beb97"],
+    "crpe": ["js/data/exercises_crpe.js?v=e2f912a308", "js/data/ds_bank_crpe.js?v=8ced80309f", "js/data/cours/crpe-01.js?v=3ba916e653", "js/data/cours/crpe-02.js?v=a0307e229d", "js/data/cours/crpe-03.js?v=0aa43bf9c6", "js/data/cours/crpe-04.js?v=0ac43c875a", "js/data/cours/crpe-05.js?v=3dd2081b0a", "js/data/cours/crpe-06.js?v=b7a0569e8a", "js/data/cours/crpe-07.js?v=d2d5db0442", "js/data/cours/crpe-08.js?v=c7aa818686", "js/data/cours/crpe-09.js?v=ecb1da9c69", "js/data/cours/crpe-10.js?v=0186a6d2ed", "js/data/cours/crpe-11.js?v=81069dabc0", "js/randomGenerators.js?v=7a54487390", "js/generators6e.js?v=32ddde3f6f", "js/crpeGenerators.js?v=0e9b33b7e0", "js/complementsCrpe.js?v=0e7545e75e", "js/complementsCrpeB.js?v=78e30e263e"],
+    "sante": ["js/data/exercises_sante.js?v=548dea870e", "js/data/ds_bank_sante.js?v=a270d60f16", "js/data/cours/sante-08.js?v=7465fea970", "js/data/cours/sante-01.js?v=2e086b7a4b", "js/data/cours/sante-02.js?v=4426f87b53", "js/data/cours/sante-03.js?v=e5c2e04411", "js/data/cours/sante-04.js?v=1313282b71", "js/data/cours/sante-05.js?v=c2c602baec", "js/data/cours/sante-06.js?v=5bd186f98a", "js/data/cours/sante-07.js?v=710b7ed579", "js/data/cours/sante-09.js?v=9fdc74ffe5", "js/data/cours/sante-10.js?v=eb4a72f5f3", "js/data/cours/sante-11.js?v=ca56800ceb", "js/advancedGenerators.js?v=20a37241a9", "js/lyceeGenerators.js?v=3056a8a081", "js/santeGenerators.js?v=0198f61c40", "js/complementsSante.js?v=5148fff731"],
+    "pass": ["js/data/exercises_pass.js?v=325622f6a0", "js/data/ds_bank_pass.js?v=8f7edb7235", "js/data/data_pass-12.js?v=faf779702c", "js/data/cours/pass-01.js?v=12e8e2c39e", "js/data/cours/pass-02.js?v=fd57dbcb3e", "js/data/cours/pass-03.js?v=dfb6d1a738", "js/data/cours/pass-04.js?v=9b72b9d8fd", "js/data/cours/pass-05.js?v=9cd227e9a0", "js/data/cours/pass-06.js?v=df7f971f00", "js/data/cours/pass-07.js?v=4390e7ccaa", "js/data/cours/pass-08.js?v=803f3b7980", "js/data/cours/pass-09.js?v=f3bc6a5354", "js/data/cours/pass-10.js?v=2160333204", "js/data/cours/pass-11.js?v=b16e46c1d5", "js/data/cours/pass-12.js?v=e3de9bb05b", "js/advancedGenerators.js?v=20a37241a9", "js/lyceeGenerators.js?v=3056a8a081", "js/santeGenerators.js?v=0198f61c40", "js/complementsSanteB.js?v=107bc4135d", "js/complementsSanteC.js?v=6cb106c56a"],
+    "agreg": ["js/data/agreg_lecons.js?v=10e4b440f6", "js/data/data_agreg_01.js?v=7bb16307e8", "js/data/data_agreg_02.js?v=c371ea3b96", "js/data/data_agreg_03.js?v=c1257fc353", "js/data/data_agreg_04.js?v=f1eeb02e2d", "js/data/data_agreg_05.js?v=d425ac88a6", "js/data/data_agreg_06.js?v=34e09c1b1c", "js/data/data_agreg_07.js?v=fc23914276", "js/data/data_agreg_08.js?v=c2d605b9ef", "js/data/data_agreg_09.js?v=6dfa554045", "js/data/data_agreg_10.js?v=8dcb3a59d6", "js/data/data_agreg_11.js?v=2b66fc4e45", "js/data/data_agreg_12.js?v=77d1fbf144", "js/data/data_agreg_13.js?v=8309e326e7", "js/data/data_agreg_14.js?v=7a1deb5b2e", "js/data/data_agreg_15.js?v=05e857f60e", "js/data/data_agreg_16.js?v=f87ffd5302", "js/data/data_agreg_17.js?v=6a06fb81c5", "js/data/data_agreg_18.js?v=f7614209e5", "js/data/data_agreg_19.js?v=a951260890", "js/data/data_agreg_20.js?v=86b8a80991", "js/data/data_agreg_21.js?v=d2a612f3ae", "js/data/data_agreg_22.js?v=84110d99b6", "js/data/data_agreg_23.js?v=fba143cb57", "js/data/data_agreg_24.js?v=a3cbded299", "js/data/data_agreg_25.js?v=e2f4f27d9d", "js/data/data_agreg_26.js?v=e7ac5443bc", "js/data/data_agreg_28.js?v=108cae2cf1", "js/data/data_agreg_27.js?v=ab9812e123", "js/advancedGenerators.js?v=20a37241a9", "js/agregGenAlgebre.js?v=c7bf7d8382", "js/agregGenGroupes.js?v=d5f660acd8", "js/agregGenArithmetique.js?v=ec7cea9892", "js/agregGenGeometrie.js?v=a427ebfd92", "js/agregGenSeries.js?v=0add49f87a", "js/agregGenEspaces.js?v=592fa786c4", "js/agregGenAnalyse.js?v=3232586484", "js/agregGenProbas.js?v=1444d05ccd", "js/agregGenNumerique.js?v=0545e1eb66", "js/agregGenerators.js?v=8c5342df75"],
+    "veto": ["js/data/exercises_veto.js?v=01919a8cc9", "js/data/exercises_veto_b.js?v=39c48a6893", "js/data/ds_bank_veto.js?v=d1fe15a783", "js/data/cours/veto-01.js?v=9536adcd0f", "js/data/cours/veto-02.js?v=ac1f6aa7c4", "js/data/cours/veto-03.js?v=0346ca4abc", "js/data/cours/veto-04.js?v=2592c3396f", "js/data/cours/veto-05.js?v=97f6f57640", "js/data/cours/veto-06.js?v=be12ae3d22", "js/data/cours/veto-07.js?v=46f769cd71", "js/data/cours/veto-08.js?v=6e051caa02", "js/data/cours/veto-09.js?v=af58367a14", "js/data/cours/veto-10.js?v=61e5868257", "js/data/cours/veto-11.js?v=f7eb0f4fa5", "js/data/cours/veto-12.js?v=557d701fca", "js/data/cours/veto-13.js?v=e24e53b72d", "js/advancedGenerators.js?v=20a37241a9", "js/lyceeGenerators.js?v=3056a8a081", "js/santeGenerators.js?v=0198f61c40", "js/vetoGenerators.js?v=b96e899732", "js/complementsVeto.js?v=6f9bb6f05a", "js/complementsVetoB.js?v=6ec1e96d5d"]
   }
   </script>
 
@@ -1585,24 +1596,24 @@
   -->
   <script id="chapter-packs" type="application/json">
   {
-    "6eme": {"commun":"c03433","chapitres":{"6N1":["4032a2","682850","ed21c7"],"6N2":["c3335f","518943","72d06c"],"6N3":["a2afc2","1d8309","b96399"],"6N4":["0231e1","7fb81c","4c2525"],"6N5":["510483","682acb","bc12aa"],"6N6":["700e93","a9a948","9c551d"],"6N7":["d570ce","e34f6a","c9ae6f"],"6N8":["a59546","8bc465","ccb207"],"6P1":["df9fd9","294aad","436cd1"],"6M1":["48264d","c6e5b4","fe8831"],"6M2":["62c120","bcf475","8c87a7"],"6M3":["e50a78","a1b9ff","290b7e"],"6M4":["9fe79a","ef42e9","c994eb"],"6G1":["703e8f","c77f38","0bbf06"],"6G2":["edf088","9f4cc3","736454"],"6G3":["686685","5ba77c","334336"],"6G4":["a84874","eb84d9","2b31e4"],"6G5":["3eeb44","27897e","c2074a"],"6D1":["aa7a5c","43d4dc","99736e"],"6D2":["0fb612","b42591","6f9e12"],"6A1":["5bfb57","1ed5fa","85562f"]},"extras":[]},
-    "5eme": {"commun":"754713","chapitres":{"5N1":["1bff38","d7e703","87905a"],"5N2":["791797","64c1ce","913bef"],"5N3":["5b2033","98a471","a021b8"],"5N4":["fae955","79d2dd","a91a7f"],"5N5":["043a6d","2dc878","802f48"],"5G1":["a926af","1a861f","7a3f82"],"5G2":["74d6ff","b53f1c","e3e2d3"],"5G3":["f7acff","f98f1a","93ea75"],"5G4":["0214af","0d67ac","b74a94"],"5G5":["26f3c4","4644d9","2a23ea"],"5G7":["4fcab3","91543a","731ece"],"5G6":["6cfd24","7571a1","a1c57e"],"5D1":["bdc9ed","a25639","9cb480"],"5D2":["bf56d0","bfbb92","b932cf"],"5P1":["75b837","6ad86d","9387d8"],"5P2":["52fbf7","6738b9","e83f64"],"5A1":["b4065b","5cc0a4","dc158c"]},"extras":[]},
-    "4eme": {"commun":"ba9331","chapitres":{"4N1":["f5a891","ffe80e","548557"],"4N2":["4f5f0f","bfe040","a38d56"],"4N3":["573cd6","7f3d66","a4e800"],"4N4":["e1ece3","8d85f7","24c48b"],"4N5":["502849","f8e57a","ca8b2b"],"4G1":["17cca7","cfa9be","0bc12a"],"4G2":["9321e4","2349a7","c3fa27"],"4G3":["ee496a","79118a","56d181"],"4G4":["a79575","5850a6","71e92a"],"4D1":["5430b5","08fd97","63c78e"],"4D2":["c7dade","4fbb2a","59e7b7"],"4P1":["ff8eb5","1be9b8","f01a99"],"4P2":["90eac6","a2b283","c7fc51"],"4A1":["af1fc1","1f2010","bc6274"]},"extras":[]},
-    "3eme": {"commun":"20535d","chapitres":{"N1":["a1edba","a94fbf","b40456"],"N2":["40a393","3d767c","8fb8a3"],"N2bis":["39750b","a826b8","0e0d4e"],"N3":["c4119c","8d3e9c","f8f2a8"],"N4":["2b0879","79bec4","12c5b0"],"N5":["c1358e","71db10","a04288"],"G0":["8342c6","de26fb","617099"],"G1":["3eea3b","3a24fb","91b520"],"G2":["3860fb","722ab7","ed1d91"],"G2bis":["824fd6","f5b1f0","b7643a"],"G3":["6b6e44","89e40b","f3555b"],"G4":["5bdc34","88531e","0a724f"],"G5":["1cc0cc","e70f8e","5518dd"],"G6":["e26b3c","51a6d3","acc202"],"G7":["01b4b0","26145a","030d0c"],"Org1":["082596","13aa03","abf6af"],"Org2":["a00c66","9c50a9","fe707b"],"Org3":["22774c","1abe87","0c5f68"],"Org4":["2919dc","f78fc5","ab39ba"],"Algo":["d2db56","5e954f","0fb990"],"3T1":["b0cbfc","9ea6a8","baf7b1"]},"extras":["js/data/brevet_problems.js?v=b6e0906091"]},
-    "2nde": {"commun":"f33364","chapitres":{"2N1":["fc068b","c6c404","b9795c"],"2N2":["ab953f","bc2b84","0990d3"],"2N3":["bd3ef1","c838ee","ed4363"],"2N4":["3dfdda","b69f87","0a8322"],"2N5":["b23b6d","ed0737","f54631"],"2A1":["0a2209","3273cf","752fd2"],"2A2":["479dd2","e6a662","94f842"],"2A3":["fe8977","330389","fabad0"],"2G1":["f357c4","b33c28","a40820"],"2G2":["83b8d1","d4be5b","5a80c8"],"2G3":["21c0e3","1db13f","d0b29f"],"2S1":["34f4a6","50d9ba","9a8415"],"2S2":["fe60b1","3760d7","4ed18b"],"2S3":["6bba3c","0a8d2b","be0aa8"],"2S4":["ef0f81","aabd14","0ec2fc"]},"extras":[]},
-    "1ere": {"commun":"73711e","chapitres":{"1A1":["e7252d","211dd6","d93e33"],"1A2":["2f04e2","031244","01ac5d"],"1A3":["a18ba0","aac6e7","c882bc"],"1A4":["241b65","87f026","531015"],"1A5":["cd8685","48bdbc","c43f50"],"1A6":["989c5a","131621","66688a"],"1G1":["4cc445","5382a6","ddf32e"],"1G2":["350a07","9adc4c","04cbcc"],"1G3":["09300d","8219e8","d73b63"],"1S1":["7a86a0","9112de","7a27bc"],"1S2":["4d4c01","bc195b","c59c6f"],"1S3":["5e4e35","7fb305","4cecdb"]},"extras":["js/eaGenerators.js?v=bf71cd61b4"]},
-    "1tc": {"commun":"57e69b","chapitres":{"1TC1":["5f933e","08475e","9e87a5"],"1TC2":["c766ad","3a5439","a54551"],"1TC3":["610641","522ce2","4ed931"],"1TC4":["14a05b","a84ec3","073ce9"],"1TC5":["1ed3b5","09c866","6d5295"],"1TC6":["e33f0b","9a27fa","d977a3"]},"extras":["js/eaGenerators.js?v=bf71cd61b4"]},
-    "1techno": {"commun":"6455cf","chapitres":{"1T1":["47274b","df64db","9167cd"],"1T2":["f7863b","2aa278","7eb7c1"],"1T3":["9fc7e4","947e8a","072e92"],"1T4":["a87926","9a6de1","5f17c0"],"1T5":["b5e000","d0a023","92737e"],"1T6":["3ac3eb","322472","e5b700"],"1T7":["237b4e","c11fa8","25c01b"],"1T8":["54bfd3","3e8081","2388e3"]},"extras":["js/eaGenerators.js?v=bf71cd61b4"]},
-    "tale": {"commun":"401a6d","chapitres":{"TA1":["d852dd","10bf51","835851"],"TA2":["e051d2","e51b68","085372"],"TA3":["14cf7f","e4a31d","d081b4"],"TA4":["f40940","1a973e","1d4732"],"TA5":["d9dd86","bbe87a","1dd2d4"],"TA6":["70a363","63e38b","aca446"],"TA7":["124476","941b7a","45c189"],"TA8":["4748fa","6cc133","a201ea"],"TA9":["d65bbe","105ec6","38829a"],"TG1":["304865","d2d0ce","4263f2"],"TG2":["2614fe","d3b6e0","4d060b"],"TS1":["296afe","bcde47","5796b4"],"TS2":["53f6db","f02641","a282bb"],"TS3":["8af7b4","f54590","d34369"],"TS4":["2830f4","33d078","d38d63"],"TX1":["6f0dbd","79ca9e","cbd39a"],"TX2":["e38d32","c22a7b","6d0949"],"TX3":["e45bd0","7e7d4d","e46d09"],"TX4":["6a273d","a92544","45fd06"],"TX5":["a5d587","851b17","0d01f0"],"TC1":["ad0720","0c7c89","8e5ad8"],"TC2":["a9c033","3cb5ab","7bbc04"]},"extras":[]},
-    "L1": {"commun":"cef4a3","chapitres":{"L1-CAL":["d4515a","3c435b","655967"],"L1-LOG":["a2ed95","f54bf7","9d707d"],"L1-CMP":["105c39","65f71e","6fa5d5"],"L1-MAT":["16dd2a","d1ed97","cf6bbb"],"L1-EV1":["e9863e","bb28fa","a7b15c"],"L1-APP":["62af5a","30b0dd","74944a"],"L1-REL":["925cbd","9133a7","e689c1"],"L1-SUI":["167bd7","90f03a","4f861d"],"L1-CNT":["feab87","bd66fe","4e77be"],"L1-TAY":["2b5ada","a9ddea","a3e2e7"],"L1-INT":["4705c7","61915d","ecfe50"],"L1-GEO":["24d843","8e8f29","8568da"],"L1-PRF":["1a3cc7","41eb66","38c7df"]},"extras":[]},
-    "L2": {"commun":"7525f2","chapitres":{"L2-DET":["e8b984","822142","a9bef6"],"L2-RED1":["964fe9","6ef3a6","10561e"],"L2-RED2":["529960","f5788a","9c78fc"],"L2-DUA":["8076fe","7f227b","3270ca"],"L2-PRE":["065871","052423","67a14e"],"L2-SYM":["6edb18","691bf2","a0a54f"],"L2-SER":["472368","24bbc7","4555de"],"L2-RIE":["3d93ed","596b28","4780e8"],"L2-ING":["27415f","26070e","92d5f9"],"L2-EDO":["8e3578","1165d5","eff085"],"L2-PAR":["3653ac","a1d198","3fadc5"],"L2-MUL":["00ab08","792ef7","dc9d17"],"L2-CRB":["349be3","5e6b2b","9a7528"],"L2-PRB":["8186b7","1f10e2","e6a6c5"],"L2-CAL":["146cec","39b5c2","0339da"],"L2-PRF":["7670fc","dcb26e","ade026"]},"extras":[]},
-    "L3": {"commun":"4cc0df","chapitres":{"L3-GRP1":["ea82c0","e11a6e","d04344"],"L3-GRP2":["b55b6d","898f2e","bdf9c2"],"L3-ANN":["845ab5","b41a8b","6c856c"],"L3-MET":["0eda24","a0c1e6","e40f5d"],"L3-BAN":["d608cb","ad8b21","bbd9e6"],"L3-CMP":["c4a58d","a285b9","5d6f2e"],"L3-SDF":["a142aa","25fc46","6e6fb0"],"L3-SER":["b71d62","1edf1f","f2a79f"],"L3-FOU":["5ea2ee","82298c","602df1"],"L3-GPR":["557092","42e7d2","a55ebf"],"L3-GDF":["e842c2","d6293a","807191"],"L3-NUM":["20257e","454dcd","914289"],"L3-PROG":["9371ee","79b1e0","c0c656"],"L3-MES":["a75cbd","6f2f55","005c33"],"L3-PRC":["482d75","441778","496a6c"],"L3-PRF":["53c244","de80e3","8c39c3"],"L3-HOL":["693256","5b724e","a87d6d"],"L3-EDQ":["bca266","ad639c","7375d0"]},"extras":[]},
-    "capes": {"commun":"29ceaf","chapitres":{"capes-01":["1777d0","cbcfb7","709525"],"capes-02":["f8d2ab","c5f4ea","081105"],"capes-03":["b14dbe","360af8","6332d4"],"capes-04":["830c09","f3b14f","079c37"],"capes-05":["04c439","f3e847","433309"],"capes-06":["92229a","10267a","62a789"],"capes-07":["a31106","ff2908","d8f660"],"capes-08":["f650ad","64fb3c","9264e6"],"capes-09":["9ef15d","ba2d72","2653b5"],"capes-10":["46e7ca","bbd01e","50fb4d"],"capes-11":["01d06e","4e5b1a","f6d9db"],"capes-12":["b83fcc","40b61b","7e89cd"],"capes-13":["84023a","a540c5","2e53d6"],"capes-14":["def404","53a00b","377041"],"capes-15":["1c98d6","aa1b7a","b65136"],"capes-oral2":["2dacd6","799b12","66d65d"],"capes-oral2-cas":["1afa57","86f430","82bd1f"]},"extras":[]},
-    "crpe": {"commun":"5d64d1","chapitres":{"crpe-01":["38796c","f389ab","00854a"],"crpe-02":["cbb905","753533","99edc1"],"crpe-03":["6d76d5","6edf94","ddee08"],"crpe-04":["7560c4","9edf90","9cfd07"],"crpe-05":["10fea4","37520a","998589"],"crpe-06":["9f66f7","370f61","f76246"],"crpe-07":["89302d","8b879d","a49c48"],"crpe-08":["a2812c","bf2418","c1ef21"],"crpe-09":["288d9b","52e2bf","b4a8dc"],"crpe-10":["0ce8c0","f43f43","c3daf1"],"crpe-11":["4cec72","ca74d2","ea8beb"]},"extras":[],"besoins":{"crpe-01":["6N5","N5","6N1"],"crpe-02":["6N2","6N6","6N7","5N3","4N2","N1"],"crpe-03":["5N1","5N2","4N1","4N3","4N4","N3"],"crpe-04":["5N5","4N5","N2","N2bis","N4"],"crpe-05":["6P1","5P1","4P1"],"crpe-06":["5P2","4P2","Org1","Org3"],"crpe-07":["6D1","5D1","4D1","Org2","5D2","4D2","Org4"],"crpe-08":["6M1","6M2","6M3","6M4","5G6","4G4"],"crpe-09":["6G3","6G4","5G3","4G2","G0","G1","G2","G2bis","G7","4G1"],"crpe-10":["6G2","5G2","5G5","6G5","4G3","G3","G6","G4","G5"],"crpe-11":["6A1","5A1","4A1","Algo"]}},
-    "sante": {"commun":"77184d","chapitres":{"sante-01":["7d7408","805918","b3ee15"],"sante-02":["05f9fa","befce1","e98d54"],"sante-03":["44535b","cbb25c","27f7fc"],"sante-04":["3b5ce7","c251bb","14f7a3"],"sante-05":["687cfe","842e8b","1c0409"],"sante-06":["2a0922","40dfe4","c422cc"],"sante-07":["646475","4d70a9","b0e5a7"],"sante-08":["f9fabd","f2d8d3","c57f1f"],"sante-09":["b938bc","8f4629","a99e8d"],"sante-10":["2e4fe1","3957bd","85ee25"],"sante-11":["74724c","90dcf1","b770be"]},"extras":[]},
-    "pass": {"commun":"7dcee7","chapitres":{"pass-01":["9e42d9","888ece","2ad285"],"pass-02":["d13494","6c9e23","f35d1b"],"pass-03":["f1e367","b0ba30","97cb08"],"pass-04":["19f93e","604c01","b142d0"],"pass-05":["cd3bc2","96ab85","51163f"],"pass-06":["c2c1ef","b7d619","2d2fb5"],"pass-07":["41f8d6","71429d","3e15fd"],"pass-08":["640692","98cdac","4973fa"],"pass-09":["baa7bb","935c6e","67b54a"],"pass-10":["e24f24","82f0a9","02073c"],"pass-11":["42f980","b80ab3","622b4c"],"pass-12":["389a90","704c39","f4b7cc"]},"extras":[]},
-    "agreg": {"commun":"e4c20b","chapitres":{"agreg-01":["21f67e","f8a470","7695a4"],"agreg-02":["80218b","943468","9b58af"],"agreg-03":["34f8c4","eaee74","5eb2c5"],"agreg-04":["22db54","f8a61d","0a86a5"],"agreg-05":["8cc747","023e04","b2b389"],"agreg-06":["4196fd","586240","ce1384"],"agreg-07":["7f9981","63b506","8d0dee"],"agreg-08":["5dd949","0d3583","d66ef0"],"agreg-09":["153c30","22dc01","36bdd0"],"agreg-10":["184c00","3d87f7","269ce8"],"agreg-11":["236efc","c2328d","de000a"],"agreg-12":["9d37c5","2bddc4","859b80"],"agreg-13":["0c9642","e94fb2","30930f"],"agreg-14":["115d4d","4d217f","dedc29"],"agreg-15":["68825b","14d509","0bebae"],"agreg-16":["6531a8","dcbca5","758290"],"agreg-17":["5783c0","c6e82a","adf8c2"],"agreg-18":["1c4c1c","a9f64b","c81b8d"],"agreg-19":["6c6c0b","ec0828","466445"],"agreg-20":["26caba","0af68c","7b6f62"],"agreg-21":["f12797","ac09a1","31f549"],"agreg-22":["d34ae1","a09b80","b326bb"],"agreg-23":["104833","d9e32e","69b284"],"agreg-24":["0c5d73","815d48","5ca122"],"agreg-25":["9009bf","77eef2","5e578e"],"agreg-26":["997b7f","d3b1b7","c38ac6"],"agreg-27":["b3fafc","75fdb3","2a7db9"],"agreg-28":["ededf4","6f2398","109d68"]},"extras":[]},
-    "veto": {"commun":"626dbe","chapitres":{"veto-01":["50c7cc","99aa70","4bb60c"],"veto-02":["dab462","a5b2b0","d7a988"],"veto-03":["9786ed","d4e169","2d96a2"],"veto-04":["2f7eeb","1fa185","dab99b"],"veto-05":["865736","30dd65","4383e9"],"veto-06":["66c6d9","339a26","b7e6bd"],"veto-07":["b5316e","b05bb8","c4ba1a"],"veto-08":["681e9a","b602fe","16b6af"],"veto-09":["1bbb56","0ceccd","e47bcb"],"veto-10":["b74147","96a7e8","b8fc40"],"veto-11":["e80ab2","03e452","282c0b"],"veto-12":["94479a","514fcc","f50d9a"],"veto-13":["957976","37d73e","a6af89"]},"extras":[]}
+    "6eme": {"commun":"7c2eb9","chapitres":{"6N1":["3a326b","e411f1","3370a2"],"6N2":["e8edea","b81228","64142a"],"6N3":["ad2cbe","815b5f","5ebb92"],"6N4":["dd20f1","29e92c","01f445"],"6N5":["1609cf","e30b53","76baf0"],"6N6":["582249","cd39f5","c4a555"],"6N7":["32f11e","ef73fb","ceccf8"],"6N8":["06bd0e","c3a050","ceecf4"],"6P1":["67d8d5","3acf81","db59df"],"6M1":["2f495d","3c35d9","1e2206"],"6M2":["140fc0","d0b07b","a7a6c7"],"6M3":["4aac77","5edbcc","3dad46"],"6M4":["e3121a","d3e9f4","70372a"],"6G1":["f503bd","eedf80","183145"],"6G2":["345f46","6b1808","ee757a"],"6G3":["ed5103","a5d87a","6d1aee"],"6G4":["10f9b7","442e20","365337"],"6G5":["720d21","d8a375","f70a9d"],"6D1":["fb68bb","2359a7","b388f7"],"6D2":["456b40","6dae48","60016f"],"6A1":["2b8f33","784271","8fd700"]},"extras":[]},
+    "5eme": {"commun":"ea9311","chapitres":{"5N1":["058f58","723c7d","44a0ae"],"5N2":["7b02ce","156dfd","3c6b1f"],"5N3":["406c7a","a59418","1bb2f9"],"5N4":["901924","14e355","c89166"],"5N5":["9a28ae","26cb79","c3c6bd"],"5G1":["f4de53","8c2447","f63f93"],"5G2":["b456d3","d34bb0","445c60"],"5G3":["8c6260","bb7413","e000f7"],"5G4":["43d258","44fa3f","2a1b10"],"5G5":["de27df","1700c2","c29b81"],"5G7":["d8478f","e7e6e6","8dbdb0"],"5G6":["f28706","6366ec","8c05f7"],"5D1":["2b279c","8fc212","ee716f"],"5D2":["93d37e","dc9569","a0cd67"],"5P1":["055351","f407ff","95f65c"],"5P2":["8d1db4","b6b7fb","fe8a4e"],"5A1":["c60448","c13ae9","57964a"]},"extras":[]},
+    "4eme": {"commun":"f57edd","chapitres":{"4N1":["f692cb","0c96ba","aec2b3"],"4N2":["c7f344","59ea1b","0eda7e"],"4N3":["e6492b","f7cf70","cd4df9"],"4N4":["592826","40468e","4935a7"],"4N5":["f5b2db","17cd2c","1807c5"],"4G1":["785fd0","9672e5","9bf7e0"],"4G2":["db2aee","d6474d","f1ffd0"],"4G3":["bc106e","41f6ce","1481a2"],"4G4":["65fd95","e89074","d464f2"],"4D1":["e627d1","444b9e","d145b4"],"4D2":["ff6e60","19fce9","3c9a65"],"4P1":["1946f7","a799d8","5cb21c"],"4P2":["c5f810","30d137","34a35a"],"4A1":["104f2c","347331","0406b2"]},"extras":[]},
+    "3eme": {"commun":"b7d1bc","chapitres":{"N1":["8cb124","ad7cde","598df6"],"N2":["db3699","901995","08b4d5"],"N2bis":["d5cf71","925df6","461c4d"],"N3":["f98c1c","d1ba29","dc3a7b"],"N4":["5c1e3f","b2ab05","5c8e0c"],"N5":["c96476","1e652c","250575"],"G0":["c4057e","a9531c","4d17c3"],"G1":["674efa","b6337f","afda4f"],"G2":["f3f34d","1fbce2","b56c69"],"G2bis":["2b6e6a","d439d1","abb601"],"G3":["f2fcb7","4d26c2","bd8dbd"],"G4":["444397","5dd3c3","56036a"],"G5":["747471","5ab1e9","242330"],"G6":["3839ed","4c6dcf","f416e0"],"G7":["16ad00","581108","5e45b7"],"Org1":["af6e4f","b325cb","fdcde0"],"Org2":["011e01","8a2fd8","735b93"],"Org3":["c8f284","2cdaae","425e53"],"Org4":["bdad57","e180e1","b87689"],"Algo":["06b705","2a1465","845aca"],"3T1":["87cde6","efc538","96f0f7"]},"extras":["js/data/brevet_problems.js?v=b6e0906091"]},
+    "2nde": {"commun":"7d26bd","chapitres":{"2N1":["dfa1a0","b285b6","fbd57b"],"2N2":["6c4571","a69439","159e4a"],"2N3":["4bec8c","ba50cd","7b863f"],"2N4":["36c56b","824542","a4698a"],"2N5":["7e64c4","1bb7c4","f4313d"],"2A1":["42c04a","ecce62","d99518"],"2A2":["fd0c65","8f0874","3039d3"],"2A3":["3b3306","4aafc8","7c45a2"],"2G1":["3bd713","9aef98","b6849c"],"2G2":["37b407","61de26","0f583e"],"2G3":["35925f","5fe386","d9d37e"],"2S1":["d6419d","cb657b","5340cb"],"2S2":["537615","ba056b","55a8b0"],"2S3":["733ba8","b3ad0d","33be60"],"2S4":["851e66","42c975","5b5b65"]},"extras":[]},
+    "1ere": {"commun":"8ef94a","chapitres":{"1A1":["1ad3bb","e8933c","a6b201"],"1A2":["1a8677","336016","e49148"],"1A3":["4ac59f","0f3417","eba294"],"1A4":["ba26f4","40ec69","f2ace9"],"1A5":["d49ae0","843323","a6b56a"],"1A6":["f35996","6c182a","9a7245"],"1G1":["fe0fa7","9b04f1","2f2049"],"1G2":["04b9a8","e138d6","19f47a"],"1G3":["e4dcae","28f8e2","7e95e5"],"1S1":["3ff918","b9dd4e","e13622"],"1S2":["1142c7","ab5fbd","40ce1e"],"1S3":["5b4e8c","72471d","817088"]},"extras":["js/eaGenerators.js?v=97ce7c8320"]},
+    "1tc": {"commun":"438347","chapitres":{"1TC1":["5f933e","bce304","9e87a5"],"1TC2":["15a3db","8789db","a54551"],"1TC3":["610641","12afbf","4ed931"],"1TC4":["14a05b","723103","073ce9"],"1TC5":["1ed3b5","95eb1d","6d5295"],"1TC6":["e33f0b","71fb49","e79015"]},"extras":["js/eaGenerators.js?v=97ce7c8320"]},
+    "1techno": {"commun":"dd1901","chapitres":{"1T1":["3a2437","42c61a","014b99"],"1T2":["fc79d2","a3cfe6","bc2564"],"1T3":["5271ac","bf7d7f","756613"],"1T4":["e528df","f8bd0c","2a9f43"],"1T5":["8a1c48","5ef2f5","1cd059"],"1T6":["a65bde","1cb09e","baef9c"],"1T7":["bd7af8","55dd15","7f3e24"],"1T8":["a3bd2f","0c96cc","6cb47e"]},"extras":["js/eaGenerators.js?v=97ce7c8320"]},
+    "tale": {"commun":"985b4e","chapitres":{"TA1":["cf4544","1cf38d","b9709f"],"TA2":["668f15","9f69d6","4982a3"],"TA3":["7b8eec","793576","855ec4"],"TA4":["d53889","bc71c2","85bab1"],"TA5":["deaefb","3c508a","bfe2be"],"TA6":["03542f","932ef4","eec13c"],"TA7":["01259f","a59fb5","5ccdd9"],"TA8":["7359a3","64d92d","a936d2"],"TA9":["a559f2","9699f5","4449e9"],"TG1":["791276","b8fc1c","a9be76"],"TG2":["a81895","7af0fe","6e92e3"],"TS1":["a0dbd0","f411c4","492c06"],"TS2":["974edd","44d5d2","68b812"],"TS3":["03bc37","cc3610","7551d3"],"TS4":["1c6c72","ce94f5","e3823a"],"TX1":["2575d4","9f134a","ac97ed"],"TX2":["78db4c","23f7e6","c4c4c1"],"TX3":["904690","897dfc","1e71b9"],"TX4":["833bce","6ee0ea","5a6c84"],"TX5":["2b9d65","ab889b","b2a0a2"],"TC1":["838a22","fed924","f8f13b"],"TC2":["2d6ad1","9d2cd5","ac8d60"]},"extras":[]},
+    "L1": {"commun":"97a44b","chapitres":{"L1-CAL":["4e6312","1dca58","ca57d5"],"L1-LOG":["a2ed95","25d7ad","9d707d"],"L1-CMP":["105c39","8580e2","6fa5d5"],"L1-MAT":["16dd2a","c0c48a","cf6bbb"],"L1-EV1":["e9863e","c4e583","a7b15c"],"L1-APP":["62af5a","f50198","74944a"],"L1-REL":["925cbd","ba0d0c","e689c1"],"L1-SUI":["167bd7","b2cf40","4f861d"],"L1-CNT":["feab87","9cd2bd","4e77be"],"L1-TAY":["2b5ada","0a03b7","a3e2e7"],"L1-INT":["4705c7","cd7e24","ecfe50"],"L1-GEO":["24d843","483c94","8568da"],"L1-PRF":["1a3cc7","f452d4","38c7df"]},"extras":[]},
+    "L2": {"commun":"926a71","chapitres":{"L2-DET":["e8b984","5f62e5","a9bef6"],"L2-RED1":["964fe9","73cb89","10561e"],"L2-RED2":["529960","7ed020","9c78fc"],"L2-DUA":["8076fe","08f220","3270ca"],"L2-PRE":["065871","ed20d4","67a14e"],"L2-SYM":["6edb18","62ee9c","a0a54f"],"L2-SER":["472368","a1f3d3","4555de"],"L2-RIE":["3d93ed","8aae68","4780e8"],"L2-ING":["27415f","4b809e","92d5f9"],"L2-EDO":["8e3578","60419a","eff085"],"L2-PAR":["3653ac","0cce6f","3fadc5"],"L2-MUL":["00ab08","e615ed","dc9d17"],"L2-CRB":["349be3","a7f52f","9a7528"],"L2-PRB":["8186b7","92f0f0","e6a6c5"],"L2-CAL":["146cec","f9ac98","0339da"],"L2-PRF":["7670fc","067fd9","ade026"]},"extras":[]},
+    "L3": {"commun":"96d73e","chapitres":{"L3-GRP1":["ea82c0","26b069","d04344"],"L3-GRP2":["b55b6d","17bce2","bdf9c2"],"L3-ANN":["845ab5","6b9f94","6c856c"],"L3-MET":["0eda24","89f784","e40f5d"],"L3-BAN":["d608cb","a87491","bbd9e6"],"L3-CMP":["c4a58d","e1c06b","5d6f2e"],"L3-SDF":["a142aa","922426","6e6fb0"],"L3-SER":["b71d62","35ff38","f2a79f"],"L3-FOU":["5ea2ee","b2d49d","602df1"],"L3-GPR":["557092","f308f7","a55ebf"],"L3-GDF":["e842c2","d7ce27","807191"],"L3-NUM":["20257e","21f368","914289"],"L3-PROG":["9371ee","8b3a9d","c0c656"],"L3-MES":["a75cbd","130770","005c33"],"L3-PRC":["482d75","ab096d","496a6c"],"L3-PRF":["53c244","33f504","8c39c3"],"L3-HOL":["7ce904","c57487","171b02"],"L3-EDQ":["33fc2b","8710ae","c72639"]},"extras":[]},
+    "capes": {"commun":"4c07a7","chapitres":{"capes-01":["1777d0","82ea96","709525"],"capes-02":["f8d2ab","5f9aa0","081105"],"capes-03":["b14dbe","fbf974","6332d4"],"capes-04":["830c09","f2d570","079c37"],"capes-05":["04c439","c2f06a","433309"],"capes-06":["92229a","12f753","62a789"],"capes-07":["a31106","d6c567","d8f660"],"capes-08":["f650ad","a4160c","9264e6"],"capes-09":["9ef15d","bf9158","2653b5"],"capes-10":["46e7ca","8fbe3f","50fb4d"],"capes-11":["01d06e","54cb49","f6d9db"],"capes-12":["b83fcc","58426b","7e89cd"],"capes-13":["84023a","52a76a","2e53d6"],"capes-14":["def404","93167f","377041"],"capes-15":["1c98d6","c2dfff","b65136"],"capes-oral2":["2dacd6","4d9923","66d65d"],"capes-oral2-cas":["1afa57","fb4d27","82bd1f"]},"extras":[]},
+    "crpe": {"commun":"982ee3","chapitres":{"crpe-01":["38796c","cc2d64","00854a"],"crpe-02":["cbb905","8056de","99edc1"],"crpe-03":["6d76d5","b6f7ad","ddee08"],"crpe-04":["7560c4","067c24","9cfd07"],"crpe-05":["10fea4","b1ba66","998589"],"crpe-06":["9f66f7","bfefc2","f76246"],"crpe-07":["89302d","787f7c","a49c48"],"crpe-08":["a2812c","e88fa4","c1ef21"],"crpe-09":["288d9b","45b615","b4a8dc"],"crpe-10":["0ce8c0","660e8c","c3daf1"],"crpe-11":["4cec72","071103","ea8beb"]},"extras":[]},
+    "sante": {"commun":"54801c","chapitres":{"sante-01":["7d7408","30a71c","b3ee15"],"sante-02":["05f9fa","3a1ee4","e98d54"],"sante-03":["44535b","dd87d0","27f7fc"],"sante-04":["3b5ce7","9e911d","14f7a3"],"sante-05":["687cfe","89f743","1c0409"],"sante-06":["2a0922","e2a301","c422cc"],"sante-07":["646475","a73238","b0e5a7"],"sante-08":["f9fabd","9726a6","c57f1f"],"sante-09":["b938bc","511244","a99e8d"],"sante-10":["2e4fe1","b32d56","85ee25"],"sante-11":["74724c","f6c160","b770be"]},"extras":[]},
+    "pass": {"commun":"934479","chapitres":{"pass-01":["9e42d9","2d80d7","2ad285"],"pass-02":["d13494","05e09f","f35d1b"],"pass-03":["f1e367","925a5b","97cb08"],"pass-04":["b02df7","87e24a","b142d0"],"pass-05":["cd3bc2","528735","51163f"],"pass-06":["c2c1ef","a467b9","2d2fb5"],"pass-07":["41f8d6","d56175","3e15fd"],"pass-08":["640692","a034ad","4973fa"],"pass-09":["584084","5e3bb8","67b54a"],"pass-10":["e24f24","0f3271","02073c"],"pass-11":["42f980","81f952","622b4c"],"pass-12":["f0ade6","f969b2","a97fc5"]},"extras":[]},
+    "agreg": {"commun":"81db9b","chapitres":{"agreg-01":["21f67e","95b680","7695a4"],"agreg-02":["80218b","cad279","9b58af"],"agreg-03":["34f8c4","ac1f3e","5eb2c5"],"agreg-04":["22db54","b87ae4","0a86a5"],"agreg-05":["8cc747","b50320","b2b389"],"agreg-06":["4196fd","5efcd8","ce1384"],"agreg-07":["7f9981","6acab0","8d0dee"],"agreg-08":["5dd949","1a5f59","d66ef0"],"agreg-09":["153c30","7dccfd","36bdd0"],"agreg-10":["184c00","04d738","269ce8"],"agreg-11":["236efc","8f4435","de000a"],"agreg-12":["9d37c5","5e3ff4","859b80"],"agreg-13":["0c9642","d4d7eb","30930f"],"agreg-14":["115d4d","a41063","dedc29"],"agreg-15":["68825b","b45ac6","0bebae"],"agreg-16":["6531a8","cecb08","758290"],"agreg-17":["5783c0","b2cb95","adf8c2"],"agreg-18":["1c4c1c","b94283","c81b8d"],"agreg-19":["6c6c0b","93763b","466445"],"agreg-20":["26caba","095125","7b6f62"],"agreg-21":["f12797","15e8c0","31f549"],"agreg-22":["d34ae1","479b0e","b326bb"],"agreg-23":["104833","294668","69b284"],"agreg-24":["0c5d73","f83e1b","5ca122"],"agreg-25":["9009bf","190299","5e578e"],"agreg-26":["997b7f","495adc","c38ac6"],"agreg-27":["b3fafc","a29c7b","2a7db9"],"agreg-28":["d628cf","44c393","be14c1"]},"extras":[]},
+    "veto": {"commun":"4d32ac","chapitres":{"veto-01":["50c7cc","0464dc","4bb60c"],"veto-02":["dab462","60658b","d7a988"],"veto-03":["9786ed","9d00ad","2d96a2"],"veto-04":["2f7eeb","825904","bbd016"],"veto-05":["865736","594a65","4383e9"],"veto-06":["66c6d9","e022eb","b7e6bd"],"veto-07":["b5316e","c97417","c4ba1a"],"veto-08":["681e9a","ebc669","16b6af"],"veto-09":["1bbb56","9ef570","e47bcb"],"veto-10":["b74147","942ec9","b8fc40"],"veto-11":["e80ab2","c621ab","282c0b"],"veto-12":["94479a","31576a","f50d9a"],"veto-13":["957976","6ce31f","a6af89"]},"extras":[]}
   }
   </script>
 
@@ -1618,31 +1629,31 @@
 
   <!-- Modules applicatifs -->
   <script defer src="js/data/defis.js?v=3bb2c75031"></script>
-  <script defer src="js/events.js?v=a378e9e310"></script>
-  <script defer src="js/badges.js?v=09b1df6485"></script>
-  <script defer src="js/storage.js?v=6fac0853d1"></script>
-  <script defer src="js/audioEffects.js?v=6a42222dc7"></script>
-  <script defer src="js/confetti.js?v=6e227f818d"></script>
-  <script defer src="js/seasonSnow.js?v=a142c5f9f1"></script>
-  <script defer src="js/mathRenderer.js?v=56311e7e74"></script>
-  <script defer src="js/geometryFigures.js?v=d069af3233"></script>
-  <script defer src="js/scratchRenderer.js?v=8224bc1173"></script>
-  <script defer src="js/adaptiveEngine.js?v=82ae5e953b"></script>
-  <script defer src="js/generatorsCore.js?v=a13d9840d2"></script>
-  <script defer src="js/dataLoader.js?v=55da5133c7"></script>
-  <script defer src="js/app.js?v=9b08e929a4"></script>
-  <script defer src="js/app/home.js?v=4617f12fe0"></script>
-  <script defer src="js/app/tools.js?v=f00cae12e1"></script>
-  <script defer src="js/app/training.js?v=cf0334da26"></script>
-  <script defer src="js/app/course.js?v=9087bf0e6f"></script>
-  <script defer src="js/app/sheets.js?v=b94f64eb35"></script>
-  <script defer src="js/app/defi.js?v=d2a632015d"></script>
-  <script defer src="js/app/stats.js?v=4b4f121d83"></script>
-  <script defer src="js/app/events.js?v=f8308b3e2d"></script>
-  <script defer src="js/pwaManager.js?v=563fe7be63"></script>
+  <script defer src="js/min/events.js?v=3da7b1ee17"></script>
+  <script defer src="js/min/badges.js?v=ad10539cff"></script>
+  <script defer src="js/min/storage.js?v=c9adbc42dc"></script>
+  <script defer src="js/min/audioEffects.js?v=8af39d915f"></script>
+  <script defer src="js/min/confetti.js?v=98472b0a68"></script>
+  <script defer src="js/min/seasonSnow.js?v=16b1af0b17"></script>
+  <script defer src="js/min/mathRenderer.js?v=fb726fd63e"></script>
+  <script defer src="js/min/geometryFigures.js?v=50eb2eb5f1"></script>
+  <script defer src="js/min/scratchRenderer.js?v=4ced8ad485"></script>
+  <script defer src="js/min/adaptiveEngine.js?v=d61f0fbc59"></script>
+  <script defer src="js/min/generatorsCore.js?v=133cdde95f"></script>
+  <script defer src="js/min/dataLoader.js?v=a2468f008d"></script>
+  <script defer src="js/min/app.js?v=e26688f7fa"></script>
+  <script defer src="js/min/app/home.js?v=a2a8046af2"></script>
+  <script defer src="js/min/app/tools.js?v=6f0988bf8a"></script>
+  <script defer src="js/min/app/training.js?v=92ad7c683d"></script>
+  <script defer src="js/min/app/course.js?v=07c35455e7"></script>
+  <script defer src="js/min/app/sheets.js?v=509c359d79"></script>
+  <script defer src="js/min/app/defi.js?v=8dd6de8bcc"></script>
+  <script defer src="js/min/app/stats.js?v=fb94ce514c"></script>
+  <script defer src="js/min/app/events.js?v=53d9e24752"></script>
+  <script defer src="js/min/pwaManager.js?v=1f36e273b2"></script>
 
   <!-- Statistiques d'audience anonymes et conformes RGPD (GoatCounter, sans cookie) : voir js/analytics.js
        (sources de trafic ?src=…). L'enregistrement du service worker est dans js/pwaManager.js. -->
-  <script defer src="js/analytics.js?v=e7d82b3bd0"></script>
+  <script defer src="js/min/analytics.js?v=a6a655259a"></script>
 </body>
 </html>

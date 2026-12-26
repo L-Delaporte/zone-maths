@@ -161,6 +161,8 @@ window.MathsPwa = {
   /** Surveille les nouvelles versions du service worker. La page ne se recharge jamais sans l'accord de l'élève. */
   watchUpdates(reg) {
     const container = navigator.serviceWorker;
+    // Toute première visite : le service worker prend la page en charge, il n'y a pas de version antérieure
+    let hadVersion = !!container.controller;
     if (reg.waiting && container.controller) this.offerUpdate(reg.waiting);
 
     const onStateChange = (e) => {
@@ -175,7 +177,8 @@ window.MathsPwa = {
 
     container.addEventListener('controllerchange', () => {
       if (this.reloadOnActivation) window.location.reload();
-      else if (container.controller) this.offerUpdate(container.controller);
+      else if (hadVersion && container.controller) this.offerUpdate(container.controller);
+      hadVersion = true;
     });
 
     // Une application restée ouverte ne repasse pas par une navigation : vérifier à son retour au premier plan

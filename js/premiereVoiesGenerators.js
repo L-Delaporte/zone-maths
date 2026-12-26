@@ -839,7 +839,7 @@ window.MathsPremiereVoiesGenerators = {
           [ind ? no : yes, 'Non, car $A$ et $B$ peuvent être réalisés en même temps.', `${ind ? 'Non' : 'Oui'}, car $P(A) + P(B) \\neq 1$.`],
           'Deux événements $A$ et $B$ sont indépendants lorsque $P(A \\cap B) = P(A) \\times P(B)$.',
           `Calcule le produit $${c2(a)} \\times ${c2(b)}$ et compare-le à $P(A \\cap B)$.`,
-          `$P(A) \\times P(B) = ${c2(a)} \\times ${c2(b)} = ${D(prod / 10000)}$ ${ind ? '$=$' : '$\\neq$'} $${D(inter / 10000)}$ : $A$ et $B$ ${ind ? 'sont' : 'ne sont pas'} indépendants.${ind ? ' Autrement dit, $P_A(B) = P(B)$ : savoir que $A$ est réalisé ne change pas la probabilité de $B$.' : ` On le voit aussi avec $P_A(B) = \\frac{${D(inter / 10000)}}{${c2(a)}} = ${D(this._r(inter / a / 100))}$, différent de $P(B) = ${c2(b)}$.`}`
+          `$P(A) \\times P(B) = ${c2(a)} \\times ${c2(b)} = ${D(prod / 10000)}$ ${ind ? '$=$' : '$\\neq$'} $${D(inter / 10000)}$ : $A$ et $B$ ${ind ? 'sont' : 'ne sont pas'} indépendants.${ind ? ' Autrement dit, $P_A(B) = P(B)$ : savoir que $A$ est réalisé ne change pas la probabilité de $B$.' : ` On le voit aussi avec $P_A(B) = \\frac{${D(inter / 10000)}}{${c2(a)}} ${Math.abs(inter / a / 100 - this._r(inter / a / 100)) < 1e-9 ? '=' : '\\approx'} ${D(this._r(inter / a / 100))}$, différent de $P(B) = ${c2(b)}$.`}`
         );
       }
       if (fam === 1) {
@@ -1277,7 +1277,7 @@ window.MathsPremiereVoiesGenerators = {
         [`$${I(this._r((Y - C.b) / -C.a)) === I(X) ? I(X * 2) : I(this._r((Y - C.b) / -C.a))}$`, `$${I(this._r(C.a * Y + C.b))}$`, `$${I(this._r(Y / C.a)) === I(X) ? I(X + x1) : I(this._r(Math.abs(Y / C.a)))}$`],
         'Détermine l\'expression de la fonction affine (coefficient directeur, puis ordonnée à l\'origine), puis résous l\'équation $f(x) =$ valeur imposée.',
         `Le coefficient directeur vaut $\\frac{${D(y2)} - ${this._1TC4_pr(y1)}}{${I(x2)} - ${I(x1)}}$.`,
-        `$a = \\frac{${D(y2)} - ${this._1TC4_pr(y1)}}{${I(x2)} - ${I(x1)}} = ${D(this._r(y2 - y1))} \\div ${I(x2 - x1)} = ${D(C.a)}$, puis $b = ${D(y1)} - ${this._1TC4_pr(C.a)} \\times ${I(x1)} = ${D(C.b)}$ : $f(x) = ${this._1TC4_aff(C.a, C.b)}$. Enfin $${this._1TC4_aff(C.a, C.b)} = ${D(Y)} \\iff ${D(C.a)}x = ${D(this._r(Y - C.b))} \\iff x = ${I(X)}$. Réponse : $${I(X)}$ ${txt[2]}.`
+        `$a = \\frac{${D(y2)} - ${this._1TC4_pr(y1)}}{${I(x2)} - ${I(x1)}} = ${D(this._r(y2 - y1))} \\div ${I(x2 - x1)} = ${D(C.a)}$, puis $b = ${D(y1)} - ${C.a < 0 ? `(${D(C.a)})` : D(C.a)} \\times ${I(x1)} = ${D(C.b)}$ : $f(x) = ${this._1TC4_aff(C.a, C.b)}$. Enfin $${this._1TC4_aff(C.a, C.b)} = ${D(Y)} \\iff ${D(C.a)}x = ${D(this._r(Y - C.b))} \\iff x = ${I(X)}$. Réponse : $${I(X)}$ ${txt[2]}.`
       );
     }
     // seuil avec premier terme u(1) et réponse en année
@@ -2075,7 +2075,7 @@ window.MathsPremiereVoiesGenerators = {
         const who = this.randChoice(['des adhérents d\'une association utilisent l\'application de réservation', 'des salariés d\'une PME viennent au travail à vélo', 'des foyers d\'une commune trient leurs biodéchets', 'des élèves d\'un lycée déjeunent à la cantine']);
         return this._xa([this.decText(p), this._PC], T, 1, 'Fraction et pourcentage',
           'Passer d\'une fraction à un pourcentage',
-          `Les $\\frac{${num}}{${den}}$ ${who}. Quel pourcentage cela représente-t-il ?`,
+          `${num === 1 ? '' : 'Les '}$\\frac{${num}}{${den}}$ ${who}. Quel pourcentage cela représente-t-il ?`,
           `$${P(p)}$`,
           [`$${P(this._r(num * 100 / (den * 10)) === p ? p + 10 : this._r(num * 10 / den))}$`, `$${P(den)}$`, `$${P(this._r(100 - p))}$`],
           'Un pourcentage est une fraction de dénominateur $100$ : on écrit la fraction sous forme décimale, puis on multiplie par $100$.',
@@ -2570,7 +2570,7 @@ window.MathsPremiereVoiesGenerators = {
       }
       if (fam === 1) {
         // compteur conditionnel
-        const L = Array.from({ length: this.randInt(7, 9) }, () => this.randInt(3, 30));
+        const L = Array.from({ length: this.randInt(7, 8) }, () => this.randInt(3, 30));
         const v = this.randInt(0, 2);
         const [cond, txt, f] = v === 0 ? (() => { const s = this.randInt(10, 20); return [`x >= ${s}`, `supérieurs ou égaux à $${s}$`, (x) => x >= s]; })()
           : v === 1 ? ['x % 2 == 0', 'pairs', (x) => x % 2 === 0]
@@ -2637,7 +2637,7 @@ window.MathsPremiereVoiesGenerators = {
           `$${n}$`,
           [`$${n - 1}$`, `$${n + 1}$`, `$${u0 + n * r}$`],
           'La boucle `while` se répète tant que la condition est vraie ; `n` compte le nombre de passages.',
-          `Après $n$ passages, \`u\` vaut $${u0} + ${r}n$ : cherche le premier entier $n$ pour lequel cette valeur atteint $${S}$.`,
+          `Écris les valeurs successives de \`u\` : $${u0}$, $${u0 + r}$, $${u0 + 2 * r}$, … et arrête-toi dès que \`u\` atteint ou dépasse $${S}$.`,
           `Après $${n - 1}$ passages, $u = ${u0 + (n - 1) * r} < ${S}$ ; après $${n}$ passages, $u = ${u0 + n * r} \\geqslant ${S}$. La boucle s'arrête : le programme affiche $${n}$.`
         );
       }
@@ -2645,7 +2645,7 @@ window.MathsPremiereVoiesGenerators = {
         // fonctions
         const v = this.randInt(0, 2);
         if (v === 0) {
-          const a = this.randNonZero(-3, 3); const b = this.randNonZero(-6, 6); const c = this.randNonZero(-9, 9); const x = this.randNonZero(-4, 4);
+          const a = this.randNonZero(-3, 3); const b = this.randChoice([-6, -5, -4, -3, -2, 2, 3, 4, 5, 6]); const c = this.randNonZero(-9, 9); const x = this.randNonZero(-4, 4);
           const r = a * x * x + b * x + c;
           const px = x < 0 ? `(${x})` : `${x}`;
           const pyE = `${a === 1 ? '' : a === -1 ? '-' : a + ' * '}x ** 2${b ? (b > 0 ? ' + ' : ' - ') + Math.abs(b) + ' * x' : ''}${c ? (c > 0 ? ' + ' : ' - ') + Math.abs(c) : ''}`;
@@ -2692,43 +2692,59 @@ window.MathsPremiereVoiesGenerators = {
       const L = Array.from({ length: 5 }, () => this.randInt(2, 20));
       const sum = L.reduce((x, y) => x + y, 0);
       if (v === 0) {
+        // somme, produit ou somme des carrés, avec d'autres noms : la bonne ligne change d'un tirage à l'autre
+        const cas = this.randInt(0, 2);
+        const [a, x] = this.randChoice(cas === 1 ? [['p', 'x'], ['r', 'n']] : [['s', 'x'], ['t', 'n']]);
+        const M = cas === 0 ? L : this.pickDistinct(cas === 1 ? [2, 3, 4, 5, 6] : [2, 3, 4, 5, 6, 7, 8, 9], 4);
+        const but = cas === 0 ? sum : M.reduce((y, z) => (cas === 1 ? y * z : y + z * z), cas === 1 ? 1 : 0);
+        const [quoi, ajout, autre, dit, sinon] = [
+          ['la somme des éléments', `+ ${x}`, '+ 1', `on ajoute l'élément \`${x}\` à la somme déjà calculée`, 'on compterait les éléments'],
+          ['le produit des éléments', `* ${x}`, `+ ${x}`, `on multiplie par l'élément \`${x}\` le produit déjà calculé`, 'on additionnerait les éléments'],
+          ['la somme des carrés des éléments', `+ ${x} ** 2`, `+ 2 * ${x}`, `on ajoute le carré de \`${x}\` à la somme déjà calculée`, 'on additionnerait les doubles des éléments']
+        ][cas];
         return this._xa('keep', T, 3, 'Compléter un accumulateur',
           'Compléter un programme utilisant un accumulateur',
-          `On veut afficher la somme des éléments de la liste \`L\`, c'est-à-dire $${sum}$. Par quelle instruction faut-il remplacer \`___\` ?${py([`L = ${LS(L)}`, 's = 0', 'for x in L:', '    ___', 'print(s)'])}`,
-          C('s = s + x'),
-          [C('s = x'), C('s = s + 1'), C('x = s + x')],
-          'Un accumulateur somme ajoute, à chaque passage, l\'élément parcouru à la valeur déjà accumulée.',
-          'La variable qui reçoit le résultat doit être `s`, à gauche du signe `=`.',
-          `À chaque passage, on ajoute l'élément \`x\` à la somme déjà calculée : \`s = s + x\`. Avec \`s = x\`, on garderait seulement le dernier élément ; avec \`s = s + 1\`, on compterait les éléments.`
+          `On veut afficher ${quoi} de la liste \`L\`, c'est-à-dire $${but}$. Par quelle instruction faut-il remplacer \`___\` ?${py([`L = ${LS(M)}`, `${a} = ${cas === 1 ? 1 : 0}`, `for ${x} in L:`, '    ___', `print(${a})`])}`,
+          C(`${a} = ${a} ${ajout}`),
+          [C(`${a} = ${ajout.slice(2)}`), C(`${a} = ${a} ${autre}`), C(`${x} = ${a} ${ajout}`)],
+          'À chaque passage, un accumulateur garde la valeur qu\'il a déjà et la complète avec l\'élément parcouru.',
+          `La variable qui reçoit le résultat doit être \`${a}\`, à gauche du signe \`=\`.`,
+          `À chaque passage, ${dit} : \`${a} = ${a} ${ajout}\`. Avec \`${a} = ${ajout.slice(2)}\`, il ne resterait que la valeur du dernier passage ; avec \`${a} = ${a} ${autre}\`, ${sinon}.`
         );
       }
       if (v === 1) {
+        // un élément est égal au seuil, un autre est plus petit, un autre plus grand : les quatre comparaisons donnent des affichages différents
+        const [op, bord, dit] = this.randChoice([['>', '>=', 'strictement supérieurs'], ['>=', '>', 'supérieurs ou égaux'], ['<', '<=', 'strictement inférieurs'], ['<=', '<', 'inférieurs ou égaux']]);
         const s = this.randInt(8, 15);
-        // la valeur seuil figure dans la liste (sinon `>=` donnerait le même affichage que `>`)
-        // et au moins un élément la dépasse (sinon un compteur jamais incrémenté afficherait aussi 0)
-        const iS = this.randInt(0, 4);
-        L[iS] = s;
-        if (!L.some((x) => x > s)) L[(iS + 1 + this.randInt(0, 3)) % 5] = s + this.randInt(1, 5);
-        const c = L.filter((x) => x > s).length;
+        do { L.forEach((_, i) => { L[i] = this.randInt(2, 20); }); L[this.randInt(0, 4)] = s; } while (!L.some((x) => x > s) || !L.some((x) => x < s));
+        const c = L.filter((x) => (op[0] === '>' ? x > s : x < s) || (op.length > 1 && x === s)).length;
         return this._xa('keep', T, 3, 'Compléter un compteur',
           'Compléter un programme utilisant un compteur',
-          `On veut compter les éléments de \`L\` strictement supérieurs à $${s}$ (le programme doit afficher $${c}$). Par quelle instruction faut-il remplacer \`___\` ?${py([`L = ${LS(L)}`, 'c = 0', 'for x in L:', '    ___', '        c = c + 1', 'print(c)'])}`,
-          C(`if x > ${s}:`),
-          [C(`if x >= ${s}:`), C(`if c > ${s}:`), C(`while x > ${s}:`)],
+          `On veut compter les éléments de \`L\` ${dit} à $${s}$ (le programme doit afficher $${c}$). Par quelle instruction faut-il remplacer \`___\` ?${py([`L = ${LS(L)}`, 'c = 0', 'for x in L:', '    ___', '        c = c + 1', 'print(c)'])}`,
+          C(`if x ${op} ${s}:`),
+          [C(`if x ${bord} ${s}:`), C(`if c ${op} ${s}:`), C(`while x ${op} ${s}:`)],
           'Le compteur ne doit augmenter que pour les éléments qui vérifient la condition : on utilise une instruction conditionnelle sur l\'élément parcouru.',
-          '« Strictement supérieur » s\'écrit avec `>` ; la condition porte sur l\'élément `x`, pas sur le compteur.',
-          `Il faut tester l'élément parcouru : \`if x > ${s}:\`. Avec \`>=\`, un élément égal à $${s}$ serait compté à tort ; \`while\` créerait une boucle infinie.`
+          `La condition porte sur l'élément \`x\`, pas sur le compteur. Un élément égal à $${s}$ doit-il être compté ?`,
+          `Il faut tester l'élément parcouru : \`if x ${op} ${s}:\`. Avec \`${bord}\`, un élément égal à $${s}$ ${op.length > 1 ? 'ne serait pas compté' : 'serait compté à tort'} ; \`while\` créerait une boucle infinie.`
         );
       }
-      const n = this.randInt(4, 7);
+      // carrés, multiples, impairs ou puissances de 2 : la bonne ligne change d'un tirage à l'autre
+      const n = this.randInt(4, 7), i = this.randChoice(['i', 'k']), m = this.randInt(3, 9);
+      const [quoi, f, val, faux, autre, debut] = this.randChoice([
+        [`des carrés des entiers de $0$ à $${n - 1}$`, `${i} ** 2`, (y) => y * y, `${i} * 2`, `L[${i}] ** 2`, [0, 2, 4]],
+        [`des $${n}$ premiers multiples de $${m}$, en partant de $0$`, `${m} * ${i}`, (y) => m * y, `${i} + ${m}`, `L[${i}] + ${m}`, [m, m + 1, m + 2]],
+        [`des $${n}$ premiers nombres impairs`, `2 * ${i} + 1`, (y) => 2 * y + 1, `2 * ${i}`, `${i} + 2`, [0, 2, 4]],
+        [`des puissances de $2$, de $2^0$ à $2^{${n - 1}}$`, `2 ** ${i}`, (y) => 2 ** y, `${i} ** 2`, `2 * ${i}`, [0, 1, 4]]
+      ]);
+      const V = Array.from({ length: n }, (_, y) => val(y));
       return this._xa('keep', T, 3, 'Compléter une construction de liste',
         'Compléter un programme qui construit une liste',
-        `On veut construire la liste des carrés des entiers de $0$ à $${n - 1}$. Par quelle instruction faut-il remplacer \`___\` ?${py(['L = []', `for i in range(${n}):`, '    ___', 'print(L)'])}`,
-        C('L.append(i ** 2)'),
-        [C('L.append(i * 2)'), C('L = i ** 2'), C('L.append(L[i] ** 2)')],
+        `On veut construire la liste ${quoi}, c'est-à-dire \`${LS(V)}\`. Par quelle instruction faut-il remplacer \`___\` ?${py(['L = []', `for ${i} in range(${n}):`, '    ___', 'print(L)'])}`,
+        C(`L.append(${f})`),
+        [C(`L.append(${faux})`), C(`L.append(${autre})`), C(`L = ${f}`)],
         'Pour ajouter une valeur à la fin d\'une liste, on utilise la méthode `append`.',
-        'Le carré de `i` s\'écrit `i ** 2` en Python.',
-        `\`L.append(i ** 2)\` ajoute le carré de \`i\` à chaque passage : on obtient ${Array.from({ length: n }, (_, i) => `$${i * i}$`).join(', ')}. \`i * 2\` donnerait le double, et \`L = i ** 2\` remplacerait la liste par un nombre.`
+        `Quand \`${i}\` vaut $2$, il faut ajouter $${val(2)}$ à la liste ; quand \`${i}\` vaut $3$, il faut ajouter $${val(3)}$.`,
+        `\`L.append(${f})\` ajoute une valeur à chaque passage : on obtient ${V.map((y) => `$${y}$`).join(', ')}. Avec \`${faux}\`, la liste commencerait par ${debut.map((y) => `$${y}$`).join(', ')}, et \`L = ${f}\` remplacerait la liste par un nombre.`
       );
     }
 
@@ -2742,7 +2758,7 @@ window.MathsPremiereVoiesGenerators = {
       const f = c / n;
       return this._xa([this.decText(f), VAL], T, 4, 'Fréquence d\'un succès simulé',
         'Calculer une fréquence à partir d\'une liste de résultats',
-        `La liste \`R\` contient les résultats de $${n}$ répétitions d'une épreuve de Bernoulli simulée ($1$ pour un succès, $0$ pour un échec). Quelle valeur affiche le programme Python suivant ?${py([`R = ${LS(L)}`, 'c = 0', 'for x in R:', '    if x == 1:', '        c = c + 1', 'print(c / len(R))'])}`,
+        `La liste \`R\`${n > 10 ? `, écrite sur ${n > 20 ? 'trois' : 'deux'} lignes,` : ''} contient les résultats de $${n}$ répétitions d'une épreuve de Bernoulli simulée ($1$ pour un succès, $0$ pour un échec). Quelle valeur affiche le programme Python suivant ?${py([`R = ${LS(L).replace(/((?:\d, ){9}\d,) /g, '$1\n     ')}`, 'c = 0', 'for x in R:', '    if x == 1:', '        c = c + 1', 'print(c / len(R))'])}`,
         `$${N(f)}$`,
         [`$${c}$`, `$${N((n - c) / n)}$`, `$${N(c / (n - c))}$`],
         'La fréquence de succès est le nombre de succès divisé par le nombre total de répétitions.',
@@ -2772,43 +2788,66 @@ window.MathsPremiereVoiesGenerators = {
     // corriger un programme
     const v = this.randInt(0, 2);
     if (v === 0) {
+      // dernier terme oublié, terme de trop ou premier terme oublié : la borne à corriger change d'un tirage à l'autre
       const n = this.randInt(5, 12);
       const r = n * (n + 1) / 2;
+      const de = (a, b) => `range(${a}, ${b})`;
+      const [mis, vu, faux, piste, dit] = this.randChoice([
+        [de(1, n), r - n, [R(de(1, n), de(0, n)), R('s = 0', 's = 1')], `Il manque $${n}$ au résultat affiché : quelle valeur de \`i\` n'a pas été ajoutée ?`, `s'arrête à $${n - 1}$ : il manque le terme $${n}$`],
+        [de(1, n + 2), r + n + 1, [R(de(1, n + 2), de(2, n + 2)), R('s = 0', 's = 1')], `Le résultat affiché dépasse de $${n + 1}$ le résultat attendu : quelle valeur de \`i\` est en trop ?`, `va jusqu'à $${n + 1}$ : ce terme est en trop`],
+        [de(2, n + 1), r - 1, [R(de(2, n + 1), de(2, n + 2)), R(de(2, n + 1), de(0, n))], 'Il manque $1$ au résultat affiché : quelle valeur de `i` n\'a pas été ajoutée ?', 'commence à $2$ : il manque le terme $1$']
+      ]);
       return this._xa('keep', T, 4, 'Corriger une boucle bornée',
         'Corriger un programme',
-        `Ce programme doit afficher la somme des entiers de $1$ à $${n}$, c'est-à-dire $${r}$, mais il affiche $${r - n}$. Quelle correction faut-il faire ?${py(['s = 0', `for i in range(1, ${n}):`, '    s = s + i', 'print(s)'])}`,
-        R(`range(1, ${n})`, `range(1, ${n + 1})`),
-        [R(`range(1, ${n})`, `range(0, ${n})`), R('s = 0', 's = 1'), R('s = s + i', 's = s + 1')],
-        'Dans `range(a, b)`, la borne de droite `b` est exclue.',
-        `L'écart entre le résultat attendu et le résultat affiché vaut $${n}$ : quelle valeur de \`i\` manque-t-il ?`,
-        `\`range(1, ${n})\` s'arrête à $${n - 1}$ : il manque le terme $${n}$. Il faut écrire \`range(1, ${n + 1})\`. Commencer à $0$ ne change rien, et \`s = 1\` donnerait $${r - n + 1}$.`
+        `Ce programme doit afficher la somme des entiers de $1$ à $${n}$, c'est-à-dire $${r}$, mais il affiche $${vu}$. Quelle correction faut-il faire ?${py(['s = 0', `for i in ${mis}:`, '    s = s + i', 'print(s)'])}`,
+        R(mis, de(1, n + 1)),
+        [...faux, R('s = s + i', 's = s + 1')],
+        'Dans `range(a, b)`, la première valeur est `a`, et la borne de droite `b` est exclue.',
+        piste,
+        `\`${mis}\` ${dit}. Il faut écrire \`${de(1, n + 1)}\`, qui donne les entiers de $1$ à $${n}$.`
       );
     }
     if (v === 1) {
-      const L = Array.from({ length: 4 }, () => this.randInt(3, 15));
-      const s = L.reduce((x, y) => x + y, 0);
+      // quatre départs faux : dans la boucle, à 0 pour un produit, à 1 pour une somme, à 0 pour le plus grand de nombres négatifs
+      const cas = this.randInt(0, 3), prod = cas === 1 || (cas === 0 && this.randInt(0, 1) === 1), a = cas === 3 ? 'm' : prod ? 'p' : 's';
+      const L = cas === 3 ? this.pickDistinct([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 4).map((y) => -y) : prod ? this.pickDistinct([2, 3, 4, 5, 6], 4) : Array.from({ length: 4 }, () => this.randInt(3, 15));
+      const but = cas === 3 ? Math.max(...L) : L.reduce((x, y) => (prod ? x * y : x + y));
+      const debut = `${a} = ${cas === 2 || (cas === 0 && prod) ? 1 : 0}`, calcul = `${a} = ${a} ${prod ? '*' : '+'} x`, dedans = `Placer \`${debut}\` dans la boucle`, dernier = R(calcul, `${a} = x`);
+      const [vu, bon, faux, piste, dit] = [
+        [L[3], `Placer \`${debut}\` avant la boucle`, [dernier, R(debut, `${a} = ${prod ? 0 : 1}`), `Placer \`print(${a})\` dans la boucle`], `Combien de fois la ligne \`${debut}\` est-elle exécutée ?`,
+          `\`${debut}\` étant dans la boucle, \`${a}\` repart de cette valeur à chaque passage : il ne reste que le dernier élément, $${L[3]}$. Il faut initialiser \`${a}\` une seule fois, avant la boucle.`],
+        [0, R(debut, 'p = 1'), [dedans, dernier, R(calcul, 'p = p + x')], 'Que vaut un produit quand un des facteurs est $0$ ?',
+          `Un produit qui part de $0$ reste égal à $0$. Il faut partir de $1$ : $1 \\times ${L.join(' \\times ')} = ${but}$.`],
+        [but + 1, R(debut, 's = 0'), [dedans, dernier, R(calcul, 's = s + 1')], 'Quel est l\'écart entre le nombre affiché et le nombre attendu ? D\'où vient-il ?',
+          `Avant la boucle, rien n'a encore été additionné : la somme doit partir de $0$. En partant de $1$, on obtient $1$ de trop : $1 + ${L.join(' + ')} = ${but + 1}$.`],
+        [0, R(debut, 'm = L[0]'), [dedans, R('if x > m:', 'if x < m:'), R(debut, 'm = 100')], 'Pour quelles valeurs de la liste la condition `x > m` est-elle vraie ?',
+          `Tous les éléments sont négatifs : aucun n'est plus grand que $0$, donc \`m\` ne change jamais. En partant du premier élément, \`L[0]\`, on obtient bien $${but}$.`]
+      ][cas];
       return this._xa('keep', T, 4, 'Corriger une initialisation',
         'Corriger un programme',
-        `Ce programme doit afficher la somme des éléments de \`L\`, c'est-à-dire $${s}$, mais il affiche $${L[3]}$. Quelle correction faut-il faire ?${py([`L = ${LS(L)}`, 'for x in L:', '    s = 0', '    s = s + x', 'print(s)'])}`,
-        'Placer `s = 0` avant la boucle',
-        [R('s = s + x', 's = x'), R('s = 0', 's = 1'), 'Placer `print(s)` dans la boucle'],
-        'Une initialisation doit être faite une seule fois, avant la boucle.',
-        'Que devient la valeur de `s` au début de chaque passage ?',
-        `\`s = 0\` étant dans la boucle, la somme est remise à zéro à chaque passage : il ne reste que le dernier élément, $${L[3]}$. Il faut initialiser \`s\` avant la boucle.`
+        `Ce programme doit afficher ${cas === 3 ? 'le plus grand' : prod ? 'le produit' : 'la somme'} des éléments de \`L\`, c'est-à-dire $${but}$, mais il affiche $${vu}$. Quelle correction faut-il faire ?${py([`L = ${LS(L)}`, ...(cas ? [debut, 'for x in L:'] : ['for x in L:', `    ${debut}`]), ...(cas === 3 ? ['    if x > m:', '        m = x'] : [`    ${calcul}`]), `print(${a})`])}`,
+        bon,
+        faux,
+        `Suis le programme sur les deux premiers éléments de \`L\` : que vaut \`${a}\` après chaque passage ?`,
+        piste,
+        dit
       );
     }
+    // premier rang tel que u(n) > S, ou tel que u(n) >= S : la bonne condition est tantôt large, tantôt stricte
     const u0 = this.randChoice([20, 40, 60]);
     const r = this.randChoice([5, 6, 8]);
     const S = u0 + r * this.randInt(4, 8);
-    const n = (S - u0) / r;
+    const n = (S - u0) / r, strict = this.randInt(0, 1) === 1;
+    const [mis, bon, inverse, but, vu, sens] = strict ? ['<', '<=', '>', n + 1, n, '>'] : ['<=', '<', '>=', n, n + 1, '\\geqslant'];
+    const tant = (op) => `while u ${op} ${S}:`, k = strict ? 1 : -1;
     return this._xa('keep', T, 4, 'Corriger une condition d\'arrêt',
       'Corriger un programme',
-      `Une suite est définie par $u(0) = ${u0}$ et $u(n + 1) = u(n) + ${r}$. Ce programme doit afficher le premier rang $n$ tel que $u(n) > ${S}$, c'est-à-dire $${n + 1}$, mais il affiche $${n}$. Quelle correction faut-il faire ?${py([`u = ${u0}`, 'n = 0', `while u < ${S}:`, `    u = u + ${r}`, '    n = n + 1', 'print(n)'])}`,
-      R(`while u < ${S}:`, `while u <= ${S}:`),
-      [R(`while u < ${S}:`, `while u > ${S}:`), R(`u = ${u0}`, `u = ${u0 + r}`), R(`u = u + ${r}`, `u = u + ${r + 1}`)],
-      'La boucle doit continuer tant que le seuil n\'est pas strictement dépassé : la condition du `while` est la négation de la condition d\'arrêt.',
-      `Calcule $u(${n})$ : la boucle s'arrête-t-elle trop tôt ?`,
-      `$u(${n}) = ${u0} + ${n} \\times ${r} = ${S}$, qui n'est pas strictement supérieur à $${S}$. Avec \`u < ${S}\`, la boucle s'arrête dès que $u = ${S}$. La négation de « $u > ${S}$ » est « $u \\leqslant ${S}$ » : il faut écrire \`while u <= ${S}:\`.`
+      `Une suite est définie par $u(0) = ${u0}$ et $u(n + 1) = u(n) + ${r}$. Ce programme doit afficher le premier rang $n$ tel que $u(n) ${sens} ${S}$, c'est-à-dire $${but}$, mais il affiche $${vu}$. Quelle correction faut-il faire ?${py([`u = ${u0}`, 'n = 0', tant(mis), `    u = u + ${r}`, '    n = n + 1', 'print(n)'])}`,
+      R(tant(mis), tant(bon)),
+      [R(tant(mis), tant(inverse)), R(`u = ${u0}`, `u = ${u0 + k * r}`), R(`u = u + ${r}`, `u = u + ${r + k}`)],
+      `La boucle doit continuer tant que « $u(n) ${sens} ${S}$ » est faux.`,
+      `Calcule les termes jusqu'à $u(${n})$ : la boucle s'arrête-t-elle trop tôt ou trop tard ?`,
+      `En ajoutant $${n}$ fois $${r}$ à $${u0}$, on obtient $u(${n}) = ${S}$. ${strict ? `Ce terme n'est pas strictement supérieur à $${S}$, mais avec \`u < ${S}\` la boucle s'arrête déjà : c'est trop tôt` : `Le but est donc atteint au rang $${n}$, mais avec \`u <= ${S}\` la boucle fait encore un tour`}. Elle doit continuer tant que « $u(n) ${sens} ${S}$ » est faux, c'est-à-dire tant que $u(n) ${strict ? '\\leqslant' : '<'} ${S}$ : on écrit \`${tant(bon)}\`.`
     );
   },
   // ---- 1T3 : Suites arithmétiques et géométriques ----
@@ -2862,7 +2901,7 @@ window.MathsPremiereVoiesGenerators = {
           [`$${N(u0 * q ** (k - 1))}$`, `$${N(u0 + k * q)}$`, `$${N(u0 * q * k)}$`],
           'Pour une suite géométrique de raison $q$ : $u_n = u_0 \\times q^n$.',
           `Ici $u_{${k}} = ${u0} \\times ${N(q)}^{${k}}$.`,
-          `$u_{${k}} = u_0 \\times q^{${k}} = ${u0} \\times ${N(q)}^{${k}} = ${u0} \\times ${N(q ** k)} = ${N(res)}$.`
+          `$u_{${k}} = u_0 \\times q^{${k}} = ${u0} \\times ${N(q)}^{${k}} = ${half ? `\\frac{${u0}}{2^{${k}}} = \\frac{${u0}}{${2 ** k}}` : `${u0} \\times ${N(q ** k)}`} = ${N(res)}$.`
         );
       }
       if (Math.random() < 0.5) {
@@ -3009,7 +3048,7 @@ window.MathsPremiereVoiesGenerators = {
             [`$${n - 1}$`, `$${n + 1}$`, `$${2025 + n}$`],
             'La suite est arithmétique : on écrit $u_n$ en fonction de $n$, puis on résout l\'inéquation $u_n > S$ dans les entiers naturels.',
             `$u_n = ${u0} + ${r}n$ ; résous $${u0} + ${r}n > ${S}$.`,
-            `$u_n = ${u0} + ${r}n$. $${u0} + ${r}n > ${S}$ équivaut à $${r}n > ${S - u0}$, soit $n > \\frac{${S - u0}}{${r}} \\approx ${N(Math.floor((S - u0) / r * 100) / 100)}$. Le plus petit entier qui convient est $n = ${n}$ : $u_{${n - 1}} = ${u0 + (n - 1) * r}$ et $u_{${n}} = ${u0 + n * r}$. Le seuil est dépassé en $${2025 + n}$.`
+            `$u_n = ${u0} + ${r}n$. $${u0} + ${r}n > ${S}$ équivaut à $${r}n > ${S - u0}$, soit $n > \\frac{${S - u0}}{${r}} ${(S - u0) * 100 % r ? '\\approx' : '='} ${N(Math.round((S - u0) / r * 100) / 100)}$. Le plus petit entier qui convient est $n = ${n}$ : $u_{${n - 1}} = ${u0 + (n - 1) * r}$ et $u_{${n}} = ${u0 + n * r}$. Le seuil est dépassé en $${2025 + n}$.`
           );
         }
         const u0 = this.randChoice([800, 1000, 1200, 1500]);
@@ -3023,7 +3062,7 @@ window.MathsPremiereVoiesGenerators = {
           [`$${n - 1}$`, `$${n + 1}$`, `$${u0 - n * r}$`],
           'La suite est arithmétique de raison négative : on écrit $u_n$ en fonction de $n$ et l\'on résout l\'inéquation dans les entiers naturels.',
           `$u_n = ${I(u0)} - ${r}n$ ; résous $${I(u0)} - ${r}n < ${I(S)}$.`,
-          `$${I(u0)} - ${r}n < ${I(S)}$ équivaut à $${r}n > ${u0 - S}$, soit $n > \\frac{${u0 - S}}{${r}} \\approx ${N(Math.floor((u0 - S) / r * 100) / 100)}$. Donc $n = ${n}$ : $u_{${n - 1}} = ${I(u0 - (n - 1) * r)}$ et $u_{${n}} = ${I(u0 - n * r)}$.`
+          `$${I(u0)} - ${r}n < ${I(S)}$ équivaut à $${r}n > ${u0 - S}$, soit $n > \\frac{${u0 - S}}{${r}} ${(u0 - S) * 100 % r ? '\\approx' : '='} ${N(Math.round((u0 - S) / r * 100) / 100)}$. Donc $n = ${n}$ : $u_{${n - 1}} = ${I(u0 - (n - 1) * r)}$ et $u_{${n}} = ${I(u0 - n * r)}$.`
         );
       }
       if (fam === 1) {

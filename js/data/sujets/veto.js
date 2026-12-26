@@ -31,7 +31,7 @@
     return svg(400, 225, 'Courbe de la fonction f : elle décroît sur tout l’ensemble des réels, suit la droite y égale moins x vers moins l’infini, passe par le point (0 ; 1) au-dessus de sa tangente de pente moins un demi, et tend vers 0 en plus l’infini.',
       fleche(20, 196, 392, 196) + fleche(200, 220, 200, 8) + mot(388, 214, 'x') + mot(212, 18, 'y') + mot(190, 210, '0') + mot(209, 157, '1') + mot(X(1), 212, '1') + trait(X(1), 193, X(1), 199)
       + ligne([[X(-5.2), Y(5.2)], [X(0), Y(0)]], VERT, ' stroke-dasharray="6 4"') + ligne([[X(-3), Y(2.5)], [X(2), Y(0)]], ROUGE, ' stroke-dasharray="3 3"') + ligne(courbe(f, -5.3, 5.4, X, Y), BLEU)
-      + mot(X(-4.75), Y(3.5), 'y = −x', VERT, 13, 'end') + mot(X(0.9), Y(1.2), 'courbe de f', BLEU, 13, 'start') + mot(X(-1.2), Y(0.45), 'T', ROUGE, 14));
+      + mot(X(-4.75), Y(3.5), 'y = −x', VERT, 13, 'end') + mot(X(0.9), Y(1.2), 'courbe de f', BLEU, 13, 'start') + mot(X(-3.25), Y(2.2), 'T', ROUGE, 14));
   };
 
   /** Modèle SIR intégré par la méthode de Runge-Kutta : proportions de sains et de malades. */
@@ -73,7 +73,7 @@
     for (let t = 0; t <= 100; t += 20) g += trait(X(t), 24, X(t), 200, GRIS, 0.4) + mot(X(t), 217, t);
     for (let y = 0; y <= 40; y += 10) g += trait(44, Y(y), 374, Y(y), GRIS, 0.4) + mot(38, Y(y) + 4, y, GRIS, 13, 'end');
     const C = [BLEU, ROUGE, VERT, VIOLET], D = ['', ' stroke-dasharray="7 3"', ' stroke-dasharray="2 3"', ' stroke-dasharray="9 3 2 3"'];
-    return svg(410, 240, 'Quatre lignes irrégulières partant de 20 copies à la génération 0. À la génération 100, l’une est à 40 copies, une autre à 0, et les deux dernières sont entre les deux.',
+    return svg(410, 240, 'Quatre lignes irrégulières partant de 20 copies à la génération 0. L’une atteint 40 copies un peu avant la génération 40 et y reste. Une autre tombe à 0 un peu après la génération 60 et y reste. À la génération 100, les deux dernières sont à 11 et à 29 copies.',
       g + fleche(44, 200, 392, 200) + fleche(44, 200, 44, 8) + mot(200, 235, 'génération') + trajectoires().map((L, j) => ligne(L.map((x, t) => [X(t), Y(x)]), C[j], D[j]).replace('stroke-width="2.2"', 'stroke-width="1.7"')).join(''));
   };
 
@@ -172,7 +172,7 @@
     titreTag: 'Agro-véto BCPST : sujet corrigé, calcul et raisonnement 1',
     description: 'Sujet de maths corrigé pour le concours agro-véto BCPST, 2 h sans calculatrice : intégrale et série, matrices, maximum de lois exponentielles.',
     intro: r`Un sujet au format de l'épreuve « Méthodes de calcul et raisonnement » : trois parties indépendantes, une par grand domaine du programme. Il fait travailler la justification des convergences, les développements limités et la rédaction en algèbre linéaire.`,
-    chapitres: ['veto-03', 'veto-04', 'veto-05', 'veto-08', 'veto-09', 'veto-12'],
+    chapitres: ['veto-03', 'veto-04', 'veto-05', 'veto-08', 'veto-09', 'veto-10', 'veto-12'],
     parties: [
       {
         titre: 'Partie I : une fonction, une intégrale, une série', points: 7, duree: '45 min', chapitres: ['veto-04', 'veto-05', 'veto-03'],
@@ -318,7 +318,7 @@ Pour une colonne $X$, $AX = \lambda X \iff JX = (\lambda - 1)X$. Les valeurs pro
 • pour $1$, une base est formée de $(1, -1, 0)$ et $(0, 1, -1)$ ;
 • pour $4$, une base est formée de $(1, 1, 1)$.
 
-**c)** Première façon : $A$ est symétrique à coefficients réels, donc diagonalisable d'après le théorème spectral. Seconde façon : la somme des dimensions des sous-espaces propres est $2 + 1 = 3$, l'ordre de $A$. On peut prendre
+**c)** Première façon : $A$ est symétrique à coefficients réels, donc diagonalisable d'après le théorème spectral. Seconde façon : la somme des dimensions des sous-espaces propres est $2 + 1 = 3$, l'ordre de $A$. On range en colonnes dans $P$ les vecteurs propres de b), et sur la diagonale de $D$ les valeurs propres, dans le même ordre :
 $$\begin{gathered} P = \begin{pmatrix} 1 & 1 & 0 \\ 1 & -1 & 1 \\ 1 & 0 & -1 \end{pmatrix} \\[6pt] D = \begin{pmatrix} 4 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}. \end{gathered}$$
 
 **8. a)** $A = I + J$ appartient à $E$. Si $M \in E$, alors $AM \in E$ d'après 6. b). Pour $M, N$ dans $E$ et $\lambda$ réel, $A(\lambda M + N) = \lambda AM + AN$ : $\varphi$ est linéaire. C'est donc un endomorphisme de $E$.
@@ -330,7 +330,7 @@ $$B = \begin{pmatrix} 1 & 0 \\ 1 & 4 \end{pmatrix}.$$
 
 $\varphi(3I - J) = 3I + 3J - 4J = 3I - J$ : c'est un vecteur propre associé à $1$. $\varphi(J) = 4J$ : $J$ est un vecteur propre associé à $4$. Ces deux matrices ne sont pas nulles.
 
-**c)** $0$ n'est pas valeur propre de $\varphi$, donc $\varphi$ est injectif. Comme $E$ est de dimension finie, $\varphi$ est bijectif. La matrice $I$ appartient à $E$ : il existe une unique $M \in E$ telle que $AM = I$. Donc $A$ est inversible et $A^{-1} = M \in E$.
+**c)** $0$ n'est pas valeur propre de $\varphi$, donc $\varphi$ est injectif. Comme $E$ est de dimension finie, $\varphi$ est bijectif. La matrice $I$ appartient à $E$ : il existe une unique $M \in E$ telle que $AM = I$. D'après 6. b), on a aussi $MA = AM = I$. Donc $A$ est inversible et $A^{-1} = M \in E$.
 
 On cherche $M = aI + bJ$ : $\varphi(M) = aI + (a + 4b)J = I$ équivaut à $a = 1$ et $b = -\dfrac14$. Ainsi
 $$\begin{aligned} A^{-1} &= I - \frac14J \\[6pt] &= \frac14\begin{pmatrix} 3 & -1 & -1 \\ -1 & 3 & -1 \\ -1 & -1 & 3 \end{pmatrix}. \end{aligned}$$
@@ -399,7 +399,7 @@ $$\begin{gathered} f_n(x) = ne^{-x}(1 - e^{-x})^{n-1} \ \text{ si } x \ge 0, \\[
 $$\begin{aligned} \int_0^A xf_n(x)\,dx &= \Bigl[x\bigl(F_n(x) - 1\bigr)\Bigr]_0^A \\[2pt] &\quad - \int_0^A \bigl(F_n(x) - 1\bigr)\,dx. \end{aligned}$$
 C'est l'égalité demandée.
 
-**b)** La fonction $x \mapsto 1 - e^{-x}$ est de classe $\mathcal{C}^1$ sur $[0 ; A]$. On a $du = e^{-x}\,dx = (1 - u)\,dx$, et $u$ va de $0$ à $1 - e^{-A} < 1$. Donc
+**b)** La fonction $x \mapsto 1 - e^{-x}$ est de classe $\mathcal{C}^1$ sur $[0 ; A]$. On a $F_n(x) = u^n$ et $du = e^{-x}\,dx = (1 - u)\,dx$. La variable $u$ va de $0$ à $1 - e^{-A} < 1$. Donc
 $$\begin{aligned} &\int_0^A \bigl(1 - F_n(x)\bigr)\,dx \\ &\quad = \int_0^{1 - e^{-A}} \frac{1 - u^n}{1 - u}\,du. \end{aligned}$$
 Pour $u \neq 1$, $\dfrac{1 - u^n}{1 - u} = \displaystyle\sum_{k=0}^{n-1}u^k$. On intègre cette somme finie :
 $$\begin{aligned} \int_0^{1 - e^{-A}} \sum_{k=0}^{n-1}u^k\,du &= \sum_{k=0}^{n-1}\frac{(1 - e^{-A})^{k+1}}{k+1} \\[6pt] &= \sum_{k=1}^{n}\frac{(1 - e^{-A})^k}{k}. \end{aligned}$$
@@ -456,7 +456,7 @@ On a démontré que $(Y_n)$ **converge en loi** vers $Y$.
     titreTag: 'Agro-véto BCPST : sujet corrigé, calcul et raisonnement 2',
     description: 'Sujet corrigé de maths, concours agro-véto BCPST, 2 h sans calculatrice : équation différentielle, matrice à paramètre et lois géométriques.',
     intro: r`Un second sujet au format de l'épreuve « Méthodes de calcul et raisonnement », avec trois parties indépendantes. Il fait travailler les équations différentielles, la diagonalisation selon un paramètre et les couples de variables discrètes.`,
-    chapitres: ['veto-04', 'veto-05', 'veto-06', 'veto-09', 'veto-11', 'veto-12'],
+    chapitres: ['veto-03', 'veto-04', 'veto-05', 'veto-06', 'veto-08', 'veto-09', 'veto-11', 'veto-12'],
     parties: [
       {
         titre: 'Partie I : une équation différentielle et une loi à densité', points: 7.5, duree: '45 min', chapitres: ['veto-06', 'veto-04', 'veto-05', 'veto-12'],
@@ -517,13 +517,13 @@ $$\begin{aligned} f(x) &= \left(x - \frac{x^3}{3}\right)(1 - x^2) + o(x^3) \\[6p
 **3. a)** $f$ est dérivable sur $\mathbb{R}$ comme quotient de fonctions dérivables, et
 $$\begin{aligned} f'(x) &= \frac{\frac{1}{1 + x^2}(1 + x^2) - 2x\arctan(x)}{(1 + x^2)^2} \\[6pt] &= \frac{1 - 2x\arctan(x)}{(1 + x^2)^2}. \end{aligned}$$
 
-**b)** Soit $h(x) = 2x\arctan(x)$ sur $[0 ; +\infty[$. Elle est dérivable et $h'(x) = 2\arctan(x) + \dfrac{2x}{1 + x^2} > 0$ pour $x > 0$. Donc $h$ est continue et strictement croissante sur $[0 ; +\infty[$, avec $h(0) = 0$ et $h(x) \to +\infty$. D'après le théorème de la bijection, $h(x) = 1$ a une unique solution $\alpha$.
+**b)** Soit $h(x) = 2x\arctan(x)$ sur $[0 ; +\infty[$. Elle est dérivable et $h'(x) = 2\arctan(x) + \dfrac{2x}{1 + x^2} > 0$ pour $x > 0$. Donc $h$ est continue et strictement croissante sur $[0 ; +\infty[$, avec $h(0) = 0$. De plus $h(x) \to +\infty$ quand $x \to +\infty$, car $\arctan(x) \to \dfrac{\pi}{2} > 0$. D'après le théorème de la bijection, $h(x) = 1$ a une unique solution $\alpha$.
 
 On situe $\alpha$ avec deux valeurs connues :
 $$\begin{gathered} h\left(\frac{1}{\sqrt3}\right) = \frac{2}{\sqrt3} \times \frac{\pi}{6} = \frac{\pi}{3\sqrt3} < 1 \\[6pt] h(1) = 2 \times \frac{\pi}{4} = \frac{\pi}{2} > 1. \end{gathered}$$
 En effet $3\sqrt3 > 3 \times 1{,}7 = 5{,}1 > \pi$. Comme $h$ est strictement croissante, $\dfrac{1}{\sqrt3} < \alpha < 1$.
 
-**c)** $f'(x)$ a le signe de $1 - h(x)$ : positif sur $[0 ; \alpha[$, nul en $\alpha$, négatif ensuite.
+**c)** $f'(x)$ a le signe de $1 - h(x)$ : positif sur $[0 ; \alpha[$, nul en $\alpha$, négatif ensuite. D'après 2. d), $f(x) \to 0$ quand $x \to +\infty$.
 
 | $x$ | $0$ | | $\alpha$ | | $+\infty$ |
 | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -549,7 +549,7 @@ $$\begin{aligned} xg(x) &\sim x \times \frac{8}{\pi^2} \times \frac{\pi}{2x^2} \
 Ces fonctions sont positives, et $\int_1^{+\infty}\dfrac{dx}{x}$ diverge. Par équivalence, l'intégrale diverge : $X$ **n'admet pas** d'espérance.`,
         bareme: [
           'Question 1 : 1,5 point, soit 0,5 par sous-question',
-          'Question 2 : 2 points, dont 1 pour b)',
+          'Question 2 : 2 points, dont 1 pour b), 0,5 pour c) et 0,5 pour a) et d) réunis',
           'Question 3 : 2 points, dont 1 pour b)',
           'Question 4 : 2 points, soit 0,5 par sous-question'
         ],
@@ -708,7 +708,7 @@ Sachant $(X + Y = n)$, $X$ suit la loi **uniforme** sur $\{1, \dots, n - 1\}$. C
         ],
         conseils: r`• Ne confondez pas **incompatibles** (on additionne) et **indépendants** (on multiplie). La question 11. a) utilise les deux.
 
-• Pour trouver la loi d'un minimum, passez par $P(I > k)$, jamais directement par $P(I = k)$.
+• Pour trouver la loi d'un minimum, passez par $P(I > k)$ : c'est bien plus simple que de calculer directement $P(I = k)$.
 
 • Une loi se donne avec l'ensemble des valeurs prises, puis leurs probabilités.`
       }
@@ -736,7 +736,7 @@ Sachant $(X + Y = n)$, $X$ suit la loi **uniforme** sur $\{1, \dots, n - 1\}$. C
 $$\begin{cases} s'(t) = -\beta\,s(t)\,i(t) \\ i'(t) = \beta\,s(t)\,i(t) - \gamma\,i(t) \\ r'(t) = \gamma\,i(t) \end{cases}$$
 On admet que, pour des conditions initiales $s(0) = s_0 > 0$, $i(0) = i_0 > 0$ et $r(0) = r_0 \ge 0$ de somme $1$, ce système a une unique solution sur $[0 ; +\infty[$, et que $s$ et $i$ y sont strictement positives.
 
-On pose $R_0 = \dfrac{\beta}{\gamma}$.
+On pose $R_0 = \dfrac{\beta}{\gamma}$, à ne pas confondre avec $r_0 = r(0)$.
 
 **1. a)** Vérifier que $s + i + r$ est constante. Pourquoi est-ce conforme à la situation ?
 
@@ -746,7 +746,7 @@ On pose $R_0 = \dfrac{\beta}{\gamma}$.
 
 **b)** Vérifier que $i'(t) = \gamma\,i(t)\bigl(R_0s(t) - 1\bigr)$. En déduire que, si $R_0s_0 \le 1$, le nombre de malades ne fait que diminuer.
 
-**c)** On vaccine une proportion $v$ du troupeau avant l'arrivée du premier malade. On a alors $s_0 \approx 1 - v$. On suppose le vaccin totalement efficace. Quelle proportion minimale faut-il vacciner pour éviter une épidémie ? Application : $R_0 = 4$.
+**c)** Avant l'arrivée du premier malade, on vaccine une proportion $v$ du troupeau. Le vaccin est totalement efficace : les animaux vaccinés sont immunisés, et on les compte avec les rétablis. On a alors $s_0 \approx 1 - v$. Quelle proportion minimale faut-il vacciner pour éviter une épidémie, c'est-à-dire pour que le nombre de malades n'augmente jamais ? Application : $R_0 = 4$.
 
 **3.** On considère la fonction de deux variables $V(x, y) = x + y - \dfrac{1}{R_0}\ln(x)$, pour $x > 0$ et $y \in \mathbb{R}$.
 
@@ -768,11 +768,11 @@ $$i_{\max} = 1 - \frac{1 + \ln(R_0)}{R_0}.$$
 **5.** On veut calculer des valeurs approchées de $s$ et de $i$. On rappelle que la méthode d'Euler de pas $h$ remplace $s(t + h)$ par $s(t) + hs'(t)$, et de même pour $i$.
 
 **a)** Compléter la fonction suivante. Elle renvoie les listes des valeurs approchées de $s$ et de $i$ aux instants $0, h, 2h, \dots, nh$. On suppose $r_0 = 0$.
-` + aCompleter(P_EULER) + r`**b)** Pourquoi calcule-t-on ds et di avant de modifier s et i ?
+` + aCompleter(P_EULER) + r`**b)** Pourquoi calcule-t-on « ds » et « di » avant de modifier « s » et « i » ?
 
-**c)** Écrire une fonction « pic(I, h) » qui prend en argument la liste I et le pas h, et qui renvoie l'instant et la valeur du plus grand élément de I. On n'utilisera pas la fonction « max ».
+**c)** Écrire une fonction « pic(I, h) » qui prend en argument la liste $I$ des valeurs approchées de $i$ et le pas $h$, et qui renvoie l'instant et la valeur du plus grand élément de $I$. On n'utilisera pas la fonction « max ».
 
-**d)** La figure ci-dessous est obtenue pour $\beta = 0{,}5$ et $\gamma = 0{,}25$, avec $i_0 = 0{,}001$. Lire la date et la hauteur du pic. Le résultat est-il compatible avec la question 4 ?
+**d)** La figure ci-dessous est obtenue pour $\beta = 0{,}5$ et $\gamma = 0{,}25$, avec $i_0 = 0{,}001$ et un pas $h$ très petit. Lire la date et la hauteur du pic. Le résultat est-il compatible avec la question 4 ?
 ` + figureEpidemie(),
         corrige: r`**1. a)** On additionne les trois équations : $(s + i + r)' = 0$ sur l'intervalle $[0 ; +\infty[$. Donc $s + i + r$ est constante, égale à $s_0 + i_0 + r_0 = 1$. C'est conforme : chaque animal est dans une catégorie et une seule, et il n'y a dans le modèle ni naissance, ni mort, ni arrivée, ni départ.
 
@@ -813,7 +813,7 @@ Pour $R_0 = 1{,}1$, on prend $h = 0{,}1$ : $i_{\max} \approx \dfrac{0{,}01}{2} =
 Baisser $R_0$ de $2$ à $1{,}1$ ne supprime pas l'épidémie, mais divise le pic par trente environ. La charge de soins un jour donné devient supportable : c'est utile même si $R_0$ reste supérieur à $1$.
 
 **5. a)** On traduit les équations du modèle, puis la formule d'Euler :
-` + complet(P_EULER) + r`**b)** Les deux dérivées doivent être calculées avec les valeurs de $s$ et de $i$ **au même instant**. Si l'on modifiait s d'abord, di utiliserait la nouvelle valeur de s avec l'ancienne valeur de i.
+` + complet(P_EULER) + r`**b)** Les deux dérivées doivent être calculées avec les valeurs de $s$ et de $i$ **au même instant**. Si l'on modifiait « s » d'abord, « di » utiliserait la nouvelle valeur de « s » avec l'ancienne valeur de « i ».
 
 **c)** On garde le rang du plus grand élément rencontré. L'élément de rang $k$ correspond à l'instant $kh$ :
 ` + py(P_PIC) + r`**d)** On lit un pic vers le jour $27$, à une hauteur d'environ $0{,}15$. Ici $R_0 = \dfrac{0{,}5}{0{,}25} = 2$ : la question 4. c) prévoyait $0{,}155$ environ. Le résultat est compatible, aux erreurs de lecture près. On vérifie aussi que la courbe des sains passe par $s = \dfrac{1}{R_0} = 0{,}5$ à la date du pic, comme prévu en 3. c).`,
@@ -906,9 +906,9 @@ $P(D > 3)$ est la probabilité de trois échecs : $0{,}4^3 = 0{,}064$.
 **10. a)** On compare un nombre tiré au hasard dans $[0 ; 1[$ à la probabilité de changer d'état. S'il n'y a pas de changement, on renvoie l'état de départ :
 ` + complet(P_SUIVANT) + r`**b)** La fonction simule l'histoire d'un animal, sain au départ, pendant $n$ semaines. La variable c compte les semaines où il est malade. La fonction renvoie donc la **proportion des $n$ semaines** passées dans l'état $M$.
 
-Pour $n$ grand, on attend une valeur proche de $0{,}1$. En effet, l'espérance du résultat est
+Pour $n$ grand, on attend une valeur proche de $0{,}1$. En effet, soit $X_k$ la variable qui vaut $1$ si l'animal est malade la semaine $k$, et $0$ sinon : $E(X_k) = m_k$. La fonction renvoie $\dfrac1n(X_1 + \dots + X_n)$. Par linéarité, l'espérance de ce résultat est
 $$\begin{aligned} \frac1n\sum_{k=1}^{n}m_k &= 0{,}1 + \frac{0{,}5}{n}\sum_{k=1}^{n}0{,}6^k \\ &\quad - \frac{0{,}6}{n}\sum_{k=1}^{n}0{,}5^k. \end{aligned}$$
-Les deux sommes géométriques sont bornées, donc cette espérance tend vers $0{,}1$.`,
+Les deux sommes géométriques sont bornées, donc cette espérance tend vers $0{,}1$. On admet que, pour $n$ grand, le résultat s'écarte peu de son espérance. Les $X_k$ ne sont pas indépendantes : la loi faible des grands nombres ne suffit pas pour le démontrer.`,
         bareme: [
           'Question 6 : 1,5 point, dont 1 pour a), système complet cité',
           'Question 7 : 2,5 points, dont 0,5 pour a), 1 pour b), 0,5 pour c) et 0,5 pour d)',
@@ -920,11 +920,11 @@ Les deux sommes géométriques sont bornées, donc cette espérance tend vers $0
 
 • Expliquer un programme, c'est dire ce qu'il **simule** et ce qu'il **renvoie**, pas le relire ligne par ligne.
 
-• L'appel « random() < 0.6 » donne vrai ou faux. Il ne renvoie pas la probabilité $0{,}6$.`
+• La comparaison « random() < 0.6 » donne vrai ou faux : vrai avec la probabilité $0{,}6$. Elle ne renvoie pas ce nombre.`
       },
       {
         titre: 'Partie C : dépister la maladie', points: 5.5, duree: '45 min', chapitres: ['veto-11', 'veto-12'],
-        enonce: r`La maladie est installée : dans tout l'élevage, chaque animal est malade avec la probabilité $0{,}1$. On suppose que les états des animaux sont indépendants.
+        enonce: r`La maladie est installée : dans tout l'élevage, chaque animal est malade avec la probabilité $0{,}1$. On suppose que les états des animaux sont indépendants. Dans cette partie, un animal est dit sain s'il n'est pas malade.
 
 **11.** On dispose d'un test rapide. Il est positif avec la probabilité $0{,}9$ si l'animal est malade, et avec la probabilité $0{,}05$ si l'animal ne l'est pas.
 
@@ -932,7 +932,7 @@ Les deux sommes géométriques sont bornées, donc cette espérance tend vers $0
 
 **b)** On refait le test sur les animaux positifs. On suppose que, pour un animal dont l'état est connu, les résultats des deux tests sont indépendants. Démontrer que la probabilité d'être malade sachant que les deux tests sont positifs est $\dfrac{36}{37}$.
 
-**12.** Une analyse de laboratoire, plus chère, donne toujours le bon résultat, même sur un mélange : il est positif dès que l'un des animaux est malade. Pour faire moins d'analyses, on forme des groupes de $k$ animaux, avec $k \ge 2$, et on analyse le **mélange** de leurs prélèvements. Si le mélange est négatif, les $k$ animaux sont sains et l'on s'arrête. S'il est positif, on refait une analyse pour chacun des $k$ animaux. On note $Z$ le nombre d'analyses faites pour un groupe.
+**12.** Une analyse de laboratoire, plus chère, donne toujours le bon résultat. On peut aussi analyser un mélange de prélèvements : le résultat est positif dès que l'un des animaux est malade, et négatif sinon. Pour faire moins d'analyses, on forme des groupes de $k$ animaux, avec $k \ge 2$, et on analyse le **mélange** de leurs prélèvements. Si le mélange est négatif, les $k$ animaux sont sains et l'on s'arrête. S'il est positif, on refait une analyse pour chacun des $k$ animaux. On note $Z$ le nombre d'analyses faites pour un groupe.
 
 **a)** Donner la loi de $Z$. En déduire que le nombre moyen d'analyses **par animal** est
 $$\tau(k) = 1 + \frac1k - 0{,}9^k.$$
@@ -942,7 +942,7 @@ $$\tau(k) = 1 + \frac1k - 0{,}9^k.$$
 **c)** On examine $400$ animaux en $100$ groupes de $4$. On note $N$ le nombre total d'analyses. On donne $E(N) \approx 238$ et $\sigma(N) \approx 19$. En justifiant l'approximation utilisée, estimer $P(N > 270)$. On donne $\Phi(1{,}7) \approx 0{,}955$, où $\Phi$ est la fonction de répartition de la loi normale centrée réduite.
 
 **13.** Compléter la fonction suivante. Elle simule l'examen de g groupes de k animaux, chacun étant malade avec la probabilité p, et renvoie le nombre total d'analyses.
-` + aCompleter(P_TESTS) + r`**14.** Dans un élevage voisin, on examine $400$ animaux pris au hasard : $52$ sont malades. On veut savoir si la proportion $p$ de malades y est aussi de $0{,}1$. On teste $H_0 : p = 0{,}1$ contre $H_1 : p \neq 0{,}1$.
+` + aCompleter(P_TESTS) + r`**14.** Dans un élevage voisin, on examine $400$ animaux pris au hasard : $52$ sont malades. On veut savoir si la proportion $p$ de malades y est aussi de $0{,}1$. On suppose d'abord que les états de ces animaux sont indépendants, chacun étant malade avec la probabilité $p$. On teste $H_0 : p = 0{,}1$ contre $H_1 : p \neq 0{,}1$.
 
 **a)** On note $F$ la proportion de malades dans un échantillon de $400$ animaux. Sous $H_0$, donner l'espérance et l'écart-type de $F$, puis une loi normale approchant celle de $F$.
 
@@ -978,7 +978,7 @@ On calcule $E(Z) = 0{,}9^k + (k + 1)(1 - 0{,}9^k) = k + 1 - k \times 0{,}9^k$. E
 
 Il faut choisir $k = 4$. On fait en moyenne $0{,}594$ analyse par animal : une économie d'environ $41\,\%$.
 
-**c)** $N$ est la somme de $100$ variables indépendantes, de même loi que $Z$, qui a une variance non nulle. D'après le théorème central limite, $\dfrac{N - E(N)}{\sigma(N)}$ suit à peu près la loi normale centrée réduite. Donc
+**c)** $N$ est la somme de $100$ variables de même loi que $Z$, qui a une variance non nulle. Elles sont indépendantes, car deux groupes n'ont aucun animal en commun. D'après le théorème central limite, $\dfrac{N - E(N)}{\sigma(N)}$ suit à peu près la loi normale centrée réduite. Donc
 $$\begin{aligned} P(N > 270) &\approx 1 - \Phi\left(\frac{270 - 238}{19}\right) \\[6pt] &\approx 1 - \Phi(1{,}7) \\[6pt] &\approx 0{,}045. \end{aligned}$$
 Il y a moins de $5\,\%$ de risque de dépasser $270$ analyses.
 
@@ -987,18 +987,22 @@ $E(N) = 400\,\tau(4) \approx 238$. De plus $Z = 1 + 4B$, où $B$ suit la loi de 
 :::
 
 **13.** On compte les malades du groupe. Il faut une analyse si le groupe est sain, et $k + 1$ sinon :
-` + complet(P_TESTS) + r`**14. a)** Sous $H_0$, $400F$ suit la loi binomiale de paramètres $400$ et $0{,}1$. Donc $E(F) = 0{,}1$ et
+` + complet(P_TESTS) + r`**14. a)** Sous $H_0$, $400F$ compte les malades parmi $400$ animaux, chacun étant malade avec la probabilité $0{,}1$, indépendamment des autres. Cette variable suit donc la loi binomiale de paramètres $400$ et $0{,}1$. On en déduit $E(F) = 0{,}1$ et
 $$\sigma(F) = \sqrt{\frac{0{,}1 \times 0{,}9}{400}} = \frac{0{,}3}{20} = 0{,}015.$$
-D'après le théorème de Moivre-Laplace, la loi de $F$ est proche de $\mathcal{N}(0{,}1 ; 0{,}015^2)$ : l'échantillon est grand, avec $400 \times 0{,}1 = 40$ et $400 \times 0{,}9 = 360$.
+D'après le théorème de Moivre-Laplace, la loi de $F$ est proche de la loi normale $\mathcal{N}(0{,}1 ; 0{,}015^2)$, d'espérance $0{,}1$ et d'écart-type $0{,}015$ : l'échantillon est grand, avec $400 \times 0{,}1 = 40$ et $400 \times 0{,}9 = 360$.
 
-**b)** La proportion observée est $\dfrac{52}{400} = 0{,}13$. La statistique de test vaut
+**b)** D'après a), sous $H_0$, la variable $T = \dfrac{F - 0{,}1}{0{,}015}$ suit à peu près la loi normale centrée réduite. La proportion observée est $\dfrac{52}{400} = 0{,}13$, donc $T$ prend la valeur
 $$t = \frac{0{,}13 - 0{,}1}{0{,}015} = 2.$$
 • $2 > 1{,}96$ : au seuil de $5\,\%$, on **rejette** $H_0$. La proportion de malades semble différente de $0{,}1$.
 • $2 < 2{,}58$ : au seuil de $1\,\%$, on **ne rejette pas** $H_0$. Cela ne prouve pas que $p = 0{,}1$.
 
 **c)** Non : un animal malade contamine ses voisins, donc les malades sont groupés. Connaître l'état d'un animal renseigne sur celui de ses voisins.
 
-La proportion observée varie alors plus d'un échantillon à l'autre que ne le dit la loi binomiale. L'écart-type réel est plus grand que $0{,}015$, et $t$ est surestimé. Comme $t$ dépasse à peine $1{,}96$, on ne peut pas conclure avec assurance à une différence entre les deux élevages.`,
+La proportion observée varie alors plus d'un échantillon à l'autre que ne le dit la loi binomiale. L'écart-type réel est plus grand que $0{,}015$, et $t$ est surestimé. Comme $t$ dépasse à peine $1{,}96$, on ne peut pas conclure avec assurance à une différence entre les deux élevages.
+
+:::remarque Une décision fragile
+Même avec des animaux indépendants, la décision à $5\,\%$ tient à peu de chose. Sous $H_0$, la loi normale donne $P(|T| \ge 2) \approx 0{,}046$. Un calcul exact avec la loi binomiale, fait par ordinateur, donne $0{,}055$ : c'est plus que $0{,}05$.
+:::`,
         bareme: [
           'Question 11 : 1,5 point, dont 1 pour a) avec le commentaire',
           'Question 12 : 2 points, dont 1 pour a), 0,5 pour b) et 0,5 pour c)',
@@ -1023,7 +1027,7 @@ La proportion observée varie alors plus d'un échantillon à l'autre que ne le 
     titreTag: 'Agro-véto BCPST : sujet corrigé de modélisation, génétique',
     description: 'Sujet corrigé de modélisation et informatique, agro-véto BCPST, 3 h : sélection, mutation, dérive génétique, régression, Python et SQL.',
     intro: r`Un problème de génétique des populations au format de l'épreuve « Modélisation mathématique et informatique ». Suites, probabilités, matrices, estimation et régression y expliquent pourquoi un allèle se répand, se maintient ou disparaît.`,
-    chapitres: ['veto-03', 'veto-08', 'veto-09', 'veto-11', 'veto-12', 'veto-13', 'veto-07'],
+    chapitres: ['veto-03', 'veto-04', 'veto-07', 'veto-08', 'veto-09', 'veto-10', 'veto-11', 'veto-12', 'veto-13'],
     parties: [
       {
         titre: 'Partie A : pourquoi une maladie récessive ne disparaît pas', points: 6.5, duree: '55 min', chapitres: ['veto-03', 'veto-11', 'veto-04'],
@@ -1031,7 +1035,7 @@ La proportion observée varie alors plus d'un échantillon à l'autre que ne le 
 
 *On peut admettre le résultat d'une question pour traiter la suite, à condition de l'indiquer. Quelques commandes sont rappelées à la fin du sujet. Les importations nécessaires sont supposées faites.*
 
-Dans une très grande population, un gène a deux allèles, $A$ et $a$. Chaque individu en porte deux, reçus au hasard et indépendamment de ses deux parents. L'allèle $a$ est récessif et responsable d'une maladie : les individus $aa$ sont atteints et meurent avant de se reproduire. Les individus $AA$ et $Aa$ se reproduisent normalement.
+Dans une très grande population, un gène a deux allèles, $A$ et $a$. Chaque individu en porte deux : il en reçoit un de chaque parent. On suppose que les couples se forment au hasard, si bien que ces deux allèles sont indépendants. L'allèle $a$ est récessif et responsable d'une maladie : les individus $aa$ sont atteints et meurent avant de se reproduire. Les individus $AA$ et $Aa$ se reproduisent normalement.
 
 On note $q_n$ la fréquence de l'allèle $a$ parmi les gamètes qui donnent la génération $n$. On suppose $0 < q_0 < 1$.
 
@@ -1057,7 +1061,7 @@ $$q_{n+1} - \sqrt\mu = \frac{1 - \sqrt\mu}{1 + q_n}\bigl(q_n - \sqrt\mu\bigr).$$
 
 **d)** On prend $\mu = 10^{-6}$. À l'équilibre, quelle proportion des naissances est atteinte ? Quelle proportion est porteuse saine, c'est-à-dire $Aa$ ? Combien compte-t-on environ de porteurs sains pour un individu atteint ? Commenter.
 
-**4.** Écrire une fonction Python « generations(q0, mu, eps) » qui renvoie le plus petit entier $n$ tel que $|q_n - \sqrt\mu| \le$ eps. Pourquoi est-on sûr que la boucle s'arrête, si eps est strictement positif ?`,
+**4.** On garde la suite $(q_n)$ de la question 3. Écrire une fonction Python « generations(q0, mu, eps) » qui renvoie le plus petit entier $n$ tel que $|q_n - \sqrt\mu| \le$ eps. Pourquoi est-on sûr que la boucle s'arrête, si eps est strictement positif ?`,
         corrige: r`**1. a)** Un individu de la génération $n$ reçoit deux allèles, indépendamment, chacun étant $a$ avec la probabilité $q_n$ et $A$ avec la probabilité $1 - q_n$. Il est donc $AA$ avec la probabilité $(1 - q_n)^2$ et $aa$ avec la probabilité $q_n^2$. Il est $Aa$ dans deux cas incompatibles, selon le parent qui donne $a$ : probabilité $2q_n(1 - q_n)$. La population est très grande, donc les proportions sont proches de ces probabilités.
 
 **b)** Les individus qui se reproduisent forment une proportion $1 - q_n^2$ des naissances. Les $AA$ n'ont pas d'allèle $a$, et la moitié des allèles des $Aa$ sont des $a$. Donc
@@ -1081,7 +1085,7 @@ $$\begin{aligned} q_{n+1} &= \frac{q_n}{1 + q_n} + \mu \times \frac{1}{1 + q_n} 
 $$\begin{aligned} &q_{n+1} - \sqrt\mu = \frac{q_n + \mu - \sqrt\mu - \sqrt\mu\,q_n}{1 + q_n} \\[6pt] &\quad = \frac{q_n(1 - \sqrt\mu) - \sqrt\mu(1 - \sqrt\mu)}{1 + q_n}. \end{aligned}$$
 On factorise par $1 - \sqrt\mu$ : c'est l'égalité demandée.
 
-**c)** On a $q_n \ge 0$ et $0 < 1 - \sqrt\mu < 1$, donc $0 < \dfrac{1 - \sqrt\mu}{1 + q_n} \le 1 - \sqrt\mu$. D'après b),
+**c)** Par une récurrence immédiate, $q_n > 0$ pour tout $n$, car $q_0 > 0$ et $\mu > 0$. De plus $0 < 1 - \sqrt\mu < 1$, donc $0 < \dfrac{1 - \sqrt\mu}{1 + q_n} \le 1 - \sqrt\mu$. D'après b),
 $$|q_{n+1} - \sqrt\mu| \le (1 - \sqrt\mu)\,|q_n - \sqrt\mu|.$$
 On démontre l'inégalité demandée par récurrence. Elle est vraie pour $n = 0$. Si elle est vraie au rang $n$, alors
 $$\begin{aligned} &|q_{n+1} - \sqrt\mu| \\[4pt] &\quad \le (1 - \sqrt\mu)(1 - \sqrt\mu)^n\,|q_0 - \sqrt\mu| \\[4pt] &\quad = (1 - \sqrt\mu)^{n+1}\,|q_0 - \sqrt\mu|. \end{aligned}$$
@@ -1092,7 +1096,9 @@ Comme $0 < 1 - \sqrt\mu < 1$, le majorant tend vers $0$. Par encadrement, $q_n \
 On compte donc environ $2\,000$ porteurs sains pour un individu atteint. L'allèle est invisible chez les porteurs, et la mutation compense exactement les pertes dues à la sélection : la maladie devient très rare, mais ne disparaît pas.
 
 **4.** On calcule les termes un à un, tant que l'écart est trop grand :
-` + py(P_GENERATIONS) + r`Si eps est strictement positif, il existe un rang à partir duquel $|q_n - \sqrt\mu| \le$ eps, puisque $(q_n)$ converge vers $\sqrt\mu$. La condition de la boucle devient donc fausse, et la boucle s'arrête.`,
+` + py(P_GENERATIONS) + r`Si eps est strictement positif, il existe un rang à partir duquel $|q_n - \sqrt\mu| \le$ eps, puisque $(q_n)$ converge vers $\sqrt\mu$. La condition de la boucle devient donc fausse, et la boucle s'arrête.
+
+Ce raisonnement vaut pour un calcul exact. L'ordinateur, lui, arrondit : si eps est minuscule, par exemple $10^{-18}$, la boucle peut ne jamais s'arrêter.`,
         bareme: [
           'Question 1 : 1 point, soit 0,5 par sous-question',
           'Question 2 : 2 points, dont 1 pour a), 0,5 pour b) et 0,5 pour c)',
@@ -1106,7 +1112,7 @@ On compte donc environ $2\,000$ porteurs sains pour un individu atteint. L'allè
 • Pour une boucle « tant que », la condition écrite est celle qui fait **continuer**.`
       },
       {
-        titre: 'Partie B : l’effet du hasard dans une petite population', points: 7.5, duree: '1 h 05', chapitres: ['veto-11', 'veto-08', 'veto-09'],
+        titre: 'Partie B : l’effet du hasard dans une petite population', points: 7.5, duree: '1 h 05', chapitres: ['veto-11', 'veto-08', 'veto-09', 'veto-10'],
         enonce: r`On étudie maintenant un gène dont les deux allèles, notés $B$ et $b$, ne donnent aucun avantage. À chaque génération, la population compte exactement $m$ copies du gène, avec $m \ge 2$.
 
 Pour former la génération $n + 1$, chacune des $m$ nouvelles copies est la reproduction d'une copie de la génération $n$, choisie au hasard. Ces $m$ choix sont indépendants, et une même copie peut être choisie plusieurs fois.
@@ -1120,7 +1126,7 @@ On note $X_n$ le nombre de copies de l'allèle $B$ à la génération $n$, et $x
 **c)** Soit $Y$ une variable de loi $\mathcal{B}(m, f)$, avec $f \in [0 ; 1]$. Démontrer que
 $$E\left(\frac Ym - \frac{Y^2}{m^2}\right) = \left(1 - \frac1m\right)f(1 - f).$$
 
-**d)** On pose $H_n = 2E\bigl(F_n(1 - F_n)\bigr)$. On admet qu'on déduit de c) l'égalité $H_{n+1} = \left(1 - \dfrac1m\right)H_n$. Que mesure $H_n$ ? Exprimer $H_n$ en fonction de $n$ et de $H_0$. En utilisant l'approximation $\ln\left(1 - \dfrac1m\right) \approx -\dfrac1m$, estimer le nombre de générations nécessaires pour que $H_n$ soit divisé par $2$ lorsque $m = 100$, avec $\ln 2 \approx 0{,}69$.
+**d)** On pose $H_n = 2E\bigl(F_n(1 - F_n)\bigr)$. On admet qu'on déduit de c) l'égalité $H_{n+1} = \left(1 - \dfrac1m\right)H_n$. Que mesure $H_n$ ? On pourra penser à deux copies tirées au hasard, avec remise, dans la génération $n$. Exprimer $H_n$ en fonction de $n$ et de $H_0$. En utilisant l'approximation $\ln\left(1 - \dfrac1m\right) \approx -\dfrac1m$, estimer le nombre de générations nécessaires pour que $H_n$ soit divisé par $2$ lorsque $m = 100$, avec $\ln 2 \approx 0{,}69$.
 
 **6.** Dans cette question, $m = 3$ et $x_0 = 1$. On pose $a_n = P(X_n = 1)$ et $b_n = P(X_n = 2)$.
 
@@ -1187,10 +1193,10 @@ L'allèle $B$ finit par se fixer avec la probabilité $\dfrac13$ : c'est sa fré
 
 Pour l'appel « mystere(3, 1, 10000) », on attend environ $\dfrac13 \approx 0{,}33$, d'après 6. e).
 
-**c)** Dans une simulation, $B$ atteint $40$ copies : il est fixé, et la courbe reste horizontale ensuite. Dans une autre, il tombe à $0$ : il a disparu. Dans les deux dernières, les deux allèles sont encore présents après $100$ générations. Les quatre populations étaient pourtant identiques au départ.
+**c)** Dans une simulation, $B$ atteint $40$ copies un peu avant la génération $40$ : il est fixé, et la courbe reste horizontale ensuite. Dans une autre, il tombe à $0$ un peu après la génération $60$ : il a disparu. Dans les deux dernières, les deux allèles sont encore présents après $100$ générations, avec une dizaine de copies de $B$ pour l'une et une trentaine pour l'autre. Les quatre populations étaient pourtant identiques au départ.
 
-Avec $m = 4\,000$, la diversité $H_n$ est multipliée par $\left(1 - \dfrac{1}{4\,000}\right)^{100} \approx 1 - \dfrac{100}{4\,000} = 0{,}975$ en $100$ générations : elle ne change presque pas. Plus précisément, $E(F_n) = \dfrac12$ et $E\bigl(F_n(1 - F_n)\bigr) \approx 0{,}975 \times \dfrac14$, donc
-$$\begin{aligned} V(F_n) &= E(F_n) - E\bigl(F_n(1 - F_n)\bigr) - E(F_n)^2 \\[6pt] &\approx \frac14 \times 0{,}025 \approx 0{,}006. \end{aligned}$$
+Avec $m = 4\,000$, la diversité $H_n$ est multipliée par $\left(1 - \dfrac{1}{4\,000}\right)^{100} \approx 1 - \dfrac{100}{4\,000} = 0{,}975$ en $100$ générations : elle ne change presque pas. Plus précisément, $E(F_n) = \dfrac12$ et $E\bigl(F_n(1 - F_n)\bigr) \approx 0{,}975 \times \dfrac14$. Or $F_n^2 = F_n - F_n(1 - F_n)$. Donc
+$$\begin{aligned} V(F_n) &= E(F_n^2) - E(F_n)^2 \\[6pt] &= E(F_n) - E\bigl(F_n(1 - F_n)\bigr) - E(F_n)^2 \\[6pt] &\approx \frac12 - \frac{0{,}975}{4} - \frac14 \\[6pt] &= \frac{0{,}025}{4} \approx 0{,}006. \end{aligned}$$
 L'écart-type de $F_n$ est d'environ $0{,}08$ après $100$ générations. Les courbes s'écarteraient lentement de $2\,000$, de quelques centaines de copies en général, et aucun allèle ne serait près de disparaître. La dérive est un phénomène de **petite** population.`,
         bareme: [
           'Question 5 : 2,5 points, dont 0,5 pour a), 1 pour b), 0,5 pour c) et 0,5 pour d)',
@@ -1205,7 +1211,7 @@ L'écart-type de $F_n$ est d'environ $0{,}08$ après $100$ générations. Les co
       },
       {
         titre: 'Partie C : dater une séparation avec les mutations', points: 6, duree: '50 min', chapitres: ['veto-12', 'veto-13', 'veto-07'],
-        enonce: r`Quand deux espèces se séparent, chacune accumule des mutations de son côté. Sur une lignée, on modélise les durées entre deux mutations successives d'un gène, en millions d'années (Ma), par des variables aléatoires indépendantes de même loi exponentielle de paramètre $\lambda > 0$.
+        enonce: r`Quand deux espèces se séparent, chacune accumule des mutations de son côté. Sur chaque lignée, on s'intéresse à un gène : on modélise la durée avant sa première mutation, puis les durées entre deux mutations successives, par des variables aléatoires de même loi exponentielle de paramètre $\lambda > 0$. Ces durées sont en millions d'années (Ma), et toutes ces variables sont indépendantes.
 
 **8.** Soit $T_1$ et $T_2$ deux variables indépendantes de loi $\mathcal{E}(\lambda)$.
 
@@ -1303,7 +1309,8 @@ Pour $40\,\%$ de différences, on trouverait près de $240$ millions d'années, 
 **11. a)** On sélectionne les lignes avec WHERE, et les colonnes avec SELECT :
 ` + bloc('sql', `SELECT espece1, espece2
 FROM comparaisons
-WHERE gene = 'G1' AND differences > 5;`) + r`**b)** On regroupe les lignes par gène, puis on calcule la moyenne de chaque groupe :
+WHERE gene = 'G1'
+  AND differences > 5;`) + r`**b)** On regroupe les lignes par gène, puis on calcule la moyenne de chaque groupe :
 ` + bloc('sql', `SELECT gene, AVG(differences)
 FROM comparaisons
 GROUP BY gene;`),

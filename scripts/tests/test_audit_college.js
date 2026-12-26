@@ -8,9 +8,9 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const { ROOT, courseFiles } = require('./load_site');
 const FILES = ['data_6eme', 'data_5eme', 'data_4eme', 'exercises', 'courses', 'worksheets', 'brevet_problems',
-  'ds_bank_3eme', 'ds_bank_4eme', 'ds_bank_5eme', 'ds_bank_6eme', 'flashcards_6eme'].map(f => `js/data/${f}.js`);
+  'ds_bank_3eme', 'ds_bank_4eme', 'ds_bank_5eme', 'ds_bank_6eme', 'flashcards_6eme'].map(f => `js/data/${f}.js`).concat(courseFiles((c) => /^[3-6]eme$/.test(c.level)));
 
 const data = {};
 data.window = data;

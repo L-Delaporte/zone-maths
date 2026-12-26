@@ -318,6 +318,8 @@ window.MathsGenerators = {
     let last = 0;
     let m;
     const fixText = (t) => t.replace(/(\d)\.(\d)/g, '$1,$2');
+    // « les 1/4 du budget » se lit « un quart du budget » : pas d'article au pluriel devant une fraction de numérateur 1
+    str = str.replace(/(^|[\s(*:;,.])[Ll]es (?=(?:\*\*)?\$\\[dt]?frac\{1\}\{\d+\}\$)/g, '$1');
     while ((m = re.exec(str))) {
       out += fixText(str.slice(last, m.index));
       if (m[1]) {
@@ -337,6 +339,53 @@ window.MathsGenerators = {
     }
     out += fixText(str.slice(last));
     return out;
+  },
+
+  // Un nombre tiré au sort peut valoir 1 : « il reste 1 livres » → « 1 livre », « 1 boules bleues » → « 1 boule bleue ».
+  // Seuls ces noms sont accordés, et jamais dans une liste (« 3, 2 et 1 cubes ») ni après un calcul (« n − 1 entiers »).
+  UN_NOMS: 'élèves|personnes|patients|malades|individus|femmes|hommes|filles|garçons|enfants|médecins|fumeurs|visiteurs|passagers|candidats|abonnés|adhérents|habitants|animaux|chiens|oiseaux|poissons|amis|ans|années|jours|heures|minutes|secondes|semaines|séances|euros|centimes|litres|tonnes|mètres|unités|dizaines|centaines|milliers|dixièmes|centièmes|parts|morceaux|cubes|carreaux|carrés|cases|triangles|rectangles|angles|côtés|arêtes|faces|sommets|segments|intervalles|graduations|rangs|arcs|tours|lignes|colonnes|rangées|couches|secteurs|points|valeurs|nombres|entiers|chiffres|multiples|diviseurs|facteurs|termes|coefficients|éléments|solutions|racines|zéros|issues|possibilités|façons|tirages|lancers|essais|boules|billes|jetons|cartes|perles|tests|guérisons|réponses|notes|livres|cahiers|crayons|stylos|photos|pages|œufs|bouteilles|balles|boîtes|cartons|paquets|sachets|places|sièges|tables|objets|articles|jouets|chocolats|bonbons|biscuits|gâteaux|fleurs|roses|tulipes|arbres|lettres|mots|étapes',
+  UN_ADJECTIFS: 'bleues|bleus|rouges|vertes|verts|jaunes|blanches|noires|noirs|positifs|négatifs|traités|allergiques|complètes|complets|coloriées|restantes|restants|égales|égaux|entières|favorables|possibles|supplémentaires|différentes|différents|gagnantes|gagnants',
+
+  _accordUn(str) {
+    if (typeof str !== 'string' || !/(?:^|[\s(«:*])\$?1\$?\*{0,2}[ \u00a0\u202f]/.test(str)) return str;
+    const re = this._unPluriel || (this._unPluriel = new RegExp(`(^|[\\s(«:*])(\\$1\\$|1)(\\*{0,2}[ \\u00a0\\u202f])((?:petites|grandes|petits|grands) )?(${this.UN_NOMS})( (?:${this.UN_ADJECTIFS}))?(?![A-Za-zÀ-ÖØ-öø-ÿœ'’-])`, 'g'));
+    const seul = (w) => (w === 'animaux' ? 'animal' : w === 'égaux' ? 'égal' : w.replace(/[sx]$/, ''));
+    return str.replace(re, (m, a, un, sp, petit, nom, adj, i) => {
+      const avant = str.slice(Math.max(0, i - 6), i + a.length);
+      if (/(?:[\d,−–+×÷/<>-]|[\d,−–+×÷/<>-]\$|(?:^|\s)(?:et|ou|sur))\s*\*{0,2}$/.test(avant)) return m;
+      return a + un + sp + (petit ? seul(petit.trim()) + ' ' : '') + seul(nom) + (adj ? ' ' + seul(adj.trim()) : '');
+    });
+  },
+
+  /** « Écrire une fraction, par exemple 3/4 » : l'exemple est remplacé quand il tombe sur la bonne réponse. */
+  _exempleNeutre(q) {
+    if (!q || q.type !== 'exact' || typeof q.statement !== 'string' || !q.statement.includes('par exemple')) return q;
+    const plat = (s) => String(s).replace(/[\s$]/g, '').replace(/\{,\}/g, ',').replace(/(\d)\.(\d)/g, '$1,$2'), juste = plat(q.answer);
+    if (!juste || juste.length > 24) return q;
+    q.statement = q.statement.replace(/(par exemple :? ?\$?)((?:(?!par exemple)[^*\n])*)/g, (m, avant, suite) => {
+      let fin = 0;
+      for (let i = 1; i <= Math.min(suite.length, 40); i++) if (plat(suite.slice(0, i)) === juste && !/^(?:[\wà-ÿπ√∞°^]|[.,/]\d|\{,\}|\s*[;+*])/.test(suite.slice(i))) { fin = i; break; }
+      return fin ? avant + this._autreExemple(suite.slice(0, fin), q.answerType === 'lettres') + suite.slice(fin) : m;
+    });
+    return q;
+  },
+
+  /** Un autre exemple de la même forme : 3/4 donne 2/7, 12 donne 11, 2√5 donne 3√2, (2;3) donne (3;4), DBAC donne BACD. */
+  _autreExemple(s, choix) {
+    const signe = /^-/.test(s) ? '-' : '';
+    if (/^[A-H]+$/.test(s)) return choix ? (s === 'BD' ? 'ACD' : 'BD') : s.length > 1 ? s.slice(1) + s[0] : s === 'A' ? 'B' : 'A';
+    if (/π/.test(s)) return signe + (/2π\/3/.test(s) ? '3π/4' : '2π/3');
+    if (/^-?\d+\/\d+$/.test(s)) return signe + (/3\/4/.test(s) ? '2/7' : '3/4');
+    if (/^-?\d*√\d+(?:\/\d+)?$/.test(s)) { const [un, autre] = s.includes('/') ? ['√3/2', '√2/2'] : ['3√2', '2√5']; return signe + (s.includes(un) ? autre : un); }
+    const liste = s.match(/^([([\]])(.*)([)[\]])$/);
+    if (liste) {
+      const l = liste[2].split(';'), n = l.map((v) => (/^\s*-?\d+\s*$/.test(v) ? Number(v) : NaN)), plus = (k) => { l[k] = l[k].replace(/-?\d+/, (d) => Number(d) + 1); };
+      if (n[1] === n[0] + 1) { plus(0); plus(1); } // deux entiers consécutifs le restent
+      else if (n.some((v) => !Number.isNaN(v))) plus(n.findIndex((v) => !Number.isNaN(v)));
+      else l[0] = l[0].replace(/\d+(?!.*\d)/, (d) => Number(d) + 1);
+      return liste[1] + l.join(';') + liste[3];
+    }
+    return s.replace(/\d(?!.*\d)/, (d) => (d === '0' ? 5 : d === '1' ? 2 : d - 1)); // dernier chiffre
   },
 
   _polishQuestion(q) {
@@ -423,7 +472,7 @@ window.MathsGenerators = {
    */
   _orderQuestion(o) {
     const n = o.etapes.length, place = [...Array(n).keys()];
-    do { for (let i = n - 1; i > 0; i--) { const j = this.randInt(0, i); [place[i], place[j]] = [place[j], place[i]]; } } while (place.every((x, i) => x === i));
+    do { for (let i = n - 1; i > 0; i--) { const j = this.randInt(0, i); [place[i], place[j]] = [place[j], place[i]]; } } while (place.every((x, i) => x === i) || (n > 2 && place.every((x, i) => x === n - 1 - i)));
     const L = 'ABCDEF', rep = o.etapes.map((e, i) => L[place.indexOf(i)]);
     const bloc = (e) => (o.code ? `\`${e.replace(/^ +/, (s) => '····'.repeat(s.length / 4))}\`` : e);
     return {
@@ -446,7 +495,7 @@ window.MathsGenerators = {
     const rep = list.map((x, i) => (x.v ? L[i] : '')).join('');
     return {
       type: 'exact', answerType: 'lettres', title: o.titre, skill: o.competence || 'Juger chaque proposition',
-      statement: `${o.sujet}\n\n${list.map((x, i) => `**${L[i]}.** ${x.t}`).join('\n\n')}\n\n**Quelles sont les propositions justes ?**\n\n*Il peut y en avoir une ou plusieurs. Écrire leurs lettres, par exemple ACD.*`,
+      statement: `${o.sujet}\n\n${list.map((x, i) => `**${L[i]}.** ${x.t}`).join('\n\n')}\n\n**${o.question || 'Quelles sont les propositions justes ?'}**\n\n*Une ou plusieurs réponses possibles. Écrire leurs lettres, par exemple ACD.*`,
       answer: rep, placeholder: 'Ex. : ACD', hint1: o.indice, hint2: o.indice2 || `Il y a ${rep.length} proposition${rep.length > 1 ? 's justes' : ' juste'}.`,
       solution: `Réponse : **${rep}**.\n\n${list.map((x, i) => `**${L[i]}. ${x.v ? 'Juste' : 'Faux'}.** ${x.p}`).join('\n\n')}`
     };
@@ -460,6 +509,11 @@ window.MathsGenerators = {
   METHODE_RATE: 0.1,
   /** Part des questions sur des points du programme ajoutés en 2026 (js/complementsCollege.js, js/complementsLycee.js), à tous les paliers prévus. */
   COMPLEMENT_RATE: 0.18,
+  /** Nouveaux types d'exercices d'un chapitre (js/familles/<id>.js) : 11 % des questions par type prévu au palier, au plus la moitié. */
+  FAMILY_RATE: 0.11,
+  FAMILY_MAX: 0.5,
+  /** Part forcée pendant une recherche par titre : 0 ou 1, un titre ne vient que d'une des deux sources. */
+  _familyRate: undefined,
   /** Même part dans le supérieur, où js/complementsSup*.js apporte une grande partie des types de questions. */
   COMPLEMENT_RATE_SUP: 0.45, // 0,85 en L2-PRF et L3-PRF, dont les générateurs d'origine donnent surtout des calculs, et dans les chapitres qui n'ont pas d'autre générateur
   /** Taux forcé pendant une recherche par titre dans le supérieur : 0 ou 1, un titre ne venant que d'une des deux sources. */
@@ -476,7 +530,8 @@ window.MathsGenerators = {
    */
   _errorQuestion(spec, chapterId, tier) {
     if (!spec) return null;
-    const fix = spec.reponse !== undefined && Math.random() < 0.5;
+    // Le numéro de la ligne fausse est souvent le même d'un tirage à l'autre : on demande surtout le résultat juste
+    const fix = spec.reponse !== undefined && Math.random() < 0.8;
     const work = spec.lignes.map((l, i) => `**Ligne ${i + 1}** : ${l.t || l}`).join('\n\n');
     const ask = fix ? `Ce travail contient une erreur. ${spec.demande}`
       : 'Ce travail contient une erreur. Quelle est la **première ligne fausse** ?\n\n*Écrire seulement son numéro.*';
@@ -530,19 +585,28 @@ window.MathsGenerators = {
     // Aux paliers 2 et 3, « Trouver l'erreur » (js/erreursCollege.js, js/erreursLycee.js) ; aux paliers 1 à 3, lecture d'un
     // schéma (js/schemas.js), comparaison de méthodes ou étapes à remettre dans l'ordre (js/methodes.js). Le reste vient des générateurs du chapitre.
     const errorGen = this['erreur_' + chapterId], schemaGen = this['schema_' + chapterId], methodeGen = this['methode_' + chapterId], draw = Math.random();
-    if (typeof errorGen === 'function' && (resolvedTier === 2 || resolvedTier === 3) && draw < this.ERROR_RATE) {
+    let form = 'socle';
+    // Types propres au chapitre : ['familles_' + id]() renvoie { palier: [fonctions sans argument, une par type] }
+    const familyTable = this['familles_' + chapterId], families = (typeof familyTable === 'function' && familyTable.call(this)[resolvedTier]) || [];
+    if (families.length && Math.random() < (this._familyRate !== undefined ? this._familyRate : Math.min(this.FAMILY_MAX, this.FAMILY_RATE * families.length))) {
+      q = this._polishQuestion(this.randChoice(families)());
+      if (q) form = 'famille';
+    }
+    if (q) { /* type propre au chapitre */ } else if (typeof errorGen === 'function' && (resolvedTier === 2 || resolvedTier === 3) && draw < this.ERROR_RATE) {
       q = this._polishQuestion(this._errorQuestion(errorGen.call(this, resolvedTier), chapterId, resolvedTier));
+      if (q) form = 'erreur';
     } else if (typeof schemaGen === 'function' && resolvedTier < 4 && draw > 1 - this.SCHEMA_RATE) {
       q = this._polishQuestion(schemaGen.call(this, resolvedTier));
+      if (q) form = 'schema';
     } else if (typeof methodeGen === 'function' && resolvedTier < 4 && draw >= this.ERROR_RATE && draw < this.ERROR_RATE + this.METHODE_RATE) {
       q = methodeGen.call(this, resolvedTier);
-      if (q) q = this._polishQuestion(q);
+      if (q) { q = this._polishQuestion(q); form = 'methode'; }
     }
     // Points du programme absents des générateurs du chapitre (js/complementsCollege.js, js/complementsLycee.js)
     const complementGen = this['complement_' + chapterId];
     if (!q && typeof complementGen === 'function' && Math.random() < (!/^(?:L[123]|capes|agreg|crpe|sante|pass|veto)-/.test(chapterId) ? this.COMPLEMENT_RATE : this._complementRate !== undefined ? this._complementRate : /^(?:L[23]-PRF|L1-CAL|L3-HOL|L3-EDQ|pass-12|agreg-28)$/.test(chapterId) ? 0.85 : this.COMPLEMENT_RATE_SUP)) {
       q = complementGen.call(this, resolvedTier);
-      if (q) q = this._polishQuestion(q);
+      if (q) { q = this._polishQuestion(q); form = 'complement'; }
     }
     switch (q ? 'done' : typeof collegeGen === 'function' ? 'college' : 'other') {
       case 'done': break;
@@ -620,6 +684,9 @@ window.MathsGenerators = {
       }
     }
 
+    if (q) for (const f of ['statement', 'solution', 'hint1', 'hint2', 'hint3']) if (typeof q[f] === 'string') q[f] = this._accordUn(q[f]);
+    this._exempleNeutre(q);
+
     if (q && q.statement) {
       const recent = this._getRecentHistory(chapterId);
       if (recent.includes(this._statementKey(q.statement)) && _variationAttempt < 15) {
@@ -630,6 +697,7 @@ window.MathsGenerators = {
     }
 
     if (q) {
+      q.form = form; // forme tirée : gardée en priorité quand le type d'exercice est à changer (_drawVaried, js/adaptiveEngine.js)
       if (!q.id) {
         q.id = `${chapterId}-gen-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
       }
@@ -759,12 +827,13 @@ window.MathsGenerators = {
       for (let k = 0; k < tries; k++) {
         let q = null;
         this._complementRate = k % 4 === 3 ? 1 : 0;
+        this._familyRate = k < tries / 2 ? 0 : 1; // les compétences du Destructeur citent les types d'origine
         try { q = this.generateForChapter(chapterId, tier); } catch (e) { q = null; }
         if (!q || q.title !== title) continue;
         if (typed) q = this._typedFromMcq(q, typed);
         if (q && q.type === 'exact') return q;
       }
-    } finally { this._noRecentSave = prev; this._complementRate = undefined; }
+    } finally { this._noRecentSave = prev; this._complementRate = undefined; this._familyRate = undefined; }
     return null;
   },
 
@@ -781,10 +850,11 @@ window.MathsGenerators = {
       for (let k = 0; k < tries && Date.now() < end; k++) {
         let q = null;
         this._complementRate = k % 2;
+        this._familyRate = exercise.form === 'famille' ? 1 : 0;
         try { q = this.generateForChapter(chapterId, tier); } catch (e) { q = null; }
         if (q && q.title === exercise.title && q.solution && q.statement && q.statement !== exercise.statement) return Object.assign(q, { tier });
       }
-    } finally { this._noRecentSave = prev; this._complementRate = undefined; }
+    } finally { this._noRecentSave = prev; this._complementRate = undefined; this._familyRate = undefined; }
     return null;
   },
 

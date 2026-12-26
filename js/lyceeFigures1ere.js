@@ -20,7 +20,7 @@
   };
 
   const COL = 'var(--primary, #2563eb)';
-  const COL2 = 'var(--danger, #dc2626)';
+  const COL2 = 'var(--fig-rouge, #dc2626)';
   const R = (v) => Math.round(v * 100) / 100;
   const pt = (x, y) => `(${x} ; ${y})`;
   /** Coefficient directeur entre (x1 ; y1) et (x2 ; y2), écrit avec un dénominateur positif */

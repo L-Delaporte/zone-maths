@@ -128,22 +128,14 @@ window.MathsDataLoader = {
     return !!this._levelOf[chapterId] && !(window.MathsChapitres || {})[chapterId];
   },
 
-  /**
-   * Adresses des morceaux demandés d'un chapitre (liste vide si sa classe n'est pas découpée). Les exercices d'un
-   * chapitre du CRPE comprennent ceux des chapitres du collège où ils puisent (« besoins »).
-   */
+  /** Adresses des morceaux demandés d'un chapitre ; liste vide si sa classe n'est pas découpée. */
   chapterUrls(chapterId, parts = this.PARTS) {
     const packs = this.packs();
     const level = this._levelOf[chapterId];
     if (!level) return [];
     const dir = `${this.PACKS_DIR}${level}/`;
     const urls = parts.map(part => `${dir}${chapterId}-${part}.js?v=${packs[level].chapitres[chapterId][this.PARTS.indexOf(part)]}`);
-    if (parts.includes('exercices')) {
-      urls.unshift(this._commonUrl(level));
-      const needs = (packs[level].besoins || {})[chapterId] || [];
-      urls.push(...needs.flatMap(id => this.chapterUrls(id, ['exercices'])));
-    }
-    return [...new Set(urls)];
+    return parts.includes('exercices') ? [this._commonUrl(level), ...urls] : urls;
   },
 
   /** Niveau dont dépend le chargement d'un chapitre. */

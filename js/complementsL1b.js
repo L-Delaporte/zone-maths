@@ -291,7 +291,7 @@ On élimine $f(${c} - x)$ : première égalité moins $${par(k)}$ fois la second
     return exo({
       title: 'Itérer une bijection jusqu\'à l\'identité', skill: 'Étudier les itérées d\'une bijection d\'un ensemble fini', statement: r`Une bijection $f$ de $\{1, 2, 3, 4, 5, 6, 7\}$ dans lui-même est donnée par ce tableau.
 
-$\begin{array}{c|ccccccc} x & 1 & 2 & 3 & 4 & 5 & 6 & 7 \\ \hline f(x) & ${f.slice(1).join(' & ')} \end{array}$
+$\begin{array}{c|c:c:c:c:c:c:c} x & 1 & 2 & 3 & 4 & 5 & 6 & 7 \\ \hline f(x) & ${f.slice(1).join(' & ')} \end{array}$
 
 **Quel est le plus petit entier $k \ge 1$ tel que $f^k = \mathrm{id}$ ?** (On note $f^k = f \circ f \circ \dots \circ f$, avec $k$ facteurs.)`,
       answer: String(ppcm), placeholder: 'Un entier', hint1: r`Pars d'un élément et applique $f$ plusieurs fois, jusqu'à revenir au départ. Recommence avec un élément non visité.`, hint2: r`$f^k(x) = x$ pour tous les éléments d'un cycle de longueur $L$ si et seulement si $k$ est un multiple de $L$.`,

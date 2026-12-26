@@ -144,7 +144,9 @@ expect(engine.getRecentStatements(chapterId) === personal, 'historique personnel
 const fresh = series(alice, 'N1', 3, 'hist01');
 const last = JSON.parse(fresh[QUESTIONS - 1])[0];
 expect(engine.getRecentStatements('N1').includes(last), 'énoncé de la série absent de l’historique récent de l’élève');
-expect(gen._personalHistory('N1').includes(gen._statementKey(last)), 'énoncé de la série absent de l’historique persistant');
+// L'énoncé d'une question vrai/faux perd sa consigne (« Répondre par oui ou non ») à l'affichage : comparer un autre énoncé
+const plain = fresh.map(s => JSON.parse(s)).filter(f => !(Array.isArray(f[5]) && f[5].length === 2)).pop();
+expect(plain && gen._personalHistory('N1').includes(gen._statementKey(plain[0])), 'énoncé de la série absent de l’historique persistant');
 expect(alice.MathsStorage.getChapterProgress('N1').currentTier === 1, 'tirer une série a changé le palier enregistré');
 
 // --- Sans graine : rien ne change ---

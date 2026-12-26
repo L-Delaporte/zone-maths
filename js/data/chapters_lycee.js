@@ -331,7 +331,7 @@ const MATHS_CHAPTERS_LYCEE = [
     "skills": [
       "Calculer un taux de variation et déterminer le nombre dérivé comme limite",
       "Lire graphiquement le coefficient directeur d'une tangente",
-      "Déterminer par le calcul l'équation cartésienne de la tangente en un point"
+      "Déterminer par le calcul l'équation réduite de la tangente en un point"
     ]
   },
   {

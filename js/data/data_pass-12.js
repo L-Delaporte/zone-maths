@@ -17,11 +17,11 @@ window.MATHS_DS_BANK = window.MATHS_DS_BANK || {};
   });
   /** Propositions justes, saisies par leurs lettres. l : [[texte, vrai ou faux, justification], …] */
   const M = (n, tier, title, skill, sujet, l, hint1, hint2) => {
-    const L = 'ABCDE', rep = l.map((x, i) => (x[1] ? L[i] : '')).join('');
+    const L = 'ABCDE', rep = l.map((x, i) => (x[1] ? L[i] : '')).join(''), ex = rep === 'ACD' ? 'BD' : 'ACD';
     return X(n, tier, title, skill,
-      `${sujet}\n\n${l.map((x, i) => `**${L[i]}.** ${x[0]}`).join('\n\n')}\n\n**Quelles sont les propositions justes ?**\n\n*Il peut y en avoir une ou plusieurs. Écrire leurs lettres, par exemple ACD.*`,
+      `${sujet}\n\n${l.map((x, i) => `**${L[i]}.** ${x[0]}`).join('\n\n')}\n\n**Quelles sont les propositions justes ?**\n\n*Il peut y en avoir une ou plusieurs. Écrire leurs lettres, par exemple ${ex}.*`,
       rep, hint1, hint2, `Réponse : **${rep}**.\n\n${l.map((x, i) => `**${L[i]}. ${x[1] ? 'Juste' : 'Faux'}.** ${x[2]}`).join('\n\n')}`,
-      { answerType: 'lettres', placeholder: 'Ex. : ACD' });
+      { answerType: 'lettres', placeholder: `Ex. : ${ex}` });
   };
 
   window.MATHS_EXERCISES['pass-12'] = [
@@ -188,7 +188,7 @@ Calculer le nombre de sujets à traiter pendant trois ans pour éviter un évén
 
 En per protocole, on aurait trouvé $\dfrac{16}{320} = 5$ % et un $NNT$ de $12{,}5$, donc $13$. Ce résultat est trop flatteur : il oublie les patients qui ont arrêté.`),
     M(13, 3, 'Lire les résultats d\'une analyse de survie', 'Interpréter un hazard ratio',
-      r`Essai randomisé fictif, critère principal : décès. $HR$ (traité sur témoin) $= 0{,}65$, intervalle de confiance à $95$ % : $[0{,}48 ; 0{,}88]$. Médianes de survie : $11$ mois (témoin) et $15$ mois (traité). Les courbes ne se croisent pas.`, [
+      r`Essai randomisé fictif, critère principal : décès. $HR$ (traité sur témoin) $= 0{,}65$, intervalle de confiance à $95$ % : $[0{,}48 ; 0{,}88]$. Médianes de survie : $11$ mois (témoin) et $15$ mois (traité). Les courbes ne se croisent pas, et on suppose les risques proportionnels.`, [
         [r`L'effet est significatif au risque $5$ %.`, true, r`L'intervalle de confiance ne contient pas $1$, la valeur « aucun effet ».`],
         [r`À chaque instant, le risque instantané de décès des patients traités encore en vie est réduit de $35$ %.`, true, r`$1 - 0{,}65 = 0{,}35$. C'est la lecture correcte d'un $HR$.`],
         [r`À la fin de l'étude, il y a eu $35$ % de décès en moins dans le groupe traité.`, false, r`Un $HR$ n'est pas un rapport de risques cumulés. Il faut les survies à une date donnée pour comparer les nombres de décès.`],
@@ -267,7 +267,7 @@ On imagine le pire pour le traitement : tous les perdus de vue du groupe traité
 
 $R_0 - R_1 = 18 - 20 =$ **$-2$ points**.
 
-L'essai annonçait $\dfrac{45}{250} - \dfrac{30}{250} = 18 - 12 = 6$ points de réduction. Dans le pire scénario, le traitement semble même nuisible. La conclusion dépend donc trop des patients perdus de vue.`),
+L'essai annonçait $\dfrac{45}{250} - \dfrac{30}{250} = 0{,}18 - 0{,}12 = 0{,}06$, soit $6$ points de réduction. Dans le pire scénario, le traitement semble même nuisible. La conclusion dépend donc trop des patients perdus de vue.`),
     X(19, 4, 'La borne qui décide', 'Conclure un essai de non-infériorité',
       r`Un essai de non-infériorité compare un nouveau traitement à la référence, avec $900$ patients par groupe. Le taux d'échec est $11$ % avec le nouveau traitement et $10$ % avec la référence. La marge, fixée avant l'essai, est de $4$ points.
 
@@ -374,7 +374,7 @@ $4$ ; $7^{+}$ ; $9$ ; $9$ ; $13$ ; $15^{+}$ ; $18$ ; $18^{+}$ ; $22$ ; $26^{+}$ 
 **4.** À $12$ mois, la dernière marche est celle de $9$ mois : $S(12) \approx 0{,}733$. On estime que $73$ % des prothèses n'ont pas été remplacées au bout d'un an.
 La première date où $S(t) \leq 0{,}5$ est $22$ mois : c'est la médiane. On estime que la moitié des prothèses, au moins, ont été remplacées au bout de $22$ mois.
 
-**5.** Le vendeur fait comme si les six patients censurés avaient été suivis jusqu'à $30$ mois sans remplacement. C'est faux : l'un d'eux n'a été suivi que $7$ mois. La méthode de Kaplan-Meier donne $S(30) = S(22) \approx 0{,}401$, soit $40$ % : sa valeur est trop optimiste.
+**5.** Le vendeur fait comme si les six patients censurés avaient été suivis jusqu'à $30$ mois sans remplacement. C'est faux : l'un d'eux n'a été suivi que $7$ mois. La méthode de Kaplan-Meier donne $S(30) = S(22) \approx 0{,}401$, soit $40$ % : les $50$ % du vendeur sont trop optimistes.
 
 **6.** Il reste $3$ patients à risque à $26$ mois. La fin de la courbe repose sur très peu de monde : un seul remplacement de plus la ferait chuter d'un tiers. On ne tire donc aucune conclusion solide au-delà de deux ans.`
     },
@@ -403,7 +403,7 @@ La première date où $S(t) \leq 0{,}5$ est $22$ mois : c'est la médiane. On es
 |:---:|:---:|:---:|
 | $6$ | $32/40 = 0{,}8$ | $37/40 = 0{,}925$ |
 | $12$ | $0{,}8 \times 23/30 \approx 0{,}613$ | $0{,}925 \times 32/36 \approx 0{,}822$ |
-| $18$ | $0{,}613 \times 15/20 = 0{,}46$ | $0{,}822 \times 28/30 \approx 0{,}767$ |
+| $18$ | $0{,}613 \times 15/20 \approx 0{,}46$ | $0{,}822 \times 28/30 \approx 0{,}767$ |
 | $24$ | $0{,}46 \times 9/12 = 0{,}345$ | $0{,}767 \times 21/24 \approx 0{,}671$ |
 
 À $24$ mois : $0{,}345$ chez les témoins et $0{,}671$ chez les traités.

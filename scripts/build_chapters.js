@@ -29,25 +29,19 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const crypto = require('crypto');
-const { createSandbox } = require('./tests/load_site');
-const { analyse } = require('./js_units');
+const { DRAWING_FILES, createSandbox } = require('./tests/load_site');
+const { analyse, tokenize } = require('./js_units');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT_DIR = 'js/chapitres';
 const CHECK_ONLY = process.argv.includes('--check');
 
-/**
- * Particularités d'un niveau :
- *  - extras : fichiers qui servent à un outil et non à un chapitre (sujets blancs), chargés avec le niveau entier ;
- *  - generators : sources à découper, si ce ne sont pas toutes celles du niveau (les autres chapitres dont il
- *    dépend sont alors chargés depuis leur propre classe : « besoins » du bloc chapter-packs).
- */
+/** extras : fichiers qui servent à un outil et non à un chapitre (sujets blancs), chargés avec le niveau entier. */
 const LEVELS = {
   '3eme': { extras: ['js/data/brevet_problems.js'] },
   '1ere': { extras: ['js/eaGenerators.js'] },
   '1tc': { extras: ['js/eaGenerators.js'] },
-  '1techno': { extras: ['js/eaGenerators.js'] },
-  crpe: { generators: ['js/crpeGenerators.js', 'js/complementsCrpe.js', 'js/complementsCrpeB.js'] }
+  '1techno': { extras: ['js/eaGenerators.js'] }
 };
 
 /** Variables globales de données, par morceau ; CAPES_* : voir dataPack. */
@@ -64,6 +58,8 @@ const DISPATCH_FROM = 8;
 
 const read = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const hash = (text, length = 10) => crypto.createHash('sha1').update(text).digest('hex').slice(0, length);
+// Morceaux sans commentaires ni décalages : un quart de moins à télécharger
+const { lightJs: light } = require('./light.js');
 const header = from => `// Fichier généré par scripts/build_chapters.js d'après ${from} : ne pas modifier.\n`;
 
 function bundlesOf(page) {
@@ -100,7 +96,8 @@ const memberWordsIn = text => new Set([...text.matchAll(/[.'"`]([\w$]+)/g)].map(
 
 /**
  * Découpe les générateurs d'un niveau. outside : noms employés par le reste du site, gardés dans commun.js.
- * Renvoie { commun, byChapter: { id: code }, needs: { id: [chapitres d'une autre classe] } }.
+ * Renvoie { commun, byChapter: { id: code } }. Un chapitre qui puise dans une autre classe (CRPE, santé, véto) embarque
+ * les générateurs correspondants : leurs sources doivent figurer parmi les fichiers de son niveau.
  */
 function splitGenerators(files, ids, isChapter, unitsOf, outside) {
   const units = files.flatMap(unitsOf);
@@ -217,14 +214,14 @@ function splitGenerators(files, ids, isChapter, unitsOf, outside) {
   };
 
   // 1. Ce qu'atteint chaque chapitre
-  const uses = {}, needs = {}, count = new Map();
+  const uses = {}, count = new Map();
   for (const id of ids) {
     const r = uses[id] = reach([id]);
     r.run();
     r.items.forEach(item => count.set(item, (count.get(item) || 0) + 1));
     const foreign = [...r.set].filter(d => d !== id && !ids.includes(d) && !rootsFound(d).length
       && !units.some(u => (u.type === 'table' && u.entries.some(e => e.id === d)) || (u.type === 'effect' && u.id === d)));
-    if (foreign.length) needs[id] = foreign;
+    if (foreign.length) throw new Error(`${id} puise dans ${foreign.join(', ')} : leurs générateurs manquent dans les fichiers de son niveau (level-bundles)`);
   }
 
   // 2. commun.js : méthodes partagées, points d'entrée, outils sans module
@@ -297,7 +294,7 @@ function splitGenerators(files, ids, isChapter, unitsOf, outside) {
   };
   const byChapter = {};
   for (const id of ids) byChapter[id] = emit(item => uses[id].items.has(item) && (item.entries || !base.items.has(item)), uses[id].set, uses[id].active, false);
-  return { commun: emit(item => base.items.has(item), new Set(), new Set(), true), byChapter, needs };
+  return { commun: emit(item => base.items.has(item), new Set(), new Set(), true), byChapter };
 }
 
 /** Tous les fichiers générés { chemin: contenu } et le contenu du bloc chapter-packs. */
@@ -330,11 +327,11 @@ function build() {
     const dir = `${OUT_DIR}/${level}`;
     const extras = spec.extras || [];
     const dataFiles = bundles[level].filter(f => f.startsWith('js/data/') && !extras.includes(f));
-    const generators = spec.generators || bundles[level].filter(f => !f.startsWith('js/data/') && !extras.includes(f));
+    const generators = bundles[level].filter(f => !f.startsWith('js/data/') && !extras.includes(f));
 
     // Données
     const win = createSandbox();
-    for (const f of dataFiles) vm.runInContext(read(f), win, { filename: f });
+    for (const f of [...DRAWING_FILES, ...dataFiles]) vm.runInContext(read(f), win, { filename: f });
     for (const name of Object.values(DATA).flat()) {
       const stray = Object.keys(win[name] || {}).filter(id => !known.has(id));
       if (stray.length) throw new Error(`${level} : ${name} contient des chapitres inconnus : ${stray.join(', ')}`);
@@ -359,7 +356,7 @@ function build() {
     };
 
     // Générateurs
-    const { commun, byChapter, needs } = splitGenerators(generators, ids, isChapter, unitsOf, outside);
+    const split = splitGenerators(generators, ids, isChapter, unitsOf, outside), commun = light(split.commun);
     const from = header(generators.join(', '));
     const chapitres = {};
     // Même empreinte dans commun.js et dans les exercices qui en dépendent : js/dataLoader.js repère un décalage de version
@@ -369,14 +366,13 @@ function build() {
       const content = {
         contenu: dataPack(id, 'contenu'),
         // Marque lue par generateForChapter : sans elle, un chapitre non chargé ne sert aucun exercice
-        exercices: `${from}${byChapter[id]}(window.MathsChapitres = window.MathsChapitres || {})[${JSON.stringify(id)}] = ${stamp};\n`,
+        exercices: `${from}${light(split.byChapter[id])}(window.MathsChapitres = window.MathsChapitres || {})[${JSON.stringify(id)}] = ${stamp};\n`,
         devoirs: dataPack(id, 'devoirs')
       };
       for (const part of PARTS) files[`${dir}/${id}-${part}.js`] = content[part];
       chapitres[id] = PARTS.map(part => hash(content[part], 6));
     }
     packs[level] = { commun: hash(files[`${dir}/commun.js`], 6), chapitres, extras: extras.map(f => `${f}?v=${hash(fs.readFileSync(path.join(ROOT, f)))}`) };
-    if (Object.keys(needs).length) packs[level].besoins = needs;
     if (!win.MATHS_DS_BANK) packs[level].sansBanque = true;
   }
   return { page, files, packs };

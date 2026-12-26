@@ -943,8 +943,8 @@ Object.assign(VERIFIERS, ((V) => {
   };
   const figCurve = (st) => {
     const tv = (t) => +t.replace('−', '-');
-    const xt = [...st.matchAll(/<text x="([\d.]+)" y="[\d.]+" text-anchor="middle" font-size="10"[^>]*>([−\d]+)<\/text>/g)].map((m) => [+m[1], tv(m[2])]);
-    const yt = [...st.matchAll(/<text x="[\d.]+" y="([\d.]+)" text-anchor="end" font-size="10"[^>]*>([−\d]+)<\/text>/g)].map((m) => [+m[1] - 3.5, tv(m[2])]).filter((t) => t[1] !== 0);
+    const xt = [...st.matchAll(/<text x="([\d.]+)" y="[\d.]+" text-anchor="middle" font-size="12"[^>]*>([−\d]+)<\/text>/g)].map((m) => [+m[1], tv(m[2])]);
+    const yt = [...st.matchAll(/<text x="[\d.]+" y="([\d.]+)" text-anchor="(?:end|start)" font-size="12"[^>]*>([−\d]+)<\/text>/g)].map((m) => [+m[1] - 4, tv(m[2])]).filter((t) => t[1] !== 0);
     if (xt.length < 2 || yt.length < 2) throw new Error('graduations illisibles');
     const lin = (T) => { const [a, b] = [T[0], T[T.length - 1]]; const k = (b[0] - a[0]) / (b[1] - a[1]); return (px) => a[1] + (px - a[0]) / k; };
     const fx = lin(xt); const fy = lin(yt);

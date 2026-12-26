@@ -243,6 +243,15 @@ function analyse(src, file, isChapter) {
             }
           }
         }
+        // const { a, b: c } = G.outils; : une déclaration par nom
+        if (word[1] === '{') {
+          const g = group(st, st.indexOf(s[1])), rest = solid(st.slice(g.end + 1)).map(k => k.s).filter(k => k !== ';');
+          const from = rest.slice(1).join(''), parts = splitAt(g.inner, ',').map(d => solid(d).map(k => k.s).filter(k => k !== ',')).filter(d => d.length);
+          if (rest[0] === '=' && /^[\w$]+(?:\.[\w$]+)*$/.test(from) && parts.every(d => (d.length === 1 || (d.length === 3 && d[1] === ':')) && d.every(k => /^[\w$:]+$/.test(k)))) {
+            parts.forEach(d => add({ type: 'decl', scope, names: [d[2] || d[0]], text: `\n  const ${d[2] || d[0]} = ${from}.${d[0]};` }));
+            continue;
+          }
+        }
         const names = splitAt(st.slice(st.indexOf(s[1])), ',').map(d => solid(d)[0].s);
         if (names.some(n => !/^[\w$]+$/.test(n))) throw new Error(`${file} : déclaration non prise en charge : ${text.slice(0, 80)}`);
         add({ type: 'decl', scope, names, text });

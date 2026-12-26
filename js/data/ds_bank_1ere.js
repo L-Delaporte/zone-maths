@@ -772,8 +772,8 @@ $f(3) = \\frac{9 + 3}{2} = 6$.
 
 | $x$ | $1$ | | $3$ | | $+\\infty$ |
 |---|---|---|---|---|---|
-| $f'(x)$ | | $-$ | $0$ | $+$ | |
-| $f(x)$ | | $\\searrow$ | $6$ | $\\nearrow$ | |
+| $f'(x)$ | $\\Vert$ | $-$ | $0$ | $+$ | |
+| $f(x)$ | $\\Vert$ | $\\searrow$ | $6$ | $\\nearrow$ | |
 
 **3.** D'après le tableau, $6$ est le minimum de $f$ sur $]1 ; +\\infty[$ : pour tout $x > 1$, $\\frac{x^2 + 3}{x - 1} \\geqslant 6$. En multipliant par $x - 1 > 0$ (le sens de l'inégalité est conservé) : $x^2 + 3 \\geqslant 6(x - 1)$.` },
     { id: "1A3-ds-04", title: "Un produit avec une racine carrée", difficulty: 2, points: 5, calculator: true,
@@ -950,8 +950,8 @@ $S(2) = 8\\pi + 16\\pi = 24\\pi$.
 
 | $r$ | $0$ | | $2$ | | $+\\infty$ |
 |---|---|---|---|---|---|
-| $S'(r)$ | | $-$ | $0$ | $+$ | |
-| $S(r)$ | | $\\searrow$ | $24\\pi$ | $\\nearrow$ | |
+| $S'(r)$ | $\\Vert$ | $-$ | $0$ | $+$ | |
+| $S(r)$ | $\\Vert$ | $\\searrow$ | $24\\pi$ | $\\nearrow$ | |
 
 **4.** $S$ admet un minimum en $r = 2$ : il faut un rayon de $2$ cm et une hauteur $h = \\frac{16}{4} = 4$ cm. L'aire de métal est alors $24\\pi$ cm².
 
@@ -2051,7 +2051,7 @@ On note $a_n$ et $b_n$ les sommes versées la $n$-ième semaine ($n \\geqslant 1
 | $a_n$ | $220$ | $240$ | $260$ | $280$ |
 | $b_n$ | $64$ | $128$ | $256$ | $512$ |
 
-Pour $n \\leqslant 9$, $b_n \\leqslant 256 < a_n$ (pour $n \\leqslant 8$, $b_n \\leqslant 128 < 100 \\leqslant a_n$). Pour $n \\geqslant 10$ : $b_n$ double à chaque semaine alors que $a_n$ n'augmente que de $20$ ; si $b_n > a_n$ avec $b_n \\geqslant 512$, alors $b_{n+1} = 2b_n > b_n + 20 > a_n + 20 = a_{n+1}$. Hugo verse plus qu'Inès à partir de la $10^{\\text{e}}$ semaine.
+Pour $n \\leqslant 7$, $b_n \\leqslant 64 < 100 \\leqslant a_n$, et le tableau donne $b_8 < a_8$ et $b_9 < a_9$ : Hugo verse moins qu'Inès jusqu'à la $9^{\\text{e}}$ semaine. Pour $n \\geqslant 10$ : $b_n$ double à chaque semaine alors que $a_n$ n'augmente que de $20$ ; si $b_n > a_n$ avec $b_n \\geqslant 512$, alors $b_{n+1} = 2b_n > b_n + 20 > a_n + 20 = a_{n+1}$. Hugo verse plus qu'Inès à partir de la $10^{\\text{e}}$ semaine.
 
 **3.** $A_n = n \\times \\frac{a_1 + a_n}{2} = n \\times \\frac{100 + 20n + 80}{2} = n(10n + 90) = 10n^2 + 90n$.
 

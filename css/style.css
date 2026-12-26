@@ -11,6 +11,7 @@
   --bg-card: #ffffff;
   --bg-subtle: #f1f5f9;
   --border-color: #e2e8f0;
+  --table-dots: #94a3b8;
   --border: var(--border-color);
   --border-focus: #3b82f6;
   --bg-hover: var(--bg-subtle);
@@ -85,6 +86,7 @@
   --bg-card: #1e293b;
   --bg-subtle: #243044;
   --border-color: #334155;
+  --table-dots: #64748b;
   --border: var(--border-color);
   --border-focus: #60a5fa;
   --bg-hover: var(--bg-subtle);
@@ -138,6 +140,8 @@
   margin: 0;
   padding: 0;
 }
+/* Sans cela, Windows écrit les boutons et les champs en Arial */
+button, input, select, textarea { font-family: inherit; }
 
 body {
   font-family: var(--font-sans);
@@ -1311,13 +1315,13 @@ html[data-deep-link] .app-footer { display: none; }
 
 .m-chap-mastery-pill.mid {
   background-color: rgba(59, 130, 246, 0.12);
-  color: #2563eb;
+  color: #1d4ed8;
   border-color: rgba(59, 130, 246, 0.3);
 }
 
 .m-chap-mastery-pill.high {
   background-color: rgba(16, 185, 129, 0.12);
-  color: #059669;
+  color: #047857;
   border-color: rgba(16, 185, 129, 0.3);
 }
 
@@ -1346,6 +1350,7 @@ html[data-deep-link] .app-footer { display: none; }
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.5rem;
 }
 
 .sidebar-title-row h2 {
@@ -1616,6 +1621,17 @@ html[data-deep-link] .app-footer { display: none; }
   outline-offset: 2px;
 }
 
+.voie-short { display: none; }
+
+/* Téléphone : une seule ligne, « Spé maths », « Sans spé », « Techno » */
+@media (max-width: 480px) {
+  .voie-switch:not([hidden]) { flex-wrap: nowrap; gap: 0.35rem; margin-bottom: 0.5rem; }
+  .voie-switch-label, .voie-option { white-space: nowrap; }
+  .voie-option { padding: 6px 12px; }
+  .voie-long { display: none; }
+  .voie-short { display: inline; }
+}
+
 /* Barre d'onglets du chapitre */
 /* Mention des concours : app (#concours-notice) et pages générées. Pas de display ici : l'attribut hidden doit rester effectif. */
 .concours-notice {
@@ -1626,6 +1642,10 @@ html[data-deep-link] .app-footer { display: none; }
   line-height: 1.45;
   color: var(--text-muted);
 }
+
+.concours-notice > summary { cursor: pointer; }
+.concours-notice > p { margin: 0.4rem 0 0; }
+.concours-more { color: var(--primary-text); font-weight: 600; text-decoration: underline; white-space: nowrap; }
 
 .tabs-navigation-bar {
   display: flex;
@@ -1824,9 +1844,11 @@ html[data-deep-link] .app-footer { display: none; }
 }
 
 .exo-title {
+  flex: 1 1 100%;
+  order: 1;
   font-size: 1.25rem;
   font-weight: 700;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.25rem;
 }
 
 .exo-body {
@@ -1897,16 +1919,34 @@ html[data-deep-link] .app-footer { display: none; }
   color: white;
 }
 
+/* QCM corrigé (markMcqOptions) : bonne réponse et choix faux, par un signe en plus de la couleur */
+.mcq-opt-btn:disabled { cursor: default; opacity: 1; }
+.mcq-opt-btn.is-good { border-color: #15803d !important; background-color: var(--success-bg); }
+.mcq-opt-btn.is-wrong { border-color: #dc2626 !important; background-color: var(--danger-bg); }
+.mcq-opt-btn.is-good .mcq-letter { background-color: #15803d; color: #fff; }
+.mcq-opt-btn.is-wrong .mcq-letter { background-color: #dc2626; color: #fff; }
+.mcq-opt-btn.is-good::after { content: "✓"; color: var(--success-text); font-weight: 800; font-size: 1.2rem; }
+.mcq-opt-btn.is-wrong::after { content: "✗"; color: var(--danger-text); font-weight: 800; font-size: 1.2rem; }
+
+/* Raccourcis sous les choix : une ligne sur toute la largeur */
+.mcq-options-grid > .kbd-hint { grid-column: 1 / -1; margin-top: 0; }
+
 .mcq-text {
   flex: 1;
   overflow-x: auto;
   overflow-y: hidden;
   max-width: 100%;
   -webkit-overflow-scrolling: touch;
+  padding-block: 0.2rem; /* place du cadre d'un code : « r = r + x » */
 }
 
 .mcq-text .katex {
   max-width: 100%;
+}
+
+/* Fraction dans une phrase : un peu de place au-dessus et au-dessous, pour ne pas toucher la ligne voisine */
+@media screen {
+  :is(.math-p, .math-list, .cours-list) .katex .base:has(.mfrac) { padding-block: 0.14em; }
 }
 
 /* Étude de cas en trois étapes (oral 2 du CAPES) */
@@ -2136,6 +2176,19 @@ html[data-deep-link] .app-footer { display: none; }
   color: var(--text-muted);
 }
 
+/* Sous le champ : conseil de saisie, raccourcis, bouton du clavier mathématique (rangé là par dockAnswerControls) */
+.input-tip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+}
+
+.input-tip-row > .input-tip { flex: 1 1 18rem; margin: 0; }
+.input-tip-row > .kbd-hint { margin: 0; }
+@media (pointer: coarse) { .key-hint { display: none; } }
+
 /* Clavier Mathématique Virtuel */
 .virtual-keyboard-section {
   border: 1px solid var(--border-color);
@@ -2143,6 +2196,16 @@ html[data-deep-link] .app-footer { display: none; }
   padding: 0.75rem;
   background-color: var(--bg-subtle);
 }
+
+/* Clavier fermé : aucune bande vide entre la réponse et « Valider » */
+.exercise-workspace-box > .virtual-keyboard-section:not(.is-open) { display: none; }
+
+/* Réponse donnée : la correction vient juste sous le champ */
+.exercise-workspace-box.is-answered :is(.input-tip-row, .virtual-keyboard-section),
+.exercise-workspace-box.is-answered.is-typed > .exo-actions-bar { display: none; }
+
+.keyboard-toggle-bar:empty,
+.exercise-workspace-box .keyboard-toggle-bar { display: none; }
 
 .keyboard-toggle-bar {
   display: flex;
@@ -2221,6 +2284,7 @@ html[data-deep-link] .app-footer { display: none; }
   transition: var(--transition);
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
 }
 
@@ -2366,6 +2430,12 @@ html[data-deep-link] .app-footer { display: none; }
   margin-bottom: 0;
 }
 
+/* Téléphone : deux cadres l'un dans l'autre laissaient 256 px au corrigé sur 390, une figure ou un calcul n'y tenait pas */
+@media screen and (max-width: 480px) {
+  .feedback-card { padding: 0.9rem 0.7rem; }
+  .feedback-solution { padding: 0.85rem 0.7rem; }
+}
+
 .hint-content {
   margin-top: 0.75rem;
   padding: 0.9rem 1.15rem;
@@ -2376,6 +2446,27 @@ html[data-deep-link] .app-footer { display: none; }
   font-size: 1rem;
   line-height: 1.65;
   box-shadow: var(--shadow-sm);
+}
+
+/* Remarque sur l'erreur commise (js/fautes.js), au-dessus de l'indice ou de la correction */
+.mistake-note {
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.9rem;
+  border-left: 4px solid var(--warning, #f59e0b);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background-color: var(--bg-surface);
+  color: var(--text-main);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.mistake-note > strong {
+  display: block;
+  font-size: 0.9rem;
+}
+
+.mistake-note p.math-p {
+  margin: 0.15rem 0 0;
 }
 
 .hint-content .katex-display {
@@ -2505,6 +2596,15 @@ html[data-deep-link] .app-footer { display: none; }
 .method-step-item:last-child {
   border-bottom: none;
 }
+
+/* Étapes numérotées, titre sur sa propre ligne (MathsRenderer.stepsHtml) */
+.method-steps.is-numbered { counter-reset: etape; }
+.method-steps.is-numbered > .method-step-item { counter-increment: etape; }
+.method-steps.is-numbered > .method-step-item > :first-child::before { content: counter(etape) '. '; font-weight: 700; color: var(--primary-text); }
+.math-p.step-title { margin: 0 0 0.2rem; }
+.math-p.step-title + .math-p { margin-top: 0; }
+
+.course-traps > ul { padding-left: 1.2rem; }
 
 .course-cta-box {
   text-align: center;
@@ -2666,34 +2766,50 @@ html[data-deep-link] .app-footer { display: none; }
 
 .stats-overview-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1rem;
-  margin-bottom: 2rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
 }
 
+/* Icône à gauche, valeur et libellé à droite : une seule bande basse */
 .stat-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
-  padding: 1.25rem;
-  display: flex;
-  flex-direction: column;
+  padding: 0.7rem 0.9rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  text-align: center;
-  gap: 0.25rem;
+  column-gap: 0.7rem;
 }
 
-.stat-icon { font-size: 2rem; margin-bottom: 0.25rem; }
-.stat-val { font-size: 1.5rem; font-weight: 800; color: var(--primary-text); }
-.stat-lbl { font-size: 0.8rem; color: var(--text-muted); }
+.stat-icon { grid-row: 1 / 3; font-size: 1.5rem; line-height: 1; }
+.stat-val { font-size: 1.15rem; font-weight: 800; line-height: 1.25; color: var(--primary-text); }
+.stat-lbl { font-size: 0.78rem; line-height: 1.3; color: var(--text-muted); }
 
 .stats-section {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
-  padding: 1.5rem;
-  margin-bottom: 1.5rem;
+  padding: 1.1rem 1.25rem;
+  margin-bottom: 1rem;
 }
+.stats-intro { margin: 0 0 1rem; font-size: 0.88rem; line-height: 1.55; color: var(--text-muted); }
+
+/* Conseils « À travailler maintenant » (Bilan) et « À travailler ensuite » (accueil) */
+.next-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0.6rem; }
+.next-step {
+  display: flex; align-items: center; gap: 0.8rem; width: 100%; height: 100%; min-height: 60px; padding: 0.6rem 0.9rem; text-align: left;
+  background: var(--bg-surface); border: 1px solid var(--border-color); border-left: 4px solid var(--primary); border-radius: var(--radius-md);
+  color: var(--text-main); font: inherit; cursor: pointer;
+}
+.next-step:hover, .mastery-row:hover { background: var(--bg-subtle); }
+.next-step:focus-visible, .mastery-row:focus-visible, .home-chapter:focus-visible, .chapter-trophy-card:focus-visible, .badge-family > summary:focus-visible { outline: 3px solid var(--border-focus); outline-offset: 2px; }
+.next-step-icon { font-size: 1.35rem; line-height: 1; }
+.next-step-text { flex: 1; min-width: 0; }
+.next-step-text strong { display: block; font-size: 0.95rem; line-height: 1.3; }
+.next-step-text > span { display: block; font-size: 0.84rem; line-height: 1.4; color: var(--text-muted); }
+.next-step-go { flex-shrink: 0; font-size: 0.85rem; font-weight: 700; color: var(--primary-text); }
 
 .stats-section h3 {
   font-size: 1.15rem;
@@ -2743,6 +2859,10 @@ html[data-deep-link] .app-footer { display: none; }
 }
 
 .chapter-trophy-card {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
@@ -2791,10 +2911,8 @@ html[data-deep-link] .app-footer { display: none; }
 .chapter-trophy-name {
   font-size: 0.94rem;
   font-weight: 700;
+  line-height: 1.3;
   color: var(--text-main);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   flex: 1;
 }
 
@@ -3001,7 +3119,7 @@ html[data-deep-link] .app-footer { display: none; }
 }
 
 .chapter-trophy-card.unlocked.tier-4 .rank-single-status {
-  color: #059669;
+  color: #047857;
 }
 
 .rank-single-title {
@@ -3014,27 +3132,34 @@ html[data-deep-link] .app-footer { display: none; }
   line-height: 1.3;
 }
 
-.chapters-mastery-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
+.chapters-mastery-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); gap: 0.15rem 1.25rem; }
 
+/* Une ligne par chapitre : médaille, titre et rang, barre, pourcentage ; toute la ligne ouvre le chapitre */
 .mastery-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: 2.1rem minmax(0, 1fr) 5.5rem 3rem;
   align-items: center;
-  gap: 1rem;
+  gap: 0.7rem;
+  min-height: 48px;
+  padding: 0.3rem 0.5rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-main);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
-
-.mastery-left {
-  width: 220px;
-  display: flex;
-  gap: 0.5rem;
-  font-size: 0.85rem;
-}
+.mastery-medal { display: flex; justify-content: center; font-size: 1.4rem; line-height: 1; }
+.mastery-medal img { width: 2.1rem; height: 2.1rem; }
+.mastery-row.is-new .mastery-medal { opacity: 0.45; }
+.mastery-left { min-width: 0; }
+.mastery-name { display: block; font-size: 0.9rem; font-weight: 600; line-height: 1.3; }
+.mastery-code { font-weight: 800; }
+.mastery-rank { display: block; font-size: 0.78rem; line-height: 1.3; color: var(--text-muted); }
 
 .mastery-bar-wrapper {
-  flex: 1;
+  display: block;
   height: 8px;
   background-color: var(--bg-subtle);
   border-radius: var(--radius-full);
@@ -3042,18 +3167,31 @@ html[data-deep-link] .app-footer { display: none; }
 }
 
 .mastery-bar-fill {
+  display: block;
   height: 100%;
   border-radius: var(--radius-full);
   transition: width 0.4s ease;
 }
 
-.mastery-percent {
-  font-size: 0.8rem;
-  font-weight: 600;
-  width: 140px;
-  text-align: right;
-  color: var(--text-muted);
+.mastery-percent { font-size: 0.85rem; font-weight: 700; text-align: right; color: var(--text-muted); }
+
+/* Accueil de l'élève qui revient : conseils et chapitres de sa classe */
+#home-view.is-returning .home-hero-banner :is(.hero-desc, .app-badge-zpd) { display: none; }
+.home-next > .home-change-class { display: block; margin: 0.6rem auto 0; }
+@media screen and (min-width: 769px) { .home-next > .home-change-class { display: none; } }
+.home-next .home-section-title { margin: 0 0 0.6rem; }
+.home-next .next-steps + .home-section-title { margin-top: 1.1rem; }
+.home-chapters { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.5rem; }
+.home-chapter {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.2rem 0.6rem; min-height: 52px; padding: 0.5rem 0.75rem;
+  background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); color: var(--text-main); text-decoration: none;
 }
+.home-chapter:hover { border-color: var(--primary); }
+.home-chapter-code { font-size: 0.8rem; font-weight: 800; color: var(--primary-text); }
+.home-chapter-name { font-size: 0.86rem; font-weight: 600; line-height: 1.3; }
+.home-chapter-pct { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); }
+.home-chapter-bar { grid-column: 1 / -1; height: 4px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; }
+.home-chapter-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--success, #10b981); }
 
 .stats-footer-actions {
   display: flex;
@@ -3126,6 +3264,58 @@ html[data-deep-link] .app-footer { display: none; }
   border-bottom: none;
 }
 
+/* Colonnes en pointillés : on voit d'un coup d'œil quelle image va avec quel nombre */
+.math-table :is(th, td) + :is(th, td) { border-left: 1px dotted var(--table-dots); }
+
+/* Tableaux de signes et de variations (signTable, js/mathRenderer.js) : trait plein après la première colonne, pointillés sous chaque valeur, flèches obliques, double barre où la fonction n'est pas définie */
+.math-table-container.is-signs { width: fit-content; max-width: 100%; margin-inline: auto; border-color: var(--table-dots); break-inside: avoid; }
+.math-table--signs { --vt-haut: 5.25rem; width: auto; }
+table.math-table.math-table--signs :is(th, td) { position: relative; text-align: center; border-color: var(--table-dots); }
+.math-table--signs th { border-bottom-width: 1px; }
+.math-table--signs :is(th, td) { padding-inline: 0.6rem; }
+.math-table--signs :is(th, td) + :is(th, td) { border-left: none; }
+.math-table--signs :is(th, td):first-child { border-right: 1px solid var(--table-dots); }
+.math-table--signs tbody tr:hover { background-color: transparent; }
+.math-table--signs .vt-i { min-width: 3.5rem; }
+.vt-z::before, .vt-z::after { content: ''; position: absolute; left: calc(50% - 0.5px); border-left: 1px dotted currentColor; }
+.vt-z::before { top: 0; bottom: calc(50% + 0.75em); }
+.vt-z::after { top: calc(50% + 0.75em); bottom: 0; }
+.vt-z:empty::before { bottom: 0; }
+.vt-z:empty::after { content: none; }
+.vt-ii::after { content: ''; position: absolute; top: -1px; bottom: -1px; left: calc(50% - 2.5px); width: 5px; border: solid currentColor; border-width: 0 1.5px; box-sizing: border-box; }
+.vt-var > td { height: var(--vt-haut); padding-block: 0.5rem; }
+.vt-var > .vt-h { vertical-align: top; }
+.vt-var > .vt-b { vertical-align: bottom; }
+.vt-var > .vt-m > span { position: relative; top: calc((0.5 - var(--y, 0.5)) * 3rem); }
+.vt-fleche { position: absolute; left: 2px; top: calc(0.6rem + (100% - 1.2rem) * var(--t, 0) / var(--k, 1)); width: calc(100% - 4px); height: calc((100% - 1.2rem) / var(--k, 1)); }
+.vt-plat > .vt-fleche { top: calc(0.7rem + (100% - 1.4rem - 16px) * (1 - var(--y, 0.5))); height: 16px; }
+.vt-lim { display: grid; grid-template-columns: 1fr 1fr; height: 100%; min-height: calc(var(--vt-haut) - 1rem); }
+.vt-lim > span { align-self: center; padding-right: 0.5rem; }
+.vt-lim > span + span { padding: 0 0 0 0.5rem; }
+.vt-lim > .vt-h { align-self: start; }
+.vt-lim > .vt-b { align-self: end; }
+@media (max-width: 640px) { .math-table--signs { --vt-haut: 4.75rem; } table.math-table--signs.math-table :is(th, td) { padding-inline: 0.3rem; } .math-table--signs .vt-i { min-width: 1.8rem; } }
+.math-table-container.is-tight .vt-i { min-width: 1.5rem; }
+@media print { .math-table--signs { --vt-haut: 4.5rem; } .math-table--signs .vt-i { min-width: 3rem; } }
+
+/* Un mot n'est jamais coupé en deux dans une case : le tableau défile plutôt (césure avec trait d'union si le navigateur connaît le français) */
+.math-table {
+  overflow-wrap: break-word;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+}
+
+/* Tableau trop large d'un rien : il tient en entier avec des marges serrées et des formules sur deux lignes (fitTables, js/mathRenderer.js) */
+.math-table-container.is-tight :is(.katex.math-short, .math-glue:has(> .math-short)) { white-space: normal; }
+.math-table-container.is-tight .math-table :is(th, td) { padding-inline: 0.25rem; }
+
+/* Sur la feuille, un tableau ne défile pas : ses en-têtes passent à la ligne */
+@media print {
+  .math-table th { white-space: normal; }
+  .math-table th, .math-table td { padding: 0.4rem 0.55rem; }
+  .math-table :is(.katex.math-short, .math-glue:has(> .math-short)) { white-space: normal; }
+}
+
 .math-table tbody tr:hover {
   background-color: var(--bg-hover);
 }
@@ -3157,6 +3347,7 @@ html[data-deep-link] .app-footer { display: none; }
 }
 
 .math-inline-code {
+  overflow-wrap: anywhere;
   background-color: var(--bg-subtle);
   color: var(--primary-text);
   padding: 0.15rem 0.45rem;
@@ -3247,11 +3438,19 @@ html[data-deep-link] .app-footer { display: none; }
   flex-wrap: wrap;
 }
 
-.tier-right-actions {
+.feedback-next { display: flex; margin: 1rem 0 0 auto; }
+
+/* Autres actions du chapitre, sous l'exercice */
+.exo-more-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
+  margin-top: 0.75rem;
 }
+
+.exo-more-actions .btn-sm { min-height: 32px; }
 
 .btn-sm {
   padding: 4px 10px;
@@ -3356,7 +3555,8 @@ html[data-deep-link] .app-footer { display: none; }
   margin-bottom: 0.4rem;
 }
 
-.form-select {
+.form-select,
+.form-input {
   width: 100%;
   padding: 0.6rem 0.75rem;
   border-radius: var(--radius-md);
@@ -3367,7 +3567,8 @@ html[data-deep-link] .app-footer { display: none; }
   outline: none;
 }
 
-.form-select:focus {
+.form-select:focus,
+.form-input:focus {
   border-color: var(--primary);
 }
 
@@ -3498,9 +3699,18 @@ html[data-deep-link] .app-footer { display: none; }
   justify-content: center;
   align-items: center;
   text-align: center;
-  padding: 3rem 2rem;
+  padding: 2rem;
+  min-height: 0;
+  overflow-y: auto;
   background: radial-gradient(circle at center, var(--bg-surface) 0%, var(--bg-subtle) 100%);
 }
+/* Question plus haute que la fenêtre : fitStage la réduit, puis elle défile ; les boutons restent visibles */
+#diapo-screen-run { min-height: 0; }
+#diapo-screen-run .diapo-main-stage { justify-content: safe center; }
+.diapo-main-stage { --diapo-col-font: calc(1.15rem * var(--diapo-fit, 1)); }
+.diapo-main-stage .math-p > em:only-child { font-size: 0.75em; color: var(--text-muted); }
+.diapo-main-stage :is(.math-code-container, .math-list) { width: fit-content; max-width: 100%; margin: 0.5em auto; text-align: left; }
+.diapo-main-stage .math-code-block { font-size: 0.75em; line-height: 1.5; }
 
 .diapo-stage-title {
   font-size: 1.2rem;
@@ -3515,9 +3725,12 @@ html[data-deep-link] .app-footer { display: none; }
 }
 
 .diapo-stage-body {
-  font-size: 1.7rem;
-  line-height: 1.8;
+  font-size: calc(1.7rem * var(--diapo-fit, 1));
+  line-height: 1.6;
   max-width: 800px;
+}
+@media screen and (min-width: 769px) {
+  #diaporama-modal:not(.diapo-fullscreen) .diapo-stage-body svg:not(.katex svg) { width: auto; height: auto; max-height: calc(38vh * var(--diapo-fit, 1)); }
 }
 
 .diapo-bottom-controls {
@@ -3739,6 +3952,80 @@ html[data-deep-link] .app-footer { display: none; }
   gap: 0.75rem;
 }
 
+/* Une ligne par question, numéro à gauche ; --diapo-font-size suit les boutons de zoom */
+.diapo-mm-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  font-size: var(--diapo-font-size, 1.15rem);
+  line-height: 1.5;
+}
+/* La question commence par une figure : le numéro reste en haut, sinon il s'aligne sur le texte placé sous la figure */
+.diapo-mm-item--figure { align-items: flex-start; }
+.diapo-mm-num {
+  flex: 0 0 auto;
+  min-width: 1.7rem;
+  text-align: right;
+  font-weight: 800;
+}
+.diapo-mm-content {
+  flex: 1;
+  min-width: 0;
+}
+.diapo-mm-sol-text {
+  margin-top: 0.35rem;
+  padding: 0.5rem 0.75rem;
+  background-color: #f8fafc;
+  border-left: 3px solid #3b82f6;
+  border-radius: 4px;
+}
+/* Choix d'un QCM : sur la feuille, puis sur l'écran de question */
+.diapo-mm-choices,
+.diapo-choices {
+  margin: 0.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.diapo-mm-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 1.6rem;
+}
+.diapo-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11em), 1fr));
+  gap: 0.45em 0.9em;
+  margin-top: 0.8em;
+  text-align: left;
+  font-size: 0.85em;
+  line-height: 1.4;
+}
+.diapo-choices li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  padding: 0.35em 0.7em;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+}
+.diapo-choices strong { color: var(--primary-text); }
+.diapo-choices .math-p { display: inline; margin: 0; }
+.diapo-stage-body:has(.diapo-choices) { width: 100%; }
+@media screen and (min-width: 900px) {
+  .diapo-stage-body > .diapo-with-figure { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); align-items: center; gap: 1em; }
+  .diapo-stage-body > .diapo-with-figure > .diapo-choices { grid-template-columns: 1fr; margin-top: 0; }
+}
+/* Un programme reste lisible sur la feuille blanche */
+.diapo-mm-sheet .math-code-container {
+  margin: 0.4rem 0;
+  border-color: #cbd5e1;
+  background-color: #f8fafc;
+  box-shadow: none;
+}
+.diapo-mm-sheet .math-code-block { padding: 0.5rem 0.9rem; font-size: 0.88em; }
+.diapo-mm-sheet .math-list { margin: 0.2rem 0 0.2rem 1.4rem; }
+
 /* important : prime sur une règle concurrente plus spécifique ou plus tardive */
 .diapo-mm-ans-badge {
   display: inline-block;
@@ -3765,6 +4052,11 @@ html[data-deep-link] .app-footer { display: none; }
 
 .diapo-mm-sheet br {
   display: none;
+}
+
+/* Détail d'un calcul : une étape par ligne */
+.diapo-mm-sheet .diapo-mm-sol-text br {
+  display: inline;
 }
 
 .diapo-mm-sheet * {
@@ -5372,7 +5664,9 @@ html[data-deep-link] .app-footer { display: none; }
   border: 1px solid var(--border-color);
   color: var(--text-muted);
   border-radius: var(--radius-full);
-  padding: 2px 7px;
+  padding: 2px 9px;
+  min-height: 26px;
+  white-space: nowrap;
   cursor: pointer;
   transition: var(--transition);
   font-weight: 500;
@@ -6159,10 +6453,10 @@ html[data-deep-link] .app-footer { display: none; }
     white-space: nowrap;
   }
 
-  /* important : prime sur le style inline posé par le JS */
-  .tier-right-actions {
-    display: none !important;
-  }
+  /* Les onglets sont dans la barre du bas ; la remise à zéro est au bas du Bilan */
+  .chapter-tabs-row { display: contents; }
+  .chapter-tabs-row > .btn-reset-chapter { display: none; }
+  .input-row .submit-buttons-group { flex: 1 1 100%; }
   .tier-selector-row { flex-wrap: nowrap; }
   .tier-left-group { position: relative; min-width: 0; flex: 1; overflow-x: auto; scrollbar-width: none; }
   .tier-pills-group { flex-wrap: nowrap; }
@@ -6262,24 +6556,13 @@ html[data-deep-link] .app-footer { display: none; }
   }
 
   /* Bilan : les 4 indicateurs en grille 2×2 */
-  .stats-overview-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.6rem;
-    margin-bottom: 1.25rem;
-  }
-
-  .stats-overview-grid .stat-card {
-    padding: 0.7rem 0.5rem;
-  }
-
-  .stats-overview-grid .stat-icon {
-    font-size: 1.4rem;
-    margin-bottom: 0;
-  }
-
-  .stats-overview-grid .stat-val {
-    font-size: 1.25rem;
-  }
+  .stats-overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  .stat-card { padding: 0.55rem 0.6rem; column-gap: 0.5rem; }
+  .stat-icon { font-size: 1.25rem; }
+  .stat-val { font-size: 1.02rem; }
+  .stats-section { padding: 0.9rem 0.8rem; }
+  .mastery-row { grid-template-columns: 2.1rem minmax(0, 1fr) 3rem; padding: 0.35rem 0.2rem; }
+  .mastery-bar-wrapper { grid-column: 2 / -1; grid-row: 2; height: 6px; }
 
   .help-buttons-group .btn-give-up {
     flex-basis: 100%;
@@ -6295,7 +6578,7 @@ html[data-deep-link] .app-footer { display: none; }
   }
 
   /* important : prime sur le style inline posé par le JS */
-  .exo-actions-bar .btn-primary {
+  :is(.exo-actions-bar, .input-row) .btn-primary {
     width: 100%;
     justify-content: center !important;
     min-height: 50px !important;
@@ -6369,8 +6652,10 @@ html[data-deep-link] .app-footer { display: none; }
     padding: 6px 10px;
   }
 
+  .math-table th { white-space: normal; }
+
   .math-table th, .math-table td {
-    padding: 0.6rem 0.75rem;
+    padding: 0.5rem 0.4rem;
     font-size: 0.88rem;
   }
 
@@ -6870,6 +7155,7 @@ html[data-deep-link] .app-footer { display: none; }
 }
 
 [data-theme="dark"] .method-step-item {
+  padding: 0.5rem 0.75rem;
   background-color: #182334;
   border-left: 3px solid #60a5fa;
   color: #cbd5e1;
@@ -6982,7 +7268,7 @@ html[data-deep-link] .app-footer { display: none; }
   border-bottom-color: #334155;
 }
 
-[data-theme="dark"] .form-select {
+[data-theme="dark"] :is(.form-select, .form-input) {
   background-color: #162032;
   border-color: var(--input-border);
   color: #f8fafc;
@@ -8170,6 +8456,21 @@ html[data-deep-link] .app-footer { display: none; }
   border-bottom: 1px solid var(--border-color);
   padding-bottom: 1.25rem;
 }
+.diapo-badge-socle, .diapo-badge-defi { flex: none; white-space: nowrap; }
+.diapo-recap-body { font-size: calc(0.89 * var(--diapo-font-size, 1.15rem)); }
+@media screen and (max-width: 768px) {
+  .diapo-recap-double { grid-template-columns: minmax(0, 1fr); }
+  .diapo-mm-sheet-wrapper { padding: 0.6rem; }
+  .diapo-mm-sheet { padding: 1rem 0.9rem; }
+  .diapo-mm-sheet-header { flex-wrap: wrap; gap: 0.6rem; }
+  .diapo-chapters-select-section { max-height: none; }
+  .diapo-chapters-select-section legend { float: none; }
+  .diapo-chapters-actions { justify-content: flex-start; }
+}
+@media (pointer: coarse) {
+  .diapo-chip { padding: 8px 12px; font-size: 0.88rem; }
+  .diapo-chip input { width: 18px; height: 18px; }
+}
 
 /* =========================================================================
    3. RECONSTITUTION DE PREUVE FORMELLE (LICENCE)
@@ -8525,9 +8826,8 @@ html[data-deep-link] .app-footer { display: none; }
   #keyboard-drawer,
   .virtual-keyboard-wrapper,
   .audio-indicator,
-  .confetti-canvas,
-  #toast-container,
-  .user-toast,
+  #maths-confetti-canvas,
+  .app-toast,
   .course-traps-btn {
     display: none !important;
     visibility: hidden;
@@ -8568,9 +8868,12 @@ html[data-deep-link] .app-footer { display: none; }
     print-color-adjust: exact;
   }
 
+  /* La marge @page est à 0 : la marge est portée par la page elle-même, répétée sur chaque feuille */
   body {
     padding: 12mm 16mm 14mm 16mm;
     box-sizing: border-box;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
 
   /* 4. Lisibilité absolue des formules mathématiques KaTeX (noir pur) */
@@ -8809,6 +9112,11 @@ html[data-deep-link] .app-footer { display: none; }
     max-width: 100% !important;
   }
 
+  /* Repères gradués et figures hautes (260 px et plus) : à 165 px, leurs nombres s'imprimaient en moins de 6 points */
+  .geo-svg-figure:is([height^="26"], [height^="27"], [height^="28"], [height^="29"], [height^="3"], [height^="4"]) {
+    max-height: 235px !important;
+  }
+
   .geo-svg-figure text {
     fill: #000000;
   }
@@ -8864,7 +9172,8 @@ html[data-deep-link] .app-footer { display: none; }
 [role="button"]:focus-visible {
   border-radius: var(--radius-md);
 }
-.form-select:focus-visible {
+.form-select:focus-visible,
+.form-input:focus-visible {
   outline: 3px solid var(--border-focus);
 }
 
@@ -9564,6 +9873,24 @@ button.status-pill {
 .course-sheet-title { font-size: 1.5em; font-weight: 700; }
 [data-theme="dark"] .home-streak-val { color: #fb923c; }
 
+/* Objectif du palier en cours (renderTierProgressPanel) */
+.tier-progress-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.9rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 10px;
+  border: 1px solid rgba(37, 99, 235, 0.25);
+  background: rgba(37, 99, 235, 0.06);
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+/* Icône puis texte (paliers terminés, palier de fête) : le texte reste à côté de l'icône, même sur téléphone */
+.tier-progress-panel > span[aria-hidden]:first-child + span { flex: 1; min-width: 12rem; }
+.tier-progress-note { flex-basis: 100%; color: var(--text-muted); }
+
 /* Pastilles des dernières questions du palier : forme et signe en plus de la couleur */
 .tier-dots {
   display: inline-flex;
@@ -9827,7 +10154,7 @@ button.status-pill {
   font-weight: 700;
   background: none;
   border: none;
-  padding: 0;
+  padding: 3px 0;
   color: inherit;
   text-decoration: underline;
   cursor: pointer;
@@ -9943,10 +10270,19 @@ button.status-pill {
 [data-theme="dark"] .badge-item.fx-t3::after, [data-theme="dark"] .fx-t3 .chapter-single-rank-banner::after { background: linear-gradient(90deg, transparent, rgba(254, 240, 138, 0.4), transparent); }
 
 /* Vitrine des badges */
-.badge-family { margin-bottom: 1.4rem; }
-.badge-family-title { margin: 0 0 0.2rem; font-size: 1rem; display: flex; align-items: baseline; gap: 0.5rem; }
-.badge-family-count { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
-.badge-family-intro { margin: 0 0 0.7rem; font-size: 0.85rem; color: var(--text-muted); }
+.badge-family { border-top: 1px solid var(--border-color); padding: 0.2rem 0; }
+.badge-family[open] { padding-bottom: 1rem; }
+div.badge-family { padding: 0.7rem 0 1rem; }
+.badge-family-title { margin: 0; font-size: 1rem; font-weight: 700; color: var(--text-main); display: flex; align-items: center; flex-wrap: wrap; gap: 0.2rem 0.6rem; min-height: 44px; }
+summary.badge-family-title { cursor: pointer; list-style: none; border-radius: var(--radius-sm); }
+summary.badge-family-title::-webkit-details-marker { display: none; }
+summary.badge-family-title::before { content: "›"; width: 0.8rem; font-size: 1.3rem; line-height: 1; color: var(--text-muted); transition: transform 0.15s; }
+.badge-family[open] > summary::before { transform: rotate(90deg); }
+.badge-family-count { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+.badge-family-medals { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem; font-size: 1.1rem; }
+.badge-family-medals img { width: 1.8rem; height: 1.8rem; }
+.badge-family-medals > span:last-child:not([class]) { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+.badge-family-intro { margin: 0 0 0.7rem; font-size: 0.85rem; line-height: 1.55; color: var(--text-muted); }
 .level-badge .badge-info { flex: 1; min-width: 0; }
 .badge-head { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
 .badge-head strong { margin-right: auto; }
@@ -9956,7 +10292,7 @@ button.status-pill {
 .tier-pill-3 { background: #fef08a; color: #713f12; }
 .tier-pill-4 { background: #cffafe; color: #155e75; }
 .tier-pill-5 { background: linear-gradient(90deg, #fde68a, #fbcfe8); color: #78350f; }
-.badge-fav-btn { background: none; border: none; cursor: pointer; font-size: 1.1rem; line-height: 1; padding: 0.1rem 0.2rem; color: var(--text-muted); position: relative; z-index: 1; }
+.badge-fav-btn { background: none; border: none; cursor: pointer; font-size: 1.2rem; line-height: 1; min-width: 30px; min-height: 30px; padding: 0; color: var(--text-muted); position: relative; z-index: 1; }
 .badge-fav-btn.is-fav { color: #eab308; }
 .badge-fav-btn:focus-visible { outline: 2px solid var(--primary, #4f46e5); border-radius: 4px; }
 .badge-progress { height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--text-muted) 20%, transparent); margin-top: 0.35rem; overflow: hidden; }
@@ -10081,7 +10417,7 @@ button.status-pill {
   .diapo-top-hud { flex-wrap: wrap; }
   .diapo-top-hud .diapo-timer-box { flex: 1 0 100%; order: 3; }
 }
-#diapo-time-text { white-space: nowrap; }
+#diapo-time-text { width: auto; min-width: 45px; white-space: nowrap; }
 @media (max-width: 900px) {
   .diapo-mm-topbar { flex-wrap: wrap; }
   .diapo-mm-topbar-actions { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
@@ -10779,6 +11115,8 @@ button.event-reward { cursor: pointer; }
   transition: opacity 0.2s, transform 0.2s;
 }
 .season-feve .event-art { width: 100%; height: 100%; display: block; }
+/* Téléphone et tablette : la fève se cache dans la barre de sélection du chapitre, à gauche du pourcentage */
+.mobile-chapter-trigger-bar .season-feve { right: 5.4rem; bottom: auto; top: calc(50% - 17px); }
 .season-feve:hover, .season-feve:focus-visible { opacity: 1; transform: scale(1.2) rotate(-8deg); }
 .season-feve:focus-visible { outline: 3px solid #d4a017; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .season-feve { transition: none; } .season-feve:hover { transform: none; } }
@@ -11000,8 +11338,7 @@ html[data-season="noel"]:not([data-simple]) .season-banner-btn { text-shadow: no
 /* Exercices en plein écran (MathsApp.setExerciseFocus) : il ne reste que les paliers et l'exercice */
 @media screen {
   body.exo-focus > :is(.app-header, .app-footer, .mobile-chapter-trigger-bar, .pwa-install-banner),
-  body.exo-focus :is(.sidebar-chapters, .chapter-hero-banner, .tabs-navigation-bar, .voie-switch, .concours-notice),
-  body.exo-focus .tier-right-actions { display: none !important; }
+  body.exo-focus :is(.sidebar-chapters, .chapter-hero-banner, .chapter-tabs-row, .voie-switch, .concours-notice, .exo-more-actions) { display: none !important; }
   body.exo-focus .app-container { display: block; max-width: 1200px; padding: 0.6rem; }
   body.exo-focus .adaptive-control-panel { margin-bottom: 0.6rem; padding: 0.5rem 0.8rem; }
   body.exo-focus .exercise-workspace-box { gap: 0.8rem; padding: 1rem; }
@@ -11018,13 +11355,113 @@ html[data-season="noel"]:not([data-simple]) .season-banner-btn { text-shadow: no
 #btn-exo-focus:hover { background: var(--primary); color: #fff; }
 @media print { #btn-exo-focus { display: none !important; } }
 /* Téléphone : l'icône seule, pour laisser la place aux paliers */
+@media screen and (max-width: 768px) {
+  /* Le palier est écrit deux fois juste au-dessus : l'étiquette ne sert que pour un rappel ou une fête */
+  .exo-tier-tag:not(.is-review):not(.tier-season), .exo-header-right > .exo-skill-tag { display: none; }
+  .exo-header-bar .exo-title { flex: 1 1 0; order: 0; min-width: 0; margin: 0; }
+  .exo-header-right { align-self: flex-start; }
+}
 @media screen and (max-width: 480px) {
   #btn-exo-focus span { display: none; }
   #btn-exo-focus { min-width: 40px; min-height: 36px; justify-content: center; }
 }
 /* Écran tactile : les raccourcis clavier ne servent pas, la place oui */
 @media screen and (pointer: coarse) {
-  body.exo-focus .kbd-hint { display: none !important; }
+  .kbd-hint { display: none !important; }
+}
+
+/* =========================================================================
+   ÉCRAN D'UN CHAPITRE RESSERRÉ (à partir de 769 px) : l'énoncé et « Valider » doivent tenir
+   sur un portable de 650 px de haut et sur une tablette couchée, sans défiler
+   ========================================================================= */
+.chapter-tabs-row > .btn-reset-chapter { margin: 0 0 0 auto; padding: 4px 12px; min-height: 32px; font-size: 0.8rem; }
+
+@media screen and (min-width: 769px) {
+  /* En-tête sur deux petites lignes : cycles et niveaux, pastilles et outils */
+  .app-header-tools .header-inner { padding: 0.35rem 1rem; gap: 0.4rem 1rem; }
+  .app-header-tools .brand-container { gap: 0.6rem; }
+  .app-header-tools .brand-logo-img { width: 40px; height: 40px; }
+  .app-header-tools #app-main-title { font-size: 1.05rem; white-space: nowrap; }
+  .app-header-tools .app-curriculum-nav { gap: 0.25rem; min-width: 0; }
+  .app-header-tools .cycle-levels-group { flex-wrap: wrap; justify-content: center; }
+  .app-header-tools :is(.cycle-tab-btn, .level-pill) { min-height: 28px; }
+  .app-header-tools .header-user-status { flex-wrap: nowrap; gap: 0.6rem; }
+  .app-header-tools .header-actions-row { flex-wrap: nowrap; gap: 0.5rem; }
+  .app-header-tools .status-pills-row { display: grid; grid-template-columns: auto auto; gap: 0.25rem 0.3rem; }
+  .app-header-tools .status-pill { min-height: 32px; padding: 2px 10px; font-size: 0.78rem; white-space: nowrap; }
+  .app-header-tools #header-streak-pill { grid-area: 1 / 2; }
+  .app-header-tools #header-xp-pill { grid-area: 2 / 1 / 3 / 3; }
+  .app-header-tools .header-tools-grid-2x2 { gap: 0.25rem 0.35rem; }
+  .app-header-tools .header-tools-grid-2x2 .btn-icon-text { min-height: 32px; padding: 2px 10px; font-size: 0.8rem; }
+
+  .app-container:not(.home-active) { padding-top: 0.7rem; }
+  .main-workspace { gap: 0.6rem; }
+  .main-workspace > .voie-switch:not([hidden]),
+  .main-workspace > .concours-notice { margin: 0; }
+
+  /* Titre du chapitre et maîtrise sur une ligne ; le descriptif seulement si l'écran est haut */
+  .main-workspace > .chapter-hero-banner { padding: 0.5rem 1rem; gap: 1.25rem; }
+  .main-workspace > .chapter-hero-banner .hero-meta { display: none; }
+  .main-workspace > .chapter-hero-banner h2 { margin: 0; font-size: 1.15rem; line-height: 1.3; }
+  .main-workspace > .chapter-hero-banner .hero-mastery-gauge { display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; min-width: 0; padding: 0; border: 0; background: none; }
+  .hero-mastery-gauge .gauge-header { margin: 0; }
+  .hero-mastery-gauge .gauge-value { order: 1; font-size: 1.05rem; }
+  .hero-mastery-gauge .gauge-track { width: 90px; margin: 0; }
+
+  .chapter-tabs-row { display: flex; align-items: center; gap: 0.75rem; }
+  .chapter-tabs-row > .tabs-navigation-bar { margin: 0; padding: 0.25rem 0.35rem; gap: 0.25rem; }
+  .chapter-tabs-row .tab-btn { padding: 6px 14px; min-height: 36px; white-space: nowrap; }
+  .chapter-tabs-row > .btn-reset-chapter { white-space: nowrap; }
+
+  .adaptive-control-panel { padding: 0.45rem 0.9rem; margin-bottom: 0.6rem; }
+  .exercise-workspace-box { padding: 0.8rem 1.25rem 1.1rem; gap: 0.75rem; }
+  .exo-header-bar { margin-bottom: 0.25rem; }
+  /* Le palier est déjà affiché juste au-dessus : l'étiquette ne sert que pour un rappel ou une fête */
+  .exo-tier-tag:not(.is-review):not(.tier-season) { display: none; }
+  .exo-title { flex: 1 1 20rem; order: 0; margin: 0; }
+  .exo-body { line-height: 1.7; }
+  .exercise-input-zone { padding-top: 0.9rem; }
+  .input-row .submit-buttons-group { flex-shrink: 0; }
+  .exo-actions-bar { padding-top: 0.8rem; }
+  .help-buttons-group .btn-secondary { padding: 0.45rem 0.8rem; min-height: 36px; font-size: 0.82rem; }
+}
+
+/* Concours : six niveaux au lieu de trois, sur une seule ligne ; la place vient du slogan et de l'étiquette, déjà dite par le niveau choisi */
+@supports selector(:has(*)) {
+  @media screen and (min-width: 1280px) and (max-width: 1439px) {
+    .app-header-tools:has(#levels-group-concours.active) :is(.brand-tagline, .brand-level-tag) { display: none; }
+    .app-header-tools #levels-group-concours { flex-wrap: nowrap; gap: 0; }
+    .app-header-tools #levels-group-concours .level-pill { padding: 4px 7px; font-size: 0.72rem; }
+  }
+}
+
+/* Jusqu'à 1024 px, la barre de sélection donne déjà le chapitre et sa maîtrise ; elle reste collée en haut, pas l'en-tête */
+@media screen and (min-width: 769px) and (max-width: 1024px) {
+  .app-header-tools { position: relative; }
+  .main-workspace > .chapter-hero-banner { display: none; }
+  .app-container:not(.home-active) { padding-top: 0.25rem; }
+  .tier-selector-label { display: none; }
+}
+
+@media screen and (min-width: 769px) and (max-width: 1100px) {
+  .app-header-tools .app-curriculum-nav { flex-direction: row; flex-wrap: wrap; gap: 0.25rem 0.75rem; }
+}
+
+/* Fin des libellés longs (« (indice 1) », « , voir la correction ») : seulement si tout tient sur une ligne */
+@media screen and (max-width: 1439px) { .label-more { display: none; } }
+@media screen and (min-width: 1025px) and (max-width: 1279px) {
+  .tier-selector-label, .exo-header-right > .exo-skill-tag { display: none; }
+  .chapter-tabs-row .tab-btn { padding: 6px 10px; }
+}
+
+@media screen and (min-width: 769px) and (max-width: 1279px) {
+  .app-header-tools :is(.brand-tagline, .brand-level-tag, .cycle-icon) { display: none; }
+  .app-header-tools .settings-trigger { min-width: 40px; min-height: 40px; justify-content: center; }
+  .app-header-tools .settings-trigger .btn-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+@media screen and (min-width: 1025px) and (max-height: 899px) {
+  .main-workspace > .chapter-hero-banner #chapter-hero-desc { display: none; }
 }
 
 /* =========================================================================
@@ -11237,6 +11674,28 @@ html:not([data-simple]) .lac-hero .lac-title { max-width: calc(100% - 330px); }
 @media screen and (min-width: 769px) {
   .main-workspace .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 0.2rem 0; }
 }
+/* Avant de défiler à l'écran, ou d'être coupée sur le papier, une formule centrée passe à la ligne entre deux membres, sinon deux termes ou deux facteurs (voir .math-side et .math-keep) */
+.katex-display > .katex { white-space: normal; }
+.katex-display > .katex > .katex-html { text-wrap: balance; }
+.katex-display :is(.katex-html, .math-side, .math-keep) > .base { margin-block: 0.18em; }
+.katex-display > .katex > .katex-html > .tag { position: static; }
+/* Petit téléphone : un calcul aligné, qui ne peut pas passer à la ligne, tient dans la page */
+@media screen and (max-width: 400px) {
+  .katex-display > .katex { font-size: 1.1em; }
+}
+/* Formule et ponctuation voisine : pas de coupure entre elles ; la formule garde ses propres passages à la ligne */
+.math-glue { white-space: nowrap; }
+.math-glue > .katex { white-space: normal; }
+/* D'un seul tenant, sauf si la ligne entière est trop étroite ; dans un tableau, la colonne s'élargit */
+.katex.math-short, .math-keep { display: inline-block; max-width: 100%; text-wrap: balance; }
+.math-glue:has(> .math-short) { display: inline-block; max-width: 100%; white-space: normal; text-wrap: balance; }
+.math-glue > .katex.math-short { display: inline; }
+table :is(.katex.math-short, .math-glue:has(> .math-short)) { display: inline; white-space: nowrap; }
+/* Formule d'une phrase : elle passe à la ligne entre deux membres, sinon entre deux termes ; un produit ou une parenthèse courts ne sont jamais coupés (sauf dans un tableau, plus étroit) */
+.math-side { display: inline-block; max-width: 100%; }
+table .math-keep { display: inline; }
+/* Un peu d'air entre deux lignes de texte qui contiennent des fractions */
+:is(.course-card, .exo-body, .cours-card) :is(.katex-html, .math-side, .math-keep) > .base { margin-block: 0.12em; }
 .course-details-body a { color: var(--primary); font-weight: 700; }
 .course-details-body li > .math-p { margin: 0.2rem 0; }
 @media print {
@@ -11259,8 +11718,25 @@ html:not([data-simple]) .lac-hero .lac-title { max-width: calc(100% - 330px); }
 @media (max-width: 1024px) { .home-tools-grid .home-tool-card:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 
 /* Couleurs des figures et des encadrés de cours : fixes, un thème saisonnier change --primary */
-:root { --fig-bleu: #2563eb; --fig-rouge: #dc2626; --fig-vert: #047857; --fig-violet: #7c3aed; --fig-orange: #b45309; }
-[data-theme="dark"] { --fig-bleu: #60a5fa; --fig-rouge: #f87171; --fig-vert: #34d399; --fig-violet: #a78bfa; --fig-orange: #fbbf24; }
+:root { --fig-grille: #a3b1c6; --fig-bleu: #2563eb; --fig-rouge: #dc2626; --fig-vert: #047857; --fig-violet: #7c3aed; --fig-orange: #b45309; }
+[data-theme="dark"] { --fig-grille: #64748b; --fig-bleu: #60a5fa; --fig-rouge: #f87171; --fig-vert: #34d399; --fig-violet: #a78bfa; --fig-orange: #fbbf24; }
+/* Feuille récapitulative du rituel : blanche en thème sombre aussi, ses figures gardent donc les couleurs du thème clair */
+[data-theme="dark"] .diapo-mm-sheet {
+  --text-main: #0f172a; --text-muted: #5b6b7f; --border-color: #e2e8f0; --bg-surface: #ffffff; --bg-card: #ffffff; --bg-subtle: #f1f5f9; --primary: #2563eb; --danger: #dc2626;
+  --fig-grille: #a3b1c6; --fig-bleu: #2563eb; --fig-rouge: #dc2626; --fig-vert: #047857; --fig-violet: #7c3aed; --fig-orange: #b45309;
+}
+/* Quadrillage des anciennes figures, tracé dans la couleur très pâle des bordures : assez visible pour compter les carreaux */
+svg [stroke^="var(--border-color"], svg:not([aria-hidden]) :is([stroke="#cbd5e1"], [stroke="#e2e8f0"]) { stroke: var(--fig-grille); }
+/* Figures à couleurs fixes : en thème sombre, encre claire et textes éclaircis, sauf un texte posé sur un cadre de couleur claire ou sur un disque blanc */
+[data-theme="dark"] svg:not([aria-hidden]) :is([stroke="#0f172a"], [stroke="#1e293b"], [stroke="#334155"]) { stroke: var(--text-main); }
+[data-theme="dark"] svg:not([aria-hidden]) circle[fill="#0f172a"] { fill: var(--text-main); }
+[data-theme="dark"] svg text:not(rect:not([fill^="rgba"], [fill^="var(--bg"], [fill="none"]) + text, circle:is([fill="#ffffff"], [fill="#e2e8f0"]) + text)[fill="#0f172a"] { fill: var(--text-main); }
+[data-theme="dark"] svg text:not(rect:not([fill^="rgba"], [fill^="var(--bg"], [fill="none"]) + text, circle:is([fill="#ffffff"], [fill="#e2e8f0"]) + text):is([fill="#1e293b"], [fill="#334155"], [fill="#475569"], [fill="#64748b"]) { fill: var(--text-muted); }
+[data-theme="dark"] svg text:not(rect:not([fill^="rgba"], [fill^="var(--bg"], [fill="none"]) + text, circle:is([fill="#ffffff"], [fill="#e2e8f0"]) + text):is([fill="#2563eb"], [fill="#1d4ed8"], [fill="#1e3a8a"]) { fill: var(--fig-bleu); }
+[data-theme="dark"] svg text:not(rect:not([fill^="rgba"], [fill^="var(--bg"], [fill="none"]) + text, circle:is([fill="#ffffff"], [fill="#e2e8f0"]) + text):is([fill="#dc2626"], [fill="#e11d48"], [fill="#b91c1c"], [fill="#ef4444"]) { fill: var(--fig-rouge); }
+[data-theme="dark"] svg text:not(rect:not([fill^="rgba"], [fill^="var(--bg"], [fill="none"]) + text, circle:is([fill="#ffffff"], [fill="#e2e8f0"]) + text):is([fill="#b45309"], [fill="#c2410c"], [fill="#a16207"], [fill="#d97706"], [fill="#ea580c"]) { fill: var(--fig-orange); }
+[data-theme="dark"] svg text:not(rect:not([fill^="rgba"], [fill^="var(--bg"], [fill="none"]) + text, circle:is([fill="#ffffff"], [fill="#e2e8f0"]) + text):is([fill="#0e7490"], [fill="#047857"], [fill="#059669"], [fill="#16a34a"]) { fill: var(--fig-vert); }
+[data-theme="dark"] svg text:not(rect:not([fill^="rgba"], [fill^="var(--bg"], [fill="none"]) + text, circle:is([fill="#ffffff"], [fill="#e2e8f0"]) + text)[fill="#7c3aed"] { fill: var(--fig-violet); }
 /* Encadrés de cours (::: dans les contenus, js/mathRenderer.js), communs à l'application et aux pages de cours */
 .cb { margin: 1rem 0; padding: 0.8rem 1.1rem; border: 1px solid var(--border-color); border-left: 4px solid var(--cb, var(--primary)); border-radius: 0 var(--radius-md) var(--radius-md) 0; background: var(--cb-bg, var(--bg-subtle)); min-width: 0; overflow-wrap: break-word; }
 .cb > :last-child { margin-bottom: 0; }
@@ -11287,9 +11763,33 @@ html:not([data-simple]) .lac-hero .lac-title { max-width: calc(100% - 330px); }
 .course-recap { border-left: 4px solid var(--success); }
 /* Figures seulement : les radicaux de KaTeX sont aussi des svg, leur hauteur ne doit pas changer */
 .course-card svg.geo-svg-figure, .course-card svg[role="img"] { max-width: 100%; height: auto; }
-@media (max-width: 600px) { .cb { padding: 0.7rem 0.8rem; } .cb.course-details { padding: 0; } }
+/* Objectifs et plan : repliés sur téléphone à l'ouverture (js/app/course.js) */
+.course-fold > summary { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; cursor: pointer; list-style: none; }
+.course-fold > summary::-webkit-details-marker { display: none; }
+.course-fold > summary h3 { margin: 0; flex: 1 1 auto; }
+.course-fold > summary::after { content: ''; flex: 0 0 auto; width: 0.6rem; height: 0.6rem; margin-right: 0.3rem; border-right: 2.5px solid var(--primary-text); border-bottom: 2.5px solid var(--primary-text); transform: rotate(45deg); }
+.course-fold[open] > summary::after { transform: rotate(-135deg); }
+.course-fold[open] > summary { margin-bottom: 0.5rem; }
+@media screen and (max-width: 600px) {
+  .course-flashcards-section { padding: 1rem 0.9rem; }
+  .flashcards-grid { gap: 0.7rem; }
+  .flashcard-card { min-height: 0; padding: 0.7rem 0.85rem; }
+  .flashcard-card .flashcard-pill { display: none; }
+  .flashcard-question-text { margin-bottom: 0.5rem; }
+  .btn-sm-flashcards { width: 100%; min-height: 44px; justify-content: center; }
+  .cours-cta { display: grid; grid-template-columns: 1fr 1fr; }
+  .cours-cta > .cours-cta-main { grid-column: 1 / -1; }
+  .course-card { padding: 1rem 0.9rem; margin-bottom: 0.9rem; }
+  .course-card.course-fold { padding-block: 0.35rem; }
+  .course-card.course-fold[open] { padding-bottom: 1rem; }
+  .cb { margin: 0.7rem 0; padding: 0.6rem 0.75rem; }
+  .cb.course-details { padding: 0; }
+  .course-card .katex-display { margin: 0.55rem 0; }
+}
+@media print { .course-fold > summary::after { display: none; } .course-fold > summary { min-height: 0; } }
 @media print {
   .cb { padding: 4px 8px; margin: 5px 0; background: transparent; break-inside: avoid; }
+  .cb.course-details > summary { padding: 3px 8px; }
   .cb-demonstration { break-inside: auto; }
 }
 /* important : à l'impression, le passage au thème clair (js/themeInit.js) est immédiat */

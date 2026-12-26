@@ -15,6 +15,9 @@ const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
+/** À exécuter avant les données : les cours dessinent leurs figures avec js/atelier.js, qui complète MathsGenerators. */
+const DRAWING_FILES = ['js/generatorsCore.js', 'js/atelier.js'];
+
 /** Fichiers de données, relatifs à la racine, dans l'ordre où le site les déclare. */
 function dataFilesFromIndex() {
   const page = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
@@ -28,6 +31,17 @@ function dataFilesFromIndex() {
     }
   }
   return files;
+}
+
+/**
+ * Cours rangés un par fichier (js/data/cours/<id>.js) des chapitres retenus par keep(chapitre), précédés de ce qui dessine
+ * leurs figures. Pour les tests qui ne chargent qu'une partie des données ; liste vide si aucun cours n'est concerné.
+ */
+function courseFiles(keep) {
+  const win = createSandbox();
+  dataFilesFromIndex().filter((f) => /^js\/data\/chapters/.test(f)).forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), win, { filename: f }));
+  const files = win.MATHS_CHAPTERS.filter((c) => keep({ id: c.id, level: c.level || '3eme' })).map((c) => `js/data/cours/${c.id}.js`).filter((f) => fs.existsSync(path.join(ROOT, f)));
+  return files.length ? [...DRAWING_FILES, ...files] : [];
 }
 
 /** Contexte « navigateur » minimal : les fichiers de données n'ont besoin que de window. */
@@ -62,7 +76,7 @@ function loadSiteData({ onError } = {}) {
   } catch (e) {
     report(`index.html : déclaration des données illisible (${e.message})`);
   }
-  for (const file of files) {
+  for (const file of [...DRAWING_FILES, ...files]) {
     let source;
     try {
       source = fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -74,4 +88,4 @@ function loadSiteData({ onError } = {}) {
   return { win, files };
 }
 
-module.exports = { ROOT, dataFilesFromIndex, createSandbox, loadSiteData };
+module.exports = { ROOT, courseFiles, DRAWING_FILES, dataFilesFromIndex, createSandbox, loadSiteData };

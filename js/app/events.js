@@ -219,7 +219,13 @@ Object.assign(window.MathsApp, {
     const level = this.currentLevel;
     const ids = (window.MATHS_CHAPTERS || []).filter(c => this.chapterInLevel(c, level)).map(c => c.id);
     if (E.feveChapter(ids, level) !== chapter.id) return;
-    const hero = document.querySelector('#app-view .chapter-hero-banner:not(.home-hero-banner)') || document.querySelector('.chapter-hero-banner:not(.home-hero-banner)');
+    // Téléphone et tablette : l'en-tête du chapitre est la barre de sélection, la bannière est masquée (css/style.css)
+    const small = window.matchMedia('(max-width: 1024px)');
+    if (!this._feveBound) {
+      this._feveBound = true;
+      small.addEventListener('change', () => this.placeFeve((window.MATHS_CHAPTERS || []).find(c => c.id === this.currentChapterId)));
+    }
+    const hero = small.matches ? document.getElementById('mobile-chapter-trigger-bar') : document.querySelector('.main-workspace > .chapter-hero-banner');
     if (!hero) return;
     const btn = document.createElement('button');
     btn.type = 'button';

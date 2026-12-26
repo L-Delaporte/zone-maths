@@ -45,8 +45,8 @@
   };
 
   Object.assign(L, {
-    _G3_C1: 'var(--fig-curve, #2563eb)',
-    _G3_C2: 'var(--fig-curve-2, #dc2626)',
+    _G3_C1: 'var(--fig-bleu, #2563eb)',
+    _G3_C2: 'var(--fig-rouge, #dc2626)',
     _G3_FILL: 'var(--fig-area, rgba(37, 99, 235, 0.2))',
     _G3_FILL2: 'var(--fig-area-2, rgba(220, 38, 38, 0.18))',
 
@@ -329,6 +329,26 @@
       const ymax = Math.max(1, Math.max(...ys) + 1);
       return this._figPlane({ xmin, xmax, ymin, ymax, label }, (X, Y) => {
         let s = shade ? shade(X, Y) : '';
+        const traits = (S) => S.P.slice(1).map((p, i) => [X(S.P[i][0]), Y(S.P[i][1]), X(p[0]), Y(p[1])]);
+        const ecart = (px, py, [a, b, c, d]) => {
+          const l = (c - a) ** 2 + (d - b) ** 2;
+          const t = l ? Math.max(0, Math.min(1, ((px - a) * (c - a) + (py - b) * (d - b)) / l)) : 0;
+          return Math.hypot(px - a - t * (c - a), py - b - t * (d - b));
+        };
+        // Nom d'une courbe : près d'un de ses nœuds, loin des traits des deux courbes et des nombres écrits le long des axes
+        const place = (S) => {
+          let best = null;
+          for (const [x, y] of S.P) for (const [dx, dy] of [[14, -13], [-14, -13], [14, 14], [-14, 14], [19, 0], [-19, 0]]) {
+            const cx = X(x) + dx;
+            const cy = Y(y) + dy;
+            if (cx < X(xmin) + 9 || cx > X(xmax) - 9 || cy < Y(ymax) + 9 || cy > Y(ymin) - 9) continue;
+            const loin = (T) => Math.min(...traits(T).map((g) => ecart(cx, cy, g)));
+            const autres = series.filter((T) => T !== S).map(loin);
+            const v = Math.min(loin(S), 13) + Math.min(...autres, 24) - (Math.abs(cy - Y(0) - 9) < 16 ? 9 : 0) - (Math.abs(cx - X(0) + 9) < 18 ? 9 : 0);
+            if (!best || v > best.v) best = { v, cx, cy };
+          }
+          return best;
+        };
         series.forEach((S) => {
           const c = S.color || this._G3_C1;
           if (S.step) {
@@ -341,10 +361,10 @@
             s += `<polyline points="${S.P.map(([x, y]) => `${X(x)},${Y(y)}`).join(' ')}" fill="none" stroke="${c}" stroke-width="2.2"${S.dash ? ' stroke-dasharray="6 4"' : ''}/>`;
             s += S.P.map(([x, y]) => `<circle cx="${X(x)}" cy="${Y(y)}" r="2.6" fill="${c}"/>`).join('');
           }
-          if (S.name) {
-            const [x, y] = S.P[S.labelAt || 0];
-            s += this._figT(X(x) + 4, Y(y) + (S.below ? 16 : -7), S.name, { size: 13, weight: 700, fill: c, anchor: 'start' });
-          }
+        });
+        series.forEach((S) => {
+          const p = S.name && place(S);
+          if (p) s += this._figT(p.cx, p.cy + 4, S.name, { size: 13, weight: 700, fill: S.color || this._G3_C1 });
         });
         return s;
       });
@@ -518,13 +538,10 @@
         const A = pc.reduce((s, v) => s + v, 0);
         const a = x0;
         const b = x0 + n;
-        // étiquettes C_f et C_g placées là où l'écart est maximal, loin de l'axe des ordonnées
-        const lf = F.reduce((bi, p, i) => (p[0] !== 0 && i > 0 && i < n && (bi < 0 || D[i][1] > D[bi][1]) ? i : bi), -1);
-        if (lf < 0) continue;
         const label = `Deux lignes brisées sur [${a} ; ${b}]. La courbe C_f relie les points ${pts(F)}. La courbe C_g, en pointillés, relie les points ${pts(G)}. Le domaine compris entre les deux courbes est colorié.`;
         const fig = this._g3Broken([
-          { P: G, color: this._G3_C2, dash: true, name: 'C<tspan dy="3" font-size="10">g</tspan>', labelAt: lf, below: true },
-          { P: F, name: 'C<tspan dy="3" font-size="10">f</tspan>', labelAt: lf }
+          { P: G, color: this._G3_C2, dash: true, name: 'C<tspan dy="3" font-size="10">g</tspan>' },
+          { P: F, name: 'C<tspan dy="3" font-size="10">f</tspan>' }
         ], label, (X, Y) => `<polygon points="${[...F, ...G.slice().reverse()].map(([x, y]) => `${X(x)},${Y(y)}`).join(' ')}" fill="${this._G3_FILL}" stroke="none"/>`);
         return this.makeExact('TA7', 4, 'Aire entre deux courbes lue sur un graphique',
           'Calculer l\'aire comprise entre deux courbes comme une intégrale de f - g',

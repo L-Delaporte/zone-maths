@@ -109,7 +109,7 @@ La réponse est le couple $(${d[0]} ; ${d[1]})$.`
 
 **Argument.** ${t ? r`En divisant $z$ par $\rho$, on lit $\cos\theta = ${sx < 0 ? '-' : ''}${[0, r`\dfrac{\sqrt{3}}{2}`, r`\dfrac{1}{2}`, r`\dfrac{\sqrt{2}}{2}`][t]}$ et $\sin\theta = ${s}${[0, r`\dfrac{1}{2}`, r`\dfrac{\sqrt{3}}{2}`, r`\dfrac{\sqrt{2}}{2}`][t]}$.` : r`$z$ est imaginaire pur, avec une partie imaginaire ${sy > 0 ? 'positive' : 'négative'}.`} Dans $]-\pi ; \pi[$, cela donne $\theta = ${thl}$.
 
-$\operatorname{Log}(z) = \ln(${rl}) ${s || '+'} \dfrac{${p === 1 ? '' : p}i\pi}{${q}}$.`
+$\operatorname{Log}(z) = \ln(${rl}) ${s || '+'} \dfrac{${p === 1 ? '' : p}i\pi}{${q}}${rl === '1' ? r` = ${s}\dfrac{i\pi}{2}` : ''}$.`
     });
   };
 
@@ -241,9 +241,15 @@ $$\operatorname{Res}(f, ${a}) = \frac{${N}}{${a - b}}${ff(N, a - b) === `\\frac{
     }
     return out.length === n ? out : null;
   };
+  /** Place d'une flèche, près du point i : assez loin des autres brins de la courbe pour qu'on voie lequel elle oriente */
+  const fleche = (pts, i) => {
+    const n = pts.length - 1, places = [0, 5, -5, 10, -10, 15, 20].map((d) => i + d);
+    const ecart = (j) => Math.min(...pts.map(([x, y], k) => { const e = Math.abs(k - j) % n; return Math.min(e, n - e) < 15 ? 99 : Math.hypot(x - pts[j][0], y - pts[j][1]); }));
+    return places.find((j) => ecart(j) > 16) || places.sort((u, v) => ecart(v) - ecart(u))[0];
+  };
   const dessin = (pts, points, noms) => {
     let body = `<path d="M${pts.map((p) => p.join(' ')).join(' L')}" fill="none" stroke="${BLUE}" stroke-width="2.4" stroke-linejoin="round"/>`;
-    for (const i of [12, 60, 105, 150]) {
+    for (const i of [12, 60, 105, 150].map((j) => fleche(pts, j))) {
       const [x1, y1] = pts[i - 1], [x2, y2] = pts[i + 1], a = Math.atan2(y2 - y1, x2 - x1), x = pts[i][0] + 5 * Math.cos(a), y = pts[i][1] + 5 * Math.sin(a), q = (t) => `${R1(x - 13 * Math.cos(a + t))},${R1(y - 13 * Math.sin(a + t))}`;
       body += `<polygon points="${R1(x)},${R1(y)} ${q(0.45)} ${q(-0.45)}" fill="${BLUE}"/>`;
     }
@@ -333,7 +339,7 @@ $k = f(${a}) = \dfrac{${N}}{${a - b}}${ff(N, a - b) === `\\frac{${N}}{${a - b}}`
   };
 
   const formuleDerivees = () => {
-    const l = rnd(2, 4) * pick([1, -1]), t = pick(['exp', 'sin', 'cos']), lz = lin([l], ['z']);
+    const t = pick(['exp', 'sin', 'cos']), l = rnd(2, 4) * (t === 'exp' ? pick([1, -1]) : 1), lz = lin([l], ['z']);
     const n = t === 'exp' ? rnd(2, 4) : t === 'sin' ? pick([1, 3]) : pick([2, 4]);
     const s = t === 'exp' ? 1 : n % 4 === 2 || n % 4 === 3 ? -1 : 1, num = s * l ** n, f = t === 'exp' ? `e^{${lz}}` : `${fn(t)}(${lz})`;
     return exo({
@@ -528,12 +534,12 @@ ${t < 2 ? 'On ajoute les résidus et on multiplie' : 'On multiplie ce résidu'} 
 ${FRAC}`,
       answer: qa(2 * m, c), placeholder: 'Ex. : 3/4',
       hint1: r`Pose $z = e^{i\theta}$ : l'intégrale devient une intégrale sur le cercle unité, avec $d\theta = \frac{dz}{iz}$.`, hint2: sin ? r`$\sin\theta = \frac{1}{2i}\left(z - \frac{1}{z}\right)$. Le dénominateur devient $${lin([b], ['z^2'])} + ${2 * a}iz ${pm(-b)}$, dont les racines sont imaginaires pures. Une seule est dans le disque unité.` : r`Le dénominateur devient $i(${lin([b, 2 * a, b], ['z^2', 'z', ''])})$. Une seule de ses racines est dans le disque unité.`,
-      solution: sin ? r`Avec $z = e^{i\theta}$ et $\sin\theta = \dfrac{1}{2i}\left(z - \dfrac{1}{z}\right)$ :
+      solution: sin ? r`On note $I$ cette intégrale. Avec $z = e^{i\theta}$, $\sin\theta = \dfrac{1}{2i}\left(z - \dfrac{1}{z}\right)$ et $d\theta = \dfrac{dz}{iz}$ :
 $$I = \int_{C(0, 1)} \frac{${2 * m}\,dz}{${lin([b], ['z^2'])} + ${2 * a}iz ${pm(-b)}}.$$
 
 Les racines du dénominateur sont $\dfrac{i(${-a} \pm ${c})}{${b}}$, car $${a}^2 - ${b0}^2 = ${c}^2$. Leur produit vaut $-1$ : une seule est dans le disque unité, $z_0 = ${ff(-a + c, b).replace(/^(-?)(.*)$/, '$1$2')}\,i$.
 
-Le résidu est $\dfrac{${2 * m}}{${2 * b}z_0 + ${2 * a}i} = \dfrac{${2 * m}}{${2 * c}i}$. Donc $I = 2i\pi \times \dfrac{${2 * m}}{${2 * c}i} = \dfrac{${2 * m}\pi}{${c}}$, et $k = ${ff(2 * m, c)}$.` : r`Avec $z = e^{i\theta}$ et $\cos\theta = \dfrac{1}{2}\left(z + \dfrac{1}{z}\right)$ :
+Le résidu est $\dfrac{${2 * m}}{${2 * b}z_0 + ${2 * a}i} = \dfrac{${2 * m}}{${2 * c}i}$. Donc $I = 2i\pi \times \dfrac{${2 * m}}{${2 * c}i} = \dfrac{${2 * m}\pi}{${c}}$, et $k = ${ff(2 * m, c)}$.` : r`On note $I$ cette intégrale. Avec $z = e^{i\theta}$, $\cos\theta = \dfrac{1}{2}\left(z + \dfrac{1}{z}\right)$ et $d\theta = \dfrac{dz}{iz}$ :
 $$I = \int_{C(0, 1)} \frac{${2 * m}\,dz}{i(${lin([b, 2 * a, b], ['z^2', 'z', ''])})}.$$
 
 Les racines du trinôme sont $\dfrac{${-a} \pm ${c}}{${b}}$, car $${a}^2 - ${b0}^2 = ${c}^2$. Leur produit vaut $1$ : une seule est dans le disque unité, $z_0 = ${rac}$.
@@ -710,9 +716,9 @@ La réponse est le couple $\left(${ff(X, D)} ; ${ff(Y, D)}\right)$.`
     const k = t === 0 ? [c, a] : t === 1 ? [c, 1] : [c * (1 + m), 2 * a ** 3];
     const f = t === 0 ? r`\frac{${cc}\cos(${lx})}{${q}}` : t === 1 ? r`\frac{${cc}x\sin(${lx})}{${q}}` : r`\frac{${cc}\cos(${lx})}{(${q})^2}`;
     const g = t === 0 ? r`\dfrac{${cc}e^{${li}z}}{z^2 + ${a * a}}` : t === 1 ? r`\dfrac{${cc}ze^{${li}z}}{z^2 + ${a * a}}` : r`\dfrac{${cc}e^{${li}z}}{(z^2 + ${a * a})^2}`;
-    const res = t === 0 ? r`Le pôle $${ai}$ est simple : $\operatorname{Res}(g, ${ai}) = \dfrac{${cc}e^{-${m}}}{${2 * a}i}$.` : t === 1 ? r`Le pôle $${ai}$ est simple : $\operatorname{Res}(g, ${ai}) = \dfrac{${cc} \times ${ai}\,e^{-${m}}}{${2 * a}i} = ${ff(c, 2) === '1' ? '' : ff(c, 2)}e^{-${m}}$.`.replace(r`\dfrac{ \times `, r`\dfrac{`) : r`Le pôle $${ai}$ est double. On pose $u(z) = \dfrac{${cc}e^{${li}z}}{(z + ${ai})^2}$, et $u'(z) = ${cc}e^{${li}z}\left(\dfrac{${li}}{(z + ${ai})^2} - \dfrac{2}{(z + ${ai})^3}\right)$. 
+    const res = t === 0 ? r`Le pôle $${ai}$ est simple : $\operatorname{Res}(g, ${ai}) = \dfrac{${cc}e^{-${m}}}{${2 * a}i}$.` : t === 1 ? r`Le pôle $${ai}$ est simple : $\operatorname{Res}(g, ${ai}) = \dfrac{${cc} \times ${ai}\,e^{-${m}}}{${2 * a}i} = ${ff(c, 2) === '1' ? '' : ff(c, 2)}e^{-${m}}$.`.replace(r`\dfrac{ \times `, r`\dfrac{`) : r`Le pôle $${ai}$ est double. On pose $u(z) = \dfrac{${cc}e^{${li}z}}{(z + ${ai})^2}$, et $u'(z) = ${cc}e^{${li}z}\left(\dfrac{${li}}{(z + ${ai})^2} - \dfrac{2}{(z + ${ai})^3}\right)$.
 
-En $${ai}$ : $(${2 * a}i)^2 = ${-4 * a * a}$ et $(${2 * a}i)^3 = ${-8 * a ** 3}i$, donc la parenthèse vaut $\dfrac{${li}}{${-4 * a * a}} + \dfrac{2}{${8 * a ** 3}i} = \dfrac{${m}}{${4 * a ** 3}i} + \dfrac{1}{${4 * a ** 3}i}$. Ainsi $\operatorname{Res}(g, ${ai}) = \dfrac{${c * (1 + m)}\,e^{-${m}}}{${4 * a ** 3}i}$.`;
+En $${ai}$ : $(${2 * a}i)^2 = ${-4 * a * a}$ et $(${2 * a}i)^3 = ${-8 * a ** 3}i$, donc la parenthèse vaut $\dfrac{${li}}{${-4 * a * a}} + \dfrac{2}{${8 * a ** 3}i} = \dfrac{${m}}{${4 * a ** 3}i} + \dfrac{1}{${4 * a ** 3}i}$, car $-i = \dfrac{1}{i}$. Ainsi $\operatorname{Res}(g, ${ai}) = \dfrac{${c * (1 + m)}\,e^{-${m}}}{${4 * a ** 3}i}$.`;
     return exo({
       title: 'Intégrale avec cos(λx) ou sin(λx)', skill: 'Utiliser le lemme de Jordan',
       statement: r`On écrit $I = \displaystyle\int_{-\infty}^{+\infty} ${f}\,dx = k\pi e^{-m}$, où $k$ est un rationnel et $m$ un entier. **Déterminer $k$ et $m$.**
@@ -742,7 +748,7 @@ En $${ai}$ : $(${2 * a}i)^2 = ${-4 * a * a}$ et $(${2 * a}i)^3 = ${-8 * a ** 3}i
 
 ${FRAC}`,
       answer: qa(...ans), placeholder: 'Ex. : -5/2',
-      hint1: r`$f$ n'a qu'une singularité. Écris le théorème des résidus pour un lacet quelconque.`, hint2: r`Il faut et il suffit que $\operatorname{Res}(f, ${a}) = 0$. Le pôle est double : dérive $g(z) = ${g}$.`,
+      hint1: r`$f$ n'a qu'une singularité. Écris le théorème des résidus pour un lacet quelconque.`, hint2: r`Il faut et il suffit que $\operatorname{Res}(f, ${a}) = 0$. Ce résidu est $g'(${a})$, avec $g(z) = ${zp(a)}^2f(z) = ${g}$.`,
       solution: r`$f$ est holomorphe sur $\mathbb{C} \setminus \{${a}\}$. Pour tout lacet $\gamma$, $\displaystyle\int_\gamma f = 2i\pi\operatorname{Ind}_\gamma(${a})\operatorname{Res}(f, ${a})$. Cette intégrale est toujours nulle si et seulement si le résidu est nul.
 
 On pose $g(z) = ${zp(a)}^2f(z) = ${g}$. Le résidu est $g'(${a})$, avec $g'(z) = ${dg}$.
@@ -822,7 +828,7 @@ ${n < 0 ? r`**Puissances négatives.** Elles viennent du premier terme, car $|z|
 $$\frac{1}{${zm(a)}} = \frac{1}{z} \times \frac{1}{1 - \frac{${a}}{z}} = \sum_{k \ge 1} \frac{${a === 1 ? 1 : `${par(a)}^{k-1}`}}{z^k}.$$
 Pour $k = ${k}$ : le coefficient est $${k === 2 ? a : `${puis(a, k - 1)} = ${a ** (k - 1)}`}$. Donc $a_{${n}} = ${ff(c, a - b)} \times ${par(a ** (k - 1))} = ${ff(N, D)}$.` : r`**Puissances positives ou nulles.** Elles viennent du second terme, car $|z| < ${B}$ :
 $$-\frac{1}{${zm(b)}} = \frac{1}{${b}} \times \frac{1}{1 - \frac{z}{${b}}} = \sum_{k \ge 0} \frac{z^k}{${par(b)}^{k+1}}.$$
-Pour $k = ${n}$ : le coefficient est $${ff(1, b ** (n + 1))}$. Donc $a_{${n}} = ${ff(N, D)}$.`}
+Pour $k = ${n}$ : le coefficient est $${n ? r`\dfrac{1}{${par(b)}^${n + 1}} = ` : ''}${ff(1, b ** (n + 1))}$. Donc $a_{${n}} = ${ff(c, a - b)} \times ${b ** (n + 1) < 0 ? r`\left(${ff(1, b ** (n + 1))}\right)` : ff(1, b ** (n + 1))} = ${ff(N, D)}$.`}
 
 Sur une autre couronne, le résultat serait différent.`
     });

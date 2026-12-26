@@ -102,7 +102,7 @@ La démonstration applique le théorème du point fixe (L3-BAN) à l'équation i
 :::demonstration Existence
 1. **Cylindre de sécurité.** On choisit $a, r > 0$ tels que $C = [t_0 - a ; t_0 + a] \times \overline{B}(x_0, r)$ soit contenu dans $U$ et que $f$ soit $k$-lipschitzienne en $x$ sur $C$. Comme $C$ est compact, $\|f\|$ y est majorée par un nombre $M$.
 2. **Choix de la durée.** On prend $\tau > 0$ tel que $\tau \le a$, $M\tau \le r$ et $k\tau \le \frac{1}{2}$. On note $J = [t_0 - \tau ; t_0 + \tau]$.
-3. **Espace de travail.** Soit $E$ l'ensemble des fonctions continues de $J$ dans $\overline{B}(x_0, r)$, avec la distance $\|x - y\|_\infty$. C'est une partie fermée de l'espace complet $\mathcal{C}(J, \mathbb{R}^n)$ : $E$ est complet.
+3. **Espace de travail.** Soit $E$ l'ensemble des fonctions continues de $J$ dans $\overline{B}(x_0, r)$, avec la distance $\|x - y\|_\infty$. C'est une partie fermée, non vide, de l'espace complet $\mathcal{C}(J, \mathbb{R}^n)$ : $E$ est complet.
 4. **L'application.** Pour $x \in E$, on pose $\Phi(x)(t) = x_0 + \int_{t_0}^t f(s, x(s))\,ds$. Alors $\|\Phi(x)(t) - x_0\| \le M\tau \le r$, donc $\Phi(x) \in E$.
 5. **Contraction.** Pour $x, y \in E$, $\|\Phi(x)(t) - \Phi(y)(t)\| \le k\tau\,\|x - y\|_\infty \le \frac{1}{2}\|x - y\|_\infty$.
 6. **Conclusion.** $\Phi$ a un unique point fixe dans $E$. D'après l'équation intégrale, c'est une solution sur $J$.
@@ -144,7 +144,7 @@ Oui. $\big||x| - |y|\big| \le |x - y|$ : la fonction est $1$-lipschitzienne, cel
 :::
 
 :::theoreme
-Tout problème de Cauchy a une **unique** solution maximale. Son intervalle $]T_- ; T_+[$ est **ouvert**, et toute autre solution en est une restriction.
+Tout problème de Cauchy a une **unique** solution maximale. Son intervalle $]T_- ; T_+[$ est **ouvert**, et toute autre solution en est une restriction. Les bornes $T_-$ et $T_+$ peuvent être infinies.
 :::
 
 :::demonstration
@@ -333,7 +333,7 @@ On considère un équilibre isolé, c'est-à-dire sans autre équilibre tout pr�
 
 | $f'(a)$ | Près de $a$ | L'équilibre est |
 |:---:|:---|:---|
-| $f'(a) < 0$ | flèches vers $a$ | stable, et même attractif |
+| $f'(a) < 0$ | flèches vers $a$ | stable : les solutions voisines tendent vers $a$ |
 | $f'(a) > 0$ | flèches qui s'éloignent de $a$ | instable |
 | $f'(a) = 0$ | tout est possible | à étudier avec le signe de $f$ |
 
@@ -399,17 +399,40 @@ Un nœud ou un foyer est **stable** si $\tau < 0$, instable si $\tau > 0$. Un co
 • Centre : $\begin{pmatrix} 0 & -1 \\ 4 & 0 \end{pmatrix}$, $\tau = 0$, $\delta = 4$.
 :::
 
-Trois détails suffisent pour un dessin juste.
+Quelques détails suffisent pour un dessin juste.
 
 :::methode Compléter le dessin
 • **Valeurs propres réelles** : tracer les droites propres. On les parcourt vers l'origine si $\lambda < 0$, en s'éloignant si $\lambda > 0$.
 • **Nœud stable, $\lambda_1 < \lambda_2 < 0$** : le terme en $e^{\lambda_1t}$ s'éteint le premier. Les orbites arrivent donc tangentes à la droite propre de $\lambda_2$, la plus **lente**, sauf celles portées par la droite propre de $\lambda_1$.
+• **Nœud instable, $0 < \lambda_1 < \lambda_2$** : le même dessin, avec les flèches en sens inverse. Les orbites partent tangentes à la droite propre de $\lambda_1$, la plus lente, sauf celles portées par la droite propre de $\lambda_2$.
 • **Foyer ou centre** : au point $(1 ; 0)$, la vitesse est $(a ; c)$. On tourne dans le sens direct si $c > 0$, dans le sens horaire si $c < 0$.
 :::
 
 Tout se résume dans le plan des couples $(\tau ; \delta)$.
 
 <svg class="geo-svg-figure" viewBox="0 0 420 262" width="420" height="262" style="width:100%; max-width:420px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Plan de la trace τ (axe horizontal) et du déterminant δ (axe vertical). Sous l'axe horizontal, δ négatif : cols. Au-dessus de la parabole τ² = 4δ : foyers, stables à gauche, instables à droite ; centres sur l'axe vertical, δ positif. Entre la parabole et l'axe horizontal : nœuds, stables à gauche, instables à droite." xmlns="http://www.w3.org/2000/svg"><rect x="16" y="200" width="388" height="54" fill="var(--fig-rouge, #dc2626)" fill-opacity="0.1"/><path d="M16.8,30.7L29.4,52.1L42,72L50.4,84.5L63,102L75.6,118.1L88.2,132.7L100.8,145.9L113.4,157.7L121.8,164.7L134.4,174.1L147,182L159.6,188.5L172.2,193.5L184.8,197.1L197.4,199.3L210,200L222.6,199.3L235.2,197.1L243.6,194.9L256.2,190.3L268.8,184.3L281.4,176.9L294,168L306.6,157.7L319.2,145.9L331.8,132.7L344.4,118.1L357,102L369.6,84.5L378,72L390.6,52.1L403.2,30.7 Z" fill="var(--fig-bleu, #2563eb)" fill-opacity="0.1"/><line x1="16" y1="200" x2="404" y2="200" stroke="var(--text-main, #0f172a)" stroke-width="1.5"/><line x1="210" y1="200" x2="210" y2="254" stroke="var(--text-main, #0f172a)" stroke-width="1.5"/><line x1="210" y1="200" x2="210" y2="16" stroke="var(--fig-vert, #047857)" stroke-width="3"/><path d="M16.8,30.7L29.4,52.1L42,72L50.4,84.5L63,102L75.6,118.1L88.2,132.7L100.8,145.9L113.4,157.7L121.8,164.7L134.4,174.1L147,182L159.6,188.5L172.2,193.5L184.8,197.1L197.4,199.3L210,200L222.6,199.3L235.2,197.1L243.6,194.9L256.2,190.3L268.8,184.3L281.4,176.9L294,168L306.6,157.7L319.2,145.9L331.8,132.7L344.4,118.1L357,102L369.6,84.5L378,72L390.6,52.1L403.2,30.7" fill="none" stroke="var(--fig-bleu, #2563eb)" stroke-width="2.2" stroke-linejoin="round"/><path d="M406,200 L395.8,204.5 L395.8,195.5 Z" fill="var(--text-main, #0f172a)"/><path d="M210,10 L214.5,20.2 L205.5,20.2 Z" fill="var(--fig-vert, #047857)"/><text x="398" y="219" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--text-main, #0f172a)" text-anchor="middle">τ</text><text x="222" y="20" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--text-main, #0f172a)">δ</text><text x="110" y="233" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--fig-rouge, #dc2626)" text-anchor="middle">cols : δ &lt; 0</text><text x="150" y="74" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">foyers</text><text x="150" y="91" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">stables</text><text x="272" y="74" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">foyers</text><text x="272" y="91" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">instables</text><text x="62" y="172" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">nœuds</text><text x="62" y="189" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">stables</text><text x="358" y="172" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">nœuds</text><text x="358" y="189" font-family="system-ui, sans-serif" font-size="14" fill="var(--text-main, #0f172a)" text-anchor="middle">instables</text><text x="222" y="46" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--fig-vert, #047857)">centres</text><text x="28" y="26" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--fig-bleu, #2563eb)">τ² = 4δ</text></svg>
+
+Sur la parabole $\tau^2 = 4\delta$, avec $\delta > 0$, la valeur propre $\lambda = \frac{\tau}{2}$ est **double** et non nulle. L'équilibre est encore un nœud, mais le dessin change.
+
+:::propriete Nœud à valeur propre double
+• Si $A = \lambda I_2$, chaque demi-droite issue de l'origine (ce point exclu) est une orbite. Ce portrait s'appelle une **étoile**.
+• Sinon, il n'y a qu'**une seule** droite propre. Toutes les orbites, sauf l'équilibre, sont tangentes à cette droite en l'origine.
+:::
+
+:::demonstration
+1. **Formule.** On pose $N = A - \lambda I_2$. On a $N^2 = 0$ et $e^{tA} = e^{\lambda t}(I_2 + tN)$ (L2-EDO). La solution issue de $X_0 \neq 0$ est donc $X(t) = e^{\lambda t}\big(X_0 + t\,NX_0\big)$.
+2. **Si $N = 0$.** $X(t) = e^{\lambda t}X_0$ et $e^{\lambda t}$ prend toutes les valeurs de $]0 ; +\infty[$ : le point parcourt la demi-droite qui passe par $X_0$.
+3. **Si $N \neq 0$.** La seule droite propre est $\ker N$. Elle contient $NX_0$, car $N(NX_0) = 0$. Si $NX_0 = 0$, l'orbite est portée par cette droite.
+4. **Sinon,** $X(t)$ tend vers l'origine quand $t \to +\infty$ si $\lambda < 0$, quand $t \to -\infty$ si $\lambda > 0$. Pour ces instants, $\frac{1}{t}X_0 + NX_0$ dirige la droite qui joint l'origine à $X(t)$, et tend vers $NX_0$ : l'orbite est tangente à $\ker N$.
+:::
+
+<svg class="geo-svg-figure" viewBox="0 0 420 224" width="420" height="224" style="width:100%; max-width:420px; height:auto; display:block; margin:0.6rem auto;" role="img" aria-label="Deux portraits de phase d'un nœud stable à valeur propre double. À gauche, une étoile : toutes les demi-droites issues de l'origine sont des trajectoires, parcourues vers l'origine. À droite, une seule droite propre, y = x, parcourue vers l'origine. Les autres trajectoires arrivent à l'origine tangentes à cette droite : par le bas à gauche si elles partent au-dessous de la droite, par le haut à droite si elles partent au-dessus." xmlns="http://www.w3.org/2000/svg"><rect x="10" y="24" width="190" height="190" fill="none" stroke="var(--text-muted, #64748b)" stroke-width="1"/><line x1="10" y1="119" x2="200" y2="119" stroke="var(--text-muted, #64748b)" stroke-width="1"/><line x1="105" y1="214" x2="105" y2="24" stroke="var(--text-muted, #64748b)" stroke-width="1"/><text x="105" y="16" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--text-main, #0f172a)" text-anchor="middle">Étoile stable</text><line x1="200" y1="93.5" x2="105" y2="119" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.8"/><path d="M157.5,104.9 L165.3,98.9 L167.2,106.3 Z" fill="var(--fig-bleu, #2563eb)"/><line x1="200" y1="24" x2="105" y2="119" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.8"/><path d="M143.5,80.5 L147.1,71.5 L152.5,76.9 Z" fill="var(--fig-bleu, #2563eb)"/><line x1="130.5" y1="24" x2="105" y2="119" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.8"/><path d="M119.1,66.5 L117.7,56.8 L125.1,58.7 Z" fill="var(--fig-bleu, #2563eb)"/><line x1="79.5" y1="24" x2="105" y2="119" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.8"/><path d="M90.9,66.5 L84.9,58.7 L92.3,56.8 Z" fill="var(--fig-bleu, #2563eb)"/><line x1="10" y1="24" x2="105" y2="119" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.8"/><path d="M66.5,80.5 L57.5,76.9 L62.9,71.5 Z" fill="var(--fig-bleu, #2563eb)"/><line x1="10" y1="93.5" x2="105" y2="119" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.8"/><path d="M52.5,104.9 L42.8,106.3 L44.7,98.9 Z" fill="var(--fig-bleu, #2563eb)"/><line x1="10" y1="144.5" x2="105" y2="119" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.8"/><path d="M52.5,133.1 L44.7,139.1 L42.8,131.7 Z" fill="var(--fig-bleu, #2563eb)"/><line x1="10" y1="214" x2="105" y2="119" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.8"/><path d="M66.5,157.5 L62.9,166.5 L57.5,161.1 Z" fill="var(--fig-bleu, #2563eb)"/><line x1="79.5" y1="214" x2="105" y2="119" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.8"/><path d="M90.9,171.5 L92.3,181.2 L84.9,179.3 Z" fill="var(--fig-bleu, #2563eb)"/><line x1="130.5" y1="214" x2="105" y2="119" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.8"/><path d="M119.1,171.5 L125.1,179.3 L117.7,181.2 Z" fill="var(--fig-bleu, #2563eb)"/><line x1="200" y1="214" x2="105" y2="119" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.8"/><path d="M143.5,157.5 L152.5,161.1 L147.1,166.5 Z" fill="var(--fig-bleu, #2563eb)"/><line x1="200" y1="144.5" x2="105" y2="119" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.8"/><path d="M157.5,133.1 L167.2,131.7 L165.3,139.1 Z" fill="var(--fig-bleu, #2563eb)"/><circle cx="105" cy="119" r="4" fill="var(--text-main, #0f172a)"/><rect x="220" y="24" width="190" height="190" fill="none" stroke="var(--text-muted, #64748b)" stroke-width="1"/><line x1="220" y1="119" x2="410" y2="119" stroke="var(--text-muted, #64748b)" stroke-width="1"/><line x1="315" y1="214" x2="315" y2="24" stroke="var(--text-muted, #64748b)" stroke-width="1"/><text x="315" y="16" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="var(--text-main, #0f172a)" text-anchor="middle">Une seule droite propre</text><line x1="220" y1="214" x2="410" y2="24" stroke="var(--fig-rouge, #dc2626)" stroke-width="2"/><path d="M376.1,57.9 L380,47.7 L386.3,54 Z" fill="var(--fig-rouge, #dc2626)"/><path d="M253.9,180.1 L250,190.3 L243.7,184 Z" fill="var(--fig-rouge, #dc2626)"/><path d="M409.3,82.7L383.3,98.4L361.1,111.1L351.5,116.2L342.7,120.6L335,124.2L328.3,127L322.5,129L317.9,130.1L314.4,130.4L313.1,130.2L312.1,129.8L311.3,129.1L310.9,128.3L310.8,127.2L311,125.9L312.5,122.6L315,119" fill="none" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.8" stroke-linejoin="round"/><path d="M361.3,111 L367.3,103.3 L371,109.9 Z" fill="var(--fig-bleu, #2563eb)"/><path d="M220.7,155.3L246.7,139.6L268.9,126.9L278.5,121.8L287.3,117.4L295,113.8L301.7,111L307.5,109L312.1,107.9L315.6,107.6L316.9,107.8L317.9,108.2L318.7,108.9L319.1,109.7L319.2,110.8L319,112.1L317.5,115.4L315,119" fill="none" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.8" stroke-linejoin="round"/><path d="M268.7,127 L262.7,134.7 L259,128.1 Z" fill="var(--fig-bleu, #2563eb)"/><path d="M409.4,106.8L393.7,115L379.4,122.2L366.3,128.4L354.5,133.6L343.9,137.9L334.4,141.2L326.3,143.5L319.5,144.8L316.4,145L313.8,145L311.5,144.8L309.6,144.3L308.1,143.5L306.8,142.5L306,141.2L305.5,139.6L305.4,137.7L305.7,135.6L306.4,133.3L307.4,130.7L310.7,124.8L315,119" fill="none" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.8" stroke-linejoin="round"/><path d="M368.3,127.5 L374.8,120.2 L378,127.1 Z" fill="var(--fig-bleu, #2563eb)"/><path d="M220.6,131.2L236.3,123L250.6,115.8L263.7,109.6L275.5,104.4L286.1,100.1L295.6,96.8L303.7,94.5L310.5,93.2L313.6,93L316.2,93L318.5,93.2L320.4,93.7L321.9,94.5L323.2,95.5L324,96.8L324.5,98.4L324.6,100.3L324.3,102.4L323.6,104.7L322.6,107.3L319.3,113.2L315,119" fill="none" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.8" stroke-linejoin="round"/><path d="M261.7,110.5 L255.2,117.8 L252,110.9 Z" fill="var(--fig-bleu, #2563eb)"/><path d="M409.1,139.6L390.6,147.7L373.9,154.4L358.9,159.9L345.3,164.2L333.3,167.2L323.1,169L318.6,169.4L314.4,169.5L310.7,169.3L307.4,168.8L304.5,167.9L302,166.8L300,165.2L298.4,163.4L297.3,161.2L296.6,158.8L296.4,156L296.7,152.9L297.4,149.4L298.7,145.6L300.4,141.5L302.5,137.2L305.2,132.5L308.3,127.8L311.8,123L315,119" fill="none" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.8" stroke-linejoin="round"/><path d="M364.6,157.9 L371.7,151.2 L374.3,158.4 Z" fill="var(--fig-bleu, #2563eb)"/><path d="M220.9,98.4L239.4,90.3L256.1,83.6L271.1,78.1L284.7,73.8L296.7,70.8L306.9,69L311.4,68.6L315.6,68.5L319.3,68.7L322.6,69.2L325.5,70.1L328,71.2L330,72.8L331.6,74.6L332.7,76.8L333.4,79.2L333.6,82L333.3,85.1L332.6,88.6L331.3,92.4L329.6,96.5L327.5,100.8L324.8,105.5L321.7,110.2L318.2,115L315,119" fill="none" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.8" stroke-linejoin="round"/><path d="M265.4,80.1 L258.3,86.8 L255.7,79.6 Z" fill="var(--fig-bleu, #2563eb)"/><path d="M409.3,178.3L387.7,186.1L368.1,192.4L359,194.9L350.5,197.1L342.4,198.9L334.8,200.3L327.8,201.3L321.3,201.9L315.3,202.1L309.8,201.9L304.9,201.4L300.5,200.4L296.5,199.1L293.2,197.3L290.3,195.1L288,192.5L286.3,189.6L285.1,186.1L284.5,182.3L284.5,178.1L285,173.6L286.2,168.6L287.9,163.2L290.3,157.4L293.2,151.3L296.7,144.9L300.9,138.2L305.5,131.4L310.4,124.6L315,119" fill="none" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.8" stroke-linejoin="round"/><path d="M344.9,198.4 L352.8,192.7 L354.6,200.1 Z" fill="var(--fig-bleu, #2563eb)"/><path d="M220.7,59.7L242.3,51.9L261.9,45.6L271,43.1L279.5,40.9L287.6,39.1L295.2,37.7L302.2,36.7L308.7,36.1L314.7,35.9L320.2,36.1L325.1,36.6L329.5,37.6L333.5,38.9L336.8,40.7L339.7,42.9L342,45.5L343.7,48.4L344.9,51.9L345.5,55.7L345.5,59.9L345,64.4L343.8,69.4L342.1,74.8L339.7,80.6L336.8,86.7L333.3,93.1L329.1,99.8L324.5,106.6L319.6,113.4L315,119" fill="none" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.8" stroke-linejoin="round"/><path d="M285.1,39.6 L277.2,45.3 L275.4,37.9 Z" fill="var(--fig-bleu, #2563eb)"/><path d="M303.6,213.1L297.5,211.7L292.4,209.7L290.2,208.4L288.2,207L286.3,205.4L284.8,203.7L283.4,201.8L282.3,199.7L281.4,197.5L280.7,195.1L280.3,192.6L280.1,189.8L280.4,184L281.6,177.4L283.9,170.2L287,162.4L291.1,154.1L296.2,145.2L302.1,136L308.7,126.8L315,119" fill="none" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.8" stroke-linejoin="round"/><path d="M279.9,186.7 L284.3,195.4 L276.7,195.9 Z" fill="var(--fig-bleu, #2563eb)"/><path d="M326.4,25L332.5,26.3L337.6,28.3L339.8,29.6L341.8,31L343.7,32.6L345.2,34.3L346.6,36.2L347.7,38.3L348.6,40.5L349.3,42.9L349.7,45.4L349.9,48.2L349.6,54L348.4,60.6L346.1,67.8L343,75.6L338.9,83.9L333.8,92.8L327.9,102L321.3,111.2L315,119" fill="none" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.8" stroke-linejoin="round"/><path d="M350.1,51.3 L345.7,42.6 L353.3,42.1 Z" fill="var(--fig-bleu, #2563eb)"/><path d="M258,213.1L262.1,202.4L267.3,191.1L273.4,179.4L280.4,167.2L288.5,154.5L297.3,141.7L306.6,129.2L315,119" fill="none" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.8" stroke-linejoin="round"/><path d="M275.8,174.9 L274.8,184.6 L268.2,181 Z" fill="var(--fig-bleu, #2563eb)"/><path d="M372,25L367.9,35.6L362.7,46.9L356.6,58.6L349.6,70.8L341.5,83.5L332.7,96.3L323.4,108.8L315,119" fill="none" stroke="var(--fig-bleu, #2563eb)" stroke-width="1.8" stroke-linejoin="round"/><path d="M354.2,63.1 L355.2,53.4 L361.8,57 Z" fill="var(--fig-bleu, #2563eb)"/><circle cx="315" cy="119" r="4" fill="var(--text-main, #0f172a)"/></svg>
+
+:::exemple La matrice de droite sur la figure
+$A = \begin{pmatrix} -2 & 1 \\ -1 & 0 \end{pmatrix}$ : $\tau = -2$ et $\delta = 1$, donc $\tau^2 = 4\delta$ et $\lambda = -1$ est double. On calcule $N = A + I_2 = \begin{pmatrix} -1 & 1 \\ -1 & 1 \end{pmatrix}$, puis
+$$\begin{aligned}e^{tA} &= e^{-t}(I_2 + tN) \\ &= e^{-t}\begin{pmatrix} 1 - t & t \\ -t & 1 + t \end{pmatrix}.\end{aligned}$$
+La seule droite propre est $\ker N$, d'équation $y = x$ : toutes les orbites arrivent à l'origine tangentes à cette droite.
+:::
 
 :::propriete Quand tout revient à l'origine
 Toutes les solutions de $X' = AX$ tendent vers $0$ en $+\infty$ si et seulement si $\tau < 0$ et $\delta > 0$. En dimension quelconque, la condition est que toutes les valeurs propres aient une partie réelle **strictement négative**.
@@ -438,7 +461,7 @@ Pour $X' = AX$ : un nœud stable et un foyer stable sont asymptotiquement stable
 :::
 
 :::idee Linéariser
-Près de $a$, $f(a + h) = Df(a)h + o(\|h\|)$. On remplace donc le système par le système linéaire $h' = Df(a)h$, où $Df(a)$ est la **matrice jacobienne** en $a$.
+Près de $a$, $f(a + h) = Df(a)h + o(\|h\|)$, où $Df(a)$ est la **matrice jacobienne** en $a$. On remplace donc le système par le système linéaire $h' = Df(a)h$. C'est le **système linéarisé** en $a$, ou simplement le **linéarisé**.
 :::
 
 :::theoreme Stabilité par linéarisation (admis)
@@ -456,7 +479,7 @@ $x' = y$, $y' = -\sin x - ky$, avec $k > 0$. La jacobienne est $\begin{pmatrix} 
 :::
 
 :::attention Le cas qui ne conclut pas
-Si aucune partie réelle n'est strictement positive, mais que l'une est **nulle**, le théorème ne dit rien. C'est le cas d'un centre du système linéarisé.
+Si aucune partie réelle n'est strictement positive, mais que l'une est **nulle**, le théorème ne dit rien. C'est ce qui arrive quand le linéarisé est un centre.
 :::
 
 :::contre-exemple Un même linéarisé, trois comportements
@@ -524,7 +547,7 @@ Ici $x$ est l'angle avec la verticale basse. $H = \frac{y^2}{2} - \cos x$ est co
 Reste à justifier que les orbites sont bien fermées quand $-1 < E < 1$. L'idée resservira pour les proies et les prédateurs.
 
 :::demonstration Le pendule oscille : l'orbite est fermée
-1. **Solution bornée.** On peut supposer $|x(0)| < \pi$, quitte à retrancher un multiple de $2\pi$. Comme $\cos x(t) \ge -E > -1$, la solution ne franchit ni $\pi$ ni $-\pi$. Elle vérifie $|x| \le \arccos(-E) < \pi$ et $y^2 \le 2(E + 1)$.
+1. **Solution bornée.** On peut supposer $|x(0)| < \pi$, quitte à retrancher un multiple de $2\pi$. Comme $\cos x(t) \ge -E > -1$, la solution ne franchit ni $\pi$ ni $-\pi$. Elle vérifie $|x| \le \arccos(-E) < \pi$ et $y^2 \le 2(E + 1)$ : elle est définie sur $\mathbb{R}$.
 2. **On tourne.** Soit $\theta$ l'angle polaire de $(x, y)$. Alors
 $$\begin{aligned}\theta' &= \frac{xy' - yx'}{x^2 + y^2} \\ &= -\frac{x\sin x + y^2}{x^2 + y^2} < 0,\end{aligned}$$
 car $x\sin x > 0$ si $0 < |x| < \pi$. L'orbite reste dans un compact qui évite l'origine, où $H = -1$. Donc $\theta' \le -m$ avec $m > 0$ : on fait un tour complet en un temps fini.
@@ -533,6 +556,14 @@ car $x\sin x > 0$ si $0 < |x| < \pi$. L'orbite reste dans un compact qui évite 
 
 :::exemple Lancer un pendule
 On le lance depuis la position basse avec la vitesse $y_0$ : $E = \frac{y_0^2}{2} - 1$. Il fait un tour complet si et seulement si $E > 1$, c'est-à-dire $|y_0| > 2$.
+:::
+
+:::remarque La période dépend de l'amplitude
+Pour de petites oscillations, $\sin x \approx x$ : la période est proche de $2\pi$, celle de $x'' = -x$. Pour une amplitude $A \in ]0 ; \pi[$, on a $y^2 = 2(\cos x - \cos A)$, et le pendule met un quart de période pour aller de $0$ à $A$ :
+$$T = 4\int_0^A \frac{dx}{\sqrt{2(\cos x - \cos A)}}.$$
+Le changement de variable $\sin\frac{x}{2} = \sin\frac{A}{2}\,\sin\varphi$ donne
+$$T = 4\int_0^{\pi/2} \frac{d\varphi}{\sqrt{1 - \sin^2\frac{A}{2}\,\sin^2\varphi}}.$$
+Donc $T$ augmente avec $A$, et tend vers $+\infty$ quand $A$ tend vers $\pi$.
 :::
 
 Deuxième modèle classique : $x$ est le nombre de proies, $y$ le nombre de prédateurs. Les proies croissent seules, et les prédateurs disparaissent s'ils sont seuls.
@@ -708,7 +739,8 @@ Non : une solution non constante est strictement monotone (partie 6), elle ne re
       { q: r`Quand la linéarisation ne permet-elle pas de conclure ?`, a: r`Quand aucune valeur propre de $Df(a)$ n'a de partie réelle strictement positive, mais qu'au moins une a une partie réelle nulle.` },
       { q: r`Qu'est-ce qu'une fonction de Liapounov en $a$ ?`, a: r`Une fonction $V$ de classe $\mathcal{C}^1$, nulle en $a$, strictement positive ailleurs près de $a$, avec $\dot{V} = \langle \nabla V, f \rangle \le 0$. L'équilibre est alors stable ; il l'est asymptotiquement si $\dot{V} < 0$ hors de $a$.` },
       { q: r`Donner une intégrale première du pendule $x' = y$, $y' = -\sin x$.`, a: r`L'énergie $H(x, y) = \frac{y^2}{2} - \cos x$.` },
-      { q: r`Quelles sont les moyennes sur une période pour $x' = x(a - by)$, $y' = y(-c + dx)$ ?`, a: r`$\frac{c}{d}$ pour $x$ et $\frac{a}{b}$ pour $y$ : ce sont les coordonnées de l'équilibre.` }
+      { q: r`Quelles sont les moyennes sur une période pour $x' = x(a - by)$, $y' = y(-c + dx)$ ?`, a: r`$\frac{c}{d}$ pour $x$ et $\frac{a}{b}$ pour $y$ : ce sont les coordonnées de l'équilibre.` },
+      { q: r`Quel est le portrait de $X' = AX$ quand la valeur propre $\lambda \neq 0$ est double ?`, a: r`Un nœud. Si $A = \lambda I_2$, c'est une étoile. Sinon, il n'y a qu'une droite propre, et toutes les orbites lui sont tangentes en l'origine : $e^{tA} = e^{\lambda t}\big(I_2 + t(A - \lambda I_2)\big)$.` }
     ]
   };
 })();

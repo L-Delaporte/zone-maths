@@ -23,7 +23,7 @@
   };
 
   const BLUE = 'var(--primary, #2563eb)';
-  const RED = 'var(--danger, #dc2626)';
+  const RED = 'var(--fig-rouge, #dc2626)';
 
   Object.assign(L, {
     _G2COORD: 'Saisir les coordonnées sous la forme (x ; y).',

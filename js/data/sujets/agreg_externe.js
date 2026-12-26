@@ -132,9 +132,9 @@ Comme $\deg P \leqslant 6$, le quotient est une constante de $\mathbb{F}_2$, don
         titre: 'Problème, partie I : codes binaires et orthogonalité', points: 3.5, duree: '50 min', chapitres: ['agreg-01', 'agreg-08', 'agreg-25'],
         enonce: r`### Présentation du problème
 
-Un code binaire est un sous-espace vectoriel de $\mathbb{F}_2^n$. À chaque code, on associe un polynôme qui compte ses éléments selon leur poids. Pour une classe de codes très symétriques, ce polynôme est invariant sous l'action d'un groupe fini de matrices. On détermine tous les polynômes invariants par ce groupe (**théorème de Gleason**, parties III et IV), puis on en tire l'existence et les propriétés d'un code remarquable de longueur $24$ (partie V).
+Un code binaire est un sous-espace vectoriel de $\mathbb{F}_2^n$. À chaque code, on associe un polynôme qui compte ses éléments selon leur poids. Pour une classe de codes très symétriques, ce polynôme est invariant sous l'action d'un groupe fini de matrices. On détermine tous les polynômes invariants par ce groupe (**théorème de Gleason**, parties III et IV), puis on applique ce théorème à un code remarquable de longueur $24$, que l'on construit (partie V).
 
-La partie II n'utilise, de la partie I, que la question 7, sauf la question 16. b), qui porte sur le code des questions 11 et 12. La partie III utilise les parties I et II ainsi que l'exercice 1. La partie IV utilise la question 3, l'expression de $W_H$ (question 16) et la partie III. La partie V utilise la partie I, la question 18 et le théorème de Gleason.
+La partie II n'utilise, de la partie I, que la question 7, sauf la question 16. b), qui porte sur le code des questions 11 et 12. La partie III utilise les parties I et II ainsi que l'exercice 1. La partie IV utilise la question 3, le code $H$ et son polynôme $W_H$ (questions 11 et 16), et la partie III. La partie V utilise la partie I, la question 18 et le théorème de Gleason.
 
 ### Notations du problème
 
@@ -199,7 +199,7 @@ Tout mot de $C$ est orthogonal à tous les mots de $C^\perp$, donc $C \subset (C
 
 **8. b)** Le code $C = \{(0, 0), (1, 1)\}$ convient : $(1, 1) \cdot (1, 1) = 1 + 1 = 0$, donc $C \subset C^\perp$, et même $C = C^\perp$ par égalité des dimensions.
 
-Dans $\mathbb{R}^n$, si $x \in F \cap F^\perp$, alors $\sum x_j^2 = 0$, donc $x = 0$ : la forme est **définie**. Sur $\mathbb{F}_2$, il existe des vecteurs non nuls orthogonaux à eux-mêmes.
+Dans $\mathbb{R}^n$, si $F$ est un sous-espace vectoriel et si $x \in F \cap F^\perp$, alors $x \cdot x = \sum x_j^2 = 0$, donc $x = 0$ : la forme est **définie**. Sur $\mathbb{F}_2$, il existe des vecteurs non nuls orthogonaux à eux-mêmes.
 
 **9.** La question 8 donne $n = 2\dim C$ : $n$ est pair et $\dim C = \frac n2$. Soit $x \in C$. Comme $C = C^\perp$, on a $x \cdot x = 0$. D'après la question 7, $x \cdot x$ est la classe de $w(x * x) = w(x)$ : le poids de $x$ est pair. De plus $x \cdot \mathbf{1}_n = x \cdot x = 0$. Ceci vaut pour tout $x \in C$, donc $\mathbf{1}_n \in C^\perp = C$.
 
@@ -230,7 +230,7 @@ Une base de ce sous-espace est $(\pi_1, X\pi_1, X^2\pi_1, X^3\pi_1)$. Chacun de 
 
 **12. b)** Soit $x \in H \cap H'$. Le polynôme $P_x$, de degré au plus $6$, est divisible par $\pi_1$ et par $\pi_2$. D'après la question 6. b), $P_x = 0$ ou $P_x = 1 + X + \dots + X^6$. Dans le premier cas, $x_7 = 0$ et $x = 0$. Dans le second, $x_7$ est la somme de sept termes égaux à $1$, donc $x_7 = 1$ et $x = \mathbf{1}_8$. Réciproquement, $0$ et $\mathbf{1}_8$ appartiennent aux deux codes, d'après la question 9 appliquée à $H$ et à $H'$, qui sont autoduaux.`,
         bareme: ['Question 7 : 0,5 point', 'Question 8 : 0,5 point', 'Question 9 : 0,5 point', 'Question 10 : 0,5 point', 'Question 11 : 1 point, dont 0,5 pour la base et 0,5 pour le caractère autodual', 'Question 12 : 0,5 point'],
-        conseils: r`La question 8 est la plus discriminante de cette partie. Sur $\mathbb{F}_2$, on ne peut pas écrire que $C$ et $C^\perp$ sont supplémentaires : c'est faux, et la question 8. b) le montre. La formule des dimensions vient de la non-dégénérescence, pas d'une somme directe. À la question 10. b), une récurrence rédigée en entier est attendue ; penser à dire que les générateurs d'une même somme sont distincts, car $c_k \cdot c_k = 0$ n'est pas une hypothèse.`
+        conseils: r`La question 8 est la plus discriminante de cette partie. Sur $\mathbb{F}_2$, on ne peut pas écrire que $C$ et $C^\perp$ sont supplémentaires : c'est faux en général, et la question 8. b) le montre. La formule des dimensions vient de la non-dégénérescence, pas d'une somme directe. À la question 10. b), une récurrence rédigée en entier est attendue. L'énoncé ne donne $c_j \cdot c_k = 0$ que pour $j \neq k$ : dire que les générateurs d'une même somme ont des indices distincts, ou remarquer que $c_k \cdot c_k = 0$ aussi, car $w(c_k)$ est pair.`
       },
       {
         titre: 'Problème, partie II : l’identité de MacWilliams', points: 2.5, duree: '40 min', chapitres: ['agreg-01', 'agreg-03', 'agreg-06'],
@@ -569,7 +569,7 @@ En particulier, les $\left\lfloor\frac m3\right\rfloor$ nombres $A_4, A_8, \dots
 
 **27. a)** Montrer que $W_C = \theta^3 + (A_4 - 42)\varphi$.
 
-**27. b)** On suppose $A_4 = 0$. Déterminer $A_8$, $A_{12}$, $A_{16}$, $A_{20}$ et $A_{24}$.
+**27. b)** On suppose $A_4 = 0$. Montrer que $A_8 = 759$, puis déterminer $A_{12}$, $A_{16}$, $A_{20}$ et $A_{24}$.
 
 **27. c)** En déduire que, dans tous les cas, $C$ contient un mot non nul de poids au plus $8$.
 
@@ -690,7 +690,7 @@ Les polynômes énumérateurs des codes autoduaux et doublement pairs sont des p
     duree: '6 h', points: 20, calculatrice: false, noteCalculatrice: 'Calculatrices, documents et appareils électroniques sont interdits à cette épreuve.',
     titreTag: 'Agrégation externe : sujet corrigé, analyse et probabilités',
     description: 'Sujet original d’analyse et probabilités pour l’agrégation externe : fonctions caractéristiques, holomorphie, théorème de Cramér. Corrigé, barème.',
-    intro: r`Deux exercices, puis un problème en cinq parties : si une somme de deux variables aléatoires indépendantes suit une loi normale, les deux variables suivent-elles une loi normale ? La réponse passe par les fonctions entières, les fonctions caractéristiques et le théorème d'Ascoli.`,
+    intro: r`Deux exercices, puis un problème en cinq parties : si une somme de deux variables aléatoires indépendantes suit une loi normale, ou presque, en est-il de même de chacune des deux ? La réponse passe par les fonctions entières, les fonctions caractéristiques et le théorème d'Ascoli.`,
     chapitres: ['agreg-06', 'agreg-08', 'agreg-12', 'agreg-13', 'agreg-14', 'agreg-16', 'agreg-17', 'agreg-18', 'agreg-19', 'agreg-20', 'agreg-21', 'agreg-26'],
     parties: [
       {
@@ -856,7 +856,7 @@ $$t \mapsto e^{imt}\varphi_Z(\sigma t) = \exp\Big(imt - \frac{\sigma^2t^2}{2}\Bi
 
 $$\begin{aligned} 1 - \operatorname{Re}\varphi(s) &= \mathbb{E}\big(1 - \cos(sX)\big) \\ &\leqslant \frac{s^2}{2}\mathbb{E}(X^2). \end{aligned}$$
 
-**10. b)** Pour $k \geqslant 1$, posons $s_k = \frac1k$ et $T_k = \dfrac{2(1 - \cos(s_kX))}{s_k^2} \geqslant 0$. Comme $1 - \cos v \sim \frac{v^2}{2}$ en $0$, on a $T_k(\omega) \to X(\omega)^2$ pour tout $\omega$. Le lemme de Fatou, applicable car les $T_k$ sont positives, donne
+**10. b)** Pour $k \geqslant 1$, posons $s_k = \frac1k$ et $T_k = \dfrac{2(1 - \cos(s_kX))}{s_k^2} \geqslant 0$. Comme $1 - \cos v \sim \frac{v^2}{2}$ en $0$, on a $T_k(\omega) \to X(\omega)^2$ pour tout $\omega$ (c'est immédiat si $X(\omega) = 0$). Le lemme de Fatou, applicable car les $T_k$ sont positives, donne
 
 $$\begin{aligned} \mathbb{E}(X^2) &= \mathbb{E}\Big(\liminf_{k \to +\infty}T_k\Big) \\ &\leqslant \liminf_{k \to +\infty}\mathbb{E}(T_k) \\ &= \liminf_{k \to +\infty}\frac{2(1 - \operatorname{Re}\varphi(s_k))}{s_k^2} \leqslant K. \end{aligned}$$`,
         bareme: ['Question 8 : 0,5 point', 'Question 9 : 0,5 point', 'Question 10 : 1 point, dont 0,5 pour l’emploi correct du lemme de Fatou'],
@@ -924,15 +924,15 @@ $$\psi' = \frac{\varphi''\varphi - \varphi'^2}{\varphi^2} = -\sigma^2.$$
 
 De plus $\psi(0) = \varphi'(0) = i\,\mathbb{E}(X_1) = im$. Comme $J$ est un intervalle, $\psi(t) = im - \sigma^2t$ sur $J$. Ainsi $\varphi$ est solution sur $J$ de l'équation différentielle linéaire $y' = (im - \sigma^2t)y$ avec $y(0) = 1$, d'où $\varphi(t) = \exp\big(imt - \frac{\sigma^2t^2}{2}\big)$.
 
-**14. b)** Supposons que $\varphi$ s'annule. L'ensemble $\{|t| : \varphi(t) = 0\}$ est non vide, et fermé car $\varphi$ est continue. Il a donc un plus petit élément $\tau$, et $\tau > 0$ car $\varphi(0) = 1$. On a $\varphi(\tau) = 0$ ou $\varphi(-\tau) = 0$, et ces deux conditions sont équivalentes, car $\varphi(-\tau) = \overline{\varphi(\tau)}$. Sur $J = {]-\tau ; \tau[}$, $\varphi$ ne s'annule pas, donc la question a) donne $|\varphi(t)| = e^{-\sigma^2t^2/2}$. Par continuité en $\tau$, $|\varphi(\tau)| = e^{-\sigma^2\tau^2/2} > 0$ : contradiction.
+**14. b)** Supposons que $\varphi$ s'annule. Comme $\varphi(-t) = \overline{\varphi(t)}$, l'ensemble de ses zéros est symétrique par rapport à $0$, donc $\{t \geqslant 0 : \varphi(t) = 0\}$ n'est pas vide ; cet ensemble est fermé, car $\varphi$ est continue. Il a donc un plus petit élément $\tau$, et $\tau > 0$ car $\varphi(0) = 1$. Toujours par symétrie, $\varphi$ ne s'annule pas sur $J = {]-\tau ; \tau[}$, et la question a) y donne $|\varphi(t)| = e^{-\sigma^2t^2/2}$. Par continuité en $\tau$, $|\varphi(\tau)| = e^{-\sigma^2\tau^2/2} > 0$ : contradiction.
 
 Donc $\varphi$ ne s'annule pas, et l'on peut prendre $J = \mathbb{R}$. D'après la question 9, $\varphi$ est la fonction caractéristique de la loi $\mathcal{N}(m, \sigma^2)$, qui est donc la loi commune des $X_j$.
 
 **15.** Posons $Z_j = \frac{X_j - m}{\sigma}$. Les $Z_j$ sont indépendantes, de loi $\mathcal{N}(0, 1)$, et le vecteur $Z = (Z_1, \dots, Z_n)$ a pour densité $z \mapsto (2\pi)^{-n/2}e^{-\|z\|^2/2}$ sur $\mathbb{R}^n$.
 
-Le vecteur $\big(\frac{1}{\sqrt n}, \dots, \frac{1}{\sqrt n}\big)$ est de norme $1$. On le complète en une base orthonormale : soit $P$ la matrice orthogonale dont les lignes sont les vecteurs de cette base, et $Y = PZ$. Le changement de variables $y = Pz$ est de jacobien $\pm1$ et conserve la norme. Donc $Y$ a la même densité que $Z$ : les variables $Y_1, \dots, Y_n$ sont indépendantes, de loi $\mathcal{N}(0, 1)$.
+Le vecteur $\big(\frac{1}{\sqrt n}, \dots, \frac{1}{\sqrt n}\big)$ est de norme $1$. On le complète en une base orthonormale : soit $P$ la matrice orthogonale dont les lignes sont les vecteurs de cette base, celui-ci en premier, et soit $Y = PZ$. Le changement de variables $y = Pz$ est de jacobien $\pm1$ et conserve la norme. Donc $Y$ a la même densité que $Z$ : les variables $Y_1, \dots, Y_n$ sont indépendantes, de loi $\mathcal{N}(0, 1)$.
 
-On a $Y_1 = \frac{1}{\sqrt n}\sum_jZ_j = \sqrt n\,\overline Z$, donc $\overline X = m + \sigma\overline Z = m + \frac{\sigma}{\sqrt n}Y_1$. Par ailleurs $X_j - \overline X = \sigma(Z_j - \overline Z)$, et la question 11 appliquée aux $Z_j$ donne
+Notons $\overline Z = \frac1n\sum_jZ_j$. On a $Y_1 = \frac{1}{\sqrt n}\sum_jZ_j = \sqrt n\,\overline Z$, donc $\overline X = m + \sigma\overline Z = m + \frac{\sigma}{\sqrt n}Y_1$. Par ailleurs $X_j - \overline X = \sigma(Z_j - \overline Z)$, et la question 11 appliquée aux $Z_j$ donne
 
 $$\begin{aligned} V &= \frac{\sigma^2}{n}\Big(\sum_{j=1}^nZ_j^2 - n\overline Z^2\Big) \\ &= \frac{\sigma^2}{n}\Big(\sum_{j=1}^nY_j^2 - Y_1^2\Big) \\ &= \frac{\sigma^2}{n}\sum_{j=2}^nY_j^2. \end{aligned}$$
 

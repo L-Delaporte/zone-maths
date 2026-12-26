@@ -163,15 +163,16 @@ Object.assign(window.MathsApp, {
 
     html += this.renderCourseIntro(course);
 
-    // Objectifs
+    // Objectifs et plan : repliés sur téléphone, pour arriver plus vite au cours
+    const folded = window.matchMedia && window.matchMedia('(max-width: 600px)').matches ? '' : ' open';
     if (course.objectives && course.objectives.length) {
       html += `
-        <div class="course-card course-objectives">
-          <h3><span aria-hidden="true">🎯</span> ${course.intro ? 'Objectifs' : `Attendus de fin de cycle & Objectifs ${lvlLabel}`}</h3>
+        <details class="course-card course-objectives course-fold course-details-print"${folded}>
+          <summary><h3><span aria-hidden="true">🎯</span> ${course.intro ? 'Objectifs' : `Attendus de fin de cycle & Objectifs ${lvlLabel}`}</h3></summary>
           <ul class="math-list">
             ${course.objectives.map(o => `<li>${window.MathsRenderer.inlineHtml(o)}</li>`).join('')}
           </ul>
-        </div>
+        </details>
       `;
     }
 
@@ -179,10 +180,10 @@ Object.assign(window.MathsApp, {
     if (course.keyPoints && course.keyPoints.length) {
       if (course.intro && course.keyPoints.length > 3) {
         html += `
-          <nav class="course-card course-toc no-print" aria-label="Plan du cours">
-            <h3><span aria-hidden="true">🗺️</span> Plan du cours</h3>
+          <nav aria-label="Plan du cours" class="no-print"><details class="course-card course-toc course-fold"${folded}>
+            <summary><h3><span aria-hidden="true">🗺️</span> Plan du cours <span class="course-toc-count">(${course.keyPoints.length} parties)</span></h3></summary>
             <div class="course-toc-links">${course.keyPoints.map((kp, i) => `<button type="button" data-click="MathsApp.scrollToCourseSection" data-args='["kp-${i}"]'>${window.MathsRenderer.inlineHtml(kp.title)}</button>`).join('')}${(course.methods || []).length ? '<button type="button" data-click="MathsApp.scrollToCourseSection" data-args=\'["methodes"]\'>Méthodes</button>' : ''}${(course.recap || []).length ? '<button type="button" data-click="MathsApp.scrollToCourseSection" data-args=\'["retenir"]\'>À retenir</button>' : ''}</div>
-          </nav>
+          </details></nav>
         `;
       }
       course.keyPoints.forEach((kp, i) => {
@@ -202,9 +203,7 @@ Object.assign(window.MathsApp, {
           <div class="course-card course-method"${i ? '' : ' id="course-methodes"'}>
             <h3><span aria-hidden="true">⚡</span> ${window.MathsRenderer.inlineHtml(m.title)}</h3>
             <div class="method-example"><strong>Exemple :</strong> ${window.MathsRenderer.markdownToHtml(m.example)}</div>
-            <div class="method-steps">
-              ${m.steps.map(s => `<div class="method-step-item">${window.MathsRenderer.markdownToHtml(s)}</div>`).join('')}
-            </div>
+            ${window.MathsRenderer.stepsHtml(m.steps)}
           </div>
         `;
       });
@@ -232,11 +231,11 @@ Object.assign(window.MathsApp, {
         <div class="course-flashcards-section">
           <div class="flashcards-header">
             <div>
-              <h3><span aria-hidden="true">🗂️</span> Mémorisation Active & Flashcards de Révision</h3>
-              <span class="flashcards-subtitle">Teste ta mémoire sur les définitions, formules et théorèmes clés avant de t'entraîner</span>
+              <h3><span aria-hidden="true">🗂️</span> Flashcards de révision</h3>
+              <span class="flashcards-subtitle">Réponds de tête, puis vérifie.</span>
             </div>
             <button class="btn-primary btn-sm-flashcards" data-click="MathsApp.openFlashcardsModal" data-args='["${this.currentChapterId}"]' style="margin-left:auto;">
-              🚀 Lancer l'entraînement interactif (Boîte Leitner)
+              🚀 S'entraîner avec ces cartes
             </button>
           </div>
           <div class="flashcards-grid">
@@ -335,7 +334,7 @@ Object.assign(window.MathsApp, {
       this._detailsPrintReady = true;
       let opened = [];
       window.addEventListener('beforeprint', () => {
-        opened = Array.from(document.querySelectorAll('details.course-details:not([open])'));
+        opened = Array.from(document.querySelectorAll('details.course-details:not([open]), details.course-details-print:not([open])'));
         opened.forEach((d) => { d.open = true; });
       });
       window.addEventListener('afterprint', () => {

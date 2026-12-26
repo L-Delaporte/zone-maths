@@ -27,6 +27,12 @@
     const u = [a, b].map((p) => { const d = Math.hypot(p[0] - o[0], p[1] - o[1]); return [(p[0] - o[0]) / d * t, (p[1] - o[1]) / d * t]; });
     return `<path d="M${n(o[0] + u[0][0])},${n(o[1] + u[0][1])} L${n(o[0] + u[0][0] + u[1][0])},${n(o[1] + u[0][1] + u[1][1])} L${n(o[0] + u[1][0])},${n(o[1] + u[1][1])}" fill="none" stroke="${MUT}" stroke-width="1.4"/>`;
   };
+  /** Trait de construction au compas : arc de centre c passant par p, qui dépasse p de « demi » degrés de chaque côté. */
+  const arc = (c, p, demi) => {
+    const R = Math.hypot(p[0] - c[0], p[1] - c[1]), a = Math.atan2(p[1] - c[1], p[0] - c[0]);
+    const q = (d) => `${n(c[0] + R * Math.cos(a + d * Math.PI / 180))},${n(c[1] + R * Math.sin(a + d * Math.PI / 180))}`;
+    return `<path d="M${q(-demi)} A${n(R)},${n(R)} 0 0 1 ${q(demi)}" fill="none" stroke="${MUT}" stroke-width="1.4"/>`;
+  };
 
   const FIG_MOTIF = (() => {
     const c = 40; let b = '';
@@ -50,10 +56,11 @@
 
   const FIG_TRAPEZE = (() => {
     const k = 50, P = (x, y) => [30 + k * x, 128 - k * y];
-    const A = P(0, 0), B = P(4, 0), C = P(3, 2), D = P(1, 2);
-    return fig(260, 154, 'Trapèze isocèle ABCD de bases 4 cm et 2 cm et de hauteur 2 cm. Ses diagonales [AC] et [BD] ont la même longueur, mais ce n’est pas un rectangle.',
-      poly([A, B, C, D], INK, BLEU) + seg(A, C, ROUGE, 1.6, '5 4') + seg(B, D, ROUGE, 1.6, '5 4')
-      + txt(18, 134, 'A') + txt(242, 134, 'B') + txt(C[0] + 12, C[1] + 2, 'C') + txt(D[0] - 12, D[1] + 2, 'D') + txt(130, 146, '4 cm') + txt(130, 20, '2 cm'));
+    const A = P(0, 0), B = P(4, 0), C = P(3, 2), D = P(1, 2), H = P(1, 0);
+    return fig(260, 164, 'Trapèze isocèle ABCD de bases AB = 4 cm et CD = 2 cm. La hauteur [DH] mesure 2 cm ; son pied H est sur [AB], avec AH = 1 cm et HB = 3 cm. Les diagonales [AC] et [BD] ont la même longueur, mais ce n’est pas un rectangle.',
+      poly([A, B, C, D], INK, BLEU) + seg(A, C, ROUGE, 1.6, '5 4') + seg(B, D, ROUGE, 1.6, '5 4') + seg(D, H, VERT) + droit(H, B, D)
+      + txt(18, 134, 'A') + txt(242, 134, 'B') + txt(C[0] + 12, C[1] + 2, 'C') + txt(D[0] - 12, D[1] + 2, 'D') + txt(H[0] - 9, 124, 'H') + txt(130, 20, '2 cm') + txt(H[0] + 7, 112, '2 cm', INK, 'start')
+      + cote(A[0], H[0], 156, '1 cm') + cote(H[0], B[0], 156, '3 cm'));
   })();
 
   const FIG_ESCALIER = (() => {
@@ -77,11 +84,11 @@
   })();
 
   const FIG_TRIANGLE = (() => {
-    const k = 36, B = [30, 160], C = [30 + 7.5 * k, 160], H = [30 + 4.8 * k, 160], A = [H[0], 160 - 3.6 * k], M = [30 + 3.75 * k, 160], D = [2 * M[0] - A[0], 2 * M[1] - A[1]];
-    return fig(330, 316, 'Triangle ABC rectangle en A, avec AB = 6 cm, AC = 4,5 cm et BC = 7,5 cm. M est le milieu de [BC]. D est le symétrique de A par rapport à M. ABDC est un rectangle. H est le pied de la hauteur issue de A.',
-      poly([A, B, D, C], INK, BLEU, 0.1) + seg(B, C) + seg(A, D, ROUGE, 1.6, '6 4') + seg(A, H, VERT, 1.8) + droit(A, B, C) + droit(H, A, C)
-      + pt(M) + pt(H) + txt(A[0], A[1] - 8, 'A') + txt(18, 165, 'B') + txt(312, 165, 'C') + txt(D[0], D[1] + 18, 'D') + txt(M[0] + 6, 178, 'M') + txt(H[0] + 6, 178, 'H')
-      + txt(108, 84, '6 cm', INK, 'end') + txt(258, 84, '4,5 cm', INK, 'start'));
+    const k = 36, y = 180, B = [30, y], C = [30 + 7.5 * k, y], H = [30 + 4.8 * k, y], A = [H[0], y - 3.6 * k], M = [30 + 3.75 * k, y], D = [2 * M[0] - A[0], 2 * M[1] - A[1]];
+    return fig(330, 336, 'Triangle ABC rectangle en A, avec AB = 6 cm, AC = 4,5 cm et BC = 7,5 cm. Deux arcs de cercle, de centres B et C, se coupent en A. M est le milieu de [BC]. D est le symétrique de A par rapport à M : un arc de centre M passe par D. ABDC est un rectangle. H est le pied de la hauteur issue de A.',
+      arc(B, A, 9) + arc(C, A, 10) + arc(M, D, 7) + poly([A, B, D, C], INK, BLEU, 0.1) + seg(B, C) + seg(A, D, ROUGE, 1.6, '6 4') + seg(A, H, VERT, 1.8) + droit(A, B, C) + droit(H, A, C)
+      + pt(M) + pt(H) + txt(A[0] + 4, A[1] - 12, 'A') + txt(18, y + 5, 'B') + txt(312, y + 5, 'C') + txt(D[0], D[1] + 20, 'D') + txt(M[0] + 6, y + 18, 'M') + txt(H[0] + 6, y + 18, 'H')
+      + txt(108, y - 76, '6 cm', INK, 'end') + txt(258, y - 76, '4,5 cm', INK, 'start'));
   })();
 
   const FIG_RIVIERE = (() => {
@@ -119,6 +126,13 @@
       + txt(200, 104, '90 cm', INK, 'start') + txt(200, 194, '30 cm', INK, 'start'));
   })();
 
+  const FIG_LOSANGE_COMPAS = (() => {
+    const k = 24, x = 124, y = 106, A = [x - 4 * k, y], C = [x + 4 * k, y], B = [x, y - 3 * k], D = [x, y + 3 * k];
+    return fig(248, 212, 'Construction du losange ABCD : le segment [AC] de 8 cm, puis quatre arcs de cercle de rayon 5 cm, deux de centre A et deux de centre C. Ils se coupent en B et en D, de part et d’autre de [AC].',
+      arc(A, B, 8) + arc(A, D, 8) + arc(C, B, 8) + arc(C, D, 8) + seg(A, C) + seg(A, B) + seg(B, C) + seg(C, D) + seg(D, A)
+      + txt(14, y + 5, 'A') + txt(x, 14, 'B') + txt(234, y + 5, 'C') + txt(x, 207, 'D') + txt(x, y + 17, '8 cm') + txt(66, 65, '5 cm', INK, 'end') + txt(182, 65, '5 cm', INK, 'start'));
+  })();
+
   const FIG_LOSANGE = (() => {
     const k = 32, O = [164, 136], A = [O[0] - 4 * k, 136], C = [O[0] + 4 * k, 136], B = [164, 136 - 3 * k], D = [164, 136 + 3 * k], I = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
     return fig(330, 262, 'Losange ABCD de côté 5 cm, de diagonales AC = 8 cm et BD = 6 cm qui se coupent en O à angle droit. I est le milieu de [AB]. Le cercle de diamètre [AB] passe par O. Le segment [OI] est parallèle à [BC].',
@@ -127,9 +141,9 @@
       + txt(22, 141, 'A') + txt(B[0] + 10, B[1] - 8, 'B') + txt(306, 141, 'C') + txt(164, 251, 'D') + txt(188, 131, 'O') + txt(I[0] - 9, I[1] - 6, 'I') + txt(236, 78, '5 cm', INK, 'start'));
   })();
 
-  /** Espace insécable dans un nombre et devant son unité (texte hors formule), sauf dans les figures et les scripts. */
+  /** Espace insécable dans un nombre et devant son unité (texte hors formule), et entre une formule et « € », sauf dans les figures et les scripts. */
   const UNITE = '(?:€|kWh|km|kg|cm|mm|m|g|L|h|min|W|cL|pas|ans)(?![0-9A-Za-zÀ-ÿ])';
-  const lier = (s) => s.split(/(<svg[\s\S]*?<\/svg>|```[\s\S]*?```)/).map((t, i) => (i % 2 ? t : t.replace(new RegExp('(\\d) (?=\\d{3}(?!\\d)|' + UNITE + ')', 'g'), '$1\u00a0'))).join('');
+  const lier = (s) => s.split(/(<svg[\s\S]*?<\/svg>|```[\s\S]*?```)/).map((t, i) => (i % 2 ? t : t.replace(new RegExp('(\\d) (?=\\d{3}(?!\\d)|' + UNITE + ')', 'g'), '$1\u00a0').replace(/\$ (?=€)/g, '$$\u00a0'))).join('');
 
   const VF = 'Pour chacune des affirmations suivantes, indiquer si elle est vraie ou fausse, en justifiant la réponse. Une réponse non justifiée ne rapporte aucun point.';
 
@@ -146,8 +160,8 @@
     duree: '2 h', points: 10, calculatrice: true,
     titreTag: 'CRPE bac+3 : sujet corrigé de maths, rampe et motif',
     description: 'Sujet original de maths pour le CRPE bac+3 : pourcentages, motif évolutif, Pythagore, Thalès, vrai ou faux et Scratch. Corrigé et barème détaillé.',
-    intro: r`Cinq exercices indépendants pour s'entraîner à l'écrit du concours externe bac+3, sur le programme de cycle 4. Ils travaillent la résolution de problèmes, la généralisation d'un motif, la géométrie du triangle et la lecture d'un script.`,
-    chapitres: ['crpe-01', 'crpe-02', 'crpe-04', 'crpe-05', 'crpe-08', 'crpe-09', 'crpe-11'],
+    intro: r`Cinq exercices indépendants pour s'entraîner à l'écrit du concours externe bac+3, sur le programme de cycle 4. Ils font travailler la résolution de problèmes, la généralisation d'un motif, la géométrie du triangle et la lecture d'un script.`,
+    chapitres: ['crpe-01', 'crpe-02', 'crpe-04', 'crpe-05', 'crpe-06', 'crpe-08', 'crpe-09', 'crpe-10', 'crpe-11'],
     parties: [
       {
         titre: 'Exercice 1 : la vente de paniers', points: 2.5, duree: '25 min', chapitres: ['crpe-02', 'crpe-04', 'crpe-05'],
@@ -155,11 +169,11 @@
 
 **1.** Samedi matin, la coopérative a vendu $42$ paniers pour un total de $421$ €. Combien a-t-elle vendu de petits paniers et de grands paniers ?
 
-**2.** Un grand panier pèse $4{,}5$ kg. Les masses de carottes, de pommes de terre et de poireaux y sont dans le ratio $3 : 5 : 2$. Calculer la masse de chaque légume.
+**2.** Un grand panier contient $4{,}5$ kg de légumes : des carottes, des pommes de terre et des poireaux, dont les masses sont dans le ratio $3 : 5 : 2$. Calculer la masse de chaque légume.
 
 **3.** Le mois suivant, le prix du grand panier augmente de $8\,\%$. Un parent dit : « Il suffira de faire une remise de $8\,\%$ pour revenir à $13$ €. » A-t-il raison ? Justifier.
 
-**4.** Les deux cinquièmes de la recette de $421$ € paient l'autocar de la sortie. Le quart de ce qui reste sert à acheter des livres.
+**4.** Les deux cinquièmes de la recette de $421$ € servent à payer l'autocar de la sortie. Le quart de ce qui reste sert à acheter des livres.
 
 **a)** Quelle fraction de la recette reste-t-il après ces deux dépenses ?
 
@@ -238,12 +252,16 @@ On pose d'abord le bâtonnet vertical de gauche. Chacun des $n$ carrés demande 
 
 **4.** On cherche le plus grand entier $n$ tel que $4n + 1 \leq 150$, c'est-à-dire $4n \leq 149$, soit $n \leq 37{,}25$. La plus grande étape possible est **l'étape 37**. Elle utilise $4 \times 37 + 1 = 149$ bâtonnets : il en reste **un**.
 
+:::methode Autre méthode, sans inéquation
+On pose le premier bâtonnet vertical : il en reste $149$. Chaque carré en demande $4$. Or $149 = 4 \times 37 + 1$ : on construit $37$ carrés et il reste un bâtonnet.
+:::
+
 **5.** Elle a **tort**. L'étape $10$ compte $4 \times 10 + 1 = 41$ bâtonnets et l'étape $20$ en compte $4 \times 20 + 1 = 81$. Or $2 \times 41 = 82$. Le nombre de bâtonnets n'est pas proportionnel au numéro de l'étape : la fonction $n \mapsto 4n + 1$ est affine, mais pas linéaire.`,
         bareme: ['Question 1 : 0,5 point', 'Questions 2 et 3 : 0,5 point, dont la moitié pour la justification', 'Question 4 : 0,5 point', 'Question 5 : 0,5 point'],
         conseils: r`Une formule trouvée sur trois exemples reste une conjecture : la justification doit partir de la construction du motif. Penser au signe « = » au début de la formule de tableur.`
       },
       {
-        titre: 'Exercice 3 : la rampe d’accès de la bibliothèque', points: 2.5, duree: '35 min', chapitres: ['crpe-08', 'crpe-09'],
+        titre: 'Exercice 3 : la rampe d’accès de la bibliothèque', points: 2.5, duree: '35 min', chapitres: ['crpe-05', 'crpe-08', 'crpe-09'],
         enonce: r`Pour rendre la bibliothèque de l'école accessible, la commune construit une rampe en béton. Sa coupe est le triangle $ABC$, rectangle en $B$, dessiné ci-dessous sans respecter l'échelle.
 ${FIG_RAMPE}
 La hauteur à franchir est $BC = 0{,}30$ m. La **pente** est le quotient $\dfrac{BC}{AB}$, où $BC$ et $AB$ sont exprimées dans la même unité. Le cahier des charges impose une pente inférieure ou égale à $5\,\%$.
@@ -304,7 +322,7 @@ La masse est $1{,}344 \times 2\,400 = 3\,225{,}6$ kg, soit environ **3,2 tonnes*
 **4.** « Un quadrilatère dont les diagonales ont la même longueur est un rectangle. »`,
         corrige: r`**1. Faux.** Un contre-exemple suffit : $6$ et $12$ sont des multiples de $6$, mais leur somme $18$ n'est pas un multiple de $12$, car $12 \times 1 = 12$ et $12 \times 2 = 24$.
 
-Ce qui est vrai : la somme de deux multiples de $6$ est toujours un multiple de $6$, car $6a + 6b = 6(a + b)$.
+Ce qui est vrai : la somme de deux multiples de $6$ est toujours un multiple de $6$. En effet, si $a$ et $b$ sont des entiers, $6a + 6b = 6(a + b)$ et $a + b$ est un entier.
 
 **2. Vrai.** On peut écrire cette fraction avec un dénominateur qui est une puissance de $10$ :
 $$\frac{7}{40} = \frac{7 \times 25}{40 \times 25} = \frac{175}{1\,000} = 0{,}175.$$
@@ -313,7 +331,9 @@ $$\frac{7}{40} = \frac{7 \times 25}{40 \times 25} = \frac{175}{1\,000} = 0{,}175
 $$(1{,}1c)^2 = 1{,}21c^2.$$
 L'aire est multipliée par $1{,}21$, c'est-à-dire augmentée de $21\,\%$.
 
-**4. Faux.** Le trapèze isocèle ci-dessous est un contre-exemple. Ses bases mesurent $4$ cm et $2$ cm, sa hauteur $2$ cm. Chaque diagonale est l'hypoténuse d'un triangle rectangle de côtés $3$ cm et $2$ cm : elles mesurent toutes deux $\sqrt{3^2 + 2^2} = \sqrt{13}$ cm. Pourtant, ce n'est pas un rectangle, car ses côtés parallèles n'ont pas la même longueur.
+**4. Faux.** Le trapèze isocèle $ABCD$ ci-dessous est un contre-exemple. Ses bases mesurent $4$ cm et $2$ cm, sa hauteur $2$ cm. On note $H$ le pied de la hauteur issue de $D$. La grande base mesure $2$ cm de plus que la petite. Le trapèze est isocèle : ces $2$ cm se partagent en $1$ cm de chaque côté, donc $AH = 1$ cm et $HB = 3$ cm.
+
+Le triangle $DHB$ est rectangle en $H$. D'après le théorème de Pythagore, $BD = \sqrt{3^2 + 2^2} = \sqrt{13}$ cm. De même, $AC = \sqrt{13}$ cm : les diagonales ont la même longueur. Pourtant, $ABCD$ n'est pas un rectangle, car ses côtés parallèles n'ont pas la même longueur.
 ${FIG_TRAPEZE}
 Pour conclure à un rectangle, il faudrait que les diagonales aient la même longueur **et** le même milieu.`,
         bareme: ['Chaque affirmation : 0,5 point, seulement si la justification est correcte'],
@@ -350,7 +370,7 @@ La longueur totale du tracé est de **280 pas**.
 $$d = \sqrt{140^2 + 140^2} = \sqrt{39\,200} \approx 198.$$
 La distance est d'environ **198 pas**.`,
         bareme: ['Question 1 : 0,5 point', 'Question 2 : 0,5 point'],
-        conseils: r`Dresser un tableau des valeurs de la variable, un passage par ligne. Ici, « ajouter 10 » se fait à la fin du passage : la première marche mesure donc 20 pas, pas 30.`
+        conseils: r`Dresser un tableau des valeurs de la variable, un passage par ligne. Ici, « ajouter 10 » se fait à la fin du passage : la première marche mesure donc 20 pas, et non 30.`
       }
     ]
   });
@@ -366,8 +386,8 @@ La distance est d'environ **198 pas**.`,
     duree: '2 h', points: 10, calculatrice: true,
     titreTag: 'CRPE bac+3 : sujet corrigé de maths, fonctions, hasard',
     description: 'Sujet original de maths pour le CRPE bac+3 : fonctions affines, probabilités, construction, vrai ou faux et proportionnalité. Corrigé et barème.',
-    intro: r`Cinq exercices indépendants au format du concours externe bac+3, sur le programme de cycle 4. Ils travaillent la lecture graphique, les expériences à deux épreuves, la construction à la règle et au compas et la proportionnalité.`,
-    chapitres: ['crpe-01', 'crpe-02', 'crpe-05', 'crpe-06', 'crpe-07', 'crpe-09', 'crpe-10'],
+    intro: r`Cinq exercices indépendants au format du concours externe bac+3, sur le programme de cycle 4. Ils font travailler la lecture graphique, les expériences à deux épreuves, la construction à la règle et au compas et la proportionnalité.`,
+    chapitres: ['crpe-01', 'crpe-02', 'crpe-05', 'crpe-06', 'crpe-07', 'crpe-08', 'crpe-09', 'crpe-10', 'crpe-11'],
     parties: [
       {
         titre: 'Exercice 1 : choisir un contrat d’électricité', points: 2.5, duree: '30 min', chapitres: ['crpe-05', 'crpe-06'],
@@ -453,7 +473,9 @@ Comme $\dfrac{13}{25} > \dfrac{12}{25}$, il est **plus probable d'obtenir deux j
 $$300 \times \frac{4}{25} = 48 \text{ lots.}$$
 La recette est $300 \times 1 = 300$ € et les lots coûtent $48 \times 5 = 240$ €. L'école peut espérer un bénéfice d'environ **60 €**.
 
-**4.** La fréquence des parties gagnantes est $\dfrac{57}{300} = 0{,}19$, soit $19\,\%$. La probabilité est $\dfrac{4}{25} = 0{,}16$, soit $16\,\%$.
+**4.** La fréquence des parties gagnantes est $\dfrac{57}{300} = 0{,}19$, soit $19\,\%$.
+
+La probabilité est $\dfrac{4}{25} = 0{,}16$, soit $16\,\%$.
 
 Cet écart de trois points ne **prouve pas** que le contenu du sac était différent. La fréquence observée varie d'une série de parties à l'autre : c'est la fluctuation d'échantillonnage. Elle se rapproche en général de la probabilité quand le nombre de parties augmente, mais elle lui est rarement égale. Il est donc prudent de prévoir plus de $48$ lots.`,
         bareme: ['Question 1 : 0,5 point, avec l’argument d’équiprobabilité', 'Question 2 : 0,5 point', 'Question 3 : 0,5 point', 'Question 4 : 0,5 point'],
@@ -481,7 +503,9 @@ Le plus grand côté est $[BC]$. On compare :
 
 Donc $BC^2 = AB^2 + AC^2$. D'après la réciproque du théorème de Pythagore, le triangle $ABC$ est **rectangle en** $A$.
 ${FIG_TRIANGLE}
-**2.** $M$ est le milieu de $[BC]$ par définition, et le milieu de $[AD]$ car $D$ est le symétrique de $A$ par rapport à $M$. Les diagonales $[AD]$ et $[BC]$ du quadrilatère $ABDC$ ont le même milieu : $ABDC$ est un parallélogramme. De plus, l'angle $\widehat{BAC}$ est droit. Un parallélogramme qui a un angle droit est un rectangle : $ABDC$ est un **rectangle**.
+**2.** On place $M$ sur $[BC]$ à $3{,}75$ cm de $B$. On prolonge $[AM]$ au-delà de $M$ et on y reporte la longueur $AM$ au compas : on obtient $D$.
+
+$M$ est le milieu de $[BC]$ par définition, et le milieu de $[AD]$ car $D$ est le symétrique de $A$ par rapport à $M$. Les diagonales $[AD]$ et $[BC]$ du quadrilatère $ABDC$ ont le même milieu : $ABDC$ est un parallélogramme. De plus, l'angle $\widehat{BAC}$ est droit. Un parallélogramme qui a un angle droit est un rectangle : $ABDC$ est un **rectangle**.
 
 **3.** Les diagonales d'un rectangle ont la même longueur, donc $AD = BC = 7{,}5$ cm. Comme $M$ est le milieu de $[AD]$,
 $$AM = \frac{7{,}5}{2} = 3{,}75 \text{ cm}.$$
@@ -520,7 +544,9 @@ dire (n)
 $$2\,345\,067 = 23\,450 \times 100 + 67.$$
 Le nombre de centaines est $23\,450$. Il ne faut pas le confondre avec le **chiffre** des centaines, qui est $0$.
 
-**2. Faux.** Par exemple, $\dfrac{1}{2} = \dfrac{7}{14}$, alors que $\dfrac{3}{7} = \dfrac{6}{14}$ et $\dfrac{4}{7} = \dfrac{8}{14}$. Donc $\dfrac{3}{7} < \dfrac{1}{2} < \dfrac{4}{7}$. Entre deux fractions différentes, on peut toujours en trouver une autre.
+**2. Faux.** On écrit les deux fractions avec le dénominateur $14$ : $\dfrac{3}{7} = \dfrac{6}{14}$ et $\dfrac{4}{7} = \dfrac{8}{14}$. Or
+$$\frac{6}{14} < \frac{7}{14} < \frac{8}{14}.$$
+La fraction $\dfrac{7}{14}$, égale à $\dfrac{1}{2}$, est donc strictement comprise entre les deux. Entre deux fractions différentes, on peut toujours en trouver une autre.
 
 **3. Faux.** On note $d$ la longueur du trajet, en kilomètres. L'aller dure $\dfrac{d}{60}$ heure et le retour $\dfrac{d}{40}$ heure. La durée totale, en heures, est
 $$\frac{d}{60} + \frac{d}{40} = \frac{2d}{120} + \frac{3d}{120} = \frac{5d}{120} = \frac{d}{24}.$$
@@ -575,11 +601,11 @@ La masse de pâte devient $4\,195 + 125 = 4\,320$ g. Or $12 \times 350 = 4\,200$
     duree: '2 h', points: 10, calculatrice: true,
     titreTag: 'CRPE bac+3 : sujet corrigé de maths, volumes et preuve',
     description: 'Sujet original de maths pour le CRPE bac+3 : QCM, volumes et débits, statistiques au tableur, preuve par le calcul littéral, Thalès. Corrigé et barème.',
-    intro: r`Cinq exercices indépendants au format du concours externe bac+3, sur le programme de cycle 4. Ils travaillent les grandeurs et mesures, les statistiques avec un tableur, la preuve d'une conjecture et les homothéties.`,
-    chapitres: ['crpe-03', 'crpe-04', 'crpe-05', 'crpe-07', 'crpe-08', 'crpe-09', 'crpe-10'],
+    intro: r`Cinq exercices indépendants au format du concours externe bac+3, sur le programme de cycle 4. Ils font travailler les grandeurs et mesures, les statistiques avec un tableur, la preuve d'une conjecture et les homothéties.`,
+    chapitres: ['crpe-01', 'crpe-03', 'crpe-04', 'crpe-05', 'crpe-06', 'crpe-07', 'crpe-08', 'crpe-09', 'crpe-10'],
     parties: [
       {
-        titre: 'Exercice 1 : questionnaire à choix multiples', points: 2, duree: '15 min', chapitres: ['crpe-03', 'crpe-07', 'crpe-08'],
+        titre: 'Exercice 1 : questionnaire à choix multiples', points: 2, duree: '15 min', chapitres: ['crpe-03', 'crpe-06', 'crpe-08'],
         enonce: r`Pour chaque question, une seule des quatre réponses est exacte. Indiquer sur la copie le numéro de la question et la lettre choisie. Aucune justification n'est demandée.
 
 **1.** Le nombre $-3^2 + 2 \times (-4)^2$ est égal à :
@@ -638,7 +664,7 @@ La réponse « $2$ h $40$ min » lit la partie décimale comme un nombre de minu
 
 **1.** Montrer que la citerne peut contenir environ $1\,696$ L.
 
-**2.** L'eau est recueillie sur un toit. La surface au sol couverte par ce toit est de $45$ m². Il tombe $12$ mm de pluie en une nuit, et $90\,\%$ de l'eau tombée sur le toit arrive dans la citerne.
+**2.** L'eau est recueillie sur un toit. La surface au sol couverte par ce toit a une aire de $45$ m². Il tombe $12$ mm de pluie en une nuit, et $90\,\%$ de l'eau tombée sur le toit arrive dans la citerne.
 
 **a)** Montrer que la citerne reçoit $486$ L d'eau.
 
@@ -769,7 +795,12 @@ On obtient $AB = 4 \times 4{,}5 = 18$. La rivière mesure **18 m** de large.
 
 **b)** Dans une homothétie de rapport $k$, les aires sont multipliées par $k^2$. Ici, l'aire est multipliée par $(-4)^2$, c'est-à-dire par **16**.
 
-Vérification : l'aire de $ODE$ est $\dfrac{6 \times 4{,}5}{2} = 13{,}5$ m² et celle de $OBA$ est $\dfrac{24 \times 18}{2} = 216$ m². On a bien $13{,}5 \times 16 = 216$.`,
+Vérification :
+
+• aire de $ODE$ : $\dfrac{6 \times 4{,}5}{2} = 13{,}5$ m² ;
+• aire de $OBA$ : $\dfrac{24 \times 18}{2} = 216$ m².
+
+On a bien $13{,}5 \times 16 = 216$.`,
         bareme: ['Question 1 : 0,5 point', 'Question 2 : 0,5 point', 'Question 3 : 0,5 point'],
         conseils: r`Rédiger la question 1 même si le parallélisme « se voit » : c'est l'hypothèse qui autorise le théorème de Thalès. À la question 3, le signe du rapport compte.`
       }
@@ -837,7 +868,7 @@ L'installation coûte $23\,500$ €. Une subvention en prend en charge $30\,\%$.
 
 **3.** Au bout de combien d'années entières le bilan devient-il positif ?
 
-**4.** Une société propose une autre solution : elle paie l'installation et verse à la commune $700$ € par an, sans aucune dépense pour la commune. Au bout de combien d'années entières l'achat devient-il plus avantageux que cette offre ?`,
+**4.** Une société propose une autre solution : elle paie l'installation, garde l'électricité produite et verse à la commune $700$ € par an, sans aucune dépense pour la commune. Au bout de combien d'années entières l'achat devient-il plus avantageux que cette offre ?`,
         corrige: r`**Partie A**
 
 **1. a)** Le triangle $ABC$ est isocèle en $C$ et $H$ est le milieu de $[AB]$ : la médiane $(CH)$ est aussi une hauteur, donc le triangle $AHC$ est rectangle en $H$. On a $AH = 9{,}60 \div 2 = 4{,}80$ m. D'après le théorème de Pythagore,
@@ -981,7 +1012,7 @@ Ces deux nombres sont différents. Le carré de $\dfrac{99}{70}$ n'est pas $2$, 
 • Le nombre $p^2$ est pair, donc $p$ **est pair**. On peut écrire $p = 2k$, avec $k$ entier.
 • On remplace : $(2k)^2 = 2q^2$, soit $4k^2 = 2q^2$, donc $q^2 = 2k^2$. Le nombre $q^2$ est pair, donc $q$ **est pair**.
 
-Les nombres $p$ et $q$ sont tous les deux divisibles par $2$. C'est impossible, car la fraction $\dfrac{p}{q}$ est irréductible. L'hypothèse de départ est donc fausse : **aucune fraction n'est égale à** $\sqrt{2}$. On dit que $\sqrt{2}$ est irrationnel.
+Les nombres $p$ et $q$ sont tous les deux divisibles par $2$. C'est impossible, car la fraction $\dfrac{p}{q}$ est irréductible. L'hypothèse de départ est donc fausse : aucune fraction irréductible n'est égale à $\sqrt{2}$. Or toute fraction peut se simplifier en une fraction irréductible : **aucune fraction n'est égale à** $\sqrt{2}$. On dit que $\sqrt{2}$ est irrationnel.
 
 **4.** L'aire d'une feuille A3 est le double de celle d'une feuille A4. Dans cet agrandissement, les longueurs sont multipliées par un nombre positif $k$ et les aires par $k^2$. On a donc $k^2 = 2$, soit $k = \sqrt{2}$.
 
@@ -1195,16 +1226,16 @@ Une baisse de $10\,\%$ du prix fait passer le gain par bouteille de $1{,}75$ €
 • Tracer deux arcs de cercle de centre $A$ et de rayon $5$ cm, un de chaque côté de $[AC]$.
 • Avec le même rayon, tracer deux arcs de cercle de centre $C$, un de chaque côté de $[AC]$.
 • Nommer $B$ et $D$ les deux points d'intersection des arcs. Tracer les segments $[AB]$, $[BC]$, $[CD]$ et $[DA]$.
-
+${FIG_LOSANGE_COMPAS}
 Justification : par construction, $AB = AD = 5$ cm et $CB = CD = 5$ cm. Les quatre côtés ont la même longueur, donc $ABCD$ est un losange.
 
-La figure ci-dessous contient aussi les éléments des questions suivantes.
+La figure ci-dessous contient les éléments des questions suivantes.
 ${FIG_LOSANGE}
 **2.** Les diagonales d'un losange se coupent en leur milieu et sont perpendiculaires. Donc $AO = 8 \div 2 = 4$ cm, et le triangle $AOB$ est rectangle en $O$. D'après le théorème de Pythagore, $AB^2 = AO^2 + OB^2$, donc
 $$OB^2 = 5^2 - 4^2 = 25 - 16 = 9.$$
 Ainsi $OB = 3$ cm. Comme $O$ est le milieu de $[BD]$, on a $BD = 2 \times 3 = 6$ cm.
 
-**3.** Les diagonales partagent le losange en quatre triangles rectangles de côtés $4$ cm et $3$ cm. L'aire du losange est
+**3.** Les diagonales partagent le losange en quatre triangles rectangles, dont les côtés de l'angle droit mesurent $4$ cm et $3$ cm. L'aire du losange est
 $$4 \times \frac{4 \times 3}{2} = 24 \text{ cm}^2.$$
 On retrouve le demi-produit des diagonales : $\dfrac{8 \times 6}{2} = 24$.
 
@@ -1217,9 +1248,13 @@ $$\widehat{BAD} = 2 \times \widehat{OAB} \approx 73{,}7°.$$
 
 Le centre de ce cercle est $I$, le milieu de $[AB]$, et $[OI]$ est un rayon. Donc $OI = \dfrac{AB}{2} = 2{,}5$ cm.
 
+:::remarque Pour démontrer la propriété utilisée
+On note $E$ le symétrique de $O$ par rapport à $I$. Les diagonales $[AB]$ et $[OE]$ du quadrilatère $AOBE$ ont le même milieu $I$ : c'est un parallélogramme. Il a un angle droit en $O$ : c'est un rectangle. Ses diagonales ont la même longueur, donc $IO = IA = IB$ : le point $O$ est sur le cercle de diamètre $[AB]$.
+:::
+
 **b)** Dans le triangle $ABC$, $I$ est le milieu de $[AB]$ et $O$ est le milieu de $[AC]$. Donc $\dfrac{AI}{AB} = \dfrac{AO}{AC} = \dfrac{1}{2}$, et les points $A$, $I$, $B$ d'une part, $A$, $O$, $C$ d'autre part, sont alignés dans le même ordre. D'après la réciproque du théorème de Thalès, les droites $(OI)$ et $(BC)$ sont **parallèles**.
 
-C'est aussi le théorème des milieux. On retrouve au passage $OI = \dfrac{BC}{2} = 2{,}5$ cm.`,
+C'est aussi le théorème de la droite des milieux. On retrouve au passage $OI = \dfrac{BC}{2} = 2{,}5$ cm.`,
         bareme: ['Question 1 : 1 point, dont 0,5 pour la justification', 'Question 2 : 1 point', 'Question 3 : 0,5 point', 'Question 4 : 0,5 point', 'Question 5 : 1 point, 0,5 pour chaque partie'],
         conseils: r`Un programme de construction doit pouvoir être suivi sans voir la figure : verbes à l'infinitif, objets nommés, mesures indiquées. Dans une démonstration, ne pas utiliser une longueur mesurée sur le dessin.`
       },
@@ -1302,10 +1337,10 @@ Contrôle : pour $4$, le programme A donne $7 \times 4 - 10 = 18$ et le programm
 | signe du produit | $+$ | $-$ | $+$ |
 
 Pour $4$ et $-4$, le produit est nul : ces nombres ne conviennent pas. L'ensemble cherché est
-$$]-\infty ; -4[ \; \cup \; ]4 ; +\infty[.$$
+$$]{-\infty} ; -4[ \; \cup \; ]4 ; +\infty[.$$
 Autre méthode, sans tableau : les nombres $x^2$ et $16$ sont positifs, donc $x^2 > 16$ équivaut à $\sqrt{x^2} > \sqrt{16}$, soit $|x| > 4$. Les solutions sont les nombres situés à une distance de $0$ strictement supérieure à $4$.`,
         bareme: ['Question 1 : 0,5 point', 'Question 2 : 1 point, 0,5 pour chaque partie', 'Question 3 : 0,5 point', 'Question 4 : 0,5 point'],
-        conseils: r`Deux oublis coûtent des points : la solution négative de $x^2 = 16$, et l'intervalle $]-\infty ; -4[$ de l'inéquation. La question 1 donne d'ailleurs un indice pour la question 3.`
+        conseils: r`Deux oublis coûtent des points : la solution négative de $x^2 = 16$, et l'intervalle $]{-\infty} ; -4[$ de l'inéquation. La question 1 donne d'ailleurs un indice pour la question 3.`
       },
       {
         titre: 'Exercice 5 : simuler un jeu de pièces', points: 2.5, duree: '25 min', chapitres: ['crpe-07'],
@@ -1321,7 +1356,7 @@ Ils simulent $1\,000$ parties avec un tableur. Chaque ligne correspond à une pa
 
 Les parties sont écrites dans les lignes $2$ à $1\,001$. Dans les colonnes B, C et D, la formule ${f('=ALEA.ENTRE.BORNES(0;1)')} donne au hasard $0$ ou $1$.
 
-**1.** La colonne E doit contenir le nombre de « pile » de chaque partie. Quelle formule peut-on saisir dans la cellule E2, puis étirer vers le bas ? Quel nombre s'affiche alors dans la cellule E2 ?
+**1.** La colonne E doit contenir le nombre de « pile » de chaque partie. Quelle formule peut-on saisir dans la cellule E2, puis étirer vers le bas ? Quel total donne-t-elle pour la partie $1$, avec les valeurs affichées ci-dessus ?
 
 **2.** Écrire toutes les issues de l'expérience réelle, par exemple PFP. Calculer la probabilité de gagner, puis celle d'obtenir au moins une fois « pile ».
 
@@ -1334,7 +1369,11 @@ Voici les résultats de la simulation.
 **3.** Calculer la fréquence des parties gagnées. Est-elle cohérente avec la probabilité trouvée à la question 2 ?
 
 **4.** Calculer le nombre moyen de « pile » par partie dans cette simulation. Un élève s'étonne : « On ne peut pas obtenir une fois et demie pile. » Que lui répondre ?`,
-        corrige: r`**1.** On peut saisir ${f('=B2+C2+D2')} ou ${f('=SOMME(B2:D2)')}. Chaque « pile » compte pour $1$ et chaque « face » pour $0$ : la somme est le nombre de « pile ». La cellule E2 affiche $1 + 0 + 1 = 2$ : cette partie est gagnée.
+        corrige: r`**1.** On peut saisir ${f('=B2+C2+D2')} ou ${f('=SOMME(B2:D2)')}. Chaque « pile » compte pour $1$ et chaque « face » pour $0$ : la somme est le nombre de « pile ». Pour la partie $1$, la formule donne $1 + 0 + 1 = 2$ : cette partie est gagnée.
+
+:::remarque Sur un vrai tableur
+Les nombres donnés par ${f('ALEA.ENTRE.BORNES')} sont tirés de nouveau à chaque saisie dans la feuille. Dès que l'on valide la formule de la cellule E2, les colonnes B, C et D peuvent donc afficher d'autres valeurs que celles de l'énoncé.
+:::
 
 **2.** Chaque lancer a deux issues équiprobables. Il y a $2 \times 2 \times 2 = 8$ issues équiprobables : PPP, PPF, PFP, FPP, PFF, FPF, FFP et FFF.
 

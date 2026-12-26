@@ -379,9 +379,6 @@
 
 /* Mobile */
 @media (max-width: 640px) {
-  .cours-page .app-header { position: static; }
-  .cours-page .header-inner { flex-direction: column; align-items: flex-start; gap: 0.6rem; padding: 0.6rem 1rem; }
-  .cours-page .nav-portal-links { gap: 0.35rem; }
   .cours-wrapper { padding: 1.25rem 1rem 3rem; gap: 1.25rem; }
   .cours-hero { padding: 1.4rem 1.1rem; }
   .cours-card { padding: 1rem; }

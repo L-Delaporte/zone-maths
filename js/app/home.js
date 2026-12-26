@@ -120,7 +120,7 @@ Object.assign(window.MathsApp, {
           </div>
           <div class="mode-explainer-benefit-pill">
             <span>⚙️</span>
-            <div><strong>100% Paramétrable :</strong> Règle le nombre de questions (5, 10, 15) et le temps par question (10s à 60s).</div>
+            <div><strong>100 % Paramétrable :</strong> Règle le nombre de questions (5, 10, 15) et le temps par question (10s à 60s).</div>
           </div>
         </div>
       `
@@ -491,7 +491,13 @@ Object.assign(window.MathsApp, {
     const worked = id => !!progress[id] && (progress[id].attempts > 0 || progress[id].mastery > 0);
     const last = window.MathsStorage.getLastActiveChapter ? window.MathsStorage.getLastActiveChapter() : null;
     const lastChapter = last && worked(last.chapterId) ? chapters.find(c => c.id === last.chapterId) : null;
-    if (lastChapter) return { chapter: lastChapter, tier: last.tier || 1 };
+    if (lastChapter) {
+      // Dernier palier travaillé déjà validé : on reprend au palier ouvert
+      const done = progress[lastChapter.id].validatedTiers || [];
+      const open = [1, 2, 3, 4].find(t => !done.includes(t));
+      const tier = last.tier || 1;
+      return { chapter: lastChapter, tier: done.includes(tier) && open > tier ? open : tier };
+    }
     const mostWorked = chapters.filter(c => worked(c.id)).sort((a, b) => (progress[b.id].attempts || 0) - (progress[a.id].attempts || 0))[0];
     return mostWorked ? { chapter: mostWorked, tier: 1 } : null;
   },
@@ -545,7 +551,7 @@ Object.assign(window.MathsApp, {
       }
       const progress = window.MathsStorage.getChapterProgress(chap.id);
       const mastery = progress ? (progress.mastery || 0) : 0;
-      if (subEl) subEl.innerHTML = `Maîtrise : <strong id="home-resume-percent">${mastery}%</strong>${streakDays > 0 ? `<span class="home-mobile-only"> · 🔥 ${streakDays} jour${streakDays > 1 ? 's' : ''}</span>` : ''}`;
+      if (subEl) subEl.innerHTML = `Maîtrise : <strong id="home-resume-percent">${mastery} %</strong>${streakDays > 0 ? `<span class="home-mobile-only"> · 🔥 ${streakDays} jour${streakDays > 1 ? 's' : ''}</span>` : ''}`;
       if (btnEl) btnEl.innerHTML = 'Continuer ➔';
     } else {
       this.homeResumeTarget = null;
@@ -564,6 +570,36 @@ Object.assign(window.MathsApp, {
     if (typeof this.renderEventCard === 'function') this.renderEventCard();
     this.renderLacunesCard();
     this.syncHomeRows();
+    this.renderHomeNext(chap);
+  },
+
+  /** Élève qui revient : deux conseils (js/app/stats.js) en plus du chapitre à reprendre, puis les chapitres de sa classe. */
+  renderHomeNext(resumed) {
+    const box = document.getElementById('home-next');
+    if (!box) return;
+    box.hidden = !resumed;
+    if (!resumed) { box.innerHTML = ''; return; }
+    const level = this.chapterInLevel(resumed, this.currentLevel) ? this.currentLevel : (resumed.level || '3eme');
+    const progress = window.MathsStorage.load().chapters || {};
+    const chapters = (window.MATHS_CHAPTERS || []).filter(c => this.chapterInLevel(c, level));
+    const steps = this.nextSteps(level, { max: 2, except: resumed.id }).filter(s => s.action !== 'MathsApp.openLacunes');
+    const name = this.getLevelName(level);
+    box.innerHTML = `
+      ${steps.length ? `<h3 class="home-section-title" id="home-next-title">À travailler ensuite</h3>${this.nextStepsListHtml(steps)}` : ''}
+      <h3 class="home-section-title home-desktop-only"${steps.length ? '' : ' id="home-next-title"'}>Mes chapitres — ${name}</h3>
+      <div class="home-chapters home-desktop-only">${chapters.map(c => {
+        const mastery = (progress[c.id] && progress[c.id].mastery) || 0;
+        return `<a class="home-chapter${mastery ? '' : ' is-new'}" href="?chapitre=${encodeURIComponent(c.id)}" data-click="MathsApp.openHomeChapter" data-args='${JSON.stringify([c.id])}' data-prevent>
+          <span class="home-chapter-code">${c.num}</span><span class="home-chapter-name">${c.shortTitle || c.title}</span><span class="home-chapter-pct">${mastery} %</span>
+          <span class="home-chapter-bar" aria-hidden="true"><span style="width:${mastery}%"></span></span></a>`;
+      }).join('')}</div>
+      <button type="button" class="home-change-class home-mobile-only" data-click="MathsApp.openChapterList" data-args='${JSON.stringify([level])}'>Tous mes chapitres — ${name}</button>`;
+  },
+
+  /** Chapitre choisi sur l'accueil : ouvert au palier où l'élève en est. */
+  openHomeChapter(chapterId) {
+    const p = window.MathsStorage.load().chapters[chapterId];
+    this.startChapterTier(chapterId, Math.min(4, Math.max(1, (p && p.currentTier) || 1)));
   },
 
   /** Destructeur de lacunes : réparations à vérifier ou test en pause, lus dans la sauvegarde sans charger l'outil. */

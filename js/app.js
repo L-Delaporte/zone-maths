@@ -238,6 +238,7 @@ window.MathsApp = {
     if (chapter) this.updateChapterHero(chapter);
     this.updateTierButtonsUI();
     this.updateVisualizerButtonUI();
+    this.renderTierProgressPanel(); // masqué pendant le chargement : sa place est prise, l'énoncé ne descendra pas
     const statement = document.getElementById('exercise-statement-box');
     if (statement) statement.textContent = 'Chargement de l\'exercice…';
     this.setWorkspaceLoading(true);
@@ -249,7 +250,7 @@ window.MathsApp = {
    * la zone restent réservées : le pied de page ne remonte pas puis redescend (CLS).
    */
   setWorkspaceLoading(loading) {
-    document.querySelectorAll('.adaptive-control-panel, .exercise-workspace-box > :not(#exercise-statement-box)').forEach(el => {
+    document.querySelectorAll('.adaptive-control-panel, .exo-more-actions, .exercise-workspace-box > :not(#exercise-statement-box)').forEach(el => {
       el.style.visibility = loading ? 'hidden' : '';
     });
     const workspace = document.querySelector('.main-workspace');
@@ -333,7 +334,8 @@ window.MathsApp = {
   whileLoading(promise, fn, onFail) {
     this._loadingCount = (this._loadingCount || 0) + 1;
     document.body.classList.add('level-loading');
-    const slowTimer = setTimeout(() => this.showToast('⏳ Chargement des contenus…', 2500), 600);
+    const wait = '⏳ Chargement des contenus…';
+    const slowTimer = setTimeout(() => this.showToast(wait, 20000), 600);
     return promise
       .then(() => { clearTimeout(slowTimer); return fn(); })
       .catch(err => {
@@ -345,7 +347,9 @@ window.MathsApp = {
       .finally(() => {
         clearTimeout(slowTimer);
         this._loadingCount--;
-        if (!this._loadingCount) document.body.classList.remove('level-loading');
+        if (this._loadingCount) return;
+        document.body.classList.remove('level-loading');
+        this.hideToast(wait); // sinon le message resterait devant l'exercice déjà affiché
       });
   },
 
@@ -399,16 +403,17 @@ window.MathsApp = {
     this.setWorkspaceLoading(false);
   },
 
-  /** Échec du chargement : un bouton pour réessayer à la place du contenu. */
-  showChapterFailure(chapterId) {
+  /** Échec du chargement : un bouton pour réessayer à la place du contenu ; si seules les fiches manquent, l'exercice et le cours déjà affichés restent en place. */
+  showChapterFailure(chapterId, tab) {
     if (this.currentChapterId !== chapterId) return;
     clearTimeout(this._chapterLoadingTimer);
-    this.setWorkspaceLoading(true);
-    Object.values(this.TAB_CONTAINERS).forEach(id => {
+    const only = tab === 'sheets' && this.TAB_CONTAINERS[tab];
+    if (!only) this.setWorkspaceLoading(true);
+    (only ? [only] : Object.values(this.TAB_CONTAINERS)).forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
-      el.innerHTML = `<p class="math-p">Ce chapitre n'a pas pu être chargé.</p>
-        <button type="button" class="btn-primary btn-sm" data-click="MathsApp.selectChapter" data-args='["${chapterId}"]'>Réessayer</button>`;
+      el.innerHTML = `<p class="math-p">${only ? 'Les fiches de ce chapitre n\'ont pas pu être chargées.' : 'Ce chapitre n\'a pas pu être chargé.'}</p>
+        <button type="button" class="btn-primary btn-sm" ${only ? 'data-click="MathsApp.refreshCurrentTab"' : `data-click="MathsApp.selectChapter" data-args='["${chapterId}"]'`}>Réessayer</button>`;
     });
   },
 
@@ -470,9 +475,11 @@ window.MathsApp = {
     if (!this.VALID_LEVELS.includes(level)) return;
     if (!this.isLevelReady(level)) return this.whenLevelReady(level, () => this.switchLevel(level, autoSelectFirst));
 
+    const otherLevel = level !== this.currentLevel;
     this._workspaceLevel = level;
     this.currentLevel = level;
     this.hideHomeView();
+    if (otherLevel) this.jumpTo(0); // sinon la nouvelle classe s'ouvrirait au milieu de la page
     window.MathsStorage.setCurrentLevel(level);
     this.rememberPremiereVoie(level);
     this.renderLevelFrame(level, autoSelectFirst);
@@ -571,7 +578,8 @@ window.MathsApp = {
     const levelChapters = (window.MATHS_CHAPTERS || []).filter(c => this.chapterInLevel(c, level));
     const countEl = document.querySelector('.chapters-count');
     if (countEl) {
-      countEl.textContent = `${levelChapters.length} chapitres`;
+      countEl.innerHTML = `${levelChapters.length}<span class="sr-only"> chapitres</span>`;
+      countEl.title = `${levelChapters.length} chapitres`;
     }
 
     // Détermine le chapitre à sélectionner
@@ -899,7 +907,7 @@ window.MathsApp = {
         e.stopPropagation();
         const levelChapters = (window.MATHS_CHAPTERS || []).filter(c => this.chapterInLevel(c, this.currentLevel));
         const levelName = this.getLevelName(this.currentLevel);
-        if (confirm(`⚠️ Veux-tu vraiment remettre à 0% la maîtrise de TOUS les ${levelChapters.length} chapitres de ${levelName} ?`)) {
+        if (confirm(`⚠️ Veux-tu vraiment remettre à 0 % la maîtrise de TOUS les ${levelChapters.length} chapitres de ${levelName} ?`)) {
           levelChapters.forEach(c => window.MathsStorage.resetChapterProgress(c.id));
           window.MathsAdaptiveEngine.state.manualTierSelected = false;
           window.MathsAdaptiveEngine.startChapterSession(this.currentChapterId);
@@ -920,7 +928,7 @@ window.MathsApp = {
         e.stopPropagation();
         const curChap = (window.MATHS_CHAPTERS || []).find(c => c.id === this.currentChapterId);
         const chapName = curChap ? `${curChap.num} (${curChap.title})` : this.currentChapterId;
-        if (confirm(`Remettre à 0% la maîtrise du chapitre ${chapName} ?`)) {
+        if (confirm(`Remettre à 0 % la maîtrise du chapitre ${chapName} ?`)) {
           window.MathsStorage.resetChapterProgress(this.currentChapterId);
           window.MathsAdaptiveEngine.state.manualTierSelected = false;
           window.MathsAdaptiveEngine.startChapterSession(this.currentChapterId);
@@ -974,6 +982,17 @@ window.MathsApp = {
    * Ouvre / ferme le tiroir des chapitres (téléphone et tablette).
    * Renvoie true si le tiroir était ouvert avant l'appel.
    */
+  /** Accueil, sur téléphone : la classe s'ouvre sur la liste de ses chapitres. */
+  openChapterList(level) {
+    return this.whenLevelReady(level, () => {
+      this.switchLevel(level);
+      this.setMobileChapterDrawer(true);
+      const bar = document.getElementById('mobile-chapter-trigger-bar'), btn = document.getElementById('mobile-chapter-btn');
+      if (bar && bar.scrollIntoView) bar.scrollIntoView({ block: 'start', behavior: 'instant' });
+      if (btn) btn.focus({ preventScroll: true });
+    });
+  },
+
   setMobileChapterDrawer(open) {
     const sidebar = document.getElementById('sidebar-chapters');
     const btn = document.getElementById('mobile-chapter-btn');
@@ -1247,6 +1266,12 @@ window.MathsApp = {
   },
 
   bindKeyboardShortcuts() {
+    // « Exercice suivant » prend la place de « Valider » : le second clic d'un double clic ne saute pas la correction
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest || !e.target.closest('#btn-next-exercise, .feedback-next') || !this.isDoubleClick(this._feedbackAt)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }, true);
     document.addEventListener('keydown', (e) => {
       // Ctrl, Alt, Cmd : raccourcis du navigateur et du système (copier, marque-page…)
       if (e.ctrlKey || e.altKey || e.metaKey) return;
@@ -1312,14 +1337,10 @@ window.MathsApp = {
         return;
       }
 
-      // Raccourcis QCM : 1, 2, 3, 4 ou A, B, C, D
+      // Raccourcis QCM : 1, 2, 3… ou A, B, C…
       const mcqButtons = Array.from(document.querySelectorAll('.mcq-opt-btn')).filter(isVisible);
       if (mcqButtons.length > 0) {
-        let selectedIdx = -1;
-        if (e.key === '1' || e.key === 'a' || e.key === 'A') selectedIdx = 0;
-        else if (e.key === '2' || e.key === 'b' || e.key === 'B') selectedIdx = 1;
-        else if (e.key === '3' || e.key === 'c' || e.key === 'C') selectedIdx = 2;
-        else if (e.key === '4' || e.key === 'd' || e.key === 'D') selectedIdx = 3;
+        const selectedIdx = /^[1-7]$/.test(e.key) ? Number(e.key) - 1 : /^[a-g]$/i.test(e.key) ? e.key.toLowerCase().charCodeAt(0) - 97 : -1;
 
         if (selectedIdx >= 0 && selectedIdx < mcqButtons.length) {
           e.preventDefault();
@@ -1553,7 +1574,7 @@ window.MathsApp = {
         </div>
         <div class="chap-progress-pill">
           <div class="pill-fill" style="width: ${progress.mastery || 0}%;"></div>
-          <span class="pill-text">${progress.mastery || 0}%</span>
+          <span class="pill-text">${progress.mastery || 0} %</span>
         </div>
       `;
 
@@ -1572,6 +1593,7 @@ window.MathsApp = {
     if (!chapter) return;
     const level = chapter.level || '3eme';
     if (!this.isLevelReady(level)) return this.whenLevelReady(level, () => this.selectChapter(chapterId));
+    const changed = this.currentChapterId !== chapterId;
     this.currentChapterId = chapterId;
     this.syncUrl({ chapitre: chapterId });
 
@@ -1594,7 +1616,7 @@ window.MathsApp = {
       // Choix fait depuis le tiroir mobile : on remonte sur la barre du chapitre
       const bar = document.getElementById('mobile-chapter-trigger-bar');
       if (bar && bar.scrollIntoView) bar.scrollIntoView({ block: 'start', behavior: this.scrollBehavior() });
-    }
+    } else if (changed) this.jumpTo(0); // sinon le nouveau chapitre s'ouvrirait au milieu de la page
 
     // Le cadre du chapitre est en place : son contenu suit dès qu'il est chargé
     const parts = this.partsForTab();
@@ -1670,13 +1692,13 @@ window.MathsApp = {
     // 1. Jauge héro dans l'en-tête du chapitre actif
     const masteryEl = document.getElementById('chapter-hero-mastery');
     const masteryFill = document.getElementById('chapter-hero-mastery-fill');
-    if (masteryEl) masteryEl.textContent = `${mastery}%`;
+    if (masteryEl) masteryEl.textContent = `${mastery} %`;
     if (masteryFill) masteryFill.style.width = `${mastery}%`;
 
     // 1b. Pastille de maîtrise sur la barre mobile de sélection
     const mobileMasteryTag = document.getElementById('mobile-chapter-mastery-tag');
     if (mobileMasteryTag) {
-      mobileMasteryTag.textContent = `${mastery}%`;
+      mobileMasteryTag.textContent = `${mastery} %`;
       mobileMasteryTag.className = 'm-chap-mastery-pill' + (mastery >= 80 ? ' high' : (mastery >= 40 ? ' mid' : ''));
     }
 
@@ -1686,7 +1708,7 @@ window.MathsApp = {
       const pillFill = card.querySelector('.pill-fill');
       const pillText = card.querySelector('.pill-text');
       if (pillFill) pillFill.style.width = `${mastery}%`;
-      if (pillText) pillText.textContent = `${mastery}%`;
+      if (pillText) pillText.textContent = `${mastery} %`;
     }
 
     // 3. Rafraîchir l'onglet ou modale de bilan si ouverte
@@ -1698,11 +1720,29 @@ window.MathsApp = {
 
   switchTab(tabName) {
     if (!this.isLevelReady(this.currentLevel)) return this.whenLevelReady(this.currentLevel, () => this.switchTab(tabName));
+    const from = this.currentTab, chapterId = this.currentChapterId;
+    const places = this._tabPlaces && this._tabPlaces.chapterId === chapterId ? this._tabPlaces : (this._tabPlaces = { chapterId });
+    places[from] = window.scrollY;
     this.setTab(tabName);
-    this.refreshCurrentTab();
+    // Retour à l'exercice après un détour par le cours : la réponse tapée et l'aide affichée restent en place
+    if (!(tabName === 'train' && from !== 'train' && this.isExerciseShown())) this.refreshCurrentTab();
     this.updateDocumentTitle();
     this.syncTabInUrl();
+    // Un onglet s'ouvre en haut de page ; rouvert, il retrouve la place où on l'a quitté
+    if (from !== tabName) this.jumpTo(tabName === 'stats' ? 0 : places[tabName] || 0);
   },
+
+  /** Défilement immédiat, même si l'appareil anime les défilements. */
+  jumpTo(top) {
+    window.scrollTo({ top, behavior: 'instant' });
+  },
+
+  /** L'exercice en cours est-il déjà celui de l'écran ? (_shownExercise : renderTrainingView) */
+  isExerciseShown() {
+    const engine = window.MathsAdaptiveEngine, shown = this._shownExercise;
+    return !!shown && !!engine && shown.exercise === engine.state.currentExercise && shown.chapterId === this.currentChapterId;
+  },
+
 
   /** Onglet affiché, sans toucher à son contenu. */
   setTab(tabName) {
@@ -1737,7 +1777,7 @@ window.MathsApp = {
       if (box) box.textContent = 'Chargement du chapitre…';
       return this.whenChaptersReady([chapterId], this.partsForTab(tab), () => {
         if (this.currentTab === tab && this.currentChapterId === chapterId) this.refreshCurrentTab();
-      }, () => this.showChapterFailure(chapterId));
+      }, () => this.showChapterFailure(chapterId, tab));
     }
     if (tab !== 'stats') this.endChapterLoading(); // après un échec sur un autre onglet
     if (this.currentTab === 'train') {
@@ -1782,12 +1822,20 @@ window.MathsApp = {
       toast.setAttribute('aria-live', 'polite');
       document.body.appendChild(toast);
     }
-    toast.innerHTML = msg;
+    toast.innerHTML = this._toastMessage = msg;
     toast.classList.add('visible');
     clearTimeout(this._toastTimeout);
     this._toastTimeout = setTimeout(() => {
       toast.classList.remove('visible');
     }, duration);
+  },
+
+  /** Retire un message avant son heure, s'il est encore à l'écran. */
+  hideToast(msg) {
+    const toast = document.getElementById('app-toast');
+    if (!toast || this._toastMessage !== msg) return;
+    clearTimeout(this._toastTimeout);
+    toast.classList.remove('visible');
   },
 
   checkUrlShareParams() {

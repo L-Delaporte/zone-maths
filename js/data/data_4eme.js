@@ -96,115 +96,7 @@ window.MATHS_COURSES_4E = {
       }
     ]
   },
-  "4N2": {
-    "title": "4N2 : Fractions et nombres rationnels : 4 opérations",
-    "domain": "Nombres et Calculs",
-    "objectives": [
-      "Calculer le produit de fractions de nombres relatifs en décomposant avant de calculer.",
-      "Connaître la définition de l'inverse d'une fraction non nulle.",
-      "Diviser deux fractions en multipliant par l'inverse du diviseur.",
-      "Additionner et soustraire des fractions en trouvant le dénominateur commun.",
-      "Respecter les priorités opératoires dans les expressions fractionnaires.",
-      "Savoir qu'un nombre rationnel est un quotient de deux entiers relatifs et qu'un quotient de décimaux n'est pas toujours décimal.",
-      "Comparer, ranger et encadrer des nombres rationnels.",
-      "Justifier la règle du produit de deux fractions à partir de la définition du quotient.",
-      "Connaître et reconnaître les nombres premiers inférieurs à 100.",
-      "Décomposer un entier en produit de facteurs premiers.",
-      "Utiliser cette décomposition pour simplifier une fraction et résoudre un problème de partage."
-    ],
-    "keyPoints": [
-      {
-        "title": "1. Nombres rationnels",
-        "content": "• Un **nombre rationnel** est un nombre qui peut s'écrire comme le **quotient de deux entiers relatifs** : $\\dfrac{a}{b}$, avec $a$ et $b$ entiers relatifs et $b \\neq 0$.\n• Rappel (**définition du quotient**) : $\\dfrac{a}{b}$ est le nombre qui, multiplié par $b$, donne $a$ : $\\dfrac{a}{b} \\times b = a$.\n• Exemples de rationnels : $\\dfrac{-3}{7}$ ; $5 = \\dfrac{5}{1}$ ; $-0{,}25 = \\dfrac{-25}{100}$. Tout nombre entier et tout nombre décimal est rationnel.\n• Un quotient de nombres décimaux s'écrit comme un quotient d'entiers : on multiplie son numérateur et son dénominateur par une même puissance de $10$.\n$$\\frac{1{,}2}{0{,}7} = \\frac{1{,}2 \\times 10}{0{,}7 \\times 10} = \\frac{12}{7}$$\n• **Attention** : un quotient de nombres décimaux **n'est pas toujours un nombre décimal**. Dans la division de $1$ par $3$, le reste vaut toujours $1$ : elle ne s'arrête jamais ($1 \\div 3 = 0{,}3333\\ldots$). Le rationnel $\\dfrac{1}{3}$ n'est donc pas un nombre décimal : $0{,}33$ n'en est qu'une valeur approchée, car $0{,}33 \\times 3 = 0{,}99 \\neq 1$.\n• Pour savoir si un quotient est décimal, on le simplifie, puis on cherche à l'écrire avec un dénominateur $10$, $100$, $1\\,000$… ou on effectue la division : $\\dfrac{6}{15} = \\dfrac{2}{5} = \\dfrac{4}{10} = 0{,}4$ est décimal, alors que $\\dfrac{5}{6}$ ne l'est pas.\n• **Pour aller plus loin** : une fraction qu'on ne peut plus simplifier est décimale seulement si son dénominateur n'a pas d'autre facteur premier que $2$ et $5$."
-      },
-      {
-        "title": "2. Multiplication de fractions",
-        "content": "On multiplie les numérateurs entre eux et les dénominateurs entre eux :\n$$\\frac{a}{b} \\times \\frac{c}{d} = \\frac{a \\times c}{b \\times d} \\quad (b \\neq 0, d \\neq 0)$$\n**Conseil** : on détermine d'abord le signe, puis on **décompose les nombres en produits de facteurs pour simplifier avant d'effectuer les multiplications**.\n$$\\begin{aligned} \\frac{-15}{14} \\times \\frac{21}{-25} &= +\\frac{15 \\times 21}{14 \\times 25} \\\\ &= \\frac{(3 \\times 5) \\times (3 \\times 7)}{(2 \\times 7) \\times (5 \\times 5)} \\\\ &= \\frac{9}{10} \\end{aligned}$$\n**Démonstration de la règle.** Par définition du quotient, $\\dfrac{a}{b} \\times b = a$ et $\\dfrac{c}{d} \\times d = c$. L'ordre des facteurs d'un produit n'a pas d'importance, donc :\n$$\\left(\\frac{a}{b} \\times \\frac{c}{d}\\right) \\times (b \\times d) = \\left(\\frac{a}{b} \\times b\\right) \\times \\left(\\frac{c}{d} \\times d\\right) = a \\times c$$\nLe nombre $\\dfrac{a}{b} \\times \\dfrac{c}{d}$ est donc celui qui, multiplié par $b \\times d$, donne $a \\times c$ : par définition du quotient, c'est $\\dfrac{a \\times c}{b \\times d}$."
-      },
-      {
-        "title": "3. Inverse d'un nombre relatif non nul",
-        "content": "Deux nombres relatifs non nuls sont dits **inverses** si leur produit est égal à 1 :\n$$x \\times \\frac{1}{x} = 1$$\n• L'inverse de l'entier $a$ ($a \\neq 0$) est $\\frac{1}{a}$.\n• L'inverse de la fraction $\\frac{a}{b}$ ($a \\neq 0, b \\neq 0$) est la fraction $\\frac{b}{a}$.\n• L'inverse conserve le signe : l'inverse de $-\\frac{4}{11}$ est $-\\frac{11}{4}$.\n• **Pourquoi ?** D'après la règle du produit, $\\dfrac{a}{b} \\times \\dfrac{b}{a} = \\dfrac{a \\times b}{b \\times a} = 1$."
-      },
-      {
-        "title": "4. Division de fractions",
-        "content": "Diviser par un nombre non nul revient à **multiplier par son inverse** :\n$$\\frac{a}{b} \\div \\frac{c}{d} = \\frac{a}{b} \\times \\frac{d}{c} = \\frac{a \\times d}{b \\times c} \\quad (b, c, d \\neq 0)$$\nÉcriture sous forme de grand trait de fraction :\n$$\\frac{\\frac{a}{b}}{\\frac{c}{d}} = \\frac{a}{b} \\times \\frac{d}{c}$$\n**Justification** : le quotient de $\\dfrac{a}{b}$ par $\\dfrac{c}{d}$ est le nombre qui, multiplié par $\\dfrac{c}{d}$, donne $\\dfrac{a}{b}$. Or :\n$$\\left(\\frac{a}{b} \\times \\frac{d}{c}\\right) \\times \\frac{c}{d} = \\frac{a}{b} \\times \\left(\\frac{d}{c} \\times \\frac{c}{d}\\right) = \\frac{a}{b} \\times 1 = \\frac{a}{b}$$"
-      },
-      {
-        "title": "5. Addition et soustraction : réduire au même dénominateur",
-        "content": "• Si les dénominateurs sont **égaux**, on additionne (ou soustrait) les numérateurs et on garde le dénominateur :\n$$\\frac{a}{d} + \\frac{b}{d} = \\frac{a+b}{d} \\qquad \\frac{a}{d} - \\frac{b}{d} = \\frac{a-b}{d}$$\n• Sinon, on **réduit d'abord au même dénominateur**, de préférence le plus petit multiple commun des dénominateurs :\n$$\\begin{aligned} \\frac{5}{6} - \\frac{7}{4} &= \\frac{5 \\times 2}{6 \\times 2} - \\frac{7 \\times 3}{4 \\times 3} \\\\ &= \\frac{10}{12} - \\frac{21}{12} \\\\ &= \\frac{-11}{12} = -\\frac{11}{12} \\end{aligned}$$\n• Dans le cas général : $\\dfrac{a}{b} + \\dfrac{c}{d} = \\dfrac{a \\times d + c \\times b}{b \\times d}$ (puis on simplifie si possible)."
-      },
-      {
-        "title": "6. Comparer, ranger, encadrer des nombres rationnels",
-        "content": "• Si deux fractions ont le **même dénominateur positif**, la plus grande est celle qui a le plus grand numérateur :\n$$\\frac{3}{7} < \\frac{5}{7} \\qquad \\text{et} \\qquad \\frac{-5}{7} < \\frac{-3}{7}$$\n• Sinon, on les écrit d'abord avec un **même dénominateur positif**, puis on compare les numérateurs. Pour $\\dfrac{5}{6}$ et $\\dfrac{7}{9}$, le dénominateur $18$ convient :\n$$\\frac{5}{6} = \\frac{15}{18} \\qquad \\text{et} \\qquad \\frac{7}{9} = \\frac{14}{18} \\qquad \\text{donc} \\qquad \\frac{7}{9} < \\frac{5}{6}$$\n• **Nombres négatifs** : un nombre négatif est plus petit qu'un nombre positif ; entre deux nombres négatifs, le plus petit est celui qui a la plus grande distance à zéro. Comme $\\dfrac{7}{9} < \\dfrac{5}{6}$, on a $-\\dfrac{5}{6} < -\\dfrac{7}{9}$.\n• **Ranger** plusieurs nombres : on les écrit tous avec le même dénominateur, puis on les range selon leurs numérateurs :\n$$-\\frac{1}{2} < \\frac{1}{3} < \\frac{3}{4} \\qquad \\text{car} \\qquad -\\frac{6}{12} < \\frac{4}{12} < \\frac{9}{12}$$\n• **Encadrer** entre deux entiers consécutifs : on effectue la division euclidienne. Comme $17 = 3 \\times 5 + 2$, on a $\\dfrac{17}{5} = 3 + \\dfrac{2}{5}$, avec $0 < \\dfrac{2}{5} < 1$, donc :\n$$3 < \\frac{17}{5} < 4 \\qquad \\text{et} \\qquad -4 < -\\frac{17}{5} < -3$$\n• On peut aussi encadrer par des décimaux : $0{,}66 < \\dfrac{2}{3} < 0{,}67$, car $0{,}66 \\times 3 = 1{,}98$ est inférieur à $2$ et $0{,}67 \\times 3 = 2{,}01$ est supérieur à $2$."
-      },
-      {
-        "title": "7. Nombres premiers",
-        "content": "• Un **nombre premier** est un entier naturel qui a **exactement deux diviseurs** : $1$ et lui-même.\n• $1$ n'est pas premier (il n'a qu'un seul diviseur) et $0$ non plus. $2$ est le seul nombre premier pair.\n• Les **nombres premiers inférieurs à $100$** sont au nombre de $25$ :\n$$2,\\ 3,\\ 5,\\ 7,\\ 11,\\ 13,\\ 17,\\ 19,\\ 23,\\ 29,\\ 31,\\ 37,\\ 41,\\ 43,\\ 47,\\ 53,\\ 59,\\ 61,\\ 67,\\ 71,\\ 73,\\ 79,\\ 83,\\ 89,\\ 97$$\n• **Pour savoir si un entier inférieur à $100$ est premier**, on teste s'il est divisible par $2$, $3$, $5$ ou $7$. S'il n'est divisible par aucun d'eux (et s'il n'est pas l'un d'eux), il est premier. En effet, s'il s'écrivait $a \\times b$ avec $a$ et $b$ au moins égaux à $11$, il serait au moins égal à $11 \\times 11 = 121$.\n• *Exemples* : $91 = 7 \\times 13$ n'est pas premier ; $89$ n'est divisible ni par $2$, ni par $3$, ni par $5$, ni par $7$ : il est premier."
-      },
-      {
-        "title": "8. Décomposer un entier en produit de facteurs premiers",
-        "content": "• Tout entier supérieur ou égal à $2$ s'écrit comme un **produit de facteurs premiers**. Cette écriture est **unique**, à l'ordre des facteurs près (propriété admise).\n• **Méthode** : on divise par le plus petit nombre premier possible, puis on recommence avec le quotient, jusqu'à ce qu'il ne reste qu'un nombre premier.\n$$\\begin{aligned} 252 &= 2 \\times 126 \\\\ &= 2 \\times 2 \\times 63 \\\\ &= 2 \\times 2 \\times 3 \\times 21 \\\\ &= 2 \\times 2 \\times 3 \\times 3 \\times 7 \\end{aligned}$$\nDonc $252 = 2^2 \\times 3^2 \\times 7$.\n• **Attention** : $252 = 4 \\times 63$ est un produit juste, mais ce n'est pas la décomposition en facteurs premiers, car $4$ et $63$ ne sont pas premiers."
-      },
-      {
-        "title": "9. Utiliser la décomposition : simplifier, partager",
-        "content": "• **Simplifier une fraction** : on décompose le numérateur et le dénominateur, puis on divise par les facteurs communs.\n$$\\frac{126}{210} = \\frac{2 \\times 3 \\times 3 \\times 7}{2 \\times 3 \\times 5 \\times 7} = \\frac{3}{5}$$\n• **Résoudre un problème de partage** : *on veut répartir $168$ crayons et $252$ gommes dans le plus grand nombre possible de lots identiques, sans qu'il reste rien.* Le nombre de lots doit diviser à la fois $168$ et $252$.\n$$168 = 2^3 \\times 3 \\times 7 \\qquad 252 = 2^2 \\times 3^2 \\times 7$$\nLe plus grand nombre qui divise les deux est le produit des facteurs premiers communs, chacun pris avec le **plus petit** exposant : $2^2 \\times 3 \\times 7 = 84$.\nOn peut donc faire $84$ lots, contenant chacun $168 \\div 84 = 2$ crayons et $252 \\div 84 = 3$ gommes."
-      },
-      {
-        "title": "À retenir",
-        "content": "• Un **nombre premier** a exactement deux diviseurs : $1$ et lui-même. La décomposition en produit de facteurs premiers sert à simplifier une fraction et à trouver des diviseurs communs.\n• Un **nombre rationnel** est un quotient de deux entiers relatifs ; il n'est pas toujours décimal.\n• Multiplier : numérateurs entre eux, dénominateurs entre eux (en simplifiant avant).\n• Diviser par $\\dfrac{c}{d}$ (non nul), c'est multiplier par $\\dfrac{d}{c}$.\n• Additionner, soustraire ou comparer : avec un **dénominateur commun**.\n• « Prendre une fraction de » se traduit par une **multiplication**.\n• On simplifie le résultat dès que c'est possible.\n• **Pour aller plus loin** : une fraction qu'on ne peut plus simplifier est dite **irréductible** ; cette forme est travaillée en 3e."
-      }
-    ],
-    "methods": [
-      {
-        "title": "Méthode : Enchaînement d'opérations avec fractions",
-        "example": "Calculer $B = \\frac{2}{3} - \\frac{5}{3} \\times \\frac{6}{25}$ et simplifier le résultat si possible.",
-        "steps": [
-          "**Étape 1 (Priorité)** : La multiplication est prioritaire sur la soustraction.",
-          "**Étape 2 (Simplification du produit)** : $\\frac{5 \\times 6}{3 \\times 25} = \\frac{5 \\times (3 \\times 2)}{3 \\times (5 \\times 5)} = \\frac{2}{5}$.",
-          "**Étape 3 (Mise au même dénominateur)** : $B = \\frac{2}{3} - \\frac{2}{5} = \\frac{2 \\times 5}{3 \\times 5} - \\frac{2 \\times 3}{5 \\times 3} = \\frac{10}{15} - \\frac{6}{15}$.",
-          "**Étape 4 (Calcul et conclusion)** : $B = \\frac{10 - 6}{15} = \\frac{4}{15}$ (on ne peut pas simplifier davantage)."
-        ]
-      },
-      {
-        "title": "Méthode : Calculer un quotient de fractions",
-        "example": "Calculer $C = \\left(\\dfrac{2}{3} - \\dfrac{1}{4}\\right) \\div \\dfrac{5}{6}$ et simplifier le résultat si possible.",
-        "steps": [
-          "**Étape 1 (Parenthèses d'abord)** : $\\dfrac{2}{3} - \\dfrac{1}{4} = \\dfrac{8}{12} - \\dfrac{3}{12} = \\dfrac{5}{12}$.",
-          "**Étape 2 (Diviser = multiplier par l'inverse)** : $C = \\dfrac{5}{12} \\div \\dfrac{5}{6} = \\dfrac{5}{12} \\times \\dfrac{6}{5}$.",
-          "**Étape 3 (Simplifier avant de multiplier)** : $C = \\dfrac{5 \\times 6}{(2 \\times 6) \\times 5} = \\dfrac{1}{2}$."
-        ]
-      },
-      {
-        "title": "Méthode : Résoudre un problème de « fraction d'une fraction »",
-        "example": "Léa dépense $\\dfrac{2}{5}$ de son argent de poche pour un livre, puis $\\dfrac{1}{3}$ **du reste** pour une place de cinéma. Quelle fraction de son argent de poche lui reste-t-il ?",
-        "steps": [
-          "**Étape 1 (Reste après le livre)** : $1 - \\dfrac{2}{5} = \\dfrac{5}{5} - \\dfrac{2}{5} = \\dfrac{3}{5}$.",
-          "**Étape 2 (« $\\frac{1}{3}$ du reste » = un produit)** : $\\dfrac{1}{3} \\times \\dfrac{3}{5} = \\dfrac{3}{15} = \\dfrac{1}{5}$ de l'argent de poche est dépensé au cinéma.",
-          "**Étape 3 (Reste final)** : $\\dfrac{3}{5} - \\dfrac{1}{5} = \\dfrac{2}{5}$.",
-          "**Conclusion** : il lui reste $\\dfrac{2}{5}$ de son argent de poche. (Avec 30 € : livre 12 €, cinéma 6 €, reste 12 €, et $\\frac{2}{5} \\times 30 = 12$.)"
-        ]
-      },
-      {
-        "title": "Méthode : Simplifier une fraction grâce aux facteurs premiers",
-        "example": "Simplifier $\\dfrac{150}{330}$.",
-        "steps": [
-          "**Étape 1 (Décomposer)** : $150 = 2 \\times 3 \\times 5^2$ et $330 = 2 \\times 3 \\times 5 \\times 11$.",
-          "**Étape 2 (Repérer les facteurs communs)** : $2$, $3$ et $5$ sont communs aux deux écritures.",
-          "**Étape 3 (Diviser par ces facteurs)** : $\\dfrac{150}{330} = \\dfrac{2 \\times 3 \\times 5 \\times 5}{2 \\times 3 \\times 5 \\times 11} = \\dfrac{5}{11}$.",
-          "**Vérification** : $5 \\times 330 = 1\\,650$ et $11 \\times 150 = 1\\,650$."
-        ]
-      }
-    ],
-    "traps": [
-      "⚠️ Ne jamais additionner les dénominateurs : $\\frac{2}{5} + \\frac{1}{5} = \\frac{3}{5}$ et NON $\\frac{3}{10}$ !",
-      "⚠️ Lors d'une division, n'inverser QUE la deuxième fraction (le diviseur) : $\\frac{3}{4} \\div \\frac{5}{7} = \\frac{3}{4} \\times \\frac{7}{5}$.",
-      "⚠️ Pas de simplification « en croix » à travers un signe $\\div$ : on transforme d'abord la division en multiplication par l'inverse, puis on simplifie.",
-      "⚠️ Entre deux nombres négatifs, le plus petit est celui qui a la plus grande distance à zéro : $-\\frac{5}{6} < -\\frac{7}{9}$ alors que $\\frac{5}{6} > \\frac{7}{9}$.",
-      "⚠️ $\\frac{1}{3}$ n'est pas égal à $0{,}33$ : $0{,}33$ n'en est qu'une valeur approchée.",
-      "⚠️ $1$ n'est pas un nombre premier : il n'a qu'un seul diviseur.",
-      "⚠️ Un nombre impair n'est pas forcément premier : $51 = 3 \\times 17$ et $91 = 7 \\times 13$.",
-      "⚠️ Dans une décomposition en facteurs premiers, tous les facteurs doivent être premiers : $60 = 4 \\times 15$ n'en est pas une, mais $60 = 2^2 \\times 3 \\times 5$ en est une."
-    ],
+  "4N2": { // cours : js/data/cours/4N2.js
     "flashcards": [
       {
         "q": "Quelle est la règle pour diviser par une fraction non nulle ?",
@@ -278,7 +170,7 @@ window.MATHS_COURSES_4E = {
     "keyPoints": [
       {
         "title": "1. Définition et cas particuliers",
-        "content": "Soit $a$ un nombre relatif et $n$ un entier positif non nul :\n$$a^n = \\underbrace{a \\times a \\times \\dots \\times a}_{n \\text{ facteurs}} \\quad (a \\text{ est la base, } n \\text{ est l'exposant})$$\n• $a^1 = a$ et par convention, pour tout $a \\neq 0$, $a^0 = 1$ (ex: $2026^0 = 1$).\n• $0^n = 0$ ($n > 0$) et $1^n = 1$.\n• Les exposants négatifs sont étudiés avec les puissances de 10 (voir la partie 3)."
+        "content": "Soit $a$ un nombre relatif et $n$ un entier positif non nul :\n$$a^n = \\underbrace{a \\times a \\times \\dots \\times a}_{n \\text{ facteurs}}$$\nLe nombre $a$ est la **base**, l'entier $n$ est l'**exposant**.\n• $a^1 = a$ et par convention, pour tout $a \\neq 0$, $a^0 = 1$ (ex: $2026^0 = 1$).\n• $0^n = 0$ ($n > 0$) et $1^n = 1$.\n• Les exposants négatifs sont étudiés avec les puissances de 10 (voir la partie 3)."
       },
       {
         "title": "2. Produits de puissances : on compte les facteurs",
@@ -390,7 +282,7 @@ window.MATHS_COURSES_4E = {
       },
       {
         "title": "3. Règle d'existence : pas de racine de nombre négatif",
-        "content": "D'après la règle des signes, le carré de tout nombre relatif est **toujours positif ou nul** :\n$$(+5)^2 = 25 \\quad \\text{et} \\quad (-5)^2 = 25$$\nAinsi, il est **impossible** de trouver un nombre dont le carré est $-25$ :\n$$\\sqrt{-25} \\quad \\text{n'existe pas : aucun nombre n'a un carré négatif !}$$"
+        "content": "D'après la règle des signes, le carré de tout nombre relatif est **toujours positif ou nul** :\n$$(+5)^2 = 25 \\quad \\text{et} \\quad (-5)^2 = 25$$\nAinsi, il est **impossible** de trouver un nombre dont le carré est $-25$. L'écriture $\\sqrt{-25}$ n'a donc pas de sens : aucun nombre n'a un carré négatif."
       },
       {
         "title": "4. Encadrement et valeur exacte vs arrondie",
@@ -612,15 +504,15 @@ window.MATHS_COURSES_4E = {
     "keyPoints": [
       {
         "title": "1. Le Théorème direct de Pythagore (Calcul de longueurs)",
-        "content": "Dans un **triangle rectangle**, le carré de la longueur de l'hypoténuse est égal à la somme des carrés des longueurs des deux autres côtés :\n$$\\text{Si } ABC \\text{ est rectangle en } A, \\quad \\text{alors } BC^2 = AB^2 + AC^2$$\n\n<div class=\"geo-figure-wrapper\" style=\"text-align:center; margin:1rem 0;\">\n  <svg class=\"geo-svg-figure\" viewBox=\"0 0 280 160\" width=\"280\" height=\"160\" style=\"max-width:280px; width:100%; height:auto;\" xmlns=\"http://www.w3.org/2000/svg\">\n    <polygon points=\"50,130 230,130 50,25\" fill=\"rgba(59, 130, 246, 0.08)\" stroke=\"var(--text-main, #334155)\" stroke-width=\"2\" stroke-linejoin=\"round\" />\n    <path d=\"M 50 116 L 64 116 L 64 130\" fill=\"none\" stroke=\"var(--primary, #2563eb)\" stroke-width=\"1.8\" />\n    <text x=\"35\" y=\"142\" font-family=\"system-ui, sans-serif\" font-size=\"14\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">A</text>\n    <text x=\"238\" y=\"142\" font-family=\"system-ui, sans-serif\" font-size=\"14\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">B</text>\n    <text x=\"35\" y=\"22\" font-family=\"system-ui, sans-serif\" font-size=\"14\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">C</text>\n    <text x=\"145\" y=\"70\" transform=\"rotate(-30 145 70)\" font-family=\"system-ui, sans-serif\" font-size=\"12\" font-weight=\"600\" fill=\"var(--primary, #2563eb)\">Hypoténuse [BC]</text>\n    <text x=\"140\" y=\"148\" text-anchor=\"middle\" font-family=\"system-ui, sans-serif\" font-size=\"12\" fill=\"var(--text-muted, #64748b)\">côté [AB]</text>\n    <text x=\"18\" y=\"80\" text-anchor=\"middle\" font-family=\"system-ui, sans-serif\" font-size=\"12\" fill=\"var(--text-muted, #64748b)\">côté [AC]</text>\n  </svg>\n</div>\n\n• **Calculer l'hypoténuse** : $BC = \\sqrt{AB^2 + AC^2}$.\n• **Calculer un côté de l'angle droit** : $AB^2 = BC^2 - AC^2 \\implies AB = \\sqrt{BC^2 - AC^2}$.\n\n*Pourquoi ce théorème est-il vrai ?* Une démonstration par découpage est donnée à la section 5."
+        "content": "Dans un **triangle rectangle**, le carré de la longueur de l'hypoténuse est égal à la somme des carrés des longueurs des deux autres côtés.\nSi $ABC$ est rectangle en $A$, alors :\n$$BC^2 = AB^2 + AC^2$$\n\n<div class=\"geo-figure-wrapper\" style=\"text-align:center; margin:1rem 0;\">\n  <svg class=\"geo-svg-figure\" viewBox=\"0 0 280 160\" width=\"280\" height=\"160\" style=\"max-width:280px; width:100%; height:auto;\" xmlns=\"http://www.w3.org/2000/svg\">\n    <polygon points=\"50,130 230,130 50,25\" fill=\"rgba(59, 130, 246, 0.08)\" stroke=\"var(--text-main, #334155)\" stroke-width=\"2\" stroke-linejoin=\"round\" />\n    <path d=\"M 50 116 L 64 116 L 64 130\" fill=\"none\" stroke=\"var(--primary, #2563eb)\" stroke-width=\"1.8\" />\n    <text x=\"35\" y=\"142\" font-family=\"system-ui, sans-serif\" font-size=\"14\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">A</text>\n    <text x=\"238\" y=\"142\" font-family=\"system-ui, sans-serif\" font-size=\"14\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">B</text>\n    <text x=\"35\" y=\"22\" font-family=\"system-ui, sans-serif\" font-size=\"14\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">C</text>\n    <text x=\"145\" y=\"70\" transform=\"rotate(-30 145 70)\" font-family=\"system-ui, sans-serif\" font-size=\"12\" font-weight=\"600\" fill=\"var(--primary, #2563eb)\">Hypoténuse [BC]</text>\n    <text x=\"140\" y=\"148\" text-anchor=\"middle\" font-family=\"system-ui, sans-serif\" font-size=\"12\" fill=\"var(--text-muted, #64748b)\">côté [AB]</text>\n    <text x=\"18\" y=\"80\" text-anchor=\"middle\" font-family=\"system-ui, sans-serif\" font-size=\"12\" fill=\"var(--text-muted, #64748b)\">côté [AC]</text>\n  </svg>\n</div>\n\n• **Calculer l'hypoténuse** : $BC = \\sqrt{AB^2 + AC^2}$.\n• **Calculer un côté de l'angle droit** : $AB^2 = BC^2 - AC^2 \\implies AB = \\sqrt{BC^2 - AC^2}$.\n\n*Pourquoi ce théorème est-il vrai ?* Une démonstration par découpage est donnée à la section 5."
       },
       {
         "title": "2. Réciproque du théorème de Pythagore (Prouver qu'un triangle est rectangle)",
-        "content": "**Réciproque (admise)**. Soit $[BC]$ le **plus grand côté** d'un triangle $ABC$ :\n$$\\text{Si } BC^2 = AB^2 + AC^2, \\quad \\text{alors le triangle } ABC \\text{ est rectangle en } A.$$\n*Méthode de rédaction* : On calcule $BC^2$ d'un côté, et $AB^2 + AC^2$ de l'autre côté **séparément** sans jamais poser l'égalité au départ !"
+        "content": "**Réciproque (admise)**. Soit $[BC]$ le **plus grand côté** d'un triangle $ABC$.\nSi $BC^2 = AB^2 + AC^2$, alors le triangle $ABC$ est **rectangle** en $A$.\n*Méthode de rédaction* : On calcule $BC^2$ d'un côté, et $AB^2 + AC^2$ de l'autre côté **séparément** sans jamais poser l'égalité au départ !"
       },
       {
         "title": "3. Pour aller plus loin : contraposée du théorème de Pythagore (prouver qu'un triangle n'est pas rectangle)",
-        "content": "Soit $[BC]$ le plus grand côté d'un triangle $ABC$ :\n$$\\text{Si } BC^2 \\neq AB^2 + AC^2, \\quad \\text{alors le triangle } ABC \\text{ N'EST PAS rectangle.}$$\n(On dit alors : d'après la contraposée du théorème de Pythagore).\n\n*Pourquoi ?* Si le triangle était rectangle, son hypoténuse serait son plus grand côté $[BC]$, et le théorème de Pythagore donnerait $BC^2 = AB^2 + AC^2$. Or cette égalité est fausse : le triangle n'est donc pas rectangle."
+        "content": "Soit $[BC]$ le plus grand côté d'un triangle $ABC$.\nSi $BC^2 \\neq AB^2 + AC^2$, alors le triangle $ABC$ **n'est pas rectangle**.\n(On dit alors : d'après la contraposée du théorème de Pythagore).\n\n*Pourquoi ?* Si le triangle était rectangle, son hypoténuse serait son plus grand côté $[BC]$, et le théorème de Pythagore donnerait $BC^2 = AB^2 + AC^2$. Or cette égalité est fausse : le triangle n'est donc pas rectangle."
       },
       {
         "title": "4. Valeur exacte vs Valeur arrondie",
@@ -756,7 +648,7 @@ window.MATHS_COURSES_4E = {
       },
       {
         "title": "8. Pour aller plus loin : médiane issue de l'angle droit (non exigible en 4e)",
-        "content": "Dans un triangle rectangle, la longueur de la médiane issue du sommet de l'angle droit est égale à la **moitié de la longueur de l'hypoténuse** :\n$$\\text{Si } ABC \\text{ est rectangle en } A \\text{ et } M \\text{ est le milieu de } [BC], \\quad \\text{alors } AM = \\frac{BC}{2} = MB = MC$$\nLe point $M$ est le centre du cercle circonscrit, donc $MA = MB = MC = \\text{rayon}$.\n\n**Réciproque** : si, dans un triangle, la médiane issue d'un sommet mesure la moitié du côté opposé, alors ce triangle est rectangle en ce sommet.\n*Pourquoi ?* Si $M$ est le milieu de $[BC]$ et si $AM = \\dfrac{BC}{2}$, alors $MA = MB = MC$ : le point $A$ est sur le cercle de diamètre $[BC]$, donc le triangle $ABC$ est rectangle en $A$ (réciproque vue à la section 7).\n\n<div class=\"geo-figure-wrapper\" style=\"text-align:center; margin:1rem 0;\">\n  <svg class=\"geo-svg-figure\" viewBox=\"0 0 280 150\" width=\"280\" height=\"150\" style=\"max-width:280px; width:100%; height:auto;\" xmlns=\"http://www.w3.org/2000/svg\">\n    <polygon points=\"50,115 220,115 50,30\" fill=\"rgba(16, 185, 129, 0.08)\" stroke=\"var(--text-main, #334155)\" stroke-width=\"2\" stroke-linejoin=\"round\" />\n    <path d=\"M 50 103 L 62 103 L 62 115\" fill=\"none\" stroke=\"var(--primary, #2563eb)\" stroke-width=\"1.8\" />\n    <line x1=\"50\" y1=\"30\" x2=\"135\" y2=\"115\" stroke=\"#10b981\" stroke-width=\"2.2\" />\n    <circle cx=\"135\" cy=\"115\" r=\"3\" fill=\"#10b981\" />\n    <text x=\"130\" y=\"132\" font-family=\"system-ui, sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#10b981\">M</text>\n    <text x=\"35\" y=\"122\" font-family=\"system-ui, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">A</text>\n    <text x=\"226\" y=\"122\" font-family=\"system-ui, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">B</text>\n    <text x=\"35\" y=\"28\" font-family=\"system-ui, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">C</text>\n    <line x1=\"88\" y1=\"112\" x2=\"92\" y2=\"118\" stroke=\"#10b981\" stroke-width=\"1.8\" />\n    <line x1=\"93\" y1=\"112\" x2=\"97\" y2=\"118\" stroke=\"#10b981\" stroke-width=\"1.8\" />\n    <line x1=\"173\" y1=\"112\" x2=\"177\" y2=\"118\" stroke=\"#10b981\" stroke-width=\"1.8\" />\n    <line x1=\"178\" y1=\"112\" x2=\"182\" y2=\"118\" stroke=\"#10b981\" stroke-width=\"1.8\" />\n    <line x1=\"90\" y1=\"70\" x2=\"96\" y2=\"74\" stroke=\"#10b981\" stroke-width=\"1.8\" />\n    <line x1=\"93\" y1=\"66\" x2=\"99\" y2=\"70\" stroke=\"#10b981\" stroke-width=\"1.8\" />\n    <text x=\"108\" y=\"65\" font-family=\"system-ui, sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#10b981\">AM = BC / 2</text>\n  </svg>\n</div>"
+        "content": "Dans un triangle rectangle, la longueur de la médiane issue du sommet de l'angle droit est égale à la **moitié de la longueur de l'hypoténuse**.\nSi $ABC$ est rectangle en $A$ et si $M$ est le milieu de $[BC]$, alors :\n$$AM = \\frac{BC}{2} = MB = MC$$\nLe point $M$ est le centre du cercle circonscrit, donc $MA = MB = MC = \\text{rayon}$.\n\n**Réciproque** : si, dans un triangle, la médiane issue d'un sommet mesure la moitié du côté opposé, alors ce triangle est rectangle en ce sommet.\n*Pourquoi ?* Si $M$ est le milieu de $[BC]$ et si $AM = \\dfrac{BC}{2}$, alors $MA = MB = MC$ : le point $A$ est sur le cercle de diamètre $[BC]$, donc le triangle $ABC$ est rectangle en $A$ (réciproque vue à la section 7).\n\n<div class=\"geo-figure-wrapper\" style=\"text-align:center; margin:1rem 0;\">\n  <svg class=\"geo-svg-figure\" viewBox=\"0 0 280 150\" width=\"280\" height=\"150\" style=\"max-width:280px; width:100%; height:auto;\" xmlns=\"http://www.w3.org/2000/svg\">\n    <polygon points=\"50,115 220,115 50,30\" fill=\"rgba(16, 185, 129, 0.08)\" stroke=\"var(--text-main, #334155)\" stroke-width=\"2\" stroke-linejoin=\"round\" />\n    <path d=\"M 50 103 L 62 103 L 62 115\" fill=\"none\" stroke=\"var(--primary, #2563eb)\" stroke-width=\"1.8\" />\n    <line x1=\"50\" y1=\"30\" x2=\"135\" y2=\"115\" stroke=\"#10b981\" stroke-width=\"2.2\" />\n    <circle cx=\"135\" cy=\"115\" r=\"3\" fill=\"#10b981\" />\n    <text x=\"130\" y=\"132\" font-family=\"system-ui, sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#10b981\">M</text>\n    <text x=\"35\" y=\"122\" font-family=\"system-ui, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">A</text>\n    <text x=\"226\" y=\"122\" font-family=\"system-ui, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">B</text>\n    <text x=\"35\" y=\"28\" font-family=\"system-ui, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">C</text>\n    <line x1=\"88\" y1=\"112\" x2=\"92\" y2=\"118\" stroke=\"#10b981\" stroke-width=\"1.8\" />\n    <line x1=\"93\" y1=\"112\" x2=\"97\" y2=\"118\" stroke=\"#10b981\" stroke-width=\"1.8\" />\n    <line x1=\"173\" y1=\"112\" x2=\"177\" y2=\"118\" stroke=\"#10b981\" stroke-width=\"1.8\" />\n    <line x1=\"178\" y1=\"112\" x2=\"182\" y2=\"118\" stroke=\"#10b981\" stroke-width=\"1.8\" />\n    <line x1=\"90\" y1=\"70\" x2=\"96\" y2=\"74\" stroke=\"#10b981\" stroke-width=\"1.8\" />\n    <line x1=\"93\" y1=\"66\" x2=\"99\" y2=\"70\" stroke=\"#10b981\" stroke-width=\"1.8\" />\n    <text x=\"108\" y=\"65\" font-family=\"system-ui, sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#10b981\">AM = BC / 2</text>\n  </svg>\n</div>"
       },
       {
         "title": "9. Pour aller plus loin : les deux théorèmes de la droite des milieux (non exigibles en 4e)",
@@ -938,7 +830,7 @@ window.MATHS_COURSES_4E = {
       },
       {
         "title": "2. Lien fondamental avec le parallélogramme",
-        "content": "**Propriété** : si la translation qui transforme $A$ en $B$ transforme le point $M$ en $M'$, alors :\n$$\\text{le quadrilatère } ABM'M \\text{ est un PARALLÉLOGRAMME}$$\n(il est aplati si $M$ est sur la droite $(AB)$).\n*(Les diagonales $[AM']$ et $[BM]$ ont le même milieu, et les côtés opposés $[AB]$ et $[MM']$ sont parallèles et de même longueur)*.\nEn pratique, on s'en sert dans les deux sens : pour construire l'image de $M$, on trace le parallélogramme $ABM'M$ ; et dans un parallélogramme $ABM'M$, on lit que le glissement de $A$ vers $B$ est aussi celui de $M$ vers $M'$.\n\n<div class=\"geo-figure-wrapper\" style=\"text-align:center; margin:1rem 0;\">\n  <svg class=\"geo-svg-figure\" viewBox=\"0 0 280 160\" width=\"280\" height=\"160\" style=\"max-width:280px; width:100%; height:auto;\" xmlns=\"http://www.w3.org/2000/svg\">\n    <defs>\n      <marker id=\"arrow-parall\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n        <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"var(--primary, #2563eb)\" />\n      </marker>\n    </defs>\n    <polygon points=\"45,75 145,45 175,105 75,135\" fill=\"rgba(37, 99, 235, 0.06)\" stroke=\"var(--text-main, #334155)\" stroke-width=\"2\" stroke-linejoin=\"round\" />\n    <line x1=\"45\" y1=\"75\" x2=\"145\" y2=\"45\" stroke=\"var(--primary, #2563eb)\" stroke-width=\"2.5\" marker-end=\"url(#arrow-parall)\" />\n    <line x1=\"75\" y1=\"135\" x2=\"175\" y2=\"105\" stroke=\"var(--primary, #2563eb)\" stroke-width=\"2.5\" marker-end=\"url(#arrow-parall)\" />\n    <line x1=\"45\" y1=\"75\" x2=\"175\" y2=\"105\" stroke=\"#d97706\" stroke-width=\"1.5\" stroke-dasharray=\"3 3\" />\n    <line x1=\"145\" y1=\"45\" x2=\"75\" y2=\"135\" stroke=\"#d97706\" stroke-width=\"1.5\" stroke-dasharray=\"3 3\" />\n    <circle cx=\"110\" cy=\"90\" r=\"3\" fill=\"#d97706\" />\n    <text x=\"32\" y=\"78\" font-family=\"system-ui, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">A</text>\n    <text x=\"148\" y=\"40\" font-family=\"system-ui, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">B</text>\n    <text x=\"60\" y=\"145\" font-family=\"system-ui, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">M</text>\n    <text x=\"182\" y=\"110\" font-family=\"system-ui, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">M'</text>\n    <text x=\"110\" y=\"82\" font-family=\"system-ui, sans-serif\" font-size=\"10\" font-weight=\"700\" fill=\"#d97706\">O</text>\n    <text x=\"140\" y=\"152\" text-anchor=\"middle\" font-family=\"system-ui, sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"var(--primary, #2563eb)\">ABM'M est un parallélogramme</text>\n  </svg>\n</div>"
+        "content": "**Propriété** : si la translation qui transforme $A$ en $B$ transforme le point $M$ en $M'$, alors le quadrilatère $ABM'M$ est un **parallélogramme** (il est aplati si $M$ est sur la droite $(AB)$).\n*(Les diagonales $[AM']$ et $[BM]$ ont le même milieu, et les côtés opposés $[AB]$ et $[MM']$ sont parallèles et de même longueur)*.\nEn pratique, on s'en sert dans les deux sens : pour construire l'image de $M$, on trace le parallélogramme $ABM'M$ ; et dans un parallélogramme $ABM'M$, on lit que le glissement de $A$ vers $B$ est aussi celui de $M$ vers $M'$.\n\n<div class=\"geo-figure-wrapper\" style=\"text-align:center; margin:1rem 0;\">\n  <svg class=\"geo-svg-figure\" viewBox=\"0 0 280 160\" width=\"280\" height=\"160\" style=\"max-width:280px; width:100%; height:auto;\" xmlns=\"http://www.w3.org/2000/svg\">\n    <defs>\n      <marker id=\"arrow-parall\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n        <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"var(--primary, #2563eb)\" />\n      </marker>\n    </defs>\n    <polygon points=\"45,75 145,45 175,105 75,135\" fill=\"rgba(37, 99, 235, 0.06)\" stroke=\"var(--text-main, #334155)\" stroke-width=\"2\" stroke-linejoin=\"round\" />\n    <line x1=\"45\" y1=\"75\" x2=\"145\" y2=\"45\" stroke=\"var(--primary, #2563eb)\" stroke-width=\"2.5\" marker-end=\"url(#arrow-parall)\" />\n    <line x1=\"75\" y1=\"135\" x2=\"175\" y2=\"105\" stroke=\"var(--primary, #2563eb)\" stroke-width=\"2.5\" marker-end=\"url(#arrow-parall)\" />\n    <line x1=\"45\" y1=\"75\" x2=\"175\" y2=\"105\" stroke=\"#d97706\" stroke-width=\"1.5\" stroke-dasharray=\"3 3\" />\n    <line x1=\"145\" y1=\"45\" x2=\"75\" y2=\"135\" stroke=\"#d97706\" stroke-width=\"1.5\" stroke-dasharray=\"3 3\" />\n    <circle cx=\"110\" cy=\"90\" r=\"3\" fill=\"#d97706\" />\n    <text x=\"32\" y=\"78\" font-family=\"system-ui, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">A</text>\n    <text x=\"148\" y=\"40\" font-family=\"system-ui, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">B</text>\n    <text x=\"60\" y=\"145\" font-family=\"system-ui, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">M</text>\n    <text x=\"182\" y=\"110\" font-family=\"system-ui, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">M'</text>\n    <text x=\"110\" y=\"82\" font-family=\"system-ui, sans-serif\" font-size=\"10\" font-weight=\"700\" fill=\"#d97706\">O</text>\n    <text x=\"140\" y=\"152\" text-anchor=\"middle\" font-family=\"system-ui, sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"var(--primary, #2563eb)\">ABM'M est un parallélogramme</text>\n  </svg>\n</div>"
       },
       {
         "title": "3. Propriétés de conservation",
@@ -1070,7 +962,7 @@ window.MATHS_COURSES_4E = {
       },
       {
         "title": "4. Effets d'un agrandissement ou d'une réduction de rapport k",
-        "content": "Dans un **agrandissement** ou une **réduction**, toutes les dimensions d'une figure ou d'un solide sont multipliées par un même nombre $k > 0$, appelé **rapport**. La forme et les angles ne changent pas.\n• Pour trouver le rapport : $k = \\dfrac{\\text{longueur sur l'image}}{\\text{longueur correspondante au départ}}$.\n• Si $k > 1$, c'est un **agrandissement** ; si $0 < k < 1$, c'est une **réduction**.\n• Les **longueurs** sont multipliées par $k$.\n• Les **aires** sont multipliées par $k^2$.\n• Les **volumes** sont multipliés par $k^3$.\n\n**Pour construire l'image d'une figure**, on multiplie chaque longueur par $k$ et on reproduit les mêmes angles.\n*(Exemple : un carré de côté $3$ cm agrandi avec $k=2$ devient un carré de côté $6$ cm ; son aire passe de $9$ cm² à $36$ cm², elle est multipliée par $2^2 = 4$.)*\n*(Exemple : si on double les dimensions d'une pyramide ($k=2$), son volume est multiplié par $2^3 = 8$ !)*"
+        "content": "Dans un **agrandissement** ou une **réduction**, toutes les dimensions d'une figure ou d'un solide sont multipliées par un même nombre $k > 0$, appelé **rapport**. La forme et les angles ne changent pas.\n• Pour trouver le rapport : $k = \\dfrac{\\text{longueur sur l'image}}{\\text{longueur au départ}}$, avec deux longueurs qui se correspondent.\n• Si $k > 1$, c'est un **agrandissement** ; si $0 < k < 1$, c'est une **réduction**.\n• Les **longueurs** sont multipliées par $k$.\n• Les **aires** sont multipliées par $k^2$.\n• Les **volumes** sont multipliés par $k^3$.\n\n**Pour construire l'image d'une figure**, on multiplie chaque longueur par $k$ et on reproduit les mêmes angles.\n*(Exemple : un carré de côté $3$ cm agrandi avec $k=2$ devient un carré de côté $6$ cm ; son aire passe de $9$ cm² à $36$ cm², elle est multipliée par $2^2 = 4$.)*\n*(Exemple : si on double les dimensions d'une pyramide ($k=2$), son volume est multiplié par $2^3 = 8$ !)*"
       },
       {
         "title": "5. Se repérer dans un pavé droit",
@@ -1251,7 +1143,7 @@ window.MATHS_COURSES_4E = {
       },
       {
         "title": "À retenir",
-        "content": "• Moyenne pondérée : $\\dfrac{\\text{somme des (valeur} \\times \\text{effectif ou coefficient)}}{\\text{somme des effectifs ou coefficients}}$.\n• Médiane : on **range** la série ; $N$ impair : valeur de rang $\\dfrac{N+1}{2}$ ; $N$ pair : moyenne des valeurs de rangs $\\dfrac{N}{2}$ et $\\dfrac{N}{2} + 1$.\n• Tableau ou diagramme en bâtons : les **effectifs cumulés** donnent le ou les rangs de la médiane.\n• Diagramme circulaire : angle du secteur = fréquence $\\times 360^\\circ$ ; la somme des angles vaut $360^\\circ$.\n• Moyenne et médiane sont des indicateurs de **position**.\n• **Pour aller plus loin** : étendue = maximum − minimum ; elle mesure la **dispersion**."
+        "content": "• Moyenne pondérée : on multiplie chaque valeur par son effectif (ou son coefficient), on additionne ces produits, puis on divise par la somme des effectifs (ou des coefficients).\n• Médiane : on **range** la série ; $N$ impair : valeur de rang $\\dfrac{N+1}{2}$ ; $N$ pair : moyenne des valeurs de rangs $\\dfrac{N}{2}$ et $\\dfrac{N}{2} + 1$.\n• Tableau ou diagramme en bâtons : les **effectifs cumulés** donnent le ou les rangs de la médiane.\n• Diagramme circulaire : angle du secteur = fréquence $\\times 360^\\circ$ ; la somme des angles vaut $360^\\circ$.\n• Moyenne et médiane sont des indicateurs de **position**.\n• **Pour aller plus loin** : étendue = maximum − minimum ; elle mesure la **dispersion**."
       }
     ],
     "methods": [
@@ -1281,7 +1173,7 @@ window.MATHS_COURSES_4E = {
         "steps": [
           "**Étape 1 (Ranger)** : $3 ; 7 ; 7 ; 9 ; 12 ; 13 ; 15 ; 20$ ($N = 8$, pair).",
           "**Étape 2 (Médiane)** : les valeurs centrales sont la 4e et la 5e : $9$ et $12$. Médiane $= \\dfrac{9 + 12}{2} = 10{,}5$ min.",
-          "**Étape 3 (Moyenne)** : $\\dfrac{3 + 7 + 7 + 9 + 12 + 13 + 15 + 20}{8} = \\dfrac{86}{8} = 10{,}75$ min.",
+          "**Étape 3 (Moyenne)** : $3 + 7 + 7 + 9 + 12 + 13 + 15 + 20 = 86$, et il y a $8$ valeurs : $\\dfrac{86}{8} = 10{,}75$ min.",
           "**Étape 4, pour aller plus loin (Étendue)** : $20 - 3 = 17$ min.",
           "**Interprétation** : au moins la moitié des élèves mettent 10,5 minutes ou moins ; les temps sont assez dispersés (17 min d'écart entre extrêmes)."
         ]
@@ -1380,7 +1272,7 @@ window.MATHS_COURSES_4E = {
       },
       {
         "title": "3. Événement contraire $\\bar{A}$",
-        "content": "L'**événement contraire** d'un événement $A$, noté $\\bar{A}$ (ou « non A »), est l'ensemble de toutes les issues qui n'appartiennent pas à $A$.\n$$\\text{Probabilité de l'événement contraire : } P(\\bar{A}) = 1 - P(A) \\quad \\iff \\quad P(A) + P(\\bar{A}) = 1$$\n*Exemple* : Si la probabilité de tirer une bille rouge est $P(R) = 0{,}35$, alors la probabilité de ne pas tirer de bille rouge est $P(\\bar{R}) = 1 - 0{,}35 = 0{,}65$."
+        "content": "L'**événement contraire** d'un événement $A$, noté $\\bar{A}$ (ou « non A »), est l'ensemble de toutes les issues qui n'appartiennent pas à $A$.\n$$P(\\bar{A}) = 1 - P(A)$$\nAutrement dit : $P(A) + P(\\bar{A}) = 1$.\n*Exemple* : Si la probabilité de tirer une bille rouge est $P(R) = 0{,}35$, alors la probabilité de ne pas tirer de bille rouge est $P(\\bar{R}) = 1 - 0{,}35 = 0{,}65$."
       },
       {
         "title": "4. Situations qui ne sont pas forcément équiprobables",
