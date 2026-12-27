@@ -226,7 +226,8 @@
 .ws-body .math-table-container, .ws-body .katex-display, .ws-body pre { position: relative; }
 .ws-sheet { position: relative; overflow-wrap: anywhere; }
 .ws-body { position: relative; overflow-x: auto; }
-.ws-body svg, .ws-body img { max-width: 100%; height: auto; }
+/* Figures seulement : height: auto écrasait les racines et les flèches dessinées par KaTeX, et les flèches des tableaux de variations */
+.ws-body svg:not(:where(.katex svg, .vt-fleche)), .ws-body img { max-width: 100%; height: auto; }
 
 .ws-choices-instr { margin: 0.35rem 0 0.2rem; font-size: 0.85rem; font-style: italic; }
 .ws-choices {

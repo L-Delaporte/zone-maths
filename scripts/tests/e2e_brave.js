@@ -112,6 +112,8 @@ async function goto(url) {
 const results = [];
 // E2E_ONLY=lacunes : seulement les étapes dont le nom contient ce texte (mise au point d'un test)
 const only = (process.env.E2E_ONLY || '').toLowerCase();
+/** Serveur local ? Seul cas où ?date= simule une date (js/themeInit.js). */
+const isLocal = () => /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/.test(BASE);
 async function step(label, fn) {
   if (only && !label.toLowerCase().includes(only)) return;
   try {
@@ -204,6 +206,7 @@ async function step(label, fn) {
   });
 
   await step('Épiphanie : la fève est visible et cliquable à toutes les largeurs', async () => {
+    if (!isLocal()) return 'non jouée en ligne : la date ne se simule qu’en local';
     for (const [w, h, mobile] of [[390, 844, true], [820, 1180, true], [1440, 900, false]]) {
       await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile });
       await goto(`${BASE}index.html?date=2027-01-06&chapitre=4N1&onglet=train`);
@@ -466,6 +469,7 @@ async function step(label, fn) {
   });
 
   await step('Lacunes : contrôles à J+3, J+10 et J+30, accueil, lacune détruite et badge', async () => {
+    if (!isLocal()) return 'non jouée en ligne : la date ne se simule qu’en local';
     const seen = [];
     for (const date of ['2026-11-20', '2026-11-27', '2026-12-17']) {
       await goto(`${BASE}?date=${date}`);
@@ -866,6 +870,27 @@ async function step(label, fn) {
     const fb1 = await evaluate(`(document.getElementById('exercise-feedback-zone') || {}).className || ''`);
     await shot('03_feedback_faux');
     return `réponse attendue ${ex.answer} — retour : ${fb1}`;
+  });
+
+  await step('Fiches & DS : racines, flèches de vecteurs et flèches de variations visibles', async () => {
+    const out = [];
+    for (const [chap, sel] of [['4N4', '.katex .sqrt svg'], ['2G1', '.katex .accent svg, .katex .accent-body svg, .katex .hide-tail svg'], ['1A3', '.vt-fleche']]) {
+      await goto(`${BASE}index.html?chapitre=${chap}&onglet=fiches`);
+      await waitFor(`document.querySelectorAll('#sheets-content-container .ws-chip').length > 1`);
+      const n = await evaluate(`document.querySelectorAll('#sheets-content-container .ws-chip').length`);
+      let seen = 0;
+      for (let i = 0; i < n; i++) {
+        await evaluate(`MathsApp.selectSheet(${i}); document.querySelectorAll('#sheets-content-container details').forEach(d => { d.open = true; }); true`);
+        await sleep(200);
+        const h = await evaluate(`[...document.querySelectorAll('#sheets-content-container .ws-body')].flatMap(b => [...b.querySelectorAll('${sel}')]).filter(s => s.parentElement.getClientRects().length).map(s => s.getBoundingClientRect().height)`);
+        const flat = h.filter(x => x < 4).length;
+        if (flat) throw new Error(`${chap}, fiche ${i + 1} : ${flat} dessin(s) invisible(s) sur ${h.length}`);
+        seen += h.length;
+      }
+      if (!seen) throw new Error(`${chap} : aucun dessin trouvé (${sel})`);
+      out.push(`${chap} ${seen}`);
+    }
+    return out.join(', ');
   });
 
   await step('Onglets Fiches & DS et Bilan (3e, 6e, Terminale)', async () => {

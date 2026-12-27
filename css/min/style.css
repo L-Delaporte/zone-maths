@@ -1341,6 +1341,7 @@ align-items: center;
 gap: 0.4rem;
 margin: 0 0 0.9rem;
 }
+@media print { .voie-switch:not([hidden]) { display: none; } }
 .voie-switch-label {
 font-size: 0.85rem;
 font-weight: 600;
