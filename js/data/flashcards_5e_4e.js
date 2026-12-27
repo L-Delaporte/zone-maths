@@ -181,7 +181,7 @@ Object.assign(window.MATHS_EXTRA_FLASHCARDS, {
     },
     {
       q: "Comment déterminer le signe d'un produit de plusieurs facteurs non nuls ?",
-      a: "On compte les facteurs **négatifs** : s'ils sont en nombre pair $\\implies$ **positif (+)**, en nombre impair $\\implies$ **négatif (-)**."
+      a: "On compte les facteurs **négatifs** : s'ils sont en nombre pair, le produit est **positif** ; s'ils sont en nombre impair, il est **négatif**."
     }
   ],
   "4N2": [
@@ -210,8 +210,8 @@ Object.assign(window.MATHS_EXTRA_FLASHCARDS, {
       a: "$$(\\sqrt{a})^2 = a$$ Le carré et la racine carrée s'annulent pour un nombre positif."
     },
     {
-      q: "Un nombre négatif (ex: $-9$) a-t-il une racine carrée réelle ?",
-      a: "**Non !** La racine carrée d'un nombre strictement négatif n'existe pas dans les nombres réels."
+      q: "Un nombre strictement négatif, par exemple $-9$, a-t-il une racine carrée ?",
+      a: "**Non !** Le carré d'un nombre n'est jamais négatif : un nombre strictement négatif n'a donc pas de racine carrée."
     }
   ],
   "4N5": [

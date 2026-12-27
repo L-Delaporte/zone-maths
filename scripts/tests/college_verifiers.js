@@ -1242,7 +1242,7 @@ module.exports = {
   'G5.fas': v => (v.kind === 'prisme' ? { faces: v.n + 2, 'arêtes': 3 * v.n, sommets: 2 * v.n } : { faces: v.n + 1, 'arêtes': 2 * v.n, sommets: v.n + 1 })[v.what],
   'G5.secPave': v => ({ ABFE: v.L * v.h, BCGF: v.l * v.h, ABCD: v.L * v.l })[v.face],
   'G5.secCyl': v => (v.axe ? 2 * v.r * v.h : v.r * v.r),
-  'G5.quelSommet': v => { const n = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].find(n => { const x = 'BCFG'.includes(n) ? v.L : 0, y = 'CDGH'.includes(n) ? v.l : 0, z = 'EFGH'.includes(n) ? v.h : 0; return x === v.x && y === v.y && z === v.z; }); return n; },
+  'G5.quelSommet': v => { const n = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].find(n => { const x = 'BCFG'.includes(n) ? v.L : 0, y = 'CDGH'.includes(n) ? v.l : 0, z = 'EFGH'.includes(n) ? v.h : 0; return x === v.x && y === v.y && z === v.z; }); return `Le point $${n}$`; },
   'G5.patronCyl': v => r(2 * Math.PI * v.r, 1),
   'G5.maison': v => v.c ** 3 + v.c * v.c * v.h / 3,
   'G5.secRed': v => v.base * v.hp / v.H,

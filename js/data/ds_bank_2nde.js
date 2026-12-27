@@ -1399,13 +1399,13 @@ $\\mathcal{S} = \\,]-\\infty ; -2[\\, \\cup \\,]-1 ; +\\infty[$.
 
 **5.** Sur $[0 ; 6]$ :
 
-| $x$ | $0$ … $1$ | $1$ … $6$ |
-|---|---|---|
-| $2x$ | $+$ | $+$ |
-| $1 - x$ | $+$ | $-$ |
-| $B(x) - 60$ | $+$ | $-$ |
+| $x$ | $0$ | | $1$ | | $6$ |
+|---|---|---|---|---|---|
+| $2x$ | $0$ | $+$ | | $+$ | |
+| $1 - x$ | | $+$ | $0$ | $-$ | |
+| $B(x) - 60$ | $0$ | $+$ | $0$ | $-$ | |
 
-($B(x) - 60$ s'annule en $0$ et en $1$.) L'aire augmente si et seulement si $x \\in \\,]0 ; 1[$.
+L'aire augmente si et seulement si $x \\in \\,]0 ; 1[$.
 *Exemple :* $x = 0{,}5$ donne $11 \\times 5{,}5 = 60{,}5 > 60$.`
     },
     {
@@ -2630,7 +2630,7 @@ Si $0 \\leqslant a < b \\leqslant 5$ : $b - a > 0$ et $a + b < 10$, donc $10 - a
       title: "Encadrements et signe à partir des variations",
       difficulty: 3,
       points: 6,
-      statement: `Une fonction $f$ est définie sur $[-2 ; 6]$. Elle est strictement croissante sur $[-2 ; 1]$ et strictement décroissante sur $[1 ; 6]$. On sait que $f(-2) = 1$, $f(1) = 5$, $f(3) = 2$ et $f(6) = -3$.
+      statement: `Une fonction $f$ est définie sur $[-2 ; 6]$. Elle est strictement croissante sur $[-2 ; 1]$ et strictement décroissante sur $[1 ; 6]$. On sait que $f(-2) = 1$, $f(1) = 5$, $f(3) = 2$ et $f(6) = -3$. On admet que la courbe de $f$ se trace sans lever le crayon.
 
 1. Dresser le tableau de variations de $f$.
 2. Donner un encadrement de $f(x)$ :
@@ -2657,11 +2657,9 @@ Si $0 \\leqslant a < b \\leqslant 5$ : $b - a > 0$ et $a + b < 10$, donc $10 - a
 
 **4.** $f(3) = 2 > 0$ et $f(6) = -3 < 0$, avec $f$ strictement décroissante sur $[3 ; 6]$ : $\\alpha \\in \\,]3 ; 6[$.
 
-| $x$ | $-2$ … $\\alpha$ | $\\alpha$ … $6$ |
-|---|---|---|
-| $f(x)$ | $+$ | $-$ |
-
-($f(\\alpha) = 0$.)`
+| $x$ | $-2$ | | $\\alpha$ | | $6$ |
+|---|---|---|---|---|---|
+| $f(x)$ | | $+$ | $0$ | $-$ | |`
     },
     {
       id: "2A2-ds-07",
@@ -2878,9 +2876,9 @@ L'aire est au plus $68$ cm² pour $x \\in [2 ; 8]$ (vérification : $S(2) = 8 - 
       points: 4,
       statement: `Une fonction $f$ est définie sur $[-4 ; 6]$. On sait que :
 - $f(-4) = 1$ ;
-- $f$ est croissante sur $[-4 ; -1]$ et $f(-1) = 5$ ;
-- $f$ est décroissante sur $[-1 ; 3]$ et $f(3) = -2$ ;
-- $f$ est croissante sur $[3 ; 6]$ et $f(6) = 3$.
+- $f$ est strictement croissante sur $[-4 ; -1]$ et $f(-1) = 5$ ;
+- $f$ est strictement décroissante sur $[-1 ; 3]$ et $f(3) = -2$ ;
+- $f$ est strictement croissante sur $[3 ; 6]$ et $f(6) = 3$.
 
 On admet que la courbe de $f$ se trace sans lever le crayon.
 
@@ -2896,9 +2894,9 @@ On admet que la courbe de $f$ se trace sans lever le crayon.
 
 **2.** Le maximum est $5$, atteint en $x = -1$ ; le minimum est $-2$, atteint en $x = 3$.
 
-**3.** $-3 < -2$ dans $[-4 ; -1]$ où $f$ est croissante : $f(-3) \\leqslant f(-2)$ (l'ordre est conservé).
+**3.** $-3 < -2$ dans $[-4 ; -1]$ où $f$ est strictement croissante : $f(-3) < f(-2)$ (l'ordre est conservé).
 
-$0 < 2$ dans $[-1 ; 3]$ où $f$ est décroissante : $f(0) \\geqslant f(2)$ (l'ordre est inversé).
+$0 < 2$ dans $[-1 ; 3]$ où $f$ est strictement décroissante : $f(0) > f(2)$ (l'ordre est inversé).
 
 $-2$ et $4$ ne sont pas dans un même intervalle où $f$ est monotone : on sait seulement que $f(-2) \\in [1 ; 5]$ et $f(4) \\in [-2 ; 3]$, ces intervalles se chevauchent : **on ne peut pas conclure**.
 
@@ -3334,7 +3332,7 @@ $$\\frac{b - a}{\\sqrt{b} + \\sqrt{a}} = \\frac{(\\sqrt{b})^2 - (\\sqrt{a})^2}{\
 2. Écrire $f(x)$ sans valeur absolue lorsque $x \\leqslant 1$, puis lorsque $1 \\leqslant x \\leqslant 5$, puis lorsque $x \\geqslant 5$.
 3. En déduire le minimum de $f$ et les positions de l'abribus pour lesquelles il est atteint. Dresser le tableau de variations de $f$ sur $[-2 ; 8]$.
 4. Résoudre l'équation $f(x) = 6$.
-5. Un troisième hameau est construit à l'abscisse $8$ ; on pose $g(x) = |x - 1| + |x - 3| + |x - 8|$ (deux hameaux en $1$ et $8$, un village plus important en $3$).
+5. Sur une autre route, deux hameaux se trouvent aux abscisses $1$ et $8$, et un village à l'abscisse $3$. On pose $g(x) = |x - 1| + |x - 3| + |x - 8|$.
  a) Justifier que pour tout $x \\in [1 ; 8]$, $|x - 1| + |x - 8| = 7$, et que pour $x \\notin [1 ; 8]$, $|x - 1| + |x - 8| > 7$.
  b) En déduire le minimum de $g$ et où placer l'abribus.`,
       solution: `**1.** $|x - 1|$ et $|x - 5|$ sont les distances de l'abribus à chacun des hameaux : $f(x)$ est la somme des distances à parcourir depuis les deux hameaux.

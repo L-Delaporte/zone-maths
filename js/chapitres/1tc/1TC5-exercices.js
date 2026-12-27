@@ -184,7 +184,7 @@ const inc = a > 0 ? `$\\left[${D(al)}${POS}$` : `$${NEG}${D(al)}\\right]$`;
 const dec = a > 0 ? `$${NEG}${D(al)}\\right]$` : `$\\left[${D(al)}${POS}$`;
 return this._xa('keep', T, 2, 'Sens de variation',
 'Dresser le tableau de variations d\'une fonction du second degré',
-`On considère $f(x) = ${F(a, x1, x2)}$. Sur quel intervalle la fonction $f$ est-elle croissante ?`,
+`On considère $f(x) = ${F(a, x1, x2)}$. Quel est le plus grand intervalle sur lequel la fonction $f$ est croissante ?`,
 inc,
 [dec, `$\\left[${x1} ; ${x2}\\right]$`, a > 0 ? `$\\left[${x2}${POS}$` : `$${NEG}${x1}\\right]$`],
 'Le sommet de la parabole a pour abscisse la moyenne des racines ; la fonction change de sens de variation en cette abscisse, dans un sens qui dépend du signe de $a$.',

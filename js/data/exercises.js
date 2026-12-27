@@ -44,7 +44,7 @@ window.MATHS_EXERCISES = Object.assign(window.MATHS_EXERCISES || {}, {
       "explanations": [
         "Exact ! L'inverse conserve son signe : on échange numérateur et dénominateur, donc $-\\frac{7}{4}$.",
         "Non, $\\frac{4}{7}$ est l'opposé de $-\\frac{4}{7}$, pas son inverse.",
-        "Attention, l'inverse d'un nombre négatif reste négatif ! $(-\\frac{4}{7}) \\times (-\\frac{7}{4}) = +1$.",
+        "Le produit d'un nombre par son inverse est égal à $1$. Or $-\\frac{4}{7} \\times \\frac{7}{4}$ est négatif : vérifie le signe.",
         "Non, c'est le nombre lui-même."
       ],
       "hint1": "L'inverse d'un quotient $\\frac{a}{b}$ est le nombre $\\frac{b}{a}$ tel que leur produit soit égal à 1.",
@@ -96,7 +96,7 @@ window.MATHS_EXERCISES = Object.assign(window.MATHS_EXERCISES || {}, {
       "chapterId": "N1",
       "tier": 3,
       "title": "Problème de partage (type DNB)",
-      "statement": "Dans un collège, $\\frac{2}{5}$ des élèves de 3ème ont voté pour A et $\\frac{1}{3}$ pour B. Les autres ont voté pour C ou blanc.\nQuelle fraction des élèves représente ceux qui n'ont voté ni pour A ni pour B ?",
+      "statement": "Dans un collège, les $\\frac{2}{5}$ des élèves de 3e ont voté pour A, et $\\frac{1}{3}$ pour B. Les autres ont voté pour C ou blanc.\nQuelle fraction des élèves n'a voté ni pour A, ni pour B ?",
       "type": "exact",
       "answer": "4/15",
       "hint1": "Le total des élèves correspond à $1$. Calcule d'abord la part cumulée de A et B : $\\frac{2}{5} + \\frac{1}{3}$.",
@@ -1093,19 +1093,25 @@ window.MATHS_EXERCISES = Object.assign(window.MATHS_EXERCISES || {}, {
       "chapterId": "3T1",
       "tier": 1,
       "title": "Règle d'or du Tableur",
-      "statement": "Par quel caractère obligatoire doit impérativement débuter toute formule dans une cellule de tableur pour qu'un calcul soit exécuté ?",
+      "statement": "Par quel signe commence une formule, dans une cellule d'un tableur, pour que le calcul soit effectué ?",
       "type": "mcq",
       "options": [
         "Le signe « = » (égal)",
-        "Le signe « + » (plus)",
+        "Le signe « : » (deux-points)",
         "Le mot « CALC »",
         "Une parenthèse « ( »"
       ],
       "correctIndex": 0,
       "answer": "Le signe « = » (égal)",
+      "explanations": [
+        "Oui : sans ce signe, le tableur affiche ce que l'on a tapé, sans rien calculer.",
+        "Les deux-points servent à l'intérieur d'une formule, pour écrire une plage de cellules comme B2:B10.",
+        "Un tableur connaît des mots comme SOMME ou MOYENNE. Mais ils ne suffisent pas : un signe doit les précéder.",
+        "Une parenthèse peut servir à l'intérieur d'une formule. Elle ne dit pas au tableur qu'il doit calculer."
+      ],
       "hint1": "Pense au symbole qu'on écrit en mathématiques juste avant le résultat d'un calcul, comme dans « 3 + 4 … 7 ».",
       "hint2": "Sans ce symbole en tête de cellule, le tableur interprète la saisie comme du texte ordinaire et n'effectue aucun calcul.",
-      "solution": "Toute formule dans un tableur commence impérativement par le signe égal `=` (ex: `=A1+B1` ou `=SOMME(B2:B10)`).",
+      "solution": "Une formule de tableur commence par le signe égal, par exemple `=A1+B1` ou `=SOMME(B2:B10)`. Sans ce signe, le tableur affiche le texte tapé et ne calcule rien.",
       "skill": "Communiquer"
     },
     {
@@ -1124,13 +1130,13 @@ window.MATHS_EXERCISES = Object.assign(window.MATHS_EXERCISES || {}, {
       "correctIndex": 0,
       "explanations": [
         "Exact ! Lorsqu'on étire une formule vers le bas de 2 lignes (de la ligne 1 à la ligne 3), les numéros de ligne augmentent de 2 : A1 devient A3.",
-        "Non, la formule s'incrémente lors d'un étirement.",
-        "La lettre de colonne ne change que lors d'un étirement vers la droite ou la gauche.",
-        "La cellule ferait une référence circulaire à elle-même."
+        "C'est la formule de départ. Pendant la recopie vers le bas, le numéro de ligne de la référence augmente.",
+        "La lettre de la colonne ne change que si on recopie vers la droite ou vers la gauche.",
+        "La cellule B3 se lirait elle-même : le tableur signalerait une erreur."
       ],
       "hint1": "Quand on étire vers le bas, les colonnes (lettres) restent les mêmes mais les lignes (chiffres) augmentent.",
       "hint2": "De B1 à B3, on descend de 2 lignes : le numéro de ligne de la référence A1 augmente donc lui aussi de 2.",
-      "solution": "Lors de la recopie vers le bas, le numéro de ligne s'incrémente : la formule `=2*A1 + 5` devient `=2*A2 + 5` en B2, puis `=2*A3 + 5` en B3.",
+      "solution": "Pendant la recopie vers le bas, le numéro de ligne augmente de 1 à chaque ligne : la formule `=2*A1 + 5` devient `=2*A2 + 5` en B2, puis `=2*A3 + 5` en B3.",
       "skill": "Modéliser"
     },
     {
@@ -1148,8 +1154,8 @@ window.MATHS_EXERCISES = Object.assign(window.MATHS_EXERCISES || {}, {
       ],
       "correctIndex": 0,
       "explanations": [
-        "Parfait ! La fonction officielle est `=MOYENNE(...)` et les deux-points `:` désignent toute la plage continue de cellules de B2 jusqu'à B25.",
-        "Attention, de B2 à B25 il y a 24 cellules et non 25 !",
+        "Oui : la fonction MOYENNE fait tout le calcul, et les deux-points désignent toutes les cellules de B2 jusqu'à B25.",
+        "Compte les cellules : de B2 à B25, il y en a 24, et non 25.",
         "Le point-virgule `;` ne calculerait la moyenne que des deux cellules isolées B2 et B25.",
         "Il manque le signe `=` obligatoire."
       ],
@@ -1521,7 +1527,7 @@ window.MATHS_EXERCISES = Object.assign(window.MATHS_EXERCISES || {}, {
       "answer": "4",
       "hint1": "Dans le triangle rectangle formé par le centre, le centre de la section et un point du cercle, applique Pythagore.",
       "hint2": "$R^2 = d^2 + r^2 \\implies 5^2 = 3^2 + r^2 \\implies 25 = 9 + r^2$.",
-      "solution": "$$r^2 = R^2 - d^2 = 5^2 - 3^2 = 25 - 9 = 16 \\implies r = \\sqrt{16} = 4\\text{ cm}$$",
+      "solution": "On note $O$ le centre de la sphère, $H$ le centre du cercle de section et $M$ un point de ce cercle. Le triangle $OHM$ est rectangle en $H$ et son hypoténuse est $OM = 5$ cm. D'après le théorème de Pythagore :\n$$HM^2 = 5^2 - 3^2 = 25 - 9 = 16$$\nDonc $HM = 4$ cm : le cercle de section a un rayon de $4$ cm.",
       "skill": "Raisonner"
     },
     {
@@ -1841,8 +1847,8 @@ window.MATHS_EXERCISES = Object.assign(window.MATHS_EXERCISES || {}, {
       "explanations": [
         "Exact ! Par définition, deux triangles ayant leurs angles deux à deux de même mesure sont semblables.",
         "Pour être égaux, ils devraient en plus avoir des côtés de même longueur.",
-        "Pas nécessairement isocèles.",
-        "Pas nécessairement rectangles."
+        "Un triangle isocèle a deux côtés de même longueur. Ici, on compare les angles de deux triangles, et rien ne parle de côtés égaux.",
+        "Un triangle rectangle a un angle droit. Ici, les angles peuvent avoir n'importe quelles mesures."
       ],
       "hint1": "Ils ont la même forme mais pas forcément la même taille.",
       "hint2": "C'est le mot employé pour deux figures dont l'une est un agrandissement ou une réduction de l'autre.",
@@ -1869,8 +1875,8 @@ window.MATHS_EXERCISES = Object.assign(window.MATHS_EXERCISES || {}, {
         "Deux angles égaux suffisent pour affirmer que les triangles sont semblables.",
         "La somme des angles d'un triangle vaut toujours 180°."
       ],
-      "hint1": "Calcule le 3ème angle du premier triangle en sachant que la somme vaut $180^\\circ$.",
-      "hint2": "$180 - (45 + 65) = 70$. Compare avec le second triangle.",
+      "hint1": "Combien mesure le troisième angle du premier triangle ? La somme des trois angles vaut $180^\\circ$.",
+      "hint2": "Calcule $180 - (45 + 65)$. Compare ensuite les trois angles des deux triangles.",
       "solution": "Dans le triangle 1 : $180^\\circ - (45^\\circ + 65^\\circ) = 70^\\circ$. Les deux triangles ont donc les mêmes angles ($45^\\circ, 65^\\circ, 70^\\circ$), ils sont semblables.",
       "skill": "Raisonner"
     },
@@ -1889,7 +1895,7 @@ window.MATHS_EXERCISES = Object.assign(window.MATHS_EXERCISES || {}, {
       ],
       "correctIndex": 0,
       "explanations": [
-        "Exact ! Le 3ème angle du triangle 1 est $180 - (50+60) = 70^\\circ$, alors que pour le triangle 2 c'est $180 - (50+75) = 55^\\circ$. Leurs angles ne sont pas deux à deux égaux.",
+        "Exact ! Le troisième angle du triangle 1 est $180 - (50+60) = 70^\\circ$, alors que pour le triangle 2 c'est $180 - (50+75) = 55^\\circ$. Leurs angles ne sont pas deux à deux égaux.",
         "Avoir un seul angle égal ne suffit pas pour que deux triangles soient semblables.",
         "Tous les triangles ont une somme d'angles de 180°, cela ne prouve pas qu'ils sont semblables.",
         "Les trois mesures d'angles suffisent à prouver qu'ils ne sont pas semblables."
@@ -1907,8 +1913,8 @@ window.MATHS_EXERCISES = Object.assign(window.MATHS_EXERCISES || {}, {
       "statement": "Deux triangles $ABC$ et $DEF$ sont semblables. Les côtés de $ABC$ mesurent $4, 6$ et $8\\text{ cm}$. Le plus petit côté de $DEF$ mesure $6\\text{ cm}$. Quelle est la longueur du plus grand côté de $DEF$ (en cm) ?",
       "type": "exact",
       "answer": "12",
-      "hint1": "Le coefficient d'agrandissement est le rapport des plus petits côtés : $k = \\frac{6}{4} = 1{,}5$.",
-      "hint2": "Multiplie le plus grand côté ($8\\text{ cm}$) par $k = 1{,}5$.",
+      "hint1": "Quel côté de $ABC$ correspond au côté de $6\\text{ cm}$ ? Par quel nombre a-t-il été multiplié ?",
+      "hint2": "Calcule $\\frac{6}{4}$ : c'est le coefficient d'agrandissement. Tous les côtés sont multipliés par ce même nombre.",
       "solution": "Le rapport d'agrandissement est $k = \\frac{6}{4} = 1{,}5$. Le plus grand côté de $DEF$ mesure donc :\n$$8 \\times 1{,}5 = 12\\text{ cm}$$",
       "skill": "Calculer"
     },

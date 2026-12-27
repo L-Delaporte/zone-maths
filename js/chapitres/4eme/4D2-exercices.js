@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js, js/complementsCollege.js, js/familles/4N2.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js, js/complementsCollege.js, js/familles/4N2.js, js/familles/4N1.js, js/familles/4N4.js, js/familles/4G1.js, js/familles/4D1.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate4D2(tier = 1, mastery = 0) {
 return this._h4_run('4D2', tier, mastery);
@@ -649,4 +649,4 @@ solution: `${cache ? `Le secteur vert mesure $360 - ${a} - ${b} = ${c}^\\circ$.\
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["4D2"] = "87a0be";
+(window.MathsChapitres = window.MathsChapitres || {})["4D2"] = "102edf";

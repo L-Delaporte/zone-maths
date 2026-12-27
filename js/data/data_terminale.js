@@ -4122,7 +4122,7 @@ window.MATHS_EXERCISES_TALE = {
       "type": "mcq",
       "title": "Variations d'une racine composée",
       "skill": "Étudier les variations d'une composée",
-      "statement": "Soit $f(x) = \\sqrt{x^2 - 6x + 10}$ sur $\\mathbb{R}$. Sur quel intervalle $f$ est-elle décroissante ?",
+      "statement": "Soit $f(x) = \\sqrt{x^2 - 6x + 10}$ sur $\\mathbb{R}$. Quel est le plus grand intervalle sur lequel $f$ est décroissante ?",
       "options": [
         "$]-\\infty ; 3]$",
         "$[3 ; +\\infty[$",

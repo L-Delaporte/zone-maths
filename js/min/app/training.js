@@ -85,6 +85,7 @@ if (/^[A-H]{3,}$/.test(answer) && /ordre/i.test(statement)) {
 const ex = sample('BDAC', 'CADB', 'DBCA');
 return help(`Ex. : ${ex}`, told ? '' : `${write} les lettres dans l'ordre, par exemple <code>${ex}</code>.`);
 }
+if (/^[A-Z]{2,4}$/.test(answer)) return help(`Ex. : ${sample('RST', 'KLM', 'UVW')}`, `${write} seulement les lettres du nom demandé.`);
 if (/^[a-zà-ÿ' -]{2,}$/i.test(answer)) return help('En toutes lettres', `${write} la réponse en toutes lettres.`);
 if (answer.includes(';') || (answer.startsWith('(') && answer.endsWith(')'))) {
 if (told && /\(/.test(order)) return help(`Ex. : ${pair()}`, signs);

@@ -97,7 +97,7 @@ const expected = String(q.answer).trim();
 const statement = String(q.statement || '').replace(/<svg[\s\S]*?<\/svg>/g, ' ');
 if (!user.trim() || !expected) return null;
 if (q.answerType === 'lettres') return this._lettersMistake(user, expected);
-if (/^[A-F]{3,6}$/.test(expected)) return this._orderMistake(user, expected);
+if (/^[A-F]{3,6}$/.test(expected)) return /dans quel ordre|remettre[^.?]{0,80}dans l'ordre/i.test(statement) && /étapes?|lignes?|blocs?/i.test(statement) ? this._orderMistake(user, expected) : null;
 if (q.answerType === 'intervalle') return this._intervalMistake(user, expected);
 if (['developpement', 'factorisation', 'canonique', 'equationDroite'].includes(q.answerType) || /^[^=]*\d*[xn](?:[^a-zA-Z]|$)/.test(expected)) {
 return this._polynomialMistake(user, expected, q.answerType);
@@ -114,7 +114,7 @@ return r && Number.isFinite(r.value) ? r : null;
 },
 ROUNDED: /arrondi|valeurs? approchée|(?:^|[\s(*$])(?:à|au) (?:l'|la |\$)?(?:\d|unité|dixième|centième|millième|degré|centime|euro|(?:milli|centi|kilo)?(?:mètre|gramme)|[ck]?m\b|mm\b|k?g\b|minute|seconde|an\b|année|jour)[^.?!%]{0,20}\sprès|\bau (?:dixième|centième|millième)\)/i,
 _isRounded(statement) {
-return this.ROUNDED.test(String(statement).replace(/(?:sans|ne pas|non|pas d['’]) ?(?:l['’]|les? )?arrondi[a-zé]*/gi, ''));
+return this.ROUNDED.test(String(statement).replace(/(?:comme |pour )?(?:une )?valeur approchée (?:de|du nombre) (?:\$?\\pi|π)/gi, '').replace(/\$?\\pi\s*\\approx\s*3\{,\}14\$?/g, '').replace(/(?:sans|ne pas|non|pas d['’]) ?(?:l['’]|les? )?arrondi[a-zé]*/gi, ''));
 },
 _numberMistake(user, expected, statement, solution) {
 const U = this._numberOf(user), E = this._numberOf(expected);

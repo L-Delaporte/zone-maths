@@ -529,7 +529,7 @@ window.MATHS_COURSES_1TC = {
         "example": "Résoudre dans $\\mathbb{R}$ l'inéquation $(x + 3)(x - 2) \\leqslant 0$.",
         "steps": [
           "**Étape 1 (Racines)** : les facteurs s'annulent en $-3$ et en $2$.",
-          "**Étape 2 (Tableau de signes)** : $x + 3$ est positif pour $x > -3$ et $x - 2$ pour $x > 2$ ; le produit est négatif entre $-3$ et $2$, positif à l'extérieur.",
+          "**Étape 2 (Tableau de signes)** : $x + 3$ est positif pour $x > -3$ et $x - 2$ pour $x > 2$ ; le produit est négatif entre $-3$ et $2$, positif à l'extérieur.\n\n| $x$ | $-\\infty$ | | $-3$ | | $2$ | | $+\\infty$ |\n|---|---|---|---|---|---|---|---|\n| $x + 3$ |  | $-$ | $0$ | $+$ |  | $+$ |  |\n| $x - 2$ |  | $-$ |  | $-$ | $0$ | $+$ |  |\n| produit |  | $+$ | $0$ | $-$ | $0$ | $+$ |  |",
           "**Étape 3 (Signe de $a$)** : on retrouve la règle : $a = 1 > 0$, le produit est du signe contraire de $a$ entre les racines.",
           "**Conclusion** : $S = \\left[-3 ; 2\\right]$ (crochets fermés car l'inégalité est large)."
         ]

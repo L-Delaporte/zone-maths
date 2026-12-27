@@ -1470,7 +1470,7 @@ window.MathsPremiereVoiesGenerators = {
       const dec = a > 0 ? `$${NEG}${D(al)}\\right]$` : `$\\left[${D(al)}${POS}$`;
       return this._xa('keep', T, 2, 'Sens de variation',
         'Dresser le tableau de variations d\'une fonction du second degré',
-        `On considère $f(x) = ${F(a, x1, x2)}$. Sur quel intervalle la fonction $f$ est-elle croissante ?`,
+        `On considère $f(x) = ${F(a, x1, x2)}$. Quel est le plus grand intervalle sur lequel la fonction $f$ est croissante ?`,
         inc,
         [dec, `$\\left[${x1} ; ${x2}\\right]$`, a > 0 ? `$\\left[${x2}${POS}$` : `$${NEG}${x1}\\right]$`],
         'Le sommet de la parabole a pour abscisse la moyenne des racines ; la fonction change de sens de variation en cette abscisse, dans un sens qui dépend du signe de $a$.',
@@ -3407,7 +3407,7 @@ window.MathsPremiereVoiesGenerators = {
     const ans = `$${iv(true, x1, x2, true)}$`;
     return this._xa('keep', T, 4, 'Zone de rentabilité',
       'Déterminer le signe d\'une fonction du second degré connaissant une racine',
-      `Un artisan produit chaque jour $x$ objets, avec $0 \\leqslant x \\leqslant ${M}$. Son bénéfice quotidien, en dizaines d'euros, est $B(x) = ${PX([-a, b, c])}$. On a $B(${x1}) = 0$. Sur quel intervalle le bénéfice est-il positif ou nul ?`,
+      `Un artisan produit chaque jour $x$ objets, avec $0 \\leqslant x \\leqslant ${M}$. Son bénéfice quotidien, en dizaines d'euros, est $B(x) = ${PX([-a, b, c])}$. On a $B(${x1}) = 0$. Pour quelles valeurs de $x$ le bénéfice est-il positif ou nul ?`,
       ans,
       [`$${iv(true, 0, x1, true)} \\cup ${iv(true, x2, M, true)}$`, `$${iv(true, x1, x2 + x1, true)}$`, `$${iv(false, x1, x2, false)}$`],
       'Connaissant une racine $x_1$, on écrit $B(x) = a(x - x_1)(x - x_2)$ et l\'on trouve $x_2$ grâce au terme constant ; on étudie ensuite le signe à l\'aide d\'un tableau de signes.',
@@ -3580,7 +3580,7 @@ window.MathsPremiereVoiesGenerators = {
       const bad = good === inc ? dec : inc;
       return this.makeMcq(T, 2, 'Sens de variation et signe de la dérivée',
         'Déduire le sens de variation du signe de la dérivée',
-        `Soit $f$ la fonction définie sur $\\mathbb{R}$ par $f(x) = ${px(cs)}$. Sur quel intervalle $f$ est-elle ${up ? 'croissante' : 'décroissante'} ?`,
+        `Soit $f$ la fonction définie sur $\\mathbb{R}$ par $f(x) = ${px(cs)}$. Quel est le plus grand intervalle sur lequel $f$ est ${up ? 'croissante' : 'décroissante'} ?`,
         good,
         [bad, `$[${-s} ; +\\infty[$`, `$]-\\infty ; ${-s}]$`, `$[${c} ; +\\infty[$`].filter((o) => o !== good),
         'On étudie le signe de $f\'(x)$ : $f$ est croissante là où $f\'(x) \\geqslant 0$ et décroissante là où $f\'(x) \\leqslant 0$.',

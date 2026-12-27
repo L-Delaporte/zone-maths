@@ -370,11 +370,11 @@
           hint1: 'Le volume et la masse sont proportionnels.', hint2: `Combien de fois $${dec(mat[1])}$ g y a-t-il dans $${dec(m)}$ g ?`, solution: `$${dec(m)} \\div ${dec(mat[1])} = ${V}$ : le volume est $${V}$ cm³.`
         });
       }
-      const r = rnd(2, 9), vol = 4 / 3 * Math.PI * r ** 3, masse = Math.round(vol * mat[1]);
+      const r = rnd(2, mat[1] > 10 ? 3 : 9), vol = 4 / 3 * Math.PI * r ** 3, masse = Math.round(vol * mat[1]); // une boule en or de 9 cm de rayon pèserait 59 kg
       if (tier === 3) {
         return exo({
           title: 'Masse d\'une boule', skill: 'Utiliser une masse volumique', statement: `Une boule pleine ${mat[0]} a pour rayon $${r}$ cm. La masse volumique du matériau est $${dec(mat[1])}$ g/cm³. Quelle est sa masse, arrondie au gramme ?`, answer: String(masse),
-          hint1: 'Calcule d\'abord le volume de la boule, sans l\'arrondir.', hint2: 'Le volume d\'une boule de rayon $r$ est $\\dfrac{4}{3}\\pi r^3$.', solution: `Volume : $\\dfrac{4}{3} \\times \\pi \\times ${r}^3$ cm³, soit environ $${dec(Math.round(vol * 100) / 100)}$ cm³.\n\nMasse : on multiplie la valeur exacte du volume par $${dec(mat[1])}$ et on obtient environ $${masse}$ g.`
+          hint1: 'Calcule d\'abord le volume de la boule, sans l\'arrondir.', hint2: 'Le volume d\'une boule de rayon $r$ est $\\dfrac{4}{3}\\pi r^3$.', solution: `Volume : $\\dfrac{4}{3} \\times \\pi \\times ${r}^3$ cm³, soit environ $${dec(Math.round(vol * 100) / 100)}$ cm³.\n\nMasse : on multiplie la valeur exacte du volume par $${dec(mat[1])}$ et on obtient environ $${G.formatThousands(masse)}$ g.`
         });
       }
       const k = pick([2, 3]);

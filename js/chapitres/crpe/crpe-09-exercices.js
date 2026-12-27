@@ -1583,11 +1583,11 @@ _v: { k: 'G7.coefK', a, b }
 });
 };
 const calcSide = () => {
-const [T1, T2] = pairs(); const k = this.randChoice([1.5, 2, 2.5, 3, 0.5, 1.2, 0.8]); const a = this.randChoice([4, 5, 6, 8, 10]); const c = this.randChoice([3, 6, 7, 9, 12, 15]);
+const [T1, T2] = pairs(); const k = this.randChoice([1.5, 2, 2.5, 3, 0.5, 1.2, 0.8]); const a = this.randChoice([4, 5, 6, 8, 10]); const c = this.randChoice([3, 7, 9, 12, 14, 15]);
 const b = a * k, d = c * k;
 return this._h3b_mk({
 title: "Calculer une longueur dans des triangles semblables",
-statement: `${this._h3b_figSim(T1, T2, k, { '01': `${a} cm`, '12': `${c} cm` }, { '01': `${this._h3b_ft(b)} cm`, '12': '?' })}Les triangles $${T1.join('')}$ et $${T2.join('')}$ sont semblables (angles codés de la même façon). On donne $${T1[0]}${T1[1]} = ${a}\\text{ cm}$, $${T1[1]}${T1[2]} = ${c}\\text{ cm}$ et $${T2[0]}${T2[1]} = ${f(b)}\\text{ cm}$.\n**Calculer $${T2[1]}${T2[2]}$, en cm.**`,
+statement: `${this._h3b_figSim(T1, T2, k, { '01': `${a} cm`, '12': `${c} cm` }, { '01': `${this._h3b_ft(b)} cm`, '12': '?' })}Les triangles $${T1.join('')}$ et $${T2.join('')}$ sont semblables (angles codés de la même façon ; la figure n'est pas à l'échelle). On donne $${T1[0]}${T1[1]} = ${a}\\text{ cm}$, $${T1[1]}${T1[2]} = ${c}\\text{ cm}$ et $${T2[0]}${T2[1]} = ${f(b)}\\text{ cm}$.\n**Calculer $${T2[1]}${T2[2]}$, en cm.**`,
 answer: this._h3b_num(d, 4),
 hint1: `Calcule le coefficient qui fait passer de $${T1[0]}${T1[1]}$ à son homologue $${T2[0]}${T2[1]}$, puis applique-le au côté homologue de $[${T2[1]}${T2[2]}]$.`,
 hint2: H2P,
@@ -1607,12 +1607,12 @@ statement: `Les côtés du triangle $${T1.join('')}$ mesurent ${o1.map(x => `$${
 options: [good, yes ? 'Non : leurs côtés ne sont pas proportionnels' : 'Oui : leurs côtés sont proportionnels', "Oui : il suffit qu'un côté soit le double d'un autre", 'On ne peut pas conclure sans les angles'],
 hint1: "Range les côtés de chaque triangle dans l'ordre croissant, puis calcule les trois quotients « grand triangle / petit triangle ».",
 hint2: "Rappel : deux triangles sont semblables si et seulement si les longueurs de leurs côtés, rangées dans le même ordre, sont proportionnelles.",
-solution: `On range les côtés : $${base.map(x => f(x)).join(' < ')}$ et $${[...s2].sort((x, y) => x - y).map(x => f(x)).join(' \\leq ')}$.\nQuotients : ${[...s2].sort((x, y) => x - y).map((x, i) => `$\\frac{${f(x)}}{${f(base[i])}} \\approx ${f(+(x / base[i]).toFixed(3))}$`).join(' ; ')}.\n${yes ? 'Les trois quotients sont égaux : les côtés sont proportionnels, les triangles sont **semblables**.' : 'Les quotients ne sont pas tous égaux : les triangles **ne sont pas semblables**.'}`,
+solution: `On range les côtés : $${base.map(x => f(x)).join(' < ')}$ et $${[...s2].sort((x, y) => x - y).map(x => f(x)).join(' \\leq ')}$.\nQuotients : ${[...s2].sort((x, y) => x - y).map((x, i) => `$\\frac{${f(x)}}{${f(base[i])}} ${Math.abs(1000 * x / base[i] - Math.round(1000 * x / base[i])) < 1e-6 ? '=' : '\\approx'} ${f(+(x / base[i]).toFixed(3))}$`).join(' ; ')}.\n${yes ? 'Les trois quotients sont égaux : les côtés sont proportionnels, les triangles sont **semblables**.' : 'Les quotients ne sont pas tous égaux : les triangles **ne sont pas semblables**.'}`,
 _v: { k: 'G7.propSides', s1: base, s2 }
 });
 };
 const perim = () => {
-const [T1, T2] = pairs(); const a = this.randChoice([4, 5, 6, 8]); const k = this.randChoice([1.5, 2, 3, 0.5, 2.5]); const P = this.randChoice([15, 18, 20, 24, 30]);
+const [T1, T2] = pairs(); const a = this.randChoice([4, 5, 6, 8]); const k = this.randChoice([1.5, 2, 3, 0.5, 2.5]); const P = this.randChoice([18, 20, 21, 24, 30]);
 return this._h3b_mk({
 title: 'Périmètres de triangles semblables',
 statement: `Les triangles $${T1.join('')}$ et $${T2.join('')}$ sont semblables ; $[${T1[0]}${T1[1]}]$ et $[${T2[0]}${T2[1]}]$ sont homologues avec $${T1[0]}${T1[1]} = ${a}\\text{ cm}$ et $${T2[0]}${T2[1]} = ${f(a * k)}\\text{ cm}$. Le périmètre du triangle $${T1.join('')}$ est $${P}\\text{ cm}$.\n**Quel est le périmètre du triangle $${T2.join('')}$, en cm ?**`,
@@ -1626,17 +1626,17 @@ _v: { k: 'G7.perim', a, b: a * k, P }
 const anti = () => {
 const AB = this.randChoice([6, 8, 9, 10, 12]), AC = this.randChoice([8, 10, 12, 15, 16]); const AD = this.randChoice([3, 4, 5, 6]);
 const AE = AD * AC / AB;
-if (AE >= AB || AD >= AC || this._h3b_edge(AE, 2)) return anti();
+if (AB >= AC || AE >= AB || AD >= AC || this._h3b_edge(AE, 2)) return anti();
 const pts = [{ x: 0, y: 3.2 }, { x: -2.2, y: 0 }, { x: 4.2, y: 0 }];
 const fit = this._h3b_fit(pts, 300, 190, 30); const A = fit(0, 3.2), B = fit(-2.2, 0), C = fit(4.2, 0);
-const D = { x: A.x + (C.x - A.x) * 0.45, y: A.y + (C.y - A.y) * 0.45 }, E = { x: A.x + (B.x - A.x) * 0.55, y: A.y + (B.y - A.y) * 0.55 };
+const D = { x: A.x + (C.x - A.x) * 0.36, y: A.y + (C.y - A.y) * 0.36 }, E = { x: A.x + (B.x - A.x) * 0.666, y: A.y + (B.y - A.y) * 0.666 };
 const G = { x: (A.x + B.x + C.x) / 3, y: (A.y + B.y + C.y) / 3 };
 let s = this._h3b_pg([A, B, C]) + this._h3b_ln(D, E, { c: 'var(--primary, #2563eb)', w: 2 });
 s += this._h3b_arc(D, A, E, { c: '#e11d48', r: 12 }) + this._h3b_arc(B, C, A, { c: '#e11d48', r: 14 });
 s += this._h3b_lbl(A, G, 'A') + this._h3b_lbl(B, G, 'B') + this._h3b_lbl(C, G, 'C') + this._h3b_lbl(D, G, 'D') + this._h3b_lbl(E, G, 'E');
 return this._h3b_mk({
 title: 'Triangles semblables : configuration non parallèle',
-statement: `${this._h3b_svg(300, 190, s)}Dans le triangle $ABC$, $D$ est un point de $[AC]$ et $E$ un point de $[AB]$, tels que $\\widehat{ADE} = \\widehat{ABC}$ (angles codés). On donne $AB = ${AB}\\text{ cm}$, $AC = ${AC}\\text{ cm}$ et $AD = ${AD}\\text{ cm}$.\n**Calculer $AE$, en cm, arrondie au centième si nécessaire.** (Attention : $(DE)$ n'est pas parallèle à $(BC)$.)`,
+statement: `${this._h3b_svg(300, 190, s).replace('<svg ', '<svg role="img" aria-label="Triangle ABC, avec D sur [AC] et E sur [AB]. Le même arc marque les angles ADE et ABC. (DE) n\'est pas parallèle à (BC)." ')}Dans le triangle $ABC$, $D$ est un point de $[AC]$ et $E$ un point de $[AB]$, tels que $\\widehat{ADE} = \\widehat{ABC}$ (angles codés). On donne $AB = ${AB}\\text{ cm}$, $AC = ${AC}\\text{ cm}$ et $AD = ${AD}\\text{ cm}$.\n**Calculer $AE$, en cm, arrondie au centième si nécessaire.** (Attention : $(DE)$ n'est pas parallèle à $(BC)$.)`,
 answer: this._h3b_num(AE, 2),
 hint1: "Les triangles $ADE$ et $ABC$ ont l'angle en $A$ en commun et une autre paire d'angles égaux : ils sont semblables. Associe les sommets homologues ($D$ avec $B$) avant d'écrire les rapports.",
 hint2: H2D + " " + H2P.replace('Rappel : si', 'De plus, si'),
@@ -1645,7 +1645,7 @@ _v: { k: 'G7.anti', AB, AC, AD }
 });
 };
 const hauteurRect = () => {
-const tr = this.randChoice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20]]);
+const tr = this.randChoice([[3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10], [5, 12, 13], [12, 5, 13], [9, 12, 15], [12, 9, 15], [8, 15, 17], [15, 8, 17], [12, 16, 20], [16, 12, 20], [15, 20, 25], [20, 15, 25], [7, 24, 25], [24, 7, 25], [20, 21, 29], [21, 20, 29], [10, 24, 26], [24, 10, 26]]);
 const AB = tr[0], AC = tr[1], BC = tr[2]; const BH = AB * AB / BC;
 if (this._h3b_edge(BH, 2)) return hauteurRect();
 return this._h3b_mk({
@@ -1659,7 +1659,7 @@ _v: { k: 'G7.hauteurRect', AB, BC }
 });
 };
 const aire = (back) => () => {
-const [T1, T2] = pairs(); const k = this.randChoice([2, 3, 1.5, 0.5, 2.5]); const A = this.randChoice([4, 6, 8, 10, 12]); const a = this.randChoice([2, 4, 6]);
+const [T1, T2] = pairs(); const k = this.randChoice([3, 1.5, 0.5, 2.5, 4]); const A = this.randChoice([4, 6, 8, 10, 12]); const a = this.randChoice([2, 4, 6]);
 if (back) {
 const A2 = A * k * k;
 return this._h3b_mk({
@@ -1711,7 +1711,7 @@ _v: { k: 'G7.rectSim', a: s2[0], b: s2[1] }
 });
 };
 const xEq = () => {
-const [T1, T2] = pairs(); const k = this.randChoice([1.5, 2, 2.5, 3, 4]); const x = this.randChoice([2, 3, 4, 5, 6, 8]);
+const [T1, T2] = pairs(); const k = this.randChoice([1.5, 2.5, 3, 4, 5]); const x = this.randChoice([2, 3, 4, 5, 6, 8]);
 const c = +(x * (k - 1)).toFixed(2);
 return this._h3b_mk({
 title: 'Défi : triangles semblables et équation',
@@ -2590,7 +2590,8 @@ const fit = this._h3b_fit(all, 330, 190, 30); const P = base.map(p => fit(p.x, p
 const cols = ['#e11d48', '#2563eb', '#16a34a'];
 const arcs = [0, 1, 2].map(i => ({ i, n: i + 1, c: cols[i], r: 13 }));
 let s = this._h3b_triFig(P, n1, { sides: s1, arcs }) + this._h3b_triFig(Q, n2, { sides: s2, arcs, fill: 'rgba(225, 29, 72, 0.05)' });
-return this._h3b_svg(330, 190, s, 330);
+const dit = (n) => n.map((x, i) => `${['un arc', 'deux arcs', 'trois arcs'][i]} en ${x}`).join(', '), long = (n, o) => Object.keys(o).map((c) => `${n[c[0]]}${n[c[1]]} : ${o[c]}`), l = [...long(n1, s1), ...long(n2, s2)];
+return this._h3b_svg(330, 190, s, 330).replace('<svg ', `<svg role="img" aria-label="Deux triangles semblables. À gauche : ${dit(n1)}. À droite : ${dit(n2)}.${l.length ? ` Longueurs écrites : ${l.join(' ; ')}.` : ''}" `);
 },
 _h4_svgTri(V, extra = [], segs = [], marks = []) {
 const u = 26, X = x => 14 + x * u, Y = y => 14 + (7 - y) * u;
@@ -2680,7 +2681,7 @@ const cases = [
 { expr: "AB^2 = AC^2 + BC^2", vertex: "C", tri: "ABC" },
 { expr: "EF^2 = EG^2 + FG^2", vertex: "G", tri: "EFG" },
 { expr: "RT^2 = RS^2 + ST^2", vertex: "S", tri: "RST" },
-{ expr: "KM^2 = KL^2 + LM^2", vertex: "L", tri: "KLM" }
+{ expr: "KM^2 = KL^2 + LM^2", vertex: "L", tri: "KLM" }, { expr: "BC^2 = AB^2 + AC^2", vertex: "A", tri: "ABC" }, { expr: "AC^2 = AB^2 + BC^2", vertex: "B", tri: "ABC" }, { expr: "FG^2 = EF^2 + EG^2", vertex: "E", tri: "EFG" }, { expr: "EG^2 = EF^2 + FG^2", vertex: "F", tri: "EFG" }, { expr: "RS^2 = RT^2 + ST^2", vertex: "T", tri: "RST" }, { expr: "ST^2 = RS^2 + RT^2", vertex: "R", tri: "RST" }, { expr: "KL^2 = KM^2 + LM^2", vertex: "M", tri: "KLM" }, { expr: "LM^2 = KL^2 + KM^2", vertex: "K", tri: "KLM" }
 ];
 const c = this.randChoice(cases);
 const letters = c.tri.split('');
@@ -2890,7 +2891,7 @@ return {
 chapterId: '4G1',
 tier: 4,
 title: "Défi : Hauteur atteinte par une échelle (Pythagore)",
-statement: `${figSvg}Une échelle de longueur $L = ${lEchelle}\\text{ m}$ est posée contre un mur vertical. Le pied de l'échelle est situé à une distance $d = ${dSol}\\text{ m}$ de la base du mur.\n\n**À quelle hauteur $h$ sur le mur le sommet de l'échelle parvient-il (en mètres) ?**`,
+statement: `${figSvg}${lEchelle > 10 ? 'Une grande échelle de pompiers' : 'Une échelle'} de longueur $L = ${lEchelle}\\text{ m}$ est posée contre un mur vertical. Le pied de l'échelle est situé à une distance $d = ${dSol}\\text{ m}$ de la base du mur.\n\n**À quelle hauteur $h$ sur le mur le sommet de l'échelle parvient-il (en mètres) ?**`,
 type: "exact",
 answer: String(hMur),
 hint1: "Le mur vertical et le sol horizontal forment un angle droit. L'échelle correspond à l'hypoténuse.",
@@ -2908,7 +2909,7 @@ return {
 chapterId: '4G1',
 tier: 4,
 title: "Défi : Longueur de l'échelle nécessaire (Calcul de l'hypoténuse)",
-statement: `${figSvg}Pour atteindre une hauteur $h = ${hMur}\\text{ m}$ sur un mur vertical, on place le pied d'une échelle à une distance $d = ${dSol}\\text{ m}$ de la base du mur.\n\n**Quelle doit être la longueur $L$ de l'échelle pour atteindre cette hauteur (en mètres) ?**`,
+statement: `${figSvg}Pour atteindre une hauteur $h = ${hMur}\\text{ m}$ sur un mur vertical, ${lEchelle > 10 ? 'des pompiers placent le pied de leur échelle' : "on place le pied d'une échelle"} à une distance $d = ${dSol}\\text{ m}$ de la base du mur.\n\n**Quelle doit être la longueur $L$ de l'échelle pour atteindre cette hauteur (en mètres) ?**`,
 type: "exact",
 answer: String(lEchelle),
 hint1: "Le mur vertical et le sol horizontal forment un angle droit. L'échelle correspond à l'hypoténuse.",
@@ -2972,7 +2973,7 @@ _v: { k: '4G1.cote', h: C, a: A }
 });
 },
 () => {
-const n = this.randChoice(NAMES); let a, b; do { a = this.randInt(2, 15); b = this.randInt(2, 15); } while (Number.isInteger(Math.sqrt(a * a + b * b)));
+const n = this.randChoice(NAMES); let a, b; do { a = this.randInt(2, 15); b = this.randInt(2, 15); } while (Number.isInteger(Math.round(Math.sqrt(a * a + b * b) * 10) / 10));
 const s = a * a + b * b, v = Math.round(Math.sqrt(s) * 10) / 10;
 return Q({
 title: 'Hypoténuse : valeur arrondie au dixième',
@@ -3013,7 +3014,7 @@ _v: { k: '4G1.reciLong', a, b }
 });
 },
 () => {
-const n = this.randChoice(NAMES); let a, h; do { a = this.randInt(3, 15); h = this.randInt(a + 1, 20); } while (Number.isInteger(Math.sqrt(h * h - a * a)));
+const n = this.randChoice(NAMES); let a, h; do { a = this.randInt(3, 15); h = this.randInt(a + 1, 20); } while (Number.isInteger(Math.round(Math.sqrt(h * h - a * a) * 10) / 10));
 const s = h * h - a * a, v = Math.round(Math.sqrt(s) * 10) / 10;
 return Q({
 title: 'Côté de l\'angle droit : valeur arrondie',
@@ -3026,7 +3027,7 @@ _v: { k: '4G1.coteApprox', h, a }
 });
 },
 () => {
-const n = this.randChoice(NAMES); const [a, b, c] = this.randChoice(TRIPLES);
+const n = this.randChoice(NAMES); const [a, b, c] = this.randChoice(TRIPLES.filter(([x, y, z]) => x * y !== 2 * (x + y + z)));
 return Q({
 title: 'Périmètre d\'un triangle rectangle',
 statement: `${fig(n, a, null, c, 's2')}Le triangle $${n.tri}$ est rectangle en $${n.r}$, avec $${n.hyp} = ${c}$ cm et $${n.s1} = ${a}$ cm.\n**Calculer le périmètre du triangle $${n.tri}$ (en cm).**`,
@@ -3044,7 +3045,7 @@ const [a, b, c] = this.randChoice([[60, 80, 100], [30, 40, 50], [90, 120, 150], 
 const d = c + this.randChoice([-3, -2, -1, 1, 2, 3]);
 return Q({
 title: 'Défi, pour aller plus loin : contrôler un angle droit (contraposée)',
-statement: `**Pour aller plus loin** (contraposée, non exigible en 4e).\nUn menuisier veut vérifier qu'un cadre a bien un angle droit en $A$. Il mesure $AB = ${a}$ cm, $AC = ${b}$ cm et la diagonale $BC = ${d}$ cm.\n**Quelle aurait dû être la longueur $BC$ (en cm) pour que l'angle en $A$ soit droit ?** (Le cadre actuel a-t-il un angle droit ?)`,
+statement: `**Pour aller plus loin** (contraposée, non exigible en 4e).\nUn menuisier veut vérifier qu'un cadre a bien un angle droit en $A$. Il mesure $AB = ${a}$ cm, $AC = ${b}$ cm et la diagonale $BC = ${d}$ cm.\n**Quelle aurait dû être la longueur $BC$ (en cm) pour que l'angle en $A$ soit droit ?**`,
 answer: String(c),
 hint1: 'Compare $BC^2$ avec $AB^2 + AC^2$ : la valeur « idéale » de $BC$ est celle pour laquelle ces deux nombres sont égaux.',
 hint2: '**Contraposée du théorème de Pythagore** : si le carré du plus grand côté n\'est pas égal à la somme des carrés des deux autres, alors le triangle n\'est pas rectangle. **Réciproque** : s\'il y a égalité, le triangle est rectangle.',
@@ -3053,7 +3054,7 @@ _v: { k: '4G1.equerre', a, b }
 });
 },
 () => {
-const [[a, b, c], [, e, f]] = this.randChoice([[[3, 4, 5], [5, 12, 13]], [[6, 8, 10], [10, 24, 26]], [[9, 12, 15], [15, 20, 25]], [[9, 12, 15], [15, 36, 39]], [[12, 16, 20], [20, 21, 29]], [[8, 6, 10], [10, 24, 26]], [[4, 3, 5], [5, 12, 13]], [[12, 9, 15], [15, 8, 17]]]);
+const [[a, b, c], [, e, f]] = this.randChoice([[[3, 4, 5], [5, 12, 13]], [[6, 8, 10], [10, 24, 26]], [[9, 12, 15], [15, 20, 25]], [[9, 12, 15], [15, 36, 39]], [[12, 16, 20], [20, 21, 29]], [[8, 6, 10], [10, 24, 26]], [[4, 3, 5], [5, 12, 13]], [[12, 9, 15], [15, 8, 17]], [[15, 20, 25], [25, 60, 65]], [[7, 24, 25], [25, 60, 65]], [[16, 12, 20], [20, 15, 25]], [[18, 24, 30], [30, 16, 34]], [[24, 18, 30], [30, 40, 50]], [[12, 16, 20], [20, 48, 52]]]);
 const B = { n: 'B', x: 1, y: 0.6 }, A = { n: 'A', x: 1, y: 4.2 }, Cc = { n: 'C', x: 5.2, y: 0.6 }, D = { n: 'D', x: 9.2, y: 4.6 };
 const svg = this._h4_svgTri([A, B, Cc], [D], [[A, D], [Cc, D]]);
 return Q({
@@ -3067,7 +3068,7 @@ _v: { k: '4G1.deuxTri', a, b, e }
 });
 },
 () => {
-const [a, b, c] = this.randChoice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20], [7, 24, 25], [20, 21, 29]]);
+const [a, b, c] = this.randChoice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20], [7, 24, 25], [20, 21, 29], [15, 20, 25], [10, 24, 26], [18, 24, 30], [4, 3, 5], [12, 5, 13], [15, 8, 17], [12, 35, 37], [16, 30, 34]]);
 return Q({
 title: 'Défi : côté d\'un losange à partir de ses diagonales',
 statement: `Les diagonales d'un losange $ABCD$ mesurent $AC = ${2 * a}$ cm et $BD = ${2 * b}$ cm ; elles se coupent en $O$.\n**Calculer le périmètre du losange (en cm).**`,
@@ -3079,7 +3080,7 @@ _v: { k: '4G1.losange', a, b }
 });
 },
 () => {
-const [L, H] = this.randChoice([[80, 45], [100, 56], [70, 40], [120, 68], [60, 34], [90, 51]]);
+const [L, H] = this.randChoice([[80, 45], [100, 56], [70, 40], [120, 68], [60, 34], [90, 51], [48, 27], [53, 30], [66, 37], [110, 62], [140, 79], [36, 24]]);
 const s = L * L + H * H, v = Math.round(Math.sqrt(s));
 return Q({
 title: 'Défi : diagonale d\'un écran',

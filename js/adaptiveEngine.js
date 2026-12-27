@@ -1004,7 +1004,7 @@ window.MathsAdaptiveEngine = {
     angle: { hint: /\bangles?\b|degrés?|°|radians?|température/, symbols: { deg: '°c?|deg|degr[ée]s?(?:celsius)?', rad: 'rad|radians?' } },
     pourcent: { hint: /%|pourcent|pour cent|\btaux\b|réduction|remise|augment/, symbols: { pc: '%|pourcents?|pour-?cent' } },
     prix: { hint: /€|euro|\bprix\b|coût|coûte|tarif|pay|paie|dépens|facture|montant|somme|salaire|budget|argent/, symbols: { eur: '€|euros?' } },
-    vitesse: { hint: /vitesse|allure/, symbols: { kmh: 'km/h', ms: 'm/s' } },
+    vitesse: { hint: /vitesse|allure/, symbols: { kmh: 'km/h|kilom[èe]tres?parheure', ms: 'm/s|m[èe]tres?parseconde' } },
     longueur: { hint: /longueur|distance|périmètre|hauteur|largeur|côté|rayon|diamètre|segment|arête|circonférence/, symbols: { mm: 'mm|millim[èe]tres?', cm: 'cm|centim[èe]tres?', dm: 'dm|décim[èe]tres?', dam: 'dam', hm: 'hm', km: 'km|kilom[èe]tres?', m: 'm|m[èe]tres?' } }
   },
 
@@ -1035,6 +1035,7 @@ window.MathsAdaptiveEngine = {
   _statementUnits(statement) {
     const s = String(statement || '')
       .replace(/<[^>]*>/g, ' ')
+      .replace(/\ben\s+\$[A-Z]\$/g, ' ') // « rectangle en $S$ » : un point, pas des secondes
       .replace(/\\(?:text|mathrm|mbox)\s*\{([^{}]*)\}/g, '$1')
       .replace(/\^?\{?\\circ\}?/g, '°')
       .replace(/\\%/g, '%')
@@ -1051,9 +1052,11 @@ window.MathsAdaptiveEngine = {
         ? `[\\d}]\\s*(?:${u.variants})|(?:^|[^a-zà-ÿ])(?:${u.variants.replace(/^[a-z]\|/, '')})`
         : `(?:^|[^a-zà-ÿ])(?:${u.variants})`;
       if (new RegExp(`(?:${mention})${after}`).test(s)) families.add(u.family);
-      if (new RegExp(`(?:^|[\\s(])en\\s+(?:${u.variants})${after}`).test(s)) targets.push(u);
+      for (const m of s.matchAll(new RegExp(`(?:^|[\\s(])en\\s+(?:${u.variants}${u.symbol === 'pc' ? '|pourcentages?' : ''})${after}(?!\\s+(?:par|carr|cub))`, 'g'))) targets.push({ family: u.family, symbol: u.symbol, at: m.index });
     }
-    return { families, targets };
+    // Unités demandées par la question elle-même, et non celles des données (« le côté (en cm) »)
+    const ask = Math.max(-1, ...[...s.matchAll(/calcul|quel|combien|donne|détermine|exprime|converti|retrouve|estime/g)].map((m) => m.index));
+    return { families, targets, asked: ask < 0 ? [] : targets.filter((t) => t.at >= ask) };
   },
 
   /** L'unité saisie contredit-elle l'attendu ou l'énoncé (« 11° » pour une longueur, « 16 m² » si « en cm² ») ? */
@@ -1062,12 +1065,14 @@ window.MathsAdaptiveEngine = {
     if (!unit) return false;
     const expectedUnit = this._splitUnit(expectedClean);
     if (expectedUnit) return expectedUnit.family !== unit.family || expectedUnit.symbol !== unit.symbol;
-    const { families, targets } = this._statementUnits(exercise && exercise.statement);
+    const { families, targets, asked } = this._statementUnits(exercise && exercise.statement);
     // « 0,65 % » ne vaut pas 0,65 : le signe % n'est toléré que si l'énoncé parle de pourcentage
     if (unit.family === 'pourcent' && !families.has('pourcent')) return true;
     if (families.size && !families.has(unit.family)) return true;
-    const asked = targets.filter((t) => t.family === unit.family);
-    return asked.length > 0 && !asked.some((t) => t.symbol === unit.symbol);
+    // « 144 cm » pour une aire demandée « en m² »
+    if (asked.length) return !asked.some((t) => t.symbol === unit.symbol);
+    const same = targets.filter((t) => t.family === unit.family);
+    return same.length > 0 && !same.some((t) => t.symbol === unit.symbol);
   },
 
   /** Retire « x = », « NNT = », « 5 = x », « S = { … } », accolades et unités usuelles en fin de saisie */
@@ -1115,6 +1120,8 @@ window.MathsAdaptiveEngine = {
       '+∞': ['+∞', '∞', '+ ∞', '+inf', 'inf', '+infini', 'infini', 'plus infini', '+ infini'],
       '-∞': ['-∞', '- ∞', '-inf', '-infini', 'moins infini', '- infini']
     };
+    // « il n'y a aucune solution », « l'équation n'a pas de solution réelle »
+    if (/^(?:(?:il|elle|equation|inequation|systeme|on)\s)?(?:(?:n|ne)\s)?(?:y\s)?(?:(?:a|admet|possede|trouve)\s)?(?:aucune?|pas|0|zero)\ssolutions?(?:\sreelle)?(?:\sdan\s(?:r|ℝ))?$/.test(s)) return '∅';
     for (const [rep, list] of Object.entries(GROUPS)) if (list.includes(s)) return rep;
     return s;
   },
@@ -1172,6 +1179,12 @@ window.MathsAdaptiveEngine = {
    * « (9,5, 4,5) » = « 9,5 , 4,5 » = (9,5 ; 4,5), avec ou sans parenthèses.
    */
   _readUserTuple(str, n) {
+    // « y = 5 et x = 2 » : chaque valeur est nommée, elle prend la place de son nom
+    const named = String(str).trim().replace(/^\((.*)\)$/, '$1').split(/\s*;\s*|\s+(?:et|ou)\s+|\s*,\s*(?=[a-z]\s*=)/i).map((p) => /^([xyz])\s*=\s*([^=]+)$/i.exec(p.trim()));
+    if (named.length === n && named.every(Boolean)) {
+      const names = named.map((m) => m[1].toLowerCase());
+      if (new Set(names).size === n) return named.map((m) => m[2].trim()).map((v, i) => [names[i], v]).sort((a, b) => (a[0] < b[0] ? -1 : 1)).map((p) => p[1]);
+    }
     // « 2 et 3 », « x = 2 ou x = 3 » : le mot sépare comme une virgule entourée d'espaces
     const s = String(str).replace(/\s+(?:et|ou)\s+/gi, ' , ');
     if (!s.includes(';')) {
@@ -1516,7 +1529,7 @@ window.MathsAdaptiveEngine = {
       return { correct: true };
     }
     // Valeur différente : saisie correcte mais non arrondie, ou approchée au lieu d'exacte ?
-    if (E.plain && E.decimals !== null && (E.decimals > 0 || /arrondi|près|approch|décimale/i.test(statement))) {
+    if (E.plain && E.decimals !== null && ((!statement || !U.plain) && E.decimals > 0 || /arrondi|(?:^|[^a-zà-ÿ])près|approch|troncature|tronqu|chiffres? après la virgule|\b(?:au|aux) (?:dix|cent|mill)ièmes?/i.test(statement))) {
       const p = Math.pow(10, Math.max(E.decimals, this._askedDecimals(statement))); // « au dixième » et réponse 15 : 15,4 est faux, pas « à arrondir »
       if (this._closeEnough(Math.round(U.value * p) / p, E.value)) return { correct: false, advice: U.plain ? 'rounding' : 'approx' };
     }
@@ -1538,7 +1551,10 @@ window.MathsAdaptiveEngine = {
     if (cleanUser === cleanExpected) return { correct: true };
 
     // Mots et synonymes
-    if (this._isWordAnswer(expected)) return { correct: this._canonWords(userAnswer) === this._canonWords(expected) };
+    if (this._isWordAnswer(expected)) {
+      const [u, e] = [this._canonWords(userAnswer), this._canonWords(expected)];
+      return { correct: u === e || (e === '∅' && u === 'impossible') };
+    }
 
     // n-uplets (coordonnées, solutions ordonnées…)
     const expTuple = this._splitTuple(expected, false);
@@ -1625,8 +1641,22 @@ window.MathsAdaptiveEngine = {
     return /[a-z]/i.test(attendu) ? s : this._withoutCountedWord(s, exercise.statement);
   },
 
+  /** « 10 ohms » à la question « Quelle est la résistance (en ohms) ? » : l'unité demandée, absente de UNITS, est retirée ; une autre reste, et la réponse est refusée. */
+  _withoutAskedUnit(typed, statement) {
+    const m = /^(\s*-?\d(?:[\d\s.,/]*\d)?)\s*([^\d\s.,;=+(){}[\]*^√π-][^\d;=+(){}[\]]{0,30}?)\s*\.?\s*$/.exec(typed);
+    if (!m) return typed;
+    const flat = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[·⋅.×]/g, '').replace(/μ/g, 'µ').replace(/\s+/g, ' ').trim();
+    const unit = flat(m[2]), known = this._splitUnit(this._normalizeMath('1' + m[2]));
+    if (!unit || (known && known.body === '1')) return typed; // unité courante : jugée par _wrongUnit
+    const s = flat(String(statement || '').replace(/<[^>]*>/g, ' ').replace(/\\(?:text|mathrm|mbox)\s*\{([^{}]*)\}/g, '$1').replace(/\\Omega/g, 'Ω').replace(/\\cdot/g, '·').replace(/\\[,;:! ]|[~$*]/g, ' '));
+    const start = [...s.matchAll(/(?:^|[\s(])en /g)].map((e) => s.slice(e.index + e[0].length));
+    const short = { ohm: ['ohms', 'ω'], ohms: ['ohm', 'ω'], 'ω': ['ohms', 'ohm'] }[unit] || [];
+    return start.some((t) => [unit, unit + 's', ...short].some((u) => t.startsWith(u) && !/^[a-zµω0-9/^'’]/.test(t.slice(u.length)))) ? m[1] : typed;
+  },
+
   /** « 5 pages » à la question « Combien de pages complètes… ? » : le mot compté est retiré ; un autre mot reste, et la réponse est refusée. */
   _withoutCountedWord(typed, statement) {
+    typed = this._withoutAskedUnit(typed, statement);
     const m = /^(\s*-?\d[\d\s.,/]*?)\s*([a-zà-ÿœ][a-zà-ÿœ'’ -]{2,40}?)\s*\.?\s*$/i.exec(typed);
     if (!m) return typed;
     const word = ` ${this._canonWords(m[2])} `;
@@ -1668,7 +1698,7 @@ window.MathsAdaptiveEngine = {
     // Réponse attendue = un nombre, mais l'élève a saisi une expression en x (ex. toute la factorisation
     // alors qu'on demande la valeur de m) : conseil sans pénalité. « x = 4 », « P(X = 0) = 0,4 » : une valeur, juste ou fausse ; « x = 6/2 = 3 », « x = 3 et y = 5 » : conseil.
     const value = this._stripDecorations(this._normalizeMath(userAnswer)), members = value.split(/[=≈≃]/);
-    if (!advice && /x/i.test(String(userAnswer)) && (/x/i.test(value) || members.length > 1) && !expectedList.some((e) => /[a-z]/i.test(String(e)))) advice = 'onlyValue';
+    if (!advice && /x/i.test(String(userAnswer)) && (/x/i.test(value) || members.length > 1) && !expectedList.some((e) => /[a-z;]/i.test(String(e)))) advice = 'onlyValue';
     // « 3 × 4 = 12 » ou « 12 = 3 × 4 » pour 12 : le résultat est juste, mais seul le nombre est attendu
     if (!advice && members.length > 1 && !expectedList.some((e) => /[=≈≃a-z]/i.test(String(e)))
       && [members[members.length - 1], /^-?[\d.]+$/.test(members[0]) ? members[0] : ''].some((m) => m && expectedList.some((e) => this._matchExpected(m, String(e), exercise).correct))) advice = 'onlyValue';
@@ -1912,13 +1942,13 @@ window.MathsAdaptiveEngine = {
   _parseIntervals(str) {
     const s = String(str == null ? '' : str).replace(/\$/g, '').replace(/\\left|\\right/g, '').replace(/[−–—]/g, '-')
       .replace(/\\cup/g, '∪').replace(/\\infty|infinity|infini|inf/gi, '∞').replace(/([-+;\s\]\[])oo/gi, '$1∞').replace(/\\pi/g, 'π')
-      .replace(/^\s*(?:S\s*=|x\s*(?:∈|\\in)\s*)/i, '').trim();
+      .replace(/^\s*(?:S\s*=|x\s*(?:∈|\\in)\s*)/i, '').replace(/([[\]∅ℝR}])\s*[.,;]\s*$/, '$1').trim();
     if (!s) return null;
     if (/^(?:∅|\\emptyset|\\varnothing|\{\s*\}|aucune?(?:\s+solution)?|ensemble vide|vide)$/i.test(s)) return [];
     if (/^(?:ℝ|R|\\mathbb\{R\})$/.test(s)) return [{ l: ']', a: '-∞', b: '+∞', r: '[' }];
     const out = [];
     const itv = /\s*([[\]])\s*([^;[\]∪]+?)\s*;\s*([^;[\]∪]+?)\s*([[\]])\s*/y;
-    const sep = /(?:∪|U|u|union)\s*/y;
+    const sep = /(?:∪|union|ou|U|u)\s*/y;
     let pos = 0;
     while (pos < s.length) {
       itv.lastIndex = pos;
@@ -2849,7 +2879,8 @@ window.MathsAdaptiveEngine = {
           // Une donnée de l'énoncé (« x = 5 », « AB = 12 cm ») n'est pas une expression à recopier ; deux nombres différents non plus
           const number = (t) => { const m = /^(-?)(?:\\d?frac\{(\d+)\}\{(\d+)\}|(\d+(?:(?:\{,\}|[.,])\d+)?))$/.exec(t); return m ? (m[1] ? -1 : 1) * (m[2] ? m[2] / m[3] : parseFloat(m[4].replace('{,}', '.').replace(',', '.'))) : null; };
           const [given, first] = [number(normInitial), number(normFirst)];
-          const isDatum = /^-?\d+(?:(?:\{,\}|[.,])\d+)?(?:\\text\{[^{}]*\})?$/.test(normInitial) || (given !== null && first !== null && Math.abs(given - first) > 1e-9) || !this._canPrefix(initialRHS, firstTerm, doute, /\(/.test(varName) && !/^#/m.test(statement));
+          const before = cleanedSol.slice(0, cleanedSol.indexOf(fullMatch));
+          const isDatum = /(?:^|[\s(])(?:avec|en|pour|si|prenons|prendre|choisir)\s*$/i.test(before) || /^-?\d+(?:(?:\{,\}|[.,])\d+)?(?:\\text\{[^{}]*\})?$/.test(normInitial) || (given !== null && first !== null && Math.abs(given - first) > 1e-9) || !this._canPrefix(initialRHS, firstTerm, doute, /\(/.test(varName) && !/^#/m.test(statement));
           if (!isDatum && !normFirst.startsWith(normInitial) && !normInitial.startsWith(normFirst)) {
             cleanedSol = cleanedSol.replace(fullMatch, () => {
               const delim = prefix.startsWith('$$') ? '$$' : '$';

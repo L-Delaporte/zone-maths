@@ -71,7 +71,9 @@ const CASES = [
   ['[2;5]', exact(']2;5[', { answerType: 'intervalle' }), /crochets/], [']-∞;3[', exact(']3;+∞[', { answerType: 'intervalle' }), /côté/], ['[1;4]', exact('[2;5]', { answerType: 'intervalle' }), null],
   [']2;5[', exact(']-∞;2[U]5;+∞[', { answerType: 'intervalle' }), /côté/],
   ['AC', exact('ACD', { answerType: 'lettres' }), /manque/], ['ABCD', exact('ACD', { answerType: 'lettres' }), /de trop/], ['AB', exact('ACD', { answerType: 'lettres' }), /fausse, et il en manque/],
-  ['BADC', exact('BACD'), /Les 2 premières/], ['BDCA', exact('BACD'), /La première étape est la bonne/], ['ABCD', exact('BACD'), /pas la bonne/],
+  ...[['BADC', /Les 2 premières/], ['BDCA', /La première étape est la bonne/], ['ABCD', /pas la bonne/]].map(([u, m]) => [u, exact('BACD', { statement: 'Dans quel ordre faut-il placer ces 4 étapes ?' }), m]),
+  ['DACB', exact('BCAD', { statement: 'Ranger ces quatre suites de la plus lente à la plus rapide.' }), null],
+  ['33,42', exact('33,41', { statement: 'Prendre $3{,}14$ comme valeur approchée de $\\pi$. Calculer le périmètre.' }), null],
   ['équilatéral', exact('isocèle'), null], ['12 cm', exact('-12'), /signe/], ['x = 4', exact('-4'), /signe/]
 ];
 for (const [answer, q, want] of CASES) {

@@ -287,7 +287,7 @@ const ans = a > 0 ? convR : convL;
 const wrong = this.frac(b, 3 * a);
 return this.makeMcq(T, 2, 'Intervalle de convexité',
 'Étudier le signe de la dérivée seconde',
-`Soit $f(x) = ${f}$. Sur quel intervalle $f$ est-elle convexe ?`,
+`Soit $f(x) = ${f}$. Quel est le plus grand intervalle sur lequel $f$ est convexe ?`,
 ans,
 [a > 0 ? convL : convR, `$[${wrong} ; +\\infty[$`, `$]-\\infty ; ${wrong}]$`, '$\\mathbb{R}$'],
 '$f$ est convexe là où $f\'\' \\ge 0$.',

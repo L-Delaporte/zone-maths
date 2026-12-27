@@ -136,7 +136,7 @@ window.MathsFautes = {
     if (!user.trim() || !expected) return null;
 
     if (q.answerType === 'lettres') return this._lettersMistake(user, expected);
-    if (/^[A-F]{3,6}$/.test(expected)) return this._orderMistake(user, expected);
+    if (/^[A-F]{3,6}$/.test(expected)) return /dans quel ordre|remettre[^.?]{0,80}dans l'ordre/i.test(statement) && /étapes?|lignes?|blocs?/i.test(statement) ? this._orderMistake(user, expected) : null;
     if (q.answerType === 'intervalle') return this._intervalMistake(user, expected);
     if (['developpement', 'factorisation', 'canonique', 'equationDroite'].includes(q.answerType) || /^[^=]*\d*[xn](?:[^a-zA-Z]|$)/.test(expected)) {
       return this._polynomialMistake(user, expected, q.answerType);
@@ -159,7 +159,7 @@ window.MathsFautes = {
 
   /** « Sans arrondir », « ne pas les arrondir » et « on ne demande pas d'arrondi » disent le contraire. */
   _isRounded(statement) {
-    return this.ROUNDED.test(String(statement).replace(/(?:sans|ne pas|non|pas d['’]) ?(?:l['’]|les? )?arrondi[a-zé]*/gi, ''));
+    return this.ROUNDED.test(String(statement).replace(/(?:comme |pour )?(?:une )?valeur approchée (?:de|du nombre) (?:\$?\\pi|π)/gi, '').replace(/\$?\\pi\s*\\approx\s*3\{,\}14\$?/g, '').replace(/(?:sans|ne pas|non|pas d['’]) ?(?:l['’]|les? )?arrondi[a-zé]*/gi, ''));
   },
 
   _numberMistake(user, expected, statement, solution) {

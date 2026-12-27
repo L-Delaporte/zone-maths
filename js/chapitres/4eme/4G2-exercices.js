@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js, js/complementsCollege.js, js/familles/4N2.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js, js/complementsCollege.js, js/familles/4N2.js, js/familles/4N1.js, js/familles/4N4.js, js/familles/4G1.js, js/familles/4D1.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 buildSvgPill(x, y, text, isUnknown = false) {
 if (text === null || text === undefined || text === '') return '';
@@ -1001,4 +1001,4 @@ indice: 'Trace le cercle : quel segment est un diamètre ?', indice2: 'Un rayon 
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["4G2"] = "87a0be";
+(window.MathsChapitres = window.MathsChapitres || {})["4G2"] = "102edf";

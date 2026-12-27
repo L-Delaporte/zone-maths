@@ -477,7 +477,7 @@ window.MATHS_COURSES_2NDE = {
         "steps": [
           "**Valeur interdite** : $5 - x = 0 \\iff x = 5$ (double barre sous 5).",
           "**Zéros du numérateur** : $2x - 6 = 0 \\iff x = 3$.",
-          "**Signe des facteurs** : $2x - 6$ s'annule en 3 et a pour signe $+$ à droite (car $a=2 > 0$). $5 - x$ s'annule en 5 et a pour signe $-$ à droite (car $a=-1 < 0$).",
+          "**Signe des facteurs** : $2x - 6$ s'annule en 3 et a pour signe $+$ à droite (car $a=2 > 0$). $5 - x$ s'annule en 5 et a pour signe $-$ à droite (car $a=-1 < 0$).\n\n| $x$ | $-\\infty$ | | $3$ | | $5$ | | $+\\infty$ |\n|---|---|---|---|---|---|---|---|\n| $2x - 6$ |  | $-$ | $0$ | $+$ |  | $+$ |  |\n| $5 - x$ |  | $+$ |  | $+$ | $0$ | $-$ |  |\n| quotient |  | $-$ | $0$ | $+$ | $\\Vert$ | $-$ |  |",
           "**Conclusion** : Le quotient est positif sur l'intervalle $[3 ; 5[$ (le 3 est inclus car inégalité large, le 5 est strictement exclu car valeur interdite)."
         ]
       },
@@ -507,7 +507,7 @@ window.MATHS_COURSES_2NDE = {
         "steps": [
           "**Étape 1 (Valeur interdite)** : $x - 2 = 0 \\iff x = 2$, donc $x \\neq 2$.",
           "**Étape 2 (Comparer à 0)** : $\\frac{x + 1}{x - 2} - 2 \\le 0 \\iff \\frac{x + 1 - 2(x - 2)}{x - 2} \\le 0 \\iff \\frac{-x + 5}{x - 2} \\le 0$.",
-          "**Étape 3 (Tableau de signes)** : $-x + 5$ s'annule en $5$ (positif avant, négatif après) ; $x - 2$ s'annule en $2$ (négatif avant, positif après). Le quotient est négatif sur $]-\\infty ; 2[$, positif sur $]2 ; 5[$, négatif sur $]5 ; +\\infty[$ et nul en $5$.",
+          "**Étape 3 (Tableau de signes)** : $-x + 5$ s'annule en $5$ (positif avant, négatif après) ; $x - 2$ s'annule en $2$ (négatif avant, positif après). Le quotient est négatif sur $]-\\infty ; 2[$, positif sur $]2 ; 5[$, négatif sur $]5 ; +\\infty[$ et nul en $5$.\n\n| $x$ | $-\\infty$ | | $2$ | | $5$ | | $+\\infty$ |\n|---|---|---|---|---|---|---|---|\n| $-x + 5$ |  | $+$ |  | $+$ | $0$ | $-$ |  |\n| $x - 2$ |  | $-$ | $0$ | $+$ |  | $+$ |  |\n| quotient |  | $-$ | $\\Vert$ | $+$ | $0$ | $-$ |  |",
           "**Conclusion** : $S = ]-\\infty ; 2[ \\cup [5 ; +\\infty[$ ($5$ inclus car l'inégalité est large, $2$ exclu car valeur interdite)."
         ]
       },
@@ -757,7 +757,7 @@ window.MATHS_COURSES_2NDE = {
       },
       {
         "title": "Méthode : Exploiter un tableau de variations",
-        "example": "$f$ est définie sur $[-4 ; 6]$ : elle croît de $f(-4) = 2$ à $f(-1) = 7$, décroît jusqu'à $f(3) = -2$, puis croît jusqu'à $f(6) = 4$ (sa courbe est tracée d'un seul tenant). Déterminer ses extremums et le nombre de solutions de $f(x) = 0$.",
+        "example": "Voici le tableau de variations d'une fonction $f$ définie sur $[-4 ; 6]$, dont la courbe est tracée d'un seul tenant. Déterminer ses extremums et le nombre de solutions de $f(x) = 0$.\n\n| $x$ | $-4$ | | $-1$ | | $3$ | | $6$ |\n|---|---|---|---|---|---|---|---|\n| $f(x)$ | $2$ | ↗ | $7$ | ↘ | $-2$ | ↗ | $4$ |",
         "steps": [
           "**Étape 1 (Maximum)** : les valeurs « hautes » sont $f(-1) = 7$ et $f(6) = 4$. Le maximum de $f$ sur $[-4 ; 6]$ est $7$, atteint en $x = -1$.",
           "**Étape 2 (Minimum)** : les valeurs « basses » sont $f(-4) = 2$ et $f(3) = -2$. Le minimum est $-2$, atteint en $x = 3$.",

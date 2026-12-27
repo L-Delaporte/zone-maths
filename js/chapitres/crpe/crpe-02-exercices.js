@@ -987,7 +987,7 @@ const q = {
 title: "Nature d'un nombre",
 statement: `Quelle est la nature la plus précise du nombre $${tex}$ ?`,
 hint1: "Commence par simplifier l'écriture du nombre (calcule la racine carrée si c'est possible, effectue la division) avant de choisir.",
-hint2: "Rappel : entiers naturels $\\subset$ entiers relatifs $\\subset$ décimaux $\\subset$ rationnels. Un décimal a une écriture décimale qui s'arrête ; un rationnel est un quotient de deux entiers ; $\\sqrt{2}$ et $\\pi$ ne sont pas rationnels.",
+hint2: "Rappel : tout entier est aussi un nombre décimal, et tout nombre décimal est aussi un nombre rationnel. L'écriture à virgule d'un décimal s'arrête ; un rationnel est un quotient de deux entiers ; $\\sqrt{2}$ et $\\pi$ ne sont pas rationnels.",
 solution: `${why}\n**Conclusion** : $${tex}$ est ${C[kind]}.`,
 _v: Object.assign({ k: '3N1.nature' }, v)
 };
@@ -1124,7 +1124,7 @@ _h3a_N1_prob3(t) {
 const ctx = this.randChoice([
 { w: 'un jardin', A: 'au potager', B: 'aux fleurs', C: 'à la pelouse', u: 'de la surface du jardin' },
 { w: 'son budget mensuel', A: 'au logement', B: 'à l\'alimentation', C: 'aux loisirs et à l\'épargne', u: 'du budget' },
-{ w: 'un héritage', A: 'à l\'aîné', B: 'au cadet', C: 'à une association', u: 'de l\'héritage' }
+{ w: 'un héritage', A: 'à l\'aîné', B: 'au cadet', C: 'au benjamin', u: 'de l\'héritage' }
 ]);
 let n1, d1, n2, d2;
 do { d1 = this.randChoice([3, 4, 5, 6, 8]); n1 = this.randInt(1, d1 - 1); d2 = this.randChoice([3, 4, 5, 7]); n2 = this.randInt(1, d2 - 1); }
@@ -1139,7 +1139,7 @@ title: 'Problème : fraction d\'une fraction',
 statement: `On partage ${ctx.w}. On attribue $\\dfrac{${n1}}{${d1}}$ ${ctx.u} ${ctx.A}, puis $\\dfrac{${n2}}{${d2}}$ **du reste** ${ctx.B}. Le reste va ${ctx.C}.\n**Quelle fraction ${ctx.u} est attribuée ${ask === 'B' ? ctx.B : ctx.C} ?** (fraction irréductible)`,
 answer: this.fracAnswer(ansN, ansD),
 placeholder: 'Ex : 3/10',
-hint1: `Calcule d'abord la fraction restante après la première attribution (le tout vaut 1), puis prends ${ask === 'B' ? `les $\\dfrac{${n2}}{${d2}}$` : 'la part non attribuée'} de ce reste.`,
+hint1: `Calcule d'abord la fraction restante après la première attribution (le tout vaut 1), puis prends ${ask === 'B' ? `${n2 > 1 ? 'les ' : ''}$\\dfrac{${n2}}{${d2}}$` : 'la part non attribuée'} de ce reste.`,
 hint2: "Rappel : prendre une fraction d'une quantité, c'est multiplier : « $\\dfrac{a}{b}$ de $\\dfrac{c}{d}$ » $= \\dfrac{a}{b} \\times \\dfrac{c}{d}$.",
 solution: `**Étape 1 — Reste après la première part** : $1 - \\dfrac{${n1}}{${d1}} = \\dfrac{${rN}}{${rD}}$.\n` +
 (ask === 'B'
@@ -1547,7 +1547,7 @@ correctIndex: 0,
 explanations,
 hint1: `Multiplie d'abord $\\frac{${c}}{${d}} \\times \\frac{${e}}{${f}} = \\frac{${c * e}}{${d * f}}$.`,
 hint2: `1. Produit : $\\frac{${c}}{${d}} \\times \\frac{${e}}{${f}} = \\frac{${c * e}}{${d * f}}$.\n2. Somme : mets $\\frac{${a}}{${b}}$ et $\\frac{${c * e}}{${d * f}}$ au même dénominateur (${den}).`,
-solution: `1. **Multiplication prioritaire** :\n$$\\frac{${c}}{${d}} \\times \\frac{${e}}{${f}} = \\frac{${c * e}}{${d * f}}$$\n2. **Addition avec dénominateur commun** :\n$$H = \\frac{${a} \\times ${d * f}}{${b} \\times ${d * f}} + \\frac{${c * e} \\times ${b}}{${d * f} \\times ${b}} = \\frac{${num}}{${den}}${this.gcd(num, den) > 1 ? ` = ${this.formatFraction(num, den)}` : ''}$$`
+solution: `1. **Multiplication prioritaire** :\n$$\\frac{${c}}{${d}} \\times \\frac{${e}}{${f}} = \\frac{${c * e}}{${d * f}}$$\n2. **Addition avec dénominateur commun** :\n$$H = \\frac{${a}}{${b}} + \\frac{${c * e}}{${d * f}} = ${((g) => `\\frac{${a * d * f / g}}{${den / g}} + \\frac{${c * e * b / g}}{${den / g}} = \\frac{${num / g}}{${den / g}}`)(this.gcd(b, d * f))}${this.gcd(num, den) > this.gcd(b, d * f) ? ` = ${this.formatFraction(num, den)}` : ''}$$`
 };
 } else {
 let a, b, c, sumNum, sumDen, e, f, num, den;

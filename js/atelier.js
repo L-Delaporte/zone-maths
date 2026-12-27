@@ -353,7 +353,7 @@
     const s = polygone([S, A, B], { fond: C.bleu, f: 0.12 }) + polygone([S, B, E], { fond: C.bleu, f: 0.22 }) + t(A, D, cache) + t(D, E, cache) + t(S, D, cache) + (n.h ? t(S, O, { d: '5 4', w: 1.6, c: C.vert }) + T(O[0] - 6, 66, n.h, { a: 'end', c: C.vert, h: 1 }) : '') + (n.a ? T(65, 148, n.a) : '') + (n.b ? T(160, 124, n.b, { a: 'start' }) : '') + T(S[0], -7, 'S', { g: 700 });
     return fig(n.dit || `Pyramide de sommet S à base rectangulaire${n.a ? `, côté de la base ${n.a}` : ''}${n.b ? `, autre côté ${n.b}` : ''}${n.h ? `, hauteur ${n.h}` : ''}.`, s);
   };
-  const boule = (n) => fig(n.dit || `Boule${n.r ? ` de rayon ${n.r}` : ''}.`, cercle(0, 0, 62, { fond: C.bleu, f: 0.12 }) + ellipse(0, 0, 62, 17, { d: '5 4', w: 1.4, c: C.gris }) + point([0, 0]) + T(-9, 5, 'O', { g: 700 }) + (n.r ? L(0, 0, 62, 0, { c: C.rouge }) + T(32, -7, n.r, { c: C.rouge, h: 1 }) : ''));
+  const boule = (n) => fig(n.dit || `Boule${n.r ? ` de rayon ${n.r}` : ''}.`, cercle(0, 0, 62, { fond: C.bleu, f: 0.12 }) + ellipse(0, 0, 62, 17, { d: '5 4', w: 1.4, c: C.gris }) + point([0, 0]) + T(-13, 5, 'O', { g: 700 }) + (n.r ? L(0, 0, 62, 0, { c: C.rouge }) + T(32, -7, n.r, { c: C.rouge, h: 1 }) : ''));
 
   Object.assign(G, {
     atelier: { rnd, pick, melange, tire, cherche, prenom, prenoms, nb, txt, fr, frac, par, plus, poly, liste, pl, rep, repPoly, IRR, exo, qcm, ordre, multi, tableau, programme },

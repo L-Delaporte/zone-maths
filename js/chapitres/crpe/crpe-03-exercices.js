@@ -98,7 +98,7 @@ hint1: `Pour un quotient, le signe se détermine comme pour un produit : ${bothN
 solution: `$$Q = \\frac{${num}}{${den}} = ${ans}$$`
 };
 } else if (subType === 'square_rel') {
-const a = this.randInt(2, 9);
+const a = this.randInt(3, 12);
 const hasParentheses = Math.random() > 0.5;
 const ans = hasParentheses ? a * a : -(a * a);
 const expr = hasParentheses ? `(-${a})^2` : `-${a}^2`;
@@ -145,7 +145,7 @@ statement: `Calculer le produit suivant :\n$$P = (${a}) \\times (${b}) \\times (
 type: "exact",
 answer: String(ans),
 hint1: `Compte le nombre de facteurs négatifs ($${negCount}$). Comme ce nombre est ${negCount % 2 === 1 ? 'impair, le résultat est négatif' : 'pair, le résultat est positif'}.`,
-solution: `1. Signe : il y a $${negCount}$ facteur${negCount > 1 ? 's' : ''} négatif${negCount > 1 ? 's' : ''} (${negCount % 2 === 1 ? 'impair $\\implies -$' : 'pair $\\implies +$'}).\n2. Valeur absolue : $${Math.abs(a)} \\times ${Math.abs(b)} \\times ${Math.abs(c)} = ${Math.abs(ans)}$.\n$$P = ${ans}$$`
+solution: `1. Signe : il y a $${negCount}$ facteur${negCount > 1 ? 's' : ''} négatif${negCount > 1 ? 's' : ''} : ce nombre est ${negCount % 2 === 1 ? 'impair, donc le produit est négatif' : 'pair, donc le produit est positif'}.\n2. Distances à zéro : $${Math.abs(a)} \\times ${Math.abs(b)} \\times ${Math.abs(c)} = ${Math.abs(ans)}$.\n$$P = ${ans}$$`
 };
 } else if (subType === 'prod_four') {
 let a, b, c, d;
@@ -165,25 +165,25 @@ statement: `Calculer le produit suivant :\n$$P = (${a}) \\times (${b}) \\times (
 type: "exact",
 answer: String(ans),
 hint1: `Il y a $${negCount}$ facteur${negCount > 1 ? 's' : ''} négatif${negCount > 1 ? 's' : ''}. Un nombre ${negCount % 2 === 0 ? 'pair de facteurs négatifs donne un signe +' : 'impair donne un signe -'}.`,
-solution: `Il y a $${negCount}$ facteur${negCount > 1 ? 's' : ''} négatif${negCount > 1 ? 's' : ''} (${negCount % 2 === 0 ? 'pair $\\implies +$' : 'impair $\\implies -$'}).\n$$P = ${ans}$$`
+solution: `Il y a $${negCount}$ facteur${negCount > 1 ? 's' : ''} négatif${negCount > 1 ? 's' : ''} : ce nombre est ${negCount % 2 === 0 ? 'pair, donc le produit est positif' : 'impair, donc le produit est négatif'}.\nOn multiplie les distances à zéro :\n$$${Math.abs(a)} \\times ${Math.abs(b)} \\times ${Math.abs(c)} \\times ${Math.abs(d)} = ${Math.abs(ans)}$$\nDonc $P = ${ans}$.`
 };
 } else if (subType === 'prod_zero') {
 const a = this.randInt(-9, -2);
 const b = this.randInt(3, 8);
 const c = this.randInt(-7, -3);
+const e = this.randInt(-9, 9);
 return {
 chapterId: '4N1',
 tier: 2,
 title: "Produit comportant un facteur nul",
-statement: `Calculer la valeur du produit :\n$$P = (${a}) \\times (${b}) \\times 0 \\times (${c})$$`,
+statement: `Calculer l'expression suivante :\n$$A = (${a}) \\times (${b}) \\times 0 \\times (${c})${e ? (e < 0 ? ` - ${-e}` : ` + ${e}`) : ''}$$`,
 type: "exact",
-answer: "0",
-placeholder: "Ex: 0",
-hint1: "Tout produit comportant le facteur 0 est immédiatement égal à 0.",
-solution: `Le produit comporte le facteur 0, donc :\n$$P = 0$$`
+answer: String(e),
+hint1: "Regarde tous les facteurs du produit avant de commencer à calculer.",
+solution: `Le produit comporte le facteur $0$ : il est égal à $0$.\n$$A = ${e ? (e < 0 ? `0 - ${-e} = ${e}` : `0 + ${e} = ${e}`) : '0'}$$`
 };
 } else {
-const nbNeg = this.randChoice([3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25]);
+const nbNeg = this.randInt(3, 26);
 const nbPos = this.randInt(4, 18);
 const isPair = nbNeg % 2 === 0;
 const ans = isPair ? "positif" : "négatif";
@@ -199,7 +199,7 @@ options: opts,
 answer: ans,
 correctIndex: opts.indexOf(ans),
 hint1: `Seul le nombre de facteurs négatifs compte ($${nbNeg}$). $${nbNeg}$ est-il pair ou impair ?`,
-solution: `Il y a $${nbNeg}$ facteurs négatifs. Comme $${nbNeg}$ est un nombre **impair**, le résultat est **négatif**.`
+solution: `Il y a $${nbNeg}$ facteurs négatifs. Comme $${nbNeg}$ est un nombre **${isPair ? 'pair' : 'impair'}**, le résultat est **${ans}**.`
 };
 }
 } else if (t === 3) {
@@ -371,7 +371,7 @@ _v: { k: '4N1.quotProd', a, b, c }
 },
 () => {
 const cube = Math.random() < 0.6;
-const a = cube ? this.randInt(2, 5) : 1;
+const a = cube ? this.randChoice([2, 3, 4, 5, 6, 10]) : 1;
 const n = cube ? 3 : this.randInt(5, 20);
 const v = Math.pow(-a, n);
 const expr = cube ? `(-${a})^3` : `(-1)^{${n}}`;
@@ -396,7 +396,7 @@ a = this.randInt(-12, 12, [0]);
 b = this.randInt(2, 9) * this.randChoice([1, -1]);
 c = this.randInt(2, 9) * this.randChoice([1, -1]);
 d = this.randInt(2, 6) * this.randChoice([1, -1]);
-} while ((b * c) % d !== 0 || (a > 0 && b > 0 && c > 0 && d > 0));
+} while (c === d || (b * c) % d !== 0 || (a > 0 && b > 0 && c > 0 && d > 0));
 const p = b * c, qd = p / d, v = a - qd;
 return Q({
 title: 'Enchaînement : soustraction, produit et quotient',
@@ -409,9 +409,9 @@ _v: { k: '4N1.chaine', a, b, c, d }
 });
 },
 () => {
-const T0 = this.randInt(-4, 9);
-const b = this.randInt(2, 4);
-const n = this.randInt(3, 8);
+const T0 = this.randInt(-2, 9, [0]);
+const b = this.randInt(1, 3);
+const n = this.randInt(3, 6);
 const v = T0 + n * -b;
 const city = this.randChoice(['Briançon', 'Chamonix', 'Strasbourg', 'Besançon', 'Clermont-Ferrand']);
 return Q({
@@ -464,7 +464,7 @@ _v: { k: '4N1.crochets', a, b, c, d, e }
 () => {
 let vals, s;
 do {
-vals = Array.from({ length: 5 }, () => this.randInt(-12, 6));
+vals = Array.from({ length: 5 }, () => this.randInt(-9, 4));
 s = vals.reduce((x, y) => x + y, 0);
 } while (s % 5 !== 0 || s >= 0);
 const m = s / 5;
@@ -1391,7 +1391,7 @@ _v: { k: '4N4.dixieme', N }
 });
 },
 () => {
-const [p, q, r] = this.randChoice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [12, 16, 20], [7, 24, 25]]);
+const [p, q, r] = this.randChoice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [12, 16, 20], [7, 24, 25], [10, 24, 26], [15, 20, 25], [20, 21, 29], [12, 35, 37], [18, 24, 30]]);
 return Q({
 title: 'Défi : carré dont l\'aire est une somme d\'aires',
 statement: `Deux carrés ont pour aires $${p * p}$ cm² et $${q * q}$ cm². On construit un troisième carré dont l'aire est égale à la **somme** des aires des deux premiers.\n**Quelle est la longueur (en cm) du côté de ce troisième carré ?**`,

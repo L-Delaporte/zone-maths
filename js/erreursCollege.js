@@ -634,6 +634,16 @@
     erreur_4N1() {
       const a = rnd(2, 6), b = rnd(2, 6), c = rnd(2, 5);
       const v1 = Math.random() < 0.5;
+      if (Math.random() < 0.5) {
+        return {
+          type: 'calcul', sujet: 'signe d\'un produit', intro: calculDe(), fausse: v1 ? 2 : 3,
+          lignes: [`$(-${a}) \\times ${b} \\times (-${c})$`, `$= ${v1 ? '' : '-'}${a * b} \\times (-${c})$`, `$= -${a * b * c}$`],
+          pourquoi: v1 ? 'Le produit d\'un nombre négatif par un nombre positif est **négatif**.' : 'Le produit de deux nombres négatifs est **positif**.',
+          correction: `$-${a * b} \\times (-${c}) = ${a * b * c}$. Deux facteurs négatifs : le produit est positif.`,
+          demande: NOMBRE, reponse: a * b * c,
+          indice: 'Compte les facteurs négatifs.', indice2: 'Traite le signe d\'abord, puis les distances à zéro, étape par étape.'
+        };
+      }
       return {
         type: 'calcul', sujet: 'signe d\'un produit', intro: calculDe(), fausse: v1 ? 2 : 3,
         lignes: v1 ? [`$(-${a}) \\times (-${b}) \\times (-${c})$`, `$= -${a * b} \\times (-${c})$`, `$= ${a * b * c}$`]
@@ -671,6 +681,27 @@
 
     erreur_4N4() {
       const [a, b, c] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15]]);
+      const k = rnd(2, 4), sorte = rnd(1, 4);
+      if (sorte === 1) {
+        return {
+          type: 'calcul', sujet: 'racine carrée d\'une somme', intro: calculDe(), fausse: 3,
+          lignes: [`$\\sqrt{${a * a} + ${b * b}}$`, `$= \\sqrt{${c * c}}$`, `$= ${dec(c * c / 2)}$`],
+          pourquoi: 'Prendre la racine carrée, ce n\'est pas diviser par $2$ : c\'est chercher le nombre positif dont le carré est écrit sous le radical.',
+          correction: `$\\sqrt{${c * c}} = ${c}$, car $${c}^2 = ${c * c}$.`,
+          demande: NOMBRE, reponse: c,
+          indice: 'Calcule la valeur de chaque ligne, puis compare-la à celle de la ligne précédente.', indice2: 'Quel nombre positif, multiplié par lui-même, donne le nombre écrit sous le radical ?'
+        };
+      }
+      if (sorte === 2) {
+        return {
+          type: 'calcul', sujet: 'somme de racines carrées', intro: calculDe(), fausse: 3,
+          lignes: [`$\\sqrt{${a * a}} + ${k} \\times \\sqrt{${b * b}}$`, `$= ${a} + ${k} \\times ${b}$`, `$= ${a + k} \\times ${b}$`, `$= ${(a + k) * b}$`],
+          pourquoi: 'La multiplication est prioritaire : on la calcule avant l\'addition.',
+          correction: `$${a} + ${k} \\times ${b} = ${a} + ${k * b} = ${a + k * b}$.`,
+          demande: NOMBRE, reponse: a + k * b,
+          indice: 'Calcule la valeur de chaque ligne, puis compare-la à celle de la ligne précédente.', indice2: 'Dans quel ordre calcule-t-on une addition et une multiplication ?'
+        };
+      }
       if (Math.random() < 0.5) {
         return {
           type: 'calcul', sujet: 'racine carrée d\'une somme', intro: calculDe(), fausse: 2,
@@ -717,6 +748,16 @@
     erreur_4G1() {
       const [a, b, c] = pick([[6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20], [7, 24, 25]]);
       const v = { BC: c, AB: a, AC: b };
+      if (Math.random() < 0.34) {
+        return {
+          type: 'relations', sujet: 'théorème de Pythagore', intro: `Le triangle $ABC$ est rectangle en $A$, avec $BC = ${c}$ cm et $AB = ${a}$ cm. ${nom()} calcule $AC$.`, fausse: 1, v,
+          lignes: ['$AC^2 = AB^2 + BC^2$', `$AC^2 = ${a * a} + ${c * c} = ${a * a + c * c}$`, `$AC \\approx ${dec(Math.round(Math.sqrt(c * c + a * a) * 10) / 10)}$`],
+          pourquoi: 'L\'angle droit est en $A$, donc l\'hypoténuse est $[BC]$ : c\'est $BC^2$ qui est égal à la somme des deux autres carrés.',
+          correction: `$BC^2 = AB^2 + AC^2$, donc $AC^2 = ${c * c} - ${a * a} = ${b * b}$ et $AC = ${b}$ cm.`,
+          demande: 'Combien mesure $AC$, en centimètres ?', reponse: b, cible: 'AC',
+          indice: 'Quel côté est en face de l\'angle droit ?', indice2: 'Compare le résultat final avec l\'hypoténuse.'
+        };
+      }
       if (Math.random() < 0.5) {
         return {
           type: 'relations', sujet: 'théorème de Pythagore', intro: `Le triangle $ABC$ est rectangle en $A$, avec $BC = ${c}$ cm et $AB = ${a}$ cm. ${nom()} calcule $AC$.`, fausse: 2, v,
@@ -784,28 +825,36 @@
     },
 
     erreur_4D1() {
+      const cas = rnd(1, 3); // rang de la première ligne fausse
       if (Math.random() < 0.5) {
-        const n1 = rnd(2, 6), n2 = rnd(1, 4, [n1]), a = rnd(4, 9), b = a + (n1 + n2) * rnd(1, 2);
-        const S = n1 * a + n2 * b, N = n1 + n2;
+        let n1, n2, a, b; do { n1 = rnd(2, 6); n2 = rnd(1, 4, [n1]); a = rnd(4, 9); b = a + (n1 + n2) * rnd(1, 2); } while (b > 20); // une note ne dépasse pas 20
+        const S = n1 * a + n2 * b, N = n1 + n2, T = a + b, q = Math.round(T / N * 10) / 10;
+        const total = `$${n1} \\times ${a} + ${n2} \\times ${b} = ${S}$`, moitie = { t: `La moyenne est $${S} \\div 2 = ${dec(S / 2)}$.`, c: `${S / 2} = ${S / N}` };
+        const effectif = { t: `Il y a $${n1} + ${n2} = ${N}$ élèves.`, c: `${n1}+${n2} = ${N}` };
         return {
-          type: 'relations', sujet: 'moyenne pondérée', intro: `$${n1}$ élèves ont eu $${a}$ et $${n2}$ ${n2 > 1 ? 'élèves ont' : 'élève a'} eu $${b}$. ${nom()} calcule la moyenne.`, fausse: 2,
-          lignes: [`$${n1} \\times ${a} + ${n2} \\times ${b} = ${S}$`, { t: 'Il y a deux notes différentes, donc on divise par $2$.', c: `2 = ${N}` }, { t: `La moyenne est $${S} \\div 2 = ${dec(S / 2)}$.`, c: `${S / 2} = ${S / N}` }],
-          pourquoi: `On divise par l'effectif **total** : il y a $${n1} + ${n2} = ${N}$ élèves.`,
+          type: 'relations', sujet: 'moyenne pondérée', intro: `$${n1}$ élèves ont eu $${a}$ et $${n2}$ ${n2 > 1 ? 'élèves ont' : 'élève a'} eu $${b}$. ${nom()} calcule la moyenne.`, fausse: cas,
+          lignes: cas === 1 ? [{ t: `Total des points : $${a} + ${b} = ${T}$.`, c: `${T} = ${S}` }, effectif, { t: `La moyenne est $${T} \\div ${N} ${q * N === T ? '=' : '\\approx'} ${dec(q)}$.`, c: `${T}/${N} = ${S / N}` }]
+            : cas === 2 ? [{ t: `Total des points : ${total}.`, c: `${n1}*${a}+${n2}*${b} = ${S}` }, { t: 'Il y a deux notes différentes, donc on divise par $2$.', c: `2 = ${N}` }, moitie]
+              : [effectif, { t: `Total des points : ${total}.`, c: `${n1}*${a}+${n2}*${b} = ${S}` }, moitie],
+          pourquoi: cas === 1 ? `Chaque note compte autant de fois qu'il y a d'élèves qui l'ont obtenue : le total des points est ${total}.` : `On divise par l'effectif **total** : il y a $${n1} + ${n2} = ${N}$ élèves.`,
           correction: `La moyenne est $${S} \\div ${N} = ${dec(S / N)}$.`,
           demande: 'Quelle est la moyenne ?', reponse: txt(S / N), cible: `${S}/${N}`,
-          indice: 'Le résultat final est-il compris entre les deux notes ?', indice2: 'Combien d\'élèves ont composé ?'
+          indice: 'Combien de points les élèves ont-ils en tout ? Combien d\'élèves y a-t-il ?', indice2: cas === 1 ? `Combien d'élèves ont eu $${a}$ ? Chacun apporte ses points.` : 'Entre combien d\'élèves partage-t-on le total des points ?'
         };
       }
-      const s = G.shuffle([rnd(3, 6), rnd(7, 9), rnd(10, 12), rnd(13, 15), rnd(16, 19)]);
-      const tri = [...s].sort((x, y) => x - y);
-      if (s[2] === tri[2]) [s[2], s[0]] = [s[0], s[2]];
+      let s, tri;
+      do { s = G.shuffle(Array.from({ length: 17 }, (_, i) => i + 3)).slice(0, 5); tri = [...s].sort((x, y) => x - y); } while (s[2] === tri[2] || Math.abs(s.reduce((x, y) => x + y, 0) / 5 - tri[2]) < 0.1);
+      const m = tri[2], mal = [tri[0], tri[1], tri[3], tri[2], tri[4]], range = { t: `Dans l'ordre croissant : $${tri.join('$ ; $')}$.`, c: tri.join(' < ') }, L3 = (x, r) => ({ t: `${r} est $${x}$, donc la médiane est $${x}$.`, c: `m = ${x}` });
+      const milieu = { t: 'Il y a $5$ valeurs : la médiane est la 3e valeur de la série rangée.', c: '5 = 2*2+1' };
       return {
-        type: 'relations', sujet: 'médiane', intro: `Voici cinq valeurs : $${s.join('$ ; $')}$. ${nom()} cherche la médiane.`, fausse: 2, v: { m: tri[2] },
-        lignes: [{ t: 'Il y a $5$ valeurs, la médiane est la troisième de la série ordonnée.', c: '5 = 2*2+1' }, { t: `La valeur du milieu est $${s[2]}$, donc la médiane est $${s[2]}$.`, c: `m = ${s[2]}` }],
-        pourquoi: 'La série doit d\'abord être rangée dans l\'ordre croissant.',
-        correction: `Dans l'ordre : $${tri.join('$ ; $')}$. La médiane est $${tri[2]}$.`,
-        demande: 'Quelle est la médiane ?', reponse: tri[2], cible: 'm',
-        indice: 'Combien de valeurs sont plus petites que la réponse proposée ? Et plus grandes ?', indice2: 'Range les valeurs avant de chercher celle du milieu.'
+        type: 'relations', sujet: 'médiane', intro: `Voici cinq valeurs : $${s.join('$ ; $')}$. ${nom()} cherche la médiane.`, fausse: cas, v: { m },
+        lignes: cas === 1 ? [{ t: `Dans l'ordre croissant : $${mal.join('$ ; $')}$.`, c: mal.join(' < ') }, milieu, L3(mal[2], 'La 3e valeur')]
+          : cas === 2 ? [range, { t: 'Il y a $5$ valeurs et $5 \\div 2 = 2{,}5$ : la médiane est la 2e valeur.', c: '2 = (5+1)/2' }, L3(tri[1], 'La 2e valeur')]
+            : [{ t: 'Il y a $5$ valeurs, un nombre impair.', c: '5 = 2*2+1' }, { t: 'La médiane est la 3e valeur de la série rangée.', c: '3 = (5+1)/2' }, L3(s[2], 'La 3e valeur')],
+        pourquoi: ['Deux valeurs ne sont pas à leur place : la série n\'est pas rangée dans l\'ordre croissant.', 'La valeur du milieu laisse autant de valeurs de chaque côté : c\'est la 3e, avec $2$ valeurs avant et $2$ après.', 'C\'est la 3e valeur de la liste donnée. La série devait d\'abord être rangée dans l\'ordre croissant.'][cas - 1],
+        correction: `Dans l'ordre : $${tri.join('$ ; $')}$. La médiane est $${m}$.`,
+        demande: 'Quelle est la médiane ?', reponse: m, cible: 'm',
+        indice: 'Combien de valeurs sont plus petites que la réponse proposée ? Et plus grandes ?', indice2: 'Range toi-même les cinq valeurs, puis compare avec chaque ligne.'
       };
     },
 
@@ -871,15 +920,30 @@
 
     // ===================================================================== 3e
     erreur_N1() {
-      const [a, b] = pick([[1, 2], [2, 3], [3, 4], [1, 4], [2, 5]]), d = pick([3, 5, 7].filter((k) => k !== b)), c = rnd(1, 5, [d]);
-      const [n, m] = [a * b * d + a * c, b * b * d]; // a/b + a/b × c/d
+      // Ligne 2 : de gauche à droite, sans la priorité ; ligne 3 : seul le dénominateur est multiplié ; ligne 4 : les dénominateurs sont additionnés
+      const fausse = rnd(2, 4), s = pick([1, -1]);
+      let a, b, c, e, f;
+      do {
+        [b, f] = pick([[3, 2], [3, 4], [3, 5], [4, 3], [4, 5], [5, 2], [5, 3], [5, 4], [6, 5], [7, 2], [7, 3], [8, 3], [9, 2]]);
+        a = rnd(1, b + 2); c = rnd(1, b - 1); e = rnd(1, 7, [f]);
+      } while (G.gcd(a, b) > 1 || G.gcd(c, b) > 1 || G.gcd(e, f) > 1 || a + s * c < 1 || a + s * c * e < 1 || 4 * (a * f + s * c * e) === 3 * b * f);
+      const d = b * f, p = c * e, n = a * f, N = n + s * p, S = s > 0 ? '+' : '-', produit = `${fr(a, b)} ${S} ${fr(p, d)}`, commun = `${fr(n, d)} ${S} ${fr(p, d)}`;
+      const lignes = {
+        2: [`${fr(a + s * c, b)} \\times ${fr(e, f)}`, fr(`${a + s * c} \\times ${e}`, `${b} \\times ${f}`), fr((a + s * c) * e, d)],
+        3: [produit, `${fr(a, d)} ${S} ${fr(p, d)}`, fr(a + s * p, d)],
+        4: [produit, commun, fr(N, 2 * d)]
+      }[fausse];
       return {
-        type: 'calcul', sujet: 'fractions et priorités', intro: calculDe(), fausse: 2,
-        lignes: [`$${fr(a, b)} + ${fr(a, b)} \\times ${fr(c, d)}$`, `$= ${fr(2 * a, b)} \\times ${fr(c, d)}$`, `$= ${fr(2 * a * c, b * d)}$`],
-        pourquoi: 'La multiplication est prioritaire, avec des fractions comme avec des entiers.',
-        correction: `$${fr(a, b)} + ${fr(a * c, b * d)} = ${fr(a * d, b * d)} + ${fr(a * c, b * d)} = ${fr(a * d + a * c, b * d)}$${G.gcd(a * d + a * c, b * d) > 1 ? ` $= ${G.formatFraction(n, m)}$` : ''}.`.replace(/(\$= )(\d+\$)/, '$1$2'),
-        demande: 'Quel est le résultat juste ?\n\n*Écrire un entier ou une fraction irréductible, par exemple 3/4.*', reponse: qa(a * d + a * c, b * d),
-        indice: 'Quelle opération doit être faite en premier ?', indice2: 'Calcule le produit, puis réduis au même dénominateur.'
+        type: 'calcul', sujet: 'fractions et priorités', intro: calculDe(), fausse,
+        lignes: [`${fr(a, b)} ${S} ${fr(c, b)} \\times ${fr(e, f)}`, ...lignes].map((l, k) => `$${k ? '= ' : ''}${l}$`),
+        pourquoi: {
+          2: 'La multiplication est prioritaire, avec des fractions comme avec des entiers.',
+          3: `Le dénominateur $${b}$ a été multiplié par $${f}$, mais pas le numérateur. Or $${fr(a, b)} = ${fr(n, d)}$.`,
+          4: `Les deux fractions sont des parts de même taille : seuls les numérateurs ${s > 0 ? 's\'additionnent' : 'se soustraient'}, le dénominateur reste $${d}$.`
+        }[fausse],
+        correction: `$${produit} = ${commun} = ${fr(N, d)}${G.gcd(N, d) > 1 ? ` = ${G.formatFraction(N, d)}` : ''}$.`,
+        demande: 'Quel est le résultat juste ?\n\n*Écrire un entier ou une fraction irréductible, par exemple 3/4.*', reponse: qa(N, d),
+        indice: 'Compare chaque ligne à celle du dessus : quelle opération vient d\'être faite ?', indice2: 'Vérifie dans l\'ordre : la multiplication d\'abord, puis un même dénominateur, puis les numérateurs.'
       };
     },
 
@@ -1094,51 +1158,79 @@
     },
 
     erreur_G4() {
-      const r = 3 * rnd(1, 4), k = 4 * r ** 3 / 3;
+      // Trois erreurs possibles : prendre le diamètre pour le rayon (ligne 1), écrire la formule de l'aire (ligne 2), lire r³ comme 3 × r (ligne 3)
+      const r = 3 * rnd(2, 5), k = 4 * r ** 3 / 3, i = rnd(0, 2), rayon = `$r = ${2 * r} \\div 2 = ${r}$`, V = '$V = \\dfrac{4}{3} \\times \\pi \\times ';
       return {
-        type: 'relations', sujet: 'volume d\'une boule', intro: `Une boule a un diamètre de $${2 * r}$ cm. ${nom()} calcule son volume.`, fausse: 3, v: { r, V: k * Math.PI },
-        lignes: [`$r = ${2 * r} \\div 2 = ${r}$`, `$V = \\dfrac{4}{3} \\times \\pi \\times ${r}^3$`, `$V = \\dfrac{4}{3} \\times \\pi \\times ${3 * r}$`, `$V = ${4 * r}\\pi$`],
-        pourquoi: `$${r}^3 = ${r} \\times ${r} \\times ${r} = ${r ** 3}$, et non $${r} \\times 3$.`,
-        correction: `$V = \\dfrac{4}{3} \\times \\pi \\times ${r ** 3} = ${k}\\pi$ cm³.`,
+        type: 'relations', sujet: 'volume d\'une boule', intro: `Une boule a un diamètre de $${2 * r}$ cm. ${nom()} calcule son volume.`, fausse: i + 1, v: { r, V: k * Math.PI },
+        lignes: [
+          [`$r = ${2 * r}$`, `${V}${2 * r}^3$`, `${V}${G.formatThousands(8 * r ** 3)}$`, `$V = ${G.formatThousands(8 * k)}\\pi$`],
+          [rayon, `$V = 4 \\times \\pi \\times ${r}^2$`, `$V = 4 \\times \\pi \\times ${r * r}$`, `$V = ${4 * r * r}\\pi$`],
+          [rayon, `${V}${r}^3$`, `${V}${3 * r}$`, `$V = ${4 * r}\\pi$`]
+        ][i],
+        pourquoi: [`$${2 * r}$ cm est le **diamètre** de la boule. Le rayon en est la moitié.`, '$4 \\times \\pi \\times r^2$ est l\'aire de la sphère. Le volume de la boule est $\\dfrac{4}{3} \\times \\pi \\times r^3$.', `$${r}^3 = ${r} \\times ${r} \\times ${r} = ${G.formatThousands(r ** 3)}$, et non $3 \\times ${r}$.`][i],
+        correction: `Le rayon est $${2 * r} \\div 2 = ${r}$ cm. Le volume est $\\dfrac{4}{3} \\times \\pi \\times ${r}^3 = \\dfrac{4}{3} \\times \\pi \\times ${G.formatThousands(r ** 3)} = ${G.formatThousands(k)}\\pi$ cm³.`,
         demande: 'Le volume exact s\'écrit $k\\pi$ cm³. Combien vaut $k$ ?', reponse: k, cible: `4*${r}^3/3`,
-        indice: 'Que veut dire l\'exposant $3$ ?', indice2: 'Calcule le cube du rayon avant de multiplier par $\\frac{4}{3}$.'
+        indice: 'Vérifie chaque ligne à part : le rayon, la formule, puis le calcul du cube.', indice2: `Refais le calcul toi-même. Quel est le rayon ? Quelle formule donne un volume ? Que vaut le cube du rayon ? Compare ensuite avec chaque ligne.`
       };
     },
 
     erreur_G5() {
-      const n = pick([2, 3]), W = rnd(2, 9), V = W * n ** 3;
+      // Trois erreurs possibles : rapport mesuré depuis la base (ligne 1), volume multiplié par k (ligne 2), cube pris pour un triple (ligne 3)
+      const i = rnd(0, 2), n = i ? pick([2, 3]) : 3, W = i === 2 && n === 2 ? 3 * rnd(1, 3) : rnd(2, 9), V = W * n ** 3, rapport = `La petite pyramide est une réduction de rapport $${fr(1, n)}$.`;
       return {
-        type: 'relations', sujet: 'réduction et volume', intro: `Une pyramide a un volume de $${V}$ cm³. On la coupe par un plan parallèle à la base, ${n === 2 ? 'à mi-hauteur' : 'au tiers de la hauteur en partant du sommet'}. ${nom()} calcule le volume de la petite pyramide.`, fausse: 2,
-        lignes: [{ t: `La petite pyramide est une réduction de rapport $${fr(1, n)}$.`, c: `1/${n} = 1/${n}` }, { t: `Son volume est $${V} \\times ${fr(1, n)}$ cm³.`, c: `${V}/${n} = ${W}` }, { t: `Son volume est $${G.formatFraction(V, n)}$ cm³.`, c: `${V}/${n} = ${W}` }],
-        pourquoi: `Les trois dimensions sont réduites : le volume est multiplié par $\\left(${fr(1, n)}\\right)^3 = ${fr(1, n ** 3)}$.`,
+        type: 'relations', sujet: 'réduction et volume', intro: `Une pyramide a un volume de $${V}$ cm³. On la coupe par un plan parallèle à la base, ${n === 2 ? 'à mi-hauteur' : 'au tiers de la hauteur en partant du sommet'}. ${nom()} calcule le volume de la petite pyramide.`, fausse: i + 1,
+        lignes: [
+          [{ t: `La petite pyramide est une réduction de rapport $1 - ${fr(1, 3)} = ${fr(2, 3)}$.`, c: '1/3 = 2/3' }, { t: `Son volume est $${V} \\times \\left(${fr(2, 3)}\\right)^3$ cm³.`, c: null }, { t: `Son volume est $${V} \\times ${fr(8, 27)} = ${8 * W}$ cm³.`, c: null }],
+          [{ t: rapport, c: `1/${n} = 1/${n}` }, { t: `Son volume est $${V} \\times ${fr(1, n)}$ cm³.`, c: `${V}/${n} = ${W}` }, { t: `Son volume est $${V / n}$ cm³.`, c: `${V}/${n} = ${W}` }],
+          [{ t: rapport, c: `1/${n} = 1/${n}` }, { t: `Son volume est $${V} \\times \\left(${fr(1, n)}\\right)^3$ cm³.`, c: null }, { t: `$\\left(${fr(1, n)}\\right)^3 = ${fr(1, 3 * n)}$, donc son volume est $${V} \\times ${fr(1, 3 * n)} = ${V / (3 * n)}$ cm³.`, c: `1/${n}^3 = 1/${3 * n}` }]
+        ][i],
+        pourquoi: [`Le plan est au tiers de la hauteur **en partant du sommet** : la hauteur de la petite pyramide est le tiers de celle de la grande, donc le rapport est $${fr(1, 3)}$.`, `Les trois dimensions sont réduites : le volume est multiplié par $\\left(${fr(1, n)}\\right)^3 = ${fr(1, n ** 3)}$.`, `$\\left(${fr(1, n)}\\right)^3 = ${fr(1, n)} \\times ${fr(1, n)} \\times ${fr(1, n)} = ${fr(1, n ** 3)}$ : on multiplie le nombre par lui-même, on ne le divise pas par $3$.`][i],
         correction: `$${V} \\times ${fr(1, n ** 3)} = ${W}$ cm³.`,
         demande: 'Quel est le volume de la petite pyramide, en cm³ ?', reponse: W, cible: `${V}/${n}^3`,
-        indice: 'Combien de dimensions la réduction change-t-elle ?', indice2: 'Dans une réduction de rapport $k$, les volumes sont multipliés par $k^3$.'
+        indice: 'Refais le calcul toi-même : quel est le rapport de la réduction, mesuré depuis le sommet ? Combien de dimensions change-t-elle ?', indice2: 'Dans une réduction de rapport $k$, les volumes sont multipliés par $k^3 = k \\times k \\times k$. Compare ensuite avec chaque ligne.'
       };
     },
 
     erreur_G6() {
-      const [n, nomPoly] = pick([[5, 'pentagone'], [6, 'hexagone'], [8, 'octogone'], [9, 'ennéagone'], [10, 'décagone']]), a = 360 / n, s = rnd(2, 3);
+      // Trois erreurs possibles : l'angle d'un sommet au suivant (ligne 1), le nombre de rangs (ligne 2), une addition à la place d'une multiplication (ligne 3)
+      const cas = rnd(1, 3), [n, nomPoly] = pick([[5, 'pentagone'], [6, 'hexagone'], [9, 'ennéagone'], [10, 'décagone']].concat(cas > 1 ? [[8, 'octogone']] : []));
+      const u = 360 / n, m = rnd(2, Math.min(5, n - 2)), i = rnd(0, n - 1 - m), S = 'ABCDEFGHIJ'.slice(0, n), A = S[i], B = S[i + m], oubli = Math.random() < 0.5;
+      const [tour, parts] = cas > 1 ? [360, n] : oubli ? [360, n - 1] : [180, n], w = tour / parts, r = cas === 2 ? m + 1 : m, faux = cas === 3 ? w + m : r * w;
       return {
-        type: 'relations', sujet: 'rotation et polygone régulier', intro: `Un ${nomPoly} régulier de centre $O$ a ses sommets sur un cercle. ${nom()} cherche l'angle de la rotation de centre $O$ qui avance chaque sommet de $${s}$ rangs.`, fausse: 2,
-        lignes: [{ t: `Avancer d'un rang, c'est tourner de $360 \\div ${n} = ${a}^\\circ$.`, c: `360/${n} = ${a}` }, { t: `Avancer de $${s}$ rangs, c'est tourner de $${a} + ${s} = ${a + s}^\\circ$.`, c: `${a + s} = ${a * s}` }],
-        pourquoi: `Chaque rang ajoute un angle de $${a}^\\circ$ : on répète $${s}$ fois la même rotation.`,
-        correction: `$${s} \\times ${a} = ${s * a}^\\circ$.`,
-        demande: 'Quel est l\'angle de cette rotation, en degrés ?', reponse: s * a, cible: `${s}*360/${n}`,
-        indice: 'Fais une figure et avance d\'un sommet à la fois.', indice2: 'Les angles au centre qui séparent deux sommets voisins sont tous égaux.'
+        type: 'relations', sujet: 'rotation et polygone régulier', intro: `Un ${nomPoly} régulier $${S}$ a pour centre $O$. Ses sommets sont nommés dans le sens anti-horaire. ${nom()} cherche l'angle de la rotation de centre $O$ qui transforme $${A}$ en $${B}$, dans ce sens.`, fausse: cas,
+        lignes: [
+          { t: `Autour de $O$, il y a $${parts}$ angles égaux. D'un sommet au suivant, on tourne de $${tour} \\div ${parts} = ${w}^\\circ$.`, c: `${w} = 360/${n}` },
+          { t: `De $${A}$ à $${B}$, on avance de $${r}$ rangs.`, c: `${r} = ${i + m}-${i}` },
+          { t: `L'angle de la rotation est $${cas === 3 ? `${w} + ${m}` : `${r} \\times ${w}`} = ${faux}^\\circ$.`, c: `${faux} = ${r}*${w}` }
+        ],
+        pourquoi: [oubli ? `Un ${nomPoly} a $${n}$ sommets, donc il y a $${n}$ angles égaux autour de $O$ : il ne faut pas oublier celui qui ramène au premier sommet.` : 'Un tour complet mesure $360^\\circ$, et non $180^\\circ$.',
+          `On compte un rang à chaque passage d'un sommet au suivant : $${A}$, le point de départ, ne compte pas. On avance donc de $${m}$ rangs.`,
+          `On tourne de $${u}^\\circ$ **à chaque rang** : on répète $${m}$ fois le même angle. C'est une multiplication, pas une addition.`][cas - 1],
+        correction: `D'un sommet au suivant, on tourne de $360 \\div ${n} = ${u}^\\circ$. De $${A}$ à $${B}$, on avance de $${m}$ rangs : $${m} \\times ${u} = ${m * u}^\\circ$.`,
+        demande: 'Quel est l\'angle de cette rotation, en degrés ?', reponse: m * u, cible: `${m}*360/${n}`,
+        indice: 'Place les sommets sur un cercle, puis contrôle chaque ligne à part : les angles égaux, le nombre de rangs, le dernier calcul.',
+        indice2: `Pose un doigt sur $${A}$ et avance d'un sommet à la fois jusqu'à $${B}$. De combien tourne-t-on à chaque fois ?`
       };
     },
 
     erreur_G7() {
-      const k = pick([1.5, 2.5, 2]), a = 2 * rnd(2, 5), b = a + 2 * rnd(1, 4), A = a * k, d = A - a;
-      if (b + d === b * k) return this.erreur_G7();
+      // Trois erreurs possibles : un côté qui n'est pas homologue (ligne 1), le même écart ajouté à chaque côté (ligne 2), un quotient retourné (ligne 3)
+      let a, b, c, k;
+      do {
+        [a, b, c] = G.shuffle(pick([[4, 6, 8], [5, 6, 9], [6, 8, 10], [6, 9, 12], [6, 10, 12], [4, 10, 12], [8, 9, 12], [8, 10, 12], [9, 12, 15]]));
+        k = pick([1.5, 2, 2.5]);
+      } while (k === 1.5 && b % 3);
+      const i = rnd(0, 2), d = a * k, [X, x] = i ? ['LM', b] : ['KM', c];
+      const lignes = i === 1
+        ? [{ t: `De $[KL]$ à $[RS]$, la longueur augmente de $${dec(d)} - ${a} = ${dec(d - a)}$ cm.`, c: `${d} - ${a} = ${d - a}` }, { t: `Chaque côté de $RST$ mesure donc $${dec(d - a)}$ cm de plus que le côté de $KLM$ qui lui correspond.`, c: `ST = LM + ${d - a}` }, `$ST = ${b} + ${dec(d - a)} = ${dec(b + d - a)}$`]
+        : [{ t: `$[ST]$ correspond à $[${X}]$, donc $${fr('RS', 'KL')} = ${fr('ST', X)}$.`, c: `RS/KL = ST/${X}` }, `$${fr(dec(d), a)} = ${fr('ST', x)}$`, i ? `$ST = ${fr(`${b} \\times ${a}`, dec(d))} = ${dec(b / k)}$` : `$ST = ${fr(`${c} \\times ${dec(d)}`, a)} = ${dec(c * k)}$`];
       return {
-        type: 'relations', sujet: 'triangles semblables', intro: `Deux triangles sont semblables. Le côté de $${a}$ cm du premier correspond au côté de $${dec(A)}$ cm du second. ${nom()} cherche le côté du second qui correspond au côté de $${b}$ cm du premier.`, fausse: 2, v: { x: b * k },
-        lignes: [`$${dec(A)} - ${a} = ${dec(d)}$`, { t: `Chaque côté du second triangle mesure $${dec(d)}$ cm de plus que son correspondant.`, c: `x = ${b}+${d}` }, `$x = ${b} + ${dec(d)} = ${dec(b + d)}$`],
-        pourquoi: 'Les longueurs de deux triangles semblables sont **proportionnelles** : on multiplie, on n\'ajoute pas.',
-        correction: `Le coefficient est $${dec(A)} \\div ${a} = ${dec(k)}$, et $x = ${b} \\times ${dec(k)} = ${dec(b * k)}$ cm.`,
-        demande: 'Combien mesure le côté cherché, en centimètres ?', reponse: txt(b * k), cible: 'x',
-        indice: 'Dans un agrandissement, un grand côté et un petit côté augmentent-ils du même nombre de centimètres ?', indice2: 'Cherche par quel nombre on multiplie $' + a + '$ pour obtenir $' + dec(A) + '$.'
+        type: 'relations', sujet: 'triangles semblables', intro: `Les triangles $KLM$ et $RST$ sont semblables. Leurs noms sont écrits dans l'ordre des sommets homologues. On sait que $KL = ${a}$ cm, $LM = ${b}$ cm, $KM = ${c}$ cm et $RS = ${dec(d)}$ cm. ${nom()} cherche $ST$.`, fausse: i + 1, v: { KL: a, LM: b, KM: c, RS: d, ST: b * k },
+        lignes,
+        pourquoi: ['Dans les noms $KLM$ et $RST$, $S$ correspond à $L$, et $T$ correspond à $M$. Le côté $[ST]$ correspond donc à $[LM]$, et non à $[KM]$.', 'Les longueurs de deux triangles semblables sont **proportionnelles** : on les multiplie toutes par un même nombre, on n\'ajoute pas.', `La ligne 2 donne $ST \\times ${a} = ${b} \\times ${dec(d)}$. Il faut donc diviser par $${a}$, et non par $${dec(d)}$.`][i],
+        correction: `$[ST]$ correspond à $[LM]$, donc $${fr(dec(d), a)} = ${fr('ST', b)}$, et $ST = ${fr(`${b} \\times ${dec(d)}`, a)} = ${dec(b * k)}$ cm.`,
+        demande: 'Combien mesure $ST$, en centimètres ?', reponse: txt(b * k), cible: 'ST',
+        indice: 'Contrôle chaque ligne à part : les côtés associés, la règle utilisée, puis le calcul.', indice2: `Cherche toi-même $ST$. Quel côté de $KLM$ lui correspond ? Par quel nombre multiplie-t-on $${a}$ pour obtenir $${dec(d)}$ ? Compare ensuite avec chaque ligne.`
       };
     },
 
@@ -1288,15 +1380,31 @@
     },
 
     erreur_3T1() {
-      const a = rnd(2, 12), b = rnd(2, 9), k = rnd(2, 5);
-      return {
-        type: 'relations', sujet: 'formule de tableur', intro: `Dans un tableur, A2 contient $${a}$, B2 contient $${b}$ et C2 contient la formule **=A2+B2*${k}**. Voici le raisonnement ${de(nom())}.`, fausse: 2,
+      const a = rnd(2, 12), b = rnd(2, 9), k = rnd(2, 5), cas = rnd(1, 3);
+      const debut = (f) => ({ type: 'relations', sujet: 'formule de tableur', intro: `Dans un tableur, A2 contient $${a}$, B2 contient $${b}$ et C2 contient la formule \`${f}\`. Voici le raisonnement ${de(nom())}.`, fausse: cas, demande: 'Quel nombre s\'affiche dans C2 ?', indice: 'Vérifie les lignes dans l\'ordre : la formule est-elle bien recopiée avec les nombres ? Les opérations sont-elles justes, et dans le bon ordre ?' });
+      if (cas === 1) { // parenthèses oubliées dès la première ligne
+        const v = (a + b) * k;
+        return Object.assign(debut(`=(A2+B2)*${k}`), {
+          lignes: [{ t: `Le tableur calcule $${a} + ${b} \\times ${k}$.`, c: `${a}+${b}*${k} = ${v}` }, { t: `Il commence par $${b} \\times ${k} = ${b * k}$.`, c: `${a}+${b * k} = ${v}` }, { t: `C2 affiche $${a} + ${b * k} = ${a + b * k}$.`, c: `${a + b * k} = ${v}` }],
+          pourquoi: 'Les parenthèses de la formule ont disparu : le tableur calcule d\'abord ce qu\'elles contiennent.',
+          correction: `$(${a} + ${b}) \\times ${k} = ${a + b} \\times ${k} = ${v}$.`, reponse: v, cible: `(${a}+${b})*${k}`, indice2: 'Compare la formule et la première ligne signe par signe.'
+        });
+      }
+      if (cas === 3) { // soustraction retournée pour éviter un nombre négatif
+        const c = Math.max(2, b * k - rnd(1, 9)), v = c - b * k;
+        return Object.assign(debut(`=A2-B2*${k}`), {
+          intro: `Dans un tableur, A2 contient $${c}$, B2 contient $${b}$ et C2 contient la formule \`=A2-B2*${k}\`. Voici le raisonnement ${de(nom())}.`,
+          lignes: [{ t: `Le tableur calcule $${c} - ${b} \\times ${k}$.`, c: `${c}-${b}*${k} = ${v}` }, { t: `Il commence par $${b} \\times ${k} = ${b * k}$.`, c: `${b}*${k} = ${b * k}` }, { t: `C2 affiche $${b * k} - ${c} = ${-v}$.`, c: `${b * k}-${c} = ${v}` }],
+          pourquoi: 'On n\'échange pas les deux nombres d\'une soustraction : ici, le résultat est négatif.',
+          correction: `$${c} - ${b * k} = ${v}$.`, reponse: v, cible: `${c}-${b}*${k}`, indice2: 'Dans une soustraction, a-t-on le droit d\'échanger les deux nombres ?'
+        });
+      }
+      return Object.assign(debut(`=A2+B2*${k}`), {
         lignes: [{ t: `Le tableur calcule $${a} + ${b} \\times ${k}$.`, c: `${a}+${b}*${k} = ${a + b * k}` }, { t: `Il commence par $${a} + ${b} = ${a + b}$.`, c: `(${a}+${b})*${k} = ${a + b * k}` }, { t: `C2 affiche $${a + b} \\times ${k} = ${(a + b) * k}$.`, c: `${(a + b) * k} = ${a + b * k}` }],
         pourquoi: 'Un tableur respecte les priorités opératoires : il effectue d\'abord la multiplication.',
-        correction: `$${a} + ${b * k} = ${a + b * k}$. Pour additionner d'abord, il faudrait écrire =(A2+B2)*${k}.`,
-        demande: 'Quel nombre s\'affiche dans C2 ?', reponse: a + b * k, cible: `${a}+${b}*${k}`,
-        indice: 'Dans quel ordre fait-on ces deux opérations ?', indice2: 'L\'étoile représente la multiplication.'
-      };
+        correction: `$${a} + ${b * k} = ${a + b * k}$. Pour additionner d'abord, il faudrait écrire \`=(A2+B2)*${k}\`.`,
+        reponse: a + b * k, cible: `${a}+${b}*${k}`, indice2: 'L\'étoile représente la multiplication.'
+      });
     }
   });
 })();

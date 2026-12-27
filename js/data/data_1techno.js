@@ -1497,7 +1497,7 @@ window.MATHS_EXERCISES_1TECHNO = {
       "type": "mcq",
       "title": "Intervalle de décroissance",
       "skill": "Déduire les variations du signe de la dérivée",
-      "statement": "Soit $f(x) = x^2 - 6x + 2$ définie sur $\\mathbb{R}$. Sur quel intervalle $f$ est-elle décroissante ?",
+      "statement": "Soit $f(x) = x^2 - 6x + 2$ définie sur $\\mathbb{R}$. Quel est le plus grand intervalle sur lequel $f$ est décroissante ?",
       "options": [
         "$]-\\infty ; 3]$",
         "$[3 ; +\\infty[$",

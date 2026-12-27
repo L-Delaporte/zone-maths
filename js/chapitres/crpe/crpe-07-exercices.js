@@ -58,8 +58,8 @@ const t = this.resolveTier(tier);
 if (t === 1) {
 const subType = this.randChoice(['moyenne_4', 'moyenne_5', 'note_cible']);
 if (subType === 'moyenne_4') {
-const avg = this.randInt(10, 15);
-const vals = [avg - 3, avg - 1, avg + 1, avg + 3];
+let vals, avg, rang;
+do { vals = Array.from({ length: 4 }, () => this.randInt(6, 19)); avg = vals.reduce((a, b) => a + b, 0) / 4; rang = [...vals].sort((a, b) => a - b); } while (!Number.isInteger(avg) || new Set(vals).size < 4 || (rang[1] + rang[2]) / 2 === avg || (vals[0] + vals[3]) / 2 === avg);
 return {
 chapterId: '4D1',
 tier: 1,
@@ -71,8 +71,8 @@ hint1: "Additionne les 4 valeurs puis divise le résultat par 4.",
 solution: `$$\\bar{x} = \\frac{${vals.join(' + ')}}{4} = \\frac{${vals.reduce((a,b)=>a+b,0)}}{4} = ${avg}$$`
 };
 } else if (subType === 'moyenne_5') {
-const avg = this.randInt(8, 16);
-const vals = [avg - 4, avg - 2, avg, avg + 1, avg + 5];
+let vals, avg;
+do { vals = Array.from({ length: 5 }, () => this.randInt(5, 19)); avg = vals.reduce((a, b) => a + b, 0) / 5; } while (!Number.isInteger(avg) || new Set(vals).size < 5 || [...vals].sort((a, b) => a - b)[2] === avg);
 return {
 chapterId: '4D1',
 tier: 1,
@@ -91,12 +91,12 @@ n1 = this.randInt(target - 4, target - 1);
 n2 = this.randInt(target, target + 3);
 n3 = this.randInt(target - 3, target + 2);
 x = 4 * target - (n1 + n2 + n3);
-} while (x < 0 || x > 20 || Math.max(n1, n2, n3) > 20);
+} while (x < 0 || x > 20 || x === target || Math.max(n1, n2, n3) > 20);
 return {
 chapterId: '4D1',
 tier: 1,
 title: "Note manquante pour une moyenne cible",
-statement: `Un élève a obtenu les notes $${n1}$, $${n2}$ et $${n3}$ aux trois premiers devoirs.\n**Quelle note doit-il obtenir au 4ème devoir pour avoir exactement $${target}$ de moyenne ?**`,
+statement: `Un élève a obtenu les notes $${n1}$, $${n2}$ et $${n3}$ aux trois premiers devoirs.\n**Quelle note doit-il obtenir au 4e devoir pour avoir exactement $${target}$ de moyenne ?**`,
 type: "exact",
 answer: String(x),
 hint1: `Le total des 4 notes doit être de $4 \\times ${target} = ${4 * target}$. Calcule ce total moins la somme des 3 premières notes.`,
@@ -106,12 +106,8 @@ solution: `Total requis : $4 \\times ${target} = ${4 * target}$.\nSomme actuelle
 } else if (t === 2) {
 const subType = this.randChoice(['ponderee_effectifs', 'coefficients']);
 if (subType === 'ponderee_effectifs') {
-const n1 = this.randInt(8, 11);
-const n2 = this.randInt(12, 14);
-const n3 = this.randInt(15, 18);
-const e1 = this.randInt(2, 3);
-const e2 = this.randInt(3, 4);
-const e3 = 10 - (e1 + e2);
+let n1, n2, n3, e1, e2, e3;
+do { n1 = this.randInt(8, 11); n2 = this.randInt(12, 14); n3 = this.randInt(15, 18); e1 = this.randInt(2, 3); e2 = this.randInt(3, 4); e3 = 10 - (e1 + e2); } while (Math.abs((n1 * e1 + n2 * e2 + n3 * e3) / 10 - (n1 + n2 + n3) / 3) < 0.1);
 const totalPoints = n1 * e1 + n2 * e2 + n3 * e3;
 const avg = (totalPoints / 10).toFixed(1).replace('.0', '');
 return {
@@ -125,9 +121,8 @@ hint1: `Calcule l'effectif total ($${e1} + ${e2} + ${e3} = 10$), puis la somme p
 solution: `$$\\bar{x} = \\frac{${n1} \\times ${e1} + ${n2} \\times ${e2} + ${n3} \\times ${e3}}{${e1} + ${e2} + ${e3}} = \\frac{${totalPoints}}{10} = ${avg}$$`
 };
 } else {
-const note1 = this.randInt(8, 14);
-const note2 = this.randInt(10, 16);
-const note3 = this.randInt(12, 18);
+let note1, note2, note3;
+do { note1 = this.randInt(8, 14); note2 = this.randInt(10, 16); note3 = this.randInt(12, 18); } while (Math.abs((note1 + 2 * note2 + 2 * note3) / 5 - (note1 + note2 + note3) / 3) < 0.1);
 const c1 = 1;
 const c2 = 2;
 const c3 = 2;
@@ -255,7 +250,7 @@ const BAT = [
 { q: 'la pointure des', x: 'Pointure', v0: () => this.randInt(36, 38) },
 { q: 'la note sur 10 obtenue à une interrogation par les', x: 'Note sur 10', v0: () => this.randInt(3, 5) },
 { q: 'le nombre de livres lus pendant les vacances par les', x: 'Nombre de livres', v0: () => this.randInt(0, 1) },
-{ q: 'le nombre de frères et sœurs des', x: 'Nombre de frères et sœurs', v0: () => 0 },
+{ q: 'le nombre de films vus pendant les vacances par les', x: 'Nombre de films', v0: () => 0 },
 { q: 'le nombre de buts marqués lors d\'un tournoi par les', x: 'Nombre de buts', v0: () => 0 }
 ];
 const deplie = (v, e) => { const f = []; v.forEach((x, i) => { for (let j = 0; j < e[i]; j++) f.push(x); }); return f; };
@@ -301,7 +296,7 @@ _v: { k: '4D1.medTab', v, e }
 },
 () => {
 const n = this.randInt(6, 9); const a = Array.from({ length: n }, () => this.randInt(3, 60));
-const mx = Math.max(...a), mn = Math.min(...a); if (mx === mn) return null;
+const mx = Math.max(...a), mn = Math.min(...a); if (mx === mn || Math.abs(a[0] - a[n - 1]) === mx - mn) return null;
 const c = this.randChoice(ctxs);
 return Q({
 title: 'Pour aller plus loin : étendue d\'une série',
@@ -368,7 +363,7 @@ _v: { k: '4D1.med', a }
 },
 () => {
 const vals = this.shuffle([8, 9, 10, 11, 12, 13, 14, 15, 16, 17]).slice(0, 3).sort((x, y) => x - y);
-const co = [this.randInt(1, 4), this.randInt(1, 4), this.randInt(1, 4)];
+let co; do { co = [this.randInt(1, 4), this.randInt(1, 4), this.randInt(1, 4)]; } while (Math.abs(vals.reduce((s, v, i) => s + v * co[i], 0) / (co[0] + co[1] + co[2]) - (vals[0] + vals[1] + vals[2]) / 3) < 0.1);
 const S = vals.reduce((s, v, i) => s + v * co[i], 0), N = co.reduce((s, x) => s + x, 0);
 const m = Math.round(S / N * 100) / 100;
 const exact = Math.abs(m - S / N) < 1e-9;
@@ -400,7 +395,7 @@ _v: { k: '4D1.medTab', v, e }
 () => {
 const { s, c, e, d, N } = secteurs([20, 24, 30, 36, 40, 45, 60, 72, 90, 120]);
 const i = this.randInt(0, c.length - 1), autres = c.map((_, x) => x).filter(x => d[x] !== d[i]);
-const total = !autres.length || this.randInt(0, 1) === 0, j = total ? i : this.randChoice(autres);
+const total = !autres.length || (e[i] * N !== 360 && this.randInt(0, 1) === 0), j = total ? i : this.randChoice(autres);
 const intro = `Ce diagramme circulaire représente les réponses d'élèves interrogés sur ${s.t}.\n${disque(c, d)}\nLe secteur « ${c[i]} » correspond à $${e[i]}$ élèves.`;
 if (total) return Q({
 title: 'Retrouver l\'effectif total sur un diagramme circulaire',
@@ -431,7 +426,7 @@ let cum = 0; const cums = e.map(x => (cum += x));
 const fin = N % 2 ? `La $${p1[0]}$e valeur est $${fd(m)}$.` : flat[N / 2 - 1] === flat[N / 2] ? `Les $${p1[0]}$e et $${p1[1]}$e valeurs sont toutes les deux égales à $${fd(m)}$.` : `La $${p1[0]}$e valeur est $${flat[N / 2 - 1]}$ et la $${p1[1]}$e est $${flat[N / 2]}$, d'où $\\frac{${flat[N / 2 - 1]} + ${flat[N / 2]}}{2} = ${fd(m)}$.`;
 return Q({
 title: 'Médiane à partir d\'un tableau d\'effectifs',
-statement: `On a demandé aux élèves d'une classe combien de frères et sœurs ils ont :\n\n| Nombre de frères et sœurs | ${v.join(' | ')} |\n|---|${v.map(() => '---').join('|')}|\n| Effectif | ${e.join(' | ')} |\n\n**Déterminer la médiane de cette série.**`,
+statement: `On a demandé aux élèves d'une classe combien de livres ils ont lus pendant l'été :\n\n| Nombre de livres | ${v.join(' | ')} |\n|---|${v.map(() => '---').join('|')}|\n| Effectif | ${e.join(' | ')} |\n\n**Déterminer la médiane de cette série.**`,
 answer: rep(m),
 hint1: 'Calcule l\'effectif total pour savoir quel(s) rang(s) occupe(nt) la médiane, puis utilise les effectifs cumulés pour trouver la valeur correspondante.',
 hint2: `${MED} Les effectifs cumulés indiquent jusqu'à quel rang va chaque valeur.`,
@@ -440,7 +435,7 @@ _v: { k: '4D1.medTab', v, e }
 });
 },
 () => {
-const N = this.randChoice([19, 21, 23, 25, 27, 29]), m = this.randInt(9, 15);
+const N = this.randChoice([19, 21, 23, 25, 27, 29]), m = this.randInt(8, 17, [(N - 1) / 2, (N + 1) / 2]);
 return Q({
 title: 'Interpréter une médiane',
 statement: `Dans une classe de $${N}$ élèves, la médiane des notes d'un contrôle est $${m}$.\n**Au minimum, combien d'élèves ont obtenu une note supérieure ou égale à $${m}$ ?**`,
@@ -473,7 +468,7 @@ _v: { k: '4D1.compEt', a, b }
 },
 () => {
 const v = this.shuffle([1, 2, 3, 4, 5, 6]).slice(0, 3).sort((x, y) => x - y);
-let f; do { f = [this.randChoice([10, 20, 25, 30, 40, 50]), this.randChoice([10, 20, 25, 30, 40])]; } while (f[0] + f[1] >= 100);
+let f; do { f = [this.randChoice([10, 20, 25, 30, 40, 50]), this.randChoice([10, 20, 25, 30, 40])]; } while (f[0] + f[1] >= 100 || Math.abs((v[0] * f[0] + v[1] * f[1] + v[2] * (100 - f[0] - f[1])) / 100 - (v[0] + v[1] + v[2]) / 3) < 0.1);
 f.push(100 - f[0] - f[1]);
 const m = this.roundNum(v.reduce((s, x, i) => s + x * f[i], 0) / 100);
 return Q({
@@ -497,7 +492,7 @@ const c = this.randChoice([
 ]);
 const k = this.randChoice([3, 4]), u = this.randChoice([18, 36, 45]), tot = 360 / u, mini = Math.ceil(36 / u), a0 = this.randInt(0, 1), v = Array.from({ length: k }, (_, i) => a0 + i);
 let un, S;
-do { un = Array.from({ length: k - 1 }, () => this.randInt(mini, Math.floor(tot / 2))); un.push(tot - un.reduce((s, x) => s + x, 0)); S = v.reduce((s, x, i) => s + x * un[i] * u, 0); } while (un[k - 1] < mini || (S * 100) % 360 !== 0);
+do { un = Array.from({ length: k - 1 }, () => this.randInt(mini, Math.floor(tot / 2))); un.push(tot - un.reduce((s, x) => s + x, 0)); S = v.reduce((s, x, i) => s + x * un[i] * u, 0); } while (un[k - 1] < mini || (S * 100) % 360 !== 0 || Math.abs(S / 360 - v.reduce((s, x) => s + x, 0) / k) < 0.1);
 const d = un.map(x => x * u), m = S / 360;
 return Q({
 title: 'Défi : moyenne à partir d\'un diagramme circulaire',
@@ -538,7 +533,7 @@ _v: { k: '4D1.medBatAjout', v, e, x, y }
 });
 },
 () => {
-let co, n1, n2, x, M; do { co = [1, 2, this.randChoice([2, 3])]; n1 = this.randInt(8, 16); n2 = this.randInt(8, 16); x = this.randInt(6, 20); M = (n1 * co[0] + n2 * co[1] + x * co[2]) / (co[0] + co[1] + co[2]); } while (!Number.isInteger(M * 2));
+let co, n1, n2, x, M; do { co = [1, 2, this.randChoice([2, 3])]; n1 = this.randInt(8, 16); n2 = this.randInt(8, 16); x = this.randInt(6, 20); M = (n1 * co[0] + n2 * co[1] + x * co[2]) / (co[0] + co[1] + co[2]); } while (!Number.isInteger(M * 2) || x === M || x === 3 * M - n1 - n2);
 const W = co[0] + co[1] + co[2];
 return Q({
 title: 'Défi : note nécessaire pour une moyenne visée',
@@ -552,7 +547,7 @@ _v: { k: '4D1.manq', n1, n2, co, M }
 },
 () => {
 let g1, g2, m1, m2, M;
-do { g1 = this.randInt(10, 30); g2 = this.randInt(10, 30); m1 = this.randInt(8, 16); m2 = this.randInt(8, 16); M = (g1 * m1 + g2 * m2) / (g1 + g2); } while (m1 === m2 || Math.abs(Math.round(M * 100) / 100 - M) > 1e-9);
+do { g1 = this.randInt(10, 30); g2 = this.randInt(10, 30); m1 = this.randInt(8, 16); m2 = this.randInt(8, 16); M = (g1 * m1 + g2 * m2) / (g1 + g2); } while (Math.abs(M - (m1 + m2) / 2) < 0.1 || Math.abs(Math.round(M * 100) / 100 - M) > 1e-9);
 return Q({
 title: 'Défi : moyenne de deux groupes réunis',
 statement: `Au collège, les $${g1}$ élèves de 4e A ont $${m1}$ de moyenne à un devoir commun, et les $${g2}$ élèves de 4e B ont $${m2}$.\n**Quelle est la moyenne des deux classes réunies ?**`,

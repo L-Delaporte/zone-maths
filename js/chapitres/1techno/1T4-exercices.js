@@ -262,7 +262,7 @@ const iv = this._1T4_iv.bind(this);
 const ans = `$${iv(true, x1, x2, true)}$`;
 return this._xa('keep', T, 4, 'Zone de rentabilité',
 'Déterminer le signe d\'une fonction du second degré connaissant une racine',
-`Un artisan produit chaque jour $x$ objets, avec $0 \\leqslant x \\leqslant ${M}$. Son bénéfice quotidien, en dizaines d'euros, est $B(x) = ${PX([-a, b, c])}$. On a $B(${x1}) = 0$. Sur quel intervalle le bénéfice est-il positif ou nul ?`,
+`Un artisan produit chaque jour $x$ objets, avec $0 \\leqslant x \\leqslant ${M}$. Son bénéfice quotidien, en dizaines d'euros, est $B(x) = ${PX([-a, b, c])}$. On a $B(${x1}) = 0$. Pour quelles valeurs de $x$ le bénéfice est-il positif ou nul ?`,
 ans,
 [`$${iv(true, 0, x1, true)} \\cup ${iv(true, x2, M, true)}$`, `$${iv(true, x1, x2 + x1, true)}$`, `$${iv(false, x1, x2, false)}$`],
 'Connaissant une racine $x_1$, on écrit $B(x) = a(x - x_1)(x - x_2)$ et l\'on trouve $x_2$ grâce au terme constant ; on étudie ensuite le signe à l\'aide d\'un tableau de signes.',

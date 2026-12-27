@@ -282,7 +282,7 @@ const H2S = "Rappel : quand un plan coupe une sphère de centre $O$ et de rayon 
 const H2G = "Rappel : la latitude se mesure de 0° à 90° vers le Nord ou le Sud à partir de l'équateur ; la longitude de 0° à 180° vers l'Est ou l'Ouest à partir du méridien de Greenwich. On écrit (latitude ; longitude).";
 const geo = (la, lo) => `(${Math.abs(la)}° ${la >= 0 ? 'N' : 'S'} ; ${Math.abs(lo)}° ${lo >= 0 ? 'E' : 'O'})`;
 const aireSph = () => {
-const D = Math.random() < 0.4; const R = this.randInt(2, 12); const n = 4 * R * R;
+const D = Math.random() < 0.4; const R = this.randInt(3, 15); const n = 4 * R * R;
 return this._h3b_mk({
 title: "Aire d'une sphère (valeur exacte)",
 statement: `Une sphère a ${D ? `un diamètre de $${2 * R}\\text{ cm}$` : `un rayon de $${R}\\text{ cm}$`}. On rappelle que l'aire d'une sphère de rayon $R$ est $4\\pi R^2$.\n**Son aire s'écrit $n\\pi\\text{ cm}^2$. Donner le nombre $n$.**`,
@@ -294,8 +294,8 @@ _v: { k: 'G4.aireSph', R }
 });
 };
 const volBoule = (hard) => () => {
-const R = hard ? this.randChoice([2, 4, 5, 7, 8, 10]) : this.randChoice([3, 6, 9, 12, 15]);
-const D = hard && Math.random() < 0.6;
+const R = hard ? this.randChoice([2, 4, 5, 7, 8, 10, 11]) : this.randChoice([6, 9, 12, 15, 18, 21, 24, 30]);
+const D = Math.random() < (hard ? 0.6 : 0.4);
 const num = 4 * R ** 3; const ans = this.fracAnswer(num, 3);
 return this._h3b_mk({
 title: hard ? "Volume d'une boule (valeur exacte fractionnaire)" : "Volume d'une boule (valeur exacte)",
@@ -310,8 +310,8 @@ _v: { k: 'G4.volBoule', R }
 const vocab = () => {
 const d = f(this.randChoice([2, 3, 4, 5, 6, 7, 8, 10, 12, 1.5, 2.5])); const O = this.randChoice(['O', 'A', 'I', 'K']);
 const items = {
-sphObj: [`${this.randChoice(["L'enveloppe d'une balle de ping-pong", "La surface d'un ballon de baudruche gonflé", "La paroi d'une bulle de savon", 'La surface de la Terre (modélisée)'])} (on ne s'intéresse qu'à la surface) est un modèle de`, 'une sphère'],
-bouleObj: [`${this.randChoice(['Une bille en acier, pleine,', 'Un boulet de canon, plein,', 'Une boule de glace', 'Une orange (avec sa pulpe)'])} est un modèle de`, 'une boule'],
+sphObj: [`${this.randChoice(["L'enveloppe d'une balle de ping-pong", "La surface d'un ballon de baudruche gonflé", "La paroi d'une bulle de savon", 'La surface de la Terre (modélisée)'])} (on ne s'intéresse qu'à la surface) correspond à`, 'une sphère'],
+bouleObj: [`${this.randChoice(['Une bille en acier, pleine,', 'Un boulet de canon, plein,', 'Un grêlon bien rond', 'Une orange (avec sa pulpe)'])} correspond à`, 'une boule'],
 secS: ["La section d'une sphère par un plan qui la coupe (sans lui être tangent) est", 'un cercle'],
 secB: ["La section d'une boule par un plan qui la coupe (sans lui être tangent) est", 'un disque'],
 espEx: [`L'ensemble des points de l'espace situés à exactement $${d}\\text{ cm}$ d'un point $${O}$ est`, 'une sphère'],
@@ -345,7 +345,7 @@ _v: { k: 'G4.lireGeo', la, lo }
 });
 };
 const arrondi = () => {
-const mode = this.randChoice(['aire', 'vol']); const R = this.randChoice([2.5, 3.5, 4, 4.5, 6, 7, 1.5, 8]);
+const mode = this.randChoice(['aire', 'vol']); const R = this.randChoice([1.5, 2.5, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 9, 10]);
 const v = mode === 'aire' ? 4 * Math.PI * R * R : 4 / 3 * Math.PI * R ** 3;
 if (this._h3b_edge(v, 0)) return arrondi();
 return this._h3b_mk({
@@ -372,7 +372,7 @@ _v: { k: 'G4.sectionR', R, d }
 });
 };
 const latDiff = () => {
-const l1 = this.randInt(5, 70); const south = Math.random() < 0.6; const l2 = south ? -this.randInt(5, 60) : this.randInt(5, 70, [l1]);
+const l1 = this.randInt(5, 70); const south = Math.random() < 0.6; const l2 = south ? -this.randInt(5, 54) : this.randInt(5, 70, [l1]);
 const lo = this.randInt(1, 170) * (Math.random() < 0.5 ? 1 : -1);
 const dlt = Math.abs(l1 - l2);
 if ([90, 100, 180].includes(dlt)) return latDiff();
@@ -460,20 +460,20 @@ _v: { k: 'G4.antipode', la, lo }
 });
 };
 const composite = () => {
-const R = this.randChoice([3, 6, 9]); const h = this.randChoice([5, 8, 10, 12, 15, 20]);
+const R = this.randChoice([6, 9, 12]); const h = this.randChoice([5, 8, 10, 12, 15, 20]);
 const n = R * R * h + 2 * R ** 3 / 3;
 return this._h3b_mk({
 title: 'Problème type brevet : volume d\'un solide composé',
 statement: `Un silo à grain est formé d'un cylindre de rayon $${R}\\text{ m}$ et de hauteur $${h}\\text{ m}$, surmonté d'une demi-boule de même rayon.\n**Son volume total s'écrit $n\\pi\\text{ m}^3$ : donner $n$.**`,
 answer: String(n),
 hint1: "Additionne le volume du cylindre et le volume de la demi-boule (la moitié du volume de la boule entière), en gardant $\\pi$ en facteur.",
-hint2: "Rappels : volume d'un cylindre $\\pi R^2 h$ ; " + H2F.split(' ; ')[1] + '.',
+hint2: "Rappels : volume d'un cylindre $\\pi R^2 h$ ; " + H2F.split(' ; ')[1],
 solution: `Étape 1 : cylindre : $\\pi \\times ${R}^2 \\times ${h} = ${R * R * h}\\pi$.\nÉtape 2 : demi-boule : $\\frac{1}{2} \\times \\frac{4}{3} \\times \\pi \\times ${R}^3 = ${2 * R ** 3 / 3}\\pi$.\nÉtape 3 : total : $${R * R * h}\\pi + ${2 * R ** 3 / 3}\\pi = ${n}\\pi$.\nDonc $n = ${n}$.`,
 _v: { k: 'G4.composite', R, h }
 });
 };
 const meridien = () => {
-const C = 40000; const d9 = this.randChoice([1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18]) * 9; const back = Math.random() < 0.4;
+const C = 40000; const d9 = this.randChoice([1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14]) * 9; const back = Math.random() < 0.4;
 const dist = C * d9 / 360;
 return this._h3b_mk({
 title: back ? "Problème type brevet : écart de latitude d'après une distance" : 'Problème type brevet : distance le long d\'un méridien',
@@ -482,7 +482,7 @@ statement: back
 : `On modélise la Terre par une boule ; un méridien complet (grand cercle passant par les pôles) mesure $40\\,000\\text{ km}$. Deux villes sont situées sur le même méridien, avec un écart de latitude de $${d9}^\\circ$.\n**Quelle distance, en km, les sépare le long de ce méridien ?**`,
 answer: String(back ? d9 : dist),
 hint1: "La longueur d'un arc de cercle est proportionnelle à l'angle au centre : un tour complet correspond à $360^\\circ$.",
-hint2: H2G,
+hint2: back ? `Quelle fraction des $40\\,000\\text{ km}$ la distance de $${this.formatThousands(dist)}\\text{ km}$ représente-t-elle ? Prends la même fraction de $360^\\circ$.` : `Quelle fraction d'un tour complet un angle de $${d9}^\\circ$ représente-t-il ? Prends la même fraction de $40\\,000\\text{ km}$.`,
 solution: back
 ? `Proportionnalité : $40\\,000\\text{ km} \\leftrightarrow 360^\\circ$. Écart $= \\frac{${this.formatThousands(dist)} \\times 360}{40\\,000} = ${d9}$ degrés.`
 : `Proportionnalité : $360^\\circ \\leftrightarrow 40\\,000\\text{ km}$. Distance $= \\frac{${d9}}{360} \\times 40\\,000 = ${this.formatThousands(dist)}$ km.`,
@@ -498,7 +498,7 @@ title: 'Problème type brevet : balles dans un tube',
 statement: `Un tube cylindrique contient exactement ${n} balles de diamètre $${f(D)}\\text{ cm}$ empilées : le diamètre intérieur du tube est égal à celui des balles et sa hauteur vaut ${n} diamètres.\n**Quel est le volume d'air restant dans le tube, en $\\text{cm}^3$, arrondi à l'unité ?**`,
 answer: String(Math.round(air)),
 hint1: "Calcule le volume intérieur du tube (rayon et hauteur à déduire du diamètre des balles), puis soustrais le volume total des balles.",
-hint2: "Rappels : volume d'un cylindre $\\pi R^2 h$ ; " + H2F.split(' ; ')[1] + '.',
+hint2: "Rappels : volume d'un cylindre $\\pi R^2 h$ ; " + H2F.split(' ; ')[1],
 solution: `Étape 1 : rayon $R = ${f(R)}\\text{ cm}$, hauteur du tube $h = ${n} \\times ${f(D)} = ${f(n * D)}\\text{ cm}$ ; $\\mathcal{V}_{\\text{tube}} = \\pi \\times ${f(R)}^2 \\times ${f(n * D)} \\approx ${f(+Vcyl.toFixed(2))}\\text{ cm}^3$.\nÉtape 2 : $\\mathcal{V}_{\\text{balles}} = ${n} \\times \\frac{4}{3} \\times \\pi \\times ${f(R)}^3 \\approx ${f(+Vb.toFixed(2))}\\text{ cm}^3$.\nÉtape 3 : air $\\approx ${f(+Vcyl.toFixed(2))} - ${f(+Vb.toFixed(2))} \\approx ${Math.round(air)}\\text{ cm}^3$.`,
 _v: { k: 'G4.tube', n, D }
 });
@@ -518,16 +518,16 @@ _v: { k: 'G4.dome', R, c }
 });
 };
 const parallele = () => {
-const la = this.randChoice([20, 30, 40, 45, 50, 60, 70]); const R = 6400;
+const la = this.randChoice([15, 20, 25, 30, 35, 40, 50, 55, 60, 65, 70, 75]), ns = this.randChoice(['N', 'S']); const R = 6400;
 const L = 2 * Math.PI * R * Math.cos(la * Math.PI / 180);
 if (this._h3b_edge(L / 100, 0)) return parallele();
 const Lr = Math.round(L / 100) * 100;
 return this._h3b_mk({
 title: 'Défi : longueur d\'un parallèle terrestre',
-statement: `On modélise la Terre par une sphère de centre $O$ et de rayon $6\\,400\\text{ km}$. Le parallèle de latitude ${la}° N est un cercle dont le centre est sur l'axe des pôles ; son rayon $r$ vérifie $r = 6\\,400 \\times \\cos(${la}^\\circ)$ (triangle rectangle formé par le centre de la Terre, le centre du parallèle et un point du parallèle).\n**Calculer la longueur de ce parallèle, en km, arrondie à la centaine.**`,
+statement: `On modélise la Terre par une sphère de centre $O$ et de rayon $6\\,400\\text{ km}$. Le parallèle de latitude ${la}° ${ns} est un cercle dont le centre est sur l'axe des pôles ; son rayon $r$ vérifie $r = 6\\,400 \\times \\cos(${la}^\\circ)$ (triangle rectangle formé par le centre de la Terre, le centre du parallèle et un point du parallèle).\n**Calculer la longueur de ce parallèle, en km, arrondie à la centaine.**`,
 answer: String(Lr),
 hint1: "Calcule d'abord le rayon $r$ du parallèle à la calculatrice (mode degrés), puis le périmètre de ce cercle.",
-hint2: "Rappel : périmètre d'un cercle de rayon $r$ : $2\\pi r$. " + H2G.replace('Rappel : ', ''),
+hint2: "Rappel : la longueur d'un cercle de rayon $r$ est $2\\pi r$. Garde toutes les décimales de $r$ à la calculatrice : on arrondit seulement à la fin.",
 solution: `Étape 1 : $r = 6\\,400 \\times \\cos(${la}^\\circ) \\approx ${f(+(R * Math.cos(la * Math.PI / 180)).toFixed(1))}\\text{ km}$.\nÉtape 2 : longueur $= 2\\pi r \\approx ${this.formatThousands(Math.round(L))}\\text{ km}$.\nArrondi à la centaine : $${this.formatThousands(Lr)}\\text{ km}$.`,
 _v: { k: 'G4.parallele', la }
 });
@@ -556,11 +556,11 @@ const items = [
 ['un cylindre de révolution', 'parallèle à son axe', 'Un rectangle', ['Un disque', 'Un triangle', 'Un carré dans tous les cas']],
 ['un cône de révolution', 'parallèle à sa base', 'Un disque, réduction de la base', ['Un triangle', 'Un disque de même rayon que la base', 'Un rectangle']],
 ['une pyramide à base carrée', 'parallèle à sa base', 'Un carré, réduction de la base', ['Un triangle', 'Un rectangle non carré', 'Un carré de même côté que la base']],
-['une sphère', 'qui la coupe', 'Un cercle', ['Un disque', 'Une sphère plus petite', 'Un carré']],
+['une sphère', 'qui la traverse', 'Un cercle', ['Un disque', 'Une sphère plus petite', 'Un carré']],
 ['un pavé droit', 'parallèle à une arête', 'Un rectangle', ['Un triangle', 'Un cercle', 'Un pentagone']],
 ['un prisme droit à base triangulaire', 'parallèle à ses bases', 'Un triangle superposable à la base', ['Un rectangle', 'Un triangle plus petit que la base', 'Un disque']],
 ['une pyramide à base triangulaire', 'parallèle à sa base', 'Un triangle, réduction de la base', ['Un triangle superposable à la base', 'Un carré', 'Un rectangle']],
-['une boule', 'qui la coupe', 'Un disque', ['Un cercle', 'Une boule plus petite', 'Un carré']],
+['une boule', 'qui la traverse', 'Un disque', ['Un cercle', 'Une boule plus petite', 'Un carré']],
 ['un prisme droit à base triangulaire', 'parallèle à une arête latérale', 'Un rectangle', ['Un triangle', 'Un disque', 'Un trapèze']]
 ];
 if (this.randInt(0, 1)) {
@@ -601,7 +601,7 @@ title: "Nature d'une section plane", type: 'mcq',
 statement: `On coupe ${sol} par un plan ${pl}.\n**Quelle est la nature de la section obtenue ?**`,
 options: [good, ...bad],
 hint1: "Imagine le solide coupé « en tranche » dans la direction indiquée : quelle forme a la tranche ?",
-hint2: "Rappels : pavé (ou cube) coupé parallèlement à une face ou à une arête : rectangle ; cylindre : disque (perpendiculairement à l'axe) ou rectangle (parallèlement à l'axe) ; pyramide ou cône coupé parallèlement à la base : réduction de la base ; prisme droit coupé parallèlement aux bases : base superposable ; sphère : cercle ; boule : disque.",
+hint2: /cylindre/.test(sol) ? "Pense à une bûche : le plan en fait-il des rondelles, ou la fend-il dans la longueur ?" : /cône|pyramide/.test(sol) ? "La section a la forme de la base. Et sa taille ? Que devient la largeur du solide quand on s'approche du sommet ?" : /sphère|boule/.test(sol) ? "Une sphère est creuse, comme un ballon ; une boule est pleine, comme une bille. La section est-elle creuse ou pleine ?" : "Quelles faces le plan coupe-t-il ? Chaque face coupée donne un côté de la section.",
 solution: `En coupant ${sol} par un plan ${pl}, on obtient : **${good.toLowerCase()}**.`,
 _v: { k: 'G5.natSection', i }
 });
@@ -709,7 +709,7 @@ const others = this.shuffle(Object.keys(c).filter(x => x !== n)).slice(0, 3);
 return this._h3b_mk({
 title: 'Retrouver un sommet à partir de ses coordonnées', type: 'mcq',
 statement: `${this._h3b_figPave(L, l, h, { dims: [`${L}`, `${l}`, `${h}`], axes: true })}Dans le repère d'origine $A$ du pavé droit $ABCDEFGH$ (abscisses suivant $[AB]$, ordonnées suivant $[AD]$, altitudes suivant $[AE]$), on a $AB = ${L}$, $AD = ${l}$ et $AE = ${h}$.\n**Quel sommet a pour coordonnées $(${v[0]} ; ${v[1]} ; ${v[2]})$ ?**`,
-options: [`$${n}$`, ...others.map(x => `$${x}$`)],
+options: [`Le point $${n}$`, ...others.map(x => `Le point $${x}$`)],
 hint1: "Pars de $A$ : avance de la première coordonnée suivant $[AB]$, puis de la deuxième suivant $[AD]$, puis monte de la troisième suivant $[AE]$.",
 hint2: H2R,
 solution: `En partant de $A$ : $${v[0]}$ suivant $[AB]$, $${v[1]}$ suivant $[AD]$, $${v[2]}$ suivant $[AE]$ : on arrive au sommet $${n}$.`,
@@ -734,11 +734,11 @@ const c = this.randInt(2, 8) * (Math.random() < 0.3 ? 1 : 1), h = this.randInt(1
 const V = c ** 3 + c * c * h / 3;
 return this._h3b_mk({
 title: 'Volume d\'un solide composé (cube et pyramide)',
-statement: `Une cabane est modélisée par un cube d'arête $${c}\\text{ m}$ surmonté d'une pyramide dont la base est la face supérieure du cube et dont la hauteur est $${h}\\text{ m}$.\n**Calculer le volume de la cabane, en $\\text{m}^3$.**`,
+statement: `Le haut d'un clocher est modélisé par un cube d'arête $${c}\\text{ m}$ surmonté d'une pyramide dont la base est la face supérieure du cube et dont la hauteur est $${h}\\text{ m}$.\n**Calculer le volume de ce solide, en $\\text{m}^3$.**`,
 answer: String(V),
 hint1: "Calcule séparément le volume du cube et celui de la pyramide (même base carrée), puis additionne.",
 hint2: H2V,
-solution: `Étape 1 : cube : $${c}^3 = ${c ** 3}\\text{ m}^3$.\nÉtape 2 : pyramide : $\\frac{1}{3} \\times ${c}^2 \\times ${h} = ${c * c * h / 3}\\text{ m}^3$.\nÉtape 3 : total : $${c ** 3} + ${c * c * h / 3} = ${V}$.\nLe volume de la cabane est $${V}\\text{ m}^3$.`,
+solution: `Étape 1 : cube : $${c}^3 = ${c ** 3}\\text{ m}^3$.\nÉtape 2 : pyramide : $\\frac{1}{3} \\times ${c}^2 \\times ${h} = ${c * c * h / 3}\\text{ m}^3$.\nÉtape 3 : total : $${c ** 3} + ${c * c * h / 3} = ${V}$.\nLe volume du solide est $${V}\\text{ m}^3$.`,
 _v: { k: 'G5.maison', c, h }
 });
 };
@@ -771,14 +771,14 @@ _v: { k: 'G5.secDiag', L, l, h }
 });
 };
 const coneCl = () => {
-const r = this.randChoice([2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6]); const h = this.randInt(5, 12);
+const n = this.randInt(0, 3), r = this.randChoice([[3, 3.5, 4, 4.5, 5], [2.5, 3, 3.5], [3, 3.5, 4, 4.5, 5, 5.5, 6], [2.2, 2.4, 2.5, 2.7]][n]); const h = this.randInt(...[[6, 10], [9, 12], [5, 12], [10, 15]][n]);
 const u = this.randChoice(['cL', 'mL']); const dia = this.randInt(0, 1) === 1;
-const ctx = this.randChoice([
+const ctx = [
 ['Un verre à pied a un récipient', "d'ouverture", 'profondeur', 'Le verre'],
 ['Un cornet de glace', "d'ouverture", 'hauteur', 'Le cornet'],
 ['Un entonnoir, dont on a bouché le bec, a une partie supérieure', "d'ouverture", 'profondeur', "L'entonnoir"],
 ['Une flûte à champagne a un récipient', "d'ouverture", 'profondeur', 'La flûte']
-]);
+][n];
 const V = Math.PI * r * r * h / 3; const c = u === 'cL' ? V / 10 : V; const d = u === 'cL' ? 1 : 0;
 if (this._h3b_edge(c, d)) return coneCl();
 const dimTxt = dia ? `diamètre ${ctx[1]} $${f(2 * r)}\\text{ cm}$` : `rayon ${ctx[1]} $${f(r)}\\text{ cm}$`;
@@ -799,7 +799,7 @@ const V = this.randChoice([12, 15, 18, 20, 24, 25, 30]); const kk = hp / H; cons
 if (this._h3b_edge(w, 1)) return verre();
 return this._h3b_mk({
 title: 'Problème type brevet : verre conique rempli en partie',
-statement: `${this._h3b_figCone('cone', kk, {})}Un verre a la forme d'un cône de révolution, pointe en bas, de hauteur $${H}\\text{ cm}$ ; plein, il contient $${V}\\text{ cL}$. On y verse de l'eau jusqu'à une hauteur de $${hp}\\text{ cm}$ (mesurée depuis la pointe).\n**Quel volume d'eau contient-il, en centilitres, arrondi au dixième ?**`,
+statement: `${this._h3b_figCone('cone', kk, { bas: true })}Un verre a la forme d'un cône de révolution, pointe en bas, de hauteur $${H}\\text{ cm}$ ; plein, il contient $${V}\\text{ cL}$. On y verse de l'eau jusqu'à une hauteur de $${hp}\\text{ cm}$ (mesurée depuis la pointe).\n**Quel volume d'eau contient-il, en centilitres, arrondi au dixième ?**`,
 answer: this._h3b_num(w, 1),
 hint1: "Le cône d'eau est une réduction du cône du verre : quel est le rapport de réduction ? Quel est l'effet d'une réduction sur un volume ?",
 hint2: H2S,
@@ -811,7 +811,7 @@ const pc = this.randInt(6, 19) * 5; const kk = pc / 100; const p = kk ** 3 * 100
 if (this._h3b_edge(p, 1)) return verre();
 return this._h3b_mk({
 title: 'Problème type brevet : verre conique rempli en partie',
-statement: `${this._h3b_figCone('cone', kk, {})}Un verre a la forme d'un cône de révolution, pointe en bas. On le remplit d'eau jusqu'à ${pc} % de sa hauteur.\n**Quel pourcentage du volume du verre l'eau occupe-t-elle ? Arrondir au dixième.**`,
+statement: `${this._h3b_figCone('cone', kk, { bas: true })}Un verre a la forme d'un cône de révolution, pointe en bas. On le remplit d'eau jusqu'à ${pc} % de sa hauteur.\n**Quel pourcentage du volume du verre l'eau occupe-t-elle ? Arrondir au dixième.**`,
 answer: this._h3b_num(p, 1),
 hint1: "Le cône d'eau est une réduction du cône du verre : quel est le rapport de réduction ? Quel est l'effet d'une réduction sur un volume ?",
 hint2: H2S,
@@ -820,7 +820,7 @@ _v: { k: 'G5.verre', kk }
 });
 };
 const aquarium = () => {
-const L = this.randChoice([40, 50, 60, 80]), l = this.randChoice([25, 30, 40]); const r = this.randChoice([3, 4, 5, 6, 7.5]);
+const L = this.randChoice([40, 50, 60, 80]), l = this.randChoice([25, 30, 40]); const r = this.randChoice([6, 7, 7.5, 8, 9]);
 const Vb = 4 / 3 * Math.PI * r ** 3; const dh = Vb / (L * l);
 if (this._h3b_edge(dh, 2)) return aquarium();
 return this._h3b_mk({
@@ -869,7 +869,7 @@ statement: `Une pyramide est posée à l'intérieur d'une boîte cubique d'arêt
 answer: String(Vv),
 hint1: "La pyramide a la même base que le cube et une hauteur égale à l'arête : compare son volume à celui du cube, puis fais la différence.",
 hint2: H2V,
-solution: `Étape 1 : volume du cube : $${c}^3 = ${Vc}$.\nÉtape 2 : volume de la pyramide : $\\frac{1}{3} \\times ${c}^2 \\times ${c} = ${Vp}$.\nÉtape 3 : volume libre : $${Vc} - ${Vp} = ${Vv}$.\nIl reste $${Vv}\\text{ ${unit}}^3$ de libre (les deux tiers de la boîte).`,
+solution: `Étape 1 : volume du cube : $${c}^3 = ${this.formatDecimal(Vc)}$.\nÉtape 2 : volume de la pyramide : $\\frac{1}{3} \\times ${c}^2 \\times ${c} = ${this.formatDecimal(Vp)}$.\nÉtape 3 : volume libre : $${this.formatDecimal(Vc)} - ${this.formatDecimal(Vp)} = ${this.formatDecimal(Vv)}$.\nIl reste $${this.formatDecimal(Vv)}\\text{ ${unit}}^3$ de libre (les deux tiers de la boîte).`,
 _v: { k: 'G5.vide', c }
 });
 };
@@ -1030,7 +1030,7 @@ _v: { k: 'G6.polyRot', n, i, m, anti }
 const conserv = () => {
 const what = this.randChoice(['aire', 'angle', 'long', 'perim']);
 const tr = this.randChoice(['la rotation de centre $O$ et d\'angle $70^\\circ$', 'la rotation de centre $O$ et d\'angle $120^\\circ$ dans le sens horaire', 'une rotation d\'angle $45^\\circ$', 'la rotation de centre $A$ et d\'angle $90^\\circ$']);
-const v = what === 'angle' ? this.randInt(20, 150) : this.randInt(4, 60);
+const v = what === 'angle' ? this.randInt(20, 150, [45, 70, 90, 120]) : this.randInt(4, 60, [45]);
 const st = { aire: `Un triangle $ABC$ a une aire de $${v}\\text{ cm}^2$. On construit son image $A'B'C'$ par ${tr}.\n**Quelle est l'aire du triangle $A'B'C'$, en $\\text{cm}^2$ ?**`, angle: `Dans le triangle $ABC$, $\\widehat{ABC} = ${v}^\\circ$. On construit son image $A'B'C'$ par ${tr}.\n**Quelle est la mesure de l'angle $\\widehat{A'B'C'}$, en degrés ?**`, long: `Le segment $[AB]$ mesure $${v}\\text{ cm}$. On construit son image $[A'B']$ par ${tr}.\n**Quelle est la longueur $A'B'$, en cm ?**`, perim: `Un quadrilatère $ABCD$ a un périmètre de $${v}\\text{ cm}$. On construit son image $A'B'C'D'$ par ${tr}.\n**Quel est le périmètre de $A'B'C'D'$, en cm ?**` }[what];
 return this._h3b_mk({
 title: "Propriétés de conservation d'une rotation",
@@ -1045,7 +1045,7 @@ const rotCoord = (ang) => () => {
 let a, b; do { a = this.randInt(-4, 4); b = this.randInt(-4, 4); } while (a === 0 || b === 0 || Math.abs(a) === Math.abs(b));
 const anti = Math.random() < 0.5;
 const [X, Y] = ang === 180 ? [-a, -b] : (anti ? [-b, a] : [b, -a]);
-const fig = this._h3b_grid({ xmin: -5, xmax: 5, ymin: -5, ymax: 5, u: 20, pts: [{ x: a, y: b, l: 'A' }] });
+const fig = this._h3b_grid({ xmin: -5, xmax: 5, ymin: -5, ymax: 5, u: 20, pts: [{ x: a, y: b, l: 'A' }] }).replace('<svg ', `<svg role="img" aria-label="Quadrillage gradué de -5 à 5 sur les deux axes, d'origine O, avec le point A(${a} ; ${b})." `);
 return this._h3b_mk({
 title: ang === 180 ? 'Rotation de 180° dans un repère' : 'Rotation de 90° dans un repère',
 statement: `${fig}Dans un repère orthonormé d'origine $O$, on considère le point $A(${a} ; ${b})$.\n**Quelles sont les coordonnées de l'image $A'$ de $A$ par la rotation de centre $O$ et d'angle $${ang}^\\circ$${ang === 90 ? ' ' + sens(anti) : ''} ?** (réponse sous la forme $(x ; y)$)`,
@@ -1072,7 +1072,8 @@ if (img.some(p => Math.abs(p[0]) > 5 || Math.abs(p[1]) > 5) || -vx - vy < 4) ret
 const norm = P => { const a = Math.min(...P.map(p => p[0])), b = Math.min(...P.map(p => p[1])); return P.map(p => `${p[0] - a},${p[1] - b}`).sort().join(' '); };
 const G = [p => [-p[1], p[0]], p => [-p[0], -p[1]], p => [p[1], -p[0]], p => [-p[0], p[1]], p => [p[0], -p[1]], p => [p[1], p[0]], p => [-p[1], -p[0]]];
 if (G.some(g => norm(F.map(g)) === norm(F))) return ident(hard)();
-const fig = this._h3b_grid({ xmin: -5, xmax: 5, ymin: -5, ymax: 5, u: 20, polys: [{ pts: F }, { pts: img, c: '#e11d48', fill: 'rgba(225, 29, 72, 0.15)' }], pts: [{ x: 0, y: 0, l: 'O', c: '#0f172a', dx: -14, dy: -16 }] });
+const fig = this._h3b_grid({ xmin: -5, xmax: 5, ymin: -5, ymax: 5, u: 20, polys: [{ pts: F }, { pts: img, c: '#e11d48', fill: 'rgba(225, 29, 72, 0.15)' }], pts: [{ x: 0, y: 0, l: 'O', c: 'var(--text-main, #0f172a)', dx: -14, dy: -16 }] })
+.replace('<svg ', `<svg role="img" aria-label="Quadrillage gradué de -5 à 5 sur les deux axes, d'origine O. ${[['bleue', F], ['rouge', img]].map(([c, P]) => `Figure ${c}, sommets : ${P.map((p) => `(${p.join(' ; ')})`).join(', ')}`).join('. ')}." `);
 const lab = hard
 ? { rotA: "La rotation de centre $O$ d'angle $90^\\circ$ dans le sens anti-horaire", rotH: "La rotation de centre $O$ d'angle $90^\\circ$ dans le sens horaire", symC: 'La symétrie de centre $O$', symY: "La symétrie d'axe l'axe des ordonnées", symX: "La symétrie d'axe l'axe des abscisses", trans: 'Une translation' }
 : { trans: 'Une translation', symY: 'Une symétrie axiale', symC: 'Une symétrie centrale', rotA: "Une rotation d'angle $90^\\circ$" };
@@ -1088,7 +1089,7 @@ _v: { k: 'G6.ident', kind: k, hard: !!hard }
 });
 };
 const angleRot = () => {
-const n = this.randChoice([5, 6, 8, 9, 10, 12]); const m = this.randInt(1, Math.floor(n / 2));
+const n = this.randChoice([5, 6, 8, 9, 10, 12]); const m = this.randInt(2, n - 2);
 const names = n <= 8 ? L.slice(0, n) : null;
 const i = this.randInt(0, n - 1); const j = (i + m) % n;
 const a = 360 * m / n;
@@ -1122,7 +1123,7 @@ _v: { k: 'G6.AAp', ang, OA }
 });
 };
 const invTri = () => {
-const tr = this.randChoice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17]]); const what = this.randChoice(['hyp', 'aire']);
+const what = this.randChoice(['hyp', 'aire']); const tr = this.randChoice([[3, 4, 5], [9, 12, 15], [8, 15, 17], [12, 16, 20], ...(what === 'hyp' ? [[6, 8, 10], [5, 12, 13]] : [])]);
 const ang = this.randChoice([50, 75, 110, 130]);
 const ans = what === 'hyp' ? tr[2] : tr[0] * tr[1] / 2;
 return this._h3b_mk({
@@ -1138,11 +1139,12 @@ _v: { k: 'G6.invTri', a: tr[0], b: tr[1], what }
 });
 };
 const rotCentre = () => {
-const cx = this.randInt(-2, 2), cy = this.randInt(-2, 2); const anti = Math.random() < 0.5;
+let cx, cy; do { cx = this.randInt(-2, 2); cy = this.randInt(-2, 2); } while (!cx && !cy); const anti = Math.random() < 0.5;
 let a, b, X, Y;
 do { a = this.randInt(-4, 4); b = this.randInt(-4, 4); const dx = a - cx, dy = b - cy; [X, Y] = anti ? [cx - dy, cy + dx] : [cx + dy, cy - dx]; }
 while ((a === cx && b === cy) || Math.abs(X) > 5 || Math.abs(Y) > 5 || (a === cx || b === cy) && Math.random() < 0.7);
-const fig = this._h3b_grid({ xmin: -5, xmax: 5, ymin: -5, ymax: 5, u: 20, pts: [{ x: a, y: b, l: 'A' }, { x: cx, y: cy, l: 'Ω', c: '#0f172a' }] });
+const fig = this._h3b_grid({ xmin: -5, xmax: 5, ymin: -5, ymax: 5, u: 20, pts: [{ x: a, y: b, l: 'A' }, { x: cx, y: cy, l: 'Ω', c: 'var(--text-main, #0f172a)' }] })
+.replace('<svg ', `<svg role="img" aria-label="Quadrillage gradué de -5 à 5 sur les deux axes, avec le centre Ω(${cx} ; ${cy}) et le point A(${a} ; ${b})." `);
 return this._h3b_mk({
 title: 'Rotation de 90° de centre quelconque (repère)',
 statement: `${fig}Dans un repère orthonormé, on considère les points $\\Omega(${cx} ; ${cy})$ et $A(${a} ; ${b})$.\n**Quelles sont les coordonnées de l'image $A'$ de $A$ par la rotation de centre $\\Omega$ et d'angle $90^\\circ$ ${sens(anti)} ?** (réponse sous la forme $(x ; y)$)`,
@@ -1199,6 +1201,7 @@ _v: { k: 'G6.corde', OA, ang }
 const roue = () => {
 const n = this.randChoice([8, 10, 12, 16, 18, 20, 24]); const st = 360 / n; const s = this.randInt(2, n - 2); const a = st * s;
 const k = this.randInt(1, n); const j = ((k - 1 - s) % n + n) % n + 1;
+if (2 * s === n || j === s) return roue();
 return this._h3b_mk({
 title: 'Problème type brevet : la grande roue',
 statement: `Une grande roue porte ${n} nacelles régulièrement réparties, numérotées de 1 à ${n} dans le sens anti-horaire. La roue tourne de $${f(a)}^\\circ$ dans le sens anti-horaire autour de son centre.\n**Quel est le numéro de la nacelle qui se trouve maintenant à l'emplacement qu'occupait la nacelle n° ${k} ?**`,
@@ -1226,7 +1229,7 @@ const pts = M.map(([u, v]) => ({ x: x0 + (i + (kind !== 'T' && odd ? 1 - u : u))
 s += this._h3b_pg(pts, hl[0] === i + 1 ? coulA : hl[1] === i + 1 ? coulB : coulN) + this._h3b_tx(x0 + (i + 0.5) * c, 17, String(i + 1), { fs: 13 });
 }
 for (const y of [y0 - 3, y0 + c + 3]) s += this._h3b_ln({ x: x0, y }, { x: x0 + n * c, y }, { w: 1, c: '#94a3b8' });
-return this._h3b_svg(2 * x0 + n * c, y0 + c + 10, s);
+return this._h3b_svg(2 * x0 + n * c, y0 + c + 10, s).replace('<svg ', `<svg role="img" aria-label="Frise de ${n} motifs de même forme, numérotés de gauche à droite. ${kind === 'T' ? 'Chaque motif dépasse en haut à droite' : `Les motifs impairs dépassent en haut à droite, les motifs pairs en ${kind === 'S' ? 'haut' : 'bas'} à gauche`}. Le motif ${hl[0]} est en bleu, le motif ${hl[1]} en vert." `);
 };
 const figPavage = (M, b0, hl) => {
 const c = 48, x0 = 10, y0 = 10; let s = '';
@@ -1241,7 +1244,7 @@ s += `<circle cx="${Math.round(p.x * 10) / 10}" cy="${Math.round(p.y * 10) / 10}
 }
 const O = { x: x0 + BL[b0][0] * c, y: y0 + (4 - BL[b0][1]) * c };
 s += `<circle cx="${O.x}" cy="${O.y}" r="9" fill="#ffffff" stroke="#b91c1c" stroke-width="1.4" />` + this._h3b_tx(O.x, O.y + 4.3, 'O', { fs: 12, c: '#b91c1c' });
-return this._h3b_svg(2 * x0 + 4 * c, 2 * y0 + 4 * c, s, 280);
+return this._h3b_svg(2 * x0 + 4 * c, 2 * y0 + 4 * c, s, 280).replace('<svg ', `<svg role="img" aria-label="Pavage de 16 carreaux, en quatre blocs de quatre. Autour du point O : le carreau ${4 * b0 + 1} en haut à droite, le ${4 * b0 + 2} en haut à gauche, le ${4 * b0 + 3} en bas à gauche, le ${4 * b0 + 4} en bas à droite. Les autres blocs sont pareils : 1 à 4 en haut à gauche, 5 à 8 en haut à droite, 9 à 12 en bas à gauche, 13 à 16 en bas à droite. Le carreau ${hl[0]} est en bleu${hl[1] ? `, le carreau ${hl[1]} en vert` : ''}." `);
 };
 const ROSM = [[0.25, 0.1], [1, 0.2], [0.75, 0.85], [0.45, 0.7]];
 const figRosace = (n, hl) => {
@@ -1254,13 +1257,13 @@ const q = P(1.22, th + 0.45 * step * 0.9);
 s += this._h3b_tx(q.x, q.y + 4.5, String(i + 1), { fs: 13 });
 }
 s += `<circle cx="${cx}" cy="${cy}" r="9" fill="#ffffff" stroke="#b91c1c" stroke-width="1.4" />` + this._h3b_tx(cx, cy + 4.3, 'O', { fs: 12, c: '#b91c1c' });
-return this._h3b_svg(224, 224, s, 260);
+return this._h3b_svg(224, 224, s, 260).replace('<svg ', `<svg role="img" aria-label="Rosace autour du point O : motifs de même forme, régulièrement répartis, numérotés de 1 à ${n} dans le sens anti-horaire. Le motif ${hl} est en bleu." `);
 };
 const friseIdent = (hard) => () => {
 const M = this.randChoice(MOTIFS); const kind = this.randChoice(hard ? ['S', 'R', 'S', 'R', 'T'] : ['T', 'S', 'R']);
 const n = this.randInt(5, 7);
 let a, b;
-if (hard) { do { a = this.randInt(1, n); b = this.randInt(1, n); } while (Math.abs(a - b) < 2); }
+if (hard) { const pair = Math.random() < 0.2; do { a = this.randInt(1, n); b = this.randInt(1, n); } while (Math.abs(a - b) < 2 || (kind !== 'T' && ((a - b) % 2 === 0) !== pair)); }
 else { a = this.randInt(1, n - 1); b = a + 1; if (Math.random() < 0.3) [a, b] = [b, a]; }
 const nat = kind === 'T' || Math.abs(a - b) % 2 === 0 ? 'T' : kind;
 const OPT = { T: 'Une translation', S: 'Une symétrie axiale', R: 'Une rotation de $180^\\circ$ (demi-tour)' };
@@ -1309,12 +1312,12 @@ _v: { k: 'G6.friseImg', kind, a, p, q }
 });
 };
 const rosaceFig = (hard) => () => {
-const n = this.randChoice([3, 4, 5, 6, 8, 9, 10, 12]); const step = 360 / n;
+const n = this.randChoice(hard ? [5, 6, 8, 9, 10, 12] : [3, 4, 5, 6, 8, 9, 10, 12]); const step = 360 / n;
 if (!hard) {
-const fig = figRosace(n, 1);
+const a = this.randInt(1, n - 1), fig = figRosace(n, a);
 return this._h3b_mk({
 title: "Lire l'angle d'une rosace",
-statement: `${fig}Cette rosace est formée de motifs identiques, régulièrement répartis autour du point $O$ et numérotés dans le sens anti-horaire.\n**Quel est l'angle, en degrés, de la rotation de centre $O$ qui transforme le motif 1 en le motif 2 ?**`,
+statement: `${fig}Cette rosace est formée de motifs identiques, régulièrement répartis autour du point $O$ et numérotés dans le sens anti-horaire.\n**Quel est l'angle, en degrés, de la rotation de centre $O$, dans le sens anti-horaire, qui transforme le motif ${a} en le motif ${a + 1} ?**`,
 answer: this._h3b_num(step, 2), _hintLeakOk: true,
 hint1: "Compte les motifs : ils partagent le tour complet en angles égaux.",
 hint2: "Rappel : un tour complet mesure $360^\\circ$ ; on le partage en autant d'angles égaux qu'il y a de motifs.",
@@ -1325,6 +1328,7 @@ _v: { k: 'G6.rosFig', hard: false, n }
 const a = this.randInt(1, n); const cr = this.randInt(2, n - 1 > 2 ? n - 2 : 2);
 const demiTour = cr * step === 180; const anti = demiTour || Math.random() < 0.6;
 const img = ((a - 1 + (anti ? cr : -cr)) % n + n) % n + 1;
+if (img === cr) return rosaceFig(true)();
 return this._h3b_mk({
 title: "Image d'un motif dans une rosace",
 statement: `${figRosace(n, a)}Cette rosace est formée de ${n} motifs identiques, régulièrement répartis autour du point $O$ et numérotés dans le sens anti-horaire.\n**Quel est le numéro de l'image du motif ${a} par la rotation de centre $O$ et d'angle $${f(cr * step)}^\\circ$${demiTour ? '' : ' ' + sens(anti)} ?**`,
@@ -1531,14 +1535,15 @@ const X = lo => x0 + (lo + 180) / 360 * w, Y = la => y0 + (90 - la) / 180 * h;
 let s = `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="rgba(59, 130, 246, 0.06)" stroke="#94a3b8" stroke-width="1" />`;
 for (let lo = -150; lo <= 150; lo += 30) s += this._h3b_ln({ x: X(lo), y: Y(90) }, { x: X(lo), y: Y(-90) }, { c: lo === 0 ? '#e11d48' : '#cbd5e1', w: lo === 0 ? 1.8 : 0.8 });
 for (let la = -60; la <= 60; la += 30) s += this._h3b_ln({ x: X(-180), y: Y(la) }, { x: X(180), y: Y(la) }, { c: la === 0 ? 'var(--primary, #2563eb)' : '#cbd5e1', w: la === 0 ? 1.8 : 0.8 });
-for (const la of [60, 30, 0, -30, -60]) s += this._h3b_tx(x0 - 4, Y(la) + 4, la === 0 ? '0°' : `${Math.abs(la)}° ${la > 0 ? 'N' : 'S'}`, { a: 'end', fs: 10, fw: 600, c: '#64748b' });
-for (const lo of [-120, -60, 0, 60, 120]) s += this._h3b_tx(X(lo), y0 + h + 14, lo === 0 ? '0°' : `${Math.abs(lo)}° ${lo > 0 ? 'E' : 'O'}`, { fs: 10, fw: 600, c: '#64748b' });
-s += this._h3b_tx(X(0) + 4, y0 + 10, 'Greenwich', { a: 'start', fs: 10, c: '#e11d48' }) + this._h3b_tx(X(-180) + 4, Y(0) - 4, 'Équateur', { a: 'start', fs: 10, c: 'var(--primary, #2563eb)' });
+for (const la of [60, 30, 0, -30, -60]) s += this._h3b_tx(x0 - 4, Y(la) + 4, la === 0 ? '0°' : `${Math.abs(la)}° ${la > 0 ? 'N' : 'S'}`, { a: 'end', fs: 12, fw: 600, c: 'var(--text-muted, #5b6b7f)' });
+for (const lo of [-120, -60, 0, 60, 120]) s += this._h3b_tx(X(lo), y0 + h + 14, lo === 0 ? '0°' : `${Math.abs(lo)}° ${lo > 0 ? 'E' : 'O'}`, { fs: 12, fw: 600, c: 'var(--text-muted, #5b6b7f)' });
+s += this._h3b_tx(X(0), y0 - 4, 'Greenwich', { fs: 12, c: 'var(--fig-rouge, #dc2626)' }) + this._h3b_tx(X(-180) + 4, Y(0) - 4, 'Équateur', { a: 'start', fs: 12, c: 'var(--primary, #2563eb)' });
 if (lat !== null) { const p = { x: X(lon), y: Y(lat) }; s += this._h3b_dot(p, { c: '#0f172a', r: 4 }) + this._h3b_tx(p.x + 7, p.y - 6, label, { a: 'start', fs: 13 }); }
-return this._h3b_svg(W, H, s, 320);
+const nb = x => `${Math.abs(x) / 30} carreau${Math.abs(x) > 30 ? 'x' : ''}`;
+return this._h3b_svg(W, H, s, 320).replace('<svg ', `<svg role="img" aria-label="Planisphère quadrillé tous les 30 degrés, avec l'équateur et le méridien de Greenwich.${lat === null ? '' : ` Le point ${label} est ${nb(lat)} ${lat > 0 ? 'au-dessus' : 'au-dessous'} de l'équateur et ${nb(lon)} à ${lon > 0 ? 'droite' : 'gauche'} du méridien de Greenwich.`}" `);
 },
 _h3b_figSphere(lab) {
-const c = { x: 150, y: 112 }, R = 82, d = 40, r = Math.sqrt(R * R - d * d);
+const c = { x: 150, y: 112 }, R = 82, d = 48, r = Math.sqrt(R * R - d * d);
 const Hp = { x: c.x, y: c.y - d }, M = { x: c.x + r, y: c.y - d };
 let s = `<circle cx="${c.x}" cy="${c.y}" r="${R}" fill="rgba(59, 130, 246, 0.06)" stroke="var(--text-main, #334155)" stroke-width="2" />`;
 s += `<ellipse cx="${c.x}" cy="${c.y}" rx="${R}" ry="16" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3" />`;
@@ -1546,13 +1551,15 @@ s += `<ellipse cx="${Hp.x}" cy="${Hp.y}" rx="${Math.round(r)}" ry="12" fill="rgb
 s += this._h3b_ln(c, Hp, { dash: '4,3', c: 'var(--primary, #2563eb)', w: 1.6 }) + this._h3b_ln(Hp, M, { c: '#e11d48', w: 1.8 }) + this._h3b_ln(c, M, { c: 'var(--primary, #2563eb)', w: 1.6 });
 s += this._h3b_ra(Hp, M, c, 9);
 s += this._h3b_dot(c, { c: '#0f172a' }) + this._h3b_dot(Hp, { c: '#0f172a' }) + this._h3b_dot(M, { c: '#0f172a' });
-s += this._h3b_tx(c.x - 12, c.y + 6, 'O') + this._h3b_tx(Hp.x - 12, Hp.y - 4, 'H') + this._h3b_tx(M.x + 10, M.y - 4, 'M');
-if (lab.OH) s += this.buildSvgPill(c.x - 30, (c.y + Hp.y) / 2 + 4, lab.OH, lab.OH.startsWith('?'));
+s += this._h3b_tx(c.x - 12, c.y + 6, 'O') + this._h3b_tx(Hp.x - 12, Hp.y - 15, 'H') + this._h3b_tx(M.x + 10, M.y - 4, 'M');
+if (lab.OH) s += this.buildSvgPill(c.x - 30, (c.y + Hp.y) / 2, lab.OH, lab.OH.startsWith('?'));
 if (lab.HM) s += this.buildSvgPill((Hp.x + M.x) / 2, Hp.y - 22, lab.HM, lab.HM.startsWith('?'));
-if (lab.OM) s += this.buildSvgPill((c.x + M.x) / 2 + 22, (c.y + M.y) / 2 + 14, lab.OM, lab.OM.startsWith('?'));
-return this._h3b_svg(300, 210, s, 280);
+if (lab.OM) s += this.buildSvgPill((c.x + M.x) / 2 + 34, (c.y + M.y) / 2 + 24, lab.OM, lab.OM.startsWith('?'));
+const dit = ['OM', 'OH', 'HM'].filter(k => lab[k]).map(k => (lab[k].startsWith('?') ? `${k} est à trouver` : `${k} = ${lab[k].replace('R = ', '')}`)).join(', ');
+return this._h3b_svg(300, 210, s, 280).replace('<svg ', `<svg role="img" aria-label="Sphère de centre O coupée par un plan. La section a pour centre H et passe par le point M. Le triangle OHM est rectangle en H : ${dit}." `);
 },
 _h3b_figPave(L, l, h, o = {}) {
+[L, l, h] = [L, l, h].map(v => v ** 0.4);
 const c = { A: [0, 0, 0], B: [L, 0, 0], C: [L, l, 0], D: [0, l, 0], E: [0, 0, h], F: [L, 0, h], G: [L, l, h], H: [0, l, h] };
 const k = 0.55, ang = Math.PI / 6;
 const pr = p => ({ x: p[0] + k * p[1] * Math.cos(ang), y: p[2] + k * p[1] * Math.sin(ang) });
@@ -1565,13 +1572,13 @@ if (o.poly) s += this._h3b_pg(o.poly.map(n => P[n]), { c: '#e11d48', fill: 'rgba
 for (const [a, b] of hid) s += this._h3b_ln(P[a], P[b], { c: '#94a3b8', w: 1.3, dash: '4,3' });
 for (const [a, b] of vis) s += this._h3b_ln(P[a], P[b], { w: 1.8 });
 const G = { x: (P.A.x + P.G.x) / 2, y: (P.A.y + P.G.y) / 2 };
-for (const n in P) s += this._h3b_lbl(P[n], G, n, { d: 11, fs: 12 });
-if (o.dims) s += this._h3b_side(P.A, P.B, G, o.dims[0]) + this._h3b_side(P.B, P.C, G, o.dims[1]) + this._h3b_side(P.B, P.F, { x: G.x + 60, y: G.y }, o.dims[2]);
+for (const n in P) s += n === 'F' ? this._h3b_tx(P.F.x - 9, P.F.y + 15, n, { fs: 12 }) : n === 'D' ? this._h3b_tx(P.D.x + 10, P.D.y - 6, n, { fs: 12 }) : this._h3b_lbl(P[n], G, n, { d: 11, fs: 12 });
+if (o.dims) s += this._h3b_side(P.A, P.B, G, o.dims[0]) + this._h3b_side(P.B, P.C, G, o.dims[1]) + this._h3b_side(P.C, P.G, G, o.dims[2]);
 if (o.axes) s += this._h3b_tx((P.A.x + P.B.x) / 2, P.A.y + 30, 'x →', { fs: 11, c: '#64748b' }) + this._h3b_tx(P.A.x - 18, (P.A.y + P.E.y) / 2, 'z', { fs: 11, c: '#64748b' }) + this._h3b_tx((P.A.x + P.D.x) / 2 - 10, (P.A.y + P.D.y) / 2 - 2, 'y', { fs: 11, c: '#64748b' });
-return this._h3b_svg(300, 200, s, 300);
+return this._h3b_svg(320, 200, s, 320).replace('<svg ', `<svg role="img" aria-label="Pavé droit ABCDEFGH en perspective, de base ABCD, E au-dessus de A.${o.dims ? ` AB = ${o.dims[0]}, BC = ${o.dims[1]}, AE = ${o.dims[2]}.` : ''}${o.axes ? ' Repère d\'origine A : x suivant AB, y suivant AD, z suivant AE.' : ''}${o.poly ? ` Section ${o.poly.join('')} en rouge.` : ''}" `);
 },
 _h3b_figCone(kind, frac, lab = {}) {
-const S = { x: 150, y: 22 }, by = 168; let s = '';
+const S = { x: 150, y: lab.bas ? 168 : 22 }, by = 190 - S.y; let s = '';
 if (kind === 'cone') {
 const R = 82; const yy = S.y + frac * (by - S.y), rr = R * frac;
 s += `<ellipse cx="150" cy="${by}" rx="${R}" ry="18" fill="rgba(59, 130, 246, 0.06)" stroke="var(--text-main, #334155)" stroke-width="1.8" />`;
@@ -1579,7 +1586,7 @@ s += this._h3b_ln(S, { x: 150 - R, y: by }, { w: 1.8 }) + this._h3b_ln(S, { x: 1
 s += `<ellipse cx="150" cy="${yy.toFixed(1)}" rx="${rr.toFixed(1)}" ry="${(18 * frac).toFixed(1)}" fill="rgba(225, 29, 72, 0.15)" stroke="#e11d48" stroke-width="1.8" />`;
 s += this._h3b_ln(S, { x: 150, y: by }, { dash: '4,3', c: 'var(--primary, #2563eb)', w: 1.4 }) + this._h3b_ln({ x: 150, y: by }, { x: 150 + R, y: by }, { dash: '4,3', c: '#64748b', w: 1.2 });
 s += this._h3b_ln({ x: 150, y: yy }, { x: 150 + rr, y: yy }, { dash: '3,3', c: '#e11d48', w: 1.2 });
-s += this._h3b_tx(150, S.y - 6, 'S') + this._h3b_tx(140, by + 4, 'O', { fs: 12 }) + this._h3b_tx(141, yy + 4, "O'", { fs: 12, c: '#e11d48' });
+s += this._h3b_tx(150, S.y + (lab.bas ? 17 : -6), 'S') + this._h3b_tx(140, by + 4, 'O', { fs: 12 }) + this._h3b_tx(141, yy + 4, "O'", { fs: 12, c: '#e11d48' });
 if (lab.R) s += this.buildSvgPill(150 + R / 2, by + 26, lab.R);
 if (lab.r) s += this.buildSvgPill(150 + rr / 2 + 26, yy - 12, lab.r, lab.r.startsWith('?'));
 } else {
@@ -1593,7 +1600,7 @@ s += this._h3b_tx(top.x, top.y - 6, 'S');
 if (lab.R) s += this.buildSvgPill(129, 186, lab.R);
 if (lab.r) s += this.buildSvgPill((sec[0].x + sec[1].x) / 2 - 40, (sec[0].y + sec[1].y) / 2 + 2, lab.r, lab.r.startsWith('?'));
 }
-return this._h3b_svg(300, 200, s, 280);
+return this._h3b_svg(300, kind === 'cone' && lab.R ? 214 : 200, s, 280).replace('<svg ', `<svg role="img" aria-label="${kind === 'cone' ? `Cône de sommet S${lab.bas ? ', pointe en bas' : ''}, de base un disque de centre O` : 'Pyramide de sommet S à base carrée ABCD'}, avec une section parallèle à la base, en rouge.${lab.R ? ` ${kind === 'cone' ? 'Rayon' : 'Côté'} de la base : ${lab.R}.` : ''}${lab.r ? ` Section : ${lab.r}.` : ''}" `);
 },
 _h3b_figPolyReg(n, names) {
 const c = { x: 150, y: 105 }, R = 78; const P = [];
@@ -1601,10 +1608,10 @@ for (let i = 0; i < n; i++) { const a = Math.PI / 2 + 2 * Math.PI * i / n; P.pus
 let s = this._h3b_pg(P);
 for (const p of P) s += this._h3b_ln(c, p, { c: '#cbd5e1', w: 1, dash: '3,3' });
 P.forEach((p, i) => { s += this._h3b_dot(p, { r: 2.5 }) + this._h3b_lbl(p, c, names[i], { d: 13 }); });
-s += this._h3b_dot(c, { c: '#0f172a' }) + this._h3b_tx(c.x + 10, c.y + 16, 'O');
+s += this._h3b_dot(c, { c: 'var(--text-main, #0f172a)' }) + this._h3b_tx(c.x + 10, c.y + 16, 'O');
 s += `<path d="M ${c.x + 26} ${c.y} A 26 26 0 0 0 ${(c.x + 26 * Math.cos(1)).toFixed(1)} ${(c.y - 26 * Math.sin(1)).toFixed(1)}" fill="none" stroke="#e11d48" stroke-width="1.4" marker-end="url(#h3bArr)" />`;
 const defs = `<defs><marker id="h3bArr" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#e11d48" /></marker></defs>`;
-return this._h3b_svg(300, 210, defs + s, 280);
+return this._h3b_svg(300, 210, defs + s, 280).replace('<svg ', `<svg role="img" aria-label="Polygone régulier de centre O. Ses ${n} sommets, dans le sens anti-horaire à partir du haut : ${names.join(', ')}." `);
 },
 _h4_svgGrid(pts, polys = [], xmin = -6, xmax = 6, ymin = -5, ymax = 5) {
 const u = 22, W = (xmax - xmin) * u, H = (ymax - ymin) * u;

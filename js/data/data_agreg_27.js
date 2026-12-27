@@ -430,7 +430,7 @@ Un avion a $100$ places. Chaque passager se présente avec la probabilité $0{,}
 | $n$ | $104$ | $105$ | $106$ | $107$ |
 |:---|:---|:---|:---|:---|
 | Risque exact | $0{,}006$ | $0{,}017$ | $0{,}040$ | $0{,}081$ |
-| Approximation normale | $0{,}012$ | $0{,}026$ | $0{,}049$ | $0{,}088$ |
+| Approximation normale | $0{,}012$ | $0{,}025$ | $0{,}049$ | $0{,}088$ |
 
 On peut donc vendre $106$ billets. L'approximation remplace $X_n$ par une variable normale $Z$ de même espérance $0{,}9n$ et de même variance $0{,}09n$, avec la correction de continuité $\mathbb{P}(X_n > 100) \approx \mathbb{P}(Z > 100{,}5)$. Elle donne ici la même réponse, de justesse.
 

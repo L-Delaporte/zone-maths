@@ -225,7 +225,7 @@ const good = (a > 0) === up ? inc : dec;
 const bad = good === inc ? dec : inc;
 return this.makeMcq(T, 2, 'Sens de variation et signe de la dérivée',
 'Déduire le sens de variation du signe de la dérivée',
-`Soit $f$ la fonction définie sur $\\mathbb{R}$ par $f(x) = ${px(cs)}$. Sur quel intervalle $f$ est-elle ${up ? 'croissante' : 'décroissante'} ?`,
+`Soit $f$ la fonction définie sur $\\mathbb{R}$ par $f(x) = ${px(cs)}$. Quel est le plus grand intervalle sur lequel $f$ est ${up ? 'croissante' : 'décroissante'} ?`,
 good,
 [bad, `$[${-s} ; +\\infty[$`, `$]-\\infty ; ${-s}]$`, `$[${c} ; +\\infty[$`].filter((o) => o !== good),
 'On étudie le signe de $f\'(x)$ : $f$ est croissante là où $f\'(x) \\geqslant 0$ et décroissante là où $f\'(x) \\leqslant 0$.',

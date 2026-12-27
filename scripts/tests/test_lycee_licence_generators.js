@@ -11385,7 +11385,7 @@ addPre(((V) => {
       return true;
     }
     if (F && /a-t-on \$f\(x\) \\geqslant 0\$/.test(S)) return sameSet(q, (x) => fval(F, x) >= -1e-12, testPts(F.roots));
-    if (F && /est-elle croissante/.test(S)) { const al = (F.roots[0] + F.roots[1]) / 2; return sameSet(q, (x) => (F.a > 0 ? x >= al : x <= al), testPts([al])); }
+    if (F && /plus grand intervalle sur lequel .* est croissante/.test(S)) { const al = (F.roots[0] + F.roots[1]) / 2; return sameSet(q, (x) => (F.a > 0 ? x >= al : x <= al), testPts([al])); }
     if ((m = S.match(/l'inéquation \$(.*?) (\\geqslant|\\leqslant|>|<) 0\$/))) {
       const G = fact(m[1]); if (!G) return 'expression illisible';
       const op = m[2];

@@ -743,7 +743,7 @@ duree: { hint: /durée|temps|âg[eé]|\bans?\b|années?|heures?|minutes?|seconde
 angle: { hint: /\bangles?\b|degrés?|°|radians?|température/, symbols: { deg: '°c?|deg|degr[ée]s?(?:celsius)?', rad: 'rad|radians?' } },
 pourcent: { hint: /%|pourcent|pour cent|\btaux\b|réduction|remise|augment/, symbols: { pc: '%|pourcents?|pour-?cent' } },
 prix: { hint: /€|euro|\bprix\b|coût|coûte|tarif|pay|paie|dépens|facture|montant|somme|salaire|budget|argent/, symbols: { eur: '€|euros?' } },
-vitesse: { hint: /vitesse|allure/, symbols: { kmh: 'km/h', ms: 'm/s' } },
+vitesse: { hint: /vitesse|allure/, symbols: { kmh: 'km/h|kilom[èe]tres?parheure', ms: 'm/s|m[èe]tres?parseconde' } },
 longueur: { hint: /longueur|distance|périmètre|hauteur|largeur|côté|rayon|diamètre|segment|arête|circonférence/, symbols: { mm: 'mm|millim[èe]tres?', cm: 'cm|centim[èe]tres?', dm: 'dm|décim[èe]tres?', dam: 'dam', hm: 'hm', km: 'km|kilom[èe]tres?', m: 'm|m[èe]tres?' } }
 },
 _unitList() {
@@ -766,6 +766,7 @@ return null;
 _statementUnits(statement) {
 const s = String(statement || '')
 .replace(/<[^>]*>/g, ' ')
+.replace(/\ben\s+\$[A-Z]\$/g, ' ') 
 .replace(/\\(?:text|mathrm|mbox)\s*\{([^{}]*)\}/g, '$1')
 .replace(/\^?\{?\\circ\}?/g, '°')
 .replace(/\\%/g, '%')
@@ -781,20 +782,22 @@ const mention = u.symbol.length === 1
 ? `[\\d}]\\s*(?:${u.variants})|(?:^|[^a-zà-ÿ])(?:${u.variants.replace(/^[a-z]\|/, '')})`
 : `(?:^|[^a-zà-ÿ])(?:${u.variants})`;
 if (new RegExp(`(?:${mention})${after}`).test(s)) families.add(u.family);
-if (new RegExp(`(?:^|[\\s(])en\\s+(?:${u.variants})${after}`).test(s)) targets.push(u);
+for (const m of s.matchAll(new RegExp(`(?:^|[\\s(])en\\s+(?:${u.variants}${u.symbol === 'pc' ? '|pourcentages?' : ''})${after}(?!\\s+(?:par|carr|cub))`, 'g'))) targets.push({ family: u.family, symbol: u.symbol, at: m.index });
 }
-return { families, targets };
+const ask = Math.max(-1, ...[...s.matchAll(/calcul|quel|combien|donne|détermine|exprime|converti|retrouve|estime/g)].map((m) => m.index));
+return { families, targets, asked: ask < 0 ? [] : targets.filter((t) => t.at >= ask) };
 },
 _wrongUnit(userClean, expectedClean, exercise) {
 const unit = this._splitUnit(userClean);
 if (!unit) return false;
 const expectedUnit = this._splitUnit(expectedClean);
 if (expectedUnit) return expectedUnit.family !== unit.family || expectedUnit.symbol !== unit.symbol;
-const { families, targets } = this._statementUnits(exercise && exercise.statement);
+const { families, targets, asked } = this._statementUnits(exercise && exercise.statement);
 if (unit.family === 'pourcent' && !families.has('pourcent')) return true;
 if (families.size && !families.has(unit.family)) return true;
-const asked = targets.filter((t) => t.family === unit.family);
-return asked.length > 0 && !asked.some((t) => t.symbol === unit.symbol);
+if (asked.length) return !asked.some((t) => t.symbol === unit.symbol);
+const same = targets.filter((t) => t.family === unit.family);
+return same.length > 0 && !same.some((t) => t.symbol === unit.symbol);
 },
 _stripDecorations(clean) {
 const s = clean
@@ -833,6 +836,7 @@ impossible: ['impossible', 'pas possible', 'c est impossible', 'n existe pas', '
 '+∞': ['+∞', '∞', '+ ∞', '+inf', 'inf', '+infini', 'infini', 'plus infini', '+ infini'],
 '-∞': ['-∞', '- ∞', '-inf', '-infini', 'moins infini', '- infini']
 };
+if (/^(?:(?:il|elle|equation|inequation|systeme|on)\s)?(?:(?:n|ne)\s)?(?:y\s)?(?:(?:a|admet|possede|trouve)\s)?(?:aucune?|pas|0|zero)\ssolutions?(?:\sreelle)?(?:\sdan\s(?:r|ℝ))?$/.test(s)) return '∅';
 for (const [rep, list] of Object.entries(GROUPS)) if (list.includes(s)) return rep;
 return s;
 },
@@ -876,6 +880,11 @@ if (parts.length < 2 || parts.length > 4 || parts.some((p) => !p)) return null;
 return parts;
 },
 _readUserTuple(str, n) {
+const named = String(str).trim().replace(/^\((.*)\)$/, '$1').split(/\s*;\s*|\s+(?:et|ou)\s+|\s*,\s*(?=[a-z]\s*=)/i).map((p) => /^([xyz])\s*=\s*([^=]+)$/i.exec(p.trim()));
+if (named.length === n && named.every(Boolean)) {
+const names = named.map((m) => m[1].toLowerCase());
+if (new Set(names).size === n) return named.map((m) => m[2].trim()).map((v, i) => [names[i], v]).sort((a, b) => (a[0] < b[0] ? -1 : 1)).map((p) => p[1]);
+}
 const s = String(str).replace(/\s+(?:et|ou)\s+/gi, ' , ');
 if (!s.includes(';')) {
 const spaced = this._splitTuple(s.trim().replace(/\s+,\s*|,\s+/g, ';'), false);
@@ -1168,7 +1177,7 @@ if (U.sqrtInDen && !E.sqrtInDen) return { correct: false, advice: 'denominator' 
 if (U.unreduced && !E.unreduced) return { correct: false, advice: 'fraction' };
 return { correct: true };
 }
-if (E.plain && E.decimals !== null && (E.decimals > 0 || /arrondi|près|approch|décimale/i.test(statement))) {
+if (E.plain && E.decimals !== null && ((!statement || !U.plain) && E.decimals > 0 || /arrondi|(?:^|[^a-zà-ÿ])près|approch|troncature|tronqu|chiffres? après la virgule|\b(?:au|aux) (?:dix|cent|mill)ièmes?/i.test(statement))) {
 const p = Math.pow(10, Math.max(E.decimals, this._askedDecimals(statement))); 
 if (this._closeEnough(Math.round(U.value * p) / p, E.value)) return { correct: false, advice: U.plain ? 'rounding' : 'approx' };
 }
@@ -1185,7 +1194,10 @@ const cleanUser = this._normalizeMath(userAnswer);
 const cleanExpected = this._normalizeMath(expected);
 if (!cleanUser) return { correct: false };
 if (cleanUser === cleanExpected) return { correct: true };
-if (this._isWordAnswer(expected)) return { correct: this._canonWords(userAnswer) === this._canonWords(expected) };
+if (this._isWordAnswer(expected)) {
+const [u, e] = [this._canonWords(userAnswer), this._canonWords(expected)];
+return { correct: u === e || (e === '∅' && u === 'impossible') };
+}
 const expTuple = this._splitTuple(expected, false);
 if (expTuple) {
 const userTuple = this._readUserTuple(userAnswer, expTuple.length);
@@ -1250,7 +1262,19 @@ if (!/x/i.test(attendu)) s = s.replace(/([\dπ)])\s*x\s*(?=[\d(√π])/gi, '$1×
 if (!attendu.includes(':')) s = s.replace(/^((?:\s*[a-z]\s*=)?\s*-?\d+(?:[.,]\d+)?)\s*:\s*(\d+(?:[.,]\d+)?\s*)$/i, '$1/$2'); 
 return /[a-z]/i.test(attendu) ? s : this._withoutCountedWord(s, exercise.statement);
 },
+_withoutAskedUnit(typed, statement) {
+const m = /^(\s*-?\d(?:[\d\s.,/]*\d)?)\s*([^\d\s.,;=+(){}[\]*^√π-][^\d;=+(){}[\]]{0,30}?)\s*\.?\s*$/.exec(typed);
+if (!m) return typed;
+const flat = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[·⋅.×]/g, '').replace(/μ/g, 'µ').replace(/\s+/g, ' ').trim();
+const unit = flat(m[2]), known = this._splitUnit(this._normalizeMath('1' + m[2]));
+if (!unit || (known && known.body === '1')) return typed; 
+const s = flat(String(statement || '').replace(/<[^>]*>/g, ' ').replace(/\\(?:text|mathrm|mbox)\s*\{([^{}]*)\}/g, '$1').replace(/\\Omega/g, 'Ω').replace(/\\cdot/g, '·').replace(/\\[,;:! ]|[~$*]/g, ' '));
+const start = [...s.matchAll(/(?:^|[\s(])en /g)].map((e) => s.slice(e.index + e[0].length));
+const short = { ohm: ['ohms', 'ω'], ohms: ['ohm', 'ω'], 'ω': ['ohms', 'ohm'] }[unit] || [];
+return start.some((t) => [unit, unit + 's', ...short].some((u) => t.startsWith(u) && !/^[a-zµω0-9/^'’]/.test(t.slice(u.length)))) ? m[1] : typed;
+},
 _withoutCountedWord(typed, statement) {
+typed = this._withoutAskedUnit(typed, statement);
 const m = /^(\s*-?\d[\d\s.,/]*?)\s*([a-zà-ÿœ][a-zà-ÿœ'’ -]{2,40}?)\s*\.?\s*$/i.exec(typed);
 if (!m) return typed;
 const word = ` ${this._canonWords(m[2])} `;
@@ -1288,7 +1312,7 @@ const sum = mixed[1] ? `-${mixed[2]}-${mixed[3]}/${mixed[4]}` : `${mixed[2]}+${m
 if (expectedList.some((e) => this._matchExpected(sum, String(e), exercise).advice === 'unfinished')) advice = 'unfinished';
 }
 const value = this._stripDecorations(this._normalizeMath(userAnswer)), members = value.split(/[=≈≃]/);
-if (!advice && /x/i.test(String(userAnswer)) && (/x/i.test(value) || members.length > 1) && !expectedList.some((e) => /[a-z]/i.test(String(e)))) advice = 'onlyValue';
+if (!advice && /x/i.test(String(userAnswer)) && (/x/i.test(value) || members.length > 1) && !expectedList.some((e) => /[a-z;]/i.test(String(e)))) advice = 'onlyValue';
 if (!advice && members.length > 1 && !expectedList.some((e) => /[=≈≃a-z]/i.test(String(e)))
 && [members[members.length - 1], /^-?[\d.]+$/.test(members[0]) ? members[0] : ''].some((m) => m && expectedList.some((e) => this._matchExpected(m, String(e), exercise).correct))) advice = 'onlyValue';
 if (!advice && this._tupleForNumber(userAnswer, expectedList, exercise.statement)) advice = 'oneNumber';
@@ -1470,13 +1494,13 @@ return this.checkDeveloppement(str, String(expected).replace(/^\s*y\s*=\s*/, '')
 _parseIntervals(str) {
 const s = String(str == null ? '' : str).replace(/\$/g, '').replace(/\\left|\\right/g, '').replace(/[−–—]/g, '-')
 .replace(/\\cup/g, '∪').replace(/\\infty|infinity|infini|inf/gi, '∞').replace(/([-+;\s\]\[])oo/gi, '$1∞').replace(/\\pi/g, 'π')
-.replace(/^\s*(?:S\s*=|x\s*(?:∈|\\in)\s*)/i, '').trim();
+.replace(/^\s*(?:S\s*=|x\s*(?:∈|\\in)\s*)/i, '').replace(/([[\]∅ℝR}])\s*[.,;]\s*$/, '$1').trim();
 if (!s) return null;
 if (/^(?:∅|\\emptyset|\\varnothing|\{\s*\}|aucune?(?:\s+solution)?|ensemble vide|vide)$/i.test(s)) return [];
 if (/^(?:ℝ|R|\\mathbb\{R\})$/.test(s)) return [{ l: ']', a: '-∞', b: '+∞', r: '[' }];
 const out = [];
 const itv = /\s*([[\]])\s*([^;[\]∪]+?)\s*;\s*([^;[\]∪]+?)\s*([[\]])\s*/y;
-const sep = /(?:∪|U|u|union)\s*/y;
+const sep = /(?:∪|union|ou|U|u)\s*/y;
 let pos = 0;
 while (pos < s.length) {
 itv.lastIndex = pos;
@@ -2218,7 +2242,8 @@ const normInitial = plain(initialRHS);
 const normFirst = plain(firstTerm);
 const number = (t) => { const m = /^(-?)(?:\\d?frac\{(\d+)\}\{(\d+)\}|(\d+(?:(?:\{,\}|[.,])\d+)?))$/.exec(t); return m ? (m[1] ? -1 : 1) * (m[2] ? m[2] / m[3] : parseFloat(m[4].replace('{,}', '.').replace(',', '.'))) : null; };
 const [given, first] = [number(normInitial), number(normFirst)];
-const isDatum = /^-?\d+(?:(?:\{,\}|[.,])\d+)?(?:\\text\{[^{}]*\})?$/.test(normInitial) || (given !== null && first !== null && Math.abs(given - first) > 1e-9) || !this._canPrefix(initialRHS, firstTerm, doute, /\(/.test(varName) && !/^#/m.test(statement));
+const before = cleanedSol.slice(0, cleanedSol.indexOf(fullMatch));
+const isDatum = /(?:^|[\s(])(?:avec|en|pour|si|prenons|prendre|choisir)\s*$/i.test(before) || /^-?\d+(?:(?:\{,\}|[.,])\d+)?(?:\\text\{[^{}]*\})?$/.test(normInitial) || (given !== null && first !== null && Math.abs(given - first) > 1e-9) || !this._canPrefix(initialRHS, firstTerm, doute, /\(/.test(varName) && !/^#/m.test(statement));
 if (!isDatum && !normFirst.startsWith(normInitial) && !normInitial.startsWith(normFirst)) {
 cleanedSol = cleanedSol.replace(fullMatch, () => {
 const delim = prefix.startsWith('$$') ? '$$' : '$';

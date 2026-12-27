@@ -98,7 +98,7 @@ function checkExact(q, ch, tier) {
   if (answer.includes('.')) good(answer.replace(/\./g, ','), 'virgule décimale refusée');
   if (shape.kind === 'number') {
     good(`x = ${answer}`, '« x = » refusé');
-    const unit = statement.match(UNIT_ASKED);
+    const unit = [...statement.matchAll(new RegExp(UNIT_ASKED.source.replace('*(mm²', '*(mg/dL|mm²'), 'g'))].pop();
     if (unit) good(`${answer} ${unit[1]}`, 'unité de l\'énoncé refusée');
     if (/(?:écriture|forme) décimale/i.test(statement) && !/combien de zéros/i.test(statement)) {
       const copy = statement.match(/([\d{},]+)\s*\\times\s*10\^\{(-?\d+)\}/);
