@@ -5111,7 +5111,7 @@
           [/Programme de calcul Scratch avec variables/, { h1: 'Suis les instructions dans l\'ordre en notant la valeur des variables après chaque ligne.', h2: `${VAR} Ici, la multiplication est faite avant l'ajout car elle est écrite avant dans le script.` }],
           [/Affectation d'une variable/, { h1: 'La variable a une valeur de départ, puis l\'instruction « ajouter » modifie cette valeur.', h2: VAR }],
           [/Test conditionnel Si/, { h1: 'Compare la valeur de la variable au nombre de la condition : la condition est-elle vraie ou fausse ?', h2: SI }],
-          [/nombre relatif/, { h1: 'Exécute les deux instructions dans l\'ordre ; pour la multiplication, applique la règle des signes.', h2: `${VAR} Règle des signes : le produit de deux nombres de signes contraires est négatif.` }],
+          [/nombre relatif/, { h1: 'Exécute les deux instructions dans l\'ordre, en commençant par la multiplication. Regarde bien le signe du nombre choisi.', h2: `${VAR} Règle des signes : le produit de deux nombres de signes contraires est négatif.` }],
           [/Retrouver le nombre de départ/, { h1: 'Remonte le script en partant du résultat : chaque instruction est remplacée par l\'opération inverse, dans l\'ordre inverse.', h2: 'L\'opération inverse de « multiplier par $k$ » est « diviser par $k$ » ; celle de « ajouter $a$ » est « soustraire $a$ ».' }],
           [/variable et condition/, { h1: 'Teste la condition avec la valeur donnée, puis effectue uniquement le calcul de la branche correspondante.', h2: SI }],
           [/mise au carré/, { h1: 'Exécute les instructions dans l\'ordre : la mise au carré porte sur la nouvelle valeur de x.', h2: `${VAR} Mettre au carré : $x \\times x$.` }],
@@ -5481,7 +5481,7 @@
       const limit = this.randInt(8, 45);
       const n = this.randInt(3, limit + 18);
       const thenValue = this.randInt(12, 90);
-      const elseValue = this.randInt(2, 55);
+      const autre = this.randInt(2, 55), elseValue = autre === thenValue ? autre + 1 : autre;
       const result = n > limit ? thenValue : elseValue;
       return {
         chapterId: '4A1',
@@ -5729,16 +5729,16 @@
       ],
       3: [
         () => {
-          const n = this.randInt(4, 10);
-          const S = n * (n + 1) / 2;
+          const n = this.randInt(4, 7), d = this.randInt(0, 5), p = this.randInt(1, 4), V = Array.from({ length: n }, (_, k) => d + p * (k + 1));
+          const S = V.reduce((u, v) => u + v, 0);
           return Q({
             title: 'Boucle avec deux variables',
-            statement: `On exécute le script suivant :${code(['quand drapeau cliqué', 'mettre [i] à 0', 'mettre [S] à 0', `répéter ${n} fois`, '    ajouter 1 à [i]', '    ajouter i à [S]', 'dire (S)'])}**Quelle valeur le lutin dit-il ?**`,
+            statement: `On exécute le script suivant :${code(['quand drapeau cliqué', `mettre [i] à ${d}`, 'mettre [S] à 0', `répéter ${n} fois`, `    ajouter ${p} à [i]`, '    ajouter i à [S]', 'dire (S)'])}**Quelle valeur le lutin dit-il ?**`,
             answer: String(S),
-            hint1: 'Fais un tableau des valeurs de i et de S à la fin de chaque tour de boucle : au premier tour, i devient 1 puis on l\'ajoute à S.',
+            hint1: `Fais un tableau des valeurs de i et de S à la fin de chaque tour de boucle : au premier tour, i devient ${d + p}, puis on l'ajoute à S.`,
             hint2: `${BOUCLE} Dans une boucle, une variable peut servir de compteur (i) et une autre d'accumulateur (S).`,
-            solution: `À chaque tour, i augmente de 1 puis on ajoute sa nouvelle valeur à S : S reçoit successivement $${Array.from({ length: n }, (_, k) => k + 1).join(', ')}$.\n$$S = ${Array.from({ length: n }, (_, k) => k + 1).join(' + ')} = ${S}$$\n**Conclusion :** le lutin dit $${S}$.`,
-            _v: { k: '4A1.somme', n }
+            solution: `À chaque tour, i augmente de ${p}, puis on ajoute sa nouvelle valeur à S : S reçoit successivement $${V.join('$, $')}$.\n$$S = ${V.join(' + ')} = ${S}$$\n**Conclusion :** le lutin dit $${S}$.`,
+            _v: { k: '4A1.somme', n, d, p }
           });
         },
         () => {
@@ -5909,8 +5909,8 @@
             aut: [...init, ...corps(autre, ajout, '>')]
           };
           const faux = this.shuffle(['raz', 'met', 'inv', 'aut']).slice(0, 3), ord = this.shuffle(['bon', ...faux]);
-          const lettre = id => 'ABCD'[ord.indexOf(id)];
-          const lignes = ord.flatMap((id, i) => [`--- Programme ${'ABCD'[i]} ---`, ...V[id], '']).slice(0, -1);
+          const lettre = id => '1234'[ord.indexOf(id)];
+          const lignes = ord.flatMap((id, i) => [`--- Programme ${'1234'[i]} ---`, ...V[id], '']).slice(0, -1);
           const pourquoi = {
             raz: 'score est remis à $0$ à chaque déclenchement : il ne peut pas s\'accumuler',
             met: 'score reçoit toujours la même valeur au lieu d\'augmenter',
@@ -6517,7 +6517,7 @@
     if (t === 1) {
       const vtype = this.randChoice(['contrary_dec', 'contrary_frac', 'sum_probs']);
       if (vtype === 'contrary_dec') {
-        const pStep = this.randInt(1, 19);
+        let pStep; do { pStep = this.randInt(1, 19); } while (pStep === 10);
         const p = +(pStep * 0.05).toFixed(2);
         const ans = +(1 - p).toFixed(2);
         return {
@@ -6552,6 +6552,21 @@
       } else {
         // Expérience tirée au hasard ; distracteurs = nombre d'issues, 100 (confusion avec 100 %), 0, probabilité d'une issue
         const n = this.randInt(3, 20), q = this.randChoice(['sum', 'sum', 'each']);
+        if (q === 'sum' && this.randInt(1, 4) > 1) {
+          // Variante : reconnaître la liste de probabilités dont la somme vaut 1
+          let a, b; do { a = this.randInt(5, 45); b = 10 * this.randInt(1, 4); } while (a % 10 === 0 || a + b > 80);
+          const c = 100 - a - b, liste = (...l) => l.map(x => `$${this.formatDecimal(x / 100)}$`).join(' ; ');
+          const bon = liste(a, b, c), choix = this.shuffle([bon, liste(a, b, c - 10), liste(a, b, c + 10), liste(a, b, 100 - a - b / 10)]);
+          const col = this.randChoice(['rouge, bleu et vert', 'jaune, vert et rose', 'blanc, gris et noir']);
+          return {
+            chapterId: '4D2', tier: 1, title: "Somme des probabilités de toutes les issues (4ème)",
+            statement: `Une roue a trois secteurs : ${col}. Ils n'ont pas tous la même taille.\n**Quelle liste peut donner les probabilités de ces trois issues ?**`,
+            type: "mcq", options: choix, answer: bon, correctIndex: choix.indexOf(bon),
+            hint1: 'La roue s\'arrête forcément sur l\'une des trois couleurs. Que vaut la somme des trois probabilités ?',
+            hint2: 'Additionne les trois nombres de chaque liste, en écrivant deux chiffres après la virgule.',
+            solution: `La somme des probabilités de toutes les issues vaut $1$. Une seule liste convient :\n$$${this.formatDecimal(a / 100)} + ${this.formatDecimal(b / 100)} + ${this.formatDecimal(c / 100)} = 1$$`
+          };
+        }
         const ctx = this.randChoice([
           `On lance un dé équilibré à $${n}$ faces numérotées de 1 à $${n}$.`,
           `Une roue est partagée en $${n}$ secteurs identiques, numérotés de 1 à $${n}$ ; on la fait tourner.`,
@@ -6975,8 +6990,8 @@
         () => {
           // Condition sur un lancer tirée au hasard ; kk = nombre de faces gagnantes à chaque lancer
           const n = this.randChoice([4, 6, 8, 10, 12, 20]);
-          const ty = this.randChoice(['le', 'ge', 'face', 'pair']);
-          const k = ty === 'face' ? 1 : ty === 'pair' ? n / 2 : this.randInt(1, Math.min(4, n / 2));
+          const ty = this.randChoice(['le', 'le', 'ge', 'ge', 'face', 'face', 'pair']);
+          const k = ty === 'face' ? 1 : ty === 'pair' ? n / 2 : this.randInt(2, Math.max(2, Math.min(5, n / 2 - 1)));
           const j = this.randInt(1, n);
           const cond = { le: `un numéro inférieur ou égal à $${k}$`, ge: `un numéro supérieur ou égal à $${n - k + 1}$`, face: `le numéro $${j}$`, pair: 'un numéro pair' }[ty];
           const bad = { le: `supérieur à $${k}$`, ge: `inférieur à $${n - k + 1}$`, face: `différent de $${j}$`, pair: 'impair' }[ty];
@@ -7079,16 +7094,18 @@
           });
         },
         () => {
-          const n1 = this.randChoice([4, 6, 8, 10, 12]), n2 = this.randChoice([4, 6, 8, 10, 12]);
-          const o1 = n1 / 2, o2 = n2 / 2, N = n1 * n2, odd = o1 * o2;
+          // Six faces portant des nombres quelconques : la part des nombres impairs change d'un dé à l'autre
+          const de = o => [...this.shuffle([1, 3, 5, 7, 9]).slice(0, o), ...this.shuffle([2, 4, 6, 8]).slice(0, 6 - o)].sort((x, y) => x - y);
+          let o1, o2; do { o1 = this.randInt(2, 5); o2 = this.randInt(2, 5); } while (o1 === 3 && o2 === 3);
+          const L1 = de(o1), L2 = de(o2), odd = o1 * o2, N = 36;
           return Q({
             title: 'Défi : produit pair avec deux dés',
-            statement: `On lance un dé équilibré à $${n1}$ faces et un dé équilibré à $${n2}$ faces (faces numérotées à partir de 1), puis on **multiplie** les deux numéros obtenus.\n**Quelle est la probabilité que le produit soit pair ?** (Réponse sous forme de fraction)`,
+            statement: `On lance deux dés équilibrés à six faces. Les faces du premier portent les nombres $${L1.join(' ; ')}$. Celles du second portent les nombres $${L2.join(' ; ')}$. On **multiplie** les deux nombres obtenus.\n**Quelle est la probabilité que le produit soit pair ?** (Réponse sous forme de fraction)`,
             answer: A(N - odd, N),
             hint1: 'Un produit est impair seulement dans un cas précis : lequel ? Calcule la probabilité de ce cas, puis passe à l\'événement contraire.',
-            hint2: `Un produit de deux entiers est impair si et seulement si les deux facteurs sont impairs. ${CONTR}`,
-            solution: `**Étape 1.** Produit impair $\\iff$ les deux numéros sont impairs : probabilités $\\frac{${o1}}{${n1}}$ et $\\frac{${o2}}{${n2}}$.\n**Étape 2.** $P(\\text{impair}) = \\frac{${o1}}{${n1}} \\times \\frac{${o2}}{${n2}} = \\frac{${odd}}{${N}}$.\n**Étape 3.** $P(\\text{pair}) = 1 - \\frac{${odd}}{${N}} = \\frac{${N - odd}}{${N}} = ${F(N - odd, N)}$.\n**Conclusion :** la probabilité est $${F(N - odd, N)}$.`,
-            _v: { k: '4D2.prodPair', n1, n2 }
+            hint2: `Un produit de deux entiers est impair seulement si les deux nombres sont impairs. Compte les faces impaires de chaque dé. ${CONTR}`,
+            solution: `**Étape 1.** Le produit est impair seulement si les deux nombres sont impairs : probabilités $\\frac{${o1}}{6}$ et $\\frac{${o2}}{6}$.\n**Étape 2.** $P(\\text{impair}) = \\frac{${o1}}{6} \\times \\frac{${o2}}{6} = \\frac{${odd}}{36}$.\n**Étape 3.** $P(\\text{pair}) = 1 - \\frac{${odd}}{36} = ${FS(N - odd, N)}$.\n**Conclusion :** la probabilité est $${F(N - odd, N)}$.`,
+            _v: { k: '4D2.prodPair', L1, L2 }
           });
         }
         ])())
@@ -7625,7 +7642,7 @@
     if (t === 1) {
       const vtype = this.randChoice(['hyp_to_radius', 'radius_to_hyp', 'circumcenter_hyp']);
       if (vtype === 'hyp_to_radius') {
-        const hyp = this.randInt(5, 15) * 2;
+        const hyp = this.randInt(9, 60);
         return {
           chapterId: '4G2',
           tier: 1,
@@ -7637,7 +7654,7 @@
           solution: `$$R = \\frac{\\text{Hypoténuse}}{2} = \\frac{${hyp}}{2} = ${hyp / 2}\\text{ cm}$$`
         };
       } else if (vtype === 'radius_to_hyp') {
-        const r = this.randChoice([3, 4, 5, 6, 7, 8, 9, 10]);
+        const r = this.randInt(3, 25);
         const hyp = r * 2;
         return {
           chapterId: '4G2',
@@ -7696,24 +7713,27 @@
         };
       } else if (vtype === 'reciprocal_median') {
         const m = this.randInt(4, 10);
-        const bc = m * 2;
+        const bc = m * 2, D = this.randChoice(['A', 'B', 'C']), E = 'ABC'.replace(D, ''), oui = this.randChoice([true, false]);
+        const am = oui ? m : m + this.randChoice([-1, 1]), juste = oui ? `Il est rectangle en ${D}` : `Il n'est pas rectangle en ${D}`;
         const opts = this.shuffle([
-          "Il est rectangle en A",
+          `Il est rectangle en ${D}`,
           "Il est équilatéral",
-          "Il est isocèle en B",
-          "On ne peut pas savoir"
+          `Il est isocèle en ${D}`,
+          `Il n'est pas rectangle en ${D}`
         ]);
         return {
           chapterId: '4G2',
           tier: 2,
           title: "Réciproque de la médiane (4ème)",
-          statement: `Dans un triangle $ABC$, $M$ est le milieu de $[BC]$. On mesure $BC = ${bc}\\text{ cm}$ et $AM = ${m}\\text{ cm}$.\n**Que peut-on affirmer sur la nature du triangle $ABC$ ?**`,
+          statement: `Dans un triangle $ABC$, $M$ est le milieu de $[${E}]$. On donne $${E} = ${bc}$ cm et $${D}M = ${am}$ cm.\n**Que peut-on affirmer sur la nature du triangle $ABC$ ?**`,
           type: "mcq",
           options: opts,
-          answer: "Il est rectangle en A",
-          correctIndex: opts.indexOf("Il est rectangle en A"),
+          answer: juste,
+          correctIndex: opts.indexOf(juste),
           hint1: "Si dans un triangle, la médiane relative à un côté mesure la moitié de ce côté, alors ce triangle est rectangle.",
-          solution: `On a $AM = ${m}\\text{ cm}$ et $\\frac{BC}{2} = \\frac{${bc}}{2} = ${m}\\text{ cm}$ : la médiane issue de $A$ mesure la moitié du côté opposé.\nD'après la réciproque de la propriété de la médiane, le triangle $ABC$ est rectangle en $A$ (en effet, $MA = MB = MC$, donc $A$ est sur le cercle de diamètre $[BC]$).`
+          solution: `La moitié de $${E}$ est $${bc} \\div 2 = ${m}$ cm.\n` + (oui
+            ? `La médiane $[${D}M]$ mesure aussi $${m}$ cm. Donc $MA = MB = MC$ : le point $${D}$ est sur le cercle de diamètre $[${E}]$, et le triangle $ABC$ est rectangle en $${D}$.`
+            : `La médiane $[${D}M]$ mesure $${am}$ cm. Si le triangle était rectangle en $${D}$, elle mesurerait la moitié de l'hypoténuse $[${E}]$, soit $${m}$ cm. Le triangle $ABC$ n'est donc pas rectangle en $${D}$.`)
         };
       } else {
         const r = this.randInt(4, 12);
@@ -7772,7 +7792,7 @@
       const vtype = this.randChoice(['semicircle_right', 'complementary_angles']);
       if (vtype === 'semicircle_right') {
         const tri = this.randChoice([
-          { name: "MNP", d1: "M", d2: "N", opp: "P" },
+          ...['MNP', 'DEF', 'KLM', 'IJK', 'PQR', 'UVW'].flatMap((n) => [0, 1, 2].map((i) => ({ name: n, d1: n[(i + 1) % 3], d2: n[(i + 2) % 3], opp: n[i] }))),
           { name: "ABC", d1: "A", d2: "B", opp: "C" },
           { name: "EFG", d1: "E", d2: "G", opp: "F" },
           { name: "RST", d1: "S", d2: "T", opp: "R" }
@@ -7975,15 +7995,18 @@
           });
         },
         () => {
-          const good = 'Elles sont parallèles';
+          const PAR = 'Elles sont parallèles', RIEN = 'On ne peut rien affirmer', cas = this.randChoice([0, 1, 2, 2]), k = this.randChoice([0.35, 0.4, 0.62]);
+          const I = mid(A, B, 'I'), J = cas === 0 ? mid(A, C, 'J') : cas === 1 ? mid(B, C, 'J') : { n: 'J', x: A.x + (C.x - A.x) * k, y: A.y + (C.y - A.y) * k };
+          const cote = cas === 1 ? 'BC' : 'AC', autre = cas === 1 ? 'AC' : 'BC';
           return this._h4_mcq('4G2', t, {
             title: 'Droite des milieux et parallélisme',
-            statement: `${figIJ()}Dans le triangle $ABC$, $I$ est le milieu de $[AB]$ et $J$ est le milieu de $[AC]$.\n**Que peut-on affirmer des droites $(IJ)$ et $(BC)$ ?**`,
-            hint1: 'La droite $(IJ)$ passe par les milieux de deux côtés du triangle : quelle propriété du cours parle exactement de cette situation ?',
+            statement: `${this._h4_svgTri([A, B, C], [I, J], [[I, J]])}Dans le triangle $ABC$, $I$ est le milieu de $[AB]$ et $J$ est ${cas < 2 ? 'le milieu' : 'un point'} de $[${cote}]$. La figure n'est pas à l'échelle.\n**Que peut-on affirmer des droites $(IJ)$ et $(${autre})$ ?**`,
+            hint1: 'Que sait-on exactement du point $I$ ? Et du point $J$ ? Relis l\'énoncé, sans te fier à la figure.',
             hint2: '**Théorème de la droite des milieux** (première partie) : dans un triangle, la droite qui passe par les milieux de deux côtés a une position particulière par rapport au troisième côté.',
-            solution: `Dans le triangle $ABC$, la droite $(IJ)$ passe par les milieux $I$ de $[AB]$ et $J$ de $[AC]$.\nD'après le théorème de la droite des milieux, elle est **parallèle** au troisième côté : $(IJ) \\parallel (BC)$.`,
-            _v: { k: '4G2.par' }
-          }, good, ['Elles sont perpendiculaires', 'Elles sont sécantes en un point de $[BC]$', 'On ne peut rien affirmer sans mesurer']);
+            solution: cas < 2 ? `La droite $(IJ)$ passe par les milieux $I$ de $[AB]$ et $J$ de $[${cote}]$.\nD'après le théorème de la droite des milieux, elle est **parallèle** au troisième côté : $(IJ) \\parallel (${autre})$.`
+              : `On sait que $I$ est un milieu, mais $J$ peut être n'importe où sur $[${cote}]$. Le théorème de la droite des milieux demande **deux** milieux : il ne s'applique pas.\nSelon la place de $J$, les droites $(IJ)$ et $(${autre})$ sont parallèles ou sécantes : on ne peut rien affirmer.`,
+            _v: { k: '4G2.par', milieux: cas < 2 }
+          }, cas < 2 ? PAR : RIEN, [cas < 2 ? RIEN : PAR, 'Elles sont perpendiculaires', `Elles se coupent en un point situé entre $${autre[0]}$ et $${autre[1]}$`]);
         },
         () => {
           const ac = this.randInt(3, 30) * 2 + this.randChoice([0, 1]);
@@ -8550,24 +8573,27 @@
         // Lettres tirées au hasard ; variante « quel nom convient ? » (piège : l'ordre des sommets).
         const [qa, qb, qc, qd] = this.shuffle('ABCDEFGHIJKLMNPRSTUV'.split('')).slice(0, 4);
         const quad = { a: qa, b: qb, c: qc, d: qd, name: `${qa}${qb}${qd}${qc}` };
-        const askName = this.randInt(0, 1) === 1;
-        const ansQ = askName ? quad.name : "Un parallélogramme";
+        const askName = this.randInt(0, 3) === 0;
+        // Nature : aucune donnée de plus, deux côtés consécutifs égaux ou un angle droit.
+        const nature = this.randInt(0, 2);
+        const natures = ["Un parallélogramme, sans autre précision", "Un losange", "Un rectangle", "Un trapèze qui n'est pas un parallélogramme"];
+        const ansQ = askName ? quad.name : natures[nature];
         const opts = this.shuffle(askName
           ? [quad.name, `${qa}${qb}${qc}${qd}`, `${qa}${qc}${qb}${qd}`, `${qa}${qd}${qb}${qc}`]
-          : ["Un parallélogramme", "Un trapèze non parallélogramme", "Un losange obligatoire", "Un rectangle obligatoire"]);
+          : natures.slice());
         return {
           chapterId: '4G3',
           tier: 2,
           title: "Nature du quadrilatère formé par translation (4ème)",
           statement: askName
             ? `Le point $${quad.d}$ est l'image du point $${quad.c}$ par la translation qui transforme $${quad.a}$ en $${quad.b}$ (les quatre points ne sont pas alignés).\n**Quel quadrilatère est un parallélogramme ?**`
-            : `Les points $${quad.a}$, $${quad.b}$ et $${quad.c}$ ne sont pas alignés. Si le point $${quad.d}$ est l'image du point $${quad.c}$ par la translation qui transforme $${quad.a}$ en $${quad.b}$, quelle est la nature du quadrilatère $${quad.name}$ ?`,
+            : `Les points $${quad.a}$, $${quad.b}$ et $${quad.c}$ ne sont pas alignés${['', `, et $${quad.a}${quad.b} = ${quad.a}${quad.c}$`, `, et l'angle $\\widehat{${quad.b}${quad.a}${quad.c}}$ est droit`][nature]}. Si le point $${quad.d}$ est l'image du point $${quad.c}$ par la translation qui transforme $${quad.a}$ en $${quad.b}$, que peut-on dire de plus précis sur le quadrilatère $${quad.name}$ ?`,
           type: "mcq",
           options: opts,
           answer: ansQ,
           correctIndex: opts.indexOf(ansQ),
           hint1: `Les segments [${quad.a}${quad.b}] et [${quad.c}${quad.d}] sont parallèles, de même sens et de même longueur.`,
-          solution: `La translation qui transforme $${quad.a}$ en $${quad.b}$ transforme $${quad.c}$ en $${quad.d}$ : les segments $[${quad.a}${quad.b}]$ et $[${quad.c}${quad.d}]$ sont parallèles, de même longueur, et « vont dans le même sens ». Le quadrilatère $${quad.name}$ est donc un **parallélogramme**.${askName ? `\nAttention à l'ordre des sommets : dans $${quad.name}$, $[${quad.a}${quad.b}]$ et $[${quad.d}${quad.c}]$ sont des côtés opposés ; $${qa}${qb}${qc}${qd}$ serait un quadrilatère croisé.` : ''}`
+          solution: `La translation qui transforme $${quad.a}$ en $${quad.b}$ transforme $${quad.c}$ en $${quad.d}$ : les segments $[${quad.a}${quad.b}]$ et $[${quad.c}${quad.d}]$ sont parallèles, de même longueur, et « vont dans le même sens ». Le quadrilatère $${quad.name}$ est donc un **parallélogramme**.${askName ? '' : ['\nOn ne sait rien de plus sur ses côtés ni sur ses angles.', `\nDeux côtés qui se suivent, $[${quad.a}${quad.b}]$ et $[${quad.a}${quad.c}]$, ont la même longueur : c\'est un **losange**.`, `\nIl a un angle droit : c\'est un **rectangle**.`][nature]}${askName ? `\nAttention à l'ordre des sommets : dans $${quad.name}$, $[${quad.a}${quad.b}]$ et $[${quad.d}${quad.c}]$ sont des côtés opposés ; $${qa}${qb}${qc}${qd}$ serait un quadrilatère croisé.` : ''}`
         };
       } else if (vtype === 'parallel_lines') {
         // Variante paramétrée : position de (d) par rapport à (AB) ; si (d) est parallèle à (AB)
@@ -9333,7 +9359,7 @@
         chapterId: '4G4',
         tier: 4,
         title: "Défi : Contenance d'un prisme droit et conversion en Litres",
-        statement: `Un bac d'eau a la forme d'un prisme droit à base triangulaire rectangle.\nLes côtés de l'angle droit de la base mesurent $a = ${a}\\text{ cm}$ et $b = ${b}\\text{ cm}$.\nLa hauteur du bac est de $h = ${h}\\text{ cm}$.\n\n**Quelle est la capacité maximale de ce bac en Litres ?**\n*(Rappel : $1\\text{ L} = 1\\text{ dm}^3$)*`,
+        statement: `Un bac d'eau a la forme d'un prisme droit à base triangulaire rectangle.\nLes côtés de l'angle droit de la base mesurent $a = ${a}\\text{ cm}$ et $b = ${b}\\text{ cm}$.\nLa hauteur du bac est de $h = ${h}\\text{ cm}$.\n\n**Quelle est la capacité maximale de ce bac, en litres ?**\n*(Rappel : $1\\text{ L} = 1\\text{ dm}^3$)*`,
         type: "exact",
         answer: String(vLitre),
         hint1: `1. Convertis les dimensions en décimètres : $a = ${aDm}\\text{ dm}$, $b = ${bDm}\\text{ dm}$, $h = ${hDm}\\text{ dm}$.\n2. Aire de la base : $\\mathcal{B} = \\frac{a \\times b}{2}$.\n3. Volume : $\\mathcal{V} = \\mathcal{B} \\times h$ en $\\text{dm}^3$ (Litres).`,
@@ -9383,6 +9409,24 @@
                 : `Le solide est ${sol}. ${s === 1 ? `Il a une base (${SG[n].toLowerCase()}) et une face latérale triangulaire par côté de la base, soit ${n} triangles.` : `Il a deux bases (des ${PL[n]} superposables) et une face latérale rectangulaire par côté de la base, soit ${n} rectangles.`}\n**Conclusion :** ${good.charAt(0).toLowerCase() + good.slice(1)}.`,
               _v: { k: '4G4.patron', good }
             }, good, dis);
+          }
+          const vc = this.randInt(0, 4);
+          if (vc > 0) {
+            const [rc, hc, gc] = this.randChoice([[3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [7, 24, 25], [15, 20, 25], [12, 16, 20]]);
+            const q = vc < 3 ? {
+              e: 'Quel est le **rayon de la portion de disque** ?', good: `$${gc}$ cm`, bad: [`$${rc}$ cm`, `$${hc}$ cm`, `$${2 * rc}$ cm`],
+              h1: 'Le bord droit de la portion de disque va du sommet du cône jusqu\'au cercle de base.', h2: 'Sur le cône, un segment qui joint le sommet à un point du cercle de base est une génératrice.',
+              s: `Le bord droit de la portion de disque joint le sommet du cône à un point du cercle de base : c'est une génératrice.\n**Conclusion :** le rayon de la portion de disque mesure $${gc}$ cm.`
+            } : {
+              e: 'Quelle est la **longueur de l\'arc** de la portion de disque ?', good: `$${2 * rc}\\pi$ cm`, bad: [`$${2 * gc}\\pi$ cm`, `$${rc}\\pi$ cm`, `$${2 * hc}\\pi$ cm`],
+              h1: 'Quand on enroule la portion de disque, où son arc vient-il se poser ?', h2: 'L\'arc s\'enroule exactement autour du disque de base. Le périmètre d\'un disque de rayon $r$ est $2\\pi r$.',
+              s: `L'arc s'enroule exactement autour de la base : il a la même longueur que le cercle de base, $2 \\times \\pi \\times ${rc} = ${2 * rc}\\pi$ cm.\n**Conclusion :** l'arc mesure $${2 * rc}\\pi$ cm.`
+            };
+            return this._h4_mcq('4G4', t, {
+              title: 'Patron d\'un cône de révolution',
+              statement: `Un cône de révolution a pour rayon de base $${rc}$ cm, pour hauteur $${hc}$ cm et pour génératrice $${gc}$ cm. Son patron est formé d'un disque et d'une portion de disque.\n${q.e}`,
+              hint1: q.h1, hint2: q.h2, solution: q.s, _v: { k: '4G4.patron', good: q.good }
+            }, q.good, q.bad);
           }
           const good = 'Un disque et une portion de disque';
           return this._h4_mcq('4G4', t, {
@@ -9685,7 +9729,7 @@
       ],
       3: [
         () => {
-          const [r, h, g, ex] = this.randChoice([...TRIPLES.map(x => [...x, true]), [5, 12, 13, false], [12, 5, 13, false], [8, 15, 17, false], [7, 24, 25, false]]);
+          const [r, h, g, ex] = this.randChoice([...TRIPLES.map(x => [...x, true]), [5, 12, 13, false], [12, 5, 13, false], [8, 15, 17, false], [15, 8, 17, false], [7, 24, 25, false], [24, 7, 25, false], [20, 21, 29, false], [21, 20, 29, false], [12, 35, 37, false], [9, 40, 41, false]]);
           const a = 360 * r / g, v = Math.round(a);
           return Q({
             title: 'Angle du secteur à partir du rayon et de la hauteur',
@@ -11199,16 +11243,16 @@
         const a = this.randInt(3, 19);
         const isZero = Math.random() > 0.5;
         const exp = isZero ? 0 : 1;
-        const ans = isZero ? 1 : a;
+        const b = this.randInt(2, 9), ans = isZero ? b : b * a;
         return {
           chapterId: '4N3',
           tier: 1,
           title: "Exposant 0 ou 1",
-          statement: `Calculer la valeur de :\n$$C = ${a}^{${exp}}$$`,
+          statement: `Calculer la valeur de :\n$$C = ${b} \\times ${a}^{${exp}}$$`,
           type: 'exact',
           answer: String(ans),
           hint1: isZero ? "Règle : pour tout nombre non nul $a$, on a $a^0 = 1$." : "Règle : pour tout nombre $a$, on a $a^1 = a$.",
-          solution: isZero ? `**Méthode.** Par convention, $a^0 = 1$ pour tout nombre $a$ non nul.\n\n$$${a}^{0} = 1$$` : `**Méthode.** Par convention, $a^1 = a$ pour tout nombre $a$ (un seul facteur égal à $a$).\n\n$$${a}^{1} = ${a}$$`
+          solution: isZero ? `**Méthode.** Par convention, $a^0 = 1$ pour tout nombre $a$ non nul.\n\n$$${b} \\times ${a}^{0} = ${b} \\times 1 = ${b}$$` : `**Méthode.** Par convention, $a^1 = a$ pour tout nombre $a$ (un seul facteur égal à $a$).\n\n$$${b} \\times ${a}^{1} = ${b} \\times ${a} = ${b * a}$$`
         };
       } else {
         const exp = this.randInt(3, 8);
@@ -11239,7 +11283,7 @@
           type: 'exact',
           answer: String(ansExp),
           hint1: "Formule : $10^a \\times 10^b = 10^{a + b}$.",
-          solution: `$$10^{${a}} \\times 10^{${b}} = 10^{${a} + (${b})} = 10^{${ansExp}} \\implies n = ${ansExp}$$`
+          solution: `$$10^{${a}} \\times 10^{${b}} = 10^{${a} + (${b})} = 10^{${ansExp}}$$\nDonc $n = ${ansExp}$.`
         };
       } else if (subType === 'quot_10') {
         const a = this.randInt(-5, 6);
@@ -11253,7 +11297,7 @@
           type: 'exact',
           answer: String(ansExp),
           hint1: "Formule : $\\frac{10^a}{10^b} = 10^{a - b}$.",
-          solution: `$$\\frac{10^{${a}}}{10^{${b}}} = 10^{${a} - (${b})} = 10^{${ansExp}} \\implies n = ${ansExp}$$`
+          solution: `$$\\frac{10^{${a}}}{10^{${b}}} = 10^{${a} - (${b})} = 10^{${ansExp}}$$\nDonc $n = ${ansExp}$.`
         };
       } else if (subType === 'pow_pow_10') {
         const a = this.randInt(2, 5);
@@ -11269,7 +11313,7 @@
           type: 'exact',
           answer: String(ansExp),
           hint1: "Formule : $(10^a)^b = 10^{a \\times b}$.",
-          solution: `$$(10^{${actualA}})^{${b}} = 10^{${actualA} \\times ${b}} = 10^{${ansExp}} \\implies n = ${ansExp}$$`
+          solution: `$$(10^{${actualA}})^{${b}} = 10^{${actualA} \\times ${b}} = 10^{${ansExp}}$$\nDonc $n = ${ansExp}$.`
         };
       } else if (subType === 'prod_quot_mixed') {
         const a = this.randInt(2, 6);
@@ -11284,7 +11328,7 @@
           type: 'exact',
           answer: String(ansExp),
           hint1: `Conserve la fraction dans les étapes : $\\frac{10^{${a}} \\times 10^{${b}}}{10^{${c}}} = \\frac{10^{${a + b}}}{10^{${c}}} = 10^{${a + b} - ${c}}$.`,
-          solution: `$$\\frac{10^{${a}} \\times 10^{${b}}}{10^{${c}}} = \\frac{10^{${a + b}}}{10^{${c}}} = 10^{${a + b} - ${c}} = 10^{${ansExp}} \\implies n = ${ansExp}$$`
+          solution: `$$\\frac{10^{${a}} \\times 10^{${b}}}{10^{${c}}} = \\frac{10^{${a + b}}}{10^{${c}}} = 10^{${a + b} - ${c}} = 10^{${ansExp}}$$\nDonc $n = ${ansExp}$.`
         };
       } else {
         // Sans formule générale : écriture développée, puis paires 2 × 5
@@ -11299,7 +11343,7 @@
           type: 'exact',
           answer: String(n),
           hint1: "Écris chaque puissance sous forme développée, puis forme des paires $2 \\times 5$ : chaque paire vaut 10.",
-          solution: `$$${b1}^{${n}} \\times ${b2}^{${n}} = ${dev(b1)} \\times ${dev(b2)}$$\nOn forme ${n} paires $2 \\times 5$, chacune égale à 10 :\n$$${Array(n).fill('(2 \\times 5)').join(' \\times ')} = ${Array(n).fill('10').join(' \\times ')} = 10^{${n}} \\implies k = ${n}$$`
+          solution: `$$${b1}^{${n}} \\times ${b2}^{${n}} = ${dev(b1)} \\times ${dev(b2)}$$\nOn forme ${n} paires $2 \\times 5$, chacune égale à 10 :\n$$${Array(n).fill('(2 \\times 5)').join(' \\times ')} = ${Array(n).fill('10').join(' \\times ')} = 10^{${n}}$$\nDonc $k = ${n}$.`
         };
       }
     } else if (t === 3) {
@@ -11318,7 +11362,7 @@
           type: 'exact',
           answer: String(exp),
           hint1: "La notation scientifique s'écrit $a \\times 10^k$ avec $1 \\le a < 10$. Compte de combien de rangs on décale la virgule.",
-          solution: `$$${val} = ${a} \\times 10^{${exp}} \\implies k = ${exp}$$`
+          solution: `$$${val} = ${a} \\times 10^{${exp}}$$\nDonc $k = ${exp}$.`
         };
       } else if (subType === 'small_sci') {
         const a = this.randInt(2, 9);
@@ -11332,7 +11376,7 @@
           type: 'exact',
           answer: String(exp),
           hint1: "Déplace la virgule vers la droite jusqu'au premier chiffre non nul. L'exposant sera négatif.",
-          solution: `$$${val} = ${a} \\times 10^{${exp}} \\implies k = ${exp}$$`
+          solution: `$$${val} = ${a} \\times 10^{${exp}}$$\nDonc $k = ${exp}$.`
         };
       } else {
         const a = this.randInt(2, 8);
@@ -11546,7 +11590,7 @@
         () => {
           const a = this.randChoice([1.2, 2, 2.5, 3, 4, 5, 6, 7.5, 8]);
           const b = this.randChoice([2, 3, 4, 1.5, 5, 6]);
-          const n = this.randInt(-9, 9, [0]), m = this.randInt(-9, 9, [0]);
+          const n = this.randInt(-6, 9, [0]), m = this.randInt(-6, 9, [0]);
           const p = this.roundNum(a * b);
           const big = p >= 10;
           const mant = big ? this.roundNum(p / 10) : p;
@@ -11570,9 +11614,9 @@
           const ctx = this.randChoice([
             { txt: 'La lumière parcourt environ $3 \\times 10^5$ km par seconde. Elle met environ $5 \\times 10^2$ secondes pour aller du Soleil à la Terre.', q: 'la distance Terre-Soleil (en km)', a: 3, n: 5, b: 5, m: 2 },
             { txt: 'Une goutte d\'eau contient environ $1{,}5 \\times 10^{21}$ molécules d\'eau. Un verre contient environ $4 \\times 10^3$ gouttes.', q: 'le nombre de molécules d\'eau dans le verre', a: 1.5, n: 21, b: 4, m: 3 },
-            { txt: 'Une bactérie mesure environ $2 \\times 10^{-3}$ mm. On en aligne $6 \\times 10^4$ bout à bout.', q: 'la longueur obtenue (en mm)', a: 2, n: -3, b: 6, m: 4 },
-            { txt: 'Un grain de sable a une masse d\'environ $3 \\times 10^{-5}$ kg. Un camion transporte environ $8 \\times 10^8$ grains.', q: 'la masse transportée (en kg)', a: 3, n: -5, b: 8, m: 8 },
-            { txt: 'Un globule rouge a un diamètre d\'environ $7 \\times 10^{-3}$ mm. On en aligne $5 \\times 10^6$.', q: 'la longueur obtenue (en mm)', a: 7, n: -3, b: 5, m: 6 }
+            ((b, m) => ({ txt: `Une bactérie mesure environ $2 \\times 10^{-3}$ mm. On en aligne $${b} \\times 10^${m}$ bout à bout.`, q: 'la longueur obtenue (en mm)', a: 2, n: -3, b, m }))(this.randChoice([3, 4, 6, 7, 8, 9]), this.randInt(4, 7)),
+            ((b) => ({ txt: `Un gros grain de sable a une masse d'environ $3 \\times 10^{-6}$ kg. Un camion transporte environ $${b} \\times 10^9$ grains.`, q: 'la masse transportée (en kg)', a: 3, n: -6, b, m: 9 }))(this.randInt(4, 9)),
+            ((b, m) => ({ txt: `Un globule rouge a un diamètre d'environ $7 \\times 10^{-3}$ mm. On en aligne $${b} \\times 10^${m}$.`, q: 'la longueur obtenue (en mm)', a: 7, n: -3, b, m }))(this.randInt(2, 9), this.randInt(5, 8))
           ]);
           const p = this.roundNum(ctx.a * ctx.b), big = p >= 10, mant = big ? this.roundNum(p / 10) : p, k = ctx.n + ctx.m + (big ? 1 : 0);
           const complet = Math.random() < 0.5;
@@ -12317,7 +12361,7 @@
           chapterId: '4N5',
           tier: 2,
           title: "Tester si un nombre est solution",
-          statement: `Le nombre $x = ${testVal}$ est-il solution de l'équation :\n$$${a}x + ${b} = ${rightVal}$$ ?`,
+          statement: `Le nombre $x = ${testVal}$ est-il solution de l'équation suivante ?\n$$${a}x + ${b} = ${rightVal}$$`,
           type: "mcq",
           options: opts,
           answer: correct,
@@ -12434,7 +12478,7 @@
         const c = this.randInt(2, 5);
         const a = this.randInt(2, 4);
         const x = this.randInt(-5, 6, [0]);
-        let d = this.randInt(-6, 6, [0]);
+        let d = this.randInt(-6, 6, [0, x / c, x / c - 1]);
         let b = c * d - a * x;
         if (b === 0) {
           d += 1;
@@ -12670,7 +12714,7 @@
           d = this.randInt(2, 5, [b]);
           xSol = this.randInt(-6, 7, [0]);
           a = this.randInt(-5, 5, [0]);
-        } while (((d - b) * xSol + d * a) % b !== 0 || ((d - b) * xSol + d * a) / b === 0);
+        } while (((d - b) * xSol + d * a) % b !== 0 || ((d - b) * xSol + d * a) / b === 0 || ((d - b) * xSol + d * a) / b === a || a * (d - 1) === (((d - b) * xSol + d * a) / b) * (b - 1));
         c = ((d - b) * xSol + d * a) / b;
 
         return {
@@ -12896,7 +12940,7 @@
       ],
       4: [
         () => {
-          let F, pA, pB, x; do { pA = this.randInt(2, 8); pB = pA + this.randInt(2, 6); x = this.randInt(4, 30); F = (pB - pA) * x; } while (F > 200);
+          let F, pA, pB, x; do { pA = this.randInt(2, 8); pB = pA + this.randInt(2, 6); x = this.randInt(4, 30); F = (pB - pA) * x; } while (F > 200 || pB === 2 * pA);
           const what = this.randChoice([['séances de piscine', 'séance', 'un abonnement annuel', 'abonnement annuel', 'de '], ['entrées au cinéma', 'entrée', 'une carte de fidélité', 'carte de fidélité', 'd\''], ['locations de vélo', 'location', 'une adhésion', 'adhésion', 'de ']]);
           return Q({
             title: 'Défi : comparer deux tarifs',
@@ -12964,7 +13008,7 @@
         const a = this.randInt(2, 6);
         const mult = this.randInt(3, 7);
         const b = a * mult;
-        const c = this.randInt(3, 8);
+        const c = this.randInt(3, 8, [a]);
         const d = c * mult;
 
         return {
@@ -13029,8 +13073,8 @@
           solution: `$$\\text{Remise} = ${prix} \\times \\frac{${p}}{100} = ${remise}\\text{ euros}$$`
         };
       } else if (subType === 'prix_apres_remise') {
-        const p = this.randChoice([10, 20, 30, 50]);
-        const prix = this.randChoice([50, 70, 80, 100, 150]);
+        const p = this.randChoice([10, 20, 30, 40]);
+        const prix = this.randChoice([40, 60, 80, 120, 140, 160, 180, 220]);
         const remise = (prix * p) / 100;
         const prixFinal = prix - remise;
         return {
@@ -13044,8 +13088,8 @@
           solution: `$$\\text{Réduction} = ${prix} \\times \\frac{${p}}{100} = ${remise}\\text{ euros}$$\n$$\\text{Prix final} = ${prix} - ${remise} = ${prixFinal}\\text{ euros}$$`
         };
       } else if (subType === 'augmentation') {
-        const p = this.randChoice([5, 10, 15, 20]);
-        const loyer = this.randChoice([400, 500, 600, 700, 800]);
+        const p = this.randChoice([2, 3, 4, 5, 6, 8]);
+        const loyer = this.randChoice([400, 500, 600, 700, 800, 900]);
         const hausse = (loyer * p) / 100;
         return {
           chapterId: '4P1',
@@ -13081,7 +13125,7 @@
       const subType = this.randChoice(['vitesse_1h30', 'vitesse_45min', 'distance_trajet', 'duree_minutes']);
 
       if (subType === 'vitesse_1h30') {
-        const speed = this.randChoice([60, 80, 90, 100]);
+        const speed = this.randChoice([50, 56, 60, 64, 70, 72, 76, 80, 84, 88, 90, 94, 96, 100, 104, 110]);
         const dist = speed * 1.5; // 1h30
 
         return {
@@ -13095,7 +13139,7 @@
           solution: `$$t = 1{,}5\\text{ h}$$\n$$v = \\frac{d}{t} = \\frac{${dist}}{1{,}5} = ${speed}\\text{ km/h}$$`
         };
       } else if (subType === 'vitesse_45min') {
-        const speed = this.randChoice([40, 60, 80, 100, 120]);
+        const speed = this.randChoice([40, 48, 60, 64, 72, 80, 88, 92, 96, 100, 104, 112, 120, 128, 140, 160]);
         const dist = (speed * 45) / 60; // 0.75h
         return {
           chapterId: '4P1',
@@ -13108,7 +13152,7 @@
           solution: `$$t = 0{,}75\\text{ h}$$\n$$v = \\frac{${dist}}{0{,}75} = ${speed}\\text{ km/h}$$`
         };
       } else if (subType === 'distance_trajet') {
-        const speed = this.randChoice([70, 80, 90, 110]);
+        const speed = this.randChoice([50, 60, 64, 70, 76, 80, 84, 88, 90, 96, 100, 104, 110]);
         const dureeH = 2.5; // 2h30
         const dist = speed * dureeH;
         return {
@@ -13282,7 +13326,7 @@
         },
         () => {
           const a = this.randInt(1, 5), b = this.randInt(1, 6, [a]), u = this.randInt(2, 15), tot = (a + b) * u;
-          const [n1, n2] = this.randChoice(names); const who = this.randChoice([0, 1]);
+          const [n1, n2] = this.randChoice(names); const who = a === 1 ? 1 : b === 1 ? 0 : this.randChoice([0, 1]);
           return Q({
             title: 'Partage selon un ratio',
             statement: `${n1} et ${n2} se partagent $${tot}$ € dans le ratio $${a} : ${b}$ (${n1} reçoit $${a}$ part${a > 1 ? 's' : ''} quand ${n2} en reçoit $${b}$).\n**Combien d'euros reçoit ${who ? n2 : n1} ?**`,
@@ -13323,8 +13367,8 @@
           });
         },
         () => {
-          const a = this.randInt(1, 4), b = this.randInt(1, 5), c = this.randInt(1, 6), u = this.randInt(3, 20), tot = (a + b + c) * u;
-          const i = this.randInt(0, 2);
+          const a = this.randInt(1, 4), b = this.randInt(2, 5), c = this.randInt(2, 6), u = this.randInt(3, 20), tot = (a + b + c) * u;
+          const i = this.randInt(a === 1 ? 1 : 0, 2);
           const what = this.randChoice([['un ciment', 'kg', ['de ciment', 'de sable', 'de gravier'], 'de mortier'], ['une boisson', 'cL', ['de sirop', 'de jus', 'd\'eau gazeuse'], 'de cocktail'], ['un engrais', 'g', ['d\'azote', 'de phosphore', 'de potassium'], 'd\'engrais']]);
           return Q({
             title: 'Ratio à trois termes',
@@ -13400,11 +13444,11 @@
           });
         },
         () => {
-          const d = this.randChoice([4, 5, 6, 8, 10, 12, 15]), m = this.randInt(2, 6), V = d * this.randInt(5, 30);
+          const d = this.randChoice([4, 5, 6, 8, 10, 12, 15]), m = this.randInt(2, 6), V = d * this.randInt(8, 30);
           const rv = d * m;
           return Q({
             title: 'Grandeur quotient : débit',
-            statement: `Un robinet remplit un seau de $${rv}$ L en $${m}$ minutes, avec un débit constant.\n**Combien de minutes faut-il pour remplir une cuve de $${V}$ L ?**`,
+            statement: `Un robinet remplit un bac de $${rv}$ L en $${m}$ minutes, avec un débit constant.\n**Combien de minutes faut-il pour remplir une cuve de $${V}$ L ?**`,
             answer: String(V / d),
             hint1: 'Calcule d\'abord le débit du robinet (en litres par minute), puis le temps nécessaire pour la cuve.',
             hint2: QUOT,
@@ -13454,11 +13498,11 @@
           const V = this.randChoice([2, 3, 4, 5, 6, 8, 12]), m = c * V;
           return Q({
             title: 'Concentration : volume de solution',
-            statement: `On dispose de $${m}$ g de sucre, et l'on prépare un sirop de concentration $${c}$ g/L en utilisant tout ce sucre.\n**Quel volume de sirop (en L) obtient-on ?**`,
+            statement: `On dispose de $${m}$ g de sucre, et l'on prépare une boisson sucrée de concentration $${c}$ g/L en utilisant tout ce sucre.\n**Quel volume de boisson (en L) obtient-on ?**`,
             answer: String(V),
             hint1: 'Concentration = masse ÷ volume, donc volume = masse ÷ concentration.',
             hint2: `On cherche combien de fois $${c}$ g de sucre, la quantité contenue dans un litre, entrent dans $${m}$ g.`,
-            solution: `**Quotient.** volume $= \\frac{${m}}{${c}} = ${V}$ L.\n**Conclusion :** on obtient $${V}$ L de sirop.`,
+            solution: `**Quotient.** volume $= \\frac{${m}}{${c}} = ${V}$ L.\n**Conclusion :** on obtient $${V}$ L de boisson.`,
             _v: { k: '4P1.quotient', a: m, b: c }
           });
         },
@@ -13476,7 +13520,7 @@
               _v: { k: '4P1.quotient', a: m, b: V }
             });
           }
-          const [mat, rho, nom] = this.randChoice([['d\'aluminium', 2.7, 'L\'aluminium'], ['de fer', 7.8, 'Le fer'], ['de cuivre', 8.9, 'Le cuivre'], ['de glace', 0.9, 'La glace']]);
+          const [mat, rho, nom] = this.randChoice([['d\'aluminium', 2.7, 'L\'aluminium'], ['de fer', 7.8, 'Le fer'], ['de cuivre', 8.9, 'Le cuivre'], ['de glace', 0.9, 'La glace'], ['de verre', 2.5, 'Le verre'], ['de béton', 2.4, 'Le béton'], ['de plomb', 11.3, 'Le plomb'], ['d\'argent', 10.5, 'L\'argent']]);
           const V = this.randChoice([10, 20, 30, 50, 100]), m = this.roundNum(rho * V);
           if (form === 'mv') {
             return Q({
@@ -13590,7 +13634,7 @@
           });
         },
         () => {
-          const v = this.randChoice([18, 36, 54, 72, 90, 108, 126, 144]);
+          const v = this.randChoice([18, 36, 54, 72, 90, 108, 126, 144, 180, 216, 252, 288]);
           return Q({
             title: 'Défi : convertir une vitesse',
             statement: `Un véhicule roule à $${v}$ km/h.\n**Quelle est sa vitesse en mètres par seconde (m/s) ?**`,
@@ -13602,7 +13646,7 @@
           });
         },
         () => {
-          const q = this.randChoice([0.02, 0.05, 0.1, 0.25, 0.3, 0.5, 1.2, 2, 3, 4.5]);
+          const q = this.randChoice([0.02, 0.04, 0.05, 0.06, 0.08, 0.1, 0.15, 0.25, 0.3, 0.35, 0.5, 0.7, 0.8, 1.2, 1.5, 2, 2.5, 3, 4.5]);
           const Ls = Math.round(q * 1000), Lm = Ls * 60;
           return Q({
             title: 'Défi : conversion composée d\'un débit',
@@ -13949,7 +13993,7 @@
     // Courbe affine par morceaux à valeurs entières sur une grille
     const curve = () => {
       const ctx = this.randChoice([
-        { xl: 'heure (h)', yl: 'température (°C)', xs: { min: 0, max: 12, step: 2 }, ys: { min: 0, max: 20, step: 4 }, q: (x) => `la température à ${x} h`, u: '°C', who: 'La courbe donne la température relevée dans une serre en fonction de l\'heure (à partir de 0 h = 8 h du matin).', a: 'heure', xu: 'h' },
+        { xl: 'durée (h)', yl: 'température (°C)', xs: { min: 0, max: 12, step: 2 }, ys: { min: 0, max: 20, step: 4 }, q: (x) => `la température au bout de ${x} h`, u: '°C', who: 'La courbe donne la température dans une serre en fonction de la durée écoulée depuis le début du relevé.', a: 'heure', xu: 'h' },
         { xl: 'durée (min)', yl: 'distance (km)', xs: { min: 0, max: 60, step: 10 }, ys: { min: 0, max: 25, step: 5 }, q: (x) => `la distance parcourue au bout de ${x} min`, u: 'km', who: 'La courbe donne la distance parcourue par un cycliste en fonction de la durée du trajet.', a: 'durée', xu: 'min' },
         { xl: 'durée (min)', yl: 'volume (L)', xs: { min: 0, max: 50, step: 10 }, ys: { min: 0, max: 100, step: 20 }, q: (x) => `le volume d'eau dans la cuve au bout de ${x} min`, u: 'L', who: 'La courbe donne le volume d\'eau contenu dans une cuve en fonction de la durée de remplissage (le robinet a parfois été fermé).', a: 'volume', xu: 'min' }
       ]);
@@ -21405,7 +21449,7 @@
       [/Vocabulaire fondamental/, () => { const w = (m(/\b(somme|différence|produit|quotient)\b/i)[1] || '').toLowerCase(); return OP[w] ? `Le mot « ${w} » indique que l'on ${OP[w]} les deux nombres : écris ce calcul, puis effectue-le.` : null; }],
       [/Nommer les termes/, () => { const w = (m(/\b(somme|différence|produit|quotient|division)\b/i)[1] || '').toLowerCase(); return OP[w] ? `Il s'agit d'une ${w} : cherche le nom donné aux nombres que l'on ${OP[w]}.` : null; }],
       [/Nature d'un calcul/, () => M[0] ? `Dans $${M[0]}$, repère ce qui est prioritaire, puis demande-toi quelle opération reste à faire tout à la fin.` : null],
-      [/Somme de deux nombres opposés/, () => { const d = m(/\d+/)[0]; return d ? `Ces deux nombres ont la même distance à zéro, $${d}$, et des signes contraires : ils sont opposés.` : null; }],
+      [/Somme de deux nombres opposés/, () => { const d = m(/\d+/)[0]; return d ? `Deux nombres opposés ont la même distance à zéro, ici $${d}$, et des signes contraires.` : null; }],
       [/Opposé d'un nombre/, () => { const d = m(/\d+/)[0]; return d ? `L'opposé a la même distance à zéro, ici $${d}$ : seul le signe change.` : null; }],
       [/Comparaison de nombres relatifs \(le plus (grand|petit)\)/, () => {
         const g = /grand/.test(title), n = [...st.matchAll(/\$([+-]?\d+)\$/g)].map(x => x[1]);
@@ -21710,7 +21754,7 @@
     for (const p of pts) {
       s += `<circle cx="${px(p.i).toFixed(1)}" cy="${y}" r="3.5" fill="#dc2626"/>` + this._h5_tx(px(p.i), y - 12, p.name, { fill: '#dc2626', size: 13 });
     }
-    return this._h5_svg(340, 82, s);
+    return this._h5_svg(340, 82, s).replace('<svg ', `<svg role="img" aria-label="Droite graduée, ${n} intervalles égaux. Nombres écrits : ${lab.filter((i) => i <= n).map((i) => `${this._h5_a(start + i * step)} à la graduation ${i}`).join(' ; ')}. ${pts.map((p) => `Point ${p.name} : graduation ${p.i}`).join(' ; ')}. Les graduations sont numérotées à partir de 0, de gauche à droite." `);
   },
 
   /** Repère orthonormé de -m à m (unité 1) avec points [{ name, x, y }]. */
@@ -21994,7 +22038,7 @@
           }
           const o2 = this.shuffle([ans, ...dis]);
           return { chapterId: '5N1', tier: 1, title, statement: st, type: "mcq", options: o2, answer: ans, correctIndex: o2.indexOf(ans),
-            hint1: md === 3 ? "Repère d'abord l'opération : le nom des nombres dépend de l'opération effectuée." : "Rappel : Addition -> Somme, Soustraction -> Différence, Multiplication -> Produit, Division -> Quotient.",
+            hint1: md === 3 ? "Repère d'abord l'opération : le nom des nombres dépend de l'opération effectuée." : "Chaque opération a un mot pour son résultat. Cherche d'abord les mots dont tu es sûr.",
             solution: `${sol}\n**Conclusion** : ${ans}.` };
         }
         return {
@@ -22006,7 +22050,7 @@
           options: opts,
           answer: v.res,
           correctIndex: opts.indexOf(v.res),
-          hint1: "Rappel : Addition -> Somme, Soustraction -> Différence, Multiplication -> Produit, Division -> Quotient.",
+          hint1: "Chaque opération a un mot pour son résultat. Cherche d'abord les trois mots dont tu es sûr.",
           solution: `Le résultat d'${v.op} s'appelle **${v.res.toLowerCase()}**.`
         };
       }
@@ -22048,6 +22092,7 @@
         const a = this.randInt(25, 95);
         const b = this.randInt(2, 12);
         const c = this.randInt(2, 9);
+        if (a - b * c < 1) return this._h5_old5N1(t);
         const ans = a - (b * c);
         return {
           chapterId: '5N1',
@@ -22079,7 +22124,7 @@
         // Distributivité simple
         const k = this.randInt(2, 15);
         const a = this.randInt(11, 99);
-        const b = this.randInt(11, 99);
+        const b = (a < 45 ? this.randChoice([50, 100]) : this.randChoice([100, 200])) - a;
         const ans = k * (a + b);
         return {
           chapterId: '5N1',
@@ -22102,6 +22147,7 @@
         const c = this.randInt(2, 12);
         const d = this.randInt(2, 12);
         const isPlus = Math.random() < 0.5;
+        if (!isPlus && a * b - c * d < 1) return this._h5_old5N1(t);
         const ans = isPlus ? (a * b + c * d) : (a * b - c * d);
         return {
           chapterId: '5N1',
@@ -22134,6 +22180,7 @@
         const b = this.randInt(2, 9);
         const c = this.randInt(2, 9);
         const d = this.randInt(2, 20);
+        if (a - b * c < 1) return this._h5_old5N1(t);
         const ans = a - b * c + d;
         return {
           chapterId: '5N1',
@@ -22222,7 +22269,7 @@
           statement: `Calculer la somme de deux nombres de même signe :\n$$S = (-${a}) + (-${b})$$`,
           type: "exact",
           answer: String(ans),
-          hint1: "Pour additionner deux nombres négatifs, on garde le signe '-' et on additionne les distances à zéro.",
+          hint1: "On recule deux fois sur la droite graduée. Que fait-on des deux distances à zéro ?",
           solution: `$$S = -(${a} + ${b}) = ${ans}$$`
         };
       } else if (subType === 'pos_neg_easy') {
@@ -22246,7 +22293,25 @@
             : `$$S = (-${neg}) + ${pos} = ${pos} - ${neg} = ${ans}$$`
         };
       } else if (subType === 'opposites') {
-        // Somme de deux nombres opposés (-a) + (+a) = 0
+        // Somme de deux nombres opposés : égalité à compléter, somme de trois termes, ou somme directe (réponse 0) une fois sur quatre
+        const forme = this.randInt(1, 4);
+        if (forme > 1) {
+          const n = this.randInt(3, 40), e = Math.random() < 0.5 ? -n : n;
+          let m = this.randInt(2, 30); if (m === n) m += 1;
+          if (Math.random() < 0.5) m = -m;
+          const par = (x) => (x < 0 ? `(${x})` : `${x}`);
+          return Object.assign({ chapterId: '5N2', tier: 1, title: "Somme de deux nombres opposés", type: "exact" }, forme === 2 ? {
+            statement: `Quel nombre complète cette égalité ?\n$$${par(e)} + \\ldots = 0$$`,
+            answer: String(-e),
+            hint1: "Sur la droite graduée, comment revenir à zéro ? De combien faut-il se déplacer, et dans quel sens ?",
+            solution: `$$${par(e)} + ${par(-e)} = 0$$\nLa somme de deux nombres opposés est égale à $0$ : le nombre cherché est l'opposé de $${e}$, c'est-à-dire $${-e}$.`
+          } : {
+            statement: `Calculer la somme suivante :\n$$S = ${par(e)} + ${par(m)} + ${par(-e)}$$`,
+            answer: String(m),
+            hint1: "On peut changer l'ordre des termes d'une somme. Deux de ces nombres ont une somme très simple : lesquels ?",
+            solution: `Les nombres $${e}$ et $${-e}$ sont opposés : leur somme est égale à $0$.\n$$S = 0 + ${par(m)} = ${m}$$`
+          });
+        }
         const a = this.randInt(3, 40);
         return {
           chapterId: '5N2',
@@ -22349,7 +22414,7 @@
           statement: `Calculer la somme suivante :\n$$S = (-${a}) + ${b}$$`,
           type: "exact",
           answer: String(ans),
-          hint1: `Le nombre négatif ($-${a}$) a la plus grande distance à zéro ($${a} > ${b}$). Le résultat est donc négatif : $-(${a} - ${b})$.`,
+          hint1: `Les signes sont contraires. Lequel des deux nombres, $-${a}$ ou $${b}$, est le plus loin de zéro ?`,
           solution: `$$(-${a}) + ${b} = -(${a} - ${b}) = ${ans}$$`
         };
       } else if (subType === 'pos_dominant') {
@@ -22363,7 +22428,7 @@
           statement: `Calculer la somme suivante :\n$$S = (-${a}) + ${b}$$`,
           type: "exact",
           answer: String(ans),
-          hint1: `Le nombre positif ($${b}$) a la plus grande distance à zéro ($${b} > ${a}$). Le résultat est positif : $${b} - ${a}$.`,
+          hint1: `Les signes sont contraires. Lequel des deux nombres, $-${a}$ ou $${b}$, est le plus loin de zéro ?`,
           solution: `$$(-${a}) + ${b} = ${b} - ${a} = ${ans}$$`
         };
       } else if (subType === 'sub_easy') {
@@ -22378,7 +22443,7 @@
           statement: `Calculer la différence suivante :\n$$D = ${a} - ${b}$$`,
           type: "exact",
           answer: String(ans),
-          hint1: `Comme $${a} < ${b}$, le résultat est négatif : $-(${b} - ${a})$.`,
+          hint1: `On part de $${a}$ et on recule de $${b}$ sur la droite graduée : de quel côté de zéro arrive-t-on ?`,
           solution: `$$D = ${a} - ${b} = -(${b} - ${a}) = ${ans}$$`
         };
       } else {
@@ -22392,7 +22457,7 @@
           statement: `Trouver le nombre manquant $x$ qui vérifie l'égalité :\n$$(-${a}) + x = ${b}$$`,
           type: "exact",
           answer: String(ans),
-          hint1: `Pour trouver $x$, calcule $${b} - (-${a}) = ${b} + ${a}$.`,
+          hint1: "On cherche un terme d'une somme : quelle opération permet de le retrouver ?",
           solution: `$$x = ${b} - (-${a}) = ${b} + ${a} = ${ans}$$`
         };
       }
@@ -22451,7 +22516,7 @@
           chapterId: '5N2',
           tier: 3,
           title: "Enchaînement d'additions et soustractions de relatifs",
-          statement: `Calculer la valeur de la somme algébrique :\n$$E = (-${a}) + ${b} - (+${c})$$`,
+          statement: `Calculer :\n$$E = (-${a}) + ${b} - (+${c})$$`,
           type: "exact",
           answer: String(ans),
           hint1: `Effectue les calculs de gauche à droite : commence par $(-${a}) + ${b} = ${-a + b}$.`,
@@ -23884,7 +23949,7 @@
           solution: `L'abscisse de $A'$ est l'opposé de $x_A$ :\n$$x_{A'} = -(${abs}) = ${opp}$$`
         };
       } else {
-        const xA = this.randInt(-5, 0);
+        const xA = this.randInt(-5, -1);
         const dist = this.randInt(3, 8);
         const xB = xA + dist;
         return {
@@ -23894,7 +23959,7 @@
           statement: `Sur un axe gradué, le point $A$ a pour abscisse $x_A = ${xA}$ et le point $B$ a pour abscisse $x_B = ${xB}$.\n**Quelle est la distance $AB$ ?**`,
           type: "exact",
           answer: String(dist),
-          hint1: `La distance est toujours la plus grande abscisse moins la plus petite : $x_B - x_A = ${xB} - (${xA})$.`,
+          hint1: "Place les deux points sur une droite graduée. De quel côté de zéro se trouve chacun ?",
           solution: `$$AB = x_B - x_A = ${xB} - (${xA}) = ${xB} + ${Math.abs(xA)} = ${dist}$$`
         };
       }
@@ -23904,7 +23969,7 @@
 
       if (subType === 'read_ord') {
         const x = this.randInt(-7, 7, [0]);
-        const y = this.randInt(-7, 7, [0]);
+        const y = this.randInt(-7, 7, [0, x, -x]);
         return {
           chapterId: '5G1',
           tier: 2,
@@ -23917,7 +23982,7 @@
         };
       } else if (subType === 'read_abs') {
         const x = this.randInt(-7, 7, [0]);
-        const y = this.randInt(-7, 7, [0]);
+        const y = this.randInt(-7, 7, [0, x, -x]);
         return {
           chapterId: '5G1',
           tier: 2,
@@ -23931,10 +23996,12 @@
       } else {
         const isAbscisse = Math.random() > 0.5;
         const val = this.randInt(2, 8) * (Math.random() > 0.5 ? 1 : -1);
-        const pt = isAbscisse ? `(${val} ; 0)` : `(0 ; ${val})`;
+        const cas = Math.random(), hors = cas < 0.3, origine = !hors && cas < 0.4; // sur aucun axe, ou sur les deux
+        const pt = hors ? `(${val} ; ${this.randInt(-7, 7, [0, val])})` : origine ? '(0 ; 0)' : isAbscisse ? `(${val} ; 0)` : `(0 ; ${val})`;
         const correctAxis = isAbscisse ? "abscisses" : "ordonnées";
         const otherAxis = isAbscisse ? "ordonnées" : "abscisses";
-        const opts = this.shuffle([`Axe des ${correctAxis}`, `Axe des ${otherAxis}`, "Sur aucun axe", "À l'origine"]);
+        const opts = this.shuffle([`Axe des ${correctAxis}`, `Axe des ${otherAxis}`, "Sur aucun axe", "Sur les deux axes"]);
+        const bon = hors ? "Sur aucun axe" : origine ? "Sur les deux axes" : `Axe des ${correctAxis}`;
 
         return {
           chapterId: '5G1',
@@ -23943,20 +24010,20 @@
           statement: `Dans un repère, le point $K$ a pour coordonnées $${pt}$.\n**Sur quel axe ce point se situe-t-il ?**`,
           type: "mcq",
           options: opts,
-          answer: `Axe des ${correctAxis}`,
-          correctIndex: opts.indexOf(`Axe des ${correctAxis}`),
-          hint1: isAbscisse ? "L'ordonnée est nulle ($y = 0$), le point est donc sur la ligne horizontale." : "L'abscisse est nulle ($x = 0$), le point est donc sur la ligne verticale.",
-          solution: `Le point $K${pt}$ a son ${isAbscisse ? 'ordonnée' : 'abscisse'} égale à zéro : il est situé sur l'**axe des ${correctAxis}**.`
+          answer: bon,
+          correctIndex: opts.indexOf(bon),
+          hint1: "Un point est sur l'axe horizontal si son ordonnée est nulle, et sur l'axe vertical si son abscisse est nulle.",
+          solution: hors ? `Aucune des deux coordonnées de $K${pt}$ n'est nulle : ce point n'est **sur aucun axe**.` : origine ? `Les deux coordonnées de $K(0 ; 0)$ sont nulles : c'est l'origine du repère, qui est **sur les deux axes**.` : `Le point $K${pt}$ a son ${isAbscisse ? 'ordonnée' : 'abscisse'} égale à zéro : il est situé sur l'**axe des ${correctAxis}**.`
         };
       }
     } else if (t === 3) {
       // Palier 3 : Brevet / 5e (Symétrie repère : axe Oy, axe Ox, origine)
       const subType = this.randChoice(['sym_oy', 'sym_ox', 'sym_orig']);
-      const x = this.randInt(2, 7);
+      const x = this.randInt(-7, 7, [-1, 0, 1]);
       let y;
       do {
-        y = this.randInt(2, 7);
-      } while (y === x);
+        y = this.randInt(-7, 7, [-1, 0, 1]);
+      } while (Math.abs(y) === Math.abs(x));
 
       if (subType === 'sym_oy') {
         return {
@@ -23966,14 +24033,14 @@
           statement: `Dans un repère, le point $A$ a pour coordonnées $(${x} ; ${y})$.\n**Quelles sont les coordonnées de son symétrique par rapport à l'axe des ordonnées (Oy) ?**`,
           type: "mcq",
           options: [
-            `(-${x} ; ${y})`,
-            `(${x} ; -${y})`,
-            `(-${x} ; -${y})`,
+            `(${-x} ; ${y})`,
+            `(${x} ; ${-y})`,
+            `(${-x} ; ${-y})`,
             `(${y} ; ${x})`
           ],
           correctIndex: 0,
           hint1: "L'ordonnée reste identique, l'abscisse change de signe : $(-x ; y)$.",
-          solution: `La symétrie axiale par rapport à $(Oy)$ transforme $(x ; y)$ en $(-x ; y)$, soit $(-${x} ; ${y})$.`
+          solution: `La symétrie axiale par rapport à $(Oy)$ transforme $(x ; y)$ en $(-x ; y)$, soit $(${-x} ; ${y})$.`
         };
       } else if (subType === 'sym_ox') {
         return {
@@ -23983,14 +24050,14 @@
           statement: `Dans un repère, le point $A$ a pour coordonnées $(${x} ; ${y})$.\n**Quelles sont les coordonnées de son symétrique par rapport à l'axe des abscisses (Ox) ?**`,
           type: "mcq",
           options: [
-            `(${x} ; -${y})`,
-            `(-${x} ; ${y})`,
-            `(-${x} ; -${y})`,
-            `(-${y} ; -${x})`
+            `(${x} ; ${-y})`,
+            `(${-x} ; ${y})`,
+            `(${-x} ; ${-y})`,
+            `(${-y} ; ${-x})`
           ],
           correctIndex: 0,
           hint1: "L'abscisse reste identique, l'ordonnée change de signe : $(x ; -y)$.",
-          solution: `La symétrie axiale par rapport à $(Ox)$ transforme $(x ; y)$ en $(x ; -y)$, soit $(${x} ; -${y})$.`
+          solution: `La symétrie axiale par rapport à $(Ox)$ transforme $(x ; y)$ en $(x ; -y)$, soit $(${x} ; ${-y})$.`
         };
       } else {
         return {
@@ -24000,18 +24067,18 @@
           statement: `Dans un repère, le point $A$ a pour coordonnées $(${x} ; ${y})$.\n**Quelles sont les coordonnées de son symétrique par rapport à l'origine $O(0;0)$ ?**`,
           type: "mcq",
           options: [
-            `(-${x} ; -${y})`,
-            `(-${x} ; ${y})`,
-            `(${x} ; -${y})`,
+            `(${-x} ; ${-y})`,
+            `(${-x} ; ${y})`,
+            `(${x} ; ${-y})`,
             `(${y} ; ${x})`
           ],
           correctIndex: 0,
           hint1: "La symétrie centrale par rapport à l'origine transforme $(x ; y)$ en $(-x ; -y)$.",
-          solution: `La symétrie par rapport à l'origine transforme $(x ; y)$ en $(-x ; -y)$, soit $(-${x} ; -${y})$.`
+          solution: `La symétrie par rapport à l'origine transforme $(x ; y)$ en $(-x ; -y)$, soit $(${-x} ; ${-y})$.`
         };
       }
     } else {
-      const xA = this.randInt(1, 4) * 2;
+      const xA = this.randInt(-5, 4, [0]) * 2;
       const xB = this.randInt(5, 9) * 2;
       const xM = (xA + xB) / 2;
       return {
@@ -26262,7 +26329,7 @@
         title: 'Priorités avec des nombres décimaux',
         statement: `Calculer :\n$$A = ${N(A)} ${op} ${N(b)} \\times ${c}$$`,
         answer: this._h5_a(res),
-        hint1: `Repère l'opération prioritaire : ce n'est pas l'${op === '+' ? 'addition' : 'soustraction'}.`,
+        hint1: `Repère l'opération prioritaire : ce n'est pas ${op === '+' ? "l'addition" : 'la soustraction'}.`,
         hint2: PRIO,
         solution: `**Étape 1** : la multiplication est prioritaire : $${N(b)} \\times ${c} = ${N(p)}$.\n**Étape 2** : $A = ${N(A)} ${op} ${N(p)} = ${N(res)}$.\n**Conclusion** : $A = ${N(res)}$.`,
         _v: { k: '5N1.lin', a: A, op, b, c }
@@ -26529,7 +26596,7 @@
         [/Comparaison.*petit/, "Place mentalement les deux nombres sur une droite graduée : le plus petit est le plus à gauche."],
         [/Opposé/, "L'opposé d'un nombre a la même distance à zéro, mais le signe contraire."],
         [/négatifs$/, "Les deux nombres sont négatifs : le résultat garde ce signe."],
-        [/opposés/, "Que remarques-tu sur les deux nombres : même distance à zéro, signes contraires ?"],
+        [/opposés/, "Que vaut la somme de deux nombres opposés ? Comment les reconnaît-on ?"],
         [/positif et d'un nombre négatif/, "Ajouter un nombre négatif revient à reculer sur la droite graduée."],
         [/résultat positif/, "Compare les distances à zéro : c'est le nombre positif qui « l'emporte »."],
         [/résultat négatif/, "Compare les distances à zéro : c'est le nombre négatif qui « l'emporte »."],
@@ -26617,8 +26684,11 @@
       }, names[0], names.slice(1));
     }
     if (fam === 'compter_inf') {
-      const L = []; while (L.length < 6) { const v = this.randChoice([R(-12, 12), R(-99, 99) / 10]); if (!L.includes(v)) L.push(v); }
-      const k = R(-5, 2), cnt = L.filter(v => v < k).length;
+      let L, k, cnt;
+      do { // compter tous les négatifs, ou les nombres supérieurs, ne doit pas donner la bonne réponse
+        L = []; while (L.length < 6) { const v = this.randChoice([R(-12, 12), R(-99, 99) / 10]); if (!L.includes(v)) L.push(v); }
+        k = R(-6, 3); cnt = L.filter(v => v < k).length;
+      } while (cnt === L.filter(v => v < 0).length || cnt === L.filter(v => v > k).length || (k < 0 && cnt === L.filter(v => v < 0 && v > k).length));
       return this._h5_q({
         title: 'Comparer à un nombre donné',
         statement: `Parmi les nombres $${L.map(N).join(' \\; ; \\; ')}$, **combien sont strictement inférieurs à $${N(k)}$ ?**`,
@@ -26630,7 +26700,7 @@
       });
     }
     if (fam === 'temperature') {
-      const v = R(0, 2), a = -R(2, 15), b = R(1, 14), c = R(3, 12);
+      const v = R(0, 2), a = -R(2, 9), b = R(1, 7), c = R(2, 9);
       if (v === 0) return this._h5_q({
         title: 'Problème : écart de températures',
         statement: `Un matin d'hiver, le thermomètre indique $${a}$ °C à 7 h et $${b}$ °C à 15 h.\n**De combien de degrés la température a-t-elle augmenté ?**`,
@@ -26704,7 +26774,7 @@
     // carre_magique
     const base = this.randChoice([[2, 7, 6, 9, 5, 1, 4, 3, 8], [6, 1, 8, 7, 5, 3, 2, 9, 4], [4, 9, 2, 3, 5, 7, 8, 1, 6]]);
     const off = this.randChoice([9, 11, 13, 15]), g = base.map(v => 2 * v - off), S = 30 - 3 * off;
-    const h1 = this.randChoice([0, 2, 6, 8]), h2 = this.randChoice([1, 3, 5, 7].filter(i => Math.floor(i / 3) !== Math.floor(h1 / 3) && i % 3 !== h1 % 3));
+    const h1 = this.randChoice([0, 2, 6, 8].filter(i => g[i] !== S)), h2 = this.randChoice([1, 3, 5, 7].filter(i => Math.floor(i / 3) !== Math.floor(h1 / 3) && i % 3 !== h1 % 3));
     const cell = i => (i === h1 ? '$x$' : i === h2 ? '$\\dots$' : `$${N(g[i])}$`);
     const tab = `| | | |\n|:-:|:-:|:-:|\n| ${cell(0)} | ${cell(1)} | ${cell(2)} |\n| ${cell(3)} | ${cell(4)} | ${cell(5)} |\n| ${cell(6)} | ${cell(7)} | ${cell(8)} |`;
     const row = Math.floor(h1 / 3), others = [0, 1, 2].map(c => row * 3 + c).filter(i => i !== h1);
@@ -27952,7 +28022,7 @@
     const nz = (m) => { let v; do { v = R(-m, m); } while (v === 0); return v; };
     if (fam === 'axis_read' || fam === 'axis_dec') {
       const dec = fam === 'axis_dec', step = dec ? this.randChoice([0.1, 0.2, 0.5]) : this.randChoice([1, 2]);
-      const start = dec ? R(-30, 30) / 10 : -R(3, 6) * step, n = 10;
+      const start = dec ? +(R(-14, 5) * step).toFixed(1) : -R(3, 6) * step, n = 10;
       let i; do { i = R(1, n - 1); } while (i === 2 || i === 0);
       const val = +(start + i * step).toFixed(2);
       return this._h5_q({
@@ -27961,14 +28031,14 @@
         answer: this._h5_a(val),
         hint1: 'Calcule d\'abord la valeur d\'une graduation grâce aux deux nombres écrits, puis avance graduation par graduation jusqu\'au point M.',
         hint2: AX + ' Le pas de graduation est l\'écart entre deux graduations consécutives.',
-        solution: `**Étape 1** : deux graduations séparent $${N(start)}$ et $${N(+(start + 2 * step).toFixed(2))}$ : une graduation vaut $${N(step)}$.\n**Étape 2** : $M$ est à $${i}$ graduation${i > 1 ? 's' : ''} de $${N(start)}$ : $${N(start)} + ${i} \\times ${N(step)} = ${N(val)}$.\n**Conclusion** : l'abscisse de $M$ est $${N(val)}$.`,
+        solution: `**Étape 1** : de $${N(start)}$ à $${N(+(start + 2 * step).toFixed(2))}$, on avance de deux graduations : une graduation vaut $${N(step)}$.\n**Étape 2** : $M$ est à $${i}$ graduation${i > 1 ? 's' : ''} de $${N(start)}$ : $${N(start)} + ${i} \\times ${N(step)} = ${N(val)}$.\n**Conclusion** : l'abscisse de $M$ est $${N(val)}$.`,
         _v: { k: '5G1.axis', start, step, i }
       });
     }
     if (fam === 'coord_read1' || fam === 'coord_read') {
       let x, y;
-      if (fam === 'coord_read1') { const onAxis = Math.random() < 0.3; x = onAxis && Math.random() < 0.5 ? 0 : R(1, 5); y = onAxis && x !== 0 ? 0 : R(1, 5); }
-      else { x = nz(5); y = nz(5); if (x > 0 && y > 0) x = -x; }
+      if (fam === 'coord_read1') { const onAxis = Math.random() < 0.3; x = onAxis && Math.random() < 0.5 ? 0 : R(1, 5); y = onAxis && x !== 0 ? 0 : R(1, 5, [x]); }
+      else { x = nz(5); y = R(-5, 5, [0, x, -x]); if (x > 0 && y > 0) x = -x; }
       return this._h5_q({
         title: fam === 'coord_read1' ? 'Lire des coordonnées (positives)' : 'Lire des coordonnées (relatifs)',
         statement: `**Quelles sont les coordonnées du point $P$ ?** (sous la forme $(x;y)$)\n${this._h5_grid(5, [{ name: 'P', x, y }])}`,
@@ -27981,7 +28051,7 @@
     }
     if (fam === 'point_from_coord') {
       let x, y; do { x = nz(5); y = nz(5); } while (Math.abs(x) === Math.abs(y));
-      const cand = [[x, y], [y, x], [-x, y], [x, -y]], names = this.shuffle(['A', 'B', 'C', 'D']);
+      const cand = [[x, y], [y, x], [-x, y], [x, -y]], names = this.shuffle(['M', 'N', 'R', 'S']);
       return this._h5_mcq({
         title: 'Placer un point de coordonnées données',
         statement: `On veut placer le point $K(${x} ; ${y})$. **Lequel des points de la figure est placé correctement ?**\n${this._h5_grid(5, cand.map((c, i) => ({ name: names[i], x: c[0], y: c[1] })))}`,
@@ -27992,13 +28062,13 @@
       }, names[0], names.slice(1));
     }
     if (fam === 'deplacement') {
-      const x = R(-6, 6), y = R(-6, 6), dx = nz(6), dy = nz(6);
+      const x = R(-6, 6), y = R(-6, 6), dx = nz(6), dy = R(-6, 6, [0, dx, -dx]);
       return this._h5_q({
         title: 'Déplacement dans un repère',
-        statement: `Le point $A$ a pour coordonnées $(${x} ; ${y})$. On le déplace de $${Math.abs(dx)}$ unités vers la ${dx > 0 ? 'droite' : 'gauche'}, puis de $${Math.abs(dy)}$ unités vers le ${dy > 0 ? 'haut' : 'bas'} : on obtient le point $B$.\n**Quelles sont les coordonnées de $B$ ?** (sous la forme $(x;y)$)`,
+        statement: `Le point $A$ a pour coordonnées $(${x} ; ${y})$. On le déplace de $${Math.abs(dx)}$ unité${Math.abs(dx) > 1 ? 's' : ''} vers la ${dx > 0 ? 'droite' : 'gauche'}, puis de $${Math.abs(dy)}$ unité${Math.abs(dy) > 1 ? 's' : ''} vers le ${dy > 0 ? 'haut' : 'bas'} : on obtient le point $B$.\n**Quelles sont les coordonnées de $B$ ?** (sous la forme $(x;y)$)`,
         answer: `(${x + dx};${y + dy})`,
         hint1: "Un déplacement horizontal ne change que l'abscisse ; un déplacement vertical ne change que l'ordonnée.",
-        hint2: "Aller vers la droite (ou le haut) revient à **ajouter** ; vers la gauche (ou le bas), à **soustraire** — avec les règles d'addition des nombres relatifs.",
+        hint2: "Aller vers la droite (ou le haut) revient à **ajouter** ; vers la gauche (ou le bas), à **soustraire**.",
         solution: `**Étape 1** : abscisse : $${this._h5_p(x)} ${dx > 0 ? '+' : '-'} ${Math.abs(dx)} = ${x + dx}$.\n**Étape 2** : ordonnée : $${this._h5_p(y)} ${dy > 0 ? '+' : '-'} ${Math.abs(dy)} = ${y + dy}$.\n**Conclusion** : $B(${x + dx} ; ${y + dy})$.`,
         _v: { k: '5G1.dep', x, y, dx, dy }
       });
@@ -28016,7 +28086,7 @@
       });
     }
     if (fam === 'distance_horizontale') {
-      const y = R(-5, 5), x1 = R(-9, 0), x2 = R(1, 9), vert = Math.random() < 0.5;
+      const y = R(-5, 5), x1 = R(-9, -1), x2 = R(1, 9), vert = Math.random() < 0.5;
       const A = vert ? `(${y} ; ${x1})` : `(${x1} ; ${y})`, B = vert ? `(${y} ; ${x2})` : `(${x2} ; ${y})`;
       return this._h5_q({
         title: 'Longueur d\'un segment parallèle à un axe',
@@ -28041,14 +28111,14 @@
       });
     }
     if (fam === 'para_sommet') {
-      const A = [R(-5, 0), R(-5, 0)], u = [R(2, 5), R(-1, 2)], v = [R(-1, 2), R(2, 5)];
+      const A = [R(-5, 0), R(-5, 0)], u = [R(2, 5), R(-1, 1)], v = [R(-1, 2), R(2, 5)];
       const B = [A[0] + u[0], A[1] + u[1]], D = [A[0] + v[0], A[1] + v[1]], C = [B[0] + v[0], B[1] + v[1]];
       return this._h5_q({
         title: "Défi : quatrième sommet d'un parallélogramme",
         statement: `Dans un repère, on donne $A(${A[0]} ; ${A[1]})$, $B(${B[0]} ; ${B[1]})$ et $C(${C[0]} ; ${C[1]})$.\n**Quelles sont les coordonnées du point $D$ tel que $ABCD$ soit un parallélogramme ?** (sous la forme $(x;y)$)`,
         answer: `(${D[0]};${D[1]})`,
         hint1: 'Regarde de combien on se déplace (horizontalement et verticalement) pour aller de $B$ à $A$ ; le même déplacement mène de $C$ à $D$.',
-        hint2: "Dans un parallélogramme $ABCD$, les côtés $[AB]$ et $[DC]$ sont parallèles et de même longueur : le déplacement qui mène de $B$ à $C$ mène aussi de $A$ à $D$.",
+        hint2: "Dans un parallélogramme $ABCD$, les côtés $[BC]$ et $[AD]$ sont parallèles et de même longueur : le déplacement qui mène de $B$ à $C$ mène aussi de $A$ à $D$.",
         solution: `**Étape 1** : de $B$ à $C$ : ${v[0] === 0 ? 'aucun déplacement horizontal' : `$${v[0] > 0 ? '+' : ''}${v[0]}$ horizontalement`}, $${v[1] > 0 ? '+' : ''}${v[1]}$ verticalement.\n**Étape 2** : même déplacement depuis $A$ : $(${A[0]} + ${this._h5_p(v[0])} ; ${A[1]} + ${this._h5_p(v[1])})$.\n**Conclusion** : $D(${D[0]} ; ${D[1]})$.`,
         _v: { k: '5G1.para', A, B, C }
       });
@@ -28057,7 +28127,7 @@
     const a = R(-20, 0), k = R(4, 8), st = this.randChoice([0.5, 2, 3, 5]), b = a + k * st, j = R(1, k - 1);
     return this._h5_q({
       title: 'Défi : retrouver le pas d\'une graduation',
-      statement: `Sur une droite graduée régulièrement, le point $A$ a pour abscisse $${N(a)}$ et le point $B$ a pour abscisse $${N(b)}$. Entre $A$ et $B$, il y a $${k}$ intervalles égaux.\nLe point $C$ est situé à $${j}$ graduations à droite de $A$. **Quelle est l'abscisse de $C$ ?**`,
+      statement: `Sur une droite graduée régulièrement, le point $A$ a pour abscisse $${N(a)}$ et le point $B$ a pour abscisse $${N(b)}$. Entre $A$ et $B$, il y a $${k}$ intervalles égaux.\nLe point $C$ est situé à $${j}$ graduation${j > 1 ? 's' : ''} à droite de $A$. **Quelle est l'abscisse de $C$ ?**`,
       answer: this._h5_a(a + j * st),
       hint1: 'Calcule la distance $AB$, puis divise-la par le nombre d\'intervalles pour obtenir le pas.',
       hint2: AX + " Pas $= \\dfrac{AB}{\\text{nombre d'intervalles}}$.",

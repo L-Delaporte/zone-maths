@@ -337,6 +337,29 @@
     // ===================================================================== 5e
     erreur_5N1() {
       const a = rnd(3, 12), b = rnd(2, 9), c = rnd(3, 9);
+      // variantes où la ligne fausse n'est pas la même : 3 pour les priorités, 2 pour l'ordre de lecture
+      if (Math.random() < 0.5) {
+        const d = rnd(2, 9);
+        if (Math.random() < 0.5) {
+          return {
+            type: 'calcul', sujet: 'priorités opératoires', intro: calculDe(), fausse: 3,
+            lignes: [`$${a} + ${b} \\times (${c} + ${d})$`, `$= ${a} + ${b} \\times ${c + d}$`, `$= ${a + b} \\times ${c + d}$`, `$= ${(a + b) * (c + d)}$`],
+            pourquoi: 'La parenthèse est bien calculée. Ensuite, la multiplication est prioritaire : on ne peut pas commencer par l\'addition.',
+            correction: `$${a} + ${b} \\times ${c + d} = ${a} + ${b * (c + d)} = ${a + b * (c + d)}$.`,
+            demande: NOMBRE, reponse: a + b * (c + d),
+            indice: 'Refais le calcul, une opération à la fois. Laquelle vient après la parenthèse ?', indice2: 'Après la parenthèse, il reste une addition et une multiplication : laquelle est prioritaire ?'
+          };
+        }
+        const t = a + b + c + d + rnd(2, 12);
+        return {
+          type: 'calcul', sujet: 'calculer de gauche à droite', intro: calculDe(), fausse: 2,
+          lignes: [`$${t} - ${b} + ${c} - ${d}$`, `$= ${t} - ${b + c} - ${d}$`, `$= ${t - b - c} - ${d}$`, `$= ${t - b - c - d}$`],
+          pourquoi: `Entre additions et soustractions, on calcule de gauche à droite : ici on enlève $${b}$, puis on **ajoute** $${c}$.`,
+          correction: `$${t} - ${b} + ${c} - ${d} = ${t - b} + ${c} - ${d} = ${t - b + c} - ${d} = ${t - b + c - d}$.`,
+          demande: NOMBRE, reponse: t - b + c - d,
+          indice: 'Pour chaque nombre, regarde le signe écrit devant lui : est-il ajouté ou enlevé ?', indice2: 'Sans parenthèses, additions et soustractions se font dans l\'ordre de lecture.'
+        };
+      }
       if (Math.random() < 0.5) {
         const d = rnd(2, 9);
         return {
@@ -360,6 +383,31 @@
     },
 
     erreur_5N2() {
+      const cas = rnd(1, 5);
+      if (cas <= 3) { // la ligne fausse change d'un tirage à l'autre ; les deux derniers cas sont plus bas
+        const p = rnd(7, 15), t = rnd(2, 5), u = [3, 4, 5, 6, 7, 8, 9].filter((x) => x !== p - t)[rnd(0, 5)], k = p - t;
+        const contraires = `Les signes de $-${p}$ et de $+${t}$ sont contraires : on soustrait les distances à zéro, $-${p} + ${t} = -${k}$.`;
+        const base = { type: 'calcul', intro: calculDe(), demande: NOMBRE };
+        if (cas === 1) {
+          return Object.assign(base, {
+            sujet: 'additionner des relatifs', fausse: 2, lignes: [`$-${p} + ${t} - ${u}$`, `$= -${p + t} - ${u}$`, `$= -${p + t + u}$`],
+            pourquoi: contraires, correction: `$-${k} - ${u} = -${k + u}$.`, reponse: -k - u,
+            indice: 'Place chaque étape sur une droite graduée.', indice2: 'Partir d\'un nombre négatif et avancer vers la droite : s\'éloigne-t-on de zéro ?'
+          });
+        }
+        if (cas === 2) {
+          return Object.assign(base, {
+            sujet: 'additionner des relatifs', fausse: 4, lignes: [`$-${p} + ${t} + (-${u})$`, `$= -${p} + ${t} - ${u}$`, `$= -${k} - ${u}$`, `$= ${u - k}$`],
+            pourquoi: `On part de $-${k}$ et on recule encore de $${u}$ : on s'éloigne de zéro, $-${k} - ${u} = -${k + u}$.`, correction: `$-${k} - ${u} = -${k + u}$.`, reponse: -k - u,
+            indice: 'Place chaque étape sur une droite graduée.', indice2: 'Quand on enlève un nombre positif, dans quel sens va-t-on ?'
+          });
+        }
+        return Object.assign(base, {
+          sujet: 'soustraire un relatif', fausse: 3, lignes: [`$-${p} + ${t} - (-${u})$`, `$= -${k} - (-${u})$`, `$= -${k} - ${u}$`, `$= -${k + u}$`],
+          pourquoi: `Soustraire $-${u}$, c'est ajouter son opposé : $- (-${u}) = + ${u}$.`, correction: `$-${k} + ${u} = ${u - k}$.`, reponse: u - k,
+          indice: 'Que devient une soustraction quand on la remplace par une addition ?', indice2: 'Soustraire un nombre revient à ajouter son opposé.'
+        });
+      }
       const a = rnd(6, 15), b = rnd(2, 5), c = rnd(3, 9);
       if (Math.random() < 0.5) {
         return {
@@ -450,11 +498,13 @@
     },
 
     erreur_5G1() {
-      const a = rnd(2, 9), b = rnd(2, 9, [a]);
+      // La ligne fausse change de place : son rang ne se devine pas
+      const k = rnd(1, 3), a = rnd(2, 9), b = k === 1 ? a + rnd(1, 6) : rnd(2, 9, [a]), g = Math.max(a, b), p = Math.min(a, b);
+      const zero = [{ t: `La distance de $A$ à zéro est $${k === 1 ? -a : a}$.`, c: `OA = ${k === 1 ? -a : a}` }, { t: `La distance de $B$ à zéro est $${b}$.`, c: `OB = ${b}` }];
       return {
-        type: 'relations', sujet: 'distance sur une droite graduée', intro: `Sur une droite graduée, $A$ a pour abscisse $-${a}$ et $B$ a pour abscisse $${b}$. ${nom()} calcule la distance $AB$.`, fausse: 2, v: { AB: a + b },
-        lignes: [`$AB = ${b} - (-${a})$`, b > a ? `$AB = ${b} - ${a}$` : `$AB = ${a} - ${b}$`, `$AB = ${Math.abs(b - a)}$`],
-        pourquoi: `Soustraire $-${a}$ revient à ajouter $${a}$. Et zéro est entre $A$ et $B$ : les deux distances à zéro s'ajoutent.`,
+        type: 'relations', sujet: 'distance sur une droite graduée', intro: `Sur une droite graduée, $A$ a pour abscisse $-${a}$ et $B$ a pour abscisse $${b}$. ${nom()} calcule la distance $AB$.`, fausse: k, v: { AB: a + b, OA: a, OB: b },
+        lignes: k === 2 ? [`$AB = ${b} - (-${a})$`, `$AB = ${g} - ${p}$`, `$AB = ${g - p}$`] : zero.concat({ t: k === 1 ? `Donc $AB = -${a} + ${b} = ${b - a}$.` : `Donc $AB = ${g} - ${p} = ${g - p}$.`, c: `AB = ${k === 1 ? b - a : g - p}` }),
+        pourquoi: ['Une distance n\'est jamais négative : elle dit de combien d\'unités $A$ est éloigné de zéro.', `Soustraire $-${a}$ revient à ajouter $${a}$. Et zéro est entre $A$ et $B$ : les deux distances à zéro s'ajoutent.`, 'Zéro est entre $A$ et $B$ : les deux distances à zéro s\'ajoutent.'][k - 1],
         correction: `$AB = ${b} + ${a} = ${a + b}$.`,
         demande: 'Quelle est la distance $AB$ ?', reponse: a + b, cible: 'AB',
         indice: 'Trace la droite graduée et compte les unités de $A$ à $B$.', indice2: 'De quel côté de zéro se trouve chaque point ?'
@@ -668,14 +718,17 @@
     },
 
     erreur_4N3() {
-      const a = rnd(2, 5), b = rnd(3, 6), c = rnd(2, a + b - 1);
+      const a = rnd(2, 5), b = rnd(3, 6), sorte = pick([1, 1, 2, 3]), k = rnd(2, a + b - 2), c = sorte === 3 ? -k : k, n = a + b - c, m = c < 0 ? `(${c})` : c;
+      const p = (x) => `10^{${x}}`, haut = `${p(a)} \\times ${p(b)}`, faux = [0, a * b - c, a + b + c, a + b + c][sorte];
       return {
-        type: 'relations', sujet: 'produit de puissances', intro: `${nom()} écrit $A = ${fr(`10^{${a}} \\times 10^{${b}}`, `10^{${c}}`)}$ sous la forme d'une puissance de $10$.`, fausse: 2, v: { A: 10 ** (a + b - c) },
-        lignes: [`$A = ${fr(`10^{${a}} \\times 10^{${b}}`, `10^{${c}}`)}$`, `$A = ${fr(`10^{${a * b}}`, `10^{${c}}`)}$`, `$A = 10^{${a * b - c}}$`],
-        pourquoi: `$10^{${a}} \\times 10^{${b}}$ est un produit de $${a} + ${b}$ facteurs égaux à $10$ : les exposants s'**ajoutent**.`,
-        correction: `$A = ${fr(`10^{${a + b}}`, `10^{${c}}`)} = 10^{${a + b - c}}$.`,
-        demande: 'On écrit $A = 10^n$. Combien vaut $n$ ?', reponse: a + b - c, cible: `${a}+${b}-${c}`,
-        indice: 'Écris les puissances comme des produits de facteurs $10$.', indice2: 'Compte les facteurs $10$ du numérateur.'
+        type: 'relations', sujet: 'produit de puissances', intro: `${nom()} écrit $A = ${fr(haut, p(c))}$ sous la forme d'une puissance de $10$.`, fausse: sorte === 1 ? 2 : 3, v: { A: 10 ** n },
+        lignes: [`$A = ${fr(haut, p(c))}$`, `$A = ${fr(p(sorte === 1 ? a * b : a + b), p(c))}$`, `$A = ${p(faux)}$`],
+        pourquoi: sorte === 1
+          ? `$${haut}$ est un produit de $${a} + ${b}$ facteurs égaux à $10$ : les exposants s'**ajoutent**.`
+          : `Dans un quotient de puissances de $10$, on **soustrait** l'exposant du bas : $${a + b} - ${m} = ${n}$.`,
+        correction: `$A = ${fr(p(a + b), p(c))} = ${p(n)}$.`,
+        demande: 'On écrit $A = 10^n$. Combien vaut $n$ ?', reponse: n, cible: `${a}+${b}-${m}`,
+        indice: 'Occupe-toi d\'abord du numérateur, puis du quotient.', indice2: 'Pour un produit, les exposants s\'ajoutent. Pour un quotient, on soustrait celui du bas.'
       };
     },
 
@@ -725,6 +778,27 @@
     erreur_4N5() {
       if (Math.random() < 0.5) {
         const a = rnd(2, 6), b = rnd(2, 9), c = rnd(a + 1, 12);
+        const sorte = rnd(1, 3), dev = `$= ${c}x - ${a}x + ${a * b}$`, juste = G.formatPoly(c - a, a * b), plus = { answerType: 'developpement', placeholder: 'Par exemple 5x + 8' };
+        if (sorte === 1) {
+          return {
+            type: 'calcul', sujet: 'développer avec un signe moins', intro: calculDe(), fausse: 4,
+            lignes: [`$${c}x - ${a}(x - ${b})$`, dev, `$= ${juste}$`, `$= ${c - a + a * b}x$`],
+            pourquoi: `Un terme en $x$ et un nombre ne se regroupent pas : l'expression $${juste}$ est déjà réduite.`,
+            correction: `On s'arrête à la ligne 3 : $${juste}$.`,
+            demande: 'Quelle est l\'expression juste, développée et réduite ?', reponse: juste, plus,
+            indice: 'Teste les lignes avec $x = 0$.', indice2: 'À chaque ligne, quels termes a-t-on regroupés ? Sont-ils de même sorte ?'
+          };
+        }
+        if (sorte === 2) {
+          return {
+            type: 'calcul', sujet: 'développer avec un signe moins', intro: calculDe(), fausse: 3,
+            lignes: [`$${c}x - ${a}(x - ${b})$`, dev, `$= ${G.formatPoly(c + a, a * b)}$`],
+            pourquoi: `Le signe devant $${a}x$ est $-$ : $${c}x - ${a}x = ${G.formatPoly(c - a, 0)}$.`,
+            correction: `$${c}x - ${a}x + ${a * b} = ${juste}$.`,
+            demande: 'Quelle est l\'expression juste, développée et réduite ?', reponse: juste, plus,
+            indice: 'Teste les lignes avec $x = 1$.', indice2: 'Quand on regroupe des termes, chacun garde le signe écrit devant lui.'
+          };
+        }
         return {
           type: 'calcul', sujet: 'développer avec un signe moins', intro: calculDe(), fausse: 2,
           lignes: [`$${c}x - ${a}(x - ${b})$`, `$= ${c}x - ${a}x - ${a * b}$`, `$= ${G.formatPoly(c - a, -a * b)}$`],
@@ -735,6 +809,18 @@
         };
       }
       const x = rnd(2, 9), c = rnd(2, 4), k = rnd(2, 5), a = c + k, b = rnd(1, 9), d = k * x + b;
+      const cas = x > 2 ? rnd(1, 3) : 1;
+      if (cas > 1) {
+        const v3 = cas === 2 ? d + b : d - b;
+        return {
+          type: 'relations', sujet: 'résoudre une équation', intro: `${nom()} résout l'équation $${a}x + ${b} = ${c}x + ${d}$.`, fausse: cas + 1, v: { x },
+          lignes: [`$${a}x + ${b} = ${c}x + ${d}$`, `$${k}x + ${b} = ${d}$`, `$${k}x = ${v3}$`, `$x = ${cas === 2 ? G.formatFraction(v3, k) : v3 - k}$`],
+          pourquoi: cas === 2 ? `Pour faire disparaître $+ ${b}$ à gauche, on **soustrait** $${b}$ aux deux membres.` : `$${k}x$ veut dire $${k} \\times x$ : pour isoler $x$, on **divise** les deux membres par $${k}$, on ne soustrait pas $${k}$.`,
+          correction: `${cas === 2 ? `$${k}x = ${d} - ${b} = ${d - b}$, puis ` : ''}$x = ${d - b} \\div ${k} = ${x}$.`,
+          demande: 'Quelle est la solution de l\'équation ?', reponse: x, cible: 'x',
+          indice: 'Que fait-on aux deux membres à chaque ligne ?', indice2: cas === 2 ? `Quelle opération fait disparaître $+ ${b}$ dans le membre de gauche ?` : `Que veut dire l'écriture $${k}x$ ? Quelle opération laisse $x$ seul ?`
+        };
+      }
       return {
         type: 'relations', sujet: 'résoudre une équation', intro: `${nom()} résout l'équation $${a}x + ${b} = ${c}x + ${d}$.`, fausse: 2, v: { x },
         lignes: [`$${a}x + ${b} = ${c}x + ${d}$`, `$${a + c}x + ${b} = ${d}$`, `$${a + c}x = ${d - b}$`, `$x = ${G.formatFraction(d - b, a + c)}$`],
@@ -779,21 +865,21 @@
     },
 
     erreur_4G2() {
-      const m = rnd(3, 9), h = 2 * m;
+      const m = rnd(3, 9), h = 2 * m, autre = Math.random() < 0.5;
       if (Math.random() < 0.5) {
         return {
-          type: 'relations', sujet: 'droite des milieux', intro: `**Pour aller plus loin** (non exigible en 4e).\n\nDans un triangle $ABC$, $M$ est le milieu de $[AB]$, $N$ celui de $[AC]$, et $MN = ${m}$ cm. ${nom()} cherche $BC$.`, fausse: 2, v: { MN: m, BC: h },
-          lignes: [{ t: '$M$ et $N$ sont les milieux de deux côtés, donc $(MN)$ est parallèle à $(BC)$.', c: null }, { t: 'La droite des milieux donne $BC = MN \\div 2$.', c: `BC = MN/2` }, `$BC = ${dec(m / 2)}$`],
-          pourquoi: 'C\'est $MN$ qui vaut la moitié de $BC$ : le petit segment est le segment des milieux.',
+          type: 'relations', sujet: 'droite des milieux', intro: `**Pour aller plus loin** (non exigible en 4e).\n\nDans un triangle $ABC$, $M$ est le milieu de $[AB]$, $N$ celui de $[AC]$, et $MN = ${m}$ cm. ${nom()} cherche $BC$.`, fausse: autre ? 3 : 2, v: { MN: m, BC: h },
+          lignes: [{ t: '$M$ et $N$ sont les milieux de deux côtés, donc $(MN)$ est parallèle à $(BC)$.', c: null }, autre ? { t: '$[MN]$ mesure la moitié de $[BC]$ : $BC = 2 \\times MN$.', c: 'BC = 2*MN' } : { t: 'La droite des milieux donne $BC = MN \\div 2$.', c: 'BC = MN/2' }, `$BC = ${autre ? m + 2 : dec(m / 2)}$`],
+          pourquoi: autre ? `La formule est juste, mais $2 \\times ${m}$ est une multiplication, et non une addition.` : 'C\'est $MN$ qui vaut la moitié de $BC$ : le petit segment est le segment des milieux.',
           correction: `$BC = 2 \\times ${m} = ${h}$ cm.`,
           demande: 'Combien mesure $BC$, en centimètres ?', reponse: h, cible: 'BC',
           indice: 'Sur une figure, lequel des deux segments est le plus long ?', indice2: 'Le segment qui joint deux milieux mesure la moitié du troisième côté.'
         };
       }
       return {
-        type: 'relations', sujet: 'cercle circonscrit', intro: `**Pour aller plus loin** (non exigible en 4e).\n\nLe triangle $ABC$ est rectangle en $A$ et $BC = ${h}$ cm. $O$ est le centre de son cercle circonscrit. ${nom()} cherche $OA$.`, fausse: 2, v: { BC: h, OA: m, OB: m },
-        lignes: [{ t: '$O$ est le milieu de l\'hypoténuse $[BC]$ : $OB = BC \\div 2$.', c: 'OB = BC/2' }, { t: '$[OA]$ est un diamètre du cercle : $OA = BC$.', c: 'OA = BC' }, `$OA = ${h}$`],
-        pourquoi: '$O$ est le centre et $A$ est un point du cercle : $[OA]$ est un **rayon**.',
+        type: 'relations', sujet: 'cercle circonscrit', intro: `**Pour aller plus loin** (non exigible en 4e).\n\nLe triangle $ABC$ est rectangle en $A$ et $BC = ${h}$ cm. $O$ est le centre de son cercle circonscrit. ${nom()} cherche $OA$.`, fausse: autre ? 1 : 2, v: { BC: h, OA: m, OB: m },
+        lignes: (autre ? [{ t: '$[OB]$ est un diamètre du cercle : $OB = BC$.', c: 'OB = BC' }, { t: '$A$ et $B$ sont sur le cercle de centre $O$ : $OA = OB$.', c: 'OA = OB' }] : [{ t: '$O$ est le milieu de l\'hypoténuse $[BC]$ : $OB = BC \\div 2$.', c: 'OB = BC/2' }, { t: '$[OA]$ est un diamètre du cercle : $OA = BC$.', c: 'OA = BC' }]).concat(`$OA = ${h}$`),
+        pourquoi: `$O$ est le centre et $${autre ? 'B' : 'A'}$ est un point du cercle : $[O${autre ? 'B' : 'A'}]$ est un **rayon**.`,
         correction: `$OA = OB = ${h} \\div 2 = ${m}$ cm.`,
         demande: 'Combien mesure $OA$, en centimètres ?', reponse: m, cible: 'OA',
         indice: 'Trace le cercle : quel segment est un diamètre ?', indice2: 'Un rayon relie le centre à un point du cercle.'
@@ -801,19 +887,38 @@
     },
 
     erreur_4G3() {
-      const P = rnd(10, 24), S = rnd(6, 20, [P]), t = rnd(2, 9);
+      const P = rnd(16, 30), t = rnd(2, 9), S = rnd(6, Math.floor(P * P / 24), [P, t]), a = rnd(35, 85); // S <= P²/24 : un tel triangle existe
+      const mesures = [
+        { n: 'le périmètre', q: 'Quel est le périmètre du triangle obtenu, en cm ?', v: P, u: ' cm', loi: 'Une translation conserve les longueurs' },
+        { n: 'l\'aire', q: 'Quelle est l\'aire du triangle obtenu, en cm² ?', v: S, u: ' cm²', loi: 'Une translation conserve les aires' },
+        { n: 'l\'angle', q: 'Combien de degrés mesure cet angle dans le triangle obtenu ?', v: a, u: ' degrés', loi: 'Une translation conserve les angles' }
+      ];
+      const ordre = G.shuffle(mesures), k = rnd(0, 2), f = ordre[k]; // k : rang de la ligne fausse
       return {
-        type: 'relations', sujet: 'translation', intro: `Un triangle a un périmètre de $${P}$ cm et une aire de $${S}$ cm². On le déplace par une translation de $${t}$ cm. ${nom()} décrit le triangle obtenu.`, fausse: 2,
-        lignes: [{ t: `Une translation conserve les longueurs : le périmètre est $${P}$ cm.`, c: `${P} = ${P}` }, { t: `Le triangle a glissé de $${t}$ cm, donc son aire est $${S} + ${t} = ${S + t}$ cm².`, c: `${S + t} = ${S}` }, { t: `Les angles sont les mêmes que ceux du triangle de départ.`, c: null }],
-        pourquoi: 'La figure glisse sans se déformer : l\'aire est conservée, elle aussi.',
-        correction: `L'aire est toujours $${S}$ cm².`,
-        demande: 'Quelle est l\'aire du triangle obtenu, en cm² ?', reponse: S, cible: String(S),
+        type: 'relations', sujet: 'translation', intro: `Un triangle a un périmètre de $${P}$ cm, une aire de $${S}$ cm² et un angle de $${a}$ degrés. On le déplace par une translation de $${t}$ cm. ${nom()} décrit le triangle obtenu.`, fausse: k + 1,
+        lignes: ordre.map((m, i) => (i === k ? { t: `Le triangle a glissé de $${t}$ cm, donc ${m.n} mesure $${m.v} + ${t} = ${m.v + t}$${m.u}.`, c: `${m.v + t} = ${m.v}` } : { t: `${m.loi} : ${m.n} mesure $${m.v}$${m.u}.`, c: `${m.v} = ${m.v}` })),
+        pourquoi: `La figure glisse sans se déformer : ${f.n} ne change pas.`,
+        correction: `${f.loi} : ${f.n} mesure toujours $${f.v}$${f.u}.`,
+        demande: f.q, reponse: f.v, cible: String(f.v),
         indice: 'Découpe la figure dans du papier et fais-la glisser : qu\'est-ce qui change ?', indice2: 'Une translation conserve longueurs, angles, périmètres et aires.'
       };
     },
 
     erreur_4G4() {
       const c = rnd(3, 9), h = 3 * rnd(2, 5), B = c * c;
+      const cas = rnd(1, 3); // rang de la première ligne fausse
+      if (cas !== 2) {
+        const k = cas === 1 ? rnd(3, 9, [4]) : 3 * rnd(1, 3), S = k * k, F = 4 * k * h / 3, Z = S * h / 9, base = `L'aire de la base est $B = ${k} \\times ${k} = ${S}$ cm².`;
+        return {
+          type: 'relations', sujet: 'volume d\'une pyramide', intro: `Une pyramide de hauteur $${h}$ cm a pour base un carré de côté $${k}$ cm. ${nom()} calcule son volume.`, fausse: cas, v: { B: S, V: S * h / 3 },
+          lignes: cas === 1 ? [{ t: `L'aire de la base est $B = 4 \\times ${k} = ${4 * k}$ cm².`, c: `B = ${4 * k}` }, { t: `Le volume est $V = ${fr(1, 3)} \\times B \\times h = ${fr(1, 3)} \\times ${4 * k} \\times ${h}$.`, c: `V = ${4 * k}*${h}/3` }, { t: `$V = ${F}$ cm³`, c: `V = ${F}` }]
+            : [{ t: base, c: `B = ${S}` }, { t: `Le volume est $V = ${fr(1, 3)} \\times B \\times h = ${fr(1, 3)} \\times ${S} \\times ${h}$.`, c: `V = ${S}*${h}/3` }, { t: `On divise chaque nombre par $3$ : $V = ${S / 3} \\times ${h / 3} = ${Z}$ cm³.`, c: `V = ${Z}` }],
+          pourquoi: cas === 1 ? `$4 \\times ${k}$ est le **périmètre** du carré. Son aire est $${k} \\times ${k} = ${S}$ cm².` : `On divise le produit par $3$ **une seule fois** : $${S} \\times ${h} = ${S * h}$, puis $${S * h} \\div 3 = ${S * h / 3}$.`,
+          correction: `$V = ${fr(1, 3)} \\times ${S} \\times ${h} = ${S * h / 3}$ cm³.`,
+          demande: 'Quel est le volume, en cm³ ?', reponse: S * h / 3, cible: 'V',
+          indice: 'Refais chaque ligne toi-même : l\'aire de la base, la formule, puis le calcul.', indice2: cas === 1 ? 'L\'aire d\'un carré s\'obtient en multipliant le côté par lui-même.' : 'Calcule d\'abord le produit des deux nombres entiers, puis divise le résultat par $3$.'
+        };
+      }
       return {
         type: 'relations', sujet: 'volume d\'une pyramide', intro: `Une pyramide de hauteur $${h}$ cm a pour base un carré de côté $${c}$ cm. ${nom()} calcule son volume.`, fausse: 2, v: { B, V: B * h / 3 },
         lignes: [{ t: `L'aire de la base est $B = ${c} \\times ${c} = ${B}$ cm².`, c: `B = ${B}` }, { t: `Le volume est $V = B \\times h = ${B} \\times ${h}$.`, c: `V = ${B}*${h}` }, { t: `$V = ${B * h}$ cm³`, c: `V = ${B * h}` }],
@@ -859,20 +964,33 @@
     },
 
     erreur_4D2() {
-      const a = rnd(12, 38), b = rnd(1, 4), faux = Math.round((a + b)) / 100, juste = Math.round(a + 10 * b) / 100;
+      // Trois erreurs possibles : la fraction mal convertie, les décimaux mal alignés, la soustraction de 1
+      const fausse = rnd(1, 3), [n, d, v, w] = pick([[1, 4, 25, 14], [3, 20, 15, 32], [1, 20, 5, 12], [2, 25, 8, 25], [3, 25, 12, 32]]), b = rnd(1, 4), h = (x) => dec(Math.round(x) / 100);
+      const A = fausse === 1 ? w : v, S = fausse === 2 ? A + b : A + 10 * b, V = fausse === 3 ? 100 - S + 10 : 100 - S, T = v + 10 * b;
       return {
-        type: 'relations', sujet: 'somme des probabilités', intro: `Une roue a trois couleurs. La probabilité d'obtenir rouge est $0{,}${a}$ et celle d'obtenir bleu est $0{,}${b}$. ${nom()} cherche celle d'obtenir vert.`, fausse: 2, v: { p: Math.round((1 - juste) * 100) / 100 },
-        lignes: [{ t: 'La somme des trois probabilités est égale à $1$.', c: '1 = 1' }, `$0{,}${a} + 0{,}${b} = ${dec(faux)}$`, { t: `La probabilité d'obtenir vert est $1 - ${dec(faux)} = ${dec(1 - faux)}$.`, c: `p = ${Math.round((1 - faux) * 100) / 100}` }],
-        pourquoi: `$0{,}${b} = 0{,}${b}0$ : on ajoute $${b}0$ centièmes, et non $${b}$.`,
-        correction: `$0{,}${a} + 0{,}${b}0 = ${dec(juste)}$, donc la probabilité cherchée est $1 - ${dec(juste)} = ${dec(1 - juste)}$.`,
-        demande: 'Quelle est la probabilité d\'obtenir vert ?', reponse: txt(Math.round((1 - juste) * 100) / 100), cible: 'p',
-        indice: 'Vérifie chaque calcul sur les décimaux.', indice2: 'Écris les probabilités avec le même nombre de chiffres après la virgule.'
+        type: 'relations', sujet: 'somme des probabilités', intro: `Une roue a trois couleurs. La probabilité d'obtenir rouge est $\\dfrac{${n}}{${d}}$ et celle d'obtenir bleu est $0{,}${b}$. ${nom()} cherche celle d'obtenir vert.`, fausse, v: { p: (100 - T) / 100 },
+        lignes: [{ t: `$\\dfrac{${n}}{${d}} = ${h(A)}$`, c: `${n}/${d} = ${A / 100}` }, `$${h(A)} + 0{,}${b} = ${h(S)}$`, { t: `La probabilité d'obtenir vert est $1 - ${h(S)} = ${h(V)}$.`, c: `p = ${V / 100}` }],
+        pourquoi: [`On divise $${n}$ par $${d}$ : $\\dfrac{${n}}{${d}} = \\dfrac{${v}}{100}$.`, `$0{,}${b} = 0{,}${b}0$ : on ajoute $${b}0$ centièmes, et non $${b}$.`, `La réponse et $${h(S)}$ doivent avoir pour somme $1$, et ce n'est pas le cas.`][fausse - 1],
+        correction: `$\\dfrac{${n}}{${d}} = ${h(v)}$ et $${h(v)} + 0{,}${b}0 = ${h(T)}$. La probabilité cherchée est donc $1 - ${h(T)} = ${h(100 - T)}$.`,
+        demande: 'Quelle est la probabilité d\'obtenir vert ?', reponse: txt((100 - T) / 100), cible: 'p',
+        indice: 'Vérifie chaque calcul, un par un, en commençant par la première ligne.', indice2: 'Écris tous les nombres avec deux chiffres après la virgule.'
       };
     },
 
     erreur_4P1() {
       if (Math.random() < 0.5) {
-        const a = rnd(2, 4), b = rnd(3, 7, [a]), part = a * b * rnd(1, 3), T = (a + b) * part;
+        const a = rnd(2, 4), b = rnd(3, 7, [a]), part = a * b * rnd(1, 3), T = (a + b) * part, sorteR = rnd(1, 3), pt = Math.min(a, b), gd = Math.max(a, b);
+        if (sorteR > 1) {
+          const n = sorteR === 2 ? a * b : a + b, fin = sorteR === 2 ? pt : gd;
+          return {
+            type: 'relations', sujet: 'partager selon un ratio', intro: `Deux amis se partagent $${T}$ € dans le ratio $${a} : ${b}$. ${nom()} calcule la plus petite des deux sommes.`, fausse: sorteR === 2 ? 1 : 3, v: { x: pt * part },
+            lignes: [sorteR === 2 ? { t: `Le ratio $${a} : ${b}$ correspond à $${a} \\times ${b} = ${a * b}$ parts égales.`, c: `${a}*${b} = ${a + b}` } : { t: `Le ratio $${a} : ${b}$ correspond à $${a} + ${b} = ${a + b}$ parts égales.`, c: `${a}+${b} = ${a + b}` }, { t: `Une part vaut $${T} \\div ${n} = ${T / n}$ €.`, c: `${T}/${n} = ${part}` }, { t: `La plus petite somme est $${fin} \\times ${T / n} = ${fin * T / n}$ €.`, c: `x = ${fin}*${T}/${n}` }],
+            pourquoi: sorteR === 2 ? `On réunit les parts des deux amis : elles s'ajoutent, il y en a $${a + b}$.` : `La plus petite somme correspond au plus petit nombre de parts : $${pt}$, et non $${gd}$.`,
+            correction: `Une part vaut $${T} \\div ${a + b} = ${part}$ €, et la plus petite somme est $${pt} \\times ${part} = ${pt * part}$ €.`,
+            demande: 'Quelle est la plus petite des deux sommes, en euros ?', reponse: pt * part, cible: 'x',
+            indice: 'Fais un schéma avec des barres de même taille.', indice2: 'Calcule aussi l\'autre somme, puis compare les deux et vérifie leur total.'
+          };
+        }
         return {
           type: 'relations', sujet: 'partager selon un ratio', intro: `Deux amis se partagent $${T}$ € dans le ratio $${a} : ${b}$. ${nom()} calcule la plus petite des deux sommes.`, fausse: 2, v: { x: Math.min(a, b) * part },
           lignes: [{ t: `Le ratio $${a} : ${b}$ correspond à $${a} + ${b} = ${a + b}$ parts égales.`, c: `${a}+${b} = ${a + b}` }, { t: `Une part vaut $${T} \\div ${Math.max(a, b)}$ €.`, c: `${T}/${Math.max(a, b)} = ${part}` }, { t: `La plus petite somme est $${Math.min(a, b)} \\times ${G.formatFraction(T, Math.max(a, b))}$ €.`, c: `x = ${Math.min(a, b)}*${T}/${Math.max(a, b)}` }],
@@ -882,7 +1000,18 @@
           indice: 'Fais un schéma avec des barres de même taille.', indice2: 'Vérifie que les deux sommes trouvées redonnent le total.'
         };
       }
-      const p = pick([10, 20, 30, 40]), P = pick([40, 60, 80, 120, 150, 200]);
+      const p = pick([10, 20, 30, 40]), P = pick([40, 60, 80, 120, 150, 200]), sorteP = rnd(1, 3), h = P * p / 100;
+      if (sorteP > 1) {
+        const m = sorteP === 2 ? h : P * p / 1000, f = sorteP === 2 ? P - m : P + m;
+        return {
+          type: 'relations', sujet: 'appliquer un pourcentage', intro: `Un article à $${P}$ € augmente de $${p}\\,\\%$. ${nom()} calcule son nouveau prix.`, fausse: sorteP === 2 ? 3 : 2, v: { N: P + h },
+          lignes: [{ t: `$1\\,\\%$ de $${P}$, c'est $${P} \\div 100 = ${dec(P / 100)}$ €.`, c: `${P}/100 = ${P / 100}` }, { t: sorteP === 2 ? `$${p}\\,\\%$ de $${P}$, c'est $${p} \\times ${dec(P / 100)} = ${dec(h)}$ €.` : `$${p}\\,\\%$ de $${P}$, c'est $${p / 10} \\times ${dec(P / 100)} = ${dec(m)}$ €.`, c: `${m} = ${P}*${p}/100` }, { t: `Le nouveau prix est $${P} ${sorteP === 2 ? '-' : '+'} ${dec(m)} = ${dec(f)}$ €.`, c: `N = ${f}` }],
+          pourquoi: sorteP === 2 ? 'Le prix **augmente** : on ajoute la hausse au prix de départ.' : `$${p}\\,\\%$, c'est $${p}$ fois $1\\,\\%$, et non $${p / 10}$ fois : $${p} \\times ${dec(P / 100)} = ${dec(h)}$ €.`,
+          correction: `$${P} + ${dec(h)} = ${dec(P + h)}$ €.`,
+          demande: 'Quel est le nouveau prix, en euros ?', reponse: txt(P + h), cible: 'N',
+          indice: 'Refais chaque calcul, puis demande-toi si le résultat est plausible.', indice2: 'Une hausse de $10\\,\\%$, c\'est un dixième du prix en plus.'
+        };
+      }
       return {
         type: 'relations', sujet: 'appliquer un pourcentage', intro: `Un article à $${P}$ € augmente de $${p}\\,\\%$. ${nom()} calcule son nouveau prix.`, fausse: 1, v: { N: P * (1 + p / 100) },
         lignes: [{ t: `Une hausse de $${p}\\,\\%$, c'est $${p}$ € de plus.`, c: `${p} = ${P}*${p}/100` }, { t: `Le nouveau prix est $${P} + ${p} = ${P + p}$ €.`, c: `N = ${P + p}` }],
@@ -894,27 +1023,39 @@
     },
 
     erreur_4P2() {
-      const x = -rnd(2, 6), b = rnd(2, 6);
-      const A = x * x + b * x;
+      const fausse = rnd(1, 3); // 1 : 3x lu 3 + x ; 2 : carré d'un négatif ; 3 : dernière soustraction
+      let x, b; do { x = -rnd(2, 6); b = rnd(2, 6); } while (b === -x);
+      const c = x * x, p = -b * x, A = c - p, F = fausse === 1 ? c + b + x : fausse === 2 ? -c - p : A < 0 ? -A : c + p;
       return {
-        type: 'relations', sujet: 'remplacer par un nombre négatif', intro: `${nom()} calcule $A = x^2 + ${b}x$ pour $x = ${x}$.`, fausse: 2, v: { x, A },
-        lignes: [`$A = (${x})^2 + ${b} \\times (${x})$`, `$A = -${x * x} - ${-b * x}$`, `$A = ${-x * x + b * x}$`],
-        pourquoi: `$(${x})^2 = (${x}) \\times (${x}) = ${x * x}$ : le carré d'un nombre négatif est positif.`,
-        correction: `$A = ${x * x} - ${-b * x} = ${A}$.`,
+        type: 'relations', sujet: 'remplacer par un nombre négatif', intro: `${nom()} calcule $A = x^2 + ${b}x$ pour $x = ${x}$.`, fausse, v: { x, A },
+        lignes: [fausse === 1 ? `$A = (${x})^2 + ${b} - ${-x}$` : `$A = (${x})^2 + ${b} \\times (${x})$`, fausse === 1 ? `$A = ${c} + ${b} - ${-x}$` : `$A = ${fausse === 2 ? '-' : ''}${c} - ${p}$`, `$A = ${F}$`],
+        pourquoi: [`$${b}x$ veut dire $${b} \\times x$ : on remplace $x$ par $${x}$ dans une multiplication, $${b} \\times (${x})$.`, `$(${x})^2 = (${x}) \\times (${x}) = ${c}$ : le carré d'un nombre négatif est positif.`, `La soustraction est mal calculée : $${c} - ${p} = ${A}$.`][fausse - 1],
+        correction: `$A = ${c} - ${p} = ${A}$.`,
         demande: 'Combien vaut $A$ ?', reponse: A, cible: 'A',
-        indice: 'Écris le carré comme un produit.', indice2: 'Combien de facteurs négatifs y a-t-il dans $(' + x + ') \\times (' + x + ')$ ?'
+        indice: 'Refais le calcul toi-même, puis compare chaque ligne avec la tienne.', indice2: [`Que veut dire $${b}x$ ?`, `Combien de facteurs négatifs y a-t-il dans $(${x}) \\times (${x})$ ?`, 'Contrôle la dernière opération sur une droite graduée.'][fausse - 1]
       };
     },
 
     erreur_4A1() {
-      const d = rnd(2, 5), p = rnd(1, 4), t1 = 2 * d + p, t2 = 2 * t1 + p;
+      // La ligne fausse et la faute changent : p ajouté avant de multiplier, p oublié, ou n reparti de sa valeur de départ
+      const d = rnd(2, 5), p = rnd(1, 4), fausse = rnd(1, 3), faute = pick(fausse > 1 ? ['avant', 'oubli', 'depart', 'depart'] : ['avant', 'oubli']);
+      const suite = (v) => 2 * v + p, lignes = [], rang = ['Premier', 'Deuxième', 'Troisième'];
+      let juste = d, lu = d, avant = d;
+      for (let k = 1; k <= 3; k++) {
+        if (k === fausse) avant = lu;
+        const f = k === fausse ? faute : '', w = f === 'depart' ? d : lu;
+        const r = f === 'avant' ? 2 * (lu + p) : f === 'oubli' ? 2 * lu : suite(w);
+        const t = f === 'avant' ? `2 \\times (${lu} + ${p})` : f === 'oubli' ? `2 \\times ${lu}` : `2 \\times ${w} + ${p}`;
+        juste = suite(juste); lu = r;
+        lignes.push({ t: `${rang[k - 1]} passage : n vaut $${t} = ${r}$.`, c: `${r} = ${juste}` });
+      }
+      lignes.push({ t: `À la fin, n vaut $${lu}$.`, c: `${lu} = ${juste}` });
       return {
-        type: 'relations', sujet: 'boucle avec calcul', intro: `La variable n vaut $${d}$. Le script répète $2$ fois : « mettre n à $2 \\times n + ${p}$ ». Voici le raisonnement ${de(nom())}.`, fausse: 2,
-        lignes: [{ t: `Premier tour : n vaut $2 \\times ${d} + ${p} = ${t1}$.`, c: `2*${d}+${p} = ${t1}` }, { t: `Second tour : n vaut $2 \\times ${t1 + p} = ${2 * (t1 + p)}$.`, c: `${2 * (t1 + p)} = ${t2}` }, { t: `À la fin, n vaut $${2 * (t1 + p)}$.`, c: `${2 * (t1 + p)} = ${t2}` }],
-        pourquoi: `Le script multiplie d'abord n par $2$, **puis** ajoute $${p}$ : $2 \\times ${t1} + ${p}$.`,
-        correction: `Second tour : $2 \\times ${t1} + ${p} = ${t2}$.`,
-        demande: 'Combien vaut n à la fin ?', reponse: t2, cible: `2*(2*${d}+${p})+${p}`,
-        indice: 'Applique exactement la même instruction aux deux tours.', indice2: 'Remplace n par sa valeur actuelle dans $2 \\times n + ' + p + '$.'
+        type: 'relations', sujet: 'boucle avec calcul', intro: `La variable n vaut $${d}$. Le script répète $3$ fois : « mettre n à $2 \\times n + ${p}$ ». Voici le raisonnement ${de(nom())}.`, fausse, lignes,
+        pourquoi: { avant: `Le script multiplie d'abord n par $2$, **puis** ajoute $${p}$.`, oubli: `Le script multiplie n par $2$, puis il ajoute $${p}$ : cet ajout a été oublié.`, depart: `Au début de ce passage, n ne vaut plus $${d}$, mais $${avant}$ : la boucle continue avec la valeur actuelle.` }[faute],
+        correction: rang.slice(fausse - 1).map((x, k) => { const w = avant; avant = suite(w); return `${x} passage : $2 \\times ${w} + ${p} = ${avant}$.`; }).join('\n\n'),
+        demande: 'Combien vaut n à la fin ?', reponse: juste, cible: `2*(2*(2*${d}+${p})+${p})+${p}`,
+        indice: 'Refais chaque passage avec la valeur de n trouvée au passage précédent.', indice2: 'À chaque passage, remplace n par sa valeur actuelle dans $2 \\times n + ' + p + '$ : la multiplication se fait en premier.'
       };
     },
 

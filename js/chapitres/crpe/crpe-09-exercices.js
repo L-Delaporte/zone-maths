@@ -3101,7 +3101,7 @@ const t = this.resolveTier(tier);
 if (t === 1) {
 const vtype = this.randChoice(['hyp_to_radius', 'radius_to_hyp', 'circumcenter_hyp']);
 if (vtype === 'hyp_to_radius') {
-const hyp = this.randInt(5, 15) * 2;
+const hyp = this.randInt(9, 60);
 return {
 chapterId: '4G2',
 tier: 1,
@@ -3113,7 +3113,7 @@ hint1: "Dans un triangle rectangle, l'hypoténuse est un diamètre du cercle cir
 solution: `$$R = \\frac{\\text{Hypoténuse}}{2} = \\frac{${hyp}}{2} = ${hyp / 2}\\text{ cm}$$`
 };
 } else if (vtype === 'radius_to_hyp') {
-const r = this.randChoice([3, 4, 5, 6, 7, 8, 9, 10]);
+const r = this.randInt(3, 25);
 const hyp = r * 2;
 return {
 chapterId: '4G2',
@@ -3171,24 +3171,27 @@ solution: `$$m = \\frac{${triName.hyp}}{2} = \\frac{${hyp}}{2} = ${hyp / 2}\\tex
 };
 } else if (vtype === 'reciprocal_median') {
 const m = this.randInt(4, 10);
-const bc = m * 2;
+const bc = m * 2, D = this.randChoice(['A', 'B', 'C']), E = 'ABC'.replace(D, ''), oui = this.randChoice([true, false]);
+const am = oui ? m : m + this.randChoice([-1, 1]), juste = oui ? `Il est rectangle en ${D}` : `Il n'est pas rectangle en ${D}`;
 const opts = this.shuffle([
-"Il est rectangle en A",
+`Il est rectangle en ${D}`,
 "Il est équilatéral",
-"Il est isocèle en B",
-"On ne peut pas savoir"
+`Il est isocèle en ${D}`,
+`Il n'est pas rectangle en ${D}`
 ]);
 return {
 chapterId: '4G2',
 tier: 2,
 title: "Réciproque de la médiane (4ème)",
-statement: `Dans un triangle $ABC$, $M$ est le milieu de $[BC]$. On mesure $BC = ${bc}\\text{ cm}$ et $AM = ${m}\\text{ cm}$.\n**Que peut-on affirmer sur la nature du triangle $ABC$ ?**`,
+statement: `Dans un triangle $ABC$, $M$ est le milieu de $[${E}]$. On donne $${E} = ${bc}$ cm et $${D}M = ${am}$ cm.\n**Que peut-on affirmer sur la nature du triangle $ABC$ ?**`,
 type: "mcq",
 options: opts,
-answer: "Il est rectangle en A",
-correctIndex: opts.indexOf("Il est rectangle en A"),
+answer: juste,
+correctIndex: opts.indexOf(juste),
 hint1: "Si dans un triangle, la médiane relative à un côté mesure la moitié de ce côté, alors ce triangle est rectangle.",
-solution: `On a $AM = ${m}\\text{ cm}$ et $\\frac{BC}{2} = \\frac{${bc}}{2} = ${m}\\text{ cm}$ : la médiane issue de $A$ mesure la moitié du côté opposé.\nD'après la réciproque de la propriété de la médiane, le triangle $ABC$ est rectangle en $A$ (en effet, $MA = MB = MC$, donc $A$ est sur le cercle de diamètre $[BC]$).`
+solution: `La moitié de $${E}$ est $${bc} \\div 2 = ${m}$ cm.\n` + (oui
+? `La médiane $[${D}M]$ mesure aussi $${m}$ cm. Donc $MA = MB = MC$ : le point $${D}$ est sur le cercle de diamètre $[${E}]$, et le triangle $ABC$ est rectangle en $${D}$.`
+: `La médiane $[${D}M]$ mesure $${am}$ cm. Si le triangle était rectangle en $${D}$, elle mesurerait la moitié de l'hypoténuse $[${E}]$, soit $${m}$ cm. Le triangle $ABC$ n'est donc pas rectangle en $${D}$.`)
 };
 } else {
 const r = this.randInt(4, 12);
@@ -3247,7 +3250,7 @@ solution: `$$P_{\\text{petit}} = \\frac{P_{\\text{grand}}}{2} = \\frac{${pGrand}
 const vtype = this.randChoice(['semicircle_right', 'complementary_angles']);
 if (vtype === 'semicircle_right') {
 const tri = this.randChoice([
-{ name: "MNP", d1: "M", d2: "N", opp: "P" },
+...['MNP', 'DEF', 'KLM', 'IJK', 'PQR', 'UVW'].flatMap((n) => [0, 1, 2].map((i) => ({ name: n, d1: n[(i + 1) % 3], d2: n[(i + 2) % 3], opp: n[i] }))),
 { name: "ABC", d1: "A", d2: "B", opp: "C" },
 { name: "EFG", d1: "E", d2: "G", opp: "F" },
 { name: "RST", d1: "S", d2: "T", opp: "R" }
@@ -3445,15 +3448,18 @@ _v: { k: '4G2.egCote', val }
 });
 },
 () => {
-const good = 'Elles sont parallèles';
+const PAR = 'Elles sont parallèles', RIEN = 'On ne peut rien affirmer', cas = this.randChoice([0, 1, 2, 2]), k = this.randChoice([0.35, 0.4, 0.62]);
+const I = mid(A, B, 'I'), J = cas === 0 ? mid(A, C, 'J') : cas === 1 ? mid(B, C, 'J') : { n: 'J', x: A.x + (C.x - A.x) * k, y: A.y + (C.y - A.y) * k };
+const cote = cas === 1 ? 'BC' : 'AC', autre = cas === 1 ? 'AC' : 'BC';
 return this._h4_mcq('4G2', t, {
 title: 'Droite des milieux et parallélisme',
-statement: `${figIJ()}Dans le triangle $ABC$, $I$ est le milieu de $[AB]$ et $J$ est le milieu de $[AC]$.\n**Que peut-on affirmer des droites $(IJ)$ et $(BC)$ ?**`,
-hint1: 'La droite $(IJ)$ passe par les milieux de deux côtés du triangle : quelle propriété du cours parle exactement de cette situation ?',
+statement: `${this._h4_svgTri([A, B, C], [I, J], [[I, J]])}Dans le triangle $ABC$, $I$ est le milieu de $[AB]$ et $J$ est ${cas < 2 ? 'le milieu' : 'un point'} de $[${cote}]$. La figure n'est pas à l'échelle.\n**Que peut-on affirmer des droites $(IJ)$ et $(${autre})$ ?**`,
+hint1: 'Que sait-on exactement du point $I$ ? Et du point $J$ ? Relis l\'énoncé, sans te fier à la figure.',
 hint2: '**Théorème de la droite des milieux** (première partie) : dans un triangle, la droite qui passe par les milieux de deux côtés a une position particulière par rapport au troisième côté.',
-solution: `Dans le triangle $ABC$, la droite $(IJ)$ passe par les milieux $I$ de $[AB]$ et $J$ de $[AC]$.\nD'après le théorème de la droite des milieux, elle est **parallèle** au troisième côté : $(IJ) \\parallel (BC)$.`,
-_v: { k: '4G2.par' }
-}, good, ['Elles sont perpendiculaires', 'Elles sont sécantes en un point de $[BC]$', 'On ne peut rien affirmer sans mesurer']);
+solution: cas < 2 ? `La droite $(IJ)$ passe par les milieux $I$ de $[AB]$ et $J$ de $[${cote}]$.\nD'après le théorème de la droite des milieux, elle est **parallèle** au troisième côté : $(IJ) \\parallel (${autre})$.`
+: `On sait que $I$ est un milieu, mais $J$ peut être n'importe où sur $[${cote}]$. Le théorème de la droite des milieux demande **deux** milieux : il ne s'applique pas.\nSelon la place de $J$, les droites $(IJ)$ et $(${autre})$ sont parallèles ou sécantes : on ne peut rien affirmer.`,
+_v: { k: '4G2.par', milieux: cas < 2 }
+}, cas < 2 ? PAR : RIEN, [cas < 2 ? RIEN : PAR, 'Elles sont perpendiculaires', `Elles se coupent en un point situé entre $${autre[0]}$ et $${autre[1]}$`]);
 },
 () => {
 const ac = this.randInt(3, 30) * 2 + this.randChoice([0, 1]);
@@ -5482,4 +5488,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-09"] = "5f49e2";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-09"] = "16fc4d";

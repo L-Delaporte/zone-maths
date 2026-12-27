@@ -4,110 +4,7 @@
  */
 
 window.MATHS_COURSES_5E = {
-  "5N1": {
-    "title": "5N1 : Opérations et priorités opératoires",
-    "domain": "Nombres et Calculs",
-    "objectives": [
-      "Effectuer des calculs avec ou sans parenthèses (ou crochets) en respectant les priorités opératoires.",
-      "Nommer une expression (somme, différence, produit, quotient) d'après la dernière opération effectuée ; employer les mots terme et facteur.",
-      "Traduire un programme de calcul ou un problème par une seule expression numérique.",
-      "Utiliser la distributivité simple $k \\times (a + b) = k \\times a + k \\times b$ pour calculer mentalement.",
-      "Utiliser la division euclidienne, les notions de multiple et de diviseur et les critères de divisibilité.",
-      "Diviser par un nombre décimal en se ramenant à un diviseur entier."
-    ],
-    "keyPoints": [
-      {
-        "title": "1. Priorités opératoires et nom d'un calcul",
-        "content": "• Dans une expression sans parenthèses, **la multiplication et la division sont prioritaires** sur l'addition et la soustraction.\n• Dans une expression avec parenthèses, on effectue **d'abord les calculs entre parenthèses**, en commençant par les plus intérieures.\n• Pour des opérations de même priorité consécutives (+ et -, ou × et ÷), on calcule **de gauche à droite**.\n\n<div class=\"geo-figure-wrapper\" style=\"text-align:center; margin:1.2rem auto;\">\n  <svg class=\"geo-svg-figure\" viewBox=\"0 0 500 235\" width=\"500\" height=\"235\" style=\"max-width:480px; width:100%; height:auto;\" xmlns=\"http://www.w3.org/2000/svg\">\n    <defs>\n      <linearGradient id=\"goldGrad\" x1=\"0%\" y1=\"0%\" x2=\"0%\" y2=\"100%\">\n        <stop offset=\"0%\" stop-color=\"#fef08a\" stop-opacity=\"0.35\"/>\n        <stop offset=\"100%\" stop-color=\"#fef08a\" stop-opacity=\"0.15\"/>\n      </linearGradient>\n      <linearGradient id=\"silverGrad\" x1=\"0%\" y1=\"0%\" x2=\"0%\" y2=\"100%\">\n        <stop offset=\"0%\" stop-color=\"#e2e8f0\" stop-opacity=\"0.4\"/>\n        <stop offset=\"100%\" stop-color=\"#e2e8f0\" stop-opacity=\"0.15\"/>\n      </linearGradient>\n      <linearGradient id=\"bronzeGrad\" x1=\"0%\" y1=\"0%\" x2=\"0%\" y2=\"100%\">\n        <stop offset=\"0%\" stop-color=\"#ffedd5\" stop-opacity=\"0.4\"/>\n        <stop offset=\"100%\" stop-color=\"#ffedd5\" stop-opacity=\"0.15\"/>\n      </linearGradient>\n    </defs>\n    <!-- Ligne de sol / Socle -->\n    <line x1=\"15\" y1=\"190\" x2=\"485\" y2=\"190\" stroke=\"var(--border-color, #cbd5e1)\" stroke-width=\"3\" stroke-linecap=\"round\" />\n    <!-- MARCHE 2 : ARGENT (Gauche) -->\n    <g>\n      <text x=\"90\" y=\"72\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"24\" font-weight=\"900\" fill=\"#0284c7\">&#215; &#160;et&#160; &#247;</text>\n      <text x=\"90\" y=\"92\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"11\" font-weight=\"800\" fill=\"var(--text-main, #0f172a)\">Multiplications &amp; Divisions</text>\n      <text x=\"90\" y=\"106\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"9.5\" font-style=\"italic\" fill=\"var(--text-muted, #64748b)\">de gauche &#224; droite</text>\n      <rect x=\"18\" y=\"114\" width=\"144\" height=\"76\" rx=\"8\" fill=\"url(#silverGrad)\" stroke=\"#94a3b8\" stroke-width=\"2\" />\n      <circle cx=\"90\" cy=\"135\" r=\"15\" fill=\"#e2e8f0\" stroke=\"#64748b\" stroke-width=\"2\" />\n      <text x=\"90\" y=\"141\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"15\" font-weight=\"900\" fill=\"#334155\">2</text>\n      <text x=\"90\" y=\"160\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"11.5\" font-weight=\"800\" fill=\"#475569\">2nde PLACE</text>\n      <text x=\"90\" y=\"176\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"9.5\" fill=\"var(--text-muted, #64748b)\">(m&#234;me priorit&#233;)</text>\n    </g>\n    <!-- MARCHE 1 : OR (Centre, la plus haute) -->\n    <g>\n      <text x=\"250\" y=\"32\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"32\" font-weight=\"900\" fill=\"#2563eb\">( &#160; )</text>\n      <text x=\"250\" y=\"53\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"800\" fill=\"var(--text-main, #0f172a)\">Parenth&#232;ses ( )</text>\n      <text x=\"250\" y=\"69\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"10\" font-style=\"italic\" fill=\"var(--text-muted, #64748b)\">les plus int&#233;rieures d&#39;abord</text>\n      <rect x=\"178\" y=\"78\" width=\"144\" height=\"112\" rx=\"8\" fill=\"url(#goldGrad)\" stroke=\"#eab308\" stroke-width=\"2.5\" />\n      <circle cx=\"250\" cy=\"105\" r=\"18\" fill=\"#fef08a\" stroke=\"#ca8a04\" stroke-width=\"2\" />\n      <text x=\"250\" y=\"112\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"18\" font-weight=\"900\" fill=\"#854d0e\">1</text>\n      <text x=\"250\" y=\"133\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"900\" fill=\"#b45309\">1&#232;re PLACE</text>\n      <text x=\"250\" y=\"154\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">Calculs prioritaires</text>\n      <text x=\"250\" y=\"171\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"10\" fill=\"var(--text-muted, #64748b)\">ou crochets [ ]</text>\n    </g>\n    <!-- MARCHE 3 : BRONZE (Droite) -->\n    <g>\n      <text x=\"410\" y=\"94\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"24\" font-weight=\"900\" fill=\"#ea580c\">+ &#160;et&#160; &#8722;</text>\n      <text x=\"410\" y=\"114\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"11\" font-weight=\"800\" fill=\"var(--text-main, #0f172a)\">Additions &amp; Soustractions</text>\n      <text x=\"410\" y=\"128\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"9.5\" font-style=\"italic\" fill=\"var(--text-muted, #64748b)\">de gauche &#224; droite</text>\n      <rect x=\"338\" y=\"136\" width=\"144\" height=\"54\" rx=\"8\" fill=\"url(#bronzeGrad)\" stroke=\"#f97316\" stroke-width=\"2\" />\n      <circle cx=\"410\" cy=\"152\" r=\"13\" fill=\"#ffedd5\" stroke=\"#c2410c\" stroke-width=\"2\" />\n      <text x=\"410\" y=\"157.5\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"14\" font-weight=\"900\" fill=\"#9a3412\">3</text>\n      <text x=\"410\" y=\"174\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"11\" font-weight=\"800\" fill=\"#c2410c\">3e PLACE</text>\n    </g>\n    <!-- Sous-titre sous le sol -->\n    <text x=\"250\" y=\"214\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"var(--text-muted, #475569)\">&#9733; Ordre de priorit&#233; des calculs : on calcule toujours du sommet (1er) vers la base (3e) !</text>\n  </svg>\n</div>\n• Les **crochets** $[\\;]$ jouent le même rôle que les parenthèses : on calcule d'abord dans les parenthèses, puis dans les crochets.\n\n• **Vocabulaire clé** : On nomme toujours un calcul par **l'opération effectuée en dernier**. Par exemple, $50 - 80 \\div 2$ est une **différence** (car la division $80 \\div 2$ est prioritaire, la soustraction est faite en dernier).\n• Les nombres que l'on additionne ou que l'on soustrait sont les **termes** : dans $12 + 7$, les termes sont $12$ et $7$ ; $50 - 80 \\div 2$ est une différence de termes $50$ et $80 \\div 2$.\n• Les nombres que l'on multiplie sont les **facteurs** : dans $6 \\times 9$, les facteurs sont $6$ et $9$."
-      },
-      {
-        "title": "2. Distributivité simple",
-        "content": "Pour tous nombres $k$, $a$ et $b$ :\n$$k \\times (a + b) = k \\times a + k \\times b \\qquad k \\times (a - b) = k \\times a - k \\times b$$\nElle permet de calculer astucieusement de tête :\n$$25 \\times 102 = 25 \\times 100 + 25 \\times 2 = 2\\,500 + 50 = 2\\,550$$\n$$7 \\times 99 = 7 \\times 100 - 7 \\times 1 = 700 - 7 = 693$$\nElle s'utilise aussi « dans l'autre sens » (on **factorise**) :\n$$13 \\times 8 + 13 \\times 2 = 13 \\times (8 + 2) = 13 \\times 10 = 130$$"
-      },
-      {
-        "title": "3. Multiples et diviseurs",
-        "content": "• Division euclidienne de $a$ par $b$ ($b \\neq 0$) : $a = b \\times q + r$ avec $0 \\le r < b$ ($q$ est le **quotient**, $r$ le **reste**).\n• Si le reste est nul, $a$ est un **multiple** de $b$ et $b$ est un **diviseur** de $a$ : $91 = 7 \\times 13$, donc $7$ divise $91$.\n• **Critères de divisibilité** : par $2$ si le chiffre des unités est $0, 2, 4, 6$ ou $8$ ; par $5$ s'il est $0$ ou $5$ ; par $10$ s'il est $0$ ; par $3$ (ou $9$) si la **somme des chiffres** est divisible par $3$ (ou $9$)."
-      },
-      {
-        "title": "4. Diviser par un nombre décimal",
-        "content": "Pour diviser par un nombre décimal, on se ramène à un **diviseur entier** : on multiplie **le dividende et le diviseur** par un même nombre ($10$, $100$…). Le quotient ne change pas, car $\\frac{a}{b} = \\frac{a \\times 10}{b \\times 10}$.\n$$2{,}4 \\div 0{,}6 = 24 \\div 6 = 4 \\qquad 3{,}75 \\div 0{,}25 = 375 \\div 25 = 15$$\nOn multiplie par $10$ si le diviseur a **un** chiffre après la virgule, par $100$ s'il en a **deux**.\n⚠️ Il faut multiplier **les deux** nombres : on ne déplace jamais la virgule du diviseur seul."
-      },
-      {
-        "title": "À retenir",
-        "content": "• Ordre des calculs : **parenthèses** (les plus intérieures d'abord), puis **× et ÷**, puis **+ et −** ; à priorité égale, **de gauche à droite**.\n• Une expression porte le nom de la **dernière opération** effectuée.\n• $k \\times (a + b) = k \\times a + k \\times b$.\n• Les nombres additionnés ou soustraits sont les **termes** ; les nombres multipliés sont les **facteurs**."
-      },
-      {
-        "title": "Pour aller plus loin : les nombres premiers",
-        "content": "Ce paragraphe prolonge le programme de 5e.\n• Un **nombre premier** est un entier qui a **exactement deux diviseurs** : $1$ et lui-même. Les nombres premiers inférieurs à $30$ sont :\n$$2,\\ 3,\\ 5,\\ 7,\\ 11,\\ 13,\\ 17,\\ 19,\\ 23,\\ 29$$\n$1$ n'est pas premier (un seul diviseur) ; $21 = 3 \\times 7$ n'est pas premier."
-      }
-    ],
-    "methods": [
-      {
-        "title": "Méthode : Respecter les priorités opératoires",
-        "example": "Calculer $A = 15 + 4 \\times (8 - 3)$.",
-        "steps": [
-          "**Étape 1 (Parenthèses)** : On effectue le calcul prioritaire entre parenthèses : $8 - 3 = 5$. L'expression devient $A = 15 + 4 \\times 5$.",
-          "**Étape 2 (Multiplication)** : La multiplication prime sur l'addition : $4 \\times 5 = 20$.",
-          "**Étape 3 (Addition)** : On termine par l'addition : $A = 15 + 20 = 35$."
-        ]
-      },
-      {
-        "title": "Méthode : Calculer une expression avec crochets",
-        "example": "Calculer $B = 50 - [3 \\times (9 - 5) + 6] \\div 2$.",
-        "steps": [
-          "**Étape 1** : On commence par la parenthèse la plus intérieure : $9 - 5 = 4$, donc $B = 50 - [3 \\times 4 + 6] \\div 2$.",
-          "**Étape 2** : Dans les crochets, la multiplication d'abord : $3 \\times 4 + 6 = 12 + 6 = 18$, donc $B = 50 - 18 \\div 2$.",
-          "**Étape 3** : La division est prioritaire sur la soustraction : $18 \\div 2 = 9$.",
-          "**Étape 4** : $B = 50 - 9 = 41$. L'expression $B$ est une **différence**."
-        ]
-      },
-      {
-        "title": "Méthode : Traduire un programme de calcul par une expression",
-        "example": "« Choisir $7$ ; ajouter $5$ ; multiplier le résultat par $3$ ; soustraire $4$. » Écrire le calcul en une seule expression, puis l'effectuer.",
-        "steps": [
-          "**Étape 1** : « Ajouter 5 » doit être fait **avant** la multiplication : on met $7 + 5$ entre parenthèses.",
-          "**Étape 2** : Expression : $(7 + 5) \\times 3 - 4$.",
-          "**Étape 3** : $(7 + 5) \\times 3 - 4 = 12 \\times 3 - 4 = 36 - 4 = 32$.",
-          "**Vérification** : sans parenthèses, $7 + 5 \\times 3 - 4 = 18$ : ce n'est pas le même programme."
-        ]
-      },
-      {
-        "title": "Méthode : Diviser par un nombre décimal",
-        "example": "Calculer $4{,}8 \\div 0{,}12$.",
-        "steps": [
-          "**Étape 1 (Choisir le multiplicateur)** : le diviseur $0{,}12$ a deux chiffres après la virgule : on multiplie le dividende et le diviseur par $100$.",
-          "**Étape 2 (Diviseur entier)** : $4{,}8 \\div 0{,}12 = 480 \\div 12$.",
-          "**Étape 3 (Calculer)** : $480 \\div 12 = 40$.",
-          "**Vérification** : $0{,}12 \\times 40 = 4{,}8$."
-        ]
-      },
-      {
-        "title": "Méthode : Traduire un problème par une expression",
-        "example": "Léa achète $3$ cahiers à $2{,}50$ € l'un et un stylo à $1{,}20$ €. Elle paie avec un billet de $10$ €. Écrire en une seule expression le calcul de la monnaie rendue, puis l'effectuer.",
-        "steps": [
-          "**Étape 1 (Repérer les calculs)** : prix des cahiers : $3 \\times 2{,}50$ ; dépense totale : $3 \\times 2{,}50 + 1{,}20$.",
-          "**Étape 2 (Écrire l'expression)** : la monnaie rendue est la différence entre $10$ € et la dépense totale. Cette dépense doit être calculée avant : on la met entre parenthèses, ce qui donne $10 - (3 \\times 2{,}50 + 1{,}20)$.",
-          "**Étape 3 (Calculer)** : $10 - (7{,}50 + 1{,}20) = 10 - 8{,}70 = 1{,}30$. On rend $1{,}30$ € à Léa.",
-          "**Vérification** : sans parenthèses, $10 - 3 \\times 2{,}50 + 1{,}20 = 3{,}70$ : ce n'est pas la monnaie rendue."
-        ]
-      },
-      {
-        "title": "Pour aller plus loin : reconnaître un nombre premier",
-        "example": "$51$ est-il un nombre premier ? Et $29$ ?",
-        "steps": [
-          "**Étape 1** : On teste les petits diviseurs $2, 3, 5, 7$… $51$ est impair et ne finit pas par $0$ ou $5$.",
-          "**Étape 2** : Somme des chiffres de $51$ : $5 + 1 = 6$, multiple de $3$. Donc $51 = 3 \\times 17$ : $51$ **n'est pas premier**.",
-          "**Étape 3** : $29$ n'est divisible ni par $2$, ni par $3$, ni par $5$ ($7 \\times 4 = 28$ et $7 \\times 5 = 35$) : ses seuls diviseurs sont $1$ et $29$, il **est premier**."
-        ]
-      }
-    ],
-    "traps": [
-      "⚠️ Erreur fréquente : calculer de gauche à droite sans observer les multiplications ! $2 + 3 \\times 5 \\neq 5 \\times 5 = 25$, mais bien $2 + 15 = 17$.",
-      "⚠️ À priorité égale, on calcule de gauche à droite : $20 - 8 - 2 = 12 - 2 = 10$ (et non $20 - 6 = 14$) ; $24 \\div 4 \\times 2 = 6 \\times 2 = 12$ (et non $24 \\div 8 = 3$).",
-      "⚠️ En traduisant un programme de calcul, ne pas oublier les parenthèses : « ajouter $5$ puis multiplier par $3$ » s'écrit $(7 + 5) \\times 3$ et non $7 + 5 \\times 3$.",
-      "⚠️ Dans une division euclidienne, le reste $r$ doit toujours être strictement inférieur au diviseur $b$ ($r < b$).",
-      "⚠️ **Pour aller plus loin** : $1$ n'est pas un nombre premier, et un nombre impair n'est pas forcément premier : $27 = 3 \\times 9$."
-    ],
+  "5N1": { // cours : js/data/cours/5N1.js
     "flashcards": [
       { "q": "Quelle opération est prioritaire dans $7 + 3 \\times 4$ ?", "a": "La multiplication $3 \\times 4 = 12$, donc le résultat est $7 + 12 = 19$." },
       { "q": "Comment nomme-t-on l'expression $50 - 80 \\div 2$ (somme, différence, produit ou quotient) ?", "a": "Une différence, car on nomme toujours un calcul par l'opération effectuée en dernier (la division est prioritaire, on soustrait en dernier)." },
@@ -119,85 +16,7 @@ window.MATHS_COURSES_5E = {
       { "q": "Calculer mentalement $8 \\times 99$.", "a": "$8 \\times (100 - 1) = 800 - 8 = 792$." }
     ]
   },
-  "5N2": {
-    "title": "5N2 : Nombres relatifs : repérage, comparaison et calculs",
-    "domain": "Nombres et Calculs",
-    "objectives": [
-      "Utiliser le vocabulaire : nombre relatif, positif, strictement positif, négatif, strictement négatif, opposé, distance à zéro (ou valeur absolue).",
-      "Repérer et placer un nombre relatif sur une droite graduée.",
-      "Comparer et ranger des nombres relatifs.",
-      "Additionner et soustraire des nombres relatifs ; calculer une expression comportant plusieurs termes.",
-      "Résoudre des problèmes concrets : températures, altitudes, gains et pertes."
-    ],
-    "keyPoints": [
-      {
-        "title": "1. Nombres relatifs et droite graduée",
-        "content": "• Un **nombre relatif** est formé d'un **signe** ($+$ ou $-$) et d'une **distance à zéro**, aussi appelée **valeur absolue**. Exemple : $-4{,}5$ est **négatif**, sa distance à zéro est $4{,}5$.\n• Les nombres **positifs** s'écrivent souvent sans signe : $+3 = 3$. Le nombre $0$ est à la fois positif et négatif.\n• Un nombre **strictement positif** est positif et différent de $0$ (par exemple $3$) ; un nombre **strictement négatif** est négatif et différent de $0$ (par exemple $-4{,}5$). Le nombre $0$ n'est ni strictement positif, ni strictement négatif.\n• Deux nombres sont **opposés** lorsque leur **somme est nulle** : $a + b = 0$. Par exemple, $(-7) + 7 = 0$, donc $-7$ et $7$ sont opposés : ils ont la même distance à zéro et des signes contraires. Le nombre $0$ est son propre opposé, car $0 + 0 = 0$.\n• L'opposé d'un nombre $a$ se note $-a$. Attention, $-a$ n'est pas toujours négatif : si $a = -5$, alors $-a = 5$.\n• Sur une droite graduée, les positifs sont à droite de l'origine, les négatifs à gauche ; deux opposés sont symétriques par rapport à l'origine.\n<div class=\"geo-figure-wrapper\" style=\"text-align:center; margin:1rem auto;\">\n<svg class=\"geo-svg-figure\" viewBox=\"0 0 440 90\" width=\"440\" height=\"90\" style=\"max-width:440px; width:100%; height:auto;\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Droite graduée de moins 5 à 5 avec les points A, B et C\">\n<line x1=\"16\" y1=\"48\" x2=\"432\" y2=\"48\" stroke=\"var(--text-main, #334155)\" stroke-width=\"2\"/>\n<path d=\"M 432 48 l -9 -5 v 10 z\" fill=\"var(--text-main, #334155)\"/>\n<path d=\"M 16 48 l 9 -5 v 10 z\" fill=\"var(--text-main, #334155)\"/>\n<line x1=\"30.0\" y1=\"40\" x2=\"30.0\" y2=\"56\" stroke=\"var(--text-main, #334155)\" stroke-width=\"2\"/>\n<text x=\"30.0\" y=\"74\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">−5</text>\n<line x1=\"66.6\" y1=\"40\" x2=\"66.6\" y2=\"56\" stroke=\"var(--text-main, #334155)\" stroke-width=\"2\"/>\n<text x=\"66.6\" y=\"74\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">−4</text>\n<line x1=\"103.2\" y1=\"40\" x2=\"103.2\" y2=\"56\" stroke=\"var(--text-main, #334155)\" stroke-width=\"2\"/>\n<text x=\"103.2\" y=\"74\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">−3</text>\n<line x1=\"139.8\" y1=\"40\" x2=\"139.8\" y2=\"56\" stroke=\"var(--text-main, #334155)\" stroke-width=\"2\"/>\n<text x=\"139.8\" y=\"74\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">−2</text>\n<line x1=\"176.4\" y1=\"40\" x2=\"176.4\" y2=\"56\" stroke=\"var(--text-main, #334155)\" stroke-width=\"2\"/>\n<text x=\"176.4\" y=\"74\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">−1</text>\n<line x1=\"213.0\" y1=\"40\" x2=\"213.0\" y2=\"56\" stroke=\"var(--text-main, #334155)\" stroke-width=\"2\"/>\n<text x=\"213.0\" y=\"74\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">0</text>\n<line x1=\"249.6\" y1=\"40\" x2=\"249.6\" y2=\"56\" stroke=\"var(--text-main, #334155)\" stroke-width=\"2\"/>\n<text x=\"249.6\" y=\"74\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">1</text>\n<line x1=\"286.2\" y1=\"40\" x2=\"286.2\" y2=\"56\" stroke=\"var(--text-main, #334155)\" stroke-width=\"2\"/>\n<text x=\"286.2\" y=\"74\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">2</text>\n<line x1=\"322.8\" y1=\"40\" x2=\"322.8\" y2=\"56\" stroke=\"var(--text-main, #334155)\" stroke-width=\"2\"/>\n<text x=\"322.8\" y=\"74\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">3</text>\n<line x1=\"359.4\" y1=\"40\" x2=\"359.4\" y2=\"56\" stroke=\"var(--text-main, #334155)\" stroke-width=\"2\"/>\n<text x=\"359.4\" y=\"74\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">4</text>\n<line x1=\"396.0\" y1=\"40\" x2=\"396.0\" y2=\"56\" stroke=\"var(--text-main, #334155)\" stroke-width=\"2\"/>\n<text x=\"396.0\" y=\"74\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">5</text>\n<circle cx=\"84.9\" cy=\"48\" r=\"4.5\" fill=\"#dc2626\"/>\n<text x=\"84.9\" y=\"32\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#dc2626\">A(−3,5)</text>\n<circle cx=\"341.1\" cy=\"48\" r=\"4.5\" fill=\"#2563eb\"/>\n<text x=\"341.1\" y=\"32\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#2563eb\">B(3,5)</text>\n<circle cx=\"176.4\" cy=\"48\" r=\"4.5\" fill=\"#059669\"/>\n<text x=\"176.4\" y=\"32\" text-anchor=\"middle\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#059669\">C(−1)</text>\n</svg>\n</div>\n$A$ et $B$ ont des abscisses opposées : ils sont à la même distance ($3{,}5$) de l'origine."
-      },
-      {
-        "title": "2. Comparer et ranger des nombres relatifs",
-        "content": "• Sur une droite graduée, le plus grand de deux nombres est **le plus à droite**.\n• Un nombre positif est toujours supérieur à un nombre négatif : $0{,}2 > -15$.\n• Entre deux nombres **négatifs**, le plus grand est celui qui a la **plus petite distance à zéro** : $-3 > -7$ car $3 < 7$.\n• Exemple de rangement dans l'ordre croissant :\n$$-6 < -2{,}5 < -1 < 0 < 3 < 4{,}2$$"
-      },
-      {
-        "title": "3. Additionner deux nombres relatifs",
-        "content": "• **Même signe** : on garde ce signe et on **additionne** les distances à zéro.\n$$(-5) + (-7) = -12 \\qquad (+3) + (+4) = +7$$\n• **Signes contraires** : on prend le signe du nombre qui a la **plus grande distance à zéro** et on **soustrait** les distances à zéro.\n$$(-12) + (+6) = -6 \\qquad (+9) + (-4) = +5$$\n• **Pourquoi ?** On fait apparaître deux nombres opposés, dont la somme est nulle :\n$$(+9) + (-4) = (+5) + (+4) + (-4) = (+5) + 0 = +5$$\n$$(-12) + (+6) = (-6) + (-6) + (+6) = (-6) + 0 = -6$$\n• Image utile : un gain de $9$ € suivi d'une perte de $4$ € donne un bilan de $+5$ €.\n• La somme de deux nombres opposés vaut $0$ : $(-8{,}3) + (+8{,}3) = 0$."
-      },
-      {
-        "title": "4. Soustraire un nombre relatif",
-        "content": "**Règle** : soustraire un nombre relatif revient à **ajouter son opposé**.\n$$5 - (+8) = 5 + (-8) = -3 \\qquad -4 - (-9) = -4 + 9 = 5$$\n**Pourquoi ?** Calculer $5 - (+8)$, c'est chercher le nombre qu'il faut ajouter à $+8$ pour obtenir $5$. Le nombre $5 + (-8)$ convient, car $(+8) + 5 + (-8) = 5 + [(+8) + (-8)] = 5 + 0 = 5$.\nConséquences pour simplifier l'écriture : $+(+a) = +a$ ; $+(-a) = -a$ ; $-(+a) = -a$ ; $-(-a) = +a$.\n**Le signe $-$ a trois significations** : dans $-7$, il indique un nombre **négatif** ; dans $-a$, il désigne l'**opposé** de $a$ (ainsi $-(-7) = 7$) ; dans $5 - 8$, il indique une **soustraction**.\n**Parenthèses indispensables** : on n'écrit jamais deux signes à la suite, donc $5 - (-8)$ et non $5 - -8$. De plus, les parenthèses indiquent ce qu'il faut calculer d'abord ; les enlever peut changer le résultat :\n$$10 - (3 - 5) = 10 - (-2) = 10 + 2 = 12 \\qquad \\text{alors que} \\qquad 10 - 3 - 5 = 7 - 5 = 2$$\n**Plusieurs termes** : on transforme les soustractions en additions, puis on regroupe les positifs et les négatifs.\n$$(-3) + (+8) + (-6) + (+2) = (+10) + (-9) = 1$$"
-      },
-      {
-        "title": "À retenir",
-        "content": "• Deux nombres sont opposés lorsque leur somme est nulle ; $0$ est son propre opposé.\n• Entre deux négatifs, le plus grand est le plus proche de zéro : $-2 > -5$.\n• Même signe : on additionne les distances à zéro et on garde le signe.\n• Signes contraires : on soustrait les distances à zéro et on prend le signe de celui qui est « le plus loin » de zéro.\n• $a - b = a + (\\text{opposé de } b)$."
-      }
-    ],
-    "methods": [
-      {
-        "title": "Méthode : Ranger des nombres relatifs",
-        "example": "Ranger dans l'ordre croissant : $3$ ; $-2{,}5$ ; $-7$ ; $0$ ; $-2{,}05$ ; $1{,}5$.",
-        "steps": [
-          "**Étape 1** : On sépare les négatifs ($-2{,}5$ ; $-7$ ; $-2{,}05$) des positifs ($0$ ; $3$ ; $1{,}5$).",
-          "**Étape 2** : Pour les négatifs, la plus grande distance à zéro donne le plus petit nombre : $7 > 2{,}5 > 2{,}05$, donc $-7 < -2{,}5 < -2{,}05$.",
-          "**Étape 3** : On range les positifs : $0 < 1{,}5 < 3$.",
-          "**Conclusion** : $-7 < -2{,}5 < -2{,}05 < 0 < 1{,}5 < 3$."
-        ]
-      },
-      {
-        "title": "Méthode : Transformer une soustraction en addition",
-        "example": "Calculer $B = -8 - (-12)$.",
-        "steps": [
-          "**Étape 1** : On transforme la soustraction en addition de l'opposé : $-(-12)$ devient $+12$.",
-          "**Étape 2** : L'expression devient $B = -8 + 12$.",
-          "**Étape 3** : Gain de 12 et perte de 8 : on a plus gagné que perdu, donc $B = +(12 - 8) = 4$."
-        ]
-      },
-      {
-        "title": "Méthode : Calculer une suite d'additions et de soustractions",
-        "example": "Calculer $C = 7 - 12 + 4 - 9$.",
-        "steps": [
-          "**Étape 1** : On regroupe les termes positifs : $7 + 4 = 11$.",
-          "**Étape 2** : On regroupe les termes négatifs : $-12 - 9 = -21$.",
-          "**Étape 3** : $C = 11 - 21 = -10$ (signes contraires : $21 - 11 = 10$, signe du plus éloigné de zéro).",
-          "**Vérification** de gauche à droite : $7 - 12 = -5$ ; $-5 + 4 = -1$ ; $-1 - 9 = -10$."
-        ]
-      },
-      {
-        "title": "Méthode : Calculer un écart de températures",
-        "example": "À $6$ h il fait $-4^\\circ\\text{C}$ ; à $14$ h il fait $9^\\circ\\text{C}$. De combien de degrés la température a-t-elle augmenté ?",
-        "steps": [
-          "**Étape 1** : Un écart se calcule par une soustraction : température finale moins température initiale.",
-          "**Étape 2** : $9 - (-4) = 9 + 4 = 13$.",
-          "**Conclusion** : la température a augmenté de $13^\\circ\\text{C}$ (on peut vérifier sur un thermomètre : $4$ degrés pour remonter à $0$, puis $9$ degrés)."
-        ]
-      }
-    ],
-    "traps": [
-      "⚠️ Ne pas penser que $-15$ est plus grand que $-5$ ! Sur un thermomètre, $-15^\\circ\\text{C}$ est plus bas et donc plus froid que $-5^\\circ\\text{C}$.",
-      "⚠️ Bien penser à changer le signe du nombre qui suit le moins : $a - (-b) = a + b$.",
-      "⚠️ $-a$ n'est pas toujours négatif : si $a = -5$, alors $-a = 5$.",
-      "⚠️ $-3 + 5$ ne vaut pas $-8$ : les signes sont contraires, on soustrait les distances à zéro, $-3 + 5 = 2$.",
-      "⚠️ $-2{,}05 > -2{,}5$ : la distance à zéro de $-2{,}05$ est plus petite, il est donc plus proche de zéro."
-    ],
+  "5N2": { // cours : js/data/cours/5N2.js
     "flashcards": [
       { "q": "Quel nombre est à la fois positif ET négatif ?", "a": "Le nombre **0** est le seul nombre à la fois positif et négatif : il n'est ni strictement positif, ni strictement négatif." },
       { "q": "Quel est le résultat de $(-5) + (-7)$ ?", "a": "$-12$ (perte de 5 et perte de 7, le bilan est une perte de $5 + 7 = 12$)." },
@@ -336,73 +155,7 @@ window.MATHS_COURSES_5E = {
       { "q": "Donner d'autres écritures de $1{,}2$.", "a": "$1{,}2 = \\frac{12}{10} = \\frac{6}{5} = 1 + \\frac{1}{5} = 120\\,\\%$." }
     ]
   },
-  "5G1": {
-    "title": "5G1 : Repérage sur une droite et dans le plan",
-    "domain": "Espace et Géométrie",
-    "objectives": [
-      "Lire et placer des nombres relatifs (abscisses) sur une droite graduée.",
-      "Calculer la distance entre deux points d'une droite graduée.",
-      "Lire les coordonnées d'un point dans un repère orthogonal du plan.",
-      "Placer un point de coordonnées relatives données.",
-      "Utiliser les coordonnées pour trouver le symétrique d'un point par rapport à un axe ou à l'origine."
-    ],
-    "keyPoints": [
-      {
-        "title": "1. Droite graduée et abscisse",
-        "content": "Chaque point d'une droite graduée est repéré par un nombre relatif appelé son **abscisse**. L'origine $O$ a pour abscisse 0.\n• Les nombres positifs se trouvent à droite de l'origine.\n• Les nombres négatifs se trouvent à gauche de l'origine.\n\n<div class=\"geo-figure-wrapper\" style=\"text-align:center; margin:1rem 0;\">\n  <svg class=\"geo-svg-figure\" viewBox=\"0 0 320 90\" width=\"320\" height=\"90\" style=\"max-width:320px; width:100%; height:auto;\" xmlns=\"http://www.w3.org/2000/svg\">\n    <defs>\n      <marker id=\"arrow-axis\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n        <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"var(--text-main, #334155)\" />\n      </marker>\n    </defs>\n    <line x1=\"20\" y1=\"50\" x2=\"305\" y2=\"50\" stroke=\"var(--text-main, #334155)\" stroke-width=\"2\" marker-end=\"url(#arrow-axis)\" />\n    <!-- Graduations -->\n    <line x1=\"40\" y1=\"45\" x2=\"40\" y2=\"55\" stroke=\"var(--text-main, #334155)\" stroke-width=\"1.5\" />\n    <text x=\"40\" y=\"70\" text-anchor=\"middle\" font-family=\"system-ui, sans-serif\" font-size=\"11\" fill=\"var(--text-muted, #64748b)\">-3</text>\n    <line x1=\"80\" y1=\"45\" x2=\"80\" y2=\"55\" stroke=\"var(--text-main, #334155)\" stroke-width=\"1.5\" />\n    <text x=\"80\" y=\"70\" text-anchor=\"middle\" font-family=\"system-ui, sans-serif\" font-size=\"11\" fill=\"var(--text-muted, #64748b)\">-2</text>\n    <line x1=\"120\" y1=\"45\" x2=\"120\" y2=\"55\" stroke=\"var(--text-main, #334155)\" stroke-width=\"1.5\" />\n    <text x=\"120\" y=\"70\" text-anchor=\"middle\" font-family=\"system-ui, sans-serif\" font-size=\"11\" fill=\"var(--text-muted, #64748b)\">-1</text>\n    <line x1=\"160\" y1=\"42\" x2=\"160\" y2=\"58\" stroke=\"#dc2626\" stroke-width=\"2\" />\n    <text x=\"160\" y=\"72\" text-anchor=\"middle\" font-family=\"system-ui, sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#dc2626\">0</text>\n    <text x=\"160\" y=\"35\" text-anchor=\"middle\" font-family=\"system-ui, sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#dc2626\">O</text>\n    <line x1=\"200\" y1=\"45\" x2=\"200\" y2=\"55\" stroke=\"var(--text-main, #334155)\" stroke-width=\"1.5\" />\n    <text x=\"200\" y=\"70\" text-anchor=\"middle\" font-family=\"system-ui, sans-serif\" font-size=\"11\" fill=\"var(--text-muted, #64748b)\">+1</text>\n    <line x1=\"240\" y1=\"45\" x2=\"240\" y2=\"55\" stroke=\"var(--text-main, #334155)\" stroke-width=\"1.5\" />\n    <text x=\"240\" y=\"70\" text-anchor=\"middle\" font-family=\"system-ui, sans-serif\" font-size=\"11\" fill=\"var(--text-muted, #64748b)\">+2</text>\n    <line x1=\"280\" y1=\"45\" x2=\"280\" y2=\"55\" stroke=\"var(--text-main, #334155)\" stroke-width=\"1.5\" />\n    <text x=\"280\" y=\"70\" text-anchor=\"middle\" font-family=\"system-ui, sans-serif\" font-size=\"11\" fill=\"var(--text-muted, #64748b)\">+3</text>\n    <!-- Points repérés -->\n    <circle cx=\"80\" cy=\"50\" r=\"3.5\" fill=\"#dc2626\" />\n    <text x=\"80\" y=\"35\" text-anchor=\"middle\" font-family=\"system-ui, sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#dc2626\">A(-2)</text>\n    <circle cx=\"240\" cy=\"50\" r=\"3.5\" fill=\"var(--primary, #2563eb)\" />\n    <text x=\"240\" y=\"35\" text-anchor=\"middle\" font-family=\"system-ui, sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"var(--primary, #2563eb)\">B(+2)</text>\n    <text x=\"75\" y=\"18\" font-family=\"system-ui, sans-serif\" font-size=\"10\" fill=\"#dc2626\">← Négatifs</text>\n    <text x=\"215\" y=\"18\" font-family=\"system-ui, sans-serif\" font-size=\"10\" fill=\"#10b981\">Positifs →</text>\n  </svg>\n</div>\n\n• La **distance** entre deux points d'abscisses $a$ et $b$ (avec $a < b$) est $b - a$. Exemple : pour $A(-2)$ et $B(2)$, $AB = 2 - (-2) = 4$ unités."
-      },
-      {
-        "title": "2. Repère orthogonal du plan",
-        "content": "Un **repère orthogonal** est formé de deux droites graduées **perpendiculaires**, les **axes**, qui se coupent en leur zéro : ce point $O$ est l'**origine** du repère. L'axe horizontal est l'**axe des abscisses**, l'axe vertical l'**axe des ordonnées**. Quand l'unité est la même sur les deux axes, le repère est dit **orthonormé**.\nDans un repère orthogonal, la position d'un point $M$ est donnée par un couple de nombres noté $M(x ; y)$ :\n• $x$ est l'**abscisse** (axe horizontal, orienté de gauche à droite).\n• $y$ est l'**ordonnée** (axe vertical, orienté de bas en haut).\nOn écrit toujours l'**abscisse en premier** (ordre alphabétique : $x$ puis $y$).\n• Un point de l'axe des abscisses a une ordonnée nulle, par exemple $(4 ; 0)$ ; un point de l'axe des ordonnées a une abscisse nulle, par exemple $(0 ; -3)$.\n\n<div class=\"geo-figure-wrapper\" style=\"text-align:center; margin:1rem 0;\">\n  <svg class=\"geo-svg-figure\" viewBox=\"0 0 300 220\" width=\"300\" height=\"220\" style=\"max-width:300px; width:100%; height:auto;\" xmlns=\"http://www.w3.org/2000/svg\">\n    <defs>\n      <marker id=\"arrow-rep\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\">\n        <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"var(--text-main, #334155)\" />\n      </marker>\n    </defs>\n    <!-- Grille légère -->\n    <g stroke=\"rgba(148, 163, 184, 0.2)\" stroke-width=\"1\">\n      <line x1=\"30\" y1=\"35\" x2=\"30\" y2=\"195\" />\n      <line x1=\"65\" y1=\"35\" x2=\"65\" y2=\"195\" />\n      <line x1=\"100\" y1=\"35\" x2=\"100\" y2=\"195\" />\n      <line x1=\"170\" y1=\"35\" x2=\"170\" y2=\"195\" />\n      <line x1=\"205\" y1=\"35\" x2=\"205\" y2=\"195\" />\n      <line x1=\"240\" y1=\"35\" x2=\"240\" y2=\"195\" />\n      <line x1=\"275\" y1=\"35\" x2=\"275\" y2=\"195\" />\n      <line x1=\"20\" y1=\"45\" x2=\"285\" y2=\"45\" />\n      <line x1=\"20\" y1=\"80\" x2=\"285\" y2=\"80\" />\n      <line x1=\"20\" y1=\"150\" x2=\"285\" y2=\"150\" />\n      <line x1=\"20\" y1=\"185\" x2=\"285\" y2=\"185\" />\n    </g>\n    <!-- Axes -->\n    <line x1=\"20\" y1=\"115\" x2=\"290\" y2=\"115\" stroke=\"var(--text-main, #334155)\" stroke-width=\"2\" marker-end=\"url(#arrow-rep)\" />\n    <line x1=\"135\" y1=\"205\" x2=\"135\" y2=\"25\" stroke=\"var(--text-main, #334155)\" stroke-width=\"2\" marker-end=\"url(#arrow-rep)\" />\n    <text x=\"285\" y=\"132\" font-family=\"system-ui, sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">x (abscisses)</text>\n    <text x=\"142\" y=\"22\" font-family=\"system-ui, sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">y (ordonnées)</text>\n    <text x=\"122\" y=\"130\" font-family=\"system-ui, sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">O</text>\n    <!-- Point M(3;2) : x = 135 + 3*35 = 240, y = 115 - 2*35 = 45 -->\n    <line x1=\"240\" y1=\"115\" x2=\"240\" y2=\"45\" stroke=\"var(--primary, #2563eb)\" stroke-width=\"1.5\" stroke-dasharray=\"3 3\" />\n    <line x1=\"135\" y1=\"45\" x2=\"240\" y2=\"45\" stroke=\"var(--primary, #2563eb)\" stroke-width=\"1.5\" stroke-dasharray=\"3 3\" />\n    <circle cx=\"240\" cy=\"45\" r=\"4\" fill=\"var(--primary, #2563eb)\" />\n    <text x=\"246\" y=\"42\" font-family=\"system-ui, sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"var(--primary, #2563eb)\">M(3 ; 2)</text>\n    <!-- Point N(-2;-1) : x = 135 - 2*35 = 65, y = 115 + 1*35 = 150 -->\n    <line x1=\"65\" y1=\"115\" x2=\"65\" y2=\"150\" stroke=\"#10b981\" stroke-width=\"1.5\" stroke-dasharray=\"3 3\" />\n    <line x1=\"135\" y1=\"150\" x2=\"65\" y2=\"150\" stroke=\"#10b981\" stroke-width=\"1.5\" stroke-dasharray=\"3 3\" />\n    <circle cx=\"65\" cy=\"150\" r=\"4\" fill=\"#10b981\" />\n    <text x=\"20\" y=\"165\" font-family=\"system-ui, sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#10b981\">N(-2 ; -1)</text>\n  </svg>\n</div>"
-      },
-      {
-        "title": "3. Symétriques dans un repère",
-        "content": "Pour un point $A(x ; y)$ :\n| Symétrie par rapport à | Image | Si $A(2 ; 5)$ |\n|:---|:---:|:---:|\n| axe des abscisses | $(x ; -y)$ | $(2 ; -5)$ |\n| axe des ordonnées | $(-x ; y)$ | $(-2 ; 5)$ |\n| origine $O$ | $(-x ; -y)$ | $(-2 ; -5)$ |\n(La symétrie par rapport à l'origine est la symétrie centrale de centre $O$.)\nOn le vérifie sur un quadrillage : la symétrie par rapport à l'axe des abscisses « retourne » le point de haut en bas, la coordonnée $x$ ne change pas."
-      },
-      {
-        "title": "4. Milieu d'un segment",
-        "content": "• Sur une droite graduée, l'abscisse du milieu $M$ de $[AB]$ est la **moyenne** des deux abscisses :\n$$x_M = \\frac{x_A + x_B}{2}$$\n*Exemple* : pour $A(-3)$ et $B(5)$, on trouve $x_M = \\frac{-3 + 5}{2} = 1$.\n• **Pour aller plus loin** (formule étudiée au lycée, utile pour le défi) : dans un repère du plan, le milieu de $[AB]$ a pour coordonnées\n$$M\\left(\\frac{x_A + x_B}{2} ; \\frac{y_A + y_B}{2}\\right)$$"
-      },
-      {
-        "title": "À retenir",
-        "content": "• Sur une droite graduée, chaque point a une **abscisse** ; les négatifs sont à gauche de l'origine.\n• Dans le plan, $M(x ; y)$ : $x$ = abscisse (horizontale), $y$ = ordonnée (verticale), **toujours dans cet ordre**.\n• Distance sur une droite graduée : plus grande abscisse moins plus petite abscisse."
-      }
-    ],
-    "methods": [
-      {
-        "title": "Méthode : Placer un point dans un repère",
-        "example": "Placer le point $A(-4 ; 3)$ dans un repère orthogonal.\n\n<div class=\"geo-figure-wrapper\" style=\"text-align:center; margin:0.8rem 0;\">\n  <svg class=\"geo-svg-figure\" viewBox=\"0 0 260 160\" width=\"260\" height=\"160\" style=\"max-width:260px; width:100%; height:auto;\" xmlns=\"http://www.w3.org/2000/svg\">\n    <defs>\n      <marker id=\"arrow-step\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\">\n        <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#dc2626\" />\n      </marker>\n    </defs>\n    <line x1=\"20\" y1=\"120\" x2=\"245\" y2=\"120\" stroke=\"var(--text-main, #334155)\" stroke-width=\"1.8\" />\n    <line x1=\"180\" y1=\"150\" x2=\"180\" y2=\"20\" stroke=\"var(--text-main, #334155)\" stroke-width=\"1.8\" />\n    <circle cx=\"180\" cy=\"120\" r=\"3\" fill=\"var(--text-main, #334155)\" />\n    <text x=\"185\" y=\"135\" font-family=\"system-ui, sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"var(--text-main, #0f172a)\">O(0;0)</text>\n    <!-- Flèche horizontale : x = -4 vers la gauche -->\n    <line x1=\"180\" y1=\"120\" x2=\"60\" y2=\"120\" stroke=\"var(--primary, #2563eb)\" stroke-width=\"2.5\" marker-end=\"url(#arrow-step)\" />\n    <text x=\"120\" y=\"112\" text-anchor=\"middle\" font-family=\"system-ui, sans-serif\" font-size=\"10\" font-weight=\"700\" fill=\"var(--primary, #2563eb)\">-4 vers la gauche</text>\n    <!-- Flèche verticale : y = +3 vers le haut -->\n    <line x1=\"60\" y1=\"120\" x2=\"60\" y2=\"40\" stroke=\"#10b981\" stroke-width=\"2.5\" marker-end=\"url(#arrow-step)\" />\n    <text x=\"45\" y=\"75\" text-anchor=\"end\" font-family=\"system-ui, sans-serif\" font-size=\"10\" font-weight=\"700\" fill=\"#10b981\">+3 vers le haut</text>\n    <!-- Point A -->\n    <circle cx=\"60\" cy=\"40\" r=\"4.5\" fill=\"#dc2626\" />\n    <text x=\"68\" y=\"38\" font-family=\"system-ui, sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#dc2626\">A(-4 ; 3)</text>\n  </svg>\n</div>",
-        "steps": [
-          "**Étape 1** : Partir de l'origine $O(0;0)$.",
-          "**Étape 2** : Se déplacer de 4 unités vers la gauche sur l'axe des abscisses ($x = -4$).",
-          "**Étape 3** : Monter de 3 unités sur l'axe des ordonnées ($y = +3$) et placer $A$."
-        ]
-      },
-      {
-        "title": "Méthode : Lire les coordonnées d'un point",
-        "example": "Un point $B$ est situé $2$ unités à droite de l'axe des ordonnées et $3$ unités sous l'axe des abscisses. Quelles sont ses coordonnées ?",
-        "steps": [
-          "**Étape 1** : On « descend » (ou on monte) verticalement depuis $B$ jusqu'à l'axe des abscisses et on lit l'abscisse : $2$.",
-          "**Étape 2** : On se déplace horizontalement depuis $B$ jusqu'à l'axe des ordonnées et on lit l'ordonnée : $B$ est sous l'axe, donc $-3$.",
-          "**Conclusion** : $B(2 ; -3)$ — abscisse d'abord, ordonnée ensuite."
-        ]
-      },
-      {
-        "title": "Méthode : Calculer une distance et un milieu sur une droite graduée",
-        "example": "Sur une droite graduée, $A(-3{,}5)$ et $B(2)$. Calculer $AB$ et l'abscisse du milieu $M$ de $[AB]$.",
-        "steps": [
-          "**Étape 1** : $B$ a la plus grande abscisse : $AB = 2 - (-3{,}5) = 2 + 3{,}5 = 5{,}5$ unités.",
-          "**Étape 2** : $x_M = \\frac{-3{,}5 + 2}{2} = \\frac{-1{,}5}{2} = -0{,}75$.",
-          "**Vérification** : $MA = -0{,}75 - (-3{,}5) = 2{,}75$ et $MB = 2 - (-0{,}75) = 2{,}75$ : $M$ est bien à égale distance de $A$ et de $B$."
-        ]
-      }
-    ],
-    "traps": [
-      "⚠️ Ne pas intervertir l'abscisse et l'ordonnée : le premier nombre est toujours horizontal, le deuxième vertical !",
-      "⚠️ Le point $(0 ; 3)$ est sur l'axe des **ordonnées** (son abscisse est nulle), et non sur l'axe des abscisses.",
-      "⚠️ Lire d'abord la graduation : une unité ne correspond pas toujours à un carreau.",
-      "⚠️ Une distance est toujours positive : $AB = 2 - (-3{,}5) = 5{,}5$, et non $2 - 3{,}5$."
-    ],
+  "5G1": { // cours : js/data/cours/5G1.js
     "flashcards": [
       { "q": "Quelles sont les coordonnées de l'origine d'un repère ?", "a": "$O(0 ; 0)$ : abscisse 0 et ordonnée 0." },
       { "q": "Dans les coordonnées d'un point $M(3 ; -4)$, quel nombre est l'abscisse ?", "a": "$3$ est l'**abscisse** (lu sur l'axe horizontal) et $-4$ est l'**ordonnée** (lu sur l'axe vertical)." },
@@ -1798,9 +1551,9 @@ window.MATHS_EXERCISES_5E = {
       "statement": "Calculer :\n$$T = (-12) + 7$$",
       "type": "exact",
       "answer": "-5",
-      "hint1": "Le nombre qui a la plus grande distance à zéro est -12 (négatif).",
+      "hint1": "Lequel des deux nombres est le plus loin de zéro ? Il donne son signe au résultat.",
       "hint2": "Le résultat sera négatif : $-(12 - 7)$.",
-      "solution": "La plus grande distance à zéro est celle de -12, donc le résultat est négatif :\n$$T = -(12 - 7) = -5$$",
+      "solution": "La plus grande distance à zéro est celle de $-12$, donc le résultat est négatif :\n$$T = -(12 - 7) = -5$$",
       "skill": "Calculer"
     },
     {
@@ -1821,12 +1574,12 @@ window.MATHS_EXERCISES_5E = {
       "chapterId": "5N2",
       "tier": 4,
       "title": "Défi : Chaîne de calculs de relatifs avec crochets",
-      "statement": "Calculer la valeur exacte de l'expression :\n$$E = (-25) - [(-14) + 8 - (-6)] + (-11)$$",
+      "statement": "Calculer la valeur exacte de l'expression :\n$$E = (-22) - [(-14) + 8 - (-9)] + (-11)$$",
       "type": "exact",
       "answer": "-36",
       "hint1": "Commence par l'intérieur du crochet ; soustraire un nombre revient à ajouter son opposé.",
-      "hint2": "Première étape, dans le crochet : $(-14) + 8 = -6$. Il reste à soustraire $(-6)$, c'est-à-dire à ajouter son opposé.",
-      "solution": "1. Intérieur du crochet : $(-14) + 8 + 6 = 0$.\n2. Remplacement : $E = (-25) - 0 + (-11) = -36$.",
+      "hint2": "Première étape, dans le crochet : $(-14) + 8 = -6$. Il reste à soustraire $(-9)$, c'est-à-dire à ajouter son opposé.",
+      "solution": "1. Intérieur du crochet : $(-14) + 8 + 9 = 3$.\n2. Remplacement : $E = (-22) - 3 + (-11) = -36$.",
       "skill": "Calculer"
     }
   ],

@@ -1034,4 +1034,4 @@ fautes: [
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["Algo"] = "980ecd";
+(window.MathsChapitres = window.MathsChapitres || {})["Algo"] = "44c351";

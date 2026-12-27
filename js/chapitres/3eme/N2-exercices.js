@@ -1159,4 +1159,4 @@ indice2: `Avec $n = ${n}$, il y a $${N}$ dalles. Développe et réduis les expre
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["N2"] = "980ecd";
+(window.MathsChapitres = window.MathsChapitres || {})["N2"] = "44c351";

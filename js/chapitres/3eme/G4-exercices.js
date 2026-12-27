@@ -852,4 +852,4 @@ fautes: prevues(tour, [
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["G4"] = "980ecd";
+(window.MathsChapitres = window.MathsChapitres || {})["G4"] = "44c351";

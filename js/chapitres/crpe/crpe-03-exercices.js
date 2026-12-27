@@ -565,16 +565,16 @@ solution: `$$(${base})^{${n}} = ${Array(n).fill(`(${base})`).join(' \\times ')} 
 const a = this.randInt(3, 19);
 const isZero = Math.random() > 0.5;
 const exp = isZero ? 0 : 1;
-const ans = isZero ? 1 : a;
+const b = this.randInt(2, 9), ans = isZero ? b : b * a;
 return {
 chapterId: '4N3',
 tier: 1,
 title: "Exposant 0 ou 1",
-statement: `Calculer la valeur de :\n$$C = ${a}^{${exp}}$$`,
+statement: `Calculer la valeur de :\n$$C = ${b} \\times ${a}^{${exp}}$$`,
 type: 'exact',
 answer: String(ans),
 hint1: isZero ? "Règle : pour tout nombre non nul $a$, on a $a^0 = 1$." : "Règle : pour tout nombre $a$, on a $a^1 = a$.",
-solution: isZero ? `**Méthode.** Par convention, $a^0 = 1$ pour tout nombre $a$ non nul.\n\n$$${a}^{0} = 1$$` : `**Méthode.** Par convention, $a^1 = a$ pour tout nombre $a$ (un seul facteur égal à $a$).\n\n$$${a}^{1} = ${a}$$`
+solution: isZero ? `**Méthode.** Par convention, $a^0 = 1$ pour tout nombre $a$ non nul.\n\n$$${b} \\times ${a}^{0} = ${b} \\times 1 = ${b}$$` : `**Méthode.** Par convention, $a^1 = a$ pour tout nombre $a$ (un seul facteur égal à $a$).\n\n$$${b} \\times ${a}^{1} = ${b} \\times ${a} = ${b * a}$$`
 };
 } else {
 const exp = this.randInt(3, 8);
@@ -603,7 +603,7 @@ statement: `Écrire sous la forme d'une seule puissance de 10 : $10^n$.\n**Donne
 type: 'exact',
 answer: String(ansExp),
 hint1: "Formule : $10^a \\times 10^b = 10^{a + b}$.",
-solution: `$$10^{${a}} \\times 10^{${b}} = 10^{${a} + (${b})} = 10^{${ansExp}} \\implies n = ${ansExp}$$`
+solution: `$$10^{${a}} \\times 10^{${b}} = 10^{${a} + (${b})} = 10^{${ansExp}}$$\nDonc $n = ${ansExp}$.`
 };
 } else if (subType === 'quot_10') {
 const a = this.randInt(-5, 6);
@@ -617,7 +617,7 @@ statement: `Écrire sous la forme d'une seule puissance de 10 : $10^n$.\n**Donne
 type: 'exact',
 answer: String(ansExp),
 hint1: "Formule : $\\frac{10^a}{10^b} = 10^{a - b}$.",
-solution: `$$\\frac{10^{${a}}}{10^{${b}}} = 10^{${a} - (${b})} = 10^{${ansExp}} \\implies n = ${ansExp}$$`
+solution: `$$\\frac{10^{${a}}}{10^{${b}}} = 10^{${a} - (${b})} = 10^{${ansExp}}$$\nDonc $n = ${ansExp}$.`
 };
 } else if (subType === 'pow_pow_10') {
 const a = this.randInt(2, 5);
@@ -633,7 +633,7 @@ statement: `Écrire sous la forme $10^n$.\n**Donner la valeur de l'exposant $n$*
 type: 'exact',
 answer: String(ansExp),
 hint1: "Formule : $(10^a)^b = 10^{a \\times b}$.",
-solution: `$$(10^{${actualA}})^{${b}} = 10^{${actualA} \\times ${b}} = 10^{${ansExp}} \\implies n = ${ansExp}$$`
+solution: `$$(10^{${actualA}})^{${b}} = 10^{${actualA} \\times ${b}} = 10^{${ansExp}}$$\nDonc $n = ${ansExp}$.`
 };
 } else if (subType === 'prod_quot_mixed') {
 const a = this.randInt(2, 6);
@@ -648,7 +648,7 @@ statement: `Écrire sous la forme $10^n$ et donner la valeur de l'exposant $n$ p
 type: 'exact',
 answer: String(ansExp),
 hint1: `Conserve la fraction dans les étapes : $\\frac{10^{${a}} \\times 10^{${b}}}{10^{${c}}} = \\frac{10^{${a + b}}}{10^{${c}}} = 10^{${a + b} - ${c}}$.`,
-solution: `$$\\frac{10^{${a}} \\times 10^{${b}}}{10^{${c}}} = \\frac{10^{${a + b}}}{10^{${c}}} = 10^{${a + b} - ${c}} = 10^{${ansExp}} \\implies n = ${ansExp}$$`
+solution: `$$\\frac{10^{${a}} \\times 10^{${b}}}{10^{${c}}} = \\frac{10^{${a + b}}}{10^{${c}}} = 10^{${a + b} - ${c}} = 10^{${ansExp}}$$\nDonc $n = ${ansExp}$.`
 };
 } else {
 const n = this.randInt(2, 5);
@@ -662,7 +662,7 @@ statement: `Écrire sous la forme d'une puissance de 10 : $10^k$.\n**Quelle est 
 type: 'exact',
 answer: String(n),
 hint1: "Écris chaque puissance sous forme développée, puis forme des paires $2 \\times 5$ : chaque paire vaut 10.",
-solution: `$$${b1}^{${n}} \\times ${b2}^{${n}} = ${dev(b1)} \\times ${dev(b2)}$$\nOn forme ${n} paires $2 \\times 5$, chacune égale à 10 :\n$$${Array(n).fill('(2 \\times 5)').join(' \\times ')} = ${Array(n).fill('10').join(' \\times ')} = 10^{${n}} \\implies k = ${n}$$`
+solution: `$$${b1}^{${n}} \\times ${b2}^{${n}} = ${dev(b1)} \\times ${dev(b2)}$$\nOn forme ${n} paires $2 \\times 5$, chacune égale à 10 :\n$$${Array(n).fill('(2 \\times 5)').join(' \\times ')} = ${Array(n).fill('10').join(' \\times ')} = 10^{${n}}$$\nDonc $k = ${n}$.`
 };
 }
 } else if (t === 3) {
@@ -679,7 +679,7 @@ statement: `Donner l'écriture scientifique du nombre $N = ${val}$.\nQuelle est 
 type: 'exact',
 answer: String(exp),
 hint1: "La notation scientifique s'écrit $a \\times 10^k$ avec $1 \\le a < 10$. Compte de combien de rangs on décale la virgule.",
-solution: `$$${val} = ${a} \\times 10^{${exp}} \\implies k = ${exp}$$`
+solution: `$$${val} = ${a} \\times 10^{${exp}}$$\nDonc $k = ${exp}$.`
 };
 } else if (subType === 'small_sci') {
 const a = this.randInt(2, 9);
@@ -693,7 +693,7 @@ statement: `Donner l'écriture scientifique du nombre $M = ${val}$.\nQuelle est 
 type: 'exact',
 answer: String(exp),
 hint1: "Déplace la virgule vers la droite jusqu'au premier chiffre non nul. L'exposant sera négatif.",
-solution: `$$${val} = ${a} \\times 10^{${exp}} \\implies k = ${exp}$$`
+solution: `$$${val} = ${a} \\times 10^{${exp}}$$\nDonc $k = ${exp}$.`
 };
 } else {
 const a = this.randInt(2, 8);
@@ -901,7 +901,7 @@ _v: { k: '4N3.decal', d, e: k }
 () => {
 const a = this.randChoice([1.2, 2, 2.5, 3, 4, 5, 6, 7.5, 8]);
 const b = this.randChoice([2, 3, 4, 1.5, 5, 6]);
-const n = this.randInt(-9, 9, [0]), m = this.randInt(-9, 9, [0]);
+const n = this.randInt(-6, 9, [0]), m = this.randInt(-6, 9, [0]);
 const p = this.roundNum(a * b);
 const big = p >= 10;
 const mant = big ? this.roundNum(p / 10) : p;
@@ -924,9 +924,9 @@ _v: complet ? { k: '4N3.sciProd', a, b, n, m } : { k: '4N3.sci', a, b, n, m }
 const ctx = this.randChoice([
 { txt: 'La lumière parcourt environ $3 \\times 10^5$ km par seconde. Elle met environ $5 \\times 10^2$ secondes pour aller du Soleil à la Terre.', q: 'la distance Terre-Soleil (en km)', a: 3, n: 5, b: 5, m: 2 },
 { txt: 'Une goutte d\'eau contient environ $1{,}5 \\times 10^{21}$ molécules d\'eau. Un verre contient environ $4 \\times 10^3$ gouttes.', q: 'le nombre de molécules d\'eau dans le verre', a: 1.5, n: 21, b: 4, m: 3 },
-{ txt: 'Une bactérie mesure environ $2 \\times 10^{-3}$ mm. On en aligne $6 \\times 10^4$ bout à bout.', q: 'la longueur obtenue (en mm)', a: 2, n: -3, b: 6, m: 4 },
-{ txt: 'Un grain de sable a une masse d\'environ $3 \\times 10^{-5}$ kg. Un camion transporte environ $8 \\times 10^8$ grains.', q: 'la masse transportée (en kg)', a: 3, n: -5, b: 8, m: 8 },
-{ txt: 'Un globule rouge a un diamètre d\'environ $7 \\times 10^{-3}$ mm. On en aligne $5 \\times 10^6$.', q: 'la longueur obtenue (en mm)', a: 7, n: -3, b: 5, m: 6 }
+((b, m) => ({ txt: `Une bactérie mesure environ $2 \\times 10^{-3}$ mm. On en aligne $${b} \\times 10^${m}$ bout à bout.`, q: 'la longueur obtenue (en mm)', a: 2, n: -3, b, m }))(this.randChoice([3, 4, 6, 7, 8, 9]), this.randInt(4, 7)),
+((b) => ({ txt: `Un gros grain de sable a une masse d'environ $3 \\times 10^{-6}$ kg. Un camion transporte environ $${b} \\times 10^9$ grains.`, q: 'la masse transportée (en kg)', a: 3, n: -6, b, m: 9 }))(this.randInt(4, 9)),
+((b, m) => ({ txt: `Un globule rouge a un diamètre d'environ $7 \\times 10^{-3}$ mm. On en aligne $${b} \\times 10^${m}$.`, q: 'la longueur obtenue (en mm)', a: 7, n: -3, b, m }))(this.randInt(2, 9), this.randInt(5, 8))
 ]);
 const p = this.roundNum(ctx.a * ctx.b), big = p >= 10, mant = big ? this.roundNum(p / 10) : p, k = ctx.n + ctx.m + (big ? 1 : 0);
 const complet = Math.random() < 0.5;
@@ -2017,7 +2017,7 @@ if (lab.includes(i)) s += this._h5_tx(px(i), y + 22, this._h5_a(start + i * step
 for (const p of pts) {
 s += `<circle cx="${px(p.i).toFixed(1)}" cy="${y}" r="3.5" fill="#dc2626"/>` + this._h5_tx(px(p.i), y - 12, p.name, { fill: '#dc2626', size: 13 });
 }
-return this._h5_svg(340, 82, s);
+return this._h5_svg(340, 82, s).replace('<svg ', `<svg role="img" aria-label="Droite graduée, ${n} intervalles égaux. Nombres écrits : ${lab.filter((i) => i <= n).map((i) => `${this._h5_a(start + i * step)} à la graduation ${i}`).join(' ; ')}. ${pts.map((p) => `Point ${p.name} : graduation ${p.i}`).join(' ; ')}. Les graduations sont numérotées à partir de 0, de gauche à droite." `);
 },
 _h5_grid(m, pts) {
 const u = Math.floor(260 / (2 * m)), c = 32 + m * u, W = 64 + 2 * m * u;
@@ -2208,7 +2208,7 @@ sol = `Les nombres que l'on additionne s'appellent les **termes** de la somme (l
 }
 const o2 = this.shuffle([ans, ...dis]);
 return { chapterId: '5N1', tier: 1, title, statement: st, type: "mcq", options: o2, answer: ans, correctIndex: o2.indexOf(ans),
-hint1: md === 3 ? "Repère d'abord l'opération : le nom des nombres dépend de l'opération effectuée." : "Rappel : Addition -> Somme, Soustraction -> Différence, Multiplication -> Produit, Division -> Quotient.",
+hint1: md === 3 ? "Repère d'abord l'opération : le nom des nombres dépend de l'opération effectuée." : "Chaque opération a un mot pour son résultat. Cherche d'abord les mots dont tu es sûr.",
 solution: `${sol}\n**Conclusion** : ${ans}.` };
 }
 return {
@@ -2220,7 +2220,7 @@ type: "mcq",
 options: opts,
 answer: v.res,
 correctIndex: opts.indexOf(v.res),
-hint1: "Rappel : Addition -> Somme, Soustraction -> Différence, Multiplication -> Produit, Division -> Quotient.",
+hint1: "Chaque opération a un mot pour son résultat. Cherche d'abord les trois mots dont tu es sûr.",
 solution: `Le résultat d'${v.op} s'appelle **${v.res.toLowerCase()}**.`
 };
 }
@@ -2260,6 +2260,7 @@ solution: `$$B = ${a} \\times (${b} - ${c}) = ${a} \\times ${b - c} = ${ans}$$`
 const a = this.randInt(25, 95);
 const b = this.randInt(2, 12);
 const c = this.randInt(2, 9);
+if (a - b * c < 1) return this._h5_old5N1(t);
 const ans = a - (b * c);
 return {
 chapterId: '5N1',
@@ -2290,7 +2291,7 @@ solution: `$$B = (${total}) \\div ${c} = ${q}$$`
 } else {
 const k = this.randInt(2, 15);
 const a = this.randInt(11, 99);
-const b = this.randInt(11, 99);
+const b = (a < 45 ? this.randChoice([50, 100]) : this.randChoice([100, 200])) - a;
 const ans = k * (a + b);
 return {
 chapterId: '5N1',
@@ -2311,6 +2312,7 @@ const b = this.randInt(2, 12);
 const c = this.randInt(2, 12);
 const d = this.randInt(2, 12);
 const isPlus = Math.random() < 0.5;
+if (!isPlus && a * b - c * d < 1) return this._h5_old5N1(t);
 const ans = isPlus ? (a * b + c * d) : (a * b - c * d);
 return {
 chapterId: '5N1',
@@ -2343,6 +2345,7 @@ const a = this.randInt(30, 95);
 const b = this.randInt(2, 9);
 const c = this.randInt(2, 9);
 const d = this.randInt(2, 20);
+if (a - b * c < 1) return this._h5_old5N1(t);
 const ans = a - b * c + d;
 return {
 chapterId: '5N1',
@@ -2424,7 +2427,7 @@ title: "Addition de deux nombres relatifs négatifs",
 statement: `Calculer la somme de deux nombres de même signe :\n$$S = (-${a}) + (-${b})$$`,
 type: "exact",
 answer: String(ans),
-hint1: "Pour additionner deux nombres négatifs, on garde le signe '-' et on additionne les distances à zéro.",
+hint1: "On recule deux fois sur la droite graduée. Que fait-on des deux distances à zéro ?",
 solution: `$$S = -(${a} + ${b}) = ${ans}$$`
 };
 } else if (subType === 'pos_neg_easy') {
@@ -2447,6 +2450,24 @@ solution: isPosFirst
 : `$$S = (-${neg}) + ${pos} = ${pos} - ${neg} = ${ans}$$`
 };
 } else if (subType === 'opposites') {
+const forme = this.randInt(1, 4);
+if (forme > 1) {
+const n = this.randInt(3, 40), e = Math.random() < 0.5 ? -n : n;
+let m = this.randInt(2, 30); if (m === n) m += 1;
+if (Math.random() < 0.5) m = -m;
+const par = (x) => (x < 0 ? `(${x})` : `${x}`);
+return Object.assign({ chapterId: '5N2', tier: 1, title: "Somme de deux nombres opposés", type: "exact" }, forme === 2 ? {
+statement: `Quel nombre complète cette égalité ?\n$$${par(e)} + \\ldots = 0$$`,
+answer: String(-e),
+hint1: "Sur la droite graduée, comment revenir à zéro ? De combien faut-il se déplacer, et dans quel sens ?",
+solution: `$$${par(e)} + ${par(-e)} = 0$$\nLa somme de deux nombres opposés est égale à $0$ : le nombre cherché est l'opposé de $${e}$, c'est-à-dire $${-e}$.`
+} : {
+statement: `Calculer la somme suivante :\n$$S = ${par(e)} + ${par(m)} + ${par(-e)}$$`,
+answer: String(m),
+hint1: "On peut changer l'ordre des termes d'une somme. Deux de ces nombres ont une somme très simple : lesquels ?",
+solution: `Les nombres $${e}$ et $${-e}$ sont opposés : leur somme est égale à $0$.\n$$S = 0 + ${par(m)} = ${m}$$`
+});
+}
 const a = this.randInt(3, 40);
 return {
 chapterId: '5N2',
@@ -2544,7 +2565,7 @@ title: "Addition de signes contraires (résultat négatif)",
 statement: `Calculer la somme suivante :\n$$S = (-${a}) + ${b}$$`,
 type: "exact",
 answer: String(ans),
-hint1: `Le nombre négatif ($-${a}$) a la plus grande distance à zéro ($${a} > ${b}$). Le résultat est donc négatif : $-(${a} - ${b})$.`,
+hint1: `Les signes sont contraires. Lequel des deux nombres, $-${a}$ ou $${b}$, est le plus loin de zéro ?`,
 solution: `$$(-${a}) + ${b} = -(${a} - ${b}) = ${ans}$$`
 };
 } else if (subType === 'pos_dominant') {
@@ -2558,7 +2579,7 @@ title: "Addition de signes contraires (résultat positif)",
 statement: `Calculer la somme suivante :\n$$S = (-${a}) + ${b}$$`,
 type: "exact",
 answer: String(ans),
-hint1: `Le nombre positif ($${b}$) a la plus grande distance à zéro ($${b} > ${a}$). Le résultat est positif : $${b} - ${a}$.`,
+hint1: `Les signes sont contraires. Lequel des deux nombres, $-${a}$ ou $${b}$, est le plus loin de zéro ?`,
 solution: `$$(-${a}) + ${b} = ${b} - ${a} = ${ans}$$`
 };
 } else if (subType === 'sub_easy') {
@@ -2573,7 +2594,7 @@ title: "Soustraction simple aboutissant à un nombre négatif",
 statement: `Calculer la différence suivante :\n$$D = ${a} - ${b}$$`,
 type: "exact",
 answer: String(ans),
-hint1: `Comme $${a} < ${b}$, le résultat est négatif : $-(${b} - ${a})$.`,
+hint1: `On part de $${a}$ et on recule de $${b}$ sur la droite graduée : de quel côté de zéro arrive-t-on ?`,
 solution: `$$D = ${a} - ${b} = -(${b} - ${a}) = ${ans}$$`
 };
 } else {
@@ -2587,7 +2608,7 @@ title: "Compléter une égalité avec un nombre relatif",
 statement: `Trouver le nombre manquant $x$ qui vérifie l'égalité :\n$$(-${a}) + x = ${b}$$`,
 type: "exact",
 answer: String(ans),
-hint1: `Pour trouver $x$, calcule $${b} - (-${a}) = ${b} + ${a}$.`,
+hint1: "On cherche un terme d'une somme : quelle opération permet de le retrouver ?",
 solution: `$$x = ${b} - (-${a}) = ${b} + ${a} = ${ans}$$`
 };
 }
@@ -2644,7 +2665,7 @@ return {
 chapterId: '5N2',
 tier: 3,
 title: "Enchaînement d'additions et soustractions de relatifs",
-statement: `Calculer la valeur de la somme algébrique :\n$$E = (-${a}) + ${b} - (+${c})$$`,
+statement: `Calculer :\n$$E = (-${a}) + ${b} - (+${c})$$`,
 type: "exact",
 answer: String(ans),
 hint1: `Effectue les calculs de gauche à droite : commence par $(-${a}) + ${b} = ${-a + b}$.`,
@@ -2717,7 +2738,7 @@ return this._h5_q({
 title: 'Priorités avec des nombres décimaux',
 statement: `Calculer :\n$$A = ${N(A)} ${op} ${N(b)} \\times ${c}$$`,
 answer: this._h5_a(res),
-hint1: `Repère l'opération prioritaire : ce n'est pas l'${op === '+' ? 'addition' : 'soustraction'}.`,
+hint1: `Repère l'opération prioritaire : ce n'est pas ${op === '+' ? "l'addition" : 'la soustraction'}.`,
 hint2: PRIO,
 solution: `**Étape 1** : la multiplication est prioritaire : $${N(b)} \\times ${c} = ${N(p)}$.\n**Étape 2** : $A = ${N(A)} ${op} ${N(p)} = ${N(res)}$.\n**Conclusion** : $A = ${N(res)}$.`,
 _v: { k: '5N1.lin', a: A, op, b, c }
@@ -2980,7 +3001,7 @@ h1: [
 [/Comparaison.*petit/, "Place mentalement les deux nombres sur une droite graduée : le plus petit est le plus à gauche."],
 [/Opposé/, "L'opposé d'un nombre a la même distance à zéro, mais le signe contraire."],
 [/négatifs$/, "Les deux nombres sont négatifs : le résultat garde ce signe."],
-[/opposés/, "Que remarques-tu sur les deux nombres : même distance à zéro, signes contraires ?"],
+[/opposés/, "Que vaut la somme de deux nombres opposés ? Comment les reconnaît-on ?"],
 [/positif et d'un nombre négatif/, "Ajouter un nombre négatif revient à reculer sur la droite graduée."],
 [/résultat positif/, "Compare les distances à zéro : c'est le nombre positif qui « l'emporte »."],
 [/résultat négatif/, "Compare les distances à zéro : c'est le nombre négatif qui « l'emporte »."],
@@ -3067,8 +3088,11 @@ _v: { k: '5N2.pt', x, y, pts }
 }, names[0], names.slice(1));
 }
 if (fam === 'compter_inf') {
-const L = []; while (L.length < 6) { const v = this.randChoice([R(-12, 12), R(-99, 99) / 10]); if (!L.includes(v)) L.push(v); }
-const k = R(-5, 2), cnt = L.filter(v => v < k).length;
+let L, k, cnt;
+do {
+L = []; while (L.length < 6) { const v = this.randChoice([R(-12, 12), R(-99, 99) / 10]); if (!L.includes(v)) L.push(v); }
+k = R(-6, 3); cnt = L.filter(v => v < k).length;
+} while (cnt === L.filter(v => v < 0).length || cnt === L.filter(v => v > k).length || (k < 0 && cnt === L.filter(v => v < 0 && v > k).length));
 return this._h5_q({
 title: 'Comparer à un nombre donné',
 statement: `Parmi les nombres $${L.map(N).join(' \\; ; \\; ')}$, **combien sont strictement inférieurs à $${N(k)}$ ?**`,
@@ -3080,7 +3104,7 @@ _v: { k: '5N2.cnt', L, kk: k }
 });
 }
 if (fam === 'temperature') {
-const v = R(0, 2), a = -R(2, 15), b = R(1, 14), c = R(3, 12);
+const v = R(0, 2), a = -R(2, 9), b = R(1, 7), c = R(2, 9);
 if (v === 0) return this._h5_q({
 title: 'Problème : écart de températures',
 statement: `Un matin d'hiver, le thermomètre indique $${a}$ °C à 7 h et $${b}$ °C à 15 h.\n**De combien de degrés la température a-t-elle augmenté ?**`,
@@ -3153,7 +3177,7 @@ _v: { k: '5N2.trou', a, b }
 }
 const base = this.randChoice([[2, 7, 6, 9, 5, 1, 4, 3, 8], [6, 1, 8, 7, 5, 3, 2, 9, 4], [4, 9, 2, 3, 5, 7, 8, 1, 6]]);
 const off = this.randChoice([9, 11, 13, 15]), g = base.map(v => 2 * v - off), S = 30 - 3 * off;
-const h1 = this.randChoice([0, 2, 6, 8]), h2 = this.randChoice([1, 3, 5, 7].filter(i => Math.floor(i / 3) !== Math.floor(h1 / 3) && i % 3 !== h1 % 3));
+const h1 = this.randChoice([0, 2, 6, 8].filter(i => g[i] !== S)), h2 = this.randChoice([1, 3, 5, 7].filter(i => Math.floor(i / 3) !== Math.floor(h1 / 3) && i % 3 !== h1 % 3));
 const cell = i => (i === h1 ? '$x$' : i === h2 ? '$\\dots$' : `$${N(g[i])}$`);
 const tab = `| | | |\n|:-:|:-:|:-:|\n| ${cell(0)} | ${cell(1)} | ${cell(2)} |\n| ${cell(3)} | ${cell(4)} | ${cell(5)} |\n| ${cell(6)} | ${cell(7)} | ${cell(8)} |`;
 const row = Math.floor(h1 / 3), others = [0, 1, 2].map(c => row * 3 + c).filter(i => i !== h1);
@@ -3597,4 +3621,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-03"] = "5f49e2";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-03"] = "16fc4d";

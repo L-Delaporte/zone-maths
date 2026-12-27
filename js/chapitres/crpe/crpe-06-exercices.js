@@ -343,7 +343,7 @@ const dansRepere = ([x, y]) => x >= -4 && x <= 4 && y >= -6 && y <= 6;
 const calcul = (a, b, x) => `${this._h3a_m(a, this._h4_r(x))} ${sg(b)} = ${a * x + b}`;
 const curve = () => {
 const ctx = this.randChoice([
-{ xl: 'heure (h)', yl: 'température (°C)', xs: { min: 0, max: 12, step: 2 }, ys: { min: 0, max: 20, step: 4 }, q: (x) => `la température à ${x} h`, u: '°C', who: 'La courbe donne la température relevée dans une serre en fonction de l\'heure (à partir de 0 h = 8 h du matin).', a: 'heure', xu: 'h' },
+{ xl: 'durée (h)', yl: 'température (°C)', xs: { min: 0, max: 12, step: 2 }, ys: { min: 0, max: 20, step: 4 }, q: (x) => `la température au bout de ${x} h`, u: '°C', who: 'La courbe donne la température dans une serre en fonction de la durée écoulée depuis le début du relevé.', a: 'heure', xu: 'h' },
 { xl: 'durée (min)', yl: 'distance (km)', xs: { min: 0, max: 60, step: 10 }, ys: { min: 0, max: 25, step: 5 }, q: (x) => `la distance parcourue au bout de ${x} min`, u: 'km', who: 'La courbe donne la distance parcourue par un cycliste en fonction de la durée du trajet.', a: 'durée', xu: 'min' },
 { xl: 'durée (min)', yl: 'volume (L)', xs: { min: 0, max: 50, step: 10 }, ys: { min: 0, max: 100, step: 20 }, q: (x) => `le volume d'eau dans la cuve au bout de ${x} min`, u: 'L', who: 'La courbe donne le volume d\'eau contenu dans une cuve en fonction de la durée de remplissage (le robinet a parfois été fermé).', a: 'volume', xu: 'min' }
 ]);
@@ -2418,4 +2418,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-06"] = "5f49e2";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-06"] = "16fc4d";

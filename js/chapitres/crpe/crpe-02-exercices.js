@@ -1710,7 +1710,7 @@ if (lab.includes(i)) s += this._h5_tx(px(i), y + 22, this._h5_a(start + i * step
 for (const p of pts) {
 s += `<circle cx="${px(p.i).toFixed(1)}" cy="${y}" r="3.5" fill="#dc2626"/>` + this._h5_tx(px(p.i), y - 12, p.name, { fill: '#dc2626', size: 13 });
 }
-return this._h5_svg(340, 82, s);
+return this._h5_svg(340, 82, s).replace('<svg ', `<svg role="img" aria-label="Droite graduée, ${n} intervalles égaux. Nombres écrits : ${lab.filter((i) => i <= n).map((i) => `${this._h5_a(start + i * step)} à la graduation ${i}`).join(' ; ')}. ${pts.map((p) => `Point ${p.name} : graduation ${p.i}`).join(' ; ')}. Les graduations sont numérotées à partir de 0, de gauche à droite." `);
 },
 _h5_old5N3(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
@@ -4058,4 +4058,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-02"] = "5f49e2";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-02"] = "16fc4d";

@@ -1699,24 +1699,26 @@ solution: `Déplacement de $${P1}$ vers $${P2}$ : $${xa + dx} - ${rel(xa)} = ${d
 } else if (vtype === 'quad_parall') {
 const [qa, qb, qc, qd] = this.shuffle('ABCDEFGHIJKLMNPRSTUV'.split('')).slice(0, 4);
 const quad = { a: qa, b: qb, c: qc, d: qd, name: `${qa}${qb}${qd}${qc}` };
-const askName = this.randInt(0, 1) === 1;
-const ansQ = askName ? quad.name : "Un parallélogramme";
+const askName = this.randInt(0, 3) === 0;
+const nature = this.randInt(0, 2);
+const natures = ["Un parallélogramme, sans autre précision", "Un losange", "Un rectangle", "Un trapèze qui n'est pas un parallélogramme"];
+const ansQ = askName ? quad.name : natures[nature];
 const opts = this.shuffle(askName
 ? [quad.name, `${qa}${qb}${qc}${qd}`, `${qa}${qc}${qb}${qd}`, `${qa}${qd}${qb}${qc}`]
-: ["Un parallélogramme", "Un trapèze non parallélogramme", "Un losange obligatoire", "Un rectangle obligatoire"]);
+: natures.slice());
 return {
 chapterId: '4G3',
 tier: 2,
 title: "Nature du quadrilatère formé par translation (4ème)",
 statement: askName
 ? `Le point $${quad.d}$ est l'image du point $${quad.c}$ par la translation qui transforme $${quad.a}$ en $${quad.b}$ (les quatre points ne sont pas alignés).\n**Quel quadrilatère est un parallélogramme ?**`
-: `Les points $${quad.a}$, $${quad.b}$ et $${quad.c}$ ne sont pas alignés. Si le point $${quad.d}$ est l'image du point $${quad.c}$ par la translation qui transforme $${quad.a}$ en $${quad.b}$, quelle est la nature du quadrilatère $${quad.name}$ ?`,
+: `Les points $${quad.a}$, $${quad.b}$ et $${quad.c}$ ne sont pas alignés${['', `, et $${quad.a}${quad.b} = ${quad.a}${quad.c}$`, `, et l'angle $\\widehat{${quad.b}${quad.a}${quad.c}}$ est droit`][nature]}. Si le point $${quad.d}$ est l'image du point $${quad.c}$ par la translation qui transforme $${quad.a}$ en $${quad.b}$, que peut-on dire de plus précis sur le quadrilatère $${quad.name}$ ?`,
 type: "mcq",
 options: opts,
 answer: ansQ,
 correctIndex: opts.indexOf(ansQ),
 hint1: `Les segments [${quad.a}${quad.b}] et [${quad.c}${quad.d}] sont parallèles, de même sens et de même longueur.`,
-solution: `La translation qui transforme $${quad.a}$ en $${quad.b}$ transforme $${quad.c}$ en $${quad.d}$ : les segments $[${quad.a}${quad.b}]$ et $[${quad.c}${quad.d}]$ sont parallèles, de même longueur, et « vont dans le même sens ». Le quadrilatère $${quad.name}$ est donc un **parallélogramme**.${askName ? `\nAttention à l'ordre des sommets : dans $${quad.name}$, $[${quad.a}${quad.b}]$ et $[${quad.d}${quad.c}]$ sont des côtés opposés ; $${qa}${qb}${qc}${qd}$ serait un quadrilatère croisé.` : ''}`
+solution: `La translation qui transforme $${quad.a}$ en $${quad.b}$ transforme $${quad.c}$ en $${quad.d}$ : les segments $[${quad.a}${quad.b}]$ et $[${quad.c}${quad.d}]$ sont parallèles, de même longueur, et « vont dans le même sens ». Le quadrilatère $${quad.name}$ est donc un **parallélogramme**.${askName ? '' : ['\nOn ne sait rien de plus sur ses côtés ni sur ses angles.', `\nDeux côtés qui se suivent, $[${quad.a}${quad.b}]$ et $[${quad.a}${quad.c}]$, ont la même longueur : c\'est un **losange**.`, `\nIl a un angle droit : c\'est un **rectangle**.`][nature]}${askName ? `\nAttention à l'ordre des sommets : dans $${quad.name}$, $[${quad.a}${quad.b}]$ et $[${quad.d}${quad.c}]$ sont des côtés opposés ; $${qa}${qb}${qc}${qd}$ serait un quadrilatère croisé.` : ''}`
 };
 } else if (vtype === 'parallel_lines') {
 const [pa, pb, pe] = this.shuffle('ABCDEFGHIJKLMNPRSTUV'.split('')).slice(0, 3);
@@ -4605,4 +4607,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-10"] = "5f49e2";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-10"] = "16fc4d";

@@ -198,7 +198,7 @@ return {
 chapterId: '4N5',
 tier: 2,
 title: "Tester si un nombre est solution",
-statement: `Le nombre $x = ${testVal}$ est-il solution de l'équation :\n$$${a}x + ${b} = ${rightVal}$$ ?`,
+statement: `Le nombre $x = ${testVal}$ est-il solution de l'équation suivante ?\n$$${a}x + ${b} = ${rightVal}$$`,
 type: "mcq",
 options: opts,
 answer: correct,
@@ -308,7 +308,7 @@ solution: `1. Développer à gauche :\n$$${this.formatPoly([ka, k * b])} = ${c =
 const c = this.randInt(2, 5);
 const a = this.randInt(2, 4);
 const x = this.randInt(-5, 6, [0]);
-let d = this.randInt(-6, 6, [0]);
+let d = this.randInt(-6, 6, [0, x / c, x / c - 1]);
 let b = c * d - a * x;
 if (b === 0) {
 d += 1;
@@ -529,7 +529,7 @@ b = this.randInt(2, 5);
 d = this.randInt(2, 5, [b]);
 xSol = this.randInt(-6, 7, [0]);
 a = this.randInt(-5, 5, [0]);
-} while (((d - b) * xSol + d * a) % b !== 0 || ((d - b) * xSol + d * a) / b === 0);
+} while (((d - b) * xSol + d * a) % b !== 0 || ((d - b) * xSol + d * a) / b === 0 || ((d - b) * xSol + d * a) / b === a || a * (d - 1) === (((d - b) * xSol + d * a) / b) * (b - 1));
 c = ((d - b) * xSol + d * a) / b;
 return {
 chapterId: '4N5',
@@ -752,7 +752,7 @@ _v: { k: '4N5.progRed', f, m, a, s }
 ],
 4: [
 () => {
-let F, pA, pB, x; do { pA = this.randInt(2, 8); pB = pA + this.randInt(2, 6); x = this.randInt(4, 30); F = (pB - pA) * x; } while (F > 200);
+let F, pA, pB, x; do { pA = this.randInt(2, 8); pB = pA + this.randInt(2, 6); x = this.randInt(4, 30); F = (pB - pA) * x; } while (F > 200 || pB === 2 * pA);
 const what = this.randChoice([['séances de piscine', 'séance', 'un abonnement annuel', 'abonnement annuel', 'de '], ['entrées au cinéma', 'entrée', 'une carte de fidélité', 'carte de fidélité', 'd\''], ['locations de vélo', 'location', 'une adhésion', 'adhésion', 'de ']]);
 return Q({
 title: 'Défi : comparer deux tarifs',
@@ -3917,4 +3917,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-04"] = "5f49e2";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-04"] = "16fc4d";

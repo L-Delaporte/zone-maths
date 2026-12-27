@@ -68,7 +68,7 @@ solution: `$$(${x} \\times ${a}) - ${b} = ${x * a} - ${b} = ${res}$$`
 const limit = this.randInt(8, 45);
 const n = this.randInt(3, limit + 18);
 const thenValue = this.randInt(12, 90);
-const elseValue = this.randInt(2, 55);
+const autre = this.randInt(2, 55), elseValue = autre === thenValue ? autre + 1 : autre;
 const result = n > limit ? thenValue : elseValue;
 return {
 chapterId: '4A1',
@@ -311,16 +311,16 @@ _v: { k: '4A1.cond', L, mode, opts: [good, ...bad] }
 ],
 3: [
 () => {
-const n = this.randInt(4, 10);
-const S = n * (n + 1) / 2;
+const n = this.randInt(4, 7), d = this.randInt(0, 5), p = this.randInt(1, 4), V = Array.from({ length: n }, (_, k) => d + p * (k + 1));
+const S = V.reduce((u, v) => u + v, 0);
 return Q({
 title: 'Boucle avec deux variables',
-statement: `On exécute le script suivant :${code(['quand drapeau cliqué', 'mettre [i] à 0', 'mettre [S] à 0', `répéter ${n} fois`, '    ajouter 1 à [i]', '    ajouter i à [S]', 'dire (S)'])}**Quelle valeur le lutin dit-il ?**`,
+statement: `On exécute le script suivant :${code(['quand drapeau cliqué', `mettre [i] à ${d}`, 'mettre [S] à 0', `répéter ${n} fois`, `    ajouter ${p} à [i]`, '    ajouter i à [S]', 'dire (S)'])}**Quelle valeur le lutin dit-il ?**`,
 answer: String(S),
-hint1: 'Fais un tableau des valeurs de i et de S à la fin de chaque tour de boucle : au premier tour, i devient 1 puis on l\'ajoute à S.',
+hint1: `Fais un tableau des valeurs de i et de S à la fin de chaque tour de boucle : au premier tour, i devient ${d + p}, puis on l'ajoute à S.`,
 hint2: `${BOUCLE} Dans une boucle, une variable peut servir de compteur (i) et une autre d'accumulateur (S).`,
-solution: `À chaque tour, i augmente de 1 puis on ajoute sa nouvelle valeur à S : S reçoit successivement $${Array.from({ length: n }, (_, k) => k + 1).join(', ')}$.\n$$S = ${Array.from({ length: n }, (_, k) => k + 1).join(' + ')} = ${S}$$\n**Conclusion :** le lutin dit $${S}$.`,
-_v: { k: '4A1.somme', n }
+solution: `À chaque tour, i augmente de ${p}, puis on ajoute sa nouvelle valeur à S : S reçoit successivement $${V.join('$, $')}$.\n$$S = ${V.join(' + ')} = ${S}$$\n**Conclusion :** le lutin dit $${S}$.`,
+_v: { k: '4A1.somme', n, d, p }
 });
 },
 () => {
@@ -491,8 +491,8 @@ inv: [...init, ...corps(ev, ajout, '<')],
 aut: [...init, ...corps(autre, ajout, '>')]
 };
 const faux = this.shuffle(['raz', 'met', 'inv', 'aut']).slice(0, 3), ord = this.shuffle(['bon', ...faux]);
-const lettre = id => 'ABCD'[ord.indexOf(id)];
-const lignes = ord.flatMap((id, i) => [`--- Programme ${'ABCD'[i]} ---`, ...V[id], '']).slice(0, -1);
+const lettre = id => '1234'[ord.indexOf(id)];
+const lignes = ord.flatMap((id, i) => [`--- Programme ${'1234'[i]} ---`, ...V[id], '']).slice(0, -1);
 const pourquoi = {
 raz: 'score est remis à $0$ à chaque déclenchement : il ne peut pas s\'accumuler',
 met: 'score reçoit toujours la même valeur au lieu d\'augmenter',
@@ -2218,4 +2218,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-11"] = "5f49e2";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-11"] = "16fc4d";

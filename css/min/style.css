@@ -5950,6 +5950,9 @@ color: #60a5fa;
 [data-theme="dark"] .katex {
 color: #f8fafc;
 }
+@media (max-resolution: 1.4dppx) {
+.katex .mtight { -webkit-text-stroke: 0.35px currentColor; }
+}
 [data-theme="dark"] .katex-display {
 color: #f8fafc;
 }

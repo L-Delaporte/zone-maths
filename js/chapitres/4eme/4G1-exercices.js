@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js, js/complementsCollege.js, js/familles/4N2.js, js/familles/4N1.js, js/familles/4N4.js, js/familles/4G1.js, js/familles/4D1.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js, js/complementsCollege.js, js/familles/4N2.js, js/familles/4N1.js, js/familles/4N3.js, js/familles/4N4.js, js/familles/4N5.js, js/familles/4G1.js, js/familles/4G2.js, js/familles/4G3.js, js/familles/4G4.js, js/familles/4D1.js, js/familles/4D2.js, js/familles/4P1.js, js/familles/4P2.js, js/familles/4A1.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 getPythagoreanTriple(allowDecimals = true) {
 const primitiveTriples = [
@@ -1138,4 +1138,4 @@ fautes: [{ a: [`${b * b - a * a};${a * a + b * b}`, `${a * a + b * b};${b * b - 
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["4G1"] = "102edf";
+(window.MathsChapitres = window.MathsChapitres || {})["4G1"] = "6ec25b";

@@ -987,4 +987,4 @@ indice: 'Essaie chaque affirmation avec un triangle connu, par exemple $3$, $4$ 
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["G0"] = "980ecd";
+(window.MathsChapitres = window.MathsChapitres || {})["G0"] = "44c351";

@@ -204,7 +204,7 @@
 
     schema_4D2(tier) {
       if (tier > 3) return null;
-      const [a, b] = pick([[90, 120], [60, 120], [90, 180], [45, 135], [60, 90], [72, 108], [120, 150], [40, 140], [80, 100], [30, 150]]), c = 360 - a - b;
+      const [a, b] = pick([36, 40, 45, 54, 60, 72, 80, 90, 100, 108, 126, 135, 140, 144, 150, 162, 180, 198, 210].flatMap((u, i, V) => V.filter((v) => V.includes(360 - u - v) && new Set([u, v, 360 - u - v]).size === 3).map((v) => [u, v]))), c = 360 - a - b;
       const parts = [['rouge', a], ['bleu', b], ['vert', c]], cache = tier === 1 ? '' : 'vert', q = tier === 1 ? pick(['rouge', 'bleu', 'vert']) : 'vert';
       let t = 0, body = '';
       parts.forEach(([name, w], i) => {

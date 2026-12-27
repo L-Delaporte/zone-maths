@@ -953,7 +953,8 @@ window.MathsAdaptiveEngine = {
   /** Égalité numérique « exacte » : deux entiers doivent être égaux ; sinon 1e-9 en relatif (erreurs d'arrondi machine seulement) */
   _closeEnough(u, e) {
     if (Number.isInteger(u) && Number.isInteger(e) && Math.abs(e) < 1e14) return u === e;
-    return Math.abs(u - e) <= 1e-9 * Math.abs(e) + 1e-15;
+    // Marge fixe pour les erreurs d'arrondi, sauf face à une réponse minuscule : 2 × 10^-18 n'est pas 2 × 10^-17
+    return Math.abs(u - e) <= 1e-9 * Math.abs(e) + (e !== 0 && Math.abs(e) < 1e-12 ? 0 : 1e-15);
   },
 
   /** Normalisation commune des chaînes (comparaison textuelle) */

@@ -29,7 +29,7 @@ if (subType === 'tableau') {
 const a = this.randInt(2, 6);
 const mult = this.randInt(3, 7);
 const b = a * mult;
-const c = this.randInt(3, 8);
+const c = this.randInt(3, 8, [a]);
 const d = c * mult;
 return {
 chapterId: '4P1',
@@ -90,8 +90,8 @@ hint1: `Calcule $\\frac{${p}}{100} \\times ${prix}$.`,
 solution: `$$\\text{Remise} = ${prix} \\times \\frac{${p}}{100} = ${remise}\\text{ euros}$$`
 };
 } else if (subType === 'prix_apres_remise') {
-const p = this.randChoice([10, 20, 30, 50]);
-const prix = this.randChoice([50, 70, 80, 100, 150]);
+const p = this.randChoice([10, 20, 30, 40]);
+const prix = this.randChoice([40, 60, 80, 120, 140, 160, 180, 220]);
 const remise = (prix * p) / 100;
 const prixFinal = prix - remise;
 return {
@@ -105,8 +105,8 @@ hint1: `Montant de la réduction : $\\frac{${p}}{100} \\times ${prix} = ${remise
 solution: `$$\\text{Réduction} = ${prix} \\times \\frac{${p}}{100} = ${remise}\\text{ euros}$$\n$$\\text{Prix final} = ${prix} - ${remise} = ${prixFinal}\\text{ euros}$$`
 };
 } else if (subType === 'augmentation') {
-const p = this.randChoice([5, 10, 15, 20]);
-const loyer = this.randChoice([400, 500, 600, 700, 800]);
+const p = this.randChoice([2, 3, 4, 5, 6, 8]);
+const loyer = this.randChoice([400, 500, 600, 700, 800, 900]);
 const hausse = (loyer * p) / 100;
 return {
 chapterId: '4P1',
@@ -139,7 +139,7 @@ solution: `$$\\frac{${count}}{${total}} \\times 100 = ${pct}$$\nIl y a donc $${p
 } else if (t === 3) {
 const subType = this.randChoice(['vitesse_1h30', 'vitesse_45min', 'distance_trajet', 'duree_minutes']);
 if (subType === 'vitesse_1h30') {
-const speed = this.randChoice([60, 80, 90, 100]);
+const speed = this.randChoice([50, 56, 60, 64, 70, 72, 76, 80, 84, 88, 90, 94, 96, 100, 104, 110]);
 const dist = speed * 1.5;
 return {
 chapterId: '4P1',
@@ -152,7 +152,7 @@ hint1: "Convertis la durée en heures décimales : $1\\text{ h } 30\\text{ min} 
 solution: `$$t = 1{,}5\\text{ h}$$\n$$v = \\frac{d}{t} = \\frac{${dist}}{1{,}5} = ${speed}\\text{ km/h}$$`
 };
 } else if (subType === 'vitesse_45min') {
-const speed = this.randChoice([40, 60, 80, 100, 120]);
+const speed = this.randChoice([40, 48, 60, 64, 72, 80, 88, 92, 96, 100, 104, 112, 120, 128, 140, 160]);
 const dist = (speed * 45) / 60;
 return {
 chapterId: '4P1',
@@ -165,7 +165,7 @@ hint1: "$45\\text{ min} = \\frac{45}{60}\\text{ h} = 0{,}75\\text{ h}$. Formule 
 solution: `$$t = 0{,}75\\text{ h}$$\n$$v = \\frac{${dist}}{0{,}75} = ${speed}\\text{ km/h}$$`
 };
 } else if (subType === 'distance_trajet') {
-const speed = this.randChoice([70, 80, 90, 110]);
+const speed = this.randChoice([50, 60, 64, 70, 76, 80, 84, 88, 90, 96, 100, 104, 110]);
 const dureeH = 2.5;
 const dist = speed * dureeH;
 return {
@@ -329,7 +329,7 @@ _v: { k: '4P1.graphe', pts }
 },
 () => {
 const a = this.randInt(1, 5), b = this.randInt(1, 6, [a]), u = this.randInt(2, 15), tot = (a + b) * u;
-const [n1, n2] = this.randChoice(names); const who = this.randChoice([0, 1]);
+const [n1, n2] = this.randChoice(names); const who = a === 1 ? 1 : b === 1 ? 0 : this.randChoice([0, 1]);
 return Q({
 title: 'Partage selon un ratio',
 statement: `${n1} et ${n2} se partagent $${tot}$ € dans le ratio $${a} : ${b}$ (${n1} reçoit $${a}$ part${a > 1 ? 's' : ''} quand ${n2} en reçoit $${b}$).\n**Combien d'euros reçoit ${who ? n2 : n1} ?**`,
@@ -370,8 +370,8 @@ _v: { k: '4P1.applique', P, p, up }
 });
 },
 () => {
-const a = this.randInt(1, 4), b = this.randInt(1, 5), c = this.randInt(1, 6), u = this.randInt(3, 20), tot = (a + b + c) * u;
-const i = this.randInt(0, 2);
+const a = this.randInt(1, 4), b = this.randInt(2, 5), c = this.randInt(2, 6), u = this.randInt(3, 20), tot = (a + b + c) * u;
+const i = this.randInt(a === 1 ? 1 : 0, 2);
 const what = this.randChoice([['un ciment', 'kg', ['de ciment', 'de sable', 'de gravier'], 'de mortier'], ['une boisson', 'cL', ['de sirop', 'de jus', 'd\'eau gazeuse'], 'de cocktail'], ['un engrais', 'g', ['d\'azote', 'de phosphore', 'de potassium'], 'd\'engrais']]);
 return Q({
 title: 'Ratio à trois termes',
@@ -447,11 +447,11 @@ _v: { k: '4P1.taux', P, N }
 });
 },
 () => {
-const d = this.randChoice([4, 5, 6, 8, 10, 12, 15]), m = this.randInt(2, 6), V = d * this.randInt(5, 30);
+const d = this.randChoice([4, 5, 6, 8, 10, 12, 15]), m = this.randInt(2, 6), V = d * this.randInt(8, 30);
 const rv = d * m;
 return Q({
 title: 'Grandeur quotient : débit',
-statement: `Un robinet remplit un seau de $${rv}$ L en $${m}$ minutes, avec un débit constant.\n**Combien de minutes faut-il pour remplir une cuve de $${V}$ L ?**`,
+statement: `Un robinet remplit un bac de $${rv}$ L en $${m}$ minutes, avec un débit constant.\n**Combien de minutes faut-il pour remplir une cuve de $${V}$ L ?**`,
 answer: String(V / d),
 hint1: 'Calcule d\'abord le débit du robinet (en litres par minute), puis le temps nécessaire pour la cuve.',
 hint2: QUOT,
@@ -501,11 +501,11 @@ _v: { k: '4P1.produit', a: c, b: V }
 const V = this.randChoice([2, 3, 4, 5, 6, 8, 12]), m = c * V;
 return Q({
 title: 'Concentration : volume de solution',
-statement: `On dispose de $${m}$ g de sucre, et l'on prépare un sirop de concentration $${c}$ g/L en utilisant tout ce sucre.\n**Quel volume de sirop (en L) obtient-on ?**`,
+statement: `On dispose de $${m}$ g de sucre, et l'on prépare une boisson sucrée de concentration $${c}$ g/L en utilisant tout ce sucre.\n**Quel volume de boisson (en L) obtient-on ?**`,
 answer: String(V),
 hint1: 'Concentration = masse ÷ volume, donc volume = masse ÷ concentration.',
 hint2: `On cherche combien de fois $${c}$ g de sucre, la quantité contenue dans un litre, entrent dans $${m}$ g.`,
-solution: `**Quotient.** volume $= \\frac{${m}}{${c}} = ${V}$ L.\n**Conclusion :** on obtient $${V}$ L de sirop.`,
+solution: `**Quotient.** volume $= \\frac{${m}}{${c}} = ${V}$ L.\n**Conclusion :** on obtient $${V}$ L de boisson.`,
 _v: { k: '4P1.quotient', a: m, b: c }
 });
 },
@@ -523,7 +523,7 @@ solution: `**Quotient.** $\\frac{${m}\\text{ g}}{${V}\\text{ L}} = ${c}$ g/L.\n*
 _v: { k: '4P1.quotient', a: m, b: V }
 });
 }
-const [mat, rho, nom] = this.randChoice([['d\'aluminium', 2.7, 'L\'aluminium'], ['de fer', 7.8, 'Le fer'], ['de cuivre', 8.9, 'Le cuivre'], ['de glace', 0.9, 'La glace']]);
+const [mat, rho, nom] = this.randChoice([['d\'aluminium', 2.7, 'L\'aluminium'], ['de fer', 7.8, 'Le fer'], ['de cuivre', 8.9, 'Le cuivre'], ['de glace', 0.9, 'La glace'], ['de verre', 2.5, 'Le verre'], ['de béton', 2.4, 'Le béton'], ['de plomb', 11.3, 'Le plomb'], ['d\'argent', 10.5, 'L\'argent']]);
 const V = this.randChoice([10, 20, 30, 50, 100]), m = this.roundNum(rho * V);
 if (form === 'mv') {
 return Q({
@@ -637,7 +637,7 @@ _v: { k: '4P1.ratioTot', a, b, part: b * u }
 });
 },
 () => {
-const v = this.randChoice([18, 36, 54, 72, 90, 108, 126, 144]);
+const v = this.randChoice([18, 36, 54, 72, 90, 108, 126, 144, 180, 216, 252, 288]);
 return Q({
 title: 'Défi : convertir une vitesse',
 statement: `Un véhicule roule à $${v}$ km/h.\n**Quelle est sa vitesse en mètres par seconde (m/s) ?**`,
@@ -649,7 +649,7 @@ _v: { k: '4P1.conv', v }
 });
 },
 () => {
-const q = this.randChoice([0.02, 0.05, 0.1, 0.25, 0.3, 0.5, 1.2, 2, 3, 4.5]);
+const q = this.randChoice([0.02, 0.04, 0.05, 0.06, 0.08, 0.1, 0.15, 0.25, 0.3, 0.35, 0.5, 0.7, 0.8, 1.2, 1.5, 2, 2.5, 3, 4.5]);
 const Ls = Math.round(q * 1000), Lm = Ls * 60;
 return Q({
 title: 'Défi : conversion composée d\'un débit',
@@ -2148,4 +2148,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-05"] = "5f49e2";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-05"] = "16fc4d";

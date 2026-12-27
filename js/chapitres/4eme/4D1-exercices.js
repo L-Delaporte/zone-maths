@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js, js/complementsCollege.js, js/familles/4N2.js, js/familles/4N1.js, js/familles/4N4.js, js/familles/4G1.js, js/familles/4D1.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js, js/complementsCollege.js, js/familles/4N2.js, js/familles/4N1.js, js/familles/4N3.js, js/familles/4N4.js, js/familles/4N5.js, js/familles/4G1.js, js/familles/4G2.js, js/familles/4G3.js, js/familles/4G4.js, js/familles/4D1.js, js/familles/4D2.js, js/familles/4P1.js, js/familles/4P2.js, js/familles/4A1.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate4D1(tier = 1, mastery = 0) {
 return this._h4_run('4D1', tier, mastery);
@@ -1005,4 +1005,4 @@ indice: 'Commence par ranger la série et par trouver sa médiane.', indice2: `L
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["4D1"] = "102edf";
+(window.MathsChapitres = window.MathsChapitres || {})["4D1"] = "6ec25b";

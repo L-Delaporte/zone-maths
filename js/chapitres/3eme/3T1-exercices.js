@@ -938,4 +938,4 @@ retenir: 'Le tableur aide à deviner une propriété. Pour la démontrer, on rem
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["3T1"] = "980ecd";
+(window.MathsChapitres = window.MathsChapitres || {})["3T1"] = "44c351";

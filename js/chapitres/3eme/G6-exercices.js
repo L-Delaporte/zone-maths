@@ -856,4 +856,4 @@ fautes: prevues(bon, [[num(s * z * k), `Tu es parti du mauvais côté. C'est la 
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["G6"] = "980ecd";
+(window.MathsChapitres = window.MathsChapitres || {})["G6"] = "44c351";

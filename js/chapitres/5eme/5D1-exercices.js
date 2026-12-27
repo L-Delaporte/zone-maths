@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js, js/complementsCollege.js, js/familles/5G2.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js, js/complementsCollege.js, js/familles/5N1.js, js/familles/5N2.js, js/familles/5G1.js, js/familles/5G2.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate5D1(tier = 1, mastery = 0) {
 return this._h5_run('5D1', tier, mastery);
@@ -639,4 +639,4 @@ indice: 'Combien y a-t-il de notes ?', indice2: 'La moyenne est la note qu\'on a
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["5D1"] = "5ebdd4";
+(window.MathsChapitres = window.MathsChapitres || {})["5D1"] = "605953";

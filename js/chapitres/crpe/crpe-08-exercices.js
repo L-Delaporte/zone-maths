@@ -142,7 +142,7 @@ return {
 chapterId: '4G4',
 tier: 4,
 title: "Défi : Contenance d'un prisme droit et conversion en Litres",
-statement: `Un bac d'eau a la forme d'un prisme droit à base triangulaire rectangle.\nLes côtés de l'angle droit de la base mesurent $a = ${a}\\text{ cm}$ et $b = ${b}\\text{ cm}$.\nLa hauteur du bac est de $h = ${h}\\text{ cm}$.\n\n**Quelle est la capacité maximale de ce bac en Litres ?**\n*(Rappel : $1\\text{ L} = 1\\text{ dm}^3$)*`,
+statement: `Un bac d'eau a la forme d'un prisme droit à base triangulaire rectangle.\nLes côtés de l'angle droit de la base mesurent $a = ${a}\\text{ cm}$ et $b = ${b}\\text{ cm}$.\nLa hauteur du bac est de $h = ${h}\\text{ cm}$.\n\n**Quelle est la capacité maximale de ce bac, en litres ?**\n*(Rappel : $1\\text{ L} = 1\\text{ dm}^3$)*`,
 type: "exact",
 answer: String(vLitre),
 hint1: `1. Convertis les dimensions en décimètres : $a = ${aDm}\\text{ dm}$, $b = ${bDm}\\text{ dm}$, $h = ${hDm}\\text{ dm}$.\n2. Aire de la base : $\\mathcal{B} = \\frac{a \\times b}{2}$.\n3. Volume : $\\mathcal{V} = \\mathcal{B} \\times h$ en $\\text{dm}^3$ (Litres).`,
@@ -190,6 +190,24 @@ solution: s === 3 ? 'Un cylindre de révolution a deux bases qui sont des **disq
 : `Le solide est ${sol}. ${s === 1 ? `Il a une base (${SG[n].toLowerCase()}) et une face latérale triangulaire par côté de la base, soit ${n} triangles.` : `Il a deux bases (des ${PL[n]} superposables) et une face latérale rectangulaire par côté de la base, soit ${n} rectangles.`}\n**Conclusion :** ${good.charAt(0).toLowerCase() + good.slice(1)}.`,
 _v: { k: '4G4.patron', good }
 }, good, dis);
+}
+const vc = this.randInt(0, 4);
+if (vc > 0) {
+const [rc, hc, gc] = this.randChoice([[3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [7, 24, 25], [15, 20, 25], [12, 16, 20]]);
+const q = vc < 3 ? {
+e: 'Quel est le **rayon de la portion de disque** ?', good: `$${gc}$ cm`, bad: [`$${rc}$ cm`, `$${hc}$ cm`, `$${2 * rc}$ cm`],
+h1: 'Le bord droit de la portion de disque va du sommet du cône jusqu\'au cercle de base.', h2: 'Sur le cône, un segment qui joint le sommet à un point du cercle de base est une génératrice.',
+s: `Le bord droit de la portion de disque joint le sommet du cône à un point du cercle de base : c'est une génératrice.\n**Conclusion :** le rayon de la portion de disque mesure $${gc}$ cm.`
+} : {
+e: 'Quelle est la **longueur de l\'arc** de la portion de disque ?', good: `$${2 * rc}\\pi$ cm`, bad: [`$${2 * gc}\\pi$ cm`, `$${rc}\\pi$ cm`, `$${2 * hc}\\pi$ cm`],
+h1: 'Quand on enroule la portion de disque, où son arc vient-il se poser ?', h2: 'L\'arc s\'enroule exactement autour du disque de base. Le périmètre d\'un disque de rayon $r$ est $2\\pi r$.',
+s: `L'arc s'enroule exactement autour de la base : il a la même longueur que le cercle de base, $2 \\times \\pi \\times ${rc} = ${2 * rc}\\pi$ cm.\n**Conclusion :** l'arc mesure $${2 * rc}\\pi$ cm.`
+};
+return this._h4_mcq('4G4', t, {
+title: 'Patron d\'un cône de révolution',
+statement: `Un cône de révolution a pour rayon de base $${rc}$ cm, pour hauteur $${hc}$ cm et pour génératrice $${gc}$ cm. Son patron est formé d'un disque et d'une portion de disque.\n${q.e}`,
+hint1: q.h1, hint2: q.h2, solution: q.s, _v: { k: '4G4.patron', good: q.good }
+}, q.good, q.bad);
 }
 const good = 'Un disque et une portion de disque';
 return this._h4_mcq('4G4', t, {
@@ -488,7 +506,7 @@ _v: { k: '4G4.fuyante', l, c, h, vert }
 ],
 3: [
 () => {
-const [r, h, g, ex] = this.randChoice([...TRIPLES.map(x => [...x, true]), [5, 12, 13, false], [12, 5, 13, false], [8, 15, 17, false], [7, 24, 25, false]]);
+const [r, h, g, ex] = this.randChoice([...TRIPLES.map(x => [...x, true]), [5, 12, 13, false], [12, 5, 13, false], [8, 15, 17, false], [15, 8, 17, false], [7, 24, 25, false], [24, 7, 25, false], [20, 21, 29, false], [21, 20, 29, false], [12, 35, 37, false], [9, 40, 41, false]]);
 const a = 360 * r / g, v = Math.round(a);
 return Q({
 title: 'Angle du secteur à partir du rayon et de la hauteur',
@@ -3707,4 +3725,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-08"] = "5f49e2";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-08"] = "16fc4d";

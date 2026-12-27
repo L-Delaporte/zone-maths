@@ -99,7 +99,7 @@ function checkExact(q, ch, tier) {
   if (shape.kind === 'number') {
     good(`x = ${answer}`, '« x = » refusé');
     const unit = [...statement.matchAll(new RegExp(UNIT_ASKED.source.replace('*(mm²', '*(mg/dL|mm²'), 'g'))].pop();
-    if (unit) good(`${answer} ${unit[1]}`, 'unité de l\'énoncé refusée');
+    if (unit && !/pourcentage|%/.test(statement.slice(unit.index))) good(`${answer} ${unit[1]}`, 'unité de l\'énoncé refusée');
     if (/(?:écriture|forme) décimale/i.test(statement) && !/combien de zéros/i.test(statement)) {
       const copy = statement.match(/([\d{},]+)\s*\\times\s*10\^\{(-?\d+)\}/);
       if (copy && Math.abs(Number(copy[1].replace('{,}', '.')) * 10 ** Number(copy[2]) - shape.value) < 1e-12) advised(`${copy[1].replace('{,}', ',')}*10^${copy[2]}`, 'puissance de 10 recopiée acceptée');

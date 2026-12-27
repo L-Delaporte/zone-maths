@@ -704,7 +704,7 @@ return copy;
 },
 _closeEnough(u, e) {
 if (Number.isInteger(u) && Number.isInteger(e) && Math.abs(e) < 1e14) return u === e;
-return Math.abs(u - e) <= 1e-9 * Math.abs(e) + 1e-15;
+return Math.abs(u - e) <= 1e-9 * Math.abs(e) + (e !== 0 && Math.abs(e) < 1e-12 ? 0 : 1e-15);
 },
 _normalizeMath(str) {
 let s = String(str);

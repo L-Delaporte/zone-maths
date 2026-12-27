@@ -603,7 +603,7 @@ const t = this.resolveTier(tier);
 if (t === 1) {
 const vtype = this.randChoice(['contrary_dec', 'contrary_frac', 'sum_probs']);
 if (vtype === 'contrary_dec') {
-const pStep = this.randInt(1, 19);
+let pStep; do { pStep = this.randInt(1, 19); } while (pStep === 10);
 const p = +(pStep * 0.05).toFixed(2);
 const ans = +(1 - p).toFixed(2);
 return {
@@ -637,6 +637,20 @@ solution: needSimp
 };
 } else {
 const n = this.randInt(3, 20), q = this.randChoice(['sum', 'sum', 'each']);
+if (q === 'sum' && this.randInt(1, 4) > 1) {
+let a, b; do { a = this.randInt(5, 45); b = 10 * this.randInt(1, 4); } while (a % 10 === 0 || a + b > 80);
+const c = 100 - a - b, liste = (...l) => l.map(x => `$${this.formatDecimal(x / 100)}$`).join(' ; ');
+const bon = liste(a, b, c), choix = this.shuffle([bon, liste(a, b, c - 10), liste(a, b, c + 10), liste(a, b, 100 - a - b / 10)]);
+const col = this.randChoice(['rouge, bleu et vert', 'jaune, vert et rose', 'blanc, gris et noir']);
+return {
+chapterId: '4D2', tier: 1, title: "Somme des probabilités de toutes les issues (4ème)",
+statement: `Une roue a trois secteurs : ${col}. Ils n'ont pas tous la même taille.\n**Quelle liste peut donner les probabilités de ces trois issues ?**`,
+type: "mcq", options: choix, answer: bon, correctIndex: choix.indexOf(bon),
+hint1: 'La roue s\'arrête forcément sur l\'une des trois couleurs. Que vaut la somme des trois probabilités ?',
+hint2: 'Additionne les trois nombres de chaque liste, en écrivant deux chiffres après la virgule.',
+solution: `La somme des probabilités de toutes les issues vaut $1$. Une seule liste convient :\n$$${this.formatDecimal(a / 100)} + ${this.formatDecimal(b / 100)} + ${this.formatDecimal(c / 100)} = 1$$`
+};
+}
 const ctx = this.randChoice([
 `On lance un dé équilibré à $${n}$ faces numérotées de 1 à $${n}$.`,
 `Une roue est partagée en $${n}$ secteurs identiques, numérotés de 1 à $${n}$ ; on la fait tourner.`,
@@ -1045,8 +1059,8 @@ _v: { k: '4D2.somme', s, mode }
 },
 () => {
 const n = this.randChoice([4, 6, 8, 10, 12, 20]);
-const ty = this.randChoice(['le', 'ge', 'face', 'pair']);
-const k = ty === 'face' ? 1 : ty === 'pair' ? n / 2 : this.randInt(1, Math.min(4, n / 2));
+const ty = this.randChoice(['le', 'le', 'ge', 'ge', 'face', 'face', 'pair']);
+const k = ty === 'face' ? 1 : ty === 'pair' ? n / 2 : this.randInt(2, Math.max(2, Math.min(5, n / 2 - 1)));
 const j = this.randInt(1, n);
 const cond = { le: `un numéro inférieur ou égal à $${k}$`, ge: `un numéro supérieur ou égal à $${n - k + 1}$`, face: `le numéro $${j}$`, pair: 'un numéro pair' }[ty];
 const bad = { le: `supérieur à $${k}$`, ge: `inférieur à $${n - k + 1}$`, face: `différent de $${j}$`, pair: 'impair' }[ty];
@@ -1146,16 +1160,17 @@ _v: { k: '4D2.sansRemise', r, b }
 });
 },
 () => {
-const n1 = this.randChoice([4, 6, 8, 10, 12]), n2 = this.randChoice([4, 6, 8, 10, 12]);
-const o1 = n1 / 2, o2 = n2 / 2, N = n1 * n2, odd = o1 * o2;
+const de = o => [...this.shuffle([1, 3, 5, 7, 9]).slice(0, o), ...this.shuffle([2, 4, 6, 8]).slice(0, 6 - o)].sort((x, y) => x - y);
+let o1, o2; do { o1 = this.randInt(2, 5); o2 = this.randInt(2, 5); } while (o1 === 3 && o2 === 3);
+const L1 = de(o1), L2 = de(o2), odd = o1 * o2, N = 36;
 return Q({
 title: 'Défi : produit pair avec deux dés',
-statement: `On lance un dé équilibré à $${n1}$ faces et un dé équilibré à $${n2}$ faces (faces numérotées à partir de 1), puis on **multiplie** les deux numéros obtenus.\n**Quelle est la probabilité que le produit soit pair ?** (Réponse sous forme de fraction)`,
+statement: `On lance deux dés équilibrés à six faces. Les faces du premier portent les nombres $${L1.join(' ; ')}$. Celles du second portent les nombres $${L2.join(' ; ')}$. On **multiplie** les deux nombres obtenus.\n**Quelle est la probabilité que le produit soit pair ?** (Réponse sous forme de fraction)`,
 answer: A(N - odd, N),
 hint1: 'Un produit est impair seulement dans un cas précis : lequel ? Calcule la probabilité de ce cas, puis passe à l\'événement contraire.',
-hint2: `Un produit de deux entiers est impair si et seulement si les deux facteurs sont impairs. ${CONTR}`,
-solution: `**Étape 1.** Produit impair $\\iff$ les deux numéros sont impairs : probabilités $\\frac{${o1}}{${n1}}$ et $\\frac{${o2}}{${n2}}$.\n**Étape 2.** $P(\\text{impair}) = \\frac{${o1}}{${n1}} \\times \\frac{${o2}}{${n2}} = \\frac{${odd}}{${N}}$.\n**Étape 3.** $P(\\text{pair}) = 1 - \\frac{${odd}}{${N}} = \\frac{${N - odd}}{${N}} = ${F(N - odd, N)}$.\n**Conclusion :** la probabilité est $${F(N - odd, N)}$.`,
-_v: { k: '4D2.prodPair', n1, n2 }
+hint2: `Un produit de deux entiers est impair seulement si les deux nombres sont impairs. Compte les faces impaires de chaque dé. ${CONTR}`,
+solution: `**Étape 1.** Le produit est impair seulement si les deux nombres sont impairs : probabilités $\\frac{${o1}}{6}$ et $\\frac{${o2}}{6}$.\n**Étape 2.** $P(\\text{impair}) = \\frac{${o1}}{6} \\times \\frac{${o2}}{6} = \\frac{${odd}}{36}$.\n**Étape 3.** $P(\\text{pair}) = 1 - \\frac{${odd}}{36} = ${FS(N - odd, N)}$.\n**Conclusion :** la probabilité est $${F(N - odd, N)}$.`,
+_v: { k: '4D2.prodPair', L1, L2 }
 });
 }
 ])())
@@ -4574,4 +4589,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-07"] = "5f49e2";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-07"] = "16fc4d";

@@ -7210,6 +7210,11 @@ table.math-table.math-table--signs :is(th, td) { position: relative; text-align:
   color: #f8fafc;
 }
 
+/* Écran ordinaire (salle informatique) : le trait du « - » de 10^-3 est plus fin qu'un point et s'effaçait */
+@media (max-resolution: 1.4dppx) {
+  .katex .mtight { -webkit-text-stroke: 0.35px currentColor; }
+}
+
 [data-theme="dark"] .katex-display {
   color: #f8fafc;
 }

@@ -296,7 +296,7 @@ window.MATHS_LACUNES.skills.push(
   { id: 'lit-double', domain: 'litteral', level: '3eme', label: 'Développer un produit (a + b)(c + d)', requires: ['lit-developper', 'lit-reduire-signes', 'rel-produit'],
     uses: ['rel-carres'],
     sources: [['N2', 2, 'Double distributivité $(x + a)(x + b)$'], ['N2', 3, 'Double distributivité']],
-    method: ['4N5', 'Pour aller plus loin — Méthode : Développer et réduire'] },
+    method: ['4N5', 'Développer et réduire avec la double distributivité'] },
   { id: 'lit-carres', domain: 'litteral', level: '3eme', label: 'Factoriser une différence de deux carrés', requires: ['rel-racine'],
     uses: ['lit-double', 'lit-factoriser'],
     sources: [['N2bis', 2, 'Identité remarquable : différence de deux carrés $x^2 - b^2$', 'Différence de deux carrés avec coefficient $(ax)^2 - b^2$', 'Factoriser une différence de deux carrés']],

@@ -115,10 +115,10 @@
       });
     },
     methode_4P1(tier) {
-      if (tier > 3) return null;
+      if (tier < 2 || tier > 3) return null;
       const t = pick([10, 20, 25, 30, 40, 5, 15]), prix = pick([40, 60, 80, 120, 200, 160]), baisse = Math.random() < 0.5, pct = baisse ? 100 - t : 100 + t, d = prix * t / 100, fin = baisse ? prix - d : prix + d;
       return comparer({
-        sujet: `Un article à $${prix}$ € ${baisse ? 'baisse' : 'augmente'} de $${t}\\,\\%$.`,
+        sujet: `**Pour aller plus loin** (notion étudiée en 3e).\nUn article à $${prix}$ € ${baisse ? 'baisse' : 'augmente'} de $${t}\\,\\%$.`,
         lea: `Elle calcule $${t}\\,\\%$ de $${prix}$, soit $${dec(d)}$, puis $${prix} ${baisse ? '-' : '+'} ${dec(d)} = ${dec(fin)}$. Le nouveau prix est $${dec(fin)}$ €.`,
         tom: `Il multiplie $${prix}$ par $\\square$ et trouve directement $${dec(fin)}$ €.`,
         answer: G.formatDecimal(pct / 100, { text: true }), format: 'Donner un nombre décimal.',
