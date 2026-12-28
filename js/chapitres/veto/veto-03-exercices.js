@@ -605,7 +605,7 @@ const head = `${A} ${B < 0 ? '-' : '+'} ${small}`;
 const g = this.randChoice(['n', 'n^2', 'n^3', '\\sqrt{n}']);
 const title = "Limite par opérations sur les limites";
 const skill = 'Appliquer les règles de somme, de produit et de quotient';
-const h1 = 'Cherche séparément la limite de chaque terme ou de chaque facteur, puis applique la règle d\'opération qui convient (tableaux du cours, point 1).';
+const h1 = 'Cherche séparément la limite de chaque terme ou de chaque facteur, puis applique la règle d\'opération qui convient (tableaux du cours sur les opérations).';
 if (kind === 1) {
 const s = this.randChoice([1, -1]);
 const expr = `${this.coefStr(s * C, g)} ${this.formatSign(A)} ${B < 0 ? '-' : '+'} ${small}`;
@@ -659,7 +659,7 @@ h1,
 }
 if (f === 1) {
 const a = this.randNonZero(-6, 6);
-const c = this.randInt(1, 6);
+const c = ((Math.abs(a) + this.randInt(0, 4)) % 6) + 1;
 const b = this.randInt(-7, 7);
 const d = this.randInt(1, 7);
 const lim = this.frac(a, c);
@@ -774,8 +774,8 @@ if (f === 2) {
 const a = this.randInt(3, 7);
 const b = this.randInt(2, a - 1);
 const p = this.randInt(1, 5);
-const q = this.randInt(1, 5);
-const c = this.randInt(1, 9);
+const q = ((p + this.randInt(0, 3)) % 5) + 1;
+const c = q + this.randInt(1, 4);
 const t = (k, base) => (k === 1 ? `${base}^{n}` : `${k} \\times ${base}^{n}`);
 const lim = this.frac(p, q);
 return this.makeMcq(T, 3, 'Quotient de suites géométriques',
@@ -820,7 +820,7 @@ return this.makeMcq(T, 4, 'Suite arithmético-géométrique',
 );
 }
 const a = this.randInt(1, 5);
-const L = this.randInt(a + 1, a + 5);
+const L = this.randInt(a + 2, a + 6);
 const b = L * L - a * L;
 const other = a - L;
 return this.makeMcq(T, 4, 'Limite d\'une suite récurrente $u_{n+1} = f(u_n)$',
@@ -834,7 +834,7 @@ return this.makeMcq(T, 4, 'Limite d\'une suite récurrente $u_{n+1} = f(u_n)$',
 );
 },
 _xTA2cmp(tier) {
-const a = this.randInt(2, 9); const b = this.randInt(-9, 9); const A = this.randChoice([100, 150, 200, 250, 300, 500, 1000]);
+const a = this.randInt(2, 7); const b = this.randInt(a, 9) * this.randChoice([-1, 1]); const A = this.randChoice([100, 150, 200, 250, 300, 500, 1000]);
 const N = Math.max(0, Math.ceil((A - b) / a));
 const m = this.poly([[a, 'n'], [b, '']]);
 return this.makeExact('TA2', tier, 'Théorème de comparaison : rang d\'un seuil',

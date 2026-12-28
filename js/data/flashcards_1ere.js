@@ -36,7 +36,7 @@ Object.assign(window.MATHS_EXTRA_FLASHCARDS, {
     },
     {
       q: "Trouver deux nombres dont la somme vaut $7$ et le produit $12$.",
-      a: "Ce sont les racines de $x^2 - 7x + 12$ : $\\Delta = 49 - 48 = 1$, d'où $3$ et $4$."
+      a: "(Pour aller plus loin) Ce sont les racines de $x^2 - 7x + 12$ : $\\Delta = 49 - 48 = 1$, d'où $3$ et $4$."
     },
     {
       q: "Quelle est la contraposée de « si le trinôme a une racine réelle, alors $\\Delta \\ge 0$ » ?",
@@ -50,7 +50,7 @@ Object.assign(window.MATHS_EXTRA_FLASHCARDS, {
     },
     {
       q: "Pour $f(x) = 3x^2$, calculer $f'(1)$ à l'aide de la définition.",
-      a: "$\\frac{3(1 + h)^2 - 3}{h} = \\frac{6h + 3h^2}{h} = 6 + 3h$, qui tend vers $6$ quand $h$ tend vers $0$ : $f'(1) = 6$."
+      a: "(Pour aller plus loin) $\\frac{3(1 + h)^2 - 3}{h} = \\frac{6h + 3h^2}{h} = 6 + 3h$, qui tend vers $6$ quand $h$ tend vers $0$ : $f'(1) = 6$."
     },
     {
       q: "Vrai ou faux : si $f'(a) = 0$, alors la courbe de $f$ coupe l'axe des abscisses au point d'abscisse $a$.",

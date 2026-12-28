@@ -873,4 +873,4 @@ propositions: l.map(([t, v, p]) => ({ t, v, p: `${p[0] === '$' ? p : p[0].toUppe
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["4N1"] = "6ec25b";
+(window.MathsChapitres = window.MathsChapitres || {})["4N1"] = "49b511";

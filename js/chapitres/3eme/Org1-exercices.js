@@ -873,4 +873,4 @@ fautes: ['C\'est la valeur de $a$. Il reste à calculer la hauteur demandée, av
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["Org1"] = "44c351";
+(window.MathsChapitres = window.MathsChapitres || {})["Org1"] = "bcb9d3";

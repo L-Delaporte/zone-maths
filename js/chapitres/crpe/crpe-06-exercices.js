@@ -1562,8 +1562,8 @@ for (let y = 0; y <= yMax + 1e-9; y += gy) s += this._h5_ln(L, Y(y), L + Wp, Y(y
 s += this._h5_ln(L, T + Hp, L + Wp + 8, T + Hp, { w: 1.6 }) + this._h5_ln(L, T + Hp, L, T - 6, { w: 1.6 });
 if (nuage) s += pts.map(p => `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="3.5" fill="#2563eb"/>`).join('');
 else s += `<polyline points="${pts.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ')}" fill="none" stroke="#2563eb" stroke-width="2.2"/>`;
-s += this._h5_tx(L + Wp + 4, T + Hp + 28, xLab, { anchor: 'end', size: 10 }) + this._h5_tx(4, 10, yLab, { anchor: 'start', size: 10 });
-return this._h5_svg(L + Wp + 14, T + Hp + 34, s, 360);
+s += this._h5_tx(L + Wp + 4, T + Hp + 30, xLab, { anchor: 'end', size: 12 }) + this._h5_tx(4, 10, yLab, { anchor: 'start', size: 12 });
+return this._h5_svg(L + Wp + 14, T + Hp + 36, s, 360).replace('<svg ', `<svg role="img" aria-label="Graphique, ${xLab} en abscisse, ${yLab} en ordonnée. ${nuage ? 'Points' : 'Ligne qui joint les points'} ${pts.map((p) => `(${this._h5_a(Math.round(p[0] * 10) / 10)} ; ${this._h5_a(Math.round(p[1] * 10) / 10)})`).join(', ')}." `);
 },
 _h5_old5P2(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
@@ -1630,7 +1630,7 @@ solution: `$$\\text{Consommation} = ${conso} \\times \\frac{${dist}}{100} = ${co
 } else if (t === 2) {
 const vtype = this.randChoice(['perim_rect', 'area_rect', 'perim_square', 'tank_flow']);
 if (vtype === 'perim_rect') {
-const larg = this.randInt(3, 9);
+const larg = this.randInt(3, 15);
 const correct = `$2x + ${larg * 2}$`;
 const opts = this.shuffle([
 correct,
@@ -1647,11 +1647,11 @@ type: "mcq",
 options: opts,
 answer: correct,
 correctIndex: opts.indexOf(correct),
-hint1: "$P = 2 \\times (x + \\text{largeur}) = 2x + 2 \\times \\text{largeur}$.",
+hint1: "Le périmètre est le tour du rectangle : additionne les quatre côtés, deux longueurs et deux largeurs.",
 solution: `$$P = 2 \\times (x + ${larg}) = 2x + ${larg * 2}$$`
 };
 } else if (vtype === 'area_rect') {
-const larg = this.randInt(3, 9);
+const larg = this.randInt(3, 15);
 const correct = `$${larg}x$`;
 const opts = this.shuffle([
 correct,
@@ -1675,22 +1675,22 @@ solution: `$$\\mathcal{A} = x \\times ${larg} = ${larg}x$$`
 const isTri = Math.random() > 0.5;
 const shape = isTri ? "triangle équilatéral" : "carré";
 const nSides = isTri ? 3 : 4;
-const correct = `$${nSides}x$`;
-const opts = this.shuffle([correct, `$x + ${nSides}$`, `$${nSides * 2}x$`, `$x^${nSides}$`]);
+const k = this.randInt(1, 6), cote = k > 1 ? `${k}x` : 'x', correct = `$${nSides * k}x$`;
+const opts = this.shuffle([correct, `$${cote} + ${nSides}$`, `$${2 * nSides * k}x$`, `$${k > 1 ? Math.pow(k, nSides) : ''}x^${nSides}$`]);
 return {
 chapterId: '5P2',
 tier: 2,
 title: `Périmètre d'un ${shape} (5ème)`,
-statement: `On considère un ${shape} dont chaque côté mesure une longueur variable notée $x$.\n**Quelle est l'expression littérale de son périmètre en fonction de $x$ ?**`,
+statement: `On considère un ${shape} dont chaque côté mesure $${cote}$, où $x$ est une longueur variable.\n**Quelle est l'expression littérale de son périmètre en fonction de $x$ ?**`,
 type: "mcq",
 options: opts,
 answer: correct,
 correctIndex: opts.indexOf(correct),
-hint1: `Le ${shape} possède ${nSides} côtés de même longueur $x$.`,
-solution: `$$P = ${nSides} \\times x = ${nSides}x$$`
+hint1: `Le ${shape} possède ${nSides} côtés de même longueur, $${cote}$.`,
+solution: `Les ${nSides} côtés mesurent $${cote}$ :\n$$P = ${nSides} \\times ${cote} = ${nSides * k}x$$`
 };
 } else {
-const debit = this.randInt(3, 8);
+const debit = this.randInt(3, 15);
 const correct = `$${debit}t$`;
 const opts = this.shuffle([correct, `$t + ${debit}$`, `$${debit * 2}t$`, `$\\frac{${debit}}{t}$`]);
 return {
@@ -1703,7 +1703,7 @@ options: opts,
 answer: correct,
 correctIndex: opts.indexOf(correct),
 hint1: "Volume = Débit × Temps.",
-solution: `$$V(t) = ${debit} \\times t = ${debit}t\\text{ litres}$$`
+solution: `À chaque minute, il coule $${debit}$ litres :\n$$V = ${debit} \\times t = ${debit}t$$`
 };
 }
 } else if (t === 3) {
@@ -1720,7 +1720,7 @@ title: "Calcul d'un coût avec forfait fixe (5ème)",
 statement: `Une location de matériel coûte un forfait fixe de $${fixe}$ € plus $${taux}$ € par jour d'utilisation.\n**Quel est le coût total en euros pour $${j}\\text{ jours}$ ?**`,
 type: "exact",
 answer: String(total),
-hint1: `Calcule $${fixe} + ${taux} \\times ${j}$.`,
+hint1: "Quel prix paie-t-on une seule fois ? Quel prix paie-t-on pour chaque jour ?",
 solution: `$$\\text{Coût} = ${fixe} + ${taux} \\times ${j} = ${fixe} + ${taux * j} = ${total}\\text{ euros}$$`
 };
 } else if (vtype === 'taxi_fare') {
@@ -1735,7 +1735,7 @@ title: "Course de taxi (5ème)",
 statement: `Un taxi facture une prise en charge forfaitaire de $${priseEnCharge}$ € puis $${prixKm}$ € par kilomètre parcouru.\n**Quel est le montant total de la course pour un trajet de $${km}\\text{ km}$ ?**`,
 type: "exact",
 answer: String(total),
-hint1: `Ajoute la prise en charge au coût kilométrique : $${priseEnCharge} + ${prixKm} \\times ${km}$.`,
+hint1: "Quel prix paie-t-on une seule fois ? Quel prix paie-t-on pour chaque kilomètre ?",
 solution: `$$\\text{Total} = ${priseEnCharge} + (${prixKm} \\times ${km}) = ${priseEnCharge} + ${prixKm * km} = ${total}\\text{ euros}$$`
 };
 } else {
@@ -1750,14 +1750,14 @@ title: "Abonnement et tarif réduit (5ème)",
 statement: `Une carte d'abonnement au cinéma coûte $${abonnement}$ € par an. Avec cette carte, la place ne coûte que $${prixSeance}$ € par séance.\n**Combien dépense un abonné qui assiste à $${nbSeances}\\text{ séances}$ dans l'année ?**`,
 type: "exact",
 answer: String(total),
-hint1: `Calcule le prix de l'abonnement plus les ${nbSeances} places : $${abonnement} + ${prixSeance} \\times ${nbSeances}$.`,
+hint1: "Quel prix paie-t-on une seule fois ? Quel prix paie-t-on pour chaque séance ?",
 solution: `$$\\text{Total} = ${abonnement} + (${prixSeance} \\times ${nbSeances}) = ${abonnement} + ${prixSeance * nbSeances} = ${total}\\text{ euros}$$`
 };
 }
 } else {
 const vtype = this.randChoice(['min_30', 'min_15', 'min_45', 'h_1_5']);
 if (vtype === 'min_30') {
-const dist = this.randChoice([30, 45, 55, 65, 75]);
+const dist = this.randInt(35, 95);
 const v = dist * 2;
 return {
 chapterId: '5P2',
@@ -1770,7 +1770,7 @@ hint1: "30 minutes correspondent à 0,5 heure (la moitié d'une heure). En 1 heu
 solution: `$$v = \\frac{${dist}}{0{,}5} = ${dist} \\times 2 = ${v}\\text{ km/h}$$`
 };
 } else if (vtype === 'min_15') {
-const dist = this.randChoice([15, 20, 25, 30]);
+const dist = this.randInt(12, 32);
 const v = dist * 4;
 return {
 chapterId: '5P2',
@@ -1783,21 +1783,21 @@ hint1: "15 minutes correspondent à un quart d'heure (0,25 h). En 1 heure (4 qua
 solution: `$$v = ${dist} \\times 4 = ${v}\\text{ km/h}\\quad\\left(\\text{ou } \\frac{${dist}}{0{,}25} = ${v}\\right)$$`
 };
 } else if (vtype === 'min_45') {
-const k = this.randChoice([10, 15, 20]);
+const k = this.randInt(9, 24);
 const dist = 3 * k;
 const v = 4 * k;
 return {
 chapterId: '5P2',
 tier: 4,
 title: "Défi : Vitesse en 45 minutes (5ème)",
-statement: `Un cycliste parcourt $${dist}\\text{ km}$ en 45 minutes.\n**Quelle est sa vitesse moyenne en km/h ?**`,
+statement: `Un car parcourt $${dist}\\text{ km}$ en 45 minutes.\n**Quelle est sa vitesse moyenne en km/h ?**`,
 type: "exact",
 answer: String(v),
 hint1: "45 minutes = 3/4 d'heure = 0,75 heure. $v = d / t$.",
 solution: `$$v = \\frac{${dist}}{0{,}75} = \\frac{${dist} \\times 4}{3} = ${v}\\text{ km/h}$$`
 };
 } else {
-const v = this.randChoice([60, 80, 90, 100]);
+const v = 2 * this.randInt(32, 55);
 const dist = v * 1.5;
 return {
 chapterId: '5P2',
@@ -1806,7 +1806,7 @@ title: "Défi : Distance en 1 heure 30 minutes (5ème)",
 statement: `Une voiture roule à $${v}\\text{ km/h}$ pendant 1 heure et 30 minutes.\n**Quelle distance a-t-elle parcourue en km ?**`,
 type: "exact",
 answer: String(dist),
-hint1: `1 heure et 30 minutes = 1,5 heure. Calcule $d = v \\times t = ${v} \\times 1{,}5$.`,
+hint1: `Quelle fraction d'une heure représentent 30 minutes ? Écris d'abord toute la durée en heures.`,
 solution: `$$d = ${v} \\times 1{,}5 = ${dist}\\text{ km}$$`
 };
 }
@@ -1834,7 +1834,8 @@ h1: [
 [/Distance en/, "Convertis la durée en heures décimales, puis multiplie par la vitesse."]
 ],
 h2: [
-[/[Vv]itesse|distance|durée|Distance|Consommation/, VIT]
+[/Consommation/, "**Proportionnalité** : quand la distance est multipliée par un nombre, la consommation est multipliée par ce même nombre."],
+[/[Vv]itesse|distance|durée|Distance/, VIT]
 ],
 h2def: [FCT, FCT, FCT, VIT],
 f: {
@@ -1863,7 +1864,7 @@ _v: { k: '5P2.f', a, b, x }
 });
 }
 if (fam === 'lire_tableau') {
-const h = [8, 10, 12, 14, 16, 18], T = h.map(() => R(4, 22)), k = R(0, 5), inv = Math.random() < 0.4 && new Set(T).size === 6;
+const h = [8, 10, 12, 14, 16, 18], T0 = R(3, 13), T = [0, R(1, 3), R(4, 6), R(7, 9), R(5, 8), R(1, 5)].map(v => v + T0), k = R(0, 5), inv = Math.random() < 0.4 && new Set(T).size === 6;
 const tab = `| Heure (h) | ${h.map(v => `$${v}$`).join(' | ')} |\n|:-:|${h.map(() => ':-:').join('|')}|\n| Température (°C) | ${T.map(v => `$${v}$`).join(' | ')} |`;
 return this._h5_q({
 title: inv ? "Lire l'heure pour une température donnée" : 'Lire la température pour une heure donnée',
@@ -1875,7 +1876,7 @@ solution: inv ? `Dans la ligne des températures, $${T[k]}$ °C est sous $${h[k]
 _v: { k: '5P2.tab', h, T, kk: k, inv }
 });
 }
-const mkCurve = () => { const pts = []; let y = R(2, 6) * 2; for (let x = 0; x <= 12; x++) { pts.push([x, y]); y = Math.max(0, Math.min(24, y + this.randChoice([-2, 0, 2, 2, 4]) * (x < 7 ? 1 : -1))); } return pts; };
+const mkCurve = () => { const pts = [], haut = fam === 'courbe_max' ? R(3, 10) : 7; let y = R(2, 6) * 2; for (let x = 0; x <= 12; x++) { pts.push([x, y]); y = Math.max(0, Math.min(24, y + this.randChoice([-2, 0, 2, 2, 4]) * (x < haut ? 1 : -1))); } return pts; };
 if (fam === 'lire_courbe' || fam === 'lire_courbe_antecedent' || fam === 'courbe_max') {
 let pts = mkCurve();
 if (fam === 'courbe_max') {
@@ -1887,7 +1888,7 @@ if (fam === 'lire_courbe') {
 const x = R(1, 11);
 return this._h5_q({
 title: 'Lire la température pour une durée donnée',
-statement: `La courbe représente la température d'un four en fonction de la durée de chauffe.\n**Quelle est la température au bout de $${x}$ h ?**\n${fig}`,
+statement: `On relève la température dans une serre pendant une demi-journée. La courbe la donne en fonction de la durée écoulée.\n**Quelle est la température au bout de $${x}$ h ?**\n${fig}`,
 answer: String(pts[x][1]),
 hint1: 'Pars de la durée sur l\'axe horizontal, monte verticalement jusqu\'à la courbe, puis va horizontalement jusqu\'à l\'axe vertical.',
 hint2: GR + ` Ici, cherche le point de la courbe d'abscisse $${x}$ et lis son ordonnée (une graduation verticale vaut $2$ °C).`,
@@ -1901,7 +1902,7 @@ if (!cand.length) return this._h5_gen5P2(t, 'tableau_formule');
 const p = this.randChoice(cand);
 return this._h5_q({
 title: 'Lire la durée pour une température donnée',
-statement: `La courbe représente la température d'un four en fonction de la durée de chauffe.\n**Au bout de combien d'heures la température vaut-elle $${p[1]}$ °C ?** (une seule réponse possible)\n${fig}`,
+statement: `On relève la température dans une serre pendant une demi-journée. La courbe la donne en fonction de la durée écoulée.\n**Au bout de combien d'heures la température vaut-elle $${p[1]}$ °C ?** (une seule réponse possible)\n${fig}`,
 answer: String(p[0]),
 hint1: 'Pars cette fois de la température sur l\'axe vertical, va horizontalement jusqu\'à la courbe, puis descends jusqu\'à l\'axe horizontal.',
 hint2: GR + ` Ici, cherche le point de la courbe d'ordonnée $${p[1]}$ et lis son abscisse.`,
@@ -1912,7 +1913,7 @@ _v: { k: '5P2.ant', pts, y: p[1] }
 const M = Math.max(...pts.map(q => q[1])), xm = pts.find(q => q[1] === M)[0];
 return this._h5_q({
 title: 'Maximum sur un graphique',
-statement: `La courbe représente la température d'un four en fonction de la durée de chauffe.\n**Au bout de combien d'heures la température est-elle la plus élevée ?**\n${fig}`,
+statement: `On relève la température dans une serre pendant une demi-journée. La courbe la donne en fonction de la durée écoulée.\n**Au bout de combien d'heures la température est-elle la plus élevée ?**\n${fig}`,
 answer: String(xm),
 hint1: 'Repère le point le plus haut de la courbe, puis lis son abscisse (et non son ordonnée).',
 hint2: GR + " Le maximum correspond au point le plus haut de la courbe : ici, c'est son abscisse qui répond à la question (une graduation horizontale vaut $1$ h).",
@@ -1923,7 +1924,7 @@ _v: { k: '5P2.max', pts }
 if (fam === 'nuage_prevision') {
 const k = R(2, 8), N2 = R(12, 25), ctx = this.randChoice([
 { d: 'la distance parcourue par un robot en fonction de la durée', x: 'Durée (s)', y: 'Distance (m)', q: (n) => `quelle distance (en m) peut-on prévoir au bout de $${n}$ s`, u: 'm', px: 's' },
-{ d: "l'allongement d'un ressort en fonction de la masse accrochée", x: 'Masse accrochée (kg)', y: 'Allongement (cm)', q: (n) => `quel allongement (en cm) peut-on prévoir pour une masse de $${n}$ kg`, u: 'cm', px: 'kg' }
+{ d: "l'allongement d'un ressort en fonction de la masse accrochée", x: 'Masse accrochée (kg)', y: 'Allongement (mm)', q: (n) => `quel allongement (en mm) peut-on prévoir pour une masse de $${n}$ kg`, u: 'mm', px: 'kg' }
 ]);
 let xs;
 do { xs = this.shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 5).sort((p, q) => p - q); } while (!xs.slice(1, 4).some(x => x >= 3 && x <= 8));
@@ -1954,7 +1955,7 @@ _v: { k: '5P2.ctx', p, f, n }
 });
 }
 if (fam === 'point_tableau') {
-const a = R(2, 5), xs = [0, 1, 2, 3, 4], ys = xs.map(x => a * x), k = R(1, 4);
+const a = R(3, 8), xs = [0, 1, 2, 3, 4], ys = xs.map(x => a * x), k = R(1, 4);
 const tab = `| Côté $c$ (cm) | ${xs.map(v => `$${v}$`).join(' | ')} |\n|:-:|${xs.map(() => ':-:').join('|')}|\n| Périmètre (cm) | ${ys.map(v => `$${v}$`).join(' | ')} |`;
 return this._h5_q({
 title: 'Point à placer pour tracer une courbe',
@@ -1974,7 +1975,7 @@ title: 'Comparer deux tarifs',
 statement: `Une piscine propose deux tarifs :\n- **tarif A** : $${pA}$ € l'entrée ;\n- **tarif B** : abonnement de $${fB}$ € puis $${pB}$ € l'entrée.\nLéa compte aller $${n}$ fois à la piscine. **Quelle somme (en €) économise-t-elle en choisissant le tarif le plus avantageux ?** (0 si les deux tarifs sont égaux)`,
 answer: String(Math.abs(A - B)),
 hint1: 'Calcule le prix payé avec chacun des deux tarifs pour ce nombre d\'entrées, puis compare.',
-hint2: "Exprimer chaque prix **en fonction du nombre d'entrées** $n$ : tarif A $= p_A \\times n$, tarif B $=$ abonnement $+ p_B \\times n$.",
+hint2: "Tarif A : le prix d'une entrée multiplié par le nombre d'entrées. Tarif B : même calcul, puis on ajoute l'abonnement, payé une seule fois.",
 solution: `**Étape 1** : tarif A : $${pA} \\times ${n} = ${A}$ €.\n**Étape 2** : tarif B : $${fB} + ${pB} \\times ${n} = ${B}$ €.\n**Conclusion** : ${A === B ? 'les deux tarifs sont égaux : aucune économie' : `le tarif ${A < B ? 'A' : 'B'} est le plus avantageux ; elle économise $${Math.abs(A - B)}$ €`}.`,
 _v: { k: '5P2.cmp', pA, fB, pB, n }
 });
@@ -1986,7 +1987,7 @@ title: 'Défi : à partir de combien ?',
 statement: `Un cinéma propose : **tarif A** : $${pA}$ € la séance ; **tarif B** : carte annuelle de $${fB}$ € puis $${pB}$ € la séance.\n**À partir de combien de séances le tarif B devient-il strictement moins cher que le tarif A ?**`,
 answer: String(n),
 hint1: 'Construis un tableau de valeurs des deux prix en fonction du nombre de séances, ou compare l\'écart gagné à chaque séance avec le prix de la carte.',
-hint2: "Chaque prix s'exprime **en fonction du nombre de séances** $n$ : $A = p_A \\times n$ et $B =$ carte $+ p_B \\times n$ ; on cherche le plus petit $n$ tel que $B < A$.",
+hint2: "À chaque séance, le tarif B fait économiser la différence entre les deux prix. Combien de séances faut-il pour que ces économies dépassent le prix de la carte ?",
 solution: `**Étape 1** : à chaque séance, le tarif B fait économiser $${pA} - ${pB} = ${pA - pB}$ € par rapport au tarif A.\n**Étape 2** : il faut que ces économies dépassent strictement le prix de la carte ($${fB}$ €) : $${pA - pB} \\times ${n - 1} = ${(pA - pB) * (n - 1)}$ ne suffit pas, $${pA - pB} \\times ${n} = ${(pA - pB) * n}$ convient.\n**Vérification** : pour $${n}$ séances, A $= ${pA * n}$ € et B $= ${fB + pB * n}$ €.\n**Conclusion** : à partir de $${n}$ séances.`,
 _v: { k: '5P2.seuil', pA, pB, fB }
 });
@@ -2418,4 +2419,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-06"] = "16fc4d";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-06"] = "bd2428";

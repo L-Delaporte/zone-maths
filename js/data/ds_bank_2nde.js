@@ -544,7 +544,7 @@ $R = (x^2 + 6x + 9) - (x^2 - 6x + 9) = 12x$.
 2. Factoriser $\\mathcal{A}(x)$ à l'aide d'une identité remarquable.
 3. Vérifier les deux résultats précédents pour $x = 3$.
 4. Un rectangle a pour dimensions $x + 1$ et $3x + 1$. Montrer qu'il a la même aire que la surface restante, quel que soit $x > 0$.
-5. Déterminer $x$ pour que l'aire restante soit égale à $3$ fois l'aire du petit carré découpé.`,
+5. Existe-t-il une valeur de $x > 0$ pour laquelle l'aire restante est égale à $3$ fois l'aire du petit carré découpé ? Justifier.`,
       solution: `**1.** $\\mathcal{A}(x) = (2x + 1)^2 - x^2 = 4x^2 + 4x + 1 - x^2 = 3x^2 + 4x + 1$.
 
 **2.** $\\mathcal{A}(x) = (2x + 1)^2 - x^2 = \\big[(2x + 1) - x\\big]\\big[(2x + 1) + x\\big] = (x + 1)(3x + 1)$.
@@ -596,7 +596,7 @@ Tous les termes intermédiaires s'éliminent deux à deux : $S = 1 - \\frac{1}{1
 **3. a)** $\\frac{1}{n} - \\frac{1}{n + 2} = \\frac{(n + 2) - n}{n(n + 2)} = \\frac{2}{n(n + 2)}$. Donc $\\frac{1}{n(n + 2)} = \\frac{1}{2}\\left(\\frac{1}{n} - \\frac{1}{n + 2}\\right)$ : $k = \\frac{1}{2}$.
 
 **b)** En appliquant 3. a) avec $n = 1, 3, 5, 7$ :
-$$T = \\frac{1}{2}\\left[\\left(1 - \\frac{1}{3}\\right) + \\left(\\frac{1}{3} - \\frac{1}{5}\\right) + \\left(\\frac{1}{5} - \\frac{1}{7}\\right) + \\left(\\frac{1}{7} - \\frac{1}{9}\\right)\\right] = \\frac{1}{2}\\left(1 - \\frac{1}{9}\\right) = \\frac{1}{2} \\times \\frac{8}{9} = \\frac{4}{9}.$$`
+$$\\begin{aligned} T &= \\frac{1}{2}\\Big[\\Big(1 - \\frac{1}{3}\\Big) + \\Big(\\frac{1}{3} - \\frac{1}{5}\\Big) \\\\ &\\quad + \\Big(\\frac{1}{5} - \\frac{1}{7}\\Big) + \\Big(\\frac{1}{7} - \\frac{1}{9}\\Big)\\Big] \\\\ &= \\frac{1}{2}\\Big(1 - \\frac{1}{9}\\Big) = \\frac{1}{2} \\times \\frac{8}{9} = \\frac{4}{9} \\end{aligned}$$`
     },
     {
       id: "2N2-ds-09",
@@ -961,7 +961,7 @@ L'amplitude est d'environ $0{,}0002$ : cet encadrement est environ dix fois plus
    a) Montrer que $\\dfrac{1}{1 + a} - (1 - a) = \\dfrac{a^2}{1 + a}$.
    b) En déduire que $1 - a \\leqslant \\dfrac{1}{1 + a} \\leqslant 1 - a + a^2$.
 4. **Application.** En déduire un encadrement de $\\dfrac{1}{1{,}002}$ d'amplitude inférieure à $10^{-5}$.`,
-      solution: `**1.** $a^2 - a = a(a - 1)$. Tableau de signes : ce produit est positif si $a \\leqslant 0$ ou $a \\geqslant 1$, négatif si $0 \\leqslant a \\leqslant 1$. Donc :
+      solution: `**1.** $a^2 - a = a(a - 1)$. D'après le signe de chaque facteur, ce produit est positif si $a \\leqslant 0$ ou $a \\geqslant 1$, négatif si $0 \\leqslant a \\leqslant 1$. Donc :
 - si $a < 0$ ou $a > 1$ : $a^2 > a$ ;
 - si $0 < a < 1$ : $a^2 < a$ ;
 - si $a = 0$ ou $a = 1$ : $a^2 = a$.
@@ -1113,7 +1113,9 @@ car $|a - b| > 0$ et $0 < b < b + c$ (diviser par un nombre plus grand donne un 
       title: "Ranger un nombre, son carré, sa racine et son inverse",
       difficulty: 1,
       points: 4,
-      statement: `1. On prend $a = 0{,}64$. Calculer $a^2$, $\\sqrt{a}$ et $\\dfrac{1}{a}$, puis ranger les quatre nombres $a$, $a^2$, $\\sqrt{a}$ et $\\dfrac{1}{a}$ dans l'ordre croissant.
+      statement: `**Pour aller plus loin** : rangement d'un nombre et de ses puissances.
+
+1. On prend $a = 0{,}64$. Calculer $a^2$, $\\sqrt{a}$ et $\\dfrac{1}{a}$, puis ranger les quatre nombres $a$, $a^2$, $\\sqrt{a}$ et $\\dfrac{1}{a}$ dans l'ordre croissant.
 2. On considère maintenant un réel $a$ quelconque tel que $0 < a < 1$.
  a) En multipliant les deux membres de l'inégalité $a < 1$ par $a$, montrer que $a^2 < a$.
  b) Justifier que $0 < \\sqrt{a} < 1$, puis, en multipliant par $\\sqrt{a}$, que $a < \\sqrt{a}$.
@@ -1143,7 +1145,7 @@ $$a^2 < a < \\sqrt{a} < \\frac{1}{a}.$$
 2. a) Développer $\\left(\\sqrt{3} + \\sqrt{5}\\right)^2$ et $\\left(\\sqrt{2} + \\sqrt{6}\\right)^2$.
  b) En déduire le plus grand des deux nombres $\\sqrt{3} + \\sqrt{5}$ et $\\sqrt{2} + \\sqrt{6}$.
 3. Comparer $5$ et $\\sqrt{3} + \\sqrt{8}$. (On pourra comparer $4\\sqrt{6}$ et $14$ en élevant à nouveau au carré.)
-4. Un élève affirme : « pour tous réels positifs $a$ et $b$, $\\sqrt{a + b} = \\sqrt{a} + \\sqrt{b}$ ». Montrer qu'il a tort, puis comparer $\\sqrt{a + b}$ et $\\sqrt{a} + \\sqrt{b}$ pour $a > 0$ et $b > 0$.`,
+4. **Pour aller plus loin** : un élève affirme : « pour tous réels positifs $a$ et $b$, $\\sqrt{a + b} = \\sqrt{a} + \\sqrt{b}$ ». Montrer qu'il a tort, puis comparer $\\sqrt{a + b}$ et $\\sqrt{a} + \\sqrt{b}$ pour $a > 0$ et $b > 0$.`,
       solution: `**1.** Ces nombres sont positifs ; $\\left(3\\sqrt{2}\\right)^2 = 9 \\times 2 = 18$ et $\\left(2\\sqrt{3}\\right)^2 = 4 \\times 3 = 12$. Comme $18 > 12$, $3\\sqrt{2} > 2\\sqrt{3}$.
 
 **2. a)** $\\left(\\sqrt{3} + \\sqrt{5}\\right)^2 = 3 + 2\\sqrt{15} + 5 = 8 + 2\\sqrt{15}$ et $\\left(\\sqrt{2} + \\sqrt{6}\\right)^2 = 2 + 2\\sqrt{12} + 6 = 8 + 2\\sqrt{12}$.
@@ -1154,7 +1156,7 @@ $$a^2 < a < \\sqrt{a} < \\frac{1}{a}.$$
 
 On compare $25$ et $11 + 4\\sqrt{6}$, c'est-à-dire $14$ et $4\\sqrt{6}$. Or $14^2 = 196$ et $\\left(4\\sqrt{6}\\right)^2 = 96$ : $4\\sqrt{6} < 14$. Donc $11 + 4\\sqrt{6} < 25$, et, ces nombres étant positifs, $\\sqrt{3} + \\sqrt{8} < 5$.
 
-**4.** Contre-exemple : $a = 9$, $b = 16$ : $\\sqrt{25} = 5$ mais $\\sqrt{9} + \\sqrt{16} = 7$.
+**4.** (Pour aller plus loin.) Contre-exemple : $a = 9$, $b = 16$ : $\\sqrt{25} = 5$ mais $\\sqrt{9} + \\sqrt{16} = 7$.
 
 Pour $a > 0$ et $b > 0$ : $\\left(\\sqrt{a} + \\sqrt{b}\\right)^2 = a + b + 2\\sqrt{ab} > a + b = \\left(\\sqrt{a + b}\\right)^2$, car $2\\sqrt{ab} > 0$. Les deux nombres étant positifs, $\\sqrt{a + b} < \\sqrt{a} + \\sqrt{b}$.`
     },
@@ -1490,33 +1492,33 @@ Ce quotient est strictement positif pour tout $v > 0$, donc $V(v) < 40$ : **quel
     },
     {
       id: "2N4-ds-11",
-      title: "Renforcer la concentration d'une solution salée",
+      title: "Renforcer la teneur en jus d'une boisson",
       difficulty: 3,
       points: 6,
-      statement: `Un récipient contient $2$ L d'eau salée dont la concentration en sel est de $10\\,\\%$ (en volume) : il contient donc $0{,}2$ L de sel. On y ajoute $x$ litres ($x \\geqslant 0$) d'une solution concentrée à $40\\,\\%$.
+      statement: `Un récipient contient $2$ L d'une boisson à $10\\,\\%$ de jus de fruits (en volume) : il contient donc $0{,}2$ L de jus. On y ajoute $x$ litres ($x \\geqslant 0$) d'une boisson concentrée, à $40\\,\\%$ de jus.
 
-1. Montrer que la concentration du mélange obtenu est $c(x) = \\dfrac{0{,}2 + 0{,}4x}{2 + x}$.
+1. Montrer que la concentration en jus du mélange obtenu est $c(x) = \\dfrac{0{,}2 + 0{,}4x}{2 + x}$.
 2. Calculer $c(1)$ et $c(4)$.
-3. Déterminer la quantité de solution concentrée à ajouter pour obtenir exactement une concentration de $30\\,\\%$.
+3. Déterminer la quantité de boisson concentrée à ajouter pour obtenir exactement une concentration de $30\\,\\%$.
 4. Résoudre l'inéquation $c(x) \\geqslant 0{,}25$ sur $[0 ; +\\infty[$ et interpréter.
 5. Montrer que, pour tout $x \\geqslant 0$, $c(x) - 0{,}4 = \\dfrac{-0{,}6}{2 + x}$. Peut-on atteindre une concentration de $40\\,\\%$ ?`,
-      solution: `**1.** Le mélange a un volume de $2 + x$ litres. Il contient $0{,}2$ L de sel provenant de la première solution et $0{,}4x$ L provenant de la seconde. Sa concentration est donc $c(x) = \\frac{0{,}2 + 0{,}4x}{2 + x}$.
+      solution: `**1.** Le mélange a un volume de $2 + x$ litres. Il contient $0{,}2$ L de jus provenant de la première boisson et $0{,}4x$ L provenant de la seconde. Sa concentration est donc $c(x) = \\frac{0{,}2 + 0{,}4x}{2 + x}$.
 
 **2.** $c(1) = \\frac{0{,}6}{3} = 0{,}2$, soit $20\\,\\%$ ; $\\;c(4) = \\frac{1{,}8}{6} = 0{,}3$, soit $30\\,\\%$.
 
 **3.** Comme $2 + x > 0$ :
 $c(x) = 0{,}3 \\iff 0{,}2 + 0{,}4x = 0{,}3(2 + x) \\iff 0{,}2 + 0{,}4x = 0{,}6 + 0{,}3x \\iff 0{,}1x = 0{,}4 \\iff x = 4$.
 
-Il faut ajouter $4$ L de solution concentrée (ce que confirme $c(4) = 0{,}3$).
+Il faut ajouter $4$ L de boisson concentrée (ce que confirme $c(4) = 0{,}3$).
 
 **4.** Comme $2 + x > 0$, on peut multiplier les deux membres par $2 + x$ sans changer le sens de l'inégalité :
 $c(x) \\geqslant 0{,}25 \\iff 0{,}2 + 0{,}4x \\geqslant 0{,}5 + 0{,}25x \\iff 0{,}15x \\geqslant 0{,}3 \\iff x \\geqslant 2$.
 
-$\\mathcal{S} = [2 ; +\\infty[$ : il faut ajouter au moins $2$ L de solution concentrée pour atteindre $25\\,\\%$.
+$\\mathcal{S} = [2 ; +\\infty[$ : il faut ajouter au moins $2$ L de boisson concentrée pour atteindre $25\\,\\%$.
 
 **5.** $c(x) - 0{,}4 = \\frac{0{,}2 + 0{,}4x - 0{,}4(2 + x)}{2 + x} = \\frac{0{,}2 + 0{,}4x - 0{,}8 - 0{,}4x}{2 + x} = \\frac{-0{,}6}{2 + x}$.
 
-Ce quotient est strictement négatif pour tout $x \\geqslant 0$, donc $c(x) < 0{,}4$ : on n'atteint jamais $40\\,\\%$ (le mélange contient toujours une part de la solution initiale, moins concentrée).`
+Ce quotient est strictement négatif pour tout $x \\geqslant 0$, donc $c(x) < 0{,}4$ : on n'atteint jamais $40\\,\\%$ (le mélange contient toujours une part de la boisson initiale, moins concentrée).`
     },
     {
       id: "2N4-ds-12",
@@ -1539,7 +1541,7 @@ Or pour $x = 0$ : $\\frac{0 + 1}{0 - 2} = -\\frac{1}{2}$ et $\\frac{0 - 3}{0 + 2
 La méthode est fausse : multiplier par $(x - 2)(x + 2)$ ne conserve le sens de l'inégalité que si ce produit est positif, ce qu'on ignore a priori.
 
 **3.** Au même dénominateur $(x - 2)(x + 2)$ :
-$$\\frac{(x + 1)(x + 2) - (x - 3)(x - 2)}{(x - 2)(x + 2)} = \\frac{x^2 + 3x + 2 - x^2 + 5x - 6}{(x - 2)(x + 2)} = \\frac{8x - 4}{(x - 2)(x + 2)} = \\frac{4(2x - 1)}{(x - 2)(x + 2)}.$$
+$$\\begin{aligned} &\\frac{(x + 1)(x + 2) - (x - 3)(x - 2)}{(x - 2)(x + 2)} \\\\ &= \\frac{x^2 + 3x + 2 - x^2 + 5x - 6}{(x - 2)(x + 2)} \\\\ &= \\frac{8x - 4}{(x - 2)(x + 2)} = \\frac{4(2x - 1)}{(x - 2)(x + 2)} \\end{aligned}$$
 
 **4.** $(I)$ équivaut à : ce quotient est positif ou nul.
 
@@ -2196,7 +2198,7 @@ $\\mathcal{C}_f$ est en dessous de $\\mathcal{C}_g$ (ou la coupe) pour $x$ entre
     },
     {
       id: "2A1-ds-07",
-      title: "Étude d'une fonction homographique",
+      title: "Étude d'une fonction quotient",
       difficulty: 4,
       points: 6,
       statement: `Soit $f$ la fonction définie par $f(x) = \\dfrac{2x + 1}{x - 1}$.
@@ -2331,7 +2333,7 @@ Un carré est positif ou nul, donc $12 - \\mathcal{A}(x) \\geqslant 0$, c'est-à
       title: "Racine carrée et droite : équation et inéquation",
       difficulty: 4,
       points: 7,
-      statement: `On considère les fonctions $f$ et $g$ définies par $f(x) = \\sqrt{x + 3}$ et $g(x) = x + 1$.
+      statement: `**Pour aller plus loin** : on considère les fonctions $f$ et $g$ définies par $f(x) = \\sqrt{x + 3}$ et $g(x) = x + 1$.
 
 1. Déterminer l'ensemble de définition de $f$.
 2. Calculer $f(-2)$ et $g(-2)$, puis $f(1)$ et $g(1)$.
@@ -2599,7 +2601,7 @@ $\\pi \\approx 3{,}1416 < 3{,}15$ et $g$ croissante, donc $g(\\pi) < g(3{,}15)$.
 |---|---|---|---|---|---|
 | $g(x)$ | $-3$ | $\\nearrow$ | $5$ | $\\searrow$ | $-13$ |
 
-**4.** Sur $[0 ; 5]$ : le maximum est $5$ et le minimum est $\\min(-3 ; -13) = -13$, donc $-13 \\leqslant g(x) \\leqslant 5$.
+**4.** Sur $[0 ; 5]$ : le maximum est $5$. Le minimum est la plus petite des images des bornes, $-3$ et $-13$ : c'est $-13$. Donc $-13 \\leqslant g(x) \\leqslant 5$.
 Sur $[3 ; 5]$ : $g$ est décroissante, $g(3) = -18 + 24 - 3 = 3$, donc $-13 \\leqslant g(x) \\leqslant 3$.`
     },
     {
@@ -2635,7 +2637,7 @@ Si $0 \\leqslant a < b \\leqslant 5$ : $b - a > 0$ et $a + b < 10$, donc $10 - a
 1. Dresser le tableau de variations de $f$.
 2. Donner un encadrement de $f(x)$ :
    a) lorsque $x \\in [-2 ; 1]$ ; $\\quad$ b) lorsque $x \\in [3 ; 6]$.
-3. Les affirmations suivantes sont-elles vraies ou fausses ? Justifier.
+3. Les affirmations suivantes sont-elles vraies, fausses, ou impossibles à vérifier avec ces seules données ? Justifier.
    a) « Pour tout $x \\in [-2 ; 6]$, $f(x) \\leqslant 5$. »
    b) « $f(-1) < f(4)$. »
    c) « L'équation $f(x) = 0$ admet exactement une solution sur $[-2 ; 6]$. »
@@ -2680,7 +2682,7 @@ Si $0 \\leqslant a < b \\leqslant 5$ : $b - a > 0$ et $a + b < 10$, donc $10 - a
 
 **3.** $(q - 7)^2 \\geqslant 0$, donc $B(q) \\leqslant 16$, avec égalité pour $q = 7$. Le bénéfice maximal est obtenu pour $700$ objets et vaut $16$ centaines d'euros, soit $1\\,600$ €.
 
-**4.** $-(q - 3)(q - 11) = -(q^2 - 14q + 33) = B(q)$. Le produit $(q - 3)(q - 11)$ est strictement négatif entre ses racines, donc $B(q) > 0 \\iff q \\in \\,]3 ; 11[$. L'entreprise est rentable pour une production strictement comprise entre $300$ et $1\\,100$ objets.
+**4.** $-(q - 3)(q - 11) = -(q^2 - 14q + 33) = B(q)$. $B(q) > 0$ quand le produit $(q - 3)(q - 11)$ est strictement négatif, donc quand ses deux facteurs sont de signes contraires. Comme $q - 11 < q - 3$, cela revient à $q - 3 > 0$ et $q - 11 < 0$, c'est-à-dire $q \\in \\,]3 ; 11[$. L'entreprise est rentable pour une production strictement comprise entre $300$ et $1\\,100$ objets.
 
 **5.** $B(0) = -33$, $B(7) = 16$, $B(12) = -144 + 168 - 33 = -9$.
 
@@ -2712,7 +2714,7 @@ Si $0 \\leqslant a < b \\leqslant 5$ : $b - a > 0$ et $a + b < 10$, donc $10 - a
 **4.** $5(x - 2)^2 \\geqslant 0$, donc $f(x) \\geqslant 5 = f(2)$ : le minimum de $f$ est $5$, atteint en $x = 2$.
 
 **5.** Pour $x = 2$ : $H(2 ; 3)$ et $AH = \\sqrt{5}$.
-Les distances sont positives et la fonction racine carrée est croissante sur $[0 ; +\\infty[$ : $AM = \\sqrt{f(x)}$ est minimale exactement quand $f(x)$ l'est.
+Les distances sont positives et rangées dans le même ordre que leurs carrés : $AM = \\sqrt{f(x)}$ est minimale exactement quand $f(x)$ l'est.
 
 **6.** $AH^2 = 5$ ; $HB^2 = (0 - 2)^2 + (-1 - 3)^2 = 4 + 16 = 20$ ; $AB^2 = (0 - 4)^2 + (-1 - 2)^2 = 16 + 9 = 25$.
 $AH^2 + HB^2 = 25 = AB^2$ : d'après la réciproque du théorème de Pythagore, $AHB$ est rectangle en $H$.
@@ -2791,7 +2793,7 @@ Comme $(x - 1{,}5)^2 \\geqslant 0$, on a $g(x) \\leqslant 3{,}25$ pour tout $x$,
       points: 6,
       statement: `Soit $f$ la fonction définie sur $[1 ; 2]$ par $f(x) = x^3 + 2x - 5$.
 
-1. Justifier que $f$ est strictement croissante sur $[1 ; 2]$. Calculer $f(1)$ et $f(2)$.
+1. **Pour aller plus loin** : justifier que $f$ est strictement croissante sur $[1 ; 2]$. Calculer $f(1)$ et $f(2)$.
 On admet que l'équation $f(x) = 0$ admet une unique solution $\\alpha$ dans $[1 ; 2]$.
 2. On applique la méthode de dichotomie : à chaque étape, on calcule l'image du milieu $m$ de l'intervalle $[a ; b]$ et on garde la moitié qui contient $\\alpha$. Effectuer les trois premières étapes à partir de $[1 ; 2]$ (on donnera les valeurs de $f(m)$ arrondies au millième).
 3. Compléter la fonction Python suivante pour qu'elle renvoie un encadrement de $\\alpha$ d'amplitude au plus \`e\`.
@@ -2808,7 +2810,7 @@ def dichotomie(e):
     return a, b
 \`\`\`
 4. Combien d'étapes faut-il pour obtenir un encadrement d'amplitude inférieure ou égale à $0{,}01$ ? Justifier.`,
-      solution: `**1.** Les fonctions $x \\mapsto x^3$ et $x \\mapsto 2x - 5$ sont strictement croissantes sur $[1 ; 2]$, donc leur somme $f$ aussi. $f(1) = 1 + 2 - 5 = -2$ et $f(2) = 8 + 4 - 5 = 7$.
+      solution: `**1.** (Pour aller plus loin.) Soient $a$ et $b$ deux nombres de $[1 ; 2]$ tels que $a < b$. Les fonctions $x \\mapsto x^3$ et $x \\mapsto 2x - 5$ sont strictement croissantes, donc $a^3 < b^3$ et $2a - 5 < 2b - 5$. En additionnant ces deux inégalités, on obtient $f(a) < f(b)$ : $f$ est strictement croissante sur $[1 ; 2]$. $f(1) = 1 + 2 - 5 = -2$ et $f(2) = 8 + 4 - 5 = 7$.
 
 **2.**
 - Étape 1 : $m = 1{,}5$, $f(1{,}5) = 3{,}375 + 3 - 5 = 1{,}375 > 0$. Comme $f$ est croissante et $f(\\alpha) = 0$, $\\alpha < 1{,}5$ : on garde $[1 ; 1{,}5]$.
@@ -3043,17 +3045,17 @@ L'équation $f(x) = 0$ admet donc exactement $3$ solutions sur $[-5 ; 4]$.`
 1. $0{,}7^2$ et $0{,}8^2$
 2. $(-3{,}1)^2$ et $(-2{,}9)^2$
 3. $\\dfrac{1}{-3}$ et $\\dfrac{1}{-2}$
-4. $\\sqrt{0{,}49}$ et $\\sqrt{0{,}5}$
-5. $(-2)^3$ et $(-1{,}5)^3$`,
+4. **Pour aller plus loin** : $\\sqrt{0{,}49}$ et $\\sqrt{0{,}5}$
+5. **Pour aller plus loin** : $(-2)^3$ et $(-1{,}5)^3$`,
       solution: `**1.** La fonction carré est strictement croissante sur $[0 ; +\\infty[$ et $0 \\leqslant 0{,}7 < 0{,}8$, donc $0{,}7^2 < 0{,}8^2$.
 
 **2.** La fonction carré est strictement décroissante sur $]-\\infty ; 0]$ et $-3{,}1 < -2{,}9 \\leqslant 0$, donc $(-3{,}1)^2 > (-2{,}9)^2$.
 
 **3.** La fonction inverse est strictement décroissante sur $]-\\infty ; 0[$ et $-3 < -2 < 0$, donc $\\frac{1}{-3} > \\frac{1}{-2}$ (en effet $-0{,}33\\ldots > -0{,}5$).
 
-**4.** La fonction racine carrée est strictement croissante sur $[0 ; +\\infty[$ et $0{,}49 < 0{,}5$, donc $\\sqrt{0{,}49} < \\sqrt{0{,}5}$.
+**4.** (Pour aller plus loin.) La fonction racine carrée est strictement croissante sur $[0 ; +\\infty[$ et $0{,}49 < 0{,}5$, donc $\\sqrt{0{,}49} < \\sqrt{0{,}5}$.
 
-**5.** La fonction cube est strictement croissante sur $\\mathbb{R}$ et $-2 < -1{,}5$, donc $(-2)^3 < (-1{,}5)^3$.`
+**5.** (Pour aller plus loin.) La fonction cube est strictement croissante sur $\\mathbb{R}$ et $-2 < -1{,}5$, donc $(-2)^3 < (-1{,}5)^3$.`
     },
     {
       id: "2A3-ds-02",
@@ -3062,17 +3064,17 @@ L'équation $f(x) = 0$ admet donc exactement $3$ solutions sur $[-5 ; 4]$.`
       points: 4,
       statement: `Résoudre dans $\\mathbb{R}$ les équations et inéquations suivantes.
 
-1. $x^2 = 9$ $\\qquad$ 2. $x^2 = -4$ $\\qquad$ 3. $\\sqrt{x} = 3$
-4. $\\dfrac{1}{x} = 4$ $\\qquad$ 5. $x^3 = -8$ $\\qquad$ 6. $x^2 \\leqslant 16$`,
+1. $x^2 = 9$ $\\qquad$ 2. $x^2 = -4$ $\\qquad$ 3. (pour aller plus loin) $\\sqrt{x} = 3$
+4. $\\dfrac{1}{x} = 4$ $\\qquad$ 5. (pour aller plus loin) $x^3 = -8$ $\\qquad$ 6. $x^2 \\leqslant 16$`,
       solution: `**1.** $x^2 = 9 \\iff x = 3$ ou $x = -3$. $\\mathcal{S} = \\{-3 ; 3\\}$.
 
 **2.** Un carré est toujours positif ou nul, donc $x^2 = -4$ n'a pas de solution : $\\mathcal{S} = \\varnothing$.
 
-**3.** Pour $x \\geqslant 0$ : $\\sqrt{x} = 3 \\iff x = 3^2 = 9$. $\\mathcal{S} = \\{9\\}$.
+**3.** (Pour aller plus loin.) Pour $x \\geqslant 0$ : $\\sqrt{x} = 3 \\iff x = 3^2 = 9$. $\\mathcal{S} = \\{9\\}$.
 
 **4.** Pour $x \\neq 0$ : $\\frac{1}{x} = 4 \\iff x = \\frac{1}{4}$. $\\mathcal{S} = \\left\\{\\frac{1}{4}\\right\\}$.
 
-**5.** $(-2)^3 = -8$ et la fonction cube est strictement croissante, donc $-8$ a un unique antécédent : $\\mathcal{S} = \\{-2\\}$.
+**5.** (Pour aller plus loin.) $(-2)^3 = -8$ et la fonction cube est strictement croissante, donc $-8$ a un unique antécédent : $\\mathcal{S} = \\{-2\\}$.
 
 **6.** $x^2 \\leqslant 16 \\iff x^2 - 16 \\leqslant 0 \\iff (x - 4)(x + 4) \\leqslant 0 \\iff x \\in [-4 ; 4]$ (lecture graphique : la parabole est sous la droite d'équation $y = 16$ entre $-4$ et $4$). $\\mathcal{S} = [-4 ; 4]$.`
     },
@@ -3081,10 +3083,10 @@ L'équation $f(x) = 0$ admet donc exactement $3$ solutions sur $[-5 ; 4]$.`
       title: "Encadrements et pièges",
       difficulty: 2,
       points: 5,
-      statement: `1. On suppose que $2 \\leqslant x \\leqslant 5$. Donner un encadrement de $x^2$, de $\\dfrac{1}{x}$ et de $\\sqrt{x}$.
+      statement: `1. On suppose que $2 \\leqslant x \\leqslant 5$. Donner un encadrement de $x^2$, de $\\dfrac{1}{x}$ et, pour aller plus loin, de $\\sqrt{x}$.
 2. On suppose que $-4 \\leqslant x \\leqslant -1$. Donner un encadrement de $\\dfrac{1}{x}$, puis de $x^2$.
 3. On suppose que $-3 \\leqslant x \\leqslant 2$. Un élève écrit : « donc $9 \\leqslant x^2 \\leqslant 4$ ». Expliquer pourquoi c'est absurde, puis donner l'encadrement correct de $x^2$.
-4. On suppose que $-2 \\leqslant x \\leqslant 1$. Donner un encadrement de $x^3$.`,
+4. **Pour aller plus loin** : on suppose que $-2 \\leqslant x \\leqslant 1$. Donner un encadrement de $x^3$.`,
       solution: `**1.** Sur $[2 ; 5] \\subset [0 ; +\\infty[$, les fonctions carré et racine sont croissantes et la fonction inverse est décroissante :
 $4 \\leqslant x^2 \\leqslant 25$ ; $\\quad \\frac{1}{5} \\leqslant \\frac{1}{x} \\leqslant \\frac{1}{2}$ ; $\\quad \\sqrt{2} \\leqslant \\sqrt{x} \\leqslant \\sqrt{5}$.
 
@@ -3097,7 +3099,7 @@ La fonction carré est décroissante sur $]-\\infty ; 0]$ : $(-1)^2 \\leqslant x
 
 Donc pour $x \\in [-3 ; 2]$ : $0 \\leqslant x^2 \\leqslant 9$ (le minimum $0$ est atteint en $x = 0$).
 
-**4.** La fonction cube est croissante sur $\\mathbb{R}$ : $(-2)^3 \\leqslant x^3 \\leqslant 1^3$, soit $-8 \\leqslant x^3 \\leqslant 1$.`
+**4.** (Pour aller plus loin.) La fonction cube est croissante sur $\\mathbb{R}$ : $(-2)^3 \\leqslant x^3 \\leqslant 1^3$, soit $-8 \\leqslant x^3 \\leqslant 1$.`
     },
     {
       id: "2A3-ds-04",
@@ -3132,14 +3134,14 @@ Donc pour $x \\in [-3 ; 2]$ : $0 \\leqslant x^2 \\leqslant 9$ (le minimum $0$ es
 
 1. $x^2 < 3$
 2. $x^2 \\geqslant 5$
-3. $\\sqrt{x} < 2$
+3. **Pour aller plus loin** : $\\sqrt{x} < 2$
 4. $\\dfrac{1}{x} \\leqslant 2$
 5. $\\dfrac{1}{x} > -1$`,
       solution: `**1.** $x^2 < 3 \\iff x^2 - (\\sqrt{3})^2 < 0 \\iff (x - \\sqrt{3})(x + \\sqrt{3}) < 0 \\iff x \\in \\,]-\\sqrt{3} ; \\sqrt{3}[$.
 
 **2.** $x^2 \\geqslant 5 \\iff (x - \\sqrt{5})(x + \\sqrt{5}) \\geqslant 0 \\iff x \\in \\,]-\\infty ; -\\sqrt{5}] \\cup [\\sqrt{5} ; +\\infty[$.
 
-**3.** La racine n'est définie que pour $x \\geqslant 0$. Sur $[0 ; +\\infty[$, la fonction carré est strictement croissante et les deux membres sont positifs : $\\sqrt{x} < 2 \\iff x < 4$. $\\mathcal{S} = [0 ; 4[$.
+**3.** (Pour aller plus loin.) La racine n'est définie que pour $x \\geqslant 0$. Sur $[0 ; +\\infty[$, la fonction carré est strictement croissante et les deux membres sont positifs : $\\sqrt{x} < 2 \\iff x < 4$. $\\mathcal{S} = [0 ; 4[$.
 
 **4.** On distingue selon le signe de $x$ ($x \\neq 0$) :
 - si $x < 0$ : $\\frac{1}{x} < 0 \\leqslant 2$, l'inéquation est toujours vérifiée ;
@@ -3158,7 +3160,7 @@ $\\mathcal{S} = \\,]-\\infty ; -1[\\, \\cup \\,]0 ; +\\infty[$.`
       title: "Positions relatives des courbes de référence",
       difficulty: 3,
       points: 6,
-      statement: `On étudie, pour $x \\geqslant 0$, les positions relatives des courbes des fonctions $x \\mapsto x$, $x \\mapsto x^2$, $x \\mapsto x^3$ et $x \\mapsto \\sqrt{x}$.
+      statement: `**Pour aller plus loin** : on étudie, pour $x \\geqslant 0$, les positions relatives des courbes des fonctions $x \\mapsto x$, $x \\mapsto x^2$, $x \\mapsto x^3$ et $x \\mapsto \\sqrt{x}$.
 
 1. Factoriser $x^2 - x$ et $x^3 - x^2$.
 2. En déduire, selon que $x \\in [0 ; 1]$ ou $x \\in [1 ; +\\infty[$, l'ordre des nombres $x$, $x^2$ et $x^3$.
@@ -3220,7 +3222,7 @@ Points d'intersection : $\\left(\\frac{1}{2} ; 2\\right)$ et $\\left(2 ; \\frac{
       title: "Cuves cubiques et fonction cube",
       difficulty: 4,
       points: 6,
-      statement: `Une entreprise fabrique des cuves en forme de cube.
+      statement: `**Pour aller plus loin** : une entreprise fabrique des cuves en forme de cube.
 
 1. Quel est le volume, en m³, d'une cuve de $1{,}2$ m d'arête ?
 2. On souhaite une cuve cubique de volume exactement $3$ m³. On note $c$ son arête.
@@ -3244,13 +3246,13 @@ $(1{,}1a)^3 = 1{,}331a^3$ : le volume est multiplié par $1{,}331$, soit une aug
       title: "Calculs et comparaisons avec la fonction cube",
       difficulty: 1,
       points: 4,
-      statement: `Soit $f$ la fonction cube, définie sur $\\mathbb{R}$ par $f(x) = x^3$, et $\\mathcal{C}$ sa courbe représentative.
+      statement: `**Pour aller plus loin** : soit $f$ la fonction cube, définie sur $\\mathbb{R}$ par $f(x) = x^3$, et $\\mathcal{C}$ sa courbe représentative.
 
 1. Calculer $f(-2)$, $f(0{,}1)$ et $f(-1{,}5)$.
 2. Les points $A(-3 ; -27)$ et $B(0{,}5 ; 0{,}25)$ appartiennent-ils à $\\mathcal{C}$ ?
 3. Sans calculer, comparer $(-2{,}1)^3$ et $(-2{,}01)^3$, en citant la propriété utilisée.
 4. Résoudre dans $\\mathbb{R}$ : a) $x^3 = 64$ ; $\\quad$ b) $x^3 < -\\frac{1}{8}$.
-5. **Pour aller plus loin** : montrer que pour tout réel $x$, $f(-x) = -f(x)$. Que peut-on en déduire pour la courbe $\\mathcal{C}$ ?`,
+5. Montrer que pour tout réel $x$, $f(-x) = -f(x)$. Que peut-on en déduire pour la courbe $\\mathcal{C}$ ?`,
       solution: `**1.** $f(-2) = (-2)^3 = -8$ ; $\\;f(0{,}1) = 0{,}001$ ; $\\;f(-1{,}5) = -3{,}375$.
 
 **2.** $f(-3) = -27$ : $A \\in \\mathcal{C}$. $\\;f(0{,}5) = 0{,}125 \\neq 0{,}25$ : $B \\notin \\mathcal{C}$.
@@ -3270,14 +3272,14 @@ $(1{,}1a)^3 = 1{,}331a^3$ : le volume est multiplié par $1{,}331$, soit une aug
       points: 5,
       statement: `Résoudre dans $\\mathbb{R}$ les inéquations suivantes, en justifiant à l'aide des propriétés des fonctions de référence. Donner les solutions sous forme d'intervalle ou de réunion d'intervalles.
 
-1. $x^3 > 8$
-2. $x^3 \\leqslant -1$
+1. **Pour aller plus loin** : $x^3 > 8$
+2. **Pour aller plus loin** : $x^3 \\leqslant -1$
 3. $|x| < 3$
 4. $|x| \\geqslant 1{,}5$
 5. $\\dfrac{1}{x} \\geqslant -2$ (on distinguera les cas $x > 0$ et $x < 0$).`,
-      solution: `**1.** $8 = 2^3$ et la fonction cube est strictement croissante sur $\\mathbb{R}$ : $x^3 > 2^3 \\iff x > 2$. $\\mathcal{S} = \\,]2 ; +\\infty[$.
+      solution: `**1.** (Pour aller plus loin.) $8 = 2^3$ et la fonction cube est strictement croissante sur $\\mathbb{R}$ : $x^3 > 2^3 \\iff x > 2$. $\\mathcal{S} = \\,]2 ; +\\infty[$.
 
-**2.** $-1 = (-1)^3$, donc de même $x^3 \\leqslant -1 \\iff x \\leqslant -1$. $\\mathcal{S} = \\,]-\\infty ; -1]$.
+**2.** (Pour aller plus loin.) $-1 = (-1)^3$, donc de même $x^3 \\leqslant -1 \\iff x \\leqslant -1$. $\\mathcal{S} = \\,]-\\infty ; -1]$.
 
 **3.** $|x|$ est la distance de $x$ à $0$ : elle est strictement inférieure à $3$ si et seulement si $-3 < x < 3$. $\\mathcal{S} = \\,]-3 ; 3[$.
 
@@ -3299,7 +3301,7 @@ $\\mathcal{S} = \\left]-\\infty ; -\\frac{1}{2}\\right] \\cup \\,]0 ; +\\infty[$
 2. En déduire le sens de variation de la fonction racine carrée sur $[0 ; +\\infty[$.
 
 **Partie B : la fonction cube.**
-On admet l'identité suivante, valable pour tous réels $a$ et $b$ :
+On considère l'égalité suivante, où $a$ et $b$ sont deux réels quelconques :
 $$b^3 - a^3 = (b - a)(b^2 + ab + a^2).$$
 3. Vérifier cette identité en développant le membre de droite.
 4. Montrer que $b^2 + ab + a^2 = \\left(a + \\dfrac{b}{2}\\right)^2 + \\dfrac{3}{4}b^2$, puis en déduire que $b^2 + ab + a^2 \\geqslant 0$.
@@ -3416,7 +3418,7 @@ $$\\frac{1}{R} = \\frac{1}{R_1} + \\frac{1}{R_2}.$$
 2. Montrer que $(I)$ n'a aucune solution strictement négative.
 3. On suppose $x > 0$.
  a) Montrer que $(I)$ équivaut à $x^3 \\leqslant 1$.
- b) En utilisant le sens de variation de la fonction cube, résoudre $x^3 \\leqslant 1$.
+ b) **Pour aller plus loin** : en utilisant le sens de variation de la fonction cube, résoudre $x^3 \\leqslant 1$.
 4. Donner l'ensemble des solutions de $(I)$.
 5. En déduire les positions relatives de $\\mathcal{P}$ et $\\mathcal{H}$, et les coordonnées de leur unique point d'intersection.`,
       solution: `**1.** $x = \\frac{1}{2}$ : $x^2 = 0{,}25 < 2 = \\frac{1}{x}$. $x = 2$ : $x^2 = 4 > 0{,}5$. $x = -1$ : $x^2 = 1 > -1 = \\frac{1}{x}$.
@@ -3425,7 +3427,7 @@ $$\\frac{1}{R} = \\frac{1}{R_1} + \\frac{1}{R_2}.$$
 
 **3. a)** $x > 0$ : multiplier les deux membres par $x$ conserve l'ordre : $x^2 \\leqslant \\frac{1}{x} \\iff x^3 \\leqslant 1$.
 
-**b)** La fonction cube est strictement croissante sur $\\mathbb{R}$ et $1^3 = 1$ : $x^3 \\leqslant 1 \\iff x \\leqslant 1$. Avec $x > 0$ : $x \\in \\,]0 ; 1]$.
+**b)** (Pour aller plus loin.) La fonction cube est strictement croissante sur $\\mathbb{R}$ et $1^3 = 1$ : $x^3 \\leqslant 1 \\iff x \\leqslant 1$. Avec $x > 0$ : $x \\in \\,]0 ; 1]$.
 
 **4.** $\\mathcal{S} = \\,]0 ; 1]$.
 
@@ -3454,7 +3456,7 @@ $$\\frac{1}{R} = \\frac{1}{R_1} + \\frac{1}{R_2}.$$
 
 **3. a)** $\\left(X - \\frac{3}{2}\\right)^2 + \\frac{7}{4} = X^2 - 3X + \\frac{9}{4} + \\frac{7}{4} = X^2 - 3X + 4$.
 
-**b)** $AM^2 = \\left(x^2 - \\frac{3}{2}\\right)^2 + \\frac{7}{4} \\geqslant \\frac{7}{4}$, avec égalité si et seulement si $x^2 = \\frac{3}{2}$, ce qui est possible. Le minimum de $AM^2$ est $\\frac{7}{4}$ ; la fonction racine carrée étant croissante, le minimum de $AM$ est $\\sqrt{\\frac{7}{4}} = \\frac{\\sqrt{7}}{2} \\approx 1{,}32$.
+**b)** $AM^2 = \\left(x^2 - \\frac{3}{2}\\right)^2 + \\frac{7}{4} \\geqslant \\frac{7}{4}$, avec égalité si et seulement si $x^2 = \\frac{3}{2}$, ce qui est possible. Le minimum de $AM^2$ est $\\frac{7}{4}$ ; des nombres positifs étant rangés dans le même ordre que leurs carrés, le minimum de $AM$ est $\\sqrt{\\frac{7}{4}} = \\frac{\\sqrt{7}}{2} \\approx 1{,}32$.
 
 **c)** $x^2 = \\frac{3}{2} \\iff x = \\sqrt{\\frac{3}{2}} = \\frac{\\sqrt{6}}{2}$ ou $x = -\\frac{\\sqrt{6}}{2}$. Les points les plus proches de $A$ sont $M_1\\left(\\frac{\\sqrt{6}}{2} ; \\frac{3}{2}\\right)$ et $M_2\\left(-\\frac{\\sqrt{6}}{2} ; \\frac{3}{2}\\right)$, symétriques par rapport à l'axe des ordonnées.
 
@@ -4523,7 +4525,7 @@ On remplace $y$ par $-2x + 10$ dans l'équation de $d'$ : $3x - 2(-2x + 10) - 8 
       title: "Cafés et croissants : un système d'équations",
       difficulty: 3,
       points: 6,
-      statement: `**Pour aller plus loin** : exercice d'approfondissement (les systèmes ne sont pas au programme de seconde).
+      statement: `**Pour aller plus loin** : exercice d'approfondissement (aucune méthode systématique de résolution d'un système n'est attendue en seconde).
 
 À la cafétéria d'un lycée, Inès paie $7{,}10$ € pour $3$ cafés et $2$ croissants, et Tom paie $9{,}50$ € pour $2$ cafés et $5$ croissants. On note $x$ le prix d'un café et $y$ celui d'un croissant, en euros.
 
@@ -4640,7 +4642,7 @@ $y = 0$ : $2x - 7 = 0 \\iff x = \\frac{7}{2}$, point $\\left(\\frac{7}{2} ; 0\\r
       title: "Aucune, une ou une infinité de solutions",
       difficulty: 3,
       points: 6,
-      statement: `**Pour aller plus loin** : exercice d'approfondissement (les systèmes ne sont pas au programme de seconde).
+      statement: `**Pour aller plus loin** : exercice d'approfondissement (aucune méthode systématique de résolution d'un système n'est attendue en seconde).
 
 Dans un repère, on considère la droite $d$ d'équation $2x + 3y = 5$.
 
@@ -4829,7 +4831,7 @@ Ce n'est pas $\\frac{11 + 13{,}5}{2} = 12{,}25$ : les deux groupes n'ont pas le 
       points: 6,
       statement: `On a interrogé $60$ salariés d'une entreprise sur la durée de leur trajet domicile-travail (en minutes) :
 
-| Durée | $[0 ; 10[$ | $[10 ; 20[$ | $[20 ; 30[$ | $[30 ; 60[$ |
+| Durée | $[0 ; 10[$ | $[10 ; 20[$ | $[20 ; 30[$ | $[30 ; 40[$ |
 |---|---|---|---|---|
 | Effectif | $12$ | $25$ | $18$ | $5$ |
 
@@ -4838,8 +4840,8 @@ Ce n'est pas $\\frac{11 + 13{,}5}{2} = 12{,}25$ : les deux groupes n'ont pas le 
 3. Dans quelle classe se trouve la médiane ? Et le troisième quartile ?
 4. Quelle proportion des salariés met au moins $20$ minutes ? Arrondir à $0{,}1\\,\\%$.
 5. Un salarié affirme : « la moitié d'entre nous met plus de $15$ minutes ». Peut-on le vérifier avec ces données ? Expliquer.`,
-      solution: `**1.** On remplace chaque classe par son centre : $5$ ; $15$ ; $25$ ; $45$.
-$\\bar{x} \\approx \\frac{5 \\times 12 + 15 \\times 25 + 25 \\times 18 + 45 \\times 5}{60} = \\frac{60 + 375 + 450 + 225}{60} = \\frac{1\\,110}{60} = 18{,}5$ min.
+      solution: `**1.** On remplace chaque classe par son centre : $5$ ; $15$ ; $25$ ; $35$.
+$\\bar{x} \\approx \\frac{5 \\times 12 + 15 \\times 25 + 25 \\times 18 + 35 \\times 5}{60} = \\frac{60 + 375 + 450 + 175}{60} = \\frac{1\\,060}{60} \\approx 17{,}7$ min.
 C'est une estimation : on suppose les valeurs réparties autour du centre de chaque classe.
 
 **2.** Effectifs cumulés : $12$ ; $37$ ; $55$ ; $60$. Fréquences cumulées : $0{,}20$ ; $\\approx 0{,}62$ ; $\\approx 0{,}92$ ; $1$.
@@ -4941,7 +4943,7 @@ B : conformes : $74{,}6 ; 74{,}7 ; 75{,}0 ; 75{,}0 ; 75{,}3$, soit $\\frac{5}{12
       title: "Températures d'une semaine",
       difficulty: 1,
       points: 4,
-      statement: `Voici les températures maximales (en °C) relevées pendant une semaine de juin dans une ville :
+      statement: `Voici les températures maximales (en °C) relevées pendant une semaine d'avril dans une ville :
 $$12 \\quad 15 \\quad 9 \\quad 14 \\quad 18 \\quad 11 \\quad 19$$
 
 1. Calculer la température moyenne de la semaine.
@@ -5046,6 +5048,8 @@ $s = \\sqrt{\\frac{10}{5}} = \\sqrt{2} \\approx 1{,}41$ g.
 | Âge (ans) | $[0 ; 10[$ | $[10 ; 20[$ | $[20 ; 40[$ | $[40 ; 60[$ | $[60 ; 90[$ |
 |---|---|---|---|---|---|
 | Effectif | $20$ | $30$ | $60$ | $70$ | $n$ |
+
+*Pour aller plus loin : les classes n'ont pas toutes la même amplitude. L'énoncé donne la règle à appliquer.*
 
 On sait que l'âge moyen, calculé en remplaçant chaque classe par son centre, est de $36{,}75$ ans.
 
@@ -6063,7 +6067,7 @@ def proportion_longue(N):
       title: "Sondages simulés et fluctuation d'échantillonnage",
       difficulty: 4,
       points: 6,
-      statement: `Dans une grande ville, $52\\,\\%$ des électeurs sont favorables à la construction d'une piscine. On simule des sondages auprès de $n$ électeurs choisis au hasard :
+      statement: `**Pour aller plus loin** : dans une grande ville, $52\\,\\%$ des électeurs sont favorables à la construction d'une piscine. On simule des sondages auprès de $n$ électeurs choisis au hasard :
 
 \`\`\`python
 from random import random
@@ -6252,7 +6256,7 @@ def marche(n):
 4. Écrire une fonction \`freq_retour(n, N)\` qui simule \`N\` marches de \`n\` étapes et renvoie la fréquence des marches qui se terminent à l'origine.
 5. a) Montrer que la probabilité que le pion soit à l'origine après $4$ étapes est $\\frac{6}{16} = 0{,}375$.
  b) **Pour aller plus loin.** Un élève obtient \`freq_retour(4, 10000)\` $= 0{,}31$. On admet le résultat de fluctuation d'échantillonnage suivant : lorsque $N$ est assez grand, au moins $95\\,\\%$ environ des séries de $N$ simulations donnent une fréquence qui s'écarte de la probabilité $p$ d'au plus $\\frac{1}{\\sqrt{N}}$, c'est-à-dire qui appartient à $\\left[p - \\frac{1}{\\sqrt{N}} ; p + \\frac{1}{\\sqrt{N}}\\right]$. Expliquer pourquoi on peut soupçonner une erreur dans son programme.`,
-      solution: `**1.** Les quatre issues (Pile, Pile), (Pile, Face), (Face, Pile), (Face, Face) sont équiprobables (probabilité $\\frac{1}{4}$ chacune) et donnent les positions $2$ ; $0$ ; $0$ ; $-2$.
+      solution: `**1.** Les quatre issues (Pile, Pile), (Pile, Face), (Face, Pile), (Face, Face) sont équiprobables (probabilité $\\frac{1}{4}$ chacune) et donnent les positions $2$ ; $0$ ; $0$ ; $-2$. On note $X$ la position finale.
 
 $P(X = -2) = \\frac{1}{4}$, $P(X = 0) = \\frac{2}{4} = \\frac{1}{2}$, $P(X = 2) = \\frac{1}{4}$.
 

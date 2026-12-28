@@ -1222,4 +1222,4 @@ fautes: F([[rep(add), `C'est ce qu'on obtient en additionnant les probabilités 
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["Org4"] = "44c351";
+(window.MathsChapitres = window.MathsChapitres || {})["Org4"] = "bcb9d3";

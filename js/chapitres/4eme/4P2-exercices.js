@@ -1025,4 +1025,4 @@ fautes: net(A, [[f(c), 'Tu as peut-être pris trois côtés égaux ou presque. E
 ];
 function echange(x, a, b, m, d) { const v = a * x + m * b, w = a * (x + m * b); return d ? [v, w] : [w, v]; }
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["4P2"] = "6ec25b";
+(window.MathsChapitres = window.MathsChapitres || {})["4P2"] = "49b511";

@@ -141,7 +141,7 @@ for (const c of chapters) {
         if (Object.prototype.toString.call(a) === '[object RegExp]') continue;
         if (/undefined|NaN|Infinity/.test(String(a))) { fail(`${c.id} « ${q.title} » : réponse déclarée ${a}`); continue; }
         const flat = F._flatAnswer(a);
-        if (values.has(flat) && values.get(flat) !== f.m) t.double = (t.double || 0) + 1;
+        if (values.has(flat) && values.get(flat) !== f.m && t.doubleAt !== t.n) { t.double = (t.double || 0) + 1; t.doubleAt = t.n; }
         values.set(flat, f.m);
         t.declared = (t.declared || 0) + 1;
         if (!options && E.validateAnswer(String(a), q)) t.accepted++; // QCM : mistakeFor n'est jamais appelé pour le bon choix

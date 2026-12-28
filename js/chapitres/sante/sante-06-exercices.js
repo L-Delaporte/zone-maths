@@ -244,7 +244,7 @@ A(v),
 `$f'(x) = ${K(n * a, P(n - 1))}$ et $f''(x) = ${K(n * (n - 1) * a * a, P(n - 2))}$. En $x = ${x0}$ : $${a} \\times ${this.paren(x0)} ${this.formatSign(b)} = ${w}$, donc $f''(${x0}) = ${n * (n - 1) * a * a} \\times ${this.pow(this.paren(w), n - 2)} = ${v}$.`);
 }
 if (fam === 1) {
-const a = this.randNonZero(-3, 3);
+const a = this.randNonZero(-6, 6);
 const e = ex(this.coefStr(a, 'x^2'));
 return this._Tx(this.makeMcq(T, 3, 'Dérivée seconde de $e^{ax^2}$', 'Dériver deux fois une composée',
 `Soit $f(x) = ${e}$ sur $\\mathbb{R}$. Déterminer $f''(x)$.`,
@@ -256,7 +256,7 @@ F2(`(${this.poly([[4 * a * a, 'x^2'], [2 * a, '']])})${e}`),
 [4 * a * a, 0, 2 * a], `On écrit $f''(x) = (\\alpha x^2 + \\beta x + \\gamma)${e}$ : saisir (α ; β ; γ).`);
 }
 if (fam === 2) {
-const k = this.randNonZero(-4, 4);
+const k = this.randNonZero(-7, 7);
 const e = ex(this.coefStr(k, 'x'));
 return this._Tx(this.makeMcq(T, 3, 'Dérivée seconde de $xe^{kx}$', 'Dériver deux fois un produit avec une composée',
 `Soit $f(x) = x${e}$ sur $\\mathbb{R}$. Déterminer $f''(x)$.`,
@@ -325,7 +325,7 @@ const R = (v) => `$[${v} ; +\\infty[$`; const Lf = (v) => `$]-\\infty ; ${v}]$`;
 const ans = up ? R(c) : Lf(c);
 const du = up ? L(2, p) : L(-2, p);
 return this.makeMcq(T, 4, 'Variations d\'une fonction composée', 'Étudier le signe de la dérivée d\'une composée',
-`Soit $f$ la fonction définie sur $\\mathbb{R}$ par $f(x) = ${f}$. Sur quel intervalle $f$ est-elle croissante ?`,
+`Soit $f$ la fonction définie sur $\\mathbb{R}$ par $f(x) = ${f}$. Sur quel intervalle, le plus étendu possible, $f$ est-elle croissante ?`,
 ans,
 [up ? Lf(c) : R(c), R(mc), Lf(mc), '$\\mathbb{R}$'],
 'Dérive la composée, puis étudie le signe de $f\'(x)$ : seul le facteur $u\'(x)$ peut changer de signe.',
@@ -339,7 +339,7 @@ const x0 = this.frac(-b, 3 * a);
 const R = (v) => `$[${v} ; +\\infty[$`; const Lf = (v) => `$]-\\infty ; ${v}]$`;
 const ans = a > 0 ? R(x0) : Lf(x0);
 return this.makeMcq(T, 4, 'Dérivée seconde et variations de $f\'$', 'Lire les variations de $f\'$ sur le signe de $f\'\'$',
-`Soit $f(x) = ${f}$ sur $\\mathbb{R}$. Sur quel intervalle la fonction dérivée $f'$ est-elle croissante ?`,
+`Soit $f(x) = ${f}$ sur $\\mathbb{R}$. Sur quel intervalle, le plus étendu possible, la fonction dérivée $f'$ est-elle croissante ?`,
 ans,
 [a > 0 ? Lf(x0) : R(x0), R(this.frac(b, 3 * a)), Lf(this.frac(b, 3 * a)), R(this.frac(-b, a)), '$\\mathbb{R}$'],
 '$f\'\'$ est la dérivée de $f\'$ : $f\'$ est croissante là où $f\'\' \\ge 0$.',
@@ -370,7 +370,7 @@ const b = this.randInt(-5, 5);
 const c = this.randNonZero(-3, 3);
 const d = this.randNonZero(-6, 6);
 const x0 = this.randNonZero(-3, 3);
-if (a * x0 + b === 0 || c * x0 * x0 + d === 0) return this._x1A3pt();
+if (b === 0 || a * x0 + b === 0 || c * x0 * x0 + d === 0) return this._x1A3pt();
 const v = a * (c * x0 * x0 + d) + (a * x0 + b) * 2 * c * x0;
 return this.makeExact('1A3', 3, 'Nombre dérivé d\'un produit',
 'Dériver un produit puis calculer un nombre dérivé',
@@ -387,6 +387,9 @@ const kind = this.randInt(0, 3);
 let f; let ans; let sol;
 if (kind === 0) { f = this.poly([[a, 'x^4'], [b, 'x^2']]); ans = 'Paire'; sol = `$f(-x) = ${this.poly([[a, '(-x)^4'], [b, '(-x)^2']])} = f(x)$ : $f$ est paire, sa courbe est symétrique par rapport à l'axe des ordonnées.`; }
 else if (kind === 1) { f = this.poly([[a, 'x^3'], [b, 'x']]); ans = 'Impaire'; sol = `$f(-x) = ${this.poly([[a, '(-x)^3'], [b, '(-x)']])} = ${this.poly([[-a, 'x^3'], [-b, 'x']])} = -f(x)$ : $f$ est impaire, sa courbe est symétrique par rapport à l'origine.`; }
+else if (kind === 2 && Math.random() < 0.5) { f = `${this.coefStr(a, 'x^2')}\\sqrt{x^2 + ${Math.abs(b)}}`; ans = 'Paire'; sol = `$(-x)^2 = x^2$, donc $f(-x) = f(x)$ : $f$ est paire, sa courbe est symétrique par rapport à l'axe des ordonnées.`; }
+else if (kind === 2 && Math.random() < 0.5) { f = `${this.coefStr(a, 'x^2')}\\sqrt{x^2 + ${Math.abs(b)}}`; ans = 'Paire'; sol = `$(-x)^2 = x^2$, donc $f(-x) = f(x)$ : $f$ est paire, sa courbe est symétrique par rapport à l'axe des ordonnées.`; }
+else if (kind === 2 && Math.random() < 0.5) { f = `${this.coefStr(a, 'x^2')}\\sqrt{x^2 + ${Math.abs(b)}}`; ans = 'Paire'; sol = `$(-x)^2 = x^2$, donc $f(-x) = f(x)$ : $f$ est paire, sa courbe est symétrique par rapport à l'axe des ordonnées.`; }
 else if (kind === 2) { f = `${this.coefStr(a, 'x')}\\sqrt{x^2 + ${Math.abs(b)}}`; ans = 'Impaire'; sol = `$\\sqrt{(-x)^2 + ${Math.abs(b)}} = \\sqrt{x^2 + ${Math.abs(b)}}$, donc $f(-x) = -f(x)$ : $f$ est impaire.`; }
 else { f = this.poly([[a, 'x^2'], [b, 'x'], [1, '']]); ans = 'Ni paire ni impaire'; sol = `$f(1) = ${a + b + 1}$ et $f(-1) = ${a - b + 1}$ : on n'a ni $f(-1) = f(1)$ ni $f(-1) = -f(1)$, donc $f$ n'est ni paire ni impaire.`; }
 if (kind === 3 && (a - b + 1 === a + b + 1 || a - b + 1 === -(a + b + 1))) return this._x1A3par();
@@ -423,12 +426,12 @@ return this.makeExact('1A4', 3, 'Croissance exponentielle discrète',
 this._xd(v, 2),
 `${t > 0 ? 'Augmenter' : 'Diminuer'} de $${Math.abs(t)}\\,\\%$ revient à multiplier par $${this.dec(q)}$.`,
 `Calcule $${this.dec(q)}^{${n}}$ puis multiplie par $${N0}$.`,
-`$N(${n}) = ${N0} \\times ${this.dec(q)}^{${n}} \\approx ${this.dec(v, 2)}$. La suite $(N(n))$ est géométrique de raison $${this.dec(q)}$ : c'est une évolution exponentielle.`,
+`$N(${n}) = ${N0} \\times ${this.dec(q)}^{${n}} ${Math.abs(N0 * q ** n - v) < 1e-7 ? '=' : '\\approx'} ${this.dec(v, 2)}$. La suite $(N(n))$ est géométrique de raison $${this.dec(q)}$ : c'est une évolution exponentielle.`,
 { instruction: 'Saisir la valeur arrondie au centième, par exemple 1102,5.' });
 },
 _x1A4dec() {
 const N0 = this.randChoice([50, 80, 100, 200, 500, 1000]);
-const k = this.randChoice([0.1, 0.2, 0.25, 0.5, 0.05, 2, 3]);
+const k = this.randChoice([0.1, 0.2, 0.25, 0.5, 0.05, 0.3, 0.4]);
 return this.makeExact('1A4', 2, 'Décroissance exponentielle $e^{-kt}$',
 'Dériver une fonction $t \\mapsto Ae^{-kt}$',
 `La quantité d'un médicament dans le sang est modélisée par $Q(t) = ${N0}e^{-${this.dec(k)}t}$ (en mg, $t$ en heures). Calculer $Q'(0)$, vitesse d'évolution de la quantité à l'instant $t = 0$ (en mg/h).`,

@@ -111,7 +111,7 @@ Son coefficient dominant est positif : $m^2 - m - 6 > 0$ pour $m \\in \\,]-\\inf
 2. On considère l'équation $x^2 - 5x + 3 = 0$.
  a) Justifier qu'elle admet deux solutions $x_1$ et $x_2$, sans les calculer.
  b) Calculer $\\frac{1}{x_1} + \\frac{1}{x_2}$ et $x_1^2 + x_2^2$.
-3. Déterminer deux nombres réels dont la somme vaut $10$ et le produit vaut $21$.`,
+3. **Pour aller plus loin** : déterminer deux nombres réels dont la somme vaut $10$ et le produit vaut $21$.`,
       solution: `**1.** Si $\\Delta > 0$, $x_1 = \\frac{-b - \\sqrt{\\Delta}}{2a}$ et $x_2 = \\frac{-b + \\sqrt{\\Delta}}{2a}$.
 - Somme : $x_1 + x_2 = \\frac{-2b}{2a} = -\\frac{b}{a}$.
 - Produit : $x_1 x_2 = \\frac{(-b)^2 - (\\sqrt{\\Delta})^2}{4a^2} = \\frac{b^2 - (b^2 - 4ac)}{4a^2} = \\frac{4ac}{4a^2} = \\frac{c}{a}$.
@@ -419,7 +419,9 @@ Or, pour $x = 2$ : $4 + 2 - 6 = 0$, et pour $x = -3$ : $9 - 3 - 6 = 0$. La contr
   ],
   "1A2": [
     { id: "1A2-ds-01", title: "Nombre dérivé par le taux de variation", difficulty: 1, points: 4,
-      statement: `Soit $f$ la fonction définie sur $\\mathbb{R}$ par $f(x) = x^2 + 3x$, et $\\mathcal{C}_f$ sa courbe représentative.
+      statement: `**Pour aller plus loin**, question 2 : calculer un nombre dérivé à partir de la définition n'est pas un attendu du programme de première.
+
+Soit $f$ la fonction définie sur $\\mathbb{R}$ par $f(x) = x^2 + 3x$, et $\\mathcal{C}_f$ sa courbe représentative.
 
 1. Pour $h \\neq 0$, montrer que le taux de variation de $f$ entre $1$ et $1 + h$ est égal à $5 + h$.
 2. En déduire que $f$ est dérivable en $1$ et donner $f'(1)$.
@@ -499,7 +501,9 @@ Quand $h \\to 0$, ce taux tend vers $3a^2$ : $f$ est dérivable en $a$ et $f'(a)
 
 **c)** La différence s'annule pour $x = 1$ (point de tangence) et pour $x = -2$. $f(-2) = -8$ (et $3 \\times (-2) - 2 = -8$) : $T$ recoupe $\\mathcal{C}$ au point $(-2 ; -8)$.` },
     { id: "1A2-ds-06", title: "Dérivable ou pas en zéro ?", difficulty: 3, points: 5,
-      statement: `On étudie la dérivabilité en $0$ de deux fonctions définies sur $\\mathbb{R}$ : $g(x) = |x|$ et $f(x) = x|x|$.
+      statement: `**Pour aller plus loin**, question 2. b) : calculer un nombre dérivé à partir de la définition n'est pas un attendu du programme de première.
+
+On étudie la dérivabilité en $0$ de deux fonctions définies sur $\\mathbb{R}$ : $g(x) = |x|$ et $f(x) = x|x|$.
 
 1. a) Pour $h \\neq 0$, calculer le taux de variation de $g$ entre $0$ et $h$, en distinguant $h > 0$ et $h < 0$.
    b) La fonction $g$ est-elle dérivable en $0$ ? Interpréter graphiquement.
@@ -514,7 +518,9 @@ Quand $h \\to 0$, ce taux tend vers $3a^2$ : $f$ est dérivable en $a$ et $f'(a)
 **b)** Quand $h \\to 0$, $|h| \\to 0$ : la limite existe et est finie. Donc $f$ est dérivable en $0$ et $f'(0) = 0$.
 La tangente à l'origine a pour équation $y = f'(0)(x - 0) + f(0)$, soit $y = 0$ : c'est l'axe des abscisses.` },
     { id: "1A2-ds-07", title: "Vitesse moyenne et vitesse instantanée", difficulty: 4, points: 7,
-      statement: `On lâche une bille sans vitesse initiale. On admet que la distance parcourue (en mètres) au bout de $t$ secondes est $d(t) = 5t^2$, pour $t \\in [0 ; 4]$.
+      statement: `**Pour aller plus loin**, question 3 : calculer un nombre dérivé à partir de la définition n'est pas un attendu du programme de première.
+
+On lâche une bille sans vitesse initiale. On admet que la distance parcourue (en mètres) au bout de $t$ secondes est $d(t) = 5t^2$, pour $t \\in [0 ; 4]$.
 
 1. Calculer la vitesse moyenne de la bille entre les instants $t = 0$ et $t = 4$.
 2. Soit $a \\in [0 ; 4[$ et $h > 0$ petit. Montrer que la vitesse moyenne entre les instants $a$ et $a + h$ est $10a + 5h$.
@@ -572,7 +578,9 @@ Alors $y = 3 \\times \\left(-\\frac{8}{7}\\right) + 5 = -\\frac{24}{7} + \\frac{
 $$f(2{,}1) \\approx 0 - \\frac{1}{2} \\times 0{,}1 = -0{,}05.$$
 (C'est l'ordonnée du point de $T_2$ d'abscisse $2{,}1$.)` },
     { id: "1A2-ds-10", title: "Nombre dérivé en un point quelconque", difficulty: 2, points: 5,
-      statement: `Soit $f$ la fonction définie sur $\\mathbb{R}$ par $f(x) = 2x^2 - x$ et $\\mathcal{C}$ sa courbe représentative.
+      statement: `**Pour aller plus loin**, question 1 : calculer un nombre dérivé à partir de la définition n'est pas un attendu du programme de première.
+
+Soit $f$ la fonction définie sur $\\mathbb{R}$ par $f(x) = 2x^2 - x$ et $\\mathcal{C}$ sa courbe représentative.
 
 1. Soit $a$ un réel. Pour $h \\neq 0$, montrer que $\\dfrac{f(a + h) - f(a)}{h} = 4a - 1 + 2h$. En déduire que $f$ est dérivable en $a$ et donner $f'(a)$.
 2. Déterminer le point de $\\mathcal{C}$ où la tangente est parallèle à la droite d'équation $y = 3x$, puis une équation de cette tangente.
@@ -590,7 +598,9 @@ Pour $h \\neq 0$, le taux de variation vaut $4a - 1 + 2h$. Quand $h$ tend vers $
 
 Cette tangente passe par $O(0 ; 0)$ si et seulement si $0 = -2a^2$, c'est-à-dire $a = 0$. Une seule tangente convient : celle au point d'abscisse $0$, d'équation $y = -x$.` },
     { id: "1A2-ds-11", title: "Coût marginal et coût moyen", difficulty: 3, points: 6,
-      statement: `Une entreprise fabrique $q$ objets par jour, avec $q \\in [1 ; 200]$. Le coût total de fabrication, en euros, est $C(q) = \\dfrac{q^2}{10} + 20q + 250$.
+      statement: `**Pour aller plus loin**, question 1 : calculer un nombre dérivé à partir de la définition n'est pas un attendu du programme de première.
+
+Une entreprise fabrique $q$ objets par jour, avec $q \\in [1 ; 200]$. Le coût total de fabrication, en euros, est $C(q) = \\dfrac{q^2}{10} + 20q + 250$.
 
 1. Soit $q \\in [1 ; 200]$. Pour $h \\neq 0$, calculer le taux de variation $\\dfrac{C(q + h) - C(q)}{h}$, puis en déduire que $C'(q) = \\dfrac{q}{5} + 20$.
 2. Les économistes appellent **coût marginal** le nombre $C'(q)$. Calculer $C'(50)$, puis le coût réel de fabrication du $51^{\\text{e}}$ objet, c'est-à-dire $C(51) - C(50)$. Comparer.
@@ -615,7 +625,9 @@ Pour $q \\in [1 ; 200]$, ce quotient est positif ou nul (carré au numérateur, 
 
 **5.** Pour $q = 50$, coût marginal et coût moyen sont égaux ($30$ €) : le coût moyen est minimal lorsqu'il est égal au coût marginal.` },
     { id: "1A2-ds-12", title: "Une tangente commune à deux courbes", difficulty: 4, points: 7,
-      statement: `Dans un repère, on considère les courbes $\\mathcal{P}_1$ d'équation $y = x^2$ et $\\mathcal{P}_2$ d'équation $y = -x^2 + 4x - 4$. On note $g(x) = -x^2 + 4x - 4$. On admet que la fonction carré a pour nombre dérivé $2a$ en tout réel $a$.
+      statement: `**Pour aller plus loin**, question 1 : calculer un nombre dérivé à partir de la définition n'est pas un attendu du programme de première.
+
+Dans un repère, on considère les courbes $\\mathcal{P}_1$ d'équation $y = x^2$ et $\\mathcal{P}_2$ d'équation $y = -x^2 + 4x - 4$. On note $g(x) = -x^2 + 4x - 4$. On admet que la fonction carré a pour nombre dérivé $2a$ en tout réel $a$.
 
 1. Montrer que, pour tout réel $b$, $g$ est dérivable en $b$ et $g'(b) = -2b + 4$ (on calculera le taux de variation de $g$ entre $b$ et $b + h$).
 2. Montrer que la tangente à $\\mathcal{P}_1$ au point d'abscisse $a$ a pour équation $y = 2ax - a^2$, et que la tangente à $\\mathcal{P}_2$ au point d'abscisse $b$ a pour équation $y = (4 - 2b)x + b^2 - 4$.
@@ -638,7 +650,9 @@ $$-(2 - b)^2 = b^2 - 4 \\iff -4 + 4b - b^2 = b^2 - 4 \\iff 2b^2 - 4b = 0 \\iff 2
 
 Réciproquement, ces deux droites conviennent (on vérifie par exemple $g(0) = -4$, $g'(0) = 4$ et $g(2) = 0$, $g'(2) = 0$). Il y a exactement deux tangentes communes.` },
 { id: "1A2-ds-13", title: "Nombre dérivé d'un trinôme et tangente horizontale", difficulty: 1, points: 4,
-      statement: `Soit $f$ la fonction définie sur $\\mathbb{R}$ par $f(x) = x^2 - 6x + 5$, et $\\mathcal{C}$ sa courbe représentative.
+      statement: `**Pour aller plus loin**, question 2 : calculer un nombre dérivé à partir de la définition n'est pas un attendu du programme de première.
+
+Soit $f$ la fonction définie sur $\\mathbb{R}$ par $f(x) = x^2 - 6x + 5$, et $\\mathcal{C}$ sa courbe représentative.
 
 1. Soient $a$ un réel et $h$ un réel non nul. Montrer que le taux de variation de $f$ entre $a$ et $a + h$ vaut $2a - 6 + h$.
 2. En déduire que $f$ est dérivable en $a$ et donner $f'(a)$.
@@ -654,7 +668,9 @@ $$\\frac{f(a + h) - f(a)}{h} = \\frac{2ah + h^2 - 6h}{h} = 2a + h - 6.$$
 **4.** La tangente est horizontale lorsque son coefficient directeur est nul : $2a - 6 = 0 \\iff a = 3$. Le point est $(3 ; f(3)) = (3 ; -4)$.
 Pour tout réel $x$, $(x - 3)^2 - 4 = x^2 - 6x + 9 - 4 = x^2 - 6x + 5 = f(x)$. Comme $(x - 3)^2 \\geqslant 0$, on a $f(x) \\geqslant -4 = f(3)$ : $f(3) = -4$ est le minimum de $f$ sur $\\mathbb{R}$, atteint en $x = 3$.` },
     { id: "1A2-ds-14", title: "Nombre dérivé de x ↦ 1/(x + 1)", difficulty: 2, points: 5,
-      statement: `Soit $f$ la fonction définie sur $]-1 ; +\\infty[$ par $f(x) = \\dfrac{1}{x + 1}$.
+      statement: `**Pour aller plus loin**, questions 2 et 5 : calculer un nombre dérivé à partir de la définition n'est pas un attendu du programme de première.
+
+Soit $f$ la fonction définie sur $]-1 ; +\\infty[$ par $f(x) = \\dfrac{1}{x + 1}$.
 
 1. Pour $h$ réel non nul tel que $h > -2$, montrer que $\\dfrac{f(1 + h) - f(1)}{h} = \\dfrac{-1}{2(2 + h)}$.
 2. En déduire $f'(1)$.
@@ -673,7 +689,9 @@ Pour tout réel $x$, $(x - 3)^2 - 4 = x^2 - 6x + 9 - 4 = x^2 - 6x + 5 = f(x)$. C
 
 **5.** $\\frac{f(h) - f(0)}{h} = \\frac{1}{h}\\left(\\frac{1}{1 + h} - 1\\right) = \\frac{-1}{1 + h}$, qui tend vers $-1$ : $f'(0) = -1$. Avec $f(0) = 1$, la tangente a pour équation $y = -x + 1$.` },
     { id: "1A2-ds-15", title: "Tangentes de pente donnée à une cubique", difficulty: 3, points: 6,
-      statement: `Soit $f$ la fonction définie sur $\\mathbb{R}$ par $f(x) = x^3 - 3x$, et $\\mathcal{C}$ sa courbe.
+      statement: `**Pour aller plus loin**, question 2 : calculer un nombre dérivé à partir de la définition n'est pas un attendu du programme de première.
+
+Soit $f$ la fonction définie sur $\\mathbb{R}$ par $f(x) = x^3 - 3x$, et $\\mathcal{C}$ sa courbe.
 
 1. Développer $(a + h)^3$, puis montrer que, pour $h \\neq 0$, le taux de variation de $f$ entre $a$ et $a + h$ vaut $3a^2 - 3 + 3ah + h^2$.
 2. En déduire $f'(a)$ pour tout réel $a$.
@@ -1507,7 +1525,9 @@ Donc $f'(x) = f(x)\\left(1 - f(x)\\right) \\leqslant \\frac{1}{4}$, avec égalit
       solution: `**1.** $u_0 = \\frac{1}{3}$ ; $u_1 = \\frac{3}{4}$ ; $u_2 = \\frac{5}{5} = 1$.
 
 **2.** $u_{n+1} = \\frac{2n + 3}{n + 4}$, donc
-$$u_{n+1} - u_n = \\frac{(2n+3)(n+3) - (2n+1)(n+4)}{(n+3)(n+4)} = \\frac{(2n^2 + 9n + 9) - (2n^2 + 9n + 4)}{(n+3)(n+4)} = \\frac{5}{(n+3)(n+4)}.$$
+$$u_{n+1} - u_n = \\frac{2n + 3}{n + 4} - \\frac{2n + 1}{n + 3}$$
+Le dénominateur commun est $(n+3)(n+4)$. Les numérateurs deviennent $(2n+3)(n+3) = 2n^2 + 9n + 9$ et $(2n+1)(n+4) = 2n^2 + 9n + 4$. Leur différence est $5$ :
+$$u_{n+1} - u_n = \\frac{5}{(n+3)(n+4)}$$
 Pour tout $n \\in \\mathbb{N}$, le dénominateur est strictement positif, donc $u_{n+1} - u_n > 0$ : la suite $(u_n)$ est strictement croissante.
 
 **3.** $2 - \\frac{5}{n+3} = \\frac{2(n+3) - 5}{n + 3} = \\frac{2n + 1}{n + 3} = u_n$. Comme $\\frac{5}{n+3} > 0$, $u_n < 2$.
@@ -1606,7 +1626,9 @@ Le plus grand terme est $u_3 = \\frac{9}{8}$.` },
       solution: `**1.** $u_0 = 1 - 0 = 1$ ; $u_3 = \\sqrt{4} - \\sqrt{3} = 2 - \\sqrt{3}$ ; $u_8 = \\sqrt{9} - \\sqrt{8} = 3 - 2\\sqrt{2}$.
 
 **2.** Avec la quantité conjuguée :
-$$u_n = \\frac{(\\sqrt{n+1} - \\sqrt{n})(\\sqrt{n+1} + \\sqrt{n})}{\\sqrt{n+1} + \\sqrt{n}} = \\frac{(n+1) - n}{\\sqrt{n+1} + \\sqrt{n}} = \\frac{1}{\\sqrt{n+1} + \\sqrt{n}}.$$
+$$(\\sqrt{n+1} - \\sqrt{n})(\\sqrt{n+1} + \\sqrt{n}) = (n+1) - n = 1$$
+On divise les deux membres par $\\sqrt{n+1} + \\sqrt{n}$, qui est strictement positif :
+$$u_n = \\frac{1}{\\sqrt{n+1} + \\sqrt{n}}$$
 
 **3.** Le dénominateur $d_n = \\sqrt{n+1} + \\sqrt{n}$ est strictement positif, donc $u_n > 0$.
 La fonction racine est strictement croissante, donc $\\sqrt{n+2} > \\sqrt{n+1}$ et $\\sqrt{n+1} > \\sqrt{n}$ : $d_{n+1} > d_n > 0$. La fonction inverse étant strictement décroissante sur $]0 ; +\\infty[$, $u_{n+1} = \\frac{1}{d_{n+1}} < \\frac{1}{d_n} = u_n$ : la suite est strictement décroissante.
@@ -1650,7 +1672,7 @@ Donc $u_0 > u_1 > u_2$, puis $u_2 < u_3 < u_4 < \\dots$ La suite n'est pas monot
 
 Les suites $(u_n)$ et $(v_n)$ ont le même premier terme $0$ et vérifient la même relation de récurrence $w_{n+1} = w_n + 2n + 1$. D'après la propriété rappelée (chaque terme est déterminé par le précédent : $u_1 = v_1$, puis $u_2 = v_2$, etc.), elles sont égales : $u_n = n^2$ pour tout $n$.
 
-*Autre méthode (calcul direct)* : en ajoutant les égalités $u_{k+1} - u_k = 2k + 1$ pour $k$ de $0$ à $n - 1$, on obtient $u_n - u_0 = 1 + 3 + \\dots + (2n - 1)$, somme de $n$ termes consécutifs d'une suite arithmétique, égale à $n \\times \\frac{1 + (2n - 1)}{2} = n^2$.
+*Autre méthode (calcul direct)* : en ajoutant les égalités $u_{k+1} - u_k = 2k + 1$ pour $k$ de $0$ à $n - 1$, on obtient $u_n - u_0 = 1 + 3 + \\dots + (2n - 1)$, somme de $n$ termes consécutifs d'une suite arithmétique (chapitre 1A6), égale à $n \\times \\frac{1 + (2n - 1)}{2} = n^2$.
 
 **3.** Par la récurrence : $u_{n+1} - u_n = 2n + 1 > 0$ pour tout entier naturel $n$.
 
@@ -1791,7 +1813,7 @@ Les termes de rang pair et ceux de rang impair forment chacun une suite croissan
 4. a) En appliquant la question 3 avec $n = 1, 2, 4, \\ldots, 2^{p-1}$, montrer que pour tout entier $p \\geqslant 1$ :
 $$H_{2^p} \\geqslant 1 + \\frac{p}{2}.$$
  b) En déduire un entier $N$ tel que $H_N \\geqslant 10$.
-5. Justifier que, pour tout réel $M$, il existe un rang à partir duquel $H_n > M$. La suite $(H_n)$ est-elle majorée ?`,
+5. Justifier que, pour tout réel $M$, il existe un rang à partir duquel $H_n > M$. Existe-t-il un nombre que les termes de la suite $(H_n)$ ne dépassent jamais ?`,
       solution: `**1.** $H_1 = 1$ ; $H_2 = \\frac{3}{2}$ ; $H_3 = \\frac{3}{2} + \\frac{1}{3} = \\frac{11}{6}$ ; $H_4 = \\frac{11}{6} + \\frac{1}{4} = \\frac{25}{12}$.
 
 **2.** $H_{n+1} - H_n = \\frac{1}{n + 1} > 0$ : $(H_n)$ est strictement croissante.
@@ -1806,7 +1828,7 @@ Elle comporte $H_1 = 1$ et $p$ différences de la forme $H_{2m} - H_m$ (avec $m 
 
 **b)** $1 + \\frac{p}{2} \\geqslant 10 \\iff p \\geqslant 18$. Avec $N = 2^{18} = 262\\,144$, $H_N \\geqslant 10$.
 
-**5.** Soit $M$ un réel. On choisit un entier $p$ tel que $1 + \\frac{p}{2} > M$. Alors $H_{2^p} > M$ et, la suite étant croissante, $H_n \\geqslant H_{2^p} > M$ pour tout $n \\geqslant 2^p$. La suite $(H_n)$ n'est donc pas majorée (bien que ses termes ajoutés $\\frac{1}{n}$ deviennent aussi petits que l'on veut).` },
+**5.** Soit $M$ un réel. On choisit un entier $p$ tel que $1 + \\frac{p}{2} > M$. Alors $H_{2^p} > M$ et, la suite étant croissante, $H_n \\geqslant H_{2^p} > M$ pour tout $n \\geqslant 2^p$. Aucun nombre n'est donc plus grand que tous les termes de la suite, alors que les nombres ajoutés, $\\frac{1}{n}$, deviennent aussi petits que l'on veut. En Terminale, on dira que la suite n'est pas majorée.` },
     { id: "1A5-ds-17", title: "Raisonner par disjonction des cas et par l'absurde", difficulty: 3, points: 6,
       statement: `On considère la suite $(u_n)$ définie pour tout entier naturel $n$ par $u_n = n^2 + 3 \\times (-1)^n$.
 
@@ -2747,7 +2769,7 @@ $$\\overrightarrow{MA} \\cdot \\overrightarrow{BC} + \\overrightarrow{MB} \\cdot
 
 **Partie B.** Dans un repère orthonormé, on donne $A(1 ; 4)$, $B(-2 ; 0)$ et $C(4 ; 0)$.
 
-3. Déterminer une équation de la hauteur issue de $B$ (droite passant par $B$ et de vecteur normal $\\overrightarrow{AC}$).
+3. Soit $M(x ; y)$ un point du plan. À l'aide d'un produit scalaire, traduire par une équation que $M$ appartient à la hauteur issue de $B$.
 4. En déduire les coordonnées de l'orthocentre $H$ du triangle $ABC$, puis vérifier que $\\overrightarrow{CH} \\cdot \\overrightarrow{AB} = 0$.`,
       solution: `**1.** Avec $\\overrightarrow{BC} = \\overrightarrow{MC} - \\overrightarrow{MB}$, $\\overrightarrow{CA} = \\overrightarrow{MA} - \\overrightarrow{MC}$ et $\\overrightarrow{AB} = \\overrightarrow{MB} - \\overrightarrow{MA}$, la somme vaut, par bilinéarité :
 $$\\overrightarrow{MA} \\cdot \\overrightarrow{MC} - \\overrightarrow{MA} \\cdot \\overrightarrow{MB} + \\overrightarrow{MB} \\cdot \\overrightarrow{MA} - \\overrightarrow{MB} \\cdot \\overrightarrow{MC} + \\overrightarrow{MC} \\cdot \\overrightarrow{MB} - \\overrightarrow{MC} \\cdot \\overrightarrow{MA}.$$
@@ -2757,7 +2779,7 @@ Par symétrie du produit scalaire, les termes s'annulent deux à deux : la somme
 
 On a démontré que **les trois hauteurs d'un triangle sont concourantes** (en l'orthocentre).
 
-**3.** $\\overrightarrow{AC}(3 ; -4)$. La hauteur issue de $B$ a une équation de la forme $3x - 4y + c = 0$ ; elle passe par $B(-2 ; 0)$ : $-6 + c = 0$, donc $c = 6$. Équation : $3x - 4y + 6 = 0$.
+**3.** $M$ appartient à la hauteur issue de $B$ si et seulement si $\\overrightarrow{BM} \\cdot \\overrightarrow{AC} = 0$. Or $\\overrightarrow{BM}(x + 2 ; y)$ et $\\overrightarrow{AC}(3 ; -4)$ : on obtient $3(x + 2) - 4y = 0$, soit $3x - 4y + 6 = 0$.
 
 **4.** $[BC]$ est porté par l'axe des abscisses : la hauteur issue de $A$ est la droite verticale $x = 1$. En reportant dans l'équation précédente : $3 - 4y + 6 = 0$, d'où $y = \\frac{9}{4}$. Donc $H\\left(1 ; \\frac{9}{4}\\right)$.
 
@@ -2876,11 +2898,11 @@ Les droites $(AB)$ et $(AE)$ sont perpendiculaires : l'angle $\\widehat{BAE}$ es
   ],
   "1G3": [
     { id: "1G3-ds-01", title: "Al-Kashi : une longueur, un angle", difficulty: 1, points: 4, calculator: true,
-      statement: `1. Dans un triangle $ABC$, on donne $AB = 5$, $AC = 8$ et $\\widehat{BAC} = 60^\\circ$. Calculer $BC$.
+      statement: `1. Dans un triangle $ABC$, on donne $AB = 3$, $AC = 8$ et $\\widehat{BAC} = 60^\\circ$. Calculer $BC$.
 2. Un triangle $EFG$ a pour côtés $EF = 4$, $FG = 5$ et $EG = 6$.
  a) Quel est son plus grand angle ? Justifier.
  b) Calculer le cosinus de cet angle, puis une mesure arrondie au dixième de degré. Le triangle est-il rectangle ? obtusangle ?`,
-      solution: `**1.** Théorème d'Al-Kashi : $BC^2 = AB^2 + AC^2 - 2 \\times AB \\times AC \\times \\cos\\widehat{BAC} = 25 + 64 - 2 \\times 5 \\times 8 \\times \\frac{1}{2} = 89 - 40 = 49$.
+      solution: `**1.** Théorème d'Al-Kashi : $BC^2 = AB^2 + AC^2 - 2 \\times AB \\times AC \\times \\cos\\widehat{BAC} = 9 + 64 - 2 \\times 3 \\times 8 \\times \\frac{1}{2} = 73 - 24 = 49$.
 Donc $BC = 7$.
 
 **2. a)** Dans un triangle, le plus grand angle est opposé au plus grand côté : c'est l'angle $\\widehat{EFG}$, opposé à $[EG]$.
@@ -3261,7 +3283,7 @@ $P(\\overline{T}) = 1 - 0{,}0484 = 0{,}9516$ et $P(M \\cap \\overline{T}) = 0{,}
 
 **c)** $P(\\overline{A} \\cap B) = P(B) - P(A \\cap B) = 0{,}5 - 0{,}2 = 0{,}3$ et $P(\\overline{A}) \\times P(B) = 0{,}6 \\times 0{,}5 = 0{,}3$ : $\\overline{A}$ et $B$ sont indépendants (ce qui est conforme à la propriété : si $A$ et $B$ sont indépendants, $\\overline{A}$ et $B$ le sont aussi).
 
-**2.** Situation d'équiprobabilité sur $\\{1, 2, 3, 4, 5, 6\\}$.
+**2.** Situation d'équiprobabilité sur $\\{1 ; 2 ; 3 ; 4 ; 5 ; 6\\}$.
 
 **a)** $A = \\{2 ; 4 ; 6\\}$, $B = \\{5 ; 6\\}$, $A \\cap B = \\{6\\}$. $P(A) \\times P(B) = \\frac{1}{2} \\times \\frac{1}{3} = \\frac{1}{6} = P(A \\cap B)$ : indépendants.
 
@@ -3849,7 +3871,7 @@ $E(Y^2) = 81 \\times 0{,}1 + 1 \\times 0{,}9 = 9$, donc $V(Y) = 9$ et $\\sigma(Y
 
 **4.** Les deux jeux ont la même espérance, mais les gains de B sont beaucoup plus dispersés autour de $0$ ($\\sigma(Y) = 3\\sigma(X)$) : le jeu B est plus risqué. Un joueur prudent préférera le jeu A.
 
-**5.** $Z = 3X$. Par linéarité, $E(Z) = 3E(X) = 0$ et $V(Z) = 3^2 V(X) = 9$.
+**5.** $Z = 3X$. Par linéarité, $E(Z) = 3E(X) = 0$. De plus $Z^2 = 9X^2$, donc $V(Z) = E(Z^2) - 0^2 = 9E(X^2) = 9$.
 
 B et C ont même espérance et même variance, mais pas la même loi : $Z$ prend les valeurs $-3$ et $3$ avec probabilité $\\frac{1}{2}$, tandis que $Y$ prend les valeurs $-1$ et $9$. L'espérance et la variance ne suffisent pas à caractériser une loi.` },
     { id: "1S2-ds-15", title: "Nombre de piles en trois lancers", difficulty: 3, points: 6,
@@ -4278,7 +4300,7 @@ def frequence_retour(N):
     resultats = [... for i in range(N)]
     return ...
 \`\`\`
-5. Vers quelle valeur la fréquence renvoyée par \`frequence_retour(10000)\` devrait-elle être proche ?`,
+5. De quelle valeur la fréquence renvoyée par \`frequence_retour(10000)\` devrait-elle être proche ?`,
       solution: `**1.** \`randint(0, 1)\` renvoie $0$ ou $1$ avec la même probabilité $\\frac{1}{2}$ ; l'expression vaut alors $-1$ ou $1$, chacun avec probabilité $\\frac{1}{2}$. Chaque passage dans la boucle ajoute donc un pas de $\\pm 1$ équiprobable, et il y a $4$ passages.
 
 **2.** Si le pion fait $a$ pas en avant et $4 - a$ en arrière, $X = a - (4 - a) = 2a - 4$, avec $a \\in \\{0, 1, 2, 3, 4\\}$ : $X \\in \\{-4 ; -2 ; 0 ; 2 ; 4\\}$.
@@ -4336,7 +4358,8 @@ def verif(N):
 \`\`\`
 
 **4.** $f(1) = \\frac{1 \\times 2 \\times 3}{6} = 1$. Puis
-$$f(n + 1) - f(n) = \\frac{(n + 1)(n + 2)(2n + 3) - n(n + 1)(2n + 1)}{6} = \\frac{(n + 1)\\left[2n^2 + 7n + 6 - 2n^2 - n\\right]}{6} = \\frac{(n + 1)(6n + 6)}{6} = (n + 1)^2.$$
+on met $\\dfrac{n + 1}{6}$ en facteur dans $f(n + 1) - f(n)$. L'autre facteur est $(n + 2)(2n + 3) - n(2n + 1) = 2n^2 + 7n + 6 - 2n^2 - n = 6n + 6$. Donc :
+$$f(n + 1) - f(n) = \\frac{(n + 1)(6n + 6)}{6} = (n + 1)^2.$$
 Or $S(1) = 1$ et $S(n + 1) - S(n) = (n + 1)^2$. Les suites $(S(n))$ et $(f(n))$ ont le même premier terme et vérifient la même relation de récurrence $w_{n+1} = w_n + (n + 1)^2$. Une suite définie par récurrence étant entièrement déterminée par ces deux données, elles sont égales terme à terme, donc $S(n) = f(n)$ pour tout $n \\geqslant 1$.
 
 **5.**

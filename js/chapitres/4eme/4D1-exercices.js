@@ -1005,4 +1005,4 @@ indice: 'Commence par ranger la série et par trouver sa médiane.', indice2: `L
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["4D1"] = "6ec25b";
+(window.MathsChapitres = window.MathsChapitres || {})["4D1"] = "49b511";

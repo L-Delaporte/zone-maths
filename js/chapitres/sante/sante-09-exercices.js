@@ -41,8 +41,8 @@ String(a + b),
 _xTS1sig(tier) {
 const [n, p, s] = this.randChoice([[100, 0.5, 5], [16, 0.5, 2], [36, 0.5, 3], [64, 0.5, 4], [100, 0.2, 4], [100, 0.1, 3], [25, 0.2, 2], [400, 0.2, 8], [150, 0.4, 6], [48, 0.25, 3], [192, 0.25, 6], [900, 0.1, 9], [225, 0.2, 6], [196, 0.5, 7]]);
 const ctx = this.randChoice([
-[`Un QCM comporte $${n}$ questions indépendantes ; un candidat répond au hasard et a une probabilité $${this.dec(p)}$ de bien répondre à chacune. On note $X$ le nombre de bonnes réponses.`, 'bonne réponse'],
-[`Un tireur tire $${n}$ fois sur une cible, de façon indépendante ; à chaque tir, il atteint la cible avec la probabilité $${this.dec(p)}$. On note $X$ le nombre de tirs réussis.`, 'tir réussi'],
+[`On pose $${n}$ fois la même question, chaque fois à une autre personne ; les réponses sont indépendantes et chacune est « oui » avec la probabilité $${this.dec(p)}$. On note $X$ le nombre de « oui ».`, 'réponse « oui »'],
+[`Un jeu en ligne est joué $${n}$ fois, de façon indépendante ; chaque partie est gagnée avec la probabilité $${this.dec(p)}$. On note $X$ le nombre de parties gagnées.`, 'partie gagnée'],
 [`Un standard reçoit $${n}$ appels indépendants ; chaque appel aboutit à une vente avec la probabilité $${this.dec(p)}$. On note $X$ le nombre de ventes.`, 'vente']
 ]);
 const V = Math.round(n * p * (1 - p) * 100) / 100;
@@ -85,7 +85,7 @@ pp(n, p),
 ), [n, this._Tq(ctx[1], ctx[2])], 'Saisir le couple (n ; p), $p$ sous forme de fraction irréductible.');
 }
 if (tier === 1) {
-const n = this.randInt(4, 10);
+const n = this.randChoice([4, 6, 7, 8, 9, 10]);
 const k = this.randInt(2, n - 2);
 const c = this._TGSX_binom(n, k);
 const fact = (m) => { let r = 1; for (let i = 2; i <= m; i++) r *= i; return r; };
@@ -269,6 +269,8 @@ const a = xs[this.randInt(1, k - 2)];
 const op = this.randChoice(['\\le', '<', '>', '\\ge']);
 const ok = (x) => (op === '\\le' ? x <= a : op === '<' ? x < a : op === '>' ? x > a : x >= a);
 const res = xs.reduce((s, x, i) => s + (ok(x) ? ps[i] : 0), 0) / 100;
+const pa = ps[xs.indexOf(a)];
+if (res === 0.5 || Math.round(100 * res) === pa || Math.abs(Math.round(200 * res) - 100) === pa) return this._x1S2cum(tier);
 return this.makeExact('1S2', tier, 'Probabilité d\'un événement $\\{X \\le a\\}$',
 'Interpréter et calculer $P(X \\le a)$ à partir de la loi de $X$',
 `La loi de probabilité d'une variable aléatoire $X$ est donnée par le tableau :${this._xtab(['$x_i$', ...xs.map((x) => `$${x}$`)], [['$P(X = x_i)$', ...ps.map((p) => `$${this.dec(p / 100)}$`)]])}Calculer $P(X ${op} ${a})$.`,
@@ -282,7 +284,7 @@ xs.filter(ok).length === 1
 },
 _x1S2jeu() {
 const faces = 6;
-const win = this.randInt(1, 3);
+const win = this.randInt(1, 2);
 const g = this.randInt(2, 10);
 const m = this.randInt(1, 4);
 const ask = this.randInt(0, 1);
@@ -303,14 +305,14 @@ do { ps = [this.randInt(1, 8), this.randInt(1, 8)].map((x) => x * 10); } while (
 ps.push(100 - ps[0] - ps[1]);
 const E = xs.reduce((s, x, i) => s + x * ps[i], 0) / 100;
 const Vv = xs.reduce((s, x, i) => s + (x - E) ** 2 * ps[i], 0) / 100;
-if (Vv === 0) return this._x1S2sd();
+if (Math.abs(E) < 0.35 || E === 1) return this._x1S2sd();
 return this.makeExact('1S2', 4, 'Écart type d\'une variable aléatoire',
 'Calculer l\'écart type $\\sigma(X) = \\sqrt{V(X)}$',
 `La loi de $X$ est donnée par :${this._xtab(['$x_i$', ...xs.map((x) => `$${x}$`)], [['$P(X = x_i)$', ...ps.map((p) => `$${this.dec(p / 100)}$`)]])}Calculer l'écart type $\\sigma(X)$, arrondi au centième.`,
 this._xd(Math.round(Math.sqrt(Vv) * 100) / 100, 2),
 'Calcule d\'abord l\'espérance $E(X)$.',
 '$V(X) = \\sum p_i (x_i - E(X))^2$ (ou $E(X^2) - E(X)^2$), puis $\\sigma(X) = \\sqrt{V(X)}$.',
-`$E(X) = ${xs.map((x, i) => `${this.dec(ps[i] / 100)} \\times ${this.paren(x)}`).join(' + ')} = ${this.dec(E)}$. $V(X) = ${this.dec(Vv, 6)}$, donc $\\sigma(X) = \\sqrt{${this.dec(Vv, 6)}} \\approx ${this.dec(Math.sqrt(Vv), 2)}$.`,
+`$E(X) = ${xs.map((x, i) => `${this.dec(ps[i] / 100)} \\times ${this.paren(x)}`).join(' + ')} = ${this.dec(E)}$.\n\n$E(X^2) = ${xs.map((x, i) => `${this.dec(ps[i] / 100)} \\times ${this.paren(x)}^2`).join(' + ')} = ${this.dec(Vv + E * E, 6)}$.\n\n$V(X) = ${this.dec(Vv + E * E, 6)} - ${this.paren(this.dec(E))}^2 = ${this.dec(Vv, 6)}$, donc $\\sigma(X) = \\sqrt{${this.dec(Vv, 6)}} ${Math.abs(Math.sqrt(Vv) * 100 - Math.round(Math.sqrt(Vv) * 100)) < 1e-7 ? '=' : '\\approx'} ${this.dec(Math.sqrt(Vv), 2)}$.`,
 { instruction: 'Saisir la valeur arrondie au centième, par exemple 1,73.' });
 },
 _x1S2urne() {
@@ -326,6 +328,7 @@ if (shared) g[1] = g[0];
 const val = shared && Math.random() < 0.8 ? g[0] : this.randChoice(g);
 const idx = [0, 1, 2].filter((i) => g[i] === val);
 const k = idx.reduce((t, i) => t + n[i], 0);
+if (3 * k === N || [0, 1, 2].some((i) => g[i] !== val && n[i] === k)) return this._x1S2urne();
 const G = (i) => `Une boule ${cols[i][0]} ${g[i] > 0 ? `rapporte $${g[i]}$ euros` : g[i] < 0 ? `fait perdre $${-g[i]}$ euros` : 'ne rapporte rien'}.`;
 const B = (i) => `$${n[i]}$ boule${n[i] > 1 ? 's' : ''} ${cols[i][n[i] > 1 ? 1 : 0]}`;
 return this.makeExact('1S2', 1, 'Loi de probabilité à partir d\'une urne',
@@ -344,6 +347,7 @@ do { xs = Array.from({ length: m }, () => this.randInt(-10, 20)).sort((u, v) => 
 let ps;
 do { ps = Array.from({ length: m }, () => this.randInt(1, 6)); } while (ps.reduce((t, p) => t + p, 0) !== 10);
 const k = this.randInt(0, m - 1);
+if (xs[k] === 0) return this._x1S2espm();
 const S = xs.reduce((t, x, i) => t + x * ps[i], 0);
 const E = S / 10;
 const known = S - xs[k] * ps[k];
@@ -361,7 +365,8 @@ String(xs[k]),
 { instruction: 'Saisir un nombre entier.' });
 },
 _x1S2kh() {
-const E = this.randNonZero(-30, 40) / 10;
+let E;
+do { E = this.randNonZero(-30, 40) / 10; } while (E === 1 || E === 2);
 const Vv = this.randInt(1, 60) / 10;
 const m2 = Math.round((Vv + E * E) * 100) / 100;
 return this.makeExact('1S2', 3, 'Formule de König-Huygens',
@@ -394,8 +399,8 @@ if (xq) return xq;
 const P = (c) => this._1re_p(c);
 if (tier === 1) {
 const k = this.randInt(3, 4);
-const { vals, pr } = this._1S2_law(k);
-const h = this.randInt(0, k - 1);
+let vals, pr, h;
+do { ({ vals, pr } = this._1S2_law(k)); h = this.randInt(0, k - 1); } while (pr[h] === 50 || k * pr[h] === 100);
 const s = 100 - pr[h];
 return this.makeMcq('1S2', 1, 'Loi de probabilité : probabilité manquante',
 "Utiliser que la somme des probabilités vaut 1",
@@ -423,8 +428,8 @@ return this.makeMcq('1S2', 2, 'Calcul de l\'espérance',
 }
 if (tier === 3) {
 if (this.randInt(0, 1) === 0) {
-const a = this.randNonZero(-5, 5); const b = this.randInt(-9, 9);
-const E = this.randInt(-30, 30) / 10;
+const a = this.randChoice([-5, -4, -3, -2, 2, 3, 4, 5]); const b = this.randNonZero(-9, 9);
+const E = this.randNonZero(-30, 30) / 10;
 const Y = this.poly([[a, 'X'], [b, '']]);
 return this.makeMcq('1S2', 3, 'Espérance de $aX + b$',
 "Utiliser la linéarité $E(aX + b) = aE(X) + b$",
@@ -438,7 +443,8 @@ return this.makeMcq('1S2', 3, 'Espérance de $aX + b$',
 }
 const k = 3;
 const { vals, pr } = this._1S2_law(k, 10);
-const gains = vals.map((v) => Math.abs(v) * this.randChoice([1, 2, 5]) + this.randInt(0, 3));
+let gains;
+do { gains = vals.map((v) => Math.abs(v) * this.randChoice([1, 2, 5]) + this.randInt(0, 3)); } while (new Set(gains).size < k);
 const G = gains.reduce((a, g, i) => a + g * pr[i], 0);
 return this.makeMcq('1S2', 3, 'Jeu équitable',
 "Un jeu est équitable si l'espérance du gain algébrique est nulle",
@@ -451,8 +457,11 @@ return this.makeMcq('1S2', 3, 'Jeu équitable',
 );
 }
 const k = this.randInt(2, 3);
-const { vals, pr } = this._1S2_law(k, k === 2 ? 10 : 10);
-const E = vals.reduce((a, v, i) => a + v * pr[i], 0) / 100;
+let vals, pr, E;
+do {
+({ vals, pr } = this._1S2_law(k, 10));
+E = vals.reduce((a, v, i) => a + v * pr[i], 0) / 100;
+} while (E === 0 || E === 1);
 const E2 = vals.reduce((a, v, i) => a + v * v * pr[i], 0) / 100;
 const Vv = E2 - E * E;
 const askSigma = false;
@@ -463,7 +472,7 @@ return this.makeMcq('1S2', 4, 'Calcul de la variance',
 [`$V(X) = ${this.dec(E2)}$`, `$V(X) = ${this.dec(E2 + E * E)}$`, `$V(X) = ${this.dec(Math.sqrt(Math.abs(Vv)))}`.replace(/$/, '$'), `$V(X) = ${this.dec(Vv + 1)}$`, `$V(X) = ${this.dec(E2 - E)}$`],
 "Calcule $E(X)$ puis $E(X^2) = \\sum x_i^2 P(X = x_i)$.",
 "Calcule $E(X)$ et $E(X^2)$, puis retranche $E(X)^2$ à $E(X^2)$.",
-`$E(X) = ${this.dec(E)}$, $E(X^2) = ${vals.map((v, i) => `${this.paren(v)}^2 \\times ${P(pr[i])}`).join(' + ')} = ${this.dec(E2)}$. Donc $V(X) = ${this.dec(E2)} - ${this.paren(this.dec(E))}^2 = ${this.dec(Vv)}$${askSigma ? '' : ''}.`
+`$E(X) = ${vals.map((v, i) => `${this.paren(v)} \\times ${P(pr[i])}`).join(' + ')} = ${this.dec(E)}$.\n\n$E(X^2) = ${vals.map((v, i) => `${this.paren(v)}^2 \\times ${P(pr[i])}`).join(' + ')} = ${this.dec(E2)}$.\n\nDonc $V(X) = ${this.dec(E2)} - ${this.paren(this.dec(E))}^2 = ${this.dec(Vv)}$.`
 );
 },
 _x1S2equi(tier) {

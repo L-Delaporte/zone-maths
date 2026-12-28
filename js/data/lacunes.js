@@ -284,7 +284,7 @@ window.MATHS_LACUNES.skills.push(
   { id: 'lit-equation', domain: 'litteral', level: '4eme', label: 'Résoudre une équation ax + b = c', requires: ['lit-inconnu'],
     uses: ['rel-addition', 'rel-soustraction', 'rel-produit', 'fra-egales'],
     sources: [['4N5', 2, 'Résolution d\'équation $ax + b = c$', 'Résolution d\'équation $ax - b = c$']],
-    method: ['5N5', 'Pour aller plus loin — Méthode : Résoudre $ax + b = c$'] },
+    method: ['5N5', 'Résoudre $ax + b = c$'] },
   { id: 'lit-equation-double', domain: 'litteral', level: '4eme', label: 'Résoudre une équation ax + b = cx + d', requires: ['lit-equation', 'lit-reduire'],
     uses: ['lit-reduire-signes', 'rel-soustraction', 'rel-produit'],
     sources: [['4N5', 3, 'Équation avec l\'inconnue des deux côtés', 'Équation avec inconnue des deux côtés (terme en x négatif)']],

@@ -917,4 +917,4 @@ indice2: `Écris $\\cos$, $\\sin$ et $\\tan$ des deux angles avec $${ad}$, $${op
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["G2"] = "44c351";
+(window.MathsChapitres = window.MathsChapitres || {})["G2"] = "bcb9d3";

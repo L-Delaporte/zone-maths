@@ -2003,6 +2003,16 @@ Object.assign(VERIFIERS, ((V) => {
       const exp = `Si ${non(m[2])}, alors ${non(m[1])}.`;
       return A === exp || `contraposée ${A} ≠ ${exp}`;
     }
+    if (/Raisonnement par contraposée/.test(T(q)) && !/n'a pas de racine réelle, alors/.test(st)) {
+      // autres propriétés admises : on lit leur conclusion (b ou c, positif ou négatif), puis le coefficient de T
+      const p = st.match(/alors \$([bc]) ([<>]) 0\$/);
+      const t = st.match(/T\(x\) = x\^2 ([+-]) (\d*)x ([+-]) (\d+)\$/);
+      if (!p || !t) return 'propriété illisible';
+      const co = p[1] === 'b' ? +(t[1] + (t[2] || 1)) : +(t[3] + t[4]);
+      if ((p[2] === '>') === co > 0) return /ne permet pas/.test(A) || 'conclusion fausse';
+      const h = st.match(/deux racines strictement (positives|négatives)/);
+      return A === (h ? `$T$ n'a pas deux racines strictement ${h[1]}.` : 'Il existe un réel $x$ tel que $T(x) \\le 0$.') || 'conclusion fausse';
+    }
     if (/Raisonnement par contraposée/.test(T(q))) {
       const c = +(st.match(/T\(x\) = x\^2 [+-] \d*x? ?([+-]) (\d+)\$/) || []).slice(1).join('').replace('+', '');
       if (!Number.isFinite(c) || c === 0) return 'coefficient c illisible';
@@ -2384,9 +2394,13 @@ Object.assign(VERIFIERS, ((V) => {
       return near(num(rhs(A)), (b * b + c * c - a * a) / (2 * b * c)) || 'cosinus faux';
     }
     if (/Mesure d'un angle/.test(T(q))) {
-      const a = g(/BC = (\d+)/); const b = g(/AC = (\d+)/); const c = g(/AB = (\d+)/);
-      const ang = Math.acos((b * b + c * c - a * a) / (2 * b * c)) * 180 / Math.PI;
-      return near(num(A.replace(/\^\\circ/, '')), ang, 1e-9) || 'angle faux';
+      // Recalcul par coordonnées : B(0 ; 0), C(BC ; 0) et A d'après ses distances à B et à C
+      const bc = g(/BC = (\d+)/); const ac = g(/AC = (\d+)/); const ab = g(/AB = (\d+)/);
+      const xa = (ab * ab - ac * ac + bc * bc) / (2 * bc); const R = { A: [xa, Math.sqrt(ab * ab - xa * xa)], B: [0, 0], C: [bc, 0] };
+      const [, p, v, r] = st.match(/widehat\{(\w)(\w)(\w)\}/); const dir = (m) => Math.atan2(R[m][1] - R[v][1], R[m][0] - R[v][0]);
+      let ang = Math.abs(dir(p) - dir(r)) * 180 / Math.PI; if (ang > 180) ang = 360 - ang;
+      if (Math.abs(ang % 1 - 0.5) < 0.05) return 'arrondi trop serré';
+      return near(num(A.replace(/\^\\circ/, '')), Math.round(ang), 1e-9) || 'angle faux';
     }
     if (/Vecteur normal/.test(T(q))) {
       const e = st.match(/d'équation \$(.*) = 0\$/)[1];
@@ -9804,7 +9818,7 @@ addPre(( (V) => {
     'Fluctuation d\'échantillonnage': (q, s) => { const p = nv(mat(s, /\$p = (.*?)\$/)[1]); const e = nv(mat(s, /au plus \$(.*?)\$ de/)[1]); const fs = mat(s, /observées sont : \$(.*?)\$\. Combien/)[1].split(/\$ ; \$/).map(nv); return cmp(q, fs.filter((f) => Math.abs(f - p) <= e + 1e-9).length); },
     'Programme simulant des échantillons': (q, s) => {
       if (/Que représente/.test(s)) { const ok = q.options.filter((o) => /^Le nombre d'échantillons/.test(o)); return ok.length === 1 && q.answer === ok[0] ? true : 'option juste'; }
-      const m = mat(s, /for k in range\((\d+)\):\n\s+if abs\(frequence\((\d+)\)/);
+      const m = mat(s, /for k in range\((\d+)\):\n\s+(?:if abs\(|f = )frequence\((\d+)\)/);
       return cmp(q, /Combien d'échantillons/.test(s) ? +m[1] : +m[1] * +m[2]);
     },
     'Lire un programme de simulation': (q, s) => {

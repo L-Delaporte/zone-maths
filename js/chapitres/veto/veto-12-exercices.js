@@ -99,7 +99,7 @@ const v = this.randChoice([1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 16, 20, 25]);
 const dl = this.randChoice([1, 2, 5]);
 const al = this.randChoice([1, 5, 10]);
 if (this.randInt(0, 2) === 0) {
-const nn = this.randChoice([10, 20, 25, 50, 100, 200, 400]);
+const nn = this.randChoice([10, 20, 25, 40, 50, 100]);
 const A = (x) => `$V(M_n) = ${D(x)}$`;
 return this.makeMcq('TS2', 4, 'Variance de la moyenne empirique',
 "Appliquer $V(M_n) = \\frac{V(X)}{n}$",
@@ -153,7 +153,7 @@ this._xd(r * s10 / 10),
 { instruction: this._XDEC });
 },
 _xTS2delta(tier) {
-const dl = this.randChoice([2, 4, 5, 10]); const V = this.randInt(1, Math.floor(dl * dl / 2));
+const dl = this.randChoice([2, 4, 5, 10]); let V; do { V = this.randInt(1, Math.floor(dl * dl / 2)); } while (V === dl);
 const mu = this.randInt(10, 100);
 const D = (x) => this.dec(x);
 const p = V / (dl * dl);
@@ -169,7 +169,7 @@ String(dl),
 _xTS2conc(tier) {
 let V; let n; let d10; let num; let den;
 do {
-V = this.randInt(1, 9); n = this.randChoice([50, 100, 200, 250, 400, 500, 1000]); d10 = this.randChoice([1, 2, 5, 10]);
+V = this.randInt(1, 9); n = this.randChoice([50, 100, 200, 250, 400, 500, 1000]); d10 = this.randChoice([1, 2, 5, 20]);
 num = V * 100; den = n * d10 * d10;
 } while (num / den > 0.5 || !this.isDecimal(num / den, 4));
 const mu = this.randInt(1, 20);

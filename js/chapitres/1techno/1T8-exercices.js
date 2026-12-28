@@ -619,4 +619,4 @@ return Object.assign({ chapterId: '1T8', tier: t }, pick(FAMILLES_1T8[t - 1])())
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1T8"] = "dd48ce";
+(window.MathsChapitres = window.MathsChapitres || {})["1T8"] = "3c35be";

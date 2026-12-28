@@ -34,12 +34,12 @@ return this.makeExact('1A4', 3, 'Croissance exponentielle discrète',
 this._xd(v, 2),
 `${t > 0 ? 'Augmenter' : 'Diminuer'} de $${Math.abs(t)}\\,\\%$ revient à multiplier par $${this.dec(q)}$.`,
 `Calcule $${this.dec(q)}^{${n}}$ puis multiplie par $${N0}$.`,
-`$N(${n}) = ${N0} \\times ${this.dec(q)}^{${n}} \\approx ${this.dec(v, 2)}$. La suite $(N(n))$ est géométrique de raison $${this.dec(q)}$ : c'est une évolution exponentielle.`,
+`$N(${n}) = ${N0} \\times ${this.dec(q)}^{${n}} ${Math.abs(N0 * q ** n - v) < 1e-7 ? '=' : '\\approx'} ${this.dec(v, 2)}$. La suite $(N(n))$ est géométrique de raison $${this.dec(q)}$ : c'est une évolution exponentielle.`,
 { instruction: 'Saisir la valeur arrondie au centième, par exemple 1102,5.' });
 },
 _x1A4dec() {
 const N0 = this.randChoice([50, 80, 100, 200, 500, 1000]);
-const k = this.randChoice([0.1, 0.2, 0.25, 0.5, 0.05, 2, 3]);
+const k = this.randChoice([0.1, 0.2, 0.25, 0.5, 0.05, 0.3, 0.4]);
 return this.makeExact('1A4', 2, 'Décroissance exponentielle $e^{-kt}$',
 'Dériver une fonction $t \\mapsto Ae^{-kt}$',
 `La quantité d'un médicament dans le sang est modélisée par $Q(t) = ${N0}e^{-${this.dec(k)}t}$ (en mg, $t$ en heures). Calculer $Q'(0)$, vitesse d'évolution de la quantité à l'instant $t = 0$ (en mg/h).`,

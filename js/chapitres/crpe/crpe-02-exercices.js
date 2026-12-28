@@ -1776,7 +1776,7 @@ const decimals = [
 { num: 3, den: 5, ans: "0,6" },
 { num: 6, den: 5, ans: "1,2" },
 { num: 7, den: 10, ans: "0,7" },
-{ num: 13, den: 10, ans: "1,3" }
+{ num: 13, den: 10, ans: "1,3" }, { num: 9, den: 2, ans: "4,5" }, { num: 5, den: 4, ans: "1,25" }, { num: 7, den: 4, ans: "1,75" }, { num: 4, den: 5, ans: "0,8" }, { num: 8, den: 5, ans: "1,6" }, { num: 9, den: 5, ans: "1,8" }, { num: 9, den: 10, ans: "0,9" }
 ];
 const item = this.randChoice(decimals);
 return {
@@ -2074,7 +2074,7 @@ title: "Défi : Enchaînement de 3 fractions avec parenthèses",
 statement: `Calculer et donner le résultat sous forme de fraction :\n$$E = ${expr}$$`,
 type: "exact",
 answer: `${fin.n}/${fin.d}`,
-hint1: "Calcule d'abord l'opération entre parenthèses (même dénominateur), puis termine le calcul avec un dénominateur commun.",
+hint1: "Calcule d'abord l'opération entre parenthèses, après avoir écrit ses deux fractions avec un même dénominateur. Puis termine le calcul.",
 solution: `1. Calcul de la parenthèse :\n$$${par.tex}$$\n2. Calcul final avec un dénominateur commun :\n$$${fin.tex}$$\n$$E = ${fr(fin.n, fin.d)}$$`
 };
 }
@@ -2202,7 +2202,7 @@ return this._h5_q({
 title: 'Problème : fraction restante',
 statement: `Pour ${ctx[0]}, ${ctx[1]} les $${F(a, b)}$ et ${ctx[2]} les $${F(c, D)}$.\n**Quelle fraction ${ctx[0].startsWith('un terrain') ? 'du terrain reste libre' : 'reste-t-il'} ?** (fraction, sous la forme $a/b$)`,
 answer: FA(rest, D),
-hint1: "Additionne d'abord les deux fractions utilisées (même dénominateur), puis retire le résultat du tout, qui vaut 1.",
+hint1: "Écris d'abord les deux fractions de l'énoncé avec un même dénominateur et additionne-les. Puis retire le résultat du tout, qui vaut 1.",
 hint2: `Le tout correspond à $1 = \\frac{d}{d}$. ${DM}`,
 solution: `**Étape 1** : $${F(a, b)} + ${F(c, D)} = ${F(a * k, D)} + ${F(c, D)} = ${F(a * k + c, D)}$.\n**Étape 2** : $1 - ${F(a * k + c, D)} = ${F(D, D)} - ${F(a * k + c, D)} = ${F(rest, D)}$${this.gcd(rest, D) > 1 ? ` $= ${FT(rest, D)}$` : ''}.\n**Conclusion** : il reste $${FT(rest, D)}$.`,
 _v: { k: '5N3.reste', a, b, c, D }
@@ -2272,7 +2272,7 @@ if (fam === 'ecritures_multiples') {
 const T = [[1, 2, 50], [1, 4, 25], [3, 4, 75], [1, 10, 10], [1, 5, 20], [2, 5, 40], [3, 5, 60], [4, 5, 80], [3, 10, 30], [7, 10, 70], [9, 10, 90], [1, 100, 1], [3, 2, 150], [6, 5, 120], [5, 4, 125], [7, 5, 140], [7, 4, 175]];
 const w = R(0, t === 1 ? 1 : 4);
 const ok = [x => x[1] !== 100, () => true, x => x[1] !== 100, x => [2, 4, 5].includes(x[1]), x => x[2] > 100][w];
-const [n, d, p] = this.randChoice(T.filter(ok));
+const [n, d, p] = this.randChoice(w === 4 ? [[3, 2, 150], [6, 5, 120], [7, 5, 140], [8, 5, 160], [9, 5, 180], [5, 4, 125], [7, 4, 175], [13, 10, 130], [17, 10, 170], [19, 10, 190]] : T.filter(ok));
 const P = `${p}\\,\\%`, dx = this._h5_n(p / 100), k = 100 / d;
 if (w === 0) return this._h5_q({
 title: 'Fraction et pourcentage',
@@ -2713,21 +2713,28 @@ title: 'Retrouver un nombre à partir de son arrondi',
 statement: `L'arrondi au dixième d'un nombre est $${tx(tt / 10)}$.\n**Lequel de ces nombres peut-il être ?**`,
 hint1: `Les nombres dont l'arrondi au dixième est $${tx(tt / 10)}$ sont plus proches de $${tx(tt / 10)}$ que des dixièmes voisins.`,
 hint2: 'Pour arrondir au dixième, on regarde le chiffre des centièmes : de 0 à 4, on garde le dixième ; de 5 à 9, on passe au dixième supérieur.',
-solution: `Un nombre a pour arrondi au dixième $${tx(tt / 10)}$ lorsqu'il est plus proche de $${tx(tt / 10)}$ que de $${tx((tt - 1) / 10)}$ et de $${tx((tt + 1) / 10)}$ : il faut $${tx((tt * 10 - 5) / 100)} \\le x < ${tx((tt * 10 + 5) / 100)}$.\nParmi les propositions, seul ${correct} est dans cet intervalle.`,
+solution: `Un nombre a pour arrondi au dixième $${tx(tt / 10)}$ lorsqu'il est compris entre $${tx((tt * 10 - 5) / 100)}$ et $${tx((tt * 10 + 5) / 100)}$. La borne du bas convient, mais pas celle du haut.\nParmi les propositions, seul ${correct} est dans cet intervalle.`,
 _v: { k: '6N2.arrondipossible', tt, c }
 });
 return this._6mcq(q, correct, [`$${tx((tt * 10 - 6) / 100)}$`, `$${tx((tt * 10 + 5) / 100)}$`, `$${tx((tt * 10 + 12) / 100)}$`, `$${tx((tt * 10 - 13) / 100)}$`]);
 }
-const a10 = this.randInt(1, 999);
+const a10 = this.randInt(1, 999), A = tx(a10 / 10), B = tx((a10 + 1) / 10);
+const cas = this.randChoice([0, 0, 1, 2, 3]), sup = a10 * 10 + (cas === 3 ? 11 : 10);
+const v = [
+{ quoi: 'nombres décimaux', rep: 'Une infinité', h1: 'Pense aux centièmes, puis aux millièmes, puis aux dix-millièmes…', h2: 'Peut-on trouver un nombre entre deux centièmes qui se suivent ?', sol: `On peut intercaler $${tx((a10 * 10 + 5) / 100)}$, puis $${tx((a10 * 100 + 51) / 1000)}$, et ainsi de suite sans fin : il y en a **une infinité**.` },
+{ quoi: 'nombres avec **un seul chiffre après la virgule**', rep: 'Aucun', h1: 'Combien de chiffres après la virgule a-t-on le droit d\'écrire ?', h2: `Quel nombre à un seul chiffre après la virgule vient juste après $${A}$ ?`, sol: `En dixièmes, $${A}$ et $${B}$ se suivent. Il n'y a **aucun** autre nombre à un seul chiffre après la virgule entre les deux.\n\nAvec plus de chiffres, on en trouverait : par exemple $${tx((a10 * 10 + 5) / 100)}$.` },
+{ quoi: 'nombres avec **au plus deux chiffres après la virgule**', rep: '9', h1: 'Écris les deux bornes avec deux chiffres après la virgule.', h2: `Pars de $${A}$ et avance d'un centième à la fois. Fais la liste, sans compter les bornes.`, sol: `Les nombres possibles vont de $${tx((a10 * 10 + 1) / 100)}$ à $${tx((a10 * 10 + 9) / 100)}$, de centième en centième : il y en a **9**.` },
+{ quoi: 'nombres avec **au plus deux chiffres après la virgule**', rep: '10', h1: 'Écris les deux bornes avec deux chiffres après la virgule.', h2: `Pars de $${A}$ et avance d'un centième à la fois. Fais la liste, sans compter les bornes.`, sol: `Les nombres possibles vont de $${tx((a10 * 10 + 1) / 100)}$ à $${this._6A_fix2(a10 * 10 + 10)}$, de centième en centième : il y en a **10**.` }
+][cas];
 const q = this._6A_q(id, t, sk, {
 title: 'Combien de décimaux entre deux nombres ?',
-statement: `Combien existe-t-il de nombres décimaux compris entre $${tx(a10 / 10)}$ et $${tx((a10 + 1) / 10)}$ ?`,
-hint1: 'Pense aux centièmes, puis aux millièmes, puis aux dix-millièmes…',
-hint2: `Entre deux décimaux différents, on peut toujours en intercaler un autre.`,
-solution: `On peut intercaler $${tx((a10 * 10 + 5) / 100)}$, puis $${tx((a10 * 100 + 51) / 1000)}$, et ainsi de suite sans fin : il y en a **une infinité**.`,
-_v: { k: '6N2.infini', a10 }
+statement: `Combien de ${v.quoi} sont strictement compris entre $${A}$ et $${tx(sup / 100)}$ ?`,
+hint1: v.h1,
+hint2: v.h2,
+solution: v.sol,
+_v: { k: '6N2.infini', a: a10 * 10, b: sup, pas: [0, 10, 1, 1][cas] }
 });
-return this._6mcq(q, 'Une infinité', ['9', '10', 'Aucun']);
+return this._6mcq(q, v.rep, ['9', '10', 'Aucun', 'Une infinité'].filter((o) => o !== v.rep));
 }
 });
 })();
@@ -3083,13 +3090,13 @@ if (sub === 'ctx_qty') {
 let a, b;
 do { b = this.randChoice([2, 3, 4, 5, 6, 8, 10]); a = this.randInt(1, b - 1); } while (this.gcd(a, b) !== 1);
 const ctxs = [
-['Un collège compte', 'élèves', 'sont demi-pensionnaires', 'Combien d\'élèves sont demi-pensionnaires ?'],
+['Une école compte', 'élèves', 'sont demi-pensionnaires', 'Combien d\'élèves sont demi-pensionnaires ?'],
 ['Une bibliothèque possède', 'livres', 'sont des romans', 'Combien de romans possède-t-elle ?'],
 ['Un club de sport a', 'adhérents', 'pratiquent le football', 'Combien d\'adhérents pratiquent le football ?'],
 ['Un verger contient', 'arbres', 'sont des pommiers', 'Combien y a-t-il de pommiers ?']
 ];
 const [intro, unit, what, ask] = this.randChoice(ctxs);
-const N = b * this.randInt(5, 60);
+const N = b * this.randInt(Math.ceil(60 / b), Math.ceil(60 / b) + 40);
 return mk({
 title: 'Problème : fraction d\'une quantité',
 statement: `${intro} $${N}$ ${unit}. Les $${F(a, b)}$ d'entre eux ${what}.\n**${ask}**`,
@@ -3138,7 +3145,7 @@ const a = this.randInt(1, b - 1);
 const c = this.randInt(1, D - a * k - 1 > 0 ? D - a * k - 1 : 1);
 if (a * k + c >= D) return this.generate6N7(3, mastery);
 const name = this.randChoice(['Camille', 'Sacha', 'Nora', 'Timéo', 'Rose', 'Adam']);
-const items = this.randChoice([['son argent de poche', 'un livre', 'une place de cinéma'], ['son temps libre', 'la lecture', 'le sport'], ['sa journée de randonnée', 'la montée', 'la pause du midi']]);
+const items = this.randChoice([['son argent de poche', 'un livre', 'une place de cinéma'], ['son temps libre', 'la lecture', 'la musique'], ['sa journée de randonnée', 'la montée', 'la descente']]);
 const n = D - a * k - c;
 return mk({
 title: 'Problème : fraction restante',
@@ -3184,8 +3191,8 @@ if (sub === 'money') {
 const b = this.randChoice([2, 3, 4, 5]), k = this.randChoice([2, 3, 4]), D = b * k;
 const a = this.randInt(1, b - 1);
 const c = this.randInt(1, Math.max(1, D - a * k - 1));
-if (a * k + c >= D || this.gcd(a, b) !== 1 || this.gcd(c, D) !== 1) return this.generate6N7(4, mastery);
-const N = D * this.randInt(2, 30);
+if (a * k + c >= D || this.gcd(a, b) !== 1 || this.gcd(c, D) !== 1 || a * k + 2 * c === D || 2 * (a * k + c) === D) return this.generate6N7(4, mastery);
+const N = D * this.randInt(10, 40);
 const rest = N - N / b * a - N / D * c;
 const name = this.randChoice(['Une association', 'Une famille', 'Une équipe', 'Une classe']);
 return mk({
@@ -3417,11 +3424,11 @@ let a, b; do { b = this.randChoice(ctx.dens); a = this.randInt(1, b - 1); } whil
 const part = ctx.tot / b, ans = part * a;
 return mk('6N7', 1, {
 title: 'Fraction d\'une unité de mesure',
-statement: `Combien de ${ctx.small} y a-t-il dans $${F(a, b)}$ ${ctx.big === 'heure' ? "d'heure" : `de ${ctx.big}`} ?`,
+statement: `Combien de ${ctx.small} y a-t-il dans $${F(a, b)}$ ${b === 2 ? ctx.big : ctx.big === 'heure' ? "d'heure" : `de ${ctx.big}`} ?`,
 type: 'exact', answer: String(ans), placeholder: 'Ex : 45',
 hint1: `Commence par écrire combien de ${ctx.small} il y a dans ${ctx.big === 'heure' ? 'une heure entière' : `un ${ctx.big} entier`}.`,
 hint2: `Prendre $${F(a, b)}$ d'une quantité : on la partage en $${b}$ parts égales (division par $${b}$), puis on prend $${a}$ part${a > 1 ? 's' : ''} (multiplication par $${a}$).`,
-solution: `Étape 1 : ${ctx.big === 'heure' ? 'une heure' : `un ${ctx.big}`} vaut $${this._6tex(ctx.tot)}$ ${ctx.small}.\nÉtape 2 : $${this._6tex(ctx.tot)} \\div ${b} = ${this._6tex(part)}$, puis $${this._6tex(part)} \\times ${a} = ${this._6tex(ans)}$.\nIl y a $${this._6tex(ans)}$ ${ctx.small} dans $${F(a, b)}$ ${ctx.big === 'heure' ? "d'heure" : `de ${ctx.big}`}.`,
+solution: `Étape 1 : ${ctx.big === 'heure' ? 'une heure' : `un ${ctx.big}`} vaut $${this._6tex(ctx.tot)}$ ${ctx.small}.\nÉtape 2 : $${this._6tex(ctx.tot)} \\div ${b} = ${this._6tex(part)}$, puis $${this._6tex(part)} \\times ${a} = ${this._6tex(ans)}$.\nIl y a $${this._6tex(ans)}$ ${ctx.small} dans $${F(a, b)}$ ${b === 2 ? ctx.big : ctx.big === 'heure' ? "d'heure" : `de ${ctx.big}`}.`,
 skill: 'Calculer',
 _v: { k: '6N7.ofunit', a, b, tot: ctx.tot }
 });
@@ -3560,9 +3567,9 @@ _v: { k: '6N7.restany', a, d1, c, d2 }
 });
 });
 G._6X_add('6N7', 4, function () {
-let a, b; do { b = this.randChoice([3, 4, 5, 6, 8, 10]); a = this.randInt(2, b - 1); } while (this.gcd(a, b) !== 1);
+let a, b; do { b = this.randChoice([5, 7, 8, 9, 10]); a = this.randInt(2, b - 2); } while (this.gcd(a, b) !== 1);
 const u = this.randInt(3, 40), V = a * u;
-const obj = this.randChoice([['Une cuve', 'L', 'e', 'elle', 'la'], ['Un réservoir', 'L', '', 'il', 'le'], ['Une piscine gonflable', 'L', 'e', 'elle', 'la'], ['Un arrosoir géant', 'L', '', 'il', 'le']]);
+const obj = this.randChoice([['Une cuve', 'L', 'e', 'elle', 'la'], ['Un réservoir', 'L', '', 'il', 'le'], ['Un tonneau', 'L', '', 'il', 'le'], ['Un aquarium', 'L', '', 'il', 'le']]);
 return mk('6N7', 4, {
 title: 'Remplir un réservoir',
 statement: `${obj[0]} est rempli${obj[2]} aux $${F(a, b)}$ de sa capacité : ${obj[3]} contient $${V}$ ${obj[1]}.\n**Combien de litres faut-il encore ajouter pour ${obj[4]} remplir complètement ?**`,
@@ -3587,7 +3594,9 @@ let j;
 do { j = this.randInt(1, 9); } while (j === 5);
 const cand = [j, 10 - j, j + 10, j + 1].filter((v, i, a) => a.indexOf(v) === i && v > 0 && v < 20);
 while (cand.length < 4) { const v = this.randInt(1, 19); if (!cand.includes(v) && v !== 10) cand.push(v); }
-const labels = ['A', 'B', 'C', 'D'];
+const labels = ['E', 'F', 'G', 'H'];
+j = this.randChoice(cand.filter((v) => v !== 10));
+const e = s + Math.floor(j / 10), m = j % 10;
 const sorted = cand.slice().sort((a, b) => a - b);
 const pts = sorted.map((v, i) => [labels[i], v]);
 const x = this._6r(s + j / 10);
@@ -3598,7 +3607,7 @@ title: 'Repérer un point d\'abscisse donnée',
 statement: `Sur cette demi-droite graduée, chaque unité est partagée en 10 parts égales.\n${fig}\n**Quel point a pour abscisse $${this._6tex(x)}$ ?**`,
 hint1: 'Repère d\'abord la bonne graduation entière, puis compte les petites graduations vers la droite.',
 hint2: 'Une unité partagée en 10 parts égales : chaque petite graduation vaut un dixième.',
-solution: `Chaque petite graduation vaut $0{,}1$. $${this._6tex(x)} = ${s} + ${this._6tex(j / 10)}$ : on part de $${s}$ et on avance de ${j} petites graduations.\nC'est le point **${correct}**.`,
+solution: `Chaque petite graduation vaut $0{,}1$. $${this._6tex(x)} = ${e} + ${this._6tex(m / 10)}$ : on part de $${e}$ et on avance de ${m} petite${m > 1 ? 's' : ''} graduation${m > 1 ? 's' : ''}.\nC'est le point **${correct}**.`,
 _v: { k: '6N2.placer', s, j, pts }
 });
 return this._6mcq(q, correct, labels.filter(l => l !== correct));
@@ -3628,7 +3637,7 @@ title: 'Combien de nombres au centième entre deux décimaux ?',
 statement: `On s'intéresse aux nombres qui s'écrivent avec au plus deux chiffres après la virgule (comme $${this._6tex((a * 10 + 3) / 100)}$ ou $${this._6tex((a + 1) / 10)}$).\n**Combien de ces nombres sont strictement compris entre $${this._6tex(a / 10)}$ et $${this._6tex(b / 10)}$ ?**`,
 type: 'exact', answer: String(ans), placeholder: PH_INT,
 hint1: 'Écris les deux bornes en centièmes : combien de centièmes séparent-elles ?',
-hint2: 'Entre deux nombres entiers distants de n, il y a n − 1 entiers strictement compris entre eux.',
+hint2: 'Essaie avec de petits nombres : entre 3 et 8, sans compter 3 ni 8, il y a 4, 5, 6 et 7. L\'écart est 5, et il y a 4 nombres.',
 solution: `**Étape 1 :** en centièmes, $${this._6tex(a / 10)} = \\frac{${a * 10}}{100}$ et $${this._6tex(b / 10)} = \\frac{${b * 10}}{100}$.\n**Étape 2 :** les nombres cherchés correspondent aux entiers strictement compris entre $${a * 10}$ et $${b * 10}$ : il y en a $${b * 10} - ${a * 10} - 1 = ${ans}$.\nRéponse : **${ans}** nombres.`,
 _v: { k: '6N2.nbentre', a, b }
 });
@@ -4058,4 +4067,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-02"] = "16fc4d";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-02"] = "bd2428";

@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js, js/complementsCollege.js, js/familles/5N1.js, js/familles/5N2.js, js/familles/5G1.js, js/familles/5G2.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js, js/complementsCollege.js, js/familles/5N1.js, js/familles/5N2.js, js/familles/5N3.js, js/familles/5N4.js, js/familles/5N5.js, js/familles/5G1.js, js/familles/5G2.js, js/familles/5G3.js, js/familles/5G4.js, js/familles/5G5.js, js/familles/5G7.js, js/familles/5G6.js, js/familles/5D1.js, js/familles/5D2.js, js/familles/5P1.js, js/familles/5P2.js, js/familles/5A1.js : ne pas modifier.
 (function () {
 if (typeof window === 'undefined' || !window.MathsGenerators) return;
 const G = window.MathsGenerators;
@@ -7,7 +7,7 @@ const pick = (liste) => G.randChoice(liste);
 const melange = (liste) => G.shuffle(liste.slice());
 const tire = (liste, n) => melange(liste).slice(0, n);
 const cherche = (tirage, convient) => {
-for (let i = 0; i < 3000; i++) { const x = tirage(); if (convient(x)) return x; }
+for (let i = 0; i < 100000; i++) { const x = tirage(); if (convient(x)) return x; }
 throw new Error('cherche : aucun tirage ne convient');
 };
 const PRENOMS = ['Lina:elle', 'Adam:il', 'Inès:elle', 'Sami:il', 'Jade:elle', 'Tom:il', 'Nour:elle', 'Malo:il', 'Alice:elle', 'Yanis:il', 'Zoé:elle', 'Rayan:il', 'Chloé:elle', 'Noé:il', 'Emma:elle', 'Paul:il'];
@@ -329,7 +329,7 @@ const m = re => st.match(re) || [];
 const lens = [...st.matchAll(/= (\d+(?:\{,\}\d+)?)\\text\{ cm\}/g)].map(x => x[1]).sort((a, b) => parseFloat(a.replace('{,}', '.')) - parseFloat(b.replace('{,}', '.')));
 const degs = [...st.matchAll(/= (\d+)\^\\circ/g)].map(x => x[1]);
 const rows = [...st.matchAll(/^\|(?![:-])[^|]*\|\s*\$([^$]*)\$\s*\|\s*\$([^$]*)\$\s*\|/gm)].map(r => [r[1], r[2]]);
-const pows = [...st.matchAll(/(\d+)\^\{?(\d+)\}?/g)].filter(x => +x[2] >= 2 && +x[2] <= 5).map(x => `$${x[0]} = ${Array(+x[2]).fill(x[1]).join(' \\times ')}$`);
+const pows = [...st.matchAll(/(\d+(?:\{,\}\d+)?)\^\{?(\d+)\}?/g)].filter(x => +x[2] >= 2 && +x[2] <= 5).map(x => `$${x[0]} = ${Array(+x[2]).fill(x[1]).join(' \\times ')}$`);
 const OP = { somme: 'additionne', différence: 'soustrait', produit: 'multiplie', quotient: 'divise', division: 'divise' };
 const T = [
 [/Vocabulaire fondamental/, () => { const w = (m(/\b(somme|différence|produit|quotient)\b/i)[1] || '').toLowerCase(); return OP[w] ? `Le mot « ${w} » indique que l'on ${OP[w]} les deux nombres : écris ce calcul, puis effectue-le.` : null; }],
@@ -376,7 +376,7 @@ return `Regarde d'abord les signes de $${n[0]}$ et $${n[1]}$ : un nombre négati
 [/Triangle possible/, () => lens.length === 3 ? `La plus grande longueur est $${lens[2]}$ cm : calcule $${lens[0]} + ${lens[1]}$, puis compare les deux résultats.` : null],
 [/Trois longueurs et points alignés/, () => lens.length === 3 ? `Calcule $${lens[0]} + ${lens[1]}$ et compare le résultat à $${lens[2]}$.` : null],
 [/Caractérisation des quadrilatères/, () => `Relève la seule information donnée en plus de « parallélogramme », associe-la à la famille qu'elle caractérise et ne conclus pas au-delà de ce qui est donné.`],
-[/Diagonales d'un losange/, () => `L'angle demandé a pour sommet le centre $O$ : ses côtés portent les deux diagonales du losange. Quelle est leur position relative ?`],
+[/Diagonales d'un losange/, () => `Regarde le triangle $AOB$ : les diagonales du losange portent deux de ses côtés. Que sait-on de l'angle en $O$ ?`],
 [/Faces latérales d'un prisme/, () => `Chaque côté de la base donne exactement une face latérale : compte les côtés de la base.`],
 [/Conversion de volume : dm/, () => `Un décimètre cube contient exactement un litre : compare l'unité de départ et l'unité demandée.`],
 [/Lecture d'un effectif maximal/, () => { const n = [...st.matchAll(/ : \$(\d+)\$/g)].map(x => `$${x[1]}$`); return n.length >= 2 ? `Compare un à un les effectifs de la liste : ${n.join(', ')}, et retiens le plus grand.` : null; }],
@@ -617,4 +617,4 @@ const pas = (n, plus, moins) => (n ? `${String(Math.abs(n)).replace('.', ',')} v
 return this._h5_svg(W, W, s, 300).replace('<svg ', `<svg role="img" aria-label="Repère gradué de 1 en 1. Graduations comptées à partir de l'origine : ${pts.map((p) => `point ${p.name}, ${lieu(p)}`).join(' ; ')}." `);
 }
 });
-(window.MathsCommuns = window.MathsCommuns || {})["5eme"] = "605953";
+(window.MathsCommuns = window.MathsCommuns || {})["5eme"] = "5e7d5b";

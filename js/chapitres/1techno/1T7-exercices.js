@@ -394,4 +394,4 @@ return tire(tier, { 1: [lire], 2: [bornes, attendus], 3: [compter], 4: [repartit
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1T7"] = "dd48ce";
+(window.MathsChapitres = window.MathsChapitres || {})["1T7"] = "3c35be";

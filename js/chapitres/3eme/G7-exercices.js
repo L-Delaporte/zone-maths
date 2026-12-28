@@ -637,4 +637,4 @@ return [];
 familles_G7() { return { 1: palier1, 2: palier2, 3: palier3, 4: palier4 }; }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["G7"] = "44c351";
+(window.MathsChapitres = window.MathsChapitres || {})["G7"] = "bcb9d3";

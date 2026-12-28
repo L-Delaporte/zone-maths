@@ -134,7 +134,7 @@
           String(n),
           'Découpe l\'ensemble de définition en intervalles sur lesquels $f$ est strictement monotone et applique le corollaire du théorème des valeurs intermédiaires sur chacun.',
           `Sur chaque flèche, regarde si $${k}$ est compris entre la valeur (ou la limite) de départ et celle d'arrivée.`,
-          `${lines.map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join('. ')}. Au total, l'équation $f(x) = ${k}$ admet ${n === 0 ? 'aucune solution' : n === 1 ? 'une seule solution' : `$${n}$ solutions`} sur ${D}.`,
+          `${lines.map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join('. ')}. Au total, l'équation $f(x) = ${k}$ ${n === 0 ? 'n\'admet aucune solution' : n === 1 ? 'admet une seule solution' : `admet $${n}$ solutions`} sur ${D}.`,
           { instruction: 'Saisir le nombre de solutions (un entier).' });
       }
     },
@@ -309,7 +309,7 @@
           ans,
           [S(t, !right), S(t2, right), S(t2, !right)],
           'Commence par lire $b = f(1)$ et $a + b = f(e)$, en te servant de $\\ln(1) = 0$ et $\\ln(e) = 1$.',
-          `Isole $\\ln(x)$, puis applique la fonction exponentielle ; attention au sens de l'inégalité quand on divise par ${a > 0 ? 'un nombre positif' : 'un nombre négatif'}.`,
+          `Isole $\\ln(x)$, puis applique la fonction exponentielle. Si tu divises par $a$, son signe décide : le sens de l'inégalité est-il gardé ou changé ?`,
           `On lit $A(1 ; ${b})$ donc $b = ${b}$, et $B(e ; ${a + b})$ donc $a + b = ${a + b}$ et $a = ${a}$ : $f(x) = ${expr}$. Sur $]0 ; +\\infty[$ : $${ineq} \\iff ${a === 1 ? '' : `${step2} \\iff `}\\ln(x) ${fl} ${ftex(p, a)} \\iff x ${fl} ${t}$, car la fonction exponentielle est strictement croissante${a < 0 ? ' (le sens change quand on divise par un nombre négatif)' : ''}. Donc $S = ${ans.slice(1, -1)}$. On le retrouve sur la courbe : $f$ est ${sens}.`);
       }
     },

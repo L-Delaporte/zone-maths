@@ -1182,4 +1182,4 @@ fautes: [{ a: [String(3 * k), String(4 * k)], m: 'On peut faire plus court : le 
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["G2bis"] = "44c351";
+(window.MathsChapitres = window.MathsChapitres || {})["G2bis"] = "bcb9d3";

@@ -1351,6 +1351,7 @@ const fam = this.randInt(0, 3);
 if (fam === 0) {
 const n = this.randInt(2, 10);
 const k = this.randInt(2, 5);
+if (n === k || (n === 2 && k === 4) || (n === 4 && k === 2)) return this.gen_TS3(1);
 const ctx = this.randChoice([
 `Avec un alphabet de ${n} lettres, on forme des mots de ${k} lettres (ayant un sens ou non), une même lettre pouvant être répétée.`,
 `Un cadenas possède des molettes portant chacune ${n} symboles ; il comporte ${k} molettes, et un code est la liste des symboles affichés (répétitions possibles).`,
@@ -1618,7 +1619,7 @@ _xTA1maj(tier) {
 const [p, d] = this.randChoice([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5]]);
 const b = this.randInt(1, 9);
 const Ln = b * d; const Ld = d - p;
-const u0 = Math.floor(Ln / Ld) - this.randInt(0, 5);
+const u0 = Math.floor(Ln / Ld) - this.randInt(1, 5);
 const a = this.frac(p, d); const L = this.frac(Ln, Ld);
 return this.makeExact('TA1', tier, 'Majoration par récurrence : choix du majorant',
 'Choisir un majorant pour lequel une récurrence aboutit',

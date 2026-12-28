@@ -218,7 +218,7 @@ module.exports = {
   '6N1.pctfrac': v => vA_ans(v.a / v.b * 100),
   '6N1.numeration': v => vA_ans(v.x100 * v.m / 100),
   '6N1.devinette': v => {
-    const u = v.u, d = 2 * u, c = d + 1, e = c - u;
+    const u = v.u, d = v.m * u + v.p, c = d + v.s, e = c - u;
     return vA_ans(c * 100 + d * 10 + u + e / 10 + v.f / 100 + v.g / 1000);
   },
   '6N1.sommefrac': v => vA_ans(v.a / 10 + v.b / 100 + v.c / 1000),
@@ -255,7 +255,12 @@ module.exports = {
     return v.mode === 'max' ? Math.max(...ok) : Math.min(...ok);
   },
   '6N2.arrondipossible': (v, q) => q.options.find(o => Math.round(vA_parse(o) * 10 + 1e-9) === v.tt) || 'aucune',
-  '6N2.infini': () => 'Une infinité',
+  '6N2.infini': v => { // pas : 0 tous les décimaux, sinon écart entre deux nombres permis, en centièmes
+    if (!v.pas) return 'Une infinité';
+    let c = 0;
+    for (let x = 0; x < v.b; x += v.pas) if (x > v.a) c++;
+    return c ? String(c) : 'Aucun';
+  },
 
   // 6N3 : combinaison linéaire de termes [signe, numérateur, dénominateur]
   '6N3.lin': v => vA_ans(v.terms.reduce((s, [sg, n, d]) => s + sg * n / d, 0)),
@@ -777,7 +782,7 @@ module.exports = {
     mes1: 'Chaque jour à la même heure, au même endroit, avec le même thermomètre',
     mes2: 'Chaque jour à la même heure, pendant la même durée, depuis le même endroit',
     mes3: "Avec le même pluviomètre, chaque matin à la même heure, en notant aussitôt la hauteur d'eau",
-    mes4: 'Le même jour de chaque semaine, avec la même balance'
+    mes4: 'Le même jour de chaque semaine, avec la même balance', pop5: "Des adhérents de tous les groupes, débutants et confirmés", pop6: "Des lecteurs de tous les âges, choisis à différents jours de la semaine", que5: "À quelle heure t'es-tu couché hier soir ?", que6: "As-tu laissé du pain à midi : oui ou non ?", mes5: "Chaque jour avec la même règle, du sol jusqu'au haut de la tige", mes6: "Chaque jour à dix heures, en comptant tous les vélos du même parking"
   })[v.id],
   '6D1.releve': v => {
     if (v.mode === 'total') return vE_sum(v.vals);
@@ -797,7 +802,7 @@ module.exports = {
     if (fav === 0) return '0 : impossible';
     if (fav === tot) return '1 : certain';
     if (fav * 2 === tot) return '1/2 : une chance sur deux';
-    return fav * 2 < tot ? 'Entre 0 et 1/2 : peu probable' : 'Entre 1/2 et 1 : très probable';
+    return fav * 2 < tot ? 'Entre 0 et 1/2 : peu probable' : 'Entre 1/2 et 1 : probable';
   },
   '6D2.dec': v => vE_dec(v.k1 / v.tot),
   '6D2.roueInegale': v => vE_frac(v.ks[v.j] * 360 / v.n, 360),
@@ -805,7 +810,7 @@ module.exports = {
   '6D2.conclure': v => {
     const f = v.c / v.N;
     if (v.N < 100) return 'On ne peut pas conclure : il y a trop peu de lancers';
-    return Math.abs(f - 1 / 6) > 0.05 ? 'Le dé est très probablement truqué' : 'Rien n\'indique que le dé est truqué';
+    return Math.abs(f - 1 / 6) > 0.05 ? 'Le dé est très probablement truqué' : 'Le dé semble équilibré : la fréquence est proche de 1/6';
   },
   '6D2.retrait': v => {
     const c = v.counts.slice(); c[v.a] -= v.x;

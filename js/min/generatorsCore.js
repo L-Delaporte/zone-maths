@@ -423,7 +423,7 @@ if (collegeGen === undefined) {
 console.error(`[Générateurs] Chapitre ${chapterId} non chargé`);
 return null;
 }
-const errorGen = this['erreur_' + chapterId], schemaGen = this['schema_' + chapterId], methodeGen = this['methode_' + chapterId], draw = Math.random();
+const errorGen = this['erreur_' + chapterId], schemaGen = this['schema_' + chapterId], methodeGen = this['methode_' + chapterId], chance = Math.random(), draw = this._formDraw !== undefined ? this._formDraw : chance;
 let form = 'socle';
 const familyTable = this['familles_' + chapterId], families = (typeof familyTable === 'function' && familyTable.call(this)[resolvedTier]) || [];
 if (families.length && Math.random() < (this._familyRate !== undefined ? this._familyRate : Math.min(this.FAMILY_MAX, this.FAMILY_RATE * families.length))) {
@@ -628,15 +628,17 @@ const tier = parseInt(exercise.tier, 10) || 1;
 const end = Date.now() + maxMs; 
 const prev = this._noRecentSave;
 this._noRecentSave = true;
+const aim = { erreur: 0, schema: 1, methode: this.ERROR_RATE + this.METHODE_RATE / 2, socle: 0.5, complement: 0.5 }[exercise.form];
 try {
 for (let k = 0; k < tries && Date.now() < end; k++) {
 let q = null;
 this._complementRate = k % 2;
+this._formDraw = k % 4 < 2 ? aim : undefined;
 this._familyRate = exercise.form === 'famille' ? 1 : 0;
 try { q = this.generateForChapter(chapterId, tier); } catch (e) { q = null; }
 if (q && q.title === exercise.title && q.solution && q.statement && q.statement !== exercise.statement) return Object.assign(q, { tier });
 }
-} finally { this._noRecentSave = prev; this._complementRate = undefined; this._familyRate = undefined; }
+} finally { this._noRecentSave = prev; this._complementRate = undefined; this._familyRate = undefined; this._formDraw = undefined; }
 return null;
 },
 _typedFromMcq(q, note) {

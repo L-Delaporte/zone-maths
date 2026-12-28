@@ -21443,7 +21443,7 @@
     const lens = [...st.matchAll(/= (\d+(?:\{,\}\d+)?)\\text\{ cm\}/g)].map(x => x[1]).sort((a, b) => parseFloat(a.replace('{,}', '.')) - parseFloat(b.replace('{,}', '.')));
     const degs = [...st.matchAll(/= (\d+)\^\\circ/g)].map(x => x[1]);
     const rows = [...st.matchAll(/^\|(?![:-])[^|]*\|\s*\$([^$]*)\$\s*\|\s*\$([^$]*)\$\s*\|/gm)].map(r => [r[1], r[2]]);
-    const pows = [...st.matchAll(/(\d+)\^\{?(\d+)\}?/g)].filter(x => +x[2] >= 2 && +x[2] <= 5).map(x => `$${x[0]} = ${Array(+x[2]).fill(x[1]).join(' \\times ')}$`);
+    const pows = [...st.matchAll(/(\d+(?:\{,\}\d+)?)\^\{?(\d+)\}?/g)].filter(x => +x[2] >= 2 && +x[2] <= 5).map(x => `$${x[0]} = ${Array(+x[2]).fill(x[1]).join(' \\times ')}$`);
     const OP = { somme: 'additionne', différence: 'soustrait', produit: 'multiplie', quotient: 'divise', division: 'divise' };
     const T = [
       [/Vocabulaire fondamental/, () => { const w = (m(/\b(somme|différence|produit|quotient)\b/i)[1] || '').toLowerCase(); return OP[w] ? `Le mot « ${w} » indique que l'on ${OP[w]} les deux nombres : écris ce calcul, puis effectue-le.` : null; }],
@@ -21490,7 +21490,7 @@
       [/Triangle possible/, () => lens.length === 3 ? `La plus grande longueur est $${lens[2]}$ cm : calcule $${lens[0]} + ${lens[1]}$, puis compare les deux résultats.` : null],
       [/Trois longueurs et points alignés/, () => lens.length === 3 ? `Calcule $${lens[0]} + ${lens[1]}$ et compare le résultat à $${lens[2]}$.` : null],
       [/Caractérisation des quadrilatères/, () => `Relève la seule information donnée en plus de « parallélogramme », associe-la à la famille qu'elle caractérise et ne conclus pas au-delà de ce qui est donné.`],
-      [/Diagonales d'un losange/, () => `L'angle demandé a pour sommet le centre $O$ : ses côtés portent les deux diagonales du losange. Quelle est leur position relative ?`],
+      [/Diagonales d'un losange/, () => `Regarde le triangle $AOB$ : les diagonales du losange portent deux de ses côtés. Que sait-on de l'angle en $O$ ?`],
       [/Faces latérales d'un prisme/, () => `Chaque côté de la base donne exactement une face latérale : compte les côtés de la base.`],
       [/Conversion de volume : dm/, () => `Un décimètre cube contient exactement un litre : compare l'unité de départ et l'unité demandée.`],
       [/Lecture d'un effectif maximal/, () => { const n = [...st.matchAll(/ : \$(\d+)\$/g)].map(x => `$${x[1]}$`); return n.length >= 2 ? `Compare un à un les effectifs de la liste : ${n.join(', ')}, et retiens le plus grand.` : null; }],
@@ -21789,7 +21789,7 @@
       s += this._h5_tx(x + bw / 2, top + H + 16, c, { size: 10, weight: 500 });
     });
     s += this._h5_tx(6, 12, yLabel, { anchor: 'start', size: 10 });
-    return this._h5_svg(W, top + H + 26, s, Math.min(360, W * 1.4));
+    return this._h5_svg(W, top + H + 26, s, Math.min(360, W * 1.4)).replace('<svg ', `<svg role="img" aria-label="Diagramme en barres, ${yLabel}. Axe vertical gradué de ${g} en ${g} à partir de ${y0}. ${cats.map((c, i) => `${c} : ${vals[i]}`).join(' ; ')}." `);
   },
 
   /**
@@ -21806,7 +21806,7 @@
     s += `<polyline points="${ys.map((y, i) => `${X(i).toFixed(1)},${Y(y).toFixed(1)}`).join(' ')}" fill="none" stroke="#2563eb" stroke-width="2"/>`;
     ys.forEach((y, i) => { s += `<circle cx="${X(i).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="3.5" fill="#2563eb"/>`; });
     s += this._h5_tx(L + Wp + 8, T + Hp + 28, xLab, { anchor: 'end', size: 10 }) + this._h5_tx(4, 12, yLab, { anchor: 'start', size: 10 });
-    return this._h5_svg(L + Wp + 14, T + Hp + 34, s, 360);
+    return this._h5_svg(L + Wp + 14, T + Hp + 34, s, 360).replace('<svg ', `<svg role="img" aria-label="Graphique cartésien, ${yLab}. Axe vertical gradué de ${this._h5_a(g)} en ${this._h5_a(g)}. ${xs.map((c, i) => `${c} : ${this._h5_a(ys[i])}`).join(' ; ')}." `);
   },
 
   /**
@@ -21820,8 +21820,8 @@
     s += this._h5_ln(L, T + Hp, L + Wp + 8, T + Hp, { w: 1.6 }) + this._h5_ln(L, T + Hp, L, T - 6, { w: 1.6 });
     if (nuage) s += pts.map(p => `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="3.5" fill="#2563eb"/>`).join('');
     else s += `<polyline points="${pts.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ')}" fill="none" stroke="#2563eb" stroke-width="2.2"/>`;
-    s += this._h5_tx(L + Wp + 4, T + Hp + 28, xLab, { anchor: 'end', size: 10 }) + this._h5_tx(4, 10, yLab, { anchor: 'start', size: 10 });
-    return this._h5_svg(L + Wp + 14, T + Hp + 34, s, 360);
+    s += this._h5_tx(L + Wp + 4, T + Hp + 30, xLab, { anchor: 'end', size: 12 }) + this._h5_tx(4, 10, yLab, { anchor: 'start', size: 12 });
+    return this._h5_svg(L + Wp + 14, T + Hp + 36, s, 360).replace('<svg ', `<svg role="img" aria-label="Graphique, ${xLab} en abscisse, ${yLab} en ordonnée. ${nuage ? 'Points' : 'Ligne qui joint les points'} ${pts.map((p) => `(${this._h5_a(Math.round(p[0] * 10) / 10)} ; ${this._h5_a(Math.round(p[1] * 10) / 10)})`).join(', ')}." `);
   },
 
   /**
@@ -21850,7 +21850,8 @@
       s += `<path d="M ${p0[0].toFixed(1)} ${p0[1].toFixed(1)} A ${rr} ${rr} 0 0 0 ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}" fill="none" stroke="#dc2626" stroke-width="1.6"/>`;
       s += this._h5_tx(P[0] + 30 * Math.cos(mid * r), P[1] - 30 * Math.sin(mid * r) + 4, m.lab, { fill: '#dc2626', size: 12 });
     }
-    return this._h5_svg(350, 210, s);
+    const lieu = ['', 'au-dessus, à droite de la sécante', 'au-dessus, à gauche de la sécante', 'au-dessous, à gauche de la sécante', 'au-dessous, à droite de la sécante'];
+    return this._h5_svg(350, 210, s).replace('<svg ', `<svg role="img" aria-label="Droites (d) et (d') coupées par une sécante, en A sur (d) et en B sur (d'). Angles marqués : ${marks.map((m) => `en ${m.at}, ${lieu[m.q]} : ${m.lab}`).join(' ; ')}." `);
   },
 
   /** Arc d'angle en (cx, cy) entre les directions a0 et a1 (degrés, sens trigonométrique), avec étiquette. */
@@ -22617,7 +22618,7 @@
           { num: 3, den: 5, ans: "0,6" },
           { num: 6, den: 5, ans: "1,2" },
           { num: 7, den: 10, ans: "0,7" },
-          { num: 13, den: 10, ans: "1,3" }
+          { num: 13, den: 10, ans: "1,3" }, { num: 9, den: 2, ans: "4,5" }, { num: 5, den: 4, ans: "1,25" }, { num: 7, den: 4, ans: "1,75" }, { num: 4, den: 5, ans: "0,8" }, { num: 8, den: 5, ans: "1,6" }, { num: 9, den: 5, ans: "1,8" }, { num: 9, den: 10, ans: "0,9" }
         ];
         const item = this.randChoice(decimals);
         return {
@@ -22923,7 +22924,7 @@
         statement: `Calculer et donner le résultat sous forme de fraction :\n$$E = ${expr}$$`,
         type: "exact",
         answer: `${fin.n}/${fin.d}`,
-        hint1: "Calcule d'abord l'opération entre parenthèses (même dénominateur), puis termine le calcul avec un dénominateur commun.",
+        hint1: "Calcule d'abord l'opération entre parenthèses, après avoir écrit ses deux fractions avec un même dénominateur. Puis termine le calcul.",
         solution: `1. Calcul de la parenthèse :\n$$${par.tex}$$\n2. Calcul final avec un dénominateur commun :\n$$${fin.tex}$$\n$$E = ${fr(fin.n, fin.d)}$$`
       };
     }
@@ -23105,7 +23106,7 @@
           chapterId: '5N4',
           tier: 2,
           title: "Retrouver le nombre positif dont le carré est donné",
-          statement: `Retrouver le nombre positif $x$ dont le carré est $${item.sq}$ :\n$$x^2 = ${item.sq} \\implies x = \\dots$$`,
+          statement: `Retrouver le nombre positif $x$ dont le carré est $${item.sq}$ :\n$$x^2 = ${item.sq}$$`,
           type: "exact",
           answer: String(item.ans),
           hint1: `Quel nombre positif multiplié par lui-même donne $${item.sq}$ ? Regarde la table des carrés de 0 à 12.`,
@@ -23621,7 +23622,8 @@
       } else if (subType === 'b_minus_ax') {
         const a = this.randInt(2, 5);
         const x = this.randInt(2, 5);
-        const b = a * x + this.randInt(2, 10);
+        let b = a * x + this.randInt(2, 10);
+        if (b === 2 * a * x) b += 1; // s'arrêter après le produit ne doit pas donner la bonne réponse
         const ans = b - a * x;
         return {
           chapterId: '5N5',
@@ -23650,7 +23652,7 @@
         };
       } else {
         const a = this.randInt(1, 9);
-        const x = this.randInt(2, 6);
+        const x = this.randInt(3, 9);
         const ans = x * x + a;
         return {
           chapterId: '5N5',
@@ -24308,6 +24310,11 @@
     if (t === 1) {
       // Palier 1 : Socle (Somme des angles = 180° : quelconque, rectangle, équilatéral, rectangle isocèle)
       const subType = this.randChoice(['triangle_any', 'triangle_right', 'triangle_equi', 'triangle_right_iso']);
+      const [enonceRi, valeurRi, suiteRi] = this.randChoice([
+        ["Dans un triangle $RST$ rectangle et isocèle en $R$, **quelle est la mesure en degrés de chacun des deux angles aigus ?**", 45, ''],
+        ["Le triangle $RST$ est rectangle et isocèle en $R$. Le point $U$ est sur la demi-droite $[ST)$, au-delà de $T$. **Quelle est la mesure de l'angle $\\widehat{RTU}$ en degrés ?**", 135, "\nLes angles $\\widehat{RTS}$ et $\\widehat{RTU}$ forment un angle plat : $180^\\circ - 45^\\circ = 135^\\circ$."],
+        ["Le triangle $RST$ est rectangle et isocèle en $R$. Le triangle équilatéral $STU$ est construit à l'extérieur du triangle $RST$. **Quelle est la mesure de l'angle $\\widehat{RSU}$ en degrés ?**", 105, "\nL'angle $\\widehat{RSU}$ réunit un angle de chaque triangle : $45^\\circ + 60^\\circ = 105^\\circ$."]
+      ]);
 
       if (subType === 'triangle_any') {
         const a = this.randInt(35, 75);
@@ -24317,7 +24324,7 @@
           chapterId: '5G3',
           tier: 1,
           title: "Somme des angles d'un triangle",
-          statement: `Dans un triangle $ABC$, la mesure de l'angle $\\widehat{A} = ${a}^\\circ$ et celle de $\\widehat{B} = ${b}^\\circ$.\n**Quelle est la mesure de l'angle $\\widehat{C}$ en degrés ?**`,
+          statement: `Dans un triangle $ABC$, $\\widehat{A} = ${a}^\\circ$ et $\\widehat{B} = ${b}^\\circ$.\n**Quelle est la mesure de l'angle $\\widehat{C}$ en degrés ?**`,
           type: "exact",
           answer: String(c),
           hint1: "La somme des trois angles dans n'importe quel triangle est toujours égale à $180^\\circ$.",
@@ -24337,28 +24344,34 @@
           solution: `$$\\widehat{P} = 90^\\circ - \\widehat{N} = 90^\\circ - ${a}^\\circ = ${b}^\\circ$$`
         };
       } else if (subType === 'triangle_equi') {
+        const [enonce, valeur, suite] = this.randChoice([
+          ["Dans un triangle équilatéral $ABC$, **quelle est la mesure en degrés de chacun de ses trois angles ?**", 60, ''],
+          ["$ABC$ est un triangle équilatéral. La bissectrice de l'angle $\\widehat{A}$ coupe le côté $[BC]$ en $D$. **Quelle est la mesure de l'angle $\\widehat{BAD}$ en degrés ?**", 30, "\nLa bissectrice partage l'angle $\\widehat{A}$ en deux angles égaux : $60^\\circ \\div 2 = 30^\\circ$."],
+          ["$ABC$ est un triangle équilatéral. Le point $D$ est sur la demi-droite $[BC)$, au-delà de $C$. **Quelle est la mesure de l'angle $\\widehat{ACD}$ en degrés ?**", 120, "\nLes angles $\\widehat{ACB}$ et $\\widehat{ACD}$ forment un angle plat : $180^\\circ - 60^\\circ = 120^\\circ$."],
+          ["$ABC$ est un triangle équilatéral. $BCDE$ est un carré, construit à l'extérieur du triangle. **Quelle est la mesure de l'angle $\\widehat{ABE}$ en degrés ?**", 150, "\nL'angle $\\widehat{ABE}$ réunit un angle du triangle et un angle droit du carré : $60^\\circ + 90^\\circ = 150^\\circ$."]
+        ]);
         return {
           chapterId: '5G3',
           tier: 1,
           title: "Angles d'un triangle équilatéral",
-          statement: `Dans un triangle équilatéral $ABC$, **quelle est la mesure en degrés de chacun de ses trois angles ?**`,
+          statement: enonce,
           type: "exact",
-          answer: "60",
-          placeholder: "Ex: 60",
+          answer: String(valeur),
+          placeholder: "Ex: 75",
           hint1: "Un triangle équilatéral possède 3 angles égaux dont la somme vaut $180^\\circ$. Calcule $180 \\div 3$.",
-          solution: `Les trois angles d'un triangle équilatéral sont égaux :\n$$\\frac{180^\\circ}{3} = 60^\\circ$$`
+          solution: `Les trois angles d'un triangle équilatéral sont égaux :\n$$\\frac{180^\\circ}{3} = 60^\\circ$$${suite}`
         };
       } else {
         return {
           chapterId: '5G3',
           tier: 1,
           title: "Angles d'un triangle rectangle isocèle",
-          statement: `Dans un triangle $RST$ rectangle et isocèle en $R$, **quelle est la mesure en degrés des deux angles aigus à la base ?**`,
+          statement: enonceRi,
           type: "exact",
-          answer: "45",
-          placeholder: "Ex: 45",
+          answer: String(valeurRi),
+          placeholder: "Ex: 75",
           hint1: "L'angle droit mesure $90^\\circ$. Les deux autres angles sont égaux et leur somme vaut $90^\\circ$ ($90 \\div 2$).",
-          solution: `$$\\frac{180^\\circ - 90^\\circ}{2} = \\frac{90^\\circ}{2} = 45^\\circ$$`
+          solution: `Les deux angles aigus sont égaux et se partagent $90^\\circ$ :\n$$\\frac{180^\\circ - 90^\\circ}{2} = \\frac{90^\\circ}{2} = 45^\\circ$$${suiteRi}`
         };
       }
     } else if (t === 2) {
@@ -24366,7 +24379,7 @@
       const subType = this.randChoice(['sommet_donne', 'base_donnee', 'adjacent_angle']);
 
       if (subType === 'sommet_donne') {
-        const sommet = this.randChoice([30, 40, 50, 70, 80, 100, 110]);
+        const sommet = 2 * this.randInt(12, 65, [30]);
         const base = (180 - sommet) / 2;
         return {
           chapterId: '5G3',
@@ -24440,7 +24453,7 @@
         angleACB = 90 - beta;
         angleDCE = 180 - angleACB - gamma;
         angleFinal = 180 - angleDCE - delta;
-      } while (angleDCE < 20 || angleFinal < 15);
+      } while (angleDCE < 20 || angleFinal < 15 || [beta, gamma, delta].includes(angleFinal));
 
       return {
         chapterId: '5G3',
@@ -24514,24 +24527,32 @@
       } else {
         const d1 = this.randInt(3, 20);
         const d2 = this.randInt(3, 20);
-        const total = d1 + d2;
+        const forme = this.randChoice(['A', 'B', 'C', 'triangle']);
+        const plat = forme !== 'triangle', e2 = d1 === d2 ? d2 + 1 : d2;
+        const g = plat ? d1 + e2 : this.randInt(Math.max(d1, e2) + 1, d1 + e2 - 1);
+        // la plus grande longueur est celle du segment opposé au point placé entre les deux autres
+        const lg = forme === 'A' ? { AB: d1, BC: g, AC: e2 } : forme === 'C' ? { AB: g, BC: d1, AC: e2 } : { AB: d1, BC: e2, AC: g };
+        const grand = Object.keys(lg).find((k) => lg[k] === g), petits = Object.keys(lg).filter((k) => k !== grand);
+        const choix = {
+          A: "Les points A, B, C sont alignés et A est entre B et C",
+          B: "Les points A, B, C sont alignés et B est entre A et C",
+          C: "Les points A, B, C sont alignés et C est entre A et B",
+          triangle: "Les points A, B, C ne sont pas alignés : ils forment un vrai triangle"
+        };
         return {
           chapterId: '5G4',
           tier: 1,
           title: "Trois longueurs et points alignés",
-          statement: `Trois points $A, B, C$ vérifient $AB = ${d1}\\text{ cm}$, $BC = ${d2}\\text{ cm}$ et $AC = ${total}\\text{ cm}$.\nQue peut-on affirmer sur ces trois points ?`,
+          statement: `Trois points $A, B, C$ vérifient $AB = ${lg.AB}\\text{ cm}$, $BC = ${lg.BC}\\text{ cm}$ et $AC = ${lg.AC}\\text{ cm}$.\nQue peut-on affirmer sur ces trois points ?`,
           type: "mcq",
-          options: [
-            "Les points A, B, C sont alignés et B appartient au segment [AC]",
-            "Les points forment un triangle constructible non plat",
-            "Les droites (AB) et (BC) sont perpendiculaires",
-            "Le point A est le milieu de [BC]"
-          ],
-          answer: "Les points A, B, C sont alignés et B appartient au segment [AC]",
-          correctIndex: 0,
+          options: Object.values(choix),
+          answer: choix[forme],
+          correctIndex: Object.keys(choix).indexOf(forme),
           hint1: "Compare la somme des deux plus petites longueurs avec la plus grande.",
-          hint2: "Si les deux petites longueurs mises bout à bout ont exactement la longueur de la plus grande, les arcs de cercle se touchent en un seul point du grand segment.",
-          solution: `Comme $AB + BC = AC$ ($${d1} + ${d2} = ${total}$), les points $A, B$ et $C$ sont alignés et le point $B$ appartient au segment $[AC]$ (triangle aplati).`
+          hint2: "Si cette somme est égale à la plus grande longueur, les trois points sont alignés. Le plus grand segment joint alors les deux points les plus éloignés.",
+          solution: plat
+            ? `La plus grande longueur est $${grand} = ${g}$ cm.\n\nComme $${petits[0]} + ${petits[1]} = ${lg[petits[0]]} + ${lg[petits[1]]} = ${g}$, les trois points sont alignés. Le point $${forme}$ est entre les deux autres : il appartient au segment $[${grand}]$.`
+            : `La plus grande longueur est $${grand} = ${g}$ cm.\n\nOr $${petits[0]} + ${petits[1]} = ${lg[petits[0]]} + ${lg[petits[1]]} = ${d1 + e2}$ et $${d1 + e2} > ${g}$ : les deux petits côtés sont assez longs. Les points forment un vrai triangle.`
         };
       }
     } else if (t === 2) {
@@ -24687,7 +24708,7 @@
           chapterId: '5G4',
           tier: 3,
           title: "Hauteur d'un triangle connaissant son aire",
-          statement: `Un triangle a une aire de $\\mathcal{A} = ${aire}\\text{ cm}^2$ et une base relative $b = ${b}\\text{ cm}$.\n**Quelle est la hauteur $h$ relative à cette base en cm ?**`,
+          statement: `Un triangle a une aire de $\\mathcal{A} = ${aire}\\text{ cm}^2$ et une base $b = ${b}\\text{ cm}$.\n**Quelle est la hauteur $h$ relative à cette base en cm ?**`,
           type: "exact",
           answer: String(h),
           hint1: "Formule inverse : comme $\\mathcal{A} = \\frac{b \\times h}{2}$, alors $h = \\frac{2 \\times \\mathcal{A}}{b}$.",
@@ -24908,16 +24929,17 @@
           solution: `$$HF = EG = 2 \\times OE = 2 \\times ${half} = ${full}\\text{ cm}$$`
         };
       } else if (challengeType === 'rhombus_diag_angle') {
+        const x = this.randInt(18, 72, [30, 45, 60]);
         return {
           chapterId: '5G5',
           tier: 4,
           title: "Défi : Diagonales d'un losange (5ème)",
-          statement: `Soit $ABCD$ un losange de centre $O$.\n**Quelle est la mesure de l'angle $\\widehat{AOB}$ en degrés ?**`,
+          statement: `$ABCD$ est un losange de centre $O$, et $\\widehat{OAB} = ${x}^\\circ$.\n**Quelle est la mesure de l'angle $\\widehat{OBA}$ en degrés ?**`,
           type: "exact",
-          answer: "90",
-          placeholder: "Ex: 90",
-          hint1: "Les diagonales d'un losange sont perpendiculaires.",
-          solution: "Les diagonales d'un losange se coupent perpendiculairement, donc $\\widehat{AOB} = 90^\\circ$."
+          answer: String(90 - x),
+          hint1: "Regarde le triangle $AOB$ : ses côtés $[OA]$ et $[OB]$ sont portés par les diagonales du losange.",
+          hint2: "Quelle est la position relative des diagonales d'un losange ? Pense ensuite à la somme des angles d'un triangle.",
+          solution: `**Étape 1** : les diagonales d'un losange sont perpendiculaires, donc $\\widehat{AOB} = 90^\\circ$.\n**Étape 2** : la somme des angles du triangle $AOB$ vaut $180^\\circ$, donc $\\widehat{OBA} = 180 - 90 - ${x} = ${90 - x}^\\circ$.\n**Conclusion** : l'angle $\\widehat{OBA}$ mesure $${90 - x}^\\circ$.`
         };
       } else {
         // Deux étapes : périmètre du parallélogramme, puis côté du losange (côté entier : a + b = 2c, a ≠ b)
@@ -25134,8 +25156,8 @@
           solution: `$$\\mathcal{P} = 2 \\times \\pi \\times ${r} = ${coeff}\\pi\\text{ cm}$$`
         };
       } else if (subType === 'volume_cylindre') {
-        const r = this.randInt(2, 6);
-        const h = this.randInt(3, 10);
+        const r = this.randInt(3, 7);
+        const h = this.randInt(8, 15);
         const coeff = r * r * h;
         return {
           chapterId: '5G6',
@@ -25171,8 +25193,8 @@
             statement: `Un réservoir a une contenance de $${m3}\\text{ m}^3$.\n**Combien de litres ($\\text{L}$) cela représente-t-il ?**`,
             type: "exact",
             answer: String(ans),
-            hint1: "Rappel : $1\\text{ m}^3 = 1000\\text{ dm}^3 = 1000\\text{ L}$.",
-            solution: `$$${m3}\\text{ m}^3 = ${m3} \\times 1000\\text{ L} = ${ans}\\text{ L}$$`
+            hint1: "Rappel : $1\\text{ m}^3 = 1\\,000\\text{ dm}^3 = 1\\,000\\text{ L}$.",
+            solution: `$$${m3}\\text{ m}^3 = ${m3} \\times 1\\,000\\text{ L} = ${m3}\\,000\\text{ L}$$`
           };
         }
       } else {
@@ -25205,7 +25227,7 @@
         statement: `Une plaque métallique a la forme d'un rectangle de dimensions $L = ${L}\\text{ cm}$ et $l = ${l}\\text{ cm}$.\nOn découpe à l'un de ses angles un coin triangulaire rectangle dont les côtés de l'angle droit mesurent $${aCoin}\\text{ cm}$ et $${bCoin}\\text{ cm}$.\n\n**Calculer l'aire restante de la plaque métallique en $\\text{cm}^2$.**`,
         type: "exact",
         answer: String(aireRestante),
-        hint1: `1. Calcule l'aire du rectangle plein : $${L} \\times ${l} = ${aireRect}\\text{ cm}^2$.\n2. Calcule l'aire du coin découpé : $\\frac{${aCoin} \\times ${bCoin}}{2} = ${aireCoin}\\text{ cm}^2$.\n3. Fais la soustraction.`,
+        hint1: `Quelle est l'aire de la plaque avant la découpe ? Et quelle est la forme du morceau enlevé ?`,
         solution: `1. Aire du rectangle initial :\n$$\\mathcal{A}_{\\text{rectangle}} = ${L} \\times ${l} = ${aireRect}\\text{ cm}^2$$\n2. Aire du triangle découpé :\n$$\\mathcal{A}_{\\text{triangle}} = \\frac{${aCoin} \\times ${bCoin}}{2} = ${aireCoin}\\text{ cm}^2$$\n3. Aire finale restante :\n$$\\mathcal{A}_{\\text{restante}} = ${aireRect} - ${aireCoin} = ${aireRestante}\\text{ cm}^2$$`
       };
     }
@@ -25245,12 +25267,12 @@
           statement: `Dans une classe de $${total}$ élèves, $${e1}$ étudient l'espagnol, $${e2}$ étudient l'allemand et le reste étudie l'italien.\n**Combien d'élèves étudient l'italien ?**`,
           type: "exact",
           answer: String(e3),
-          hint1: `Soustrais les effectifs connus à l'effectif total : $${total} - ${e1} - ${e2}$.`,
+          hint1: "L'effectif total réunit les trois groupes. Lesquels connais-tu déjà ?",
           solution: `$$N_{\\text{italien}} = ${total} - (${e1} + ${e2}) = ${total} - ${e1 + e2} = ${e3}$$`
         };
       } else {
         const sports = ["Football", "Basketball", "Natation", "Tennis"];
-        const counts = [this.randInt(6, 9), this.randInt(10, 14), this.randInt(4, 7), this.randInt(2, 5)];
+        const counts = this.shuffle([this.randInt(6, 9), this.randInt(10, 14), this.randInt(4, 7), this.randInt(2, 5)]);
         const maxIdx = counts.indexOf(Math.max(...counts));
         const maxSport = sports[maxIdx];
         return {
@@ -25260,8 +25282,8 @@
           statement: `Voici la répartition des élèves selon leur sport favori :\n- Football : $${counts[0]}$\n- Basketball : $${counts[1]}$\n- Natation : $${counts[2]}$\n- Tennis : $${counts[3]}$\n\n**Quel est l'effectif du sport le plus pratiqué ?**`,
           type: "exact",
           answer: String(counts[maxIdx]),
-          hint1: `Repère le plus grand nombre dans la liste (c'est le sport « ${maxSport} »).`,
-          solution: `Le sport le plus pratiqué est le ${maxSport} avec un effectif maximal de **${counts[maxIdx]}** élèves.`
+          hint1: "L'effectif d'un sport est le nombre d'élèves qui l'ont choisi. Quel sport a été choisi le plus souvent ?",
+          solution: `Le plus grand effectif de la liste est $${counts[maxIdx]}$ : c'est celui du sport « ${maxSport} ».`
         };
       }
     } else if (t === 2) {
@@ -25284,15 +25306,8 @@
           solution: `$$\\text{Fréquence} = \\frac{${eff}}{${total}} = ${this.formatFraction(eff, total)}$$`
         };
       } else if (subType === 'freq_decimal') {
-        const cases = [
-          { eff: 5, total: 10, dec: "0,5" },
-          { eff: 3, total: 10, dec: "0,3" },
-          { eff: 7, total: 10, dec: "0,7" },
-          { eff: 5, total: 20, dec: "0,25" },
-          { eff: 4, total: 20, dec: "0,2" },
-          { eff: 8, total: 20, dec: "0,4" }
-        ];
-        const item = this.randChoice(cases);
+        const total = this.randChoice([10, 20, 25, 40, 50]), eff = total / 5 * this.randInt(1, 2) + this.randChoice([0, total / 10 === Math.floor(total / 10) ? total / 10 : 1]);
+        const item = { eff, total, dec: this._h5_a(eff / total) };
         return {
           chapterId: '5D1',
           tier: 2,
@@ -25333,13 +25348,12 @@
           statement: `Dans une classe de $${total}$ élèves, $${eff}$ portent des lunettes.\n**Quel est le pourcentage d'élèves portant des lunettes ?** (Saisir uniquement le nombre, par exemple 25)`,
           type: "exact",
           answer: String(pct),
-          hint1: `Calcule $\\frac{${eff}}{${total}} \\times 100$.`,
+          hint1: 'Quelle fraction de la classe porte des lunettes ? Écris-la, puis transforme-la en pourcentage.',
           solution: `$$\\frac{${eff}}{${total}} \\times 100 = ${pct}$$\n$${pct}\\,\\%$ des élèves portent des lunettes.`
         };
       } else {
-        const p1 = this.randChoice([25, 30, 40]);
-        const p2 = this.randChoice([20, 30, 35]);
-        const p3 = 100 - p1 - p2;
+        let p1, p2, p3; // trois parts différentes
+        do { p1 = 5 * this.randInt(2, 9); p2 = 5 * this.randInt(2, 9); p3 = 100 - p1 - p2; } while (p1 === p2 || p1 === p3 || p2 === p3);
         return {
           chapterId: '5D1',
           tier: 3,
@@ -25372,7 +25386,7 @@
           statement: `Un diagramme circulaire représente la répartition de $${tot}$ ${pop}. Le secteur correspondant au groupe de ceux ${groupe} a un angle de $${deg}^\\circ$.\n\n**Combien ${/^[aeiouéè]/i.test(pop) ? "d'" : 'de '}${pop} compte ce groupe ?**`,
           type: "exact",
           answer: String(eff),
-          hint1: `Le disque complet ($360^\\circ$) représente les $${tot}$ ${pop}. Utilise la proportionnalité : $\\text{Effectif} = \\frac{${deg}}{360} \\times ${tot}$.`,
+          hint1: `Le disque complet ($360^\\circ$) représente les $${tot}$ ${pop}. Quelle fraction du disque ce secteur occupe-t-il ?`,
           solution: `Par proportionnalité avec les $360^\\circ$ du disque complet :\n$$\\text{Effectif} = \\frac{${deg}}{360} \\times ${tot} = ${eff}$$`
         };
       }
@@ -25384,7 +25398,7 @@
         statement: `Pour représenter la répartition de $${tot}$ ${pop} dans un diagramme circulaire, on s'intéresse au groupe des $${eff}$ ${pop} ${groupe}.\n\n**Quelle doit être la mesure en degrés de l'angle du secteur circulaire représentant ce groupe ?**`,
         type: "exact",
         answer: String(deg),
-        hint1: `Le disque complet représente $360^\\circ$ pour les $${tot}$ ${pop}. Utilise la proportionnalité : $\\text{Angle} = \\frac{${eff}}{${tot}} \\times 360^\\circ$.`,
+        hint1: `Le disque complet représente $360^\\circ$ pour les $${tot}$ ${pop}. Quelle fraction de ces ${pop} ce groupe représente-t-il ?`,
         solution: `Par proportionnalité avec les $360^\\circ$ du cercle complet :\n$$\\text{Angle} = \\frac{${eff}}{${tot}} \\times 360^\\circ = ${deg}^\\circ$$`
       };
     }
@@ -25470,18 +25484,18 @@
     } else if (t === 2) {
       const vtype = this.randChoice(['pct_urn_10', 'pct_urn_20', 'fraction_spinner', 'tokens_primes']);
       if (vtype === 'pct_urn_10') {
-        const r = this.randInt(2, 8);
-        const v = 10 - r;
-        const pct = r * 10;
+        const n = this.randChoice([10, 25, 50]), r = n === 10 ? this.randInt(2, 8) : this.randInt(3, n - 3);
+        const v = n - r;
+        const pct = r * 100 / n;
         return {
           chapterId: '5D2',
           tier: 2,
           title: "Probabilité en pourcentage dans une urne (5ème)",
-          statement: `Une boîte contient $${r}$ boules rouges et $${v}$ boules vertes (soit 10 boules au total).\n**Quelle est la probabilité en pourcentage de tirer une boule rouge ?** *(Indiquer uniquement le nombre)*`,
+          statement: `Une boîte contient $${r}$ boules rouges et $${v}$ boules vertes (soit $${n}$ boules au total).\n**Quelle est la probabilité en pourcentage de tirer une boule rouge ?** *(Indiquer uniquement le nombre)*`,
           type: "exact",
           answer: String(pct),
-          hint1: `Fraction : $\\frac{${r}}{10}$. Multiplie par 10 pour l'écrire sur 100.`,
-          solution: `$$P(\\text{Rouge}) = \\frac{${r}}{10} = \\frac{${pct}}{100} = ${pct}\\%$$`
+          hint1: `Quelle fraction des boules est rouge ? Il y a $${n}$ boules en tout.`,
+          solution: `On multiplie le numérateur et le dénominateur par $${100 / n}$ :\n$$P(\\text{rouge}) = \\frac{${r}}{${n}} = \\frac{${pct}}{100} = ${pct}\\,\\%$$`
         };
       } else if (vtype === 'pct_urn_20') {
         const b = this.randInt(3, 15);
@@ -25494,36 +25508,40 @@
           statement: `Un sac contient $${b}$ jetons bleus et $${j}$ jetons jaunes (soit $20$ jetons au total).\n**Quelle est la probabilité en pourcentage de tirer un jeton bleu ?** *(Indiquer uniquement le nombre)*`,
           type: "exact",
           answer: String(pct),
-          hint1: `Fraction : $\\frac{${b}}{20}$. Pour passer sur 100, multiplie le numérateur et le dénominateur par 5.`,
+          hint1: "Quelle fraction des jetons est bleue ? Compte d'abord tous les jetons.",
           solution: `$$P(\\text{Bleu}) = \\frac{${b}}{20} = \\frac{${b} \\times 5}{100} = \\frac{${pct}}{100} = ${pct}\\%$$`
         };
       } else if (vtype === 'fraction_spinner') {
         const totalSect = 8;
-        const win = this.randChoice([2, 4, 6]);
+        const win = this.randInt(1, 7);
         const [sN, sD] = this.simplifyFraction(win, totalSect);
         const ans = sD === 1 ? String(sN) : `${sN}/${sD}`;
         return {
           chapterId: '5D2',
           tier: 2,
           title: "Roue de loterie à 8 secteurs (5ème)",
-          statement: `Une roue de loterie est partagée en $8$ secteurs identiques, dont $${win}$ secteurs gagnants.\n**Quelle est la probabilité de tomber sur un secteur gagnant ?**\n*(Donner le résultat sous forme d'une fraction)*`,
+          statement: `Une roue de loterie est partagée en $8$ secteurs identiques, dont $${win}$ ${win > 1 ? 'secteurs gagnants' : 'secteur gagnant'}.\n**Quelle est la probabilité de tomber sur un secteur gagnant ?**\n*(Donner le résultat sous forme d'une fraction)*`,
           type: "exact",
           answer: ans,
           hint1: "Compte les secteurs favorables et le nombre total de secteurs : la probabilité est le quotient des deux.",
-          solution: `$$P = \\frac{${win}}{8} = ${ans}$$`
+          solution: `Les $8$ secteurs sont identiques, et $${win}$ ${win > 1 ? 'sont gagnants' : 'est gagnant'} :\n$$P = \\frac{${win}}{8}${sD !== 8 ? ` = \\frac{${sN}}{${sD}}` : ''}$$`
         };
       } else {
-        const primes = [2, 3, 5];
+        const P5 = [2, 3, 5];
+        const [ev, oui] = this.randChoice([["un nombre premier", x => P5.includes(x)], ["un nombre qui n'est pas premier", x => !P5.includes(x)], ["un nombre premier impair", x => x === 3 || x === 5]]);
+        const bis = this.randChoice(ev === "un nombre premier" ? [0, 0, 1, 2, 3, 4, 5] : [0, 2, 3, 4, 5]), jetons = [1, 2, 3, 4, 5].concat(bis || []);
+        const favorables = jetons.filter(oui).sort((x, y) => x - y), nbF = favorables.length, [sN, sD] = this.simplifyFraction(nbF, jetons.length);
         return {
           chapterId: '5D2',
           tier: 2,
           title: "Tirage d'un nombre premier de 1 à 5 (5ème)",
-          statement: `Une urne contient 5 jetons numérotés de 1 à 5.\n**Quelle est la probabilité de tirer un jeton portant un nombre premier ?**\n*(Donner une fraction)*`,
+          statement: `Une urne contient 5 jetons numérotés de 1 à 5.${bis ? ` On y ajoute un second jeton numéro $${bis}$.` : ''} On tire un jeton au hasard.\n**Quelle est la probabilité de tirer un jeton portant ${ev} ?**\n*(Donner une fraction)*\n\n*Rappel : un nombre premier a exactement deux diviseurs, 1 et lui-même.*`,
           type: "exact",
-          answer: "3/5",
-          placeholder: "Ex: 3/5",
-          hint1: "Parmi 1, 2, 3, 4, 5, les nombres premiers sont 2, 3 et 5 (1 n'est pas premier).",
-          solution: `Les nombres premiers sont 2, 3 et 5 (3 jetons sur 5) :\n$$P = \\frac{3}{5}$$`
+          answer: `${sN}/${sD}`,
+          placeholder: "Ex: 4/7",
+          hint1: "Pour chaque numéro de 1 à 5, cherche tous ses diviseurs. Lesquels en ont exactement deux ?",
+          hint2: `Le nombre 1 n'a qu'un seul diviseur : il n'est pas premier. Compte les jetons qui conviennent${bis ? ', sans oublier le jeton ajouté' : ''}, puis divise par le nombre total de jetons.`,
+          solution: `Parmi les numéros de 1 à 5, les nombres premiers sont 2, 3 et 5 (1 n'a qu'un seul diviseur).\nLes jetons qui conviennent sont : ${favorables.join(', ')}, soit $${nbF}$ ${nbF > 1 ? 'jetons' : 'jeton'} sur $${jetons.length}$.\n$$P = \\frac{${nbF}}{${jetons.length}}${sD !== jetons.length ? ` = \\frac{${sN}}{${sD}}` : ''}$$`
         };
       }
     } else {
@@ -25531,36 +25549,37 @@
       if (vtype === 'faces_gt') {
         const facesCount = this.randChoice([8, 10, 12]);
         const seuil = this.randInt(2, facesCount - 3);
-        const nbIssues = facesCount - seuil;
+        const avecOu = Math.random() < 0.5, imp = (seuil % 2 === 1) !== avecOu, par = imp ? 'impair' : 'pair', lien = avecOu ? 'ou' : 'et';
+        const oui = Array.from({ length: facesCount }, (_, i) => i + 1).filter(x => { const a = x % 2 === (imp ? 1 : 0), b = x > seuil; return avecOu ? a || b : a && b; }), nbIssues = oui.length;
         const [sN, sD] = this.simplifyFraction(nbIssues, facesCount);
         const ansStr = sD === 1 ? `${sN}` : `${sN}/${sD}`;
         return {
           chapterId: '5D2',
           tier: 4,
           title: `Défi : Dé à ${facesCount} faces (5ème)`,
-          statement: `On lance un dé équilibré à $${facesCount}$ faces numérotées de $1$ à $${facesCount}$.\n**Quelle est la probabilité d'obtenir un nombre strictement supérieur à $${seuil}$ ?**\n*(Donner le résultat sous forme d'une fraction)*`,
+          statement: `On lance un dé équilibré à $${facesCount}$ faces numérotées de $1$ à $${facesCount}$.\n**Quelle est la probabilité d'obtenir un nombre ${par} ${lien} strictement supérieur à $${seuil}$ ?**\n*(Donner le résultat sous forme d'une fraction)*`,
           type: "exact",
           answer: ansStr,
-          hint1: `Le dé est équilibré : $P = \\dfrac{\\text{nombre d'issues favorables}}{\\text{nombre d'issues possibles}}$. Compte les faces qui conviennent.`,
-          hint2: `Les issues favorables sont les nombres de $${seuil + 1}$ à $${facesCount}$ ($${seuil}$ ne convient pas : « strictement supérieur »).`,
-          solution: `Les issues favorables vont de $${seuil + 1}$ à $${facesCount}$ : il y en a $${facesCount} - ${seuil} = ${nbIssues}$ sur $${facesCount}$ issues possibles.\n$$P = \\frac{${nbIssues}}{${facesCount}}${sN !== nbIssues ? ` = \\frac{${sN}}{${sD}}` : ''}$$`
+          hint1: avecOu ? "« Ou » : une seule des deux conditions suffit. Un nombre qui vérifie les deux compte aussi, une seule fois." : "« Et » : il faut les deux conditions à la fois.",
+          hint2: `Écris d'abord tous les nombres ${par}s de $1$ à $${facesCount}$. ${avecOu ? `Ajoute les nombres strictement supérieurs à $${seuil}$ qui ne sont pas déjà dans ta liste` : `Garde seulement ceux qui sont strictement supérieurs à $${seuil}$`}.`,
+          solution: `Le dé est équilibré : on suppose que les $${facesCount}$ faces ont la même chance.\n${nbIssues > 1 ? 'Les issues favorables sont' : "L'issue favorable est"} ${oui.map(x => `$${x}$`).join(', ')} : il y en a $${nbIssues}$ sur $${facesCount}$.\n$$P = \\frac{${nbIssues}}{${facesCount}}${sN !== nbIssues ? ` = \\frac{${sN}}{${sD}}` : ''}$$`
         };
       } else {
         const facesCount = 12;
-        const div = this.randChoice([3, 4]);
-        const count = facesCount / div; // 4 ou 3
+        const div = this.randInt(3, 5);
+        const pas = Math.random() < 0.5, oui = Array.from({ length: facesCount }, (_, i) => i + 1).filter(x => (x % div === 0) !== pas), count = oui.length;
         const [sN, sD] = this.simplifyFraction(count, facesCount);
         const ansStr = `${sN}/${sD}`;
         return {
           chapterId: '5D2',
           tier: 4,
           title: `Défi : Multiple sur un dodécaèdre (5ème)`,
-          statement: `On lance un dé équilibré à $12$ faces numérotées de $1$ à $12$.\n**Quelle est la probabilité d'obtenir un multiple de $${div}$ ?**\n*(Donner le résultat sous forme d'une fraction)*`,
+          statement: `On lance un dé équilibré à $12$ faces numérotées de $1$ à $12$.\n**Quelle est la probabilité d'obtenir ${pas ? "un nombre qui n'est pas un multiple" : 'un multiple'} de $${div}$ ?**\n*(Donner le résultat sous forme d'une fraction)*`,
           type: "exact",
           answer: ansStr,
           hint1: `Le dé est équilibré : $P = \\dfrac{\\text{nombre d'issues favorables}}{\\text{nombre d'issues possibles}}$. Liste les multiples de $${div}$ inférieurs ou égaux à $12$.`,
-          hint2: `Les premiers multiples de $${div}$ sont $${div}$, $${2 * div}$, … ; continue jusqu'à $12$ puis compte-les.`,
-          solution: `Les multiples de $${div}$ entre $1$ et $12$ sont : ${Array.from({length: count}, (_, i) => (i+1)*div).join(', ')} ($${count}$ issues sur $12$).\n$$P = \\frac{${count}}{12} = \\frac{${sN}}{${sD}}$$`
+          hint2: `Écris les multiples de $${div}$ : commence à $${div}$, ajoute $${div}$ à chaque fois, sans dépasser $12$. Compte ensuite ${pas ? 'les autres faces' : 'ces faces'}.`,
+          solution: `Les faces qui conviennent sont ${oui.map(x => `$${x}$`).join(', ')} : il y en a $${count}$ sur $12$.\n$$P = \\frac{${count}}{12} = \\frac{${sN}}{${sD}}$$`
         };
       }
     }
@@ -25574,7 +25593,7 @@
       const subType = this.randChoice(['coeff', 'line2', 'line1', 'is_prop']);
       // Chaque ligne porte une grandeur et son unité : pas de tableau de nombres hors contexte en 5e.
       const ctx = this.randChoice([
-        { l1: 'Masse de pommes (kg)', l2: 'Prix (€)', coef: '€ par kg', intro: 'Le prix payé est proportionnel à la masse de pommes achetée.' },
+        { l1: 'Masse de cerises (kg)', l2: 'Prix (€)', coef: '€ par kg', intro: 'Le prix payé est proportionnel à la masse de cerises achetée.' },
         { l1: 'Nombre de classeurs', l2: 'Prix (€)', coef: '€ par classeur', intro: 'Le prix payé est proportionnel au nombre de classeurs achetés.' },
         { l1: 'Nombre de places de cinéma', l2: 'Prix (€)', coef: '€ par place', intro: 'Le prix payé est proportionnel au nombre de places achetées.' },
         { l1: 'Nombre de paquets', l2: 'Nombre de biscuits', coef: 'biscuits par paquet', intro: 'Tous les paquets contiennent le même nombre de biscuits.' },
@@ -25636,7 +25655,7 @@
       } else {
         // Situations où un tableau non proportionnel est vraisemblable (tarif dégressif, pause, débit variable)
         const rel = this.randChoice([
-          { l1: 'Masse de pommes (kg)', l2: 'Prix (€)', intro: 'Sur un marché, un vendeur affiche les prix suivants pour des pommes.' },
+          { l1: 'Masse de cerises (kg)', l2: 'Prix (€)', intro: 'Sur un marché, un vendeur affiche les prix suivants pour des cerises.' },
           { l1: 'Nombre de classeurs', l2: 'Prix (€)', intro: 'Une papeterie affiche les prix suivants pour des classeurs.' },
           { l1: 'Nombre de places', l2: 'Prix (€)', intro: 'Un cinéma affiche les tarifs suivants.' },
           { l1: 'Durée (min)', l2: "Volume d'eau (L)", intro: "On a relevé le volume d'eau recueilli sous un robinet." },
@@ -25681,12 +25700,12 @@
           chapterId: '5P1',
           tier: 2,
           title: "Quatrième proportionnelle dans un tableau",
-          statement: `Le prix de $${a}\\text{ kg}$ de pommes est de $${b}$ €.\n**Quel est le prix de $${c}\\text{ kg}$ de ces mêmes pommes ?**`,
+          statement: `Le prix de $${a}\\text{ kg}$ de cerises est de $${b}$ €.\n**Quel est le prix de $${c}\\text{ kg}$ de ces mêmes cerises ?**`,
           type: "exact",
           answer: String(d),
           hint1: "Calcule d'abord le prix d'un kilogramme, puis celui de la quantité demandée.",
           hint2: `Le prix d'un kilogramme s'obtient par $${b} \\div ${a}$. Il reste à multiplier ce prix par $${c}$.`,
-          solution: `**Étape 1** : prix d'un kilogramme : $${b} \\div ${a} = ${b / a}$ €.\n**Étape 2** : prix de $${c}\\text{ kg}$ : $${c} \\times ${b / a} = ${d}$ €.\n**Conclusion** : $${c}\\text{ kg}$ de ces pommes coûtent $${d}$ €.`
+          solution: `**Étape 1** : prix d'un kilogramme : $${b} \\div ${a} = ${b / a}$ €.\n**Étape 2** : prix de $${c}\\text{ kg}$ : $${c} \\times ${b / a} = ${d}$ €.\n**Conclusion** : $${c}\\text{ kg}$ de ces cerises coûtent $${d}$ €.`
         };
       } else if (subType === 'recipe') {
         const p1 = 4;
@@ -25792,14 +25811,23 @@
           { num: 8, total: 40, pct: 20 },
           { num: 6, total: 60, pct: 10 },
           { num: 30, total: 120, pct: 25 },
-          { num: 45, total: 90, pct: 50 }
+          { num: 45, total: 90, pct: 50 },
+          { num: 18, total: 40, pct: 45 },
+          { num: 21, total: 60, pct: 35 },
+          { num: 24, total: 80, pct: 30 },
+          { num: 48, total: 120, pct: 40 },
+          { num: 36, total: 60, pct: 60 },
+          { num: 35, total: 50, pct: 70 },
+          { num: 9, total: 75, pct: 12 },
+          { num: 44, total: 80, pct: 55 },
+          { num: 68, total: 80, pct: 85 }
         ];
         const item = this.randChoice(items);
         return {
           chapterId: '5P1',
           tier: 3,
           title: "Calculer un pourcentage",
-          statement: `Dans un club de sport comptant $${item.total}$ adhérents, $${item.num}$ pratiquent l'athlétisme.\n**Quel est le pourcentage d'adhérents pratiquant l'athlétisme ?** (Saisir uniquement le nombre, par exemple 25)`,
+          statement: `Dans un club de sport comptant $${item.total}$ adhérents, $${item.num}$ pratiquent l'athlétisme.\n**Quel est le pourcentage d'adhérents pratiquant l'athlétisme ?** (Saisir uniquement le nombre, par exemple 5)`,
           type: "exact",
           answer: String(item.pct),
           hint1: "Calcule la proportion (effectif concerné divisé par l'effectif total), puis exprime-la en pourcentage, c'est-à-dire sur 100.",
@@ -25836,7 +25864,7 @@
       const T = (x) => this.formatThousands(x);
       const realCm = this.roundNum(cm * denom);
       const scaleTex = `1 / ${T(denom)}`;
-      const lieux = this.randChoice(['deux refuges', 'deux villages', 'deux phares', 'deux sommets', 'deux gares']);
+      const lieux = this.randChoice(['deux refuges', 'deux villages', 'deux phares', 'deux sommets', 'deux lacs']);
       if (Math.random() < 0.4) {
         return {
           chapterId: '5P1',
@@ -25930,7 +25958,7 @@
     } else if (t === 2) {
       const vtype = this.randChoice(['perim_rect', 'area_rect', 'perim_square', 'tank_flow']);
       if (vtype === 'perim_rect') {
-        const larg = this.randInt(3, 9);
+        const larg = this.randInt(3, 15);
         const correct = `$2x + ${larg * 2}$`;
         const opts = this.shuffle([
           correct,
@@ -25947,11 +25975,11 @@
           options: opts,
           answer: correct,
           correctIndex: opts.indexOf(correct),
-          hint1: "$P = 2 \\times (x + \\text{largeur}) = 2x + 2 \\times \\text{largeur}$.",
+          hint1: "Le périmètre est le tour du rectangle : additionne les quatre côtés, deux longueurs et deux largeurs.",
           solution: `$$P = 2 \\times (x + ${larg}) = 2x + ${larg * 2}$$`
         };
       } else if (vtype === 'area_rect') {
-        const larg = this.randInt(3, 9);
+        const larg = this.randInt(3, 15);
         const correct = `$${larg}x$`;
         const opts = this.shuffle([
           correct,
@@ -25975,22 +26003,22 @@
         const isTri = Math.random() > 0.5;
         const shape = isTri ? "triangle équilatéral" : "carré";
         const nSides = isTri ? 3 : 4;
-        const correct = `$${nSides}x$`;
-        const opts = this.shuffle([correct, `$x + ${nSides}$`, `$${nSides * 2}x$`, `$x^${nSides}$`]);
+        const k = this.randInt(1, 6), cote = k > 1 ? `${k}x` : 'x', correct = `$${nSides * k}x$`; // le côté change : x, 2x, 3x…
+        const opts = this.shuffle([correct, `$${cote} + ${nSides}$`, `$${2 * nSides * k}x$`, `$${k > 1 ? Math.pow(k, nSides) : ''}x^${nSides}$`]);
         return {
           chapterId: '5P2',
           tier: 2,
           title: `Périmètre d'un ${shape} (5ème)`,
-          statement: `On considère un ${shape} dont chaque côté mesure une longueur variable notée $x$.\n**Quelle est l'expression littérale de son périmètre en fonction de $x$ ?**`,
+          statement: `On considère un ${shape} dont chaque côté mesure $${cote}$, où $x$ est une longueur variable.\n**Quelle est l'expression littérale de son périmètre en fonction de $x$ ?**`,
           type: "mcq",
           options: opts,
           answer: correct,
           correctIndex: opts.indexOf(correct),
-          hint1: `Le ${shape} possède ${nSides} côtés de même longueur $x$.`,
-          solution: `$$P = ${nSides} \\times x = ${nSides}x$$`
+          hint1: `Le ${shape} possède ${nSides} côtés de même longueur, $${cote}$.`,
+          solution: `Les ${nSides} côtés mesurent $${cote}$ :\n$$P = ${nSides} \\times ${cote} = ${nSides * k}x$$`
         };
       } else {
-        const debit = this.randInt(3, 8);
+        const debit = this.randInt(3, 15);
         const correct = `$${debit}t$`;
         const opts = this.shuffle([correct, `$t + ${debit}$`, `$${debit * 2}t$`, `$\\frac{${debit}}{t}$`]);
         return {
@@ -26003,7 +26031,7 @@
           answer: correct,
           correctIndex: opts.indexOf(correct),
           hint1: "Volume = Débit × Temps.",
-          solution: `$$V(t) = ${debit} \\times t = ${debit}t\\text{ litres}$$`
+          solution: `À chaque minute, il coule $${debit}$ litres :\n$$V = ${debit} \\times t = ${debit}t$$`
         };
       }
     } else if (t === 3) {
@@ -26020,7 +26048,7 @@
           statement: `Une location de matériel coûte un forfait fixe de $${fixe}$ € plus $${taux}$ € par jour d'utilisation.\n**Quel est le coût total en euros pour $${j}\\text{ jours}$ ?**`,
           type: "exact",
           answer: String(total),
-          hint1: `Calcule $${fixe} + ${taux} \\times ${j}$.`,
+          hint1: "Quel prix paie-t-on une seule fois ? Quel prix paie-t-on pour chaque jour ?",
           solution: `$$\\text{Coût} = ${fixe} + ${taux} \\times ${j} = ${fixe} + ${taux * j} = ${total}\\text{ euros}$$`
         };
       } else if (vtype === 'taxi_fare') {
@@ -26035,7 +26063,7 @@
           statement: `Un taxi facture une prise en charge forfaitaire de $${priseEnCharge}$ € puis $${prixKm}$ € par kilomètre parcouru.\n**Quel est le montant total de la course pour un trajet de $${km}\\text{ km}$ ?**`,
           type: "exact",
           answer: String(total),
-          hint1: `Ajoute la prise en charge au coût kilométrique : $${priseEnCharge} + ${prixKm} \\times ${km}$.`,
+          hint1: "Quel prix paie-t-on une seule fois ? Quel prix paie-t-on pour chaque kilomètre ?",
           solution: `$$\\text{Total} = ${priseEnCharge} + (${prixKm} \\times ${km}) = ${priseEnCharge} + ${prixKm * km} = ${total}\\text{ euros}$$`
         };
       } else {
@@ -26050,14 +26078,14 @@
           statement: `Une carte d'abonnement au cinéma coûte $${abonnement}$ € par an. Avec cette carte, la place ne coûte que $${prixSeance}$ € par séance.\n**Combien dépense un abonné qui assiste à $${nbSeances}\\text{ séances}$ dans l'année ?**`,
           type: "exact",
           answer: String(total),
-          hint1: `Calcule le prix de l'abonnement plus les ${nbSeances} places : $${abonnement} + ${prixSeance} \\times ${nbSeances}$.`,
+          hint1: "Quel prix paie-t-on une seule fois ? Quel prix paie-t-on pour chaque séance ?",
           solution: `$$\\text{Total} = ${abonnement} + (${prixSeance} \\times ${nbSeances}) = ${abonnement} + ${prixSeance * nbSeances} = ${total}\\text{ euros}$$`
         };
       }
     } else {
       const vtype = this.randChoice(['min_30', 'min_15', 'min_45', 'h_1_5']);
       if (vtype === 'min_30') {
-        const dist = this.randChoice([30, 45, 55, 65, 75]);
+        const dist = this.randInt(35, 95);
         const v = dist * 2;
         return {
           chapterId: '5P2',
@@ -26070,7 +26098,7 @@
           solution: `$$v = \\frac{${dist}}{0{,}5} = ${dist} \\times 2 = ${v}\\text{ km/h}$$`
         };
       } else if (vtype === 'min_15') {
-        const dist = this.randChoice([15, 20, 25, 30]);
+        const dist = this.randInt(12, 32);
         const v = dist * 4;
         return {
           chapterId: '5P2',
@@ -26083,21 +26111,21 @@
           solution: `$$v = ${dist} \\times 4 = ${v}\\text{ km/h}\\quad\\left(\\text{ou } \\frac{${dist}}{0{,}25} = ${v}\\right)$$`
         };
       } else if (vtype === 'min_45') {
-        const k = this.randChoice([10, 15, 20]);
+        const k = this.randInt(9, 24);
         const dist = 3 * k; // multiple de 3 pour division par 0.75
         const v = 4 * k;
         return {
           chapterId: '5P2',
           tier: 4,
           title: "Défi : Vitesse en 45 minutes (5ème)",
-          statement: `Un cycliste parcourt $${dist}\\text{ km}$ en 45 minutes.\n**Quelle est sa vitesse moyenne en km/h ?**`,
+          statement: `Un car parcourt $${dist}\\text{ km}$ en 45 minutes.\n**Quelle est sa vitesse moyenne en km/h ?**`,
           type: "exact",
           answer: String(v),
           hint1: "45 minutes = 3/4 d'heure = 0,75 heure. $v = d / t$.",
           solution: `$$v = \\frac{${dist}}{0{,}75} = \\frac{${dist} \\times 4}{3} = ${v}\\text{ km/h}$$`
         };
       } else {
-        const v = this.randChoice([60, 80, 90, 100]);
+        const v = 2 * this.randInt(32, 55); // 60 exclu : 60 + 30 donnerait la bonne réponse
         const dist = v * 1.5;
         return {
           chapterId: '5P2',
@@ -26106,7 +26134,7 @@
           statement: `Une voiture roule à $${v}\\text{ km/h}$ pendant 1 heure et 30 minutes.\n**Quelle distance a-t-elle parcourue en km ?**`,
           type: "exact",
           answer: String(dist),
-          hint1: `1 heure et 30 minutes = 1,5 heure. Calcule $d = v \\times t = ${v} \\times 1{,}5$.`,
+          hint1: `Quelle fraction d'une heure représentent 30 minutes ? Écris d'abord toute la durée en heures.`,
           solution: `$$d = ${v} \\times 1{,}5 = ${dist}\\text{ km}$$`
         };
       }
@@ -26144,17 +26172,21 @@
         { name: "un octogone régulier", reps: 8, angle: 45 }
       ];
       const p = this.randChoice(polys);
-      const step = this.randChoice([30, 40, 50, 60]);
+      const step = this.randChoice([30, 40, 50, 60, 70, 80]);
+      // Trois questions sur le même script : l'angle d'une rotation, ce que le lutin a déjà tourné, ce qu'il lui reste à tourner
+      const forme = this.randInt(1, 3), k = forme === 2 ? this.randInt(2, p.reps - 1) : this.randInt(1, p.reps - 1), fait = k * p.angle;
+      const passages = k === 1 ? '$1$ passage' : `$${k}$ passages`;
+      const res = forme === 1 ? p.angle : forme === 2 ? fait : 360 - fait;
       return {
         chapterId: '5A1',
         tier: 1,
         title: `Angle pour tracer ${p.name} dans Scratch`,
-        statement: `Le stylo du lutin est en position d'écriture. On veut tracer ${p.name} avec le script suivant :\n${this.renderScratch(['quand drapeau cliqué', `répéter ${p.reps} fois`, `    avancer de ${step}`, '    tourner de ? degrés'])}\n**Par quel angle, en degrés, faut-il remplacer le point d'interrogation ?**`,
+        statement: `Le stylo du lutin est en position d'écriture. On veut tracer ${p.name} avec le script suivant :\n${this.renderScratch(['quand drapeau cliqué', `répéter ${p.reps} fois`, `    avancer de ${step}`, '    tourner de ? degrés'])}\n${forme === 1 ? "**Par quel angle, en degrés, faut-il remplacer le point d'interrogation ?**" : forme === 2 ? `**Après ${passages} dans la boucle, de combien de degrés le lutin a-t-il tourné en tout ?**` : `**Après ${passages} dans la boucle, de combien de degrés le lutin doit-il encore tourner, en tout, pour finir la figure ?**`}`,
         type: "exact",
-        answer: String(p.angle),
+        answer: String(res),
         hint1: `La somme des angles extérieurs pour un tour complet est de 360°. Divise 360 par le nombre de côtés (${p.reps}).`,
         hint2: `Calcul : $\\frac{360^\\circ}{${p.reps}} = ${p.angle}^\\circ$.`,
-        solution: `$$\\text{Angle} = \\frac{360^\\circ}{${p.reps}} = ${p.angle}^\\circ$$`
+        solution: `Le lutin fait un tour complet en $${p.reps}$ rotations égales. À chaque passage, il tourne de :\n$$\\frac{360^\\circ}{${p.reps}} = ${p.angle}^\\circ$$${forme === 1 ? '' : forme === 2 ? `\n\nAprès ${passages} : $${k} \\times ${p.angle} = ${fait}$ degrés.` : `\n\nIl lui reste $${p.reps - k}$ ${p.reps - k > 1 ? 'passages' : 'passage'} : $${p.reps - k} \\times ${p.angle} = ${360 - fait}$ degrés.`}`
       };
     } else if (t === 2) {
       if (Math.random() < 1 / 3) {
@@ -26187,7 +26219,7 @@
       if (Math.random() < 0.5) {
         // Programme de calcul à 2 opérations Scratch 5ème
         const x = this.randInt(2, 8);
-        const a = this.randInt(2, 5);
+        const a = this.randInt(3, 6);
         const b = this.randInt(2, 9);
         const scratchHtml = this.renderScratch([
           "quand drapeau cliqué",
@@ -26264,7 +26296,7 @@
       };
     } else {
       // Défi Scratch avec carré
-      const x = this.randInt(2, 6);
+      const x = this.randInt(3, 9);
       const add = this.randInt(1, 9);
       const res = x * x + add;
       const scratchHtml = this.renderScratch([
@@ -26914,7 +26946,7 @@
         title: 'Problème : fraction restante',
         statement: `Pour ${ctx[0]}, ${ctx[1]} les $${F(a, b)}$ et ${ctx[2]} les $${F(c, D)}$.\n**Quelle fraction ${ctx[0].startsWith('un terrain') ? 'du terrain reste libre' : 'reste-t-il'} ?** (fraction, sous la forme $a/b$)`,
         answer: FA(rest, D),
-        hint1: "Additionne d'abord les deux fractions utilisées (même dénominateur), puis retire le résultat du tout, qui vaut 1.",
+        hint1: "Écris d'abord les deux fractions de l'énoncé avec un même dénominateur et additionne-les. Puis retire le résultat du tout, qui vaut 1.",
         hint2: `Le tout correspond à $1 = \\frac{d}{d}$. ${DM}`,
         solution: `**Étape 1** : $${F(a, b)} + ${F(c, D)} = ${F(a * k, D)} + ${F(c, D)} = ${F(a * k + c, D)}$.\n**Étape 2** : $1 - ${F(a * k + c, D)} = ${F(D, D)} - ${F(a * k + c, D)} = ${F(rest, D)}$${this.gcd(rest, D) > 1 ? ` $= ${FT(rest, D)}$` : ''}.\n**Conclusion** : il reste $${FT(rest, D)}$.`,
         _v: { k: '5N3.reste', a, b, c, D }
@@ -26984,7 +27016,7 @@
       const T = [[1, 2, 50], [1, 4, 25], [3, 4, 75], [1, 10, 10], [1, 5, 20], [2, 5, 40], [3, 5, 60], [4, 5, 80], [3, 10, 30], [7, 10, 70], [9, 10, 90], [1, 100, 1], [3, 2, 150], [6, 5, 120], [5, 4, 125], [7, 5, 140], [7, 4, 175]];
       const w = R(0, t === 1 ? 1 : 4);
       const ok = [x => x[1] !== 100, () => true, x => x[1] !== 100, x => [2, 4, 5].includes(x[1]), x => x[2] > 100][w];
-      const [n, d, p] = this.randChoice(T.filter(ok));
+      const [n, d, p] = this.randChoice(w === 4 ? [[3, 2, 150], [6, 5, 120], [7, 5, 140], [8, 5, 160], [9, 5, 180], [5, 4, 125], [7, 4, 175], [13, 10, 130], [17, 10, 170], [19, 10, 190]] : T.filter(ok));
       const P = `${p}\\,\\%`, dx = this._h5_n(p / 100), k = 100 / d;
       if (w === 0) return this._h5_q({
         title: 'Fraction et pourcentage',
@@ -27351,7 +27383,7 @@
         answer: String(v),
         hint1: 'Compte jour après jour : le nombre de personnes qui reçoivent le message est multiplié par 3 chaque jour.',
         hint2: "Multiplier plusieurs fois de suite par 3 s'écrit avec une puissance de 3 : $3 \\times 3 \\times \\dots \\times 3 = 3^n$.",
-        solution: `**Étape 1** : lundi : $3$ personnes ; chaque jour suivant, on multiplie par 3.\n**Étape 2** : le jour demandé est le $${n}$e jour, donc $3^{${n}} = ${rep(3, n)} = ${v}$.\n**Conclusion** : $${v}$ personnes reçoivent le message ce jour-là.`,
+        solution: `**Étape 1** : lundi : $3$ personnes ; chaque jour suivant, on multiplie par 3.\n**Étape 2** : le jour demandé est le jour numéro $${n}$, donc $3^{${n}} = ${rep(3, n)} = ${v}$.\n**Conclusion** : $${v}$ personnes reçoivent le message ce jour-là.`,
         _v: { k: '5N4.dbl', n0: 1, n, b: 3 }
       });
     }
@@ -27464,6 +27496,8 @@
         [`${a}x + ${b}`, S, `on multiplie $x$ par $${a}$, puis on ajoute $${b}$`, 'une addition', `termes $${a}x$ et $${b}$`],
         [`${b} + ${a}x`, S, `on multiplie $x$ par $${a}$, puis on ajoute $${b}$`, 'une addition', `termes $${b}$ et $${a}x$`],
         [`${a}x - ${b}`, D, `on multiplie $x$ par $${a}$, puis on soustrait $${b}$`, 'une soustraction', `termes $${a}x$ et $${b}$`],
+        [`${b} - ${a}x`, D, `on multiplie $x$ par $${a}$, puis on soustrait le résultat de $${b}$`, 'une soustraction', `termes $${b}$ et $${a}x$`],
+        [`x^2 - ${b}`, D, `on élève $x$ au carré, puis on soustrait $${b}$`, 'une soustraction', `termes $x^2$ et $${b}$`],
         [`${a}(x + ${b})`, P, `on ajoute $${b}$ à $x$, puis on multiplie par $${a}$`, 'une multiplication', `facteurs $${a}$ et $x + ${b}$`],
         [`${a}(x - ${b})`, P, `on soustrait $${b}$ à $x$, puis on multiplie par $${a}$`, 'une multiplication', `facteurs $${a}$ et $x - ${b}$`],
         [`${a}x^2`, P, `on élève $x$ au carré, puis on multiplie par $${a}$`, 'une multiplication', `facteurs $${a}$ et $x^2$`]
@@ -27704,7 +27738,7 @@
         const a = R(2, 9), xT = R(6, 45), x = xT / 10, c = a * xT / 10;
         const [txt, q, nom] = this.randChoice([
           [`Un cahier coûte $x$ €. Lina en achète $${a}$ et paie $${N(c)}$ € en tout.`, "Quel est le prix d'un cahier (en €) ?", 'un cahier coûte', ' €'],
-          [`$${a}$ baguettes identiques coûtent $${N(c)}$ € en tout. On note $x$ le prix d'une baguette, en €.`, "Quel est le prix d'une baguette (en €) ?", 'une baguette coûte', ' €'],
+          [`$${a}$ stylos identiques coûtent $${N(c)}$ € en tout. On note $x$ le prix d'un stylo, en €.`, "Quel est le prix d'un stylo (en €) ?", 'un stylo coûte', ' €'],
           [`Mises bout à bout, $${a}$ bandes identiques de $x$ m mesurent $${N(c)}$ m.`, "Quelle est la longueur d'une bande (en m) ?", 'une bande mesure', ' m']
         ].map(l => [l[0], l[1], `${l[2]} $${N(x)}$${l[3]}`]));
         return fin(`${a}x = ${N(c)}`, {
@@ -27715,7 +27749,7 @@
         });
       }
       if (v === 'xb') {
-        const bT = R(11, 89), xT = R(5, 60), b = bT / 10, x = xT / 10, c = (bT + xT) / 10;
+        const bT = R(25, 120), xT = R(3, 19), b = bT / 10, x = xT / 10, c = (bT + xT) / 10;
         return fin(`x + ${N(b)} = ${N(c)}`, {
           statement: `Un colis vide pèse $x$ kg. Une fois rempli avec $${N(b)}$ kg de livres, il pèse $${N(c)}$ kg.\n**Quelle est la masse du colis vide (en kg) ?**`,
           answer: this._h5_a(x),
@@ -27866,7 +27900,7 @@
       });
     }
     if (fam === 'subst_carre') {
-      const x = R(2, 6), a = R(2, 4), b = R(1, 9), c = R(1, 20);
+      const x = R(3, 6), a = R(2, 4), b = R(1, 9), c = R(1, 20);
       const val = a * x * x + b * x - c;
       return this._h5_q({
         title: 'Expression avec un carré',
@@ -27910,6 +27944,18 @@
         });
       }
       if (v === 'zero') {
+        if (R(1, 3) > 1) { // x + b = 0 ou x - b = 0 : la réponse n'est plus toujours 0
+          const bb = R(1, 4) === 1 ? R(11, 95) / 10 : R(2, 20), moins = R(0, 1) === 1, sol = moins ? bb : -bb;
+          return fin({
+            title: 'Égalité dont le second membre est nul',
+            statement: `Trouver la valeur de $x$ :\n$$x ${moins ? '-' : '+'} ${N(bb)} = 0$$`,
+            answer: this._h5_a(sol),
+            hint1: moins ? `Quel nombre, diminué de $${N(bb)}$, donne $0$ ?` : `Quel nombre faut-il ajouter à $${N(bb)}$ pour obtenir $0$ ? Pense aux nombres relatifs.`,
+            hint2: `${EQ} Ici, il reste à calculer ${moins ? `$0 + ${N(bb)}$` : `$0 - ${N(bb)}$`}.`,
+            solution: `**Étape 1** : on utilise l'opération inverse : $x = 0 ${moins ? '+' : '-'} ${N(bb)}$.\n**Étape 2** : $x = ${N(sol)}$.\n**Vérification** : $${N(sol)} ${moins ? '-' : '+'} ${N(bb)} = 0$.`,
+            _v: { k: '5N5.lin', a: 1, b: moins ? -bb : bb, c: 0 }
+          });
+        }
         const a = R(2, 9), prod = R(0, 1) === 1;
         return fin({
           title: 'Égalité dont le second membre est nul',
@@ -28914,7 +28960,7 @@
       const L = R(5, 14), l = R(3, 9), h = R(2, 8);
       return this._h5_q({
         title: 'Aire d\'une figure composée',
-        statement: `Une figure est formée d'un rectangle de $${L}$ cm sur $${l}$ cm, surmonté d'un triangle dont la base est la longueur du rectangle ($${L}$ cm) et dont la hauteur relative à cette base mesure $${h}$ cm.\n**Quelle est l'aire de la figure (en cm²) ?**`,
+        statement: `Une figure est formée d'un rectangle de $${L}$ cm sur $${l}$ cm, surmonté d'un triangle dont la base est le côté de $${L}$ cm du rectangle et dont la hauteur relative à cette base mesure $${h}$ cm.\n**Quelle est l'aire de la figure (en cm²) ?**`,
         answer: this._h5_a(L * l + L * h / 2),
         hint1: 'Découpe la figure en deux figures simples, calcule l\'aire de chacune, puis additionne.',
         hint2: AIR + ' Aire du rectangle : $L \\times \\ell$.',
@@ -28927,7 +28973,7 @@
       const A1 = a * b / 2, A2 = c * (l - a) / 2, tot = L * l - A1 - A2;
       return this._h5_q({
         title: 'Défi : aire par soustraction',
-        statement: `Dans un rectangle $ABCD$ de longueur $AB = ${L}$ cm et de largeur $BC = ${l}$ cm, on découpe deux coins triangulaires rectangles :\n- l'un a des côtés de l'angle droit de $${a}$ cm et $${b}$ cm ;\n- l'autre a des côtés de l'angle droit de $${c}$ cm et $${l - a}$ cm.\n**Quelle est l'aire (en cm²) de la plaque restante ?**`,
+        statement: `Dans un rectangle $ABCD$ avec $AB = ${L}$ cm et $BC = ${l}$ cm, on découpe deux coins triangulaires rectangles :\n- l'un a des côtés de l'angle droit de $${a}$ cm et $${b}$ cm ;\n- l'autre a des côtés de l'angle droit de $${c}$ cm et $${l - a}$ cm.\n**Quelle est l'aire (en cm²) de la plaque restante ?**`,
         answer: this._h5_a(tot),
         hint1: 'Calcule l\'aire du rectangle entier, puis l\'aire de chacun des deux triangles découpés.',
         hint2: AIR + ' Dans un triangle rectangle, les côtés de l\'angle droit sont une base et la hauteur associée.',
@@ -28988,7 +29034,7 @@
         [/Base d'un parallélogramme/, "L'aire est le produit de la base par la hauteur : divise l'aire par la hauteur."],
         [/Hauteur d'un parallélogramme/, "L'aire est le produit de la base par la hauteur : divise l'aire par la base."],
         [/Caractérisation/, "Rappelle-toi quelle propriété des diagonales ou des côtés caractérise chacun des quadrilatères particuliers."],
-        [/Diagonales d'un losange/, "Quelle est la position relative des diagonales d'un losange ?"],
+        [/Diagonales d'un losange/, "Quelle est la position relative des diagonales d'un losange ? Pense ensuite à la somme des angles d'un triangle."],
         [/même périmètre/, "Calcule d'abord le périmètre du parallélogramme, puis utilise le fait qu'un losange a quatre côtés de même longueur."],
         [/Diagonales d'un rectangle/, "Les diagonales d'un rectangle ont la même longueur et se coupent en leur milieu."]
       ],
@@ -29014,7 +29060,7 @@
     s += this._h5_ln(D[0], D[1], H[0], H[1], { dash: '5 3', stroke: '#dc2626', w: 1.6 }) + `<path d="M ${H[0] + 9} 160 L ${H[0] + 9} 151 L ${H[0]} 151" fill="none" stroke="#334155" stroke-width="1"/>`;
     s += this._h5_tx(A[0] - 10, A[1] + 6, 'A') + this._h5_tx(B[0] + 10, B[1] + 6, 'B') + this._h5_tx(C[0] + 10, C[1] - 2, 'C') + this._h5_tx(D[0] - 10, D[1] - 2, 'D') + this._h5_tx(H[0], 176, 'H', { size: 11 });
     s += this._h5_tx(130, 178, lab.base, { fill: '#047857' }) + this._h5_tx(H[0] + 26, 110, lab.h, { fill: '#dc2626' }) + this._h5_tx((B[0] + C[0]) / 2 + 30, 108, lab.side);
-    return this._h5_svg(340, 190, s);
+    return this._h5_svg(340, 190, s).replace('<svg ', `<svg role="img" aria-label="Parallélogramme ABCD, côté [AB] en bas, côtés [AD] et [BC] obliques. En pointillés, la hauteur [DH], avec H sur [AB] et un angle droit en H. Étiquettes : ${lab.base} sur [AB], ${lab.h} sur [DH], ${lab.side} sur [BC]." `);
   },
 
   _h5_gen5G5(t, fam) {
@@ -29093,7 +29139,7 @@
       });
     }
     if (fam === 'aire_para_fig') {
-      const b = R(4, 12), h = R(3, 8), side = h + R(1, 3), dx = R(30, 70);
+      const h = R(3, 8), side = h + R(1, 3), dx = R(30, 70), b = R(Math.floor(Math.sqrt(side * side - h * h)) + 1, 12); // H reste sur [AB]
       return this._h5_q({
         title: 'Aire d\'un parallélogramme sur une figure',
         statement: `Sur la figure (qui n'est pas en vraie grandeur), $ABCD$ est un parallélogramme avec $AB = ${b}$ cm, $BC = ${side}$ cm et $DH = ${h}$ cm.\n**Quelle est l'aire de $ABCD$ (en cm²) ?**\n${this._h5_paraFig(dx, { base: `${b} cm`, h: `${h} cm`, side: `${side} cm` })}`,
@@ -29135,7 +29181,7 @@
     }
     if (fam === 'perimetre_aire') {
       // hauteur relative à [BC] = distance entre (BC) et (AD) : strictement inférieure au côté oblique AB
-      const a = R(4, 12), b = R(4, 12), h = R(2, a - 1), P = 2 * (a + b);
+      const a = R(4, 12), b = R(4, 12, [a, a / 2]), h = R(2, a - 1), P = 2 * (a + b);
       return this._h5_q({
         title: 'Défi : du périmètre à l\'aire',
         statement: `$ABCD$ est un parallélogramme de périmètre $${P}$ cm, avec $AB = ${a}$ cm. La hauteur relative au côté $[BC]$ mesure $${h}$ cm.\n**Quelle est l'aire de $ABCD$ (en cm²) ?**`,
@@ -29147,7 +29193,7 @@
       });
     }
     // angle_diag_losange
-    const a = 2 * R(20, 70, [45]);
+    const a = 2 * R(20, 70, [30, 45, 60]);
     return this._h5_q({
       title: 'Défi : angle et diagonale d\'un losange',
       statement: `$ABCD$ est un losange tel que $\\widehat{DAB} = ${a}°$.\n**Quelle est la mesure de l'angle $\\widehat{ABD}$ (en degrés) ?**`,
@@ -29208,8 +29254,8 @@
         statement: `${defi || 'Compléter l\'égalité (donner le nombre seul) :'}\n$$${de} = \\ldots${vers}$$`,
         answer: A(res),
         hint1: d > 0 ? "On passe à une unité plus petite : le nombre obtenu sera plus grand. Compte les rangs qui séparent les deux unités dans le tableau de conversion." : "On passe à une unité plus grande : le nombre obtenu sera plus petit. Compte les rangs qui séparent les deux unités dans le tableau de conversion.",
-        hint2: `De ${this._h5_un5G7(i, ha)} à ${this._h5_un5G7(j, ha)}, il y a ${ranks === 1 ? 'un rang' : ranks === 2 ? 'deux rangs' : 'trois rangs'} : on ${op} par ${fact}.`,
-        solution: `**Étape 1** : de ${this._h5_un5G7(i, ha)} à ${this._h5_un5G7(j, ha)}, il y a ${ranks === 1 ? 'un rang' : ranks === 2 ? 'deux rangs' : 'trois rangs'} ; chaque rang compte pour $100$ : on ${op} par $${N(Math.pow(100, ranks))}$.\n**Étape 2** : $${de} = ${N(res)}${vers}$.\n**Conclusion** : le nombre manquant est $${N(res)}$.`,
+        hint2: `Entre ${this._h5_un5G7(i, ha)} et ${this._h5_un5G7(j, ha)}, il y a ${ranks === 1 ? 'un rang' : ranks === 2 ? 'deux rangs' : 'trois rangs'} : on ${op} par ${fact}.`,
+        solution: `**Étape 1** : entre ${this._h5_un5G7(i, ha)} et ${this._h5_un5G7(j, ha)}, il y a ${ranks === 1 ? 'un rang' : ranks === 2 ? 'deux rangs' : 'trois rangs'} ; chaque rang compte pour $100$ : on ${op} par $${N(Math.pow(100, ranks))}$.\n**Étape 2** : $${de} = ${N(res)}${vers}$.\n**Conclusion** : le nombre manquant est $${N(res)}$.`,
         _v: { k: '5G7.conv', x, i, j }
       });
     };
@@ -29239,7 +29285,8 @@
         ['la surface d\'un timbre-poste', 1], ['la surface de l\'écran d\'un téléphone', 1], ['la surface d\'une tête d\'épingle', 0],
         ['la surface d\'un grain de riz', 0], ['la surface au sol d\'une chambre', 3], ['la surface d\'un terrain de basket', 3],
         ['la surface d\'un pays comme la France', 6], ['la surface d\'une grande île comme la Corse', 6], ['la surface d\'un champ de blé', 5],
-        ['la surface d\'une forêt de taille moyenne', 5], ['la surface d\'une salle de classe', 3]
+        ['la surface d\'une forêt de taille moyenne', 5], ['la surface d\'une salle de classe', 3],
+        ['la surface d\'une carte postale', 1], ['la surface d\'un confetti', 0], ['la surface d\'une cour de collège', 3], ['la surface d\'un grand vignoble', 5], ['la surface d\'un département', 6]
       ];
       const k = R(0, ITEMS.length - 1), [obj, u] = ITEMS[k];
       const NM = { 0: 'le millimètre carré (mm²)', 1: 'le centimètre carré (cm²)', 3: 'le mètre carré (m²)', 5: 'l\'hectare (ha)', 6: 'le kilomètre carré (km²)' };
@@ -29255,7 +29302,7 @@
 
     if (fam === 'aire_rect') {
       const carre = Math.random() < 0.35, u = this.randChoice(['cm', 'm']);
-      const L = carre ? this.randChoice([R(3, 15), R(15, 95) / 10]) : R(4, 18), l = carre ? L : this.randChoice([R(2, L - 1), R(15, 10 * L - 5) / 10]);
+      const L = carre ? this.randChoice([R(3, 15, [4]), R(15, 95, [40]) / 10]) : R(4, 18), l = carre ? L : this.randChoice([R(2, L - 1), R(15, 10 * L - 5) / 10]);
       const res = r6(L * l);
       return this._h5_q({
         title: carre ? 'Aire d\'un carré' : 'Aire d\'un rectangle',
@@ -29273,7 +29320,7 @@
       const res = r6(b * h / 2), xA = this.randChoice([R(90, 140), R(180, 230), R(275, 300)]);
       return this._h5_q({
         title: 'Aire d\'un triangle',
-        statement: `Sur la figure (qui n'est pas en vraie grandeur), $BC = ${b}$ cm, $AH = ${N(h)}$ cm et $AC = ${side}$ cm ; $[AH]$ est la hauteur issue de $A$.\n**Quelle est l'aire du triangle $ABC$, en cm² ?**\n${this._h5_triH(xA, { lab: { base: `${b} cm`, h: `${A(h)} cm`, side: `${side} cm` } })}`,
+        statement: `Sur la figure (qui n'est pas en vraie grandeur), $BC = ${b}$ cm, $AH = ${N(h)}$ cm et $AC = ${side}$ cm ; $[AH]$ est la hauteur issue de $A$.\n**Quelle est l'aire du triangle $ABC$, en cm² ?**\n${this._h5_triH(xA, { lab: { base: `${b} cm`, h: `${A(h)} cm`, side: `${side} cm` } }).replace('<svg ', `<svg role="img" aria-label="Triangle ABC, côté [BC] en bas : ${b} cm. En pointillés, la hauteur [AH], perpendiculaire à la droite (BC) : ${A(h)} cm. Côté [AC] : ${side} cm." `)}`,
         answer: A(res),
         hint1: 'Repère la base et la hauteur qui lui est perpendiculaire ; le côté oblique ne sert pas.',
         hint2: `La base est $[BC]$ et la hauteur relative à cette base est $[AH]$ : calcule $${b} \\times ${N(h)}$, puis divise par $2$.`,
@@ -29283,11 +29330,11 @@
     }
 
     if (fam === 'aire_para') {
-      const b = this.randChoice([R(4, 12), R(45, 125) / 10]), h = R(3, 8), side = h + R(1, 3), dx = R(30, 70);
+      const b = this.randChoice([R(4, 12), R(45, 125) / 10]), h = R(3, 8), side = h + R(1, 3, [b - h]), dx = R(30, 70);
       const res = r6(b * h);
       return this._h5_q({
         title: 'Aire d\'un parallélogramme',
-        statement: `Sur la figure (qui n'est pas en vraie grandeur), $ABCD$ est un parallélogramme avec $AB = ${N(b)}$ m, $BC = ${side}$ m et $DH = ${h}$ m.\n**Quelle est l'aire de $ABCD$, en m² ?**\n${this._h5_paraFig(dx, { base: `${A(b)} m`, h: `${h} m`, side: `${side} m` })}`,
+        statement: `Sur la figure (qui n'est pas en vraie grandeur), $ABCD$ est un parallélogramme avec $AB = ${N(b)}$ m, $BC = ${side}$ m et $DH = ${h}$ m.\n**Quelle est l'aire de $ABCD$, en m² ?**\n${this._h5_paraFig(dx, { base: `${A(b)} m`, h: `${h} m`, side: `${side} m` }).replace('<svg ', `<svg role="img" aria-label="Parallélogramme ABCD, côté [AB] en bas : ${A(b)} m. En pointillés, la hauteur [DH], perpendiculaire à [AB], avec H sur [AB] : ${h} m. Côté [BC] : ${side} m." `)}`,
         answer: A(res),
         hint1: 'L\'aire d\'un parallélogramme est le produit d\'une base par la hauteur qui lui est relative (perpendiculaire).',
         hint2: `$[DH]$ est la hauteur relative à la base $[AB]$ : calcule $${N(b)} \\times ${h}$.`,
@@ -29315,7 +29362,7 @@
     }
 
     if (fam === 'composee' || fam === 'comp_maison' || fam === 'comp_trou') {
-      const ty = fam === 'comp_maison' ? 'maison' : fam === 'comp_trou' ? 'trou' : this.randChoice(['maison', 'trou']), L = R(6, 14), l = R(4, L - 1);
+      const ty = fam === 'comp_maison' ? 'maison' : fam === 'comp_trou' ? 'trou' : this.randChoice(['maison', 'trou']), L = R(6, 14), l = R(4, ty === 'maison' ? Math.min(7, L - 1) : L - 1);
       if (ty === 'maison') {
         const h = R(2, 6), res = r6(L * l + L * h / 2);
         const W = 200, H = 120 * l / L, T = 120 * h / L, x0 = 70, y0 = 30 + T;
@@ -29325,7 +29372,7 @@
         s += this._h5_tx(x0 + W / 2, y0 + H + 16, `${L} m`, { fill: '#0e7490' }) + this._h5_tx(x0 + W + 8, y0 + H / 2 + 4, `${l} m`, { anchor: 'start', fill: '#0e7490' }) + this._h5_tx(x0 + W / 2 + 6, y0 - T / 2 + 4, `${h} m`, { anchor: 'start', fill: '#dc2626' });
         return this._h5_q({
           title: 'Aire d\'une figure composée (pignon de maison)',
-          statement: `La façade d'une maison est formée d'un rectangle de $${L}$ m sur $${l}$ m, surmonté d'un triangle de même base et de hauteur $${h}$ m (figure qui n'est pas en vraie grandeur).\n**Quelle est l'aire de cette façade, en m² ?**\n${this._h5_svg(340, Math.round(y0 + H + 26), s)}`,
+          statement: `La façade d'une maison est formée d'un rectangle de $${L}$ m sur $${l}$ m, surmonté d'un triangle de même base et de hauteur $${h}$ m (figure qui n'est pas en vraie grandeur).\n**Quelle est l'aire de cette façade, en m² ?**\n${this._h5_svg(340, Math.round(y0 + H + 26), s).replace('<svg ', `<svg role="img" aria-label="Rectangle de ${L} m sur ${l} m, surmonté d'un triangle de même base. La hauteur du triangle, en pointillés, mesure ${h} m." `)}`,
           answer: A(res),
           hint1: 'Découpe la façade en deux figures simples dont tu connais l\'aire, puis additionne.',
           hint2: `Le rectangle a pour aire $${L} \\times ${l}$ ; le triangle a pour base $${L}$ m et pour hauteur $${h}$ m.`,
@@ -29333,14 +29380,14 @@
           _v: { k: '5G7.comp', ty, L, l, h }
         });
       }
-      const c = R(1, l - 2 > 1 ? l - 2 : 1) , res = L * l - c * c;
+      const c = R(1, l - 2, [4]), res = L * l - c * c;
       const W = 200, H = 200 * l / L, cs = 200 * c / L, x0 = 70, y0 = 20;
       let s = `<rect x="${x0}" y="${y0}" width="${W}" height="${H.toFixed(1)}" fill="rgba(14,116,144,0.1)" stroke="#0e7490" stroke-width="1.8"/>`;
       s += `<rect x="${(x0 + W / 2 - cs / 2).toFixed(1)}" y="${(y0 + H / 2 - cs / 2).toFixed(1)}" width="${cs.toFixed(1)}" height="${cs.toFixed(1)}" fill="var(--bg-surface, #ffffff)" stroke="#c2410c" stroke-width="1.6"/>`;
       s += this._h5_tx(x0 + W / 2, y0 + H + 16, `${L} m`, { fill: '#0e7490' }) + this._h5_tx(x0 + W + 8, y0 + H / 2 + 4, `${l} m`, { anchor: 'start', fill: '#0e7490' }) + this._h5_tx(x0 + W / 2, y0 + H / 2 - cs / 2 - 6, `${c} m`, { fill: '#c2410c' });
       return this._h5_q({
         title: 'Aire d\'une figure composée (partie retirée)',
-        statement: `Une pelouse rectangulaire de $${L}$ m sur $${l}$ m entoure un bassin carré de $${c}$ m de côté (figure qui n'est pas en vraie grandeur).\n**Quelle est l'aire de la pelouse, en m² ?**\n${this._h5_svg(340, Math.round(y0 + H + 26), s)}`,
+        statement: `Une pelouse rectangulaire de $${L}$ m sur $${l}$ m entoure un bassin carré de $${c}$ m de côté (figure qui n'est pas en vraie grandeur).\n**Quelle est l'aire de la pelouse, en m² ?**\n${this._h5_svg(340, Math.round(y0 + H + 26), s).replace('<svg ', `<svg role="img" aria-label="Rectangle de ${L} m sur ${l} m. Au centre, un carré vide de ${c} m de côté." `)}`,
         answer: String(res),
         hint1: 'Calcule l\'aire du grand rectangle, puis enlève celle du bassin.',
         hint2: `Le grand rectangle a pour aire $${L} \\times ${l}$ et le bassin $${c} \\times ${c}$.`,
@@ -29350,7 +29397,7 @@
     }
 
     if (fam === 'disque_arr') {
-      const rayon = Math.random() < 0.5, r = R(2, 15), d = 2 * r, res = Math.round(Math.PI * r * r * 10) / 10;
+      const rayon = Math.random() < 0.5, r = R(3, 15), d = 2 * r, res = Math.round(Math.PI * r * r * 10) / 10;
       return this._h5_q({
         title: 'Aire d\'un disque (valeur arrondie)',
         statement: rayon ? `Calculer l'aire d'un disque de rayon $${r}$ cm.\n**Donner le résultat en cm², arrondi au dixième.**` : `Calculer l'aire d'un disque de diamètre $${d}$ cm.\n**Donner le résultat en cm², arrondi au dixième.**`,
@@ -29370,7 +29417,7 @@
         const [u, ha] = forms[i], x = r6(m2 / Math.pow(100, u - 3));
         return { x, u, ha, txt: `$${N(x)}${this._h5_u5G7(u, ha)}$` };
       });
-      const L = ['A', 'B', 'C', 'D'], best = base.indexOf(Math.max(...base));
+      const L = ['Nord', 'Sud', 'Est', 'Ouest'], best = base.indexOf(Math.max(...base));
       return this._h5_mcq({
         title: 'Comparer des aires exprimées dans des unités différentes',
         statement: `Quatre terrains ont pour aires :\n${parts.map((p, i) => `• terrain ${L[i]} : ${p.txt}`).join('\n')}\n**Quel terrain a la plus grande aire ?**`,
@@ -29395,7 +29442,7 @@
     }
 
     if (fam === 'peinture') {
-      const L = R(4, 9), H = this.randChoice([2.5, 3]), fa = this.randChoice([1, 1.2, 1.5]), fb = this.randChoice([1, 1.2]), pot = this.randChoice([5, 6, 8, 10]);
+      const L = R(6, 14), H = this.randChoice([2.5, 3]), fa = this.randChoice([1, 1.2, 1.5]), fb = this.randChoice([1, 1.2]), pot = this.randChoice([5, 6, 8, 10]);
       const mur = r6(L * H), fen = r6(fa * fb), surf = r6(mur - fen);
       if (surf <= pot || Number.isInteger(r6(surf / pot))) return this._h5_gen5G7(t, fam);
       const nb = Math.ceil(surf / pot);
@@ -29405,14 +29452,14 @@
         answer: String(nb),
         hint1: 'Calcule l\'aire à peindre (le mur moins la fenêtre), puis cherche combien de pots couvrent au moins cette aire.',
         hint2: `Aire du mur : $${L} \\times ${N(H)}$ ; aire de la fenêtre : $${N(fa)} \\times ${N(fb)}$. On ne peut acheter qu'un nombre entier de pots.`,
-        solution: `**Étape 1** : mur : $${L} \\times ${N(H)} = ${N(mur)}\\text{ m}^2$ ; fenêtre : $${N(fa)} \\times ${N(fb)} = ${N(fen)}\\text{ m}^2$.\n**Étape 2** : aire à peindre : $${N(mur)} - ${N(fen)} = ${N(surf)}\\text{ m}^2$.\n**Étape 3** : $${N(surf)} \\div ${pot} \\approx ${N(r6((surf / pot).toFixed(2)))}$ ; ${nb - 1} pot${nb - 1 > 1 ? 's' : ''} ne suffi${nb - 1 > 1 ? 'sent' : 't'} pas, il faut arrondir à l'entier supérieur.\n**Conclusion** : il faut acheter $${nb}$ pots.`,
+        solution: `**Étape 1** : mur : $${L} \\times ${N(H)} = ${N(mur)}\\text{ m}^2$ ; fenêtre : $${N(fa)} \\times ${N(fb)} = ${N(fen)}\\text{ m}^2$.\n**Étape 2** : aire à peindre : $${N(mur)} - ${N(fen)} = ${N(surf)}\\text{ m}^2$.\n**Étape 3** : $${N(surf)} \\div ${pot} ${r6(surf / pot) === r6((surf / pot).toFixed(2)) ? '=' : '\\approx'} ${N(r6((surf / pot).toFixed(2)))}$ ; ${nb - 1} pot${nb - 1 > 1 ? 's' : ''} ne suffi${nb - 1 > 1 ? 'sent' : 't'} pas, il faut arrondir à l'entier supérieur.\n**Conclusion** : il faut acheter $${nb}$ pots.`,
         _v: { k: '5G7.peint', L, H, fa, fb, pot }
       });
     }
 
     if (fam === 'carre_disque') {
       // Carré percé d'un trou rond centré ; aire arrondie au dixième
-      const c = R(6, 16), d = 2 * R(1, Math.floor((c - 2) / 2)), r = d / 2, res = Math.round((c * c - Math.PI * r * r) * 10) / 10;
+      const c = R(6, 16), d = 2 * R(1, Math.floor((c - 2) / 2), [2]), r = d / 2, res = Math.round((c * c - Math.PI * r * r) * 10) / 10;
       const W = 150, x0 = 95, y0 = 15, rr = W * r / c;
       let s = `<rect x="${x0}" y="${y0}" width="${W}" height="${W}" fill="rgba(14,116,144,0.1)" stroke="#0e7490" stroke-width="1.8"/>`;
       s += `<circle cx="${x0 + W / 2}" cy="${y0 + W / 2}" r="${rr.toFixed(1)}" fill="var(--bg-surface, #ffffff)" stroke="#c2410c" stroke-width="1.6"/>`;
@@ -29420,11 +29467,11 @@
       s += this._h5_tx(x0 + W / 2, y0 + W / 2 - (rr < 24 ? rr : 0) - 6, `${d} cm`, { fill: '#c2410c', size: 11 }) + this._h5_tx(x0 + W / 2, y0 + W + 16, `${c} cm`, { fill: '#0e7490' });
       return this._h5_q({
         title: 'Aire d\'une figure composée (carré percé)',
-        statement: `Une plaque carrée de $${c}$ cm de côté est percée en son centre d'un trou rond de $${d}$ cm de diamètre (figure qui n'est pas en vraie grandeur).\n**Quelle est l'aire de la plaque, en cm², arrondie au dixième ?**\n${this._h5_svg(340, y0 + W + 26, s)}`,
+        statement: `Une plaque carrée de $${c}$ cm de côté est percée en son centre d'un trou rond de $${d}$ cm de diamètre (figure qui n'est pas en vraie grandeur).\n**Quelle est l'aire de la plaque, en cm², arrondie au dixième ?**\n${this._h5_svg(340, y0 + W + 26, s).replace('<svg ', `<svg role="img" aria-label="Carré de ${c} cm de côté, avec un trou rond au centre. Le diamètre du trou mesure ${d} cm." `)}`,
         answer: A(res),
         hint1: 'Calcule l\'aire du carré, puis enlève celle du disque. N\'arrondis qu\'à la fin.',
         hint2: `Le carré a pour aire $${c} \\times ${c}$ ; le trou a pour rayon $${d} \\div 2$ cm.`,
-        solution: `**Étape 1** : carré : $${c} \\times ${c} = ${c * c}\\text{ cm}^2$.\n**Étape 2** : rayon du trou : $${d} \\div 2 = ${r}$ cm ; disque : $\\pi \\times ${r}^2 = ${r * r}\\pi \\approx ${N(r6((Math.PI * r * r).toFixed(3)))}\\text{ cm}^2$.\n**Étape 3** : $${c * c} - ${N(r6((Math.PI * r * r).toFixed(3)))} \\approx ${N(res)}$.\n**Conclusion** : la plaque a une aire d'environ $${N(res)}$ cm².`,
+        solution: `**Étape 1** : carré : $${c} \\times ${c} = ${c * c}\\text{ cm}^2$.\n**Étape 2** : rayon du trou : $${d} \\div 2 = ${r}$ cm ; disque : $\\pi \\times ${r}^2 = ${r > 1 ? r * r : ''}\\pi \\approx ${N(r6((Math.PI * r * r).toFixed(3)))}\\text{ cm}^2$.\n**Étape 3** : $${c * c} - ${N(r6((Math.PI * r * r).toFixed(3)))} \\approx ${N(res)}$.\n**Conclusion** : la plaque a une aire d'environ $${N(res)}$ cm².`,
         _v: { k: '5G7.cd', c, d }
       });
     }
@@ -29439,7 +29486,7 @@
       s += this._h5_tx(x0 + W - ax / 2, y0 - 4, `${a} m`, { fill: '#c2410c', size: 11 }) + this._h5_tx(x0 + W + 6, y0 + by / 2 + 4, `${b} m`, { anchor: 'start', fill: '#c2410c', size: 11 });
       return this._h5_q({
         title: 'Aire d\'une figure composée (coin retiré)',
-        statement: `Un jardin a la forme d'un rectangle de $${L}$ m sur $${l}$ m dont on a retiré un coin : un triangle rectangle dont les côtés de l'angle droit mesurent $${a}$ m et $${b}$ m (en pointillés sur la figure, qui n'est pas en vraie grandeur).\n**Quelle est l'aire du jardin, en m² ?**\n${this._h5_svg(340, Math.round(y0 + H + 26), s)}`,
+        statement: `Un jardin a la forme d'un rectangle de $${L}$ m sur $${l}$ m dont on a retiré un coin : un triangle rectangle dont les côtés de l'angle droit mesurent $${a}$ m et $${b}$ m (en pointillés sur la figure, qui n'est pas en vraie grandeur).\n**Quelle est l'aire du jardin, en m² ?**\n${this._h5_svg(340, Math.round(y0 + H + 26), s).replace('<svg ', `<svg role="img" aria-label="Rectangle de ${L} m sur ${l} m. Le coin en haut à droite est retiré : c'est un triangle rectangle, en pointillés, dont les côtés de l'angle droit mesurent ${a} m et ${b} m." `)}`,
         answer: A(res),
         hint1: 'Calcule l\'aire du rectangle entier, puis enlève celle du triangle retiré.',
         hint2: `Le rectangle a pour aire $${L} \\times ${l}$ ; dans le triangle rectangle, les côtés de l'angle droit servent de base et de hauteur.`,
@@ -29449,14 +29496,14 @@
     }
 
     if (fam === 'demi_disque') {
-      const l = 2 * R(2, 6), L = R(l + 2, 20), r = l / 2, res = Math.round((L * l + Math.PI * r * r / 2) * 10) / 10;
+      const l = 2 * R(3, 6), L = R(l + 2, 20), r = l / 2, res = Math.round((L * l + Math.PI * r * r / 2) * 10) / 10;
       const W = 180, H = 180 * l / L, x0 = 40, y0 = 20, rr = H / 2;
       let s = `<path d="M ${x0 + W} ${y0} A ${rr.toFixed(1)} ${rr.toFixed(1)} 0 0 1 ${x0 + W} ${(y0 + H).toFixed(1)}" fill="rgba(234,88,12,0.12)" stroke="#c2410c" stroke-width="1.8"/>`;
       s += `<rect x="${x0}" y="${y0}" width="${W}" height="${H.toFixed(1)}" fill="rgba(14,116,144,0.1)" stroke="#0e7490" stroke-width="1.8"/>`;
       s += this._h5_tx(x0 + W / 2, y0 + H + 16, `${L} m`, { fill: '#0e7490' }) + this._h5_tx(x0 - 6, y0 + H / 2 + 4, `${l} m`, { anchor: 'end', fill: '#0e7490' });
       return this._h5_q({
         title: 'Aire d\'une figure composée (bassin arrondi)',
-        statement: `Un bassin est formé d'un rectangle de $${L}$ m sur $${l}$ m, prolongé par un demi-disque de diamètre $${l}$ m (figure qui n'est pas en vraie grandeur).\n**Quelle est l'aire du bassin, en m², arrondie au dixième ?**\n${this._h5_svg(300, Math.round(y0 + H + 26), s)}`,
+        statement: `Un bassin est formé d'un rectangle de $${L}$ m sur $${l}$ m, prolongé par un demi-disque de diamètre $${l}$ m (figure qui n'est pas en vraie grandeur).\n**Quelle est l'aire du bassin, en m², arrondie au dixième ?**\n${this._h5_svg(300, Math.round(y0 + H + 26), s).replace('<svg ', `<svg role="img" aria-label="Rectangle de ${L} m sur ${l} m. À droite, un demi-disque est accolé au côté de ${l} m." `)}`,
         answer: A(res),
         hint1: 'Additionne l\'aire du rectangle et celle du demi-disque, qui est la moitié de l\'aire d\'un disque. N\'arrondis qu\'à la fin.',
         hint2: `Le rayon du demi-disque est $${l} \\div 2$ m ; son aire vaut $\\dfrac{\\pi \\times R^2}{2}$.`,
@@ -29598,7 +29645,7 @@
     const VP = "**Volume du prisme droit** : $V = \\mathcal{B} \\times h$, où $\\mathcal{B}$ est l'aire d'une base et $h$ la hauteur du prisme.";
     const VC = "**Volume du cylindre de révolution** : $V = \\pi \\times r^2 \\times h$ (aire du disque de base × hauteur).";
     if (fam === 'aire_disque_exact') {
-      const C = this.randChoice([['un disque', 'cm', 2, 12], ['une table ronde', 'dm', 4, 9], ['une assiette', 'cm', 9, 14], ['un bassin circulaire', 'm', 2, 8], ['un rond-point', 'm', 8, 15]]);
+      const C = this.randChoice([['un disque', 'cm', 3, 12], ['une table ronde', 'dm', 4, 9], ['une assiette', 'cm', 9, 14], ['un bassin circulaire', 'm', 3, 8], ['un rond-point', 'm', 8, 15]]);
       const r = R(C[2], C[3]), u = C[1], n = r * r;
       return this._h5_q({
         title: 'Aire d\'un disque (valeur exacte)',
@@ -29672,7 +29719,7 @@
       });
     }
     if (fam === 'rayon_depuis_aire') {
-      const r = R(2, 12), n = r * r, rayon = this.randChoice([true, true, false]), ans = rayon ? r : 2 * r;
+      const r = this.randChoice([3, 5, 6, 7, 8, 9, 10, 11, 12]), n = r * r, rayon = this.randChoice([true, true, false]), ans = rayon ? r : 2 * r;
       return this._h5_q({
         title: rayon ? 'Retrouver le rayon d\'un disque' : 'Retrouver le diamètre d\'un disque',
         statement: `Un disque a pour aire $${n}\\pi$ cm².\n**Quel est ${rayon ? 'son rayon' : 'son diamètre'} (en cm) ?**`,
@@ -29929,7 +29976,7 @@
     }
     if (fam === 'conv_simple') {
       const v = R(0, 3), x = R(2, 90) * (v >= 2 ? 1 : 1);
-      const C = [[`${x}\\text{ dm}^3`, 'L', x, `$1\\text{ dm}^3 = 1\\text{ L}$`], [`${x}\\text{ L}`, 'cm³', x * 1000, `$1\\text{ L} = 1\\text{ dm}^3 = 1\\,000\\text{ cm}^3$`], [`${x * 1000}\\text{ mL}`, 'L', x, `$1\\text{ L} = 1\\,000\\text{ mL}$`], [`${x}\\text{ cm}^3`, 'mL', x, `$1\\text{ cm}^3 = 1\\text{ mL}$`]][v];
+      const C = [[`${x}\\text{ dm}^3`, 'L', x, `$1\\text{ dm}^3 = 1\\text{ L}$`], [`${x}\\text{ L}`, 'cm³', x * 1000, `$1\\text{ L} = 1\\text{ dm}^3 = 1\\,000\\text{ cm}^3$`], [`${N(x * 1000)}\\text{ mL}`, 'L', x, `$1\\text{ L} = 1\\,000\\text{ mL}$`], [`${x}\\text{ cm}^3`, 'mL', x, `$1\\text{ cm}^3 = 1\\text{ mL}$`]][v];
       return this._h5_q({
         title: 'Volume et contenance',
         statement: `Convertir : $${C[0]} = \\dots$ ${C[1]}.`,
@@ -30011,7 +30058,7 @@
       });
     }
     if (fam === 'cylindre_arrondi') {
-      const r = R(2, 9), h = R(3, 20), V = Math.PI * r * r * h;
+      const r = R(3, 9), h = R(5, 20), V = Math.PI * r * r * h;
       return this._h5_q({
         title: 'Volume d\'un cylindre (valeur approchée)',
         statement: `Une boîte de conserve a la forme d'un cylindre de révolution de rayon $${r}$ cm et de hauteur $${h}$ cm.\n**Quel est son volume, arrondi au cm³ ?**`,
@@ -30035,7 +30082,7 @@
       });
     }
     if (fam === 'patron_cylindre') {
-      const r = R(2, 12), P = 2 * Math.PI * r;
+      const r = R(3, 12), P = 2 * Math.PI * r;
       return this._h5_q({
         title: 'Patron d\'un cylindre',
         statement: `Dans le patron d'un cylindre de révolution de rayon $${r}$ cm, la surface latérale est un rectangle.\n**Quelle est la longueur de ce rectangle, arrondie au dixième de cm ?**`,
@@ -30214,7 +30261,12 @@
       const n = c.xs.length, g = c.g;
       let ys;
       do {
-        if (c.mono) { ys = [R(1, 3) * g]; for (let i = 1; i < n; i++) ys.push(ys[i - 1] + R(0, 3) * g); } else ys = c.xs.map(() => R(c.lo, c.hi) * g);
+        if (c.mono) { ys = [R(1, 3) * g]; for (let i = 1; i < n; i++) ys.push(ys[i - 1] + R(0, 3) * g); } else { // une journée monte, puis baisse ; ailleurs, d'un relevé au suivant, trois graduations d'écart au plus (deux pour un village)
+          const jour = c.xs === HE, k = R(2, 4), e = c.xs === AN ? 2 : 3;
+          ys = [jour ? R(c.lo, 7) : R(c.lo, c.hi)];
+          while (ys.length < n) ys.push(Math.min(c.hi, Math.max(c.lo, ys[ys.length - 1] + (jour ? (ys.length <= k ? R(0, 3) : -R(0, 3)) : R(-e, e)))));
+          ys = ys.map((y) => y * g);
+        }
       } while (ys.filter(y => y === Math.max(...ys)).length !== 1 || ys.slice(1).every((y, i) => y <= ys[i]));
       const yMax = Math.max(...ys), rises = ys.slice(1).map((y, i) => y - ys[i]), best = Math.max(...rises);
       const fig = this._h5_serie(c.xs, ys, g, 0, Math.ceil(yMax / g) * g, c.xl, c.yl);
@@ -30336,7 +30388,7 @@
         { t: 'les points marqués par une équipe à chaque match', a: 'Match', l: 'Points', cats: ['M1', 'M2', 'M3', 'M4', 'M5'], lo: 10, hi: 60 },
         { t: 'la distance parcourue à vélo chaque semaine, en km', a: 'Semaine', l: 'Distance', cats: ['S1', 'S2', 'S3', 'S4', 'S5'], lo: 12, hi: 45 }
       ]);
-      const m = this.randChoice(c.fq ? ['somme', 'moyenne', 'freq'] : ['somme', 'moyenne']);
+      const m = this.randChoice(c.a === 'Fruit' ? ['somme', 'freq'] : c.fq ? ['somme', 'moyenne', 'freq'] : ['somme', 'moyenne']);
       const n = (fam === 'tableur_valeur' && m !== 'somme') ? (c.cats.length >= 5 ? R(4, 5) : 4) : R(3, c.cats.length);
       const col = i => String.fromCharCode(66 + i), T = col(n), r2 = `${col(0)}2:${col(n - 1)}2`, j = R(0, n - 1), cj = col(j);
       const cats = c.cats.slice(0, n);
@@ -30637,7 +30689,7 @@
       const dist = [FR(fav, n - fav), FR(1, n), FR(fav0, n), FR(fav, 32 + 52 - n), FR(1, 4), FR(1, 2), FR(1, 13)].filter(d => d !== good && this._h5_pval(d) < 1);
       return this._h5_mcq({
         title: `Tirage d'une carte dans un jeu de ${n} cartes`,
-        statement: `On tire une carte au hasard dans un jeu de $${n}$ cartes bien mélangé (quatre couleurs : cœur et carreau sont rouges, pique et trèfle sont noirs).\n**Quelle est la probabilité ${neg ? 'de ' : 'd\''}${ev} ?**`,
+        statement: `On tire une carte au hasard dans un jeu de $${n}$ cartes bien mélangé. Il y a quatre couleurs : cœur et carreau (rouges), pique et trèfle (noirs). Dans chaque couleur, on trouve ${n === 32 ? 'le 7, le 8, le 9, le 10' : 'les cartes de 2 à 10'}, le valet, la dame, le roi et l'as.\n**Quelle est la probabilité ${neg ? 'de ' : 'd\''}${ev} ?**`,
         hint1: neg ? `Compte d'abord les cartes qui correspondent à « ${ev0} » : celles qui conviennent sont toutes les autres.` : 'Compte les cartes qui conviennent dans le jeu, puis divise par le nombre total de cartes.',
         hint2: EQ,
         solution: `**Étape 1** : le jeu est bien mélangé : on suppose que les $${n}$ cartes ont la même chance d'être tirées.\n**Étape 2** : pour « ${ev0} », ${why}${neg ? ` ; les cartes qui conviennent sont les autres : $${n} - ${fav0} = ${fav}$` : ''}.\n**Étape 3** : $P = ${F(fav, n)}${this.gcd(fav, n) > 1 ? ` = ${F(...this.simplifyFraction(fav, n))}` : ''}$.`,
@@ -30645,7 +30697,7 @@
       }, good, dist);
     }
     if (fam === 'nb_issues') {
-      const v = R(0, 2), n = R(4, 20), w = 'MATHEMATIQUES|CHOCOLAT|BIBLIOTHEQUE|ORDINATEUR'.split('|')[R(0, 3)];
+      const v = R(0, 2), n = v ? R(4, 20) : this.randChoice([4, 6, 8, 10, 12, 20]), w = 'MATHEMATIQUES|CHOCOLAT|BIBLIOTHEQUE|ORDINATEUR'.split('|')[R(0, 3)];
       const C = [[`On lance un dé équilibré à $${n}$ faces numérotées de 1 à $${n}$.`, n, `les entiers de 1 à $${n}$`], [`Une roue est partagée en $${n}$ secteurs identiques numérotés.`, n, `les $${n}$ secteurs`], [`On tire au hasard une lettre parmi les lettres (avec répétitions) du mot **${w}**, écrites chacune sur un carton.`, w.length, `les $${w.length}$ cartons`]][v];
       return this._h5_q({
         title: 'Compter les issues d\'une expérience',
@@ -30661,7 +30713,7 @@
       const r = R(1, 9), b = R(1, 9), v = R(1, 9), tot = r + b + v, not = fam === 'urne_couleurs';
       return this._h5_q({
         title: not ? 'Urne : probabilité de « ne pas obtenir »' : 'Probabilité dans une urne',
-        statement: `Un sac contient $${r}$ boule${r > 1 ? 's' : ''} rouge${r > 1 ? 's' : ''}, $${b}$ boule${b > 1 ? 's' : ''} bleue${b > 1 ? 's' : ''} et $${v}$ boule${v > 1 ? 's' : ''} verte${v > 1 ? 's' : ''}, indiscernables au toucher. On tire une boule au hasard.\n**Quelle est la probabilité d'obtenir ${not ? '**une boule qui n\'est pas rouge**' : 'une boule bleue'} ?** (fraction, sous la forme $a/b$)`,
+        statement: `Un sac contient $${r}$ boule${r > 1 ? 's' : ''} rouge${r > 1 ? 's' : ''}, $${b}$ boule${b > 1 ? 's' : ''} bleue${b > 1 ? 's' : ''} et $${v}$ boule${v > 1 ? 's' : ''} verte${v > 1 ? 's' : ''}, indiscernables au toucher. On tire une boule au hasard.\n**Quelle est la probabilité d'obtenir ${not ? 'une boule qui n\'est pas rouge' : 'une boule bleue'} ?** (fraction, sous la forme $a/b$)`,
         answer: this.fracAnswer(not ? b + v : b, tot),
         hint1: not ? 'Compte toutes les boules qui ne sont pas rouges, puis le nombre total de boules.' : 'Compte les boules bleues (issues favorables) et le nombre total de boules (issues possibles).',
         hint2: EQ,
@@ -30670,7 +30722,7 @@
       });
     }
     if (fam === 'mot_lettres') {
-      const w = this.randChoice(['MATHEMATIQUES', 'PROBABILITE', 'COLLEGE', 'GEOMETRIE', 'FRACTION', 'TRIANGLE', 'PARALLELE']);
+      const w = this.randChoice(['MATHEMATIQUES', 'PROBABILITE', 'COLLEGE', 'GEOMETRIE', 'FRACTION', 'TRIANGLE', 'PARALLELE', 'CROCODILE', 'PARAPLUIE', 'AQUARIUM', 'ORDINATEUR', 'RECTANGLE', 'TROTTINETTE', 'BIBLIOTHEQUE', 'DINOSAURE', 'EQUATION', 'PAPILLON', 'GUITARE']);
       const voy = [...w].filter(c => 'AEIOUY'.includes(c)).length;
       return this._h5_q({
         title: 'Probabilité : lettres d\'un mot',
@@ -30683,7 +30735,7 @@
       });
     }
     if (fam === 'issues_favorables') {
-      const n = this.randChoice([10, 12, 20]), k = this.randChoice([2, 3, 4, 5]), s = R(2, 6);
+      const n = this.randChoice([12, 15, 20, 24]), k = this.randChoice([2, 3, 4, 5]), s = R(k, 7);
       const fav = []; for (let i = 1; i <= n; i++) if (i % k === 0 && i > s) fav.push(i);
       return this._h5_q({
         title: 'Lister les issues favorables',
@@ -30741,7 +30793,7 @@
     }
     if (fam === 'intervalle_entiers') {
       // Piège de comptage : il y a b - a + 1 entiers de a à b inclus
-      const a = R(3, 15), n = R(10, 24), b = a + n - 1, m = this.randChoice([2, 3, 4, 5]);
+      const a = R(3, 15), n = R(10, 24), b = a + n - 1, m = this.randChoice([2, 3, 4, 5].filter(d => n % d));
       const L = []; for (let x = a; x <= b; x++) if (x % m === 0) L.push(x);
       return this._h5_q({
         title: 'Nombre choisi entre deux bornes',
@@ -30754,7 +30806,7 @@
       });
     }
     if (fam === 'comparer_urnes') {
-      let a, n, b, m; do { n = R(5, 15); m = R(5, 15); a = R(1, n - 1); b = R(1, m - 1); } while (n === m || Math.random() < 0.7 && a * m === b * n);
+      const egal = Math.random() < 0.2; let a, n, b, m; do { n = R(5, 15); m = R(5, 15); a = R(1, n - 1); b = R(1, m - 1); } while (n === m || egal !== (a * m === b * n));
       const res = a * m > b * n ? 'Le sac A' : a * m < b * n ? 'Le sac B' : 'Les deux sacs donnent la même probabilité';
       return this._h5_mcq({
         title: 'Comparer deux probabilités',
@@ -30792,7 +30844,7 @@
       });
     }
     // deux_conditions
-    const n = this.randChoice([20, 24, 30]), k1 = this.randChoice([2, 3]), k2 = this.randChoice([5, 4]), ou = Math.random() < 0.5;
+    const n = this.randChoice([20, 24, 30, 36, 40]), k1 = this.randChoice([2, 3]), k2 = k1 === 2 ? 5 : this.randChoice([5, 4]), ou = Math.random() < 0.5;
     const fav = []; for (let i = 1; i <= n; i++) if (ou ? (i % k1 === 0 || i % k2 === 0) : (i % k1 === 0 && i % k2 === 0)) fav.push(i);
     return this._h5_q({
       title: ou ? 'Défi : événement « ou »' : 'Défi : événement « et »',
@@ -30851,11 +30903,11 @@
       const p = R(3, 25) / (Math.random() < 0.5 ? 1 : 2), n = R(3, 9), m = this.randInt(2, 12, [n]);
       return this._h5_q({
         title: 'Passage à l\'unité',
-        statement: `$${n}$ cahiers identiques coûtent $${N(p * n)}$ €.\n**Combien coûtent $${m}$ de ces cahiers (en €) ?**`,
+        statement: `$${n}$ livres au même prix coûtent $${N(p * n)}$ €.\n**Combien coûtent $${m}$ de ces livres (en €) ?**`,
         answer: this._h5_a(p * m),
-        hint1: 'Calcule d\'abord le prix d\'un seul cahier.',
+        hint1: 'Calcule d\'abord le prix d\'un seul livre.',
         hint2: "**Passage à l'unité** : quand deux grandeurs sont proportionnelles, on calcule la valeur pour 1, puis on multiplie.",
-        solution: `**Étape 1** : prix d'un cahier : $${N(p * n)} \\div ${n} = ${N(p)}$ €.\n**Étape 2** : $${m} \\times ${N(p)} = ${N(p * m)}$ €.\n**Conclusion** : $${m}$ cahiers coûtent $${N(p * m)}$ €.`,
+        solution: `**Étape 1** : prix d'un livre : $${N(p * n)} \\div ${n} = ${N(p)}$ €.\n**Étape 2** : $${m} \\times ${N(p)} = ${N(p * m)}$ €.\n**Conclusion** : $${m}$ livres coûtent $${N(p * m)}$ €.`,
         _v: { k: '5P1.unit', p, m }
       });
     }
@@ -30902,7 +30954,7 @@
     if (fam === 'reconnaitre') {
       const k = R(3, 9) / 2, xs = [R(2, 5), R(6, 9), R(10, 14)], prop = Math.random() < 0.5;
       const ys = xs.map((x, i) => (!prop && i === 2 ? x * k + this.randChoice([-1, 1]) : x * k));
-      const tab = `| Durée (min) | ${xs.map(x => `$${x}$`).join(' | ')} |\n|:-:|:-:|:-:|:-:|\n| Prix (€) | ${ys.map(y => `$${N(y)}$`).join(' | ')} |`;
+      const tab = `| Durée (h) | ${xs.map(x => `$${x}$`).join(' | ')} |\n|:-:|:-:|:-:|:-:|\n| Prix (€) | ${ys.map(y => `$${N(y)}$`).join(' | ')} |`;
       const good = prop ? `Oui, car les quotients prix ÷ durée sont tous égaux à ${this._h5_a(k)}` : 'Non, car les quotients prix ÷ durée ne sont pas tous égaux';
       return this._h5_mcq({
         title: 'Reconnaître la proportionnalité par les quotients',
@@ -30963,23 +31015,23 @@
     }
     if (fam === 'graphique_lecture' || fam === 'graphique_coef') {
       const k = this.randChoice([2, 3, 4, 5, 6, 8]), xMax = 10, x = R(2, 9), xo = R(12, 30);
-      const fig = this._h5_curve([[0, 0], [xMax, k * xMax]], 1, k, 'Volume (L)', 'Masse (kg)', xMax, k * xMax);
+      const fig = this._h5_curve([[0, 0], [xMax, k * xMax]], 1, k, 'Volume (L)', 'Prix (€)', xMax, k * xMax);
       if (fam === 'graphique_lecture') return this._h5_q({
         title: 'Lire un graphique de proportionnalité',
-        statement: `Le graphique représente la masse d'un liquide en fonction de son volume.\n**Quelle est la masse (en kg) de $${x}$ L de ce liquide ?**\n${fig}`,
+        statement: `Le graphique représente le prix d'un jus de fruits en fonction de son volume.\n**Quel est le prix (en €) de $${x}$ L de ce jus ?**\n${fig}`,
         answer: String(k * x),
         hint1: 'Place-toi sur l\'axe horizontal à la valeur du volume, monte jusqu\'à la droite, puis lis la valeur sur l\'axe vertical.',
         hint2: `**Graphique et proportionnalité** : deux grandeurs sont proportionnelles lorsque leur représentation graphique est une **droite passant par l'origine**. Ici, cherche le point de cette droite d'abscisse $${x}$ et lis son ordonnée.`,
-        solution: `En partant de $${x}$ sur l'axe des volumes, on rejoint la droite puis on lit $${k * x}$ sur l'axe des masses.\n**Conclusion** : $${x}$ L pèsent $${k * x}$ kg.`,
+        solution: `En partant de $${x}$ sur l'axe des volumes, on rejoint la droite puis on lit $${k * x}$ sur l'axe des prix.\n**Conclusion** : $${x}$ L coûtent $${k * x}$ €.`,
         _v: { k: '5P1.gr', kk: k, x }
       });
       return this._h5_q({
         title: 'Défi : au-delà du graphique',
-        statement: `Le graphique représente la masse d'un liquide en fonction de son volume.\n**Quelle est la masse (en kg) de $${xo}$ L de ce liquide ?** (la valeur n'est pas lisible directement)\n${fig}`,
+        statement: `Le graphique représente le prix d'un jus de fruits en fonction de son volume.\n**Quel est le prix (en €) de $${xo}$ L de ce jus ?** (la valeur n'est pas lisible directement)\n${fig}`,
         answer: String(k * xo),
         hint1: 'La droite passe par l\'origine : la situation est proportionnelle. Lis un point de la droite pour trouver le coefficient de proportionnalité.',
         hint2: "**Graphique et proportionnalité** : une droite passant par l'origine représente une situation de proportionnalité ; le coefficient est le quotient « ordonnée ÷ abscisse » d'un point de la droite.",
-        solution: `**Étape 1** : la droite passe par l'origine et par le point $(${xMax} ; ${k * xMax})$ : coefficient $= ${k * xMax} \\div ${xMax} = ${k}$ kg par litre.\n**Étape 2** : $${xo} \\times ${k} = ${k * xo}$.\n**Conclusion** : $${xo}$ L pèsent $${k * xo}$ kg.`,
+        solution: `**Étape 1** : la droite passe par l'origine et par le point $(${xMax} ; ${k * xMax})$ : coefficient $= ${k * xMax} \\div ${xMax} = ${k}$ € par litre.\n**Étape 2** : $${xo} \\times ${k} = ${k * xo}$.\n**Conclusion** : $${xo}$ L coûtent $${k * xo}$ €.`,
         _v: { k: '5P1.gr', kk: k, x: xo }
       });
     }
@@ -30987,7 +31039,7 @@
       const n = this.randChoice([1000, 2000, 5000, 10000, 25000, 50000, 100000]), d = R(2, 15), D = d * n;
       return this._h5_q({
         title: 'Défi : retrouver l\'échelle',
-        statement: `Sur une carte, deux villages sont distants de $${d}$ cm. En réalité, ils sont distants de $${N(D / 100000)}$ km.\nL'échelle de la carte s'écrit $\\frac{1}{n}$. **Quelle est la valeur de $n$ ?**`,
+        statement: `${D < 200000 ? 'Sur un plan, deux arbres' : 'Sur une carte, deux villages'} sont distants de $${d}$ cm. En réalité, ils sont distants de $${N(D / 100000)}$ km.\nL'échelle ${D < 200000 ? 'du plan' : 'de la carte'} s'écrit $\\frac{1}{n}$. **Quelle est la valeur de $n$ ?**`,
         answer: String(n),
         hint1: 'Exprime la distance réelle en centimètres, puis cherche combien de fois elle contient la distance sur la carte.',
         hint2: "**Échelle** $=\\dfrac{\\text{distance sur la carte}}{\\text{distance réelle}}$, les deux distances étant exprimées **dans la même unité**. $1\\text{ km} = 100\\,000\\text{ cm}$.",
@@ -30996,7 +31048,7 @@
       });
     }
     if (fam === 'pourcentage_evolution') {
-      const P0 = R(2, 20) * 10, t = this.randChoice([10, 15, 20, 25, 30, 40]), down = Math.random() < 0.6, P1 = P0 * (down ? 100 - t : 100 + t) / 100;
+      const P0 = this.randChoice([20, 30, 40, 50, 60, 70, 80, 90, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200]), t = this.randChoice([10, 15, 20, 25, 30, 40]), down = Math.random() < 0.6, P1 = P0 * (down ? 100 - t : 100 + t) / 100;
       return this._h5_q({
         title: 'Défi : retrouver un pourcentage',
         statement: `Le prix d'un article passe de $${P0}$ € à $${N(P1)}$ €.\n**De quel pourcentage a-t-il ${down ? 'baissé' : 'augmenté'} ?** (donner le nombre)`,
@@ -31032,7 +31084,8 @@
         [/Distance en/, "Convertis la durée en heures décimales, puis multiplie par la vitesse."]
       ],
       h2: [
-        [/[Vv]itesse|distance|durée|Distance|Consommation/, VIT]
+        [/Consommation/, "**Proportionnalité** : quand la distance est multipliée par un nombre, la consommation est multipliée par ce même nombre."],
+        [/[Vv]itesse|distance|durée|Distance/, VIT]
       ],
       h2def: [FCT, FCT, FCT, VIT],
       f: {
@@ -31062,7 +31115,7 @@
       });
     }
     if (fam === 'lire_tableau') {
-      const h = [8, 10, 12, 14, 16, 18], T = h.map(() => R(4, 22)), k = R(0, 5), inv = Math.random() < 0.4 && new Set(T).size === 6;
+      const h = [8, 10, 12, 14, 16, 18], T0 = R(3, 13), T = [0, R(1, 3), R(4, 6), R(7, 9), R(5, 8), R(1, 5)].map(v => v + T0), k = R(0, 5), inv = Math.random() < 0.4 && new Set(T).size === 6;
       const tab = `| Heure (h) | ${h.map(v => `$${v}$`).join(' | ')} |\n|:-:|${h.map(() => ':-:').join('|')}|\n| Température (°C) | ${T.map(v => `$${v}$`).join(' | ')} |`;
       return this._h5_q({
         title: inv ? "Lire l'heure pour une température donnée" : 'Lire la température pour une heure donnée',
@@ -31075,7 +31128,7 @@
       });
     }
     // Courbe de température (valeurs entières, graduation 2)
-    const mkCurve = () => { const pts = []; let y = R(2, 6) * 2; for (let x = 0; x <= 12; x++) { pts.push([x, y]); y = Math.max(0, Math.min(24, y + this.randChoice([-2, 0, 2, 2, 4]) * (x < 7 ? 1 : -1))); } return pts; };
+    const mkCurve = () => { const pts = [], haut = fam === 'courbe_max' ? R(3, 10) : 7; let y = R(2, 6) * 2; for (let x = 0; x <= 12; x++) { pts.push([x, y]); y = Math.max(0, Math.min(24, y + this.randChoice([-2, 0, 2, 2, 4]) * (x < haut ? 1 : -1))); } return pts; };
     if (fam === 'lire_courbe' || fam === 'lire_courbe_antecedent' || fam === 'courbe_max') {
       let pts = mkCurve();
       if (fam === 'courbe_max') {
@@ -31088,7 +31141,7 @@
         const x = R(1, 11);
         return this._h5_q({
           title: 'Lire la température pour une durée donnée',
-          statement: `La courbe représente la température d'un four en fonction de la durée de chauffe.\n**Quelle est la température au bout de $${x}$ h ?**\n${fig}`,
+          statement: `On relève la température dans une serre pendant une demi-journée. La courbe la donne en fonction de la durée écoulée.\n**Quelle est la température au bout de $${x}$ h ?**\n${fig}`,
           answer: String(pts[x][1]),
           hint1: 'Pars de la durée sur l\'axe horizontal, monte verticalement jusqu\'à la courbe, puis va horizontalement jusqu\'à l\'axe vertical.',
           hint2: GR + ` Ici, cherche le point de la courbe d'abscisse $${x}$ et lis son ordonnée (une graduation verticale vaut $2$ °C).`,
@@ -31102,7 +31155,7 @@
         const p = this.randChoice(cand);
         return this._h5_q({
           title: 'Lire la durée pour une température donnée',
-          statement: `La courbe représente la température d'un four en fonction de la durée de chauffe.\n**Au bout de combien d'heures la température vaut-elle $${p[1]}$ °C ?** (une seule réponse possible)\n${fig}`,
+          statement: `On relève la température dans une serre pendant une demi-journée. La courbe la donne en fonction de la durée écoulée.\n**Au bout de combien d'heures la température vaut-elle $${p[1]}$ °C ?** (une seule réponse possible)\n${fig}`,
           answer: String(p[0]),
           hint1: 'Pars cette fois de la température sur l\'axe vertical, va horizontalement jusqu\'à la courbe, puis descends jusqu\'à l\'axe horizontal.',
           hint2: GR + ` Ici, cherche le point de la courbe d'ordonnée $${p[1]}$ et lis son abscisse.`,
@@ -31113,7 +31166,7 @@
       const M = Math.max(...pts.map(q => q[1])), xm = pts.find(q => q[1] === M)[0];
       return this._h5_q({
         title: 'Maximum sur un graphique',
-        statement: `La courbe représente la température d'un four en fonction de la durée de chauffe.\n**Au bout de combien d'heures la température est-elle la plus élevée ?**\n${fig}`,
+        statement: `On relève la température dans une serre pendant une demi-journée. La courbe la donne en fonction de la durée écoulée.\n**Au bout de combien d'heures la température est-elle la plus élevée ?**\n${fig}`,
         answer: String(xm),
         hint1: 'Repère le point le plus haut de la courbe, puis lis son abscisse (et non son ordonnée).',
         hint2: GR + " Le maximum correspond au point le plus haut de la courbe : ici, c'est son abscisse qui répond à la question (une graduation horizontale vaut $1$ h).",
@@ -31124,7 +31177,7 @@
     if (fam === 'nuage_prevision') {
       const k = R(2, 8), N2 = R(12, 25), ctx = this.randChoice([
         { d: 'la distance parcourue par un robot en fonction de la durée', x: 'Durée (s)', y: 'Distance (m)', q: (n) => `quelle distance (en m) peut-on prévoir au bout de $${n}$ s`, u: 'm', px: 's' },
-        { d: "l'allongement d'un ressort en fonction de la masse accrochée", x: 'Masse accrochée (kg)', y: 'Allongement (cm)', q: (n) => `quel allongement (en cm) peut-on prévoir pour une masse de $${n}$ kg`, u: 'cm', px: 'kg' }
+        { d: "l'allongement d'un ressort en fonction de la masse accrochée", x: 'Masse accrochée (kg)', y: 'Allongement (mm)', q: (n) => `quel allongement (en mm) peut-on prévoir pour une masse de $${n}$ kg`, u: 'mm', px: 'kg' }
       ]);
       let xs;
       do { xs = this.shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 5).sort((p, q) => p - q); } while (!xs.slice(1, 4).some(x => x >= 3 && x <= 8));
@@ -31155,7 +31208,7 @@
       });
     }
     if (fam === 'point_tableau') {
-      const a = R(2, 5), xs = [0, 1, 2, 3, 4], ys = xs.map(x => a * x), k = R(1, 4);
+      const a = R(3, 8), xs = [0, 1, 2, 3, 4], ys = xs.map(x => a * x), k = R(1, 4);
       const tab = `| Côté $c$ (cm) | ${xs.map(v => `$${v}$`).join(' | ')} |\n|:-:|${xs.map(() => ':-:').join('|')}|\n| Périmètre (cm) | ${ys.map(v => `$${v}$`).join(' | ')} |`;
       return this._h5_q({
         title: 'Point à placer pour tracer une courbe',
@@ -31175,7 +31228,7 @@
         statement: `Une piscine propose deux tarifs :\n- **tarif A** : $${pA}$ € l'entrée ;\n- **tarif B** : abonnement de $${fB}$ € puis $${pB}$ € l'entrée.\nLéa compte aller $${n}$ fois à la piscine. **Quelle somme (en €) économise-t-elle en choisissant le tarif le plus avantageux ?** (0 si les deux tarifs sont égaux)`,
         answer: String(Math.abs(A - B)),
         hint1: 'Calcule le prix payé avec chacun des deux tarifs pour ce nombre d\'entrées, puis compare.',
-        hint2: "Exprimer chaque prix **en fonction du nombre d'entrées** $n$ : tarif A $= p_A \\times n$, tarif B $=$ abonnement $+ p_B \\times n$.",
+        hint2: "Tarif A : le prix d'une entrée multiplié par le nombre d'entrées. Tarif B : même calcul, puis on ajoute l'abonnement, payé une seule fois.",
         solution: `**Étape 1** : tarif A : $${pA} \\times ${n} = ${A}$ €.\n**Étape 2** : tarif B : $${fB} + ${pB} \\times ${n} = ${B}$ €.\n**Conclusion** : ${A === B ? 'les deux tarifs sont égaux : aucune économie' : `le tarif ${A < B ? 'A' : 'B'} est le plus avantageux ; elle économise $${Math.abs(A - B)}$ €`}.`,
         _v: { k: '5P2.cmp', pA, fB, pB, n }
       });
@@ -31187,7 +31240,7 @@
         statement: `Un cinéma propose : **tarif A** : $${pA}$ € la séance ; **tarif B** : carte annuelle de $${fB}$ € puis $${pB}$ € la séance.\n**À partir de combien de séances le tarif B devient-il strictement moins cher que le tarif A ?**`,
         answer: String(n),
         hint1: 'Construis un tableau de valeurs des deux prix en fonction du nombre de séances, ou compare l\'écart gagné à chaque séance avec le prix de la carte.',
-        hint2: "Chaque prix s'exprime **en fonction du nombre de séances** $n$ : $A = p_A \\times n$ et $B =$ carte $+ p_B \\times n$ ; on cherche le plus petit $n$ tel que $B < A$.",
+        hint2: "À chaque séance, le tarif B fait économiser la différence entre les deux prix. Combien de séances faut-il pour que ces économies dépassent le prix de la carte ?",
         solution: `**Étape 1** : à chaque séance, le tarif B fait économiser $${pA} - ${pB} = ${pA - pB}$ € par rapport au tarif A.\n**Étape 2** : il faut que ces économies dépassent strictement le prix de la carte ($${fB}$ €) : $${pA - pB} \\times ${n - 1} = ${(pA - pB) * (n - 1)}$ ne suffit pas, $${pA - pB} \\times ${n} = ${(pA - pB) * n}$ convient.\n**Vérification** : pour $${n}$ séances, A $= ${pA * n}$ € et B $= ${fB + pB * n}$ €.\n**Conclusion** : à partir de $${n}$ séances.`,
         _v: { k: '5P2.seuil', pA, pB, fB }
       });
@@ -31273,7 +31326,7 @@
         [/Distance totale/, "Le lutin avance de la même distance à chaque répétition."],
         [/Retrouver le nombre de départ/, "Remonte les calculs, du bloc le plus à l'extérieur vers le plus à l'intérieur, avec les opérations inverses."],
         [/Angle de rotation pour un/, q => { const m = /pour un (.+?) \(/.exec(q.title); return `Pour un ${m ? m[1] : 'polygone régulier'}, un tour complet est partagé en autant d'angles égaux que la figure a de côtés.`; }],
-        [/Programme avec le carré/, "Multiplie la réponse par elle-même, puis termine le script."],
+        [/programme avec le carré/, "« réponse » apparaît deux fois dans le bloc. Remplace-la les deux fois, puis commence par le bloc le plus à l'intérieur."],
         [/Reconnaissance de figure/, "Compte le nombre de répétitions et vérifie que les rotations font un tour complet."]
       ],
       h2: [
@@ -31319,7 +31372,7 @@
     }
     if (fam === 'boucle_simple') {
       const n = R(3, 9), isDist = R(0, 1) === 1;
-      const u = isDist ? R(5, 12) * 10 : R(2, 5);
+      const u = isDist ? R(4, 10) * 5 : R(2, 5);
       const html = this.renderScratch(['quand drapeau vert pressé', `répéter ${n} fois`, isDist ? `    avancer de ${u}` : `    attendre ${u} secondes`]);
       const res = n * u;
       return this._h5_q({
@@ -31401,7 +31454,7 @@
       });
     }
     if (fam === 'perimetre_angle') {
-      const n = this.randChoice([3, 4, 5, 6, 8, 9, 10, 12]), L = R(2, 12) * 10, a = 360 / n;
+      const n = this.randChoice([3, 4, 5, 6, 8, 9, 10, 12]), L = R(2, Math.min(12, Math.floor(84 / n))) * 10, a = 360 / n;
       return this._h5_q({
         title: 'Polygone qui se referme : longueur tracée',
         statement: `Stylo baissé, un lutin répète « avancer de ${L}, tourner de $${a}$ degrés » jusqu'à ce que la figure se referme exactement pour la première fois.\n**Quelle longueur totale (en pas) le lutin a-t-il tracée ?**`,
@@ -31426,7 +31479,7 @@
       });
     }
     if (fam === 'perimetre_dessin') {
-      const n = this.randChoice([3, 4, 5, 6, 8, 10]), L = R(2, 12) * 10;
+      const n = this.randChoice([3, 4, 5, 6, 8, 10]), L = R(2, Math.min(12, Math.floor(84 / n))) * 10;
       const lines = ['quand drapeau vert pressé', `répéter ${n} fois`, `    avancer de ${L}`, `    tourner de ${360 / n} degrés`];
       return this._h5_q({
         title: 'Longueur totale tracée par le lutin',
@@ -31442,7 +31495,7 @@
       const n = this.randChoice([3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20]), a = 360 / n;
       return this._h5_q({
         title: 'Nombre de côtés d\'après l\'angle de rotation',
-        statement: `Un lutin trace un polygone régulier avec le script : « répéter $n$ fois : avancer de 40, tourner de $${a}$ degrés ».\n**Quelle doit être la valeur de $n$ pour que la figure se referme exactement ?**`,
+        statement: `Un lutin trace un polygone régulier avec le script : « répéter $n$ fois : avancer de ${R(2, 4) * 10}, tourner de $${a}$ degrés ».\n**Quelle doit être la valeur de $n$ pour que la figure se referme exactement ?**`,
         answer: String(n),
         hint1: 'Au total, le lutin doit tourner d\'un tour complet : combien de rotations de cet angle faut-il ?',
         hint2: POLY(n === 5 ? 6 : 5) + ` Ici, chaque rotation vaut $${a}°$.`,
@@ -31465,15 +31518,16 @@
     }
     if (fam === 'erreur_script') {
       const n = this.randChoice([3, 5, 6, 8]), wrong = this.randChoice([60, 90, 120, 45].filter(x => x !== 360 / n && x !== 180 - 360 / n));
+      const L = R(3, 6) * 10, nom = this.randChoice(['Noé', 'Inès', 'Adam', 'Jade', 'Malo', 'Lina']);
       const NM = { 3: 'un triangle équilatéral', 5: 'un pentagone régulier', 6: 'un hexagone régulier', 8: 'un octogone régulier' };
       return this._h5_mcq({
         title: 'Corriger un script de dessin',
-        statement: `Pour tracer ${NM[n]}, Noé écrit : « répéter $${n}$ fois : avancer de 50, tourner de $${wrong}$ degrés ». La figure ne se referme pas correctement.\n**Quelle correction faut-il faire ?**`,
+        statement: `Pour tracer ${NM[n]}, ${nom} écrit : « répéter $${n}$ fois : avancer de ${L}, tourner de $${wrong}$ degrés ». La figure ne se referme pas correctement.\n**Quelle correction faut-il faire ?**`,
         hint1: 'Combien de degrés le lutin tourne-t-il au total avec ce script ? Combien devrait-il tourner pour revenir à son point de départ dans la bonne direction ?',
         hint2: POLY(n) + ` Ici, le polygone a $${n}$ côtés.`,
         solution: `Avec ce script, le lutin tourne au total de $${n} \\times ${wrong} = ${n * wrong}°$ au lieu de $360°$.\nIl faut tourner de $360 \\div ${n} = ${360 / n}°$ à chaque fois.\n**Conclusion** : remplacer $${wrong}$ par $${360 / n}$.`,
         _v: { k: '5A1.err', n, wrong }
-      }, `Remplacer ${wrong} par ${360 / n}`, [`Remplacer ${wrong} par ${180 - 360 / n}`, `Répéter ${n + 1} fois au lieu de ${n}`, `Remplacer « avancer de 50 » par « avancer de ${50 * n} »`]);
+      }, `Remplacer ${wrong} par ${360 / n}`, [`Remplacer ${wrong} par ${180 - 360 / n}`, `Répéter ${n + 1} fois au lieu de ${n}`, `Remplacer « avancer de ${L} » par « avancer de ${L * n} »`]);
     }
     if (fam === 'boucle_somme') {
       const n = R(4, 10);
@@ -31489,7 +31543,7 @@
       });
     }
     // escalier
-    const n = R(3, 8), h = R(2, 6) * 10, l = R(2, 6) * 10;
+    const n = R(3, 8), h = R(2, Math.min(6, Math.floor(34 / n))) * 10, l = R(2, Math.min(6, Math.floor(46 / n))) * 10;
     const html = this.renderScratch(['quand drapeau vert pressé', `répéter ${n} fois`, `    avancer de ${h}`, '    tourner de 90 degrés', `    avancer de ${l}`, '    tourner à gauche de 90 degrés']);
     return this._h5_q({
       title: 'Défi : prévoir un dessin (escalier)',

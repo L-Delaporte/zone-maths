@@ -487,12 +487,12 @@ def v(n):
 \`\`\`
 
 1. Calculer \`u(4)\` et \`v(3)\`.
-2. Que fait la fonction \`v\` à chaque tour de boucle ? En déduire $v(n + 1)$ en fonction de $v(n)$, puis la nature de la suite des valeurs \`v(n)\`.
+2. Que fait la fonction \`v\` à chaque tour de boucle ? En déduire $v(n + 1)$ en fonction de $v(n)$, puis la nature de la suite des valeurs \`v(n)\`. Exprimer enfin $v(n)$ en fonction de $n$.
 3. Quelle liste obtient-on avec \`[u(n) for n in range(5)]\` ? Quelle est la nature de la suite des valeurs \`u(n)\` ?
 4. Écrire une boucle qui calcule la somme $v(0) + v(1) + \\dots + v(4)$, puis donner sa valeur.`,
       solution: `**1.** \`u(4)\` $= 5 + 12 = 17$. Pour \`v(3)\`, \`p\` vaut $2$, puis $6$, $18$, $54$ : \`v(3)\` vaut $54$.
 
-**2.** À chaque tour, \`p\` est multiplié par $3$. L'appel \`v(n + 1)\` fait un tour de plus que \`v(n)\` : $v(n + 1) = 3 \\times v(n)$. La suite est géométrique, de raison $3$ et de premier terme $v(0) = 2$.
+**2.** À chaque tour, \`p\` est multiplié par $3$. L'appel \`v(n + 1)\` fait un tour de plus que \`v(n)\` : $v(n + 1) = 3 \\times v(n)$. La suite est géométrique, de raison $3$ et de premier terme $v(0) = 2$. On multiplie donc $n$ fois $2$ par $3$ : $v(n) = 2 \\times 3^n$.
 
 **3.** \`[5, 8, 11, 14, 17]\` : on ajoute $3$ à chaque fois, la suite est arithmétique de raison $3$ et de premier terme $5$.
 
@@ -554,11 +554,11 @@ while b <= a:
 print(n)
 \`\`\`
 
-1. Exprimer $a(n + 1)$ en fonction de $a(n)$, puis $b(n + 1)$ en fonction de $b(n)$. Donner la nature et la raison de chacune des deux suites.
+1. Exprimer $a(n + 1)$ en fonction de $a(n)$, puis $b(n + 1)$ en fonction de $b(n)$. Donner la nature et la raison de chacune des deux suites. Exprimer enfin $a(n)$ et $b(n)$ en fonction de $n$.
 2. Calculer $a(1)$, $b(1)$, $a(2)$ et $b(2)$. Quelle formule est la plus avantageuse au début ?
 3. Que permet de déterminer ce programme ?
 4. À l'aide de la calculatrice, on obtient $b(11) \\approx 3078{,}91$ et $b(12) \\approx 3202{,}06$. Qu'affiche le programme ?`,
-      solution: `**1.** Avec la formule A, on ajoute $100$ euros par an : $a(n + 1) = a(n) + 100$. La suite est arithmétique, de raison $100$ (croissance linéaire). Avec la formule B, augmenter de $4\\,\\%$ revient à multiplier par $1{,}04$ : $b(n + 1) = 1{,}04 \\times b(n)$. La suite est géométrique, de raison $1{,}04$ (croissance exponentielle).
+      solution: `**1.** Avec la formule A, on ajoute $100$ euros par an : $a(n + 1) = a(n) + 100$. La suite est arithmétique, de raison $100$ (croissance linéaire). Avec la formule B, augmenter de $4\\,\\%$ revient à multiplier par $1{,}04$ : $b(n + 1) = 1{,}04 \\times b(n)$. La suite est géométrique, de raison $1{,}04$ (croissance exponentielle). Donc $a(n) = 2000 + 100n$ et $b(n) = 2000 \\times 1{,}04^n$.
 
 **2.** $a(1) = 2100$ et $b(1) = 2000 \\times 1{,}04 = 2080$ ; $a(2) = 2200$ et $b(2) = 2080 \\times 1{,}04 = 2163{,}20$. Au début, la formule A est plus avantageuse.
 

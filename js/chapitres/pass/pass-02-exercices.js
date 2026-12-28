@@ -26,7 +26,7 @@ const col = this.randChoice(['rouge', 'bleue']);
 const k = col === 'rouge' ? r : b;
 return this.makeMcq('2S2', 1, 'Équiprobabilité',
 'Calculer une probabilité dans une situation d\'équiprobabilité',
-`Une urne contient ${r} boule${r > 1 ? 's' : ''} rouge${r > 1 ? 's' : ''}, ${b} boule${b > 1 ? 's' : ''} bleue${b > 1 ? 's' : ''}${v ? ` et ${v} boule${v > 1 ? 's' : ''} verte${v > 1 ? 's' : ''}` : ''}, indiscernables au toucher. On tire une boule au hasard. Quelle est la probabilité qu'elle soit ${col} ?`,
+`Une urne contient ${r} boule${r > 1 ? 's' : ''} rouge${r > 1 ? 's' : ''}${v ? ',' : ' et'} ${b} boule${b > 1 ? 's' : ''} bleue${b > 1 ? 's' : ''}${v ? ` et ${v} boule${v > 1 ? 's' : ''} verte${v > 1 ? 's' : ''}` : ''}, indiscernables au toucher. On tire une boule au hasard. Quelle est la probabilité qu'elle soit ${col} ?`,
 `$${this.frac(k, tot)}$`,
 [`$${this.frac(k, tot - k || 1)}$`, `$${this.frac(tot - k, tot)}$`, `$${this.frac(1, tot)}$`, `$${this.frac(k + 1, tot + 1)}$`, `$${this.frac(k, tot + 1)}$`, `$${this.frac(k, 2 * tot)}$`].filter((o) => !/^\$-?\d+\$$/.test(o)),
 'En situation d\'équiprobabilité : $P(A) = \\frac{\\text{nombre d\'issues favorables}}{\\text{nombre total d\'issues}}$.',
@@ -69,6 +69,9 @@ const A = [];
 const B = [];
 for (let i = 1; i <= n; i++) { if (i % m === 0) A.push(i); if (i >= k) B.push(i); }
 const inter = A.filter((x) => B.includes(x)).length;
+if (inter === A.length || A.length * B.length === inter * n) return this.gen_2S2(3);
+if (inter === A.length || A.length * B.length === inter * n) return this.gen_2S2(3);
+if (inter === A.length || A.length * B.length === inter * n) return this.gen_2S2(3);
 const union = A.length + B.length - inter;
 const ask = this.randInt(0, 1);
 const num = ask ? union : inter;
@@ -155,6 +158,8 @@ const ask = this.randInt(0, 2);
 const p = (x) => this.dec(x / 100);
 const lab = ['P(\\overline{A})', 'P_A(\\overline{B})', 'P_{\\overline{A}}(\\overline{B})'][ask];
 const v = [100 - a, 100 - b, 100 - c][ask];
+const vus = [a, b, c].slice(0, ask + 1);
+if (vus.includes(v) || new Set(vus).size < vus.length) return this._x1S1arb(tier);
 const rule = ['$P(\\overline{A}) = 1 - P(A)$', '$P_A(\\overline{B}) = 1 - P_A(B)$ : les deux branches issues de $A$ ont une somme égale à $1$', '$P_{\\overline{A}}(\\overline{B}) = 1 - P_{\\overline{A}}(B)$ : les deux branches issues de $\\overline{A}$ ont une somme égale à $1$'][ask];
 const given = [`$P(A) = ${p(a)}$`, `$P(A) = ${p(a)}$ et $P_A(B) = ${p(b)}$`, `$P(A) = ${p(a)}$, $P_A(B) = ${p(b)}$ et $P_{\\overline{A}}(B) = ${p(c)}$`][ask];
 const base = [a, b, c][ask];
@@ -169,6 +174,7 @@ rule + '.',
 },
 _x1S1ret(tier) {
 const a = this.randInt(2, 8); const b = this.randInt(1, 9); const c = this.randInt(1, 9);
+if (a === 5 || b === c || c === 5 || b + c === 10) return this._x1S1ret(tier);
 const PB = a * b + (10 - a) * c;
 const d = (x, k) => this.dec(x, k);
 return this.makeExact('1S1', tier, 'Retrouver une probabilité conditionnelle',
@@ -185,6 +191,7 @@ let p;
 do { p = [this.randInt(2, 6) * 10, this.randInt(2, 6) * 10]; p.push(100 - p[0] - p[1]); } while (p[2] < 10);
 const q = [this.randInt(1, 8), this.randInt(1, 8), this.randInt(1, 8)];
 const S = p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+if (3 * S === 100 * (q[0] + q[1] + q[2])) return this._x1S1tot3(tier);
 const d = (x) => this.dec(x, 4);
 return this.makeExact('1S1', tier, 'Probabilités totales avec trois événements',
 'Utiliser une partition en trois événements et la formule des probabilités totales',
@@ -273,6 +280,7 @@ const pA = this.randInt(1, 9) / 10;
 const pBA = this.randInt(1, 19) / 20;
 const pBnA = this.randInt(1, 19) / 20;
 const ask = this.randInt(0, 1);
+if (pA === 0.5 || pBA === pBnA || (ask ? pBnA : pBA) === 0.5) return this._x2S2arb();
 const res = ask === 0 ? pA * pBA : (1 - pA) * pBnA;
 return this.makeExact('2S2', 3, 'Arbre pondéré : probabilité d\'un chemin',
 'Multiplier les probabilités le long d\'un chemin d\'un arbre pondéré',
@@ -341,6 +349,7 @@ const fam = this.randInt(0, 3);
 if (fam === 0) {
 const n = this.randInt(2, 10);
 const k = this.randInt(2, 5);
+if (n === k || (n === 2 && k === 4) || (n === 4 && k === 2)) return this.gen_TS3(1);
 const ctx = this.randChoice([
 `Avec un alphabet de ${n} lettres, on forme des mots de ${k} lettres (ayant un sens ou non), une même lettre pouvant être répétée.`,
 `Un cadenas possède des molettes portant chacune ${n} symboles ; il comporte ${k} molettes, et un code est la liste des symboles affichés (répétitions possibles).`,
@@ -582,7 +591,7 @@ return this.dec(c / 100);
 },
 _x1S1bern(tier) {
 const n = tier >= 4 ? this.randInt(3, 4) : this.randInt(2, 3);
-const p = this.randChoice([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]);
+const p = this.randChoice([0.1, 0.2, 0.3, 0.4, 0.6, 0.7, 0.8, 0.9]);
 const ask = this.randInt(0, 2);
 const C = (m, k) => { let r = 1; for (let i = 0; i < k; i++) r = r * (m - i) / (i + 1); return r; };
 let k; let res; let lab; let sol;
@@ -605,6 +614,7 @@ const p = (c) => this._1re_p(c);
 if (tier === 1) {
 const pa = this.randInt(2, 8) * 10;
 const pab = this.randInt(1, 9) * 10;
+if (pa === 50 || pab === 50) return this.gen_1S1(1);
 const inter = pa * pab / 100;
 const inv = this.randInt(0, 1) === 1;
 const P = (x) => this.dec(x / 100);
@@ -634,6 +644,7 @@ const pa = this.randInt(1, 9) * 10;
 const b1 = this.randInt(1, 19) * 5;
 const b2 = this.randInt(1, 19) * 5;
 const pb = (pa * b1 + (100 - pa) * b2) / 100;
+if (pa === 50 || b1 === b2 || pb === 50) return this.gen_1S1(2);
 const P = (x) => this.dec(x / 100);
 return this.makeMcq('1S1', 2, 'Formule des probabilités totales',
 "Appliquer $P(B) = P(A) P_A(B) + P(\\overline{A}) P_{\\overline{A}}(B)$",
@@ -670,6 +681,7 @@ indep ? yes : no,
 }
 const pa = this.randInt(1, 9) * 10;
 const pb = this.randInt(1, 9) * 10;
+if (pa + pb === 100) return this.gen_1S1(3);
 const u = pa + pb - pa * pb / 100;
 return this.makeMcq('1S1', 3, 'Réunion de deux événements indépendants',
 "Utiliser $P(A \\cup B) = P(A) + P(B) - P(A)P(B)$ si $A$ et $B$ sont indépendants",
@@ -688,6 +700,7 @@ const b2 = this.randInt(1, 19) * 5;
 const num = pa * b1;
 const den = pa * b1 + (100 - pa) * b2;
 const v = num / den;
+if (pa === 50 || b1 === b2 || 2 * num === den || [pa, b1].includes(Math.round(100 * v))) return this.gen_1S1(4);
 const exact = this.isDecimal(v, 2);
 const sym = exact ? '=' : '\\approx';
 const P = (x) => this.dec(x / 100);

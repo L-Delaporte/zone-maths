@@ -1475,4 +1475,4 @@ fautes: [{ a: rep(S - a, g), m: `Le nombre $${a}$ est ajouté avant la multiplic
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["4N5"] = "6ec25b";
+(window.MathsChapitres = window.MathsChapitres || {})["4N5"] = "49b511";

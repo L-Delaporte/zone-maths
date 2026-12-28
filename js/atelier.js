@@ -23,7 +23,8 @@
   const tire = (liste, n) => melange(liste).slice(0, n);
   /** Premier tirage qui convient : cherche(() => [rnd(2, 9), rnd(2, 9)], ([a, b]) => a !== b) */
   const cherche = (tirage, convient) => {
-    for (let i = 0; i < 3000; i++) { const x = tirage(); if (convient(x)) return x; }
+    // les plus exigeants demandent 400 essais en moyenne : la limite, très au-dessus, n'arrête qu'une condition impossible
+    for (let i = 0; i < 100000; i++) { const x = tirage(); if (convient(x)) return x; }
     throw new Error('cherche : aucun tirage ne convient');
   };
   const PRENOMS = ['Lina:elle', 'Adam:il', 'Inès:elle', 'Sami:il', 'Jade:elle', 'Tom:il', 'Nour:elle', 'Malo:il', 'Alice:elle', 'Yanis:il', 'Zoé:elle', 'Rayan:il', 'Chloé:elle', 'Noé:il', 'Emma:elle', 'Paul:il'];

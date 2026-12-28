@@ -38,6 +38,25 @@ module.exports = {
     return rang(q.options, (t) => new RegExp(`^Au bout de \\$${a}\\$ .*${v > 0 ? 'augmente' : 'baisse'} de \\$${Math.abs(v)}\\$ .* par \\S+\\.$`).test(t));
   },
 
+  // chaque affirmation est jugée avec les vraies valeurs, sans parler de variations
+  'Racine carrée et cube : trier des affirmations': (q, o) => o.multi(q, (s) => {
+    const n = (s.match(/-?\d+/g) || []).map(Number); let m;
+    if ((m = s.match(/^\$\\sqrt\{(\d+)\} ([<>]) \\sqrt\{(\d+)\}\$$/))) return (Math.sqrt(m[1]) < Math.sqrt(m[3])) === (m[2] === '<');
+    if ((m = s.match(/^\$\((-\d+)\)\^3 ([<>]) \((-\d+)\)\^3\$$/))) return (m[1] * m[1] * m[1] < m[3] * m[3] * m[3]) === (m[2] === '<');
+    if (/^L'image de .* par la fonction cube est /.test(s)) return n[0] * n[0] * n[0] === n[1];
+    if (/racine carrée passe par le point/.test(s)) return n[1] >= 0 && n[1] * n[1] === n[0];
+    if (/a une image par la fonction/.test(s)) return Number.isFinite(/cube/.test(s) ? Math.cbrt(n[0]) : Math.sqrt(n[0]));
+    throw new Error('affirmation inconnue');
+  }),
+  // toutes les abscisses entières sont essayées ; la pente est approchée par des taux de variation
+  'Point de pente donnée : racine carrée ou cube': (q, o) => {
+    const [, nom, , cote, s] = o.grab(q.statement, /fonction (cube|racine carrée)\. En quel point (d'abscisse \*\*(positive|négative)\*\* )?la tangente[\s\S]*d'équation \$y = (.+?)x [+-] \d+\$/);
+    const f = nom === 'cube' ? (x) => x * x * x : Math.sqrt, d = s.match(/\{(\d+)\}\{(\d+)\}/), m = d ? d[1] / d[2] : Number(s), B = [];
+    for (let x = nom === 'cube' ? -150 : 1; x <= 150; x++) if (Math.abs(pente(f, x) - m) < 1e-5 && (!cote || (x > 0) === (cote === 'positive'))) B.push(`(${x};${f(x)})`);
+    if (B.length !== 1) throw new Error(`${B.length} points`);
+    return B[0];
+  },
+
   // l'expression développée doit donner les mêmes nombres que f(a + h), pour plusieurs h
   "Développer l'image de a + h": (q, o) => {
     const [, f, a] = o.grab(q.statement, /f\(x\) = ([^$]+)\$[\s\S]*f\{\((-?\d+) \+ h\)\}/);

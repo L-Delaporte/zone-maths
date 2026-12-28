@@ -904,7 +904,7 @@ const d = this.randInt(1, 5);
 const b = this.randInt(-6, 6);
 const c = this.randInt(-6, 6);
 const e = this.randInt(1, 6);
-if (f === 1) {
+if (f === 1 || (f === 2 && Math.random() < 0.5)) {
 num = this.poly([[a, 'x^2'], [b, 'x'], [c, '']]);
 den = this.poly([[d, 'x^2'], [e, '']]);
 ans = `$${this.frac(a, d)}$`;
@@ -1301,6 +1301,7 @@ const x0 = this.randInt(-3, 3);
 const f = this.poly([[a, 'x^3'], [b, 'x^2'], [c, 'x'], [d, '']]);
 const f2 = this.poly([[6 * a, 'x'], [2 * b, '']]);
 const v = 6 * a * x0 + 2 * b;
+if (v === 0) return this.gen_TA4(1);
 const v1 = 3 * a * x0 * x0 + 2 * b * x0 + c;
 return this.makeMcq(T, 1, 'Dérivée seconde en un point et convexité',
 'Calculer $f\'\'(a)$ et interpréter son signe',
@@ -1390,7 +1391,7 @@ return this.makeMcq(T, 3, 'Point d\'inflexion avec l\'exponentielle',
 const ans = b > 0 ? `$[${x0} ; +\\infty[$` : `$]-\\infty ; ${x0}]$`;
 return this.makeMcq(T, 3, 'Convexité avec l\'exponentielle',
 'Étudier le signe de $f\'\'$ pour un produit',
-`Soit $f(x) = ${f}$ sur $\\mathbb{R}$. Sur quel intervalle $f$ est-elle convexe ?`,
+`Soit $f(x) = ${f}$ sur $\\mathbb{R}$. Quel est le plus grand intervalle sur lequel $f$ est convexe ?`,
 ans,
 [b > 0 ? `$]-\\infty ; ${x0}]$` : `$[${x0} ; +\\infty[$`, `$[${this.frac(-a, b)} ; +\\infty[$`, `$]-\\infty ; ${this.frac(-a, b)}]$`, '$\\mathbb{R}$'],
 '$f$ est convexe là où $f\'\' \\ge 0$.',
@@ -1411,7 +1412,7 @@ return this.makeMcq(T, 3, 'Point d\'inflexion avec l\'exponentielle',
 }
 const f = this.randInt(1, 4);
 if (f === 4) {
-const a = this.randChoice([-2, -1, 1, 2]); const x0 = this.randInt(-3, 3); const m = this.randInt(-5, 5); const y0 = this.randInt(-5, 5);
+const a = this.randChoice([-2, -1, 1, 2]); const x0 = this.randNonZero(-3, 3); const m = this.randNonZero(-5, 5); const y0 = this.randInt(-5, 5);
 const fx = this.poly([[a, 'x^3'], [-3 * a * x0, 'x^2'], [3 * a * x0 * x0 + m, 'x'], [-a * x0 ** 3 - m * x0 + y0, '']]);
 const p = y0 - m * x0;
 const Y = (mm, pp) => `$y = ${this.poly([[mm, 'x'], [pp, '']]) || '0'}$`;
@@ -1465,7 +1466,7 @@ return this._Tx(this.makeMcq(T, 4, 'Points d\'inflexion d\'une fonction de degr�
 `$x = ${-k}$ et $x = ${k}$`,
 [`$x = ${-k * k}$ et $x = ${k * k}$`, '$x = 0$ uniquement', `$x = ${-k}$, $x = 0$ et $x = ${k}$`, `$x = ${-2 * k}$ et $x = ${2 * k}$`].filter((x) => x !== `$x = ${-k}$ et $x = ${k}$`),
 'Calcule $f\'\'$ et étudie son signe.',
-`$f''(x) = ${this.poly([[12, 'x^2'], [-12 * k * k, '']])} = 12(x - ${k})(x + ${k})$.`,
+`$f''(x) = ${this.poly([[12, 'x^2'], [-12 * k * k, '']])}$. Résous $f''(x) = 0$, puis étudie le signe de $f''$.`,
 `$f''(x) = 12(x^2 - ${k * k})$ s'annule en changeant de signe en $x = ${-k}$ et $x = ${k}$ : la courbe a deux points d'inflexion.`
 ), [-k, k], 'Saisir les abscisses dans l\'ordre croissant sous la forme (x₁ ; x₂).');
 },
@@ -1631,7 +1632,7 @@ A(v),
 `$f'(x) = ${K(n * a, P(n - 1))}$ et $f''(x) = ${K(n * (n - 1) * a * a, P(n - 2))}$. En $x = ${x0}$ : $${a} \\times ${this.paren(x0)} ${this.formatSign(b)} = ${w}$, donc $f''(${x0}) = ${n * (n - 1) * a * a} \\times ${this.pow(this.paren(w), n - 2)} = ${v}$.`);
 }
 if (fam === 1) {
-const a = this.randNonZero(-3, 3);
+const a = this.randNonZero(-6, 6);
 const e = ex(this.coefStr(a, 'x^2'));
 return this._Tx(this.makeMcq(T, 3, 'Dérivée seconde de $e^{ax^2}$', 'Dériver deux fois une composée',
 `Soit $f(x) = ${e}$ sur $\\mathbb{R}$. Déterminer $f''(x)$.`,
@@ -1643,7 +1644,7 @@ F2(`(${this.poly([[4 * a * a, 'x^2'], [2 * a, '']])})${e}`),
 [4 * a * a, 0, 2 * a], `On écrit $f''(x) = (\\alpha x^2 + \\beta x + \\gamma)${e}$ : saisir (α ; β ; γ).`);
 }
 if (fam === 2) {
-const k = this.randNonZero(-4, 4);
+const k = this.randNonZero(-7, 7);
 const e = ex(this.coefStr(k, 'x'));
 return this._Tx(this.makeMcq(T, 3, 'Dérivée seconde de $xe^{kx}$', 'Dériver deux fois un produit avec une composée',
 `Soit $f(x) = x${e}$ sur $\\mathbb{R}$. Déterminer $f''(x)$.`,
@@ -1712,7 +1713,7 @@ const R = (v) => `$[${v} ; +\\infty[$`; const Lf = (v) => `$]-\\infty ; ${v}]$`;
 const ans = up ? R(c) : Lf(c);
 const du = up ? L(2, p) : L(-2, p);
 return this.makeMcq(T, 4, 'Variations d\'une fonction composée', 'Étudier le signe de la dérivée d\'une composée',
-`Soit $f$ la fonction définie sur $\\mathbb{R}$ par $f(x) = ${f}$. Sur quel intervalle $f$ est-elle croissante ?`,
+`Soit $f$ la fonction définie sur $\\mathbb{R}$ par $f(x) = ${f}$. Sur quel intervalle, le plus étendu possible, $f$ est-elle croissante ?`,
 ans,
 [up ? Lf(c) : R(c), R(mc), Lf(mc), '$\\mathbb{R}$'],
 'Dérive la composée, puis étudie le signe de $f\'(x)$ : seul le facteur $u\'(x)$ peut changer de signe.',
@@ -1726,7 +1727,7 @@ const x0 = this.frac(-b, 3 * a);
 const R = (v) => `$[${v} ; +\\infty[$`; const Lf = (v) => `$]-\\infty ; ${v}]$`;
 const ans = a > 0 ? R(x0) : Lf(x0);
 return this.makeMcq(T, 4, 'Dérivée seconde et variations de $f\'$', 'Lire les variations de $f\'$ sur le signe de $f\'\'$',
-`Soit $f(x) = ${f}$ sur $\\mathbb{R}$. Sur quel intervalle la fonction dérivée $f'$ est-elle croissante ?`,
+`Soit $f(x) = ${f}$ sur $\\mathbb{R}$. Sur quel intervalle, le plus étendu possible, la fonction dérivée $f'$ est-elle croissante ?`,
 ans,
 [a > 0 ? Lf(x0) : R(x0), R(this.frac(b, 3 * a)), Lf(this.frac(b, 3 * a)), R(this.frac(-b, a)), '$\\mathbb{R}$'],
 '$f\'\'$ est la dérivée de $f\'$ : $f\'$ est croissante là où $f\'\' \\ge 0$.',

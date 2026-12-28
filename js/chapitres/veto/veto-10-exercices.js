@@ -967,7 +967,7 @@ Ms(M),
 .filter((P) => P.some((x, i) => x !== M[i])).map(Ms),
 'Calcule d\'abord les coordonnées de $\\overrightarrow{AB}$.',
 `$\\overrightarrow{AM} = ${kt}\\overrightarrow{AB}$ s'écrit $x_M - x_A = ${kt === '-' ? '-' : kt + ' \\times '}(x_B - x_A)$, et de même pour $y$ et $z$.`,
-`$\\overrightarrow{AB}${V(AB)}$, donc $\\overrightarrow{AM}${V(AB.map((x) => kn * x / kd))}$ et $M = A + \\overrightarrow{AM}$ : $M${V(M)}$.`
+`$\\overrightarrow{AB}${V(AB)}$, donc $\\overrightarrow{AM}${V(AB.map((x) => kn * x / kd))}$. On ajoute ces coordonnées à celles de $A$ : $M${V(M)}$.`
 );
 }
 if (r2 < 0.67) {
@@ -1426,7 +1426,7 @@ sol
 let n;
 do { n = this._TGSX_randVec(-2, 2); } while (n.filter((x) => x !== 0).length < 2);
 const H = [this.randInt(-3, 3), this.randInt(-3, 3), this.randInt(-3, 3)];
-const t = this.randChoice([-2, -1, 1, 2]);
+const t = this.randChoice(n.reduce((s, x) => s + x * x, 0) === 9 ? [-5, -4, -2, -1, 1, 2, 4, 5] : [-2, -1, 1, 2]);
 const A = H.map((x, i) => x + t * n[i]);
 const d = -this._TGSX_dot(n, H);
 const nn = this._TGSX_dot(n, n);

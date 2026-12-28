@@ -114,7 +114,7 @@
 
     schema_6G1(tier) {
       if (tier > 2) return null;
-      const r = rnd(2, 9), cx = 120, cy = 95, k = 72;
+      const r = rnd(2, 15), cx = 120, cy = 95, k = 72;
       if (tier === 1) {
         const versD = Math.random() < 0.5, [mx, my] = polar(cx, cy, k, 35);
         const fig = svg(240, 190, `Cercle de centre O. [AB] est un diamètre, M est un point du cercle. ${versD ? `OM = ${r} cm` : `AB = ${2 * r} cm`}.`,
@@ -128,7 +128,7 @@
           solution: versD ? `$[OM]$ est un rayon et $[AB]$ est un diamètre : $AB = 2 \\times ${r} = ${2 * r}$ cm.` : `$[OM]$ est un rayon et $[AB]$ est un diamètre : $OM = ${2 * r} \\div 2 = ${r}$ cm.`
         });
       }
-      const e = rnd(1, 7), nx = cx + 60 + 55, c0 = 80;
+      const e = rnd(1, 7, [r]), nx = cx + 60 + 55, c0 = 80;
       const fig = svg(240, 170, `Cercle de centre O passant par A et M. M est sur le segment [ON]. OA = ${r} cm et ON = ${r + e} cm.`,
         `<circle cx="${c0}" cy="80" r="60" fill="none" stroke="${BLUE}" stroke-width="2.2"/>` + L(c0, 80, nx - 15, 80) + L(c0, 80, c0 - 42.4, 80 - 42.4, { c: RED }) + dot(c0, 80) + dot(c0 + 60, 80) + dot(nx - 15, 80) + dot(c0 - 42.4, 37.6)
         + T(c0, 98, 'O') + T(c0 + 70, 72, 'M') + T(nx, 85, 'N') + T(c0 - 53, 32, 'A') + T(c0 - 8, 50, `${r} cm`, { s: 13, c: RED, a: 'start' }) + T(130, 160, `ON = ${r + e} cm`, { s: 13 }));
@@ -154,7 +154,7 @@
         statement: `${fig}Les traits rouges indiquent deux côtés de même longueur. Combien mesure l'angle $\\widehat{${ask === 'B' ? 'C' : 'A'}}$, en degrés ?`, answer: String(ask === 'B' ? B : A),
         hint1: 'Quels sont les deux angles égaux ? Sers-toi du codage.', hint2: 'La somme des trois angles d\'un triangle est $180^\\circ$.',
         solution: ask === 'B' ? `$AB = AC$ : le triangle est isocèle en $A$, donc $\\widehat{B} = \\widehat{C}$.\n\n$\\widehat{B} + \\widehat{C} = 180 - ${A} = ${180 - A}$, donc $\\widehat{C} = ${180 - A} \\div 2 = ${B}^\\circ$.`
-          : `$AB = AC$ : le triangle est isocèle en $A$, donc $\\widehat{C} = \\widehat{B} = ${B}^\\circ$.\n\n$\\widehat{A} = 180 - ${B} - ${B} = ${A}^\\circ$.`
+          : `$AB = AC$ : le triangle est isocèle en $A$, donc $\\widehat{C} = \\widehat{B} = ${B}^\\circ$.\n\n$180 - ${B} - ${B} = ${A}$, donc $\\widehat{A} = ${A}^\\circ$.`
       });
     },
 
@@ -321,7 +321,7 @@
       return exo({
         title: tier === 1 ? 'Coordonnées d\'un milieu dans un cube' : 'Coordonnées d\'un vecteur dans un cube', skill: 'Se repérer dans un cube',
         statement: `${fig}$ABCDEFGH$ est un cube et $I$ est le milieu de $[${e}]$. Dans le repère $(A ; \\overrightarrow{AB}, \\overrightarrow{AD}, \\overrightarrow{AE})$, quelles sont les coordonnées ${tier === 1 ? 'du point $I$' : `du vecteur $\\overrightarrow{${from}I}$`} ?\n\n*Écrire (x;y;z), par exemple (1;0;1/2).*`, answer: `(${V.map(s).join(';')})`, placeholder: '(x;y;z)',
-        hint1: 'Pour aller de $A$ à $I$, quels chemins parallèles aux trois arêtes issues de $A$ faut-il suivre ?', hint2: tier === 1 ? `Écris d'abord les coordonnées de $${e[0]}$ et de $${e[1]}$.` : `Écris les coordonnées de $I$ et de $${from}$, puis soustrais.`,
+        hint1: `Pour aller de $${tier === 1 ? 'A' : from}$ à $I$, quels chemins parallèles aux trois arêtes issues de $A$ faut-il suivre ?`, hint2: tier === 1 ? `Écris d'abord les coordonnées de $${e[0]}$ et de $${e[1]}$.` : `Écris les coordonnées de $I$ et de $${from}$, puis soustrais.`,
         solution: `$${e[0]}(${CUBE[e[0]].join(' ; ')})$ et $${e[1]}(${CUBE[e[1]].join(' ; ')})$, donc $I\\left(${I.map(tx).join(' ; ')}\\right)$.${tier === 1 ? '' : `\n\n$${from}(${P.join(' ; ')})$, donc $\\overrightarrow{${from}I}\\left(${V.map(tx).join(' ; ')}\\right)$.`}`
       });
     },
@@ -331,7 +331,7 @@
       const a = rnd(2, 6), sub = (p, q) => CUBE[q].map((v, i) => v - CUBE[p][i]), K = Object.keys(CUBE);
       const o = pick(K), p = pick(K.filter((k) => k !== o)), q = pick(K.filter((k) => k !== o && k !== p)), u = sub(o, p), v = sub(o, q), d = u.reduce((s, x, i) => s + x * v[i], 0);
       const lu = u.reduce((s, x) => s + x * x, 0), lv = v.reduce((s, x) => s + x * x, 0);
-      if ((tier === 1 && lu + lv > 3) || (tier > 1 && lu + lv < 3)) return this.schema_TG2(tier);
+      if ((tier === 1 && (lu + lv > 3 || (d === 0 && rnd(1, 3) > 1))) || (tier > 1 && lu + lv < 3)) return this.schema_TG2(tier);
       const [ox, oy] = pos(CUBE[o]), [px, py] = pos(CUBE[p]), [qx, qy] = pos(CUBE[q]);
       const fig = cube(`Cube ABCDEFGH d'arête ${a}. Vecteurs ${o}${p} et ${o}${q}.`, arrow(ox, oy, px, py, BLUE) + arrow(ox, oy, qx, qy, RED));
       return exo({
@@ -366,12 +366,18 @@
 
     schema_1S2(tier) {
       if (tier > 3) return null;
-      const xs = tier === 1 ? [0, 1, 2, 3] : [-2, 0, 1, 5], p = pick([[1, 2, 3, 4], [2, 3, 4, 1], [4, 3, 2, 1], [3, 3, 2, 2], [1, 4, 3, 2], [5, 2, 2, 1]]);
-      const E = xs.reduce((s, x, i) => s + x * p[i], 0), t = tier === 3 ? pick([1, 2]) : null;
+      const xs = tier === 1 ? [0, 1, 2, 3] : pick([[-2, 0, 1, 5], [-3, -1, 2, 4], [-1, 1, 3, 6], [-4, 1, 2, 3]]), t = tier === 3 ? xs[pick([1, 2])] : null;
+      const valeurE = (q) => xs.reduce((s, x, i) => s + x * q[i], 0), somme = xs.reduce((s, x) => s + x, 0);
+      // L'espérance n'est ni la moyenne simple, ni la valeur la plus probable ; la probabilité demandée n'est pas 0,5
+      let p, E;
+      do {
+        p = pick([[1, 2, 3, 4], [1, 2, 2, 5], [1, 1, 3, 5], [2, 2, 2, 4]]).map((v) => [Math.random(), v]).sort((u, v) => u[0] - v[0]).map((u) => u[1]);
+        E = valeurE(p);
+      } while (4 * E === 10 * somme || E === 0 || E === 10 * xs[p.indexOf(Math.max(...p))] || (t !== null && [p.reduce((s, q, i) => s + (xs[i] >= t ? q : 0), 0), p.reduce((s, q, i) => s + (xs[i] <= t ? q : 0), 0)].some((x, i, u) => x === 5 || x === u[1 - i])));
       const X = (i) => 70 + 58 * i, Y = (v) => 160 - 24 * v;
       let body = '';
       for (let v = 0; v <= 5; v++) body += L(40, Y(v), 280, Y(v), { c: SOFT, w: 0.6 }) + T(32, Y(v) + 4, v === 0 ? '0' : `0,${v}`, { s: 12, w: 500, a: 'end' });
-      xs.forEach((x, i) => { body += rect(X(i) - 8, Y(p[i]), 16, 24 * p[i], BLUE, { f: 0.5 }) + T(X(i), 178, String(x), { s: 13 }); });
+      xs.forEach((x, i) => { body += rect(X(i) - 8, Y(p[i]), 16, 24 * p[i], BLUE, { f: 0.5 }) + T(X(i), 178, String(x).replace('-', '−'), { s: 13 }); });
       body += L(40, Y(0), 280, Y(0)) + L(40, Y(0), 40, Y(5.4));
       const fig = svg(300, 188, `Diagramme en bâtons d'une loi. ${xs.map((x, i) => `P(X = ${x}) = 0,${p[i]}`).join(' ; ')}.`, body);
       const cumul = p.reduce((s, q, i) => s + (xs[i] >= t ? q : 0), 0);

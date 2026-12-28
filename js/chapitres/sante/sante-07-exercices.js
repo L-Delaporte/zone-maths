@@ -207,7 +207,7 @@ return this.makeMcq('1A6', 4, 'Pour aller plus loin : suite arithmético-géomé
 if (fam === 2) {
 const a = this.randChoice([2, 3, 5, 10, 20, 50]);
 const q = this.randChoice([2, 3]);
-const n = this.randInt(5, q === 2 ? 10 : 7);
+const n = this.randInt(4, q === 2 ? 8 : 5);
 const un = (q ** n - 1) / (q - 1);
 const S = a * un;
 return this.makeMcq('1A6', 4, 'Somme géométrique en situation',

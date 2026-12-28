@@ -327,7 +327,7 @@
 
     _g2G1dist(tier) {
       let pts;
-      do { pts = this._g2PickPts(['A', 'B'], 5, 2); } while (pts[0].x === pts[1].x || pts[0].y === pts[1].y);
+      do { pts = this._g2PickPts(['A', 'B'], 5, 2); } while (pts[0].x === pts[1].x || pts[0].y === pts[1].y || pts[0].x * pts[1].x + pts[0].y * pts[1].y === 0); // sinon, additionner les coordonnées donnerait la même longueur
       const [A, B] = pts;
       const dx = B.x - A.x;
       const dy = B.y - A.y;
@@ -425,6 +425,7 @@
     _g2G3lec(tier) {
       const D = this._g2Line();
       const askM = Math.random() < 0.6;
+      if (Math.abs(D.a) === Math.abs(D.b) || (!askM && D.p === 0)) return this._g2G3lec(tier);
       const [P1, P2] = D.P[0] < D.Q[0] ? [D.P, D.Q] : [D.Q, D.P];
       const dx = P2[0] - P1[0];
       const dy = P2[1] - P1[1];
@@ -458,6 +459,7 @@
         const x1 = this.randInt(-4, -1);
         D = { a: 0, b: 1, p, P: [x1, p], Q: [x1 + this.randInt(3, 5), p] };
       } else D = this._g2Line();
+      if (Math.abs(D.a) === Math.abs(D.b)) return this._g2G3eq(tier);
       const [P1, P2] = D.P[0] < D.Q[0] ? [D.P, D.Q] : [D.Q, D.P];
       const dx = P2[0] - P1[0];
       const dy = P2[1] - P1[1];
@@ -572,6 +574,8 @@
       const sibs = lvl === 1 ? T.lv1.filter((_, k) => k !== i) : [T.lv2[i][1 - j]];
       const v = lvl === 1 ? T.lv1[i].c : T.lv2[i][j].c;
       const D = (c) => this.dec(c / 100);
+      // La valeur cherchée n'est écrite sur aucune autre branche : la recopier ne peut pas donner la bonne réponse
+      if (T.lv1.some((e, k) => (lvl !== 1 || k !== i) && e.c === v) || T.lv2.some((l, k) => l.some((e, m) => (lvl !== 2 || k !== i || m !== j) && e.c === v))) return this._g2S2br(tier);
       const from = lvl === 1 ? 'du point de départ' : `du nœud $${this._g2Ev(T.lv1[i], '2S2')}$`;
       return this.makeExact('2S2', tier, 'Branche manquante d\'un arbre pondéré',
         'Utiliser la règle des nœuds d\'un arbre pondéré',
@@ -592,6 +596,7 @@
       const b = T.lv2[i][j];
       const D = (c) => this.dec(c / 100);
       const ev = `${this._g2Ev(a, '2S2')} \\cap ${this._g2Ev(b, '2S2')}`;
+      if (a.c === 50 || b.c === 50 || T.lv2[1 - i][j].c === b.c) return this._g2S2ch(tier);
       const res = a.c * b.c; // dix-millièmes
       const miss = hide.length ? (hide[0][0] === 1 ? a : b) : null;
       const pre = miss ? `La branche marquée « ? » se complète d'abord : $1 - ${D(100 - miss.c)} = ${D(miss.c)}$. ` : '';
@@ -620,7 +625,7 @@
       const pre = hide.length ? `On complète d'abord la branche marquée « ? », issue de $${this._g2Ev(T.lv1[k], '2S2')}$ : $1 - ${D(T.lv2[k][1 - j].c)} = ${D(T.lv2[k][j].c)}$. ` : '';
       return this.makeExact('2S2', tier, 'Probabilité d\'un événement lue sur un arbre',
         'Additionner les probabilités des chemins qui réalisent un événement',
-        `Une expérience aléatoire à deux épreuves est représentée par l'arbre pondéré ci-dessous.\n${this._g2TreeFig(T, hide)}Calculer $P(${Stex})$.`,
+        `Une expérience aléatoire à deux épreuves est représentée par l'arbre pondéré ci-dessous.\n${this._g2TreeFig(T, hide)}**Pour aller plus loin.** Calculer $P(${Stex})$.`,
         this._xd(tot / 10000),
         `L'événement $${Stex}$ est réalisé par plusieurs chemins : sa probabilité est la somme des probabilités de ces chemins.`,
         `Il y a ${T.lv1.length === 3 ? 'trois' : 'deux'} chemins qui mènent à $${Stex}$ ; calcule la probabilité de chacun (produit le long des branches), puis additionne.`,
@@ -641,6 +646,7 @@
       const a = T.lv1[i];
       const b = T.lv2[i][j];
       const t = kind === 'root' ? a : b;
+      if ([...T.lv1, ...T.lv2.flat()].filter((e) => e.c === t.c).length > 1) return this._g2S1lec(tier); // la valeur cherchée n'est pas sur une autre branche
       const lab = kind === 'root' ? `P(${this._g2Ev(a, '1S1')})` : `P_{${this._g2Ev(a, '1S1')}}(${this._g2Ev(b, '1S1')})`;
       const D = (c) => this.dec(c / 100);
       const hide = hidden ? [kind === 'root' ? [1, i] : [2, i, j]] : [];
@@ -664,6 +670,7 @@
         const pa = this.randChoice(pool);
         const pb = this.randChoice(pool);
         const pc = this.randChoice(pool);
+        if (pa[1] === 2 || pb === pc) return this._g2S1tot(tier); // la moyenne des branches tomberait juste
         const c = (r) => [r[1] - r[0], r[1]];
         const P = (r) => this._g2Pr(r, true);
         const lv1 = [{ e: 'A', bar: false, p: P(pa).txt }, { e: 'A', bar: true, p: P(c(pa)).txt }];
@@ -688,6 +695,7 @@
       const hide = Math.random() < 0.5 ? [[2, this.randInt(0, T.lv1.length - 1), 0]] : [];
       const D = (c) => this.dec(c / 100);
       const tot = T.lv1.reduce((s, e, i) => s + e.c * T.lv2[i][0].c, 0);
+      if (tot === 5000 || tot * T.lv1.length === 100 * T.lv2.reduce((s, l) => s + l[0].c, 0)) return this._g2S1tot(tier); // la moyenne des branches tomberait juste
       const ev = (e) => this._g2Ev(e, '1S1');
       const pre = hide.length ? (() => { const k = hide[0][1]; return `On complète d'abord l'arbre : $P_{${ev(T.lv1[k])}}(${S}) = 1 - ${D(T.lv2[k][1].c)} = ${D(T.lv2[k][0].c)}$. `; })() : '';
       const part = three ? '$A$, $B$ et $C$ forment une partition de l\'univers' : '$A$ et $\\overline{A}$ forment une partition de l\'univers';
@@ -714,6 +722,7 @@
       const X = (v) => this.dec(v / 10000);
       const hide = Math.random() < 0.4 ? [[1, 1]] : [];
       const pre = hide.length ? `On complète d'abord l'arbre : $P(\\overline{A}) = 1 - ${D(T.lv1[0].c)} = ${D(T.lv1[1].c)}$. ` : '';
+      if (A.c === 50 || T.lv2[0][jb].c === T.lv2[1][jb].c || 2 * num === den) return this._g2S1bay(tier); // une méthode fausse tomberait juste
       const lab = `P_{${Bt}}(${At})`;
       return this.makeExact('1S1', tier, 'Inverser un conditionnement sur un arbre',
         'Calculer $P_B(A)$ à partir d\'un arbre pondéré (formule de Bayes)',

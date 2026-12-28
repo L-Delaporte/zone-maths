@@ -30,7 +30,7 @@ const COMPARER = {
   },
   '4P1': (s) => { const [, t] = lire(s, /à \$(\d+)\$ € (?:baisse|augmente) de \$(\d+)/); return /€ baisse/.test(s) ? 1 - t / 100 : 1 + t / 100; },
   N4: (s) => -Math.sqrt(lire(s, /\)\^2 = (\d+)\$/)[0]),
-  '2N4': (s) => { const [u, v] = lire(s, /= (-?\d+)\$ et \$[^$]*= (-?\d+)\$/); return u + v; },
+  '2N4': (s) => { const [p, c] = lire(s, /\(x - (\d+)\)\^2 = (\d+)\$/); let x = 100; while ((x - p) ** 2 !== c) x--; return x; },
   '2N5': (s) => { const [h, b] = lire(s, /augmente de \$(\d+)\\,\\%\$, puis baisse de \$(\d+)/); return (1 + h / 100) * (1 - b / 100); },
   '1A1': (s) => { const [u] = lire(s, /f\((-?\d+)\) = 0/), [c] = lire(s, /x ([+-] \d+)\$/); return c / u; }
 };

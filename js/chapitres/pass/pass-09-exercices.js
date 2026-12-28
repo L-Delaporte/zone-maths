@@ -53,7 +53,7 @@ const r2 = Math.random();
 if (r2 < 0.34) {
 const a = this.randInt(2, 5); const k = this.randChoice([2, 3]); const b = this.randInt(2, 7);
 const plus = Math.random() < 0.5;
-if (!plus && b === a) return this.gen_TA5(2);
+if ((!plus && b === a) || (a === 2 && k === 2)) return this.gen_TA5(2);
 const num = plus ? a ** k * b : a ** k; const den = plus ? 1 : b;
 const sol = this.frac(num, den);
 const ds = [this.frac(k * a + (plus ? b : -b), 1), this.frac(plus ? a ** k + b : a ** k - b, 1), this.frac(plus ? k * a * b : k * a, plus ? 1 : b), this.frac(plus ? a * b : a, plus ? 1 : b)]
@@ -154,7 +154,7 @@ return this.makeMcq(T, 4, 'Seuil et logarithme',
 );
 }
 if (f === 2) {
-const t = this.randChoice([2, 3, 4, 5, 6, 8]); const k = this.randChoice([2, 3]);
+const t = this.randChoice([2, 3, 4, 5, 6, 8]); const k = t === 2 ? 3 : this.randChoice([2, 3]);
 const q = 1 + t / 100;
 let n = 0; while (q ** n < k) n++;
 return this._Tx(this.makeMcq(T, 4, 'Placement à intérêts composés',
@@ -170,9 +170,9 @@ return this._Tx(this.makeMcq(T, 4, 'Placement à intérêts composés',
 const g = this.randInt(1, 4);
 const a = this.randInt(1, 5); const b = this.randInt(1, 5); const p = this.randInt(1, 3);
 let expr; let to; let ans; let sol;
-if (g === 1) { expr = `\\frac{\\ln(x)}{${this.pow('x', p)}}`; to = '+\\infty'; ans = '$0$'; sol = `Par croissances comparées, $\\lim\\limits_{x \\to +\\infty} \\frac{\\ln(x)}{${this.pow('x', p)}} = 0$.`; }
-else if (g === 2) { expr = `${this.coefStr(a, 'x')} - ${this.coefStr(b, '\\ln(x)')}`; to = '+\\infty'; ans = '$+\\infty$'; sol = `On factorise : $x\\left(${a} - ${b}\\frac{\\ln(x)}{x}\\right)$ ; comme $\\frac{\\ln(x)}{x} \\to 0$, la parenthèse tend vers $${a}$, donc la limite est $+\\infty$.`.replace(` - 1\\frac`, ' - \\frac'); }
-else if (g === 3) { expr = `${this.pow('x', p)}\\ln(x)`; to = '0^{+}'; ans = '$0$'; sol = `Par croissances comparées, $\\lim\\limits_{x \\to 0^{+}} ${this.pow('x', p)}\\ln(x) = 0$.`; }
+if (g === 1) { expr = `\\left(${b} + \\frac{${this.coefStr(a, '\\ln(x)')}}{${this.pow('x', p)}}\\right)`; to = '+\\infty'; ans = `$${b}$`; sol = `Par croissances comparées, $\\lim\\limits_{x \\to +\\infty} \\frac{\\ln(x)}{${this.pow('x', p)}} = 0$. Il reste $${b}$.`; }
+else if (g === 2) { const m = Math.random() < 0.5; const ax = this.coefStr(a, 'x'); const bl = this.coefStr(b, '\\ln(x)'); const bq = this.coefStr(b, '\\frac{\\ln(x)}{x}'); expr = m ? `${bl} - ${ax}` : `${ax} - ${bl}`; to = '+\\infty'; ans = m ? '$-\\infty$' : '$+\\infty$'; sol = `On factorise : $x\\left(${m ? `${bq} - ${a}` : `${a} - ${bq}`}\\right)$ ; comme $\\frac{\\ln(x)}{x} \\to 0$, la parenthèse tend vers $${m ? -a : a}$, donc la limite est ${ans}.`; }
+else if (g === 3) { expr = `\\left(${b} - ${this.coefStr(a, this.pow('x', p))}\\ln(x)\\right)`; to = '0^{+}'; ans = `$${b}$`; sol = `Par croissances comparées, $\\lim\\limits_{x \\to 0^{+}} ${this.pow('x', p)}\\ln(x) = 0$. Il reste $${b}$.`; }
 else { expr = `x\\ln\\left(1 + \\frac{${a}}{x}\\right)`; to = '+\\infty'; ans = `$${a}$`; sol = `Avec $h = \\frac{${a}}{x} \\to 0$ : $x\\ln(1 + h) = ${a} \\times \\frac{\\ln(1 + h)}{h} \\to ${a} \\times 1 = ${a}$.`; }
 return this._TA_lim(this.makeMcq(T, 4, 'Croissances comparées',
 'Lever une indétermination avec les croissances comparées',
@@ -180,7 +180,7 @@ return this._TA_lim(this.makeMcq(T, 4, 'Croissances comparées',
 ans,
 ['$0$', '$+\\infty$', '$-\\infty$', '$1$', `$${a + 1}$`].filter((x) => x !== ans),
 'Les puissances de $x$ l\'emportent sur le logarithme.',
-g === 4 ? 'Pense à $\\lim_{h \\to 0} \\frac{\\ln(1 + h)}{h} = 1$.' : 'Identifie la forme indéterminée puis factorise.',
+g === 4 ? 'Pense à $\\lim_{h \\to 0} \\frac{\\ln(1 + h)}{h} = 1$.' : g === 2 ? 'C\'est une forme indéterminée : factorise par $x$.' : 'Cherche la limite de chaque terme : l\'un d\'eux relève des croissances comparées.',
 sol
 ), '\\ell');
 },
@@ -346,7 +346,7 @@ A(v),
 `$f'(x) = ${K(n * a, P(n - 1))}$ et $f''(x) = ${K(n * (n - 1) * a * a, P(n - 2))}$. En $x = ${x0}$ : $${a} \\times ${this.paren(x0)} ${this.formatSign(b)} = ${w}$, donc $f''(${x0}) = ${n * (n - 1) * a * a} \\times ${this.pow(this.paren(w), n - 2)} = ${v}$.`);
 }
 if (fam === 1) {
-const a = this.randNonZero(-3, 3);
+const a = this.randNonZero(-6, 6);
 const e = ex(this.coefStr(a, 'x^2'));
 return this._Tx(this.makeMcq(T, 3, 'Dérivée seconde de $e^{ax^2}$', 'Dériver deux fois une composée',
 `Soit $f(x) = ${e}$ sur $\\mathbb{R}$. Déterminer $f''(x)$.`,
@@ -358,7 +358,7 @@ F2(`(${this.poly([[4 * a * a, 'x^2'], [2 * a, '']])})${e}`),
 [4 * a * a, 0, 2 * a], `On écrit $f''(x) = (\\alpha x^2 + \\beta x + \\gamma)${e}$ : saisir (α ; β ; γ).`);
 }
 if (fam === 2) {
-const k = this.randNonZero(-4, 4);
+const k = this.randNonZero(-7, 7);
 const e = ex(this.coefStr(k, 'x'));
 return this._Tx(this.makeMcq(T, 3, 'Dérivée seconde de $xe^{kx}$', 'Dériver deux fois un produit avec une composée',
 `Soit $f(x) = x${e}$ sur $\\mathbb{R}$. Déterminer $f''(x)$.`,
@@ -427,7 +427,7 @@ const R = (v) => `$[${v} ; +\\infty[$`; const Lf = (v) => `$]-\\infty ; ${v}]$`;
 const ans = up ? R(c) : Lf(c);
 const du = up ? L(2, p) : L(-2, p);
 return this.makeMcq(T, 4, 'Variations d\'une fonction composée', 'Étudier le signe de la dérivée d\'une composée',
-`Soit $f$ la fonction définie sur $\\mathbb{R}$ par $f(x) = ${f}$. Sur quel intervalle $f$ est-elle croissante ?`,
+`Soit $f$ la fonction définie sur $\\mathbb{R}$ par $f(x) = ${f}$. Sur quel intervalle, le plus étendu possible, $f$ est-elle croissante ?`,
 ans,
 [up ? Lf(c) : R(c), R(mc), Lf(mc), '$\\mathbb{R}$'],
 'Dérive la composée, puis étudie le signe de $f\'(x)$ : seul le facteur $u\'(x)$ peut changer de signe.',
@@ -441,7 +441,7 @@ const x0 = this.frac(-b, 3 * a);
 const R = (v) => `$[${v} ; +\\infty[$`; const Lf = (v) => `$]-\\infty ; ${v}]$`;
 const ans = a > 0 ? R(x0) : Lf(x0);
 return this.makeMcq(T, 4, 'Dérivée seconde et variations de $f\'$', 'Lire les variations de $f\'$ sur le signe de $f\'\'$',
-`Soit $f(x) = ${f}$ sur $\\mathbb{R}$. Sur quel intervalle la fonction dérivée $f'$ est-elle croissante ?`,
+`Soit $f(x) = ${f}$ sur $\\mathbb{R}$. Sur quel intervalle, le plus étendu possible, la fonction dérivée $f'$ est-elle croissante ?`,
 ans,
 [a > 0 ? Lf(x0) : R(x0), R(this.frac(b, 3 * a)), Lf(this.frac(b, 3 * a)), R(this.frac(-b, a)), '$\\mathbb{R}$'],
 '$f\'\'$ est la dérivée de $f\'$ : $f\'$ est croissante là où $f\'\' \\ge 0$.',
@@ -458,7 +458,7 @@ return this.makeExact('TA5', tier, 'Ensemble de définition avec le logarithme',
 this._Tq(-b, a),
 '$\\ln(u(x))$ existe si et seulement si $u(x) > 0$.',
 `Résous l'inéquation $${u} > 0$.`,
-`$${u} > 0 \\iff ${this.coefStr(a, 'x')} > ${-b} \\iff x ${a > 0 ? '>' : '<'} ${al}$ (on divise par $${a}$, ${a > 0 ? 'positif' : 'négatif : le sens de l\'inégalité change'}). L'ensemble de définition est $${a > 0 ? `\\left]${al} ; +\\infty\\right[` : `\\left]-\\infty ; ${al}\\right[`}$, donc $\\alpha = ${al}$.`,
+`$${u} > 0 ${a === 1 ? '' : `\\iff ${this.coefStr(a, 'x')} > ${-b} `}\\iff x ${a > 0 ? '>' : '<'} ${al}$${a === 1 ? '' : ` (on divise par $${a}$, ${a > 0 ? 'positif' : 'négatif : le sens de l\'inégalité change'})`}. L'ensemble de définition est $${a > 0 ? `\\left]${al} ; +\\infty\\right[` : `\\left]-\\infty ; ${al}\\right[`}$, donc $\\alpha = ${al}$.`,
 { instruction: this._XQ });
 },
 _xTA5ineq(tier) {

@@ -3970,7 +3970,8 @@ const p0 = [P[0] + rr * Math.cos(a0 * r), P[1] - rr * Math.sin(a0 * r)], p1 = [P
 s += `<path d="M ${p0[0].toFixed(1)} ${p0[1].toFixed(1)} A ${rr} ${rr} 0 0 0 ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}" fill="none" stroke="#dc2626" stroke-width="1.6"/>`;
 s += this._h5_tx(P[0] + 30 * Math.cos(mid * r), P[1] - 30 * Math.sin(mid * r) + 4, m.lab, { fill: '#dc2626', size: 12 });
 }
-return this._h5_svg(350, 210, s);
+const lieu = ['', 'au-dessus, à droite de la sécante', 'au-dessus, à gauche de la sécante', 'au-dessous, à gauche de la sécante', 'au-dessous, à droite de la sécante'];
+return this._h5_svg(350, 210, s).replace('<svg ', `<svg role="img" aria-label="Droites (d) et (d') coupées par une sécante, en A sur (d) et en B sur (d'). Angles marqués : ${marks.map((m) => `en ${m.at}, ${lieu[m.q]} : ${m.lab}`).join(' ; ')}." `);
 },
 _h5_arc(cx, cy, a0, a1, lab, o = {}) {
 const r = Math.PI / 180, rr = o.r || 18, col = o.col || '#dc2626', mid = (a0 + a1) / 2, lr = o.lr || rr + 14;
@@ -3982,6 +3983,11 @@ _h5_old5G3(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
 if (t === 1) {
 const subType = this.randChoice(['triangle_any', 'triangle_right', 'triangle_equi', 'triangle_right_iso']);
+const [enonceRi, valeurRi, suiteRi] = this.randChoice([
+["Dans un triangle $RST$ rectangle et isocèle en $R$, **quelle est la mesure en degrés de chacun des deux angles aigus ?**", 45, ''],
+["Le triangle $RST$ est rectangle et isocèle en $R$. Le point $U$ est sur la demi-droite $[ST)$, au-delà de $T$. **Quelle est la mesure de l'angle $\\widehat{RTU}$ en degrés ?**", 135, "\nLes angles $\\widehat{RTS}$ et $\\widehat{RTU}$ forment un angle plat : $180^\\circ - 45^\\circ = 135^\\circ$."],
+["Le triangle $RST$ est rectangle et isocèle en $R$. Le triangle équilatéral $STU$ est construit à l'extérieur du triangle $RST$. **Quelle est la mesure de l'angle $\\widehat{RSU}$ en degrés ?**", 105, "\nL'angle $\\widehat{RSU}$ réunit un angle de chaque triangle : $45^\\circ + 60^\\circ = 105^\\circ$."]
+]);
 if (subType === 'triangle_any') {
 const a = this.randInt(35, 75);
 const b = this.randInt(35, 75);
@@ -3990,7 +3996,7 @@ return {
 chapterId: '5G3',
 tier: 1,
 title: "Somme des angles d'un triangle",
-statement: `Dans un triangle $ABC$, la mesure de l'angle $\\widehat{A} = ${a}^\\circ$ et celle de $\\widehat{B} = ${b}^\\circ$.\n**Quelle est la mesure de l'angle $\\widehat{C}$ en degrés ?**`,
+statement: `Dans un triangle $ABC$, $\\widehat{A} = ${a}^\\circ$ et $\\widehat{B} = ${b}^\\circ$.\n**Quelle est la mesure de l'angle $\\widehat{C}$ en degrés ?**`,
 type: "exact",
 answer: String(c),
 hint1: "La somme des trois angles dans n'importe quel triangle est toujours égale à $180^\\circ$.",
@@ -4010,34 +4016,40 @@ hint1: "Dans un triangle rectangle, les deux angles aigus sont complémentaires 
 solution: `$$\\widehat{P} = 90^\\circ - \\widehat{N} = 90^\\circ - ${a}^\\circ = ${b}^\\circ$$`
 };
 } else if (subType === 'triangle_equi') {
+const [enonce, valeur, suite] = this.randChoice([
+["Dans un triangle équilatéral $ABC$, **quelle est la mesure en degrés de chacun de ses trois angles ?**", 60, ''],
+["$ABC$ est un triangle équilatéral. La bissectrice de l'angle $\\widehat{A}$ coupe le côté $[BC]$ en $D$. **Quelle est la mesure de l'angle $\\widehat{BAD}$ en degrés ?**", 30, "\nLa bissectrice partage l'angle $\\widehat{A}$ en deux angles égaux : $60^\\circ \\div 2 = 30^\\circ$."],
+["$ABC$ est un triangle équilatéral. Le point $D$ est sur la demi-droite $[BC)$, au-delà de $C$. **Quelle est la mesure de l'angle $\\widehat{ACD}$ en degrés ?**", 120, "\nLes angles $\\widehat{ACB}$ et $\\widehat{ACD}$ forment un angle plat : $180^\\circ - 60^\\circ = 120^\\circ$."],
+["$ABC$ est un triangle équilatéral. $BCDE$ est un carré, construit à l'extérieur du triangle. **Quelle est la mesure de l'angle $\\widehat{ABE}$ en degrés ?**", 150, "\nL'angle $\\widehat{ABE}$ réunit un angle du triangle et un angle droit du carré : $60^\\circ + 90^\\circ = 150^\\circ$."]
+]);
 return {
 chapterId: '5G3',
 tier: 1,
 title: "Angles d'un triangle équilatéral",
-statement: `Dans un triangle équilatéral $ABC$, **quelle est la mesure en degrés de chacun de ses trois angles ?**`,
+statement: enonce,
 type: "exact",
-answer: "60",
-placeholder: "Ex: 60",
+answer: String(valeur),
+placeholder: "Ex: 75",
 hint1: "Un triangle équilatéral possède 3 angles égaux dont la somme vaut $180^\\circ$. Calcule $180 \\div 3$.",
-solution: `Les trois angles d'un triangle équilatéral sont égaux :\n$$\\frac{180^\\circ}{3} = 60^\\circ$$`
+solution: `Les trois angles d'un triangle équilatéral sont égaux :\n$$\\frac{180^\\circ}{3} = 60^\\circ$$${suite}`
 };
 } else {
 return {
 chapterId: '5G3',
 tier: 1,
 title: "Angles d'un triangle rectangle isocèle",
-statement: `Dans un triangle $RST$ rectangle et isocèle en $R$, **quelle est la mesure en degrés des deux angles aigus à la base ?**`,
+statement: enonceRi,
 type: "exact",
-answer: "45",
-placeholder: "Ex: 45",
+answer: String(valeurRi),
+placeholder: "Ex: 75",
 hint1: "L'angle droit mesure $90^\\circ$. Les deux autres angles sont égaux et leur somme vaut $90^\\circ$ ($90 \\div 2$).",
-solution: `$$\\frac{180^\\circ - 90^\\circ}{2} = \\frac{90^\\circ}{2} = 45^\\circ$$`
+solution: `Les deux angles aigus sont égaux et se partagent $90^\\circ$ :\n$$\\frac{180^\\circ - 90^\\circ}{2} = \\frac{90^\\circ}{2} = 45^\\circ$$${suiteRi}`
 };
 }
 } else if (t === 2) {
 const subType = this.randChoice(['sommet_donne', 'base_donnee', 'adjacent_angle']);
 if (subType === 'sommet_donne') {
-const sommet = this.randChoice([30, 40, 50, 70, 80, 100, 110]);
+const sommet = 2 * this.randInt(12, 65, [30]);
 const base = (180 - sommet) / 2;
 return {
 chapterId: '5G3',
@@ -4107,7 +4119,7 @@ delta = this.randInt(5, 20) * 5;
 angleACB = 90 - beta;
 angleDCE = 180 - angleACB - gamma;
 angleFinal = 180 - angleDCE - delta;
-} while (angleDCE < 20 || angleFinal < 15);
+} while (angleDCE < 20 || angleFinal < 15 || [beta, gamma, delta].includes(angleFinal));
 return {
 chapterId: '5G3',
 tier: 4,
@@ -4524,7 +4536,7 @@ statement: `Il est exactement ${hh}. **Quelle est la mesure, en degrés, du plus
 type: 'exact', answer: A(diff),
 hint1: 'Le cadran est partagé en 12 intervalles égaux : calcule l’angle d’un intervalle, puis repère la position de chaque aiguille à partir du 12.',
 hint2: half ? "Un tour complet mesure 360°. À la demie, la grande aiguille pointe sur le 6 et la petite aiguille est à mi-chemin entre deux nombres consécutifs." : "Un tour complet mesure 360°. À une heure « pile », la grande aiguille pointe sur le 12 et la petite exactement sur le nombre de l'heure.",
-solution: `La petite aiguille est à $${hourDeg}^\\circ$ du 12 et la grande à $${minDeg}^\\circ$. L'écart est de $${Math.abs(hourDeg - minDeg)}^\\circ$` + (Math.abs(hourDeg - minDeg) > 180 ? `, et le plus petit angle vaut $360^\\circ - ${Math.abs(hourDeg - minDeg)}^\\circ = ${diff}^\\circ$.` : `, soit $${diff}^\\circ$.`),
+solution: `La petite aiguille est à $${hourDeg}^\\circ$ du 12 et la grande à $${minDeg}^\\circ$. L'écart est de $${Math.abs(hourDeg - minDeg)}^\\circ$` + (Math.abs(hourDeg - minDeg) > 180 ? `, et le plus petit angle vaut $360^\\circ - ${Math.abs(hourDeg - minDeg)}^\\circ = ${diff}^\\circ$.` : ` : c'est le plus petit angle.`),
 skill: 'Modéliser',
 _v: { k: '6G3.horloge', h, half }
 });
@@ -4695,7 +4707,7 @@ return this._6E_q(ch, t, {
 title: 'Triangle isocèle et angle extérieur',
 statement: `Le triangle $${P}${Q}${R}$ est isocèle en $${P}$ avec $${hat(P)} = ${apex}^\\circ$. Le point $${D}$ est placé sur la demi-droite $[${Q}${R})$, au-delà de $${R}$. **Calcule la mesure de l'angle $\\widehat{${P}${R}${D}}$, en degrés.**`,
 type: 'exact', answer: A(180 - base),
-hint1: `Calcule d'abord les angles à la base : $(180^\\circ - ${apex}^\\circ) \\div 2$.`,
+hint1: 'Fais un dessin à main levée. Quels sont les deux angles égaux du triangle ? Calcule-les d\'abord.',
 hint2: `$\\widehat{${P}${R}${Q}}$ et $\\widehat{${P}${R}${D}}$ forment un angle plat.`,
 solution: `$${hat(Q)} = \\widehat{${P}${R}${Q}} = (180^\\circ - ${apex}^\\circ) \\div 2 = ${base}^\\circ$.\n$${Q}$, $${R}$, $${D}$ alignés : $\\widehat{${P}${R}${D}} = 180^\\circ - ${base}^\\circ = ${180 - base}^\\circ$.`,
 _v: { k: '6G4.ext', apex }
@@ -4709,8 +4721,8 @@ return this._6E_q(ch, t, {
 title: 'Deux triangles imbriqués',
 statement: `Dans le triangle $${P}${Q}${R}$, le point $${D}$ appartient au segment $[${Q}${R}]$. On sait que $\\widehat{${P}${Q}${R}} = ${b}^\\circ$ et $\\widehat{${Q}${P}${D}} = ${c}^\\circ$. **Calcule la mesure de l'angle $\\widehat{${P}${D}${askAdb ? Q : R}}$, en degrés.**`,
 type: 'exact', answer: A(val),
-hint1: `Dans le triangle $${P}${Q}${D}$ : $\\widehat{${P}${D}${Q}} = 180^\\circ - ${b}^\\circ - ${c}^\\circ$.`,
-hint2: `$\\widehat{${P}${D}${Q}}$ et $\\widehat{${P}${D}${R}}$ forment un angle plat.`,
+hint1: `Fais un dessin à main levée. Dans le petit triangle $${P}${Q}${D}$, quels sont les angles connus ?`,
+hint2: askAdb ? 'La somme des trois angles du petit triangle vaut $180^\\circ$.' : `Calcule d'abord $\\widehat{${P}${D}${Q}}$. Avec l'angle demandé, il forme un angle plat.`,
 solution: `Dans $${P}${Q}${D}$ : $\\widehat{${P}${D}${Q}} = 180^\\circ - ${b}^\\circ - ${c}^\\circ = ${180 - b - c}^\\circ$.` +
 (askAdb ? '' : `\nComme $${Q}$, $${D}$, $${R}$ sont alignés : $\\widehat{${P}${D}${R}} = 180^\\circ - ${180 - b - c}^\\circ = ${b + c}^\\circ$.`),
 _v: { k: '6G4.deux', b, c, adb: askAdb }
@@ -4809,7 +4821,7 @@ statement: `Voici les mesures de six angles :\n$$${list.map(x => `${x}^\\circ`).
 type: 'exact', answer: String(cnt), placeholder: 'Ex : 2',
 hint1: 'Compare chaque mesure à $90^\\circ$ (et à $180^\\circ$), une par une, en cochant celles qui conviennent.',
 hint2: 'Angle aigu : mesure strictement comprise entre $0^\\circ$ et $90^\\circ$. Angle droit : $90^\\circ$. Angle obtus : mesure strictement comprise entre $90^\\circ$ et $180^\\circ$. Angle plat : $180^\\circ$.',
-solution: `On classe chaque angle :\n${list.map(x => `• $${x}^\\circ$ : ${x < 90 ? 'aigu' : x === 90 ? 'droit' : x < 180 ? 'obtus' : 'plat'}`).join('\n')}\n**Conclusion :** il y a **${cnt}** angle${cnt > 1 ? 's' : ''} ${kind}${kind === 'obtus' ? '' : ''}.`,
+solution: `On classe chaque angle :\n${list.map(x => `• $${x}^\\circ$ : ${x < 90 ? 'aigu' : x === 90 ? 'droit' : x < 180 ? 'obtus' : 'plat'}`).join('\n')}\n**Conclusion :** il y a **${cnt}** angle${cnt > 1 ? 's' : ''} ${cnt > 1 ? kind : kind === 'aigus' ? 'aigu' : 'obtus'}.`,
 skill: 'Chercher',
 _v: { k: '6G3.compte', list, kind }
 });
@@ -5033,7 +5045,7 @@ title: 'Inégalité triangulaire : longueur possible',
 statement: `On veut construire un triangle $${P}${Q}${R}$ (non aplati) avec $${P}${Q} = ${a}$ cm et $${Q}${R} = ${b}$ cm. **Parmi ces longueurs, laquelle peut être celle de $[${P}${R}]$ ?**`,
 hint1: 'Pour chaque proposition, compare la plus grande des trois longueurs à la somme des deux autres.',
 hint2: 'Un triangle (non aplati) est constructible lorsque la plus grande longueur est strictement inférieure à la somme des deux autres.',
-solution: `On teste chaque proposition :\n${[good].concat(bads.slice(0, 3)).sort((u, v) => u - v).map(v => { const m = Math.max(a, b, v), r = a + b + v - m; return `• $${v}$ cm : plus grande longueur $${m}$, somme des deux autres $${r}$ : ${m < r ? `$${m} < ${r}$, **constructible**` : `$${m} \\geq ${r}$, impossible`}.`; }).join('\n')}\n**Conclusion :** $${P}${R}$ peut mesurer $${good}$ cm.`,
+solution: `On teste chaque proposition :\n${[good].concat(bads.slice(0, 3)).sort((u, v) => u - v).map(v => { const m = Math.max(a, b, v), r = a + b + v - m; return `• $${v}$ cm : plus grande longueur $${m}$, somme des deux autres $${r}$ : ${m < r ? `$${m} < ${r}$, **constructible**` : m === r ? `$${m} = ${r}$, triangle aplati` : `$${m} > ${r}$, impossible`}.`; }).join('\n')}\n**Conclusion :** $${P}${R}$ peut mesurer $${good}$ cm.`,
 skill: 'Raisonner',
 _v: { k: '6G4.ineg', a, b, good }
 }, f(good), bads.map(f));
@@ -5089,9 +5101,9 @@ return this._6E_q('6G4', 4, {
 title: 'Triangle isocèle : angle au sommet et angles à la base',
 statement: `Le triangle $${P}${Q}${R}$ est isocèle en $${P}$. L'angle au sommet principal $\\widehat{${P}}$ mesure ${k === 1 ? "autant qu'un" : `$${k}$ fois un`} angle à la base. **Calcule la mesure de l'angle $\\widehat{${Q}}$, en degrés.**`,
 type: 'exact', answer: String(base), placeholder: 'Ex : 36',
-hint1: `Appelle $x$ la mesure d'un angle à la base et exprime les trois angles du triangle à l'aide de $x$.`,
+hint1: 'Dis-toi qu\'un angle à la base est une « part ». Combien de parts font les trois angles réunis ?',
 hint2: 'Dans un triangle isocèle, les deux angles à la base ont la même mesure ; la somme des trois angles d’un triangle vaut $180^\\circ$.',
-solution: `**Étape 1 :** isocèle en $${P}$ : $\\widehat{${Q}} = \\widehat{${R}} = x$ et $\\widehat{${P}} = ${k === 1 ? 'x' : `${k}x`}$.\n**Étape 2 :** somme des angles : $x + x + ${k === 1 ? 'x' : `${k}x`} = 180^\\circ$, soit $${k + 2}x = 180^\\circ$.\n**Étape 3 :** $x = 180^\\circ \\div ${k + 2} = ${base}^\\circ$.\n**Conclusion :** $\\widehat{${Q}} = ${base}^\\circ$ (et $\\widehat{${P}} = ${k * base}^\\circ$ ; vérification : $${base} + ${base} + ${k * base} = 180$).`,
+solution: `**Étape 1 :** isocèle en $${P}$ : $\\widehat{${Q}}$ et $\\widehat{${R}}$ ont la même mesure, une part chacun. $\\widehat{${P}}$ vaut $${k}$ ${k === 1 ? 'part' : 'parts'}.\n**Étape 2 :** en tout, il y a $1 + 1 + ${k} = ${k + 2}$ parts, et la somme des angles vaut $180^\\circ$.\n**Étape 3 :** une part vaut $180^\\circ \\div ${k + 2} = ${base}^\\circ$.\n**Conclusion :** $\\widehat{${Q}} = ${base}^\\circ$ (et $\\widehat{${P}} = ${k * base}^\\circ$ ; vérification : $${base} + ${base} + ${k * base} = 180$).`,
 skill: 'Chercher',
 _v: { k: '6G4.isorel', m: k }
 });
@@ -5109,7 +5121,7 @@ statement: `On veut construire un triangle $${P}${Q}${R}$ non aplati tel que $${
 type: 'exact', answer: String(ans), placeholder: 'Ex : 9',
 hint1: `Teste des valeurs de $${P}${R}$ : il faut qu'aucune longueur ne soit trop grande par rapport aux deux autres.`,
 hint2: 'Un triangle non aplati existe lorsque chaque longueur est strictement inférieure à la somme des deux autres.',
-solution: `**Étape 1 :** $${P}${R} < ${a} + ${b} = ${a + b}$, donc $${P}${R} \\leq ${hi}$ (entier).\n**Étape 2 :** la plus grande des deux longueurs connues doit aussi être inférieure à la somme des deux autres : $${Math.max(a, b)} < ${Math.min(a, b)} + ${P}${R}$, donc $${P}${R} > ${Math.abs(a - b)}$, soit $${P}${R} \\geq ${lo}$.\n**Étape 3 :** les valeurs possibles vont de $${lo}$ à $${hi}$${ask === 'count' ? ` : il y en a $${hi} - ${lo} + 1 = ${hi - lo + 1}$` : ''}.\n**Conclusion :** ${ask === 'max' ? `la plus grande valeur est **${hi}** cm` : ask === 'min' ? `la plus petite valeur est **${lo}** cm` : `il y a **${hi - lo + 1}** valeurs possibles`}.`,
+solution: `**Étape 1 :** $${P}${R}$ doit être plus petit que $${a} + ${b} = ${a + b}$. Au plus : $${hi}$ cm.\n**Étape 2 :** le plus grand des deux côtés connus doit être plus petit que la somme des deux autres : $${Math.max(a, b)} < ${Math.min(a, b)} + ${P}${R}$. $${P}${R}$ est donc plus grand que $${Math.abs(a - b)}$. Au moins : $${lo}$ cm.\n**Étape 3 :** les valeurs possibles vont de $${lo}$ à $${hi}$${ask === 'count' ? ` : il y en a $${hi} - ${lo} + 1 = ${hi - lo + 1}$` : ''}.\n**Conclusion :** ${ask === 'max' ? `la plus grande valeur est **${hi}** cm` : ask === 'min' ? `la plus petite valeur est **${lo}** cm` : `il y a **${hi - lo + 1}** valeurs possibles`}.`,
 skill: 'Raisonner',
 _v: { k: '6G4.entiers', a, b, ask }
 });
@@ -5488,4 +5500,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-09"] = "16fc4d";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-09"] = "bd2428";

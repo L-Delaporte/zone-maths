@@ -59,7 +59,7 @@ case 'developpement': {
 const v = window.MathsAdaptiveEngine.exprLetter(answer) || (/n/.test(answer) ? 'n' : /X/.test(answer) ? 'X' : 'x');
 const ex = fixed({ n: '3n^2-2n+5', X: 'X^2-3X+2' }[v] || `6${v}^2+11${v}-4`, `2${v}^2-5${v}+3`);
 const withFrac = answer.includes('/') || !['6eme', '5eme', '4eme', '3eme'].includes(level);
-return help(`Ex. : ${ex}`, `${write} l'expression sans parenthèses : <code>${ex}</code> ; un carré s'écrit <code>${v}^2</code>.`
+return help(`Ex. : ${ex}`, `${write} l'expression sans parenthèses : <code>${ex}</code> ; ${right(`${v}^2`) ? `un cube s'écrit <code>${v}^3</code>` : `un carré s'écrit <code>${v}^2</code>`}.`
 + (withFrac ? ` Coefficient fractionnaire : <code>2/3${v}</code> ou <code>(2/3)${v}</code>.` : ''));
 }
 case 'equationDroite': {

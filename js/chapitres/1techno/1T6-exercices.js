@@ -562,4 +562,4 @@ return tire(tier, { 1: [ecart], 2: [mayerPoints, sommeCarres], 3: [mayerEquation
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1T6"] = "dd48ce";
+(window.MathsChapitres = window.MathsChapitres || {})["1T6"] = "3c35be";

@@ -2368,7 +2368,7 @@ s += `<rect x="${x}" y="${Y(vals[i]).toFixed(1)}" width="${bw}" height="${(top +
 s += this._h5_tx(x + bw / 2, top + H + 16, c, { size: 10, weight: 500 });
 });
 s += this._h5_tx(6, 12, yLabel, { anchor: 'start', size: 10 });
-return this._h5_svg(W, top + H + 26, s, Math.min(360, W * 1.4));
+return this._h5_svg(W, top + H + 26, s, Math.min(360, W * 1.4)).replace('<svg ', `<svg role="img" aria-label="Diagramme en barres, ${yLabel}. Axe vertical gradué de ${g} en ${g} à partir de ${y0}. ${cats.map((c, i) => `${c} : ${vals[i]}`).join(' ; ')}." `);
 },
 _h5_serie(xs, ys, g, y0, yMax, xLab, yLab) {
 const L = 46, T = 22, Wp = 276, Hp = 160, X = i => L + (i + 0.5) * Wp / xs.length, Y = y => T + Hp - ((y - y0) / (yMax - y0)) * Hp;
@@ -2380,7 +2380,7 @@ s += this._h5_ln(L, T + Hp, L + Wp + 8, T + Hp, { w: 1.6 }) + this._h5_ln(L, T +
 s += `<polyline points="${ys.map((y, i) => `${X(i).toFixed(1)},${Y(y).toFixed(1)}`).join(' ')}" fill="none" stroke="#2563eb" stroke-width="2"/>`;
 ys.forEach((y, i) => { s += `<circle cx="${X(i).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="3.5" fill="#2563eb"/>`; });
 s += this._h5_tx(L + Wp + 8, T + Hp + 28, xLab, { anchor: 'end', size: 10 }) + this._h5_tx(4, 12, yLab, { anchor: 'start', size: 10 });
-return this._h5_svg(L + Wp + 14, T + Hp + 34, s, 360);
+return this._h5_svg(L + Wp + 14, T + Hp + 34, s, 360).replace('<svg ', `<svg role="img" aria-label="Graphique cartésien, ${yLab}. Axe vertical gradué de ${this._h5_a(g)} en ${this._h5_a(g)}. ${xs.map((c, i) => `${c} : ${this._h5_a(ys[i])}`).join(' ; ')}." `);
 },
 _h5_old5D1(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
@@ -2413,12 +2413,12 @@ title: "Retrouver un effectif manquant",
 statement: `Dans une classe de $${total}$ élèves, $${e1}$ étudient l'espagnol, $${e2}$ étudient l'allemand et le reste étudie l'italien.\n**Combien d'élèves étudient l'italien ?**`,
 type: "exact",
 answer: String(e3),
-hint1: `Soustrais les effectifs connus à l'effectif total : $${total} - ${e1} - ${e2}$.`,
+hint1: "L'effectif total réunit les trois groupes. Lesquels connais-tu déjà ?",
 solution: `$$N_{\\text{italien}} = ${total} - (${e1} + ${e2}) = ${total} - ${e1 + e2} = ${e3}$$`
 };
 } else {
 const sports = ["Football", "Basketball", "Natation", "Tennis"];
-const counts = [this.randInt(6, 9), this.randInt(10, 14), this.randInt(4, 7), this.randInt(2, 5)];
+const counts = this.shuffle([this.randInt(6, 9), this.randInt(10, 14), this.randInt(4, 7), this.randInt(2, 5)]);
 const maxIdx = counts.indexOf(Math.max(...counts));
 const maxSport = sports[maxIdx];
 return {
@@ -2428,8 +2428,8 @@ title: "Lecture d'un effectif maximal",
 statement: `Voici la répartition des élèves selon leur sport favori :\n- Football : $${counts[0]}$\n- Basketball : $${counts[1]}$\n- Natation : $${counts[2]}$\n- Tennis : $${counts[3]}$\n\n**Quel est l'effectif du sport le plus pratiqué ?**`,
 type: "exact",
 answer: String(counts[maxIdx]),
-hint1: `Repère le plus grand nombre dans la liste (c'est le sport « ${maxSport} »).`,
-solution: `Le sport le plus pratiqué est le ${maxSport} avec un effectif maximal de **${counts[maxIdx]}** élèves.`
+hint1: "L'effectif d'un sport est le nombre d'élèves qui l'ont choisi. Quel sport a été choisi le plus souvent ?",
+solution: `Le plus grand effectif de la liste est $${counts[maxIdx]}$ : c'est celui du sport « ${maxSport} ».`
 };
 }
 } else if (t === 2) {
@@ -2450,15 +2450,8 @@ hint1: "Formule : $\\text{Fréquence} = \\frac{\\text{effectif}}{\\text{effectif
 solution: `$$\\text{Fréquence} = \\frac{${eff}}{${total}} = ${this.formatFraction(eff, total)}$$`
 };
 } else if (subType === 'freq_decimal') {
-const cases = [
-{ eff: 5, total: 10, dec: "0,5" },
-{ eff: 3, total: 10, dec: "0,3" },
-{ eff: 7, total: 10, dec: "0,7" },
-{ eff: 5, total: 20, dec: "0,25" },
-{ eff: 4, total: 20, dec: "0,2" },
-{ eff: 8, total: 20, dec: "0,4" }
-];
-const item = this.randChoice(cases);
+const total = this.randChoice([10, 20, 25, 40, 50]), eff = total / 5 * this.randInt(1, 2) + this.randChoice([0, total / 10 === Math.floor(total / 10) ? total / 10 : 1]);
+const item = { eff, total, dec: this._h5_a(eff / total) };
 return {
 chapterId: '5D1',
 tier: 2,
@@ -2497,13 +2490,12 @@ title: "Fréquence exprimée en pourcentage",
 statement: `Dans une classe de $${total}$ élèves, $${eff}$ portent des lunettes.\n**Quel est le pourcentage d'élèves portant des lunettes ?** (Saisir uniquement le nombre, par exemple 25)`,
 type: "exact",
 answer: String(pct),
-hint1: `Calcule $\\frac{${eff}}{${total}} \\times 100$.`,
+hint1: 'Quelle fraction de la classe porte des lunettes ? Écris-la, puis transforme-la en pourcentage.',
 solution: `$$\\frac{${eff}}{${total}} \\times 100 = ${pct}$$\n$${pct}\\,\\%$ des élèves portent des lunettes.`
 };
 } else {
-const p1 = this.randChoice([25, 30, 40]);
-const p2 = this.randChoice([20, 30, 35]);
-const p3 = 100 - p1 - p2;
+let p1, p2, p3;
+do { p1 = 5 * this.randInt(2, 9); p2 = 5 * this.randInt(2, 9); p3 = 100 - p1 - p2; } while (p1 === p2 || p1 === p3 || p2 === p3);
 return {
 chapterId: '5D1',
 tier: 3,
@@ -2534,7 +2526,7 @@ title: "Défi : Effectif à partir d'un angle de diagramme circulaire",
 statement: `Un diagramme circulaire représente la répartition de $${tot}$ ${pop}. Le secteur correspondant au groupe de ceux ${groupe} a un angle de $${deg}^\\circ$.\n\n**Combien ${/^[aeiouéè]/i.test(pop) ? "d'" : 'de '}${pop} compte ce groupe ?**`,
 type: "exact",
 answer: String(eff),
-hint1: `Le disque complet ($360^\\circ$) représente les $${tot}$ ${pop}. Utilise la proportionnalité : $\\text{Effectif} = \\frac{${deg}}{360} \\times ${tot}$.`,
+hint1: `Le disque complet ($360^\\circ$) représente les $${tot}$ ${pop}. Quelle fraction du disque ce secteur occupe-t-il ?`,
 solution: `Par proportionnalité avec les $360^\\circ$ du disque complet :\n$$\\text{Effectif} = \\frac{${deg}}{360} \\times ${tot} = ${eff}$$`
 };
 }
@@ -2545,7 +2537,7 @@ title: "Défi : Angle dans un diagramme circulaire (Proportionnalité à 360°)"
 statement: `Pour représenter la répartition de $${tot}$ ${pop} dans un diagramme circulaire, on s'intéresse au groupe des $${eff}$ ${pop} ${groupe}.\n\n**Quelle doit être la mesure en degrés de l'angle du secteur circulaire représentant ce groupe ?**`,
 type: "exact",
 answer: String(deg),
-hint1: `Le disque complet représente $360^\\circ$ pour les $${tot}$ ${pop}. Utilise la proportionnalité : $\\text{Angle} = \\frac{${eff}}{${tot}} \\times 360^\\circ$.`,
+hint1: `Le disque complet représente $360^\\circ$ pour les $${tot}$ ${pop}. Quelle fraction de ces ${pop} ce groupe représente-t-il ?`,
 solution: `Par proportionnalité avec les $360^\\circ$ du cercle complet :\n$$\\text{Angle} = \\frac{${eff}}{${tot}} \\times 360^\\circ = ${deg}^\\circ$$`
 };
 }
@@ -2630,18 +2622,18 @@ solution: `Il y a 16 cartes rouges sur un total de 32 cartes :\n$$P = \\frac{16}
 } else if (t === 2) {
 const vtype = this.randChoice(['pct_urn_10', 'pct_urn_20', 'fraction_spinner', 'tokens_primes']);
 if (vtype === 'pct_urn_10') {
-const r = this.randInt(2, 8);
-const v = 10 - r;
-const pct = r * 10;
+const n = this.randChoice([10, 25, 50]), r = n === 10 ? this.randInt(2, 8) : this.randInt(3, n - 3);
+const v = n - r;
+const pct = r * 100 / n;
 return {
 chapterId: '5D2',
 tier: 2,
 title: "Probabilité en pourcentage dans une urne (5ème)",
-statement: `Une boîte contient $${r}$ boules rouges et $${v}$ boules vertes (soit 10 boules au total).\n**Quelle est la probabilité en pourcentage de tirer une boule rouge ?** *(Indiquer uniquement le nombre)*`,
+statement: `Une boîte contient $${r}$ boules rouges et $${v}$ boules vertes (soit $${n}$ boules au total).\n**Quelle est la probabilité en pourcentage de tirer une boule rouge ?** *(Indiquer uniquement le nombre)*`,
 type: "exact",
 answer: String(pct),
-hint1: `Fraction : $\\frac{${r}}{10}$. Multiplie par 10 pour l'écrire sur 100.`,
-solution: `$$P(\\text{Rouge}) = \\frac{${r}}{10} = \\frac{${pct}}{100} = ${pct}\\%$$`
+hint1: `Quelle fraction des boules est rouge ? Il y a $${n}$ boules en tout.`,
+solution: `On multiplie le numérateur et le dénominateur par $${100 / n}$ :\n$$P(\\text{rouge}) = \\frac{${r}}{${n}} = \\frac{${pct}}{100} = ${pct}\\,\\%$$`
 };
 } else if (vtype === 'pct_urn_20') {
 const b = this.randInt(3, 15);
@@ -2654,36 +2646,40 @@ title: "Probabilité en pourcentage sur 20 boules (5ème)",
 statement: `Un sac contient $${b}$ jetons bleus et $${j}$ jetons jaunes (soit $20$ jetons au total).\n**Quelle est la probabilité en pourcentage de tirer un jeton bleu ?** *(Indiquer uniquement le nombre)*`,
 type: "exact",
 answer: String(pct),
-hint1: `Fraction : $\\frac{${b}}{20}$. Pour passer sur 100, multiplie le numérateur et le dénominateur par 5.`,
+hint1: "Quelle fraction des jetons est bleue ? Compte d'abord tous les jetons.",
 solution: `$$P(\\text{Bleu}) = \\frac{${b}}{20} = \\frac{${b} \\times 5}{100} = \\frac{${pct}}{100} = ${pct}\\%$$`
 };
 } else if (vtype === 'fraction_spinner') {
 const totalSect = 8;
-const win = this.randChoice([2, 4, 6]);
+const win = this.randInt(1, 7);
 const [sN, sD] = this.simplifyFraction(win, totalSect);
 const ans = sD === 1 ? String(sN) : `${sN}/${sD}`;
 return {
 chapterId: '5D2',
 tier: 2,
 title: "Roue de loterie à 8 secteurs (5ème)",
-statement: `Une roue de loterie est partagée en $8$ secteurs identiques, dont $${win}$ secteurs gagnants.\n**Quelle est la probabilité de tomber sur un secteur gagnant ?**\n*(Donner le résultat sous forme d'une fraction)*`,
+statement: `Une roue de loterie est partagée en $8$ secteurs identiques, dont $${win}$ ${win > 1 ? 'secteurs gagnants' : 'secteur gagnant'}.\n**Quelle est la probabilité de tomber sur un secteur gagnant ?**\n*(Donner le résultat sous forme d'une fraction)*`,
 type: "exact",
 answer: ans,
 hint1: "Compte les secteurs favorables et le nombre total de secteurs : la probabilité est le quotient des deux.",
-solution: `$$P = \\frac{${win}}{8} = ${ans}$$`
+solution: `Les $8$ secteurs sont identiques, et $${win}$ ${win > 1 ? 'sont gagnants' : 'est gagnant'} :\n$$P = \\frac{${win}}{8}${sD !== 8 ? ` = \\frac{${sN}}{${sD}}` : ''}$$`
 };
 } else {
-const primes = [2, 3, 5];
+const P5 = [2, 3, 5];
+const [ev, oui] = this.randChoice([["un nombre premier", x => P5.includes(x)], ["un nombre qui n'est pas premier", x => !P5.includes(x)], ["un nombre premier impair", x => x === 3 || x === 5]]);
+const bis = this.randChoice(ev === "un nombre premier" ? [0, 0, 1, 2, 3, 4, 5] : [0, 2, 3, 4, 5]), jetons = [1, 2, 3, 4, 5].concat(bis || []);
+const favorables = jetons.filter(oui).sort((x, y) => x - y), nbF = favorables.length, [sN, sD] = this.simplifyFraction(nbF, jetons.length);
 return {
 chapterId: '5D2',
 tier: 2,
 title: "Tirage d'un nombre premier de 1 à 5 (5ème)",
-statement: `Une urne contient 5 jetons numérotés de 1 à 5.\n**Quelle est la probabilité de tirer un jeton portant un nombre premier ?**\n*(Donner une fraction)*`,
+statement: `Une urne contient 5 jetons numérotés de 1 à 5.${bis ? ` On y ajoute un second jeton numéro $${bis}$.` : ''} On tire un jeton au hasard.\n**Quelle est la probabilité de tirer un jeton portant ${ev} ?**\n*(Donner une fraction)*\n\n*Rappel : un nombre premier a exactement deux diviseurs, 1 et lui-même.*`,
 type: "exact",
-answer: "3/5",
-placeholder: "Ex: 3/5",
-hint1: "Parmi 1, 2, 3, 4, 5, les nombres premiers sont 2, 3 et 5 (1 n'est pas premier).",
-solution: `Les nombres premiers sont 2, 3 et 5 (3 jetons sur 5) :\n$$P = \\frac{3}{5}$$`
+answer: `${sN}/${sD}`,
+placeholder: "Ex: 4/7",
+hint1: "Pour chaque numéro de 1 à 5, cherche tous ses diviseurs. Lesquels en ont exactement deux ?",
+hint2: `Le nombre 1 n'a qu'un seul diviseur : il n'est pas premier. Compte les jetons qui conviennent${bis ? ', sans oublier le jeton ajouté' : ''}, puis divise par le nombre total de jetons.`,
+solution: `Parmi les numéros de 1 à 5, les nombres premiers sont 2, 3 et 5 (1 n'a qu'un seul diviseur).\nLes jetons qui conviennent sont : ${favorables.join(', ')}, soit $${nbF}$ ${nbF > 1 ? 'jetons' : 'jeton'} sur $${jetons.length}$.\n$$P = \\frac{${nbF}}{${jetons.length}}${sD !== jetons.length ? ` = \\frac{${sN}}{${sD}}` : ''}$$`
 };
 }
 } else {
@@ -2691,36 +2687,37 @@ const vtype = this.randChoice(['faces_gt', 'faces_div']);
 if (vtype === 'faces_gt') {
 const facesCount = this.randChoice([8, 10, 12]);
 const seuil = this.randInt(2, facesCount - 3);
-const nbIssues = facesCount - seuil;
+const avecOu = Math.random() < 0.5, imp = (seuil % 2 === 1) !== avecOu, par = imp ? 'impair' : 'pair', lien = avecOu ? 'ou' : 'et';
+const oui = Array.from({ length: facesCount }, (_, i) => i + 1).filter(x => { const a = x % 2 === (imp ? 1 : 0), b = x > seuil; return avecOu ? a || b : a && b; }), nbIssues = oui.length;
 const [sN, sD] = this.simplifyFraction(nbIssues, facesCount);
 const ansStr = sD === 1 ? `${sN}` : `${sN}/${sD}`;
 return {
 chapterId: '5D2',
 tier: 4,
 title: `Défi : Dé à ${facesCount} faces (5ème)`,
-statement: `On lance un dé équilibré à $${facesCount}$ faces numérotées de $1$ à $${facesCount}$.\n**Quelle est la probabilité d'obtenir un nombre strictement supérieur à $${seuil}$ ?**\n*(Donner le résultat sous forme d'une fraction)*`,
+statement: `On lance un dé équilibré à $${facesCount}$ faces numérotées de $1$ à $${facesCount}$.\n**Quelle est la probabilité d'obtenir un nombre ${par} ${lien} strictement supérieur à $${seuil}$ ?**\n*(Donner le résultat sous forme d'une fraction)*`,
 type: "exact",
 answer: ansStr,
-hint1: `Le dé est équilibré : $P = \\dfrac{\\text{nombre d'issues favorables}}{\\text{nombre d'issues possibles}}$. Compte les faces qui conviennent.`,
-hint2: `Les issues favorables sont les nombres de $${seuil + 1}$ à $${facesCount}$ ($${seuil}$ ne convient pas : « strictement supérieur »).`,
-solution: `Les issues favorables vont de $${seuil + 1}$ à $${facesCount}$ : il y en a $${facesCount} - ${seuil} = ${nbIssues}$ sur $${facesCount}$ issues possibles.\n$$P = \\frac{${nbIssues}}{${facesCount}}${sN !== nbIssues ? ` = \\frac{${sN}}{${sD}}` : ''}$$`
+hint1: avecOu ? "« Ou » : une seule des deux conditions suffit. Un nombre qui vérifie les deux compte aussi, une seule fois." : "« Et » : il faut les deux conditions à la fois.",
+hint2: `Écris d'abord tous les nombres ${par}s de $1$ à $${facesCount}$. ${avecOu ? `Ajoute les nombres strictement supérieurs à $${seuil}$ qui ne sont pas déjà dans ta liste` : `Garde seulement ceux qui sont strictement supérieurs à $${seuil}$`}.`,
+solution: `Le dé est équilibré : on suppose que les $${facesCount}$ faces ont la même chance.\n${nbIssues > 1 ? 'Les issues favorables sont' : "L'issue favorable est"} ${oui.map(x => `$${x}$`).join(', ')} : il y en a $${nbIssues}$ sur $${facesCount}$.\n$$P = \\frac{${nbIssues}}{${facesCount}}${sN !== nbIssues ? ` = \\frac{${sN}}{${sD}}` : ''}$$`
 };
 } else {
 const facesCount = 12;
-const div = this.randChoice([3, 4]);
-const count = facesCount / div;
+const div = this.randInt(3, 5);
+const pas = Math.random() < 0.5, oui = Array.from({ length: facesCount }, (_, i) => i + 1).filter(x => (x % div === 0) !== pas), count = oui.length;
 const [sN, sD] = this.simplifyFraction(count, facesCount);
 const ansStr = `${sN}/${sD}`;
 return {
 chapterId: '5D2',
 tier: 4,
 title: `Défi : Multiple sur un dodécaèdre (5ème)`,
-statement: `On lance un dé équilibré à $12$ faces numérotées de $1$ à $12$.\n**Quelle est la probabilité d'obtenir un multiple de $${div}$ ?**\n*(Donner le résultat sous forme d'une fraction)*`,
+statement: `On lance un dé équilibré à $12$ faces numérotées de $1$ à $12$.\n**Quelle est la probabilité d'obtenir ${pas ? "un nombre qui n'est pas un multiple" : 'un multiple'} de $${div}$ ?**\n*(Donner le résultat sous forme d'une fraction)*`,
 type: "exact",
 answer: ansStr,
 hint1: `Le dé est équilibré : $P = \\dfrac{\\text{nombre d'issues favorables}}{\\text{nombre d'issues possibles}}$. Liste les multiples de $${div}$ inférieurs ou égaux à $12$.`,
-hint2: `Les premiers multiples de $${div}$ sont $${div}$, $${2 * div}$, … ; continue jusqu'à $12$ puis compte-les.`,
-solution: `Les multiples de $${div}$ entre $1$ et $12$ sont : ${Array.from({length: count}, (_, i) => (i+1)*div).join(', ')} ($${count}$ issues sur $12$).\n$$P = \\frac{${count}}{12} = \\frac{${sN}}{${sD}}$$`
+hint2: `Écris les multiples de $${div}$ : commence à $${div}$, ajoute $${div}$ à chaque fois, sans dépasser $12$. Compte ensuite ${pas ? 'les autres faces' : 'ces faces'}.`,
+solution: `Les faces qui conviennent sont ${oui.map(x => `$${x}$`).join(', ')} : il y en a $${count}$ sur $12$.\n$$P = \\frac{${count}}{12} = \\frac{${sN}}{${sD}}$$`
 };
 }
 }
@@ -2853,7 +2850,12 @@ q: a => `Combien d'habitants le village comptait-il ${a} ?`, qm: "En quelle ann�
 const n = c.xs.length, g = c.g;
 let ys;
 do {
-if (c.mono) { ys = [R(1, 3) * g]; for (let i = 1; i < n; i++) ys.push(ys[i - 1] + R(0, 3) * g); } else ys = c.xs.map(() => R(c.lo, c.hi) * g);
+if (c.mono) { ys = [R(1, 3) * g]; for (let i = 1; i < n; i++) ys.push(ys[i - 1] + R(0, 3) * g); } else {
+const jour = c.xs === HE, k = R(2, 4), e = c.xs === AN ? 2 : 3;
+ys = [jour ? R(c.lo, 7) : R(c.lo, c.hi)];
+while (ys.length < n) ys.push(Math.min(c.hi, Math.max(c.lo, ys[ys.length - 1] + (jour ? (ys.length <= k ? R(0, 3) : -R(0, 3)) : R(-e, e)))));
+ys = ys.map((y) => y * g);
+}
 } while (ys.filter(y => y === Math.max(...ys)).length !== 1 || ys.slice(1).every((y, i) => y <= ys[i]));
 const yMax = Math.max(...ys), rises = ys.slice(1).map((y, i) => y - ys[i]), best = Math.max(...rises);
 const fig = this._h5_serie(c.xs, ys, g, 0, Math.ceil(yMax / g) * g, c.xl, c.yl);
@@ -2974,7 +2976,7 @@ const c = this.randChoice([
 { t: 'les points marqués par une équipe à chaque match', a: 'Match', l: 'Points', cats: ['M1', 'M2', 'M3', 'M4', 'M5'], lo: 10, hi: 60 },
 { t: 'la distance parcourue à vélo chaque semaine, en km', a: 'Semaine', l: 'Distance', cats: ['S1', 'S2', 'S3', 'S4', 'S5'], lo: 12, hi: 45 }
 ]);
-const m = this.randChoice(c.fq ? ['somme', 'moyenne', 'freq'] : ['somme', 'moyenne']);
+const m = this.randChoice(c.a === 'Fruit' ? ['somme', 'freq'] : c.fq ? ['somme', 'moyenne', 'freq'] : ['somme', 'moyenne']);
 const n = (fam === 'tableur_valeur' && m !== 'somme') ? (c.cats.length >= 5 ? R(4, 5) : 4) : R(3, c.cats.length);
 const col = i => String.fromCharCode(66 + i), T = col(n), r2 = `${col(0)}2:${col(n - 1)}2`, j = R(0, n - 1), cj = col(j);
 const cats = c.cats.slice(0, n);
@@ -3259,7 +3261,7 @@ const ev = neg ? `ne pas obtenir ${ev0}` : `obtenir ${ev0}`, fav = neg ? n - fav
 const dist = [FR(fav, n - fav), FR(1, n), FR(fav0, n), FR(fav, 32 + 52 - n), FR(1, 4), FR(1, 2), FR(1, 13)].filter(d => d !== good && this._h5_pval(d) < 1);
 return this._h5_mcq({
 title: `Tirage d'une carte dans un jeu de ${n} cartes`,
-statement: `On tire une carte au hasard dans un jeu de $${n}$ cartes bien mélangé (quatre couleurs : cœur et carreau sont rouges, pique et trèfle sont noirs).\n**Quelle est la probabilité ${neg ? 'de ' : 'd\''}${ev} ?**`,
+statement: `On tire une carte au hasard dans un jeu de $${n}$ cartes bien mélangé. Il y a quatre couleurs : cœur et carreau (rouges), pique et trèfle (noirs). Dans chaque couleur, on trouve ${n === 32 ? 'le 7, le 8, le 9, le 10' : 'les cartes de 2 à 10'}, le valet, la dame, le roi et l'as.\n**Quelle est la probabilité ${neg ? 'de ' : 'd\''}${ev} ?**`,
 hint1: neg ? `Compte d'abord les cartes qui correspondent à « ${ev0} » : celles qui conviennent sont toutes les autres.` : 'Compte les cartes qui conviennent dans le jeu, puis divise par le nombre total de cartes.',
 hint2: EQ,
 solution: `**Étape 1** : le jeu est bien mélangé : on suppose que les $${n}$ cartes ont la même chance d'être tirées.\n**Étape 2** : pour « ${ev0} », ${why}${neg ? ` ; les cartes qui conviennent sont les autres : $${n} - ${fav0} = ${fav}$` : ''}.\n**Étape 3** : $P = ${F(fav, n)}${this.gcd(fav, n) > 1 ? ` = ${F(...this.simplifyFraction(fav, n))}` : ''}$.`,
@@ -3267,7 +3269,7 @@ _v: { k: '5D2.carte', n, ev }
 }, good, dist);
 }
 if (fam === 'nb_issues') {
-const v = R(0, 2), n = R(4, 20), w = 'MATHEMATIQUES|CHOCOLAT|BIBLIOTHEQUE|ORDINATEUR'.split('|')[R(0, 3)];
+const v = R(0, 2), n = v ? R(4, 20) : this.randChoice([4, 6, 8, 10, 12, 20]), w = 'MATHEMATIQUES|CHOCOLAT|BIBLIOTHEQUE|ORDINATEUR'.split('|')[R(0, 3)];
 const C = [[`On lance un dé équilibré à $${n}$ faces numérotées de 1 à $${n}$.`, n, `les entiers de 1 à $${n}$`], [`Une roue est partagée en $${n}$ secteurs identiques numérotés.`, n, `les $${n}$ secteurs`], [`On tire au hasard une lettre parmi les lettres (avec répétitions) du mot **${w}**, écrites chacune sur un carton.`, w.length, `les $${w.length}$ cartons`]][v];
 return this._h5_q({
 title: 'Compter les issues d\'une expérience',
@@ -3283,7 +3285,7 @@ if (fam === 'urne_simple' || fam === 'urne_couleurs') {
 const r = R(1, 9), b = R(1, 9), v = R(1, 9), tot = r + b + v, not = fam === 'urne_couleurs';
 return this._h5_q({
 title: not ? 'Urne : probabilité de « ne pas obtenir »' : 'Probabilité dans une urne',
-statement: `Un sac contient $${r}$ boule${r > 1 ? 's' : ''} rouge${r > 1 ? 's' : ''}, $${b}$ boule${b > 1 ? 's' : ''} bleue${b > 1 ? 's' : ''} et $${v}$ boule${v > 1 ? 's' : ''} verte${v > 1 ? 's' : ''}, indiscernables au toucher. On tire une boule au hasard.\n**Quelle est la probabilité d'obtenir ${not ? '**une boule qui n\'est pas rouge**' : 'une boule bleue'} ?** (fraction, sous la forme $a/b$)`,
+statement: `Un sac contient $${r}$ boule${r > 1 ? 's' : ''} rouge${r > 1 ? 's' : ''}, $${b}$ boule${b > 1 ? 's' : ''} bleue${b > 1 ? 's' : ''} et $${v}$ boule${v > 1 ? 's' : ''} verte${v > 1 ? 's' : ''}, indiscernables au toucher. On tire une boule au hasard.\n**Quelle est la probabilité d'obtenir ${not ? 'une boule qui n\'est pas rouge' : 'une boule bleue'} ?** (fraction, sous la forme $a/b$)`,
 answer: this.fracAnswer(not ? b + v : b, tot),
 hint1: not ? 'Compte toutes les boules qui ne sont pas rouges, puis le nombre total de boules.' : 'Compte les boules bleues (issues favorables) et le nombre total de boules (issues possibles).',
 hint2: EQ,
@@ -3292,7 +3294,7 @@ _v: { k: '5D2.urne', r, b, v, not }
 });
 }
 if (fam === 'mot_lettres') {
-const w = this.randChoice(['MATHEMATIQUES', 'PROBABILITE', 'COLLEGE', 'GEOMETRIE', 'FRACTION', 'TRIANGLE', 'PARALLELE']);
+const w = this.randChoice(['MATHEMATIQUES', 'PROBABILITE', 'COLLEGE', 'GEOMETRIE', 'FRACTION', 'TRIANGLE', 'PARALLELE', 'CROCODILE', 'PARAPLUIE', 'AQUARIUM', 'ORDINATEUR', 'RECTANGLE', 'TROTTINETTE', 'BIBLIOTHEQUE', 'DINOSAURE', 'EQUATION', 'PAPILLON', 'GUITARE']);
 const voy = [...w].filter(c => 'AEIOUY'.includes(c)).length;
 return this._h5_q({
 title: 'Probabilité : lettres d\'un mot',
@@ -3305,7 +3307,7 @@ _v: { k: '5D2.mot', w }
 });
 }
 if (fam === 'issues_favorables') {
-const n = this.randChoice([10, 12, 20]), k = this.randChoice([2, 3, 4, 5]), s = R(2, 6);
+const n = this.randChoice([12, 15, 20, 24]), k = this.randChoice([2, 3, 4, 5]), s = R(k, 7);
 const fav = []; for (let i = 1; i <= n; i++) if (i % k === 0 && i > s) fav.push(i);
 return this._h5_q({
 title: 'Lister les issues favorables',
@@ -3359,7 +3361,7 @@ _v: { k: '5D2.pari', n, kk: k, s, p1, p2 }
 }, res, [p1, p2, DEUX].filter(x => x !== res), 3);
 }
 if (fam === 'intervalle_entiers') {
-const a = R(3, 15), n = R(10, 24), b = a + n - 1, m = this.randChoice([2, 3, 4, 5]);
+const a = R(3, 15), n = R(10, 24), b = a + n - 1, m = this.randChoice([2, 3, 4, 5].filter(d => n % d));
 const L = []; for (let x = a; x <= b; x++) if (x % m === 0) L.push(x);
 return this._h5_q({
 title: 'Nombre choisi entre deux bornes',
@@ -3372,7 +3374,7 @@ _v: { k: '5D2.inter', a, b, m }
 });
 }
 if (fam === 'comparer_urnes') {
-let a, n, b, m; do { n = R(5, 15); m = R(5, 15); a = R(1, n - 1); b = R(1, m - 1); } while (n === m || Math.random() < 0.7 && a * m === b * n);
+const egal = Math.random() < 0.2; let a, n, b, m; do { n = R(5, 15); m = R(5, 15); a = R(1, n - 1); b = R(1, m - 1); } while (n === m || egal !== (a * m === b * n));
 const res = a * m > b * n ? 'Le sac A' : a * m < b * n ? 'Le sac B' : 'Les deux sacs donnent la même probabilité';
 return this._h5_mcq({
 title: 'Comparer deux probabilités',
@@ -3409,7 +3411,7 @@ solution: `On suppose que tous les jetons ont la même chance d'être tirés.\n*
 _v: { k: '5D2.inv', fav, na, nd }
 });
 }
-const n = this.randChoice([20, 24, 30]), k1 = this.randChoice([2, 3]), k2 = this.randChoice([5, 4]), ou = Math.random() < 0.5;
+const n = this.randChoice([20, 24, 30, 36, 40]), k1 = this.randChoice([2, 3]), k2 = k1 === 2 ? 5 : this.randChoice([5, 4]), ou = Math.random() < 0.5;
 const fav = []; for (let i = 1; i <= n; i++) if (ou ? (i % k1 === 0 || i % k2 === 0) : (i % k1 === 0 && i % k2 === 0)) fav.push(i);
 return this._h5_q({
 title: ou ? 'Défi : événement « ou »' : 'Défi : événement « et »',
@@ -3464,7 +3466,7 @@ inner += this._6svgText(cx, y0 + 16, c, { size: 10, weight: '600' });
 });
 inner += `<line x1="${x0}" y1="${top - 8}" x2="${x0}" y2="${y0}" stroke="var(--text-main, #334155)" stroke-width="1.6"/>`;
 inner += this._6svgText(x0 - 4, top - 12, yLabel, { size: 10, anchor: 'start', weight: '700' });
-return this._6svg(W, H, inner, 380);
+return this._6svg(W, H, inner, 380).replace('<svg ', `<svg role="img" aria-label="Diagramme en barres, ${yLabel}. Axe vertical gradué de ${step} en ${step} à partir de 0. ${cats.map((c, i) => `${c} : ${vals[i]}`).join(' ; ')}." `);
 },
 _6D1contexts: [
 { theme: "le sport préféré d'élèves interrogés lors d'une enquête", q: "élèves ont choisi", unit: 'élèves', col: 'Sport', cats: ['Football', 'Basket', 'Natation', 'Tennis', 'Judo', 'Danse', 'Escalade'] },
@@ -3599,7 +3601,7 @@ else if (kind === 'hLe') { const s = this.randChoice([138, 140, 143, 145, 147]);
 else if (kind === 'age') { const s = this.randInt(10, 12); crit = { kind, s, txt: `ont exactement $${s}$ ans` }; }
 else { const s = this.randChoice(['Natation', 'Football', 'Musique', 'Théâtre', 'Judo']); crit = { kind, s, txt: `pratiquent l'activité « ${s} »` }; }
 count = list.filter(st => crit.kind === 'hGt' ? st.h > crit.s : crit.kind === 'hLe' ? st.h <= crit.s : crit.kind === 'age' ? st.age === crit.s : st.act === crit.s).length;
-} while (count === 0);
+} while (count === 0 || 2 * count === list.length);
 const sel = list.filter(st => crit.kind === 'hGt' ? st.h > crit.s : crit.kind === 'hLe' ? st.h <= crit.s : crit.kind === 'age' ? st.age === crit.s : st.act === crit.s);
 return base("Filtrer des données selon un critère", {
 statement: `Voici des informations sur des élèves d'un club.${this._6D1studentTable(list)}**Combien d'élèves ${crit.txt} ?**`,
@@ -3626,7 +3628,7 @@ const sol = askTotal
 ? `Le total de la ligne « ${rows[hr]} » est la somme de ses cases : $${grid[hr].join(' + ')} = ${ans}$.`
 : `Dans la colonne « ${cols[hc]} », le total est $${cT[hc]}$ et l'autre case vaut $${grid[1 - hr][hc]}$ :\n$$${cT[hc]} - ${grid[1 - hr][hc]} = ${ans}$$`;
 return base("Tableau à double entrée", {
-statement: `Le tableau ci-dessous répartit les élèves d'un collège selon leur choix et leur genre.${this._6Ftable(['', ...cols, 'Total'], tableRows)}**Quel nombre doit remplacer le « ? » ?**`,
+statement: `Le tableau ci-dessous répartit des élèves d'un collège selon leur choix et leur genre.${this._6Ftable(['', ...cols, 'Total'], tableRows)}**Quel nombre doit remplacer le « ? » ?**`,
 type: 'exact', answer: String(ans), placeholder: 'Ex : 15',
 hint1: "Dans un tableau à double entrée, chaque total est la somme des cases de sa ligne (ou de sa colonne).",
 hint2: "Utilise la ligne ou la colonne où il ne manque qu'un seul nombre.",
@@ -3668,7 +3670,7 @@ for (let i = 0; i < k; i++) vals.push(this.randInt(ctx.min, ctx.max));
 const sum = vals.reduce((a, b) => a + b, 0);
 const mean = this._6r(sum / k);
 return base("Calculer une moyenne", {
-statement: `${ctx.txt} :\n$$${vals.join(' \\; ; \\; ')}$$\n**Calculer la moyenne de cette série** (valeur exacte).`,
+statement: `${ctx.txt} :\n$$${vals.join(' \\; ; \\; ')}$$\nLa **moyenne** est la somme des valeurs, divisée par le nombre de valeurs.\n\n**Calculer la moyenne de cette série** (valeur exacte).`,
 type: 'exact', answer: this._6ans(mean), placeholder: 'Ex : 12,5',
 hint1: "Additionne toutes les valeurs (en les regroupant astucieusement), puis compte combien il y a de valeurs.",
 hint2: "La moyenne d'une série est égale à la somme de toutes les valeurs divisée par le nombre de valeurs.",
@@ -3692,7 +3694,7 @@ const pct = (vals[i] * 100) / tot;
 return base("Effectif et pourcentage", {
 statement: `Le tableau ci-dessous présente ${ctx.theme}.${this._6Ftable([ctx.col, ...cats, 'Total'], [['Effectif', ...vals.map(String), String(tot)]])}**Quel pourcentage de l'effectif total représente la catégorie « ${cats[i]} » ?** (réponse sans le symbole %)`,
 type: 'exact', answer: this._6ans(pct), placeholder: 'Ex : 30',
-hint1: `La proportion est $\\frac{${vals[i]}}{${tot}}$ ; écris-la avec le dénominateur $100$.`,
+hint1: 'Repère l\'effectif de la catégorie et l\'effectif total. Quelle fraction du total représente cette catégorie ?',
 hint2: "Un pourcentage est une proportion écrite avec le dénominateur 100 : on multiplie le numérateur et le dénominateur par un même nombre pour obtenir 100 en bas.",
 solution: `$$\\frac{${vals[i]}}{${tot}} = \\frac{${vals[i]} \\times ${100 / tot}}{${tot} \\times ${100 / tot}} = \\frac{${this._6tex(pct)}}{100}$$\nLa catégorie « ${cats[i]} » représente $${this._6tex(pct)}\\,\\%$ de l'effectif total.`,
 _v: { k: '6D1.pourcent', vals, i, tot }
@@ -3719,7 +3721,7 @@ const s1 = this.randChoice([138, 140, 142, 145, 148]);
 const s2 = this.randInt(10, 12);
 crit = { s1, s2, mode: this.randChoice(['and', 'andNot']) };
 sel = list.filter(st => st.h >= s1 && (crit.mode === 'and' ? st.age === s2 : st.age !== s2));
-} while (sel.length === 0);
+} while (sel.length === 0 || new Set([sel.length, list.filter(st => st.h >= crit.s1).length, list.filter(st => (st.age === crit.s2) === (crit.mode === 'and')).length]).size < 3);
 const txt = crit.mode === 'and'
 ? `mesurent au moins $${crit.s1}$ cm **et** ont $${crit.s2}$ ans`
 : `mesurent au moins $${crit.s1}$ cm **et** n'ont pas $${crit.s2}$ ans`;
@@ -3893,7 +3895,7 @@ const known = grid[hr].filter((_, j) => j !== hc);
 const cell = grid[hr][hc];
 return this._6A_q('6D1', 4, 'Raisonner', {
 title: 'Tableau à double entrée : deux cases effacées',
-statement: `Le tableau ci-dessous répartit les élèves d'un collège selon ${C.what}. Deux cases ont été effacées (« ? » et « … »).${this._6Ftable(['', ...C.cols, 'Total'], cells)}**Quel nombre doit-on écrire dans la case « … » (total de la colonne « ${C.cols[hc]} ») ?**`,
+statement: `Le tableau ci-dessous répartit des élèves d'un collège selon ${C.what}. Deux cases ont été effacées (« ? » et « … »).${this._6Ftable(['', ...C.cols, 'Total'], cells)}**Quel nombre doit-on écrire dans la case « … » (total de la colonne « ${C.cols[hc]} ») ?**`,
 type: 'exact', answer: String(cT[hc]), placeholder: 'Ex : 30',
 hint1: 'La colonne demandée contient deux nombres inconnus : commence par trouver le « ? » grâce à sa ligne, où il ne manque qu\'un nombre.',
 hint2: 'Dans un tableau à double entrée, chaque total de ligne est la somme des cases de la ligne, et chaque total de colonne est la somme des cases de la colonne.',
@@ -3934,7 +3936,7 @@ const m = (a + a2) / 2;
 inner += G0._6svgText(Math.round(cx + (r + 10) * Math.sin(m)), Math.round(cy - (r + 10) * Math.cos(m) + 4), cats[i], { size: 12, weight: '700', anchor: Math.sin(m) >= 0 ? 'start' : 'end' });
 a = a2;
 });
-return G0._6svg(340, 220, inner, 340);
+return G0._6svg(340, 220, inner, 340).replace('<svg ', `<svg role="img" aria-label="Diagramme circulaire. ${cats.map((c, i) => `${c} : ${({ 4: 'un demi-disque', 2: 'un quart de disque', 1: 'un huitième de disque' })[parts[i]]}`).join(' ; ')}." `);
 };
 const CIRC_CTX = [
 { txt: T => `Sur une plage, des bénévoles ont ramassé $${T}$ déchets`, unit: 'déchets', what: 'selon leur type', cats: ['Plastique', 'Verre', 'Métal', 'Papier', 'Mégots'] },
@@ -3998,7 +4000,7 @@ inner += `<line x1="${x0}" y1="${y0}" x2="350" y2="${y0}" stroke="var(--text-mai
 inner += `<polyline points="${vals.map((v, i) => `${X(i)},${Y(v)}`).join(' ')}" fill="none" stroke="#dc2626" stroke-width="2"/>`;
 vals.forEach((v, i) => { inner += `<circle cx="${X(i)}" cy="${Y(v)}" r="3.5" fill="#dc2626"/>`; });
 inner += G0._6svgText(46, 14, axe, { size: 11, weight: '700', anchor: 'start' });
-return G0._6svg(360, 212, inner, 360);
+return G0._6svg(360, 212, inner, 360).replace('<svg ', `<svg role="img" aria-label="Courbe, ${axe}. Axe vertical gradué de ${step} en ${step} à partir de 0. ${labels.map((l, i) => `${l} : ${vals[i]}`).join(' ; ')}." `);
 };
 const MOIS_A = [['janv.', 'mars', 'mai', 'juil.', 'sept.', 'nov.'], ['janvier', 'mars', 'mai', 'juillet', 'septembre', 'novembre']];
 const MOIS_N = [['nov.', 'déc.', 'janv.', 'févr.', 'mars', 'avr.'], ['novembre', 'décembre', 'janvier', 'février', 'mars', 'avril']];
@@ -4078,7 +4080,7 @@ const ENQ_BANK = [
 { id: 'mes1', type: 'mes', txt: "Des élèves veulent comparer, jour après jour, la température de l'air dans la cour.", q: 'Comment doivent-ils faire les mesures ?', bon: 'Chaque jour à la même heure, au même endroit, avec le même thermomètre', mauv: ['À une heure différente chaque jour, pour varier', 'À un endroit différent chaque jour, pour varier', 'En notant les températures de mémoire à la fin de la semaine'] },
 { id: 'mes2', type: 'mes', txt: "Des élèves veulent comparer, d'un jour à l'autre, le nombre d'oiseaux présents dans un jardin.", q: 'Comment doivent-ils faire les comptages ?', bon: 'Chaque jour à la même heure, pendant la même durée, depuis le même endroit', mauv: ['Dix minutes un jour et une heure le lendemain', 'Le matin à un endroit, le soir à un autre', "En ne comptant que les oiseaux qu'ils trouvent jolis"] },
 { id: 'mes3', type: 'mes', txt: 'Une classe veut relever la pluie tombée chaque jour pendant un mois.', q: 'Comment doit-elle faire les mesures ?', bon: "Avec le même pluviomètre, chaque matin à la même heure, en notant aussitôt la hauteur d'eau", mauv: ['Seulement les jours où il pleut fort', 'En estimant à l\'œil la pluie tombée', 'Avec un récipient différent chaque jour'] },
-{ id: 'mes4', type: 'mes', txt: 'Des élèves veulent suivre, semaine après semaine, la masse de déchets de la cantine.', q: 'Comment doivent-ils faire les mesures ?', bon: 'Le même jour de chaque semaine, avec la même balance', mauv: ['Seulement quand les poubelles débordent', 'En estimant la masse à l\'œil', 'En changeant de balance chaque semaine'] }
+{ id: 'mes4', type: 'mes', txt: 'Des élèves veulent suivre, semaine après semaine, la masse de déchets de la cantine.', q: 'Comment doivent-ils faire les mesures ?', bon: 'Le même jour de chaque semaine, avec la même balance', mauv: ['Seulement quand les poubelles débordent', 'En estimant la masse à l\'œil', 'En changeant de balance chaque semaine'] }, { id: "pop5", type: "pop", txt: "Un club de sport veut savoir si ses adhérents aimeraient s'entraîner plus tôt.", q: "Qui faut-il interroger ?", bon: "Des adhérents de tous les groupes, débutants et confirmés", mauv: ["Seulement les adhérents du premier groupe de la journée","Seulement les entraîneurs","Seulement les habitants de la rue du club"] }, { id: "pop6", type: "pop", txt: "Une bibliothèque veut savoir quels livres ses lecteurs aimeraient trouver en rayon.", q: "Qui faut-il interroger ?", bon: "Des lecteurs de tous les âges, choisis à différents jours de la semaine", mauv: ["Seulement les enfants, le mercredi matin","Seulement les lecteurs du rayon BD","Seulement les bibliothécaires"] }, { id: "que5", type: "que", txt: "Une classe veut connaître l'heure à laquelle chaque élève s'est couché hier.", q: "Quelle question faut-il poser ?", bon: "À quelle heure t'es-tu couché hier soir ?", mauv: ["Te couches-tu tard ?","Dors-tu assez ?","Le sommeil est-il important ?"] }, { id: "que6", type: "que", txt: "Une cantine veut savoir combien d'élèves ont laissé du pain à midi.", q: "Quelle question faut-il poser ?", bon: "As-tu laissé du pain à midi : oui ou non ?", mauv: ["Aimes-tu le pain ?","Gaspille-t-on trop de pain ?","Le pain de la cantine est-il bon ?"] }, { id: "mes5", type: "mes", txt: "Des élèves veulent suivre la croissance d'un plant de haricot, jour après jour.", q: "Comment doivent-ils faire les mesures ?", bon: "Chaque jour avec la même règle, du sol jusqu'au haut de la tige", mauv: ["Un plant différent chaque jour","Seulement quand le plant semble avoir grandi","En estimant la hauteur à l'œil"] }, { id: "mes6", type: "mes", txt: "Des élèves veulent comparer le nombre de vélos garés devant le collège d'un jour à l'autre.", q: "Comment doivent-ils faire les comptages ?", bon: "Chaque jour à dix heures, en comptant tous les vélos du même parking", mauv: ["À huit heures un jour et à midi le lendemain","Un parking différent chaque jour","En ne comptant que les vélos neufs"] }
 ];
 const ENQ_TXT = {
 pop: {
@@ -4589,4 +4591,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-07"] = "16fc4d";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-07"] = "bd2428";

@@ -600,8 +600,8 @@ String(a + b),
 _xTS1sig(tier) {
 const [n, p, s] = this.randChoice([[100, 0.5, 5], [16, 0.5, 2], [36, 0.5, 3], [64, 0.5, 4], [100, 0.2, 4], [100, 0.1, 3], [25, 0.2, 2], [400, 0.2, 8], [150, 0.4, 6], [48, 0.25, 3], [192, 0.25, 6], [900, 0.1, 9], [225, 0.2, 6], [196, 0.5, 7]]);
 const ctx = this.randChoice([
-[`Un QCM comporte $${n}$ questions indépendantes ; un candidat répond au hasard et a une probabilité $${this.dec(p)}$ de bien répondre à chacune. On note $X$ le nombre de bonnes réponses.`, 'bonne réponse'],
-[`Un tireur tire $${n}$ fois sur une cible, de façon indépendante ; à chaque tir, il atteint la cible avec la probabilité $${this.dec(p)}$. On note $X$ le nombre de tirs réussis.`, 'tir réussi'],
+[`On pose $${n}$ fois la même question, chaque fois à une autre personne ; les réponses sont indépendantes et chacune est « oui » avec la probabilité $${this.dec(p)}$. On note $X$ le nombre de « oui ».`, 'réponse « oui »'],
+[`Un jeu en ligne est joué $${n}$ fois, de façon indépendante ; chaque partie est gagnée avec la probabilité $${this.dec(p)}$. On note $X$ le nombre de parties gagnées.`, 'partie gagnée'],
 [`Un standard reçoit $${n}$ appels indépendants ; chaque appel aboutit à une vente avec la probabilité $${this.dec(p)}$. On note $X$ le nombre de ventes.`, 'vente']
 ]);
 const V = Math.round(n * p * (1 - p) * 100) / 100;
@@ -644,7 +644,7 @@ pp(n, p),
 ), [n, this._Tq(ctx[1], ctx[2])], 'Saisir le couple (n ; p), $p$ sous forme de fraction irréductible.');
 }
 if (tier === 1) {
-const n = this.randInt(4, 10);
+const n = this.randChoice([4, 6, 7, 8, 9, 10]);
 const k = this.randInt(2, n - 2);
 const c = this._TGSX_binom(n, k);
 const fact = (m) => { let r = 1; for (let i = 2; i <= m; i++) r *= i; return r; };

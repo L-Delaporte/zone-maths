@@ -7,7 +7,7 @@ const pick = (liste) => G.randChoice(liste);
 const melange = (liste) => G.shuffle(liste.slice());
 const tire = (liste, n) => melange(liste).slice(0, n);
 const cherche = (tirage, convient) => {
-for (let i = 0; i < 3000; i++) { const x = tirage(); if (convient(x)) return x; }
+for (let i = 0; i < 100000; i++) { const x = tirage(); if (convient(x)) return x; }
 throw new Error('cherche : aucun tirage ne convient');
 };
 const PRENOMS = ['Lina:elle', 'Adam:il', 'Inès:elle', 'Sami:il', 'Jade:elle', 'Tom:il', 'Nour:elle', 'Malo:il', 'Alice:elle', 'Yanis:il', 'Zoé:elle', 'Rayan:il', 'Chloé:elle', 'Noé:il', 'Emma:elle', 'Paul:il'];
@@ -607,4 +607,4 @@ for (const [re, h] of (MAP[chap] || [])) if (re.test(title)) { q.hint1 = h; brea
 return q;
 }
 });
-(window.MathsCommuns = window.MathsCommuns || {})["3eme"] = "44c351";
+(window.MathsCommuns = window.MathsCommuns || {})["3eme"] = "bcb9d3";

@@ -116,7 +116,7 @@
         const i = rnd(0, 2);
         return exo({
           title: 'Compléter un tableau d\'effectifs', skill: 'Organiser les résultats d\'une expérience',
-          statement: `On fait tourner une roue $${t}$ fois et on note la couleur obtenue. Un effectif a été effacé.\n\n| Couleur | ${c.map((x) => x[0]).join(' | ')} |\n|---|---|---|---|\n| Effectif | ${c.map((x, j) => (j === i ? '?' : `$${x[1]}$`)).join(' | ')} |\n\nQuelle est la fréquence de la couleur ${c[i][0]} ?\n\n*Écrire un nombre décimal.*`, answer: txt(c[i][1] / t),
+          statement: `On fait tourner une roue $${t}$ fois et on note la couleur obtenue. Un effectif a été effacé.\n\n| Couleur | ${c.map((x) => x[0]).join(' | ')} |\n|---|---|---|---|\n| Effectif | ${c.map((x, j) => (j === i ? '?' : `$${x[1]}$`)).join(' | ')} |\n\nQuelle est la fréquence de la couleur « ${c[i][0]} » ?\n\n*Écrire un nombre décimal.*`, answer: txt(c[i][1] / t),
           hint1: 'Retrouve d\'abord l\'effectif effacé.', hint2: `La somme des trois effectifs est $${t}$.`,
           solution: `Effectif effacé : $${t} - ${c.filter((x, j) => j !== i).map((x) => x[1]).join(' - ')} = ${c[i][1]}$.\n\nFréquence : $\\dfrac{${c[i][1]}}{${t}} = ${dec(c[i][1] / t)}$.`
         });
@@ -203,7 +203,7 @@
           solution: `La médiane issue de $A$ est l'axe de symétrie du triangle isocèle : elle est aussi la hauteur et la bissectrice issues de $A$.\n\nDonc $\\widehat{BAH} = ${A} \\div 2 = ${A / 2}^\\circ$ et $\\widehat{AHB} = 90^\\circ$. Ainsi $\\widehat{ABH} = 180 - 90 - ${A / 2} = ${90 - A / 2}^\\circ$.`
         });
       }
-      const c = 2 * rnd(2, 12);
+      const c = 2 * rnd(2, 30);
       return pick([() => exo({
         title: 'Droites remarquables d\'un triangle équilatéral', skill: 'Utiliser les droites remarquables d\'un triangle particulier',
         statement: `$ABC$ est un triangle équilatéral de côté $${c}$ cm. La hauteur issue de $A$ coupe $[BC]$ en $H$. Une fourmi part de $B$, suit $[BA]$, puis $[AC]$, puis $[CB]$, et s'arrête en $H$. Quelle distance parcourt-elle, en cm ?`, answer: String(3 * c - c / 2),
@@ -271,7 +271,7 @@
     complement_6D1(tier) {
       if (tier > 3) return null;
       const lieux = pick([['CO₂ mesuré dans une classe (en ppm)', ['8 h', '9 h', '10 h', '11 h'], () => 10 * rnd(45, 145), 'ppm'], ['Déchets jetés par une cantine (en kg)', ['lundi', 'mardi', 'jeudi', 'vendredi'], () => rnd(18, 65), 'kg'], ['Pluie tombée dans une station (en mm)', ['mars', 'avril', 'mai', 'juin'], () => rnd(25, 98), 'mm'], ['Espèces d\'oiseaux observées dans un parc', ['hiver', 'printemps', 'été', 'automne'], () => rnd(9, 48), 'espèces']]);
-      const v = []; while (v.length < 4) { const x = lieux[2](); if (!v.includes(x)) v.push(x); }
+      let v; do { v = []; while (v.length < 4) { const x = lieux[2](); if (!v.includes(x)) v.push(x); } } while (Math.abs(v[3] - v[0]) === Math.max(...v) - Math.min(...v));
       const tab = `**${lieux[0]}** (données inventées pour l'exercice)\n\n| | ${lieux[1].join(' | ')} |\n|---|---|---|---|---|\n| Valeur | ${v.map((x) => `$${x}$`).join(' | ')} |`;
       const M = Math.max(...v), m = Math.min(...v), S = v.reduce((s, x) => s + x, 0);
       if (tier === 1) {
@@ -288,18 +288,18 @@
           hint1: 'Additionne les trois valeurs connues.', hint2: `Compare ta somme à $${S}$.`, solution: `$${v.filter((x, j) => j !== i).join(' + ')} = ${S - v[i]}$, puis $${S} - ${S - v[i]} = ${v[i]}$. La valeur manquante est $${v[i]}$.`
         });
       }
-      const k = pick([2, 5, 10]), g = rnd(2, 9), ec = rnd(2, 7), jours = pick([30, 40, 50]);
+      const k = pick([2, 5, 10]), g = rnd(2, 9), ec = rnd(2, 7, [g]), eleves = pick([300, 400, 500]);
       return exo({
         title: 'Exploiter un relevé sur l\'environnement', skill: 'Résoudre un problème avec des données',
-        statement: `Dans un diagramme en bâtons sur la consommation d'eau d'un collège, $1$ carreau représente $${k}$ m³. Le bâton de novembre mesure $${g + ec}$ carreaux et celui de décembre $${g}$ carreaux. Combien de m³ d'eau le collège a-t-il utilisés en moins en décembre ? (données inventées, relevé sur $${jours}$ jours)`, answer: String(ec * k),
+        statement: `Dans un diagramme en bâtons sur la consommation d'eau d'un collège, $1$ carreau représente $${k}$ m³. Le bâton de novembre mesure $${g + ec}$ carreaux et celui de décembre $${g}$ carreaux. Combien de m³ d'eau le collège a-t-il utilisés en moins en décembre ? (données inventées, collège de $${eleves}$ élèves)`, answer: String(ec * k),
         hint1: 'Compare d\'abord les hauteurs en carreaux.', hint2: `Chaque carreau vaut $${k}$ m³. Une donnée de l'énoncé est inutile.`,
-        solution: `Écart en carreaux : $${g + ec} - ${g} = ${ec}$. En m³ : $${ec} \\times ${k} = ${ec * k}$.\n\nLe nombre de jours ne sert pas ici.`
+        solution: `Écart en carreaux : $${g + ec} - ${g} = ${ec}$. En m³ : $${ec} \\times ${k} = ${ec * k}$.\n\nLe nombre d'élèves ne sert pas ici.`
       });
     },
 
     complement_6N8(tier) {
       if (tier > 3) return null;
-      const u = rnd(1, 20), r = rnd(2, 9), n = tier === 1 ? rnd(4, 6) : rnd(8, 15);
+      const r = rnd(2, 9), u = rnd(1, 20, [r]), n = tier === 1 ? rnd(4, 6) : rnd(8, 15);
       if (tier < 3) {
         return exo({
           title: 'Suite de nombres au tableur', skill: 'Comprendre une formule recopiée',

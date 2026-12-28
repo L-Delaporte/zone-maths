@@ -2697,16 +2697,17 @@ hint1: "Les diagonales ont la même longueur et se coupent en leur milieu, donc 
 solution: `$$HF = EG = 2 \\times OE = 2 \\times ${half} = ${full}\\text{ cm}$$`
 };
 } else if (challengeType === 'rhombus_diag_angle') {
+const x = this.randInt(18, 72, [30, 45, 60]);
 return {
 chapterId: '5G5',
 tier: 4,
 title: "Défi : Diagonales d'un losange (5ème)",
-statement: `Soit $ABCD$ un losange de centre $O$.\n**Quelle est la mesure de l'angle $\\widehat{AOB}$ en degrés ?**`,
+statement: `$ABCD$ est un losange de centre $O$, et $\\widehat{OAB} = ${x}^\\circ$.\n**Quelle est la mesure de l'angle $\\widehat{OBA}$ en degrés ?**`,
 type: "exact",
-answer: "90",
-placeholder: "Ex: 90",
-hint1: "Les diagonales d'un losange sont perpendiculaires.",
-solution: "Les diagonales d'un losange se coupent perpendiculairement, donc $\\widehat{AOB} = 90^\\circ$."
+answer: String(90 - x),
+hint1: "Regarde le triangle $AOB$ : ses côtés $[OA]$ et $[OB]$ sont portés par les diagonales du losange.",
+hint2: "Quelle est la position relative des diagonales d'un losange ? Pense ensuite à la somme des angles d'un triangle.",
+solution: `**Étape 1** : les diagonales d'un losange sont perpendiculaires, donc $\\widehat{AOB} = 90^\\circ$.\n**Étape 2** : la somme des angles du triangle $AOB$ vaut $180^\\circ$, donc $\\widehat{OBA} = 180 - 90 - ${x} = ${90 - x}^\\circ$.\n**Conclusion** : l'angle $\\widehat{OBA}$ mesure $${90 - x}^\\circ$.`
 };
 } else {
 const c = this.randInt(6, 20);
@@ -2895,7 +2896,7 @@ h1: [
 [/Base d'un parallélogramme/, "L'aire est le produit de la base par la hauteur : divise l'aire par la hauteur."],
 [/Hauteur d'un parallélogramme/, "L'aire est le produit de la base par la hauteur : divise l'aire par la base."],
 [/Caractérisation/, "Rappelle-toi quelle propriété des diagonales ou des côtés caractérise chacun des quadrilatères particuliers."],
-[/Diagonales d'un losange/, "Quelle est la position relative des diagonales d'un losange ?"],
+[/Diagonales d'un losange/, "Quelle est la position relative des diagonales d'un losange ? Pense ensuite à la somme des angles d'un triangle."],
 [/même périmètre/, "Calcule d'abord le périmètre du parallélogramme, puis utilise le fait qu'un losange a quatre côtés de même longueur."],
 [/Diagonales d'un rectangle/, "Les diagonales d'un rectangle ont la même longueur et se coupent en leur milieu."]
 ],
@@ -2919,7 +2920,7 @@ let s = `<polygon points="${A.join(',')} ${B.join(',')} ${C.join(',')} ${D.join(
 s += this._h5_ln(D[0], D[1], H[0], H[1], { dash: '5 3', stroke: '#dc2626', w: 1.6 }) + `<path d="M ${H[0] + 9} 160 L ${H[0] + 9} 151 L ${H[0]} 151" fill="none" stroke="#334155" stroke-width="1"/>`;
 s += this._h5_tx(A[0] - 10, A[1] + 6, 'A') + this._h5_tx(B[0] + 10, B[1] + 6, 'B') + this._h5_tx(C[0] + 10, C[1] - 2, 'C') + this._h5_tx(D[0] - 10, D[1] - 2, 'D') + this._h5_tx(H[0], 176, 'H', { size: 11 });
 s += this._h5_tx(130, 178, lab.base, { fill: '#047857' }) + this._h5_tx(H[0] + 26, 110, lab.h, { fill: '#dc2626' }) + this._h5_tx((B[0] + C[0]) / 2 + 30, 108, lab.side);
-return this._h5_svg(340, 190, s);
+return this._h5_svg(340, 190, s).replace('<svg ', `<svg role="img" aria-label="Parallélogramme ABCD, côté [AB] en bas, côtés [AD] et [BC] obliques. En pointillés, la hauteur [DH], avec H sur [AB] et un angle droit en H. Étiquettes : ${lab.base} sur [AB], ${lab.h} sur [DH], ${lab.side} sur [BC]." `);
 },
 _h5_gen5G5(t, fam) {
 const R = (a, b, ex) => this.randInt(a, b, ex), N = x => this._h5_n(x);
@@ -2995,7 +2996,7 @@ _v: { k: '5G5.sup', a }
 });
 }
 if (fam === 'aire_para_fig') {
-const b = R(4, 12), h = R(3, 8), side = h + R(1, 3), dx = R(30, 70);
+const h = R(3, 8), side = h + R(1, 3), dx = R(30, 70), b = R(Math.floor(Math.sqrt(side * side - h * h)) + 1, 12);
 return this._h5_q({
 title: 'Aire d\'un parallélogramme sur une figure',
 statement: `Sur la figure (qui n'est pas en vraie grandeur), $ABCD$ est un parallélogramme avec $AB = ${b}$ cm, $BC = ${side}$ cm et $DH = ${h}$ cm.\n**Quelle est l'aire de $ABCD$ (en cm²) ?**\n${this._h5_paraFig(dx, { base: `${b} cm`, h: `${h} cm`, side: `${side} cm` })}`,
@@ -3036,7 +3037,7 @@ _v: { k: '5G5.sup', a }
 });
 }
 if (fam === 'perimetre_aire') {
-const a = R(4, 12), b = R(4, 12), h = R(2, a - 1), P = 2 * (a + b);
+const a = R(4, 12), b = R(4, 12, [a, a / 2]), h = R(2, a - 1), P = 2 * (a + b);
 return this._h5_q({
 title: 'Défi : du périmètre à l\'aire',
 statement: `$ABCD$ est un parallélogramme de périmètre $${P}$ cm, avec $AB = ${a}$ cm. La hauteur relative au côté $[BC]$ mesure $${h}$ cm.\n**Quelle est l'aire de $ABCD$ (en cm²) ?**`,
@@ -3047,7 +3048,7 @@ solution: `**Étape 1** : $AB + BC = ${P} \\div 2 = ${P / 2}$, donc $BC = ${P / 
 _v: { k: '5G5.pa', P, a, h }
 });
 }
-const a = 2 * R(20, 70, [45]);
+const a = 2 * R(20, 70, [30, 45, 60]);
 return this._h5_q({
 title: 'Défi : angle et diagonale d\'un losange',
 statement: `$ABCD$ est un losange tel que $\\widehat{DAB} = ${a}°$.\n**Quelle est la mesure de l'angle $\\widehat{ABD}$ (en degrés) ?**`,
@@ -3115,7 +3116,8 @@ const x = Math.round(ox + (nx / 2 - ny) * a - 18);
 const y = Math.round(oy + (nx / 2 + ny) * b + 24);
 inner += this._6svgText(x, y, 'FACE', { size: 12, fill: '#dc2626', weight: '800' });
 }
-return this._6svg(W, H, inner, 240);
+const dit = `Assemblage de cubes. Hauteurs des piles, de l'arrière vers l'avant droit : ${h.map(l => l.join(', ')).join(' ; ')}.`;
+return this._6svg(W, H, inner, 240).replace('<svg ', `<svg role="img" aria-label="${dit}" `);
 },
 _6E_heap(nx, ny, hmax) {
 let h;
@@ -3312,7 +3314,7 @@ const txt = [
 ][kind];
 return this._6E_q(ch, t, {
 title: 'La symétrie axiale conserve les mesures',
-statement: `Par une symétrie axiale d'axe $(d)$, ${txt.s}`,
+statement: `On utilise la symétrie d'axe $(d)$ : ${txt.s}`,
 type: 'exact', answer: A(x),
 hint1: 'Imagine le pliage le long de l’axe : la figure et son symétrique se superposent-ils exactement ?',
 hint2: 'Propriété : la symétrie axiale conserve les longueurs, les mesures d’angles et les aires.',
@@ -3370,7 +3372,7 @@ py = axis + this.randChoice([-1, 1]) * n; px = this.randInt(1, 9);
 const fig = this._6E_grid({ vertical, axis, px, py, label: L });
 return this._6E_q(ch, t, {
 title: 'Symétrique d’un point sur quadrillage',
-statement: `Sur ce quadrillage, on construit le point $${L}'$, symétrique du point $${L}$ par rapport à la droite $(d)$.\n${fig}\n**Combien de carreaux sépare-t-il $${L}$ de $${L}'$ ?**`,
+statement: `Sur ce quadrillage, on construit le point $${L}'$, symétrique du point $${L}$ par rapport à la droite $(d)$.\n${fig}\n**Combien de carreaux y a-t-il entre $${L}$ et $${L}'$ ?**`,
 type: 'exact', answer: A(2 * n),
 hint1: `Compte le nombre de carreaux entre $${L}$ et l'axe $(d)$, perpendiculairement à l'axe.`,
 hint2: `$${L}'$ est de l'autre côté de $(d)$, à la même distance : l'axe est la médiatrice de $[${L}${L}']$.`,
@@ -3382,7 +3384,7 @@ _v: { k: '6G2.grid', vertical, axis, px, py }
 if (sub === 'prop') {
 const [P, Q, M] = this._6E_pts(3);
 const x = this.randInt(3, 12);
-const y = this.randInt(2, 2 * x - 1);
+let y; do { y = this.randInt(2, 2 * x - 1); } while (y === x);
 const correct = `Il appartient à la médiatrice de $[${P}${Q}]$.`;
 return this._6E_mcq(ch, t, {
 title: 'Point équidistant de deux points',
@@ -3411,7 +3413,7 @@ const sub = this.randChoice(['triangle', 'rect', 'axe']);
 if (sub === 'triangle') {
 const [P, Q, M] = this._6E_pts(3);
 const x = len(3, 12);
-const y = this.randInt(2, Math.max(2, Math.floor(2 * x) - 1));
+let y; do { y = this.randInt(2, Math.max(2, Math.floor(2 * x) - 1)); } while (y === x);
 return this._6E_q(ch, t, {
 title: 'Médiatrice et périmètre',
 statement: `Le point $${M}$ est sur la médiatrice de $[${P}${Q}]$, avec $${M}${P} = ${W(x)}$ cm et $${P}${Q} = ${y}$ cm. **Calcule le périmètre du triangle $${M}${P}${Q}$, en cm.**`,
@@ -3423,11 +3425,11 @@ _v: { k: '6G2.sum', list: [x, x, y] }
 });
 }
 if (sub === 'rect') {
-const L = this.randInt(3, 15), l = this.randInt(2, L);
+const L = this.randInt(3, 15), l = this.randInt(2, L - 1);
 const ask = this.randInt(0, 1);
 return this._6E_q(ch, t, {
 title: 'Symétrique d’un rectangle',
-statement: `Un rectangle de longueur $${L}$ cm et de largeur $${l}$ cm a pour symétrique, par rapport à une droite $(d)$, le rectangle $\\mathcal{R}'$. **Quel est ${ask === 0 ? "l'aire de $\\mathcal{R}'$, en cm²" : "le périmètre de $\\mathcal{R}'$, en cm"} ?**`,
+statement: `Un rectangle de longueur $${L}$ cm et de largeur $${l}$ cm a pour symétrique, par rapport à une droite $(d)$, le rectangle $\\mathcal{R}'$. **${ask === 0 ? "Quelle est l'aire de $\\mathcal{R}'$, en cm²" : "Quel est le périmètre de $\\mathcal{R}'$, en cm"} ?**`,
 type: 'exact', answer: A(ask === 0 ? L * l : 2 * (L + l)),
 hint1: 'La symétrie axiale conserve les longueurs et les aires.',
 hint2: ask === 0 ? `Aire d'un rectangle : $L \\times \\ell$.` : `Périmètre d'un rectangle : $2 \\times (L + \\ell)$.`,
@@ -3465,9 +3467,9 @@ const stmt = this.randChoice([
 return this._6E_mcq(ch, t, {
 title: 'Axe de symétrie et médiatrice',
 statement: stmt,
-hint1: `$(d)$ coupe $[${P}${P}']$ perpendiculairement…`,
+hint1: `$${ax}$ coupe $[${P}${P}']$ perpendiculairement…`,
 hint2: '… et en son milieu.',
-solution: `Par définition du symétrique, $(d)$ est **${correct}**.`,
+solution: `Par définition du symétrique, $${ax}$ est **${correct}**.`,
 _v: { k: '6G2.axe', kind, P }
 }, correct, [`une droite perpendiculaire à $[${P}${P}']$, sans passer forcément par son milieu`, `une droite passant par le milieu de $[${P}${P}']$, sans lui être forcément perpendiculaire`, `une droite parallèle à $(${P}${P}')$`, `la droite $(${P}${P}')$ elle-même`]);
 }
@@ -3518,7 +3520,7 @@ const rule = 'Il n’y a aucun trou : sous chaque cube visible, la colonne est r
 if (t === 1) {
 const sub = this.randChoice(['pave', 'heap', 'elem']);
 if (sub === 'pave') {
-const a = this.randInt(1, 4), b = this.randInt(1, 3), c = this.randInt(1, 3);
+const a = this.randInt(2, 4), b = this.randInt(2, 3), c = this.randInt(1, 3);
 const h = [];
 for (let i = 0; i < a; i++) h.push(Array(b).fill(c));
 return this._6E_q(ch, t, {
@@ -3592,7 +3594,7 @@ skill: 'Représenter',
 _v: { k: '6G5.dessus', h }
 });
 }
-const n = this.randInt(2, 7);
+const n = this.randChoice([2, 3, 4, 5, 7, 8, 9, 10]);
 const ask = this.randInt(0, 1);
 return this._6E_q(ch, t, {
 title: 'Grand cube formé de petits cubes',
@@ -3607,7 +3609,8 @@ _v: { k: '6G5.grand', n, ask }
 if (t === 3) {
 const sub = this.randChoice(['completer', 'face', 'aretes']);
 if (sub === 'completer') {
-const h = this._6E_heap(this.randInt(2, 3), this.randInt(2, 3), 3);
+let h;
+do { h = this._6E_heap(this.randInt(2, 3), this.randInt(2, 3), 3); } while (h.flat().every(v => v === h[0][0]));
 const nx = h.length, ny = h[0].length;
 const H = Math.max(...h.flat());
 const n = h.flat().reduce((s, v) => s + v, 0);
@@ -3637,7 +3640,7 @@ skill: 'Représenter',
 _v: { k: '6G5.face', h }
 });
 }
-const L = this.randInt(3, 15), l = this.randInt(2, 12), hh = this.randInt(2, 10);
+const L = this.randInt(4, 15), l = this.randInt(2, Math.min(12, L - 1)), hh = this.randInt(2, 10);
 return this._6E_q(ch, t, {
 title: 'Longueur totale des arêtes d’un pavé',
 statement: `On veut fabriquer le squelette d'un pavé droit en fil de fer. Le pavé mesure $${L}$ cm de long, $${l}$ cm de large et $${hh}$ cm de haut. **Quelle longueur totale de fil faut-il, en cm ?**`,
@@ -3649,7 +3652,7 @@ skill: 'Modéliser',
 _v: { k: '6G5.aretes', L, l, h: hh }
 });
 }
-const a = this.randInt(2, 6), b = this.randInt(2, 6), c = this.randInt(3, 6);
+const a = this.randInt(3, 6), b = this.randInt(3, 6), c = this.randInt(3, 6);
 const kind = this.randInt(0, 2);
 const val = kind === 0 ? (a - 2) * (b - 2) * (c - 2)
 : kind === 1 ? 2 * ((a - 2) * (b - 2) + (b - 2) * (c - 2) + (a - 2) * (c - 2))
@@ -3744,7 +3747,8 @@ if (texts && texts[n] && texts[n][i] !== undefined) inner += G._6svgText(dx + x 
 });
 });
 const rows = Math.ceil(nets.length / 2);
-return G._6svg(2 * bw + 32, rows * (bh + 10) + 6, inner, 270);
+const dit = texts ? `Patron de cube, un nombre par carré : ${nets[0].map(([x, y], i) => `colonne ${x + 1}, ligne ${y + 1} (${texts[0][i]})`).join(' ; ')}.` : `Figures formées de six carrés, chacun donné par sa colonne et sa ligne. ${nets.map((c, n) => `Figure ${n + 1} : ${c.map(([x, y]) => `${x + 1},${y + 1}`).join(' ; ')}.`).join(' ')}`;
+return G._6svg(2 * bw + 32, rows * (bh + 10) + 6, inner, 270).replace('<svg ', `<svg role="img" aria-label="${dit}" `);
 };
 const viewSvg = (heights, title, s = 18, commonMax = 0) => {
 const hmax = commonMax || Math.max(...heights), w = heights.length;
@@ -3863,15 +3867,15 @@ _v: { k: '6G2.angtri', a, b }
 });
 G._6X_origWeight('6G2', 4, 3);
 G._6X_add('6G2', 4, function () {
-const e = this.randInt(2, 9), x = this.randInt(1, 6);
+const e = this.randInt(2, 9), x = this.randInt(1, Math.min(6, e - 1));
 const [A] = this._6E_pts(1);
 return this._6E_q('6G2', 4, {
 title: 'Deux symétries successives',
 statement: `Les droites $(d_1)$ et $(d_2)$ sont parallèles et distantes de $${e}$ cm. Le point $${A}$ est à $${x}$ cm de $(d_1)$, du côté opposé à $(d_2)$. On construit $${A}'$, symétrique de $${A}$ par rapport à $(d_1)$, puis $${A}''$, symétrique de $${A}'$ par rapport à $(d_2)$. **Calcule la distance $${A}${A}''$, en cm.**`,
 type: 'exact', answer: String(2 * e), placeholder: 'Ex : 12',
-hint1: `Trace une perpendiculaire commune aux deux droites passant par $${A}$ et repère les positions comme sur une règle graduée (par exemple $(d_1)$ en $0$ et $(d_2)$ en $${e}$).`,
+hint1: `Trace une perpendiculaire commune aux deux droites passant par $${A}$ et place dessus $${A}$, puis $${A}'$. À quelle distance de $(d_2)$ se trouve $${A}'$ ?`,
 hint2: 'Le symétrique d’un point est sur la perpendiculaire à l’axe passant par ce point, de l’autre côté, à la même distance de l’axe.',
-solution: `On repère les points sur une perpendiculaire commune : $(d_1)$ en $0$, $(d_2)$ en $${e}$.\n**Étape 1 :** $${A}$ est en $-${x}$ ; son symétrique par rapport à $(d_1)$ est en $${x}$.\n**Étape 2 :** $${A}'$ est à $|${e} - ${x}| = ${Math.abs(e - x)}$ cm de $(d_2)$ ; son symétrique $${A}''$ est en $2 \\times ${e} - ${x} = ${2 * e - x}$.\n**Étape 3 :** $${A}${A}'' = ${2 * e - x} - (-${x}) = ${2 * e}$ cm.\n**Conclusion :** $${A}${A}'' = ${2 * e}$ cm, le double de la distance entre les axes (quelle que soit la position de $${A}$ !).`,
+solution: `Les trois points sont sur une même perpendiculaire aux deux droites.\n**Étape 1 :** $${A}$ est à $${x}$ cm de $(d_1)$, donc $${A}'$ aussi, de l'autre côté : $${A}${A}' = 2 \\times ${x} = ${2 * x}$ cm.\n**Étape 2 :** $${A}'$ est à $${e} - ${x} = ${e - x}$ cm de $(d_2)$, donc $${A}''$ aussi, de l'autre côté : $${A}'${A}'' = 2 \\times ${e - x} = ${2 * (e - x)}$ cm.\n**Étape 3 :** $${A}${A}'' = ${2 * x} + ${2 * (e - x)} = ${2 * e}$ cm.\n**Conclusion :** $${A}${A}'' = ${2 * e}$ cm, le double de la distance entre les deux droites.`,
 skill: 'Chercher',
 _v: { k: '6G2.deuxsym', e, x }
 });
@@ -3906,7 +3910,7 @@ const SOLIDES_BIS = [
 ['deux faces planes en forme de disque, superposables, et une face courbe', 'la forme d\'une boîte de conserve'],
 ['un seul sommet principal, d\'où partent des faces triangulaires, et une base qui est un polygone', 'une base carrée et quatre faces triangulaires qui se rejoignent en un même point'],
 ['une seule face plane, en forme de disque, et une face courbe qui se termine en pointe', 'la forme d\'un cornet de glace (sans la glace)'],
-['aucune face plane, aucune arête et aucun sommet', 'la forme d\'une bille'],
+['une seule surface, courbe, sans arête ni sommet', 'la forme d\'une bille'],
 ['deux bases triangulaires superposables et parallèles, reliées par trois faces rectangulaires', 'deux bases hexagonales superposables et parallèles, reliées par six faces rectangulaires']
 ];
 const SOLIDES_PIEGE = [[3, 2], [0, 3], [6, 4], [4, 6], [3, 2], [2, 4], [2, 3]];
@@ -3974,7 +3978,7 @@ title: 'Transformer un pavé en cube',
 statement: `Ce pavé droit plein est formé de cubes identiques.\n${this._6E_iso(h)}\n**Combien de cubes faut-il ajouter, au minimum, pour obtenir un cube plein ?**`,
 type: 'exact', answer: String(m * m * m - a * b * c), placeholder: 'Ex : 19',
 hint1: 'Compte les cubes du pavé (longueur, largeur, hauteur), puis cherche le plus petit grand cube qui peut le contenir.',
-hint2: 'Un pavé droit de $L$ sur $\\ell$ sur $h$ cubes contient $L \\times \\ell \\times h$ cubes ; un cube a ses trois dimensions égales.',
+hint2: 'Pour le pavé : (cubes d\'une couche) × (nombre de couches). Un cube a ses trois dimensions égales.',
 solution: `**Étape 1 :** le pavé mesure $${a}$ sur $${b}$ sur $${c}$ cubes : il contient $${a} \\times ${b} \\times ${c} = ${a * b * c}$ cubes.\n**Étape 2 :** le plus petit cube qui le contient a pour arête la plus grande dimension, $${m}$ cubes : il contient $${m} \\times ${m} \\times ${m} = ${m * m * m}$ cubes.\n**Étape 3 :** $${m * m * m} - ${a * b * c} = ${m * m * m - a * b * c}$.\n**Conclusion :** il faut ajouter $${m * m * m - a * b * c}$ cubes.`,
 skill: 'Chercher',
 _v: { k: '6G5.verscube', a, b, c }
@@ -4001,7 +4005,8 @@ const lx = dedans ? x + dir * 12 : x + (x < cx ? -11 : 11);
 const ly = dedans ? y + 15 : (y < cy ? y - 7 : y + 16);
 inner += G._6svgText(lx, ly, names[v], { size: 13, weight: '800', fill: INK });
 });
-return G._6svg(2 * m + L + fx, 2 * m + fy + Ht, inner, 280);
+const dit = `Pavé droit en perspective cavalière. Face de devant : ${names.slice(0, 4)}. Derrière ces sommets, dans le même ordre : ${names.slice(4)}. Sommet caché : ${names[cache]}. Arêtes tracées : ${drawn.map(i => CAV_EDGES[i].map(v => names[v]).join('')).join(', ')}.`;
+return G._6svg(2 * m + L + fx, 2 * m + fy + Ht, inner, 280).replace('<svg ', `<svg role="img" aria-label="${dit}" `);
 };
 G._6X_add('6G5', 2, function () {
 const names = this.randChoice(CAV_NAMES), dir = this.randChoice([1, -1]);
@@ -4091,7 +4096,11 @@ _v: { k: '6G5.de', cells, texts }
 G._6X_add('6G5', 3, function () {
 const nr = this.randInt(2, 3), nc = this.randInt(2, 4);
 const h = [];
+const plus = l => sum(l.map(r => Math.max(...r)));
+do {
+h.length = 0;
 for (let r = 0; r < nr; r++) { h.push([]); for (let c = 0; c < nc; c++) h[r].push(this.randInt(1, 4)); }
+} while (plus(h) === plus(h[0].map((_, c) => h.map(r => r[c]))) || sum(h[nr - 1]) === plus(h[0].map((_, c) => h.map(r => r[c]))));
 const ask = this.randChoice(['total', 'face']);
 const s = 30, ox = 30, oy = 22;
 const g = gridBase(nc, nr, s, ox, oy);
@@ -4101,7 +4110,7 @@ inner += `<rect x="${g.X(c)}" y="${g.Y(r)}" width="${s}" height="${s}" fill="#db
 inner += G._6svgText(g.X(c) + s / 2, g.Y(r) + s / 2 + 5, String(h[r][c]), { size: 14, weight: '800', fill: '#1e3a8a' });
 }
 inner += G._6svgText(ox + nc * s / 2, oy + nr * s + 22, 'FACE ↑ (on regarde depuis ce côté)', { size: 10, fill: '#dc2626', weight: '800' });
-const fig = this._6svg(nc * s + 2 * ox + 40, nr * s + oy + 34, inner, 260);
+const fig = this._6svg(nc * s + 2 * ox + 40, nr * s + oy + 34, inner, 260).replace('<svg ', `<svg role="img" aria-label="Vue de dessus codée, FACE en bas : hauteurs des piles, rangée du fond d'abord : ${h.map(r => r.join(', ')).join(' ; ')}." `);
 const tot = sum(h.flat());
 const face = [...Array(nc).keys()].map(c => Math.max(...h.map(r => r[c])));
 return this._6E_q('6G5', 3, {
@@ -4144,7 +4153,7 @@ inner += `<rect x="${g.X(c)}" y="${g.Y(r)}" width="${s}" height="${s}" fill="#db
 inner += G._6svgText(g.X(c) + s / 2, g.Y(r) + s / 2 + 5, String(h[r][c]), { size: 14, weight: '800', fill: '#1e3a8a' });
 }
 inner += G._6svgText(ox + nc * s / 2, oy + nr * s + 22, 'FACE ↑', { size: 11, fill: '#dc2626', weight: '800' });
-fig = this._6svg(nc * s + 2 * ox, nr * s + oy + 34, inner, 200);
+fig = this._6svg(nc * s + 2 * ox, nr * s + oy + 34, inner, 200).replace('<svg ', `<svg role="img" aria-label="Vue de dessus codée, FACE en bas : hauteurs des piles, rangée du fond d'abord : ${h.map(r => r.join(', ')).join(' ; ')}." `);
 } else {
 fig = this._6E_iso(h, true);
 }
@@ -4166,7 +4175,7 @@ const v = viewSvg(c, `Vue ${LET[i]}`, 16, common);
 inner += `<g transform="translate(${x},0)">${v.inner}</g>`;
 x += v.w + 14;
 });
-const views = this._6svg(x - 14, 30 + common * 16, inner, 340);
+const views = this._6svg(x - 14, 30 + common * 16, inner, 340).replace('<svg ', `<svg role="img" aria-label="Quatre vues, hauteurs des colonnes de gauche à droite. ${order.map((c, i) => `Vue ${LET[i]} : ${c.join(', ')}.`).join(' ')}" `);
 const correct = `Vue ${LET[order.indexOf(cible)]}`;
 return this._6E_mcq('6G5', 3, {
 title: `Reconnaître la vue de ${side}`,
@@ -4189,7 +4198,7 @@ s = Array.from({ length: this.randInt(2, 3) }, () => this.randInt(1, 4));
 const vf = viewSvg(f, 'Vue de face'), vs = viewSvg(s, 'Vue de droite');
 const inner = vf.inner + `<g transform="translate(${vf.w + 24},0)">${vs.inner}</g>`;
 const W = vf.w + 24 + vs.w, H = Math.max(vf.h, vs.h);
-const fig = this._6svg(W, H + 6, inner, 300);
+const fig = this._6svg(W, H + 6, inner, 300).replace('<svg ', `<svg role="img" aria-label="Hauteurs des colonnes, de gauche à droite. Vue de face : ${f.join(', ')}. Vue de droite : ${s.join(', ')}." `);
 let max = 0;
 for (const a of f) for (const b of s) max += Math.min(a, b);
 return this._6E_q('6G5', 4, {
@@ -4198,13 +4207,13 @@ statement: `Un assemblage de cubes identiques est posé sur une table. Sa vue de
 type: 'exact', answer: String(max), placeholder: 'Ex : 15',
 hint1: 'Chaque emplacement de la vue de dessus est à la croisée d’une colonne de la vue de face et d’une colonne de la vue de droite : sa pile ne peut dépasser aucune des deux hauteurs.',
 hint2: 'Une vue de face (ou de droite) montre, pour chaque colonne, la hauteur de la pile la plus haute de cette rangée.',
-solution: `**Étape 1 :** pour l'emplacement situé dans la colonne de hauteur $a$ (vue de face) et la rangée de hauteur $b$ (vue de droite), la pile mesure au plus le plus petit des deux nombres.\n**Étape 2 :** on additionne ces maximums :\n${s.map(b => `• rangée de hauteur $${b}$ : $${f.map(a => Math.min(a, b)).join(' + ')} = ${sum(f.map(a => Math.min(a, b)))}$`).join('\n')}\n**Étape 3 :** total $= ${s.map(b => sum(f.map(a => Math.min(a, b)))).join(' + ')} = ${max}$ (et cet assemblage a bien les deux vues demandées).\n**Conclusion :** au maximum $${max}$ cubes.`,
+solution: `**Étape 1 :** chaque pile est dans une colonne de la vue de face et dans une rangée de la vue de droite. Sa hauteur est au plus le plus petit des deux nombres.\n**Étape 2 :** on additionne ces maximums :\n${s.map(b => `• rangée de hauteur $${b}$ : $${f.map(a => Math.min(a, b)).join(' + ')} = ${sum(f.map(a => Math.min(a, b)))}$`).join('\n')}\n**Étape 3 :** total $= ${s.map(b => sum(f.map(a => Math.min(a, b)))).join(' + ')} = ${max}$ (et cet assemblage a bien les deux vues demandées).\n**Conclusion :** au maximum $${max}$ cubes.`,
 skill: 'Chercher',
 _v: { k: '6G5.maxvues', f, s }
 });
 });
 G._6X_add('6G5', 4, function () {
-const L = this.randInt(2, 15), l = this.randInt(2, 12), hh = this.randInt(2, 10);
+const L = this.randInt(4, 15), l = this.randInt(2, Math.min(12, L - 1)), hh = this.randInt(2, 10);
 const A = 2 * (L * l + l * hh + L * hh);
 return this._6E_q('6G5', 4, {
 title: 'Aire du patron d’un pavé droit',
@@ -4607,4 +4616,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-10"] = "16fc4d";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-10"] = "bd2428";

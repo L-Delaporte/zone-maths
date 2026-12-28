@@ -713,15 +713,15 @@ for (let y = 0; y <= yMax + 1e-9; y += gy) s += this._h5_ln(L, Y(y), L + Wp, Y(y
 s += this._h5_ln(L, T + Hp, L + Wp + 8, T + Hp, { w: 1.6 }) + this._h5_ln(L, T + Hp, L, T - 6, { w: 1.6 });
 if (nuage) s += pts.map(p => `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="3.5" fill="#2563eb"/>`).join('');
 else s += `<polyline points="${pts.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ')}" fill="none" stroke="#2563eb" stroke-width="2.2"/>`;
-s += this._h5_tx(L + Wp + 4, T + Hp + 28, xLab, { anchor: 'end', size: 10 }) + this._h5_tx(4, 10, yLab, { anchor: 'start', size: 10 });
-return this._h5_svg(L + Wp + 14, T + Hp + 34, s, 360);
+s += this._h5_tx(L + Wp + 4, T + Hp + 30, xLab, { anchor: 'end', size: 12 }) + this._h5_tx(4, 10, yLab, { anchor: 'start', size: 12 });
+return this._h5_svg(L + Wp + 14, T + Hp + 36, s, 360).replace('<svg ', `<svg role="img" aria-label="Graphique, ${xLab} en abscisse, ${yLab} en ordonnée. ${nuage ? 'Points' : 'Ligne qui joint les points'} ${pts.map((p) => `(${this._h5_a(Math.round(p[0] * 10) / 10)} ; ${this._h5_a(Math.round(p[1] * 10) / 10)})`).join(', ')}." `);
 },
 _h5_old5P1(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
 if (t === 1) {
 const subType = this.randChoice(['coeff', 'line2', 'line1', 'is_prop']);
 const ctx = this.randChoice([
-{ l1: 'Masse de pommes (kg)', l2: 'Prix (€)', coef: '€ par kg', intro: 'Le prix payé est proportionnel à la masse de pommes achetée.' },
+{ l1: 'Masse de cerises (kg)', l2: 'Prix (€)', coef: '€ par kg', intro: 'Le prix payé est proportionnel à la masse de cerises achetée.' },
 { l1: 'Nombre de classeurs', l2: 'Prix (€)', coef: '€ par classeur', intro: 'Le prix payé est proportionnel au nombre de classeurs achetés.' },
 { l1: 'Nombre de places de cinéma', l2: 'Prix (€)', coef: '€ par place', intro: 'Le prix payé est proportionnel au nombre de places achetées.' },
 { l1: 'Nombre de paquets', l2: 'Nombre de biscuits', coef: 'biscuits par paquet', intro: 'Tous les paquets contiennent le même nombre de biscuits.' },
@@ -781,7 +781,7 @@ solution: `On divise la valeur de la deuxième ligne par le coefficient :\n$$${y
 };
 } else {
 const rel = this.randChoice([
-{ l1: 'Masse de pommes (kg)', l2: 'Prix (€)', intro: 'Sur un marché, un vendeur affiche les prix suivants pour des pommes.' },
+{ l1: 'Masse de cerises (kg)', l2: 'Prix (€)', intro: 'Sur un marché, un vendeur affiche les prix suivants pour des cerises.' },
 { l1: 'Nombre de classeurs', l2: 'Prix (€)', intro: 'Une papeterie affiche les prix suivants pour des classeurs.' },
 { l1: 'Nombre de places', l2: 'Prix (€)', intro: 'Un cinéma affiche les tarifs suivants.' },
 { l1: 'Durée (min)', l2: "Volume d'eau (L)", intro: "On a relevé le volume d'eau recueilli sous un robinet." },
@@ -822,12 +822,12 @@ return {
 chapterId: '5P1',
 tier: 2,
 title: "Quatrième proportionnelle dans un tableau",
-statement: `Le prix de $${a}\\text{ kg}$ de pommes est de $${b}$ €.\n**Quel est le prix de $${c}\\text{ kg}$ de ces mêmes pommes ?**`,
+statement: `Le prix de $${a}\\text{ kg}$ de cerises est de $${b}$ €.\n**Quel est le prix de $${c}\\text{ kg}$ de ces mêmes cerises ?**`,
 type: "exact",
 answer: String(d),
 hint1: "Calcule d'abord le prix d'un kilogramme, puis celui de la quantité demandée.",
 hint2: `Le prix d'un kilogramme s'obtient par $${b} \\div ${a}$. Il reste à multiplier ce prix par $${c}$.`,
-solution: `**Étape 1** : prix d'un kilogramme : $${b} \\div ${a} = ${b / a}$ €.\n**Étape 2** : prix de $${c}\\text{ kg}$ : $${c} \\times ${b / a} = ${d}$ €.\n**Conclusion** : $${c}\\text{ kg}$ de ces pommes coûtent $${d}$ €.`
+solution: `**Étape 1** : prix d'un kilogramme : $${b} \\div ${a} = ${b / a}$ €.\n**Étape 2** : prix de $${c}\\text{ kg}$ : $${c} \\times ${b / a} = ${d}$ €.\n**Conclusion** : $${c}\\text{ kg}$ de ces cerises coûtent $${d}$ €.`
 };
 } else if (subType === 'recipe') {
 const p1 = 4;
@@ -929,14 +929,23 @@ const items = [
 { num: 8, total: 40, pct: 20 },
 { num: 6, total: 60, pct: 10 },
 { num: 30, total: 120, pct: 25 },
-{ num: 45, total: 90, pct: 50 }
+{ num: 45, total: 90, pct: 50 },
+{ num: 18, total: 40, pct: 45 },
+{ num: 21, total: 60, pct: 35 },
+{ num: 24, total: 80, pct: 30 },
+{ num: 48, total: 120, pct: 40 },
+{ num: 36, total: 60, pct: 60 },
+{ num: 35, total: 50, pct: 70 },
+{ num: 9, total: 75, pct: 12 },
+{ num: 44, total: 80, pct: 55 },
+{ num: 68, total: 80, pct: 85 }
 ];
 const item = this.randChoice(items);
 return {
 chapterId: '5P1',
 tier: 3,
 title: "Calculer un pourcentage",
-statement: `Dans un club de sport comptant $${item.total}$ adhérents, $${item.num}$ pratiquent l'athlétisme.\n**Quel est le pourcentage d'adhérents pratiquant l'athlétisme ?** (Saisir uniquement le nombre, par exemple 25)`,
+statement: `Dans un club de sport comptant $${item.total}$ adhérents, $${item.num}$ pratiquent l'athlétisme.\n**Quel est le pourcentage d'adhérents pratiquant l'athlétisme ?** (Saisir uniquement le nombre, par exemple 5)`,
 type: "exact",
 answer: String(item.pct),
 hint1: "Calcule la proportion (effectif concerné divisé par l'effectif total), puis exprime-la en pourcentage, c'est-à-dire sur 100.",
@@ -971,7 +980,7 @@ const fd = (x) => this.formatDecimal(x);
 const T = (x) => this.formatThousands(x);
 const realCm = this.roundNum(cm * denom);
 const scaleTex = `1 / ${T(denom)}`;
-const lieux = this.randChoice(['deux refuges', 'deux villages', 'deux phares', 'deux sommets', 'deux gares']);
+const lieux = this.randChoice(['deux refuges', 'deux villages', 'deux phares', 'deux sommets', 'deux lacs']);
 if (Math.random() < 0.4) {
 return {
 chapterId: '5P1',
@@ -1041,11 +1050,11 @@ if (fam === 'prix_unitaire') {
 const p = R(3, 25) / (Math.random() < 0.5 ? 1 : 2), n = R(3, 9), m = this.randInt(2, 12, [n]);
 return this._h5_q({
 title: 'Passage à l\'unité',
-statement: `$${n}$ cahiers identiques coûtent $${N(p * n)}$ €.\n**Combien coûtent $${m}$ de ces cahiers (en €) ?**`,
+statement: `$${n}$ livres au même prix coûtent $${N(p * n)}$ €.\n**Combien coûtent $${m}$ de ces livres (en €) ?**`,
 answer: this._h5_a(p * m),
-hint1: 'Calcule d\'abord le prix d\'un seul cahier.',
+hint1: 'Calcule d\'abord le prix d\'un seul livre.',
 hint2: "**Passage à l'unité** : quand deux grandeurs sont proportionnelles, on calcule la valeur pour 1, puis on multiplie.",
-solution: `**Étape 1** : prix d'un cahier : $${N(p * n)} \\div ${n} = ${N(p)}$ €.\n**Étape 2** : $${m} \\times ${N(p)} = ${N(p * m)}$ €.\n**Conclusion** : $${m}$ cahiers coûtent $${N(p * m)}$ €.`,
+solution: `**Étape 1** : prix d'un livre : $${N(p * n)} \\div ${n} = ${N(p)}$ €.\n**Étape 2** : $${m} \\times ${N(p)} = ${N(p * m)}$ €.\n**Conclusion** : $${m}$ livres coûtent $${N(p * m)}$ €.`,
 _v: { k: '5P1.unit', p, m }
 });
 }
@@ -1090,7 +1099,7 @@ _v: { k: '5P1.coef', x: x * 10, sx: x * 10 * k, y: y * 10 }
 if (fam === 'reconnaitre') {
 const k = R(3, 9) / 2, xs = [R(2, 5), R(6, 9), R(10, 14)], prop = Math.random() < 0.5;
 const ys = xs.map((x, i) => (!prop && i === 2 ? x * k + this.randChoice([-1, 1]) : x * k));
-const tab = `| Durée (min) | ${xs.map(x => `$${x}$`).join(' | ')} |\n|:-:|:-:|:-:|:-:|\n| Prix (€) | ${ys.map(y => `$${N(y)}$`).join(' | ')} |`;
+const tab = `| Durée (h) | ${xs.map(x => `$${x}$`).join(' | ')} |\n|:-:|:-:|:-:|:-:|\n| Prix (€) | ${ys.map(y => `$${N(y)}$`).join(' | ')} |`;
 const good = prop ? `Oui, car les quotients prix ÷ durée sont tous égaux à ${this._h5_a(k)}` : 'Non, car les quotients prix ÷ durée ne sont pas tous égaux';
 return this._h5_mcq({
 title: 'Reconnaître la proportionnalité par les quotients',
@@ -1150,23 +1159,23 @@ _v: { k: '5P1.nuage', cas, xs, kk: cas === 'origine' ? k : kd, b: cas === 'decal
 }
 if (fam === 'graphique_lecture' || fam === 'graphique_coef') {
 const k = this.randChoice([2, 3, 4, 5, 6, 8]), xMax = 10, x = R(2, 9), xo = R(12, 30);
-const fig = this._h5_curve([[0, 0], [xMax, k * xMax]], 1, k, 'Volume (L)', 'Masse (kg)', xMax, k * xMax);
+const fig = this._h5_curve([[0, 0], [xMax, k * xMax]], 1, k, 'Volume (L)', 'Prix (€)', xMax, k * xMax);
 if (fam === 'graphique_lecture') return this._h5_q({
 title: 'Lire un graphique de proportionnalité',
-statement: `Le graphique représente la masse d'un liquide en fonction de son volume.\n**Quelle est la masse (en kg) de $${x}$ L de ce liquide ?**\n${fig}`,
+statement: `Le graphique représente le prix d'un jus de fruits en fonction de son volume.\n**Quel est le prix (en €) de $${x}$ L de ce jus ?**\n${fig}`,
 answer: String(k * x),
 hint1: 'Place-toi sur l\'axe horizontal à la valeur du volume, monte jusqu\'à la droite, puis lis la valeur sur l\'axe vertical.',
 hint2: `**Graphique et proportionnalité** : deux grandeurs sont proportionnelles lorsque leur représentation graphique est une **droite passant par l'origine**. Ici, cherche le point de cette droite d'abscisse $${x}$ et lis son ordonnée.`,
-solution: `En partant de $${x}$ sur l'axe des volumes, on rejoint la droite puis on lit $${k * x}$ sur l'axe des masses.\n**Conclusion** : $${x}$ L pèsent $${k * x}$ kg.`,
+solution: `En partant de $${x}$ sur l'axe des volumes, on rejoint la droite puis on lit $${k * x}$ sur l'axe des prix.\n**Conclusion** : $${x}$ L coûtent $${k * x}$ €.`,
 _v: { k: '5P1.gr', kk: k, x }
 });
 return this._h5_q({
 title: 'Défi : au-delà du graphique',
-statement: `Le graphique représente la masse d'un liquide en fonction de son volume.\n**Quelle est la masse (en kg) de $${xo}$ L de ce liquide ?** (la valeur n'est pas lisible directement)\n${fig}`,
+statement: `Le graphique représente le prix d'un jus de fruits en fonction de son volume.\n**Quel est le prix (en €) de $${xo}$ L de ce jus ?** (la valeur n'est pas lisible directement)\n${fig}`,
 answer: String(k * xo),
 hint1: 'La droite passe par l\'origine : la situation est proportionnelle. Lis un point de la droite pour trouver le coefficient de proportionnalité.',
 hint2: "**Graphique et proportionnalité** : une droite passant par l'origine représente une situation de proportionnalité ; le coefficient est le quotient « ordonnée ÷ abscisse » d'un point de la droite.",
-solution: `**Étape 1** : la droite passe par l'origine et par le point $(${xMax} ; ${k * xMax})$ : coefficient $= ${k * xMax} \\div ${xMax} = ${k}$ kg par litre.\n**Étape 2** : $${xo} \\times ${k} = ${k * xo}$.\n**Conclusion** : $${xo}$ L pèsent $${k * xo}$ kg.`,
+solution: `**Étape 1** : la droite passe par l'origine et par le point $(${xMax} ; ${k * xMax})$ : coefficient $= ${k * xMax} \\div ${xMax} = ${k}$ € par litre.\n**Étape 2** : $${xo} \\times ${k} = ${k * xo}$.\n**Conclusion** : $${xo}$ L coûtent $${k * xo}$ €.`,
 _v: { k: '5P1.gr', kk: k, x: xo }
 });
 }
@@ -1174,7 +1183,7 @@ if (fam === 'echelle_trouver') {
 const n = this.randChoice([1000, 2000, 5000, 10000, 25000, 50000, 100000]), d = R(2, 15), D = d * n;
 return this._h5_q({
 title: 'Défi : retrouver l\'échelle',
-statement: `Sur une carte, deux villages sont distants de $${d}$ cm. En réalité, ils sont distants de $${N(D / 100000)}$ km.\nL'échelle de la carte s'écrit $\\frac{1}{n}$. **Quelle est la valeur de $n$ ?**`,
+statement: `${D < 200000 ? 'Sur un plan, deux arbres' : 'Sur une carte, deux villages'} sont distants de $${d}$ cm. En réalité, ils sont distants de $${N(D / 100000)}$ km.\nL'échelle ${D < 200000 ? 'du plan' : 'de la carte'} s'écrit $\\frac{1}{n}$. **Quelle est la valeur de $n$ ?**`,
 answer: String(n),
 hint1: 'Exprime la distance réelle en centimètres, puis cherche combien de fois elle contient la distance sur la carte.',
 hint2: "**Échelle** $=\\dfrac{\\text{distance sur la carte}}{\\text{distance réelle}}$, les deux distances étant exprimées **dans la même unité**. $1\\text{ km} = 100\\,000\\text{ cm}$.",
@@ -1183,7 +1192,7 @@ _v: { k: '5P1.ech', d, D }
 });
 }
 if (fam === 'pourcentage_evolution') {
-const P0 = R(2, 20) * 10, t = this.randChoice([10, 15, 20, 25, 30, 40]), down = Math.random() < 0.6, P1 = P0 * (down ? 100 - t : 100 + t) / 100;
+const P0 = this.randChoice([20, 30, 40, 50, 60, 70, 80, 90, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200]), t = this.randChoice([10, 15, 20, 25, 30, 40]), down = Math.random() < 0.6, P1 = P0 * (down ? 100 - t : 100 + t) / 100;
 return this._h5_q({
 title: 'Défi : retrouver un pourcentage',
 statement: `Le prix d'un article passe de $${P0}$ € à $${N(P1)}$ €.\n**De quel pourcentage a-t-il ${down ? 'baissé' : 'augmenté'} ?** (donner le nombre)`,
@@ -1213,11 +1222,11 @@ return Number.isInteger(v) ? this._6tex(v) : v.toFixed(2).replace('.', '{,}');
 generate6P1(tier = 1, mastery = 0) {
 const t = this.resolveTier(tier);
 const mk = (o) => this._6qB('6P1', t, Object.assign({ skill: 'Résoudre' }, o));
-const items = [['croissants', 'croissant', 1, 2, 8, 16], ['cahiers', 'cahier', 2, 5, 15, 45], ['stylos', 'stylo', 1, 3, 5, 25], ['tickets de bus', 'ticket', 1, 3, 12, 25], ['baguettes', 'baguette', 1, 2, 9, 14], ['places de cinéma', 'place', 7, 12, 65, 120], ['pots de peinture', 'pot', 9, 25, 85, 240]];
+const items = [['crêpes', 'crêpe', 2, 4, 15, 38], ['cahiers', 'cahier', 2, 5, 15, 45], ['stylos', 'stylo', 2, 4, 5, 35], ['tickets de bus', 'ticket', 2, 3, 12, 25], ['brioches', 'brioche', 2, 5, 15, 45], ['places de cinéma', 'place', 7, 12, 65, 120], ['pots de peinture', 'pot', 9, 25, 85, 240]];
 const scaleBar = (R) => {
 const trait = 'stroke="var(--text-main, #334155)" stroke-width="3"';
 return this._6svg(170, 60, `<line x1="35" y1="30" x2="135" y2="30" ${trait}/><line x1="35" y1="23" x2="35" y2="37" ${trait}/><line x1="135" y1="23" x2="135" y2="37" ${trait}/>` +
-this._6svgText(85, 20, '1 cm', { size: 13 }) + this._6svgText(85, 52, `${R} m`, { size: 13 }), 190);
+this._6svgText(85, 20, '1 cm', { size: 13 }) + this._6svgText(85, 52, `${R} m`, { size: 13 }), 190).replace('<svg ', `<svg role="img" aria-label="Échelle graphique : un segment de 1 cm représente ${R} m." `);
 };
 const table = (h1, h2, r1, r2) => `$$\\begin{array}{|l|${r1.map(() => 'c').join('|')}|}\\hline \\text{${h1}} & ${r1.join(' & ')} \\\\ \\hline \\text{${h2}} & ${r2.join(' & ')} \\\\ \\hline \\end{array}$$`;
 if (t === 1) {
@@ -1255,7 +1264,7 @@ _v: { k: '6P1.isprop', xs, ys }
 return this._6mcq(q, prop ? 'Oui' : 'Non', ['Oui', 'Non']);
 }
 const ing = this.randChoice([['farine', 'g'], ['sucre', 'g'], ['lait', 'mL'], ['beurre', 'g'], ['chocolat', 'g']]);
-const p = this.randChoice([2, 3, 4, 5, 6]), qty = p * this.randInt(5, 40);
+const p = this.randChoice([2, 3, 4, 5, 6]), qty = p * 5 * this.randInt(3, 8);
 const f = this.randChoice([2, 3, 4]);
 const half = Math.random() < 0.35 && p % 2 === 0;
 const p2 = half ? p / 2 : p * f;
@@ -1394,7 +1403,7 @@ _v: { k: '6P1.scalerev', real_m, E: R * 100 }
 if (sub === 'fourth') {
 const s = this.randChoice([
 { uMin: 6, uMax: 20, x1s: [2, 3, 4, 5, 6, 8], x2Max: 20, txt: (A, x, y) => [`Un robinet remplit $${A}$ L en $${x}$ minutes.`, `Combien de litres remplit-il en $${y}$ minutes ?`] },
-{ uMin: 4, uMax: 9, x1s: [2, 3, 4, 5, 6, 8], x2Max: 20, txt: (A, x, y) => [`Une voiture consomme $${A}$ L de carburant pour $${x}$ centaines de kilomètres.`, `Combien consomme-t-elle pour $${y}$ centaines de kilomètres ?`] },
+{ uMin: 4, uMax: 9, x1s: [2, 3, 4, 5, 6, 8], x2Max: 20, txt: (A, x, y) => [`Un tracteur consomme $${A}$ L de carburant en $${x}$ heures de travail.`, `Combien de litres consomme-t-il en $${y}$ heures ?`] },
 { uMin: 12, uMax: 20, x1s: [2, 3, 4, 5], x2Max: 7, txt: (A, x, y) => [`Un cycliste roulant à vitesse constante parcourt $${A}$ km en $${x}$ heures.`, `Quelle distance parcourt-il en $${y}$ heures ?`] },
 { uMin: 2, uMax: 5, x1s: [2, 3, 4, 5, 6, 8], x2Max: 9, txt: (A, x, y) => [`$${x}$ kg de pommes coûtent $${A}$ €.`, `Combien coûtent $${y}$ kg de ces pommes ?`] }
 ]);
@@ -2148,4 +2157,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-05"] = "16fc4d";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-05"] = "bd2428";

@@ -1145,4 +1145,4 @@ fautes: [{ a: String(autre), m: tot ? 'C\'est l\'aire de la partie commune. On d
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["4G3"] = "6ec25b";
+(window.MathsChapitres = window.MathsChapitres || {})["4G3"] = "49b511";

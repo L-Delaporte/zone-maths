@@ -149,11 +149,12 @@
       const contrePremier = () => {
         const premier = (n) => suite(Math.floor(Math.sqrt(n)) - 1, (i) => i + 2).every((f) => n % f);
         let a, b, n;
-        do { a = 2 * rnd(2, 15); b = pick([3, 5, 7, 11, 13, 17, 19, 23]); n = 0; while (premier(a * n + b)) n++; } while (G.gcd(a, b) > 1 || n < 2 || n > 5);
+        const cible = pick([2, 2, 3, 3, 4]);
+        do { a = 2 * rnd(2, 15); b = pick([3, 5, 7, 11, 13, 17, 19, 23]); n = 0; while (premier(a * n + b)) n++; } while (G.gcd(a, b) > 1 || n !== cible);
         const v = a * n + b; let f = 2; while (v % f) f++;
         return exo({
           title: 'Plus petit contre-exemple', skill: 'Infirmer une conjecture par un contre-exemple',
-          statement: `On considère la conjecture : « Pour tout entier naturel $n$, le nombre $${a}n + ${b}$ est un nombre premier. »\n\nQuel est le plus petit entier naturel $n$ qui est un contre-exemple ?`, answer: String(n),
+          statement: `**Pour aller plus loin** : on considère la conjecture : « Pour tout entier naturel $n$, le nombre $${a}n + ${b}$ est un nombre premier. »\n\nQuel est le plus petit entier naturel $n$ qui est un contre-exemple ?`, answer: String(n),
           hint1: 'Calcule les premières valeurs, à partir de $n = 0$, et teste si chacune est un nombre premier.', hint2: 'Pour chaque valeur, cherche un diviseur parmi $3$, $5$, $7$, $11$…',
           solution: `${suite(n, (i) => `Pour $n = ${i}$ : on obtient $${a * i + b}$, qui est premier.`).join('\n\n')}\n\nPour $n = ${n}$ : on obtient $${v} = ${f} \\times ${v / f}$, qui n'est pas premier.\n\nLe plus petit contre-exemple est donc $n = ${n}$, et la conjecture est fausse.`
         });
@@ -305,7 +306,7 @@
         });
       };
       const volume = () => {
-        const r = rnd(2, 6), h = rnd(3, 12), H = 3 * rnd(1, 5), s = 3 * rnd(1, 4);
+        const r = rnd(3, 6), h = rnd(3, 12), H = 3 * rnd(1, 5), s = 3 * rnd(2, 5);
         const [de, donnees, k, formule, indice] = pick([
           ['du cylindre', `Un cylindre a pour rayon $${r}$ cm et pour hauteur $${h}$ cm.`, r * r * h, `\\pi r^2 h = \\pi \\times ${r}^2 \\times ${h}`, 'Le volume d\'un cylindre est le produit de l\'aire de sa base par sa hauteur.'],
           ['du cône', `Un cône de révolution a pour rayon $${r}$ cm et pour hauteur $${H}$ cm.`, r * r * H / 3, `\\dfrac{1}{3}\\pi r^2 h = \\dfrac{1}{3} \\times \\pi \\times ${r}^2 \\times ${H}`, 'Un cône occupe le tiers du cylindre de même base et de même hauteur.'],
@@ -318,7 +319,7 @@
         });
       };
       const agrandir = () => {
-        const [k, z] = pick([[2, 1], [3, 1], [5, 1], [10, 1], [1.5, 8], [0.5, 8], [0.1, 1000]]), aire = Math.random() < 0.5, x = z === 1 ? rnd(4, 30) : z === 8 ? 8 * rnd(2, 15) : 1000 * rnd(2, 9), e = aire ? 2 : 3, y = x * k ** e, u = aire ? 'cm²' : 'cm³';
+        const [k, z] = pick([[2, 1], [3, 1], [5, 1], [10, 1], [1.5, 8], [0.5, 8], [0.1, 1000]]), aire = k !== 2 && Math.random() < 0.5, x = z === 1 ? rnd(4, 30) : z === 8 ? 8 * rnd(2, 15) : 1000 * rnd(2, 9), e = aire ? 2 : 3, y = x * k ** e, u = aire ? 'cm²' : 'cm³';
         return exo({
           title: 'Effet d\'un agrandissement ou d\'une réduction', skill: 'Connaître l\'effet d\'un agrandissement sur les aires et les volumes',
           statement: `Un solide a ${aire ? 'une aire totale' : 'un volume'} de $${nb(x)}$ ${u}. On en fabrique ${k > 1 ? 'un agrandissement' : 'une réduction'} de rapport $${nb(k)}$.\n\nCalculer ${aire ? 'l\'aire totale' : 'le volume'} du nouveau solide, en ${u}.`, answer: txt(y),
@@ -366,7 +367,7 @@
         return svg(360, demi ? 128 : 236, `Diagramme ${demi ? 'semi-circulaire' : 'circulaire'}. Angles des secteurs : ${noms.map((n, i) => `${n} : ${deg[i]}°`).join(' ; ')}.`, body);
       };
       const enBarres = (question) => {
-        const t = pick(THEMES), N = pick([20, 40, 100, 200]), p = parts(), val = p.map((x) => x * N / 100), i = rnd(0, 3);
+        const t = pick(THEMES), N = pick(question === 'total' ? [20, 40, 100, 200] : [20, 40, 200]), p = parts(), val = p.map((x) => x * N / 100), i = rnd(0, 3);
         const intro = `${t.q}. Voici les résultats :${barres(t.v, val, N / 20)}`;
         if (question === 'total') return exo({
           title: 'Lire un diagramme en barres', skill: 'Lire des effectifs sur un diagramme en barres', statement: `${intro}Quel est l'effectif total de cette série ?`, answer: String(N),
@@ -393,7 +394,7 @@
       };
       const mediane = () => {
         const axe = pick(NUM);
-        let e, N; do { e = VAL.map(() => rnd(1, 8)); N = total(e); } while (N % 2 === 0);
+        const but = pick([0, 1, 1, 1, 2, 2, 3, 3, 3, 4]); let e, N, s; do { e = VAL.map(() => rnd(1, but % 4 ? 8 : 4)); if (but % 4 === 0) e[but] = rnd(7, 9); N = total(e); s = 0; } while (N % 2 === 0 || (but % 4 && Math.max(...e) === e[but]) || e.findIndex((x) => (s += x) >= (N + 1) / 2) !== but);
         const r = (N + 1) / 2, cum = e.map((v, i) => total(e.slice(0, i + 1))), m = cum.findIndex((c) => c >= r);
         return exo({
           title: 'Médiane lue sur un diagramme en barres', skill: 'Déterminer une médiane à partir d\'un graphique',
@@ -510,7 +511,7 @@
         return exo({
           title: 'Suite issue d\'un motif : plus grande étape', skill: 'Utiliser une formule explicite pour chercher un rang', statement: `${pose(m)}\n\nOn dispose de $${N}$ ${m.u}. Quel est le numéro de la plus grande étape que l'on peut construire ?`, answer: String(n),
           hint1: 'Exprime d\'abord $u_n$ en fonction de $n$.', hint2: `Cherche le plus grand entier $n$ tel que $u_n \\leqslant ${N}$.`,
-          solution: `${debut(m)} À chaque étape, on ajoute $${r}$ ${m.u}, donc $u_n = ${expr(m.q)}$.\n\nOn résout $${expr(m.q)} \\leqslant ${N}$, soit ${c ? `$${r}n \\leqslant ${N - c}$, c'est-à-dire ` : ''}$n \\leqslant \\dfrac{${N - c}}{${r}}$, et $\\dfrac{${N - c}}{${r}} \\approx ${nb(Math.round((N - c) / r * 10) / 10)}$.\n\nLe plus grand entier qui convient est $${n}$ : l'étape $${n}$ demande $${U(m, n)}$ ${m.u}, et l'étape $${n + 1}$ en demanderait $${U(m, n + 1)}$.`
+          solution: `${debut(m)} À chaque étape, on ajoute $${r}$ ${m.u}, donc $u_n = ${expr(m.q)}$.\n\nOn résout $${expr(m.q)} \\leqslant ${N}$, soit ${c ? `$${r}n \\leqslant ${N - c}$, c'est-à-dire ` : ''}$n \\leqslant \\dfrac{${N - c}}{${r}}$, et $\\dfrac{${N - c}}{${r}} ${10 * (N - c) % r ? '\\approx' : '='} ${nb(Math.round((N - c) / r * 10) / 10)}$.\n\nLe plus grand entier qui convient est $${n}$ : l'étape $${n}$ demande $${U(m, n)}$ ${m.u}, et l'étape $${n + 1}$ en demanderait $${U(m, n + 1)}$.`
         });
       };
       const PAIRES = [
@@ -592,8 +593,8 @@
     },
 
     complement_1S2(tier) {
-      const X = pick(['le gain, en euros, à un jeu', 'la durée, en minutes, d\'un trajet', 'la masse, en grammes, d\'une pomme', 'le nombre de points marqués en une partie']);
-      const mu = rnd(5, 40) * (/masse/.test(X) ? 5 : 1), rac = pick([5, 10, 20]), n = rac * rac, sigma = pick([1, 1.5, 2, 2.5, 3, 4, 5]) * (/masse/.test(X) ? 5 : 1), e = G.roundNum(2 * sigma / rac, 6), N = pick([200, 500, 1000, 2000]);
+      const X = pick(['le montant, en euros, d\'un achat dans une librairie', 'la durée, en minutes, d\'un trajet', 'la masse, en grammes, d\'une pomme', 'le nombre de points marqués en une partie']);
+      const mu = rnd(24, 40) * (/masse/.test(X) ? 5 : 1), rac = pick([5, 10, 20]), n = rac * rac, sigma = pick([1, 1.5, 2, 2.5, 3, 4, 5]) * (/masse/.test(X) ? 5 : 1), e = G.roundNum(2 * sigma / rac, 6), N = pick([200, 500, 1000, 2000]);
       const pose = `Soit $X$ ${X}. Son espérance est $\\mu = ${nb(mu)}$ et son écart-type est $\\sigma = ${nb(sigma)}$.`;
       const calcul = `$\\dfrac{2\\sigma}{\\sqrt{n}} = \\dfrac{2 \\times ${nb(sigma)}}{\\sqrt{${n}}} = \\dfrac{${nb(2 * sigma)}}{${rac}} = ${nb(e)}$`;
       const ecart = () => exo({
@@ -603,7 +604,9 @@
         solution: `${calcul}.\n\nLa moyenne d'un échantillon de cette taille est le plus souvent à une distance d'au plus $${nb(e)}$ de l'espérance.`
       });
       const proportion = () => {
-        const c = Math.round(N * (0.94 + rnd(0, 25) / 1000)), dehors = tier === 2;
+        const dehors = tier === 2;
+        let c;
+        do { c = Math.round(N * (0.94 + rnd(0, 25) / 1000)); } while (20 * c === 19 * N); // jamais 0,95, la valeur connue d'avance
         return exo({
           title: 'Proportion d\'échantillons proches de l\'espérance', skill: 'Interpréter une simulation de N échantillons',
           statement: `${pose} On simule $N = ${nb(N)}$ échantillons de taille $n = ${n}$ de $X$ et l'on calcule la moyenne $m$ de chacun. ${dehors ? `Pour $${N - c}$ échantillons, la moyenne $m$ est à une distance strictement supérieure à $\\dfrac{2\\sigma}{\\sqrt{n}}$ de $\\mu$.` : `Pour $${nb(c)}$ d'entre eux, la moyenne $m$ est à une distance d'au plus $\\dfrac{2\\sigma}{\\sqrt{n}}$ de $\\mu$.`}\n\nQuelle est la proportion d'échantillons pour lesquels $|m - \\mu| \\leqslant \\dfrac{2\\sigma}{\\sqrt{n}}$ ?\n\n*Donner un nombre décimal.*`, answer: txt(c / N),
@@ -619,10 +622,10 @@
       });
       const programme = () => {
         const k = 10, bons = rnd(6, 9), pas = e / 10, dedans = (i) => i < bons;
-        const v = melange(suite(k, (i) => G.roundNum(mu + (Math.random() < 0.5 ? -1 : 1) * pas * (dedans(i) ? rnd(0, 9) : rnd(12, 19)), 4)));
+        const v = melange(suite(k, (i) => G.roundNum(mu + (i === k - 1 || Math.random() < 0.5 ? -1 : 1) * pas * (dedans(i) ? rnd(0, 9) : rnd(12, 19)), 4)));
         return exo({
           title: 'Lire un programme sur les moyennes d\'échantillons', skill: 'Lire un programme de simulation en Python',
-          statement: `${pose} La liste \`moyennes\` contient les moyennes de $${k}$ échantillons de taille $n = ${n}$ de $X$.${code(['from math import sqrt', '', `moyennes = [${v.join(', ')}]`, `mu, sigma, n = ${mu}, ${sigma}, ${n}`, 'c = 0', 'for m in moyennes:', '    if abs(m - mu) <= 2 * sigma / sqrt(n):', '        c = c + 1', 'print(c / len(moyennes))'])}Quel nombre ce programme affiche-t-il ?`, answer: txt(bons / k),
+          statement: `${pose} La liste \`moyennes\` contient les moyennes de $${k}$ échantillons de taille $n = ${n}$ de $X$.${code(['from math import sqrt', '', 'moyennes = [', `    ${v.slice(0, 4).join(', ')},`, `    ${v.slice(4, 8).join(', ')},`, `    ${v.slice(8).join(', ')}]`, `mu, sigma, n = ${mu}, ${sigma}, ${n}`, 'c = 0', 'for m in moyennes:', '    if abs(m - mu) <= 2 * sigma / sqrt(n):', '        c = c + 1', 'print(c / len(moyennes))'])}Quel nombre ce programme affiche-t-il ?`, answer: txt(bons / k),
           hint1: 'La variable `c` compte les moyennes qui vérifient la condition du test.', hint2: 'Calcule la valeur de `2 * sigma / sqrt(n)`, puis l\'intervalle dans lequel la moyenne doit se trouver.',
           solution: `${calcul} : le programme compte les moyennes comprises entre $${nb(mu - e)}$ et $${nb(mu + e)}$.\n\nCelles qui conviennent sont ${ligne(v.filter((x) => Math.abs(x - mu) <= e))} : il y en a $${bons}$.\n\nLe programme affiche la proportion $\\dfrac{${bons}}{${k}} = ${nb(bons / k)}$.`
         });
@@ -1059,7 +1062,7 @@
       };
       const variation = () => {
         const c = rnd(1, 6), g = pick([[`\\dfrac{x^n}{x + ${c}}`, `x + ${c} > 0`, 'x'], [`\\dfrac{x^n}{x^2 + ${c}}`, `x^2 + ${c} > 0`, 'x'], [`x^n e^{${c > 1 ? c : ''}x}`, `e^{${c > 1 ? c : ''}x} > 0`, 'x'], [`x^n e^{-${c > 1 ? c : ''}x}`, `e^{-${c > 1 ? c : ''}x} > 0`, 'x']]);
-        const [A, B, dec, puiss, expr, pos] = pick([['0', '1', true, 'x', g[0], g[1]], ['0', '1', true, 'x', g[0], g[1]], ['1', String(rnd(2, 4)), false, 'x', g[0], g[1]], ['1', 'e', true, '(\\ln x)', c > 1 ? `x^${c}(\\ln x)^n` : 'x(\\ln x)^n', c > 1 ? `x^${c} > 0` : 'x > 0']]);
+        const [A, B, dec, puiss, expr, pos] = pick([['0', '1', true, 'x', g[0], g[1]], ['1', String(rnd(2, 4)), false, 'x', g[0], g[1]], ['1', String(rnd(2, 4)), false, 'x', g[0], g[1]], ['1', 'e', true, '(\\ln x)', c > 1 ? `x^${c}(\\ln x)^n` : 'x(\\ln x)^n', c > 1 ? `x^${c} > 0` : 'x > 0']]);
         const base = puiss === 'x' ? 'x' : '\\ln x', op = dec ? '\\leqslant' : '\\geqslant', non = dec ? '\\geqslant' : '\\leqslant', [oui, faux] = dec ? ['décroissante', 'croissante'] : ['croissante', 'décroissante'];
         return qcm({
           title: 'Sens de variation d\'une suite d\'intégrales', skill: 'Comparer deux intégrales par comparaison de fonctions',

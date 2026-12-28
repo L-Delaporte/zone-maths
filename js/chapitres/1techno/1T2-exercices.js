@@ -1120,4 +1120,4 @@ propositions: P.map(([a, f, m, g], i) => ({ t: vrais[i] ? a : f, v: vrais[i], p:
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1T2"] = "dd48ce";
+(window.MathsChapitres = window.MathsChapitres || {})["1T2"] = "3c35be";

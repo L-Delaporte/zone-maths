@@ -47,7 +47,7 @@
       if (tier > 3) return null;
       const [a, b, d] = pick([[25, 4, 100], [5, 2, 10], [50, 2, 100], [20, 5, 100], [250, 4, 1000], [125, 8, 1000]]), k = tier === 1 || d === 1000 ? rnd(3, 9, [b]) : rnd(12, 48, [20, 25, 30, 40]);
       const choix = 'Quand deux facteurs donnent $10$, $100$ ou $1\\,000$, on les regroupe d\'abord : le calcul se fait de tête. Sinon, on calcule dans l\'ordre.';
-      if (d < 1000 && Math.random() < 0.6) {
+      if (Math.random() < 0.6) {
         return comparer({
           sujet: `On calcule $${a} \\times ${k} \\times ${b}$.`,
           lea: `Elle calcule de gauche à droite : $${a} \\times ${k} = \\square$, puis elle multiplie ce résultat par $${b}$ et trouve $${a * k * b}$.`,
@@ -66,7 +66,7 @@
     },
     methode_6P1(tier) {
       if (tier > 3) return null;
-      const n = rnd(2, 6), k = rnd(2, 5), u = tier === 1 ? rnd(2, 9) : pick([1.5, 2.5, 3.5, 4.5]), P = n * u;
+      const n = rnd(2, 6), k = rnd(2, 5), u = tier === 1 ? rnd(2, 4) : pick([1.5, 2.5, 3.5, 4.5]), P = n * u;
       return comparer({
         sujet: `$${n}$ cahiers identiques coûtent $${euro(P)}$ €. On cherche le prix de $${n * k}$ cahiers.`,
         lea: `Elle calcule le prix d'un cahier : $${euro(P)} \\div ${n} = ${euro(u)}$, puis $${n * k} \\times ${euro(u)} = ${euro(P * k)}$. Le prix est $${euro(P * k)}$ €.`,
@@ -208,15 +208,14 @@
     },
     methode_2N4(tier) {
       if (tier > 3) return null;
-      const x = rnd(1, 6), y = rnd(1, 6, [x]), a = rnd(2, 5), b = rnd(2, 5), c = rnd(2, 5, [a]);
-      const s = a * x + b * y, t = c * x - b * y;
+      const p = rnd(1, 9), r = rnd(2, 9, [p]), a = p + r, b = p - r, f = (z) => (z > 0 ? `(x - ${z})` : `(x + ${-z})`);
       return comparer({
-        sujet: `On cherche le couple $(x ; y)$ tel que $${a}x + ${b}y = ${s}$ et $${c}x - ${b}y = ${t}$.`,
-        lea: `Elle isole $y$ dans la première équation, le remplace dans la seconde, puis résout. Elle trouve $x = ${x}$ et $y = ${y}$.`,
-        tom: `Il ajoute les deux équations membre à membre : $${a + c}x = \\square$. Il trouve $x = ${x}$, puis $y = ${y}$.`,
-        answer: String(s + t), indice1: `Que deviennent $${b}y$ et $-${b}y$ quand on ajoute les deux équations ?`, indice2: `Ajoute les seconds membres : $${s} ${sg(t)}$.`,
-        solution: `Les termes en $y$ s'annulent : $(${a}x + ${b}y) + (${c}x - ${b}y) = ${a + c}x$. Le second membre est $${s} ${sg(t)} = ${s + t}$. En divisant par $${a + c}$, on trouve bien $${x}$ pour la première inconnue.`,
-        choix: 'Les coefficients de $y$ sont opposés : la combinaison est immédiate et sans fraction. La substitution est préférable quand une inconnue a pour coefficient $1$ ou $-1$.'
+        sujet: `On résout l'équation $(x - ${p})^2 = ${r * r}$.`,
+        lea: `Elle écrit que le nombre $x - ${p}$ a pour carré $${r * r}$ : $x - ${p} = ${r}$ ou $x - ${p} = -${r}$.`,
+        tom: `Il passe tout dans un membre, puis factorise la différence de deux carrés : $(x - \\square)${f(b)} = 0$.`,
+        answer: String(a), indice1: 'Dans quelle identité remarquable trouve-t-on une différence de deux carrés ?', indice2: `$(x - ${p})^2 - ${r}^2 = (x - ${p} - ${r})(x - ${p} + ${r})$.`,
+        solution: `Tom obtient $(x - ${p} - ${r})(x - ${p} + ${r}) = 0$, soit $(x - ${a})${f(b)} = 0$. Les deux méthodes donnent les mêmes solutions : $${a}$ et $${b}$.`,
+        choix: 'Quand l\'équation dit qu\'un carré est égal à un nombre positif, la méthode de Léa est la plus courte, à condition de ne pas oublier le nombre négatif. Celle de Tom sert dès que l\'on peut factoriser.'
       });
     },
     methode_2N5(tier) {
@@ -243,7 +242,7 @@
     },
     methode_1A1(tier) {
       if (tier > 3) return null;
-      const u = tier === 1 ? 1 : pick([1, -1, 2]), v = rnd(2, 9, [u]) * (tier === 3 ? pick([1, -1]) : 1), S = u + v, P = u * v;
+      const u = pick([-1, 2]), v = rnd(2, 9, [u]) * (tier === 3 ? pick([1, -1]) : 1), S = u + v, P = u * v; // jamais 1 : l'autre racine serait le produit, écrit dans l'énoncé
       if (S === 0) return this.methode_1A1(tier);
       const co = Math.abs(S) === 1 ? '' : Math.abs(S);
       return comparer({

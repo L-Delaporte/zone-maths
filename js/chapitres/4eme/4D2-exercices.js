@@ -1173,4 +1173,4 @@ solution: `Il y a $6 \\times 6 = 36$ issues équiprobables. On compte les cases 
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["4D2"] = "6ec25b";
+(window.MathsChapitres = window.MathsChapitres || {})["4D2"] = "49b511";

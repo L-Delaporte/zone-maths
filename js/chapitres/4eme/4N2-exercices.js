@@ -1237,4 +1237,4 @@ fautes: [{ a: String(m / b), m: 'C\'est le nombre de tours de la grande roue. On
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["4N2"] = "6ec25b";
+(window.MathsChapitres = window.MathsChapitres || {})["4N2"] = "49b511";

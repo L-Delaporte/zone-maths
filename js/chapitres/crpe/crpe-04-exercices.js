@@ -2672,7 +2672,8 @@ solution: `$$C = ${a} \\times ${x} - ${b} = ${a * x} - ${b} = ${ans}$$`
 } else if (subType === 'b_minus_ax') {
 const a = this.randInt(2, 5);
 const x = this.randInt(2, 5);
-const b = a * x + this.randInt(2, 10);
+let b = a * x + this.randInt(2, 10);
+if (b === 2 * a * x) b += 1;
 const ans = b - a * x;
 return {
 chapterId: '5N5',
@@ -2701,7 +2702,7 @@ solution: `$$E = ${a} \\times (${x} + ${b}) = ${a} \\times ${x + b} = ${ans}$$`
 };
 } else {
 const a = this.randInt(1, 9);
-const x = this.randInt(2, 6);
+const x = this.randInt(3, 9);
 const ans = x * x + a;
 return {
 chapterId: '5N5',
@@ -2985,6 +2986,8 @@ const simple = [
 [`${a}x + ${b}`, S, `on multiplie $x$ par $${a}$, puis on ajoute $${b}$`, 'une addition', `termes $${a}x$ et $${b}$`],
 [`${b} + ${a}x`, S, `on multiplie $x$ par $${a}$, puis on ajoute $${b}$`, 'une addition', `termes $${b}$ et $${a}x$`],
 [`${a}x - ${b}`, D, `on multiplie $x$ par $${a}$, puis on soustrait $${b}$`, 'une soustraction', `termes $${a}x$ et $${b}$`],
+[`${b} - ${a}x`, D, `on multiplie $x$ par $${a}$, puis on soustrait le résultat de $${b}$`, 'une soustraction', `termes $${b}$ et $${a}x$`],
+[`x^2 - ${b}`, D, `on élève $x$ au carré, puis on soustrait $${b}$`, 'une soustraction', `termes $x^2$ et $${b}$`],
 [`${a}(x + ${b})`, P, `on ajoute $${b}$ à $x$, puis on multiplie par $${a}$`, 'une multiplication', `facteurs $${a}$ et $x + ${b}$`],
 [`${a}(x - ${b})`, P, `on soustrait $${b}$ à $x$, puis on multiplie par $${a}$`, 'une multiplication', `facteurs $${a}$ et $x - ${b}$`],
 [`${a}x^2`, P, `on élève $x$ au carré, puis on multiplie par $${a}$`, 'une multiplication', `facteurs $${a}$ et $x^2$`]
@@ -3220,7 +3223,7 @@ if (v === 'ax') {
 const a = R(2, 9), xT = R(6, 45), x = xT / 10, c = a * xT / 10;
 const [txt, q, nom] = this.randChoice([
 [`Un cahier coûte $x$ €. Lina en achète $${a}$ et paie $${N(c)}$ € en tout.`, "Quel est le prix d'un cahier (en €) ?", 'un cahier coûte', ' €'],
-[`$${a}$ baguettes identiques coûtent $${N(c)}$ € en tout. On note $x$ le prix d'une baguette, en €.`, "Quel est le prix d'une baguette (en €) ?", 'une baguette coûte', ' €'],
+[`$${a}$ stylos identiques coûtent $${N(c)}$ € en tout. On note $x$ le prix d'un stylo, en €.`, "Quel est le prix d'un stylo (en €) ?", 'un stylo coûte', ' €'],
 [`Mises bout à bout, $${a}$ bandes identiques de $x$ m mesurent $${N(c)}$ m.`, "Quelle est la longueur d'une bande (en m) ?", 'une bande mesure', ' m']
 ].map(l => [l[0], l[1], `${l[2]} $${N(x)}$${l[3]}`]));
 return fin(`${a}x = ${N(c)}`, {
@@ -3231,7 +3234,7 @@ _v: { k: '5N5.lin', a, b: 0, c }
 });
 }
 if (v === 'xb') {
-const bT = R(11, 89), xT = R(5, 60), b = bT / 10, x = xT / 10, c = (bT + xT) / 10;
+const bT = R(25, 120), xT = R(3, 19), b = bT / 10, x = xT / 10, c = (bT + xT) / 10;
 return fin(`x + ${N(b)} = ${N(c)}`, {
 statement: `Un colis vide pèse $x$ kg. Une fois rempli avec $${N(b)}$ kg de livres, il pèse $${N(c)}$ kg.\n**Quelle est la masse du colis vide (en kg) ?**`,
 answer: this._h5_a(x),
@@ -3380,7 +3383,7 @@ _v: { k: '5N5.ab', a, b, p, q }
 });
 }
 if (fam === 'subst_carre') {
-const x = R(2, 6), a = R(2, 4), b = R(1, 9), c = R(1, 20);
+const x = R(3, 6), a = R(2, 4), b = R(1, 9), c = R(1, 20);
 const val = a * x * x + b * x - c;
 return this._h5_q({
 title: 'Expression avec un carré',
@@ -3423,6 +3426,18 @@ _v: { k: '5N5.lin', a: 1, b, c }
 });
 }
 if (v === 'zero') {
+if (R(1, 3) > 1) {
+const bb = R(1, 4) === 1 ? R(11, 95) / 10 : R(2, 20), moins = R(0, 1) === 1, sol = moins ? bb : -bb;
+return fin({
+title: 'Égalité dont le second membre est nul',
+statement: `Trouver la valeur de $x$ :\n$$x ${moins ? '-' : '+'} ${N(bb)} = 0$$`,
+answer: this._h5_a(sol),
+hint1: moins ? `Quel nombre, diminué de $${N(bb)}$, donne $0$ ?` : `Quel nombre faut-il ajouter à $${N(bb)}$ pour obtenir $0$ ? Pense aux nombres relatifs.`,
+hint2: `${EQ} Ici, il reste à calculer ${moins ? `$0 + ${N(bb)}$` : `$0 - ${N(bb)}$`}.`,
+solution: `**Étape 1** : on utilise l'opération inverse : $x = 0 ${moins ? '+' : '-'} ${N(bb)}$.\n**Étape 2** : $x = ${N(sol)}$.\n**Vérification** : $${N(sol)} ${moins ? '-' : '+'} ${N(bb)} = 0$.`,
+_v: { k: '5N5.lin', a: 1, b: moins ? -bb : bb, c: 0 }
+});
+}
 const a = R(2, 9), prod = R(0, 1) === 1;
 return fin({
 title: 'Égalité dont le second membre est nul',
@@ -3917,4 +3932,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-04"] = "16fc4d";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-04"] = "bd2428";

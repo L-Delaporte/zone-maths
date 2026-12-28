@@ -1,0 +1,399 @@
+/**
+ * 1A6 (1re, Suites arithmétiques et géométriques) : erreurs fréquentes reconnues et exercices propres au chapitre.
+ * ['fautes_' + id](exercice, outils) et ['familles_' + id]() : voir js/fautes.js et generateForChapter (js/generatorsCore.js).
+ * Recalcul indépendant : scripts/tests/familles/1A6.js.
+ */
+(function () {
+  if (typeof window === 'undefined' || !window.MathsGenerators) return;
+  const G = window.MathsGenerators;
+  const { rnd, pick, melange, cherche, prenom, nb, fr, par, plus, pl, rep, exo, qcm, multi, tableau, programme } = G.atelier;
+  const { C, fig, L, T, rect } = G.atelierFigures;
+
+  /** Nombre lu dans une formule : 1\,300{,}5, -7, \frac{3}{4} */
+  const lu = (t) => {
+    const s = String(t).replace(/[${}]|\\,|\s/g, (c) => (c === '{' || c === '}' ? c : '')).replace(/\{,\}/g, '.').replace(/−/g, '-');
+    const f = s.match(/(-?)\\d?frac\{(-?\d+)\}\{(-?\d+)\}/);
+    if (f) return (f[1] ? -1 : 1) * f[2] / f[3];
+    const m = s.match(/-?\d+(?:\.\d+)?/g);
+    return m ? Number(m[m.length - 1]) : NaN;
+  };
+  const egal = (a, b) => Math.abs(a - b) < 0.006;
+  const unique = (l, cle) => l.filter((e, i) => l.findIndex((x) => cle(x) === cle(e)) === i);
+  /** Erreurs [valeur, message], pour une réponse écrite comme pour un choix « S = 12 » */
+  const nombres = (q, l) => (q.options
+    ? l.flatMap(([v, m]) => q.options.filter((t, i) => i !== q.correctIndex && egal(lu(t.split(/=|\\approx/).pop()), v)).map((a) => ({ a, m })))
+    : unique(l, (e) => Math.round(e[0] * 100)).map(([v, m]) => ({ a: rep(Math.round(v * 100) / 100), m })));
+  /** Même chose pour un couple : [[x, y], message] */
+  const couples = (q, l) => (q.options
+    ? l.flatMap(([[x, y], m]) => q.options.filter((t, i) => { const [a, b] = t.split(' et ').map((s) => lu(s.split('=').pop())); return i !== q.correctIndex && egal(a, x) && egal(b, y); }).map((a) => ({ a, m })))
+    : unique(l, (e) => e[0].map((v) => Math.round(v * 1000)).join()).map(([[x, y], m]) => ({ a: `(${rep(x)};${rep(y)})`, m })));
+  /** Donnée « nom = valeur » de l'énoncé : donnee(q, 'u_0') */
+  const donnee = (q, nom) => { const i = q.statement.indexOf(`${nom} = `); return i < 0 ? NaN : lu(q.statement.slice(i + nom.length + 3).split('$')[0]); };
+  const raisonDe = (q) => { const m = q.statement.match(/raison (?:\$[rq] = |\$)([^$]*)\$/); return m ? lu(m[1]) : NaN; };
+  const points = (q) => [...q.statement.matchAll(/\((\d+) ; ([-−]?[\d,]+)\)/g)].map((m) => Number(m[2].replace('−', '-').replace(',', '.')));
+  const FOIS = (k, mot) => (k === 1 ? `une seule fois ${mot}` : `$${k}$ fois ${mot}`);
+
+  Object.assign(G, {
+    fautes_1A6(q, o) {
+      const s = q.statement;
+      switch (q.title) {
+        case 'Terme d\'une suite arithmétique': {
+          const p = Number(s.match(/terme \$u_(\d)/)[1]), u = donnee(q, `u_${p}`), r = raisonDe(q), n = Number(s.match(/Calculer \$u_\{(\d+)/)[1]), k = n - p;
+          const pas = (j) => [u + j * r, `C'est ce qu'on obtient en ajoutant ${FOIS(j, 'la raison')}. Combien de pas y a-t-il de $u_${p}$ à $u_{${n}}$ ?`];
+          return nombres(q, [pas(k + 1), pas(k - 1), pas(k + 2), [u - k * r, 'Vérifie le signe de la raison : ajouter un nombre négatif fait descendre, ajouter un nombre positif fait monter.'],
+            [k * r, `Tu as calculé ce qu'on ajoute en tout. On part de $u_${p}$, qui n'est pas nul.`], [n * r, 'Tu as multiplié la raison par le rang. Il manque la valeur de départ.'],
+            [u * r + n, 'Les rôles sont mélangés : c\'est la raison que l\'on répète, puis on l\'ajoute au premier terme.'], [(u + r) * k, 'La multiplication ne porte que sur la raison, pas sur le premier terme.']]);
+        }
+        case 'Terme d\'une suite géométrique': {
+          const v = donnee(q, 'v_0'), r = raisonDe(q), n = Number(s.match(/Calculer \$v_(\d)/)[1]);
+          const f = (j) => [v * r ** j, `C'est ce qu'on obtient en multipliant ${FOIS(j, 'par la raison')}. Combien de pas y a-t-il de $v_0$ à $v_${n}$ ?`];
+          return nombres(q, [f(n - 1), f(n + 1), [v * r * n, 'Tu as multiplié la raison par le rang. Une puissance est un produit répété : $q^3 = q \\times q \\times q$.'],
+            [v + n * r, 'Tu as ajouté la raison à chaque pas. Dans une suite géométrique, on multiplie.'], [-v * r ** n, r < 0 ? 'Vérifie le signe : le produit d\'un nombre pair de facteurs négatifs est positif, celui d\'un nombre impair est négatif.' : 'Vérifie le signe : la puissance est positive, le premier terme donne le signe du résultat.'],
+            ...(v === 1 ? [] : [[(v * r) ** n, 'L\'exposant ne porte que sur la raison : calcule la puissance avant de multiplier par $v_0$.']])]);
+        }
+        case 'Reconnaître une suite arithmétique': case 'Reconnaître une suite géométrique': {
+          const geo = /géom/.test(q.title), lit = (t) => { const m = t.match(/raison \$([^$]*)\$(?:.*= ([^$]*)\$)?/); return { g: /géom/.test(t), r: lu(m[1]), u: m[2] ? lu(m[2]) : NaN }; }, J = lit(q.options[q.correctIndex]);
+          return q.options.map((t, i) => {
+            if (i === q.correctIndex) return null;
+            const x = lit(t);
+            if (x.g !== J.g) return { a: t, m: geo ? 'Calcule $u_0$, $u_1$ et $u_2$ : ajoute-t-on toujours le même nombre ?' : 'Calcule $u_0$, $u_1$ et $u_2$ : multiplie-t-on toujours par le même nombre ?' };
+            if (x.r === J.r) return { a: t, m: geo ? 'Pour trouver $u_0$, on remplace $n$ par $0$ partout, y compris dans l\'exposant.' : 'Pour trouver $u_0$, on remplace $n$ par $0$. Tu as peut-être calculé un autre terme.' };
+            if (x.r === -J.r && x.u === J.u) return { a: t, m: geo ? 'Regarde le signe du nombre qui est élevé à la puissance.' : 'Regarde le signe devant le terme en $n$ : la suite monte-t-elle ou descend-elle ?' };
+            return { a: t, m: geo ? 'Le nombre placé devant ne change pas avec $n$. La raison est le nombre par lequel on multiplie à chaque rang.' : 'Les rôles sont échangés : la raison est le nombre qui multiplie $n$.' };
+          }).filter(Boolean);
+        }
+        case 'Suite arithmétique lue sur un nuage de points': {
+          const v = points(q), r = v[1] - v[0], g = Number((s.match(/gradué de \$(\d+)\$/) || [])[1]);
+          return couples(q, [[[v[1], r], 'La raison est bonne. Le premier terme est l\'ordonnée du point d\'abscisse $0$, sur l\'axe vertical.'], [[v[0], v[1]], 'Le second nombre est $u_1$. La raison est ce qu\'on ajoute pour passer de $u_0$ à $u_1$.'],
+            [[v[0], -r], 'Le premier terme est bon. Regarde si les points montent ou descendent.'], ...(g > 1 ? [[[v[0], r / g], `L'axe des ordonnées est gradué de $${g}$ en $${g}$ : un carreau ne vaut pas $1$.`], [[v[0] / g, r / g], `L'axe des ordonnées est gradué de $${g}$ en $${g}$ : un carreau ne vaut pas $1$.`]] : [])]);
+        }
+        case 'Nature d\'une suite lue sur un nuage de points': {
+          const v = points(q);
+          const ar = v[1] - v[0] === v[2] - v[1];
+          return q.options.map((t, i) => {
+            if (i === q.correctIndex) return null;
+            if (/ni arith/.test(t)) return { a: t, m: ar ? 'Compare les écarts $u_1 - u_0$, $u_2 - u_1$, $u_3 - u_2$ : que remarques-tu ?' : 'Les points ne sont pas alignés, mais calcule aussi les quotients $\\dfrac{u_1}{u_0}$ et $\\dfrac{u_2}{u_1}$.' };
+            if (/géom/.test(t)) return { a: t, m: 'Multiplie chaque terme par ce nombre : retrouves-tu bien le terme suivant, à tous les rangs ?' };
+            return { a: t, m: ar ? 'Ajoute cette raison à $u_0$ : retrouves-tu $u_1$ ? Regarde aussi si les points montent ou descendent.' : 'Les points d\'une suite arithmétique sont alignés. Est-ce le cas ici ?' };
+          }).filter(Boolean);
+        }
+        case 'Raison d\'une suite arithmétique': case 'Terme général d\'une suite arithmétique': {
+          const T0 = [...s.matchAll(/u_\{(\d+)\} = (-?\d+)/g)].map((m) => [Number(m[1]), Number(m[2])]), [[p, up], B] = T0, gen = !B;
+          const r = gen ? raisonDe(q) : (B[1] - up) / (B[0] - p), u0 = up - p * r, c = (x, y) => (gen ? [y, x] : [x, y]);
+          return couples(q, [[c(r, up), `La raison est bonne, mais ce premier terme est $u_{${p}}$. Il faut revenir au rang $0$.`], [c(r, up + p * r), `La raison est bonne. Pour revenir de $u_{${p}}$ à $u_0$, on enlève la raison à chaque pas.`],
+            [c(r, u0 + r), 'C\'est $u_1$. Compte de nouveau les pas jusqu\'au rang $0$.'],
+            ...(gen ? [] : [[[-r, up + p * r], `La raison est l'écart entre le terme d'arrivée et le terme de départ : $u_{${B[0]}} - u_{${p}}$, dans cet ordre.`], [[(B[1] - up) / B[0], up], `L'écart se partage entre les pas qui vont du rang $${p}$ au rang $${B[0]}$, et $u_{${p}}$ n'est pas $u_0$.`],
+              [[B[1] - up, up], 'Tu as donné l\'écart total. Il se partage entre plusieurs pas.'], [[B[1] - up, up - p * (B[1] - up)], 'Tu as donné l\'écart total. Il se partage entre plusieurs pas.']])]);
+        }
+        case 'Raison d\'une suite géométrique': {
+          const [[p, a], [, b]] = [...s.matchAll(/v_\{(\d+)\} = (\d+)/g)].map((m) => [Number(m[1]), Number(m[2])]), r = Math.sqrt(b / a), d = (b - a) / 2;
+          return couples(q, [[[r * r, a / r / r], 'Entre ces deux termes, il y a deux pas : ce quotient est $q^2$, pas $q$.'], [[r, a], `La raison est bonne, mais ce premier terme est $v_{${p}}$. Il faut revenir au rang $0$.`], [[r, a / r ** (p - 1)], 'La raison est bonne. C\'est $v_1$ : compte de nouveau les divisions pour revenir au rang $0$.'],
+            [[d, a - p * d], 'Tu as traité la suite comme une suite arithmétique. Ici, on multiplie par la même raison à chaque pas.'], [[r * r, a / r ** (2 * p)], 'Entre ces deux termes, il y a deux pas : ce quotient est $q^2$, pas $q$.']]);
+        }
+        case 'Terme général d\'une suite géométrique': {
+          if (q.options) return [{ a: '$\\frac{3}{32}$', m: 'Compte de nouveau les pas : la suite commence à $v_1$, pas à $v_0$.' }, { a: '$\\frac{3}{8}$', m: 'Compte de nouveau les multiplications nécessaires pour aller de $v_1$ à $v_5$.' }, { a: '$\\frac{1}{16}$', m: 'C\'est la puissance de la raison. Il manque le premier terme.' }];
+          const [, p, x] = s.match(/v_\{(\d+)\} = ([^$]*)\$/), r = raisonDe(q), a = lu(x), n = Number(p);
+          return couples(q, [[[a, r], `La raison est bonne, mais ce nombre est $v_{${n}}$. Il faut $v_0$.`], [[a * r ** n, r], `Pour revenir de $v_{${n}}$ à $v_0$, on divise par la raison à chaque pas.`], ...(n * r === r ** n ? [] : [[[a / (n * r), r], 'Tu as divisé par la raison multipliée par le rang. On divise par une puissance de la raison.']]), [[a - n * r, r], 'Tu as enlevé la raison à chaque pas, comme pour une suite arithmétique. Ici, on divise.']]);
+        }
+        case 'Trouver l\'erreur : nombre de termes d\'une somme':
+          return [1, 2, 3, 4].filter((k) => String(k) !== q.answer).map((k) => ({ a: String(k), m: 'Refais cette ligne en partant de l\'énoncé et de ce qui est écrit avant elle. Combien de termes la somme compte-t-elle vraiment ?' }));
+        case 'Corriger l\'erreur : nombre de termes d\'une somme': {
+          const m = [...s.matchAll(/S = ([\d\\, ]+) \\times \\dfrac\{(-?\d+) \+ (-?\d+)\}\{2\}/g)].pop();
+          if (!m) return [];
+          const [, n, x, y] = m.map(lu);
+          return nombres(q, [[n * (x + y) / 2, 'C\'est le résultat du travail proposé, qui contient l\'erreur. Compte les termes un par un sur un exemple plus court.'], [n * (x + y), 'La somme du premier et du dernier terme se divise par $2$ : on multiplie par leur moyenne.']]);
+        }
+        case 'Somme de termes consécutifs d\'une suite arithmétique': {
+          const u = donnee(q, 'u_0'), r = raisonDe(q), n = Number(s.match(/dots \+ u_\{(\d+)/)[1]), d = u + n * r;
+          return nombres(q, [[n * (u + d) / 2, `Tu as compté $${n}$ termes. Compte-les sur un exemple court : combien y en a-t-il de $u_0$ à $u_2$ ?`], [(n + 1) * (u + d), 'Tu as oublié de diviser par $2$ : on multiplie par la **moyenne** du premier et du dernier terme.'],
+            [(n + 1) * u + n * r, 'La raison ne s\'ajoute pas une seule fois par terme : le dernier terme la contient déjà plusieurs fois. Utilise la moyenne du premier et du dernier.'], [(n + 2) * (u + d + r) / 2, `Tu es allé jusqu'au terme de rang $${n + 1}$. La somme s'arrête avant.`], [d, 'C\'est le dernier terme. On demande la somme de tous les termes.']]);
+        }
+        case 'Somme de termes d\'une suite géométrique': {
+          const v = donnee(q, 'v_0'), r = raisonDe(q), n = Number(s.match(/dots \+ v_\{(\d+)/)[1]), S = (k) => v * (r ** k - 1) / (r - 1);
+          return nombres(q, [[S(n), `L'exposant de la formule est le nombre de termes. Combien de termes y a-t-il de $v_0$ à $v_{${n}}$ ?`], [v * r ** n, 'C\'est le dernier terme. On demande la somme de tous les termes.'], [S(n + 2), `L'exposant de la formule est le nombre de termes. Combien de termes y a-t-il de $v_0$ à $v_{${n}}$ ?`],
+            ...(r > 2 ? [[v * (r ** (n + 1) - 1), 'Tu as oublié de diviser par $1 - q$, au dénominateur de la formule.']] : []), ...(v > 1 ? [[S(n + 1) / v, 'Tu as calculé la somme des puissances de la raison. Il reste à tenir compte du premier terme.']] : [])]);
+        }
+        case 'Somme des premiers entiers': {
+          const n = lu(s.match(/dots \+ (\d+)/)[1]);
+          return nombres(q, [[n * (n + 1), 'Tu as calculé l\'aire du rectangle formé par deux escaliers. La somme demandée correspond à un seul.'], [n * (n - 1) / 2, 'Vérifie ta formule avec $1 + 2 + 3$ : elle doit donner $6$.'], [n * n, 'Vérifie ta formule avec $1 + 2 + 3$ : elle doit donner $6$.'], [(n + 1) * (n + 2) / 2, `Tu as ajouté $${n + 1}$ de trop : la somme s'arrête à $${n}$.`], [n * n / 2, 'Vérifie ta formule avec $1 + 2 + 3$ : elle doit donner $6$.']]);
+        }
+        case 'Terme de rang élevé à partir d\'un nuage de points': {
+          const v = points(q), N = Number(s.match(/Calculer \$u_\{(\d+)/)[1]);
+          if (/arithm/.test(s)) {
+            const r = v[1] - v[0], g = Number((s.match(/gradué de \$(\d+)\$/) || [])[1]);
+            return nombres(q, [[v[0] + (N - 1) * r, 'Le premier point a pour abscisse $0$, pas $1$ : compte de nouveau les pas.'], [v[0] + (N + 1) * r, 'Le premier point a pour abscisse $0$ : compte de nouveau les pas.'], [N * r, 'Tu as calculé ce qu\'on ajoute en tout. Il manque la valeur de départ, $u_0$.'], [v[0] - N * r, 'Regarde si les points montent ou descendent : cela donne le signe de la raison.'], ...(g > 1 ? [[v[0] + N * r / g, `L'axe des ordonnées est gradué de $${g}$ en $${g}$ : un carreau ne vaut pas $1$.`]] : [])]);
+          }
+          const x = v[1] / v[0], [hn, hd] = Math.abs(x) < 1 ? [Math.sign(x), Math.round(1 / Math.abs(x))] : [x, 1], f = (j) => o.fraction(v[0] * hn ** j, hd ** j);
+          return [{ a: f(N - 1), m: `C'est $u_{${N - 1}}$. Le premier point a pour abscisse $0$ : compte de nouveau les multiplications.` }, { a: f(N + 1), m: `C'est $u_{${N + 1}}$. Le premier point a pour abscisse $0$ : compte de nouveau les multiplications.` },
+            { a: rep(v[0] + N * (v[1] - v[0])), m: 'Tu as ajouté le même nombre à chaque rang. Les points ne sont pas alignés : ici, on multiplie.' }];
+        }
+        case 'Évolutions en pourcentage et suite géométrique': {
+          const [A] = o.nombres(s), t = lu(s.match(/de \$([^$]*?)\\,\\%/)[1]) / 100 * (/diminue/.test(s) ? -1 : 1), n = Number(s.match(/bout de \$(\d+)/)[1]);
+          return nombres(q, [[A * (1 + n * t), 'Tu as multiplié le pourcentage par le nombre d\'années. Chaque année, il s\'applique à la nouvelle valeur, pas à la valeur de départ.'], [A * (1 + t) ** (n - 1), `C'est la valeur au bout de $${n - 1}$ ans. Compte de nouveau les évolutions.`], [A * (1 - t) ** n, t > 0 ? 'Tu as traduit une baisse. Ici, la quantité augmente.' : 'Tu as traduit une hausse. Ici, la quantité diminue.'],
+            [A * (1 + t) ** (n + 1), `C'est la valeur au bout de $${n + 1}$ ans. Compte de nouveau les évolutions.`], [A * (1 + t), 'C\'est la valeur au bout d\'un an seulement.'], [A * (1 + t) * n, 'On multiplie par le coefficient à chaque année : c\'est une puissance, pas un produit par le nombre d\'années.']]);
+        }
+        case 'Pour aller plus loin : suite arithmético-géométrique': {
+          const [, x, z] = s.match(/u_\{n\+1\} = (.*?)u_n ([+-] \d+)/), a = x.trim() === '-' ? -1 : x.trim() ? lu(x) : 1, b = Number(z.replace(' ', '')), l = b / (1 - a), F = (v, d) => o.fraction(v, d);
+          const E = unique([[[-b, 1 - a], 'Vérifie le signe : remplace $\\ell$ par ta valeur dans $\\ell = a\\ell + b$, avec les nombres de l\'énoncé.'], [[b, a], 'Tu as divisé par le coefficient de $u_n$. Regroupe d\'abord les termes en $\\ell$ dans le même membre.'], ...(a === -1 ? [[[2 * b, 1], 'L\'équation contient deux fois $\\ell$ : il faut diviser, pas multiplier.']] : [[[b, 1 + a], 'En passant $a\\ell$ dans l\'autre membre, on le soustrait, on ne l\'ajoute pas.']]), [[b, 1], 'Tu as donné la constante de l\'énoncé. Le nombre cherché vérifie $\\ell = a\\ell + b$.']], ([[n, d]]) => Math.round(n / d * 1000)).filter(([[n, d]]) => !egal(n / d, l));
+          return q.options ? E.flatMap(([[n, d], m]) => q.options.filter((t, i) => i !== q.correctIndex && egal(lu(t.split('=')[1]), n / d)).map((t) => ({ a: t, m }))) : E.map(([[n, d], m]) => ({ a: F(n, d), m }));
+        }
+        case 'Somme géométrique en situation': {
+          const [a, r, n] = o.nombres(s).slice(0, 3), S = (k) => a * (r ** k - 1) / (r - 1);
+          return nombres(q, [[a * r ** (n - 1), 'C\'est le nombre d\'arbres plantés la dernière année. On demande le total.'], [S(n + 1), 'L\'exposant de la formule est le nombre de termes, c\'est-à-dire le nombre d\'années.'], [S(n - 1), 'Il y a une plantation chaque année, y compris la première : compte de nouveau les termes.'], [a * r ** n, 'Ce n\'est pas un total : tu as calculé un seul terme de la suite.'],
+            ...(r > 2 ? [[a * (r ** n - 1), 'Tu as oublié de diviser par $1 - q$, au dénominateur de la formule.']] : []), [a * n * r, 'Le nombre d\'arbres est multiplié **chaque année** : les termes ne sont pas tous égaux.'], [a * n, 'Tu as compté le même nombre d\'arbres chaque année. Il est multiplié d\'une année à l\'autre.']]);
+        }
+        case 'Comparer deux évolutions : recherche d\'un seuil': {
+          const [A, r, B, t] = o.nombres(s), N = q.options ? lu(q.options[q.correctIndex]) : Number(q.answer), Bn = (n) => B * (1 + t / 100) ** n;
+          return nombres(q, [-3, -2, -1, 1, 2, 3].map((d) => N + d).filter((n) => n > 0).map((n) => [n, n < N ? `Au bout de $${n}$ mois, le site A compte $${nb(A + n * r)}$ abonnés et le site B environ $${nb(Math.round(Bn(n)))}$. Qui est devant ?`
+            : `Au bout de $${n}$ mois, le site B est bien devant. L'était-il déjà avant ?`]));
+        }
+        // exercices rédigés
+        case 'Somme d\'une suite géométrique': return [{ a: '$128$', m: 'C\'est la puissance qui apparaît dans la formule. Vérifie sur $1 + 2 + 4$.' }, { a: '$63$', m: 'Tu as oublié le dernier terme : compte de nouveau les termes de la somme.' }, { a: '$255$', m: 'Tu as ajouté un terme qui n\'est pas dans la somme.' }];
+        case 'Modélisation par une suite géométrique': return [{ a: /1\{,\}02/, m: 'Multiplier par un nombre plus grand que $1$ fait augmenter la population. Ici, elle diminue.' }, { a: /1000n/, m: 'Tu enlèves chaque année le même nombre d\'habitants. Or les $2\\,\\%$ se calculent sur une population qui change.' }, { a: /0\{,\}02/, m: 'Ce nombre est la part perdue. On multiplie par la part qui reste.' }];
+        case 'Limite de la somme d\'une suite géométrique': return [{ a: '$3$', m: 'Calcule $S_1$ et $S_2$ : les termes ajoutés deviennent vite très petits.' }, { a: '$1$', m: 'C\'est $S_0$, le premier terme. On ajoute ensuite des nombres positifs.' }, { a: /frac\{2\}\{3\}/, m: 'C\'est le dénominateur $1 - q$ de la formule. La somme est déjà plus grande que $1$.' }];
+        case 'Suite arithmétique et terme général': return [{ a: '$-60$', m: 'C\'est ce qu\'on ajoute en tout. Il manque la valeur de départ.' }, { a: '$-53$', m: 'Compte de nouveau les pas : le premier terme est $u_0$.' }, { a: '$64$', m: 'La raison est négative : les termes descendent.' }];
+        case 'Somme des termes d\'une suite arithmétique': return [{ a: '$603$', m: 'Compte de nouveau les termes : résous $5 + 3n = 62$, puis n\'oublie pas le terme de rang $0$.' }, { a: '$1340$', m: 'Tu as oublié de diviser par $2$ : on multiplie par la moyenne du premier et du dernier.' }, { a: '$700$', m: 'Vérifie la moyenne du premier et du dernier terme, puis le nombre de termes.' }];
+        case 'Montrer qu\'une suite n\'est pas géométrique': return [{ a: /^Non, car/, m: 'L\'argument est faux : une suite constante non nulle est à la fois arithmétique et géométrique.' }, { a: /^Oui/, m: 'Passer au suivant en ajoutant toujours le même nombre, c\'est la définition d\'une autre famille de suites.' }, { a: /^On ne peut/, m: 'Si le quotient change entre deux rangs, a-t-on besoin des autres termes ?' }];
+        default: return [];
+      }
+    },
+
+    familles_1A6() {
+      return {
+        1: [
+          () => { // coefficient multiplicateur
+            const [h, quoi, sens, mot, ts] = pick([
+              ['Le loyer d\'un studio augmente', 'ce loyer', 1, 'années', [1, 2, 3, 1.5, 2.5]], ['La population d\'une ville augmente', 'le nombre d\'habitants', 1, 'années', [1, 2, 3, 4, 0.5, 1.2]], ['Le nombre d\'abonnés d\'une chaîne augmente', 'ce nombre', 1, 'mois', [8, 12, 15, 20, 25, 30]],
+              ['La valeur d\'une voiture diminue', 'cette valeur', -1, 'années', [12, 15, 18, 20, 25]], ['La masse d\'un glacier diminue', 'cette masse', -1, 'années', [1, 2, 3, 4, 2.5]], ['La quantité d\'un médicament dans le sang diminue', 'cette quantité', -1, 'heures', [10, 15, 20, 25, 30]], ['Le nombre d\'habitants d\'un village diminue', 'ce nombre', -1, 'années', [1, 2, 3, 1.5]]
+            ]), t = pick(ts), a = 1 + sens * t / 100, x = (v) => Math.round(v * 1e6) / 1e6, u = { années: 'an', mois: 'mois', heures: 'heure' }[mot];
+            return exo({
+              title: 'Raison d\'une évolution en pourcentage', skill: 'Associer une suite géométrique à une évolution à taux constant',
+              statement: `${h} de $${nb(t)}\\,\\%$ par ${u}. On note $u_n$ ${quoi} après $n$ ${mot}. La suite $(u_n)$ est géométrique. Quelle est sa raison ?`, answer: rep(x(a)),
+              hint1: 'Par quel nombre multiplie-t-on une quantité pour lui appliquer cette évolution ?', hint2: `${sens > 0 ? 'On garde' : 'On part de'} $100\\,\\%$ et on ${sens > 0 ? 'ajoute' : 'enlève'} $${nb(t)}\\,\\%$.`,
+              solution: `Après cette ${sens > 0 ? 'hausse' : 'baisse'}, il y a $100\\,\\% ${sens > 0 ? '+' : '-'} ${nb(t)}\\,\\% = ${nb(100 + sens * t)}\\,\\%$ de la valeur précédente.\n\nOn multiplie donc à chaque fois par $${nb(x(a))}$ : c'est la raison de la suite.`,
+              fautes: [{ a: rep(x(t / 100)), m: sens > 0 ? 'Multiplier par ce nombre donne seulement l\'augmentation. Il faut garder aussi la valeur de départ.' : 'Multiplier par ce nombre donne ce qui est perdu. On cherche ce qui reste.' },
+                { a: [rep(t), rep(-t)], m: 'C\'est le pourcentage. La raison est le nombre par lequel on **multiplie** à chaque étape.' }, { a: rep(x(-t / 100)), m: 'Une raison négative donnerait des quantités négatives une fois sur deux.' },
+                { a: rep(x(1 - sens * t / 100)), m: sens > 0 ? 'Multiplier par un nombre plus petit que $1$ fait diminuer.' : 'Multiplier par un nombre plus grand que $1$ fait augmenter.' }, { a: [...(t < 10 ? [rep(x(1 + sens * t / 10))] : []), rep(x(1 + sens * t / 1000))], m: `Vérifie l'écriture décimale de $${nb(t)}\\,\\%$ : c'est $${nb(t)}$ divisé par $100$.` }, { a: rep(100 + sens * t), m: 'C\'est un pourcentage. Écris-le sous forme décimale pour obtenir la raison.' }]
+            });
+          },
+          () => { // formule d'une situation
+            const p = prenom(), k = pick(['a+', 'a-', 'g+', 'g-', 'gx']);
+            let h, bon, faux, sol, i2;
+            if (k[0] === 'a') {
+              const m = k === 'a-', [A, d, txt0] = m ? pick([() => { const A = rnd(8, 20) * 50, d = pick([15, 20, 25, 30]); return [A, d, `Une cuve contient $${nb(A)}$ litres d'eau. Chaque jour, on en utilise $${d}$ litres. On note $u_n$ le volume, en litres, après $n$ jours.`]; }, () => { const A = rnd(12, 30) * 10, d = pick([8, 12, 14, 15]); return [A, d, `Une bougie mesure $${A}$ mm. Chaque heure, elle raccourcit de $${d}$ mm. On note $u_n$ sa hauteur, en millimètres, après $n$ heures.`]; }])()
+                : pick([() => { const A = rnd(4, 20) * 20, d = pick([15, 25, 30, 35]); return [A, d, `${p.nom} a $${A}$ € d'économies et met de côté $${d}$ € par mois. On note $u_n$ ses économies, en euros, après $n$ mois.`]; }, () => { const A = rnd(48, 75) * 10, d = pick([8, 12, 15]); return [A, d, `Un loyer est de $${A}$ € par mois. Il augmente de $${d}$ € par an. On note $u_n$ le loyer mensuel, en euros, après $n$ années.`]; }])();
+              h = txt0; bon = `$u_n = ${nb(A)} ${m ? '-' : '+'} ${d}n$`;
+              faux = [[`$u_n = ${nb(A)} \\times ${m ? par(-d) : d}^n$`, m ? 'Cette formule multiplie à chaque étape. Ici, on enlève toujours le même nombre.' : 'Cette formule multiplie à chaque étape. Ici, on ajoute toujours le même nombre.'], [`$u_n = ${d} ${m ? '-' : '+'} ${nb(A)}n$`, 'Remplace $n$ par $0$ : cette formule ne donne pas la valeur de départ.'],
+                [`$u_n = ${nb(A)} ${m ? '-' : '+'} ${d}^n$`, 'Calcule $u_2 - u_1$ avec cette formule : retrouves-tu l\'évolution de l\'énoncé ?'], [`$u_n = ${nb(A)} ${m ? '+' : '-'} ${d}n$`, 'Regarde le sens de l\'évolution : la quantité augmente-t-elle ou diminue-t-elle ?']];
+              sol = `À chaque étape, on ${m ? 'enlève' : 'ajoute'} $${d}$ : la suite est arithmétique de raison $${m ? -d : d}$, et $u_0 = ${nb(A)}$.`; i2 = `On ${m ? 'enlève' : 'ajoute'} toujours le même nombre : que vaut $u_n$ après $n$ étapes ?`;
+            } else if (k === 'gx') {
+              const A = pick([20, 30, 50, 80, 150]), d = pick([2, 3]);
+              h = `Une vidéo est vue $${A}$ fois le jour de sa sortie. Ensuite, le nombre de vues quotidiennes est multiplié par $${d}$ chaque jour. On note $u_n$ le nombre de vues du $n$-ième jour qui suit la sortie, avec $u_0 = ${A}$.`; bon = `$u_n = ${A} \\times ${d}^n$`;
+              faux = [[`$u_n = ${A} + ${d}n$`, 'Cette formule ajoute toujours le même nombre. Ici, on multiplie.'], [`$u_n = ${A} \\times ${d}n$`, 'Remplace $n$ par $0$ : cette formule donne $0$, et non la valeur de départ.'], [`$u_n = ${d} \\times ${A}^n$`, 'Remplace $n$ par $0$ : cette formule ne donne pas la valeur de départ.'], [`$u_n = ${A * d}^n$`, 'L\'exposant ne porte que sur le nombre par lequel on multiplie à chaque étape.']];
+              sol = `À chaque étape, on multiplie par $${d}$ : la suite est géométrique de raison $${d}$, et $u_0 = ${A}$.`; i2 = 'On multiplie toujours par le même nombre : comment écrit-on un produit répété ?';
+            } else {
+              const m = k === 'g-', [A, t, f] = m ? pick([[rnd(9, 24) * 1000, pick([12, 15, 18, 20]), (A, t) => `Une voiture est achetée $${nb(A)}$ €. Elle perd $${t}\\,\\%$ de sa valeur chaque année. On note $u_n$ sa valeur, en euros, après $n$ années.`], [rnd(4, 9) * 100, pick([4, 5, 6, 8]), (A, t) => `Un village compte $${A}$ habitants. Leur nombre diminue de $${t}\\,\\%$ par an. On note $u_n$ ce nombre après $n$ années.`]])
+                : pick([[rnd(5, 30) * 100, pick([2, 3, 4]), (A, t) => `${p.nom} place $${nb(A)}$ € au taux annuel de $${t}\\,\\%$, à intérêts composés. On note $u_n$ le capital, en euros, après $n$ années.`], [rnd(12, 40) * 1000, pick([2, 3, 4]), (A, t) => `Une ville compte $${nb(A)}$ habitants. Leur nombre augmente de $${t}\\,\\%$ par an. On note $u_n$ ce nombre après $n$ années.`]]);
+              const c = nb((100 + (m ? -t : t)) / 100), e = nb(t / 100);
+              h = f(A, t); bon = `$u_n = ${nb(A)} \\times ${c}^n$`;
+              faux = [[`$u_n = ${nb(A)} \\times ${e}^n$`, m ? 'Multiplier par ce nombre donne ce qui est perdu, pas ce qui reste.' : 'Multiplier par ce nombre donne seulement l\'augmentation. Il faut garder aussi la valeur précédente.'], [`$u_n = ${nb(A)} ${m ? '-' : '+'} ${t}n$`, `Cette formule ${m ? 'enlève' : 'ajoute'} $${t}$ unités à chaque fois. Un pourcentage se calcule sur la valeur précédente.`],
+                [`$u_n = ${nb(A)} \\times ${c}n$`, 'Remplace $n$ par $0$ : cette formule donne $0$, et non la valeur de départ.'], [`$u_n = ${nb(A)} \\times ${nb((100 + (m ? t : -t)) / 100)}^n$`, 'Regarde le sens de l\'évolution : multiplier par un nombre plus grand que $1$ fait augmenter une quantité positive.']];
+              sol = `${m ? 'Diminuer' : 'Augmenter'} de $${t}\\,\\%$, c'est multiplier par $${c}$ : la suite est géométrique de raison $${c}$, et $u_0 = ${nb(A)}$.`; i2 = `Par quel nombre multiplie-t-on pour ${m ? 'diminuer' : 'augmenter'} de $${t}\\,\\%$ ?`;
+            }
+            return qcm({ title: 'Quelle formule pour cette situation ?', skill: 'Modéliser une évolution par une suite', statement: `${h}\n\nQuelle formule donne $u_n$ ?`, bon, faux: melange(faux), hint1: 'À chaque étape, ajoute-t-on toujours le même nombre, ou multiplie-t-on toujours par le même nombre ?', hint2: i2, solution: `${sol}\n\nDonc ${bon}.` });
+          },
+          () => { // nombre de termes
+            const [p, n, c] = cherche(() => [pick([0, 0, 1, 2, 3, 4, 5, 6, 8, 10]), rnd(9, 40), pick(['s', 's', 'p', 'j'])], ([p, n, c]) => n - p > 6 && (c !== 'p' || p > 3) && (c !== 'j' || (p > 2 && n < 29)) && n - p + 1 !== p);
+            const k = n - p + 1;
+            const h = c === 's' ? `Combien de termes la somme $S = u_{${p}} + u_{${p + 1}} + \\dots + u_{${n}}$ contient-elle ?` : c === 'p' ? `On lit un livre de la page $${p}$ à la page $${n}$, ces deux pages comprises. Combien de pages lit-on ?` : `On verse chaque jour une somme sur un compte, du $${p}$ au $${n}$ mars, ces deux jours compris. Combien de versements fait-on ?`;
+            return exo({
+              title: 'Compter les termes d\'une somme', skill: 'Compter les termes de rang p à rang n', statement: h, answer: String(k),
+              hint1: 'Essaie avec un cas plus court : de $5$ à $7$ compris, combien y a-t-il de nombres entiers ?', hint2: `Combien d'entiers y a-t-il de $0$ à $${n}$ ? Lesquels faut-il retirer ?`,
+              solution: `De $0$ à $${n}$, il y a $${n + 1}$ nombres. ${p === 0 ? 'On les garde tous' : `On retire ceux qui viennent avant $${p}$ : il y en a $${p}$`}.\n\n${p === 0 ? `Il y a donc $${n} + 1 = ${k}$ termes, car $u_0$ compte aussi.` : `$${n + 1} - ${p} = ${k}$ : ${c === 's' ? `la somme contient $${k}$ termes` : c === 'p' ? `on lit $${k}$ pages` : `on fait $${k}$ versements`}.`}`,
+              fautes: [{ a: String(n - p), m: p === 0 ? 'C\'est le rang du dernier terme. Compte les termes de $u_0 + u_1 + u_2$ : as-tu le même nombre que le rang ?' : 'La différence compte les pas entre le début et la fin. Essaie avec une liste de trois éléments : trouves-tu trois ?' }, ...(p > 1 ? [{ a: [String(n), String(n + 1)], m: `Tu as compté depuis le début. Ici, on commence à $${p}$.` }] : []),
+                { a: [n - p - 1, ...(p === 2 ? [] : [n - p + 2])].map(String), m: 'Vérifie ta façon de compter sur une liste très courte, écrite en entier.' }]
+            });
+          },
+          () => { // raison lue dans un tableau
+            const geo = pick([1, 1, 0]), d = pick([0, 0, 1, 3]);
+            const [u, r] = geo ? cherche(() => { const [n, e] = pick([[2, 1], [3, 1], [-2, 1], [-3, 1], [1, 2], [-1, 2], [3, 2], [1, 5], [10, 1], [1, 10]]); return [rnd(1, 6) * e ** 3 * pick([1, 1, -1]), n / e]; }, ([x]) => Math.abs(x) < 2500) : [rnd(-9, 20, [0]), rnd(-9, 9, [-1, 0, 1])];
+            const v = [0, 1, 2, 3].map((i) => Math.round((geo ? u * r ** i : u + i * r) * 1000) / 1000), q1 = v[1] / v[0], e1 = v[1] - v[0], [rn, rd] = Number.isInteger(r) ? [r, 1] : Math.abs(r) < 1 ? [Math.sign(r), Math.round(1 / Math.abs(r))] : [Math.round(r * 2), 2], F = fr(rn, rd);
+            if (geo ? e1 === r : Number.isInteger(q1) && q1 === e1) return this.familles_1A6()[1][3]();
+            return exo({
+              title: 'Raison lue dans un tableau de valeurs', skill: 'Reconnaître la nature d\'une suite et trouver sa raison',
+              statement: `La suite $(u_n)$ est soit arithmétique, soit géométrique. Voici quatre termes consécutifs.\n\n${tableau([['$n$', ...v.map((x, i) => `$${i + d}$`)], ['$u_n$', ...v.map((x) => `$${nb(x)}$`)]])}\n\nQuelle est sa **raison** ?`, answer: rep(rn, rd),
+              hint1: 'Calcule deux différences de termes consécutifs. Sont-elles égales ?', hint2: geo ? 'Les différences ne sont pas égales : calcule les quotients.' : `La première différence est $${nb(v[1])} - ${par(v[0])}$.`,
+              solution: geo ? `Les différences ne sont pas égales : $${nb(v[1])} - ${par(v[0])} = ${nb(e1)}$ et $${nb(v[2])} - ${par(v[1])} = ${nb(v[2] - v[1])}$. La suite est donc géométrique.\n\nOn divise un terme par le précédent : la raison est $${F}$. On vérifie : $${nb(v[1])} \\times ${r < 0 ? `\\left(${F}\\right)` : F} = ${nb(v[2])}$.`
+                : `Les différences sont égales : $${nb(v[1])} - ${par(v[0])} = ${e1}$ et $${nb(v[2])} - ${par(v[1])} = ${e1}$. La suite est arithmétique de raison $${e1}$.`,
+              fautes: geo ? [{ a: rep(e1), m: 'C\'est la différence $u_{n+1} - u_n$ entre les deux premiers termes. Est-elle la même entre les deux suivants ?' }, { a: rep(rd, rn), m: 'Tu as divisé dans le mauvais sens : on divise un terme par celui qui le **précède**.' }, { a: rep(-rn, rd), m: 'Regarde les signes de deux termes consécutifs : sont-ils les mêmes ?' }]
+                : [{ a: rep(-r), m: 'Regarde si les termes augmentent ou diminuent. La raison est un terme moins celui qui le précède.' }, ...(Number.isInteger(q1 * 100) ? [{ a: rep(q1), m: 'Tu as divisé les deux premiers termes. Ce quotient est-il le même pour les deux suivants ?' }] : []), { a: rep(v[3] - v[0]), m: 'Tu as pris l\'écart entre le premier et le dernier terme du tableau : il y a plusieurs pas entre eux.' }]
+            });
+          }
+        ],
+        2: [
+          () => { // motif : lire les premières étapes, trouver la raison
+            const m = pick(['c', 't', 'm', 'd']), a = 24, [r, k0, nom] = { c: [3, 1, 'carrés en ligne'], t: [2, 1, 'triangles en ligne'], m: [5, 1, 'maisons accolées'], d: [5, 2, 'carrés sur deux lignes'] }[m];
+            const w = m === 't' ? 28 : a, large = (k) => (m === 't' ? (k + 1) * w / 2 : k * w), B = 56, E = (x1, y1, x2, y2) => L(x1, y1, x2, y2, { c: C.orange, w: 3.2 });
+            let s = '', x = 0;
+            for (let k = 1; k <= 3; k++) {
+              if (m === 't') { const h = 24; for (let i = 0; i < k + 2; i++) { const X = x + i * w / 2, haut = i % 2; if (i <= k) s += E(X, haut ? B - h : B, X + w / 2, haut ? B : B - h); if (i < k) s += E(X, haut ? B - h : B, X + w, haut ? B - h : B); } } else {
+                const et = m === 'd' ? 2 : 1;
+                for (let e = 0; e < et; e++) for (let i = 0; i <= k; i++) s += E(x + i * a, B - e * a, x + i * a, B - (e + 1) * a);
+                for (let e = 0; e <= et; e++) for (let i = 0; i < k; i++) s += E(x + i * a, B - e * a, x + (i + 1) * a, B - e * a);
+                if (m === 'm') for (let i = 0; i < k; i++) s += E(x + i * a, B - a, x + (i + 0.5) * a, B - a - 16) + E(x + (i + 0.5) * a, B - a - 16, x + (i + 1) * a, B - a);
+              }
+              s += T(x + large(k) / 2, B + 22, `étape ${k}`, { t: 13 }); x += large(k) + 34;
+            }
+            const N = rnd(12, 40), u = (k) => k0 + r * k;
+            return exo({
+              title: 'Motif d\'allumettes', skill: 'Modéliser un motif géométrique par une suite arithmétique',
+              statement: `On construit un motif avec des allumettes, toujours de la même façon.${fig(`Étapes 1, 2 et 3 d'un motif formé de ${nom} : ${u(1)}, ${u(2)} et ${u(3)} allumettes.`, s)}Combien d'allumettes faut-il pour l'étape $${N}$ ?`, answer: String(u(N)),
+              hint1: 'Compte les allumettes des trois étapes. Que faut-il ajouter pour passer d\'une étape à la suivante ?', hint2: `On note $u_n$ le nombre d'allumettes de l'étape $n$ : $u_1 = ${u(1)}$. Combien de pas y a-t-il de $u_1$ à $u_{${N}}$ ?`,
+              solution: `On compte $${u(1)}$, $${u(2)}$, puis $${u(3)}$ allumettes. À chaque étape, on en ajoute $${r}$ : les nombres d'allumettes forment une suite arithmétique de raison $${r}$, avec $u_1 = ${u(1)}$.\n\nDe $u_1$ à $u_{${N}}$, il y a $${N - 1}$ pas :\n$$u_{${N}} = ${u(1)} + ${N - 1} \\times ${r} = ${u(N)}$$\n\nIl faut $${u(N)}$ allumettes.`,
+              fautes: [{ a: String(u(1) + N * r), m: `Tu as ajouté $${r}$ autant de fois que le numéro de l'étape. Pour l'étape $2$, combien de fois l'ajoute-t-on à la première ?` }, { a: String(N * u(1)), m: 'Deux éléments voisins ont des allumettes en commun : le nombre n\'est pas proportionnel au numéro de l\'étape.' },
+                { a: String(N * r), m: 'Essaie ta méthode sur l\'étape $1$ : trouves-tu le nombre d\'allumettes du dessin ?' }, { a: String((N - 1) * r), m: 'Tu as calculé ce qu\'on ajoute depuis la première étape. Il manque les allumettes de cette étape.' }]
+            });
+          },
+          () => { // sens de variation d'après la formule
+            const cr = pick([true, false]), A = () => rnd(2, 15), q1 = () => pick(['2', '3', '1{,}5', '1{,}2', '4']), q0 = () => pick(['0{,}5', '0{,}8', '0{,}9', '0{,}3']);
+            // [texte, sens : 1 croissante, -1 décroissante, 0 ni l'une ni l'autre, raison]
+            const P = [
+              () => { const b = rnd(2, 9); return [`$u_n = ${rnd(-20, -2)} + ${b}n$`, 1, `Suite arithmétique de raison $${b}$, positive : elle est croissante.`]; },
+              () => { const b = rnd(2, 9); return [`$u_n = ${rnd(10, 60)} - ${b}n$`, -1, `Suite arithmétique de raison $-${b}$, négative : elle est décroissante.`]; },
+              () => { const b = rnd(2, 9); return [`$u_0 = ${rnd(-9, 30)}$ et $u_{n+1} = u_n - ${b}$`, -1, `Suite arithmétique de raison $-${b}$, négative : elle est décroissante.`]; },
+              () => { const b = rnd(2, 9); return [`$u_0 = ${rnd(-30, 9)}$ et $u_{n+1} = u_n + ${b}$`, 1, `Suite arithmétique de raison $${b}$, positive : elle est croissante.`]; },
+              () => { const k = q1(); return [`$u_n = ${A()} \\times ${k}^n$`, 1, `Suite géométrique : premier terme positif, raison $${k} > 1$. Elle est croissante.`]; },
+              () => { const k = q0(); return [`$u_n = ${A()} \\times ${k}^n$`, -1, `Suite géométrique : premier terme positif, raison $${k}$ entre $0$ et $1$. Elle est décroissante.`]; },
+              () => { const k = q1(); return [`$u_n = -${A()} \\times ${k}^n$`, -1, `Suite géométrique : premier terme négatif, raison $${k} > 1$. Les termes s'éloignent de $0$ en restant négatifs : elle est décroissante.`]; },
+              () => { const k = q0(); return [`$u_n = -${A()} \\times ${k}^n$`, 1, `Suite géométrique : premier terme négatif, raison $${k}$ entre $0$ et $1$. Les termes restent négatifs et se rapprochent de $0$ : elle est croissante.`]; },
+              () => { const k = q1(); return [`$u_0 = -${A()}$ et $u_{n+1} = ${k}u_n$`, -1, `Suite géométrique : premier terme négatif, raison $${k} > 1$. Elle est décroissante.`]; },
+              () => [`$u_n = ${A()} \\times (-${rnd(2, 5)})^n$`, 0, 'Suite géométrique de raison négative : les termes changent de signe à chaque rang. Elle n\'est ni croissante ni décroissante.']
+            ];
+            const l = cherche(() => melange(P).slice(0, 4).map((f) => f()), (x) => { const n = x.filter((y) => y[1] === (cr ? 1 : -1)).length; return n > 0 && n < 4 && x.some((y) => /\\times|[}\d]u_n/.test(y[0]) && y[1] === (cr ? 1 : -1)); });
+            return multi({
+              titre: 'Quelles suites sont croissantes ou décroissantes ?', competence: 'Donner le sens de variation d\'une suite arithmétique ou géométrique', sujet: 'Voici quatre suites, définies pour tout entier naturel $n$.', question: `Quelles suites sont ${cr ? 'croissantes' : 'décroissantes'} ?`,
+              propositions: l.map(([t, v, p]) => ({ t, v: v === (cr ? 1 : -1), p })), indice: 'Pour chaque suite, dis d\'abord si elle est arithmétique ou géométrique.', indice2: 'Pour une suite géométrique, regarde la raison **et** le signe du premier terme. En cas de doute, calcule $u_0$, $u_1$ et $u_2$.'
+            });
+          },
+          () => { // rang d'un terme
+            const geo = pick([1, 0, 0]), p = pick([0, 1, 1]), [u, r, n] = geo ? cherche(() => [rnd(2, 7), pick([2, 3, 5]), rnd(4, 11)], ([a, b, c]) => a !== b && a * b ** c < 9000) : [...cherche(() => [rnd(-9, 25, [0]), rnd(-8, 9, [-1, 0, 1]), rnd(9, 40)], ([a, b, c]) => a + c * b !== b * (c + p) && a !== b)], N = n + p, v = geo ? u * r ** n : u + n * r;
+            return exo({
+              title: 'Rang d\'un terme donné', skill: 'Résoudre une équation avec le terme général',
+              statement: `La suite $(u_n)$ est ${geo ? 'géométrique' : 'arithmétique'}, de premier terme $u_${p} = ${u}$ et de raison $${r}$. Un terme est égal à $${nb(v)}$. Quel est son rang $n$ ?`, answer: String(N),
+              hint1: `Combien de fois faut-il ${geo ? 'multiplier par' : 'ajouter'} la raison pour passer de $u_${p}$ à ce terme ?`, hint2: geo ? `Calcule $${nb(v)} \\div ${u}$, puis reconnais une puissance de $${r}$.` : `De $${u}$ à $${nb(v)}$, l'écart est $${nb(v - u)}$. Chaque pas vaut $${r}$.`,
+              solution: `${geo ? `$${nb(v)} \\div ${u} = ${nb(r ** n)} = ${r}^{${n}}$ : on multiplie $${n}$ fois par la raison.` : `$${nb(v)} ${u < 0 ? '+' : '-'} ${Math.abs(u)} = ${nb(v - u)}$ et $${nb(v - u)} \\div ${par(r)} = ${n}$ : on ajoute $${n}$ fois la raison.`}\n\nIl y a donc $${n}$ pas à partir de $u_${p}$. Le rang est $${p} + ${n} = ${N}$ : $u_{${N}} = ${nb(v)}$.`,
+              fautes: [{ a: String(p ? n : n + 1), m: p ? 'C\'est le nombre de pas depuis le premier terme. Quel est le rang de ce premier terme ?' : 'Le premier terme a le rang $0$, et non $1$. Compte les pas à partir de lui.' }, ...(geo ? [{ a: String(v / u), m: 'Tu as trouvé la puissance de la raison. On demande un rang : combien de fois multiplie-t-on ?' }, { a: rep(v / u, r), m: 'Tu as divisé par la raison une seule fois. Cherche plutôt l\'exposant de la puissance.' }]
+                : [{ a: String(v - u), m: 'C\'est l\'écart avec le premier terme. Combien de fois la raison y est-elle contenue ?' }, { a: rep(v, r), m: 'Tu as oublié le premier terme : enlève-le avant de diviser par la raison.' }]), { a: String(n + 2), m: 'Recompte les pas sur les trois premiers termes, en écrivant leurs rangs.' }]
+            });
+          }
+        ],
+        3: [
+          () => { // somme arithmétique en situation, premier terme de rang 1
+            const p = prenom(), [A, d, n, h] = pick([
+              () => { const a = rnd(2, 8) * 10, r = pick([5, 10, 15]), n = pick([8, 10, 12, 14, 15]); return [a, r, n, `${p.nom} verse $${a}$ € sur un livret le premier mois, puis, chaque mois, $${r}$ € de plus que le mois précédent. Quelle somme totale a-t-${p.il} versée en $${n}$ mois ?`]; },
+              () => { const a = rnd(6, 12), r = pick([1, 2, 3]), n = rnd(7, 11); return [a, r, n, `${p.nom} court $${a}$ km la première semaine, puis, chaque semaine, $${r}$ km de plus que la semaine précédente. Quelle distance totale, en kilomètres, a-t-${p.il} courue en $${n}$ semaines ?`]; },
+              () => { const a = rnd(8, 20), r = pick([2, 3, 4]), n = rnd(9, 16); return [a, r, n, `${p.nom} fait $${a}$ pompes le premier jour, puis, chaque jour, $${r}$ de plus que la veille. Combien de pompes a-t-${p.il} faites au total en $${n}$ jours ?`]; }
+            ])(), D = A + (n - 1) * d, S = n * (A + D) / 2;
+            return exo({
+              title: 'Total d\'une quantité qui augmente régulièrement', skill: 'Calculer une somme de termes d\'une suite arithmétique en situation', statement: h, answer: String(S),
+              hint1: 'Les quantités forment une suite arithmétique. Quel est son dernier terme ?', hint2: `On note $u_1 = ${A}$ le premier terme. Le dernier est $u_{${n}}$ : combien de fois a-t-on ajouté $${d}$ ?`,
+              solution: `Les quantités forment une suite arithmétique : $u_1 = ${A}$ et la raison est $${d}$.\n\nLe dernier terme est :\n$$u_{${n}} = ${A} + ${n - 1} \\times ${d} = ${D}$$\n\nIl y a $${n}$ termes, de $u_1$ à $u_{${n}}$ :\n$$${n} \\times \\frac{${A} + ${D}}{2} = ${nb(S)}$$\n\nLe total est $${nb(S)}$${/€/.test(h) ? ' €' : /km/.test(h) ? ' km' : ''}.`,
+              fautes: [{ a: rep(D), m: 'C\'est la dernière quantité, pas le total. Il reste à additionner tous les termes.' }, { a: rep(n * (2 * A + n * d), 2), m: `Vérifie le dernier terme : au deuxième rang, on a ajouté $${d}$ une seule fois.` }, { a: rep((n + 1) * (2 * A + n * d), 2), m: 'La suite commence au rang $1$ : compte de nouveau les termes.' },
+                { a: String(n * (A + d)), m: 'La quantité augmente à chaque fois : les termes ne sont pas tous égaux.' }, { a: String(n * A), m: 'Tu as compté la même quantité à chaque fois, sans l\'augmentation.' }, { a: String(n * (A + D)), m: 'Il manque la division par $2$ : on multiplie par la moyenne du premier et du dernier terme.' }, { a: String(A * n + d), m: 'L\'augmentation se répète à chaque fois, elle ne s\'ajoute pas une seule fois.' }]
+            });
+          },
+          () => { // seuil d'une suite géométrique
+            const p = prenom();
+            const [A, t, S, n, c] = cherche(() => {
+              const c = pick(['livret', 'loyer', 'ville', 'voiture', 'dose', 'dose']), A = { livret: rnd(8, 40) * 100, loyer: rnd(48, 70) * 10, ville: rnd(15, 60) * 1000, voiture: rnd(12, 28) * 1000, dose: rnd(6, 20) * 50 }[c], t = { livret: pick([2, 3, 4]), loyer: pick([2, 3]), ville: pick([2, 3]), voiture: pick([12, 15, 18, 20]), dose: pick([15, 20, 25, 30]) }[c];
+              const g = 1 + (/voi|dos/.test(c) ? -t : t) / 100, n = /voi|dos/.test(c) ? rnd(3, 8) : rnd(6, 15), pas = { livret: 100, loyer: 10, ville: 1000, voiture: 500, dose: 10 }[c];
+              return [A, t, Math.round(A * (g ** n + g ** (n - 1)) / 2 / pas) * pas, n, c];
+            }, ([A, t, S, n, c]) => { const g = 1 + (/voi|dos/.test(c) ? -t : t) / 100, x = A * g ** n, y = A * g ** (n - 1), e = 0.12 * Math.abs(x - y); return Math.min(x, y) + e < S && S < Math.max(x, y) - e && Math.ceil(Math.abs(S / A - 1) * 100 / t) !== n; });
+            const bas = /voi|dos/.test(c), g = 1 + (bas ? -t : t) / 100, u = (k) => A * g ** k, V = (k) => nb(c === 'ville' ? Math.round(u(k)) : Math.round(u(k) * 10) / 10), an = c === 'dose' ? ['heure', 'd\'heures'] : ['an', 'd\'années'], lin = Math.ceil(Math.abs(S / A - 1) * 100 / t), uni = c === 'ville' ? 'habitants' : c === 'dose' ? 'mg' : '€';
+            const h = { livret: `${p.nom} place $${nb(A)}$ € sur un livret à $${t}\\,\\%$ par an, à intérêts composés. Au bout de combien d'années aura-t-${p.il} plus de $${nb(S)}$ € pour la première fois ?`, loyer: `Un loyer mensuel est de $${A}$ €. Il augmente de $${t}\\,\\%$ par an. Au bout de combien d'années vaudra-t-il plus de $${S}$ € pour la première fois ?`,
+              ville: `Une ville compte $${nb(A)}$ habitants. Leur nombre augmente de $${t}\\,\\%$ par an. Au bout de combien d'années la ville aura-t-elle plus de $${nb(S)}$ habitants pour la première fois ?`, voiture: `Une voiture est achetée $${nb(A)}$ €. Elle perd $${t}\\,\\%$ de sa valeur chaque année. Au bout de combien d'années vaudra-t-elle moins de $${nb(S)}$ € pour la première fois ?`,
+              dose: `On injecte $${nb(A)}$ mg d'un médicament. Chaque heure, le corps en élimine $${t}\\,\\%$. Au bout de combien d'heures en restera-t-il moins de $${S}$ mg pour la première fois ?` }[c];
+            const G2 = nb(Math.round(g * 100) / 100);
+            return exo({
+              title: 'À partir de quand le seuil est-il franchi ?', skill: 'Déterminer un seuil avec une suite géométrique', statement: `${h}\n\n*Calculatrice autorisée. Répondre par un nombre entier.*`, answer: String(n),
+              hint1: 'Écris la valeur après $n$ étapes, puis essaie plusieurs valeurs de $n$ à la calculatrice.', hint2: `Après $n$ ${c === 'dose' ? 'heures' : 'années'}, la valeur est $${nb(A)} \\times ${G2}^n$.`,
+              solution: `Chaque ${c === 'dose' ? 'heure' : 'année'}, on multiplie par $${G2}$. Après $n$ ${c === 'dose' ? 'heures' : 'années'}, la valeur est $${nb(A)} \\times ${G2}^n$.\n\nÀ la calculatrice, on trouve environ :\n• pour $n = ${n - 1}$ : $${V(n - 1)}$ ${uni} ;\n• pour $n = ${n}$ : $${V(n)}$ ${uni}.\n\nLa suite est ${bas ? 'décroissante' : 'croissante'} : le seuil est franchi pour la première fois au bout de $${n}$ ${c === 'dose' ? 'heures' : 'ans'}.`,
+              fautes: [...(lin > 0 && Math.abs(lin - n) > 0 ? [{ a: String(lin), m: `C'est ce qu'on trouve en ${bas ? 'enlevant' : 'ajoutant'} chaque fois $${t}\\,\\%$ de la valeur **de départ**. Le pourcentage s'applique à la valeur précédente.` }] : []),
+                ...[-3, -2, -1, 1, 2, 3].map((d) => n + d).filter((k) => k > 0 && k !== lin).map((k) => ({ a: String(k), m: k < n ? `Pour $n = ${k}$, la calculatrice donne environ $${V(k)}$ ${uni}. Compare avec le seuil.` : 'Le seuil est bien franchi à ce moment-là. L\'était-il déjà plus tôt ?' }))]
+            });
+          },
+          () => { // programme Python
+            const som = pick([1, 1, 0]), mul = pick([0, 1]);
+            const [u0, r, x] = cherche(() => (som ? [rnd(2, 7), mul ? pick([2, 3]) : rnd(2, 6), mul ? rnd(3, 5) : rnd(4, 6)] : [rnd(2, 9), mul ? pick([2, 3]) : rnd(3, 8), mul ? rnd(6, 60) * 10 : rnd(30, 80)]), ([a, b, y]) => { if (som) return a !== b; let u = a, k = 0; while (u < y) { u = mul ? u * b : u + b; k++; } return u !== y && k > 3 && k < 10; });
+            const op = mul ? '*' : '+', f = (u) => (mul ? u * r : u + r), T0 = [u0]; while (T0.length < 14) T0.push(f(T0[T0.length - 1]));
+            const S = (k) => T0.slice(0, k).reduce((a, b) => a + b, 0), n = som ? x : T0.findIndex((v) => v >= x), rep0 = som ? S(x) : n;
+            const code = som ? ['def mystere(n):', `    u = ${u0}`, '    s = 0', '    for k in range(n):', '        s = s + u', `        u = u ${op} ${r}`, '    return s'] : ['def mystere(s):', `    u = ${u0}`, '    n = 0', '    while u < s:', `        u = u ${op} ${r}`, '        n = n + 1', '    return n'];
+            return exo({
+              title: 'Résultat renvoyé par un programme', skill: 'Lire un algorithme de somme ou de seuil', statement: `Voici une fonction écrite en Python.\n\n${programme(code, 'python')}\n\nQuel nombre renvoie l'appel mystere(${x}) ?`, answer: String(rep0),
+              hint1: 'Fais tourner le programme à la main : écris les valeurs des variables après chaque passage dans la boucle.', hint2: som ? `La variable u prend les valeurs $${T0[0]}$, $${T0[1]}$, $${T0[2]}$… Que fait-on de ces valeurs ?` : `La variable u prend les valeurs $${T0[0]}$, $${T0[1]}$, $${T0[2]}$… Quand la boucle s'arrête-t-elle ?`,
+              solution: som ? `La variable u contient les termes d'une suite ${mul ? 'géométrique' : 'arithmétique'} de premier terme $${u0}$ et de raison $${r}$. La variable s additionne les $${x}$ premiers termes :\n$$${T0.slice(0, x).join(' + ')} = ${rep0}$$\n\nLe programme renvoie $${rep0}$.`
+                : `La variable u contient les termes d'une suite ${mul ? 'géométrique' : 'arithmétique'} : ${T0.slice(0, n + 1).map((v) => `$${v}$`).join(', ')}.\n\nLa boucle tourne tant que u est plus petit que $${x}$. Elle s'arrête à $${T0[n]}$, après $${n}$ passages. Le programme renvoie $${n}$ : c'est le premier rang où le terme atteint ou dépasse $${x}$, en partant du rang $0$.`,
+              fautes: som ? [{ a: String(T0[x]), m: 'C\'est la dernière valeur de u. Regarde quelle variable est renvoyée à la dernière ligne.' }, { a: String(T0[x - 1]), m: 'C\'est la dernière valeur ajoutée. Regarde quelle variable est renvoyée à la dernière ligne.' }, { a: [String(S(x + 1)), String(S(x - 1))], m: 'Compte les passages dans la boucle : range(3), par exemple, donne trois passages.' }, { a: String(S(x + 1) - u0), m: 'Regarde l\'ordre des deux lignes de la boucle : on ajoute u à s **avant** de modifier u.' }]
+                : [{ a: String(T0[n]), m: 'C\'est la dernière valeur de u. Regarde quelle variable est renvoyée à la dernière ligne.' }, { a: String(n - 1), m: `Après ce nombre de passages, u vaut $${T0[n - 1]}$. La boucle s'arrête-t-elle déjà ?` }, { a: String(n + 1), m: 'Au départ, n vaut $0$. Elle n\'augmente qu\'à la fin d\'un passage dans la boucle.' }, { a: String(S(n + 1)), m: 'Ce programme n\'additionne pas les termes : il compte des passages dans la boucle.' }]
+            });
+          }
+        ],
+        4: [
+          () => { // deux baux, comparer les totaux
+            const [A, d, t, n, X, Y] = cherche(() => {
+              const A = rnd(12, 30) * 500, d = rnd(12, 60) * 10, t = pick([2, 2.5, 3, 4]), n = rnd(8, 15), g = 1 + t / 100;
+              return [A, d, t, n, n * (2 * A + (n - 1) * d) / 2, A * (g ** n - 1) / (g - 1)];
+            }, ([A, d, t, n, X, Y]) => { const D = A + (n - 1) * d, E = A * (1 + t / 100) ** (n - 1); return Math.abs(X - Y) > 100 && Math.abs(X - Y) < 0.03 * X && Math.abs(D - E) > 20 && Math.abs(Y - Math.round(Y)) < 0.4 && d !== A * t / 100; });
+            const a = X < Y, R = Math.round, g = nb(1 + t / 100), D = A + (n - 1) * d, bon = R(Math.min(X, Y)), Yk = (k) => A * ((1 + t / 100) ** k - 1) / (t / 100);
+            return exo({
+              title: 'Deux baux : le total le moins cher', skill: 'Comparer une somme arithmétique et une somme géométrique',
+              statement: `${pick(['Une boulangère', 'Un fleuriste', 'Une libraire', 'Un coiffeur'])} hésite entre deux baux pour son local. Dans les deux cas, le loyer de la première année est de $${nb(A)}$ €.\n\n• **Premier bail** : le loyer annuel augmente de $${d}$ € chaque année.\n• **Second bail** : le loyer annuel augmente de $${nb(t)}\\,\\%$ chaque année.\n\nOn compare les deux baux d'après leur total sur $${n}$ ans. Quel est le total du moins cher, en euros ?\n\n*Calculatrice autorisée. Arrondir à l'unité si besoin.*`, answer: String(bon),
+              hint1: 'Quelle est la nature de chaque suite de loyers ? On cherche une somme, pas le dernier loyer.', hint2: `Chaque total compte $${n}$ loyers. Le dernier loyer du premier bail est $${nb(A)} + ${n - 1} \\times ${d}$ € ; le second est multiplié par $${g}$ chaque année.`,
+              solution: `**Premier bail.** Les loyers forment une suite arithmétique. Le dernier est $${nb(A)} + ${n - 1} \\times ${d} = ${nb(D)}$ €. Le total est :\n$$${n} \\times \\frac{${nb(A)} + ${nb(D)}}{2} = ${nb(X)}$$\n\n**Second bail.** Les loyers forment une suite géométrique de raison $${g}$. Le total est :\n$$${nb(A)} \\times \\frac{1 - ${g}^{${n}}}{1 - ${g}} \\approx ${nb(R(Y))}$$\n\nLe ${a ? 'premier' : 'second'} bail est le moins cher : $${nb(bon)}$ € sur $${n}$ ans.`,
+              fautes: [{ a: String(R(Math.max(X, Y))), m: 'C\'est bien le total de l\'un des baux. L\'as-tu comparé avec celui de l\'autre ?' }, { a: [String(R(D)), String(R(A * (1 + t / 100) ** (n - 1)))], m: 'C\'est le loyer de la dernière année. On compare les totaux de toutes les années.' },
+                { a: [String(R(Yk(n + 1))), String(R(Yk(n - 1))), String((n + 1) * (2 * A + n * d) / 2), String((n - 1) * (2 * A + (n - 2) * d) / 2)], m: `Compte de nouveau les loyers : on en paie un par an pendant $${n}$ ans, et le premier compte.` }, { a: rep(n * (2 * A + n * d), 2), m: 'Vérifie le dernier loyer : la deuxième année, il n\'a augmenté qu\'une fois.' }, { a: String(n * A), m: 'C\'est le total sans aucune augmentation.' }, { a: String(R(A * (1 + t / 100) ** n)), m: 'Tu as calculé un seul loyer, pas une somme.' }]
+            });
+          },
+          () => { // somme inverse
+            const [a, n, bas] = cherche(() => [rnd(1, 6), rnd(8, 18), pick([0, 1])], ([a, n, b]) => (!b || a > 1) && n !== a), N = n * (2 * a + n - 1) / 2, fin = a + n - 1, w = 20, rg = 4, l = (a + rg - 1) * w;
+            let s = '';
+            for (let i = 0; i < rg; i++) for (let j = 0; j < a + i; j++) s += rect((l - (a + i) * w) / 2 + j * w, i * w, w, w, { fond: C.bleu, f: 0.25, w: 1.4 });
+            s += T(l / 2, rg * w + 20, 'et ainsi de suite', { t: 13 });
+            return exo({
+              title: 'Combien de rangées ?', skill: 'Retrouver le nombre de termes à partir de la somme',
+              statement: `Des boîtes sont empilées en rangées. La rangée tout en haut en compte $${a}$. Chaque rangée compte une boîte de plus que celle du dessus.${fig(`Haut de la pile : quatre rangées de ${a}, ${a + 1}, ${a + 2} et ${a + 3} boîtes, de haut en bas. La pile continue vers le bas.`, s)}La pile est faite avec $${N}$ boîtes. ${bas ? 'Combien de boîtes la rangée du bas compte-t-elle ?' : 'Combien de rangées compte-t-elle ?'}`, answer: String(bas ? fin : n),
+              hint1: 'On note $n$ le nombre de rangées. Exprime le nombre de boîtes de la dernière rangée, puis le total.', hint2: `La dernière rangée compte ${a === 1 ? '$n$ boîtes' : `$${a} + (n - 1)$ boîtes, soit $n ${plus(a - 1)}$`}. Écris l'équation donnée par le total $${N}$.`,
+              solution: `On note $n$ le nombre de rangées. La dernière compte ${a === 1 ? '$n$ boîtes' : `$${a} + (n - 1) = n + ${a - 1}$ boîtes`}. Le total est :\n$$n \\times \\frac{${a === 1 ? '1 + n' : `${a} + n + ${a - 1}`}}{2} = ${N}$$\n\nDonc $n(n + ${2 * a - 1}) = ${2 * N}$, c'est-à-dire $n^2 + ${a === 1 ? '' : 2 * a - 1}n - ${2 * N} = 0$.\n\n$\\Delta = ${(2 * a - 1) ** 2 + 8 * N} = ${2 * n + 2 * a - 1}^2$. La seule solution positive est $n = \\dfrac{-${2 * a - 1} + ${2 * n + 2 * a - 1}}{2} = ${n}$.\n\n${bas ? `Il y a $${n}$ rangées, donc celle du bas compte $${n} + ${a - 1} = ${fin}$ boîtes.` : `La pile compte $${n}$ rangées.`}`,
+              fautes: [...(a > 1 ? [bas ? { a: String(n), m: 'C\'est le nombre de rangées. On demande le nombre de boîtes de la dernière.' } : { a: String(fin), m: 'C\'est le nombre de boîtes de la rangée du bas. On demande le nombre de rangées.' }] : []), { a: [-1, 1].map((e) => (bas ? fin : n) + e).filter((x) => a === 1 || x !== (bas ? n : fin)).map(String), m: 'Calcule le nombre total de boîtes avec ta réponse. Trouves-tu celui de l\'énoncé ?' }, { a: String(N - a), m: 'Tu as retiré une seule rangée. Les rangées ne comptent pas toutes le même nombre de boîtes.' }, { a: String(2 * n + 2 * a - 1), m: 'C\'est la racine carrée du discriminant. Termine le calcul de la solution.' }]
+            });
+          },
+          () => { // taux annuel à partir de deux ans
+            const up = pick([1, 1, 0]), [t, A] = pick([[5, 400], [10, 100], [15, 400], [20, 100], [25, 80], [30, 100], [40, 100]]).map((x, i) => (i ? x * rnd(Math.ceil(600 / x), Math.floor(6000 / x)) : x)), q = 1 + (up ? t : -t) / 100, B = Math.round(A * q * q), tot = Math.round(Math.abs(q * q - 1) * 1e6) / 1e4;
+            const h = up ? pick(['Le nombre d\'adhérents d\'un club', 'Le nombre de vélos loués par an dans une ville', 'Le nombre de spectateurs d\'un festival']) : pick(['Le nombre de clients d\'un magasin', 'Le nombre de poissons d\'un lac', 'Le nombre de lecteurs d\'un journal']);
+            return exo({
+              title: 'Taux constant caché derrière deux ans', skill: 'Retrouver la raison d\'une suite géométrique, puis un taux',
+              statement: `En deux ans, ${h[0].toLowerCase()}${h.slice(1)} passe de $${nb(A)}$ à $${nb(B)}$. Il ${up ? 'augmente' : 'diminue'} du **même pourcentage** la première et la seconde année. Quel est ce pourcentage ?\n\n*Saisir un nombre positif, sans le signe %.*`, answer: rep(t),
+              hint1: 'Les trois valeurs successives forment une suite géométrique. Par quel nombre multiplie-t-on en deux ans ?', hint2: `En deux ans, on multiplie par $${nb(B)} \\div ${nb(A)} = ${nb(Math.round(q * q * 1e6) / 1e6)}$. C'est $q^2$.`,
+              solution: `On note $q$ la raison, positive. En deux ans, on multiplie par $q^2$ :\n$$q^2 = \\frac{${nb(B)}}{${nb(A)}} = ${nb(Math.round(q * q * 1e6) / 1e6)}$$\n\nDonc $q = \\sqrt{${nb(Math.round(q * q * 1e6) / 1e6)}} = ${nb(q)}$ : c'est une ${up ? 'hausse' : 'baisse'} de $${t}\\,\\%$ chaque année.\n\nOn vérifie : $${nb(A)} \\times ${nb(q)} \\times ${nb(q)} = ${nb(B)}$.`,
+              fautes: [{ a: rep(tot / 2), m: 'Tu as partagé en deux le pourcentage total. Or la seconde année, le pourcentage s\'applique à une valeur qui a déjà changé.' }, { a: rep(tot), m: 'C\'est l\'évolution totale en deux ans. On cherche celle d\'une seule année.' }, { a: [rep(q), rep(Math.round(q * 100))], m: 'C\'est le coefficient multiplicateur d\'une année. Traduis-le en pourcentage d\'évolution.' }, { a: rep(Math.round(q * q * 1e6) / 1e6), m: 'C\'est le coefficient pour deux années. Cherche celui d\'une seule.' }, { a: rep(t / 100), m: 'C\'est l\'écriture décimale du taux. La réponse est demandée en %.' }]
+            });
+          },
+          () => { // propriétés générales
+            const k = rnd(2, 6), [i, j] = [rnd(1, 4), rnd(7, 9)], e = pick([1, 2]), m = rnd(3, 6), t = pick([5, 10, 20]), b = pick([5, 10]), x = rnd(2, 6), r = rnd(2, 4), V = (a, b) => pick([a, b]);
+            const tirage = () => [
+              V(['Une suite constante non nulle est à la fois arithmétique et géométrique.', true, 'Elle est arithmétique de raison $0$ et géométrique de raison $1$.'], ['Aucune suite n\'est à la fois arithmétique et géométrique.', false, 'Une suite constante non nulle l\'est : raison $0$ d\'un côté, raison $1$ de l\'autre.']),
+              V([`Une suite dont les trois premiers termes sont $${x}$, $${x * r}$ et $${x * r * r}$ est forcément géométrique.`, false, 'Trois termes ne disent rien des suivants : le quatrième peut être n\'importe quel nombre.'], [`Une suite dont les trois premiers termes sont $${x}$, $${x * r}$ et $${x * r * r}$ n'est pas arithmétique.`, true, `Les deux premières différences, $${x * r - x}$ et $${x * r * r - x * r}$, ne sont pas égales : cela suffit.`]),
+              V([`Une suite géométrique de raison $${r}$ est toujours croissante.`, false, 'Si le premier terme est négatif, elle est décroissante.'], [`Une suite géométrique de raison $${r}$ et de premier terme négatif est décroissante.`, true, `Un terme négatif multiplié par $${r}$ devient encore plus petit.`]),
+              V(V([`Si on multiplie par $${k}$ tous les termes d'une suite arithmétique, la raison ne change pas.`, false, `L'écart entre deux termes est lui aussi multiplié par $${k}$.`], [`Si on multiplie par $${k}$ tous les termes d'une suite arithmétique, la raison est multipliée par $${k}$.`, true, `$${k}u_{n+1} - ${k}u_n = ${k}(u_{n+1} - u_n) = ${k}r$.`]), V([`Si on multiplie par $${k}$ tous les termes d'une suite géométrique, la raison ne change pas.`, true, `$${k}u_{n+1} = ${k}q\\,u_n = q \\times ${k}u_n$ : on multiplie toujours par $q$.`], [`Si on multiplie par $${k}$ tous les termes d'une suite géométrique, la raison est multipliée par $${k}$.`, false, `Le quotient de deux termes consécutifs ne change pas : $${k}$ se simplifie.`])),
+              V(V([`Si on ajoute $${k}$ à tous les termes d'une suite arithmétique, la raison ne change pas.`, true, `L'écart entre deux termes reste le même : les deux ont augmenté de $${k}$.`], [`Si on ajoute $${k}$ à tous les termes d'une suite arithmétique, la raison augmente de $${k}$.`, false, 'L\'écart entre deux termes reste le même : la raison ne change pas.']), [`Si on ajoute $${k}$ à tous les termes d'une suite géométrique, on obtient toujours une suite géométrique.`, false, `Par exemple, $1$ ; $2$ ; $4$ devient $${1 + k}$ ; $${2 + k}$ ; $${4 + k}$. Les quotients ne sont plus égaux.`]),
+              V(V([`Dans toute suite arithmétique, $u_{${i}} + u_{${j}} = u_{${i + e}} + u_{${j - e}}$.`, true, `On ajoute $${e === 1 ? '' : e}r$ d'un côté et on l'enlève de l'autre : la somme ne change pas.`], [`Dans toute suite arithmétique, $u_{${i}} + u_{${j}} = u_{${i + j}}$.`, false, `Le membre de gauche vaut $2u_0 + ${i + j}r$, celui de droite $u_0 + ${i + j}r$.`]), V([`Dans toute suite géométrique, $u_{${i}} \\times u_{${j}} = u_{${i + e}} \\times u_{${j - e}}$.`, true, `Les deux produits valent $u_0^2 \\times q^{${i + j}}$.`], [`Dans toute suite géométrique, $u_{${i}} \\times u_{${j}} = u_{${i + j}}$.`, false, `Le produit vaut $u_0^2 \\times q^{${i + j}}$ : il y a un facteur $u_0$ de plus.`])),
+              V(V([`$${m}$ hausses successives de $${t}\\,\\%$ donnent une hausse totale de plus de $${m * t}\\,\\%$.`, true, 'Chaque hausse s\'applique aussi aux hausses précédentes.'], [`$${m}$ hausses successives de $${t}\\,\\%$ donnent une hausse totale ${V(`égale à $${m * t}\\,\\%$`, `de moins de $${m * t}\\,\\%$`)}.`, false, `On multiplie par $${nb(1 + t / 100)}^${m} \\approx ${nb(Math.round((1 + t / 100) ** m * 100) / 100)}$ : les pourcentages ne s'additionnent pas, la hausse est plus grande.`]), V([`$${m}$ baisses successives de $${b}\\,\\%$ donnent une baisse totale de moins de $${m * b}\\,\\%$.`, true, 'Chaque baisse s\'applique à une valeur déjà réduite.'], [`$${m}$ baisses successives de $${b}\\,\\%$ donnent une baisse totale ${V(`égale à $${m * b}\\,\\%$`, `de plus de $${m * b}\\,\\%$`)}.`, false, `On multiplie par $${nb(1 - b / 100)}^${m} \\approx ${nb(Math.round((1 - b / 100) ** m * 100) / 100)}$ : la baisse totale est plus petite, car chaque baisse s'applique à une valeur déjà réduite.`]))
+            ];
+            const l = cherche(() => melange(tirage()).slice(0, 4), (y) => y.some((z) => z[1]) && y.some((z) => !z[1]));
+            return multi({ titre: 'Vrai ou faux sur les deux familles de suites', competence: 'Raisonner sur les suites arithmétiques et géométriques', sujet: 'Voici quatre affirmations sur les suites.', question: 'Quelles affirmations sont vraies ?', propositions: l.map(([y, v, p]) => ({ t: y, v, p })), indice: 'Essaie chaque affirmation sur une suite simple, puis sur une autre avec un premier terme négatif.', indice2: 'Un seul contre-exemple suffit pour dire qu\'une affirmation est fausse. Pour dire qu\'elle est vraie, écris les termes avec $u_0$ et la raison.' });
+          }
+        ]
+      };
+    }
+  });
+})();

@@ -30,6 +30,17 @@
     // ===================================================================== 6e
     erreur_6N1() {
       const a = rnd(2, 48), b = rnd(1, 9), c = rnd(1, 9, [b]);
+      if (Math.random() < 0.4) {
+        const tot = Math.random() < 0.25, z = tot ? `0{,}0${c}` : `0{,}00${c}`;
+        return {
+          type: 'calcul', sujet: 'écriture décimale', intro: calculDe(), fausse: tot ? 2 : 4,
+          lignes: [`$${a} + ${fr(b, 10)} + ${fr(c, 1000)}$`, `$= ${a} + 0{,}${b} + ${z}$`, `$= ${a}{,}${b} + ${z}$`, `$= ${a}{,}${b}${c}$`],
+          pourquoi: tot ? `$${fr(c, 1000)}$ se lit « ${c} millième${c > 1 ? 's' : ''} » et s'écrit $0{,}00${c}$. $0{,}0${c}$, ce sont des centièmes.` : `Le chiffre $${c}$ a été placé au rang des centièmes. Or $0{,}00${c}$, ce sont des millièmes. Le rang des centièmes est vide : on y écrit un zéro.`,
+          correction: `$${a}{,}${b} + 0{,}00${c} = ${a}{,}${b}0${c}$.`,
+          demande: NOMBRE, reponse: `${a},${b}0${c}`,
+          indice: 'Pour chaque chiffre du résultat, demande-toi ce qu\'il représente.', indice2: 'Place les nombres dans un tableau : unités, dixièmes, centièmes, millièmes.'
+        };
+      }
       if (Math.random() < 0.5) {
         return {
           type: 'calcul', sujet: 'écriture décimale', intro: calculDe(), fausse: 2,
@@ -52,8 +63,26 @@
 
     erreur_6N2() {
       const e = rnd(2, 19), d = rnd(4, 8), c1 = rnd(1, d - 2), c2 = rnd(2, 9), z = rnd(1, 9);
-      // e,d ; e,c1c2 ; e,0z
-      const A = `${e}{,}${d}`, B = `${e}{,}${c1}${c2}`, C = `${e}{,}0${z}`;
+      // e,d ; e,c1c2 ; e,0z : la ligne fausse et la question changent d'un tirage à l'autre
+      const A = `${e}{,}${d}`, B = `${e}{,}${c1}${c2}`, C = `${e}{,}0${z}`, cas = rnd(1, 3);
+      const guide = { indice: 'Compare d\'abord les chiffres des dixièmes.', indice2: 'Écris les trois nombres avec autant de chiffres après la virgule : tu peux ajouter des zéros à droite.' };
+      if (cas === 1) { // un zéro après la virgule, oublié
+        const u = rnd(1, 5), y = rnd(u + 1, 9), D = `${e}{,}${u}`, Z = `${e}{,}0${y}`, H = `${e}{,}${u + 2}${c2}`;
+        return Object.assign({
+          type: 'relations', sujet: 'comparer des décimaux', intro: `${nom()} range $${H}$ ; $${D}$ et $${Z}$ dans l'ordre croissant.`, fausse: 1,
+          lignes: [`$${D} < ${Z}$, car $${u} < ${y}$`, `$${Z} < ${H}$`, { t: `L'ordre croissant commence par $${D}$ et finit par $${H}$.`, c: `${e}.${u} < ${e}.${u + 2}${c2}` }],
+          pourquoi: `$${Z}$ a $0$ dixième et $${D}$ a $${u}$ dixième${u > 1 ? 's' : ''}. En centièmes, $${D} = ${D}0$, et $${y}$ centièmes, c'est moins que $${u}0$ centièmes.`,
+          correction: `$${Z} < ${D} < ${H}$.`, demande: 'Quel est le plus petit des trois nombres ?', reponse: `${e},0${y}`, cible: `${e}.0${y}`
+        }, guide);
+      }
+      if (cas === 2) { // croissant et décroissant confondus
+        return Object.assign({
+          type: 'relations', sujet: 'comparer des décimaux', intro: `${nom()} range $${B}$ ; $${A}$ et $${C}$ dans l'ordre croissant.`, fausse: 3,
+          lignes: [`$${C} < ${B}$`, `$${B} < ${A}$`, { t: `L'ordre croissant commence par $${A}$ et finit par $${C}$.`, c: `${e}.${d} < ${e}.0${z}` }],
+          pourquoi: `Les comparaisons sont justes, mais « croissant » veut dire du plus petit au plus grand : on commence par $${C}$.`,
+          correction: `$${C} < ${B} < ${A}$.`, demande: 'Quel nombre doit-on écrire en premier ?', reponse: `${e},0${z}`, cible: `${e}.0${z}`
+        }, guide);
+      }
       return {
         type: 'relations', sujet: 'comparer des décimaux', intro: `${nom()} range $${A}$ ; $${B}$ et $${C}$ dans l'ordre croissant.`, fausse: 2,
         lignes: [`$${C} < ${B}$`, `$${A} < ${B}$, car $${d} < ${c1}${c2}$`, { t: `L'ordre croissant commence par $${C}$ et finit par $${B}$.`, c: `${e}.${d} < ${e}.${c1}${c2}` }],
@@ -65,6 +94,18 @@
     },
 
     erreur_6N3() {
+      if (Math.random() < 0.67) { // retenue oubliée : dans les entiers (ligne 1) ou à la fin (ligne 3)
+        const un = Math.random() < 0.5, x = un ? 10 * rnd(1, 3) + rnd(6, 9) : rnd(3, 30), y = un ? 10 * rnd(1, 2) + rnd(5, 9) : rnd(2, 20), i = un ? rnd(2, 5) : rnd(6, 9), j = un ? rnd(11, 39) : rnd(51, 89);
+        const p = (10 * i + j) / 100, s = un ? x + y - 10 : x + y, bon = Math.round(100 * (x + y + p)) / 100, mal = Math.round(100 * (s + (un ? p : p - 1))) / 100;
+        return {
+          type: 'relations', sujet: 'additionner des décimaux', intro: `${nom()} calcule $${x}{,}${i} + ${y}{,}${j}$ en séparant les entiers et les parties décimales.`, fausse: un ? 1 : 3,
+          lignes: [`$${x} + ${y} = ${s}$`, `$0{,}${i} + 0{,}${j} = ${dec(p)}$`, `$${s} + ${dec(p)} = ${dec(mal)}$`],
+          pourquoi: un ? `La retenue des unités a été oubliée : $${x % 10} + ${y % 10} = ${x % 10 + y % 10}$, ce qui fait une dizaine de plus.` : `$${dec(p)}$ contient une unité entière : elle s'ajoute à $${s}$. Seule la partie décimale a été recopiée.`,
+          correction: un ? `$${x} + ${y} = ${x + y}$, puis $${x + y} + ${dec(p)} = ${dec(bon)}$.` : `$${s} + ${dec(p)} = ${dec(bon)}$.`,
+          demande: `Combien vaut $${x}{,}${i} + ${y}{,}${j}$ ?`, reponse: txt(bon), cible: `${x}.${i}+${y}.${j}`,
+          indice: 'Vérifie chaque addition en posant l\'opération, virgule sous virgule.', indice2: 'Dix centièmes font un dixième, dix dixièmes font une unité, dix unités font une dizaine.'
+        };
+      }
       const a = rnd(3, 30), b = rnd(2, 20), d = rnd(2, 8), c = rnd(11, 19);
       const faux = (d + c) / 100, juste = Math.round((d / 10 + c / 100) * 100) / 100;
       return {
@@ -78,6 +119,33 @@
     },
 
     erreur_6N4() {
+      // variantes où la ligne fausse n'est pas la 2 : 3 ou 4 pour le calcul astucieux, 1 ou 3 pour les décimaux
+      const cas = rnd(1, 3);
+      if (cas > 1 && Math.random() < 0.5) {
+        let a, u, x, z;
+        do { a = rnd(13, 45); u = rnd(2, 6); x = a * u; z = 10 * a + x; } while (cas === 2 ? (a % 10) * u < 10 : a % 10 + Math.floor(x / 10) % 10 < 10);
+        const y = cas === 2 ? x - 10 * Math.floor((a % 10) * u / 10) : x, s = cas === 2 ? 10 * a + y : z - 100;
+        return {
+          type: 'calcul', sujet: 'multiplier astucieusement', intro: calculDe(), fausse: cas === 2 ? 3 : 4,
+          lignes: [`$${a} \\times 1${u}$`, `$= ${a} \\times 10 + ${a} \\times ${u}$`, `$= ${a * 10} + ${y}$`, `$= ${s}$`],
+          pourquoi: cas === 2 ? `$${a} \\times ${u} = ${x}$, et non $${y}$ : la retenue a été oubliée.` : `$${a * 10} + ${x} = ${z}$, et non $${s}$ : la retenue a été oubliée.`,
+          correction: `$${a} \\times 1${u} = ${a * 10} + ${x} = ${z}$.`,
+          demande: NOMBRE, reponse: z,
+          indice: 'Refais chaque calcul de ton côté, une ligne après l\'autre.', indice2: 'La méthode peut être bonne et un calcul faux : vérifie les retenues.'
+        };
+      }
+      if (cas > 1) {
+        const table = cas === 2, a = table ? rnd(6, 9) : rnd(2, 4), b = table ? rnd(6, 9) : rnd(2, 4), c = rnd(2, 9);
+        const p = a * b, w = table ? p - a : p, faux = table ? c * w / 100 : c * p / 10;
+        return {
+          type: 'relations', sujet: 'multiplier des décimaux', intro: `${nom()} calcule $${c} \\times 0{,}${a} \\times 0{,}${b}$.`, fausse: table ? 1 : 3,
+          lignes: [`$${a} \\times ${b} = ${w}$`, `$0{,}${a} \\times 0{,}${b} = ${dec(w / 100)}$`, `$${c} \\times ${dec(w / 100)} = ${dec(faux)}$`],
+          pourquoi: table ? `$${a} \\times ${b} = ${p}$ : c'est une erreur de table.` : `$${c} \\times ${p} = ${c * p}$, et il faut deux chiffres après la virgule.`,
+          correction: `$0{,}${a} \\times 0{,}${b} = ${dec(p / 100)}$, puis $${c} \\times ${dec(p / 100)} = ${dec(Math.round(c * p) / 100)}$.`,
+          demande: NOMBRE, reponse: txt(Math.round(c * p) / 100), cible: `${c}*0.${a}*0.${b}`,
+          indice: 'Vérifie chaque égalité, l\'une après l\'autre.', indice2: 'Vérifie d\'abord les tables, puis la place de chaque virgule avec un ordre de grandeur.'
+        };
+      }
       if (Math.random() < 0.5) {
         const a = rnd(13, 45), u = rnd(2, 6);
         return {
@@ -102,6 +170,17 @@
     },
 
     erreur_6N5() {
+      if (Math.random() < 0.67) { // zéros oubliés (ligne 2) ou erreur de table (ligne 3)
+        const b = rnd(3, 9), u = rnd(2, 9), c = rnd(1, 3), N = b * (100 * c + u), deux = Math.random() < 0.5, x = deux ? 10 * c : 100 * c, y = deux ? u : u + (u > 2 && Math.random() < 0.5 ? -1 : 1), juste = 100 * c + u;
+        return {
+          type: 'relations', sujet: 'diviser en décomposant', intro: `${nom()} calcule $${N} \\div ${b}$.`, fausse: deux ? 2 : 3,
+          lignes: [`$${N} = ${b * c * 100} + ${b * u}$`, `$${b * c * 100} \\div ${b} = ${x}$`, `$${b * u} \\div ${b} = ${y}$`, `$${N} \\div ${b} = ${x + y}$`],
+          pourquoi: deux ? `$${b * c}$ centaines partagées en $${b}$ donnent $${c}$ centaine${c > 1 ? 's' : ''}, et non $${c}$ dizaine${c > 1 ? 's' : ''}.` : `Dans la table de $${b}$, on a $${b} \\times ${u} = ${b * u}$.`,
+          correction: `$${b * c * 100} \\div ${b} = ${100 * c}$ et $${b * u} \\div ${b} = ${u}$, donc $${N} \\div ${b} = ${100 * c} + ${u} = ${juste}$. On vérifie : $${juste} \\times ${b} = ${N}$.`,
+          demande: `Combien vaut $${N} \\div ${b}$ ?`, reponse: juste, cible: `${N}/${b}`,
+          indice: 'Contrôle chaque division par une multiplication.', indice2: 'Relis les lignes dans l\'ordre. À chaque fois, multiplie le résultat par le diviseur.'
+        };
+      }
       const d = rnd(3, 9), q = rnd(1, 9), h = rnd(1, 3);
       const n = d * (100 * h + q);
       return {
@@ -129,19 +208,44 @@
     },
 
     erreur_6N7() {
-      const d = pick([7, 9, 11, 13]), a = rnd(1, 3), b = rnd(1, 3), c = rnd(1, d - a - b - 1);
-      const s = a + b + c;
+      const faux = pick([2, 3, 4]);
+      let b, k, D, a, c, e, s;
+      do { [b, k] = pick([[2, 3], [2, 4], [2, 5], [3, 2], [3, 3], [4, 2], [4, 3], [5, 2]]); D = b * k; a = rnd(1, b - 1); c = rnd(1, 5); e = rnd(1, 5); s = a * k + c + e; } while (s >= D || G.gcd(s, D) > 1 || G.gcd(a, b) > 1);
+      const A = faux === 2 ? a : a * k, E = faux === 3 ? 2 * D : D, n = A + c;
       return {
-        type: 'calcul', sujet: 'additionner des fractions', intro: calculDe(), fausse: 3,
-        lignes: [`$${fr(a, d)} + ${fr(b, d)} + ${fr(c, d)}$`, `$= ${fr(a + b, d)} + ${fr(c, d)}$`, `$= ${fr(s, 2 * d)}$`],
-        pourquoi: 'Le dénominateur dit en combien de parts l\'unité est partagée : il ne s\'additionne pas.',
-        correction: `$${fr(a + b, d)} + ${fr(c, d)} = ${fr(s, d)}$.`,
-        demande: FRACTION, reponse: qa(s, d),
-        indice: 'Imagine des parts de gâteau, toutes de la même taille.', indice2: `Des ${{ 7: 'septièmes', 9: 'neuvièmes', 11: 'onzièmes', 13: 'treizièmes' }[d]} ajoutés à des ${{ 7: 'septièmes', 9: 'neuvièmes', 11: 'onzièmes', 13: 'treizièmes' }[d]} donnent quoi ?`
+        type: 'calcul', sujet: 'additionner des fractions', intro: calculDe(), fausse: faux,
+        lignes: [`$${fr(a, b)} + ${fr(c, D)} + ${fr(e, D)}$`, `$= ${fr(A, D)} + ${fr(c, D)} + ${fr(e, D)}$`, `$= ${fr(n, E)} + ${fr(e, D)}$`, `$= ${fr(faux === 3 ? n + 2 * e : n + e, faux === 4 ? 2 * D : E)}$`],
+        pourquoi: faux === 2 ? `Le dénominateur a changé, mais pas le numérateur. Pour garder une fraction égale, on multiplie en haut **et** en bas par $${k}$ : $${fr(a, b)} = ${fr(a * k, D)}$.`
+          : 'Le dénominateur dit en combien de parts l\'unité est partagée : il ne s\'additionne pas.',
+        correction: `$${fr(a * k, D)} + ${fr(c, D)} + ${fr(e, D)} = ${fr(s, D)}$.`,
+        demande: FRACTION, reponse: qa(s, D),
+        indice: 'D\'une ligne à la suivante, le calcul garde-t-il la même valeur ? Regarde les dénominateurs.', indice2: 'Pour changer de dénominateur, on multiplie en haut et en bas. Pour additionner des parts de même taille, on garde le dénominateur.'
       };
     },
 
     erreur_6N8() {
+      // la ligne fausse change : mauvaise opération (ligne 2), retenue oubliée (ligne 3), soustraction au lieu d'une division (ligne 4)
+      const cas = pick([1, 2, 3, 3, 4, 4]), RETOUR = { type: 'relations', sujet: 'retrouver un nombre', demande: 'Quel est ce nombre $n$ ?', cible: 'n', indice: 'Essaie la réponse finale dans l\'énoncé : que trouves-tu ?', indice2: 'Vérifie chaque ligne : quelle opération a-t-on défaite, et le calcul est-il juste ?' };
+      if (cas > 1) {
+        let a, n, c, b;
+        do {
+          a = cas === 3 ? pick([2, 5]) : rnd(2, 6); n = rnd(3, 12); c = cas === 3 ? rnd(3, 19) : a * rnd(1, 4); b = cas === 2 ? a * n - c : a * n + c;
+        } while (cas === 2 ? b <= c : cas === 3 ? b % 10 >= c % 10 : a * n - a === n || n === a);
+        const suite = { intro: `Je pense à un nombre $n$, je le multiplie par $${a}$, ${cas === 2 ? 'j\'enlève' : 'j\'ajoute'} $${c}$ et je trouve $${b}$. Voici la recherche ${de(nom())}.`, v: { n }, reponse: n };
+        if (cas === 2) {
+          return Object.assign(suite, RETOUR, {
+            fausse: 2, lignes: [`$${a} \\times n - ${c} = ${b}$`, `$${a} \\times n = ${b} - ${c}$`, `$${a} \\times n = ${b - c}$`, `$n = ${(b - c) / a}$`],
+            pourquoi: `Pour revenir en arrière, on fait l'opération inverse : on a enlevé $${c}$, il faut donc l'**ajouter**.`,
+            correction: `$${a} \\times n = ${b} + ${c} = ${b + c}$, donc $n = ${b + c} \\div ${a} = ${n}$.`
+          });
+        }
+        const m = cas === 3 ? b - c + 10 : b - c;
+        return Object.assign(suite, RETOUR, {
+          fausse: cas, lignes: [`$${a} \\times n + ${c} = ${b}$`, `$${a} \\times n = ${b} - ${c}$`, `$${a} \\times n = ${m}$`, `$n = ${cas === 3 ? m / a : m - a}$`],
+          pourquoi: cas === 3 ? `La méthode est bonne, mais $${b} - ${c} = ${b - c}$, et non $${m}$ : une retenue a été oubliée.` : `Le nombre $n$ a été multiplié par $${a}$. Pour revenir en arrière, on **divise** par $${a}$, on ne soustrait pas.`,
+          correction: `$${a} \\times n = ${b - c}$, donc $n = ${b - c} \\div ${a} = ${n}$.`
+        });
+      }
       const a = rnd(2, 6), n = rnd(3, 12), c = a * rnd(1, 4), b = a * n + c;
       return {
         type: 'relations', sujet: 'retrouver un nombre', intro: `Je pense à un nombre $n$, je le multiplie par $${a}$, j'ajoute $${c}$ et je trouve $${b}$. Voici la recherche ${de(nom())}.`, fausse: 2, v: { n },
@@ -149,27 +253,48 @@
         pourquoi: `Pour revenir en arrière, on fait l'opération inverse : on a ajouté $${c}$, il faut donc le **soustraire**.`,
         correction: `$${a} \\times n = ${b} - ${c} = ${b - c}$, donc $n = ${b - c} \\div ${a} = ${n}$.`,
         demande: 'Quel est ce nombre $n$ ?', reponse: n, cible: 'n',
-        indice: 'Essaie la réponse finale dans l\'énoncé : que trouves-tu ?', indice2: 'Remonte le programme en partant de la fin, avec les opérations inverses.'
+        indice: 'Essaie la réponse finale dans l\'énoncé : que trouves-tu ?', indice2: 'Vérifie chaque ligne : quelle opération a-t-on défaite, et le calcul est-il juste ?'
       };
     },
 
     erreur_6P1() {
-      const p = rnd(2, 7), a = rnd(2, 5), k = rnd(1, 4, [p]), b = a + k;
-      const [obj, unit] = pick([['cahiers', '€'], ['croissants', '€'], ['mètres de ruban', '€']]);
+      const [objs, obj, un, u1, u2] = pick([['cahiers', 'cahier', 'un', 2, 4], ['brioches', 'brioche', 'une', 2, 5], ['mètres de ruban', 'mètre de ruban', 'un', 2, 5], ['places de cinéma', 'place de cinéma', 'une', 6, 11]]);
+      const p = rnd(u1, u2), a = rnd(3, 5), k = rnd(2, 4, [p, a]), b = a + k, A = a * p, fausse = rnd(1, 3), Un = un[0].toUpperCase() + un.slice(1);
+      const v = A - a + 1; // prix d'un objet trouvé en enlevant autant d'euros que d'objets
+      const lignes = {
+        1: [{ t: `${Un} ${obj}, c'est $${a - 1}$ de moins : le prix est $${A} - ${a - 1} = ${v}$ €.`, c: `${v} = ${p}` }, { t: `Le prix de $${b}$ ${objs} est donc $${b} \\times ${v}$.`, c: `${b * v} = ${b * p}` }, { t: `$${b}$ ${objs} coûtent $${b * v}$ €.`, c: `${b * v} = ${b * p}` }],
+        2: [{ t: `$${b} = ${a} + ${k}$ : il y a $${k}$ ${objs} de plus.`, c: `${b} = ${a} + ${k}` }, { t: `Le prix augmente donc de $${k}$ €.`, c: `${k} = ${k * p}` }, { t: `$${b}$ ${objs} coûtent $${A} + ${k} = ${A + k}$ €.`, c: `${A + k} = ${b * p}` }],
+        3: [{ t: `$${A} \\div ${a} = ${p}$ : ${un} ${obj} coûte $${p}$ €.`, c: `${A} = ${a} * ${p}` }, { t: `$${b} = ${a} + ${k}$ : il y a $${k}$ ${objs} de plus.`, c: `${b} = ${a} + ${k}` }, { t: `$${b}$ ${objs} coûtent $${k} \\times ${p} = ${k * p}$ €.`, c: `${k * p} = ${b * p}` }]
+      }[fausse];
       return {
-        type: 'relations', sujet: 'proportionnalité', intro: `$${a}$ ${obj} coûtent $${a * p}$ ${unit}, et le prix est proportionnel à la quantité. ${nom()} cherche le prix de $${b}$ ${obj}.`, fausse: 2,
-        lignes: [`$${b} = ${a} + ${k}$`, { t: `Il y a $${k}$ ${k > 1 ? obj : obj.replace(/s( |$)/, '$1')} de plus, donc le prix augmente de $${k}$ ${unit}.`, c: `${k} = ${k * p}` }, { t: `$${b}$ ${obj} coûtent $${a * p} + ${k} = ${a * p + k}$ ${unit}.`, c: `${a * p + k} = ${b * p}` }],
-        pourquoi: `Chaque unité en plus ajoute le **prix d'une unité**, ici $${a * p} \\div ${a} = ${p}$ ${unit}, et non $1$ ${unit}.`,
-        correction: `$${a * p} \\div ${a} = ${p}$, puis $${b} \\times ${p} = ${b * p}$ ${unit}.`,
-        demande: `Combien coûtent $${b}$ ${obj}, en euros ?`, reponse: b * p, cible: `${b}*${p}`,
-        indice: 'Combien coûte une seule unité ?', indice2: 'Dans une situation de proportionnalité, on passe d\'une ligne à l\'autre en multipliant.'
+        type: 'relations', sujet: 'proportionnalité', intro: `$${a}$ ${objs} coûtent $${A}$ €, et le prix est proportionnel à la quantité. ${nom()} cherche le prix de $${b}$ ${objs}.`, fausse, lignes,
+        pourquoi: {
+          1: `Pour trouver le prix d'un seul objet, on **partage** : $${A} \\div ${a} = ${p}$ €. On n'enlève pas le même nombre aux deux grandeurs.`,
+          2: `Chaque objet en plus ajoute le **prix d'un objet**, ici $${A} \\div ${a} = ${p}$ €, et non $1$ €.`,
+          3: `$${k * p}$ € est seulement le prix des $${k}$ ${objs} **de plus**. Il faut aussi compter les $${a}$ premiers.`
+        }[fausse],
+        correction: `$${A} \\div ${a} = ${p}$, puis $${b} \\times ${p} = ${b * p}$ €.`,
+        demande: `Combien coûtent $${b}$ ${objs}, en euros ?`, reponse: b * p, cible: `${b}*${p}`,
+        indice: 'Combien coûte une seule unité ?', indice2: 'Refais le calcul par le retour à l\'unité, puis compare avec chaque ligne.'
       };
     },
 
     erreur_6M1() {
       const m = rnd(2, 6), c = rnd(3, 9) * 10;
       const P = 2 * (m * 100 + c);
-      if (Math.random() < 0.5) {
+      const cas = rnd(1, 3);
+      if (cas === 2) {
+        const A = m * 100 * c, mil = (x) => String(x).replace(/\B(?=(\d{3})+$)/g, '\\,');
+        return {
+          type: 'relations', sujet: 'périmètre et unités', intro: `Un rectangle mesure $${m}$ m sur $${c}$ cm. ${nom()} calcule son périmètre en centimètres.`, fausse: 2,
+          lignes: [{ t: `$${m}$ m $= ${m * 100}$ cm`, c: `${m * 100} = ${m * 100}` }, { t: `Pour trouver le périmètre, on calcule $${m * 100} \\times ${c}$.`, c: `${A} = ${P}` }, { t: `Le périmètre est donc $${mil(A)}$ cm.`, c: `${A} = ${P}` }],
+          pourquoi: 'Longueur $\\times$ largeur, c\'est le calcul de l\'aire. Le périmètre est la longueur du tour : on additionne les quatre côtés.',
+          correction: `$${m * 100} + ${c} = ${m * 100 + c}$, puis $2 \\times ${m * 100 + c} = ${mil(P)}$ cm.`,
+          demande: 'Quel est le périmètre, en centimètres ?', reponse: P, cible: String(P),
+          indice: 'Dessine le rectangle et repasse tout son contour.', indice2: 'Quelle opération donne la longueur totale de ce tour ?'
+        };
+      }
+      if (cas === 1) {
         return {
           type: 'relations', sujet: 'périmètre et unités', intro: `Un rectangle mesure $${m}$ m sur $${c}$ cm. ${nom()} calcule son périmètre en centimètres.`, fausse: 1,
           lignes: [{ t: `$${m}$ m $= ${m * 10}$ cm`, c: `${m * 100} = ${m * 10}` }, `$${m * 10} + ${c} = ${m * 10 + c}$`, { t: `Le périmètre est $2 \\times ${m * 10 + c} = ${2 * (m * 10 + c)}$ cm.`, c: `${2 * (m * 10 + c)} = ${P}` }],
@@ -191,146 +316,240 @@
 
     erreur_6M2() {
       const a = rnd(3, 9), b = 2 * rnd(2, 6);
-      if (a * b === 2 * (a + b)) return this.erreur_6M2();
+      if (a === b || a * b === 2 * (a + b)) return this.erreur_6M2();
+      const cas = rnd(1, 3), S = a + b, A = a * b;
       if (Math.random() < 0.5) {
+        const tri = {
+          type: 'relations', sujet: 'aire d\'un triangle rectangle', intro: `**Pour aller plus loin** (non exigible en 6e).\n\nLes côtés de l'angle droit d'un triangle rectangle mesurent $${a}$ cm et $${b}$ cm. ${nom()} calcule son aire.`,
+          demande: 'Quelle est l\'aire du triangle, en cm² ?', reponse: A / 2, cible: `${a}*${b}/2`,
+          indice: 'Dessine le rectangle et trace une diagonale.', indice2: 'Calcule l\'aire du rectangle, puis cherche combien de triangles identiques le forment.'
+        };
+        if (cas === 1) return {
+          ...tri, fausse: 1,
+          lignes: [{ t: `Le rectangle de côtés $${a}$ cm et $${b}$ cm a pour aire $2 \\times (${a} + ${b}) = ${2 * S}$ cm².`, c: `${2 * S} = ${A}` }, { t: 'La diagonale partage ce rectangle en $2$ triangles identiques.', c: '2 = 2' }, { t: `L'aire du triangle est donc $${2 * S} \\div 2 = ${S}$ cm².`, c: `${S} = ${A / 2}` }],
+          pourquoi: '$2 \\times$ (longueur $+$ largeur), c\'est le calcul du périmètre. L\'aire du rectangle est longueur $\\times$ largeur.',
+          correction: `$${a} \\times ${b} = ${A}$, puis $${A} \\div 2 = ${A / 2}$ cm².`
+        };
+        if (cas === 3) return {
+          ...tri, fausse: 3,
+          lignes: [{ t: `Le rectangle de côtés $${a}$ cm et $${b}$ cm a pour aire $${a} \\times ${b} = ${A}$ cm².`, c: `${a}*${b} = ${A}` }, { t: 'La diagonale partage ce rectangle en $2$ triangles identiques.', c: '2 = 2' }, { t: `L'aire du triangle est donc $${A} \\times 2 = ${2 * A}$ cm².`, c: `${2 * A} = ${A / 2}` }],
+          pourquoi: 'Le triangle est plus petit que le rectangle : il en est la moitié. On divise donc par $2$.',
+          correction: `$${A} \\div 2 = ${A / 2}$ cm².`
+        };
         return {
           type: 'relations', sujet: 'aire d\'un triangle rectangle', intro: `**Pour aller plus loin** (non exigible en 6e).\n\nLes côtés de l'angle droit d'un triangle rectangle mesurent $${a}$ cm et $${b}$ cm. ${nom()} calcule son aire.`, fausse: 2,
-          lignes: [{ t: `Le rectangle de côtés $${a}$ cm et $${b}$ cm a pour aire $${a} \\times ${b} = ${a * b}$ cm².`, c: `${a}*${b} = ${a * b}` }, { t: `Le triangle a la même aire que ce rectangle : $${a * b}$ cm².`, c: `${a * b} = ${a * b / 2}` }],
+          lignes: [{ t: `Le rectangle de côtés $${a}$ cm et $${b}$ cm a pour aire $${a} \\times ${b} = ${a * b}$ cm².`, c: `${a}*${b} = ${a * b}` }, { t: 'La diagonale partage ce rectangle en $2$ triangles, donc chacun a la même aire que le rectangle.', c: `${A} = ${A / 2}` }, { t: `L'aire du triangle est donc $${A}$ cm².`, c: `${A} = ${A / 2}` }],
           pourquoi: 'La diagonale partage le rectangle en **deux** triangles superposables : le triangle en est la moitié.',
           correction: `$${a * b} \\div 2 = ${a * b / 2}$ cm².`,
           demande: 'Quelle est l\'aire du triangle, en cm² ?', reponse: a * b / 2, cible: `${a}*${b}/2`,
-          indice: 'Dessine le rectangle et trace une diagonale.', indice2: 'Combien de triangles rectangles identiques forment le rectangle ?'
+          indice: 'Dessine le rectangle et trace une diagonale.', indice2: 'Calcule l\'aire du rectangle, puis cherche combien de triangles identiques le forment.'
         };
       }
+      if (cas === 1) return {
+        type: 'relations', sujet: 'aire ou périmètre', intro: `Un rectangle mesure $${a}$ cm sur $${b}$ cm. ${nom()} calcule son aire et son périmètre.`, fausse: 1,
+        lignes: [{ t: `Le périmètre est $${a} \\times ${b} = ${A}$ cm.`, c: `${A} = ${2 * S}` }, { t: `Une rangée contient $${a}$ carreaux de $1$ cm de côté, et il y a $${b}$ rangées.`, c: `${a} = ${a}` }, { t: `L'aire est donc $${b} \\times ${a} = ${A}$ cm².`, c: `${b}*${a} = ${A}` }],
+        pourquoi: 'Le périmètre est la longueur du tour : on additionne les quatre côtés. Longueur $\\times$ largeur donne l\'aire.',
+        correction: `Le périmètre est $2 \\times (${a} + ${b}) = ${2 * S}$ cm.`,
+        demande: 'Quel est le périmètre du rectangle, en cm ?', reponse: 2 * S, cible: `2*(${a}+${b})`,
+        indice: 'Dessine le rectangle avec ses rangées de carreaux, puis repasse son contour.', indice2: 'Dans chaque ligne, demande-toi si on cherche la longueur du tour ou le nombre de carreaux.'
+      };
+      if (cas === 2) return {
+        type: 'relations', sujet: 'aire ou périmètre', intro: `Un rectangle mesure $${a}$ cm sur $${b}$ cm. ${nom()} calcule son aire et son périmètre.`, fausse: 2,
+        lignes: [{ t: `Une rangée contient $${a}$ carreaux de $1$ cm de côté, et il y a $${b}$ rangées.`, c: `${a} = ${a}` }, { t: `L'aire est donc $${a} + ${b} = ${S}$ cm².`, c: `${S} = ${A}` }, { t: `Le périmètre est $2 \\times (${a} + ${b}) = ${2 * S}$ cm.`, c: `2*(${a}+${b}) = ${2 * S}` }],
+        pourquoi: 'Toutes les rangées ont le même nombre de carreaux : on multiplie le nombre de rangées par le nombre de carreaux d\'une rangée.',
+        correction: `L'aire est $${b} \\times ${a} = ${A}$ cm².`,
+        demande: 'Quelle est l\'aire du rectangle, en cm² ?', reponse: A, cible: `${a}*${b}`,
+        indice: 'Dessine le rectangle avec ses rangées de carreaux, puis repasse son contour.', indice2: 'Dans chaque ligne, demande-toi si on cherche la longueur du tour ou le nombre de carreaux.'
+      };
       return {
-        type: 'relations', sujet: 'aire ou périmètre', intro: `Un rectangle mesure $${a}$ cm sur $${b}$ cm. ${nom()} calcule son périmètre, puis son aire.`, fausse: 3,
+        type: 'relations', sujet: 'aire ou périmètre', intro: `Un rectangle mesure $${a}$ cm sur $${b}$ cm. ${nom()} calcule son aire et son périmètre.`, fausse: 3,
         lignes: [`$${a} + ${b} = ${a + b}$`, { t: `Le périmètre est $2 \\times ${a + b} = ${2 * (a + b)}$ cm.`, c: `2*(${a}+${b}) = ${2 * (a + b)}` }, { t: `L'aire est donc $${2 * (a + b)}$ cm².`, c: `${2 * (a + b)} = ${a * b}` }],
         pourquoi: 'Le périmètre mesure le tour, l\'aire mesure la surface : l\'un ne donne pas l\'autre.',
         correction: `L'aire est $${a} \\times ${b} = ${a * b}$ cm².`,
         demande: 'Quelle est l\'aire du rectangle, en cm² ?', reponse: a * b, cible: `${a}*${b}`,
-        indice: 'Quelle grandeur mesure-t-on avec des carreaux ?', indice2: 'Compte les carreaux de $1$ cm de côté dans une rangée, puis le nombre de rangées.'
+        indice: 'Dessine le rectangle avec ses rangées de carreaux, puis repasse son contour.', indice2: 'Dans chaque ligne, demande-toi si on cherche la longueur du tour ou le nombre de carreaux.'
       };
     },
 
     erreur_6M3() {
-      const a = rnd(3, 8), b = rnd(2, 6), c = rnd(2, 5), V = a * b * c;
+      const a = rnd(4, 9), b = rnd(3, 5), c = rnd(3, 5), V = a * b * c, f = pick([1, 2, 3]), k = pick([10, 1000]);
+      const P = f === 1 ? a + b : a * b, W = f === 2 ? P + c : P * c;
       return {
-        type: 'relations', sujet: 'volume et contenance', intro: `Un aquarium a la forme d'un pavé droit de $${a}$ dm sur $${b}$ dm sur $${c}$ dm. ${nom()} cherche sa contenance en litres.`, fausse: 3,
-        lignes: [`$${a} \\times ${b} = ${a * b}$`, { t: `Le volume est $${a * b} \\times ${c} = ${V}$ dm³.`, c: `${a * b}*${c} = ${V}` }, { t: `$1$ dm³ $= 10$ L, donc la contenance est $${V * 10}$ L.`, c: `${V * 10} = ${V}` }],
-        pourquoi: 'Un cube de $1$ dm de côté contient exactement **un** litre : $1$ dm³ $= 1$ L.',
-        correction: `$${V}$ dm³ $= ${V}$ L.`,
+        type: 'relations', sujet: 'volume et contenance', intro: `**Pour aller plus loin.** Un aquarium a la forme d'un pavé droit de $${a}$ dm sur $${b}$ dm, et de $${c}$ dm de haut. ${nom()} cherche sa contenance en litres.`, fausse: f,
+        lignes: [{ t: `Sur le fond, on peut poser $${a} ${f === 1 ? '+' : '\\times'} ${b} = ${P}$ cubes de $1$ dm d'arête.`, c: `${P} = ${a}*${b}` }, { t: `Il y a $${c}$ couches, donc le volume est $${P} ${f === 2 ? '+' : '\\times'} ${c} = ${W}$ dm³.`, c: `${W} = ${P}*${c}` }, { t: `$1$ dm³ $= ${f === 3 ? (k === 10 ? '10' : '1\\,000') : 1}$ L, donc la contenance est $${String(f === 3 ? W * k : W).replace(/(\d)(?=(\d{3})+$)/g, '$1\\,')}$ L.`, c: `${f === 3 ? W * k : W} = ${W}` }],
+        pourquoi: [`Sur le fond, il y a $${b}$ rangées de $${a}$ cubes : on multiplie, on n'additionne pas.`, `Chaque couche contient $${a * b}$ cubes, et il y a $${c}$ couches : on multiplie.`, 'Un cube de $1$ dm d\'arête contient exactement **un** litre : $1$ dm³ $= 1$ L.'][f - 1],
+        correction: `$${a} \\times ${b} \\times ${c} = ${V}$, donc le volume est $${V}$ dm³ et la contenance $${V}$ L.`,
         demande: 'Quelle est la contenance, en litres ?', reponse: V, cible: `${a}*${b}*${c}`,
-        indice: 'Vérifie la correspondance entre les unités de volume et de contenance.', indice2: 'Pense à une brique de lait : elle tient dans un cube de $10$ cm de côté environ.'
+        indice: 'Refais chaque ligne : les cubes posés sur le fond, puis les couches, puis les litres.', indice2: 'Des rangées identiques se comptent avec une multiplication. Et un cube de $1$ dm d\'arête contient autant qu\'une brique de lait.'
       };
     },
 
     erreur_6M4() {
-      const h1 = rnd(1, 3), h2 = rnd(1, 3), m1 = rnd(7, 11) * 5, m2 = rnd(7, 11) * 5, m = m1 + m2, faux = m - 40;
-      const total = (h1 + h2) * 60 + m;
+      // La ligne fausse change de place : somme mal calculée, base cent, ou heure oubliée
+      let h1, h2, m1, m2, m;
+      do { h1 = rnd(1, 3); h2 = rnd(1, 3); m1 = rnd(6, 11) * 5; m2 = rnd(6, 11) * 5; m = m1 + m2; } while (m < 75 || m > 95);
+      const f = rnd(1, 3), h = h1 + h2, x = f === 1 ? m + pick([10, -10]) : m, y = f === 2 ? x - 40 : x - 60, u = f === 3 ? h : h + 1, d2 = (z) => String(z).padStart(2, '0');
+      const total = h * 60 + m;
       return {
-        type: 'relations', sujet: 'ajouter des durées', intro: `Un trajet dure $${h1}$ h $${m1}$ min, puis un autre $${h2}$ h $${m2}$ min. ${nom()} calcule la durée totale.`, fausse: 2,
-        lignes: [{ t: `$${h1}$ h $${m1}$ min $+ ${h2}$ h $${m2}$ min $= ${h1 + h2}$ h $${m}$ min`, c: `${h1 * 60 + m1}+${h2 * 60 + m2} = ${total}` }, { t: `$${m}$ min $= 1$ h $${faux}$ min`, c: `${m} = ${60 + faux}` }, { t: `La durée totale est $${h1 + h2 + 1}$ h $${faux}$ min.`, c: `${total} = ${(h1 + h2 + 1) * 60 + faux}` }],
-        pourquoi: `Une heure compte $60$ minutes, et non $100$ : $${m} - 60 = ${m - 60}$, donc $${m}$ min $= 1$ h $${m - 60 < 10 ? '0' : ''}${m - 60}$ min.`,
-        correction: `La durée totale est $${h1 + h2 + 1}$ h $${m - 60 < 10 ? '0' : ''}${m - 60}$ min, soit $${total}$ min.`,
+        type: 'relations', sujet: 'ajouter des durées', intro: `Un trajet dure $${h1}$ h $${m1}$ min, puis un autre $${h2}$ h $${m2}$ min. ${nom()} calcule la durée totale.`, fausse: f,
+        lignes: [{ t: `$${h1}$ h $${m1}$ min $+ ${h2}$ h $${m2}$ min $= ${h}$ h $${x}$ min`, c: `${total} = ${h * 60 + x}` }, { t: `$${x}$ min $= 1$ h $${d2(y)}$ min`, c: `${x} = ${60 + y}` }, { t: `La durée totale est $${u}$ h $${d2(y)}$ min.`, c: `${u * 60 + y} = ${(h + 1) * 60 + y}` }],
+        pourquoi: [`Pour les minutes, $${m1} + ${m2} = ${m}$, et non $${x}$.`, `Une heure compte $60$ minutes, et non $100$ : $${m} - 60 = ${m - 60}$, donc $${m}$ min $= 1$ h $${d2(m - 60)}$ min.`, `On ajoute l'heure trouvée à la ligne 2 : $${h} + 1 = ${h + 1}$ h.`][f - 1],
+        correction: `La durée totale est $${h + 1}$ h $${d2(m - 60)}$ min, soit $${total}$ min.`,
         demande: 'Quelle est la durée totale, en minutes ?', reponse: total, cible: String(total),
-        indice: 'Combien de minutes faut-il pour faire une heure ?', indice2: 'Convertis les deux durées en minutes, puis ajoute-les.'
+        indice: 'Refais chaque ligne : la somme, la conversion, puis le regroupement.', indice2: 'Convertis les deux durées en minutes, puis ajoute-les.'
       };
     },
 
     erreur_6G1() {
-      const r = rnd(2, 9), D = 2 * r;
+      // La ligne fausse change de place : son rang ne se devine pas
+      const k = rnd(1, 3), r = rnd(4, 9), e = rnd(1, 3), D = 2 * r, faux = [D, 2 * D, r][k - 1], ON = k === 3 ? r - e : faux + e;
       return {
-        type: 'relations', sujet: 'rayon et diamètre', intro: `$[AB]$ est un diamètre d'un cercle de centre $O$, et $AB = ${D}$ cm. $M$ est un point du cercle. ${nom()} cherche $OM$.`, fausse: 2,
-        lignes: [{ t: `$[OM]$ est un rayon du cercle, comme $[OA]$ : $OM = OA$.`, c: 'OM = OA' }, { t: `Le rayon est le double du diamètre : $OA = 2 \\times ${D} = ${2 * D}$ cm.`, c: `OA = ${2 * D}` }, `$OM = ${2 * D}$`], v: { OM: r, OA: r, AB: D },
-        pourquoi: 'C\'est l\'inverse : le **diamètre** est le double du rayon.',
-        correction: `$OM = OA = ${D} \\div 2 = ${r}$ cm.`,
-        demande: 'Combien mesure $OM$, en centimètres ?', reponse: r, cible: 'OM',
-        indice: 'Fais un dessin et repasse $[AB]$, puis $[OM]$.', indice2: 'Le centre est le milieu de chaque diamètre.'
+        type: 'relations', sujet: 'rayon et diamètre', intro: `$[AB]$ est un diamètre d'un cercle de centre $O$, et $AB = ${D}$ cm. $M$ est un point du cercle. $N$ est sur la demi-droite $[OM)$, en dehors du cercle, et $MN = ${e}$ cm. ${nom()} cherche $ON$.`, fausse: k, v: { OM: r, OA: r, AB: D, MN: e, ON: r + e },
+        lignes: [k === 1 ? { t: '$M$, $A$ et $B$ sont sur le cercle, donc $OM = AB$.', c: 'OM = AB' } : { t: '$[OM]$ est un rayon du cercle, comme $[OA]$ : $OM = OA$.', c: 'OM = OA' },
+          { t: [`$OM = ${D}$ cm`, `Le rayon est le double du diamètre : $OM = 2 \\times ${D} = ${2 * D}$ cm.`, `Le rayon est la moitié du diamètre : $OM = ${D} \\div 2 = ${r}$ cm.`][k - 1], c: `OM = ${faux}` },
+          { t: k === 3 ? `$ON = OM - MN = ${r} - ${e} = ${ON}$ cm` : `$ON = OM + MN = ${faux} + ${e} = ${ON}$ cm`, c: `ON = ${ON}` }],
+        pourquoi: ['$[OM]$ part du centre : c\'est un **rayon**. $[AB]$ traverse tout le cercle : c\'est un **diamètre**.', 'C\'est l\'inverse : le **diamètre** est le double du rayon.', '$N$ est en dehors du cercle : $M$ est entre $O$ et $N$, et les deux longueurs s\'ajoutent.'][k - 1],
+        correction: `$OM = OA = ${D} \\div 2 = ${r}$ cm, puis $ON = ${r} + ${e} = ${r + e}$ cm.`,
+        demande: 'Combien mesure $ON$, en centimètres ?', reponse: r + e, cible: 'ON',
+        indice: 'Fais un dessin et repasse $[AB]$, puis $[OM]$ et $[MN]$.', indice2: 'Le centre est le milieu de chaque diamètre. Où est $M$ par rapport à $O$ et à $N$ ?'
       };
     },
 
     erreur_6G2() {
-      const h = rnd(2, 6), AB = 2 * h, MA = rnd(h + 1, h + 6);
-      return {
-        type: 'relations', sujet: 'médiatrice', intro: `La médiatrice de $[AB]$ coupe ce segment en $I$. $M$ est un autre point de cette médiatrice, avec $AB = ${AB}$ cm et $MA = ${MA}$ cm. Voici le travail ${de(nom())}.`, fausse: 2, v: { MA, MB: MA, AB, IA: h, IB: h },
-        lignes: [{ t: `$M$ est sur la médiatrice de $[AB]$, donc $MB = MA = ${MA}$ cm.`, c: `MB = ${MA}` }, { t: `$I$ est sur la médiatrice, donc $IA = AB = ${AB}$ cm.`, c: `IA = ${AB}` }, { t: `Le trajet $M \\to A \\to I$ mesure $${MA} + ${AB} = ${MA + AB}$ cm.`, c: `MA + IA = ${MA + AB}` }],
-        pourquoi: '$I$ est à égale distance de $A$ et de $B$ : c\'est le **milieu** de $[AB]$.',
-        correction: `$IA = ${AB} \\div 2 = ${h}$ cm, et le trajet mesure $${MA} + ${h} = ${MA + h}$ cm.`,
-        demande: 'Combien mesure $IA$, en centimètres ?', reponse: h, cible: 'IA',
+      // Donnée : AB ou IA. La ligne fausse est la 1re, la 2e ou la 3e
+      const h = rnd(2, 6), AB = 2 * h, MA = rnd(h + 1, h + 6, [AB]), entier = Math.random() < 0.67, debut = Math.random() < 0.5;
+      const egales = { t: `$M$ est sur la médiatrice de $[AB]$, donc $MB = MA = ${MA}$ cm.`, c: `MB = ${MA}` };
+      const moitie = { t: `$I$ est sur la médiatrice, donc $IA = AB = ${AB}$ cm.`, c: `IA = ${AB}` };
+      const lignes = entier
+        ? [...(debut ? [moitie, egales] : [egales, moitie]), { t: `Le trajet $M \\to A \\to I$ mesure $${MA} + ${AB} = ${MA + AB}$ cm.`, c: `MA + IA = ${MA + AB}` }]
+        : [egales, { t: `$I$ est sur la médiatrice, donc $IB = IA = ${h}$ cm.`, c: `IB = ${h}` }, { t: `Donc $AB = ${h}$ cm.`, c: `AB = ${h}` }];
+      return Object.assign({
+        type: 'relations', sujet: 'médiatrice', lignes, v: { MA, MB: MA, AB, IA: h, IB: h },
+        intro: `La médiatrice de $[AB]$ coupe ce segment en $I$. $M$ est un autre point de cette médiatrice, avec $${entier ? `AB = ${AB}` : `IA = ${h}`}$ cm et $MA = ${MA}$ cm. Voici le travail ${de(nom())}.`,
         indice: 'Place $I$ sur un dessin.', indice2: 'La médiatrice coupe le segment en son milieu, à angle droit.'
-      };
+      }, entier ? {
+        fausse: debut ? 1 : 2, demande: 'Combien mesure $IA$, en centimètres ?', reponse: h, cible: 'IA',
+        pourquoi: '$I$ est à égale distance de $A$ et de $B$ : c\'est le **milieu** de $[AB]$.',
+        correction: `$IA = ${AB} \\div 2 = ${h}$ cm, et le trajet mesure $${MA} + ${h} = ${MA + h}$ cm.`
+      } : {
+        fausse: 3, demande: 'Combien mesure $AB$, en centimètres ?', reponse: AB, cible: 'AB',
+        pourquoi: '$I$ est le **milieu** de $[AB]$ : le segment entier contient deux fois la longueur $IA$.',
+        correction: `$AB = 2 \\times ${h} = ${AB}$ cm.`
+      });
     },
 
+
     erreur_6G3() {
-      const a = rnd(4, 8) * 5, b = rnd(3, 7) * 5, x = 180 - a - b;
+      // La ligne fausse change de place : 1re (retenue oubliée), 2e (angle plat) ou 3e (soustraction)
+      const k = rnd(1, 3), a = 10 * rnd(2, 4) + (k === 1 ? 5 : pick([0, 5])), b = 10 * rnd(1, 3) + (k === 2 ? pick([0, 5]) : k === 3 && a % 10 === 5 ? 0 : 5), s = a + b, x = 180 - s;
+      const s1 = k === 1 ? s - 10 : s, plat = k === 2 ? 90 : 180, faux = k === 2 ? 90 - s : x + 10;
       return {
-        type: 'relations', sujet: 'angle plat', intro: `Trois angles de même sommet, posés côte à côte, forment un angle plat. Deux d'entre eux mesurent $${a}^\\circ$ et $${b}^\\circ$. ${nom()} cherche le troisième.`, fausse: 2,
-        lignes: [`$${a} + ${b} = ${a + b}$`, { t: 'Un angle plat mesure $90^\\circ$.', c: '90 = 180' }, { t: `Le troisième angle mesure $90 - ${a + b} = ${90 - a - b}^\\circ$.`, c: `${90 - a - b} = ${x}` }],
-        pourquoi: 'Un angle de $90^\\circ$ est un angle **droit**. Un angle plat mesure $180^\\circ$.',
-        correction: `$180 - ${a + b} = ${x}$ : le troisième angle mesure $${x}^\\circ$.`,
+        type: 'relations', sujet: 'angle plat', intro: `Trois angles de même sommet, posés côte à côte, forment un angle plat. Deux d'entre eux mesurent $${a}^\\circ$ et $${b}^\\circ$. ${nom()} cherche le troisième.`, fausse: k,
+        lignes: [`$${a} + ${b} = ${s1}$`, { t: `Un angle plat mesure $${plat}^\\circ$.`, c: `${plat} = 180` }, { t: `Le troisième angle mesure $${plat} - ${s1} = ${faux}^\\circ$.`, c: `${faux} = ${x}` }],
+        pourquoi: [`Les unités font $5 + 5 = 10$ : il y a une dizaine à retenir, donc $${a} + ${b} = ${s}$.`, 'Un angle de $90^\\circ$ est un angle **droit**. Un angle plat mesure $180^\\circ$.', `On vérifie par une addition : $${s} + ${faux} = ${s + faux}$, et non $180$.`][k - 1],
+        correction: `$180 - ${s} = ${x}$ : le troisième angle mesure $${x}^\\circ$.`,
         demande: 'Combien mesure le troisième angle, en degrés ?', reponse: x, cible: String(x),
-        indice: 'Dessine un angle plat, puis un angle droit.', indice2: 'Un angle plat contient deux angles droits.'
+        indice: 'Reprends chaque ligne : une addition, une mesure à connaître, une soustraction.', indice2: 'Un angle plat contient deux angles droits. Refais aussi les deux calculs sans regarder leur résultat.'
       };
     },
 
     erreur_6G4() {
-      const a = rnd(5, 12), b = rnd(3, 2 * a - 2, [a]);
+      // La ligne fausse change de place : son rang ne se devine pas
+      const k = rnd(1, 3), a = rnd(5, 12), b = rnd(3, 2 * a - 2, [a]), faux = [a + 2 * b, a + 2 * b, a + b][k - 1];
       return {
-        type: 'relations', sujet: 'triangle isocèle', intro: `Le triangle $ABC$ est isocèle en $A$, avec $AB = ${a}$ cm et $BC = ${b}$ cm. ${nom()} calcule son périmètre.`, fausse: 1, v: { AB: a, AC: a, BC: b },
-        lignes: [{ t: '$ABC$ est isocèle en $A$, donc $AC = BC$.', c: 'AC = BC' }, `$AC = ${b}$`, { t: `Le périmètre est $${a} + ${b} + ${b} = ${a + 2 * b}$ cm.`, c: `AB+BC+AC = ${a + 2 * b}` }],
-        pourquoi: 'Isocèle en $A$ : les deux côtés égaux sont ceux qui **partent de $A$**, donc $AB = AC$.',
+        type: 'relations', sujet: 'triangle isocèle', intro: `Le triangle $ABC$ est isocèle en $A$, avec $AB = ${a}$ cm et $BC = ${b}$ cm. ${nom()} calcule son périmètre.`, fausse: k, v: { AB: a, AC: a, BC: b },
+        lignes: [k === 1 ? { t: '$ABC$ est isocèle en $A$, donc $AC = BC$.', c: 'AC = BC' } : { t: '$ABC$ est isocèle en $A$, donc $AC = AB$.', c: 'AC = AB' },
+          { t: `Donc $AC = ${k === 3 ? a : b}$ cm.`, c: `AC = ${k === 3 ? a : b}` },
+          { t: `Le périmètre est $${k === 3 ? `${a} + ${b}` : `${a} + ${b} + ${b}`} = ${faux}$ cm.`, c: `AB+BC+AC = ${faux}` }],
+        pourquoi: ['Isocèle en $A$ : les deux côtés égaux sont ceux qui **partent de $A$**, donc $AB = AC$.', `$AC = AB$, et $AB = ${a}$ cm. La longueur $${b}$ cm est celle de la base $[BC]$.`, 'Un triangle a **trois** côtés : il manque une longueur dans l\'addition.'][k - 1],
         correction: `$AC = AB = ${a}$ cm, et le périmètre est $${a} + ${a} + ${b} = ${2 * a + b}$ cm.`,
         demande: 'Quel est le périmètre du triangle, en centimètres ?', reponse: 2 * a + b, cible: 'AB+BC+AC',
-        indice: 'Dessine le triangle et code les côtés égaux.', indice2: 'Le sommet principal est le point commun aux deux côtés de même longueur.'
+        indice: 'Dessine le triangle et code les côtés égaux.', indice2: 'Le sommet principal est le point commun aux deux côtés de même longueur. Écris les trois longueurs sur ton dessin.'
       };
     },
 
     erreur_6G5() {
-      const a = rnd(3, 12);
-      const [n, objet] = pick([[8, 'sommets'], [6, 'faces']]);
+      // La ligne fausse change de place : son rang ne se devine pas
+      const k = rnd(1, 3), a = rnd(3, 12), e = rnd(2, 9), m = k === 1 ? pick([6, 8]) : 12, F = k === 2 ? 12 + a : m * a, T = k === 3 ? F - e : F + e;
       return {
-        type: 'relations', sujet: 'arêtes d\'un cube', intro: `${nom()} construit en fil de fer un cube d'arête $${a}$ cm et cherche la longueur de fil nécessaire.`, fausse: 1,
-        lignes: [{ t: `Un cube a $${n}$ arêtes.`, c: `${n} = 12` }, { t: `Chaque arête mesure $${a}$ cm.`, c: `${a} = ${a}` }, { t: `Il faut $${n} \\times ${a} = ${n * a}$ cm de fil.`, c: `${n * a} = ${12 * a}` }],
-        pourquoi: `$${n}$, c'est le nombre de ${objet}. Un cube a $12$ arêtes : $4$ en haut, $4$ en bas et $4$ verticales.`,
-        correction: `$12 \\times ${a} = ${12 * a}$ cm de fil.`,
-        demande: 'Quelle longueur de fil faut-il, en centimètres ?', reponse: 12 * a, cible: `12*${a}`,
-        indice: 'Distingue faces, arêtes et sommets.', indice2: 'Compte les arêtes du dessus, celles du dessous, puis celles qui les relient.'
+        type: 'relations', sujet: 'arêtes d\'un cube', intro: `${nom()} construit en fil de fer un cube d'arête $${a}$ cm. Pour les attaches, il faut $${e}$ cm de fil en plus. On cherche la longueur totale de fil nécessaire.`, fausse: k,
+        lignes: [{ t: `Un cube a $${m}$ arêtes.`, c: `${m} = 12` }, { t: `Pour les arêtes, il faut $${m} ${k === 2 ? '+' : '\\times'} ${a} = ${F}$ cm de fil.`, c: `${F} = ${12 * a}` }, { t: `Avec les attaches, il faut $${F} ${k === 3 ? '-' : '+'} ${e} = ${T}$ cm de fil.`, c: `${T} = ${12 * a + e}` }],
+        pourquoi: [`$${m}$, c'est le nombre de ${m === 6 ? 'faces' : 'sommets'}. Un cube a $12$ arêtes : $4$ en haut, $4$ en bas et $4$ verticales.`, `Il y a $12$ arêtes de $${a}$ cm chacune : on multiplie, on n'additionne pas.`, 'Le fil des attaches s\'ajoute à celui des arêtes : il en faut plus, pas moins.'][k - 1],
+        correction: `$12 \\times ${a} = ${12 * a}$ cm pour les arêtes, puis $${12 * a} + ${e} = ${12 * a + e}$ cm de fil en tout.`,
+        demande: 'Quelle longueur totale de fil faut-il, en centimètres ?', reponse: 12 * a + e, cible: `12*${a}+${e}`,
+        indice: 'Combien un cube a-t-il de faces, d\'arêtes et de sommets ?', indice2: 'Compte les arêtes du dessus, celles du dessous, puis celles qui les relient. Vérifie ensuite chaque opération.'
       };
     },
 
     erreur_6D1() {
-      const f = rnd(10, 15), g = rnd(10, 15, [f]), ef = rnd(3, 6), eg = rnd(2, 7);
+      const fausse = rnd(1, 3); let f, g, ef, eg, w;
+      do { // résultat faux, résultat juste et nombres intermédiaires tous différents
+        f = rnd(10, 15); g = rnd(10, 15, [f]); ef = rnd(3, 6); eg = rnd(2, 7);
+        w = fausse === 1 ? f + g - ef - eg - eg : fausse === 2 ? ef : f - eg;
+      } while (new Set([w, g - eg, f - ef, f + g - ef - eg, eg, g]).size < 6);
+      const N = f + g, ext = ef + eg, g1 = fausse === 1 ? N - ext : g, e1 = fausse === 2 ? g - ef : eg;
       return {
-        type: 'relations', sujet: 'tableau à double entrée', intro: `Une classe compte $${f + g}$ élèves, dont $${f}$ filles. Parmi eux, $${ef + eg}$ élèves sont externes, dont $${ef}$ filles. ${nom()} cherche combien de garçons ne sont pas externes.`, fausse: 3,
-        lignes: [{ t: `Il y a $${f + g} - ${f} = ${g}$ garçons.`, c: `${f + g}-${f} = ${g}` }, { t: `Il y a $${ef + eg} - ${ef} = ${eg}$ garçons externes.`, c: `${ef + eg}-${ef} = ${eg}` }, { t: `Il reste $${f} - ${eg} = ${f - eg}$ garçons non externes.`, c: `${f - eg} = ${g - eg}` }],
-        pourquoi: `$${f}$ est le nombre de **filles**. Il faut partir du nombre de garçons, $${g}$.`,
-        correction: `$${g} - ${eg} = ${g - eg}$ garçons ne sont pas externes.`,
+        type: 'relations', sujet: 'tableau à double entrée', intro: `Une classe compte $${N}$ élèves, dont $${f}$ filles. Parmi eux, $${ext}$ élèves sont externes, dont $${ef}$ filles. ${nom()} cherche combien de garçons ne sont pas externes.`, fausse,
+        lignes: [
+          { t: fausse === 1 ? `Il y a $${N} - ${ext} = ${g1}$ garçons.` : `Il y a $${N} - ${f} = ${g}$ garçons.`, c: `${g1} = ${g}` },
+          { t: fausse === 2 ? `Il y a $${g} - ${ef} = ${e1}$ garçons externes.` : `Il y a $${ext} - ${ef} = ${eg}$ garçons externes.`, c: `${e1} = ${eg}` },
+          { t: `Il reste $${fausse === 3 ? f : g1} - ${e1} = ${w}$ garçons non externes.`, c: `${w} = ${g - eg}` }],
+        pourquoi: [`$${ext}$ est le nombre d'élèves **externes**. Pour trouver les garçons, on retire les filles : $${N} - ${f} = ${g}$.`, `$${ef}$ est le nombre de filles **externes**. Il faut le retirer du nombre d'externes : $${ext} - ${ef} = ${eg}$.`, `$${f}$ est le nombre de **filles**. Il faut partir du nombre de garçons, $${g}$.`][fausse - 1],
+        correction: `Il y a $${g}$ garçons, dont $${eg}$ externes : $${g} - ${eg} = ${g - eg}$ garçons ne sont pas externes.`,
         demande: 'Combien de garçons ne sont pas externes ?', reponse: g - eg, cible: String(g - eg),
         indice: 'Range les nombres dans un tableau : filles, garçons, externes, non externes, totaux.', indice2: 'Pour chaque nombre utilisé, dis ce qu\'il compte.'
       };
     },
 
     erreur_6D2() {
-      const r = rnd(2, 5), b = rnd(3, 8, [r]);
+      const r = rnd(2, 5), b = rnd(3, 8, [r]), cas = rnd(1, 3);
+      const indice = 'Vérifie chaque ligne avec le contenu du sac : toutes les issues, puis les issues favorables.', indice2 = 'En bas de la fraction : toutes les issues. En haut : toutes les issues favorables.';
+      if (cas === 1) { // une couleur oubliée dans le total
+        const v = rnd(2, 6, [r, b]), n = r + b + v;
+        return {
+          type: 'relations', sujet: 'probabilité', intro: `Un sac contient $${r}$ boules rouges, $${b}$ boules bleues et $${v}$ boules vertes, indiscernables au toucher. On tire une boule au hasard. ${nom()} cherche la probabilité d'obtenir une rouge.`, fausse: 1,
+          lignes: [{ t: `Il y a $${r} + ${b} = ${r + b}$ boules en tout.`, c: `${r + b} = ${n}` }, { t: `$${r}$ boules sont rouges.`, c: `${r} = ${r}` }, { t: `La probabilité d'obtenir une rouge est $${fr(r, r + b)}$.`, c: `${r}/${r + b} = ${r}/${n}` }],
+          pourquoi: `Les $${v}$ boules vertes peuvent être tirées, elles aussi : il y a $${r} + ${b} + ${v} = ${n}$ boules.`,
+          correction: `La probabilité est $${fr(r, n)}$.`,
+          demande: 'Quelle est la probabilité d\'obtenir une boule rouge ?\n\n*Écrire une fraction irréductible, par exemple 3/4.*', reponse: qa(r, n), cible: `${r}/${n}`, indice, indice2
+        };
+      }
+      if (cas === 2) { // un numéro oublié dans la liste des issues favorables
+        const m = rnd(2, 4), n = rnd(3 * m, 5 * m), k = Math.floor(n / m), M = Array.from({ length: k }, (_, i) => m * (i + 1)), vus = Math.random() < 0.5 ? M.slice(1) : M.slice(0, -1);
+        return {
+          type: 'relations', sujet: 'probabilité', intro: `Un sac contient $${n}$ jetons numérotés de $1$ à $${n}$, indiscernables au toucher. On tire un jeton au hasard. ${nom()} cherche la probabilité d'obtenir un multiple de $${m}$.`, fausse: 2,
+          lignes: [{ t: `Il y a $${n}$ jetons en tout.`, c: `${n} = ${n}` }, { t: `Les multiples de $${m}$ sont ${vus.map(x => `$${x}$`).join(', ')} : il y en a $${k - 1}$.`, c: `${k - 1} = ${k}` }, { t: `La probabilité est $${fr(k - 1, n)}$.`, c: `${k - 1}/${n} = ${k}/${n}` }],
+          pourquoi: `Il manque un numéro dans la liste : les multiples de $${m}$ sont ${M.map(x => `$${x}$`).join(', ')}. Il y en a $${k}$.`,
+          correction: `La probabilité est $${fr(k, n)}$.`,
+          demande: `Quelle est la probabilité d'obtenir un multiple de $${m}$ ?\n\n*Écrire une fraction irréductible, par exemple 3/4.*`, reponse: qa(k, n), cible: `${k}/${n}`, indice, indice2
+        };
+      }
       return {
         type: 'relations', sujet: 'probabilité', intro: `Un sac contient $${r}$ boules rouges et $${b}$ boules bleues, indiscernables au toucher. On tire une boule au hasard. ${nom()} cherche la probabilité d'obtenir une rouge.`, fausse: 3,
         lignes: [{ t: `Il y a $${r}$ boules rouges.`, c: `${r} = ${r}` }, { t: `Il y a $${b}$ boules bleues.`, c: `${b} = ${b}` }, { t: `La probabilité d'obtenir une rouge est $${fr(r, b)}$.`, c: `${r}/${b} = ${r}/${r + b}` }],
         pourquoi: `On compare les rouges à **toutes** les boules, et non aux seules bleues : il y a $${r} + ${b} = ${r + b}$ boules.`,
         correction: `La probabilité est $${fr(r, r + b)}$.`,
         demande: 'Quelle est la probabilité d\'obtenir une boule rouge ?\n\n*Écrire une fraction irréductible, par exemple 3/4.*', reponse: qa(r, r + b), cible: `${r}/${r + b}`,
-        indice: 'Combien de tirages différents sont possibles ?', indice2: 'Au dénominateur : le nombre total d\'issues.'
+        indice, indice2
       };
     },
 
     erreur_6A1() {
-      const n = rnd(2, 9), a = rnd(2, 9), m = rnd(2, 5);
+      // La ligne fausse change : 1, l'ordre des instructions ; 2 ou 3, une instruction appliquée au mauvais nombre
+      let n, a, m, b;
+      do { n = rnd(3, 12); a = rnd(2, 9); m = rnd(2, 6); b = rnd(2, 9); } while (n * m === n + a || n + a <= b || n === a || n * m <= b || a === m || a === b);
+      const cas = rnd(1, 3), u = cas === 1 ? n * m : n + a, v = cas === 1 ? u + a : (cas === 2 ? n : u) * m, w = (cas === 3 ? u : v) - b, juste = (n + a) * m;
       return {
-        type: 'relations', sujet: 'suivre un programme', intro: `Programme : choisir un nombre ; ajouter $${a}$ ; multiplier le résultat par $${m}$. ${nom()} choisit $${n}$.`, fausse: 2,
-        lignes: [{ t: `On ajoute $${a}$ : $${n} + ${a} = ${n + a}$.`, c: `${n}+${a} = ${n + a}` }, { t: `On multiplie par $${m}$ : $${n} \\times ${m} = ${n * m}$.`, c: `${n * m} = ${(n + a) * m}` }, { t: `Le programme donne $${n * m}$.`, c: `${n * m} = ${(n + a) * m}` }],
-        pourquoi: `Le programme demande de multiplier **le résultat**, c'est-à-dire $${n + a}$, et non le nombre de départ.`,
-        correction: `$${n + a} \\times ${m} = ${(n + a) * m}$.`,
-        demande: 'Quel nombre le programme donne-t-il ?', reponse: (n + a) * m, cible: `(${n}+${a})*${m}`,
-        indice: 'Refais le programme pas à pas, en notant chaque résultat.', indice2: 'Chaque instruction s\'applique au dernier nombre obtenu.'
+        type: 'relations', sujet: 'suivre un programme', intro: `Programme : choisir un nombre ; ajouter $${a}$ ; multiplier le résultat par $${m}$ ; retirer $${b}$. ${nom()} choisit $${n}$.`, fausse: cas,
+        lignes: [
+          { t: cas === 1 ? `Premier calcul : $${n} \\times ${m} = ${u}$.` : `Premier calcul : $${n} + ${a} = ${u}$.`, c: `${u} = ${n}+${a}` },
+          { t: cas === 1 ? `Deuxième calcul : $${u} + ${a} = ${v}$.` : `Deuxième calcul : $${cas === 2 ? n : u} \\times ${m} = ${v}$.`, c: `${v} = ${juste}` },
+          { t: `Troisième calcul : $${cas === 3 ? u : v} - ${b} = ${w}$. Le programme donne $${w}$.`, c: `${w} = ${juste - b}` }
+        ],
+        pourquoi: [`La première instruction est « ajouter $${a}$ ». On exécute les instructions dans l'ordre où elles sont écrites.`, `Le programme demande de multiplier **le résultat**, c'est-à-dire $${n + a}$, et non le nombre de départ.`, `On retire $${b}$ au dernier nombre obtenu, c'est-à-dire $${juste}$, et non au résultat du premier calcul.`][cas - 1],
+        correction: `$${n} + ${a} = ${n + a}$, puis $${n + a} \\times ${m} = ${juste}$, puis $${juste} - ${b} = ${juste - b}$.`,
+        demande: 'Quel nombre le programme donne-t-il ?', reponse: juste - b, cible: `(${n}+${a})*${m}-${b}`,
+        indice: 'Exécute le programme pas à pas, en notant chaque résultat.', indice2: 'Les instructions s\'exécutent dans l\'ordre, et chacune s\'applique au dernier nombre obtenu.'
       };
     },
 
@@ -452,7 +671,51 @@
     },
 
     erreur_5N4() {
-      const a = rnd(2, 9), b = rnd(3, 9);
+      const a = rnd(2, 9), b = rnd(3, 9), cas = Math.random();
+      if (cas < 0.2) {
+        const m = rnd(2, 5), c = rnd(2, 9);
+        return {
+          type: 'calcul', sujet: 'carré et priorité', intro: calculDe(), fausse: 3,
+          lignes: [`$${m} \\times ${b}^2 + ${c}$`, `$= ${m} \\times ${b * b} + ${c}$`, `$= ${m} \\times ${b * b + c}$`, `$= ${m * (b * b + c)}$`],
+          pourquoi: `Le carré est juste. Ensuite, la multiplication passe avant l'addition : on calcule d'abord $${m} \\times ${b * b}$.`,
+          correction: `$${m * b * b} + ${c} = ${m * b * b + c}$.`,
+          demande: NOMBRE, reponse: m * b * b + c,
+          indice: 'Calcule la valeur de chaque ligne, puis compare-la à celle de la ligne 1.', indice2: 'Après les carrés, quelle opération est prioritaire ?'
+        };
+      }
+      if (cas < 0.4) {
+        const c = rnd(3, 6);
+        return {
+          type: 'calcul', sujet: 'carré d\'un nombre', intro: calculDe(), fausse: 3,
+          lignes: [`$${a} + ${c}^2$`, `$= ${a} + ${c} \\times ${c}$`, `$= ${a} + ${2 * c}$`, `$= ${a + 2 * c}$`],
+          pourquoi: `$${c} \\times ${c} = ${c * c}$, et non $${2 * c}$, qui est le double de $${c}$.`,
+          correction: `$${a} + ${c * c} = ${a + c * c}$.`,
+          demande: NOMBRE, reponse: a + c * c,
+          indice: 'Calcule la valeur de chaque ligne, puis compare-la à celle de la ligne 1.', indice2: 'Un carré n\'est pas un double.'
+        };
+      }
+      if (cas < 0.6) {
+        const c = rnd(2, 6);
+        if (cas < 0.5) {
+          const s = b + c;
+          return {
+            type: 'calcul', sujet: 'carré d\'une somme', intro: calculDe(), fausse: 3,
+            lignes: [`$(${b} + ${c})^2$`, `$= ${s}^2$`, `$= ${2 * s}$`],
+            pourquoi: `La parenthèse est bien calculée. Mais $${s}^2$ signifie $${s} \\times ${s}$, et non $${s} \\times 2$.`,
+            correction: `$${s} \\times ${s} = ${s * s}$.`,
+            demande: NOMBRE, reponse: s * s,
+            indice: 'Calcule la valeur de chaque ligne, puis compare-la à celle de la ligne 1.', indice2: 'Un carré n\'est pas un double.'
+          };
+        }
+        return {
+          type: 'calcul', sujet: 'carré d\'une somme', intro: calculDe(), fausse: 2,
+          lignes: [`$(${b} + ${c})^2$`, `$= ${b}^2 + ${c}^2$`, `$= ${b * b} + ${c * c}$`, `$= ${b * b + c * c}$`],
+          pourquoi: 'Ce qui est entre parenthèses se calcule en premier : le carré porte sur toute la somme.',
+          correction: `$${b + c}^2 = ${(b + c) ** 2}$.`,
+          demande: NOMBRE, reponse: (b + c) ** 2,
+          indice: 'Calcule la valeur de chaque ligne, puis compare-la à celle de la ligne 1.', indice2: 'Que calcule-t-on en premier quand il y a des parenthèses ?'
+        };
+      }
       if (Math.random() < 0.5) {
         return {
           type: 'calcul', sujet: 'carré d\'un nombre', intro: calculDe(), fausse: 2,
@@ -475,7 +738,28 @@
 
     erreur_5N5() {
       const a = rnd(2, 6), b = rnd(2, 9), c = rnd(2, 7);
-      const juste = `${a + c}x+${a * b}`;
+      const juste = `${a + c}x+${a * b}`, cas = rnd(1, 6), d = rnd(2, 9);
+      if (cas <= 4) { // autres erreurs : la ligne fausse est la 2 ou la 3 ; les deux derniers cas sont plus bas
+        const base = { type: 'calcul', intro: calculDe(), demande: 'Quelle est l\'expression juste, développée et réduite ?', plus: { answerType: 'developpement', placeholder: 'Par exemple 5x + 8' } };
+        if (cas <= 2) return Object.assign(base, {
+          sujet: 'distributivité', fausse: 3, reponse: `${a + c}x+${a * b + c * d}`,
+          lignes: [`$${a}(x + ${b}) + ${c}(x + ${d})$`, `$= ${a}x + ${a * b} + ${c}(x + ${d})$`, `$= ${a}x + ${a * b} + ${c}x + ${d}$`, `$= ${a + c}x + ${a * b + d}$`],
+          pourquoi: `$${c}$ multiplie **toute** la deuxième parenthèse : $x$ et aussi $${d}$.`,
+          correction: `$${a}x + ${a * b} + ${c}x + ${c * d} = ${a + c}x + ${a * b + c * d}$.`,
+          indice: 'Teste les lignes avec $x = 1$ : donnent-elles le même nombre ?', indice2: '$k(a + b) = k \\times a + k \\times b$.'
+        });
+        const tot = { indice: 'Teste les lignes avec $x = 0$, puis avec $x = 1$.', indice2: 'On ne regroupe que des termes qui contiennent la même lettre, ou des nombres seuls.', sujet: 'réduire une expression' };
+        if (cas === 3) return Object.assign(base, tot, {
+          fausse: 2, reponse: `${a + c}x+${b}`,
+          lignes: [`$${a}x + ${b} + ${c}x$`, `$= ${a + b}x + ${c}x$`, `$= ${a + b + c}x$`],
+          pourquoi: `$${a}x$ et $${b}$ ne sont pas de même nature : on ne peut pas les regrouper.`, correction: `$${a}x + ${c}x + ${b} = ${a + c}x + ${b}$.`
+        });
+        return Object.assign(base, tot, {
+          fausse: 3, reponse: juste,
+          lignes: [`$${a}(x + ${b}) + ${c}x$`, `$= ${a}x + ${a * b} + ${c}x$`, `$= ${a}x + ${a * b + c}x$`, `$= ${a + a * b + c}x$`],
+          pourquoi: `$${a * b}$ et $${c}x$ ne sont pas de même nature : on ne peut pas les regrouper.`, correction: `$${a}x + ${c}x + ${a * b} = ${a + c}x + ${a * b}$.`
+        });
+      }
       const commun = {
         type: 'calcul', intro: calculDe(), demande: 'Quelle est l\'expression juste, développée et réduite ?', reponse: juste, plus: { answerType: 'developpement', placeholder: 'Par exemple 5x + 8' }
       };
@@ -534,21 +818,39 @@
     },
 
     erreur_5G3() {
-      const a = rnd(35, 80), autre = pick(['alternes-internes', 'correspondants']);
+      const a = rnd(35, 80), autre = pick(['alternes-internes', 'correspondants']), cas = pick([1, 2, 3]);
+      const autres = (lignes, fausse, pourquoi) => ({
+        type: 'relations', sujet: 'angles et parallèles', intro: `Deux droites parallèles sont coupées par une sécante. $x$ et un angle de $${a}^\\circ$ sont ${autre} ; $x$ et $y$ sont côte à côte et forment un angle plat. ${nom()} cherche $y$.`, fausse, v: { x: a, y: 180 - a },
+        lignes, pourquoi, correction: `$x = ${a}^\\circ$, puis $y = 180 - ${a} = ${180 - a}^\\circ$.`, demande: 'Combien mesure $y$, en degrés ?', reponse: 180 - a, cible: 'y',
+        indice: 'Vérifie chaque ligne séparément : la propriété citée, puis le calcul.', indice2: 'Que sait-on de ces deux angles entre des parallèles ? Combien mesure un angle plat ?'
+      });
+      const egal = (m) => ({ t: `Les droites sont parallèles et les angles sont ${autre}, donc $x = ${m}^\\circ$.`, c: `x = ${m}` }), plat = { t: '$x$ et $y$ forment un angle plat, donc $x + y = 180^\\circ$.', c: 'x + y = 180' };
+      if (cas === 1) return autres([egal(180 - a), plat, `$y = ${a}^\\circ$`], 1, `Entre des droites parallèles, deux angles ${autre} ont la **même** mesure : $x = ${a}^\\circ$.`);
+      if (cas === 3) return autres([egal(a), plat, `$y = ${180 - a + pick([-10, 10])}^\\circ$`], 3, `La soustraction est fausse : $180 - ${a} = ${180 - a}$.`);
       return {
         type: 'relations', sujet: 'angles et parallèles', intro: `Deux droites parallèles sont coupées par une sécante. $x$ et un angle de $${a}^\\circ$ sont ${autre} ; $x$ et $y$ sont côte à côte et forment un angle plat. ${nom()} cherche $y$.`, fausse: 2, v: { x: a, y: 180 - a },
         lignes: [{ t: `Les droites sont parallèles et les angles sont ${autre}, donc $x = ${a}^\\circ$.`, c: `x = ${a}` }, { t: '$x$ et $y$ forment un angle plat, donc $x + y = 90^\\circ$.', c: 'x + y = 90' }, `$y = ${90 - a}^\\circ$`],
         pourquoi: 'Un angle plat mesure $180^\\circ$ : $x + y = 180^\\circ$.',
         correction: `$y = 180 - ${a} = ${180 - a}^\\circ$.`,
         demande: 'Combien mesure $y$, en degrés ?', reponse: 180 - a, cible: 'y',
-        indice: 'Vérifie séparément chaque propriété citée.', indice2: 'Droit, plat, plein : quelles sont les mesures ?'
+        indice: 'Vérifie chaque ligne séparément : la propriété citée, puis le calcul.', indice2: 'Que sait-on de ces deux angles entre des parallèles ? Combien mesure un angle plat ?'
       };
     },
 
     erreur_5G4() {
       const A = 2 * rnd(10, 40, [30]), B = (180 - A) / 2;
-      const v = { A, B, C: B };
-      if (Math.random() < 0.5) {
+      const v = { A, B, C: B }, sorte = rnd(1, 3);
+      if (sorte === 2) {
+        return {
+          type: 'relations', sujet: 'angles d\'un triangle isocèle', intro: `Le triangle $ABC$ est isocèle en $A$ et $\\widehat{A} = ${A}^\\circ$. ${nom()} cherche $\\widehat{C}$.`, fausse: 2, v,
+          lignes: [`$\\widehat{B} = \\widehat{C}$`, `$\\widehat{B} + \\widehat{C} = 90^\\circ - ${A}^\\circ = ${90 - A}^\\circ$`, `$\\widehat{C} = ${(90 - A) / 2}^\\circ$`],
+          pourquoi: 'La somme des trois angles d\'un triangle est $180^\\circ$, et non $90^\\circ$.',
+          correction: `$\\widehat{B} + \\widehat{C} = 180 - ${A} = ${180 - A}^\\circ$, donc $\\widehat{C} = ${180 - A} \\div 2 = ${B}^\\circ$.`,
+          demande: 'Combien mesure $\\widehat{C}$, en degrés ?', reponse: B, cible: 'C',
+          indice: 'Quelle est la somme des trois angles d\'un triangle ?', indice2: 'Les angles en $B$ et en $C$ se partagent ce qui reste.'
+        };
+      }
+      if (sorte === 1) {
         return {
           type: 'relations', sujet: 'angles d\'un triangle isocèle', intro: `Le triangle $ABC$ est isocèle en $A$ et $\\widehat{A} = ${A}^\\circ$. ${nom()} cherche $\\widehat{C}$.`, fausse: 1, v,
           lignes: [`$\\widehat{B} = \\widehat{A} = ${A}^\\circ$`, `$\\widehat{C} = 180^\\circ - ${A}^\\circ - ${A}^\\circ$`, `$\\widehat{C} = ${180 - 2 * A}^\\circ$`],
@@ -569,83 +871,123 @@
     },
 
     erreur_5G5() {
-      const a = rnd(3, 9), b = rnd(3, 9, [a]);
+      const a = rnd(3, 9), b = rnd(3, 9, [a]); const cas = rnd(1, 3);
+      // cas 1 et 2 : diagonales crues de même longueur (première ou deuxième ligne) ; cas 3 : BD doublée au lieu d'être partagée
+      const moitie = { t: `$O$ est le milieu de $[AC]$, donc $OA = ${a}$ cm.`, c: `OA = ${a}` }, egales = { t: 'Les diagonales d\'un parallélogramme ont la même longueur, donc $OB = OA$.', c: 'OB = OA' };
       return {
-        type: 'relations', sujet: 'diagonales d\'un parallélogramme', intro: `$ABCD$ est un parallélogramme de centre $O$, avec $AC = ${2 * a}$ cm et $BD = ${2 * b}$ cm. ${nom()} cherche $OB$.`, fausse: 2, v: { OA: a, OC: a, OB: b, OD: b, AC: 2 * a, BD: 2 * b },
-        lignes: [{ t: `$O$ est le milieu de $[AC]$, donc $OA = ${a}$ cm.`, c: `OA = ${a}` }, { t: 'Les diagonales d\'un parallélogramme ont la même longueur, donc $OB = OA$.', c: 'OB = OA' }, `$OB = ${a}$`],
-        pourquoi: 'Les diagonales d\'un parallélogramme se coupent en leur milieu, mais elles n\'ont la même longueur que si c\'est un rectangle.',
+        type: 'relations', sujet: 'diagonales d\'un parallélogramme', intro: `$ABCD$ est un parallélogramme de centre $O$, avec $AC = ${2 * a}$ cm et $BD = ${2 * b}$ cm. ${nom()} cherche $OB$.`, fausse: cas, v: { OA: a, OC: a, OB: b, OD: b, AC: 2 * a, BD: 2 * b },
+        lignes: cas === 1 ? [egales, moitie, `$OB = ${a}$`] : cas === 2 ? [moitie, egales, `$OB = ${a}$`] : [moitie, { t: '$O$ est aussi le milieu de $[BD]$, donc $BD = 2 \\times OB$.', c: 'BD = 2 \\times OB' }, `$OB = 2 \\times ${2 * b} = ${4 * b}$`],
+        pourquoi: cas === 3 ? 'La diagonale $[BD]$ est le double de $[OB]$ : pour trouver $OB$, on partage $BD$ en deux.' : 'Les diagonales d\'un parallélogramme se coupent en leur milieu, mais elles n\'ont la même longueur que si c\'est un rectangle.',
         correction: `$O$ est aussi le milieu de $[BD]$ : $OB = ${2 * b} \\div 2 = ${b}$ cm.`,
         demande: 'Combien mesure $OB$, en centimètres ?', reponse: b, cible: 'OB',
-        indice: 'Compare les données $AC$ et $BD$ avec ce qui est affirmé.', indice2: 'Quelle propriété des diagonales est vraie pour tous les parallélogrammes ?'
+        indice: 'Fais un croquis, place $O$, puis vérifie chaque ligne avec les longueurs données.', indice2: cas === 3 ? 'Le segment $[OB]$ est-il plus long ou plus court que la diagonale $[BD]$ ?' : 'Quelle propriété des diagonales est vraie pour tous les parallélogrammes ?'
       };
     },
 
     erreur_5G7() {
-      const b = rnd(5, 12), h = rnd(2, 6), c = h + rnd(1, 3);
+      const b = rnd(5, 12), h = rnd(2, 6), c = h + rnd(1, 3, [b - h]), S = b * h, k = rnd(1, 3);
       if (Math.random() < 0.5) {
+        const H = k === 1 ? c : h, X = k === 1 ? b * c : k === 2 ? S / 2 : S + b;
         return {
-          type: 'relations', sujet: 'aire d\'un parallélogramme', intro: `Un parallélogramme a un côté de $${b}$ cm, un autre de $${c}$ cm, et la hauteur relative au côté de $${b}$ cm mesure $${h}$ cm. ${nom()} calcule son aire.`, fausse: 1,
-          lignes: [{ t: `L'aire est le produit de deux côtés : $\\mathcal{A} = ${b} \\times ${c}$.`, c: `${b}*${c} = ${b * h}` }, { t: `$\\mathcal{A} = ${b * c}$ cm²`, c: `${b * c} = ${b * h}` }],
-          pourquoi: 'L\'aire d\'un parallélogramme est le produit d\'un côté par la **hauteur** qui lui correspond.',
-          correction: `$\\mathcal{A} = ${b} \\times ${h} = ${b * h}$ cm².`,
-          demande: 'Quelle est l\'aire, en cm² ?', reponse: b * h, cible: `${b}*${h}`,
-          indice: 'Découpe un triangle d\'un côté et recolle-le de l\'autre : quel rectangle obtiens-tu ?', indice2: 'La hauteur est perpendiculaire au côté choisi.'
+          type: 'relations', sujet: 'aire d\'un parallélogramme', intro: `Un parallélogramme a un côté de $${b}$ cm, un autre de $${c}$ cm, et la hauteur relative au côté de $${b}$ cm mesure $${h}$ cm. ${nom()} calcule son aire.`, fausse: k,
+          lignes: [{ t: `Je choisis la base : $${b}$ cm. La hauteur correspondante mesure $${H}$ cm.`, c: `${H} = ${h}` },
+            { t: k === 2 ? `L'aire se calcule ainsi : $\\mathcal{A} = \\dfrac{${b} \\times ${H}}{2}$.` : `L'aire se calcule ainsi : $\\mathcal{A} = ${b} \\times ${H}$.`, c: k === 2 ? `${b}*${H}/2 = ${S}` : `${b}*${H} = ${S}` },
+            { t: `$\\mathcal{A} = ${dec(X)}$ cm²`, c: `${X} = ${S}` }],
+          pourquoi: ['Le côté oblique n\'est pas une hauteur : la hauteur est **perpendiculaire** à la base.', 'La division par $2$ est pour un triangle. Un parallélogramme se transforme en **rectangle** : on multiplie la base par la hauteur.', `Le calcul est bien choisi, mais mal effectué : $${b} \\times ${h} = ${S}$.`][k - 1],
+          correction: `$\\mathcal{A} = ${b} \\times ${h} = ${S}$ cm².`,
+          demande: 'Quelle est l\'aire, en cm² ?', reponse: S, cible: `${b}*${h}`,
+          indice: 'Vérifie chaque ligne séparément : le choix de la hauteur, la formule, puis le calcul.', indice2: 'La hauteur est perpendiculaire à la base. Découpe et recolle un triangle : quel rectangle obtiens-tu ?'
         };
       }
-      const S = b * h;
+      const X = k === 1 ? 2 * (b + h) : S, Y = k === 2 ? X / 10 : k === 3 ? X * 100 : X / 100;
+      if (X === S && k === 1) return this.erreur_5G7();
       return {
-        type: 'relations', sujet: 'convertir une aire', intro: `Un rectangle mesure $${b}$ cm sur $${h}$ cm. ${nom()} donne son aire en dm².`, fausse: 2,
-        lignes: [{ t: `$${b} \\times ${h} = ${S}$ : l'aire est $${S}$ cm².`, c: `${b}*${h} = ${S}` }, { t: `$1$ dm $= 10$ cm, donc $${S}$ cm² $= ${dec(S / 10)}$ dm².`, c: `${S / 10} = ${S / 100}` }],
-        pourquoi: 'Un carré de $1$ dm de côté contient $10 \\times 10 = 100$ carrés de $1$ cm de côté : $1$ dm² $= 100$ cm².',
-        correction: `$${S}$ cm² $= ${dec(S / 100)}$ dm².`,
+        type: 'relations', sujet: 'convertir une aire', intro: `Un rectangle mesure $${b}$ cm sur $${h}$ cm. ${nom()} donne son aire en dm².`, fausse: k,
+        lignes: [k === 1 ? { t: `$2 \\times (${b} + ${h}) = ${X}$ : l'aire est $${X}$ cm².`, c: `${X} = ${S}` } : { t: `$${b} \\times ${h} = ${S}$ : l'aire est $${S}$ cm².`, c: `${b}*${h} = ${S}` },
+          { t: `$1$ dm $= 10$ cm, donc $1$ dm² $= ${k === 2 ? 10 : 100}$ cm².`, c: `${k === 2 ? 10 : 100} = 100` },
+          { t: `Donc $${X}$ cm² $= ${Y < 1000 ? dec(Y) : String(Y).replace(/(\d{3})$/, '\\,$1')}$ dm².`, c: `${Y} = ${S / 100}` }],
+        pourquoi: ['C\'est le **périmètre** du rectangle. Son aire est le produit de ses deux dimensions.', 'Un carré de $1$ dm de côté contient $10 \\times 10 = 100$ carrés de $1$ cm de côté : $1$ dm² $= 100$ cm².', 'Le dm² est plus grand que le cm² : il en faut moins. On **divise** par $100$.'][k - 1],
+        correction: `$${b} \\times ${h} = ${S}$, et $${S}$ cm² $= ${dec(S / 100)}$ dm².`,
         demande: 'Quelle est l\'aire, en dm² ?', reponse: txt(S / 100), cible: `${S}/100`,
-        indice: 'Dessine un carré de $1$ dm de côté et quadrille-le en centimètres.', indice2: 'Combien de cm² y a-t-il dans $1$ dm² ?'
+        indice: 'Vérifie chaque ligne séparément : le calcul de l\'aire, le lien entre les unités, puis la conversion.', indice2: 'Dessine un carré de $1$ dm de côté et quadrille-le en centimètres. Faut-il plus de dm² ou moins de dm² que de cm² ?'
       };
     },
 
     erreur_5G6() {
       const r = rnd(3, 6), h = rnd(4, 12), d = 2 * r;
-      const demi = Math.random() < 0.5;
+      const cas = rnd(1, 3); // 1 : diamètre pris pour le rayon ; 2 : carré pris pour un double ; 3 : base comptée deux fois
       return {
-        type: 'relations', sujet: 'volume d\'un cylindre', intro: `Un cylindre a pour hauteur $${h}$ cm et pour base un disque de diamètre $${d}$ cm. ${nom()} calcule son volume.`, fausse: demi ? 2 : 1, v: { r, B: Math.PI * r * r, V: Math.PI * r * r * h },
-        lignes: demi
+        type: 'relations', sujet: 'volume d\'un cylindre', intro: `Un cylindre a pour hauteur $${h}$ cm et pour base un disque de diamètre $${d}$ cm. ${nom()} calcule son volume.`, fausse: cas, v: { r, B: Math.PI * r * r, V: Math.PI * r * r * h },
+        lignes: cas === 3 ? [`$r = ${d} \\div 2 = ${r}$`, { t: `L'aire de la base est $B = \\pi \\times ${r}^2 = ${r * r}\\pi$.`, c: `B = ${r * r}\\pi` }, { t: `Il y a deux bases, donc $V = 2 \\times ${r * r}\\pi \\times ${h} = ${2 * r * r * h}\\pi$ cm³`, c: `V = ${2 * r * r * h}\\pi` }] : cas === 2
           ? [`$r = ${d} \\div 2 = ${r}$`, { t: `L'aire de la base est $B = \\pi \\times ${r}^2 = ${2 * r}\\pi$.`, c: `B = ${2 * r}\\pi` }, { t: `$V = ${2 * r}\\pi \\times ${h} = ${2 * r * h}\\pi$ cm³`, c: `V = ${2 * r * h}\\pi` }]
-          : [{ t: `L'aire de la base est $B = \\pi \\times ${d}^2 = ${d * d}\\pi$.`, c: `B = ${d * d}\\pi` }, { t: `$V = ${d * d}\\pi \\times ${h} = ${d * d * h}\\pi$ cm³`, c: `V = ${d * d * h}\\pi` }],
-        pourquoi: demi ? `$${r}^2 = ${r} \\times ${r} = ${r * r}$, et non $${r} \\times 2$.` : `La formule utilise le **rayon** : $${d} \\div 2 = ${r}$ cm.`,
+          : [{ t: `Le disque de base a pour rayon $r = ${d}$.`, c: `r = ${d}` }, { t: `L'aire de la base est $B = \\pi \\times ${d}^2 = ${d * d}\\pi$.`, c: `B = ${d * d}\\pi` }, { t: `$V = ${d * d}\\pi \\times ${h} = ${d * d * h}\\pi$ cm³`, c: `V = ${d * d * h}\\pi` }],
+        pourquoi: cas === 3 ? 'Le volume est l\'aire d\'**une** base multipliée par la hauteur : on empile des couches identiques.' : cas === 2 ? `$${r}^2 = ${r} \\times ${r} = ${r * r}$, et non $${r} \\times 2$.` : `L'énoncé donne le diamètre. Le **rayon** en est la moitié : $${d} \\div 2 = ${r}$ cm.`,
         correction: `$B = \\pi \\times ${r}^2 = ${r * r}\\pi$ cm² et $V = ${r * r}\\pi \\times ${h} = ${r * r * h}\\pi$ cm³.`,
         demande: 'Le volume exact s\'écrit $k\\pi$ cm³. Combien vaut $k$ ?', reponse: r * r * h, cible: `${r}*${r}*${h}`,
-        indice: 'Rayon ou diamètre ? Carré ou double ?', indice2: 'L\'aire d\'un disque est $\\pi \\times r \\times r$.'
+        indice: 'Refais le calcul sans regarder ce travail : le rayon, puis l\'aire de la base, puis le volume.', indice2: 'L\'aire d\'un disque est $\\pi \\times r \\times r$. Le volume est l\'aire de la base multipliée par la hauteur.'
       };
     },
 
     erreur_5D1() {
-      const M = 3 * rnd(2, 4), S = 4 * M; // S divisible par 3 et par 4
-      const a = rnd(4, S / 3 | 0), b = rnd(4, S / 3 | 0), c = S - a - b;
-      if (c > 20 || c < 1) return this.erreur_5D1();
+      // La ligne fausse change : la somme (retenue oubliée), le nombre de notes, ou la dernière division
+      const fausse = rnd(1, 3);
+      let M, S, a, b, c; // ligne 1 fausse : la retenue vaut exactement 1, son oubli retire 10
+      do { M = fausse === 2 ? 3 * rnd(2, 4) : rnd(5, 14); S = 4 * M; a = rnd(4, 19); b = rnd(4, 19); c = S - a - b; } while (c > 20 || c < 1 || (fausse === 1 && Math.floor(((a % 10) + (b % 10) + (c % 10)) / 10) !== 1));
+      const F = fausse === 3 ? M + pick([-1, 1]) * rnd(1, 2) : M, s = fausse === 1 ? S - 10 : S;
       return {
-        type: 'relations', sujet: 'moyenne avec un zéro', intro: `Quatre notes sur $20$ : $${a}$ ; $0$ ; $${b}$ et $${c}$. ${nom()} calcule leur moyenne.`, fausse: 2,
-        lignes: [`$${a} + 0 + ${b} + ${c} = ${S}$`, { t: 'Zéro ne change pas la somme, donc on divise par $3$.', c: '3 = 4' }, { t: `La moyenne est $${S} \\div 3 = ${S / 3}$.`, c: `${S / 3} = ${M}` }],
-        pourquoi: 'Le zéro ne change pas la somme, mais c\'est une note : il compte dans l\'**effectif**, qui est $4$.',
-        correction: `La moyenne est $${S} \\div 4 = ${M}$.`,
+        type: 'relations', sujet: 'moyenne avec un zéro', intro: `Quatre notes sur $20$ : $${a}$ ; $0$ ; $${b}$ et $${c}$. ${nom()} calcule leur moyenne.`, fausse,
+        lignes: [`$${a} + 0 + ${b} + ${c} = ${s}$`,
+          fausse === 2 ? { t: 'Zéro ne change pas la somme, donc on divise par $3$.', c: '3 = 4' } : { t: 'Il y a quatre notes, donc on divise par $4$.', c: '4 = 4' },
+          fausse === 2 ? { t: `La moyenne est $${S} \\div 3 = ${S / 3}$.`, c: `${S / 3} = ${M}` } : { t: `La moyenne est $${s} \\div 4 = ${dec(fausse === 3 ? F : s / 4)}$.`, c: `${fausse === 3 ? F : s / 4} = ${M}` }],
+        pourquoi: [`L'addition est fausse : $${a} + ${b} + ${c} = ${S}$. Une retenue a été oubliée.`, 'Le zéro ne change pas la somme, mais c\'est une note : il compte dans l\'**effectif**, qui est $4$.', `La division est fausse : $4 \\times ${F} = ${4 * F}$, et non $${S}$.`][fausse - 1],
+        correction: `${fausse === 1 ? `$${a} + 0 + ${b} + ${c} = ${S}$. ` : ''}La moyenne est $${S} \\div 4 = ${M}$.`,
         demande: 'Quelle est la moyenne ?', reponse: M, cible: `${S}/4`,
-        indice: 'Combien y a-t-il de notes ?', indice2: 'La moyenne est la note qu\'on aurait si toutes étaient égales, avec le même total et le même nombre de notes.'
+        indice: 'Refais chaque calcul, et compte les notes.', indice2: 'La moyenne est la note qu\'on aurait si toutes étaient égales, avec le même total et le même nombre de notes.'
       };
     },
 
     erreur_5D2() {
-      const r = rnd(2, 6), b = rnd(3, 9, [r]), t = r + b;
+      const r = rnd(2, 6), b = rnd(3, 9, [r]), t = r + b, k = rnd(1, 3), favorables = { t: `Il y a $${r}$ boules rouges, donc $${r}$ issues favorables.`, c: `${r} = ${r}` };
+      const [lignes, pourquoi] = [
+        [[{ t: 'Il y a $2$ couleurs, donc $2$ issues qui ont la même chance.', c: `2 = ${t}` }, { t: 'Une seule de ces issues convient : rouge.', c: '1 = 1' }, { t: `La probabilité d'obtenir une rouge est $${fr(1, 2)}$.`, c: `1/2 = ${r}/${t}` }],
+          `Ce sont les boules qui ont la même chance, pas les couleurs. Il y a $${r} + ${b} = ${t}$ boules, donc $${t}$ issues.`],
+        [[favorables, { t: `Il y a $${b}$ autres boules, donc $${b}$ issues possibles.`, c: `${b} = ${t}` }, { t: `La probabilité d'obtenir une rouge est $${fr(r, b)}$.`, c: `${r}/${b} = ${r}/${t}` }],
+          `Les boules rouges font aussi partie des issues possibles : $${r} + ${b} = ${t}$.`],
+        [[favorables, { t: `Il y a $${r} + ${b} = ${t}$ boules, donc $${t}$ issues possibles.`, c: `${r}+${b} = ${t}` }, { t: `La probabilité d'obtenir une rouge est $${fr(t, r)}$.`, c: `${t}/${r} = ${r}/${t}` }],
+          'La fraction est à l\'envers : ce nombre est plus grand que $1$. On divise le nombre d\'issues favorables par le nombre total d\'issues.']
+      ][k - 1];
       return {
-        type: 'relations', sujet: 'issues possibles', intro: `Une urne contient $${r}$ boules rouges et $${b}$ boules vertes. On en tire une au hasard. ${nom()} cherche la probabilité d'obtenir une rouge.`, fausse: 2,
-        lignes: [{ t: `Il y a $${r}$ boules rouges, donc $${r}$ issues favorables.`, c: `${r} = ${r}` }, { t: `Il y a $${b}$ autres boules, donc $${b}$ issues possibles.`, c: `${b} = ${t}` }, { t: `La probabilité d'obtenir une rouge est $${fr(r, b)}$.`, c: `${r}/${b} = ${r}/${t}` }],
-        pourquoi: `Les boules rouges font aussi partie des issues possibles : $${r} + ${b} = ${t}$.`,
-        correction: `Il y a $${r}$ issues favorables sur $${t}$ issues possibles : la probabilité est $${fr(r, t)}$.`,
+        type: 'relations', sujet: 'issues possibles', intro: `Une urne contient $${r}$ boules rouges et $${b}$ boules vertes. On en tire une au hasard. ${nom()} cherche la probabilité d'obtenir une rouge.`, fausse: k, lignes, pourquoi,
+        correction: `Il y a $${r}$ issues favorables sur $${t}$ issues possibles : la probabilité est $${fr(r, t)}${qa(r, t) === `${r}/${t}` ? '' : ` = ${fr(...qa(r, t).split('/'))}`}$.`,
         demande: 'Quelle est la probabilité d\'obtenir une rouge ?\n\n*Écrire une fraction irréductible, par exemple 3/4.*', reponse: qa(r, t), cible: `${r}/${t}`,
         indice: 'Imagine que tu tires une boule : lesquelles peux-tu obtenir ?', indice2: 'Compte les boules qui conviennent, puis toutes les boules.'
       };
     },
 
     erreur_5P1() {
-      const k = pick([1.5, 2.5, 3, 4]), a = 2 * rnd(1, 4), d = 2 * rnd(1, 3), b = a + d;
+      const k = pick([1.5, 2.5, 3, 4]), a = 2 * rnd(1, 4), d = 2 * rnd(1, 3), b = a + d, cas = Math.random();
+      if (cas < 0.3) {
+        const m = pick(a === 2 ? [3, 4, 5] : [2, 3]), u = k * 10, g = a * u, c = a * m;
+        return {
+          type: 'relations', sujet: 'coefficient de proportionnalité', intro: `Une recette pour $${a}$ personnes demande $${dec(g)}$ g de sucre. ${nom()} l'adapte pour $${c}$ personnes.`, fausse: 1,
+          lignes: [{ t: `De $${a}$ à $${c}$ personnes, on multiplie par $${c - a}$.`, c: `${a}*${c - a} = ${c}` }, { t: `On calcule $${dec(g)} \\times ${c - a} = ${dec(g * (c - a))}$.`, c: `${g}*${c - a} = ${g * (c - a)}` }, { t: `Il faut $${dec(g * (c - a))}$ g de sucre.`, c: `${g * (c - a)} = ${g * m}` }],
+          pourquoi: `$${c - a}$ est le nombre de personnes **en plus**. Or $${c} \\div ${a} = ${m}$ : on multiplie par $${m}$.`,
+          correction: `$${dec(g)} \\times ${m} = ${dec(g * m)}$ g.`,
+          demande: `Combien de grammes de sucre faut-il pour $${c}$ personnes ?`, reponse: g * m, cible: `${c}*${u}`,
+          indice: 'Vérifie chaque calcul, et ce qu\'il représente.', indice2: `Par quel nombre faut-il multiplier $${a}$ pour obtenir $${c}$ ?`
+        };
+      }
+      if (cas < 0.65) {
+        const e = pick([2, 3, 4, 5].filter((x) => x !== a)), u = k * 10, g = a * u, c = a + e;
+        return {
+          type: 'relations', sujet: 'coefficient de proportionnalité', intro: `Une recette pour $${a}$ personnes demande $${dec(g)}$ g de sucre. ${nom()} l'adapte pour $${c}$ personnes.`, fausse: 3,
+          lignes: [{ t: `Pour une personne, il faut $${dec(g)} \\div ${a} = ${dec(u)}$ g.`, c: `${g}/${a} = ${u}` }, { t: `Pour les $${e}$ personnes de plus, il faut $${e} \\times ${dec(u)} = ${dec(e * u)}$ g.`, c: `${e}*${u} = ${e * u}` }, { t: `En tout, il faut $${dec(e * u)}$ g de sucre.`, c: `${e * u} = ${c * u}` }],
+          pourquoi: `$${dec(e * u)}$ g, c'est seulement pour les $${e}$ personnes de plus. Il faut aussi compter les $${a}$ premières.`,
+          correction: `$${dec(g)} + ${dec(e * u)} = ${dec(c * u)}$ g.`,
+          demande: `Combien de grammes de sucre faut-il pour $${c}$ personnes ?`, reponse: c * u, cible: `${c}*${u}`,
+          indice: 'Demande-toi pour combien de personnes chaque quantité est calculée.', indice2: 'Les quantités sont proportionnelles au nombre de personnes.'
+        };
+      }
       return {
         type: 'relations', sujet: 'coefficient de proportionnalité', intro: `Une recette pour $${a}$ personnes demande $${dec(a * k * 10)}$ g de sucre. ${nom()} l'adapte pour $${b}$ personnes.`, fausse: 2,
         lignes: [{ t: `Il y a $${d}$ personnes de plus.`, c: `${b}-${a} = ${d}` }, { t: `Il faut donc $${d}$ g de sucre de plus.`, c: `${d} = ${d * k * 10}` }, { t: `Il faut $${dec(a * k * 10 + d)}$ g de sucre.`, c: `${a * k * 10 + d} = ${b * k * 10}` }],
@@ -657,26 +999,39 @@
     },
 
     erreur_5P2() {
-      const a = rnd(2, 6), b = rnd(2, 9), c = rnd(2, 9);
+      const a = rnd(2, 6), b = rnd(2, 9), c = rnd(3, 9), p = a * c, k = pick([0, 1, 2, 2, 3, 3]), d = pick([-1, 1, 10]); // quatre erreurs possibles, lignes 2 à 4
+      const [fausse, l, pourquoi] = [
+        [2, [`$P = ${a}${c} + ${b}$`, `$P = ${a * 10 + c + b}$`], `$${a}h$ veut dire $${a} \\times h$ : il faut écrire $${a} \\times ${c}$.`],
+        [2, [`$P = ${a} + ${c} + ${b}$`, `$P = ${a + c} + ${b}$`, `$P = ${a + c + b}$`], `$${a}h$ veut dire $${a} \\times h$ : entre $${a}$ et $${c}$, le signe est $\\times$, et non $+$.`],
+        [3, [`$P = ${a} \\times ${c} + ${b}$`, `$P = ${a} \\times ${c + b}$`, `$P = ${a * (c + b)}$`], 'La multiplication passe avant l\'addition : il n\'y a pas de parenthèses.'],
+        [4, [`$P = ${a} \\times ${c} + ${b}$`, `$P = ${p} + ${b}$`, `$P = ${p + b + d}$`], `L'addition est mal calculée : $${p} + ${b} = ${p + b}$.`]][k];
       return {
-        type: 'relations', sujet: 'remplacer une lettre', intro: `Le prix $P$ d'une location, en euros, dépend du nombre $h$ d'heures : $P = ${a}h + ${b}$. ${nom()} calcule $P$ pour $h = ${c}$.`, fausse: 2, v: { P: a * c + b, h: c },
-        lignes: [`$P = ${a}h + ${b}$`, `$P = ${a}${c} + ${b}$`, `$P = ${a * 10 + c + b}$`],
-        pourquoi: `$${a}h$ veut dire $${a} \\times h$ : il faut écrire $${a} \\times ${c}$.`,
-        correction: `$P = ${a} \\times ${c} + ${b} = ${a * c} + ${b} = ${a * c + b}$.`,
-        demande: 'Combien vaut $P$, en euros ?', reponse: a * c + b, cible: 'P',
-        indice: 'Quel signe est sous-entendu entre un nombre et une lettre ?', indice2: 'Réécris la formule avec tous les signes $\\times$.'
+        type: 'relations', sujet: 'remplacer une lettre', intro: `Le prix $P$ d'une location, en euros, dépend du nombre $h$ d'heures : $P = ${a}h + ${b}$. ${nom()} calcule $P$ pour $h = ${c}$.`, fausse, v: { P: p + b, h: c },
+        lignes: [`$P = ${a}h + ${b}$`, ...l],
+        pourquoi,
+        correction: `$P = ${a} \\times ${c} + ${b} = ${p} + ${b} = ${p + b}$.`,
+        demande: 'Combien vaut $P$, en euros ?', reponse: p + b, cible: 'P',
+        indice: 'Fais le calcul toi-même, une étape par ligne, puis compare avec le travail.', indice2: 'Contrôle trois choses : le signe entre le nombre et la lettre, l\'ordre des opérations, les résultats.'
       };
     },
 
+
     erreur_5A1() {
-      const d = rnd(2, 9), p = rnd(2, 6), n = rnd(3, 5);
+      // La ligne fausse et la faute changent ; pas de variable modifiée (programme de 4e)
+      const n = rnd(3, 6), p = 10 * rnd(2, 6), d = 10 * pick([1, 3, 5, 7, 9].filter((x) => 10 * x !== p)), cas = pick([0, 0, 1, 2, 3, 4]);
+      const un = cas === 0 ? d + p : p, tout = cas === 1 ? n + p : cas === 2 ? p : n * un, juste = d + n * p, fin = cas === 3 ? n * p : cas === 4 ? n * d + n * p : cas === 0 ? tout : tout + d;
+      const lignes = [
+        { t: cas === 0 ? `À chaque passage, le lutin avance de $${d} + ${p} = ${un}$ pas.` : `À chaque passage dans la boucle, le lutin avance de $${p}$ pas.`, c: `${un} = ${p}` },
+        { t: cas === 1 ? `Toute la boucle le fait avancer de $${n} + ${p} = ${tout}$ pas.` : cas === 2 ? `Toute la boucle le fait avancer de $${p}$ pas.` : `Toute la boucle le fait avancer de $${n} \\times ${un} = ${tout}$ pas.`, c: `${tout} = ${n * p}` },
+        { t: cas === 0 || cas === 3 ? `En tout, le lutin avance donc de $${fin}$ pas.` : cas === 4 ? `Avec le premier bloc, le lutin avance en tout de $${n} \\times ${d} + ${tout} = ${fin}$ pas.` : `Avec le premier bloc, le lutin avance en tout de $${d} + ${tout} = ${fin}$ pas.`, c: `${fin} = ${juste}` }
+      ];
       return {
-        type: 'relations', sujet: 'boucle', intro: `La variable x vaut $${d}$ au départ. Le script répète $${n}$ fois : « ajouter $${p}$ à x ». Voici le raisonnement ${de(nom())}.`, fausse: 3,
-        lignes: [{ t: `Au départ, x vaut $${d}$.`, c: `${d} = ${d}` }, { t: `Après un tour, x vaut $${d} + ${p} = ${d + p}$.`, c: `${d}+${p} = ${d + p}` }, { t: `Après $${n}$ tours, x vaut $${n} \\times ${d + p} = ${n * (d + p)}$.`, c: `${n * (d + p)} = ${d + n * p}` }],
-        pourquoi: `À chaque tour, seul $${p}$ est ajouté : la valeur de départ $${d}$ n'est comptée qu'une fois.`,
-        correction: `x vaut $${d} + ${n} \\times ${p} = ${d + n * p}$.`,
-        demande: 'Combien vaut x à la fin ?', reponse: d + n * p, cible: `${d}+${n}*${p}`,
-        indice: 'Fais un tableau : une ligne par tour.', indice2: 'Qu\'est-ce qui est répété, et qu\'est-ce qui ne l\'est pas ?'
+        type: 'relations', sujet: 'boucle', intro: `Un script contient « avancer de $${d}$ pas », puis « répéter $${n}$ fois : avancer de $${p}$ pas ». Voici le raisonnement ${de(nom())}.`, fausse: cas === 0 ? 1 : cas < 3 ? 2 : 3,
+        lignes,
+        pourquoi: [`Le bloc « avancer de $${d}$ pas » est placé avant la boucle : il n'est pas exécuté à chaque passage.`, 'La boucle est répétée : on multiplie la longueur d\'un passage par le nombre de passages.', `La boucle ne fait pas un seul passage : elle en fait $${n}$.`, `Le bloc placé avant la boucle a été oublié : il fait avancer de $${d}$ pas de plus.`, `Le bloc « avancer de $${d}$ pas » est placé avant la boucle : il est exécuté une seule fois.`][cas],
+        correction: `Le lutin avance de $${d} + ${n} \\times ${p} = ${juste}$ pas.`,
+        demande: 'De combien de pas le lutin avance-t-il en tout ?', reponse: juste, cible: `${d}+${n}*${p}`,
+        indice: 'Exécute le script toi-même, sans regarder le raisonnement. Puis compare, ligne par ligne.', indice2: 'Quel bloc est dans la boucle ? Quel bloc n\'y est pas ?'
       };
     },
 

@@ -1145,4 +1145,4 @@ avec(/^\$n\^2 \+ \d+n\$ est un multiple de \$\d/, 'Dans l\'un de tes choix, un t
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["N2bis"] = "44c351";
+(window.MathsChapitres = window.MathsChapitres || {})["N2bis"] = "bcb9d3";

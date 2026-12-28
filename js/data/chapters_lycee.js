@@ -152,7 +152,7 @@ const MATHS_CHAPTERS_LYCEE = [
     "icon": "function",
     "badge": "Architecte des Fonctions",
     "color": "#3b82f6",
-    "description": "Définitions, courbes, signe et variations des fonctions valeur absolue, carré x² et inverse 1/x ; pour aller plus loin, variations des fonctions racine carrée √x et cube x³ ; position relative de y = x et y = x² ; démonstrations des variations des fonctions carré et inverse.",
+    "description": "Définitions, courbes, signe et variations des fonctions valeur absolue, carré x² et inverse 1/x ; démonstrations des variations des fonctions carré et inverse ; pour aller plus loin, fonctions racine carrée √x et cube x³, position relative de y = x, y = x² et y = x³.",
     "skills": [
       "Connaître les courbes, le signe et les variations des fonctions valeur absolue, carré et inverse (pour aller plus loin : racine carrée et cube)",
       "Résoudre des équations et inéquations du type f(x) = k ou f(x) < k avec une fonction de référence",

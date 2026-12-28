@@ -1,4 +1,4 @@
-// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js, js/complementsCollege.js, js/familles/5N1.js, js/familles/5N2.js, js/familles/5G1.js, js/familles/5G2.js : ne pas modifier.
+// Fichier généré par scripts/build_chapters.js d'après js/atelier.js, js/randomGenerators.js, js/erreursCollege.js, js/schemas.js, js/methodes.js, js/complementsCollege.js, js/familles/5N1.js, js/familles/5N2.js, js/familles/5N3.js, js/familles/5N4.js, js/familles/5N5.js, js/familles/5G1.js, js/familles/5G2.js, js/familles/5G3.js, js/familles/5G4.js, js/familles/5G5.js, js/familles/5G7.js, js/familles/5G6.js, js/familles/5D1.js, js/familles/5D2.js, js/familles/5P1.js, js/familles/5P2.js, js/familles/5A1.js : ne pas modifier.
 window.MathsGenerators.registerCollege({
 generate5N2(tier = 1, mastery = 0) {
 return this._h5_run('5N2', tier, mastery);
@@ -938,4 +938,4 @@ fautes: [{ a: v(n - R), m: `C'est le nombre de ${bon ? 'mauvaises' : 'bonnes'} r
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["5N2"] = "605953";
+(window.MathsChapitres = window.MathsChapitres || {})["5N2"] = "5e7d5b";

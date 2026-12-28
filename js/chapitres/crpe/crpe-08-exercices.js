@@ -807,8 +807,8 @@ hint1: "Formule : $\\mathcal{P} = 2 \\times \\pi \\times R = (2 \\times R)\\pi$.
 solution: `$$\\mathcal{P} = 2 \\times \\pi \\times ${r} = ${coeff}\\pi\\text{ cm}$$`
 };
 } else if (subType === 'volume_cylindre') {
-const r = this.randInt(2, 6);
-const h = this.randInt(3, 10);
+const r = this.randInt(3, 7);
+const h = this.randInt(8, 15);
 const coeff = r * r * h;
 return {
 chapterId: '5G6',
@@ -844,8 +844,8 @@ title: "Conversion de volume : m³ en Litres",
 statement: `Un réservoir a une contenance de $${m3}\\text{ m}^3$.\n**Combien de litres ($\\text{L}$) cela représente-t-il ?**`,
 type: "exact",
 answer: String(ans),
-hint1: "Rappel : $1\\text{ m}^3 = 1000\\text{ dm}^3 = 1000\\text{ L}$.",
-solution: `$$${m3}\\text{ m}^3 = ${m3} \\times 1000\\text{ L} = ${ans}\\text{ L}$$`
+hint1: "Rappel : $1\\text{ m}^3 = 1\\,000\\text{ dm}^3 = 1\\,000\\text{ L}$.",
+solution: `$$${m3}\\text{ m}^3 = ${m3} \\times 1\\,000\\text{ L} = ${m3}\\,000\\text{ L}$$`
 };
 }
 } else {
@@ -876,7 +876,7 @@ title: "Défi : Aire d'une surface complexe par soustraction",
 statement: `Une plaque métallique a la forme d'un rectangle de dimensions $L = ${L}\\text{ cm}$ et $l = ${l}\\text{ cm}$.\nOn découpe à l'un de ses angles un coin triangulaire rectangle dont les côtés de l'angle droit mesurent $${aCoin}\\text{ cm}$ et $${bCoin}\\text{ cm}$.\n\n**Calculer l'aire restante de la plaque métallique en $\\text{cm}^2$.**`,
 type: "exact",
 answer: String(aireRestante),
-hint1: `1. Calcule l'aire du rectangle plein : $${L} \\times ${l} = ${aireRect}\\text{ cm}^2$.\n2. Calcule l'aire du coin découpé : $\\frac{${aCoin} \\times ${bCoin}}{2} = ${aireCoin}\\text{ cm}^2$.\n3. Fais la soustraction.`,
+hint1: `Quelle est l'aire de la plaque avant la découpe ? Et quelle est la forme du morceau enlevé ?`,
 solution: `1. Aire du rectangle initial :\n$$\\mathcal{A}_{\\text{rectangle}} = ${L} \\times ${l} = ${aireRect}\\text{ cm}^2$$\n2. Aire du triangle découpé :\n$$\\mathcal{A}_{\\text{triangle}} = \\frac{${aCoin} \\times ${bCoin}}{2} = ${aireCoin}\\text{ cm}^2$$\n3. Aire finale restante :\n$$\\mathcal{A}_{\\text{restante}} = ${aireRect} - ${aireCoin} = ${aireRestante}\\text{ cm}^2$$`
 };
 }
@@ -982,7 +982,7 @@ const CONV = "**Conversions** : $1\\text{ m}^3 = 1\\,000\\text{ dm}^3$, $1\\text
 const VP = "**Volume du prisme droit** : $V = \\mathcal{B} \\times h$, où $\\mathcal{B}$ est l'aire d'une base et $h$ la hauteur du prisme.";
 const VC = "**Volume du cylindre de révolution** : $V = \\pi \\times r^2 \\times h$ (aire du disque de base × hauteur).";
 if (fam === 'aire_disque_exact') {
-const C = this.randChoice([['un disque', 'cm', 2, 12], ['une table ronde', 'dm', 4, 9], ['une assiette', 'cm', 9, 14], ['un bassin circulaire', 'm', 2, 8], ['un rond-point', 'm', 8, 15]]);
+const C = this.randChoice([['un disque', 'cm', 3, 12], ['une table ronde', 'dm', 4, 9], ['une assiette', 'cm', 9, 14], ['un bassin circulaire', 'm', 3, 8], ['un rond-point', 'm', 8, 15]]);
 const r = R(C[2], C[3]), u = C[1], n = r * r;
 return this._h5_q({
 title: 'Aire d\'un disque (valeur exacte)',
@@ -1055,7 +1055,7 @@ _v: { k: '5G6.cou', r1, r2 }
 });
 }
 if (fam === 'rayon_depuis_aire') {
-const r = R(2, 12), n = r * r, rayon = this.randChoice([true, true, false]), ans = rayon ? r : 2 * r;
+const r = this.randChoice([3, 5, 6, 7, 8, 9, 10, 11, 12]), n = r * r, rayon = this.randChoice([true, true, false]), ans = rayon ? r : 2 * r;
 return this._h5_q({
 title: rayon ? 'Retrouver le rayon d\'un disque' : 'Retrouver le diamètre d\'un disque',
 statement: `Un disque a pour aire $${n}\\pi$ cm².\n**Quel est ${rayon ? 'son rayon' : 'son diamètre'} (en cm) ?**`,
@@ -1309,7 +1309,7 @@ _v: { k: '5G6.elt', n, what }
 }
 if (fam === 'conv_simple') {
 const v = R(0, 3), x = R(2, 90) * (v >= 2 ? 1 : 1);
-const C = [[`${x}\\text{ dm}^3`, 'L', x, `$1\\text{ dm}^3 = 1\\text{ L}$`], [`${x}\\text{ L}`, 'cm³', x * 1000, `$1\\text{ L} = 1\\text{ dm}^3 = 1\\,000\\text{ cm}^3$`], [`${x * 1000}\\text{ mL}`, 'L', x, `$1\\text{ L} = 1\\,000\\text{ mL}$`], [`${x}\\text{ cm}^3`, 'mL', x, `$1\\text{ cm}^3 = 1\\text{ mL}$`]][v];
+const C = [[`${x}\\text{ dm}^3`, 'L', x, `$1\\text{ dm}^3 = 1\\text{ L}$`], [`${x}\\text{ L}`, 'cm³', x * 1000, `$1\\text{ L} = 1\\text{ dm}^3 = 1\\,000\\text{ cm}^3$`], [`${N(x * 1000)}\\text{ mL}`, 'L', x, `$1\\text{ L} = 1\\,000\\text{ mL}$`], [`${x}\\text{ cm}^3`, 'mL', x, `$1\\text{ cm}^3 = 1\\text{ mL}$`]][v];
 return this._h5_q({
 title: 'Volume et contenance',
 statement: `Convertir : $${C[0]} = \\dots$ ${C[1]}.`,
@@ -1389,7 +1389,7 @@ _v: { k: '5G6.pat', a, b, c }
 });
 }
 if (fam === 'cylindre_arrondi') {
-const r = R(2, 9), h = R(3, 20), V = Math.PI * r * r * h;
+const r = R(3, 9), h = R(5, 20), V = Math.PI * r * r * h;
 return this._h5_q({
 title: 'Volume d\'un cylindre (valeur approchée)',
 statement: `Une boîte de conserve a la forme d'un cylindre de révolution de rayon $${r}$ cm et de hauteur $${h}$ cm.\n**Quel est son volume, arrondi au cm³ ?**`,
@@ -1413,7 +1413,7 @@ _v: { k: '5G6.cap', L, l, h }
 });
 }
 if (fam === 'patron_cylindre') {
-const r = R(2, 12), P = 2 * Math.PI * r;
+const r = R(3, 12), P = 2 * Math.PI * r;
 return this._h5_q({
 title: 'Patron d\'un cylindre',
 statement: `Dans le patron d'un cylindre de révolution de rayon $${r}$ cm, la surface latérale est un rectangle.\n**Quelle est la longueur de ce rectangle, arrondie au dixième de cm ?**`,
@@ -1509,7 +1509,7 @@ s += `<line x1="${40 + dx}" y1="${140 + dy}" x2="${40 + dx}" y2="${60 + dy}" str
 s += this._6svgText(115, 158, Ltxt);
 s += this._6svgText(34, 104, htxt, { anchor: 'end' });
 s += this._6svgText(222, 138, ltxt, { anchor: 'start' });
-return this._6svg(320, 168, s, 320);
+return this._6svg(320, 168, s, 320).replace('<svg ', `<svg role="img" aria-label="Pavé droit. Longueur : ${Ltxt}, largeur : ${ltxt}, hauteur : ${htxt}." `);
 },
 _6mCircleSvg(lbl, isRadius) {
 let s = `<circle cx="150" cy="80" r="60" fill="rgba(59, 130, 246, 0.08)" stroke="var(--text-main, #334155)" stroke-width="2"/>`;
@@ -1594,11 +1594,12 @@ const st = this.randChoice(['conv', 'conv', 'rect', 'reg']);
 if (st === 'conv') return conv(false);
 if (st === 'rect') {
 const u = this.randChoice(['cm', 'm', 'mm', 'km']);
-const L = this.randInt(5, 24), l = this.randInt(2, L - 1);
+let L, l;
+do { L = this.randInt(5, 24); l = this.randInt(2, L - 1); } while (L * l === 2 * (L + l));
 const P = 2 * (L + l);
 return mk({
 title: "Périmètre d'un rectangle",
-statement: `On considère le rectangle ci-dessous (figure non à l'échelle).\n${this._6mRectSvg(`${L} ${u}`, `${l} ${u}`)}\n**Calculer son périmètre en ${u}.**`,
+statement: `On considère le rectangle ci-dessous (figure non à l'échelle).\n${this._6mRectSvg(`${L} ${u}`, `${l} ${u}`).replace('<svg ', `<svg role="img" aria-label="Rectangle : longueur ${L} ${u}, largeur ${l} ${u}." `)}\n**Calculer son périmètre en ${u}.**`,
 type: 'exact', answer: String(P),
 hint1: 'Le périmètre est la longueur du tour de la figure : on additionne les longueurs des 4 côtés.',
 hint2: `Formule : $P = 2 \\times (L + \\ell)$.`,
@@ -1613,7 +1614,8 @@ const shapes = [
 ];
 const sh = this.randChoice(shapes);
 const u = this.randChoice(['cm', 'm', 'mm']);
-const c = this.randInt(3, 25);
+let c;
+do { c = this.randInt(3, 25); } while (c === sh.n);
 return mk({
 title: "Périmètre d'un polygone à côtés égaux",
 statement: `${sh.name.charAt(0).toUpperCase() + sh.name.slice(1)} a des côtés de longueur $${c}${this._6mU(u)}$.\n**Quel est son périmètre en ${u} ?**`,
@@ -1630,8 +1632,8 @@ if (st === 'conv') return conv(true);
 if (st === 'poly') {
 const n = this.randChoice([3, 4]);
 const names = n === 3 ? ['AB', 'BC', 'CA'] : ['AB', 'BC', 'CD', 'DA'];
-const sides = names.map(() => this._6r(this.randInt(15, 99) / 10));
-const P = this._6r(sides.reduce((a, b) => a + b, 0));
+let sides, P;
+do { sides = names.map(() => this._6r(this.randInt(25, 99) / 10)); P = this._6r(sides.reduce((a, b) => a + b, 0)); } while (2 * Math.max(...sides) > P - 0.8);
 const fig = n === 3 ? 'le triangle $ABC$' : 'le quadrilatère $ABCD$';
 return mk({
 title: "Périmètre d'un polygone (décimaux)",
@@ -1649,7 +1651,7 @@ const lcm = this.randInt(15, 95);
 const P = this._6r(2 * (Lm * 100 + lcm));
 return mk({
 title: 'Périmètre avec des unités différentes',
-statement: `Un rectangle mesure $${T(Lm)}\\text{ m}$ de longueur et $${lcm}\\text{ cm}$ de largeur.\n${this._6mRectSvg(`${X(Lm)} m`, `${lcm} cm`)}\n**Calculer son périmètre en cm.**`,
+statement: `Un rectangle mesure $${T(Lm)}\\text{ m}$ de longueur et $${lcm}\\text{ cm}$ de largeur.\n${this._6mRectSvg(`${X(Lm)} m`, `${lcm} cm`).replace('<svg ', `<svg role="img" aria-label="Rectangle : longueur ${X(Lm)} m, largeur ${lcm} cm." `)}\n**Calculer son périmètre en cm.**`,
 type: 'exact', answer: A(P),
 hint1: 'Avant de calculer, il faut exprimer les deux longueurs dans la même unité (ici le cm).',
 hint2: 'Rappel : $1\\text{ m} = 100\\text{ cm}$ ; périmètre du rectangle : $P = 2 \\times (L + \\ell)$.',
@@ -1686,13 +1688,13 @@ if (t === 3) {
 const st = this.randChoice(['circ', 'circExact', 'lshape', 'circInv']);
 if (st === 'circ') {
 const isR = Math.random() < 0.5;
-const r = this.randInt(2, 30);
+const r = this.randInt(3, 30);
 const d = isR ? 2 * r : this.randInt(3, 40);
 const res = this._6r(3.14 * d);
 const giv = isR ? `de rayon $${r}\\text{ cm}$` : `de diamètre $${d}\\text{ cm}$`;
 return mk({
 title: "Périmètre d'un disque (valeur approchée)",
-statement: `On considère un disque ${giv}.\n${this._6mCircleSvg(isR ? `${r} cm` : `${d} cm`, isR)}\n**Calculer le périmètre de ce disque en cm, en prenant $3{,}14$ comme valeur approchée de $\\pi$.**`,
+statement: `On considère un disque ${giv}.\n${this._6mCircleSvg(isR ? `${r} cm` : `${d} cm`, isR).replace('<svg ', `<svg role="img" aria-label="Disque de centre O. Un ${isR ? 'rayon' : 'diamètre'} est tracé, il mesure ${isR ? r : d} cm." `)}\n**Calculer le périmètre de ce disque en cm, en prenant $3{,}14$ comme valeur approchée de $\\pi$.**`,
 type: 'exact', answer: A(res),
 hint1: 'Le périmètre d\'un disque s\'obtient en multipliant son diamètre par $\\pi$ : $P = \\pi \\times d$.',
 hint2: isR ? 'Attention : on te donne le rayon. Le diamètre est le double du rayon, puis $P \\approx 3{,}14 \\times d$.' : 'On remplace $\\pi$ par $3{,}14$ : $P \\approx 3{,}14 \\times d$.',
@@ -1721,7 +1723,7 @@ const W = this.randInt(8, 18), H = this.randInt(6, 15);
 const a = this.randInt(2, W - 3), b = this.randInt(2, H - 3);
 return mk({
 title: 'Périmètre d\'une figure composée',
-statement: `Voici une figure dont tous les angles sont droits (dimensions en cm, figure non à l'échelle).\n${this._6mLShapeSvg({ bottom: `${W} cm`, left: `${H} cm`, top: `${W - a} cm`, innerV: `${b} cm` })}\n**Calculer le périmètre de cette figure en cm.**`,
+statement: `Voici une figure dont tous les angles sont droits (dimensions en cm, figure non à l'échelle).\n${this._6mLShapeSvg({ bottom: `${W} cm`, left: `${H} cm`, top: `${W - a} cm`, innerV: `${b} cm` }).replace('<svg ', `<svg role="img" aria-label="Rectangle dont le coin en haut à droite est enlevé. Côté du bas : ${W} cm. Côté de gauche : ${H} cm. Côté du haut : ${W - a} cm. Côté vertical du coin enlevé : ${b} cm. Les deux autres côtés n'ont pas de longueur écrite." `)}\n**Calculer le périmètre de cette figure en cm.**`,
 type: 'exact', answer: String(2 * (W + H)),
 hint1: 'Commence par trouver les deux longueurs manquantes à l\'aide des longueurs connues.',
 hint2: 'Dans une figure dont tous les angles sont droits, la somme des segments horizontaux du haut est égale à la longueur du bas (de même pour les segments verticaux).',
@@ -1747,7 +1749,7 @@ const L = this.randInt(20, 120), d = this.randInt(10, 60);
 const res = this._6r(2 * L + 3.14 * d);
 return mk({
 title: 'Périmètre d\'une piste',
-statement: `Une piste est formée de deux segments de longueur $${L}\\text{ m}$ et de deux demi-cercles de diamètre $${d}\\text{ m}$.\n${this._6mStadeSvg(`${L} m`, `${d} m`)}\n**Calculer la longueur d'un tour de piste en m (prendre $3{,}14$ pour $\\pi$).**`,
+statement: `Une piste est formée de deux segments de longueur $${L}\\text{ m}$ et de deux demi-cercles de diamètre $${d}\\text{ m}$.\n${this._6mStadeSvg(`${L} m`, `${d} m`).replace('<svg ', `<svg role="img" aria-label="Piste formée de deux segments parallèles de ${L} m, reliés à chaque bout par un demi-cercle de diamètre ${d} m." `)}\n**Calculer la longueur d'un tour de piste en m (prendre $3{,}14$ pour $\\pi$).**`,
 type: 'exact', answer: A(res),
 hint1: 'Deux demi-cercles de même diamètre forment un cercle entier.',
 hint2: 'Périmètre d\'un disque de diamètre $d$ : $\\pi \\times d$. N\'oublie pas les deux segments droits.',
@@ -1760,7 +1762,7 @@ const c = 2 * this.randInt(2, 25);
 const res = this._6r(3 * c + 3.14 * c / 2);
 return mk({
 title: 'Carré surmonté d\'un demi-cercle',
-statement: `La figure est formée d'un carré de côté $${c}\\text{ cm}$ et d'un demi-cercle de diamètre égal au côté du carré.\n${this._6mSqHalfSvg(`${c} cm`)}\n**Calculer le périmètre de la figure en cm (prendre $3{,}14$ pour $\\pi$).**`,
+statement: `La figure est formée d'un carré de côté $${c}\\text{ cm}$ et d'un demi-cercle de diamètre égal au côté du carré.\n${this._6mSqHalfSvg(`${c} cm`).replace('<svg ', `<svg role="img" aria-label="Carré de côté ${c} cm, prolongé à droite par un demi-cercle. Le côté commun est en pointillés." `)}\n**Calculer le périmètre de la figure en cm (prendre $3{,}14$ pour $\\pi$).**`,
 type: 'exact', answer: A(res),
 hint1: 'Le côté du carré en pointillés n\'est pas sur le contour : seuls 3 côtés comptent.',
 hint2: 'Un demi-cercle mesure la moitié du périmètre du disque de même diamètre : $\\pi \\times d \\div 2$.',
@@ -1775,11 +1777,11 @@ const len = 2 * (L + l) - g;
 const cost = this._6r(len * p);
 return mk({
 title: 'Clôturer un terrain',
-statement: `Un terrain rectangulaire mesure $${L}\\text{ m}$ sur $${l}\\text{ m}$. On veut le clôturer en laissant un portail de $${g}\\text{ m}$ sans grillage. Le grillage coûte ${X(p)} € le mètre.\n**Quel est le prix du grillage, en euros ?**`,
+statement: `Un terrain rectangulaire mesure $${L}\\text{ m}$ sur $${l}\\text{ m}$. On veut le clôturer en laissant un portail de $${g}\\text{ m}$ sans grillage. Le grillage coûte ${p.toFixed(2).replace('.', ',')} € le mètre.\n**Quel est le prix du grillage, en euros ?**`,
 type: 'exact', answer: A(cost),
 hint1: 'Calcule d\'abord le périmètre du terrain, puis retire la largeur du portail.',
 hint2: 'Périmètre du rectangle : $P = 2 \\times (L + \\ell)$. Ensuite, prix total = longueur × prix d\'un mètre.',
-solution: `Périmètre : $2 \\times (${L} + ${l}) = ${2 * (L + l)}\\text{ m}$. Grillage : $${2 * (L + l)} - ${g} = ${len}\\text{ m}$.\n$$\\text{Prix} = ${len} \\times ${T(p)} = ${T(cost)}$$ soit ${X(cost)} €.`,
+solution: `Périmètre : $2 \\times (${L} + ${l}) = ${2 * (L + l)}\\text{ m}$. Grillage : $${2 * (L + l)} - ${g} = ${len}\\text{ m}$.\n$$\\text{Prix} = ${len} \\times ${T(p)} = ${T(cost)}$$\nLe grillage coûte ${cost.toFixed(2).replace('.', ',').replace(/\B(?=\d{3},)/, '\u202f')} €.`,
 _v: { k: '6M1.fence', L, l, g, p }
 }, 'Modéliser');
 }
@@ -1828,10 +1830,11 @@ const st = this.randChoice(['rect', 'sq', 'conv']);
 if (st === 'conv') return conv(1);
 const u = this.randChoice(['cm', 'm', 'mm', 'km']);
 if (st === 'rect') {
-const L = this.randInt(4, 20), l = this.randInt(2, L - 1);
+let L, l;
+do { L = this.randInt(4, 20); l = this.randInt(2, L - 1); } while (L * l === 2 * (L + l));
 return mk({
 title: "Aire d'un rectangle",
-statement: `Calculer l'aire du rectangle ci-dessous, en ${u}² (figure non à l'échelle).\n${this._6mRectSvg(`${L} ${u}`, `${l} ${u}`)}`,
+statement: `Calculer l'aire du rectangle ci-dessous, en ${u}² (figure non à l'échelle).\n${this._6mRectSvg(`${L} ${u}`, `${l} ${u}`).replace('<svg ', `<svg role="img" aria-label="Rectangle : longueur ${L} ${u}, largeur ${l} ${u}." `)}`,
 type: 'exact', answer: String(L * l),
 hint1: "L'aire d'un rectangle est égale à Longueur × largeur.",
 hint2: 'Rectangle de longueur $L$ et de largeur $\\ell$ : $\\mathcal{A} = L \\times \\ell$, en unités « carrées ».',
@@ -1839,7 +1842,7 @@ solution: `$$\\mathcal{A} = L \\times \\ell = ${L} \\times ${l} = ${L * l}${this
 _v: { k: '6M2.rect', L, l }
 });
 }
-const c = this.randInt(2, 15);
+const c = this.randChoice([3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
 return mk({
 title: "Aire d'un carré",
 statement: `Un carré a pour côté $${c}${this._6mU(u)}$.\n**Calculer son aire en ${u}².**`,
@@ -1854,7 +1857,8 @@ if (t === 2) {
 const st = this.randChoice(['conv', 'rectdec', 'side', 'aireperi']);
 if (st === 'conv') return conv(2);
 if (st === 'rectdec') {
-const L = this._6r(this.randInt(15, 99) / 10), l = this.randInt(2, 9);
+let L, l;
+do { L = this._6r(this.randInt(25, 99) / 10); l = this.randInt(2, 9); } while (Number.isInteger(L) || L <= l || L * l === 2 * (L + l));
 const res = this._6r(L * l);
 return mk({
 title: "Aire d'un rectangle (décimaux)",
@@ -1867,7 +1871,8 @@ _v: { k: '6M2.rect', L, l }
 });
 }
 if (st === 'side') {
-const L = this.randInt(6, 25), l = this.randInt(2, L - 1);
+let L, l;
+do { L = this.randInt(6, 25); l = this.randInt(2, L - 1); } while (L * l === 2 * (L + l));
 const Ar = L * l;
 return mk({
 title: 'Retrouver une dimension',
@@ -1879,7 +1884,8 @@ solution: `$${L} \\times \\ell = ${Ar}$, donc $\\ell = ${Ar} \\div ${L} = ${l}\\
 _v: { k: '6M2.side', A: Ar, L }
 }, 'Raisonner');
 }
-const L = this.randInt(3, 20), l = this.randInt(2, L);
+let L, l;
+do { L = this.randInt(3, 20); l = this.randInt(2, L); } while (L * l === 2 * (L + l));
 const what = this.randChoice(['aire', 'périmètre']);
 const fa = v => `$${v}\\text{ cm}^2$`, fp = v => `$${v}\\text{ cm}$`;
 const area = L * l, per = 2 * (L + l);
@@ -1906,7 +1912,7 @@ const a = this.randInt(2, W - 3), b = this.randInt(2, H - 3);
 const res = W * H - a * b;
 return mk({
 title: "Aire d'une figure composée",
-statement: `Tous les angles de cette figure sont droits (dimensions en cm, figure non à l'échelle).\n${this._6mLShapeSvg({ bottom: `${W} cm`, left: `${H} cm`, innerH: `${a} cm`, innerV: `${b} cm` })}\n**Calculer l'aire de cette figure en cm².**`,
+statement: `Tous les angles de cette figure sont droits (dimensions en cm, figure non à l'échelle).\n${this._6mLShapeSvg({ bottom: `${W} cm`, left: `${H} cm`, innerH: `${a} cm`, innerV: `${b} cm` }).replace('<svg ', `<svg role="img" aria-label="Rectangle de ${W} cm sur ${H} cm dont le coin en haut à droite, un rectangle de ${a} cm de large et ${b} cm de haut, est enlevé." `)}\n**Calculer l'aire de cette figure en cm².**`,
 type: 'exact', answer: String(res),
 hint1: 'La figure est un grand rectangle auquel on a enlevé un petit rectangle dans un coin.',
 hint2: 'Aire par différence : aire de la figure = aire du grand rectangle − aire de la partie enlevée.',
@@ -1920,7 +1926,7 @@ const w = this.randInt(3, W - 4), h = this.randInt(2, H - 3);
 const res = W * H - w * h;
 return mk({
 title: 'Aire d\'un cadre',
-statement: `Un cadre rectangulaire mesure $${W}\\text{ cm}$ sur $${H}\\text{ cm}$. On découpe en son centre une ouverture rectangulaire de $${w}\\text{ cm}$ sur $${h}\\text{ cm}$.\n${this._6mFrameSvg(`${W} cm × ${H} cm`, `${w} cm × ${h} cm`)}\n**Quelle est l'aire de la partie colorée, en cm² ?**`,
+statement: `Un cadre rectangulaire mesure $${W}\\text{ cm}$ sur $${H}\\text{ cm}$. On découpe en son centre une ouverture rectangulaire de $${w}\\text{ cm}$ sur $${h}\\text{ cm}$.\n${this._6mFrameSvg(`${W} cm × ${H} cm`, `${w} cm × ${h} cm`).replace('<svg ', `<svg role="img" aria-label="Rectangle coloré de ${W} cm sur ${H} cm, avec au centre une ouverture rectangulaire de ${w} cm sur ${h} cm." `)}\n**Quelle est l'aire de la partie colorée, en cm² ?**`,
 type: 'exact', answer: String(res),
 hint1: "On calcule l'aire du grand rectangle, puis on retire celle de l'ouverture.",
 hint2: 'Aire par différence : aire colorée = aire du grand rectangle − aire de l\'ouverture, avec $\\mathcal{A} = L \\times \\ell$.',
@@ -1942,11 +1948,12 @@ _v: { k: '6M2.mix', Lm, lcm }
 }
 const st = this.randChoice(['tri', 'paint', 'sameperi', 'tiles']);
 if (st === 'tri') {
-const a = this.randInt(3, 20), b = this.randInt(3, 20);
+let a, b;
+do { a = this.randInt(3, 20); b = this.randInt(3, 20); } while (a * b === 2 * (a + b));
 const res = this._6r(a * b / 2);
 return mk({
 title: "Défi : aire d'un triangle rectangle (pour aller plus loin)",
-statement: `Le triangle ci-dessous est rectangle ; ses côtés de l'angle droit mesurent $${a}\\text{ cm}$ et $${b}\\text{ cm}$.\n${this._6mTriSvg(`${a} cm`, `${b} cm`)}\n**Calculer son aire en cm².** *(Astuce : c'est la moitié d'un rectangle.)*`,
+statement: `Le triangle ci-dessous est rectangle ; ses côtés de l'angle droit mesurent $${a}\\text{ cm}$ et $${b}\\text{ cm}$.\n${this._6mTriSvg(`${a} cm`, `${b} cm`).replace('<svg ', `<svg role="img" aria-label="Triangle rectangle. Côtés de l'angle droit : ${a} cm et ${b} cm." `)}\n**Calculer son aire en cm².** *(Astuce : c'est la moitié d'un rectangle.)*`,
 type: 'exact', answer: A(res),
 hint1: `Deux triangles identiques à celui-ci forment un rectangle de $${a}\\text{ cm}$ sur $${b}\\text{ cm}$.`,
 hint2: 'Un triangle rectangle est la moitié d\'un rectangle de mêmes dimensions : calcule l\'aire de ce rectangle, puis prends-en la moitié.',
@@ -1955,11 +1962,14 @@ _v: { k: '6M2.tri', a, b }
 }, 'Raisonner');
 }
 if (st === 'paint') {
-const W = this.randInt(4, 9), H = this.randInt(2, 3);
-const w = this._6r(this.randInt(8, 15) / 10), h = this._6r(this.randInt(8, 12) / 10);
-const c = this.randChoice([2, 3, 4, 5]);
-const area = this._6r(W * H - w * h);
-const pots = Math.ceil(this._6r(area / c) - 1e-9);
+let W, H, w, h, c, area, pots;
+do {
+W = this.randInt(4, 9); H = this.randInt(2, 3);
+w = this._6r(this.randInt(8, 25) / 10); h = this._6r(this.randInt(8, 14) / 10);
+c = this.randChoice([2, 3, 4, 5]);
+area = this._6r(W * H - w * h);
+pots = Math.ceil(this._6r(area / c) - 1e-9);
+} while (Math.ceil(W * H / c) === pots && Math.random() < 0.95);
 const centieme = this._6r(Math.round(area / c * 100) / 100), quotient = Number.isInteger(centieme) ? this._6r(Math.round(area / c * 1000) / 1000) : centieme;
 return mk({
 title: 'Peindre un mur',
@@ -1973,7 +1983,7 @@ _v: { k: '6M2.paint', W, H, w, h, c }
 }
 if (st === 'sameperi') {
 let L, l;
-do { L = this.randInt(5, 24); l = this.randInt(2, L - 1); } while ((L + l) % 2 !== 0);
+do { L = this.randInt(5, 24); l = this.randInt(2, L - 1); } while ((L + l) % 2 !== 0 || L + l === 8);
 const c = (L + l) / 2;
 return mk({
 title: 'Même périmètre, aires différentes',
@@ -2043,7 +2053,7 @@ solution: `Une couche : $${a} \\times ${b} = ${a * b}$ cubes. Avec ${c} couches 
 _v: { k: '6M3.count', a, b, c }
 });
 }
-const c = this.randInt(2, 10);
+const c = this.randChoice([3, 4, 5, 7, 8, 9, 10, 12, 20]);
 return mk({
 title: 'Un grand cube de petits cubes',
 statement: `Un grand cube plein est construit avec des petits cubes de $1\\text{ cm}^3$ : il y a ${c} petits cubes sur chaque arête.\n**Quel est le volume du grand cube, en cm³ ?**`,
@@ -2069,7 +2079,8 @@ solution: `**Étape 1 :** une couche sur le fond contient $${L} \\times ${l} = $
 _v: { k: '6M3.pave', L, l, h }
 });
 }
-const L = this.randInt(3, 15), l = this.randInt(2, 10), h = this.randInt(2, 12);
+let L, l, h;
+do { L = this.randInt(3, 15); l = this.randInt(2, 10); h = this.randInt(3, 12); } while (h === L || h === l);
 const Vol = L * l * h;
 return mk({
 title: 'Retrouver le nombre de couches',
@@ -2175,7 +2186,7 @@ const mk = (o, sk) => this._6mQ('6M4', t, o, sk);
 if (t === 1) {
 const st = this.randChoice(['tomin', 'tohm', 'tosec']);
 if (st === 'tomin') {
-const h = this.randInt(1, 6), m = this.randInt(0, 59);
+const h = this.randInt(1, 6), m = this.randInt(1, 59);
 const txt = m === 0 ? `${h} h` : `${h} h ${m} min`;
 return mk({
 title: 'Convertir en minutes',
@@ -2218,21 +2229,21 @@ _v: { k: '6M4.tosec', m, s }
 if (t === 2) {
 const st = this.randChoice(['between', 'end', 'days']);
 if (st === 'between') {
-const s = this.randInt(7 * 12, 18 * 12) * 5;
-const d = this.randInt(4, 60) * 5;
+let s, d;
+do { s = this.randInt(7 * 12, 18 * 12) * 5; d = this.randInt(8, 30) * 5; } while (s % 60 === 0 || (s + d) % 60 === 0);
 return mk({
 title: 'Calculer une durée en minutes',
 statement: `Un match commence à **${Hr(s)}** et se termine à **${Hr(s + d)}** le même jour.\n**Combien de minutes a-t-il duré ?**`,
 type: 'exact', answer: String(d), placeholder: 'Ex : 95',
 hint1: 'Passe par une heure « ronde » intermédiaire.',
 hint2: 'Durée = horaire de fin − horaire de début ; une heure compte soixante minutes. Méthode du « saut » : on complète d\'abord jusqu\'à l\'heure ronde.',
-solution: `**Méthode du saut :** de ${Hr(s)} à ${Hr(Math.ceil(s / 60) * 60)} : ${Math.ceil(s / 60) * 60 - s} min` + (s + d > Math.ceil(s / 60) * 60 ? ` ; puis de ${Hr(Math.ceil(s / 60) * 60)} à ${Hr(s + d)} : ${s + d - Math.ceil(s / 60) * 60} min.\nTotal : $${Math.ceil(s / 60) * 60 - s} + ${s + d - Math.ceil(s / 60) * 60} = ${d}$ min.` : '.') + `\nLe match a duré ${D(d)}, soit **${d} min**.`,
+solution: `**Méthode du saut :** de ${Hr(s)} à ${Hr(Math.ceil(s / 60) * 60)} : ${Math.ceil(s / 60) * 60 - s} min` + (s + d > Math.ceil(s / 60) * 60 ? ` ; puis de ${Hr(Math.ceil(s / 60) * 60)} à ${Hr(s + d)} : ${s + d - Math.ceil(s / 60) * 60} min.\nTotal : $${Math.ceil(s / 60) * 60 - s} + ${s + d - Math.ceil(s / 60) * 60} = ${d}$ min.` : '.') + `\nLe match a duré ${d < 60 ? '' : `${D(d)}, soit `}**${d} min**.`,
 _v: { k: '6M4.between', s, e: s + d }
 }, 'Calculer');
 }
 if (st === 'end') {
 const s = this.randInt(7 * 12, 17 * 12) * 5;
-const d = this.randInt(5, 50) * 5;
+const d = this.randInt(15, 36) * 5;
 const correct = Hr(s + d);
 const q = mk({
 title: 'Calculer un horaire de fin',
@@ -2273,7 +2284,7 @@ _v: { k: '6M4.betweenhm', s, e: s + d }
 return this._6mcq(q, correct, [D(d + 40), D(d - 40), D(d + 60), D(d - 60)]);
 }
 if (st === 'start') {
-const e = this.randInt(10 * 12, 20 * 12) * 5;
+const e = this.randInt(15 * 12, 20 * 12) * 5;
 const d = this.randInt(14, 80) * 5;
 const correct = Hr(e - d);
 const q = mk({
@@ -2307,7 +2318,7 @@ statement: `Un marathonien court pendant **${h} h ${m} min ${s} s**.\n**Combien 
 type: 'exact', answer: String(h * 3600 + m * 60 + s), placeholder: 'Ex : 4500',
 hint1: 'Convertis séparément les heures et les minutes en secondes, puis additionne le tout.',
 hint2: '1 h = 3 600 s et 1 min = 60 s.',
-solution: `$$${h} \\times 3\\,600 + ${m} \\times 60 + ${s} = ${T(h * 3600)} + ${m * 60} + ${s} = ${T(h * 3600 + m * 60 + s)}\\text{ s}$$`,
+solution: `$$${h} \\times 3\\,600 + ${m} \\times 60 + ${s} = ${T(h * 3600)} + ${T(m * 60)} + ${s} = ${T(h * 3600 + m * 60 + s)}\\text{ s}$$`,
 _v: { k: '6M4.hms', h, m, s }
 }, 'Convertir');
 }
@@ -2383,7 +2394,8 @@ const x = Math.round(ox + (nx / 2 - ny) * a - 18);
 const y = Math.round(oy + (nx / 2 + ny) * b + 24);
 inner += this._6svgText(x, y, 'FACE', { size: 12, fill: '#dc2626', weight: '800' });
 }
-return this._6svg(W, H, inner, 240);
+const dit = `Assemblage de cubes. Hauteurs des piles, de l'arrière vers l'avant droit : ${h.map(l => l.join(', ')).join(' ; ')}.`;
+return this._6svg(W, H, inner, 240).replace('<svg ', `<svg role="img" aria-label="${dit}" `);
 },
 _6E_heap(nx, ny, hmax) {
 let h;
@@ -2463,14 +2475,15 @@ return g._6svg(nx * c, ny * c, s, 260);
 };
 G._6X_origWeight('6M1', 1, 3);
 G._6X_add('6M1', 1, function () {
-const hs = gridHeights(this);
+let hs, creux;
+do { hs = gridHeights(this); creux = hs.some((h, i) => Math.max(...hs.slice(0, i + 1)) > h && Math.max(...hs.slice(i)) > h); } while (!creux && Math.random() < 0.75);
 const n = hs.length;
 let vert = hs[0] + hs[n - 1];
 for (let i = 0; i + 1 < n; i++) vert += Math.abs(hs[i] - hs[i + 1]);
 const per = 2 * n + vert;
 return this._6mQ('6M1', 1, {
 title: 'Périmètre sur un quadrillage',
-statement: `Sur le quadrillage ci-dessous, chaque carreau est un carré de $1\\text{ cm}$ de côté.\n${gridSvg(this, hs)}**Quel est le périmètre de la figure colorée, en cm ?**`,
+statement: `Sur le quadrillage ci-dessous, chaque carreau est un carré de $1\\text{ cm}$ de côté.\n${gridSvg(this, hs).replace('<svg ', `<svg role="img" aria-label="Figure de ${n} colonnes de carreaux posées côte à côte sur une même ligne. Hauteurs, de gauche à droite : ${hs.join(', ')} carreaux." `)}**Quel est le périmètre de la figure colorée, en cm ?**`,
 type: 'exact', answer: String(per), placeholder: 'Ex : 14',
 hint1: 'Fais le tour de la figure avec ton doigt en comptant les côtés de carreaux, sans en oublier ni en compter deux fois.',
 hint2: 'Le périmètre est la longueur du contour : seuls les côtés de carreaux situés sur le bord de la figure comptent.',
@@ -2493,16 +2506,19 @@ const objet = this.randChoice([
 { nom: 'une horloge murale', dmin: 25, dmax: 35 },
 { nom: 'une roue de vélo', dmin: 55, dmax: 70 }
 ]);
-const d = this.randInt(objet.dmin, objet.dmax);
-const P = Math.round((Math.PI * d + this.randInt(-2, 2) * 0.1) * 2) / 2;
-const q = Math.round(P / d * 100) / 100;
+let d, P, q;
+do {
+d = this.randInt(objet.dmin, objet.dmax);
+P = Math.round((Math.PI * d + this.randInt(-2, 2) * 0.1) * 2) / 2;
+q = Math.round(P / d * 100) / 100;
+} while (q === 3.14 && Math.random() < 0.65);
 return this._6mQ('6M1', 2, {
 title: 'Mesurer le rapport du périmètre au diamètre',
 statement: `On entoure ${objet.nom} d'une ficelle pour mesurer son tour : on trouve $P = ${T(P)}\\text{ cm}$. Son diamètre mesure $d = ${d}\\text{ cm}$.\n**Calculer le quotient $P \\div d$, arrondi au centième.** *(Calculatrice permise.)*`,
 type: 'exact', answer: this._6ans(q), placeholder: 'Ex : 2,75',
 hint1: 'Divise la longueur du tour par le diamètre.',
 hint2: `Calcule $${T(P)} \\div ${d}$, puis regarde le troisième chiffre après la virgule pour arrondir au centième.`,
-solution: `$$P \\div d = ${T(P)} \\div ${d} \\approx ${T(q)}$$\nCe quotient est proche de $\\pi$, qui vaut environ $3{,}14$ : le périmètre d'un disque vaut un peu plus de $3$ fois son diamètre. Les petits écarts viennent de la précision des mesures.`,
+solution: `$$P \\div d = ${T(P)} \\div ${d} ${Math.abs(P - q * d) < 1e-9 ? '=' : '\\approx'} ${T(q)}$$\nCe quotient est proche de $\\pi$, qui vaut environ $3{,}14$ : le périmètre d'un disque vaut un peu plus de $3$ fois son diamètre. Les petits écarts viennent de la précision des mesures.`,
 _v: { k: '6M1.rapport', P, d }
 }, 'Calculer');
 }
@@ -2563,7 +2579,7 @@ const hs = gridHeights(this);
 const area = hs.reduce((a, b) => a + b, 0);
 return this._6mQ('6M2', 1, {
 title: 'Aire par comptage de carreaux',
-statement: `Sur le quadrillage ci-dessous, chaque carreau a une aire de $1\\text{ cm}^2$.\n${gridSvg(this, hs)}**Quelle est l'aire de la figure colorée, en cm² ?**`,
+statement: `Sur le quadrillage ci-dessous, chaque carreau a une aire de $1\\text{ cm}^2$.\n${gridSvg(this, hs).replace('<svg ', `<svg role="img" aria-label="Figure colorée sur un quadrillage, posée sur une ligne horizontale. Nombre de carreaux dans chaque colonne, de gauche à droite : ${hs.join(', ')}." `)}**Quelle est l'aire de la figure colorée, en cm² ?**`,
 type: 'exact', answer: String(area), placeholder: 'Ex : 12',
 hint1: 'Compte les carreaux colonne par colonne, puis additionne.',
 hint2: "L'aire mesure la surface : c'est le nombre de carreaux unités recouverts par la figure (et non le nombre de côtés du contour).",
@@ -2576,7 +2592,9 @@ const items = [
 ['la surface d\'un terrain de football', 'm²'], ['la surface d\'une page de cahier', 'cm²'],
 ['la surface de la tête d\'une épingle', 'mm²'], ['la surface d\'une région française', 'km²'],
 ['la surface d\'une carte à jouer', 'cm²'],
-['le tour d\'un jardin', 'm'], ['la superficie d\'un appartement', 'm²']
+['le tour d\'un jardin', 'm'], ['le tour d\'une cour de récréation', 'm'], ['la superficie d\'un appartement', 'm²'],
+['la surface d\'un timbre', 'cm²'], ['la surface d\'un grain de riz', 'mm²'], ['la surface d\'une fourmi vue de dessus', 'mm²'],
+['la superficie de la France', 'km²'], ['la superficie d\'un département', 'km²'], ['la surface d\'un mur de la classe', 'm²']
 ];
 const [obj, u] = this.randChoice(items);
 const all = ['m²', 'cm²', 'mm²', 'km²', 'm'];
@@ -2587,7 +2605,7 @@ statement: `Quelle est l'unité la mieux adaptée pour exprimer **${obj}** ?`,
 hint1: 'Demande-toi d\'abord s\'il s\'agit d\'une aire (une surface) ou d\'une longueur (un contour), puis estime l\'ordre de grandeur.',
 hint2: 'Une aire s\'exprime dans une unité « carrée » (mm², cm², m², km²) ; une longueur dans une unité simple (mm, cm, m, km).',
 solution: u === 'm'
-? `Le tour d'un jardin est une **longueur** (un périmètre) : on l'exprime en mètres, donc **${fmt(u)}**.`
+? `${obj[0].toUpperCase()}${obj.slice(1)} est une **longueur** (un périmètre) : on l'exprime en mètres, donc **${fmt(u)}**.`
 : `Il s'agit d'une **aire**, donc d'une unité « carrée ». Compte tenu de la taille de l'objet, l'unité adaptée est **${fmt(u)}**.`,
 _v: { k: '6M2.unite', obj, u }
 }, 'Communiquer');
@@ -2614,7 +2632,7 @@ draw(hsA, 1, 'rgba(37, 99, 235, 0.35)', '#1e3a8a');
 draw(hsB, nA + 1 + gap, 'rgba(16, 185, 129, 0.35)', '#065f46');
 s += this._6svgText((1 + nA / 2) * c, ny * c - 5, 'A', { size: 13, weight: '800' });
 s += this._6svgText((nA + 1 + gap + nB / 2) * c, ny * c - 5, 'B', { size: 13, weight: '800' });
-const fig = this._6svg(nx * c, ny * c, s, 320);
+const fig = this._6svg(nx * c, ny * c, s, 320).replace('<svg ', `<svg role="img" aria-label="Deux figures sur un quadrillage, posées sur une même ligne horizontale. Nombre de carreaux dans chaque colonne, de gauche à droite. Figure A : ${hsA.join(', ')}. Figure B : ${hsB.join(', ')}." `);
 const opts = ['la figure $A$', 'la figure $B$', 'les deux figures ont la même aire'];
 const correct = want === 'A' ? opts[0] : want === 'B' ? opts[1] : opts[2];
 const q = this._6mQ('6M2', 1, {
@@ -2629,7 +2647,7 @@ return this._6mcq(q, correct, opts.filter(o => o !== correct));
 });
 G._6X_origWeight('6M2', 2, 4);
 G._6X_add('6M2', 2, function () {
-const same = Math.random() < 0.35;
+const same = Math.random() < 0.5;
 let w, h, c;
 do { w = this.randInt(4, 9); h = this.randInt(1, 4); c = this.randInt(Math.ceil(w / 2), w - 1); } while ((h === w - c) !== same);
 const u = 20, nx = w + c + 4, ny = 2 * h + 2;
@@ -2646,7 +2664,7 @@ s += `<polygon points="${X0},${yT} ${X0 + (w - c) * u},${yT} ${X0 + (w - c) * u}
 s += `<line x1="${X0}" y1="${yM}" x2="${X0 + (w - c) * u}" y2="${yM}" stroke="${ink}" stroke-width="1.8" stroke-dasharray="5 4"/>`;
 s += this._6svgText((1 + w / 2) * u, ny * u - 5, 'Figure 1', { size: 13, weight: '700' });
 s += this._6svgText(X0 + c * u / 2, ny * u - 5, 'Figure 2', { size: 13, weight: '700' });
-const fig = this._6svg(nx * u, ny * u, s, 360);
+const fig = this._6svg(nx * u, ny * u, s, 360).replace('<svg ', `<svg role="img" aria-label="Figure 1 : rectangle de ${w} carreaux sur ${h}, coupé par un pointillé vertical en un morceau bleu de ${c} carreaux de large et un morceau vert de ${w - c} de large. Figure 2 : le morceau vert est posé sur le morceau bleu, aligné sur son bord gauche." `);
 const OK_SAME = 'elle a la même aire et le même périmètre', OK_DIFF = 'elle a la même aire, mais un périmètre différent';
 const correct = same ? OK_SAME : OK_DIFF;
 const p1 = 2 * (w + h), p2 = 2 * c + 4 * h;
@@ -2662,11 +2680,11 @@ _v: { k: '6M2.recolle', w, h, c }
 return this._6mcq(q, correct, this.shuffle([same ? OK_DIFF : OK_SAME, 'elle a une aire différente, mais le même périmètre', 'elle a une aire et un périmètre différents']));
 });
 G._6X_add('6M2', 2, function () {
+const ask = this.randChoice(['aire', 'périmètre']), want = this.randChoice([1, 1, -1, -1, 0]);
 let a, b, c;
 do {
-a = this.randInt(2, 15); b = this.randInt(1, a - 1); c = this.randInt(2, 12);
-} while (c * c === a * b && 2 * c === a + b || 2 * c === a + b && Math.random() < 0.7);
-const ask = this.randChoice(['aire', 'périmètre']);
+a = this.randInt(3, 16); b = this.randInt(1, a - 1); c = this.randInt(2, 12);
+} while (want !== (ask === 'aire' ? Math.sign(a * b - c * c) : Math.sign(a + b - 2 * c)) || Math.abs(a + b - 2 * c) > 6);
 const vR = ask === 'aire' ? a * b : 2 * (a + b), vC = ask === 'aire' ? c * c : 4 * c;
 const opts = ['le rectangle', 'le carré', 'ils sont égaux'];
 const correct = vR > vC ? opts[0] : vR < vC ? opts[1] : opts[2];
@@ -2684,7 +2702,7 @@ _v: { k: '6M2.cmpfig', a, b, c, ask }
 return this._6mcq(q, correct, opts.filter(o => o !== correct));
 });
 G._6X_add('6M2', 2, function () {
-const c = this.randInt(3, 25);
+const c = this.randInt(3, 25, [4]);
 const P = 4 * c;
 return this._6mQ('6M2', 2, {
 title: "Du périmètre à l'aire d'un carré",
@@ -2718,7 +2736,7 @@ const mx = r((X[i] + X[i + 1]) / 2);
 s += this._6svgText(mx, yB + 16, `${w[i]} cm`);
 s += this._6svgText(mx, r((Y[i] + yB) / 2) + 4, `${h[i]} cm`);
 }
-const fig = this._6svg(290, 156, s, 340);
+const fig = this._6svg(290, 156, s, 340).replace('<svg ', `<svg role="img" aria-label="Figure en escalier formée de trois rectangles posés côte à côte. De gauche à droite, largeur et hauteur : ${[0, 1, 2].map(i => `${w[i]} cm et ${h[i]} cm`).join(' ; ')}." `);
 return this._6mQ('6M2', 3, {
 title: 'Aire d’une figure découpée en rectangles',
 statement: `Tous les angles de cette figure sont droits (figure non à l'échelle). Les pointillés la partagent en trois rectangles : la largeur de chacun est indiquée en dessous, sa hauteur à l'intérieur.\n${fig}**Calculer l'aire de cette figure en cm².**`,
@@ -2742,7 +2760,7 @@ s += `<polyline points="${x0},${y0 + 10} ${x0 + 10},${y0 + 10} ${x0 + 10},${y0}"
 s += this._6svgText((x0 + xa) / 2, y0 - 6, `${a} cm`);
 s += this._6svgText((x0 + xb) / 2, y1 + 16, `${a + b} cm`);
 s += this._6svgText(x0 - 6, (y0 + y1) / 2 + 4, `${h} cm`, { anchor: 'end' });
-const fig = this._6svg(240, Math.round(y1 + 26), s, 300);
+const fig = this._6svg(240, Math.round(y1 + 26), s, 300).replace('<svg ', `<svg role="img" aria-label="Quadrilatère avec deux angles droits à gauche. Côté du haut : ${a} cm. Côté du bas : ${a + b} cm. Côté gauche : ${h} cm. Un pointillé vertical le partage en un rectangle à gauche et un triangle rectangle à droite." `);
 return this._6mQ('6M2', 3, {
 title: 'Pour aller plus loin : aire par découpage en rectangle et triangle rectangle',
 statement: `La figure ci-dessous a deux angles droits (dimensions en cm, figure non à l'échelle). Le pointillé la partage en un rectangle et un triangle rectangle.\n${fig}**Calculer l'aire de cette figure en cm².**`,
@@ -2759,7 +2777,9 @@ const ISO_6M3 = 'Il n’y a aucun trou : sous chaque cube visible, la colonne es
 const sumH = h => h.flat().reduce((s, v) => s + v, 0);
 const pilesH = h => h.flat().filter(v => v > 0).join(' + ');
 const asmQ = (g, t, title, nx, ny, hm) => {
-const h = g._6E_heap(nx, ny, hm), n = sumH(h);
+let h;
+do { h = g._6E_heap(nx, ny, hm); } while (!h.some((l, i) => l.some((v, j) => v > 1 && h[i + 1] && h[i + 1][j] > 0 && l[j + 1] > 0)));
+const n = sumH(h);
 return g._6mQ('6M3', t, {
 title,
 statement: `Cet assemblage est formé de cubes de $1\\text{ cm}$ d'arête.\n${g._6E_iso(h)}\n${ISO_6M3}\n**Quel est son volume, en cm³ ?**`,
@@ -2774,7 +2794,9 @@ G._6X_origWeight('6M3', 1, 3);
 G._6X_add('6M3', 1, function () {
 const items = [
 ['le volume d\'un dé à jouer', 'cm³', 'un volume'], ['le volume d\'un morceau de sucre', 'cm³', 'un volume'],
-['le volume d\'une petite gomme', 'cm³', 'un volume'],
+['le volume d\'une petite gomme', 'cm³', 'un volume'], ['le volume d\'un œuf', 'cm³', 'un volume'], ['le volume d\'une balle de tennis', 'cm³', 'un volume'],
+['la contenance d\'un arrosoir', 'L', 'une contenance'], ['la contenance d\'un seau', 'L', 'une contenance'], ['la contenance d\'un petit flacon de parfum', 'mL', 'une contenance'],
+['la hauteur d\'une chaise', 'cm', 'une longueur'], ['l\'aire d\'une page de cahier', 'cm²', 'une aire'],
 ['la contenance d\'une bouteille d\'eau', 'L', 'une contenance'], ['la contenance d\'un réservoir de voiture', 'L', 'une contenance'],
 ['la contenance d\'une cuillère à café', 'mL', 'une contenance'], ['la contenance d\'une seringue', 'mL', 'une contenance'],
 ['la longueur d\'un crayon', 'cm', 'une longueur'], ['l\'aire d\'une carte postale', 'cm²', 'une aire']
@@ -2797,7 +2819,7 @@ let A, B;
 do {
 A = [this.randInt(2, 6), this.randInt(2, 5), this.randInt(1, 4)];
 B = [this.randInt(2, 6), this.randInt(2, 5), this.randInt(1, 4)];
-} while (A[0] * A[1] * A[2] === B[0] * B[1] * B[2]);
+} while ([0, A[0] * A[1] * A[2], B[0] * B[1] * B[2], Math.abs(A[0] * A[1] - B[0] * B[1])].includes(Math.abs(A[0] * A[1] * A[2] - B[0] * B[1] * B[2])));
 const vA = A[0] * A[1] * A[2], vB = B[0] * B[1] * B[2];
 return this._6mQ('6M3', 1, {
 title: 'Comparer deux volumes',
@@ -2846,7 +2868,7 @@ _v: { k: '6M3.couche', n, c }
 });
 G._6X_origWeight('6M3', 2, 3);
 G._6X_add('6M3', 2, function () {
-const a = this.randInt(4, 10);
+const a = this.randChoice([4, 5, 7, 8, 9, 10, 11, 12, 20]);
 const V = a * a * a;
 return this._6mQ('6M3', 2, {
 title: "Retrouver l'arête d'un grand cube",
@@ -2884,7 +2906,7 @@ do {
 h = this._6E_heap(nx, ny, hm).map(r => r.map(v => Math.max(v, 1)));
 h[0][0] = hm;
 n = sumH(h);
-} while (n >= P);
+} while (n >= P || 2 * n === P);
 const ans = P - n;
 return this._6mQ('6M3', 2, {
 title: 'Compléter pour obtenir un pavé',
@@ -2897,7 +2919,8 @@ _v: { k: '6M3.completer', h, nx, ny, hm }
 }, 'Raisonner');
 });
 G._6X_add('6M3', 2, function () {
-const m = this.randInt(3, 6), p = this.randInt(2, 4);
+let m, p;
+do { m = this.randInt(3, 7); p = this.randInt(2, 5); } while (m + 1 === 2 * p);
 const h = [];
 for (let i = 0; i < m; i++) h.push(Array(p).fill(m - i));
 const tr = []; let S = 0;
@@ -2919,10 +2942,11 @@ const opts = [];
 for (let L = 2; L <= 12; L++) for (let l = 2; l <= L; l++) {
 if (V % (L * l) !== 0) continue;
 const hh = V / (L * l);
-if (hh >= 2 && hh <= 12 && key([L, l, hh]) !== key([a, b, c])) opts.push([L, l, hh]);
+if (hh >= 2 && hh <= 12 && hh !== c && hh !== L * l && key([L, l, hh]) !== key([a, b, c])) opts.push([L, l, hh]);
 }
 if (!opts.length) return null;
-const [L, l, hh] = this.randChoice(opts);
+const haut = this.randChoice([...new Set(opts.map(x => x[2]))]);
+const [L, l, hh] = this.randChoice(opts.filter(x => x[2] === haut));
 return this._6mQ('6M3', 2, {
 title: 'Même nombre de cubes, autre forme',
 statement: `${this.randChoice(PRENOMS)} construit un pavé droit plein avec des cubes de $1\\text{ cm}^3$ : ${a} cubes de long, ${b} de large et ${c} de haut.\nLe pavé est ensuite démonté et tous les cubes sont réutilisés pour construire un autre pavé plein, dont chaque couche compte ${L} cubes de long et ${l} cubes de large.\n**Combien de couches ce nouveau pavé a-t-il ?**`,
@@ -2949,7 +2973,7 @@ _v: { k: '6M3.compose', a, b, h1, c, h2 }
 }, 'Modéliser');
 });
 G._6X_add('6M3', 3, function () {
-const verre = this.randChoice([20, 25, 10]);
+const verre = this.randChoice([20, 25, 15]);
 const nb = this.randChoice([4, 5, 6, 8, 9, 12, 15, 16, 18, 20, 24, 30]);
 const totCl = verre * nb;
 const V = totCl * 10;
@@ -2971,7 +2995,7 @@ G._6X_add('6M3', 3, function () {
 return asmQ(this, 3, 'Volume d\'un assemblage', this.randInt(3, 4), this.randInt(3, 4), this.randInt(3, 4));
 });
 G._6X_add('6M3', 3, function () {
-const n = this.randInt(3, 5), e = this.randInt(2, Math.min(n, 4));
+const n = this.randInt(3, 6), e = this.randInt(2, Math.min(n, 5));
 const h = [];
 for (let i = 0; i < n; i++) { h.push([]); for (let j = 0; j < n; j++) h[i].push(Math.min(e, n - Math.max(i, j))); }
 const cs = []; let tot = 0;
@@ -2987,8 +3011,8 @@ _v: { k: '6M3.pyramide', n, e }
 }, 'Raisonner');
 });
 G._6X_add('6M3', 3, function () {
-const a = this.randInt(3, 7), b = this.randInt(2, 5), c = this.randInt(2, 5);
-const r = this.randInt(2, Math.min(a * b - 1, 6));
+let a, b, c, r;
+do { a = this.randInt(3, 7); b = this.randInt(2, 5); c = this.randInt(2, 5); r = this.randInt(2, Math.min(a * b - 1, 6)); } while (2 * r === a * b || a * b - r === r * c || a * b * c - r === r * c);
 const tot = a * b * c, ans = tot - r * c;
 return this._6mQ('6M3', 3, {
 title: 'Retirer des colonnes de cubes',
@@ -3001,9 +3025,10 @@ _v: { k: '6M3.trou', a, b, c, r }
 }, 'Raisonner');
 });
 G._6X_add('6M3', 3, function () {
-const h = this._6E_heap(3, this.randInt(2, 3), 3), n = sumH(h);
-let p, q, r;
-do { p = this.randInt(3, 5); q = this.randInt(2, 4); r = this.randInt(2, 4); } while (p * q * r - n < 2);
+let h, p, q, r;
+do { h = this._6E_heap(3, this.randInt(2, 3), 3); } while (!h.some((l, i) => l.some((v, j) => v > 1 && h[i + 1] && h[i + 1][j] > 0 && l[j + 1] > 0)));
+const n = sumH(h);
+do { p = this.randInt(3, 5); q = this.randInt(2, 4); r = this.randInt(2, 4); } while (p * q * r - n < 2 || p * q * r === 2 * n);
 const ans = p * q * r - n;
 return this._6mQ('6M3', 3, {
 title: 'Comparer un assemblage et un pavé',
@@ -3017,7 +3042,7 @@ _v: { k: '6M3.cmpdiff', h, p, q, r }
 });
 G._6X_origWeight('6M3', 4, 3);
 G._6X_add('6M3', 4, function () {
-const a = this.randInt(2, 6), k = this.randChoice([2, 3]);
+const k = this.randChoice([2, 3]), a = this.randChoice([2, 3, 4, 5, 6, 7].filter(x => x !== k && x !== k * k));
 const V1 = a * a * a, V2 = Math.pow(k * a, 3);
 const ask = this.randChoice(['vol', 'fois']);
 const mot = k === 2 ? 'double' : 'triple';
@@ -3034,7 +3059,7 @@ _v: { k: '6M3.agrandir', a, kf: k, ask }
 }, 'Raisonner');
 });
 G._6X_add('6M3', 4, function () {
-const n = this.randInt(3, 7), ask = this.randChoice(['deux', 'une', 'aucune']), k = n - 2;
+const ask = this.randChoice(['deux', 'une', 'aucune']), n = this.randChoice(ask === 'aucune' ? [4, 5, 6, 7] : [3, 5, 6, 7, 8]), k = n - 2;
 const pc = x => `${x} petit${x > 1 ? 's' : ''} cube${x > 1 ? 's' : ''}`;
 const d = {
 deux: {
@@ -3091,8 +3116,7 @@ _v: { k: '6M3.escalierInv', T }
 }, 'Raisonner');
 });
 G._6X_add('6M3', 4, function () {
-const a = this.randChoice([5, 10]);
-const [L, l] = this.randChoice([[25, 20], [50, 20], [40, 25], [50, 40], [20, 20], [50, 50]]);
+const [L, l, a] = this.randChoice([[25, 20, 10], [20, 20, 10], [40, 20, 10], [50, 40, 10], [50, 20, 15], [30, 25, 15], [50, 40, 20], [50, 50, 20], [40, 40, 20], [80, 50, 20], [80, 40, 20], [50, 32, 20], [60, 60, 30], [90, 50, 30], [100, 50, 20]]);
 const rise = this._6r(a * a * a / (L * l));
 return this._6mQ('6M3', 4, {
 title: "Plonger un cube dans l'eau",
@@ -3126,7 +3150,7 @@ _v: { k: '6M4.siecle', sub, n }
 });
 G._6X_origWeight('6M4', 1, 3);
 G._6X_add('6M4', 1, function () {
-const h = this.randInt(7, 18), m1 = this.randInt(0, 40), m2 = this.randInt(m1 + 5, 59);
+const h = this.randInt(7, 18), m1 = this.randInt(1, 40), m2 = this.randInt(m1 + 5, 59);
 const s = h * 60 + m1, e = h * 60 + m2;
 const [act, pron] = this.randChoice([['Une séance de natation', 'elle'], ['Un cours de musique', 'il'], ['Une partie de jeu', 'elle'], ['Une réunion', 'elle']]);
 return this._6mQ('6M4', 1, {
@@ -3233,7 +3257,7 @@ times = [this.randInt(7 * 60 + 30, 17 * 60 + 40)];
 for (let i = 1; i < 5; i++) times.push(times[i - 1] + this.randInt(4, 19));
 } while (Math.floor(times[0] / 60) === Math.floor(times[4] / 60));
 let i, j;
-do { i = this.randInt(0, 3); j = this.randInt(i + 1, 4); } while (Math.floor(times[i] / 60) === Math.floor(times[j] / 60) || j - i < 2);
+do { i = this.randInt(0, 3); j = this.randInt(i + 1, 4); } while (Math.floor(times[i] / 60) === Math.floor(times[j] / 60) || j - i < 2 || j - i === 4);
 const rows = stops.map((st, k) => `\\text{${st}} & ${Math.floor(times[k] / 60)}\\text{ h }${String(times[k] % 60).padStart(2, '0')}`).join(' \\\\ \\hline ');
 const table = `$$\\begin{array}{|l|c|}\\hline \\text{Arrêt} & \\text{Horaire} \\\\ \\hline ${rows} \\\\ \\hline \\end{array}$$`;
 const hr = Math.ceil(times[i] / 60) * 60;
@@ -3250,7 +3274,7 @@ _v: { k: '6M4.bus', ti: times[i], tj: times[j] }
 }, 'Calculer');
 });
 G._6X_add('6M4', 3, function () {
-const n = this.randInt(3, 4), c = this.randChoice([45, 50, 55]), r = this.randChoice([10, 15, 20]);
+const n = this.randInt(3, 4), c = this.randChoice([40, 45, 50, 55]), r = this.randChoice([10, 15, 20]);
 const s = 8 * 60 + this.randChoice([0, 5, 10, 15, 30]);
 const e = s + n * c + r;
 return this._6mQ('6M4', 3, {
@@ -3274,17 +3298,17 @@ statement: `Lors d'une course, ${nom} part à **${hms(st)}** et franchit la lign
 type: 'exact', answer: String(d), placeholder: 'Ex : 754',
 hint1: 'Calcule l\'écart en minutes et secondes (en « empruntant » 60 s si besoin), puis convertis en secondes.',
 hint2: '1 min = 60 s et 1 h = 60 min = 3 600 s.',
-solution: `Écart entre les deux horaires : ${Math.floor(d / 60)} min ${d % 60} s.\n$$${Math.floor(d / 60)} \\times 60 + ${d % 60} = ${Math.floor(d / 60) * 60} + ${d % 60} = ${this._6tex(d)}\\text{ s}$$\nLa course a duré **${d} secondes**.`,
+solution: `Écart entre les deux horaires : ${Math.floor(d / 60)} min ${d % 60} s.\n$$${Math.floor(d / 60)} \\times 60 + ${d % 60} = ${this._6tex(Math.floor(d / 60) * 60)} + ${d % 60} = ${this._6tex(d)}\\text{ s}$$\nLa course a duré **${this._6txt(d)} secondes**.`,
 _v: { k: '6M4.chrono', st, et }
 }, 'Calculer');
 });
 G._6X_origWeight('6M4', 4, 4);
 G._6X_add('6M4', 4, function () {
 const s = this.randInt(20 * 12, 23 * 12 + 9) * 5;
-const a = 1440 + this.randInt(4 * 12, 9 * 12) * 5;
+const a = Math.max(1440 + this.randInt(4 * 12, 9 * 12) * 5, s + 420);
 const esc = this.randInt(4, 18) * 5;
 const vol = a - s - esc;
-const ville = this.randChoice(['Montréal', 'Dakar', 'Tokyo', 'Lima', 'Nairobi']);
+const ville = vol < 420 ? 'Dakar' : vol < 480 ? 'Montréal' : vol < 600 ? 'Nairobi' : 'Bangkok';
 return this._6mQ('6M4', 4, {
 title: 'Voyage avec escale',
 statement: `Un avion pour ${ville} décolle à **${Hr(s)}** et arrive à destination le lendemain à **${Hr(a)}** (horaires de Paris). Pendant le voyage, il fait une escale de **${D(esc)}** au sol.\n**Combien de minutes l'avion a-t-il passées en vol ?**`,
@@ -3298,7 +3322,7 @@ _v: { k: '6M4.escale', s, a, esc }
 G._6X_add('6M4', 4, function () {
 const F = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [1, 6], [5, 6], [1, 10], [1, 12]];
 let f1, f2;
-do { f1 = this.randChoice(F); f2 = this.randChoice(F); } while (f1 === f2);
+do { f1 = this.randChoice(F); f2 = this.randChoice(F); } while (f1 === f2 || (f1[0] === 1 && f2[0] === 1));
 const m1 = 60 * f1[0] / f1[1], m2 = 60 * f2[0] / f2[1];
 const fr = f => `\\frac{${f[0]}}{${f[1]}}`;
 return this._6mQ('6M4', 4, {
@@ -3725,4 +3749,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-08"] = "16fc4d";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-08"] = "bd2428";

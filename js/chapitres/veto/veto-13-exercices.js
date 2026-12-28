@@ -260,7 +260,7 @@ return this.makeMcq('2S1', 4, 'Transformation d\'une série',
 mult ? 'Multiplier toutes les valeurs par $k$ multiplie la moyenne et l\'étendue par $k$.' : 'Ajouter une constante à toutes les valeurs décale la moyenne mais ne change pas les écarts.',
 'L\'étendue est la différence entre la plus grande et la plus petite valeur.',
 mult
-? `Toutes les valeurs sont multipliées par ${c} : la moyenne et l'étendue aussi. Nouvelle moyenne : $${c} \\times ${m.txt}${m.exact ? '' : '...'}$, soit ${newM.rel === '=' ? '' : 'environ '}$${newM.txt}$ ; nouvelle étendue : $${(Math.max(...vals) - Math.min(...vals)) * c}$.`
+? `Toutes les valeurs sont multipliées par ${c} : la moyenne et l'étendue aussi. Nouvelle moyenne : ${m.exact ? `$${c} \\times ${m.txt} = ${newM.txt}$` : `$${c} \\times \\frac{${S}}{${n}} ${newM.rel} ${newM.txt}$`} ; nouvelle étendue : $${(Math.max(...vals) - Math.min(...vals)) * c}$.`
 : `Toutes les valeurs sont décalées de $${c}$ : la moyenne aussi (nouvelle moyenne ${newM.rel === '=' ? '' : 'environ '}$${newM.txt}$), mais les écarts entre valeurs, donc l'étendue, ne changent pas.`
 );
 }
@@ -398,6 +398,7 @@ if (cum === N / 2) return this._x2S1cm();
 if (idx < 0 && cum > N / 2) idx = i;
 }
 const rows = eff.map((e, i) => [`$[${a0 + h * i} ; ${a0 + h * (i + 1)}[$`, `$${e}$`]);
+if ((eff[idx] === Math.max(...eff) || idx === Math.floor((k - 1) / 2)) && this.randInt(1, 3) > 1) return this._x2S1cm();
 let c2 = 0;
 const cums = eff.map((e) => (c2 += e));
 return this.makeExact('2S1', 3, 'Classe médiane',

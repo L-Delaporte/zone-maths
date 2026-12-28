@@ -584,7 +584,7 @@ window.MathsGenerators = {
     }
     // Aux paliers 2 et 3, « Trouver l'erreur » (js/erreursCollege.js, js/erreursLycee.js) ; aux paliers 1 à 3, lecture d'un
     // schéma (js/schemas.js), comparaison de méthodes ou étapes à remettre dans l'ordre (js/methodes.js). Le reste vient des générateurs du chapitre.
-    const errorGen = this['erreur_' + chapterId], schemaGen = this['schema_' + chapterId], methodeGen = this['methode_' + chapterId], draw = Math.random();
+    const errorGen = this['erreur_' + chapterId], schemaGen = this['schema_' + chapterId], methodeGen = this['methode_' + chapterId], chance = Math.random(), draw = this._formDraw !== undefined ? this._formDraw : chance;
     let form = 'socle';
     // Types propres au chapitre : ['familles_' + id]() renvoie { palier: [fonctions sans argument, une par type] }
     const familyTable = this['familles_' + chapterId], families = (typeof familyTable === 'function' && familyTable.call(this)[resolvedTier]) || [];
@@ -846,15 +846,18 @@ window.MathsGenerators = {
     const end = Date.now() + maxMs; // banques figées du supérieur et du CRPE : ne pas figer l'écran
     const prev = this._noRecentSave;
     this._noRecentSave = true;
+    // Un tirage sur deux vise la forme de l'exercice : « Trouver l'erreur » ne sort qu'une fois sur huit au hasard
+    const aim = { erreur: 0, schema: 1, methode: this.ERROR_RATE + this.METHODE_RATE / 2, socle: 0.5, complement: 0.5 }[exercise.form];
     try {
       for (let k = 0; k < tries && Date.now() < end; k++) {
         let q = null;
         this._complementRate = k % 2;
+        this._formDraw = k % 4 < 2 ? aim : undefined;
         this._familyRate = exercise.form === 'famille' ? 1 : 0;
         try { q = this.generateForChapter(chapterId, tier); } catch (e) { q = null; }
         if (q && q.title === exercise.title && q.solution && q.statement && q.statement !== exercise.statement) return Object.assign(q, { tier });
       }
-    } finally { this._noRecentSave = prev; this._complementRate = undefined; this._familyRate = undefined; }
+    } finally { this._noRecentSave = prev; this._complementRate = undefined; this._familyRate = undefined; this._formDraw = undefined; }
     return null;
   },
 

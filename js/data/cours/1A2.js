@@ -57,6 +57,12 @@
     U.axes + U.droite(-0.5, -2, 2.5, 4, C.rouge, 2.4) + U.courbe((x) => x * x) + U.point(1, 1, C.rouge) + U.texte(1, 1, 12, 14, 'A', C.rouge) + T(80, 206, 'reste au-dessus')
     + V.axes + V.droite(-1.6, 0, 1.6, 0, C.rouge, 2.4) + V.courbe((x) => x * x * x) + V.point(0, 0, C.rouge) + V.texte(0, 0, 12, 18, 'O', C.rouge) + T(252, 206, 'traverse la tangente'));
 
+  // Racine carrée et cube, avec leurs points à coordonnées entières
+  const Q = plan(10, 42, [-0.5, 4.5], [-3, 3], 30, 28), K = plan(192, 42, [-1.75, 1.75], [-3, 3], 38, 28);
+  const RACINE_CUBE = fig(340, 226, 'Deux courbes en bleu. À gauche, la fonction racine carrée : la courbe part de l’origine, passe par (1 ; 1) et (4 ; 2), et monte de moins en moins vite. Il n’y a rien à gauche de 0. À droite, la fonction cube : la courbe monte toujours, passe par (−1 ; −1), (0 ; 0) et (1 ; 1), et elle est aplatie à l’origine.',
+    [[Q, Math.sqrt, [0, 1, 4], 85, 'racine carrée'], [K, (x) => x * x * x, [-1, 0, 1], 258, 'cube']].map(([p, f, l, x, nom]) =>
+      p.grille() + p.axes + p.nombres().replace(/( y=")[\d.]+(" text-anchor="middle"[^>]*>−1<)/, `$1${R(p.Y(0) - 7)}$2`) + p.courbe(f) + l.map((t) => p.point(t, f(t), C.rouge)).join('') + T(x, 14, nom, C.bleu)).join(''));
+
   // Valeur absolue : deux demi-droites de pentes -1 et 1
   const W = plan(16, 16, [-4, 4], [-1, 4], 37, 37);
   const ABSOLUE = fig(334, 218, 'Courbe de la fonction valeur absolue : deux demi-droites qui partent de l’origine. Celle de gauche descend, avec la pente −1. Celle de droite monte, avec la pente 1. Elles forment un angle à l’origine.',
@@ -69,19 +75,20 @@
   window.MATHS_COURSES['1A2'] = {
     title: '1A2 : Nombre dérivé, taux de variation et tangente à une courbe',
     domain: 'Analyse et Fonctions',
-    intro: r`Le compteur d'une voiture affiche $50$ km/h. Pourtant, en un instant, la voiture ne parcourt aucune distance. Que mesure donc ce compteur ? La vitesse moyenne sur une durée très courte : un dixième de seconde, un centième, encore moins…
+    intro: r`Le compteur d'une voiture affiche $50$ km/h. Pourtant, en un instant, la voiture ne parcourt aucune distance. Que mesure donc ce compteur ? La vitesse moyenne sur une durée très courte : un dixième de seconde, un centième…
 
 **La question du chapitre :** comment passer d'une variation **entre deux points** à une variation **en un seul point** ? La réponse est le **nombre dérivé**. Il donne une vitesse à un instant précis, et la pente d'une courbe en un point.`,
     prerequis: [
       { id: '2G3', pour: 'calculer la pente d\'une droite, écrire son équation réduite' },
-      { id: '2A3', pour: 'courbes des fonctions carré, cube, inverse, racine carrée et valeur absolue' },
+      { id: '2A3', pour: 'courbes des fonctions carré, inverse et valeur absolue' },
       { id: '2N2', pour: 'développer un carré, réduire au même dénominateur' }
     ],
     objectives: [
       'Calculer un taux de variation, la pente d\'une sécante.',
-      'Trouver un nombre dérivé comme limite du taux de variation.',
+      'Comprendre le nombre dérivé : la limite du taux de variation.',
       'Lire un nombre dérivé sur un graphique, et tracer une tangente.',
       'Déterminer l\'équation d\'une tangente.',
+      'Connaître les fonctions racine carrée et cube : courbe et variations.',
       'Utiliser les nombres dérivés des fonctions usuelles.',
       'Calculer une valeur approchée grâce à la tangente.',
       'Interpréter un nombre dérivé : vitesse instantanée, coût marginal.'
@@ -138,7 +145,7 @@ Ainsi, pour $f(x) = x^2$, on a $f'(1) = 2$.
 Ce programme donne les pentes des sécantes pour $h = 1$ ; $0{,}1$ ; $0{,}01$…` + PENTES + 'L\'appel `pentes(1, 4)` renvoie, aux erreurs d\'arrondi près, `[3, 2.1, 2.01, 2.001]`.' + r`
 
 :::question Pourquoi ne pas remplacer tout de suite $h$ par $0$ ?
-On obtiendrait $\dfrac{0}{0}$, qui n'a pas de sens. On simplifie par $h$ avant de faire tendre $h$ vers $0$.
+On obtiendrait $\dfrac{0}{0}$, qui n'a pas de sens. On simplifie d'abord par $h$.
 :::`
       },
       {
@@ -196,8 +203,32 @@ $y = -(x - 2) + 3$, soit $y = -x + 5$. On contrôle : pour $x = 2$, on trouve bi
 :::`
       },
       {
-        title: '5. Calculer un nombre dérivé',
-        content: r`On écrit le taux de variation, on le simplifie par $h$, puis on cherche sa limite.
+        title: '5. Deux nouvelles fonctions : la racine carrée et le cube',
+        content: r`:::definition
+• La fonction **racine carrée** associe à chaque nombre $x \geqslant 0$ le nombre $\sqrt{x}$ : le nombre positif ou nul dont le carré est $x$.
+• La fonction **cube** associe à chaque réel $x$ le nombre $x^3 = x \times x \times x$.
+:::
+
+` + RACINE_CUBE + r`
+
+:::propriete Variations
+• La fonction racine carrée est strictement **croissante** sur $[0 ; +\infty[$.
+• La fonction cube est strictement **croissante** sur $\mathbb{R}$.
+:::
+
+:::exemple Comparer sans calculatrice
+Ces fonctions sont croissantes : les images sont rangées comme les nombres.
+• $50 < 53$, donc $\sqrt{50} < \sqrt{53}$.
+• $-2{,}4 < -2{,}1$, donc $(-2{,}4)^3 < (-2{,}1)^3$.
+:::
+
+:::question $\sqrt{x}$ peut-il être négatif ? Et $x^3$ ?
+$\sqrt{x}$, jamais. Mais $x^3$ a le signe de $x$ : $(-2)^3 = -8$.
+:::`
+      },
+      {
+        title: '6. Calculer un nombre dérivé',
+        content: r`Deux démonstrations à connaître. Le même calcul pour d'autres fonctions : **pour aller plus loin**.
 
 :::demonstration Fonction carré : $f'(a) = 2a$
 1. Pour $h \neq 0$, le taux de variation est :
@@ -212,7 +243,7 @@ $$\begin{aligned} \frac{1}{a + h} - \frac{1}{a} &= \frac{a - (a + h)}{a(a + h)} 
 3. Quand $h$ tend vers $0$, $a(a + h)$ tend vers $a^2$. Donc $f'(a) = -\dfrac{1}{a^2}$.
 :::
 
-On utilise ensuite ces résultats, où $f'(x)$ est le nombre dérivé en $x$ :
+Résultats à connaître, où $f'(x)$ est le nombre dérivé en $x$ :
 
 | $f(x)$ | $f'(x)$ | pour |
 | --- | --- | --- |
@@ -233,7 +264,7 @@ Pour $f(x) = 2x^3 - x + 5$ : $f'(x) = 2 \times 3x^2 - 1 = 6x^2 - 1$. Donc $f'(2)
 :::`
       },
       {
-        title: '6. Près du point, la tangente remplace la courbe',
+        title: '7. Près du point, la tangente remplace la courbe',
         content: r`:::propriete Approximation affine (ou linéaire)
 Si $f$ est dérivable en $a$, alors, pour $h$ proche de $0$ :
 $$f(a + h) \approx f(a) + f'(a) \times h$$
@@ -264,7 +295,7 @@ Oui, comme à droite de la figure. Pour $f(x) = x^3$, on a $f'(0) = 0$ : la tang
 :::`
       },
       {
-        title: '7. Un point sans tangente : la valeur absolue en 0',
+        title: '8. Un point sans tangente : la valeur absolue en 0',
         content: r`Voici la courbe de $f(x) = |x|$.
 
 ` + ABSOLUE + r`
@@ -287,7 +318,7 @@ Oui. Près de $3$, on a $|x| = x$ : le taux de variation vaut $1$, et le nombre 
 :::`
       },
       {
-        title: '8. Donner un sens au nombre dérivé',
+        title: '9. Donner un sens au nombre dérivé',
         content: r`| Fonction | Taux de variation | Nombre dérivé |
 | --- | --- | --- |
 | distance $d(t)$ | vitesse moyenne | **vitesse instantanée** |
@@ -314,13 +345,13 @@ Si $y = f(x)$, on écrit $\dfrac{\Delta y}{\Delta x}$ pour un taux de variation 
 :::
 
 :::remarque Pour l'épreuve anticipée
-Elle se passe **sans calculatrice** : les questions repliées de ce cours y préparent.
+Elle est **sans calculatrice** : les questions repliées y préparent.
 :::`
       }
     ],
     methods: [
       {
-        title: 'Méthode : Calculer un nombre dérivé à partir du taux de variation',
+        title: 'Méthode : Calculer un nombre dérivé à partir du taux de variation (pour aller plus loin)',
         example: r`Soit $f(x) = x^2 - 3x + 1$. Démontrer que $f$ est dérivable en $2$ et calculer $f'(2)$.`,
         steps: [
           r`**Calculer $f(2)$.** $f(2) = 4 - 6 + 1 = -1$.`,
@@ -370,6 +401,7 @@ Elle se passe **sans calculatrice** : les questions repliées de ce cours y pré
       r`**Nombre dérivé** $f'(a)$ : la limite de ce taux quand $h$ tend vers $0$. C'est la pente de la tangente, une vitesse instantanée, un coût marginal.`,
       r`**Tangente** au point d'abscisse $a$ : $$y = f'(a)(x - a) + f(a)$$`,
       r`**Nombres dérivés usuels** : $m$ pour $mx + p$ ; $2x$ pour $x^2$ ; $3x^2$ pour $x^3$ ; $-\dfrac{1}{x^2}$ pour $\dfrac{1}{x}$ ; $\dfrac{1}{2\sqrt{x}}$ pour $\sqrt{x}$.`,
+      r`**Racine carrée et cube** : croissantes, l'une sur $[0 ; +\infty[$, l'autre sur $\mathbb{R}$.`,
       r`**Valeur approchée** : $f(a + h) \approx f(a) + f'(a) \times h$, pour $h$ proche de $0$.`
     ],
     flashcards: avant.flashcards // cartes d'origine, dans le même ordre : la progression des élèves est enregistrée par rang

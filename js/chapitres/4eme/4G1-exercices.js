@@ -1138,4 +1138,4 @@ fautes: [{ a: [`${b * b - a * a};${a * a + b * b}`, `${a * a + b * b};${b * b - 
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["4G1"] = "6ec25b";
+(window.MathsChapitres = window.MathsChapitres || {})["4G1"] = "49b511";

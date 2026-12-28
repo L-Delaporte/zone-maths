@@ -915,17 +915,20 @@ const polys = [
 { name: "un octogone régulier", reps: 8, angle: 45 }
 ];
 const p = this.randChoice(polys);
-const step = this.randChoice([30, 40, 50, 60]);
+const step = this.randChoice([30, 40, 50, 60, 70, 80]);
+const forme = this.randInt(1, 3), k = forme === 2 ? this.randInt(2, p.reps - 1) : this.randInt(1, p.reps - 1), fait = k * p.angle;
+const passages = k === 1 ? '$1$ passage' : `$${k}$ passages`;
+const res = forme === 1 ? p.angle : forme === 2 ? fait : 360 - fait;
 return {
 chapterId: '5A1',
 tier: 1,
 title: `Angle pour tracer ${p.name} dans Scratch`,
-statement: `Le stylo du lutin est en position d'écriture. On veut tracer ${p.name} avec le script suivant :\n${this.renderScratch(['quand drapeau cliqué', `répéter ${p.reps} fois`, `    avancer de ${step}`, '    tourner de ? degrés'])}\n**Par quel angle, en degrés, faut-il remplacer le point d'interrogation ?**`,
+statement: `Le stylo du lutin est en position d'écriture. On veut tracer ${p.name} avec le script suivant :\n${this.renderScratch(['quand drapeau cliqué', `répéter ${p.reps} fois`, `    avancer de ${step}`, '    tourner de ? degrés'])}\n${forme === 1 ? "**Par quel angle, en degrés, faut-il remplacer le point d'interrogation ?**" : forme === 2 ? `**Après ${passages} dans la boucle, de combien de degrés le lutin a-t-il tourné en tout ?**` : `**Après ${passages} dans la boucle, de combien de degrés le lutin doit-il encore tourner, en tout, pour finir la figure ?**`}`,
 type: "exact",
-answer: String(p.angle),
+answer: String(res),
 hint1: `La somme des angles extérieurs pour un tour complet est de 360°. Divise 360 par le nombre de côtés (${p.reps}).`,
 hint2: `Calcul : $\\frac{360^\\circ}{${p.reps}} = ${p.angle}^\\circ$.`,
-solution: `$$\\text{Angle} = \\frac{360^\\circ}{${p.reps}} = ${p.angle}^\\circ$$`
+solution: `Le lutin fait un tour complet en $${p.reps}$ rotations égales. À chaque passage, il tourne de :\n$$\\frac{360^\\circ}{${p.reps}} = ${p.angle}^\\circ$$${forme === 1 ? '' : forme === 2 ? `\n\nAprès ${passages} : $${k} \\times ${p.angle} = ${fait}$ degrés.` : `\n\nIl lui reste $${p.reps - k}$ ${p.reps - k > 1 ? 'passages' : 'passage'} : $${p.reps - k} \\times ${p.angle} = ${360 - fait}$ degrés.`}`
 };
 } else if (t === 2) {
 if (Math.random() < 1 / 3) {
@@ -957,7 +960,7 @@ solution: `$${p.reps}$ répétitions d'angle $${p.angle}°$ font un tour complet
 }
 if (Math.random() < 0.5) {
 const x = this.randInt(2, 8);
-const a = this.randInt(2, 5);
+const a = this.randInt(3, 6);
 const b = this.randInt(2, 9);
 const scratchHtml = this.renderScratch([
 "quand drapeau cliqué",
@@ -1032,7 +1035,7 @@ hint2: `Calcul : $\\frac{360^\\circ}{${p.n}} = ${p.angle}^\\circ$.`,
 solution: `$$\\text{Angle} = \\frac{360^\\circ}{${p.n}} = ${p.angle}^\\circ$$`
 };
 } else {
-const x = this.randInt(2, 6);
+const x = this.randInt(3, 9);
 const add = this.randInt(1, 9);
 const res = x * x + add;
 const scratchHtml = this.renderScratch([
@@ -1108,7 +1111,7 @@ h1: [
 [/Distance totale/, "Le lutin avance de la même distance à chaque répétition."],
 [/Retrouver le nombre de départ/, "Remonte les calculs, du bloc le plus à l'extérieur vers le plus à l'intérieur, avec les opérations inverses."],
 [/Angle de rotation pour un/, q => { const m = /pour un (.+?) \(/.exec(q.title); return `Pour un ${m ? m[1] : 'polygone régulier'}, un tour complet est partagé en autant d'angles égaux que la figure a de côtés.`; }],
-[/Programme avec le carré/, "Multiplie la réponse par elle-même, puis termine le script."],
+[/programme avec le carré/, "« réponse » apparaît deux fois dans le bloc. Remplace-la les deux fois, puis commence par le bloc le plus à l'intérieur."],
 [/Reconnaissance de figure/, "Compte le nombre de répétitions et vérifie que les rotations font un tour complet."]
 ],
 h2: [
@@ -1152,7 +1155,7 @@ _v: { k: '5A1.ord', blocs }
 }
 if (fam === 'boucle_simple') {
 const n = R(3, 9), isDist = R(0, 1) === 1;
-const u = isDist ? R(5, 12) * 10 : R(2, 5);
+const u = isDist ? R(4, 10) * 5 : R(2, 5);
 const html = this.renderScratch(['quand drapeau vert pressé', `répéter ${n} fois`, isDist ? `    avancer de ${u}` : `    attendre ${u} secondes`]);
 const res = n * u;
 return this._h5_q({
@@ -1234,7 +1237,7 @@ _v: { k: '5A1.cnt', x0, n, kk: k }
 });
 }
 if (fam === 'perimetre_angle') {
-const n = this.randChoice([3, 4, 5, 6, 8, 9, 10, 12]), L = R(2, 12) * 10, a = 360 / n;
+const n = this.randChoice([3, 4, 5, 6, 8, 9, 10, 12]), L = R(2, Math.min(12, Math.floor(84 / n))) * 10, a = 360 / n;
 return this._h5_q({
 title: 'Polygone qui se referme : longueur tracée',
 statement: `Stylo baissé, un lutin répète « avancer de ${L}, tourner de $${a}$ degrés » jusqu'à ce que la figure se referme exactement pour la première fois.\n**Quelle longueur totale (en pas) le lutin a-t-il tracée ?**`,
@@ -1259,7 +1262,7 @@ _v: { k: '5A1.2f', n1, n2, L1, L2 }
 });
 }
 if (fam === 'perimetre_dessin') {
-const n = this.randChoice([3, 4, 5, 6, 8, 10]), L = R(2, 12) * 10;
+const n = this.randChoice([3, 4, 5, 6, 8, 10]), L = R(2, Math.min(12, Math.floor(84 / n))) * 10;
 const lines = ['quand drapeau vert pressé', `répéter ${n} fois`, `    avancer de ${L}`, `    tourner de ${360 / n} degrés`];
 return this._h5_q({
 title: 'Longueur totale tracée par le lutin',
@@ -1275,7 +1278,7 @@ if (fam === 'nb_repetitions') {
 const n = this.randChoice([3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20]), a = 360 / n;
 return this._h5_q({
 title: 'Nombre de côtés d\'après l\'angle de rotation',
-statement: `Un lutin trace un polygone régulier avec le script : « répéter $n$ fois : avancer de 40, tourner de $${a}$ degrés ».\n**Quelle doit être la valeur de $n$ pour que la figure se referme exactement ?**`,
+statement: `Un lutin trace un polygone régulier avec le script : « répéter $n$ fois : avancer de ${R(2, 4) * 10}, tourner de $${a}$ degrés ».\n**Quelle doit être la valeur de $n$ pour que la figure se referme exactement ?**`,
 answer: String(n),
 hint1: 'Au total, le lutin doit tourner d\'un tour complet : combien de rotations de cet angle faut-il ?',
 hint2: POLY(n === 5 ? 6 : 5) + ` Ici, chaque rotation vaut $${a}°$.`,
@@ -1298,15 +1301,16 @@ _v: { k: '5A1.mul', x0, n, m }
 }
 if (fam === 'erreur_script') {
 const n = this.randChoice([3, 5, 6, 8]), wrong = this.randChoice([60, 90, 120, 45].filter(x => x !== 360 / n && x !== 180 - 360 / n));
+const L = R(3, 6) * 10, nom = this.randChoice(['Noé', 'Inès', 'Adam', 'Jade', 'Malo', 'Lina']);
 const NM = { 3: 'un triangle équilatéral', 5: 'un pentagone régulier', 6: 'un hexagone régulier', 8: 'un octogone régulier' };
 return this._h5_mcq({
 title: 'Corriger un script de dessin',
-statement: `Pour tracer ${NM[n]}, Noé écrit : « répéter $${n}$ fois : avancer de 50, tourner de $${wrong}$ degrés ». La figure ne se referme pas correctement.\n**Quelle correction faut-il faire ?**`,
+statement: `Pour tracer ${NM[n]}, ${nom} écrit : « répéter $${n}$ fois : avancer de ${L}, tourner de $${wrong}$ degrés ». La figure ne se referme pas correctement.\n**Quelle correction faut-il faire ?**`,
 hint1: 'Combien de degrés le lutin tourne-t-il au total avec ce script ? Combien devrait-il tourner pour revenir à son point de départ dans la bonne direction ?',
 hint2: POLY(n) + ` Ici, le polygone a $${n}$ côtés.`,
 solution: `Avec ce script, le lutin tourne au total de $${n} \\times ${wrong} = ${n * wrong}°$ au lieu de $360°$.\nIl faut tourner de $360 \\div ${n} = ${360 / n}°$ à chaque fois.\n**Conclusion** : remplacer $${wrong}$ par $${360 / n}$.`,
 _v: { k: '5A1.err', n, wrong }
-}, `Remplacer ${wrong} par ${360 / n}`, [`Remplacer ${wrong} par ${180 - 360 / n}`, `Répéter ${n + 1} fois au lieu de ${n}`, `Remplacer « avancer de 50 » par « avancer de ${50 * n} »`]);
+}, `Remplacer ${wrong} par ${360 / n}`, [`Remplacer ${wrong} par ${180 - 360 / n}`, `Répéter ${n + 1} fois au lieu de ${n}`, `Remplacer « avancer de ${L} » par « avancer de ${L * n} »`]);
 }
 if (fam === 'boucle_somme') {
 const n = R(4, 10);
@@ -1321,7 +1325,7 @@ solution: `À chaque tour, $i$ prend les valeurs $1, 2, \\dots, ${n}$ et on les 
 _v: { k: '5A1.sum', n }
 });
 }
-const n = R(3, 8), h = R(2, 6) * 10, l = R(2, 6) * 10;
+const n = R(3, 8), h = R(2, Math.min(6, Math.floor(34 / n))) * 10, l = R(2, Math.min(6, Math.floor(46 / n))) * 10;
 const html = this.renderScratch(['quand drapeau vert pressé', `répéter ${n} fois`, `    avancer de ${h}`, '    tourner de 90 degrés', `    avancer de ${l}`, '    tourner à gauche de 90 degrés']);
 return this._h5_q({
 title: 'Défi : prévoir un dessin (escalier)',
@@ -1356,7 +1360,8 @@ return `<circle cx="${cx}" cy="${cy}" r="9" fill="${color}" fill-opacity="0.85"/
 };
 inner += cell(start, '#7c3aed', 'R');
 if (target) inner += cell(target, '#15803d', 'T');
-return this._6svg(W, H, inner, 260);
+const nomCase = (p) => 'ABCDEFGH'[p[0] - 1] + p[1];
+return this._6svg(W, H, inner, 260).replace('<svg ', `<svg role="img" aria-label="Quadrillage : colonnes A à H, lignes 1 à 8 de bas en haut. Le robot R est en ${nomCase(start)}.${target ? ` La case à atteindre, T, est ${nomCase(target)}.` : ''}" `);
 },
 _6Fcell(p) {
 return 'ABCDEFGH'[p[0] - 1] + p[1];
@@ -1523,7 +1528,7 @@ return this._6mcq(q, this._6Fcell(end), this._6FcellDistractors(start, moves, re
 }
 if (sub === 'poly') {
 const P = this.randChoice([[3, 120, 'un triangle équilatéral'], [4, 90, 'un carré'], [5, 72, 'un pentagone régulier'], [6, 60, 'un hexagone régulier'], [8, 45, 'un octogone régulier']]);
-const d = this.randChoice([20, 25, 30, 40, 45, 50, 60, 75, 80, 100]);
+const d = this.randChoice([20, 25, 30, 40, 45, 50, 60, 75, 80, 100].filter((x) => P[0] * x < 600));
 const html = this.renderScratch([
 'quand drapeau cliqué',
 'stylo en position d\'écriture',
@@ -1585,8 +1590,7 @@ solution: `L'entrée est $${x}$.\n${r.etapes}\nLa sortie est **$${r.out}$**.`,
 _v: { k: '6A1.calc', x, ops }
 });
 }
-const d = this.randInt(1, 3);
-const k = this.randInt(2, Math.floor(7 / d));
+const [d, k] = this.randChoice([[1, 4], [1, 5], [1, 6], [1, 7], [2, 2], [2, 3], [2, 3], [3, 2]]);
 const horiz = Math.random() < 0.5;
 let start, target;
 if (horiz) { const c = this.randInt(1, 8 - k * d); const r = this.randInt(1, 8); start = [c, r]; target = [c + k * d, r]; }
@@ -1631,7 +1635,7 @@ _v: { k: '6A1.condition', x, s, a, b, mode }
 }
 if (sub === 'angle') {
 const P = this.randChoice([[3, 'un triangle équilatéral'], [4, 'un carré'], [5, 'un pentagone régulier'], [6, 'un hexagone régulier'], [8, 'un octogone régulier'], [9, 'un ennéagone régulier'], [10, 'un décagone régulier'], [12, 'un dodécagone régulier']]);
-const d = this.randChoice([30, 40, 50, 60, 80]);
+const d = this.randChoice([30, 40, 50, 60, 80].filter((x) => P[0] * x <= 540));
 const html = this.renderScratch([
 'quand drapeau cliqué',
 `répéter ${P[0]} fois`,
@@ -1639,7 +1643,7 @@ const html = this.renderScratch([
 '    tourner droite de ? degrés'
 ]);
 return base("Angle de rotation pour un polygone régulier", {
-statement: `On veut que le lutin trace ${P[1]} (${P[0]} côtés) avec le script :\n${html}\n**Par quel angle (en degrés) faut-il remplacer le « ? » ?**`,
+statement: `**Pour aller plus loin** (au-delà du programme de 6e).\nOn veut que le lutin trace ${P[1]} (${P[0]} côtés) avec le script :\n${html}\n**Par quel angle (en degrés) faut-il remplacer le « ? » ?**`,
 type: 'exact', answer: String(360 / P[0]), placeholder: 'Ex : 90',
 hint1: "Après avoir tracé toute la figure, le lutin a fait un tour complet sur lui-même : $360^\\circ$.",
 hint2: `Ce tour complet est partagé en $${P[0]}$ rotations égales.`,
@@ -1659,7 +1663,7 @@ const html = this.renderScratch([
 '    tourner droite de 90 degrés'
 ]);
 return base("Boucles imbriquées (Scratch)", {
-statement: `Le lutin exécute le script suivant :\n${html}\n**Combien de pas le lutin a-t-il parcourus au total ?**`,
+statement: `**Pour aller plus loin** (au-delà du programme de 6e) : une boucle est placée dans une autre boucle.\nLe lutin exécute le script suivant :\n${html}\n**Combien de pas le lutin a-t-il parcourus au total ?**`,
 type: 'exact', answer: String(total), placeholder: 'Ex : 120',
 hint1: `Calcule d'abord la distance parcourue pendant UNE répétition de la grande boucle.`,
 hint2: 'Dans des boucles imbriquées, la boucle intérieure est exécutée en entier à chaque tour de la boucle extérieure.',
@@ -2218,4 +2222,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-11"] = "16fc4d";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-11"] = "bd2428";

@@ -351,8 +351,8 @@ L'inversion ne conserve pas les distances, et elle ne les multiplie pas toutes p
 });
 };
 const gprConique = () => {
-const type = rnd(0, 2), d = rnd(-5, 5), e = rnd(-5, 5), f = -rnd(1, 9); let a, b, c, D;
-do { a = rnd(1, 5); b = rnd(-6, 6); c = rnd(-4, 5); if (type === 2) { const p = rnd(1, 3), q = rnd(-3, 3, [0]); a = p * p; b = 2 * p * q; c = q * q; } D = b * b - 4 * a * c; } while (Math.sign(D) !== [-1, 1, 0][type] || Math.abs(D) === 0 && type !== 2 || 4 * a * c * f + b * d * e - a * e * e - c * d * d - f * b * b === 0);
+const type = rnd(0, 2), f = -rnd(1, 9); let a, b, c, d, e, D;
+do { d = rnd(-5, 5); e = rnd(-5, 5); a = rnd(1, 5); b = rnd(-6, 6); c = rnd(-4, 5); if (type === 2) { const p = rnd(1, 3), q = rnd(-3, 3, [0]); a = p * p; b = 2 * p * q; c = q * q; } D = b * b - 4 * a * c; } while (Math.sign(D) !== [-1, 1, 0][type] || Math.abs(D) === 0 && type !== 2 || 4 * a * c * f + b * d * e - a * e * e - c * d * d - f * b * b === 0);
 const noms = [r`Une ellipse`, r`Une hyperbole`, r`Une parabole`], q = lin([a, b, c], ['x_1^2', 'x_{1}x_2', 'x_2^2']);
 return qcm({
 title: 'Nature d\'une conique par ses points à l\'infini', skill: 'Compter les points à l\'infini d\'une conique',

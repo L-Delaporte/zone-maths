@@ -1192,4 +1192,4 @@ fautes: (sens ? [{ a: String(m), m: `C'est la masse de ${c[1]}, en grammes. Il r
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["4P1"] = "6ec25b";
+(window.MathsChapitres = window.MathsChapitres || {})["4P1"] = "49b511";

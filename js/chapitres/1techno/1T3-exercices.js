@@ -340,4 +340,4 @@ indice: 'Calcule les termes un par un.', indice2: '$u_n = u_0 \\times q^n$.'
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1T3"] = "dd48ce";
+(window.MathsChapitres = window.MathsChapitres || {})["1T3"] = "3c35be";

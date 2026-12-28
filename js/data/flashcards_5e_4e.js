@@ -83,7 +83,7 @@ Object.assign(window.MATHS_EXTRA_FLASHCARDS, {
     },
     {
       q: "Que vaut la somme des deux angles aigus dans un triangle rectangle ?",
-      a: "La somme des angles aigus vaut **$90^\\circ$** (ils sont dits complémentaires car $90 + 90 = 180^\\circ$)."
+      a: "La somme des angles aigus vaut **$90^\\circ$** (ce qui reste de $180^\\circ$ une fois l'angle droit retiré) : on dit qu'ils sont complémentaires."
     }
   ],
   "5G4": [

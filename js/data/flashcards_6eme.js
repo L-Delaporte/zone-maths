@@ -46,7 +46,7 @@ Object.assign(window.MATHS_EXTRA_FLASHCARDS, {
     },
     {
       q: "Arrondir $8{,}96$ au dixième.",
-      a: "$8{,}96 \\approx 9{,}0$, soit $9$ : le chiffre des centièmes est $6 \\geq 5$, on passe de $8{,}9$ à $9{,}0$."
+      a: "$8{,}96 \\approx 9{,}0$, soit $9$ : le chiffre des centièmes est $6$, on passe de $8{,}9$ à $9{,}0$."
     },
     {
       q: "Arrondir $5{,}349$ au dixième.",
@@ -68,7 +68,7 @@ Object.assign(window.MATHS_EXTRA_FLASHCARDS, {
   "6N3": [
     {
       q: "Comment s'appelle le résultat d'une soustraction ?",
-      a: "Une **différence**. Les nombres soustraits sont les **termes**."
+      a: "Une **différence**. Les deux nombres de la soustraction sont ses **termes**."
     },
     {
       q: "Calculer astucieusement $2{,}7 + 5{,}4 + 7{,}3$.",
@@ -417,7 +417,7 @@ Object.assign(window.MATHS_EXTRA_FLASHCARDS, {
       a: "La boucle répète **tout** le bloc : $2 \\times (10 + 5) = 30$ pas."
     },
     {
-      q: "Que trace « répéter $3$ fois [avancer de $100$ pas ; tourner de $120$ degrés] » ?",
+      q: "Pour aller plus loin : que trace « répéter $3$ fois [avancer de $100$ pas ; tourner de $120$ degrés] » ?",
       a: "Un **triangle équilatéral** de côté $100$ pas."
     },
     {

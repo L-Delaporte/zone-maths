@@ -44,7 +44,7 @@ const V = {
   'Défi : même reste dans deux divisions': (s) => { const [lo, hi, r, a, b] = nums(s); return seul(range(lo + 1, hi - 1).filter((n) => n % a === r && n % b === r)); },
   'Défi : compter des multiples': (s) => { const [b, lo, hi] = nums(s); return range(lo, hi).filter((n) => n % b === 0).length; },
   'Fréquence dans une expérience répétée': (s) => { const [t, n] = nums(s); return n / t; },
-  'Compléter un tableau d\'effectifs': (s) => { const [t, a, b] = nums(s); const l = /Effectif \| (.*) \|/.exec(s)[1].split(' | '), c = /Couleur \| (.*) \|/.exec(s)[1].split(' | '); if (c[l.indexOf('?')] !== /fréquence de la couleur (\S+)/.exec(s)[1]) throw new Error('mauvaise couleur'); return (t - a - b) / t; },
+  'Compléter un tableau d\'effectifs': (s) => { const [t, a, b] = nums(s); const l = /Effectif \| (.*) \|/.exec(s)[1].split(' | '), c = /Couleur \| (.*) \|/.exec(s)[1].split(' | '); if (c[l.indexOf('?')] !== /fréquence de la couleur « (\S+) »/.exec(s)[1]) throw new Error('mauvaise couleur'); return (t - a - b) / t; },
   'Prévoir un effectif à partir d\'une probabilité': (s) => { const l = nums(s); return l.length === 3 ? l[1] / l[0] * l[2] : NaN; },
   'Défi : estimer le contenu d\'une urne': (s) => { const [t, n, o] = nums(s); return range(0, t).reduce((m, k) => (Math.abs(k / t - o / n) < Math.abs(m / t - o / n) ? k : m), 0); },
   'Sortie d\'un programme': (s) => sortie(s, nums(s).pop()),

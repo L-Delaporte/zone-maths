@@ -224,11 +224,11 @@ Object.assign(window.MATHS_EXTRA_FLASHCARDS, {
     },
     {
       q: "Pour $0 < x < 1$, ranger $x$, $x^2$ et $x^3$ dans l'ordre croissant.",
-      a: "$x^3 < x^2 < x$. Par exemple, $0{,}5^3 = 0{,}125 < 0{,}5^2 = 0{,}25 < 0{,}5$."
+      a: "(Pour aller plus loin.) $x^3 < x^2 < x$. Par exemple, $0{,}5^3 = 0{,}125 < 0{,}5^2 = 0{,}25 < 0{,}5$."
     },
     {
       q: "Quel est le signe de la fonction cube, et quelle symétrie présente sa courbe ?",
-      a: "$x^3$ est du signe de $x$ (négatif pour $x < 0$, positif pour $x > 0$). **Pour aller plus loin** : comme $(-x)^3 = -x^3$, la fonction est impaire et sa courbe est symétrique par rapport à l'origine $O$."
+      a: "(Pour aller plus loin.) $x^3$ est du signe de $x$ (négatif pour $x < 0$, positif pour $x > 0$). Comme $(-x)^3 = -x^3$, la fonction est impaire et sa courbe est symétrique par rapport à l'origine $O$."
     }
   ],
   "2G1": [

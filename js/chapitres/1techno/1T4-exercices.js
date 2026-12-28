@@ -361,4 +361,4 @@ indice: 'Quelle distance sépare les deux abscisses sur la droite graduée ?', i
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1T4"] = "dd48ce";
+(window.MathsChapitres = window.MathsChapitres || {})["1T4"] = "3c35be";

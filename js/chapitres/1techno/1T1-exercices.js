@@ -453,4 +453,4 @@ indice: `Compare $${fr(1, a)}$ avec la différence proposée.`, indice2: `Un dé
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["1T1"] = "dd48ce";
+(window.MathsChapitres = window.MathsChapitres || {})["1T1"] = "3c35be";

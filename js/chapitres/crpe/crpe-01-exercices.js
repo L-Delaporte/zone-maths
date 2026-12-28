@@ -633,8 +633,8 @@ solution: `$$\\frac{${a}}{${b}} = \\frac{${a} \\times ${100 / b}}{${b} \\times $
 _v: { k: '6N1.pctfrac', a, b }
 });
 }
-const x = this.randInt(11, 999, [100]) / (Math.random() < 0.5 ? 10 : 100);
-const u = this.randChoice([{ nom: 'dizaines', un: 'Une dizaine', m: 10 }, { nom: 'centaines', un: 'Une centaine', m: 100 }, { nom: 'milliers', un: 'Un millier', m: 1000 }]);
+const x = Math.random() < 0.5 ? this.randInt(21, 999, [100]) / 10 : this.randInt(201, 999) / 100;
+const u = this.randChoice([...(Number.isInteger(Math.round(x * 100) / 10) ? [{ nom: 'dizaines', un: 'Une dizaine', m: 10 }] : []), { nom: 'centaines', un: 'Une centaine', m: 100 }, { nom: 'milliers', un: 'Un millier', m: 1000 }]);
 const ans = this._6r(x * u.m);
 return this._6A_q(id, t, sk, {
 title: 'Changer d\'unité de numération',
@@ -648,17 +648,23 @@ _v: { k: '6N1.numeration', x100: Math.round(x * 100), m: u.m }
 }
 const sub = this.randChoice(['devinette', 'somme_frac', 'conversion', 'plus_grand']);
 if (sub === 'devinette') {
-const u = this.randInt(1, 4), f = this.randInt(0, 9), g = this.randInt(1, 9);
-const d = 2 * u, c = d + 1, e = c - u;
+let u, m, p, s, d, c;
+do {
+u = this.randInt(1, 6);
+[m, p] = this.randChoice([[2, 0], [3, 0], [1, 2], [1, 3], [1, 4]]);
+s = this.randChoice([1, 2, -1]);
+d = m * u + p; c = d + s;
+} while (d > 9 || c > 9 || c <= u);
+const f = this.randInt(0, 9), g = this.randInt(1, 9), e = c - u, mot = { 1: 'un', 2: 'deux', 3: 'trois', 4: 'quatre' };
 const val = (c * 100000 + d * 10000 + u * 1000 + e * 100 + f * 10 + g) / 1000;
 return this._6A_q(id, t, 'Raisonner', {
 title: 'Nombre mystère',
-statement: `Je suis un nombre décimal avec trois chiffres avant la virgule et trois chiffres après.\n• Mon chiffre des unités est $${u}$.\n• Mon chiffre des dizaines est le double de mon chiffre des unités.\n• Mon chiffre des centaines vaut un de plus que mon chiffre des dizaines.\n• Mon chiffre des dixièmes est la différence entre mon chiffre des centaines et celui des unités.\n• Mon chiffre des centièmes est $${f}$ et mon chiffre des millièmes est $${g}$.\n**Qui suis-je ?**`,
+statement: `Je suis un nombre décimal avec trois chiffres avant la virgule et trois chiffres après.\n• Mon chiffre des unités est $${u}$.\n• Mon chiffre des dizaines ${p ? `vaut ${mot[p]} de plus que` : `est le ${m === 2 ? 'double' : 'triple'} de`} mon chiffre des unités.\n• Mon chiffre des centaines vaut ${s < 0 ? 'un de moins' : `${mot[s]} de plus`} que mon chiffre des dizaines.\n• Mon chiffre des dixièmes est la différence entre mon chiffre des centaines et celui des unités.\n• Mon chiffre des centièmes est $${f}$ et mon chiffre des millièmes est $${g}$.\n**Qui suis-je ?**`,
 type: 'exact', answer: this._6ans(val), placeholder: PH_DEC,
 hint1: 'Trouve les chiffres dans l\'ordre des indices : unités, dizaines, centaines, puis dixièmes.',
-hint2: `Dizaines : $2 \\times ${u} = ${d}$ ; centaines : $${d} + 1 = ${c}$.`,
+hint2: `Dizaines : $${p ? `${u} + ${p}` : `${m} \\times ${u}`} = ${d}$ ; centaines : $${d} ${s < 0 ? '- 1' : `+ ${s}`} = ${c}$.`,
 solution: `Unités ${u}, dizaines ${d}, centaines ${c}, dixièmes $${c} - ${u} = ${e}$, centièmes ${f}, millièmes ${g}.\nLe nombre est **$${this._6tex(val)}$**.`,
-_v: { k: '6N1.devinette', u, f, g }
+_v: { k: '6N1.devinette', u, f, g, m, p, s }
 });
 }
 if (sub === 'somme_frac') {
@@ -818,7 +824,7 @@ const b = this.randInt(11, 99), q0 = this.randInt(12, 99), r = this.randInt(0, b
 return euclide(b * q0 + r, b, this.randChoice(['q', 'r']), 'Division euclidienne par un nombre à deux chiffres');
 }
 const b = this.randChoice([6, 8, 10, 12, 15, 20, 24, 25, 30]);
-let n = this.randInt(40, 600);
+let n = this.randInt(70, 600);
 if (n % b === 0) n += this.randInt(1, b - 1);
 const ask = this.randChoice(['min', 'pleines']);
 const obj = this.randChoice([['œufs', 'boîtes', 'une boîte', 'complètement remplies'], ['balles', 'caisses', 'une caisse', 'complètement remplies'], ['bouteilles', 'cartons', 'un carton', 'complètement remplis'], ['photos', 'pages d\'album', 'une page', 'complètement remplies']]);
@@ -843,7 +849,7 @@ statement: `Dans une division euclidienne, le diviseur est $${b}$, le quotient e
 type: 'exact', answer: String(b * q0 + r), placeholder: PH_INT,
 hint1: 'Dividende = diviseur × quotient + reste.',
 hint2: `Calcule $${b} \\times ${q0} + ${r}$.`,
-solution: `L'égalité de la division euclidienne s'écrit : dividende = diviseur × quotient + reste (avec reste < diviseur).\n$$${b} \\times ${q0} + ${r} = ${b * q0} + ${r} = ${tx(b * q0 + r)}$$\nLe dividende est **${b * q0 + r}**.`,
+solution: `L'égalité de la division euclidienne s'écrit : dividende = diviseur × quotient + reste (avec reste < diviseur).\n$$${b} \\times ${q0} + ${r} = ${tx(b * q0)} + ${r} = ${tx(b * q0 + r)}$$\nLe dividende est **${b * q0 + r}**.`,
 _v: { k: '6N5.dividende', b, q0, r }
 });
 }
@@ -891,7 +897,7 @@ _v: { k: '6N5.div', num: total, den: d * 100 }
 const sub = this.randChoice(['ppcm', 'commun', 'chiffre9', 'jour']);
 if (sub === 'ppcm') {
 const L = [4, 6, 8, 9, 10, 12, 15, 18, 20];
-const a = this.randChoice(L), b = this.randChoice(L.filter(x => x !== a));
+const a = this.randChoice(L), b = this.randChoice(L.filter(x => x % a && a % x && this.gcd(a, x) > 1));
 const g = this.gcd(a, b), l = a * b / g;
 const listeM = x => Array.from({ length: l / x }, (_, i) => x * (i + 1)).map(v => (v === l ? `**${v}**` : v)).join(', ');
 const ctx = this.randChoice([
@@ -948,7 +954,7 @@ _hintLeakOk: true,
 _v: { k: '6N5.chiffre9', digits, pos }
 });
 }
-const start = this.randInt(0, 6), N = this.randInt(10, 400);
+const start = this.randInt(0, 6), N = 7 * this.randInt(2, 56) + this.randInt(1, 6);
 const correct = JOURS6[(start + N) % 7];
 const q = this._6A_q(id, t, 'Modéliser', {
 title: 'Calendrier et division euclidienne',
@@ -1131,9 +1137,10 @@ _v: { k: '6N5.nbmult', d, N }
 });
 G._6X_add('6N5', 2, function () {
 const k = this.randChoice([2, 5, 10]);
-const want = this.randInt(1, 5);
-const list = [];
+const want = this.randChoice([1, 2, 4, 5]);
+const list = k === 5 && want > 1 ? [10 * this.randInt(12, 990), 10 * this.randInt(12, 990) + 5] : [];
 while (list.length < want) { const c = k * this.randInt(12, Math.floor(9999 / k)); if (!list.includes(c)) list.push(c); }
+if (k === 10) list.push(10 * this.randInt(12, 990) + 5);
 while (list.length < 6) { const c = this.randInt(100, 9999); if (c % k !== 0 && !list.includes(c)) list.push(c); }
 const nums = this.shuffle(list);
 const tx = v => this._6tex(v);
@@ -1152,7 +1159,7 @@ _v: { k: '6N5.criteres', k6: k, nums }
 G._6X_origWeight('6N5', 2, 3);
 G._6X_add('6N5', 3, function () {
 let n, d;
-do { n = this.randInt(10, 400); d = this.randChoice([3, 6, 7, 9, 11, 12]); } while ((n * 1000) % d === 0);
+do { n = this.randInt(10, 400); d = this.randChoice([3, 6, 7, 9]); } while ((n * 1000) % d === 0 || Math.round(10 * (n % d) / d) === n % d);
 const prec = this.randChoice([['au dixième', 10], ['au centième', 100]]);
 const ans = Math.round(n / d * prec[1]) / prec[1];
 const tr = Math.floor(n / d * prec[1] * 10) / (prec[1] * 10);
@@ -1611,4 +1618,4 @@ return tire(tier, {
 }
 });
 })();
-(window.MathsChapitres = window.MathsChapitres || {})["crpe-01"] = "16fc4d";
+(window.MathsChapitres = window.MathsChapitres || {})["crpe-01"] = "bd2428";

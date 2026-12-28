@@ -311,6 +311,22 @@
               hint1: `Un nombre dérivé est une vitesse de variation, à un instant précis. Quelle est l'unité de ${N} ?`, hint2: `${N} s'exprime en ${u} par ${un}. Son signe dit si cette quantité augmente ou baisse.`,
               solution: `${N} est la vitesse à laquelle ${temps} change, à l'instant $t = ${a}$. Son unité est : ${u} par ${un}.\n\nCe nombre est ${v > 0 ? 'positif' : 'négatif'}. Au bout de $${a}$ ${un}s, ${temps} ${va} donc de $${m}$ ${u} par ${un}.`
             });
+          },
+          () => { // racine carrée et cube : définition, courbe, variations
+            const J = [
+              (v) => { const a = rnd(5, 80), b = a + rnd(1, 4); return [`$\\sqrt{${a}} ${v ? '<' : '>'} \\sqrt{${b}}$`, `La fonction racine carrée est croissante, et $${a} < ${b}$ : donc $\\sqrt{${a}} < \\sqrt{${b}}$.`]; },
+              (v) => { const a = rnd(2, 9), b = a + rnd(1, 3); return [`$(-${b})^3 ${v ? '<' : '>'} (-${a})^3$`, `La fonction cube est croissante, et $-${b} < -${a}$ : donc $(-${b})^3 < (-${a})^3$.`]; },
+              (v) => { const a = rnd(2, 5); return [`L'image de $-${a}$ par la fonction cube est $${v ? '-' : ''}${a ** 3}$.`, `$(-${a})^3 = (-${a}) \\times (-${a}) \\times (-${a}) = -${a ** 3}$.`]; },
+              (v) => { const a = rnd(2, 9); return [`La courbe de la fonction racine carrée passe par le point $(${v ? a * a : a} ; ${v ? a : a * a})$.`, v ? `$\\sqrt{${a * a}} = ${a}$.` : `L'ordonnée doit être la racine carrée de l'abscisse. Or $\\sqrt{${a}}$ n'est pas égal à $${a * a}$.`]; },
+              (v) => { const a = rnd(2, 20); return [`Le nombre $-${a}$ a une image par la fonction ${v ? 'cube' : 'racine carrée'}.`, v ? 'Le cube existe pour tout réel, même négatif.' : 'La racine carrée n\'existe que pour les nombres positifs ou nuls.']; }
+            ];
+            const V = cherche(() => [1, 2, 3, 4].map(() => Math.random() < 0.5), (l) => l.some((v) => v) && l.some((v) => !v));
+            return multi({
+              titre: 'Racine carrée et cube : trier des affirmations', competence: 'Connaître les fonctions racine carrée et cube',
+              sujet: 'Sans calculatrice, chercher les affirmations justes sur les fonctions racine carrée et cube.',
+              propositions: tire(J, 4).map((g, i) => { const [t, p] = g(V[i]); return { t, v: V[i], p }; }),
+              indice: 'Imagine les deux courbes. Pour quels nombres existent-elles ? Montent-elles ou descendent-elles ?', indice2: 'Les deux fonctions sont croissantes : elles gardent l\'ordre. Un cube a le signe du nombre de départ.'
+            });
           }
         ],
         2: [
@@ -357,6 +373,25 @@
           }
         ],
         3: [
+          () => { // tangente à la courbe du cube ou de la racine, parallèle à une droite
+            const cube = Math.random() < 0.5, [a, p] = cherche(() => [cube ? rnd(-5, 5, [0]) : rnd(2, 10), rnd(-9, 9, [0])], ([u, v]) => v !== (cube ? -2 * u ** 3 : u / 2) && v !== (cube ? 2 * u ** 3 : 0));
+            const x = cube ? a : a * a, y = cube ? a ** 3 : a, m = cube ? String(3 * a * a) : fr(1, 2 * a), cote = a > 0 ? 'positive' : 'négative';
+            const pt = (u, v) => `(${u};${v})`;
+            return exo({
+              title: 'Point de pente donnée : racine carrée ou cube', skill: 'Trouver un point où la tangente a une pente donnée',
+              statement: `Soit $\\mathcal{C}$ la courbe de la fonction ${cube ? 'cube' : 'racine carrée'}. En quel point ${cube ? `d'abscisse **${cote}** `  : ''}la tangente à $\\mathcal{C}$ est-elle parallèle à la droite d'équation $y = ${m}x ${plus(p)}$ ?\n\n*Écrire les deux coordonnées du point, par exemple (7 ; -6).*`, answer: pt(x, y),
+              hint1: 'Que peut-on dire des pentes de deux droites parallèles ?', hint2: cube ? 'Le nombre dérivé du cube en $x$ est $3x^2$. Il doit être égal à la pente de la droite. Combien de solutions trouves-tu, et laquelle garder ?' : 'Le nombre dérivé de la racine carrée en $x$ est $\\dfrac{1}{2\\sqrt{x}}$. Il doit être égal à la pente de la droite.',
+              solution: `Deux droites parallèles ont la même pente. On cherche donc $x$ tel que $f'(x) = ${m}$.\n\n${cube
+                ? `$$3x^2 = ${m} \\quad \\text{donc} \\quad x^2 = ${a * a}$$\n\nLes solutions sont $${-Math.abs(a)}$ et $${Math.abs(a)}$. L'abscisse est ${cote} : $x = ${a}$. L'ordonnée est $${par(a)}^3 = ${y}$.`
+                : `$$\\frac{1}{2\\sqrt{x}} = \\frac{1}{${2 * a}}$$\n\nDonc $2\\sqrt{x} = ${2 * a}$, puis $\\sqrt{x} = ${a}$. L'abscisse est $x = ${a}^2 = ${x}$, et l'ordonnée est $\\sqrt{${x}} = ${a}$.`}\n\nLe point est $(${x} ; ${y})$.`,
+              fautes: uniques(cube
+                ? [{ a: pt(-a, -y), m: `La pente convient aussi en ce point. Relis la condition sur l'abscisse.` }, { a: pt(a, 3 * a * a), m: 'L\'abscisse est juste. Le second nombre est la pente de la tangente : pour l\'ordonnée, calcule le cube de l\'abscisse.' },
+                  { a: pt(a, -y), m: 'L\'abscisse est juste. Vérifie le signe de l\'ordonnée : un cube a le signe du nombre de départ.' }, { a: pt(a, a * a), m: 'L\'abscisse est juste. Pour l\'ordonnée, tu as calculé son carré, et non son cube.' },
+                  { a: pt(a * a, a ** 6), m: 'Tu as trouvé la valeur de $x^2$. Il reste à trouver $x$.' }]
+                : [{ a: pt(a, x), m: 'Tu as trouvé la valeur de $\\sqrt{x}$. Laquelle des deux coordonnées est-ce ?' }, { a: pt(4 * x, 2 * a), m: 'Il manque le facteur $2$ : le nombre dérivé est $\\dfrac{1}{2\\sqrt{x}}$, et non $\\dfrac{1}{\\sqrt{x}}$.' },
+                  { a: [pt(x, `1/${2 * a}`)], m: 'L\'abscisse est juste. Le second nombre est la pente de la tangente : pour l\'ordonnée, calcule la racine carrée de l\'abscisse.' }, { a: pt(x, x * x), m: 'L\'abscisse est juste. Pour l\'ordonnée, on prend sa racine carrée, et non son carré.' }], pt(x, y))
+            });
+          },
           () => { // f(x) - T(x) = s(x - a)²(x + 2a)
             const a = pick([-2, -1, 1, 2]), s = pick([-1, 1]), m = rnd(-3, 3, [0]), p = rnd(-4, 4, [0]), b = m - 3 * s * a * a, c = p + 2 * s * a ** 3, r = -2 * a, f = (x) => s * x ** 3 + b * x + c, t = (x) => m * x + p;
             const haut = (a > 0) === (s < 0), cote = haut ? 'au-dessus' : 'en dessous', [cmp, I, autre] = a > 0 ? ['<', `]-∞;${r}[`, `]${r};+∞[`] : ['>', `]${r};+∞[`, `]-∞;${r}[`], g = Math.min(a, r) - 0.7, d = Math.max(a, r) + 0.7, Y = [g, -a, a, r, d].flatMap((x) => [f(x), t(x)]);

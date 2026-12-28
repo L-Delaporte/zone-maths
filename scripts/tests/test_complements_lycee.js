@@ -111,7 +111,7 @@ const integrale = (f, a, b, n = 4000) => { const h = (b - a) / n; return h / 3 *
 function python(src, extra = {}) {
   const ex = (e) => e.replace(/\[(\w+) for (\w+) in (\w+) if ([^\]]+)\]/g, '$3.filter(($2) => $4)').replace(/\blen\((\w+)\)/g, '$1.length').replace(/ and /g, ' && ').replace(/ == /g, ' === ');
   let js = 'const S = [];\n'; const pile = [0];
-  for (const l of src.split('\n').filter((x) => x.trim() && !/^from /.test(x))) {
+  for (const l of src.replace(/([[,])\n +/g, '$1 ').split('\n').filter((x) => x.trim() && !/^from /.test(x))) {
     const n = l.length - l.trimStart().length, t = l.trim(); let m;
     while (n < pile[pile.length - 1]) { pile.pop(); js += '}\n'; }
     if ((m = /^for (\w+) in range\((\w+)\):$/.exec(t))) js += `for (var ${m[1]} = 0; ${m[1]} < ${m[2]}; ${m[1]}++) {\n`;
